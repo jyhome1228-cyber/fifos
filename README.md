@@ -15,6 +15,14 @@ Independent fictional football game database — not an ELEVOS fork.
 
 `data/portrait-manifest.json` records the file sizes and SHA-256 checksums.
 
-Deferred for later: club histories, bespoke emblems, detailed positions and player ratings/stats, competition rules and gameplay.
+## Squad and rating model (schema v2)
+
+- Each team has a fixed initial 4-3-3 starting XI and seven substitutes. `squad` remains the original image-sheet identifier, not a starter flag. `startingXI` holds the ordered player IDs (GK, LB, CB, CB, RB, CDM, CM, CM, LW, ST, RW).
+- Players have primary and secondary positions, age (as of 2026-12-23), unique club shirt number, overall rating and role-specific stats. Ages and ratings are fictional game data, not inferred from portraits.
+- All attributes use the 1–99 scale. Outfield stats are pace, shooting, passing, dribbling, defending and physical. GK stats are diving, handling, kicking, reflexes and positioning. Overall is the rounded weighted mean defined by `league.overallWeights` in the order of `league.attributeKeys`.
+- `strength.rating` is the 80% starting-XI plus 20% remaining-squad weighted mean; attack, midfield, defence and goalkeeper scores reflect the starting XI. Rank and tier describe preseason initial ratings, not league standings. The starting ratings are deliberately spread across four tier groups.
+- Initial team strengths and player ratings are a balancing proposal; match results and tactical performance have not yet been simulated.
+
+Deferred for later: club histories, bespoke emblems, competition rules and gameplay.
 
 Original PNGs remain in the source asset collection; these WebP files are web-optimized versions of the selected current artwork.
