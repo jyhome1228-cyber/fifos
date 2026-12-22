@@ -23,6 +23,12 @@ Independent fictional football game database — not an ELEVOS fork.
 - `strength.rating` is the 80% starting-XI plus 20% remaining-squad weighted mean; attack, midfield, defence and goalkeeper scores reflect the starting XI. Rank and tier describe preseason initial ratings, not league standings. The starting ratings are deliberately spread across four tier groups.
 - Initial team strengths and player ratings are a balancing proposal; match results and tactical performance have not yet been simulated.
 
-Deferred for later: club histories, bespoke emblems, competition rules and gameplay.
+## Club worldbuilding (schema v3)
+
+- Each club now has a founding year, bilingual origin summary and a chronological four-entry history timeline (founding plus three milestones).
+- Each home stadium has a stable ID, original English and Korean name, home city, opening year and capacity. Stadium names, history, honours and capacities are fictional game-world data; cities are real English locations.
+- Player identities, player portraits, squad selections and ratings remain unchanged. The club histories are fixed background lore, independent of future live season results.
+
+Deferred for later: bespoke emblems, rivalries, competition rules and gameplay.
 
 Original PNGs remain in the source asset collection; these WebP files are web-optimized versions of the selected current artwork.
