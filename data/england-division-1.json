@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "league": {
     "id": "ENG1",
     "name": "England Division 1",
@@ -129,6 +129,11 @@
         "reflexes",
         "positioning"
       ]
+    },
+    "worldbuilding": {
+      "fictional": true,
+      "historyVersion": 1,
+      "description": "Club histories, honours mentioned in timelines, stadiums and capacities are fictional worldbuilding."
     }
   },
   "teams": [
@@ -820,6 +825,37 @@
         "goalkeeper": 85,
         "rank": 2,
         "tier": "TITLE_CONTENDER"
+      },
+      "foundedYear": 1886,
+      "history": {
+        "summary": "버밍엄 금속공장 직공들이 일과 후 즐기던 축구 모임에서 출발했다. 도시의 산업적 자부심과 공격적인 축구를 정체성으로 삼아 리그의 전통 강호로 성장했다.",
+        "summaryEn": "Founded by Birmingham metalworkers as an after-shift football club, Alderwick grew into a traditional powerhouse built on industrial pride and attacking football.",
+        "timeline": [
+          {
+            "year": 1886,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1909,
+            "event": "앨더윅 그라운드 이전"
+          },
+          {
+            "year": 1958,
+            "event": "구단 최초의 1부 리그 우승"
+          },
+          {
+            "year": 2016,
+            "event": "유소년 아카데미 및 홈구장 현대화"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-A-STADIUM",
+        "name": "Alderwick Ground",
+        "nameKo": "앨더윅 그라운드",
+        "city": "Birmingham",
+        "openedYear": 1909,
+        "capacity": 48750
       }
     },
     {
@@ -1510,6 +1546,37 @@
         "goalkeeper": 82,
         "rank": 7,
         "tier": "UPPER_TABLE"
+      },
+      "foundedYear": 1892,
+      "history": {
+        "summary": "리버풀 항만의 하역 노동자와 선원들이 두 지역 클럽을 통합해 창단했다. 끈질긴 압박과 원정 응원 문화로 이름을 알리며 상위권 경쟁력을 갖췄다.",
+        "summaryEn": "Formed by dockworkers and sailors who united two local sides, Bayswick became known for relentless pressing and travelling supporters.",
+        "timeline": [
+          {
+            "year": 1892,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1924,
+            "event": "항만 지역 전용구장 개장"
+          },
+          {
+            "year": 1974,
+            "event": "첫 1부 리그 승격"
+          },
+          {
+            "year": 2008,
+            "event": "지역 유소년 육성 시설 확장"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-B-STADIUM",
+        "name": "Bayswick Dock Stadium",
+        "nameKo": "베이스윅 도크 스타디움",
+        "city": "Liverpool",
+        "openedYear": 1924,
+        "capacity": 37600
       }
     },
     {
@@ -2200,6 +2267,37 @@
         "goalkeeper": 78,
         "rank": 12,
         "tier": "MID_TABLE"
+      },
+      "foundedYear": 1901,
+      "history": {
+        "summary": "브리스톨의 지역 학교 교사와 학생들로 시작된 클럽이다. 기술 교육과 패스 중심의 축구를 중시하며 지역 유망주를 꾸준히 배출해 왔다.",
+        "summaryEn": "Established by teachers and students in Bristol, Chalkford developed a tradition of technical coaching and possession football.",
+        "timeline": [
+          {
+            "year": 1901,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1931,
+            "event": "초크포드 파크 개장"
+          },
+          {
+            "year": 1967,
+            "event": "상위 리그 첫 승격"
+          },
+          {
+            "year": 2019,
+            "event": "1부 리그 복귀 및 아카데미 재정비"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-C-STADIUM",
+        "name": "Chalkford Park",
+        "nameKo": "초크포드 파크",
+        "city": "Bristol",
+        "openedYear": 1931,
+        "capacity": 28400
       }
     },
     {
@@ -2890,6 +2988,37 @@
         "goalkeeper": 75,
         "rank": 9,
         "tier": "MID_TABLE"
+      },
+      "foundedYear": 1889,
+      "history": {
+        "summary": "리즈의 직물공장 노동자들이 결성한 팀들이 연합해 탄생했다. 체력과 조직력을 기반으로 오랫동안 지역 팬들의 지지를 받았다.",
+        "summaryEn": "Created by textile workers in Leeds, Dalesmere built its identity on endurance, collective organisation and local loyalty.",
+        "timeline": [
+          {
+            "year": 1889,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1912,
+            "event": "데일스미어 필드 개장"
+          },
+          {
+            "year": 1971,
+            "event": "1부 리그 첫 승격"
+          },
+          {
+            "year": 2020,
+            "event": "홈구장 관중석 개보수 및 1부 복귀"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-D-STADIUM",
+        "name": "Dalesmere Field",
+        "nameKo": "데일스미어 필드",
+        "city": "Leeds",
+        "openedYear": 1912,
+        "capacity": 35100
       }
     },
     {
@@ -3580,6 +3709,37 @@
         "goalkeeper": 69,
         "rank": 19,
         "tier": "RELEGATION_BATTLE"
+      },
+      "foundedYear": 1907,
+      "history": {
+        "summary": "노리치 외곽의 농업 공동체와 시장 상인들이 주말 축구팀을 만들며 시작했다. 작은 구단의 재정적 한계를 유소년 육성과 지역 후원으로 극복해 왔다.",
+        "summaryEn": "Founded by farming communities and market traders near Norwich, Eastmere has relied on local patronage and youth development.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1936,
+            "event": "이스트미어 메도스 개장"
+          },
+          {
+            "year": 1989,
+            "event": "첫 전국 단위 리그 진출"
+          },
+          {
+            "year": 2025,
+            "event": "플레이오프를 통한 1부 승격"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-E-STADIUM",
+        "name": "Eastmere Meadows",
+        "nameKo": "이스트미어 메도스",
+        "city": "Norwich",
+        "openedYear": 1936,
+        "capacity": 21750
       }
     },
     {
@@ -4270,6 +4430,37 @@
         "goalkeeper": 85,
         "rank": 6,
         "tier": "UPPER_TABLE"
+      },
+      "foundedYear": 1898,
+      "history": {
+        "summary": "런던 서부의 인쇄·운송업 종사자들이 세운 구단이다. 전통적인 기술 축구와 새로운 전술을 결합하며 수도를 대표하는 경쟁 구단으로 발전했다.",
+        "summaryEn": "Created by printers and transport workers in west London, Foxhaven developed a reputation for combining technical football with tactical innovation.",
+        "timeline": [
+          {
+            "year": 1898,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1927,
+            "event": "폭스헤이븐 코트 개장"
+          },
+          {
+            "year": 1982,
+            "event": "전국 컵 대회 첫 우승"
+          },
+          {
+            "year": 2014,
+            "event": "선수 육성센터 확대"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-F-STADIUM",
+        "name": "Foxhaven Court",
+        "nameKo": "폭스헤이븐 코트",
+        "city": "London",
+        "openedYear": 1927,
+        "capacity": 39700
       }
     },
     {
@@ -4960,6 +5151,37 @@
         "goalkeeper": 83,
         "rank": 1,
         "tier": "TITLE_CONTENDER"
+      },
+      "foundedYear": 1883,
+      "history": {
+        "summary": "맨체스터의 철도 정비공과 공장 노동자들이 창단한 구단이다. 초기 산업 도시 리그에서 성장해 장기간 우승 경쟁과 대규모 선수 육성 체계를 갖춘 1부 대표 강호가 되었다.",
+        "summaryEn": "Founded by railway mechanics and factory workers in Manchester, Greybridge became an elite club through sustained title challenges and player development.",
+        "timeline": [
+          {
+            "year": 1883,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1910,
+            "event": "그레이브리지의 첫 전용 홈구장 개장"
+          },
+          {
+            "year": 1962,
+            "event": "첫 1부 리그 우승"
+          },
+          {
+            "year": 2009,
+            "event": "그레이브리지 아레나 대규모 재건축"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-G-STADIUM",
+        "name": "Greybridge Arena",
+        "nameKo": "그레이브리지 아레나",
+        "city": "Manchester",
+        "openedYear": 1910,
+        "capacity": 56300
       }
     },
     {
@@ -5650,6 +5872,37 @@
         "goalkeeper": 82,
         "rank": 4,
         "tier": "TITLE_CONTENDER"
+      },
+      "foundedYear": 1891,
+      "history": {
+        "summary": "뉴캐슬의 조선소 노동자와 지역 스포츠 협회가 공동 창단했다. 강인한 수비와 빠른 역습, 열성적인 북부 홈팬으로 유명해졌다.",
+        "summaryEn": "Founded by shipyard workers and local sports societies in Newcastle, Hartwell became known for defensive resilience, rapid counters and passionate supporters.",
+        "timeline": [
+          {
+            "year": 1891,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1919,
+            "event": "노던 그라운드 개장"
+          },
+          {
+            "year": 1978,
+            "event": "첫 전국 컵 대회 우승"
+          },
+          {
+            "year": 2018,
+            "event": "홈구장 북측 스탠드 증축"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-H-STADIUM",
+        "name": "Hartwell Northern Ground",
+        "nameKo": "하트웰 노던 그라운드",
+        "city": "Newcastle upon Tyne",
+        "openedYear": 1919,
+        "capacity": 46200
       }
     },
     {
@@ -6340,6 +6593,37 @@
         "goalkeeper": 72,
         "rank": 16,
         "tier": "RELEGATION_BATTLE"
+      },
+      "foundedYear": 1888,
+      "history": {
+        "summary": "셰필드 제철소 직원들의 사내 축구팀에서 독립한 구단이다. 거친 경기 속에서도 조직적인 수비를 유지하는 팀 문화를 발전시켰다.",
+        "summaryEn": "Originating as a steelworks employee football team in Sheffield, Ironford developed a hard-working, organised defensive tradition.",
+        "timeline": [
+          {
+            "year": 1888,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1921,
+            "event": "아이언포드 웍스 스타디움 개장"
+          },
+          {
+            "year": 1993,
+            "event": "1부 리그 승격"
+          },
+          {
+            "year": 2023,
+            "event": "장기간의 하부 리그 생활 끝에 1부 복귀"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-I-STADIUM",
+        "name": "Ironford Works Stadium",
+        "nameKo": "아이언포드 웍스 스타디움",
+        "city": "Sheffield",
+        "openedYear": 1921,
+        "capacity": 30200
       }
     },
     {
@@ -7030,6 +7314,37 @@
         "goalkeeper": 73,
         "rank": 15,
         "tier": "RELEGATION_BATTLE"
+      },
+      "foundedYear": 1911,
+      "history": {
+        "summary": "노팅엄의 지역 청년 스포츠 단체가 세운 구단이다. 지역 출신 선수의 육성과 빠른 측면 공격에 집중하며 독자적인 문화를 쌓았다.",
+        "summaryEn": "Founded by a Nottingham youth sports association, Juniper Vale built its character through local talent and quick wing play.",
+        "timeline": [
+          {
+            "year": 1911,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1950,
+            "event": "주니퍼 그로브 개장"
+          },
+          {
+            "year": 1986,
+            "event": "유소년 조직 창설"
+          },
+          {
+            "year": 2022,
+            "event": "1부 리그 복귀"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-J-STADIUM",
+        "name": "Juniper Grove",
+        "nameKo": "주니퍼 그로브",
+        "city": "Nottingham",
+        "openedYear": 1950,
+        "capacity": 26400
       }
     },
     {
@@ -7720,6 +8035,37 @@
         "goalkeeper": 74,
         "rank": 14,
         "tier": "MID_TABLE"
+      },
+      "foundedYear": 1896,
+      "history": {
+        "summary": "사우샘프턴의 항만 창고 노동자들과 지역 상인들의 축구 모임이 합쳐져 창단됐다. 강한 중원과 효율적인 선수 발굴을 원칙으로 삼았다.",
+        "summaryEn": "Founded through a merger of dock warehouse teams and merchant football clubs in Southampton, Kingsmarsh became known for midfield discipline and scouting.",
+        "timeline": [
+          {
+            "year": 1896,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "킹스마시 베이슨 개장"
+          },
+          {
+            "year": 1981,
+            "event": "전국 컵 대회 첫 결승 진출"
+          },
+          {
+            "year": 2017,
+            "event": "유소년 훈련시설 개편"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-K-STADIUM",
+        "name": "Kingsmarsh Basin",
+        "nameKo": "킹스마시 베이슨",
+        "city": "Southampton",
+        "openedYear": 1930,
+        "capacity": 31100
       }
     },
     {
@@ -8410,6 +8756,37 @@
         "goalkeeper": 71,
         "rank": 18,
         "tier": "RELEGATION_BATTLE"
+      },
+      "foundedYear": 1923,
+      "history": {
+        "summary": "브라이턴 해안가 소규모 스포츠 단체에서 시작된 시민 구단이다. 적극적인 젊은 선수 기용과 빠른 공격을 지향하며 여러 차례 승격에 도전했다.",
+        "summaryEn": "Established by small coastal sporting societies in Brighton, Larkminster developed a youth-oriented identity and quick attacking football.",
+        "timeline": [
+          {
+            "year": 1923,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1956,
+            "event": "코스트 파크 개장"
+          },
+          {
+            "year": 1998,
+            "event": "프로 리그 상위 디비전 진입"
+          },
+          {
+            "year": 2025,
+            "event": "1부 리그 첫 승격"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-L-STADIUM",
+        "name": "Larkminster Coast Park",
+        "nameKo": "라크민스터 코스트 파크",
+        "city": "Brighton",
+        "openedYear": 1956,
+        "capacity": 22400
       }
     },
     {
@@ -9100,6 +9477,37 @@
         "goalkeeper": 78,
         "rank": 11,
         "tier": "MID_TABLE"
+      },
+      "foundedYear": 1904,
+      "history": {
+        "summary": "플리머스의 항해 학교 동문들과 부두 종사자들이 창단했다. 지역 중심의 스카우팅과 전술적 유연성으로 남서부의 대표 구단으로 성장했다.",
+        "summaryEn": "Founded by maritime school alumni and dock workers in Plymouth, Moorcrest grew through local scouting and tactical flexibility.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1948,
+            "event": "무어크레스트 포인트 개장"
+          },
+          {
+            "year": 1991,
+            "event": "1부 리그 첫 승격"
+          },
+          {
+            "year": 2021,
+            "event": "구장 시설 현대화"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-M-STADIUM",
+        "name": "Moorcrest Point",
+        "nameKo": "무어크레스트 포인트",
+        "city": "Plymouth",
+        "openedYear": 1948,
+        "capacity": 29700
       }
     },
     {
@@ -9790,6 +10198,37 @@
         "goalkeeper": 78,
         "rank": 8,
         "tier": "UPPER_TABLE"
+      },
+      "foundedYear": 1885,
+      "history": {
+        "summary": "더비의 철도 공장 정비공들이 도시 내 여러 축구팀을 통합해 설립했다. 세대에 걸쳐 기술적인 중원과 조직력을 중시하는 구단으로 발전했다.",
+        "summaryEn": "Established by railway workshop mechanics in Derby, Norchester fostered a tradition of technical midfield play and strong organisation.",
+        "timeline": [
+          {
+            "year": 1885,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1913,
+            "event": "노체스터 정션 개장"
+          },
+          {
+            "year": 1973,
+            "event": "첫 1부 리그 우승"
+          },
+          {
+            "year": 2015,
+            "event": "구단 훈련장 및 아카데미 개편"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-N-STADIUM",
+        "name": "Norchester Junction",
+        "nameKo": "노체스터 정션",
+        "city": "Derby",
+        "openedYear": 1913,
+        "capacity": 36500
       }
     },
     {
@@ -10480,6 +10919,37 @@
         "goalkeeper": 68,
         "rank": 20,
         "tier": "RELEGATION_BATTLE"
+      },
+      "foundedYear": 1919,
+      "history": {
+        "summary": "옥스퍼드의 지역 주민과 학생들이 함께 만든 생활체육 축구팀이 기원이다. 작은 규모에도 기술과 학습 중심의 선수 육성으로 프로 무대에 정착했다.",
+        "summaryEn": "Started by Oxford residents and students as a community football club, Oakfen reached the professional game through technical and educational development.",
+        "timeline": [
+          {
+            "year": 1919,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1962,
+            "event": "오크펜 커먼 개장"
+          },
+          {
+            "year": 2001,
+            "event": "전국 리그 첫 진입"
+          },
+          {
+            "year": 2026,
+            "event": "창단 이후 첫 1부 승격"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-O-STADIUM",
+        "name": "Oakfen Common",
+        "nameKo": "오크펜 커먼",
+        "city": "Oxford",
+        "openedYear": 1962,
+        "capacity": 18600
       }
     },
     {
@@ -11170,6 +11640,37 @@
         "goalkeeper": 86,
         "rank": 3,
         "tier": "TITLE_CONTENDER"
+      },
+      "foundedYear": 1894,
+      "history": {
+        "summary": "포츠머스 항만의 조선 기술자와 선박 정비공들이 창단한 전통 구단이다. 해안 도시 특유의 강한 결속과 수비 조직력으로 상위권 강호가 되었다.",
+        "summaryEn": "Founded by shipbuilders and marine mechanics in Portsmouth, Portwick became a top club through coastal solidarity and defensive organisation.",
+        "timeline": [
+          {
+            "year": 1894,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "포트윅 하버 스타디움 개장"
+          },
+          {
+            "year": 1955,
+            "event": "첫 1부 리그 우승"
+          },
+          {
+            "year": 2012,
+            "event": "홈구장 확장 및 훈련시설 현대화"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-P-STADIUM",
+        "name": "Portwick Harbour Stadium",
+        "nameKo": "포트윅 하버 스타디움",
+        "city": "Portsmouth",
+        "openedYear": 1928,
+        "capacity": 43800
       }
     },
     {
@@ -11860,6 +12361,37 @@
         "goalkeeper": 78,
         "rank": 10,
         "tier": "MID_TABLE"
+      },
+      "foundedYear": 1909,
+      "history": {
+        "summary": "런던 북동부의 지역 체육회와 상인들이 설립한 클럽이다. 다양한 지역 공동체를 연결하는 구단으로 발전했으며 빠른 패스와 균형 잡힌 전술을 선호한다.",
+        "summaryEn": "Founded by sports associations and merchants in northeast London, Queensmere united diverse communities through quick passing and balanced tactics.",
+        "timeline": [
+          {
+            "year": 1909,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1937,
+            "event": "퀸스미어 가든스 개장"
+          },
+          {
+            "year": 1996,
+            "event": "첫 1부 리그 승격"
+          },
+          {
+            "year": 2024,
+            "event": "홈구장 시설 개편"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-Q-STADIUM",
+        "name": "Queensmere Gardens",
+        "nameKo": "퀸스미어 가든스",
+        "city": "London",
+        "openedYear": 1937,
+        "capacity": 32200
       }
     },
     {
@@ -12550,6 +13082,37 @@
         "goalkeeper": 78,
         "rank": 5,
         "tier": "UPPER_TABLE"
+      },
+      "foundedYear": 1897,
+      "history": {
+        "summary": "코번트리의 기계 제조업과 자전거 공장 노동자들이 결성한 클럽이다. 현대적인 훈련 시스템 도입과 조직적인 공격을 통해 상위권 구단으로 도약했다.",
+        "summaryEn": "Founded by machinery and bicycle factory workers in Coventry, Redwyck rose through modern training and coordinated attacking football.",
+        "timeline": [
+          {
+            "year": 1897,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1929,
+            "event": "파운드리 파크 개장"
+          },
+          {
+            "year": 1984,
+            "event": "첫 전국 컵 대회 우승"
+          },
+          {
+            "year": 2019,
+            "event": "구단 스포츠 과학 훈련센터 신설"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-R-STADIUM",
+        "name": "Redwyck Foundry Park",
+        "nameKo": "레드윅 파운드리 파크",
+        "city": "Coventry",
+        "openedYear": 1929,
+        "capacity": 38800
       }
     },
     {
@@ -13240,6 +13803,37 @@
         "goalkeeper": 74,
         "rank": 13,
         "tier": "MID_TABLE"
+      },
+      "foundedYear": 1902,
+      "history": {
+        "summary": "레스터 외곽의 지역 상인과 경공업 노동자들이 만든 구단이다. 지역 유소년을 중용하는 전통과 활동량 높은 축구로 경쟁력을 쌓았다.",
+        "summaryEn": "Established by local traders and light-industry workers in Leicester, Sunvale built its reputation on local youth and energetic football.",
+        "timeline": [
+          {
+            "year": 1902,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1938,
+            "event": "선베일 오처드 개장"
+          },
+          {
+            "year": 1999,
+            "event": "1부 리그 첫 승격"
+          },
+          {
+            "year": 2022,
+            "event": "유소년 육성시설 확장"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-S-STADIUM",
+        "name": "Sunvale Orchard",
+        "nameKo": "선베일 오처드",
+        "city": "Leicester",
+        "openedYear": 1938,
+        "capacity": 27200
       }
     },
     {
@@ -13930,6 +14524,37 @@
         "goalkeeper": 73,
         "rank": 17,
         "tier": "RELEGATION_BATTLE"
+      },
+      "foundedYear": 1906,
+      "history": {
+        "summary": "헐의 어업 종사자와 부두 노동자들의 축구 모임이 발전해 창단된 구단이다. 단단한 수비와 세트피스를 중심으로 지역 팬들의 오랜 지지를 받았다.",
+        "summaryEn": "Founded by fishing workers and dock labourers in Hull, Tidecross earned long-standing support through resilient defence and set-piece football.",
+        "timeline": [
+          {
+            "year": 1906,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1954,
+            "event": "타이드크로스 키 개장"
+          },
+          {
+            "year": 2004,
+            "event": "상위 프로 리그 진출"
+          },
+          {
+            "year": 2024,
+            "event": "1부 리그 승격"
+          }
+        ]
+      },
+      "stadium": {
+        "id": "ENG1-T-STADIUM",
+        "name": "Tidecross Quay",
+        "nameKo": "타이드크로스 키",
+        "city": "Hull",
+        "openedYear": 1954,
+        "capacity": 24300
       }
     }
   ]
