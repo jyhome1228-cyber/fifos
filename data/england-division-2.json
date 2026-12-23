@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 20,
+      "clubsWithCrests": 22,
       "plannedClubs": 24
     }
   },
@@ -15129,7 +15129,7 @@
       },
       "crestPlan": {
         "motifKo": "하천과 돌다리",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -15775,7 +15775,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-UV",
@@ -15822,7 +15822,18 @@
           "bytes": 351494,
           "sha256": "3632f689c20e7bab23e8ec4b7deabf1e04d3335da7aa6197c9d8160da5117292"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CONCAVE_SHOULDER_SHIELD",
+        "motif": "Humped stone packhorse bridge and winding river",
+        "motifKo": "경사진 돌다리와 굽이치는 하천",
+        "primaryColor": "#A42B34",
+        "primaryPath": "public/assets/crests/eng2/U.svg",
+        "reversePath": "public/assets/crests/eng2/U-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-V",
@@ -15860,7 +15871,7 @@
       },
       "crestPlan": {
         "motifKo": "소나무와 절벽",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -16506,7 +16517,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-UV",
@@ -16553,7 +16564,18 @@
           "bytes": 329046,
           "sha256": "4a0c4e5935320e6f40fa227e9464ebfca7716211c2f488e8233ddc1bbf12a27e"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Coastal pine and sea cliff",
+        "motifKo": "소나무와 해안 절벽",
+        "primaryColor": "#284237",
+        "primaryPath": "public/assets/crests/eng2/V.svg",
+        "reversePath": "public/assets/crests/eng2/V-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-W",
