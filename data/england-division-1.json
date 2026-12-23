@@ -14302,7 +14302,21 @@
           "opponentTeamId": "ENG1-N",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "HERALDIC_VALLEY_SHIELD",
+        "motif": "Rising sun, valley and orchard branches",
+        "motifKo": "떠오르는 태양과 골짜기, 과수원 가지",
+        "primaryColor": "#164D35",
+        "reverseColor": "#F7C721",
+        "recommendedPrimaryBackground": "#F7C721",
+        "recommendedReverseBackground": "#164D35",
+        "primaryPath": "public/assets/crests/S.svg",
+        "reversePath": "public/assets/crests/S-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-T",
@@ -15035,7 +15049,21 @@
           "opponentTeamId": "ENG1-D",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CIRCULAR_TIDAL_SEAL",
+        "motif": "Paired North Sea fish and tidal current",
+        "motifKo": "두 마리의 북해 물고기와 물결",
+        "primaryColor": "#14274B",
+        "reverseColor": "#F4F5F6",
+        "recommendedPrimaryBackground": "#F4F5F6",
+        "recommendedReverseBackground": "#14274B",
+        "primaryPath": "public/assets/crests/T.svg",
+        "reversePath": "public/assets/crests/T-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     }
   ],
   "rivalries": [
