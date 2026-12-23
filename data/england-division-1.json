@@ -9826,7 +9826,19 @@
           "opponentTeamId": "ENG1-P",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "MARITIME_SHIELD",
+        "motif": "Maritime compass rose and sailing vessel",
+        "motifKo": "항해 나침반과 범선",
+        "primaryColor": "#12616F",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/M.svg",
+        "reversePath": "public/assets/crests/M-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-N",
@@ -10559,7 +10571,19 @@
           "opponentTeamId": "ENG1-S",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ANGULAR_PENNANT",
+        "motif": "Locomotive driving wheel and railway tracks",
+        "motifKo": "기관차 바퀴와 철도 선로",
+        "primaryColor": "#A12330",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/N.svg",
+        "reversePath": "public/assets/crests/N-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-O",
