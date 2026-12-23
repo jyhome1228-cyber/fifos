@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "league": {
     "id": "ENG1",
     "name": "England Division 1",
@@ -133,7 +133,13 @@
     "worldbuilding": {
       "fictional": true,
       "historyVersion": 1,
-      "description": "Club histories, honours mentioned in timelines, stadiums and capacities are fictional worldbuilding."
+      "description": "Club histories, honours mentioned in timelines, stadiums and capacities are fictional worldbuilding.",
+      "rivalryVersion": 1
+    },
+    "rivalryIntensityScale": {
+      "min": 1,
+      "max": 100,
+      "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
     }
   },
   "teams": [
@@ -856,7 +862,24 @@
         "city": "Birmingham",
         "openedYear": 1909,
         "capacity": 48750
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-AR",
+          "opponentTeamId": "ENG1-R",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-AG",
+          "opponentTeamId": "ENG1-G",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-AQ",
+          "opponentTeamId": "ENG1-Q",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-B",
@@ -1577,7 +1600,19 @@
         "city": "Liverpool",
         "openedYear": 1924,
         "capacity": 37600
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-BG",
+          "opponentTeamId": "ENG1-G",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-BH",
+          "opponentTeamId": "ENG1-H",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-C",
@@ -2298,7 +2333,19 @@
         "city": "Bristol",
         "openedYear": 1931,
         "capacity": 28400
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-CM",
+          "opponentTeamId": "ENG1-M",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-CO",
+          "opponentTeamId": "ENG1-O",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-D",
@@ -3019,7 +3066,19 @@
         "city": "Leeds",
         "openedYear": 1912,
         "capacity": 35100
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-DI",
+          "opponentTeamId": "ENG1-I",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-DT",
+          "opponentTeamId": "ENG1-T",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-E",
@@ -3740,7 +3799,19 @@
         "city": "Norwich",
         "openedYear": 1936,
         "capacity": 21750
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-ES",
+          "opponentTeamId": "ENG1-S",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-EJ",
+          "opponentTeamId": "ENG1-J",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-F",
@@ -4461,7 +4532,19 @@
         "city": "London",
         "openedYear": 1927,
         "capacity": 39700
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-FQ",
+          "opponentTeamId": "ENG1-Q",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-FP",
+          "opponentTeamId": "ENG1-P",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-G",
@@ -5182,7 +5265,19 @@
         "city": "Manchester",
         "openedYear": 1910,
         "capacity": 56300
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-BG",
+          "opponentTeamId": "ENG1-B",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-AG",
+          "opponentTeamId": "ENG1-A",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-H",
@@ -5903,7 +5998,19 @@
         "city": "Newcastle upon Tyne",
         "openedYear": 1919,
         "capacity": 46200
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-HT",
+          "opponentTeamId": "ENG1-T",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-BH",
+          "opponentTeamId": "ENG1-B",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-I",
@@ -6624,7 +6731,19 @@
         "city": "Sheffield",
         "openedYear": 1921,
         "capacity": 30200
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-DI",
+          "opponentTeamId": "ENG1-D",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-IR",
+          "opponentTeamId": "ENG1-R",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-J",
@@ -7345,7 +7464,19 @@
         "city": "Nottingham",
         "openedYear": 1950,
         "capacity": 26400
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-JN",
+          "opponentTeamId": "ENG1-N",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-EJ",
+          "opponentTeamId": "ENG1-E",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-K",
@@ -8066,7 +8197,19 @@
         "city": "Southampton",
         "openedYear": 1930,
         "capacity": 31100
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-KP",
+          "opponentTeamId": "ENG1-P",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-KL",
+          "opponentTeamId": "ENG1-L",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-L",
@@ -8787,7 +8930,19 @@
         "city": "Brighton",
         "openedYear": 1956,
         "capacity": 22400
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-LO",
+          "opponentTeamId": "ENG1-O",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-KL",
+          "opponentTeamId": "ENG1-K",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-M",
@@ -9508,7 +9663,19 @@
         "city": "Plymouth",
         "openedYear": 1948,
         "capacity": 29700
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-CM",
+          "opponentTeamId": "ENG1-C",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-MP",
+          "opponentTeamId": "ENG1-P",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-N",
@@ -10229,7 +10396,19 @@
         "city": "Derby",
         "openedYear": 1913,
         "capacity": 36500
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-JN",
+          "opponentTeamId": "ENG1-J",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-NS",
+          "opponentTeamId": "ENG1-S",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-O",
@@ -10950,7 +11129,19 @@
         "city": "Oxford",
         "openedYear": 1962,
         "capacity": 18600
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-LO",
+          "opponentTeamId": "ENG1-L",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-CO",
+          "opponentTeamId": "ENG1-C",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-P",
@@ -11671,7 +11862,24 @@
         "city": "Portsmouth",
         "openedYear": 1928,
         "capacity": 43800
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-KP",
+          "opponentTeamId": "ENG1-K",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-FP",
+          "opponentTeamId": "ENG1-F",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-MP",
+          "opponentTeamId": "ENG1-M",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-Q",
@@ -12392,7 +12600,19 @@
         "city": "London",
         "openedYear": 1937,
         "capacity": 32200
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-FQ",
+          "opponentTeamId": "ENG1-F",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-AQ",
+          "opponentTeamId": "ENG1-A",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-R",
@@ -13113,7 +13333,19 @@
         "city": "Coventry",
         "openedYear": 1929,
         "capacity": 38800
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-AR",
+          "opponentTeamId": "ENG1-A",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-IR",
+          "opponentTeamId": "ENG1-I",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-S",
@@ -13834,7 +14066,19 @@
         "city": "Leicester",
         "openedYear": 1938,
         "capacity": 27200
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-ES",
+          "opponentTeamId": "ENG1-E",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-NS",
+          "opponentTeamId": "ENG1-N",
+          "priority": "SECONDARY"
+        }
+      ]
     },
     {
       "id": "ENG1-T",
@@ -14555,7 +14799,336 @@
         "city": "Hull",
         "openedYear": 1954,
         "capacity": 24300
-      }
+      },
+      "rivalries": [
+        {
+          "rivalryId": "ENG1-RIV-HT",
+          "opponentTeamId": "ENG1-H",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG1-RIV-DT",
+          "opponentTeamId": "ENG1-D",
+          "priority": "SECONDARY"
+        }
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "id": "ENG1-RIV-AR",
+      "teamIds": [
+        "ENG1-A",
+        "ENG1-R"
+      ],
+      "name": "Midlands Works Derby",
+      "nameKo": "미들랜즈 공업 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1908,
+      "intensity": 96,
+      "historyKo": "버밍엄과 코번트리의 제조업 공동체가 창단한 양 구단의 자존심 대결. 산업 도시의 전통과 지역 팬 문화가 맞물려 있다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-BG",
+      "teamIds": [
+        "ENG1-B",
+        "ENG1-G"
+      ],
+      "name": "North West Derby",
+      "nameKo": "노스웨스트 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1906,
+      "intensity": 98,
+      "historyKo": "리버풀 항만과 맨체스터 철도·공업 지역의 주도권 경쟁에서 발전한 전통 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-CM",
+      "teamIds": [
+        "ENG1-C",
+        "ENG1-M"
+      ],
+      "name": "West Country Derby",
+      "nameKo": "웨스트 컨트리 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1922,
+      "intensity": 88,
+      "historyKo": "브리스톨과 플리머스의 남서부 지역 대표권과 유망주 발굴을 둘러싼 전통 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-DI",
+      "teamIds": [
+        "ENG1-D",
+        "ENG1-I"
+      ],
+      "name": "Yorkshire Works Derby",
+      "nameKo": "요크셔 공장 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1913,
+      "intensity": 93,
+      "historyKo": "리즈 직물공장과 셰필드 제철소 출신 구단의 대결로, 체력과 조직력을 중시하는 두 축구 문화가 맞붙는다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-ES",
+      "teamIds": [
+        "ENG1-E",
+        "ENG1-S"
+      ],
+      "name": "Market Town Clash",
+      "nameKo": "마켓 타운 클래시",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1934,
+      "intensity": 83,
+      "historyKo": "노리치의 농업·시장 공동체와 레스터의 상인·경공업 공동체 사이 지역 육성 축구의 자존심을 둘러싼 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-FQ",
+      "teamIds": [
+        "ENG1-F",
+        "ENG1-Q"
+      ],
+      "name": "Capital Derby",
+      "nameKo": "캐피털 더비",
+      "type": "CITY_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1918,
+      "intensity": 99,
+      "historyKo": "런던 서부의 폭스헤이븐과 북동부의 퀸스미어가 수도 대표성을 두고 벌이는 도시 더비다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-HT",
+      "teamIds": [
+        "ENG1-H",
+        "ENG1-T"
+      ],
+      "name": "North Sea Clash",
+      "nameKo": "북해 클래시",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1935,
+      "intensity": 86,
+      "historyKo": "뉴캐슬의 조선 공동체와 헐의 어업·항만 공동체를 상징하는 북해 연안 구단의 자부심 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-JN",
+      "teamIds": [
+        "ENG1-J",
+        "ENG1-N"
+      ],
+      "name": "East Midlands Derby",
+      "nameKo": "이스트 미들랜즈 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1920,
+      "intensity": 94,
+      "historyKo": "노팅엄의 청년 스포츠 문화와 더비의 철도공장 전통이 충돌하는 지역 더비다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-KP",
+      "teamIds": [
+        "ENG1-K",
+        "ENG1-P"
+      ],
+      "name": "South Coast Dock Derby",
+      "nameKo": "사우스 코스트 도크 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1908,
+      "intensity": 99,
+      "historyKo": "사우샘프턴과 포츠머스의 항만 공동체가 서로 지역 대표 구단임을 주장하며 오랫동안 경쟁해왔다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-LO",
+      "teamIds": [
+        "ENG1-L",
+        "ENG1-O"
+      ],
+      "name": "Academy Cup Clash",
+      "nameKo": "아카데미 컵 클래시",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1998,
+      "intensity": 78,
+      "historyKo": "브라이턴과 옥스퍼드의 젊은 선수 육성 중심 구단이 가상 전국 컵 대회에서 반복적으로 만나 형성된 비지역 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-AG",
+      "teamIds": [
+        "ENG1-A",
+        "ENG1-G"
+      ],
+      "name": "Industrial Crown",
+      "nameKo": "인더스트리얼 크라운",
+      "type": "TITLE_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1962,
+      "intensity": 97,
+      "historyKo": "두 산업 도시 전통 강호의 1부 정상 경쟁으로 발전한 우승 후보 간 맞대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-BH",
+      "teamIds": [
+        "ENG1-B",
+        "ENG1-H"
+      ],
+      "name": "Dockyard Challenge",
+      "nameKo": "도크야드 챌린지",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1957,
+      "intensity": 79,
+      "historyKo": "리버풀의 항만 문화와 뉴캐슬의 조선 문화가 만나 형성된 전통적인 전국 단위 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-CO",
+      "teamIds": [
+        "ENG1-C",
+        "ENG1-O"
+      ],
+      "name": "Scholars' Cup Clash",
+      "nameKo": "스칼러스 컵 클래시",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 2001,
+      "intensity": 77,
+      "historyKo": "교육 중심으로 시작한 두 구단이 유소년 기술 축구의 우위를 겨루며 형성된 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-DT",
+      "teamIds": [
+        "ENG1-D",
+        "ENG1-T"
+      ],
+      "name": "Yorkshire Crossroads Derby",
+      "nameKo": "요크셔 동서부 클래시",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1954,
+      "intensity": 81,
+      "historyKo": "리즈의 내륙 도시와 헐의 항구 도시가 요크셔 지역 대표성을 두고 맞붙는 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-EJ",
+      "teamIds": [
+        "ENG1-E",
+        "ENG1-J"
+      ],
+      "name": "Youth Cup Rivalry",
+      "nameKo": "유스 컵 라이벌리",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1989,
+      "intensity": 75,
+      "historyKo": "지역 유소년 출신 선수 육성과 가상 컵 대회 경쟁을 통해 만들어진 라이벌 관계다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-FP",
+      "teamIds": [
+        "ENG1-F",
+        "ENG1-P"
+      ],
+      "name": "Capital to Coast Clash",
+      "nameKo": "캐피털 투 코스트 클래시",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1982,
+      "intensity": 82,
+      "historyKo": "수도와 남부 해안의 전통 구단들이 전국 컵 대회의 경쟁을 거치며 형성한 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-IR",
+      "teamIds": [
+        "ENG1-I",
+        "ENG1-R"
+      ],
+      "name": "Steel & Wheels Clash",
+      "nameKo": "스틸 앤 휠즈 클래시",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1929,
+      "intensity": 80,
+      "historyKo": "제철업을 배경으로 한 아이언포드와 기계 제조업에서 출발한 레드윅의 산업 전통 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-KL",
+      "teamIds": [
+        "ENG1-K",
+        "ENG1-L"
+      ],
+      "name": "Southern Shore Derby",
+      "nameKo": "서던 쇼어 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1971,
+      "intensity": 80,
+      "historyKo": "사우샘프턴과 브라이턴의 남부 해안 구단들이 지역 유망주 발굴과 리그 경쟁으로 발전시킨 지역 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-NS",
+      "teamIds": [
+        "ENG1-N",
+        "ENG1-S"
+      ],
+      "name": "Midlands Crossroads",
+      "nameKo": "미들랜즈 크로스로드",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1938,
+      "intensity": 85,
+      "historyKo": "더비와 레스터의 교통·상업 중심 도시 간 지역 대표성 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-MP",
+      "teamIds": [
+        "ENG1-M",
+        "ENG1-P"
+      ],
+      "name": "Maritime Cup Clash",
+      "nameKo": "머리타임 컵 클래시",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1955,
+      "intensity": 80,
+      "historyKo": "플리머스 항해 학교와 포츠머스 조선 공동체라는 해양 전통을 공유하는 구단들의 컵 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG1-RIV-AQ",
+      "teamIds": [
+        "ENG1-A",
+        "ENG1-Q"
+      ],
+      "name": "Metropolitan Cup Clash",
+      "nameKo": "메트로폴리탄 컵 클래시",
+      "type": "TRADITIONAL_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1996,
+      "intensity": 76,
+      "historyKo": "버밍엄 전통 강호와 런던의 신흥 1부 구단이 가상 컵 무대에서 균형 잡힌 전술과 공격 축구의 우위를 두고 발전시킨 경쟁이다.",
+      "fictional": true
     }
   ]
 }
