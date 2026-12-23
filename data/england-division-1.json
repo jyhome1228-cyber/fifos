@@ -2368,7 +2368,19 @@
           "opponentTeamId": "ENG1-O",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "HERALDIC_LOCKUP",
+        "motif": "Quill, open book and laurel",
+        "motifKo": "깃펜, 펼친 책, 월계수",
+        "primaryColor": "#172A45",
+        "reverseColor": "#F5F5F5",
+        "primaryPath": "public/assets/crests/C.svg",
+        "reversePath": "public/assets/crests/C-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-D",
@@ -3101,7 +3113,19 @@
           "opponentTeamId": "ENG1-T",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ANGULAR_SHIELD",
+        "motif": "Textile loom and weaving shuttle",
+        "motifKo": "직물 베틀과 북",
+        "primaryColor": "#167B49",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/D.svg",
+        "reversePath": "public/assets/crests/D-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-E",
