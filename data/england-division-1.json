@@ -5350,7 +5350,21 @@
           "opponentTeamId": "ENG1-A",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "OCTAGON",
+        "motif": "Railway viaduct and track",
+        "motifKo": "철도 교량과 선로",
+        "primaryColor": "#5DA8D5",
+        "reverseColor": "#173B57",
+        "recommendedPrimaryBackground": "#173B57",
+        "recommendedReverseBackground": "#5DA8D5",
+        "primaryPath": "public/assets/crests/G.svg",
+        "reversePath": "public/assets/crests/G-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-H",
@@ -6083,7 +6097,21 @@
           "opponentTeamId": "ENG1-B",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ARCHED_SHIELD",
+        "motif": "Steam ship, guiding star and sea waves",
+        "motifKo": "증기선, 길잡이 별, 파도",
+        "primaryColor": "#152D53",
+        "reverseColor": "#F28B32",
+        "recommendedPrimaryBackground": "#FFFFFF",
+        "recommendedReverseBackground": "#152D53",
+        "primaryPath": "public/assets/crests/H.svg",
+        "reversePath": "public/assets/crests/H-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-I",
