@@ -29,6 +29,12 @@ Independent fictional football game database — not an ELEVOS fork.
 - Each home stadium has a stable ID, original English and Korean name, home city, opening year and capacity. Stadium names, history, honours and capacities are fictional game-world data; cities are real English locations.
 - Player identities, player portraits, squad selections and ratings remain unchanged. The club histories are fixed background lore, independent of future live season results.
 
-Deferred for later: bespoke emblems, rivalries, competition rules and gameplay.
+## Rivalries (schema v4)
+
+- There are 21 bilateral fictional rivalry records: 10 primary and 11 secondary. Every club has exactly one primary rivalry and at least one secondary rivalry.
+- Each record has a stable ID, two team IDs, bilingual rivalry name, type, fictional inception year, narrative intensity (1–100) and Korean background lore. Team-level `rivalries` references point to the canonical league records.
+- Intensity describes narrative significance only; it does not modify ratings or match results. No head-to-head results have been seeded.
+
+Deferred for later: bespoke club emblems, competition rules and gameplay. Crest direction: original monochrome heritage-style marks, adapted to each club's established colours and founding heritage; do not copy existing football club crests.
 
 Original PNGs remain in the source asset collection; these WebP files are web-optimized versions of the selected current artwork.
