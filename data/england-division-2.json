@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 22,
+      "clubsWithCrests": 24,
       "plannedClubs": 24
     }
   },
@@ -16613,7 +16613,7 @@
       },
       "crestPlan": {
         "motifKo": "양모와 방직 셔틀",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -17259,7 +17259,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-WX",
@@ -17306,7 +17306,18 @@
           "bytes": 373758,
           "sha256": "e562ddf80f417f40650427cafe2187d7b98e42062043618f1374d90f67a36212"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Wool skein and weaver shuttle",
+        "motifKo": "양모 실타래와 방직 셔틀",
+        "primaryColor": "#8A333B",
+        "primaryPath": "public/assets/crests/eng2/W.svg",
+        "reversePath": "public/assets/crests/eng2/W-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-X",
@@ -17344,7 +17355,7 @@
       },
       "crestPlan": {
         "motifKo": "석회암과 철도 바퀴",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -17990,7 +18001,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-WX",
@@ -18037,7 +18048,18 @@
           "bytes": 357446,
           "sha256": "af42654457cd565013bdd0804179aae056ee2c7db2a5088fd68f619c7e004d52"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "RAILWAY_PLATE_SHIELD",
+        "motif": "Eight-spoked railway wheel and layered limestone",
+        "motifKo": "8살 철도 바퀴와 석회암 지층",
+        "primaryColor": "#541C64",
+        "primaryPath": "public/assets/crests/eng2/X.svg",
+        "reversePath": "public/assets/crests/eng2/X-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     }
   ],
   "rivalries": [
