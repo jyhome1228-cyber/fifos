@@ -1,0 +1,1457 @@
+{
+  "schemaVersion": 1,
+  "status": "CLUB_FOUNDATION_DRAFT",
+  "league": {
+    "id": "ENG2",
+    "name": "England Division 2",
+    "nameKo": "잉글랜드 2부 리그",
+    "country": "England",
+    "fictional": true,
+    "teamCount": 24,
+    "playersPerTeam": 18,
+    "ratingScale": {
+      "min": 1,
+      "max": 99
+    },
+    "season": "2026/27",
+    "ageReferenceDate": "2026-12-23",
+    "balanceVersion": 1,
+    "powerFormula": "80% starting XI mean overall + 20% remaining squad mean overall",
+    "overallWeights": {
+      "GK": [
+        0.23,
+        0.2,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CB": [
+        0.12,
+        0.03,
+        0.13,
+        0.06,
+        0.39,
+        0.27
+      ],
+      "LB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "RB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "CDM": [
+        0.1,
+        0.05,
+        0.28,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CM": [
+        0.13,
+        0.12,
+        0.32,
+        0.22,
+        0.1,
+        0.11
+      ],
+      "CAM": [
+        0.15,
+        0.23,
+        0.27,
+        0.29,
+        0.02,
+        0.04
+      ],
+      "RW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "LW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "ST": [
+        0.21,
+        0.37,
+        0.07,
+        0.2,
+        0.02,
+        0.13
+      ],
+      "RM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ],
+      "LM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ]
+    },
+    "attributeKeys": {
+      "outfield": [
+        "pace",
+        "shooting",
+        "passing",
+        "dribbling",
+        "defending",
+        "physical"
+      ],
+      "goalkeeper": [
+        "diving",
+        "handling",
+        "kicking",
+        "reflexes",
+        "positioning"
+      ]
+    },
+    "worldbuilding": {
+      "fictional": true,
+      "historyVersion": 0,
+      "rivalryVersion": 0,
+      "crestVersion": 0,
+      "description": "Original fictional clubs; club details, kit colors and ratings are proposed design targets, not final player ratings."
+    },
+    "rivalryIntensityScale": {
+      "min": 1,
+      "max": 100,
+      "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
+    },
+    "plannedPlayerCount": 432,
+    "plannedPortraitSheets": 48,
+    "competitionPlan": {
+      "rounds": 46,
+      "fixturesPerSeason": 552,
+      "homeAway": true,
+      "promotion": {
+        "automaticPlaces": 2,
+        "playoffPlaces": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "playoffWinners": 1
+      },
+      "relegation": {
+        "places": 3,
+        "status": "PLANNED_PENDING_DIVISION_3"
+      },
+      "status": "PROPOSED"
+    }
+  },
+  "teams": [
+    {
+      "id": "ENG2-A",
+      "code": "A",
+      "name": "Wearhaven United",
+      "nameKo": "웨어헤이븐 유나이티드",
+      "shortName": "WEA",
+      "city": "Sunderland",
+      "country": "England",
+      "primaryColor": "#9C2437",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1887,
+      "history": {
+        "summary": "조선소 노동자들이 창단한 강한 압박 축구의 전통 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-A-STADIUM",
+        "name": "Wearhaven Dock Park",
+        "city": "Sunderland",
+        "capacity": 32500,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 73.8,
+        "rank": 3,
+        "tier": "PROMOTION_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#9C2437",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "조선소 크레인과 강물",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-AB",
+          "opponentTeamId": "ENG2-B",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-B",
+      "code": "B",
+      "name": "Teesborough FC",
+      "nameKo": "티즈버러 FC",
+      "shortName": "TEE",
+      "city": "Middlesbrough",
+      "country": "England",
+      "primaryColor": "#173D70",
+      "secondaryColor": "#D84C32",
+      "foundedYear": 1893,
+      "history": {
+        "summary": "제철소와 강변 공동체에서 출발한 조직력 중심 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-B-STADIUM",
+        "name": "Teesborough Forge",
+        "city": "Middlesbrough",
+        "capacity": 28700,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 71.6,
+        "rank": 9,
+        "tier": "PLAYOFF_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#173D70",
+        "secondaryColor": "#D84C32",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "용광로와 강철 교량",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-AB",
+          "opponentTeamId": "ENG2-A",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-C",
+      "code": "C",
+      "name": "Fylderock Town",
+      "nameKo": "파일드록 타운",
+      "shortName": "FYL",
+      "city": "Blackpool",
+      "country": "England",
+      "primaryColor": "#ED811D",
+      "secondaryColor": "#172B4F",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "해안 상인과 지역 관광업 종사자들이 창단했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-C-STADIUM",
+        "name": "Fylderock Promenade",
+        "city": "Blackpool",
+        "capacity": 19800,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 66.7,
+        "rank": 17,
+        "tier": "MID_TABLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#ED811D",
+        "secondaryColor": "#172B4F",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "해안 바위와 등대",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-CD",
+          "opponentTeamId": "ENG2-D",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-D",
+      "code": "D",
+      "name": "Ribblewick Athletic",
+      "nameKo": "리블윅 애슬레틱",
+      "shortName": "RIB",
+      "city": "Preston",
+      "country": "England",
+      "primaryColor": "#17324C",
+      "secondaryColor": "#F2F2F2",
+      "foundedYear": 1889,
+      "history": {
+        "summary": "직물 공장의 노동자 축구팀에서 성장한 리그 경험 많은 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-D-STADIUM",
+        "name": "Ribblewick Mill Ground",
+        "city": "Preston",
+        "capacity": 27300,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 72.5,
+        "rank": 6,
+        "tier": "PLAYOFF_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#17324C",
+        "secondaryColor": "#F2F2F2",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "직물 베틀과 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-CD",
+          "opponentTeamId": "ENG2-C",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-E",
+      "code": "E",
+      "name": "Darwenbrook Rovers",
+      "nameKo": "다윈브룩 로버스",
+      "shortName": "DAR",
+      "city": "Blackburn",
+      "country": "England",
+      "primaryColor": "#24664E",
+      "secondaryColor": "#F2D350",
+      "foundedYear": 1895,
+      "history": {
+        "summary": "면직 산업 공동체에서 출발해 유소년을 중용해왔다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-E-STADIUM",
+        "name": "Brookside Works",
+        "city": "Blackburn",
+        "capacity": 22200,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 69.8,
+        "rank": 13,
+        "tier": "MID_TABLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#24664E",
+        "secondaryColor": "#F2D350",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "물레와 개울",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-EF",
+          "opponentTeamId": "ENG2-F",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-F",
+      "code": "F",
+      "name": "Pendleforge FC",
+      "nameKo": "펜들포지 FC",
+      "shortName": "PEN",
+      "city": "Burnley",
+      "country": "England",
+      "primaryColor": "#702C46",
+      "secondaryColor": "#88B7D5",
+      "foundedYear": 1884,
+      "history": {
+        "summary": "산업 도시의 노동자들이 설립한 체력과 공중볼에 강한 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-F-STADIUM",
+        "name": "Pendleforge Hill",
+        "city": "Burnley",
+        "capacity": 26500,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 74.1,
+        "rank": 2,
+        "tier": "PROMOTION_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#702C46",
+        "secondaryColor": "#88B7D5",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "언덕과 단조 망치",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-EF",
+          "opponentTeamId": "ENG2-E",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-G",
+      "code": "G",
+      "name": "Maltbridge Wanderers",
+      "nameKo": "몰트브리지 원더러스",
+      "shortName": "MAL",
+      "city": "Bolton",
+      "country": "England",
+      "primaryColor": "#F5F4EF",
+      "secondaryColor": "#23415D",
+      "foundedYear": 1900,
+      "history": {
+        "summary": "마을 상점과 양조장 직원들의 지역 대회에서 출발했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-G-STADIUM",
+        "name": "Maltbridge Common",
+        "city": "Bolton",
+        "capacity": 24700,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 70.7,
+        "rank": 10,
+        "tier": "PLAYOFF_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#F5F4EF",
+        "secondaryColor": "#23415D",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "보리와 다리",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-GH",
+          "opponentTeamId": "ENG2-H",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-H",
+      "code": "H",
+      "name": "Canalford Athletic",
+      "nameKo": "커낼포드 애슬레틱",
+      "shortName": "CAN",
+      "city": "Wigan",
+      "country": "England",
+      "primaryColor": "#2155A1",
+      "secondaryColor": "#E9E9E9",
+      "foundedYear": 1920,
+      "history": {
+        "summary": "운하와 창고의 노동자들이 만든 실용적인 축구팀.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-H-STADIUM",
+        "name": "Canalford Basin",
+        "city": "Wigan",
+        "capacity": 19000,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 65.9,
+        "rank": 19,
+        "tier": "RELEGATION_BATTLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#2155A1",
+        "secondaryColor": "#E9E9E9",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "운하 수문과 닻",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-GH",
+          "opponentTeamId": "ENG2-G",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-I",
+      "code": "I",
+      "name": "Kilnworth City",
+      "nameKo": "킬른워스 시티",
+      "shortName": "KIL",
+      "city": "Stoke-on-Trent",
+      "country": "England",
+      "primaryColor": "#C1272D",
+      "secondaryColor": "#F8F7F2",
+      "foundedYear": 1891,
+      "history": {
+        "summary": "도자기 작업장 공동체가 창단한 강인한 전통 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-I-STADIUM",
+        "name": "Kilnworth Pottery Park",
+        "city": "Stoke-on-Trent",
+        "capacity": 29700,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 73.2,
+        "rank": 4,
+        "tier": "PROMOTION_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#C1272D",
+        "secondaryColor": "#F8F7F2",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "가마와 도자기",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-IJ",
+          "opponentTeamId": "ENG2-J",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-J",
+      "code": "J",
+      "name": "Wulvergate FC",
+      "nameKo": "울버게이트 FC",
+      "shortName": "WUL",
+      "city": "Wolverhampton",
+      "country": "England",
+      "primaryColor": "#D6A51D",
+      "secondaryColor": "#191919",
+      "foundedYear": 1888,
+      "history": {
+        "summary": "금속 가공 노동자와 상인들이 설립한 승격 후보 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-J-STADIUM",
+        "name": "Wulvergate Foundry",
+        "city": "Wolverhampton",
+        "capacity": 31200,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 74.6,
+        "rank": 1,
+        "tier": "PROMOTION_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#D6A51D",
+        "secondaryColor": "#191919",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "성문과 금속 문장",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-IJ",
+          "opponentTeamId": "ENG2-I",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-K",
+      "code": "K",
+      "name": "Saddleford Town",
+      "nameKo": "새들포드 타운",
+      "shortName": "SAD",
+      "city": "Walsall",
+      "country": "England",
+      "primaryColor": "#C7433E",
+      "secondaryColor": "#232A38",
+      "foundedYear": 1912,
+      "history": {
+        "summary": "가죽 공방과 지역 장인들의 소규모 클럽이 기원이다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-K-STADIUM",
+        "name": "Saddleford Leather Ground",
+        "city": "Walsall",
+        "capacity": 16300,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 64.9,
+        "rank": 21,
+        "tier": "RELEGATION_BATTLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#C7433E",
+        "secondaryColor": "#232A38",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "가죽 끈과 말굽",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-KL",
+          "opponentTeamId": "ENG2-L",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-L",
+      "code": "L",
+      "name": "Brackenwell United",
+      "nameKo": "브래컨웰 유나이티드",
+      "shortName": "BRA",
+      "city": "West Bromwich",
+      "country": "England",
+      "primaryColor": "#253B74",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1886,
+      "history": {
+        "summary": "공업 지역의 여러 생활체육팀이 연합해 결성했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-L-STADIUM",
+        "name": "Brackenwell Park",
+        "city": "West Bromwich",
+        "capacity": 28600,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 72.9,
+        "rank": 5,
+        "tier": "PLAYOFF_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#253B74",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "산업 굴뚝과 깃발",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-KL",
+          "opponentTeamId": "ENG2-K",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-M",
+      "code": "M",
+      "name": "Kennetbridge FC",
+      "nameKo": "케넷브리지 FC",
+      "shortName": "KEN",
+      "city": "Reading",
+      "country": "England",
+      "primaryColor": "#287CB8",
+      "secondaryColor": "#F5F5F5",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "강변 상인과 철도 종사자 중심의 클럽으로 성장했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-M-STADIUM",
+        "name": "Kennetbridge Field",
+        "city": "Reading",
+        "capacity": 23700,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 70,
+        "rank": 12,
+        "tier": "MID_TABLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#287CB8",
+        "secondaryColor": "#F5F5F5",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "하천 다리와 별",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-MN",
+          "opponentTeamId": "ENG2-N",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-N",
+      "code": "N",
+      "name": "Ashrail Town",
+      "nameKo": "애시레일 타운",
+      "shortName": "ASH",
+      "city": "Swindon",
+      "country": "England",
+      "primaryColor": "#AB2D37",
+      "secondaryColor": "#333333",
+      "foundedYear": 1897,
+      "history": {
+        "summary": "철도 정비공들의 직장 축구팀을 모체로 창단했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-N-STADIUM",
+        "name": "Ashrail Junction",
+        "city": "Swindon",
+        "capacity": 21200,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 67.2,
+        "rank": 16,
+        "tier": "MID_TABLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#AB2D37",
+        "secondaryColor": "#333333",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "철도 궤도와 물푸레 잎",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-MN",
+          "opponentTeamId": "ENG2-M",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-O",
+      "code": "O",
+      "name": "Colnebury FC",
+      "nameKo": "콜른버리 FC",
+      "shortName": "COL",
+      "city": "Watford",
+      "country": "England",
+      "primaryColor": "#F2C437",
+      "secondaryColor": "#20252C",
+      "foundedYear": 1901,
+      "history": {
+        "summary": "지역 시장의 청년 모임에서 출발한 빠른 역습 축구의 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-O-STADIUM",
+        "name": "Colnebury Meadow",
+        "city": "Watford",
+        "capacity": 22500,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 71.9,
+        "rank": 8,
+        "tier": "PLAYOFF_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#F2C437",
+        "secondaryColor": "#20252C",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "시장탑과 벌",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-OP",
+          "opponentTeamId": "ENG2-P",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-P",
+      "code": "P",
+      "name": "Hatterwick United",
+      "nameKo": "해터윅 유나이티드",
+      "shortName": "HAT",
+      "city": "Luton",
+      "country": "England",
+      "primaryColor": "#E65D29",
+      "secondaryColor": "#203451",
+      "foundedYear": 1889,
+      "history": {
+        "summary": "모자 제조업 노동자들이 지역 대회를 계기로 결성했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-P-STADIUM",
+        "name": "Hatterwick Lane",
+        "city": "Luton",
+        "capacity": 16900,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 70.4,
+        "rank": 11,
+        "tier": "MID_TABLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#E65D29",
+        "secondaryColor": "#203451",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "직물 모자와 바늘",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-OP",
+          "opponentTeamId": "ENG2-O",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-Q",
+      "code": "Q",
+      "name": "Camlock Athletic",
+      "nameKo": "캠록 애슬레틱",
+      "shortName": "CAM",
+      "city": "Cambridge",
+      "country": "England",
+      "primaryColor": "#285D5B",
+      "secondaryColor": "#E9D9AC",
+      "foundedYear": 1910,
+      "history": {
+        "summary": "지역 학생과 시민이 함께 창단한 기술 육성형 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-Q-STADIUM",
+        "name": "Camlock Scholars Field",
+        "city": "Cambridge",
+        "capacity": 14800,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 63.7,
+        "rank": 23,
+        "tier": "RELEGATION_BATTLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#285D5B",
+        "secondaryColor": "#E9D9AC",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "열린 책과 강의 수문",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-QR",
+          "opponentTeamId": "ENG2-R",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-R",
+      "code": "R",
+      "name": "Nenecrest City",
+      "nameKo": "넨크레스트 시티",
+      "shortName": "NEN",
+      "city": "Peterborough",
+      "country": "England",
+      "primaryColor": "#3057B2",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1923,
+      "history": {
+        "summary": "지역 철도 창고와 청년 스포츠 클럽에서 출발했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-R-STADIUM",
+        "name": "Nenecrest Stadium",
+        "city": "Peterborough",
+        "capacity": 17500,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 66.1,
+        "rank": 18,
+        "tier": "MID_TABLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#3057B2",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "아치형 교각과 물결",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-QR",
+          "opponentTeamId": "ENG2-Q",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-S",
+      "code": "S",
+      "name": "Orwellgate Rovers",
+      "nameKo": "오웰게이트 로버스",
+      "shortName": "ORW",
+      "city": "Ipswich",
+      "country": "England",
+      "primaryColor": "#224B8B",
+      "secondaryColor": "#EAF0F4",
+      "foundedYear": 1896,
+      "history": {
+        "summary": "강변 선박 수리공들이 결성한 공격적인 전통 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-S-STADIUM",
+        "name": "Orwellgate Quay",
+        "city": "Ipswich",
+        "capacity": 25300,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 72.1,
+        "rank": 7,
+        "tier": "PLAYOFF_CONTENDER",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#224B8B",
+        "secondaryColor": "#EAF0F4",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "선박과 강변 문",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-ST",
+          "opponentTeamId": "ENG2-T",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-T",
+      "code": "T",
+      "name": "Castlefen FC",
+      "nameKo": "캐슬펜 FC",
+      "shortName": "CAS",
+      "city": "Colchester",
+      "country": "England",
+      "primaryColor": "#467DA9",
+      "secondaryColor": "#E2DFD3",
+      "foundedYear": 1927,
+      "history": {
+        "summary": "지역 주민들의 공동체 스포츠 모임이 프로로 성장했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-T-STADIUM",
+        "name": "Castlefen Green",
+        "city": "Colchester",
+        "capacity": 12800,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 62.8,
+        "rank": 24,
+        "tier": "RELEGATION_BATTLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#467DA9",
+        "secondaryColor": "#E2DFD3",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "석조 성벽과 잎사귀",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-ST",
+          "opponentTeamId": "ENG2-S",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-U",
+      "code": "U",
+      "name": "Exevale Town",
+      "nameKo": "엑스베일 타운",
+      "shortName": "EXE",
+      "city": "Exeter",
+      "country": "England",
+      "primaryColor": "#A42B34",
+      "secondaryColor": "#F4E5C4",
+      "foundedYear": 1906,
+      "history": {
+        "summary": "지역 상인과 학생들이 만든 유소년 중심 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-U-STADIUM",
+        "name": "Exevale Ground",
+        "city": "Exeter",
+        "capacity": 14300,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 64.2,
+        "rank": 22,
+        "tier": "RELEGATION_BATTLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#A42B34",
+        "secondaryColor": "#F4E5C4",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "하천과 돌다리",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-UV",
+          "opponentTeamId": "ENG2-V",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-V",
+      "code": "V",
+      "name": "Pinecliff Athletic",
+      "nameKo": "파인클리프 애슬레틱",
+      "shortName": "PIN",
+      "city": "Bournemouth",
+      "country": "England",
+      "primaryColor": "#284237",
+      "secondaryColor": "#EBCB36",
+      "foundedYear": 1915,
+      "history": {
+        "summary": "해안 공동체가 결성한 활발한 측면 플레이 중심 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-V-STADIUM",
+        "name": "Pinecliff Coast Stadium",
+        "city": "Bournemouth",
+        "capacity": 20100,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 68.9,
+        "rank": 15,
+        "tier": "MID_TABLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#284237",
+        "secondaryColor": "#EBCB36",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "소나무와 절벽",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-UV",
+          "opponentTeamId": "ENG2-U",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-W",
+      "code": "W",
+      "name": "Woolminster City",
+      "nameKo": "울민스터 시티",
+      "shortName": "WOO",
+      "city": "Bradford",
+      "country": "England",
+      "primaryColor": "#8A333B",
+      "secondaryColor": "#DC9C32",
+      "foundedYear": 1890,
+      "history": {
+        "summary": "양모 방직공장이 연합해 만든 지역 전통 구단.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-W-STADIUM",
+        "name": "Woolminster Mill",
+        "city": "Bradford",
+        "capacity": 25700,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 69.3,
+        "rank": 14,
+        "tier": "MID_TABLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#8A333B",
+        "secondaryColor": "#DC9C32",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "양모와 방직 셔틀",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-WX",
+          "opponentTeamId": "ENG2-X",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG2-X",
+      "code": "X",
+      "name": "Limestone Rovers",
+      "nameKo": "라임스톤 로버스",
+      "shortName": "LIM",
+      "city": "Doncaster",
+      "country": "England",
+      "primaryColor": "#541C64",
+      "secondaryColor": "#F4F4F4",
+      "foundedYear": 1914,
+      "history": {
+        "summary": "철도·석재 작업자들의 축구 모임에서 출발했다.",
+        "status": "DRAFT"
+      },
+      "stadium": {
+        "id": "ENG2-X-STADIUM",
+        "name": "Limestone End",
+        "city": "Doncaster",
+        "capacity": 15900,
+        "status": "DRAFT"
+      },
+      "strengthPlan": {
+        "targetRating": 65.3,
+        "rank": 20,
+        "tier": "RELEGATION_BATTLE",
+        "status": "TARGET_NOT_COMPUTED"
+      },
+      "kitPlan": {
+        "primaryColor": "#541C64",
+        "secondaryColor": "#F4F4F4",
+        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "석회암과 철도 바퀴",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG2-RIV-WX",
+          "opponentTeamId": "ENG2-W",
+          "priority": "PRIMARY"
+        }
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "id": "ENG2-RIV-AB",
+      "name": "North East Works Derby",
+      "teamIds": [
+        "ENG2-A",
+        "ENG2-B"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-CD",
+      "name": "Lancashire Coast Derby",
+      "teamIds": [
+        "ENG2-C",
+        "ENG2-D"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-EF",
+      "name": "Pennine Mill Derby",
+      "teamIds": [
+        "ENG2-E",
+        "ENG2-F"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-GH",
+      "name": "Canalside Derby",
+      "teamIds": [
+        "ENG2-G",
+        "ENG2-H"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-IJ",
+      "name": "Potteries–Black Country Clash",
+      "teamIds": [
+        "ENG2-I",
+        "ENG2-J"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-KL",
+      "name": "Black Country Craft Derby",
+      "teamIds": [
+        "ENG2-K",
+        "ENG2-L"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-MN",
+      "name": "Rail and River Derby",
+      "teamIds": [
+        "ENG2-M",
+        "ENG2-N"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-OP",
+      "name": "Herts–Beds Derby",
+      "teamIds": [
+        "ENG2-O",
+        "ENG2-P"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-QR",
+      "name": "Fens Crossroads Derby",
+      "teamIds": [
+        "ENG2-Q",
+        "ENG2-R"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-ST",
+      "name": "East Anglian Border Derby",
+      "teamIds": [
+        "ENG2-S",
+        "ENG2-T"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-UV",
+      "name": "South Coast Challenge",
+      "teamIds": [
+        "ENG2-U",
+        "ENG2-V"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    },
+    {
+      "id": "ENG2-RIV-WX",
+      "name": "Yorkshire Industrial Clash",
+      "teamIds": [
+        "ENG2-W",
+        "ENG2-X"
+      ],
+      "priority": "PRIMARY",
+      "status": "DRAFT",
+      "fictional": true
+    }
+  ]
+}
