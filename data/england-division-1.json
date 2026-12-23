@@ -4154,6 +4154,352 @@
             "physical": 67
           },
           "nameKo": "재스퍼 브리저"
+        },
+        {
+          "id": "ENG1-D-19",
+          "name": "Iwan Treharne",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 23,
+          "shirtNumber": 12,
+          "overall": 71,
+          "stats": {
+            "diving": 73,
+            "handling": 70,
+            "kicking": 67,
+            "reflexes": 75,
+            "positioning": 70
+          },
+          "nameKo": "이완 트레하른",
+          "nationality": "Wales"
+        },
+        {
+          "id": "ENG1-D-20",
+          "name": "Yaw Ofori",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 25,
+          "shirtNumber": 20,
+          "overall": 76,
+          "stats": {
+            "pace": 72,
+            "shooting": 51,
+            "passing": 72,
+            "dribbling": 68,
+            "defending": 82,
+            "physical": 84
+          },
+          "nameKo": "야우 오포리",
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG1-D-21",
+          "name": "Vojtech Kralik",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 21,
+          "shirtNumber": 21,
+          "overall": 73,
+          "stats": {
+            "pace": 81,
+            "shooting": 59,
+            "passing": 73,
+            "dribbling": 76,
+            "defending": 75,
+            "physical": 72
+          },
+          "nameKo": "보이테흐 크랄리크",
+          "nationality": "Czechia"
+        },
+        {
+          "id": "ENG1-D-22",
+          "name": "Karim El Masry",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 74,
+          "stats": {
+            "pace": 81,
+            "shooting": 62,
+            "passing": 75,
+            "dribbling": 77,
+            "defending": 76,
+            "physical": 75
+          },
+          "nameKo": "카림 엘마스리",
+          "nationality": "Egypt"
+        },
+        {
+          "id": "ENG1-D-23",
+          "name": "Darnell Fairhurst",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 76,
+          "stats": {
+            "pace": 71,
+            "shooting": 67,
+            "passing": 80,
+            "dribbling": 75,
+            "defending": 80,
+            "physical": 82
+          },
+          "nameKo": "다넬 페어허스트",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-D-24",
+          "name": "Leonel Faria",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CAM",
+            "CDM"
+          ],
+          "age": 22,
+          "shirtNumber": 24,
+          "overall": 75,
+          "stats": {
+            "pace": 75,
+            "shooting": 71,
+            "passing": 80,
+            "dribbling": 81,
+            "defending": 68,
+            "physical": 74
+          },
+          "nameKo": "레오넬 파리아",
+          "nationality": "Portugal"
+        },
+        {
+          "id": "ENG1-D-25",
+          "name": "Archie Westlake",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 19,
+          "shirtNumber": 25,
+          "overall": 70,
+          "stats": {
+            "pace": 77,
+            "shooting": 69,
+            "passing": 76,
+            "dribbling": 79,
+            "defending": 45,
+            "physical": 63
+          },
+          "nameKo": "아치 웨스트레이크",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-D-26",
+          "name": "Milan Tshimanga",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM",
+            "LW"
+          ],
+          "age": 26,
+          "shirtNumber": 26,
+          "overall": 75,
+          "stats": {
+            "pace": 80,
+            "shooting": 82,
+            "passing": 70,
+            "dribbling": 77,
+            "defending": 49,
+            "physical": 79
+          },
+          "nameKo": "밀란 심망가",
+          "nationality": "Belgium"
+        },
+        {
+          "id": "ENG1-D-27",
+          "name": "Rafael Junqueira",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/D-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 20,
+          "shirtNumber": 27,
+          "overall": 72,
+          "stats": {
+            "pace": 85,
+            "shooting": 70,
+            "passing": 71,
+            "dribbling": 79,
+            "defending": 48,
+            "physical": 66
+          },
+          "nameKo": "하파엘 중케이라",
+          "nationality": "Brazil"
         }
       ],
       "formation": "4-3-3",
@@ -4173,7 +4519,7 @@
       "strength": {
         "rating": 77.1,
         "startingXI": 78.6,
-        "bench": 70.9,
+        "bench": 72.4,
         "attack": 78,
         "midfield": 80.3,
         "defence": 78.8,
