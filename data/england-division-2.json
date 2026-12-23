@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 6,
+      "clubsWithCrests": 8,
       "plannedClubs": 24
     }
   },
@@ -4730,7 +4730,7 @@
       },
       "crestPlan": {
         "motifKo": "보리와 다리",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -5387,7 +5387,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-GH",
@@ -5434,7 +5434,18 @@
           "bytes": 347452,
           "sha256": "a8d7769013673490fb0d545a7c22bcef683214d31271f6dcfd9fc6ef4916f90f"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "OVAL",
+        "motif": "Barley ears and triple-span stone bridge",
+        "motifKo": "보리 이삭과 세 아치 석조 다리",
+        "primaryColor": "#23415D",
+        "primaryPath": "public/assets/crests/eng2/G.svg",
+        "reversePath": "public/assets/crests/eng2/G-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-H",
@@ -5472,7 +5483,7 @@
       },
       "crestPlan": {
         "motifKo": "운하 수문과 닻",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -6118,7 +6129,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-GH",
@@ -6165,7 +6176,18 @@
           "bytes": 756518,
           "sha256": "f8915f5a4dd97e7499124b8fc25b287206c39171df12166ae5661975000969ec"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "OCTAGONAL_SHIELD",
+        "motif": "Canal lock gates and mooring anchor",
+        "motifKo": "운하 수문과 닻",
+        "primaryColor": "#2155A1",
+        "primaryPath": "public/assets/crests/eng2/H.svg",
+        "reversePath": "public/assets/crests/eng2/H-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-I",
