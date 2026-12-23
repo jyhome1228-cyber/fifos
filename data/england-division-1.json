@@ -824,6 +824,352 @@
             "physical": 68
           },
           "nameKo": "펠리페 케이로스"
+        },
+        {
+          "id": "ENG1-A-19",
+          "name": "Ellis Wrenford",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 12,
+          "overall": 76,
+          "stats": {
+            "diving": 78,
+            "handling": 75,
+            "kicking": 72,
+            "reflexes": 79,
+            "positioning": 76
+          },
+          "nameKo": "엘리스 렌퍼드",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-A-20",
+          "name": "Kwame Asante",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 23,
+          "shirtNumber": 20,
+          "overall": 80,
+          "stats": {
+            "pace": 75,
+            "shooting": 53,
+            "passing": 74,
+            "dribbling": 70,
+            "defending": 85,
+            "physical": 86
+          },
+          "nameKo": "콰메 아산테",
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG1-A-21",
+          "name": "Kacper Rudzki",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 21,
+          "shirtNumber": 21,
+          "overall": 77,
+          "stats": {
+            "pace": 84,
+            "shooting": 62,
+            "passing": 77,
+            "dribbling": 79,
+            "defending": 79,
+            "physical": 75
+          },
+          "nameKo": "카츠페르 루츠키",
+          "nationality": "Poland"
+        },
+        {
+          "id": "ENG1-A-22",
+          "name": "Yassine El Mansouri",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 25,
+          "shirtNumber": 22,
+          "overall": 79,
+          "stats": {
+            "pace": 85,
+            "shooting": 67,
+            "passing": 80,
+            "dribbling": 82,
+            "defending": 79,
+            "physical": 76
+          },
+          "nameKo": "야신 엘 만수리",
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG1-A-23",
+          "name": "Rhys Pritchard",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 22,
+          "shirtNumber": 23,
+          "overall": 78,
+          "stats": {
+            "pace": 73,
+            "shooting": 66,
+            "passing": 81,
+            "dribbling": 76,
+            "defending": 80,
+            "physical": 82
+          },
+          "nameKo": "리스 프리처드",
+          "nationality": "Wales"
+        },
+        {
+          "id": "ENG1-A-24",
+          "name": "Chinedu Okafor",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 26,
+          "shirtNumber": 24,
+          "overall": 81,
+          "stats": {
+            "pace": 77,
+            "shooting": 77,
+            "passing": 85,
+            "dribbling": 83,
+            "defending": 76,
+            "physical": 82
+          },
+          "nameKo": "치네두 오카포르",
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-A-25",
+          "name": "Malachi Fenwick",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 19,
+          "shirtNumber": 25,
+          "overall": 75,
+          "stats": {
+            "pace": 81,
+            "shooting": 73,
+            "passing": 79,
+            "dribbling": 82,
+            "defending": 47,
+            "physical": 65
+          },
+          "nameKo": "말라카이 펜윅",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-A-26",
+          "name": "Tiago Figueiral",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM",
+            "LW"
+          ],
+          "age": 24,
+          "shirtNumber": 26,
+          "overall": 80,
+          "stats": {
+            "pace": 83,
+            "shooting": 85,
+            "passing": 74,
+            "dribbling": 82,
+            "defending": 50,
+            "physical": 79
+          },
+          "nameKo": "티아구 피게이랄",
+          "nationality": "Portugal"
+        },
+        {
+          "id": "ENG1-A-27",
+          "name": "Sander Nygaard",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/A-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 20,
+          "shirtNumber": 27,
+          "overall": 77,
+          "stats": {
+            "pace": 88,
+            "shooting": 75,
+            "passing": 73,
+            "dribbling": 82,
+            "defending": 50,
+            "physical": 72
+          },
+          "nameKo": "산데르 뉘고르",
+          "nationality": "Norway"
         }
       ],
       "formation": "4-3-3",
@@ -843,7 +1189,7 @@
       "strength": {
         "rating": 83.4,
         "startingXI": 84.5,
-        "bench": 79,
+        "bench": 78.5,
         "attack": 85.3,
         "midfield": 84.3,
         "defence": 84,

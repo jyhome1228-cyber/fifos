@@ -8,7 +8,7 @@ const context=vm.createContext({document,window:{addEventListener(){},scrollTo()
 const run=code=>vm.runInContext(code,context);vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context);
 setTimeout(()=>{
   const get=id=>document.getElementById(id),count=(id,needle)=>(get(id).innerHTML.match(new RegExp(needle,'g'))||[]).length;
-  assert.equal(run('teams.length'),44);assert.equal(run('players.length'),792);assert.equal(Object.keys(audit.clips).length,792);assert.equal(Object.keys(audit.offsetY).length,22);assert.equal(run('rivalries.length'),33);
+  assert.equal(run('teams.length'),44);const rosterTotal=data.flatMap(d=>d.teams).reduce((n,t)=>n+t.players.length,0);assert.equal(run('players.length'),rosterTotal);assert.equal(Object.keys(audit.clips).length,rosterTotal);assert.equal(Object.keys(audit.offsetY).length,22);assert.equal(run('rivalries.length'),33);
   for(const row of [0,1,2])for(const col of [0,1,2]){
     const style=run('portraitStyle('+JSON.stringify({row,column:col,path:'public/assets/players/J-01.webp'})+')');
     assert.ok(style.includes('background-position:'+col*50+'% '+row*50+'%'));
@@ -22,25 +22,25 @@ setTimeout(()=>{
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
   run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
   for(const d of data)for(const t of d.teams){
-    assert.equal(t.players.length,18);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
+    assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,t.id==='ENG1-A'?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
     for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
     run('renderClub('+JSON.stringify(t.id)+')');
-    assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),18,t.id);assert.equal(count('app','--seam-top:'),29,t.id);
+    assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),t.players.length,t.id);assert.equal(count('app','--seam-top:'),t.players.length+11,t.id);
     assert.ok(t.players.every(p=>/[가-힣]/.test(p.nameKo)),t.id);
-    assert.equal(count('app','clip-path:polygon'),29,t.id);
+    assert.equal(count('app','clip-path:polygon'),t.players.length+11,t.id);
     for(const p of t.players){const pts=audit.clips[p.id];assert.ok(pts.length>=6&&pts.length%2===0&&pts.every(x=>x>=0&&x<=418),p.id);if(audit.offsetY[p.id])assert.ok(p.portrait.row>0,p.id);}
     for(const p of t.players)assert.ok(get('app').innerHTML.includes(p.nameKo),p.id);
-    run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),19,t.id);run('state.rosterView="cards"');
+    run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),t.players.length+1,t.id);run('state.rosterView="cards"');
     for(const p of t.players){run('openPlayer('+JSON.stringify(p.id)+')');assert.equal(count('player-content','class="stat-row"'),Object.keys(p.stats).length,p.id)}
   }
   run('state.league="all";renderLeagues()');assert.equal(count('app','<tr>'),46);
-  run('renderPlayers()');assert.equal(get('player-count').textContent,'792명');assert.equal(count('player-results','class="player-card"'),36);
+  run('renderPlayers()');assert.equal(get('player-count').textContent,rosterTotal+'명');assert.equal(count('player-results','class="player-card"'),36);
   run('state.playerView="table";playerResults()');assert.equal(count('player-results','<tr>'),37);
   run('state.playerView="cards";state.playerSearch="김준서";state.playerPage=1;playerResults()');assert.equal(get('player-count').textContent,'1명');assert.ok(get('player-results').innerHTML.includes('김준서'));assert.equal(run('playerById.get("ENG1-A-09").name'), 'Junseo Kim');
   run('state.playerSearch="";playerResults()');
-  run('state.position="GK";playerResults()');assert.equal(get('player-count').textContent,'88명');
+  run('state.position="GK";playerResults()');assert.equal(get('player-count').textContent,'89명');
   run('state.playerPage=2;playerResults()');assert.match(get('pagination').innerHTML,/2 \/ 3/);
   run('renderRivals()');assert.equal(count('app','class="rival-card"'),33);
   run('state.rivalPriority="PRIMARY";renderRivals()');assert.equal(count('app','class="rival-card"'),22);
-  console.log('PASS: 44 club cards and colors, 792 Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, 33 rivalries');
+  console.log('PASS: 44 club cards and colors, 801 Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, 33 rivalries');
 },0);
