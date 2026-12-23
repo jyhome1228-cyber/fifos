@@ -135,7 +135,7 @@
       "fictional": true,
       "historyVersion": 0,
       "rivalryVersion": 0,
-      "crestVersion": 0,
+      "crestVersion": 1,
       "description": "Original fictional clubs; club details, kit colors and ratings are proposed design targets, not final player ratings."
     },
     "rivalryIntensityScale": {
@@ -169,6 +169,10 @@
       "clubsWithPlayers": 24,
       "playersRegistered": 432,
       "portraitSheets": 48
+    },
+    "crestProgress": {
+      "clubsWithCrests": 2,
+      "plannedClubs": 24
     }
   },
   "teams": [
@@ -208,7 +212,7 @@
       },
       "crestPlan": {
         "motifKo": "조선소 크레인과 강물",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -865,7 +869,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-AB",
@@ -912,7 +916,18 @@
           "bytes": 338886,
           "sha256": "6e123c487add70e1fef05e4be011bc67dcfc75fc6a08103612234f6b6818c1fb"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "SHIELD",
+        "motif": "Shipyard crane, cargo ship and river waves",
+        "motifKo": "조선소 크레인, 화물선, 강물",
+        "primaryColor": "#9C2437",
+        "primaryPath": "public/assets/crests/eng2/A.svg",
+        "reversePath": "public/assets/crests/eng2/A-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-B",
@@ -950,7 +965,7 @@
       },
       "crestPlan": {
         "motifKo": "용광로와 강철 교량",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -1607,7 +1622,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-AB",
@@ -1654,7 +1669,18 @@
           "bytes": 331216,
           "sha256": "3dd8fd8166597b82e374ef136fcf6ed0d3952181c5342485f7ac1654012f064f"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Steel arch bridge and forge furnace",
+        "motifKo": "강철 아치 교량과 용광로",
+        "primaryColor": "#173D70",
+        "primaryPath": "public/assets/crests/eng2/B.svg",
+        "reversePath": "public/assets/crests/eng2/B-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-C",
