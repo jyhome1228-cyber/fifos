@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 10,
+      "clubsWithCrests": 12,
       "plannedClubs": 24
     }
   },
@@ -7709,7 +7709,7 @@
       },
       "crestPlan": {
         "motifKo": "가죽 끈과 말굽",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -8355,7 +8355,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-KL",
@@ -8402,7 +8402,18 @@
           "bytes": 356098,
           "sha256": "0eb1c98610c431a49d7d585d21394029f897c70ab2a17afb2ecc69a6b1776ace"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "STITCHED_CARTOUCHE",
+        "motif": "Horseshoe and saddlery buckle",
+        "motifKo": "말굽과 가죽 버클",
+        "primaryColor": "#C7433E",
+        "primaryPath": "public/assets/crests/eng2/K.svg",
+        "reversePath": "public/assets/crests/eng2/K-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-L",
@@ -8440,7 +8451,7 @@
       },
       "crestPlan": {
         "motifKo": "산업 굴뚝과 깃발",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -9086,7 +9097,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-KL",
@@ -9133,7 +9144,18 @@
           "bytes": 344304,
           "sha256": "ad3c9116e9454d2e8f8bc43df1e2a2b4af088ca9cf99462110cb6556f7225481"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUNDED_SHIELD",
+        "motif": "Industrial chimneys, factory and union pennant",
+        "motifKo": "산업 굴뚝과 공장, 연합 깃발",
+        "primaryColor": "#253B74",
+        "primaryPath": "public/assets/crests/eng2/L.svg",
+        "reversePath": "public/assets/crests/eng2/L-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-M",
