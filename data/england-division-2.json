@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 12,
+      "clubsWithCrests": 14,
       "plannedClubs": 24
     }
   },
@@ -9193,7 +9193,7 @@
       },
       "crestPlan": {
         "motifKo": "하천 다리와 별",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -9839,7 +9839,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-MN",
@@ -9886,7 +9886,18 @@
           "bytes": 340118,
           "sha256": "7ed0dfa86dad6ab87c29692f2b113309bb08a660d4f7adb380a8e5f950d9480b"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Single-span river bridge and star",
+        "motifKo": "단일 아치 하천 다리와 별",
+        "primaryColor": "#287CB8",
+        "primaryPath": "public/assets/crests/eng2/M.svg",
+        "reversePath": "public/assets/crests/eng2/M-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-N",
@@ -9924,7 +9935,7 @@
       },
       "crestPlan": {
         "motifKo": "철도 궤도와 물푸레 잎",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -10570,7 +10581,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-MN",
@@ -10617,7 +10628,18 @@
           "bytes": 324066,
           "sha256": "cdaf06672d47f1117b0029fe9240b5f28438728bb9518b4259cd1d6d0d7061da"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ANGULAR_SHIELD",
+        "motif": "Compound ash leaf and railway track",
+        "motifKo": "물푸레나무 겹잎과 철도 궤도",
+        "primaryColor": "#AB2D37",
+        "primaryPath": "public/assets/crests/eng2/N.svg",
+        "reversePath": "public/assets/crests/eng2/N-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-O",
