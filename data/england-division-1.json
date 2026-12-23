@@ -12811,7 +12811,20 @@
           "opponentTeamId": "ENG1-A",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ARCHED_SHIELD",
+        "motif": "Three garden arches and wrought-iron gates",
+        "motifKo": "세 개의 정원 아치와 철제 문",
+        "primaryColor": "#78A9D0",
+        "reverseColor": "#FFFFFF",
+        "recommendedReverseBackground": "#172B42",
+        "primaryPath": "public/assets/crests/Q.svg",
+        "reversePath": "public/assets/crests/Q-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-R",
@@ -13544,7 +13557,19 @@
           "opponentTeamId": "ENG1-I",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "OCTAGONAL_CYCLE_BADGE",
+        "motif": "Vintage bicycle and cycle head badge",
+        "motifKo": "클래식 자전거와 팔각형 헤드 배지",
+        "primaryColor": "#81283D",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/R.svg",
+        "reversePath": "public/assets/crests/R-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-S",
