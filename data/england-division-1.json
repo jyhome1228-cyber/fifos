@@ -11316,7 +11316,19 @@
           "opponentTeamId": "ENG1-C",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CIRCULAR_SEAL",
+        "motif": "Oak leaf and open book",
+        "motifKo": "참나무 잎과 펼친 책",
+        "primaryColor": "#1E794D",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/O.svg",
+        "reversePath": "public/assets/crests/O-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-P",
@@ -12054,7 +12066,19 @@
           "opponentTeamId": "ENG1-M",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "HERALDIC_SHIELD",
+        "motif": "Crossed shipwright mallets and ship hull on slipway",
+        "motifKo": "조선공 망치와 건조 중인 선체",
+        "primaryColor": "#152748",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/P.svg",
+        "reversePath": "public/assets/crests/P-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-Q",
