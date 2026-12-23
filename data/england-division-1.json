@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "league": {
     "id": "ENG1",
     "name": "England Division 1",
@@ -134,7 +134,8 @@
       "fictional": true,
       "historyVersion": 1,
       "description": "Club histories, honours mentioned in timelines, stadiums and capacities are fictional worldbuilding.",
-      "rivalryVersion": 1
+      "rivalryVersion": 1,
+      "crestVersion": 1
     },
     "rivalryIntensityScale": {
       "min": 1,
@@ -879,7 +880,18 @@
           "opponentTeamId": "ENG1-Q",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "SHIELD",
+        "motif": "Forge hammers, anvil, heraldic sprigs",
+        "motifKo": "교차 망치, 모루, 문장형 가지",
+        "primaryColor": "#B51F31",
+        "primaryPath": "public/assets/crests/A.svg",
+        "reversePath": "public/assets/crests/A-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-B",
@@ -1612,7 +1624,18 @@
           "opponentTeamId": "ENG1-H",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Dock crane, anchor, harbour waves",
+        "motifKo": "항만 크레인, 닻, 파도",
+        "primaryColor": "#1554C5",
+        "primaryPath": "public/assets/crests/B.svg",
+        "reversePath": "public/assets/crests/B-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-C",
