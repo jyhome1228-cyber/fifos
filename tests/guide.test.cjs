@@ -8,6 +8,15 @@ const run=code=>vm.runInContext(code,context);vm.runInContext(fs.readFileSync(pa
 setTimeout(()=>{
   const get=id=>document.getElementById(id),count=(id,needle)=>(get(id).innerHTML.match(new RegExp(needle,'g'))||[]).length;
   assert.equal(run('teams.length'),44);assert.equal(run('players.length'),792);assert.equal(run('rivalries.length'),33);
+  for(const row of [0,1,2])for(const col of [0,1,2]){
+    const style=run('portraitStyle('+JSON.stringify({row,column:col,path:'public/assets/players/J-01.webp'})+')');
+    assert.ok(style.includes('background-position:'+col*50+'% '+row*50+'%'));
+    assert.ok(style.includes('--seam-top:'+(row>0?'2.8%':'0%')));
+    assert.ok(style.includes('--seam-left:'+(col>0?'4%':'0%')));
+    assert.ok(style.includes('--seam-right:'+(col<2?'4%':'0%')));
+    assert.ok(style.includes('--seam-bottom:'+(row<2?'3%':'0%')));
+  }
+  assert.ok(fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('mask-composite:intersect'));
   assert.equal(count('club-grid','class="club-card"'),44);
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
   run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
@@ -15,7 +24,7 @@ setTimeout(()=>{
     assert.equal(t.players.length,18);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
     for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
     run('renderClub('+JSON.stringify(t.id)+')');
-    assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),18,t.id);
+    assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),18,t.id);assert.equal(count('app','--seam-top:'),29,t.id);
     assert.ok(t.players.every(p=>/[가-힣]/.test(p.nameKo)),t.id);
     for(const p of t.players)assert.ok(get('app').innerHTML.includes(p.nameKo),p.id);
     run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),19,t.id);run('state.rosterView="cards"');

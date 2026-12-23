@@ -38,3 +38,17 @@
 .card-art{background:linear-gradient(to bottom,transparent 78.2%,#fff 78.2%),linear-gradient(135deg,#fff 0%,#eff1f4 54%,#dce0e5 100%)}
 .card-frame{z-index:1}
 .card-name{background:transparent}
+
+/* Hide pixels from neighboring portrait cells without zooming/cropping the visible subject.
+   Interior edges receive a transparent guard band; outer sheet edges stay intact. */
+.card-portrait,.portrait{
+  --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 calc(100% - var(--seam-bottom-fade,0%)),transparent calc(100% - var(--seam-bottom,0%)));
+  --sprite-horizontal:linear-gradient(to right,transparent var(--seam-left,0%),#000 var(--seam-left-fade,0%),#000 calc(100% - var(--seam-right-fade,0%)),transparent calc(100% - var(--seam-right,0%)));
+  -webkit-mask-image:var(--sprite-vertical),var(--sprite-horizontal);
+  -webkit-mask-composite:source-in;
+  mask-image:var(--sprite-vertical),var(--sprite-horizontal);
+  mask-composite:intersect;
+}
+.card-portrait{
+  --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 88%,transparent 100%);
+}
