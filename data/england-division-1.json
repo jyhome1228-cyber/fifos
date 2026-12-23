@@ -6844,7 +6844,19 @@
           "opponentTeamId": "ENG1-R",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "GEAR_SEAL",
+        "motif": "Gear outline and blast furnace flame",
+        "motifKo": "톱니바퀴와 용광로 불꽃",
+        "primaryColor": "#343434",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/I.svg",
+        "reversePath": "public/assets/crests/I-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-J",
@@ -7577,7 +7589,19 @@
           "opponentTeamId": "ENG1-E",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Juniper tree and rolling vale",
+        "motifKo": "주니퍼 나무와 계곡",
+        "primaryColor": "#6538A6",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/J.svg",
+        "reversePath": "public/assets/crests/J-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-K",
