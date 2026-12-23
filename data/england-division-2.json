@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 8,
+      "clubsWithCrests": 10,
       "plannedClubs": 24
     }
   },
@@ -6225,7 +6225,7 @@
       },
       "crestPlan": {
         "motifKo": "가마와 도자기",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -6871,7 +6871,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-IJ",
@@ -6918,7 +6918,18 @@
           "bytes": 322984,
           "sha256": "b12c0d57c0d2900cf3726581e252f7e184376b12826a5c260faa7c4ab020b697"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Bottle kiln and pottery urn",
+        "motifKo": "병형 가마와 도자기",
+        "primaryColor": "#C1272D",
+        "primaryPath": "public/assets/crests/eng2/I.svg",
+        "reversePath": "public/assets/crests/eng2/I-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-J",
@@ -6956,7 +6967,7 @@
       },
       "crestPlan": {
         "motifKo": "성문과 금속 문장",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -7602,7 +7613,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-IJ",
@@ -7649,7 +7660,18 @@
           "bytes": 355946,
           "sha256": "4b213b628f030b68e7dd1a332fefb6d63c94144de963038a18c37f12a5e51b90"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CURVED_SHIELD",
+        "motif": "Castellated gateway and cast-iron portcullis",
+        "motifKo": "성문과 주철 격자문",
+        "primaryColor": "#191919",
+        "primaryPath": "public/assets/crests/eng2/J.svg",
+        "reversePath": "public/assets/crests/eng2/J-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-K",
