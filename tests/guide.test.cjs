@@ -1,13 +1,14 @@
 // Dependency-free data and rendering regression tests. Run: node tests/guide.test.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),data=[1,2].map(n=>JSON.parse(fs.readFileSync(path.join(root,'data','england-division-'+n+'.json'),'utf8')));
+const audit=JSON.parse(fs.readFileSync(path.join(root,'data','portrait-clips.json'),'utf8'));
 const elements=new Map(),listeners=new Map();
 const document={getElementById(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',open:false,addEventListener(type,fn){listeners.set(id+':'+type,fn)},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)},querySelectorAll(){return []}};
-const context=vm.createContext({document,window:{addEventListener(){},scrollTo(){}},location:{hash:'#clubs'},console,fetch:async url=>({ok:true,json:async()=>data[url.includes('division-1')?0:1]})});
+const context=vm.createContext({document,window:{addEventListener(){},scrollTo(){}},location:{hash:'#clubs'},console,fetch:async url=>({ok:true,json:async()=>url.includes('portrait-clips')?audit:data[url.includes('division-1')?0:1]})});
 const run=code=>vm.runInContext(code,context);vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context);
 setTimeout(()=>{
   const get=id=>document.getElementById(id),count=(id,needle)=>(get(id).innerHTML.match(new RegExp(needle,'g'))||[]).length;
-  assert.equal(run('teams.length'),44);assert.equal(run('players.length'),792);assert.equal(run('rivalries.length'),33);
+  assert.equal(run('teams.length'),44);assert.equal(run('players.length'),792);assert.equal(Object.keys(audit.clips).length,792);assert.equal(Object.keys(audit.offsetY).length,22);assert.equal(run('rivalries.length'),33);
   for(const row of [0,1,2])for(const col of [0,1,2]){
     const style=run('portraitStyle('+JSON.stringify({row,column:col,path:'public/assets/players/J-01.webp'})+')');
     assert.ok(style.includes('background-position:'+col*50+'% '+row*50+'%'));
@@ -26,6 +27,8 @@ setTimeout(()=>{
     run('renderClub('+JSON.stringify(t.id)+')');
     assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),18,t.id);assert.equal(count('app','--seam-top:'),29,t.id);
     assert.ok(t.players.every(p=>/[가-힣]/.test(p.nameKo)),t.id);
+    assert.equal(count('app','clip-path:polygon'),29,t.id);
+    for(const p of t.players){const pts=audit.clips[p.id];assert.ok(pts.length>=6&&pts.length%2===0&&pts.every(x=>x>=0&&x<=418),p.id);if(audit.offsetY[p.id])assert.ok(p.portrait.row>0,p.id);}
     for(const p of t.players)assert.ok(get('app').innerHTML.includes(p.nameKo),p.id);
     run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),19,t.id);run('state.rosterView="cards"');
     for(const p of t.players){run('openPlayer('+JSON.stringify(p.id)+')');assert.equal(count('player-content','class="stat-row"'),Object.keys(p.stats).length,p.id)}

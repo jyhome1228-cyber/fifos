@@ -24,22 +24,29 @@ function kitAccent(t){
  return {base,accent:l>.78?color(t.kitPlan?.secondaryColor||t.secondaryColor||t.crest?.primaryColor,"#25354c"):base};
 }
 function cardFrame(){return '<svg class="card-frame" viewBox="0 0 300 455" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110 106 0H194L0 198Z" fill="#fff" opacity=".75"/><path d="M300 98 138 256 116 256 300 76Z" fill="currentColor" opacity=".055"/><path d="M300 128 169 256" stroke="currentColor" opacity=".13"/><path d="M0 315 41 356H0Z" fill="currentColor" opacity=".11"/><path d="M0 315 41 356" stroke="currentColor" stroke-width="1.6" opacity=".36"/><path d="M0 1H300V8H0Z M0 8H54L46 16H0Z M246 8H300V16H254Z" fill="currentColor"/><path d="M10 21V53 M290 21V53 M9 436V445H36 M291 436V445H264" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M0 356H300" stroke="currentColor" stroke-width="3"/><path d="M134 356 142 348H158L166 356 158 364H142Z" fill="currentColor"/></svg>'}
-// Sprite sheets can touch at their 3×3 seams. Mask only shared edges, preserving scale and outer edges.
-function portraitStyle(q){
+// Per-player clipping geometry calculated from the 88 original transparent sheets.
+let portraitAudit={clips:{},offsetY:{}};
+function portraitStyle(q,id){
  const col=Math.max(0,Math.min(2,Number(q.column)||0)),row=Math.max(0,Math.min(2,Number(q.row)||0));
- return 'background-image:url(&quot;'+esc(asset(q.path))+'&quot;);background-position:'+col*50+'% '+row*50+'%;--seam-top:'+(row>0?'2.8%':'0%')+';--seam-top-fade:'+(row>0?'4%':'0%')+';--seam-left:'+(col>0?'4%':'0%')+';--seam-left-fade:'+(col>0?'5.2%':'0%')+';--seam-right:'+(col<2?'4%':'0%')+';--seam-right-fade:'+(col<2?'5.2%':'0%')+';--seam-bottom:'+(row<2?'3%':'0%')+';--seam-bottom-fade:'+(row<2?'4%':'0%');
+ const pts=portraitAudit.clips?.[id], valid=Array.isArray(pts)&&pts.length>=6&&pts.length%2===0&&pts.every(v=>Number.isFinite(v)&&v>=0&&v<=418);
+ const offset=valid&&row>0?Math.max(-24,Math.min(0,Number(portraitAudit.offsetY?.[id])||0)):0;
+ const y=((row*418+offset)/836*100).toFixed(5).replace(/\.?0+$/,"")||"0";
+ const polygon=valid?"clip-path:polygon("+Array.from({length:pts.length/2},(_,i)=>(pts[i*2]/418*100).toFixed(3)+"% "+(pts[i*2+1]/418*100).toFixed(3)+"%").join(",")+");":"";
+ // Fall back to the safe generic mask if the optional audit file cannot be loaded.
+ const top=!valid&&row>0,left=!valid&&col>0,right=!valid&&col<2,bottom=!valid&&row<2;
+ return 'background-image:url(&quot;'+esc(asset(q.path))+'&quot;);background-position:'+col*50+'% '+y+'%;'+polygon+'--seam-top:'+(top?'2.8%':'0%')+';--seam-top-fade:'+(top?'4%':'0%')+';--seam-left:'+(left?'4%':'0%')+';--seam-left-fade:'+(left?'5.2%':'0%')+';--seam-right:'+(right?'4%':'0%')+';--seam-right-fade:'+(right?'5.2%':'0%')+';--seam-bottom:'+(bottom?'3%':'0%')+';--seam-bottom-fade:'+(bottom?'4%':'0%');
 }
 function playerCard(p){
  const t=teamById.get(p.teamId),{base,accent}=kitAccent(t),q=p.portrait;
  const title=playerName(p);
- const img=q?'<span class="card-portrait" style="'+portraitStyle(q)+'"></span>':'';
+ const img=q?'<span class="card-portrait" style="'+portraitStyle(q,p.id)+'"></span>':'';
  const crestPath=luminance(t.crest?.primaryColor||base)>.58?(t.crest?.reversePath||t.crest?.primaryPath):t.crest?.primaryPath;
  return '<button class="player-card" data-player="'+esc(p.id)+'" type="button" aria-label="'+esc(title+' '+p.position+' '+p.overall+' 선수 정보')+'" style="--kit:'+base+';--card-accent:'+accent+'"><div class="card-art">'+cardFrame()+img+'<div class="card-rating"><strong>'+p.overall+'</strong><span>'+esc(p.position)+'</span></div><img class="card-crest" src="'+esc(asset(crestPath))+'" alt="" loading="lazy"><div class="card-name"><strong>'+esc(title)+'</strong><span>26/27</span></div></div><div class="card-meta"><span>'+esc(p.position)+' · '+p.age+'세</span><span>NO. '+p.shirtNumber+'</span></div></button>';
 }
 function playerCards(ps){return '<div class="player-card-grid">'+ps.map(playerCard).join("")+'</div>'}
 function viewControls(scope){const selected=scope==="roster"?state.rosterView:state.playerView;return '<div class="view-controls" role="group" aria-label="선수 보기"><button type="button" data-view-scope="'+scope+'" data-player-view="cards" aria-pressed="'+(selected==="cards")+'">카드</button><button type="button" data-view-scope="'+scope+'" data-player-view="table" aria-pressed="'+(selected==="table")+'">목록</button></div>'}
 function rosterContent(ps){return state.rosterView==="cards"?playerCards(ps):playerTable(ps,true)}
-function portrait(p){const q=p.portrait;if(!q)return "";return '<span class="portrait" aria-hidden="true" style="background-size:300% 300%;'+portraitStyle(q)+'"></span>'}
+function portrait(p){const q=p.portrait;if(!q)return "";return '<span class="portrait" aria-hidden="true" style="background-size:300% 300%;'+portraitStyle(q,p.id)+'"></span>'}
 function swatches(t){return '<span class="club-colors" aria-label="유니폼 색상"><i class="swatch" style="background:'+color(t.primaryColor)+'"></i>'+(t.secondaryColor?'<i class="swatch" style="background:'+color(t.secondaryColor)+'"></i>':'')+'</span>'}
 function leagueTabs(){return '<div class="league-tabs" role="group" aria-label="리그 선택">'+[["all","전체",44],["ENG1","1부 리그",20],["ENG2","2부 리그",24]].map(([id,label,count])=>'<button type="button" data-league="'+id+'" class="'+(state.league===id?'active':'')+'" aria-pressed="'+(state.league===id)+'">'+label+' <span>'+count+'</span></button>').join("")+'</div>'}
 function pageTop(title,sub){return '<div class="page-top"><div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div></div>'}
@@ -99,5 +106,5 @@ app.addEventListener("click",e=>{const v=e.target.closest("[data-player-view]");
 $("close-player").addEventListener("click",()=>$("player-dialog").close());
 $("player-dialog").addEventListener("click",e=>{if(e.target===$("player-dialog")||e.target.closest("[data-close-dialog]"))$("player-dialog").close()});
 window.addEventListener("hashchange",()=>render(true));
-async function init(){try{const raw=await Promise.all([1,2].map(async n=>{const res=await fetch("./data/england-division-"+n+".json");if(!res.ok)throw Error("HTTP "+res.status);return res.json()}));leagues=raw.map(normalize);teams=leagues.flatMap(l=>l.teams);rivalries=leagues.flatMap(l=>l.rivalries);players=teams.flatMap(t=>t.players);teamById=new Map(teams.map(t=>[t.id,t]));playerById=new Map(players.map(p=>[p.id,p]));render()}catch(e){console.error(e);app.innerHTML='<p class="message">구단 데이터를 불러올 수 없습니다. 새로고침 후 다시 시도해 주세요.</p>'}}
+async function init(){try{const [raw,audit]=await Promise.all([Promise.all([1,2].map(async n=>{const res=await fetch("./data/england-division-"+n+".json");if(!res.ok)throw Error("HTTP "+res.status);return res.json()})),fetch("./data/portrait-clips.json?v=1").then(r=>r.ok?r.json():null).catch(()=>null)]);if(audit&&audit.clips&&audit.offsetY)portraitAudit=audit;leagues=raw.map(normalize);teams=leagues.flatMap(l=>l.teams);rivalries=leagues.flatMap(l=>l.rivalries);players=teams.flatMap(t=>t.players);teamById=new Map(teams.map(t=>[t.id,t]));playerById=new Map(players.map(p=>[p.id,p]));render()}catch(e){console.error(e);app.innerHTML='<p class="message">구단 데이터를 불러올 수 없습니다. 새로고침 후 다시 시도해 주세요.</p>'}}
 init();
