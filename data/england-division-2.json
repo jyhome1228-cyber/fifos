@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 4,
+      "clubsWithCrests": 6,
       "plannedClubs": 24
     }
   },
@@ -3224,7 +3224,7 @@
       },
       "crestPlan": {
         "motifKo": "물레와 개울",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -3881,7 +3881,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-EF",
@@ -3928,7 +3928,18 @@
           "bytes": 318326,
           "sha256": "46b620ff98b538f331ce954bde6c597c579778a8ef2b2e235803c2fb3fb95f7d"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Mill wheel and stream",
+        "motifKo": "물레와 개울",
+        "primaryColor": "#24664E",
+        "primaryPath": "public/assets/crests/eng2/E.svg",
+        "reversePath": "public/assets/crests/eng2/E-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-F",
@@ -3966,7 +3977,7 @@
       },
       "crestPlan": {
         "motifKo": "언덕과 단조 망치",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -4623,7 +4634,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-EF",
@@ -4670,7 +4681,18 @@
           "bytes": 359434,
           "sha256": "57e8942417110a49f27e001c11bc73b900735e1fd91fe07f0da7157e0d146f6c"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "POINTED_SHIELD",
+        "motif": "Pendle hills and crossed forge hammers",
+        "motifKo": "언덕과 교차 단조 망치",
+        "primaryColor": "#702C46",
+        "primaryPath": "public/assets/crests/eng2/F.svg",
+        "reversePath": "public/assets/crests/eng2/F-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-G",
