@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 16,
+      "clubsWithCrests": 18,
       "plannedClubs": 24
     }
   },
@@ -12161,7 +12161,7 @@
       },
       "crestPlan": {
         "motifKo": "열린 책과 강의 수문",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -12807,7 +12807,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-QR",
@@ -12854,7 +12854,18 @@
           "bytes": 346150,
           "sha256": "1be80e24be5e128da31314dfe45a0ea40392f13b9993c6bb5abd39fea8fe684b"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ARCHED_BOOKPLATE",
+        "motif": "Open book and river sluice gates",
+        "motifKo": "열린 책과 강의 수문",
+        "primaryColor": "#285D5B",
+        "primaryPath": "public/assets/crests/eng2/Q.svg",
+        "reversePath": "public/assets/crests/eng2/Q-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-R",
@@ -12892,7 +12903,7 @@
       },
       "crestPlan": {
         "motifKo": "아치형 교각과 물결",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -13538,7 +13549,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-QR",
@@ -13585,7 +13596,18 @@
           "bytes": 289188,
           "sha256": "030765ff0b2f3b35fc2ddc5eee5b742b60893c65af6974dab796ca8c0701b3f7"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CURVED_SHOULDER_SHIELD",
+        "motif": "Twin pointed stone arches and river waves",
+        "motifKo": "두 첨두 아치 교각과 물결",
+        "primaryColor": "#3057B2",
+        "primaryPath": "public/assets/crests/eng2/R.svg",
+        "reversePath": "public/assets/crests/eng2/R-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-S",
