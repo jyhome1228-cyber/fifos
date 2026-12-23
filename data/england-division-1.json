@@ -3858,7 +3858,21 @@
           "opponentTeamId": "ENG1-J",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "OVAL",
+        "motif": "Harvest wheat sheaf and rising sun",
+        "motifKo": "밀 이삭과 떠오르는 태양",
+        "primaryColor": "#F4C717",
+        "reverseColor": "#3D3218",
+        "recommendedPrimaryBackground": "#3D3218",
+        "recommendedReverseBackground": "#F4C717",
+        "primaryPath": "public/assets/crests/E.svg",
+        "reversePath": "public/assets/crests/E-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-F",
@@ -4591,7 +4605,19 @@
           "opponentTeamId": "ENG1-P",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CARTOUCHE_SHIELD",
+        "motif": "Original fox stencil",
+        "motifKo": "여우 문장",
+        "primaryColor": "#78263F",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/F.svg",
+        "reversePath": "public/assets/crests/F-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-G",
