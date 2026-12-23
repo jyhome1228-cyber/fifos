@@ -1937,6 +1937,352 @@
             "physical": 69
           },
           "nameKo": "가뱅 뒤푸르"
+        },
+        {
+          "id": "ENG1-B-19",
+          "name": "Toby Ashcombe",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 22,
+          "shirtNumber": 12,
+          "overall": 72,
+          "stats": {
+            "diving": 73,
+            "handling": 70,
+            "kicking": 69,
+            "reflexes": 76,
+            "positioning": 72
+          },
+          "nameKo": "토비 애슈컴",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-B-20",
+          "name": "Cheikh Diagne",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 25,
+          "shirtNumber": 20,
+          "overall": 77,
+          "stats": {
+            "pace": 72,
+            "shooting": 52,
+            "passing": 70,
+            "dribbling": 68,
+            "defending": 83,
+            "physical": 84
+          },
+          "nameKo": "셰이크 디아뉴",
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG1-B-21",
+          "name": "Bram Verlooy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 23,
+          "shirtNumber": 21,
+          "overall": 74,
+          "stats": {
+            "pace": 82,
+            "shooting": 59,
+            "passing": 74,
+            "dribbling": 76,
+            "defending": 76,
+            "physical": 73
+          },
+          "nameKo": "브람 베를로이",
+          "nationality": "Belgium"
+        },
+        {
+          "id": "ENG1-B-22",
+          "name": "Nabil Zerrouki",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 22,
+          "shirtNumber": 22,
+          "overall": 73,
+          "stats": {
+            "pace": 81,
+            "shooting": 61,
+            "passing": 72,
+            "dribbling": 76,
+            "defending": 75,
+            "physical": 72
+          },
+          "nameKo": "나빌 제루키",
+          "nationality": "Algeria"
+        },
+        {
+          "id": "ENG1-B-23",
+          "name": "Declan Kearney",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 26,
+          "shirtNumber": 23,
+          "overall": 76,
+          "stats": {
+            "pace": 70,
+            "shooting": 65,
+            "passing": 79,
+            "dribbling": 74,
+            "defending": 80,
+            "physical": 81
+          },
+          "nameKo": "데클런 카니",
+          "nationality": "Ireland"
+        },
+        {
+          "id": "ENG1-B-24",
+          "name": "Davi Mendonca",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CAM",
+            "CDM"
+          ],
+          "age": 24,
+          "shirtNumber": 24,
+          "overall": 78,
+          "stats": {
+            "pace": 77,
+            "shooting": 72,
+            "passing": 83,
+            "dribbling": 83,
+            "defending": 68,
+            "physical": 75
+          },
+          "nameKo": "다비 멘돈사",
+          "nationality": "Brazil"
+        },
+        {
+          "id": "ENG1-B-25",
+          "name": "Evan Larkins",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 19,
+          "shirtNumber": 25,
+          "overall": 71,
+          "stats": {
+            "pace": 78,
+            "shooting": 70,
+            "passing": 76,
+            "dribbling": 79,
+            "defending": 44,
+            "physical": 64
+          },
+          "nameKo": "에번 라킨스",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-B-26",
+          "name": "Luka Radanovic",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM",
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 77,
+          "stats": {
+            "pace": 79,
+            "shooting": 82,
+            "passing": 72,
+            "dribbling": 77,
+            "defending": 48,
+            "physical": 79
+          },
+          "nameKo": "루카 라다노비치",
+          "nationality": "Croatia"
+        },
+        {
+          "id": "ENG1-B-27",
+          "name": "Noe Desmarais",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/B-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 20,
+          "shirtNumber": 27,
+          "overall": 74,
+          "stats": {
+            "pace": 86,
+            "shooting": 72,
+            "passing": 71,
+            "dribbling": 79,
+            "defending": 48,
+            "physical": 69
+          },
+          "nameKo": "노에 데마레",
+          "nationality": "France"
         }
       ],
       "formation": "4-3-3",
@@ -1956,7 +2302,7 @@
       "strength": {
         "rating": 79,
         "startingXI": 80.5,
-        "bench": 73,
+        "bench": 73.9,
         "attack": 79.3,
         "midfield": 80,
         "defence": 81.3,
