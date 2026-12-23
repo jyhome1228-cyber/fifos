@@ -3045,6 +3045,352 @@
             "physical": 60
           },
           "nameKo": "하비 캘러웨이"
+        },
+        {
+          "id": "ENG1-C-19",
+          "name": "Gethin Pritchard",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 12,
+          "overall": 69,
+          "stats": {
+            "diving": 70,
+            "handling": 68,
+            "kicking": 65,
+            "reflexes": 73,
+            "positioning": 69
+          },
+          "nameKo": "게틴 프리처드",
+          "nationality": "Wales"
+        },
+        {
+          "id": "ENG1-C-20",
+          "name": "Obinna Ezeagu",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 25,
+          "shirtNumber": 20,
+          "overall": 73,
+          "stats": {
+            "pace": 68,
+            "shooting": 50,
+            "passing": 69,
+            "dribbling": 65,
+            "defending": 79,
+            "physical": 82
+          },
+          "nameKo": "오빈나 에제아구",
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-C-21",
+          "name": "Jelle van Dalen",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 21,
+          "shirtNumber": 21,
+          "overall": 70,
+          "stats": {
+            "pace": 79,
+            "shooting": 56,
+            "passing": 70,
+            "dribbling": 73,
+            "defending": 72,
+            "physical": 70
+          },
+          "nameKo": "옐러 판 달런",
+          "nationality": "Netherlands"
+        },
+        {
+          "id": "ENG1-C-22",
+          "name": "Fares Ben Youssef",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 22,
+          "overall": 70,
+          "stats": {
+            "pace": 78,
+            "shooting": 58,
+            "passing": 71,
+            "dribbling": 75,
+            "defending": 71,
+            "physical": 69
+          },
+          "nameKo": "파레스 벤 유세프",
+          "nationality": "Tunisia"
+        },
+        {
+          "id": "ENG1-C-23",
+          "name": "Angus Muirhead",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 25,
+          "shirtNumber": 23,
+          "overall": 72,
+          "stats": {
+            "pace": 66,
+            "shooting": 65,
+            "passing": 76,
+            "dribbling": 70,
+            "defending": 76,
+            "physical": 78
+          },
+          "nameKo": "앵거스 뮤어헤드",
+          "nationality": "Scotland"
+        },
+        {
+          "id": "ENG1-C-24",
+          "name": "Kofi Boateng",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CAM",
+            "CDM"
+          ],
+          "age": 22,
+          "shirtNumber": 24,
+          "overall": 73,
+          "stats": {
+            "pace": 74,
+            "shooting": 69,
+            "passing": 78,
+            "dribbling": 78,
+            "defending": 66,
+            "physical": 73
+          },
+          "nameKo": "코피 보아텡",
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG1-C-25",
+          "name": "Teddy Wycliffe",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 19,
+          "shirtNumber": 25,
+          "overall": 68,
+          "stats": {
+            "pace": 74,
+            "shooting": 67,
+            "passing": 74,
+            "dribbling": 76,
+            "defending": 43,
+            "physical": 61
+          },
+          "nameKo": "테디 위클리프",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-C-26",
+          "name": "Nikola Brankovic",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM",
+            "LW"
+          ],
+          "age": 26,
+          "shirtNumber": 26,
+          "overall": 74,
+          "stats": {
+            "pace": 76,
+            "shooting": 80,
+            "passing": 68,
+            "dribbling": 73,
+            "defending": 46,
+            "physical": 76
+          },
+          "nameKo": "니콜라 브란코비치",
+          "nationality": "Serbia"
+        },
+        {
+          "id": "ENG1-C-27",
+          "name": "Rian Moreira",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/C-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 20,
+          "shirtNumber": 27,
+          "overall": 70,
+          "stats": {
+            "pace": 83,
+            "shooting": 67,
+            "passing": 69,
+            "dribbling": 76,
+            "defending": 44,
+            "physical": 65
+          },
+          "nameKo": "히안 모레이라",
+          "nationality": "Brazil"
         }
       ],
       "formation": "4-3-3",
@@ -3064,7 +3410,7 @@
       "strength": {
         "rating": 74.3,
         "startingXI": 75.6,
-        "bench": 68.9,
+        "bench": 70.1,
         "attack": 75.3,
         "midfield": 77.7,
         "defence": 73.8,
