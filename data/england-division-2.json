@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 14,
+      "clubsWithCrests": 16,
       "plannedClubs": 24
     }
   },
@@ -10677,7 +10677,7 @@
       },
       "crestPlan": {
         "motifKo": "시장탑과 벌",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -11323,7 +11323,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-OP",
@@ -11370,7 +11370,18 @@
           "bytes": 351132,
           "sha256": "c656c482a06c3d8ff1a2d7aadff0c751c956f6e477802d22654886f07628efcb"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "HONEYCOMB_HEXAGON",
+        "motif": "Market clock tower and worker bee",
+        "motifKo": "시장 시계탑과 일벌",
+        "primaryColor": "#20252C",
+        "primaryPath": "public/assets/crests/eng2/O.svg",
+        "reversePath": "public/assets/crests/eng2/O-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-P",
@@ -11408,7 +11419,7 @@
       },
       "crestPlan": {
         "motifKo": "직물 모자와 바늘",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -12054,7 +12065,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-OP",
@@ -12101,7 +12112,18 @@
           "bytes": 359022,
           "sha256": "9e2c0a2484eefaad6d3ccef48bb4b3c9f7452ee06e926a842f23740377fbceaa"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "OVAL",
+        "motif": "Felt hat and crossed millinery needles",
+        "motifKo": "펠트 모자와 교차 바늘",
+        "primaryColor": "#203451",
+        "primaryPath": "public/assets/crests/eng2/P.svg",
+        "reversePath": "public/assets/crests/eng2/P-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-Q",
