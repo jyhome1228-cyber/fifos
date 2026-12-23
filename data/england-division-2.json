@@ -171,7 +171,7 @@
       "portraitSheets": 48
     },
     "crestProgress": {
-      "clubsWithCrests": 18,
+      "clubsWithCrests": 20,
       "plannedClubs": 24
     }
   },
@@ -13645,7 +13645,7 @@
       },
       "crestPlan": {
         "motifKo": "선박과 강변 문",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -14291,7 +14291,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-ST",
@@ -14338,7 +14338,18 @@
           "bytes": 310100,
           "sha256": "ee34d2a70b7f242f2168cbb3b589309e5d69213c9a026c10d275bfdadfa0e285"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "ROUND",
+        "motif": "Historic cutter and waterfront gate towers",
+        "motifKo": "범선과 강변 관문",
+        "primaryColor": "#224B8B",
+        "primaryPath": "public/assets/crests/eng2/S.svg",
+        "reversePath": "public/assets/crests/eng2/S-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-T",
@@ -14376,7 +14387,7 @@
       },
       "crestPlan": {
         "motifKo": "석조 성벽과 잎사귀",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [
         {
@@ -15022,7 +15033,7 @@
           }
         }
       ],
-      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-ST",
@@ -15069,7 +15080,18 @@
           "bytes": 350590,
           "sha256": "e581b33d257708cacf41b626af6591f972f85c3917c5581c25272b3f9c513e41"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CONVEX_SHIELD",
+        "motif": "Fenland sprig and crenellated masonry wall",
+        "motifKo": "잎사귀와 석조 성벽",
+        "primaryColor": "#467DA9",
+        "primaryPath": "public/assets/crests/eng2/T.svg",
+        "reversePath": "public/assets/crests/eng2/T-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG2-U",
