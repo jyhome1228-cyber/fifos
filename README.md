@@ -35,6 +35,26 @@ Independent fictional football game database — not an ELEVOS fork.
 - Each record has a stable ID, two team IDs, bilingual rivalry name, type, fictional inception year, narrative intensity (1–100) and Korean background lore. Team-level `rivalries` references point to the canonical league records.
 - Intensity describes narrative significance only; it does not modify ratings or match results. No head-to-head results have been seeded.
 
-Deferred for later: bespoke club emblems, competition rules and gameplay. Crest direction: original monochrome heritage-style marks, adapted to each club's established colours and founding heritage; do not copy existing football club crests.
+Competition simulation and gameplay remain deferred. Original monochrome crest designs are now complete for both divisions.
 
 Original PNGs remain in the source asset collection; these WebP files are web-optimized versions of the selected current artwork.
+
+
+## England Division 2
+
+- 24 fictional clubs, 432 players (18 each), 48 portrait sheets and 48 crest SVGs (primary/reverse).
+- `data/england-division-2.json` is the separate roster source of truth. Division 2 history and rivalry details remain draft where the JSON indicates draft status.
+- The league proposal contains 46 rounds, 552 fixtures, two automatic promotion spots and a four-club promotion playoff for one winner; relegation is pending Division 3.
+
+## Club and league directory
+
+The GitHub Pages entry point, `index.html`, loads both source JSON files and uses `styles.css` and `app.js`.
+
+- Club gallery: 44 clubs, league filtering, name/city search, power/founding year/stadium capacity sorting.
+- Club detail: crest, history, stadium, rivals, starting XI and complete squad; player details are accessible from lineups and tables.
+- League page: preseason power rankings, not match standings; no simulated match scores or points are generated.
+- Player directory: 792 registered players, search, position/league filters, sort and pagination.
+- Rivalry page: 33 canonical records from both divisions; missing draft details are not fabricated.
+- Stable club routes use full IDs, e.g. `#club/ENG2-A`.
+
+Run the website locally from the repository root with `python -m http.server 8000`. The dependency-free rendering/data regression test is `node tests/guide.test.cjs`.

@@ -1,0 +1,28 @@
+// Dependency-free data and rendering regression tests. Run: node tests/guide.test.cjs
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),data=[1,2].map(n=>JSON.parse(fs.readFileSync(path.join(root,'data','england-division-'+n+'.json'),'utf8')));
+const elements=new Map(),listeners=new Map();
+const document={getElementById(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',open:false,addEventListener(type,fn){listeners.set(id+':'+type,fn)},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)},querySelectorAll(){return []}};
+const context=vm.createContext({document,window:{addEventListener(){},scrollTo(){}},location:{hash:'#clubs'},console,fetch:async url=>({ok:true,json:async()=>data[url.includes('division-1')?0:1]})});
+const run=code=>vm.runInContext(code,context);vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context);
+setTimeout(()=>{
+  const get=id=>document.getElementById(id),count=(id,needle)=>(get(id).innerHTML.match(new RegExp(needle,'g'))||[]).length;
+  assert.equal(run('teams.length'),44);assert.equal(run('players.length'),792);assert.equal(run('rivalries.length'),33);
+  assert.equal(count('club-grid','class="club-card"'),44);
+  run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
+  run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
+  for(const d of data)for(const t of d.teams){
+    assert.equal(t.players.length,18);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
+    for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
+    run('renderClub('+JSON.stringify(t.id)+')');
+    assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','<tr>'),19,t.id);
+    for(const p of t.players){run('openPlayer('+JSON.stringify(p.id)+')');assert.equal(count('player-content','class="stat-row"'),Object.keys(p.stats).length,p.id)}
+  }
+  run('state.league="all";renderLeagues()');assert.equal(count('app','<tr>'),46);
+  run('renderPlayers()');assert.equal(get('player-count').textContent,'792명');assert.equal(count('player-results','<tr>'),37);
+  run('state.position="GK";playerResults()');assert.equal(get('player-count').textContent,'88명');
+  run('state.playerPage=2;playerResults()');assert.match(get('pagination').innerHTML,/2 \/ 3/);
+  run('renderRivals()');assert.equal(count('app','class="rival-card"'),33);
+  run('state.rivalPriority="PRIMARY";renderRivals()');assert.equal(count('app','class="rival-card"'),22);
+  console.log('PASS: 44 club details, 792 player details, league filters, search, goalkeeper pagination and 33 rivalries');
+},0);
