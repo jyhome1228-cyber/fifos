@@ -8334,7 +8334,21 @@
           "opponentTeamId": "ENG1-L",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CRENELLATED_SHIELD",
+        "motif": "Merchant crown and quayside warehouse gables",
+        "motifKo": "상인의 왕관과 항만 창고",
+        "primaryColor": "#141414",
+        "reverseColor": "#D8B04C",
+        "recommendedPrimaryBackground": "#FFFFFF",
+        "recommendedReverseBackground": "#141414",
+        "primaryPath": "public/assets/crests/K.svg",
+        "reversePath": "public/assets/crests/K-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-L",
@@ -9067,7 +9081,19 @@
           "opponentTeamId": "ENG1-K",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "HERALDIC_LOCKUP",
+        "motif": "Ascending lark and coastal waves",
+        "motifKo": "날아오르는 종달새와 해안 파도",
+        "primaryColor": "#E97121",
+        "reverseColor": "#FFFFFF",
+        "primaryPath": "public/assets/crests/L.svg",
+        "reversePath": "public/assets/crests/L-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG1-M",
