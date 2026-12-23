@@ -15,14 +15,20 @@ setTimeout(()=>{
     assert.equal(t.players.length,18);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
     for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
     run('renderClub('+JSON.stringify(t.id)+')');
-    assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','<tr>'),19,t.id);
+    assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),18,t.id);
+    assert.ok(t.players.every(p=>/[가-힣]/.test(p.nameKo)),t.id);
+    for(const p of t.players)assert.ok(get('app').innerHTML.includes(p.nameKo),p.id);
+    run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),19,t.id);run('state.rosterView="cards"');
     for(const p of t.players){run('openPlayer('+JSON.stringify(p.id)+')');assert.equal(count('player-content','class="stat-row"'),Object.keys(p.stats).length,p.id)}
   }
   run('state.league="all";renderLeagues()');assert.equal(count('app','<tr>'),46);
-  run('renderPlayers()');assert.equal(get('player-count').textContent,'792명');assert.equal(count('player-results','<tr>'),37);
+  run('renderPlayers()');assert.equal(get('player-count').textContent,'792명');assert.equal(count('player-results','class="player-card"'),36);
+  run('state.playerView="table";playerResults()');assert.equal(count('player-results','<tr>'),37);
+  run('state.playerView="cards";state.playerSearch="김준서";state.playerPage=1;playerResults()');assert.equal(get('player-count').textContent,'1명');assert.ok(get('player-results').innerHTML.includes('김준서'));assert.equal(run('playerById.get("ENG1-A-09").name'), 'Junseo Kim');
+  run('state.playerSearch="";playerResults()');
   run('state.position="GK";playerResults()');assert.equal(get('player-count').textContent,'88명');
   run('state.playerPage=2;playerResults()');assert.match(get('pagination').innerHTML,/2 \/ 3/);
   run('renderRivals()');assert.equal(count('app','class="rival-card"'),33);
   run('state.rivalPriority="PRIMARY";renderRivals()');assert.equal(count('app','class="rival-card"'),22);
-  console.log('PASS: 44 club details, 792 player details, league filters, search, goalkeeper pagination and 33 rivalries');
+  console.log('PASS: 44 club cards and colors, 792 Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, 33 rivalries');
 },0);

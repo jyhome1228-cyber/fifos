@@ -185,7 +185,8 @@
             "kicking": 81,
             "reflexes": 85,
             "positioning": 86
-          }
+          },
+          "nameKo": "네이선 보몬트"
         },
         {
           "id": "ENG1-A-02",
@@ -221,7 +222,8 @@
             "dribbling": 71,
             "defending": 90,
             "physical": 86
-          }
+          },
+          "nameKo": "안드레스 베나비데스"
         },
         {
           "id": "ENG1-A-03",
@@ -257,7 +259,8 @@
             "dribbling": 68,
             "defending": 88,
             "physical": 88
-          }
+          },
+          "nameKo": "잭 해로"
         },
         {
           "id": "ENG1-A-04",
@@ -294,7 +297,8 @@
             "dribbling": 83,
             "defending": 84,
             "physical": 80
-          }
+          },
+          "nameKo": "토마스 갈린도"
         },
         {
           "id": "ENG1-A-05",
@@ -331,7 +335,8 @@
             "dribbling": 77,
             "defending": 80,
             "physical": 85
-          }
+          },
+          "nameKo": "킷 손"
         },
         {
           "id": "ENG1-A-06",
@@ -368,11 +373,12 @@
             "dribbling": 90,
             "defending": 79,
             "physical": 85
-          }
+          },
+          "nameKo": "로언 휘틀록"
         },
         {
           "id": "ENG1-A-07",
-          "name": "Junseo Kim",
+          "name": "Oliver Holbrook",
           "squad": 1,
           "role": "OUTFIELD",
           "portrait": {
@@ -405,7 +411,8 @@
             "dribbling": 90,
             "defending": 63,
             "physical": 72
-          }
+          },
+          "nameKo": "올리버 홀브룩"
         },
         {
           "id": "ENG1-A-08",
@@ -441,11 +448,12 @@
             "dribbling": 85,
             "defending": 57,
             "physical": 84
-          }
+          },
+          "nameKo": "캐머런 던즐리"
         },
         {
           "id": "ENG1-A-09",
-          "name": "Oliver Holbrook",
+          "name": "Junseo Kim",
           "squad": 1,
           "role": "OUTFIELD",
           "portrait": {
@@ -478,7 +486,8 @@
             "dribbling": 88,
             "defending": 54,
             "physical": 74
-          }
+          },
+          "nameKo": "김준서"
         },
         {
           "id": "ENG1-A-10",
@@ -511,7 +520,8 @@
             "kicking": 67,
             "reflexes": 82,
             "positioning": 77
-          }
+          },
+          "nameKo": "자이언 앨스턴"
         },
         {
           "id": "ENG1-A-11",
@@ -548,7 +558,8 @@
             "dribbling": 88,
             "defending": 89,
             "physical": 79
-          }
+          },
+          "nameKo": "로언 브래컨"
         },
         {
           "id": "ENG1-A-12",
@@ -584,11 +595,12 @@
             "dribbling": 72,
             "defending": 86,
             "physical": 82
-          }
+          },
+          "nameKo": "아드리앵 알라르"
         },
         {
           "id": "ENG1-A-13",
-          "name": "Felipe Queiroz",
+          "name": "Jiho Song",
           "squad": 2,
           "role": "OUTFIELD",
           "portrait": {
@@ -621,7 +633,8 @@
             "dribbling": 77,
             "defending": 79,
             "physical": 79
-          }
+          },
+          "nameKo": "송지호"
         },
         {
           "id": "ENG1-A-14",
@@ -658,7 +671,8 @@
             "dribbling": 91,
             "defending": 72,
             "physical": 83
-          }
+          },
+          "nameKo": "미켈 크로그"
         },
         {
           "id": "ENG1-A-15",
@@ -695,7 +709,8 @@
             "dribbling": 81,
             "defending": 54,
             "physical": 71
-          }
+          },
+          "nameKo": "이스마엘 바"
         },
         {
           "id": "ENG1-A-16",
@@ -732,7 +747,8 @@
             "dribbling": 82,
             "defending": 55,
             "physical": 68
-          }
+          },
+          "nameKo": "아마두 멘사"
         },
         {
           "id": "ENG1-A-17",
@@ -768,11 +784,12 @@
             "dribbling": 78,
             "defending": 54,
             "physical": 77
-          }
+          },
+          "nameKo": "밀란 드보르자크"
         },
         {
           "id": "ENG1-A-18",
-          "name": "Jiho Song",
+          "name": "Felipe Queiroz",
           "squad": 2,
           "role": "OUTFIELD",
           "portrait": {
@@ -805,7 +822,8 @@
             "dribbling": 80,
             "defending": 61,
             "physical": 68
-          }
+          },
+          "nameKo": "펠리페 케이로스"
         }
       ],
       "formation": "4-3-3",
@@ -934,7 +952,8 @@
             "kicking": 72,
             "reflexes": 86,
             "positioning": 82
-          }
+          },
+          "nameKo": "마테오 라탄치"
         },
         {
           "id": "ENG1-B-02",
@@ -970,7 +989,8 @@
             "dribbling": 71,
             "defending": 88,
             "physical": 86
-          }
+          },
+          "nameKo": "하파엘 이스테베스"
         },
         {
           "id": "ENG1-B-03",
@@ -1006,7 +1026,8 @@
             "dribbling": 68,
             "defending": 87,
             "physical": 88
-          }
+          },
+          "nameKo": "망누스 마드센"
         },
         {
           "id": "ENG1-B-04",
@@ -1043,7 +1064,8 @@
             "dribbling": 87,
             "defending": 82,
             "physical": 80
-          }
+          },
+          "nameKo": "재스퍼 세지윅"
         },
         {
           "id": "ENG1-B-05",
@@ -1080,7 +1102,8 @@
             "dribbling": 78,
             "defending": 81,
             "physical": 80
-          }
+          },
+          "nameKo": "말로 파브르"
         },
         {
           "id": "ENG1-B-06",
@@ -1117,7 +1140,8 @@
             "dribbling": 89,
             "defending": 75,
             "physical": 76
-          }
+          },
+          "nameKo": "아단 바렐라"
         },
         {
           "id": "ENG1-B-07",
@@ -1154,7 +1178,8 @@
             "dribbling": 81,
             "defending": 45,
             "physical": 62
-          }
+          },
+          "nameKo": "휴고 블랙웰"
         },
         {
           "id": "ENG1-B-08",
@@ -1190,7 +1215,8 @@
             "dribbling": 82,
             "defending": 50,
             "physical": 74
-          }
+          },
+          "nameKo": "카이우 아제베두"
         },
         {
           "id": "ENG1-B-09",
@@ -1227,7 +1253,8 @@
             "dribbling": 82,
             "defending": 53,
             "physical": 72
-          }
+          },
+          "nameKo": "에마뉘엘 캉테"
         },
         {
           "id": "ENG1-B-10",
@@ -1260,7 +1287,8 @@
             "kicking": 65,
             "reflexes": 74,
             "positioning": 69
-          }
+          },
+          "nameKo": "아이작 돌턴"
         },
         {
           "id": "ENG1-B-11",
@@ -1297,7 +1325,8 @@
             "dribbling": 80,
             "defending": 81,
             "physical": 80
-          }
+          },
+          "nameKo": "앨피 렌쇼"
         },
         {
           "id": "ENG1-B-12",
@@ -1333,7 +1362,8 @@
             "dribbling": 64,
             "defending": 76,
             "physical": 82
-          }
+          },
+          "nameKo": "레오 페레이라"
         },
         {
           "id": "ENG1-B-13",
@@ -1370,7 +1400,8 @@
             "dribbling": 75,
             "defending": 71,
             "physical": 72
-          }
+          },
+          "nameKo": "캐머런 탤벗"
         },
         {
           "id": "ENG1-B-14",
@@ -1407,7 +1438,8 @@
             "dribbling": 83,
             "defending": 66,
             "physical": 74
-          }
+          },
+          "nameKo": "말로 마르소"
         },
         {
           "id": "ENG1-B-15",
@@ -1444,7 +1476,8 @@
             "dribbling": 75,
             "defending": 47,
             "physical": 56
-          }
+          },
+          "nameKo": "가네코 유토"
         },
         {
           "id": "ENG1-B-16",
@@ -1481,7 +1514,8 @@
             "dribbling": 81,
             "defending": 59,
             "physical": 68
-          }
+          },
+          "nameKo": "오스카 손"
         },
         {
           "id": "ENG1-B-17",
@@ -1517,7 +1551,8 @@
             "dribbling": 67,
             "defending": 45,
             "physical": 70
-          }
+          },
+          "nameKo": "뎀보 은다오"
         },
         {
           "id": "ENG1-B-18",
@@ -1554,7 +1589,8 @@
             "dribbling": 76,
             "defending": 52,
             "physical": 69
-          }
+          },
+          "nameKo": "가뱅 뒤푸르"
         }
       ],
       "formation": "4-3-3",
@@ -1678,7 +1714,8 @@
             "kicking": 75,
             "reflexes": 80,
             "positioning": 76
-          }
+          },
+          "nameKo": "핀리 애슈번"
         },
         {
           "id": "ENG1-C-02",
@@ -1714,7 +1751,8 @@
             "dribbling": 58,
             "defending": 77,
             "physical": 79
-          }
+          },
+          "nameKo": "캘럼 렌쇼"
         },
         {
           "id": "ENG1-C-03",
@@ -1750,7 +1788,8 @@
             "dribbling": 64,
             "defending": 79,
             "physical": 82
-          }
+          },
+          "nameKo": "카이 밥티스트"
         },
         {
           "id": "ENG1-C-04",
@@ -1787,7 +1826,8 @@
             "dribbling": 75,
             "defending": 76,
             "physical": 66
-          }
+          },
+          "nameKo": "이스마엘 투레"
         },
         {
           "id": "ENG1-C-05",
@@ -1824,7 +1864,8 @@
             "dribbling": 75,
             "defending": 80,
             "physical": 81
-          }
+          },
+          "nameKo": "재스퍼 벡퍼드"
         },
         {
           "id": "ENG1-C-06",
@@ -1861,7 +1902,8 @@
             "dribbling": 82,
             "defending": 72,
             "physical": 73
-          }
+          },
+          "nameKo": "아이작 키츠"
         },
         {
           "id": "ENG1-C-07",
@@ -1898,7 +1940,8 @@
             "dribbling": 80,
             "defending": 45,
             "physical": 59
-          }
+          },
+          "nameKo": "바너비 리들리"
         },
         {
           "id": "ENG1-C-08",
@@ -1934,7 +1977,8 @@
             "dribbling": 73,
             "defending": 42,
             "physical": 71
-          }
+          },
+          "nameKo": "안톤 뉘고르"
         },
         {
           "id": "ENG1-C-09",
@@ -1971,7 +2015,8 @@
             "dribbling": 78,
             "defending": 52,
             "physical": 68
-          }
+          },
+          "nameKo": "아드리앵 페랑"
         },
         {
           "id": "ENG1-C-10",
@@ -2004,7 +2049,8 @@
             "kicking": 60,
             "reflexes": 68,
             "positioning": 68
-          }
+          },
+          "nameKo": "쇠렌 에크베리"
         },
         {
           "id": "ENG1-C-11",
@@ -2041,7 +2087,8 @@
             "dribbling": 70,
             "defending": 75,
             "physical": 68
-          }
+          },
+          "nameKo": "다미앵 들로름"
         },
         {
           "id": "ENG1-C-12",
@@ -2077,7 +2124,8 @@
             "dribbling": 52,
             "defending": 74,
             "physical": 71
-          }
+          },
+          "nameKo": "페미 발데"
         },
         {
           "id": "ENG1-C-13",
@@ -2114,7 +2162,8 @@
             "dribbling": 71,
             "defending": 74,
             "physical": 65
-          }
+          },
+          "nameKo": "루이스 리들리"
         },
         {
           "id": "ENG1-C-14",
@@ -2151,7 +2200,8 @@
             "dribbling": 83,
             "defending": 64,
             "physical": 70
-          }
+          },
+          "nameKo": "에마뉘엘 은디아예"
         },
         {
           "id": "ENG1-C-15",
@@ -2188,7 +2238,8 @@
             "dribbling": 68,
             "defending": 36,
             "physical": 57
-          }
+          },
+          "nameKo": "잭 돌턴"
         },
         {
           "id": "ENG1-C-16",
@@ -2225,7 +2276,8 @@
             "dribbling": 69,
             "defending": 44,
             "physical": 59
-          }
+          },
+          "nameKo": "유언 캘러웨이"
         },
         {
           "id": "ENG1-C-17",
@@ -2261,7 +2313,8 @@
             "dribbling": 68,
             "defending": 41,
             "physical": 68
-          }
+          },
+          "nameKo": "마이카 나이트"
         },
         {
           "id": "ENG1-C-18",
@@ -2298,7 +2351,8 @@
             "dribbling": 72,
             "defending": 49,
             "physical": 60
-          }
+          },
+          "nameKo": "하비 캘러웨이"
         }
       ],
       "formation": "4-3-3",
@@ -2423,7 +2477,8 @@
             "kicking": 68,
             "reflexes": 77,
             "positioning": 75
-          }
+          },
+          "nameKo": "케일럽 브리저"
         },
         {
           "id": "ENG1-D-02",
@@ -2459,7 +2514,8 @@
             "dribbling": 63,
             "defending": 82,
             "physical": 82
-          }
+          },
+          "nameKo": "엘리아스 세레소"
         },
         {
           "id": "ENG1-D-03",
@@ -2495,7 +2551,8 @@
             "dribbling": 61,
             "defending": 86,
             "physical": 84
-          }
+          },
+          "nameKo": "에스테반 로블레도"
         },
         {
           "id": "ENG1-D-04",
@@ -2532,7 +2589,8 @@
             "dribbling": 80,
             "defending": 85,
             "physical": 76
-          }
+          },
+          "nameKo": "덱스터 그래프턴"
         },
         {
           "id": "ENG1-D-05",
@@ -2569,7 +2627,8 @@
             "dribbling": 78,
             "defending": 82,
             "physical": 84
-          }
+          },
+          "nameKo": "쇠렌 그란룬드"
         },
         {
           "id": "ENG1-D-06",
@@ -2606,7 +2665,8 @@
             "dribbling": 87,
             "defending": 71,
             "physical": 78
-          }
+          },
+          "nameKo": "킷 벨러미"
         },
         {
           "id": "ENG1-D-07",
@@ -2643,7 +2703,8 @@
             "dribbling": 77,
             "defending": 53,
             "physical": 66
-          }
+          },
+          "nameKo": "오스카 벡퍼드"
         },
         {
           "id": "ENG1-D-08",
@@ -2679,7 +2740,8 @@
             "dribbling": 78,
             "defending": 57,
             "physical": 77
-          }
+          },
+          "nameKo": "루이스 하그리브스"
         },
         {
           "id": "ENG1-D-09",
@@ -2716,7 +2778,8 @@
             "dribbling": 78,
             "defending": 48,
             "physical": 64
-          }
+          },
+          "nameKo": "말리크 시세"
         },
         {
           "id": "ENG1-D-10",
@@ -2749,7 +2812,8 @@
             "kicking": 65,
             "reflexes": 76,
             "positioning": 71
-          }
+          },
+          "nameKo": "브루누 두아르트"
         },
         {
           "id": "ENG1-D-11",
@@ -2786,7 +2850,8 @@
             "dribbling": 80,
             "defending": 81,
             "physical": 71
-          }
+          },
+          "nameKo": "아우구스트 린달"
         },
         {
           "id": "ENG1-D-12",
@@ -2822,7 +2887,8 @@
             "dribbling": 59,
             "defending": 73,
             "physical": 75
-          }
+          },
+          "nameKo": "미로 호르바트"
         },
         {
           "id": "ENG1-D-13",
@@ -2859,7 +2925,8 @@
             "dribbling": 75,
             "defending": 73,
             "physical": 67
-          }
+          },
+          "nameKo": "카를로 로세티"
         },
         {
           "id": "ENG1-D-14",
@@ -2896,7 +2963,8 @@
             "dribbling": 81,
             "defending": 69,
             "physical": 73
-          }
+          },
+          "nameKo": "재스퍼 브래컨"
         },
         {
           "id": "ENG1-D-15",
@@ -2933,7 +3001,8 @@
             "dribbling": 75,
             "defending": 44,
             "physical": 55
-          }
+          },
+          "nameKo": "자코모 벨란디"
         },
         {
           "id": "ENG1-D-16",
@@ -2970,7 +3039,8 @@
             "dribbling": 73,
             "defending": 52,
             "physical": 62
-          }
+          },
+          "nameKo": "앨피 손"
         },
         {
           "id": "ENG1-D-17",
@@ -3006,7 +3076,8 @@
             "dribbling": 71,
             "defending": 45,
             "physical": 70
-          }
+          },
+          "nameKo": "프레이저 래드클리프"
         },
         {
           "id": "ENG1-D-18",
@@ -3043,7 +3114,8 @@
             "dribbling": 75,
             "defending": 53,
             "physical": 67
-          }
+          },
+          "nameKo": "재스퍼 브리저"
         }
       ],
       "formation": "4-3-3",
@@ -3168,7 +3240,8 @@
             "kicking": 60,
             "reflexes": 70,
             "positioning": 71
-          }
+          },
+          "nameKo": "안드레스 바렐라"
         },
         {
           "id": "ENG1-E-02",
@@ -3204,7 +3277,8 @@
             "dribbling": 54,
             "defending": 75,
             "physical": 74
-          }
+          },
+          "nameKo": "카비르 파텔"
         },
         {
           "id": "ENG1-E-03",
@@ -3240,7 +3314,8 @@
             "dribbling": 59,
             "defending": 73,
             "physical": 75
-          }
+          },
+          "nameKo": "세사르 몬탈보"
         },
         {
           "id": "ENG1-E-04",
@@ -3277,7 +3352,8 @@
             "dribbling": 70,
             "defending": 72,
             "physical": 63
-          }
+          },
+          "nameKo": "로클런 플레처"
         },
         {
           "id": "ENG1-E-05",
@@ -3314,7 +3390,8 @@
             "dribbling": 65,
             "defending": 74,
             "physical": 65
-          }
+          },
+          "nameKo": "하원준"
         },
         {
           "id": "ENG1-E-06",
@@ -3351,7 +3428,8 @@
             "dribbling": 76,
             "defending": 61,
             "physical": 68
-          }
+          },
+          "nameKo": "마일스 브래컨"
         },
         {
           "id": "ENG1-E-07",
@@ -3388,7 +3466,8 @@
             "dribbling": 71,
             "defending": 37,
             "physical": 51
-          }
+          },
+          "nameKo": "앨피 플레처"
         },
         {
           "id": "ENG1-E-08",
@@ -3424,7 +3503,8 @@
             "dribbling": 67,
             "defending": 37,
             "physical": 63
-          }
+          },
+          "nameKo": "파비오 페라로"
         },
         {
           "id": "ENG1-E-09",
@@ -3461,7 +3541,8 @@
             "dribbling": 68,
             "defending": 40,
             "physical": 59
-          }
+          },
+          "nameKo": "리스 키츠"
         },
         {
           "id": "ENG1-E-10",
@@ -3494,7 +3575,8 @@
             "kicking": 59,
             "reflexes": 67,
             "positioning": 65
-          }
+          },
+          "nameKo": "엘리스 돌턴"
         },
         {
           "id": "ENG1-E-11",
@@ -3531,7 +3613,8 @@
             "dribbling": 63,
             "defending": 72,
             "physical": 67
-          }
+          },
+          "nameKo": "하비에르 베넷"
         },
         {
           "id": "ENG1-E-12",
@@ -3567,7 +3650,8 @@
             "dribbling": 48,
             "defending": 69,
             "physical": 67
-          }
+          },
+          "nameKo": "미나미 타이치"
         },
         {
           "id": "ENG1-E-13",
@@ -3604,7 +3688,8 @@
             "dribbling": 63,
             "defending": 61,
             "physical": 63
-          }
+          },
+          "nameKo": "킷 블랙웰"
         },
         {
           "id": "ENG1-E-14",
@@ -3641,7 +3726,8 @@
             "dribbling": 72,
             "defending": 63,
             "physical": 65
-          }
+          },
+          "nameKo": "잭 래드클리프"
         },
         {
           "id": "ENG1-E-15",
@@ -3678,7 +3764,8 @@
             "dribbling": 70,
             "defending": 41,
             "physical": 52
-          }
+          },
+          "nameKo": "사디오 아데예미"
         },
         {
           "id": "ENG1-E-16",
@@ -3715,7 +3802,8 @@
             "dribbling": 62,
             "defending": 48,
             "physical": 58
-          }
+          },
+          "nameKo": "아마두 캉테"
         },
         {
           "id": "ENG1-E-17",
@@ -3751,7 +3839,8 @@
             "dribbling": 60,
             "defending": 34,
             "physical": 56
-          }
+          },
+          "nameKo": "리스 페어클러프"
         },
         {
           "id": "ENG1-E-18",
@@ -3788,7 +3877,8 @@
             "dribbling": 68,
             "defending": 43,
             "physical": 59
-          }
+          },
+          "nameKo": "가브리엘 팔카오"
         }
       ],
       "formation": "4-3-3",
@@ -3915,7 +4005,8 @@
             "kicking": 83,
             "reflexes": 89,
             "positioning": 85
-          }
+          },
+          "nameKo": "마티스 베르트랑"
         },
         {
           "id": "ENG1-F-02",
@@ -3951,7 +4042,8 @@
             "dribbling": 68,
             "defending": 88,
             "physical": 93
-          }
+          },
+          "nameKo": "무니르 아야디"
         },
         {
           "id": "ENG1-F-03",
@@ -3987,7 +4079,8 @@
             "dribbling": 64,
             "defending": 86,
             "physical": 84
-          }
+          },
+          "nameKo": "이가라시 타이치"
         },
         {
           "id": "ENG1-F-04",
@@ -4024,7 +4117,8 @@
             "dribbling": 80,
             "defending": 85,
             "physical": 77
-          }
+          },
+          "nameKo": "재스퍼 돌턴"
         },
         {
           "id": "ENG1-F-05",
@@ -4061,7 +4155,8 @@
             "dribbling": 73,
             "defending": 82,
             "physical": 82
-          }
+          },
+          "nameKo": "아르준 라오"
         },
         {
           "id": "ENG1-F-06",
@@ -4098,7 +4193,8 @@
             "dribbling": 84,
             "defending": 78,
             "physical": 81
-          }
+          },
+          "nameKo": "가엘 나바로"
         },
         {
           "id": "ENG1-F-07",
@@ -4135,7 +4231,8 @@
             "dribbling": 87,
             "defending": 57,
             "physical": 68
-          }
+          },
+          "nameKo": "셰이크 사르"
         },
         {
           "id": "ENG1-F-08",
@@ -4171,7 +4268,8 @@
             "dribbling": 79,
             "defending": 55,
             "physical": 76
-          }
+          },
+          "nameKo": "핀리 브래컨"
         },
         {
           "id": "ENG1-F-09",
@@ -4208,7 +4306,8 @@
             "dribbling": 85,
             "defending": 56,
             "physical": 65
-          }
+          },
+          "nameKo": "아이작 그래프턴"
         },
         {
           "id": "ENG1-F-10",
@@ -4241,7 +4340,8 @@
             "kicking": 68,
             "reflexes": 81,
             "positioning": 76
-          }
+          },
+          "nameKo": "나빌 만수리"
         },
         {
           "id": "ENG1-F-11",
@@ -4278,7 +4378,8 @@
             "dribbling": 79,
             "defending": 88,
             "physical": 78
-          }
+          },
+          "nameKo": "이사크 할드"
         },
         {
           "id": "ENG1-F-12",
@@ -4314,7 +4415,8 @@
             "dribbling": 60,
             "defending": 81,
             "physical": 82
-          }
+          },
+          "nameKo": "하비 키츠"
         },
         {
           "id": "ENG1-F-13",
@@ -4351,7 +4453,8 @@
             "dribbling": 78,
             "defending": 78,
             "physical": 75
-          }
+          },
+          "nameKo": "키런 손"
         },
         {
           "id": "ENG1-F-14",
@@ -4388,7 +4491,8 @@
             "dribbling": 80,
             "defending": 69,
             "physical": 70
-          }
+          },
+          "nameKo": "스테판 드보르자크"
         },
         {
           "id": "ENG1-F-15",
@@ -4425,7 +4529,8 @@
             "dribbling": 75,
             "defending": 48,
             "physical": 59
-          }
+          },
+          "nameKo": "이스마엘 캉테"
         },
         {
           "id": "ENG1-F-16",
@@ -4462,7 +4567,8 @@
             "dribbling": 78,
             "defending": 60,
             "physical": 69
-          }
+          },
+          "nameKo": "키런 크로허스트"
         },
         {
           "id": "ENG1-F-17",
@@ -4498,7 +4604,8 @@
             "dribbling": 79,
             "defending": 51,
             "physical": 77
-          }
+          },
+          "nameKo": "지네딘 제루알"
         },
         {
           "id": "ENG1-F-18",
@@ -4535,7 +4642,8 @@
             "dribbling": 81,
             "defending": 58,
             "physical": 71
-          }
+          },
+          "nameKo": "핀리 크로허스트"
         }
       ],
       "formation": "4-3-3",
@@ -4660,7 +4768,8 @@
             "kicking": 80,
             "reflexes": 83,
             "positioning": 84
-          }
+          },
+          "nameKo": "카스페르 에크베리"
         },
         {
           "id": "ENG1-G-02",
@@ -4696,7 +4805,8 @@
             "dribbling": 72,
             "defending": 96,
             "physical": 90
-          }
+          },
+          "nameKo": "아드리안 순딘"
         },
         {
           "id": "ENG1-G-03",
@@ -4732,7 +4842,8 @@
             "dribbling": 72,
             "defending": 96,
             "physical": 88
-          }
+          },
+          "nameKo": "이사크 솔베리"
         },
         {
           "id": "ENG1-G-04",
@@ -4769,7 +4880,8 @@
             "dribbling": 88,
             "defending": 90,
             "physical": 87
-          }
+          },
+          "nameKo": "비크람 바트라"
         },
         {
           "id": "ENG1-G-05",
@@ -4806,7 +4918,8 @@
             "dribbling": 81,
             "defending": 89,
             "physical": 84
-          }
+          },
+          "nameKo": "아이작 손"
         },
         {
           "id": "ENG1-G-06",
@@ -4843,7 +4956,8 @@
             "dribbling": 92,
             "defending": 78,
             "physical": 81
-          }
+          },
+          "nameKo": "비고 뉘고르"
         },
         {
           "id": "ENG1-G-07",
@@ -4880,7 +4994,8 @@
             "dribbling": 89,
             "defending": 61,
             "physical": 77
-          }
+          },
+          "nameKo": "마일로 홀브룩"
         },
         {
           "id": "ENG1-G-08",
@@ -4916,7 +5031,8 @@
             "dribbling": 85,
             "defending": 65,
             "physical": 87
-          }
+          },
+          "nameKo": "에마뉘엘 카마라"
         },
         {
           "id": "ENG1-G-09",
@@ -4953,7 +5069,8 @@
             "dribbling": 89,
             "defending": 61,
             "physical": 77
-          }
+          },
+          "nameKo": "프레디 브리저"
         },
         {
           "id": "ENG1-G-10",
@@ -4986,7 +5103,8 @@
             "kicking": 76,
             "reflexes": 83,
             "positioning": 80
-          }
+          },
+          "nameKo": "아키야마 유키"
         },
         {
           "id": "ENG1-G-11",
@@ -5023,7 +5141,8 @@
             "dribbling": 87,
             "defending": 89,
             "physical": 88
-          }
+          },
+          "nameKo": "하파엘 마세두"
         },
         {
           "id": "ENG1-G-12",
@@ -5059,7 +5178,8 @@
             "dribbling": 72,
             "defending": 85,
             "physical": 83
-          }
+          },
+          "nameKo": "파비우 두아르트"
         },
         {
           "id": "ENG1-G-13",
@@ -5096,7 +5216,8 @@
             "dribbling": 79,
             "defending": 83,
             "physical": 80
-          }
+          },
+          "nameKo": "타리크 은디아예"
         },
         {
           "id": "ENG1-G-14",
@@ -5133,7 +5254,8 @@
             "dribbling": 91,
             "defending": 77,
             "physical": 79
-          }
+          },
+          "nameKo": "야쿠프 일리치"
         },
         {
           "id": "ENG1-G-15",
@@ -5170,7 +5292,8 @@
             "dribbling": 86,
             "defending": 57,
             "physical": 66
-          }
+          },
+          "nameKo": "캐머런 홀브룩"
         },
         {
           "id": "ENG1-G-16",
@@ -5207,7 +5330,8 @@
             "dribbling": 85,
             "defending": 55,
             "physical": 68
-          }
+          },
+          "nameKo": "로언 탤벗"
         },
         {
           "id": "ENG1-G-17",
@@ -5243,7 +5367,8 @@
             "dribbling": 80,
             "defending": 51,
             "physical": 83
-          }
+          },
+          "nameKo": "아르나브 찬드라"
         },
         {
           "id": "ENG1-G-18",
@@ -5280,7 +5405,8 @@
             "dribbling": 86,
             "defending": 63,
             "physical": 82
-          }
+          },
+          "nameKo": "아마두 발데"
         }
       ],
       "formation": "4-3-3",
@@ -5407,7 +5533,8 @@
             "kicking": 72,
             "reflexes": 82,
             "positioning": 78
-          }
+          },
+          "nameKo": "다마르 밥티스트"
         },
         {
           "id": "ENG1-H-02",
@@ -5443,7 +5570,8 @@
             "dribbling": 65,
             "defending": 87,
             "physical": 84
-          }
+          },
+          "nameKo": "미로 블라제크"
         },
         {
           "id": "ENG1-H-03",
@@ -5479,7 +5607,8 @@
             "dribbling": 67,
             "defending": 94,
             "physical": 88
-          }
+          },
+          "nameKo": "토비 채닝"
         },
         {
           "id": "ENG1-H-04",
@@ -5516,7 +5645,8 @@
             "dribbling": 87,
             "defending": 86,
             "physical": 83
-          }
+          },
+          "nameKo": "세르히오 바렐라"
         },
         {
           "id": "ENG1-H-05",
@@ -5553,7 +5683,8 @@
             "dribbling": 80,
             "defending": 85,
             "physical": 82
-          }
+          },
+          "nameKo": "리스 플레처"
         },
         {
           "id": "ENG1-H-06",
@@ -5590,7 +5721,8 @@
             "dribbling": 97,
             "defending": 82,
             "physical": 81
-          }
+          },
+          "nameKo": "타리크 가예"
         },
         {
           "id": "ENG1-H-07",
@@ -5627,7 +5759,8 @@
             "dribbling": 87,
             "defending": 52,
             "physical": 72
-          }
+          },
+          "nameKo": "킷 돌턴"
         },
         {
           "id": "ENG1-H-08",
@@ -5663,7 +5796,8 @@
             "dribbling": 81,
             "defending": 55,
             "physical": 79
-          }
+          },
+          "nameKo": "파비오 캄마라타"
         },
         {
           "id": "ENG1-H-09",
@@ -5700,7 +5834,8 @@
             "dribbling": 86,
             "defending": 57,
             "physical": 72
-          }
+          },
+          "nameKo": "백민재"
         },
         {
           "id": "ENG1-H-10",
@@ -5733,7 +5868,8 @@
             "kicking": 78,
             "reflexes": 84,
             "positioning": 76
-          }
+          },
+          "nameKo": "다리언 나이트"
         },
         {
           "id": "ENG1-H-11",
@@ -5770,7 +5906,8 @@
             "dribbling": 83,
             "defending": 89,
             "physical": 80
-          }
+          },
+          "nameKo": "킷 캘러웨이"
         },
         {
           "id": "ENG1-H-12",
@@ -5806,7 +5943,8 @@
             "dribbling": 62,
             "defending": 84,
             "physical": 75
-          }
+          },
+          "nameKo": "얀 일리치"
         },
         {
           "id": "ENG1-H-13",
@@ -5843,7 +5981,8 @@
             "dribbling": 75,
             "defending": 81,
             "physical": 76
-          }
+          },
+          "nameKo": "코피 포파나"
         },
         {
           "id": "ENG1-H-14",
@@ -5880,7 +6019,8 @@
             "dribbling": 81,
             "defending": 75,
             "physical": 74
-          }
+          },
+          "nameKo": "웨슬리 탤벗"
         },
         {
           "id": "ENG1-H-15",
@@ -5917,7 +6057,8 @@
             "dribbling": 79,
             "defending": 54,
             "physical": 66
-          }
+          },
+          "nameKo": "페미 투레"
         },
         {
           "id": "ENG1-H-16",
@@ -5954,7 +6095,8 @@
             "dribbling": 85,
             "defending": 56,
             "physical": 74
-          }
+          },
+          "nameKo": "제일런 캠벨"
         },
         {
           "id": "ENG1-H-17",
@@ -5990,7 +6132,8 @@
             "dribbling": 79,
             "defending": 49,
             "physical": 77
-          }
+          },
+          "nameKo": "안드레 몬테이루"
         },
         {
           "id": "ENG1-H-18",
@@ -6027,7 +6170,8 @@
             "dribbling": 77,
             "defending": 59,
             "physical": 69
-          }
+          },
+          "nameKo": "킷 브래컨"
         }
       ],
       "formation": "4-3-3",
@@ -6154,7 +6298,8 @@
             "kicking": 69,
             "reflexes": 77,
             "positioning": 73
-          }
+          },
+          "nameKo": "뤼시앵 바쇠르"
         },
         {
           "id": "ENG1-I-02",
@@ -6190,7 +6335,8 @@
             "dribbling": 56,
             "defending": 74,
             "physical": 73
-          }
+          },
+          "nameKo": "라미 아바시"
         },
         {
           "id": "ENG1-I-03",
@@ -6226,7 +6372,8 @@
             "dribbling": 59,
             "defending": 77,
             "physical": 76
-          }
+          },
+          "nameKo": "파비오 로세티"
         },
         {
           "id": "ENG1-I-04",
@@ -6263,7 +6410,8 @@
             "dribbling": 74,
             "defending": 72,
             "physical": 73
-          }
+          },
+          "nameKo": "구스타부 파셰쿠"
         },
         {
           "id": "ENG1-I-05",
@@ -6300,7 +6448,8 @@
             "dribbling": 65,
             "defending": 73,
             "physical": 71
-          }
+          },
+          "nameKo": "마테우스 살다냐"
         },
         {
           "id": "ENG1-I-06",
@@ -6337,7 +6486,8 @@
             "dribbling": 79,
             "defending": 61,
             "physical": 68
-          }
+          },
+          "nameKo": "위고 르나르"
         },
         {
           "id": "ENG1-I-07",
@@ -6374,7 +6524,8 @@
             "dribbling": 71,
             "defending": 38,
             "physical": 56
-          }
+          },
+          "nameKo": "캉탱 데샹"
         },
         {
           "id": "ENG1-I-08",
@@ -6410,7 +6561,8 @@
             "dribbling": 71,
             "defending": 47,
             "physical": 75
-          }
+          },
+          "nameKo": "조엘 말로"
         },
         {
           "id": "ENG1-I-09",
@@ -6447,7 +6599,8 @@
             "dribbling": 75,
             "defending": 46,
             "physical": 58
-          }
+          },
+          "nameKo": "헤나투 살다냐"
         },
         {
           "id": "ENG1-I-10",
@@ -6480,7 +6633,8 @@
             "kicking": 55,
             "reflexes": 64,
             "positioning": 67
-          }
+          },
+          "nameKo": "세사르 바렐라"
         },
         {
           "id": "ENG1-I-11",
@@ -6517,7 +6671,8 @@
             "dribbling": 75,
             "defending": 74,
             "physical": 68
-          }
+          },
+          "nameKo": "핀리 휘틀록"
         },
         {
           "id": "ENG1-I-12",
@@ -6553,7 +6708,8 @@
             "dribbling": 57,
             "defending": 71,
             "physical": 75
-          }
+          },
+          "nameKo": "라스무스 에크베리"
         },
         {
           "id": "ENG1-I-13",
@@ -6590,7 +6746,8 @@
             "dribbling": 68,
             "defending": 67,
             "physical": 66
-          }
+          },
+          "nameKo": "박현우"
         },
         {
           "id": "ENG1-I-14",
@@ -6627,7 +6784,8 @@
             "dribbling": 72,
             "defending": 64,
             "physical": 71
-          }
+          },
+          "nameKo": "코널 블랙웰"
         },
         {
           "id": "ENG1-I-15",
@@ -6664,7 +6822,8 @@
             "dribbling": 68,
             "defending": 44,
             "physical": 55
-          }
+          },
+          "nameKo": "플로리앙 지라르"
         },
         {
           "id": "ENG1-I-16",
@@ -6701,7 +6860,8 @@
             "dribbling": 72,
             "defending": 44,
             "physical": 59
-          }
+          },
+          "nameKo": "잭 탤벗"
         },
         {
           "id": "ENG1-I-17",
@@ -6737,7 +6897,8 @@
             "dribbling": 69,
             "defending": 39,
             "physical": 66
-          }
+          },
+          "nameKo": "노아 페어클러프"
         },
         {
           "id": "ENG1-I-18",
@@ -6774,7 +6935,8 @@
             "dribbling": 67,
             "defending": 44,
             "physical": 58
-          }
+          },
+          "nameKo": "니키타 소콜로비치"
         }
       ],
       "formation": "4-3-3",
@@ -6899,7 +7061,8 @@
             "kicking": 66,
             "reflexes": 75,
             "positioning": 75
-          }
+          },
+          "nameKo": "자말 잘로"
         },
         {
           "id": "ENG1-J-02",
@@ -6935,7 +7098,8 @@
             "dribbling": 56,
             "defending": 75,
             "physical": 71
-          }
+          },
+          "nameKo": "디에고 카르데나스"
         },
         {
           "id": "ENG1-J-03",
@@ -6971,7 +7135,8 @@
             "dribbling": 60,
             "defending": 76,
             "physical": 79
-          }
+          },
+          "nameKo": "프레디 애슈번"
         },
         {
           "id": "ENG1-J-04",
@@ -7008,7 +7173,8 @@
             "dribbling": 74,
             "defending": 75,
             "physical": 75
-          }
+          },
+          "nameKo": "이브라히마 은다오"
         },
         {
           "id": "ENG1-J-05",
@@ -7045,7 +7211,8 @@
             "dribbling": 75,
             "defending": 73,
             "physical": 74
-          }
+          },
+          "nameKo": "최민석"
         },
         {
           "id": "ENG1-J-06",
@@ -7082,7 +7249,8 @@
             "dribbling": 79,
             "defending": 67,
             "physical": 66
-          }
+          },
+          "nameKo": "마티스 지라르"
         },
         {
           "id": "ENG1-J-07",
@@ -7119,7 +7287,8 @@
             "dribbling": 77,
             "defending": 49,
             "physical": 65
-          }
+          },
+          "nameKo": "켈런 블레이크"
         },
         {
           "id": "ENG1-J-08",
@@ -7155,7 +7324,8 @@
             "dribbling": 72,
             "defending": 40,
             "physical": 71
-          }
+          },
+          "nameKo": "타리크 바"
         },
         {
           "id": "ENG1-J-09",
@@ -7192,7 +7362,8 @@
             "dribbling": 80,
             "defending": 48,
             "physical": 61
-          }
+          },
+          "nameKo": "로언 렌"
         },
         {
           "id": "ENG1-J-10",
@@ -7225,7 +7396,8 @@
             "kicking": 60,
             "reflexes": 70,
             "positioning": 62
-          }
+          },
+          "nameKo": "나카하라 히로키"
         },
         {
           "id": "ENG1-J-11",
@@ -7262,7 +7434,8 @@
             "dribbling": 74,
             "defending": 75,
             "physical": 69
-          }
+          },
+          "nameKo": "라르스 베리스트룀"
         },
         {
           "id": "ENG1-J-12",
@@ -7298,7 +7471,8 @@
             "dribbling": 48,
             "defending": 70,
             "physical": 70
-          }
+          },
+          "nameKo": "플로리앙 모로"
         },
         {
           "id": "ENG1-J-13",
@@ -7335,7 +7509,8 @@
             "dribbling": 67,
             "defending": 69,
             "physical": 62
-          }
+          },
+          "nameKo": "에밀 달그렌"
         },
         {
           "id": "ENG1-J-14",
@@ -7372,7 +7547,8 @@
             "dribbling": 78,
             "defending": 62,
             "physical": 63
-          }
+          },
+          "nameKo": "재스퍼 리들리"
         },
         {
           "id": "ENG1-J-15",
@@ -7409,7 +7585,8 @@
             "dribbling": 68,
             "defending": 37,
             "physical": 55
-          }
+          },
+          "nameKo": "이드리사 시세"
         },
         {
           "id": "ENG1-J-16",
@@ -7446,7 +7623,8 @@
             "dribbling": 73,
             "defending": 51,
             "physical": 64
-          }
+          },
+          "nameKo": "아드리안 스코우"
         },
         {
           "id": "ENG1-J-17",
@@ -7482,7 +7660,8 @@
             "dribbling": 66,
             "defending": 38,
             "physical": 65
-          }
+          },
+          "nameKo": "얀 마르코비치"
         },
         {
           "id": "ENG1-J-18",
@@ -7519,7 +7698,8 @@
             "dribbling": 71,
             "defending": 48,
             "physical": 57
-          }
+          },
+          "nameKo": "캐머런 벡퍼드"
         }
       ],
       "formation": "4-3-3",
@@ -7644,7 +7824,8 @@
             "kicking": 66,
             "reflexes": 75,
             "positioning": 74
-          }
+          },
+          "nameKo": "브루노 아길레라"
         },
         {
           "id": "ENG1-K-02",
@@ -7680,7 +7861,8 @@
             "dribbling": 61,
             "defending": 81,
             "physical": 75
-          }
+          },
+          "nameKo": "뤼시앵 뒤푸르"
         },
         {
           "id": "ENG1-K-03",
@@ -7716,7 +7898,8 @@
             "dribbling": 55,
             "defending": 74,
             "physical": 79
-          }
+          },
+          "nameKo": "아치 헨쇼"
         },
         {
           "id": "ENG1-K-04",
@@ -7753,7 +7936,8 @@
             "dribbling": 74,
             "defending": 74,
             "physical": 69
-          }
+          },
+          "nameKo": "김상우"
         },
         {
           "id": "ENG1-K-05",
@@ -7790,7 +7974,8 @@
             "dribbling": 69,
             "defending": 78,
             "physical": 76
-          }
+          },
+          "nameKo": "루카스 메이렐레스"
         },
         {
           "id": "ENG1-K-06",
@@ -7827,7 +8012,8 @@
             "dribbling": 73,
             "defending": 66,
             "physical": 69
-          }
+          },
+          "nameKo": "비토르 갈방"
         },
         {
           "id": "ENG1-K-07",
@@ -7864,7 +8050,8 @@
             "dribbling": 77,
             "defending": 45,
             "physical": 59
-          }
+          },
+          "nameKo": "루이스 록우드"
         },
         {
           "id": "ENG1-K-08",
@@ -7900,7 +8087,8 @@
             "dribbling": 69,
             "defending": 42,
             "physical": 67
-          }
+          },
+          "nameKo": "네이선 렌쇼"
         },
         {
           "id": "ENG1-K-09",
@@ -7937,7 +8125,8 @@
             "dribbling": 82,
             "defending": 48,
             "physical": 66
-          }
+          },
+          "nameKo": "재스퍼 벨러미"
         },
         {
           "id": "ENG1-K-10",
@@ -7970,7 +8159,8 @@
             "kicking": 61,
             "reflexes": 70,
             "positioning": 74
-          }
+          },
+          "nameKo": "루카 오르시니"
         },
         {
           "id": "ENG1-K-11",
@@ -8007,7 +8197,8 @@
             "dribbling": 73,
             "defending": 71,
             "physical": 72
-          }
+          },
+          "nameKo": "이케르 갈린도"
         },
         {
           "id": "ENG1-K-12",
@@ -8043,7 +8234,8 @@
             "dribbling": 57,
             "defending": 75,
             "physical": 75
-          }
+          },
+          "nameKo": "신서진"
         },
         {
           "id": "ENG1-K-13",
@@ -8080,7 +8272,8 @@
             "dribbling": 70,
             "defending": 73,
             "physical": 64
-          }
+          },
+          "nameKo": "캐머런 록우드"
         },
         {
           "id": "ENG1-K-14",
@@ -8117,7 +8310,8 @@
             "dribbling": 80,
             "defending": 65,
             "physical": 65
-          }
+          },
+          "nameKo": "함자 파루크"
         },
         {
           "id": "ENG1-K-15",
@@ -8154,7 +8348,8 @@
             "dribbling": 70,
             "defending": 39,
             "physical": 58
-          }
+          },
+          "nameKo": "타리크 아돔"
         },
         {
           "id": "ENG1-K-16",
@@ -8191,7 +8386,8 @@
             "dribbling": 68,
             "defending": 48,
             "physical": 59
-          }
+          },
+          "nameKo": "루카 카프리니"
         },
         {
           "id": "ENG1-K-17",
@@ -8227,7 +8423,8 @@
             "dribbling": 64,
             "defending": 40,
             "physical": 62
-          }
+          },
+          "nameKo": "하비 홀브룩"
         },
         {
           "id": "ENG1-K-18",
@@ -8264,7 +8461,8 @@
             "dribbling": 65,
             "defending": 43,
             "physical": 59
-          }
+          },
+          "nameKo": "쥘 르나르"
         }
       ],
       "formation": "4-3-3",
@@ -8391,7 +8589,8 @@
             "kicking": 64,
             "reflexes": 72,
             "positioning": 74
-          }
+          },
+          "nameKo": "요한 로센베리"
         },
         {
           "id": "ENG1-L-02",
@@ -8427,7 +8626,8 @@
             "dribbling": 55,
             "defending": 73,
             "physical": 73
-          }
+          },
+          "nameKo": "가브리엘 레이탕"
         },
         {
           "id": "ENG1-L-03",
@@ -8463,7 +8663,8 @@
             "dribbling": 51,
             "defending": 75,
             "physical": 69
-          }
+          },
+          "nameKo": "엔리코 모레티"
         },
         {
           "id": "ENG1-L-04",
@@ -8500,7 +8701,8 @@
             "dribbling": 70,
             "defending": 69,
             "physical": 67
-          }
+          },
+          "nameKo": "하비 채닝"
         },
         {
           "id": "ENG1-L-05",
@@ -8537,7 +8739,8 @@
             "dribbling": 70,
             "defending": 72,
             "physical": 71
-          }
+          },
+          "nameKo": "루벤 오레야나"
         },
         {
           "id": "ENG1-L-06",
@@ -8574,7 +8777,8 @@
             "dribbling": 76,
             "defending": 60,
             "physical": 63
-          }
+          },
+          "nameKo": "카란 아난드"
         },
         {
           "id": "ENG1-L-07",
@@ -8611,7 +8815,8 @@
             "dribbling": 74,
             "defending": 45,
             "physical": 59
-          }
+          },
+          "nameKo": "킷 홀브룩"
         },
         {
           "id": "ENG1-L-08",
@@ -8647,7 +8852,8 @@
             "dribbling": 65,
             "defending": 34,
             "physical": 61
-          }
+          },
+          "nameKo": "무사 투레"
         },
         {
           "id": "ENG1-L-09",
@@ -8684,7 +8890,8 @@
             "dribbling": 75,
             "defending": 46,
             "physical": 55
-          }
+          },
+          "nameKo": "티아구 바헤투"
         },
         {
           "id": "ENG1-L-10",
@@ -8717,7 +8924,8 @@
             "kicking": 52,
             "reflexes": 64,
             "positioning": 65
-          }
+          },
+          "nameKo": "헨리크 크로그"
         },
         {
           "id": "ENG1-L-11",
@@ -8754,7 +8962,8 @@
             "dribbling": 63,
             "defending": 67,
             "physical": 65
-          }
+          },
+          "nameKo": "알레산드로 페라로"
         },
         {
           "id": "ENG1-L-12",
@@ -8790,7 +8999,8 @@
             "dribbling": 53,
             "defending": 68,
             "physical": 66
-          }
+          },
+          "nameKo": "신준호"
         },
         {
           "id": "ENG1-L-13",
@@ -8827,7 +9037,8 @@
             "dribbling": 60,
             "defending": 59,
             "physical": 56
-          }
+          },
+          "nameKo": "파블로 로블레도"
         },
         {
           "id": "ENG1-L-14",
@@ -8864,7 +9075,8 @@
             "dribbling": 75,
             "defending": 62,
             "physical": 60
-          }
+          },
+          "nameKo": "다비 네베스"
         },
         {
           "id": "ENG1-L-15",
@@ -8901,7 +9113,8 @@
             "dribbling": 61,
             "defending": 35,
             "physical": 42
-          }
+          },
+          "nameKo": "헨리크 에크베리"
         },
         {
           "id": "ENG1-L-16",
@@ -8938,7 +9151,8 @@
             "dribbling": 63,
             "defending": 45,
             "physical": 50
-          }
+          },
+          "nameKo": "마일로 리들리"
         },
         {
           "id": "ENG1-L-17",
@@ -8974,7 +9188,8 @@
             "dribbling": 58,
             "defending": 38,
             "physical": 59
-          }
+          },
+          "nameKo": "오스카 리들리"
         },
         {
           "id": "ENG1-L-18",
@@ -9011,7 +9226,8 @@
             "dribbling": 64,
             "defending": 47,
             "physical": 53
-          }
+          },
+          "nameKo": "에밀 린달"
         }
       ],
       "formation": "4-3-3",
@@ -9136,7 +9352,8 @@
             "kicking": 77,
             "reflexes": 78,
             "positioning": 76
-          }
+          },
+          "nameKo": "엘리스 말로"
         },
         {
           "id": "ENG1-M-02",
@@ -9172,7 +9389,8 @@
             "dribbling": 65,
             "defending": 84,
             "physical": 77
-          }
+          },
+          "nameKo": "시모네 모레티"
         },
         {
           "id": "ENG1-M-03",
@@ -9208,7 +9426,8 @@
             "dribbling": 63,
             "defending": 82,
             "physical": 86
-          }
+          },
+          "nameKo": "데니스 노바크"
         },
         {
           "id": "ENG1-M-04",
@@ -9245,7 +9464,8 @@
             "dribbling": 75,
             "defending": 78,
             "physical": 74
-          }
+          },
+          "nameKo": "쇠렌 마드센"
         },
         {
           "id": "ENG1-M-05",
@@ -9282,7 +9502,8 @@
             "dribbling": 77,
             "defending": 82,
             "physical": 74
-          }
+          },
+          "nameKo": "트리스턴 그래프턴"
         },
         {
           "id": "ENG1-M-06",
@@ -9319,7 +9540,8 @@
             "dribbling": 87,
             "defending": 75,
             "physical": 77
-          }
+          },
+          "nameKo": "이드리사 사르"
         },
         {
           "id": "ENG1-M-07",
@@ -9356,7 +9578,8 @@
             "dribbling": 82,
             "defending": 47,
             "physical": 65
-          }
+          },
+          "nameKo": "필리프 레반도프스키"
         },
         {
           "id": "ENG1-M-08",
@@ -9392,7 +9615,8 @@
             "dribbling": 75,
             "defending": 47,
             "physical": 75
-          }
+          },
+          "nameKo": "무라타 료타"
         },
         {
           "id": "ENG1-M-09",
@@ -9429,7 +9653,8 @@
             "dribbling": 73,
             "defending": 47,
             "physical": 58
-          }
+          },
+          "nameKo": "프레디 그래프턴"
         },
         {
           "id": "ENG1-M-10",
@@ -9462,7 +9687,8 @@
             "kicking": 60,
             "reflexes": 76,
             "positioning": 73
-          }
+          },
+          "nameKo": "트리스턴 말로"
         },
         {
           "id": "ENG1-M-11",
@@ -9499,7 +9725,8 @@
             "dribbling": 75,
             "defending": 76,
             "physical": 75
-          }
+          },
+          "nameKo": "박우빈"
         },
         {
           "id": "ENG1-M-12",
@@ -9535,7 +9762,8 @@
             "dribbling": 57,
             "defending": 74,
             "physical": 73
-          }
+          },
+          "nameKo": "웨슬리 손"
         },
         {
           "id": "ENG1-M-13",
@@ -9572,7 +9800,8 @@
             "dribbling": 74,
             "defending": 71,
             "physical": 71
-          }
+          },
+          "nameKo": "닐스 뉘고르"
         },
         {
           "id": "ENG1-M-14",
@@ -9609,7 +9838,8 @@
             "dribbling": 79,
             "defending": 66,
             "physical": 74
-          }
+          },
+          "nameKo": "디에고 에스칼란테"
         },
         {
           "id": "ENG1-M-15",
@@ -9646,7 +9876,8 @@
             "dribbling": 73,
             "defending": 43,
             "physical": 55
-          }
+          },
+          "nameKo": "하현우"
         },
         {
           "id": "ENG1-M-16",
@@ -9683,7 +9914,8 @@
             "dribbling": 77,
             "defending": 55,
             "physical": 68
-          }
+          },
+          "nameKo": "전승민"
         },
         {
           "id": "ENG1-M-17",
@@ -9719,7 +9951,8 @@
             "dribbling": 66,
             "defending": 38,
             "physical": 69
-          }
+          },
+          "nameKo": "엘리앙 베르트랑"
         },
         {
           "id": "ENG1-M-18",
@@ -9756,7 +9989,8 @@
             "dribbling": 72,
             "defending": 48,
             "physical": 60
-          }
+          },
+          "nameKo": "빅토르 크라시치"
         }
       ],
       "formation": "4-3-3",
@@ -9881,7 +10115,8 @@
             "kicking": 77,
             "reflexes": 81,
             "positioning": 75
-          }
+          },
+          "nameKo": "송태양"
         },
         {
           "id": "ENG1-N-02",
@@ -9917,7 +10152,8 @@
             "dribbling": 67,
             "defending": 86,
             "physical": 83
-          }
+          },
+          "nameKo": "안톤 바르가"
         },
         {
           "id": "ENG1-N-03",
@@ -9953,7 +10189,8 @@
             "dribbling": 65,
             "defending": 82,
             "physical": 80
-          }
+          },
+          "nameKo": "안톤 린달"
         },
         {
           "id": "ENG1-N-04",
@@ -9990,7 +10227,8 @@
             "dribbling": 76,
             "defending": 82,
             "physical": 79
-          }
+          },
+          "nameKo": "알렉세이 유리치"
         },
         {
           "id": "ENG1-N-05",
@@ -10027,7 +10265,8 @@
             "dribbling": 81,
             "defending": 83,
             "physical": 81
-          }
+          },
+          "nameKo": "플로리앙 주베르"
         },
         {
           "id": "ENG1-N-06",
@@ -10064,7 +10303,8 @@
             "dribbling": 89,
             "defending": 76,
             "physical": 79
-          }
+          },
+          "nameKo": "파벨 코바치"
         },
         {
           "id": "ENG1-N-07",
@@ -10101,7 +10341,8 @@
             "dribbling": 79,
             "defending": 54,
             "physical": 63
-          }
+          },
+          "nameKo": "테오 알라르"
         },
         {
           "id": "ENG1-N-08",
@@ -10137,7 +10378,8 @@
             "dribbling": 80,
             "defending": 52,
             "physical": 76
-          }
+          },
+          "nameKo": "캘럼 홀브룩"
         },
         {
           "id": "ENG1-N-09",
@@ -10174,7 +10416,8 @@
             "dribbling": 81,
             "defending": 55,
             "physical": 71
-          }
+          },
+          "nameKo": "아치 캐링턴"
         },
         {
           "id": "ENG1-N-10",
@@ -10207,7 +10450,8 @@
             "kicking": 61,
             "reflexes": 77,
             "positioning": 74
-          }
+          },
+          "nameKo": "얀 바르토시"
         },
         {
           "id": "ENG1-N-11",
@@ -10244,7 +10488,8 @@
             "dribbling": 80,
             "defending": 75,
             "physical": 76
-          }
+          },
+          "nameKo": "말로 주베르"
         },
         {
           "id": "ENG1-N-12",
@@ -10280,7 +10525,8 @@
             "dribbling": 61,
             "defending": 80,
             "physical": 82
-          }
+          },
+          "nameKo": "프레이저 애슈번"
         },
         {
           "id": "ENG1-N-13",
@@ -10317,7 +10563,8 @@
             "dribbling": 74,
             "defending": 77,
             "physical": 72
-          }
+          },
+          "nameKo": "데니스 노바크"
         },
         {
           "id": "ENG1-N-14",
@@ -10354,7 +10601,8 @@
             "dribbling": 86,
             "defending": 73,
             "physical": 79
-          }
+          },
+          "nameKo": "마일스 벨러미"
         },
         {
           "id": "ENG1-N-15",
@@ -10391,7 +10639,8 @@
             "dribbling": 73,
             "defending": 45,
             "physical": 62
-          }
+          },
+          "nameKo": "핀리 리들리"
         },
         {
           "id": "ENG1-N-16",
@@ -10428,7 +10677,8 @@
             "dribbling": 78,
             "defending": 61,
             "physical": 67
-          }
+          },
+          "nameKo": "펠릭스 할드"
         },
         {
           "id": "ENG1-N-17",
@@ -10464,7 +10714,8 @@
             "dribbling": 72,
             "defending": 40,
             "physical": 72
-          }
+          },
+          "nameKo": "페미 사르"
         },
         {
           "id": "ENG1-N-18",
@@ -10501,7 +10752,8 @@
             "dribbling": 78,
             "defending": 53,
             "physical": 66
-          }
+          },
+          "nameKo": "뤼시앵 모로"
         }
       ],
       "formation": "4-3-3",
@@ -10626,7 +10878,8 @@
             "kicking": 59,
             "reflexes": 69,
             "positioning": 69
-          }
+          },
+          "nameKo": "재스퍼 그래프턴"
         },
         {
           "id": "ENG1-O-02",
@@ -10662,7 +10915,8 @@
             "dribbling": 57,
             "defending": 77,
             "physical": 71
-          }
+          },
+          "nameKo": "캐머런 랭퍼드"
         },
         {
           "id": "ENG1-O-03",
@@ -10698,7 +10952,8 @@
             "dribbling": 53,
             "defending": 75,
             "physical": 72
-          }
+          },
+          "nameKo": "캘럼 벡퍼드"
         },
         {
           "id": "ENG1-O-04",
@@ -10735,7 +10990,8 @@
             "dribbling": 63,
             "defending": 63,
             "physical": 59
-          }
+          },
+          "nameKo": "디온 딘"
         },
         {
           "id": "ENG1-O-05",
@@ -10772,7 +11028,8 @@
             "dribbling": 60,
             "defending": 66,
             "physical": 64
-          }
+          },
+          "nameKo": "로언 돌턴"
         },
         {
           "id": "ENG1-O-06",
@@ -10809,7 +11066,8 @@
             "dribbling": 75,
             "defending": 66,
             "physical": 62
-          }
+          },
+          "nameKo": "이아구 몬테이루"
         },
         {
           "id": "ENG1-O-07",
@@ -10846,7 +11104,8 @@
             "dribbling": 70,
             "defending": 46,
             "physical": 62
-          }
+          },
+          "nameKo": "라르스 솔베리"
         },
         {
           "id": "ENG1-O-08",
@@ -10882,7 +11141,8 @@
             "dribbling": 71,
             "defending": 48,
             "physical": 69
-          }
+          },
+          "nameKo": "엔주 마세두"
         },
         {
           "id": "ENG1-O-09",
@@ -10919,7 +11179,8 @@
             "dribbling": 71,
             "defending": 43,
             "physical": 52
-          }
+          },
+          "nameKo": "마일스 브리저"
         },
         {
           "id": "ENG1-O-10",
@@ -10952,7 +11213,8 @@
             "kicking": 60,
             "reflexes": 69,
             "positioning": 63
-          }
+          },
+          "nameKo": "야시르 사이디"
         },
         {
           "id": "ENG1-O-11",
@@ -10989,7 +11251,8 @@
             "dribbling": 71,
             "defending": 71,
             "physical": 68
-          }
+          },
+          "nameKo": "아이만 다마니"
         },
         {
           "id": "ENG1-O-12",
@@ -11025,7 +11288,8 @@
             "dribbling": 52,
             "defending": 71,
             "physical": 62
-          }
+          },
+          "nameKo": "라민 카마라"
         },
         {
           "id": "ENG1-O-13",
@@ -11062,7 +11326,8 @@
             "dribbling": 62,
             "defending": 58,
             "physical": 59
-          }
+          },
+          "nameKo": "가뱅 지라르"
         },
         {
           "id": "ENG1-O-14",
@@ -11099,7 +11364,8 @@
             "dribbling": 74,
             "defending": 60,
             "physical": 63
-          }
+          },
+          "nameKo": "아치 벨러미"
         },
         {
           "id": "ENG1-O-15",
@@ -11136,7 +11402,8 @@
             "dribbling": 62,
             "defending": 36,
             "physical": 46
-          }
+          },
+          "nameKo": "권도현"
         },
         {
           "id": "ENG1-O-16",
@@ -11173,7 +11440,8 @@
             "dribbling": 64,
             "defending": 40,
             "physical": 52
-          }
+          },
+          "nameKo": "강도현"
         },
         {
           "id": "ENG1-O-17",
@@ -11209,7 +11477,8 @@
             "dribbling": 62,
             "defending": 33,
             "physical": 57
-          }
+          },
+          "nameKo": "케일럽 털럭"
         },
         {
           "id": "ENG1-O-18",
@@ -11246,7 +11515,8 @@
             "dribbling": 59,
             "defending": 40,
             "physical": 53
-          }
+          },
+          "nameKo": "하비 돌턴"
         }
       ],
       "formation": "4-3-3",
@@ -11371,7 +11641,8 @@
             "kicking": 81,
             "reflexes": 89,
             "positioning": 84
-          }
+          },
+          "nameKo": "훌리안 아리에타"
         },
         {
           "id": "ENG1-P-02",
@@ -11407,7 +11678,8 @@
             "dribbling": 75,
             "defending": 89,
             "physical": 84
-          }
+          },
+          "nameKo": "박지호"
         },
         {
           "id": "ENG1-P-03",
@@ -11443,7 +11715,8 @@
             "dribbling": 66,
             "defending": 93,
             "physical": 88
-          }
+          },
+          "nameKo": "아르준 바트라"
         },
         {
           "id": "ENG1-P-04",
@@ -11480,7 +11753,8 @@
             "dribbling": 77,
             "defending": 83,
             "physical": 75
-          }
+          },
+          "nameKo": "재스퍼 랭퍼드"
         },
         {
           "id": "ENG1-P-05",
@@ -11517,7 +11791,8 @@
             "dribbling": 78,
             "defending": 88,
             "physical": 83
-          }
+          },
+          "nameKo": "핀리 랭퍼드"
         },
         {
           "id": "ENG1-P-06",
@@ -11554,7 +11829,8 @@
             "dribbling": 87,
             "defending": 72,
             "physical": 81
-          }
+          },
+          "nameKo": "루이스 캐링턴"
         },
         {
           "id": "ENG1-P-07",
@@ -11591,7 +11867,8 @@
             "dribbling": 81,
             "defending": 50,
             "physical": 71
-          }
+          },
+          "nameKo": "마레크 바르토시"
         },
         {
           "id": "ENG1-P-08",
@@ -11627,7 +11904,8 @@
             "dribbling": 84,
             "defending": 54,
             "physical": 83
-          }
+          },
+          "nameKo": "후지모리 코타"
         },
         {
           "id": "ENG1-P-09",
@@ -11664,7 +11942,8 @@
             "dribbling": 89,
             "defending": 57,
             "physical": 74
-          }
+          },
+          "nameKo": "로언 세지윅"
         },
         {
           "id": "ENG1-P-10",
@@ -11697,7 +11976,8 @@
             "kicking": 72,
             "reflexes": 83,
             "positioning": 76
-          }
+          },
+          "nameKo": "리스 손"
         },
         {
           "id": "ENG1-P-11",
@@ -11734,7 +12014,8 @@
             "dribbling": 88,
             "defending": 81,
             "physical": 85
-          }
+          },
+          "nameKo": "네이선 하그리브스"
         },
         {
           "id": "ENG1-P-12",
@@ -11770,7 +12051,8 @@
             "dribbling": 64,
             "defending": 86,
             "physical": 85
-          }
+          },
+          "nameKo": "아치 돌턴"
         },
         {
           "id": "ENG1-P-13",
@@ -11807,7 +12089,8 @@
             "dribbling": 80,
             "defending": 78,
             "physical": 81
-          }
+          },
+          "nameKo": "사디오 멘사"
         },
         {
           "id": "ENG1-P-14",
@@ -11844,7 +12127,8 @@
             "dribbling": 90,
             "defending": 72,
             "physical": 80
-          }
+          },
+          "nameKo": "앨피 랭퍼드"
         },
         {
           "id": "ENG1-P-15",
@@ -11881,7 +12165,8 @@
             "dribbling": 80,
             "defending": 47,
             "physical": 62
-          }
+          },
+          "nameKo": "루카 홀브룩"
         },
         {
           "id": "ENG1-P-16",
@@ -11918,7 +12203,8 @@
             "dribbling": 78,
             "defending": 58,
             "physical": 65
-          }
+          },
+          "nameKo": "캐머런 리들리"
         },
         {
           "id": "ENG1-P-17",
@@ -11954,7 +12240,8 @@
             "dribbling": 81,
             "defending": 49,
             "physical": 77
-          }
+          },
+          "nameKo": "하비에르 아란다"
         },
         {
           "id": "ENG1-P-18",
@@ -11991,7 +12278,8 @@
             "dribbling": 79,
             "defending": 60,
             "physical": 67
-          }
+          },
+          "nameKo": "티아구 발렌트"
         }
       ],
       "formation": "4-3-3",
@@ -12121,7 +12409,8 @@
             "kicking": 67,
             "reflexes": 82,
             "positioning": 77
-          }
+          },
+          "nameKo": "주앙 타바레스"
         },
         {
           "id": "ENG1-Q-02",
@@ -12157,7 +12446,8 @@
             "dribbling": 66,
             "defending": 88,
             "physical": 82
-          }
+          },
+          "nameKo": "바너비 록우드"
         },
         {
           "id": "ENG1-Q-03",
@@ -12193,7 +12483,8 @@
             "dribbling": 66,
             "defending": 84,
             "physical": 86
-          }
+          },
+          "nameKo": "전민재"
         },
         {
           "id": "ENG1-Q-04",
@@ -12230,7 +12521,8 @@
             "dribbling": 84,
             "defending": 84,
             "physical": 75
-          }
+          },
+          "nameKo": "루벤 살세도"
         },
         {
           "id": "ENG1-Q-05",
@@ -12267,7 +12559,8 @@
             "dribbling": 83,
             "defending": 80,
             "physical": 79
-          }
+          },
+          "nameKo": "유수프 오코로"
         },
         {
           "id": "ENG1-Q-06",
@@ -12304,7 +12597,8 @@
             "dribbling": 80,
             "defending": 65,
             "physical": 77
-          }
+          },
+          "nameKo": "이케르 카르데나스"
         },
         {
           "id": "ENG1-Q-07",
@@ -12341,7 +12635,8 @@
             "dribbling": 81,
             "defending": 49,
             "physical": 59
-          }
+          },
+          "nameKo": "파벨 호르바트"
         },
         {
           "id": "ENG1-Q-08",
@@ -12377,7 +12672,8 @@
             "dribbling": 74,
             "defending": 44,
             "physical": 78
-          }
+          },
+          "nameKo": "마테우스 메이렐레스"
         },
         {
           "id": "ENG1-Q-09",
@@ -12414,7 +12710,8 @@
             "dribbling": 81,
             "defending": 49,
             "physical": 65
-          }
+          },
+          "nameKo": "히샴 바칼리"
         },
         {
           "id": "ENG1-Q-10",
@@ -12447,7 +12744,8 @@
             "kicking": 63,
             "reflexes": 73,
             "positioning": 73
-          }
+          },
+          "nameKo": "자말 발데"
         },
         {
           "id": "ENG1-Q-11",
@@ -12484,7 +12782,8 @@
             "dribbling": 79,
             "defending": 80,
             "physical": 71
-          }
+          },
+          "nameKo": "유언 홀브룩"
         },
         {
           "id": "ENG1-Q-12",
@@ -12520,7 +12819,8 @@
             "dribbling": 62,
             "defending": 81,
             "physical": 81
-          }
+          },
+          "nameKo": "사미 랄루"
         },
         {
           "id": "ENG1-Q-13",
@@ -12557,7 +12857,8 @@
             "dribbling": 70,
             "defending": 72,
             "physical": 67
-          }
+          },
+          "nameKo": "카츠페르 소콜로비치"
         },
         {
           "id": "ENG1-Q-14",
@@ -12594,7 +12895,8 @@
             "dribbling": 84,
             "defending": 63,
             "physical": 75
-          }
+          },
+          "nameKo": "쇠렌 알베리"
         },
         {
           "id": "ENG1-Q-15",
@@ -12631,7 +12933,8 @@
             "dribbling": 76,
             "defending": 45,
             "physical": 59
-          }
+          },
+          "nameKo": "조엘 손"
         },
         {
           "id": "ENG1-Q-16",
@@ -12668,7 +12971,8 @@
             "dribbling": 75,
             "defending": 54,
             "physical": 64
-          }
+          },
+          "nameKo": "트리스턴 애슈번"
         },
         {
           "id": "ENG1-Q-17",
@@ -12704,7 +13008,8 @@
             "dribbling": 68,
             "defending": 48,
             "physical": 72
-          }
+          },
+          "nameKo": "니코 바렐라"
         },
         {
           "id": "ENG1-Q-18",
@@ -12741,7 +13046,8 @@
             "dribbling": 77,
             "defending": 51,
             "physical": 65
-          }
+          },
+          "nameKo": "야신 바칼리"
         }
       ],
       "formation": "4-3-3",
@@ -12867,7 +13173,8 @@
             "kicking": 71,
             "reflexes": 80,
             "positioning": 79
-          }
+          },
+          "nameKo": "엘리스 벨러미"
         },
         {
           "id": "ENG1-R-02",
@@ -12903,7 +13210,8 @@
             "dribbling": 67,
             "defending": 86,
             "physical": 81
-          }
+          },
+          "nameKo": "카림 벨카셈"
         },
         {
           "id": "ENG1-R-03",
@@ -12939,7 +13247,8 @@
             "dribbling": 68,
             "defending": 87,
             "physical": 89
-          }
+          },
+          "nameKo": "엔리코 카프리니"
         },
         {
           "id": "ENG1-R-04",
@@ -12976,7 +13285,8 @@
             "dribbling": 82,
             "defending": 86,
             "physical": 77
-          }
+          },
+          "nameKo": "토마스 세라노"
         },
         {
           "id": "ENG1-R-05",
@@ -13013,7 +13323,8 @@
             "dribbling": 79,
             "defending": 83,
             "physical": 83
-          }
+          },
+          "nameKo": "강현준"
         },
         {
           "id": "ENG1-R-06",
@@ -13050,7 +13361,8 @@
             "dribbling": 90,
             "defending": 75,
             "physical": 78
-          }
+          },
+          "nameKo": "유세프 벨카셈"
         },
         {
           "id": "ENG1-R-07",
@@ -13087,7 +13399,8 @@
             "dribbling": 86,
             "defending": 54,
             "physical": 72
-          }
+          },
+          "nameKo": "플로리앙 오베르"
         },
         {
           "id": "ENG1-R-08",
@@ -13123,7 +13436,8 @@
             "dribbling": 88,
             "defending": 62,
             "physical": 83
-          }
+          },
+          "nameKo": "스테판 조리치"
         },
         {
           "id": "ENG1-R-09",
@@ -13160,7 +13474,8 @@
             "dribbling": 85,
             "defending": 60,
             "physical": 69
-          }
+          },
+          "nameKo": "캘럼 노스코트"
         },
         {
           "id": "ENG1-R-10",
@@ -13193,7 +13508,8 @@
             "kicking": 70,
             "reflexes": 78,
             "positioning": 79
-          }
+          },
+          "nameKo": "나빌 아바시"
         },
         {
           "id": "ENG1-R-11",
@@ -13230,7 +13546,8 @@
             "dribbling": 78,
             "defending": 86,
             "physical": 81
-          }
+          },
+          "nameKo": "파비우 살다냐"
         },
         {
           "id": "ENG1-R-12",
@@ -13266,7 +13583,8 @@
             "dribbling": 64,
             "defending": 81,
             "physical": 84
-          }
+          },
+          "nameKo": "페미 아데예미"
         },
         {
           "id": "ENG1-R-13",
@@ -13303,7 +13621,8 @@
             "dribbling": 81,
             "defending": 79,
             "physical": 72
-          }
+          },
+          "nameKo": "바스티앵 메르시에"
         },
         {
           "id": "ENG1-R-14",
@@ -13340,7 +13659,8 @@
             "dribbling": 83,
             "defending": 75,
             "physical": 79
-          }
+          },
+          "nameKo": "안드레 코헤이아"
         },
         {
           "id": "ENG1-R-15",
@@ -13377,7 +13697,8 @@
             "dribbling": 76,
             "defending": 46,
             "physical": 66
-          }
+          },
+          "nameKo": "이스마엘 발데"
         },
         {
           "id": "ENG1-R-16",
@@ -13414,7 +13735,8 @@
             "dribbling": 78,
             "defending": 56,
             "physical": 66
-          }
+          },
+          "nameKo": "알바로 아란다"
         },
         {
           "id": "ENG1-R-17",
@@ -13450,7 +13772,8 @@
             "dribbling": 71,
             "defending": 46,
             "physical": 68
-          }
+          },
+          "nameKo": "키런 캐링턴"
         },
         {
           "id": "ENG1-R-18",
@@ -13487,7 +13810,8 @@
             "dribbling": 81,
             "defending": 58,
             "physical": 68
-          }
+          },
+          "nameKo": "콰메 포파나"
         }
       ],
       "formation": "4-3-3",
@@ -13612,7 +13936,8 @@
             "kicking": 67,
             "reflexes": 78,
             "positioning": 75
-          }
+          },
+          "nameKo": "마티스 데샹"
         },
         {
           "id": "ENG1-S-02",
@@ -13648,7 +13973,8 @@
             "dribbling": 63,
             "defending": 83,
             "physical": 83
-          }
+          },
+          "nameKo": "핀리 벨러미"
         },
         {
           "id": "ENG1-S-03",
@@ -13684,7 +14010,8 @@
             "dribbling": 62,
             "defending": 80,
             "physical": 84
-          }
+          },
+          "nameKo": "웨슬리 랭퍼드"
         },
         {
           "id": "ENG1-S-04",
@@ -13721,7 +14048,8 @@
             "dribbling": 75,
             "defending": 78,
             "physical": 71
-          }
+          },
+          "nameKo": "아치 노스코트"
         },
         {
           "id": "ENG1-S-05",
@@ -13758,7 +14086,8 @@
             "dribbling": 78,
             "defending": 81,
             "physical": 80
-          }
+          },
+          "nameKo": "바너비 펜윅"
         },
         {
           "id": "ENG1-S-06",
@@ -13795,7 +14124,8 @@
             "dribbling": 79,
             "defending": 68,
             "physical": 71
-          }
+          },
+          "nameKo": "아치 말로"
         },
         {
           "id": "ENG1-S-07",
@@ -13832,7 +14162,8 @@
             "dribbling": 77,
             "defending": 48,
             "physical": 63
-          }
+          },
+          "nameKo": "아치 채닝"
         },
         {
           "id": "ENG1-S-08",
@@ -13868,7 +14199,8 @@
             "dribbling": 75,
             "defending": 47,
             "physical": 70
-          }
+          },
+          "nameKo": "캐머런 렌"
         },
         {
           "id": "ENG1-S-09",
@@ -13905,7 +14237,8 @@
             "dribbling": 79,
             "defending": 44,
             "physical": 63
-          }
+          },
+          "nameKo": "이드리사 디아키테"
         },
         {
           "id": "ENG1-S-10",
@@ -13938,7 +14271,8 @@
             "kicking": 60,
             "reflexes": 70,
             "positioning": 61
-          }
+          },
+          "nameKo": "에리크 순딘"
         },
         {
           "id": "ENG1-S-11",
@@ -13975,7 +14309,8 @@
             "dribbling": 72,
             "defending": 79,
             "physical": 70
-          }
+          },
+          "nameKo": "엘리스 탤벗"
         },
         {
           "id": "ENG1-S-12",
@@ -14011,7 +14346,8 @@
             "dribbling": 58,
             "defending": 77,
             "physical": 72
-          }
+          },
+          "nameKo": "알레산드로 도나티"
         },
         {
           "id": "ENG1-S-13",
@@ -14048,7 +14384,8 @@
             "dribbling": 66,
             "defending": 63,
             "physical": 62
-          }
+          },
+          "nameKo": "유언 오클리"
         },
         {
           "id": "ENG1-S-14",
@@ -14085,7 +14422,8 @@
             "dribbling": 76,
             "defending": 63,
             "physical": 69
-          }
+          },
+          "nameKo": "파블로 아길레라"
         },
         {
           "id": "ENG1-S-15",
@@ -14122,7 +14460,8 @@
             "dribbling": 74,
             "defending": 44,
             "physical": 62
-          }
+          },
+          "nameKo": "엘리스 채닝"
         },
         {
           "id": "ENG1-S-16",
@@ -14159,7 +14498,8 @@
             "dribbling": 74,
             "defending": 47,
             "physical": 63
-          }
+          },
+          "nameKo": "자말 캉테"
         },
         {
           "id": "ENG1-S-17",
@@ -14195,7 +14535,8 @@
             "dribbling": 69,
             "defending": 43,
             "physical": 65
-          }
+          },
+          "nameKo": "아이작 머서"
         },
         {
           "id": "ENG1-S-18",
@@ -14232,7 +14573,8 @@
             "dribbling": 70,
             "defending": 45,
             "physical": 61
-          }
+          },
+          "nameKo": "이케르 베나비데스"
         }
       ],
       "formation": "4-3-3",
@@ -14359,7 +14701,8 @@
             "kicking": 61,
             "reflexes": 76,
             "positioning": 75
-          }
+          },
+          "nameKo": "함자 만수리"
         },
         {
           "id": "ENG1-T-02",
@@ -14395,7 +14738,8 @@
             "dribbling": 59,
             "defending": 73,
             "physical": 74
-          }
+          },
+          "nameKo": "휴고 탤벗"
         },
         {
           "id": "ENG1-T-03",
@@ -14431,7 +14775,8 @@
             "dribbling": 53,
             "defending": 71,
             "physical": 73
-          }
+          },
+          "nameKo": "네이선 래드클리프"
         },
         {
           "id": "ENG1-T-04",
@@ -14468,7 +14813,8 @@
             "dribbling": 68,
             "defending": 71,
             "physical": 69
-          }
+          },
+          "nameKo": "뤼시앵 페랑"
         },
         {
           "id": "ENG1-T-05",
@@ -14505,7 +14851,8 @@
             "dribbling": 62,
             "defending": 74,
             "physical": 70
-          }
+          },
+          "nameKo": "케일럽 랭퍼드"
         },
         {
           "id": "ENG1-T-06",
@@ -14542,7 +14889,8 @@
             "dribbling": 82,
             "defending": 67,
             "physical": 69
-          }
+          },
+          "nameKo": "바스티앵 바쇠르"
         },
         {
           "id": "ENG1-T-07",
@@ -14579,7 +14927,8 @@
             "dribbling": 73,
             "defending": 40,
             "physical": 53
-          }
+          },
+          "nameKo": "엘리스 휘틀록"
         },
         {
           "id": "ENG1-T-08",
@@ -14615,7 +14964,8 @@
             "dribbling": 69,
             "defending": 45,
             "physical": 73
-          }
+          },
+          "nameKo": "최유찬"
         },
         {
           "id": "ENG1-T-09",
@@ -14652,7 +15002,8 @@
             "dribbling": 72,
             "defending": 43,
             "physical": 58
-          }
+          },
+          "nameKo": "클레망 샤스탱"
         },
         {
           "id": "ENG1-T-10",
@@ -14685,7 +15036,8 @@
             "kicking": 58,
             "reflexes": 65,
             "positioning": 64
-          }
+          },
+          "nameKo": "휴고 펜윅"
         },
         {
           "id": "ENG1-T-11",
@@ -14722,7 +15074,8 @@
             "dribbling": 71,
             "defending": 73,
             "physical": 62
-          }
+          },
+          "nameKo": "아단 루한"
         },
         {
           "id": "ENG1-T-12",
@@ -14758,7 +15111,8 @@
             "dribbling": 54,
             "defending": 67,
             "physical": 72
-          }
+          },
+          "nameKo": "에마뉘엘 은다오"
         },
         {
           "id": "ENG1-T-13",
@@ -14795,7 +15149,8 @@
             "dribbling": 62,
             "defending": 60,
             "physical": 62
-          }
+          },
+          "nameKo": "코널 헨쇼"
         },
         {
           "id": "ENG1-T-14",
@@ -14832,7 +15187,8 @@
             "dribbling": 72,
             "defending": 65,
             "physical": 64
-          }
+          },
+          "nameKo": "루카 브래컨"
         },
         {
           "id": "ENG1-T-15",
@@ -14869,7 +15225,8 @@
             "dribbling": 70,
             "defending": 33,
             "physical": 50
-          }
+          },
+          "nameKo": "캉탱 메르시에"
         },
         {
           "id": "ENG1-T-16",
@@ -14906,7 +15263,8 @@
             "dribbling": 68,
             "defending": 47,
             "physical": 60
-          }
+          },
+          "nameKo": "다미앵 메르시에"
         },
         {
           "id": "ENG1-T-17",
@@ -14942,7 +15300,8 @@
             "dribbling": 63,
             "defending": 42,
             "physical": 69
-          }
+          },
+          "nameKo": "네이선 벡퍼드"
         },
         {
           "id": "ENG1-T-18",
@@ -14979,7 +15338,8 @@
             "dribbling": 70,
             "defending": 48,
             "physical": 60
-          }
+          },
+          "nameKo": "엘리아스 하미디"
         }
       ],
       "formation": "4-3-3",
