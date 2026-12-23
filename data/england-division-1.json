@@ -823,7 +823,8 @@
             "defending": 61,
             "physical": 68
           },
-          "nameKo": "펠리페 케이로스"
+          "nameKo": "펠리페 케이로스",
+          "nationality": "Portugal"
         },
         {
           "id": "ENG1-A-19",
@@ -8596,7 +8597,8 @@
             "defending": 73,
             "physical": 74
           },
-          "nameKo": "최민석"
+          "nameKo": "최민석",
+          "nationality": "South Korea"
         },
         {
           "id": "ENG1-J-06",
@@ -13588,7 +13590,8 @@
             "defending": 58,
             "physical": 65
           },
-          "nameKo": "캐머런 리들리"
+          "nameKo": "캐머런 리들리",
+          "nationality": "England"
         },
         {
           "id": "ENG1-P-17",
