@@ -166,9 +166,9 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 22,
-      "playersRegistered": 396,
-      "portraitSheets": 44
+      "clubsWithPlayers": 23,
+      "playersRegistered": 414,
+      "portraitSheets": 46
     }
   },
   "teams": [
@@ -16357,25 +16357,708 @@
         "targetRating": 69.3,
         "rank": 14,
         "tier": "MID_TABLE",
-        "status": "TARGET_NOT_COMPUTED"
+        "status": "TARGET_MATCHED"
       },
       "kitPlan": {
         "primaryColor": "#8A333B",
         "secondaryColor": "#DC9C32",
         "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
-        "status": "PLANNED"
+        "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
         "motifKo": "양모와 방직 셔틀",
         "status": "PLANNED"
       },
-      "players": [],
-      "assetStatus": "PLANNED",
+      "players": [
+        {
+          "id": "ENG2-W-01",
+          "name": "Alistair Whitcombe",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 29,
+          "shirtNumber": 1,
+          "overall": 72,
+          "stats": {
+            "diving": 71,
+            "handling": 72,
+            "kicking": 69,
+            "reflexes": 74,
+            "positioning": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-02",
+          "name": "Ifeanyi Ogbonnaya",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 27,
+          "shirtNumber": 4,
+          "overall": 73,
+          "stats": {
+            "pace": 69,
+            "shooting": 49,
+            "passing": 68,
+            "dribbling": 63,
+            "defending": 77,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-03",
+          "name": "Hamish Rutherford",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "RB"
+          ],
+          "age": 25,
+          "shirtNumber": 5,
+          "overall": 71,
+          "stats": {
+            "pace": 64,
+            "shooting": 49,
+            "passing": 63,
+            "dribbling": 58,
+            "defending": 77,
+            "physical": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-04",
+          "name": "Malo Varenne",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 22,
+          "shirtNumber": 3,
+          "overall": 70,
+          "stats": {
+            "pace": 76,
+            "shooting": 48,
+            "passing": 68,
+            "dribbling": 67,
+            "defending": 72,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-05",
+          "name": "Seamus Kildare",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM"
+          ],
+          "age": 28,
+          "shirtNumber": 6,
+          "overall": 71,
+          "stats": {
+            "pace": 65,
+            "shooting": 60,
+            "passing": 74,
+            "dribbling": 68,
+            "defending": 70,
+            "physical": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-06",
+          "name": "Ruben Alcazar",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 24,
+          "shirtNumber": 8,
+          "overall": 72,
+          "stats": {
+            "pace": 68,
+            "shooting": 66,
+            "passing": 79,
+            "dribbling": 73,
+            "defending": 65,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-07",
+          "name": "Dante Holness",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 21,
+          "shirtNumber": 7,
+          "overall": 71,
+          "stats": {
+            "pace": 77,
+            "shooting": 66,
+            "passing": 67,
+            "dribbling": 75,
+            "defending": 44,
+            "physical": 63
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-08",
+          "name": "Hector Bramwell",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 27,
+          "shirtNumber": 9,
+          "overall": 73,
+          "stats": {
+            "pace": 74,
+            "shooting": 78,
+            "passing": 60,
+            "dribbling": 72,
+            "defending": 48,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-09",
+          "name": "Stijn van Kessel",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 11,
+          "overall": 69,
+          "stats": {
+            "pace": 76,
+            "shooting": 67,
+            "passing": 66,
+            "dribbling": 69,
+            "defending": 42,
+            "physical": 61
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-10",
+          "name": "Lukas Falkner",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 23,
+          "shirtNumber": 13,
+          "overall": 63,
+          "stats": {
+            "diving": 63,
+            "handling": 64,
+            "kicking": 56,
+            "reflexes": 66,
+            "positioning": 59
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-11",
+          "name": "Nana Asiedu",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "RB"
+          ],
+          "age": 25,
+          "shirtNumber": 15,
+          "overall": 64,
+          "stats": {
+            "pace": 57,
+            "shooting": 42,
+            "passing": 61,
+            "dribbling": 51,
+            "defending": 70,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-12",
+          "name": "Michal Zarecki",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 2,
+          "overall": 68,
+          "stats": {
+            "pace": 73,
+            "shooting": 46,
+            "passing": 65,
+            "dribbling": 68,
+            "defending": 71,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-13",
+          "name": "Jude Ravenscroft",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 20,
+          "shirtNumber": 16,
+          "overall": 62,
+          "stats": {
+            "pace": 66,
+            "shooting": 43,
+            "passing": 58,
+            "dribbling": 62,
+            "defending": 67,
+            "physical": 59
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-14",
+          "name": "Iwan Trevelyan",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 10,
+          "overall": 69,
+          "stats": {
+            "pace": 69,
+            "shooting": 62,
+            "passing": 75,
+            "dribbling": 69,
+            "defending": 61,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-15",
+          "name": "Luka Marinovic",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM"
+          ],
+          "age": 24,
+          "shirtNumber": 17,
+          "overall": 63,
+          "stats": {
+            "pace": 60,
+            "shooting": 64,
+            "passing": 63,
+            "dribbling": 66,
+            "defending": 35,
+            "physical": 53
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-16",
+          "name": "Jules Vandenberghe",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RM",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 19,
+          "shirtNumber": 19,
+          "overall": 63,
+          "stats": {
+            "pace": 67,
+            "shooting": 58,
+            "passing": 67,
+            "dribbling": 64,
+            "defending": 44,
+            "physical": 54
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-17",
+          "name": "Caio Ribeiro Prado",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 25,
+          "shirtNumber": 18,
+          "overall": 64,
+          "stats": {
+            "pace": 67,
+            "shooting": 66,
+            "passing": 53,
+            "dribbling": 65,
+            "defending": 36,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        },
+        {
+          "id": "ENG2-W-18",
+          "name": "Sverre Lundvik",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "ST"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 64,
+          "stats": {
+            "pace": 68,
+            "shooting": 64,
+            "passing": 58,
+            "dribbling": 66,
+            "defending": 39,
+            "physical": 53
+          },
+          "portrait": {
+            "path": "public/assets/players/eng2/W-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
+        }
+      ],
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_PLANNED",
       "rivalries": [
         {
           "rivalryId": "ENG2-RIV-WX",
           "opponentTeamId": "ENG2-X",
           "priority": "PRIMARY"
+        }
+      ],
+      "startingXI": [
+        "ENG2-W-01",
+        "ENG2-W-04",
+        "ENG2-W-02",
+        "ENG2-W-03",
+        "ENG2-W-12",
+        "ENG2-W-05",
+        "ENG2-W-06",
+        "ENG2-W-14",
+        "ENG2-W-09",
+        "ENG2-W-08",
+        "ENG2-W-07"
+      ],
+      "formation": "4-3-3",
+      "strength": {
+        "rating": 69.3,
+        "startingXI": 70.8,
+        "bench": 63.3,
+        "attack": 71,
+        "midfield": 70.7,
+        "defence": 70.5,
+        "goalkeeper": 72,
+        "tier": "MID_TABLE"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/eng2/W-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 388830,
+          "sha256": "91f256df30c1bd8b5bb8d0c9d4497b02c0debf56774bdb104f810610da419392"
+        },
+        {
+          "path": "public/assets/players/eng2/W-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 373758,
+          "sha256": "e562ddf80f417f40650427cafe2187d7b98e42062043618f1374d90f67a36212"
         }
       ]
     },
