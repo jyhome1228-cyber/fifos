@@ -9,7 +9,7 @@ const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementByI
 for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
- window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,side:()=>prematchSide,form:(id)=>prematchForm(liveSession,id),render:()=>render()};
+ window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,side:()=>prematchSide,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),render:()=>render()};
 `,ctx);
 const raw=require("../data/france-division-1.json"),league=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(raw)])[0],team=league.teams[16],career=ctx.FIFOSCore.createCareer("테스트 감독",league,team.id,"pm-test");
 career.managerProfileId=ctx.FORZACoaches.profiles[0].id;
@@ -46,8 +46,25 @@ click("simulate");click("prematch-next");click("prematch-next");const started=ct
 assert.equal(ctx.__pm.state().page,"prematch");assert.equal(started.paused,true);assert.equal(started.minute,0);assert.equal(mem.value,saved);assert.match(node.innerHTML,/KICK OFF/);assert.match(node.innerHTML,/match-scenes\/player-tunnel.webp/);
 const curtain=timers.get(timerCount);assert.equal(typeof curtain,"function");click("prematch-kickoff");assert.equal(timers.get(timerCount),curtain);click("prematch-start-now");curtain();
 assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session(),started);assert.equal(started.paused,false);assert.equal(started.minute,0);assert.ok(timerCount>startingTimers);assert.match(node.innerHTML,/id="broadcast-pitch"/);assert.match(node.innerHTML,/배정 심판 보기/);
+assert.match(node.innerHTML,/--broadcast-home:#[0-9a-f]{6};--broadcast-away:#[0-9a-f]{6}/i);
+assert.match(ctx.__pm.stats(),/broadcast-officiating-stats/);
+assert.match(ctx.__pm.stat("슈팅",0,0),/data-empty="true".*width:0.00%.*width:0.00%/);
+assert.match(ctx.__pm.stat("점유율",null,null),/—/);
+assert.match(ctx.__pm.stat("슈팅",1,3),/width:25.00%.*width:75.00%/);
+click("live-toggle");assert.equal(started.paused,true);assert.equal(ctx.__pm.manager(),"");
+click("live-manage");assert.match(ctx.__pm.manager(),/현재 선발/);
+click("live-toggle");assert.equal(started.paused,false);assert.equal(ctx.__pm.manager(),"");
+const locked={id:"locked",position:"ST",x:.5,y:.5};
+const spread=ctx.FIFOSPitch.spreadPlayers([locked,{id:"other",position:"CB",x:.5,y:.5}],new Set(["locked"]));
+assert.equal(locked.x,.5);assert.equal(locked.y,.5);assert.ok(Math.hypot((spread[1].x-.5)*916,(spread[1].y-.5)*516)>=33);
 const frame=ctx.FIFOSPitch.kickoffFrame(started);
 assert.equal(frame.players.length,22);assert.equal(new Set(Array.from(frame.players,p=>p.id)).size,22);assert.equal(frame.ball.x,.5);assert.equal(frame.ball.y,.5);assert.ok(frame.players.every(p=>p.side==="home"?p.x<.5:p.x>.5));
+const scorer=frame.players.find(p=>p.side==="home"&&p.position!=="GK");
+const goalScene=ctx.FIFOSPitch.createScene(started,1,{type:"goal",side:"home",minute:1,playerId:scorer.id},frame);
+const restart=goalScene.stages.at(-1);
+assert.equal(restart.label,"킥오프 준비");assert.equal(restart.ball.x,.5);assert.equal(restart.ball.y,.5);assert.equal(restart.ball.side,"away");
+assert.ok(restart.players.every(p=>p.dir>0?p.x<.5:p.x>.5));
+
 click("live-skip");assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);
 click("simulate");assert.equal(ctx.__pm.stage(),0);assert.equal(ctx.__pm.session().minute,0);
 const form=ctx.__pm.form(ctx.__pm.session().fixture.home);assert.equal(form.length,1);assert.equal(form[0].round,1);assert.equal((node.innerHTML.match(/class="pm-round"/g)||[]).length,2);assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);
@@ -56,6 +73,6 @@ click("simulate");click("prematch-next");click("prematch-next");click("prematch-
 const automatic=timers.get(timerCount);automatic();assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session().minute,0);
 click("live-skip");assert.equal(ctx.FIFOSCore.read(mem)[0].round,3);
 click("quick-sim");assert.equal(ctx.FIFOSCore.read(mem)[0].round,4);assert.equal(ctx.__pm.state().page,"dashboard");
-assert.match(read("game/index.html"),/prematch\.css\?v=2-kickoff/);
+assert.match(read("game/index.html"),/prematch\.css\?v=2-kickoff-polish2/);
 assert.match(read("game/prematch.css"),/\.broadcast-crest\{filter:none/);
 console.log("PASS: 3-stage journey, actual 22 starter cards, home/away, history, exact officials, no ticking or saves before kickoff, edit/cancel, kickoff, quick results and crest color.");

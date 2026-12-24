@@ -258,3 +258,63 @@ html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .broad
 @media(prefers-reduced-motion:reduce){.pm-content,.pm-fixture-hero .pm-hero-photo,.pm-versus .pm-team-hero,.pm-player-slot,.pm-kickoff,.pm-kickoff::before,.pm-kickoff-title>strong,.pm-kickoff-title>i::after,.pm-kickoff-match .pm-team-hero,#game-app[data-screen-enter="true"] .broadcast-shell{animation:none!important}}
 html[data-forza-reduce-motion="true"] :is(.pm-content,.pm-fixture-hero .pm-hero-photo,.pm-versus .pm-team-hero,.pm-player-slot,.pm-kickoff,.pm-kickoff-title>strong,.pm-kickoff-match .pm-team-hero,.broadcast-shell){animation:none!important}
 html[data-forza-reduce-motion="true"] .pm-kickoff::before,html[data-forza-reduce-motion="true"] .pm-kickoff-title>i::after{animation:none!important}
+
+/* Match-day 2.1: align every step to the same visible viewport and keep the match in view. */
+html:has(.pm-shell,.broadcast-shell,.pm-kickoff){scrollbar-gutter:stable}
+.game .pm-shell{grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;padding-bottom:10px}
+.pm-content{align-content:start}
+.pm-actions{align-self:end;min-height:55px;padding:8px 0 4px}
+.pm-lineup-team{display:grid;grid-template-rows:auto 1fr}
+.pm-lineup-pitch{grid-auto-rows:1fr;align-content:stretch}
+.pm-lineup-row{justify-content:space-evenly;padding-inline:clamp(4px,3%,22px);gap:clamp(4px,.7vw,10px)}
+.pm-player-slot{width:min(16.5%,clamp(60px,calc((100dvh - 332px)/var(--pm-row-scale,7.28)),96px))}
+.pm-lineup-header .pm-crest-frame{width:40px;height:40px}
+.pm-officials .referee-face{width:clamp(60px,7vw,94px);height:clamp(60px,7vw,94px);flex-basis:clamp(60px,7vw,94px)}
+.pm-officials .referee-full .referee-official{gap:14px;background:#f8f9fb;border-color:#dce2e8}
+.pm-officials .referee-crew>div:first-child{border-top:3px solid var(--theme-ui,#172a45)}
+.pm-officials .referee-crew>div:not(:first-child){border-top:3px solid #8493a2}
+.pm-officials .referee-traits{gap:8px;margin:9px 0 0}
+.pm-officials .referee-traits div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:0;border:0}
+.pm-officials .referee-traits div::after{content:"";grid-column:1/-1;height:3px;background:linear-gradient(to right,#415a72 var(--referee-value,0%),#e1e6ec var(--referee-value,0%))}
+.pm-officials .referee-traits dd{justify-content:flex-end}
+.pm-officials .referee-traits dd span{display:none}
+.pm-officials .referee-traits dd strong{font-weight:700;line-height:1.2}
+.pm-kickoff::before{animation:pm-sweep-clean .52s cubic-bezier(.2,.75,.2,1) both}
+@keyframes pm-sweep-clean{from{opacity:.1;transform:scaleX(1.06)}to{opacity:.59;transform:none}}
+.pm-kickoff[data-pm-exit="true"]{pointer-events:none;animation:pm-kickoff-wipe .34s cubic-bezier(.47,0,.35,1) both}
+@keyframes pm-kickoff-wipe{from{clip-path:inset(0 0 0 0);opacity:1}to{clip-path:inset(0 0 100% 0);opacity:.9}}
+.game .broadcast-shell{padding-top:10px;gap:10px}
+.broadcast-topbar{padding:9px 14px}
+.broadcast-topbar h1,.broadcast-panel-head h2,.broadcast-team strong,.broadcast-score-center>strong{font-weight:700}
+.broadcast-stadium{min-height:0;padding:9px clamp(14px,3.3vw,48px) 11px}
+.broadcast-stadium-shade{background:linear-gradient(90deg,color-mix(in srgb,var(--broadcast-home,#172a45) 35%,#0c1726) 0%,#101d3180 50%,color-mix(in srgb,var(--broadcast-away,#172a45) 35%,#0c1726) 100%),linear-gradient(0deg,#101d31cf,transparent)}
+.broadcast-score-main{padding:5px 0;gap:10px}
+.broadcast-crest{width:clamp(42px,5.1vw,70px);height:clamp(42px,5.1vw,70px);padding:4px}
+.broadcast-score-center>strong{font-size:clamp(36px,4.4vw,56px)}
+.broadcast-goals{min-height:16px;font-size:11px}
+.broadcast-progress{height:4px;margin-top:7px}
+.broadcast-command,.broadcast-stats,.broadcast-pitch-card{padding:10px 12px}
+.broadcast-command .broadcast-panel-head,.broadcast-stats .broadcast-panel-head{margin-bottom:8px}
+.broadcast-quick-tactic button{min-height:36px;font-weight:700}
+.broadcast-command-actions{margin-top:6px}
+.broadcast-command-actions .button{min-height:34px;padding:6px}
+.broadcast-stats .match-stats{gap:8px}
+.broadcast-stat>div:first-child{gap:5px}
+.broadcast-stat>div:first-child span{white-space:normal;text-align:center;font-size:11px}
+.broadcast-stat>div:first-child strong{font-weight:700;font-variant-numeric:tabular-nums}
+.broadcast-stat .match-bar{height:5px;gap:0;margin-top:4px;background:#e3e8ee}
+.broadcast-stat .match-bar i:first-child{background:var(--broadcast-home,#254c80)}
+.broadcast-stat .match-bar i:last-child{background:var(--broadcast-away,#8d9aac)}
+.broadcast-stat[data-empty="true"] .match-bar{background:#edf0f3}
+.broadcast-officiating-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;border-top:1px solid #dce2e8;padding-top:8px;margin-top:2px}
+.broadcast-stats .live-fitness{margin:10px 0 7px;gap:4px}
+.broadcast-stats .live-fitness i{background:var(--theme-ui,#172a45)}
+.broadcast-stats .live-formations{padding-top:7px}
+.broadcast-pitch-heading{margin-bottom:7px}
+.broadcast-pitch-caption{margin:6px 0 0}
+@media(min-width:851px){.broadcast-layout{grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr)}}
+@media(min-width:641px) and (max-height:820px){.pm-player-slot{width:min(16.5%,clamp(53px,calc((100dvh - 305px)/var(--pm-row-scale,7.28)),82px))}}
+@media(max-width:880px){.pm-officials .referee-full .referee-official{gap:8px}.pm-officials .referee-traits{width:100%}}
+@media(max-width:640px){.game .pm-shell{grid-template-rows:auto minmax(0,1fr) auto}.pm-player-slot{width:min(17%,86px)}.pm-lineup-row{padding-inline:2px;gap:4px}.pm-officials .referee-face{flex-basis:72px;width:72px;height:72px}.pm-actions{min-height:0}.broadcast-crest{width:39px;height:39px;padding:3px}.broadcast-stadium{padding:9px 9px 10px}.broadcast-score-main{gap:4px}.broadcast-score-center>strong{font-size:36px}.broadcast-command,.broadcast-stats,.broadcast-pitch-card{padding:9px}}
+@media(prefers-reduced-motion:reduce){.pm-kickoff[data-pm-exit="true"]{animation:none}}
+html[data-forza-reduce-motion="true"] .pm-kickoff[data-pm-exit="true"]{animation:none}

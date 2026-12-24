@@ -24,11 +24,31 @@
  const other=side=>side==="home"?"away":"home", depth=(x,dir)=>dir>0?x:1-x, fieldX=(d,dir)=>dir>0?d:1-d;
  const foot=p=>({x:clamp(p.x+p.dir*.013,.012,.988),y:p.y,side:p.side,carrierId:p.id});
  const nearest=(players,x,y)=>players.slice().sort((a,b)=>Math.hypot(a.x-x,(a.y-y)*.75)-Math.hypot(b.x-x,(b.y-y)*.75))[0];
+ // Keep visual markers legible at the keyframes. Preserve explicit ball/shot targets
+ // and goalkeeper positions; this is presentation only, not the match simulation.
+ function spreadPlayers(players,locked=new Set()){
+  const fw=G.right-G.left,fh=G.bottom-G.top,min=34;
+  for(let pass=0;pass<4;pass++)for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
+   const a=players[i],b=players[j],al=locked.has(a.id)||a.position==="GK",bl=locked.has(b.id)||b.position==="GK";
+   if(al&&bl)continue;
+   let dx=(b.x-a.x)*fw,dy=(b.y-a.y)*fh,d=Math.hypot(dx,dy);
+   if(d>=min)continue;
+   if(d<.01){const theta=seedNumber(a.id+"|"+b.id)*Math.PI*2;dx=Math.cos(theta);dy=Math.sin(theta);d=1;}
+   const shift=(min-d+.2)/(al||bl?1:2),x=dx/d*shift/fw,y=dy/d*shift/fh;
+   if(!al){a.x=clamp(a.x-x,.06,.94);a.y=clamp(a.y-y,.055,.945);}
+   if(!bl){b.x=clamp(b.x+x,.06,.94);b.y=clamp(b.y+y,.055,.945);}
+  }
+  return players;
+ }
+ function kickoffPlayers(base,side){
+  const players=base.map(p=>({...p,x:fieldX(.065+(depth(p.x,p.dir)-.065)*.57,p.dir)}));
+  const starter=nearest(players.filter(p=>p.side===side&&p.position!=="GK"),.5,.5);
+  if(starter){starter.x=.5-starter.dir*.013;starter.y=.5;starter.active=true;}
+  return {players,starter};
+ }
  // Only the opening visual frame changes; the simulation and results are untouched.
  function kickoffFrame(s){
-  const players=[...positions(s,"home",0),...positions(s,"away",0)].map(p=>({...p,x:fieldX(.065+(depth(p.x,p.dir)-.065)*.57,p.dir)}));
-  const starter=nearest(players.filter(p=>p.side==="home"&&p.position!=="GK"),.5,.5);
-  if(starter){starter.x=.487;starter.y=.5;starter.active=true;}
+  const {players,starter}=kickoffPlayers([...positions(s,"home",0),...positions(s,"away",0)],"home");
   return {minute:0,players,ball:{x:.5,y:.5,side:"home",carrierId:starter?.id,height:0},event:null,eventProgress:0,phase:"킥오프 준비",colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s),trail:null,goal:false};
  }
  function eventPath(s,e){const dir=(e.side==="home"?1:-1)*(e.minute>45?-1:1),r=seedNumber(e.playerId+"|"+e.minute+"|"+e.type),shooter=e.restart==="penalty"?{x:fieldX(.895,dir),y:.5}:{x:fieldX(.79+r*.095,dir),y:.32+r*.36},goalX=fieldX(1.011,dir),goalY=.455+r*.09;
@@ -57,7 +77,7 @@
    // Keep support players spread out; defenders close lanes rather than swarming the ball.
    const defenders=players.filter(p=>p.side!==owner&&p.position!=="GK"&&!overrides[p.id]).sort((a,b)=>Math.hypot(a.x-focus.x,a.y-focus.y)-Math.hypot(b.x-focus.x,b.y-focus.y)).slice(0,2);
    defenders.forEach((p,i)=>{p.x=clamp(lerp(p.x,focus.x+dir*(.045+i*.035),.48),.06,.94);p.y=clamp(lerp(p.y,focus.y+(i===0?-.07:.09),.42),.06,.94);});
-   return players;
+   return spreadPlayers(players,new Set(Object.keys(overrides)));
   }
   function add(t,label,players,carrier,ball=null,kind="carry"){
    last=players;const p=carrier&&players.find(x=>x.id===carrier.id);
@@ -106,9 +126,8 @@
     const cheer={...playerAt(shooter,point)};support.forEach((p,i)=>cheer[p.id]={x:clamp(point.x-dir*(.032+i*.025),.06,.94),y:clamp(point.y+(i-1)*.047,.06,.94)});
     add(.94,"득점 세리머니",layout(side,point,cheer),null,endBall,"celebrate");
     // The following scene restarts from the centre, with defenders back in shape.
-    const kickoff=nearest(opp.filter(p=>p.position!=="GK"),.5,.5),kickPoint={x:.5,y:.5};
-    const reset=base.map(p=>p.id===kickoff?.id?{...p,x:.5-p.dir*.013,y:.5}:p);
-    add(1,"킥오프 준비",reset,kickoff,{...kickPoint,side:other(side),carrierId:kickoff?.id},"restart");
+    const {players:reset,starter:kickoff}=kickoffPlayers(base,other(side));
+    add(1,"킥오프 준비",reset,kickoff,{x:.5,y:.5,side:other(side),carrierId:kickoff?.id},"restart");
    }else if(event.type==="miss"){
     const restart=keeper||opp[0],restartPoint=restart?{x:fieldX(.065,restart.dir),y:.5}:{x:fieldX(.94,dir),y:.5};
     const reset=base.map(p=>p.id===restart?.id?{...p,...restartPoint}:p);
@@ -195,7 +214,7 @@
  }
  function mount(canvas,onSelect){
   const ctx=canvas?.getContext?.("2d");if(!ctx)return null;canvas.width=W;canvas.height=H;const stadium=root.FORZAStadium2D?.createPainter(W,H,G);let raf=null,last=null,stopped=false,current=null;
-  const reduce=root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,now=()=>root.performance?.now?.()??Date.now(),request=fn=>root.requestAnimationFrame(fn),cancel=id=>root.cancelAnimationFrame(id);
+  const reduce=()=>root.document?.documentElement?.dataset?.forzaReduceMotion==="true"||root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,now=()=>root.performance?.now?.()??Date.now(),request=fn=>root.requestAnimationFrame(fn),cancel=id=>root.cancelAnimationFrame(id);
   function render(s,model){current=model;last=s;draw(ctx,current,stadium);}
   function stop(){if(raf!==null){cancel(raf);raf=null;}}
   function play(s,events=[],speed=1,onEvent=()=>{}){
@@ -207,7 +226,7 @@
     const q=clamp(elapsed/durations[i],0,1);render(s,sample(scenes[i],q));if(q>=scenes[i].outcomeAt)notifyOutcome(i);
     if(i===scenes.length-1&&q>=1){raf=null;return;}raf=request(tick);
    }
-   if(reduce||!root.requestAnimationFrame){onEvent(null);scenes.forEach((_,i)=>notifyOutcome(i));const scene=scenes.at(-1);render(s,sample(scene,scene.event?.type==="goal"?.90:1));return 0;}
+   if(reduce()||!root.requestAnimationFrame){onEvent(null);scenes.forEach((_,i)=>notifyOutcome(i));const scene=scenes.at(-1);render(s,sample(scene,scene.event?.type==="goal"?.90:1));return 0;}
    tick(start);return total;
   }
 
@@ -215,7 +234,7 @@
    stop();if(stopped||!scene)return 0;
    const duration=scene.event.type==="goal"?4700:3300,start=now(),end=scene.event.type==="goal"?.94:.94;
    function show(q){current=sample(scene,q);draw(ctx,current,stadium);}
-   if(reduce||!root.requestAnimationFrame){show(scene.event.type==="goal"?.90:.84);onProgress(1,true);return 0;}
+   if(reduce()||!root.requestAnimationFrame){show(scene.event.type==="goal"?.90:.84);onProgress(1,true);return 0;}
    function tick(ts){if(stopped)return;const t=clamp((ts-start)/duration,0,1),outcome=scene.outcomeAt;
     // Slow the approach to the shot and hold on the outcome instead of replaying kickoff.
     const q=t<.55?lerp(0,outcome-.12,t/.55):t<.82?lerp(outcome-.12,outcome,(t-.55)/.27):lerp(outcome,end,(t-.82)/.18);
@@ -226,5 +245,5 @@
   canvas.addEventListener("click",select);
   return {play,replay,show(s){stop();if(s.minute===0){render(s,kickoffFrame(s));return;}const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;stadium?.destroy();canvas.removeEventListener("click",select);}};
  }
- root.FIFOSPitch={frame,kickoffFrame,mount,colors,eventPath,createScene,sample,replaySession,replayScene};
+ root.FIFOSPitch={frame,kickoffFrame,spreadPlayers,mount,colors,eventPath,createScene,sample,replaySession,replayScene};
 })(globalThis);
