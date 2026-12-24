@@ -1,0 +1,18 @@
+.office-panel{border:1px solid #d4dfe8;border-left:4px solid #28587d;background:white;color:#18344e;padding:12px 16px;font-size:14px}
+.office-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px}
+.office-row h2{margin:0;font-size:17px}
+.office-row>b{padding:5px 9px;background:#e8f1fb;color:#13496f;font-size:13px}
+.office-row>span:not(.squad-portrait){flex:1 1 240px;line-height:1.55;word-break:keep-all}
+#game-app .office-row>.squad-portrait{display:block;position:relative;width:48px;height:48px;overflow:hidden}
+.office-panel summary,.office-panel button{cursor:pointer;font:inherit;font-weight:700}
+.office-row button,.office-talk summary{background:#173853;color:white;padding:10px 14px;border:0}
+.office-talk[open]{width:100%;background:#f0f5fa;padding:12px}
+.office-talk[open] summary{background:none;color:#153752;padding:0}
+.office-talk button{margin:3px 6px 3px 0}
+.office-talk button:first-of-type{background:#17624e}
+.office-log{margin-top:10px;border-top:1px solid #dce4ec;padding-top:10px;color:#335472;font-size:13px}
+.office-log ol{padding:0;list-style:none;margin:0}
+.office-log li{padding:12px 0 4px}
+.office-log small{font-size:13px;font-weight:700}
+.office-panel p{margin:7px 0;line-height:1.5}
+@media(max-width:650px){.office-panel{padding:12px}.office-row{gap:8px}.office-row>strong{flex:1 1 140px}.office-row>span:not(.squad-portrait),.office-talk,.office-row button{flex-basis:100%;width:100%}.office-talk summary{text-align:center}}
