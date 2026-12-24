@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORZA ELEVEN | 경기장 3D 테스트</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" aria-label="게임으로 돌아가기">FORZA <strong>ELEVEN</strong></a>
+  <span class="page-title">3D 경기장 테스트</span>
+  <a class="back" href="../">게임으로 돌아가기 ↗</a>
+</header>
+<main>
+  <section class="stage" aria-label="3D 축구 경기장">
+    <div id="viewport" class="viewport"></div>
+    <div class="scorebar"><span class="kit home-kit"></span><b>HOME</b><span class="score">11 : 11</span><b>AWAY</b><span class="kit away-kit"></span></div>
+    <div class="stage-status" id="status" role="status"><i></i><span>모델 불러오는 중</span></div>
+    <div id="loading" class="loading"><span class="spinner"></span><strong>3D 경기장 준비 중</strong><small>선수 모델과 경기장 로딩</small></div>
+    <div class="drill-label">4-3-3 포메이션 · 이동 테스트</div>
+  </section>
+  <section class="controls" aria-label="테스트 설정">
+    <div class="control-group"><button id="play" disabled>일시정지</button><button id="reset" class="secondary" disabled>재시작</button><span id="clock" class="clock">00:00</span></div>
+    <div class="control-group settings"><label>카메라<select id="camera"><option value="wide">전체</option><option value="broadcast">중계</option><option value="close">확대</option></select></label><label>그래픽<select id="quality"><option value="auto">자동</option><option value="high">높음</option><option value="medium">균형</option><option value="low">낮음</option></select></label><label>속도<select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+  </section>
+  <section class="metrics" aria-label="실시간 성능 지표">
+    <div><span>FPS</span><strong id="fps">—</strong></div>
+    <div><span>프레임 P95</span><strong id="p95">—</strong></div>
+    <div><span>선수</span><strong id="count">0 / 22</strong></div>
+    <div><span>드로우 콜</span><strong id="draws">—</strong></div>
+    <div><span>삼각형</span><strong id="triangles">—</strong></div>
+    <div><span>실제 렌더 배율</span><strong id="scale">—</strong></div>
+    <div><span>시뮬레이션</span><strong id="ticks">—</strong></div>
+  </section>
+  <p class="note">선수 22명의 이동·회전·달리기 애니메이션 성능 검증용입니다. 공의 이동은 시각 기준점이며 실제 경기 판단·스코어와 연결되지 않습니다.</p>
+</main>
+<script type="module" src="./main.mjs"></script>
+</body>
+</html>
