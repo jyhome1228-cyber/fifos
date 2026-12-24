@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Lumière du Maine Le Mans">
+<title>Lumière du Maine Le Mans</title><desc>Original single-color gear-shaped badge with a railway lantern.</desc>
+<g fill="#FFFFFF">
+<path d="M169 18h62l8 28 25 10 25-14 44 44-14 25 10 25 28 8v62l-28 8-10 25 14 25-44 44-25-14-25 10-8 28h-62l-8-28-25-10-25 14-44-44 14-25-10-25-28-8v-62l28-8 10-25-14-25 44-44 25 14 25-10Z" transform="translate(0 24)" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="200" cy="199" r="139" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+<text x="200" y="104" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="1">LUMIÈRE DU MAINE</text>
+<path d="M175 141q0-23 25-23t25 23h-8q0-15-17-15t-17 15Z M166 146h68l15 19h-98Z M160 170h80v84h-80Z M153 260h94l8 15h-110Z"/>
+<path d="M170 178h60v68h-60Z" fill="#B93439"/>
+<path d="M201 185q-24 24-15 44 8 17 25 4 16-13-10-48Z"/>
+<path d="M151 196h-22m142 0h-22m-98 32-15 10m113-10 15 10" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+<text x="200" y="301" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="2">LE MANS</text>
+<text x="200" y="324" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2">1910</text>
+</g></svg>
