@@ -2000,6 +2000,21 @@
       "path": "public/assets/players/ger2/N-03.webp",
       "sha256": "8aefd71da5774f7d7ff0538c37b47b032668bdab68ed4e75ffa46b67e115da44",
       "bytes": 444516
+    },
+    {
+      "path": "public/assets/players/ger2/O-01.webp",
+      "sha256": "628f1788deded79675b8850092be90bce1ec3f096058140b590b4ef7af87cd69",
+      "bytes": 453746
+    },
+    {
+      "path": "public/assets/players/ger2/O-02.webp",
+      "sha256": "81e69c57d471099a2b9aa7a1b812074ef203f3c75ab3818d32ead969da53a6f3",
+      "bytes": 455300
+    },
+    {
+      "path": "public/assets/players/ger2/O-03.webp",
+      "sha256": "bb4c56204804d6c52bf98bce48a2cdaccaa2780293e22da338caa47c5c016bbe",
+      "bytes": 442000
     }
   ]
 }
