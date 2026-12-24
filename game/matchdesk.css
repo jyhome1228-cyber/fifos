@@ -104,3 +104,28 @@
 #game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view=grid] .draft-orbit-card{justify-content:center;padding-block:3px}
 #game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view=grid] .draft-orbit-caption strong{font-size:12px}
 @media(max-width:580px){#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view=grid] .draft-orbit-caption strong{font-size:11px}}
+
+/* Dashboard readiness: keep each value on the same axis as its label. */
+#game-app .hub-readiness .hub-condition{
+ display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:9px 12px
+}
+#game-app .hub-readiness .hub-condition>div:first-child{display:contents}
+#game-app .hub-readiness .hub-condition>div:first-child>span{font-size:14px;color:#1b324a;font-weight:700}
+#game-app .hub-readiness .hub-condition strong{grid-column:3;grid-row:1;color:#102941;white-space:nowrap}
+#game-app .hub-readiness .hub-condition strong small{font-size:13px;color:#52657a}
+#game-app .hub-readiness .hub-condition-label{position:static;grid-column:2;grid-row:1;align-self:center;font-size:13px;font-weight:700;color:#294e6c}
+#game-app .hub-readiness .hub-condition-track{grid-column:1/-1;grid-row:2;height:7px;background:#e1e9f0}
+#game-app .hub-readiness .hub-facts{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#f2f6fa;border:1px solid #dde6ef;padding:12px 0
+}
+#game-app .hub-readiness .hub-facts>div{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:6px;padding:0 4px}
+#game-app .hub-readiness .hub-facts>div+div{border-left:1px solid #cbd8e4}
+#game-app .hub-readiness .hub-facts :is(dt,dd){width:100%;margin:0;text-align:center;line-height:1.3;word-break:keep-all}
+#game-app .hub-readiness .hub-facts dt{font-size:13px;color:#41576c;font-weight:600}
+#game-app .hub-readiness .hub-facts dd{font-size:17px;color:#122c45;font-weight:800}
+#game-app .hub-readiness .hub-facts dd.hub-warning{color:#ac2031}
+@media(max-width:480px){
+ #game-app .hub-readiness .hub-facts dt{font-size:12px}
+ #game-app .hub-readiness .hub-facts dd{font-size:15px}
+ #game-app .hub-readiness .hub-condition{column-gap:7px}
+}
