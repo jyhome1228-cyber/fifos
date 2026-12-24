@@ -1,0 +1,32 @@
+"use strict";
+(function(root){
+ // Registered recruits belong to the career, never the shared league catalog.
+ function recruits(career){
+  const list=career?.recruits??[];
+  if(!Array.isArray(list)||new Set(list.map(p=>p?.id)).size!==list.length||list.some(p=>!p||p.specialOrigin!=="pack"||typeof p.id!=="string"||!career.specialPacks?.owned?.includes(p.id)||!Number.isFinite(p.overall)||!p.stats))throw Error("등록 선수 데이터 오류");
+  return list;
+ }
+ function withTeam(career,team){
+  if(!team||team.id!==career?.clubId)return team;
+  const list=recruits(career);if(!list.length)return team;
+  const ids=new Set(list.map(p=>p.id));
+  return {...team,players:[...team.players.filter(p=>!ids.has(p.id)),...list]};
+ }
+ function withLeague(career,league){
+  if(!league||league.id!==career?.leagueId||!recruits(career).length)return league;
+  return {...league,teams:league.teams.map(t=>withTeam(career,t))};
+ }
+ function register(career,players,team,id){
+  if(!team||team.id!==career.clubId)throw Error("현재 구단을 찾을 수 없습니다.");
+  const log=root.FIFOSPlayerPacks.ledger(career,players),list=recruits(career),p=players.find(x=>x.id===id);
+  if(!p||!log.owned.includes(id))throw Error("획득한 선수만 등록할 수 있습니다.");
+  const roster=withTeam(career,team);
+  if(roster.players.some(x=>x.id===id))throw Error("이미 선수단에 등록된 선수입니다.");
+  const used=new Set(roster.players.map(x=>x.shirtNumber));
+  const number=Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n))??null;
+  const player={...p,stats:{...p.stats},face:{...p.face},secondaryPositions:[...(p.secondaryPositions||[])],shirtNumber:number,specialOrigin:"pack",registeredRound:career.round};
+  const lineup=career.lineup||root.FIFOSDiscipline.plan(roster,null,career.discipline,career.fitness);
+  return {...career,lineup,recruits:[...list,player]};
+ }
+ root.FIFOSRoster={recruits,withTeam,withLeague,register};
+})(globalThis);

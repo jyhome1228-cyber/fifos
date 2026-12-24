@@ -4,6 +4,7 @@
  const round2=n=>Math.round(n*100)/100;
  function isRated(f){return f.report?.ratings?.version===1&&Array.isArray(f.report.ratings.home)&&f.report.ratings.home.length>0&&Array.isArray(f.report.ratings.away)&&f.report.ratings.away.length>0;}
  function summarize(career,league,round=null){
+  if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(career,league);
   if(career.leagueId!==league.id)throw Error("리그 기록 불일치");
   const all=career.fixtures.filter(f=>round===null||f.round===round),played=all.filter(root.FIFOSMatch.played),rated=played.filter(isRated),map=new Map(),catalog=new Map();
   for(const team of league.teams)for(const p of team.players||[])catalog.set(p.id,{id:p.id,teamId:team.id,name:p.nameKo||p.name||p.id,age:Number.isFinite(p.age)?p.age:null,position:p.position});

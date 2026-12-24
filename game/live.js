@@ -13,6 +13,7 @@
   return {minute,home,away,events,incidents:(fixture.report.incidents||[]).filter(e=>e.minute<=minute),latest:events.at(-1)||null};
  }
  function create(previous,league,tactic){
+  if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(previous,league);
   const next=root.FIFOSMatch.advanceRound(previous,league,tactic),fixture=next.fixtures.find(f=>f.round===previous.round&&(f.home===previous.clubId||f.away===previous.clubId));
   if(!fixture)throw Error("중계할 경기가 없습니다.");snapshot(fixture,DURATION);
   const ownHome=fixture.home===previous.clubId,team=league.teams.find(t=>t.id===previous.clubId),opponent=league.teams.find(t=>t.id===(ownHome?fixture.away:fixture.home)),plan=next.lineup,detail=next.detailTactics,home=ownHome?team:opponent,away=ownHome?opponent:team;

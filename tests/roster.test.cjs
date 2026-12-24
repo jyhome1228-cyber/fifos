@@ -1,0 +1,61 @@
+"use strict";
+// Run: node tests/roster.test.cjs
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const modules=["engine","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster"];
+for(const name of modules)require("../game/"+name+".js");
+const C=FIFOSCore,P=FIFOSPlayerPacks,R=FIFOSRoster,L=FIFOSLineup,M=FIFOSMatch,V=FIFOSLive;
+const data=require("../data/england-division-1.json"),players=P.validate(require("../data/special-players.json")),league=C.world([data])[0],team=league.teams[0];
+const career=C.createCareer("테스트",league,team.id,"recruit-test"),other=C.createCareer("다른 감독",league,team.id,"other");
+const baseline=L.defaultPlan(team),count=team.players.length,draw=P.open(career,players,"standard",()=>0),id=draw.player.id;
+assert.throws(()=>R.register(career,players,team,id),/획득/);
+assert.throws(()=>R.register(draw.next,players,league.teams[1],id),/구단/);
+const registered=R.register(draw.next,players,team,id),effective=R.withTeam(registered,team);
+assert.equal(registered.recruits.length,1);assert.deepEqual(registered.lineup,baseline);
+assert.equal(effective.players.length,count+1);assert.equal(team.players.length,count);
+assert.equal(R.withTeam(other,team),team);assert.equal(R.withLeague(registered,league).teams[1],league.teams[1]);
+assert.equal(R.withTeam(registered,effective).players.length,count+1);
+assert.deepEqual(registered.recruits[0].stats,draw.player.stats);
+assert.ok(!team.players.some(p=>p.shirtNumber===registered.recruits[0].shirtNumber));
+assert.throws(()=>R.register(registered,players,team,id),/이미/);
+const rng=()=>0,second=P.open(registered,players,"standard",rng),both=R.register(second.next,players,team,second.player.id);
+assert.equal(both.recruits.length,2);assert.notEqual(both.recruits[0].shirtNumber,both.recruits[1].shirtNumber);
+const store={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
+C.write(store,career);C.update(store,career,draw.next);C.update(store,draw.next,registered);
+const saved=C.read(store)[0];assert.deepEqual(saved,registered);
+const base=new URL("https://example.test/fifos/"),ui={reveal:{playerId:id,packId:"standard",phase:"revealed"}};
+assert.match(P.view(draw.next,players,base,ui),/data-pack-register/);
+assert.doesNotMatch(P.view(saved,players,base,ui),/data-pack-register/);
+assert.match(P.view(saved,players,base,ui),/data-pack-tactics/);
+const slots=L.slots(baseline.formation),index=slots.map(s=>L.fit(draw.player,s.position)).reduce((best,fit,i,all)=>fit>all[best]?i:best,0);
+const starting={...saved,lineup:L.assign(effective,baseline,index,id)};
+assert.ok(starting.lineup.ids.includes(id));
+const direct=M.advanceRound(starting,league,"balanced");
+function ownFixture(c){return c.fixtures.find(f=>f.round===1&&(f.home===team.id||f.away===team.id))}
+function rows(c){const f=ownFixture(c);return FIFOSRatings.rows(f.report,f.home===team.id?"home":"away")}
+assert.ok(rows(direct).some(p=>p.id===id&&p.minutes>0));
+const live=V.create(starting,league,"balanced");assert.ok(live.team.players.some(p=>p.id===id));V.finish(live);
+const result=V.forStorage(live);assert.ok(rows(result).some(p=>p.id===id&&p.minutes>0));assert.deepEqual(result.recruits,saved.recruits);
+const record=FIFOSSeasonStats.summarize(result,league).players.find(p=>p.id===id);
+assert.equal(record.teamId,team.id);assert.equal(record.name,draw.player.nameKo);assert.equal(record.appearances,1);
+const removed=L.toggleBench(effective,baseline,baseline.bench[0]),bench=L.toggleBench(effective,removed,id),sub=V.create({...saved,lineup:bench},league,"balanced");
+sub.minute=1;sub.paused=true;V.substitute(sub,index,id);V.finish(sub);
+const subResult=V.forStorage(sub);assert.ok(rows(subResult).some(p=>p.id===id&&p.minutes>0));assert.ok(sub.changes.some(p=>p.in===id));
+// The entire collection is registerable, including all six classes and keepers.
+let full={...career,fixtures:Array.from({length:200},(_,i)=>({round:i+1,home:team.id,away:league.teams[1].id,homeGoals:1,awayGoals:0}))};
+for(let i=0;i<148;i++){const opened=P.open(full,players,"standard",()=>0);full=R.register(opened.next,players,team,opened.player.id);}
+const fullTeam=R.withTeam(full,team),assigned=fullTeam.players.map(p=>p.shirtNumber).filter(Number.isInteger);
+assert.equal(full.recruits.length,148);assert.equal(fullTeam.players.length,count+148);assert.equal(new Set(assigned).size,assigned.length);assert.ok(full.recruits.some(p=>p.position==="GK"));assert.deepEqual(full.lineup,baseline);
+assert.equal(L.auto(fullTeam,baseline.formation,baseline).ids.length,11);
+console.log("PASS: ownership, registration, isolation, jersey, preservation of lineup, reload, starter, substitution, season record, all 148 registrations");
+// Verify the real delegated click route, including transition directly to the tactics tab.
+const listeners=new Map(),node={innerHTML:"",addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}},mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
+const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},setTimeout:()=>1,clearTimeout(){},window:null});ctx.window=ctx;
+for(const name of modules)vm.runInContext(fs.readFileSync(path.join(__dirname,"../game",name+".js"),"utf8"),ctx);
+const game=fs.readFileSync(path.join(__dirname,"../game/game.js"),"utf8").replace(/\binit\(\);\s*$/,"");
+vm.runInContext(game+'\nwindow.__test={setup(c,p,l){state.page="dashboard";state.tab="packs";state.career=c;leagues=[l];packPlayers=p;render=()=>{el.innerHTML=state.tab==="packs"?packPanel(state.career):lineupPanel(state.career,byClub(state.career.clubId));};core.write(localStorage,c);render();},current:()=>state.career,tab:()=>state.tab,candidate:()=>state.lineupCandidate,portrait:(p)=>squadPortrait(p)};',ctx);
+ctx.__test.setup(draw.next,players,league);
+const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
+click({packPlayer:id});assert.match(node.innerHTML,/data-pack-register/);click({packRegister:id});assert.equal(ctx.__test.current().recruits.length,1);assert.match(node.innerHTML,/data-pack-tactics/);
+assert.match(ctx.__test.portrait(ctx.__test.current().recruits[0]),/pack-face/);
+click({packTactics:id});assert.equal(ctx.__test.tab(),"lineup");assert.equal(ctx.__test.candidate(),id);assert.ok(node.innerHTML.includes(id));
+console.log("PASS: delegated register click, persistence, portrait, tactics navigation");

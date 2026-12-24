@@ -46,3 +46,8 @@
 @media(prefers-reduced-motion:reduce){.pack-workspace *, .pack-dialog *{animation:none!important;transition:none!important}.pack-opening-flash{display:none}}
 
 .pack-face img[hidden]{display:none!important}
+
+/* Career registrations */
+.pack-owned-label.registered{background:#e6f1eb;color:#226043;border-color:#b4cdbd}
+.pack-recruit-actions{display:flex;gap:8px;width:100%;justify-content:center;flex-wrap:wrap}.pack-recruit-actions .pack-btn{flex:1;min-width:110px}.pack-recruit-actions .pack-btn.primary{flex:2}
+.recruit-portrait .pack-face{width:100%;height:100%;aspect-ratio:1;margin:0;mask-image:none;background:transparent}.recruit-portrait .pack-face>b{font-size:inherit}
