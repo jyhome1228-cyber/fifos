@@ -24,7 +24,21 @@
    return el;
   }
   const fallback=stage.querySelector("img.welcome-stadium");
-  if(fallback)current=layer(fallback);
+  if(fallback){
+   // Start with the approved title artwork instead of briefly showing a club stadium.
+   if(sources.length){
+    const original=fallback.src;
+    const initial=sources[0];
+    first=false;nextIndex=1;
+    fallback.addEventListener("error",()=>{
+     if(!alive())return;
+     failed.add(initial);
+     if(fallback.src!==original)fallback.src=original;
+    },{once:true});
+    fallback.src=initial;
+   }
+   current=layer(fallback);
+  }
   function finish(){
    clearTimeout(fadeTimer);fadeTimer=null;
    if(!incoming)return;
