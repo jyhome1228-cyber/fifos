@@ -912,3 +912,72 @@ html[data-forza-reduce-motion="true"] .welcome-copy,html[data-forza-reduce-motio
 @media(max-width:760px){#game-app[data-club-theme="true"] .hub-nav,.game .hub-nav{grid-template-columns:repeat(8,minmax(82px,1fr))}.game .hub-nav button,#game-app[data-club-theme="true"] .hub-nav button{font-size:13px;min-height:48px}.game .career-shell .career-content{padding:16px 12px 26px}.career-hub{gap:12px}.hub-greeting{flex-direction:column;align-items:stretch;gap:14px;padding:4px 0}.hub-greeting h1{font-size:25px}.hub-greeting p{font-size:13px}.hub-club-identity{max-width:none;padding:9px 12px}.hub-club-identity .hub-coach{margin-left:auto;width:38px}.hub-overview-grid,.hub-insight-grid{grid-template-columns:1fr;gap:12px}.hub-stars,.hub-standings{grid-column:auto;grid-row:auto}.hub-panel{padding:14px;gap:13px}.hub-match-layout{gap:12px}.hub-stadium{min-height:155px}.hub-match-actions .button{min-width:100px}.hub-season-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-metric{padding:12px 14px}.hub-metric:nth-child(2){border-right:0}.hub-metric:nth-child(-n+2){border-bottom:1px solid #e6e8eb}.hub-star-grid{max-width:440px}.hub-standings td,.hub-standings th{padding:8px}}
 @media(prefers-reduced-motion:reduce){#game-app[data-screen-enter="true"] :is([data-motion-text],.hub-overview-grid,.hub-season-metrics,.hub-insight-grid,.hub-condition-track i,.career-content .squad-heading h2,.career-content .tac-header-title h2,.career-content .competition-head h2,.career-content>.dash-card>h2){animation:none!important}.hub-player .fe-card{transition:none!important}}
 html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] :is([data-motion-text],.hub-overview-grid,.hub-season-metrics,.hub-insight-grid,.hub-condition-track i,.career-content .squad-heading h2,.career-content .tac-header-title h2,.career-content .competition-head h2,.career-content>.dash-card>h2){animation:none!important}
+
+/* Career menu language and layout: common white surfaces, club accents, no repeated entrance on interactions. */
+.game .career-menu-view{display:flex;flex-direction:column;gap:16px;min-width:0;color:#18212b}
+.game .menu-intro{padding:7px 0 4px;min-width:0}
+.game .menu-intro h1{font-size:clamp(23px,2vw,32px);font-weight:850;line-height:1.25;letter-spacing:-.048em;margin:0 0 8px;color:#151b22;word-break:keep-all}
+.game .menu-intro p{font-size:14px;line-height:1.6;color:#46515d;margin:0;word-break:keep-all}
+#game-app[data-club-theme="true"] .career-menu-view :is(.dash-card,.squad-workspace,.tactic-workspace,.tac-formation-section,.tac-pitch-panel,.tac-selected-panel,.tac-roster,.tac-advanced,.detail-tactics,.pack-offer,.pack-collection){background:#fff;color:#18212b;border-color:#e0e3e7;box-shadow:none;border-radius:0}
+.game .career-menu-view .dash-card{margin:0;padding:clamp(15px,1.5vw,24px);min-width:0}
+.game .career-menu-view :is(.dash-card h2,.tac-panel-head h3,.tac-formation-heading h3,.squad-group-heading h3,.tac-header-title h2,.squad-heading h2){color:#18212b;font-weight:800}
+.game .career-menu-view .dash-card h2{font-size:17px;line-height:1.4;margin:0 0 12px}
+.game .career-menu-view .competition-head h2{margin:0}
+.game .career-menu-view .comp-note{font-size:13px;color:#4b5865;line-height:1.6;word-break:keep-all}
+.game .career-menu-view .competition-head{gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.game .career-menu-view .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.game .career-menu-view table{font-size:13px;color:#25313c;min-width:480px}
+.game .career-menu-view :is(th,td){padding:12px 10px;border-bottom:1px solid #e8ebee}
+.game .career-menu-view th{background:#f5f6f7;color:#4f5a64;font-size:12px;font-weight:700}
+#game-app[data-club-theme="true"] .career-menu-view :is(.my-club,.menu-next-row){background:color-mix(in srgb,var(--theme-brand,#172a45) 7%,#fff);color:#18212b}
+.game .career-menu-view .menu-inline-action,.game .career-menu-view .result-link{font-weight:750;color:var(--theme-ui,#172a45)}
+.menu-inline-action{border:0;background:transparent;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.game .career-menu-view .button{border-radius:0;min-height:41px;font-weight:750}
+#game-app[data-club-theme="true"] .career-menu-view .button.primary{background:var(--theme-ui,#172a45);border-color:var(--theme-ui,#172a45);color:#fff}
+#game-app[data-club-theme="true"] .career-menu-view .button.secondary{background:#fff;border-color:#d1d7dd;color:#29343f}
+.game .career-menu-view .button:disabled{opacity:.45;cursor:not-allowed}
+.game .career-menu-view :is(button,summary):focus-visible{outline:2px solid var(--theme-ui,#172a45);outline-offset:3px}
+.game .career-menu-view :is(.squad-header,.tac-header){background:#fff;border-color:#e0e3e7;color:#18212b;padding:16px}
+.game .career-menu-view :is(.squad-heading,.tac-header-title)>div>span{color:#52606c}
+.game .career-menu-view :is(.squad-toolbar,.tac-formation-section){background:#fff;border-color:#e0e3e7}
+.game .career-menu-view .squad-group-heading{border-bottom:1px solid #e0e3e7;padding-bottom:9px}
+.game .career-menu-view :is(.squad-filters,.tac-roster-filters,.season-tabs,.season-filter,.cup-selector,.tactic-choices,.detail-options,.role-options) button{border-radius:0;box-shadow:none;min-height:36px;transition:background .16s,border-color .16s,color .16s}
+#game-app[data-club-theme="true"] .career-menu-view :is(.squad-filters,.tac-roster-filters,.season-tabs,.season-filter,.cup-selector,.tactic-choices,.detail-options,.role-options) button.active{background:color-mix(in srgb,var(--theme-brand,#172a45) 8%,#fff);color:var(--theme-ui,#172a45);border-color:var(--theme-brand,#172a45)}
+.game .career-menu-view .tac-main-layout{min-width:0}
+.game .career-menu-view .tac-panel-head{gap:10px;flex-wrap:wrap}
+.game .career-menu-view .tac-save-status{font-size:12px}
+.menu-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border:1px solid #e0e3e7}
+.menu-metrics>div{display:grid;gap:8px;padding:19px 22px;border-right:1px solid #e6e8eb;min-width:0}
+.menu-metrics>div:last-child{border:0}
+.menu-metrics span{font-size:12px;color:#52606c;font-weight:650}
+.menu-metrics strong{font-size:clamp(19px,2vw,28px);font-weight:850;color:#18212b;font-variant-numeric:tabular-nums}
+.menu-ready-panel p{font-size:14px;line-height:1.65;color:#46515d;margin:0 0 18px}
+.menu-ready-panel .button{margin-right:6px;margin-bottom:4px}
+.menu-player-link{display:flex;align-items:center;gap:9px;padding:0;border:0;background:transparent;text-align:left;color:#18212b}
+.menu-player-link .fe-card{width:44px;flex:none}
+.menu-player-link:hover strong{text-decoration:underline;text-underline-offset:3px}
+.menu-club-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.menu-club-name{display:flex;gap:16px;align-items:center;min-width:0;margin-bottom:20px}
+.menu-club-name h2{font-size:22px!important;margin:0 0 4px!important}
+.menu-club-name p,.menu-club-name span{font-size:12px;color:#56616c;margin:4px 0;line-height:1.5}
+.menu-club-crest{width:72px;height:72px;object-fit:contain;flex:none}
+.menu-coach{width:54px;aspect-ratio:1;margin-left:auto;flex:none}
+.menu-club-profile .hub-facts{margin-bottom:16px}
+.menu-venue-photo{overflow:hidden;background:#e8eaec;aspect-ratio:2.7}
+.menu-venue-photo .menu-club-photo{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:auto;border:0}
+.menu-venue-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px}
+.menu-venue-caption span{color:#56616c}
+.menu-club-history p{color:#46515d;line-height:1.7;font-size:14px}
+.menu-club-grid .hub-star-grid{margin:0 auto 22px;max-width:470px}
+.menu-club-grid .identity-rivals{margin-top:6px}
+.menu-match-preview{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:stretch;margin:0 0 16px}
+.menu-match-preview:has(>.scoreboard:first-child){grid-template-columns:1fr}
+.game .menu-match-preview .stadium-match-photo{width:100%;height:100%;min-height:180px;max-height:270px;object-fit:cover;margin:0;aspect-ratio:auto}
+.game .menu-match-preview .scoreboard{margin:0;min-width:0;background:#f6f7f8;border-color:#e0e3e7;color:#18212b;align-content:center}
+.menu-match-actions{display:flex;gap:7px;flex-wrap:wrap}
+#game-app[data-screen-enter="true"] .career-menu-view :is(.menu-intro + .dash-card,.menu-intro + .squad-workspace,.menu-intro + .tactic-workspace,.menu-intro + .menu-club-grid,.menu-metrics,[data-motion-panel="1"]){animation:hub-panel-in .36s .09s ease-out both}
+#game-app[data-screen-enter="true"] .career-menu-view :is(.menu-metrics + .dash-card,.season-header + .dash-card,.match-prep + .dash-card,[data-motion-panel="2"]){animation:hub-panel-in .36s .17s ease-out both}
+#game-app[data-screen-enter="true"] .career-menu-view .pack-progress i{transform-origin:left center;animation:hub-meter-in .65s .18s ease-out both}
+@media(max-width:850px){.menu-club-grid,.menu-match-preview{grid-template-columns:1fr}.menu-venue-photo{aspect-ratio:2}.game .menu-match-preview .stadium-match-photo{min-height:140px;max-height:230px}.menu-metrics>div{padding:14px 10px}.game .career-menu-view .dash-card{padding:14px}.game .career-menu-view .menu-intro h1{font-size:25px}.game .career-menu-view .menu-intro p{font-size:13px}.game .career-menu-view{gap:12px}}
+@media(prefers-reduced-motion:reduce){#game-app[data-screen-enter="true"] .career-menu-view *,#game-app[data-screen-enter="true"] .career-menu-view *::before,#game-app[data-screen-enter="true"] .career-menu-view *::after{animation:none!important;transition:none!important}}
+html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .career-menu-view *,html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .career-menu-view *::before,html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .career-menu-view *::after{animation:none!important;transition:none!important}
