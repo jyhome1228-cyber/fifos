@@ -1,0 +1,95 @@
+/* Career entry and team hub */
+#game-app .career-launch-scene .welcome-image:after{background:linear-gradient(90deg,#071b35dc 0%,#1027448f 34%,#0e233619 75%),linear-gradient(0deg,#091c3360,transparent 50%)}
+#game-app .career-launch-scene .welcome-menu-panel{background:none;box-shadow:none;border:0;padding:0;width:min(100%,395px);gap:26px}
+#game-app .career-launch-scene .welcome-menu-heading h1{color:white;font-size:clamp(30px,3vw,44px);text-shadow:0 2px 9px #10213966}
+#game-app .career-launch-scene .welcome-menu-heading .welcome-season{color:#fff;font-weight:700;display:flex;align-items:center;gap:10px}
+#game-app .welcome-season:before{content:"";width:24px;height:3px;background:#68d3ff}
+#game-app .career-launch-scene .welcome-actions .button,#game-app .resume-club{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #ffffff55;background:#0c223eee;color:#fff;padding:18px 21px;min-height:65px;text-align:left;transition:background .16s,box-shadow .16s}
+#game-app .career-launch-scene .welcome-actions .button small{color:#c6d4e2}
+#game-app .career-launch-scene .welcome-actions .button:disabled{background:#10263bd6;color:#bfccd8}
+#game-app .career-launch-scene .welcome-actions .button:first-child,#game-app .resume-club{background:#fff;color:#142b47;box-shadow:inset 4px 0 #35bbed}
+#game-app .career-launch-scene .welcome-actions .button:first-child small{color:#526475}
+#game-app .career-launch-scene .welcome-actions .button:enabled:hover,#game-app .resume-club:hover{background:#e6f5ff;color:#122942;box-shadow:inset 5px 0 #35bbed}
+#game-app .career-launch-scene .welcome-actions .button:enabled:hover small{color:#304766}
+#game-app .resume-club{display:grid;grid-template-columns:1fr auto;gap:14px;cursor:pointer;border-radius:0}
+#game-app .resume-head{font-size:17px;font-weight:700}
+#game-app .resume-note{grid-area:1/2;color:#54677d;font-size:12px}
+#game-app .resume-team{grid-area:2/1/3/3;display:flex;align-items:center;gap:14px;padding-top:13px;border-top:1px solid #dae2ea;min-width:0}
+#game-app .resume-mark{width:55px;height:55px;object-fit:contain;flex:none}
+#game-app .resume-team strong,#game-app .resume-team small{display:block;overflow-wrap:anywhere;font-size:19px;font-weight:700}
+#game-app .resume-team small{font-size:13px;font-weight:500;color:#536477;margin-top:4px}
+#game-app .career-launch-scene .welcome-save-list{background:white;padding:8px}
+#game-app .career-launch-scene .welcome-save-footer{padding:0;border:none}
+#game-app .career-launch-scene .welcome-menu-panel .error{background:white;color:#a22132}
+#game-app .career-setup .onboarding-steps li.current{background:#172b44;color:#fff;border-bottom-color:#49bdee}
+#game-app .career-setup .onboarding-steps li.current small{color:#fff}
+#game-app .career-setup .onboarding-scene{box-shadow:0 12px 30px #1428410a}
+#game-app .career-setup .onboarding-actions .primary:enabled{background:#172b44;border-color:#172b44;box-shadow:inset 4px 0 #49bdee}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-card[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--orbit-color)}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card[aria-pressed=true]{border-top-color:#49bdee}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card[aria-pressed=true] .coach-carousel-caption{background:#172b44;color:white}
+#game-app .hub-nav{background:#132942;border:0;gap:1px}
+#game-app[data-club-theme] .hub-nav button{color:#d9e2ec;background:#132942;min-height:46px}
+#game-app[data-club-theme] .hub-nav button.active{background:#fff;color:var(--theme-ui);box-shadow:inset 0 -4px var(--theme-ui)}
+#game-app .career-shell .career-content{padding-top:18px}
+#game-app .hub-greeting{padding:0;gap:12px}
+#game-app .hub-greeting h1,#game-app .menu-intro h1{font-size:clamp(20px,1.7vw,26px);margin-bottom:4px;letter-spacing:-.03em;font-weight:700}
+#game-app .hub-greeting p{font-size:13px}
+#game-app .hub-season{margin-bottom:4px}
+#game-app .hub-club-identity{border-left:3px solid var(--theme-ui);padding:8px 14px}
+#game-app .career-hub :is(h2,strong,b,dd,.button,.hub-text-link){font-weight:700}
+#game-app .career-hub{gap:13px}
+#game-app .hub-overview-grid{grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr);gap:13px}
+#game-app .hub-match{padding:0;gap:0;overflow:hidden}
+#game-app .hub-match>.hub-panel-heading{padding:10px 18px}
+#game-app .hub-match-layout{isolation:isolate;position:relative;display:grid;grid-template-columns:1fr;background:#132942;min-height:280px;gap:0}
+#game-app .hub-stadium{position:absolute;inset:0;min-height:0;z-index:0;background:#132942}
+#game-app .hub-stadium:after{content:"";position:absolute;inset:0;background:linear-gradient(#081c35dc,#0a1e36a8 40%,#071b34eb)}
+#game-app .hub-stadium>span{z-index:1;left:0;right:0;bottom:76px;text-align:center;padding:0;background:none;font-weight:500;font-size:12px}
+#game-app .hub-match-details{position:relative;z-index:1;padding:17px 22px 16px;gap:12px}
+#game-app .hub-match-meta,#game-app .hub-match-meta b,#game-app .hub-match-team strong,#game-app .hub-match-team>span:not(.hub-match-crest),#game-app .hub-venue-name{color:white}
+#game-app .hub-match-teams{grid-template-columns:1fr 46px 1fr;gap:8px;margin:0 auto;width:min(100%,620px);padding-bottom:22px}
+#game-app .hub-match-team strong{font-size:clamp(15px,1.3vw,21px);text-wrap:balance;word-break:keep-all}
+#game-app .hub-match-team .hub-match-crest{width:clamp(66px,6.1vw,94px);height:clamp(66px,6.1vw,94px);filter:drop-shadow(0 3px 5px #0410234d)}
+#game-app .hub-versus{font-size:23px;color:#fff;font-style:italic;font-weight:700}
+#game-app .hub-match-actions{gap:8px}
+#game-app .hub-match-actions .button{font-size:14px;min-height:45px;border-radius:0}
+#game-app .hub-match-actions .button.secondary{background:#0e223acc;border-color:#ffffff70;color:white}
+#game-app .hub-match-actions .button:enabled:hover{filter:brightness(1.2)}
+#game-app .hub-match .referee-compact{margin:0;padding:12px 18px;border:0}
+#game-app .hub-readiness{gap:11px;padding:14px 17px}
+#game-app .hub-condition{position:relative}
+#game-app .hub-condition-label{position:absolute;right:86px;top:5px}
+#game-app .hub-condition strong{font-size:23px}
+#game-app .hub-facts{grid-template-columns:repeat(4,1fr);gap:6px}
+#game-app .hub-facts>div{border:0;padding:0}
+#game-app .home-pitch{position:relative;isolation:isolate;display:flex;flex:1;flex-direction:column;justify-content:space-evenly;gap:5px;padding:10px 6px;background:linear-gradient(90deg,transparent calc(50% - .5px),#ffffff26 50%,transparent calc(50% + .5px)),#193851;outline:1px solid #ffffff35;outline-offset:-5px}
+#game-app .home-pitch:before,#game-app .home-pitch:after{content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #ffffff32;width:67px;height:67px;border-radius:50%}
+#game-app .home-pitch:after{width:calc(100% - 10px);height:1px;border:none;border-radius:0;background:#ffffff30}
+#game-app .home-pitch>div{display:flex;justify-content:space-evenly;gap:2px}
+#game-app .home-pitch button{display:grid;justify-items:center;gap:2px;min-width:0;width:24%;background:none;border:0;color:white;padding:0;cursor:pointer}
+#game-app .home-pitch b{background:#fff;color:#142940;font-size:10px;line-height:17px;min-width:32px;padding:0 3px}
+#game-app .home-pitch button:hover b,#game-app .home-pitch button:focus-visible b{background:#80dbff}
+#game-app .home-pitch span{width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:11px;line-height:14px;text-align:center}
+#game-app .hub-metric{padding:12px 18px}
+#game-app .hub-metric strong{font-size:20px}
+@media(max-width:940px){
+ #game-app .hub-overview-grid{grid-template-columns:minmax(0,1fr)}
+ #game-app .home-pitch{min-height:190px}
+}
+@media(max-width:700px){
+ #game-app .career-launch-scene{grid-template-rows:minmax(155px,31dvh) auto;background:#122740}
+ #game-app .career-launch-scene .welcome-image:after{background:linear-gradient(transparent 42%,#122740)}
+ #game-app .career-launch-scene .welcome-layout{margin-top:-48px;padding:0 18px 24px}
+ #game-app .career-launch-scene .welcome-menu-heading h1{font-size:27px}
+ #game-app .career-launch-scene .welcome-menu-panel{gap:17px}
+ #game-app .career-launch-scene .welcome-actions .button{padding:13px;flex-wrap:wrap}
+ #game-app .hub-match-details{padding:13px 10px}
+ #game-app .hub-match-team strong{font-size:14px}
+ #game-app .hub-match-teams{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}
+ #game-app .hub-versus{font-size:16px}
+ #game-app .hub-stadium>span{bottom:71px}
+ #game-app .hub-match-actions .button{min-width:0;font-size:12px;padding-inline:5px}
+ #game-app .hub-readiness{padding:12px}
+ #game-app .hub-club-identity{max-width:100%}
+}
