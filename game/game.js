@@ -1243,7 +1243,7 @@ function renderPrematch(){
  const s=liveSession;if(!s)return;
  if(prematchLaunching){el.innerHTML=renderKickoffCurtain(s);return;}
  if(prematchStep===1||prematchStep===2)window.FORZAScenes?.warm(base,"entrance");
- const titles=["경기 프리뷰","선발 라인업","경기장 및 심판 안내"],next=["선발 라인업 보기","경기장 · 심판 안내","킥오프"];
+ const titles=["경기 프리뷰","선발 라인업","경기장 및 심판 안내"],next=["선발 라인업 보기","다음으로","킥오프"];
  el.innerHTML='<section class="workspace pm-shell" aria-labelledby="pm-stage-title"><header class="pm-top"><div><span>'+(s.fixture.cup?cupLabel(s.fixture):esc(s.league.nameKo||s.league.name)+' · '+cupLabel(s.fixture))+'</span><h1 id="pm-stage-title" tabindex="-1">'+titles[prematchStep]+'</h1></div><ol class="pm-steps" aria-label="경기 시작 준비 과정">'+PREMATCH_STAGES.map((label,i)=>'<li '+(i===prematchStep?'aria-current="step"':"")+' class="'+(i===prematchStep?"active":i<prematchStep?"done":"")+'">'+(i+1)+'. '+label+'</li>').join("")+'</ol>'+button("경기 준비로 돌아가기","prematch-cancel","button secondary pm-cancel")+'</header><div class="pm-content" data-pm-stage="'+prematchStep+'">'+[prematchPreview,prematchLineups,prematchVenue][prematchStep](s)+'</div><footer class="pm-actions"><div>'+(prematchStep>0?button("이전","prematch-back","button secondary"):"")+(prematchStep===1?button("선발 명단 수정","prematch-edit","button secondary"):"")+'</div>'+button(next[prematchStep],prematchStep===2?"prematch-kickoff":"prematch-next","button primary")+'</footer></section>';
 }
 function handlePrematch(b){
