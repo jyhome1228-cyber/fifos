@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 540,
-      "portraitSheets": 60
+      "playersRegistered": 549,
+      "portraitSheets": 61
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -13572,7 +13572,7 @@
       "kitPlan": {
         "primaryColor": "#287CB8",
         "secondaryColor": "#F5F5F5",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -14239,6 +14239,351 @@
             "sheetHeight": 1254
           },
           "nameKo": "던컨 맥레이"
+        },
+        {
+          "id": "ENG2-M-19",
+          "name": "Ciarán Holleran",
+          "nameKo": "키어런 홀러런",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 66,
+          "stats": {
+            "diving": 66,
+            "handling": 65,
+            "kicking": 62,
+            "reflexes": 69,
+            "positioning": 66
+          },
+          "nationality": "Ireland"
+        },
+        {
+          "id": "ENG2-M-20",
+          "name": "Bakary Sissoko Traoré",
+          "nameKo": "바카리 시소코 트라오레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 66,
+          "stats": {
+            "pace": 62,
+            "shooting": 39,
+            "passing": 56,
+            "dribbling": 53,
+            "defending": 71,
+            "physical": 73
+          },
+          "nationality": "Mali"
+        },
+        {
+          "id": "ENG2-M-21",
+          "name": "Moritz Wiesenegger",
+          "nameKo": "모리츠 비제네거",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 67,
+          "stats": {
+            "pace": 74,
+            "shooting": 49,
+            "passing": 65,
+            "dribbling": 67,
+            "defending": 67,
+            "physical": 65
+          },
+          "nationality": "Austria"
+        },
+        {
+          "id": "ENG2-M-22",
+          "name": "Karim Abdelrahman Fawzy",
+          "nameKo": "카림 압델라흐만 파우지",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 66,
+          "stats": {
+            "pace": 71,
+            "shooting": 47,
+            "passing": 65,
+            "dribbling": 66,
+            "defending": 67,
+            "physical": 64
+          },
+          "nationality": "Egypt"
+        },
+        {
+          "id": "ENG2-M-23",
+          "name": "Stefan Živković Marković",
+          "nameKo": "스테판 지브코비치 마르코비치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 67,
+          "stats": {
+            "pace": 60,
+            "shooting": 50,
+            "passing": 67,
+            "dribbling": 62,
+            "defending": 71,
+            "physical": 70
+          },
+          "nationality": "Serbia"
+        },
+        {
+          "id": "ENG2-M-24",
+          "name": "Benjamín Carrasco Leiva",
+          "nameKo": "벤하민 카라스코 레이바",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 67,
+          "stats": {
+            "pace": 67,
+            "shooting": 62,
+            "passing": 70,
+            "dribbling": 69,
+            "defending": 62,
+            "physical": 65
+          },
+          "nationality": "Chile"
+        },
+        {
+          "id": "ENG2-M-25",
+          "name": "Mathis Delaroche Perrin",
+          "nameKo": "마티스 들라로슈 페랭",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 69,
+          "stats": {
+            "pace": 71,
+            "shooting": 67,
+            "passing": 70,
+            "dribbling": 73,
+            "defending": 38,
+            "physical": 53
+          },
+          "nationality": "France"
+        },
+        {
+          "id": "ENG2-M-26",
+          "name": "Kwame Adjei Nkrumah",
+          "nameKo": "콰메 아제이 은크루마",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 70,
+          "stats": {
+            "pace": 74,
+            "shooting": 73,
+            "passing": 55,
+            "dribbling": 69,
+            "defending": 33,
+            "physical": 71
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG2-M-27",
+          "name": "Tommaso Bellariva",
+          "nameKo": "톰마소 벨라리바",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/M-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 69,
+          "stats": {
+            "pace": 76,
+            "shooting": 67,
+            "passing": 64,
+            "dribbling": 72,
+            "defending": 37,
+            "physical": 57
+          },
+          "nationality": "Italy"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -14264,9 +14609,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 70,
+        "rating": 70.2,
         "startingXI": 71,
-        "bench": 66.1,
+        "bench": 66.9,
         "attack": 72.7,
         "midfield": 71,
         "defence": 69.8,
@@ -14287,6 +14632,13 @@
           "height": 1254,
           "bytes": 340118,
           "sha256": "7ed0dfa86dad6ab87c29692f2b113309bb08a660d4f7adb380a8e5f950d9480b"
+        },
+        {
+          "path": "public/assets/players/eng2/M-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 307190,
+          "sha256": "6d37f3bed8b39293cf0fdd5019ab4794451d0bd89cbd72cee2fcdfb85af768b8"
         }
       ],
       "crest": {
