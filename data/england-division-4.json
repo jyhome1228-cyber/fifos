@@ -164,12 +164,12 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 10,
-      "playersRegistered": 270,
-      "portraitSheets": 30
+      "clubsWithPlayers": 11,
+      "playersRegistered": 297,
+      "portraitSheets": 33
     },
     "crestProgress": {
-      "clubsWithCrests": 10,
+      "clubsWithCrests": 11,
       "plannedClubs": 18
     }
   },
@@ -13262,25 +13262,1295 @@
       "kitPlan": {
         "primaryColor": "#294E92",
         "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "portraitStyle": "3x3 upper body action portraits, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PORTRAITS_COMPLETE",
+        "outfieldDesign": "Royal blue jersey with white V-neck, sleeve cuffs and narrow shoulder accents; no logos or text",
+        "goalkeeperDesign": "Golden yellow jersey with deep blue trim and goalkeeper gloves"
       },
       "crestPlan": {
         "motifKo": "닻과 성벽",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "ENG4-K-01",
+          "name": "Ralph Tidemore",
+          "nameKo": "랄프 타이드모어",
+          "nationality": "England",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 31,
+          "birthDate": "1995-03-06",
+          "shirtNumber": 1,
+          "overall": 68,
+          "heightCm": 181,
+          "weightKg": 69,
+          "preferredFoot": "R",
+          "stats": {
+            "diving": 60,
+            "handling": 61,
+            "kicking": 71,
+            "reflexes": 73,
+            "positioning": 76,
+            "stamina": 50,
+            "leadership": 57
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-02",
+          "name": "Malik Eastbourne",
+          "nameKo": "말리크 이스트본",
+          "nationality": "England",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 28,
+          "birthDate": "1998-10-17",
+          "shirtNumber": 4,
+          "overall": 72,
+          "heightCm": 176,
+          "weightKg": 67,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 61,
+            "shooting": 55,
+            "passing": 66,
+            "dribbling": 60,
+            "defending": 70,
+            "physical": 73,
+            "stamina": 67,
+            "leadership": 77
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-03",
+          "name": "Henrik Solberg",
+          "nameKo": "헨리크 솔베르그",
+          "nationality": "Norway",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 29,
+          "birthDate": "1997-06-03",
+          "shirtNumber": 5,
+          "overall": 69,
+          "heightCm": 188,
+          "weightKg": 79,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 63,
+            "shooting": 50,
+            "passing": 65,
+            "dribbling": 46,
+            "defending": 70,
+            "physical": 76,
+            "stamina": 75,
+            "leadership": 75
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-04",
+          "name": "Owen Harcourt",
+          "nameKo": "오언 하코트",
+          "nationality": "Wales",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 25,
+          "birthDate": "2001-02-14",
+          "shirtNumber": 3,
+          "overall": 70,
+          "heightCm": 180,
+          "weightKg": 68,
+          "preferredFoot": "L",
+          "stats": {
+            "pace": 74,
+            "shooting": 66,
+            "passing": 66,
+            "dribbling": 67,
+            "defending": 70,
+            "physical": 69,
+            "stamina": 76,
+            "leadership": 52
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-05",
+          "name": "Lukas Steinwald",
+          "nameKo": "루카스 슈타인발트",
+          "nationality": "Germany",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM"
+          ],
+          "age": 30,
+          "birthDate": "1996-09-25",
+          "shirtNumber": 6,
+          "overall": 71,
+          "heightCm": 192,
+          "weightKg": 83,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 70,
+            "shooting": 49,
+            "passing": 72,
+            "dribbling": 65,
+            "defending": 76,
+            "physical": 81,
+            "stamina": 58,
+            "leadership": 64
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-06",
+          "name": "Ronan Oakesley",
+          "nameKo": "로넌 오클리",
+          "nationality": "Ireland",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 27,
+          "birthDate": "1999-05-11",
+          "shirtNumber": 8,
+          "overall": 72,
+          "heightCm": 175,
+          "weightKg": 85,
+          "preferredFoot": "B",
+          "stats": {
+            "pace": 56,
+            "shooting": 58,
+            "passing": 81,
+            "dribbling": 78,
+            "defending": 71,
+            "physical": 62,
+            "stamina": 69,
+            "leadership": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-07",
+          "name": "Denzel Whitford",
+          "nameKo": "덴젤 휘트포드",
+          "nationality": "England",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 24,
+          "birthDate": "2002-01-22",
+          "shirtNumber": 7,
+          "overall": 73,
+          "heightCm": 171,
+          "weightKg": 77,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 70,
+            "shooting": 74,
+            "passing": 72,
+            "dribbling": 84,
+            "defending": 40,
+            "physical": 54,
+            "stamina": 71,
+            "leadership": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-08",
+          "name": "Alessio Martelli",
+          "nameKo": "알레시오 마르텔리",
+          "nationality": "Italy",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 29,
+          "birthDate": "1997-08-08",
+          "shirtNumber": 9,
+          "overall": 74,
+          "heightCm": 184,
+          "weightKg": 68,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 73,
+            "shooting": 82,
+            "passing": 72,
+            "dribbling": 65,
+            "defending": 52,
+            "physical": 79,
+            "stamina": 73,
+            "leadership": 82
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-09",
+          "name": "Clément Duvernay",
+          "nameKo": "클레망 뒤베르네",
+          "nationality": "France",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM",
+            "RW"
+          ],
+          "age": 27,
+          "birthDate": "1999-04-19",
+          "shirtNumber": 11,
+          "overall": 71,
+          "heightCm": 184,
+          "weightKg": 63,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 76,
+            "shooting": 81,
+            "passing": 54,
+            "dribbling": 74,
+            "defending": 49,
+            "physical": 63,
+            "stamina": 73,
+            "leadership": 50
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "b1c23c616fa9"
+          }
+        },
+        {
+          "id": "ENG4-K-10",
+          "name": "Alastair Norfield",
+          "nameKo": "앨러스터 노필드",
+          "nationality": "Scotland",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 29,
+          "birthDate": "1997-11-05",
+          "shirtNumber": 13,
+          "overall": 63,
+          "heightCm": 194,
+          "weightKg": 79,
+          "preferredFoot": "R",
+          "stats": {
+            "diving": 68,
+            "handling": 51,
+            "kicking": 59,
+            "reflexes": 67,
+            "positioning": 67,
+            "stamina": 66,
+            "leadership": 54
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-11",
+          "name": "Eli Kerswood",
+          "nameKo": "일라이 커스우드",
+          "nationality": "England",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "RB"
+          ],
+          "age": 23,
+          "birthDate": "2003-07-16",
+          "shirtNumber": 15,
+          "overall": 65,
+          "heightCm": 171,
+          "weightKg": 80,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 48,
+            "shooting": 42,
+            "passing": 63,
+            "dribbling": 54,
+            "defending": 78,
+            "physical": 60,
+            "stamina": 71,
+            "leadership": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-12",
+          "name": "Viktor Lindgren",
+          "nameKo": "빅토르 린드그렌",
+          "nationality": "Sweden",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 25,
+          "birthDate": "2001-03-02",
+          "shirtNumber": 2,
+          "overall": 68,
+          "heightCm": 176,
+          "weightKg": 72,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 63,
+            "shooting": 54,
+            "passing": 72,
+            "dribbling": 83,
+            "defending": 63,
+            "physical": 59,
+            "stamina": 71,
+            "leadership": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-13",
+          "name": "Daniel Carrington",
+          "nameKo": "대니얼 캐링턴",
+          "nationality": "England",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 24,
+          "birthDate": "2002-10-13",
+          "shirtNumber": 16,
+          "overall": 65,
+          "heightCm": 180,
+          "weightKg": 78,
+          "preferredFoot": "L",
+          "stats": {
+            "pace": 68,
+            "shooting": 58,
+            "passing": 71,
+            "dribbling": 56,
+            "defending": 62,
+            "physical": 68,
+            "stamina": 66,
+            "leadership": 64
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-14",
+          "name": "Mateo Beltran",
+          "nameKo": "마테오 벨트란",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "birthDate": "2000-06-24",
+          "shirtNumber": 10,
+          "overall": 70,
+          "heightCm": 189,
+          "weightKg": 91,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 74,
+            "shooting": 70,
+            "passing": 69,
+            "dribbling": 70,
+            "defending": 55,
+            "physical": 62,
+            "stamina": 72,
+            "leadership": 48
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-15",
+          "name": "Remi Martineau",
+          "nameKo": "레미 마르티노",
+          "nationality": "France",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM"
+          ],
+          "age": 25,
+          "birthDate": "2001-02-10",
+          "shirtNumber": 17,
+          "overall": 69,
+          "heightCm": 188,
+          "weightKg": 58,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 80,
+            "shooting": 68,
+            "passing": 61,
+            "dribbling": 70,
+            "defending": 54,
+            "physical": 69,
+            "stamina": 58,
+            "leadership": 58
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-16",
+          "name": "Nathaniel Skelton",
+          "nameKo": "너새니얼 스켈턴",
+          "nationality": "England",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RM",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 22,
+          "birthDate": "2004-09-21",
+          "shirtNumber": 19,
+          "overall": 66,
+          "heightCm": 165,
+          "weightKg": 59,
+          "preferredFoot": "B",
+          "stats": {
+            "pace": 57,
+            "shooting": 53,
+            "passing": 69,
+            "dribbling": 74,
+            "defending": 64,
+            "physical": 55,
+            "stamina": 64,
+            "leadership": 57
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-17",
+          "name": "Tiago Vasconcel",
+          "nameKo": "티아구 바스콘셀",
+          "nationality": "Portugal",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 27,
+          "birthDate": "1999-05-07",
+          "shirtNumber": 18,
+          "overall": 68,
+          "heightCm": 181,
+          "weightKg": 77,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 67,
+            "shooting": 72,
+            "passing": 61,
+            "dribbling": 71,
+            "defending": 37,
+            "physical": 64,
+            "stamina": 70,
+            "leadership": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-18",
+          "name": "Anton Birkholm",
+          "nameKo": "안톤 비르크홀름",
+          "nationality": "Denmark",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 24,
+          "birthDate": "2002-01-18",
+          "shirtNumber": 21,
+          "overall": 65,
+          "heightCm": 181,
+          "weightKg": 75,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 67,
+            "shooting": 65,
+            "passing": 73,
+            "dribbling": 63,
+            "defending": 38,
+            "physical": 57,
+            "stamina": 63,
+            "leadership": 60
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0b4c57ad1e65"
+          }
+        },
+        {
+          "id": "ENG4-K-19",
+          "name": "Charlie Merrickson",
+          "nameKo": "찰리 메릭슨",
+          "nationality": "England",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 20,
+          "birthDate": "2006-08-04",
+          "shirtNumber": 12,
+          "overall": 60,
+          "heightCm": 190,
+          "weightKg": 90,
+          "preferredFoot": "R",
+          "stats": {
+            "diving": 61,
+            "handling": 67,
+            "kicking": 51,
+            "reflexes": 55,
+            "positioning": 62,
+            "stamina": 58,
+            "leadership": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        },
+        {
+          "id": "ENG4-K-20",
+          "name": "Kendrick Wilton",
+          "nameKo": "켄드릭 윌턴",
+          "nationality": "England",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 21,
+          "birthDate": "2005-04-15",
+          "shirtNumber": 20,
+          "overall": 64,
+          "heightCm": 201,
+          "weightKg": 99,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 62,
+            "shooting": 34,
+            "passing": 52,
+            "dribbling": 44,
+            "defending": 78,
+            "physical": 72,
+            "stamina": 55,
+            "leadership": 49
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        },
+        {
+          "id": "ENG4-K-21",
+          "name": "Cillian Devane",
+          "nameKo": "킬리언 더베인",
+          "nationality": "Ireland",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 22,
+          "birthDate": "2004-11-01",
+          "shirtNumber": 14,
+          "overall": 63,
+          "heightCm": 166,
+          "weightKg": 77,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 56,
+            "shooting": 43,
+            "passing": 62,
+            "dribbling": 71,
+            "defending": 73,
+            "physical": 49,
+            "stamina": 56,
+            "leadership": 56
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        },
+        {
+          "id": "ENG4-K-22",
+          "name": "Harvey Ramsden",
+          "nameKo": "하비 램즈든",
+          "nationality": "England",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 19,
+          "birthDate": "2007-07-12",
+          "shirtNumber": 22,
+          "overall": 63,
+          "heightCm": 172,
+          "weightKg": 55,
+          "preferredFoot": "L",
+          "stats": {
+            "pace": 60,
+            "shooting": 50,
+            "passing": 70,
+            "dribbling": 70,
+            "defending": 52,
+            "physical": 61,
+            "stamina": 60,
+            "leadership": 62
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        },
+        {
+          "id": "ENG4-K-23",
+          "name": "Matteo Soriani",
+          "nameKo": "마테오 소리아니",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM"
+          ],
+          "age": 23,
+          "birthDate": "2003-03-23",
+          "shirtNumber": 23,
+          "overall": 65,
+          "heightCm": 176,
+          "weightKg": 58,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 59,
+            "shooting": 57,
+            "passing": 72,
+            "dribbling": 55,
+            "defending": 64,
+            "physical": 68,
+            "stamina": 67,
+            "leadership": 63
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        },
+        {
+          "id": "ENG4-K-24",
+          "name": "Finlay Aberneth",
+          "nameKo": "핀리 애버네스",
+          "nationality": "Scotland",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 20,
+          "birthDate": "2006-10-09",
+          "shirtNumber": 24,
+          "overall": 66,
+          "heightCm": 187,
+          "weightKg": 69,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 67,
+            "shooting": 63,
+            "passing": 68,
+            "dribbling": 64,
+            "defending": 49,
+            "physical": 65,
+            "stamina": 77,
+            "leadership": 56
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        },
+        {
+          "id": "ENG4-K-25",
+          "name": "Elian Forsberg",
+          "nameKo": "엘리안 포르스베리",
+          "nationality": "Sweden",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM"
+          ],
+          "age": 22,
+          "birthDate": "2004-06-20",
+          "shirtNumber": 25,
+          "overall": 67,
+          "heightCm": 187,
+          "weightKg": 73,
+          "preferredFoot": "B",
+          "stats": {
+            "pace": 77,
+            "shooting": 61,
+            "passing": 63,
+            "dribbling": 66,
+            "defending": 52,
+            "physical": 67,
+            "stamina": 57,
+            "leadership": 51
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        },
+        {
+          "id": "ENG4-K-26",
+          "name": "Aidan Westwick",
+          "nameKo": "에이든 웨스트윅",
+          "nationality": "England",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 21,
+          "birthDate": "2005-02-06",
+          "shirtNumber": 26,
+          "overall": 64,
+          "heightCm": 171,
+          "weightKg": 82,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 58,
+            "shooting": 66,
+            "passing": 49,
+            "dribbling": 67,
+            "defending": 57,
+            "physical": 52,
+            "stamina": 56,
+            "leadership": 52
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        },
+        {
+          "id": "ENG4-K-27",
+          "name": "Isaac Fenlock",
+          "nameKo": "아이작 펜록",
+          "nationality": "England",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 23,
+          "birthDate": "2003-09-17",
+          "shirtNumber": 27,
+          "overall": 66,
+          "heightCm": 171,
+          "weightKg": 79,
+          "preferredFoot": "R",
+          "stats": {
+            "pace": 68,
+            "shooting": 66,
+            "passing": 67,
+            "dribbling": 75,
+            "defending": 35,
+            "physical": 51,
+            "stamina": 63,
+            "leadership": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/eng4/K-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7ec686b6bb66"
+          }
+        }
+      ],
+      "startingXI": [
+        "ENG4-K-01",
+        "ENG4-K-04",
+        "ENG4-K-02",
+        "ENG4-K-03",
+        "ENG4-K-12",
+        "ENG4-K-05",
+        "ENG4-K-06",
+        "ENG4-K-14",
+        "ENG4-K-09",
+        "ENG4-K-08",
+        "ENG4-K-07"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "UPPER_MID",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG4-RIV-ENG4-D-ENG4-K",
           "opponentTeamId": "ENG4-D",
           "priority": "PRIMARY"
+        }
+      ],
+      "crest": {
+        "shape": "SHIELD",
+        "motif": "Anchor and fortress walls",
+        "motifKo": "닻과 성벽",
+        "primaryColor": "#294E92",
+        "primaryPath": "public/assets/crests/ENG4-K.svg",
+        "reversePath": "public/assets/crests/ENG4-K-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      },
+      "strength": {
+        "rating": 69.5,
+        "startingXI": 70.7,
+        "bench": 64.9,
+        "attack": 72.7,
+        "midfield": 71,
+        "defence": 69.8,
+        "goalkeeper": 68,
+        "tier": "UPPER_MID",
+        "rankStatus": "PROVISIONAL"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/eng4/K-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 381582,
+          "sha256": "b1c23c616fa994209fee64b8301acadb167f78e1da5ccd12cf455a3c425c69ba"
+        },
+        {
+          "path": "public/assets/players/eng4/K-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 426558,
+          "sha256": "0b4c57ad1e656139bc07cbfe51baf027f29cf6596634956ed0282507da6baa91"
+        },
+        {
+          "path": "public/assets/players/eng4/K-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 375252,
+          "sha256": "7ec686b6bb66268ad4027a38926a0f547cd4eeda02e87079f1da8741b5e51f3a"
         }
       ]
     },
