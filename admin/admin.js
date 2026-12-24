@@ -29,10 +29,21 @@ function showScreen(screen) {
 }
 function friendlyError(error) {
   const code = error?.code || "";
-  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) return "이메일 또는 비밀번호를 확인해 주세요.";
-  if (code.includes("too-many-requests")) return "로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.";
-  if (code.includes("network")) return "네트워크 연결을 확인해 주세요.";
-  return "로그인할 수 없습니다. Firebase Authentication 설정을 확인해 주세요.";
+  const messages = {
+    "auth/invalid-email": "이메일 형식이 올바르지 않습니다.",
+    "auth/invalid-credential": "이메일 또는 비밀번호가 올바르지 않습니다. 비밀번호 변경 여부도 확인해 주세요.",
+    "auth/wrong-password": "비밀번호가 올바르지 않습니다.",
+    "auth/user-not-found": "해당 이메일의 Firebase Authentication 계정이 없습니다.",
+    "auth/user-disabled": "이 계정은 Firebase Authentication에서 비활성화되어 있습니다.",
+    "auth/too-many-requests": "로그인 시도가 많습니다. 잠시 후 다시 시도해 주세요.",
+    "auth/network-request-failed": "네트워크 연결을 확인해 주세요.",
+    "auth/operation-not-allowed": "Firebase Authentication에서 이메일/비밀번호 로그인 제공업체를 활성화해 주세요.",
+    "auth/unauthorized-domain": "Firebase Authentication > Settings > Authorized domains에 현재 사이트 도메인을 추가해 주세요.",
+    "auth/invalid-api-key": "Firebase 웹 앱의 apiKey 설정을 확인해 주세요.",
+    "auth/app-not-authorized": "Firebase 프로젝트에서 현재 웹 앱 또는 도메인의 인증 설정을 확인해 주세요."
+  };
+  const message = messages[code] || "Firebase 인증 오류가 발생했습니다.";
+  return code ? `${message} (오류 코드: ${code})` : message;
 }
 async function verifyAdmin(user, forceRefresh = false) {
   const token = await user.getIdTokenResult(forceRefresh);
