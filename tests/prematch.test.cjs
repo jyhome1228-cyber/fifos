@@ -9,7 +9,7 @@ const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementByI
 for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
- window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,side:()=>prematchSide,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),score:()=>broadcastScore(liveSession),feed:(v)=>broadcastTimeline(liveSession,v),frame:()=>liveFrame(),actor:(e)=>eventActor(liveSession.fixture,e),alert(e,v){const old=el.querySelector,alert={dataset:{},innerHTML:"",querySelector(){return null}};el.querySelector=sel=>sel==="#broadcast-pitch-alert"?alert:null;try{broadcastAlert(e,v);return alert.innerHTML}finally{el.querySelector=old}},result:(f)=>matchReport(f,state.career),render:()=>render()};
+ window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,side:()=>prematchSide,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),score:()=>broadcastScore(liveSession),feed:(v)=>broadcastTimeline(liveSession,v),frame:()=>liveFrame(),actor:(e)=>eventActor(liveSession.fixture,e),alert(e,v){const old=el.querySelector,alert={dataset:{},innerHTML:"",querySelector(){return null}};el.querySelector=sel=>sel==="#broadcast-pitch-alert"?alert:null;try{broadcastAlert(e,v);return alert.innerHTML}finally{el.querySelector=old}},result:(f)=>matchReport(f,state.career),finish:()=>{live.finish(liveSession);beginFulltime(liveSession)},render:()=>render()};
 `,ctx);
 const raw=require("../data/france-division-1.json"),league=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(raw)])[0],team=league.teams[16],career=ctx.FIFOSCore.createCareer("테스트 감독",league,team.id,"pm-test");
 career.managerProfileId=ctx.FORZACoaches.profiles[0].id;
@@ -94,3 +94,28 @@ click("quick-sim");assert.equal(ctx.FIFOSCore.read(mem)[0].round,4);assert.equal
 assert.match(read("game/index.html"),/prematch\.css\?v=2-kickoff-polish2/);
 assert.match(read("game/prematch.css"),/\.broadcast-crest\{filter:none/);
 console.log("PASS: 3-stage journey, actual 22 starter cards, home/away, history, exact officials, no ticking or saves before kickoff, edit/cancel, kickoff, quick results and crest color.");
+
+// Full-time animation must precede saving, and auto/early dismissal must save exactly once.
+let dialog=null,endingHTML="";
+node.querySelector=sel=>sel==="#match-fulltime"?dialog:null;
+node.insertAdjacentHTML=(where,html)=>{
+ if(!html.includes('id="match-fulltime"'))return;
+ endingHTML=html;dialog={open:false,showModal(){this.open=true},addEventListener(){},close(){this.open=false},remove(){dialog=null}};
+};
+function startEnding(){
+ click("simulate");click("prematch-next");click("prematch-next");click("prematch-kickoff");click("prematch-start-now");
+ const ss=ctx.__pm.session(),prior=ctx.FIFOSCore.read(mem)[0].round;
+ assert.equal(ctx.__pm.state().page,"live");ctx.__pm.finish();
+ assert.ok(dialog?.open);assert.match(endingHTML,/FULL TIME/);assert.match(endingHTML,/상세 경기 결과 보기/);
+ assert.ok(endingHTML.includes('<b>'+ss.fixture.homeGoals+'<i>:</i>'+ss.fixture.awayGoals+'</b>'));
+ assert.match(endingHTML,/유효 슈팅/);assert.match(endingHTML,/내 구단/);assert.match(endingHTML,/상대 구단/);
+ assert.equal(ctx.FIFOSCore.read(mem)[0].round,prior);
+ const callback=timers.get(timerCount);assert.equal(typeof callback,"function");
+ return {prior,callback};
+}
+const autoEnd=startEnding();autoEnd.callback();assert.equal(ctx.__pm.state().page,"dashboard");assert.equal(dialog,null);
+assert.equal(ctx.FIFOSCore.read(mem)[0].round,autoEnd.prior+1);
+autoEnd.callback();assert.equal(ctx.FIFOSCore.read(mem)[0].round,autoEnd.prior+1);
+const manualEnd=startEnding();click("live-save");assert.equal(dialog,null);assert.equal(ctx.FIFOSCore.read(mem)[0].round,manualEnd.prior+1);
+manualEnd.callback();assert.equal(ctx.FIFOSCore.read(mem)[0].round,manualEnd.prior+1);
+console.log("PASS: full-time score and stats, automatic result handoff, early dismissal and one save per match.");
