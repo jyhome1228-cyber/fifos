@@ -142,6 +142,34 @@
   ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#d9ede4";ctx.font="bold 14px Arial,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText("2D 재현 · "+(model.phase||"경기 진행"),G.left,H-18);
  }
+
+ // Recover the eligible lineups from the saved report, including substitutions.
+ // This never re-simulates or changes a match result.
+ function replaySession(f,home,away){
+  const r=f?.report,L=root.FIFOSLineup;
+  if(!home||!away||!r||!Array.isArray(r.timeline)||!L)return null;
+  const models={};
+  for(const [side,t] of [["home",home],["away",away]]){
+   const xi=r[side+"XI"],formation=r[side+"Formation"];
+   if(!Array.isArray(xi)||!L.F[formation]||xi.length!==L.slots(formation).length)return null;
+   const ids=new Set(t.players.map(p=>p.id));if(xi.some(p=>!ids.has(p.id))||new Set(xi.map(p=>p.id)).size!==xi.length)return null;
+   models[side]=xi.map(p=>({id:p.id}));
+  }
+  const trace=[{minute:0,homeModel:models.home.slice(),awayModel:models.away.slice()}];
+  for(const c of (r.changes||[]).filter(c=>c.type==="sub").slice().sort((a,b)=>a.minute-b.minute)){
+   const model=models[c.side],club=c.side==="home"?home:away,idx=model?.findIndex(p=>p.id===c.out);
+   if(!(idx>=0)||!club.players.some(p=>p.id===c.in)||model.some(p=>p.id===c.in))return null;
+   model[idx]={id:c.in};trace.push({minute:c.minute,homeModel:models.home.slice(),awayModel:models.away.slice()});
+  }
+  return {fixture:f,team:home,opponent:away,ownHome:true,trace,minute:0};
+ }
+ function replayScene(s,event){
+  if(!s||!event||!["goal","save","on-target","miss"].includes(event.type)||!s.fixture.report.timeline.includes(event))return null;
+  const players=positions(s,event.side,event.minute,Math.max(0,event.minute-1));
+  if(!players.some(p=>p.id===event.playerId)||event.assistId&&!players.some(p=>p.id===event.assistId))return null;
+  if(event.keeperId&&!positions(s,other(event.side),event.minute,Math.max(0,event.minute-1)).some(p=>p.id===event.keeperId))return null;
+  return createScene(s,event.minute,event);
+ }
  function mount(canvas,onSelect){
   const ctx=canvas?.getContext?.("2d");if(!ctx)return null;canvas.width=W;canvas.height=H;let raf=null,last=null,stopped=false,current=null;
   const reduce=root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,now=()=>root.performance?.now?.()??Date.now(),request=fn=>root.requestAnimationFrame(fn),cancel=id=>root.cancelAnimationFrame(id);
@@ -159,9 +187,21 @@
    if(reduce||!root.requestAnimationFrame){onEvent(null);scenes.forEach((_,i)=>notifyOutcome(i));const scene=scenes.at(-1);render(s,sample(scene,scene.event?.type==="goal"?.90:1));return 0;}
    tick(start);return total;
   }
+
+  function replay(scene,onProgress=()=>{}){
+   stop();if(stopped||!scene)return 0;
+   const duration=scene.event.type==="goal"?4700:3300,start=now(),end=scene.event.type==="goal"?.94:.94;
+   function show(q){current=sample(scene,q);draw(ctx,current);}
+   if(reduce||!root.requestAnimationFrame){show(scene.event.type==="goal"?.90:.84);onProgress(1,true);return 0;}
+   function tick(ts){if(stopped)return;const t=clamp((ts-start)/duration,0,1),outcome=scene.outcomeAt;
+    // Slow the approach to the shot and hold on the outcome instead of replaying kickoff.
+    const q=t<.55?lerp(0,outcome-.12,t/.55):t<.82?lerp(outcome-.12,outcome,(t-.55)/.27):lerp(outcome,end,(t-.82)/.18);
+    show(q);onProgress(t,t>=1);if(t>=1){raf=null;return;}raf=request(tick);}
+   tick(start);return duration;
+  }
   function select(e){if(!current||!last||!onSelect)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,own=last.ownHome?"home":"away",target=current.players.filter(p=>p.side===own).map(p=>({p,d:Math.hypot(x-xy(p)[0],y-xy(p)[1])})).sort((a,b)=>a.d-b.d)[0];if(target&&target.d<26)onSelect(target.p.id);}
   canvas.addEventListener("click",select);
-  return {play,show(s){stop();const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;canvas.removeEventListener("click",select);}};
+  return {play,replay,show(s){stop();const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;canvas.removeEventListener("click",select);}};
  }
- root.FIFOSPitch={frame,mount,colors,eventPath,createScene,sample};
+ root.FIFOSPitch={frame,mount,colors,eventPath,createScene,sample,replaySession,replayScene};
 })(globalThis);
