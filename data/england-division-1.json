@@ -13031,6 +13031,351 @@
             "physical": 53
           },
           "nameKo": "에밀 린달"
+        },
+        {
+          "id": "ENG1-L-19",
+          "name": "Mikkel Thorsen",
+          "nameKo": "미켈 토르센",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 12,
+          "overall": 65,
+          "stats": {
+            "diving": 65,
+            "handling": 63,
+            "kicking": 61,
+            "reflexes": 67,
+            "positioning": 65
+          },
+          "nationality": "Denmark"
+        },
+        {
+          "id": "ENG1-L-20",
+          "name": "Chinedu Eze",
+          "nameKo": "치네두 에제",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 64,
+          "stats": {
+            "pace": 61,
+            "shooting": 37,
+            "passing": 55,
+            "dribbling": 52,
+            "defending": 68,
+            "physical": 71
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-L-21",
+          "name": "Felix Hartmann",
+          "nameKo": "펠릭스 하르트만",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 64,
+          "stats": {
+            "pace": 70,
+            "shooting": 50,
+            "passing": 62,
+            "dribbling": 65,
+            "defending": 64,
+            "physical": 63
+          },
+          "nationality": "Germany"
+        },
+        {
+          "id": "ENG1-L-22",
+          "name": "Karim Bouzid",
+          "nameKo": "카림 부지드",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 64,
+          "stats": {
+            "pace": 69,
+            "shooting": 47,
+            "passing": 61,
+            "dribbling": 64,
+            "defending": 66,
+            "physical": 64
+          },
+          "nationality": "Algeria"
+        },
+        {
+          "id": "ENG1-L-23",
+          "name": "Ivan Juric",
+          "nameKo": "이반 유리치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 65,
+          "stats": {
+            "pace": 58,
+            "shooting": 51,
+            "passing": 65,
+            "dribbling": 60,
+            "defending": 69,
+            "physical": 67
+          },
+          "nationality": "Croatia"
+        },
+        {
+          "id": "ENG1-L-24",
+          "name": "Oliver Whitmore",
+          "nameKo": "올리버 휘트모어",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 64,
+          "stats": {
+            "pace": 64,
+            "shooting": 60,
+            "passing": 67,
+            "dribbling": 66,
+            "defending": 59,
+            "physical": 62
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-L-25",
+          "name": "Joao Vinicius",
+          "nameKo": "주앙 비니시우스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 20,
+          "shirtNumber": 25,
+          "overall": 66,
+          "stats": {
+            "pace": 70,
+            "shooting": 65,
+            "passing": 66,
+            "dribbling": 70,
+            "defending": 38,
+            "physical": 53
+          },
+          "nationality": "Brazil"
+        },
+        {
+          "id": "ENG1-L-26",
+          "name": "Ibrahima Faye",
+          "nameKo": "이브라히마 파예",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 67,
+          "stats": {
+            "pace": 70,
+            "shooting": 70,
+            "passing": 52,
+            "dribbling": 65,
+            "defending": 33,
+            "physical": 69
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG1-L-27",
+          "name": "Mateo Soler",
+          "nameKo": "마테오 솔레르",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/L-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 21,
+          "shirtNumber": 27,
+          "overall": 66,
+          "stats": {
+            "pace": 71,
+            "shooting": 64,
+            "passing": 62,
+            "dribbling": 70,
+            "defending": 38,
+            "physical": 56
+          },
+          "nationality": "Spain"
         }
       ],
       "formation": "4-3-3",
@@ -13048,9 +13393,9 @@
         "ENG1-L-07"
       ],
       "strength": {
-        "rating": 67.7,
+        "rating": 68,
         "startingXI": 69.2,
-        "bench": 61.6,
+        "bench": 63.5,
         "attack": 69,
         "midfield": 70.7,
         "defence": 67.8,

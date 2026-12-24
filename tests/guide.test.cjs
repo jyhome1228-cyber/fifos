@@ -34,13 +34,17 @@ setTimeout(()=>{
   assert.equal(kSheet.toString('ascii',0,4),'RIFF');assert.equal(kSheet.toString('ascii',8,12),'WEBP');assert.equal(kSheet.readUInt32LE(4)+8,kSheet.length);assert.ok(kSheet[20]&0x10);
   assert.equal(require('node:crypto').createHash('sha256').update(kSheet).digest('hex'),'16f1db932bad649886fa4d394cfdef974400f0f0ed375fad25155ec3313cacb5');
   for(let i=19;i<=27;i++)assert.deepEqual(audit.clips['ENG1-K-'+i],[0,0,418,0,418,418,0,418]);
+  const lSheet=fs.readFileSync(path.join(root,'public/assets/players/L-03.webp'));
+  assert.equal(lSheet.toString('ascii',0,4),'RIFF');assert.equal(lSheet.toString('ascii',8,12),'WEBP');assert.equal(lSheet.readUInt32LE(4)+8,lSheet.length);assert.ok(lSheet[20]&0x10);
+  assert.equal(require('node:crypto').createHash('sha256').update(lSheet).digest('hex'),'72496c6b47a29b18b722a278a2754d72a6c9631d198b60348e531e1e37640051');
+  for(let i=19;i<=27;i++)assert.deepEqual(audit.clips['ENG1-L-'+i],[0,0,418,0,418,418,0,418]);
   assert.ok(fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('mask-composite:intersect'));
   assert.equal(count('club-grid','class="club-card"'),clubTotal);
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
   run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
   for(const d of data)for(const t of d.teams){
     if(!t.players.length){run('renderClub('+JSON.stringify(t.id)+')');assert.ok(get('app').innerHTML.includes('선수단 제작 예정'),t.id);assert.equal(count('app','class="player-card"'),0,t.id);continue;}
-    assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,['ENG1-A','ENG1-B','ENG1-C','ENG1-D','ENG1-E','ENG1-F','ENG1-G','ENG1-H','ENG1-I','ENG1-J','ENG1-K'].includes(t.id)?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
+    assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,['ENG1-A','ENG1-B','ENG1-C','ENG1-D','ENG1-E','ENG1-F','ENG1-G','ENG1-H','ENG1-I','ENG1-J','ENG1-K','ENG1-L'].includes(t.id)?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
     for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
     run('renderClub('+JSON.stringify(t.id)+')');
     assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),t.players.length,t.id);assert.equal(count('app','--seam-top:'),t.players.length+11,t.id);
