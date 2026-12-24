@@ -823,8 +823,7 @@
             "defending": 61,
             "physical": 68
           },
-          "nameKo": "펠리페 케이로스",
-          "nationality": "Portugal"
+          "nameKo": "펠리페 케이로스"
         },
         {
           "id": "ENG1-A-19",
@@ -5264,6 +5263,352 @@
             "physical": 59
           },
           "nameKo": "가브리엘 팔카오"
+        },
+        {
+          "id": "ENG1-E-19",
+          "name": "Albie Norcross",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 23,
+          "shirtNumber": 12,
+          "overall": 62,
+          "stats": {
+            "diving": 64,
+            "handling": 61,
+            "kicking": 58,
+            "reflexes": 66,
+            "positioning": 62
+          },
+          "nameKo": "앨비 노크로스",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-E-20",
+          "name": "Armand Nguemo",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 25,
+          "shirtNumber": 20,
+          "overall": 66,
+          "stats": {
+            "pace": 64,
+            "shooting": 44,
+            "passing": 62,
+            "dribbling": 59,
+            "defending": 73,
+            "physical": 76
+          },
+          "nameKo": "아르망 응게모",
+          "nationality": "Cameroon"
+        },
+        {
+          "id": "ENG1-E-21",
+          "name": "Emil Hald",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 21,
+          "shirtNumber": 21,
+          "overall": 64,
+          "stats": {
+            "pace": 74,
+            "shooting": 51,
+            "passing": 63,
+            "dribbling": 66,
+            "defending": 66,
+            "physical": 65
+          },
+          "nameKo": "에밀 할드",
+          "nationality": "Denmark"
+        },
+        {
+          "id": "ENG1-E-22",
+          "name": "Ilyas Benomar",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 65,
+          "stats": {
+            "pace": 74,
+            "shooting": 53,
+            "passing": 65,
+            "dribbling": 68,
+            "defending": 67,
+            "physical": 65
+          },
+          "nameKo": "일리아스 베노마르",
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG1-E-23",
+          "name": "Owain Penrose",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 66,
+          "stats": {
+            "pace": 62,
+            "shooting": 58,
+            "passing": 70,
+            "dribbling": 63,
+            "defending": 72,
+            "physical": 73
+          },
+          "nameKo": "오웨인 펜로즈",
+          "nationality": "Wales"
+        },
+        {
+          "id": "ENG1-E-24",
+          "name": "Emeka Onuora",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CAM",
+            "CDM"
+          ],
+          "age": 22,
+          "shirtNumber": 24,
+          "overall": 67,
+          "stats": {
+            "pace": 68,
+            "shooting": 64,
+            "passing": 73,
+            "dribbling": 73,
+            "defending": 59,
+            "physical": 68
+          },
+          "nameKo": "에메카 오누오라",
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-E-25",
+          "name": "Freddie Ashford",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 19,
+          "shirtNumber": 25,
+          "overall": 61,
+          "stats": {
+            "pace": 70,
+            "shooting": 61,
+            "passing": 67,
+            "dribbling": 71,
+            "defending": 39,
+            "physical": 56
+          },
+          "nameKo": "프레디 애슈퍼드",
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-E-26",
+          "name": "Marek Zawadzki",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM",
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 66,
+          "stats": {
+            "pace": 71,
+            "shooting": 72,
+            "passing": 62,
+            "dribbling": 67,
+            "defending": 42,
+            "physical": 70
+          },
+          "nameKo": "마레크 자바츠키",
+          "nationality": "Poland"
+        },
+        {
+          "id": "ENG1-E-27",
+          "name": "Jhon Cardenas",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/E-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 20,
+          "shirtNumber": 27,
+          "overall": 64,
+          "stats": {
+            "pace": 78,
+            "shooting": 62,
+            "passing": 63,
+            "dribbling": 70,
+            "defending": 40,
+            "physical": 60
+          },
+          "nameKo": "혼 카르데나스",
+          "nationality": "Colombia"
         }
       ],
       "formation": "4-3-3",
@@ -5283,7 +5628,7 @@
       "strength": {
         "rating": 67.5,
         "startingXI": 68.5,
-        "bench": 63.3,
+        "bench": 64,
         "attack": 68,
         "midfield": 70,
         "defence": 67.8,
@@ -8597,8 +8942,7 @@
             "defending": 73,
             "physical": 74
           },
-          "nameKo": "최민석",
-          "nationality": "South Korea"
+          "nameKo": "최민석"
         },
         {
           "id": "ENG1-J-06",
@@ -13590,8 +13934,7 @@
             "defending": 58,
             "physical": 65
           },
-          "nameKo": "캐머런 리들리",
-          "nationality": "England"
+          "nameKo": "캐머런 리들리"
         },
         {
           "id": "ENG1-P-17",
