@@ -48,6 +48,17 @@
   validate(team,plan);const p=team.players.find(x=>x.id===id);if(!p)throw Error("출전 가능한 선수를 선택하세요.");if(typeof target!=="string")throw Error("배치할 위치를 선택하세요.");
   const from=plan.ids.indexOf(id),benchIndex=plan.bench.indexOf(id);
   if(/^start:\d+$/.test(target))return assign(team,plan,Number(target.slice(6)),id);
+  // A starter leaving the XI must have a compatible replacement; the selected
+  // player moves to the intended group rather than being silently swapped back.
+  const demotion=/^(reserve|bench):replace:(.+)$/.exec(target);
+  if(demotion){
+   if(from<0)throw Error("선발 선수만 교체할 수 있습니다.");
+   const [,group,replacement]=demotion,sub=team.players.find(x=>x.id===replacement),position=slots(plan.formation)[from].position;
+   if(!sub||plan.ids.includes(replacement)||!fit(sub,position))throw Error("해당 포지션에 들어갈 수 있는 교체 선수를 선택하세요.");
+   const ids=[...plan.ids],bench=plan.bench.filter(x=>x!==replacement);ids[from]=replacement;
+   if(group==="bench"){if(bench.length>=BENCH)throw Error("후보 명단이 가득 찼습니다.");bench.push(id);}
+   return validate(team,{...plan,ids,bench});
+  }
   if(target==="reserve"){if(benchIndex<0)throw Error("후보 선수만 예비로 이동할 수 있습니다.");return toggleBench(team,plan,id);}
   if(target==="bench:add"){if(benchIndex>=0||from>=0)throw Error("예비 선수만 후보에 추가할 수 있습니다.");return toggleBench(team,plan,id);}
   if(target.startsWith("bench:")){
@@ -67,7 +78,28 @@
   if(bi>=0)out.push({value:"reserve",kind:"reserve"});
   return out;
  }
+ // Group-specific choices power the three roster buttons and list every legal
+ // target, sorted by role fit rather than choosing a player behind the user's back.
+ function groupOptions(team,plan,id,group){
+  validate(team,plan);const p=team.players.find(x=>x.id===id);if(!p)return [];
+  const from=plan.ids.indexOf(id),bi=plan.bench.indexOf(id),current=from>=0?"start":bi>=0?"bench":"reserve";
+  if(current===group)return [];
+  const routes=destinations(team,plan,id);
+  if(group==="start")return routes.filter(d=>d.kind==="start").sort((a,b)=>b.fit-a.fit||a.player.overall-b.player.overall||a.value.localeCompare(b.value));
+  if(group==="bench"){
+   const direct=routes.find(d=>d.kind==="add");if(direct)return [direct];
+   const swap=routes.filter(d=>d.kind==="bench").sort((a,b)=>Number(b.player.position===p.position)-Number(a.player.position===p.position)||a.player.overall-b.player.overall);
+   if(from>=0&&plan.bench.length<BENCH){const position=slots(plan.formation)[from].position;
+    return [...team.players.filter(x=>!plan.ids.includes(x.id)&&!plan.bench.includes(x.id)&&fit(x,position)>0).map(x=>({value:"bench:replace:"+x.id,kind:"replace",position,player:x,fit:fit(x,position)})).sort((a,b)=>b.fit-a.fit||b.player.overall-a.player.overall),...swap];}
+   return swap;
+  }
+  if(group==="reserve"){
+   if(bi>=0)return [{value:"reserve",kind:"reserve"}];
+   if(from>=0){const position=slots(plan.formation)[from].position;return team.players.filter(x=>!plan.ids.includes(x.id)&&fit(x,position)>0).map(x=>({value:"reserve:replace:"+x.id,kind:"replace",position,player:x,fit:fit(x,position)})).sort((a,b)=>b.fit-a.fit||b.player.overall-a.player.overall);}
+  }
+  return [];
+ }
  function metrics(team,plan){validate(team,plan);const ss=slots(plan.formation),players=plan.ids.map(id=>team.players.find(p=>p.id===id));return {raw:Math.round(players.reduce((s,p)=>s+ovr(p),0)/11*10)/10,effective:Math.round(players.reduce((s,p,i)=>s+ovr(p)*fit(p,ss[i].position),0)/11*10)/10,poor:players.filter((p,i)=>fit(p,ss[i].position)<.9).length};}
  function apply(team,plan){validate(team,plan);const ss=slots(plan.formation),mapped=new Map(plan.ids.map((id,i)=>[id,{position:ss[i].position,tacticalRole:roleAt(plan,i)}]));return {...team,formation:plan.formation,startingXI:[...plan.ids],matchBench:[...plan.bench],players:team.players.map(p=>{if(!mapped.has(p.id))return p;const {position,tacticalRole}=mapped.get(p.id),factor=fit(p,position);return {...p,naturalPosition:p.position,position,tacticalRole,positionFit:factor,overall:Math.max(1,Math.round(ovr(p)*factor)),stats:Object.fromEntries(Object.entries(p.stats||{}).map(([k,v])=>[k,Number.isFinite(v)?Math.max(1,Math.round(v*factor)):v]))};})};}
- root.FIFOSLineup={F,BENCH,ROLES,roleOptions,roleAt,setRole,slots,fit,fitLabel,defaultPlan,auto,assign,toggleBench,move,destinations,validate,metrics,apply};
+ root.FIFOSLineup={F,BENCH,ROLES,roleOptions,roleAt,setRole,slots,fit,fitLabel,defaultPlan,auto,assign,toggleBench,move,destinations,groupOptions,validate,metrics,apply};
 })(globalThis);
