@@ -264,7 +264,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "1997-01-25"
         },
         {
           "id": "ENG3-A-02",
@@ -303,7 +304,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "1999-06-22"
         },
         {
           "id": "ENG3-A-03",
@@ -342,7 +344,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "2001-11-27"
         },
         {
           "id": "ENG3-A-04",
@@ -381,7 +384,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "2003-08-08"
         },
         {
           "id": "ENG3-A-05",
@@ -421,7 +425,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "1998-09-17"
         },
         {
           "id": "ENG3-A-06",
@@ -461,7 +466,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "2002-06-18"
         },
         {
           "id": "ENG3-A-07",
@@ -501,7 +507,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "2004-03-11"
         },
         {
           "id": "ENG3-A-08",
@@ -540,7 +547,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "2000-04-08"
         },
         {
           "id": "ENG3-A-09",
@@ -580,12 +588,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f7b315ce77bc"
-          }
+          },
+          "birthDate": "2003-01-25"
         },
         {
           "id": "ENG3-A-10",
-          "name": "Kacper Wierzbicki",
-          "nameKo": "카츠페르 비에주비츠키",
+          "name": "Kacper Wierzbowski",
+          "nameKo": "카츠페르 비에주보프스키",
           "nationality": "Poland",
           "squad": 2,
           "role": "GK",
@@ -616,7 +625,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2002-07-19"
         },
         {
           "id": "ENG3-A-11",
@@ -655,7 +665,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2000-02-26"
         },
         {
           "id": "ENG3-A-12",
@@ -694,7 +705,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2003-01-01"
         },
         {
           "id": "ENG3-A-13",
@@ -733,7 +745,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2005-12-08"
         },
         {
           "id": "ENG3-A-14",
@@ -773,7 +786,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2001-07-15"
         },
         {
           "id": "ENG3-A-15",
@@ -813,7 +827,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2004-06-02"
         },
         {
           "id": "ENG3-A-16",
@@ -852,7 +867,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2006-09-17"
         },
         {
           "id": "ENG3-A-17",
@@ -891,7 +907,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2002-04-08"
         },
         {
           "id": "ENG3-A-18",
@@ -931,7 +948,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "0cf8765a44d5"
-          }
+          },
+          "birthDate": "2004-11-19"
         },
         {
           "id": "ENG3-A-19",
@@ -967,7 +985,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "2003-10-18"
         },
         {
           "id": "ENG3-A-20",
@@ -1006,7 +1025,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "2001-10-22"
         },
         {
           "id": "ENG3-A-21",
@@ -1045,7 +1065,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "2004-03-23"
         },
         {
           "id": "ENG3-A-22",
@@ -1084,13 +1105,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "2003-08-04"
         },
         {
           "id": "ENG3-A-23",
           "name": "Václav Konečný",
           "nameKo": "바츨라프 코네치니",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 3,
           "role": "OUTFIELD",
           "position": "CDM",
@@ -1124,7 +1146,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "1999-01-13"
         },
         {
           "id": "ENG3-A-24",
@@ -1164,7 +1187,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "2002-06-14"
         },
         {
           "id": "ENG3-A-25",
@@ -1204,7 +1228,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "2005-11-15"
         },
         {
           "id": "ENG3-A-26",
@@ -1243,7 +1268,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "2001-08-04"
         },
         {
           "id": "ENG3-A-27",
@@ -1283,7 +1309,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6c144d52842"
-          }
+          },
+          "birthDate": "2003-01-01"
         }
       ],
       "startingXI": [
@@ -1449,7 +1476,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "1996-04-24"
         },
         {
           "id": "ENG3-B-02",
@@ -1488,7 +1516,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "1999-07-11"
         },
         {
           "id": "ENG3-B-03",
@@ -1527,7 +1556,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "2001-02-06"
         },
         {
           "id": "ENG3-B-04",
@@ -1566,7 +1596,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "2003-05-09"
         },
         {
           "id": "ENG3-B-05",
@@ -1606,7 +1637,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "1998-04-28"
         },
         {
           "id": "ENG3-B-06",
@@ -1646,7 +1678,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "2002-11-19"
         },
         {
           "id": "ENG3-B-07",
@@ -1686,7 +1719,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "2004-06-14"
         },
         {
           "id": "ENG3-B-08",
@@ -1725,7 +1759,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "1999-09-21"
         },
         {
           "id": "ENG3-B-09",
@@ -1765,7 +1800,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "81237190f1ed"
-          }
+          },
+          "birthDate": "2003-12-12"
         },
         {
           "id": "ENG3-B-10",
@@ -1801,7 +1837,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2002-06-06"
         },
         {
           "id": "ENG3-B-11",
@@ -1840,12 +1877,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2000-03-23"
         },
         {
           "id": "ENG3-B-12",
-          "name": "Gethin Pritchard",
-          "nameKo": "게틴 프리처드",
+          "name": "Gethin Penrose",
+          "nameKo": "게틴 펜로즈",
           "nationality": "Wales",
           "squad": 2,
           "role": "OUTFIELD",
@@ -1879,7 +1917,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2003-04-16"
         },
         {
           "id": "ENG3-B-13",
@@ -1918,7 +1957,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2005-05-05"
         },
         {
           "id": "ENG3-B-14",
@@ -1958,7 +1998,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2001-10-26"
         },
         {
           "id": "ENG3-B-15",
@@ -1998,7 +2039,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2004-07-07"
         },
         {
           "id": "ENG3-B-16",
@@ -2037,7 +2079,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2006-04-24"
         },
         {
           "id": "ENG3-B-17",
@@ -2076,7 +2119,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2002-05-05"
         },
         {
           "id": "ENG3-B-18",
@@ -2116,13 +2160,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c10ab46c8c14"
-          }
+          },
+          "birthDate": "2004-10-14"
         },
         {
           "id": "ENG3-B-19",
           "name": "Ondřej Březina",
           "nameKo": "온드르제이 브르제지나",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 3,
           "role": "GK",
           "position": "GK",
@@ -2152,7 +2197,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "2003-03-19"
         },
         {
           "id": "ENG3-B-20",
@@ -2191,7 +2237,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "2001-11-03"
         },
         {
           "id": "ENG3-B-21",
@@ -2230,7 +2277,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "2004-02-10"
         },
         {
           "id": "ENG3-B-22",
@@ -2269,7 +2317,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "2003-09-21"
         },
         {
           "id": "ENG3-B-23",
@@ -2309,7 +2358,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "1999-12-04"
         },
         {
           "id": "ENG3-B-24",
@@ -2349,7 +2399,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "2002-03-07"
         },
         {
           "id": "ENG3-B-25",
@@ -2389,7 +2440,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "2005-02-02"
         },
         {
           "id": "ENG3-B-26",
@@ -2428,7 +2480,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "2001-01-13"
         },
         {
           "id": "ENG3-B-27",
@@ -2468,7 +2521,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "7521ceca9782"
-          }
+          },
+          "birthDate": "2003-12-16"
         }
       ],
       "startingXI": [
@@ -2639,7 +2693,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "1997-03-19"
         },
         {
           "id": "ENG3-C-02",
@@ -2678,7 +2733,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "1999-12-12"
         },
         {
           "id": "ENG3-C-03",
@@ -2717,7 +2773,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "2001-05-21"
         },
         {
           "id": "ENG3-C-04",
@@ -2756,7 +2813,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "2004-10-02"
         },
         {
           "id": "ENG3-C-05",
@@ -2796,7 +2854,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "1998-03-23"
         },
         {
           "id": "ENG3-C-06",
@@ -2836,7 +2895,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "2002-08-12"
         },
         {
           "id": "ENG3-C-07",
@@ -2876,7 +2936,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "2005-01-05"
         },
         {
           "id": "ENG3-C-08",
@@ -2915,7 +2976,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "2000-02-26"
         },
         {
           "id": "ENG3-C-09",
@@ -2955,7 +3017,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e72148d3c454"
-          }
+          },
+          "birthDate": "2003-07-27"
         },
         {
           "id": "ENG3-C-10",
@@ -2991,7 +3054,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2002-09-17"
         },
         {
           "id": "ENG3-C-11",
@@ -3030,7 +3094,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2000-12-20"
         },
         {
           "id": "ENG3-C-12",
@@ -3069,7 +3134,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2003-11-15"
         },
         {
           "id": "ENG3-C-13",
@@ -3108,7 +3174,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2005-10-22"
         },
         {
           "id": "ENG3-C-14",
@@ -3148,7 +3215,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2001-05-21"
         },
         {
           "id": "ENG3-C-15",
@@ -3188,7 +3256,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2004-04-16"
         },
         {
           "id": "ENG3-C-16",
@@ -3227,7 +3296,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2006-11-03"
         },
         {
           "id": "ENG3-C-17",
@@ -3266,7 +3336,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2002-06-18"
         },
         {
           "id": "ENG3-C-18",
@@ -3306,7 +3377,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3e9e14bc4e94"
-          }
+          },
+          "birthDate": "2004-01-09"
         },
         {
           "id": "ENG3-C-19",
@@ -3342,7 +3414,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "2003-12-12"
         },
         {
           "id": "ENG3-C-20",
@@ -3381,7 +3454,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "2001-08-20"
         },
         {
           "id": "ENG3-C-21",
@@ -3420,7 +3494,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "2004-09-21"
         },
         {
           "id": "ENG3-C-22",
@@ -3459,13 +3534,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "2003-06-10"
         },
         {
           "id": "ENG3-C-23",
           "name": "Petr Křížek",
           "nameKo": "페트르 크르지제크",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 3,
           "role": "OUTFIELD",
           "position": "CDM",
@@ -3499,7 +3575,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "1999-11-15"
         },
         {
           "id": "ENG3-C-24",
@@ -3539,7 +3616,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "2002-04-12"
         },
         {
           "id": "ENG3-C-25",
@@ -3579,7 +3657,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "2005-05-09"
         },
         {
           "id": "ENG3-C-26",
@@ -3618,7 +3697,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "2001-06-14"
         },
         {
           "id": "ENG3-C-27",
@@ -3658,7 +3738,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "67682624719f"
-          }
+          },
+          "birthDate": "2003-03-19"
         }
       ],
       "startingXI": [
@@ -3824,7 +3905,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "1996-02-02"
         },
         {
           "id": "ENG3-D-02",
@@ -3863,7 +3945,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "1999-01-21"
         },
         {
           "id": "ENG3-D-03",
@@ -3902,7 +3985,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "2001-08-12"
         },
         {
           "id": "ENG3-D-04",
@@ -3941,7 +4025,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "2004-11-23"
         },
         {
           "id": "ENG3-D-05",
@@ -3981,7 +4066,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "1998-10-22"
         },
         {
           "id": "ENG3-D-06",
@@ -4021,7 +4107,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "2002-05-09"
         },
         {
           "id": "ENG3-D-07",
@@ -4061,7 +4148,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "2005-12-12"
         },
         {
           "id": "ENG3-D-08",
@@ -4100,7 +4188,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "2000-07-27"
         },
         {
           "id": "ENG3-D-09",
@@ -4140,7 +4229,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "54993cdc23bc"
-          }
+          },
+          "birthDate": "2003-10-22"
         },
         {
           "id": "ENG3-D-10",
@@ -4176,7 +4266,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2002-12-08"
         },
         {
           "id": "ENG3-D-11",
@@ -4215,7 +4306,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2000-01-17"
         },
         {
           "id": "ENG3-D-12",
@@ -4254,7 +4346,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2003-06-10"
         },
         {
           "id": "ENG3-D-13",
@@ -4293,7 +4386,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2005-11-23"
         },
         {
           "id": "ENG3-D-14",
@@ -4333,7 +4427,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2001-04-28"
         },
         {
           "id": "ENG3-D-15",
@@ -4373,7 +4468,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2004-09-09"
         },
         {
           "id": "ENG3-D-16",
@@ -4412,7 +4508,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2006-10-10"
         },
         {
           "id": "ENG3-D-17",
@@ -4451,7 +4548,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2002-11-19"
         },
         {
           "id": "ENG3-D-18",
@@ -4491,7 +4589,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d6e9348b9a69"
-          }
+          },
+          "birthDate": "2004-04-20"
         },
         {
           "id": "ENG3-D-19",
@@ -4527,7 +4626,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "2003-01-01"
         },
         {
           "id": "ENG3-D-20",
@@ -4566,7 +4666,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "2001-05-25"
         },
         {
           "id": "ENG3-D-21",
@@ -4605,7 +4706,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "2004-04-24"
         },
         {
           "id": "ENG3-D-22",
@@ -4644,7 +4746,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "2003-11-19"
         },
         {
           "id": "ENG3-D-23",
@@ -4684,7 +4787,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "1999-06-14"
         },
         {
           "id": "ENG3-D-24",
@@ -4724,7 +4828,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "2002-01-13"
         },
         {
           "id": "ENG3-D-25",
@@ -4764,7 +4869,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "2005-12-16"
         },
         {
           "id": "ENG3-D-26",
@@ -4803,7 +4909,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "2001-11-23"
         },
         {
           "id": "ENG3-D-27",
@@ -4843,7 +4950,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "34579e7774ae"
-          }
+          },
+          "birthDate": "2003-06-18"
         }
       ],
       "startingXI": [
@@ -5014,12 +5122,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "1996-05-01"
         },
         {
           "id": "ENG3-E-02",
-          "name": "Mamadou Sarré",
-          "nameKo": "마마두 사레",
+          "name": "Mamadou Sarr Diène",
+          "nameKo": "마마두 사르 디엔",
           "nationality": "Senegal",
           "squad": 1,
           "role": "OUTFIELD",
@@ -5053,7 +5162,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "2000-02-06"
         },
         {
           "id": "ENG3-E-03",
@@ -5092,7 +5202,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "2003-11-23"
         },
         {
           "id": "ENG3-E-04",
@@ -5131,7 +5242,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "2002-08-08"
         },
         {
           "id": "ENG3-E-05",
@@ -5171,7 +5283,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "1998-01-05"
         },
         {
           "id": "ENG3-E-06",
@@ -5211,7 +5324,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "2001-06-14"
         },
         {
           "id": "ENG3-E-07",
@@ -5251,7 +5365,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "2004-11-19"
         },
         {
           "id": "ENG3-E-08",
@@ -5290,7 +5405,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "1999-04-08"
         },
         {
           "id": "ENG3-E-09",
@@ -5330,7 +5446,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "cc3e97b258ab"
-          }
+          },
+          "birthDate": "2003-05-25"
         },
         {
           "id": "ENG3-E-10",
@@ -5366,7 +5483,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "2002-11-03"
         },
         {
           "id": "ENG3-E-11",
@@ -5405,7 +5523,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "1997-02-10"
         },
         {
           "id": "ENG3-E-12",
@@ -5444,7 +5563,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "2001-05-09"
         },
         {
           "id": "ENG3-E-13",
@@ -5483,7 +5603,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "2005-04-04"
         },
         {
           "id": "ENG3-E-14",
@@ -5523,7 +5644,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "2000-07-19"
         },
         {
           "id": "ENG3-E-15",
@@ -5563,7 +5685,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "2004-02-14"
         },
         {
           "id": "ENG3-E-16",
@@ -5602,7 +5725,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "2002-09-17"
         },
         {
           "id": "ENG3-E-17",
@@ -5641,7 +5765,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "1998-08-20"
         },
         {
           "id": "ENG3-E-18",
@@ -5681,7 +5806,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "dd64db199d49"
-          }
+          },
+          "birthDate": "2006-03-03"
         },
         {
           "id": "ENG3-E-19",
@@ -5717,7 +5843,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2006-02-26"
         },
         {
           "id": "ENG3-E-20",
@@ -5756,7 +5883,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2004-06-22"
         },
         {
           "id": "ENG3-E-21",
@@ -5795,7 +5923,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2003-03-03"
         },
         {
           "id": "ENG3-E-22",
@@ -5834,7 +5963,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2001-12-12"
         },
         {
           "id": "ENG3-E-23",
@@ -5874,7 +6004,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2002-05-21"
         },
         {
           "id": "ENG3-E-24",
@@ -5914,7 +6045,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2005-10-22"
         },
         {
           "id": "ENG3-E-25",
@@ -5954,7 +6086,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2003-07-07"
         },
         {
           "id": "ENG3-E-26",
@@ -5993,7 +6126,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2002-04-20"
         },
         {
           "id": "ENG3-E-27",
@@ -6033,7 +6167,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "36ebc62a999a"
-          }
+          },
+          "birthDate": "2007-05-01"
         }
       ],
       "startingXI": [
@@ -6204,7 +6339,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "1995-08-24"
         },
         {
           "id": "ENG3-F-02",
@@ -6243,7 +6379,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "1999-07-03"
         },
         {
           "id": "ENG3-F-03",
@@ -6282,7 +6419,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "2001-10-14"
         },
         {
           "id": "ENG3-F-04",
@@ -6321,7 +6459,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "2002-09-13"
         },
         {
           "id": "ENG3-F-05",
@@ -6361,7 +6500,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "1998-08-28"
         },
         {
           "id": "ENG3-F-06",
@@ -6401,7 +6541,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "2001-03-15"
         },
         {
           "id": "ENG3-F-07",
@@ -6441,13 +6582,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "2004-02-02"
         },
         {
           "id": "ENG3-F-08",
           "name": "Jakub Sýkora",
           "nameKo": "야쿠프 시코라",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 1,
           "role": "OUTFIELD",
           "position": "ST",
@@ -6480,7 +6622,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "2000-01-13"
         },
         {
           "id": "ENG3-F-09",
@@ -6520,7 +6663,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "8a6b1b80ea45"
-          }
+          },
+          "birthDate": "2003-12-12"
         },
         {
           "id": "ENG3-F-10",
@@ -6556,7 +6700,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "2001-02-06"
         },
         {
           "id": "ENG3-F-11",
@@ -6595,7 +6740,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "1997-03-07"
         },
         {
           "id": "ENG3-F-12",
@@ -6634,7 +6780,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "2002-04-12"
         },
         {
           "id": "ENG3-F-13",
@@ -6673,7 +6820,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "2004-05-21"
         },
         {
           "id": "ENG3-F-14",
@@ -6713,7 +6861,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "1999-02-06"
         },
         {
           "id": "ENG3-F-15",
@@ -6753,7 +6902,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "2003-07-19"
         },
         {
           "id": "ENG3-F-16",
@@ -6792,7 +6942,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "2005-04-24"
         },
         {
           "id": "ENG3-F-17",
@@ -6831,7 +6982,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "1998-09-25"
         },
         {
           "id": "ENG3-F-18",
@@ -6871,7 +7023,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2eeb44f728cd"
-          }
+          },
+          "birthDate": "2006-02-10"
         },
         {
           "id": "ENG3-F-19",
@@ -6907,7 +7060,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2006-03-03"
         },
         {
           "id": "ENG3-F-20",
@@ -6946,7 +7100,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2003-03-15"
         },
         {
           "id": "ENG3-F-21",
@@ -6985,7 +7140,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2005-06-18"
         },
         {
           "id": "ENG3-F-22",
@@ -7024,7 +7180,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2002-09-05"
         },
         {
           "id": "ENG3-F-23",
@@ -7064,7 +7221,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2001-08-16"
         },
         {
           "id": "ENG3-F-24",
@@ -7104,7 +7262,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2004-11-15"
         },
         {
           "id": "ENG3-F-25",
@@ -7144,7 +7303,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2003-06-26"
         },
         {
           "id": "ENG3-F-26",
@@ -7183,7 +7343,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2002-09-05"
         },
         {
           "id": "ENG3-F-27",
@@ -7223,7 +7384,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "66b79c99b79a"
-          }
+          },
+          "birthDate": "2007-04-16"
         }
       ],
       "startingXI": [
@@ -7394,7 +7556,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "1997-07-19"
         },
         {
           "id": "ENG3-G-02",
@@ -7433,7 +7596,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "1998-08-20"
         },
         {
           "id": "ENG3-G-03",
@@ -7472,7 +7636,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "2003-05-09"
         },
         {
           "id": "ENG3-G-04",
@@ -7511,7 +7676,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "2002-10-14"
         },
         {
           "id": "ENG3-G-05",
@@ -7551,7 +7717,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "1999-11-19"
         },
         {
           "id": "ENG3-G-06",
@@ -7591,7 +7758,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "2002-08-28"
         },
         {
           "id": "ENG3-G-07",
@@ -7631,7 +7799,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "2004-09-25"
         },
         {
           "id": "ENG3-G-08",
@@ -7670,7 +7839,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "2000-10-02"
         },
         {
           "id": "ENG3-G-09",
@@ -7710,7 +7880,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "acc54e8db86e"
-          }
+          },
+          "birthDate": "2003-03-07"
         },
         {
           "id": "ENG3-G-10",
@@ -7746,7 +7917,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "2002-01-25"
         },
         {
           "id": "ENG3-G-11",
@@ -7785,12 +7957,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "1997-04-20"
         },
         {
           "id": "ENG3-G-12",
-          "name": "Daan Vermeer",
-          "nameKo": "단 페르메이르",
+          "name": "Daan Vermeeren",
+          "nameKo": "단 페르메이런",
           "nationality": "Netherlands",
           "squad": 2,
           "role": "OUTFIELD",
@@ -7824,7 +7997,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "2002-11-23"
         },
         {
           "id": "ENG3-G-13",
@@ -7863,12 +8037,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "2005-10-10"
         },
         {
           "id": "ENG3-G-14",
-          "name": "Jules Vandenberghe",
-          "nameKo": "쥘 반덴베르헤",
+          "name": "Jules Vandenberg",
+          "nameKo": "쥘 반덴베르흐",
           "nationality": "Belgium",
           "squad": 2,
           "role": "OUTFIELD",
@@ -7903,7 +8078,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "2000-05-09"
         },
         {
           "id": "ENG3-G-15",
@@ -7943,7 +8119,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "2003-04-16"
         },
         {
           "id": "ENG3-G-16",
@@ -7982,7 +8159,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "2004-11-03"
         },
         {
           "id": "ENG3-G-17",
@@ -8021,7 +8199,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "1998-06-06"
         },
         {
           "id": "ENG3-G-18",
@@ -8061,7 +8240,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "fba1fc7970f2"
-          }
+          },
+          "birthDate": "2006-01-01"
         },
         {
           "id": "ENG3-G-19",
@@ -8097,7 +8277,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2005-08-12"
         },
         {
           "id": "ENG3-G-20",
@@ -8136,7 +8317,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2003-08-24"
         },
         {
           "id": "ENG3-G-21",
@@ -8175,7 +8357,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2004-05-21"
         },
         {
           "id": "ENG3-G-22",
@@ -8214,7 +8397,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2001-02-02"
         },
         {
           "id": "ENG3-G-23",
@@ -8254,7 +8438,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2002-03-19"
         },
         {
           "id": "ENG3-G-24",
@@ -8294,7 +8479,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2005-08-24"
         },
         {
           "id": "ENG3-G-25",
@@ -8334,13 +8520,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2003-01-25"
         },
         {
           "id": "ENG3-G-26",
           "name": "Vojtěch Doležal",
           "nameKo": "보이테흐 돌레잘",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 3,
           "role": "OUTFIELD",
           "position": "ST",
@@ -8373,7 +8560,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2001-02-26"
         },
         {
           "id": "ENG3-G-27",
@@ -8413,7 +8601,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "b7f1a5213a2a"
-          }
+          },
+          "birthDate": "2007-07-07"
         }
       ],
       "startingXI": [
@@ -8579,7 +8768,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "1996-10-10"
         },
         {
           "id": "ENG3-H-02",
@@ -8618,7 +8808,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "1999-05-09"
         },
         {
           "id": "ENG3-H-03",
@@ -8657,7 +8848,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "2001-12-16"
         },
         {
           "id": "ENG3-H-04",
@@ -8696,7 +8888,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "2003-03-15"
         },
         {
           "id": "ENG3-H-05",
@@ -8736,7 +8929,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "1998-02-02"
         },
         {
           "id": "ENG3-H-06",
@@ -8776,7 +8970,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "2002-05-01"
         },
         {
           "id": "ENG3-H-07",
@@ -8816,7 +9011,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "2004-04-16"
         },
         {
           "id": "ENG3-H-08",
@@ -8855,12 +9051,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "1999-11-07"
         },
         {
           "id": "ENG3-H-09",
-          "name": "Caio Ribeiro",
-          "nameKo": "카이우 리베이루",
+          "name": "Caio Mendonça",
+          "nameKo": "카이우 멘돈사",
           "nationality": "Brazil",
           "squad": 1,
           "role": "OUTFIELD",
@@ -8895,7 +9092,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2a4b1537818b"
-          }
+          },
+          "birthDate": "2003-10-02"
         },
         {
           "id": "ENG3-H-10",
@@ -8931,7 +9129,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "2002-12-16"
         },
         {
           "id": "ENG3-H-11",
@@ -8970,7 +9169,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "1998-09-17"
         },
         {
           "id": "ENG3-H-12",
@@ -9009,7 +9209,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "2003-02-22"
         },
         {
           "id": "ENG3-H-13",
@@ -9048,7 +9249,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "2005-03-19"
         },
         {
           "id": "ENG3-H-14",
@@ -9088,7 +9290,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "2000-04-08"
         },
         {
           "id": "ENG3-H-15",
@@ -9128,7 +9331,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "2004-09-05"
         },
         {
           "id": "ENG3-H-16",
@@ -9167,7 +9371,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "2005-10-22"
         },
         {
           "id": "ENG3-H-17",
@@ -9206,7 +9411,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "1997-11-27"
         },
         {
           "id": "ENG3-H-18",
@@ -9246,7 +9452,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "e78360dd684b"
-          }
+          },
+          "birthDate": "2006-08-12"
         },
         {
           "id": "ENG3-H-19",
@@ -9282,7 +9489,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2005-01-17"
         },
         {
           "id": "ENG3-H-20",
@@ -9321,7 +9529,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2003-01-01"
         },
         {
           "id": "ENG3-H-21",
@@ -9360,7 +9569,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2004-12-04"
         },
         {
           "id": "ENG3-H-22",
@@ -9399,7 +9609,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2002-03-03"
         },
         {
           "id": "ENG3-H-23",
@@ -9439,7 +9650,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2001-10-26"
         },
         {
           "id": "ENG3-H-24",
@@ -9479,7 +9691,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2006-09-25"
         },
         {
           "id": "ENG3-H-25",
@@ -9519,7 +9732,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2003-08-16"
         },
         {
           "id": "ENG3-H-26",
@@ -9558,7 +9772,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2001-03-15"
         },
         {
           "id": "ENG3-H-27",
@@ -9598,7 +9813,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "6212f02af7e0"
-          }
+          },
+          "birthDate": "2007-06-22"
         }
       ],
       "startingXI": [
@@ -9769,7 +9985,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "1994-01-25"
         },
         {
           "id": "ENG3-I-02",
@@ -9808,7 +10025,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "1997-10-02"
         },
         {
           "id": "ENG3-I-03",
@@ -9847,7 +10065,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "2001-03-07"
         },
         {
           "id": "ENG3-I-04",
@@ -9886,7 +10105,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "2002-12-12"
         },
         {
           "id": "ENG3-I-05",
@@ -9926,7 +10146,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "1995-05-13"
         },
         {
           "id": "ENG3-I-06",
@@ -9966,7 +10187,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "1999-06-22"
         },
         {
           "id": "ENG3-I-07",
@@ -10006,7 +10228,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "2004-11-27"
         },
         {
           "id": "ENG3-I-08",
@@ -10045,7 +10268,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "1997-08-20"
         },
         {
           "id": "ENG3-I-09",
@@ -10085,7 +10309,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "2fda9533c0bd"
-          }
+          },
+          "birthDate": "2003-09-09"
         },
         {
           "id": "ENG3-I-10",
@@ -10121,7 +10346,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "2001-11-27"
         },
         {
           "id": "ENG3-I-11",
@@ -10160,7 +10386,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "1996-06-10"
         },
         {
           "id": "ENG3-I-12",
@@ -10199,7 +10426,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "2002-09-17"
         },
         {
           "id": "ENG3-I-13",
@@ -10238,7 +10466,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "2005-04-24"
         },
         {
           "id": "ENG3-I-14",
@@ -10278,7 +10507,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "2000-03-27"
         },
         {
           "id": "ENG3-I-15",
@@ -10318,7 +10548,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "2004-06-26"
         },
         {
           "id": "ENG3-I-16",
@@ -10357,7 +10588,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "2003-09-17"
         },
         {
           "id": "ENG3-I-17",
@@ -10396,7 +10628,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "1996-08-24"
         },
         {
           "id": "ENG3-I-18",
@@ -10436,7 +10669,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "97a7fcc7fcd4"
-          }
+          },
+          "birthDate": "2006-03-07"
         },
         {
           "id": "ENG3-I-19",
@@ -10472,7 +10706,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2005-10-02"
         },
         {
           "id": "ENG3-I-20",
@@ -10511,7 +10746,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2002-02-18"
         },
         {
           "id": "ENG3-I-21",
@@ -10550,7 +10786,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2004-07-03"
         },
         {
           "id": "ENG3-I-22",
@@ -10589,7 +10826,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2001-04-08"
         },
         {
           "id": "ENG3-I-23",
@@ -10629,7 +10867,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2000-09-09"
         },
         {
           "id": "ENG3-I-24",
@@ -10669,7 +10908,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2005-10-14"
         },
         {
           "id": "ENG3-I-25",
@@ -10709,13 +10949,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2003-03-19"
         },
         {
           "id": "ENG3-I-26",
           "name": "Petr Šimeček",
           "nameKo": "페트르 시메체크",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 3,
           "role": "OUTFIELD",
           "position": "ST",
@@ -10748,7 +10989,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2001-04-24"
         },
         {
           "id": "ENG3-I-27",
@@ -10788,7 +11030,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "4dc2a1e14a09"
-          }
+          },
+          "birthDate": "2007-05-01"
         }
       ],
       "startingXI": [
@@ -10954,12 +11197,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "1997-12-08"
         },
         {
           "id": "ENG3-J-02",
-          "name": "Cheikh Ndao",
-          "nameKo": "셰이크 은다오",
+          "name": "Cheikh Ndaw",
+          "nameKo": "셰이크 은다우",
           "nationality": "Senegal",
           "squad": 1,
           "role": "OUTFIELD",
@@ -10993,7 +11237,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "1999-11-03"
         },
         {
           "id": "ENG3-J-03",
@@ -11032,7 +11277,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "2002-10-10"
         },
         {
           "id": "ENG3-J-04",
@@ -11071,7 +11317,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "2003-05-25"
         },
         {
           "id": "ENG3-J-05",
@@ -11111,12 +11358,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "1998-04-20"
         },
         {
           "id": "ENG3-J-06",
-          "name": "Lorenzo Bellandi",
-          "nameKo": "로렌초 벨란디",
+          "name": "Lorenzo Bellaschi",
+          "nameKo": "로렌초 벨라스키",
           "nationality": "Italy",
           "squad": 1,
           "role": "OUTFIELD",
@@ -11151,7 +11399,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "2001-07-23"
         },
         {
           "id": "ENG3-J-07",
@@ -11191,13 +11440,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "2004-10-06"
         },
         {
           "id": "ENG3-J-08",
           "name": "Matěj Havelka",
           "nameKo": "마테이 하벨카",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 1,
           "role": "OUTFIELD",
           "position": "ST",
@@ -11230,7 +11480,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "2000-01-05"
         },
         {
           "id": "ENG3-J-09",
@@ -11270,7 +11521,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "521908b9d086"
-          }
+          },
+          "birthDate": "2003-08-24"
         },
         {
           "id": "ENG3-J-10",
@@ -11306,7 +11558,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "2002-06-14"
         },
         {
           "id": "ENG3-J-11",
@@ -11345,7 +11598,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "1997-03-19"
         },
         {
           "id": "ENG3-J-12",
@@ -11384,7 +11638,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "2002-04-12"
         },
         {
           "id": "ENG3-J-13",
@@ -11423,7 +11678,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "2005-05-09"
         },
         {
           "id": "ENG3-J-14",
@@ -11463,7 +11719,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "2000-06-10"
         },
         {
           "id": "ENG3-J-15",
@@ -11503,7 +11760,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "2003-11-15"
         },
         {
           "id": "ENG3-J-16",
@@ -11542,7 +11800,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "2004-08-20"
         },
         {
           "id": "ENG3-J-17",
@@ -11581,7 +11840,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "1998-09-21"
         },
         {
           "id": "ENG3-J-18",
@@ -11621,7 +11881,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c7f0b56860dc"
-          }
+          },
+          "birthDate": "2006-06-10"
         },
         {
           "id": "ENG3-J-19",
@@ -11657,7 +11918,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2005-11-27"
         },
         {
           "id": "ENG3-J-20",
@@ -11696,7 +11958,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2003-07-03"
         },
         {
           "id": "ENG3-J-21",
@@ -11735,7 +11998,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2004-02-26"
         },
         {
           "id": "ENG3-J-22",
@@ -11774,7 +12038,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2002-09-17"
         },
         {
           "id": "ENG3-J-23",
@@ -11814,7 +12079,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2001-08-20"
         },
         {
           "id": "ENG3-J-24",
@@ -11854,7 +12120,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2005-07-07"
         },
         {
           "id": "ENG3-J-25",
@@ -11894,7 +12161,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2003-10-18"
         },
         {
           "id": "ENG3-J-26",
@@ -11933,7 +12201,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2001-01-13"
         },
         {
           "id": "ENG3-J-27",
@@ -11973,7 +12242,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "c6a1eebd73b7"
-          }
+          },
+          "birthDate": "2007-12-16"
         }
       ],
       "startingXI": [
@@ -12144,7 +12414,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "1994-07-23"
         },
         {
           "id": "ENG3-K-02",
@@ -12183,7 +12454,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "1998-04-24"
         },
         {
           "id": "ENG3-K-03",
@@ -12222,7 +12494,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "2001-05-13"
         },
         {
           "id": "ENG3-K-04",
@@ -12261,7 +12534,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "2002-10-06"
         },
         {
           "id": "ENG3-K-05",
@@ -12301,7 +12575,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "1998-07-23"
         },
         {
           "id": "ENG3-K-06",
@@ -12341,7 +12616,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "2001-08-24"
         },
         {
           "id": "ENG3-K-07",
@@ -12381,7 +12657,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "2004-05-13"
         },
         {
           "id": "ENG3-K-08",
@@ -12420,7 +12697,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "1999-02-22"
         },
         {
           "id": "ENG3-K-09",
@@ -12460,7 +12738,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "554981dfb667"
-          }
+          },
+          "birthDate": "2003-11-11"
         },
         {
           "id": "ENG3-K-10",
@@ -12496,7 +12775,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "2002-09-09"
         },
         {
           "id": "ENG3-K-11",
@@ -12535,7 +12815,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "1997-12-20"
         },
         {
           "id": "ENG3-K-12",
@@ -12574,7 +12855,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "2002-11-19"
         },
         {
           "id": "ENG3-K-13",
@@ -12613,7 +12895,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "2005-02-26"
         },
         {
           "id": "ENG3-K-14",
@@ -12653,7 +12936,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "1999-01-25"
         },
         {
           "id": "ENG3-K-15",
@@ -12693,7 +12977,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "2002-12-28"
         },
         {
           "id": "ENG3-K-16",
@@ -12732,7 +13017,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "2005-03-19"
         },
         {
           "id": "ENG3-K-17",
@@ -12771,7 +13057,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "1997-02-14"
         },
         {
           "id": "ENG3-K-18",
@@ -12811,7 +13098,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "83496b2844b9"
-          }
+          },
+          "birthDate": "2006-09-05"
         },
         {
           "id": "ENG3-K-19",
@@ -12847,7 +13135,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2005-08-08"
         },
         {
           "id": "ENG3-K-20",
@@ -12886,7 +13175,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2003-08-20"
         },
         {
           "id": "ENG3-K-21",
@@ -12925,7 +13215,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2004-05-25"
         },
         {
           "id": "ENG3-K-22",
@@ -12964,13 +13255,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2002-02-10"
         },
         {
           "id": "ENG3-K-23",
           "name": "Ondřej Veselý",
           "nameKo": "온드르제이 베셀리",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 3,
           "role": "OUTFIELD",
           "position": "CDM",
@@ -13004,7 +13296,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2001-03-23"
         },
         {
           "id": "ENG3-K-24",
@@ -13044,7 +13337,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2005-08-16"
         },
         {
           "id": "ENG3-K-25",
@@ -13084,7 +13378,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2003-09-09"
         },
         {
           "id": "ENG3-K-26",
@@ -13123,7 +13418,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2001-10-06"
         },
         {
           "id": "ENG3-K-27",
@@ -13163,7 +13459,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "9baa61bc0ee4"
-          }
+          },
+          "birthDate": "2007-03-03"
         }
       ],
       "startingXI": [
@@ -13334,7 +13631,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "1997-06-22"
         },
         {
           "id": "ENG3-L-02",
@@ -13373,7 +13671,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "1999-09-25"
         },
         {
           "id": "ENG3-L-03",
@@ -13412,7 +13711,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "2001-08-04"
         },
         {
           "id": "ENG3-L-04",
@@ -13451,7 +13751,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "2003-11-11"
         },
         {
           "id": "ENG3-L-05",
@@ -13491,7 +13792,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "1998-10-26"
         },
         {
           "id": "ENG3-L-06",
@@ -13531,7 +13833,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "2000-05-13"
         },
         {
           "id": "ENG3-L-07",
@@ -13571,7 +13874,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "2003-08-04"
         },
         {
           "id": "ENG3-L-08",
@@ -13610,7 +13914,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "1999-07-15"
         },
         {
           "id": "ENG3-L-09",
@@ -13650,7 +13955,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "d63a501dbf1e"
-          }
+          },
+          "birthDate": "2004-06-14"
         },
         {
           "id": "ENG3-L-10",
@@ -13686,7 +13992,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "2002-08-24"
         },
         {
           "id": "ENG3-L-11",
@@ -13725,7 +14032,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "1997-05-21"
         },
         {
           "id": "ENG3-L-12",
@@ -13764,7 +14072,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "2002-02-18"
         },
         {
           "id": "ENG3-L-13",
@@ -13803,7 +14112,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "2005-07-23"
         },
         {
           "id": "ENG3-L-14",
@@ -13843,7 +14153,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "2001-12-04"
         },
         {
           "id": "ENG3-L-15",
@@ -13883,12 +14194,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "2003-01-13"
         },
         {
           "id": "ENG3-L-16",
-          "name": "Mamadou Sembène",
-          "nameKo": "마마두 셈벤",
+          "name": "Mamadou Sembène Fall",
+          "nameKo": "마마두 셈벤 팔",
           "nationality": "Senegal",
           "squad": 2,
           "role": "OUTFIELD",
@@ -13922,13 +14234,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "2004-10-14"
         },
         {
           "id": "ENG3-L-17",
           "name": "Petr Kovář",
           "nameKo": "페트르 코바르시",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 2,
           "role": "OUTFIELD",
           "position": "ST",
@@ -13961,7 +14274,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "1998-07-07"
         },
         {
           "id": "ENG3-L-18",
@@ -14001,7 +14315,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "f3e1e0ba26ab"
-          }
+          },
+          "birthDate": "2006-08-04"
         },
         {
           "id": "ENG3-L-19",
@@ -14037,7 +14352,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2005-05-25"
         },
         {
           "id": "ENG3-L-20",
@@ -14076,7 +14392,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2003-05-05"
         },
         {
           "id": "ENG3-L-21",
@@ -14115,7 +14432,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2004-12-08"
         },
         {
           "id": "ENG3-L-22",
@@ -14154,7 +14472,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2002-07-27"
         },
         {
           "id": "ENG3-L-23",
@@ -14194,7 +14513,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2001-10-10"
         },
         {
           "id": "ENG3-L-24",
@@ -14234,7 +14554,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2005-09-09"
         },
         {
           "id": "ENG3-L-25",
@@ -14274,7 +14595,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2003-08-12"
         },
         {
           "id": "ENG3-L-26",
@@ -14313,7 +14635,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2001-11-23"
         },
         {
           "id": "ENG3-L-27",
@@ -14353,7 +14676,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "515aa156f6f1"
-          }
+          },
+          "birthDate": "2007-02-14"
         }
       ],
       "startingXI": [
@@ -14519,7 +14843,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "1996-01-13"
         },
         {
           "id": "ENG3-M-02",
@@ -14558,7 +14883,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "1998-10-26"
         },
         {
           "id": "ENG3-M-03",
@@ -14597,7 +14923,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "2000-07-23"
         },
         {
           "id": "ENG3-M-04",
@@ -14636,7 +14963,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "2002-08-24"
         },
         {
           "id": "ENG3-M-05",
@@ -14676,7 +15004,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "1999-01-13"
         },
         {
           "id": "ENG3-M-06",
@@ -14716,7 +15045,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "2001-10-06"
         },
         {
           "id": "ENG3-M-07",
@@ -14756,7 +15086,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "2003-03-23"
         },
         {
           "id": "ENG3-M-08",
@@ -14795,7 +15126,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "2001-12-20"
         },
         {
           "id": "ENG3-M-09",
@@ -14835,7 +15167,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "1de63ab75bb6"
-          }
+          },
+          "birthDate": "2004-05-17"
         },
         {
           "id": "ENG3-M-10",
@@ -14871,7 +15204,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "2001-03-19"
         },
         {
           "id": "ENG3-M-11",
@@ -14910,13 +15244,14 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "1997-10-14"
         },
         {
           "id": "ENG3-M-12",
           "name": "Vilém Štěpánek",
           "nameKo": "빌렘 슈테파네크",
-          "nationality": "Czech Republic",
+          "nationality": "Czechia",
           "squad": 2,
           "role": "OUTFIELD",
           "position": "RB",
@@ -14949,7 +15284,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "2002-01-25"
         },
         {
           "id": "ENG3-M-13",
@@ -14988,7 +15324,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "2003-12-28"
         },
         {
           "id": "ENG3-M-14",
@@ -15028,7 +15365,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "2000-11-19"
         },
         {
           "id": "ENG3-M-15",
@@ -15068,7 +15406,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "2002-02-26"
         },
         {
           "id": "ENG3-M-16",
@@ -15107,7 +15446,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "2005-05-09"
         },
         {
           "id": "ENG3-M-17",
@@ -15146,7 +15486,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "1998-08-20"
         },
         {
           "id": "ENG3-M-18",
@@ -15186,7 +15527,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "aa14f18173da"
-          }
+          },
+          "birthDate": "2006-07-19"
         },
         {
           "id": "ENG3-M-19",
@@ -15222,7 +15564,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2005-10-26"
         },
         {
           "id": "ENG3-M-20",
@@ -15261,7 +15604,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2003-06-10"
         },
         {
           "id": "ENG3-M-21",
@@ -15300,7 +15644,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2004-07-23"
         },
         {
           "id": "ENG3-M-22",
@@ -15339,7 +15684,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2002-12-08"
         },
         {
           "id": "ENG3-M-23",
@@ -15379,7 +15725,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2000-01-21"
         },
         {
           "id": "ENG3-M-24",
@@ -15419,7 +15766,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2005-02-22"
         },
         {
           "id": "ENG3-M-25",
@@ -15459,7 +15807,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2003-11-11"
         },
         {
           "id": "ENG3-M-26",
@@ -15498,7 +15847,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2002-12-04"
         },
         {
           "id": "ENG3-M-27",
@@ -15538,7 +15888,8 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254,
             "assetVersion": "3fdebc9cd88b"
-          }
+          },
+          "birthDate": "2007-05-21"
         }
       ],
       "startingXI": [

@@ -247,7 +247,9 @@
             "reflexes": 77,
             "positioning": 76
           },
-          "nameKo": "키런 헨쇼"
+          "nameKo": "키런 헨쇼",
+          "nationality": "Ireland",
+          "birthDate": "1999-06-14"
         },
         {
           "id": "ENG2-A-02",
@@ -284,7 +286,9 @@
             "defending": 81,
             "physical": 77
           },
-          "nameKo": "핀리 코벳"
+          "nameKo": "핀리 코벳",
+          "nationality": "Scotland",
+          "birthDate": "2002-05-21"
         },
         {
           "id": "ENG2-A-03",
@@ -321,7 +325,9 @@
             "defending": 77,
             "physical": 78
           },
-          "nameKo": "에미르 바르데미르"
+          "nameKo": "에미르 바르데미르",
+          "nationality": "Turkey",
+          "birthDate": "1998-04-24"
         },
         {
           "id": "ENG2-A-04",
@@ -359,7 +365,9 @@
             "defending": 72,
             "physical": 70
           },
-          "nameKo": "마쓰카와 렌지"
+          "nameKo": "마쓰카와 렌지",
+          "nationality": "Japan",
+          "birthDate": "2004-03-11"
         },
         {
           "id": "ENG2-A-05",
@@ -397,7 +405,9 @@
             "defending": 74,
             "physical": 77
           },
-          "nameKo": "코조 나트웰"
+          "nameKo": "코조 나트웰",
+          "nationality": "Ghana",
+          "birthDate": "2003-02-14"
         },
         {
           "id": "ENG2-A-06",
@@ -435,7 +445,9 @@
             "defending": 70,
             "physical": 73
           },
-          "nameKo": "마스 비르크홀름"
+          "nameKo": "마스 비르크홀름",
+          "nationality": "Denmark",
+          "birthDate": "2000-09-05"
         },
         {
           "id": "ENG2-A-07",
@@ -473,7 +485,9 @@
             "defending": 59,
             "physical": 68
           },
-          "nameKo": "카이우 몬테베르드"
+          "nameKo": "카이우 몬테베르드",
+          "nationality": "Brazil",
+          "birthDate": "2005-08-04"
         },
         {
           "id": "ENG2-A-08",
@@ -510,7 +524,9 @@
             "defending": 50,
             "physical": 76
           },
-          "nameKo": "나빌 엘무라니"
+          "nameKo": "나빌 엘무라니",
+          "nationality": "Morocco",
+          "birthDate": "2001-11-27"
         },
         {
           "id": "ENG2-A-09",
@@ -548,7 +564,9 @@
             "defending": 51,
             "physical": 65
           },
-          "nameKo": "킬리언 브로더"
+          "nameKo": "킬리언 브로더",
+          "nationality": "Ireland",
+          "birthDate": "2003-10-10"
         },
         {
           "id": "ENG2-A-10",
@@ -582,7 +600,9 @@
             "reflexes": 70,
             "positioning": 69
           },
-          "nameKo": "오스카르 비스워츠키"
+          "nameKo": "오스카르 비스워츠키",
+          "nationality": "Poland",
+          "birthDate": "2002-12-16"
         },
         {
           "id": "ENG2-A-11",
@@ -620,7 +640,9 @@
             "defending": 77,
             "physical": 70
           },
-          "nameKo": "말리크 사란"
+          "nameKo": "말리크 사란",
+          "nationality": "Senegal",
+          "birthDate": "2001-05-09"
         },
         {
           "id": "ENG2-A-12",
@@ -657,7 +679,9 @@
             "defending": 75,
             "physical": 71
           },
-          "nameKo": "토마스 아르궤요 파스"
+          "nameKo": "토마스 아르궤요 파스",
+          "nationality": "Spain",
+          "birthDate": "2004-10-06"
         },
         {
           "id": "ENG2-A-13",
@@ -695,7 +719,9 @@
             "defending": 66,
             "physical": 64
           },
-          "nameKo": "산데르 뢰프스타드"
+          "nameKo": "산데르 뢰프스타드",
+          "nationality": "Norway",
+          "birthDate": "2006-11-07"
         },
         {
           "id": "ENG2-A-14",
@@ -733,7 +759,9 @@
             "defending": 65,
             "physical": 73
           },
-          "nameKo": "황민재"
+          "nameKo": "황민재",
+          "nationality": "South Korea",
+          "birthDate": "2002-08-20"
         },
         {
           "id": "ENG2-A-15",
@@ -771,7 +799,9 @@
             "defending": 48,
             "physical": 63
           },
-          "nameKo": "마테오 살다리"
+          "nameKo": "마테오 살다리",
+          "nationality": "Argentina",
+          "birthDate": "2004-09-13"
         },
         {
           "id": "ENG2-A-16",
@@ -809,7 +839,9 @@
             "defending": 56,
             "physical": 61
           },
-          "nameKo": "딜런 웨스트미어"
+          "nameKo": "딜런 웨스트미어",
+          "nationality": "England",
+          "birthDate": "2005-06-14"
         },
         {
           "id": "ENG2-A-17",
@@ -846,7 +878,9 @@
             "defending": 49,
             "physical": 70
           },
-          "nameKo": "카림 엘나스리"
+          "nameKo": "카림 엘나스리",
+          "nationality": "Tunisia",
+          "birthDate": "1999-07-11"
         },
         {
           "id": "ENG2-A-18",
@@ -884,7 +918,9 @@
             "defending": 52,
             "physical": 62
           },
-          "nameKo": "뤼시앵 데르보"
+          "nameKo": "뤼시앵 데르보",
+          "nationality": "France",
+          "birthDate": "2002-12-24"
         },
         {
           "id": "ENG2-A-19",
@@ -919,7 +955,8 @@
             "reflexes": 73,
             "positioning": 70
           },
-          "nationality": "Belgium"
+          "nationality": "Belgium",
+          "birthDate": "2001-01-17"
         },
         {
           "id": "ENG2-A-20",
@@ -957,7 +994,8 @@
             "defending": 75,
             "physical": 77
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2000-05-05"
         },
         {
           "id": "ENG2-A-21",
@@ -996,7 +1034,8 @@
             "defending": 70,
             "physical": 68
           },
-          "nationality": "Wales"
+          "nationality": "Wales",
+          "birthDate": "2004-04-08"
         },
         {
           "id": "ENG2-A-22",
@@ -1035,7 +1074,8 @@
             "defending": 71,
             "physical": 67
           },
-          "nationality": "Morocco"
+          "nationality": "Morocco",
+          "birthDate": "2002-07-03"
         },
         {
           "id": "ENG2-A-23",
@@ -1074,7 +1114,8 @@
             "defending": 75,
             "physical": 74
           },
-          "nationality": "Serbia"
+          "nationality": "Serbia",
+          "birthDate": "1999-06-26"
         },
         {
           "id": "ENG2-A-24",
@@ -1113,7 +1154,8 @@
             "defending": 66,
             "physical": 69
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-01-17"
         },
         {
           "id": "ENG2-A-25",
@@ -1152,7 +1194,8 @@
             "defending": 40,
             "physical": 57
           },
-          "nationality": "Portugal"
+          "nationality": "Portugal",
+          "birthDate": "2002-04-28"
         },
         {
           "id": "ENG2-A-26",
@@ -1190,12 +1233,13 @@
             "defending": 35,
             "physical": 75
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2001-03-27"
         },
         {
           "id": "ENG2-A-27",
           "name": "Riku Hoshizora",
-          "nameKo": "리쿠 호시조라",
+          "nameKo": "호시조라 리쿠",
           "squad": 3,
           "role": "OUTFIELD",
           "portrait": {
@@ -1229,7 +1273,8 @@
             "defending": 39,
             "physical": 61
           },
-          "nationality": "Japan"
+          "nationality": "Japan",
+          "birthDate": "2004-06-06"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -1370,7 +1415,9 @@
             "reflexes": 73,
             "positioning": 75
           },
-          "nameKo": "아르준 휘트모어"
+          "nameKo": "아르준 휘트모어",
+          "nationality": "England",
+          "birthDate": "1999-03-15"
         },
         {
           "id": "ENG2-B-02",
@@ -1407,7 +1454,9 @@
             "defending": 79,
             "physical": 77
           },
-          "nameKo": "빅토르 린델"
+          "nameKo": "빅토르 린델",
+          "nationality": "Sweden",
+          "birthDate": "2000-04-04"
         },
         {
           "id": "ENG2-B-03",
@@ -1444,7 +1493,9 @@
             "defending": 78,
             "physical": 77
           },
-          "nameKo": "치디 오카필드"
+          "nameKo": "치디 오카필드",
+          "nationality": "Nigeria",
+          "birthDate": "2002-05-01"
         },
         {
           "id": "ENG2-B-04",
@@ -1482,7 +1533,9 @@
             "defending": 69,
             "physical": 64
           },
-          "nameKo": "위고 발세라"
+          "nameKo": "위고 발세라",
+          "nationality": "Spain",
+          "birthDate": "2004-10-02"
         },
         {
           "id": "ENG2-B-05",
@@ -1520,7 +1573,9 @@
             "defending": 76,
             "physical": 79
           },
-          "nameKo": "서태윤"
+          "nameKo": "서태윤",
+          "nationality": "South Korea",
+          "birthDate": "2001-03-07"
         },
         {
           "id": "ENG2-B-06",
@@ -1558,7 +1613,9 @@
             "defending": 62,
             "physical": 71
           },
-          "nameKo": "리스 루얼퍼드"
+          "nameKo": "리스 루얼퍼드",
+          "nationality": "Wales",
+          "birthDate": "2002-08-16"
         },
         {
           "id": "ENG2-B-07",
@@ -1596,7 +1653,9 @@
             "defending": 51,
             "physical": 61
           },
-          "nameKo": "디오구 말베르드"
+          "nameKo": "디오구 말베르드",
+          "nationality": "Portugal",
+          "birthDate": "2005-09-13"
         },
         {
           "id": "ENG2-B-08",
@@ -1633,7 +1692,9 @@
             "defending": 52,
             "physical": 77
           },
-          "nameKo": "이브라히마 은디아렌"
+          "nameKo": "이브라히마 은디아렌",
+          "nationality": "Senegal",
+          "birthDate": "2000-06-06"
         },
         {
           "id": "ENG2-B-09",
@@ -1671,7 +1732,9 @@
             "defending": 48,
             "physical": 60
           },
-          "nameKo": "니콜라 부켈리치"
+          "nameKo": "니콜라 부켈리치",
+          "nationality": "Croatia",
+          "birthDate": "2003-03-23"
         },
         {
           "id": "ENG2-B-10",
@@ -1705,7 +1768,9 @@
             "reflexes": 69,
             "positioning": 66
           },
-          "nameKo": "엘리아스 브레너"
+          "nameKo": "엘리아스 브레너",
+          "nationality": "Germany",
+          "birthDate": "2004-09-25"
         },
         {
           "id": "ENG2-B-11",
@@ -1743,7 +1808,9 @@
             "defending": 71,
             "physical": 68
           },
-          "nameKo": "자말 레딕"
+          "nameKo": "자말 레딕",
+          "nationality": "England",
+          "birthDate": "2001-04-04"
         },
         {
           "id": "ENG2-B-12",
@@ -1780,7 +1847,9 @@
             "defending": 73,
             "physical": 74
           },
-          "nameKo": "마티아스 리케로"
+          "nameKo": "마티아스 리케로",
+          "nationality": "Argentina",
+          "birthDate": "2003-11-23"
         },
         {
           "id": "ENG2-B-13",
@@ -1818,7 +1887,9 @@
             "defending": 65,
             "physical": 62
           },
-          "nameKo": "아치 데넘"
+          "nameKo": "아치 데넘",
+          "nationality": "England",
+          "birthDate": "2006-10-02"
         },
         {
           "id": "ENG2-B-14",
@@ -1856,7 +1927,9 @@
             "defending": 66,
             "physical": 69
           },
-          "nameKo": "후지모리 소타"
+          "nameKo": "후지모리 소타",
+          "nationality": "Japan",
+          "birthDate": "2004-05-17"
         },
         {
           "id": "ENG2-B-15",
@@ -1894,7 +1967,9 @@
             "defending": 49,
             "physical": 61
           },
-          "nameKo": "야신 벤사리"
+          "nameKo": "야신 벤사리",
+          "nationality": "Morocco",
+          "birthDate": "2002-08-12"
         },
         {
           "id": "ENG2-B-16",
@@ -1932,7 +2007,9 @@
             "defending": 52,
             "physical": 60
           },
-          "nameKo": "라얀 벨라퐁"
+          "nameKo": "라얀 벨라퐁",
+          "nationality": "France",
+          "birthDate": "2005-07-19"
         },
         {
           "id": "ENG2-B-17",
@@ -1969,7 +2046,9 @@
             "defending": 45,
             "physical": 72
           },
-          "nameKo": "다닐로 코발친"
+          "nameKo": "다닐로 코발친",
+          "nationality": "Ukraine",
+          "birthDate": "1999-02-02"
         },
         {
           "id": "ENG2-B-18",
@@ -2007,7 +2086,9 @@
             "defending": 48,
             "physical": 58
           },
-          "nameKo": "하파엘 세드리뉴"
+          "nameKo": "하파엘 세드리뉴",
+          "nationality": "Brazil",
+          "birthDate": "2007-01-25"
         },
         {
           "id": "ENG2-B-19",
@@ -2042,7 +2123,8 @@
             "reflexes": 71,
             "positioning": 68
           },
-          "nationality": "Czech Republic"
+          "nationality": "Czechia",
+          "birthDate": "2001-08-16"
         },
         {
           "id": "ENG2-B-20",
@@ -2080,7 +2162,8 @@
             "defending": 73,
             "physical": 75
           },
-          "nationality": "France"
+          "nationality": "France",
+          "birthDate": "2000-12-08"
         },
         {
           "id": "ENG2-B-21",
@@ -2119,7 +2202,8 @@
             "defending": 68,
             "physical": 66
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-01-25"
         },
         {
           "id": "ENG2-B-22",
@@ -2158,7 +2242,8 @@
             "defending": 69,
             "physical": 65
           },
-          "nationality": "Turkey"
+          "nationality": "Turkey",
+          "birthDate": "2002-02-10"
         },
         {
           "id": "ENG2-B-23",
@@ -2197,7 +2282,8 @@
             "defending": 73,
             "physical": 72
           },
-          "nationality": "Sweden"
+          "nationality": "Sweden",
+          "birthDate": "1999-11-19"
         },
         {
           "id": "ENG2-B-24",
@@ -2236,7 +2322,8 @@
             "defending": 64,
             "physical": 67
           },
-          "nationality": "Portugal"
+          "nationality": "Portugal",
+          "birthDate": "2003-12-16"
         },
         {
           "id": "ENG2-B-25",
@@ -2275,7 +2362,8 @@
             "defending": 39,
             "physical": 55
           },
-          "nationality": "Colombia"
+          "nationality": "Colombia",
+          "birthDate": "2002-05-25"
         },
         {
           "id": "ENG2-B-26",
@@ -2313,7 +2401,8 @@
             "defending": 34,
             "physical": 73
           },
-          "nationality": "Ivory Coast"
+          "nationality": "Ivory Coast",
+          "birthDate": "2001-02-18"
         },
         {
           "id": "ENG2-B-27",
@@ -2352,7 +2441,8 @@
             "defending": 38,
             "physical": 59
           },
-          "nationality": "South Korea"
+          "nationality": "South Korea",
+          "birthDate": "2004-11-11"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -2493,7 +2583,9 @@
             "reflexes": 70,
             "positioning": 69
           },
-          "nameKo": "캘럼 프레이저윅"
+          "nameKo": "캘럼 프레이저윅",
+          "nationality": "Scotland",
+          "birthDate": "1998-08-16"
         },
         {
           "id": "ENG2-C-02",
@@ -2530,7 +2622,9 @@
             "defending": 74,
             "physical": 72
           },
-          "nameKo": "야오 쿠아메 다고"
+          "nameKo": "야오 쿠아메 다고",
+          "nationality": "Ivory Coast",
+          "birthDate": "2001-11-15"
         },
         {
           "id": "ENG2-C-03",
@@ -2567,7 +2661,9 @@
             "defending": 72,
             "physical": 71
           },
-          "nameKo": "후이 멘델바"
+          "nameKo": "후이 멘델바",
+          "nationality": "Portugal",
+          "birthDate": "2000-06-10"
         },
         {
           "id": "ENG2-C-04",
@@ -2605,7 +2701,9 @@
             "defending": 67,
             "physical": 63
           },
-          "nameKo": "한지성"
+          "nameKo": "한지성",
+          "nationality": "South Korea",
+          "birthDate": "2003-05-05"
         },
         {
           "id": "ENG2-C-05",
@@ -2643,7 +2741,9 @@
             "defending": 70,
             "physical": 70
           },
-          "nameKo": "에이나르 할그림"
+          "nameKo": "에이나르 할그림",
+          "nationality": "Iceland",
+          "birthDate": "2002-04-28"
         },
         {
           "id": "ENG2-C-06",
@@ -2681,7 +2781,9 @@
             "defending": 64,
             "physical": 69
           },
-          "nameKo": "사미르 다루지"
+          "nameKo": "사미르 다루지",
+          "nationality": "Tunisia",
+          "birthDate": "2001-11-27"
         },
         {
           "id": "ENG2-C-07",
@@ -2719,7 +2821,9 @@
             "defending": 50,
             "physical": 57
           },
-          "nameKo": "리스 애슈컴"
+          "nameKo": "리스 애슈컴",
+          "nationality": "England",
+          "birthDate": "2005-02-06"
         },
         {
           "id": "ENG2-C-08",
@@ -2756,7 +2860,9 @@
             "defending": 50,
             "physical": 71
           },
-          "nameKo": "산티아고 발데라마"
+          "nameKo": "산티아고 발데라마",
+          "nationality": "Colombia",
+          "birthDate": "2000-09-17"
         },
         {
           "id": "ENG2-C-09",
@@ -2794,7 +2900,9 @@
             "defending": 51,
             "physical": 59
           },
-          "nameKo": "아포 키벨린"
+          "nameKo": "아포 키벨린",
+          "nationality": "Finland",
+          "birthDate": "2003-12-28"
         },
         {
           "id": "ENG2-C-10",
@@ -2828,7 +2936,9 @@
             "reflexes": 63,
             "positioning": 64
           },
-          "nameKo": "콰메 아도마코"
+          "nameKo": "콰메 아도마코",
+          "nationality": "Ghana",
+          "birthDate": "2002-02-02"
         },
         {
           "id": "ENG2-C-11",
@@ -2866,7 +2976,9 @@
             "defending": 70,
             "physical": 65
           },
-          "nameKo": "루카 벤트레시"
+          "nameKo": "루카 벤트레시",
+          "nationality": "Italy",
+          "birthDate": "2000-11-19"
         },
         {
           "id": "ENG2-C-12",
@@ -2903,7 +3015,9 @@
             "defending": 68,
             "physical": 69
           },
-          "nameKo": "노자와 하루키"
+          "nameKo": "노자와 하루키",
+          "nationality": "Japan",
+          "birthDate": "2003-04-28"
         },
         {
           "id": "ENG2-C-13",
@@ -2941,7 +3055,9 @@
             "defending": 62,
             "physical": 60
           },
-          "nameKo": "마르크 올리베야"
+          "nameKo": "마르크 올리베야",
+          "nationality": "Spain",
+          "birthDate": "2006-09-25"
         },
         {
           "id": "ENG2-C-14",
@@ -2979,7 +3095,9 @@
             "defending": 64,
             "physical": 63
           },
-          "nameKo": "요리스 판 렌스"
+          "nameKo": "요리스 판 렌스",
+          "nationality": "Netherlands",
+          "birthDate": "2003-06-06"
         },
         {
           "id": "ENG2-C-15",
@@ -3017,7 +3135,9 @@
             "defending": 44,
             "physical": 52
           },
-          "nameKo": "아민 벨카셈"
+          "nameKo": "아민 벨카셈",
+          "nationality": "Algeria",
+          "birthDate": "2002-11-15"
         },
         {
           "id": "ENG2-C-16",
@@ -3055,7 +3175,9 @@
             "defending": 50,
             "physical": 55
           },
-          "nameKo": "코너 켈러윈"
+          "nameKo": "코너 켈러윈",
+          "nationality": "Ireland",
+          "birthDate": "2007-12-04"
         },
         {
           "id": "ENG2-C-17",
@@ -3092,7 +3214,9 @@
             "defending": 44,
             "physical": 67
           },
-          "nameKo": "추쿠디 에제아니"
+          "nameKo": "추쿠디 에제아니",
+          "nationality": "Nigeria",
+          "birthDate": "1998-01-01"
         },
         {
           "id": "ENG2-C-18",
@@ -3130,7 +3254,9 @@
             "defending": 46,
             "physical": 53
           },
-          "nameKo": "브레누 칸데이아스"
+          "nameKo": "브레누 칸데이아스",
+          "nationality": "Brazil",
+          "birthDate": "2005-02-06"
         },
         {
           "id": "ENG2-C-19",
@@ -3165,7 +3291,8 @@
             "reflexes": 66,
             "positioning": 63
           },
-          "nationality": "Ireland"
+          "nationality": "Ireland",
+          "birthDate": "2001-11-03"
         },
         {
           "id": "ENG2-C-20",
@@ -3203,7 +3330,8 @@
             "defending": 68,
             "physical": 70
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2000-07-11"
         },
         {
           "id": "ENG2-C-21",
@@ -3242,7 +3370,8 @@
             "defending": 63,
             "physical": 61
           },
-          "nationality": "Germany"
+          "nationality": "Germany",
+          "birthDate": "2004-06-22"
         },
         {
           "id": "ENG2-C-22",
@@ -3281,7 +3410,8 @@
             "defending": 64,
             "physical": 60
           },
-          "nationality": "Algeria"
+          "nationality": "Algeria",
+          "birthDate": "2002-05-17"
         },
         {
           "id": "ENG2-C-23",
@@ -3320,7 +3450,8 @@
             "defending": 68,
             "physical": 67
           },
-          "nationality": "Croatia"
+          "nationality": "Croatia",
+          "birthDate": "1999-08-28"
         },
         {
           "id": "ENG2-C-24",
@@ -3359,7 +3490,8 @@
             "defending": 59,
             "physical": 62
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-03-23"
         },
         {
           "id": "ENG2-C-25",
@@ -3398,7 +3530,8 @@
             "defending": 36,
             "physical": 50
           },
-          "nationality": "Chile"
+          "nationality": "Chile",
+          "birthDate": "2002-02-14"
         },
         {
           "id": "ENG2-C-26",
@@ -3436,12 +3569,13 @@
             "defending": 32,
             "physical": 68
           },
-          "nationality": "Ghana"
+          "nationality": "Ghana",
+          "birthDate": "2001-01-13"
         },
         {
           "id": "ENG2-C-27",
           "name": "Yuto Kirishima",
-          "nameKo": "유토 키리시마",
+          "nameKo": "기리시마 유토",
           "squad": 3,
           "role": "OUTFIELD",
           "portrait": {
@@ -3475,7 +3609,8 @@
             "defending": 35,
             "physical": 54
           },
-          "nationality": "Japan"
+          "nationality": "Japan",
+          "birthDate": "2003-12-28"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -3616,7 +3751,9 @@
             "reflexes": 76,
             "positioning": 75
           },
-          "nameKo": "안데르스 베스테르그렌"
+          "nameKo": "안데르스 베스테르그렌",
+          "nationality": "Sweden",
+          "birthDate": "1999-01-21"
         },
         {
           "id": "ENG2-D-02",
@@ -3653,7 +3790,9 @@
             "defending": 77,
             "physical": 79
           },
-          "nameKo": "블레즈 마붕구"
+          "nameKo": "블레즈 마붕구",
+          "nationality": "DR Congo",
+          "birthDate": "2000-02-22"
         },
         {
           "id": "ENG2-D-03",
@@ -3690,7 +3829,9 @@
             "defending": 78,
             "physical": 74
           },
-          "nameKo": "디에고 산티얀 베라"
+          "nameKo": "디에고 산티얀 베라",
+          "nationality": "Colombia",
+          "birthDate": "2001-11-11"
         },
         {
           "id": "ENG2-D-04",
@@ -3728,7 +3869,9 @@
             "defending": 75,
             "physical": 70
           },
-          "nameKo": "레민꽝"
+          "nameKo": "레민꽝",
+          "nationality": "Vietnam",
+          "birthDate": "2004-12-12"
         },
         {
           "id": "ENG2-D-05",
@@ -3766,7 +3909,9 @@
             "defending": 77,
             "physical": 77
           },
-          "nameKo": "에드워드 헤일필드"
+          "nameKo": "에드워드 헤일필드",
+          "nationality": "England",
+          "birthDate": "1998-01-21"
         },
         {
           "id": "ENG2-D-06",
@@ -3804,7 +3949,9 @@
             "defending": 66,
             "physical": 70
           },
-          "nameKo": "라시드 메르자니"
+          "nameKo": "라시드 메르자니",
+          "nationality": "Morocco",
+          "birthDate": "2002-06-10"
         },
         {
           "id": "ENG2-D-07",
@@ -3842,7 +3989,9 @@
             "defending": 55,
             "physical": 69
           },
-          "nameKo": "코피 아사레 멘손"
+          "nameKo": "코피 아사레 멘손",
+          "nationality": "Ghana",
+          "birthDate": "2005-07-23"
         },
         {
           "id": "ENG2-D-08",
@@ -3879,7 +4028,9 @@
             "defending": 56,
             "physical": 75
           },
-          "nameKo": "마레크 코즐린스키"
+          "nameKo": "마레크 코즐린스키",
+          "nationality": "Poland",
+          "birthDate": "1999-12-24"
         },
         {
           "id": "ENG2-D-09",
@@ -3917,7 +4068,9 @@
             "defending": 48,
             "physical": 63
           },
-          "nameKo": "훌리안 살디노"
+          "nameKo": "훌리안 살디노",
+          "nationality": "Italy",
+          "birthDate": "2003-01-21"
         },
         {
           "id": "ENG2-D-10",
@@ -3951,7 +4104,9 @@
             "reflexes": 71,
             "positioning": 65
           },
-          "nameKo": "니콜라스 아르볼레다"
+          "nameKo": "니콜라스 아르볼레다",
+          "nationality": "Colombia",
+          "birthDate": "2002-07-11"
         },
         {
           "id": "ENG2-D-11",
@@ -3989,7 +4144,9 @@
             "defending": 75,
             "physical": 71
           },
-          "nameKo": "헨리크 솔헤임"
+          "nameKo": "헨리크 솔헤임",
+          "nationality": "Norway",
+          "birthDate": "2001-10-22"
         },
         {
           "id": "ENG2-D-12",
@@ -4026,7 +4183,9 @@
             "defending": 74,
             "physical": 72
           },
-          "nameKo": "바리스 옐칸"
+          "nameKo": "바리스 옐칸",
+          "nationality": "Turkey",
+          "birthDate": "2003-05-09"
         },
         {
           "id": "ENG2-D-13",
@@ -4064,7 +4223,9 @@
             "defending": 66,
             "physical": 63
           },
-          "nameKo": "오빈나 은와푸루"
+          "nameKo": "오빈나 은와푸루",
+          "nationality": "Nigeria",
+          "birthDate": "2006-04-04"
         },
         {
           "id": "ENG2-D-14",
@@ -4102,7 +4263,9 @@
             "defending": 66,
             "physical": 71
           },
-          "nameKo": "류현우"
+          "nameKo": "류현우",
+          "nationality": "South Korea",
+          "birthDate": "2004-11-15"
         },
         {
           "id": "ENG2-D-15",
@@ -4140,7 +4303,9 @@
             "defending": 49,
             "physical": 58
           },
-          "nameKo": "오신 레드먼드"
+          "nameKo": "오신 레드먼드",
+          "nationality": "Ireland",
+          "birthDate": "2002-06-22"
         },
         {
           "id": "ENG2-D-16",
@@ -4178,7 +4343,9 @@
             "defending": 48,
             "physical": 61
           },
-          "nameKo": "마마두 디알랑코"
+          "nameKo": "마마두 디알랑코",
+          "nationality": "Senegal",
+          "birthDate": "2005-09-17"
         },
         {
           "id": "ENG2-D-17",
@@ -4215,7 +4382,9 @@
             "defending": 49,
             "physical": 70
           },
-          "nameKo": "루카 브라네크"
+          "nameKo": "루카 브라네크",
+          "nationality": "Czechia",
+          "birthDate": "1997-12-24"
         },
         {
           "id": "ENG2-D-18",
@@ -4253,7 +4422,9 @@
             "defending": 52,
             "physical": 60
           },
-          "nameKo": "티아구 페랄"
+          "nameKo": "티아구 페랄",
+          "nationality": "Brazil",
+          "birthDate": "2006-03-03"
         },
         {
           "id": "ENG2-D-19",
@@ -4288,7 +4459,8 @@
             "reflexes": 72,
             "positioning": 69
           },
-          "nationality": "Sweden"
+          "nationality": "Sweden",
+          "birthDate": "2001-06-18"
         },
         {
           "id": "ENG2-D-20",
@@ -4326,7 +4498,8 @@
             "defending": 74,
             "physical": 76
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2000-02-06"
         },
         {
           "id": "ENG2-D-21",
@@ -4365,7 +4538,8 @@
             "defending": 69,
             "physical": 67
           },
-          "nationality": "Ireland"
+          "nationality": "Ireland",
+          "birthDate": "2004-03-07"
         },
         {
           "id": "ENG2-D-22",
@@ -4404,7 +4578,8 @@
             "defending": 70,
             "physical": 66
           },
-          "nationality": "Morocco"
+          "nationality": "Morocco",
+          "birthDate": "2002-12-16"
         },
         {
           "id": "ENG2-D-23",
@@ -4443,7 +4618,8 @@
             "defending": 74,
             "physical": 73
           },
-          "nationality": "Serbia"
+          "nationality": "Serbia",
+          "birthDate": "1999-01-13"
         },
         {
           "id": "ENG2-D-24",
@@ -4482,7 +4658,8 @@
             "defending": 65,
             "physical": 68
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-10-06"
         },
         {
           "id": "ENG2-D-25",
@@ -4521,7 +4698,8 @@
             "defending": 39,
             "physical": 56
           },
-          "nationality": "Brazil"
+          "nationality": "Brazil",
+          "birthDate": "2002-11-03"
         },
         {
           "id": "ENG2-D-26",
@@ -4559,7 +4737,8 @@
             "defending": 34,
             "physical": 74
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2001-04-24"
         },
         {
           "id": "ENG2-D-27",
@@ -4598,7 +4777,8 @@
             "defending": 38,
             "physical": 60
           },
-          "nationality": "South Korea"
+          "nationality": "South Korea",
+          "birthDate": "2004-05-25"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -4739,7 +4919,9 @@
             "reflexes": 71,
             "positioning": 73
           },
-          "nameKo": "저메인 홀로필드"
+          "nameKo": "저메인 홀로필드",
+          "nationality": "England",
+          "birthDate": "1999-02-22"
         },
         {
           "id": "ENG2-E-02",
@@ -4776,7 +4958,9 @@
             "defending": 78,
             "physical": 76
           },
-          "nameKo": "마티스 베르하렌"
+          "nameKo": "마티스 베르하렌",
+          "nationality": "Belgium",
+          "birthDate": "2001-05-09"
         },
         {
           "id": "ENG2-E-03",
@@ -4813,7 +4997,9 @@
             "defending": 75,
             "physical": 74
           },
-          "nameKo": "마흐무드 엘세파리"
+          "nameKo": "마흐무드 엘세파리",
+          "nationality": "Egypt",
+          "birthDate": "2000-08-28"
         },
         {
           "id": "ENG2-E-04",
@@ -4851,7 +5037,9 @@
             "defending": 69,
             "physical": 66
           },
-          "nameKo": "팜뚜언아인"
+          "nameKo": "팜뚜언아인",
+          "nationality": "Vietnam",
+          "birthDate": "2004-03-11"
         },
         {
           "id": "ENG2-E-05",
@@ -4889,7 +5077,9 @@
             "defending": 70,
             "physical": 73
           },
-          "nameKo": "앨러스데어 맥렌"
+          "nameKo": "앨러스데어 맥렌",
+          "nationality": "Scotland",
+          "birthDate": "1998-10-18"
         },
         {
           "id": "ENG2-E-06",
@@ -4927,7 +5117,9 @@
             "defending": 63,
             "physical": 71
           },
-          "nameKo": "파페 디아뉴 은다오"
+          "nameKo": "파페 디아뉴 은다오",
+          "nationality": "Senegal",
+          "birthDate": "2002-09-21"
         },
         {
           "id": "ENG2-E-07",
@@ -4965,7 +5157,9 @@
             "defending": 47,
             "physical": 64
           },
-          "nameKo": "에스테반 롤단 벨라"
+          "nameKo": "에스테반 롤단 벨라",
+          "nationality": "Spain",
+          "birthDate": "2006-08-28"
         },
         {
           "id": "ENG2-E-08",
@@ -5002,7 +5196,9 @@
             "defending": 51,
             "physical": 75
           },
-          "nameKo": "마르코 트리푸네츠"
+          "nameKo": "마르코 트리푸네츠",
+          "nationality": "Croatia",
+          "birthDate": "2000-03-15"
         },
         {
           "id": "ENG2-E-09",
@@ -5040,7 +5236,9 @@
             "defending": 51,
             "physical": 62
           },
-          "nameKo": "노에 케루안"
+          "nameKo": "노에 케루안",
+          "nationality": "France",
+          "birthDate": "2003-10-18"
         },
         {
           "id": "ENG2-E-10",
@@ -5074,7 +5272,9 @@
             "reflexes": 68,
             "positioning": 65
           },
-          "nameKo": "로넌 맥개리티"
+          "nameKo": "로넌 맥개리티",
+          "nationality": "Ireland",
+          "birthDate": "2001-12-28"
         },
         {
           "id": "ENG2-E-11",
@@ -5112,7 +5312,9 @@
             "defending": 70,
             "physical": 68
           },
-          "nameKo": "주앙 발렌트 호샤"
+          "nameKo": "주앙 발렌트 호샤",
+          "nationality": "Portugal",
+          "birthDate": "2001-05-09"
         },
         {
           "id": "ENG2-E-12",
@@ -5149,7 +5351,9 @@
             "defending": 70,
             "physical": 71
           },
-          "nameKo": "치솜 오케지에"
+          "nameKo": "치솜 오케지에",
+          "nationality": "Nigeria",
+          "birthDate": "2003-10-10"
         },
         {
           "id": "ENG2-E-13",
@@ -5187,7 +5391,9 @@
             "defending": 62,
             "physical": 61
           },
-          "nameKo": "케렘 아이도을루"
+          "nameKo": "케렘 아이도을루",
+          "nationality": "Turkey",
+          "birthDate": "2006-07-03"
         },
         {
           "id": "ENG2-E-14",
@@ -5225,7 +5431,9 @@
             "defending": 60,
             "physical": 69
           },
-          "nameKo": "센다 타카히로"
+          "nameKo": "센다 다카히로",
+          "nationality": "Japan",
+          "birthDate": "2003-08-20"
         },
         {
           "id": "ENG2-E-15",
@@ -5263,7 +5471,9 @@
             "defending": 49,
             "physical": 60
           },
-          "nameKo": "아유브 제라디"
+          "nameKo": "아유브 제라디",
+          "nationality": "Morocco",
+          "birthDate": "2002-05-17"
         },
         {
           "id": "ENG2-E-16",
@@ -5301,7 +5511,9 @@
             "defending": 52,
             "physical": 59
           },
-          "nameKo": "리누스 아르베달"
+          "nameKo": "리누스 아르베달",
+          "nationality": "Sweden",
+          "birthDate": "2005-02-14"
         },
         {
           "id": "ENG2-E-17",
@@ -5338,7 +5550,9 @@
             "defending": 43,
             "physical": 69
           },
-          "nameKo": "퀘시 테테 멘사"
+          "nameKo": "퀘시 테테 멘사",
+          "nationality": "Ghana",
+          "birthDate": "1998-07-19"
         },
         {
           "id": "ENG2-E-18",
@@ -5376,7 +5590,9 @@
             "defending": 51,
             "physical": 61
           },
-          "nameKo": "백성호"
+          "nameKo": "백성호",
+          "nationality": "South Korea",
+          "birthDate": "2007-12-12"
         },
         {
           "id": "ENG2-E-19",
@@ -5411,7 +5627,8 @@
             "reflexes": 69,
             "positioning": 66
           },
-          "nationality": "Germany"
+          "nationality": "Germany",
+          "birthDate": "2001-01-09"
         },
         {
           "id": "ENG2-E-20",
@@ -5449,7 +5666,8 @@
             "defending": 71,
             "physical": 73
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2000-05-25"
         },
         {
           "id": "ENG2-E-21",
@@ -5488,7 +5706,8 @@
             "defending": 66,
             "physical": 64
           },
-          "nationality": "Scotland"
+          "nationality": "Scotland",
+          "birthDate": "2004-08-04"
         },
         {
           "id": "ENG2-E-22",
@@ -5527,7 +5746,8 @@
             "defending": 67,
             "physical": 63
           },
-          "nationality": "Turkey"
+          "nationality": "Turkey",
+          "birthDate": "2002-03-07"
         },
         {
           "id": "ENG2-E-23",
@@ -5566,7 +5786,8 @@
             "defending": 71,
             "physical": 70
           },
-          "nationality": "Denmark"
+          "nationality": "Denmark",
+          "birthDate": "1999-10-18"
         },
         {
           "id": "ENG2-E-24",
@@ -5605,7 +5826,8 @@
             "defending": 62,
             "physical": 65
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-01-25"
         },
         {
           "id": "ENG2-E-25",
@@ -5644,7 +5866,8 @@
             "defending": 38,
             "physical": 53
           },
-          "nationality": "Colombia"
+          "nationality": "Colombia",
+          "birthDate": "2002-12-08"
         },
         {
           "id": "ENG2-E-26",
@@ -5682,12 +5905,13 @@
             "defending": 33,
             "physical": 71
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2001-07-07"
         },
         {
           "id": "ENG2-E-27",
           "name": "Shunpei Nagase",
-          "nameKo": "슌페이 나가세",
+          "nameKo": "나가세 슌페이",
           "squad": 3,
           "role": "OUTFIELD",
           "portrait": {
@@ -5721,7 +5945,8 @@
             "defending": 37,
             "physical": 57
           },
-          "nationality": "Japan"
+          "nationality": "Japan",
+          "birthDate": "2004-02-10"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -5862,7 +6087,9 @@
             "reflexes": 76,
             "positioning": 76
           },
-          "nameKo": "애덤 모수리"
+          "nameKo": "애덤 모수리",
+          "nationality": "England",
+          "birthDate": "1999-07-19"
         },
         {
           "id": "ENG2-F-02",
@@ -5899,7 +6126,9 @@
             "defending": 82,
             "physical": 79
           },
-          "nameKo": "야쿠프 하벨카"
+          "nameKo": "야쿠프 하벨카",
+          "nationality": "Czechia",
+          "birthDate": "2000-08-24"
         },
         {
           "id": "ENG2-F-03",
@@ -5936,7 +6165,9 @@
             "defending": 78,
             "physical": 83
           },
-          "nameKo": "콰쿠 아기렌"
+          "nameKo": "콰쿠 아기렌",
+          "nationality": "Ghana",
+          "birthDate": "2001-05-17"
         },
         {
           "id": "ENG2-F-04",
@@ -5974,7 +6205,9 @@
             "defending": 77,
             "physical": 72
           },
-          "nameKo": "이케르 몬텔라라"
+          "nameKo": "이케르 몬텔라라",
+          "nationality": "Spain",
+          "birthDate": "2004-06-22"
         },
         {
           "id": "ENG2-F-05",
@@ -6012,7 +6245,9 @@
             "defending": 78,
             "physical": 79
           },
-          "nameKo": "펠릭스 도른베르크"
+          "nameKo": "펠릭스 도른베르크",
+          "nationality": "Germany",
+          "birthDate": "1998-03-11"
         },
         {
           "id": "ENG2-F-06",
@@ -6050,7 +6285,9 @@
             "defending": 69,
             "physical": 76
           },
-          "nameKo": "문재혁"
+          "nameKo": "문재혁",
+          "nationality": "South Korea",
+          "birthDate": "2002-12-04"
         },
         {
           "id": "ENG2-F-07",
@@ -6088,7 +6325,9 @@
             "defending": 52,
             "physical": 68
           },
-          "nameKo": "타리크 멜링턴"
+          "nameKo": "타리크 멜링턴",
+          "nationality": "England",
+          "birthDate": "2005-01-13"
         },
         {
           "id": "ENG2-F-08",
@@ -6125,7 +6364,9 @@
             "defending": 56,
             "physical": 80
           },
-          "nameKo": "위고 들로네"
+          "nameKo": "위고 들로네",
+          "nationality": "France",
+          "birthDate": "2000-10-22"
         },
         {
           "id": "ENG2-F-09",
@@ -6163,7 +6404,9 @@
             "defending": 54,
             "physical": 64
           },
-          "nameKo": "크리스티안 보레로"
+          "nameKo": "크리스티안 보레로",
+          "nationality": "Colombia",
+          "birthDate": "2003-07-03"
         },
         {
           "id": "ENG2-F-10",
@@ -6197,7 +6440,9 @@
             "reflexes": 72,
             "positioning": 67
           },
-          "nameKo": "마르틴 젤레나크"
+          "nameKo": "마르틴 젤레나크",
+          "nationality": "Slovakia",
+          "birthDate": "2002-09-21"
         },
         {
           "id": "ENG2-F-11",
@@ -6235,7 +6480,9 @@
             "defending": 78,
             "physical": 73
           },
-          "nameKo": "아데왈레 올로룬"
+          "nameKo": "아데왈레 올로룬",
+          "nationality": "Nigeria",
+          "birthDate": "2001-04-04"
         },
         {
           "id": "ENG2-F-12",
@@ -6272,7 +6519,9 @@
             "defending": 75,
             "physical": 75
           },
-          "nameKo": "파레스 벤 라미"
+          "nameKo": "파레스 벤 라미",
+          "nationality": "Tunisia",
+          "birthDate": "2003-07-11"
         },
         {
           "id": "ENG2-F-13",
@@ -6310,7 +6559,9 @@
             "defending": 68,
             "physical": 65
           },
-          "nameKo": "유언 맥커니"
+          "nameKo": "유언 맥커니",
+          "nationality": "Ireland",
+          "birthDate": "2006-10-06"
         },
         {
           "id": "ENG2-F-14",
@@ -6348,7 +6599,9 @@
             "defending": 64,
             "physical": 72
           },
-          "nameKo": "니시무라 카이토"
+          "nameKo": "니시무라 가이토",
+          "nationality": "Japan",
+          "birthDate": "2003-01-21"
         },
         {
           "id": "ENG2-F-15",
@@ -6386,7 +6639,9 @@
             "defending": 50,
             "physical": 60
           },
-          "nameKo": "호드리구 메이렐레스"
+          "nameKo": "호드리구 메이렐레스",
+          "nationality": "Brazil",
+          "birthDate": "2002-04-12"
         },
         {
           "id": "ENG2-F-16",
@@ -6424,7 +6679,9 @@
             "defending": 56,
             "physical": 62
           },
-          "nameKo": "오웨인 트레베선"
+          "nameKo": "오웨인 트레베선",
+          "nationality": "Wales",
+          "birthDate": "2005-03-03"
         },
         {
           "id": "ENG2-F-17",
@@ -6461,7 +6718,9 @@
             "defending": 46,
             "physical": 79
           },
-          "nameKo": "부바카르 셈벤"
+          "nameKo": "부바카르 셈벤",
+          "nationality": "Senegal",
+          "birthDate": "1998-06-10"
         },
         {
           "id": "ENG2-F-18",
@@ -6499,7 +6758,9 @@
             "defending": 58,
             "physical": 66
           },
-          "nameKo": "곤살루 바렐루"
+          "nameKo": "곤살루 바렐루",
+          "nationality": "Portugal",
+          "birthDate": "2006-01-05"
         },
         {
           "id": "ENG2-F-19",
@@ -6534,7 +6795,8 @@
             "reflexes": 74,
             "positioning": 70
           },
-          "nationality": "Croatia"
+          "nationality": "Croatia",
+          "birthDate": "2001-08-24"
         },
         {
           "id": "ENG2-F-20",
@@ -6572,7 +6834,8 @@
             "defending": 76,
             "physical": 78
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2000-08-04"
         },
         {
           "id": "ENG2-F-21",
@@ -6611,7 +6874,8 @@
             "defending": 71,
             "physical": 69
           },
-          "nationality": "France"
+          "nationality": "France",
+          "birthDate": "2004-09-01"
         },
         {
           "id": "ENG2-F-22",
@@ -6650,7 +6914,8 @@
             "defending": 72,
             "physical": 68
           },
-          "nationality": "Tunisia"
+          "nationality": "Tunisia",
+          "birthDate": "2002-06-22"
         },
         {
           "id": "ENG2-F-23",
@@ -6689,7 +6954,8 @@
             "defending": 76,
             "physical": 75
           },
-          "nationality": "Norway"
+          "nationality": "Norway",
+          "birthDate": "1999-11-27"
         },
         {
           "id": "ENG2-F-24",
@@ -6728,7 +6994,8 @@
             "defending": 67,
             "physical": 70
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-04-24"
         },
         {
           "id": "ENG2-F-25",
@@ -6767,7 +7034,8 @@
             "defending": 41,
             "physical": 58
           },
-          "nationality": "Argentina"
+          "nationality": "Argentina",
+          "birthDate": "2002-01-13"
         },
         {
           "id": "ENG2-F-26",
@@ -6805,7 +7073,8 @@
             "defending": 35,
             "physical": 76
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2001-10-02"
         },
         {
           "id": "ENG2-F-27",
@@ -6844,7 +7113,8 @@
             "defending": 39,
             "physical": 62
           },
-          "nationality": "South Korea"
+          "nationality": "South Korea",
+          "birthDate": "2004-07-23"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -6985,7 +7255,9 @@
             "reflexes": 74,
             "positioning": 74
           },
-          "nameKo": "엘리엇 맥팔레인"
+          "nameKo": "엘리엇 맥팔레인",
+          "nationality": "Scotland",
+          "birthDate": "1999-12-20"
         },
         {
           "id": "ENG2-G-02",
@@ -7022,7 +7294,9 @@
             "defending": 79,
             "physical": 75
           },
-          "nameKo": "유세프 함다니"
+          "nameKo": "유세프 함다니",
+          "nationality": "Morocco",
+          "birthDate": "2000-07-23"
         },
         {
           "id": "ENG2-G-03",
@@ -7059,7 +7333,9 @@
             "defending": 77,
             "physical": 74
           },
-          "nameKo": "토비 아주월레"
+          "nameKo": "토비 아주월레",
+          "nationality": "Nigeria",
+          "birthDate": "2001-06-26"
         },
         {
           "id": "ENG2-G-04",
@@ -7097,7 +7373,9 @@
             "defending": 72,
             "physical": 67
           },
-          "nameKo": "호시자와 리쿠"
+          "nameKo": "호시자와 리쿠",
+          "nationality": "Japan",
+          "birthDate": "2004-09-09"
         },
         {
           "id": "ENG2-G-05",
@@ -7135,7 +7413,9 @@
             "defending": 74,
             "physical": 75
           },
-          "nameKo": "스벤 판 달렌"
+          "nameKo": "스벤 판 달렌",
+          "nationality": "Netherlands",
+          "birthDate": "1998-08-12"
         },
         {
           "id": "ENG2-G-06",
@@ -7173,7 +7453,9 @@
             "defending": 66,
             "physical": 72
           },
-          "nameKo": "레안드루 피레스 멜루"
+          "nameKo": "레안드루 피레스 멜루",
+          "nationality": "Brazil",
+          "birthDate": "2002-11-03"
         },
         {
           "id": "ENG2-G-07",
@@ -7211,7 +7493,9 @@
             "defending": 53,
             "physical": 61
           },
-          "nameKo": "게틴 리더크"
+          "nameKo": "게틴 리더크",
+          "nationality": "Wales",
+          "birthDate": "2005-10-26"
         },
         {
           "id": "ENG2-G-08",
@@ -7248,7 +7532,9 @@
             "defending": 51,
             "physical": 73
           },
-          "nameKo": "무사 바디앙"
+          "nameKo": "무사 바디앙",
+          "nationality": "Senegal",
+          "birthDate": "2000-01-21"
         },
         {
           "id": "ENG2-G-09",
@@ -7286,7 +7572,9 @@
             "defending": 53,
             "physical": 62
           },
-          "nameKo": "마테오 라벨리"
+          "nameKo": "마테오 라벨리",
+          "nationality": "Italy",
+          "birthDate": "2003-08-20"
         },
         {
           "id": "ENG2-G-10",
@@ -7320,7 +7608,9 @@
             "reflexes": 65,
             "positioning": 67
           },
-          "nameKo": "퀘쿠 아산테 보아디"
+          "nameKo": "퀘쿠 아산테 보아디",
+          "nationality": "Ghana",
+          "birthDate": "2002-10-06"
         },
         {
           "id": "ENG2-G-11",
@@ -7358,7 +7648,9 @@
             "defending": 73,
             "physical": 69
           },
-          "nameKo": "페테르 흐로니크"
+          "nameKo": "페테르 흐로니크",
+          "nationality": "Slovakia",
+          "birthDate": "2001-03-11"
         },
         {
           "id": "ENG2-G-12",
@@ -7395,7 +7687,9 @@
             "defending": 71,
             "physical": 70
           },
-          "nameKo": "자카리아 엘우아르디"
+          "nameKo": "자카리아 엘우아르디",
+          "nationality": "Morocco",
+          "birthDate": "2003-04-12"
         },
         {
           "id": "ENG2-G-13",
@@ -7433,7 +7727,9 @@
             "defending": 66,
             "physical": 63
           },
-          "nameKo": "남준석"
+          "nameKo": "남준석",
+          "nationality": "South Korea",
+          "birthDate": "2006-05-09"
         },
         {
           "id": "ENG2-G-14",
@@ -7471,7 +7767,9 @@
             "defending": 66,
             "physical": 66
           },
-          "nameKo": "퍼거스 던리비"
+          "nameKo": "퍼거스 던리비",
+          "nationality": "Ireland",
+          "birthDate": "2003-10-02"
         },
         {
           "id": "ENG2-G-15",
@@ -7509,7 +7807,9 @@
             "defending": 47,
             "physical": 56
           },
-          "nameKo": "안드레스 카르데날"
+          "nameKo": "안드레스 카르데날",
+          "nationality": "Colombia",
+          "birthDate": "2002-07-23"
         },
         {
           "id": "ENG2-G-16",
@@ -7547,7 +7847,9 @@
             "defending": 53,
             "physical": 58
           },
-          "nameKo": "타이렐 애슈퍼드"
+          "nameKo": "타이렐 애슈퍼드",
+          "nationality": "England",
+          "birthDate": "2005-12-20"
         },
         {
           "id": "ENG2-G-17",
@@ -7584,7 +7886,9 @@
             "defending": 46,
             "physical": 70
           },
-          "nameKo": "호콘 스테인스루드"
+          "nameKo": "호콘 스테인스루드",
+          "nationality": "Norway",
+          "birthDate": "1998-01-01"
         },
         {
           "id": "ENG2-G-18",
@@ -7622,7 +7926,9 @@
             "defending": 53,
             "physical": 61
           },
-          "nameKo": "셀림 카라한"
+          "nameKo": "셀림 카라한",
+          "nationality": "Turkey",
+          "birthDate": "2007-10-26"
         },
         {
           "id": "ENG2-G-19",
@@ -7657,7 +7963,8 @@
             "reflexes": 70,
             "positioning": 67
           },
-          "nationality": "Spain"
+          "nationality": "Spain",
+          "birthDate": "2001-07-19"
         },
         {
           "id": "ENG2-G-20",
@@ -7695,7 +8002,8 @@
             "defending": 72,
             "physical": 74
           },
-          "nationality": "Ghana"
+          "nationality": "Ghana",
+          "birthDate": "2000-07-27"
         },
         {
           "id": "ENG2-G-21",
@@ -7734,7 +8042,8 @@
             "defending": 67,
             "physical": 65
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-02-22"
         },
         {
           "id": "ENG2-G-22",
@@ -7773,7 +8082,8 @@
             "defending": 68,
             "physical": 64
           },
-          "nationality": "Algeria"
+          "nationality": "Algeria",
+          "birthDate": "2002-09-17"
         },
         {
           "id": "ENG2-G-23",
@@ -7812,7 +8122,8 @@
             "defending": 72,
             "physical": 71
           },
-          "nationality": "Poland"
+          "nationality": "Poland",
+          "birthDate": "1999-08-20"
         },
         {
           "id": "ENG2-G-24",
@@ -7851,7 +8162,8 @@
             "defending": 63,
             "physical": 66
           },
-          "nationality": "France"
+          "nationality": "France",
+          "birthDate": "2003-07-23"
         },
         {
           "id": "ENG2-G-25",
@@ -7890,7 +8202,8 @@
             "defending": 39,
             "physical": 54
           },
-          "nationality": "Portugal"
+          "nationality": "Portugal",
+          "birthDate": "2002-02-18"
         },
         {
           "id": "ENG2-G-26",
@@ -7928,12 +8241,13 @@
             "defending": 34,
             "physical": 72
           },
-          "nationality": "Ivory Coast"
+          "nationality": "Ivory Coast",
+          "birthDate": "2001-05-25"
         },
         {
           "id": "ENG2-G-27",
           "name": "Takeru Moriyama",
-          "nameKo": "타케루 모리야마",
+          "nameKo": "모리야마 다케루",
           "squad": 3,
           "role": "OUTFIELD",
           "portrait": {
@@ -7967,7 +8281,8 @@
             "defending": 38,
             "physical": 58
           },
-          "nationality": "Japan"
+          "nationality": "Japan",
+          "birthDate": "2004-04-28"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -8108,7 +8423,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "키어런 오루크"
+          "nameKo": "키어런 오루크",
+          "nationality": "Ireland",
+          "birthDate": "2000-09-25"
         },
         {
           "id": "ENG2-H-02",
@@ -8145,7 +8462,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "콰메 보아두 멘시마"
+          "nameKo": "콰메 보아두 멘시마",
+          "nationality": "Ghana",
+          "birthDate": "2001-10-02"
         },
         {
           "id": "ENG2-H-03",
@@ -8182,7 +8501,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마레크 비소츠키"
+          "nameKo": "마레크 비소츠키",
+          "nationality": "Poland",
+          "birthDate": "2002-11-19"
         },
         {
           "id": "ENG2-H-04",
@@ -8219,7 +8540,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "티아구 노게이랄"
+          "nameKo": "티아구 노게이랄",
+          "nationality": "Portugal",
+          "birthDate": "2002-04-08"
         },
         {
           "id": "ENG2-H-05",
@@ -8256,7 +8579,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "모리사키 켄타"
+          "nameKo": "모리사키 겐타",
+          "nationality": "Japan",
+          "birthDate": "2003-05-21"
         },
         {
           "id": "ENG2-H-06",
@@ -8293,7 +8618,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "앨피 브랜즈윅"
+          "nameKo": "앨피 브랜즈윅",
+          "nationality": "England",
+          "birthDate": "1999-06-22"
         },
         {
           "id": "ENG2-H-07",
@@ -8330,7 +8657,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "니콜라스 아르벨라에스"
+          "nameKo": "니콜라스 아르벨라에스",
+          "nationality": "Colombia",
+          "birthDate": "2004-07-03"
         },
         {
           "id": "ENG2-H-08",
@@ -8367,7 +8696,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이브라히마 은디아르"
+          "nameKo": "이브라히마 은디아르",
+          "nationality": "Senegal",
+          "birthDate": "2001-12-04"
         },
         {
           "id": "ENG2-H-09",
@@ -8404,7 +8735,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "미켈 스코우고르"
+          "nameKo": "미켈 스코우고르",
+          "nationality": "Denmark",
+          "birthDate": "2003-01-09"
         },
         {
           "id": "ENG2-H-10",
@@ -8438,7 +8771,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아딜 벤나임"
+          "nameKo": "아딜 벤나임",
+          "nationality": "Morocco",
+          "birthDate": "2004-03-07"
         },
         {
           "id": "ENG2-H-11",
@@ -8475,7 +8810,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "로스 뮤어헤드"
+          "nameKo": "로스 뮤어헤드",
+          "nationality": "Scotland",
+          "birthDate": "2001-10-02"
         },
         {
           "id": "ENG2-H-12",
@@ -8512,7 +8849,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "치디 오카포르"
+          "nameKo": "치디 오카포르",
+          "nationality": "Nigeria",
+          "birthDate": "2004-01-13"
         },
         {
           "id": "ENG2-H-13",
@@ -8549,7 +8888,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "니콜라 페트로바츠"
+          "nameKo": "니콜라 페트로바츠",
+          "nationality": "Serbia",
+          "birthDate": "2005-12-12"
         },
         {
           "id": "ENG2-H-14",
@@ -8586,7 +8927,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "권민재"
+          "nameKo": "권민재",
+          "nationality": "South Korea",
+          "birthDate": "2005-07-15"
         },
         {
           "id": "ENG2-H-15",
@@ -8623,7 +8966,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "제이번 힐턴"
+          "nameKo": "제이번 힐턴",
+          "nationality": "Jamaica",
+          "birthDate": "2002-10-10"
         },
         {
           "id": "ENG2-H-16",
@@ -8660,7 +9005,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에밀리오 시스테르나스"
+          "nameKo": "에밀리오 시스테르나스",
+          "nationality": "Chile",
+          "birthDate": "2006-09-01"
         },
         {
           "id": "ENG2-H-17",
@@ -8697,7 +9044,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "리스 펜워든"
+          "nameKo": "리스 펜워든",
+          "nationality": "Wales",
+          "birthDate": "2002-08-04"
         },
         {
           "id": "ENG2-H-18",
@@ -8734,7 +9083,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "나심 제르긴"
+          "nameKo": "나심 제르긴",
+          "nationality": "Algeria",
+          "birthDate": "2007-11-03"
         },
         {
           "id": "ENG2-H-19",
@@ -8769,7 +9120,8 @@
             "reflexes": 65,
             "positioning": 63
           },
-          "nationality": "Netherlands"
+          "nationality": "Netherlands",
+          "birthDate": "2001-10-22"
         },
         {
           "id": "ENG2-H-20",
@@ -8807,7 +9159,8 @@
             "defending": 67,
             "physical": 69
           },
-          "nationality": "Ivory Coast"
+          "nationality": "Ivory Coast",
+          "birthDate": "2000-06-14"
         },
         {
           "id": "ENG2-H-21",
@@ -8846,7 +9199,8 @@
             "defending": 63,
             "physical": 61
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-03-07"
         },
         {
           "id": "ENG2-H-22",
@@ -8885,7 +9239,8 @@
             "defending": 64,
             "physical": 60
           },
-          "nationality": "Morocco"
+          "nationality": "Morocco",
+          "birthDate": "2002-08-08"
         },
         {
           "id": "ENG2-H-23",
@@ -8924,7 +9279,8 @@
             "defending": 68,
             "physical": 67
           },
-          "nationality": "Czech Republic"
+          "nationality": "Czechia",
+          "birthDate": "1999-09-13"
         },
         {
           "id": "ENG2-H-24",
@@ -8963,7 +9319,8 @@
             "defending": 59,
             "physical": 62
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-10-18"
         },
         {
           "id": "ENG2-H-25",
@@ -9002,7 +9359,8 @@
             "defending": 36,
             "physical": 50
           },
-          "nationality": "Brazil"
+          "nationality": "Brazil",
+          "birthDate": "2002-03-23"
         },
         {
           "id": "ENG2-H-26",
@@ -9040,7 +9398,8 @@
             "defending": 32,
             "physical": 68
           },
-          "nationality": "Ghana"
+          "nationality": "Ghana",
+          "birthDate": "2000-12-24"
         },
         {
           "id": "ENG2-H-27",
@@ -9079,7 +9438,8 @@
             "defending": 35,
             "physical": 54
           },
-          "nationality": "South Korea"
+          "nationality": "South Korea",
+          "birthDate": "2004-01-21"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -9220,7 +9580,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "다비드 펜로스"
+          "nameKo": "다비드 펜로스",
+          "nationality": "Wales",
+          "birthDate": "2000-02-18"
         },
         {
           "id": "ENG2-I-02",
@@ -9257,7 +9619,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "타비소 음벨라세"
+          "nameKo": "타비소 음벨라세",
+          "nationality": "South Africa",
+          "birthDate": "1999-09-05"
         },
         {
           "id": "ENG2-I-03",
@@ -9294,7 +9658,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "바츨라프 코네시"
+          "nameKo": "바츨라프 코네시",
+          "nationality": "Czechia",
+          "birthDate": "2000-12-28"
         },
         {
           "id": "ENG2-I-04",
@@ -9331,7 +9697,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마르완 엘케이리"
+          "nameKo": "마르완 엘케이리",
+          "nationality": "Egypt",
+          "birthDate": "2001-03-11"
         },
         {
           "id": "ENG2-I-05",
@@ -9368,7 +9736,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "시바미네 유토"
+          "nameKo": "시바미네 유토",
+          "nationality": "Japan",
+          "birthDate": "2002-02-18"
         },
         {
           "id": "ENG2-I-06",
@@ -9405,7 +9775,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "캘럼 스트래선"
+          "nameKo": "캘럼 스트래선",
+          "nationality": "Scotland",
+          "birthDate": "2001-01-13"
         },
         {
           "id": "ENG2-I-07",
@@ -9442,7 +9814,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "카이우 발렌트 헤이스"
+          "nameKo": "카이우 발렌트 헤이스",
+          "nationality": "Brazil",
+          "birthDate": "2004-08-20"
         },
         {
           "id": "ENG2-I-08",
@@ -9479,7 +9853,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "코피 아기미리"
+          "nameKo": "코피 아기미리",
+          "nationality": "Ghana",
+          "birthDate": "2000-07-27"
         },
         {
           "id": "ENG2-I-09",
@@ -9516,7 +9892,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에밀 노를린드"
+          "nameKo": "에밀 노를린드",
+          "nationality": "Sweden",
+          "birthDate": "2003-02-14"
         },
         {
           "id": "ENG2-I-10",
@@ -9550,7 +9928,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "단 페르후번"
+          "nameKo": "단 페르후번",
+          "nationality": "Netherlands",
+          "birthDate": "2003-04-28"
         },
         {
           "id": "ENG2-I-11",
@@ -9587,7 +9967,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마마두 사레"
+          "nameKo": "마마두 사레",
+          "nationality": "Senegal",
+          "birthDate": "2001-09-17"
         },
         {
           "id": "ENG2-I-12",
@@ -9624,7 +10006,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "리스 헤일우드"
+          "nameKo": "리스 헤일우드",
+          "nationality": "England",
+          "birthDate": "2004-10-18"
         },
         {
           "id": "ENG2-I-13",
@@ -9661,7 +10045,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "알바로 몬테스 데 오카"
+          "nameKo": "알바로 몬테스 데 오카",
+          "nationality": "Spain",
+          "birthDate": "2005-03-07"
         },
         {
           "id": "ENG2-I-14",
@@ -9698,7 +10084,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "백태현"
+          "nameKo": "백태현",
+          "nationality": "South Korea",
+          "birthDate": "2004-08-08"
         },
         {
           "id": "ENG2-I-15",
@@ -9735,7 +10123,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아르디트 레샤니"
+          "nameKo": "아르디트 레샤니",
+          "nationality": "Albania",
+          "birthDate": "2002-09-17"
         },
         {
           "id": "ENG2-I-16",
@@ -9772,7 +10162,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "다리오 맥켄지"
+          "nameKo": "다리오 맥켄지",
+          "nationality": "Jamaica",
+          "birthDate": "2005-10-10"
         },
         {
           "id": "ENG2-I-17",
@@ -9809,7 +10201,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "노아 페어베언"
+          "nameKo": "노아 페어베언",
+          "nationality": "England",
+          "birthDate": "2002-11-19"
         },
         {
           "id": "ENG2-I-18",
@@ -9846,7 +10240,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "훌리안 페레이라"
+          "nameKo": "훌리안 페레이라",
+          "nationality": "Argentina",
+          "birthDate": "2006-08-20"
         },
         {
           "id": "ENG2-I-19",
@@ -9881,7 +10277,8 @@
             "reflexes": 73,
             "positioning": 70
           },
-          "nationality": "Austria"
+          "nationality": "Austria",
+          "birthDate": "2001-09-17"
         },
         {
           "id": "ENG2-I-20",
@@ -9919,7 +10316,8 @@
             "defending": 75,
             "physical": 77
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2000-01-25"
         },
         {
           "id": "ENG2-I-21",
@@ -9958,7 +10356,8 @@
             "defending": 70,
             "physical": 68
           },
-          "nationality": "Denmark"
+          "nationality": "Denmark",
+          "birthDate": "2004-12-20"
         },
         {
           "id": "ENG2-I-22",
@@ -9997,7 +10396,8 @@
             "defending": 71,
             "physical": 67
           },
-          "nationality": "Turkey"
+          "nationality": "Turkey",
+          "birthDate": "2002-11-11"
         },
         {
           "id": "ENG2-I-23",
@@ -10036,7 +10436,8 @@
             "defending": 75,
             "physical": 74
           },
-          "nationality": "Slovakia"
+          "nationality": "Slovakia",
+          "birthDate": "1999-10-10"
         },
         {
           "id": "ENG2-I-24",
@@ -10075,7 +10476,8 @@
             "defending": 66,
             "physical": 69
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-09-05"
         },
         {
           "id": "ENG2-I-25",
@@ -10114,7 +10516,8 @@
             "defending": 40,
             "physical": 57
           },
-          "nationality": "Argentina"
+          "nationality": "Argentina",
+          "birthDate": "2002-04-28"
         },
         {
           "id": "ENG2-I-26",
@@ -10152,7 +10555,8 @@
             "defending": 35,
             "physical": 75
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2001-03-27"
         },
         {
           "id": "ENG2-I-27",
@@ -10191,7 +10595,8 @@
             "defending": 39,
             "physical": 61
           },
-          "nationality": "Japan"
+          "nationality": "Japan",
+          "birthDate": "2004-10-10"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -10332,7 +10737,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "해리슨 크라우더"
+          "nameKo": "해리슨 크라우더",
+          "nationality": "England",
+          "birthDate": "1999-07-15"
         },
         {
           "id": "ENG2-J-02",
@@ -10369,7 +10776,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "쿠아디오 응게상 쿠메"
+          "nameKo": "쿠아디오 응게상 쿠메",
+          "nationality": "Ivory Coast",
+          "birthDate": "1999-08-20"
         },
         {
           "id": "ENG2-J-03",
@@ -10406,7 +10815,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "산데르 호브덴"
+          "nameKo": "산데르 호브덴",
+          "nationality": "Norway",
+          "birthDate": "2001-01-21"
         },
         {
           "id": "ENG2-J-04",
@@ -10443,7 +10854,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "모리카와 다이치"
+          "nameKo": "모리카와 다이치",
+          "nationality": "Japan",
+          "birthDate": "2002-02-26"
         },
         {
           "id": "ENG2-J-05",
@@ -10480,7 +10893,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아니스 벨카셈"
+          "nameKo": "아니스 벨카셈",
+          "nationality": "Algeria",
+          "birthDate": "2000-03-03"
         },
         {
           "id": "ENG2-J-06",
@@ -10517,7 +10932,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이먼 킬로런"
+          "nameKo": "이먼 킬로런",
+          "nationality": "Ireland",
+          "birthDate": "2001-04-08"
         },
         {
           "id": "ENG2-J-07",
@@ -10554,7 +10971,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "하파엘 도우라두"
+          "nameKo": "하파엘 도우라두",
+          "nationality": "Brazil",
+          "birthDate": "2003-09-13"
         },
         {
           "id": "ENG2-J-08",
@@ -10591,7 +11010,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마스 엥홀름"
+          "nameKo": "마스 엥홀름",
+          "nationality": "Denmark",
+          "birthDate": "1999-10-26"
         },
         {
           "id": "ENG2-J-09",
@@ -10628,7 +11049,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "곤살루 실베이라"
+          "nameKo": "곤살루 실베이라",
+          "nationality": "Portugal",
+          "birthDate": "2001-11-11"
         },
         {
           "id": "ENG2-J-10",
@@ -10662,7 +11085,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마티스 응고베"
+          "nameKo": "마티스 응고베",
+          "nationality": "France",
+          "birthDate": "2004-01-25"
         },
         {
           "id": "ENG2-J-11",
@@ -10699,7 +11124,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "오스카 헤일즈워스"
+          "nameKo": "오스카 헤일즈워스",
+          "nationality": "England",
+          "birthDate": "2001-08-16"
         },
         {
           "id": "ENG2-J-12",
@@ -10736,7 +11163,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "나빌 아주지"
+          "nameKo": "나빌 아주지",
+          "nationality": "Morocco",
+          "birthDate": "2002-11-03"
         },
         {
           "id": "ENG2-J-13",
@@ -10773,7 +11202,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "서지환"
+          "nameKo": "서지환",
+          "nationality": "South Korea",
+          "birthDate": "2005-10-26"
         },
         {
           "id": "ENG2-J-14",
@@ -10810,7 +11241,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "재스퍼 펠트하위스"
+          "nameKo": "재스퍼 펠트하위스",
+          "nationality": "Netherlands",
+          "birthDate": "2003-01-05"
         },
         {
           "id": "ENG2-J-15",
@@ -10847,7 +11280,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "야우 멘사 아도"
+          "nameKo": "야우 멘사 아도",
+          "nationality": "Ghana",
+          "birthDate": "2001-12-24"
         },
         {
           "id": "ENG2-J-16",
@@ -10884,7 +11319,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "스테판 벨리나츠"
+          "nameKo": "스테판 벨리나츠",
+          "nationality": "Serbia",
+          "birthDate": "2005-03-11"
         },
         {
           "id": "ENG2-J-17",
@@ -10921,7 +11358,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "라우타로 올메다"
+          "nameKo": "라우타로 올메다",
+          "nationality": "Argentina",
+          "birthDate": "2002-06-26"
         },
         {
           "id": "ENG2-J-18",
@@ -10958,7 +11397,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "말리크 델쿠르"
+          "nameKo": "말리크 델쿠르",
+          "nationality": "France",
+          "birthDate": "2006-09-21"
         },
         {
           "id": "ENG2-J-19",
@@ -10993,7 +11434,8 @@
             "reflexes": 74,
             "positioning": 71
           },
-          "nationality": "Poland"
+          "nationality": "Poland",
+          "birthDate": "2000-12-28"
         },
         {
           "id": "ENG2-J-20",
@@ -11031,7 +11473,8 @@
             "defending": 76,
             "physical": 78
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "1999-12-28"
         },
         {
           "id": "ENG2-J-21",
@@ -11070,7 +11513,8 @@
             "defending": 71,
             "physical": 69
           },
-          "nationality": "Scotland"
+          "nationality": "Scotland",
+          "birthDate": "2004-01-09"
         },
         {
           "id": "ENG2-J-22",
@@ -11109,7 +11553,8 @@
             "defending": 72,
             "physical": 68
           },
-          "nationality": "Tunisia"
+          "nationality": "Tunisia",
+          "birthDate": "2002-02-14"
         },
         {
           "id": "ENG2-J-23",
@@ -11148,7 +11593,8 @@
             "defending": 76,
             "physical": 75
           },
-          "nationality": "Belgium"
+          "nationality": "Belgium",
+          "birthDate": "1999-07-19"
         },
         {
           "id": "ENG2-J-24",
@@ -11187,7 +11633,8 @@
             "defending": 67,
             "physical": 70
           },
-          "nationality": "Mexico"
+          "nationality": "Mexico",
+          "birthDate": "2002-12-28"
         },
         {
           "id": "ENG2-J-25",
@@ -11226,7 +11673,8 @@
             "defending": 41,
             "physical": 58
           },
-          "nationality": "Portugal"
+          "nationality": "Portugal",
+          "birthDate": "2002-05-25"
         },
         {
           "id": "ENG2-J-26",
@@ -11264,7 +11712,8 @@
             "defending": 36,
             "physical": 76
           },
-          "nationality": "Ghana"
+          "nationality": "Ghana",
+          "birthDate": "2001-10-10"
         },
         {
           "id": "ENG2-J-27",
@@ -11303,7 +11752,8 @@
             "defending": 40,
             "physical": 62
           },
-          "nationality": "South Korea"
+          "nationality": "South Korea",
+          "birthDate": "2004-03-11"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -11444,7 +11894,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "요나스 칼레르보"
+          "nameKo": "요나스 칼레르보",
+          "nationality": "Finland",
+          "birthDate": "1999-12-28"
         },
         {
           "id": "ENG2-K-02",
@@ -11481,7 +11933,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "루쿠사 말론도"
+          "nameKo": "루쿠사 말론도",
+          "nationality": "DR Congo",
+          "birthDate": "2000-03-03"
         },
         {
           "id": "ENG2-K-03",
@@ -11518,7 +11972,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아치 브램웰"
+          "nameKo": "아치 브램웰",
+          "nationality": "England",
+          "birthDate": "2002-06-06"
         },
         {
           "id": "ENG2-K-04",
@@ -11555,7 +12011,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에미르 샤히노을루"
+          "nameKo": "에미르 샤히노을루",
+          "nationality": "Turkey",
+          "birthDate": "2002-05-09"
         },
         {
           "id": "ENG2-K-05",
@@ -11592,7 +12050,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "장현우"
+          "nameKo": "장현우",
+          "nationality": "South Korea",
+          "birthDate": "2003-04-12"
         },
         {
           "id": "ENG2-K-06",
@@ -11629,7 +12089,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "프레이저 매카이버"
+          "nameKo": "프레이저 매카이버",
+          "nationality": "Scotland",
+          "birthDate": "2001-07-03"
         },
         {
           "id": "ENG2-K-07",
@@ -11640,7 +12102,7 @@
           "secondaryPositions": [
             "RM"
           ],
-          "age": 22,
+          "age": 29,
           "shirtNumber": 7,
           "overall": 67,
           "stats": {
@@ -11666,7 +12128,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이브라히마 센 음바예"
+          "nameKo": "이브라히마 센 음바예",
+          "nationality": "Senegal",
+          "birthDate": "1997-02-26"
         },
         {
           "id": "ENG2-K-08",
@@ -11703,7 +12167,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에밀리아노 트레비뇨"
+          "nameKo": "에밀리아노 트레비뇨",
+          "nationality": "Mexico",
+          "birthDate": "2001-09-17"
         },
         {
           "id": "ENG2-K-09",
@@ -11740,7 +12206,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "뤼시앵 마르틀로"
+          "nameKo": "뤼시앵 마르틀로",
+          "nationality": "France",
+          "birthDate": "2003-08-20"
         },
         {
           "id": "ENG2-K-10",
@@ -11774,7 +12242,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "다니엘 키프로노"
+          "nameKo": "다니엘 키프로노",
+          "nationality": "Kenya",
+          "birthDate": "2004-02-06"
         },
         {
           "id": "ENG2-K-11",
@@ -11811,7 +12281,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "알빈 노르딘"
+          "nameKo": "알빈 노르딘",
+          "nationality": "Sweden",
+          "birthDate": "2001-11-07"
         },
         {
           "id": "ENG2-K-12",
@@ -11848,7 +12320,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "리코 보몬트"
+          "nameKo": "리코 보몬트",
+          "nationality": "England",
+          "birthDate": "2004-04-08"
         },
         {
           "id": "ENG2-K-13",
@@ -11885,7 +12359,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "자코모 벨루치"
+          "nameKo": "자코모 벨루치",
+          "nationality": "Italy",
+          "birthDate": "2005-05-25"
         },
         {
           "id": "ENG2-K-14",
@@ -11922,7 +12398,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "판민코아"
+          "nameKo": "판민코아",
+          "nationality": "Vietnam",
+          "birthDate": "2005-02-18"
         },
         {
           "id": "ENG2-K-15",
@@ -11959,7 +12437,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "카밀 로고프스키"
+          "nameKo": "카밀 로고프스키",
+          "nationality": "Poland",
+          "birthDate": "2002-07-07"
         },
         {
           "id": "ENG2-K-16",
@@ -11996,7 +12476,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "호아킨 우루티아"
+          "nameKo": "호아킨 우루티아",
+          "nationality": "Chile",
+          "birthDate": "2006-12-04"
         },
         {
           "id": "ENG2-K-17",
@@ -12033,7 +12515,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "추쿠디 이케나"
+          "nameKo": "추쿠디 이케나",
+          "nationality": "Nigeria",
+          "birthDate": "2002-05-25"
         },
         {
           "id": "ENG2-K-18",
@@ -12070,7 +12554,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이완 루엘린"
+          "nameKo": "이완 루엘린",
+          "nationality": "Wales",
+          "birthDate": "2007-02-02"
         },
         {
           "id": "ENG2-K-19",
@@ -12105,7 +12591,8 @@
             "reflexes": 63,
             "positioning": 61
           },
-          "nationality": "Wales"
+          "nationality": "Wales",
+          "birthDate": "2001-11-23"
         },
         {
           "id": "ENG2-K-20",
@@ -12143,7 +12630,8 @@
             "defending": 66,
             "physical": 68
           },
-          "nationality": "Cameroon"
+          "nationality": "Cameroon",
+          "birthDate": "2000-11-19"
         },
         {
           "id": "ENG2-K-21",
@@ -12182,7 +12670,8 @@
             "defending": 62,
             "physical": 60
           },
-          "nationality": "Germany"
+          "nationality": "Germany",
+          "birthDate": "2004-10-06"
         },
         {
           "id": "ENG2-K-22",
@@ -12221,7 +12710,8 @@
             "defending": 62,
             "physical": 58
           },
-          "nationality": "Algeria"
+          "nationality": "Algeria",
+          "birthDate": "2002-09-09"
         },
         {
           "id": "ENG2-K-23",
@@ -12260,7 +12750,8 @@
             "defending": 67,
             "physical": 66
           },
-          "nationality": "Croatia"
+          "nationality": "Croatia",
+          "birthDate": "1999-04-04"
         },
         {
           "id": "ENG2-K-24",
@@ -12299,7 +12790,8 @@
             "defending": 58,
             "physical": 61
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-11-03"
         },
         {
           "id": "ENG2-K-25",
@@ -12338,7 +12830,8 @@
             "defending": 36,
             "physical": 49
           },
-          "nationality": "Colombia"
+          "nationality": "Colombia",
+          "birthDate": "2002-10-10"
         },
         {
           "id": "ENG2-K-26",
@@ -12376,7 +12869,8 @@
             "defending": 32,
             "physical": 66
           },
-          "nationality": "Ivory Coast"
+          "nationality": "Ivory Coast",
+          "birthDate": "2001-09-05"
         },
         {
           "id": "ENG2-K-27",
@@ -12415,7 +12909,8 @@
             "defending": 34,
             "physical": 52
           },
-          "nationality": "Spain"
+          "nationality": "Spain",
+          "birthDate": "2004-12-08"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -12556,7 +13051,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "조던 휘테이커"
+          "nameKo": "조던 휘테이커",
+          "nationality": "England",
+          "birthDate": "1999-05-25"
         },
         {
           "id": "ENG2-L-02",
@@ -12593,7 +13090,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "요리스 판덴베르허"
+          "nameKo": "요리스 판덴베르허",
+          "nationality": "Belgium",
+          "birthDate": "2000-06-14"
         },
         {
           "id": "ENG2-L-03",
@@ -12630,7 +13129,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "켈레치 은워수"
+          "nameKo": "켈레치 은워수",
+          "nationality": "Nigeria",
+          "birthDate": "2001-07-19"
         },
         {
           "id": "ENG2-L-04",
@@ -12667,11 +13168,13 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "쿠로다 렌지"
+          "nameKo": "구로다 렌지",
+          "nationality": "Japan",
+          "birthDate": "2003-08-08"
         },
         {
           "id": "ENG2-L-05",
-          "name": "Luka Vukelic",
+          "name": "Luka Vidaković",
           "squad": 1,
           "role": "OUTFIELD",
           "position": "CDM",
@@ -12704,7 +13207,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "루카 부켈리치"
+          "nameKo": "루카 비다코비치",
+          "nationality": "Croatia",
+          "birthDate": "2001-05-09"
         },
         {
           "id": "ENG2-L-06",
@@ -12741,7 +13246,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "오마르 벤살라"
+          "nameKo": "오마르 벤살라",
+          "nationality": "Morocco",
+          "birthDate": "2001-10-14"
         },
         {
           "id": "ENG2-L-07",
@@ -12778,7 +13285,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "핀리 콜더우드"
+          "nameKo": "핀리 콜더우드",
+          "nationality": "Scotland",
+          "birthDate": "2004-11-15"
         },
         {
           "id": "ENG2-L-08",
@@ -12815,7 +13324,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "나나 오세이 콰르텡"
+          "nameKo": "나나 오세이 콰르텡",
+          "nationality": "Ghana",
+          "birthDate": "2000-04-08"
         },
         {
           "id": "ENG2-L-09",
@@ -12852,7 +13363,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "디에고 알모나시드"
+          "nameKo": "디에고 알모나시드",
+          "nationality": "Chile",
+          "birthDate": "2003-09-05"
         },
         {
           "id": "ENG2-L-10",
@@ -12886,7 +13399,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "바르토시 빌친스키"
+          "nameKo": "바르토시 빌친스키",
+          "nationality": "Poland",
+          "birthDate": "2004-11-07"
         },
         {
           "id": "ENG2-L-11",
@@ -12923,7 +13438,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이스마엘 타노"
+          "nameKo": "이스마엘 타노",
+          "nationality": "Ivory Coast",
+          "birthDate": "2001-10-22"
         },
         {
           "id": "ENG2-L-12",
@@ -12960,7 +13477,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "모르텐 요르틀룬드"
+          "nameKo": "모르텐 요르틀룬드",
+          "nationality": "Denmark",
+          "birthDate": "2004-01-21"
         },
         {
           "id": "ENG2-L-13",
@@ -12997,7 +13516,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "미겔 테이셰이라 호샤"
+          "nameKo": "미겔 테이셰이라 호샤",
+          "nationality": "Portugal",
+          "birthDate": "2005-12-12"
         },
         {
           "id": "ENG2-L-14",
@@ -13034,7 +13555,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "윤승호"
+          "nameKo": "윤승호",
+          "nationality": "South Korea",
+          "birthDate": "2003-07-23"
         },
         {
           "id": "ENG2-L-15",
@@ -13071,7 +13594,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "로넌 캐버나"
+          "nameKo": "로넌 캐버나",
+          "nationality": "Ireland",
+          "birthDate": "2002-06-06"
         },
         {
           "id": "ENG2-L-16",
@@ -13108,7 +13633,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마테오 솔라르테"
+          "nameKo": "마테오 솔라르테",
+          "nationality": "Colombia",
+          "birthDate": "2005-01-01"
         },
         {
           "id": "ENG2-L-17",
@@ -13145,7 +13672,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "드웨인 엘링턴"
+          "nameKo": "드웨인 엘링턴",
+          "nationality": "Jamaica",
+          "birthDate": "2002-08-12"
         },
         {
           "id": "ENG2-L-18",
@@ -13182,7 +13711,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "오웨인 베번"
+          "nameKo": "오웨인 베번",
+          "nationality": "Wales",
+          "birthDate": "2006-11-15"
         },
         {
           "id": "ENG2-L-19",
@@ -13217,7 +13748,8 @@
             "reflexes": 72,
             "positioning": 69
           },
-          "nationality": "Czech Republic"
+          "nationality": "Czechia",
+          "birthDate": "2001-06-26"
         },
         {
           "id": "ENG2-L-20",
@@ -13255,7 +13787,8 @@
             "defending": 74,
             "physical": 76
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2000-06-18"
         },
         {
           "id": "ENG2-L-21",
@@ -13294,7 +13827,8 @@
             "defending": 69,
             "physical": 67
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-11-23"
         },
         {
           "id": "ENG2-L-22",
@@ -13333,7 +13867,8 @@
             "defending": 70,
             "physical": 66
           },
-          "nationality": "Morocco"
+          "nationality": "Morocco",
+          "birthDate": "2002-12-16"
         },
         {
           "id": "ENG2-L-23",
@@ -13372,7 +13907,8 @@
             "defending": 74,
             "physical": 73
           },
-          "nationality": "Denmark"
+          "nationality": "Denmark",
+          "birthDate": "1999-01-13"
         },
         {
           "id": "ENG2-L-24",
@@ -13411,7 +13947,8 @@
             "defending": 65,
             "physical": 68
           },
-          "nationality": "Brazil"
+          "nationality": "Brazil",
+          "birthDate": "2003-02-10"
         },
         {
           "id": "ENG2-L-25",
@@ -13450,7 +13987,8 @@
             "defending": 39,
             "physical": 56
           },
-          "nationality": "Netherlands"
+          "nationality": "Netherlands",
+          "birthDate": "2002-11-03"
         },
         {
           "id": "ENG2-L-26",
@@ -13488,7 +14026,8 @@
             "defending": 34,
             "physical": 74
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2001-04-12"
         },
         {
           "id": "ENG2-L-27",
@@ -13527,7 +14066,8 @@
             "defending": 38,
             "physical": 60
           },
-          "nationality": "France"
+          "nationality": "France",
+          "birthDate": "2004-05-09"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -13668,7 +14208,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "안드레이 두미트라스쿠"
+          "nameKo": "안드레이 두미트라스쿠",
+          "nationality": "Romania",
+          "birthDate": "1999-10-06"
         },
         {
           "id": "ENG2-M-02",
@@ -13705,7 +14247,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "셰이크 디우판"
+          "nameKo": "셰이크 디우판",
+          "nationality": "Senegal",
+          "birthDate": "2000-01-21"
         },
         {
           "id": "ENG2-M-03",
@@ -13742,7 +14286,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "카스페르 린드홀름"
+          "nameKo": "카스페르 린드홀름",
+          "nationality": "Denmark",
+          "birthDate": "2001-12-04"
         },
         {
           "id": "ENG2-M-04",
@@ -13779,7 +14325,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "문태원"
+          "nameKo": "문태원",
+          "nationality": "South Korea",
+          "birthDate": "2003-03-03"
         },
         {
           "id": "ENG2-M-05",
@@ -13816,7 +14364,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "디오구 모레이랄"
+          "nameKo": "디오구 모레이랄",
+          "nationality": "Portugal",
+          "birthDate": "2001-10-14"
         },
         {
           "id": "ENG2-M-06",
@@ -13853,7 +14403,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "해리 새커리"
+          "nameKo": "해리 새커리",
+          "nationality": "England",
+          "birthDate": "2001-01-21"
         },
         {
           "id": "ENG2-M-07",
@@ -13890,7 +14442,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "야신 부지안"
+          "nameKo": "야신 부지안",
+          "nationality": "Algeria",
+          "birthDate": "2004-08-28"
         },
         {
           "id": "ENG2-M-08",
@@ -13927,7 +14481,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에메카 우조추쿠"
+          "nameKo": "에메카 우조추쿠",
+          "nationality": "Nigeria",
+          "birthDate": "2000-07-19"
         },
         {
           "id": "ENG2-M-09",
@@ -13964,7 +14520,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에로 레흐토넨"
+          "nameKo": "에로 레흐토넨",
+          "nationality": "Finland",
+          "birthDate": "2003-10-26"
         },
         {
           "id": "ENG2-M-10",
@@ -13998,7 +14556,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "퀘쿠 아도마코"
+          "nameKo": "퀘쿠 아도마코",
+          "nationality": "Ghana",
+          "birthDate": "2004-04-20"
         },
         {
           "id": "ENG2-M-11",
@@ -14035,7 +14595,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "빌럼 크론"
+          "nameKo": "빌럼 크론",
+          "nationality": "Netherlands",
+          "birthDate": "2001-09-17"
         },
         {
           "id": "ENG2-M-12",
@@ -14072,7 +14634,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "테오 말로"
+          "nameKo": "테오 말로",
+          "nationality": "England",
+          "birthDate": "2004-10-02"
         },
         {
           "id": "ENG2-M-13",
@@ -14109,7 +14673,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "세르히오 칼데라"
+          "nameKo": "세르히오 칼데라",
+          "nationality": "Spain",
+          "birthDate": "2005-03-03"
         },
         {
           "id": "ENG2-M-14",
@@ -14146,7 +14712,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "니시미네 소타"
+          "nameKo": "니시미네 소타",
+          "nationality": "Japan",
+          "birthDate": "2003-12-20"
         },
         {
           "id": "ENG2-M-15",
@@ -14183,7 +14751,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이반 라도비치"
+          "nameKo": "이반 라도비치",
+          "nationality": "Serbia",
+          "birthDate": "2002-05-01"
         },
         {
           "id": "ENG2-M-16",
@@ -14220,7 +14790,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "트레본 월리스"
+          "nameKo": "트레본 월리스",
+          "nationality": "Jamaica",
+          "birthDate": "2005-02-10"
         },
         {
           "id": "ENG2-M-17",
@@ -14257,7 +14829,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "하비에르 몬탈반"
+          "nameKo": "하비에르 몬탈반",
+          "nationality": "Spain",
+          "birthDate": "2002-07-11"
         },
         {
           "id": "ENG2-M-18",
@@ -14294,7 +14868,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "던컨 맥레이"
+          "nameKo": "던컨 맥레이",
+          "nationality": "Scotland",
+          "birthDate": "2006-08-08"
         },
         {
           "id": "ENG2-M-19",
@@ -14329,7 +14905,8 @@
             "reflexes": 69,
             "positioning": 66
           },
-          "nationality": "Ireland"
+          "nationality": "Ireland",
+          "birthDate": "2001-05-17"
         },
         {
           "id": "ENG2-M-20",
@@ -14367,7 +14944,8 @@
             "defending": 71,
             "physical": 73
           },
-          "nationality": "Mali"
+          "nationality": "Mali",
+          "birthDate": "2000-05-25"
         },
         {
           "id": "ENG2-M-21",
@@ -14406,7 +14984,8 @@
             "defending": 67,
             "physical": 65
           },
-          "nationality": "Austria"
+          "nationality": "Austria",
+          "birthDate": "2004-12-12"
         },
         {
           "id": "ENG2-M-22",
@@ -14445,7 +15024,8 @@
             "defending": 67,
             "physical": 64
           },
-          "nationality": "Egypt"
+          "nationality": "Egypt",
+          "birthDate": "2002-11-19"
         },
         {
           "id": "ENG2-M-23",
@@ -14484,7 +15064,8 @@
             "defending": 71,
             "physical": 70
           },
-          "nationality": "Serbia"
+          "nationality": "Serbia",
+          "birthDate": "1999-02-02"
         },
         {
           "id": "ENG2-M-24",
@@ -14523,7 +15104,8 @@
             "defending": 62,
             "physical": 65
           },
-          "nationality": "Chile"
+          "nationality": "Chile",
+          "birthDate": "2003-01-01"
         },
         {
           "id": "ENG2-M-25",
@@ -14562,7 +15144,8 @@
             "defending": 38,
             "physical": 53
           },
-          "nationality": "France"
+          "nationality": "France",
+          "birthDate": "2002-12-16"
         },
         {
           "id": "ENG2-M-26",
@@ -14600,7 +15183,8 @@
             "defending": 33,
             "physical": 71
           },
-          "nationality": "Ghana"
+          "nationality": "Ghana",
+          "birthDate": "2001-07-27"
         },
         {
           "id": "ENG2-M-27",
@@ -14639,7 +15223,8 @@
             "defending": 37,
             "physical": 57
           },
-          "nationality": "Italy"
+          "nationality": "Italy",
+          "birthDate": "2004-06-18"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -14780,7 +15365,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "부크 밀로셰비치"
+          "nameKo": "부크 밀로셰비치",
+          "nationality": "Serbia",
+          "birthDate": "1999-11-19"
         },
         {
           "id": "ENG2-N-02",
@@ -14817,7 +15404,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "잭 브린들워스"
+          "nameKo": "잭 브린들워스",
+          "nationality": "England",
+          "birthDate": "2000-12-08"
         },
         {
           "id": "ENG2-N-03",
@@ -14854,7 +15443,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "치네두 오콜리"
+          "nameKo": "치네두 오콜리",
+          "nationality": "Nigeria",
+          "birthDate": "2001-09-25"
         },
         {
           "id": "ENG2-N-04",
@@ -14891,7 +15482,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마성진"
+          "nameKo": "마성진",
+          "nationality": "South Korea",
+          "birthDate": "2003-06-22"
         },
         {
           "id": "ENG2-N-05",
@@ -14928,7 +15521,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "라시드 타즈루티"
+          "nameKo": "라시드 타즈루티",
+          "nationality": "Morocco",
+          "birthDate": "2001-07-07"
         },
         {
           "id": "ENG2-N-06",
@@ -14965,7 +15560,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "옐러 판 하우턴"
+          "nameKo": "옐러 판 하우턴",
+          "nationality": "Netherlands",
+          "birthDate": "2001-04-08"
         },
         {
           "id": "ENG2-N-07",
@@ -15002,7 +15599,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마르셀 데일리"
+          "nameKo": "마르셀 데일리",
+          "nationality": "Jamaica",
+          "birthDate": "2004-05-21"
         },
         {
           "id": "ENG2-N-08",
@@ -15039,7 +15638,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "파쿤도 바리오스"
+          "nameKo": "파쿤도 바리오스",
+          "nationality": "Argentina",
+          "birthDate": "2000-10-22"
         },
         {
           "id": "ENG2-N-09",
@@ -15076,7 +15677,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "개러스 프리처드"
+          "nameKo": "개러스 프리처드",
+          "nationality": "Wales",
+          "birthDate": "2003-11-27"
         },
         {
           "id": "ENG2-N-10",
@@ -15110,7 +15713,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아르노 음바르가"
+          "nameKo": "아르노 음바르가",
+          "nationality": "Cameroon",
+          "birthDate": "2004-09-01"
         },
         {
           "id": "ENG2-N-11",
@@ -15147,7 +15752,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아담 크랄로베츠"
+          "nameKo": "아담 크랄로베츠",
+          "nationality": "Czechia",
+          "birthDate": "2001-08-04"
         },
         {
           "id": "ENG2-N-12",
@@ -15184,7 +15791,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "앵거스 맥퀼런"
+          "nameKo": "앵거스 맥퀼런",
+          "nationality": "Scotland",
+          "birthDate": "2004-07-15"
         },
         {
           "id": "ENG2-N-13",
@@ -15221,7 +15830,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "타카모리 슌페이"
+          "nameKo": "다카모리 슌페이",
+          "nationality": "Japan",
+          "birthDate": "2005-02-10"
         },
         {
           "id": "ENG2-N-14",
@@ -15258,7 +15869,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "퀘시 나르테"
+          "nameKo": "퀘시 나르테",
+          "nationality": "Ghana",
+          "birthDate": "2003-05-13"
         },
         {
           "id": "ENG2-N-15",
@@ -15295,7 +15908,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "케렘 악불루트"
+          "nameKo": "케렘 악불루트",
+          "nationality": "Turkey",
+          "birthDate": "2002-12-12"
         },
         {
           "id": "ENG2-N-16",
@@ -15332,7 +15947,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "야니스 베쿠슈"
+          "nameKo": "야니스 베쿠슈",
+          "nationality": "Algeria",
+          "birthDate": "2005-07-07"
         },
         {
           "id": "ENG2-N-17",
@@ -15369,7 +15986,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "오스카르 헤글란드"
+          "nameKo": "오스카르 헤글란드",
+          "nationality": "Norway",
+          "birthDate": "2002-02-02"
         },
         {
           "id": "ENG2-N-18",
@@ -15406,7 +16025,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "루카스 피게이랄"
+          "nameKo": "루카스 피게이랄",
+          "nationality": "Brazil",
+          "birthDate": "2006-09-01"
         },
         {
           "id": "ENG2-N-19",
@@ -15441,7 +16062,8 @@
             "reflexes": 66,
             "positioning": 63
           },
-          "nationality": "Hungary"
+          "nationality": "Hungary",
+          "birthDate": "2001-08-12"
         },
         {
           "id": "ENG2-N-20",
@@ -15479,7 +16101,8 @@
             "defending": 68,
             "physical": 70
           },
-          "nationality": "DR Congo"
+          "nationality": "DR Congo",
+          "birthDate": "2000-08-04"
         },
         {
           "id": "ENG2-N-21",
@@ -15518,7 +16141,8 @@
             "defending": 64,
             "physical": 62
           },
-          "nationality": "Wales"
+          "nationality": "Wales",
+          "birthDate": "2004-05-25"
         },
         {
           "id": "ENG2-N-22",
@@ -15557,7 +16181,8 @@
             "defending": 64,
             "physical": 61
           },
-          "nationality": "Tunisia"
+          "nationality": "Tunisia",
+          "birthDate": "2002-02-02"
         },
         {
           "id": "ENG2-N-23",
@@ -15596,7 +16221,8 @@
             "defending": 68,
             "physical": 67
           },
-          "nationality": "Switzerland"
+          "nationality": "Switzerland",
+          "birthDate": "1999-07-23"
         },
         {
           "id": "ENG2-N-24",
@@ -15635,7 +16261,8 @@
             "defending": 59,
             "physical": 62
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2003-12-12"
         },
         {
           "id": "ENG2-N-25",
@@ -15674,7 +16301,8 @@
             "defending": 36,
             "physical": 50
           },
-          "nationality": "Uruguay"
+          "nationality": "Uruguay",
+          "birthDate": "2002-01-17"
         },
         {
           "id": "ENG2-N-26",
@@ -15712,7 +16340,8 @@
             "defending": 32,
             "physical": 68
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2001-06-02"
         },
         {
           "id": "ENG2-N-27",
@@ -15751,7 +16380,8 @@
             "defending": 35,
             "physical": 54
           },
-          "nationality": "Portugal"
+          "nationality": "Portugal",
+          "birthDate": "2004-03-19"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -15892,7 +16522,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "루이스 드러먼드"
+          "nameKo": "루이스 드러먼드",
+          "nationality": "Scotland",
+          "birthDate": "1999-04-24"
         },
         {
           "id": "ENG2-O-02",
@@ -15929,7 +16561,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "코비나 아기아퐁"
+          "nameKo": "코비나 아기아퐁",
+          "nationality": "Ghana",
+          "birthDate": "2000-07-03"
         },
         {
           "id": "ENG2-O-03",
@@ -15966,7 +16600,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "페트르 노보트니"
+          "nameKo": "페트르 노보트니",
+          "nationality": "Czechia",
+          "birthDate": "2001-06-14"
         },
         {
           "id": "ENG2-O-04",
@@ -16003,7 +16639,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "카와모리 료타"
+          "nameKo": "가와모리 료타",
+          "nationality": "Japan",
+          "birthDate": "2003-05-17"
         },
         {
           "id": "ENG2-O-05",
@@ -16040,7 +16678,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "사무엘 카스타녜다"
+          "nameKo": "사무엘 카스타녜다",
+          "nationality": "Colombia",
+          "birthDate": "2001-04-20"
         },
         {
           "id": "ENG2-O-06",
@@ -16077,7 +16717,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "다라 오드와이어"
+          "nameKo": "다라 오드와이어",
+          "nationality": "Ireland",
+          "birthDate": "2001-11-07"
         },
         {
           "id": "ENG2-O-07",
@@ -16114,7 +16756,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "미카엘 디아뉴"
+          "nameKo": "미카엘 디아뉴",
+          "nationality": "France",
+          "birthDate": "2004-02-10"
         },
         {
           "id": "ENG2-O-08",
@@ -16151,7 +16795,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "주앙 바렐라 멘데스"
+          "nameKo": "주앙 바렐라 멘데스",
+          "nationality": "Portugal",
+          "birthDate": "2000-01-09"
         },
         {
           "id": "ENG2-O-09",
@@ -16188,7 +16834,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "크리스티안 흐라픈손"
+          "nameKo": "크리스티안 흐라픈손",
+          "nationality": "Iceland",
+          "birthDate": "2003-08-16"
         },
         {
           "id": "ENG2-O-10",
@@ -16222,7 +16870,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "노르딘 엘암라니"
+          "nameKo": "노르딘 엘암라니",
+          "nationality": "Morocco",
+          "birthDate": "2004-10-02"
         },
         {
           "id": "ENG2-O-11",
@@ -16259,7 +16909,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "키런 휘트필드"
+          "nameKo": "키런 휘트필드",
+          "nationality": "England",
+          "birthDate": "2001-07-23"
         },
         {
           "id": "ENG2-O-12",
@@ -16296,7 +16948,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "올라올루 아키네미"
+          "nameKo": "올라올루 아키네미",
+          "nationality": "Nigeria",
+          "birthDate": "2004-04-24"
         },
         {
           "id": "ENG2-O-13",
@@ -16333,7 +16987,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "임서준"
+          "nameKo": "임서준",
+          "nationality": "South Korea",
+          "birthDate": "2005-01-13"
         },
         {
           "id": "ENG2-O-14",
@@ -16370,7 +17026,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "브람 판 오르트"
+          "nameKo": "브람 판 오르트",
+          "nationality": "Netherlands",
+          "birthDate": "2003-06-22"
         },
         {
           "id": "ENG2-O-15",
@@ -16407,7 +17065,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "바란 이을드름"
+          "nameKo": "바란 이을드름",
+          "nationality": "Turkey",
+          "birthDate": "2002-11-27"
         },
         {
           "id": "ENG2-O-16",
@@ -16444,7 +17104,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "단테 벡퍼드"
+          "nameKo": "단테 벡퍼드",
+          "nationality": "Jamaica",
+          "birthDate": "2005-08-04"
         },
         {
           "id": "ENG2-O-17",
@@ -16481,7 +17143,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "펠리피 나시멘투 루스"
+          "nameKo": "펠리피 나시멘투 루스",
+          "nationality": "Brazil",
+          "birthDate": "2002-09-01"
         },
         {
           "id": "ENG2-O-18",
@@ -16518,7 +17182,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "예스틴 퓨"
+          "nameKo": "예스틴 퓨",
+          "nationality": "Wales",
+          "birthDate": "2006-10-06"
         },
         {
           "id": "ENG2-O-19",
@@ -16553,7 +17219,8 @@
             "reflexes": 71,
             "positioning": 68
           },
-          "nationality": "Scotland"
+          "nationality": "Scotland",
+          "birthDate": "2001-03-15"
         },
         {
           "id": "ENG2-O-20",
@@ -16591,7 +17258,8 @@
             "defending": 73,
             "physical": 75
           },
-          "nationality": "Cameroon"
+          "nationality": "Cameroon",
+          "birthDate": "2000-03-07"
         },
         {
           "id": "ENG2-O-21",
@@ -16630,7 +17298,8 @@
             "defending": 69,
             "physical": 67
           },
-          "nationality": "Czech Republic"
+          "nationality": "Czechia",
+          "birthDate": "2004-10-22"
         },
         {
           "id": "ENG2-O-22",
@@ -16669,7 +17338,8 @@
             "defending": 69,
             "physical": 66
           },
-          "nationality": "Spain"
+          "nationality": "Spain",
+          "birthDate": "2002-05-13"
         },
         {
           "id": "ENG2-O-23",
@@ -16708,7 +17378,8 @@
             "defending": 73,
             "physical": 72
           },
-          "nationality": "Belgium"
+          "nationality": "Belgium",
+          "birthDate": "1999-12-12"
         },
         {
           "id": "ENG2-O-24",
@@ -16747,7 +17418,8 @@
             "defending": 64,
             "physical": 67
           },
-          "nationality": "Mexico"
+          "nationality": "Mexico",
+          "birthDate": "2003-11-23"
         },
         {
           "id": "ENG2-O-25",
@@ -16786,7 +17458,8 @@
             "defending": 39,
             "physical": 55
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2002-10-18"
         },
         {
           "id": "ENG2-O-26",
@@ -16824,7 +17497,8 @@
             "defending": 34,
             "physical": 73
           },
-          "nationality": "Jamaica"
+          "nationality": "Jamaica",
+          "birthDate": "2001-01-05"
         },
         {
           "id": "ENG2-O-27",
@@ -16863,7 +17537,8 @@
             "defending": 38,
             "physical": 59
           },
-          "nationality": "Brazil"
+          "nationality": "Brazil",
+          "birthDate": "2003-12-28"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -17004,7 +17679,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "루카스 에버하르트"
+          "nameKo": "루카스 에버하르트",
+          "nationality": "Germany",
+          "birthDate": "1999-09-13"
         },
         {
           "id": "ENG2-P-02",
@@ -17041,7 +17718,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "콰드워 바 냐르코"
+          "nameKo": "콰드워 바 냐르코",
+          "nationality": "Ghana",
+          "birthDate": "2000-06-14"
         },
         {
           "id": "ENG2-P-03",
@@ -17078,7 +17757,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "필리프 드보라네크"
+          "nameKo": "필리프 드보라네크",
+          "nationality": "Czechia",
+          "birthDate": "2001-03-07"
         },
         {
           "id": "ENG2-P-04",
@@ -17115,7 +17796,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "류민석"
+          "nameKo": "류민석",
+          "nationality": "South Korea",
+          "birthDate": "2002-12-24"
         },
         {
           "id": "ENG2-P-05",
@@ -17152,7 +17835,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "자카리아 벤살렘"
+          "nameKo": "자카리아 벤살렘",
+          "nationality": "Algeria",
+          "birthDate": "2001-01-21"
         },
         {
           "id": "ENG2-P-06",
@@ -17189,7 +17874,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "오언 하그리브슨"
+          "nameKo": "오언 하그리브슨",
+          "nationality": "England",
+          "birthDate": "2001-06-18"
         },
         {
           "id": "ENG2-P-07",
@@ -17226,7 +17913,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "자말 싱클레어"
+          "nameKo": "자말 싱클레어",
+          "nationality": "Jamaica",
+          "birthDate": "2004-11-23"
         },
         {
           "id": "ENG2-P-08",
@@ -17263,7 +17952,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "세바스티안 시푸엔테스"
+          "nameKo": "세바스티안 시푸엔테스",
+          "nationality": "Chile",
+          "birthDate": "2000-04-16"
         },
         {
           "id": "ENG2-P-09",
@@ -17300,7 +17991,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "안데르스 솔헤임"
+          "nameKo": "안데르스 솔헤임",
+          "nationality": "Norway",
+          "birthDate": "2003-05-13"
         },
         {
           "id": "ENG2-P-10",
@@ -17334,7 +18027,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이케추쿠 은와포르"
+          "nameKo": "이케추쿠 은와포르",
+          "nationality": "Nigeria",
+          "birthDate": "2004-07-11"
         },
         {
           "id": "ENG2-P-11",
@@ -17371,7 +18066,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "코널 플래너리"
+          "nameKo": "코널 플래너리",
+          "nationality": "Ireland",
+          "birthDate": "2001-06-26"
         },
         {
           "id": "ENG2-P-12",
@@ -17408,7 +18105,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "가브리엘 메이렐레스"
+          "nameKo": "가브리엘 메이렐레스",
+          "nationality": "Brazil",
+          "birthDate": "2004-09-13"
         },
         {
           "id": "ENG2-P-13",
@@ -17445,7 +18144,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "히라마쓰 쓰바사"
+          "nameKo": "히라마쓰 쓰바사",
+          "nationality": "Japan",
+          "birthDate": "2005-04-04"
         },
         {
           "id": "ENG2-P-14",
@@ -17482,7 +18183,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "니크 포셀라르"
+          "nameKo": "니크 포셀라르",
+          "nationality": "Netherlands",
+          "birthDate": "2003-07-15"
         },
         {
           "id": "ENG2-P-15",
@@ -17519,7 +18222,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "야신 리아히"
+          "nameKo": "야신 리아히",
+          "nationality": "Tunisia",
+          "birthDate": "2002-02-22"
         },
         {
           "id": "ENG2-P-16",
@@ -17556,7 +18261,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "무사 은디아예 사르"
+          "nameKo": "무사 은디아예 사르",
+          "nationality": "Senegal",
+          "birthDate": "2005-01-25"
         },
         {
           "id": "ENG2-P-17",
@@ -17593,7 +18300,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "도미니크 마리치"
+          "nameKo": "도미니크 마리치",
+          "nationality": "Croatia",
+          "birthDate": "2002-12-04"
         },
         {
           "id": "ENG2-P-18",
@@ -17630,7 +18339,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "키런 던모어"
+          "nameKo": "키런 던모어",
+          "nationality": "England",
+          "birthDate": "2006-11-19"
         },
         {
           "id": "ENG2-P-19",
@@ -17665,7 +18376,8 @@
             "reflexes": 69,
             "positioning": 66
           },
-          "nationality": "Norway"
+          "nationality": "Norway",
+          "birthDate": "2001-06-18"
         },
         {
           "id": "ENG2-P-20",
@@ -17703,7 +18415,8 @@
             "defending": 72,
             "physical": 74
           },
-          "nationality": "Guinea"
+          "nationality": "Guinea",
+          "birthDate": "2000-06-10"
         },
         {
           "id": "ENG2-P-21",
@@ -17742,7 +18455,8 @@
             "defending": 67,
             "physical": 65
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-11-11"
         },
         {
           "id": "ENG2-P-22",
@@ -17781,7 +18495,8 @@
             "defending": 67,
             "physical": 64
           },
-          "nationality": "Lebanon"
+          "nationality": "Lebanon",
+          "birthDate": "2002-08-28"
         },
         {
           "id": "ENG2-P-23",
@@ -17820,7 +18535,8 @@
             "defending": 72,
             "physical": 71
           },
-          "nationality": "Germany"
+          "nationality": "Germany",
+          "birthDate": "1999-01-25"
         },
         {
           "id": "ENG2-P-24",
@@ -17859,7 +18575,8 @@
             "defending": 63,
             "physical": 66
           },
-          "nationality": "Argentina"
+          "nationality": "Argentina",
+          "birthDate": "2003-10-14"
         },
         {
           "id": "ENG2-P-25",
@@ -17898,7 +18615,8 @@
             "defending": 38,
             "physical": 53
           },
-          "nationality": "Ireland"
+          "nationality": "Ireland",
+          "birthDate": "2002-03-19"
         },
         {
           "id": "ENG2-P-26",
@@ -17936,7 +18654,8 @@
             "defending": 33,
             "physical": 72
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2001-08-28"
         },
         {
           "id": "ENG2-P-27",
@@ -17975,7 +18694,8 @@
             "defending": 37,
             "physical": 58
           },
-          "nationality": "Netherlands"
+          "nationality": "Netherlands",
+          "birthDate": "2004-01-09"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -18116,7 +18836,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이선 애슈컴"
+          "nameKo": "이선 애슈컴",
+          "nationality": "England",
+          "birthDate": "2002-02-06"
         },
         {
           "id": "ENG2-Q-02",
@@ -18153,7 +18875,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "블레즈 음벰바"
+          "nameKo": "블레즈 음벰바",
+          "nationality": "DR Congo",
+          "birthDate": "2001-05-05"
         },
         {
           "id": "ENG2-Q-03",
@@ -18190,7 +18914,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "악셀 로센크비스트"
+          "nameKo": "악셀 로센크비스트",
+          "nationality": "Sweden",
+          "birthDate": "2003-04-24"
         },
         {
           "id": "ENG2-Q-04",
@@ -18227,7 +18953,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "고영준"
+          "nameKo": "고영준",
+          "nationality": "South Korea",
+          "birthDate": "2005-11-07"
         },
         {
           "id": "ENG2-Q-05",
@@ -18264,7 +18992,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마리오 비야코르타"
+          "nameKo": "마리오 비야코르타",
+          "nationality": "Spain",
+          "birthDate": "2003-10-18"
         },
         {
           "id": "ENG2-Q-06",
@@ -18301,7 +19031,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "로클런 멘지스"
+          "nameKo": "로클런 멘지스",
+          "nationality": "Scotland",
+          "birthDate": "2004-05-13"
         },
         {
           "id": "ENG2-Q-07",
@@ -18338,7 +19070,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "케마르 스털링"
+          "nameKo": "케마르 스털링",
+          "nationality": "Jamaica",
+          "birthDate": "2005-08-24"
         },
         {
           "id": "ENG2-Q-08",
@@ -18375,7 +19109,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "토마스 알바렝가"
+          "nameKo": "토마스 알바렝가",
+          "nationality": "Portugal",
+          "birthDate": "2001-03-27"
         },
         {
           "id": "ENG2-Q-09",
@@ -18412,7 +19148,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "딜런 에이넌"
+          "nameKo": "딜런 에이넌",
+          "nationality": "Wales",
+          "birthDate": "2004-10-10"
         },
         {
           "id": "ENG2-Q-10",
@@ -18446,7 +19184,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "파페 말리크 디아타"
+          "nameKo": "파페 말리크 디아타",
+          "nationality": "Senegal",
+          "birthDate": "2006-04-12"
         },
         {
           "id": "ENG2-Q-11",
@@ -18483,7 +19223,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에리크 스트란비크"
+          "nameKo": "에리크 스트란비크",
+          "nationality": "Norway",
+          "birthDate": "2002-05-09"
         },
         {
           "id": "ENG2-Q-12",
@@ -18520,7 +19262,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "제말 데미르잔"
+          "nameKo": "제말 데미르잔",
+          "nationality": "Turkey",
+          "birthDate": "2005-10-26"
         },
         {
           "id": "ENG2-Q-13",
@@ -18557,7 +19301,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "타치카와 유마"
+          "nameKo": "다치카와 유마",
+          "nationality": "Japan",
+          "birthDate": "2006-11-03"
         },
         {
           "id": "ENG2-Q-14",
@@ -18594,7 +19340,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "콰쿠 은크루마 아콰"
+          "nameKo": "콰쿠 은크루마 아콰",
+          "nationality": "Ghana",
+          "birthDate": "2004-12-20"
         },
         {
           "id": "ENG2-Q-15",
@@ -18631,7 +19379,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "나이얼 캘러핸"
+          "nameKo": "나이얼 캘러핸",
+          "nationality": "Ireland",
+          "birthDate": "2004-09-21"
         },
         {
           "id": "ENG2-Q-16",
@@ -18668,7 +19418,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "길례르미 파리아 코스타"
+          "nameKo": "길례르미 파리아 코스타",
+          "nationality": "Brazil",
+          "birthDate": "2006-02-26"
         },
         {
           "id": "ENG2-Q-17",
@@ -18705,7 +19457,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마테이스 판 로이"
+          "nameKo": "마테이스 판 로이",
+          "nationality": "Belgium",
+          "birthDate": "2003-03-27"
         },
         {
           "id": "ENG2-Q-18",
@@ -18742,7 +19496,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "함자 엘마라키"
+          "nameKo": "함자 엘마라키",
+          "nationality": "Morocco",
+          "birthDate": "2007-08-20"
         },
         {
           "id": "ENG2-Q-19",
@@ -18777,7 +19533,8 @@
             "reflexes": 62,
             "positioning": 60
           },
-          "nationality": "Finland"
+          "nationality": "Finland",
+          "birthDate": "2001-01-17"
         },
         {
           "id": "ENG2-Q-20",
@@ -18815,7 +19572,8 @@
             "defending": 65,
             "physical": 67
           },
-          "nationality": "Ghana"
+          "nationality": "Ghana",
+          "birthDate": "2000-01-25"
         },
         {
           "id": "ENG2-Q-21",
@@ -18854,7 +19612,8 @@
             "defending": 61,
             "physical": 59
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-08-08"
         },
         {
           "id": "ENG2-Q-22",
@@ -18893,7 +19652,8 @@
             "defending": 61,
             "physical": 57
           },
-          "nationality": "Morocco"
+          "nationality": "Morocco",
+          "birthDate": "2002-11-27"
         },
         {
           "id": "ENG2-Q-23",
@@ -18932,7 +19692,8 @@
             "defending": 66,
             "physical": 65
           },
-          "nationality": "Austria"
+          "nationality": "Austria",
+          "birthDate": "1999-06-02"
         },
         {
           "id": "ENG2-Q-24",
@@ -18971,7 +19732,8 @@
             "defending": 57,
             "physical": 60
           },
-          "nationality": "Peru"
+          "nationality": "Peru",
+          "birthDate": "2003-05-25"
         },
         {
           "id": "ENG2-Q-25",
@@ -19010,7 +19772,8 @@
             "defending": 35,
             "physical": 48
           },
-          "nationality": "Wales"
+          "nationality": "Wales",
+          "birthDate": "2002-04-04"
         },
         {
           "id": "ENG2-Q-26",
@@ -19048,7 +19811,8 @@
             "defending": 31,
             "physical": 65
           },
-          "nationality": "Ivory Coast"
+          "nationality": "Ivory Coast",
+          "birthDate": "2001-03-23"
         },
         {
           "id": "ENG2-Q-27",
@@ -19087,7 +19851,8 @@
             "defending": 33,
             "physical": 51
           },
-          "nationality": "Spain"
+          "nationality": "Spain",
+          "birthDate": "2004-02-22"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -19228,7 +19993,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "올리버 펜윅"
+          "nameKo": "올리버 펜윅",
+          "nationality": "England",
+          "birthDate": "1999-07-27"
         },
         {
           "id": "ENG2-R-02",
@@ -19265,7 +20032,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "무스타파 디아뉴 팔"
+          "nameKo": "무스타파 디아뉴 팔",
+          "nationality": "Senegal",
+          "birthDate": "2000-04-12"
         },
         {
           "id": "ENG2-R-03",
@@ -19302,7 +20071,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "미켈 비에레고르"
+          "nameKo": "미켈 비에레고르",
+          "nationality": "Denmark",
+          "birthDate": "2001-09-25"
         },
         {
           "id": "ENG2-R-04",
@@ -19339,7 +20110,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "앨리스터 매클레인"
+          "nameKo": "앨리스터 매클레인",
+          "nationality": "Scotland",
+          "birthDate": "2003-06-14"
         },
         {
           "id": "ENG2-R-05",
@@ -19376,7 +20149,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "두아르트 노게이라"
+          "nameKo": "두아르트 노게이라",
+          "nationality": "Portugal",
+          "birthDate": "2001-03-23"
         },
         {
           "id": "ENG2-R-06",
@@ -19413,7 +20188,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "코맥 데블린"
+          "nameKo": "코맥 데블린",
+          "nationality": "Ireland",
+          "birthDate": "2001-12-04"
         },
         {
           "id": "ENG2-R-07",
@@ -19450,7 +20227,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "케마르 하길"
+          "nameKo": "케마르 하길",
+          "nationality": "Jamaica",
+          "birthDate": "2004-05-13"
         },
         {
           "id": "ENG2-R-08",
@@ -19487,7 +20266,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "안테 브라니치"
+          "nameKo": "안테 브라니치",
+          "nationality": "Croatia",
+          "birthDate": "2000-02-18"
         },
         {
           "id": "ENG2-R-09",
@@ -19524,7 +20305,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "앨레드 프리스"
+          "nameKo": "앨레드 프리스",
+          "nationality": "Wales",
+          "birthDate": "2003-11-07"
         },
         {
           "id": "ENG2-R-10",
@@ -19558,7 +20341,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "코피 안사 멘사"
+          "nameKo": "코피 안사 멘사",
+          "nationality": "Ghana",
+          "birthDate": "2004-09-13"
         },
         {
           "id": "ENG2-R-11",
@@ -19595,7 +20380,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "네이선 브리그"
+          "nameKo": "네이선 브리그",
+          "nationality": "England",
+          "birthDate": "2001-12-04"
         },
         {
           "id": "ENG2-R-12",
@@ -19632,7 +20419,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "망누스 하우겐"
+          "nameKo": "망누스 하우겐",
+          "nationality": "Norway",
+          "birthDate": "2004-03-23"
         },
         {
           "id": "ENG2-R-13",
@@ -19669,7 +20458,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "로이크 마르소"
+          "nameKo": "로이크 마르소",
+          "nationality": "France",
+          "birthDate": "2005-02-02"
         },
         {
           "id": "ENG2-R-14",
@@ -19706,7 +20497,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "티보 드클레르크"
+          "nameKo": "티보 드클레르크",
+          "nationality": "Belgium",
+          "birthDate": "2003-05-13"
         },
         {
           "id": "ENG2-R-15",
@@ -19743,7 +20536,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "호물루 세자르"
+          "nameKo": "호물루 세자르",
+          "nationality": "Brazil",
+          "birthDate": "2001-12-24"
         },
         {
           "id": "ENG2-R-16",
@@ -19780,7 +20575,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "치마 오케케"
+          "nameKo": "치마 오케케",
+          "nationality": "Nigeria",
+          "birthDate": "2005-03-03"
         },
         {
           "id": "ENG2-R-17",
@@ -19817,7 +20614,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "애런 맥앨리스터"
+          "nameKo": "애런 맥앨리스터",
+          "nationality": "Scotland",
+          "birthDate": "2002-06-26"
         },
         {
           "id": "ENG2-R-18",
@@ -19854,7 +20653,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "스테판 부치치"
+          "nameKo": "스테판 부치치",
+          "nationality": "Serbia",
+          "birthDate": "2006-01-17"
         },
         {
           "id": "ENG2-R-19",
@@ -19889,7 +20690,8 @@
             "reflexes": 65,
             "positioning": 62
           },
-          "nationality": "Denmark"
+          "nationality": "Denmark",
+          "birthDate": "2001-04-16"
         },
         {
           "id": "ENG2-R-20",
@@ -19927,7 +20729,8 @@
             "defending": 67,
             "physical": 69
           },
-          "nationality": "Cameroon"
+          "nationality": "Cameroon",
+          "birthDate": "1999-12-28"
         },
         {
           "id": "ENG2-R-21",
@@ -19966,7 +20769,8 @@
             "defending": 63,
             "physical": 61
           },
-          "nationality": "Scotland"
+          "nationality": "Scotland",
+          "birthDate": "2004-01-25"
         },
         {
           "id": "ENG2-R-22",
@@ -20005,7 +20809,8 @@
             "defending": 63,
             "physical": 60
           },
-          "nationality": "Algeria"
+          "nationality": "Algeria",
+          "birthDate": "2002-06-06"
         },
         {
           "id": "ENG2-R-23",
@@ -20044,7 +20849,8 @@
             "defending": 67,
             "physical": 66
           },
-          "nationality": "Poland"
+          "nationality": "Poland",
+          "birthDate": "1999-11-11"
         },
         {
           "id": "ENG2-R-24",
@@ -20083,7 +20889,8 @@
             "defending": 58,
             "physical": 61
           },
-          "nationality": "Costa Rica"
+          "nationality": "Costa Rica",
+          "birthDate": "2003-04-24"
         },
         {
           "id": "ENG2-R-25",
@@ -20122,7 +20929,8 @@
             "defending": 35,
             "physical": 49
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2002-05-21"
         },
         {
           "id": "ENG2-R-26",
@@ -20160,7 +20968,8 @@
             "defending": 31,
             "physical": 67
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2001-02-26"
         },
         {
           "id": "ENG2-R-27",
@@ -20199,7 +21008,8 @@
             "defending": 34,
             "physical": 53
           },
-          "nationality": "Portugal"
+          "nationality": "Portugal",
+          "birthDate": "2004-11-15"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -20340,7 +21150,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "리스 펜홀"
+          "nameKo": "리스 펜홀",
+          "nationality": "Wales",
+          "birthDate": "1999-04-24"
         },
         {
           "id": "ENG2-S-02",
@@ -20377,7 +21189,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "코조 아기망 멘사"
+          "nameKo": "코조 아기망 멘사",
+          "nationality": "Ghana",
+          "birthDate": "1998-07-03"
         },
         {
           "id": "ENG2-S-03",
@@ -20414,7 +21228,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "핀리 애슈컴"
+          "nameKo": "핀리 애슈컴",
+          "nationality": "England",
+          "birthDate": "2003-10-14"
         },
         {
           "id": "ENG2-S-04",
@@ -20451,7 +21267,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "두샨 부켈로비치"
+          "nameKo": "두샨 부켈로비치",
+          "nationality": "Serbia",
+          "birthDate": "2000-09-09"
         },
         {
           "id": "ENG2-S-05",
@@ -20488,7 +21306,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "키언 다라"
+          "nameKo": "키언 다라",
+          "nationality": "Ireland",
+          "birthDate": "2004-12-16"
         },
         {
           "id": "ENG2-S-06",
@@ -20525,7 +21345,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "티아구 발레이루"
+          "nameKo": "티아구 발레이루",
+          "nationality": "Portugal",
+          "birthDate": "2001-11-07"
         },
         {
           "id": "ENG2-S-07",
@@ -20562,7 +21384,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "말리크 데르보"
+          "nameKo": "말리크 데르보",
+          "nationality": "France",
+          "birthDate": "2006-10-14"
         },
         {
           "id": "ENG2-S-08",
@@ -20599,7 +21423,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아치 렌퍼드"
+          "nameKo": "아치 렌퍼드",
+          "nationality": "England",
+          "birthDate": "2002-05-21"
         },
         {
           "id": "ENG2-S-09",
@@ -20636,7 +21462,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "캘럼 인버윅"
+          "nameKo": "캘럼 인버윅",
+          "nationality": "Scotland",
+          "birthDate": "1995-12-12"
         },
         {
           "id": "ENG2-S-10",
@@ -20670,7 +21498,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마스 린홀트"
+          "nameKo": "마스 린홀트",
+          "nationality": "Denmark",
+          "birthDate": "2002-06-06"
         },
         {
           "id": "ENG2-S-11",
@@ -20707,7 +21537,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "다리오 벡퍼드"
+          "nameKo": "다리오 벡퍼드",
+          "nationality": "Jamaica",
+          "birthDate": "1999-07-15"
         },
         {
           "id": "ENG2-S-12",
@@ -20744,7 +21576,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "재스퍼 판 에이크하우트"
+          "nameKo": "재스퍼 판 에이크하우트",
+          "nationality": "Netherlands",
+          "birthDate": "2005-12-04"
         },
         {
           "id": "ENG2-S-13",
@@ -20781,7 +21615,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이케르 몬텔루스"
+          "nameKo": "이케르 몬텔루스",
+          "nationality": "Spain",
+          "birthDate": "1998-01-13"
         },
         {
           "id": "ENG2-S-14",
@@ -20818,7 +21654,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "엘리엇 크레스웰"
+          "nameKo": "엘리엇 크레스웰",
+          "nationality": "England",
+          "birthDate": "2007-02-18"
         },
         {
           "id": "ENG2-S-15",
@@ -20855,7 +21693,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "시몬 크라비에츠"
+          "nameKo": "시몬 크라비에츠",
+          "nationality": "Poland",
+          "birthDate": "1996-11-07"
         },
         {
           "id": "ENG2-S-16",
@@ -20892,7 +21732,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "하파엘 나시멘투 리마"
+          "nameKo": "하파엘 나시멘투 리마",
+          "nationality": "Brazil",
+          "birthDate": "2002-12-24"
         },
         {
           "id": "ENG2-S-17",
@@ -20929,7 +21771,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "치디 오카포르 은워수"
+          "nameKo": "치디 오카포르 은워수",
+          "nationality": "Nigeria",
+          "birthDate": "2000-05-13"
         },
         {
           "id": "ENG2-S-18",
@@ -20966,7 +21810,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "뤼시앵 마르소"
+          "nameKo": "뤼시앵 마르소",
+          "nationality": "France",
+          "birthDate": "2004-06-14"
         },
         {
           "id": "ENG2-S-19",
@@ -21001,7 +21847,8 @@
             "reflexes": 70,
             "positioning": 67
           },
-          "nationality": "Switzerland"
+          "nationality": "Switzerland",
+          "birthDate": "2001-11-19"
         },
         {
           "id": "ENG2-S-20",
@@ -21039,7 +21886,8 @@
             "defending": 73,
             "physical": 75
           },
-          "nationality": "Mali"
+          "nationality": "Mali",
+          "birthDate": "2000-03-15"
         },
         {
           "id": "ENG2-S-21",
@@ -21078,7 +21926,8 @@
             "defending": 68,
             "physical": 66
           },
-          "nationality": "Wales"
+          "nationality": "Wales",
+          "birthDate": "2004-10-10"
         },
         {
           "id": "ENG2-S-22",
@@ -21117,7 +21966,8 @@
             "defending": 69,
             "physical": 65
           },
-          "nationality": "Tunisia"
+          "nationality": "Tunisia",
+          "birthDate": "2002-01-21"
         },
         {
           "id": "ENG2-S-23",
@@ -21156,7 +22006,8 @@
             "defending": 73,
             "physical": 72
           },
-          "nationality": "Croatia"
+          "nationality": "Croatia",
+          "birthDate": "1998-12-24"
         },
         {
           "id": "ENG2-S-24",
@@ -21195,7 +22046,8 @@
             "defending": 64,
             "physical": 67
           },
-          "nationality": "Colombia"
+          "nationality": "Colombia",
+          "birthDate": "2003-11-15"
         },
         {
           "id": "ENG2-S-25",
@@ -21234,7 +22086,8 @@
             "defending": 39,
             "physical": 54
           },
-          "nationality": "Scotland"
+          "nationality": "Scotland",
+          "birthDate": "2002-02-18"
         },
         {
           "id": "ENG2-S-26",
@@ -21272,7 +22125,8 @@
             "defending": 34,
             "physical": 73
           },
-          "nationality": "Cameroon"
+          "nationality": "Cameroon",
+          "birthDate": "2001-05-01"
         },
         {
           "id": "ENG2-S-27",
@@ -21311,7 +22165,8 @@
             "defending": 38,
             "physical": 59
           },
-          "nationality": "Italy"
+          "nationality": "Italy",
+          "birthDate": "2004-08-12"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -21452,7 +22307,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "너새니얼 크레이퍼드"
+          "nameKo": "너새니얼 크레이퍼드",
+          "nationality": "England",
+          "birthDate": "1997-09-17"
         },
         {
           "id": "ENG2-T-02",
@@ -21489,7 +22346,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마마두 사라네"
+          "nameKo": "마마두 사라네",
+          "nationality": "Senegal",
+          "birthDate": "2000-02-02"
         },
         {
           "id": "ENG2-T-03",
@@ -21526,7 +22385,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마르코 브란코비치"
+          "nameKo": "마르코 브란코비치",
+          "nationality": "Croatia",
+          "birthDate": "2002-11-19"
         },
         {
           "id": "ENG2-T-04",
@@ -21563,7 +22424,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "오언 탠즐리"
+          "nameKo": "오언 탠즐리",
+          "nationality": "England",
+          "birthDate": "2005-08-28"
         },
         {
           "id": "ENG2-T-05",
@@ -21600,7 +22463,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "개러스 매덕스"
+          "nameKo": "개러스 매덕스",
+          "nationality": "Wales",
+          "birthDate": "1999-01-21"
         },
         {
           "id": "ENG2-T-06",
@@ -21637,7 +22502,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "로렌초 벨란티"
+          "nameKo": "로렌초 벨란티",
+          "nationality": "Italy",
+          "birthDate": "2001-02-02"
         },
         {
           "id": "ENG2-T-07",
@@ -21674,7 +22541,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "테이스 판 룰런"
+          "nameKo": "테이스 판 룰런",
+          "nationality": "Netherlands",
+          "birthDate": "2006-03-23"
         },
         {
           "id": "ENG2-T-08",
@@ -21711,7 +22580,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "프레이저 달림플"
+          "nameKo": "프레이저 달림플",
+          "nationality": "Scotland",
+          "birthDate": "1998-08-24"
         },
         {
           "id": "ENG2-T-09",
@@ -21748,7 +22619,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이스마엘 쿠드레"
+          "nameKo": "이스마엘 쿠드레",
+          "nationality": "France",
+          "birthDate": "2003-09-09"
         },
         {
           "id": "ENG2-T-10",
@@ -21782,7 +22655,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "산데르 하우글란드"
+          "nameKo": "산데르 하우글란드",
+          "nationality": "Norway",
+          "birthDate": "2004-03-15"
         },
         {
           "id": "ENG2-T-11",
@@ -21819,7 +22694,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "리스 웨더비"
+          "nameKo": "리스 웨더비",
+          "nationality": "England",
+          "birthDate": "2001-06-10"
         },
         {
           "id": "ENG2-T-12",
@@ -21856,7 +22733,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "카츠페르 볼신"
+          "nameKo": "카츠페르 볼신",
+          "nationality": "Poland",
+          "birthDate": "2003-05-25"
         },
         {
           "id": "ENG2-T-13",
@@ -21893,7 +22772,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아드리안 몬탈보"
+          "nameKo": "아드리안 몬탈보",
+          "nationality": "Spain",
+          "birthDate": "2005-04-08"
         },
         {
           "id": "ENG2-T-14",
@@ -21930,7 +22811,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "나이얼 켈러허"
+          "nameKo": "나이얼 켈러허",
+          "nationality": "Ireland",
+          "birthDate": "2000-03-07"
         },
         {
           "id": "ENG2-T-15",
@@ -21967,7 +22850,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "페트로스 카르벨리스"
+          "nameKo": "페트로스 카르벨리스",
+          "nationality": "Greece",
+          "birthDate": "2002-02-14"
         },
         {
           "id": "ENG2-T-16",
@@ -22004,7 +22889,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마티스 베르하헌"
+          "nameKo": "마티스 베르하헌",
+          "nationality": "Belgium",
+          "birthDate": "2007-09-25"
         },
         {
           "id": "ENG2-T-17",
@@ -22041,7 +22928,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에메카 우체그부"
+          "nameKo": "에메카 우체그부",
+          "nationality": "Nigeria",
+          "birthDate": "2001-12-16"
         },
         {
           "id": "ENG2-T-18",
@@ -22078,7 +22967,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마테오 페란도"
+          "nameKo": "마테오 페란도",
+          "nationality": "Argentina",
+          "birthDate": "2004-11-19"
         },
         {
           "id": "ENG2-T-19",
@@ -22113,7 +23004,8 @@
             "reflexes": 61,
             "positioning": 59
           },
-          "nationality": "Czech Republic"
+          "nationality": "Czechia",
+          "birthDate": "2001-06-18"
         },
         {
           "id": "ENG2-T-20",
@@ -22151,7 +23043,8 @@
             "defending": 63,
             "physical": 65
           },
-          "nationality": "Guinea"
+          "nationality": "Guinea",
+          "birthDate": "2000-06-22"
         },
         {
           "id": "ENG2-T-21",
@@ -22190,7 +23083,8 @@
             "defending": 60,
             "physical": 58
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-07-03"
         },
         {
           "id": "ENG2-T-22",
@@ -22229,7 +23123,8 @@
             "defending": 60,
             "physical": 56
           },
-          "nationality": "Turkey"
+          "nationality": "Turkey",
+          "birthDate": "2002-04-08"
         },
         {
           "id": "ENG2-T-23",
@@ -22268,7 +23163,8 @@
             "defending": 64,
             "physical": 63
           },
-          "nationality": "Serbia"
+          "nationality": "Serbia",
+          "birthDate": "1999-05-21"
         },
         {
           "id": "ENG2-T-24",
@@ -22307,7 +23203,8 @@
             "defending": 55,
             "physical": 58
           },
-          "nationality": "Ecuador"
+          "nationality": "Ecuador",
+          "birthDate": "2003-10-02"
         },
         {
           "id": "ENG2-T-25",
@@ -22346,7 +23243,8 @@
             "defending": 33,
             "physical": 46
           },
-          "nationality": "Ireland"
+          "nationality": "Ireland",
+          "birthDate": "2002-11-19"
         },
         {
           "id": "ENG2-T-26",
@@ -22384,7 +23282,8 @@
             "defending": 30,
             "physical": 63
           },
-          "nationality": "Ghana"
+          "nationality": "Ghana",
+          "birthDate": "2001-12-08"
         },
         {
           "id": "ENG2-T-27",
@@ -22423,7 +23322,8 @@
             "defending": 32,
             "physical": 49
           },
-          "nationality": "Netherlands"
+          "nationality": "Netherlands",
+          "birthDate": "2004-09-25"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -22564,7 +23464,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "해리슨 레드메인"
+          "nameKo": "해리슨 레드메인",
+          "nationality": "England",
+          "birthDate": "1998-10-02"
         },
         {
           "id": "ENG2-U-02",
@@ -22601,7 +23503,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "로리 맥키넌"
+          "nameKo": "로리 맥키넌",
+          "nationality": "Scotland",
+          "birthDate": "1997-01-13"
         },
         {
           "id": "ENG2-U-03",
@@ -22638,7 +23542,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "콰메 잔"
+          "nameKo": "콰메 잔",
+          "nationality": "Ghana",
+          "birthDate": "2001-04-04"
         },
         {
           "id": "ENG2-U-04",
@@ -22675,7 +23581,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "라르스 더 스메트"
+          "nameKo": "라르스 더 스메트",
+          "nationality": "Belgium",
+          "birthDate": "2003-07-07"
         },
         {
           "id": "ENG2-U-05",
@@ -22712,7 +23620,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "유언 배로클리프"
+          "nameKo": "유언 배로클리프",
+          "nationality": "Scotland",
+          "birthDate": "1999-10-26"
         },
         {
           "id": "ENG2-U-06",
@@ -22749,7 +23659,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마리오 살다냐"
+          "nameKo": "마리오 살다냐",
+          "nationality": "Spain",
+          "birthDate": "2002-09-13"
         },
         {
           "id": "ENG2-U-07",
@@ -22786,7 +23698,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "케마르 애쉬다운"
+          "nameKo": "케마르 애쉬다운",
+          "nationality": "Jamaica",
+          "birthDate": "2005-08-24"
         },
         {
           "id": "ENG2-U-08",
@@ -22823,7 +23737,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "피언 오라일리"
+          "nameKo": "피언 오라일리",
+          "nationality": "Ireland",
+          "birthDate": "2000-11-03"
         },
         {
           "id": "ENG2-U-09",
@@ -22860,7 +23776,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마티외 르누아르"
+          "nameKo": "마티외 르누아르",
+          "nationality": "France",
+          "birthDate": "2004-06-26"
         },
         {
           "id": "ENG2-U-10",
@@ -22894,7 +23812,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "아론 비아르나손"
+          "nameKo": "아론 비아르나손",
+          "nationality": "Iceland",
+          "birthDate": "2004-12-20"
         },
         {
           "id": "ENG2-U-11",
@@ -22931,7 +23851,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "야니스 쿠르베"
+          "nameKo": "야니스 쿠르베",
+          "nationality": "France",
+          "birthDate": "2002-05-13"
         },
         {
           "id": "ENG2-U-12",
@@ -22968,7 +23890,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "제이컵 위클리프"
+          "nameKo": "제이컵 위클리프",
+          "nationality": "England",
+          "birthDate": "2003-06-18"
         },
         {
           "id": "ENG2-U-13",
@@ -23005,7 +23929,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "후벤 코스타 레알"
+          "nameKo": "후벤 코스타 레알",
+          "nationality": "Portugal",
+          "birthDate": "2006-07-11"
         },
         {
           "id": "ENG2-U-14",
@@ -23042,7 +23968,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "딜런 프리처드"
+          "nameKo": "딜런 프리처드",
+          "nationality": "Wales",
+          "birthDate": "2001-04-28"
         },
         {
           "id": "ENG2-U-15",
@@ -23079,7 +24007,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "니콜라 라도비치"
+          "nameKo": "니콜라 라도비치",
+          "nationality": "Serbia",
+          "birthDate": "2002-01-05"
         },
         {
           "id": "ENG2-U-16",
@@ -23116,7 +24046,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "치솜 에제아니"
+          "nameKo": "치솜 에제아니",
+          "nationality": "Nigeria",
+          "birthDate": "2007-10-18"
         },
         {
           "id": "ENG2-U-17",
@@ -23153,7 +24085,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "산티아고 롤단"
+          "nameKo": "산티아고 롤단",
+          "nationality": "Argentina",
+          "birthDate": "2003-03-07"
         },
         {
           "id": "ENG2-U-18",
@@ -23190,7 +24124,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "안톤 순델"
+          "nameKo": "안톤 순델",
+          "nationality": "Sweden",
+          "birthDate": "2005-04-04"
         },
         {
           "id": "ENG2-U-19",
@@ -23225,7 +24161,8 @@
             "reflexes": 62,
             "positioning": 60
           },
-          "nationality": "Sweden"
+          "nationality": "Sweden",
+          "birthDate": "2001-09-13"
         },
         {
           "id": "ENG2-U-20",
@@ -23263,7 +24200,8 @@
             "defending": 65,
             "physical": 67
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2000-01-17"
         },
         {
           "id": "ENG2-U-21",
@@ -23302,7 +24240,8 @@
             "defending": 61,
             "physical": 59
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-12-20"
         },
         {
           "id": "ENG2-U-22",
@@ -23341,7 +24280,8 @@
             "defending": 61,
             "physical": 57
           },
-          "nationality": "Egypt"
+          "nationality": "Egypt",
+          "birthDate": "2002-11-03"
         },
         {
           "id": "ENG2-U-23",
@@ -23380,7 +24320,8 @@
             "defending": 66,
             "physical": 65
           },
-          "nationality": "Austria"
+          "nationality": "Austria",
+          "birthDate": "1999-06-26"
         },
         {
           "id": "ENG2-U-24",
@@ -23419,7 +24360,8 @@
             "defending": 57,
             "physical": 60
           },
-          "nationality": "Brazil"
+          "nationality": "Brazil",
+          "birthDate": "2003-05-01"
         },
         {
           "id": "ENG2-U-25",
@@ -23458,7 +24400,8 @@
             "defending": 35,
             "physical": 48
           },
-          "nationality": "Scotland"
+          "nationality": "Scotland",
+          "birthDate": "2002-04-28"
         },
         {
           "id": "ENG2-U-26",
@@ -23496,7 +24439,8 @@
             "defending": 31,
             "physical": 65
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2001-11-23"
         },
         {
           "id": "ENG2-U-27",
@@ -23535,7 +24479,8 @@
             "defending": 33,
             "physical": 51
           },
-          "nationality": "Spain"
+          "nationality": "Spain",
+          "birthDate": "2004-06-18"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -23676,7 +24621,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "베네딕트 호크리지"
+          "nameKo": "베네딕트 호크리지",
+          "nationality": "England",
+          "birthDate": "1999-07-07"
         },
         {
           "id": "ENG2-V-02",
@@ -23713,7 +24660,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "코피 바두 안트위"
+          "nameKo": "코피 바두 안트위",
+          "nationality": "Ghana",
+          "birthDate": "1997-08-12"
         },
         {
           "id": "ENG2-V-03",
@@ -23750,7 +24699,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에밀 뇌레고르"
+          "nameKo": "에밀 뇌레고르",
+          "nationality": "Denmark",
+          "birthDate": "2001-05-21"
         },
         {
           "id": "ENG2-V-04",
@@ -23787,7 +24738,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "데클런 머타"
+          "nameKo": "데클런 머타",
+          "nationality": "Ireland",
+          "birthDate": "2003-02-06"
         },
         {
           "id": "ENG2-V-05",
@@ -23824,7 +24777,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "게틴 로이드"
+          "nameKo": "게틴 로이드",
+          "nationality": "Wales",
+          "birthDate": "1998-11-15"
         },
         {
           "id": "ENG2-V-06",
@@ -23861,7 +24816,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "타카모리 렌지"
+          "nameKo": "다카모리 렌지",
+          "nationality": "Japan",
+          "birthDate": "2002-08-04"
         },
         {
           "id": "ENG2-V-07",
@@ -23898,7 +24855,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이사 브리세"
+          "nameKo": "이사 브리세",
+          "nationality": "France",
+          "birthDate": "2006-01-21"
         },
         {
           "id": "ENG2-V-08",
@@ -23935,7 +24894,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "토비 웨인라이트"
+          "nameKo": "토비 웨인라이트",
+          "nationality": "England",
+          "birthDate": "2000-10-06"
         },
         {
           "id": "ENG2-V-09",
@@ -23972,7 +24933,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "디오구 피게이렐"
+          "nameKo": "디오구 피게이렐",
+          "nationality": "Portugal",
+          "birthDate": "2004-03-11"
         },
         {
           "id": "ENG2-V-10",
@@ -24006,7 +24969,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "에이든 맥레이"
+          "nameKo": "에이든 맥레이",
+          "nationality": "Scotland",
+          "birthDate": "2003-09-09"
         },
         {
           "id": "ENG2-V-11",
@@ -24043,7 +25008,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이케나 은남디"
+          "nameKo": "이케나 은남디",
+          "nationality": "Nigeria",
+          "birthDate": "2001-04-12"
         },
         {
           "id": "ENG2-V-12",
@@ -24080,7 +25047,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "노아 판 드릴"
+          "nameKo": "노아 판 드릴",
+          "nationality": "Netherlands",
+          "birthDate": "2004-07-19"
         },
         {
           "id": "ENG2-V-13",
@@ -24117,7 +25086,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "제이든 블랙손"
+          "nameKo": "제이든 블랙손",
+          "nationality": "England",
+          "birthDate": "2005-02-14"
         },
         {
           "id": "ENG2-V-14",
@@ -24154,7 +25125,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "안테 로브렌치치"
+          "nameKo": "안테 로브렌치치",
+          "nationality": "Croatia",
+          "birthDate": "1999-01-05"
         },
         {
           "id": "ENG2-V-15",
@@ -24191,7 +25164,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "알바로 세란"
+          "nameKo": "알바로 세란",
+          "nationality": "Spain",
+          "birthDate": "2001-12-08"
         },
         {
           "id": "ENG2-V-16",
@@ -24228,7 +25203,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "닐스 페르브뤼헌"
+          "nameKo": "닐스 페르브뤼헌",
+          "nationality": "Belgium",
+          "birthDate": "2007-07-23"
         },
         {
           "id": "ENG2-V-17",
@@ -24265,7 +25242,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "브루누 카르도주 멜루"
+          "nameKo": "브루누 카르도주 멜루",
+          "nationality": "Brazil",
+          "birthDate": "2002-10-06"
         },
         {
           "id": "ENG2-V-18",
@@ -24302,7 +25281,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "엘리아스 스트룀베리"
+          "nameKo": "엘리아스 스트룀베리",
+          "nationality": "Sweden",
+          "birthDate": "2004-01-01"
         },
         {
           "id": "ENG2-V-19",
@@ -24337,7 +25318,8 @@
             "reflexes": 67,
             "positioning": 64
           },
-          "nationality": "Poland"
+          "nationality": "Poland",
+          "birthDate": "2001-04-08"
         },
         {
           "id": "ENG2-V-20",
@@ -24375,7 +25357,8 @@
             "defending": 69,
             "physical": 71
           },
-          "nationality": "Ivory Coast"
+          "nationality": "Ivory Coast",
+          "birthDate": "2000-12-20"
         },
         {
           "id": "ENG2-V-21",
@@ -24414,7 +25397,8 @@
             "defending": 65,
             "physical": 63
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-05-09"
         },
         {
           "id": "ENG2-V-22",
@@ -24453,7 +25437,8 @@
             "defending": 65,
             "physical": 62
           },
-          "nationality": "Turkey"
+          "nationality": "Turkey",
+          "birthDate": "2002-10-14"
         },
         {
           "id": "ENG2-V-23",
@@ -24492,7 +25477,8 @@
             "defending": 70,
             "physical": 69
           },
-          "nationality": "Belgium"
+          "nationality": "Belgium",
+          "birthDate": "1999-03-11"
         },
         {
           "id": "ENG2-V-24",
@@ -24531,7 +25517,8 @@
             "defending": 61,
             "physical": 64
           },
-          "nationality": "Argentina"
+          "nationality": "Argentina",
+          "birthDate": "2003-08-16"
         },
         {
           "id": "ENG2-V-25",
@@ -24570,7 +25557,8 @@
             "defending": 37,
             "physical": 51
           },
-          "nationality": "Norway"
+          "nationality": "Norway",
+          "birthDate": "2002-09-05"
         },
         {
           "id": "ENG2-V-26",
@@ -24608,7 +25596,8 @@
             "defending": 33,
             "physical": 69
           },
-          "nationality": "Ghana"
+          "nationality": "Ghana",
+          "birthDate": "2001-06-06"
         },
         {
           "id": "ENG2-V-27",
@@ -24647,7 +25636,8 @@
             "defending": 36,
             "physical": 55
           },
-          "nationality": "Portugal"
+          "nationality": "Portugal",
+          "birthDate": "2004-03-07"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -24788,7 +25778,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "앨리스터 휘트컴"
+          "nameKo": "앨리스터 휘트컴",
+          "nationality": "England",
+          "birthDate": "1997-08-28"
         },
         {
           "id": "ENG2-W-02",
@@ -24825,7 +25817,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이페아니 오그본나야"
+          "nameKo": "이페아니 오그본나야",
+          "nationality": "Nigeria",
+          "birthDate": "1999-03-03"
         },
         {
           "id": "ENG2-W-03",
@@ -24862,7 +25856,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "해미시 러더퍼드"
+          "nameKo": "해미시 러더퍼드",
+          "nationality": "Scotland",
+          "birthDate": "2001-06-02"
         },
         {
           "id": "ENG2-W-04",
@@ -24899,7 +25895,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "말로 바렌"
+          "nameKo": "말로 바렌",
+          "nationality": "France",
+          "birthDate": "2004-09-17"
         },
         {
           "id": "ENG2-W-05",
@@ -24936,7 +25934,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "셰이머스 킬데어"
+          "nameKo": "셰이머스 킬데어",
+          "nationality": "Ireland",
+          "birthDate": "1998-04-28"
         },
         {
           "id": "ENG2-W-06",
@@ -24973,7 +25973,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "루벤 알카사르"
+          "nameKo": "루벤 알카사르",
+          "nationality": "Spain",
+          "birthDate": "2002-11-27"
         },
         {
           "id": "ENG2-W-07",
@@ -25010,7 +26012,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "단테 홀니스"
+          "nameKo": "단테 홀니스",
+          "nationality": "Jamaica",
+          "birthDate": "2005-02-10"
         },
         {
           "id": "ENG2-W-08",
@@ -25047,7 +26051,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "엑토르 브램웰"
+          "nameKo": "엑토르 브램웰",
+          "nationality": "England",
+          "birthDate": "1999-09-21"
         },
         {
           "id": "ENG2-W-09",
@@ -25084,7 +26090,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "스테인 판 케설"
+          "nameKo": "스테인 판 케설",
+          "nationality": "Netherlands",
+          "birthDate": "2003-08-24"
         },
         {
           "id": "ENG2-W-10",
@@ -25118,7 +26126,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "루카스 팔크너"
+          "nameKo": "루카스 팔크너",
+          "nationality": "Germany",
+          "birthDate": "2003-06-22"
         },
         {
           "id": "ENG2-W-11",
@@ -25155,7 +26165,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "나나 아시에두"
+          "nameKo": "나나 아시에두",
+          "nationality": "Ghana",
+          "birthDate": "2001-03-11"
         },
         {
           "id": "ENG2-W-12",
@@ -25192,7 +26204,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "미하우 자레츠키"
+          "nameKo": "미하우 자레츠키",
+          "nationality": "Poland",
+          "birthDate": "2004-12-04"
         },
         {
           "id": "ENG2-W-13",
@@ -25229,7 +26243,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "주드 레이븐스크로프트"
+          "nameKo": "주드 레이븐스크로프트",
+          "nationality": "England",
+          "birthDate": "2006-01-13"
         },
         {
           "id": "ENG2-W-14",
@@ -25266,7 +26282,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "이완 트레벨리언"
+          "nameKo": "이완 트레벨리언",
+          "nationality": "Wales",
+          "birthDate": "2000-06-26"
         },
         {
           "id": "ENG2-W-15",
@@ -25303,7 +26321,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "루카 마리노비치"
+          "nameKo": "루카 마리노비치",
+          "nationality": "Croatia",
+          "birthDate": "2002-07-15"
         },
         {
           "id": "ENG2-W-16",
@@ -25340,7 +26360,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "쥘 판덴베르허"
+          "nameKo": "쥘 판덴베르허",
+          "nationality": "Belgium",
+          "birthDate": "2007-08-24"
         },
         {
           "id": "ENG2-W-17",
@@ -25377,7 +26399,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "카이우 히베이루 프라두"
+          "nameKo": "카이우 히베이루 프라두",
+          "nationality": "Brazil",
+          "birthDate": "2001-05-17"
         },
         {
           "id": "ENG2-W-18",
@@ -25414,7 +26438,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "스베레 룬드비크"
+          "nameKo": "스베레 룬드비크",
+          "nationality": "Norway",
+          "birthDate": "2004-02-22"
         },
         {
           "id": "ENG2-W-19",
@@ -25450,7 +26476,8 @@
             "reflexes": 67,
             "positioning": 63
           },
-          "nationality": "Denmark"
+          "nationality": "Denmark",
+          "birthDate": "2002-11-07"
         },
         {
           "id": "ENG2-W-20",
@@ -25489,7 +26516,8 @@
             "defending": 68,
             "physical": 71
           },
-          "nationality": "Senegal"
+          "nationality": "Senegal",
+          "birthDate": "2000-11-03"
         },
         {
           "id": "ENG2-W-21",
@@ -25529,12 +26557,13 @@
             "defending": 66,
             "physical": 65
           },
-          "nationality": "England"
+          "nationality": "England",
+          "birthDate": "2004-02-02"
         },
         {
           "id": "ENG2-W-22",
-          "name": "Yassine El Mansouri",
-          "nameKo": "야신 엘 만수리",
+          "name": "Yassine El Mouradi",
+          "nameKo": "야신 엘 무라디",
           "squad": 3,
           "role": "OUTFIELD",
           "portrait": {
@@ -25569,7 +26598,8 @@
             "defending": 66,
             "physical": 63
           },
-          "nationality": "Morocco"
+          "nationality": "Morocco",
+          "birthDate": "2003-05-05"
         },
         {
           "id": "ENG2-W-23",
@@ -25609,7 +26639,8 @@
             "defending": 69,
             "physical": 70
           },
-          "nationality": "Germany"
+          "nationality": "Germany",
+          "birthDate": "1998-12-12"
         },
         {
           "id": "ENG2-W-24",
@@ -25649,12 +26680,13 @@
             "defending": 61,
             "physical": 65
           },
-          "nationality": "Chile"
+          "nationality": "Chile",
+          "birthDate": "2002-11-07"
         },
         {
           "id": "ENG2-W-25",
-          "name": "Luka Vukelić",
-          "nameKo": "루카 부켈리치",
+          "name": "Marin Vukelić",
+          "nameKo": "마린 부켈리치",
           "squad": 3,
           "role": "OUTFIELD",
           "portrait": {
@@ -25689,7 +26721,8 @@
             "defending": 35,
             "physical": 50
           },
-          "nationality": "Croatia"
+          "nationality": "Croatia",
+          "birthDate": "2005-06-10"
         },
         {
           "id": "ENG2-W-26",
@@ -25728,7 +26761,8 @@
             "defending": 34,
             "physical": 70
           },
-          "nationality": "Jamaica"
+          "nationality": "Jamaica",
+          "birthDate": "2001-01-05"
         },
         {
           "id": "ENG2-W-27",
@@ -25768,7 +26802,8 @@
             "defending": 37,
             "physical": 56
           },
-          "nationality": "Spain"
+          "nationality": "Spain",
+          "birthDate": "2003-08-16"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -25909,7 +26944,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "더글러스 페어베언"
+          "nameKo": "더글러스 페어베언",
+          "nationality": "Scotland",
+          "birthDate": "1998-05-01"
         },
         {
           "id": "ENG2-X-02",
@@ -25946,7 +26983,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "그레이엄 룩우드"
+          "nameKo": "그레이엄 룩우드",
+          "nationality": "England",
+          "birthDate": "1996-02-18"
         },
         {
           "id": "ENG2-X-03",
@@ -25983,7 +27022,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "셰이크 은다오"
+          "nameKo": "셰이크 은다오",
+          "nationality": "Senegal",
+          "birthDate": "2001-07-23"
         },
         {
           "id": "ENG2-X-04",
@@ -26020,7 +27061,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "프레데리크 룬고르"
+          "nameKo": "프레데리크 룬고르",
+          "nationality": "Denmark",
+          "birthDate": "2004-12-20"
         },
         {
           "id": "ENG2-X-05",
@@ -26057,7 +27100,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "오웨인 메레디드"
+          "nameKo": "오웨인 메레디드",
+          "nationality": "Wales",
+          "birthDate": "1999-01-17"
         },
         {
           "id": "ENG2-X-06",
@@ -26094,7 +27139,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "티모 판 하우턴"
+          "nameKo": "티모 판 하우턴",
+          "nationality": "Netherlands",
+          "birthDate": "2002-02-22"
         },
         {
           "id": "ENG2-X-07",
@@ -26131,7 +27178,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "무사 들라쿠르"
+          "nameKo": "무사 들라쿠르",
+          "nationality": "France",
+          "birthDate": "2005-11-27"
         },
         {
           "id": "ENG2-X-08",
@@ -26168,7 +27217,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "킬리언 오드와이어"
+          "nameKo": "킬리언 오드와이어",
+          "nationality": "Ireland",
+          "birthDate": "2000-08-04"
         },
         {
           "id": "ENG2-X-09",
@@ -26205,7 +27256,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "위고 비야레알"
+          "nameKo": "위고 비야레알",
+          "nationality": "Spain",
+          "birthDate": "2003-09-17"
         },
         {
           "id": "ENG2-X-10",
@@ -26239,7 +27292,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "테오 해버스톡"
+          "nameKo": "테오 해버스톡",
+          "nationality": "England",
+          "birthDate": "2004-07-23"
         },
         {
           "id": "ENG2-X-11",
@@ -26276,7 +27331,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "드웨인 페어웨더"
+          "nameKo": "드웨인 페어웨더",
+          "nationality": "Jamaica",
+          "birthDate": "2000-06-14"
         },
         {
           "id": "ENG2-X-12",
@@ -26313,7 +27370,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "크리스티안 솔헤임"
+          "nameKo": "크리스티안 솔헤임",
+          "nationality": "Norway",
+          "birthDate": "2003-09-13"
         },
         {
           "id": "ENG2-X-13",
@@ -26350,7 +27409,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "니콜로 리날디"
+          "nameKo": "니콜로 리날디",
+          "nationality": "Italy",
+          "birthDate": "2006-04-04"
         },
         {
           "id": "ENG2-X-14",
@@ -26387,7 +27448,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "마이카 올더리"
+          "nameKo": "마이카 올더리",
+          "nationality": "England",
+          "birthDate": "2001-11-27"
         },
         {
           "id": "ENG2-X-15",
@@ -26424,7 +27487,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "부카신 밀리치"
+          "nameKo": "부카신 밀리치",
+          "nationality": "Serbia",
+          "birthDate": "2002-02-14"
         },
         {
           "id": "ENG2-X-16",
@@ -26461,7 +27526,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "야우 안사"
+          "nameKo": "야우 안사",
+          "nationality": "Ghana",
+          "birthDate": "2007-09-21"
         },
         {
           "id": "ENG2-X-17",
@@ -26498,7 +27565,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "안드레 소자 헤이스"
+          "nameKo": "안드레 소자 헤이스",
+          "nationality": "Brazil",
+          "birthDate": "2001-08-12"
         },
         {
           "id": "ENG2-X-18",
@@ -26535,7 +27604,9 @@
             "sheetWidth": 1254,
             "sheetHeight": 1254
           },
-          "nameKo": "플로리앙 판 알스트"
+          "nameKo": "플로리앙 판 알스트",
+          "nationality": "Belgium",
+          "birthDate": "2005-07-11"
         },
         {
           "id": "ENG2-X-19",
@@ -26571,7 +27642,8 @@
             "reflexes": 63,
             "positioning": 60
           },
-          "nationality": "Austria"
+          "nationality": "Austria",
+          "birthDate": "2002-06-18"
         },
         {
           "id": "ENG2-X-20",
@@ -26610,7 +27682,8 @@
             "defending": 66,
             "physical": 68
           },
-          "nationality": "Nigeria"
+          "nationality": "Nigeria",
+          "birthDate": "2000-10-10"
         },
         {
           "id": "ENG2-X-21",
@@ -26650,7 +27723,8 @@
             "defending": 63,
             "physical": 61
           },
-          "nationality": "Wales"
+          "nationality": "Wales",
+          "birthDate": "2004-11-27"
         },
         {
           "id": "ENG2-X-22",
@@ -26690,7 +27764,8 @@
             "defending": 62,
             "physical": 59
           },
-          "nationality": "Algeria"
+          "nationality": "Algeria",
+          "birthDate": "2003-08-20"
         },
         {
           "id": "ENG2-X-23",
@@ -26730,7 +27805,8 @@
             "defending": 66,
             "physical": 66
           },
-          "nationality": "Czech Republic"
+          "nationality": "Czechia",
+          "birthDate": "1999-01-01"
         },
         {
           "id": "ENG2-X-24",
@@ -26770,7 +27846,8 @@
             "defending": 57,
             "physical": 62
           },
-          "nationality": "Uruguay"
+          "nationality": "Uruguay",
+          "birthDate": "2002-06-10"
         },
         {
           "id": "ENG2-X-25",
@@ -26810,7 +27887,8 @@
             "defending": 33,
             "physical": 49
           },
-          "nationality": "Scotland"
+          "nationality": "Scotland",
+          "birthDate": "2005-11-03"
         },
         {
           "id": "ENG2-X-26",
@@ -26849,7 +27927,8 @@
             "defending": 32,
             "physical": 68
           },
-          "nationality": "Cameroon"
+          "nationality": "Cameroon",
+          "birthDate": "2001-04-20"
         },
         {
           "id": "ENG2-X-27",
@@ -26889,7 +27968,8 @@
             "defending": 34,
             "physical": 54
           },
-          "nationality": "Italy"
+          "nationality": "Italy",
+          "birthDate": "2003-05-13"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
