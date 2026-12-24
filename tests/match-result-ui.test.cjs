@@ -7,7 +7,7 @@ const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementByI
 for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
- window.__result={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="match"},render:(f,s)=>matchReport(f,s),colors:resultComparisonColors,bar:statBar};
+ window.__result={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="match"},render:(f,s)=>matchReport(f,s),colors:resultComparisonColors,bar:statBar,highlights:(f,observed,live)=>highlightPanel(f,observed,live)};
 `,ctx);
 const league=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(require("../data/england-division-1.json"))])[0];
 const career=ctx.FIFOSCore.createCareer("결과 검수",league,league.teams[0].id,"result-ui-test");
@@ -20,6 +20,8 @@ test("match summary keeps actual officials, MOM, home/away and reverse crests",(
  assert.match(html,/result-mom/);assert.match(html,/result-stat-team home/);assert.match(html,/result-stat-team away/);
  for(const side of ["home","away"]){const team=league.teams.find(t=>t.id===f[side]);assert.ok(html.includes(team.crest.reversePath));assert.ok(html.includes(team.nameKo));}
  assert.match(html,/경기 하이라이트/);
+ assert.doesNotMatch(html,/data-replay-|▶ 다시 보기|리플레이/);
+ assert.doesNotMatch(html,/<button[^>]*class="result-highlight-item/);
  const header=html.slice(html.indexOf('<div class="ft-stage"'),html.indexOf('<article class="result-mom"'));
  assert.doesNotMatch(header,/match-side-badge|내 구단|상대 구단/);
  assert.match(header,/<span class="ft-side">홈<\/span>/);
@@ -32,4 +34,18 @@ test("similar club colours stay distinct and zero-v-zero stats are neutral",()=>
  assert.match(ctx.__result.bar("퇴장",0,0),/data-empty="true"/);assert.match(ctx.__result.bar("슈팅",1,2),/data-empty="false"/);
  const entry=read("game/index.html");assert.match(entry,/match-result-ui\.css\?v=1/);
  const style=read("game/match-result-ui.css");assert.match(style,/referee-crew\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+});
+
+test("live and completed match highlights are non-interactive event records, not replays",()=>{
+ ctx.__result.setup(career,league);
+ const home=league.teams[0],away=league.teams[1],p=home.players.find(x=>x.position!=="GK");
+ const event={minute:16,type:"goal",side:"home",playerId:p.id,playerName:p.nameKo,xg:.4};
+ const f={round:1,home:home.id,away:away.id,report:{timeline:[event]}};
+ for(const [observed,live] of [[null,false],[[event],true]]){
+  const html=ctx.__result.highlights(f,observed,live);
+  assert.match(html,/<div class="result-highlight-item is-goal/);
+  assert.ok(html.includes(p.nameKo));assert.match(html,/16′/);assert.match(html,/1 : 0/);
+  assert.doesNotMatch(html,/<button|data-replay-|리플레이|다시 보기|기록만/);
+ }
+ assert.doesNotMatch(read("game/game.js"),/function openReplay\(|data-replay-index|match-replay-dialog/);
 });

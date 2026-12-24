@@ -19,6 +19,12 @@ for(const file of leagues){
   assert.equal(P.ageAt(p.birthDate,raw.league.ageReferenceDate),p.age,p.id);
   if(src.id!=="ENG1-N-18"&&!src.birthDate)assert.equal(p.age,src.age,p.id);
   assert.ok(["R","L","B"].includes(p.preferredFoot),p.id);
+  if(raw.league.id==="ENG4"){
+   // Fourth division profiles are authored and complete, including the legacy A-C squads.
+   for(const field of ["heightCm","weightKg","preferredFoot","birthDate","nationality"])assert.ok(src[field]!==undefined&&src[field]!==null&&src[field]!=="",p.id+" missing "+field);
+   assert.ok(src.weightKg/(src.heightCm/100)**2>=17&&src.weightKg/(src.heightCm/100)**2<=35,p.id+" invalid fictional body proportions");
+   for(const field of ["stamina","leadership"])assert.ok(Number.isInteger(src.stats[field]),p.id+" missing "+field);
+  }
   for(const [k,v] of Object.entries(src.stats))assert.equal(p.stats[k],v);
   for(const k of ["stamina","leadership"])assert.ok(Number.isInteger(p.stats[k])&&p.stats[k]>=1&&p.stats[k]<=99,p.id);
   assert.deepEqual(P.enrich(src,raw.league.id,raw.league.ageReferenceDate),p);assert.deepEqual(P.enrich(p,raw.league.id,raw.league.ageReferenceDate),p);

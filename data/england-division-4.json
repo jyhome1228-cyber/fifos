@@ -247,7 +247,9 @@
             "handling": 59,
             "kicking": 63,
             "reflexes": 62,
-            "positioning": 63
+            "positioning": 63,
+            "stamina": 55,
+            "leadership": 64
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -265,7 +267,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "1996-08-16"
+          "birthDate": "1996-08-16",
+          "heightCm": 198,
+          "weightKg": 99,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-02",
@@ -287,7 +292,9 @@
             "passing": 61,
             "dribbling": 44,
             "defending": 66,
-            "physical": 69
+            "physical": 69,
+            "stamina": 61,
+            "leadership": 64
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -305,7 +312,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "1999-11-15"
+          "birthDate": "1999-11-15",
+          "heightCm": 196,
+          "weightKg": 96,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-03",
@@ -327,7 +337,9 @@
             "passing": 61,
             "dribbling": 53,
             "defending": 73,
-            "physical": 61
+            "physical": 61,
+            "stamina": 57,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -345,7 +357,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "2001-10-22"
+          "birthDate": "2001-10-22",
+          "heightCm": 183,
+          "weightKg": 77,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-04",
@@ -367,7 +382,9 @@
             "passing": 73,
             "dribbling": 67,
             "defending": 63,
-            "physical": 65
+            "physical": 65,
+            "stamina": 58,
+            "leadership": 59
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -385,7 +402,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "2004-09-21"
+          "birthDate": "2004-09-21",
+          "heightCm": 168,
+          "weightKg": 60,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-A-05",
@@ -408,7 +428,9 @@
             "passing": 64,
             "dribbling": 53,
             "defending": 70,
-            "physical": 68
+            "physical": 68,
+            "stamina": 60,
+            "leadership": 76
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -426,7 +448,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "1997-08-24"
+          "birthDate": "1997-08-24",
+          "heightCm": 173,
+          "weightKg": 63,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-06",
@@ -449,7 +474,9 @@
             "passing": 79,
             "dribbling": 52,
             "defending": 58,
-            "physical": 55
+            "physical": 55,
+            "stamina": 62,
+            "leadership": 63
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -467,7 +494,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "2002-11-15"
+          "birthDate": "2002-11-15",
+          "heightCm": 179,
+          "weightKg": 72,
+          "preferredFoot": "B"
         },
         {
           "id": "ENG4-A-07",
@@ -490,7 +520,9 @@
             "passing": 78,
             "dribbling": 51,
             "defending": 39,
-            "physical": 64
+            "physical": 64,
+            "stamina": 69,
+            "leadership": 67
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -508,7 +540,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "2004-10-10"
+          "birthDate": "2004-10-10",
+          "heightCm": 173,
+          "weightKg": 64,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-08",
@@ -530,7 +565,9 @@
             "passing": 57,
             "dribbling": 64,
             "defending": 42,
-            "physical": 69
+            "physical": 69,
+            "stamina": 72,
+            "leadership": 65
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -548,7 +585,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "2000-05-01"
+          "birthDate": "2000-05-01",
+          "heightCm": 188,
+          "weightKg": 85,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-09",
@@ -571,7 +611,9 @@
             "passing": 62,
             "dribbling": 57,
             "defending": 38,
-            "physical": 65
+            "physical": 65,
+            "stamina": 68,
+            "leadership": 63
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-01.webp",
@@ -589,7 +631,10 @@
             "sheetHeight": 1254,
             "assetVersion": "4affb02c0410"
           },
-          "birthDate": "2004-04-04"
+          "birthDate": "2004-04-04",
+          "heightCm": 177,
+          "weightKg": 70,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-A-10",
@@ -608,7 +653,9 @@
             "handling": 57,
             "kicking": 58,
             "reflexes": 59,
-            "positioning": 55
+            "positioning": 55,
+            "stamina": 56,
+            "leadership": 53
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -626,7 +673,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "2002-10-22"
+          "birthDate": "2002-10-22",
+          "heightCm": 198,
+          "weightKg": 91,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-11",
@@ -648,7 +698,9 @@
             "passing": 56,
             "dribbling": 46,
             "defending": 70,
-            "physical": 63
+            "physical": 63,
+            "stamina": 61,
+            "leadership": 65
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -666,7 +718,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "1998-07-23"
+          "birthDate": "1998-07-23",
+          "heightCm": 184,
+          "weightKg": 80,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-12",
@@ -688,7 +743,9 @@
             "passing": 67,
             "dribbling": 63,
             "defending": 68,
-            "physical": 53
+            "physical": 53,
+            "stamina": 51,
+            "leadership": 68
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -706,7 +763,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "2002-12-20"
+          "birthDate": "2002-12-20",
+          "heightCm": 183,
+          "weightKg": 78,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-13",
@@ -728,7 +788,9 @@
             "passing": 67,
             "dribbling": 56,
             "defending": 59,
-            "physical": 63
+            "physical": 63,
+            "stamina": 62,
+            "leadership": 65
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -746,7 +808,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "2005-01-09"
+          "birthDate": "2005-01-09",
+          "heightCm": 168,
+          "weightKg": 66,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-14",
@@ -769,7 +834,9 @@
             "passing": 71,
             "dribbling": 60,
             "defending": 56,
-            "physical": 59
+            "physical": 59,
+            "stamina": 66,
+            "leadership": 65
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -787,7 +854,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "2000-06-02"
+          "birthDate": "2000-06-02",
+          "heightCm": 186,
+          "weightKg": 73,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-A-15",
@@ -810,7 +880,9 @@
             "passing": 75,
             "dribbling": 54,
             "defending": 37,
-            "physical": 46
+            "physical": 46,
+            "stamina": 50,
+            "leadership": 61
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -828,7 +900,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "2003-03-19"
+          "birthDate": "2003-03-19",
+          "heightCm": 183,
+          "weightKg": 78,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-16",
@@ -850,7 +925,9 @@
             "passing": 75,
             "dribbling": 49,
             "defending": 39,
-            "physical": 59
+            "physical": 59,
+            "stamina": 59,
+            "leadership": 66
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -868,7 +945,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "2006-04-20"
+          "birthDate": "2006-04-20",
+          "heightCm": 178,
+          "weightKg": 69,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-17",
@@ -890,7 +970,9 @@
             "passing": 56,
             "dribbling": 60,
             "defending": 33,
-            "physical": 62
+            "physical": 62,
+            "stamina": 65,
+            "leadership": 61
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -908,7 +990,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "1999-01-09"
+          "birthDate": "1999-01-09",
+          "heightCm": 196,
+          "weightKg": 88,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-18",
@@ -931,7 +1016,9 @@
             "passing": 57,
             "dribbling": 54,
             "defending": 42,
-            "physical": 64
+            "physical": 64,
+            "stamina": 61,
+            "leadership": 59
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-02.webp",
@@ -949,7 +1036,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b8246cca444a"
           },
-          "birthDate": "2005-10-18"
+          "birthDate": "2005-10-18",
+          "heightCm": 185,
+          "weightKg": 78,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-A-19",
@@ -968,7 +1058,9 @@
             "handling": 55,
             "kicking": 56,
             "reflexes": 59,
-            "positioning": 52
+            "positioning": 52,
+            "stamina": 51,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -986,7 +1078,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2006-07-07"
+          "birthDate": "2006-07-07",
+          "heightCm": 192,
+          "weightKg": 84,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-20",
@@ -1008,7 +1103,9 @@
             "passing": 54,
             "dribbling": 39,
             "defending": 65,
-            "physical": 65
+            "physical": 65,
+            "stamina": 70,
+            "leadership": 63
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -1026,7 +1123,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2003-07-03"
+          "birthDate": "2003-07-03",
+          "heightCm": 192,
+          "weightKg": 90,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-21",
@@ -1048,7 +1148,9 @@
             "passing": 66,
             "dribbling": 62,
             "defending": 69,
-            "physical": 51
+            "physical": 51,
+            "stamina": 59,
+            "leadership": 55
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -1066,7 +1168,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2004-02-22"
+          "birthDate": "2004-02-22",
+          "heightCm": 173,
+          "weightKg": 66,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-22",
@@ -1088,7 +1193,9 @@
             "passing": 72,
             "dribbling": 58,
             "defending": 63,
-            "physical": 62
+            "physical": 62,
+            "stamina": 60,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -1106,7 +1213,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2005-01-21"
+          "birthDate": "2005-01-21",
+          "heightCm": 176,
+          "weightKg": 71,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-A-23",
@@ -1129,7 +1239,9 @@
             "passing": 64,
             "dribbling": 50,
             "defending": 64,
-            "physical": 66
+            "physical": 66,
+            "stamina": 68,
+            "leadership": 59
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -1147,7 +1259,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2001-08-20"
+          "birthDate": "2001-08-20",
+          "heightCm": 185,
+          "weightKg": 79,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-A-24",
@@ -1170,7 +1285,9 @@
             "passing": 77,
             "dribbling": 54,
             "defending": 52,
-            "physical": 51
+            "physical": 51,
+            "stamina": 60,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -1188,7 +1305,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2006-03-15"
+          "birthDate": "2006-03-15",
+          "heightCm": 179,
+          "weightKg": 70,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-25",
@@ -1211,7 +1331,9 @@
             "passing": 78,
             "dribbling": 54,
             "defending": 39,
-            "physical": 60
+            "physical": 60,
+            "stamina": 67,
+            "leadership": 63
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -1229,7 +1351,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2003-02-26"
+          "birthDate": "2003-02-26",
+          "heightCm": 182,
+          "weightKg": 72,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-26",
@@ -1251,7 +1376,9 @@
             "passing": 51,
             "dribbling": 62,
             "defending": 37,
-            "physical": 63
+            "physical": 63,
+            "stamina": 69,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -1269,7 +1396,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2002-05-17"
+          "birthDate": "2002-05-17",
+          "heightCm": 190,
+          "weightKg": 87,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-A-27",
@@ -1292,7 +1422,9 @@
             "passing": 61,
             "dribbling": 48,
             "defending": 38,
-            "physical": 62
+            "physical": 62,
+            "stamina": 55,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/A-03.webp",
@@ -1310,7 +1442,10 @@
             "sheetHeight": 1254,
             "assetVersion": "975240de65c1"
           },
-          "birthDate": "2007-08-20"
+          "birthDate": "2007-08-20",
+          "heightCm": 183,
+          "weightKg": 76,
+          "preferredFoot": "L"
         }
       ],
       "startingXI": [
@@ -1464,7 +1599,9 @@
             "handling": 56,
             "kicking": 59,
             "reflexes": 66,
-            "positioning": 66
+            "positioning": 66,
+            "stamina": 62,
+            "leadership": 81
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1482,7 +1619,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "1996-01-13"
+          "birthDate": "1996-01-13",
+          "heightCm": 186,
+          "weightKg": 82,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-B-02",
@@ -1504,7 +1644,9 @@
             "passing": 60,
             "dribbling": 43,
             "defending": 67,
-            "physical": 68
+            "physical": 68,
+            "stamina": 66,
+            "leadership": 78
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1522,7 +1664,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "1998-06-14"
+          "birthDate": "1998-06-14",
+          "heightCm": 187,
+          "weightKg": 89,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-03",
@@ -1544,7 +1689,9 @@
             "passing": 54,
             "dribbling": 46,
             "defending": 77,
-            "physical": 63
+            "physical": 63,
+            "stamina": 62,
+            "leadership": 64
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1562,7 +1709,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "2001-07-07"
+          "birthDate": "2001-07-07",
+          "heightCm": 184,
+          "weightKg": 79,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-04",
@@ -1584,7 +1734,9 @@
             "passing": 72,
             "dribbling": 66,
             "defending": 64,
-            "physical": 64
+            "physical": 64,
+            "stamina": 63,
+            "leadership": 64
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1602,7 +1754,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "2002-12-24"
+          "birthDate": "2002-12-24",
+          "heightCm": 167,
+          "weightKg": 59,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-B-05",
@@ -1625,7 +1780,9 @@
             "passing": 62,
             "dribbling": 51,
             "defending": 70,
-            "physical": 75
+            "physical": 75,
+            "stamina": 73,
+            "leadership": 67
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1643,7 +1800,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "1998-09-05"
+          "birthDate": "1998-09-05",
+          "heightCm": 174,
+          "weightKg": 68,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-06",
@@ -1666,7 +1826,9 @@
             "passing": 79,
             "dribbling": 52,
             "defending": 60,
-            "physical": 55
+            "physical": 55,
+            "stamina": 54,
+            "leadership": 55
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1684,7 +1846,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "2001-10-06"
+          "birthDate": "2001-10-06",
+          "heightCm": 182,
+          "weightKg": 75,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-07",
@@ -1707,7 +1872,9 @@
             "passing": 78,
             "dribbling": 51,
             "defending": 41,
-            "physical": 64
+            "physical": 64,
+            "stamina": 63,
+            "leadership": 71
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1725,7 +1892,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "2004-11-19"
+          "birthDate": "2004-11-19",
+          "heightCm": 178,
+          "weightKg": 68,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-08",
@@ -1747,7 +1917,9 @@
             "passing": 59,
             "dribbling": 66,
             "defending": 46,
-            "physical": 71
+            "physical": 71,
+            "stamina": 73,
+            "leadership": 77
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1765,7 +1937,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "2000-08-16"
+          "birthDate": "2000-08-16",
+          "heightCm": 194,
+          "weightKg": 95,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-09",
@@ -1788,7 +1963,9 @@
             "passing": 61,
             "dribbling": 56,
             "defending": 39,
-            "physical": 64
+            "physical": 64,
+            "stamina": 60,
+            "leadership": 63
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-01.webp",
@@ -1806,7 +1983,10 @@
             "sheetHeight": 1254,
             "assetVersion": "62718c1697ed"
           },
-          "birthDate": "2004-09-25"
+          "birthDate": "2004-09-25",
+          "heightCm": 178,
+          "weightKg": 69,
+          "preferredFoot": "B"
         },
         {
           "id": "ENG4-B-10",
@@ -1825,7 +2005,9 @@
             "handling": 53,
             "kicking": 53,
             "reflexes": 62,
-            "positioning": 57
+            "positioning": 57,
+            "stamina": 53,
+            "leadership": 72
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -1843,7 +2025,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "2002-11-19"
+          "birthDate": "2002-11-19",
+          "heightCm": 195,
+          "weightKg": 94,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-11",
@@ -1865,7 +2050,9 @@
             "passing": 56,
             "dribbling": 46,
             "defending": 72,
-            "physical": 63
+            "physical": 63,
+            "stamina": 57,
+            "leadership": 64
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -1883,7 +2070,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "1998-06-18"
+          "birthDate": "1998-06-18",
+          "heightCm": 187,
+          "weightKg": 87,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-12",
@@ -1905,7 +2095,9 @@
             "passing": 64,
             "dribbling": 60,
             "defending": 76,
-            "physical": 59
+            "physical": 59,
+            "stamina": 61,
+            "leadership": 52
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -1923,7 +2115,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "2003-09-25"
+          "birthDate": "2003-09-25",
+          "heightCm": 168,
+          "weightKg": 61,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-B-13",
@@ -1945,7 +2140,9 @@
             "passing": 67,
             "dribbling": 56,
             "defending": 61,
-            "physical": 63
+            "physical": 63,
+            "stamina": 65,
+            "leadership": 54
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -1963,7 +2160,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "2004-08-28"
+          "birthDate": "2004-08-28",
+          "heightCm": 175,
+          "weightKg": 70,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-14",
@@ -1986,7 +2186,9 @@
             "passing": 70,
             "dribbling": 59,
             "defending": 57,
-            "physical": 67
+            "physical": 67,
+            "stamina": 62,
+            "leadership": 72
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -2004,7 +2206,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "2001-11-27"
+          "birthDate": "2001-11-27",
+          "heightCm": 187,
+          "weightKg": 74,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-B-15",
@@ -2027,7 +2232,9 @@
             "passing": 76,
             "dribbling": 55,
             "defending": 40,
-            "physical": 47
+            "physical": 47,
+            "stamina": 53,
+            "leadership": 53
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -2045,7 +2252,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "2002-06-22"
+          "birthDate": "2002-06-22",
+          "heightCm": 166,
+          "weightKg": 58,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-16",
@@ -2067,7 +2277,9 @@
             "passing": 74,
             "dribbling": 48,
             "defending": 40,
-            "physical": 58
+            "physical": 58,
+            "stamina": 65,
+            "leadership": 50
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -2085,7 +2297,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "2006-01-17"
+          "birthDate": "2006-01-17",
+          "heightCm": 180,
+          "weightKg": 74,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-17",
@@ -2107,7 +2322,9 @@
             "passing": 60,
             "dribbling": 64,
             "defending": 39,
-            "physical": 66
+            "physical": 66,
+            "stamina": 58,
+            "leadership": 77
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -2125,7 +2342,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "1999-12-20"
+          "birthDate": "1999-12-20",
+          "heightCm": 183,
+          "weightKg": 81,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-B-18",
@@ -2148,7 +2368,9 @@
             "passing": 56,
             "dribbling": 53,
             "defending": 43,
-            "physical": 63
+            "physical": 63,
+            "stamina": 58,
+            "leadership": 53
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-02.webp",
@@ -2166,7 +2388,10 @@
             "sheetHeight": 1254,
             "assetVersion": "b1272da7272b"
           },
-          "birthDate": "2005-07-19"
+          "birthDate": "2005-07-19",
+          "heightCm": 168,
+          "weightKg": 60,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-19",
@@ -2185,7 +2410,9 @@
             "handling": 52,
             "kicking": 52,
             "reflexes": 63,
-            "positioning": 55
+            "positioning": 55,
+            "stamina": 50,
+            "leadership": 57
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2203,7 +2430,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2005-06-06"
+          "birthDate": "2005-06-06",
+          "heightCm": 194,
+          "weightKg": 95,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-20",
@@ -2225,7 +2455,9 @@
             "passing": 53,
             "dribbling": 38,
             "defending": 66,
-            "physical": 64
+            "physical": 64,
+            "stamina": 56,
+            "leadership": 68
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2243,7 +2475,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2003-02-02"
+          "birthDate": "2003-02-02",
+          "heightCm": 195,
+          "weightKg": 95,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-21",
@@ -2265,7 +2500,9 @@
             "passing": 62,
             "dribbling": 58,
             "defending": 76,
-            "physical": 56
+            "physical": 56,
+            "stamina": 57,
+            "leadership": 66
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2283,7 +2520,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2004-11-19"
+          "birthDate": "2004-11-19",
+          "heightCm": 170,
+          "weightKg": 65,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-22",
@@ -2305,7 +2545,9 @@
             "passing": 71,
             "dribbling": 57,
             "defending": 64,
-            "physical": 61
+            "physical": 61,
+            "stamina": 56,
+            "leadership": 54
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2323,7 +2565,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2005-04-20"
+          "birthDate": "2005-04-20",
+          "heightCm": 171,
+          "weightKg": 66,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-B-23",
@@ -2346,7 +2591,9 @@
             "passing": 62,
             "dribbling": 48,
             "defending": 64,
-            "physical": 73
+            "physical": 73,
+            "stamina": 71,
+            "leadership": 69
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2364,7 +2611,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2001-05-01"
+          "birthDate": "2001-05-01",
+          "heightCm": 178,
+          "weightKg": 70,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-24",
@@ -2387,7 +2637,9 @@
             "passing": 77,
             "dribbling": 54,
             "defending": 54,
-            "physical": 51
+            "physical": 51,
+            "stamina": 61,
+            "leadership": 56
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2405,7 +2657,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2005-02-02"
+          "birthDate": "2005-02-02",
+          "heightCm": 186,
+          "weightKg": 81,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-25",
@@ -2428,7 +2683,9 @@
             "passing": 77,
             "dribbling": 53,
             "defending": 40,
-            "physical": 59
+            "physical": 59,
+            "stamina": 63,
+            "leadership": 64
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2446,7 +2703,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2003-07-11"
+          "birthDate": "2003-07-11",
+          "heightCm": 175,
+          "weightKg": 65,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-26",
@@ -2468,7 +2728,9 @@
             "passing": 55,
             "dribbling": 66,
             "defending": 43,
-            "physical": 67
+            "physical": 67,
+            "stamina": 70,
+            "leadership": 69
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2486,7 +2748,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2002-08-08"
+          "birthDate": "2002-08-08",
+          "heightCm": 186,
+          "weightKg": 85,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-B-27",
@@ -2509,7 +2774,9 @@
             "passing": 60,
             "dribbling": 47,
             "defending": 39,
-            "physical": 61
+            "physical": 61,
+            "stamina": 67,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/B-03.webp",
@@ -2527,7 +2794,10 @@
             "sheetHeight": 1254,
             "assetVersion": "db67285942d0"
           },
-          "birthDate": "2007-09-05"
+          "birthDate": "2007-09-05",
+          "heightCm": 174,
+          "weightKg": 68,
+          "preferredFoot": "R"
         }
       ],
       "startingXI": [
@@ -2681,7 +2951,9 @@
             "handling": 52,
             "kicking": 60,
             "reflexes": 63,
-            "positioning": 68
+            "positioning": 68,
+            "stamina": 58,
+            "leadership": 66
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -2699,7 +2971,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "1996-10-02"
+          "birthDate": "1996-10-02",
+          "heightCm": 185,
+          "weightKg": 84,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-02",
@@ -2721,7 +2996,9 @@
             "passing": 63,
             "dribbling": 41,
             "defending": 68,
-            "physical": 64
+            "physical": 64,
+            "stamina": 62,
+            "leadership": 59
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -2739,7 +3016,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "1998-05-21"
+          "birthDate": "1998-05-21",
+          "heightCm": 186,
+          "weightKg": 80,
+          "preferredFoot": "B"
         },
         {
           "id": "ENG4-C-03",
@@ -2761,7 +3041,9 @@
             "passing": 53,
             "dribbling": 49,
             "defending": 74,
-            "physical": 64
+            "physical": 64,
+            "stamina": 67,
+            "leadership": 59
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -2779,7 +3061,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "2000-04-12"
+          "birthDate": "2000-04-12",
+          "heightCm": 181,
+          "weightKg": 83,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-04",
@@ -2801,7 +3086,9 @@
             "passing": 72,
             "dribbling": 70,
             "defending": 62,
-            "physical": 66
+            "physical": 66,
+            "stamina": 63,
+            "leadership": 57
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -2819,7 +3106,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "2004-11-23"
+          "birthDate": "2004-11-23",
+          "heightCm": 170,
+          "weightKg": 66,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-C-05",
@@ -2842,7 +3132,9 @@
             "passing": 64,
             "dribbling": 48,
             "defending": 70,
-            "physical": 70
+            "physical": 70,
+            "stamina": 65,
+            "leadership": 62
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -2860,7 +3152,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "1999-10-06"
+          "birthDate": "1999-10-06",
+          "heightCm": 179,
+          "weightKg": 72,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-06",
@@ -2883,7 +3178,9 @@
             "passing": 84,
             "dribbling": 52,
             "defending": 63,
-            "physical": 53
+            "physical": 53,
+            "stamina": 59,
+            "leadership": 74
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -2901,7 +3198,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "2001-09-25"
+          "birthDate": "2001-09-25",
+          "heightCm": 169,
+          "weightKg": 65,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-07",
@@ -2924,7 +3224,9 @@
             "passing": 83,
             "dribbling": 51,
             "defending": 35,
-            "physical": 62
+            "physical": 62,
+            "stamina": 58,
+            "leadership": 53
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -2942,7 +3244,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "2004-12-04"
+          "birthDate": "2004-12-04",
+          "heightCm": 167,
+          "weightKg": 63,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-08",
@@ -2964,7 +3269,9 @@
             "passing": 58,
             "dribbling": 69,
             "defending": 43,
-            "physical": 72
+            "physical": 72,
+            "stamina": 73,
+            "leadership": 61
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -2982,7 +3289,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "2000-03-15"
+          "birthDate": "2000-03-15",
+          "heightCm": 174,
+          "weightKg": 75,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-09",
@@ -3005,7 +3315,9 @@
             "passing": 62,
             "dribbling": 61,
             "defending": 38,
-            "physical": 58
+            "physical": 58,
+            "stamina": 56,
+            "leadership": 54
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-01.webp",
@@ -3023,7 +3335,10 @@
             "sheetHeight": 1254,
             "assetVersion": "e9f99f5b724c"
           },
-          "birthDate": "2003-06-02"
+          "birthDate": "2003-06-02",
+          "heightCm": 183,
+          "weightKg": 72,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-C-10",
@@ -3042,7 +3357,9 @@
             "handling": 50,
             "kicking": 55,
             "reflexes": 60,
-            "positioning": 60
+            "positioning": 60,
+            "stamina": 51,
+            "leadership": 64
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3060,7 +3377,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "2002-12-16"
+          "birthDate": "2002-12-16",
+          "heightCm": 198,
+          "weightKg": 96,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-C-11",
@@ -3082,7 +3402,9 @@
             "passing": 59,
             "dribbling": 44,
             "defending": 73,
-            "physical": 59
+            "physical": 59,
+            "stamina": 55,
+            "leadership": 71
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3100,7 +3422,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "1998-01-01"
+          "birthDate": "1998-01-01",
+          "heightCm": 186,
+          "weightKg": 83,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-12",
@@ -3122,7 +3447,9 @@
             "passing": 62,
             "dribbling": 62,
             "defending": 72,
-            "physical": 59
+            "physical": 59,
+            "stamina": 62,
+            "leadership": 65
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3140,7 +3467,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "2003-02-06"
+          "birthDate": "2003-02-06",
+          "heightCm": 169,
+          "weightKg": 67,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-13",
@@ -3162,7 +3492,9 @@
             "passing": 68,
             "dribbling": 61,
             "defending": 60,
-            "physical": 66
+            "physical": 66,
+            "stamina": 64,
+            "leadership": 53
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3180,7 +3512,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "2005-11-23"
+          "birthDate": "2005-11-23",
+          "heightCm": 182,
+          "weightKg": 76,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-C-14",
@@ -3203,7 +3538,9 @@
             "passing": 73,
             "dribbling": 57,
             "defending": 58,
-            "physical": 63
+            "physical": 63,
+            "stamina": 63,
+            "leadership": 63
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3221,7 +3558,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "2000-12-20"
+          "birthDate": "2000-12-20",
+          "heightCm": 176,
+          "weightKg": 68,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-15",
@@ -3244,7 +3584,9 @@
             "passing": 80,
             "dribbling": 54,
             "defending": 42,
-            "physical": 44
+            "physical": 44,
+            "stamina": 49,
+            "leadership": 60
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3262,7 +3604,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "2003-01-05"
+          "birthDate": "2003-01-05",
+          "heightCm": 171,
+          "weightKg": 62,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-C-16",
@@ -3284,7 +3629,9 @@
             "passing": 78,
             "dribbling": 47,
             "defending": 33,
-            "physical": 55
+            "physical": 55,
+            "stamina": 63,
+            "leadership": 64
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3302,7 +3649,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "2006-06-22"
+          "birthDate": "2006-06-22",
+          "heightCm": 186,
+          "weightKg": 75,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-17",
@@ -3324,7 +3674,9 @@
             "passing": 60,
             "dribbling": 68,
             "defending": 37,
-            "physical": 68
+            "physical": 68,
+            "stamina": 72,
+            "leadership": 70
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3342,7 +3694,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "1999-07-07"
+          "birthDate": "1999-07-07",
+          "heightCm": 192,
+          "weightKg": 87,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-18",
@@ -3365,7 +3720,9 @@
             "passing": 57,
             "dribbling": 58,
             "defending": 42,
-            "physical": 57
+            "physical": 57,
+            "stamina": 62,
+            "leadership": 56
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-02.webp",
@@ -3383,7 +3740,10 @@
             "sheetHeight": 1254,
             "assetVersion": "f336bc02d803"
           },
-          "birthDate": "2005-04-04"
+          "birthDate": "2005-04-04",
+          "heightCm": 169,
+          "weightKg": 65,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-C-19",
@@ -3402,7 +3762,9 @@
             "handling": 49,
             "kicking": 54,
             "reflexes": 61,
-            "positioning": 58
+            "positioning": 58,
+            "stamina": 53,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3420,7 +3782,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2006-05-05"
+          "birthDate": "2006-05-05",
+          "heightCm": 191,
+          "weightKg": 83,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-20",
@@ -3442,7 +3807,9 @@
             "passing": 57,
             "dribbling": 37,
             "defending": 68,
-            "physical": 61
+            "physical": 61,
+            "stamina": 68,
+            "leadership": 72
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3460,7 +3827,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2003-09-13"
+          "birthDate": "2003-09-13",
+          "heightCm": 190,
+          "weightKg": 88,
+          "preferredFoot": "B"
         },
         {
           "id": "ENG4-C-21",
@@ -3482,7 +3852,9 @@
             "passing": 60,
             "dribbling": 60,
             "defending": 72,
-            "physical": 56
+            "physical": 56,
+            "stamina": 59,
+            "leadership": 57
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3500,7 +3872,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2004-08-04"
+          "birthDate": "2004-08-04",
+          "heightCm": 175,
+          "weightKg": 66,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-22",
@@ -3522,7 +3897,9 @@
             "passing": 72,
             "dribbling": 62,
             "defending": 63,
-            "physical": 64
+            "physical": 64,
+            "stamina": 57,
+            "leadership": 58
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3540,7 +3917,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2005-07-27"
+          "birthDate": "2005-07-27",
+          "heightCm": 174,
+          "weightKg": 70,
+          "preferredFoot": "B"
         },
         {
           "id": "ENG4-C-23",
@@ -3563,7 +3943,9 @@
             "passing": 64,
             "dribbling": 45,
             "defending": 64,
-            "physical": 68
+            "physical": 68,
+            "stamina": 67,
+            "leadership": 63
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3581,7 +3963,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2001-02-26"
+          "birthDate": "2001-02-26",
+          "heightCm": 183,
+          "weightKg": 76,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-24",
@@ -3604,7 +3989,9 @@
             "passing": 81,
             "dribbling": 53,
             "defending": 56,
-            "physical": 48
+            "physical": 48,
+            "stamina": 59,
+            "leadership": 53
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3622,7 +4009,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2005-01-17"
+          "birthDate": "2005-01-17",
+          "heightCm": 169,
+          "weightKg": 66,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-25",
@@ -3645,7 +4035,9 @@
             "passing": 82,
             "dribbling": 53,
             "defending": 34,
-            "physical": 57
+            "physical": 57,
+            "stamina": 61,
+            "leadership": 52
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3663,7 +4055,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2003-08-16"
+          "birthDate": "2003-08-16",
+          "heightCm": 178,
+          "weightKg": 71,
+          "preferredFoot": "R"
         },
         {
           "id": "ENG4-C-26",
@@ -3685,7 +4080,9 @@
             "passing": 55,
             "dribbling": 70,
             "defending": 41,
-            "physical": 69
+            "physical": 69,
+            "stamina": 72,
+            "leadership": 73
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3703,7 +4100,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2002-11-11"
+          "birthDate": "2002-11-11",
+          "heightCm": 185,
+          "weightKg": 87,
+          "preferredFoot": "L"
         },
         {
           "id": "ENG4-C-27",
@@ -3726,7 +4126,9 @@
             "passing": 61,
             "dribbling": 52,
             "defending": 38,
-            "physical": 55
+            "physical": 55,
+            "stamina": 51,
+            "leadership": 55
           },
           "portrait": {
             "path": "public/assets/players/eng4/C-03.webp",
@@ -3744,7 +4146,10 @@
             "sheetHeight": 1254,
             "assetVersion": "5ca48d4058cc"
           },
-          "birthDate": "2007-02-26"
+          "birthDate": "2007-02-26",
+          "heightCm": 171,
+          "weightKg": 64,
+          "preferredFoot": "R"
         }
       ],
       "startingXI": [
@@ -13361,8 +13766,8 @@
         },
         {
           "id": "ENG4-K-03",
-          "name": "Henrik Solberg",
-          "nameKo": "헨리크 솔베르그",
+          "name": "Henrik Tveit",
+          "nameKo": "헨리크 트베이트",
           "nationality": "Norway",
           "squad": 1,
           "role": "OUTFIELD",
@@ -13914,7 +14319,7 @@
           "shirtNumber": 17,
           "overall": 69,
           "heightCm": 188,
-          "weightKg": 58,
+          "weightKg": 78,
           "preferredFoot": "R",
           "stats": {
             "pace": 80,
@@ -15252,7 +15657,7 @@
           "shirtNumber": 17,
           "overall": 66,
           "heightCm": 190,
-          "weightKg": 55,
+          "weightKg": 79,
           "preferredFoot": "R",
           "stats": {
             "pace": 79,
@@ -16268,8 +16673,8 @@
         },
         {
           "id": "ENG4-M-08",
-          "name": "Alvaro Cebrian",
-          "nameKo": "알바로 세브리안",
+          "name": "Álvaro Valcárcel",
+          "nameKo": "알바로 발카르셀",
           "nationality": "Spain",
           "squad": 1,
           "role": "OUTFIELD",
@@ -16595,7 +17000,7 @@
           "shirtNumber": 17,
           "overall": 67,
           "heightCm": 192,
-          "weightKg": 52,
+          "weightKg": 82,
           "preferredFoot": "R",
           "stats": {
             "pace": 82,
@@ -16907,7 +17312,7 @@
           "shirtNumber": 22,
           "overall": 61,
           "heightCm": 170,
-          "weightKg": 49,
+          "weightKg": 64,
           "preferredFoot": "L",
           "stats": {
             "pace": 56,
@@ -17671,7 +18076,7 @@
           "shirtNumber": 11,
           "overall": 68,
           "heightCm": 187,
-          "weightKg": 57,
+          "weightKg": 76,
           "preferredFoot": "R",
           "stats": {
             "pace": 76,
@@ -17834,8 +18239,8 @@
         },
         {
           "id": "ENG4-N-13",
-          "name": "Gethin Rhydderch",
-          "nameKo": "게딘 리더크",
+          "name": "Gethin Penrhos",
+          "nameKo": "게딘 펜로스",
           "nationality": "Wales",
           "squad": 2,
           "role": "OUTFIELD",
@@ -17938,7 +18343,7 @@
           "shirtNumber": 17,
           "overall": 67,
           "heightCm": 194,
-          "weightKg": 49,
+          "weightKg": 84,
           "preferredFoot": "R",
           "stats": {
             "pace": 84,
@@ -18014,8 +18419,8 @@
         },
         {
           "id": "ENG4-N-17",
-          "name": "Tomas Varela",
-          "nameKo": "토마스 바렐라",
+          "name": "Tomás Vilaseca",
+          "nameKo": "토마스 빌라세카",
           "nationality": "Spain",
           "squad": 2,
           "role": "OUTFIELD",
@@ -18250,7 +18655,7 @@
           "shirtNumber": 22,
           "overall": 61,
           "heightCm": 169,
-          "weightKg": 46,
+          "weightKg": 63,
           "preferredFoot": "L",
           "stats": {
             "pace": 55,
@@ -18295,7 +18700,7 @@
           "shirtNumber": 23,
           "overall": 64,
           "heightCm": 176,
-          "weightKg": 52,
+          "weightKg": 71,
           "preferredFoot": "R",
           "stats": {
             "pace": 58,
@@ -18968,7 +19373,7 @@
           "shirtNumber": 9,
           "overall": 69,
           "heightCm": 184,
-          "weightKg": 56,
+          "weightKg": 80,
           "preferredFoot": "R",
           "stats": {
             "pace": 68,
@@ -19014,7 +19419,7 @@
           "shirtNumber": 11,
           "overall": 66,
           "heightCm": 188,
-          "weightKg": 55,
+          "weightKg": 77,
           "preferredFoot": "R",
           "stats": {
             "pace": 75,
@@ -19281,7 +19686,7 @@
           "shirtNumber": 17,
           "overall": 65,
           "heightCm": 196,
-          "weightKg": 46,
+          "weightKg": 86,
           "preferredFoot": "R",
           "stats": {
             "pace": 84,
@@ -19548,7 +19953,7 @@
           "shirtNumber": 14,
           "overall": 60,
           "heightCm": 158,
-          "weightKg": 89,
+          "weightKg": 56,
           "preferredFoot": "R",
           "stats": {
             "pace": 45,
@@ -19593,7 +19998,7 @@
           "shirtNumber": 22,
           "overall": 60,
           "heightCm": 168,
-          "weightKg": 43,
+          "weightKg": 62,
           "preferredFoot": "L",
           "stats": {
             "pace": 53,
@@ -19638,7 +20043,7 @@
           "shirtNumber": 23,
           "overall": 63,
           "heightCm": 176,
-          "weightKg": 50,
+          "weightKg": 71,
           "preferredFoot": "R",
           "stats": {
             "pace": 57,
@@ -20311,7 +20716,7 @@
           "shirtNumber": 9,
           "overall": 68,
           "heightCm": 184,
-          "weightKg": 53,
+          "weightKg": 79,
           "preferredFoot": "R",
           "stats": {
             "pace": 67,
@@ -20357,7 +20762,7 @@
           "shirtNumber": 11,
           "overall": 66,
           "heightCm": 189,
-          "weightKg": 53,
+          "weightKg": 78,
           "preferredFoot": "R",
           "stats": {
             "pace": 76,
@@ -20624,7 +21029,7 @@
           "shirtNumber": 17,
           "overall": 64,
           "heightCm": 198,
-          "weightKg": 43,
+          "weightKg": 87,
           "preferredFoot": "R",
           "stats": {
             "pace": 84,
@@ -20891,7 +21296,7 @@
           "shirtNumber": 14,
           "overall": 60,
           "heightCm": 156,
-          "weightKg": 92,
+          "weightKg": 55,
           "preferredFoot": "R",
           "stats": {
             "pace": 43,
@@ -20936,7 +21341,7 @@
           "shirtNumber": 22,
           "overall": 59,
           "heightCm": 167,
-          "weightKg": 40,
+          "weightKg": 61,
           "preferredFoot": "L",
           "stats": {
             "pace": 51,
@@ -20981,7 +21386,7 @@
           "shirtNumber": 23,
           "overall": 62,
           "heightCm": 176,
-          "weightKg": 48,
+          "weightKg": 70,
           "preferredFoot": "R",
           "stats": {
             "pace": 56,

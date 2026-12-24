@@ -68,7 +68,6 @@
 #game-app .result-match-details .result-highlight-item.is-own-event{box-shadow:inset 3px 0 var(--report-own);background:#fff}
 #game-app .result-match-details .result-highlight-item.is-rival-event{box-shadow:inset 3px 0 var(--report-rival);background:#f5f7f9}
 #game-app .result-match-details .result-highlight-item.is-goal{background:#e9f2fa}
-#game-app .result-match-details .result-highlight-item:hover:enabled{background:#e1eef8}
 #game-app .result-match-details .result-highlight-info strong{font-size:14px}
 #game-app .result-match-details .result-highlight-info small{font-size:11px;color:#52677b}
 #game-app .result-match-details .result-highlight-list{gap:2px}

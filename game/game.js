@@ -635,44 +635,18 @@ function ratingPanel(f){
  return '<section class="dash-card result-rating-panel"><div class="result-section-head"><h2>선수별 경기 평점</h2><span>10점 만점 · 실제 경기 기록</span></div><div class="result-rating-teams">'+table("home",h)+table("away",a)+'</div></section>';
 }
 const HIGHLIGHT_LABELS={goal:"골",save:"선방","on-target":"유효 슈팅",miss:"슈팅"};
-let shownHighlights=[],replayController=null,replayContext=null;
+let shownHighlights=[];
 function highlightEvents(f,observed=null){
  const list=Array.isArray(f.report?.timeline)?f.report.timeline:[],events=observed??list;
  return events.map(e=>({e,index:list.indexOf(e)})).filter(({e,index})=>index>=0&&(e.type==="goal"||e.type==="save"||e.type==="on-target"||(e.type==="miss"&&e.xg>=.14)));
 }
 function highlightPanel(f,observed=null,isLive=false){
- const clips=highlightEvents(f,observed),home=byClub(f.home),away=byClub(f.away),visible=isLive?clips.slice().reverse().slice(0,6):clips;
- const source=window.FIFOSPitch?.replaySession(f,home,away);
+ const clips=highlightEvents(f,observed),visible=isLive?clips.slice().reverse().slice(0,6):clips;
  return '<section class="'+(isLive?"broadcast-feed":"dash-card")+' result-highlights"><div class="result-section-head"><h2>경기 하이라이트</h2><span>'+clips.length+'개 장면</span></div><div class="result-highlight-list">'+(visible.length?visible.map(({e,index})=>{
-  const actor=eventActor(f,e),t=actor.t,player=actor.p,goal=e.type==="goal",score=f.report.timeline.slice(0,index+1).filter(x=>x.type==="goal"),scoreText=score.filter(x=>x.side==="home").length+' : '+score.filter(x=>x.side==="away").length,usable=!!window.FIFOSPitch?.canReplay(source,e);
+  const actor=eventActor(f,e),t=actor.t,player=actor.p,goal=e.type==="goal",score=f.report.timeline.slice(0,index+1).filter(x=>x.type==="goal"),scoreText=score.filter(x=>x.side==="home").length+' : '+score.filter(x=>x.side==="away").length;
   const displayName=player?.nameKo||player?.name||e.playerName||"선수",detail=goal&&e.assistId?"도움 "+(t?.players.find(x=>x.id===e.assistId)?.nameKo||t?.players.find(x=>x.id===e.assistId)?.name||"—"):t?.nameKo||"";
-  return '<button type="button" class="result-highlight-item '+(goal?"is-goal":"")+(f[actor.side]===state.career?.clubId?" is-own-event":" is-rival-event")+'" '+clubTint(t)+' data-replay-round="'+f.round+'" data-replay-index="'+index+'" '+(usable?"":"disabled")+' aria-label="'+esc(e.minute+"분 "+displayName+" "+HIGHLIGHT_LABELS[e.type]+" 리플레이")+'"><span class="result-highlight-minute"><b>'+e.minute+'′</b><small>'+HIGHLIGHT_LABELS[e.type]+'</small></span><span class="result-highlight-photo" '+(t?clubTint(t):'')+'>'+(player?framedPlayer(player,t,true):logo(t,"result-highlight-crest"))+'</span><span class="result-highlight-info"><strong>'+esc(displayName)+'</strong><small>'+matchSideName(f,actor.side)+' · '+esc(t?.nameKo||"")+(goal&&e.assistId?' · '+esc(detail):"")+'</small></span><span class="result-highlight-end">'+(goal?'<b>'+scoreText+'</b>':'')+'<span>'+(usable?'▶ 다시 보기':"기록만")+'</span></span></button>';
- }).join(""):'<p class="comp-note">'+(isLive?"주요 장면이 발생하면 여기에 표시됩니다.":"재생 가능한 주요 장면이 없습니다.")+'</p>'+(!isLive&&!Array.isArray(f.report?.timeline)?(f.report?.events||[]).map(e=>'<div class="result-legacy-event"><b>'+esc(e.minute)+'′</b> '+esc(e.playerName)+' · '+esc(HIGHLIGHT_LABELS[e.type]||"경기 장면")+'</div>').join(""):""))+'</div></section>';
-}
-function closeReplay(){
- replayController?.destroy();replayController=null;replayContext=null;
- const dialog=document.getElementById("match-replay-dialog");if(dialog){if(dialog.open)dialog.close();dialog.remove();}
-}
-function runReplay(){
- const ctx=replayContext,dialog=document.getElementById("match-replay-dialog");if(!ctx||!dialog||!replayController)return;
- const progress=dialog.querySelector("progress"),status=dialog.querySelector("#replay-status"),btn=dialog.querySelector('[data-action="replay-again"]');
- if(btn)btn.disabled=true;
- replayController.replay(ctx.scene,(q,done)=>{if(progress)progress.value=q;if(status)status.textContent=done?"리플레이 종료":"리플레이 재생 중";if(btn&&done)btn.disabled=false;});
-}
-function openReplay(round,index){
- const isLive=state.page==="live",s=liveSession;
- if(isLive&&(s?.halftimeBreak||s?.firstKickoffDeadline||s?.secondKickoffDeadline||s?.finished))return;
- const f=state.page==="postmatch"?(postMatch?.fixture.round===round?postMatch.fixture:null):isLive?(s?.fixture.round===round?s.fixture:null):state.page==="dashboard"&&state.tab==="cups"?state.career.crownCup?.rounds.flatMap(r=>r.fixtures).find(f=>f.round===round&&f.report):state.page==="dashboard"&&state.tab==="match"?state.career?.fixtures.find(f=>f.round===round&&match.played(f)&&(f.home===state.career.clubId||f.away===state.career.clubId)):null;
- const event=f?.report?.timeline?.[index];if(!event||isLive&&!shownHighlights.includes(event))return;
- const h=byClub(f.home),a=byClub(f.away),source=window.FIFOSPitch?.replaySession(f,h,a),scene=window.FIFOSPitch?.replayScene(source,event);if(!scene)return;
- if(isLive){stopLiveTimer();s.paused=true;renderLive();}
- closeReplay();
- const t=event.side==="home"?h:a,player=t?.players.find(p=>p.id===event.playerId),score=f.report.timeline.slice(0,index+1).filter(e=>e.type==="goal"),dialog=document.createElement("dialog");
- dialog.id="match-replay-dialog";dialog.className="match-replay-dialog";dialog.setAttribute("aria-labelledby","replay-title");
- dialog.innerHTML='<header class="replay-head"><div><span>REPLAY · '+event.minute+'′</span><h2 id="replay-title">'+esc(HIGHLIGHT_LABELS[event.type])+'</h2></div><button type="button" class="replay-close" data-action="replay-close" aria-label="리플레이 닫기">×</button></header><div class="replay-score">'+logo(h,"replay-crest")+'<span>'+esc(h?.nameKo)+'</span><b>'+score.filter(e=>e.side==="home").length+' : '+score.filter(e=>e.side==="away").length+'</b><span>'+esc(a?.nameKo)+'</span>'+logo(a,"replay-crest")+'</div><div class="replay-pitch"><canvas width="1040" height="620" aria-label="경기 장면의 2D 리플레이">2D 리플레이</canvas></div><div class="replay-metadata"><div class="replay-person" '+(t?clubTint(t):'')+'><div class="replay-person-photo">'+(player?framedPlayer(player,t,true):'')+'</div><div><strong>'+esc(player?.nameKo||player?.name||event.playerName||"선수")+'</strong><small>'+esc(t?.nameKo||"")+' · '+event.minute+'′'+(event.assistId?" · 도움 "+esc(t?.players.find(p=>p.id===event.assistId)?.nameKo||t?.players.find(p=>p.id===event.assistId)?.name||"—"):"")+'</small></div></div><span id="replay-status" role="status">리플레이 준비</span></div><progress aria-label="리플레이 진행" value="0" max="1"></progress><footer class="replay-footer"><small>실제 이벤트 기반 2D 재현'+(isLive?" · 중계 일시정지":"")+'</small><div>'+button("다시 재생","replay-again","button secondary")+button(isLive?"중계로 돌아가기":"닫기","replay-close","button primary")+'</div></footer>';
- el.appendChild(dialog);replayContext={scene};replayController=window.FIFOSPitch.mount(dialog.querySelector("canvas"));
- dialog.addEventListener("close",()=>{if(document.getElementById("match-replay-dialog")===dialog){replayController?.destroy();replayController=null;replayContext=null;dialog.remove();}});
- dialog.showModal();if(replayController)runReplay();else dialog.querySelector("#replay-status").textContent="이 브라우저에서 2D 장면을 재생할 수 없습니다.";
+  return '<div class="result-highlight-item '+(goal?"is-goal":"")+(f[actor.side]===state.career?.clubId?" is-own-event":" is-rival-event")+'" '+clubTint(t)+'><span class="result-highlight-minute"><b>'+e.minute+'′</b><small>'+HIGHLIGHT_LABELS[e.type]+'</small></span><span class="result-highlight-photo" '+(t?clubTint(t):'')+'>'+(player?framedPlayer(player,t,true):logo(t,"result-highlight-crest"))+'</span><span class="result-highlight-info"><strong>'+esc(displayName)+'</strong><small>'+matchSideName(f,actor.side)+' · '+esc(t?.nameKo||"")+(goal&&e.assistId?' · '+esc(detail):"")+'</small></span><span class="result-highlight-end">'+(goal?'<b>'+scoreText+'</b>':'')+'</span></div>';
+ }).join(""):'<p class="comp-note">'+(isLive?"주요 장면이 발생하면 여기에 표시됩니다.":"기록된 주요 장면이 없습니다.")+'</p>'+(!isLive&&!Array.isArray(f.report?.timeline)?(f.report?.events||[]).map(e=>'<div class="result-legacy-event"><b>'+esc(e.minute)+'′</b> '+esc(e.playerName)+' · '+esc(HIGHLIGHT_LABELS[e.type]||"경기 장면")+'</div>').join(""):""))+'</div></section>';
 }
 function refereeStatRows(home,away){
  return Number.isInteger(home?.fouls)&&Number.isInteger(away?.fouls)?statBar("파울",home.fouls,away.fouls)+statBar("경고",home.yellow,away.yellow)+statBar("퇴장",home.red,away.red)+(Number.isInteger(home.penalties)?statBar("페널티킥",home.penalties,away.penalties)+(Number.isInteger(home.freeKicks)?statBar("프리킥",home.freeKicks,away.freeKicks):"")+(Number.isInteger(home.corners)?statBar("코너킥",home.corners,away.corners):"")+statBar("VAR 판독",home.varReviews,away.varReviews):""):"";
@@ -1695,7 +1669,7 @@ function renderPostmatch(){
 }
 function finishPostmatch(tab="overview"){
  if(state.page!=="postmatch")return;
- closeReplay();postMatch=null;state.page="dashboard";state.tab=tab;state.reportRound=null;render();
+ postMatch=null;state.page="dashboard";state.tab=tab;state.reportRound=null;render();
 }
 let lastScreenKey="";
 function render(){const key=[state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed)window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);}else launch();}
@@ -1703,7 +1677,7 @@ document.getElementById("game-logout")?.addEventListener("click",()=>{
  if(["live","prematch"].includes(state.page)){if(!window.confirm("현재 경기를 종료하고 시작 화면으로 돌아갈까요? 저장된 커리어는 유지됩니다."))return;stopLiveTimer();stopLivePitch();liveSession=null;}
  if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";render();return;}
  if(state.page==="wizard"&&!window.confirm("현재 구단 선택을 종료하고 시작 화면으로 돌아갈까요?"))return;
- closeReplay();postMatch=null;resetUpgradeUI();state.page="launch";state.error="";state.career=null;readSaves();render();window.scrollTo(0,0);
+ postMatch=null;resetUpgradeUI();state.page="launch";state.error="";state.career=null;readSaves();render();window.scrollTo(0,0);
 });
 el.addEventListener("input",e=>{if(state.page==="wizard"&&state.step===0&&e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!validManagerName(state.manager);const count=el.querySelector('.manager-name-count');if(count)count.textContent=state.manager.length+' / 24';updateManagerNameFeedback(e.target)}});
 el.addEventListener("change",e=>{if(e.target.id==="stats-round"&&state.tab==="records"){state.statRound=Number(e.target.value);render()}});
@@ -1790,7 +1764,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
   const record=e.target.closest("[data-record-id]")?.dataset;
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
- const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.action==="replay-close"){closeReplay();return;}if(b.dataset.action==="replay-again"){runReplay();return;}if(b.dataset.replayIndex!==undefined){openReplay(Number(b.dataset.replayRound),Number(b.dataset.replayIndex));return;}if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
+ const b=e.target.closest("button");if(!b||b.disabled)return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
  if(b.dataset.scout&&state.page==="dashboard"){
   if(b.dataset.pid)return openRecord(b.dataset.scout,b.dataset.pid);
   openClubBook(b.dataset.scout);
