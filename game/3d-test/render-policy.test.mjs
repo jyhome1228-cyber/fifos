@@ -13,3 +13,10 @@ buffer.push({...a,epoch:0},100);buffer.push({...b,epoch:0},200);
 const mid=buffer.sample(150);assert.ok(Math.abs(mid.positions[0]-a.positions[0]-1)<1e-6);assert.ok(Math.abs(angleDelta(Math.PI,mid.positions[2]))<1e-6);assert.ok(Math.abs(mid.positions[6]-.5)<1e-6);
 assert.equal(mid.positions.length,22*STRIDE);buffer.push({...a,epoch:1},300);assert.equal(buffer.items.length,1);
 console.log('PASS: LOD hysteresis, adaptive quality, snapshot interpolation, wrap-around yaw and reset epoch');
+
+const discrete=new SnapshotBuffer(0),ba=snapshot(createDrill()),bb=snapshot(createDrill());
+discrete.push({...ba,epoch:0,owner:5,receiver:-1,ballMode:'owned',ballY:.11,actions:new Float32Array([1,0]),event:{type:'prepare',seq:1}},100);
+discrete.push({...bb,epoch:0,owner:-1,receiver:8,ballMode:'pass',ballY:.19,actions:new Float32Array([1,0]),event:{type:'pass',seq:2}},200);
+const ballMid=discrete.sample(150);assert.equal(ballMid.owner,5);assert.ok(Math.abs(ballMid.ballY-.15)<1e-6);assert.equal(ballMid.event.type,'prepare');
+const release=discrete.sample(200);assert.equal(release.owner,-1);assert.equal(release.receiver,8);assert.equal(release.event.type,'pass');
+console.log('PASS: interpolated ball height and discrete contact/possession events');

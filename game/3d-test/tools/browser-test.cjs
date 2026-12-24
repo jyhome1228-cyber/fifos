@@ -15,6 +15,8 @@ for(const [name,viewport] of [['desktop',{width:1366,height:768}],['mobile',{wid
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'||m.text().includes('PropertyBinding'))console.log('console:',m.text())});
  await page.goto(url,{waitUntil:'networkidle'});
  await page.waitForSelector('body[data-ready=true]',{timeout:60000});
+ await page.locator('#drill').selectOption('movement');
+ await page.waitForFunction(()=>window.__FORZA_3D_TEST__.mode==='movement'&&window.__FORZA_3D_TEST__.simTicks>2);
  let st=await page.evaluate(()=>({...window.__FORZA_3D_TEST__}));assert.equal(st.loadedCount,22);assert.equal(loads,1);assert.equal(st.gaitClips.length,4);
  if(name==='desktop'){
   await page.locator('#quality').selectOption('original');await page.waitForTimeout(1200);

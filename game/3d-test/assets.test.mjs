@@ -30,3 +30,16 @@ for(const name of ['Idle','Walk','Jog','Sprint']){
  assert.equal(keys.size,51);
 }
 console.log('PASS: original GLB checksum; 3 LODs; indices; four looped gait clips; 17-bone animation bindings');
+const interactions=JSON.parse(read('player-03-actions.json'));
+assert.equal(interactions.version,1);
+for(const [name,duration] of [['Kick_R',.9],['Trap',.6]]){
+  const clip=interactions.clips[name];assert.equal(clip.duration,duration);assert.equal(clip.tracks.length,51);
+  const keys=new Set();
+  for(const [bone,prop,times,values] of clip.tracks){
+    assert.ok(nodes.has(bone));keys.add(bone+':'+prop);assert.equal(times[0],0);assert.ok(Math.abs(times.at(-1)-duration)<.00001);
+    assert.ok(times.every((t,i)=>i===0||t>times[i-1]));assert.equal(values.length,times.length*(prop==='rotation'?4:3));assert.ok(values.every(Number.isFinite));
+    if(prop==='rotation')for(let i=0;i<values.length;i+=4)assert.ok(Math.abs(Math.hypot(...values.slice(i,i+4))-1)<.00001);
+  }
+  assert.equal(keys.size,51);
+}
+console.log('PASS: Kick_R and Trap channels validate against the original Player 03 rig');

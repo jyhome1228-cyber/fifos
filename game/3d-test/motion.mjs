@@ -1,5 +1,5 @@
 // Deterministic 4-3-3 movement drill. Metres, radians, seconds, +Z model forward.
-// Movement only: no ball ownership, match outcome or scoring.
+// Shared movement integrator; standalone movement benchmark and ball-play drill.
 export const DT=.05, PLAYERS=22, STRIDE=7;
 export const LIMITS={acceleration:3.8,braking:5.5,yaw:4.4,speed:6.4};
 export const SLOT={x:0,z:1,heading:2,speed:3,turn:4,accel:5,phase:6};
@@ -32,13 +32,21 @@ export function stepDrill(s,dt=DT){
   s.time+=dt;s.tick++;
   const t=s.time;
   s.ballX=36*Math.sin(t*.235);s.ballZ=17*Math.sin(t*.385);
-  const targets=s.players.map((p,i)=>{
+  const goals=s.players.map((p,i)=>{
     const role=i%11,side=i<11?1:-1,phase=role*.64+side,keeper=role===0;
-    // Shift as a formation, with staggered individual support runs and recovery.
     const surge=smooth(-.25,.75,Math.sin(t*.40+phase));
     const support=keeper?0:side*(role>=8?10:role>=5?7:4)*(surge-.45);
-    const tx=clamp(p.baseX+support+(keeper?1.1:4.8)*Math.sin(t*.49+phase)+(keeper?.015:.27)*s.ballX,-49.8,49.8);
-    const tz=clamp(p.baseZ+(keeper?1.8:5.8)*Math.sin(t*.57+phase)+(keeper?.10:.22)*s.ballZ,-30,30);
+    const x=clamp(p.baseX+support+(keeper?1.1:4.8)*Math.sin(t*.49+phase)+(keeper?.015:.27)*s.ballX,-49.8,49.8);
+    const z=clamp(p.baseZ+(keeper?1.8:5.8)*Math.sin(t*.57+phase)+(keeper?.10:.22)*s.ballZ,-30,30);
+    return {x,z};
+  });
+  return movePlayers(s,goals,dt);
+}
+// Same acceleration, braking, yaw and avoidance model for both test modes.
+// A stationary ball interaction may supply an explicit facing angle and speed cap.
+export function movePlayers(s,goals,dt=DT){
+  const targets=s.players.map((p,i)=>{
+    const {x:tx,z:tz,face,speedCap=Infinity}=goals[i],keeper=i%11===0;
     let dx=tx-p.x,dz=tz-p.z,avoidCap=Infinity;
     const vx=Math.sin(p.heading)*p.speed,vz=Math.cos(p.heading)*p.speed;
     // Compute avoidance from the same state for both teams, not from partially updated positions.
@@ -57,11 +65,11 @@ export function stepDrill(s,dt=DT){
         }
       }
     }
-    return {dx,dz,keeper,avoidCap};
+    return {dx,dz,keeper,avoidCap,face,speedCap};
   });
   for(let i=0;i<PLAYERS;i++){
-    const p=s.players[i],{dx,dz,keeper,avoidCap}=targets[i],distance=Math.hypot(dx,dz);
-    const desiredHeading=distance>.12?Math.atan2(dx,dz):p.heading;
+    const p=s.players[i],{dx,dz,keeper,avoidCap,face,speedCap}=targets[i],distance=Math.hypot(dx,dz);
+    const desiredHeading=Number.isFinite(face)?face:distance>.12?Math.atan2(dx,dz):p.heading;
     const turnError=angleDelta(p.heading,desiredHeading);
     // Large direction changes brake before rotating. Running turn radius grows with speed.
     const maxYaw=LIMITS.yaw-1.75*smooth(0,LIMITS.speed,p.speed);
@@ -69,7 +77,7 @@ export function stepDrill(s,dt=DT){
     const oldHeading=p.heading,oldSpeed=p.speed;
     p.heading=Math.atan2(Math.sin(p.heading+yawStep),Math.cos(p.heading+yawStep));
     p.turn=yawStep/dt;
-    const cap=Math.min(keeper?2.30:LIMITS.speed,avoidCap);
+    const cap=Math.min(keeper?2.30:LIMITS.speed,avoidCap,speedCap);
     const arrive=distance<.07?0:Math.min(cap,1.35*distance,Math.sqrt(2*LIMITS.braking*distance));
     const turnFactor=1-smooth(.28,1.48,Math.abs(turnError));
     let goal=arrive*turnFactor;
