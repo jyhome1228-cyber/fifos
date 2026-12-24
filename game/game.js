@@ -314,7 +314,10 @@ function matchPrize(f,s){
  const reward=s.matchRewards?.[key];
  if(!reward)return "";
  const p=packPlayers?.find(x=>x.id===reward.playerId);
- return '<div class="match-prize"><b>경기 보상</b><strong>+'+reward.ep+' EP</strong>'+(p?'<button data-tab="cards">'+window.FIFOSPlayerPacks.face(p,base)+'<span>보너스 카드 · '+esc(p.nameKo)+' ('+p.overall+')</span> 카드관리 ›</button>':'<span>선수 카드 추가 지급 확률 30%</span>')+'</div>';
+ const pack=window.FIFOSPlayerPacks?.PACKS.find(k=>k.id===reward.packId);
+ const opened=pack&&s.specialPacks?.history.some(h=>h.matchKey===key);
+ const bonus=pack?'<button type="button" data-tab="packs"><b>'+pack.label+' 1개 획득</b> · '+(opened?"개봉 완료":"선수팩 보기 ›")+'</button>':p?'<button data-tab="cards">'+window.FIFOSPlayerPacks.face(p,base)+'<span>보너스 카드 · '+esc(p.nameKo)+' ('+p.overall+')</span> 카드관리 ›</button>':"";
+ return '<div class="match-prize"><b>경기 보상</b><strong>+'+reward.ep+' EP</strong>'+bonus+'</div>';
 }
 function cupCommit(base,fixture){
  const c=crown(base,fixture),last=c.rounds.at(-1),game=last.fixtures.find(g=>[g.home,g.away].includes(base.clubId));
@@ -1605,7 +1608,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
   const record=e.target.closest("[data-record-id]")?.dataset;
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
- const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.action==="replay-close"){closeReplay();return;}if(b.dataset.action==="replay-again"){runReplay();return;}if(b.dataset.replayIndex!==undefined){openReplay(Number(b.dataset.replayRound),Number(b.dataset.replayIndex));return;}if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(b.dataset.tab==="cards")finishPostmatch("cards");return;}if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handlePackAction(b))return;state.error="";
+ const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.action==="replay-close"){closeReplay();return;}if(b.dataset.action==="replay-again"){runReplay();return;}if(b.dataset.replayIndex!==undefined){openReplay(Number(b.dataset.replayRound),Number(b.dataset.replayIndex));return;}if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handlePackAction(b))return;state.error="";
  if(b.dataset.action==="close-player"){document.getElementById("squad-player-dialog")?.close();return;}
  if(b.dataset.player){return openSquadPlayer(b.dataset.player,["standings","match","schedule","records"].includes(state.tab)?b.closest(".cb-dialog"):null);}
  if(state.page==="dashboard"&&state.tab==="squad"){

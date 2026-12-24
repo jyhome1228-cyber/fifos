@@ -102,3 +102,17 @@
  #game-app .result-stat-team strong{font-size:12px}
  #game-app .result-stat-crest{width:29px;height:29px}
 }
+
+/* Keep the scoreboard, player of the match and officials together. */
+#game-app .result-fulltime>.match-prize{
+ grid-column:1/-1;order:1;align-self:start;justify-content:flex-start;
+ padding:10px 16px;min-height:54px;gap:8px 14px;color:#fff
+}
+#game-app .result-fulltime>.match-prize strong{color:#ffdb87}
+#game-app .match-prize>button{margin-left:auto;min-height:38px;font-size:14px;color:#132e48;background:white}
+#game-app .match-prize>button:hover{background:#e4f2ff}
+#game-app .result-fulltime .result-mom-info{min-width:0;word-break:keep-all}
+@media(max-width:560px){
+ #game-app .result-fulltime>.match-prize{padding:10px 12px}
+ #game-app .match-prize>button{width:100%;justify-content:center}
+}

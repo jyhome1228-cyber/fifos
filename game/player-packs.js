@@ -41,7 +41,14 @@
   if(s===undefined)return {version:VERSION,spent:0,owned:[],history:[]};
   if(!s||s.version!==VERSION||!Number.isSafeInteger(s.spent)||s.spent<0||!Array.isArray(s.owned)||!Array.isArray(s.history)||s.owned.length!==s.history.length||new Set(s.owned).size!==s.owned.length)throw Error("선수팩 저장 데이터 오류");
   const known=new Set(players.map(p=>p.id)),ids=new Set();
-  let spent=0;for(const h of s.history){const k=h.packId==="reward"&&career.matchRewards?.[h.matchKey]?.playerId===h.playerId?{cost:0}:pack(h.packId);if(!k||!known.has(h.playerId)||ids.has(h.playerId)||h.cost!==k.cost)throw Error("선수팩 개봉 기록 오류");ids.add(h.playerId);spent+=h.cost;}
+  const redeemed=new Set();
+  let spent=0;for(const h of s.history){
+   const free=h.packId!=="reward"&&h.matchKey!==undefined;
+   if(free){
+    if(redeemed.has(h.matchKey)||career.matchRewards?.[h.matchKey]?.packId!==h.packId)throw Error("보상 팩 개봉 기록 오류");
+    redeemed.add(h.matchKey);
+   }
+   const k=h.packId==="reward"&&career.matchRewards?.[h.matchKey]?.playerId===h.playerId?{cost:0}:pack(h.packId);if(!k||!known.has(h.playerId)||ids.has(h.playerId)||h.cost!==(free?0:k.cost))throw Error("선수팩 개봉 기록 오류");ids.add(h.playerId);spent+=h.cost;}
   if(spent!==s.spent||s.owned.some(id=>!ids.has(id)))throw Error("선수팩 보유 기록 오류");
   return s;
  }
@@ -70,25 +77,26 @@
  function odds(players,owned,packId){const e=eligible(players,owned,packId),sum=e.reduce((s,c)=>s+c.weight,0);return CLASSES.map(c=>({id:c.id,name:c.name,probability:sum?100*(e.find(v=>v.id===c.id)?.weight||0)/sum:0}));}
  function random(){if(root.crypto?.getRandomValues){const a=new Uint32Array(1);root.crypto.getRandomValues(a);return a[0]/4294967296;}return Math.random();}
  function pick(array,randomValue){const v=Number(randomValue);if(!Number.isFinite(v)||v<0||v>=1)throw Error("난수 오류");return array[Math.min(array.length-1,Math.floor(v*array.length))];}
+ function inventory(career,log,id){
+  const used=new Set(log.history.map(h=>h.matchKey));
+  return Object.keys(career.matchRewards||{}).filter(key=>career.matchRewards[key].packId===id&&!used.has(key));
+ }
  function open(career,players,packId,rng=random,now=()=>new Date().toISOString()){
-  const k=pack(packId);if(!k)throw Error("알 수 없는 팩입니다.");const s=ledger(career,players),e=eligible(players,s.owned,k.id),tickets=earned(career).total-s.spent;if(tickets<k.cost)throw Error("선수팩 티켓이 부족합니다.");if(!e.length)throw Error("이 팩에서 획득할 수 있는 신규 선수가 없습니다.");
+  const k=pack(packId);if(!k)throw Error("알 수 없는 팩입니다.");const s=ledger(career,players),e=eligible(players,s.owned,k.id),tickets=earned(career).total-s.spent,matchKey=inventory(career,s,k.id)[0];if(!matchKey&&tickets<k.cost)throw Error("선수팩 티켓이 부족합니다.");if(!e.length)throw Error("이 팩에서 획득할 수 있는 신규 선수가 없습니다.");
   const n=Number(rng());if(!Number.isFinite(n)||n<0||n>=1)throw Error("난수 오류");
   let v=n*e.reduce((a,c)=>a+c.weight,0),selected=e.at(-1);for(const c of e){v-=c.weight;if(v<0){selected=c;break;}}
-  const player=pick(selected.players,rng()),record={playerId:player.id,packId:k.id,cost:k.cost,openedAt:now()};
-  const next={...career,specialPacks:{version:VERSION,spent:s.spent+k.cost,owned:[...s.owned,player.id],history:[...s.history,record]}};
+  const player=pick(selected.players,rng()),record={playerId:player.id,packId:k.id,...(matchKey?{matchKey,cost:0}:{cost:k.cost}),openedAt:now()};
+  const next={...career,specialPacks:{version:VERSION,spent:s.spent+record.cost,owned:[...s.owned,player.id],history:[...s.history,record]}};
   return {next,player,pack:k,record};
  }
  function reward(career,players,f,key,rng=random){
   if(!f||!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals)||![f.home,f.away].includes(career.clubId)||career.matchRewards?.[key])return career;
   const win=f.penaltyWinner?f.penaltyWinner===career.clubId:(f.homeGoals-f.awayGoals)*(f.home===career.clubId?1:-1)>0;
   const record={ep:win?450:300},out={...career,matchRewards:{...career.matchRewards,[key]:record}};
-  if(rng()>=.30)return out;
-  const log=ledger(career,players),owned=new Set(log.owned);
-  const pool=players.filter(p=>p.collection.startsWith("base")&&!owned.has(p.id));
-  if(!pool.length)return out;
-  const p=pick(pool,rng());
-  record.playerId=p.id;
-  out.specialPacks={...log,owned:[...log.owned,p.id],history:[...log.history,{playerId:p.id,packId:"reward",matchKey:key,cost:0,openedAt:new Date().toISOString()}]};
+  if(rng()<.5){
+   const roll=rng();
+   record.packId=roll<.8?"standard":roll<.95?"premium":"legendary";
+  }
   return out;
  }
  function face(p,base){
@@ -118,9 +126,9 @@
   const enhance=root.FIFOSEnhancement,upgradeLog=enhance?.ledger(career),effective=p=>upgradeLog?enhance.player(career,p,upgradeLog):p;
   const candidates=players.filter(p=>(mode==="all"||owned.has(p.id))&&(filter==="all"||p.collection===filter)).map(effective).sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id));
   const last=s.history.at(-1),lastPlayer=last&&lookup.get(last.playerId);
-  const cards=PACKS.map(k=>{const pool=eligible(players,s.owned,k.id),available=pool.length>0,disabled=left<k.cost||!available;return '<article class="pack-offer"><div class="pack-display">'+foil(k,base)+'</div><div class="pack-info"><div class="pack-offer-meta"><div><h3>'+k.label+'</h3><span>OVR '+k.range+' · 1명</span></div><b>'+k.cost+' <small>티켓</small></b></div><details class="pack-odds"><summary><span>레전드 <strong>'+(pool.length>1?k.chance:0)+'%</strong></span><span>상세 확률</span></summary><div>'+odds(players,s.owned,k.id).filter(c=>c.probability).map(c=>'<span>'+esc(c.name)+' <b>'+c.probability.toFixed(2)+'%</b></span>').join("")+'</div><small>각 등급에서 미보유 선수를 같은 확률로 추첨합니다.</small></details>'+btn(!available?"획득 완료":left<k.cost?"티켓 부족":"팩 개봉",'data-pack-open="'+k.id+'"',"primary",disabled)+'</div></article>';}).join("");
+  const cards=PACKS.map(k=>{const pool=eligible(players,s.owned,k.id),available=pool.length>0,count=inventory(career,s,k.id).length,disabled=(!count&&left<k.cost)||!available;return '<article class="pack-offer"><div class="pack-display">'+foil(k,base)+'</div><div class="pack-info"><div class="pack-offer-meta"><div><h3>'+k.label+'</h3><span>OVR '+k.range+' · 1명</span></div><b>'+k.cost+' <small>티켓</small></b></div><details class="pack-odds"><summary><span>레전드 <strong>'+(pool.length>1?k.chance:0)+'%</strong></span><span>상세 확률</span></summary><div>'+odds(players,s.owned,k.id).filter(c=>c.probability).map(c=>'<span>'+esc(c.name)+' <b>'+c.probability.toFixed(2)+'%</b></span>').join("")+'</div><small>각 등급에서 미보유 선수를 같은 확률로 추첨합니다.</small></details>'+btn(!available?"획득 완료":count?"보상 "+k.label+" 개봉 · "+count+"개 보유":left<k.cost?"티켓 부족":"팩 개봉",'data-pack-open="'+k.id+'"',"primary",disabled)+'</div></article>';}).join("");
   const shop=ui.surface!=="collection",collection=ui.surface!=="shop";
-  return '<section class="pack-workspace"><header class="pack-head"><div><h2 data-motion-text="title">'+(shop?"선수팩":"카드관리")+'</h2><p data-motion-text="body">'+(shop?"팩마다 선수 1명을 영입합니다. 모든 팩에서 레전드가 등장할 수 있습니다.":"획득한 선수 카드를 확인하고 선수단에 등록하세요.")+'</p></div><div class="pack-balance"><span>보유 티켓</span><strong>'+left+'</strong><small>경기 완료 +1 · 승리 +1</small></div></header>'+(ui.error?'<p class="pack-error" role="alert">'+esc(ui.error)+'</p>':'')+(shop?'<div class="pack-offers">'+cards+'</div>'+(ui.surface==="shop"?'<div class="pack-collection-link"><span>획득 '+owned.size+'명 · 등록 '+registered.size+'명</span>'+btn("보유 카드 보기",'data-tab="cards"',"primary")+(lastPlayer?btn("최근 획득 선수",'data-pack-last="1"'):"")+'</div>':""):"")+(collection?'<section class="pack-collection"><header><div><h3>선수 보관함</h3><span>'+owned.size+' / '+players.length+'명 획득 · '+registered.size+'명 등록</span></div><div class="pack-filter-group">'+btn("보유 카드",'data-pack-mode="owned"',mode==="owned"?"active":"")+btn("전체 도감",'data-pack-mode="all"',mode==="all"?"active":"")+(lastPlayer?btn("최근 획득",'data-pack-last="1"'):"")+'</div></header><div class="pack-progress"><i style="width:'+owned.size/players.length*100+'%"></i></div><div class="pack-filter-group pack-class-filters">'+btn("전체",'data-pack-filter="all"',filter==="all"?"active":"")+CLASSES.map(c=>btn(c.name+' '+players.filter(p=>p.collection===c.id&&owned.has(p.id)).length+'/'+players.filter(p=>p.collection===c.id).length,'data-pack-filter="'+c.id+'"',filter===c.id?"active":"")).join("")+'</div><div class="pack-collection-grid">'+(candidates.length?candidates.map(p=>'<button type="button" class="pack-owned-item '+(owned.has(p.id)?"":"unowned")+'" data-pack-player="'+esc(p.id)+'" aria-label="'+esc(p.nameKo)+' 상세 보기">'+playerCard(p,base)+'<span class="pack-owned-label '+(registered.has(p.id)?"registered":"")+'">'+(registered.has(p.id)?"선수단 등록 완료":owned.has(p.id)?"영입 후보":"미획득")+'</span></button>').join(""):emptyCollection(players,base,filter))+'</div></section>'+(ui.surface==="collection"&&candidates.length?'<div class="pack-collection-link">'+btn("선수팩 개봉하기",'data-tab="packs"',"primary")+'</div>':""):"")+'<p class="pack-note">'+(shop?"게임 내 티켓만 사용 · 시작 티켓 "+START+"개 · 중복 획득 없음":"등록한 선수는 선수관리에서 선발 또는 후보 명단에 배치할 수 있습니다.")+'</p>'+(ui.reveal?revealDialog(ui.reveal,lookup,base,owned,registered,ui.error,career):"")+'</section>';
+  return '<section class="pack-workspace"><header class="pack-head"><div><h2 data-motion-text="title">'+(shop?"선수팩":"카드관리")+'</h2><p data-motion-text="body">'+(shop?"보상 팩이 있으면 티켓을 쓰지 않고 먼저 개봉합니다.":"획득한 선수 카드를 확인하고 선수단에 등록하세요.")+'</p></div><div class="pack-balance"><span>보유 티켓</span><strong>'+left+'</strong><small>경기 완료 +1 · 승리 +1</small></div></header>'+(ui.error?'<p class="pack-error" role="alert">'+esc(ui.error)+'</p>':'')+(shop?'<div class="pack-offers">'+cards+'</div>'+(ui.surface==="shop"?'<div class="pack-collection-link"><span>획득 '+owned.size+'명 · 등록 '+registered.size+'명</span>'+btn("보유 카드 보기",'data-tab="cards"',"primary")+(lastPlayer?btn("최근 획득 선수",'data-pack-last="1"'):"")+'</div>':""):"")+(collection?'<section class="pack-collection"><header><div><h3>선수 보관함</h3><span>'+owned.size+' / '+players.length+'명 획득 · '+registered.size+'명 등록</span></div><div class="pack-filter-group">'+btn("보유 카드",'data-pack-mode="owned"',mode==="owned"?"active":"")+btn("전체 도감",'data-pack-mode="all"',mode==="all"?"active":"")+(lastPlayer?btn("최근 획득",'data-pack-last="1"'):"")+'</div></header><div class="pack-progress"><i style="width:'+owned.size/players.length*100+'%"></i></div><div class="pack-filter-group pack-class-filters">'+btn("전체",'data-pack-filter="all"',filter==="all"?"active":"")+CLASSES.map(c=>btn(c.name+' '+players.filter(p=>p.collection===c.id&&owned.has(p.id)).length+'/'+players.filter(p=>p.collection===c.id).length,'data-pack-filter="'+c.id+'"',filter===c.id?"active":"")).join("")+'</div><div class="pack-collection-grid">'+(candidates.length?candidates.map(p=>'<button type="button" class="pack-owned-item '+(owned.has(p.id)?"":"unowned")+'" data-pack-player="'+esc(p.id)+'" aria-label="'+esc(p.nameKo)+' 상세 보기">'+playerCard(p,base)+'<span class="pack-owned-label '+(registered.has(p.id)?"registered":"")+'">'+(registered.has(p.id)?"선수단 등록 완료":owned.has(p.id)?"영입 후보":"미획득")+'</span></button>').join(""):emptyCollection(players,base,filter))+'</div></section>'+(ui.surface==="collection"&&candidates.length?'<div class="pack-collection-link">'+btn("선수팩 개봉하기",'data-tab="packs"',"primary")+'</div>':""):"")+'<p class="pack-note">'+(shop?"게임 내 티켓만 사용 · 시작 티켓 "+START+"개 · 중복 획득 없음":"등록한 선수는 선수관리에서 선발 또는 후보 명단에 배치할 수 있습니다.")+'</p>'+(ui.reveal?revealDialog(ui.reveal,lookup,base,owned,registered,ui.error,career):"")+'</section>';
  }
  function playerProfile(p,base,career){
   const profiles=root.FORZAPlayerProfiles,date=profiles?.profileDate(career),facts=profiles?.facts(p,date)||[],note=profiles?.profileNote(p)||"";

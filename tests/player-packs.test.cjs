@@ -99,10 +99,20 @@ const rewardKey="2026/27|cup|R1-1|A|B";
 const bonus=P.reward(basic,mixed,played,rewardKey,()=>.299999);
 assert.equal(bonus.matchRewards[rewardKey].ep,450);
 assert.equal(P.ledger(bonus,mixed).spent,0);
-assert.equal(bonus.specialPacks.owned.length,1);
+assert.equal(bonus.specialPacks,undefined);
+assert.equal(bonus.matchRewards[rewardKey].packId,"standard");
+for(const [roll,id] of [[0,"standard"],[.79999,"standard"],[.8,"premium"],[.94999,"premium"],[.95,"legendary"],[.99999,"legendary"]]){
+ const draws=[.49999,roll],won=P.reward(basic,mixed,played,rewardKey,()=>draws.shift());
+ assert.equal(won.matchRewards[rewardKey].packId,id);
+ const {next}=P.open(JSON.parse(JSON.stringify(won)),mixed,id,()=>0);
+ assert.equal(P.ledger(next,mixed).spent,0);
+ assert.equal(next.specialPacks.history[0].matchKey,rewardKey);
+ assert.equal(next.specialPacks.owned.length,1);
+ if(id==="legendary")assert.throws(()=>P.open(next,mixed,id),/티켓/);
+}
 assert.equal(P.reward(bonus,mixed,played,rewardKey,()=>0),bonus);
-assert.equal(P.reward(basic,mixed,played,rewardKey,()=>.30).specialPacks,undefined);
-assert.equal(P.ledger(JSON.parse(JSON.stringify(bonus)),mixed).owned.length,1);
+assert.equal(P.reward(basic,mixed,played,rewardKey,()=>.5).matchRewards[rewardKey].packId,undefined);
+assert.equal(P.ledger(JSON.parse(JSON.stringify(bonus)),mixed).owned.length,0);
 assert.equal(P.reward(basic,mixed,{...played,homeGoals:1,penaltyWinner:"B"},rewardKey,()=>.5).matchRewards[rewardKey].ep,300);
 require("../game/enhancement.js");
 assert.equal(FIFOSEnhancement.earned(bonus)-FIFOSEnhancement.earned(basic),450);
