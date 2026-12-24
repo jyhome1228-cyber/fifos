@@ -1,8 +1,33 @@
-# FORZA ELEVEN · 3D test, v6 — live manager tactics
+# FORZA ELEVEN · 3D test, v7 — individual abilities and fatigue
 
 Standalone stage: `/game/3d-test/`. Existing career game, teams, league data and production match engine are untouched. **Ball play** is the default; select **이동** to return to the movement benchmark.
 
-## What's new in v6
+## What's new in v7
+
+- The browser's ball-play mode enables 22 distinct synthetic profiles with nine ratings (1–99): pace, acceleration, passing, control, finishing, defending, decisions, stamina and goalkeeping. They are role-specific **test players**, not yet connected to the career roster.
+- Pace and acceleration scale the existing movement caps. Running consumes continuous condition according to actual speed and exertion; endurance mitigates drain, walking/standing can recover a small amount. Fatigue progressively reduces movement, technical input ratings and reaction ability. Acceleration, braking and yaw remain bounded, and gait playback still follows actual speed. No new animation rig, player GLB or per-frame AI.
+- Decision rating influences kick timing, pass-lane selection and support-run/press assignment. Passing and finishing introduce deterministic skill-dependent spatial error at the **actual animated kick contact**, rather than overriding final outcomes. Real interception, goal-frame and goalkeeper collision still decide the result. Control affects capture and trap delay. Defensive rating and opponent control influence contact reach and a seeded controlled-steal attempt with a cooldown. Keeper rating affects anticipation and swept save reach.
+- Worker condition and cumulative individual statistics persist through goal/kickoff cuts and live manager orders; a fresh match resets them. The HUD shows each team's mean condition and selectable ratings, current speed, cumulative actual movement, passes, shots, steals and saves for every test player. Individual action counters reconcile with team totals. Fixes v6 team-pass HUD refresh during live events.
+- The legacy engine fixtures still call `createBallDrill()` without attributes to reproduce the v6 benchmark; the browser and worker call `createBallDrill({abilities:true})`. The optional `profiles` array accepts 22 normalized rating objects for controlled experiments.
+
+### Controlled v7 tests
+
+| Same initial state and physical command | Rating 40 | Rating 94 |
+|---|---:|---:|
+| Actual speed after 3 s (m/s), pace + acceleration varied | 5.179 | 6.296 |
+| Travel after 3 s (m) | 10.903 | 13.564 |
+| Mean actual release target error, 64 passes (m) | 0.684 | 0.130 |
+| Mean actual release target error, 64 shots (m) | 1.934 | 0.340 |
+| Shot target inside goal-frame clearance, out of 64 | 35 | 64 |
+| Successful controlled steals, 64 identical reachable-contact fixtures | 0 | 39 |
+
+Shot-target clearance is **not a goal or final on-target outcome**: real keeper/defender/goal-frame collisions can still intervene. The duel fixture places the ball near the low defender's reach limit; the results are not general success percentages. With the same 94 pace/acceleration at 35% starting condition, peak speed fell to 5.396 m/s and travel to 11.692 m. The 900-second full-match fixtures produced HOME mean condition of 97.8% defensive, 93.1% balanced and 92.3% attacking. Same starting conditions reproduce exactly.
+
+A 5,400-second (108,000-tick) stress drill with 45 live manager order attempts ended with 68.2% / 70.4% mean condition, 1,212 passes, 112 shots, no prolonged stationary-ball deadlock (maximum event gap 7.3 s), minimum sampled player gap 0.812 m and max speed 6.277 m/s. It produced 35 goals, which explicitly requires future match-balance tuning; this is not a regulation 90-minute match with halftime, fouls or authentic set pieces. The CPU simulation alone measured about 0.027–0.053 ms/tick across short local runs; this is not a GPU benchmark.
+
+Desktop (1366×768) and emulated mobile (390×844) Chromium browser checks passed: all 22 ratings selectable, real worker distance/condition changes, ability state unchanged while paused or giving manager orders, reset/mode switching, one original GLB fetch and no horizontal overflow. Sampled 31,454/31,550 triangles and 36/38 draws. Software-rendered short samples were 18.3/25.4 FPS; real device GPU performance and production deployment remain unverified.
+
+## Live manager tactics (v6 carried forward)
 
 - Live, independent HOME/AWAY manager orders: **수비형 (defensive), 균형형 (balanced), 공격형 (attacking)**. The default balanced preset preserves v5 behavior. The active 4-3-3 roles are unchanged; this is a mentality switch, not a new formation system.
 - Presets affect actual simulation decisions: defensive/attacking line depth, team width, fullback overlap, press selection/reach/commitment, cover, counterattack and counterpress, support runs, pass preference, dribbling and shot selection. Targets are filtered, with the existing physical acceleration/turning limits; changing an order does not teleport players.
@@ -39,7 +64,7 @@ The Chromium manager browser test checks live orders, paused physical-state inva
 - Keepers track the ball, react to incoming shots, and parry or catch based on approach/reach. Two new lateral save clips (SaveLeft, SaveRight) use the same original skinned rig. Predictive reach and contact are simplified, not dynamic hand IK or motion capture. Outfielders can block shots.
 - The scoring team receives one goal per crossing; a goal overlay and actual live score are displayed. The ball slows to a stop in the net, then a short celebration hold ends with an explicitly cut kickoff reset for the conceding team. Players reset to formation only at that dead-ball cut (no cross-pitch interpolation). Boundary recovery clears a lane for the restart taker.
 - HUD displays test shots, on-target outcomes (a shot ending in a goal or goalkeeper intervention), saves, passes, possession and interceptions. These are **drill statistics**, not official match analytics.
-- Still missing: full football rules (offside, fouls, authentic set pieces), goalkeeper dive/landing ragdoll or hand IK, player-ability-driven match outcomes, match clock/half/full-time regulations, and career data linkage.
+- Still missing: full football rules (offside, fouls, authentic set pieces), goalkeeper dive/landing ragdoll or hand IK, calibrated player-ability-driven match outcomes (v7 introduces the underlying ability effects), match clock/half/full-time regulations, and career data linkage.
 
 ## Ball and movement engine carried forward
 
@@ -69,6 +94,7 @@ node game/3d-test/motion.test.mjs
 node game/3d-test/ball-motion.test.mjs
 node game/3d-test/tactics.test.mjs
 node game/3d-test/manager-tactics.test.mjs
+node game/3d-test/player-abilities.test.mjs
 node game/3d-test/shot-physics.test.mjs
 node game/3d-test/render-policy.test.mjs
 node game/3d-test/assets.test.mjs

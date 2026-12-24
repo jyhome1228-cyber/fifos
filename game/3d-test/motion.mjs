@@ -1,3 +1,4 @@
+import {speedFactor,accelerationFactor,updateCondition} from './player-abilities.mjs';
 // Deterministic 4-3-3 movement drill. Metres, radians, seconds, +Z model forward.
 // Shared movement integrator; standalone movement benchmark and ball-play drill.
 export const DT=.05, PLAYERS=22, STRIDE=7;
@@ -109,7 +110,8 @@ export function movePlayers(s,goals,dt=DT){
     const oldHeading=p.heading,oldSpeed=p.speed;
     p.heading=Math.atan2(Math.sin(p.heading+yawStep),Math.cos(p.heading+yawStep));
     p.turn=yawStep/dt;
-    const cap=Math.min(keeper?2.30:LIMITS.speed,avoidCap,speedCap);
+    const physicalCap=keeper?2.30:LIMITS.speed;
+    const cap=Math.min(physicalCap*speedFactor(p),avoidCap,speedCap*speedFactor(p));
     const arrive=distance<.07?0:Math.min(cap,1.35*distance,Math.sqrt(2*LIMITS.braking*distance));
     const turnFactor=1-smooth(.28,1.48,Math.abs(turnError));
     let goal=arrive*turnFactor;
@@ -118,11 +120,13 @@ export function movePlayers(s,goals,dt=DT){
     const edge=Math.min(fx>0?(fieldX-p.x)/Math.max(fx,.001):fx<0?(-fieldX-p.x)/fx:Infinity,
       fz>0?(fieldZ-p.z)/Math.max(fz,.001):fz<0?(-fieldZ-p.z)/fz:Infinity);
     goal=Math.min(goal,Math.sqrt(2*LIMITS.braking*Math.max(0,edge-.2)));
-    p.speed=oldSpeed+clamp(goal-oldSpeed,-LIMITS.braking*dt,LIMITS.acceleration*dt);
+    p.speed=oldSpeed+clamp(goal-oldSpeed,-LIMITS.braking*dt,LIMITS.acceleration*accelerationFactor(p)*dt);
     const travel=(oldSpeed+p.speed)*.5*dt;
+    const oldX=p.x,oldZ=p.z;
     p.x=clamp(p.x+fx*travel,-fieldX,fieldX);p.z=clamp(p.z+fz*travel,-fieldZ,fieldZ);
     p.accel=(p.speed-oldSpeed)/dt;
     p.phase+=phaseRate((oldSpeed+p.speed)*.5,p.turn)*dt;
+    if(p.profile)updateCondition(p,(oldSpeed+p.speed)*.5,dt,Math.hypot(p.x-oldX,p.z-oldZ));
   }
   return s;
 }

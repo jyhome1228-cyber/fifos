@@ -1,6 +1,6 @@
 import {createDrill,stepDrill,snapshot,DT} from './motion.mjs';
 import {createBallDrill,stepBallDrill,ballSnapshot,applyManagerTactic} from './ball-motion.mjs';
-let mode='ball',state=createBallDrill(),running=false,rate=1,accumulator=0,epoch=0,last=performance.now();
+let mode='ball',state=createBallDrill({abilities:true}),running=false,rate=1,accumulator=0,epoch=0,last=performance.now();
 function publish(orderAck=null){
   const data={...(mode==='ball'?ballSnapshot(state):{...snapshot(state),mode:'movement',ballY:.11,owner:-1,receiver:-1,ballMode:'reference'}),epoch,stamp:performance.timeOrigin+performance.now(),...(orderAck?{orderAck}:{})};
   const transfer=[data.positions.buffer];if(data.actions)transfer.push(data.actions.buffer);
@@ -9,7 +9,7 @@ function publish(orderAck=null){
 onmessage=({data})=>{
   if(data.type==='run'){running=data.value;last=performance.now();accumulator=0;}
   if(data.type==='reset'){
-    mode=data.mode==='movement'?'movement':'ball';state=mode==='ball'?createBallDrill():createDrill();epoch=data.epoch??epoch+1;
+    mode=data.mode==='movement'?'movement':'ball';state=mode==='ball'?createBallDrill({abilities:true}):createDrill();epoch=data.epoch??epoch+1;
     last=performance.now();accumulator=0;publish();
   }
   if(data.type==='manager'&&data.epoch===epoch&&mode==='ball'){

@@ -59,6 +59,17 @@
     <div><span>유효 슈팅</span><strong id="on-target">0 : 0</strong></div>
     <div><span>선방</span><strong id="saves">0 : 0</strong></div>
   </section>
+  <section id="ability-hud" class="ability-hud" aria-label="선수 능력치 및 체력">
+    <div class="condition-teams">
+      <div><span><i class="kit home-kit"></i>HOME 평균 체력 <strong id="condition-0">100.0%</strong></span><meter id="condition-meter-0" min="0" max="100" value="100"></meter></div>
+      <div><span><i class="kit away-kit"></i>AWAY 평균 체력 <strong id="condition-1">100.0%</strong></span><meter id="condition-meter-1" min="0" max="100" value="100"></meter></div>
+    </div>
+    <div class="ability-player">
+      <label for="ability-player">선수 확인 <select id="ability-player" aria-label="능력치를 확인할 선수"></select></label>
+      <div class="ability-ratings" id="ability-ratings"></div>
+      <div class="ability-live"><span>체력 <strong id="player-condition">100.0%</strong></span><span>속도 <strong id="player-speed">0.0 m/s</strong></span><span>이동 거리 <strong id="player-distance">0 m</strong></span><span>패스 성공 / 시도 <strong id="player-passes">0 / 0</strong></span><span>슈팅 <strong id="player-shots">0</strong></span><span>탈취 <strong id="player-steals">0</strong></span><span>선방 <strong id="player-saves">0</strong></span></div>
+    </div>
+  </section>
   <section class="metrics" aria-label="실시간 성능 지표">
     <div><span>FPS</span><strong id="fps">—</strong></div>
     <div><span>프레임 P95</span><strong id="p95">—</strong></div>
@@ -71,7 +82,7 @@
     <div><span>렌더 품질</span><strong id="profile">—</strong></div>
     <div><span>시뮬레이션</span><strong id="ticks">—</strong></div>
   </section>
-  <p class="note">4-3-3 실시간 전술 테스트 · 경기 중 양 팀의 전술을 바꿀 수 있습니다. 수비 라인 거리는 자기 골라인 기준 실제 센터백 평균 위치입니다. 이동 모드에서 LOD 비교가 가능합니다. 정식 경기 결과에는 반영하지 않습니다.</p>
+  <p class="note">4-3-3 실시간 전술 테스트 · 경기 중 양 팀의 전술을 바꿀 수 있습니다. 수비 라인 거리는 자기 골라인 기준 실제 센터백 평균 위치입니다. 개별 능력치와 체력은 22명의 테스트 선수 기준입니다. 이동 모드에서 LOD 비교가 가능하며 정식 경기 결과에는 반영하지 않습니다.</p>
 </main>
 <script type="module" src="./main.mjs"></script>
 </body>

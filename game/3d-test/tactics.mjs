@@ -2,6 +2,7 @@
 // Coordinates in team space: +u attacks the opposite goal, +v is the right channel.
 // Decisions run at 5 Hz; locomotion/ball integration stays at 20 Hz.
 import {clamp,angleDelta,PLAYERS} from './motion.mjs';
+import {effective,speedFactor} from './player-abilities.mjs';
 import {presetFor} from './manager-tactics.mjs';
 export const ROLES=['GK','LB','LCB','RCB','RB','LCM','DM','RCM','LW','ST','RW'];
 export const teamOf=i=>i<0?-1:i<11?0:1,dir=t=>t===0?1:-1;
@@ -33,7 +34,8 @@ function nextPress(s,t,old,until,ball,preset){
    // Keep centre backs protecting depth unless the ball threatens their third.
    const penalty=r==='centerback'?(u>-17?9.5:1.5):r==='fullback'&&u>3?4:r==='anchor'&&u>11?4.5:r==='striker'&&u<-22?7:0;
    const bearing=Math.atan2(bx-p.x,bz-p.z),turn=Math.abs(angleDelta(p.heading,bearing));
-   const cost=distance+penalty+turn*.8-Math.min(p.speed,5)*.18;
+   const abilityCost=p.profile?distance*(1/speedFactor(p)-1)+(78-effective(p,'defending'))*.045:0;
+   const cost=distance+penalty+turn*.8-Math.min(p.speed,5)*.18+abilityCost;
    if(i===old)oldCost=cost;
    if(cost<bestCost){bestCost=cost;best=i;}
  }
@@ -122,7 +124,7 @@ function markThreats(s,t,u,v,desired,press,cover,marks){
    }
    if(best>=0){
      const q=s.players[best],qu=along(q,t),qv=channel(q,t),weight=clamp((-u-11)/20,.25,.70);
-     desired[i]=pos(clamp(mix(gu,qu-2.8,weight),-44,-6),clamp(mix(gv,qv,weight),-25,25),t,5.0,'mark');
+     desired[i]=pos(clamp(mix(gu,qu-(s.players[i].profile?clamp(3.8-effective(s.players[i],'defending')*.014,2.4,3.8):2.8),weight),-44,-6),clamp(mix(gv,qv,weight),-25,25),t,5.0,'mark');
      marks[i]=best;used.add(best);
    }
  }
@@ -138,7 +140,7 @@ function chooseRunner(s,t,targets,line,preset){
    if(du<2||du>26)continue;
    let open=10;
    for(let j=(1-t)*11+1;j<(2-t)*11;j++)open=Math.min(open,dist(s.players[j],g));
-   const score=open*.82+Math.min(du,16)*.25-dist(p,g)*.18+(r===9?1.4:r>=8?.9:0);
+   const score=open*.82+Math.min(du,16)*.25-dist(p,g)*.18+(r===9?1.4:r>=8?.9:0)+(p.profile?(effective(p,'decisions')-78)*.045+(speedFactor(p)-1)*3:0);
    if(score>best){best=score;index=i;}
  }
  return best<1.6?-1:index;
@@ -222,6 +224,6 @@ export function dribbleGoal(s,owner){
    const bearing=Math.atan2(target.x-p.x,target.z-p.z),score=lane*1.6+clearance*.55-Math.abs(shift)*.19-Math.abs(angleDelta(p.heading,bearing))*.7+(old?.owner===owner&&old.shift===shift?.4:0);
    if(!best||score>best.score)best={target,score,shift,lane};
  }
- best.target.speedCap=clamp(2.6+best.lane*.45,preset.carryMin,preset.carryMax);best.target.space=1.72;
- s.dribblePlan={owner,until:s.time+preset.carryHold,shift:best.shift,target:best.target};return {...best.target};
+ best.target.speedCap=clamp(2.6+best.lane*.45,preset.carryMin,preset.carryMax)*(p.profile?clamp(.78+effective(p,'control')*.0026,.79,1.04):1);best.target.space=1.72;
+ s.dribblePlan={owner,until:s.time+preset.carryHold*(p.profile?clamp(1.45-effective(p,'decisions')*.005,.9,1.4):1),shift:best.shift,target:best.target};return {...best.target};
 }
