@@ -60,3 +60,23 @@ const detail=P.view(s,players,base,{surface:"shop",reveal:{playerId:legends[0].i
 assert.match(detail,/pack-showcase/);assert.match(detail,/선수 상세정보/);
 assert.match(detail,/legend-draw/);
 console.log("PASS: detailed odds sum, actual draw boundary, unchanged owned-card rates and updated pack/profile markup.");
+
+// The animation contract uses the same duration for markup and the controller.
+for(const k of [...P.PACKS,...P.EP_PACKS]){
+ const p=k.box?null:players.find(p=>!P.isLegend(p)&&(!k.group|| (k.group==="defence"?["GK","CB","LB","RB"].includes(p.position):!["GK","CB","LB","RB"].includes(p.position))));
+ const reveal={packId:k.id,playerId:p?.id,boxTickets:k.box?3:undefined,phase:"opening"};
+ const opening=P.view(s,players,base,{surface:"shop",reveal}).split('<dialog class="pack-dialog').at(-1);
+ assert.match(opening,/pack-cinematic/);
+ assert.match(opening,/film-cap/);assert.match(opening,/film-body/);
+ assert.match(opening,/pack-opening-prize/);assert.match(opening,/data-pack-skip/);
+ assert.ok(opening.includes('--sequence-ms:'+P.revealMs(p,!!k.box)+'ms'));
+ assert.doesNotMatch(opening,/data-pack-close/);
+ const result=P.view(s,players,base,{surface:"shop",reveal:{...reveal,phase:"revealed"}}).split('<dialog class="pack-dialog').at(-1);
+ assert.match(result,/data-pack-close/);assert.doesNotMatch(result,/pack-opening-progress/);
+ assert.match(result,k.box?/보유 티켓에 3장이 추가되었습니다/:/pack-award-source/);
+}
+const legendOpening=P.view(s,players,base,{surface:"shop",reveal:{packId:"standard",playerId:legends[0].id,phase:"opening"}}).split('<dialog class="pack-dialog').at(-1);
+assert.match(legendOpening,/legend-prize/);assert.match(legendOpening,/pack-legend-stamp/);
+assert.ok(P.revealMs(legends[0],false)>P.revealMs(players.find(p=>!P.isLegend(p)),false));
+assert.doesNotMatch(legendOpening,/legend-draw/);
+console.log("PASS: all eight cinematic sequences, matching controller duration, legend reveal and ticket result");
