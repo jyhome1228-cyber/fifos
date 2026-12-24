@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 486,
-      "portraitSheets": 54
+      "playersRegistered": 495,
+      "portraitSheets": 55
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -7581,6 +7581,351 @@
             "physical": 61
           },
           "nameKo": "셀림 카라한"
+        },
+        {
+          "id": "ENG2-G-19",
+          "name": "Álvaro Benavente Ruiz",
+          "nameKo": "알바로 베나벤테 루이스",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 67,
+          "stats": {
+            "diving": 67,
+            "handling": 66,
+            "kicking": 63,
+            "reflexes": 70,
+            "positioning": 67
+          },
+          "nationality": "Spain"
+        },
+        {
+          "id": "ENG2-G-20",
+          "name": "Kwadwo Afriyie",
+          "nameKo": "콰드워 아프리예",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 67,
+          "stats": {
+            "pace": 63,
+            "shooting": 40,
+            "passing": 57,
+            "dribbling": 54,
+            "defending": 72,
+            "physical": 74
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG2-G-21",
+          "name": "Alfie Brackendale",
+          "nameKo": "앨피 브래컨데일",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 67,
+          "stats": {
+            "pace": 74,
+            "shooting": 50,
+            "passing": 65,
+            "dribbling": 67,
+            "defending": 67,
+            "physical": 65
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-G-22",
+          "name": "Nadir Bouziane",
+          "nameKo": "나디르 부지안",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 67,
+          "stats": {
+            "pace": 72,
+            "shooting": 48,
+            "passing": 65,
+            "dribbling": 66,
+            "defending": 68,
+            "physical": 64
+          },
+          "nationality": "Algeria"
+        },
+        {
+          "id": "ENG2-G-23",
+          "name": "Michał Zaworski",
+          "nameKo": "미하우 자보르스키",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 68,
+          "stats": {
+            "pace": 61,
+            "shooting": 51,
+            "passing": 68,
+            "dribbling": 63,
+            "defending": 72,
+            "physical": 71
+          },
+          "nationality": "Poland"
+        },
+        {
+          "id": "ENG2-G-24",
+          "name": "Noam Saint-Clair",
+          "nameKo": "노암 생클레르",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 68,
+          "stats": {
+            "pace": 68,
+            "shooting": 63,
+            "passing": 71,
+            "dribbling": 70,
+            "defending": 63,
+            "physical": 66
+          },
+          "nationality": "France"
+        },
+        {
+          "id": "ENG2-G-25",
+          "name": "Guilherme Teixeira Luz",
+          "nameKo": "길례르므 테이셰이라 루스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 70,
+          "stats": {
+            "pace": 72,
+            "shooting": 68,
+            "passing": 71,
+            "dribbling": 74,
+            "defending": 39,
+            "physical": 54
+          },
+          "nationality": "Portugal"
+        },
+        {
+          "id": "ENG2-G-26",
+          "name": "Serge Koffi Yao",
+          "nameKo": "세르주 코피 야오",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 71,
+          "stats": {
+            "pace": 75,
+            "shooting": 74,
+            "passing": 55,
+            "dribbling": 70,
+            "defending": 34,
+            "physical": 72
+          },
+          "nationality": "Ivory Coast"
+        },
+        {
+          "id": "ENG2-G-27",
+          "name": "Takeru Moriyama",
+          "nameKo": "타케루 모리야마",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/G-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 70,
+          "stats": {
+            "pace": 77,
+            "shooting": 68,
+            "passing": 65,
+            "dribbling": 73,
+            "defending": 38,
+            "physical": 58
+          },
+          "nationality": "Japan"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -7606,9 +7951,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 70.7,
+        "rating": 70.9,
         "startingXI": 71.8,
-        "bench": 66.3,
+        "bench": 67.4,
         "attack": 72.3,
         "midfield": 71.3,
         "defence": 71.5,
