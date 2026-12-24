@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 477,
-      "portraitSheets": 53
+      "playersRegistered": 486,
+      "portraitSheets": 54
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -6465,6 +6465,351 @@
             "physical": 66
           },
           "nameKo": "곤살루 바렐루"
+        },
+        {
+          "id": "ENG2-F-19",
+          "name": "Dario Kovaček",
+          "nameKo": "다리오 코바체크",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 71,
+          "stats": {
+            "diving": 71,
+            "handling": 69,
+            "kicking": 67,
+            "reflexes": 74,
+            "positioning": 70
+          },
+          "nationality": "Croatia"
+        },
+        {
+          "id": "ENG2-F-20",
+          "name": "Oluwaseyi Adekunle",
+          "nameKo": "올루와세이 아데쿤레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 71,
+          "stats": {
+            "pace": 67,
+            "shooting": 42,
+            "passing": 61,
+            "dribbling": 58,
+            "defending": 76,
+            "physical": 78
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG2-F-21",
+          "name": "Baptiste Vernier",
+          "nameKo": "바티스트 베르니에",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 71,
+          "stats": {
+            "pace": 78,
+            "shooting": 52,
+            "passing": 69,
+            "dribbling": 71,
+            "defending": 71,
+            "physical": 69
+          },
+          "nationality": "France"
+        },
+        {
+          "id": "ENG2-F-22",
+          "name": "Wassim Ben Jelloun",
+          "nameKo": "와심 벤 젤룬",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 71,
+          "stats": {
+            "pace": 76,
+            "shooting": 51,
+            "passing": 69,
+            "dribbling": 70,
+            "defending": 72,
+            "physical": 68
+          },
+          "nationality": "Tunisia"
+        },
+        {
+          "id": "ENG2-F-23",
+          "name": "Sverre Haldorsen",
+          "nameKo": "스베레 할도르센",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 72,
+          "stats": {
+            "pace": 65,
+            "shooting": 54,
+            "passing": 72,
+            "dribbling": 67,
+            "defending": 76,
+            "physical": 75
+          },
+          "nationality": "Norway"
+        },
+        {
+          "id": "ENG2-F-24",
+          "name": "Denzel Hartwick",
+          "nameKo": "덴젤 하트윅",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 72,
+          "stats": {
+            "pace": 72,
+            "shooting": 67,
+            "passing": 75,
+            "dribbling": 74,
+            "defending": 67,
+            "physical": 70
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-F-25",
+          "name": "Tomás Echevarría",
+          "nameKo": "토마스 에체바리아",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 74,
+          "stats": {
+            "pace": 76,
+            "shooting": 72,
+            "passing": 75,
+            "dribbling": 78,
+            "defending": 41,
+            "physical": 58
+          },
+          "nationality": "Argentina"
+        },
+        {
+          "id": "ENG2-F-26",
+          "name": "Moussa Diedhiou",
+          "nameKo": "무사 디에디우",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 75,
+          "stats": {
+            "pace": 79,
+            "shooting": 78,
+            "passing": 59,
+            "dribbling": 74,
+            "defending": 35,
+            "physical": 76
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG2-F-27",
+          "name": "Dohyeon Shin",
+          "nameKo": "신도현",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/F-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 74,
+          "stats": {
+            "pace": 81,
+            "shooting": 72,
+            "passing": 69,
+            "dribbling": 77,
+            "defending": 39,
+            "physical": 62
+          },
+          "nationality": "South Korea"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -6490,9 +6835,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 74.1,
+        "rating": 74.4,
         "startingXI": 75.2,
-        "bench": 69.7,
+        "bench": 71.2,
         "attack": 76,
         "midfield": 74.7,
         "defence": 75,
