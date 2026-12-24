@@ -303,7 +303,8 @@
   for(const dir of [1,-1]){const x=dir===1?G.left:G.right,sign=dir;ctx.strokeStyle="#d8efdfb7";ctx.strokeRect(Math.min(x,x+sign*150),H/2-151,150,302);ctx.strokeRect(Math.min(x,x+sign*54),H/2-72,54,144);ctx.fillStyle="#d8efdf";ctx.beginPath();ctx.arc(x+sign*105,H/2,2.8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#cfe6d8";ctx.lineWidth=2.5;ctx.strokeRect(Math.min(x,x-sign*22),H/2-42,22,84);ctx.lineWidth=.7;ctx.strokeStyle="#d6e8de55";for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(x,H/2-42+i*14);ctx.lineTo(x-sign*22,H/2-42+i*14);ctx.stroke();}for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(x-sign*i*7,H/2-42);ctx.lineTo(x-sign*i*7,H/2+42);ctx.stroke();}}
   }
   const [bx,by]=xy(model.ball),lift=model.ball.height||0;
-  if(model.trail){const [sx,sy]=xy(model.trail);ctx.strokeStyle=model.trail.shot?"#ffffffb0":"#ffffff60";ctx.lineWidth=model.trail.shot?3:1.8;ctx.beginPath();ctx.moveTo(lerp(sx,bx,.63),lerp(sy,by,.63));ctx.lineTo(bx,by-lift);ctx.stroke();}
+  if(model.trail){const [sx,sy]=xy(model.trail);ctx.save();ctx.strokeStyle=model.trail.cross?"#fff6bcbb":model.trail.shot?"#ffffffb0":"#ffffff60";ctx.lineWidth=model.trail.shot?3:1.8;ctx.beginPath();const k=model.trail.cross?.25:.63;ctx.moveTo(lerp(sx,bx,k),lerp(sy,by,k));if(model.trail.cross)ctx.quadraticCurveTo(lerp(sx,bx,.67),lerp(sy,by,.67)-lift*1.35,bx,by-lift);else ctx.lineTo(bx,by-lift);ctx.stroke();ctx.restore();}
+  if(model.restart?.kind==="corner"){const [x,y]=xy(model.restart);ctx.save();ctx.strokeStyle="#ffe8a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffe19b30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffe19b";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
   for(const p of model.players){const [x,y]=xy(p),c=model.colors[p.side];ctx.fillStyle="#071d1770";ctx.beginPath();ctx.ellipse(x+2,y+5,12,8,0,0,Math.PI*2);ctx.fill();if(p.active){if(model.goal){ctx.strokeStyle="#ffe19b70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#ffec98";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
    ctx.fillStyle=c;ctx.strokeStyle=p.own?"#ffffff":"#d8e1e8";ctx.lineWidth=p.own?2.6:1.9;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=contrast(c);ctx.font="bold 12px Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.number),x,y+.5);
@@ -350,7 +351,7 @@
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
   const e=s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14);
-  return {minute,players,ball,phase:t<.5?a.phase:b.phase,event:e||null,eventProgress:q,goal:!!e,trail:t<.5?a.trail:b.trail,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  return {minute,players,ball,phase:t<.5?a.phase:b.phase,event:e||null,eventProgress:q,goal:!!e,trail:t<.5?a.trail:b.trail,restart:t<.5?a.restart:b.restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
  }
  function mount(canvas,onSelect){
   const ctx=canvas?.getContext?.("2d");if(!ctx)return null;canvas.width=W;canvas.height=H;const stadium=root.FORZAStadium2D?.createPainter(W,H,G);let raf=null,last=null,stopped=false,current=null,appearance=null;

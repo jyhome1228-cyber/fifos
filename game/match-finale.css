@@ -198,3 +198,6 @@ html[data-forza-reduce-motion=true] #game-app .broadcast-event-dock .broadcast-p
  #game-app .broadcast-event-dock .player-event-title{font-size:14px}
  #game-app .broadcast-event-dock .event-score-block{min-width:49px;padding:4px}
 }
+
+#game-app .broadcast-event-dock .player-event-strip[data-kind=corner]{--timeline-color:#b5eaff}
+#game-app .broadcast-event-dock .player-event-strip.is-rival[data-kind=corner]{--timeline-color:#ffac9b}

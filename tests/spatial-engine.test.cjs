@@ -2,11 +2,16 @@
 const assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,V=FIFOSLive,league=C.world([require("../data/france-division-1.json")])[0],home=league.teams[0],away=league.teams[1],plan=L.defaultPlan(home),fixture={round:1,home:home.id,away:away.id};
-let totalGoals=0,totalShots=0,totalPasses=0,totalCompleted=0,topThrows=0,bottomThrows=0,totalFouls=0,totalPK=0,totalFK=0,oneShots=0,oneGoals=0,redObserved=false,flightObserved=false,distinctMovement=false;
+let totalGoals=0,totalShots=0,totalPasses=0,totalCompleted=0,topThrows=0,bottomThrows=0,totalFouls=0,totalPK=0,totalFK=0,oneShots=0,oneGoals=0,redObserved=false,flightObserved=false,distinctMovement=false,corners=0,cornerCrosses=0,cornerShots=0,topCorner=0,bottomCorner=0,multiScoringSides=0,eligibleScoringSides=0;
 for(let i=0;i<12;i++){
  const career=C.createCareer("엔진 QA",league,home.id,"spatial"+i),run=A.run(home,away,career,fixture,plan,"balanced",{},[],true),{result,frames}=run,r=result.report;
  assert.equal(r.engine,"spatial-v1");assert.equal(frames.length,90);assert.equal(r.possessions.length,90);assert.equal(r.spatialMetrics.length,90);assert.ok(r.home.passes+r.away.passes>50);assert.ok(r.home.completedPasses+r.away.completedPasses>10);assert.ok(r.home.interceptions+r.away.interceptions>0);
  totalGoals+=result.homeGoals+result.awayGoals;totalShots+=r.home.shots+r.away.shots;totalPasses+=r.home.passes+r.away.passes;totalCompleted+=r.home.completedPasses+r.away.completedPasses;
+ const calls=r.decisions.filter(e=>e.type==="corner");corners+=calls.length;
+ assert.equal(r.home.corners+r.away.corners,calls.length);
+ for(const call of calls){assert.ok(call.location.x<.01||call.location.x>.99);assert.ok(call.location.y<.01||call.location.y>.99);assert.ok(Number.isFinite(call.at)&&call.at>0&&call.at<=1);assert.ok(call.playerId);}
+ for(const side of ["home","away"]){const goals=r.timeline.filter(e=>e.side===side&&e.type==="goal");if(goals.length>=2){eligibleScoringSides++;if(new Set(goals.map(g=>g.playerId)).size>1)multiScoringSides++;}}
+ for(const e of r.timeline.filter(e=>e.restart==="corner")){cornerShots++;assert.ok(calls.some(c=>c.decisionId===e.decisionId&&c.side===e.side&&c.minute<=e.minute),"corner shot must follow awarded corner");}
  totalFouls+=r.home.fouls+r.away.fouls;totalPK+=r.home.penalties+r.away.penalties;totalFK+=r.home.freeKicks+r.away.freeKicks;
  for(const d of r.decisions.filter(e=>e.type==="penalty"||e.type==="freekick")){
   const foul=r.incidents.find(e=>e.minute===d.minute&&e.playerId===d.offenderId&&e.side!==d.side&&e.foul&&e.at===d.at);
@@ -33,6 +38,8 @@ for(let i=0;i<12;i++){
    assert.ok(Number.isFinite(sample.ball.x)&&Number.isFinite(sample.ball.y)&&sample.ball.height>=0);
    if(sample.ball.carrierId){const p=sample.players.find(p=>p.id===sample.ball.carrierId);if(p)assert.ok(Math.hypot((p.x-sample.ball.x)*105,(p.y-sample.ball.y)*68)<1.1);}
    if(sample.trail&&!sample.ball.carrierId)flightObserved=true;
+   if(sample.restart?.kind==="corner"){assert.equal(sample.ball.carrierId,null);assert.ok(Math.abs(sample.ball.x-sample.restart.x)<1e-9&&Math.abs(sample.ball.y-sample.restart.y)<1e-9);if(sample.restart.y<.5)topCorner++;else bottomCorner++;}
+   if(sample.trail?.cross){cornerCrosses++;assert.ok(sample.trail.restart==="corner");assert.ok(!sample.ball.carrierId); }
    if(sample.restart?.kind==="throw"){assert.equal(sample.ball.carrierId,null);assert.ok(sample.ball.y===0||Math.abs(sample.ball.y-1)<1e-9);assert.ok(Math.abs(sample.restart.y-sample.ball.y)<.02,"throw-in must use the sideline crossed by the actual ball");if(sample.restart.y<.5)topThrows++;else bottomThrows++;}
   }
   const a=samples[3],b=samples[4],deltas=b.players.map(p=>{const q=a.players.find(q=>q.id===p.id);return q?Math.round(Math.hypot(p.x-q.x,p.y-q.y)*10000):0;});
@@ -42,7 +49,7 @@ for(let i=0;i<12;i++){
  for(const e of r.incidents.filter(x=>x.type==="red"&&x.minute<90)){redObserved=true;assert.ok(frames[e.minute].every(f=>f.players.every(p=>p.id!==e.playerId)));}
  assert.equal(frames[0][0].players.find(p=>p.side==="home").dir,1);assert.equal(frames[45][0].players.find(p=>p.side==="home").dir,-1);
 }
-assert.ok(flightObserved&&distinctMovement);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>=3&&totalGoals/12<7);assert.ok(totalFouls/12>=15&&totalFouls/12<45);assert.ok(totalPK>0&&totalFK>0&&oneShots>0&&oneGoals>0);assert.ok(totalShots/12>12&&totalShots/12<55);
+assert.ok(flightObserved&&distinctMovement);assert.ok(corners>=12&&cornerCrosses>0&&cornerShots>0&&topCorner>0&&bottomCorner>0);assert.ok(multiScoringSides>=eligibleScoringSides*.40,"multi-goal teams should often have several scorers");assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>=3&&totalGoals/12<7);assert.ok(totalFouls/12>=12&&totalFouls/12<45,"a low-contact fixture may have fewer fouls; multi-league calibration below checks overall frequency");assert.ok(totalPK>0&&totalFK>0&&oneShots>0&&oneGoals>0);assert.ok(totalShots/12>12&&totalShots/12<55);
 const career=C.createCareer("엔진 QA",league,home.id,"spatial-live");const s=V.create(career,league,"balanced");
 assert.equal(s.frames.length,90);assert.equal(s.fixture.report.engine,"spatial-v1");const before=V.snapshot(s.fixture,30),prefix=JSON.stringify(s.frames.slice(0,30));
 s.minute=30;s.paused=true;V.setTactics(s,"attacking",{...s.detail,pressing:"high"});assert.deepEqual(V.snapshot(s.fixture,30),before);assert.equal(JSON.stringify(s.frames.slice(0,30)),prefix);
@@ -57,4 +64,29 @@ for(const dir of [1,-1]){
  const c=FIFOSSpatial.chanceFor(striker,[keeper,trailing]);assert.ok(c.one);assert.equal(FIFOSSpatial.shouldShoot(striker,c,100,()=>.99),true);
  const blocking={row:1,x:dir===1?94:11,y:34,dir:-dir};const blocked=FIFOSSpatial.chanceFor(striker,[keeper,blocking]);assert.equal(blocked.one,false);assert.equal(FIFOSSpatial.shouldShoot(striker,blocked,100,()=>.99),false);
 }
-console.log("PASS spatial match: autonomous movement, ball flight, goal-plane validation, determinism, continuity, tactical prefix, halftime and compact save",{averageGoals:totalGoals/12,averageShots:totalShots/12,redObserved,passCompletion:totalCompleted/totalPasses,topThrows,bottomThrows,averageFouls:totalFouls/12,averagePenalties:totalPK/12,averageFreeKicks:totalFK/12,oneShots,oneGoals});
+console.log("PASS spatial match: autonomous movement, ball flight, goal-plane validation, determinism, continuity, tactical prefix, halftime and compact save",{averageGoals:totalGoals/12,averageShots:totalShots/12,redObserved,passCompletion:totalCompleted/totalPasses,topThrows,bottomThrows,averageFouls:totalFouls/12,averagePenalties:totalPK/12,averageFreeKicks:totalFK/12,oneShots,oneGoals,corners,cornerCrosses,cornerShots,multiScoringSides,eligibleScoringSides});
+
+
+// Use 40 different fixtures across two leagues, not only a fixed rivalry.
+// Every scoring and corner event is still produced by the spatial engine.
+let allGoals=0,leadingGoals=0,allShots=0,leadingShots=0,allCorners=0,allFouls=0,multiGoalTeams=0,singleScorerTeams=0;
+for(const name of ["england-division-1","france-division-1"]){
+ const world=C.world([require("../data/"+name+".json")])[0];
+ for(let i=0;i<20;i++){
+  const h=world.teams[i%world.teams.length];let a=world.teams[(i*3+1)%world.teams.length];if(h.id===a.id)a=world.teams[(i+1)%world.teams.length];
+  const c=C.createCareer("분포 QA",world,h.id,"corner-prod-"+i),r=A.run(h,a,c,{home:h.id,away:a.id,round:1},L.defaultPlan(h),"balanced",{},[],false).result.report;
+  allCorners+=r.home.corners+r.away.corners;allFouls+=r.home.fouls+r.away.fouls;
+  const top=arr=>Math.max(0,...Object.values(arr.reduce((counts,e)=>(counts[e.playerId]=(counts[e.playerId]||0)+1,counts),{})));
+  for(const side of ["home","away"]){
+   const shots=r.timeline.filter(e=>e.side===side),goals=shots.filter(e=>e.type==="goal");
+   allGoals+=goals.length;leadingGoals+=top(goals);allShots+=shots.length;leadingShots+=top(shots);
+   if(goals.length>=2){multiGoalTeams++;if(top(goals)===goals.length)singleScorerTeams++;}
+  }
+ }
+}
+assert.ok(allGoals/40>=3&&allGoals/40<=6.5);
+assert.ok(leadingGoals/allGoals<.80&&leadingShots/allShots<.70);
+assert.ok(singleScorerTeams/multiGoalTeams<.45);
+assert.ok(allCorners/40>=2&&allCorners/40<=12);
+assert.ok(allFouls/40>=15&&allFouls/40<45);
+console.log("PASS multi-league shot/scorer/corner calibration",{goalsPerGame:allGoals/40,topGoalShare:leadingGoals/allGoals,topShotShare:leadingShots/allShots,soleScorerRate:singleScorerTeams/multiGoalTeams,cornersPerGame:allCorners/40,foulsPerGame:allFouls/40});
