@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 576,
-      "portraitSheets": 64
+      "playersRegistered": 585,
+      "portraitSheets": 65
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -18020,7 +18020,7 @@
       "kitPlan": {
         "primaryColor": "#285D5B",
         "secondaryColor": "#E9D9AC",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -18687,6 +18687,351 @@
             "sheetHeight": 1254
           },
           "nameKo": "함자 엘마라키"
+        },
+        {
+          "id": "ENG2-Q-19",
+          "name": "Aleksi Kivimäki",
+          "nameKo": "알렉시 키비매키",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 60,
+          "stats": {
+            "diving": 60,
+            "handling": 59,
+            "kicking": 56,
+            "reflexes": 62,
+            "positioning": 60
+          },
+          "nationality": "Finland"
+        },
+        {
+          "id": "ENG2-Q-20",
+          "name": "Yaw Ankomah Bediako",
+          "nameKo": "야우 안코마 베디아코",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 61,
+          "stats": {
+            "pace": 57,
+            "shooting": 34,
+            "passing": 51,
+            "dribbling": 49,
+            "defending": 65,
+            "physical": 67
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG2-Q-21",
+          "name": "Toby Cresswell",
+          "nameKo": "토비 크레스웰",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 61,
+          "stats": {
+            "pace": 68,
+            "shooting": 44,
+            "passing": 58,
+            "dribbling": 61,
+            "defending": 61,
+            "physical": 59
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-Q-22",
+          "name": "Amine Aït Ouarab",
+          "nameKo": "아민 아이트 와라브",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 60,
+          "stats": {
+            "pace": 65,
+            "shooting": 42,
+            "passing": 58,
+            "dribbling": 59,
+            "defending": 61,
+            "physical": 57
+          },
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG2-Q-23",
+          "name": "Florian Unterberger",
+          "nameKo": "플로리안 운터베르거",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 62,
+          "stats": {
+            "pace": 55,
+            "shooting": 46,
+            "passing": 62,
+            "dribbling": 57,
+            "defending": 66,
+            "physical": 65
+          },
+          "nationality": "Austria"
+        },
+        {
+          "id": "ENG2-Q-24",
+          "name": "Sebastián Huamán Rojas",
+          "nameKo": "세바스티안 우아만 로하스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 62,
+          "stats": {
+            "pace": 62,
+            "shooting": 57,
+            "passing": 65,
+            "dribbling": 64,
+            "defending": 57,
+            "physical": 60
+          },
+          "nationality": "Peru"
+        },
+        {
+          "id": "ENG2-Q-25",
+          "name": "Gethin Penrhyn",
+          "nameKo": "게신 펜린",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 63,
+          "stats": {
+            "pace": 65,
+            "shooting": 61,
+            "passing": 64,
+            "dribbling": 67,
+            "defending": 35,
+            "physical": 48
+          },
+          "nationality": "Wales"
+        },
+        {
+          "id": "ENG2-Q-26",
+          "name": "Adama Kouadio Yapi",
+          "nameKo": "아다마 쿠아디오 야피",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 64,
+          "stats": {
+            "pace": 68,
+            "shooting": 67,
+            "passing": 49,
+            "dribbling": 63,
+            "defending": 31,
+            "physical": 65
+          },
+          "nationality": "Ivory Coast"
+        },
+        {
+          "id": "ENG2-Q-27",
+          "name": "Mateo Roldán Soria",
+          "nameKo": "마테오 롤단 소리아",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/Q-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 63,
+          "stats": {
+            "pace": 70,
+            "shooting": 61,
+            "passing": 58,
+            "dribbling": 66,
+            "defending": 33,
+            "physical": 51
+          },
+          "nationality": "Spain"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -18712,9 +19057,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 63.7,
+        "rating": 63.9,
         "startingXI": 64.5,
-        "bench": 60.7,
+        "bench": 61.3,
         "attack": 65.7,
         "midfield": 64.3,
         "defence": 63.5,
@@ -18735,6 +19080,13 @@
           "height": 1254,
           "bytes": 346150,
           "sha256": "1be80e24be5e128da31314dfe45a0ea40392f13b9993c6bb5abd39fea8fe684b"
+        },
+        {
+          "path": "public/assets/players/eng2/Q-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 307906,
+          "sha256": "743fd9e7730ea6bf0cfa96701cef9e2e2064fc71fffb6100fb8801a33fe6b829"
         }
       ],
       "crest": {
