@@ -16,3 +16,8 @@
 .office-log small{font-size:13px;font-weight:700}
 .office-panel p{margin:7px 0;line-height:1.5}
 @media(max-width:650px){.office-panel{padding:12px}.office-row{gap:8px}.office-row>strong{flex:1 1 140px}.office-row>span:not(.squad-portrait),.office-talk,.office-row button{flex-basis:100%;width:100%}.office-talk summary{text-align:center}}
+.med-panel .office-row:first-child{justify-content:space-between}
+.med-panel .med-row{border-top:1px solid #dae3eb;margin-top:8px;padding-top:6px}
+.med-panel .med-row .med-out{background:#ffebea;color:#91231e}
+.med-panel .med-row strong{min-width:130px}
+.med-panel .med-row span:last-child{color:#243f57}

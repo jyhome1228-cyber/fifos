@@ -30,7 +30,7 @@
    const base={minute,side,playerId:p.id,playerName:p.nameKo||p.name};
    // Separate stream: stricter officiating does not independently generate more injuries.
    const injuryRng=root.FIFOSMatch.rng(seed+"|physical-injury|"+side+"|"+minute);
-   if(canRemove&&injuryRng()<.0012*(f<65?1.4:1)*pressure){const r=injuryRng();events.push({...base,type:"injury",games:r<.76?1:r<.97?2:4});continue;}
+   if(canRemove&&injuryRng()<.0012*(f<55?1.8:f<65?1.4:1)*pressure*(detail.tempo==="fast"?1.12:1)){const r=injuryRng();events.push({...base,type:"injury",games:r<.76?1:r<.97?2:4});continue;}
    if(injuryOnly)continue;
    const chance=clamp(.125*pressure*approach*strict*call*(f<65?1.12:1),.045,.26);
    if(roll>=chance)continue;
@@ -43,7 +43,31 @@
    else events.push({...called,type:"foul"});
   }return events;
  }
- function recover(previous,teams,fixtures,round){const next={};for(const t of teams)for(const p of t.players){const s=status(previous,p.id),n={injury:Math.max(0,(s.injury||0)-1),ban:Math.max(0,(s.ban||0)-1),yellows:s.yellows||0};if(n.injury||n.ban||n.yellows)next[p.id]=n;}
- for(const f of fixtures.filter(f=>f.round===round))for(const e of f.report?.incidents||[]){if(e.type==="foul")continue;const n=next[e.playerId]||{injury:0,ban:0,yellows:0};if(e.type==="injury")n.injury=Math.max(n.injury,e.games);if(e.type==="red")n.ban=Math.max(n.ban,e.games);if(e.type==="yellow"){n.yellows++;if(n.yellows>=YELLOW_LIMIT){n.yellows=0;n.ban=Math.max(n.ban,1);}}next[e.playerId]=n;}return next;}
- root.FIFOSDiscipline={YELLOW_LIMIT,MAX_REMOVALS,blocked,label,eligible,plan,removed,activeMinutes,incidents,counts,tendencies,recover};
+ function diagnosis(e){
+  const types=e.games>=4?["무릎 인대 손상","햄스트링 파열"]:e.games>=2?["발목 염좌","허벅지 근육 손상"]:["종아리 타박상","허벅지 타박상"];
+  return types[e.minute%2]||types[0];
+ }
+ function medical(s){
+  if(!s?.injury)return s?.returned?"재활 완료":"";
+  const phase=s.injury===1?"복귀 훈련":s.injury===s.duration?"치료 중":"재활 중";
+  return (s.diagnosis||"부상")+" · "+phase+" · "+s.injury+"경기 결장";
+ }
+ // Cup matches advance only the participating squad's injury clock.
+ function cupRecovery(previous,team,fixture){
+  const next={...previous},ids=new Set(team.players.map(p=>p.id));
+  const events=(fixture.report?.incidents||[]).filter(e=>e.type==="injury"&&ids.has(e.playerId));
+  const recovered=recover(previous,[team],[{round:1,report:{incidents:events}}],1);
+  for(const id of ids){
+   const old=status(previous,id),n={...recovered[id],ban:old.ban||0,yellows:old.yellows||0};
+   if(n.injury||n.returned||n.ban||n.yellows)next[id]=n;else delete next[id];
+  }
+  return next;
+ }
+ function recover(previous,teams,fixtures,round){const next={};for(const t of teams)for(const p of t.players){const s=status(previous,p.id),n={injury:Math.max(0,(s.injury||0)-1),ban:Math.max(0,(s.ban||0)-1),yellows:s.yellows||0};if(s.injury){
+   n.duration=s.duration||s.injury;n.diagnosis=s.diagnosis||"부상";
+   if(!n.injury)n.returned=true;
+  }
+  if(n.returned||n.injury||n.ban||n.yellows)next[p.id]=n;}
+ for(const f of fixtures.filter(f=>f.round===round))for(const e of f.report?.incidents||[]){if(e.type==="foul")continue;const n=next[e.playerId]||{injury:0,ban:0,yellows:0};if(e.type==="injury"&&e.games>=n.injury)Object.assign(n,{injury:e.games,duration:e.games,diagnosis:diagnosis(e),returned:false});if(e.type==="red")n.ban=Math.max(n.ban,e.games);if(e.type==="yellow"){n.yellows++;if(n.yellows>=YELLOW_LIMIT){n.yellows=0;n.ban=Math.max(n.ban,1);}}next[e.playerId]=n;}return next;}
+ root.FIFOSDiscipline={YELLOW_LIMIT,MAX_REMOVALS,blocked,label,eligible,plan,removed,activeMinutes,incidents,counts,tendencies,diagnosis,medical,cupRecovery,recover};
 })(globalThis);

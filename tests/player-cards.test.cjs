@@ -25,12 +25,13 @@ assert.doesNotMatch(C.art(oldMoment,t,base,{caption:"ONE MOMENT"}),/ONE MOMENT/)
 assert.match(C.art(oldMoment,t,base),/레전드/);
 const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null}};
 const ctx=vm.createContext({URL,console,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){}});ctx.window=ctx;
-for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches","growth"])vm.runInContext(read("game/"+n+".js"),ctx);
 vm.runInContext(read("player-cards.js"),ctx);vm.runInContext(read("data/player-profiles.js"),ctx);
 const league=ctx.FIFOSCore.world([raw])[0],career=ctx.FIFOSCore.createCareer("테스트",league,t.id,"test-frame"),plan=ctx.FIFOSLineup.defaultPlan(t);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__frame={setup(c,l){state.page="dashboard";state.career=c;leagues=[l];},squad:(s,l,t,p)=>squadPanel(s,l,t,p),tactics:(s,t)=>lineupPanel(s,t),stars:t=>starCards(t),detail:(s,l,t,p,plan)=>squadDetail(s,l,t,p,plan),highlights:f=>highlightPanel(f)};',ctx);
 ctx.__frame.setup(career,league);
-assert.equal((ctx.__frame.squad(career,league,t,plan).match(/class="card-art fe-card"/g)||[]).length,t.players.length);
+assert.equal((ctx.__frame.squad(career,league,t,plan).match(/data-squad-select=/g)||[]).length,t.players.length);
+assert.match(ctx.__frame.squad(career,league,t,plan),/class="card-art fe-card"/);
 assert.match(ctx.__frame.tactics(career,t),/fe-card-mini/);assert.match(ctx.__frame.tactics(career,t),/class="card-art fe-card"/);
 assert.equal((ctx.__frame.stars(t).match(/class="card-art fe-card"/g)||[]).length,3);
 assert.match(ctx.__frame.detail(career,league,t,p,plan),/class="card-art fe-card"/);

@@ -6,7 +6,7 @@ const listeners=new Map(),node={innerHTML:"",dataset:{},style:{setProperty(){}},
 let scrolls=0;
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(id){return id==="squad-player-dialog"?dialog:node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){scrolls++}});ctx.window=ctx;
-for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","growth"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const file of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(file),ctx);
 const league=ctx.FIFOSCore.world([require("../data/england-division-1.json")])[0],team=league.teams[0],coach=ctx.FORZACoaches.profiles[0],career={...ctx.FIFOSCore.createCareer(coach.nameKo,league,team.id,"hub-test"),managerProfileId:coach.id},players=ctx.FIFOSPlayerPacks.validate(require("../data/special-players.json"));
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__hub={setup(s,l,p){state.page="dashboard";state.career=s;state.tab="overview";leagues=[l,...["GER","FRA","ITA","ESP"].map(code=>({id:code+"1",ready:false,teams:[{id:code+"-A",nameKo:code+" A"},{id:code+"-B",nameKo:code+" B"}]}))];packPlayers=p;core.write(localStorage,s);render();},rerender:()=>render(),dirty(){state.lineupDirty=true;render();},clean(){state.lineupDirty=false;render();},career(){return state.career},round(s){state.career=s;state.tab="overview";render();}};',ctx);
@@ -19,7 +19,7 @@ assert.equal(node.dataset.screenEnter,"true");const old=scrolls;ctx.__hub.rerend
 const id=team.players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id))[0].id;
 click({player:id});assert.equal(dialog.open,true);assert.match(dialog.innerHTML,/선수 상세정보/);
 ctx.__hub.dirty();assert.match(node.innerHTML,/전술과 선발 명단을 저장한 후/);assert.match(node.innerHTML,/전술 저장하기/);ctx.__hub.clean();
-click({tab:"squad"});assert.match(node.innerHTML,/전술 · 선발 명단/);assert.match(node.innerHTML,/squad-player-card/);assert.equal(node.dataset.screenEnter,"true");assert.ok(scrolls>old);
+click({tab:"squad"});assert.match(node.innerHTML,/전술 · 선발 명단/);assert.match(node.innerHTML,/data-squad-select=/);assert.equal(node.dataset.screenEnter,"true");assert.ok(scrolls>old);
 click({squadFilter:"GK"});assert.equal(node.dataset.screenEnter,"false");assert.match(node.innerHTML,/명 표시/);
 click({tab:"lineup"});assert.match(node.innerHTML,/전술 및 선발 명단/);assert.match(node.innerHTML,/data-motion-text="title"/);
 click({tab:"match"});assert.match(node.innerHTML,/경기 준비/);assert.match(node.innerHTML,/리그 순위/);
@@ -34,10 +34,11 @@ click({tab:"club"});assert.match(node.innerHTML,/구단 역사/);assert.match(no
 click({tab:"packs"});assert.match(node.innerHTML,/data-pack-open/);assert.doesNotMatch(node.innerHTML,/class="pack-collection-grid"/);
 click({packOpen:"standard"});click({packSkip:"1"});click({packClose:"1"});const got=ctx.__hub.career().specialPacks.owned[0];assert.ok(got);
 click({tab:"cards"});assert.match(node.innerHTML,/class="pack-collection-grid"/);assert.doesNotMatch(node.innerHTML,/data-pack-open=/);
-click({packPlayer:got});click({packRegister:got});assert.equal(ctx.__hub.career().recruits.length,1);click({packClose:"1"});
 click({tab:"upgrade"});assert.match(node.innerHTML,/강화 단계 및 성공 확률/);assert.match(node.innerHTML,/100%/);assert.match(node.innerHTML,/10%/);click({upgradePlayer:id});click({upgradeAttempt:id});assert.match(node.innerHTML,/강화 진행 중/);assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).balance,900);click({upgradeAttempt:id});assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).history.length,1);click({upgradeSkip:"1"});assert.match(node.innerHTML,/강화 성공/);click({upgradeClose:"1"});assert.ok(node.innerHTML.includes("강화 +1"));
 click({tab:"squad"});click({player:id});assert.ok(dialog.innerHTML.includes("강화 +1"));click({upgradeGo:id});assert.match(node.innerHTML,/강화 비용/);click({upgradeFilter:"cards"});assert.match(node.innerHTML,/획득 카드/);click({upgradePlayer:got});click({upgradeAttempt:got});click({upgradeSkip:"1"});click({upgradeClose:"1"});click({tab:"cards"});assert.ok(node.innerHTML.includes("강화 +1"));
-click({tab:"training"});assert.match(node.innerHTML,/훈련 시스템은 아직 준비 중/);assert.match(node.innerHTML,/선수 컨디션/);assert.match(node.innerHTML,/선수단 평균 체력/);click({player:id});assert.match(dialog.innerHTML,/선수 상세정보/);
+click({tab:"training"});assert.match(node.innerHTML,/성장/);assert.match(node.innerHTML,/선수 컨디션/);assert.match(node.innerHTML,/선수단 평균 체력/);click({player:id});assert.match(dialog.innerHTML,/선수 상세정보/);
+click({tab:"cards"});click({packPlayer:got});click({packRegister:got});click({packRegisterConfirm:got});assert.equal(ctx.__hub.career().recruits.length,1);click({packClose:"1"});
+click({tab:"upgrade"});click({upgradeFilter:"cards"});assert.ok(!node.innerHTML.includes("data-upgrade-attempt="));
 click({tab:"overview"});assert.match(node.innerHTML,/첫 경기입니다/);
 const next=ctx.FIFOSMatch.advanceRound(ctx.__hub.career(),league,"balanced");ctx.__hub.round(next);assert.match(node.innerHTML,/다음 경기를 준비할 시간입니다/);assert.match(node.innerHTML,/직전 경기/);assert.match(node.innerHTML,/hub-result-row/);
 assert.match(read("game/career-ui.css"),/repeat\(8,minmax\(0,1fr\)\)/);assert.match(read("game/career-ui.css"),/prefers-reduced-motion:reduce/);
