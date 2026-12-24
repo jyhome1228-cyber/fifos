@@ -30,12 +30,21 @@ html[data-forza-reduce-motion="true"] :is(.broadcast-phase-scene,.broadcast-phas
 /* Live pitch announcements: no full-screen card, no pause for goals. */
 #game-app .broadcast-pitch-wrap #broadcast-phase-scene{position:absolute;inset:0;pointer-events:none;z-index:5}
 #game-app .broadcast-pitch-wrap #broadcast-goal-flash{position:absolute;inset:0;pointer-events:none;z-index:4}
-#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash){position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:10% 12px 0;background:transparent;border:0;box-shadow:none;color:#fff;text-align:center;pointer-events:none;text-shadow:0 2px 8px #05111bcc,0 0 22px #05111b88}
+#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash,.pitch-end-alert){position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:10% 12px 0;background:transparent;border:0;box-shadow:none;color:#fff;text-align:center;pointer-events:none;text-shadow:0 2px 8px #05111bcc,0 0 22px #05111b88}
 #game-app .broadcast-pitch-wrap .pitch-goal-flash{padding-top:23%;animation:forza-pitch-goal 1.6s cubic-bezier(.2,.75,.35,1) both}
 #game-app .broadcast-pitch-wrap .pitch-kickoff-alert{animation:forza-pitch-kick .3s ease-out both}
-#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash)>strong{display:block;font-size:clamp(32px,5.5vw,92px);letter-spacing:-.035em;font-weight:700;line-height:.95;color:#fff}
-#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-period,.pitch-goal-flash>span){font-size:clamp(12px,1.2vw,19px);font-weight:700;color:#fff;line-height:1.3;background:transparent;border:0;padding:0}
+#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash,.pitch-end-alert)>strong{display:block;font-size:clamp(32px,5.5vw,92px);letter-spacing:-.035em;font-weight:700;line-height:.95;color:#fff}
+#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-period,.pitch-goal-flash>span,.pitch-end-alert>span){font-size:clamp(12px,1.2vw,19px);font-weight:700;color:#fff;line-height:1.3;background:transparent;border:0;padding:0}
 @keyframes forza-pitch-kick{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes forza-pitch-goal{0%{opacity:0;transform:scale(.93)}10%,77%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.025)}}
-@media(prefers-reduced-motion:reduce){#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash){animation:none}}
-html[data-forza-reduce-motion="true"] #game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash){animation:none}
+@media(prefers-reduced-motion:reduce){#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash,.pitch-end-alert){animation:none}}
+html[data-forza-reduce-motion="true"] #game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash,.pitch-end-alert){animation:none}
+
+/* The same typographic language for the two end-of-play transitions.
+   Do not replace the canvas or the final result and reward screens. */
+#game-app .broadcast-pitch-wrap .pitch-end-alert{padding-top:16%;justify-content:flex-start;animation:forza-pitch-kick .3s ease-out both;gap:clamp(5px,1vw,12px)}
+#game-app .broadcast-pitch-wrap .pitch-end-score{font-size:clamp(25px,3.2vw,54px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#fff}
+#game-app .broadcast-pitch-wrap .pitch-end-next{font-size:clamp(11px,1.05vw,15px);font-weight:600}
+#game-app .broadcast-pitch-wrap .pitch-end-outcome{font-size:clamp(14px,1.5vw,22px)}
+@media(prefers-reduced-motion:reduce){#game-app .broadcast-pitch-wrap .pitch-end-alert{animation:none}}
+html[data-forza-reduce-motion="true"] #game-app .broadcast-pitch-wrap .pitch-end-alert{animation:none}
