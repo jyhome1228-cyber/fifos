@@ -155,12 +155,12 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 0,
-      "playersRegistered": 0,
+      "clubsWithPlayers": 1,
+      "playersRegistered": 27,
       "portraitSheets": 0
     },
     "crestProgress": {
-      "clubsWithCrests": 0,
+      "clubsWithCrests": 1,
       "plannedClubs": 18
     }
   },
@@ -216,15 +216,660 @@
       },
       "crestPlan": {
         "motifKo": "별과 센강의 물결",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "FRA1-A-01",
+          "name": "Mathis Delaroche",
+          "nameKo": "마티스 들라로슈",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 27,
+          "shirtNumber": 1,
+          "overall": 87,
+          "stats": {
+            "diving": 87,
+            "handling": 86,
+            "kicking": 85,
+            "reflexes": 88,
+            "positioning": 89
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-02",
+          "name": "Noé Valmont",
+          "nameKo": "노에 발몽",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 25,
+          "shirtNumber": 4,
+          "overall": 85,
+          "stats": {
+            "pace": 77,
+            "shooting": 55,
+            "passing": 79,
+            "dribbling": 76,
+            "defending": 89,
+            "physical": 92
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-03",
+          "name": "Idriss N'Diaro",
+          "nameKo": "이드리스 은디아로",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 5,
+          "overall": 86,
+          "stats": {
+            "pace": 76,
+            "shooting": 59,
+            "passing": 78,
+            "dribbling": 75,
+            "defending": 93,
+            "physical": 91
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-04",
+          "name": "Clément Vaurin",
+          "nameKo": "클레망 보랭",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 3,
+          "overall": 83,
+          "stats": {
+            "pace": 92,
+            "shooting": 63,
+            "passing": 86,
+            "dribbling": 81,
+            "defending": 79,
+            "physical": 82
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-05",
+          "name": "Yacine Belhadi",
+          "nameKo": "야신 벨하디",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 28,
+          "shirtNumber": 6,
+          "overall": 85,
+          "stats": {
+            "pace": 79,
+            "shooting": 70,
+            "passing": 86,
+            "dribbling": 80,
+            "defending": 89,
+            "physical": 89
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-06",
+          "name": "Étienne Marceau",
+          "nameKo": "에티엔 마르소",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 26,
+          "shirtNumber": 8,
+          "overall": 89,
+          "stats": {
+            "pace": 83,
+            "shooting": 84,
+            "passing": 97,
+            "dribbling": 91,
+            "defending": 82,
+            "physical": 83
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-07",
+          "name": "Rafael Montevaz",
+          "nameKo": "라파엘 몬테바스",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 24,
+          "shirtNumber": 7,
+          "overall": 87,
+          "stats": {
+            "pace": 87,
+            "shooting": 86,
+            "passing": 83,
+            "dribbling": 96,
+            "defending": 56,
+            "physical": 76
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-08",
+          "name": "Léo Saint-Clair",
+          "nameKo": "레오 생클레르",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 25,
+          "shirtNumber": 9,
+          "overall": 90,
+          "stats": {
+            "pace": 92,
+            "shooting": 93,
+            "passing": 76,
+            "dribbling": 91,
+            "defending": 57,
+            "physical": 91
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-09",
+          "name": "Amine Kersal",
+          "nameKo": "아민 케르살",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM",
+            "RW"
+          ],
+          "age": 23,
+          "shirtNumber": 11,
+          "overall": 88,
+          "stats": {
+            "pace": 91,
+            "shooting": 88,
+            "passing": 86,
+            "dribbling": 92,
+            "defending": 58,
+            "physical": 77
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-10",
+          "name": "Hugo Rivel",
+          "nameKo": "위고 리벨",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 21,
+          "shirtNumber": 13,
+          "overall": 78,
+          "stats": {
+            "diving": 80,
+            "handling": 79,
+            "kicking": 73,
+            "reflexes": 79,
+            "positioning": 77
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-11",
+          "name": "Bastien Dorval",
+          "nameKo": "바스티앵 도르발",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 28,
+          "shirtNumber": 2,
+          "overall": 85,
+          "stats": {
+            "pace": 89,
+            "shooting": 67,
+            "passing": 88,
+            "dribbling": 85,
+            "defending": 86,
+            "physical": 81
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-12",
+          "name": "Moussa Dialeko",
+          "nameKo": "무사 디알레코",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 22,
+          "shirtNumber": 15,
+          "overall": 81,
+          "stats": {
+            "pace": 73,
+            "shooting": 51,
+            "passing": 75,
+            "dribbling": 72,
+            "defending": 85,
+            "physical": 88
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-13",
+          "name": "Nolan Cresson",
+          "nameKo": "놀란 크레송",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 20,
+          "shirtNumber": 16,
+          "overall": 79,
+          "stats": {
+            "pace": 85,
+            "shooting": 61,
+            "passing": 79,
+            "dribbling": 79,
+            "defending": 80,
+            "physical": 75
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-14",
+          "name": "Julian Vernier",
+          "nameKo": "줄리앙 베르니에",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 27,
+          "shirtNumber": 14,
+          "overall": 86,
+          "stats": {
+            "pace": 84,
+            "shooting": 80,
+            "passing": 93,
+            "dribbling": 87,
+            "defending": 78,
+            "physical": 84
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-15",
+          "name": "Sami El Aroun",
+          "nameKo": "사미 엘 아룬",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "ST"
+          ],
+          "age": 23,
+          "shirtNumber": 10,
+          "overall": 84,
+          "stats": {
+            "pace": 86,
+            "shooting": 88,
+            "passing": 89,
+            "dribbling": 80,
+            "defending": 54,
+            "physical": 69
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-16",
+          "name": "Kylian Bressac",
+          "nameKo": "킬리앙 브레삭",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RM",
+          "secondaryPositions": [
+            "RW",
+            "CM"
+          ],
+          "age": 20,
+          "shirtNumber": 17,
+          "overall": 79,
+          "stats": {
+            "pace": 80,
+            "shooting": 74,
+            "passing": 86,
+            "dribbling": 81,
+            "defending": 60,
+            "physical": 70
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-17",
+          "name": "Elias Fofarel",
+          "nameKo": "엘리아스 포파렐",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 22,
+          "shirtNumber": 18,
+          "overall": 83,
+          "stats": {
+            "pace": 87,
+            "shooting": 83,
+            "passing": 71,
+            "dribbling": 86,
+            "defending": 47,
+            "physical": 86
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-18",
+          "name": "Thiago Luzaro",
+          "nameKo": "티아고 루자로",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LM",
+          "secondaryPositions": [
+            "LW",
+            "CM"
+          ],
+          "age": 24,
+          "shirtNumber": 19,
+          "overall": 82,
+          "stats": {
+            "pace": 85,
+            "shooting": 78,
+            "passing": 85,
+            "dribbling": 85,
+            "defending": 64,
+            "physical": 74
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-19",
+          "name": "Rémi Lestang",
+          "nameKo": "레미 레스탕",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 19,
+          "shirtNumber": 12,
+          "overall": 73,
+          "stats": {
+            "diving": 77,
+            "handling": 71,
+            "kicking": 70,
+            "reflexes": 73,
+            "positioning": 74
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-20",
+          "name": "Ousmane Tandia",
+          "nameKo": "우스만 탄디아",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 24,
+          "shirtNumber": 20,
+          "overall": 81,
+          "stats": {
+            "pace": 72,
+            "shooting": 55,
+            "passing": 74,
+            "dribbling": 71,
+            "defending": 86,
+            "physical": 87
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-21",
+          "name": "Maxence Courtil",
+          "nameKo": "막상스 쿠르틸",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 21,
+          "shirtNumber": 21,
+          "overall": 78,
+          "stats": {
+            "pace": 82,
+            "shooting": 60,
+            "passing": 81,
+            "dribbling": 78,
+            "defending": 79,
+            "physical": 74
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-22",
+          "name": "Ilyès Messahel",
+          "nameKo": "일리에스 메사헬",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 22,
+          "overall": 80,
+          "stats": {
+            "pace": 88,
+            "shooting": 59,
+            "passing": 82,
+            "dribbling": 82,
+            "defending": 76,
+            "physical": 78
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-23",
+          "name": "Axel Duroisel",
+          "nameKo": "악셀 뒤루아젤",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 22,
+          "shirtNumber": 23,
+          "overall": 81,
+          "stats": {
+            "pace": 74,
+            "shooting": 65,
+            "passing": 80,
+            "dribbling": 75,
+            "defending": 89,
+            "physical": 84
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-24",
+          "name": "Gabriel Nivelle",
+          "nameKo": "가브리엘 니벨",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 25,
+          "shirtNumber": 24,
+          "overall": 83,
+          "stats": {
+            "pace": 81,
+            "shooting": 77,
+            "passing": 90,
+            "dribbling": 84,
+            "defending": 75,
+            "physical": 81
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-25",
+          "name": "Nassim Auvray",
+          "nameKo": "나심 오브레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 19,
+          "shirtNumber": 25,
+          "overall": 77,
+          "stats": {
+            "pace": 79,
+            "shooting": 81,
+            "passing": 82,
+            "dribbling": 73,
+            "defending": 47,
+            "physical": 62
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-26",
+          "name": "Jonas Velden",
+          "nameKo": "요나스 벨덴",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM",
+            "LW"
+          ],
+          "age": 21,
+          "shirtNumber": 26,
+          "overall": 80,
+          "stats": {
+            "pace": 81,
+            "shooting": 84,
+            "passing": 70,
+            "dribbling": 80,
+            "defending": 46,
+            "physical": 80
+          },
+          "portraitStatus": "PLANNED"
+        },
+        {
+          "id": "FRA1-A-27",
+          "name": "Ismaël Soryan",
+          "nameKo": "이스마엘 소리안",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 20,
+          "shirtNumber": 27,
+          "overall": 79,
+          "stats": {
+            "pace": 79,
+            "shooting": 78,
+            "passing": 75,
+            "dribbling": 88,
+            "defending": 48,
+            "physical": 68
+          },
+          "portraitStatus": "PLANNED"
+        }
+      ],
+      "startingXI": [
+        "FRA1-A-01",
+        "FRA1-A-04",
+        "FRA1-A-02",
+        "FRA1-A-03",
+        "FRA1-A-11",
+        "FRA1-A-05",
+        "FRA1-A-06",
+        "FRA1-A-14",
+        "FRA1-A-09",
+        "FRA1-A-08",
+        "FRA1-A-07"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "TITLE_CONTENDER",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "ROSTER_REGISTERED_PORTRAITS_PENDING",
       "rivalries": [
         {
           "rivalryId": "FRA1-RIV-FRA1-A-FRA1-N",
@@ -246,7 +891,30 @@
           "opponentTeamId": "FRA2-F",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "strength": {
+        "rating": 85.1,
+        "startingXI": 86.5,
+        "bench": 79.9,
+        "attack": 88.3,
+        "midfield": 86.7,
+        "defence": 84.8,
+        "goalkeeper": 87,
+        "tier": "TITLE_CONTENDER",
+        "rank": 1,
+        "rankStatus": "PROVISIONAL"
+      },
+      "crest": {
+        "shape": "SHIELD",
+        "motif": "Star and Seine river waves",
+        "motifKo": "별과 센강의 물결",
+        "primaryColor": "#233C69",
+        "primaryPath": "public/assets/crests/FRA1-A.svg",
+        "reversePath": "public/assets/crests/FRA1-A-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "FRA1-B",
