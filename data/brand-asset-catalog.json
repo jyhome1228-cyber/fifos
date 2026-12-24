@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "designStatus": "archived-master; individual asset exports pending",
+  "designStatus": "archived-master; 12 individual league vector exports complete; cup and sponsor exports pending",
   "brand": "FORZA ELEVEN",
   "archivedOn": "2026-12-24",
   "source": {
@@ -28,7 +28,12 @@
       "nameKo": "잉글랜드 1부 리그",
       "artboard": 2,
       "motif": "griffin",
-      "color": "purple"
+      "color": "purple",
+      "assetPath": "public/assets/brand/leagues/ENG1.svg",
+      "viewBoxSize": {
+        "width": 279,
+        "height": 98
+      }
     },
     {
       "id": "ENG2",
@@ -36,7 +41,12 @@
       "nameKo": "잉글랜드 2부 리그",
       "artboard": 2,
       "motif": "falcon",
-      "color": "burgundy"
+      "color": "burgundy",
+      "assetPath": "public/assets/brand/leagues/ENG2.svg",
+      "viewBoxSize": {
+        "width": 294,
+        "height": 107
+      }
     },
     {
       "id": "ENG3",
@@ -44,7 +54,12 @@
       "nameKo": "크라운 리그 원",
       "artboard": 2,
       "motif": "hound",
-      "color": "blue"
+      "color": "blue",
+      "assetPath": "public/assets/brand/leagues/ENG3.svg",
+      "viewBoxSize": {
+        "width": 284,
+        "height": 81
+      }
     },
     {
       "id": "ENG4",
@@ -52,7 +67,12 @@
       "nameKo": "크라운 리그 투",
       "artboard": 2,
       "motif": "boar",
-      "color": "navy"
+      "color": "navy",
+      "assetPath": "public/assets/brand/leagues/ENG4.svg",
+      "viewBoxSize": {
+        "width": 296,
+        "height": 94
+      }
     },
     {
       "id": "FRA1",
@@ -60,7 +80,12 @@
       "nameKo": "리그 루아얄",
       "artboard": 3,
       "motif": "rooster",
-      "color": "navy"
+      "color": "navy",
+      "assetPath": "public/assets/brand/leagues/FRA1.svg",
+      "viewBoxSize": {
+        "width": 258,
+        "height": 127
+      }
     },
     {
       "id": "FRA2",
@@ -68,7 +93,12 @@
       "nameKo": "리그 루아얄 2",
       "artboard": 3,
       "motif": "fleur-de-lis",
-      "color": "red"
+      "color": "red",
+      "assetPath": "public/assets/brand/leagues/FRA2.svg",
+      "viewBoxSize": {
+        "width": 289,
+        "height": 118
+      }
     },
     {
       "id": "ESP1",
@@ -76,7 +106,12 @@
       "nameKo": "리가 레알",
       "artboard": 4,
       "motif": "bull",
-      "color": "red"
+      "color": "red",
+      "assetPath": "public/assets/brand/leagues/ESP1.svg",
+      "viewBoxSize": {
+        "width": 281,
+        "height": 133
+      }
     },
     {
       "id": "ESP2",
@@ -84,7 +119,12 @@
       "nameKo": "리가 레알 2",
       "artboard": 4,
       "motif": "Iberian lynx",
-      "color": "gold"
+      "color": "gold",
+      "assetPath": "public/assets/brand/leagues/ESP2.svg",
+      "viewBoxSize": {
+        "width": 274,
+        "height": 152
+      }
     },
     {
       "id": "ITA1",
@@ -92,7 +132,12 @@
       "nameKo": "세리에 프리마",
       "artboard": 5,
       "motif": "wolf",
-      "color": "blue"
+      "color": "blue",
+      "assetPath": "public/assets/brand/leagues/ITA1.svg",
+      "viewBoxSize": {
+        "width": 286,
+        "height": 142
+      }
     },
     {
       "id": "ITA2",
@@ -100,7 +145,12 @@
       "nameKo": "세리에 세콘다",
       "artboard": 5,
       "motif": "laurel",
-      "color": "green"
+      "color": "green",
+      "assetPath": "public/assets/brand/leagues/ITA2.svg",
+      "viewBoxSize": {
+        "width": 323,
+        "height": 130
+      }
     },
     {
       "id": "GER1",
@@ -108,7 +158,12 @@
       "nameKo": "마이스터리가",
       "artboard": 6,
       "motif": "eagle",
-      "color": "black"
+      "color": "black",
+      "assetPath": "public/assets/brand/leagues/GER1.svg",
+      "viewBoxSize": {
+        "width": 287,
+        "height": 93
+      }
     },
     {
       "id": "GER2",
@@ -116,7 +171,12 @@
       "nameKo": "마이스터리가 2",
       "artboard": 6,
       "motif": "ram",
-      "color": "red"
+      "color": "red",
+      "assetPath": "public/assets/brand/leagues/GER2.svg",
+      "viewBoxSize": {
+        "width": 289,
+        "height": 99
+      }
     }
   ],
   "cups": [
