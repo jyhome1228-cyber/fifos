@@ -84,3 +84,11 @@
 @media(max-width:760px){.database-page .site-header{gap:0}.database-page #club-grid{gap:8px}.database-page .crest-stage{height:132px}.database-page .crest-stage img{width:94px;height:94px}.database-page .crest-stage .crest-placeholder{width:88px;height:88px}.database-page .club-body{padding:11px;min-height:104px}}
 @media(max-width:620px){.database-page #club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.database-page .club-name{font-size:13px}.database-page .club-ko{font-size:11px}.database-page .club-power{flex-direction:column;align-items:flex-end;gap:2px}.database-page .club-power b{font-size:15px}.database-page .club-bottom{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.database-page .club-card,.database-page .crest-stage img{transition:none}.database-page .club-card:hover .crest-stage img{transform:none}}
+
+/* Shared physical profile on the database player detail dialog. */
+.player-profile-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--line);background:var(--line);margin:11px 0 3px;width:min(100%,420px)}
+.player-profile-facts>div{background:#fff;padding:8px 10px;min-width:0}
+.player-profile-facts dt{color:var(--muted);font-size:11px;line-height:1.4;margin-bottom:4px}
+.player-profile-facts dd{font-size:13px;font-weight:750;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.player-detail-top>div:last-child{min-width:0;flex:1}
+@media(max-width:560px){.player-profile-facts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}.player-profile-facts>div{padding:6px 7px}.player-profile-facts>div:last-child{grid-column:1/-1}.player-profile-facts dd{font-size:12px}}
