@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 630,
-      "portraitSheets": 70
+      "playersRegistered": 639,
+      "portraitSheets": 71
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -24692,7 +24692,7 @@
       "kitPlan": {
         "primaryColor": "#8A333B",
         "secondaryColor": "#DC9C32",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -25359,6 +25359,360 @@
             "sheetHeight": 1254
           },
           "nameKo": "스베레 룬드비크"
+        },
+        {
+          "id": "ENG2-W-19",
+          "name": "Mads Ravnshøj",
+          "nameKo": "마스 라운쇠이",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 12,
+          "overall": 64,
+          "stats": {
+            "diving": 64,
+            "handling": 65,
+            "kicking": 59,
+            "reflexes": 67,
+            "positioning": 63
+          },
+          "nationality": "Denmark"
+        },
+        {
+          "id": "ENG2-W-20",
+          "name": "Mamadou Saliou Ndao",
+          "nameKo": "마마두 살리우 은다오",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 65,
+          "stats": {
+            "pace": 60,
+            "shooting": 41,
+            "passing": 58,
+            "dribbling": 53,
+            "defending": 68,
+            "physical": 71
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG2-W-21",
+          "name": "Elliot Bywater",
+          "nameKo": "엘리엇 바이워터",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 66,
+          "stats": {
+            "pace": 74,
+            "shooting": 45,
+            "passing": 63,
+            "dribbling": 65,
+            "defending": 66,
+            "physical": 65
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-W-22",
+          "name": "Yassine El Mansouri",
+          "nameKo": "야신 엘 만수리",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 22,
+          "overall": 65,
+          "stats": {
+            "pace": 71,
+            "shooting": 46,
+            "passing": 63,
+            "dribbling": 66,
+            "defending": 66,
+            "physical": 63
+          },
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG2-W-23",
+          "name": "Tobias Hohenfeld",
+          "nameKo": "토비아스 호엔펠트",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 28,
+          "shirtNumber": 23,
+          "overall": 66,
+          "stats": {
+            "pace": 61,
+            "shooting": 49,
+            "passing": 67,
+            "dribbling": 60,
+            "defending": 69,
+            "physical": 70
+          },
+          "nationality": "Germany"
+        },
+        {
+          "id": "ENG2-W-24",
+          "name": "Matías Riquelme Soto",
+          "nameKo": "마티아스 리켈메 소토",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 24,
+          "shirtNumber": 24,
+          "overall": 67,
+          "stats": {
+            "pace": 67,
+            "shooting": 62,
+            "passing": 71,
+            "dribbling": 69,
+            "defending": 61,
+            "physical": 65
+          },
+          "nationality": "Chile"
+        },
+        {
+          "id": "ENG2-W-25",
+          "name": "Luka Vukelić",
+          "nameKo": "루카 부켈리치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 21,
+          "shirtNumber": 25,
+          "overall": 67,
+          "stats": {
+            "pace": 69,
+            "shooting": 66,
+            "passing": 69,
+            "dribbling": 71,
+            "defending": 35,
+            "physical": 50
+          },
+          "nationality": "Croatia"
+        },
+        {
+          "id": "ENG2-W-26",
+          "name": "Dwayne Ashburton",
+          "nameKo": "드웨인 애슈버턴",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 68,
+          "stats": {
+            "pace": 74,
+            "shooting": 70,
+            "passing": 53,
+            "dribbling": 68,
+            "defending": 34,
+            "physical": 70
+          },
+          "nationality": "Jamaica"
+        },
+        {
+          "id": "ENG2-W-27",
+          "name": "Iker Santaclara",
+          "nameKo": "이케르 산타클라라",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/W-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "219bec4fc7ea"
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 23,
+          "shirtNumber": 27,
+          "overall": 67,
+          "stats": {
+            "pace": 75,
+            "shooting": 64,
+            "passing": 63,
+            "dribbling": 70,
+            "defending": 37,
+            "physical": 56
+          },
+          "nationality": "Spain"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -25384,9 +25738,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 69.3,
+        "rating": 69.6,
         "startingXI": 70.8,
-        "bench": 63.3,
+        "bench": 64.9,
         "attack": 71,
         "midfield": 70.7,
         "defence": 70.5,
@@ -25407,6 +25761,13 @@
           "height": 1254,
           "bytes": 373758,
           "sha256": "e562ddf80f417f40650427cafe2187d7b98e42062043618f1374d90f67a36212"
+        },
+        {
+          "path": "public/assets/players/eng2/W-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 304340,
+          "sha256": "219bec4fc7ea45b82ad1aeef4c65c5bd89c1953b889a6089b5517a26d6da801b"
         }
       ],
       "crest": {
