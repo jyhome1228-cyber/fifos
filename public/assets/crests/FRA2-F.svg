@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Vallée de l'Yonne Auxerre">
+<title>Vallée de l'Yonne Auxerre</title><desc>Original monochrome round crest with the Yonne river meander and hills.</desc>
+<g fill="#356AB0">
+<circle cx="200" cy="200" r="181" fill="none" stroke="#356AB0" stroke-width="10"/>
+<circle cx="200" cy="200" r="162" fill="none" stroke="#356AB0" stroke-width="3"/>
+<text x="200" y="85" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="1">VALLÉE DE L'YONNE</text>
+<path d="M82 199q47-92 105-64t132 64h-59q-36-48-70-47t-70 47Z"/>
+<path d="M127 203q79-68 151 0h-151Z"/>
+<path d="M83 223h234v9H83Z M112 239q71 0 88 21t86 1l-7 13q-65 21-97-4t-62-19Z M128 279q44 2 72 20t72-3l-8 10q-39 20-70 6t-58-21Z"/>
+<text x="200" y="334" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="3">AUXERRE</text>
+<text x="200" y="354" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2">1908</text>
+</g></svg>
