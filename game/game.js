@@ -12,8 +12,8 @@ function logo(t,cls="club-mark"){
  const matchNight=["broadcast-team-crest","ft-team-crest","player-event-crest"].includes(cls),night=matchNight||["hub-match-crest","draft-appointment-crest","appointment-handoff-crest","select-club-bigcrest","draft-reveal-crest","resume-mark","squad-header-crest","tac-header-crest","pm-crest","broadcast-crest","broadcast-art-crest","ft-crest","replay-crest","cup-night-mark"].includes(cls);
  const safe=p=>typeof p==="string"&&/^public\/assets\/[a-z0-9_./-]+$/i.test(p)&&!p.includes(".."),reverse=night&&safe(t?.crest?.reversePath)?t.crest.reversePath:null,p=reverse||t?.crest?.primaryPath;
  // Use the authored white crest in dark match UI; never paint a white tile behind it.
- const fallback=matchNight&&!reverse&&safe(p)?(/\.svg$/i.test(p)?" crest-primary-fallback":" crest-raster-fallback"):"";
- return safe(p)?'<img class="'+cls+fallback+'" src="'+esc(new URL(p,base).href)+'" alt="">':'<span class="'+cls+' club-initial">'+esc(t?.shortName||"FC")+'</span>';
+ const fallback=night&&!reverse&&safe(p)?(/\.svg$/i.test(p)?" crest-primary-fallback":" crest-raster-fallback"):"";
+ return safe(p)?'<img class="'+cls+(night?" crest-on-dark":"")+fallback+'" src="'+esc(new URL(p,base).href)+'" alt="">':'<span class="'+cls+' club-initial">'+esc(t?.shortName||"FC")+'</span>';
 }
 const coaches=window.FORZACoaches;
 function coachAvatar(id,cls="coach-avatar"){const p=coaches.byId(id);if(!p)return "";const url=new URL("public/assets/coaches/coach-set-"+String(p.sheet).padStart(2,"0")+".webp",base).href;return '<span aria-hidden="true" class="'+cls+'" style="background-image:url(\''+esc(url)+'\');background-position:'+((p.position%3)*50)+'% '+(Math.floor(p.position/3)*50)+'%"></span>';}
@@ -76,20 +76,31 @@ function saveList(){
  el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">'+saves.length+'개의 저장된 커리어</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">저장된 커리어</h1></header><div class="save-list welcome-save-list">'+list+'</div>'+(state.error?'<p class="error" role="alert">'+esc(state.error)+'</p>':'')+'<div class="welcome-save-footer">'+button("돌아가기","launch","button secondary")+'</div>',"saves");
 }
 
-function clubColor(t){const colors=[t?.crest?.primaryColor,t?.primaryColor];for(const c of colors){if(!/^#[0-9a-f]{6}$/i.test(c||""))continue;const rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),lin=rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);if(lin[0]*.2126+lin[1]*.7152+lin[2]*.0722<.80)return c;}return "#172A45";}
+function colorLuminance(c){
+ const n=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ return n[0]*.2126+n[1]*.7152+n[2]*.0722;
+}
 function brandColor(v){return /^#[0-9a-f]{6}$/i.test(v||"")?v:null;}
+function clubColor(t){
+ // White/cream crests use the registered second club colour for UI contrast.
+ const options=[t?.crest?.primaryColor,t?.primaryColor,t?.secondaryColor,t?.crest?.reverseColor];
+ return options.find(c=>brandColor(c)&&colorLuminance(c)<.80)|| (t?"#363636":"#172A45");
+}
+function readableClubColor(raw){
+ let ui=[1,3,5].map(i=>parseInt(raw.slice(i,i+2),16));
+ const hex=()=>"#"+ui.map(n=>n.toString(16).padStart(2,"0")).join("");
+ // White text on a button and dark accent text on a tinted near-white surface.
+ while(colorLuminance(hex())>.145)ui=ui.map(n=>Math.floor(n*.92));
+ return hex();
+}
 function clubTint(t){
  const color=clubColor(t),kit=brandColor(t?.primaryColor),reverse=brandColor(t?.crest?.reverseColor),accent=kit&&kit.toLowerCase()!==color.toLowerCase()?kit:reverse||color;
- return 'style="--club-color:'+color+';--club-accent:'+accent+'"';
+ return 'style="--club-color:'+color+';--club-ui:'+readableClubColor(color)+';--club-accent:'+accent+'"';
 }
 function applyClubTheme(){
  const t=state.page==="wizard"&&state.step>=4?byClub(state.club):["dashboard","live","prematch"].includes(state.page)?byClub(state.career?.clubId):null;
  const raw=t?clubColor(t):state.page==="wizard"&&state.step===2&&state.country?LEAGUE_COLORS[state.country+"1"]||"#172A45":state.page==="wizard"&&state.step===3&&state.league?LEAGUE_COLORS[state.league]||"#172A45":"#172A45";
- const rgb=[1,3,5].map(i=>parseInt(raw.slice(i,i+2),16));
- const luminance=v=>v.map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
- let ui=rgb.slice();while(luminance(ui)>.176)ui=ui.map(n=>Math.floor(n*.92));
- const safe="#"+ui.map(n=>n.toString(16).padStart(2,"0")).join("");
- el.style.setProperty("--theme-brand",raw);el.style.setProperty("--theme-ui",safe);
+ el.style.setProperty("--theme-brand",raw);el.style.setProperty("--theme-ui",readableClubColor(raw));
  el.dataset.clubTheme=t?"true":"false";
 }
 function crestFamily(t){const s=String(t?.crest?.shape||"");return /ROUND|OVAL|CIRCULAR|SEAL|GEAR/.test(s)?"round":/ANGULAR|OCTAGON|HEXAGON|PENNANT|CUT_CORNER/.test(s)?"angular":"shield";}

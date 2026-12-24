@@ -69,3 +69,68 @@ body.game #game-app[data-club-theme="true"] .upgrade-layout .dash-card.upgrade-p
 #game-app[data-club-theme="true"] .five-tools button:enabled:is(:hover,[aria-pressed=true],:focus-visible){background:var(--theme-ui);border-color:var(--theme-ui);color:#fff;box-shadow:inset 0 -3px var(--theme-highlight)}
 #game-app[data-club-theme="true"] .europe-status{background:var(--theme-soft);color:var(--theme-ui)}
 #game-app[data-club-theme="true"] .home-pitch button:hover b,#game-app[data-club-theme="true"] .home-pitch button:focus-visible b{background:var(--theme-highlight)}
+
+/* Theme audit: shared controls and all remaining presentation stages.
+   A crest's own identity, kit colour, rarity and status colours stay independent. */
+#game-app[data-club-theme="true"]{
+ --theme-ink:var(--frame-base);
+ --theme-panel:linear-gradient(112deg,var(--theme-deep),var(--theme-stage));
+ --theme-wash:color-mix(in srgb,var(--theme-brand) 9%,white);
+ --theme-light-text:#fff;
+}
+#game-app[data-club-theme="true"] .career-shell :is(.squad-header,.tac-header,.pack-head),
+#game-app[data-club-theme="true"] :is(.growth-header,.pm-top,.broadcast-topbar){background:var(--theme-panel);color:white;border-color:var(--theme-deep)}
+#game-app[data-club-theme="true"] :is(.squad-heading,.squad-header-stats,.tac-header-title,.pack-head,.growth-header,.pm-top,.broadcast-topbar) :is(h1,h2,h3,strong,p,span,small){color:white}
+#game-app[data-club-theme="true"] .career-shell .pack-head .pack-balance :is(span,small,strong){color:white}
+#game-app[data-club-theme="true"] .career-shell :is(.squad-header,.tac-header) .button.secondary{background:#ffffff12;border-color:#ffffff80;color:#fff}
+#game-app[data-club-theme="true"] .career-shell .tac-header .button.primary:enabled{background:var(--theme-highlight);color:var(--theme-deep);border-color:var(--theme-highlight)}
+#game-app[data-club-theme="true"] .career-shell .tac-header .button.primary:enabled:hover{background:#fff;color:var(--theme-deep)}
+#game-app[data-club-theme="true"] .tac-header .tac-save-status:not(.dirty){color:#fff}
+#game-app[data-club-theme="true"] .tac-header .tac-save-status.dirty{color:#ffd788}
+#game-app[data-club-theme="true"] .squad-workspace .squad-group-heading{background:var(--theme-wash);border-color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .squad-group-heading .unit-rating,
+#game-app[data-club-theme="true"] .squad-group-heading .unit-rating b,
+#game-app[data-club-theme="true"] .squad-player-card .framed-card-meta{color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .tactic-workspace .tac-formations .tac-formation.active,
+#game-app[data-club-theme="true"] .tac-formations .tac-formation.active{background:var(--theme-ui);border-color:var(--theme-ui);color:#fff;box-shadow:inset 0 -3px var(--theme-highlight)}
+#game-app[data-club-theme="true"] .tac-formation .tac-formation-mini{background:var(--theme-stage);border-color:#ffffff70}
+#game-app[data-club-theme="true"] .tac-formation.active .tac-formation-mini{background:var(--theme-deep)}
+#game-app[data-club-theme="true"] .tac-pitch .tac-pitch-player{background:color-mix(in srgb,var(--theme-deep) 92%,transparent);box-shadow:0 5px 10px #0004}
+#game-app[data-club-theme="true"] .tac-pitch .tac-pitch-player.selected{outline-color:var(--theme-highlight);background:var(--theme-ui);box-shadow:0 0 16px #ffffff38}
+#game-app[data-club-theme="true"] .tac-metrics .fit-delta{background:var(--theme-wash);color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .growth-player.active{background:var(--theme-wash);box-shadow:inset 3px 0 var(--theme-ui)}
+#game-app[data-club-theme="true"] .growth-meter i,
+#game-app[data-club-theme="true"] .growth-stat button:enabled{background:var(--theme-ui);color:white}
+#game-app[data-club-theme="true"] .menu-cards .pack-collection-grid{background:var(--theme-panel)}
+body.game #game-app[data-club-theme="true"] .pack-workspace .pack-offers .pack-offer{background:var(--theme-deep)!important}
+#game-app[data-club-theme="true"] .pack-offers .pack-offer:before{background:radial-gradient(ellipse at 50% 60%,var(--halo),var(--theme-deep) 76%)}
+#game-app[data-club-theme="true"] .pack-workspace .pack-offer .pack-odds div{background:var(--theme-stage)}
+#game-app[data-club-theme="true"] .pack-btn.primary:enabled,
+#game-app[data-club-theme="true"] .pack-filter-group .pack-btn.active{background:var(--theme-ui);border-color:var(--theme-ui);color:white}
+#game-app[data-club-theme="true"] .cb-dialog form{background:var(--theme-panel);color:white}
+#game-app[data-club-theme="true"] .cb-dialog .cb-roster button:hover{background:var(--theme-wash)}
+#game-app[data-club-theme="true"] .squad-player-profile{--dossier-accent:var(--club-ui,var(--theme-ui));--profile-accent:var(--club-ui,var(--theme-ui))}
+#game-app[data-club-theme="true"] .squad-player-profile .profile-card-stage{background:linear-gradient(150deg,#fff,color-mix(in srgb,var(--club-color,var(--theme-brand)) 13%,#f2f3f5))}
+#game-app[data-club-theme="true"] .squad-player-profile .profile-best>span{background:var(--theme-wash);color:var(--theme-ui)}
+#game-app[data-club-theme="true"] :is(.prep-venue,.pm-fixture-hero,.pm-venue-picture,.pm-kickoff,.ft-stage){background-color:var(--theme-deep)}
+#game-app[data-club-theme="true"] .prep-venue:after{background:linear-gradient(0deg,color-mix(in srgb,var(--theme-deep) 94%,transparent),color-mix(in srgb,var(--theme-deep) 24%,transparent) 45%,transparent 70%)}
+#game-app[data-club-theme="true"] .pm-hero-shade{background:linear-gradient(90deg,color-mix(in srgb,var(--theme-deep) 92%,transparent),color-mix(in srgb,var(--theme-deep) 55%,transparent) 50%,color-mix(in srgb,var(--theme-deep) 92%,transparent))}
+#game-app[data-club-theme="true"] .pm-kickoff-shade{background:linear-gradient(0deg,color-mix(in srgb,var(--theme-deep) 90%,transparent),color-mix(in srgb,var(--theme-deep) 54%,transparent))}
+#game-app[data-club-theme="true"] .pm-venue-caption{background:linear-gradient(transparent,color-mix(in srgb,var(--theme-deep) 94%,transparent))}
+#game-app[data-club-theme="true"] .pm-lineup-pitch{background:repeating-linear-gradient(0deg,#ffffff08 0 12.5%,transparent 12.5% 25%),linear-gradient(120deg,color-mix(in srgb,var(--club-ui,var(--theme-ui)) 77%,#121417),color-mix(in srgb,var(--club-ui,var(--theme-ui)) 63%,#121417))}
+#game-app[data-club-theme="true"] .broadcast-stadium-shade{background:linear-gradient(95deg,color-mix(in srgb,var(--broadcast-home) 25%,#161719),color-mix(in srgb,var(--theme-deep) 87%,transparent) 43% 57%,color-mix(in srgb,var(--broadcast-away) 25%,#161719))}
+#game-app[data-club-theme="true"] .ft-stage .scoreboard{background:linear-gradient(100deg,color-mix(in srgb,var(--theme-deep) 76%,transparent),color-mix(in srgb,var(--theme-deep) 52%,transparent),color-mix(in srgb,var(--theme-deep) 76%,transparent))}
+#game-app[data-club-theme="true"] :is(.goal-strip,.replay-score,.player-event-strip){background:var(--theme-panel)}
+#game-app[data-club-theme="true"] .broadcast-topbar .competition-mark{filter:brightness(0) invert(1)}
+#game-app[data-club-theme="true"] .broadcast-topbar .live-speeds button.active{background:var(--theme-highlight);color:var(--theme-deep);border-color:var(--theme-highlight)}
+#game-app[data-club-theme="true"] #broadcast-feed .broadcast-event.own-event{background:var(--theme-wash)}
+#game-app[data-club-theme="true"] :is(.referee-compact .is-chief,.referee-compact .is-chief .referee-role){border-color:var(--theme-ui);color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .match-side-badge.is-own{background:var(--theme-wash);color:var(--theme-ui);border-color:var(--theme-ui)}
+#game-app[data-club-theme="true"] :is(.broadcast-stadium,.ft-stage,.player-event-strip) .match-side-badge.is-own{background:#ffffff1c;border-color:#ffffff88;color:#fff}
+#game-app[data-club-theme="true"] .career-setup{background:var(--theme-panel)}
+#game-app[data-club-theme="true"] .career-setup .onboarding-steps li.current{background:var(--theme-ui);border-color:var(--theme-highlight);color:white}
+#game-app[data-club-theme="true"] .career-setup .onboarding-actions .button.primary:enabled{background:var(--theme-ui);box-shadow:inset 0 -3px var(--theme-highlight);color:white}
+#game-app[data-club-theme="true"] .career-setup .draft-orbit-club .select-club-facts{background:var(--theme-deep)}
+#game-app .crest-on-dark{background:transparent!important;border:0!important;box-shadow:none!important;clip-path:none!important}
+#game-app .crest-on-dark.crest-primary-fallback{filter:brightness(0) invert(1)}
+#game-app[data-club-theme="true"] .ko-tree .knock-node button{background:var(--theme-deep);color:white}
