@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 558,
-      "portraitSheets": 62
+      "playersRegistered": 567,
+      "portraitSheets": 63
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -15796,7 +15796,7 @@
       "kitPlan": {
         "primaryColor": "#F2C437",
         "secondaryColor": "#20252C",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -16463,6 +16463,351 @@
             "sheetHeight": 1254
           },
           "nameKo": "예스틴 퓨"
+        },
+        {
+          "id": "ENG2-O-19",
+          "name": "Euan Glenross",
+          "nameKo": "유언 글렌로스",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 68,
+          "stats": {
+            "diving": 68,
+            "handling": 67,
+            "kicking": 64,
+            "reflexes": 71,
+            "positioning": 68
+          },
+          "nationality": "Scotland"
+        },
+        {
+          "id": "ENG2-O-20",
+          "name": "Armand Mbezele",
+          "nameKo": "아르망 음베젤레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 68,
+          "stats": {
+            "pace": 64,
+            "shooting": 40,
+            "passing": 58,
+            "dribbling": 55,
+            "defending": 73,
+            "physical": 75
+          },
+          "nationality": "Cameroon"
+        },
+        {
+          "id": "ENG2-O-21",
+          "name": "Ondřej Velebný",
+          "nameKo": "온드르제이 벨레브니",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 69,
+          "stats": {
+            "pace": 75,
+            "shooting": 50,
+            "passing": 67,
+            "dribbling": 69,
+            "defending": 69,
+            "physical": 67
+          },
+          "nationality": "Czech Republic"
+        },
+        {
+          "id": "ENG2-O-22",
+          "name": "Adrián Llorente Gil",
+          "nameKo": "아드리안 요렌테 힐",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 68,
+          "stats": {
+            "pace": 73,
+            "shooting": 48,
+            "passing": 67,
+            "dribbling": 68,
+            "defending": 69,
+            "physical": 66
+          },
+          "nationality": "Spain"
+        },
+        {
+          "id": "ENG2-O-23",
+          "name": "Bastien Vermeersch",
+          "nameKo": "바스티앵 페르메르스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 69,
+          "stats": {
+            "pace": 62,
+            "shooting": 51,
+            "passing": 69,
+            "dribbling": 64,
+            "defending": 73,
+            "physical": 72
+          },
+          "nationality": "Belgium"
+        },
+        {
+          "id": "ENG2-O-24",
+          "name": "Diego Salmerón Reyes",
+          "nameKo": "디에고 살메론 레예스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 69,
+          "stats": {
+            "pace": 69,
+            "shooting": 64,
+            "passing": 72,
+            "dribbling": 71,
+            "defending": 64,
+            "physical": 67
+          },
+          "nationality": "Mexico"
+        },
+        {
+          "id": "ENG2-O-25",
+          "name": "Owen Redmayne",
+          "nameKo": "오언 레드메인",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 71,
+          "stats": {
+            "pace": 73,
+            "shooting": 69,
+            "passing": 72,
+            "dribbling": 75,
+            "defending": 39,
+            "physical": 55
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-O-26",
+          "name": "Javon Beckett-Mills",
+          "nameKo": "자본 베켓 밀스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 72,
+          "stats": {
+            "pace": 76,
+            "shooting": 75,
+            "passing": 56,
+            "dribbling": 71,
+            "defending": 34,
+            "physical": 73
+          },
+          "nationality": "Jamaica"
+        },
+        {
+          "id": "ENG2-O-27",
+          "name": "Gabriel Tavares Siqueira",
+          "nameKo": "가브리에우 타바리스 시케이라",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/O-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 71,
+          "stats": {
+            "pace": 78,
+            "shooting": 69,
+            "passing": 66,
+            "dribbling": 74,
+            "defending": 38,
+            "physical": 59
+          },
+          "nationality": "Brazil"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -16488,9 +16833,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 71.9,
+        "rating": 72,
         "startingXI": 72.8,
-        "bench": 68.1,
+        "bench": 68.9,
         "attack": 74.7,
         "midfield": 72.7,
         "defence": 71.8,
@@ -16511,6 +16856,13 @@
           "height": 1254,
           "bytes": 351132,
           "sha256": "c656c482a06c3d8ff1a2d7aadff0c751c956f6e477802d22654886f07628efcb"
+        },
+        {
+          "path": "public/assets/players/eng2/O-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 337294,
+          "sha256": "e97a1d479f9c0dbf5a0ef6d35352f1ef3eac9b57993eeb7b6e03319050d5cc4f"
         }
       ],
       "crest": {
