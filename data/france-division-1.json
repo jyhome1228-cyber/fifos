@@ -1,0 +1,1620 @@
+{
+  "league": {
+    "id": "FRA1",
+    "name": "Ligue Royale",
+    "nameKo": "리그 루아얄",
+    "country": "France",
+    "fictional": true,
+    "teamCount": 18,
+    "playersPerTeam": 27,
+    "ratingScale": {
+      "min": 1,
+      "max": 99
+    },
+    "season": "2026/27",
+    "ageReferenceDate": "2026-12-23",
+    "balanceVersion": 1,
+    "powerFormula": "80% starting XI mean overall + 20% remaining squad mean overall",
+    "overallWeights": {
+      "GK": [
+        0.23,
+        0.2,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CB": [
+        0.12,
+        0.03,
+        0.13,
+        0.06,
+        0.39,
+        0.27
+      ],
+      "LB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "RB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "CDM": [
+        0.1,
+        0.05,
+        0.28,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CM": [
+        0.13,
+        0.12,
+        0.32,
+        0.22,
+        0.1,
+        0.11
+      ],
+      "CAM": [
+        0.15,
+        0.23,
+        0.27,
+        0.29,
+        0.02,
+        0.04
+      ],
+      "RW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "LW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "ST": [
+        0.21,
+        0.37,
+        0.07,
+        0.2,
+        0.02,
+        0.13
+      ],
+      "RM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ],
+      "LM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ]
+    },
+    "attributeKeys": {
+      "outfield": [
+        "pace",
+        "shooting",
+        "passing",
+        "dribbling",
+        "defending",
+        "physical"
+      ],
+      "goalkeeper": [
+        "diving",
+        "handling",
+        "kicking",
+        "reflexes",
+        "positioning"
+      ]
+    },
+    "worldbuilding": {
+      "fictional": true,
+      "historyVersion": 1,
+      "rivalryVersion": 1,
+      "crestVersion": 0,
+      "description": "Original fictional histories, stadiums and rivalries; real cities are used as fictional club locations."
+    },
+    "rivalryIntensityScale": {
+      "min": 1,
+      "max": 100,
+      "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
+    },
+    "plannedPlayerCount": 486,
+    "plannedPortraitSheets": 54,
+    "competitionPlan": {
+      "rounds": 34,
+      "fixturesPerSeason": 306,
+      "homeAway": true,
+      "promotion": null,
+      "relegation": {
+        "places": 3,
+        "status": "PROPOSED"
+      },
+      "status": "PROPOSED"
+    },
+    "rosterProgress": {
+      "clubsWithPlayers": 0,
+      "playersRegistered": 0,
+      "portraitSheets": 0
+    },
+    "crestProgress": {
+      "clubsWithCrests": 0,
+      "plannedClubs": 18
+    }
+  },
+  "teams": [
+    {
+      "id": "FRA1-A",
+      "code": "A",
+      "name": "Étoile de Seine Paris",
+      "nameKo": "에투알 드 센 파리",
+      "shortName": "ESP",
+      "city": "Paris",
+      "country": "France",
+      "primaryColor": "#233C69",
+      "secondaryColor": "#D6B55C",
+      "foundedYear": 1892,
+      "history": {
+        "summary": "센강 인쇄공과 학생 체육 모임이 연합해 창단했다. 도시의 창의적인 패스 축구를 상징하는 구단으로 성장했다.",
+        "timeline": [
+          {
+            "year": 1892,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1911,
+            "event": "파르크 드 레투알 개장"
+          },
+          {
+            "year": 1958,
+            "event": "국내 리그 첫 우승"
+          },
+          {
+            "year": 2006,
+            "event": "지역 학교 연계 유소년 훈련센터 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-A-STADIUM",
+        "name": "Parc de l'Étoile",
+        "nameKo": "파르크 드 레투알",
+        "city": "Paris",
+        "openedYear": 1911,
+        "capacity": 58500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#233C69",
+        "secondaryColor": "#D6B55C",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "별과 센강의 물결",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-A-FRA1-N",
+          "opponentTeamId": "FRA1-N",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-A-FRA1-A",
+          "opponentTeamId": "FRA2-A",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-D-FRA1-A",
+          "opponentTeamId": "FRA2-D",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-F-FRA1-A",
+          "opponentTeamId": "FRA2-F",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-B",
+      "code": "B",
+      "name": "Azur des Docks Marseille",
+      "nameKo": "아쥐르 데 도크 마르세유",
+      "shortName": "ADM",
+      "city": "Marseille",
+      "country": "France",
+      "primaryColor": "#4198CF",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1896,
+      "history": {
+        "summary": "지중해 부두의 선원과 하역 노동자들이 친선 경기를 열며 출발했다. 거센 홈 응원과 역동적인 측면 공격을 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1896,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1914,
+            "event": "스타드 뒤 미스트랄 블뢰 개장"
+          },
+          {
+            "year": 1964,
+            "event": "전국 컵 첫 우승"
+          },
+          {
+            "year": 2013,
+            "event": "홈 경기장 관중석 및 편의시설 현대화"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-B-STADIUM",
+        "name": "Stade du Mistral Bleu",
+        "nameKo": "스타드 뒤 미스트랄 블뢰",
+        "city": "Marseille",
+        "openedYear": 1914,
+        "capacity": 52700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#4198CF",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "파란 돛과 닻",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-B-FRA1-H",
+          "opponentTeamId": "FRA1-H",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-P-FRA1-B",
+          "opponentTeamId": "FRA2-P",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-C",
+      "code": "C",
+      "name": "Confluence Royale Lyon",
+      "nameKo": "콩플뤼앙스 루아얄 리옹",
+      "shortName": "CRL",
+      "city": "Lyon",
+      "country": "France",
+      "primaryColor": "#B43242",
+      "secondaryColor": "#233D66",
+      "foundedYear": 1898,
+      "history": {
+        "summary": "론강과 손강 합류부의 비단 공방과 상인들이 창단했다. 기술 교육과 지역 유소년 육성에 오랫동안 투자해 왔다.",
+        "timeline": [
+          {
+            "year": 1898,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1917,
+            "event": "스타드 데 되 리브 개장"
+          },
+          {
+            "year": 1972,
+            "event": "전국 리그 우승"
+          },
+          {
+            "year": 2020,
+            "event": "지역 스포츠 협동조합과 선수 육성 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-C-STADIUM",
+        "name": "Stade des Deux Rives",
+        "nameKo": "스타드 데 되 리브",
+        "city": "Lyon",
+        "openedYear": 1917,
+        "capacity": 48600,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B43242",
+        "secondaryColor": "#233D66",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "두 강과 직조 문장",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-C-FRA1-L",
+          "opponentTeamId": "FRA1-L",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-E-FRA1-C",
+          "opponentTeamId": "FRA2-E",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-Q-FRA1-C",
+          "opponentTeamId": "FRA2-Q",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-D",
+      "code": "D",
+      "name": "Duché du Nord Lille",
+      "nameKo": "뒤셰 뒤 노르 릴",
+      "shortName": "DNL",
+      "city": "Lille",
+      "country": "France",
+      "primaryColor": "#A52D39",
+      "secondaryColor": "#F7F2E6",
+      "foundedYear": 1901,
+      "history": {
+        "summary": "섬유 산업 종사자들이 도시 종탑 주변에서 경기하던 모임이 뿌리다. 강한 압박과 좁은 공간에서의 연계를 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1901,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1922,
+            "event": "스타드 뒤 베프루아 노르 개장"
+          },
+          {
+            "year": 1956,
+            "event": "북부 지역 컵 우승 후 전국 무대 진입"
+          },
+          {
+            "year": 2009,
+            "event": "팬 참여형 구단 역사·기록 전시관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-D-STADIUM",
+        "name": "Stade du Beffroi Nord",
+        "nameKo": "스타드 뒤 베프루아 노르",
+        "city": "Lille",
+        "openedYear": 1922,
+        "capacity": 41200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#A52D39",
+        "secondaryColor": "#F7F2E6",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "종탑과 직물 문양",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-D-FRA1-P",
+          "opponentTeamId": "FRA1-P",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-C-FRA1-D",
+          "opponentTeamId": "FRA2-C",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-E",
+      "code": "E",
+      "name": "Ardoise Atlantique Nantes",
+      "nameKo": "아르두아즈 아틀랑티크 낭트",
+      "shortName": "AAN",
+      "city": "Nantes",
+      "country": "France",
+      "primaryColor": "#D4AF28",
+      "secondaryColor": "#286144",
+      "foundedYear": 1903,
+      "history": {
+        "summary": "루아르강의 조선공과 슬레이트 공예 장인들이 공동 창단했다. 유소년의 창의적인 움직임을 장려하는 구단이다.",
+        "timeline": [
+          {
+            "year": 1903,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1920,
+            "event": "스타드 드 라 루아르 우에스트 개장"
+          },
+          {
+            "year": 1968,
+            "event": "전국 리그 첫 우승"
+          },
+          {
+            "year": 2016,
+            "event": "지역 학교 연계 유소년 훈련센터 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-E-STADIUM",
+        "name": "Stade de la Loire Ouest",
+        "nameKo": "스타드 드 라 루아르 우에스트",
+        "city": "Nantes",
+        "openedYear": 1920,
+        "capacity": 38900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#D4AF28",
+        "secondaryColor": "#286144",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "슬레이트 지붕과 물결",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-E-FRA1-K",
+          "opponentTeamId": "FRA1-K",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-G-FRA1-E",
+          "opponentTeamId": "FRA2-G",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-H-FRA1-E",
+          "opponentTeamId": "FRA2-H",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-F",
+      "code": "F",
+      "name": "Roseforge Toulouse",
+      "nameKo": "로즈포르주 툴루즈",
+      "shortName": "RFT",
+      "city": "Toulouse",
+      "country": "France",
+      "primaryColor": "#A24C66",
+      "secondaryColor": "#F2DDD4",
+      "foundedYear": 1905,
+      "history": {
+        "summary": "붉은 벽돌 공방의 장인과 기술학교 학생들이 축구단을 만들었다. 지역 기술교육 기관과 선수 육성을 함께 성장시켰다.",
+        "timeline": [
+          {
+            "year": 1905,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1927,
+            "event": "아렌 드 라 브리크 로즈 개장"
+          },
+          {
+            "year": 1980,
+            "event": "국내 컵 결승 첫 진출"
+          },
+          {
+            "year": 2023,
+            "event": "홈 경기장 관중석 및 편의시설 현대화"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-F-STADIUM",
+        "name": "Arène de la Brique Rose",
+        "nameKo": "아렌 드 라 브리크 로즈",
+        "city": "Toulouse",
+        "openedYear": 1927,
+        "capacity": 33500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#A24C66",
+        "secondaryColor": "#F2DDD4",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "장미색 벽돌과 망치",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-F-FRA1-J",
+          "opponentTeamId": "FRA1-J",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-R-FRA1-F",
+          "opponentTeamId": "FRA2-R",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-G",
+      "code": "G",
+      "name": "Aigle du Rhin Strasbourg",
+      "nameKo": "에글 뒤 랭 스트라스부르",
+      "shortName": "ARS",
+      "city": "Strasbourg",
+      "country": "France",
+      "primaryColor": "#2866A4",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1899,
+      "history": {
+        "summary": "라인강 운송업과 인쇄업 공동체의 주말 친선팀에서 시작했다. 국경을 잇는 축구 교류와 지역 인재 발굴을 중시한다.",
+        "timeline": [
+          {
+            "year": 1899,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1919,
+            "event": "스타드 드 레글 레낭 개장"
+          },
+          {
+            "year": 1966,
+            "event": "전국 컵 우승"
+          },
+          {
+            "year": 2012,
+            "event": "지역 스포츠 협동조합과 선수 육성 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-G-STADIUM",
+        "name": "Stade de l'Aigle Rhénan",
+        "nameKo": "스타드 드 레글 레낭",
+        "city": "Strasbourg",
+        "openedYear": 1919,
+        "capacity": 35800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#2866A4",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "독수리와 라인강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-G-FRA1-Q",
+          "opponentTeamId": "FRA1-Q",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-L-FRA1-G",
+          "opponentTeamId": "FRA2-L",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-H",
+      "code": "H",
+      "name": "Cèdre d'Azur Nice",
+      "nameKo": "세드르 다쥐르 니스",
+      "shortName": "CAN",
+      "city": "Nice",
+      "country": "France",
+      "primaryColor": "#B72E3C",
+      "secondaryColor": "#263038",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "해안 정원 관리인과 장인들이 만든 축구 모임에서 발전했다. 해안 도시 특유의 빠른 공격과 기술적인 선수 육성이 특징이다.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1926,
+            "event": "스타드 뒤 카프 다쥐르 개장"
+          },
+          {
+            "year": 1959,
+            "event": "국내 리그 우승"
+          },
+          {
+            "year": 2019,
+            "event": "팬 참여형 구단 역사·기록 전시관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-H-STADIUM",
+        "name": "Stade du Cap d'Azur",
+        "nameKo": "스타드 뒤 카프 다쥐르",
+        "city": "Nice",
+        "openedYear": 1926,
+        "capacity": 32400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B72E3C",
+        "secondaryColor": "#263038",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "삼나무와 해안 곶",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-B-FRA1-H",
+          "opponentTeamId": "FRA1-B",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-B-FRA1-H",
+          "opponentTeamId": "FRA2-B",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-I",
+      "code": "I",
+      "name": "Bastion de l'Isère Grenoble",
+      "nameKo": "바스티옹 드 리제르 그르노블",
+      "shortName": "BIG",
+      "city": "Grenoble",
+      "country": "France",
+      "primaryColor": "#28568A",
+      "secondaryColor": "#DDE8F1",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "산악 철도 기술자와 대학 스포츠 모임이 결성한 팀이다. 체력 관리와 수비 조직을 기반으로 높은 경쟁력을 길렀다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "스타드 데 소메 개장"
+          },
+          {
+            "year": 1977,
+            "event": "전국 리그 승격"
+          },
+          {
+            "year": 2008,
+            "event": "지역 학교 연계 유소년 훈련센터 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-I-STADIUM",
+        "name": "Stade des Sommets",
+        "nameKo": "스타드 데 소메",
+        "city": "Grenoble",
+        "openedYear": 1930,
+        "capacity": 24800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#28568A",
+        "secondaryColor": "#DDE8F1",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "산봉우리와 성채",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-I-FRA1-O",
+          "opponentTeamId": "FRA1-O",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-J",
+      "code": "J",
+      "name": "Couronne de Garonne Bordeaux",
+      "nameKo": "쿠론 드 가론 보르도",
+      "shortName": "CGB",
+      "city": "Bordeaux",
+      "country": "France",
+      "primaryColor": "#203C66",
+      "secondaryColor": "#D3B16C",
+      "foundedYear": 1895,
+      "history": {
+        "summary": "가론강 상인과 부두 노동자들이 공동으로 창단했다. 강변 교역 도시의 자부심과 섬세한 중원 운영을 구단 문화로 삼는다.",
+        "timeline": [
+          {
+            "year": 1895,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1913,
+            "event": "스타드 드 라 쿠르브 루아얄 개장"
+          },
+          {
+            "year": 1953,
+            "event": "국내 리그 첫 우승"
+          },
+          {
+            "year": 2015,
+            "event": "홈 경기장 관중석 및 편의시설 현대화"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-J-STADIUM",
+        "name": "Stade de la Courbe Royale",
+        "nameKo": "스타드 드 라 쿠르브 루아얄",
+        "city": "Bordeaux",
+        "openedYear": 1913,
+        "capacity": 44900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#203C66",
+        "secondaryColor": "#D3B16C",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "왕관과 강 굽이",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-F-FRA1-J",
+          "opponentTeamId": "FRA1-F",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-K",
+      "code": "K",
+      "name": "Hermine d'Armor Rennes",
+      "nameKo": "에르민 다르모르 렌",
+      "shortName": "HAR",
+      "city": "Rennes",
+      "country": "France",
+      "primaryColor": "#A62D3A",
+      "secondaryColor": "#232323",
+      "foundedYear": 1900,
+      "history": {
+        "summary": "인쇄 장인과 브르타뉴 지역 학생들이 조직한 축구팀이다. 지역 공동체와 학교를 연결하는 오랜 선수 육성 전통을 갖고 있다.",
+        "timeline": [
+          {
+            "year": 1900,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1921,
+            "event": "파르크 드 레르민 개장"
+          },
+          {
+            "year": 1971,
+            "event": "전국 컵 첫 우승"
+          },
+          {
+            "year": 2022,
+            "event": "지역 스포츠 협동조합과 선수 육성 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-K-STADIUM",
+        "name": "Parc de l'Hermine",
+        "nameKo": "파르크 드 레르민",
+        "city": "Rennes",
+        "openedYear": 1921,
+        "capacity": 31200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#A62D3A",
+        "secondaryColor": "#232323",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "흰담비와 브르타뉴 문장",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-E-FRA1-K",
+          "opponentTeamId": "FRA1-E",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-J-FRA1-K",
+          "opponentTeamId": "FRA2-J",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-L",
+      "code": "L",
+      "name": "Forge de Loire Saint-Étienne",
+      "nameKo": "포르주 드 루아르 생테티엔",
+      "shortName": "FLS",
+      "city": "Saint-Étienne",
+      "country": "France",
+      "primaryColor": "#26764A",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1902,
+      "history": {
+        "summary": "탄광과 금속 공장의 노동자들이 만든 구단이다. 강인한 체력과 거친 홈 응원을 바탕으로 지역의 대표 축구팀이 되었다.",
+        "timeline": [
+          {
+            "year": 1902,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1924,
+            "event": "스타드 데 포르주 베르트 개장"
+          },
+          {
+            "year": 1974,
+            "event": "전국 리그 우승"
+          },
+          {
+            "year": 2011,
+            "event": "팬 참여형 구단 역사·기록 전시관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-L-STADIUM",
+        "name": "Stade des Forges Vertes",
+        "nameKo": "스타드 데 포르주 베르트",
+        "city": "Saint-Étienne",
+        "openedYear": 1924,
+        "capacity": 37400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#26764A",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "대장간과 녹색 방패",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-C-FRA1-L",
+          "opponentTeamId": "FRA1-C",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-K-FRA1-L",
+          "opponentTeamId": "FRA2-K",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-M",
+      "code": "M",
+      "name": "Soleil de l'Hérault Montpellier",
+      "nameKo": "솔레이 드 레로 몽펠리에",
+      "shortName": "SHM",
+      "city": "Montpellier",
+      "country": "France",
+      "primaryColor": "#D66A2D",
+      "secondaryColor": "#254571",
+      "foundedYear": 1906,
+      "history": {
+        "summary": "시장 상인과 대학 체육 모임이 합쳐져 창단했다. 짧은 패스와 역동적인 미드필드 육성에 집중한다.",
+        "timeline": [
+          {
+            "year": 1906,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "스타드 데 자르댕 뒤 쉬드 개장"
+          },
+          {
+            "year": 1988,
+            "event": "전국 컵 결승 진출"
+          },
+          {
+            "year": 2018,
+            "event": "지역 학교 연계 유소년 훈련센터 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-M-STADIUM",
+        "name": "Stade des Jardins du Sud",
+        "nameKo": "스타드 데 자르댕 뒤 쉬드",
+        "city": "Montpellier",
+        "openedYear": 1928,
+        "capacity": 26700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#D66A2D",
+        "secondaryColor": "#254571",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "태양과 정원",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-M-FRA1-R",
+          "opponentTeamId": "FRA1-R",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-O-FRA1-M",
+          "opponentTeamId": "FRA2-O",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-N",
+      "code": "N",
+      "name": "Saphir de Champagne Reims",
+      "nameKo": "사피르 드 샹파뉴 랭스",
+      "shortName": "SCR",
+      "city": "Reims",
+      "country": "France",
+      "primaryColor": "#AD3040",
+      "secondaryColor": "#E9D7AA",
+      "foundedYear": 1907,
+      "history": {
+        "summary": "저장고 관리인과 운송 종사자들의 친선 클럽에서 출발했다. 지역 기업과 협력하며 구단의 재정을 안정적으로 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1929,
+            "event": "스타드 데 셀리에 개장"
+          },
+          {
+            "year": 1961,
+            "event": "전국 리그 첫 우승"
+          },
+          {
+            "year": 2007,
+            "event": "홈 경기장 관중석 및 편의시설 현대화"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-N-STADIUM",
+        "name": "Stade des Celliers",
+        "nameKo": "스타드 데 셀리에",
+        "city": "Reims",
+        "openedYear": 1929,
+        "capacity": 25800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#AD3040",
+        "secondaryColor": "#E9D7AA",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "사파이어와 지하 저장고 아치",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-A-FRA1-N",
+          "opponentTeamId": "FRA1-A",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-N-FRA1-N",
+          "opponentTeamId": "FRA2-N",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-O",
+      "code": "O",
+      "name": "Merlan d'Iroise Brest",
+      "nameKo": "메를랑 디루아즈 브레스트",
+      "shortName": "MIB",
+      "city": "Brest",
+      "country": "France",
+      "primaryColor": "#B22E3C",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1909,
+      "history": {
+        "summary": "대서양 조선 기술자와 어업인들이 창단했으며 항구 주민의 단결을 대표한다. 강풍 속에서도 조직적인 수비를 유지하는 축구를 추구한다.",
+        "timeline": [
+          {
+            "year": 1909,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1931,
+            "event": "스타드 드 로세앙 우에스트 개장"
+          },
+          {
+            "year": 1985,
+            "event": "전국 리그 승격"
+          },
+          {
+            "year": 2014,
+            "event": "지역 스포츠 협동조합과 선수 육성 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-O-STADIUM",
+        "name": "Stade de l'Océan Ouest",
+        "nameKo": "스타드 드 로세앙 우에스트",
+        "city": "Brest",
+        "openedYear": 1931,
+        "capacity": 22100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B22E3C",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "물고기와 파도",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-I-FRA1-O",
+          "opponentTeamId": "FRA1-I",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-I-FRA1-O",
+          "opponentTeamId": "FRA2-I",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-P",
+      "code": "P",
+      "name": "Citadelle du Pas Lens",
+      "nameKo": "시타델 뒤 파 랑스",
+      "shortName": "CPL",
+      "city": "Lens",
+      "country": "France",
+      "primaryColor": "#D6A928",
+      "secondaryColor": "#AB3039",
+      "foundedYear": 1900,
+      "history": {
+        "summary": "광산 노동자와 철도 종사자의 체육 모임에서 시작됐다. 가족 중심의 응원 문화와 빠른 공수 전환으로 성장했다.",
+        "timeline": [
+          {
+            "year": 1900,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1921,
+            "event": "스타드 뒤 슈발망 개장"
+          },
+          {
+            "year": 1979,
+            "event": "전국 컵 첫 우승"
+          },
+          {
+            "year": 2021,
+            "event": "팬 참여형 구단 역사·기록 전시관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-P-STADIUM",
+        "name": "Stade du Chevalement",
+        "nameKo": "스타드 뒤 슈발망",
+        "city": "Lens",
+        "openedYear": 1921,
+        "capacity": 36800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#D6A928",
+        "secondaryColor": "#AB3039",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "광산 철탑과 성벽",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-D-FRA1-P",
+          "opponentTeamId": "FRA1-D",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-Q",
+      "code": "Q",
+      "name": "Moselle Argent Metz",
+      "nameKo": "모젤 아르장 메스",
+      "shortName": "MAM",
+      "city": "Metz",
+      "country": "France",
+      "primaryColor": "#773B52",
+      "secondaryColor": "#D5D8DC",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "모젤강 철도 노동자와 금속 장인의 모임이 구단으로 발전했다. 이웃 지역과의 교류를 활용한 선수 발굴에 강점이 있다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "스타드 드 라 모젤 아르장테 개장"
+          },
+          {
+            "year": 1987,
+            "event": "전국 컵 준우승"
+          },
+          {
+            "year": 2010,
+            "event": "지역 학교 연계 유소년 훈련센터 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-Q-STADIUM",
+        "name": "Stade de la Moselle Argentée",
+        "nameKo": "스타드 드 라 모젤 아르장테",
+        "city": "Metz",
+        "openedYear": 1930,
+        "capacity": 24900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#773B52",
+        "secondaryColor": "#D5D8DC",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "은빛 강과 방패",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-G-FRA1-Q",
+          "opponentTeamId": "FRA1-G",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "FRA2-RIV-FRA2-M-FRA1-Q",
+          "opponentTeamId": "FRA2-M",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "FRA1-R",
+      "code": "R",
+      "name": "Portes du Rocher",
+      "nameKo": "포르트 뒤 로셰",
+      "shortName": "PDR",
+      "city": "Monaco",
+      "country": "Monaco",
+      "primaryColor": "#C13242",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1912,
+      "history": {
+        "summary": "해안 바위 언덕의 주민과 항구 스포츠 모임이 만나 탄생했다. 프랑스 리그 체계에 참여하며 국제적인 선수 발굴 문화를 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1912,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1935,
+            "event": "스타드 뒤 로셰 마리팀 개장"
+          },
+          {
+            "year": 1967,
+            "event": "프랑스 국내 리그 우승"
+          },
+          {
+            "year": 2017,
+            "event": "홈 경기장 관중석 및 편의시설 현대화"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "FRA1-R-STADIUM",
+        "name": "Stade du Rocher Maritime",
+        "nameKo": "스타드 뒤 로셰 마리팀",
+        "city": "Monaco",
+        "openedYear": 1935,
+        "capacity": 19200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#C13242",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "해안 바위와 성문",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "FRA1-RIV-FRA1-M-FRA1-R",
+          "opponentTeamId": "FRA1-M",
+          "priority": "PRIMARY"
+        }
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "id": "FRA1-RIV-FRA1-A-FRA1-N",
+      "teamIds": [
+        "FRA1-A",
+        "FRA1-N"
+      ],
+      "name": "Derby des Couronnes de Seine",
+      "nameKo": "센강 왕관 더비",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1936,
+      "intensity": 88,
+      "historyKo": "파리의 인쇄·학생 공동체와 랭스의 상업 도시 구단이 북동부 지역 컵에서 대결한 뒤 라이벌 관계를 발전시켰다.",
+      "fictional": true
+    },
+    {
+      "id": "FRA1-RIV-FRA1-B-FRA1-H",
+      "teamIds": [
+        "FRA1-B",
+        "FRA1-H"
+      ],
+      "name": "Derby du Littoral Azur",
+      "nameKo": "아쥐르 해안 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1928,
+      "intensity": 97,
+      "historyKo": "마르세유와 니스의 지중해 항만 공동체가 해안 지역 대표권을 두고 겨룬다.",
+      "fictional": true
+    },
+    {
+      "id": "FRA1-RIV-FRA1-C-FRA1-L",
+      "teamIds": [
+        "FRA1-C",
+        "FRA1-L"
+      ],
+      "name": "Derby des Forges du Rhône",
+      "nameKo": "론강 대장간 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1931,
+      "intensity": 98,
+      "historyKo": "리옹의 비단 공방과 생테티엔의 금속·광산 공동체가 지역 대회에서 경쟁한 전통이다.",
+      "fictional": true
+    },
+    {
+      "id": "FRA1-RIV-FRA1-D-FRA1-P",
+      "teamIds": [
+        "FRA1-D",
+        "FRA1-P"
+      ],
+      "name": "Derby des Beffrois et Mines",
+      "nameKo": "종탑·광산 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1917,
+      "intensity": 98,
+      "historyKo": "릴의 직물 산업과 랑스의 광산 공동체에서 시작된 북부의 대표 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "FRA1-RIV-FRA1-E-FRA1-K",
+      "teamIds": [
+        "FRA1-E",
+        "FRA1-K"
+      ],
+      "name": "Derby des Deux Hermines",
+      "nameKo": "두 에르민 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1915,
+      "intensity": 95,
+      "historyKo": "낭트와 렌의 브르타뉴 역사 및 산업 공동체가 지역 대표권을 두고 경쟁한다.",
+      "fictional": true
+    },
+    {
+      "id": "FRA1-RIV-FRA1-F-FRA1-J",
+      "teamIds": [
+        "FRA1-F",
+        "FRA1-J"
+      ],
+      "name": "Derby des Rives de Garonne",
+      "nameKo": "가론강변 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1917,
+      "intensity": 94,
+      "historyKo": "툴루즈 상류의 공예·기술 산업과 보르도 하류의 상업 공동체가 지역 컵에서 대결했다.",
+      "fictional": true
+    },
+    {
+      "id": "FRA1-RIV-FRA1-G-FRA1-Q",
+      "teamIds": [
+        "FRA1-G",
+        "FRA1-Q"
+      ],
+      "name": "Derby des Frontières de l'Est",
+      "nameKo": "동부 국경 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1928,
+      "intensity": 95,
+      "historyKo": "스트라스부르와 메스의 동부 교역 및 철도 공동체가 지역 대항전에서 경쟁한다.",
+      "fictional": true
+    },
+    {
+      "id": "FRA1-RIV-FRA1-I-FRA1-O",
+      "teamIds": [
+        "FRA1-I",
+        "FRA1-O"
+      ],
+      "name": "Coupe des Alpes et de l'Ouest",
+      "nameKo": "알프스·서해안 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1929,
+      "intensity": 74,
+      "historyKo": "그르노블 산악 철도 팀과 브레스트 해양 기술학교 팀이 전국 기술학교 초청 컵에서 만난 뒤 경쟁을 이어갔다.",
+      "fictional": true
+    },
+    {
+      "id": "FRA1-RIV-FRA1-M-FRA1-R",
+      "teamIds": [
+        "FRA1-M",
+        "FRA1-R"
+      ],
+      "name": "Derby du Sud Maritime",
+      "nameKo": "남부 해양 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1939,
+      "intensity": 84,
+      "historyKo": "몽펠리에와 모나코의 지중해 연안 구단이 기술적인 유소년 축구와 남부 컵 무대에서 경쟁해 왔다.",
+      "fictional": true
+    }
+  ]
+}
