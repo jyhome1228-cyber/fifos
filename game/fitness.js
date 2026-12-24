@@ -13,9 +13,9 @@
  }
  function model(team,base,detail,tactic){const by=new Map(team.players.map(p=>[p.id,p]));return team.startingXI.map(id=>{const p=by.get(id);if(!p)throw Error("체력 선수 데이터 오류");return {id,start:value(base,id),rate:Math.round(drain(p,detail,tactic)*10000)/10000};});}
  function remaining(p,minutes){return clamp((Math.round(p.start*10000)-Math.round(p.rate*10000)*minutes)/10000,MIN_IN_MATCH,100);}
- function at(model,minutes){return Object.fromEntries(model.map(p=>[p.id,remaining(p,minutes)]));}
- function records(model,minutes){return model.filter(()=>minutes>0).map(p=>({id:p.id,start:round(p.start),end:round(remaining(p,minutes)),minutes}));}
- function merge(old,model,minutes){const m=new Map((old||[]).map(p=>[p.id,{...p}]));for(const p of records(model,minutes)){const prior=m.get(p.id);m.set(p.id,prior?{id:p.id,start:prior.start,end:p.end,minutes:prior.minutes+p.minutes}:p);}return [...m.values()];}
+ function at(model,minutes,incidents=[],after=0){return Object.fromEntries(model.map(p=>[p.id,remaining(p,root.FIFOSDiscipline.activeMinutes(incidents,p.id,after,minutes))]));}
+ function records(model,minutes,incidents=[],after=0){return model.map(p=>{const n=root.FIFOSDiscipline.activeMinutes(incidents,p.id,after,minutes);return {id:p.id,start:round(p.start),end:round(remaining(p,n)),minutes:n};}).filter(p=>p.minutes>0);}
+ function merge(old,model,minutes,incidents=[],after=0){const m=new Map((old||[]).map(p=>[p.id,{...p}]));for(const p of records(model,minutes,incidents,after)){const prior=m.get(p.id);m.set(p.id,prior?{id:p.id,start:prior.start,end:p.end,minutes:prior.minutes+p.minutes}:p);}return [...m.values()];}
  function recover(previous,teams,fixtures,roundNumber){const end=new Map();for(const f of fixtures){if(f.round!==roundNumber)continue;for(const p of [...(f.report?.fitness?.home||[]),...(f.report?.fitness?.away||[])])end.set(p.id,p.end);}
   const next={};for(const t of teams)for(const p of t.players){const n=Math.round(clamp((end.has(p.id)?end.get(p.id):value(previous,p.id))+RECOVERY,MIN_START,100));if(n<100)next[p.id]=n;}return next;
  }
