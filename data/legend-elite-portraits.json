@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "collection": "legend",
+  "count": 24,
+  "assets": [
+    {
+      "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+      "gitBlobSha": "9f8874190c401c8e03606419bf8ea372716a83b3",
+      "bytes": 116548,
+      "columns": 3,
+      "rows": 3
+    },
+    {
+      "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+      "gitBlobSha": "4fdfb8137ebd435c2bb32359d35c1041997f8e13",
+      "bytes": 109054,
+      "columns": 3,
+      "rows": 3
+    },
+    {
+      "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+      "gitBlobSha": "136da44140124d87cffdac6c63d4c4bbcc3164f8",
+      "bytes": 79684,
+      "columns": 3,
+      "rows": 2
+    }
+  ],
+  "players": [
+    {
+      "id": "ELEVOS-LEGEND-001",
+      "sourceIndex": 0,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-002",
+      "sourceIndex": 1,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-003",
+      "sourceIndex": 2,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-004",
+      "sourceIndex": 3,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-005",
+      "sourceIndex": 4,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-006",
+      "sourceIndex": 5,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-007",
+      "sourceIndex": 6,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-008",
+      "sourceIndex": 7,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-009",
+      "sourceIndex": 8,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-010",
+      "sourceIndex": 9,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-011",
+      "sourceIndex": 10,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-012",
+      "sourceIndex": 11,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-013",
+      "sourceIndex": 12,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-014",
+      "sourceIndex": 13,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-015",
+      "sourceIndex": 14,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-016",
+      "sourceIndex": 15,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-017",
+      "sourceIndex": 16,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-018",
+      "sourceIndex": 17,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-019",
+      "sourceIndex": 18,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-020",
+      "sourceIndex": 19,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-021",
+      "sourceIndex": 20,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-022",
+      "sourceIndex": 21,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-023",
+      "sourceIndex": 22,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      }
+    },
+    {
+      "id": "ELEVOS-LEGEND-024",
+      "sourceIndex": 23,
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      }
+    }
+  ]
+}

@@ -1805,14 +1805,22 @@
         46
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 0,
         "y": 0,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-002",
@@ -1836,14 +1844,22 @@
         29
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 33.333333333333336,
         "y": 0,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-003",
@@ -1867,14 +1883,22 @@
         104
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 66.66666666666667,
         "y": 0,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-004",
@@ -1898,14 +1922,22 @@
         111
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 100,
         "y": 0,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-005",
@@ -1929,14 +1961,22 @@
         4
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 0,
         "y": 20,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-006",
@@ -1960,14 +2000,22 @@
         38
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 33.333333333333336,
         "y": 20,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-007",
@@ -1991,14 +2039,22 @@
         41
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 66.66666666666667,
         "y": 20,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-008",
@@ -2022,18 +2078,26 @@
         141
       ],
       "face": {
-        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
-        "x": 100,
-        "y": 20,
-        "cols": 4,
-        "rows": 6
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
       },
       "related": [
         10
       ],
       "relatedPlayerIds": [
         "ELEVOS-LEGEND-011"
-      ]
+      ],
+      "originalFace": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
+        "x": 100,
+        "y": 20,
+        "cols": 4,
+        "rows": 6
+      }
     },
     {
       "id": "ELEVOS-LEGEND-009",
@@ -2057,14 +2121,22 @@
         47
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 0,
         "y": 40,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-010",
@@ -2088,14 +2160,22 @@
         30
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 33.333333333333336,
         "y": 40,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-011",
@@ -2119,18 +2199,26 @@
         105
       ],
       "face": {
-        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
-        "x": 66.66666666666667,
-        "y": 40,
-        "cols": 4,
-        "rows": 6
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
       },
       "related": [
         7
       ],
       "relatedPlayerIds": [
         "ELEVOS-LEGEND-008"
-      ]
+      ],
+      "originalFace": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
+        "x": 66.66666666666667,
+        "y": 40,
+        "cols": 4,
+        "rows": 6
+      }
     },
     {
       "id": "ELEVOS-LEGEND-012",
@@ -2154,14 +2242,22 @@
         113
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 100,
         "y": 40,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-013",
@@ -2185,14 +2281,22 @@
         4
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 0,
         "y": 60,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-014",
@@ -2216,14 +2320,22 @@
         39
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 33.333333333333336,
         "y": 60,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-015",
@@ -2247,14 +2359,22 @@
         41
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 66.66666666666667,
         "y": 60,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-016",
@@ -2278,14 +2398,22 @@
         143
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 100,
         "y": 60,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-017",
@@ -2309,14 +2437,22 @@
         48
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 0,
         "y": 80,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-018",
@@ -2340,14 +2476,22 @@
         30
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 33.333333333333336,
         "y": 80,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-019",
@@ -2371,14 +2515,22 @@
         107
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 66.66666666666667,
         "y": 80,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-020",
@@ -2402,14 +2554,22 @@
         115
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 100,
         "y": 80,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-021",
@@ -2433,14 +2593,22 @@
         4
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 0,
         "y": 100,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-022",
@@ -2464,14 +2632,22 @@
         40
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 33.333333333333336,
         "y": 100,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-023",
@@ -2495,14 +2671,22 @@
         42
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 66.66666666666667,
         "y": 100,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-LEGEND-024",
@@ -2526,14 +2710,22 @@
         145
       ],
       "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "related": [],
+      "relatedPlayerIds": [],
+      "originalFace": {
         "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-063302-dfbd9a03-0112-4f31-959b-2860a608bbed-55a965dc.webp",
         "x": 100,
         "y": 100,
         "cols": 4,
         "rows": 6
-      },
-      "related": [],
-      "relatedPlayerIds": []
+      }
     },
     {
       "id": "ELEVOS-RED-001",
@@ -5646,6 +5838,17 @@
         "public/assets/players/red-elite/RED-ELITE-06.webp"
       ],
       "style": "Vintage dynamic football portrait redesign; player identities and archival fields retained; image visual appearance reimagined."
+    },
+    "legend": {
+      "date": "2026-12-24",
+      "count": 24,
+      "layout": "row-major",
+      "assetPaths": [
+        "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "public/assets/players/legend-elite/LEGEND-ELITE-03.webp"
+      ],
+      "style": "Vintage dynamic football portrait redesign in purple/navy; archival fields retained; visual appearance reimagined."
     }
   }
 }
