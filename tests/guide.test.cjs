@@ -1,14 +1,14 @@
 // Dependency-free data and rendering regression tests. Run: node tests/guide.test.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),data=[1,2].map(n=>JSON.parse(fs.readFileSync(path.join(root,'data','england-division-'+n+'.json'),'utf8')));
+const root=path.resolve(__dirname,'..'),data=[1,2,3].map(n=>JSON.parse(fs.readFileSync(path.join(root,'data','england-division-'+n+'.json'),'utf8')));
 const audit=JSON.parse(fs.readFileSync(path.join(root,'data','portrait-clips.json'),'utf8'));
 const elements=new Map(),listeners=new Map();
 const document={getElementById(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',open:false,addEventListener(type,fn){listeners.set(id+':'+type,fn)},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)},querySelectorAll(){return []}};
-const context=vm.createContext({document,window:{addEventListener(){},scrollTo(){}},location:{hash:'#clubs'},console,fetch:async url=>({ok:true,json:async()=>url.includes('portrait-clips')?audit:data[url.includes('division-1')?0:1]})});
+const context=vm.createContext({document,window:{addEventListener(){},scrollTo(){}},location:{hash:'#clubs'},console,fetch:async url=>({ok:true,json:async()=>url.includes('portrait-clips')?audit:data[Number(url.match(/division-(\d)/)[1])-1]})});
 const run=code=>vm.runInContext(code,context);vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context);
 setTimeout(()=>{
   const get=id=>document.getElementById(id),count=(id,needle)=>(get(id).innerHTML.match(new RegExp(needle,'g'))||[]).length;
-  assert.equal(run('teams.length'),44);const rosterTotal=data.flatMap(d=>d.teams).reduce((n,t)=>n+t.players.length,0);assert.equal(run('players.length'),rosterTotal);assert.equal(Object.keys(audit.clips).length,rosterTotal);assert.equal(Object.keys(audit.offsetY).length,22);assert.equal(run('rivalries.length'),33);
+  const clubTotal=data.reduce((n,d)=>n+d.teams.length,0),rivalTotal=data.reduce((n,d)=>n+d.rivalries.length,0);assert.equal(run('teams.length'),clubTotal);const rosterTotal=data.flatMap(d=>d.teams).reduce((n,t)=>n+t.players.length,0);assert.equal(run('players.length'),rosterTotal);assert.equal(Object.keys(audit.clips).length,rosterTotal);assert.equal(Object.keys(audit.offsetY).length,22);assert.equal(run('rivalries.length'),rivalTotal);
   for(const row of [0,1,2])for(const col of [0,1,2]){
     const style=run('portraitStyle('+JSON.stringify({row,column:col,path:'public/assets/players/J-01.webp'})+')');
     assert.ok(style.includes('background-position:'+col*50+'% '+row*50+'%'));
@@ -22,13 +22,16 @@ setTimeout(()=>{
   assert.equal(restored.toString('ascii',0,4),'RIFF');
   assert.equal(restored.toString('ascii',8,12),'WEBP');
   assert.equal(restored.readUInt32LE(4)+8,restored.length);
-  assert.equal(require('node:crypto').createHash('sha256').update(restored).digest('hex'),'4d9eb373e865c13f21c509c66de59f63f9e61640262bef63f7e61039780d369a');
-  assert.ok(run('portraitStyle(playerById.get("ENG1-I-27").portrait,"ENG1-I-27")').includes('I-03.webp?v=55931b95'));
+  assert.equal(restored.toString('ascii',12,16),'VP8X'); assert.ok(restored[20]&0x10,'I-03 must have real alpha transparency');
+  for(let i=19;i<=27;i++)assert.deepEqual(audit.clips['ENG1-I-'+i],[0,0,418,0,418,418,0,418],'Use full-cell placement, not a hand-cut silhouette');
+  assert.equal(require('node:crypto').createHash('sha256').update(restored).digest('hex'),'d0f36708a3224209cfd1ab0f2c29646511e526fd33dc5513f7226bfd23ab3045');
+  assert.ok(run('portraitStyle(playerById.get("ENG1-I-27").portrait,"ENG1-I-27")').includes('I-03.webp?v=abb0eb2b'));
   assert.ok(fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('mask-composite:intersect'));
-  assert.equal(count('club-grid','class="club-card"'),44);
+  assert.equal(count('club-grid','class="club-card"'),clubTotal);
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
   run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
   for(const d of data)for(const t of d.teams){
+    if(!t.players.length){run('renderClub('+JSON.stringify(t.id)+')');assert.ok(get('app').innerHTML.includes('선수단 제작 예정'),t.id);assert.equal(count('app','class="player-card"'),0,t.id);continue;}
     assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,['ENG1-A','ENG1-B','ENG1-C','ENG1-D','ENG1-E','ENG1-F','ENG1-G','ENG1-H','ENG1-I'].includes(t.id)?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
     for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
     run('renderClub('+JSON.stringify(t.id)+')');
@@ -40,14 +43,14 @@ setTimeout(()=>{
     run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),t.players.length+1,t.id);run('state.rosterView="cards"');
     for(const p of t.players){run('openPlayer('+JSON.stringify(p.id)+')');assert.equal(count('player-content','class="stat-row"'),Object.keys(p.stats).length,p.id)}
   }
-  run('state.league="all";renderLeagues()');assert.equal(count('app','<tr>'),46);for(const d of data)assert.ok(get('app').innerHTML.includes('<b>'+d.teams.reduce((n,t)=>n+t.players.length,0)+'</b><span>선수</span>'));
+  run('state.league="all";renderLeagues()');assert.equal(count('app','<tr>'),clubTotal+data.length);for(const d of data)assert.ok(get('app').innerHTML.includes('<b>'+d.teams.reduce((n,t)=>n+t.players.length,0)+'</b><span>선수</span>'));
   run('renderPlayers()');assert.equal(get('player-count').textContent,rosterTotal+'명');assert.equal(count('player-results','class="player-card"'),36);
   run('state.playerView="table";playerResults()');assert.equal(count('player-results','<tr>'),37);
   run('state.playerView="cards";state.playerSearch="김준서";state.playerPage=1;playerResults()');assert.equal(get('player-count').textContent,'1명');assert.ok(get('player-results').innerHTML.includes('김준서'));assert.equal(run('playerById.get("ENG1-A-09").name'), 'Junseo Kim');
   run('state.playerSearch="";playerResults()');
   run('state.position="GK";playerResults()');assert.equal(get('player-count').textContent,data.flatMap(d=>d.teams).flatMap(t=>t.players).filter(p=>p.position==='GK').length+'명');
   run('state.playerPage=2;playerResults()');assert.match(get('pagination').innerHTML,/2 \/ 3/);
-  run('renderRivals()');assert.equal(count('app','class="rival-card"'),33);
-  run('state.rivalPriority="PRIMARY";renderRivals()');assert.equal(count('app','class="rival-card"'),22);
-  console.log(`PASS: 44 club cards and colors, ${rosterTotal} Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, 33 rivalries`);
+  run('renderRivals()');assert.equal(count('app','class="rival-card"'),rivalTotal);
+  run('state.rivalPriority="PRIMARY";renderRivals()');assert.equal(count('app','class="rival-card"'),data.flatMap(d=>d.rivalries).filter(r=>r.priority==='PRIMARY'||r.type==='PRIMARY').length);
+  console.log(`PASS: ${clubTotal} club cards and colors, ${rosterTotal} Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, ${rivalTotal} rivalries`);
 },0);
