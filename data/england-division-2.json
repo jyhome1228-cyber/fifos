@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 603,
-      "portraitSheets": 67
+      "playersRegistered": 612,
+      "portraitSheets": 68
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -21356,7 +21356,7 @@
       "kitPlan": {
         "primaryColor": "#467DA9",
         "secondaryColor": "#E2DFD3",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -22023,6 +22023,351 @@
             "sheetHeight": 1254
           },
           "nameKo": "마테오 페란도"
+        },
+        {
+          "id": "ENG2-T-19",
+          "name": "Matěj Zahradník",
+          "nameKo": "마테이 자흐라드니크",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 59,
+          "stats": {
+            "diving": 59,
+            "handling": 58,
+            "kicking": 55,
+            "reflexes": 61,
+            "positioning": 59
+          },
+          "nationality": "Czech Republic"
+        },
+        {
+          "id": "ENG2-T-20",
+          "name": "Abdoulaye Keita Souaré",
+          "nameKo": "압둘라예 케이타 수아레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 59,
+          "stats": {
+            "pace": 55,
+            "shooting": 32,
+            "passing": 49,
+            "dribbling": 47,
+            "defending": 63,
+            "physical": 65
+          },
+          "nationality": "Guinea"
+        },
+        {
+          "id": "ENG2-T-21",
+          "name": "Jamie Oakmere",
+          "nameKo": "제이미 오크미어",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 60,
+          "stats": {
+            "pace": 67,
+            "shooting": 43,
+            "passing": 57,
+            "dribbling": 60,
+            "defending": 60,
+            "physical": 58
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-T-22",
+          "name": "Emre Yalçınkaya",
+          "nameKo": "엠레 얄츤카야",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 59,
+          "stats": {
+            "pace": 64,
+            "shooting": 41,
+            "passing": 57,
+            "dribbling": 58,
+            "defending": 60,
+            "physical": 56
+          },
+          "nationality": "Turkey"
+        },
+        {
+          "id": "ENG2-T-23",
+          "name": "Nemanja Radulović",
+          "nameKo": "네마냐 라둘로비치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 60,
+          "stats": {
+            "pace": 53,
+            "shooting": 44,
+            "passing": 60,
+            "dribbling": 55,
+            "defending": 64,
+            "physical": 63
+          },
+          "nationality": "Serbia"
+        },
+        {
+          "id": "ENG2-T-24",
+          "name": "Joaquín Paredes Mina",
+          "nameKo": "호아킨 파레데스 미나",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 60,
+          "stats": {
+            "pace": 60,
+            "shooting": 55,
+            "passing": 63,
+            "dribbling": 62,
+            "defending": 55,
+            "physical": 58
+          },
+          "nationality": "Ecuador"
+        },
+        {
+          "id": "ENG2-T-25",
+          "name": "Rory Finnerty",
+          "nameKo": "로리 피너티",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 61,
+          "stats": {
+            "pace": 63,
+            "shooting": 59,
+            "passing": 62,
+            "dribbling": 65,
+            "defending": 33,
+            "physical": 46
+          },
+          "nationality": "Ireland"
+        },
+        {
+          "id": "ENG2-T-26",
+          "name": "Kofi Asiedu Boateng",
+          "nameKo": "코피 아시에두 보아텡",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 62,
+          "stats": {
+            "pace": 66,
+            "shooting": 65,
+            "passing": 47,
+            "dribbling": 61,
+            "defending": 30,
+            "physical": 63
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG2-T-27",
+          "name": "Joris van Heemstede",
+          "nameKo": "요리스 판 헤임스테더",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/T-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 61,
+          "stats": {
+            "pace": 68,
+            "shooting": 59,
+            "passing": 56,
+            "dribbling": 64,
+            "defending": 32,
+            "physical": 49
+          },
+          "nationality": "Netherlands"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -22048,9 +22393,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 62.8,
+        "rating": 63,
         "startingXI": 64,
-        "bench": 58,
+        "bench": 59.2,
         "attack": 64,
         "midfield": 64,
         "defence": 63.8,
@@ -22071,6 +22416,13 @@
           "height": 1254,
           "bytes": 350590,
           "sha256": "e581b33d257708cacf41b626af6591f972f85c3917c5581c25272b3f9c513e41"
+        },
+        {
+          "path": "public/assets/players/eng2/T-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 297562,
+          "sha256": "1c7bb00298a39f349d110502ff89972c8928d640c239cef898458b5e43cc0bc6"
         }
       ],
       "crest": {
