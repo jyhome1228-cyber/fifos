@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 639,
-      "portraitSheets": 71
+      "playersRegistered": 648,
+      "portraitSheets": 72
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -25813,7 +25813,7 @@
       "kitPlan": {
         "primaryColor": "#541C64",
         "secondaryColor": "#F4F4F4",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -26480,6 +26480,360 @@
             "sheetHeight": 1254
           },
           "nameKo": "플로리앙 판 알스트"
+        },
+        {
+          "id": "ENG2-X-19",
+          "name": "Florian Wiesenegger",
+          "nameKo": "플로리안 비제네거",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 12,
+          "overall": 60,
+          "stats": {
+            "diving": 60,
+            "handling": 59,
+            "kicking": 56,
+            "reflexes": 63,
+            "positioning": 60
+          },
+          "nationality": "Austria"
+        },
+        {
+          "id": "ENG2-X-20",
+          "name": "Chinedu Okafor Amah",
+          "nameKo": "치네두 오카포르 아마",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 62,
+          "stats": {
+            "pace": 57,
+            "shooting": 39,
+            "passing": 54,
+            "dribbling": 48,
+            "defending": 66,
+            "physical": 68
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG2-X-21",
+          "name": "Rhys Penhaligon",
+          "nameKo": "리스 펜할리건",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 62,
+          "stats": {
+            "pace": 68,
+            "shooting": 42,
+            "passing": 59,
+            "dribbling": 61,
+            "defending": 63,
+            "physical": 61
+          },
+          "nationality": "Wales"
+        },
+        {
+          "id": "ENG2-X-22",
+          "name": "Nabil Benyahia",
+          "nameKo": "나빌 벤야히아",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 22,
+          "overall": 61,
+          "stats": {
+            "pace": 67,
+            "shooting": 43,
+            "passing": 58,
+            "dribbling": 61,
+            "defending": 62,
+            "physical": 59
+          },
+          "nationality": "Algeria"
+        },
+        {
+          "id": "ENG2-X-23",
+          "name": "Matěj Hrdlička",
+          "nameKo": "마테이 흐르들리치카",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 63,
+          "stats": {
+            "pace": 57,
+            "shooting": 47,
+            "passing": 64,
+            "dribbling": 57,
+            "defending": 66,
+            "physical": 66
+          },
+          "nationality": "Czech Republic"
+        },
+        {
+          "id": "ENG2-X-24",
+          "name": "Tomás Bentancur Silva",
+          "nameKo": "토마스 벤탄쿠르 실바",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 24,
+          "shirtNumber": 24,
+          "overall": 63,
+          "stats": {
+            "pace": 62,
+            "shooting": 58,
+            "passing": 67,
+            "dribbling": 65,
+            "defending": 57,
+            "physical": 62
+          },
+          "nationality": "Uruguay"
+        },
+        {
+          "id": "ENG2-X-25",
+          "name": "Euan McFarlan",
+          "nameKo": "유언 맥팔런",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 21,
+          "shirtNumber": 25,
+          "overall": 64,
+          "stats": {
+            "pace": 66,
+            "shooting": 62,
+            "passing": 66,
+            "dribbling": 68,
+            "defending": 33,
+            "physical": 49
+          },
+          "nationality": "Scotland"
+        },
+        {
+          "id": "ENG2-X-26",
+          "name": "Samuel Nkot Mballa",
+          "nameKo": "사뮈엘 은코 음발라",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 65,
+          "stats": {
+            "pace": 69,
+            "shooting": 67,
+            "passing": 50,
+            "dribbling": 65,
+            "defending": 32,
+            "physical": 68
+          },
+          "nationality": "Cameroon"
+        },
+        {
+          "id": "ENG2-X-27",
+          "name": "Lorenzo Bellavita",
+          "nameKo": "로렌초 벨라비타",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/X-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "97190bc10c81"
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 23,
+          "shirtNumber": 27,
+          "overall": 64,
+          "stats": {
+            "pace": 71,
+            "shooting": 62,
+            "passing": 60,
+            "dribbling": 67,
+            "defending": 34,
+            "physical": 54
+          },
+          "nationality": "Italy"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -26505,9 +26859,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 65.3,
+        "rating": 65.5,
         "startingXI": 66.5,
-        "bench": 60.4,
+        "bench": 61.7,
         "attack": 66.7,
         "midfield": 66.7,
         "defence": 66.3,
@@ -26528,6 +26882,13 @@
           "height": 1254,
           "bytes": 357446,
           "sha256": "af42654457cd565013bdd0804179aae056ee2c7db2a5088fd68f619c7e004d52"
+        },
+        {
+          "path": "public/assets/players/eng2/X-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 323506,
+          "sha256": "97190bc10c81bfb2555dd6a241f0e0ae015f1cc72805620e52a88ce6b32b2d6d"
         }
       ],
       "crest": {
