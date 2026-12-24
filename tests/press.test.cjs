@@ -30,3 +30,32 @@ for(const l of leagues){
  }
  assert.ok(starts>0);console.log(l.id,c.leagueDeals.length,starts);
 }
+// Exercise story choice, archived responses, and identical results without repeating prompts.
+{
+ const l=leagues[0],t=l.teams[0],other=l.teams[1],p=t.players[1];
+ const c=C.createCareer("Press",l,t.id,"qa");
+ function report(s,n,extra={}){
+  const f={home:t.id,away:other.id,round:n,homeGoals:0,awayGoals:0,...extra};
+  return P.settle({...s,matchRewards:{...s.matchRewards,[n]:{ticket:1}}},l,f,String(n),false);
+ }
+ let next=c;
+ for(let n=1;n<=12;n++){
+  const prev=next.press?.[0]?.qa;next=report(next,n);
+  const q=next.press[0].qa;
+  assert.notEqual(q.question,prev?.question);
+  assert.equal(new Set(q.options.map(x=>x[0])).size,3);
+ }
+ const offer={buyer:other.id,fee:1280,until:4};
+ const bid=report({...c,market:{offers:{[p.id]:offer}}},1);
+ const h=bid.press[0];assert.ok(h.qa.question.includes(p.nameKo));assert.ok(h.qa.context.includes("1,280"));
+ const saved=JSON.parse(JSON.stringify(bid));
+ const result=P.answer(saved,h.key,1,t);
+ assert.equal(result.fans,h.fans+h.qa.options[1][2]);
+ assert.equal(result.press[0].qa.options[1][0],h.qa.options[1][0]);
+ assert.notEqual(report(result,2).press[0].qa.id,"offer");
+ assert.equal(report({...c,signings:[{player:other.players[2],seller:other.id}]},1).press[0].qa.id,"buy");
+ assert.equal(report({...c,sales:[{player:p,buyer:other.id}]},1).press[0].qa.id,"sale");
+ const rated={ratings:{home:[[p.id,"ST",90,9,2,0,4,3,0,0,0,0,false]]}};
+ assert.equal(report(c,1,{homeGoals:2,report:rated}).press[0].qa.id,"goals");
+ assert.equal(report(c,1,{awayGoals:1,report:{timeline:[{side:"away",type:"goal",minute:89}]}}).press[0].qa.id,"concede");
+}

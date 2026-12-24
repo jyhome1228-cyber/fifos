@@ -895,12 +895,17 @@ function pressPanel(c){
  const title=x=>name(x)+'전 '+x.goals+'–'+x.against+(x.pens?' 승부차기':'')+' '+(x.r>0?'승리':x.r<0?'패배':'무승부');
  const quote=h.r>0?'승리를 이끈 선수들에게 어떤 말을 전하고 싶으신가요?':h.r<0?'패배에 실망한 팬들에게 한마디 부탁드립니다.':'승부를 가르지 못한 오늘 경기, 어떻게 평가하시나요?';
  const fans=c.fans>=75?'팬들은 감독의 경기 운영을 지지합니다.':c.fans<45?'팬들은 분위기를 바꿀 결단을 요구합니다.':h.r>0?'팬들은 다음 경기에서도 좋은 흐름을 기대합니다.':h.r<0?'팬들은 다음 경기에서 달라진 모습을 기대합니다.':'팬들은 승부를 결정지을 한 방을 원합니다.';
- const signed=n=>n>0?'+'+n:n;
- const replies=LeaguePress.answers.map(([a,m,f],i)=>'<button data-press="'+i+'" data-report="'+esc(h.key)+'">'+a+'<small>선수 사기 '+signed(m)+' · 팬 지지 '+signed(f)+'</small></button>').join("");
+ const qa=h.qa||{label:"경기 총평",context:title(h),question:quote,options:LeaguePress.answers};
+ const signed=n=>n>0?'+'+n:String(n);
+ const effect=(m,f)=>'<span class="pr-effects"><span>선수단 사기 <b class="'+(m<0?'pr-down':'pr-up')+'">'+signed(m)+'</b></span><span>팬 지지율 <b class="'+(f<0?'pr-down':'pr-up')+'">'+signed(f)+'%p</b></span></span>';
+ const replies=qa.options.map(([a,m,f],i)=>'<button data-press="'+i+'" data-report="'+esc(h.key)+'"><strong>'+esc(a)+'</strong>'+effect(m,f)+'</button>').join("");
+ const response=x=>esc((x.qa?.options||LeaguePress.answers)[x.reply]?.[0]);
+ const panel='<article class="pr-interview"><header><strong>경기 후 기자회견</strong><span>'+esc(qa.label)+'</span><b>'+esc(qa.context)+'</b></header><h3>'+esc(qa.question)+'</h3>'+
+ (h.reply==null?'<div class="press-choices">'+replies+'</div><small>다음 경기 전까지 한 번 선택할 수 있습니다. 답변은 즉시 반영되며 팬 지지율은 홈 관중 수에 영향을 줍니다.</small>':'<div class="press-response"><strong>답변 완료</strong> “'+response(h)+'”'+effect(qa.options[h.reply][1],h.fanDelta??qa.options[h.reply][2])+'</div>')+'</article>';
  const deals=(c.leagueDeals||[]).slice().reverse();
  return '<section class="press-board"><div class="press-lead"><div><small>'+(h.cup?'컵 경기':h.round+'라운드')+' · '+(h.home?'홈':'원정')+' 경기 보도</small><h2>'+title(h)+'</h2><span>'+esc(h.story)+' '+fans+'</span></div><div>팬 지지율<b>'+c.fans+'%</b></div></div>'+
- '<article><h3>경기 후 기자회견</h3><p>'+quote+'</p>'+(h.reply==null?'<div class="press-choices">'+replies+'</div><small>다음 경기 전까지 한 번 답변할 수 있습니다. 팬 지지율은 홈 관중 수에 반영됩니다.</small>':'<p class="press-response">“'+LeaguePress.answers[h.reply][0]+'” · 답변 완료</p>')+'</article>'+
- (old.length?'<details><summary>지난 경기 보도 '+old.length+'건</summary>'+old.map(x=>'<p>'+title(x)+' · '+esc(x.story)+' 팬 지지율 '+x.fans+'%'+(x.reply==null?'':' · '+LeaguePress.answers[x.reply][0])+'</p>').join("")+'</details>':'')+'</section>'+
+ panel+
+ (old.length?'<details><summary>지난 경기 보도 '+old.length+'건</summary>'+old.map(x=>'<p>'+title(x)+' · '+esc(x.qa?.question||x.story)+' 팬 지지율 '+x.fans+'%'+(x.reply==null?'':' · '+response(x))+'</p>').join("")+'</details>':'')+'</section>'+
  (deals.length?'<section class="press-board"><article><h3>리그 이적 소식</h3>'+deals.map(d=>'<div class="press-move"><b>'+esc(d.player.nameKo)+' · '+esc(d.player.position)+' '+d.player.overall+'</b><div>'+bookLabel(d.seller)+' → '+bookLabel(d.buyer)+'</div><span>'+d.round+'R · '+num(d.fee)+' EP · 해당 포지션 선발 OVR +'+d.gain+'</span></div>').join("")+'</article></section>':'');
 }
 function newsPage(c,t){
