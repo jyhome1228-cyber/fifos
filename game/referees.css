@@ -16,3 +16,18 @@
 .referee-compact h3{font-size:13px;margin-bottom:7px}
 .broadcast-shell>.referee-panel{margin:10px 0;padding:10px 12px;background:#fff}
 @media(max-width:760px){.referee-full .referee-official{flex-direction:column;text-align:center;gap:7px;padding:8px 4px}.referee-full .referee-face{flex-basis:auto;width:100%;height:auto;aspect-ratio:1;max-width:100px}.referee-full .referee-person strong{font-size:12px}.referee-full .referee-person small{font-size:11px}.referee-compact .referee-official{flex-direction:column;gap:4px;text-align:center;padding:3px}.referee-compact .referee-person{gap:3px}.referee-compact .referee-person strong{font-size:11px}.referee-crew{gap:6px}}
+
+/* Pre-match scouting values, separate individual and blended match policy. */
+.referee-full .referee-official{align-items:flex-start}
+.referee-traits{display:grid;gap:4px;margin:7px 0 0;font-size:11px;min-width:0}
+.referee-traits div{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.referee-traits dt{color:#52606f;white-space:nowrap}
+.referee-traits dd{display:flex;align-items:baseline;gap:5px;margin:0;white-space:nowrap}
+.referee-traits dd strong{font-size:13px;font-variant-numeric:tabular-nums}
+.referee-traits dd span{font-size:10px;color:#52606f}
+.referee-policy{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline;margin-top:10px;font-size:12px;color:#455365}
+.referee-policy strong{font-size:12px;color:#18212b}
+.referee-policy small{width:100%;font-size:11px;color:#52606f}
+.referee-foul-log summary{font-size:13px;font-weight:700;cursor:pointer;padding:8px 0}
+.incident-marker.foul{background:#eef1f4;color:#334155}
+@media(max-width:760px){.referee-full .referee-official{align-items:center}.referee-traits{font-size:10px;gap:3px;text-align:left;width:100%}.referee-traits div{gap:4px}.referee-traits dd{gap:3px}.referee-traits dd span{display:none}.referee-traits dd strong{font-size:11px}.referee-policy{font-size:11px;gap:5px}}

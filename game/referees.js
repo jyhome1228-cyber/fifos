@@ -21,7 +21,13 @@
   ["AR-08","assistant","Maya Benarous","마야 벤아루스","튀니지",36],
   ["AR-09","assistant","Hiroto Kaneshiro","카네시로 히로토","일본",37]
  ];
- const profiles=Object.freeze(records.map(([id,role,name,nameKo,country,age],index)=>Object.freeze({id,role,name,nameKo,country,age,sheet:role==="chief"?"chief":"assistant",index:index%9,fictional:true})));
+ // Ratings are authored gameplay traits (0–100), not attributes of real officials.
+ // Chief has final decision; assistants provide small advisory weight.
+ const traits=[
+  [42,38,40],[83,86,76],[65,52,72],[33,45,30],[58,74,46],[79,67,86],[47,62,55],[28,26,35],[70,79,64],
+  [55,48,64],[73,70,78],[36,45,31],[67,54,82],[43,61,49],[85,76,70],[31,32,26],[57,82,58],[76,65,85]
+ ];
+ const profiles=Object.freeze(records.map(([id,role,name,nameKo,country,age],index)=>Object.freeze({id,role,name,nameKo,country,age,sheet:role==="chief"?"chief":"assistant",index:index%9,fictional:true,traits:Object.freeze({strictness:traits[index][0],warning:traits[index][1],foul:traits[index][2]})})));
  const byId=id=>profiles.find(p=>p.id===id)||null;
  const chief=profiles.filter(p=>p.role==="chief"),assistant=profiles.filter(p=>p.role==="assistant");
  function hash(input){let h=2166136261;for(const c of String(input)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0;}
@@ -39,9 +45,15 @@
   const a=storedOnly?(valid(fixture?.referees)?fixture.referees:null):assign(career,fixture);
   return a?[byId(a.chief),...a.assistants.map(byId)]:[];
  }
+ function policy(career,fixture){
+  const people=crew(career,fixture);if(people.length!==3)return null;
+  const [main,...assist]=people,weighted=(key,w)=>Math.round(main.traits[key]*w+(assist[0].traits[key]+assist[1].traits[key])*(1-w)/2);
+  return {version:1,chief:main.id,assistants:assist.map(p=>p.id),strictness:weighted("strictness",.85),warning:weighted("warning",.90),foul:weighted("foul",.80)};
+ }
+ const label=(n)=>n>=70?"높음":n>=45?"보통":"낮음";
  function attach(career,fixture){
   if(!fixture||!(fixture.home===career.clubId||fixture.away===career.clubId))return fixture;
   return {...fixture,referees:assign(career,fixture)};
  }
- root.FIFOSReferees=Object.freeze({profiles,byId,valid,assign,crew,attach});
+ root.FIFOSReferees=Object.freeze({profiles,byId,valid,assign,crew,policy,label,attach});
 })(globalThis);

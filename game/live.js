@@ -8,9 +8,11 @@
   const home=blank(),away=blank(),events=[];
   for(const e of fixture.report.timeline){if(e.minute>minute)break;if(e.side!=="home"&&e.side!=="away")throw Error("경기 팀 오류");const s=e.side==="home"?home:away;s.shots++;s.goals+=e.type==="goal"?1:0;s.onTarget+=e.type==="miss"?0:1;s.xg+=e.xg;events.push(e);}
   home.xg=round(home.xg);away.xg=round(away.xg);
+  const incidents=(fixture.report.incidents||[]).filter(e=>e.minute<=minute);
+  if(Number.isInteger(fixture.report.home?.fouls)){Object.assign(home,root.FIFOSDiscipline.counts(incidents,"home"));Object.assign(away,root.FIFOSDiscipline.counts(incidents,"away"));}
   // At full time the exact final rounded values use the original engine summation order.
-  if(minute===DURATION){for(const [s,final,goals] of [[home,fixture.report.home,fixture.homeGoals],[away,fixture.report.away,fixture.awayGoals]]){if(s.goals!==goals||s.shots!==final.shots||s.onTarget!==final.onTarget||Math.abs(s.xg-final.xg)>.011)throw Error("경기 기록 불일치");s.xg=final.xg;}}
-  return {minute,home,away,events,incidents:(fixture.report.incidents||[]).filter(e=>e.minute<=minute),latest:events.at(-1)||null};
+  if(minute===DURATION){for(const [s,final,goals] of [[home,fixture.report.home,fixture.homeGoals],[away,fixture.report.away,fixture.awayGoals]]){if(s.goals!==goals||s.shots!==final.shots||s.onTarget!==final.onTarget||Math.abs(s.xg-final.xg)>.011)throw Error("경기 기록 불일치");s.xg=final.xg;if(Number.isInteger(final.fouls)&&["fouls","yellow","red"].some(k=>s[k]!==final[k]))throw Error("심판 판정 기록 불일치");}}
+  return {minute,home,away,events,incidents,latest:events.at(-1)||null};
  }
  function create(previous,league,tactic){
   if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(previous,league);
@@ -30,7 +32,7 @@
   const fixtures=s.next.fixtures.map(f=>f.round===old.round&&f.home===old.home&&f.away===old.away?fixture:f),next={...s.next,fixtures,fitness:F.recover(s.previous.fitness,s.league.teams,fixtures,old.round),discipline:root.FIFOSDiscipline.recover(s.previous.discipline,s.league.teams,fixtures,old.round)};
   Object.assign(s,{plan,tactic,detail,fixture,next,actions,changes:actions.map(e=>e.change),trace:run.trace});
  }
- function forStorage(s){if(!s.finished)throw Error("경기 종료 후 저장할 수 있습니다.");return {...s.next,fixtures:s.next.fixtures.map(f=>{if(f.round!==s.previous.round||f.home===s.previous.clubId||f.away===s.previous.clubId||!f.report)return f;const {timeline,possessions,...report}=f.report;return {...f,report};})};}
+ function forStorage(s){if(!s.finished)throw Error("경기 종료 후 저장할 수 있습니다.");return {...s.next,fixtures:s.next.fixtures.map(f=>{if(f.round!==s.previous.round||f.home===s.previous.clubId||f.away===s.previous.clubId||!f.report)return f;const {timeline,possessions,...report}=f.report;return {...f,report:{...report,incidents:(report.incidents||[]).filter(e=>e.type!=="foul")}};})};}
  function substitute(s,index,id){editable(s);if(!canSub(s))throw Error("교체 가능 횟수 또는 후보 명단을 확인하세요.");const L=root.FIFOSLineup,ss=L.slots(s.plan.formation),p=s.team.players.find(p=>p.id===id);if(!Number.isInteger(index)||!ss[index]||!s.plan.bench.includes(id)||!L.fit(p,ss[index].position))throw Error("해당 위치에 교체할 수 없습니다.");
   const ids=[...s.plan.ids],out=ids[index];if((s.fixture.report.incidents||[]).some(e=>e.type==='red'&&e.playerId===out&&e.minute<=s.minute))throw Error('퇴장 선수는 교체할 수 없습니다.');const outPlayer=s.team.players.find(p=>p.id===out);ids[index]=id;const plan=L.validate(s.team,{...s.plan,ids,bench:s.plan.bench.filter(x=>x!==id)});
   recalculate(s,plan,s.tactic,s.detail,{minute:s.minute,type:"sub",out,in:id,outName:outPlayer.nameKo||outPlayer.name,inName:p.nameKo||p.name,position:ss[index].position});
