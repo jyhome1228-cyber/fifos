@@ -9,6 +9,8 @@ on:
       - 'player-cards.*'
       - 'tests/player-profiles.test.cjs'
       - 'tests/player-cards.test.cjs'
+      - 'tests/player-packs.test.cjs'
+      - 'tests/roster.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
   pull_request:
     paths:
@@ -19,6 +21,8 @@ on:
       - 'player-cards.*'
       - 'tests/player-profiles.test.cjs'
       - 'tests/player-cards.test.cjs'
+      - 'tests/player-packs.test.cjs'
+      - 'tests/roster.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
 permissions:
   contents: read
@@ -32,3 +36,5 @@ jobs:
           node-version: '22'
       - run: node tests/player-profiles.test.cjs
       - run: node tests/player-cards.test.cjs
+      - run: node tests/player-packs.test.cjs
+      - run: node tests/roster.test.cjs

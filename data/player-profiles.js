@@ -110,9 +110,16 @@
  }
  function enrichLeague(d){return {...d,teams:d.teams.map(t=>({...t,players:t.players.map(p=>enrich(p,d.league.id,d.league.ageReferenceDate))}))};}
  function nationalityLabel(v){return v&&Object.hasOwn(countries,v)?countries[v]:v||"미등록"}
+ function profileNote(p){
+  if(!p?.profileEra)return "";
+  const era=p.profileEra,details=[];
+  if(Number.isInteger(era.archiveBirthYear))details.push("원본 출생연도 "+era.archiveBirthYear+"년");
+  if(Number.isInteger(era.archiveReferenceYear))details.push("재현 시점 "+era.archiveReferenceYear+"년");
+  return "게임 내 전성기 재현 설정"+(details.length?" · "+details.join(" · "):"");
+ }
  function facts(p,date=referenceDate){
   const age=profileAge(p,date),unknown="미등록";
-  return [["나이",age===null?unknown:age+"세"],["생년월일",validDate(p.birthDate)?p.birthDate.replace(/-/g,"."):unknown],["국적",nationalityLabel(p.nationality)],["주발",footLabels[p.preferredFoot]||unknown],["키",finite(p.heightCm)?p.heightCm+" cm":unknown],["몸무게",finite(p.weightKg)?p.weightKg+" kg":unknown],["주 포지션",p.position||unknown],["부 포지션",(p.secondaryPositions||[]).filter(Boolean).join(" · ")||"없음"]];
+  return [["나이",age===null?unknown:age+"세"],[p.profileEra?"게임 생년월일":"생년월일",validDate(p.birthDate)?p.birthDate.replace(/-/g,"."):unknown],["국적",nationalityLabel(p.nationality)],["주발",footLabels[p.preferredFoot]||unknown],["키",finite(p.heightCm)?p.heightCm+" cm":unknown],["몸무게",finite(p.weightKg)?p.weightKg+" kg":unknown],["주 포지션",p.position||unknown],["부 포지션",(p.secondaryPositions||[]).filter(Boolean).join(" · ")||"없음"]];
  }
- root.FORZAPlayerProfiles=Object.freeze({enrich,enrichLeague,nationalityLabel,ageAt,profileAge,profileDate,facts,referenceDate,nationalityChoices});
+ root.FORZAPlayerProfiles=Object.freeze({enrich,enrichLeague,nationalityLabel,ageAt,profileAge,profileDate,facts,profileNote,referenceDate,nationalityChoices});
 })(globalThis);

@@ -57,19 +57,37 @@
 
 .pack-collection-link{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:14px 0 0;padding:13px 0;border-top:1px solid #e1e5e8;flex-wrap:wrap}.pack-collection-link>span{margin-right:auto;font-size:13px;color:#38424d}.pack-collection-link .pack-btn{min-height:42px}.pack-collection-link .pack-btn.primary{background:var(--theme-ui,#18202a);border-color:var(--theme-ui,#18202a);color:#fff}
 
-/* Match the career menu surfaces without changing the foil or reveal artwork. */
-.career-menu-view .pack-workspace{gap:16px;color:#18212b}
-.career-menu-view .pack-head{background:transparent;border:0;padding:7px 0 4px;gap:16px}
-.career-menu-view .pack-head h2{font-size:clamp(23px,2vw,32px);letter-spacing:-.048em;color:#151b22}
-.career-menu-view .pack-head p{font-size:14px;line-height:1.6;color:#46515d;word-break:keep-all}
-.career-menu-view .pack-balance{background:#fff;border:1px solid #e0e3e7;padding:12px 16px;min-width:165px}
-.career-menu-view .pack-balance strong{font-size:28px;color:#18212b}
-.career-menu-view .pack-offer{padding:clamp(14px,1.5vw,22px);gap:14px;border-color:#e0e3e7}
-.career-menu-view .pack-offer-meta>b{color:#18212b}
-.career-menu-view .pack-btn.primary{background:var(--theme-ui,#172a45);border-color:var(--theme-ui,#172a45);color:#fff}
-.career-menu-view .pack-btn.active,.career-menu-view .pack-btn:hover:not(.primary):not(:disabled){background:color-mix(in srgb,var(--theme-brand,#172a45) 8%,#fff);border-color:var(--theme-brand,#172a45);color:var(--theme-ui,#172a45)}
-.career-menu-view .pack-progress i{background:var(--theme-brand,#172a45)}
-.career-menu-view .pack-collection-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(142px,13vw,200px),1fr));gap:16px 12px}
-.career-menu-view .pack-empty{grid-column:1/-1;padding:22px 0;color:#46515d}
-@media(max-width:760px){.career-menu-view .pack-head{align-items:stretch;flex-direction:column;gap:12px}.career-menu-view .pack-balance{align-self:stretch}.career-menu-view .pack-head p{font-size:13px}.career-menu-view .pack-collection-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 7px}}
-@media(max-width:430px){.career-menu-view .pack-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Player profiles: one responsive layout for catalog details and newly acquired cards. */
+.pack-profile-dialog{width:min(94vw,780px);color:#172234;background:#fff}
+.pack-profile-dialog .pack-profile-reveal{padding:0;min-height:0;background:#fff;color:#172234;text-align:left;display:block}
+.pack-profile-reveal .pack-reveal-lights{display:none}
+.pack-profile-reveal .pack-reveal-inner{width:100%;display:block;position:static}
+.pack-profile-reveal .pack-reveal-inner>h2{position:sticky;top:0;z-index:5;background:#15263c;color:#fff;font-size:15px;padding:15px 20px;font-weight:750}
+.pack-profile-layout{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:22px;padding:22px;align-items:start;border-top:3px solid var(--rarity)}
+.pack-profile-layout .pack-result-card{width:100%;box-shadow:none}
+.pack-profile-main{min-width:0;display:grid;gap:14px;text-align:left}
+.pack-profile-name{min-width:0;display:grid;gap:5px}
+.pack-profile-class{color:var(--rarity);font-size:12px;font-weight:850;line-height:1.3;letter-spacing:.025em}
+.pack-profile-name h3{font-size:clamp(21px,3vw,30px);font-weight:850;line-height:1.2;margin:0;letter-spacing:-.04em;overflow-wrap:anywhere}
+.pack-profile-reveal .pack-profile-roman{color:#506073;font-size:13px}
+.pack-profile-reveal .pack-profile-title{color:#36475b;font-size:13px}
+.pack-profile-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid #d7e0e9;background:#d7e0e9;margin:0}
+.pack-profile-facts>div{min-width:0;background:#fff;padding:9px 10px}
+.pack-profile-facts dt{color:#5e6b7c;font-size:11px;font-weight:650;margin-bottom:5px}
+.pack-profile-facts dd{margin:0;font-size:13px;font-weight:750;color:#182435;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pack-profile-reveal .pack-profile-note{color:#59697a;font-size:11px;line-height:1.5;margin-top:-7px}
+.pack-profile-stats{display:grid;gap:6px}
+.pack-profile-stats h4{font-size:14px;font-weight:850;margin:0 0 3px}
+.pack-profile-stats>div{display:grid;grid-template-columns:74px minmax(0,1fr) 24px;gap:10px;align-items:center;font-size:12px;min-height:19px}
+.pack-profile-stats>div>b{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.pack-profile-track{height:6px;background:#e6ebef;overflow:hidden}
+.pack-profile-track i{display:block;height:100%;background:var(--rarity);transform-origin:left;animation:pack-profile-meter .35s ease-out both}
+.pack-profile-footer{display:grid;gap:12px;border-top:1px solid #dfe5eb;background:#f7f9fa;padding:16px 22px;position:sticky;bottom:0;z-index:4}
+.pack-profile-footer p{color:#34475b;font-size:12px;line-height:1.5}
+.pack-profile-footer .pack-recruit-actions{justify-content:flex-end}
+.pack-profile-footer .pack-recruit-actions .pack-btn{flex:0 1 auto;min-width:104px;min-height:42px;color:#172234;background:#fff;border:1px solid #bac5cf}
+.pack-profile-footer .pack-recruit-actions .pack-btn.primary{background:#172a43;color:#fff;border-color:#172a43;min-width:144px}
+@keyframes pack-profile-meter{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:650px){.pack-profile-dialog{width:calc(100% - 16px);max-width:none;max-height:calc(100dvh - 16px)}.pack-profile-layout{padding:13px;grid-template-columns:minmax(0,116px) minmax(0,1fr);gap:12px;align-items:start}.pack-profile-main{display:contents}.pack-profile-name{min-width:0;align-self:center}.pack-profile-name h3{font-size:20px}.pack-profile-facts,.pack-profile-note,.pack-profile-stats{grid-column:1/-1}.pack-profile-facts>div{padding:9px 10px}.pack-profile-reveal .pack-reveal-inner>h2{padding:12px 13px;font-size:14px}.pack-profile-footer{padding:12px 13px}.pack-profile-footer .pack-recruit-actions .pack-btn{min-height:40px;min-width:90px}.pack-profile-footer .pack-recruit-actions .pack-btn.primary{min-width:120px}.pack-profile-stats>div{gap:7px}}
+@media(prefers-reduced-motion:reduce){.pack-profile-track i{animation:none}}
+html[data-forza-reduce-motion="true"] .pack-profile-track i{animation:none}

@@ -1,10 +1,23 @@
 "use strict";
 // Run: node tests/player-packs.test.cjs
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
-require("../game/player-packs.js");require("../game/engine.js");
+require("../data/player-profiles.js");require("../game/player-packs.js");require("../game/engine.js");
 const P=globalThis.FIFOSPlayerPacks,C=globalThis.FIFOSCore,raw=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/special-players.json"),"utf8")),players=P.validate(raw);
 const basic={version:1,id:"test",manager:"테스트",season:"2026/27",leagueId:"ENG1",clubId:"A",round:1,fixtures:[]};
 assert.equal(players.length,148);
+const Profiles=FORZAPlayerProfiles,archive=new Map(require("../data/elevos-legends.json").players.map(p=>[p.id,p])),slots=new Set();
+for(const p of players){
+ const source=archive.get(p.id);assert.ok(source,p.id);assert.equal(p.overall,source.fifos.overall);assert.deepEqual(p.stats,source.fifos.stats);assert.deepEqual(p.face,source.face);assert.equal(p.name,source.en);
+ assert.equal(Profiles.ageAt(p.birthDate,raw.profileReferenceDate),p.age);assert.ok(Profiles.facts(p).every(([,v])=>v!=="미등록"));assert.ok(Profiles.profileNote(p));
+ assert.ok(["R","L","B"].includes(p.preferredFoot));assert.ok(p.heightCm>=150&&p.heightCm<=220);assert.ok(p.weightKg>=45&&p.weightKg<=125);
+ if(p.collection==="pioneers"){assert.equal(p.age,source.age);assert.equal(p.profileEra.archiveBirthYear,source.birth);assert.equal(p.profileEra.archiveReferenceYear,source.year);}
+ if(p.collection==="lost-nations"){assert.equal(p.nationality,source.nation);assert.equal(p.profileEra.archiveBirthYear,source.birth);assert.equal(p.age,p.profileEra.archiveReferenceYear-source.birth);}
+ const f=p.face,k=(f.path||f.url)+"|"+f.x+"|"+f.y;assert.ok(!slots.has(k),p.id);slots.add(k);if(f.path)assert.ok(fs.existsSync(path.join(__dirname,"..",f.path)),p.id);
+}
+assert.equal(slots.size,148);
+assert.equal(players.filter(p=>p.nationality!==archive.get(p.id).nation).length,64);
+assert.throws(()=>P.validate({...raw,players:players.map((p,i)=>i===0?{...p,birthDate:"2000-02-30"}:p)}),/프로필 오류/);
+
 assert.equal(P.earned(basic).total,3);
 assert.equal(P.earned({...basic,fixtures:[{round:1,home:"A",away:"B",homeGoals:2,awayGoals:1},{round:2,home:"C",away:"A",homeGoals:1,awayGoals:1},{round:3,home:"B",away:"C",homeGoals:3,awayGoals:0},{round:4,home:"A",away:"C"}]}).total,6);
 for(const k of P.PACKS)assert.ok(Math.abs(P.odds(players,[],k.id).reduce((n,p)=>n+p.probability,0)-100)<1e-8);
@@ -30,6 +43,14 @@ assert.match(P.view(first.next,players,base),/영입 후보/);
 assert.match(P.view(first.next,players,base,{collectionMode:"all"}),/미획득/);
 assert.match(P.view(first.next,players,base,{reveal:{playerId:first.player.id,packId:"standard",phase:"opening"}}),/pack-dialog/);
 assert.match(P.view(first.next,players,base,{reveal:{playerId:first.player.id,packId:"standard",phase:"revealed"}}),/새로운 선수 획득/);
+for(const p of players){
+ const profile=P.view(first.next,players,base,{surface:"collection",reveal:{playerId:p.id,detail:true,phase:"revealed"}});
+ const escaped=v=>v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ assert.ok(profile.includes(escaped(p.nameKo)));assert.ok(profile.includes(escaped(p.name)));assert.match(profile,/pack-profile-dialog/);assert.match(profile,/게임 생년월일/);assert.match(profile,/주발/);assert.match(profile,/전성기 재현 설정/);assert.match(profile,/능력치/);
+ const detail=profile.slice(profile.indexOf('<dialog class="pack-dialog'));
+ assert.doesNotMatch(detail,/미등록/);
+}
+
 const lastRed=players.filter(p=>p.collection==="red").at(-1);assert.match(P.face(lastRed,base),/height:100%;left:-200%;top:-0%/);
 assert.match(P.face(players.find(p=>p.collection==="legend"),base),/https:\/\/example.test\/fifos\/public\/assets\/players\/legend-elite/);
 assert.match(P.face(players.find(p=>p.collection==="ballon"),base),/https:\/\/nineworksdatabase\.planus253\.workers\.dev/);
@@ -41,6 +62,7 @@ console.log("PASS: 148-player pool, ticket rules, exact odds, unique acquisition
  const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
  const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},setTimeout:()=>1,clearTimeout(){},window:null});
  ctx.window=ctx;
+ vm.runInContext(fs.readFileSync(path.join(__dirname,"../data/player-profiles.js"),"utf8"),ctx);
  for(const s of ["engine.js","player-packs.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../game",s),"utf8"),ctx);
  const game=fs.readFileSync(path.join(__dirname,"../game/game.js"),"utf8");
  assert.match(game,/data-pack-open|handlePackAction/);assert.match(fs.readFileSync(path.join(__dirname,"../game/index.html"),"utf8"),/player-packs\.js/);

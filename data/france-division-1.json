@@ -1678,8 +1678,9 @@
         },
         {
           "id": "FRA1-B-09",
-          "name": "Émile Hanzo",
-          "nameKo": "에밀 한조",
+          "name": "Haruto Hanzo",
+          "nameKo": "한조 하루토",
+          "nationality": "Japan",
           "squad": 1,
           "role": "OUTFIELD",
           "position": "LW",

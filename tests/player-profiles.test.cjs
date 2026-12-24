@@ -37,7 +37,7 @@ assert.deepEqual(missing,[],"New fictional players need an explicit nationality 
 assert.ok(count>0);assert.equal(Object.keys(P.nationalityChoices).length,873);
 const hanzo=P.enrich(require("../data/france-division-1.json").teams.flatMap(t=>t.players).find(p=>p.id==="FRA1-B-09"),"FRA1");
 const moreau=P.enrich(require("../data/england-division-1.json").teams.flatMap(t=>t.players).find(p=>p.id==="ENG1-N-18"),"ENG1");
-assert.equal(hanzo.nationality,"Japan");assert.equal(hanzo.age,23);assert.equal(moreau.nationality,"France");assert.equal(moreau.age,34);
+assert.equal(hanzo.nationality,"Japan");assert.equal(hanzo.name,"Haruto Hanzo");assert.equal(hanzo.nameKo,"한조 하루토");assert.equal(hanzo.age,23);assert.equal(moreau.nationality,"France");assert.equal(moreau.age,34);
 assert.equal(P.nationalityLabel(moreau.nationality),"프랑스");assert.equal(P.facts(moreau).length,8);
 assert.equal(P.ageAt("2003-03-19","2026-03-18"),22);assert.equal(P.ageAt("2003-03-19","2026-03-19"),23);
 assert.equal(P.ageAt("2026-02-30","2026-12-23"),null);assert.equal(P.ageAt("2003-01-01","2002-12-31"),null);

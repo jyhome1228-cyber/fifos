@@ -987,3 +987,4 @@ html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .caree
 .game .squad-detail-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
 .game .card-unavailable{display:grid;place-items:center;text-align:center;padding:12px;color:#26384a;border:1px solid #d1d8df}
 @media(max-width:760px){.game .squad-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.game .squad-profile-note{color:#536275;font-size:11px;line-height:1.5;margin:-7px 0 0}

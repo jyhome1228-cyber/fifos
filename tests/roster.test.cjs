@@ -15,6 +15,11 @@ assert.equal(effective.players.length,count+1);assert.equal(team.players.length,
 assert.equal(R.withTeam(other,team),team);assert.equal(R.withLeague(registered,league).teams[1],league.teams[1]);
 assert.equal(R.withTeam(registered,effective).players.length,count+1);
 assert.deepEqual(registered.recruits[0].stats,draw.player.stats);
+R.setCatalog(players);
+const canon=draw.player,legacy={...registered,recruits:[{...registered.recruits[0],nationality:"이전 국적",age:undefined,birthDate:undefined,heightCm:undefined,weightKg:undefined,preferredFoot:undefined,profileEra:undefined,overall:96,stats:{...registered.recruits[0].stats,leadership:99}}]};
+const refreshed=R.withTeam(legacy,team).players.find(p=>p.id===id);
+assert.equal(refreshed.nationality,canon.nationality);assert.equal(refreshed.birthDate,canon.birthDate);assert.equal(refreshed.preferredFoot,canon.preferredFoot);assert.equal(refreshed.shirtNumber,legacy.recruits[0].shirtNumber);assert.equal(refreshed.overall,96);assert.equal(refreshed.stats.leadership,99);assert.equal(legacy.recruits[0].nationality,"이전 국적");assert.equal(legacy.recruits[0].birthDate,undefined);
+
 assert.ok(!team.players.some(p=>p.shirtNumber===registered.recruits[0].shirtNumber));
 assert.throws(()=>R.register(registered,players,team,id),/이미/);
 const rng=()=>0,second=P.open(registered,players,"standard",rng),both=R.register(second.next,players,team,second.player.id);

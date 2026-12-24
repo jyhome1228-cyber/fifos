@@ -1,6 +1,12 @@
 "use strict";
 (function(root){
  // Registered recruits belong to the career, never the shared league catalog.
+ let specialCatalog=new Map();
+ function setCatalog(players){specialCatalog=new Map((players||[]).map(p=>[p.id,p]));}
+ // Refresh identity fields from the current card catalog without mutating old saves,
+ // earned cards, their OVR/stats, shirt numbers, training or match history.
+ const fields=["name","nameKo","nationality","age","birthDate","heightCm","weightKg","preferredFoot","profileEra","face","collectionName"];
+ function refreshProfile(p){const source=specialCatalog.get(p.id);if(!source)return p;return {...p,...Object.fromEntries(fields.filter(key=>source[key]!==undefined).map(key=>[key,source[key]]))};}
  function recruits(career){
   const list=career?.recruits??[];
   if(!Array.isArray(list)||new Set(list.map(p=>p?.id)).size!==list.length||list.some(p=>!p||p.specialOrigin!=="pack"||typeof p.id!=="string"||!career.specialPacks?.owned?.includes(p.id)||!Number.isFinite(p.overall)||!p.stats))throw Error("등록 선수 데이터 오류");
@@ -10,7 +16,7 @@
   if(!team||team.id!==career?.clubId)return team;
   const list=recruits(career);if(!list.length)return team;
   const ids=new Set(list.map(p=>p.id));
-  return {...team,players:[...team.players.filter(p=>!ids.has(p.id)),...list]};
+  return {...team,players:[...team.players.filter(p=>!ids.has(p.id)),...list.map(refreshProfile)]};
  }
  function withLeague(career,league){
   if(!league||league.id!==career?.leagueId||!recruits(career).length)return league;
@@ -28,5 +34,5 @@
   const lineup=career.lineup||root.FIFOSDiscipline.plan(roster,null,career.discipline,career.fitness);
   return {...career,lineup,recruits:[...list,player]};
  }
- root.FIFOSRoster={recruits,withTeam,withLeague,register};
+ root.FIFOSRoster={recruits,withTeam,withLeague,register,setCatalog};
 })(globalThis);
