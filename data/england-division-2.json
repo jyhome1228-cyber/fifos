@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 621,
-      "portraitSheets": 69
+      "playersRegistered": 630,
+      "portraitSheets": 70
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -23580,7 +23580,7 @@
       "kitPlan": {
         "primaryColor": "#284237",
         "secondaryColor": "#EBCB36",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -24247,6 +24247,351 @@
             "sheetHeight": 1254
           },
           "nameKo": "엘리아스 스트룀베리"
+        },
+        {
+          "id": "ENG2-V-19",
+          "name": "Michał Zaleszczuk",
+          "nameKo": "미하우 잘레슈추크",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 64,
+          "stats": {
+            "diving": 64,
+            "handling": 63,
+            "kicking": 60,
+            "reflexes": 67,
+            "positioning": 64
+          },
+          "nationality": "Poland"
+        },
+        {
+          "id": "ENG2-V-20",
+          "name": "Kouamé Serge Kouadio",
+          "nameKo": "쿠아메 세르주 쿠아디오",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 65,
+          "stats": {
+            "pace": 61,
+            "shooting": 38,
+            "passing": 55,
+            "dribbling": 52,
+            "defending": 69,
+            "physical": 71
+          },
+          "nationality": "Ivory Coast"
+        },
+        {
+          "id": "ENG2-V-21",
+          "name": "Theo Alderbrook",
+          "nameKo": "테오 앨더브룩",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 65,
+          "stats": {
+            "pace": 72,
+            "shooting": 47,
+            "passing": 63,
+            "dribbling": 65,
+            "defending": 65,
+            "physical": 63
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-V-22",
+          "name": "Kerem Göktaş",
+          "nameKo": "케렘 괵타슈",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 64,
+          "stats": {
+            "pace": 69,
+            "shooting": 45,
+            "passing": 63,
+            "dribbling": 64,
+            "defending": 65,
+            "physical": 62
+          },
+          "nationality": "Turkey"
+        },
+        {
+          "id": "ENG2-V-23",
+          "name": "Laurent De Vlieger",
+          "nameKo": "로랑 더 플리허르",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 66,
+          "stats": {
+            "pace": 59,
+            "shooting": 49,
+            "passing": 66,
+            "dribbling": 61,
+            "defending": 70,
+            "physical": 69
+          },
+          "nationality": "Belgium"
+        },
+        {
+          "id": "ENG2-V-24",
+          "name": "Facundo Silva Correa",
+          "nameKo": "파쿤도 실바 코레아",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 66,
+          "stats": {
+            "pace": 66,
+            "shooting": 61,
+            "passing": 69,
+            "dribbling": 68,
+            "defending": 61,
+            "physical": 64
+          },
+          "nationality": "Argentina"
+        },
+        {
+          "id": "ENG2-V-25",
+          "name": "Kristian Fjellheim",
+          "nameKo": "크리스티안 피엘하임",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 67,
+          "stats": {
+            "pace": 69,
+            "shooting": 65,
+            "passing": 68,
+            "dribbling": 71,
+            "defending": 37,
+            "physical": 51
+          },
+          "nationality": "Norway"
+        },
+        {
+          "id": "ENG2-V-26",
+          "name": "Kojo Kwarteng Asare",
+          "nameKo": "코조 콰르텡 아사레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 68,
+          "stats": {
+            "pace": 72,
+            "shooting": 71,
+            "passing": 53,
+            "dribbling": 67,
+            "defending": 33,
+            "physical": 69
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG2-V-27",
+          "name": "Miguel Pinho Lacerda",
+          "nameKo": "미겔 피뉴 라세르다",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/V-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 67,
+          "stats": {
+            "pace": 74,
+            "shooting": 65,
+            "passing": 62,
+            "dribbling": 70,
+            "defending": 36,
+            "physical": 55
+          },
+          "nationality": "Portugal"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -24272,9 +24617,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 68.9,
+        "rating": 69.2,
         "startingXI": 70.3,
-        "bench": 63.3,
+        "bench": 64.7,
         "attack": 70.7,
         "midfield": 70.3,
         "defence": 69.8,
@@ -24295,6 +24640,13 @@
           "height": 1254,
           "bytes": 329046,
           "sha256": "4a0c4e5935320e6f40fa227e9464ebfca7716211c2f488e8233ddc1bbf12a27e"
+        },
+        {
+          "path": "public/assets/players/eng2/V-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 306062,
+          "sha256": "7e78d7b777a57433e8fd5b39b21e53b80b733fbdd2e3fc45995015e568b3bc2e"
         }
       ],
       "crest": {
