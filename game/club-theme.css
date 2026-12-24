@@ -1,15 +1,19 @@
-/* The selected club supplies the common interface palette. Match pitch grass,
-   competition identity, card rarity and result colours keep their own meaning. */
+/* FORZA ELEVEN common navy palette. Club crests, cards, kits and match
+   identification colours remain independent of the interface. */
+.game #game-app,
 .game #game-app[data-club-theme="true"]{
- --frame-base:color-mix(in srgb,var(--theme-ui) 77%,#141619);
- --frame-raised:color-mix(in srgb,var(--theme-ui) 88%,#15181c);
- --frame-bg:color-mix(in srgb,var(--theme-brand) 6%,#f2f3f5);
- --frame-line:color-mix(in srgb,var(--theme-brand) 16%,#dfe2e6);
- --frame-blue:var(--theme-ui);
- --theme-deep:color-mix(in srgb,var(--theme-ui) 68%,#0e1016);
- --theme-stage:color-mix(in srgb,var(--theme-ui) 82%,#20242b);
- --theme-active:color-mix(in srgb,var(--theme-ui) 86%,#fff);
- --theme-highlight:color-mix(in srgb,var(--theme-brand) 36%,#fff);
+ --frame-base:#11243b;
+ --frame-raised:#203b59;
+ --frame-bg:#edf1f5;
+ --frame-line:#d5dfe8;
+ --frame-blue:#168ddb;
+ --theme-deep:#10243b;
+ --theme-stage:#204664;
+ --theme-active:#325b7e;
+ --theme-highlight:#90cbee;
+ --theme-wash:#e9f1f8;
+ --theme-panel:linear-gradient(112deg,#10243b,#204664);
+ --theme-ink:#11243b;
 }
 #game-app[data-club-theme="true"] .career-shell .hub-nav{background:var(--frame-base)}
 #game-app[data-club-theme="true"] .career-shell .hub-nav button:not(.active){background:transparent;color:#fff}
@@ -115,7 +119,7 @@ body.game #game-app[data-club-theme="true"] .upgrade-layout .dash-card.upgrade-p
 #game-app[data-club-theme="true"] .pm-kickoff-shade{background:linear-gradient(0deg,color-mix(in srgb,var(--theme-deep) 90%,transparent),color-mix(in srgb,var(--theme-deep) 54%,transparent))}
 #game-app[data-club-theme="true"] .pm-venue-caption{background:linear-gradient(transparent,color-mix(in srgb,var(--theme-deep) 94%,transparent))}
 #game-app[data-club-theme="true"] .pm-lineup-pitch{background:repeating-linear-gradient(0deg,#ffffff08 0 12.5%,transparent 12.5% 25%),linear-gradient(120deg,color-mix(in srgb,var(--club-ui,var(--theme-ui)) 77%,#121417),color-mix(in srgb,var(--club-ui,var(--theme-ui)) 63%,#121417))}
-#game-app[data-club-theme="true"] .broadcast-stadium-shade{background:linear-gradient(95deg,color-mix(in srgb,var(--broadcast-home) 25%,#161719),color-mix(in srgb,var(--theme-deep) 87%,transparent) 43% 57%,color-mix(in srgb,var(--broadcast-away) 25%,#161719))}
+#game-app[data-club-theme="true"] .broadcast-stadium-shade{background:linear-gradient(95deg,#10243be0,#10243b70 45% 55%,#10243be0)}
 #game-app[data-club-theme="true"] .ft-stage .scoreboard{background:linear-gradient(100deg,color-mix(in srgb,var(--theme-deep) 76%,transparent),color-mix(in srgb,var(--theme-deep) 52%,transparent),color-mix(in srgb,var(--theme-deep) 76%,transparent))}
 #game-app[data-club-theme="true"] :is(.goal-strip,.replay-score,.player-event-strip){background:var(--theme-panel)}
 #game-app[data-club-theme="true"] .broadcast-topbar .competition-mark{filter:brightness(0) invert(1)}
@@ -134,11 +138,7 @@ body.game #game-app[data-club-theme="true"] .upgrade-layout .dash-card.upgrade-p
 
 /* Visual QA: use club colour as emphasis; keep player silhouettes distinct
    from the pitch and remove blue interaction states left by legacy layers. */
-.game #game-app[data-club-theme="true"]{
- --frame-bg:color-mix(in srgb,var(--theme-brand) 3%,#f4f5f6);
- --theme-deep:color-mix(in srgb,var(--theme-ui) 43%,#18191b);
- --theme-stage:color-mix(in srgb,var(--theme-ui) 57%,#202123);
-}
+
 #game-app[data-club-theme="true"] .tac-pitch{background-color:var(--theme-deep)}
 #game-app[data-club-theme="true"] .tac-pitch-player .tac-pitch-rating{background:var(--theme-deep);color:#fff}
 #game-app[data-club-theme="true"] .tac-pitch .tac-pitch-player.selected{background:var(--theme-stage)}
@@ -153,3 +153,10 @@ body.game #game-app[data-club-theme="true"] .upgrade-layout .dash-card.upgrade-p
 #game-app[data-club-theme="true"] .menu-cards .pack-owned-item:focus-visible{outline-color:var(--theme-highlight)}
 #game-app[data-club-theme="true"] #upgrade-dialog{background:var(--theme-deep)}
 #game-app[data-club-theme="true"] #upgrade-dialog .upgrade-reveal .button{color:#17191c}
+
+
+/* Stable navy gradients on the main navigation and match presentation. */
+#game-app[data-club-theme="true"] .career-shell .hub-nav{background:linear-gradient(105deg,#11243b,#203b59)}
+#game-app[data-club-theme="true"] .career-shell .hub-season-metrics{background:linear-gradient(105deg,#11243b,#203b59)}
+#game-app[data-club-theme="true"] :is(.pm-fixture-hero,.pm-kickoff){border-color:#203b59}
+#game-app[data-club-theme="true"] :is(.pm-fixture-hero,.pm-kickoff)::before{background:linear-gradient(110deg,#10243b,#204664)}
