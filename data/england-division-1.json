@@ -11921,6 +11921,351 @@
             "physical": 59
           },
           "nameKo": "쥘 르나르"
+        },
+        {
+          "id": "ENG1-K-19",
+          "name": "Oskar Soderberg",
+          "nameKo": "오스카르 쇠데르베리",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 69,
+          "stats": {
+            "diving": 70,
+            "handling": 68,
+            "kicking": 66,
+            "reflexes": 72,
+            "positioning": 68
+          },
+          "nationality": "Sweden"
+        },
+        {
+          "id": "ENG1-K-20",
+          "name": "Emeka Nwosu",
+          "nameKo": "에메카 은워수",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 27,
+          "shirtNumber": 20,
+          "overall": 71,
+          "stats": {
+            "pace": 67,
+            "shooting": 42,
+            "passing": 60,
+            "dribbling": 57,
+            "defending": 75,
+            "physical": 77
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-K-21",
+          "name": "Jens van Dijk",
+          "nameKo": "옌스 판데이크",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 70,
+          "stats": {
+            "pace": 77,
+            "shooting": 54,
+            "passing": 69,
+            "dribbling": 70,
+            "defending": 70,
+            "physical": 68
+          },
+          "nationality": "Netherlands"
+        },
+        {
+          "id": "ENG1-K-22",
+          "name": "Sami Trabelsi",
+          "nameKo": "사미 트라벨시",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 70,
+          "stats": {
+            "pace": 75,
+            "shooting": 51,
+            "passing": 68,
+            "dribbling": 70,
+            "defending": 72,
+            "physical": 69
+          },
+          "nationality": "Tunisia"
+        },
+        {
+          "id": "ENG1-K-23",
+          "name": "Matej Vacek",
+          "nameKo": "마테이 바체크",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 26,
+          "shirtNumber": 23,
+          "overall": 70,
+          "stats": {
+            "pace": 63,
+            "shooting": 56,
+            "passing": 71,
+            "dribbling": 66,
+            "defending": 74,
+            "physical": 72
+          },
+          "nationality": "Czech Republic"
+        },
+        {
+          "id": "ENG1-K-24",
+          "name": "Callum Fenwick",
+          "nameKo": "캘럼 펜윅",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 70,
+          "stats": {
+            "pace": 70,
+            "shooting": 66,
+            "passing": 73,
+            "dribbling": 72,
+            "defending": 64,
+            "physical": 67
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-K-25",
+          "name": "Nicolas Ferreyra",
+          "nameKo": "니콜라스 페레이라",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 21,
+          "shirtNumber": 25,
+          "overall": 72,
+          "stats": {
+            "pace": 74,
+            "shooting": 69,
+            "passing": 73,
+            "dribbling": 75,
+            "defending": 44,
+            "physical": 58
+          },
+          "nationality": "Argentina"
+        },
+        {
+          "id": "ENG1-K-26",
+          "name": "Kofi Agyeman",
+          "nameKo": "코피 아예망",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 73,
+          "stats": {
+            "pace": 76,
+            "shooting": 76,
+            "passing": 56,
+            "dribbling": 71,
+            "defending": 38,
+            "physical": 74
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG1-K-27",
+          "name": "Tiago Faria",
+          "nameKo": "티아구 파리아",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/K-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 72,
+          "stats": {
+            "pace": 76,
+            "shooting": 70,
+            "passing": 68,
+            "dribbling": 76,
+            "defending": 42,
+            "physical": 61
+          },
+          "nationality": "Portugal"
         }
       ],
       "formation": "4-3-3",
@@ -11938,9 +12283,9 @@
         "ENG1-K-07"
       ],
       "strength": {
-        "rating": 72.3,
+        "rating": 72.7,
         "startingXI": 73.5,
-        "bench": 67.9,
+        "bench": 69.5,
         "attack": 73.3,
         "midfield": 74.3,
         "defence": 72.8,
