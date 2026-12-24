@@ -1,0 +1,108 @@
+(() => {
+ "use strict";
+ const HOLD_MS=9000, FADE_MS=1200;
+ const app=document.getElementById("game-app");
+ if(!app)return;
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+ const motionDisabled=()=>reduced.matches||document.documentElement.dataset.forzaReduceMotion==="true";
+ const list=Array.isArray(window.FORZA_WELCOME_BACKGROUNDS)?window.FORZA_WELCOME_BACKGROUNDS:[];
+ const sources=[...new Set(list.filter(src=>typeof src==="string"&&src.trim()).map(src=>new URL(src,document.baseURI).href))];
+ let controller=null;
+ function mount(stage){
+  let ended=false, timer=null, fadeTimer=null, current=null, incoming=null, pending=null, nextIndex=0, sequence=0, prepared=null, first=true;
+  const failed=new Set();
+  const alive=()=>!ended&&stage.isConnected;
+  const active=()=>alive()&&!document.hidden&&!motionDisabled();
+  function clearTimer(){clearTimeout(timer);timer=null;}
+  function layer(img,entering=false){
+   const el=document.createElement("div");
+   el.className="welcome-motion-layer"+(entering?" is-incoming":"");
+   el.dataset.pan=sequence++%2?"reverse":"forward";
+   img.classList.add("welcome-stadium");
+   el.append(img);
+   stage.append(el);
+   return el;
+  }
+  const fallback=stage.querySelector("img.welcome-stadium");
+  if(fallback)current=layer(fallback);
+  function finish(){
+   clearTimeout(fadeTimer);fadeTimer=null;
+   if(!incoming)return;
+   current?.remove();
+   current=incoming;incoming=null;
+   current.classList.remove("is-incoming","is-visible");
+   stage.classList.remove("welcome-image-fallback");
+   for(const child of [...stage.children])if(child!==current)child.remove();
+  }
+  function schedule(){
+   clearTimer();
+   if(!active()||!current||incoming||!prepared)return;
+   timer=setTimeout(advance,HOLD_MS);
+  }
+  function preload(){
+   if(!alive()||pending||prepared||!sources.length)return;
+   const displayed=current?.querySelector("img")?.src;
+   let candidate=null;
+   for(let i=0;i<sources.length;i++){
+    const src=sources[nextIndex++%sources.length];
+    if(src!==displayed&&!failed.has(src)){candidate=src;break;}
+   }
+   if(!candidate)return;
+   const img=new Image();
+   img.alt="";img.decoding="async";img.draggable=false;
+   pending=img;
+   const unavailable=()=>{
+    if(pending!==img)return;
+    pending=null;failed.add(candidate);preload();
+   };
+   img.onerror=unavailable;
+   img.onload=async()=>{
+    try{if(img.decode)await img.decode();}catch{unavailable();return;}
+    if(!alive()||pending!==img)return;
+    pending=null;prepared=img;
+    // The first verified artwork replaces the temporary stadium immediately.
+    if(first&&!document.hidden){first=false;advance(true);}
+    else schedule();
+   };
+   img.src=candidate;
+  }
+  function advance(initial=false){
+   clearTimer();
+   if(!alive()||!prepared||incoming||document.hidden||(!initial&&!active()))return;
+   const img=prepared;prepared=null;
+   incoming=layer(img,true);
+   if(!current||motionDisabled()){
+    finish();preload();return;
+   }
+   // Commit the hidden layer before revealing it, even on fast image-cache hits.
+   void incoming.offsetWidth;
+   incoming.classList.add("is-visible");
+   fadeTimer=setTimeout(()=>{if(alive()){finish();preload();}},FADE_MS+50);
+  }
+  function sync(){
+   if(!alive())return;
+   stage.dataset.welcomePaused=String(document.hidden||motionDisabled());
+   clearTimer();
+   if(motionDisabled()&&incoming)finish();
+   if(!document.hidden&&first&&prepared){first=false;advance(true);}
+   else if(active())schedule();
+   preload();
+  }
+  sync();
+  return {stage,sync,destroy(){
+   ended=true;clearTimer();clearTimeout(fadeTimer);
+   if(pending){pending.onload=null;pending.onerror=null;pending=null;}
+  }};
+ }
+ function refresh(){
+  const stage=app.querySelector(".career-launch-scene .welcome-image");
+  if(stage===controller?.stage)return;
+  controller?.destroy();
+  controller=stage?mount(stage):null;
+ }
+ new MutationObserver(refresh).observe(app,{childList:true});
+ new MutationObserver(()=>controller?.sync()).observe(document.documentElement,{attributes:true,attributeFilter:["data-forza-reduce-motion"]});
+ document.addEventListener("visibilitychange",()=>controller?.sync());
+ reduced.addEventListener?.("change",()=>controller?.sync());
+ refresh();
+})();
