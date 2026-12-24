@@ -74,3 +74,24 @@ click({packPlayer:id});assert.match(node.innerHTML,/data-pack-register/);click({
 assert.match(ctx.__test.portrait(ctx.__test.current().recruits[0]),/pack-face/);
 assert.ok(!ctx.__test.current().lineup.ids.includes(id));
 console.log("PASS: delegated register click, persistence, portrait, reserve squad navigation");
+
+// Repeated cards remain in storage; selling a spare never removes the registered player.
+require("../game/enhancement.js");
+const E=FIFOSEnhancement,dupe=duplicate.next,copy=P.cardCopies(dupe).find(x=>x.state==="storage");
+assert.ok(copy);assert.equal(P.cardCopies(dupe).filter(x=>x.state==="registered").length,1);
+assert.throws(()=>P.sell(dupe,players,P.cardCopies(dupe).find(x=>x.state==="registered").cardId),/보관/);
+const disposal=P.sell(dupe,players,copy.cardId),afterSale=disposal.next;
+assert.equal(E.ledger(afterSale).balance-E.ledger(dupe).balance,P.salePrice(duplicate.player));
+assert.equal(P.cardCopies(afterSale).filter(x=>x.state==="storage").length,0);
+assert.equal(P.cardCopies(afterSale).filter(x=>x.state==="registered").length,1);
+assert.deepEqual(afterSale.lineup,dupe.lineup);
+assert.equal(R.withTeam(afterSale,team).players.filter(x=>x.id===id).length,1);
+assert.throws(()=>P.sell(afterSale,players,copy.cardId),/보관/);
+assert.equal(P.ledger(afterSale,players).spent,P.ledger(dupe,players).spent);
+const again=C.read({getItem:()=>C.encode([afterSale])})[0];
+assert.equal(E.ledger(again).balance,E.ledger(afterSale).balance);
+const only=P.sell(draw.next,players,P.cardCopies(draw.next)[0].cardId).next;
+assert.throws(()=>R.register(only,players,team,id),/보관/);
+assert.ok(!E.pool(only,team,players).some(x=>x.id===id));
+assert.equal(P.cardCopies(only)[0].state,"sold");
+console.log("PASS: storage-only sales, duplicate protection, EP ledger, save/reload, last-copy registration and enhancement blocked");

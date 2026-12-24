@@ -54,7 +54,7 @@
   if(!team||team.id!==career.clubId)throw Error("현재 구단을 찾을 수 없습니다.");
   if(career.sales?.some(s=>s.player.id===id))throw Error("이미 이적한 선수입니다.");
   const archive=archived(career),stored=archive.find(p=>p.id===id),list=recruits(career),roster=withTeam(career,team);
-  if(roster.players.some(x=>x.id===id))throw Error("이미 선수단에 등록된 선수입니다.");
+  if(roster.players.some(x=>x.id.replace(/^PACK-/,"")===id.replace(/^PACK-/,"")))throw Error("이미 선수단에 등록된 선수입니다.");
   const lineup=root.FIFOSDiscipline.plan(roster,career.lineup,career.discipline,career.fitness);
   const cardArchive=archive.filter(p=>p.id!==id);
   if(stored&&stored.specialOrigin!=="pack"){
@@ -62,7 +62,7 @@
    return {...career,lineup,cardArchive};
   }
   const log=root.FIFOSPlayerPacks.ledger(career,players),p=players.find(x=>x.id===id);
-  if(!p||!log.owned.includes(id))throw Error("획득한 선수만 등록할 수 있습니다.");
+  if(!p||!root.FIFOSPlayerPacks.cardCopies(career,log).some(x=>x.playerId===id&&x.state==="storage"))throw Error("획득한 보관 카드만 등록할 수 있습니다.");
   // Preserve the shirt numbers of all original club players, even stored ones.
   const used=new Set([...team.players,...roster.players].map(x=>x.shirtNumber));
   const number=stored?.shirtNumber!=null&&!used.has(stored.shirtNumber)?stored.shirtNumber:Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n))??null;
