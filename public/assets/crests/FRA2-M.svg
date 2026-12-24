@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Verrière de Lorraine Nancy">
+<title>Verrière de Lorraine Nancy</title><desc>Original single-color gothic window crest with abstract lily and stained glass tracery, 1903.</desc>
+<g fill="#BB3740">
+<path d="M200 21Q65 83 65 167v143l135 68 135-68V167Q335 83 200 21Z" fill="none" stroke="#BB3740" stroke-width="10" stroke-linejoin="round"/>
+<path d="M200 39Q81 94 81 168v132l119 60 119-60V168Q319 94 200 39Z" fill="none" stroke="#BB3740" stroke-width="3"/>
+<text x="200" y="91" font-family="Arial,sans-serif" font-size="23" font-weight="700" text-anchor="middle" letter-spacing="1.5">VERRIÈRE</text>
+<text x="200" y="113" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="1.8">DE LORRAINE</text>
+<path d="M120 254v-74q0-35 80-56 80 21 80 56v74Z" fill="none" stroke="#BB3740" stroke-width="5"/>
+<path d="M120 180h160M160 139v115m80-115v115m-80-74 40 36 40-36M120 220l40-40m80 0 40 40" fill="none" stroke="#BB3740" stroke-width="3"/>
+<path d="M200 143q-25 26-9 61-24-37-47-12-14 21 19 37-13-18 4-21 16 3 21 24h-13v11h18q-2 11-10 16 17 10 17 20 0-10 17-20-8-5-10-16h18v-11h-13q5-21 21-24 17 3 4 21 33-16 19-37-23-25-47 12 16-35-9-61Z"/>
+<path d="M111 270h178" stroke="#BB3740" stroke-width="4"/>
+<text x="200" y="302" font-family="Arial,sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="4">NANCY</text>
+<text x="200" y="332" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="3">1903</text>
+</g></svg>
