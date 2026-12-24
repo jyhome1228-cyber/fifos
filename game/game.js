@@ -727,6 +727,27 @@ function homeFormation(team,plan){
  }).join("")).reverse();
  return '<div class="home-pitch" role="group" aria-label="선발 명단 '+esc(plan.formation)+'">'+rows.map(row=>'<div>'+row+'</div>').join("")+'</div>';
 }
+function bidView(c,t,p){
+ const q=window.FIFOSRoster?.quote?.(c,t,p);
+ if(!q||!leagues.find(x=>x.id===c.leagueId)?.teams.some(x=>x.id===t.id))return "";
+ const o=c.bids?.[p.id],balance=window.FIFOSEnhancement.ledger(c).balance;
+ const btn=(k,text,fee=0)=>'<button type="button" data-bid="'+k+'" data-seller="'+esc(t.id)+'" data-pid="'+esc(p.id)+'" '+(balance<fee?"disabled":"")+'>'+text+'</button>';
+ const status=o?(o.final?"최종 제안":o.fee===o.amount?"제안 수락":"상대 구단 역제안"):"영입 제안";
+ const terms=o?'내 제안 '+num(o.amount)+' EP · '+(o.until-(c.market?.week||0))+'경기 남음':(q.starter?'주전':'비주전')+' · 희망 이적료';
+ const fee=o?.fee||q.price,mid=o?Math.ceil((o.amount+o.fee)/2):0;
+ const controls=o?(!o.final&&o.fee>o.amount?btn("counter",num(mid)+" EP 재협상",mid):"")+btn("sign","계약 확정",fee)+btn("cancel","철회"):[80,90,100].map(n=>{const price=Math.round(q.price*n/100);return btn(n,num(price)+" EP 제안",price)}).join("");
+ return '<section class="bid-box"><div><b>'+status+'</b><span>보유 '+num(balance)+' EP</span></div>'+(q.unavailable?'구단 최소 인원 유지로 이적 불가':'<div>'+terms+'<strong>'+num(fee)+' EP</strong></div><div>'+controls+'</div>'+(balance<fee?'<small>잔액을 초과하는 금액은 선택할 수 없습니다.</small>':""))+'</section>';
+}
+function scouting(c){
+ const l=leagues.find(x=>x.id===c.leagueId);
+ if(!l)return "";
+ const bids=Object.entries(c.bids||{}).map(([id,o])=>{
+  const t=byClub(o.seller),p=t.players.find(q=>q.id===id);
+  return '<div class="deal-line"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(t.nameKo)+' · '+(o.until-(c.market?.week||0))+'경기 남음</span><b>'+num(o.fee)+' EP</b><button class="button" data-scout="'+esc(t.id)+'" data-pid="'+esc(id)+'">협상 계속</button></div>';
+ }).join("");
+ const history=(c.signings||[]).slice(-4).reverse().map(x=>'<div class="deal-line"><strong>'+esc(x.player.nameKo)+'</strong><span>'+esc(byClub(x.seller).nameKo)+' 영입 완료</span><b>−'+num(x.fee)+' EP</b></div>').join("");
+ return '<details class="scout"><summary>선수 영입 · '+esc(l.nameKo)+'</summary><p>구단에서 선수를 선택해 이적료를 제안하세요. 계약 전까지 EP가 차감되지 않습니다.</p><div>'+l.teams.filter(t=>t.id!==c.clubId).map(t=>'<button class="button" data-scout="'+esc(t.id)+'">'+logo(t)+' '+esc(t.nameKo)+'</button>').join("")+'</div></details>'+bids+history;
+}
 function marketPanel(c,t,full=false){
  const m=c.market||{},sales=c.sales||[],action=(id,k,label)=>'<button type="button" class="button secondary" data-deal="'+k+'" data-target="'+esc(id)+'">'+label+'</button>';
  const rows=t.players.map(p=>{
@@ -740,7 +761,7 @@ function marketPanel(c,t,full=false){
  const count=Object.keys(m.offers||{}).length;
  if(!full&&!count&&(!sales.length||sales.at(-1)?.week!==m.week))return "";
  const history=sales.slice(-5).reverse().map(x=>'<div class="deal-line"><strong>'+esc(x.player.nameKo||x.player.name)+'</strong><span>'+esc(byClub(x.buyer).nameKo)+' 이적 완료</span><b>+'+num(x.fee)+' EP</b>'+action(x.player.id,"buyer","영입 구단 보기")+'</div>');
- return '<section class="office-panel market"><h2>이적시장 · 받은 제안 '+count+'건</h2>'+rows.filter((_,i)=>m.offers?.[t.players[i].id]).join("")+(full?'<details><summary>이적 명단 관리 · '+Object.keys(m.list||{}).length+'명</summary><p>이적 요청 또는 명단 등록 후 경기 종료 시 제안이 도착합니다. 금액 협상은 한 번 가능합니다.</p>'+rows.filter((_,i)=>!m.offers?.[t.players[i].id]).join("")+'</details>':"")+(full?history:history.slice(0,1)).join("")+'</section>';
+ return '<section class="office-panel market"><h2>이적시장 · 받은 제안 '+count+'건</h2>'+(full?scouting(c):'')+rows.filter((_,i)=>m.offers?.[t.players[i].id]).join("")+(full?'<details><summary>이적 명단 관리 · '+Object.keys(m.list||{}).length+'명</summary><p>이적 요청 또는 명단 등록 후 경기 종료 시 제안이 도착합니다. 금액 협상은 한 번 가능합니다.</p>'+rows.filter((_,i)=>!m.offers?.[t.players[i].id]).join("")+'</details>':"")+(full?history:history.slice(0,1)).join("")+'</section>';
 }
 function finalScene(f){
  const a=byClub(f.home),b=byClub(f.away);
@@ -981,7 +1002,7 @@ function squadDetail(s,l,t,p,plan,reading=false){
  const abilities='<section class="profile-abilities" aria-labelledby="profile-ability-heading"><div class="profile-section-heading"><h3 id="profile-ability-heading">능력치</h3><div class="profile-overall"><span>종합 능력치</span><strong>'+esc(p.overall??"—")+'</strong></div></div>'+highlights+'<div class="profile-stat-list">'+statKeys.map(statRow).join("")+'</div></section>';
  const condition='<section class="profile-condition" aria-labelledby="profile-state-heading"><h3 id="profile-state-heading">선수 상태</h3><div class="profile-condition-grid"><div class="profile-condition-fitness"><div class="profile-condition-top"><span>체력 <strong class="profile-fitness-label">'+esc(fitness.label(f))+'</strong></span><strong>'+f+'<small> / 100</small></strong></div><div class="squad-detail-fitness '+squadLevel(f)+'" role="meter" aria-label="체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+f+'"><i style="width:'+f+'%"></i></div></div><div class="profile-availability '+(blocked?"is-blocked":"is-available")+'"><span>출전 상태</span><strong><i aria-hidden="true"></i>'+available+'</strong>'+(status!==available&&status!=="출전 가능"?'<small>'+esc(status)+'</small>':"")+'</div></div></section>';
  const season='<section class="profile-season" aria-labelledby="profile-season-heading"><div class="profile-section-heading"><h3 id="profile-season-heading">'+esc(s.season)+' 시즌 기록</h3><span class="profile-season-status">'+summary.rated+' / '+summary.played+' 경기 집계</span></div><div class="profile-season-grid">'+cell("출전",metric("appearances"))+cell("출전 시간",record?num(record.minutes)+"분":partial?"—":"0분")+cell(p.position==="GK"?"선방":"득점",metric(p.position==="GK"?"saves":"goals"))+cell(p.position==="GK"?"무실점":"도움",metric(p.position==="GK"?"cleanSheets":"assists"))+cell("평균 평점",record&&Number.isFinite(record.rating)?record.rating.toFixed(2):"—")+cell("MOM",metric("mom"))+'</div>'+(seasonNote?'<p class="profile-season-note">'+esc(seasonNote)+'</p>':"")+'</section>';
- return '<div class="squad-detail-frame squad-player-profile" '+clubTint(t)+'><header class="squad-detail-top profile-top"><span>선수 상세정보</span><button type="button" class="squad-close" data-action="close-player" aria-label="선수 상세정보 닫기" autofocus>×</button></header><div class="profile-layout">'+profile+'<div class="profile-data">'+abilities+(t.id===s.clubId?mindsetView(s,p)+condition:"")+(l.teams.some(x=>x.id===t.id)?season:"")+'</div></div></div>';
+ return '<div class="squad-detail-frame squad-player-profile" '+clubTint(t)+'><header class="squad-detail-top profile-top"><span>선수 상세정보</span><button type="button" class="squad-close" data-action="close-player" aria-label="선수 상세정보 닫기" autofocus>×</button></header><div class="profile-layout">'+profile+'<div class="profile-data">'+bidView(s,t,p)+abilities+(t.id===s.clubId?mindsetView(s,p)+condition:"")+(l.teams.some(x=>x.id===t.id)?season:"")+'</div></div></div>';
 }
 
 function openSquadPlayer(id,book){
@@ -1742,6 +1763,28 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
  const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.action==="replay-close"){closeReplay();return;}if(b.dataset.action==="replay-again"){runReplay();return;}if(b.dataset.replayIndex!==undefined){openReplay(Number(b.dataset.replayRound),Number(b.dataset.replayIndex));return;}if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
+ if(b.dataset.scout&&state.page==="dashboard"){
+  if(b.dataset.pid)return openRecord(b.dataset.scout,b.dataset.pid);
+  openClubBook(b.dataset.scout);
+  const roster=el.querySelector(".cb-dialog .cb-roster")?.closest("details");
+  if(roster){roster.open=true;roster.scrollIntoView({block:"start"});}
+  return;
+ }
+ if(b.dataset.bid&&state.page==="dashboard"){
+  const c=state.career,{bid:k,pid:id,seller}=b.dataset,l=leagues.find(x=>x.id===c.leagueId);
+  try{
+   const t=byClub(seller),p=t.players.find(x=>x.id===id);
+   if(k==="sign"&&!window.confirm(p.nameKo+" 선수를 "+num(c.bids[id].fee)+" EP에 영입할까요? 선수단에 등록되고 이적료가 차감됩니다."))return;
+   const next=window.FIFOSRoster.bid(c,l,seller,id,k);
+   core.update(localStorage,c,next);state.career=next;
+   if(k==="sign"){state.tab="squad";state.squadGroup="all";state.squadFilter="all";state.squadSelected=id;state.squadNotice=p.nameKo+" 영입 완료 · "+num(c.bids[id].fee)+" EP 지급";return render();}
+   if(k==="cancel")return render();
+   b.closest(".bid-box").outerHTML=bidView(next,t,p);
+   const market=el.querySelector(".market .scout");
+   if(market&&state.tab==="club")market.closest(".market").outerHTML=marketPanel(next,byClub(c.clubId),true);
+   return;
+  }catch(err){window.alert(err.message);return;}
+ }
  if(b.dataset.deal&&state.page==="dashboard"){
   const c=state.career,id=b.dataset.target,k=b.dataset.deal;
   if(k==="buyer")return openClubBook(c.sales.find(x=>x.player.id===id).buyer);
@@ -1758,7 +1801,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
   }catch(err){window.alert(err.message);return;}
  }
  if(b.dataset.action==="close-player"){document.getElementById("squad-player-dialog")?.close();return;}
- if(b.dataset.player){return openSquadPlayer(b.dataset.player,["standings","match","schedule","records"].includes(state.tab)?b.closest(".cb-dialog"):null);}
+ if(b.dataset.player){return openSquadPlayer(b.dataset.player,b.closest?.(".cb-dialog")||null);}
  if(state.page==="dashboard"&&["lineup","squad"].includes(state.tab)&&b.dataset.squadMove&&b.dataset.target){lineupEdit("squad-move",{id:b.dataset.squadMove,target:b.dataset.target});return;}
  if(state.page==="dashboard"&&state.tab==="squad"){
   if(b.dataset.squadSelect){state.squadNotice="";state.squadSelected=b.dataset.squadSelect;refreshSquadList();return;}

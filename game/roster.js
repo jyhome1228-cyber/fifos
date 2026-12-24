@@ -22,15 +22,23 @@
  function withTeam(career,team){
   if(!team||!career)return team;
   if(team.id!==career.clubId){
+   const departures=new Set((career.signings||[]).filter(x=>x.seller===team.id).map(x=>x.player.id));
+   if(departures.size){
+    const players=team.players.filter(p=>!departures.has(p.id));
+    const startingXI=team.startingXI.some(id=>departures.has(id))?root.FIFOSLineup.defaultPlan({...team,players}).ids:team.startingXI;
+    team={...team,players,startingXI};
+   }
    const incoming=(career.sales||[]).filter(s=>s.buyer===team.id&&!team.players.some(p=>p.id===s.player.id));
    return incoming.length?{...team,players:[...team.players,...incoming.map(s=>s.player)]}:team;
   }
+  const bought=(career.signings||[]).map(x=>x.player);
+  if(bought.length)team={...team,players:[...team.players.filter(p=>!bought.some(q=>q.id===p.id)),...bought]};
   const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;const stored=new Set([...clubCards(career).map(p=>p.id),...(career.sales||[]).map(s=>s.player.id)]);if(!list.length&&!log?.levels.size&&!growthLog&&!stored.size)return team;
   const ids=new Set(list.map(p=>p.id)),players=[...team.players.filter(p=>!ids.has(p.id)&&!stored.has(p.id)),...list.map(refreshProfile)];
   return {...team,...(stored.size?{startingXI:career.lineup?.ids||team.startingXI.filter(id=>!stored.has(id))}:{}),players:players.map(p=>{const trained=growthLog?growth.apply(career,p,growthLog):p;return log?enhance.player(career,trained,log):trained;})};
  }
  function withLeague(career,league){
-  if(!league||league.id!==career?.leagueId||(!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
+  if(!league||league.id!==career?.leagueId||(!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
   return {...league,teams:league.teams.map(t=>withTeam(career,t))};
  }
  function register(career,players,team,id){
@@ -41,7 +49,7 @@
   const lineup=root.FIFOSDiscipline.plan(roster,career.lineup,career.discipline,career.fitness);
   const cardArchive=archive.filter(p=>p.id!==id);
   if(stored&&stored.specialOrigin!=="pack"){
-   if(!team.players.some(p=>p.id===id))throw Error("현재 구단 카드가 아닙니다.");
+   if(!team.players.some(p=>p.id===id)&&!career.signings?.some(x=>x.player.id===id))throw Error("현재 구단 카드가 아닙니다.");
    return {...career,lineup,cardArchive};
   }
   const log=root.FIFOSPlayerPacks.ledger(career,players),p=players.find(x=>x.id===id);
@@ -54,7 +62,7 @@
  }
  function returnToCards(career,team,id){
   if(!team||team.id!==career.clubId)throw Error("현재 구단을 찾을 수 없습니다.");
-  const roster=withTeam(career,team),list=recruits(career),archive=archived(career),raw=list.find(p=>p.id===id)||team.players.find(p=>p.id===id);
+  const roster=withTeam(career,team),list=recruits(career),archive=archived(career),raw=list.find(p=>p.id===id)||career.signings?.find(x=>x.player.id===id)?.player||team.players.find(p=>p.id===id);
   if(!raw||archive.some(p=>p.id===id)||!roster.players.some(p=>p.id===id))throw Error("등록된 선수만 카드로 반환할 수 있습니다.");
   const remaining={...roster,players:roster.players.filter(p=>p.id!==id)},L=root.FIFOSLineup,D=root.FIFOSDiscipline,plan=D.plan(roster,career.lineup,career.discipline,career.fitness);
   if(remaining.players.length<18||remaining.players.filter(p=>p.position==="GK").length<2)throw Error("카드 반환 후에도 선수 18명과 골키퍼 2명이 필요합니다.");
@@ -90,7 +98,8 @@
    const fee=Math.max(500,Math.round((p.overall-45)**2*3/50)*50);
    market.offers[id]={buyer:buyer.id,fee,until:market.week+2,limit:buyer.need>=0?15:5};
   }
-  return {...c,market};
+  const bids=Object.fromEntries(Object.entries(c.bids||{}).filter(([,o])=>o.until>market.week));
+  return {...c,market,bids};
  }
  function trade(c,league,id,action){
   const own=league.teams.find(t=>t.id===c.clubId),p=withTeam(c,own)?.players.find(x=>x.id===id);
@@ -122,5 +131,45 @@
   }
   return {...c,market:m};
  }
- root.FIFOSRoster={offerRound,trade,recruits,withTeam,withLeague,register,returnToCards,archived,clubCards,effective,setCatalog};
+ function quote(c,t,p){
+  if(!p||!t||t.id===c.clubId||c.sales?.some(x=>x.player.id===p.id)||c.signings?.some(x=>x.player.id===p.id))return null;
+  const starter=t.startingXI.includes(p.id);
+  const base=Math.max(500,Math.round((p.overall-45)**2*3/50)*50);
+  const price=Math.ceil(base*(starter?1.55:1.35)/10)*10;
+  const unavailable=t.players.length<=18||(p.position==="GK"&&t.players.filter(q=>q.position==="GK").length<=2);
+  return {price,starter,unavailable};
+ }
+ function bid(c,league,seller,id,action){
+  const raw=league.teams.find(t=>t.id===seller),own=league.teams.find(t=>t.id===c.clubId);
+  if(!raw||!own||league.id!==c.leagueId)throw Error("소속 리그를 확인하세요.");
+  const t=withTeam(c,raw),p=t.players.find(q=>q.id===id),q=quote(c,t,p);
+  const bids={...c.bids},old=bids[id],week=c.market?.week||0;
+  if(action==="cancel"){delete bids[id];return {...c,bids};}
+  if(!q||q.unavailable)throw Error("상대 구단에서 판매할 수 없는 선수입니다.");
+  const balance=root.FIFOSEnhancement.ledger(c).balance;
+  if(["80","90","100"].includes(action)&&!old){
+   const amount=Math.round(q.price*Number(action)/100);
+   if(balance<amount)throw Error("보유 EP가 부족합니다.");
+   const floor=Math.round(q.price*(q.starter ? .97:.9));
+   bids[id]={seller,amount,fee:amount>=floor?amount:Math.round(q.price*(q.starter?1:.95)),until:week+3};
+   return {...c,bids};
+  }
+  if(!old||old.seller!==seller||old.until<=week)throw Error("협상 기한이 끝났습니다.");
+  if(action==="counter"&&old.fee>old.amount&&!old.final){
+   const amount=Math.ceil((old.amount+old.fee)/2);
+   if(balance<amount)throw Error("보유 EP가 부족합니다.");
+   bids[id]={...old,amount,fee:Math.max(amount,Math.round(q.price*(q.starter ? .97:.9))),final:true};
+   return {...c,bids};
+  }
+  if(action!=="sign"||!Number.isSafeInteger(old.fee)||old.fee<1||balance<old.fee)throw Error("계약 금액과 보유 EP를 확인하세요.");
+  const roster=withTeam(c,own);
+  const used=new Set([...roster.players,...archived(c)].map(x=>x.shirtNumber));
+  const shirtNumber=Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n));
+  if(!shirtNumber||roster.players.some(x=>x.id===id))throw Error("선수단에 등록할 수 없습니다.");
+  const player={...p,clubId:c.clubId,shirtNumber,registeredRound:c.round};
+  delete bids[id];
+  return {...c,bids,lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
+   signings:[...(c.signings||[]),{seller,fee:old.fee,player,week}]};
+ }
+ root.FIFOSRoster={bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);

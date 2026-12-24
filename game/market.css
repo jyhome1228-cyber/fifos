@@ -21,3 +21,14 @@
 @keyframes ftFade{0%,100%{opacity:0}12%,86%{opacity:1}}
 @keyframes ftZoom{to{transform:scale(1.09)}}
 @keyframes ftRise{from{opacity:0;transform:translateY(18px)}}
+.scout{margin-bottom:8px}
+.scout>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:6px}
+.scout img{width:30px;height:30px;object-fit:contain}
+#game-app .scout button{display:flex;justify-content:flex-start;gap:10px;align-items:center}
+#game-app .bid-box{display:grid;gap:10px;padding:14px;background:#edf4fa;border-left:4px solid #245073;color:#18334b;font-size:14px;margin-bottom:12px}
+.bid-box>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.bid-box strong{font-size:20px}
+.bid-box button{flex:1 1 auto;min-height:40px;background:#163855;color:white;border:none;padding:9px;cursor:pointer;font:inherit;font-weight:700}
+.bid-box button:disabled,.bid-box [data-bid=cancel]{background:#dae2ea;color:#40546b}
+.bid-box button:disabled{cursor:default}
+.bid-box button:enabled:hover{background:#245782;color:white}
