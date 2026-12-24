@@ -114,10 +114,10 @@ body.game #game-app .upgrade-layout .dash-card.upgrade-preview{background:linear
 #game-app .broadcast-shell .broadcast-stadium-shade{background:linear-gradient(95deg,color-mix(in srgb,var(--broadcast-home) 26%,#081931),#07172bdd 43% 57%,color-mix(in srgb,var(--broadcast-away) 20%,#081931))}
 /* Keep marks unobstructed. The selection edge follows the club kit. */
 #game-app .draft-onboarding .draft-orbit-club [data-orbit-view=grid] .draft-orbit-check{display:none}
-#game-app .draft-onboarding .draft-orbit-club [data-orbit-view=grid] .draft-orbit-card[aria-pressed=true]{
- background:#102944!important;color:white;box-shadow:inset 4px 0 var(--orbit-color);border-color:#102944}
-#game-app .draft-onboarding .draft-orbit-club [data-orbit-view=grid] [aria-pressed=true] .draft-orbit-caption :is(strong,b,small){color:#fff}
-#game-app .draft-orbit-club [data-orbit-view=grid] [aria-pressed=true] .draft-orbit-logo img{filter:brightness(0) invert(1)}
+body.game #game-app .career-setup .draft-orbit-flow.draft-orbit-club .draft-orbit[data-orbit-view=grid] .draft-orbit-card[aria-pressed=true]{
+ background:#dcecf9!important;color:#102944;box-shadow:inset 4px 0 #1669a7,inset 0 -2px var(--orbit-color);border-color:#102944}
+#game-app .draft-onboarding .draft-orbit-club [data-orbit-view=grid] [aria-pressed=true] .draft-orbit-caption :is(strong,b,small){color:#102944!important}
+#game-app .draft-orbit-club [data-orbit-view=grid] [aria-pressed=true] .draft-orbit-logo img{filter:none}
 #game-app .draft-orbit-club .select-club-facts b{font-variant-numeric:tabular-nums}
 #game-app .draft-orbit-club .select-club-facts span{color:#c6daf0!important;font-size:12px}
 #game-app .upgrade-layout .upgrade-preview>.competition-head{display:flex;align-items:center;gap:16px;justify-content:space-between}
