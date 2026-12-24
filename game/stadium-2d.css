@@ -1,0 +1,5 @@
+/* ELEVOS-inspired 2D venue: reserve more of the match workspace for the pitch. */
+@media(min-width:1100px){.game .broadcast-layout{grid-template-columns:minmax(0,2.35fr) minmax(300px,1fr)}}
+.game .broadcast-pitch-wrap,.game .replay-pitch{background:#202c35}
+.game #broadcast-pitch{background:#536b32}
+.game .broadcast-pitch-wrap{border-color:#263640}
