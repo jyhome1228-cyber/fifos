@@ -1088,22 +1088,27 @@ function broadcastVisible(s,events,revealed,decisionCount=Infinity,incidentCount
  if(Array.isArray(s.fixture.report.decisions))for(const side of ["home","away"]){v[side].penalties=v.events.filter(e=>e.side===side&&e.restart==="penalty").length;v[side].varReviews=decisions.filter(e=>e.side===side&&e.type==="var").length;if(Number.isInteger(full[side].freeKicks))v[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;if(Number.isInteger(full[side].corners))v[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}
  return {...v,minute:s.minute,incidents,decisions};
 }
-function kickoffAlertMarkup(second){
+function phaseElapsed(type,s){
+ const deadline=type==="kickoff"?s?.firstKickoffDeadline:type==="second-kickoff"?s?.secondKickoffDeadline:type==="halftime"?s?.halftimeDeadline:null;
+ const duration=type==="halftime"?HALFTIME_MS:KICKOFF_MS;
+ return Number.isFinite(deadline)?Math.round(Math.max(0,Math.min(duration,duration-deadline+(window.performance?.now?.()??Date.now())))):0;
+}
+function kickoffAlertMarkup(second,s=liveSession){
  const type=second?"second-kickoff":"kickoff",label=second?"후반전":"전반전";
- return '<div class="pitch-kickoff-alert" data-phase-alert="'+type+'" role="status" aria-label="'+label+' 킥오프"><span class="pitch-kickoff-period">'+label+'</span><strong>KICK OFF!</strong></div>';
+ return '<div class="pitch-kickoff-alert" data-phase-alert="'+type+'" style="--phase-elapsed:'+phaseElapsed(type,s)+'ms" role="status" aria-label="'+label+' 킥오프"><span class="pitch-kickoff-period">'+label+'</span><strong>KICK OFF!</strong></div>';
 }
 function showPitchGoal(s,e){
  const node=el.querySelector("#broadcast-goal-flash");if(!node||!s||state.page!=="live")return;
  const team=byClub(s.fixture[e.side]);
  node.innerHTML='<div class="pitch-goal-flash" role="status"><strong>GOAL!</strong><span>'+esc(matchSideName(s.fixture,e.side,s.previous.clubId))+' · '+esc(team?.nameKo||"")+'</span></div>';
  const flash=node.firstElementChild;
- setTimeout(()=>{if(node.firstElementChild===flash)node.innerHTML="";},1600);
+ setTimeout(()=>{if(node.firstElementChild===flash)node.innerHTML="";},3000);
 }
 function pitchEndMarkup(type,s){
  const full=type==="fulltime",v=live.snapshot(s.fixture,full?90:s.minute),own=s.ownHome?v.home.goals:v.away.goals,rival=s.ownHome?v.away.goals:v.home.goals;
  const title=full?(s.cupBase&&own===rival?"승부차기 진행":own>rival?"승리":own<rival?"패배":"무승부"):"전반 종료";
  const next=full?"경기 결과로 이동합니다":s.halftimeDeadline?"후반 킥오프 준비 중":"후반 킥오프 버튼으로 재개";
- return '<div class="pitch-end-alert" data-phase-alert="'+type+'"'+(full?' id="match-fulltime"':'')+' role="status" aria-label="'+(full?"경기 종료":"전반 종료")+'"><span class="pitch-end-label">'+(full?"경기 종료":"전반 종료")+'</span><strong>'+(full?"FULL TIME":"HALF TIME")+'</strong><b class="pitch-end-score">'+v.home.goals+' : '+v.away.goals+'</b>'+(full?'<span class="pitch-end-outcome">'+title+'</span>':'')+'<span class="pitch-end-next"'+(full?'':' id="half-auto-count"')+'>'+next+'</span></div>';
+ return '<div class="pitch-end-alert" data-phase-alert="'+type+'"'+(full?' id="match-fulltime"':'')+' style="--phase-elapsed:'+phaseElapsed(type,s)+'ms" role="status" aria-label="'+(full?"경기 종료":"전반 종료")+'"><span class="pitch-end-label">'+(full?"경기 종료":"전반 종료")+'</span><strong>'+(full?"FULL TIME":"HALF TIME")+'</strong><b class="pitch-end-score">'+v.home.goals+' : '+v.away.goals+'</b>'+(full?'<span class="pitch-end-outcome">'+title+'</span>':'')+'<span class="pitch-end-next"'+(full?'':' id="half-auto-count"')+'>'+next+'</span></div>';
 }
 function broadcastPhaseScene(type,s){
  const node=el.querySelector("#broadcast-phase-scene");if(!node)return;
@@ -1111,7 +1116,7 @@ function broadcastPhaseScene(type,s){
  const flash=el.querySelector("#broadcast-goal-flash");if(flash)flash.innerHTML="";
  if(node.querySelector('[data-phase-alert="'+type+'"]'))return;
  if(type==="kickoff"||type==="second-kickoff"){
-  node.innerHTML=kickoffAlertMarkup(type==="second-kickoff");return;
+  node.innerHTML=kickoffAlertMarkup(type==="second-kickoff",s);return;
  }
  if(type==="halftime"||type==="fulltime")node.innerHTML=pitchEndMarkup(type,s);
 }
@@ -1158,7 +1163,7 @@ function scheduleLive(delay){
 }
 // A single monotonic RAF clock governs the continuous match; overlays have their
 // own expiration, never extend a football minute or suspend canvas motion.
-const SPATIAL_MINUTE_MS=1500,HALFTIME_MS=5000,KICKOFF_MS=1000,FULLTIME_MS=4200;
+const SPATIAL_MINUTE_MS=1500,HALFTIME_MS=5000,KICKOFF_MS=3000,FULLTIME_MS=4200;
 // A hidden browser tab can throttle timers or suspend RAF entirely. Keep a
 // real-time position independently of rendering, including the two kickoffs
 // and halftime; catch up before resuming instead of replaying expired popups.

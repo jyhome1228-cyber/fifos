@@ -42,7 +42,7 @@
   const targets={};const runners=attackers.slice(0,5);
   runners.forEach((p,i)=>{targets[p.id]={x:fx(zones[i][0],d),y:zones[i][1]};});
   const support=attackers.slice(5).sort((a,b)=>distance(a,point)-distance(b,point))[0];
-  if(support)targets[support.id]={x:fx(94,d),y:point.y<34?7:H-7};
+  if(support)targets[support.id]={x:fx(99,d),y:point.y<34?7:H-7};
   for(const p of attackers)if(!targets[p.id])targets[p.id]={x:fx(p.row===1?66:78,d),y:clamp(p.ay,10,H-10)};
   const markers=opp.slice().sort((a,b)=>a.row-b.row||b.def-a.def);
   runners.forEach((p,i)=>{const q=markers[i];if(q){const dest=targets[p.id];targets[q.id]={x:clamp(dest.x+d*1.6,1,W-1),y:clamp(dest.y+(i%2?1.7:-1.7),2,H-2)};}});
@@ -164,9 +164,15 @@
   return {d,forward,dy,pressure,one,clear:!lane.length,keeper:opponents.find(o=>o.row===0)};
  }
  function shouldShoot(p,c,time,rng){
-  const clearShot=c.one||c.clear&&c.d<19&&c.dy<20,eligible=p.row>0&&c.forward<36&&c.d<35&&c.dy<25;
+  const clearShot=c.one||c.clear&&c.d<19&&c.dy<20;
+  if(p.row<=0||c.forward>=28||c.d>28||c.dy>=23)return false;
   const cooldown=2.0+Math.min(2.4,p.shotCount*.15);
-  return eligible&&p.hold>(clearShot?.19:.37)&&(clearShot||time-p.lastShot>cooldown)&&(clearShot||c.d<20||c.pressure<5||p.hold>.85||rng()<rate(.23));
+  if(clearShot)return p.hold>.19;
+  if(p.hold<=.37||time-p.lastShot<=cooldown)return false;
+  // Outside ordinary finishing distance, only a genuinely open, central
+  // opportunity for a strong shooter can justify a rare speculative effort.
+  if(c.d>24)return c.clear&&c.dy<12&&c.pressure>5&&(p.shoot??65)>=78&&p.hold>1.0&&rng()<rate(.15);
+  return c.d<20||c.pressure<5||p.hold>.85||rng()<rate(.23);
  }
  function shoot(w,p,opponents,rng,set=null){
   const c=chanceFor(p,opponents),pk=set?.kind==="penalty",fk=set?.kind==="freekick",header=set?.header===true,corner=set?.kind==="corner",one=!set&&c.one,g=c.keeper,origin=set?.point||foot(p);
@@ -211,15 +217,19 @@
   if(w.restart){
    const r=w.restart;r.left-=DT;
    if(r.left<=0){let taker=sides[r.side].find(p=>p.id===r.takerId);if(!taker){taker=nearest(sides[r.side].filter(p=>r.kind==="goalkick"?p.row===0:p.row>0),r.point)||sides[r.side][0];r.takerId=taker?.id||null;}
-    if(taker){if(distance(taker,r.point)>1.8)return;if(r.kind==="corner"&&r.left> -3.5&&sides[r.side].filter(p=>r.runners?.includes(p.id)&&distance(p,r.targets[p.id])<7).length<Math.min(3,r.runners?.length||0))return;Object.assign(b,r.point,{z:0});pickUp(w,taker);w.restart=null;
+    if(taker){if(distance(taker,r.point)>1.8)return;if(r.kind==="corner"&&r.left> -5.8&&sides[r.side].filter(p=>r.runners?.includes(p.id)&&depth(p,p.dir)>=87&&Math.abs(p.y-34)<17&&distance(p,r.targets[p.id])<8).length<Math.min(3,r.runners?.length||0))return;Object.assign(b,r.point,{z:0});pickUp(w,taker);w.restart=null;
      if(r.kind==="penalty"||r.kind==="freekick"&&r.direct){shoot(w,taker,sides[other(r.side)],rng,r);return;}
      if(r.kind==="corner"){
       const runners=sides[r.side].filter(p=>r.runners?.includes(p.id)),support=sides[r.side].find(p=>p.id===r.supportId),opponents=sides[other(r.side)];
-      const ranked=runners.map(p=>({p,score:p.physical*.095+p.shoot*.045+clearSpace(p,opponents)*1.55+rng()*4})).sort((a,b)=>b.score-a.score);
-      const short=support&&distance(support,r.point)<17&&clearSpace(support,opponents)>3&&rng()<.18;
-      const receiver=short?support:ranked[0]?.p||support||nearest(sides[r.side].filter(p=>p.id!==taker.id),r.point);
+      const ad=taker.dir,ready=runners.filter(p=>depth(p,ad)>=87&&Math.abs(p.y-34)<17);
+      const ranked=(ready.length?ready:runners).map(p=>({p,score:p.physical*.095+p.shoot*.045+clearSpace(p,opponents)*1.55-distance(p,r.targets[p.id])*.65+rng()*4})).sort((a,b)=>b.score-a.score);
+      const short=!ready.length&&support&&depth(support,ad)>=96&&distance(support,r.point)<12&&clearSpace(support,opponents)>4&&rng()<.06;
+      const receiver=short?support:ranked[0]?.p||support;
       if(receiver){
-       const ad=taker.dir,target=short?{x:receiver.x,y:receiver.y}:{x:clamp(receiver.x+receiver.vx*.26+ad*(rng()-.5)*1.8,2,W-2),y:clamp(receiver.y+receiver.vy*.25+(rng()-.5)*2.3,2,H-2)};
+       // Cross to a penalty-area delivery zone even if the runner is still arriving.
+       // Never aim a corner at a midfielder who is still outside the box.
+       const zone=r.targets[receiver.id]||{x:fx(93,ad),y:34};
+       const target=short?{x:receiver.x,y:receiver.y}:{x:fx(clamp(ready.includes(receiver)?depth(receiver,ad)+receiver.vx*ad*.20+(rng()-.5)*1.5:depth(zone,ad),88.8,98.5),ad),y:clamp(ready.includes(receiver)?receiver.y+receiver.vy*.20+(rng()-.5)*1.8:zone.y,21,47)};
        const len=distance(r.point,target),speed=short?clamp(10+len*.34,12,24):clamp(13+len*.21,17,23);
        kick(w,taker,target,"pass",rng,{origin:r.point,receiver:receiver.id,travelTime:len/speed,restart:"corner",cross:!short,loft:!short,decisionId:r.decisionId});return;
       }
@@ -268,6 +278,13 @@
   }
   const f=b.flight,old={x:b.x,y:b.y,z:b.z};b.x+=b.vx*DT;b.y+=b.vy*DT;b.z=Math.max(0,b.z+b.vz*DT-4.9*DT*DT);b.vz=b.z>0?b.vz-9.8*DT:0;
   const friction=Math.pow(b.z>0?.992:.977,DT/.20);b.vx*=friction;b.vy*=friction;if(f)f.age+=DT;
+  // A cross drops into the six-yard / penalty-spot area, not a long lateral
+  // ball that keeps sailing after its intended target. Preserve actual
+  // interception and landing; reduce horizontal speed only past the target.
+  if(f?.cross&&((b.x-f.point.x)*b.vx+(b.y-f.point.y)*b.vy>=0||f.crossLanded)){
+   if(!f.crossLanded){f.crossLanded=true;b.vx*=.42;b.vy*=.42;}
+   else{b.vx*=.79;b.vy*=.79;}
+  }
   // Segment/point intersection prevents tunnelling at high ball speed.
   const dx=b.x-old.x,dy=b.y-old.y,l2=dx*dx+dy*dy;
   let intercept=null,interceptT=2,edgeT=1;

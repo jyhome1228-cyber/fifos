@@ -27,6 +27,7 @@ for(let i=0;i<12;i++){
   assert.equal(shots.length,r[side].shots);assert.equal(shots.filter(e=>e.type==="goal").length,result[side+"Goals"]);
   assert.equal(shots.filter(e=>e.type!=="miss").length,r[side].onTarget);
   for(const e of shots){assert.ok(e.at>0&&e.at<=1);assert.ok(e.xg>0&&e.xg<=1);assert.ok(Number.isFinite(e.origin.x)&&Number.isFinite(e.end.x));
+   if(!e.restart){const d=(e.side==="home"?1:-1)*(e.minute>45?-1:1),distance=Math.hypot((d===1?1-e.origin.x:e.origin.x)*105,(e.origin.y-.5)*68);assert.ok(distance<=28.8,"open-play shots must not exceed the calibrated finishing range");}
    if(e.type==="goal"){assert.ok(e.end.x===0||e.end.x===1);assert.ok(e.end.y>30.34/68&&e.end.y<37.66/68);}
   }
  }
@@ -39,7 +40,7 @@ for(let i=0;i<12;i++){
    if(sample.ball.carrierId){const p=sample.players.find(p=>p.id===sample.ball.carrierId);if(p)assert.ok(Math.hypot((p.x-sample.ball.x)*105,(p.y-sample.ball.y)*68)<1.1);}
    if(sample.trail&&!sample.ball.carrierId)flightObserved=true;
    if(sample.restart?.kind==="corner"){assert.equal(sample.ball.carrierId,null);assert.ok(Math.abs(sample.ball.x-sample.restart.x)<1e-9&&Math.abs(sample.ball.y-sample.restart.y)<1e-9);if(sample.restart.y<.5)topCorner++;else bottomCorner++;}
-   if(sample.trail?.cross){cornerCrosses++;assert.ok(sample.trail.restart==="corner");assert.ok(!sample.ball.carrierId); }
+   if(sample.trail?.cross){cornerCrosses++;assert.ok(sample.trail.restart==="corner");assert.ok(!sample.ball.carrierId);const d=sample.players.find(p=>p.side===sample.ball.side)?.dir;if(d)assert.ok((d===1?sample.ball.x:1-sample.ball.x)*105>=83.5,"corner delivery must stay near the penalty area");}
    if(sample.restart?.kind==="throw"){assert.equal(sample.ball.carrierId,null);assert.ok(sample.ball.y===0||Math.abs(sample.ball.y-1)<1e-9);assert.ok(Math.abs(sample.restart.y-sample.ball.y)<.02,"throw-in must use the sideline crossed by the actual ball");if(sample.restart.y<.5)topThrows++;else bottomThrows++;}
   }
   const a=samples[3],b=samples[4],deltas=b.players.map(p=>{const q=a.players.find(q=>q.id===p.id);return q?Math.round(Math.hypot(p.x-q.x,p.y-q.y)*10000):0;});
@@ -63,6 +64,7 @@ for(const dir of [1,-1]){
  const keeper={row:0,x:dir===1?103:2,y:34,dir:-dir},trailing={row:1,x:dir===1?82:23,y:38,dir:-dir};
  const c=FIFOSSpatial.chanceFor(striker,[keeper,trailing]);assert.ok(c.one);assert.equal(FIFOSSpatial.shouldShoot(striker,c,100,()=>.99),true);
  const blocking={row:1,x:dir===1?94:11,y:34,dir:-dir};const blocked=FIFOSSpatial.chanceFor(striker,[keeper,blocking]);assert.equal(blocked.one,false);assert.equal(FIFOSSpatial.shouldShoot(striker,blocked,100,()=>.99),false);
+ const remote={...striker,x:dir===1?70:35,y:34,hold:3,lastShot:0,shoot:99};assert.equal(FIFOSSpatial.shouldShoot(remote,FIFOSSpatial.chanceFor(remote,[keeper]),100,()=>0),false);
 }
 console.log("PASS spatial match: autonomous movement, ball flight, goal-plane validation, determinism, continuity, tactical prefix, halftime and compact save",{averageGoals:totalGoals/12,averageShots:totalShots/12,redObserved,passCompletion:totalCompleted/totalPasses,topThrows,bottomThrows,averageFouls:totalFouls/12,averagePenalties:totalPK/12,averageFreeKicks:totalFK/12,oneShots,oneGoals,corners,cornerCrosses,cornerShots,multiScoringSides,eligibleScoringSides});
 
