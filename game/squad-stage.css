@@ -1,0 +1,92 @@
+/* Team screens: club colours over a consistent broadcast navy. */
+#game-app .career-shell :is(.squad-header,.tac-header,.pack-head){
+ background:linear-gradient(113deg,#0d2037 20%,#183753 70%,color-mix(in srgb,var(--action) 55%,#132e4d));
+ color:white;border:0;box-shadow:inset 0 -3px var(--accent);padding:16px 20px
+}
+#game-app .career-shell :is(.squad-heading,.tac-header-title,.pack-head,.squad-header-stats) :is(h2,strong){color:white;font-weight:700}
+#game-app .career-shell :is(.squad-heading,.tac-header-title,.pack-head,.squad-header-stats) :is(p,span,small){color:#d0e3f6}
+#game-app .career-shell :is(.squad-header-crest,.tac-header-crest){background:none;clip-path:none;padding:0;box-shadow:none;border:0}
+#game-app .tac-header .tac-save-status{color:#b8ecff}
+#game-app .tac-header .tac-save-status.dirty{color:#ffd788}
+#game-app .career-shell :is(.squad-header,.tac-header) .button.secondary{background:#ffffff10;border-color:#ffffff69;color:white}
+#game-app .career-shell :is(.squad-header,.tac-header) .button:hover:enabled{background:#25517d;color:white}
+#game-app .career-shell .tac-header .button.primary:enabled{background:#81dbff;color:#102239}
+#game-app .squad-workspace .squad-group-heading{padding:9px 13px;background:#dfe8f1;border-left:4px solid var(--action);margin-bottom:12px}
+#game-app .squad-group-heading .unit-rating{margin-left:auto;color:#314860}
+#game-app .unit-rating b{font-size:16px;margin-left:5px;color:#102a48}
+#game-app .squad-workspace .squad-player-card{border:1px solid #ced9e5;transition:translate .18s,box-shadow .18s}
+#game-app .squad-workspace .squad-player-card:is(:hover,:focus-visible){translate:0 -4px;transform:none;box-shadow:0 10px 20px #081c3533;outline:2px solid var(--action);outline-offset:1px}
+#game-app .squad-player-card .squad-card-info{background:linear-gradient(#fff,#f0f5fa);padding:9px}
+#game-app .squad-player-card .framed-card-meta{color:#1a3856;font-weight:700}
+#game-app .squad-card-fitness i{transform-origin:left}
+#game-app .tactic-workspace .tac-pitch{
+ background:repeating-linear-gradient(0deg,#ffffff05 0 10%,transparent 10% 20%),radial-gradient(ellipse at center,#215378,#0b223b);
+ border:1px solid #163b59
+}
+#game-app .tac-formation .tac-formation-mini{background:#193854;border-color:#6f90ac}
+#game-app .tac-formation.active .tac-formation-mini{background:#0c608a;border-color:#79e1ff}
+#game-app .tac-formations .tac-formation.active{background:#112e4b;color:white;box-shadow:inset 0 -3px #71d4ff;border-color:#173955}
+#game-app .tac-formation.active strong{color:white}
+#game-app .tac-metrics b{font-weight:700}
+#game-app .tac-metrics .fit-delta{color:#53687b;font-size:11px}
+#game-app .tac-pitch .tac-pitch-player{background:#091e34e8;box-shadow:0 5px 10px #02172a55}
+#game-app .tac-pitch .tac-pitch-player.selected{outline:2px solid #70e4ff;outline-offset:2px;box-shadow:0 0 20px #38adff78;background:#064977;z-index:2}
+#game-app .tac-pitch .tac-pitch-player.tac-drop-target{outline:3px solid #ffcd75;outline-offset:2px}
+#game-app .tac-pitch-player .tac-pitch-rating{font-weight:700}
+#game-app .tac-roster-player.selected{box-shadow:inset 3px 0 var(--action);background:#e3eff9}
+.game .squad-dialog::backdrop,.game .upgrade-dialog::backdrop,.game .pack-dialog::backdrop{background:#061628ad;backdrop-filter:blur(4px)}
+.game .squad-player-profile .profile-top{background:#0e233c;color:white;border:0}
+.game .squad-player-profile .profile-top .squad-close{color:white;background:none}
+.game .squad-player-profile .profile-top .squad-close:hover{background:#294766}
+.game .squad-player-profile .profile-rail{background:#eef4f9}
+.game .squad-player-profile .profile-card-stage{background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--club-color) 50%,#47688b),#0d223c 82%);border:0;overflow:hidden}
+.game .profile-card-stage:before{display:none}
+.game .profile-card-stage .fe-card{box-shadow:0 12px 22px #07162666}
+.game .squad-player-profile :is(h2,h3,strong,b,.button){font-weight:700;letter-spacing:-.03em}
+.game .profile-best{display:flex;align-items:center;gap:7px 16px;padding:9px 12px;background:#e9f1f8;color:#294760;font-size:13px;flex-wrap:wrap;margin:8px 0}
+.game .profile-best span:first-child{font-weight:700;color:#11283e}
+.game .profile-best b{margin-left:3px;color:#10558b}
+.game .squad-player-profile .squad-detail-track i{transform-origin:left}
+.game .profile-season-grid{border-top:2px solid var(--profile-accent)}
+#game-app .upgrade-preview .upgrade-card-compare{background:radial-gradient(ellipse at 75% 44%,color-mix(in srgb,var(--action) 52%,#638bb5),transparent 57%),linear-gradient(108deg,#0c213a,#183653);overflow:hidden}
+#game-app .upgrade-card-compare .upgrade-arrow{display:grid;place-items:center;color:#90e3ff}
+#game-app .upgrade-preview .ep-after{display:flex;justify-content:space-between;font-size:13px;gap:6px;color:#466078;padding-bottom:12px}
+#game-app .upgrade-preview .upgrade-cost{margin-bottom:6px}
+#game-app .upgrade-stat-grid b{font-variant-numeric:tabular-nums}
+#game-app .upgrade-attempt{box-shadow:inset 0 -3px #0002}
+#game-app .upgrade-chance-track i{transform-origin:left}
+#game-app .pack-offers .pack-offer{--series:#a32641;--halo:#91324b;position:relative;isolation:isolate;overflow:hidden;border:0;box-shadow:0 4px 14px #13284114;padding:20px;gap:13px}
+#game-app .pack-offers .pack-offer:nth-child(2){--series:#245383;--halo:#427aad}
+#game-app .pack-offers .pack-offer:nth-child(3){--series:#805617;--halo:#a27c3c}
+#game-app .pack-offers .pack-offer:before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:calc(var(--pack-height) + 38px);background:radial-gradient(ellipse at 50% 60%,var(--halo),#0a1c32 76%);border-top:3px solid var(--series)}
+#game-app .pack-offers{--pack-height:clamp(206px,33vh,334px)}
+#game-app .pack-offer .pack-foil{height:var(--pack-height);width:auto;max-width:100%;flex:none;box-shadow:0 14px 20px #030f20a6;margin-bottom:18px}
+#game-app .pack-offer .pack-foil-type b{font-size:clamp(15px,2.5vh,23px);font-weight:700}
+#game-app .pack-offer .pack-offer-meta>b{color:var(--series);font-weight:700}
+#game-app .pack-offer .pack-btn.primary{background:var(--series);border:0;font-weight:700;margin-top:auto}
+#game-app .pack-offer .pack-btn.primary:enabled:hover{filter:brightness(1.18)}
+#game-app .pack-offer .pack-odds summary{font-weight:700;color:#234563;padding:5px 0}
+@media(max-width:760px){
+ #game-app .career-shell :is(.squad-header,.tac-header,.pack-head){padding:12px}
+ #game-app .pack-offers .pack-offer{padding:14px}
+ #game-app .pack-offers{--pack-height:234px;grid-template-columns:1fr}
+ #game-app .pack-offer .pack-foil{width:172px}
+ #game-app .profile-best{font-size:12px;gap:6px}
+}
+@keyframes team-rise{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes team-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes team-light{from{opacity:0;scale:.82}to{opacity:1;scale:1}}
+@keyframes team-draw{from{opacity:0;transform:perspective(800px) rotateY(-30deg) translateY(14px)}to{opacity:1;transform:perspective(800px) rotateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]){
+  & #game-app[data-screen-enter=true] :is(.squad-group,.pack-offer,.tac-pitch-row){animation:team-rise .32s ease-out backwards}
+  & #game-app[data-screen-enter=true] :is(.squad-group,.pack-offer,.tac-pitch-row):nth-child(2){animation-delay:60ms}
+  & #game-app[data-screen-enter=true] :is(.squad-group,.pack-offer,.tac-pitch-row):nth-child(3){animation-delay:120ms}
+  & .squad-dialog[open] .profile-card-stage .fe-card,& .upgrade-preview .upgrade-card-compare>div:last-child{animation:team-draw .38s cubic-bezier(.2,.7,.25,1) backwards}
+  & .squad-dialog[open] .squad-detail-track i,& .upgrade-chance-track i{animation:team-fill .44s ease-out backwards}
+  & .tac-pitch-player.selected,& .upgrade-reveal-summary,& .pack-reveal-inner h2{animation:team-light .3s ease-out backwards}
+  & .pack-offer:focus-within .pack-foil:after{transform:translateX(100%)}
+ }
+}
+@media(prefers-reduced-motion:reduce){#game-app .squad-workspace .squad-player-card:hover{translate:none}}
+html[data-forza-reduce-motion=true] #game-app .squad-workspace .squad-player-card:hover{translate:none}
