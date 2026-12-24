@@ -224,3 +224,16 @@ body.game #game-app[data-club-theme="true"] .upgrade-layout .dash-card.upgrade-p
 #pack-reveal.pack-award .pack-profile-track i{background:#203b59}
 #pack-reveal.legend-draw.pack-award .pack-profile-track i{background:#94701e}
 #pack-reveal.pack-award .pack-profile-footer{width:100%;box-sizing:border-box;color:#172234}
+
+/* Final visual retest: keep calendar crests readable on the next-match tile
+   and carry the same profile contrast into the owned-card dialog. */
+#game-app .week .day.upcoming .diary-crest.club-initial{color:#fff}
+#game-app .result-highlight-item:not(.is-goal) .result-highlight-minute>small{color:#4a5d70}
+#game-app .upgrade-layout .upgrade-preview .upgrade-card-compare>div:last-child:not(:first-child)>span:first-child{color:#ffebbb}
+#pack-reveal .pack-profile-reveal{width:100%;max-width:none;padding:0}
+#pack-reveal .pack-profile-reveal .pack-reveal-inner{width:100%;max-width:none}
+#pack-reveal:not(.legend-draw) .pack-profile-reveal #pack-dialog-title{display:block;width:100%;box-sizing:border-box;background:linear-gradient(112deg,#10243b,#204664);color:#fff;text-align:left;border-left:4px solid #90cbee}
+#pack-reveal:not(.legend-draw) .pack-profile-layout{background:#f2f6fa;color:#172234}
+#pack-reveal:not(.legend-draw) .pack-profile-class{color:#203b59}
+#pack-reveal:not(.legend-draw) .pack-profile-track i{background:#203b59}
+#pack-reveal .pack-profile-reveal .pack-profile-footer{width:100%;box-sizing:border-box}

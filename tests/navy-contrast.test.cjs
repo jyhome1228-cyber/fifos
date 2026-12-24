@@ -18,3 +18,12 @@ const pairs=[
 for(const [label,fg,bg] of pairs)assert.ok(contrast(fg,bg)>=4.5,label+' '+contrast(fg,bg));
 for(const token of ['--ui-home:#203b59','--ui-away:#7899b1','.result-highlight-item.is-rival-event.is-goal','.pack-profile-layout{background:#f2f6fa','.broadcast-shell .broadcast-stadium-shade'])assert.ok(css.includes(token),'Missing '+token);
 console.log(pairs.length+' contrast pairs pass; comparison surfaces use fixed navy/blue.');
+const vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'../game/game.js'),'utf8');
+const context={URL,base:'https://example.test/',esc:String};
+vm.runInNewContext(source.slice(source.indexOf('function logo('),source.indexOf('const coaches='))+';this.logo=logo',context);
+const crest={crest:{primaryPath:'public/assets/crests/S.svg',reversePath:'public/assets/crests/S-reverse.svg'}};
+assert.match(context.logo(crest,'diary-crest',true),/S-reverse\.svg/);
+assert.match(context.logo(crest,'diary-crest',false),/S\.svg/);
+assert.ok(source.includes('logo(op,"diary-crest",d===next)'));
+console.log('Dark upcoming fixtures use authored reverse crests.');
