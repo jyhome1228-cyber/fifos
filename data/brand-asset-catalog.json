@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 1,
+  "designStatus": "archived-master; individual asset exports pending",
+  "brand": "FORZA ELEVEN",
+  "archivedOn": "2026-12-24",
+  "source": {
+    "masterSvg": "public/assets/brand/source/forza-eleven-brand-master.svg",
+    "artboardReference": "public/assets/brand/source/forza-eleven-artboard-index.webp",
+    "masterSha256": "d6226a8d60cb4c9e5841ce9c63f80b5ab31f347538ebef6f50c330fccdcf0e19",
+    "referenceSha256": "e859b80ad1aa8f1c3d9d8d2c4b78b8213bb08d8f173bde2cfff9a0b11ee418b2",
+    "note": "Original Illustrator SVG contains artwork outside its declared viewBox. Preserve unchanged; use reference artboard layout when exporting individual logos. Colors and shapes in the uploaded master supersede earlier concept sheets."
+  },
+  "gameLogo": {
+    "artboard": 1,
+    "currentGamePath": "game/forza-eleven.svg"
+  },
+  "counts": {
+    "artboards": 14,
+    "leagueLogos": 12,
+    "cupLogos": 7,
+    "sponsorLogos": 60,
+    "totalIncludingGameLogo": 80
+  },
+  "leagues": [
+    {
+      "id": "ENG1",
+      "name": "England Division 1",
+      "nameKo": "잉글랜드 1부 리그",
+      "artboard": 2,
+      "motif": "griffin",
+      "color": "purple"
+    },
+    {
+      "id": "ENG2",
+      "name": "England Division 2",
+      "nameKo": "잉글랜드 2부 리그",
+      "artboard": 2,
+      "motif": "falcon",
+      "color": "burgundy"
+    },
+    {
+      "id": "ENG3",
+      "name": "Crown League One",
+      "nameKo": "크라운 리그 원",
+      "artboard": 2,
+      "motif": "hound",
+      "color": "blue"
+    },
+    {
+      "id": "ENG4",
+      "name": "Crown League Two",
+      "nameKo": "크라운 리그 투",
+      "artboard": 2,
+      "motif": "boar",
+      "color": "navy"
+    },
+    {
+      "id": "FRA1",
+      "name": "Ligue Royale",
+      "nameKo": "리그 루아얄",
+      "artboard": 3,
+      "motif": "rooster",
+      "color": "navy"
+    },
+    {
+      "id": "FRA2",
+      "name": "Ligue Royale 2",
+      "nameKo": "리그 루아얄 2",
+      "artboard": 3,
+      "motif": "fleur-de-lis",
+      "color": "red"
+    },
+    {
+      "id": "ESP1",
+      "name": "Liga Real",
+      "nameKo": "리가 레알",
+      "artboard": 4,
+      "motif": "bull",
+      "color": "red"
+    },
+    {
+      "id": "ESP2",
+      "name": "Liga Real 2",
+      "nameKo": "리가 레알 2",
+      "artboard": 4,
+      "motif": "Iberian lynx",
+      "color": "gold"
+    },
+    {
+      "id": "ITA1",
+      "name": "Serie Prima",
+      "nameKo": "세리에 프리마",
+      "artboard": 5,
+      "motif": "wolf",
+      "color": "blue"
+    },
+    {
+      "id": "ITA2",
+      "name": "Serie Seconda",
+      "nameKo": "세리에 세콘다",
+      "artboard": 5,
+      "motif": "laurel",
+      "color": "green"
+    },
+    {
+      "id": "GER1",
+      "name": "Meisterliga",
+      "nameKo": "마이스터리가",
+      "artboard": 6,
+      "motif": "eagle",
+      "color": "black"
+    },
+    {
+      "id": "GER2",
+      "name": "Meisterliga 2",
+      "nameKo": "마이스터리가 2",
+      "artboard": 6,
+      "motif": "ram",
+      "color": "red"
+    }
+  ],
+  "cups": [
+    {
+      "id": "ENG-CUP",
+      "name": "Crown Cup",
+      "nameKo": "크라운 컵",
+      "artboard": 7
+    },
+    {
+      "id": "GER-CUP",
+      "name": "Meister Cup",
+      "nameKo": "마이스터 컵",
+      "artboard": 7
+    },
+    {
+      "id": "FRA-CUP",
+      "name": "Coupe Royale",
+      "nameKo": "쿠프 루아얄",
+      "artboard": 7
+    },
+    {
+      "id": "ITA-CUP",
+      "name": "Coppa Prima",
+      "nameKo": "코파 프리마",
+      "artboard": 7
+    },
+    {
+      "id": "ESP-CUP",
+      "name": "Copa Real",
+      "nameKo": "코파 레알",
+      "artboard": 7
+    },
+    {
+      "id": "CEC",
+      "name": "Champion European Cup",
+      "nameKo": "챔피언 유러피언 컵",
+      "artboard": 8
+    },
+    {
+      "id": "CONF",
+      "name": "Conference European Cup",
+      "nameKo": "컨퍼런스 유러피언 컵",
+      "artboard": 8
+    }
+  ],
+  "sponsors": [
+    {
+      "id": "SP001",
+      "name": "VELTRON",
+      "set": 1,
+      "artboard": 9,
+      "position": 1,
+      "fictional": true
+    },
+    {
+      "id": "SP002",
+      "name": "NORDVANE",
+      "set": 1,
+      "artboard": 9,
+      "position": 2,
+      "fictional": true
+    },
+    {
+      "id": "SP003",
+      "name": "MEROVIA",
+      "set": 1,
+      "artboard": 9,
+      "position": 3,
+      "fictional": true
+    },
+    {
+      "id": "SP004",
+      "name": "AXENOR",
+      "set": 1,
+      "artboard": 9,
+      "position": 4,
+      "fictional": true
+    },
+    {
+      "id": "SP005",
+      "name": "ORBENTIS",
+      "set": 1,
+      "artboard": 9,
+      "position": 5,
+      "fictional": true
+    },
+    {
+      "id": "SP006",
+      "name": "KAVORA",
+      "set": 1,
+      "artboard": 9,
+      "position": 6,
+      "fictional": true
+    },
+    {
+      "id": "SP007",
+      "name": "TERAVOLT",
+      "set": 1,
+      "artboard": 9,
+      "position": 7,
+      "fictional": true
+    },
+    {
+      "id": "SP008",
+      "name": "LUMERIQ",
+      "set": 1,
+      "artboard": 9,
+      "position": 8,
+      "fictional": true
+    },
+    {
+      "id": "SP009",
+      "name": "VELOQ",
+      "set": 1,
+      "artboard": 9,
+      "position": 9,
+      "fictional": true
+    },
+    {
+      "id": "SP010",
+      "name": "ASTREVIA",
+      "set": 1,
+      "artboard": 9,
+      "position": 10,
+      "fictional": true
+    },
+    {
+      "id": "SP011",
+      "name": "SOLVENA",
+      "set": 2,
+      "artboard": 10,
+      "position": 1,
+      "fictional": true
+    },
+    {
+      "id": "SP012",
+      "name": "MIRAVO",
+      "set": 2,
+      "artboard": 10,
+      "position": 2,
+      "fictional": true
+    },
+    {
+      "id": "SP013",
+      "name": "BRENTIQ",
+      "set": 2,
+      "artboard": 10,
+      "position": 3,
+      "fictional": true
+    },
+    {
+      "id": "SP014",
+      "name": "ALDESSA",
+      "set": 2,
+      "artboard": 10,
+      "position": 4,
+      "fictional": true
+    },
+    {
+      "id": "SP015",
+      "name": "VIONEL",
+      "set": 2,
+      "artboard": 10,
+      "position": 5,
+      "fictional": true
+    },
+    {
+      "id": "SP016",
+      "name": "FRESQO",
+      "set": 2,
+      "artboard": 10,
+      "position": 6,
+      "fictional": true
+    },
+    {
+      "id": "SP017",
+      "name": "ORELLAN",
+      "set": 2,
+      "artboard": 10,
+      "position": 7,
+      "fictional": true
+    },
+    {
+      "id": "SP018",
+      "name": "NUVESSA",
+      "set": 2,
+      "artboard": 10,
+      "position": 8,
+      "fictional": true
+    },
+    {
+      "id": "SP019",
+      "name": "TAVIRO",
+      "set": 2,
+      "artboard": 10,
+      "position": 9,
+      "fictional": true
+    },
+    {
+      "id": "SP020",
+      "name": "BELVANT",
+      "set": 2,
+      "artboard": 10,
+      "position": 10,
+      "fictional": true
+    },
+    {
+      "id": "SP021",
+      "name": "KORVANT",
+      "set": 3,
+      "artboard": 11,
+      "position": 1,
+      "fictional": true
+    },
+    {
+      "id": "SP022",
+      "name": "RIVEXA",
+      "set": 3,
+      "artboard": 11,
+      "position": 2,
+      "fictional": true
+    },
+    {
+      "id": "SP023",
+      "name": "MONTIQ",
+      "set": 3,
+      "artboard": 11,
+      "position": 3,
+      "fictional": true
+    },
+    {
+      "id": "SP024",
+      "name": "DREVON",
+      "set": 3,
+      "artboard": 11,
+      "position": 4,
+      "fictional": true
+    },
+    {
+      "id": "SP025",
+      "name": "STELVIC",
+      "set": 3,
+      "artboard": 11,
+      "position": 5,
+      "fictional": true
+    },
+    {
+      "id": "SP026",
+      "name": "AEROVANT",
+      "set": 3,
+      "artboard": 11,
+      "position": 6,
+      "fictional": true
+    },
+    {
+      "id": "SP027",
+      "name": "NOVELTIS",
+      "set": 3,
+      "artboard": 11,
+      "position": 7,
+      "fictional": true
+    },
+    {
+      "id": "SP028",
+      "name": "FERRONEX",
+      "set": 3,
+      "artboard": 11,
+      "position": 8,
+      "fictional": true
+    },
+    {
+      "id": "SP029",
+      "name": "ZENTAVO",
+      "set": 3,
+      "artboard": 11,
+      "position": 9,
+      "fictional": true
+    },
+    {
+      "id": "SP030",
+      "name": "GRAVENOR",
+      "set": 3,
+      "artboard": 11,
+      "position": 10,
+      "fictional": true
+    },
+    {
+      "id": "SP031",
+      "name": "AVENTORA",
+      "set": 4,
+      "artboard": 12,
+      "position": 1,
+      "fictional": true
+    },
+    {
+      "id": "SP032",
+      "name": "BEXLON",
+      "set": 4,
+      "artboard": 12,
+      "position": 2,
+      "fictional": true
+    },
+    {
+      "id": "SP033",
+      "name": "CAVENTIQ",
+      "set": 4,
+      "artboard": 12,
+      "position": 3,
+      "fictional": true
+    },
+    {
+      "id": "SP034",
+      "name": "DOMERIS",
+      "set": 4,
+      "artboard": 12,
+      "position": 4,
+      "fictional": true
+    },
+    {
+      "id": "SP035",
+      "name": "ELVANDER",
+      "set": 4,
+      "artboard": 12,
+      "position": 5,
+      "fictional": true
+    },
+    {
+      "id": "SP036",
+      "name": "FALVORA",
+      "set": 4,
+      "artboard": 12,
+      "position": 6,
+      "fictional": true
+    },
+    {
+      "id": "SP037",
+      "name": "GILVERA",
+      "set": 4,
+      "artboard": 12,
+      "position": 7,
+      "fictional": true
+    },
+    {
+      "id": "SP038",
+      "name": "HORIZENZA",
+      "set": 4,
+      "artboard": 12,
+      "position": 8,
+      "fictional": true
+    },
+    {
+      "id": "SP039",
+      "name": "IVERNEX",
+      "set": 4,
+      "artboard": 12,
+      "position": 9,
+      "fictional": true
+    },
+    {
+      "id": "SP040",
+      "name": "JOVELIN",
+      "set": 4,
+      "artboard": 12,
+      "position": 10,
+      "fictional": true
+    },
+    {
+      "id": "SP041",
+      "name": "KELMORE",
+      "set": 5,
+      "artboard": 13,
+      "position": 1,
+      "fictional": true
+    },
+    {
+      "id": "SP042",
+      "name": "LORVANI",
+      "set": 5,
+      "artboard": 13,
+      "position": 2,
+      "fictional": true
+    },
+    {
+      "id": "SP043",
+      "name": "MAREVIA",
+      "set": 5,
+      "artboard": 13,
+      "position": 3,
+      "fictional": true
+    },
+    {
+      "id": "SP044",
+      "name": "NEVORA",
+      "set": 5,
+      "artboard": 13,
+      "position": 4,
+      "fictional": true
+    },
+    {
+      "id": "SP045",
+      "name": "OSTELIQ",
+      "set": 5,
+      "artboard": 13,
+      "position": 5,
+      "fictional": true
+    },
+    {
+      "id": "SP046",
+      "name": "PAVENTO",
+      "set": 5,
+      "artboard": 13,
+      "position": 6,
+      "fictional": true
+    },
+    {
+      "id": "SP047",
+      "name": "QUORVEL",
+      "set": 5,
+      "artboard": 13,
+      "position": 7,
+      "fictional": true
+    },
+    {
+      "id": "SP048",
+      "name": "ROSVANI",
+      "set": 5,
+      "artboard": 13,
+      "position": 8,
+      "fictional": true
+    },
+    {
+      "id": "SP049",
+      "name": "SORVEX",
+      "set": 5,
+      "artboard": 13,
+      "position": 9,
+      "fictional": true
+    },
+    {
+      "id": "SP050",
+      "name": "TRAVESSO",
+      "set": 5,
+      "artboard": 13,
+      "position": 10,
+      "fictional": true
+    },
+    {
+      "id": "SP051",
+      "name": "ULVANT",
+      "set": 6,
+      "artboard": 14,
+      "position": 1,
+      "fictional": true
+    },
+    {
+      "id": "SP052",
+      "name": "VARNIQ",
+      "set": 6,
+      "artboard": 14,
+      "position": 2,
+      "fictional": true
+    },
+    {
+      "id": "SP053",
+      "name": "WESTORA",
+      "set": 6,
+      "artboard": 14,
+      "position": 3,
+      "fictional": true
+    },
+    {
+      "id": "SP054",
+      "name": "XYLENT",
+      "set": 6,
+      "artboard": 14,
+      "position": 4,
+      "fictional": true
+    },
+    {
+      "id": "SP055",
+      "name": "YORVEX",
+      "set": 6,
+      "artboard": 14,
+      "position": 5,
+      "fictional": true
+    },
+    {
+      "id": "SP056",
+      "name": "ZAVENTIS",
+      "set": 6,
+      "artboard": 14,
+      "position": 6,
+      "fictional": true
+    },
+    {
+      "id": "SP057",
+      "name": "BRAVENZA",
+      "set": 6,
+      "artboard": 14,
+      "position": 7,
+      "fictional": true
+    },
+    {
+      "id": "SP058",
+      "name": "CORTELIQ",
+      "set": 6,
+      "artboard": 14,
+      "position": 8,
+      "fictional": true
+    },
+    {
+      "id": "SP059",
+      "name": "ELMAVEX",
+      "set": 6,
+      "artboard": 14,
+      "position": 9,
+      "fictional": true
+    },
+    {
+      "id": "SP060",
+      "name": "FOVENTRA",
+      "set": 6,
+      "artboard": 14,
+      "position": 10,
+      "fictional": true
+    }
+  ]
+}
