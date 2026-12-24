@@ -120,3 +120,8 @@ html[data-forza-reduce-motion=true] #game-app .broadcast-pitch-alert :is(.player
  #game-app .broadcast-event-dock .broadcast-pitch-alert .broadcast-art-highlight{min-height:88px;grid-template-columns:minmax(0,1fr) 76px}
  #game-app .broadcast-event-dock .broadcast-art-highlight .broadcast-art-image-wrap{min-height:88px}
 }
+
+/* Match-clock progress pauses and accelerates with the actual simulation. */
+#game-app .broadcast-pitch-alert[data-duration="match"] :is(.player-event-strip,.broadcast-art-highlight)::after{
+ animation:none;transform:scaleX(var(--event-progress,1));
+}
