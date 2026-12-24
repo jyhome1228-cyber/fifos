@@ -9,17 +9,32 @@
  function seedNumber(s){let n=2166136261;for(const c of String(s)){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return (n>>>0)/4294967296;}
  function team(s,side){return (side==="home")===s.ownHome?s.team:s.opponent;}
  const venueFor=s=>root.FORZAStadium2D?.profile(team(s,"home"),team(s,"away"),colors(team(s,"home"),team(s,"away")));
+ const roleGroup=position=>position==="GK"?"keeper":/^(CB|SW)$/.test(position)?"centreback":/^(LB|RB|LWB|RWB)$/.test(position)?"fullback":/^(CDM|DM)$/.test(position)?"anchor":/^(CM)$/.test(position)?"midfield":/^(CAM|AM)$/.test(position)?"creator":/^(LW|RW|LM|RM)$/.test(position)?"wing":"striker";
+ const roleDepth={keeper:.065,centreback:.225,fullback:.265,anchor:.385,midfield:.47,creator:.60,wing:.66,striker:.72};
+ const roleMotion={
+  keeper:{step:.035,attack:.025,defend:.035},centreback:{step:.075,attack:.12,defend:.27},fullback:{step:.105,attack:.27,defend:.31},
+  anchor:{step:.09,attack:.23,defend:.36},midfield:{step:.115,attack:.36,defend:.36},creator:{step:.12,attack:.42,defend:.31},
+  wing:{step:.145,attack:.44,defend:.28},striker:{step:.13,attack:.40,defend:.26}
+ };
+ function instructions(s,side,minute){
+  const report=s.fixture.report,latest=(report.changes||[]).filter(c=>c.side===side&&c.type==="tactics"&&c.minute<=minute).at(-1);
+  return {...{pressing:"normal",line:"normal",passing:"mixed",width:"normal",tempo:"normal"},...report[side+"Details"],...latest?.detail,
+   tactic:latest?.tactic||report[side+"Tactic"]||"balanced"};
+ }
  function positions(s,side,minute,sourceMinute=minute){
   const tr=s.trace.findLast(x=>x.minute<=sourceMinute)||s.trace[0],ids=(side==="home"?tr.homeModel:tr.awayModel).map(x=>x.id),
   formation=s.fixture.report[side+"Formation"],slots=root.FIFOSLineup.slots(formation),shape=root.FIFOSLineup.F[formation],dir=(side==="home"?1:-1)*(minute>45?-1:1),t=team(s,side),by=new Map(t.players.map(p=>[p.id,p]));
   const removed=new Set((s.fixture.report.incidents||[]).filter(e=>e.side===side&&e.minute<=sourceMinute&&(e.type==="red"||e.type==="injury")).map(e=>e.playerId));
+  const duties=s.fixture.report[side+"XI"]||[],tactics=instructions(s,side,sourceMinute);
   return ids.map((id,i)=>{const p=by.get(id),slot=slots[i];if(!p||!slot||removed.has(id))return null;
-   const row=slot.row,depth=row===0?.055:.20+(row-1)*(.51/Math.max(1,shape.length-2)),x=dir>0?depth:1-depth;
-   // Opposite attacking direction mirrors the formation; alternating lanes prevent rigid pairings.
-   const columns=shape[row].length,lane=columns===1?.5:.13+slot.index/(columns-1)*.74,
-    y=clamp((dir>0?lane:1-lane)+(row===0?0:(seedNumber(id+"lane")-.5)*.035),.07,.93),
-    tactic=(side==="home"?tr.homeTactic:tr.awayTactic)||"balanced";
-   return {id,side,own:(side==="home")===s.ownHome,index:i,row,position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,x,y,dir,tactic};}).filter(Boolean);
+   const row=slot.row,group=roleGroup(slot.position),role=duties[i]?.role||"normal",nominal=row===0?.065:.22+(row-1)*(.49/Math.max(1,shape.length-2)),
+   anchor=group==="keeper"?.065:lerp(nominal,/^(LM|RM)$/.test(slot.position)?.49:roleDepth[group],.62),x=dir>0?anchor:1-anchor;
+   const columns=shape[row].length,flank=/^(LB|RB|LWB|RWB|LW|RW|LM|RM)$/.test(slot.position),
+   lane=flank?(/^(LB|LWB|LW|LM)$/.test(slot.position)?.125:.875):columns===1?.5:clamp(.18+slot.index/(columns-1)*.64,.19,.81),
+   y=clamp((dir>0?lane:1-lane)+(row===0?0:(seedNumber(id+"lane")-.5)*.020),.075,.925);
+   const fitness=(side==="home"?tr.homeModel:tr.awayModel)[i],
+   pace=clamp(Number(p.stats?.pace??p.overall??70),35,110),stamina=clamp((fitness?.start??100)-(fitness?.rate??0)*(sourceMinute-tr.minute),35,100);
+   return {id,side,own:(side==="home")===s.ownHome,index:i,row,group,role,tactics,tactic:tactics.tactic,pace,stamina,position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,x,y,dir};}).filter(Boolean);
  }
 
  // A visual reconstruction of the observed match, never a second results engine.
@@ -29,9 +44,9 @@
  const nearest=(players,x,y)=>players.slice().sort((a,b)=>Math.hypot(a.x-x,(a.y-y)*.75)-Math.hypot(b.x-x,(b.y-y)*.75))[0];
  // Keep visual markers legible at the keyframes. Preserve explicit ball/shot targets
  // and goalkeeper positions; this is presentation only, not the match simulation.
- function spreadPlayers(players,locked=new Set()){
-  const fw=G.right-G.left,fh=G.bottom-G.top,min=35;
-  for(let pass=0;pass<4;pass++)for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
+ function spreadPlayers(players,locked=new Set(),min=35,iterations=4){
+  const fw=G.right-G.left,fh=G.bottom-G.top;
+  for(let pass=0;pass<iterations;pass++)for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
    const a=players[i],b=players[j],al=locked.has(a.id)||a.position==="GK",bl=locked.has(b.id)||b.position==="GK";
    if(al&&bl)continue;
    let dx=(b.x-a.x)*fw,dy=(b.y-a.y)*fh,d=Math.hypot(dx,dy);
@@ -42,6 +57,84 @@
    if(!bl){b.x=clamp(b.x+x,.06,.94);b.y=clamp(b.y+y,.055,.945);}
   }
   return players;
+ }
+ // Spatial behaviour is deliberately reconstructed from the report, not used to
+ // decide the score. Each slot receives its own bounded movement and job.
+ const distance=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*.72);
+ function advanceToward(from,to,max){
+  if(!from)return to;
+  const d=distance(from,to);if(d<.006)return {x:from.x,y:from.y};
+  const n=Math.min(1,max/d);return {x:lerp(from.x,to.x,n),y:lerp(from.y,to.y,n)};
+ }
+ function tacticalShape(base,previous,owner,focus,overrides,minute,mode="build"){
+  const old=new Map(previous.map(p=>[p.id,p])),targeted=new Set(Object.keys(overrides)),defending=base.filter(p=>p.side!==owner&&p.group!=="keeper"),
+  attacking=base.filter(p=>p.side===owner&&p.group!=="keeper");
+  const defenderTactic=defending[0]?.tactics||{},pressRange=defenderTactic.pressing==="high"?.29:defenderTactic.pressing==="low"?.135:.21;
+  const candidates=defending.filter(p=>!targeted.has(p.id)).map(p=>({p,dist:distance(old.get(p.id)||p,focus)}))
+   .sort((a,b)=>(a.dist+(a.p.group==="centreback"?.045:0))-(b.dist+(b.p.group==="centreback"?.045:0))||a.p.index-b.p.index);
+  const primary=candidates.find(v=>v.dist<=pressRange)?.p,cover=candidates.find(v=>v.p.id!==primary?.id&&v.dist<=pressRange+.085)?.p;
+  const marked=new Set(),threats=attacking.filter(p=>!targeted.has(p.id)).map(p=>old.get(p.id)||p);
+  const result=base.map(p=>{
+   const from=old.get(p.id)||p,group=p.group,job=roleMotion[group],own=p.side===owner,ballDepth=depth(focus.x,p.dir),homeDepth=depth(p.x,p.dir),
+    ballSide=focus.y<.5?-1:1,lane=p.y<.46?-1:p.y>.54?1:0,nearSide=lane===ballSide,
+    line=p.tactics.line==="high"?.045:p.tactics.line==="deep"?-.048:0,
+    wide=p.tactics.width==="wide"?1.14:p.tactics.width==="narrow"?.84:1,
+    intensity=p.tactics.tactic==="attacking"?.028:p.tactics.tactic==="defensive"?-.032:0,
+    chosen=overrides[p.id],individual=seedNumber(p.id+"|"+Math.floor(minute/3)),
+    variation=(individual-.5)*.026;
+   let d=homeDepth,y=p.y,action="hold";
+   if(group==="keeper"){
+    d=.052+clamp((ballDepth-.35)*.042,0,.029)+(p.role==="sweep"?.013:0);
+    y=clamp(.5+(focus.y-.5)*(own?.12:.28),.37,.63);action="guard";
+   }else if(own){
+    d=homeDepth+(ballDepth-.45)*job.attack+intensity*(group==="centreback"?.25:1)+line*(group==="centreback"||group==="anchor"?.65:.25);
+    y=.5+(p.y-.5)*wide;
+    switch(group){
+     case "centreback":
+      d=clamp(d+variation*.5,.15,.36);y+= (focus.y-.5)*.075;action="hold";break;
+     case "fullback":{
+      const overlaps=nearSide&&ballDepth>.36&&(p.role==="overlap"||p.tactics.tactic==="attacking"||individual>.65);
+      d=clamp(d+(overlaps?.085:nearSide?.008:-.025),.17,overlaps?.67:.44);
+      y=nearSide?clamp(y+(focus.y-.5)*.045,.075,.925):lerp(y,.5,.18);action=overlaps?"overlap":"cover";break;}
+     case "anchor":
+      d=clamp(Math.min(d,ballDepth-.045)+variation,.235,.51);y=lerp(y,focus.y,.15);action="shield";break;
+     case "midfield":{
+      const runner=(p.role==="box"||individual>.58)&&ballDepth>.38&&nearSide;
+      d=clamp(d+(runner?.073:-.018)+variation,.29,.73);y=lerp(y,focus.y,runner?.13:.22);action=runner?"run":"support";break;}
+     case "creator":
+      d=clamp(Math.min(d+.035,ballDepth+.20)+variation,.38,.81);y=lerp(y,focus.y,.16);action="support";break;
+     case "wing":
+      d=clamp(d+(nearSide?.043:-.018)+(mode==="counter"?.045:0)+variation,.36,.91);
+      y=p.role==="inside"?lerp(y,.5,nearSide?.32:.17):lerp(y,focus.y,nearSide?.09:.045);action=nearSide?"run":"width";break;
+     case "striker":
+      d=clamp(d+(p.role==="link"?-.065:.035)+(mode==="counter"?.045:0)+variation,.44,.93);
+      y=lerp(y,focus.y,.12)+(individual-.5)*.055;action=p.role==="link"?"support":"run";break;
+    }
+   }else{
+    // The block screens the goal; only one man commits, a second covers his lane.
+    d=homeDepth+(ballDepth-.50)*job.defend+line+intensity*.35+variation*.45;
+    const compression=group==="wing"?.76:group==="fullback"?.86:.88;
+    y=.5+(p.y-.5)*compression+(focus.y-.5)*(group==="centreback"?.18:group==="wing"?.29:.23);
+    if(group==="centreback"||group==="fullback"){
+     d=clamp(d,group==="centreback"?.11:.13,group==="centreback"?.44:.48);
+     // A defender checks nearby runners instead of copying the ball carrier.
+     const threat=threats.filter(t=>!marked.has(t.id)&&depth(t.x,p.dir)<.63).sort((a,b)=>distance(from,a)-distance(from,b))[0];
+     if(threat&&distance(from,threat)<.22){marked.add(threat.id);d=lerp(d,clamp(depth(threat.x,p.dir)-.025,.11,.49),.38);y=lerp(y,threat.y,.38);action="mark";}
+    }else if(group==="anchor"){d=clamp(d,.19,.54);action="shield";}
+    else if(group==="striker"){d=clamp(d,.40,.83);action="screen";}
+    else{d=clamp(d,.24,.81);action="screen";}
+    if(p.id===primary?.id){d=clamp(ballDepth-.030,.08,.91);y=focus.y+(from.y<focus.y?-.036:.036);action="press";}
+    else if(p.id===cover?.id&&primary){d=clamp(ballDepth-.10,.09,.86);y=focus.y+(from.y<focus.y?-.095:.095);action="cover";}
+   }
+   const desired={x:fieldX(clamp(d,.045,.95),p.dir),y:clamp(y,.065,.935)};
+   const speed=clamp(.75+(p.pace-45)*.009,.75,1.23)*clamp(.80+p.stamina*.002,.87,1)*(p.tactics.tempo==="fast"?1.10:p.tactics.tempo==="slow"?.92:1);
+   const maxStep=job.step*speed*(action==="press"?1.34:action==="hold"?.64:1);
+   // Holding a zone is an action, too. Don't shuffle every player on every pass.
+   const deadZone=action==="guard"?.016:action==="hold"?.045:action==="width"?.034:action==="shield"||action==="screen"?.022:action==="cover"?.017:.009;
+   const settled=distance(from,desired)<deadZone;
+   return {...p,...(chosen||(settled?{x:from.x,y:from.y}:advanceToward(from,desired,maxStep))),motion:chosen?"actor":settled?"hold":action};
+  });
+  return spreadPlayers(result,targeted);
  }
  function kickoffPlayers(base,side){
   const players=base.map(p=>({...p,x:fieldX(.065+(depth(p.x,p.dir)-.065)*.57,p.dir)}));
@@ -68,39 +161,32 @@
   const current=initialMap.get(sameHalf?previous.ball.carrierId:null),anchor=sameHalf?previous.ball:{x:.5,y:.5};
   const first=current?.side===side?current:nearest(initial.filter(p=>p.side===side&&p.position!=="GK"),anchor.x,anchor.y)||initial.find(p=>p.side===side);
   const stages=[]; let last=initial;
-  function layout(owner,focus,overrides={},mode="build"){
-   const d=depth(focus.x,dir),advance=(d-.45)*.30;
-   const players=base.map(p=>{
-    const isOwn=p.side===owner,keeper=p.position==="GK",toward=focus.y-.5,w=(rand(s,m,p.id+"lane")-.5)*.035;
-    const baseD=depth(p.x,p.dir),role=p.row===1?"defender":p.row===2?"midfield":"forward";
-    const tacticShift=p.tactic==="attack"?.065:p.tactic==="defend"?-.05:0;
-    // The back line holds its shape; midfield and forward lines move independently and open channels.
-    const support=role==="defender"?.50:role==="midfield"?1:1.15;
-    const delta=isOwn?advance*support+tacticShift+(mode==="counter"&&role!=="defender"?.075:.015):
-      // Defensive line recovers towards its own goal as the attack enters the final third.
-      -(d-.38)*(role==="defender"?.18:role==="midfield"?.24:.12)+tacticShift*.55;
-    const x=keeper?fieldX(.055+clamp((depth(focus.x,p.dir)-.4)*.035,-.008,.02),p.dir):
-       fieldX(clamp(baseD+delta,.065,.935),p.dir);
-    const y=keeper?clamp(.5+toward*.28,.39,.61):clamp(p.y+toward*(isOwn?.13:.27)+w,.055,.945);
-    const target=overrides[p.id];return {...p,x:target?.x??x,y:target?.y??y};
-   });
-   // One presser attacks the ball lane; the second covers the passing lane instead of stacking.
-   const defenders=players.filter(p=>p.side!==owner&&p.position!=="GK"&&!overrides[p.id]).sort((a,b)=>Math.hypot(a.x-focus.x,a.y-focus.y)-Math.hypot(b.x-focus.x,b.y-focus.y)).slice(0,2);
-   defenders.forEach((p,i)=>{const k=i===0?.47:.23;p.x=clamp(lerp(p.x,focus.x+dir*(.04+i*.065),k),.06,.94);p.y=clamp(lerp(p.y,focus.y+(i===0?-.04:.12),k),.06,.94);});
-   return spreadPlayers(players,new Set(Object.keys(overrides)));
-  }
+  function layout(owner,focus,overrides={},mode="build"){return tacticalShape(base,last,owner,focus,overrides,m,mode);}
   function add(t,label,players,carrier,ball=null,kind="carry"){
    last=players;const p=carrier&&players.find(x=>x.id===carrier.id);
    stages.push({t,label,players,ball:ball|| (p?foot(p):{x:.5,y:.5,side}),kind});
   }
   function playerAt(p,point){return p?{[p.id]:point}:{};}
   function target(d,y){return {x:fieldX(clamp(d,.07,.94),dir),y:clamp(y,.09,.91)};}
-  function choose(exclude,d,y){const pool=out.filter(p=>!exclude.includes(p.id)),list=(pool.length?pool:out).map(p=>last.find(q=>q.id===p.id)||p);return nearest(list,fieldX(d,dir),y)||first;}
-  function supportPoint(p,wanted,limit=.16){const q=last.find(x=>x.id===p?.id)||p;if(!q)return wanted;const dx=wanted.x-q.x,dy=wanted.y-q.y,d=Math.hypot(dx,dy*.7),k=d>limit?limit/d:1;return {x:clamp(q.x+dx*k,.065,.935),y:clamp(q.y+dy*k,.07,.93)};}
+  function choose(exclude,d,y){
+   const desired={x:fieldX(d,dir),y},list=last.filter(p=>p.side===side&&p.group!=="keeper"&&!exclude.includes(p.id));
+   return nearest(list.length?list:out,desired.x,desired.y)||first;
+  }
+  function outlet(exclude,point,passer){
+   const plan=out[0]?.tactics||{},opposition=last.filter(p=>p.side!==side&&p.group!=="keeper"),at=passer?last.find(p=>p.id===passer.id)||passer:point;
+   const candidates=last.filter(p=>p.side===side&&p.group!=="keeper"&&!exclude.includes(p.id)),range=plan.passing==="short"?.22:plan.passing==="direct"?.48:.32;
+   const score=p=>distance(p,point)*1.4+Math.max(0,distance(p,at)-range)*1.8+Math.max(0,.075-Math.min(...opposition.map(o=>distance(o,p))))*2.5+(p.group==="centreback"&&depth(point.x,dir)>.55?.08:0);
+   const selected=candidates.sort((a,b)=>score(a)-score(b)||a.index-b.index)[0]||choose(exclude,depth(point.x,dir),point.y);
+   if(!selected)return {player:first,point};
+   // Pass to a reachable runner, not to a predetermined spot that teleports him.
+   const lead=advanceToward(selected,point,plan.passing==="direct"?.105:.075);
+   return {player:selected,point:{x:clamp(lead.x,.065,.935),y:clamp(lead.y,.065,.935)}};
+  }
   const startBall=sameHalf?{...previous.ball}:first?foot(first):{x:.5,y:.5,side};
   add(0,"",initial,current,startBall,"carry");
-  const startD=clamp(depth(anchor.x,dir),.17,.77),lane=clamp(anchor.y+(rand(s,m,"lane")-.5)*.18,.15,.85);
-  const startPoint=supportPoint(first,target(counter?clamp(depth(anchor.x,dir),.06,.94):Math.min(.79,startD),counter?anchor.y:lane),.13);
+  const startD=clamp(depth(anchor.x,dir),.09,.86),lane=clamp(anchor.y+(rand(s,m,"lane")-.5)*.18,.15,.85);
+  const carrierTarget=target(clamp(startD+(counter?0:.035),.07,.90),counter?anchor.y:lane);
+  const startPoint=first?advanceToward(first,carrierTarget,counter?.11:.065):carrierTarget;
   const initialLabel=counter?"역습 전개":startD<.38?"후방 빌드업":"패스 전개";
   add(.17,initialLabel,layout(side,startPoint,playerAt(first,startPoint),counter?"counter":"build"),first,null,counter?"turnover":"carry");
   if(event){
@@ -123,12 +209,14 @@
     return {minute:m,event,stages,outcomeAt:.82,colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s),counter:false};
    }
    const passer=assist?.side===side&&assist.id!==shooter?.id?assist:choose([shooter?.id,first?.id],.63,path.shooter.y>.5?.29:.71);
-   const midfield=target(counter?Math.min(.52,startD+.19):.56, lane>.5?.68:.32),passPoint=target(.68,path.shooter.y>.5?.28:.72);
-   const second=choose([first?.id,shooter?.id,passer?.id],depth(midfield.x,dir),midfield.y);
-   const midPoint=supportPoint(second,midfield,.20);
-   add(.34,initialLabel,layout(side,midPoint,playerAt(second,midPoint),counter?"counter":"build"),second,null,"pass");
-   const assistPoint=supportPoint(passer,passPoint,.22),runPoint=supportPoint(shooter,{x:fieldX(.76,dir),y:path.shooter.y},.25);
-   add(.51,"공격 전개",layout(side,assistPoint,{...playerAt(passer,assistPoint),...playerAt(shooter,runPoint)}),passer,null,"pass");
+   const midfield=target(counter?Math.min(.55,startD+.19):.56, lane>.5?.68:.32),passTarget=target(.68,path.shooter.y>.5?.28:.72);
+   const second=outlet([first?.id,shooter?.id,passer?.id],midfield,first);
+   const shooterStart=last.find(p=>p.id===shooter?.id)||shooter,runTarget={x:fieldX(.76,dir),y:path.shooter.y};
+   const earlyRun=shooterStart?advanceToward(shooterStart,runTarget,.15):runTarget;
+   add(.34,initialLabel,layout(side,second.point,{...playerAt(second.player,second.point),...playerAt(shooter,earlyRun)},counter?"counter":"build"),second.player,null,"pass");
+   const passerStart=last.find(p=>p.id===passer?.id)||passer,passPoint=passerStart?advanceToward(passerStart,passTarget,.18):passTarget;
+   const shooterMoving=last.find(p=>p.id===shooter?.id)||shooterStart,run=shooterMoving?advanceToward(shooterMoving,runTarget,.19):runTarget;
+   add(.51,"공격 전개",layout(side,passPoint,{...playerAt(passer,passPoint),...playerAt(shooter,run)}),passer,null,"pass");
    const shotPose=layout(side,path.shooter,playerAt(shooter,path.shooter));
    add(.70,"슈팅 기회",shotPose,shooter,null,"pass");
    const keeper=byId.get(event.keeperId)||opp.find(p=>p.position==="GK");
@@ -151,29 +239,44 @@
     add(1,"골킥 준비",reset,restart,null,"restart");
    }else add(1,label,outcome,keeper,endBall,"carry");
   }else{
-   const recycle=startD>.68&&rand(s,m,"recycle")<.72,flank=rand(s,m,"flank")>.5;
-   const d1=clamp(startD+(recycle?-.14:counter?.21:.08),.11,.83),d2=clamp(d1+(recycle?-.08:counter?.11:.05),.13,.86);
-   const p1=target(d1,flank?.22:.78),p2=target(d2,flank?.60:.40);
-   const second=choose([first?.id],d1,p1.y),pt1=supportPoint(second,p1,.12);
-   add(.58,recycle?"공격 재정비":initialLabel,layout(side,pt1,playerAt(second,pt1),counter?"counter":"build"),second,null,"pass");
-   const third=choose([first?.id,second?.id],d2,p2.y),pt2=supportPoint(third,p2,.12);
-   add(1,counter?"빠른 공격 전환":recycle?"볼 순환":"패스 연결",layout(side,pt2,playerAt(third,pt2),counter?"counter":"build"),third,null,"pass");
+   const plan=out[0]?.tactics||{},roll=rand(s,m,"route"),progress=plan.passing==="direct"?.17:plan.passing==="short"?.075:.11;
+   const recycle=!counter&&(startD>.69||roll<.23),switchPlay=!counter&&roll>.70;
+   const d1=clamp(startD+(counter?.19:recycle?-.14:progress),.13,.83),d2=clamp(d1+(recycle?.035:counter?.13:roll<.47?-.045:progress*.7),.13,.86);
+   const flank=switchPlay?(lane>.5?.20:.80):clamp(lane+(rand(s,m,"next-lane")-.5)*.25,.15,.85);
+   const wanted1=target(d1,flank),second=outlet([first?.id],wanted1,first),label=recycle?"후방 재전개":switchPlay?"측면 전환":counter?"역습 전개":"패스 연결";
+   add(.57,label,layout(side,second.point,playerAt(second.player,second.point),counter?"counter":"build"),second.player,null,"pass");
+   const wanted2=target(d2,clamp(second.point.y+(rand(s,m,"third-lane")-.5)*.22,.13,.87)),third=outlet([second.player?.id],wanted2,second.player);
+   add(1,counter?"빠른 공격 전환":label,layout(side,third.point,playerAt(third.player,third.point),counter?"counter":"build"),third.player,null,"pass");
   }
   const outcomeAt=event?.type==="goal"?.72:.82;
   if(event?.type==="goal")for(const stage of stages)if(stage.t<=.82)stage.t*=outcomeAt/.82;
   return {minute:m,event,stages,outcomeAt,colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s),counter};
  }
+ // A shared easing curve made every dot accelerate, turn and stop together.
+ // Carriers, runners and defenders now have separate reaction and arrival windows.
+ function movementPose(from,to,t,stage,actor=false){
+  if(t<=0)return {x:from.x,y:from.y};if(t>=1)return {x:to.x,y:to.y};
+  const d=distance(from,to);if(d<.003)return {x:from.x,y:from.y};
+  const n=seedNumber(to.id+"|"+stage),urgent=actor||to.motion==="press"||to.motion==="run"||to.motion==="overlap",
+   delay=actor?.015+n*.055:urgent?.025+n*.15:.085+n*.23,
+   arrival=actor?.94+n*.06:urgent?.78+n*.20:.79+n*.20,
+   u=smooth(clamp((t-delay)/Math.max(.2,arrival-delay),0,1)),
+   bend=actor?0:Math.min(.014,d*.12)*(n>.5?1:-1)*Math.sin(Math.PI*u);
+  const dx=to.x-from.x,dy=to.y-from.y,norm=Math.max(.001,Math.hypot(dx,dy));
+  return {x:clamp(lerp(from.x,to.x,u)-dy/norm*bend,.04,.96),y:clamp(lerp(from.y,to.y,u)+dx/norm*bend,.04,.96)};
+ }
  function sample(scene,progress){
   const q=clamp(progress,0,1),stages=scene.stages;let i=1;while(i<stages.length-1&&q>stages[i].t)i++;
   const a=stages[i-1],b=stages[i],t=clamp((q-a.t)/(b.t-a.t),0,1),ease=smooth(t),instant=b.kind==="restart";
-  const move=instant?(t>=.95?1:0):ease,old=new Map(a.players.map(p=>[p.id,p])),players=b.players.map(p=>{const from=old.get(p.id)||p;return {...p,x:lerp(from.x,p.x,move),y:lerp(from.y,p.y,move),active:false};});
+  const move=instant?(t>=.95?1:0):ease,old=new Map(a.players.map(p=>[p.id,p])),actors=new Set([a.ball.carrierId,b.ball.carrierId].filter(Boolean)),
+   stage=scene.minute+"|"+i,players=b.players.map(p=>{const from=old.get(p.id)||p;return {...p,...(instant?{x:lerp(from.x,p.x,move),y:lerp(from.y,p.y,move)}:movementPose(from,p,t,stage,actors.has(p.id))),active:false};});
+  if(!instant&&t>.025&&t<.985)spreadPlayers(players,new Set([...actors,scene.event?.playerId].filter(Boolean)),30,2);
   const kicked=b.kind==="pass"||b.kind==="shot",launch=b.kind==="shot"?.18:b.kind==="pass"?.24:0,flight=kicked?clamp((t-launch)/(1-launch),0,1):move;
   const carrier=t<launch?a.ball.carrierId:t>=.995?b.ball.carrierId:!kicked&&a.ball.carrierId===b.ball.carrierId?b.ball.carrierId:null;
-  if(!instant&&t>.004&&t<.996)spreadPlayers(players,new Set([carrier,a.ball.carrierId,b.ball.carrierId,scene.event?.playerId].filter(Boolean)));
   const from=players.find(p=>p.id===carrier),ball=from&&(!kicked||t<launch)?{...foot(from)}:{x:lerp(a.ball.x,b.ball.x,flight),y:lerp(a.ball.y,b.ball.y,flight),side:t<.5?a.ball.side:b.ball.side,carrierId:carrier};
   // Actual pass begins at the passer's moving foot, not the previous stage's fixed coordinate.
-  if(kicked&&t>=launch&&t<.995){const actor=old.get(a.ball.carrierId),endActor=b.players.find(p=>p.id===a.ball.carrierId),start=actor&&endActor?foot({...actor,x:lerp(actor.x,endActor.x,smooth(launch)),y:lerp(actor.y,endActor.y,smooth(launch))}):a.ball;
-   const receiver=players.find(p=>p.id===b.ball.carrierId),destination=receiver?foot(receiver):b.ball;
+  if(kicked&&t>=launch&&t<.995){const actor=old.get(a.ball.carrierId),endActor=b.players.find(p=>p.id===a.ball.carrierId),start=actor&&endActor?foot({...actor,...movementPose(actor,endActor,launch,stage,true)}):a.ball;
+   const receiver=b.players.find(p=>p.id===b.ball.carrierId),destination=receiver?foot(receiver):b.ball;
    ball.x=lerp(start.x,destination.x,flight);ball.y=lerp(start.y,destination.y,flight)+Math.sin(Math.PI*flight)*.012*(b.ball.y>a.ball.y?-1:1);
    ball.carrierId=null;ball.side=a.ball.side;
   }
@@ -239,7 +342,7 @@
   function stop(){if(raf!==null){cancel(raf);raf=null;}}
   function play(s,events=[],speed=1,onEvent=()=>{}){
    stop();if(stopped)return 0;let prev=current;const scenes=(events.length?events:[null]).map(e=>{const scene=createScene(s,s.minute,e,prev);prev=sample(scene,1);return scene;});
-   const durations=scenes.map(scene=>(scene.event?.restart==="penalty"?3900:scene.event?.type==="goal"?4400:scene.event?2400:scene.counter?1350:1150)/Math.max(1,speed)),total=durations.reduce((a,b)=>a+b,0),start=now(),notified=new Set();let index=-1;
+   const durations=scenes.map(scene=>(scene.event?.restart==="penalty"?3800:scene.event?.type==="goal"?4400:scene.event?2600:scene.counter?1450:1180)/Math.max(1,speed)),total=durations.reduce((a,b)=>a+b,0),start=now(),notified=new Set();let index=-1;
    function notifyOutcome(i){if(!notified.has(i)){notified.add(i);if(scenes[i].event)onEvent(scenes[i].event);}}
    function tick(ts){if(stopped)return;let elapsed=Math.max(0,ts-start),i=0;while(i<scenes.length-1&&elapsed>=durations[i]){notifyOutcome(i);elapsed-=durations[i];i++;}
     if(i!==index){index=i;onEvent(null);}
