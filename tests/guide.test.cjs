@@ -17,6 +17,13 @@ setTimeout(()=>{
     assert.ok(style.includes('--seam-right:'+(col<2?'4%':'0%')));
     assert.ok(style.includes('--seam-bottom:'+(row<2?'3%':'0%')));
   }
+  // Guard the restored I-03 asset against truncated or corrupted WebP uploads.
+  const restored=fs.readFileSync(path.join(root,'public/assets/players/I-03.webp'));
+  assert.equal(restored.toString('ascii',0,4),'RIFF');
+  assert.equal(restored.toString('ascii',8,12),'WEBP');
+  assert.equal(restored.readUInt32LE(4)+8,restored.length);
+  assert.equal(require('node:crypto').createHash('sha256').update(restored).digest('hex'),'4d9eb373e865c13f21c509c66de59f63f9e61640262bef63f7e61039780d369a');
+  assert.ok(run('portraitStyle(playerById.get("ENG1-I-27").portrait,"ENG1-I-27")').includes('I-03.webp?v=55931b95'));
   assert.ok(fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('mask-composite:intersect'));
   assert.equal(count('club-grid','class="club-card"'),44);
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
