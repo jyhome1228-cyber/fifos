@@ -463,18 +463,18 @@
     },
     {
       "path": "public/assets/players/ger1/A-01.webp",
-      "sha256": "19d2aef018f4ab6ba8e4cf7fedb3e44286116ffb6ded56232cb64eea805fdca6",
-      "bytes": 233488
+      "sha256": "4740c0df825887a13f6c6498d8aa466384c6257049c096e94ff3cf92c4f53f4b",
+      "bytes": 370280
     },
     {
       "path": "public/assets/players/ger1/A-02.webp",
-      "sha256": "3da15faaa6642ab9943e53b6e9691d8c77297e564397e360d71cd2e632bb3ee8",
-      "bytes": 267250
+      "sha256": "54a4707f52a3a84a5aef42fc06ae066d65ce40aaa078d441c39003a0beb43c50",
+      "bytes": 401334
     },
     {
       "path": "public/assets/players/ger1/A-03.webp",
-      "sha256": "d79575aa5da4babb085d54ee4b7c8857a82440910f8864fb8fd2fcc5d4f81099",
-      "bytes": 229794
+      "sha256": "b37233f167d9df8374b284000e063dc12e681ef522ed92c0bd4cf8327cf56e6f",
+      "bytes": 414652
     },
     {
       "path": "public/assets/players/fra1/R-01.webp",
