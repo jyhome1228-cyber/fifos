@@ -183,7 +183,7 @@
   const sign=g&&Math.abs(g.y-34)>.42?(g.y>34?-1:1):rng()<.5?-1:1,
    aim=34+sign*(pk?2.3+rng()*.55:one?1.75+rng()*1.0:1.45+rng()*1.35),
    error=(rng()+rng()-1)*(pk?2.35+(80-p.shoot)*.035:one?7.6+(82-p.shoot)*.10+d*.11:fk?6.6+(80-p.shoot)*.10+d*.08:header?14.2+(85-p.physical)*.13+d*.17:9.5+(85-p.shoot)*.13+d*.14+(c.pressure<3?2.0:0)),
-   point={x:p.dir>0?W+1:-1,y:aim+error};
+   point={x:p.dir>0?W+1:-1,y:aim+error*(pk?1:w.dispersion*(header?2.16-(p.physical-75)*.008:(1.43-(p.shoot-75)*.006)))};
   p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,xg:quality,keeperId:g?.id,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
   w.lastPass=null;w.phase=pk?"페널티킥 슈팅":fk?"직접 프리킥":header?"헤더 슈팅":one?"1대1 슈팅":"슈팅";
  }
@@ -242,7 +242,7 @@
   if(owner){
    Object.assign(b,foot(owner));b.z=0;owner.hold+=DT;
    const opp=sides[other(owner.side)],mates=sides[owner.side],threat=nearest(opp,owner),pressure=threat?distance(threat,owner):20,d=owner.dir,distToGoal=distance(owner,goal(d)),shotDist=depth(owner,d);
-   const trait=root.FIFOSDiscipline.tendencies(policy),foulChance=clamp((threat?.row===0?.075:.218)*(0.72+trait.foul*.0065)*(0.78+trait.strictness*.0048)*(threat?.detail.pressing==="high"?1.25:threat?.detail.pressing==="low"?.80:1)*(owner.dribble>threat?.def?1.14:1)*(shotDist>88.5&&Math.abs(owner.y-34)<20.15?3.05:1)*(incidents.some(e=>e.playerId===threat?.id&&e.type==="yellow")?.72:1),.02,.62);
+   const trait=root.FIFOSDiscipline.tendencies(policy),foulChance=clamp((threat?.row===0?.075:.218)*(0.72+trait.foul*.0065)*(0.78+trait.strictness*.0048)*(threat?.detail.pressing==="high"?1.25:threat?.detail.pressing==="low"?.80:1)*(owner.dribble>threat?.def?1.14:1)*(shotDist>88.5&&Math.abs(owner.y-34)<20.15?0.85:1)*(incidents.some(e=>e.playerId===threat?.id&&e.type==="yellow")?.72:1),.02,.62);
    if(threat&&owner.row>0&&pressure<(threat.row===0?3.35:4.2)&&owner.hold>.18&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<rate(foulChance)){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);return;
    }
@@ -290,13 +290,14 @@
   let intercept=null,interceptT=2,edgeT=1;
   if(b.x<0||b.x>W)edgeT=Math.min(edgeT,clamp(((b.x<0?0:W)-old.x)/(dx||1),0,1));
   if(b.y<0||b.y>H)edgeT=Math.min(edgeT,clamp(((b.y<0?0:H)-old.y)/(dy||1),0,1));
-  if(f?.age>.12||!f)for(const p of players){if(f?.playerId===p.id&&f.age<(f.deflected?1.35:.65))continue;const u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1),px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u),dist=Math.hypot(p.x-px,p.y-py),keeper=p.row===0&&depth(p,p.dir)<17;
+  // Close-range shots may reach the line within the first time step.
+  if(f?.kind==="shot"||f?.age>.12||!f)for(const p of players){if(f?.playerId===p.id&&f.age<(f.deflected?1.35:.65))continue;const u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1),px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u),dist=Math.hypot(p.x-px,p.y-py),keeper=p.row===0&&depth(p,p.dir)<17;
    const radius=keeper?(f?.kind==="shot"?(f.restart==="penalty"?1.68+p.keeper*.013:f.header?3.1+p.keeper*.017:f.chance==="one-on-one"?2.46+p.keeper*.014:2.7+p.keeper*.016):2.7+p.keeper*.016):f?.kind==="shot"?1.05:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.06:0.88)+p.dribble*.006:1.23+p.def*.008):1.35+p.def*.005;
    const aerial=f?.cross===true&&height>1.05,reach=f?.deflected?radius*.78:aerial?radius+.30:radius;
    if(dist>reach||height>(keeper?2.7:aerial?2.55:1.15)||u>=interceptT||u>edgeT)continue;
    if(aerial&&!keeper&&rng()>clamp(.45+p.physical*.004-dist*.08,.25,.83))continue;
    if(f?.kind==="shot"){if(p.side===f.side||f.restart==="penalty"&&!keeper||f.attempted?.includes(p.id))continue;(f.attempted??=[]).push(p.id);
-    if(!keeper&&rng()>.40||keeper&&rng()>clamp((f.restart==="penalty"?.34:f.header?.80:f.chance==="one-on-one"?.68:.72)+p.keeper*.0038-dist*.045,.22,.91))continue;}
+    if(!keeper&&rng()>clamp(.53+(p.def-75)*.005,.32,.74)||keeper&&rng()>clamp((f.restart==="penalty"?.34:f.header?.80:f.chance==="one-on-one"?.68:.72)+p.keeper*.0038-dist*.045+(f.restart==="penalty"?0:0.09),.22,.97))continue;}
    intercept=p;interceptT=u;}
   if(intercept){b.x=old.x+dx*interceptT;b.y=old.y+dy*interceptT;
    if(f?.kind==="shot"){
@@ -339,11 +340,13 @@
   const {afterMinute:after=0,endMinute:end=90,seed,homeFitness,awayFitness,homeTactic,awayTactic,homeDetails,awayDetails,incidents:scheduled=[],previous,captureFrames=false,refereePolicy}=opts;
   const players=[...roles(home,"home",after+1,previous?.players,homeFitness,homeTactic,homeDetails),...roles(away,"away",after+1,previous?.players,awayFitness,awayTactic,awayDetails)];
   let w=previous?{...previous,players,ball:{...previous.ball,flight:previous.ball.flight?{...previous.ball.flight}:null},restart:previous.restart?{...previous.restart}:null}:startWorld(players),timeline=[],possessions=[],frames=[],teamMetrics=[],incidents=scheduled.slice(),decisions=[];
+  // Shared shooting conditions stay stable on tactical resimulation.
+  const dispersion=.78+.44*root.FIFOSMatch.rng(seed+"|dispersion")();
   for(let minute=after+1;minute<=end;minute++){
    const rng=root.FIFOSMatch.rng(seed+"|spatial|"+minute),samples=[],events=[];
    for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&e.minute<minute);p.fatigue=clamp(p.fatigue-p.drain,35,100);}
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
-   w.metrics=metrics();w.sampleStep=0;
+   w.dispersion=dispersion;w.metrics=metrics();w.sampleStep=0;
    if(captureFrames)samples.push(capture(w,minute));let homeTicks=0;
    for(let i=1;i<=STEPS;i++){step(w,minute,i,rng,events,incidents,decisions,refereePolicy);w.sampleStep=i;if(w.ball.side==="home")homeTicks++;if(captureFrames&&(i%STRIDE===0||i===STEPS))samples.push(capture(w,minute));}
    possessions.push(Math.round(homeTicks/STEPS*100));teamMetrics.push(w.metrics);timeline.push(...events);if(captureFrames)frames.push(samples);
