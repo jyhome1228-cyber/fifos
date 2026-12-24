@@ -359,11 +359,17 @@ function crownShow(f,champion=false){
   dialog.innerHTML='<div class="pen-night"><small>크라운 컵 · '+f.homeGoals+' : '+f.awayGoals+'</small><h2>승부차기</h2><div class="pen-line">'+side(0)+side(1)+'</div><div class="pen-net" aria-hidden="true"><i class="'+(n?kicks[n-1]?"hit":"miss":"")+'" style="--aim:'+(n%2?"26%":"74%")+'"></i></div><p aria-live="polite">'+(ended?team(title)+" 승리":(n>10?"서든데스 · ":"")+turn)+'</p><button class="button" data-end-show>'+(ended?f.cup==="결승"?"우승 연출":"결과 확인":"건너뛰기")+'</button></div>';
   if(!ended)timer=setTimeout(paintNext,720);
  }
- function paintNext(){if(dialog.open){n++;paint()}}
+ function paintNext(){if(dialog.open){const focused=dialog.contains(document.activeElement);n++;paint();if(focused)dialog.querySelector("[data-end-show]")?.focus({preventScroll:true})}}
  dialog.onclick=e=>{if(!e.target.closest("[data-end-show]"))return;
   if(!champion&&n<kicks.length){n=kicks.length;paint()}
   else if(!champion&&f.cup==="결승"){champion=true;paint()}
-  else dialog.close();
+  else {
+   dialog.close();
+   if(champion){
+    state.tab="cups";state.cupCode="ENG";state.koPage=0;state.cupStage=0;
+    render();el.querySelector?.(".ko-tree")?.scrollIntoView?.({block:"start"});
+   }
+  }
  };
  dialog.onclose=()=>clearTimeout(timer);
  paint();dialog.showModal();
