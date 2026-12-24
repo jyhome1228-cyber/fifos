@@ -55,8 +55,8 @@
 
 /* FORZA ELEVEN database refresh — uniform white emblem stages and aligned cards. */
 .database-page .site-header{gap:clamp(16px,2.6vw,44px)}
-.database-page .forza-brand{position:relative;display:block;flex:none;width:184px;height:36px;overflow:hidden}
-.database-page .forza-brand img{position:absolute;max-width:none;width:300px;height:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.database-page .forza-brand{display:flex;align-items:center;justify-content:center;flex:none;width:184px;height:36px}
+.database-page .forza-brand img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain}
 .database-page .database-crest{background:transparent}
 .database-page .crest-contrast-low{filter:brightness(.84)}
 .database-page .crest-contrast-medium{filter:brightness(.69)}
@@ -80,7 +80,7 @@
 .database-page #club-grid>.message{grid-column:1/-1}
 @media(max-width:1450px){.database-page #club-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:1120px){.database-page #club-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:880px){.database-page #club-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.database-page .site-header{gap:12px}.database-page .forza-brand{width:160px}.database-page .forza-brand img{width:265px}}
+@media(max-width:880px){.database-page #club-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.database-page .site-header{gap:12px}.database-page .forza-brand{width:160px}}
 @media(max-width:760px){.database-page .site-header{gap:0}.database-page #club-grid{gap:8px}.database-page .crest-stage{height:132px}.database-page .crest-stage img{width:94px;height:94px}.database-page .crest-stage .crest-placeholder{width:88px;height:88px}.database-page .club-body{padding:11px;min-height:104px}}
 @media(max-width:620px){.database-page #club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.database-page .club-name{font-size:13px}.database-page .club-ko{font-size:11px}.database-page .club-power{flex-direction:column;align-items:flex-end;gap:2px}.database-page .club-power b{font-size:15px}.database-page .club-bottom{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.database-page .club-card,.database-page .crest-stage img{transition:none}.database-page .club-card:hover .crest-stage img{transform:none}}
