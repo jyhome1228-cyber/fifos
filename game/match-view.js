@@ -206,7 +206,7 @@
      const {players:reset,starter}=kickoffPlayers(base,other(side));
      add(1,"킥오프 준비",reset,starter,{x:.5,y:.5,side:other(side),carrierId:starter?.id},"restart");
     }else add(1,event.type==="save"?"골키퍼 선방":"골킥 준비",outcome,null,ball,"carry");
-    return {minute:m,event,stages,outcomeAt:.82,colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s),counter:false};
+    return withPhysics({minute:m,event,stages,outcomeAt:.82,colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s),counter:false},base,previous);
    }
    const passer=assist?.side===side&&assist.id!==shooter?.id?assist:choose([shooter?.id,first?.id],.63,path.shooter.y>.5?.29:.71);
    const midfield=target(counter?Math.min(.55,startD+.19):.56, lane>.5?.68:.32),passTarget=target(.68,path.shooter.y>.5?.28:.72);
@@ -250,7 +250,7 @@
   }
   const outcomeAt=event?.type==="goal"?.72:.82;
   if(event?.type==="goal")for(const stage of stages)if(stage.t<=.82)stage.t*=outcomeAt/.82;
-  return {minute:m,event,stages,outcomeAt,colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s),counter};
+  return withPhysics({minute:m,event,stages,outcomeAt,colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s),counter},base,previous);
  }
  // A shared easing curve made every dot accelerate, turn and stop together.
  // Carriers, runners and defenders now have separate reaction and arrival windows.
@@ -265,7 +265,12 @@
   const dx=to.x-from.x,dy=to.y-from.y,norm=Math.max(.001,Math.hypot(dx,dy));
   return {x:clamp(lerp(from.x,to.x,u)-dy/norm*bend,.04,.96),y:clamp(lerp(from.y,to.y,u)+dx/norm*bend,.04,.96)};
  }
+ function withPhysics(scene,base,previous){
+  if(root.FIFOSPitchPhysics)scene.physics=root.FIFOSPitchPhysics.sequence(scene,base,previous);
+  return scene;
+ }
  function sample(scene,progress){
+  if(scene.physics){const q=clamp(progress,0,1),live=root.FIFOSPitchPhysics.sample(scene.physics,q);return {...live,minute:scene.minute,event:scene.event,eventProgress:q,colors:scene.colors,venue:scene.venue,goal:scene.event?.type==="goal"&&q>=scene.outcomeAt&&q<.997};}
   const q=clamp(progress,0,1),stages=scene.stages;let i=1;while(i<stages.length-1&&q>stages[i].t)i++;
   const a=stages[i-1],b=stages[i],t=clamp((q-a.t)/(b.t-a.t),0,1),ease=smooth(t),instant=b.kind==="restart";
   const move=instant?(t>=.95?1:0):ease,old=new Map(a.players.map(p=>[p.id,p])),actors=new Set([a.ball.carrierId,b.ball.carrierId].filter(Boolean)),
@@ -300,8 +305,8 @@
   const [bx,by]=xy(model.ball),lift=model.ball.height||0;
   if(model.trail){const [sx,sy]=xy(model.trail);ctx.strokeStyle=model.trail.shot?"#ffffffb0":"#ffffff60";ctx.lineWidth=model.trail.shot?3:1.8;ctx.beginPath();ctx.moveTo(lerp(sx,bx,.63),lerp(sy,by,.63));ctx.lineTo(bx,by-lift);ctx.stroke();}
   if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffe19b30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffe19b";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
-  for(const p of model.players){const [x,y]=xy(p),c=model.colors[p.side];ctx.fillStyle="#071d1770";ctx.beginPath();ctx.ellipse(x+2,y+5,14,10,0,0,Math.PI*2);ctx.fill();if(p.active){if(model.goal){ctx.strokeStyle="#ffe19b70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#ffec98";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.stroke();}
-   ctx.fillStyle=c;ctx.strokeStyle=p.own?"#ffffff":"#d8e1e8";ctx.lineWidth=p.own?2.6:1.9;ctx.beginPath();if(p.own||typeof ctx.roundRect!=="function")ctx.arc(x,y,14,0,Math.PI*2);else ctx.roundRect(x-13,y-13,26,26,5);ctx.fill();ctx.stroke();ctx.fillStyle=contrast(c);ctx.font="bold 13px Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.number),x,y+.5);
+  for(const p of model.players){const [x,y]=xy(p),c=model.colors[p.side];ctx.fillStyle="#071d1770";ctx.beginPath();ctx.ellipse(x+2,y+5,12,8,0,0,Math.PI*2);ctx.fill();if(p.active){if(model.goal){ctx.strokeStyle="#ffe19b70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#ffec98";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
+   ctx.fillStyle=c;ctx.strokeStyle=p.own?"#ffffff":"#d8e1e8";ctx.lineWidth=p.own?2.6:1.9;ctx.beginPath();if(p.own||typeof ctx.roundRect!=="function")ctx.arc(x,y,12,0,Math.PI*2);else ctx.roundRect(x-11,y-11,22,22,4);ctx.fill();ctx.stroke();ctx.fillStyle=contrast(c);ctx.font="bold 12px Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.number),x,y+.5);
    if(p.active){ctx.font="bold 12px Arial,sans-serif";const label=String(p.name).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }
   ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();
@@ -342,7 +347,7 @@
   function stop(){if(raf!==null){cancel(raf);raf=null;}}
   function play(s,events=[],speed=1,onEvent=()=>{}){
    stop();if(stopped)return 0;let prev=current;const scenes=(events.length?events:[null]).map(e=>{const scene=createScene(s,s.minute,e,prev);prev=sample(scene,1);return scene;});
-   const durations=scenes.map(scene=>(scene.event?.restart==="penalty"?3800:scene.event?.type==="goal"?4400:scene.event?2600:scene.counter?1450:1180)/Math.max(1,speed)),total=durations.reduce((a,b)=>a+b,0),start=now(),notified=new Set();let index=-1;
+   const durations=scenes.map(scene=>(scene.event?.restart==="penalty"?3800:scene.event?.type==="goal"?4400:scene.event?2600:scene.physics?1650:scene.counter?1450:1180)/Math.max(1,speed)),total=durations.reduce((a,b)=>a+b,0),start=now(),notified=new Set();let index=-1;
    function notifyOutcome(i){if(!notified.has(i)){notified.add(i);if(scenes[i].event)onEvent(scenes[i].event);}}
    function tick(ts){if(stopped)return;let elapsed=Math.max(0,ts-start),i=0;while(i<scenes.length-1&&elapsed>=durations[i]){notifyOutcome(i);elapsed-=durations[i];i++;}
     if(i!==index){index=i;onEvent(null);}
