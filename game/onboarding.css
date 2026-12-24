@@ -449,3 +449,14 @@ html[data-forza-reduce-motion="true"] #game-app .appointment-handoff,html[data-f
 #game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track).is-dragging :is(.coach-carousel-card,.draft-orbit-card){cursor:grabbing}
 @media(prefers-reduced-motion:reduce){#game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track){transition:none!important}}
 html[data-forza-reduce-motion="true"] #game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track){transition:none!important}
+
+
+/* Keep the outer rail populated while pointer dragging; only the viewport clips cards. */
+#game-app .draft-onboarding .coach-carousel-track.is-dragging .coach-carousel-card[data-rail-visible],
+#game-app .draft-onboarding .draft-orbit-track.is-dragging .draft-orbit-card[data-rail-visible]{transition:none!important;opacity:1!important;visibility:visible!important;pointer-events:none!important}
+#game-app .draft-onboarding .coach-carousel-track.is-dragging .coach-carousel-card[data-rail-visible]{transform:translate(-50%,-50%) translateX(calc(var(--rail-offset)*var(--coach-step))) translateY(var(--rail-lift,0px))!important}
+#game-app .draft-onboarding .draft-orbit-track.is-dragging .draft-orbit-card[data-rail-visible]{transform:translate(-50%,-50%) translateX(calc(var(--rail-offset)*var(--orbit-step))) scale(var(--rail-scale,1))!important}
+#game-app .draft-onboarding .draft-orbit-track.is-dragging .draft-orbit-card[data-rail-visible]:disabled{opacity:.56!important}
+#game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track).is-dragging :is(.coach-carousel-card,.draft-orbit-card)[data-rail-visible="false"]{visibility:hidden!important;opacity:0!important}
+#game-app .draft-onboarding .manager-name-entry input[aria-invalid="true"]{border-color:#b91c32;color:#9f1930}
+#game-app .draft-onboarding .manager-name-entry p.manager-name-error{color:#b91c32;font-weight:650}

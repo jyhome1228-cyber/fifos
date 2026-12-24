@@ -16,7 +16,7 @@ const coachIndex=()=>Math.max(0,coaches.profiles.findIndex(p=>p.id===state.coach
 function coachOffset(index,active){const n=coaches.profiles.length;return ((index-active+Math.floor(n/2)+n)%n)-Math.floor(n/2);}
 function coachPosition(index,active){
  const offset=coachOffset(index,active),distance=Math.abs(offset),visible=distance<=2;
- return {offset:Math.max(-3,Math.min(3,offset)),distance:Math.min(distance,3),visible};
+ return {offset,distance:Math.min(distance,3),visible};
 }
 function coachPicker(){
  const active=coachIndex(),profiles=coaches.profiles,selected=coaches.byId(state.coachId);
@@ -33,7 +33,7 @@ function selectCoachAt(index,focusCard=false){
  const active=coachIndex();
  carousel.querySelectorAll(".coach-carousel-card").forEach((card,i)=>{
   const pos=coachPosition(i,active);
-  card.dataset.coachWrap=String(Math.abs(Number(card.dataset.coachOffset||0)-pos.offset)>2);card.dataset.coachOffset=String(pos.offset);card.dataset.distance=String(pos.distance);card.dataset.visible=String(pos.visible);
+  card.dataset.coachWrap=String(Math.abs(Number(card.dataset.railOffset??card.dataset.coachOffset??0)-pos.offset)>2);card.dataset.coachOffset=String(pos.offset);card.dataset.distance=String(pos.distance);card.dataset.visible=String(pos.visible);
   card.style.setProperty("--coach-offset",String(pos.offset));
   card.setAttribute("aria-hidden",String(!pos.visible));card.setAttribute("aria-pressed",String(i===active));card.tabIndex=i===active?0:-1;
  });
@@ -118,7 +118,7 @@ function draftOrbitItems(kind){
 function draftOrbitActive(items,selected){const i=items.findIndex(p=>p.id===selected);return i>=0?i:Math.max(0,items.findIndex(p=>p.ready));}
 function draftOrbitPosition(index,active,n){
  const d=index-active,offset=n<=2?d:((d+Math.floor(n/2)+n)%n)-Math.floor(n/2),distance=Math.abs(offset);
- return {offset:n===2?offset+(active===0?-.5:.5):Math.max(-3,Math.min(3,offset)),distance:Math.min(distance,3),visible:distance<=2};
+ return {offset:n===2?offset+(active===0?-.5:.5):offset,distance:Math.min(distance,3),visible:distance<=2};
 }
 function draftOrbitPreview(kind,id,selected,reveal){
  if(kind==="club")return clubSelectPreview(byClub(id),currentLeague(),selected,reveal);
@@ -145,7 +145,7 @@ function selectDraftOrbit(kind,id,focusCard=false){
  if(!changed){if(focusCard)orbit.querySelector('[data-orbit-id="'+id+'"]')?.focus?.({preventScroll:true});return;}
  applyClubTheme();
  const n=items.length;
- orbit.querySelectorAll(".draft-orbit-card").forEach((card,i)=>{const pos=draftOrbitPosition(i,index,n),previous=draftOrbitPosition(i,previousIndex,n);card.dataset.orbitWrap=String(Math.abs(pos.offset-previous.offset)>2);card.dataset.distance=String(pos.distance);card.dataset.visible=String(pos.visible);card.style.setProperty("--orbit-offset",String(pos.offset));card.setAttribute("aria-hidden",String(!pos.visible));card.setAttribute("aria-pressed",String(i===index));card.tabIndex=i===index?0:-1;});
+ orbit.querySelectorAll(".draft-orbit-card").forEach((card,i)=>{const pos=draftOrbitPosition(i,index,n),previous=draftOrbitPosition(i,previousIndex,n);card.dataset.orbitWrap=String(Math.abs(pos.offset-Number(card.dataset.railOffset??previous.offset))>2);card.dataset.distance=String(pos.distance);card.dataset.visible=String(pos.visible);card.style.setProperty("--orbit-offset",String(pos.offset));card.setAttribute("aria-hidden",String(!pos.visible));card.setAttribute("aria-pressed",String(i===index));card.tabIndex=i===index?0:-1;});
  orbit.querySelector(".draft-orbit-status").textContent="선택한 "+ORBIT_LABELS[kind];orbit.querySelector(".draft-orbit-count b").textContent=String(index+1).padStart(2,"0");
  orbit.querySelector(".draft-orbit-progress i").style.setProperty("--orbit-progress",((index+1)/n*100)+"%");orbit.querySelector("#draft-orbit-jump").value=id;orbit.querySelector('[role="status"]').textContent=p.name+" 선택됨";
  const preview=el.querySelector(".draft-orbit-preview");if(preview)preview.innerHTML=draftOrbitPreview(kind,id,true,true);
@@ -181,10 +181,12 @@ function showAppointmentEntry(entry){
 }
 let lastWizardPreviewKey="",pendingClubReveal="",pendingRegionReveal="";
 function managerSalutation(value){const name=String(value||"").trim();return !name?"감독님":name.endsWith("감독님")?name:name.endsWith("감독")?name+"님":name+" 감독님";}
-function validManagerName(value){const name=String(value||"").trim();return name.length>=1&&name.length<=24;}
+function validManagerName(value){return !core.managerNameError(value);}
+function managerNameBlocked(value){return !!String(value??"").trim()&&!!core.managerNameError(value);}
+function updateManagerNameFeedback(input){const invalid=managerNameBlocked(state.manager),help=el.querySelector("#manager-name-help");input?.setAttribute?.("aria-invalid",String(invalid));if(help){help.textContent=invalid?core.managerNameError(state.manager):"1~24자 · 입력한 이름이 커리어와 경기 기록에 사용됩니다.";help.classList?.toggle("manager-name-error",invalid);}}
 function managerNamePicker(){
  const ready=leagues.find(l=>l.ready),team=ready?.teams.find(t=>window.FORZAStadiums?.resolve(t)),photo=team?stadiumPhoto(team,"manager-name-stadium",true):"";
- return '<section class="manager-name-stage" aria-label="새 커리어 생성"><div class="manager-name-visual">'+photo+'<div class="manager-name-visual-copy"><span>2026/27 시즌</span><h2>새 커리어</h2></div></div><div class="manager-name-entry"><div class="manager-name-label"><label for="manager">감독 이름</label><span class="manager-name-count" aria-hidden="true">'+state.manager.length+' / 24</span></div><input type="text" id="manager" name="manager" maxlength="24" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="예: 포르자일레븐" value="'+esc(state.manager)+'" aria-describedby="manager-name-help"><p id="manager-name-help">1~24자 · 입력한 이름이 커리어와 경기 기록에 사용됩니다.</p>'+button("프로필 선택","next","button primary manager-name-next",!validManagerName(state.manager))+'</div></section>';
+ return '<section class="manager-name-stage" aria-label="새 커리어 생성"><div class="manager-name-visual">'+photo+'<div class="manager-name-visual-copy"><span>2026/27 시즌</span><h2>새 커리어</h2></div></div><div class="manager-name-entry"><div class="manager-name-label"><label for="manager">감독 이름</label><span class="manager-name-count" aria-hidden="true">'+state.manager.length+' / 24</span></div><input type="text" id="manager" name="manager" maxlength="24" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="예: 포르자일레븐" value="'+esc(state.manager)+'" aria-invalid="'+managerNameBlocked(state.manager)+'" aria-describedby="manager-name-help"><p id="manager-name-help" aria-live="polite"'+(managerNameBlocked(state.manager)?' class="manager-name-error"':'')+'>'+esc(managerNameBlocked(state.manager)?core.managerNameError(state.manager):"1~24자 · 입력한 이름이 커리어와 경기 기록에 사용됩니다.")+'</p>'+button("프로필 선택","next","button primary manager-name-next",!validManagerName(state.manager))+'</div></section>';
 }
 function wizard(){
  const step=state.step, league=currentLeague(), club=byClub(state.club), names=["이름","프로필","국가","리그","구단","부임"];let content="";
@@ -758,7 +760,7 @@ document.getElementById("game-logout")?.addEventListener("click",()=>{
  if(state.page==="wizard"&&!window.confirm("현재 구단 선택을 종료하고 시작 화면으로 돌아갈까요?"))return;
  closeReplay();resetUpgradeUI();state.page="launch";state.error="";state.career=null;readSaves();render();window.scrollTo(0,0);
 });
-el.addEventListener("input",e=>{if(state.page==="wizard"&&state.step===0&&e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!validManagerName(state.manager);const count=el.querySelector('.manager-name-count');if(count)count.textContent=state.manager.length+' / 24'}});
+el.addEventListener("input",e=>{if(state.page==="wizard"&&state.step===0&&e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!validManagerName(state.manager);const count=el.querySelector('.manager-name-count');if(count)count.textContent=state.manager.length+' / 24';updateManagerNameFeedback(e.target)}});
 el.addEventListener("change",e=>{if(e.target.id==="draft-orbit-jump"){selectDraftOrbit(draftOrbitKind(),e.target.value);return;}if(e.target.id==="stats-round"&&state.tab==="records"){state.statRound=Number(e.target.value);render()}});
 el.addEventListener("error",e=>{if(e.target.tagName==="IMG"&&e.target.closest?.(".pack-face")){e.target.hidden=true;return;}if(e.target.classList?.contains("squad-sprite")){e.target.hidden=true;e.target.parentElement?.classList.add("portrait-missing")}},true);
 let coachSwipe=null,coachSwipeAt=0;
@@ -781,17 +783,33 @@ function carouselStride(track){
 function resetCarouselDrag(){
  const s=coachSwipe;coachSwipe=null;if(!s)return;
  s.track.classList?.remove("is-dragging");s.track.style?.removeProperty("--carousel-drag-x");
+ for(const card of s.cards||[]){delete card.dataset.railVisible;delete card.dataset.railOffset;card.style?.removeProperty("--rail-offset");card.style?.removeProperty("--rail-scale");card.style?.removeProperty("--rail-lift");}
  if(s.track.hasPointerCapture?.(s.id))s.track.releasePointerCapture(s.id);
 }
-function carouselDragDelta(s,x){
- const dx=x-s.x,limit=s.stride*1.65;
- return Math.max(-limit,Math.min(limit,dx));
+const wrapCarouselIndex=(i,n)=>((i%n)+n)%n;
+function paintCarouselDrag(s,dx){
+ const n=s.items.length;if(!n)return;
+ // Recycle the visual window each time a whole card passes the center. Keep four neighbours on either side.
+ const shift=n>2?Math.round(-dx/s.stride):0,active=wrapCarouselIndex(s.active+shift,n);
+ const remainder=n>2?dx+shift*s.stride:Math.max(-s.stride*.75,Math.min(s.stride*.75,dx));
+ for(let i=0;i<s.cards.length;i++){
+  const card=s.cards[i],relative=n>2?wrapCarouselIndex(i-active+Math.floor(n/2),n)-Math.floor(n/2):i-(n-1)/2;
+  const distance=Math.abs(relative+remainder/s.stride);
+  card.dataset.railOffset=String(relative);card.dataset.railVisible=String(distance<=4.5);
+  card.style.setProperty("--rail-offset",String(relative));
+  card.style.setProperty("--rail-scale",String(1-.15*Math.min(1,distance)-.13*Math.min(1,Math.max(0,distance-1))));
+  card.style.setProperty("--rail-lift",(-7*Math.max(0,1-distance))+"px");
+ }
+ s.track.style?.setProperty("--carousel-drag-x",remainder+"px");
 }
 el.addEventListener("pointerdown",e=>{
  if(state.page!=="wizard"||state.step<1||state.step>4||e.isPrimary===false||e.button>0)return;
  const track=carouselTrack(e.target);if(!track)return;
  resetCarouselDrag();coachSwipeAt=0;
- coachSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,step:state.step,track,stride:carouselStride(track),dragging:false};
+ const kind=draftOrbitKind(),items=state.step===1?coaches.profiles:draftOrbitItems(kind);
+ const active=state.step===1?coachIndex():draftOrbitActive(items,state[kind]);
+ if(items.length<2)return;
+ coachSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,step:state.step,track,stride:carouselStride(track),cards:Array.from(track.querySelectorAll?.(".coach-carousel-card,.draft-orbit-card")||[]),items,active,kind,dragging:false};
 });
 el.addEventListener("pointermove",e=>{
  const s=coachSwipe;if(!s||s.id!==e.pointerId)return;
@@ -803,18 +821,20 @@ el.addEventListener("pointermove",e=>{
   s.dragging=true;s.track.classList?.add("is-dragging");s.track.setPointerCapture?.(e.pointerId);
  }
  if(e.cancelable)e.preventDefault();
- s.track.style?.setProperty("--carousel-drag-x",carouselDragDelta(s,e.clientX)+"px");
+ paintCarouselDrag(s,dx);
 });
 function finishCarouselDrag(e,cancelled=false){
  const s=coachSwipe;if(!s||s.id!==e.pointerId)return;
- const dx=e.clientX-s.x,dy=e.clientY-s.y;
+ const dx=e.clientX-s.x,dy=e.clientY-s.y, n=s.items.length;
  const horizontal=Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.35;
  const shouldMove=!cancelled&&state.page==="wizard"&&state.step===s.step&&horizontal;
  if(s.dragging||shouldMove)coachSwipeAt=Date.now();
+ if(shouldMove){
+  const direction=dx<0?1:-1,steps=n<=2?1:Math.max(1,Math.round(Math.abs(dx)/s.stride)),target=wrapCarouselIndex(s.active+direction*steps,n);
+  if(s.step===1)selectCoachAt(target);
+  else for(let j=0;j<n;j++){const p=s.items[wrapCarouselIndex(target+j*direction,n)];if(p.ready){selectDraftOrbit(s.kind,p.id);break;}}
+ }
  resetCarouselDrag();
- if(!shouldMove)return;
- const delta=(dx<0?1:-1)*Math.max(1,Math.min(2,Math.round(Math.abs(dx)/s.stride)));
- if(s.step===1)selectCoachAt(coachIndex()+delta);else moveDraftOrbit(delta);
 }
 el.addEventListener("pointerup",e=>finishCarouselDrag(e));
 el.addEventListener("pointercancel",e=>finishCarouselDrag(e,true));
@@ -862,7 +882,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
  case "saves":readSaves();state.page="saves";break;
  case "back":state.step=Math.max(0,state.step-1);break;
  case "next":if(state.step===0&&!validManagerName(state.manager)||state.step===1&&(!coaches.byId(state.coachId)||!validManagerName(state.manager))||state.step===2&&(!state.country||!leagues.some(l=>l.id.startsWith(state.country)&&l.ready))||state.step===3&&!currentLeague()?.ready||state.step===4&&!byClub(state.club))return;if(state.step===0)state.manager=state.manager.trim();state.step=Math.min(5,state.step+1);break;
- case "start":if(state.page!=="wizard"||state.step!==5)return;try{if(!currentLeague()?.ready||!currentLeague()?.teams.some(t=>t.id===state.club))throw Error("부임할 구단을 선택하세요.");if(!validManagerName(state.manager))throw Error("감독 이름을 1~24자로 입력하세요.");if(!coaches.byId(state.coachId))throw Error("감독 프로필을 선택하세요.");const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),s={...core.createCareer(state.manager,currentLeague(),state.club,id),managerProfileId:state.coachId};core.write(localStorage,s);state.career=s;resetPackUI();resetUpgradeUI();state.squadFilter="all";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic="balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";pendingAppointmentEntry={clubId:s.clubId,careerId:s.id};readSaves()}catch(err){state.error=err.message||"저장 실패"}break;
+ case "start":if(state.page!=="wizard"||state.step!==5)return;try{if(!currentLeague()?.ready||!currentLeague()?.teams.some(t=>t.id===state.club))throw Error("부임할 구단을 선택하세요.");if(!validManagerName(state.manager))throw Error(core.managerNameError(state.manager));if(!coaches.byId(state.coachId))throw Error("감독 프로필을 선택하세요.");const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),s={...core.createCareer(state.manager,currentLeague(),state.club,id),managerProfileId:state.coachId};core.write(localStorage,s);state.career=s;resetPackUI();resetUpgradeUI();state.squadFilter="all";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic="balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";pendingAppointmentEntry={clubId:s.clubId,careerId:s.id};readSaves()}catch(err){state.error=err.message||"저장 실패"}break;
  default:return;
  }render();
  if(["new","back","next","launch","start"].includes(b.dataset.action)){window.scrollTo?.({top:0,behavior:"instant"});const heading=el.querySelector?.(state.page==="dashboard"?".hub-greeting h1, .club-hero h2":state.page==="wizard"&&state.step===0?"#manager":"#onboarding-title");if(heading){if(state.page==="dashboard")heading.setAttribute("tabindex","-1");heading.focus?.({preventScroll:true});}}
