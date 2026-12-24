@@ -93,3 +93,14 @@
  #game-app .hub-readiness{padding:12px}
  #game-app .hub-club-identity{max-width:100%}
 }
+/* Keep dark and single-colour club crests readable on every stadium. */
+#game-app .hub-match-team .hub-match-crest{background:#fff;padding:6px;box-sizing:border-box;clip-path:polygon(0 0,100% 0,100% 87%,87% 100%,0 100%);filter:none}
+#game-app .career-setup .onboarding-steps li{width:100%;max-width:none;clip-path:none}
+#game-app .career-setup .onboarding-steps li:first-child{clip-path:none}
+#game-app[data-club-theme] .career-setup .onboarding-steps li.current{color:white}
+#game-app .career-setup .onboarding-steps li small{font-size:11px}
+#game-app .career-setup .draft-club-reveal{display:none}
+#game-app .career-setup .select-club-detail[data-club-reveal=true] :is(.select-club-identity,.draft-club-story,.select-club-facts,.select-club-detail-body){animation-delay:0s!important;animation-duration:.18s!important}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view=grid] .draft-orbit-card{justify-content:center;padding-block:3px}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view=grid] .draft-orbit-caption strong{font-size:12px}
+@media(max-width:580px){#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view=grid] .draft-orbit-caption strong{font-size:11px}}
