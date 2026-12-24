@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const {readFileSync:read}=fs,root=require('node:path').join(__dirname,'..'),game=read(root+'/game/game.js','utf8'),css=read(root+'/game/match-scenes.css','utf8');
+require(root+'/player-cards.js');
+const base=new URL('https://example.test/'),p={name:'Test',overall:71,position:'CM'},t={primaryColor:'#87263d'};
+for(const [level,tier] of [[1,'bronze'],[4,'bronze'],[5,'silver'],[7,'silver'],[8,'gold'],[10,'gold']]){
+ const badge=FIFOSPlayerCards.enhancementBadge(level);
+ assert.match(badge,new RegExp('fe-enhance-badge '+tier));assert.doesNotMatch(badge,/<svg/);
+ const card=FIFOSPlayerCards.art({...p,enhancementLevel:level},t,base);
+ assert.ok(card.includes('<strong>71</strong>'+badge));assert.match(card,/card-position">CM/);
+ assert.ok(FIFOSPlayerCards.art({...p,enhancementLevel:level},t,base,{mini:true}).includes(badge));
+}
+assert.equal(FIFOSPlayerCards.enhancementBadge(0),'');
+const node={innerHTML:'',firstElementChild:{}},timers=[];
+const ctx={el:{querySelector:()=>node},state:{page:'live'},esc:String,matchSideName:(f,side,id)=>f[side]===id?'내 구단':'상대 구단',byClub:id=>({nameKo:id}),setTimeout:(fn,ms)=>timers.push({fn,ms})};
+vm.runInNewContext(game.slice(game.indexOf('function kickoffAlertMarkup('),game.indexOf('function broadcastPhaseScene(')),ctx);
+assert.match(ctx.kickoffAlertMarkup(false),/KICK OFF!/);assert.match(ctx.kickoffAlertMarkup(true),/후반전/);
+const s={fixture:{home:'A',away:'B'},previous:{clubId:'B'}};
+ctx.showPitchGoal(s,{side:'away'});assert.match(node.innerHTML,/GOAL!/);assert.match(node.innerHTML,/내 구단 · B/);assert.equal(timers[0].ms,1600);timers[0].fn();assert.equal(node.innerHTML,'');
+ctx.showPitchGoal(s,{side:'home'});assert.match(node.innerHTML,/상대 구단 · A/);
+assert.match(game,/if\(e.type==="goal"\)showPitchGoal\(s,e\)/);
+assert.match(game,/s.spatialRevealed\+\+\];refresh=true;spatialPopup\(s,e\)/);
+assert.match(css,/pointer-events:none;z-index:4/);
+console.log('PASS: 6 enhancement levels, inline and mini cards, kickoff both halves, goal flashes for both teams at shot outcome.');
