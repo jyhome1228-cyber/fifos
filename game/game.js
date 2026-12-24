@@ -8,7 +8,7 @@ let packPlayers=null,packRequest=null,packLoadError="",packTimer=null,packUI={co
 const currentLeague=()=>leagues.find(l=>l.id===state.league), rawClub=id=>leagues.flatMap(l=>l.teams).find(t=>t.id===id);
 const careerLeague=s=>{const l=leagues.find(x=>x.id===s?.leagueId);return window.FIFOSRoster?.withLeague(s,l)||l;};
 const byClub=id=>{const t=rawClub(id);return ["dashboard","live","prematch"].includes(state.page)&&state.career?window.FIFOSRoster?.withTeam(state.career,t)||t:t;};
-function logo(t,cls="club-mark"){const night=["hub-match-crest","draft-appointment-crest","appointment-handoff-crest","select-club-bigcrest","draft-reveal-crest","resume-mark","squad-header-crest","tac-header-crest","pm-crest","broadcast-crest","broadcast-art-crest","ft-crest","replay-crest"].includes(cls);
+function logo(t,cls="club-mark"){const night=["hub-match-crest","draft-appointment-crest","appointment-handoff-crest","select-club-bigcrest","draft-reveal-crest","resume-mark","squad-header-crest","tac-header-crest","pm-crest","broadcast-crest","broadcast-art-crest","ft-crest","replay-crest","cup-night-mark"].includes(cls);
  const p=(night&&t?.crest?.reversePath)||t?.crest?.primaryPath;return p&&/^public\/assets\/[a-z0-9_./-]+$/i.test(p)&&!p.includes("..")?'<img class="'+cls+'" src="'+esc(new URL(p,base).href)+'" alt="">':'<span class="'+cls+' club-initial">'+esc(t?.shortName||"FC")+'</span>';}
 const coaches=window.FORZACoaches;
 function coachAvatar(id,cls="coach-avatar"){const p=coaches.byId(id);if(!p)return "";const url=new URL("public/assets/coaches/coach-set-"+String(p.sheet).padStart(2,"0")+".webp",base).href;return '<span aria-hidden="true" class="'+cls+'" style="background-image:url(\''+esc(url)+'\');background-position:'+((p.position%3)*50)+'% '+(Math.floor(p.position/3)*50)+'%"></span>';}
@@ -345,7 +345,7 @@ function crownShow(f,champion=false){
  const team=id=>esc(rawClub(id)?.nameKo||id);
  const title=cupWinner(f),kicks=f.kicks||[];
  let n=reduced?kicks.length:0,timer;
- const crest=id=>logo(rawClub(id),"ft-team-crest");
+ const crest=id=>logo(rawClub(id),"cup-night-mark");
  function paint(){
   clearTimeout(timer);
   if(champion){
@@ -1237,7 +1237,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
  if(b.dataset.tactic&&match.TACTICS[b.dataset.tactic]){state.tactic=b.dataset.tactic;return render()}
  if(b.dataset.report){state.reportRound=Number(b.dataset.report);state.tab="match";return render()}
  if(b.dataset.month){state.diaryMonth=b.dataset.month;return render()}
- if(b.dataset.pens){const [r,id]=b.dataset.pens.split(":");const f=crown(state.career)?.rounds[Number(r)-1]?.fixtures.find(g=>g.id===id);return crownShow(f)}
+ if(b.dataset.pens){const [r,id]=b.dataset.pens.split(":");const stage=crown(state.career)?.rounds[Number(r)-1],f=stage?.fixtures.find(g=>g.id===id);if(f)return crownShow({...f,cup:stage.label});return}
  if(b.dataset.trophy)return crownShow(crown(state.career)?.rounds.at(-1)?.fixtures[0],true);
  if(b.dataset.koPage!==undefined){state.koPage=Number(b.dataset.koPage);render();return el.querySelector?.(".ko-tree")?.scrollIntoView?.({block:"start"})}
  if(b.dataset.cupStage){state.koPage=0;state.cupStage=Number(b.dataset.cupStage);state.cupCode="ENG";state.tab="cups";return render()}

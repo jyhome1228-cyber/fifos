@@ -311,3 +311,6 @@ html[data-forza-reduce-motion=true] :is(#pack-reveal,#upgrade-dialog) *{animatio
  html:not([data-forza-reduce-motion=true]) .cup-ribbons i{animation:crown-rain 2.7s linear both}
  html:not([data-forza-reduce-motion=true]) :is(.cup-victor,.ko-rows article){animation:air-pick .32s ease-out backwards}
 }
+
+#crown-show .cup-night-mark{background:transparent;object-fit:contain;padding:0;border:0;box-shadow:none;filter:brightness(0) invert(1)}
+.crown .ko-tree{margin-top:14px}.cup-selector button.active small{color:inherit}
