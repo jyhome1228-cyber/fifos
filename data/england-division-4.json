@@ -1,0 +1,2372 @@
+{
+  "league": {
+    "id": "ENG4",
+    "name": "Crown League Two",
+    "nameKo": "크라운 리그 투",
+    "country": "England",
+    "fictional": true,
+    "teamCount": 24,
+    "playersPerTeam": 27,
+    "ratingScale": {
+      "min": 1,
+      "max": 99
+    },
+    "season": "2026/27",
+    "ageReferenceDate": "2026-12-23",
+    "balanceVersion": 1,
+    "powerFormula": "80% starting XI mean overall + 20% remaining squad mean overall",
+    "overallWeights": {
+      "GK": [
+        0.23,
+        0.2,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CB": [
+        0.12,
+        0.03,
+        0.13,
+        0.06,
+        0.39,
+        0.27
+      ],
+      "LB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "RB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "CDM": [
+        0.1,
+        0.05,
+        0.28,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CM": [
+        0.13,
+        0.12,
+        0.32,
+        0.22,
+        0.1,
+        0.11
+      ],
+      "CAM": [
+        0.15,
+        0.23,
+        0.27,
+        0.29,
+        0.02,
+        0.04
+      ],
+      "RW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "LW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "ST": [
+        0.21,
+        0.37,
+        0.07,
+        0.2,
+        0.02,
+        0.13
+      ],
+      "RM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ],
+      "LM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ]
+    },
+    "attributeKeys": {
+      "outfield": [
+        "pace",
+        "shooting",
+        "passing",
+        "dribbling",
+        "defending",
+        "physical"
+      ],
+      "goalkeeper": [
+        "diving",
+        "handling",
+        "kicking",
+        "reflexes",
+        "positioning"
+      ]
+    },
+    "worldbuilding": {
+      "fictional": true,
+      "historyVersion": 1,
+      "rivalryVersion": 1,
+      "crestVersion": 0,
+      "description": "Original fictional histories, stadiums and rivalries; real cities are used as fictional club locations."
+    },
+    "rivalryIntensityScale": {
+      "min": 1,
+      "max": 100,
+      "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
+    },
+    "plannedPlayerCount": 648,
+    "plannedPortraitSheets": 72,
+    "competitionPlan": {
+      "rounds": 46,
+      "fixturesPerSeason": 552,
+      "homeAway": true,
+      "promotion": {
+        "automaticPlaces": 3,
+        "playoffPlaces": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "playoffWinners": 1
+      },
+      "relegation": {
+        "places": 0,
+        "status": "PENDING_DIVISION_5"
+      },
+      "status": "PROPOSED"
+    },
+    "rosterProgress": {
+      "clubsWithPlayers": 0,
+      "playersRegistered": 0,
+      "portraitSheets": 0
+    },
+    "crestProgress": {
+      "clubsWithCrests": 0,
+      "plannedClubs": 24
+    }
+  },
+  "teams": [
+    {
+      "id": "ENG4-A",
+      "code": "A",
+      "name": "Amberleigh FC",
+      "nameKo": "앰버리 FC",
+      "shortName": "AMB",
+      "city": "Bath",
+      "country": "England",
+      "primaryColor": "#C48A25",
+      "secondaryColor": "#24364D",
+      "foundedYear": 1901,
+      "history": {
+        "summary": "온천 시설 관리인과 석조 장인들의 축구 모임에서 출발한 구단이다. 역사적 이정표로는 석조 기술학교와 유소년 팀 창설 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1901,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1920,
+            "event": "앰버 테라스 개장"
+          },
+          {
+            "year": 1958,
+            "event": "석조 기술학교와 유소년 팀 창설"
+          },
+          {
+            "year": 2007,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-A-STADIUM",
+        "name": "Amber Terrace",
+        "nameKo": "앰버 테라스",
+        "city": "Bath",
+        "openedYear": 1920,
+        "capacity": 8900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#C48A25",
+        "secondaryColor": "#24364D",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "황금색 아치와 온천",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-A-ENG4-P",
+          "opponentTeamId": "ENG4-P",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-A-ENG1-C",
+          "opponentTeamId": "ENG1-C",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-B",
+      "code": "B",
+      "name": "Briarford United",
+      "nameKo": "브라이어포드 유나이티드",
+      "shortName": "BRI",
+      "city": "Burton upon Trent",
+      "country": "England",
+      "primaryColor": "#B32C38",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1899,
+      "history": {
+        "summary": "트렌트강 주변 양조장과 운송 노동자의 연합팀에서 출발한 구단이다. 역사적 이정표로는 지역 강변 컵 첫 우승 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1899,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1912,
+            "event": "몰트필드 그라운드 개장"
+          },
+          {
+            "year": 1965,
+            "event": "지역 강변 컵 첫 우승"
+          },
+          {
+            "year": 2010,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-B-STADIUM",
+        "name": "Maltfield Ground",
+        "nameKo": "몰트필드 그라운드",
+        "city": "Burton upon Trent",
+        "openedYear": 1912,
+        "capacity": 10500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B32C38",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "가시덤불과 곡식",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-B-ENG4-T",
+          "opponentTeamId": "ENG4-T",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-B-ENG1-N",
+          "opponentTeamId": "ENG1-N",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-C",
+      "code": "C",
+      "name": "Cedarbrook Town",
+      "nameKo": "시더브룩 타운",
+      "shortName": "CED",
+      "city": "Crawley",
+      "country": "England",
+      "primaryColor": "#286449",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1910,
+      "history": {
+        "summary": "목재 작업장과 교외 학교의 친선팀에서 출발한 구단이다. 역사적 이정표로는 지역 학교 연계 훈련장 개관 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1910,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "시더 레인 개장"
+          },
+          {
+            "year": 1972,
+            "event": "지역 학교 연계 훈련장 개관"
+          },
+          {
+            "year": 2013,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-C-STADIUM",
+        "name": "Cedar Lane",
+        "nameKo": "시더 레인",
+        "city": "Crawley",
+        "openedYear": 1930,
+        "capacity": 7800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#286449",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "삼나무와 개울",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-C-ENG4-E",
+          "opponentTeamId": "ENG4-E",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-C-ENG1-L",
+          "opponentTeamId": "ENG1-L",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-D",
+      "code": "D",
+      "name": "Dovewick Rovers",
+      "nameKo": "도브윅 로버스",
+      "shortName": "DOV",
+      "city": "Dover",
+      "country": "England",
+      "primaryColor": "#F4F4F4",
+      "secondaryColor": "#233C57",
+      "foundedYear": 1897,
+      "history": {
+        "summary": "해협을 오가는 나룻배와 부두 직원의 팀에서 출발한 구단이다. 역사적 이정표로는 항만 지역 초청 대회 우승 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1897,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1911,
+            "event": "초크 하버 필드 개장"
+          },
+          {
+            "year": 1979,
+            "event": "항만 지역 초청 대회 우승"
+          },
+          {
+            "year": 2016,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-D-STADIUM",
+        "name": "Chalk Harbour Field",
+        "nameKo": "초크 하버 필드",
+        "city": "Dover",
+        "openedYear": 1911,
+        "capacity": 9200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#F4F4F4",
+        "secondaryColor": "#233C57",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "비둘기와 백악 절벽",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-D-ENG4-K",
+          "opponentTeamId": "ENG4-K",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-D-ENG2-T",
+          "opponentTeamId": "ENG2-T",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-E",
+      "code": "E",
+      "name": "Everstone Athletic",
+      "nameKo": "에버스톤 애슬레틱",
+      "shortName": "EVE",
+      "city": "Eastbourne",
+      "country": "England",
+      "primaryColor": "#325DA3",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "해변 숙박업 종사자와 주민의 공동체 팀에서 출발한 구단이다. 역사적 이정표로는 해안 지역 유소년 대회 창설 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1925,
+            "event": "시브리즈 파크 개장"
+          },
+          {
+            "year": 1986,
+            "event": "해안 지역 유소년 대회 창설"
+          },
+          {
+            "year": 2019,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-E-STADIUM",
+        "name": "Seabreeze Park",
+        "nameKo": "시브리즈 파크",
+        "city": "Eastbourne",
+        "openedYear": 1925,
+        "capacity": 8200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#325DA3",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "해안 바람과 석벽",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-C-ENG4-E",
+          "opponentTeamId": "ENG4-C",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-E-ENG1-L",
+          "opponentTeamId": "ENG1-L",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-F",
+      "code": "F",
+      "name": "Flintmere FC",
+      "nameKo": "플린트미어 FC",
+      "shortName": "FLI",
+      "city": "Maidstone",
+      "country": "England",
+      "primaryColor": "#292929",
+      "secondaryColor": "#E8C46C",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "강변 채석업과 농산물 시장의 아마추어 클럽에서 출발한 구단이다. 역사적 이정표로는 지역 컵 결승 첫 진출 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1922,
+            "event": "플린트 게이트 개장"
+          },
+          {
+            "year": 1993,
+            "event": "지역 컵 결승 첫 진출"
+          },
+          {
+            "year": 2022,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-F-STADIUM",
+        "name": "Flint Gate",
+        "nameKo": "플린트 게이트",
+        "city": "Maidstone",
+        "openedYear": 1922,
+        "capacity": 8700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#292929",
+        "secondaryColor": "#E8C46C",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "부싯돌과 강물",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-F-ENG4-J",
+          "opponentTeamId": "ENG4-J",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-G",
+      "code": "G",
+      "name": "Goldhaven City",
+      "nameKo": "골드헤이븐 시티",
+      "shortName": "GOL",
+      "city": "Salisbury",
+      "country": "England",
+      "primaryColor": "#B99B35",
+      "secondaryColor": "#263649",
+      "foundedYear": 1894,
+      "history": {
+        "summary": "성당 주변 상인과 인쇄공의 주말 팀에서 출발한 구단이다. 역사적 이정표로는 지역 컵 우승과 구단 회관 개관 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1894,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1908,
+            "event": "골든 스파이어 그라운드 개장"
+          },
+          {
+            "year": 1964,
+            "event": "지역 컵 우승과 구단 회관 개관"
+          },
+          {
+            "year": 2009,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-G-STADIUM",
+        "name": "Golden Spire Ground",
+        "nameKo": "골든 스파이어 그라운드",
+        "city": "Salisbury",
+        "openedYear": 1908,
+        "capacity": 11200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B99B35",
+        "secondaryColor": "#263649",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "첨탑과 황금색 별",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-G-ENG4-X",
+          "opponentTeamId": "ENG4-X",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-G-ENG1-K",
+          "opponentTeamId": "ENG1-K",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-H",
+      "code": "H",
+      "name": "Highcrest Wanderers",
+      "nameKo": "하이크레스트 원더러스",
+      "shortName": "HIG",
+      "city": "High Wycombe",
+      "country": "England",
+      "primaryColor": "#213A65",
+      "secondaryColor": "#D8DDE6",
+      "foundedYear": 1896,
+      "history": {
+        "summary": "가구 제작 공방의 목공 장인 모임에서 출발한 구단이다. 역사적 이정표로는 목공 조합과 훈련시설 건립 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1896,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1913,
+            "event": "우드리지 파크 개장"
+          },
+          {
+            "year": 1971,
+            "event": "목공 조합과 훈련시설 건립"
+          },
+          {
+            "year": 2012,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-H-STADIUM",
+        "name": "Woodridge Park",
+        "nameKo": "우드리지 파크",
+        "city": "High Wycombe",
+        "openedYear": 1913,
+        "capacity": 12500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#213A65",
+        "secondaryColor": "#D8DDE6",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "언덕과 나뭇결",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-H-ENG4-W",
+          "opponentTeamId": "ENG4-W",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-H-ENG2-M",
+          "opponentTeamId": "ENG2-M",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-I",
+      "code": "I",
+      "name": "Inkford United",
+      "nameKo": "잉크포드 유나이티드",
+      "shortName": "INK",
+      "city": "Barnet",
+      "country": "England",
+      "primaryColor": "#D76B26",
+      "secondaryColor": "#222222",
+      "foundedYear": 1907,
+      "history": {
+        "summary": "인쇄소와 지역 학교의 합동 축구팀에서 출발한 구단이다. 역사적 이정표로는 북런던 아마추어 컵 우승 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1926,
+            "event": "잉크스톤 아레나 개장"
+          },
+          {
+            "year": 1978,
+            "event": "북런던 아마추어 컵 우승"
+          },
+          {
+            "year": 2015,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-I-STADIUM",
+        "name": "Inkstone Arena",
+        "nameKo": "잉크스톤 아레나",
+        "city": "Barnet",
+        "openedYear": 1926,
+        "capacity": 9700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#D76B26",
+        "secondaryColor": "#222222",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "잉크병과 방패",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-I-ENG4-U",
+          "opponentTeamId": "ENG4-U",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-I-ENG1-Q",
+          "opponentTeamId": "ENG1-Q",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-J",
+      "code": "J",
+      "name": "Jadeborough Town",
+      "nameKo": "제이드버러 타운",
+      "shortName": "JAD",
+      "city": "Bromley",
+      "country": "England",
+      "primaryColor": "#367E65",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1912,
+      "history": {
+        "summary": "교외 철도 통근자와 지역 상점 직원의 팀에서 출발한 구단이다. 역사적 이정표로는 지역 청소년 축구 리그 설립 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1912,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1931,
+            "event": "제이드 힐 개장"
+          },
+          {
+            "year": 1985,
+            "event": "지역 청소년 축구 리그 설립"
+          },
+          {
+            "year": 2018,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-J-STADIUM",
+        "name": "Jade Hill",
+        "nameKo": "제이드 힐",
+        "city": "Bromley",
+        "openedYear": 1931,
+        "capacity": 9100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#367E65",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "녹색 언덕과 잎",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-F-ENG4-J",
+          "opponentTeamId": "ENG4-F",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-K",
+      "code": "K",
+      "name": "Kentmere Albion",
+      "nameKo": "켄트미어 앨비언",
+      "shortName": "KEN",
+      "city": "Gillingham",
+      "country": "England",
+      "primaryColor": "#294E92",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1893,
+      "history": {
+        "summary": "해군 조선소 주변의 민간 수리공 축구팀에서 출발한 구단이다. 역사적 이정표로는 강변 지역 컵 우승 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1893,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1907,
+            "event": "독미어 스타디움 개장"
+          },
+          {
+            "year": 1992,
+            "event": "강변 지역 컵 우승"
+          },
+          {
+            "year": 2021,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-K-STADIUM",
+        "name": "Dockmere Stadium",
+        "nameKo": "독미어 스타디움",
+        "city": "Gillingham",
+        "openedYear": 1907,
+        "capacity": 13400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#294E92",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "닻과 성벽",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-D-ENG4-K",
+          "opponentTeamId": "ENG4-D",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-L",
+      "code": "L",
+      "name": "Lakeswick FC",
+      "nameKo": "레이크스윅 FC",
+      "shortName": "LAK",
+      "city": "Barrow-in-Furness",
+      "country": "England",
+      "primaryColor": "#6095B6",
+      "secondaryColor": "#233C57",
+      "foundedYear": 1900,
+      "history": {
+        "summary": "조선업 기술자와 해안 철도 노동자의 팀에서 출발한 구단이다. 역사적 이정표로는 북서부 컵 본선 진출 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1900,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1918,
+            "event": "퍼니스 쇼어 개장"
+          },
+          {
+            "year": 1963,
+            "event": "북서부 컵 본선 진출"
+          },
+          {
+            "year": 2008,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-L-STADIUM",
+        "name": "Furness Shore",
+        "nameKo": "퍼니스 쇼어",
+        "city": "Barrow-in-Furness",
+        "openedYear": 1918,
+        "capacity": 9900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#6095B6",
+        "secondaryColor": "#233C57",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "선박과 호수",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-L-ENG4-M",
+          "opponentTeamId": "ENG4-M",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-L-ENG3-N",
+          "opponentTeamId": "ENG3-N",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-M",
+      "code": "M",
+      "name": "Millhaven Rovers",
+      "nameKo": "밀헤이븐 로버스",
+      "shortName": "MIL",
+      "city": "Rochdale",
+      "country": "England",
+      "primaryColor": "#24417A",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1895,
+      "history": {
+        "summary": "방직 공장의 노동자 축구단에서 출발한 구단이다. 역사적 이정표로는 지역 방직업체 공동 아카데미 창설 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1895,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1909,
+            "event": "룸사이드 파크 개장"
+          },
+          {
+            "year": 1970,
+            "event": "지역 방직업체 공동 아카데미 창설"
+          },
+          {
+            "year": 2011,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-M-STADIUM",
+        "name": "Loomside Park",
+        "nameKo": "룸사이드 파크",
+        "city": "Rochdale",
+        "openedYear": 1909,
+        "capacity": 11800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#24417A",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "베틀과 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-L-ENG4-M",
+          "opponentTeamId": "ENG4-L",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-M-ENG3-O",
+          "opponentTeamId": "ENG3-O",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-N",
+      "code": "N",
+      "name": "Newbridge Athletic",
+      "nameKo": "뉴브리지 애슬레틱",
+      "shortName": "NEW",
+      "city": "Newport",
+      "country": "Wales",
+      "primaryColor": "#DEAA23",
+      "secondaryColor": "#222222",
+      "foundedYear": 1903,
+      "history": {
+        "summary": "어스크강 교량과 철도 공사 노동자의 팀에서 출발한 구단이다. 역사적 이정표로는 잉글랜드 지역 리그 체계에 정식 합류 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1903,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1921,
+            "event": "어스크 크로싱 그라운드 개장"
+          },
+          {
+            "year": 1977,
+            "event": "잉글랜드 지역 리그 체계에 정식 합류"
+          },
+          {
+            "year": 2014,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-N-STADIUM",
+        "name": "Usk Crossing Ground",
+        "nameKo": "어스크 크로싱 그라운드",
+        "city": "Newport",
+        "openedYear": 1921,
+        "capacity": 12700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#DEAA23",
+        "secondaryColor": "#222222",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "교량과 황금 줄무늬",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-N-ENG4-V",
+          "opponentTeamId": "ENG4-V",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-N-ENG1-C",
+          "opponentTeamId": "ENG1-C",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-O",
+      "code": "O",
+      "name": "Ormsfield City",
+      "nameKo": "옴스필드 시티",
+      "shortName": "ORM",
+      "city": "Solihull",
+      "country": "England",
+      "primaryColor": "#793247",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1915,
+      "history": {
+        "summary": "교외 자동차 정비공과 주민의 모임에서 출발한 구단이다. 역사적 이정표로는 지역 산업체 축구 대회 우승 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1915,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1934,
+            "event": "옴스 메도 개장"
+          },
+          {
+            "year": 1984,
+            "event": "지역 산업체 축구 대회 우승"
+          },
+          {
+            "year": 2017,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-O-STADIUM",
+        "name": "Orms Meadow",
+        "nameKo": "옴스 메도",
+        "city": "Solihull",
+        "openedYear": 1934,
+        "capacity": 8400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#793247",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "참나무와 기어",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-O-ENG4-R",
+          "opponentTeamId": "ENG4-R",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-O-ENG1-A",
+          "opponentTeamId": "ENG1-A",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-P",
+      "code": "P",
+      "name": "Pinehurst Town",
+      "nameKo": "파인허스트 타운",
+      "shortName": "PIN",
+      "city": "Nailsworth",
+      "country": "England",
+      "primaryColor": "#24533D",
+      "secondaryColor": "#D9E7B9",
+      "foundedYear": 1909,
+      "history": {
+        "summary": "계곡 방직공과 산림 관리인들이 만든 팀에서 출발한 구단이다. 역사적 이정표로는 지역 환경·유소년 활동 사업 출범 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1909,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "파인 밸리 파크 개장"
+          },
+          {
+            "year": 1991,
+            "event": "지역 환경·유소년 활동 사업 출범"
+          },
+          {
+            "year": 2020,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-P-STADIUM",
+        "name": "Pine Valley Park",
+        "nameKo": "파인 밸리 파크",
+        "city": "Nailsworth",
+        "openedYear": 1928,
+        "capacity": 6900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#24533D",
+        "secondaryColor": "#D9E7B9",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "소나무와 계곡",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-A-ENG4-P",
+          "opponentTeamId": "ENG4-A",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-P-ENG3-X",
+          "opponentTeamId": "ENG3-X",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-Q",
+      "code": "Q",
+      "name": "Queensford United",
+      "nameKo": "퀸스포드 유나이티드",
+      "shortName": "QFU",
+      "city": "King's Lynn",
+      "country": "England",
+      "primaryColor": "#214E71",
+      "secondaryColor": "#E9D7A6",
+      "foundedYear": 1898,
+      "history": {
+        "summary": "항구 무역상과 습지 농업 종사자 공동팀에서 출발한 구단이다. 역사적 이정표로는 동부 해안 컵 우승 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1898,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1914,
+            "event": "펜 하버 그라운드 개장"
+          },
+          {
+            "year": 1962,
+            "event": "동부 해안 컵 우승"
+          },
+          {
+            "year": 2007,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-Q-STADIUM",
+        "name": "Fen Harbour Ground",
+        "nameKo": "펜 하버 그라운드",
+        "city": "King's Lynn",
+        "openedYear": 1914,
+        "capacity": 9500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#214E71",
+        "secondaryColor": "#E9D7A6",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "왕관과 습지 갈대",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-Q-ENG4-S",
+          "opponentTeamId": "ENG4-S",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-Q-ENG1-E",
+          "opponentTeamId": "ENG1-E",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-R",
+      "code": "R",
+      "name": "Rosewick FC",
+      "nameKo": "로즈윅 FC",
+      "shortName": "ROS",
+      "city": "Harrogate",
+      "country": "England",
+      "primaryColor": "#A32C3D",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1905,
+      "history": {
+        "summary": "온천 관광업과 정원 관리 노동자의 모임에서 출발한 구단이다. 역사적 이정표로는 지역 학교 대회 우승 및 아카데미 설립 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1905,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1924,
+            "event": "로즈 가든 스타디움 개장"
+          },
+          {
+            "year": 1969,
+            "event": "지역 학교 대회 우승 및 아카데미 설립"
+          },
+          {
+            "year": 2010,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-R-STADIUM",
+        "name": "Rose Gardens Stadium",
+        "nameKo": "로즈 가든 스타디움",
+        "city": "Harrogate",
+        "openedYear": 1924,
+        "capacity": 9100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#A32C3D",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "장미와 정원 아치",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-O-ENG4-R",
+          "opponentTeamId": "ENG4-O",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-R-ENG2-W",
+          "opponentTeamId": "ENG2-W",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-S",
+      "code": "S",
+      "name": "Stonehaven Athletic",
+      "nameKo": "스톤헤이븐 애슬레틱",
+      "shortName": "STO",
+      "city": "Scunthorpe",
+      "country": "England",
+      "primaryColor": "#71334A",
+      "secondaryColor": "#A6C7DF",
+      "foundedYear": 1902,
+      "history": {
+        "summary": "철광석 운송과 제철업 노동자 팀에서 출발한 구단이다. 역사적 이정표로는 산업 도시 컵 첫 우승 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1902,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1920,
+            "event": "아이언스톤 파크 개장"
+          },
+          {
+            "year": 1976,
+            "event": "산업 도시 컵 첫 우승"
+          },
+          {
+            "year": 2013,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-S-STADIUM",
+        "name": "Ironstone Park",
+        "nameKo": "아이언스톤 파크",
+        "city": "Scunthorpe",
+        "openedYear": 1920,
+        "capacity": 12800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#71334A",
+        "secondaryColor": "#A6C7DF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "철광석과 망치",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-Q-ENG4-S",
+          "opponentTeamId": "ENG4-Q",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-S-ENG3-G",
+          "opponentTeamId": "ENG3-G",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-T",
+      "code": "T",
+      "name": "Timbercross Rovers",
+      "nameKo": "팀버크로스 로버스",
+      "shortName": "TIM",
+      "city": "Tamworth",
+      "country": "England",
+      "primaryColor": "#985C31",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1906,
+      "history": {
+        "summary": "목재 상인과 철도 차량 수리공의 합동 팀에서 출발한 구단이다. 역사적 이정표로는 지역 철도 컵 우승 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1906,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1925,
+            "event": "팀버 게이트 개장"
+          },
+          {
+            "year": 1983,
+            "event": "지역 철도 컵 우승"
+          },
+          {
+            "year": 2016,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-T-STADIUM",
+        "name": "Timber Gate",
+        "nameKo": "팀버 게이트",
+        "city": "Tamworth",
+        "openedYear": 1925,
+        "capacity": 8300,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#985C31",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "목재와 교차 다리",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-B-ENG4-T",
+          "opponentTeamId": "ENG4-B",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-T-ENG3-U",
+          "opponentTeamId": "ENG3-U",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-U",
+      "code": "U",
+      "name": "Upton Vale FC",
+      "nameKo": "업턴 베일 FC",
+      "shortName": "UPT",
+      "city": "Sutton",
+      "country": "England",
+      "primaryColor": "#C6A046",
+      "secondaryColor": "#293B55",
+      "foundedYear": 1913,
+      "history": {
+        "summary": "교외 공원에서 활동하던 주민 축구팀에서 출발한 구단이다. 역사적 이정표로는 지역사회 스포츠센터 개장 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1913,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1932,
+            "event": "업턴 커먼 개장"
+          },
+          {
+            "year": 1990,
+            "event": "지역사회 스포츠센터 개장"
+          },
+          {
+            "year": 2019,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-U-STADIUM",
+        "name": "Upton Common",
+        "nameKo": "업턴 커먼",
+        "city": "Sutton",
+        "openedYear": 1932,
+        "capacity": 7500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#C6A046",
+        "secondaryColor": "#293B55",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "공원 나무와 황금 띠",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-I-ENG4-U",
+          "opponentTeamId": "ENG4-I",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-V",
+      "code": "V",
+      "name": "Vernonfield Town",
+      "nameKo": "버넌필드 타운",
+      "shortName": "VER",
+      "city": "Altrincham",
+      "country": "England",
+      "primaryColor": "#B82B35",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "시장과 운하 정비 종사자의 공동체 팀에서 출발한 구단이다. 역사적 이정표로는 그레이터 맨체스터 지역 컵 우승 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1923,
+            "event": "버넌 레인 개장"
+          },
+          {
+            "year": 1961,
+            "event": "그레이터 맨체스터 지역 컵 우승"
+          },
+          {
+            "year": 2022,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-V-STADIUM",
+        "name": "Vernon Lane",
+        "nameKo": "버넌 레인",
+        "city": "Altrincham",
+        "openedYear": 1923,
+        "capacity": 8600,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B82B35",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "시장 아치와 물길",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-N-ENG4-V",
+          "opponentTeamId": "ENG4-N",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-V-ENG3-Q",
+          "opponentTeamId": "ENG3-Q",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-W",
+      "code": "W",
+      "name": "Whitebrook Albion",
+      "nameKo": "화이트브룩 앨비언",
+      "shortName": "WHI",
+      "city": "Woking",
+      "country": "England",
+      "primaryColor": "#F4F4F4",
+      "secondaryColor": "#203D64",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "철도역 직원과 인근 학교 졸업생의 팀에서 출발한 구단이다. 역사적 이정표로는 서리 지역 청소년 리그 참가 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1927,
+            "event": "화이트 브룩 필드 개장"
+          },
+          {
+            "year": 1968,
+            "event": "서리 지역 청소년 리그 참가"
+          },
+          {
+            "year": 2009,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-W-STADIUM",
+        "name": "White Brook Field",
+        "nameKo": "화이트 브룩 필드",
+        "city": "Woking",
+        "openedYear": 1927,
+        "capacity": 9300,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#F4F4F4",
+        "secondaryColor": "#203D64",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "흰 물결과 철도",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-H-ENG4-W",
+          "opponentTeamId": "ENG4-H",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ENG4-X",
+      "code": "X",
+      "name": "Exmoor United",
+      "nameKo": "엑스무어 유나이티드",
+      "shortName": "EXM",
+      "city": "Yeovil",
+      "country": "England",
+      "primaryColor": "#318A51",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1901,
+      "history": {
+        "summary": "농장 노동자와 지역 공방 직원들의 축구팀에서 출발한 구단이다. 역사적 이정표로는 서머싯 지역 컵 우승 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1901,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1919,
+            "event": "오처드 무어 파크 개장"
+          },
+          {
+            "year": 1975,
+            "event": "서머싯 지역 컵 우승"
+          },
+          {
+            "year": 2012,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ENG4-X-STADIUM",
+        "name": "Orchard Moor Park",
+        "nameKo": "오처드 무어 파크",
+        "city": "Yeovil",
+        "openedYear": 1919,
+        "capacity": 10900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#318A51",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "과수원과 황야",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ENG4-RIV-ENG4-G-ENG4-X",
+          "opponentTeamId": "ENG4-G",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ENG4-RIV-ENG4-X-ENG3-F",
+          "opponentTeamId": "ENG3-F",
+          "priority": "SECONDARY"
+        }
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "id": "ENG4-RIV-ENG4-A-ENG4-P",
+      "teamIds": [
+        "ENG4-A",
+        "ENG4-P"
+      ],
+      "name": "Somerset & Cotswolds Derby",
+      "nameKo": "서머싯·코츠월드 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1924,
+      "intensity": 86,
+      "historyKo": "바스 석공과 네일즈워스 계곡 공방의 서부 지역 대회에서 시작됐다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-B-ENG4-T",
+      "teamIds": [
+        "ENG4-B",
+        "ENG4-T"
+      ],
+      "name": "Trent & Timber Derby",
+      "nameKo": "트렌트·목재 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1921,
+      "intensity": 88,
+      "historyKo": "버턴의 양조장과 탬워스 목재 운송 공동체가 지역 컵에서 경쟁했다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-C-ENG4-E",
+      "teamIds": [
+        "ENG4-C",
+        "ENG4-E"
+      ],
+      "name": "Sussex Railway Derby",
+      "nameKo": "서식스 철도 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1925,
+      "intensity": 91,
+      "historyKo": "크롤리의 교외 통근 지역과 이스트본 해안 주민의 친선 경기에서 발전했다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-D-ENG4-K",
+      "teamIds": [
+        "ENG4-D",
+        "ENG4-K"
+      ],
+      "name": "Kent Harbour Derby",
+      "nameKo": "켄트 항만 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1912,
+      "intensity": 94,
+      "historyKo": "도버의 해협 항구와 질링엄 조선 공동체의 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-F-ENG4-J",
+      "teamIds": [
+        "ENG4-F",
+        "ENG4-J"
+      ],
+      "name": "Kent Borders Derby",
+      "nameKo": "켄트 경계 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1927,
+      "intensity": 87,
+      "historyKo": "메이드스톤의 시장 상인과 브롬리 교외 구단의 지역 컵 대결에서 시작됐다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-G-ENG4-X",
+      "teamIds": [
+        "ENG4-G",
+        "ENG4-X"
+      ],
+      "name": "West Country Cup Rivalry",
+      "nameKo": "웨스트 컨트리 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1916,
+      "intensity": 80,
+      "historyKo": "솔즈베리와 예오빌이 서부 지역 컵 결승을 거듭 맞붙었다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-H-ENG4-W",
+      "teamIds": [
+        "ENG4-H",
+        "ENG4-W"
+      ],
+      "name": "Chiltern & Surrey Derby",
+      "nameKo": "칠턴·서리 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1923,
+      "intensity": 81,
+      "historyKo": "하이위컴 목공 공동체와 워킹 철도 공동체의 남동부 컵 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-I-ENG4-U",
+      "teamIds": [
+        "ENG4-I",
+        "ENG4-U"
+      ],
+      "name": "London Outer Ring Derby",
+      "nameKo": "런던 외곽 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1928,
+      "intensity": 90,
+      "historyKo": "바넷과 서턴 외곽 지역 구단의 팬들이 런던 지역 대회에서 대결했다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-L-ENG4-M",
+      "teamIds": [
+        "ENG4-L",
+        "ENG4-M"
+      ],
+      "name": "Lancashire Works Rivalry",
+      "nameKo": "랭커셔 공업 라이벌",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1915,
+      "intensity": 83,
+      "historyKo": "바로 조선공과 로치데일 방직공이 북서부 공업 초청 컵에서 맞붙었다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-N-ENG4-V",
+      "teamIds": [
+        "ENG4-N",
+        "ENG4-V"
+      ],
+      "name": "Railway Cup Rivalry",
+      "nameKo": "철도 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1919,
+      "intensity": 74,
+      "historyKo": "뉴포트 철도 노동자와 올트링엄 운송 공동체의 초청 컵에서 유래했다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-O-ENG4-R",
+      "teamIds": [
+        "ENG4-O",
+        "ENG4-R"
+      ],
+      "name": "Market Town Cup Rivalry",
+      "nameKo": "시장 도시 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1930,
+      "intensity": 73,
+      "historyKo": "솔리헐과 해러게이트 상인 협회가 후원한 초청 대회에서 경쟁이 시작됐다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-Q-ENG4-S",
+      "teamIds": [
+        "ENG4-Q",
+        "ENG4-S"
+      ],
+      "name": "Eastern Marsh Cup Rivalry",
+      "nameKo": "동부 습지 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1917,
+      "intensity": 75,
+      "historyKo": "킹스린과 스컨소프의 동부 교역 공동체 초청 대회에서 유래했다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-A-ENG1-C",
+      "teamIds": [
+        "ENG4-A",
+        "ENG1-C"
+      ],
+      "name": "Avon Stone Derby",
+      "nameKo": "에이번 석조 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1916,
+      "intensity": 92,
+      "historyKo": "바스와 브리스톨 에이번강 지역의 공예·상업 공동체 대결.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-B-ENG1-N",
+      "teamIds": [
+        "ENG4-B",
+        "ENG1-N"
+      ],
+      "name": "Trent Works Derby",
+      "nameKo": "트렌트 공업 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1914,
+      "intensity": 88,
+      "historyKo": "버턴과 더비의 철도·산업 지역 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-C-ENG1-L",
+      "teamIds": [
+        "ENG4-C",
+        "ENG1-L"
+      ],
+      "name": "Sussex South Derby",
+      "nameKo": "서식스 남부 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1938,
+      "intensity": 88,
+      "historyKo": "크롤리 교외와 브라이턴 해안 지역의 축구 대결.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-D-ENG2-T",
+      "teamIds": [
+        "ENG4-D",
+        "ENG2-T"
+      ],
+      "name": "Eastern Coast Rivalry",
+      "nameKo": "동부 해안 라이벌",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1942,
+      "intensity": 78,
+      "historyKo": "도버와 콜체스터의 항구 및 상업 구단 컵 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-E-ENG1-L",
+      "teamIds": [
+        "ENG4-E",
+        "ENG1-L"
+      ],
+      "name": "Sussex Coast Derby",
+      "nameKo": "서식스 해안 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1938,
+      "intensity": 95,
+      "historyKo": "이스트본과 브라이턴의 해변 도시 라이벌.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-G-ENG1-K",
+      "teamIds": [
+        "ENG4-G",
+        "ENG1-K"
+      ],
+      "name": "Hampshire Border Derby",
+      "nameKo": "햄프셔 경계 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1911,
+      "intensity": 84,
+      "historyKo": "솔즈베리와 사우샘프턴을 잇는 지역 교역권 팬들의 대결.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-H-ENG2-M",
+      "teamIds": [
+        "ENG4-H",
+        "ENG2-M"
+      ],
+      "name": "Thames Valley Derby",
+      "nameKo": "템스 밸리 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1919,
+      "intensity": 86,
+      "historyKo": "하이위컴 가구 공방과 레딩 강변 상업 공동체의 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-I-ENG1-Q",
+      "teamIds": [
+        "ENG4-I",
+        "ENG1-Q"
+      ],
+      "name": "North London Cup Rivalry",
+      "nameKo": "북런던 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1924,
+      "intensity": 88,
+      "historyKo": "바넷과 런던 구단의 지역 컵 대결.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-L-ENG3-N",
+      "teamIds": [
+        "ENG4-L",
+        "ENG3-N"
+      ],
+      "name": "Cumbria Coast Derby",
+      "nameKo": "컴브리아 해안 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1915,
+      "intensity": 93,
+      "historyKo": "바로와 칼라일의 컴브리아 대표권 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-M-ENG3-O",
+      "teamIds": [
+        "ENG4-M",
+        "ENG3-O"
+      ],
+      "name": "Mill Town Derby",
+      "nameKo": "방직 도시 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1910,
+      "intensity": 96,
+      "historyKo": "로치데일과 올덤의 방직 노동자 구단 더비.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-N-ENG1-C",
+      "teamIds": [
+        "ENG4-N",
+        "ENG1-C"
+      ],
+      "name": "Severn Crossing Derby",
+      "nameKo": "세번강 횡단 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1918,
+      "intensity": 91,
+      "historyKo": "뉴포트와 브리스톨의 세번강 권역 라이벌.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-O-ENG1-A",
+      "teamIds": [
+        "ENG4-O",
+        "ENG1-A"
+      ],
+      "name": "Solihull Works Derby",
+      "nameKo": "솔리헐 공업 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1930,
+      "intensity": 92,
+      "historyKo": "솔리헐과 버밍엄의 기술 공업 공동체 대결.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-P-ENG3-X",
+      "teamIds": [
+        "ENG4-P",
+        "ENG3-X"
+      ],
+      "name": "Gloucestershire Valley Derby",
+      "nameKo": "글로스터셔 계곡 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1924,
+      "intensity": 95,
+      "historyKo": "네일즈워스와 첼트넘의 글로스터셔 지역 대표권 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-Q-ENG1-E",
+      "teamIds": [
+        "ENG4-Q",
+        "ENG1-E"
+      ],
+      "name": "East Anglia Fen Derby",
+      "nameKo": "이스트앵글리아 습지 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1922,
+      "intensity": 88,
+      "historyKo": "킹스린과 노리치의 동부 지역 공동체 대결.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-R-ENG2-W",
+      "teamIds": [
+        "ENG4-R",
+        "ENG2-W"
+      ],
+      "name": "West Yorkshire Spa Derby",
+      "nameKo": "웨스트요크셔 온천 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1920,
+      "intensity": 88,
+      "historyKo": "해러게이트와 브래드퍼드의 지역 대회 라이벌.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-S-ENG3-G",
+      "teamIds": [
+        "ENG4-S",
+        "ENG3-G"
+      ],
+      "name": "Humber Works Derby",
+      "nameKo": "험버 공업 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1917,
+      "intensity": 93,
+      "historyKo": "스컨소프 제철소와 그림즈비 항만 공동체의 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-T-ENG3-U",
+      "teamIds": [
+        "ENG4-T",
+        "ENG3-U"
+      ],
+      "name": "Staffordshire Craft Derby",
+      "nameKo": "스태퍼드셔 공예 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1925,
+      "intensity": 89,
+      "historyKo": "탬워스와 월솔의 공예·산업 지역 대결.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-V-ENG3-Q",
+      "teamIds": [
+        "ENG4-V",
+        "ENG3-Q"
+      ],
+      "name": "South Manchester Derby",
+      "nameKo": "남맨체스터 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1919,
+      "intensity": 93,
+      "historyKo": "올트링엄과 스톡포트의 근교 축구 더비.",
+      "fictional": true
+    },
+    {
+      "id": "ENG4-RIV-ENG4-X-ENG3-F",
+      "teamIds": [
+        "ENG4-X",
+        "ENG3-F"
+      ],
+      "name": "South West Cup Rivalry",
+      "nameKo": "남서부 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1916,
+      "intensity": 87,
+      "historyKo": "예오빌과 엑서터의 남서부 지역 컵 경쟁.",
+      "fictional": true
+    }
+  ]
+}
