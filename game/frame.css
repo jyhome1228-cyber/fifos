@@ -1,0 +1,92 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+body.game{
+ --frame-font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+ --frame-base:#11243b;--frame-raised:#203b59;--frame-paper:#fff;--frame-bg:#edf1f5;--frame-line:#d5dfe8;--frame-blue:#168ddb;--utility-height:58px;
+ --frame-pad:clamp(16px,2.4vw,44px);font-family:var(--frame-font);font-variant-numeric:tabular-nums;letter-spacing:-.03em;background:var(--frame-bg)
+}
+.game #game-app{--action:var(--theme-ui,var(--frame-raised));--accent:var(--theme-brand,var(--frame-blue))}
+.game #game-app .career-shell,.game #game-app .career-setup,.game :is(input,button,select,textarea){font-family:var(--frame-font);letter-spacing:-.03em}
+.game .game-utility-bar{padding:0 var(--frame-pad);gap:22px;border-bottom:1px solid var(--frame-line);background:white}
+.game .game-utility-bar .game-utility-logo{width:clamp(132px,12vw,185px);height:auto;flex:none}
+#career-status:not([hidden]){display:flex;align-items:center;gap:20px;min-width:0;flex:1;font-size:14px;color:var(--frame-base)}
+.frame-team{display:flex;align-items:center;gap:10px;min-width:0;border-left:1px solid var(--frame-line);padding-left:20px;margin-right:auto}
+.frame-team :is(span,strong){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame-mark{width:34px;height:34px;object-fit:contain;flex:none}
+.frame-team strong{font-size:16px;font-weight:700}
+.frame-team span,.frame-season{font-size:13px;color:#50637a;white-space:nowrap}
+.frame-ep{display:flex;gap:5px;align-items:baseline;font-size:12px;font-weight:700;border-inline:1px solid var(--frame-line);padding:0 20px;color:#275886}
+.frame-ep b{font:700 19px var(--frame-font);color:var(--frame-base)}
+.game .game-utility-actions{gap:4px}
+.game .game-utility-actions .game-icon-btn:hover{background:var(--frame-bg)}
+.game #game-app .career-shell.brand-shell{background:var(--frame-bg);color:var(--frame-base)}
+.game #game-app .career-shell .career-content{padding:18px var(--frame-pad) 26px}
+#game-app .career-shell .hub-nav{background:var(--frame-base);gap:0;padding:0 var(--frame-pad);box-shadow:0 2px 6px #11243b12}
+#game-app .career-shell .hub-nav button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;color:#d6e1ee;background:transparent;font-size:15px;font-weight:600;border:0}
+#game-app .hub-nav svg{width:19px;height:19px;flex:none}
+#game-app .career-shell .hub-nav button.active{background:var(--frame-raised);color:white;font-weight:700;box-shadow:inset 0 -4px var(--accent)}
+#game-app .career-shell .hub-nav button.active svg{color:#87d8ff}
+#game-app .career-shell .hub-nav button:not(.active):enabled:hover{background:#1b344f;color:white}
+#game-app .career-shell .hub-subnav{padding:0 var(--frame-pad);gap:4px;background:#fff;border-bottom:1px solid var(--frame-line)}
+#game-app .career-shell .hub-subnav button{padding:11px 18px;font-size:14px;border:0;color:#52657a;font-weight:600;min-height:42px}
+#game-app .career-shell .hub-subnav button.active{background:var(--theme-soft);color:var(--action);box-shadow:inset 0 -3px var(--action);font-weight:700}
+#game-app :is(.career-shell,.career-setup,.career-launch-scene) :is(h1,h2,h3,h4,.competition-head strong,.button,.menu-intro strong,.upgrade-stat-grid b,.upgrade-chance strong,.upgrade-cost strong){font-weight:700;letter-spacing:-.03em}
+#game-app .career-shell :is(.menu-intro,.hub-greeting) h1{font-size:clamp(21px,1.6vw,27px);line-height:1.22;color:var(--frame-base)}
+#game-app .career-shell :is(.dash-card,.hub-panel,.hub-season-metrics){border-color:var(--frame-line);background:var(--frame-paper);border-radius:0;box-shadow:0 2px 4px #11243b05}
+#game-app .career-shell :is(.hub-panel-heading,.competition-head)>h2{font-size:17px;line-height:1.3;color:var(--frame-base);display:flex;align-items:center;gap:9px}
+#game-app .career-shell :is(.hub-panel-heading,.competition-head)>h2:before{content:"";width:3px;height:15px;background:var(--action)}
+#game-app .career-shell .button,#game-app .career-setup .onboarding-actions .button{border-radius:0;clip-path:none;min-height:42px;padding:10px 17px;font-size:14px;font-weight:700;transition:background .14s,box-shadow .14s,transform .12s}
+#game-app .career-shell .button.primary,#game-app .career-setup .onboarding-actions .primary:enabled{background:var(--action);color:white;border:1px solid var(--action);box-shadow:inset 0 -3px #0002}
+#game-app .career-shell .button.secondary:not(.hub-match-actions *){background:white;color:var(--frame-base);border:1px solid #bccbda}
+#game-app :is(.career-shell,.career-setup) .button:enabled:hover{box-shadow:inset 0 0 0 2px #8cbbdf;filter:brightness(1.07)}
+#game-app :is(.career-shell,.career-setup) .button:enabled:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #0003}
+#game-app .career-shell .button:disabled{background:#e3e9ef;color:#586b7d;border-color:#d2dce6;box-shadow:none;opacity:1}
+#game-app :is(button,summary,select,input):focus-visible{outline:3px solid var(--frame-blue);outline-offset:2px}
+#game-app .career-shell .upgrade-intro{margin:0;align-items:center}
+#game-app .career-shell .upgrade-balance{border:0;background:none;padding:0;min-width:0}
+#game-app .upgrade-balance>strong,#game-app .upgrade-balance>span:first-child{display:none}
+#game-app .career-shell .upgrade-stages-panel{padding:10px 15px}
+#game-app .upgrade-stages-panel summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--frame-raised)}
+#game-app .upgrade-stages-panel[open] summary{margin-bottom:12px}
+#game-app .upgrade-roster-item.active{border-color:var(--action);box-shadow:inset 3px 0 var(--action);background:var(--theme-soft)}
+#game-app .upgrade-roster-item strong{font-weight:700;font-size:14px}
+#game-app .upgrade-stat-next{color:#00774b}
+#game-app .upgrade-preview .upgrade-card-compare{background:radial-gradient(ellipse at 50% 20%,#385579,#162d49 76%);padding:18px;align-self:stretch;width:100%;margin:0}
+#game-app .upgrade-card-compare>div>span:first-child,#game-app .upgrade-arrow{color:white;font-weight:700}
+#game-app .upgrade-preview .upgrade-card-compare .fe-card{max-width:100%}
+#game-app .upgrade-preview .upgrade-stat-grid{margin:0 0 8px}
+#game-app .frame-upgrade-info{min-width:0;align-self:center}
+@media(min-width:1050px){
+ #game-app .menu-upgrade .upgrade-layout{grid-template-columns:minmax(260px,26%) minmax(0,1fr)}
+ #game-app .upgrade-layout .upgrade-preview{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(255px,1fr);gap:14px 20px;padding:18px}
+ #game-app .upgrade-preview>.competition-head{grid-column:1/-1;margin:0}
+ #game-app .upgrade-preview .upgrade-card-compare{grid-template-columns:minmax(0,225px) 20px minmax(0,225px);gap:9px}
+ #game-app .upgrade-preview .upgrade-card-compare:has(>div:only-child){grid-template-columns:minmax(0,225px)}
+ #game-app .upgrade-roster-list{max-height:clamp(285px,calc(100dvh - 390px),620px)}
+ #game-app .upgrade-layout .upgrade-roster{padding:16px}
+ #game-app .upgrade-preview .upgrade-stat-grid>div{padding:8px 0}
+ #game-app .upgrade-chance{padding:12px 0}
+}
+@media(max-width:1049px){
+ #game-app .career-shell .hub-nav{grid-template-columns:repeat(8,minmax(98px,1fr));padding:0}
+ #game-app .career-shell .hub-nav button{font-size:13px;gap:5px}
+ #game-app .career-shell .upgrade-card-compare{margin-bottom:15px}
+ .frame-season{display:none}
+}
+@media(max-width:760px){
+ body.game{--utility-height:52px;--frame-pad:12px}
+ .game .game-utility-bar,#career-status:not([hidden]){gap:8px}
+ .game .game-utility-bar .game-utility-logo{width:110px}
+ .frame-team{padding-left:6px;gap:5px}
+ .frame-team span,.frame-team strong{display:none}
+ .frame-mark{width:29px;height:29px}
+ .frame-ep{padding:0 5px;border:0;white-space:nowrap}
+ .frame-ep b{font-size:15px}
+ #game-app .career-shell .hub-nav{grid-template-columns:repeat(8,minmax(74px,1fr))}
+ #game-app .career-shell .hub-nav button{flex-direction:column;gap:4px;font-size:12px;padding:8px 4px}
+ #game-app .career-shell .hub-subnav button{padding:9px 12px}
+ #game-app .career-shell .hub-match-actions .button{font-size:12px;padding:9px 6px}
+ #game-app .upgrade-preview .upgrade-card-compare{padding:12px 8px}
+}
+@media(max-width:360px){.game .game-utility-bar .game-utility-logo{width:87px}.game .game-utility-actions .game-icon-btn{width:32px}}
+@media(prefers-reduced-motion:reduce){#game-app .career-shell .button{transition:none!important;transform:none!important}}
+html[data-forza-reduce-motion=true] #game-app .career-shell .button{transition:none;transform:none}
