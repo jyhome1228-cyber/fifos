@@ -324,7 +324,8 @@ function matchPrize(f,s){
  const pack=window.FIFOSPlayerPacks?.PACKS.find(k=>k.id===reward.packId);
  const opened=pack&&s.specialPacks?.history.some(h=>h.matchKey===key);
  const bonus=pack?'<button type="button" data-tab="packs"><b>'+pack.label+' 1개 획득</b> · '+(opened?"개봉 완료":"선수팩 보기 ›")+'</button>':p?'<button data-tab="cards">'+window.FIFOSPlayerPacks.face(p,base)+'<span>보너스 카드 · '+esc(p.nameKo)+' ('+p.overall+')</span> 카드관리 ›</button>':"";
- return '<div class="match-prize"><b>경기 보상</b><strong>+'+reward.ep+' EP</strong>'+(reward.ticket?'<b class="ticket-credit">티켓 +1장</b>':'')+bonus+'</div>';
+ const levelReward=reward.managerLevel?'<div class="manager-level-reward" role="status"><div><span>감독 레벨업</span><strong>LV. '+reward.managerLevel+'</strong></div><b>티켓 +'+reward.managerTickets+'장</b></div>':"";
+ return '<div class="match-prize"><b>경기 보상</b><strong>+'+reward.ep+' EP</strong>'+(reward.ticket?'<b class="ticket-credit">티켓 +1장</b>':'')+bonus+'</div>'+levelReward;
 }
 function cupCommit(base,fixture,starters){
  const c=crown(base,fixture),last=c.rounds.at(-1),game=last.fixtures.find(g=>[g.home,g.away].includes(base.clubId));
@@ -892,7 +893,9 @@ function frameStatus(){
  bar.hidden=!t;
  if(!t){bar.innerHTML="";return;}
  const ep=window.FIFOSEnhancement?.ledger(s)?.balance;
- bar.innerHTML='<div class="frame-team">'+logo(t,"frame-mark")+'<strong>'+esc(t.nameKo)+'</strong><span>'+esc(managerSalutation(s.manager))+'</span></div><div class="frame-season">'+esc(s.season)+' 시즌</div>'+(Number.isFinite(ep)?'<div class="frame-ep" title="보유 강화 포인트"><b>'+num(ep)+'</b> EP</div>':'');
+ const progress=window.FIFOSPlayerPacks?.managerProgress(s);
+ const level=progress?'<div class="frame-manager-level" title="다음 감독 레벨까지 '+(progress.required-progress.progress)+'경기 · 레벨업 티켓 4~10장"><b>LV. '+progress.level+'</b><span>'+progress.progress+' / '+progress.required+' 경기</span><i style="--manager-progress:'+progress.progress/progress.required*100+'%"></i></div>':"";
+ bar.innerHTML='<div class="frame-team">'+logo(t,"frame-mark")+'<strong>'+esc(t.nameKo)+'</strong><span>'+esc(managerSalutation(s.manager))+'</span></div>'+level+'<div class="frame-season">'+esc(s.season)+' 시즌</div>'+(Number.isFinite(ep)?'<div class="frame-ep" title="보유 강화 포인트"><b>'+num(ep)+'</b> EP</div>':'');
 }
 function careerNav(tab){const active=CAREER_NAV.find(n=>n.tabs.includes(tab))||CAREER_NAV[0];return '<nav class="career-nav hub-nav" aria-label="커리어 메뉴">'+CAREER_NAV.map((n,i)=>'<button type="button" data-tab="'+n.target+'" class="'+(active===n?"active":"")+'" '+(active===n?'aria-current="page"':'')+'><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+menuPaths[i]+'"/></svg>'+n.label+'</button>' ).join("")+'</nav>'+(active.sub?'<nav class="career-subnav hub-subnav" aria-label="'+active.label+' 메뉴">'+active.sub.map(([v,n])=>'<button type="button" data-tab="'+v+'" class="'+(tab===v?"active":"")+'" '+(tab===v?'aria-current="page"':'')+'>'+n+'</button>').join("")+'</nav>':'');}
 function menuIntro(tab,s,l,fixtures){
