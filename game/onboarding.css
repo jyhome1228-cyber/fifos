@@ -193,3 +193,47 @@ html[data-forza-reduce-motion="true"] #game-app .draft-onboarding *,html[data-fo
 html[data-forza-reduce-motion="true"] #game-app .draft-onboarding .draft-club-reveal{display:none!important}
 
 @media(min-width:901px){#game-app .draft-onboarding .select-club-detail-body .identity-stars{max-width:630px}#game-app .draft-onboarding .select-club-detail-body .identity-player{max-width:204px}}
+
+/* Interactive character-selection carousel. Unchanged portrait sprites, no extra network assets. */
+#game-app .draft-onboarding .coach-carousel{--coach-width:clamp(205px,24vw,340px);--coach-step:clamp(154px,18vw,255px);position:relative;isolation:isolate;min-width:0;border:1px solid #dce1e6;background:#fff}
+#game-app .draft-onboarding .coach-carousel-top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid #dce1e6}
+#game-app .draft-onboarding .coach-carousel-label{font-size:13px;font-weight:800;color:#182635}
+#game-app .draft-onboarding .coach-carousel-counter{font-variant-numeric:tabular-nums;color:#687481;font-size:13px;white-space:nowrap}
+#game-app .draft-onboarding .coach-carousel-counter b{color:#16273d;font-size:20px;letter-spacing:-.04em}
+#game-app .draft-onboarding .coach-carousel-stage{position:relative;min-height:calc(var(--coach-width) + 134px);overflow:hidden;isolation:isolate;background:linear-gradient(170deg,#f9fafb 0%,#e7ebef 76%,#dce1e7 76.2%,#f0f2f5 100%)}
+#game-app .draft-onboarding .coach-carousel-stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,transparent 0 69%,#ffffff73 69.1% 70%,transparent 70.1%);opacity:.9}
+#game-app .draft-onboarding .coach-carousel-track{position:absolute;inset:0;touch-action:pan-y;user-select:none}
+#game-app .draft-onboarding .coach-carousel-card{position:absolute;left:50%;top:50%;width:var(--coach-width);max-width:none;padding:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#fff;border:1px solid #cbd3dc;border-top:4px solid #aebac6;color:#192737;overflow:hidden;transform:translate(-50%,-50%) translateX(calc(var(--coach-offset)*var(--coach-step))) scale(.68);opacity:.83;z-index:1;box-shadow:0 10px 21px #17253712;transition:transform .43s cubic-bezier(.2,.82,.25,1),opacity .32s ease,border-color .24s ease,box-shadow .28s ease;transform-origin:center;will-change:transform}
+#game-app .draft-onboarding .coach-carousel-card[data-distance="1"]{transform:translate(-50%,-50%) translateX(calc(var(--coach-offset)*var(--coach-step))) scale(.82);opacity:.96;z-index:2}
+#game-app .draft-onboarding .coach-carousel-card[data-distance="0"]{transform:translate(-50%,-50%) translateX(0) scale(1);opacity:1;z-index:4;border-color:#172b44;border-top-color:#172b44;box-shadow:0 16px 32px #16273d30}
+#game-app .draft-onboarding .coach-carousel-card[data-visible="false"]{opacity:0;visibility:hidden;pointer-events:none;z-index:0;transition:transform .43s cubic-bezier(.2,.82,.25,1),opacity .28s ease,visibility 0s .43s}
+#game-app .draft-onboarding .coach-carousel-card:not([data-distance="0"]):hover{border-color:#172b44;opacity:1}
+#game-app .draft-onboarding .coach-carousel-frame{display:block;position:relative;overflow:hidden;background:white}
+#game-app .draft-onboarding .coach-carousel-photo{display:block;width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:1;background-size:300% 300%;background-color:white;border:0;pointer-events:none}
+#game-app .draft-onboarding .coach-carousel-selected{position:absolute;right:9px;top:9px;width:28px;height:28px;display:grid;place-items:center;opacity:0;transform:scale(.75);color:white;background:#172b44;font-size:15px;transition:opacity .2s,transform .24s}
+#game-app .draft-onboarding .coach-carousel-card[aria-pressed="true"] .coach-carousel-selected{opacity:1;transform:scale(1)}
+#game-app .draft-onboarding .coach-carousel-caption{min-height:88px;display:grid;align-content:center;gap:5px;padding:12px 15px;background:#fff;transition:background .24s,color .24s;pointer-events:none}
+#game-app .draft-onboarding .coach-carousel-caption strong{font-size:clamp(15px,1.35vw,21px);font-weight:850;line-height:1.2;letter-spacing:-.04em;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .draft-onboarding .coach-carousel-caption small{font-size:12px;line-height:1.25;color:#53616e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game-app .draft-onboarding .coach-carousel-card[data-distance="0"] .coach-carousel-caption{background:#172b44;color:white}
+#game-app .draft-onboarding .coach-carousel-card[data-distance="0"] .coach-carousel-caption small{color:#e0e8ef}
+#game-app .draft-onboarding .coach-carousel-card:not([data-distance="0"]) .coach-carousel-english{visibility:hidden}
+#game-app .draft-onboarding .coach-carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:6;display:grid;place-items:center;width:46px;height:58px;border:1px solid #c6cfd8;background:#fff;color:#172b44;box-shadow:0 4px 12px #172b4410;transition:background .16s,color .16s}
+#game-app .draft-onboarding .coach-carousel-arrow:hover{background:#172b44;color:#fff}
+#game-app .draft-onboarding .coach-carousel-arrow i{width:13px;height:13px;border-block-start:2px solid currentColor;border-inline-end:2px solid currentColor;transform:rotate(45deg)}
+#game-app .draft-onboarding .coach-carousel-prev{left:14px}
+#game-app .draft-onboarding .coach-carousel-prev i{transform:rotate(-135deg)}
+#game-app .draft-onboarding .coach-carousel-next{right:14px}
+#game-app .draft-onboarding .coach-carousel-controls{display:grid;grid-template-columns:1fr minmax(70px,220px) 1fr;align-items:center;gap:20px;padding:16px 24px;border-top:1px solid #dce1e6}
+#game-app .draft-onboarding .coach-carousel-hint{font-size:12px;color:#53616e}
+#game-app .draft-onboarding .coach-carousel-progress{height:4px;background:#e1e6ea;overflow:hidden}
+#game-app .draft-onboarding .coach-carousel-progress i{display:block;width:var(--coach-progress);height:100%;background:#172b44;transition:width .3s ease}
+#game-app .draft-onboarding .coach-carousel-jump{display:flex;justify-content:flex-end;align-items:center;gap:9px;min-width:0;color:#53616e;font-size:11px;font-weight:700}
+#game-app .draft-onboarding .coach-carousel-jump>span{white-space:nowrap}
+#game-app .draft-onboarding .coach-carousel-jump select{min-width:0;max-width:210px;padding:7px 24px 7px 9px;border:1px solid #d5dce2;background:#fff;color:#182635;font:inherit;font-size:12px}
+#game-app .draft-onboarding .coach-carousel-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:1700px){#game-app .draft-onboarding .coach-carousel{--coach-width:360px;--coach-step:300px}}
+@media(max-width:900px){#game-app .draft-onboarding .coach-carousel{--coach-width:clamp(190px,37vw,275px);--coach-step:clamp(155px,28vw,215px)}#game-app .draft-onboarding .coach-carousel-card[data-distance="2"]{opacity:.6}#game-app .draft-onboarding .coach-carousel-controls{grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px}#game-app .draft-onboarding .coach-carousel-progress{display:none}#game-app .draft-onboarding .coach-carousel-jump>span{display:none}}
+@media(max-width:480px){#game-app .draft-onboarding .coach-carousel{--coach-width:clamp(167px,56vw,232px);--coach-step:clamp(132px,46vw,196px)}#game-app .draft-onboarding .coach-carousel-top{padding:10px 12px}#game-app .draft-onboarding .coach-carousel-stage{min-height:calc(var(--coach-width) + 110px)}#game-app .draft-onboarding .coach-carousel-caption{padding:8px 9px;min-height:72px;gap:4px}#game-app .draft-onboarding .coach-carousel-caption small{font-size:10px}#game-app .draft-onboarding .coach-carousel-arrow{width:31px;height:44px}#game-app .draft-onboarding .coach-carousel-prev{left:5px}#game-app .draft-onboarding .coach-carousel-next{right:5px}#game-app .draft-onboarding .coach-carousel-card[data-distance="2"]{opacity:0;pointer-events:none}#game-app .draft-onboarding .coach-carousel-controls{padding:9px 10px;grid-template-columns:1fr;gap:7px}#game-app .draft-onboarding .coach-carousel-jump{justify-content:flex-start}#game-app .draft-onboarding .coach-carousel-jump>span{display:block}#game-app .draft-onboarding .coach-carousel-jump select{max-width:100%;flex:1}#game-app .draft-onboarding .coach-carousel-hint{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#game-app .draft-onboarding .coach-carousel-card{transition:none!important}}
+html[data-forza-reduce-motion="true"] #game-app .draft-onboarding .coach-carousel-card{transition:none!important}
