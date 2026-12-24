@@ -5,7 +5,7 @@
     "nameKo": "세리에 세콘다",
     "country": "Italy",
     "fictional": true,
-    "teamCount": 20,
+    "teamCount": 16,
     "playersPerTeam": 27,
     "ratingScale": {
       "min": 1,
@@ -141,11 +141,11 @@
       "max": 100,
       "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
     },
-    "plannedPlayerCount": 540,
-    "plannedPortraitSheets": 60,
+    "plannedPlayerCount": 432,
+    "plannedPortraitSheets": 48,
     "competitionPlan": {
-      "rounds": 38,
-      "fixturesPerSeason": 380,
+      "rounds": 30,
+      "fixturesPerSeason": 240,
       "homeAway": true,
       "promotion": {
         "automaticPlaces": 2,
@@ -170,7 +170,7 @@
     },
     "crestProgress": {
       "clubsWithCrests": 0,
-      "plannedClubs": 20
+      "plannedClubs": 16
     }
   },
   "teams": [
@@ -1341,298 +1341,6 @@
           "priority": "SECONDARY"
         }
       ]
-    },
-    {
-      "id": "ITA2-Q",
-      "code": "Q",
-      "name": "Tavoliere Rosso Foggia",
-      "nameKo": "타볼리에레 로소 포자",
-      "shortName": "TRF",
-      "city": "Foggia",
-      "country": "Italy",
-      "primaryColor": "#B53240",
-      "secondaryColor": "#282828",
-      "foundedYear": 1910,
-      "history": {
-        "summary": "평야의 농업 노동자들과 농산물 시장 상인들이 결성한 팀이다. 지역 공동체의 응원을 바탕으로 빠른 공격을 발전시켰다.",
-        "timeline": [
-          {
-            "year": 1910,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1933,
-            "event": "스타디오 델라 피아누라 개장"
-          },
-          {
-            "year": 1987,
-            "event": "전국 2부 승격"
-          },
-          {
-            "year": 2006,
-            "event": "연고지 학교와 연계한 유소년 육성 프로그램 개설"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ITA2-Q-STADIUM",
-        "name": "Stadio della Pianura",
-        "nameKo": "스타디오 델라 피아누라",
-        "city": "Foggia",
-        "openedYear": 1933,
-        "capacity": 14800,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#B53240",
-        "secondaryColor": "#282828",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "밀 이삭과 붉은 평야",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ITA2-RIV-ITA2-Q-ITA2-R",
-          "opponentTeamId": "ITA2-R",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ITA2-RIV-ITA2-Q-ITA1-N",
-          "opponentTeamId": "ITA1-N",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ITA2-R",
-      "code": "R",
-      "name": "Sila Guardia Cosenza",
-      "nameKo": "실라 과르디아 코센차",
-      "shortName": "SGC",
-      "city": "Cosenza",
-      "country": "Italy",
-      "primaryColor": "#315887",
-      "secondaryColor": "#A73242",
-      "foundedYear": 1913,
-      "history": {
-        "summary": "산림 관리인과 지역 학교 교사들의 운동 모임에서 발전했다. 산간 공동체의 인재 발굴 및 팀 결속을 중시한다.",
-        "timeline": [
-          {
-            "year": 1913,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1935,
-            "event": "스타디오 데이 보스키 개장"
-          },
-          {
-            "year": 1993,
-            "event": "전국 2부 승격"
-          },
-          {
-            "year": 2013,
-            "event": "홈 경기장 관중석 및 접근성 개선"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ITA2-R-STADIUM",
-        "name": "Stadio dei Boschi",
-        "nameKo": "스타디오 데이 보스키",
-        "city": "Cosenza",
-        "openedYear": 1935,
-        "capacity": 13100,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#315887",
-        "secondaryColor": "#A73242",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "산림과 망루",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ITA2-RIV-ITA2-Q-ITA2-R",
-          "opponentTeamId": "ITA2-Q",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ITA2-RIV-ITA2-R-ITA1-T",
-          "opponentTeamId": "ITA1-T",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ITA2-S",
-      "code": "S",
-      "name": "Etna Fiamma Catania",
-      "nameKo": "에트나 피암마 카타니아",
-      "shortName": "EFC",
-      "city": "Catania",
-      "country": "Italy",
-      "primaryColor": "#B63440",
-      "secondaryColor": "#234C82",
-      "foundedYear": 1908,
-      "history": {
-        "summary": "에트나 화산 기슭의 석재 가공 장인과 항구 종사자들이 창단했다. 빠른 전환과 강한 홈 분위기로 성장했다.",
-        "timeline": [
-          {
-            "year": 1908,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1930,
-            "event": "스타디오 델라 라바 개장"
-          },
-          {
-            "year": 1986,
-            "event": "시칠리아 지역 컵 우승"
-          },
-          {
-            "year": 2020,
-            "event": "지역 공방·기업과 선수 육성 및 지역사회 협약"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ITA2-S-STADIUM",
-        "name": "Stadio della Lava",
-        "nameKo": "스타디오 델라 라바",
-        "city": "Catania",
-        "openedYear": 1930,
-        "capacity": 22900,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#B63440",
-        "secondaryColor": "#234C82",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "화산과 불꽃",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ITA2-RIV-ITA2-S-ITA2-T",
-          "opponentTeamId": "ITA2-T",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ITA2-RIV-ITA2-S-ITA1-O",
-          "opponentTeamId": "ITA1-O",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ITA2-T",
-      "code": "T",
-      "name": "Stretto Dorato Messina",
-      "nameKo": "스트레토 도라토 메시나",
-      "shortName": "SDM",
-      "city": "Messina",
-      "country": "Italy",
-      "primaryColor": "#DDB43A",
-      "secondaryColor": "#B73942",
-      "foundedYear": 1911,
-      "history": {
-        "summary": "메시나 해협 페리 기사와 부두 노동자들의 팀이 통합했다. 섬과 본토를 연결하는 스포츠 교류를 발전시켰다.",
-        "timeline": [
-          {
-            "year": 1911,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1933,
-            "event": "스타디오 델로 스트레토 개장"
-          },
-          {
-            "year": 1994,
-            "event": "전국 2부 승격"
-          },
-          {
-            "year": 2008,
-            "event": "팬 운영위원회와 구단 기록관 개관"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ITA2-T-STADIUM",
-        "name": "Stadio dello Stretto",
-        "nameKo": "스타디오 델로 스트레토",
-        "city": "Messina",
-        "openedYear": 1933,
-        "capacity": 18800,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#DDB43A",
-        "secondaryColor": "#B73942",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "해협과 황금색 별",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ITA2-RIV-ITA2-S-ITA2-T",
-          "opponentTeamId": "ITA2-S",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ITA2-RIV-ITA2-T-ITA1-O",
-          "opponentTeamId": "ITA1-O",
-          "priority": "SECONDARY"
-        }
-      ]
     }
   ],
   "rivalries": [
@@ -1754,36 +1462,6 @@
       "sinceYear": 1937,
       "intensity": 87,
       "historyKo": "테르니의 제철공업과 페스카라의 해안 철도 공동체가 아펜니노산맥을 잇는 지역 대회에서 라이벌이 되었다.",
-      "fictional": true
-    },
-    {
-      "id": "ITA2-RIV-ITA2-Q-ITA2-R",
-      "teamIds": [
-        "ITA2-Q",
-        "ITA2-R"
-      ],
-      "name": "Coppa delle Pianure e dei Boschi",
-      "nameKo": "평야·숲 컵 라이벌",
-      "type": "SPORTING_RIVALRY",
-      "priority": "PRIMARY",
-      "sinceYear": 1924,
-      "intensity": 81,
-      "historyKo": "포자의 농업 평야와 코센차 산림 공동체의 남부 구단 초청 대회에서 경쟁이 시작됐다.",
-      "fictional": true
-    },
-    {
-      "id": "ITA2-RIV-ITA2-S-ITA2-T",
-      "teamIds": [
-        "ITA2-S",
-        "ITA2-T"
-      ],
-      "name": "Derby della Lava e dello Stretto",
-      "nameKo": "용암·해협 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "PRIMARY",
-      "sinceYear": 1926,
-      "intensity": 97,
-      "historyKo": "카타니아 화산 지대와 메시나 해협의 항구 공동체가 시칠리아 동부의 대표권을 겨룬다.",
       "fictional": true
     },
     {
@@ -2024,66 +1702,6 @@
       "sinceYear": 1936,
       "intensity": 90,
       "historyKo": "페스카라와 바리의 아드리아해 철도·항만 공동체 간 대회 라이벌이다.",
-      "fictional": true
-    },
-    {
-      "id": "ITA2-RIV-ITA2-Q-ITA1-N",
-      "teamIds": [
-        "ITA2-Q",
-        "ITA1-N"
-      ],
-      "name": "Derby del Tavoliere e Levante",
-      "nameKo": "타볼리에레·레반테 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1935,
-      "intensity": 97,
-      "historyKo": "포자의 농업 공동체와 바리의 주요 항만 공동체가 풀리아 대표권을 두고 경쟁한다.",
-      "fictional": true
-    },
-    {
-      "id": "ITA2-RIV-ITA2-R-ITA1-T",
-      "teamIds": [
-        "ITA2-R",
-        "ITA1-T"
-      ],
-      "name": "Coppa delle Terre del Sud",
-      "nameKo": "남부 대지 컵 라이벌",
-      "type": "SPORTING_RIVALRY",
-      "priority": "SECONDARY",
-      "sinceYear": 1927,
-      "intensity": 86,
-      "historyKo": "코센차 산림 공동체와 살레르노 해안 주민들이 남부 초청 컵에서 경쟁해 왔다.",
-      "fictional": true
-    },
-    {
-      "id": "ITA2-RIV-ITA2-S-ITA1-O",
-      "teamIds": [
-        "ITA2-S",
-        "ITA1-O"
-      ],
-      "name": "Derby dei Due Porti Siciliani",
-      "nameKo": "시칠리아 두 항구 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1918,
-      "intensity": 98,
-      "historyKo": "카타니아의 화산석 장인 및 항구와 팔레르모의 감귤 시장·해운 공동체 간 섬 대표권 경쟁이다.",
-      "fictional": true
-    },
-    {
-      "id": "ITA2-RIV-ITA2-T-ITA1-O",
-      "teamIds": [
-        "ITA2-T",
-        "ITA1-O"
-      ],
-      "name": "Derby dello Stretto e della Conca",
-      "nameKo": "해협·콘카 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1922,
-      "intensity": 93,
-      "historyKo": "메시나 해협 교통 공동체와 팔레르모 항구 상인들의 시칠리아 지역 대결이다.",
       "fictional": true
     }
   ]

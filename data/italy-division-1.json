@@ -16810,11 +16810,6 @@
           "rivalryId": "ITA2-RIV-ITA2-P-ITA1-N",
           "opponentTeamId": "ITA2-P",
           "priority": "SECONDARY"
-        },
-        {
-          "rivalryId": "ITA2-RIV-ITA2-Q-ITA1-N",
-          "opponentTeamId": "ITA2-Q",
-          "priority": "SECONDARY"
         }
       ],
       "strength": {
@@ -18002,16 +17997,6 @@
           "rivalryId": "ITA1-RIV-ITA1-O-ITA1-P",
           "opponentTeamId": "ITA1-P",
           "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ITA2-RIV-ITA2-S-ITA1-O",
-          "opponentTeamId": "ITA2-S",
-          "priority": "SECONDARY"
-        },
-        {
-          "rivalryId": "ITA2-RIV-ITA2-T-ITA1-O",
-          "opponentTeamId": "ITA2-T",
-          "priority": "SECONDARY"
         }
       ],
       "strength": {
@@ -23957,11 +23942,6 @@
           "rivalryId": "ITA1-RIV-ITA1-F-ITA1-T",
           "opponentTeamId": "ITA1-F",
           "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ITA2-RIV-ITA2-R-ITA1-T",
-          "opponentTeamId": "ITA2-R",
-          "priority": "SECONDARY"
         }
       ],
       "strength": {
