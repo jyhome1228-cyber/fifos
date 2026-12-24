@@ -1,12 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Beffroi de Caen">
-<title>Beffroi de Caen</title><desc>Original monochrome circular football crest featuring a medieval belfry and ramparts.</desc>
-<g fill="#FFFFFF">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Beffroi de Caen"><desc>Original monochrome circular football crest featuring a medieval belfry and ramparts.</desc>
+<title>Beffroi de Caen</title><defs><mask id="forza-white-outline" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="400" height="400" style="mask-type:luminance"><g><g fill="#FFFFFF">
 <circle cx="200" cy="200" r="183" fill="none" stroke="#FFFFFF" stroke-width="10"/>
 <circle cx="200" cy="200" r="164" fill="none" stroke="#FFFFFF" stroke-width="3"/>
-<text x="200" y="83" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="2">BEFFROI DE CAEN</text>
-<path d="M170 151 200 106 230 151Z M177 158H223V270H177Z M150 207H164V270H100V207H114V220H126V207H138V220H150Z M250 207H262V220H274V207H286V220H300V270H236V207Z M94 276H306V287H94Z"/>
-<path d="M190 186V171a10 10 0 0 1 20 0v15z M190 270v-40a10 10 0 0 1 20 0v40z" fill="#243E61"/>
-<circle cx="200" cy="202" r="8" fill="#243E61"/>
-<text x="200" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="5">1902</text>
-<circle cx="80" cy="200" r="5"/><circle cx="320" cy="200" r="5"/>
-</g></svg>
+<text x="200" y="83" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="2" fill="#FFFFFF" stroke="none">BEFFROI DE CAEN</text>
+<path d="M170 151 200 106 230 151Z M177 158H223V270H177Z M150 207H164V270H100V207H114V220H126V207H138V220H150Z M250 207H262V220H274V207H286V220H300V270H236V207Z M94 276H306V287H94Z" fill="#FFFFFF" stroke="none"/>
+<path d="M190 186V171a10 10 0 0 1 20 0v15z M190 270v-40a10 10 0 0 1 20 0v40z" fill="#000000" stroke="none"/>
+<circle cx="200" cy="202" r="8" fill="#000000" stroke="none"/>
+<text x="200" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="5" fill="#FFFFFF" stroke="none">1902</text>
+<circle cx="80" cy="200" r="5" fill="#FFFFFF" stroke="none"/><circle cx="320" cy="200" r="5" fill="#FFFFFF" stroke="none"/>
+</g></g></mask></defs><rect x="0" y="0" width="400" height="400" fill="#FFFFFF" mask="url(#forza-white-outline)"/></svg>

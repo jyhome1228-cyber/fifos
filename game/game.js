@@ -10,11 +10,11 @@ const currentLeague=()=>leagues.find(l=>l.id===state.league), rawClub=id=>league
 const careerLeague=s=>{const l=leagues.find(x=>x.id===s?.leagueId);return window.FIFOSRoster?.withLeague(s,l)||l;};
 const byClub=id=>{const t=rawClub(id);return ["dashboard","live","prematch","postmatch"].includes(state.page)&&state.career?window.FIFOSRoster?.withTeam(state.career,t)||t:t;};
 function logo(t,cls="club-mark",forceNight=false){
- const matchNight=["broadcast-team-crest","ft-team-crest","player-event-crest"].includes(cls),night=forceNight||matchNight||["hub-match-crest","draft-appointment-crest","appointment-handoff-crest","select-club-bigcrest","draft-reveal-crest","resume-mark","squad-header-crest","tac-header-crest","pm-crest","broadcast-crest","broadcast-art-crest","ft-crest","replay-crest","cup-night-mark"].includes(cls);
+ const matchNight=["broadcast-team-crest","ft-team-crest","player-event-crest"].includes(cls),night=forceNight||matchNight||["hub-match-crest","club-hero-crest","draft-appointment-crest","appointment-handoff-crest","select-club-bigcrest","draft-reveal-crest","resume-mark","squad-header-crest","tac-header-crest","pm-crest","broadcast-crest","broadcast-art-crest","ft-crest","replay-crest","cup-night-mark"].includes(cls);
  const safe=p=>typeof p==="string"&&/^public\/assets\/[a-z0-9_./-]+$/i.test(p)&&!p.includes(".."),reverse=night&&safe(t?.crest?.reversePath)?t.crest.reversePath:null,p=reverse||t?.crest?.primaryPath;
  // Use the authored white crest in dark match UI; never paint a white tile behind it.
  const fallback=night&&!reverse&&safe(p)?(/\.svg$/i.test(p)?" crest-primary-fallback":" crest-raster-fallback"):"";
- return safe(p)?'<img class="'+cls+(night?" crest-on-dark":"")+fallback+'" src="'+esc(new URL(p,base).href)+'" alt="">':'<span class="'+cls+' club-initial">'+esc(t?.shortName||"FC")+'</span>';
+ return safe(p)?'<img class="'+cls+(night?" crest-on-dark":"")+fallback+'" src="'+esc(new URL(p+(reverse?"?v=white-outline1":""),base).href)+'" alt="">':'<span class="'+cls+' club-initial">'+esc(t?.shortName||"FC")+'</span>';
 }
 const coaches=window.FORZACoaches;
 function coachAvatar(id,cls="coach-avatar"){const p=coaches.byId(id);if(!p)return "";const url=new URL("public/assets/coaches/coach-set-"+String(p.sheet).padStart(2,"0")+".webp",base).href;return '<span aria-hidden="true" class="'+cls+'" style="background-image:url(\''+esc(url)+'\');background-position:'+((p.position%3)*50)+'% '+(Math.floor(p.position/3)*50)+'%"></span>';}

@@ -1,12 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Rives du Somme Amiens">
-<title>Rives du Somme Amiens</title><desc>Original monochrome diamond crest featuring a leaf and three flowing water channels.</desc>
-<g fill="#F4F4F4">
-<path d="M200 16 382 154 337 275 200 384 63 275 18 154Z" fill="none" stroke="#F4F4F4" stroke-width="10" stroke-linejoin="round"/>
-<path d="M200 36 359 160 320 263 200 359 80 263 41 160Z" fill="none" stroke="#F4F4F4" stroke-width="3" stroke-linejoin="round"/>
-<text x="200" y="113" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1">RIVES DU SOMME</text>
-<path d="M203 137c-54 7-88 36-82 76 45 14 81-9 87-55 16 36 44 51 76 39-3-45-35-61-81-60z"/>
-<path d="M150 218q38-34 53-67m1 38q19 18 47 23" stroke="#263649" stroke-width="5" fill="none" stroke-linecap="round"/>
-<path d="M84 239q36-17 76 0t80 0 76 0l-6 11q-31-15-70 1t-80 0-70 0z M96 261q32-17 64 0t80 0 64 0l-7 10q-28-12-57 1t-80 0-57 0z M118 284q24-12 42 0t80 0 42 0l-12 10q-15-6-30 1t-80 0-30 0z"/>
-<text x="200" y="318" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="3">AMIENS</text>
-<text x="200" y="339" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700">1905</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Rives du Somme Amiens"><desc>Original monochrome diamond crest featuring a leaf and three flowing water channels.</desc>
+<title>Rives du Somme Amiens</title><defs><mask id="forza-white-outline" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="400" height="400" style="mask-type:luminance"><g><g fill="#F4F4F4">
+<path d="M200 16 382 154 337 275 200 384 63 275 18 154Z" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/>
+<path d="M200 36 359 160 320 263 200 359 80 263 41 160Z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+<text x="200" y="113" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="1" fill="#FFFFFF" stroke="none">RIVES DU SOMME</text>
+<path d="M203 137c-54 7-88 36-82 76 45 14 81-9 87-55 16 36 44 51 76 39-3-45-35-61-81-60z" fill="#FFFFFF" stroke="none"/>
+<path d="M150 218q38-34 53-67m1 38q19 18 47 23" stroke="#000000" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M84 239q36-17 76 0t80 0 76 0l-6 11q-31-15-70 1t-80 0-70 0z M96 261q32-17 64 0t80 0 64 0l-7 10q-28-12-57 1t-80 0-57 0z M118 284q24-12 42 0t80 0 42 0l-12 10q-15-6-30 1t-80 0-30 0z" fill="#FFFFFF" stroke="none"/>
+<text x="200" y="318" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#FFFFFF" stroke="none">AMIENS</text>
+<text x="200" y="339" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" stroke="none">1905</text>
+</g></g></mask></defs><rect x="0" y="0" width="400" height="400" fill="#FFFFFF" mask="url(#forza-white-outline)"/></svg>
