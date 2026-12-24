@@ -164,12 +164,12 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 11,
-      "playersRegistered": 297,
-      "portraitSheets": 33
+      "clubsWithPlayers": 12,
+      "playersRegistered": 324,
+      "portraitSheets": 36
     },
     "crestProgress": {
-      "clubsWithCrests": 11,
+      "clubsWithCrests": 12,
       "plannedClubs": 16
     }
   },
@@ -13354,20 +13354,1095 @@
       "kitPlan": {
         "primaryColor": "#F0F0F0",
         "secondaryColor": "#22252A",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "portraitStyle": "3x3 chest-up, varied poses, light cool gray shirt with charcoal central vertical panel and trim, amber goalkeeper jersey, transparent, no logos or emblems; 3 goalkeepers + 24 outfield",
+        "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
         "motifKo": "선박과 공구",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "ITA2-L-01",
+          "name": "Lorenzo Arsenavelli",
+          "nameKo": "로렌초 아르세나벨리",
+          "nationality": "Italy",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 31,
+          "shirtNumber": 1,
+          "overall": 72,
+          "stats": {
+            "diving": 73,
+            "handling": 71,
+            "kicking": 65,
+            "reflexes": 75,
+            "positioning": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-02",
+          "name": "Gianluca Molavento",
+          "nameKo": "잔루카 몰라벤토",
+          "nationality": "Italy",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 29,
+          "shirtNumber": 4,
+          "overall": 74,
+          "stats": {
+            "pace": 66,
+            "shooting": 48,
+            "passing": 64,
+            "dribbling": 61,
+            "defending": 78,
+            "physical": 80
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-03",
+          "name": "Lukas Hafenriegler",
+          "nameKo": "루카스 하펜리글러",
+          "nationality": "Austria",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 28,
+          "shirtNumber": 5,
+          "overall": 74,
+          "stats": {
+            "pace": 68,
+            "shooting": 50,
+            "passing": 64,
+            "dribbling": 62,
+            "defending": 77,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-04",
+          "name": "Domenico Spezzarini",
+          "nameKo": "도메니코 스페차리니",
+          "nationality": "Italy",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 3,
+          "overall": 72,
+          "stats": {
+            "pace": 78,
+            "shooting": 53,
+            "passing": 70,
+            "dribbling": 71,
+            "defending": 71,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-05",
+          "name": "Matteo Navarotti",
+          "nameKo": "마테오 나바로티",
+          "nationality": "Italy",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 25,
+          "shirtNumber": 2,
+          "overall": 72,
+          "stats": {
+            "pace": 79,
+            "shooting": 52,
+            "passing": 70,
+            "dribbling": 70,
+            "defending": 72,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-06",
+          "name": "Sékou Diarafara",
+          "nameKo": "세쿠 디아라파라",
+          "nationality": "Mali",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 26,
+          "shirtNumber": 6,
+          "overall": 73,
+          "stats": {
+            "pace": 70,
+            "shooting": 60,
+            "passing": 73,
+            "dribbling": 71,
+            "defending": 74,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-07",
+          "name": "Riccardo Officini",
+          "nameKo": "리카르도 오피치니",
+          "nationality": "Italy",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 27,
+          "shirtNumber": 8,
+          "overall": 73,
+          "stats": {
+            "pace": 70,
+            "shooting": 70,
+            "passing": 77,
+            "dribbling": 74,
+            "defending": 69,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-08",
+          "name": "Facundo Marabell",
+          "nameKo": "파쿤도 마라벨",
+          "nationality": "Argentina",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 25,
+          "shirtNumber": 7,
+          "overall": 75,
+          "stats": {
+            "pace": 81,
+            "shooting": 71,
+            "passing": 70,
+            "dribbling": 77,
+            "defending": 46,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-09",
+          "name": "Alberto Golforini",
+          "nameKo": "알베르토 골포리니",
+          "nationality": "Italy",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 26,
+          "shirtNumber": 9,
+          "overall": 75,
+          "stats": {
+            "pace": 75,
+            "shooting": 79,
+            "passing": 63,
+            "dribbling": 74,
+            "defending": 47,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "bffe9cb0e74d"
+          }
+        },
+        {
+          "id": "ITA2-L-10",
+          "name": "Emiel Van Kershove",
+          "nameKo": "에미엘 판 케르쇼베",
+          "nationality": "Belgium",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 26,
+          "shirtNumber": 13,
+          "overall": 70,
+          "stats": {
+            "diving": 70,
+            "handling": 69,
+            "kicking": 65,
+            "reflexes": 73,
+            "positioning": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-11",
+          "name": "Elia Roccanave",
+          "nameKo": "엘리아 로카나베",
+          "nationality": "Italy",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 22,
+          "shirtNumber": 15,
+          "overall": 72,
+          "stats": {
+            "pace": 67,
+            "shooting": 49,
+            "passing": 63,
+            "dribbling": 61,
+            "defending": 75,
+            "physical": 77
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-12",
+          "name": "Yassine El Mernadi",
+          "nameKo": "야신 엘 메르나디",
+          "nationality": "Morocco",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 16,
+          "overall": 71,
+          "stats": {
+            "pace": 78,
+            "shooting": 53,
+            "passing": 70,
+            "dribbling": 69,
+            "defending": 70,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-13",
+          "name": "Davide Farovelli",
+          "nameKo": "다비데 파로벨리",
+          "nationality": "Italy",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 23,
+          "shirtNumber": 17,
+          "overall": 70,
+          "stats": {
+            "pace": 77,
+            "shooting": 51,
+            "passing": 69,
+            "dribbling": 67,
+            "defending": 70,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-14",
+          "name": "Marco Litorini",
+          "nameKo": "마르코 리토리니",
+          "nationality": "Italy",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 30,
+          "shirtNumber": 14,
+          "overall": 74,
+          "stats": {
+            "pace": 68,
+            "shooting": 72,
+            "passing": 79,
+            "dribbling": 75,
+            "defending": 68,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-15",
+          "name": "Kofi Ankwador",
+          "nameKo": "코피 안콰도르",
+          "nationality": "Ghana",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "LW"
+          ],
+          "age": 24,
+          "shirtNumber": 10,
+          "overall": 72,
+          "stats": {
+            "pace": 74,
+            "shooting": 71,
+            "passing": 73,
+            "dribbling": 76,
+            "defending": 47,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-16",
+          "name": "Paolo Focenari",
+          "nameKo": "파올로 포체나리",
+          "nationality": "Italy",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 11,
+          "overall": 75,
+          "stats": {
+            "pace": 81,
+            "shooting": 71,
+            "passing": 68,
+            "dribbling": 78,
+            "defending": 45,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-17",
+          "name": "Bruno Maravante",
+          "nameKo": "브루노 마라반테",
+          "nationality": "Uruguay",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 27,
+          "shirtNumber": 18,
+          "overall": 73,
+          "stats": {
+            "pace": 76,
+            "shooting": 71,
+            "passing": 72,
+            "dribbling": 74,
+            "defending": 48,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-18",
+          "name": "Giorgio Calaforti",
+          "nameKo": "조르조 칼라포르티",
+          "nationality": "Italy",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 22,
+          "shirtNumber": 19,
+          "overall": 73,
+          "stats": {
+            "pace": 75,
+            "shooting": 77,
+            "passing": 62,
+            "dribbling": 71,
+            "defending": 46,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "e763a3f4fe30"
+          }
+        },
+        {
+          "id": "ITA2-L-19",
+          "name": "Francesco Banchieri",
+          "nameKo": "프란체스코 반키에리",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 21,
+          "shirtNumber": 12,
+          "overall": 69,
+          "stats": {
+            "diving": 69,
+            "handling": 67,
+            "kicking": 63,
+            "reflexes": 71,
+            "positioning": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        },
+        {
+          "id": "ITA2-L-20",
+          "name": "Vincenzo Rivanera",
+          "nameKo": "빈첸초 리바네라",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 20,
+          "shirtNumber": 20,
+          "overall": 70,
+          "stats": {
+            "pace": 76,
+            "shooting": 50,
+            "passing": 68,
+            "dribbling": 68,
+            "defending": 69,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        },
+        {
+          "id": "ITA2-L-21",
+          "name": "Kouadio Amankro",
+          "nameKo": "쿠아디오 아만크로",
+          "nationality": "Ivory Coast",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 73,
+          "stats": {
+            "pace": 68,
+            "shooting": 47,
+            "passing": 61,
+            "dribbling": 63,
+            "defending": 74,
+            "physical": 81
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        },
+        {
+          "id": "ITA2-L-22",
+          "name": "Michele Portariva",
+          "nameKo": "미켈레 포르타리바",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 21,
+          "shirtNumber": 22,
+          "overall": 71,
+          "stats": {
+            "pace": 67,
+            "shooting": 50,
+            "passing": 62,
+            "dribbling": 61,
+            "defending": 74,
+            "physical": 76
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        },
+        {
+          "id": "ITA2-L-23",
+          "name": "Dimitris Varkakis",
+          "nameKo": "디미트리스 바르카키스",
+          "nationality": "Greece",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 23,
+          "shirtNumber": 23,
+          "overall": 72,
+          "stats": {
+            "pace": 70,
+            "shooting": 60,
+            "passing": 73,
+            "dribbling": 70,
+            "defending": 73,
+            "physical": 75
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        },
+        {
+          "id": "ITA2-L-24",
+          "name": "Leonardo Salmaventi",
+          "nameKo": "레오나르도 살마벤티",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 22,
+          "shirtNumber": 24,
+          "overall": 72,
+          "stats": {
+            "pace": 71,
+            "shooting": 70,
+            "passing": 75,
+            "dribbling": 75,
+            "defending": 67,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        },
+        {
+          "id": "ITA2-L-25",
+          "name": "Gabriele Darsenigo",
+          "nameKo": "가브리엘레 다르세니고",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "age": 19,
+          "shirtNumber": 25,
+          "overall": 72,
+          "stats": {
+            "pace": 80,
+            "shooting": 67,
+            "passing": 68,
+            "dribbling": 74,
+            "defending": 44,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        },
+        {
+          "id": "ITA2-L-26",
+          "name": "Mateo Cevallunar",
+          "nameKo": "마테오 세바유나르",
+          "nationality": "Ecuador",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "LW"
+          ],
+          "age": 23,
+          "shirtNumber": 26,
+          "overall": 72,
+          "stats": {
+            "pace": 75,
+            "shooting": 71,
+            "passing": 73,
+            "dribbling": 75,
+            "defending": 47,
+            "physical": 64
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        },
+        {
+          "id": "ITA2-L-27",
+          "name": "Niccolo Fermanave",
+          "nameKo": "니콜로 페르마나베",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 21,
+          "shirtNumber": 27,
+          "overall": 73,
+          "stats": {
+            "pace": 75,
+            "shooting": 76,
+            "passing": 64,
+            "dribbling": 73,
+            "defending": 45,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/ita2/L-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "ddb5a9450306"
+          }
+        }
+      ],
+      "startingXI": [
+        "ITA2-L-01",
+        "ITA2-L-04",
+        "ITA2-L-02",
+        "ITA2-L-03",
+        "ITA2-L-05",
+        "ITA2-L-06",
+        "ITA2-L-07",
+        "ITA2-L-14",
+        "ITA2-L-16",
+        "ITA2-L-09",
+        "ITA2-L-08"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "MID_TABLE",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ITA2-RIV-ITA2-K-ITA2-L",
@@ -13378,6 +14453,52 @@
           "rivalryId": "ITA2-RIV-ITA2-L-ITA1-H",
           "opponentTeamId": "ITA1-H",
           "priority": "SECONDARY"
+        }
+      ],
+      "strength": {
+        "rating": 73.1,
+        "startingXI": 73.5,
+        "bench": 71.6,
+        "attack": 75,
+        "midfield": 73.3,
+        "defence": 73,
+        "goalkeeper": 72,
+        "tier": "MID_TABLE",
+        "rank": 12,
+        "rankStatus": "PROVISIONAL"
+      },
+      "crest": {
+        "shape": "INDUSTRIAL_HEXAGON",
+        "motif": "Ship and tools",
+        "motifKo": "선박과 공구",
+        "primaryColor": "#F0F0F0",
+        "primaryPath": "public/assets/crests/ITA2-L.svg",
+        "reversePath": "public/assets/crests/ITA2-L-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/ita2/L-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "bffe9cb0e74db2476fddb54ab79a0ab0dbe77bdd9cf0134b8425acf6efa6c093",
+          "bytes": 375252
+        },
+        {
+          "path": "public/assets/players/ita2/L-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "e763a3f4fe30097718b27ea0d271ea32025e2e02ac41110cf933e1e90f657048",
+          "bytes": 370890
+        },
+        {
+          "path": "public/assets/players/ita2/L-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "ddb5a945030623f24a4aa2491713ed5c6059554ebc5805a3ff51a6120988f988",
+          "bytes": 373350
         }
       ]
     },
