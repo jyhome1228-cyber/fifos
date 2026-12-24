@@ -5,6 +5,8 @@ require("../data/player-profiles.js");require("../game/player-packs.js");require
 const P=globalThis.FIFOSPlayerPacks,C=globalThis.FIFOSCore,raw=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/special-players.json"),"utf8")),players=P.validate(raw);
 const basic={version:1,id:"test",manager:"테스트",season:"2026/27",leagueId:"ENG1",clubId:"A",round:1,fixtures:[]};
 assert.equal(players.length,148);
+assert.deepEqual(P.CLASSES.map(c=>c.id),["legend","base60","base70","base80"]);
+assert.ok(players.every(p=>p.collectionName==="레전드"));
 const Profiles=FORZAPlayerProfiles,archive=new Map(require("../data/elevos-legends.json").players.map(p=>[p.id,p])),slots=new Set();
 for(const p of players){
  const source=archive.get(p.id);assert.ok(source,p.id);assert.equal(p.overall,source.fifos.overall);assert.deepEqual(p.stats,source.fifos.stats);assert.deepEqual(p.face,source.face);assert.equal(p.name,source.en);
@@ -29,7 +31,8 @@ assert.throws(()=>P.open(second.next,players,"premium",()=>0),/부족/);
 assert.throws(()=>P.open(basic,players,"unknown",()=>0));
 assert.throws(()=>P.open(basic,players,"standard",()=>1),/난수/);
 const allRed=players.filter(p=>p.collection==="red").map(p=>p.id);
-assert.equal(P.odds(players,allRed,"standard").find(c=>c.id==="red").probability,0);
+assert.equal(P.eligible(players,allRed,"standard").some(c=>c.id==="red"),false);
+assert.equal(P.odds(players,allRed,"standard").find(c=>c.id==="legend").probability,100);
 assert.ok(Math.abs(P.odds(players,allRed,"standard").reduce((n,p)=>n+p.probability,0)-100)<1e-8);
 let rich={...basic,fixtures:Array.from({length:200},(_,i)=>({round:i+1,home:"A",away:"B",homeGoals:1,awayGoals:0}))};
 assert.equal(P.open(rich,players,"legendary",()=>0).player.collection,"lost-nations");
@@ -41,6 +44,18 @@ const base=new URL("https://example.test/fifos/");
 assert.match(P.view(first.next,players,base),/보유 티켓/);
 assert.match(P.view(first.next,players,base),/영입 후보/);
 assert.match(P.view(first.next,players,base,{collectionMode:"all"}),/미획득/);
+const legacyNames=/ONE MOMENT|BALLON D[’']OR|THE PIONEERS|LOST NATIONS|RED ELITE|LEGEND ELITE/;
+const album=P.view(first.next,players,base,{surface:"collection",collectionMode:"all",filter:"legend"});
+assert.equal((album.match(/data-pack-player=/g)||[]).length,148);
+assert.equal((album.match(/data-pack-filter="legend"/g)||[]).length,1);
+assert.match(album,/레전드 1\/148/);
+assert.doesNotMatch(album,legacyNames);
+assert.doesNotMatch(P.view(first.next,players,base,{surface:"collection",collectionMode:"all",filter:"moment"}),legacyNames);
+assert.equal((P.view(first.next,players,base,{surface:"collection",collectionMode:"all",filter:"moment"}).match(/data-pack-player=/g)||[]).length,148);
+const oldMoment={...players.find(p=>p.collection==="moment"),collectionName:"ONE MOMENT"};
+const oldCards=players.map(p=>p.id===oldMoment.id?oldMoment:p);
+assert.doesNotMatch(P.playerCard(oldMoment,base),legacyNames);
+assert.doesNotMatch(P.view(first.next,oldCards,base,{surface:"collection",reveal:{playerId:oldMoment.id,detail:true,phase:"revealed"}}),legacyNames);
 assert.match(P.view(first.next,players,base,{reveal:{playerId:first.player.id,packId:"standard",phase:"opening"}}),/pack-dialog/);
 assert.match(P.view(first.next,players,base,{reveal:{playerId:first.player.id,packId:"standard",phase:"revealed"}}),/새로운 선수 획득/);
 for(const p of players){
@@ -90,6 +105,8 @@ for(const [i,k] of P.PACKS.entries()){
  const normal=P.open(paid,mixed,k.id,()=>0);
  assert.equal(normal.player.overall,60+i*10);
  assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="base"+k.name).probability),99-i*2);
+ assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="legend").probability),1+i*2);
+ assert.equal(P.odds(mixed,[],k.id).filter(c=>c.name==="레전드").length,1);
  assert.ok(players.includes(P.open(paid,mixed,k.id,()=>0.99999).player));
  assert.equal(P.eligible(mixed,normal.next.specialPacks.owned,k.id).length,0);
 }
