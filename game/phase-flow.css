@@ -1,5 +1,4 @@
 /* The match clock remains paused while phase announcements are displayed. */
-.pm-kickoff .pm-kickoff-count{position:absolute;bottom:clamp(20px,6vh,64px);left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;padding:12px 24px;border:1px solid #ffffff59;background:#071a2be8;color:#fff;font-size:15px;font-weight:700;letter-spacing:-.03em}
 .broadcast-phase-scene[data-phase-alert]{background:#091b2b;z-index:3}
 .broadcast-phase-scene[data-phase-alert] .broadcast-phase-copy{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;padding:18px;color:#fff}
 .broadcast-phase-copy .phase-english{font-size:13px;font-weight:800;letter-spacing:.2em;color:#90e5fc}
@@ -15,8 +14,17 @@
 .postmatch-actions span{font-size:13px;font-weight:600;color:#46586d}
 .postmatch-actions button{min-width:145px;background:#142c45;color:white;border-color:#142c45;border-radius:0}
 .postmatch-actions button:hover{background:#21496d;color:#fff}
-@media(max-width:600px){.postmatch-shell{gap:10px;padding-bottom:12px}.postmatch-header{padding:15px}.postmatch-header h1{font-size:19px}.postmatch-actions{padding:12px}.postmatch-actions button{min-width:110px}.broadcast-phase-scene[data-phase-alert] .broadcast-phase-copy{gap:5px;padding:8px}.broadcast-phase-copy .phase-count{padding:6px 10px}.pm-kickoff .pm-kickoff-count{font-size:13px}}
+@media(max-width:600px){.postmatch-shell{gap:10px;padding-bottom:12px}.postmatch-header{padding:15px}.postmatch-header h1{font-size:19px}.postmatch-actions{padding:12px}.postmatch-actions button{min-width:110px}.broadcast-phase-scene[data-phase-alert] .broadcast-phase-copy{gap:5px;padding:8px}.broadcast-phase-copy .phase-count{padding:6px 10px}}
 
-.pm-kickoff-title>i::after{animation-duration:3s}
 
 .postmatch-header h1:focus{outline:none}
+
+
+/* A broadcast-style kickoff banner, on the grass rather than a screen-covering modal. */
+#game-app .broadcast-pitch-wrap .pitch-kickoff-alert{position:absolute;z-index:4;top:5%;left:50%;width:min(76%,340px);transform:translateX(-50%);display:grid;justify-items:center;gap:5px;padding:12px 24px 15px;color:#fff;background:linear-gradient(115deg,#0b192df0,#193b52ee);border-top:3px solid #9de9f6;box-shadow:0 6px 24px #071b2973;pointer-events:none;overflow:hidden;animation:pitch-kickoff-in .28s cubic-bezier(.16,.8,.3,1) both}
+.pitch-kickoff-alert .pitch-kickoff-period{font-size:clamp(10px,1.15vw,13px);font-weight:700;line-height:1.3;color:#d7f3ff}
+.pitch-kickoff-alert strong{font-size:clamp(24px,3.9vw,48px);font-weight:900;font-style:italic;line-height:1;letter-spacing:-.055em;white-space:nowrap;color:#fff;text-shadow:0 3px 12px #071a2e}
+@keyframes pitch-kickoff-in{from{opacity:0;transform:translate(-50%,-14px) scale(.95)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-width:600px){#game-app .broadcast-pitch-wrap .pitch-kickoff-alert{top:4%;gap:3px;width:min(72%,210px);padding:8px 12px 10px}.pitch-kickoff-alert strong{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#game-app .broadcast-pitch-wrap .pitch-kickoff-alert{animation:none!important}}
+html[data-forza-reduce-motion="true"] #game-app .broadcast-pitch-wrap .pitch-kickoff-alert{animation:none!important}

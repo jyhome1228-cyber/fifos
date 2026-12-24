@@ -16,7 +16,7 @@ career.managerProfileId=ctx.FORZACoaches.profiles[0].id;
 ctx.__pm.setup(career,league);
 const click=action=>listeners.get("click")({target:{id:"",closest(){return {dataset:{action},disabled:false}}}});
 const saved=mem.value,startingTimers=timerCount;
-const finishKickoff=()=>{clock+=3000;timers.get(timerCount)();};
+const finishKickoff=()=>{clock+=1000;timers.get(timerCount)();};
 click("simulate");
 assert.equal(ctx.__pm.state().page,"prematch");assert.equal(ctx.__pm.stage(),0);
 const session=ctx.__pm.session(),f=session.fixture;
@@ -44,9 +44,9 @@ assert.equal(ctx.__pm.session(),session);assert.equal(session.minute,0);assert.e
 click("prematch-back");assert.equal(ctx.__pm.stage(),1);click("prematch-next");assert.equal(ctx.__pm.stage(),2);
 click("prematch-cancel");assert.equal(ctx.__pm.state().page,"dashboard");assert.equal(ctx.__pm.session(),null);assert.equal(mem.value,saved);assert.equal(timerCount,startingTimers);
 click("simulate");click("prematch-next");click("prematch-next");const started=ctx.__pm.session();click("prematch-kickoff");
-assert.equal(ctx.__pm.state().page,"prematch");assert.equal(started.paused,true);assert.equal(started.minute,0);assert.equal(mem.value,saved);assert.match(node.innerHTML,/KICK OFF/);assert.match(node.innerHTML,/match-scenes\/player-tunnel.webp/);
-const curtain=timers.get(timerCount);assert.equal(typeof curtain,"function");click("prematch-kickoff");assert.equal(timers.get(timerCount),curtain);click("prematch-start-now");assert.equal(ctx.__pm.state().page,"prematch");clock+=2999;curtain();assert.equal(ctx.__pm.state().page,"prematch");clock+=1;timers.get(timerCount)();
-assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session(),started);assert.equal(started.paused,false);assert.equal(started.minute,0);assert.ok(timerCount>startingTimers);assert.match(node.innerHTML,/id="broadcast-pitch"/);assert.match(node.innerHTML,/배정 심판 보기/);
+assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);assert.equal(started.minute,0);assert.equal(mem.value,saved);assert.match(node.innerHTML,/id="broadcast-pitch".*data-phase-alert="kickoff".*KICK OFF!/);assert.doesNotMatch(node.innerHTML,/class="pm-kickoff"/);
+const curtain=timers.get(timerCount);assert.equal(typeof curtain,"function");click("prematch-kickoff");assert.equal(timers.get(timerCount),curtain);click("prematch-start-now");assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);clock+=999;curtain();assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);clock+=1;timers.get(timerCount)();
+assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session(),started);assert.equal(started.paused,false);assert.equal(started.firstKickoffDeadline,null);assert.equal(started.minute,0);assert.ok(timerCount>startingTimers);assert.match(node.innerHTML,/id="broadcast-pitch"/);assert.match(node.innerHTML,/배정 심판 보기/);
 assert.match(node.innerHTML,/--broadcast-home:#[0-9a-f]{6};--broadcast-away:#[0-9a-f]{6}/i);
 assert.match(ctx.__pm.stats(),/broadcast-officiating-stats/);
 // Explicit career identity applies equally to an away club and a home club.
