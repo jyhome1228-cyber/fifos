@@ -1,0 +1,104 @@
+/* Compact match-day cards: fit information to its contents, not viewport width. */
+#game-app .referee-compact .referee-crew{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:8px}
+#game-app .referee-compact .referee-official{flex:0 1 auto;min-width:0;max-width:100%}
+#game-app .referee-compact .referee-official{display:flex;flex-direction:row;text-align:left;align-items:center;gap:9px;padding:6px 10px;background:#f6f8fa;border:1px solid #e2e7ec;width:fit-content;min-width:168px}
+#game-app .referee-compact .referee-face{width:46px;height:46px;flex:0 0 46px}
+#game-app .referee-compact .referee-person{gap:3px}
+#game-app .referee-compact .referee-person strong{font-size:13px;color:#182c41;font-weight:750;line-height:1.22}
+#game-app .referee-compact .referee-role{font-size:11px;line-height:1.25;color:#56677a;font-weight:650}
+#game-app .referee-compact .is-chief .referee-role{color:#154a75;font-weight:800}
+#game-app .referee-compact .is-chief{border-left:3px solid #244f77}
+
+/* Score, best player and officials read in one compact group. */
+#game-app .result-fulltime{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:10px;padding:14px;align-items:stretch}
+#game-app .result-fulltime>h2{grid-column:1/-1;margin:0;font-size:17px}
+#game-app .result-fulltime>.ft-stage{grid-column:1/-1;min-width:0;display:grid}
+#game-app .result-fulltime .ft-stage .scoreboard{width:100%;max-width:850px;margin:auto;padding:10px 14px;gap:10px;min-height:156px;grid-template-columns:minmax(0,1fr) minmax(88px,auto) minmax(0,1fr);background:transparent}
+#game-app .result-fulltime .ft-stage .ft-photo{opacity:.22}
+#game-app .result-fulltime .ft-team{gap:5px;align-content:center}
+#game-app .result-fulltime .ft-team-crest{width:55px;height:55px;background:transparent;padding:0;box-sizing:border-box;object-fit:contain}
+#game-app .result-fulltime .ft-team-crest.club-initial{color:#fff;font-weight:800;font-size:20px}
+#game-app .result-fulltime .ft-stage .scoreboard strong{font-size:clamp(13px,1.2vw,18px);line-height:1.2;overflow-wrap:anywhere}
+#game-app .result-fulltime .ft-side{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;font-size:11px;gap:3px}
+#game-app .result-fulltime .ft-side .match-side-badge{color:#233c52;background:#e7edf3;font-size:10px;font-weight:750}
+#game-app .result-fulltime .ft-side .match-side-badge.is-own{color:#17446a;background:#cfe9fd}
+#game-app .result-fulltime .score-center b{font-size:clamp(30px,3vw,48px);white-space:nowrap;font-variant-numeric:tabular-nums}
+#game-app .result-fulltime .score-center small{font-size:11px;line-height:1.3}
+#game-app .result-fulltime .score-center .ft-outcome{font-size:13px;padding:4px 10px}
+#game-app .result-fulltime .score-center>span:last-child{font-size:11px;color:#d4e1ee}
+#game-app .result-fulltime .ft-scorers:empty{display:none}
+#game-app .result-fulltime .ft-scorers{font-size:11px;line-height:1.25}
+
+/* Best player: actual card, concise identity and rating grouped together. */
+#game-app[data-club-theme] .result-fulltime .result-mom{grid-template-columns:100px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;background:#f6f8fa;background-image:none;min-height:0}
+#game-app .result-fulltime .result-mom-portrait{width:100%;padding:0}
+#game-app .result-fulltime .result-mom-portrait .fe-card{width:100%;max-width:100px}
+#game-app .result-fulltime .result-mom-info{min-width:0}
+#game-app .result-fulltime .result-mom-info h3{font-size:clamp(17px,1.5vw,22px);line-height:1.15;overflow-wrap:anywhere}
+#game-app .result-fulltime .result-mom-kicker{font-size:10px;letter-spacing:.04em}
+#game-app .result-fulltime .result-mom-club{flex-wrap:wrap;line-height:1.35;gap:4px}
+#game-app .result-fulltime .result-mom-stats{gap:16px;margin-top:9px}
+#game-app .result-fulltime .result-mom-score{padding:0 6px 0 12px;text-align:center}
+#game-app .result-fulltime .result-mom-score b{font-size:36px}
+#game-app .result-fulltime>.referee-panel{margin:0;border:1px solid #e0e6ec;background:#fff;padding:10px;align-self:stretch;min-width:0}
+#game-app .result-fulltime>.referee-panel h3{font-size:14px;font-weight:750;margin:0 0 7px;color:#172a41}
+#game-app .result-fulltime .referee-crew{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+#game-app .result-fulltime .referee-compact .referee-official{width:100%;min-width:0;padding:4px 7px;gap:9px}
+#game-app .result-fulltime .referee-compact .referee-face{width:41px;height:41px;flex-basis:41px}
+#game-app .result-fulltime:not(:has(.referee-panel))>.result-mom{grid-column:1/-1}
+#game-app .result-fulltime:not(:has(.result-mom))>.referee-panel{grid-column:1/-1}
+#game-app .result-fulltime:not(:has(.result-mom)) .referee-crew{display:flex}
+
+/* Team names and contrasting comparison bars disambiguate same-colour clubs. */
+#game-app .result-match-details .result-stat-teams{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0 4px;border-bottom:1px solid #e0e6ec;padding:0 0 13px}
+#game-app .result-stat-team{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+#game-app .result-stat-team.away{flex-direction:row-reverse;text-align:right}
+#game-app .result-stat-team>div{display:grid;gap:3px;min-width:0}
+#game-app .result-stat-team strong{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+#game-app .result-stat-team small{font-size:11px;color:#52667a;line-height:1.25}
+#game-app .result-stat-crest{width:36px;height:36px;object-fit:contain;background:transparent;flex:none}
+#game-app .result-stat-team.home strong{color:var(--broadcast-home)}
+#game-app .result-stat-team.away strong{color:var(--broadcast-away)}
+#game-app .result-match-details .report-tactics,#game-app .result-match-details .report-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:12px;line-height:1.45}
+#game-app .result-match-details :is(.report-tactics,.report-detail)>span:last-child{text-align:right}
+#game-app .result-match-details .match-stats{gap:10px}
+#game-app .result-match-details .match-stat>div:first-child{grid-template-columns:minmax(37px,1fr) minmax(100px,2fr) minmax(37px,1fr);gap:4px;font-size:13px}
+#game-app .result-match-details .match-stat>div:first-child strong{font-size:15px;color:#182c41}
+#game-app .result-match-details .match-stat .match-bar{height:6px;gap:2px}
+#game-app .result-match-details .match-stat[data-empty=true] .match-bar{gap:0;background:#e9edf1}
+#game-app .result-match-details .match-stat[data-empty=true] .match-bar i{visibility:hidden}
+#game-app .result-match-details .result-highlight-item.is-own-event{box-shadow:inset 3px 0 var(--report-own);background:#fff}
+#game-app .result-match-details .result-highlight-item.is-rival-event{box-shadow:inset 3px 0 var(--report-rival);background:#f5f7f9}
+#game-app .result-match-details .result-highlight-item.is-goal{background:#e9f2fa}
+#game-app .result-match-details .result-highlight-item:hover:enabled{background:#e1eef8}
+#game-app .result-match-details .result-highlight-info strong{font-size:14px}
+#game-app .result-match-details .result-highlight-info small{font-size:11px;color:#52677b}
+#game-app .result-match-details .result-highlight-list{gap:2px}
+
+@media(min-width:1250px){
+ #game-app .result-fulltime:has(.result-mom):has(.referee-panel){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(240px,300px)}
+ #game-app .result-fulltime:has(.result-mom):has(.referee-panel)>.ft-stage{grid-column:auto}
+ #game-app .result-fulltime .ft-stage .scoreboard{max-width:680px}
+}
+@media(max-width:900px){
+ #game-app .result-fulltime{grid-template-columns:minmax(0,1fr)}
+ #game-app .result-fulltime>.referee-panel{grid-column:1/-1}
+ #game-app .result-fulltime .referee-crew{display:flex}
+ #game-app .result-fulltime .referee-compact .referee-official{width:fit-content;min-width:166px}
+}
+@media(max-width:560px){
+ #game-app .result-fulltime{gap:8px;padding:10px}
+ #game-app .result-fulltime .ft-stage .scoreboard{grid-template-columns:minmax(0,1fr) minmax(76px,auto) minmax(0,1fr);gap:4px;padding:12px 5px;min-height:145px}
+ #game-app .result-fulltime .ft-team-crest{width:45px;height:45px}
+ #game-app[data-club-theme] .result-fulltime .result-mom{grid-template-columns:75px minmax(0,1fr) auto;padding:8px;gap:7px}
+ #game-app .result-fulltime .result-mom-score{padding:0 3px 0 6px}
+ #game-app .result-fulltime .result-mom-score b{font-size:27px}
+ #game-app .result-fulltime .result-mom-stats{gap:9px}
+ #game-app .result-fulltime .result-mom-info h3{font-size:16px}
+ #game-app .result-fulltime .referee-crew{display:grid}
+ #game-app .result-fulltime .referee-compact .referee-official{width:100%;min-width:0}
+ #game-app .result-match-details .result-highlight-info strong{font-size:12px}
+ #game-app .result-match-details .result-highlight-info small{font-size:10px}
+ #game-app .result-stat-team strong{font-size:12px}
+ #game-app .result-stat-crest{width:29px;height:29px}
+}
