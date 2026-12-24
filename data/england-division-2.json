@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 585,
-      "portraitSheets": 65
+      "playersRegistered": 594,
+      "portraitSheets": 66
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -19132,7 +19132,7 @@
       "kitPlan": {
         "primaryColor": "#3057B2",
         "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -19799,6 +19799,351 @@
             "sheetHeight": 1254
           },
           "nameKo": "스테판 부치치"
+        },
+        {
+          "id": "ENG2-R-19",
+          "name": "Mikkel Vesterlund",
+          "nameKo": "미켈 베스테를룬",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 62,
+          "stats": {
+            "diving": 62,
+            "handling": 61,
+            "kicking": 58,
+            "reflexes": 65,
+            "positioning": 62
+          },
+          "nationality": "Denmark"
+        },
+        {
+          "id": "ENG2-R-20",
+          "name": "Brice Nlend Essomba",
+          "nameKo": "브리스 느렌드 에솜바",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 63,
+          "stats": {
+            "pace": 59,
+            "shooting": 35,
+            "passing": 53,
+            "dribbling": 50,
+            "defending": 67,
+            "physical": 69
+          },
+          "nationality": "Cameroon"
+        },
+        {
+          "id": "ENG2-R-21",
+          "name": "Alasdair Strathmore",
+          "nameKo": "앨러스데어 스트래스모어",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 63,
+          "stats": {
+            "pace": 70,
+            "shooting": 45,
+            "passing": 61,
+            "dribbling": 63,
+            "defending": 63,
+            "physical": 61
+          },
+          "nationality": "Scotland"
+        },
+        {
+          "id": "ENG2-R-22",
+          "name": "Walid Bensouda",
+          "nameKo": "왈리드 벤수다",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 62,
+          "stats": {
+            "pace": 67,
+            "shooting": 43,
+            "passing": 61,
+            "dribbling": 62,
+            "defending": 63,
+            "physical": 60
+          },
+          "nationality": "Algeria"
+        },
+        {
+          "id": "ENG2-R-23",
+          "name": "Kacper Wierzbicki",
+          "nameKo": "카츠페르 비에주비츠키",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 63,
+          "stats": {
+            "pace": 56,
+            "shooting": 46,
+            "passing": 63,
+            "dribbling": 58,
+            "defending": 67,
+            "physical": 66
+          },
+          "nationality": "Poland"
+        },
+        {
+          "id": "ENG2-R-24",
+          "name": "Andrés Chacón Quesada",
+          "nameKo": "안드레스 차콘 케사다",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 63,
+          "stats": {
+            "pace": 63,
+            "shooting": 58,
+            "passing": 66,
+            "dribbling": 65,
+            "defending": 58,
+            "physical": 61
+          },
+          "nationality": "Costa Rica"
+        },
+        {
+          "id": "ENG2-R-25",
+          "name": "Harry Croftwell",
+          "nameKo": "해리 크로프트웰",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 65,
+          "stats": {
+            "pace": 67,
+            "shooting": 63,
+            "passing": 66,
+            "dribbling": 69,
+            "defending": 35,
+            "physical": 49
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-R-26",
+          "name": "Ibrahima Fall Cissé",
+          "nameKo": "이브라히마 팔 시세",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 66,
+          "stats": {
+            "pace": 70,
+            "shooting": 69,
+            "passing": 51,
+            "dribbling": 65,
+            "defending": 31,
+            "physical": 67
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG2-R-27",
+          "name": "Gonçalo Ribeiro Neves",
+          "nameKo": "곤살루 리베이루 네베스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/R-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 65,
+          "stats": {
+            "pace": 72,
+            "shooting": 63,
+            "passing": 60,
+            "dribbling": 68,
+            "defending": 34,
+            "physical": 53
+          },
+          "nationality": "Portugal"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -19824,9 +20169,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 66.1,
+        "rating": 66.2,
         "startingXI": 67,
-        "bench": 62.7,
+        "bench": 63.2,
         "attack": 68.7,
         "midfield": 67,
         "defence": 65.8,
@@ -19847,6 +20192,13 @@
           "height": 1254,
           "bytes": 289188,
           "sha256": "030765ff0b2f3b35fc2ddc5eee5b742b60893c65af6974dab796ca8c0701b3f7"
+        },
+        {
+          "path": "public/assets/players/eng2/R-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 296498,
+          "sha256": "dc117f985eeb48bdd311d72df52de585ed9ea53f55e8b1e793220c0f092eb5a7"
         }
       ],
       "crest": {
