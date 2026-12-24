@@ -137,7 +137,15 @@
 #game-app .match-side-badge{display:inline-flex;align-items:center;white-space:nowrap;line-height:1.15;font-size:10px;font-weight:800;letter-spacing:0;padding:3px 6px;background:#e8edf2;color:#364b61}
 #game-app .match-side-badge.is-own{background:#dceeff;color:#153e64}
 #game-app .prep-team-side .prep-rival{color:#52677d}
-#game-app .broadcast-team-crest,#game-app .ft-team-crest{width:clamp(48px,5.1vw,74px);height:clamp(48px,5.1vw,74px);object-fit:contain;display:grid;place-items:center;background:#fff;padding:5px;flex:none;filter:none!important;color:#172a45}
+/* The reverse SVG carries the white artwork on transparency, not a white tile. */
+#game-app :is(.broadcast-team-crest,.ft-team-crest,.player-event-crest){object-fit:contain;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;padding:0;flex:none;color:#fff}
+#game-app :is(.broadcast-team-crest,.ft-team-crest){width:clamp(48px,5.1vw,74px);height:clamp(48px,5.1vw,74px)}
+#game-app :is(.broadcast-team-crest,.ft-team-crest,.player-event-crest).crest-primary-fallback{filter:brightness(0) invert(1)}
+/* Legacy opaque raster marks: light background becomes black and blends away. */
+#game-app :is(.broadcast-team-crest,.ft-team-crest,.player-event-crest).crest-raster-fallback{filter:grayscale(1) invert(1) contrast(2.5);mix-blend-mode:screen}
+#game-app :is(.broadcast-team-crest,.ft-team-crest,.player-event-crest).club-initial{font-weight:700;font-size:clamp(12px,2vw,22px);letter-spacing:-.025em}
+#game-app :is(.broadcast-stadium,.ft-stage,.player-event-strip) .match-side-badge{background:#ffffff12;border:1px solid #ffffff38;color:#e1eaf2;padding:2px 5px}
+#game-app :is(.broadcast-stadium,.ft-stage,.player-event-strip) .match-side-badge.is-own{background:#88d9f321;border-color:#a4def45c;color:#c5f1ff}
 #game-app .broadcast-team small{display:flex;align-items:center;gap:4px;letter-spacing:0;font-size:11px}
 #game-app .broadcast-team.away small{justify-content:flex-end}
 #game-app .broadcast-legend{display:flex;flex-wrap:wrap;gap:7px 13px}
@@ -173,7 +181,7 @@
 #game-app .player-event-portrait .event-fallback-crest{width:70%;height:auto;object-fit:contain;align-self:center}
 #game-app .player-event-info{display:grid;align-content:center;gap:3px;padding:9px 11px;min-width:0;text-align:left}
 #game-app .player-event-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#d8e6f4;font-size:10px}
-#game-app .player-event-crest{width:20px;height:20px;object-fit:contain;background:white;padding:1px}
+#game-app .player-event-crest{width:20px;height:20px}
 #game-app .player-event-title{font-size:clamp(15px,1.7vw,23px);font-weight:850;color:#abebff;letter-spacing:-.04em;line-height:1.15}
 #game-app .player-event-strip.is-rival[data-kind=goal] .player-event-title,#game-app .player-event-strip[data-kind=red] .player-event-title{color:#ffb5bd}
 #game-app .player-event-strip[data-kind=yellow] .player-event-title{color:#ffe08a}
@@ -215,7 +223,9 @@
  #game-app #broadcast-feed .broadcast-event-list{height:220px}
 }
 @media(max-width:520px){
- #game-app .broadcast-team-crest{width:37px;height:37px;padding:3px}
+ #game-app .broadcast-team-crest{width:42px;height:42px;padding:0}
+ #game-app .broadcast-team small,#game-app .broadcast-team.away small{justify-content:center}
+ #game-app .broadcast-team>div{justify-items:center}
  #game-app .broadcast-team small{gap:2px;flex-wrap:wrap;font-size:9px}
  #game-app .broadcast-team .match-side-badge{font-size:9px;padding:2px 3px}
  #game-app .broadcast-legend{gap:5px;font-size:10px}
