@@ -104,11 +104,50 @@ html[data-forza-reduce-motion="true"] .pack-profile-track i{animation:none}
  background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0006)
 }
 .pack-foil .series-label{font:800 4.4cqw/1.4 Arial,sans-serif;letter-spacing:.28em;text-align:center;color:white}
-.pack-workspace .pack-offer{background:linear-gradient(#eef2f6,#fff 68%)}
-.pack-offer .pack-odds summary{font-weight:700;color:#243e59}
-.pack-workspace .series-label,.pack-workspace .pack-foil-bottom{text-shadow:0 1px 3px #000,0 0 4px #000}
+
+/* Keep the pack finish separate from the club's action colour. */
+#game-app .pack-workspace .pack-offers .pack-offer{
+ --finish:#b56740;display:flex;flex-direction:column;padding:0;gap:0;
+ background:#fff;color:#182431;border:1px solid #d7dce2;box-shadow:0 3px 9px #18243109
+}
+#game-app .pack-workspace .pack-offers .pack-offer:nth-child(2){--finish:#5781ad}
+#game-app .pack-workspace .pack-offers .pack-offer:nth-child(3){--finish:#d09521}
+#game-app .pack-workspace .pack-offers .pack-offer:before{content:none}
+.pack-display{
+ display:grid;place-items:center;isolation:isolate;position:relative;overflow:hidden;
+ background:linear-gradient(122deg,#ffffff80 22%,transparent 22% 76%,#ffffff55 76%),
+ radial-gradient(ellipse at 50% 92%,#fff,transparent 65%),color-mix(in srgb,var(--finish) 21%,white);
+ padding:26px 0 30px
+}
+.pack-display:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(122deg,transparent 23%,#ffffff99 23% 24%,transparent 24% 72%,#ffffff80 72% 75%,transparent 75%)}
+#game-app .pack-offer .pack-display .pack-foil{height:clamp(218px,31vh,315px);width:auto;margin:0;box-shadow:0 14px 17px -8px #24242d70,0 2px 4px #17233330;transform:rotate(-5deg)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #game-app .pack-offer:hover .pack-display .pack-foil{transform:translateY(-4px) rotate(0)}
+}
+.pack-info{display:flex;flex-direction:column;gap:14px;padding:20px;flex:1;min-width:0}
+#game-app .pack-info .pack-offer-meta h3{color:#142131;font-size:21px;line-height:1.3;margin:0 0 4px}
+#game-app .pack-info .pack-offer-meta span{font-size:14px;color:#475566}
+#game-app .pack-info .pack-offer-meta>b{color:#172638;font-size:23px;white-space:nowrap}
+#game-app .pack-info .pack-offer-meta small{font-size:14px;color:#334354}
+#game-app .pack-info .pack-odds{padding:0;color:#364456;font-size:13px;border-color:#dde2e7}
+#game-app .pack-info .pack-odds summary{display:flex;align-items:center;color:#172638;gap:9px;padding:12px 0;font-size:14px;list-style:none}
+.pack-info summary::-webkit-details-marker{display:none}
+.pack-info summary strong{color:var(--theme-ui,#263950);font-size:16px;margin-left:3px}
+.pack-info summary span+span{margin-left:auto;color:#465569;font-size:13px}
+.pack-info summary:after{content:"";width:6px;height:6px;border:solid #465569;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-4px 3px 0 0}
+.pack-info details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+.pack-info details>div{background:#f2f5f8;padding:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+.pack-info details small{font-size:12px;margin:10px 0;line-height:1.5}
+#game-app .pack-info .pack-btn{width:100%;min-height:46px;font-size:15px;margin-top:auto}
+#game-app .pack-info .pack-btn:disabled{color:#425063;background:#e6eaf0}
 @media(max-width:760px){
- body .pack-workspace .pack-offers .pack-offer{background:#101f34!important}
- body .pack-workspace .pack-offer :is(.pack-offer-meta,.pack-odds,.pack-offer-meta *,.pack-odds *){color:white!important;text-shadow:none}
- body .pack-workspace .pack-offer .pack-odds div{background:#152841}
+ #game-app .pack-workspace .pack-offers .pack-offer{display:grid;grid-template-columns:36% minmax(0,1fr)}
+ #game-app .pack-offer .pack-display .pack-foil{width:78%;max-width:130px;height:auto}
+ .pack-display{padding:14px 0}
+ .pack-info{padding:13px;gap:9px}
+ #game-app .pack-info .pack-offer-meta h3,#game-app .pack-info .pack-offer-meta>b{font-size:17px}
+ #game-app .pack-info .pack-offer-meta span,#game-app .pack-info .pack-offer-meta small,.pack-info summary span+span{font-size:12px}
+ #game-app .pack-info .pack-odds summary{gap:5px;font-size:13px;flex-wrap:wrap}
+ #game-app .pack-info .pack-btn{min-height:42px}
+ .pack-info details>div{padding:6px;font-size:11px}
 }
