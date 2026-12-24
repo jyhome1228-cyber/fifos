@@ -1,6 +1,7 @@
 // Original 22-player possession, finishing and goalkeeper drill. Not the production match engine.
 import {createDrill,movePlayers,snapshot,DT,PLAYERS,clamp,angleDelta} from './motion.mjs';
 import {attachAbilities,effective,decisionDelay,controlReach,defensiveReach,keeperReach,keeperReaction,seededUnit,passError,shotError,challengeChance,abilitySnapshot} from './player-abilities.mjs';
+import {createLineup,setFormation,swapRoles,queueSub,cancelSub,refreshFits,applyQueuedSubs,lineupSnapshot,roleFor,roleType,ROLE_INFO,isDefaultShape} from './lineup.mjs';
 import {createManager,presetFor,managerSnapshot,setTeamPreset} from './manager-tactics.mjs';
 import {createTactics,updateTactics,tacticsSnapshot,dribbleGoal} from './tactics.mjs';
 import {FIELD_X,FIELD_Z,GOAL_HALF,GOAL_HEIGHT,GOAL_DEPTH,POST_RADIUS,BALL_RADIUS,goalCrossing,frameCollision} from './shot-physics.mjs';
@@ -22,6 +23,7 @@ const position=(x,z)=>({x:clamp(x,-49.8,49.8),z:clamp(z,-30,30)});
 function setAction(s,i,kind,start=s.time){s.actions[i]={kind,start};}
 function event(s,type,player,target=-1){
   s.event={seq:s.event.seq+1,type,team:team(player),player,target,time:s.time};
+  if(s.lineup){s.event.playerIdentity=player<0?null:{...s.players[player].identity,role:roleFor(s,player)};s.event.targetIdentity=target<0?null:{...s.players[target].identity,role:roleFor(s,target)};}
 }
 function emptyStats(){return {attempts:[0,0],completed:[0,0],interceptions:[0,0],recoveries:[0,0],dribble:[0,0],possession:[0,0],shots:[0,0],onTarget:[0,0],goals:[0,0],saves:[0,0],blocks:[0,0],woodwork:[0,0],steals:[0,0],out:0};}
 export function createBallDrill(options={}){
@@ -29,7 +31,7 @@ export function createBallDrill(options={}){
   s.ball={x:b.x,z:b.z,y:BALL_RADIUS,vx:0,vz:0,vy:0,owner,receiver:-1,lastTouch:owner,passFrom:-1,mode:'owned',holdSince:0,trapUntil:0,looseSince:0,travel:0};
   s.ballX=b.x;s.ballZ=b.z;s.pending=null;s.actions=Array.from({length:PLAYERS},()=>({kind:0,start:0}));
   s.stats=emptyStats();s.event={seq:1,type:'dribble',team:0,player:owner,target:-1,time:0};
-  s.previousPasser=-1;s.restart=null;s.goal=null;s.resetSerial=0;s.mode='ball';if(options.abilities)attachAbilities(s,options.profiles);s.manager=createManager();s.tactics=createTactics(s);updateTactics(s,0,true);s.dribblePlan=null;return s;
+  s.previousPasser=-1;s.restart=null;s.goal=null;s.resetSerial=0;s.mode='ball';if(options.abilities||options.lineups)attachAbilities(s,options.profiles);if(options.lineups)createLineup(s);s.manager=createManager();s.tactics=createTactics(s);updateTactics(s,0,true);s.dribblePlan=null;return s;
 }
 // Segment-distance tests avoid missing a moving ball between the 20 Hz snapshots.
 export function pointSegment(px,pz,ax,az,bx,bz){
@@ -55,8 +57,8 @@ function choosePass(s,owner){
       receiverClear=Math.min(receiverClear,distance(o,target));
     }
     const progress=(q.x-p.x)*side(owner),angle=Math.abs(angleDelta(p.heading,heading(p,target)));
-    const phase=s.tactics.phase[team(owner)],build=phase==='build',r=i%11;
-    const roleBonus=(runner?preset.runnerBonus:0)+(build&&(r===6||r===5||r===7)?1.10:0)+(phase==='final'&&r>=8?.55:0);
+    const phase=s.tactics.phase[team(owner)],build=phase==='build',r=i%11,type=roleType(s,i);
+    const roleBonus=(runner?preset.runnerBonus:0)+(build&&(isDefaultShape(s,team(owner))?(r===6||r===5||r===7):['anchor','midfield'].includes(type))?1.10:0)+(phase==='final'&&(isDefaultShape(s,team(owner))?r>=8:['striker','wing','attackingMid'].includes(type))?.55:0);
     const judgement=p.profile?(effective(p,'decisions')-78)*.012:0;
     const score=preset.passClearance*(1+judgement)*clamp(clearance,0,4)+preset.passSpace*clamp(receiverClear,0,5)+(phase==='counter'?preset.counterProgress:preset.progress)*clamp(progress,-18,24)-preset.passDistance*d-.78*angle-(i===s.previousPasser?2.0:0)+roleBonus;
     if(!best||score>best.score)best={to:i,aimX:target.x,aimZ:target.z,score};
@@ -260,19 +262,22 @@ function goalScored(s,hit){
  const b=s.ball,scoring=hit.sign>0?0:1,scorer=b.lastTouch;
  awardOnTarget(s);s.stats.goals[scoring]++;if(scorer>=0&&team(scorer)===scoring&&s.players[scorer].individual)s.players[scorer].individual.goals++;
  b.owner=-1;b.receiver=-1;b.mode='goal';b.x=hit.x;b.y=hit.y;b.z=hit.z;
- s.pending=null;s.restart=null;s.goal={team:scoring,scorer,until:s.time+2.5};
+ s.pending=null;s.restart=null;s.goal={team:scoring,scorer,until:s.time+2.5,...(s.lineup&&scorer>=0?{scorerIdentity:{...s.players[scorer].identity,role:roleFor(s,scorer)}}:{})};
  event(s,'goal',scorer);s.event.team=scoring;
 }
 function resetKickoff(s){
- const t=1-s.goal.team,kicker=t*11+9,sg=side(kicker),fresh=createDrill();
+ const t=1-s.goal.team,kicker=s.lineup?Array.from({length:11},(_,i)=>t*11+i).find(i=>roleType(s,i)==='striker'):t*11+9,sg=side(kicker),fresh=createDrill();
+ applyQueuedSubs(s,'kickoff');
  for(let i=0;i<PLAYERS;i++){
    const p=s.players[i],q=fresh.players[i],dir=side(i);
-   Object.assign(p,q,{x:dir*Math.min(-3,dir*q.x),z:q.z});
+   if(s.lineup&&!isDefaultShape(s,team(i))){
+     const role=ROLE_INFO[roleFor(s,i)];Object.assign(p,q,{x:dir*Math.min(role.type==='attackingMid'?-8:-3,role.x),z:dir*role.z,baseX:dir*role.x,baseZ:dir*role.z});
+   }else Object.assign(p,q,{x:dir*Math.min(-3,dir*q.x),z:q.z});
  }
  const p=s.players[kicker];p.x=-sg*.55;p.z=-sg*.12;p.heading=sg*Math.PI/2;
  const b=s.ball;
  Object.assign(b,{x:0,z:0,y:BALL_RADIUS,vx:0,vz:0,vy:0,owner:kicker,receiver:-1,lastTouch:kicker,passFrom:-1,mode:'owned',holdSince:s.time,trapUntil:s.time+.30,claimant:-1,travel:0});
- s.pending=null;s.previousPasser=-1;s.goal=null;s.resetSerial++;
+ s.pending=null;s.previousPasser=-1;s.goal=null;s.resetSerial++;refreshFits(s);
  s.dribblePlan=null;const previous=s.tactics;s.tactics=createTactics(s);s.tactics.replans=previous.replans;s.tactics.changes=previous.changes;s.tactics.transitions=[...previous.transitions];s.tactics.pressTime=[...previous.pressTime];s.tactics.runTime=[...previous.runTime];updateTactics(s,0,true);
  for(let i=0;i<PLAYERS;i++)s.actions[i]={kind:0,start:0};
  event(s,'kickoff',kicker);
@@ -373,15 +378,33 @@ export function applyManagerTactic(s,t,id){
   if(ok&&s.manager.revision!==revision)updateTactics(s,0);
   return ok;
 }
+export function applyFormation(s,t,id){
+ const revision=s.lineup?.revision,ok=setFormation(s,t,id);
+ if(ok&&s.lineup.revision!==revision)updateTactics(s,0);
+ return ok;
+}
+export function applyRoleSwap(s,t,a,b){
+ const ok=swapRoles(s,t,a,b);if(ok)updateTactics(s,0);return ok;
+}
+export function requestSubstitution(s,t,slot,incoming,outgoing){return queueSub(s,t,slot,incoming,outgoing);}
+export function cancelSubstitution(s,t,slot){return cancelSub(s,t,slot);}
 export function stepBallDrill(s,dt=DT){
   if(dt>DT+1e-9){const n=Math.ceil(dt/DT);for(let i=0;i<n;i++)stepBallDrill(s,dt/n);return s;}
   if(!(dt>0))return s;
-  s.time+=dt;s.tick++;clearActions(s);prepareReceive(s);
+  s.time+=dt;s.tick++;refreshFits(s);clearActions(s);prepareReceive(s);
   const b=s.ball;
   if(s.goal){
     if(s.time>=s.goal.until)resetKickoff(s);
     else {movePlayers(s,s.players.map(p=>({x:p.x,z:p.z,face:p.heading,speedCap:0})),dt);integrateFree(s,dt);}
     s.ballX=b.x;s.ballZ=b.z;return s;
+  }
+  if(s.restart&&b.mode==='restart'){
+    const batch=applyQueuedSubs(s,'restart');
+    if(batch.length){s.restart.subHoldUntil=s.time+1.6;s.resetSerial++;}
+    if(s.time<(s.restart.subHoldUntil??0)){
+      movePlayers(s,s.players.map(p=>({x:p.x,z:p.z,face:p.heading,speedCap:0})),dt);
+      s.ballX=b.x;s.ballZ=b.z;return s;
+    }
   }
   planPass(s);const goals=formationGoals(s,dt);
   if(s.restart){
@@ -414,5 +437,5 @@ export function stepBallDrill(s,dt=DT){
 export function ballSnapshot(s){
   const base=snapshot(s),b=s.ball,actions=new Float32Array(PLAYERS*2);
   s.actions.forEach((a,i)=>{actions[i*2]=a.kind;actions[i*2+1]=a.start;});
-  return {...base,mode:'ball',ballY:b.y,ballVX:b.vx,ballVZ:b.vz,owner:b.owner,receiver:b.receiver,ballMode:b.mode,resetSerial:s.resetSerial,goal:s.goal?{...s.goal}:null,tactics:tacticsSnapshot(s),manager:managerSnapshot(s),abilities:abilitySnapshot(s),actions,event:{...s.event},stats:structuredClone(s.stats)};
+  return {...base,mode:'ball',ballY:b.y,ballVX:b.vx,ballVZ:b.vz,owner:b.owner,receiver:b.receiver,ballMode:b.mode,resetSerial:s.resetSerial,goal:s.goal?{...s.goal}:null,tactics:tacticsSnapshot(s),manager:managerSnapshot(s),abilities:abilitySnapshot(s),lineup:lineupSnapshot(s),actions,event:{...s.event},stats:structuredClone(s.stats)};
 }

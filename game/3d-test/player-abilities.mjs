@@ -25,7 +25,7 @@ export function attachAbilities(s,profiles=TEST_ROSTER){
 export function effective(p,key){
  if(!p?.profile)return 78;
  const energy=clamp(p.energy??1,.25,1);
- return clamp(p.profile[key]*(.76+.24*energy),1,99);
+ return clamp(p.profile[key]*(.76+.24*energy)*(key==='stamina'||key==='pace'||key==='acceleration'?1:(p.roleFit??1)),1,99);
 }
 export function speedFactor(p){return p?.profile?(.68+.32*p.profile.pace/99)*(.78+.22*p.energy):1;}
 export function accelerationFactor(p){return p?.profile?(.60+.40*p.profile.acceleration/99)*(.80+.20*p.energy):1;}

@@ -1,14 +1,32 @@
-# FORZA ELEVEN · 3D test, v7 — individual abilities and fatigue
+# FORZA ELEVEN · 3D test, v8 — live formations and substitutions
 
 Standalone stage: `/game/3d-test/`. Existing career game, teams, league data and production match engine are untouched. **Ball play** is the default; select **이동** to return to the movement benchmark.
 
-## What's new in v7
+## What's new in v8
+
+- Both teams independently select **4-3-3, 4-4-2, 4-2-3-1 or 3-5-2** (plus the v6 mentality presets). Each has a genuine role-specific attacking/defending shape, unique formation slots, contextual support, marking, press and run selection. Formation orders or outfield role swaps update the planned targets immediately and filter physical movement using the existing acceleration/yaw limits. They do not change the current score, clock, player positions or pending kick. The goalkeeper slot stays protected.
+- Role assignments are separate from logical player identity and visual slots. Position fit is based on the player's original test position and current assigned role; unfamiliar roles moderately reduce the effective technical/decision/defensive ratings, not the original ratings or condition. Shape changes persist through goals and restarts. The manager's mean CB line uses the current actual two or three centre backs.
+- Seven distinct synthetic substitutes per side (GK, CB, FB, DM, CM, winger, striker); up to five substitutions per side. Orders reserve both outgoing slot/identity and incoming reserve, can be cancelled, reject stale identities, duplicate reservations, wrong-team and incompatible keeper changes. The bench cannot re-enter after use. No mid-action replacement: queued orders are applied only on a simulation tick at goal-to-kickoff or a genuine out-of-play boundary restart. A substitution during a boundary restart holds the stationary ball for a short 1.6-second stoppage.
+- A substitute starts at full condition with original bench ratings and a fresh individual record; outgoing condition, movement and stats are archived under the original identity. Team stats/score remain unchanged. The same 22 renderer slots are reused; the swap happens at a stopped-play cut (not a simulated walk to/from the touchline), with a separately timed HOME/AWAY substitution overlay. Goal/event labels preserve the identity at the time of the event. Existing goal/kickoff cuts place players into the currently selected formation with non-overlapping start positions.
+- Formation board, bench selection with position fit, condition, queue/cancel, position exchange, remaining quota and archived player records are integrated in the test screen. The worker sends static lineup/identity data only on revision, rather than every 20 Hz physics snapshot. No additional meshes, GLBs, animation mixers or renderer AI. Explicit reset restores original lineups, bench and 4-3-3.
+
+### V8 validation
+
+Four paired branches from the identical 12-second live match state produced distinct physical trajectories 8 seconds after a formation order. The order itself did not move any player or alter time, ball action or team statistics. Position swaps also preserve the immediate physical state; the new role's fit enters on the next physics tick.
+
+Four 900-second checks (all formations) plus a changing-formation match were run. The changing-formation drill issued eight formation orders and made five substitutions per side, retaining a unique 22-player active group and ten archived identities. It produced 181 passes, 29 shots and a 2:2 score; maximum event gap 8.2 s and minimum sampled separation 0.866 m. The fixture checks individual-plus-archived totals against team totals, valid bounds/acceleration, queue/cancel, stale identity and team validation, goalkeeper replacement, goal attribution, real boundary hold, kickoff and reset. A 4-2-3-1 kickoff overlap discovered during testing was fixed by separating the attacking midfielder's restart position from the striker. Results are deterministic drill statistics, not production match balance.
+
+The desktop and mobile Chromium UI integration test demonstrates independently changing formations, a role swap, queue/cancel/requeue, a real goal/boundary stoppage, two substituted identities, incoming player profile and condition, archive, overlay, resume, later live formation change, legacy movement mode and fresh lineup reset. At low quality both retained one GLB load and about 31,550 triangles / 38 draw calls. The original v1–v7 tests also continue to pass. An isolated software-rendered desktop A/B (1366×768, low quality, pitch visible) measured V7 at 17.0 / 14.4 FPS and V8 at 18.4 / 18.4 FPS over 4.5-second samples with the same geometry budget. The interactive post-substitution browser samples were more variable (desktop 4.2 FPS, emulated mobile 22.9 FPS); real GPU performance and sustained frame rate remain unverified.
+
+Limitations: the browser path is still a test match with synthetic profiles, not the career squad, league schedule or production match result engine. Five substitutions are an explicit test rule, not full competition-specific rules (substitution windows, extra time, halftime or red-card adjustments). No animated touchline walk, physical device GPU benchmark or deployment verification is implied.
+
+## Individual abilities and fatigue (v7 carried forward)
 
 - The browser's ball-play mode enables 22 distinct synthetic profiles with nine ratings (1–99): pace, acceleration, passing, control, finishing, defending, decisions, stamina and goalkeeping. They are role-specific **test players**, not yet connected to the career roster.
 - Pace and acceleration scale the existing movement caps. Running consumes continuous condition according to actual speed and exertion; endurance mitigates drain, walking/standing can recover a small amount. Fatigue progressively reduces movement, technical input ratings and reaction ability. Acceleration, braking and yaw remain bounded, and gait playback still follows actual speed. No new animation rig, player GLB or per-frame AI.
 - Decision rating influences kick timing, pass-lane selection and support-run/press assignment. Passing and finishing introduce deterministic skill-dependent spatial error at the **actual animated kick contact**, rather than overriding final outcomes. Real interception, goal-frame and goalkeeper collision still decide the result. Control affects capture and trap delay. Defensive rating and opponent control influence contact reach and a seeded controlled-steal attempt with a cooldown. Keeper rating affects anticipation and swept save reach.
 - Worker condition and cumulative individual statistics persist through goal/kickoff cuts and live manager orders; a fresh match resets them. The HUD shows each team's mean condition and selectable ratings, current speed, cumulative actual movement, passes, shots, steals and saves for every test player. Individual action counters reconcile with team totals. Fixes v6 team-pass HUD refresh during live events.
-- The legacy engine fixtures still call `createBallDrill()` without attributes to reproduce the v6 benchmark; the browser and worker call `createBallDrill({abilities:true})`. The optional `profiles` array accepts 22 normalized rating objects for controlled experiments.
+- The legacy engine fixtures still call `createBallDrill()` without attributes to reproduce the v6 benchmark; v7 test fixtures call `createBallDrill({abilities:true})`, while the v8 browser and worker use `createBallDrill({abilities:true,lineups:true})`. The optional `profiles` array accepts 22 normalized rating objects for controlled experiments.
 
 ### Controlled v7 tests
 
@@ -95,6 +113,7 @@ node game/3d-test/ball-motion.test.mjs
 node game/3d-test/tactics.test.mjs
 node game/3d-test/manager-tactics.test.mjs
 node game/3d-test/player-abilities.test.mjs
+node game/3d-test/lineup.test.mjs
 node game/3d-test/shot-physics.test.mjs
 node game/3d-test/render-policy.test.mjs
 node game/3d-test/assets.test.mjs
@@ -118,6 +137,7 @@ node game/3d-test/tools/ball-browser-test.cjs
 node game/3d-test/tools/shot-browser-test.cjs
 node game/3d-test/tools/tactics-browser-test.cjs
 node game/3d-test/tools/manager-browser-test.cjs
+node game/3d-test/tools/lineup-browser-test.cjs
 ```
 
 Optional `FORZA_TEST_URL`, `FORZA_CHROMIUM`, `FORZA_SOFTWARE=1`, `FORZA_SCREENSHOTS=1`. The shot browser test checks desktop/mobile viewports, actual shots, keeper action sampling, score and goal overlay, kickoff, mode changes, pause/resume, reset, one GLB request and overflow. The v5 tactics browser test checks real ball steals/transition HUD, 22-player load, wide rendering budget, tracking LOD, pause/resume, mode changes/reset, one GLB load and desktop/mobile layout. Software-rendered Chromium readings are not physical device GPU performance guarantees.

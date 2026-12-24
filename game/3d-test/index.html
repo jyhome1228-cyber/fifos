@@ -19,6 +19,7 @@
     <div class="stage-status" id="status" role="status"><i></i><span>모델 불러오는 중</span></div>
     <div id="loading" class="loading"><span class="spinner"></span><strong>3D 경기장 준비 중</strong><small>선수 모델과 경기장 로딩</small></div>
     <div id="goal-celebration" class="goal-celebration" hidden><span id="goal-team">HOME</span><strong>GOAL</strong><span id="goal-scorer"></span></div>
+    <div id="sub-overlay" class="sub-overlay" role="status" hidden><strong>선수 교체</strong><div id="sub-overlay-items"></div></div>
     <div class="drill-label" id="play-event">볼 플레이 · 4-3-3</div>
   </section>
   <section class="controls" aria-label="테스트 설정">
@@ -45,9 +46,10 @@
       <div class="manager-live"><span id="manager-shape-1">수비 라인 — · 폭 —</span><span id="manager-ack-1" class="manager-ack" role="status">균형형</span></div>
     </div>
   </section>
+  <section id="lineup-controls" class="lineup-controls" aria-label="포메이션 및 선수 교체" hidden></section>
   <section class="tactical-hud" id="tactical-hud" aria-label="실시간 전술">
-    <div class="tactical-team"><span class="kit home-kit"></span><strong>HOME <small>4-3-3</small></strong><span class="tactical-phase" id="phase-0">빌드업</span><span class="tactical-intent" id="intent-0">포메이션 유지</span></div>
-    <div class="tactical-team"><span class="kit away-kit"></span><strong>AWAY <small>4-3-3</small></strong><span class="tactical-phase" id="phase-1">수비 블록</span><span class="tactical-intent" id="intent-1">포메이션 유지</span></div>
+    <div class="tactical-team"><span class="kit home-kit"></span><strong>HOME <small id="live-formation-0">4-3-3</small></strong><span class="tactical-phase" id="phase-0">빌드업</span><span class="tactical-intent" id="intent-0">포메이션 유지</span></div>
+    <div class="tactical-team"><span class="kit away-kit"></span><strong>AWAY <small id="live-formation-1">4-3-3</small></strong><span class="tactical-phase" id="phase-1">수비 블록</span><span class="tactical-intent" id="intent-1">포메이션 유지</span></div>
     <div class="tactical-steals"><span>볼 탈취</span><strong id="steals">0 : 0</strong></div>
   </section>
   <section id="ball-stats" class="ball-stats" aria-label="실시간 볼 플레이">
@@ -82,7 +84,7 @@
     <div><span>렌더 품질</span><strong id="profile">—</strong></div>
     <div><span>시뮬레이션</span><strong id="ticks">—</strong></div>
   </section>
-  <p class="note">4-3-3 실시간 전술 테스트 · 경기 중 양 팀의 전술을 바꿀 수 있습니다. 수비 라인 거리는 자기 골라인 기준 실제 센터백 평균 위치입니다. 개별 능력치와 체력은 22명의 테스트 선수 기준입니다. 이동 모드에서 LOD 비교가 가능하며 정식 경기 결과에는 반영하지 않습니다.</p>
+  <p class="note">실시간 전술 테스트 · 양 팀의 포메이션과 포지션을 변경할 수 있으며 교체는 득점 후 재개 또는 아웃 오브 플레이에서 적용됩니다. 수비 라인 거리는 자기 골라인 기준 실제 센터백 평균 위치입니다. 개별 능력치와 체력은 22명의 테스트 선수 기준입니다. 이동 모드에서 LOD 비교가 가능하며 정식 경기 결과에는 반영하지 않습니다.</p>
 </main>
 <script type="module" src="./main.mjs"></script>
 </body>

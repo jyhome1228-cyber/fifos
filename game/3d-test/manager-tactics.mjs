@@ -1,3 +1,4 @@
+import {roleType} from './lineup.mjs';
 // Original live manager instructions for the FORZA ELEVEN 4-3-3 drill.
 // Presets describe tactical intent, never directly rewrite player positions or match outcomes.
 export const TACTIC_PRESETS=Object.freeze({
@@ -50,7 +51,8 @@ export function managerSnapshot(s){
   shape:[0,1].map(t=>{
     const start=t*11,sg=t===0?1:-1;
     const zs=s.players.slice(start+1,start+11).map(p=>p.z);
-    const line=(s.players[start+2].x+s.players[start+3].x)*.5*sg+52.5;
+    const centerbacks=s.players.slice(start,start+11).filter((p,j)=>roleType(s,start+j)==='centerback');
+    const line=centerbacks.reduce((sum,p)=>sum+p.x,0)/centerbacks.length*sg+52.5;
     const press=s.tactics?.press?.[t]??-1;
     return {line:meters(line),width:meters(Math.max(...zs)-Math.min(...zs)),pressSpeed:press<0?0:meters(s.players[press].speed),advanced:s.players.slice(start+1,start+11).filter(p=>sg*p.x>0).length};
   })};

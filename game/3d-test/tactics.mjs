@@ -4,17 +4,17 @@
 import {clamp,angleDelta,PLAYERS} from './motion.mjs';
 import {effective,speedFactor} from './player-abilities.mjs';
 import {presetFor} from './manager-tactics.mjs';
+import {roleFor,roleType,isDefaultShape,isBackType,ROLE_INFO} from './lineup.mjs';
 export const ROLES=['GK','LB','LCB','RCB','RB','LCM','DM','RCM','LW','ST','RW'];
 export const teamOf=i=>i<0?-1:i<11?0:1,dir=t=>t===0?1:-1;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const mix=(a,b,k)=>a+(b-a)*k;
 const along=(p,t)=>dir(t)*p.x;
 const channel=(p,t)=>dir(t)*p.z;
-const roleType=i=>[ 'keeper','fullback','centerback','centerback','fullback','midfield','anchor','midfield','wing','striker','wing'][i%11];
 const pos=(u,v,t,speedCap,purpose='shape')=>({x:dir(t)*clamp(u,-49.8,49.8),z:dir(t)*clamp(v,-30,30),speedCap,purpose,space:2.35});
 const ballTeam=b=>b.owner>=0?teamOf(b.owner):b.mode==='pass'||b.mode==='shot'?teamOf(b.passFrom):-1;
 export function createTactics(s){
- return {lastTick:-Infinity,lastTeam:ballTeam(s.ball),transitionAt:-100,previousTeam:-1,phase:['build','defend'],press:[-1,-1],cover:[-1,-1],coverUntil:[0,0],marks:Array(PLAYERS).fill(-1),pressUntil:[0,0],runs:[-1,-1],runUntil:[0,0],nextRunAt:[0,0],presets:[presetFor(s,0).id,presetFor(s,1).id],shape:[],targets:[],replans:0,changes:0,transitions:[0,0],pressTime:[0,0],runTime:[0,0]};
+ return {lastTick:-Infinity,lastTeam:ballTeam(s.ball),transitionAt:-100,previousTeam:-1,phase:['build','defend'],press:[-1,-1],cover:[-1,-1],coverUntil:[0,0],marks:Array(PLAYERS).fill(-1),pressUntil:[0,0],runs:[-1,-1],runUntil:[0,0],nextRunAt:[0,0],presets:[presetFor(s,0).id,presetFor(s,1).id],formationRevisions:[...(s.lineup?.revisions??[0,0])],shape:[],targets:[],replans:0,changes:0,transitions:[0,0],pressTime:[0,0],runTime:[0,0]};
 }
 function phaseFor(t,ownerTeam,ballU,elapsed,transition,b,preset){
  if(b.mode==='goal'||b.mode==='restart')return 'restart';
@@ -29,7 +29,7 @@ function nextPress(s,t,old,until,ball,preset){
  const bx=ball.x+clamp(ball.vx*.20,-3,3),bz=ball.z+clamp(ball.vz*.20,-3,3),u=dir(t)*bx;
  let best=-1,bestCost=Infinity,oldCost=Infinity;
  for(let i=t*11+1;i<t*11+11;i++){
-   const p=s.players[i],r=roleType(i),distance=Math.hypot(p.x-bx,p.z-bz);
+   const p=s.players[i],r=roleType(s,i),distance=Math.hypot(p.x-bx,p.z-bz);
    if(ball.mode!=='loose'&&distance>(u<-17?preset.deepPressRange:preset.pressRange))continue;
    // Keep centre backs protecting depth unless the ball threatens their third.
    const penalty=r==='centerback'?(u>-17?9.5:1.5):r==='fullback'&&u>3?4:r==='anchor'&&u>11?4.5:r==='striker'&&u<-22?7:0;
@@ -48,20 +48,20 @@ function chooseCover(s,t,press,ball,preset){
  if(press<0)return -1;
  const u=along(ball,t),v=channel(ball,t),target={x:dir(t)*(u-(preset.id==='balanced'?6.3:preset.coverDepth)),z:dir(t)*(v*.65)};
  let pick=-1,best=Infinity;
- for(let i=t*11+1;i<t*11+8;i++){
-   if(i===press)continue;
-   const p=s.players[i],r=roleType(i),score=dist(p,target)+(r==='centerback'&&u>-22?8:r==='anchor'?-3:0);
+ for(let i=t*11+1;i<t*11+11;i++){
+   if(i===press||(isDefaultShape(s,t)?i>=t*11+8:['striker','wing','attackingMid'].includes(roleType(s,i))))continue;
+   const p=s.players[i],r=roleType(s,i),score=dist(p,target)+(r==='centerback'&&u>-22?8:r==='anchor'?-3:0);
    if(score<best){best=score;pick=i;}
  }
  return pick;
 }
 function attackLine(s,t){
- const rival=(1-t)*11;const depth=s.players.slice(rival+1,rival+5).map(p=>along(p,t)).sort((a,b)=>b-a);
+ const rival=(1-t)*11;const depth=s.players.slice(rival+1,rival+11).filter((p,j)=>isBackType(roleType(s,rival+1+j))).map(p=>along(p,t)).sort((a,b)=>b-a);
  // Conservative depth cue; not offside adjudication. The ball can be ahead of the line.
  return clamp(depth[0]-1.2,11,46);
 }
 function attacking(s,i,u,v,line,phase,preset){
- const t=teamOf(i),r=i%11,lane=[0,-1,-1,1,1,-1,0,1,-1,0,1][r];
+ const t=teamOf(i),r=ROLES.indexOf(roleFor(s,i)),lane=[0,-1,-1,1,1,-1,0,1,-1,0,1][r];
  const ballSide=Math.abs(v)<3?1:Math.sign(v),near=lane===ballSide,front=phase==='counter'?4:0;
  const cb=clamp(u-32,-40,10),anchor=clamp(u-13,-30,24),attack=clamp(Math.max(u+9+front,9),8,Math.max(u+3,line));
  switch(r){
@@ -79,7 +79,7 @@ function attacking(s,i,u,v,line,phase,preset){
  }
 }
 function defending(s,i,u,v,phase){
- const t=teamOf(i),r=i%11,lane=[0,-1,-1,1,1,-1,0,1,-1,0,1][r],shift=clamp(v*.38,-11,11);
+ const t=teamOf(i),r=ROLES.indexOf(roleFor(s,i)),lane=[0,-1,-1,1,1,-1,0,1,-1,0,1][r],shift=clamp(v*.38,-11,11);
  const line=clamp(u-16,-44,-8),middle=line+10,high=phase==='counterpress'?4:0;
  // Compact ball-side block with a back line, a screening midfielder and a higher outlet.
  switch(r){
@@ -92,9 +92,37 @@ function defending(s,i,u,v,phase){
   case 9:return pos(clamp(middle+21+high,-18,24),shift*.6,t,4.7,'outlet');
  }
 }
-function applyPresetShape(g,i,t,u,line,attackingTeam,preset){
+// Contextual line positions for the additional formations, not just a label switch.
+// Two holding mids in 4-2-3-1 and three centerbacks in 3-5-2 retain their own channels.
+function alternateShape(s,i,u,v,line,phase,preset,hasBall){
+ const t=teamOf(i),role=roleFor(s,i),{type,lane}=ROLE_INFO[role],near=lane===(Math.abs(v)<3?1:Math.sign(v)),front=phase==='counter'?4:0,shift=clamp(v*.34,-9,9);
+ const back=clamp(u-16,-44,-8),mid=back+11,high=phase==='counterpress'?4:0;
+ if(type==='keeper')return hasBall?pos(clamp(u*.05-48,-50,-44),clamp(v*.10,-2.6,2.6),t,2.3,'keeper'):pos(-49+clamp((-u-10)/18,0,2),clamp(v*.16,-2.8,2.8),t,2.3,'keeper');
+ if(!hasBall){
+   if(type==='centerback')return pos(back,lane*(s.lineup.formations[t]==='3-5-2'?11:7.5)+shift*.6,t,5,'back-line');
+   if(type==='fullback'||type==='wingback')return pos(back+1.5,lane*(type==='wingback'?24:17)+shift*.65,t,5.2,'back-line');
+   if(type==='anchor')return pos(back+6.5,lane*9+shift*.78,t,5,'screen');
+   if(type==='midfield')return pos(mid+high,lane*10+shift,t,5.1,'screen');
+   if(type==='wideMid'||type==='wing')return pos(mid+high+3,lane*20+shift*.65,t,5.2,'track');
+   if(type==='attackingMid')return pos(mid+11+high,shift*.55,t,5.1,'screen');
+   return pos(clamp(mid+21+high,-19,24),lane*9+shift*.5,t,4.9,'outlet');
+ }
+ const cb=clamp(u-32,-40,10),attack=clamp(Math.max(u+9+front,9),8,Math.max(u+3,line));
+ if(type==='centerback')return pos(cb,lane*(s.lineup.formations[t]==='3-5-2'?13:9)+shift*.4,t,4.1,'rest-defense');
+ if(type==='fullback'||type==='wingback'){
+   const wb=type==='wingback',over=preset.overlap&&near&&u>-14&&u<34;
+   return pos(over?clamp(u+(wb?8:4)+front,-18,38):clamp(u-(wb?7:15),-35,18),lane*(over||wb?27:16)+clamp(v*.10,-2,2),t,over?5.8:4.6,over?'overlap':wb?'width':'rest-defense');
+ }
+ if(type==='anchor')return pos(clamp(u-14,-31,21),lane*10+clamp(v*.24,-7,7),t,4.5,'anchor');
+ if(type==='midfield')return pos(clamp(u+(near?-3:4)+front,-23,32),lane*12+clamp(v*.29,-7,7),t,5,'support');
+ if(type==='attackingMid')return pos(clamp(u+7+front,-10,Math.max(u+2,line-2)),clamp(v*.23,-10,10),t,5.7,'support');
+ if(type==='wideMid')return pos(clamp(u+3+front,-19,Math.max(u+1,line-1)),lane*24+clamp(v*.07,-2,2),t,5.5,'width');
+ if(type==='wing')return pos(s.lineup.formations[t]==='4-2-3-1'?clamp(u+7+front,-10,Math.max(u+2,line-2)):clamp(attack+(near?0:3),8,46),lane*(u>25&&!near?13:24)+clamp(v*.07,-2,2),t,5.6,u>25&&!near?'far-post':'width');
+ return pos(clamp(Math.max(u+12+front,attack+3),11,Math.max(u+3,line+1)),lane*10+clamp(v*.18,-5,5),t,5.9,'depth');
+}
+function applyPresetShape(s,g,i,t,u,line,attackingTeam,preset){
  if(preset.id==='balanced'||i%11===0)return g;
- const r=i%11,role=roleType(i),sg=dir(t);
+ const r=i%11,role=roleType(s,i),sg=dir(t);
  let depth=attackingTeam?preset.attackDepth:preset.backDepth;
  if(attackingTeam){
    // Rest defense remains behind the attack even in aggressive mentality.
@@ -103,20 +131,21 @@ function applyPresetShape(g,i,t,u,line,attackingTeam,preset){
  }else depth*=role==='centerback'||role==='fullback'?1:role==='anchor'?.92:role==='midfield'?.75:.55;
  const width=attackingTeam?preset.attackWidth:preset.defenseWidth;
  let x=along(g,t)+depth;
- if(attackingTeam&&r>=8)x=Math.min(x,Math.max(u+3,line+1));
- if(!attackingTeam&&r<=4)x=clamp(x,-46.5,preset.id==='attacking'?0:-8);
+ if(attackingTeam&&(isDefaultShape(s,t)?r>=8:['wing','striker','attackingMid','wideMid'].includes(role)))x=Math.min(x,Math.max(u+3,line+1));
+ if(!attackingTeam&&(isDefaultShape(s,t)?r<=4:isBackType(role)))x=clamp(x,-46.5,preset.id==='attacking'?0:-8);
  const speed=g.speedCap+(preset.id==='attacking'?.25:-.30);
  return {...g,x:sg*clamp(x,-49.8,49.8),z:sg*clamp(channel(g,t)*width,-30,30),speedCap:clamp(speed,2.8,6.4)};
 }
 function markThreats(s,t,u,v,desired,press,cover,marks){
  const used=new Set();
- for(const r of [2,3,1,4]){
+ const defenders=isDefaultShape(s,t)?[2,3,1,4]:[...Array(11).keys()].filter(r=>isBackType(roleType(s,t*11+r))).sort((a,b)=>Number(roleType(s,t*11+b)==='centerback')-Number(roleType(s,t*11+a)==='centerback'));
+ for(const r of defenders){
    const i=t*11+r,g=desired[i],prior=marks[i];marks[i]=-1;
    if(i===press||i===cover||u>-11)continue;
    const gu=along(g,t),gv=channel(g,t),rival=(1-t)*11;
    let best=-1,bestScore=Infinity;
-   for(let j=rival+5;j<rival+11;j++){
-     if(j===s.ball.owner||used.has(j))continue;
+   for(let j=rival+1;j<rival+11;j++){
+     if((isDefaultShape(s,1-t)?j<rival+5:isBackType(roleType(s,j)))||j===s.ball.owner||used.has(j))continue;
      const q=s.players[j],qu=along(q,t),qv=channel(q,t);
      if(qu>gu+10||qu<gu-10||Math.abs(qv-gv)>13)continue;
      const score=Math.abs(qv-gv)*1.22+Math.abs(qu-gu)*.55+(j===prior?-3.2:0);
@@ -134,13 +163,14 @@ function chooseRunner(s,t,targets,line,preset){
  if(owner<0||teamOf(owner)!==t)return -1;
  const u=along(b,t);if(u<preset.runMin||u>preset.runMax)return -1;
  let index=-1,best=-Infinity;
- for(const r of [1,4,5,7,8,9,10]){
-   const i=t*11+r;if(i===owner||(preset.id==='defensive'&&r<8))continue;
+ const candidates=isDefaultShape(s,t)?[1,4,5,7,8,9,10]:[...Array(11).keys()].filter(r=>!['keeper','centerback','anchor'].includes(roleType(s,t*11+r)));
+ for(const r of candidates){
+   const i=t*11+r,type=roleType(s,i);if(i===owner||(preset.id==='defensive'&&(isDefaultShape(s,t)?r<8:!['wing','striker'].includes(type))))continue;
    const g=targets[i],p=s.players[i],du=along(g,t)-u;
    if(du<2||du>26)continue;
    let open=10;
    for(let j=(1-t)*11+1;j<(2-t)*11;j++)open=Math.min(open,dist(s.players[j],g));
-   const score=open*.82+Math.min(du,16)*.25-dist(p,g)*.18+(r===9?1.4:r>=8?.9:0)+(p.profile?(effective(p,'decisions')-78)*.045+(speedFactor(p)-1)*3:0);
+   const score=open*.82+Math.min(du,16)*.25-dist(p,g)*.18+(isDefaultShape(s,t)?(r===9?1.4:r>=8?.9:0):(type==='striker'?1.4:type==='wing'?.9:0))+(p.profile?(effective(p,'decisions')-78)*.045+(speedFactor(p)-1)*3:0);
    if(score>best){best=score;index=i;}
  }
  return best<1.6?-1:index;
@@ -153,10 +183,11 @@ export function updateTactics(s,dt=.05,force=false){
    a.lastTeam=ownerTeam;a.pressUntil=[0,0];a.runUntil=[0,0];a.nextRunAt=[0,0];a.runs=[-1,-1];
  }
  const presets=[presetFor(s,0),presetFor(s,1)];
- const orders=presets.map((p,t)=>p.id!==a.presets[t]);
+ const orderRevisions=s.lineup?.revisions??[0,0];
+ const orders=presets.map((p,t)=>p.id!==a.presets[t]||orderRevisions[t]!==a.formationRevisions[t]);
  const orderChanged=orders.some(Boolean);
  for(let t=0;t<2;t++)if(orders[t]){
-   a.presets[t]=presets[t].id;a.pressUntil[t]=0;a.coverUntil[t]=0;a.runUntil[t]=0;a.nextRunAt[t]=0;a.runs[t]=-1;a.press[t]=-1;a.cover[t]=-1;
+   a.presets[t]=presets[t].id;a.formationRevisions[t]=orderRevisions[t];a.pressUntil[t]=0;a.coverUntil[t]=0;a.runUntil[t]=0;a.nextRunAt[t]=0;a.runs[t]=-1;a.press[t]=-1;a.cover[t]=-1;
  }
  const elapsed=s.time-a.transitionAt,transition=a.previousTeam>=0;
  if(force||orderChanged||teamChange||s.tick-a.lastTick>=4||!a.shape.length){
@@ -166,7 +197,10 @@ export function updateTactics(s,dt=.05,force=false){
      const preset=presets[t],u=along(b,t),v=channel(b,t),phase=phaseFor(t,ownerTeam,u,elapsed,transition,b,preset),line=attackLine(s,t);
      a.phase[t]=phase;
      const attackingTeam=ownerTeam===t||(b.mode==='restart'&&teamOf(s.restart?.player??-1)===t);
-     for(let i=t*11;i<t*11+11;i++){const base=attackingTeam?attacking(s,i,u,v,line,phase,preset):defending(s,i,u,v,phase);desired[i]=applyPresetShape(base,i,t,u,line,attackingTeam,preset);}
+     for(let i=t*11;i<t*11+11;i++){
+       const base=(s.lineup?.formations[t]??'4-3-3')==='4-3-3'?(attackingTeam?attacking(s,i,u,v,line,phase,preset):defending(s,i,u,v,phase)):alternateShape(s,i,u,v,line,phase,preset,attackingTeam);
+       desired[i]=applyPresetShape(s,base,i,t,u,line,attackingTeam,preset);if(orders[t]||!isBackType(roleType(s,i)))a.marks[i]=-1;
+     }
      const pressable=b.mode!=='goal'&&b.mode!=='restart'&&ownerTeam!==t&&(b.mode!=='shot');
      const next=pressable?nextPress(s,t,a.press[t],a.pressUntil[t],b,preset):-1;
      if(next!==a.press[t]){a.press[t]=next;a.pressUntil[t]=s.time+preset.pressHold;a.changes++;}
@@ -188,7 +222,7 @@ export function updateTactics(s,dt=.05,force=false){
        a.runs[t]=runner;a.runUntil[t]=s.time+preset.runDuration;
      }
      if(runner>=0){
-       const g=desired[runner],role=roleType(runner);
+       const g=desired[runner],role=roleType(s,runner);
        const lead=clamp(along(g,t)+(phase==='counter'?preset.counterLead:preset.runLead),-25,Math.max(u+2,line+1));
        desired[runner]=pos(lead,channel(g,t)+(role==='wing'?Math.sign(channel(g,t))*1.2:0),t,preset.runSpeed,'run');
      }
@@ -206,7 +240,7 @@ export function updateTactics(s,dt=.05,force=false){
 }
 export function tacticsSnapshot(s){
  const a=s.tactics;
- return {roles:ROLES,phase:[...a.phase],press:[...a.press],cover:[...a.cover],runs:[...a.runs],marks:[...a.marks],intentions:a.shape.map(g=>g.purpose),presets:[...a.presets],replans:a.replans,changes:a.changes,transitions:[...a.transitions]};
+ return {roles:s.lineup?s.lineup.roles.flat():ROLES,phase:[...a.phase],press:[...a.press],cover:[...a.cover],runs:[...a.runs],marks:[...a.marks],intentions:a.shape.map(g=>g.purpose),presets:[...a.presets],replans:a.replans,changes:a.changes,transitions:[...a.transitions]};
 }
 // Select an actual open dribble channel, not a time-driven zigzag.
 // Hold lane briefly unless its score deteriorates to avoid indecisive steering.
