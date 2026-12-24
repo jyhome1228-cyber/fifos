@@ -6,7 +6,7 @@ const listeners=new Map(),node={innerHTML:"",dataset:{},style:{setProperty(){}},
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 let timerCount=0;const timers=new Map();
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/game/game.js"}},window:null,setTimeout(fn){timers.set(++timerCount,fn);return timerCount},clearTimeout(id){timers.delete(id)},scrollTo(){}});ctx.window=ctx;
-for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
  window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,side:()=>prematchSide,form:(id)=>prematchForm(liveSession,id),render:()=>render()};
@@ -20,7 +20,7 @@ click("simulate");
 assert.equal(ctx.__pm.state().page,"prematch");assert.equal(ctx.__pm.stage(),0);
 const session=ctx.__pm.session(),f=session.fixture;
 assert.equal(session.paused,true);assert.equal(session.minute,0);assert.equal(timerCount,startingTimers);
-assert.match(node.innerHTML,/경기 프리뷰/);assert.match(node.innerHTML,/1라운드/);assert.match(node.innerHTML,/HOME · 홈/);assert.match(node.innerHTML,/AWAY · 원정/);assert.match(node.innerHTML,/이번 시즌 첫 맞대결/);assert.match(node.innerHTML,/아직 완료된 경기가 없습니다/);assert.doesNotMatch(node.innerHTML,/broadcast-pitch/);
+assert.match(node.innerHTML,/경기 프리뷰/);assert.match(node.innerHTML,/match-scenes\/kickoff-ball.webp/);assert.match(node.innerHTML,/1라운드/);assert.match(node.innerHTML,/HOME · 홈/);assert.match(node.innerHTML,/AWAY · 원정/);assert.match(node.innerHTML,/이번 시즌 첫 맞대결/);assert.match(node.innerHTML,/아직 완료된 경기가 없습니다/);assert.doesNotMatch(node.innerHTML,/broadcast-pitch/);
 assert.equal(mem.value,saved);
 click("prematch-kickoff");assert.equal(ctx.__pm.state().page,"prematch");assert.equal(timerCount,startingTimers);
 click("prematch-next");
@@ -43,7 +43,7 @@ assert.equal(ctx.__pm.session(),session);assert.equal(session.minute,0);assert.e
 click("prematch-back");assert.equal(ctx.__pm.stage(),1);click("prematch-next");assert.equal(ctx.__pm.stage(),2);
 click("prematch-cancel");assert.equal(ctx.__pm.state().page,"dashboard");assert.equal(ctx.__pm.session(),null);assert.equal(mem.value,saved);assert.equal(timerCount,startingTimers);
 click("simulate");click("prematch-next");click("prematch-next");const started=ctx.__pm.session();click("prematch-kickoff");
-assert.equal(ctx.__pm.state().page,"prematch");assert.equal(started.paused,true);assert.equal(started.minute,0);assert.equal(mem.value,saved);assert.match(node.innerHTML,/KICK OFF/);
+assert.equal(ctx.__pm.state().page,"prematch");assert.equal(started.paused,true);assert.equal(started.minute,0);assert.equal(mem.value,saved);assert.match(node.innerHTML,/KICK OFF/);assert.match(node.innerHTML,/match-scenes\/player-tunnel.webp/);
 const curtain=timers.get(timerCount);assert.equal(typeof curtain,"function");click("prematch-kickoff");assert.equal(timers.get(timerCount),curtain);click("prematch-start-now");curtain();
 assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session(),started);assert.equal(started.paused,false);assert.equal(started.minute,0);assert.ok(timerCount>startingTimers);assert.match(node.innerHTML,/id="broadcast-pitch"/);assert.match(node.innerHTML,/배정 심판 보기/);
 const frame=ctx.FIFOSPitch.kickoffFrame(started);
