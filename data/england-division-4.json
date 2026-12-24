@@ -3872,11 +3872,13 @@
         "primaryColor": "#F4F4F4",
         "secondaryColor": "#233C57",
         "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "status": "PLANNED",
+        "outfieldDesign": "Warm white body and sleeves, midnight navy V-neck, shoulder piping and narrow vertical chest insert; no sponsor, club crest, number or text",
+        "goalkeeperDesign": "Vibrant orange body with navy shoulder panels, collar and gloves"
       },
       "crestPlan": {
         "motifKo": "비둘기와 백악 절벽",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
       "players": [],
       "startingXI": [],
@@ -3884,7 +3886,7 @@
       "strengthPlan": {
         "status": "PENDING_ROSTER"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "CREST_COMPLETE_PORTRAITS_PREPARING",
       "rivalries": [
         {
           "rivalryId": "ENG4-RIV-ENG4-D-ENG4-K",
@@ -3896,7 +3898,18 @@
           "opponentTeamId": "ENG2-T",
           "priority": "SECONDARY"
         }
-      ]
+      ],
+      "crest": {
+        "shape": "CHAMFERED_SHIELD",
+        "motif": "Soaring dove above the White Cliffs of Dover",
+        "motifKo": "비둘기와 백악 절벽",
+        "primaryColor": "#233C57",
+        "primaryPath": "public/assets/crests/ENG4-D.svg",
+        "reversePath": "public/assets/crests/ENG4-D-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      }
     },
     {
       "id": "ENG4-E",
