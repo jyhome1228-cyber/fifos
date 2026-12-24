@@ -15,13 +15,11 @@
 #game-app .result-fulltime>.ft-stage{grid-column:1/-1;min-width:0;display:grid}
 #game-app .result-fulltime .ft-stage .scoreboard{width:100%;max-width:850px;margin:auto;padding:10px 14px;gap:10px;min-height:156px;grid-template-columns:minmax(0,1fr) minmax(88px,auto) minmax(0,1fr);background:transparent}
 #game-app .result-fulltime .ft-stage .ft-photo{opacity:.22}
-#game-app .result-fulltime .ft-team{gap:5px;align-content:center}
+#game-app .result-fulltime .ft-team{gap:5px;align-self:start;align-content:start}
 #game-app .result-fulltime .ft-team-crest{width:55px;height:55px;background:transparent;padding:0;box-sizing:border-box;object-fit:contain}
 #game-app .result-fulltime .ft-team-crest.club-initial{color:#fff;font-weight:800;font-size:20px}
 #game-app .result-fulltime .ft-stage .scoreboard strong{font-size:clamp(13px,1.2vw,18px);line-height:1.2;overflow-wrap:anywhere}
 #game-app .result-fulltime .ft-side{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;font-size:11px;gap:3px}
-#game-app .result-fulltime .ft-side .match-side-badge{color:#233c52;background:#e7edf3;font-size:10px;font-weight:750}
-#game-app .result-fulltime .ft-side .match-side-badge.is-own{color:#17446a;background:#cfe9fd}
 #game-app .result-fulltime .score-center b{font-size:clamp(30px,3vw,48px);white-space:nowrap;font-variant-numeric:tabular-nums}
 #game-app .result-fulltime .score-center small{font-size:11px;line-height:1.3}
 #game-app .result-fulltime .score-center .ft-outcome{font-size:13px;padding:4px 10px}

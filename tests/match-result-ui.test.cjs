@@ -20,6 +20,10 @@ test("match summary keeps actual officials, MOM, home/away and reverse crests",(
  assert.match(html,/result-mom/);assert.match(html,/result-stat-team home/);assert.match(html,/result-stat-team away/);
  for(const side of ["home","away"]){const team=league.teams.find(t=>t.id===f[side]);assert.ok(html.includes(team.crest.reversePath));assert.ok(html.includes(team.nameKo));}
  assert.match(html,/경기 하이라이트/);
+ const header=html.slice(html.indexOf('<div class="ft-stage"'),html.indexOf('<article class="result-mom"'));
+ assert.doesNotMatch(header,/match-side-badge|내 구단|상대 구단/);
+ assert.match(header,/<span class="ft-side">홈<\/span>/);
+ assert.match(header,/<span class="ft-side">원정<\/span>/);
 });
 test("similar club colours stay distinct and zero-v-zero stats are neutral",()=>{
  const red={crest:{primaryColor:"#841C37"}},similar={crest:{primaryColor:"#901E29"}},blue={crest:{primaryColor:"#152A48"}};
