@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 531,
-      "portraitSheets": 59
+      "playersRegistered": 540,
+      "portraitSheets": 60
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -12460,7 +12460,7 @@
       "kitPlan": {
         "primaryColor": "#253B74",
         "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -13127,6 +13127,351 @@
             "sheetHeight": 1254
           },
           "nameKo": "오웨인 베번"
+        },
+        {
+          "id": "ENG2-L-19",
+          "name": "Vojtěch Hradílek",
+          "nameKo": "보이테흐 흐라딜레크",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 69,
+          "stats": {
+            "diving": 69,
+            "handling": 68,
+            "kicking": 65,
+            "reflexes": 72,
+            "positioning": 69
+          },
+          "nationality": "Czech Republic"
+        },
+        {
+          "id": "ENG2-L-20",
+          "name": "Cheikh Tidiane Bâ",
+          "nameKo": "셰이크 티디안 바",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 69,
+          "stats": {
+            "pace": 65,
+            "shooting": 40,
+            "passing": 59,
+            "dribbling": 56,
+            "defending": 74,
+            "physical": 76
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG2-L-21",
+          "name": "Alfie Wrenbury",
+          "nameKo": "앨피 렌버리",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 69,
+          "stats": {
+            "pace": 76,
+            "shooting": 50,
+            "passing": 67,
+            "dribbling": 69,
+            "defending": 69,
+            "physical": 67
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-L-22",
+          "name": "Nassim Aït Lahcen",
+          "nameKo": "나심 아이트 라센",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 69,
+          "stats": {
+            "pace": 74,
+            "shooting": 49,
+            "passing": 67,
+            "dribbling": 68,
+            "defending": 70,
+            "physical": 66
+          },
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG2-L-23",
+          "name": "Søren Damgaard Møller",
+          "nameKo": "쇠렌 담고르 묄러",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 70,
+          "stats": {
+            "pace": 63,
+            "shooting": 52,
+            "passing": 70,
+            "dribbling": 65,
+            "defending": 74,
+            "physical": 73
+          },
+          "nationality": "Denmark"
+        },
+        {
+          "id": "ENG2-L-24",
+          "name": "Eduardo Nascimento Vale",
+          "nameKo": "에두아르두 나시멘투 발리",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 70,
+          "stats": {
+            "pace": 70,
+            "shooting": 65,
+            "passing": 73,
+            "dribbling": 72,
+            "defending": 65,
+            "physical": 68
+          },
+          "nationality": "Brazil"
+        },
+        {
+          "id": "ENG2-L-25",
+          "name": "Jelle van Oosterhout",
+          "nameKo": "옐러 판 오스터하우트",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 72,
+          "stats": {
+            "pace": 74,
+            "shooting": 70,
+            "passing": 73,
+            "dribbling": 76,
+            "defending": 39,
+            "physical": 56
+          },
+          "nationality": "Netherlands"
+        },
+        {
+          "id": "ENG2-L-26",
+          "name": "Chinedu Obiora",
+          "nameKo": "치네두 오비오라",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 73,
+          "stats": {
+            "pace": 77,
+            "shooting": 76,
+            "passing": 57,
+            "dribbling": 72,
+            "defending": 34,
+            "physical": 74
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG2-L-27",
+          "name": "Théo Montclar",
+          "nameKo": "테오 몽클라르",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/L-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 72,
+          "stats": {
+            "pace": 79,
+            "shooting": 70,
+            "passing": 67,
+            "dribbling": 75,
+            "defending": 38,
+            "physical": 60
+          },
+          "nationality": "France"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -13152,9 +13497,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 72.9,
+        "rating": 73,
         "startingXI": 73.8,
-        "bench": 69.1,
+        "bench": 69.8,
         "attack": 75.3,
         "midfield": 73.7,
         "defence": 72.8,
@@ -13175,6 +13520,13 @@
           "height": 1254,
           "bytes": 344304,
           "sha256": "ad3c9116e9454d2e8f8bc43df1e2a2b4af088ca9cf99462110cb6556f7225481"
+        },
+        {
+          "path": "public/assets/players/eng2/L-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 274038,
+          "sha256": "5204bb027cd374b1a506c121ddb52e4d1b52a614395a98fc03d68805b76544fd"
         }
       ],
       "crest": {
