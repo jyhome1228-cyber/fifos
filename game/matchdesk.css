@@ -129,3 +129,23 @@
  #game-app .hub-readiness .hub-facts dd{font-size:15px}
  #game-app .hub-readiness .hub-condition{column-gap:7px}
 }
+
+#game-app .hub-greeting .hub-my-rank{
+ display:grid;grid-template-columns:auto auto;align-items:center;justify-items:start;gap:3px 14px;
+ flex:none;background:linear-gradient(115deg,#10283f,#204566);color:#fff;
+ border:0;border-left:4px solid #8bd6ff;padding:10px 16px;font:inherit;cursor:pointer;text-align:left
+}
+#game-app .hub-my-rank strong{font-size:24px;font-weight:800;line-height:1.1;color:#fff;grid-row:2}
+#game-app .hub-my-rank b{font-size:15px;color:#ffdf98}
+#game-app .hub-my-rank span,#game-app .hub-my-rank small{font-size:12px;color:#e1effe}
+#game-app .hub-my-rank:hover{background:#224f76}
+#game-app .hub-my-rank+.hub-greeting-copy{flex:1}
+#game-app .hub-standings tbody .my-club td{background:#dceefe;color:#0b3658;font-weight:800}
+#game-app .hub-standings tbody .my-club td:first-child{box-shadow:inset 4px 0 #156599}
+@media(max-width:900px){
+ #game-app .hub-greeting:has(.hub-my-rank){display:flex;flex-wrap:wrap}
+ #game-app .hub-greeting .hub-my-rank{width:100%;grid-template-columns:auto auto auto 1fr;gap:8px;padding:10px}
+ #game-app .hub-my-rank strong{grid-row:1;grid-column:2;font-size:19px}
+ #game-app .hub-my-rank small{justify-self:end}
+ #game-app .hub-my-rank+.hub-greeting-copy{min-width:min(100%,320px)}
+}
