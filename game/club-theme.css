@@ -134,3 +134,25 @@ body.game #game-app[data-club-theme="true"] .pack-workspace .pack-offers .pack-o
 #game-app .crest-on-dark{background:transparent!important;border:0!important;box-shadow:none!important;clip-path:none!important}
 #game-app .crest-on-dark.crest-primary-fallback{filter:brightness(0) invert(1)}
 #game-app[data-club-theme="true"] .ko-tree .knock-node button{background:var(--theme-deep);color:white}
+
+/* Visual QA: use club colour as emphasis; keep player silhouettes distinct
+   from the pitch and remove blue interaction states left by legacy layers. */
+.game #game-app[data-club-theme="true"]{
+ --frame-bg:color-mix(in srgb,var(--theme-brand) 3%,#f4f5f6);
+ --theme-deep:color-mix(in srgb,var(--theme-ui) 43%,#18191b);
+ --theme-stage:color-mix(in srgb,var(--theme-ui) 57%,#202123);
+}
+#game-app[data-club-theme="true"] .tac-pitch{background-color:var(--theme-deep)}
+#game-app[data-club-theme="true"] .tac-pitch-player .tac-pitch-rating{background:var(--theme-deep);color:#fff}
+#game-app[data-club-theme="true"] .tac-pitch .tac-pitch-player.selected{background:var(--theme-stage)}
+#game-app[data-club-theme="true"] .hub-versus,
+#game-app[data-club-theme="true"] .upgrade-card-compare .upgrade-arrow,
+#game-app[data-club-theme="true"] .upgrade-preview .ovr-shift span{color:var(--theme-highlight)}
+#game-app[data-club-theme="true"] .upgrade-layout .upgrade-roster-item.active,
+#game-app[data-club-theme="true"] .growth-player.active{background:var(--theme-wash);box-shadow:inset 4px 0 var(--theme-ui)}
+#game-app[data-club-theme="true"] .upgrade-roster-item:is(:focus-visible,:hover):not(.active),
+#game-app[data-club-theme="true"] .growth-player:hover:not(.active){background:var(--theme-wash);box-shadow:inset 3px 0 var(--theme-ui)}
+#game-app[data-club-theme="true"] .growth-player-level{color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .menu-cards .pack-owned-item:focus-visible{outline-color:var(--theme-highlight)}
+#game-app[data-club-theme="true"] #upgrade-dialog{background:var(--theme-deep)}
+#game-app[data-club-theme="true"] #upgrade-dialog .upgrade-reveal .button{color:#17191c}
