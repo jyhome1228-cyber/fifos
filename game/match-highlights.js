@@ -11,8 +11,17 @@
  }
  function hold(type,speed=1){return Math.round((type==="foul"?640:type==="red"||type==="var"||type==="penalty"?1450:1050)/Math.sqrt(Math.max(1,speed)));}
  function decisionsAt(report,minute){return (report?.decisions||[]).filter(e=>e.minute===minute&&["var","penalty"].includes(e.type));}
- function decisionStages(report,minute){return decisionsAt(report,minute).flatMap(e=>e.type==="var"?[{...e,stage:"checking",reveal:false},{...e,stage:"result",reveal:true}]:[{...e,reveal:true}]);}
+ function decisionStages(report,minute){
+  const incidents=incidentsAt(report,minute),seen=new Set(),stages=[];
+  for(const e of decisionsAt(report,minute)){
+   const foul=incidents.find(i=>i.playerId===e.offenderId&&i.side!==e.side);
+   if(foul&&!seen.has(foul)){seen.add(foul);stages.push({...foul,stage:"officiating",reveal:false});}
+   if(e.type==="var")stages.push({...e,stage:"checking",reveal:false},{...e,stage:"result",reveal:true});else stages.push({...e,reveal:true});
+  }
+  return stages;
+ }
+ function remainingIncidents(report,minute){const shown=decisionStages(report,minute).filter(e=>e.stage==="officiating");return incidentsAt(report,minute).filter(e=>!shown.some(f=>f.side===e.side&&f.playerId===e.playerId&&f.type===e.type));}
  const cache=[];
  function warm(base){if(!root.Image||cache.length)return;for(const type of ["goal","save","yellow","red","foul","penalty","var"]){const img=new root.Image();img.src=new URL(artwork(type).path,base).href;cache.push(img);}}
- root.FORZAHighlights={artwork,incidentsAt,decisionsAt,decisionStages,hold,warm};
+ root.FORZAHighlights={artwork,incidentsAt,decisionsAt,decisionStages,remainingIncidents,hold,warm};
 })(globalThis);

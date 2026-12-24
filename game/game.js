@@ -661,7 +661,7 @@ function renderLive(events=[],tick=false){
    if(!valid())return;if(!e){broadcastAlert(null);return;}const visible=broadcastVisible(s,events,++revealed,decisionCount);broadcastAlert(e,visible);refresh(visible);
   });}else{const visible=broadcastVisible(s,events,events.length,decisionCount);broadcastAlert(events.at(-1)||null,visible);refresh(visible);}
   if(events.at(-1)&&art?.artwork(events.at(-1).type))duration+=Math.round(620/Math.sqrt(s.speed));
-  for(const incident of art?.incidentsAt(s.fixture.report,minute)||[]){
+  for(const incident of art?.remainingIncidents(s.fixture.report,minute)||[]){
    later(()=>broadcastAlert(incident),duration);duration+=art.hold(incident.type,s.speed);
   }
   scheduleLive(Math.max(500/s.speed,duration));

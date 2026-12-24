@@ -14,6 +14,7 @@ test("seeded actual matches generate confirmed and overturned VAR, scored, saved
    if(d.type==="var"){totals.review++;totals[d.result]++;assert.equal(shots.length,d.result==="confirmed"?1:0);}
    else {totals.penalties++;assert.equal(shots.length,1);assert.equal(shots[0].assistId,null);assert.ok(shots[0].xg>=.60&&shots[0].xg<=.88);totals[shots[0].type]++;}
   }
+  for(let j=1;j<report.timeline.length;j++){const a=report.timeline[j-1],b=report.timeline[j];assert.ok(a.minute!==b.minute||b.restart!=="penalty"||a.restart==="penalty");}
   for(const side of ["home","away"]){const shots=report.timeline.filter(e=>e.side===side);assert.equal(shots.length,report[side].shots);assert.equal(shots.filter(e=>e.type==="goal").length,r[side+"Goals"]);assert.ok(Math.abs(shots.reduce((s,e)=>s+e.xg,0)-report[side].xg)<.011);}
  }
  assert.ok(totals.penalties>35&&totals.penalties<200,JSON.stringify(totals));for(const key of ["confirmed","overturned","goal","save","miss"])assert.ok(totals[key]>0,JSON.stringify(totals));
@@ -29,6 +30,6 @@ test("full AI simulation and live snapshot agree; changes retain earlier VAR and
  s.minute=pk.minute;s.paused=true;const before=L.snapshot(s.fixture,s.minute);L.setTactics(s,"attacking",T.normalize({...s.detail,pressing:"high"}));assert.deepEqual(L.snapshot(s.fixture,s.minute),before);L.finish(s);const final=L.snapshot(s.fixture,90);assert.equal(final.home.goals,s.fixture.homeGoals);assert.equal(final.away.goals,s.fixture.awayGoals);assert.equal(final.home.penalties+final.away.penalties,s.fixture.report.timeline.filter(e=>e.restart==="penalty").length);
  const saved=L.forStorage(s);assert.deepEqual(saved.fixtures.find(x=>x.home===f.home&&x.away===f.away&&x.round===f.round).report.decisions,s.fixture.report.decisions);
  console.log("QA career",sample.career.id,"penalty",pk.minute,pk.type);
- const stages=H.decisionStages(sample.run.report,pk.minute);assert.ok(stages.some(e=>e.type==="penalty"));if(stages.some(e=>e.type==="var"))assert.deepEqual(stages.filter(e=>e.type==="var").map(e=>e.stage),["checking","result"]);
+ const stages=H.decisionStages(sample.run.report,pk.minute);assert.ok(stages.some(e=>e.type==="penalty"));assert.equal(stages[0].stage,"officiating");assert.ok(!H.remainingIncidents(sample.run.report,pk.minute).some(e=>e.playerId===stages[0].playerId&&e.side===stages[0].side));if(stages.some(e=>e.type==="var"))assert.deepEqual(stages.filter(e=>e.type==="var").map(e=>e.stage),["checking","result"]);
  const source=P.replaySession(s.fixture,home,away),scene=P.replayScene(source,s.fixture.report.timeline.find(e=>e.decisionId===pk.decisionId));assert.ok(scene);assert.equal(scene.stages[0].label,"페널티킥 준비");assert.equal(P.sample(scene,0).ball.y,.5);assert.equal(scene.outcomeAt,.82);
 });
