@@ -2225,6 +2225,36 @@
       "path": "public/assets/players/ita1/J-03.webp",
       "sha256": "5c8680b0d57219cb929a0bd510ad42271f195d0d5952c2fe86c9809f4add9363",
       "bytes": 417146
+    },
+    {
+      "path": "public/assets/players/eng4/E-01.webp",
+      "sha256": "114f70795255187aaf38ec05686c3f71cae6ba96d3e1ab1e7b2e9df3bae13d27",
+      "bytes": 348284
+    },
+    {
+      "path": "public/assets/players/eng4/E-02.webp",
+      "sha256": "cf155ce35b0822e14fbe499cecb14d6a29b4c0c31c0eb8e19ba55d3ce54cb175",
+      "bytes": 356086
+    },
+    {
+      "path": "public/assets/players/eng4/E-03.webp",
+      "sha256": "c533e6948b0237ebd9f0a26045aab29ad2a36b1148d30e43021631a713a5cae3",
+      "bytes": 333452
+    },
+    {
+      "path": "public/assets/players/eng4/F-01.webp",
+      "sha256": "6d4a72a762de2823c46dac6b020ca1194aa541dfb1b9d6549b69effdac48a499",
+      "bytes": 374542
+    },
+    {
+      "path": "public/assets/players/eng4/F-02.webp",
+      "sha256": "c3e8ba68a0c63b36419f120929be4da14e9a7bfa13ef1ec69081c44b13924415",
+      "bytes": 413556
+    },
+    {
+      "path": "public/assets/players/eng4/F-03.webp",
+      "sha256": "d38eb4442c9ed577c9404d33e03bf4b2b4bc923e71921997d840477e29dd2ab6",
+      "bytes": 376774
     }
   ]
 }
