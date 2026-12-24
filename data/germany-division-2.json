@@ -164,12 +164,12 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 17,
-      "playersRegistered": 459,
-      "portraitSheets": 51
+      "clubsWithPlayers": 18,
+      "playersRegistered": 486,
+      "portraitSheets": 54
     },
     "crestProgress": {
-      "clubsWithCrests": 17,
+      "clubsWithCrests": 18,
       "plannedClubs": 18
     }
   },
@@ -4912,7 +4912,7 @@
         "defence": 74,
         "goalkeeper": 74,
         "tier": "MID_TABLE",
-        "rank": 16,
+        "rank": 17,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -7300,7 +7300,7 @@
         "defence": 74.5,
         "goalkeeper": 75,
         "tier": "UPPER_TABLE",
-        "rank": 15,
+        "rank": 16,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -8494,7 +8494,7 @@
         "defence": 73.5,
         "goalkeeper": 73,
         "tier": "MID_TABLE",
-        "rank": 17,
+        "rank": 18,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -12076,7 +12076,7 @@
         "defence": 75,
         "goalkeeper": 75,
         "tier": "UPPER_TABLE",
-        "rank": 14,
+        "rank": 15,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -20513,20 +20513,1094 @@
       "kitPlan": {
         "primaryColor": "#325C9B",
         "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "portraitStyle": "3x3 chest-up dynamic poses, alpine blue with two white horizontal chest bands, burgundy-magenta GK, unbranded jersey, transparent background; 3 goalkeepers + 24 outfield",
+        "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
         "motifKo": "산과 전나무",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "GER2-R-01",
+          "name": "Matthias Riedlauer",
+          "nameKo": "마티아스 리들라우어",
+          "nationality": "Germany",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 29,
+          "shirtNumber": 1,
+          "overall": 75,
+          "stats": {
+            "diving": 75,
+            "handling": 74,
+            "kicking": 68,
+            "reflexes": 79,
+            "positioning": 74
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-02",
+          "name": "Benedikt Hollerbachler",
+          "nameKo": "베네딕트 홀러바흘러",
+          "nationality": "Germany",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 29,
+          "shirtNumber": 4,
+          "overall": 75,
+          "stats": {
+            "pace": 69,
+            "shooting": 49,
+            "passing": 66,
+            "dribbling": 64,
+            "defending": 80,
+            "physical": 81
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-03",
+          "name": "Felix Unterberger",
+          "nameKo": "펠릭스 운터베르거",
+          "nationality": "Austria",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 27,
+          "shirtNumber": 5,
+          "overall": 75,
+          "stats": {
+            "pace": 71,
+            "shooting": 50,
+            "passing": 67,
+            "dribbling": 64,
+            "defending": 79,
+            "physical": 80
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-04",
+          "name": "Hannes Söllner",
+          "nameKo": "한네스 죌너",
+          "nationality": "Germany",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 24,
+          "shirtNumber": 2,
+          "overall": 75,
+          "stats": {
+            "pace": 82,
+            "shooting": 54,
+            "passing": 72,
+            "dribbling": 75,
+            "defending": 75,
+            "physical": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-05",
+          "name": "Noah Mulumba",
+          "nameKo": "노아 물룸바",
+          "nationality": "Belgium",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 3,
+          "overall": 75,
+          "stats": {
+            "pace": 82,
+            "shooting": 54,
+            "passing": 73,
+            "dribbling": 76,
+            "defending": 74,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-06",
+          "name": "Ivan Blažević",
+          "nameKo": "이반 블라제비치",
+          "nationality": "Croatia",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 28,
+          "shirtNumber": 6,
+          "overall": 76,
+          "stats": {
+            "pace": 73,
+            "shooting": 62,
+            "passing": 76,
+            "dribbling": 73,
+            "defending": 79,
+            "physical": 80
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-07",
+          "name": "Lenn Penzkofer",
+          "nameKo": "렌 펜츠코퍼",
+          "nationality": "Germany",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 25,
+          "shirtNumber": 8,
+          "overall": 75,
+          "stats": {
+            "pace": 75,
+            "shooting": 70,
+            "passing": 78,
+            "dribbling": 78,
+            "defending": 69,
+            "physical": 75
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-08",
+          "name": "Mamadou Sène",
+          "nameKo": "마마두 센",
+          "nationality": "Senegal",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 26,
+          "shirtNumber": 9,
+          "overall": 78,
+          "stats": {
+            "pace": 83,
+            "shooting": 79,
+            "passing": 66,
+            "dribbling": 77,
+            "defending": 46,
+            "physical": 80
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-09",
+          "name": "Jonas Küng",
+          "nameKo": "요나스 큉",
+          "nationality": "Switzerland",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 24,
+          "shirtNumber": 7,
+          "overall": 78,
+          "stats": {
+            "pace": 85,
+            "shooting": 73,
+            "passing": 73,
+            "dribbling": 81,
+            "defending": 45,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "61d0c31fd002"
+          }
+        },
+        {
+          "id": "GER2-R-10",
+          "name": "Tobias Wengerle",
+          "nameKo": "토비아스 벵얼레",
+          "nationality": "Germany",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 27,
+          "shirtNumber": 13,
+          "overall": 73,
+          "stats": {
+            "diving": 73,
+            "handling": 72,
+            "kicking": 68,
+            "reflexes": 76,
+            "positioning": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-11",
+          "name": "Radek Vít",
+          "nameKo": "라데크 비트",
+          "nationality": "Czech Republic",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 14,
+          "overall": 74,
+          "stats": {
+            "pace": 69,
+            "shooting": 49,
+            "passing": 65,
+            "dribbling": 63,
+            "defending": 78,
+            "physical": 80
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-12",
+          "name": "Jannik Traunstein",
+          "nameKo": "야니크 트라운슈타인",
+          "nationality": "Germany",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 24,
+          "shirtNumber": 15,
+          "overall": 74,
+          "stats": {
+            "pace": 71,
+            "shooting": 50,
+            "passing": 66,
+            "dribbling": 64,
+            "defending": 77,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-13",
+          "name": "Yanis Kébé",
+          "nameKo": "야니스 케베",
+          "nationality": "France",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 23,
+          "shirtNumber": 16,
+          "overall": 74,
+          "stats": {
+            "pace": 83,
+            "shooting": 53,
+            "passing": 72,
+            "dribbling": 74,
+            "defending": 73,
+            "physical": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-14",
+          "name": "Finn Achleitner",
+          "nameKo": "핀 아흘라이트너",
+          "nationality": "Germany",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 17,
+          "overall": 74,
+          "stats": {
+            "pace": 80,
+            "shooting": 53,
+            "passing": 72,
+            "dribbling": 74,
+            "defending": 74,
+            "physical": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-15",
+          "name": "Lukas Reindl",
+          "nameKo": "루카스 라인들",
+          "nationality": "Austria",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 26,
+          "shirtNumber": 18,
+          "overall": 75,
+          "stats": {
+            "pace": 72,
+            "shooting": 61,
+            "passing": 76,
+            "dribbling": 73,
+            "defending": 77,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-16",
+          "name": "Mads Højbjergsen",
+          "nameKo": "마스 호이비에르센",
+          "nationality": "Denmark",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "LW"
+          ],
+          "age": 24,
+          "shirtNumber": 10,
+          "overall": 76,
+          "stats": {
+            "pace": 76,
+            "shooting": 73,
+            "passing": 78,
+            "dribbling": 80,
+            "defending": 48,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-17",
+          "name": "Emeka Nnamdi",
+          "nameKo": "에메카 은남디",
+          "nationality": "Nigeria",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "age": 22,
+          "shirtNumber": 11,
+          "overall": 78,
+          "stats": {
+            "pace": 86,
+            "shooting": 73,
+            "passing": 72,
+            "dribbling": 80,
+            "defending": 45,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-18",
+          "name": "Jona Angerer",
+          "nameKo": "요나 앙어러",
+          "nationality": "Germany",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 25,
+          "shirtNumber": 19,
+          "overall": 76,
+          "stats": {
+            "pace": 80,
+            "shooting": 78,
+            "passing": 65,
+            "dribbling": 76,
+            "defending": 45,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "25c1cc73ec09"
+          }
+        },
+        {
+          "id": "GER2-R-19",
+          "name": "Fabian Gschwendtner",
+          "nameKo": "파비안 그슈벤트너",
+          "nationality": "Austria",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 21,
+          "shirtNumber": 12,
+          "overall": 71,
+          "stats": {
+            "diving": 70,
+            "handling": 69,
+            "kicking": 66,
+            "reflexes": 74,
+            "positioning": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        },
+        {
+          "id": "GER2-R-20",
+          "name": "Lio Prantl",
+          "nameKo": "리오 프란틀",
+          "nationality": "Germany",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 22,
+          "shirtNumber": 20,
+          "overall": 73,
+          "stats": {
+            "pace": 70,
+            "shooting": 49,
+            "passing": 65,
+            "dribbling": 64,
+            "defending": 76,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        },
+        {
+          "id": "GER2-R-21",
+          "name": "Tomáš Drienik",
+          "nameKo": "토마시 드리에니크",
+          "nationality": "Slovakia",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 21,
+          "shirtNumber": 21,
+          "overall": 73,
+          "stats": {
+            "pace": 71,
+            "shooting": 48,
+            "passing": 65,
+            "dribbling": 64,
+            "defending": 76,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        },
+        {
+          "id": "GER2-R-22",
+          "name": "Jayden van Gorp",
+          "nameKo": "제이든 판 호르프",
+          "nationality": "Netherlands",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 21,
+          "shirtNumber": 22,
+          "overall": 73,
+          "stats": {
+            "pace": 82,
+            "shooting": 52,
+            "passing": 71,
+            "dribbling": 74,
+            "defending": 72,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        },
+        {
+          "id": "GER2-R-23",
+          "name": "Henri Lechner",
+          "nameKo": "앙리 레흐너",
+          "nationality": "Germany",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 21,
+          "shirtNumber": 23,
+          "overall": 73,
+          "stats": {
+            "pace": 81,
+            "shooting": 52,
+            "passing": 71,
+            "dribbling": 73,
+            "defending": 73,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        },
+        {
+          "id": "GER2-R-24",
+          "name": "Silvan Hämmerli",
+          "nameKo": "질반 헤메를리",
+          "nationality": "Switzerland",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 22,
+          "shirtNumber": 24,
+          "overall": 73,
+          "stats": {
+            "pace": 74,
+            "shooting": 68,
+            "passing": 76,
+            "dribbling": 75,
+            "defending": 69,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        },
+        {
+          "id": "GER2-R-25",
+          "name": "Mika Schwaiger",
+          "nameKo": "미카 슈바이거",
+          "nationality": "Germany",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 25,
+          "overall": 75,
+          "stats": {
+            "pace": 75,
+            "shooting": 72,
+            "passing": 77,
+            "dribbling": 78,
+            "defending": 48,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        },
+        {
+          "id": "GER2-R-26",
+          "name": "Kojo Appiah",
+          "nameKo": "코조 아피아",
+          "nationality": "Ghana",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "age": 21,
+          "shirtNumber": 26,
+          "overall": 77,
+          "stats": {
+            "pace": 86,
+            "shooting": 71,
+            "passing": 71,
+            "dribbling": 80,
+            "defending": 45,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        },
+        {
+          "id": "GER2-R-27",
+          "name": "Moritz Wastlhuber",
+          "nameKo": "모리츠 바스틀후버",
+          "nationality": "Germany",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 23,
+          "shirtNumber": 27,
+          "overall": 76,
+          "stats": {
+            "pace": 81,
+            "shooting": 77,
+            "passing": 65,
+            "dribbling": 75,
+            "defending": 45,
+            "physical": 77
+          },
+          "portrait": {
+            "path": "public/assets/players/ger2/R-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "dee6ac1ab734"
+          }
+        }
+      ],
+      "startingXI": [
+        "GER2-R-01",
+        "GER2-R-04",
+        "GER2-R-02",
+        "GER2-R-03",
+        "GER2-R-05",
+        "GER2-R-06",
+        "GER2-R-07",
+        "GER2-R-16",
+        "GER2-R-09",
+        "GER2-R-08",
+        "GER2-R-17"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "UPPER_TABLE",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "GER2-RIV-GER2-Q-GER2-R",
@@ -20537,6 +21611,52 @@
           "rivalryId": "GER2-RIV-GER2-R-GER1-A",
           "opponentTeamId": "GER1-A",
           "priority": "SECONDARY"
+        }
+      ],
+      "strength": {
+        "rating": 75.6,
+        "startingXI": 76,
+        "bench": 74,
+        "attack": 78,
+        "midfield": 75.7,
+        "defence": 75,
+        "goalkeeper": 75,
+        "tier": "UPPER_TABLE",
+        "rank": 14,
+        "rankStatus": "PROVISIONAL"
+      },
+      "crest": {
+        "shape": "SHIELD",
+        "motif": "Alpine mountains and fir trees",
+        "motifKo": "산과 전나무",
+        "primaryColor": "#325C9B",
+        "primaryPath": "public/assets/crests/GER2-R.svg",
+        "reversePath": "public/assets/crests/GER2-R-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/ger2/R-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "61d0c31fd002bd0d7a898d89ba863f72d71f810e3db9abd0452ff0b723be2e9f",
+          "bytes": 411188
+        },
+        {
+          "path": "public/assets/players/ger2/R-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "25c1cc73ec095b4c52c488a97eb36fc52f73d27955160761fe525591e6e5f180",
+          "bytes": 457216
+        },
+        {
+          "path": "public/assets/players/ger2/R-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "dee6ac1ab734be56f53cc72d081626f8573600ad49361e95ca6b568e93d3ecb9",
+          "bytes": 436228
         }
       ]
     }
