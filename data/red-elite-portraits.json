@@ -1,0 +1,627 @@
+{
+  "version": 1,
+  "collection": "red",
+  "count": 48,
+  "assets": [
+    {
+      "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+      "gitBlobSha": "0c6b0b18f1b7197aec8e3f637d4898048aa04e4f",
+      "bytes": 139572,
+      "columns": 3,
+      "rows": 3
+    },
+    {
+      "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+      "gitBlobSha": "83b6eab5925ad5a3b1931f312f8b8e50cffef12e",
+      "bytes": 137914,
+      "columns": 3,
+      "rows": 3
+    },
+    {
+      "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+      "gitBlobSha": "1afd03ef8890e9ab2fd02d8263034253edf245d4",
+      "bytes": 117764,
+      "columns": 3,
+      "rows": 3
+    },
+    {
+      "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+      "gitBlobSha": "4b96e3c41a14eb9e1fe3e54e2c01c176f14aca5c",
+      "bytes": 111332,
+      "columns": 3,
+      "rows": 3
+    },
+    {
+      "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+      "gitBlobSha": "c9d667782361566f0dc1d9098b4863e466f8393b",
+      "bytes": 125120,
+      "columns": 3,
+      "rows": 3
+    },
+    {
+      "path": "public/assets/players/red-elite/RED-ELITE-06.webp",
+      "gitBlobSha": "6a56ceb53273f2f93549db79cbb9a46c8930c1d2",
+      "bytes": 44560,
+      "columns": 3,
+      "rows": 1
+    }
+  ],
+  "players": [
+    {
+      "id": "ELEVOS-RED-001",
+      "sourceIndex": 0,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-002",
+      "sourceIndex": 1,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-003",
+      "sourceIndex": 2,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-004",
+      "sourceIndex": 3,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-005",
+      "sourceIndex": 4,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-006",
+      "sourceIndex": 5,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-007",
+      "sourceIndex": 6,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-008",
+      "sourceIndex": 7,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-009",
+      "sourceIndex": 8,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-010",
+      "sourceIndex": 9,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-011",
+      "sourceIndex": 10,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-012",
+      "sourceIndex": 11,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-013",
+      "sourceIndex": 12,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-014",
+      "sourceIndex": 13,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-015",
+      "sourceIndex": 14,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-016",
+      "sourceIndex": 15,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-017",
+      "sourceIndex": 16,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-018",
+      "sourceIndex": 17,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-019",
+      "sourceIndex": 18,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-020",
+      "sourceIndex": 19,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-021",
+      "sourceIndex": 20,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-022",
+      "sourceIndex": 21,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-023",
+      "sourceIndex": 22,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-024",
+      "sourceIndex": 23,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-025",
+      "sourceIndex": 24,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-026",
+      "sourceIndex": 25,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-027",
+      "sourceIndex": 26,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-028",
+      "sourceIndex": 27,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-029",
+      "sourceIndex": 28,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-030",
+      "sourceIndex": 29,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-031",
+      "sourceIndex": 30,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-032",
+      "sourceIndex": 31,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-033",
+      "sourceIndex": 32,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-034",
+      "sourceIndex": 33,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-035",
+      "sourceIndex": 34,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-036",
+      "sourceIndex": 35,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-037",
+      "sourceIndex": 36,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-038",
+      "sourceIndex": 37,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-039",
+      "sourceIndex": 38,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-040",
+      "sourceIndex": 39,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-041",
+      "sourceIndex": 40,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-042",
+      "sourceIndex": 41,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-043",
+      "sourceIndex": 42,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-044",
+      "sourceIndex": 43,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-045",
+      "sourceIndex": 44,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      }
+    },
+    {
+      "id": "ELEVOS-RED-046",
+      "sourceIndex": 45,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-06.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-06.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 1
+      }
+    },
+    {
+      "id": "ELEVOS-RED-047",
+      "sourceIndex": 46,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-06.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-06.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 1
+      }
+    },
+    {
+      "id": "ELEVOS-RED-048",
+      "sourceIndex": 47,
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-06.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-06.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 1
+      }
+    }
+  ]
+}
