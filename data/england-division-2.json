@@ -207,7 +207,7 @@
       "kitPlan": {
         "primaryColor": "#9C2437",
         "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -1278,6 +1278,13 @@
           "height": 1254,
           "bytes": 338886,
           "sha256": "6e123c487add70e1fef05e4be011bc67dcfc75fc6a08103612234f6b6818c1fb"
+        },
+        {
+          "path": "public/assets/players/eng2/A-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 348312,
+          "sha256": "1a35e99e782b6b3081ea6fea456a1a3cdce2bb600a5c49fcb8167fb45c648b13"
         }
       ],
       "crest": {
@@ -1323,7 +1330,7 @@
       "kitPlan": {
         "primaryColor": "#173D70",
         "secondaryColor": "#D84C32",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -2394,6 +2401,13 @@
           "height": 1254,
           "bytes": 331216,
           "sha256": "3dd8fd8166597b82e374ef136fcf6ed0d3952181c5342485f7ac1654012f064f"
+        },
+        {
+          "path": "public/assets/players/eng2/B-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 290792,
+          "sha256": "dec958695e7ceb80da537e9f8a9c6615699c7889b4d6f1217916dbe20d4ef4d5"
         }
       ],
       "crest": {
@@ -2439,7 +2453,7 @@
       "kitPlan": {
         "primaryColor": "#ED811D",
         "secondaryColor": "#172B4F",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -3510,6 +3524,13 @@
           "height": 1254,
           "bytes": 330786,
           "sha256": "2ffa2ec94e3e8bd25d58ac4474fde9403e3d3415fcd16528066eacafa71a4533"
+        },
+        {
+          "path": "public/assets/players/eng2/C-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 303936,
+          "sha256": "bdd9eaeaaa4d923b47067b0072f2b0f3cdc1551a16d98cc3c476008e777658c6"
         }
       ],
       "crest": {
@@ -3555,7 +3576,7 @@
       "kitPlan": {
         "primaryColor": "#17324C",
         "secondaryColor": "#F2F2F2",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -4626,6 +4647,13 @@
           "height": 1254,
           "bytes": 354502,
           "sha256": "17c5750b9d58c48d33f9ba6938f2bf1d2978559780164f13cfb7fc4bb8cafb41"
+        },
+        {
+          "path": "public/assets/players/eng2/D-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 289686,
+          "sha256": "1e2a558b92b9785daec7da16fe62d3d873215901506503399a1397b07ae96608"
         }
       ],
       "crest": {
@@ -4671,7 +4699,7 @@
       "kitPlan": {
         "primaryColor": "#24664E",
         "secondaryColor": "#F2D350",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -5742,6 +5770,13 @@
           "height": 1254,
           "bytes": 318326,
           "sha256": "46b620ff98b538f331ce954bde6c597c579778a8ef2b2e235803c2fb3fb95f7d"
+        },
+        {
+          "path": "public/assets/players/eng2/E-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 314426,
+          "sha256": "cb744ecc5e3c7dd2ed147181bff767c088d1dd5fdacfca624cb062a3c568a6b0"
         }
       ],
       "crest": {
@@ -5787,7 +5822,7 @@
       "kitPlan": {
         "primaryColor": "#702C46",
         "secondaryColor": "#88B7D5",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -6858,6 +6893,13 @@
           "height": 1254,
           "bytes": 359434,
           "sha256": "57e8942417110a49f27e001c11bc73b900735e1fd91fe07f0da7157e0d146f6c"
+        },
+        {
+          "path": "public/assets/players/eng2/F-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 284058,
+          "sha256": "cf07b64e04cee85f35fe4f3579daade331d4c795b7bf512886a40b4e4bc78fbd"
         }
       ],
       "crest": {
@@ -6903,7 +6945,7 @@
       "kitPlan": {
         "primaryColor": "#F5F4EF",
         "secondaryColor": "#23415D",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -7974,6 +8016,13 @@
           "height": 1254,
           "bytes": 347452,
           "sha256": "a8d7769013673490fb0d545a7c22bcef683214d31271f6dcfd9fc6ef4916f90f"
+        },
+        {
+          "path": "public/assets/players/eng2/G-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 313250,
+          "sha256": "eaad3959d2bfd9bd05452c599aa59470021ff22a587a31a5151fc1c029873f16"
         }
       ],
       "crest": {
@@ -8019,7 +8068,7 @@
       "kitPlan": {
         "primaryColor": "#2155A1",
         "secondaryColor": "#E9E9E9",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -9079,6 +9128,13 @@
           "height": 1254,
           "bytes": 756518,
           "sha256": "f8915f5a4dd97e7499124b8fc25b287206c39171df12166ae5661975000969ec"
+        },
+        {
+          "path": "public/assets/players/eng2/H-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 315736,
+          "sha256": "e6a96f4dfb68e52e774c34b5c8160ff1ddb328e1d0a9537ad9001e16c470e0dc"
         }
       ],
       "crest": {
