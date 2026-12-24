@@ -9705,6 +9705,351 @@
             "physical": 58
           },
           "nameKo": "니키타 소콜로비치"
+        },
+        {
+          "id": "ENG1-I-19",
+          "name": "Adrian Morel",
+          "nameKo": "아드리앙 모렐",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 20,
+          "overall": 66,
+          "stats": {
+            "diving": 68,
+            "handling": 64,
+            "kicking": 62,
+            "reflexes": 69,
+            "positioning": 66
+          },
+          "nationality": "France"
+        },
+        {
+          "id": "ENG1-I-20",
+          "name": "Kwame Badu",
+          "nameKo": "콰메 바두",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 21,
+          "overall": 68,
+          "stats": {
+            "pace": 63,
+            "shooting": 39,
+            "passing": 58,
+            "dribbling": 54,
+            "defending": 72,
+            "physical": 74
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG1-I-21",
+          "name": "Tobias Krüger",
+          "nameKo": "토비아스 크뤼거",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 22,
+          "overall": 68,
+          "stats": {
+            "pace": 74,
+            "shooting": 52,
+            "passing": 67,
+            "dribbling": 68,
+            "defending": 68,
+            "physical": 67
+          },
+          "nationality": "Germany"
+        },
+        {
+          "id": "ENG1-I-22",
+          "name": "Youssef Benali",
+          "nameKo": "유세프 벤알리",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 23,
+          "overall": 68,
+          "stats": {
+            "pace": 72,
+            "shooting": 49,
+            "passing": 66,
+            "dribbling": 69,
+            "defending": 69,
+            "physical": 68
+          },
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG1-I-23",
+          "name": "Milan Petrovic",
+          "nameKo": "밀란 페트로비치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 24,
+          "overall": 68,
+          "stats": {
+            "pace": 60,
+            "shooting": 55,
+            "passing": 69,
+            "dribbling": 63,
+            "defending": 72,
+            "physical": 70
+          },
+          "nationality": "Serbia"
+        },
+        {
+          "id": "ENG1-I-24",
+          "name": "Elliot Hargreaves",
+          "nameKo": "엘리엇 하그리브스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 25,
+          "overall": 68,
+          "stats": {
+            "pace": 67,
+            "shooting": 63,
+            "passing": 71,
+            "dribbling": 70,
+            "defending": 62,
+            "physical": 65
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-I-25",
+          "name": "Rafael Nascimento",
+          "nameKo": "하파엘 나시멘투",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 20,
+          "shirtNumber": 26,
+          "overall": 68,
+          "stats": {
+            "pace": 70,
+            "shooting": 65,
+            "passing": 69,
+            "dribbling": 72,
+            "defending": 42,
+            "physical": 55
+          },
+          "nationality": "Brazil"
+        },
+        {
+          "id": "ENG1-I-26",
+          "name": "Boubacar Diallo",
+          "nameKo": "부바카르 디알로",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 27,
+          "overall": 70,
+          "stats": {
+            "pace": 73,
+            "shooting": 74,
+            "passing": 53,
+            "dribbling": 68,
+            "defending": 38,
+            "physical": 72
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG1-I-27",
+          "name": "Luca Bellini",
+          "nameKo": "루카 벨리니",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/I-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 21,
+          "shirtNumber": 28,
+          "overall": 69,
+          "stats": {
+            "pace": 72,
+            "shooting": 67,
+            "passing": 64,
+            "dribbling": 73,
+            "defending": 41,
+            "physical": 58
+          },
+          "nationality": "Italy"
         }
       ],
       "formation": "4-3-3",
@@ -9722,9 +10067,9 @@
         "ENG1-I-07"
       ],
       "strength": {
-        "rating": 70.3,
+        "rating": 70.5,
         "startingXI": 71.3,
-        "bench": 66.4,
+        "bench": 67.4,
         "attack": 71.3,
         "midfield": 70.7,
         "defence": 71.5,
