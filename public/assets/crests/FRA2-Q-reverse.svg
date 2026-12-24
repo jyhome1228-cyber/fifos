@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Sentinelle de Corse Ajaccio">
+<title>Sentinelle de Corse Ajaccio</title><desc>Original single-color coastal watchtower above Corsican mountains, framed by a pointed stone arch.</desc>
+<g fill="#FFFFFF">
+<path d="M200 24L347 108V246L200 376 53 246V108Z" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/>
+<path d="M200 40L332 117V240L200 357 68 240V117Z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+<text x="200" y="112" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="2">SENTINELLE</text>
+<text x="200" y="134" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">DE CORSE</text>
+<path d="M91 239 151 166l30 35 19-24 30 35 22-24 57 51" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M178 231l8-65-11-10v-17h11v9h9v-9h10v9h9v-9h11v17l-11 10 8 65h-14v-29a8 8 0 0 0-16 0v29z" fill="#FFFFFF"/>
+<path d="M99 250q25-10 50 0t51 0 51 0 50 0M113 263q22-8 43 0t44 0 44 0 43 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+<text x="200" y="300" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="3">AJACCIO</text>
+<text x="200" y="324" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="4">1912</text>
+</g></svg>
