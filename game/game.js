@@ -304,9 +304,13 @@ function cupMatch(s,f){
  session.cupBase=s;
  return session;
 }
-function payMatch(career,f,cup=false){
+function payMatch(career,f,cup=false,before=state.career){
  if(!f||!window.FIFOSPlayerPacks?.reward)return career;
  const key=career.season+"|"+(cup?"cup":"league")+"|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
+ if(window.FIFOSMindset&&before){
+  const team=window.FIFOSRoster.withTeam(before,rawClub(before.clubId));
+  career=window.FIFOSMindset.settle(before,career,f,team,key);
+ }
  return window.FIFOSPlayerPacks.reward(career,packPlayers||[],f,key,match.rng(career.id+"|bonus|"+key));
 }
 function matchPrize(f,s){
@@ -322,7 +326,7 @@ function matchPrize(f,s){
 function cupCommit(base,fixture){
  const c=crown(base,fixture),last=c.rounds.at(-1),game=last.fixtures.find(g=>[g.home,g.away].includes(base.clubId));
  if(!game)throw Error("컵 경기 결과를 찾을 수 없습니다.");
- const next=payMatch(cupSave(base,c),game,true);core.update(localStorage,base,next);
+ const next=payMatch(cupSave(base,c),game,true,base);core.update(localStorage,base,next);
  state.koPage=0;state.cupStage=last.round;state.cupCode="ENG";showPostmatch(game,next);
  if(game.kicks||c.champion)crownShow(game,!game.kicks);
 }
@@ -868,13 +872,19 @@ function squadListRow(s,p,t,plan,growthLog,selected){
  const f=Math.round(fitness.value(s.fitness,p.id)),blocked=discipline.blocked(s.discipline,p.id),g=window.FIFOSGrowth.info(s,p.id,growthLog);
  return '<button type="button" class="squad-roster-row'+(selected?' selected':'')+(blocked?' unavailable':'')+'" data-squad-select="'+esc(p.id)+'" aria-pressed="'+selected+'"><span class="squad-list-photo">'+framedPlayer(p,t,true)+'</span><span class="squad-list-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><small><span class="squad-list-position pos-'+ratings.group(p.position).toLowerCase()+'">'+esc(p.position)+'</span> No. '+esc(p.shirtNumber??"—")+'</small></span><b class="squad-list-ovr">'+p.overall+'</b><span class="squad-list-level">LV '+g.level+'</span><span class="squad-list-condition '+squadLevel(f)+'"><b>'+f+'</b><i style="--condition:'+f+'%"></i></span><span class="squad-list-status'+(blocked?' blocked':'')+'">'+(blocked?esc(discipline.label(s.discipline,p.id)):squadStatus(p,plan))+'</span></button>';
 }
+function mindsetView(s,p){
+ if(!window.FIFOSMindset)return "";
+ const m=window.FIFOSMindset.info(s,p);
+ const meters=[["사기",m.morale],["감독 신뢰도",m.trust],["출전 만족도",m.satisfaction]];
+ return '<section class="player-mind"><header><b>'+m.name+'</b><strong>경기력 '+(m.effect>0?"+":"")+m.effect+'</strong></header><p>'+m.trait+'</p><div>'+meters.map(([label,v])=>'<span>'+label+'<b>'+v+'</b><i style="--level:'+v+'%;--ink:'+(v<40?"#ae3428":v>=75?"#14735a":"#27547b")+'"></i></span>').join("")+'</div><small>'+m.reason+' · 경기 중 기술 능력치에만 반영</small></section>';
+}
 function squadSelection(s,t,p,plan,growthLog){
  if(!p)return '<div class="squad-selected-empty">선수를 선택하세요.</div>';
  const blocked=discipline.blocked(s.discipline,p.id),f=Math.round(fitness.value(s.fitness,p.id)),g=window.FIFOSGrowth.info(s,p.id,growthLog),status=squadStatus(p,plan),routes=blocked?[]:lineup.destinations(discipline.eligible(t,s.discipline),plan,p.id);
  const routeLabel=d=>d.kind==="start"?"선발 · "+d.position+" · "+(d.player.nameKo||d.player.name)+" (적용 "+Math.round(p.overall*d.fit)+")":d.kind==="bench"?"후보 · "+d.player.position+" · "+(d.player.nameKo||d.player.name):d.kind==="add"?"빈 후보 자리 추가":"예비 명단으로 이동";
  const options=routes.map(d=>'<option value="'+esc(d.value)+'">'+esc(routeLabel(d))+'</option>').join("");
  const stats=Object.entries(p.stats||{}).filter(([k,v])=>PLAYER_STATS[k]&&Number.isFinite(v)).map(([k,v])=>'<div><span>'+esc(PLAYER_STATS[k])+'</span><b>'+v+'</b><i style="--stat:'+Math.min(v,100)+'%"></i></div>').join("");
- return '<section class="squad-selection" aria-label="선택 선수"><div class="squad-selection-head"><div><small>'+esc(p.position)+' · LV '+g.level+'</small><h3>'+esc(p.nameKo||p.name)+'</h3></div><span class="squad-selection-role">'+esc(status)+'</span></div><div class="squad-selection-card">'+framedPlayer(p,t)+'</div><div class="squad-selection-state"><span>체력 <strong>'+f+'</strong></span><span class="'+(blocked?'blocked':'')+'">'+esc(blocked?discipline.label(s.discipline,p.id):"출전 가능")+'</span></div><div class="squad-selection-stats">'+stats+'</div><div class="squad-selection-actions"><label for="squad-destination">배치 / 교체할 자리</label><select id="squad-destination" '+(!routes.length?"disabled":"")+'><option value="">'+(routes.length?"자리 선택":"배치 가능한 자리 없음")+'</option>'+options+'</select><button type="button" class="button primary" data-squad-move="'+esc(p.id)+'" disabled>선수 배치</button><button type="button" class="button secondary" data-player="'+esc(p.id)+'">선수 상세정보</button></div></section>';
+ return '<section class="squad-selection" aria-label="선택 선수"><div class="squad-selection-head"><div><small>'+esc(p.position)+' · LV '+g.level+'</small><h3>'+esc(p.nameKo||p.name)+'</h3></div><span class="squad-selection-role">'+esc(status)+'</span></div><div class="squad-selection-card">'+framedPlayer(p,t)+'</div><div class="squad-selection-state"><span>체력 <strong>'+f+'</strong></span><span class="'+(blocked?'blocked':'')+'">'+esc(blocked?discipline.label(s.discipline,p.id):"출전 가능")+'</span></div><div class="squad-selection-stats">'+stats+'</div>'+mindsetView(s,p)+'<div class="squad-selection-actions"><label for="squad-destination">배치 / 교체할 자리</label><select id="squad-destination" '+(!routes.length?"disabled":"")+'><option value="">'+(routes.length?"자리 선택":"배치 가능한 자리 없음")+'</option>'+options+'</select><button type="button" class="button primary" data-squad-move="'+esc(p.id)+'" disabled>선수 배치</button><button type="button" class="button secondary" data-player="'+esc(p.id)+'">선수 상세정보</button></div></section>';
 }
 function squadPanel(s,l,t,saved){
  const growthLog=window.FIFOSGrowth.ledger(s),plan=editorPlan(s,t);
@@ -903,7 +913,7 @@ function squadDetail(s,l,t,p,plan,reading=false){
  const abilities='<section class="profile-abilities" aria-labelledby="profile-ability-heading"><div class="profile-section-heading"><h3 id="profile-ability-heading">능력치</h3><div class="profile-overall"><span>종합 능력치</span><strong>'+esc(p.overall??"—")+'</strong></div></div>'+highlights+'<div class="profile-stat-list">'+statKeys.map(statRow).join("")+'</div></section>';
  const condition='<section class="profile-condition" aria-labelledby="profile-state-heading"><h3 id="profile-state-heading">선수 상태</h3><div class="profile-condition-grid"><div class="profile-condition-fitness"><div class="profile-condition-top"><span>체력 <strong class="profile-fitness-label">'+esc(fitness.label(f))+'</strong></span><strong>'+f+'<small> / 100</small></strong></div><div class="squad-detail-fitness '+squadLevel(f)+'" role="meter" aria-label="체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+f+'"><i style="width:'+f+'%"></i></div></div><div class="profile-availability '+(blocked?"is-blocked":"is-available")+'"><span>출전 상태</span><strong><i aria-hidden="true"></i>'+available+'</strong>'+(status!==available&&status!=="출전 가능"?'<small>'+esc(status)+'</small>':"")+'</div></div></section>';
  const season='<section class="profile-season" aria-labelledby="profile-season-heading"><div class="profile-section-heading"><h3 id="profile-season-heading">'+esc(s.season)+' 시즌 기록</h3><span class="profile-season-status">'+summary.rated+' / '+summary.played+' 경기 집계</span></div><div class="profile-season-grid">'+cell("출전",metric("appearances"))+cell("출전 시간",record?num(record.minutes)+"분":partial?"—":"0분")+cell(p.position==="GK"?"선방":"득점",metric(p.position==="GK"?"saves":"goals"))+cell(p.position==="GK"?"무실점":"도움",metric(p.position==="GK"?"cleanSheets":"assists"))+cell("평균 평점",record&&Number.isFinite(record.rating)?record.rating.toFixed(2):"—")+cell("MOM",metric("mom"))+'</div>'+(seasonNote?'<p class="profile-season-note">'+esc(seasonNote)+'</p>':"")+'</section>';
- return '<div class="squad-detail-frame squad-player-profile" '+clubTint(t)+'><header class="squad-detail-top profile-top"><span>선수 상세정보</span><button type="button" class="squad-close" data-action="close-player" aria-label="선수 상세정보 닫기" autofocus>×</button></header><div class="profile-layout">'+profile+'<div class="profile-data">'+abilities+(t.id===s.clubId?condition:"")+(l.teams.some(x=>x.id===t.id)?season:"")+'</div></div></div>';
+ return '<div class="squad-detail-frame squad-player-profile" '+clubTint(t)+'><header class="squad-detail-top profile-top"><span>선수 상세정보</span><button type="button" class="squad-close" data-action="close-player" aria-label="선수 상세정보 닫기" autofocus>×</button></header><div class="profile-layout">'+profile+'<div class="profile-data">'+abilities+(t.id===s.clubId?mindsetView(s,p)+condition:"")+(l.teams.some(x=>x.id===t.id)?season:"")+'</div></div></div>';
 }
 
 function openSquadPlayer(id,book){
@@ -1484,7 +1494,7 @@ function beginFulltime(s,afterAlerts=false){
 }
 function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s||!s.finished)return;try{if(s.cupBase){stopLivePitch();return cupCommit(s.cupBase,s.fixture);}
  const tournament=crown(s.previous);
- const saved=payMatch(cupSave(live.forStorage(s),tournament),s.fixture);
+ const saved=payMatch(cupSave(live.forStorage(s),tournament),s.fixture,false,s.previous);
  if(tournament?.champion&&tournament.rounds.length>(s.previous.crownCup?.rounds.length||0))s.cupFinal=tournament.rounds.at(-1).fixtures[0];core.update(localStorage,s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}stopLivePitch();const fixture=s.next.fixtures.find(f=>f.round===s.fixture.round&&f.home===s.fixture.home&&f.away===s.fixture.away)||s.fixture;showPostmatch(fixture,s.next);
  if(s.cupFinal)crownShow(s.cupFinal,true)
 }

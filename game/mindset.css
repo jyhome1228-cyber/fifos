@@ -1,0 +1,13 @@
+#game-app .player-mind,.profile-data .player-mind{grid-column:1/-1;background:#eff4f8;padding:12px;color:#162f49;text-align:left;min-width:0}
+.player-mind header{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.player-mind header strong{color:#174264}
+.player-mind p,.player-mind small{display:block;font-size:12px;color:#405668;line-height:1.5;margin:4px 0}
+.player-mind>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:11px 0}
+.player-mind>div span{font-size:12px;text-align:center;color:#364e63;word-break:keep-all}
+.player-mind>div b{display:block;color:#102944;font-size:18px;margin:3px 0}
+.player-mind i{display:block;height:5px;background:linear-gradient(to right,var(--ink) var(--level),#d3dfe9 var(--level))}
+@media(max-width:690px){
+ #game-app .squad-selection .squad-selection-state{grid-row:2}
+ #game-app .squad-selection .squad-selection-card{grid-area:3/1;align-self:center}
+ #game-app .squad-selection .squad-selection-stats{grid-area:3/2}
+}

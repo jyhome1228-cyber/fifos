@@ -30,6 +30,10 @@
   return changes;
  }
  function run(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false){
+  if(root.FIFOSMindset){
+   home=root.FIFOSMindset.matchTeam(career,home);
+   away=root.FIFOSMindset.matchTeam(career,away);
+  }
   const L=root.FIFOSLineup,F=root.FIFOSFitness,M=root.FIFOSMatch,homeState=home.id===career.clubId?user(home,userPlan,tactic,detail):prepare(home,career),awayState=away.id===career.clubId?user(away,userPlan,tactic,detail):prepare(away,career),seed=career.id+"|"+career.season+"|"+fixture.round+"|"+fixture.home+"|"+fixture.away;
   const refereePolicy=root.FIFOSReferees?.policy(career,fixture)||null;
   let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[];
