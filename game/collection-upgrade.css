@@ -1,0 +1,67 @@
+/* Card collection */
+#game-app .menu-cards .pack-collection{padding:clamp(12px,1.6vw,24px)}
+#game-app .menu-cards .pack-collection header{flex-wrap:wrap;gap:12px}
+#game-app .menu-cards .pack-collection header h3{font-size:19px;color:#152a40}
+#game-app .menu-cards .pack-filter-group{gap:5px}
+#game-app .menu-cards .pack-btn{font-size:13px;min-height:38px;color:#284159;background:#fff;border-color:#cad5df}
+#game-app .menu-cards .pack-btn:is(.active,.primary){background:#173954;color:white;border-color:#173954}
+#game-app .menu-cards .pack-class-filters{display:flex;flex-wrap:wrap;margin:14px 0}
+#game-app .menu-cards .pack-class-filters .pack-btn{font-size:12px;padding:8px 11px}
+#game-app .menu-cards .pack-collection .pack-collection-grid{background:#edf2f7;padding:clamp(10px,1.4vw,22px);gap:clamp(9px,1vw,16px);grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr))}
+#game-app .menu-cards .pack-owned-item{background:white;box-shadow:0 2px 6px #142c4417;color:#152a40}
+#game-app .menu-cards .pack-owned-item.unowned .pack-player-card{opacity:1;filter:saturate(.65)}
+#game-app .menu-cards .pack-owned-item:hover{outline:2px solid #426992}
+#game-app .menu-cards .pack-owned-label{font-size:13px;padding:9px;color:white;background:#214763}
+#game-app .menu-cards .unowned .pack-owned-label{color:#485d72;background:white}
+#game-app .menu-cards .pack-owned-label.registered{color:#125f44;background:#ddf4eb}
+#game-app .menu-cards .pack-empty{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:20px 64px;color:#354b60;font-size:14px;line-height:1.65}
+#game-app .menu-cards .pack-empty h3{color:#102c47;font-size:21px}
+.album-sample{width:245px;display:grid;justify-items:center;align-items:center;padding:12px 0}
+.album-sample .pack-player-card{grid-area:1/1;width:120px;filter:drop-shadow(0 6px 6px #0a203437)}
+.album-sample .pack-player-card:first-child{transform:translateX(-45%) rotate(-12deg)}
+.album-sample .pack-player-card:nth-child(2){transform:translateX(45%) rotate(12deg)}
+.album-sample .pack-player-card:last-child{transform:translateY(-9px)}
+/* Enhancement */
+#game-app .career-shell .menu-intro.upgrade-intro{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(112deg,#10253c,#22496a);padding:17px 22px;color:white;gap:12px}
+#game-app .career-shell .menu-intro.upgrade-intro :is(h1,p,span,strong,small){color:white!important}
+#game-app .upgrade-intro .upgrade-balance strong{display:block;font-size:25px}
+#game-app .upgrade-intro .upgrade-balance{text-align:right}
+#game-app .upgrade-layout .upgrade-filters button{color:#2c455d;font-size:13px}
+#game-app .upgrade-layout .upgrade-filters button.active{color:white;background:#163753;border-color:#163753}
+#game-app .upgrade-layout .upgrade-roster-item.active{background:#e8f2fd;border-color:#365f88;box-shadow:inset 3px 0 #204f7b}
+#game-app .upgrade-roster-item small{color:#475b70;font-size:12px}
+#game-app .upgrade-layout .upgrade-preview>.competition-head :is(h2,p,small,b,.rank-display>span){color:white}
+#game-app .upgrade-layout .upgrade-preview .ovr-shift strong{color:#ffda88}
+#game-app .upgrade-layout .upgrade-preview .upgrade-card-compare{background:radial-gradient(ellipse at 73% 48%,#476687,transparent 46%),linear-gradient(118deg,#10243a,#234764);border:1px solid #ffffff25}
+#game-app .upgrade-layout .upgrade-preview .upgrade-card-compare>div>span:first-child{font-size:14px;color:white}
+#game-app .upgrade-layout .upgrade-preview .upgrade-card-compare>div+span+div>span:first-child{color:#ffe1a1}
+#game-app .upgrade-layout .frame-upgrade-info{background:#fff;color:#172e44;padding:clamp(12px,1.3vw,22px)}
+#game-app .upgrade-preview .upgrade-stat-grid>div{font-size:13px;color:#354d65}
+#game-app .upgrade-preview .upgrade-stat-grid b{font-size:15px;color:#142840}
+#game-app .upgrade-preview .upgrade-stat-next{color:#006540;font-weight:700}
+#game-app .upgrade-preview .upgrade-chance-track{height:9px;background:#dfe7ee}
+#game-app .upgrade-preview .upgrade-chance-track i{background:linear-gradient(90deg,#185780,#14816d)}
+#game-app .upgrade-preview .upgrade-chance p,#game-app .upgrade-preview .ep-after{color:#41566b;font-size:13px}
+#game-app .upgrade-preview .upgrade-attempt{min-height:48px;background:#173c5f;color:white;font-size:16px}
+#game-app .upgrade-preview .upgrade-attempt:disabled{background:#e1e7ed;color:#405469;opacity:1}
+body.game #game-app #upgrade-dialog .upgrade-reveal .button{background:#ffda88!important;color:#102138!important;border:0;opacity:1;min-height:46px;font-size:15px}
+body.game #game-app #upgrade-dialog .failure .button{background:white!important}
+@media(max-width:760px){
+ #game-app .menu-cards .pack-collection .pack-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-app .menu-cards .pack-class-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+ #game-app .menu-cards .pack-class-filters button{flex:none}
+ #game-app .career-shell .menu-intro.upgrade-intro{flex-direction:row;padding:14px;text-align:left}
+ #game-app .upgrade-intro h1{font-size:19px}
+ #game-app .upgrade-intro p{font-size:12px;max-width:210px}
+ #game-app .upgrade-intro .upgrade-balance strong{font-size:20px}
+ #game-app .upgrade-intro .upgrade-balance{min-width:95px}
+ #game-app .upgrade-intro .upgrade-balance span:last-child{font-size:11px;white-space:normal}
+ #game-app .upgrade-layout .upgrade-roster{padding:12px}
+ #game-app .upgrade-roster .competition-head{display:flex;flex-direction:row;justify-content:space-between;margin-bottom:9px}
+ #game-app .upgrade-filters{margin-bottom:8px}
+ #game-app .upgrade-roster-list{display:flex;overflow:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+ #game-app .upgrade-roster-item{flex:0 0 216px;scroll-snap-align:start;gap:4px}
+ #game-app .upgrade-layout .upgrade-preview{padding:12px}
+ #game-app .upgrade-preview>.competition-head{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;justify-content:space-between}
+ #game-app .upgrade-preview .rank-display{width:100%}
+}
