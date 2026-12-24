@@ -90,3 +90,16 @@
 }
 @media(prefers-reduced-motion:reduce){#game-app .squad-workspace .squad-player-card:hover{translate:none}}
 html[data-forza-reduce-motion=true] #game-app .squad-workspace .squad-player-card:hover{translate:none}
+/* Preserve formation contrast after team colour styles resolve. */
+#game-app[data-club-theme] .tactic-workspace .tac-formations .tac-formation.active{background:#112e4b;color:#fff}
+#game-app .tac-metrics .fit-delta{display:inline-block;vertical-align:middle;padding:2px 3px;background:#e5edf6;color:#243e59}
+/* Top-anchor the square sprite inside a shorter foil aperture. */
+#game-app .pack-offer .pack-foil-art{background:radial-gradient(ellipse at top,#fff,var(--metal));mask-image:linear-gradient(#000 80%,transparent)}
+#game-app .pack-offer .pack-foil-art .pack-face{inset:0 0 auto;mask-image:none;mix-blend-mode:multiply;opacity:1}
+#game-app .pack-offer .pack-foil-ring{display:none}
+#game-app .pack-offer .pack-btn:disabled{background:#e3e8ee;opacity:1;color:#526273}
+#game-app .pack-offer .pack-foil-content{gap:5px;padding:8px}
+@media(max-height:750px) and (min-width:761px){
+ #game-app .pack-offers{--pack-height:248px}
+ #game-app .pack-offer .pack-foil-type b{font-size:16px}
+}
