@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Arche de Provence Avignon">
+<title>Arche de Provence Avignon</title><desc>Original single-color masonry arch badge with the Rhône and the founding year 1911.</desc>
+<defs><mask id="stone"><rect width="400" height="400" fill="white"/><path d="M200 133v27m-43-15 13 24m-46 6 24 14m-33 17 28 4m100-65-13 24m46 6-24 14m33 17-28 4" stroke="black" stroke-width="3" fill="none"/></mask></defs>
+<g fill="#FFFFFF">
+<path d="M77 353V148C77 79 131 24 200 24s123 55 123 124v205l-123 25Z" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/>
+<path d="M93 341V148c0-60 47-108 107-108s107 48 107 108v193l-107 21Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+<text x="200" y="103" font-family="Arial,sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="3">ARCHE</text>
+<text x="200" y="126" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="1.8">DE PROVENCE</text>
+<path mask="url(#stone)" fill-rule="evenodd" d="M117 241v-25a83 83 0 0 1 166 0v25h-26v-25a57 57 0 0 0-114 0v25Z"/>
+
+<path d="M200 130l7 20h-14Z"/>
+<path d="M108 250q24-12 46 0t46 0 46 0 46 0m-164 17q18-9 36 0t36 0 36 0 36 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+<text x="200" y="307" font-family="Arial,sans-serif" font-size="26" font-weight="700" text-anchor="middle" letter-spacing="2">AVIGNON</text>
+<text x="200" y="333" font-family="Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="3">1911</text>
+</g></svg>
