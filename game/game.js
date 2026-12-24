@@ -48,11 +48,24 @@ function selectCoachAt(index,focusCard=false){
 
 const button=(label,action,classes="button",disabled=false)=>'<button type="button" class="'+classes+'" data-action="'+action+'" '+(disabled?"disabled":"")+'>'+esc(label)+'</button>';
 function readSaves(){try{saves=core.read(localStorage);state.storageError=""}catch(e){saves=[];state.storageError="저장소를 읽을 수 없습니다. 기존 데이터 보호를 위해 새로 저장하지 않습니다. "+e.message}}
-function launch(){
- const ready=leagues.find(l=>l.ready),t=ready?.teams.find(t=>window.FORZAStadiums?.resolve(t))||ready?.teams[0],photo=t?stadiumPhoto(t,"welcome-stadium",true):"";
- el.innerHTML='<section class="career-welcome" aria-labelledby="welcome-title"><div class="welcome-copy"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" data-motion-text="title">안녕하세요, 감독님.</h1><p data-motion-text="body">새로운 구단을 맡고 당신의 축구를 펼쳐 보세요.<br>선수단을 구성하고 첫 시즌을 시작할 준비가 되셨나요?</p><div class="welcome-actions">'+button("새 커리어 시작","new","button primary welcome-primary")+button("이어하기","saves","button secondary welcome-secondary",!saves.length)+'</div>'+(state.storageError?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':'')+'</div>'+(photo?'<div class="welcome-image">'+photo+'</div>':'<div class="welcome-image welcome-image-fallback"><img src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" alt=""></div>')+'</section>';
+function welcomePhoto(){
+ const latest=saves[saves.length-1],saved=latest&&rawClub(latest.clubId),ready=leagues.find(l=>l.ready),fallback=ready?.teams.find(t=>window.FORZAStadiums?.resolve(t))||ready?.teams[0];
+ const t=saved&&window.FORZAStadiums?.resolve(saved)?saved:fallback;
+ return (t?stadiumPhoto(t,"welcome-stadium",true):"").replace('loading="lazy"','loading="eager" fetchpriority="high"');
 }
-function saveList(){el.innerHTML='<section class="workspace"><div class="workspace-head"><h1>저장된 커리어</h1>'+button("돌아가기","launch","button secondary")+'</div><div class="save-list">'+(saves.length?saves.map(s=>{const t=byClub(s.clubId);return '<button type="button" class="save-card" data-save="'+esc(s.id)+'">'+'<div class="coach-save-icons">'+logo(t)+coachAvatar(s.managerProfileId,"coach-avatar coach-save-avatar")+'</div><span><strong>'+esc(s.manager)+'</strong><small>'+esc(t?.nameKo||s.clubId)+' · '+esc(s.season)+' · '+s.round+'라운드</small></span><span>이어하기</span></button>'}).join(""):'<p>저장된 커리어가 없습니다.</p>')+'</div>'+(state.error?'<p class="error" role="alert">'+esc(state.error)+'</p>':'')+'</section>';}
+function welcomeScene(panel,mode="menu"){
+ const photo=welcomePhoto();
+ return '<section class="career-welcome career-launch-scene" data-welcome-mode="'+mode+'" aria-labelledby="welcome-title"><div class="welcome-image'+(photo?'':' welcome-image-fallback')+'" aria-hidden="true">'+(photo||'<img src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" alt="">')+'</div><div class="welcome-layout"><div class="welcome-copy welcome-menu-panel">'+panel+'</div></div></section>';
+}
+function launch(){
+ const latest=saves[saves.length-1],club=latest&&rawClub(latest.clubId),status=state.storageError?"저장소 확인 필요":saves.length?saves.length+"개의 저장된 커리어":"저장된 커리어 없음";
+ const recent=latest?'<div class="welcome-recent"><span class="welcome-recent-label">최근 생성 커리어</span><div class="welcome-recent-club">'+logo(club,"welcome-recent-crest")+'<span><strong>'+esc(club?.nameKo||latest.clubId)+'</strong><small>'+esc(latest.manager)+' · '+esc(latest.season)+' · '+esc(latest.round)+'라운드</small></span></div></div>':"";
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions"><button type="button" class="button primary welcome-primary" data-action="new"><strong>새 커리어 시작</strong><small>감독 등록 및 구단 선택</small></button><button type="button" class="button secondary welcome-secondary" data-action="saves" '+(!saves.length?'disabled':'')+'><strong>이어하기</strong><small>'+esc(status)+'</small></button></div>'+recent+(state.storageError?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':''));
+}
+function saveList(){
+ const list=saves.length?saves.slice().reverse().map(s=>{const t=rawClub(s.clubId);return '<button type="button" class="save-card" data-save="'+esc(s.id)+'"><div class="coach-save-icons">'+logo(t)+coachAvatar(s.managerProfileId,"coach-avatar coach-save-avatar")+'</div><span class="welcome-save-identity"><strong>'+esc(t?.nameKo||s.clubId)+'</strong><small>'+esc(s.manager)+' · '+esc(s.season)+' · '+esc(s.round)+'라운드</small></span><span class="welcome-save-action">이어하기</span></button>'}).join(""):'<p class="welcome-no-saves">저장된 커리어가 없습니다.</p>';
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">'+saves.length+'개의 저장된 커리어</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">저장된 커리어</h1></header><div class="save-list welcome-save-list">'+list+'</div>'+(state.error?'<p class="error" role="alert">'+esc(state.error)+'</p>':'')+'<div class="welcome-save-footer">'+button("돌아가기","launch","button secondary")+'</div>',"saves");
+}
 
 function clubColor(t){const colors=[t?.crest?.primaryColor,t?.primaryColor];for(const c of colors){if(!/^#[0-9a-f]{6}$/i.test(c||""))continue;const rgb=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),lin=rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);if(lin[0]*.2126+lin[1]*.7152+lin[2]*.0722<.80)return c;}return "#172A45";}
 function brandColor(v){return /^#[0-9a-f]{6}$/i.test(v||"")?v:null;}
