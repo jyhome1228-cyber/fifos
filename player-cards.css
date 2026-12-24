@@ -14,9 +14,15 @@
 .fe-card .card-name span{font-size:5.3cqw;font-weight:650;letter-spacing:.025em;color:#677281;max-width:100%;text-align:center;overflow-wrap:anywhere}
 .fe-card .card-initials{display:grid;place-items:center;color:#6c7884;font-size:20cqw;font-weight:800}
 .fe-card .card-face-custom .pack-face{display:block;width:100%;height:100%;aspect-ratio:1;margin:0;position:relative;mask-image:none;background:transparent;overflow:hidden}
-.fe-card.card-art.fe-card-mini{aspect-ratio:1;background:linear-gradient(135deg,#fff,#e9edf0)}
-.fe-card.fe-card-mini .card-portrait{bottom:0;width:100%;left:0}
-.fe-card-mini .card-frame{z-index:3}
+/* Compact portrait: no card ornaments, diagonal overlays, or decorative fades.
+   Atlas seam masks remain solely at crop boundaries to prevent neighboring cells leaking. */
+.fe-card.card-art.fe-card-mini{aspect-ratio:1;background:transparent;border:0;box-shadow:none;filter:none}
+.fe-card.card-art.fe-card-mini::before{content:none;display:none}
+.fe-card.fe-card-mini .card-frame{display:none}
+.fe-card.fe-card-mini .card-portrait{
+  bottom:0;width:100%;left:0;filter:none;
+  --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 calc(100% - var(--seam-bottom-fade,0%)),transparent calc(100% - var(--seam-bottom,0%)));
+}
 @media(prefers-reduced-motion:reduce){.fe-card{transition:none!important}}
 
 /* Original metal badge series: bronze +1–4, silver +5–7, gold +8–10. */
@@ -26,5 +32,5 @@
 .fe-enhance-badge svg{width:100%;height:100%;position:absolute;inset:0}
 .fe-enhance-badge b{position:relative;color:white;font-size:9cqw;font-weight:900;letter-spacing:-.05em;line-height:1;text-shadow:0 1px 2px #251608a0}
 .fe-enhance-badge.silver b,.fe-enhance-badge.gold b{color:#17212b;text-shadow:0 1px #ffffff60}
-.fe-card-mini .fe-enhance-badge{top:auto;right:3%;bottom:3%;width:38%}
+.fe-card-mini .fe-enhance-badge{top:auto;right:3%;bottom:3%;width:38%;filter:none}
 .fe-card-mini .fe-enhance-badge b{font-size:14cqw}

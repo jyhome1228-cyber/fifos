@@ -6,17 +6,26 @@ require("../player-cards.js");require("../game/player-packs.js");
 const C=FIFOSPlayerCards,P=FIFOSPlayerPacks,base=new URL("https://example.test/fifos/"),raw=require("../data/england-division-1.json"),t=raw.teams[0],p=t.players[0];
 const normal=C.art(p,t,base);
 assert.match(normal,/viewBox="0 0 300 455"/);assert.match(normal,/card-crest/);assert.match(normal,/card-rating/);assert.match(normal,/26\/27/);assert.ok(normal.includes(p.nameKo));
-assert.match(C.art(p,t,base,{mini:true}),/fe-card-mini/);assert.doesNotMatch(C.art(p,t,base,{mini:true}),/card-name/);
+const mini=C.art(p,t,base,{mini:true});
+assert.match(mini,/fe-card-mini/);assert.match(mini,/card-portrait/);
+assert.doesNotMatch(mini,/card-frame|card-name|card-rating|card-crest/);
+assert.match(normal,/card-frame/); // Full cards keep their original frame.
+assert.match(C.art({...p,enhancementLevel:3},t,base,{mini:true}),/강화 \+3/);
+assert.doesNotMatch(C.art({...p,enhancementLevel:3},t,base,{mini:true}),/card-frame/);
+const miniStyle=read("player-cards.css");
+assert.match(miniStyle,/\.fe-card\.card-art\.fe-card-mini\{[^}]*background:transparent[^}]*border:0[^}]*box-shadow:none/);
+assert.match(miniStyle,/\.fe-card\.card-art\.fe-card-mini::before\{content:none;display:none\}/);
+assert.doesNotMatch(miniStyle,/\.fe-card-mini \.card-frame\{z-index:3/);
 assert.match(C.art({...p,portrait:undefined},t,base),/card-initials/);
 assert.match(C.art({...p,portrait:{path:"https://bad.example/image.webp"}},t,base),/card-initials/);
 assert.equal(C.palette(p,{primaryColor:"#ffffff",secondaryColor:"#d6a521"}).accent,"#d6a521");
-const classes=new Set();for(const s of P.validate(require("../data/special-players.json"))){const card=P.playerCard(s,base,true);assert.match(card,/fe-card/);assert.match(card,/card-face-custom/);assert.match(card,/pack-attributes/);assert.ok(card.includes(s.nameKo));classes.add(C.palette(s,t).accent)}assert.equal(classes.size,6);
+const classes=new Set();for(const s of P.validate(require("../data/special-players.json"))){const card=P.playerCard(s,base,true);assert.match(card,/fe-card/);assert.match(card,/card-face-custom/);assert.match(card,/pack-attributes/);assert.ok(card.includes(s.nameKo));const small=C.art(s,t,base,{mini:true,portraitHtml:P.face(s,base)});assert.match(small,/card-face-custom/);assert.doesNotMatch(small,/card-frame|card-name|card-rating|card-crest/);classes.add(C.palette(s,t).accent)}assert.equal(classes.size,6);
 const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null}};
 const ctx=vm.createContext({URL,console,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){}});ctx.window=ctx;
 for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches"])vm.runInContext(read("game/"+n+".js"),ctx);
 vm.runInContext(read("player-cards.js"),ctx);vm.runInContext(read("data/player-profiles.js"),ctx);
 const league=ctx.FIFOSCore.world([raw])[0],career=ctx.FIFOSCore.createCareer("테스트",league,t.id,"test-frame"),plan=ctx.FIFOSLineup.defaultPlan(t);
-vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__frame={setup(c,l){state.page="dashboard";state.career=c;leagues=[l];},squad:(s,l,t,p)=>squadPanel(s,l,t,p),tactics:(s,t)=>lineupPanel(s,t),stars:t=>starCards(t),detail:(s,l,t,p,plan)=>squadDetail(s,l,t,p,plan)};',ctx);
+vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__frame={setup(c,l){state.page="dashboard";state.career=c;leagues=[l];},squad:(s,l,t,p)=>squadPanel(s,l,t,p),tactics:(s,t)=>lineupPanel(s,t),stars:t=>starCards(t),detail:(s,l,t,p,plan)=>squadDetail(s,l,t,p,plan),highlights:f=>highlightPanel(f)};',ctx);
 ctx.__frame.setup(career,league);
 assert.equal((ctx.__frame.squad(career,league,t,plan).match(/class="card-art fe-card"/g)||[]).length,t.players.length);
 assert.match(ctx.__frame.tactics(career,t),/fe-card-mini/);assert.match(ctx.__frame.tactics(career,t),/class="card-art fe-card"/);
@@ -44,6 +53,13 @@ const keeperDetail=ctx.__frame.detail({...veteranCareer,fitness:{[gk.id]:52},dis
 assert.equal((keeperDetail.match(/class="squad-detail-stat(?: |")/g)||[]).length,7);
 assert.match(keeperDetail,/선방/);assert.match(keeperDetail,/무실점/);
 assert.match(keeperDetail,/aria-valuenow="52"/);assert.match(keeperDetail,/출전 불가/);
+// An older stored event name must not override the corrected identity shown by its portrait.
+const hartwell=profileLeague.teams.find(x=>x.id==="ENG1-H"),corrected=hartwell.players.find(x=>x.id==="ENG1-H-09");
+const savedFixture={round:1,home:hartwell.id,away:norchester.id,report:{timeline:[{minute:11,side:"home",type:"on-target",xg:.22,playerId:corrected.id,playerName:"백민재"},{minute:12,side:"away",type:"on-target",xg:.20,playerId:"missing",playerName:"기록 보존"}]}};
+const highlights=ctx.__frame.highlights(savedFixture);
+assert.match(highlights,/올리버 베킷/);assert.doesNotMatch(highlights,/백민재|card-frame/);
+assert.match(highlights,/기록 보존/);assert.match(highlights,/result-highlight-photo/);assert.match(highlights,/fe-card-mini/);
+assert.equal(savedFixture.report.timeline[0].playerName,"백민재");
 assert.match(read("game/index.html"),/player-profile\.css\?v=/);
 assert.match(read("game/player-profile.css"),/prefers-reduced-motion/);
 
