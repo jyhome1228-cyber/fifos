@@ -1,9 +1,11 @@
 "use strict";
 (function(root){
  const VERSION=12,TACTICS={
+ ultraDefensive:{name:"극수비",description:"리드 보호 · 깊은 수비, 공격 기회 감소",attack:-1.45,guard:1.55,control:-.45},
+ defensive:{name:"수비",description:"수비 집중으로 상대 기회를 줄이되 공격 기회도 감소",attack:-0.75,guard:1,control:-0.2},
  balanced:{name:"균형",description:"공격과 수비의 균형을 유지",attack:0,guard:0,control:0},
  attacking:{name:"공격",description:"슈팅 기회를 늘리되 상대 역습 공간도 증가",attack:1,guard:-0.75,control:0.25},
- defensive:{name:"수비",description:"수비 집중으로 상대 기회를 줄이되 공격 기회도 감소",attack:-0.75,guard:1,control:-0.2}
+ ultraAttacking:{name:"극공격",description:"총공세 · 전진과 슈팅 증가, 뒷공간과 체력 위험",attack:1.65,guard:-1.45,control:-.12}
  };
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
  const avg=a=>a.reduce((s,n)=>s+n,0)/Math.max(1,a.length);

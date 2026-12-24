@@ -8,6 +8,8 @@
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),other=s=>s==="home"?"away":"home",dir=(s,m)=>(s==="home"?1:-1)*(m>45?-1:1),depth=(p,d)=>d>0?p.x:W-p.x,fx=(x,d)=>d>0?x:W-x;
  const stat=(p,k)=>clamp(Number(p.stats?.[k]??p.overall??65),1,109);
  const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
+ const mentality=t=>({ultraDefensive:-2,defensive:-1,balanced:0,attacking:1,ultraAttacking:2}[t]||0);
+ const flankPreference=(detail,y,d)=>detail.direction==="left"?clamp((34-y)*d/20,-1,1):detail.direction==="right"?clamp((y-34)*d/20,-1,1):detail.direction==="center"?1-Math.abs(y-34)/17:0;
  const goal=(d)=>({x:d>0?W:0,y:H/2});
  const wing=p=>/^(LW|RW|LM|RM|LWB|RWB)$/.test(p.position),middle=p=>/^(CM|CAM|AM|CF|SS)$/.test(p.position),front=p=>p.row>=2&&!/^(CDM|DM)$/.test(p.position);
  const clearSpace=(p,opps)=>Math.min(20,...opps.filter(q=>q.row>0).map(q=>distance(p,q)));
@@ -101,7 +103,8 @@
     switchLane=facing>42&&Math.abs(p.y-q.y)>9&&space>3?5.5:0,
     recycle=w?.lastPass?.from===q.id&&w.time-w.lastPass.time<4&&gain<6?6:0;
    const outlet=facing>42&&facing<80&&Math.abs(p.y-34)<13&&front(q)&&Math.abs(point.y-p.y)>8&&space>4&&gain> -9?7.0:0;
-   const score=receiving+cutback+switchLane+outlet-recycle+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-Math.abs(len-(direct?25:short?12:19))*.21+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
+   const intent=p.detail.approach==="counter"?gain*.22:p.detail.approach==="possession"?-Math.max(0,len-15)*.21+Math.min(clearance,9)*.30:0;
+   const score=receiving+cutback+switchLane+outlet-recycle+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-Math.abs(len-(direct?25:short?12:19))*.21+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
    const candidate={q,point,len,clearance,value:score,space,gain};if((!accept||accept(candidate))&&score>value){value=score;best=candidate;}
   }return best;
  }
@@ -114,7 +117,7 @@
   const dvx=vx-p.vx,dvy=vy-p.vy,a=Math.hypot(dvx,dvy),k=a>5.8*dt?5.8*dt/a:1;p.vx+=dvx*k;p.vy+=dvy*k;p.x=clamp(p.x+p.vx*dt,.65,W-.65);p.y=clamp(p.y+p.vy*dt,.65,H-.65);
  }
  function targetFor(p,w,owner,press,cover,chasers,minute){
-  const b=w.ball,d=p.dir,own=b.side===p.side,bd=depth(b,d),row=p.row,base=depth({x:p.ax},d),attack=p.tactic==="attacking",defense=p.tactic==="defensive",width=p.detail.width==="wide"?1.13:p.detail.width==="narrow"?.82:1;
+  const b=w.ball,d=p.dir,own=b.side===p.side,bd=depth(b,d),row=p.row,base=depth({x:p.ax},d),ment=mentality(p.tactic),width=p.detail.width==="wide"?1.13:p.detail.width==="narrow"?.82:1;
   if(w.restart){const r=w.restart;if(p.id===r.takerId)return{x:clamp(r.point.x-p.dir*.75,.65,W-.65),y:clamp(r.point.y,.65,H-.65)};if(r.kind==="kickoff")return{x:fx(Math.min(49,base*.64+2),d),y:p.ay};
    if(r.kind==="corner"&&r.targets?.[p.id])return r.targets[p.id];
    if(r.kind==="penalty"){if(row===0&&p.side!==r.side)return{x:fx(1.1,d),y:34};if(row>0){const ad=dir(r.side,minute);return{x:fx(Math.min(depth(p,ad),81),ad),y:clamp(p.ay,5,63)};}}
@@ -132,7 +135,7 @@
   if(!w.restart&&!own&&p===press){return{x:clamp(b.x+(owner?.vx||0)*.20,.8,W-.8),y:clamp(b.y+(owner?.vy||0)*.20,.8,H-.8)};}
   if(!w.restart&&!own&&p===cover){return{x:clamp(b.x-d*5,2,W-2),y:clamp(lerp(b.y,34,.35)+(p.ay>34?5:-5),3,H-3)};}
   const line=p.detail.line==="high"?6:p.detail.line==="deep"?-6:0,shift=clamp((bd-50)*(own?(row===1?.40:.65):(row===1?.34:.54)),-19,19);
-  let tx=base+shift+line+(attack?4:defense?-4:0),ty=34+(p.ay-34)*width+(b.y-34)*(own?.10:.23);
+  let tx=base+shift+line+ment*4,ty=34+(p.ay-34)*width+(b.y-34)*(own?.10:.23);
   if(own){
    const ballCarrier=owner||w.players.find(q=>q.id===b.flight?.playerId&&q.active);
    if(ballCarrier&&(row>=3||wing(p)&&row>=2||middle(p)&&row>=2)&&bd>36){
@@ -146,6 +149,13 @@
    }
    if(row===2&&owner&&(!middle(p)||bd<57)&&!wing(p)){tx=lerp(tx,bd+(p.position==="CDM"?-12:5),.32);ty=lerp(ty,b.y+(p.ay>34?10:-10),.19);}
   }else if(row===1){tx=Math.min(tx,Math.max(14,bd-7));ty=lerp(ty,34,.10);}
+  if(own){
+   if(ment===2&&row>=2)tx+=3;else if(ment===-2)tx-=row>=2?7:3;
+   if(p.detail.approach==="counter"&&row>=2)tx+=3;else if(p.detail.approach==="possession"&&row>=2)tx-=2;
+   if(p.detail.direction!=="free"&&row>=2&&bd<80){const bias=p.detail.direction==="center"?34:p.detail.direction==="left"?34-15*d:34+15*d;ty=lerp(ty,bias,.12);}
+   if(/^(LB|RB|LWB|RWB)$/.test(p.position)){if(p.detail.fullbacks==="stay")tx=Math.min(tx,Math.max(16,bd-18));else if(p.detail.fullbacks==="overlap")tx=Math.max(tx,Math.min(84,bd+3));}
+   if(row>1&&(Math.abs(ment)===2||p.detail.approach!=="mixed"||p.detail.direction!=="free"||p.detail.fullbacks!=="normal")){const offside=w.players.filter(q=>q.active&&q.side!==p.side).map(q=>depth(q,d)).sort((a,b)=>b-a)[1]??W;tx=Math.min(tx,Math.max(bd+1,offside-1));}
+  }else if(ment===-2&&row>0){tx-=3;ty=lerp(ty,34,.12);}
   // Each player's reaction cadence and lane vary independently, not with a team tween.
   ty+=Math.sin(w.time*.31+hash(p.id+"lane")*6.28)*2.1;
   return {x:fx(clamp(tx,6,98),d),y:clamp(ty,3,H-3)};
@@ -166,13 +176,13 @@
  function shouldShoot(p,c,time,rng){
   const clearShot=c.one||c.clear&&c.d<19&&c.dy<20;
   if(p.row<=0||c.forward>=28||c.d>28||c.dy>=23)return false;
-  const cooldown=2.0+Math.min(2.4,p.shotCount*.15);
+  const ment=mentality(p.tactic),cooldown=2.0+Math.min(2.4,p.shotCount*.15)+(ment===2?-.3:ment===-2?.45:0);
   if(clearShot)return p.hold>.19;
   if(p.hold<=.37||time-p.lastShot<=cooldown)return false;
   // Outside ordinary finishing distance, only a genuinely open, central
   // opportunity for a strong shooter can justify a rare speculative effort.
   if(c.d>24)return c.clear&&c.dy<12&&c.pressure>5&&(p.shoot??65)>=78&&p.hold>1.0&&rng()<rate(.15);
-  return c.d<20||c.pressure<5||p.hold>.85||rng()<rate(.23);
+  return c.d<(ment===2?22:ment===-2?18:20)||c.pressure<5||p.hold>(ment===2?.65:ment===-2?1.05:.85)||rng()<rate(ment===2?.31:ment===-2?.16:.23);
  }
  function shoot(w,p,opponents,rng,set=null){
   const c=chanceFor(p,opponents),pk=set?.kind==="penalty",fk=set?.kind==="freekick",header=set?.header===true,corner=set?.kind==="corner",one=!set&&c.one,g=c.keeper,origin=set?.point||foot(p);
@@ -263,7 +273,7 @@
    if(owner.row===1&&shotDist<30&&pressure<5.5&&owner.hold>.35&&rng()<rate(.20)){
     kick(w,owner,{x:fx(clamp(shotDist+15+rng()*11,4,W-4),d),y:owner.y<34?-2:H+2},"clearance",rng,{loft:true});return;
    }
-   const tempo=owner.detail.tempo==="fast"?.47:owner.detail.tempo==="slow"?1.12:.68;
+   const tempo=(owner.detail.tempo==="fast"?.47:owner.detail.tempo==="slow"?1.12:.68)*(owner.detail.approach==="counter"?.82:owner.detail.approach==="possession"?1.16:1);
    // A central carrier advances through a supporting teammate when an open
    // outlet is genuinely available, rather than dribbling the entire pitch.
    if(!chance.one&&owner.row>0&&shotDist>40&&shotDist<79&&owner.hold>.55&&Math.abs(owner.y-34)<15){

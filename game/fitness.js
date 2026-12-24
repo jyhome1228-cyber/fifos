@@ -8,7 +8,9 @@
  function drain(p,detail,tactic){if(p.position==="GK"||p.role==="GK")return 6/90;const phy=Number.isFinite(p.stats?.physical)?p.stats.physical:p.overall||70;
   const stamina=Number.isFinite(p.stats?.stamina)?p.stats.stamina:phy;
   let total=20+(75-phy)*.06+(75-stamina)*.16;
-  total+=detail?.pressing==="high"?5:detail?.pressing==="low"?-3:0;total+=detail?.tempo==="fast"?4:detail?.tempo==="slow"?-2:0;total+=tactic==="attacking"?1.5:tactic==="defensive"?-.5:0;
+  total+=detail?.pressing==="high"?5:detail?.pressing==="low"?-3:0;total+=detail?.tempo==="fast"?4:detail?.tempo==="slow"?-2:0;total+=tactic==="ultraAttacking"?4:tactic==="ultraDefensive"?-2:tactic==="attacking"?1.5:tactic==="defensive"?-.5:0;
+  if(detail?.approach==="counter")total+=1.6;
+  if(/^(LB|RB|LWB|RWB)$/.test(p.position))total+=detail?.fullbacks==="overlap"?3.5:detail?.fullbacks==="stay"?-1.5:0;
   if(p.tacticalRole==="box"||p.tacticalRole==="overlap")total+=3;
   return clamp(total,12,34)/90;
  }
