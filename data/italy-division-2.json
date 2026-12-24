@@ -1,0 +1,2090 @@
+{
+  "league": {
+    "id": "ITA2",
+    "name": "Serie Seconda",
+    "nameKo": "세리에 세콘다",
+    "country": "Italy",
+    "fictional": true,
+    "teamCount": 20,
+    "playersPerTeam": 27,
+    "ratingScale": {
+      "min": 1,
+      "max": 99
+    },
+    "season": "2026/27",
+    "ageReferenceDate": "2026-12-23",
+    "balanceVersion": 1,
+    "powerFormula": "80% starting XI mean overall + 20% remaining squad mean overall",
+    "overallWeights": {
+      "GK": [
+        0.23,
+        0.2,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CB": [
+        0.12,
+        0.03,
+        0.13,
+        0.06,
+        0.39,
+        0.27
+      ],
+      "LB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "RB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "CDM": [
+        0.1,
+        0.05,
+        0.28,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CM": [
+        0.13,
+        0.12,
+        0.32,
+        0.22,
+        0.1,
+        0.11
+      ],
+      "CAM": [
+        0.15,
+        0.23,
+        0.27,
+        0.29,
+        0.02,
+        0.04
+      ],
+      "RW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "LW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "ST": [
+        0.21,
+        0.37,
+        0.07,
+        0.2,
+        0.02,
+        0.13
+      ],
+      "RM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ],
+      "LM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ]
+    },
+    "attributeKeys": {
+      "outfield": [
+        "pace",
+        "shooting",
+        "passing",
+        "dribbling",
+        "defending",
+        "physical"
+      ],
+      "goalkeeper": [
+        "diving",
+        "handling",
+        "kicking",
+        "reflexes",
+        "positioning"
+      ]
+    },
+    "worldbuilding": {
+      "fictional": true,
+      "historyVersion": 1,
+      "rivalryVersion": 1,
+      "crestVersion": 0,
+      "description": "Original fictional histories, stadiums and rivalries; real cities are used as fictional club locations."
+    },
+    "rivalryIntensityScale": {
+      "min": 1,
+      "max": 100,
+      "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
+    },
+    "plannedPlayerCount": 540,
+    "plannedPortraitSheets": 60,
+    "competitionPlan": {
+      "rounds": 38,
+      "fixturesPerSeason": 380,
+      "homeAway": true,
+      "promotion": {
+        "automaticPlaces": 2,
+        "playoffPlaces": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "playoffWinners": 1
+      },
+      "relegation": {
+        "places": 0,
+        "status": "PENDING_DIVISION_3"
+      },
+      "status": "PROPOSED"
+    },
+    "rosterProgress": {
+      "clubsWithPlayers": 0,
+      "playersRegistered": 0,
+      "portraitSheets": 0
+    },
+    "crestProgress": {
+      "clubsWithCrests": 0,
+      "plannedClubs": 20
+    }
+  },
+  "teams": [
+    {
+      "id": "ITA2-A",
+      "code": "A",
+      "name": "Stella del Dora Torino",
+      "nameKo": "스텔라 델 도라 토리노",
+      "shortName": "SDT",
+      "city": "Torino",
+      "country": "Italy",
+      "primaryColor": "#263B6C",
+      "secondaryColor": "#E1C259",
+      "foundedYear": 1906,
+      "history": {
+        "summary": "도라강 인근 제철 공방과 기술학교의 팀이 통합했다. 지역 산업의 견습생 교육과 유소년을 연결하며 성장했다.",
+        "timeline": [
+          {
+            "year": 1906,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1927,
+            "event": "스타디오 델라 도라 개장"
+          },
+          {
+            "year": 1984,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2008,
+            "event": "연고지 학교와 연계한 유소년 육성 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-A-STADIUM",
+        "name": "Stadio della Dora",
+        "nameKo": "스타디오 델라 도라",
+        "city": "Torino",
+        "openedYear": 1927,
+        "capacity": 23700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#263B6C",
+        "secondaryColor": "#E1C259",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "별과 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-A-ITA2-D",
+          "opponentTeamId": "ITA2-D",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-A-ITA1-E",
+          "opponentTeamId": "ITA1-E",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-B",
+      "code": "B",
+      "name": "Ferro Mella Brescia",
+      "nameKo": "페로 멜라 브레시아",
+      "shortName": "FMB",
+      "city": "Brescia",
+      "country": "Italy",
+      "primaryColor": "#2D5AA1",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1902,
+      "history": {
+        "summary": "멜라강 주변 금속 가공 노동자들이 만든 팀이다. 단단한 수비와 체력 훈련을 중시한다.",
+        "timeline": [
+          {
+            "year": 1902,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1923,
+            "event": "스타디오 델레 페리에레 개장"
+          },
+          {
+            "year": 1973,
+            "event": "지역 공업 컵 우승"
+          },
+          {
+            "year": 2015,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-B-STADIUM",
+        "name": "Stadio delle Ferriere",
+        "nameKo": "스타디오 델레 페리에레",
+        "city": "Brescia",
+        "openedYear": 1923,
+        "capacity": 19600,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#2D5AA1",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "철강 망치와 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-B-ITA2-C",
+          "opponentTeamId": "ITA2-C",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-B-ITA1-J",
+          "opponentTeamId": "ITA1-J",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-C",
+      "code": "C",
+      "name": "Corona Briantea Monza",
+      "nameKo": "코로나 브리안테아 몬차",
+      "shortName": "CBM",
+      "city": "Monza",
+      "country": "Italy",
+      "primaryColor": "#BE3542",
+      "secondaryColor": "#E9DBD0",
+      "foundedYear": 1909,
+      "history": {
+        "summary": "브리안차 지역 가구 장인과 공원 체육 모임이 창단했다. 효율적인 선수단 운영과 기술 훈련에 집중한다.",
+        "timeline": [
+          {
+            "year": 1909,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1931,
+            "event": "스타디오 델 파르코 레알레 개장"
+          },
+          {
+            "year": 1986,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2022,
+            "event": "지역 공방·기업과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-C-STADIUM",
+        "name": "Stadio del Parco Reale",
+        "nameKo": "스타디오 델 파르코 레알레",
+        "city": "Monza",
+        "openedYear": 1931,
+        "capacity": 16600,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#BE3542",
+        "secondaryColor": "#E9DBD0",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "왕관과 공원 나무",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-B-ITA2-C",
+          "opponentTeamId": "ITA2-B",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-C-ITA1-A",
+          "opponentTeamId": "ITA1-A",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-D",
+      "code": "D",
+      "name": "Vela Lario Como",
+      "nameKo": "벨라 라리오 코모",
+      "shortName": "VLC",
+      "city": "Como",
+      "country": "Italy",
+      "primaryColor": "#3A86B6",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1910,
+      "history": {
+        "summary": "호숫가 비단 공방과 나룻배 종사자들의 친선팀이 뿌리다. 지역 장인의 후원을 기반으로 선수 육성 시설을 늘렸다.",
+        "timeline": [
+          {
+            "year": 1910,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1932,
+            "event": "아레나 델 라리오 개장"
+          },
+          {
+            "year": 1979,
+            "event": "지역 호수 컵 우승"
+          },
+          {
+            "year": 2010,
+            "event": "팬 운영위원회와 구단 기록관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-D-STADIUM",
+        "name": "Arena del Lario",
+        "nameKo": "아레나 델 라리오",
+        "city": "Como",
+        "openedYear": 1932,
+        "capacity": 15400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#3A86B6",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "돛과 호수",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-A-ITA2-D",
+          "opponentTeamId": "ITA2-A",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-D-ITA1-B",
+          "opponentTeamId": "ITA1-B",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-E",
+      "code": "E",
+      "name": "Arco del Torrazzo Cremona",
+      "nameKo": "아르코 델 토라초 크레모나",
+      "shortName": "ATC",
+      "city": "Cremona",
+      "country": "Italy",
+      "primaryColor": "#9D3040",
+      "secondaryColor": "#A5A9AA",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "악기 장인과 농산물 시장의 직원들이 결성했다. 지역 공연 행사와 축구를 연결하며 팬층을 넓혔다.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1925,
+            "event": "스타디오 델리 아르키 개장"
+          },
+          {
+            "year": 1981,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2017,
+            "event": "연고지 학교와 연계한 유소년 육성 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-E-STADIUM",
+        "name": "Stadio degli Archi",
+        "nameKo": "스타디오 델리 아르키",
+        "city": "Cremona",
+        "openedYear": 1925,
+        "capacity": 16700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#9D3040",
+        "secondaryColor": "#A5A9AA",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "종탑과 현악기",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-E-ITA2-F",
+          "opponentTeamId": "ITA2-F",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-E-ITA1-M",
+          "opponentTeamId": "ITA1-M",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-F",
+      "code": "F",
+      "name": "Scuderia Emilia Modena",
+      "nameKo": "스쿠데리아 에밀리아 모데나",
+      "shortName": "SEM",
+      "city": "Modena",
+      "country": "Italy",
+      "primaryColor": "#DDB732",
+      "secondaryColor": "#283D6C",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "기계 공방 직원과 기술학교 학생들이 만든 구단이다. 분석적인 전술과 체력 측정을 도입하며 발전했다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "스타디오 델레 마키네 개장"
+          },
+          {
+            "year": 1990,
+            "event": "지역 공업 컵 우승"
+          },
+          {
+            "year": 2005,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-F-STADIUM",
+        "name": "Stadio delle Macchine",
+        "nameKo": "스타디오 델레 마키네",
+        "city": "Modena",
+        "openedYear": 1930,
+        "capacity": 18300,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#DDB732",
+        "secondaryColor": "#283D6C",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "기어와 황금 방패",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-E-ITA2-F",
+          "opponentTeamId": "ITA2-E",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-F-ITA1-I",
+          "opponentTeamId": "ITA1-I",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-G",
+      "code": "G",
+      "name": "Trifoglio Reggiano",
+      "nameKo": "트리폴리오 레자노",
+      "shortName": "TRR",
+      "city": "Reggio Emilia",
+      "country": "Italy",
+      "primaryColor": "#7A3042",
+      "secondaryColor": "#DCE6C8",
+      "foundedYear": 1910,
+      "history": {
+        "summary": "농업 협동조합과 공방 장인들이 함께 창단했다. 팬 참여형 구단 운영과 지역 선수 육성을 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1910,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1932,
+            "event": "스타디오 델 트리폴리오 개장"
+          },
+          {
+            "year": 1989,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2012,
+            "event": "지역 공방·기업과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-G-STADIUM",
+        "name": "Stadio del Trifoglio",
+        "nameKo": "스타디오 델 트리폴리오",
+        "city": "Reggio Emilia",
+        "openedYear": 1932,
+        "capacity": 18400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#7A3042",
+        "secondaryColor": "#DCE6C8",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "클로버와 방패",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-G-ITA2-H",
+          "opponentTeamId": "ITA2-H",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-G-ITA1-M",
+          "opponentTeamId": "ITA1-M",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-H",
+      "code": "H",
+      "name": "Estense Azzurra Ferrara",
+      "nameKo": "에스텐세 아주라 페라라",
+      "shortName": "EAF",
+      "city": "Ferrara",
+      "country": "Italy",
+      "primaryColor": "#5A9AC7",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1907,
+      "history": {
+        "summary": "성벽 주변 교사와 강변 상인들이 만든 주말 축구 모임에서 출발했다. 지역 학교와 기술적인 풋볼 교육을 공유한다.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1929,
+            "event": "스타디오 델레 코르티 개장"
+          },
+          {
+            "year": 1977,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2019,
+            "event": "팬 운영위원회와 구단 기록관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-H-STADIUM",
+        "name": "Stadio delle Corti",
+        "nameKo": "스타디오 델레 코르티",
+        "city": "Ferrara",
+        "openedYear": 1929,
+        "capacity": 17200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#5A9AC7",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "성문과 파란 별",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-G-ITA2-H",
+          "opponentTeamId": "ITA2-G",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-H-ITA1-I",
+          "opponentTeamId": "ITA1-I",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-I",
+      "code": "I",
+      "name": "Arca del Santo Padova",
+      "nameKo": "아르카 델 산토 파도바",
+      "shortName": "ASP",
+      "city": "Padova",
+      "country": "Italy",
+      "primaryColor": "#F1F1F1",
+      "secondaryColor": "#B33441",
+      "foundedYear": 1905,
+      "history": {
+        "summary": "대학 체육 모임과 회랑 주변 상인들이 조직한 구단이다. 조직적인 패스 축구와 선수 발굴을 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1905,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1927,
+            "event": "스타디오 델레 로제 개장"
+          },
+          {
+            "year": 1982,
+            "event": "지역 대학 초청 컵 우승"
+          },
+          {
+            "year": 2007,
+            "event": "연고지 학교와 연계한 유소년 육성 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-I-STADIUM",
+        "name": "Stadio delle Logge",
+        "nameKo": "스타디오 델레 로제",
+        "city": "Padova",
+        "openedYear": 1927,
+        "capacity": 18800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#F1F1F1",
+        "secondaryColor": "#B33441",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "회랑과 방패",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-I-ITA2-J",
+          "opponentTeamId": "ITA2-J",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-I-ITA1-L",
+          "opponentTeamId": "ITA1-L",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-J",
+      "code": "J",
+      "name": "Oro Berico Vicenza",
+      "nameKo": "오로 베리코 비첸차",
+      "shortName": "OBV",
+      "city": "Vicenza",
+      "country": "Italy",
+      "primaryColor": "#B63640",
+      "secondaryColor": "#F3E4C5",
+      "foundedYear": 1906,
+      "history": {
+        "summary": "금속 공예 장인과 언덕 마을 주민들의 연합팀에서 출발했다. 체계적인 수비와 홈 응원 문화가 특징이다.",
+        "timeline": [
+          {
+            "year": 1906,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "스타디오 델레 콜리네 개장"
+          },
+          {
+            "year": 1978,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2014,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-J-STADIUM",
+        "name": "Stadio delle Colline",
+        "nameKo": "스타디오 델레 콜리네",
+        "city": "Vicenza",
+        "openedYear": 1928,
+        "capacity": 16400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B63640",
+        "secondaryColor": "#F3E4C5",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "금빛 언덕과 기둥",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-I-ITA2-J",
+          "opponentTeamId": "ITA2-I",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-J-ITA1-K",
+          "opponentTeamId": "ITA1-K",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-K",
+      "code": "K",
+      "name": "Bora Adriatica Trieste",
+      "nameKo": "보라 아드리아티카 트리에스테",
+      "shortName": "BAT",
+      "city": "Trieste",
+      "country": "Italy",
+      "primaryColor": "#C33944",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "아드리아해 항만과 철도 교통 종사자들이 창단했다. 해안의 강한 바람과 긴 원정에 적응한 체력 축구를 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1925,
+            "event": "스타디오 델 벤토 개장"
+          },
+          {
+            "year": 1983,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2021,
+            "event": "지역 공방·기업과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-K-STADIUM",
+        "name": "Stadio del Vento",
+        "nameKo": "스타디오 델 벤토",
+        "city": "Trieste",
+        "openedYear": 1925,
+        "capacity": 20500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#C33944",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "바람과 항구",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-K-ITA2-L",
+          "opponentTeamId": "ITA2-L",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-K-ITA1-Q",
+          "opponentTeamId": "ITA1-Q",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-L",
+      "code": "L",
+      "name": "Golfo degli Arsenali",
+      "nameKo": "골포 델리 아르세날리",
+      "shortName": "GDA",
+      "city": "La Spezia",
+      "country": "Italy",
+      "primaryColor": "#F0F0F0",
+      "secondaryColor": "#22252A",
+      "foundedYear": 1909,
+      "history": {
+        "summary": "조선소 기술자와 항만 노동자들의 운동 모임에서 출발했다. 강한 활동량과 단결된 수비를 중시한다.",
+        "timeline": [
+          {
+            "year": 1909,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1931,
+            "event": "스타디오 델리 아르세날리 개장"
+          },
+          {
+            "year": 1992,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2009,
+            "event": "팬 운영위원회와 구단 기록관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-L-STADIUM",
+        "name": "Stadio degli Arsenali",
+        "nameKo": "스타디오 델리 아르세날리",
+        "city": "La Spezia",
+        "openedYear": 1931,
+        "capacity": 14200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#F0F0F0",
+        "secondaryColor": "#22252A",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "선박과 공구",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-K-ITA2-L",
+          "opponentTeamId": "ITA2-K",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-L-ITA1-H",
+          "opponentTeamId": "ITA1-H",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-M",
+      "code": "M",
+      "name": "Faro Tirreno Livorno",
+      "nameKo": "파로 티레노 리보르노",
+      "shortName": "FTL",
+      "city": "Livorno",
+      "country": "Italy",
+      "primaryColor": "#813B4B",
+      "secondaryColor": "#E9D9C1",
+      "foundedYear": 1905,
+      "history": {
+        "summary": "티레니아해 부두 상인과 선원들이 만든 축구팀이다. 항구 팬 조합과 함께 지역 스포츠 활동을 지원한다.",
+        "timeline": [
+          {
+            "year": 1905,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1926,
+            "event": "스타디오 델 파로 티레노 개장"
+          },
+          {
+            "year": 1988,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2016,
+            "event": "연고지 학교와 연계한 유소년 육성 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-M-STADIUM",
+        "name": "Stadio del Faro Tirreno",
+        "nameKo": "스타디오 델 파로 티레노",
+        "city": "Livorno",
+        "openedYear": 1926,
+        "capacity": 17600,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#813B4B",
+        "secondaryColor": "#E9D9C1",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "등대와 바다",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-M-ITA2-N",
+          "opponentTeamId": "ITA2-N",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-M-ITA1-S",
+          "opponentTeamId": "ITA1-S",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-N",
+      "code": "N",
+      "name": "Grifo dell'Umbria Perugia",
+      "nameKo": "그리포 델룸브리아 페루자",
+      "shortName": "GUP",
+      "city": "Perugia",
+      "country": "Italy",
+      "primaryColor": "#BF3C44",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "대학 체육 모임과 언덕 도시의 장인들이 연합했다. 재능 있는 젊은 선수에게 출전 기회를 제공하는 전통을 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "스타디오 델 콜레 움브로 개장"
+          },
+          {
+            "year": 1985,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2023,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-N-STADIUM",
+        "name": "Stadio del Colle Umbro",
+        "nameKo": "스타디오 델 콜레 움브로",
+        "city": "Perugia",
+        "openedYear": 1930,
+        "capacity": 17200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#BF3C44",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "그리핀과 언덕",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-M-ITA2-N",
+          "opponentTeamId": "ITA2-M",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-N-ITA1-G",
+          "opponentTeamId": "ITA1-G",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-O",
+      "code": "O",
+      "name": "Acciaio Nera Terni",
+      "nameKo": "아차이오 네라 테르니",
+      "shortName": "ANT",
+      "city": "Terni",
+      "country": "Italy",
+      "primaryColor": "#277A50",
+      "secondaryColor": "#B63340",
+      "foundedYear": 1907,
+      "history": {
+        "summary": "네라강 제철소 직원과 공업 교육생의 체육팀에서 출발했다. 강한 압박과 직선적 역습을 주된 경기 문화로 삼는다.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "스타디오 델레 아차이에리에 개장"
+          },
+          {
+            "year": 1976,
+            "event": "지역 산업 컵 우승"
+          },
+          {
+            "year": 2011,
+            "event": "지역 공방·기업과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-O-STADIUM",
+        "name": "Stadio delle Acciaierie",
+        "nameKo": "스타디오 델레 아차이에리에",
+        "city": "Terni",
+        "openedYear": 1928,
+        "capacity": 14500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#277A50",
+        "secondaryColor": "#B63340",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "강철과 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-O-ITA2-P",
+          "opponentTeamId": "ITA2-P",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-O-ITA1-C",
+          "opponentTeamId": "ITA1-C",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-P",
+      "code": "P",
+      "name": "Onda Azzurra Pescara",
+      "nameKo": "온다 아주라 페스카라",
+      "shortName": "OAP",
+      "city": "Pescara",
+      "country": "Italy",
+      "primaryColor": "#4699CF",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1912,
+      "history": {
+        "summary": "해안 어업인과 철도 종사자들이 함께 설립했다. 빠른 측면 전개 및 해변 지역 청소년의 성장에 투자해왔다.",
+        "timeline": [
+          {
+            "year": 1912,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1934,
+            "event": "스타디오 델레 온데 개장"
+          },
+          {
+            "year": 1991,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2018,
+            "event": "팬 운영위원회와 구단 기록관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-P-STADIUM",
+        "name": "Stadio delle Onde",
+        "nameKo": "스타디오 델레 온데",
+        "city": "Pescara",
+        "openedYear": 1934,
+        "capacity": 16300,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#4699CF",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "파란 파도와 돛",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-O-ITA2-P",
+          "opponentTeamId": "ITA2-O",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-P-ITA1-N",
+          "opponentTeamId": "ITA1-N",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-Q",
+      "code": "Q",
+      "name": "Tavoliere Rosso Foggia",
+      "nameKo": "타볼리에레 로소 포자",
+      "shortName": "TRF",
+      "city": "Foggia",
+      "country": "Italy",
+      "primaryColor": "#B53240",
+      "secondaryColor": "#282828",
+      "foundedYear": 1910,
+      "history": {
+        "summary": "평야의 농업 노동자들과 농산물 시장 상인들이 결성한 팀이다. 지역 공동체의 응원을 바탕으로 빠른 공격을 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1910,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1933,
+            "event": "스타디오 델라 피아누라 개장"
+          },
+          {
+            "year": 1987,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2006,
+            "event": "연고지 학교와 연계한 유소년 육성 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-Q-STADIUM",
+        "name": "Stadio della Pianura",
+        "nameKo": "스타디오 델라 피아누라",
+        "city": "Foggia",
+        "openedYear": 1933,
+        "capacity": 14800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B53240",
+        "secondaryColor": "#282828",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "밀 이삭과 붉은 평야",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-Q-ITA2-R",
+          "opponentTeamId": "ITA2-R",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-Q-ITA1-N",
+          "opponentTeamId": "ITA1-N",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-R",
+      "code": "R",
+      "name": "Sila Guardia Cosenza",
+      "nameKo": "실라 과르디아 코센차",
+      "shortName": "SGC",
+      "city": "Cosenza",
+      "country": "Italy",
+      "primaryColor": "#315887",
+      "secondaryColor": "#A73242",
+      "foundedYear": 1913,
+      "history": {
+        "summary": "산림 관리인과 지역 학교 교사들의 운동 모임에서 발전했다. 산간 공동체의 인재 발굴 및 팀 결속을 중시한다.",
+        "timeline": [
+          {
+            "year": 1913,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1935,
+            "event": "스타디오 데이 보스키 개장"
+          },
+          {
+            "year": 1993,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2013,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-R-STADIUM",
+        "name": "Stadio dei Boschi",
+        "nameKo": "스타디오 데이 보스키",
+        "city": "Cosenza",
+        "openedYear": 1935,
+        "capacity": 13100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#315887",
+        "secondaryColor": "#A73242",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "산림과 망루",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-Q-ITA2-R",
+          "opponentTeamId": "ITA2-Q",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-R-ITA1-T",
+          "opponentTeamId": "ITA1-T",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-S",
+      "code": "S",
+      "name": "Etna Fiamma Catania",
+      "nameKo": "에트나 피암마 카타니아",
+      "shortName": "EFC",
+      "city": "Catania",
+      "country": "Italy",
+      "primaryColor": "#B63440",
+      "secondaryColor": "#234C82",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "에트나 화산 기슭의 석재 가공 장인과 항구 종사자들이 창단했다. 빠른 전환과 강한 홈 분위기로 성장했다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "스타디오 델라 라바 개장"
+          },
+          {
+            "year": 1986,
+            "event": "시칠리아 지역 컵 우승"
+          },
+          {
+            "year": 2020,
+            "event": "지역 공방·기업과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-S-STADIUM",
+        "name": "Stadio della Lava",
+        "nameKo": "스타디오 델라 라바",
+        "city": "Catania",
+        "openedYear": 1930,
+        "capacity": 22900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B63440",
+        "secondaryColor": "#234C82",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "화산과 불꽃",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-S-ITA2-T",
+          "opponentTeamId": "ITA2-T",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-S-ITA1-O",
+          "opponentTeamId": "ITA1-O",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ITA2-T",
+      "code": "T",
+      "name": "Stretto Dorato Messina",
+      "nameKo": "스트레토 도라토 메시나",
+      "shortName": "SDM",
+      "city": "Messina",
+      "country": "Italy",
+      "primaryColor": "#DDB43A",
+      "secondaryColor": "#B73942",
+      "foundedYear": 1911,
+      "history": {
+        "summary": "메시나 해협 페리 기사와 부두 노동자들의 팀이 통합했다. 섬과 본토를 연결하는 스포츠 교류를 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1911,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1933,
+            "event": "스타디오 델로 스트레토 개장"
+          },
+          {
+            "year": 1994,
+            "event": "전국 2부 승격"
+          },
+          {
+            "year": 2008,
+            "event": "팬 운영위원회와 구단 기록관 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ITA2-T-STADIUM",
+        "name": "Stadio dello Stretto",
+        "nameKo": "스타디오 델로 스트레토",
+        "city": "Messina",
+        "openedYear": 1933,
+        "capacity": 18800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#DDB43A",
+        "secondaryColor": "#B73942",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "해협과 황금색 별",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ITA2-RIV-ITA2-S-ITA2-T",
+          "opponentTeamId": "ITA2-S",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ITA2-RIV-ITA2-T-ITA1-O",
+          "opponentTeamId": "ITA1-O",
+          "priority": "SECONDARY"
+        }
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "id": "ITA2-RIV-ITA2-A-ITA2-D",
+      "teamIds": [
+        "ITA2-A",
+        "ITA2-D"
+      ],
+      "name": "Derby dei Laghi e del Dora",
+      "nameKo": "호수·도라 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1927,
+      "intensity": 82,
+      "historyKo": "토리노 도라강 공방과 코모 호숫가 비단 산업 팀이 북서부 산업 초청 대회에서 대결했다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-B-ITA2-C",
+      "teamIds": [
+        "ITA2-B",
+        "ITA2-C"
+      ],
+      "name": "Derby delle Officine Lombarde",
+      "nameKo": "롬바르디아 공방 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1926,
+      "intensity": 92,
+      "historyKo": "브레시아 금속 가공업과 몬차 가구 장인 공동체의 지역 대회 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-E-ITA2-F",
+      "teamIds": [
+        "ITA2-E",
+        "ITA2-F"
+      ],
+      "name": "Derby del Fiume e dei Motori",
+      "nameKo": "강·기계 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1931,
+      "intensity": 86,
+      "historyKo": "크레모나의 공방과 모데나의 기계 산업 구단이 포강 권역 대회에서 경쟁했다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-G-ITA2-H",
+      "teamIds": [
+        "ITA2-G",
+        "ITA2-H"
+      ],
+      "name": "Derby delle Corti Emiliane",
+      "nameKo": "에밀리아 궁정 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1937,
+      "intensity": 91,
+      "historyKo": "레조에밀리아 농업 협동조합과 페라라 성벽 인근 상인 공동체가 에밀리아 대표권을 놓고 경쟁한다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-I-ITA2-J",
+      "teamIds": [
+        "ITA2-I",
+        "ITA2-J"
+      ],
+      "name": "Derby delle Logge e Colline",
+      "nameKo": "회랑·언덕 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1919,
+      "intensity": 96,
+      "historyKo": "파도바와 비첸차의 대학·공예 공동체가 베네토 지역 대회에서 맞붙었다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-K-ITA2-L",
+      "teamIds": [
+        "ITA2-K",
+        "ITA2-L"
+      ],
+      "name": "Coppa degli Arsenali",
+      "nameKo": "조선소 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1926,
+      "intensity": 79,
+      "historyKo": "트리에스테와 라스페치아의 항만·조선 기술학교들이 초청 컵에서 대결한 역사를 갖는다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-M-ITA2-N",
+      "teamIds": [
+        "ITA2-M",
+        "ITA2-N"
+      ],
+      "name": "Coppa dei Mercanti Centrali",
+      "nameKo": "중부 상인 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1929,
+      "intensity": 80,
+      "historyKo": "리보르노 항구와 페루자의 언덕 도시 상인들이 중부 지역 초청 대회에서 경쟁했다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-O-ITA2-P",
+      "teamIds": [
+        "ITA2-O",
+        "ITA2-P"
+      ],
+      "name": "Derby degli Appennini",
+      "nameKo": "아펜니노 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1937,
+      "intensity": 87,
+      "historyKo": "테르니의 제철공업과 페스카라의 해안 철도 공동체가 아펜니노산맥을 잇는 지역 대회에서 라이벌이 되었다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-Q-ITA2-R",
+      "teamIds": [
+        "ITA2-Q",
+        "ITA2-R"
+      ],
+      "name": "Coppa delle Pianure e dei Boschi",
+      "nameKo": "평야·숲 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1924,
+      "intensity": 81,
+      "historyKo": "포자의 농업 평야와 코센차 산림 공동체의 남부 구단 초청 대회에서 경쟁이 시작됐다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-S-ITA2-T",
+      "teamIds": [
+        "ITA2-S",
+        "ITA2-T"
+      ],
+      "name": "Derby della Lava e dello Stretto",
+      "nameKo": "용암·해협 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1926,
+      "intensity": 97,
+      "historyKo": "카타니아 화산 지대와 메시나 해협의 항구 공동체가 시칠리아 동부의 대표권을 겨룬다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-A-ITA1-E",
+      "teamIds": [
+        "ITA2-A",
+        "ITA1-E"
+      ],
+      "name": "Derby delle Due Rive di Torino",
+      "nameKo": "토리노 양안 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1924,
+      "intensity": 98,
+      "historyKo": "포강 기계 공방 구단과 도라강 제철 공방 구단 사이의 토리노 지역 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-B-ITA1-J",
+      "teamIds": [
+        "ITA2-B",
+        "ITA1-J"
+      ],
+      "name": "Derby delle Valli Lombarde",
+      "nameKo": "롬바르디아 계곡 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1928,
+      "intensity": 97,
+      "historyKo": "브레시아 금속공업과 베르가모 직물 공방의 지역 대표권 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-C-ITA1-A",
+      "teamIds": [
+        "ITA2-C",
+        "ITA1-A"
+      ],
+      "name": "Derby della Brianza",
+      "nameKo": "브리안차 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1925,
+      "intensity": 92,
+      "historyKo": "몬차 가구 공방과 밀라노 운하 상업 공동체의 인접 도시 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-D-ITA1-B",
+      "teamIds": [
+        "ITA2-D",
+        "ITA1-B"
+      ],
+      "name": "Derby della Seta e delle Officine",
+      "nameKo": "비단·공방 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1928,
+      "intensity": 89,
+      "historyKo": "코모의 비단 산업과 밀라노 철도 공방 팬의 지역 대회 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-E-ITA1-M",
+      "teamIds": [
+        "ITA2-E",
+        "ITA1-M"
+      ],
+      "name": "Derby dei Ponti del Po",
+      "nameKo": "포강 다리 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1921,
+      "intensity": 90,
+      "historyKo": "크레모나와 파르마의 포강 교역 공동체 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-F-ITA1-I",
+      "teamIds": [
+        "ITA2-F",
+        "ITA1-I"
+      ],
+      "name": "Derby dei Motori e Portici",
+      "nameKo": "기계·회랑 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1935,
+      "intensity": 95,
+      "historyKo": "모데나와 볼로냐의 에밀리아 지역 기술·대학 공동체 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-G-ITA1-M",
+      "teamIds": [
+        "ITA2-G",
+        "ITA1-M"
+      ],
+      "name": "Derby del Ducato Emiliano",
+      "nameKo": "에밀리아 공국 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1924,
+      "intensity": 96,
+      "historyKo": "레조에밀리아 농업 협동조합과 파르마 지역 상업 공동체의 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-H-ITA1-I",
+      "teamIds": [
+        "ITA2-H",
+        "ITA1-I"
+      ],
+      "name": "Derby delle Corti del Reno",
+      "nameKo": "레노강 궁정 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1918,
+      "intensity": 94,
+      "historyKo": "페라라와 볼로냐의 시장 상인 및 학교 공동체 간 지역 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-I-ITA1-L",
+      "teamIds": [
+        "ITA2-I",
+        "ITA1-L"
+      ],
+      "name": "Derby delle Acque Venete",
+      "nameKo": "베네토 물길 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1922,
+      "intensity": 95,
+      "historyKo": "파도바 대학 구단과 베네치아 운하 공동체의 베네토 지역 대표권 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-J-ITA1-K",
+      "teamIds": [
+        "ITA2-J",
+        "ITA1-K"
+      ],
+      "name": "Derby dei Colli Veneti",
+      "nameKo": "베네토 언덕 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1921,
+      "intensity": 97,
+      "historyKo": "비첸차와 베로나 장인 공동체 사이의 지역 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-K-ITA1-Q",
+      "teamIds": [
+        "ITA2-K",
+        "ITA1-Q"
+      ],
+      "name": "Derby del Confine Adriatico",
+      "nameKo": "아드리아해 국경 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1926,
+      "intensity": 96,
+      "historyKo": "트리에스테와 우디네의 프리울리 및 국경 지역 교역 구단 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-L-ITA1-H",
+      "teamIds": [
+        "ITA2-L",
+        "ITA1-H"
+      ],
+      "name": "Derby dei Fari Liguri",
+      "nameKo": "리구리아 등대 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1923,
+      "intensity": 96,
+      "historyKo": "라스페치아 조선소와 제노바 해운 공동체가 리구리아 지역 컵에서 맞붙었다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-M-ITA1-S",
+      "teamIds": [
+        "ITA2-M",
+        "ITA1-S"
+      ],
+      "name": "Derby della Costa Toscana",
+      "nameKo": "토스카나 해안 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1933,
+      "intensity": 98,
+      "historyKo": "리보르노 선원과 피사 강변 주민의 토스카나 해안권 축구 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-N-ITA1-G",
+      "teamIds": [
+        "ITA2-N",
+        "ITA1-G"
+      ],
+      "name": "Coppa dei Colli Centrali",
+      "nameKo": "중부 언덕 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1923,
+      "intensity": 85,
+      "historyKo": "페루자와 피렌체의 대학 및 공예 공동체 초청 컵에서 경쟁했다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-O-ITA1-C",
+      "teamIds": [
+        "ITA2-O",
+        "ITA1-C"
+      ],
+      "name": "Derby della Nera e del Tevere",
+      "nameKo": "네라·테베레 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1919,
+      "intensity": 88,
+      "historyKo": "테르니 제철 공동체와 로마 테베레강 시장 구단의 중부 지역 대회 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-P-ITA1-N",
+      "teamIds": [
+        "ITA2-P",
+        "ITA1-N"
+      ],
+      "name": "Derby della Costa Adriatica",
+      "nameKo": "아드리아해 해안 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1936,
+      "intensity": 90,
+      "historyKo": "페스카라와 바리의 아드리아해 철도·항만 공동체 간 대회 라이벌이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-Q-ITA1-N",
+      "teamIds": [
+        "ITA2-Q",
+        "ITA1-N"
+      ],
+      "name": "Derby del Tavoliere e Levante",
+      "nameKo": "타볼리에레·레반테 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1935,
+      "intensity": 97,
+      "historyKo": "포자의 농업 공동체와 바리의 주요 항만 공동체가 풀리아 대표권을 두고 경쟁한다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-R-ITA1-T",
+      "teamIds": [
+        "ITA2-R",
+        "ITA1-T"
+      ],
+      "name": "Coppa delle Terre del Sud",
+      "nameKo": "남부 대지 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "SECONDARY",
+      "sinceYear": 1927,
+      "intensity": 86,
+      "historyKo": "코센차 산림 공동체와 살레르노 해안 주민들이 남부 초청 컵에서 경쟁해 왔다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-S-ITA1-O",
+      "teamIds": [
+        "ITA2-S",
+        "ITA1-O"
+      ],
+      "name": "Derby dei Due Porti Siciliani",
+      "nameKo": "시칠리아 두 항구 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1918,
+      "intensity": 98,
+      "historyKo": "카타니아의 화산석 장인 및 항구와 팔레르모의 감귤 시장·해운 공동체 간 섬 대표권 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ITA2-RIV-ITA2-T-ITA1-O",
+      "teamIds": [
+        "ITA2-T",
+        "ITA1-O"
+      ],
+      "name": "Derby dello Stretto e della Conca",
+      "nameKo": "해협·콘카 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1922,
+      "intensity": 93,
+      "historyKo": "메시나 해협 교통 공동체와 팔레르모 항구 상인들의 시칠리아 지역 대결이다.",
+      "fictional": true
+    }
+  ]
+}
