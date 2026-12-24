@@ -115,7 +115,7 @@
   const rows=sorted.map(p=>'<tr data-odds-row data-search="'+esc([p.nameKo,p.name,p.position,meta(p.collection)?.name,p.overall].join(" ").toLowerCase())+'"><td><strong>'+esc(p.nameKo)+'</strong><small>'+esc(p.position)+' · '+p.overall+'</small></td><td class="'+(isLegend(p)?'odds-legend':'')+'">'+esc(meta(p.collection)?.name)+'</td>'+maps.map(m=>{const chance=m.get(p.id)||0;return '<td class="'+(chance?'':'odds-zero')+'">'+pct(chance)+'</td>'}).join("")+'</tr>').join("");
   return '<details class="pack-all-odds"><summary><span><strong>선수별 획득 확률</strong><small>전체 '+players.length+'명 · 현재 보유 카드 반영</small></span><span>확률표 보기</span></summary><div class="pack-odds-panel"><p>보유 중이거나 해당 팩에서 나오지 않는 카드는 0%입니다. 실제 추첨 확률을 소수점 여섯 자리까지 표시합니다.</p><div class="pack-odds-search"><label for="pack-odds-search">선수 검색</label><input type="search" id="pack-odds-search" data-pack-odds-search placeholder="선수 이름, 포지션, 등급, OVR" autocomplete="off"><span data-odds-count aria-live="polite">'+players.length+'명</span></div><div class="pack-odds-scroll" tabindex="0" aria-label="선수별 획득 확률 표"><table><thead><tr><th scope="col">선수</th><th scope="col">등급</th>'+PACKS.map(k=>'<th scope="col">'+k.label+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div></div></details>';
  }
- root.document?.addEventListener("input",event=>{
+ root.document?.addEventListener?.("input",event=>{
   const field=event.target;if(!field?.matches?.("[data-pack-odds-search]"))return;
   const panel=field.closest(".pack-odds-panel"),query=field.value.trim().toLowerCase().split(/\s+/).filter(Boolean);let count=0;
   for(const row of panel.querySelectorAll("[data-odds-row]")){row.hidden=!query.every(q=>row.dataset.search.includes(q));if(!row.hidden)count++;}
