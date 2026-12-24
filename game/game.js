@@ -1003,7 +1003,7 @@ let spatialRAF=null,spatialLast=null,halftimeTimer=null,spatialPopupTimer=null,f
 function stopLiveTimer(){if(liveTimer!==null){clearTimeout(liveTimer);liveTimer=null;}if(spatialRAF!==null){window.cancelAnimationFrame?.(spatialRAF);spatialRAF=null;}spatialLast=null;if(halftimeTimer!==null){clearTimeout(halftimeTimer);halftimeTimer=null;}}
 let broadcastIncidentTimers=[];
 function clearBroadcastIncidents(){broadcastIncidentTimers.forEach(clearTimeout);broadcastIncidentTimers=[];}
-function stopLivePitch(){closeFulltime();clearBroadcastIncidents();if(spatialPopupTimer!==null){clearTimeout(spatialPopupTimer);spatialPopupTimer=null;}pitchController?.destroy?.();pitchController=null;}
+function stopLivePitch(){clearBackgroundMatch();closeFulltime();clearBroadcastIncidents();if(spatialPopupTimer!==null){clearTimeout(spatialPopupTimer);spatialPopupTimer=null;}pitchController?.destroy?.();pitchController=null;}
 // Reveal the engine's real events only as the animated shot reaches its outcome.
 function broadcastVisible(s,events,revealed,decisionCount=Infinity,incidentCount=Infinity){
  const full=live.snapshot(s.fixture,s.minute);
@@ -1068,6 +1068,92 @@ function scheduleLive(delay){
 // A single monotonic RAF clock governs the continuous match; overlays have their
 // own expiration, never extend a football minute or suspend canvas motion.
 const SPATIAL_MINUTE_MS=1500,HALFTIME_MS=5000,KICKOFF_MS=3000,FULLTIME_MS=4200;
+// A hidden browser tab can throttle timers or suspend RAF entirely. Keep a
+// real-time position independently of rendering, including the two kickoffs
+// and halftime; catch up before resuming instead of replaying expired popups.
+let backgroundMatch=null,backgroundMatchTimer=null;
+function backgroundClock(s,wall,mono,page){
+ const unit=SPATIAL_MINUTE_MS/s.speed,half=KICKOFF_MS+45*unit,second=half+HALFTIME_MS+KICKOFF_MS,end=second+45*unit;
+ if(s.saveError)return null;
+ let position;
+ if(page==="prematch"&&prematchLaunching&&s.kickoffDeadline!=null)position=KICKOFF_MS-(s.kickoffDeadline-mono);
+ else if(page!=="live")return null;
+ else if(s.finished)position=end;
+ else if(s.halftimeBreak&&s.halftimeDeadline!=null)position=half+HALFTIME_MS-(s.halftimeDeadline-mono);
+ else if(s.secondKickoffDeadline!=null)position=second-(s.secondKickoffDeadline-mono);
+ else if(s.paused)return null;
+ else{
+  const played=s.minute===0?0:s.frames?.length?s.minute-1+(s.spatialProgress??1):s.minute;
+  position=KICKOFF_MS+played*unit+(s.halftimeShown||played>45?HALFTIME_MS+KICKOFF_MS:0);
+ }
+ return {session:s,wall,position:Math.min(end,Math.max(0,position)),unit,half,second,end};
+}
+function backgroundPosition(clock,wall){
+ const position=Math.min(clock.end,clock.position+Math.max(0,wall-clock.wall));
+ if(position>=clock.end)return {phase:"fulltime",played:90,remaining:0};
+ if(position<KICKOFF_MS)return {phase:"kickoff",played:0,remaining:KICKOFF_MS-position};
+ if(position<clock.half)return {phase:"playing",played:(position-KICKOFF_MS)/clock.unit,remaining:0};
+ if(position<clock.half+HALFTIME_MS)return {phase:"halftime",played:45,remaining:clock.half+HALFTIME_MS-position};
+ if(position<clock.second)return {phase:"second-kickoff",played:45,remaining:clock.second-position};
+ return {phase:"playing",played:45+(position-clock.second)/clock.unit,remaining:0};
+}
+function clearBackgroundMatch(){
+ if(backgroundMatchTimer!==null)clearTimeout(backgroundMatchTimer);
+ backgroundMatchTimer=null;backgroundMatch=null;
+}
+function catchUpBackgroundMatch(clock,position){
+ const s=clock.session,mono=window.performance?.now?.()??Date.now();
+ clearBackgroundMatch();
+ if(liveSession!==s||!["live","prematch"].includes(state.page))return;
+ if(position.phase==="kickoff"){
+  s.kickoffDeadline=mono+position.remaining;renderPrematch();schedulePrematchKickoff(s);return;
+ }
+ if(state.page==="prematch"){clearPrematchKickoff();s.kickoffDeadline=null;state.page="live";}
+ s.halftimeBreak=position.phase==="halftime";s.halftimeDeadline=s.halftimeBreak?mono+position.remaining:null;
+ s.secondKickoffDeadline=position.phase==="second-kickoff"?mono+position.remaining:null;
+ s.halftimeShown=position.played>=45;s.halftime=position.played>=45;
+ s.paused=position.phase!=="playing";s.uiManagerOpen=false;s.selectedOut=null;s.selectedIn=null;
+ if(position.phase==="fulltime"){
+  // The fixture was already simulated by the real match engine. Store that
+  // one result through the normal commit path, without an off-screen ceremony.
+  live.finish(s);s.spatialProgress=1;s.fulltimePending=false;commitLive();return;
+ }
+ s.finished=false;
+ const played=Math.max(0,Math.min(90,position.played));
+ s.minute=s.frames?.length?Math.ceil(played-1e-9):Math.floor(played+1e-9);
+ s.spatialProgress=s.minute===0?1:Math.max(0,Math.min(1,played-(s.minute-1)));
+ const report=s.fixture.report,revealed=(events,defaultAt)=>events.filter(e=>e.minute===s.minute&&(e.at??defaultAt)<=s.spatialProgress+1e-6).length;
+ s.spatialRevealed=revealed(report.timeline,.82);s.spatialIncidents=revealed(report.incidents||[],0);s.spatialDecisions=revealed(report.decisions||[],0);
+ // Missed incidents are still in the commentary, score and match statistics.
+ // Do not replay their old cards or restart their reading timers.
+ render();
+}
+function wakeBackgroundMatch(){
+ const clock=backgroundMatch;if(!clock)return;
+ if(liveSession!==clock.session||!["live","prematch"].includes(state.page)){clearBackgroundMatch();return;}
+ const wall=Date.now(),position=backgroundPosition(clock,wall);
+ if(!document.hidden||position.phase==="fulltime"){catchUpBackgroundMatch(clock,position);return;}
+ if(backgroundMatchTimer!==null)clearTimeout(backgroundMatchTimer);
+ // The deadline is merely a wake-up hint. A delayed/frozen timer always uses
+ // actual wall time, so it cannot slow the match down or finish it twice.
+ backgroundMatchTimer=setTimeout(wakeBackgroundMatch,Math.max(1,clock.end-clock.position-Math.max(0,wall-clock.wall)));
+}
+function suspendMatchRendering(){
+ if(backgroundMatch)return;
+ const s=liveSession;if(!s)return;
+ const clock=backgroundClock(s,Date.now(),window.performance?.now?.()??Date.now(),state.page);
+ if(!clock)return; // previews and explicit user pauses must not advance
+ stopLiveTimer();clearBroadcastIncidents();closeFulltime();
+ if(prematchKickoffTimer!==null){clearTimeout(prematchKickoffTimer);prematchKickoffTimer=null;}
+ if(spatialPopupTimer!==null){clearTimeout(spatialPopupTimer);spatialPopupTimer=null;}
+ s.spatialAlertQueue=[];s.spatialAlertActive=false;s.spatialAlertItem=null;s.spatialAlertUntil=0;broadcastAlert(null);
+ backgroundMatch=clock;wakeBackgroundMatch();
+}
+function onMatchVisibility(){if(document.hidden)suspendMatchRendering();else wakeBackgroundMatch();}
+document.addEventListener?.("visibilitychange",onMatchVisibility);
+window.addEventListener?.("pageshow",onMatchVisibility);
+window.addEventListener?.("focus",()=>{if(!document.hidden)wakeBackgroundMatch();});
+
 function spatialVisible(s){
  const events=s.fixture.report.timeline.filter(e=>e.minute===s.minute);
  return s.spatialProgress>=1||s.minute===0||s.finished?live.snapshot(s.fixture,s.minute):broadcastVisible(s,events,s.spatialRevealed||0,s.spatialDecisions||0,s.spatialIncidents||0);
@@ -1196,6 +1282,7 @@ function renderSpatialLive(s){
  if(s.secondKickoffDeadline){broadcastPhaseScene("second-kickoff",s);scheduleSecondKickoff(s);}
  else if(s.halftimeBreak&&s.paused){broadcastPhaseScene("halftime",s);scheduleHalftime(s);}
  else {broadcastPhaseScene(null,s);if(s.finished&&!s.saveError)beginFulltime(s);else if(!s.paused&&!s.finished)spatialLoop(s);}
+ if(document.hidden)suspendMatchRendering();
 }
 function renderLive(events=[],tick=false){
  const s=liveSession;if(!s)return;if(s.frames?.length)return renderSpatialLive(s);clearBroadcastIncidents();
@@ -1304,13 +1391,17 @@ function renderKickoffCurtain(s){
 }
 function finishPrematchKickoff(s){
  if(!prematchLaunching||liveSession!==s||state.page!=="prematch"||s.minute!==0||s.finished)return;
- clearPrematchKickoff();s.paused=false;state.page="live";render();
+ clearPrematchKickoff();s.kickoffDeadline=null;s.paused=false;state.page="live";render();
  el.querySelector?.('[data-action="live-toggle"]')?.focus?.({preventScroll:true});
 }
 function startPrematchKickoff(s){
  if(prematchLaunching||prematchStep!==2||s.minute!==0||s.finished)return;
- prematchLaunching=true;s.paused=true;renderPrematch();
- const deadline=(window.performance?.now?.()??Date.now())+KICKOFF_MS;
+ prematchLaunching=true;s.paused=true;s.kickoffDeadline=(window.performance?.now?.()??Date.now())+KICKOFF_MS;renderPrematch();
+ schedulePrematchKickoff(s);if(document.hidden)suspendMatchRendering();
+}
+function schedulePrematchKickoff(s){
+ if(prematchKickoffTimer!==null)clearTimeout(prematchKickoffTimer);
+ const deadline=s.kickoffDeadline;
  const update=()=>{
   prematchKickoffTimer=null;if(!prematchLaunching||liveSession!==s||state.page!=="prematch")return;
   const remaining=Math.max(0,deadline-(window.performance?.now?.()??Date.now())),label=el.querySelector("#kickoff-count");
