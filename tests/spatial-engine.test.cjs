@@ -2,11 +2,11 @@
 const assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,V=FIFOSLive,league=C.world([require("../data/france-division-1.json")])[0],home=league.teams[0],away=league.teams[1],plan=L.defaultPlan(home),fixture={round:1,home:home.id,away:away.id};
-let totalGoals=0,totalShots=0,redObserved=false,flightObserved=false,distinctMovement=false;
+let totalGoals=0,totalShots=0,totalPasses=0,totalCompleted=0,topThrows=0,bottomThrows=0,redObserved=false,flightObserved=false,distinctMovement=false;
 for(let i=0;i<12;i++){
  const career=C.createCareer("엔진 QA",league,home.id,"spatial"+i),run=A.run(home,away,career,fixture,plan,"balanced",{},[],true),{result,frames}=run,r=result.report;
  assert.equal(r.engine,"spatial-v1");assert.equal(frames.length,90);assert.equal(r.possessions.length,90);assert.equal(r.spatialMetrics.length,90);assert.ok(r.home.passes+r.away.passes>50);assert.ok(r.home.completedPasses+r.away.completedPasses>10);assert.ok(r.home.interceptions+r.away.interceptions>0);
- totalGoals+=result.homeGoals+result.awayGoals;totalShots+=r.home.shots+r.away.shots;
+ totalGoals+=result.homeGoals+result.awayGoals;totalShots+=r.home.shots+r.away.shots;totalPasses+=r.home.passes+r.away.passes;totalCompleted+=r.home.completedPasses+r.away.completedPasses;
  const again=A.run(home,away,career,fixture,plan,"balanced",{});assert.deepEqual(again.result,result);
  for(const side of ["home","away"]){
   const shots=r.timeline.filter(e=>e.side===side);
@@ -24,6 +24,7 @@ for(let i=0;i<12;i++){
    assert.ok(Number.isFinite(sample.ball.x)&&Number.isFinite(sample.ball.y)&&sample.ball.height>=0);
    if(sample.ball.carrierId){const p=sample.players.find(p=>p.id===sample.ball.carrierId);if(p)assert.ok(Math.hypot((p.x-sample.ball.x)*105,(p.y-sample.ball.y)*68)<1.1);}
    if(sample.trail&&!sample.ball.carrierId)flightObserved=true;
+   if(sample.restart?.kind==="throw"){assert.equal(sample.ball.carrierId,null);assert.ok(sample.ball.y===0||Math.abs(sample.ball.y-1)<1e-9);assert.ok(Math.abs(sample.restart.y-sample.ball.y)<.02,"throw-in must use the sideline crossed by the actual ball");if(sample.restart.y<.5)topThrows++;else bottomThrows++;}
   }
   const a=samples[3],b=samples[4],deltas=b.players.map(p=>{const q=a.players.find(q=>q.id===p.id);return q?Math.round(Math.hypot(p.x-q.x,p.y-q.y)*10000):0;});
   if(new Set(deltas).size>8)distinctMovement=true;
@@ -32,11 +33,11 @@ for(let i=0;i<12;i++){
  for(const e of r.incidents.filter(x=>x.type==="red"&&x.minute<90)){redObserved=true;assert.ok(frames[e.minute].every(f=>f.players.every(p=>p.id!==e.playerId)));}
  assert.equal(frames[0][0].players.find(p=>p.side==="home").dir,1);assert.equal(frames[45][0].players.find(p=>p.side==="home").dir,-1);
 }
-assert.ok(flightObserved&&distinctMovement);assert.ok(totalGoals/12>1&&totalGoals/12<6);assert.ok(totalShots/12>12&&totalShots/12<55);
+assert.ok(flightObserved&&distinctMovement);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>1&&totalGoals/12<6);assert.ok(totalShots/12>12&&totalShots/12<55);
 const career=C.createCareer("엔진 QA",league,home.id,"spatial-live");const s=V.create(career,league,"balanced");
 assert.equal(s.frames.length,90);assert.equal(s.fixture.report.engine,"spatial-v1");const before=V.snapshot(s.fixture,30),prefix=JSON.stringify(s.frames.slice(0,30));
 s.minute=30;s.paused=true;V.setTactics(s,"attacking",{...s.detail,pressing:"high"});assert.deepEqual(V.snapshot(s.fixture,30),before);assert.equal(JSON.stringify(s.frames.slice(0,30)),prefix);
 const mid=FIFOSPitch.spatialFrame(s,31,.35);assert.ok(mid.players.length<=22);assert.ok(mid.players.every(p=>p.own===(p.side===(s.ownHome?"home":"away"))));
 s.minute=44;s.paused=false;V.tick(s);assert.equal(s.minute,45);assert.equal(s.paused,false);
 V.finish(s);assert.equal(V.snapshot(s.fixture,90).home.goals,s.fixture.homeGoals);const stored=V.forStorage(s);assert.ok(!JSON.stringify(stored).includes('"frames"'));assert.equal(stored.round,2);
-console.log("PASS spatial match: autonomous movement, ball flight, goal-plane validation, determinism, continuity, tactical prefix, halftime and compact save",{averageGoals:totalGoals/12,averageShots:totalShots/12,redObserved});
+console.log("PASS spatial match: autonomous movement, ball flight, goal-plane validation, determinism, continuity, tactical prefix, halftime and compact save",{averageGoals:totalGoals/12,averageShots:totalShots/12,redObserved,passCompletion:totalCompleted/totalPasses,topThrows,bottomThrows});

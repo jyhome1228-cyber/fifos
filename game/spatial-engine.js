@@ -26,7 +26,7 @@
   return {players,ball:{x:W/2,y:H/2,z:0,vx:0,vy:0,vz:0,owner:taker.id,side,flight:null},restart:null,lastPass:null,phase:"킥오프",time:0};
  }
  function nearest(list,point){let best=null,bd=Infinity;for(const p of list){const d=distance(p,point);if(d<bd){bd=d;best=p;}}return best;}
- function capture(w,minute){const b=w.ball;return {minute,step:w.sampleStep||0,phase:w.phase,players:w.players.filter(p=>p.active).map(p=>({id:p.id,side:p.side,index:p.index,row:p.row,position:p.position,number:p.number,name:p.name,dir:p.dir,x:p.x/W,y:p.y/H,vx:p.vx/W,vy:p.vy/H,active:p.id===b.owner})),ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot"}:null};}
+ function capture(w,minute){const b=w.ball;return {minute,step:w.sampleStep||0,phase:w.phase,players:w.players.filter(p=>p.active).map(p=>({id:p.id,side:p.side,index:p.index,row:p.row,position:p.position,number:p.number,name:p.name,dir:p.dir,x:p.x/W,y:p.y/H,vx:p.vx/W,vy:p.vy/H,active:p.id===b.owner})),ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot"}:null,restart:w.restart?{kind:w.restart.kind,x:w.restart.point.x/W,y:w.restart.point.y/H}:null};}
  function restart(w,side,point,kind,delay=1.5){
   const b=w.ball;const taker=nearest(w.players.filter(p=>p.active&&p.side===side&&(kind==="goalkick"?p.row===0:p.row>0)),point);w.restart={side,point,kind,left:delay,takerId:taker?.id||null};w.lastPass=null;b.owner=null;b.flight=null;b.vx=b.vy=b.vz=0;w.phase=kind==="kickoff"?"킥오프 준비":kind==="throw"?"스로인 준비":kind==="corner"?"코너킥 준비":kind==="freekick"?"프리킥 준비":"골킥 준비";
  }
@@ -41,7 +41,7 @@
   let best=null,value=-Infinity;
   const d=p.dir,facing=depth(p,d),direct=p.detail.passing==="direct",short=p.detail.passing==="short";
   for(const q of mates){if(q.id===p.id)continue;const len=distance(p,q);if(len<4||len>(direct?51:short?27:40))continue;
-   const lead=q.row>=2?clamp(len/17*.65,0,1.3):.25,point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
+   const lead=clamp(len/clamp(10+len*.34,12,24)*(q.row>=2?.76:.50),.15,1.45),point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
    // Reject offside receiving positions in the opponent's half.
    const line=opps.map(o=>depth(o,d)).sort((a,b)=>b-a)[1]??W;
    if(depth(q,d)>W/2&&depth(q,d)>Math.max(line,facing)+.5)continue;
@@ -66,7 +66,7 @@
    if(blocker&&distance(blocker,p)<9)target.y=clamp(p.y+(blocker.y>p.y?-8:8),3,H-3);
    return target;
   }
-  if(!b.owner&&p===chasers[p.side]&&!w.restart){const f=b.flight;if(f?.kind==="pass"&&f.side===p.side&&f.receiver===p.id)return f.point;return{x:clamp(b.x+b.vx*.20,.8,W-.8),y:clamp(b.y+b.vy*.20,.8,H-.8)};}
+  if(!b.owner&&p===chasers[p.side]&&!w.restart){const f=b.flight;if(f?.kind==="pass"&&f.side===p.side&&f.receiver===p.id&&f.age<(f.travelTime??1.5)+.25&&((f.point.x-b.x)*b.vx+(f.point.y-b.y)*b.vy)>0)return f.point;return{x:clamp(b.x+b.vx*.20,.8,W-.8),y:clamp(b.y+b.vy*.20,.8,H-.8)};}
   if(!w.restart&&!own&&p===press){return{x:clamp(b.x+(owner?.vx||0)*.20,.8,W-.8),y:clamp(b.y+(owner?.vy||0)*.20,.8,H-.8)};}
   if(!w.restart&&!own&&p===cover){return{x:clamp(b.x-d*5,2,W-2),y:clamp(lerp(b.y,34,.35)+(p.ay>34?5:-5),3,H-3)};}
   const line=p.detail.line==="high"?6:p.detail.line==="deep"?-6:0,shift=clamp((bd-50)*(own?(row===1?.40:.65):(row===1?.34:.54)),-19,19);
@@ -94,7 +94,7 @@
  function step(w,minute,index,rng,events){
   w.time+=DT;const b=w.ball,players=w.players.filter(p=>p.active),sides={home:players.filter(p=>p.side==="home"),away:players.filter(p=>p.side==="away")};
   let owner=players.find(p=>p.id===b.owner);if(b.owner&&!owner)b.owner=null;
-  const chasers={};for(const side of ["home","away"]){const list=sides[side].filter(p=>p.row>0),receiver=list.find(p=>p.id===b.flight?.receiver);chasers[side]=receiver||nearest(list,b);}
+  const chasers={};for(const side of ["home","away"]){const list=sides[side].filter(p=>p.row>0),f=b.flight,receiver=f?.kind==="pass"&&f.age<(f.travelTime??1.5)+.25?list.find(p=>p.id===f.receiver):null;chasers[side]=receiver||nearest(list,b);}
   const defend=other(b.side),defenders=sides[defend].filter(p=>p.row>0).sort((a,q)=>distance(a,b)-distance(q,b)),press=defenders[0],cover=defenders[1];
   for(const p of players){p.think-=DT;const urgent=p===owner||p.id===w.restart?.takerId||!w.restart&&(p===press||p===chasers[p.side]&&!b.owner);
    if(p.think<=0||urgent){const target=targetFor(p,w,owner,press,p===cover&&p.detail.pressing!=="low"?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26;}
@@ -120,9 +120,11 @@
    if(owner.hold>tempo&&(pressure<7||owner.hold>tempo+1.2||owner.row===0||rng()<rate(.28))){
     const choice=passChoice(owner,mates,opp,rng);
     if(choice&&(choice.value>0||pressure<4||owner.row===0||owner.hold>2.8)){
-     const err=(rng()+rng()-1)*Math.max(.3,(90-owner.pass)*.065+choice.len*.022),point={x:choice.point.x+err*.5,y:choice.point.y+err};
-     kick(w,owner,point,"pass",rng,{receiver:choice.q.id,loft:choice.len>29&&choice.clearance<5});return;}
-   }return;
+     // Accuracy changes the angle of the pass, not an arbitrary fixed x/y
+     // offset. Tight pressure and longer passes are harder to execute.
+     const dx=choice.point.x-owner.x,dy=choice.point.y-owner.y,len=Math.max(1,Math.hypot(dx,dy)),err=(rng()+rng()-1)*(.45+(99-Math.min(99,owner.pass))*.085+choice.len*.044+(pressure<3?1.6:pressure<6?.7:0)),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
+     kick(w,owner,point,"pass",rng,{receiver:choice.q.id,travelTime:len/clamp(10+len*.34,12,24),loft:choice.len>29&&choice.clearance<5});return;}
+   }if(owner.hold>.48&&w.phase!=="킥오프")w.phase=owner.row===0?"골키퍼 볼 소유":"볼 운반";return;
   }
   const f=b.flight,old={x:b.x,y:b.y,z:b.z};b.x+=b.vx*DT;b.y+=b.vy*DT;b.z=Math.max(0,b.z+b.vz*DT-4.9*DT*DT);b.vz=b.z>0?b.vz-9.8*DT:0;
   const friction=Math.pow(b.z>0?.992:.977,DT/.20);b.vx*=friction;b.vy*=friction;if(f)f.age+=DT;
@@ -132,7 +134,7 @@
   if(b.x<0||b.x>W)edgeT=Math.min(edgeT,clamp(((b.x<0?0:W)-old.x)/(dx||1),0,1));
   if(b.y<0||b.y>H)edgeT=Math.min(edgeT,clamp(((b.y<0?0:H)-old.y)/(dy||1),0,1));
   if(f?.age>.12||!f)for(const p of players){if(f?.playerId===p.id&&f.age<.65)continue;const u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1),px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u),dist=Math.hypot(p.x-px,p.y-py),keeper=p.row===0&&depth(p,p.dir)<17;
-   const radius=keeper?2.7+p.keeper*.016:f?.kind==="shot"?1.05:1.35+p.def*.005;
+   const radius=keeper?2.7+p.keeper*.016:f?.kind==="shot"?1.05:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.06:0.88)+p.dribble*.006:1.23+p.def*.008):1.35+p.def*.005;
    if(dist>radius||height>(keeper?2.7:1.15)||u>=interceptT||u>edgeT)continue;
    if(f?.kind==="shot"){if(p.side===f.side||f.attempted?.includes(p.id))continue;(f.attempted??=[]).push(p.id);
     if(!keeper&&rng()>.43||keeper&&rng()>clamp(.70+p.keeper*.0035-dist*.045,.32,.94))continue;}
@@ -146,13 +148,16 @@
     scoring=overGoal&&atY>30.34&&atY<37.66&&atZ<2.44,attacker=overGoal?(dir("home",minute)>0)===(edge===W)?"home":"away":null;
    b.x=lerp(old.x,b.x,u);b.y=atY;b.z=atZ;
    if(f?.kind==="shot"){const keeper=sides[other(f.side)].find(p=>p.row===0),type=scoring&&attacker===f.side?"goal":"miss";resolveShot(w,f,type,keeper,minute,events,index-1+u,{x:overGoal?edge:b.x,y:atY});if(type==="goal"){restart(w,other(f.side),{x:W/2,y:34},"kickoff",2.3);return;}}
-   if(!overGoal)restart(w,other(b.side),{x:clamp(b.x,2,W-2),y:b.y<0?1:H-1},"throw",.75);
+   // b.y has already been clipped to the crossed line. Use that line, not
+   // a negative-coordinate test which always fails after clipping.
+   if(!overGoal)restart(w,other(b.side),{x:clamp(b.x,2,W-2),y:atY<H/2?1:H-1},"throw",.75);
    else if(b.side===attacker)restart(w,other(attacker),{x:edge===0?4:W-4,y:34},"goalkick",1.1);
    else restart(w,attacker,{x:edge===0?1:W-1,y:atY<34?1:H-1},"corner",1.1);
    return;
   }
   if(f?.kind==="shot"&&(f.age>3||Math.hypot(b.vx,b.vy)<2)){resolveShot(w,f,"miss",sides[other(f.side)].find(p=>p.row===0),minute,events,index,b);b.flight=null;}
-  if(!f&&Math.hypot(b.vx,b.vy)<1){const p=nearest(players,b);if(p&&distance(p,b)<2)pickUp(w,p);}
+  if(f?.kind==="pass"&&(f.age>4.4||Math.hypot(b.vx,b.vy)<1.25)){b.flight=null;w.phase="루즈볼";}
+  if(!b.flight&&Math.hypot(b.vx,b.vy)<1){const p=nearest(players,b);if(p&&distance(p,b)<2)pickUp(w,p);}
  }
  function run(home,away,opts){
   const {afterMinute:after=0,endMinute:end=90,seed,homeFitness,awayFitness,homeTactic,awayTactic,homeDetails,awayDetails,incidents,penalties=[],previous,captureFrames=false}=opts;

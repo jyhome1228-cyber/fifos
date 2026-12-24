@@ -11,7 +11,7 @@ function harness(){
   setTimeout(fn,delay){timers.set(++id,{fn,at:now+delay});return id;},clearTimeout(i){timers.delete(i);},
   broadcastAlert:(e,visible)=>rendered.push({type:e?.type||"clear",at:now,score:visible?.home?.goals}),spatialVisible:()=>({home:{goals:session.score||0}}),
   renderSpatialLive:s=>resume.push({at:now,paused:s.paused}),spatialRefresh(){},broadcastPhaseScene(){}});
- vm.runInContext(flow+"\n"+halftime+"\n globalThis.director={spatialPopup,scheduleHalftime,popupDuration};",ctx);
+ vm.runInContext("const SPATIAL_MINUTE_MS=1500;\n"+flow+"\n"+halftime+"\n globalThis.director={spatialPopup,scheduleHalftime,popupDuration};",ctx);
  function advance(ms){const end=now+ms;while(true){const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;timers.delete(next[0]);next[1].fn();}now=end;}
  return {session,advance,rendered,resume,label,director:ctx.director};
 }
@@ -29,4 +29,11 @@ test("half-time counts down five real seconds then automatically resumes; manual
  assert.match(label.textContent,/5초/);advance(4999);assert.equal(session.paused,true);assert.equal(resume.length,0);
  advance(1);assert.equal(session.paused,false);assert.equal(session.halftimeBreak,false);assert.deepEqual(resume,[{at:5000,paused:false}]);
  const manual=harness();manual.director.scheduleHalftime(manual.session);manual.advance(1000);manual.session.halftimeDeadline=null;manual.advance(6000);assert.equal(manual.session.paused,true);assert.equal(manual.resume.length,0);
+});
+
+test("accelerated playback reserves time for an impending goal without hiding it from the match log",()=>{
+ const {director,session,rendered,advance}=harness();session.minute=10;session.spatialProgress=.2;session.fixture={report:{timeline:[{type:"goal",minute:12,at:.3}],incidents:[]}};
+ director.spatialPopup(session,{type:"yellow"});assert.equal(rendered.length,0);
+ session.minute=12;session.spatialProgress=.3;session.score=1;director.spatialPopup(session,{type:"goal",minute:12,at:.3});
+ assert.equal(rendered[0].type,"goal");advance(3599);assert.equal(rendered.length,1);advance(1);assert.equal(rendered.at(-1).type,"clear");
 });
