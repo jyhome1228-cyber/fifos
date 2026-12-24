@@ -18576,6 +18576,351 @@
             "physical": 65
           },
           "nameKo": "야신 바칼리"
+        },
+        {
+          "id": "ENG1-Q-19",
+          "name": "Lorenzo Bellandi",
+          "nameKo": "로렌초 벨란디",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 72,
+          "stats": {
+            "diving": 73,
+            "handling": 71,
+            "kicking": 68,
+            "reflexes": 75,
+            "positioning": 72
+          },
+          "nationality": "Italy"
+        },
+        {
+          "id": "ENG1-Q-20",
+          "name": "Emeka Nwafor",
+          "nameKo": "에메카 은와포르",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 73,
+          "stats": {
+            "pace": 68,
+            "shooting": 43,
+            "passing": 63,
+            "dribbling": 59,
+            "defending": 78,
+            "physical": 79
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-Q-21",
+          "name": "Sindre Eikrem",
+          "nameKo": "신드레 에이크렘",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 73,
+          "stats": {
+            "pace": 80,
+            "shooting": 52,
+            "passing": 71,
+            "dribbling": 74,
+            "defending": 73,
+            "physical": 70
+          },
+          "nationality": "Norway"
+        },
+        {
+          "id": "ENG1-Q-22",
+          "name": "Younes El Mansouri",
+          "nameKo": "유네스 엘 만수리",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 73,
+          "stats": {
+            "pace": 78,
+            "shooting": 51,
+            "passing": 72,
+            "dribbling": 73,
+            "defending": 74,
+            "physical": 69
+          },
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG1-Q-23",
+          "name": "Václav Havelka",
+          "nameKo": "바츨라프 하벨카",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 73,
+          "stats": {
+            "pace": 66,
+            "shooting": 54,
+            "passing": 73,
+            "dribbling": 69,
+            "defending": 78,
+            "physical": 77
+          },
+          "nationality": "Czech Republic"
+        },
+        {
+          "id": "ENG1-Q-24",
+          "name": "Darius Northcott",
+          "nameKo": "다리우스 노스콧",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 73,
+          "stats": {
+            "pace": 73,
+            "shooting": 68,
+            "passing": 76,
+            "dribbling": 76,
+            "defending": 68,
+            "physical": 71
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-Q-25",
+          "name": "Matías Ledesmilla",
+          "nameKo": "마티아스 레데스미야",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 75,
+          "stats": {
+            "pace": 76,
+            "shooting": 73,
+            "passing": 77,
+            "dribbling": 80,
+            "defending": 42,
+            "physical": 59
+          },
+          "nationality": "Argentina"
+        },
+        {
+          "id": "ENG1-Q-26",
+          "name": "Cheikh Ndouré",
+          "nameKo": "셰이크 은두레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 76,
+          "stats": {
+            "pace": 80,
+            "shooting": 78,
+            "passing": 60,
+            "dribbling": 75,
+            "defending": 35,
+            "physical": 77
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG1-Q-27",
+          "name": "Seojun Baek",
+          "nameKo": "백서준",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/Q-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 75,
+          "stats": {
+            "pace": 82,
+            "shooting": 73,
+            "passing": 70,
+            "dribbling": 78,
+            "defending": 39,
+            "physical": 63
+          },
+          "nationality": "South Korea"
         }
       ],
       "formation": "4-3-3",
@@ -18593,9 +18938,9 @@
         "ENG1-Q-07"
       ],
       "strength": {
-        "rating": 76.9,
+        "rating": 77,
         "startingXI": 78,
-        "bench": 72.4,
+        "bench": 73.1,
         "attack": 75.7,
         "midfield": 78.3,
         "defence": 79.5,
