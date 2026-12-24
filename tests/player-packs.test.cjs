@@ -104,7 +104,7 @@ for(const k of P.PACKS){
  const paid={...basic,fixtures:Array(10).fill({home:"A",homeGoals:1,awayGoals:0})};
  const normal=P.open(paid,mixed,k.id,()=>0);
  assert.equal(normal.player.overall,Number(k.name));
- assert.equal(P.odds(mixed,[],k.id).find(c=>c.id==="base"+k.name).probability,100-k.chance);
+ assert.ok(Math.abs(P.odds(mixed,[],k.id).find(c=>c.id==="base"+k.name).probability-(100-k.chance))<1e-8);
  assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="legend").probability*100)/100,k.chance);
  assert.equal(P.odds(mixed,[],k.id).filter(c=>c.name==="레전드").length,1);
  assert.ok(players.includes(P.open(paid,mixed,k.id,()=>0.99999).player));
