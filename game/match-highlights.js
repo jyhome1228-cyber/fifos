@@ -10,7 +10,9 @@
   return [...chosen.values()].sort((a,b)=>priority[b.type]-priority[a.type]);
  }
  function hold(type,speed=1){return Math.round((type==="foul"?640:type==="red"||type==="var"||type==="penalty"?1450:1050)/Math.sqrt(Math.max(1,speed)));}
+ function decisionsAt(report,minute){return (report?.decisions||[]).filter(e=>e.minute===minute&&["var","penalty"].includes(e.type));}
+ function decisionStages(report,minute){return decisionsAt(report,minute).flatMap(e=>e.type==="var"?[{...e,stage:"checking",reveal:false},{...e,stage:"result",reveal:true}]:[{...e,reveal:true}]);}
  const cache=[];
- function warm(base){if(!root.Image||cache.length)return;for(const type of ["goal","save","yellow","red","foul"]){const img=new root.Image();img.src=new URL(artwork(type).path,base).href;cache.push(img);}}
- root.FORZAHighlights={artwork,incidentsAt,hold,warm};
+ function warm(base){if(!root.Image||cache.length)return;for(const type of ["goal","save","yellow","red","foul","penalty","var"]){const img=new root.Image();img.src=new URL(artwork(type).path,base).href;cache.push(img);}}
+ root.FORZAHighlights={artwork,incidentsAt,decisionsAt,decisionStages,hold,warm};
 })(globalThis);

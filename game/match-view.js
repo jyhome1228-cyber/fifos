@@ -23,7 +23,7 @@
  const other=side=>side==="home"?"away":"home", depth=(x,dir)=>dir>0?x:1-x, fieldX=(d,dir)=>dir>0?d:1-d;
  const foot=p=>({x:clamp(p.x+p.dir*.013,.012,.988),y:p.y,side:p.side,carrierId:p.id});
  const nearest=(players,x,y)=>players.slice().sort((a,b)=>Math.hypot(a.x-x,(a.y-y)*.75)-Math.hypot(b.x-x,(b.y-y)*.75))[0];
- function eventPath(s,e){const dir=(e.side==="home"?1:-1)*(e.minute>45?-1:1),r=seedNumber(e.playerId+"|"+e.minute+"|"+e.type),shooter={x:fieldX(.79+r*.095,dir),y:.32+r*.36},goalX=fieldX(1.011,dir),goalY=.455+r*.09;
+ function eventPath(s,e){const dir=(e.side==="home"?1:-1)*(e.minute>45?-1:1),r=seedNumber(e.playerId+"|"+e.minute+"|"+e.type),shooter=e.restart==="penalty"?{x:fieldX(.895,dir),y:.5}:{x:fieldX(.79+r*.095,dir),y:.32+r*.36},goalX=fieldX(1.011,dir),goalY=.455+r*.09;
   return {dir,shooter,end:e.type==="goal"?{x:goalX,y:goalY}:e.type==="save"||e.type==="on-target"?{x:fieldX(.963,dir),y:goalY}:{x:goalX,y:r>.5?.68:.32}};
  }
  function createScene(s,minute,event=null,previous=null){
@@ -66,6 +66,19 @@
   add(.17,initialLabel,layout(side,startPoint,playerAt(first,startPoint),counter?"counter":"build"),first,null,counter?"turnover":"carry");
   if(event){
    const path=eventPath(s,event),shooter=byId.get(event.playerId)||choose([], .82,path.shooter.y),assist=byId.get(event.assistId);
+   if(event.restart==="penalty"){
+    stages.length=0;const keeper=byId.get(event.keeperId)||opp.find(p=>p.position==="GK"),spot=path.shooter,kick={x:spot.x-dir*.029,y:.5},keeperStart={x:fieldX(.994,dir),y:.5};
+    const lineup=base.map(p=>p.id===shooter?.id?{...p,...kick}:p.id===keeper?.id?{...p,...keeperStart}:{...p,x:fieldX(Math.min(depth(p.x,dir),.78),dir),y:clamp(p.y,.07,.93)});
+    add(0,"페널티킥 준비",lineup,null,{...spot,side},"carry");
+    add(.28,"키커와 골키퍼",lineup,null,{...spot,side},"carry");
+    const pose=lineup.map(p=>p.id===shooter?.id?{...p,x:spot.x-dir*.012,y:.5}:p);
+    add(.58,"페널티킥 슈팅",pose,null,{...spot,side},"carry");
+    const outcome=pose.map(p=>p.id===keeper?.id?{...p,x:fieldX(.982,dir),y:event.type==="save"?path.end.y:clamp(path.end.y+(path.end.y>.5?-.12:.12),.29,.71)}:p);
+    const ball={...path.end,side:event.type==="save"?other(side):side};
+    add(.82,event.type==="goal"?"GOAL! · 페널티킥":event.type==="save"?"페널티킥 선방":"페널티킥 실축",outcome,null,ball,"shot");
+    add(1,event.type==="goal"?"득점 세리머니":event.type==="save"?"골키퍼 선방":"골킥 준비",outcome,null,ball,event.type==="goal"?"celebrate":"carry");
+    return {minute:m,event,stages,outcomeAt:.82,colors:colors(team(s,"home"),team(s,"away")),counter:false};
+   }
    const passer=assist?.side===side&&assist.id!==shooter?.id?assist:choose([shooter?.id,first?.id],.63,path.shooter.y>.5?.29:.71);
    const midfield=target(counter?Math.min(.52,startD+.19):.56, lane>.5?.68:.32),passPoint=target(.68,path.shooter.y>.5?.28:.72);
    const second=choose([first?.id,shooter?.id,passer?.id],depth(midfield.x,dir),midfield.y);
@@ -177,7 +190,7 @@
   function stop(){if(raf!==null){cancel(raf);raf=null;}}
   function play(s,events=[],speed=1,onEvent=()=>{}){
    stop();if(stopped)return 0;let prev=current;const scenes=(events.length?events:[null]).map(e=>{const scene=createScene(s,s.minute,e,prev);prev=sample(scene,1);return scene;});
-   const durations=scenes.map(scene=>(scene.event?.type==="goal"?3500:scene.event?1750:scene.counter?850:680)/Math.max(1,speed)),total=durations.reduce((a,b)=>a+b,0),start=now(),notified=new Set();let index=-1;
+   const durations=scenes.map(scene=>(scene.event?.restart==="penalty"?3300:scene.event?.type==="goal"?3500:scene.event?1750:scene.counter?850:680)/Math.max(1,speed)),total=durations.reduce((a,b)=>a+b,0),start=now(),notified=new Set();let index=-1;
    function notifyOutcome(i){if(!notified.has(i)){notified.add(i);if(scenes[i].event)onEvent(scenes[i].event);}}
    function tick(ts){if(stopped)return;let elapsed=Math.max(0,ts-start),i=0;while(i<scenes.length-1&&elapsed>=durations[i]){notifyOutcome(i);elapsed-=durations[i];i++;}
     if(i!==index){index=i;onEvent(null);}

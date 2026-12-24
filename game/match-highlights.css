@@ -18,3 +18,11 @@
 @media(max-width:600px){.broadcast-pitch-alert[data-art="true"]{top:3%;width:94%}.broadcast-art-copy{padding:9px 0 9px 10px;gap:3px}.broadcast-art-highlight{min-height:80px}.broadcast-art-image{height:90px}.broadcast-art-meta .broadcast-art-crest{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){.broadcast-art-highlight{animation:none}}
 html[data-forza-reduce-motion="true"] .broadcast-art-highlight{animation:none}
+
+/* VAR checking and final verdict use distinct motion and retain the original artwork. */
+.broadcast-art-highlight[data-kind="penalty"]{--event-accent:#f4c344}
+.broadcast-art-highlight[data-kind="var"][data-stage="checking"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#88bbec;transform-origin:left;animation:forza-var-scan 1.2s linear both}
+.broadcast-art-highlight[data-kind="var"][data-stage="result"]{--event-accent:#b7d9ff}
+@keyframes forza-var-scan{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.broadcast-art-highlight[data-stage="checking"]::after{animation:none}}
+html[data-forza-reduce-motion="true"] .broadcast-art-highlight[data-stage="checking"]::after{animation:none}

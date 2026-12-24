@@ -8,11 +8,12 @@
   const home=blank(),away=blank(),events=[];
   for(const e of fixture.report.timeline){if(e.minute>minute)break;if(e.side!=="home"&&e.side!=="away")throw Error("경기 팀 오류");const s=e.side==="home"?home:away;s.shots++;s.goals+=e.type==="goal"?1:0;s.onTarget+=e.type==="miss"?0:1;s.xg+=e.xg;events.push(e);}
   home.xg=round(home.xg);away.xg=round(away.xg);
-  const incidents=(fixture.report.incidents||[]).filter(e=>e.minute<=minute);
+  const incidents=(fixture.report.incidents||[]).filter(e=>e.minute<=minute),decisions=(fixture.report.decisions||[]).filter(e=>e.minute<=minute);
+  if(Array.isArray(fixture.report.decisions))for(const side of ["home","away"]){const t=side==="home"?home:away;t.penalties=events.filter(e=>e.side===side&&e.restart==="penalty").length;t.varReviews=decisions.filter(e=>e.side===side&&e.type==="var").length;}
   if(Number.isInteger(fixture.report.home?.fouls)){Object.assign(home,root.FIFOSDiscipline.counts(incidents,"home"));Object.assign(away,root.FIFOSDiscipline.counts(incidents,"away"));}
   // At full time the exact final rounded values use the original engine summation order.
-  if(minute===DURATION){for(const [s,final,goals] of [[home,fixture.report.home,fixture.homeGoals],[away,fixture.report.away,fixture.awayGoals]]){if(s.goals!==goals||s.shots!==final.shots||s.onTarget!==final.onTarget||Math.abs(s.xg-final.xg)>.011)throw Error("경기 기록 불일치");s.xg=final.xg;if(Number.isInteger(final.fouls)&&["fouls","yellow","red"].some(k=>s[k]!==final[k]))throw Error("심판 판정 기록 불일치");}}
-  return {minute,home,away,events,incidents,latest:events.at(-1)||null};
+  if(minute===DURATION){for(const [s,final,goals] of [[home,fixture.report.home,fixture.homeGoals],[away,fixture.report.away,fixture.awayGoals]]){if(s.goals!==goals||s.shots!==final.shots||s.onTarget!==final.onTarget||Math.abs(s.xg-final.xg)>.011)throw Error("경기 기록 불일치");s.xg=final.xg;if(Number.isInteger(final.penalties)&&(s.penalties!==final.penalties||s.varReviews!==final.varReviews))throw Error("페널티킥 판정 기록 불일치");if(Number.isInteger(final.fouls)&&["fouls","yellow","red"].some(k=>s[k]!==final[k]))throw Error("심판 판정 기록 불일치");}}
+  return {minute,home,away,events,incidents,decisions,latest:events.at(-1)||null};
  }
  function create(previous,league,tactic){
   if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(previous,league);
