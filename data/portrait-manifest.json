@@ -1985,6 +1985,21 @@
       "path": "public/assets/players/eng4/C-03.webp",
       "bytes": 331506,
       "sha256": "5ca48d4058cc7b0cb2498b60e7e7df370f0fd83deda56f7d7da5320a1fd514b2"
+    },
+    {
+      "path": "public/assets/players/ger2/N-01.webp",
+      "sha256": "a69672535b484577481d756b5d99a295d3a921183c7bfb6e044228ddb85f9b8b",
+      "bytes": 462178
+    },
+    {
+      "path": "public/assets/players/ger2/N-02.webp",
+      "sha256": "6233d5723f44e9e629140a4854fa1ab5fd3991930255d9c8f75b3e2b69a60675",
+      "bytes": 456358
+    },
+    {
+      "path": "public/assets/players/ger2/N-03.webp",
+      "sha256": "8aefd71da5774f7d7ff0538c37b47b032668bdab68ed4e75ffa46b67e115da44",
+      "bytes": 444516
     }
   ]
 }
