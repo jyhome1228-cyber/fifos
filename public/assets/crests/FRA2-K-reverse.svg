@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 400" role="img" aria-label="Volcan du Puy Clermont">
+<title>Volcan du Puy Clermont</title><desc>Original single-color circular crest with volcanic peak and geometric basalt stones, founded 1907.</desc>
+<g fill="#FFFFFF">
+<circle cx="200" cy="200" r="180" fill="none" stroke="#FFFFFF" stroke-width="9"/>
+<circle cx="200" cy="200" r="165" fill="none" stroke="#FFFFFF" stroke-width="2.8"/>
+<circle cx="200" cy="200" r="120" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+<defs><path id="top" d="M55 200a145 145 0 1 1 290 0"/><path id="bottom" d="M55 200a145 145 0 0 0 290 0"/></defs>
+<text font-size="26" font-family="Arial,sans-serif" font-weight="700" letter-spacing="2.3"><textPath xlink:href="#top" startOffset="50%" text-anchor="middle">VOLCAN DU PUY</textPath></text>
+<text font-size="25" font-family="Arial,sans-serif" font-weight="700" letter-spacing="2.4"><textPath xlink:href="#bottom" startOffset="50%" text-anchor="middle">CLERMONT</textPath></text>
+<path d="M92 232l78-102 29 15 31-15 78 102h-67l-41-39-41 39Z"/>
+<path d="M185 125l-11-19 13-12 12 11 13-13 12 14-11 19-14 7Z"/>
+<path d="M177 240l23-23 23 23-23 23Z M123 242l31-9 23 23-27 14-27-12Z M277 242l-31-9-23 23 27 14 27-12Z"/>
+<text x="200" y="298" font-size="24" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" letter-spacing="2">1907</text>
+<path d="M47 195h25v10H47zM328 195h25v10h-25z"/>
+</g></svg>
