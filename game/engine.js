@@ -1,10 +1,10 @@
 "use strict";
 (function(root){
  const VERSION=1, SAVE_KEY="fifos.careers.v1";
- const FILES=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","france-division-1","france-division-2","italy-division-1","italy-division-2","spain-division-1","spain-division-2"];
- const NAMES={ENG1:"잉글랜드 1부 리그",ENG2:"잉글랜드 2부 리그",ENG3:"크라운 리그 원",ENG4:"크라운 리그 투",GER1:"마이스터리가",GER2:"마이스터리가 2",FRA1:"리그 루아얄",FRA2:"리그 루아얄 2",ITA1:"세리에 프리마",ITA2:"세리에 세콘다",ESP1:"리가 레알",ESP2:"리가 레알 2"};
- const COUNTRIES={ENG:"잉글랜드",GER:"독일",FRA:"프랑스",ITA:"이탈리아",ESP:"스페인"};
- function world(raw){return raw.map(d=>({...d.league,nameKo:NAMES[d.league.id]||d.league.nameKo,teams:d.teams,ready:d.teams.length===d.league.teamCount&&d.teams.every(t=>Array.isArray(t.players)&&t.players.length>=11&&Array.isArray(t.startingXI)&&t.startingXI.length===11&&new Set(t.startingXI).size===11&&t.startingXI.every(id=>t.players.some(p=>p.id===id)))}));}
+ const FILES=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","france-division-1","france-division-2","italy-division-1","italy-division-2"];
+ const NAMES={ENG1:"잉글랜드 1부 리그",ENG2:"잉글랜드 2부 리그",ENG3:"크라운 리그 원",ENG4:"크라운 리그 투",GER1:"마이스터리가",GER2:"마이스터리가 2",FRA1:"리그 루아얄",FRA2:"리그 루아얄 2",ITA1:"세리에 프리마",ITA2:"세리에 세콘다"};
+ const COUNTRIES={ENG:"잉글랜드",GER:"독일",FRA:"프랑스",ITA:"이탈리아"};
+ function world(raw){return raw.filter(d=>Object.hasOwn(NAMES,d.league.id)).map(d=>({...d.league,nameKo:NAMES[d.league.id]||d.league.nameKo,teams:d.teams,ready:d.teams.length===d.league.teamCount&&d.teams.every(t=>Array.isArray(t.players)&&t.players.length>=11&&Array.isArray(t.startingXI)&&t.startingXI.length===11&&new Set(t.startingXI).size===11&&t.startingXI.every(id=>t.players.some(p=>p.id===id)))}));}
  function schedule(ids){if(ids.length<2||new Set(ids).size!==ids.length)throw Error("invalid team list");const rotation=[...ids];if(rotation.length%2)rotation.push(null);const n=rotation.length,first=[];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){let a=rotation[i],b=rotation[n-1-i];if(a&&b){if((r+i)%2)[a,b]=[b,a];first.push({round:r+1,home:a,away:b})}}rotation.splice(1,0,rotation.pop())}return [...first,...first.map(f=>({round:f.round+n-1,home:f.away,away:f.home}))];}
  // Validate new manager names at both the form and the career creation boundary.
  const NAME_LENGTH_MESSAGE="감독 이름을 1~24자로 입력하세요.", NAME_PROFANITY_MESSAGE="비속어가 포함된 이름은 사용할 수 없습니다.";

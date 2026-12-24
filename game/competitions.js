@@ -1,8 +1,8 @@
 "use strict";
 (function(root){
  const core=root.FIFOSCore;
- const NATIONS={ENG:{id:"ENG-CUP",name:"Crown Cup",nameKo:"크라운 컵"},GER:{id:"GER-CUP",name:"Meister Cup",nameKo:"마이스터 컵"},FRA:{id:"FRA-CUP",name:"Coupe Royale",nameKo:"쿠프 루아얄"},ITA:{id:"ITA-CUP",name:"Coppa Prima",nameKo:"코파 프리마"},ESP:{id:"ESP-CUP",name:"Copa Real",nameKo:"코파 레알"}};
- const EU={CEC:{id:"CEC",name:"Champion European Cup",nameKo:"챔피언 유러피언 컵",places:[1,2,3],groups:3,groupSize:5,knockout:8},CONF:{id:"CONF",name:"Conference European Cup",nameKo:"컨퍼런스 유러피언 컵",places:[4,5],groups:2,groupSize:5,knockout:4}};
+ const NATIONS={ENG:{id:"ENG-CUP",name:"Crown Cup",nameKo:"크라운 컵"},GER:{id:"GER-CUP",name:"Meister Cup",nameKo:"마이스터 컵"},FRA:{id:"FRA-CUP",name:"Coupe Royale",nameKo:"쿠프 루아얄"},ITA:{id:"ITA-CUP",name:"Coppa Prima",nameKo:"코파 프리마"}};
+ const EU={CEC:{id:"CEC",name:"Champion European Cup",nameKo:"챔피언 유러피언 컵",places:[1,2,3],groups:3,groupSize:Object.keys(NATIONS).length,knockout:8},CONF:{id:"CONF",name:"Conference European Cup",nameKo:"컨퍼런스 유러피언 컵",places:[4,5],groups:2,groupSize:Object.keys(NATIONS).length,knockout:4}};
  const hasScore=f=>Number.isInteger(f.homeGoals)&&f.homeGoals>=0&&Number.isInteger(f.awayGoals)&&f.awayGoals>=0;
  const tie=(a,b)=>a.points===b.points&&a.gd===b.gd&&a.gf===b.gf&&a.w===b.w;
  function standings(ids,fixtures){if(new Set(ids).size!==ids.length)throw Error("구단 ID 중복");const m=new Map(ids.map(id=>[id,{id,p:0,w:0,d:0,l:0,gf:0,ga:0,gd:0,points:0,rank:0}]));for(const f of fixtures){const a=m.get(f.home),b=m.get(f.away);if(!a||!b||a===b)throw Error("유효하지 않은 대진");if(!hasScore(f)){if(f.homeGoals!=null||f.awayGoals!=null)throw Error("잘못된 점수");continue}a.p++;b.p++;a.gf+=f.homeGoals;a.ga+=f.awayGoals;b.gf+=f.awayGoals;b.ga+=f.homeGoals;if(f.homeGoals>f.awayGoals){a.w++;b.l++;a.points+=3}else if(f.homeGoals<f.awayGoals){b.w++;a.l++;b.points+=3}else{a.d++;b.d++;a.points++;b.points++}}const rows=[...m.values()];rows.forEach(r=>r.gd=r.gf-r.ga);rows.sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.w-a.w||a.id.localeCompare(b.id));rows.forEach((r,i)=>r.rank=i>0&&tie(r,rows[i-1])?rows[i-1].rank:i+1);return rows;}

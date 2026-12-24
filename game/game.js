@@ -54,7 +54,7 @@ function selectCoachAt(index,focusCard=false){
 }
 
 const button=(label,action,classes="button",disabled=false)=>'<button type="button" class="'+classes+'" data-action="'+action+'" '+(disabled?"disabled":"")+'>'+esc(label)+'</button>';
-function readSaves(){try{saves=core.read(localStorage);state.storageError=""}catch(e){saves=[];state.storageError="저장소를 읽을 수 없습니다. 기존 데이터 보호를 위해 새로 저장하지 않습니다. "+e.message}}
+function readSaves(){try{saves=core.read(localStorage).filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError=""}catch(e){saves=[];state.storageError="저장소를 읽을 수 없습니다. 기존 데이터 보호를 위해 새로 저장하지 않습니다. "+e.message}}
 function welcomePhoto(){
  const latest=saves[saves.length-1],saved=latest&&rawClub(latest.clubId),ready=leagues.find(l=>l.ready),fallback=ready?.teams.find(t=>window.FORZAStadiums?.resolve(t))||ready?.teams[0];
  const t=saved&&window.FORZAStadiums?.resolve(saved)?saved:fallback;
@@ -135,7 +135,7 @@ function clubSelectPreview(t,l,selected,reveal=false){
  return '<article class="select-club-detail draft-preview" data-club-reveal="'+reveal+'" '+clubTint(t)+'><div class="select-club-hero">'+stadiumPhoto(t,"select-club-stadium",true)+'<div class="select-club-hero-shade"></div><span class="draft-feature-flag">'+(selected?"선택 완료":"구단 미리보기")+'</span><div class="select-club-identity">'+logo(t,"select-club-bigcrest")+'<div><span>'+esc(l?.nameKo||"")+'</span><h3>'+esc(t.nameKo)+'</h3><p>'+esc(t.name||"")+'</p><small>'+esc(t.city||"")+(t.foundedYear?" · "+t.foundedYear+"년 창단":"")+'</small></div></div><div class="select-club-stadium-label">'+esc(stadium.nameKo||stadium.name||"홈 경기장")+'</div>'+intro+'</div><div class="draft-club-story"><h4>구단 소개</h4><p>'+esc(t.history?.summary||"구단 역사를 준비하고 있습니다.")+'</p></div><div class="select-club-facts"><div><span>팀 전력</span><b>'+power+'</b></div><div><span>등록 선수</span><b>'+(t.players||[]).length+'명</b></div><div><span>포메이션</span><b>'+esc(t.formation||"—")+'</b></div></div><div class="select-club-detail-body"><section><h4>대표 선수</h4>'+setupStarCards(t)+'</section><details class="select-club-more"><summary>경기장 · 라이벌 구단</summary><p>'+esc(stadium.nameKo||stadium.name||"미정")+' · '+(Number.isFinite(stadium.capacity)?num(stadium.capacity)+"석":"수용 인원 미정")+'</p>'+clubRivals(t)+'</details></div></article>';
 }
 function clubPicker(l,t,reveal=false){return draftOrbitScreen("club",state.club,reveal);}
-const LEAGUE_COLORS=Object.freeze({"ENG1":"#6400b7","ENG2":"#930a2b","ENG3":"#0445b7","ENG4":"#041f4e","FRA1":"#061e47","FRA2":"#c10416","ESP1":"#c20b1f","ESP2":"#aa8429","ITA1":"#0a48b5","ITA2":"#064426","GER1":"#0e0f0f","GER2":"#a90918"});
+const LEAGUE_COLORS=Object.freeze({"ENG1":"#6400b7","ENG2":"#930a2b","ENG3":"#0445b7","ENG4":"#041f4e","FRA1":"#061e47","FRA2":"#c10416","ITA1":"#0a48b5","ITA2":"#064426","GER1":"#0e0f0f","GER2":"#a90918"});
 function leagueLogo(id,cls="league-card-logo"){return Object.hasOwn(LEAGUE_COLORS,id)?'<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/leagues/"+id+".svg",base).href)+'" alt="" decoding="async" draggable="false">':""}
 function cupLogo(id,cls="competition-mark"){
  const known=["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","ESP-CUP","CEC","CONF"];

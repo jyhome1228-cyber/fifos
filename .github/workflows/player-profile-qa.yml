@@ -7,6 +7,7 @@ on:
       - 'game/**'
       - 'app.js'
       - 'player-cards.*'
+      - 'tests/active-leagues.test.cjs'
       - 'tests/player-profiles.test.cjs'
       - 'tests/league-profile-integrity.test.cjs'
       - 'tests/player-cards.test.cjs'
@@ -20,6 +21,7 @@ on:
       - 'game/**'
       - 'app.js'
       - 'player-cards.*'
+      - 'tests/active-leagues.test.cjs'
       - 'tests/player-profiles.test.cjs'
       - 'tests/league-profile-integrity.test.cjs'
       - 'tests/player-cards.test.cjs'
@@ -36,6 +38,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node tests/active-leagues.test.cjs
       - run: node tests/player-profiles.test.cjs
       - run: node tests/league-profile-integrity.test.cjs
       - run: node tests/player-cards.test.cjs
