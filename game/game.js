@@ -329,38 +329,40 @@ function playPens(game,rand){
  game.penaltyWinner=h>a?game.home:game.away;game.shootout=h+"–"+a;
 }
 function bracket(s,c,stage){
- const rounds=c.rounds.concat(c.current||[]),index=stage.round-1,prior=rounds[index-1],next=rounds[index+1];
+ const rounds=c.rounds.concat(c.current||[]),index=rounds.findIndex(r=>r.round===stage.round);
  const team=id=>esc(rawClub(id)?.nameKo||id);
  const mine=f=>f&&[f.home,f.away].includes(s.clubId);
- const node=(f,round)=>{
+ // Follow the actual draw. The qualifying round includes teams with byes.
+ const top=rounds[index+1]||stage,prior=rounds[rounds.indexOf(top)-1];
+ const quarters=top.label==="결승"?rounds[rounds.indexOf(top)-2]:null;
+ function node(f,r){
   const won=cupWinner(f);
-  return '<div class="knock-node '+(mine(f)?"knock-own":"")+'">'+["home","away"].map(side=>{
+  return '<div class="rise-game"><div class="rise-round">'+esc(r.label)+'</div><div class="knock-node '+(mine(f)?"knock-own":"")+'">'+["home","away"].map(side=>{
    const id=f[side],score=f[side+"Goals"];
-   return '<div class="'+(won===id?"advanced":"")+'">'+logo(rawClub(id),"ko-mark")+'<span>'+team(id)+'</span><b>'+(score??"–")+'</b></div>';
-  }).join("")+(f.shootout?(f.kicks?.length?'<button type="button" data-pens="'+round+':'+f.id+'">▶ 승부차기 '+esc(f.shootout)+'</button>':'<small>PK '+esc(f.shootout)+'</small>'):"")+'</div>';
- };
- const source=(id,prev)=>{
-  const f=prev?.fixtures.find(g=>cupWinner(g)===id);
-  return f?node(f,prev.round):'<div class="ko-bye">'+team(id)+' · '+(prev?"부전승":"본선 추첨")+'</div>';
- };
- const pair=(a,b)=>'<div class="ko-pair"><div>'+a+'</div><div>'+b+'</div></div>';
- const branch=f=>'<div class="ko-branch">'+(prior?pair(source(f.home,prior),source(f.away,prior)):"")+node(f,stage.round)+'</div>';
- const groups=[];
- if(next){
-  for(const f of next.fixtures){
-   const feeders=[f.home,f.away].map(id=>stage.fixtures.find(g=>cupWinner(g)===id));
-   if(feeders.some(Boolean))groups.push({own:feeders.some(mine)||mine(f),html:pair(...feeders.map((g,i)=>g?branch(g):source(f[i?"away":"home"],stage)))+node(f,next.round)});
-  }
- }else for(const f of stage.fixtures)groups.push({own:mine(f),html:branch(f)+'<div class="ko-end">'+(c.champion?"우승 · "+team(c.champion):stage.label==="결승"?"우승팀 미정":"승자 · 다음 라운드 추첨 대기")+'</div>'});
+   return '<div class="'+(won===id?"advanced":"")+'">'+logo(rawClub(id),"ko-mark")+'<span>'+team(id)+(id===s.clubId?'<em>내 팀</em>':'')+'</span><b>'+(score??"–")+'</b></div>';
+  }).join("")+(f.shootout?(f.kicks?.length?'<button type="button" data-pens="'+r.round+':'+f.id+'">▶ 승부차기 '+esc(f.shootout)+'</button>':'<small>PK '+esc(f.shootout)+'</small>'):"")+'</div></div>';
+ }
+ function branch(f,r,prev,older){
+  if(!prev)return {html:node(f,r),own:mine(f)};
+  const sources=[f.home,f.away].map(id=>{
+   const g=prev.fixtures.find(game=>cupWinner(game)===id);
+   if(g)return branch(g,prev,older);
+   return {own:id===s.clubId,html:'<div class="rise-game"><div class="rise-round">'+esc(prev.label)+' · 부전승</div><div class="knock-node '+(id===s.clubId?'knock-own':'')+'"><div class="advanced">'+logo(rawClub(id),"ko-mark")+'<span>'+team(id)+(id===s.clubId?'<em>내 팀</em>':'')+'</span><b>✓</b></div></div></div>'};
+  });
+  return {own:mine(f)||sources.some(x=>x.own),html:'<div class="rise-fork">'+node(f,r)+'<div class="rise-sources">'+sources.map(x=>'<div>'+x.html+'</div>').join("")+'</div></div>'};
+ }
+ const groups=top.fixtures.filter(f=>top.round===stage.round||mine(f)||stage.fixtures.some(g=>[f.home,f.away].includes(cupWinner(g)))).map(f=>branch(f,top,prior,quarters));
  groups.sort((a,b)=>Number(b.own)-Number(a.own));
- const size=4,pages=Math.ceil(groups.length/size),page=Math.min(state.koPage||0,pages-1);
+ const size=prior?4:8,pages=Math.ceil(groups.length/size),page=Math.max(0,Math.min(state.koPage||0,pages-1));
  const path=rounds.map(r=>{
   const f=r.fixtures.find(mine);
   if(!f&&!r.byes.includes(s.clubId))return "";
   const score=!f?"부전승":!match.played(f)?"예정":cupWinner(f)===s.clubId?"승리":"패배";
   return '<button data-cup-stage="'+r.round+'" aria-pressed="'+(r===stage)+'">'+r.label+' · '+score+'</button>';
  }).join("");
- return '<section class="ko-tree"><div class="ko-toolbar"><b>내 구단 여정</b>'+path+'</div><div class="ko-scroll"><div class="ko-rows '+(prior?"":"ko-first")+'"><header>'+(prior?'<span>'+prior.label+'</span>':"")+'<strong>'+stage.label+'</strong><span>'+(next?.label||(stage.label==="결승"?"우승":"다음 대진"))+'</span></header>'+groups.slice(page*size,(page+1)*size).map(g=>'<article>'+g.html+'</article>').join("")+'</div></div>'+(pages>1?'<div class="five-tools">'+Array.from({length:pages},(_,i)=>'<button data-ko-page="'+i+'" aria-pressed="'+(i===page)+'">'+(i+1)+'</button>').join("")+'</div>':"")+'</section>';
+ const heading=prior?esc(prior.label)+" 승자가 위쪽 "+esc(top.label)+"에서 만납니다.":"예선이 끝나면 다음 대진이 정해집니다.";
+ return '<section class="ko-tree"><div class="ko-toolbar"><b>내 구단 여정</b>'+path+'</div><div class="rise-guide">'+heading+'</div><div class="rise-board '+(quarters?"rise-final":prior?"":"rise-start")+'">'+groups.slice(page*size,(page+1)*size).map(g=>'<article>'+(top.label==="결승"&&c.champion?'<div class="rise-cup">우승 · '+team(c.champion)+'</div>':"")+g.html+'</article>').join("")+'</div>'+(quarters?'<button class="rise-earlier" data-cup-stage="'+quarters.round+'">'+esc(quarters.label)+' 대진 보기</button>':"")+(pages>1?'<div class="five-tools">'+Array.from({length:pages},(_,i)=>'<button data-ko-page="'+i+'" aria-pressed="'+(i===page)+'">'+(i+1)+'</button>').join("")+'</div>':"")+'</section>';
+
 }
 function crownShow(f,champion=false){
  const dialog=el.querySelector?.("#crown-show");if(!dialog?.showModal||!f)return;

@@ -1,0 +1,34 @@
+.ko-tree .rise-guide{font-size:14px;color:#304d66;margin-bottom:12px}
+.rise-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:12px;--wire:#7b97af}
+.rise-board.rise-start{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.rise-board article{background:#f8fafc;border:1px solid #cedae4;padding:18px;min-width:0}
+.rise-board article:only-child{grid-column:1/-1}
+.rise-game{max-width:310px;margin:auto;position:relative}
+.rise-round,.rise-cup{padding:7px 4px;text-align:center;font-size:14px;font-weight:700;color:#203c54;background:#e0eaf2}
+article>.rise-fork>.rise-game>.rise-round,.rise-start .rise-round{color:#fff;background:linear-gradient(110deg,#112940,#254c70)}
+.rise-cup{background:#142d46;color:#ffe098;font-size:18px;padding:12px;margin-bottom:14px}
+.rise-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;position:relative;padding-top:36px}
+.rise-sources>div{position:relative}
+.rise-sources:before,.rise-sources>div:before{content:"";position:absolute;height:18px;border-left:2px solid var(--wire);left:calc(50% - 1px);top:0}
+.rise-sources>div:before{top:-18px;width:calc(50% + 9px);border-top:2px solid var(--wire)}
+.rise-sources>div+div:before{left:auto;right:calc(50% - 1px);border-left:0;border-right:2px solid var(--wire)}
+.rise-board .knock-node>div{grid-template-columns:26px minmax(0,1fr) auto;padding:8px;color:#243e55;overflow-wrap:anywhere}
+.rise-board .knock-node .advanced{background:#e2f2ff;color:#0a3961}
+.rise-board .knock-node em{display:inline-block;margin-left:4px;font:inherit;font-size:11px;padding:2px 4px;background:#125880;color:white}
+.rise-board .knock-node small{padding:5px}
+@media(max-width:1100px){.rise-board{grid-template-columns:1fr}}
+@media(max-width:760px){
+ #game-app .ko-tree{padding:8px}
+ .rise-board article{padding:10px 6px}
+ .rise-sources{gap:8px}
+ .rise-sources>div:before{width:calc(50% + 5px)}
+ .rise-board .knock-node>div{grid-template-columns:19px minmax(0,1fr) auto;gap:4px;padding:7px 4px;font-size:12px;line-height:1.4}
+ .rise-board .ko-mark{width:19px;height:19px}
+ .rise-board .knock-node b{font-size:14px}
+ .rise-board .rise-round{font-size:12px}
+}
+.rise-earlier{display:none}
+@media(max-width:760px){
+ .rise-final .rise-sources .rise-sources{display:none}
+ .rise-earlier{display:block;background:#fff;border:1px solid #9bb1c5;padding:11px;font:inherit;font-weight:700;color:#15324c;width:100%;cursor:pointer}
+}
