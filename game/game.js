@@ -1036,8 +1036,8 @@ const popupDuration=type=>type==="goal"?3600:type==="red"||type==="var"||type===
 function showNextSpatialPopup(s){
  if(liveSession!==s||state.page!=="live")return;
  const item=s.spatialAlertQueue?.shift(),node=el.querySelector("#broadcast-pitch-alert");
- if(!item){s.spatialAlertActive=false;s.spatialAlertUntil=0;broadcastAlert(null);return;}
- const duration=popupDuration(item.e.type);s.spatialAlertActive=true;s.spatialAlertUntil=(window.performance?.now?.()??Date.now())+duration;
+ if(!item){s.spatialAlertActive=false;s.spatialAlertItem=null;s.spatialAlertUntil=0;broadcastAlert(null);return;}
+ const duration=popupDuration(item.e.type);s.spatialAlertActive=true;s.spatialAlertItem=item;s.spatialAlertUntil=(window.performance?.now?.()??Date.now())+duration;
  broadcastAlert(item.e,item.visible);if(node){node.style.setProperty("--event-hold",duration+"ms");node.dataset.duration=String(duration);}
  spatialPopupTimer=setTimeout(()=>{spatialPopupTimer=null;showNextSpatialPopup(s);},duration);
 }
@@ -1280,11 +1280,30 @@ function fulltimeMarkup(s,duration){
  const l=careerLeague(s.previous);
  return '<dialog class="match-fulltime" id="match-fulltime" aria-labelledby="match-end-heading" data-outcome="'+outcome+'" style="--end-duration:'+duration+'ms"><div class="end-stage">'+stadiumPhoto(h,"end-stadium",true)+'<div class="end-shade"></div><div class="end-content"><header class="end-header">'+fixtureLogo(f,l?.id,"end-league-logo night-mark")+'<span>'+esc(f.cup?cupLabel(f):(l?.nameKo||"")+' · '+cupLabel(f))+'</span></header><h2 id="match-end-heading"><span>FULL TIME</span>경기 종료</h2><div class="end-matchup">'+team(h,"home")+'<div class="end-score"><b>'+v.home.goals+'<i>:</i>'+v.away.goals+'</b><strong>'+title+'</strong></div>'+team(a,"away")+'</div><div class="end-stats"><div><b>'+v.home.shots+'</b><span>슈팅</span><b>'+v.away.shots+'</b></div><div><b>'+v.home.onTarget+'</b><span>유효 슈팅</span><b>'+v.away.onTarget+'</b></div><div><b>'+v.home.xg.toFixed(2)+'</b><span>기대 득점</span><b>'+v.away.xg.toFixed(2)+'</b></div></div><footer class="end-footer"><span>잠시 후 경기 결과로 이동합니다</span><button type="button" data-action="live-save" autofocus>상세 경기 결과 보기 <span aria-hidden="true">›</span></button></footer></div><div class="end-progress" aria-hidden="true"></div></div></dialog>';
 }
-function beginFulltime(s){
- if(liveSession!==s||state.page!=="live"||!s.finished||s.fulltimeShown||s.saveError)return;
- s.fulltimeShown=true;stopLiveTimer();clearBroadcastIncidents();
+function beginFulltime(s,afterAlerts=false){
+ if(liveSession!==s||state.page!=="live"||!s.finished||s.fulltimeShown||s.fulltimePending&&!afterAlerts||s.saveError)return;
+ stopLiveTimer();clearBroadcastIncidents();
  if(spatialPopupTimer!==null){clearTimeout(spatialPopupTimer);spatialPopupTimer=null;}
- s.spatialAlertQueue=[];s.spatialAlertActive=false;broadcastAlert(null);broadcastPhaseScene(null,s);
+ // At 90′ the engine is already finished. Let a final goal/red-card portrait
+ // complete its reading time before fading to the final-score presentation.
+ if(!afterAlerts){
+  const active=s.spatialAlertActive&&s.spatialAlertItem?.priority>=4?s.spatialAlertItem:null;
+  const pending=(s.spatialAlertQueue||[]).filter(item=>item.priority>=4).sort((a,b)=>a.e.minute-b.e.minute||(a.e.at??0)-(b.e.at??0)).slice(-2);
+  if(active||pending.length){
+   s.fulltimePending=true;s.spatialAlertQueue=[];
+   const next=()=>{
+    fulltimeTimer=null;if(liveSession!==s||state.page!=="live"||!s.finished)return;
+    const item=pending.shift();if(!item){s.fulltimePending=false;beginFulltime(s,true);return;}
+    const hold=popupDuration(item.e.type);broadcastAlert(item.e,item.visible);
+    const node=el.querySelector("#broadcast-pitch-alert");if(node){node.style.setProperty("--event-hold",hold+"ms");node.dataset.duration=String(hold);}
+    fulltimeTimer=setTimeout(next,hold);
+   };
+   if(active){const left=Math.max(0,s.spatialAlertUntil-(window.performance?.now?.()??Date.now()));fulltimeTimer=setTimeout(next,left);}
+   else next();
+   return;
+  }
+ }
+ s.fulltimePending=false;s.fulltimeShown=true;s.spatialAlertQueue=[];s.spatialAlertActive=false;s.spatialAlertItem=null;broadcastAlert(null);broadcastPhaseScene(null,s);
  const duration=prematchReduced()?1800:4200;
  el.insertAdjacentHTML?.("beforeend",fulltimeMarkup(s,duration));
  const d=el.querySelector("#match-fulltime");

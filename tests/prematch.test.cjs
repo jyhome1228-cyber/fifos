@@ -119,3 +119,12 @@ autoEnd.callback();assert.equal(ctx.FIFOSCore.read(mem)[0].round,autoEnd.prior+1
 const manualEnd=startEnding();click("live-save");assert.equal(dialog,null);assert.equal(ctx.FIFOSCore.read(mem)[0].round,manualEnd.prior+1);
 manualEnd.callback();assert.equal(ctx.FIFOSCore.read(mem)[0].round,manualEnd.prior+1);
 console.log("PASS: full-time score and stats, automatic result handoff, early dismissal and one save per match.");
+
+// A critical event on the final whistle must be readable before the ending.
+click("simulate");click("prematch-next");click("prematch-next");click("prematch-kickoff");click("prematch-start-now");
+const finalSession=ctx.__pm.session(),finalRound=ctx.FIFOSCore.read(mem)[0].round;
+finalSession.spatialAlertQueue=[{priority:4,e:{type:"red",side:"home",minute:89,playerId:finalSession.fixture.report.homeXI[1].id}}];
+ctx.__pm.finish();assert.equal(dialog,null);assert.equal(finalSession.fulltimePending,true);assert.equal(ctx.FIFOSCore.read(mem)[0].round,finalRound);
+timers.get(timerCount)();assert.ok(dialog?.open);assert.equal(finalSession.fulltimeShown,true);
+timers.get(timerCount)();assert.equal(dialog,null);assert.equal(ctx.FIFOSCore.read(mem)[0].round,finalRound+1);
+console.log("PASS: a final queued red card gets its own reading time before full time.");
