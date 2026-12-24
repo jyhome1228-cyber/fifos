@@ -1,0 +1,240 @@
+/* FORZA ELEVEN — unified career creation. Original game assets, no extra downloads. */
+#game-app .career-setup{
+ --setup-ink:#172433;--setup-navy:#172b44;--setup-line:#dce2e8;--setup-bg:#f1f3f5;
+ background:var(--setup-bg);color:var(--setup-ink);
+}
+#game-app .career-setup .onboarding-body{display:flex;flex:1 0 auto;flex-direction:column;padding:clamp(18px,2.6vw,38px) clamp(16px,3vw,48px) 36px}
+#game-app .career-setup .onboarding-stage{display:flex;flex:1 0 auto;flex-direction:column;max-width:1380px;gap:clamp(18px,3vh,36px);min-height:0}
+#game-app .career-setup .onboarding-intro{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);align-items:center;gap:28px;margin:0;padding:0 0 20px;border-bottom:1px solid #d3dae1}
+#game-app .career-setup .onboarding-prompt h1{font-size:clamp(25px,2.3vw,32px);font-weight:700;letter-spacing:-.03em;margin:0 0 7px;line-height:1.2}
+#game-app .career-setup .onboarding-prompt p{font-size:14px;color:#566573;line-height:1.5;margin:0;word-break:keep-all}
+#game-app .career-setup .onboarding-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;align-self:center;margin:0;padding:0;width:100%;max-width:none;background:#fff;border:1px solid var(--setup-line)}
+#game-app .career-setup .onboarding-steps li{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;min-height:54px;padding:9px 10px;border:0;border-right:1px solid var(--setup-line);border-bottom:3px solid transparent;clip-path:none;background:#fff;min-width:0;color:#607080;font-size:12px;font-weight:600;box-sizing:border-box;white-space:nowrap}
+#game-app .career-setup .onboarding-steps li:last-child{border-right:0}
+#game-app .career-setup .onboarding-steps li.complete{background:#f6f8f9;color:var(--setup-ink);border-bottom-color:#9aaabd}
+#game-app .career-setup .onboarding-steps li.current{background:#fff;color:var(--draft-accent);font-weight:700;border-bottom-color:var(--draft-accent)}
+#game-app .career-setup .onboarding-steps li small{display:block;width:100%;font-size:10px;color:#526472;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game-app .career-setup .onboarding-scene{margin-block:auto;width:100%;min-width:0;background:white;border:1px solid var(--setup-line);border-top:3px solid var(--draft-accent);box-sizing:border-box}
+#game-app .draft-onboarding.career-setup .onboarding-content{display:block;flex:none;min-width:0;width:100%;padding:0;margin:0}
+#game-app .career-setup .onboarding-content>.small-note{margin:20px}
+#game-app .career-setup .onboarding-actions{position:static;display:block;bottom:auto;z-index:auto;padding:14px 22px;background:#fff;border:0;border-top:1px solid var(--setup-line);box-shadow:none}
+#game-app .career-setup .onboarding-action-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;width:100%;max-width:none}
+#game-app .career-setup .onboarding-selection{display:flex;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+#game-app .career-setup .onboarding-selection strong{font-weight:700;font-size:14px;color:var(--setup-ink)}
+#game-app .career-setup .onboarding-selection span{font-size:12px;font-weight:500}
+#game-app .career-setup .onboarding-actions .button{border-radius:0;min-height:48px;padding:10px 18px;font-weight:700;font-size:14px;clip-path:none;white-space:nowrap}
+#game-app .career-setup .onboarding-actions .primary{min-width:172px;background:var(--draft-accent);color:#fff;border-color:var(--draft-accent);transition:background .18s ease}
+#game-app .career-setup .onboarding-actions .primary:hover:not(:disabled){filter:brightness(.88)}
+#game-app .career-setup .onboarding-actions .primary:disabled{background:#dce2e7;color:#596875;border-color:#dce2e7}
+#game-app .career-setup .onboarding-actions .secondary{min-width:98px;border:1px solid #cdd6df;background:#fff;color:var(--setup-ink)}
+#game-app .career-setup .onboarding-action-inner .manager-name-next{width:auto;margin:0;min-height:48px}
+#game-app .career-setup.onboarding-step-0 .onboarding-action-inner .onboarding-selection{display:block}
+#game-app .career-setup .manager-name-stage{max-width:none;border:0;min-height:clamp(330px,42vh,465px);width:100%}
+#game-app .career-setup .manager-name-visual-copy h2{font-weight:700;font-size:clamp(26px,3.1vw,38px)}
+#game-app .career-setup .manager-name-entry input{font-weight:700;letter-spacing:-.03em}
+#game-app .career-setup .manager-name-entry input::placeholder{color:#768491}
+#game-app .career-setup .manager-name-entry{gap:12px;padding:clamp(26px,4.4vw,66px)}
+/* Character selection keeps five equidistant cards and the actual draggable rail. */
+#game-app .career-setup.onboarding-step-1 .onboarding-content{display:flex;align-items:center;justify-content:center;padding:22px 0 18px;box-sizing:border-box}
+#game-app .career-setup.onboarding-step-1 .coach-carousel{--coach-gap:14px;--coach-width:clamp(126px,calc((100vw - 218px)/5),240px);--coach-step:calc(var(--coach-width) + var(--coach-gap));margin:0;box-shadow:none;width:100%;background:transparent;border:0}
+@supports(width:1cqw){#game-app .career-setup.onboarding-step-1 .coach-carousel{--coach-width:clamp(126px,calc((100cqw - 150px)/5),240px)}}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-stage{min-height:calc(var(--coach-width) + 110px);background:transparent;overflow:hidden}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card,#game-app .career-setup.onboarding-step-1 .coach-carousel-card[data-distance="1"],#game-app .career-setup.onboarding-step-1 .coach-carousel-card[data-distance="0"]{transform:translate(-50%,-50%) translateX(calc(var(--coach-offset)*var(--coach-step)));border:1px solid #d2dae1;border-top:3px solid #aebbc7;box-shadow:none}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card[aria-pressed="true"]{border-color:var(--setup-navy);border-top-color:var(--setup-navy);box-shadow:0 6px 16px #172b4418}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card[data-distance="0"][aria-pressed="false"] .coach-carousel-caption{background:#f6f8fa;color:var(--setup-ink)}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card[data-distance="0"][aria-pressed="false"] .coach-carousel-caption small{color:#546473}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card .coach-carousel-caption{min-height:79px;text-align:left;padding:10px 12px;gap:4px}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card .coach-carousel-caption strong{font-size:16px;font-weight:700}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-top{padding:0 0 7px}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-counter b{font-weight:700;font-size:18px}
+/* The full choice overview makes country/league/club selection directly comparable.
+   Card view retains the original mouse/touch/keyboard navigation. */
+#game-app .career-setup .draft-orbit-flow{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:0;min-width:0;align-items:stretch}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"]{grid-template-columns:minmax(0,1fr)}
+#game-app .career-setup .draft-orbit{display:flex;flex-direction:column;min-width:0;border:0;background:#fff;padding:16px;box-sizing:border-box;gap:12px;overflow:hidden}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .draft-orbit{border-bottom:1px solid var(--setup-line);padding:16px 18px 10px}
+#game-app .career-setup .setup-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:2px 0 12px;border-bottom:1px solid #e1e6eb}
+#game-app .career-setup .setup-picker-heading>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;min-width:0}
+#game-app .career-setup .setup-picker-heading strong:first-child{color:var(--setup-ink);font-weight:700;font-size:17px;line-height:1.3}
+#game-app .career-setup .setup-picker-heading .draft-orbit-status{position:static;width:auto;height:auto;clip-path:none;white-space:normal;overflow:visible;display:block;font-size:11px;color:#657381}
+#game-app .career-setup .setup-view-switch{display:flex;border:1px solid #d7dfe6;flex:none;align-items:center}
+#game-app .career-setup .setup-view-switch button{background:white;border:0;color:#53616e;padding:6px 12px;font-size:12px;font-weight:600;min-height:31px;border-radius:0}
+#game-app .career-setup .setup-view-switch button+button{border-left:1px solid #d7dfe6}
+#game-app .career-setup .setup-view-switch button[aria-pressed="true"]{background:var(--setup-navy);color:white}
+#game-app .career-setup .draft-orbit-preview{min-width:0;display:block;border-left:1px solid var(--setup-line);background:white}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .draft-orbit-preview{border-left:0}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-stage{position:relative;display:block;height:auto;min-height:0;overflow:visible;background:none;padding:0;flex:1}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] :is(.draft-orbit-prev,.draft-orbit-next,.draft-orbit-heading){display:none}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-track{position:static;inset:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;transform:none!important;transition:none;cursor:default;touch-action:pan-y;overflow:visible;padding:1px}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-track{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:509px;overflow-y:auto;overscroll-behavior:contain;padding:1px 2px 2px 1px}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-card{position:static;inset:auto;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px;width:100%;max-width:none;min-width:0;min-height:71px;transform:none!important;opacity:1;visibility:visible;pointer-events:auto;cursor:pointer;padding:9px 12px;border:1px solid #d9e0e7;border-left:3px solid #d9e0e7;border-top-width:1px;box-shadow:none;overflow:hidden;text-align:left;background:white;color:var(--setup-ink);transition:background .15s,border .15s}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-card:disabled{pointer-events:none;cursor:default;opacity:.55;background:#f4f6f7}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-card[aria-pressed="true"]{border-color:var(--orbit-color);border-left-color:var(--orbit-color);background:color-mix(in srgb,var(--orbit-color) 5%,white)}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-card:not(:disabled):hover{border-color:var(--orbit-color);background:#f4f6f8}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-logo{position:relative;display:grid;place-items:center;width:100%;height:50px;min-height:0;padding:4px;background:transparent;border:0;box-sizing:border-box}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-mark{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;gap:4px 6px;padding:0;align-items:center;border:0;background:transparent!important;color:var(--setup-ink)!important}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-caption strong{font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;white-space:normal;grid-column:1/-1}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-caption small{font-size:11px;color:#506171}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-check{position:absolute;top:0;right:0;transform:none;font-size:11px;width:18px;height:18px;line-height:18px;background:var(--orbit-color);color:white}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 5px;min-height:93px;border:1px solid #d9e0e7;border-top:2px solid var(--orbit-color);text-align:center}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-logo{height:44px;padding:2px}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-caption{display:flex;flex-direction:column;gap:2px;justify-content:center;align-items:center}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-caption strong{font-size:11px;font-weight:700;line-height:1.2;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-caption small{display:none}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-club-rating{position:absolute;right:6px;top:6px;font-size:12px;color:#24364a;font-weight:700}
+#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-check{right:auto;left:0}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"]{--orbit-width:clamp(146px,18vw,212px);--orbit-step:calc(var(--orbit-width) + 12px)}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-stage{min-height:calc(var(--orbit-width) * .75 + 45px);height:auto;background:transparent}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-card,
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-card[data-distance="1"],
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-card[data-distance="0"]{transform:translate(-50%,-50%) translateX(calc(var(--orbit-offset)*var(--orbit-step)));opacity:1;box-shadow:none}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-card[data-visible="false"]{opacity:0;visibility:hidden;pointer-events:none}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-card:disabled{opacity:.55}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-logo{height:92px}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-caption{min-height:56px;padding:8px 10px}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-heading{position:static;display:flex;justify-content:center;padding:2px 0 5px}
+#game-app .career-setup .draft-orbit-count b{font-weight:700}
+/* Small, accurate national identifiers: the English cross is distinct from the UK flag. */
+#game-app .career-setup .setup-country-flag{display:block;width:min(100%,76px);height:auto;aspect-ratio:3/2;border:1px solid #dce1e6;box-sizing:border-box;background:#fff}
+#game-app .career-setup .flag-eng{background:linear-gradient(90deg,transparent 0 43%,#c8102e 43% 57%,transparent 57%),linear-gradient(0deg,#fff 0 40%,#c8102e 40% 60%,#fff 60%)}
+#game-app .career-setup .flag-ger{background:linear-gradient(#151515 0 33.33%,#dd1b25 33.33% 66.66%,#ffcd00 66.66%)}
+#game-app .career-setup .flag-fra{background:linear-gradient(90deg,#163f91 0 33.33%,#fff 33.33% 66.66%,#de283e 66.66%)}
+#game-app .career-setup .flag-ita{background:linear-gradient(90deg,#009246 0 33.33%,#fff 33.33% 66.66%,#ce2b37 66.66%)}
+#game-app .career-setup .flag-esp{background:linear-gradient(#aa151b 0 25%,#f1bf00 25% 75%,#aa151b 75%)}
+#game-app .career-setup .draft-orbit[data-orbit-view="rail"] .setup-country-flag{width:105px}
+#game-app .career-setup .draft-region-mark:has(.setup-country-flag){width:auto;height:auto;min-height:0;padding:8px;border-radius:0;clip-path:none}
+#game-app .career-setup .draft-region-mark .setup-country-flag{width:76px}
+#game-app .career-setup .draft-orbit-preview :is(.draft-region-preview,.select-club-detail){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;align-items:stretch;border:0;min-width:0;background:white}
+#game-app .career-setup .draft-orbit-preview .draft-region-hero{grid-column:1;grid-row:1;min-height:clamp(164px,24vh,255px);border-bottom:3px solid var(--league-accent);overflow:hidden}
+#game-app .career-setup .draft-region-hero .draft-region-shade{background:linear-gradient(0deg,#101f33ed,#14263c22 80%)}
+#game-app .career-setup .draft-region-hero-content{padding:17px 20px}
+#game-app .career-setup .draft-region-mark{width:138px;height:58px;max-width:50%;padding:8px;clip-path:none;box-shadow:none}
+#game-app .career-setup .draft-region-name h2{font-size:clamp(23px,2.7vw,34px);font-weight:700;letter-spacing:-.03em;margin:6px 0 0}
+#game-app .career-setup .draft-feature-flag{font-size:11px;font-weight:600;padding:5px 8px;background:#142438d9}
+#game-app .career-setup .draft-orbit-preview .draft-region-facts{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));border-bottom:1px solid #e1e6eb}
+#game-app .career-setup .draft-region-facts>div{padding:11px 18px;gap:3px}
+#game-app .career-setup .draft-region-facts strong{font-weight:700;font-size:20px}
+#game-app .career-setup .draft-orbit-preview .draft-region-detail{grid-column:1;grid-row:3;padding:14px 18px;border:0}
+#game-app .career-setup .draft-region-detail h3{font-size:14px;font-weight:700;margin:0 0 10px}
+#game-app .career-setup .draft-region-leagues{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#game-app .career-setup .draft-region-league{grid-template-columns:minmax(50px,70px) minmax(0,1fr);padding:8px}
+#game-app .career-setup .draft-region-league strong{font-weight:700;font-size:12px}
+#game-app .career-setup .draft-league-crests{display:grid;grid-template-columns:repeat(auto-fill,minmax(43px,1fr));gap:5px}
+#game-app .career-setup .draft-league-team{max-width:none;aspect-ratio:1;padding:6px;background:#f6f8fa;border-color:#e2e7eb}
+#game-app .career-setup .draft-league-crest{max-width:42px;max-height:42px}
+/* Club info and compact player portraits stay within the same visual panel. */
+#game-app .career-setup .draft-orbit-preview .select-club-hero{grid-column:1;grid-row:1;min-height:clamp(145px,21vh,220px);padding:20px;border-bottom:3px solid var(--club-color)}
+#game-app .career-setup .select-club-hero .select-club-hero-shade{background:linear-gradient(90deg,#101c30d9,#12243b35 100%),linear-gradient(0deg,#101d2d8c,transparent 65%);opacity:1}
+#game-app .career-setup .select-club-identity{gap:13px;align-items:center;max-width:100%;min-width:0}
+#game-app .career-setup .select-club-identity h3{font-size:clamp(21px,2.3vw,30px);font-weight:700;line-height:1.18;overflow-wrap:anywhere}
+#game-app .career-setup .select-club-identity p,#game-app .career-setup .select-club-identity small{font-weight:500}
+#game-app .career-setup .select-club-bigcrest{width:clamp(59px,7vw,90px);height:clamp(59px,7vw,90px);padding:8px;clip-path:none;box-shadow:none}
+#game-app .career-setup .draft-orbit-preview .select-club-facts{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #e2e7eb}
+#game-app .career-setup .select-club-facts>div{padding:10px 14px;min-width:0}
+#game-app .career-setup .select-club-facts b{font-size:21px;font-weight:700}
+#game-app .career-setup .draft-orbit-preview .draft-club-story{grid-column:1;grid-row:3;padding:13px 16px;border:0;border-bottom:1px solid #e2e7eb;background:white}
+#game-app .career-setup .draft-club-story h4{font-size:13px;font-weight:700;margin:0 0 5px}
+#game-app .career-setup .draft-club-story p{font-size:12px;color:#475666;line-height:1.55;margin:0}
+#game-app .career-setup .draft-orbit-preview .select-club-detail-body{grid-column:1;grid-row:4;display:grid;gap:12px;min-width:0;padding:12px 16px 14px;border:0;align-self:stretch}
+#game-app .career-setup .select-club-detail-body h4{font-size:14px;font-weight:700;margin:0 0 7px}
+#game-app .career-setup .setup-star-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#game-app .career-setup .setup-star{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center;min-width:0;border:1px solid #dfe5eb;padding:6px;background:#f8f9fb}
+#game-app .career-setup .setup-star .card-art{width:46px!important;max-width:46px!important;height:46px!important;min-width:0!important}
+#game-app .career-setup .setup-star>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;min-width:0}
+#game-app .career-setup .setup-star b{font-size:16px;font-weight:700;color:var(--setup-ink)}
+#game-app .career-setup .setup-star small{font-size:10px;color:#52616f}
+#game-app .career-setup .setup-star strong{display:block;flex-basis:100%;font-size:11px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+#game-app .career-setup .select-club-more{padding:9px 0 0;border-top:1px solid #e0e5ea}
+#game-app .career-setup .select-club-more summary{font-size:12px;font-weight:700;cursor:pointer}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .draft-region-preview{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .draft-region-hero{grid-column:1;grid-row:1/3;min-height:212px}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .draft-region-facts{grid-column:2;grid-row:1}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .draft-region-detail{grid-column:2;grid-row:2}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .select-club-detail{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .select-club-hero{grid-column:1;grid-row:1/3;min-height:180px}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .select-club-facts{grid-column:2;grid-row:1}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .draft-club-story{grid-column:2;grid-row:2}
+#game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .select-club-detail-body{grid-column:1/-1;grid-row:3;border-top:1px solid var(--setup-line)}
+/* Appointment: transfer directly to the club-branded home, with a restrained reveal. */
+#game-app .career-setup .draft-appointment-hero{min-height:clamp(310px,41vh,440px);padding:clamp(24px,4vw,58px);background:#15263a;gap:24px}
+#game-app .career-setup .draft-appointment-hero .draft-region-shade{background:linear-gradient(90deg,#0e1b2fdf 0%,#13263d6f 55%,#13263d2b 100%),linear-gradient(0deg,#101c2bb8,transparent 62%);opacity:1}
+#game-app .career-setup .draft-appointment-hero .appointment-sweep{display:none}
+#game-app .career-setup .draft-appointment-copy h2{font-size:clamp(29px,3.4vw,46px);font-weight:700;letter-spacing:-.03em}
+#game-app .career-setup .draft-appointment-crest{width:clamp(95px,12vw,145px);height:clamp(95px,12vw,145px);clip-path:none}
+#game-app .career-setup .draft-appointment-coach{width:clamp(145px,18vw,230px)}
+#game-app .career-setup .appointment-manager-copy{background:#142338; border-color:var(--club-accent,var(--club-color))}
+#game-app .career-setup .appointment-manager-copy h3{font-weight:700;overflow-wrap:anywhere}
+#game-app .career-setup .draft-appointment-facts{padding:14px 18px;border-bottom:0}
+#game-app .career-setup .draft-appointment-facts>div{padding:4px 14px}
+#game-app .career-setup .draft-appointment-facts dd{font-weight:700;font-size:clamp(17px,1.55vw,22px)}
+#game-app[data-screen-enter="true"] .career-setup .onboarding-scene{animation:career-setup-enter .28s cubic-bezier(.2,.7,.2,1) both}
+#game-app[data-screen-enter="true"] .career-setup .onboarding-content{animation:none}
+#game-app[data-screen-enter="true"] .career-setup .draft-appointment-copy,
+#game-app[data-screen-enter="true"] .career-setup .draft-appointment-coach,#game-app[data-screen-enter="true"] .career-setup .draft-appointment-facts{animation:appointment-rise .32s .12s ease-out both}
+#game-app[data-screen-enter="true"] .career-setup .draft-appointment-crest{animation:appointment-mark .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes career-setup-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+#game-app .appointment-handoff-inner strong{font-weight:700}
+@media(max-height:780px) and (min-width:901px){#game-app .career-setup .onboarding-body{padding-top:18px;padding-bottom:18px}#game-app .career-setup .onboarding-stage{gap:14px}#game-app .career-setup .onboarding-intro{padding-bottom:12px}#game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-track{max-height:420px}#game-app .career-setup .draft-orbit-preview .select-club-hero{min-height:145px}#game-app .career-setup .draft-orbit-preview .draft-region-hero{min-height:165px}}
+@media(max-width:1050px){
+ #game-app .career-setup .draft-orbit-flow{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+ #game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-track{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #game-app .career-setup .setup-star-list{grid-template-columns:1fr}
+ #game-app .career-setup .setup-star{grid-template-columns:43px minmax(0,1fr)}
+ #game-app .career-setup .setup-star>div{flex-wrap:nowrap}
+ #game-app .career-setup .setup-star strong{flex-basis:auto}
+}
+@media(max-width:900px){
+ #game-app .career-setup .onboarding-intro{grid-template-columns:minmax(0,1fr);gap:13px;padding-bottom:13px}
+ #game-app .career-setup .onboarding-body{padding:18px 14px 22px}
+ #game-app .career-setup .onboarding-steps li{min-height:42px;padding:6px}
+ #game-app .career-setup.onboarding-step-1 .coach-carousel{--coach-width:clamp(138px,calc((100vw - 145px)/3),215px);--coach-gap:12px}
+ #game-app .career-setup .draft-orbit-flow{grid-template-columns:minmax(0,1fr)}
+ #game-app .career-setup .draft-orbit-preview{border-left:0;border-top:1px solid var(--setup-line)}
+ #game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-track{grid-template-columns:repeat(5,minmax(0,1fr));max-height:420px}
+ #game-app .career-setup .draft-orbit[data-orbit-view="rail"]{--orbit-width:clamp(136px,32vw,208px);--orbit-step:calc(var(--orbit-width) + 10px)}
+ #game-app .career-setup .draft-orbit[data-orbit-view="rail"] .draft-orbit-card[data-distance="2"]{opacity:0;visibility:hidden;pointer-events:none}
+ #game-app .career-setup .setup-star-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #game-app .career-setup .setup-star>div{flex-wrap:wrap}
+ #game-app .career-setup .setup-star strong{flex-basis:100%}
+}
+@media(max-width:580px){
+ #game-app .career-setup .onboarding-body{padding:12px 9px 18px}
+ #game-app .career-setup .onboarding-steps li{align-items:center;padding:6px 2px;font-size:10px;min-height:33px}
+ #game-app .career-setup .onboarding-steps li small{display:none}
+ #game-app .career-setup .onboarding-prompt h1{font-size:22px}
+ #game-app .career-setup .onboarding-prompt p{font-size:13px}
+ #game-app .career-setup .onboarding-actions{padding:10px}
+ #game-app .career-setup .onboarding-action-inner{grid-template-columns:auto minmax(0,1fr) auto;gap:7px}
+ #game-app .career-setup .onboarding-actions .button{font-size:12px;min-height:43px;padding:8px 10px}
+ #game-app .career-setup .onboarding-actions .secondary{min-width:60px}
+ #game-app .career-setup .onboarding-actions .primary{min-width:104px;font-size:12px}
+ #game-app .career-setup .onboarding-selection span{display:none}
+ #game-app .career-setup .onboarding-selection strong{font-size:11px}
+ #game-app .career-setup .manager-name-stage{grid-template-columns:minmax(0,1fr);min-height:0}
+ #game-app .career-setup .manager-name-entry{padding:20px}
+ #game-app .career-setup .manager-name-visual{min-height:158px}
+ #game-app .career-setup.onboarding-step-1 .onboarding-content{padding:14px 0 8px}
+ #game-app .career-setup.onboarding-step-1 .coach-carousel{--coach-width:clamp(138px,50vw,195px);--coach-gap:10px}
+ #game-app .career-setup.onboarding-step-1 .coach-carousel-stage{min-height:calc(var(--coach-width) + 100px)}
+ #game-app .career-setup.onboarding-step-1 .coach-carousel-card .coach-carousel-caption strong{font-size:14px}
+ #game-app .career-setup .draft-orbit{padding:11px}
+ #game-app .career-setup .setup-picker-heading strong:first-child{font-size:15px}
+ #game-app .career-setup .draft-orbit-club .draft-orbit[data-orbit-view="grid"] .draft-orbit-track{grid-template-columns:repeat(3,minmax(0,1fr));max-height:394px}
+ #game-app .career-setup .draft-orbit-card .draft-orbit-caption strong{font-weight:700}
+ #game-app .career-setup .draft-region-leagues{grid-template-columns:1fr}
+ #game-app .career-setup .setup-star-list{grid-template-columns:1fr}
+ #game-app .career-setup .setup-star>div{flex-wrap:nowrap}
+ #game-app .career-setup .setup-star strong{flex-basis:auto}
+ #game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] :is(.draft-region-preview,.select-club-detail){grid-template-columns:minmax(0,1fr)}
+ #game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] :is(.draft-region-hero,.select-club-hero){grid-column:1;grid-row:1}
+ #game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] :is(.draft-region-facts,.select-club-facts){grid-column:1;grid-row:2}
+ #game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] :is(.draft-region-detail,.draft-club-story){grid-column:1;grid-row:3}
+ #game-app .career-setup .draft-orbit-flow[data-orbit-layout="rail"] .select-club-detail-body{grid-column:1;grid-row:4}
+ #game-app .career-setup .draft-appointment-hero{grid-template-columns:1fr;min-height:0}
+ #game-app .career-setup .draft-appointment-coach{width:100%;flex-direction:row;justify-self:start}
+ #game-app .career-setup .draft-appointment-portrait{width:86px}
+ #game-app .career-setup .draft-appointment-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #game-app .career-setup .draft-appointment-facts>div{padding:4px 0;border:0}
+}
+
