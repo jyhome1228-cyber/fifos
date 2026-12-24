@@ -7,16 +7,15 @@ body.game{
 .game #game-app{--action:var(--theme-ui,var(--frame-raised));--accent:var(--theme-brand,var(--frame-blue))}
 .game #game-app .career-shell,.game #game-app .career-setup,.game :is(input,button,select,textarea){font-family:var(--frame-font);letter-spacing:-.03em}
 .game .game-utility-bar{padding:0 var(--frame-pad);gap:22px;border-bottom:1px solid var(--frame-line);background:white}
-.game .game-utility-bar .game-utility-logo{width:clamp(132px,12vw,185px);height:auto;flex:none}
 #career-status:not([hidden]){display:flex;align-items:center;gap:20px;min-width:0;flex:1;font-size:14px;color:var(--frame-base)}
-.frame-team{display:flex;align-items:center;gap:10px;min-width:0;border-left:1px solid var(--frame-line);padding-left:20px;margin-right:auto}
+.frame-team{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto}
 .frame-team :is(span,strong){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .frame-mark{width:34px;height:34px;object-fit:contain;flex:none}
 .frame-team strong{font-size:16px;font-weight:700}
 .frame-team span,.frame-season{font-size:13px;color:#50637a;white-space:nowrap}
 .frame-ep{display:flex;gap:5px;align-items:baseline;font-size:12px;font-weight:700;border-inline:1px solid var(--frame-line);padding:0 20px;color:#275886}
 .frame-ep b{font:700 19px var(--frame-font);color:var(--frame-base)}
-.game .game-utility-actions{gap:4px}
+.game .game-utility-actions{gap:4px;margin-left:auto;flex:none}
 .game .game-utility-actions .game-icon-btn:hover{background:var(--frame-bg)}
 .game #game-app .career-shell.brand-shell{background:var(--frame-bg);color:var(--frame-base)}
 .game #game-app .career-shell .career-content{padding:18px var(--frame-pad) 26px}
@@ -75,9 +74,9 @@ body.game{
 @media(max-width:760px){
  body.game{--utility-height:52px;--frame-pad:12px}
  .game .game-utility-bar,#career-status:not([hidden]){gap:8px}
- .game .game-utility-bar .game-utility-logo{width:110px}
- .frame-team{padding-left:6px;gap:5px}
- .frame-team span,.frame-team strong{display:none}
+ .frame-team{gap:7px;flex:1}
+ .frame-team span{display:none}
+ .frame-team strong{font-size:13px;min-width:0}
  .frame-mark{width:29px;height:29px}
  .frame-ep{padding:0 5px;border:0;white-space:nowrap}
  .frame-ep b{font-size:15px}
@@ -87,6 +86,6 @@ body.game{
  #game-app .career-shell .hub-match-actions .button{font-size:12px;padding:9px 6px}
  #game-app .upgrade-preview .upgrade-card-compare{padding:12px 8px}
 }
-@media(max-width:360px){.game .game-utility-bar .game-utility-logo{width:87px}.game .game-utility-actions .game-icon-btn{width:32px}}
+@media(max-width:360px){.game .game-utility-actions .game-icon-btn{width:32px}}
 @media(prefers-reduced-motion:reduce){#game-app .career-shell .button{transition:none!important;transform:none!important}}
 html[data-forza-reduce-motion=true] #game-app .career-shell .button{transition:none;transform:none}

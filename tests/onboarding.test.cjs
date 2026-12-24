@@ -12,7 +12,10 @@ vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__t
 ctx.__test.setup([league,{...league,id:"ENG2",nameKo:"잉글랜드 2부"},pending,{id:"FRA1",nameKo:"프랑스 1부",teams:[],ready:true}]);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
 const html=read("game/index.html"),bar=html.match(/<div class="game-utility-bar".*?<main/s)[0];
-assert.ok(bar.indexOf("game-utility-logo")<bar.indexOf("game-utility-actions"));
+assert.doesNotMatch(bar,/game-utility-logo|forza-eleven-wordmark/);
+assert.ok(bar.indexOf('id="career-status"')<bar.indexOf("game-utility-actions"));
+assert.match(html,/class="forza-intro-mark"><img src="\.\/forza-eleven-wordmark\.svg"/);
+assert.match(read("game/frame.css"),/\.game \.game-utility-actions\{[^}]*margin-left:auto/);
 assert.match(bar,/id="game-logout" aria-label="로그아웃"/);assert.match(bar,/id="game-settings-open" aria-label="설정"/);assert.equal((bar.match(/<svg /g)||[]).length,2);
 assert.match(node.innerHTML,/career-launch-scene/);assert.match(node.innerHTML,/감독 커리어/);assert.match(node.innerHTML,/새 커리어 시작/);assert.match(node.innerHTML,/data-action="saves" disabled/);assert.match(node.innerHTML,/저장된 커리어 없음/);assert.match(node.innerHTML,/fetchpriority="high"/);assert.doesNotMatch(node.innerHTML,/안녕하세요, 감독님/);
 click({action:"new"});assert.equal(ctx.__test.step(),0);assert.match(node.innerHTML,/감독 이름 입력/);assert.match(node.innerHTML,/id="manager"/);assert.match(node.innerHTML,/placeholder="예: 포르자일레븐"/);assert.match(node.innerHTML,/spellcheck="false"/);assert.match(node.innerHTML,/manager-name-visual/);assert.match(node.innerHTML,/manager-name-count" aria-hidden="true">0 \/ 24/);assert.equal((node.innerHTML.match(/data-action="next"/g)||[]).length,1);assert.match(node.innerHTML,/manager-name-next" data-action="next" disabled/);assert.doesNotMatch(node.innerHTML,/박재영/);click({action:"next"});assert.equal(ctx.__test.step(),0);
