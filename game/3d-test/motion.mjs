@@ -45,9 +45,10 @@ export function stepDrill(s,dt=DT){
 // Same acceleration, braking, yaw and avoidance model for both test modes.
 // A stationary ball interaction may supply an explicit facing angle and speed cap.
 export function movePlayers(s,goals,dt=DT){
+  const tactical=goals.some(g=>g.space!==undefined);
   const targets=s.players.map((p,i)=>{
-    const {x:tx,z:tz,face,speedCap=Infinity}=goals[i],keeper=i%11===0;
-    let dx=tx-p.x,dz=tz-p.z,avoidCap=Infinity;
+    const {x:tx,z:tz,face,speedCap=Infinity,space=3.5,engage=-2}=goals[i],keeper=i%11===0;
+    let dx=tx-p.x,dz=tz-p.z,avoidCap=Infinity,escapeX=0,escapeZ=0;
     const vx=Math.sin(p.heading)*p.speed,vz=Math.cos(p.heading)*p.speed;
     // Compute avoidance from the same state for both teams, not from partially updated positions.
     for(let j=0;j<PLAYERS;j++){
@@ -57,15 +58,44 @@ export function movePlayers(s,goals,dt=DT){
         const closing=ax*rvx+az*rvz<0,r2=rvx*rvx+rvz*rvz;
         const ahead=closing&&r2>.001?clamp(-(ax*rvx+az*rvz)/r2,0,1.05):0;
         const px=ax+rvx*ahead,pz=az+rvz*ahead,predicted=Math.hypot(px,pz);
-        if(d<3.5){const push=(3.5-d)*2.6;dx+=ax/d*push;dz+=az/d*push;}
-        if(closing&&predicted<1.8){
-          const side=(1-predicted/1.8)*5.3;
+        const engagement=engage===j||goals[j].engage===i,spacing=engagement?1.20:tactical?Math.max(space,2.75):space;
+        if(d<spacing){const push=(spacing-d)*2.6;dx+=ax/d*push;dz+=az/d*push;}
+        if(tactical){
+          // Near contact, remove the goal component pushing into a neighbour.
+          // This makes congested players turn out of a collision instead of oscillating at zero speed.
+          const safe=engagement?.92:1.65;
+          if(d<safe){
+            const ux=ax/d,uz=az/d,into=dx*ux+dz*uz;
+            if(into<0){dx-=ux*into;dz-=uz*into;}
+            const weight=1+(safe-d)*4.8;escapeX+=ux*weight;escapeZ+=uz*weight;
+          }
+          // Early relative-velocity braking keeps running approaches from intersecting.
+          const ux=ax/d,uz=az/d;
+          const approach=-((Math.sin(p.heading))*ux+Math.cos(p.heading)*uz);
+          // Account for a neighbour's current advance as well as our own stopping distance.
+          if(approach>.25&&d<4.6){
+            const neighborAdvance=Math.max(0,Math.sin(q.heading)*ux+Math.cos(q.heading)*uz)*q.speed;
+            const buffer=engagement?.70:1.20;
+            const safeSpeed=Math.max(0,Math.sqrt(2*LIMITS.braking*Math.max(0,d-buffer))*.76-neighborAdvance*(engagement?.35:.55));
+            avoidCap=Math.min(avoidCap,safeSpeed);
+          }
+          const risk=engagement?1.12:1.95;
+          if(closing&&predicted<risk){
+            const stopping=Math.sqrt(2*LIMITS.braking*Math.max(0,d-(engagement?.70:1.25)))*(engagement?.73:.58);
+            avoidCap=Math.min(avoidCap,stopping);
+          }
+        }
+        const avoidance=engagement?1.12:1.8;
+        if(closing&&predicted<avoidance){
+          const side=(1-predicted/avoidance)*5.3;
           dx+=Math.cos(p.heading)*side;dz-=Math.sin(p.heading)*side;
-          avoidCap=Math.min(avoidCap,Math.sqrt(2*LIMITS.braking*Math.max(0,d-1.15))*.72);
+          avoidCap=Math.min(avoidCap,Math.sqrt(2*LIMITS.braking*Math.max(0,d-(engagement?.66:1.15)))*.72);
         }
       }
     }
-    return {dx,dz,keeper,avoidCap,face,speedCap};
+    const crowded=tactical&&Math.hypot(escapeX,escapeZ)>.1;
+    if(crowded&&speedCap>0){dx+=escapeX*1.9;dz+=escapeZ*1.9;}
+    return {dx,dz,keeper,avoidCap,face:crowded&&speedCap>0?undefined:face,speedCap};
   });
   for(let i=0;i<PLAYERS;i++){
     const p=s.players[i],{dx,dz,keeper,avoidCap,face,speedCap}=targets[i],distance=Math.hypot(dx,dz);

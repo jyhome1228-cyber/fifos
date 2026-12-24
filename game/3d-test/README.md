@@ -1,15 +1,24 @@
-# FORZA ELEVEN · 3D test, v4 — finishing and goalkeepers
+# FORZA ELEVEN · 3D test, v5 — positional tactics and natural movement
 
 Standalone stage: `/game/3d-test/`. Existing career game, teams, league data and production match engine are untouched. **Ball play** is the default; select **이동** to return to the movement benchmark.
 
-## What's new in v4
+## What's new in v5
+
+- 4-3-3 roles: GK, LB, LCB, RCB, RB, LCM, DM, RCM, LW, ST, RW. In possession, the ball-side fullback can overlap while the far-side fullback and center backs preserve rest defense. The DM supports behind the ball; the two CMs form passing angles, the wingers retain width or attack the far post, and the striker stretches the back line.
+- Out of possession: coordinated back line, distinct goal-side zonal marking of nearby threats, midfield screen and higher outlet. One committed primary presser and one cover player per defending team; commitment/hysteresis limit reassignment. A support runner holds a run briefly; conservative defender-depth cue prevents some premature runs but **does not adjudicate offside**.
+- Possession/field position switch between build-up, progression, final third, counterattack, counterpress, defending, loose-ball contest and restart. Shape targets update at 5 Hz (or immediate possession change), then filter between plans. Physics and 22-player locomotion remain at fixed 20 Hz. No new per-frame renderer AI or geometry.
+- Pass choice now uses projected opponent movement, receiver support/run, angle, progress and clearance. The dribbler chooses an open lane rather than a scripted sinusoidal zigzag and commits to that lane for ~0.48 s. When a committed presser is genuinely within ball reach and facing it, a controlled steal uses existing trap contact; no teleporting the ball. This is a simplified standing ball recovery, not a tackle animation, referee or foul system.
+- Tactical movement has stronger relative-velocity braking, pitch-position smoothing, contact-aware steering and separation near congested positions. Players retain bounded acceleration, braking, turning and speed-dependent gait animation; movement benchmark remains unchanged. Not perfect collision physics or full foot IK.
+- Live HUD displays each team's current phase, presser/cover or runner, role names and actual ball steals. The stage still supports wide, broadcast, close and player-tracking cameras.
+
+## Finishing and goalkeeper mechanics (v4 carried forward)
 
 - Forward build-up and contextual shot selection based on distance/angle to the goal. The shooter decelerates, plants, faces the target, and launches at the existing Kick_R contact frame. Deterministic target variation (including occasional misses) is for testing, not a player-finishing skill or balanced match-result engine.
 - A ball with rolling friction, gravity, bounce, and shot flight up to 27 m/s. The goal line uses a swept whole-ball crossing test, inner post/bar clearance and approximate swept sphere/capsule rebounds. Goal geometry is shared with rendering. There is no full rigid-body physics or detailed collision mesh.
 - Keepers track the ball, react to incoming shots, and parry or catch based on approach/reach. Two new lateral save clips (SaveLeft, SaveRight) use the same original skinned rig. Predictive reach and contact are simplified, not dynamic hand IK or motion capture. Outfielders can block shots.
 - The scoring team receives one goal per crossing; a goal overlay and actual live score are displayed. The ball slows to a stop in the net, then a short celebration hold ends with an explicitly cut kickoff reset for the conceding team. Players reset to formation only at that dead-ball cut (no cross-pitch interpolation). Boundary recovery clears a lane for the restart taker.
 - HUD displays test shots, on-target outcomes (a shot ending in a goal or goalkeeper intervention), saves, passes, possession and interceptions. These are **drill statistics**, not official match analytics.
-- Still missing: full football rules (offside, fouls, authentic set pieces), goalkeeper dive/landing ragdoll or hand IK, tactical/ability-driven outcomes, match clock/half/full-time regulations, and career data linkage.
+- Still missing: full football rules (offside, fouls, authentic set pieces), goalkeeper dive/landing ragdoll or hand IK, player-ability-driven match outcomes, match clock/half/full-time regulations, and career data linkage.
 
 ## Ball and movement engine carried forward
 
@@ -37,6 +46,7 @@ From repository root:
 python -m http.server 8000
 node game/3d-test/motion.test.mjs
 node game/3d-test/ball-motion.test.mjs
+node game/3d-test/tactics.test.mjs
 node game/3d-test/shot-physics.test.mjs
 node game/3d-test/render-policy.test.mjs
 node game/3d-test/assets.test.mjs
@@ -44,9 +54,11 @@ node game/3d-test/assets.test.mjs
 
 Open http://localhost:8000/game/3d-test/ in a WebGL2 browser. Select 볼 플레이 (default), 2× speed to preview faster, and 중계 or 선수 추적 for motion inspection.
 
-V4 deterministic 900-second regression: 22 players, 164 passes, 118 completions, 44 interceptions, 31 shots, 21 on-target outcomes, 12 goals, 9 goalkeeper saves, 1 outfield block, 3 woodwork contacts, 12 kickoffs; 8 boundary restarts. The same starting conditions give identical simulation states. Max sampled horizontal ball speed 25.047 m/s, min player gap 0.693 m. The high goal frequency is intentional only as a test of finishing interactions; match balance remains to be tuned.
+V5 deterministic 900-second regression: 22 players, 201 passes, 163 completions, 38 interceptions, 17 shots, 14 on-target outcomes, 8 goals (4:4), 6 goalkeeper saves, 1 outfield block, 2 woodwork contacts, 16 controlled steals, 58 possession transitions, 8 kickoffs and 2 boundary restarts. All eight tactical phases and 16 distinct role/intent targets were exercised. Minimum sampled player gap 0.818 m (v4 baseline 0.693 m), max horizontal ball speed 24.901 m/s. 4,423 tactical plans for 18,000 physics ticks. Same starting conditions give identical snapshots. These are drill results, not match balance or official analytics; 8 goals in 15 minutes is not a production tuning target.
 
-Tests cover whole-ball goal detection in both directions, high/wide misses, frame contacts, duplicate score prevention, team-specific kickoff, reset snapshot cuts, deterministic simulation, boundary recovery, physics/locomotion limits and animation binding validation.
+CPU-only 900-second simulation repeated four times on this environment: 0.028–0.041 ms per physics tick (including initial warmup; no renderer). Software-rendered Chromium low-quality wide view: 31,550 triangles, 38 draws, 22 models; short sample 19.6 FPS at desktop 1366×768 / 26.1 FPS at emulated mobile 390×844. Actual GPU, thermal load and device performance remain unverified.
+
+Tests cover role/formation fixtures, overlap and rest defense, unique defensive marking, locked presser, filtered target transitions, role/phase invariants, controlled steals, whole-ball goal detection in both directions, high/wide misses, frame contacts, duplicate score prevention, team-specific kickoff, reset snapshot cuts, deterministic simulation, boundary recovery, physics/locomotion limits and animation binding validation.
 
 ### Optional browser verification
 
@@ -56,9 +68,10 @@ With Playwright installed:
 node game/3d-test/tools/browser-test.cjs
 node game/3d-test/tools/ball-browser-test.cjs
 node game/3d-test/tools/shot-browser-test.cjs
+node game/3d-test/tools/tactics-browser-test.cjs
 ```
 
-Optional `FORZA_TEST_URL`, `FORZA_CHROMIUM`, `FORZA_SOFTWARE=1`, `FORZA_SCREENSHOTS=1`. The shot browser test checks desktop/mobile viewports, actual shots, keeper action sampling, score and goal overlay, kickoff, mode changes, pause/resume, reset, one GLB request and overflow. Software-rendered Chromium readings are not physical device GPU performance guarantees.
+Optional `FORZA_TEST_URL`, `FORZA_CHROMIUM`, `FORZA_SOFTWARE=1`, `FORZA_SCREENSHOTS=1`. The shot browser test checks desktop/mobile viewports, actual shots, keeper action sampling, score and goal overlay, kickoff, mode changes, pause/resume, reset, one GLB request and overflow. The v5 tactics browser test checks real ball steals/transition HUD, 22-player load, wide rendering budget, tracking LOD, pause/resume, mode changes/reset, one GLB load and desktop/mobile layout. Software-rendered Chromium readings are not physical device GPU performance guarantees.
 
 ## Rebuild offline assets (optional)
 

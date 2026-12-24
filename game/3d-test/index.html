@@ -25,6 +25,11 @@
     <div class="control-group"><button id="play" disabled>일시정지</button><button id="reset" class="secondary" disabled>재시작</button><span id="clock" class="clock">00:00</span></div>
     <div class="control-group settings"><label>테스트<select id="drill"><option value="ball">볼 플레이</option><option value="movement">이동</option></select></label><label>카메라<select id="camera"><option value="wide">전체</option><option value="broadcast">중계</option><option value="close">확대</option><option value="player">선수 추적</option></select></label><label>그래픽<select id="quality"><option value="auto">자동</option><option value="high">높음</option><option value="medium">균형</option><option value="low">낮음</option><option value="original">원본 비교</option></select></label><label>속도<select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
   </section>
+  <section class="tactical-hud" id="tactical-hud" aria-label="실시간 전술">
+    <div class="tactical-team"><span class="kit home-kit"></span><strong>HOME <small>4-3-3</small></strong><span class="tactical-phase" id="phase-0">빌드업</span><span class="tactical-intent" id="intent-0">포메이션 유지</span></div>
+    <div class="tactical-team"><span class="kit away-kit"></span><strong>AWAY <small>4-3-3</small></strong><span class="tactical-phase" id="phase-1">수비 블록</span><span class="tactical-intent" id="intent-1">포메이션 유지</span></div>
+    <div class="tactical-steals"><span>볼 탈취</span><strong id="steals">0 : 0</strong></div>
+  </section>
   <section id="ball-stats" class="ball-stats" aria-label="실시간 볼 플레이">
     <div class="ball-owner"><span>공 소유</span><strong id="ball-owner">—</strong></div>
     <div><span>HOME 패스 (성공 / 시도)</span><strong id="passes-0">0 / 0</strong></div>
@@ -46,7 +51,7 @@
     <div><span>렌더 품질</span><strong id="profile">—</strong></div>
     <div><span>시뮬레이션</span><strong id="ticks">—</strong></div>
   </section>
-  <p class="note">22인 볼 플레이 · 슈팅 · 골키퍼 선방 · 득점 후 킥오프 테스트입니다. 이동 모드에서 LOD 비교가 가능합니다. 정식 경기 결과 및 리그 데이터에는 반영하지 않습니다.</p>
+  <p class="note">4-3-3 전술 테스트 · 포지션별 공간 침투, 압박, 커버, 볼 탈취 및 공격·수비 전환. 이동 모드에서 LOD 비교가 가능합니다. 정식 경기 결과에는 반영하지 않습니다.</p>
 </main>
 <script type="module" src="./main.mjs"></script>
 </body>
