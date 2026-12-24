@@ -164,12 +164,12 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 4,
-      "playersRegistered": 108,
-      "portraitSheets": 12
+      "clubsWithPlayers": 5,
+      "playersRegistered": 135,
+      "portraitSheets": 15
     },
     "crestProgress": {
-      "clubsWithCrests": 4,
+      "clubsWithCrests": 5,
       "plannedClubs": 18
     }
   },
@@ -5013,19 +5013,1098 @@
         "primaryColor": "#CB9A31",
         "secondaryColor": "#741E3A",
         "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "status": "PORTRAITS_COMPLETE",
+        "outfieldDesign": "Golden ochre body with deep burgundy raglan sleeves and a narrow burgundy crew-neck",
+        "goalkeeperDesign": "Dark burgundy with fine golden collar accents"
       },
       "crestPlan": {
         "motifKo": "금빛 기와와 포도잎",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "FRA2-E-01",
+          "name": "Gauthier Delaunayre",
+          "nameKo": "고티에 들로네르",
+          "nationality": "France",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 28,
+          "shirtNumber": 1,
+          "overall": 74,
+          "stats": {
+            "diving": 72,
+            "handling": 74,
+            "kicking": 71,
+            "reflexes": 75,
+            "positioning": 76
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-02",
+          "name": "Mouhamed Dioufari",
+          "nameKo": "무하메드 디우파리",
+          "nationality": "Senegal",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 27,
+          "shirtNumber": 4,
+          "overall": 74,
+          "stats": {
+            "pace": 66,
+            "shooting": 42,
+            "passing": 69,
+            "dribbling": 64,
+            "defending": 78,
+            "physical": 81
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-03",
+          "name": "Benoît Charvieux",
+          "nameKo": "브누아 샤르비외",
+          "nationality": "France",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 25,
+          "shirtNumber": 5,
+          "overall": 75,
+          "stats": {
+            "pace": 66,
+            "shooting": 47,
+            "passing": 64,
+            "dribbling": 64,
+            "defending": 80,
+            "physical": 81
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-04",
+          "name": "Adam El Mansouri",
+          "nameKo": "아담 엘 만수리",
+          "nationality": "Morocco",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 3,
+          "overall": 74,
+          "stats": {
+            "pace": 81,
+            "shooting": 55,
+            "passing": 76,
+            "dribbling": 69,
+            "defending": 74,
+            "physical": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-05",
+          "name": "Émile Vautrinel",
+          "nameKo": "에밀 보트리넬",
+          "nationality": "France",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 28,
+          "shirtNumber": 6,
+          "overall": 73,
+          "stats": {
+            "pace": 68,
+            "shooting": 57,
+            "passing": 73,
+            "dribbling": 68,
+            "defending": 75,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-06",
+          "name": "Balla Traorémi",
+          "nameKo": "발라 트라오레미",
+          "nationality": "Mali",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 25,
+          "shirtNumber": 8,
+          "overall": 74,
+          "stats": {
+            "pace": 66,
+            "shooting": 70,
+            "passing": 82,
+            "dribbling": 78,
+            "defending": 67,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-07",
+          "name": "Nuno Ferrazel",
+          "nameKo": "누누 페라젤",
+          "nationality": "Portugal",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 23,
+          "shirtNumber": 7,
+          "overall": 76,
+          "stats": {
+            "pace": 78,
+            "shooting": 72,
+            "passing": 72,
+            "dribbling": 83,
+            "defending": 46,
+            "physical": 64
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-08",
+          "name": "Armand Tchameli",
+          "nameKo": "아르망 차멜리",
+          "nationality": "Cameroon",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 26,
+          "shirtNumber": 9,
+          "overall": 75,
+          "stats": {
+            "pace": 79,
+            "shooting": 76,
+            "passing": 59,
+            "dribbling": 77,
+            "defending": 41,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-09",
+          "name": "Sacha Perrivaux",
+          "nameKo": "사샤 페리보",
+          "nationality": "France",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM",
+            "RW"
+          ],
+          "age": 22,
+          "shirtNumber": 11,
+          "overall": 75,
+          "stats": {
+            "pace": 79,
+            "shooting": 77,
+            "passing": 73,
+            "dribbling": 77,
+            "defending": 46,
+            "physical": 63
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "7a0437e64a70"
+          }
+        },
+        {
+          "id": "FRA2-E-10",
+          "name": "Silvan Meierich",
+          "nameKo": "실반 마이어리히",
+          "nationality": "Switzerland",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 13,
+          "overall": 71,
+          "stats": {
+            "diving": 73,
+            "handling": 70,
+            "kicking": 67,
+            "reflexes": 73,
+            "positioning": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-11",
+          "name": "Florian Morellet",
+          "nameKo": "플로리앙 모를레",
+          "nationality": "France",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 23,
+          "shirtNumber": 2,
+          "overall": 73,
+          "stats": {
+            "pace": 75,
+            "shooting": 56,
+            "passing": 75,
+            "dribbling": 75,
+            "defending": 75,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-12",
+          "name": "Mory Condélan",
+          "nameKo": "모리 콘델랑",
+          "nationality": "Guinea",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 24,
+          "shirtNumber": 15,
+          "overall": 72,
+          "stats": {
+            "pace": 64,
+            "shooting": 40,
+            "passing": 67,
+            "dribbling": 62,
+            "defending": 76,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-13",
+          "name": "Bilal Ben Nacer",
+          "nameKo": "빌랄 벤 나세르",
+          "nationality": "Algeria",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 22,
+          "shirtNumber": 16,
+          "overall": 71,
+          "stats": {
+            "pace": 79,
+            "shooting": 53,
+            "passing": 69,
+            "dribbling": 72,
+            "defending": 70,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-14",
+          "name": "Thibault Renaud",
+          "nameKo": "티보 르노",
+          "nationality": "France",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 25,
+          "shirtNumber": 14,
+          "overall": 72,
+          "stats": {
+            "pace": 69,
+            "shooting": 68,
+            "passing": 80,
+            "dribbling": 71,
+            "defending": 65,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-15",
+          "name": "Didier Kramoan",
+          "nameKo": "디디에 크라모안",
+          "nationality": "Ivory Coast",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "ST"
+          ],
+          "age": 23,
+          "shirtNumber": 10,
+          "overall": 74,
+          "stats": {
+            "pace": 76,
+            "shooting": 76,
+            "passing": 80,
+            "dribbling": 69,
+            "defending": 41,
+            "physical": 59
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-16",
+          "name": "Javier Montesal",
+          "nameKo": "하비에르 몬테살",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RM",
+          "secondaryPositions": [
+            "RW",
+            "CM"
+          ],
+          "age": 21,
+          "shirtNumber": 17,
+          "overall": 72,
+          "stats": {
+            "pace": 71,
+            "shooting": 68,
+            "passing": 78,
+            "dribbling": 76,
+            "defending": 53,
+            "physical": 61
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-17",
+          "name": "Chukwudi Nwokoro",
+          "nameKo": "추쿠디 은워코로",
+          "nationality": "Nigeria",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 18,
+          "overall": 71,
+          "stats": {
+            "pace": 75,
+            "shooting": 71,
+            "passing": 60,
+            "dribbling": 73,
+            "defending": 37,
+            "physical": 74
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-18",
+          "name": "Tibo Vanderlijn",
+          "nameKo": "티보 반데르레인",
+          "nationality": "Belgium",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LM",
+          "secondaryPositions": [
+            "LW",
+            "CM"
+          ],
+          "age": 21,
+          "shirtNumber": 19,
+          "overall": 71,
+          "stats": {
+            "pace": 72,
+            "shooting": 67,
+            "passing": 72,
+            "dribbling": 75,
+            "defending": 52,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "9ff2d12fc179"
+          }
+        },
+        {
+          "id": "FRA2-E-19",
+          "name": "Yanis Champeron",
+          "nameKo": "야니스 샹프롱",
+          "nationality": "France",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 20,
+          "shirtNumber": 12,
+          "overall": 68,
+          "stats": {
+            "diving": 71,
+            "handling": 68,
+            "kicking": 65,
+            "reflexes": 66,
+            "positioning": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        },
+        {
+          "id": "FRA2-E-20",
+          "name": "Ivan Radanović",
+          "nameKo": "이반 라다노비치",
+          "nationality": "Croatia",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 22,
+          "shirtNumber": 20,
+          "overall": 72,
+          "stats": {
+            "pace": 64,
+            "shooting": 45,
+            "passing": 67,
+            "dribbling": 62,
+            "defending": 74,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        },
+        {
+          "id": "FRA2-E-21",
+          "name": "Kwesi Amankwelo",
+          "nameKo": "퀘시 아망퀠로",
+          "nationality": "Ghana",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 21,
+          "shirtNumber": 21,
+          "overall": 71,
+          "stats": {
+            "pace": 73,
+            "shooting": 54,
+            "passing": 73,
+            "dribbling": 73,
+            "defending": 73,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        },
+        {
+          "id": "FRA2-E-22",
+          "name": "Sami Ben Jellal",
+          "nameKo": "사미 벤 젤랄",
+          "nationality": "Tunisia",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 21,
+          "shirtNumber": 22,
+          "overall": 71,
+          "stats": {
+            "pace": 78,
+            "shooting": 47,
+            "passing": 73,
+            "dribbling": 71,
+            "defending": 68,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        },
+        {
+          "id": "FRA2-E-23",
+          "name": "Milo Vernouillet",
+          "nameKo": "밀로 베르누예",
+          "nationality": "France",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 19,
+          "shirtNumber": 23,
+          "overall": 72,
+          "stats": {
+            "pace": 67,
+            "shooting": 56,
+            "passing": 68,
+            "dribbling": 67,
+            "defending": 79,
+            "physical": 77
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        },
+        {
+          "id": "FRA2-E-24",
+          "name": "Lassana Baïré",
+          "nameKo": "라사나 바이레",
+          "nationality": "Senegal",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 21,
+          "shirtNumber": 24,
+          "overall": 73,
+          "stats": {
+            "pace": 70,
+            "shooting": 69,
+            "passing": 81,
+            "dribbling": 72,
+            "defending": 66,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        },
+        {
+          "id": "FRA2-E-25",
+          "name": "Enrico Foscariello",
+          "nameKo": "엔리코 포스카리엘로",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 20,
+          "shirtNumber": 25,
+          "overall": 72,
+          "stats": {
+            "pace": 74,
+            "shooting": 74,
+            "passing": 78,
+            "dribbling": 67,
+            "defending": 39,
+            "physical": 57
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        },
+        {
+          "id": "FRA2-E-26",
+          "name": "Nolan Marceaulet",
+          "nameKo": "놀란 마르솔레",
+          "nationality": "France",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "CAM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 26,
+          "overall": 72,
+          "stats": {
+            "pace": 71,
+            "shooting": 75,
+            "passing": 61,
+            "dribbling": 74,
+            "defending": 38,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        },
+        {
+          "id": "FRA2-E-27",
+          "name": "Luís Carvello",
+          "nameKo": "루이스 카르벨루",
+          "nationality": "Brazil",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 20,
+          "shirtNumber": 27,
+          "overall": 72,
+          "stats": {
+            "pace": 74,
+            "shooting": 68,
+            "passing": 68,
+            "dribbling": 79,
+            "defending": 42,
+            "physical": 60
+          },
+          "portrait": {
+            "path": "public/assets/players/fra2/E-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "0afd451cb03d"
+          }
+        }
+      ],
+      "startingXI": [
+        "FRA2-E-01",
+        "FRA2-E-04",
+        "FRA2-E-02",
+        "FRA2-E-03",
+        "FRA2-E-11",
+        "FRA2-E-05",
+        "FRA2-E-06",
+        "FRA2-E-14",
+        "FRA2-E-09",
+        "FRA2-E-08",
+        "FRA2-E-07"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "MID_TABLE",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "FRA2-RIV-FRA2-E-FRA2-F",
@@ -5036,6 +6115,52 @@
           "rivalryId": "FRA2-RIV-FRA2-E-FRA1-C",
           "opponentTeamId": "FRA1-C",
           "priority": "SECONDARY"
+        }
+      ],
+      "strength": {
+        "rating": 73.6,
+        "startingXI": 74.1,
+        "bench": 71.6,
+        "attack": 75.3,
+        "midfield": 73,
+        "defence": 74,
+        "goalkeeper": 74,
+        "rank": 5,
+        "tier": "MID_TABLE",
+        "rankStatus": "PROVISIONAL"
+      },
+      "crest": {
+        "shape": "HEXAGON",
+        "motif": "Golden roof tiles and grape leaf",
+        "motifKo": "금빛 기와와 포도잎",
+        "primaryColor": "#CB9A31",
+        "primaryPath": "public/assets/crests/FRA2-E.svg",
+        "reversePath": "public/assets/crests/FRA2-E-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/fra2/E-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 385664,
+          "sha256": "7a0437e64a7039b307b27344de631e6fab714b99b93d4f1fe9c1b186bc73d758"
+        },
+        {
+          "path": "public/assets/players/fra2/E-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 355320,
+          "sha256": "9ff2d12fc1792fffabca2607686987452236c5dc7b6a9c1a25a1f5f7af576b2f"
+        },
+        {
+          "path": "public/assets/players/fra2/E-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 387820,
+          "sha256": "0afd451cb03d8029018d40eae84c67dca87b9e95f6bbabf808650217992bcfe7"
         }
       ]
     },

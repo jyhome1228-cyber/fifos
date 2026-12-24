@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Grès d'Or Dijon">
+<title>Grès d'Or Dijon</title><desc>Original monochrome hexagonal crest with roof tile geometry and a grape leaf.</desc>
+<g fill="#FFFFFF">
+<path d="M200 16 349 102v196l-149 86L51 298V102Z" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/>
+<path d="M200 34 334 111v178L200 366 66 289V111Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+<text x="200" y="113" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="2">GRÈS D'OR</text>
+<path d="M200 135 285 191H115Z M124 201h38v31h-38zM181 201h38v31h-38zM238 201h38v31h-38z M151 242h38v25h-38zM211 242h38v25h-38z"/>
+<path d="M200 291q-25-5-30-20 14 2 20-5-10-10-5-23 10 8 15 8 5-8 15-8 5 13-5 23 6 7 20 5-5 15-30 20Z" stroke="#FFFFFF" stroke-width="2"/><path d="M200 281v20" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+<text x="200" y="324" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="4">DIJON</text>
+<text x="200" y="347" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="2">1906</text>
+</g></svg>
