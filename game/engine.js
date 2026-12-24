@@ -10,5 +10,6 @@
  function validSave(s){return s&&s.version===VERSION&&typeof s.id==="string"&&typeof s.manager==="string"&&s.manager.length<=24&&typeof s.leagueId==="string"&&typeof s.clubId==="string"&&Array.isArray(s.fixtures)&&s.fixtures.every(f=>Number.isInteger(f.round)&&typeof f.home==="string"&&typeof f.away==="string"&&f.home!==f.away);}
  function read(storage){const raw=storage.getItem(SAVE_KEY);if(!raw)return [];const arr=JSON.parse(raw);if(!Array.isArray(arr)||!arr.every(validSave))throw Error("저장 데이터가 손상되었거나 지원하지 않는 버전입니다.");return arr;}
  function write(storage,career){if(!validSave(career))throw Error("저장할 수 없는 커리어입니다.");const existing=read(storage);if(existing.some(s=>s.id===career.id))throw Error("이미 존재하는 커리어입니다.");storage.setItem(SAVE_KEY,JSON.stringify([...existing,career]));}
- root.FIFOSCore={VERSION,SAVE_KEY,FILES,NAMES,COUNTRIES,world,schedule,createCareer,validSave,read,write};
+ function update(storage,previous,next){if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||previous.clubId!==next.clubId||previous.leagueId!==next.leagueId||previous.season!==next.season)throw Error("커리어 저장 상태가 일치하지 않습니다.");const records=read(storage),idx=records.findIndex(s=>s.id===previous.id);if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");records[idx]=next;storage.setItem(SAVE_KEY,JSON.stringify(records));}
+ root.FIFOSCore={VERSION,SAVE_KEY,FILES,NAMES,COUNTRIES,world,schedule,createCareer,validSave,read,write,update};
 })(globalThis);
