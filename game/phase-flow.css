@@ -37,7 +37,22 @@
  animation:pitch-phase-copy .38s cubic-bezier(.2,.7,.25,1) both;
  animation-delay:calc(var(--phase-text-delay) - var(--phase-elapsed));
 }
-#game-app .broadcast-pitch-wrap .pitch-kickoff-alert strong{font-style:normal;font-size:clamp(30px,5.5vw,92px);letter-spacing:-.035em}
+/* Sports-broadcast wordmarks: the headline leans forward; supporting
+   labels and score remain upright so the match state is easy to read. */
+#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-end-alert,.pitch-goal-flash)>strong{
+ font-family:"Arial Black",Arial,Pretendard,sans-serif;font-style:italic;font-weight:900;
+ font-size:clamp(26px,5.6vw,92px);line-height:1.11;letter-spacing:-.055em;white-space:nowrap;
+ max-width:100%;padding-inline:.12em;color:#fff;-webkit-text-stroke:.012em currentColor;
+ text-shadow:0 3px 0 #07132180,0 8px 24px #000b;
+}
+#game-app .broadcast-pitch-wrap .pitch-goal-flash>strong{font-size:clamp(34px,7vw,110px);letter-spacing:-.062em}
+#game-app .broadcast-pitch-alert .player-event-strip[data-kind="goal"] .event-type-label{
+ font-family:"Arial Black",Arial,Pretendard,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.025em;
+}
+@media(max-width:600px){
+ #game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-end-alert)>strong{font-size:clamp(22px,6.6vw,38px)}
+ #game-app .broadcast-pitch-wrap .pitch-goal-flash>strong{font-size:clamp(29px,8vw,48px)}
+}
 #game-app .broadcast-pitch-wrap .pitch-kickoff-period{color:#fff}
 #game-app .broadcast-pitch-wrap .pitch-goal-flash::before{animation:pitch-goal-dim 3s linear both}
 #game-app .broadcast-pitch-wrap .pitch-goal-flash>*{animation:pitch-goal-copy 1.8s ease-out 1.2s both}
