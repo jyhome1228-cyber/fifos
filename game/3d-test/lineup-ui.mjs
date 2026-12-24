@@ -52,7 +52,7 @@ export function createLineupUI(root,send){
   const candidates=data.bench[p.t].filter(b=>b.status==='bench'&&!used.has(b.id)&&(b.native==='GK')===(slot%11===0)).sort((a,b)=>fitFor(b.native,active.role)-fitFor(a.native,active.role));
   p.incoming.replaceChildren(...(candidates.length?candidates.map(b=>option(b.id,shirt(b.shirt)+' · '+b.native+' ('+Math.round(fitFor(b.native,active.role)*100)+'%)')):[option('','교체 가능 후보 없음')]));
   if(candidates.some(b=>String(b.id)===prev))p.incoming.value=prev;
-  const rivals=data.active.map((a,i)=>({a,i})).filter(({i})=>i>=p.t*11+1&&i<p.t*11+11&&i!==slot);
+  const rivals=data.active.map((a,i)=>({a,i})).filter(({i,a})=>!a.dismissed&&i>=p.t*11+1&&i<p.t*11+11&&i!==slot);
   p.swap.replaceChildren(...rivals.map(({a,i})=>option(i,shirt(a.shirt)+' · '+a.role)));
   if(rivals.some(({i})=>String(i)===prevSwap))p.swap.value=prevSwap;
   updateCondition(p,true);updateControls(p);
@@ -62,7 +62,7 @@ export function createLineupUI(root,send){
   p.formation.value=data.formations[p.t];
   const current=p.out.value,players=data.active.slice(p.t*11,p.t*11+11),queued=data.queue.filter(q=>q.team===p.t);
   const formation=data.formations[p.t],groups=Array.from({length:formation==='4-2-3-1'?5:4},()=>make('div',null,'formation-line'));p.map.style.gridTemplateColumns='repeat('+groups.length+',minmax(0,1fr))';
-  for(const [j,a] of players.entries()){
+  for(const [j,a] of players.entries()){if(a.dismissed)continue;
    const tile=make('span',shirt(a.shirt)+' '+a.role,'formation-player');tile.title='포지션 적합도 '+a.fit+'%';tile.dataset.fit=String(a.fit);groups[groupFor(a.role,formation)].append(tile);
   }
   // Sort each tactical line by its lane, keeping the field diagram stable after a role swap.
@@ -71,9 +71,9 @@ export function createLineupUI(root,send){
    group.replaceChildren(...sorted);
   }
   p.map.replaceChildren(...groups);
-  p.out.replaceChildren(...players.map((a,j)=>option(p.t*11+j,shirt(a.shirt)+' · '+a.role+(queued.some(q=>q.slot===p.t*11+j)?' (대기)':''))));
-  if(current!==''&&players.some((a,j)=>String(p.t*11+j)===current))p.out.value=current;
-  else p.out.value=String(p.t*11+9);
+  p.out.replaceChildren(...players.flatMap((a,j)=>a.dismissed?[]:[option(p.t*11+j,shirt(a.shirt)+' · '+a.role+(queued.some(q=>q.slot===p.t*11+j)?' (대기)':''))]));
+  if(current!==''&&players.some((a,j)=>!a.dismissed&&String(p.t*11+j)===current))p.out.value=current;
+  else p.out.value=String(p.t*11+(players[9].dismissed?players.findIndex(a=>!a.dismissed):9));
   p.status.textContent='교체 '+data.used[p.t]+' / '+data.limit+(queued.length?' · 대기 '+queued.length:'');
   p.list.replaceChildren(...queued.map(q=>{
    const row=make('div',null,'queue-row'),out=data.active[q.slot],incoming=data.bench[p.t].find(b=>b.id===q.incoming);

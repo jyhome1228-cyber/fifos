@@ -57,7 +57,7 @@ export function setFormation(s,t,id){
  return true;
 }
 export function swapRoles(s,t,a,b){
- if(!s.lineup||!isTeam(t)||!isSlot(t,a)||!isSlot(t,b)||a===b||a%11===0||b%11===0)return false;
+ if(!s.lineup||!isTeam(t)||!isSlot(t,a)||!isSlot(t,b)||a===b||s.players[a].dismissed||s.players[b].dismissed||a%11===0||b%11===0)return false;
  const l=s.lineup,r=l.roles[t];[r[a%11],r[b%11]]=[r[b%11],r[a%11]];l.revisions[t]++;l.revision++;return true;
 }
 export function refreshFits(s){
@@ -67,6 +67,7 @@ export function refreshFits(s){
 // Queue reservations are validated against actual active identity and remaining quota.
 export function queueSub(s,t,slot,incomingId,outgoingId){
  const l=s.lineup;if(!l||!isTeam(t)||!isSlot(t,slot))return {ok:false,reason:'slot'};
+ if(s.players[slot].dismissed)return {ok:false,reason:'dismissed'};
  if(s.players[slot].identity.id!==outgoingId)return {ok:false,reason:'stale'};
  const pick=l.bench[t].find(p=>p.id===incomingId);
  if(!pick||pick.status!=='bench')return {ok:false,reason:'bench'};
@@ -94,7 +95,7 @@ export function applyQueuedSubs(s,boundary){
  const queued=l.queue.splice(0);
  for(const q of queued){
   const p=s.players[q.slot],bench=l.bench[q.team].find(x=>x.id===q.incoming);
-  if(!bench||bench.status!=='bench'||p.identity.id!==q.outgoing||l.used[q.team]>=MAX_SUBS)continue;
+  if(p.dismissed||!bench||bench.status!=='bench'||p.identity.id!==q.outgoing||l.used[q.team]>=MAX_SUBS)continue;
   const role=roleFor(s,q.slot),out=record(p,q.slot,role,s.time);
   l.archive.push(out);bench.status='used';l.used[q.team]++;
   p.identity={id:bench.id,shirt:bench.shirt,native:bench.native};p.profile=bench.profile;p.energy=1;
@@ -113,7 +114,7 @@ export function lineupSnapshot(s){
  const l=s.lineup;if(!l)return null;
  const cached=snapshotCache.get(l);if(cached?.revision===l.revision)return cached;
  const result={formations:[...l.formations],roles:l.roles.flat(),revisions:[...l.revisions],revision:l.revision,used:[...l.used],limit:MAX_SUBS,
-  active:s.players.map((p,i)=>({...p.identity,role:roleFor(s,i),fit:Math.round(fitFor(p.identity.native,roleFor(s,i))*100),profile:p.profile})),
+  active:s.players.map((p,i)=>({...p.identity,role:roleFor(s,i),dismissed:!!p.dismissed,fit:Math.round(fitFor(p.identity.native,roleFor(s,i))*100),profile:p.profile})),
   bench:l.bench.map(b=>b.map(p=>({...p}))),queue:l.queue.map(q=>({...q})),history:l.history.map(e=>({...e})),
   archive:l.archive.map(p=>({...p,energy:Math.round(p.energy*1000)/10})),lastBatch:l.lastBatch?{...l.lastBatch,items:l.lastBatch.items.map(e=>({...e}))}:null};
  snapshotCache.set(l,result);return result;

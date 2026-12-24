@@ -5,6 +5,7 @@ import {createLineup,setFormation,swapRoles,queueSub,cancelSub,refreshFits,apply
 import {createManager,presetFor,managerSnapshot,setTeamPreset} from './manager-tactics.mjs';
 import {createTactics,updateTactics,tacticsSnapshot,dribbleGoal} from './tactics.mjs';
 import {FIELD_X,FIELD_Z,GOAL_HALF,GOAL_HEIGHT,GOAL_DEPTH,POST_RADIUS,BALL_RADIUS,goalCrossing,frameCollision} from './shot-physics.mjs';
+import {createRules,advanceClock,recordRule,offsideCandidates,boundaryDecision,challengeDecision,discipline,activeCounts,inPenaltyArea,matchResult,rulesSnapshot} from './match-rules.mjs';
 export {BALL_RADIUS};
 export const ROLL_DECEL=2.35,MAX_BALL_SPEED=27;
 export const ACTION={none:0,kick:1,trap:2,saveLeft:3,saveRight:4};
@@ -31,7 +32,7 @@ export function createBallDrill(options={}){
   s.ball={x:b.x,z:b.z,y:BALL_RADIUS,vx:0,vz:0,vy:0,owner,receiver:-1,lastTouch:owner,passFrom:-1,mode:'owned',holdSince:0,trapUntil:0,looseSince:0,travel:0};
   s.ballX=b.x;s.ballZ=b.z;s.pending=null;s.actions=Array.from({length:PLAYERS},()=>({kind:0,start:0}));
   s.stats=emptyStats();s.event={seq:1,type:'dribble',team:0,player:owner,target:-1,time:0};
-  s.previousPasser=-1;s.restart=null;s.goal=null;s.resetSerial=0;s.mode='ball';if(options.abilities||options.lineups)attachAbilities(s,options.profiles);if(options.lineups)createLineup(s);s.manager=createManager();s.tactics=createTactics(s);updateTactics(s,0,true);s.dribblePlan=null;return s;
+  s.previousPasser=-1;s.restart=null;s.goal=null;s.resetSerial=0;s.mode='ball';if(options.abilities||options.lineups)attachAbilities(s,options.profiles);if(options.lineups)createLineup(s);s.manager=createManager();s.tactics=createTactics(s);updateTactics(s,0,true);s.dribblePlan=null;if(options.rules){s.rules=createRules(options);resetKickoff(s,0);}return s;
 }
 // Segment-distance tests avoid missing a moving ball between the 20 Hz snapshots.
 export function pointSegment(px,pz,ax,az,bx,bz){
@@ -42,14 +43,14 @@ export function pointSegment(px,pz,ax,az,bx,bz){
 function choosePass(s,owner){
   const p=s.players[owner],b=s.ball,preset=presetFor(s,team(owner));let best=null;
   for(let i=team(owner)*11;i<(team(owner)+1)*11;i++){
-    if(i===owner||i%11===0)continue;
+    if(i===owner||i%11===0||s.players[i].dismissed)continue;
     const q=s.players[i],d=distance(p,q);if(d<4.3||d>preset.passRange)continue;
     const lead=clamp(d/13,.35,1.25),runner=s.tactics.runs[team(owner)]===i;
     const g=s.tactics.targets[i],gx=g?.x??q.x,gz=g?.z??q.z,delta=length(gx-q.x,gz-q.z),ahead=runner?Math.min(delta,3.1):0;
     const target=position(q.x+Math.sin(q.heading)*q.speed*lead*.45+(delta>.1?(gx-q.x)/delta*ahead:0),q.z+Math.cos(q.heading)*q.speed*lead*.45+(delta>.1?(gz-q.z)/delta*ahead:0));
     let clearance=9,receiverClear=9;
     for(let j=(1-team(owner))*11;j<(2-team(owner))*11;j++){
-      const o=s.players[j],near=pointSegment(o.x,o.z,b.x,b.z,target.x,target.z);
+      const o=s.players[j];if(o.dismissed)continue;const near=pointSegment(o.x,o.z,b.x,b.z,target.x,target.z);
       if(near.t>.05&&near.t<.95){
         const eta=clamp(near.t*d/13,.1,1.25),ox=o.x+Math.sin(o.heading)*o.speed*eta*.65,oz=o.z+Math.cos(o.heading)*o.speed*eta*.65;
         clearance=Math.min(clearance,near.distance,pointSegment(ox,oz,b.x,b.z,target.x,target.z).distance+.20);
@@ -67,7 +68,7 @@ function choosePass(s,owner){
 }
 function pressure(s,owner){
   let nearest=Infinity;const p=s.players[owner];
-  for(let j=(1-team(owner))*11;j<(2-team(owner))*11;j++)nearest=Math.min(nearest,distance(p,s.players[j]));
+  for(let j=(1-team(owner))*11;j<(2-team(owner))*11;j++)if(!s.players[j].dismissed)nearest=Math.min(nearest,distance(p,s.players[j]));
   return nearest;
 }
 function planPass(s){
@@ -98,7 +99,7 @@ function formationGoals(s,dt){
     // Let the nearest player close, while others maintain a playable recovery lane.
     if(!(b.claimant>=0)){
       let best=-1,near=Infinity;
-      for(let i=0;i<PLAYERS;i++){const d=distance(s.players[i],b);if(d<near){best=i;near=d;}}
+      for(let i=0;i<PLAYERS;i++){if(s.players[i].dismissed)continue;const d=distance(s.players[i],b);if(d<near){best=i;near=d;}}
       b.claimant=best;
     }
     for(let i=0;i<PLAYERS;i++){
@@ -170,6 +171,7 @@ function launch(s,pass){
   const b=s.ball,from=pass.from,to=pass.to;
   const p=s.players[from];let dx=pass.aimX-b.x,dz=pass.aimZ-b.z,d=length(dx,dz);
   if(d<2.5)return false;
+  if(s.rules)s.rules.offside=offsideCandidates(s,from,['corner','throwIn','goalKick'].includes(pass.restartKind));
   if(p.profile){
     // The animation aligns to the intended kick. Real contact introduces bounded skill error.
     const serial=s.kickSerial++,press=pressure(s,from),u=seededUnit(serial,from,0)*2-1,v=seededUnit(serial,from,1)*2-1;
@@ -230,6 +232,7 @@ function integrateOwned(s,dt){
 }
 function capture(s,i,kind){
   const b=s.ball,from=b.passFrom,previous=b.lastTouch,t=team(i);
+  if(s.rules)s.rules.offside=[];
   if(b.mode==='pass'&&from>=0){
     if(team(from)===t){s.stats.completed[t]++;if(s.players[from].individual)s.players[from].individual.completed++;event(s,'receive',i,from);}
     else{s.stats.interceptions[t]++;event(s,'intercept',i,from);}
@@ -244,13 +247,14 @@ function contestOwned(s){
  const b=s.ball,owner=b.owner;
  if(owner<0||owner%11===0||s.time-b.holdSince<.58||s.time<b.trapUntil)return;
  const defender=s.tactics.press[1-team(owner)];
- if(defender<0||s.actions[defender].kind)return;
+ if(defender<0||s.players[defender].dismissed||s.actions[defender].kind)return;
  const p=s.players[defender],op=s.players[owner],d=distance(p,b);
- if(d>defensiveReach(p,.76)||distance(p,op)<.58||Math.abs(angleDelta(p.heading,heading(p,b)))>1.10)return;
+ if(d>defensiveReach(p,.76)+(s.rules?.phase ? .25:0)||distance(p,op)<.58||Math.abs(angleDelta(p.heading,heading(p,b)))>1.10)return;
  // Controlled reach only. Trap starts at contact, ball remains where it was.
  if(p.profile){
   if(s.time<p.nextChallengeAt)return;
   p.nextChallengeAt=s.time+.65;
+  if(s.rules){const verdict=challengeDecision(s,defender,owner);if(verdict.called){recordRule(s,'foul',team(defender),defender,owner);discipline(s,defender,verdict.card);const kind=inPenaltyArea(team(defender),op.x,op.z)?'penalty':'freeKick';ruleRestart(s,kind,team(owner),op.x,op.z,owner);if(activeCounts(s).some(n=>n<7))finishMatch(s,'abandoned');return;}}
   if(seededUnit(s.challengeSerial++,defender,2)>challengeChance(p,op))return;
  }
  s.stats.steals[team(defender)]++;if(p.individual)p.individual.steals++;capture(s,defender,'challenge');s.dribblePlan=null;
@@ -265,8 +269,9 @@ function goalScored(s,hit){
  s.pending=null;s.restart=null;s.goal={team:scoring,scorer,until:s.time+2.5,...(s.lineup&&scorer>=0?{scorerIdentity:{...s.players[scorer].identity,role:roleFor(s,scorer)}}:{})};
  event(s,'goal',scorer);s.event.team=scoring;
 }
-function resetKickoff(s){
- const t=1-s.goal.team,kicker=s.lineup?Array.from({length:11},(_,i)=>t*11+i).find(i=>roleType(s,i)==='striker'):t*11+9,sg=side(kicker),fresh=createDrill();
+function resetKickoff(s,t=1-s.goal.team){
+ const active=Array.from({length:11},(_,i)=>t*11+i).filter(i=>!s.players[i].dismissed),kicker=(!s.lineup&&!s.rules?t*11+9:active.find(i=>roleType(s,i)==='striker'))??active.find(i=>i%11!==0)??t*11,sg=side(kicker),fresh=createDrill();
+ if(s.rules)s.rules.offside=[];
  applyQueuedSubs(s,'kickoff');
  for(let i=0;i<PLAYERS;i++){
    const p=s.players[i],q=fresh.players[i],dir=side(i);
@@ -282,7 +287,8 @@ function resetKickoff(s){
  for(let i=0;i<PLAYERS;i++)s.actions[i]={kind:0,start:0};
  event(s,'kickoff',kicker);
 }
-function outOfPlay(s){
+function outOfPlay(s,old=s.ball){
+ if(s.rules){const d=boundaryDecision(old,s.ball,s.ball.lastTouch);if(d){s.stats.out++;ruleRestart(s,d.kind,d.team,d.x,d.z);return;}}
   const b=s.ball,last=b.lastTouch,t=last>=0?1-team(last):0;
   b.x=clamp(b.x,-FIELD_X+.15,FIELD_X-.15);b.z=clamp(b.z,-FIELD_Z+.15,FIELD_Z-.15);
   b.vx=b.vz=b.vy=0;b.y=BALL_RADIUS;b.owner=-1;b.receiver=-1;b.mode='restart';b.passFrom=-1;s.pending=null;
@@ -307,11 +313,11 @@ function integrateFree(s,dt){
     b.y=clamp(b.y,BALL_RADIUS,GOAL_HEIGHT-BALL_RADIUS);
     b.vx*=.62;b.vz*=.62;b.vy*=.62;return;
   }
-  const shot=b.mode==='shot',goal=goalCrossing(old,b),frame=frameCollision(old,b);
+  const shot=b.mode==='shot',goal=goalCrossing(old,b),frame=frameCollision(old,b),boundary=s.rules?boundaryDecision(old,b,b.lastTouch):null;
   // Compare swept events in segment order. Contact is not allowed after the goal line.
   let best=null;
   for(let i=0;i<PLAYERS;i++){
-    if(i===b.passFrom&&s.time-b.looseSince<.38)continue;
+    if(s.players[i].dismissed||i===b.passFrom&&s.time-b.looseSince<.38)continue;
     const p=s.players[i],keeper=i%11===0,cross=pointSegment(p.x,p.z,ax,az,b.x,b.z);
     const y=oldY+(b.y-oldY)*cross.t,defending=shot&&keeper&&team(i)!==team(b.passFrom);
     const react=defending&&s.time-b.looseSince>keeperReaction(p,.13);
@@ -321,7 +327,7 @@ function integrateFree(s,dt){
     const score=cross.t+cross.distance*.14-(i===b.receiver?.025:0);
     if(!best||score<best.score)best={i,score,t:cross.t,y,defending};
   }
-  if(frame&&(!goal||frame.t<=goal.t)&&(!best||frame.t<=best.t)){
+  if(frame&&(!goal||frame.t<=goal.t)&&(!best||frame.t<=best.t)&&(!boundary||frame.t<=boundary.time)){
     const {nx,ny,nz,axis}=frame,r=BALL_RADIUS+POST_RADIUS+.005;
     const dot=b.vx*nx+b.vy*ny+b.vz*nz;
     b.x=axis.x+nx*r;b.y=Math.max(BALL_RADIUS,axis.y+ny*r);b.z=axis.z+nz*r;
@@ -329,12 +335,14 @@ function integrateFree(s,dt){
     if(shot){s.stats.woodwork[team(b.passFrom)]++;event(s,'woodwork',b.passFrom);}
     b.mode='loose';b.receiver=-1;b.claimant=-1;b.looseSince=s.time;return;
   }
-  if(goal&&(!best||goal.t<best.t)){
+  if(goal&&(!best||goal.t<best.t)&&(!boundary||goal.t<=boundary.time+1e-6)){
     goalScored(s,goal);return;
   }
+  if(boundary&&(!best||boundary.time<best.t)){outOfPlay(s,old);return;}
   if(best){
     const i=best.i,remain=1-best.t;
     b.x=ax+(b.x-ax)*best.t;b.z=az+(b.z-az)*best.t;b.y=best.y;
+    if(s.rules?.offside.includes(i)){recordRule(s,'offside',team(i),i);ruleRestart(s,'indirectFreeKick',1-team(i),b.x,b.z);return;}
     if(shot&&best.defending){
       const shooter=b.passFrom,t=team(i),p=s.players[i],local=(b.x-p.x)*Math.cos(p.heading)-(b.z-p.z)*Math.sin(p.heading);
       awardOnTarget(s);s.stats.saves[t]++;if(p.individual)p.individual.saves++;
@@ -354,7 +362,7 @@ function integrateFree(s,dt){
     }
     b.x+=b.vx*remain*dt*.22;b.z+=b.vz*remain*dt*.22;capture(s,i,'recover');return;
   }
-  if(Math.abs(b.x)>FIELD_X+BALL_RADIUS||Math.abs(b.z)>FIELD_Z){outOfPlay(s);return;}
+  if(Math.abs(b.x)>FIELD_X+BALL_RADIUS||Math.abs(b.z)>FIELD_Z+(s.rules?BALL_RADIUS:0)){outOfPlay(s,old);return;}
   if((b.mode==='pass'||b.mode==='shot')&&next<.38){b.mode='loose';b.claimant=-1;b.receiver=-1;event(s,'loose',b.lastTouch);}
 }
 function prepareReceive(s){
@@ -386,13 +394,16 @@ export function applyFormation(s,t,id){
 export function applyRoleSwap(s,t,a,b){
  const ok=swapRoles(s,t,a,b);if(ok)updateTactics(s,0);return ok;
 }
-export function requestSubstitution(s,t,slot,incoming,outgoing){return queueSub(s,t,slot,incoming,outgoing);}
+export function requestSubstitution(s,t,slot,incoming,outgoing){if(['fulltime','abandoned'].includes(s.rules?.phase))return {ok:false,reason:'finished'};return queueSub(s,t,slot,incoming,outgoing);}
 export function cancelSubstitution(s,t,slot){return cancelSub(s,t,slot);}
 export function stepBallDrill(s,dt=DT){
   if(dt>DT+1e-9){const n=Math.ceil(dt/DT);for(let i=0;i<n;i++)stepBallDrill(s,dt/n);return s;}
-  if(!(dt>0))return s;
+  if(!(dt>0)||['fulltime','abandoned'].includes(s.rules?.phase))return s;
+  if(s.rules?.phase==='halftime'){s.time+=dt;s.tick++;if(s.lineup?.queue.length){s.ball.mode='restart';s.restart={kind:'interval'};if(applyQueuedSubs(s,'restart').length)s.resetSerial++;s.restart=null;s.ball.mode='interval';}if(s.time>=s.rules.resumeAt){Object.assign(s.rules,{phase:'second',half:2,elapsed:0,added:0,dead:0,locked:false});resetKickoff(s,1);s.ballX=s.ball.x;s.ballZ=s.ball.z;}return s;}
   s.time+=dt;s.tick++;refreshFits(s);clearActions(s);prepareReceive(s);
   const b=s.ball;
+  if(s.rules&&advanceClock(s,dt)){finishMatch(s,s.rules.half===1?'halftime':'fulltime');return s;}
+  if(s.rules&&s.restart?.kind){stepRuleRestart(s);s.ballX=b.x;s.ballZ=b.z;return s;}
   if(s.goal){
     if(s.time>=s.goal.until)resetKickoff(s);
     else {movePlayers(s,s.players.map(p=>({x:p.x,z:p.z,face:p.heading,speedCap:0})),dt);integrateFree(s,dt);}
@@ -428,8 +439,8 @@ export function stepBallDrill(s,dt=DT){
   }
   movePlayers(s,goals,dt);
   if(b.mode==='owned'){
-    integrateOwned(s,dt);contestOwned(s);updatePassPlan(s);
-    if(Math.abs(b.x)>FIELD_X+BALL_RADIUS||Math.abs(b.z)>FIELD_Z)outOfPlay(s);
+    const old={x:b.x,z:b.z};integrateOwned(s,dt);contestOwned(s);if(s.rules&&['restart','interval'].includes(b.mode)){s.ballX=b.x;s.ballZ=b.z;return s;}updatePassPlan(s);
+    if(Math.abs(b.x)>FIELD_X+BALL_RADIUS||Math.abs(b.z)>FIELD_Z+(s.rules?BALL_RADIUS:0))outOfPlay(s,old);
     else if(b.owner>=0&&!s.pending&&s.event.type!=='dribble'&&s.time>=b.trapUntil){event(s,'dribble',b.owner);}
   }else if(b.mode!=='restart'){integrateFree(s,dt);}
   s.ballX=b.x;s.ballZ=b.z;return s;
@@ -437,5 +448,53 @@ export function stepBallDrill(s,dt=DT){
 export function ballSnapshot(s){
   const base=snapshot(s),b=s.ball,actions=new Float32Array(PLAYERS*2);
   s.actions.forEach((a,i)=>{actions[i*2]=a.kind;actions[i*2+1]=a.start;});
-  return {...base,mode:'ball',ballY:b.y,ballVX:b.vx,ballVZ:b.vz,owner:b.owner,receiver:b.receiver,ballMode:b.mode,resetSerial:s.resetSerial,goal:s.goal?{...s.goal}:null,tactics:tacticsSnapshot(s),manager:managerSnapshot(s),abilities:abilitySnapshot(s),lineup:lineupSnapshot(s),actions,event:{...s.event},stats:structuredClone(s.stats)};
+  const mirror=s.rules?.half===2?-1:1;if(mirror<0){for(let i=0;i<PLAYERS;i++){base.positions[i*7]*=-1;base.positions[i*7+1]*=-1;base.positions[i*7+2]+=Math.PI;}base.ballX*=-1;base.ballZ*=-1;}
+  return {...base,rules:rulesSnapshot(s),mode:'ball',ballY:b.y,ballVX:mirror*b.vx,ballVZ:mirror*b.vz,owner:b.owner,receiver:b.receiver,ballMode:b.mode,resetSerial:s.resetSerial,goal:s.goal?{...s.goal}:null,tactics:tacticsSnapshot(s),manager:managerSnapshot(s),abilities:abilitySnapshot(s),lineup:lineupSnapshot(s),actions,event:{...s.event},stats:structuredClone(s.stats)};
+}
+// Stopped-play cut places the ball and taker; the actual launch uses the existing kick physics.
+export function ruleRestart(s,kind,t,x,z,victim=-1){
+ const sg=t===0?1:-1,b=s.ball;
+ if(kind==='penalty'){x=sg*(FIELD_X-11);z=0;}
+ x=clamp(x,-FIELD_X+.12,FIELD_X-.12);z=clamp(z,-FIELD_Z+.12,FIELD_Z-.12);
+ Object.assign(b,{x,z,y:BALL_RADIUS,vx:0,vy:0,vz:0,owner:-1,receiver:-1,passFrom:-1,claimant:-1,mode:'restart'});
+ s.pending=null;s.goal=null;s.rules.offside=[];s.restart={kind,team:t,x,z,victim,began:s.time,setup:false};recordRule(s,kind,t,victim);event(s,kind,victim);s.event.team=t;
+}
+function setupRestart(s,r){
+ const t=r.team,sg=t===0?1:-1,point={x:r.x,z:r.z},active=s.players.map((p,i)=>({p,i})).filter(({p,i})=>team(i)===t&&!p.dismissed);
+ const ordered=active.filter(({i})=>i%11!==0).sort((a,b)=>distance(a.p,point)-distance(b.p,point));
+ const pick=r.kind==='goalKick'?active[0]:r.kind==='penalty'?(ordered.find(({i})=>roleType(s,i)==='striker')??ordered[0]):(ordered.find(({i})=>i===r.victim)??ordered[0]);
+ const i=pick.i,p=pick.p,shoot=r.kind==='penalty'||(r.kind==='freeKick'&&sg*r.x>27&&Math.abs(r.z)<20);
+ const eligible=active.filter(({i:j,p:q})=>j!==i&&distance(q,point)>=4&&distance(q,point)<38);
+ const inward={x:clamp(r.x+sg*9,-43,43),z:clamp(r.z,-20,20)},target=eligible.sort((a,b)=>distance(a.p,inward)-distance(b.p,inward))[0]??active.find(({i:j})=>j!==i);
+ if(!shoot&&distance(target.p,point)<3){target.p.x=inward.x;target.p.z=inward.z;}
+ const aim=shoot?{x:sg*(FIELD_X+BALL_RADIUS+.02),z:(s.rules.serial%2?1:-1)*2.35}:{x:clamp(target.p.x,-49,49),z:clamp(target.p.z,-30,30)};
+ if(!shoot&&distance(aim,point)<3)Object.assign(aim,inward);
+ const h=heading(point,aim);
+ for(let j=0;j<PLAYERS;j++){
+  const q=s.players[j];q.speed=0;s.actions[j]={kind:0,start:0};if(j===i||q.dismissed)continue;
+  if(r.kind==='penalty'){
+   if(j===(1-t)*11){q.x=sg*(FIELD_X-.1);q.z=0;q.heading=-sg*Math.PI/2;continue;}
+   q.x=sg*Math.min(sg*q.x,FIELD_X-16.7);if(sg*q.x>sg*r.x-9.3&&Math.abs(q.z-r.z)<9.3)q.x=r.x-sg*9.4;
+  }else if(r.kind==='goalKick'&&team(j)!==t&&inPenaltyArea(t,q.x,q.z)){q.x=-sg*(FIELD_X-16.8);}
+  else if(team(j)!==t){const min=r.kind==='throwIn'?2.05:9.2,d=distance(q,point);if(d<min){const h=Math.atan2(q.x-r.x,q.z-r.z);q.x=clamp(r.x+Math.sin(h)*min,-51.8,51.8);q.z=clamp(r.z+Math.cos(h)*min,-33.3,33.3);if(distance(q,point)<min-.05)q.x=clamp(r.x-Math.sign(r.x||sg)*min,-51.8,51.8);}}
+ }
+ Object.assign(p,{x:point.x-Math.sin(h)*.55-Math.cos(h)*(-.12),z:point.z-Math.cos(h)*.55+Math.sin(h)*(-.12),heading:h,speed:0});
+ r.pass={from:i,to:shoot?-1:target.i,aimX:aim.x,aimZ:aim.z,aimY:.85,kind:shoot?'shot':'pass',restartKind:r.kind};
+ r.player=i;r.setup=true;r.kickAt=s.time+1.4;s.resetSerial++;
+}
+function stepRuleRestart(s){
+ const r=s.restart,b=s.ball,batch=applyQueuedSubs(s,'restart');if(!r.setup||batch.length)setupRestart(s,r);
+ if(s.time>=r.kickAt-KICK_CONTACT&&r.kind!=='throwIn'&&!s.actions[r.player].kind)setAction(s,r.player,ACTION.kick,r.kickAt-KICK_CONTACT);
+ if(s.time<r.kickAt)return;
+ // Throw-in uses a raised ball release; a dedicated hand-throw skeletal clip is not yet authored.
+ if(r.kind==='throwIn')b.y=1.8;
+ if(launch(s,r.pass)){if(r.kind==='throwIn')b.vy=1.0;s.restart=null;}
+ else {r.setup=false;}
+}
+function finishMatch(s,phase){
+ const r=s.rules;r.phase=phase;Object.assign(s.ball,{mode:'interval',owner:-1,receiver:-1,vx:0,vz:0,vy:0});s.pending=null;s.restart=null;s.goal=null;r.offside=[];
+ for(const p of s.players)p.speed=0;s.actions=s.actions.map(()=>({kind:0,start:0}));
+ recordRule(s,phase,-1);event(s,phase,-1);
+ if(phase==='halftime'){r.resumeAt=s.time+2.5;/* permit queued changes at the halftime dead-ball cut */s.ball.mode='restart';s.restart={kind:'interval'};applyQueuedSubs(s,'restart');s.restart=null;s.ball.mode='interval';}
+ else r.result=matchResult(s);
 }

@@ -26,6 +26,11 @@
     <div class="control-group"><button id="play" disabled>일시정지</button><button id="reset" class="secondary" disabled>재시작</button><span id="clock" class="clock">00:00</span></div>
     <div class="control-group settings"><label>테스트<select id="drill"><option value="ball">볼 플레이</option><option value="movement">이동</option></select></label><label>카메라<select id="camera"><option value="wide">전체</option><option value="broadcast">중계</option><option value="close">확대</option><option value="player">선수 추적</option></select></label><label>그래픽<select id="quality"><option value="auto">자동</option><option value="high">높음</option><option value="medium">균형</option><option value="low">낮음</option><option value="original">원본 비교</option></select></label><label>속도<select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
   </section>
+  <section id="rules-controls" class="rules-controls" aria-label="경기 규칙 및 심판">
+  <div class="rules-head"><strong id="match-period">전반전</strong><span id="referee-crew">심판 배정</span><label>다음 경기 주심 <select id="referee-choice"><option value="">자동 배정</option></select></label><label>경기 길이 <select id="match-length"><option value="2700">90분</option><option value="30">1분 테스트</option></select></label></div>
+  <div class="rules-counters" id="rule-counters"></div><div id="rule-incident" class="rule-incident" role="status">킥오프</div>
+  <details id="match-result" hidden><summary id="result-title">경기 결과 · 선수 평점</summary><div id="result-ratings" class="result-ratings"></div></details>
+  </section>
   <section id="manager-controls" class="manager-controls" aria-label="실시간 감독 전술">
     <div class="manager-team manager-home" data-team="0">
       <div class="manager-head"><span class="kit home-kit"></span><strong>HOME 전술</strong><span class="manager-description" id="manager-description-0">보통 수비 라인 · 보통 압박</span></div>

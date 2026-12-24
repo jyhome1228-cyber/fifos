@@ -55,7 +55,7 @@ export function movePlayers(s,goals,dt=DT){
     const vx=Math.sin(p.heading)*p.speed,vz=Math.cos(p.heading)*p.speed;
     // Compute avoidance from the same state for both teams, not from partially updated positions.
     for(let j=0;j<PLAYERS;j++){
-      if(i===j)continue;const q=s.players[j],ax=p.x-q.x,az=p.z-q.z,d2=ax*ax+az*az;
+      if(i===j||s.players[j].dismissed)continue;const q=s.players[j],ax=p.x-q.x,az=p.z-q.z,d2=ax*ax+az*az;
       if(d2>.000001&&d2<36){
         const d=Math.sqrt(d2),rvx=vx-Math.sin(q.heading)*q.speed,rvz=vz-Math.cos(q.heading)*q.speed;
         const closing=ax*rvx+az*rvz<0,r2=rvx*rvx+rvz*rvz;
@@ -101,7 +101,7 @@ export function movePlayers(s,goals,dt=DT){
     return {dx,dz,keeper,avoidCap,face:crowded&&speedCap>0?undefined:face,speedCap};
   });
   for(let i=0;i<PLAYERS;i++){
-    const p=s.players[i],{dx,dz,keeper,avoidCap,face,speedCap}=targets[i],distance=Math.hypot(dx,dz);
+    const p=s.players[i],{dx,dz,keeper,avoidCap,face,speedCap}=targets[i],distance=Math.hypot(dx,dz);if(p.dismissed){p.speed=0;continue;}
     const desiredHeading=Number.isFinite(face)?face:distance>.12?Math.atan2(dx,dz):p.heading;
     const turnError=angleDelta(p.heading,desiredHeading);
     // Large direction changes brake before rotating. Running turn radius grows with speed.

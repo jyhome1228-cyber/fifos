@@ -1,3 +1,4 @@
+import {refereeRoster,RULE_LABELS} from './match-rules.mjs';
 import {THREE as T,GLTFLoader,cloneSkeleton} from './vendor/three-runtime.mjs';
 import {PLAYERS,STRIDE,createDrill,snapshot,gaitWeights,clamp,angleDelta} from './motion.mjs';
 import {createBallDrill,ballSnapshot,BALL_RADIUS,ACTION,actionDuration} from './ball-motion.mjs';
@@ -13,7 +14,7 @@ const state={loadedCount:0,simTicks:0,positions:[],paused:false,fps:0,p95:0,draw
 window.__FORZA_3D_TEST__=state;
 let renderer,scene,camera,worker,players=[],shadows,ball,ownerMarker,ballMarker,crowd,crowdHigh,crowdLow,ready=false,running=true,hidden=document.hidden;
 const buffer=new SnapshotBuffer(110),adaptive=new AdaptiveQuality(innerWidth<700?0:1);
-let latest=ballSnapshot(createBallDrill({abilities:true,lineups:true})),display=latest,lastFrame=performance.now(),metricAt=lastFrame,frameTimes=[],scale=1,frameCount=0,epoch=0,dirtyUntil=Infinity,forcePose=true,poseCounter=0;
+let latest=ballSnapshot(createBallDrill({abilities:true,lineups:true,rules:true})),display=latest,lastFrame=performance.now(),metricAt=lastFrame,frameTimes=[],scale=1,frameCount=0,epoch=0,dirtyUntil=Infinity,forcePose=true,poseCounter=0;
 let cameraMode='wide',qualityMode='auto',drillMode='ball',profile=adaptive.tier,rendererHeight=1,shownEvent=-1,ballReset=true;
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const cameraAim=V(0,0,0), cameraTarget=V(0,0,0), positionTarget=V(0,0,0), tmp=new T.Object3D();
@@ -55,7 +56,7 @@ function syncAbilityHud(ability,force=false){
 abilitySelect.onchange=()=>syncAbilityHud(state.abilities??latest.abilities,true);
 const roleLabel=i=>identityLabel(i);
 const phaseLabel={build:'빌드업',advance:'공격 전개',final:'파이널 서드',counter:'역습',counterpress:'전환 압박',defend:'수비 블록',contest:'볼 경합',restart:'재개'};
-const labelEvent={dribble:'드리블',prepare:'패스 준비',pass:'패스',receive:'볼 트래핑',intercept:'패스 차단',recover:'볼 회수',loose:'루즈볼',out:'아웃 오브 플레이',restart:'재개',shotPrepare:'슛 준비',shot:'슈팅',save:'골키퍼 선방',block:'슈팅 차단',woodwork:'골대 강타',goal:'득점',kickoff:'킥오프',challenge:'볼 탈취'};
+const labelEvent={...RULE_LABELS,dribble:'드리블',prepare:'패스 준비',pass:'패스',receive:'볼 트래핑',intercept:'패스 차단',recover:'볼 회수',loose:'루즈볼',out:'아웃 오브 플레이',restart:'재개',shotPrepare:'슛 준비',shot:'슈팅',save:'골키퍼 선방',block:'슈팅 차단',woodwork:'골대 강타',goal:'득점',kickoff:'킥오프',challenge:'볼 탈취'};
 const markDirty=(ms=1500)=>{dirtyUntil=Math.max(Number.isFinite(dirtyUntil)?dirtyUntil:0,performance.now()+ms);};
 function setStatus(message,mode='ready'){status.className='stage-status '+mode;status.lastElementChild.textContent=message;}
 function fail(err){console.error(err);state.error=String(err);setStatus('로드 실패','error');loading.hidden=false;loading.querySelector('strong').textContent='3D 테스트를 실행할 수 없습니다';loading.querySelector('small').textContent=String(err.message||err).slice(0,160);loading.querySelector('.spinner').style.display='none';}
@@ -289,7 +290,7 @@ function updateTransforms(sample){
   for(let i=0;i<players.length;i++){
     const p=players[i],k=i*STRIDE;
     p.root.position.set(coords[k],.03,coords[k+1]);p.root.rotation.y=coords[k+2];p.heading=coords[k+2];
-    tmp.position.set(coords[k],.031,coords[k+1]);tmp.rotation.set(0,p.heading,0);tmp.scale.set(.49,1,.33);tmp.updateMatrix();shadows.setMatrixAt(i,tmp.matrix);
+    tmp.position.set(coords[k],.031,coords[k+1]);tmp.rotation.set(0,p.heading,0);tmp.scale.set(sample.rules?.dismissed[i]?0:.49,1,sample.rules?.dismissed[i]?0:.33);tmp.updateMatrix();shadows.setMatrixAt(i,tmp.matrix);
   }
   shadows.instanceMatrix.needsUpdate=true;
   const dx=sample.ballX-ball.position.x,dz=sample.ballZ-ball.position.z,travel=Math.hypot(dx,dz);
@@ -306,7 +307,7 @@ function updateTransforms(sample){
 }
 function syncManagerControls(manager,force=false){
   $('manager-controls').hidden=drillMode!=='ball';
-  const enabled=ready&&drillMode==='ball'&&!!manager;
+  const enabled=ready&&drillMode==='ball'&&!!manager&&!['fulltime','abandoned'].includes(latest.rules?.phase);
   const key=JSON.stringify([enabled,manager?.presets,manager?.revision,pendingManager.map(x=>x?.id)]);
   if(force||key!==managerSyncKey){
     managerSyncKey=key;
@@ -335,7 +336,7 @@ function syncManagerControls(manager,force=false){
 }
 function syncLineupHud(force=false){
   const l=latest.lineup;
-  lineupUI.sync(l,latest.abilities,ready&&drillMode==='ball',force);
+  lineupUI.sync(l,latest.abilities,ready&&drillMode==='ball'&&!['fulltime','abandoned'].includes(latest.rules?.phase),force);
   if(l&&(force||l.revision!==lineupHudRevision)){
     lineupHudRevision=l.revision;
     for(let t=0;t<2;t++)$('live-formation-'+t).textContent=l.formations[t];
@@ -354,17 +355,31 @@ function showSubOverlay(sample){
   }).filter(Boolean);
   $('sub-overlay-items').replaceChildren(...items);box.classList.remove('sub-enter');void box.offsetWidth;box.classList.add('sub-enter');
 }
+let rulesHudKey='',resultKey='';
+function updateRulesHud(sample){
+ const r=sample.rules;$('rules-controls').hidden=!r;if(!r)return;
+ const time=Math.floor((r.half-1)*r.halfSeconds+Math.min(r.elapsed,r.halfSeconds)),plus=Math.max(0,Math.floor(r.elapsed-r.halfSeconds));
+ $('clock').textContent=String(Math.floor(time/60)).padStart(2,'0')+':'+String(time%60).padStart(2,'0')+(plus?' +'+Math.floor(plus/60)+':'+String(plus%60).padStart(2,'0'):'');
+ $('match-period').textContent=({first:'전반전',second:'후반전',halftime:'하프타임 · 진영 교대',fulltime:'경기 종료',abandoned:'경기 중단'})[r.phase]+(r.added&&['first','second'].includes(r.phase)?' · 추가 +'+r.added/60+'분':'');
+ const key=JSON.stringify([r.referee,r.stats,r.last?.seq,r.active]);
+ if(key!==rulesHudKey){rulesHudKey=key;
+ $('referee-crew').textContent=r.crew[0].name+' · 엄격 '+r.referee.strictness+' / 경고 '+r.referee.warning+' / 파울 '+r.referee.foul+' · 부심 '+r.crew.slice(1).map(p=>p.name).join(', ');
+ $('rule-counters').textContent='선수 '+r.active.join(' : ')+'  |  파울 '+r.stats.foul.join(' : ')+'  |  경고 '+r.stats.yellow.join(' : ')+'  |  퇴장 '+r.stats.red.join(' : ')+'  |  오프사이드 '+r.stats.offside.join(' : ')+'  |  코너 '+r.stats.corner.join(' : ')+'  |  PK '+r.stats.penalty.join(' : ');
+ $('rule-incident').textContent=r.incidents.slice(-3).map(e=>e.minute+"′ "+(e.team<0?'':e.team===0?'HOME ':'AWAY ')+RULE_LABELS[e.type]).join('  ·  ')||'킥오프';}
+ const box=$('match-result');box.hidden=!r.result;
+ if(r.result){const k=JSON.stringify(r.result);if(k!==resultKey){resultKey=k;$('result-title').textContent='최종 '+r.result.score.join(' - ')+' · 선수 평점';$('result-ratings').textContent=r.result.ratings.map(a=>(a.team===0?'HOME':'AWAY')+' '+String(a.shirt??'—').padStart(2,'0')+' · '+a.rating.toFixed(1)).join('  |  ');box.open=true;}}else resultKey='';
+}
 function updatePlayHud(sample,force=false){
   const isBall=sample.mode==='ball';
   if(force){$('ball-stats').hidden=!isBall;$('tactical-hud').hidden=!isBall;syncManagerControls(state.manager??sample.manager);syncAbilityHud(sample.abilities,true);syncLineupHud();}
-  showSubOverlay(sample);
+  showSubOverlay(sample);updateRulesHud(sample);
   if(!isBall){if(force){$('play-event').textContent='4-3-3 포메이션 · 이동 테스트';$('ball-owner').textContent='—';$('score').textContent='11 v 11';$('goal-celebration').hidden=true;}return;}
   const e=sample.event;
   const eventChanged=e?.seq!==shownEvent;
   if(force||eventChanged){
     shownEvent=e?.seq??-1;
     $('play-event').textContent=e?labelPlayer(e.player,e.playerIdentity)+(e.target>=0?' → '+labelPlayer(e.target,e.targetIdentity):'')+' · '+(labelEvent[e.type]||e.type):'볼 플레이';
-    $('ball-owner').textContent=sample.owner>=0?labelPlayer(sample.owner):(sample.ballMode==='pass'?'패스 진행 중':sample.ballMode==='shot'?'슈팅 진행 중':sample.ballMode==='goal'?'득점 · 재개 대기':sample.ballMode==='restart'?'재개 대기':'루즈볼');
+    $('ball-owner').textContent=sample.owner>=0?labelPlayer(sample.owner):(sample.ballMode==='pass'?'패스 진행 중':sample.ballMode==='shot'?'슈팅 진행 중':sample.ballMode==='goal'?'득점 · 재개 대기':sample.ballMode==='restart'?'재개 대기':sample.ballMode==='interval'?'경기 중단':'루즈볼');
   }
   if((force||eventChanged)&&sample.stats){
     const st=sample.stats;
@@ -395,7 +410,7 @@ function updatePresentation(sample,now){
     const p=players[i],k=i*STRIDE;
     playerSphere.center.copy(p.root.position);playerSphere.center.y+=.9;
     // Original comparison keeps all animation updates, while geometry outside the camera is still culled.
-    const visible=frustum.intersectsSphere(playerSphere),wasVisible=p.visible;
+    const visible=!sample.rules?.dismissed[i]&&frustum.intersectsSphere(playerSphere),wasVisible=p.visible;
     p.root.visible=visible;p.visible=visible;
     if(!visible){counts.culled++;continue;}
     camSpace.copy(playerSphere.center).applyMatrix4(camera.matrixWorldInverse);
@@ -437,7 +452,7 @@ function showMetrics(now){
   $('fps').textContent=running?state.fps.toFixed(1):'—';$('p95').textContent=running?state.p95.toFixed(1)+' ms':'—';$('draws').textContent=state.draws.toLocaleString();$('triangles').textContent=state.triangles.toLocaleString();$('ticks').textContent=state.simTicks.toLocaleString()+' ticks';
   $('lod').textContent=state.lod.high+'/'+state.lod.medium+'/'+state.lod.low;$('visible').textContent=(PLAYERS-state.lod.culled)+' / '+PLAYERS;
   updatePlayHud(display,true);
-  const t=Math.floor(display.time);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  if(!display.rules){const t=Math.floor(display.time);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
   if(ready&&running&&qualityMode==='auto'&&adaptive.update(fps,p95))applyProfile();
   frameTimes=[];frameCount=0;poseCounter=0;metricAt=now;
 }
@@ -463,7 +478,8 @@ async function init(){
   worker.onmessage=({data})=>{
     if(data.epoch!==epoch)return;
     if(data.mode==='ball'&&!Object.hasOwn(data,'lineup'))data.lineup=latest.lineup;
-    latest=data;buffer.push(data,performance.now());state.simTicks=data.tick;state.positions=Array.from(data.positions);state.mode=data.mode;state.owner=data.owner??-1;state.ballMode=data.ballMode;state.ballPosition=[data.ballX,data.ballY??.11,data.ballZ];state.event=data.event||null;state.stats=data.stats||null;state.tactics=data.tactics||null;state.manager=data.manager||null;state.abilities=data.abilities||null;state.lineup=data.lineup||null;state.simTime=data.time;state.resetSerial=data.resetSerial??0;
+    latest=data;buffer.push(data,performance.now());state.simTicks=data.tick;state.positions=Array.from(data.positions);state.mode=data.mode;state.owner=data.owner??-1;state.ballMode=data.ballMode;state.ballPosition=[data.ballX,data.ballY??.11,data.ballZ];state.event=data.event||null;state.stats=data.stats||null;state.tactics=data.tactics||null;state.manager=data.manager||null;state.abilities=data.abilities||null;state.lineup=data.lineup||null;state.simTime=data.time;state.resetSerial=data.resetSerial??0;state.rules=data.rules??null;
+    if(['fulltime','abandoned'].includes(data.rules?.phase)){display=data;updateTransforms(data);running=false;syncRun();$('play').disabled=true;setStatus(RULE_LABELS[data.rules.phase]);}
     if(data.orderAck){
       const ack=data.orderAck;if(ack.kind==='lineup'){state.lineupAck=ack;syncLineupHud();lineupUI.ack(ack);}else{state.managerAck=ack;
       if((ack.team===0||ack.team===1)&&pendingManager[ack.team]?.id===ack.id){pendingManager[ack.team]=null;syncManagerControls(state.manager,true);if(!ack.accepted)$('manager-ack-'+ack.team).textContent='지시 적용 실패';}}
@@ -480,11 +496,12 @@ async function init(){
   };
   $('play').onclick=()=>{running=!running;syncRun();};
   function restart(){
-    epoch++;buffer.clear();latest=display=drillMode==='ball'?ballSnapshot(createBallDrill({abilities:true,lineups:true})):{...snapshot(createDrill()),mode:'movement',ballY:.11,owner:-1,receiver:-1};state.simTicks=0;state.positions=Array.from(latest.positions);
+    epoch++;buffer.clear();latest=display=drillMode==='ball'?ballSnapshot(createBallDrill({abilities:true,lineups:true,rules:true,referee:$('referee-choice').value,halfSeconds:Number($('match-length').value)})):{...snapshot(createDrill()),mode:'movement',ballY:.11,owner:-1,receiver:-1};state.simTicks=0;state.positions=Array.from(latest.positions);
     state.mode=drillMode;state.event=latest.event||null;state.stats=latest.stats||null;state.tactics=latest.tactics||null;state.manager=latest.manager||null;state.abilities=latest.abilities||null;state.lineup=latest.lineup||null;state.lineupAck=null;lineupUI.reset();lineupHudRevision=-1;subOverlaySerial=-1;abilityAt=-Infinity;state.managerAck=null;state.simTime=0;state.resetSerial=0;pendingManager=[null,null];managerSyncKey='';managerShapeAt=-Infinity;state.actionSamples=0;shownEvent=-1;ballReset=true;
     for(const p of players){p.nextPose=0;p.actionKind=0;}
-    updateTransforms(display);updatePlayHud(display,true);worker.postMessage({type:'reset',epoch,mode:drillMode});running=true;syncRun();
+    updateTransforms(display);updatePlayHud(display,true);worker.postMessage({type:'reset',epoch,mode:drillMode,referee:$('referee-choice').value,halfSeconds:Number($('match-length').value)});state.rules=latest.rules??null;$('play').disabled=false;running=true;syncRun();
   }
+  for(const p of refereeRoster.profiles.filter(p=>p.role==='chief')){const o=document.createElement('option');o.value=p.id;o.textContent=p.nameKo;$('referee-choice').append(o);}
   $('reset').onclick=restart;
   $('drill').onchange=e=>{drillMode=e.target.value;restart();};
   $('camera').onchange=e=>{cameraMode=state.camera=e.target.value;forcePose=true;markDirty(2000);};

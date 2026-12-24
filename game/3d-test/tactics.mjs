@@ -29,7 +29,7 @@ function nextPress(s,t,old,until,ball,preset){
  const bx=ball.x+clamp(ball.vx*.20,-3,3),bz=ball.z+clamp(ball.vz*.20,-3,3),u=dir(t)*bx;
  let best=-1,bestCost=Infinity,oldCost=Infinity;
  for(let i=t*11+1;i<t*11+11;i++){
-   const p=s.players[i],r=roleType(s,i),distance=Math.hypot(p.x-bx,p.z-bz);
+   const p=s.players[i];if(p.dismissed)continue;const r=roleType(s,i),distance=Math.hypot(p.x-bx,p.z-bz);
    if(ball.mode!=='loose'&&distance>(u<-17?preset.deepPressRange:preset.pressRange))continue;
    // Keep centre backs protecting depth unless the ball threatens their third.
    const penalty=r==='centerback'?(u>-17?9.5:1.5):r==='fullback'&&u>3?4:r==='anchor'&&u>11?4.5:r==='striker'&&u<-22?7:0;
@@ -49,16 +49,16 @@ function chooseCover(s,t,press,ball,preset){
  const u=along(ball,t),v=channel(ball,t),target={x:dir(t)*(u-(preset.id==='balanced'?6.3:preset.coverDepth)),z:dir(t)*(v*.65)};
  let pick=-1,best=Infinity;
  for(let i=t*11+1;i<t*11+11;i++){
-   if(i===press||(isDefaultShape(s,t)?i>=t*11+8:['striker','wing','attackingMid'].includes(roleType(s,i))))continue;
+   if(s.players[i].dismissed||i===press||(isDefaultShape(s,t)?i>=t*11+8:['striker','wing','attackingMid'].includes(roleType(s,i))))continue;
    const p=s.players[i],r=roleType(s,i),score=dist(p,target)+(r==='centerback'&&u>-22?8:r==='anchor'?-3:0);
    if(score<best){best=score;pick=i;}
  }
  return pick;
 }
 function attackLine(s,t){
- const rival=(1-t)*11;const depth=s.players.slice(rival+1,rival+11).filter((p,j)=>isBackType(roleType(s,rival+1+j))).map(p=>along(p,t)).sort((a,b)=>b-a);
+ const rival=(1-t)*11;const depth=s.players.slice(rival+1,rival+11).filter((p,j)=>!p.dismissed&&isBackType(roleType(s,rival+1+j))).map(p=>along(p,t)).sort((a,b)=>b-a);
  // Conservative depth cue; not offside adjudication. The ball can be ahead of the line.
- return clamp(depth[0]-1.2,11,46);
+ return clamp((depth[0]??40)-1.2,11,46);
 }
 function attacking(s,i,u,v,line,phase,preset){
  const t=teamOf(i),r=ROLES.indexOf(roleFor(s,i)),lane=[0,-1,-1,1,1,-1,0,1,-1,0,1][r];
@@ -141,11 +141,11 @@ function markThreats(s,t,u,v,desired,press,cover,marks){
  const defenders=isDefaultShape(s,t)?[2,3,1,4]:[...Array(11).keys()].filter(r=>isBackType(roleType(s,t*11+r))).sort((a,b)=>Number(roleType(s,t*11+b)==='centerback')-Number(roleType(s,t*11+a)==='centerback'));
  for(const r of defenders){
    const i=t*11+r,g=desired[i],prior=marks[i];marks[i]=-1;
-   if(i===press||i===cover||u>-11)continue;
+   if(s.players[i].dismissed||i===press||i===cover||u>-11)continue;
    const gu=along(g,t),gv=channel(g,t),rival=(1-t)*11;
    let best=-1,bestScore=Infinity;
    for(let j=rival+1;j<rival+11;j++){
-     if((isDefaultShape(s,1-t)?j<rival+5:isBackType(roleType(s,j)))||j===s.ball.owner||used.has(j))continue;
+     if(s.players[j].dismissed||(isDefaultShape(s,1-t)?j<rival+5:isBackType(roleType(s,j)))||j===s.ball.owner||used.has(j))continue;
      const q=s.players[j],qu=along(q,t),qv=channel(q,t);
      if(qu>gu+10||qu<gu-10||Math.abs(qv-gv)>13)continue;
      const score=Math.abs(qv-gv)*1.22+Math.abs(qu-gu)*.55+(j===prior?-3.2:0);
@@ -165,11 +165,11 @@ function chooseRunner(s,t,targets,line,preset){
  let index=-1,best=-Infinity;
  const candidates=isDefaultShape(s,t)?[1,4,5,7,8,9,10]:[...Array(11).keys()].filter(r=>!['keeper','centerback','anchor'].includes(roleType(s,t*11+r)));
  for(const r of candidates){
-   const i=t*11+r,type=roleType(s,i);if(i===owner||(preset.id==='defensive'&&(isDefaultShape(s,t)?r<8:!['wing','striker'].includes(type))))continue;
+   const i=t*11+r,type=roleType(s,i);if(s.players[i].dismissed||i===owner||(preset.id==='defensive'&&(isDefaultShape(s,t)?r<8:!['wing','striker'].includes(type))))continue;
    const g=targets[i],p=s.players[i],du=along(g,t)-u;
    if(du<2||du>26)continue;
    let open=10;
-   for(let j=(1-t)*11+1;j<(2-t)*11;j++)open=Math.min(open,dist(s.players[j],g));
+   for(let j=(1-t)*11+1;j<(2-t)*11;j++)if(!s.players[j].dismissed)open=Math.min(open,dist(s.players[j],g));
    const score=open*.82+Math.min(du,16)*.25-dist(p,g)*.18+(isDefaultShape(s,t)?(r===9?1.4:r>=8?.9:0):(type==='striker'?1.4:type==='wing'?.9:0))+(p.profile?(effective(p,'decisions')-78)*.045+(speedFactor(p)-1)*3:0);
    if(score>best){best=score;index=i;}
  }
@@ -206,7 +206,7 @@ export function updateTactics(s,dt=.05,force=false){
      if(next!==a.press[t]){a.press[t]=next;a.pressUntil[t]=s.time+preset.pressHold;a.changes++;}
      const press=next,oldCover=a.cover[t];
      let cover=press>=0?chooseCover(s,t,press,b,preset):-1;
-     if(cover>=0&&oldCover>=0&&oldCover!==press&&s.time<a.coverUntil[t]&&dist(s.players[oldCover],b)<17)cover=oldCover;
+     if(cover>=0&&oldCover>=0&&oldCover!==press&&!s.players[oldCover].dismissed&&s.time<a.coverUntil[t]&&dist(s.players[oldCover],b)<17)cover=oldCover;
      if(cover!==oldCover){a.cover[t]=cover;a.coverUntil[t]=s.time+.9;}
      if(!attackingTeam)markThreats(s,t,u,v,desired,press,cover,a.marks);
      else for(let i=t*11;i<t*11+11;i++)a.marks[i]=-1;
@@ -216,7 +216,7 @@ export function updateTactics(s,dt=.05,force=false){
        if(cover>=0)desired[cover]=pos(clamp(u-preset.coverDepth,-44,30),clamp(v*.70,-23,23),t,preset.coverSpeed,'cover');
      }
      let runner=attackingTeam&&b.mode!=='restart'?a.runs[t]:-1;
-     if(!attackingTeam||runner===b.owner||s.time>=a.runUntil[t]||runner<0){
+     if(!attackingTeam||runner===b.owner||s.players[runner]?.dismissed||s.time>=a.runUntil[t]||runner<0){
        if(preset.runCooldown>0&&runner>=0&&s.time>=a.runUntil[t])a.nextRunAt[t]=s.time+preset.runCooldown;
        runner=attackingTeam&&b.mode!=='restart'&&s.time>=a.nextRunAt[t]?chooseRunner(s,t,desired,line,preset):-1;
        a.runs[t]=runner;a.runUntil[t]=s.time+preset.runDuration;

@@ -1,6 +1,15 @@
-# FORZA ELEVEN · 3D test, v8 — live formations and substitutions
+# FORZA ELEVEN · 3D test, v9 — match rules and individual referees
 
 Standalone stage: `/game/3d-test/`. Existing career game, teams, league data and production match engine are untouched. **Ball play** is the default; select **이동** to return to the movement benchmark.
+
+## What's new in v9
+
+- A 90-minute match (45+45, 6× match clock relative to the 20 Hz physics clock), estimated stoppage time, halftime break, opposite-team kickoff, mirrored presentation of switched ends, and a frozen final score/individual ratings. Full-time commands are disabled. A 1-minute verification mode is selectable for UI QA.
+- The existing 18 fictional referee profiles in `game/referees.js` supply a fixture-scoped crew (chief plus two assistants); the chief may be selected before restart. The contact-based foul model uses actual reach, relative movement and fatigue, with deterministic calls/cards influenced by the crew's three weighted traits. Cards are attached to player identity: a second caution or direct red removes the player from participation and the rendered pitch, cannot be substituted, and fewer than seven active players abandons the match.
+- Offside candidates are evaluated at kick contact against the ball/second-last opponent and penalized only on involvement by touching the ball. Direct goal-kick/corner/throw-in recipients are exempt. Whole-ball swept boundaries select throw-in, goal kick or corner from last touch; defensive-area fouls become penalties. Set pieces use dead-ball placement plus actual kick/ball physics and keeper response, with automatic substitutions at legal dead-ball cuts. Throw-ins currently use raised release physics rather than a bespoke animation.
+- Test evidence: two independently simulated 90-minute matches with the same starting squad: RF-08 lenient, HOME 3–2 AWAY, four fouls, one caution, zero dismissals, ten offsides; RF-02 strict, HOME 3–0 AWAY, fifteen fouls, six cautions, one dismissal, eleven offsides. Same-contact synthetic test: 37 vs 15 calls, 16 vs 2 card decisions per 100 identical contact samples. These are deterministic scenarios, not claims about expected league averages. Other restart types including penalties were exercised with controlled awards and physical release, not artificially counted in the natural matches.
+- Verification: `node --test game/3d-test/*.test.mjs` (14 passing tests). `node game/3d-test/tools/rules-browser-test.cjs` ran a real WebGL/worker short match, referee selection, formation change, one substitution, halftime, full-time, 23 ratings, one GLB load, no browser page errors, and no overflow at 390px. Software renderer was slow (9.6 FPS sampled); hardware performance has not been certified.
+- Scope: this is the standalone 3D test, not yet wired to career fixtures/results. It implements core match rules, not the full Laws of the Game: no VAR, advantage, handling, interference-only offside, keeper fouls, restart infringements, competition-specific substitution windows/extra time/shootouts, or bespoke referee/throw-in animations. Stoppage time and ratings are gameplay approximations; penalty-area/spacing setup uses a simplified stopped-play cut.
 
 ## What's new in v8
 

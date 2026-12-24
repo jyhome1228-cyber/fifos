@@ -1,6 +1,6 @@
 import {createDrill,stepDrill,snapshot,DT} from './motion.mjs';
 import {createBallDrill,stepBallDrill,ballSnapshot,applyManagerTactic,applyFormation,applyRoleSwap,requestSubstitution,cancelSubstitution} from './ball-motion.mjs';
-let mode='ball',state=createBallDrill({abilities:true,lineups:true}),running=false,rate=1,accumulator=0,epoch=0,last=performance.now(),lastLineupRevision=-1;
+let mode='ball',state=createBallDrill({abilities:true,lineups:true,rules:true}),running=false,rate=1,accumulator=0,epoch=0,last=performance.now(),lastLineupRevision=-1;
 function publish(orderAck=null){
   const data={...(mode==='ball'?ballSnapshot(state):{...snapshot(state),mode:'movement',ballY:.11,owner:-1,receiver:-1,ballMode:'reference'}),epoch,stamp:performance.timeOrigin+performance.now(),...(orderAck?{orderAck}:{})};
   // Static roster/role/archive data is sent only on a revision; 20 Hz physics packets stay small.
@@ -11,16 +11,16 @@ function publish(orderAck=null){
 onmessage=({data})=>{
   if(data.type==='run'){running=data.value;last=performance.now();accumulator=0;}
   if(data.type==='reset'){
-    mode=data.mode==='movement'?'movement':'ball';state=mode==='ball'?createBallDrill({abilities:true,lineups:true}):createDrill();epoch=data.epoch??epoch+1;
+    mode=data.mode==='movement'?'movement':'ball';state=mode==='ball'?createBallDrill({abilities:true,lineups:true,rules:true,referee:data.referee,halfSeconds:data.halfSeconds}):createDrill();epoch=data.epoch??epoch+1;
     last=performance.now();accumulator=0;lastLineupRevision=-1;publish();
   }
-  if(data.type==='manager'&&data.epoch===epoch&&mode==='ball'){
+  if(data.type==='manager'&&data.epoch===epoch&&mode==='ball'&&!['fulltime','abandoned'].includes(state.rules?.phase)){
     const accepted=applyManagerTactic(state,data.team,data.preset);
     // Ack from the authoritative simulation even when paused; do not advance time, clear
     // the accumulator, reset the match or reinitialize the GLB.
     publish({id:data.id,team:data.team,accepted,revision:state.manager.revision});
   }
-  if(data.type==='lineup'&&data.epoch===epoch&&mode==='ball'){
+  if(data.type==='lineup'&&data.epoch===epoch&&mode==='ball'&&!['fulltime','abandoned'].includes(state.rules?.phase)){
     let result={ok:false,reason:'command'};
     if(data.command==='formation')result={ok:applyFormation(state,data.team,data.formation)};
     if(data.command==='swap')result={ok:applyRoleSwap(state,data.team,data.a,data.b)};
@@ -35,6 +35,6 @@ setInterval(()=>{
   if(!running)return;accumulator+=elapsed*rate;
   let stepped=false;
   while(accumulator+1e-9>=DT){if(mode==='ball')stepBallDrill(state);else stepDrill(state);accumulator-=DT;stepped=true;}
-  if(stepped)publish();
+  if(stepped)publish();if(['fulltime','abandoned'].includes(state.rules?.phase))running=false;
 },50);
 publish();
