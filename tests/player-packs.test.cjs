@@ -5,7 +5,7 @@ require("../data/player-profiles.js");require("../game/player-packs.js");require
 const P=globalThis.FIFOSPlayerPacks,C=globalThis.FIFOSCore,raw=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/special-players.json"),"utf8")),players=P.validate(raw);
 const basic={legacyWinTickets:0,version:1,id:"test",manager:"테스트",season:"2026/27",leagueId:"ENG1",clubId:"A",round:1,fixtures:[]};
 assert.equal(players.length,148);
-assert.deepEqual(P.CLASSES.map(c=>c.id),["legend","base60","base70","base80"]);
+assert.deepEqual(P.CLASSES.map(c=>c.id),["legend","base50","base60","base70","base80"]);
 assert.ok(players.every(p=>p.collectionName==="레전드"));
 const Profiles=FORZAPlayerProfiles,archive=new Map(require("../data/elevos-legends.json").players.map(p=>[p.id,p])),slots=new Set();
 for(const p of players){
@@ -99,13 +99,13 @@ console.log("PASS: 148-player pool, ticket rules, exact odds, unique acquisition
  click({tab:"overview"});assert.match(node.innerHTML,/data-tab="overview"/);
  console.log("PASS: actual game navigation hook, click, spend-before-reveal, double-click guard, skip, save/load, collection filtering");
 
-const mixed=P.catalog(players,[{teams:[{players:[60,70,80].map(overall=>({id:String(overall),overall}))}]}]);
-for(const [i,k] of P.PACKS.entries()){
+const mixed=P.catalog(players,[{teams:[{players:[50,60,70,80].map(overall=>({id:String(overall),overall}))}]}]);
+for(const k of P.PACKS){
  const paid={...basic,fixtures:Array(10).fill({home:"A",homeGoals:1,awayGoals:0})};
  const normal=P.open(paid,mixed,k.id,()=>0);
- assert.equal(normal.player.overall,60+i*10);
- assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="base"+k.name).probability),99-i*2);
- assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="legend").probability),1+i*2);
+ assert.equal(normal.player.overall,Number(k.name));
+ assert.equal(P.odds(mixed,[],k.id).find(c=>c.id==="base"+k.name).probability,100-k.chance);
+ assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="legend").probability*100)/100,k.chance);
  assert.equal(P.odds(mixed,[],k.id).filter(c=>c.name==="레전드").length,1);
  assert.ok(players.includes(P.open(paid,mixed,k.id,()=>0.99999).player));
  assert.equal(P.eligible(mixed,normal.next.specialPacks.owned,k.id).length,0);

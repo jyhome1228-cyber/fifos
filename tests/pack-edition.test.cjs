@@ -11,7 +11,7 @@ for(const k of P.PACKS){
  const classRates=P.odds(players,[],k.id),rates=P.cardOdds(players,[],k.id),probability=id=>rates.find(p=>p.id===id).probability;
  assert.ok(Math.abs(sum(rates.map(p=>p.probability))-100)<1e-8);
  assert.ok(Math.abs(sum(legends.map(p=>probability(p.id)))-k.chance)<1e-8);
- assert.equal(Math.round(classRates.find(x=>x.id==="legend").probability),k.chance);
+ assert.ok(Math.abs(classRates.find(x=>x.id==="legend").probability-k.chance)<1e-8);
  const group=P.eligible(players,[],k.id),total=sum(group.map(g=>g.weight));let start=0;
  for(const g of group){
   for(const p of [g.players[0],g.players.at(-1)]){
@@ -34,8 +34,8 @@ const shop=P.view(s,players,base,{surface:"shop"});
 assert.match(shop,/선수별 획득 확률/);
 assert.match(shop,/data-pack-odds-search/);
 assert.equal((shop.match(/data-odds-row/g)||[]).length,players.length);
-assert.equal((shop.match(/class="pack-foil edition-foil/g)||[]).length,3);
-assert.match(shop,/99%/);assert.match(shop,/97%/);assert.match(shop,/95%/);
+assert.equal((shop.match(/class="pack-foil kit-foil shop-foil/g)||[]).length,8);
+assert.match(shop,/0.5%/);assert.match(shop,/선수별 획득 확률/);
 const detail=P.view(s,players,base,{surface:"shop",reveal:{playerId:legends[0].id,packId:"standard",detail:true,phase:"revealed"}});
 assert.match(detail,/pack-showcase/);assert.match(detail,/선수 상세정보/);
 assert.match(detail,/legend-draw/);

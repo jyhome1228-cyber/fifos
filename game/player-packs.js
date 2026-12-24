@@ -5,14 +5,25 @@
  const SPECIAL=["red","legend","lost-nations","moment","pioneers","ballon"].map(id=>({id}));
  const LEGEND={id:"legend",name:"레전드",color:"#ae7b20",range:"90–99"};
  const PACKS=[
-  {id:"standard",name:"60",label:"60팩",cost:2,chance:1,range:"60–69",color:"#93462c",metal:"#ffbd90",weights:[45,25,15,10,4,1],feature:"red"},
-  {id:"premium",name:"70",label:"70팩",cost:5,chance:3,range:"70–79",color:"#30567e",metal:"#bee4ff",weights:[25,25,20,16,9,5],feature:"legend"},
-  {id:"legendary",name:"80",label:"80팩",cost:10,chance:5,range:"80–89",color:"#926313",metal:"#ffda73",weights:[0,0,25,30,25,20],feature:"ballon"}
+  {id:"starter",name:"50",label:"50팩",cost:1,chance:0.5,range:"50–59",color:"#272a2d",metal:"#b9bec4",weights:[45,25,15,10,4,1]},
+  {id:"standard",name:"60",label:"60팩",cost:2,chance:1,range:"60–69",color:"#3b4147",metal:"#d0d3d5",weights:[45,25,15,10,4,1],feature:"red"},
+  {id:"premium",name:"70",label:"70팩",cost:5,chance:3,range:"70–79",color:"#596067",metal:"#dce0e4",weights:[25,25,20,16,9,5],feature:"legend"},
+  {id:"legendary",name:"80",label:"80팩",cost:10,chance:5,range:"80–89",color:"#171b20",metal:"#f4f5f7",weights:[0,0,25,30,25,20],feature:"ballon"}
  ];
+ const EP_PACKS=[
+  {id:"all-ep",name:"ALL",label:"ALL 선수팩",ep:700,chance:1,range:"50–99",tier:"ALL POSITIONS",color:"#176846",metal:"#a1e3b8",weights:[45,25,15,10,4,1]},
+  {id:"attack-ep",name:"ALL",label:"ALL 공격·미드",ep:900,chance:2,range:"50–99",tier:"ATTACK / MID",group:"attack",color:"#25496c",metal:"#a9cae5",weights:[35,25,18,12,7,3]},
+  {id:"defence-ep",name:"ALL",label:"ALL 수비·GK",ep:900,chance:2,range:"50–99",tier:"DEFENCE / GK",group:"defence",color:"#444b56",metal:"#d4d9e0",weights:[35,25,18,12,7,3]},
+  {id:"ticket-box",name:"TICKET",label:"티켓 랜덤박스",ep:600,range:"1–5",tier:"RANDOM BOX",color:"#4b4333",metal:"#e9ce87",box:true}
+ ];
+ const BOX_ODDS=[50,30,15,4,1];
+ const positionGroup=p=>["GK","CB","LB","RB","LWB","RWB","SW","DF"].includes(p.position)?"defence":"attack";
+ function boxRecords(career){const rows=career.packBoxes||[];if(!Array.isArray(rows)||rows.some(r=>r?.ep!==600||!Number.isInteger(r.tickets)||r.tickets<1||r.tickets>5))throw Error("티켓 구매 기록 오류");return rows;}
+ function purchaseSpent(career){return boxRecords(career).reduce((n,r)=>n+r.ep,0)+(career.specialPacks?.history||[]).reduce((n,r)=>{const k=EP_PACKS.find(k=>k.id===r.packId&&!k.box);if(k&&r.epCost!==k.ep)throw Error("EP 팩 구매 기록 오류");if(!k&&r.epCost!==undefined)throw Error("EP 팩 구매 기록 오류");return n+(k?.ep||0);},0);}
  const statNames={pace:"스피드",shooting:"슈팅",passing:"패스",dribbling:"드리블",defending:"수비",physical:"피지컬",diving:"다이빙",handling:"볼 처리",kicking:"킥",reflexes:"반사 신경",positioning:"위치 선정",stamina:"지구력",leadership:"리더십"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const meta=id=>SPECIAL.some(c=>c.id===id)?LEGEND:CLASSES.find(c=>c.id===id);
- const pack=id=>PACKS.find(p=>p.id===id);
+ const pack=id=>[...PACKS,...EP_PACKS].find(p=>p.id===id);
  function validate(data){
   if(!data||data.playerCount!==148||!Array.isArray(data.players)||data.players.length!==148||new Set(data.players.map(p=>p.id)).size!==148)throw Error("특별 선수 데이터가 올바르지 않습니다.");
   const counts={red:48,legend:24,"lost-nations":24,moment:24,pioneers:10,ballon:18};
@@ -43,7 +54,7 @@
     if(redeemed.has(h.matchKey)||career.matchRewards?.[h.matchKey]?.packId!==h.packId)throw Error("보상 팩 개봉 기록 오류");
     redeemed.add(h.matchKey);
    }
-   const k=h.packId==="reward"&&career.matchRewards?.[h.matchKey]?.playerId===h.playerId?{cost:0}:pack(h.packId);if(!k||!known.has(h.playerId)||ids.has(h.playerId)||h.cost!==(free?0:k.cost)&&!(h.priceVersion===undefined&&!free&&h.cost===({standard:1,premium:3,legendary:6})[h.packId]))throw Error("선수팩 개봉 기록 오류");ids.add(h.playerId);spent+=h.cost;}
+   const k=h.packId==="reward"&&career.matchRewards?.[h.matchKey]?.playerId===h.playerId?{cost:0}:pack(h.packId);if(!k||k.box||(k.ep&&h.epCost!==k.ep)||(!k.ep&&h.epCost!==undefined)||!known.has(h.playerId)||ids.has(h.playerId)||h.cost!==(free||k.ep?0:k.cost)&&!(h.priceVersion===undefined&&!free&&h.cost===({standard:1,premium:3,legendary:6})[h.packId]))throw Error("선수팩 개봉 기록 오류");ids.add(h.playerId);spent+=h.cost;}
   if(spent!==s.spent||s.owned.some(id=>!ids.has(id)))throw Error("선수팩 보유 기록 오류");
   return s;
  }
@@ -78,28 +89,34 @@
   return {level,played:keys.size,progress,required,tickets};
  }
  function earned(career){const played=(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
-  return {starts:START,matches:played.length+cups,total:START+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
+  return {starts:START,matches:played.length+cups,total:START+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
  }
  const CLASSES=[LEGEND,...PACKS.map(k=>({id:"base"+k.name,name:"일반 "+k.name,color:k.color,range:k.range}))];
  function catalog(legends,leagues){
   const cards=new Map();
   for(const league of leagues)for(const team of league.teams){
    for(const k of PACKS){
-    const p=team.players.find(p=>Math.floor(p.overall/10)*10===Number(k.name));
-    if(!p)continue;
+    const pool=team.players.filter(p=>Math.floor(p.overall/10)*10===Number(k.name));
+    const picks=new Set([pool[0],...["attack","defence"].map(g=>pool.find(p=>positionGroup(p)===g))].filter(Boolean));
+    for(const p of picks){
     const f=p.portrait,id="PACK-"+p.id;
     cards.set(id,{...p,id,collection:"base"+k.name,collectionName:"일반 "+k.name,
-     face:f?{path:f.path,cols:3,rows:3,x:f.column*50,y:f.row*50}:{}});
+     face:f?{path:f.path,cols:f.cols||3,rows:f.rows||3,x:f.column*50,y:f.row*50}:{}});
+    }
    }
   }
   return legends.concat([...cards.values()]);
  }
- function eligible(players,owned,packId){const k=pack(packId);if(!k)throw Error("알 수 없는 팩입니다.");const seen=new Set(owned);const rare=SPECIAL.map((c,i)=>({id:c.id,weight:k.weights[i],players:players.filter(p=>p.collection===c.id&&!seen.has(p.id))})).filter(c=>c.weight>0&&c.players.length>0);
-  if(!players.some(p=>p.collection.startsWith("base")))return rare;
-  const id="base"+k.name,regular=players.filter(p=>p.collection===id&&!seen.has(p.id));
+ function eligible(players,owned,packId){
+  const k=pack(packId);if(!k||k.box)throw Error("알 수 없는 팩입니다.");
+  const seen=new Set(owned),fits=p=>!seen.has(p.id)&&(!k.group||positionGroup(p)===k.group);
+  const rare=SPECIAL.map((c,i)=>({id:c.id,weight:k.weights[i],players:players.filter(p=>p.collection===c.id&&fits(p))})).filter(c=>c.weight>0&&c.players.length>0);
+  if(!k.ep&&!players.some(p=>p.collection.startsWith("base")))return rare;
+  const tiers=k.ep?PACKS.map((v,i)=>({id:"base"+v.name,weight:[50,34,13,3][i]})):[{id:"base"+k.name,weight:100}];
+  const regular=tiers.map(c=>({...c,players:players.filter(p=>p.collection===c.id&&fits(p))})).filter(c=>c.players.length);
   if(!regular.length)return [];
-  const total=rare.reduce((sum,c)=>sum+c.weight,0);
-  return [{id,players:regular,weight:100-k.chance},...rare.map(c=>({...c,weight:k.chance*c.weight/total}))];
+  const total=rare.reduce((sum,c)=>sum+c.weight,0),normal=regular.reduce((sum,c)=>sum+c.weight,0),chance=total?k.chance:0;
+  return [...regular.map(c=>({...c,weight:(100-chance)*c.weight/normal})),...rare.map(c=>({...c,weight:chance*c.weight/total}))];
  }
  function odds(players,owned,packId){const e=eligible(players,owned,packId),sum=e.reduce((s,c)=>s+c.weight,0);return CLASSES.map(c=>({id:c.id,name:c.name,probability:sum?100*e.filter(v=>meta(v.id)?.id===c.id).reduce((weight,v)=>weight+v.weight,0)/sum:0}));}
  // Display rates use exactly the same weighted groups as the actual draw.
@@ -110,10 +127,11 @@
  }
  function pct(n,digits=6){return Number(n.toFixed(digits)).toLocaleString("en-US",{maximumFractionDigits:digits})+"%";}
  function oddsTable(players,owned){
-  const maps=PACKS.map(k=>new Map(cardOdds(players,owned,k.id).map(p=>[p.id,p.probability])));
+  const products=[...PACKS,...EP_PACKS.filter(k=>!k.box)];
+  const maps=products.map(k=>new Map(cardOdds(players,owned,k.id).map(p=>[p.id,p.probability])));
   const sorted=players.slice().sort((a,b)=>b.overall-a.overall||String(a.nameKo).localeCompare(String(b.nameKo),"ko")||a.id.localeCompare(b.id));
   const rows=sorted.map(p=>'<tr data-odds-row data-search="'+esc([p.nameKo,p.name,p.position,meta(p.collection)?.name,p.overall].join(" ").toLowerCase())+'"><td><strong>'+esc(p.nameKo)+'</strong><small>'+esc(p.position)+' · '+p.overall+'</small></td><td class="'+(isLegend(p)?'odds-legend':'')+'">'+esc(meta(p.collection)?.name)+'</td>'+maps.map(m=>{const chance=m.get(p.id)||0;return '<td class="'+(chance?'':'odds-zero')+'">'+pct(chance)+'</td>'}).join("")+'</tr>').join("");
-  return '<details class="pack-all-odds"><summary><span><strong>선수별 획득 확률</strong><small>전체 '+players.length+'명 · 현재 보유 카드 반영</small></span><span>확률표 보기</span></summary><div class="pack-odds-panel"><p>보유 중이거나 해당 팩에서 나오지 않는 카드는 0%입니다. 실제 추첨 확률을 소수점 여섯 자리까지 표시합니다.</p><div class="pack-odds-search"><label for="pack-odds-search">선수 검색</label><input type="search" id="pack-odds-search" data-pack-odds-search placeholder="선수 이름, 포지션, 등급, OVR" autocomplete="off"><span data-odds-count aria-live="polite">'+players.length+'명</span></div><div class="pack-odds-scroll" tabindex="0" aria-label="선수별 획득 확률 표"><table><thead><tr><th scope="col">선수</th><th scope="col">등급</th>'+PACKS.map(k=>'<th scope="col">'+k.label+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div></div></details>';
+  return '<details class="pack-all-odds"><summary><span><strong>선수별 획득 확률</strong><small>전체 '+players.length+'명 · 현재 보유 카드 반영</small></span><span>확률표 보기</span></summary><div class="pack-odds-panel"><p>보유 중이거나 해당 팩에서 나오지 않는 카드는 0%입니다. 실제 추첨 확률을 소수점 여섯 자리까지 표시합니다.</p><div class="pack-odds-search"><label for="pack-odds-search">선수 검색</label><input type="search" id="pack-odds-search" data-pack-odds-search placeholder="선수 이름, 포지션, 등급, OVR" autocomplete="off"><span data-odds-count aria-live="polite">'+players.length+'명</span></div><div class="pack-odds-scroll" tabindex="0" aria-label="선수별 획득 확률 표"><table><thead><tr><th scope="col">선수</th><th scope="col">등급</th>'+products.map(k=>'<th scope="col">'+k.label+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div></div></details>';
  }
  root.document?.addEventListener?.("input",event=>{
   const field=event.target;if(!field?.matches?.("[data-pack-odds-search]"))return;
@@ -128,10 +146,15 @@
   return Object.keys(career.matchRewards||{}).filter(key=>career.matchRewards[key].packId===id&&!used.has(key));
  }
  function open(career,players,packId,rng=random,now=()=>new Date().toISOString()){
-  const k=pack(packId);if(!k)throw Error("알 수 없는 팩입니다.");const s=ledger(career,players),e=eligible(players,s.owned,k.id),tickets=earned(career).total-s.spent,matchKey=inventory(career,s,k.id)[0];if(!matchKey&&tickets<k.cost)throw Error("선수팩 티켓이 부족합니다.");if(!e.length)throw Error("이 팩에서 획득할 수 있는 신규 선수가 없습니다.");
+  const k=pack(packId);if(!k)throw Error("알 수 없는 팩입니다.");
+  if(k.ep){
+   if(!root.FIFOSEnhancement||root.FIFOSEnhancement.ledger(career).balance<k.ep)throw Error("EP가 부족합니다.");
+   if(k.box){const n=Number(rng());if(!Number.isFinite(n)||n<0||n>=1)throw Error("난수 오류");let v=n*100,i=0;for(;i<BOX_ODDS.length-1;i++){v-=BOX_ODDS[i];if(v<0)break;}const record={ep:k.ep,tickets:i+1,openedAt:now()};return {next:{...career,packBoxes:[...boxRecords(career),record]},pack:k,boxTickets:record.tickets,record};}
+  }
+  const s=ledger(career,players),e=eligible(players,s.owned,k.id),tickets=earned(career).total-s.spent,matchKey=k.ep?undefined:inventory(career,s,k.id)[0];if(!k.ep&&!matchKey&&tickets<k.cost)throw Error("선수팩 티켓이 부족합니다.");if(!e.length)throw Error("이 팩에서 획득할 수 있는 신규 선수가 없습니다.");
   const n=Number(rng());if(!Number.isFinite(n)||n<0||n>=1)throw Error("난수 오류");
   let v=n*e.reduce((a,c)=>a+c.weight,0),selected=e.at(-1);for(const c of e){v-=c.weight;if(v<0){selected=c;break;}}
-  const player=pick(selected.players,rng()),record={priceVersion:2,playerId:player.id,packId:k.id,...(matchKey?{matchKey,cost:0}:{cost:k.cost}),openedAt:now()};
+  const player=pick(selected.players,rng()),record={priceVersion:2,playerId:player.id,packId:k.id,...(k.ep?{cost:0,epCost:k.ep}:matchKey?{matchKey,cost:0}:{cost:k.cost}),openedAt:now()};
   const next={...career,specialPacks:{version:VERSION,spent:s.spent+record.cost,owned:[...s.owned,player.id],history:[...s.history,record]}};
   return {next,player,pack:k,record};
  }
@@ -167,8 +190,7 @@
  }
  function foil(k,base){
   const brand=esc(new URL("game/forza-eleven-wordmark.svg",base).href);
-  const tier=({standard:"BRONZE",premium:"SILVER",legendary:"GOLD"})[k.id];
-  return '<div class="pack-foil edition-foil edition-'+k.id+'" style="--foil:'+k.color+';--metal:'+k.metal+'"><div class="edition-crimp" aria-hidden="true"></div><div class="edition-face"><img class="edition-brand" src="'+brand+'" alt="FORZA ELEVEN"><div class="edition-mark"><span>'+tier+'</span><strong>'+k.name+'</strong><small>PLAYER PACK</small></div><div class="edition-spec"><span>OVR '+k.range+'</span><span>1 PLAYER</span></div></div><div class="edition-crimp bottom" aria-hidden="true"></div></div>';
+  return '<div class="pack-foil kit-foil shop-foil'+(k.ep?' ep-foil':'')+(k.box?' box-foil':'')+'" style="--foil:'+k.color+';--metal:'+k.metal+'"><div class="pack-seal"></div><div class="pack-foil-content"><div class="shop-brand"><img class="pack-brand" src="'+brand+'" alt="FORZA ELEVEN"></div><div class="shop-foil-art"><span class="shop-series">'+(k.box?'TICKET':k.name)+'</span><span class="shop-type">'+(k.box?'1–5':k.ep?'PLAYER':'PLAYER PACK')+'</span></div><div class="kit-tier">'+(k.tier||"OVR "+k.range)+'</div><div class="pack-foil-bottom"><span>2026/27</span><span>'+(k.box?'1 BOX':'1 PLAYER')+'</span></div></div><div class="pack-seal bottom"></div></div>';
  }
  function btn(label,attr,cls="",disabled=false){return '<button type="button" '+attr+' class="pack-btn '+cls+'" '+(disabled?"disabled":"")+'>'+esc(label)+'</button>';}
  function emptyCollection(players,base,filter){
@@ -181,12 +203,15 @@
   const enhance=root.FIFOSEnhancement,upgradeLog=enhance?.ledger(career),effective=p=>{const trained=root.FIFOSGrowth?.hasAllocations(career)?root.FIFOSGrowth.apply(career,p):p;return upgradeLog?enhance.player(career,trained,upgradeLog):trained;},availableOwned=new Set([...owned].filter(id=>!registered.has(id)));
   const candidates=players.filter(p=>(mode==="all"||availableOwned.has(p.id))&&(filter==="all"||meta(p.collection)?.id===filter)).map(effective).sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id));
   const last=s.history.slice().reverse().find(h=>owned.has(h.playerId)),lastPlayer=last&&lookup.get(last.playerId);
+  const money=upgradeLog?.balance??0,number=n=>n.toLocaleString("ko-KR");
+  const offer=k=>{
+   const pool=k.box?[]:eligible(players,s.owned,k.id),probabilities=k.box?BOX_ODDS.map((probability,i)=>({name:"티켓 "+(i+1)+"장",probability})):odds(players,s.owned,k.id),legendChance=probabilities.find(c=>c.id==="legend")?.probability||0,available=k.box||pool.length>0,count=k.ep?0:inventory(career,s,k.id).length,disabled=!available||(k.ep?money<k.ep:!count&&left<k.cost);
+   const label=!available?"획득 완료":k.ep?(money<k.ep?number(k.ep-money)+" EP 부족":k.box?"박스 개봉":"EP로 개봉"):count?"보상 팩 개봉 · "+count+"개":left<k.cost?"티켓 "+(k.cost-left)+"장 부족":"팩 개봉";
+   return '<article class="pack-offer" style="--finish:'+k.color+'"><div class="pack-display">'+foil(k,base)+'</div><div class="pack-info"><div class="pack-offer-meta"><div><h3>'+esc(k.label)+'</h3><span>'+(k.box?"티켓 1–5장":'OVR '+k.range+' · 1명')+'</span></div><b>'+(k.ep?number(k.ep)+' <small>EP</small>':'<small>티켓</small> '+k.cost+'장')+'</b></div><details class="pack-odds"><summary><span>'+(k.box?'랜덤 지급':'레전드 <strong>'+Number(legendChance.toFixed(2))+'%</strong>')+'</span><span>상세 확률</span></summary><div>'+probabilities.filter(c=>c.probability).map(c=>'<span>'+esc(c.name)+' <b>'+c.probability.toFixed(2)+'%</b></span>').join("")+'</div><small>'+(k.box?'지급된 티켓은 즉시 사용 가능합니다.':'획득 이력이 있는 선수는 추첨에서 제외됩니다.')+'</small></details>'+btn(label,'data-pack-open="'+k.id+'"',"primary",disabled)+'</div></article>';
+  };
+  const cards=PACKS.map(offer).join(""),epCards=EP_PACKS.map(offer).join("");
   const shop=ui.surface!=="collection",collection=ui.surface!=="shop";
-  const cards=shop?PACKS.map(k=>{
-   const pool=eligible(players,s.owned,k.id),probabilities=odds(players,s.owned,k.id),legendChance=probabilities.find(c=>c.id==="legend")?.probability||0,regularChance=probabilities.find(c=>c.id==="base"+k.name)?.probability||0,available=pool.length>0,count=inventory(career,s,k.id).length,disabled=(!count&&left<k.cost)||!available;
-   return '<article class="pack-offer pack-offer-'+k.id+'" style="--finish:'+k.color+'"><div class="pack-display">'+foil(k,base)+'</div><div class="pack-info"><div class="pack-offer-meta"><div><h3>'+k.label+'</h3><span>선수 1명 획득</span></div><b>'+k.cost+' <small>티켓</small></b></div><dl class="pack-tier-odds"><div><dt>일반 '+k.range+'</dt><dd>'+pct(regularChance,2)+'</dd></div><div class="pack-legend-rate"><dt>레전드 90–99</dt><dd>'+pct(legendChance,2)+'</dd></div></dl>'+btn(!available?"획득 완료":count?"보상 팩 개봉 · "+count+"개":left<k.cost?"티켓 "+(k.cost-left)+"장 부족":"팩 개봉",'data-pack-open="'+k.id+'"',"primary",disabled)+'</div></article>';
-  }).join(""):"";
-  return '<section class="pack-workspace"><header class="pack-head"><div><h2 data-motion-text="title">'+(shop?"선수팩":"카드관리")+'</h2><p data-motion-text="body">'+(shop?"보상 팩이 있으면 티켓을 쓰지 않고 먼저 개봉합니다.":"획득한 선수 카드를 확인하고 선수단에 등록하세요.")+'</p></div><div class="pack-balance"><span class="desk-ticket">보유 티켓</span><strong>'+left+'</strong><small>경기당 1장 · 레벨업 4~10장</small></div></header>'+(ui.error?'<p class="pack-error" role="alert">'+esc(ui.error)+'</p>':'')+(shop?'<div class="pack-offers">'+cards+'</div>'+oddsTable(players,s.owned)+(ui.surface==="shop"?'<div class="pack-collection-link"><span>획득 '+owned.size+'명 · 등록 '+registered.size+'명</span>'+btn("보유 카드 보기",'data-tab="cards"',"primary")+(lastPlayer?btn("최근 획득 선수",'data-pack-last="1"'):"")+'</div>':""):"")+(collection?'<section class="pack-collection"><header><div><h3>선수 보관함</h3><span>'+availableOwned.size+'명 보관 · '+registered.size+'명 등록 · '+owned.size+' / '+players.length+'명 획득</span></div><div class="pack-filter-group">'+btn("보유 카드",'data-pack-mode="owned"',mode==="owned"?"active":"")+btn("전체 도감",'data-pack-mode="all"',mode==="all"?"active":"")+(lastPlayer?btn("최근 획득",'data-pack-last="1"'):"")+'</div></header><div class="pack-progress"><i style="width:'+owned.size/players.length*100+'%"></i></div><div class="pack-filter-group pack-class-filters">'+btn("전체",'data-pack-filter="all"',filter==="all"?"active":"")+CLASSES.map(c=>btn(c.name+' '+players.filter(p=>meta(p.collection)?.id===c.id&&(mode==="all"?owned:availableOwned).has(p.id)).length+'/'+players.filter(p=>meta(p.collection)?.id===c.id).length,'data-pack-filter="'+c.id+'"',filter===c.id?"active":"")).join("")+'</div><div class="pack-collection-grid">'+(candidates.length?candidates.map(p=>'<button type="button" class="pack-owned-item '+(owned.has(p.id)?"":"unowned")+'" data-pack-player="'+esc(p.id)+'" aria-label="'+esc(p.nameKo)+' 상세 보기">'+playerCard(p,base)+'<span class="pack-owned-label '+(registered.has(p.id)?"registered":"")+'">'+(registered.has(p.id)?"선수단 등록 완료":owned.has(p.id)?"영입 후보":"미획득")+'</span></button>').join(""):(mode==="owned"&&owned.size>0&&availableOwned.size===0?'<div class="pack-empty"><div><h3>보관 중인 선수 카드가 없습니다</h3><p>획득한 선수는 모두 선수단에 등록되어 있습니다.</p>'+btn("선수단 보기",'data-tab="squad"',"primary")+'</div></div>':emptyCollection(players,base,filter)))+'</div></section>'+(ui.surface==="collection"&&candidates.length?'<div class="pack-collection-link">'+btn("선수팩 개봉하기",'data-tab="packs"',"primary")+'</div>':""):"")+'<p class="pack-note">'+(shop?"게임 내 티켓만 사용 · 시작 티켓 "+START+"개 · 중복 획득 없음":"등록한 선수는 선수관리에서 선발 또는 후보 명단에 배치할 수 있습니다.")+'</p>'+(ui.reveal?revealDialog(ui.reveal,lookup,base,owned,registered,ui.error,career):"")+'</section>';
+  return '<section class="pack-workspace"><header class="pack-head"><div><h2 data-motion-text="title">'+(shop?"선수팩":"카드관리")+'</h2><p data-motion-text="body">'+(shop?"보상 팩이 있으면 티켓을 쓰지 않고 먼저 개봉합니다.":"획득한 선수 카드를 확인하고 선수단에 등록하세요.")+'</p></div><div class="pack-balance"><span class="desk-ticket">보유 티켓</span><strong>'+left+'</strong><small>경기당 1장 · 레벨업 4~10장</small></div></header>'+(ui.error?'<p class="pack-error" role="alert">'+esc(ui.error)+'</p>':'')+(shop?'<div class="shop-section-heading"><h3>티켓 선수팩</h3></div><div class="pack-offers ticket-shop">'+cards+'</div><div class="shop-section-heading"><h3>EP 상점</h3><strong>'+number(money)+' <small>EP</small></strong></div><div class="pack-offers ep-shop">'+epCards+'</div>'+oddsTable(players,s.owned)+(ui.surface==="shop"?'<div class="pack-collection-link"><span>획득 '+owned.size+'명 · 등록 '+registered.size+'명</span>'+btn("보유 카드 보기",'data-tab="cards"',"primary")+(lastPlayer?btn("최근 획득 선수",'data-pack-last="1"'):"")+'</div>':""):"")+(collection?'<section class="pack-collection"><header><div><h3>선수 보관함</h3><span>'+availableOwned.size+'명 보관 · '+registered.size+'명 등록 · '+owned.size+' / '+players.length+'명 획득</span></div><div class="pack-filter-group">'+btn("보유 카드",'data-pack-mode="owned"',mode==="owned"?"active":"")+btn("전체 도감",'data-pack-mode="all"',mode==="all"?"active":"")+(lastPlayer?btn("최근 획득",'data-pack-last="1"'):"")+'</div></header><div class="pack-progress"><i style="width:'+owned.size/players.length*100+'%"></i></div><div class="pack-filter-group pack-class-filters">'+btn("전체",'data-pack-filter="all"',filter==="all"?"active":"")+CLASSES.map(c=>btn(c.name+' '+players.filter(p=>meta(p.collection)?.id===c.id&&(mode==="all"?owned:availableOwned).has(p.id)).length+'/'+players.filter(p=>meta(p.collection)?.id===c.id).length,'data-pack-filter="'+c.id+'"',filter===c.id?"active":"")).join("")+'</div><div class="pack-collection-grid">'+(candidates.length?candidates.map(p=>'<button type="button" class="pack-owned-item '+(owned.has(p.id)?"":"unowned")+'" data-pack-player="'+esc(p.id)+'" aria-label="'+esc(p.nameKo)+' 상세 보기">'+playerCard(p,base)+'<span class="pack-owned-label '+(registered.has(p.id)?"registered":"")+'">'+(registered.has(p.id)?"선수단 등록 완료":owned.has(p.id)?"영입 후보":"미획득")+'</span></button>').join(""):(mode==="owned"&&owned.size>0&&availableOwned.size===0?'<div class="pack-empty"><div><h3>보관 중인 선수 카드가 없습니다</h3><p>획득한 선수는 모두 선수단에 등록되어 있습니다.</p>'+btn("선수단 보기",'data-tab="squad"',"primary")+'</div></div>':emptyCollection(players,base,filter)))+'</div></section>'+(ui.surface==="collection"&&candidates.length?'<div class="pack-collection-link">'+btn("선수팩 개봉하기",'data-tab="packs"',"primary")+'</div>':""):"")+'<p class="pack-note">'+(shop?"게임 내 티켓 및 EP 사용 · 시작 티켓 "+START+"개 · 중복 획득 없음":"등록한 선수는 선수관리에서 선발 또는 후보 명단에 배치할 수 있습니다.")+'</p>'+(ui.reveal?revealDialog(ui.reveal,lookup,base,owned,registered,ui.error,career):"")+'</section>';
  }
  function playerProfile(p,base,career){
   const profiles=root.FORZAPlayerProfiles,date=profiles?.profileDate(career),facts=profiles?.facts(p,date)||[],note=profiles?.profileNote(p)||"";
@@ -199,7 +224,9 @@
   return '<div class="draw-stage" aria-hidden="true"><div class="draw-rays"></div>'+sparks+
    '<div class="kit-back"><img alt="" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'"></div><div class="draw-card">'+playerCard(p,base)+'</div></div>';
  }
- function revealDialog(r,lookup,base,owned,registered,error,career){const raw=lookup.get(r.playerId);if(!raw)return "";const p=root.FIFOSRoster?.effective(career,raw)||(root.FIFOSEnhancement?root.FIFOSEnhancement.player(career,raw):raw),c=meta(p.collection),k=pack(r.packId)||PACKS[0],concealed=r.phase==="opening";
+ function revealDialog(r,lookup,base,owned,registered,error,career){
+  if(r.boxTickets){const k=pack("ticket-box"),opening=r.phase==="opening";return '<dialog class="pack-dialog box-reveal" id="pack-reveal" aria-labelledby="pack-dialog-title"><div class="pack-reveal '+(opening?"opening":"revealed")+'" style="--draw-metal:'+k.metal+'"><div class="pack-reveal-inner"><h2 id="pack-dialog-title">'+(opening?'티켓 박스 개봉 중':'티켓 획득')+'</h2>'+(opening?'<div class="pack-opening-foil">'+foil(k,base)+'</div><div class="pack-opening-flash"></div>'+btn("건너뛰기",'data-pack-skip="1"',"skip"):'<div class="ticket-award"><span>★ TICKET</span><strong>+'+r.boxTickets+'</strong><small>보유 티켓에 추가되었습니다.</small></div>'+btn("확인",'data-pack-close="1"',"primary"))+'</div></div></dialog>';}
+  const raw=lookup.get(r.playerId);if(!raw)return "";const p=root.FIFOSRoster?.effective(career,raw)||(root.FIFOSEnhancement?root.FIFOSEnhancement.player(career,raw):raw),c=meta(p.collection),k=pack(r.packId)||PACKS[0],concealed=r.phase==="opening";
   if(r.confirmRegister&&!concealed&&owned.has(p.id)&&!registered.has(p.id)){
    return '<dialog class="pack-dialog recruit-confirm-dialog" id="pack-reveal" aria-labelledby="pack-dialog-title"><div class="recruit-confirm"><header><h2 id="pack-dialog-title">선수단에 등록할까요?</h2><button type="button" data-pack-register-cancel="1" class="recruit-confirm-close" aria-label="취소">×</button></header><div class="recruit-confirm-body"><div class="recruit-confirm-card">'+playerCard(p,base)+'</div><div><strong>'+esc(p.nameKo||p.name)+'</strong><p>'+esc(p.position)+' · OVR '+p.overall+'</p><p>등록하면 <b>예비 명단</b>에 추가됩니다. 기존 선발 및 후보 명단은 그대로 유지됩니다.</p></div></div>'+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':'')+'<footer>'+btn("취소",'data-pack-register-cancel="1"')+btn("예비 명단에 등록",'data-pack-register-confirm="'+esc(p.id)+'"',"primary")+'</footer></div></dialog>';
   }
@@ -210,5 +237,5 @@
   const actions=(owned.has(p.id)&&root.FIFOSEnhancement?btn("선수 강화",'data-upgrade-go="'+esc(p.id)+'"'):"")+(registered.has(p.id)?btn("전술에서 배치",'data-pack-tactics="'+esc(p.id)+'"',"primary"):owned.has(p.id)?btn("선수단 등록",'data-pack-register="'+esc(p.id)+'"',"primary"):"")+btn("확인",'data-pack-close="1"',owned.has(p.id)?"":"primary");
   return '<dialog class="pack-dialog'+(legend?" legend-draw":"")+(!concealed&&!r.detail?" pack-award":"")+ (concealed?"":" pack-profile-dialog")+'" id="pack-reveal" aria-labelledby="pack-dialog-title"><div class="pack-reveal '+(concealed?"opening":"revealed pack-profile-reveal")+'" style="--rarity:'+c.color+';--draw-metal:'+(legend?"#ffce69":k.metal)+'"><div class="pack-reveal-lights" aria-hidden="true"></div><div class="pack-reveal-inner"><h2 id="pack-dialog-title">'+heading+'</h2>'+(concealed?spotlight(p,base)+'<div class="draw-title" aria-hidden="true">'+(legend?'LEGEND':esc(k.label))+'</div><div class="pack-opening-foil">'+foil(k,base,null)+'<div class="foil-copy" aria-hidden="true">'+foil(k,base,null)+'</div></div><div class="pack-opening-flash" aria-hidden="true"></div>'+btn("건너뛰기",'data-pack-skip="1"',"skip"):playerProfile(p,base,career)+'<div class="pack-profile-footer"><p>'+message+'</p>'+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+actions+'</div></div>')+'</div></div></dialog>';
  }
- root.FIFOSPlayerPacks={VERSION,START,CLASSES,PACKS,isLegend,catalog,validate,ledger,earned,managerProgress,eligible,odds,cardOdds,open,reward,face,playerCard,view};
+ root.FIFOSPlayerPacks={VERSION,START,CLASSES,PACKS,EP_PACKS,BOX_ODDS,purchaseSpent,isLegend,catalog,validate,ledger,earned,managerProgress,eligible,odds,cardOdds,open,reward,face,playerCard,view};
 })(globalThis);

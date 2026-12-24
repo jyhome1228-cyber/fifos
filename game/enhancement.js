@@ -7,6 +7,7 @@
   for(const r of history){const level=levels.get(r?.id)||0,step=STEPS[level];if(!r||typeof r.id!=="string"||!r.id||!step||r.from!==level||r.cost!==step.cost||typeof r.success!=="boolean"||(!r.success&&step.probability===100))throw Error("강화 기록 오류");spent+=r.cost;if(r.success)levels.set(r.id,level+1);}
   for(const payment of c.contractPayments||[])spent+=payment.cost;
   for(const deal of c.signings||[])spent+=deal.fee;
+  spent+=root.FIFOSPlayerPacks?.purchaseSpent(c)||0;
   const total=earned(c);if(spent>total)throw Error("강화 포인트 기록 오류");spent+=Object.values(c.finances||{}).reduce((n,r)=>n+r.wages,0);return {history,levels,spent,total,balance:total-spent};
  }
  function apply(p,level){if(!Number.isInteger(level)||level<0||level>MAX)throw Error("강화 단계 오류");if(!level&&!p.enhancementLevel)return p;const overall=p.baseOverall??p.overall,stats=p.baseStats??p.stats??{};if(p.enhancementLevel===level)return p;
