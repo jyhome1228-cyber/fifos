@@ -20,17 +20,22 @@
  function clubCards(career){return archived(career).filter(p=>p.specialOrigin!=="pack");}
  function effective(career,p){const growth=root.FIFOSGrowth,trained=growth?.hasAllocations(career)?growth.apply(career,p):p;return root.FIFOSEnhancement?.player(career,trained)||trained;}
  function withTeam(career,team){
-  if(!team||team.id!==career?.clubId)return team;
-  const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;const stored=new Set(clubCards(career).map(p=>p.id));if(!list.length&&!log?.levels.size&&!growthLog&&!stored.size)return team;
+  if(!team||!career)return team;
+  if(team.id!==career.clubId){
+   const incoming=(career.sales||[]).filter(s=>s.buyer===team.id&&!team.players.some(p=>p.id===s.player.id));
+   return incoming.length?{...team,players:[...team.players,...incoming.map(s=>s.player)]}:team;
+  }
+  const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;const stored=new Set([...clubCards(career).map(p=>p.id),...(career.sales||[]).map(s=>s.player.id)]);if(!list.length&&!log?.levels.size&&!growthLog&&!stored.size)return team;
   const ids=new Set(list.map(p=>p.id)),players=[...team.players.filter(p=>!ids.has(p.id)&&!stored.has(p.id)),...list.map(refreshProfile)];
   return {...team,...(stored.size?{startingXI:career.lineup?.ids||team.startingXI.filter(id=>!stored.has(id))}:{}),players:players.map(p=>{const trained=growthLog?growth.apply(career,p,growthLog):p;return log?enhance.player(career,trained,log):trained;})};
  }
  function withLeague(career,league){
-  if(!league||league.id!==career?.leagueId||(!recruits(career).length&&!clubCards(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
+  if(!league||league.id!==career?.leagueId||(!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
   return {...league,teams:league.teams.map(t=>withTeam(career,t))};
  }
  function register(career,players,team,id){
   if(!team||team.id!==career.clubId)throw Error("현재 구단을 찾을 수 없습니다.");
+  if(career.sales?.some(s=>s.player.id===id))throw Error("이미 이적한 선수입니다.");
   const archive=archived(career),stored=archive.find(p=>p.id===id),list=recruits(career),roster=withTeam(career,team);
   if(roster.players.some(x=>x.id===id))throw Error("이미 선수단에 등록된 선수입니다.");
   const lineup=root.FIFOSDiscipline.plan(roster,career.lineup,career.discipline,career.fitness);
@@ -63,7 +68,59 @@
   // Keep the previous bench size when a reserve is available.
   for(const p of eligible.players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id)))if(bench.length<plan.bench.length&&!ids.includes(p.id)&&!bench.includes(p.id))bench.push(p.id);
   const adjusted=L.validate(eligible,{...plan,ids,bench});
-  return {...career,lineup:adjusted,recruits:list.filter(p=>p.id!==id),cardArchive:[...archive,{...raw}]};
+  const market=career.market?{...career.market,offers:{...career.market.offers},list:{...career.market.list}}:null;
+  if(market){delete market.offers[id];delete market.list[id];}
+  return {...career,...(market?{market}:{}),lineup:adjusted,recruits:list.filter(p=>p.id!==id),cardArchive:[...archive,{...raw}]};
  }
- root.FIFOSRoster={recruits,withTeam,withLeague,register,returnToCards,archived,clubCards,effective,setCatalog};
+ function offerRound(c,league,key){
+  if(!league||c.market?.last===key)return c;
+  const own=withTeam(c,league.teams.find(t=>t.id===c.clubId));
+  if(!own)return c;
+  const market={...c.market,last:key,week:(c.market?.week||0)+1,offers:{}};
+  for(const p of own.players){
+   const id=p.id,old=c.market?.offers?.[id];
+   if(old&&old.until>=market.week){market.offers[id]=old;continue;}
+   if(old||market.wait?.[id]>=market.week||!(c.unrest?.[id]?.level===4||market.list?.[id]))continue;
+   const rivals=league.teams.filter(t=>t.id!==own.id).map(t=>{
+    const roster=withTeam(c,t),group=roster.players.filter(q=>q.position===p.position);
+    return {id:t.id,need:p.overall-Math.max(45,...group.map(q=>q.overall))-group.length*2};
+   }).sort((a,b)=>b.need-a.need);
+   if(!rivals.length)continue;
+   const buyer=rivals[(market.week-1)%Math.min(3,rivals.length)];
+   const fee=Math.max(500,Math.round((p.overall-45)**2*3/50)*50);
+   market.offers[id]={buyer:buyer.id,fee,until:market.week+2,limit:buyer.need>=0?15:5};
+  }
+  return {...c,market};
+ }
+ function trade(c,league,id,action){
+  const own=league.teams.find(t=>t.id===c.clubId),p=withTeam(c,own)?.players.find(x=>x.id===id);
+  if(!p)throw Error("현재 선수단을 확인하세요.");
+  const m={week:0,...c.market,offers:{...c.market?.offers},list:{...c.market?.list},wait:{...c.market?.wait}};
+  const o=m.offers[id];
+  if(action==="list"||action==="unlist"){
+   if(o)throw Error("진행 중인 제안을 먼저 확인하세요.");
+   if(action==="list")m.list[id]=true;else delete m.list[id];
+  }else{
+   if(!o||o.until<m.week)throw Error("유효한 제안이 없습니다.");
+   if(action==="reject"){delete m.offers[id];m.wait[id]=m.week+2;}
+   else if(["5","15"].includes(action)&&!o.final){
+    const raise=Math.min(Number(action),o.limit);
+    m.offers[id]={...o,final:true,counter:raise<Number(action),fee:Math.round(o.fee*(100+raise)/100)};
+   }else if(action==="accept"){
+    const buyer=withTeam(c,league.teams.find(t=>t.id===o.buyer));
+    if(!buyer||buyer.id===c.clubId||buyer.players.some(q=>q.id===id))throw Error("영입 구단을 확인하세요.");
+    const next=returnToCards(c,own,id);
+    next.cardArchive=next.cardArchive.filter(q=>q.id!==id);
+    const number=Array.from({length:99},(_,i)=>i+1).find(n=>!buyer.players.some(q=>q.shirtNumber===n));
+    if(!number)throw Error("상대 구단에 빈 등번호가 없습니다.");
+    next.sales=[...(c.sales||[]),{buyer:buyer.id,fee:o.fee,week:m.week,player:{...p,shirtNumber:number,clubId:buyer.id}}];
+    next.unrest={...c.unrest};delete next.unrest[id];
+    if(c.office?.active?.id===id)next.office={...c.office,active:null};
+    delete m.offers[id];delete m.list[id];
+    return {...next,market:m};
+   }else throw Error("이미 협상이 끝난 제안입니다.");
+  }
+  return {...c,market:m};
+ }
+ root.FIFOSRoster={offerRound,trade,recruits,withTeam,withLeague,register,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);

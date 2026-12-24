@@ -1,0 +1,23 @@
+.market{margin-bottom:12px}
+.market h2{font-size:17px;margin:4px 0 12px}
+.market summary{cursor:pointer;padding:12px;background:#edf3f8;font-weight:750}
+.deal-line,.deal-line>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.deal-line{padding:9px 0;border-top:1px solid #dce4ec;gap:10px 16px}
+.deal-line>strong{min-width:130px}
+.deal-line>span:not(.squad-portrait){flex:1 1 220px;word-break:keep-all}
+#game-app .deal-line>.squad-portrait{position:relative;width:50px;height:50px;overflow:hidden;display:block}
+.deal-line>b{font-size:17px}
+#game-app .market button{padding:9px 12px;min-height:36px;font-size:14px;color:#18344e;background:white;border:1px solid #aec0d1}
+#game-app .market button:is(:hover,[data-deal=accept]){color:white;background:#163753}
+#game-app .final-scene{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;width:100%;height:100%;background:#08192f;color:white;border:none;z-index:9999;animation:ftFade 3.1s both;cursor:pointer}
+#game-app .final-scene .final-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34;animation:ftZoom 3.2s ease-out both}
+.final-scene>span{position:relative;display:grid;gap:24px;text-align:center;width:min(960px,96vw);animation:ftRise .55s .25s both}
+.final-scene i{font:italic 1000 clamp(36px,7vw,96px)/1 Arial;letter-spacing:-.06em;color:#ffdf91;text-shadow:0 4px 16px #041023}
+.final-teams{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:26px 0;border-block:1px solid #ffffff66;background:linear-gradient(90deg,transparent,#07182fde 30% 70%,transparent)}
+.final-teams>span{display:grid;justify-items:center;gap:12px;font-size:clamp(14px,2vw,23px);font-weight:800;word-break:keep-all}
+#game-app .final-teams .ft-crest{width:clamp(56px,10vw,122px);height:auto}
+.final-teams b{font-size:clamp(34px,8vw,106px);white-space:nowrap}
+.final-scene small{font-size:16px;font-weight:700}
+@keyframes ftFade{0%,100%{opacity:0}12%,86%{opacity:1}}
+@keyframes ftZoom{to{transform:scale(1.09)}}
+@keyframes ftRise{from{opacity:0;transform:translateY(18px)}}
