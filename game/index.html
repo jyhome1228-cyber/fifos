@@ -1,1 +1,29 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FIFOS | 감독 커리어</title><link rel="stylesheet" href="../portal.css?v=8"><script defer src="./engine.js?v=2"></script><script defer src="./competitions.js?v=1"></script><script defer src="./lineup.js?v=2"></script><script defer src="./tactics.js?v=1"></script><script defer src="./match.js?v=6"></script><script defer src="./live.js?v=2"></script><script defer src="./game.js?v=8"></script></head><body class="game"><header class="portal-header game-header"><a class="wordmark" href="../">FIFOS<span>.</span></a><nav aria-label="게임 메뉴"><a href="../database/" target="_blank" rel="noopener">구단 도감</a><a href="../">공식 홈페이지</a></nav></header><main id="game-app" aria-live="polite"><section class="launch"><h1>감독 커리어</h1><p>리그 데이터를 불러오는 중…</p></section></main><footer class="portal-footer game-footer"><strong>FIFOS.</strong><span>개발 빌드 · 로컬 저장</span></footer></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FORZA ELEVEN | 감독 커리어</title><link rel="stylesheet" href="../portal.css?v=8"><script defer src="./engine.js?v=2"></script><script defer src="./competitions.js?v=1"></script><script defer src="./lineup.js?v=2"></script><script defer src="./tactics.js?v=1"></script><script defer src="./match.js?v=6"></script><script defer src="./live.js?v=2"></script><script defer src="./game.js?v=9"></script><link rel="preload" as="image" href="./forza-eleven.svg"><style>
+#forza-intro[hidden]{display:none}
+#forza-intro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#fff;overflow:hidden;opacity:1;transition:opacity .4s ease}
+#forza-intro img{display:block;width:min(140vw,720px);max-width:none;height:auto;animation:forza-logo-in .55s cubic-bezier(.2,.7,.25,1) both}
+#forza-intro.forza-exit{opacity:0;pointer-events:none}
+@keyframes forza-logo-in{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+.game-header .forza-wordmark{font-size:clamp(15px,2.5vw,25px);font-style:italic;font-weight:900;letter-spacing:-.04em;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#forza-intro{transition:none}#forza-intro img{animation:none}}
+</style></head><body class="game"><div id="forza-intro" role="status" aria-label="FORZA ELEVEN 게임 시작" hidden><img src="./forza-eleven.svg" alt="FORZA ELEVEN" width="680" height="397" fetchpriority="high" draggable="false"></div><header class="portal-header game-header"><a class="wordmark forza-wordmark" href="../">FORZA ELEVEN</a><nav aria-label="게임 메뉴"><a href="../database/" target="_blank" rel="noopener">구단 도감</a><a href="../">공식 홈페이지</a></nav></header><main id="game-app" aria-live="polite"><section class="launch"><h1>감독 커리어</h1><p>리그 데이터를 불러오는 중…</p></section></main><footer class="portal-footer game-footer"><strong>FORZA ELEVEN</strong><span>개발 빌드 · 로컬 저장</span></footer><script>
+(function(){
+  const splash=document.getElementById('forza-intro'), app=document.getElementById('game-app');
+  const background=[document.querySelector('.game-header'),app,document.querySelector('.game-footer')];
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const initial=app.innerHTML;
+  let minElapsed=false,ready=false,finished=false,minTimer,maxTimer;
+  const observer=new MutationObserver(()=>{if(app.innerHTML!==initial){ready=true;maybeFinish();}});
+  function finish(){
+    if(finished)return;
+    finished=true; observer.disconnect();clearTimeout(minTimer);clearTimeout(maxTimer);
+    splash.classList.add('forza-exit');
+    setTimeout(()=>{splash.hidden=true;background.forEach(el=>el.inert=false);},reduced?0:420);
+  }
+  function maybeFinish(){if(minElapsed&&ready)finish();}
+  splash.hidden=false;background.forEach(el=>el.inert=true);
+  observer.observe(app,{childList:true,subtree:true});
+  minTimer=setTimeout(()=>{minElapsed=true;maybeFinish();},reduced?500:1600);
+  maxTimer=setTimeout(finish,5000);
+})();
+</script></body></html>
