@@ -434,3 +434,18 @@ html[data-forza-reduce-motion="true"] #game-app .appointment-handoff,html[data-f
 /* The live audit showed the home is already ready beneath the crest: dissolve in place, without a horizontal jump. */
 #game-app .appointment-handoff{animation:appointment-handoff-dissolve 1.35s cubic-bezier(.22,.68,.22,1) both}
 @keyframes appointment-handoff-dissolve{0%,56%{opacity:1}100%{opacity:0}}
+
+
+/* Pointer-driven selection rails: one composited translation while dragging, then a smooth snap. */
+#game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track){
+ cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+ transform:translate3d(var(--carousel-drag-x,0px),0,0);
+ transition:transform .4s cubic-bezier(.2,.82,.25,1)
+}
+#game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track) :is(.coach-carousel-card,.draft-orbit-card){cursor:grab}
+#game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track) img{-webkit-user-drag:none;user-select:none}
+#game-app .draft-onboarding .draft-orbit-track .draft-orbit-card:disabled{pointer-events:none}
+#game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track).is-dragging{cursor:grabbing;transition:none;will-change:transform}
+#game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track).is-dragging :is(.coach-carousel-card,.draft-orbit-card){cursor:grabbing}
+@media(prefers-reduced-motion:reduce){#game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track){transition:none!important}}
+html[data-forza-reduce-motion="true"] #game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track){transition:none!important}
