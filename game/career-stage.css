@@ -79,3 +79,11 @@ body.game #forza-intro:before,body.game #forza-intro:after{background:#62d5ff}
  html:not([data-forza-reduce-motion=true]) #game-app[data-screen-enter=true] :is(.welcome-stadium,.manager-name-stadium,.hub-stadium-photo){animation:fe-lens 1.1s ease-out both}
  html:not([data-forza-reduce-motion=true]) #game-app .appointment-handoff{animation:fe-wipe 1.55s cubic-bezier(.72,0,.25,1) both}
 }
+/* Keep the same backdrop when a selected club activates the legacy theme. */
+body.game #game-app .career-setup.draft-onboarding .onboarding-body{background:linear-gradient(158deg,#0a1b31 10%,#183957 65%,#0b233d)!important}
+body.game #game-app .career-setup .draft-orbit[data-orbit-view=grid],body.game #game-app .career-setup .draft-orbit[data-orbit-view=grid] .draft-orbit-track{background:#edf3f8}
+body.game #game-app .career-setup .draft-orbit-flow .draft-orbit[data-orbit-view=grid] .draft-orbit-card:not([aria-pressed=true]):not(:hover){background:transparent!important;border:0;border-bottom:1px solid #c5d3df}
+body.game #game-app .career-setup .draft-orbit-flow .draft-orbit[data-orbit-view=grid] .draft-orbit-card[aria-pressed=true]{background:color-mix(in srgb,var(--orbit-color) 14%,#edf4fb)!important;border:0;box-shadow:inset 0 -3px var(--orbit-color)}
+body.game #game-app .career-setup #manager:focus{border-color:#72dcff}
+body.game #game-app .career-setup #manager[aria-invalid=true]{color:#ffd6d0;border-color:#ff8876}
+body.game #game-app .career-setup .select-club-hero{background:#102944}
