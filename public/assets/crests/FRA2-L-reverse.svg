@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Pont du Doubs Sochaux">
+<title>Pont du Doubs Sochaux</title><desc>Original single-color chamfered industrial badge with a steel bridge and gear, founded in 1909.</desc>
+<g fill="#FFFFFF">
+<path d="M110 25h180l58 58v176l-148 118L52 259V83Z" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/>
+<path d="M116 42h168l47 47v162L200 356 69 251V89Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+<text x="200" y="85" font-family="Arial,sans-serif" font-size="27" text-anchor="middle" font-weight="700" letter-spacing="3">PONT</text>
+<text x="200" y="108" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" font-weight="700" letter-spacing="2">DU DOUBS</text>
+<g transform="translate(200 183)">
+<circle r="51" fill="none" stroke="#FFFFFF" stroke-width="11"/>
+<path d="M-8-67h16v18H-8zM-8 49h16v18H-8zM49-8h18v16H49zM-67-8h18v16h-18z"/>
+<path d="M-8-67h16v18H-8zM-8 49h16v18H-8zM49-8h18v16H49zM-67-8h18v16h-18z" transform="rotate(45)"/>
+<circle r="19" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+</g>
+<path d="M91 239h218v13H91zM102 224l33-46h130l33 46Z" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
+<path d="M104 225l31-47 33 47 32-47 32 47 33-47 31 47M135 178v47m65-47v47m65-47v47" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+<path d="M119 253v15m162-15v15" stroke="#FFFFFF" stroke-width="8"/>
+<text x="200" y="291" font-family="Arial,sans-serif" font-size="25" text-anchor="middle" font-weight="700" letter-spacing="2">SOCHAUX</text>
+<text x="200" y="319" font-family="Arial,sans-serif" font-size="18" text-anchor="middle" font-weight="700" letter-spacing="3">1909</text>
+</g></svg>
