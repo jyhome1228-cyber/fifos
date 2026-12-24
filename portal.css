@@ -34,3 +34,85 @@
 
 /* League player records and awards */
 .season-header{margin-bottom:14px}.season-tabs,.season-filter{display:flex;flex-wrap:wrap;gap:5px}.season-tabs button,.season-filter button{background:#fff;border:1px solid #cbd5e1;color:#142439;padding:8px 12px;font-size:13px;font-weight:700;min-height:36px}.season-tabs button.active,.season-filter button.active{color:#fff;background:#142439;border-color:#142439}.season-metrics{margin:12px 0}.season-table{white-space:nowrap}.season-table td:first-child{font-weight:750}.season-table td:last-child{font-variant-numeric:tabular-nums}.season-more{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.season-more .button{margin:0;font-size:12px;min-height:34px}.season-round{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.season-round label{font-size:13px;font-weight:700}.season-round select{width:auto;min-width:130px;margin:0;padding:8px 12px;font-size:13px;min-height:36px}.season-round p{margin:0}.season-xi{margin-top:14px}.season-pitch{background:#17334c;color:#fff;border:1px solid #526f85;padding:16px;display:flex;flex-direction:column;gap:14px;position:relative;isolation:isolate;min-height:370px;justify-content:space-around}.season-pitch:before{content:"";position:absolute;inset:10px;z-index:-1;border:1px solid #7893aa;background:linear-gradient(to bottom,transparent calc(50% - .5px),#7893aa calc(50% - .5px),#7893aa calc(50% + .5px),transparent calc(50% + .5px))}.season-xi-row{display:flex;justify-content:space-evenly;gap:5px}.season-xi-player{width:min(24%,155px);min-width:0;background:#243f58;border:1px solid #8199ac;padding:7px 4px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}.season-xi-player.vacant{opacity:.7}.season-xi-crest{width:25px;height:25px;object-fit:contain}.season-xi-player strong{font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.season-xi-player small{font-size:10px;color:#c5d7e7}.season-xi-player span{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.season-awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.season-award{border:1px solid #dce2e9;padding:12px}.season-award h3{font-size:13px;margin:0 0 10px;color:#345f91}.season-award-player{display:flex;align-items:center;gap:8px;padding:7px 0}.season-award-crest{width:28px;height:28px;object-fit:contain}.season-award-player>div{display:flex;flex-direction:column;flex:1;min-width:0;gap:3px}.season-award-player strong{font-size:13px}.season-award-player small{font-size:11px;color:#536579}.season-award-player>b{font-size:18px;color:#142439;font-variant-numeric:tabular-nums}@media(max-width:600px){.season-tabs button,.season-filter button{font-size:12px;padding:7px 9px}.season-pitch{padding:9px;min-height:330px}.season-xi-player strong{font-size:10px}.season-xi-player{padding:5px 3px}.season-header .competition-head,.season-ranking .competition-head{flex-wrap:wrap}}
+
+
+/* Career home — full-width, six clear navigation choices. */
+.game .career-shell{max-width:none;width:100%;margin:0;padding:0;min-height:calc(100vh - 140px);font-family:Pretendard,"Noto Sans KR",Arial,sans-serif;letter-spacing:-.03em}
+.career-clubbar{display:flex;align-items:center;gap:12px;padding:15px clamp(14px,2.3vw,32px);background:#fff;border-bottom:1px solid var(--line)}
+.career-club-crest{width:44px;height:44px;flex-shrink:0;object-fit:contain}
+.career-clubbar>div{min-width:0}
+.career-clubbar h1{font-size:20px;line-height:1.25;font-weight:800}
+.career-clubbar p{font-size:12px;color:var(--muted);margin-top:3px}
+.career-clubbar .button{margin-left:auto;font-size:12px;min-height:36px;padding:7px 12px}
+.career-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:sticky;top:72px;z-index:9;background:var(--navy);border-bottom:1px solid #31465f}
+.career-nav button{background:transparent;color:#d4deeb;border:0;border-right:1px solid #31465f;min-height:48px;padding:10px 5px;font-size:14px;font-weight:700;letter-spacing:inherit}
+.career-nav button:last-child{border-right:0}
+.career-nav button.active{background:#fff;color:var(--navy);box-shadow:inset 0 -3px var(--blue)}
+.career-nav button:not(:disabled):not(.active):hover{background:#253c58}
+.career-nav button small{display:block;font-size:9px;font-weight:500;line-height:1.25}
+.career-subnav{display:flex;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);padding:0 clamp(14px,2.3vw,32px)}
+.career-subnav button{min-height:42px;background:#fff;border:0;border-bottom:2px solid transparent;padding:8px 14px;font-weight:650;font-size:13px}
+.career-subnav button.active{border-color:var(--blue);color:var(--blue)}
+.career-content{padding:20px clamp(14px,2.3vw,32px) 36px}
+.home-dashboard{display:grid;gap:14px}
+.home-main-grid,.home-bottom-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.home-card{background:#fff;border:1px solid var(--line);padding:20px;min-width:0}
+.home-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.home-card-head h2{font-size:17px;font-weight:800}
+.home-link{color:var(--blue);background:none;border:0;padding:4px 0;font-size:12px;font-weight:700;white-space:nowrap}
+.home-link:hover{text-decoration:underline}
+.home-link span{font-size:15px}
+.home-season-label,.home-fixture-meta,.home-match-venue{font-size:12px;color:var(--muted)}
+.home-fixture-meta{display:flex;justify-content:space-between;align-items:center;background:var(--wash);padding:10px 12px;gap:8px;font-weight:650}
+.home-status{color:var(--ink);white-space:nowrap}
+.home-match-versus{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:25px 0 12px}
+.home-match-team{display:grid;justify-items:center;gap:7px;text-align:center;min-width:0}
+.home-match-crest{width:88px;height:88px;object-fit:contain}
+.home-match-team strong{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.home-match-team>span:not(.club-initial){font-size:12px;color:var(--muted)}
+.home-vs{font-size:23px;font-weight:850;letter-spacing:-.05em;color:#8693a2}
+.home-match-venue{text-align:center;margin:2px 0 18px}
+.home-match-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.home-match-actions .button{min-height:48px;padding:10px}
+.home-season-end{display:grid;gap:14px;justify-items:start;padding:28px 0}
+.home-season-end h3{margin:0;font-size:18px}
+.home-season-end p{font-size:13px;color:var(--muted)}
+.home-fitness{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;margin:6px 0 13px}
+.home-fitness>span{font-size:13px;font-weight:650}
+.home-fitness>strong{font-size:25px;font-variant-numeric:tabular-nums;font-weight:800}
+.home-fitness small{font-size:12px;color:var(--muted);font-weight:500}
+.home-fitness-bar{grid-column:1/-1;background:#e4e9ef;height:7px;overflow:hidden}
+.home-fitness-bar i{display:block;height:100%;background:var(--blue)}
+.home-readiness-list{margin-bottom:13px}
+.home-readiness-list>div{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;gap:10px}
+.home-readiness-list>div>span{color:var(--muted)}
+.home-readiness-list b{font-weight:750}
+.home-alert{color:#a32331}
+.home-full{width:100%;min-height:40px;font-size:13px}
+.home-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);background:#fff}
+.home-metric{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:15px 20px;background:#fff;border:0;border-right:1px solid var(--line);text-align:left}
+.home-metric:last-child{border-right:0}
+.home-metric:hover{background:var(--wash)}
+.home-metric span{font-size:12px;color:var(--muted);font-weight:650}
+.home-metric strong{font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:800}
+.home-result-row{display:grid;grid-template-columns:38px minmax(0,1fr) 55px 27px;align-items:center;gap:8px;background:#fff;border:0;border-bottom:1px solid var(--line);padding:12px 2px;width:100%;text-align:left;font-size:13px}
+.home-result-row:hover{background:var(--wash)}
+.home-round-label{color:var(--muted);font-size:12px}
+.home-result-club{display:flex;align-items:center;gap:7px;min-width:0}
+.home-result-club .tiny-crest{width:23px;height:23px;object-fit:contain;flex-shrink:0}
+.home-result-club strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.home-result-club small{font-size:11px;color:var(--muted);white-space:nowrap}
+.home-result-row>b{font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.home-result-badge{display:grid;place-items:center;height:25px;font-size:12px;font-weight:700;background:#eef1f4;color:#4b5867}
+.home-result-badge.win{background:#e6f2eb;color:#256045}
+.home-result-badge.loss{background:#f9e9e9;color:#a03939}
+.home-empty{padding:24px 0;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.home-league th,.home-league td{padding:9px 7px}
+.home-league th:first-child,.home-league td:first-child{width:44px;text-align:center}
+.home-league td:nth-child(n+3),.home-league th:nth-child(n+3){text-align:center}
+.home-league .my-club{background:#e9f0f8}
+.club-history{margin-top:16px;display:grid}
+.club-history>div{padding:10px 0;display:flex;gap:14px;font-size:13px;border-top:1px solid var(--line)}
+.club-history b{flex:0 0 45px;color:var(--blue)}
+@media(max-width:800px){.career-nav{top:65px}.home-main-grid,.home-bottom-grid{grid-template-columns:1fr}.career-content{padding-top:14px}.home-card{padding:16px}.home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.home-metric:nth-child(2){border-right:0}.home-metric:nth-child(-n+2){border-bottom:1px solid var(--line)}.career-subnav{padding:0 8px}.career-subnav button{font-size:12px;padding:8px 10px}}
+@media(max-width:420px){.career-clubbar{gap:8px}.career-clubbar h1{font-size:17px}.career-clubbar p{font-size:11px}.career-club-crest{width:38px;height:38px}.career-clubbar .button{padding:6px 8px;font-size:11px}.career-nav button{font-size:12px}.home-match-crest{width:65px;height:65px}.home-match-team strong{font-size:14px}.home-match-versus{gap:8px}.home-result-club small{display:none}.home-card{padding:13px}.home-league th,.home-league td{font-size:12px;padding:8px 4px}}
