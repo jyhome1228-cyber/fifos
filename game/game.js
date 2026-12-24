@@ -322,7 +322,7 @@ function matchPrize(f,s){
  const pack=window.FIFOSPlayerPacks?.PACKS.find(k=>k.id===reward.packId);
  const opened=pack&&s.specialPacks?.history.some(h=>h.matchKey===key);
  const bonus=pack?'<button type="button" data-tab="packs"><b>'+pack.label+' 1개 획득</b> · '+(opened?"개봉 완료":"선수팩 보기 ›")+'</button>':p?'<button data-tab="cards">'+window.FIFOSPlayerPacks.face(p,base)+'<span>보너스 카드 · '+esc(p.nameKo)+' ('+p.overall+')</span> 카드관리 ›</button>':"";
- return '<div class="match-prize"><b>경기 보상</b><strong>+'+reward.ep+' EP</strong>'+bonus+'</div>';
+ return '<div class="match-prize"><b>경기 보상</b><strong>+'+reward.ep+' EP</strong>'+(reward.ticket?'<b class="ticket-credit">티켓 +1장</b>':'')+bonus+'</div>';
 }
 function cupCommit(base,fixture,starters){
  const c=crown(base,fixture),last=c.rounds.at(-1),game=last.fixtures.find(g=>[g.home,g.away].includes(base.clubId));

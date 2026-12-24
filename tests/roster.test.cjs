@@ -22,7 +22,7 @@ assert.equal(refreshed.nationality,canon.nationality);assert.equal(refreshed.bir
 
 assert.ok(!team.players.some(p=>p.shirtNumber===registered.recruits[0].shirtNumber));
 assert.throws(()=>R.register(registered,players,team,id),/이미/);
-const rng=()=>0,second=P.open(registered,players,"standard",rng),both=R.register(second.next,players,team,second.player.id);
+const rng=()=>0,second=P.open({...registered,legacyWinTickets:1},players,"standard",rng),both=R.register(second.next,players,team,second.player.id);
 assert.equal(both.recruits.length,2);assert.notEqual(both.recruits[0].shirtNumber,both.recruits[1].shirtNumber);
 const store={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 C.write(store,career);C.update(store,career,draw.next);C.update(store,draw.next,registered);
@@ -46,7 +46,7 @@ const removed=L.toggleBench(effective,baseline,baseline.bench[0]),bench=L.toggle
 sub.minute=1;sub.paused=true;V.substitute(sub,index,id);V.finish(sub);
 const subResult=V.forStorage(sub);assert.ok(rows(subResult).some(p=>p.id===id&&p.minutes>0));assert.ok(sub.changes.some(p=>p.in===id));
 // The entire collection is registerable, including all six classes and keepers.
-let full={...career,fixtures:Array.from({length:200},(_,i)=>({round:i+1,home:team.id,away:league.teams[1].id,homeGoals:1,awayGoals:0}))};
+let full={...career,fixtures:Array.from({length:400},(_,i)=>({round:i+1,home:team.id,away:league.teams[1].id,homeGoals:1,awayGoals:0}))};
 for(let i=0;i<148;i++){const opened=P.open(full,players,"standard",()=>0);full=R.register(opened.next,players,team,opened.player.id);}
 const fullTeam=R.withTeam(full,team),assigned=fullTeam.players.map(p=>p.shirtNumber).filter(Number.isInteger);
 assert.equal(full.recruits.length,148);assert.equal(fullTeam.players.length,count+148);assert.equal(new Set(assigned).size,assigned.length);assert.ok(full.recruits.some(p=>p.position==="GK"));assert.deepEqual(full.lineup,baseline);

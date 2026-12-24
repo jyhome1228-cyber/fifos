@@ -3,7 +3,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 require("../data/player-profiles.js");require("../game/player-packs.js");require("../game/engine.js");
 const P=globalThis.FIFOSPlayerPacks,C=globalThis.FIFOSCore,raw=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/special-players.json"),"utf8")),players=P.validate(raw);
-const basic={version:1,id:"test",manager:"테스트",season:"2026/27",leagueId:"ENG1",clubId:"A",round:1,fixtures:[]};
+const basic={legacyWinTickets:0,version:1,id:"test",manager:"테스트",season:"2026/27",leagueId:"ENG1",clubId:"A",round:1,fixtures:[]};
 assert.equal(players.length,148);
 assert.deepEqual(P.CLASSES.map(c=>c.id),["legend","base60","base70","base80"]);
 assert.ok(players.every(p=>p.collectionName==="레전드"));
@@ -21,11 +21,11 @@ assert.equal(players.filter(p=>p.nationality!==archive.get(p.id).nation).length,
 assert.throws(()=>P.validate({...raw,players:players.map((p,i)=>i===0?{...p,birthDate:"2000-02-30"}:p)}),/프로필 오류/);
 
 assert.equal(P.earned(basic).total,3);
-assert.equal(P.earned({...basic,fixtures:[{round:1,home:"A",away:"B",homeGoals:2,awayGoals:1},{round:2,home:"C",away:"A",homeGoals:1,awayGoals:1},{round:3,home:"B",away:"C",homeGoals:3,awayGoals:0},{round:4,home:"A",away:"C"}]}).total,6);
+assert.equal(P.earned({...basic,fixtures:[{round:1,home:"A",away:"B",homeGoals:2,awayGoals:1},{round:2,home:"C",away:"A",homeGoals:1,awayGoals:1},{round:3,home:"B",away:"C",homeGoals:3,awayGoals:0},{round:4,home:"A",away:"C"}]}).total,5);
 for(const k of P.PACKS)assert.ok(Math.abs(P.odds(players,[],k.id).reduce((n,p)=>n+p.probability,0)-100)<1e-8);
 const first=P.open(basic,players,"standard",()=>0,()=> "test");
-assert.equal(first.player.collection,"red");assert.equal(first.next.specialPacks.spent,1);assert.equal(basic.specialPacks,undefined);
-const second=P.open(first.next,players,"standard",()=>0);
+assert.equal(first.player.collection,"red");assert.equal(first.next.specialPacks.spent,2);assert.equal(basic.specialPacks,undefined);
+const second=P.open({...first.next,fixtures:[{home:"A",away:"B",homeGoals:1,awayGoals:1}]},players,"standard",()=>0);
 assert.notEqual(first.player.id,second.player.id);assert.equal(second.next.specialPacks.owned.length,2);
 assert.throws(()=>P.open(second.next,players,"premium",()=>0),/부족/);
 assert.throws(()=>P.open(basic,players,"unknown",()=>0));
@@ -34,12 +34,12 @@ const allRed=players.filter(p=>p.collection==="red").map(p=>p.id);
 assert.equal(P.eligible(players,allRed,"standard").some(c=>c.id==="red"),false);
 assert.equal(P.odds(players,allRed,"standard").find(c=>c.id==="legend").probability,100);
 assert.ok(Math.abs(P.odds(players,allRed,"standard").reduce((n,p)=>n+p.probability,0)-100)<1e-8);
-let rich={...basic,fixtures:Array.from({length:200},(_,i)=>({round:i+1,home:"A",away:"B",homeGoals:1,awayGoals:0}))};
+let rich={...basic,fixtures:Array.from({length:400},(_,i)=>({round:i+1,home:"A",away:"B",homeGoals:1,awayGoals:0}))};
 assert.equal(P.open(rich,players,"legendary",()=>0).player.collection,"lost-nations");
 for(let i=0;i<148;i++)rich=P.open(rich,players,"standard",()=>0).next;
 assert.equal(new Set(rich.specialPacks.owned).size,148);assert.throws(()=>P.open(rich,players,"standard",()=>0),/신규 선수/);
 const fake={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
-C.write(fake,basic);C.update(fake,basic,first.next);assert.deepEqual(C.read(fake)[0],first.next);assert.throws(()=>C.update(fake,basic,second.next),/다른 창/);
+C.write(fake,basic);C.update(fake,basic,first.next);assert.deepEqual(C.read(fake)[0],first.next);assert.throws(()=>C.update(fake,basic,first.next),/다른 창/);
 const base=new URL("https://example.test/fifos/");
 assert.match(P.view(first.next,players,base),/보유 티켓/);
 assert.match(P.view(first.next,players,base),/영입 후보/);
@@ -93,7 +93,7 @@ console.log("PASS: 148-player pool, ticket rules, exact odds, unique acquisition
  click({packOpen:"standard"});assert.equal(ctx.__test.current().specialPacks.owned.length,1);assert.match(node.innerHTML,/개봉 중/);
  click({packOpen:"standard"});assert.equal(ctx.__test.current().specialPacks.owned.length,1);
  click({packSkip:"1"});assert.match(node.innerHTML,/새로운 선수 획득/);click({packClose:"1"});assert.match(node.innerHTML,/보유 카드 보기/);click({tab:"cards"});assert.match(node.innerHTML,/영입 후보/);assert.doesNotMatch(node.innerHTML,/data-pack-open=/);
- ctx.__test.reopen();assert.equal(ctx.__test.current().specialPacks.spent,1);
+ ctx.__test.reopen();assert.equal(ctx.__test.current().specialPacks.spent,2);
  click({packMode:"all"});assert.equal((node.innerHTML.match(/data-pack-player=/g)||[]).length,148);
  click({packMode:"owned"});assert.equal((node.innerHTML.match(/data-pack-player=/g)||[]).length,1);
  click({tab:"overview"});assert.match(node.innerHTML,/data-tab="overview"/);
@@ -101,7 +101,7 @@ console.log("PASS: 148-player pool, ticket rules, exact odds, unique acquisition
 
 const mixed=P.catalog(players,[{teams:[{players:[60,70,80].map(overall=>({id:String(overall),overall}))}]}]);
 for(const [i,k] of P.PACKS.entries()){
- const paid={...basic,fixtures:Array(4).fill({home:"A",homeGoals:1,awayGoals:0})};
+ const paid={...basic,fixtures:Array(10).fill({home:"A",homeGoals:1,awayGoals:0})};
  const normal=P.open(paid,mixed,k.id,()=>0);
  assert.equal(normal.player.overall,60+i*10);
  assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="base"+k.name).probability),99-i*2);
@@ -134,3 +134,18 @@ assert.equal(P.reward(basic,mixed,{...played,homeGoals:1,penaltyWinner:"B"},rewa
 require("../game/enhancement.js");
 assert.equal(FIFOSEnhancement.earned(bonus)-FIFOSEnhancement.earned(basic),450);
 assert.equal(FIFOSEnhancement.earned(P.reward({...basic,fixtures:[played]},mixed,played,"2026/27|league|1|A|B",()=>0))-FIFOSEnhancement.earned(basic),450);
+
+assert.equal(P.earned(bonus).total,4);
+for(const goals of [0,1,2]){
+ const fixture={...played,homeGoals:goals};
+ const result=P.reward({...basic,fixtures:[fixture]},mixed,fixture,"2026/27|league|1|A|B",()=>.8);
+ assert.equal(P.earned(result).total,4);
+}
+const legacy=JSON.parse(JSON.stringify(first.next));
+delete legacy.legacyWinTickets;
+legacy.fixtures=[{...played,round:1}];
+legacy.specialPacks.spent=legacy.specialPacks.history[0].cost=1;
+delete legacy.specialPacks.history[0].priceVersion;
+const migrated=C.read({getItem:()=>C.encode([legacy])})[0];
+assert.equal(P.earned(migrated).total-P.ledger(migrated,players).spent,4);
+assert.equal(P.earned({...migrated,fixtures:[...migrated.fixtures,played]}).total,6);
