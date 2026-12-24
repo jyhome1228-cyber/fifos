@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Merlan d'Iroise Brest">
+<circle cx="200" cy="200" r="180" fill="#B22E3C" stroke="#FFFFFF" stroke-width="7"/>
+<circle cx="200" cy="200" r="163" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+<text x="200" y="98" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="34" letter-spacing="5" fill="#FFFFFF">BREST</text>
+<path d="M81 174l46 23c42-52 113-62 192-10-80 67-153 54-192 12l-46 27 10-27Z" fill="#FFFFFF"/>
+<path d="M184 159l25-26 26 29M204 232l21 20 24-17" fill="#FFFFFF"/>
+<circle cx="287" cy="185" r="6" fill="#B22E3C"/><path d="M137 201q65 25 132-5" fill="none" stroke="#B22E3C" stroke-width="4" stroke-linecap="round"/>
+<path d="M99 267q25-20 50 0t51 0 50 0 50 0M118 287q20-16 41 0t41 0 41 0 41 0" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+<text x="200" y="329" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#FFFFFF">1909</text></svg>
