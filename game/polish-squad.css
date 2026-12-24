@@ -1,0 +1,120 @@
+/* The dossier's action rows share a rail with the portrait on small screens. */
+#game-app .squad-player-profile .profile-rail {
+  grid-template-areas: "identity" "card" "facts";
+  gap: 10px;
+}
+#game-app .squad-player-profile .profile-rail > :is(.profile-era-note,.profile-growth,.profile-upgrade,.squad-card-return) {
+  grid-area: auto / 1 / auto / -1;
+  min-width: 0;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#game-app .squad-player-profile .profile-growth {
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 8px;
+  align-items: center;
+}
+#game-app .squad-player-profile .profile-growth > span {text-align:right}
+#game-app .squad-player-profile .profile-growth > button {grid-column: 1/-1;min-width:0;white-space:normal}
+#game-app .squad-player-profile :is(.profile-identity,.profile-roman,.profile-tags) {min-width:0;overflow-wrap:anywhere}
+#game-app .squad-player-profile .profile-identity h2 {word-break:keep-all;overflow-wrap:anywhere}
+#game-app .squad-player-profile .profile-tags {flex-wrap:wrap}
+#game-app .squad-player-profile .profile-top {position:sticky;top:0;z-index:8}
+@media(max-width:630px) {
+  #game-app .squad-player-profile .profile-rail {
+    grid-template-columns: minmax(0,clamp(92px,29vw,128px)) minmax(0,1fr);
+    grid-template-areas: "card identity" "facts facts";
+  }
+  #game-app .squad-player-profile .profile-identity h2 {font-size:clamp(18px,5vw,22px)}
+  #game-app .squad-player-profile .profile-growth {padding:9px 11px}
+  #game-app .squad-player-profile .profile-facts > div {padding-block:5px}
+  #game-app .squad-player-profile .profile-rail .button {min-height:40px;font-size:13px;padding:8px 9px}
+}
+
+/* Keep the roster's column headings aligned with the data and its scrollbar. */
+#game-app .squad-list-workspace {gap:0}
+#game-app .squad-list-workspace .squad-editor-toolbar {padding:10px 14px}
+#game-app .menu-training .growth-table-heading {overflow-y:auto;scrollbar-gutter:stable}
+#game-app .menu-training .growth-roster-list {scrollbar-gutter:stable}
+#game-app .menu-training .growth-player-name strong,
+#game-app .tactic-workspace .tac-roster-content strong {
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35;
+}
+#game-app .tactic-workspace .individual-role {padding:12px}
+#game-app .tactic-workspace .individual-role h3 {margin:0 0 9px}
+#game-app .tactic-workspace .role-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:5px}
+#game-app .tactic-workspace .role-options button {white-space:normal;word-break:keep-all;overflow-wrap:anywhere;padding:7px 5px}
+#game-app .tactic-workspace .tac-selected-info h3 {word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
+#game-app .tactic-workspace .tac-bench-grid {scroll-snap-type:x proximity;scroll-padding-inline:4px}
+#game-app .tactic-workspace .tac-bench-card {scroll-snap-align:start}
+@media(max-width:690px) {
+  #game-app .squad-list-workspace .squad-editor-toolbar {padding:8px;flex-wrap:wrap}
+  #game-app .squad-list-workspace .squad-editor-toolbar .button {padding:8px 10px}
+  #game-app .tactic-workspace .tac-metrics {display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px}
+  #game-app .tactic-workspace .tac-metrics > span {display:grid;gap:5px;justify-items:center;justify-content:center;font-size:12px}
+  #game-app .tactic-workspace .tac-metrics b {font-size:17px}
+  #game-app .tactic-workspace .tac-metrics .button {grid-column:1/-1;width:100%;margin:0}
+  #game-app .tactic-workspace .tac-bench-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px}
+  #game-app .tactic-workspace .tac-bench-grid .tac-bench-card {min-width:0;width:100%}
+  #game-app .tactic-workspace .tac-bench-grid .tac-card-condition {font-size:11px}
+  #game-app .tactic-workspace .tac-pitch-row {gap:7px}
+}
+
+/* The portrait is a container-sized sprite. Give it a real column before sizing
+   the name, so longer names never push into the position or fitness cells. */
+#game-app .menu-training .growth-page {margin-bottom:0}
+#game-app .menu-training :is(.growth-player,.growth-stat,.growth-stat-heading,.menu-fitness) {font-variant-numeric:tabular-nums}
+#game-app .menu-training .growth-stat button:disabled {color:#607185;opacity:1}
+#game-app .menu-training .growth-table-heading > :not(:first-child),
+#game-app .menu-training .growth-player-level {text-align:center}
+#game-app .menu-training .growth-identity {word-break:keep-all;overflow-wrap:anywhere}
+#game-app .menu-training .growth-level {flex-wrap:wrap}
+#game-app .menu-training .competition-head {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
+#game-app .menu-training .competition-head h2 {margin:0}
+#game-app .menu-training table.menu-fitness {table-layout:fixed;width:100%;min-width:0;white-space:normal}
+#game-app .menu-training .menu-fitness :is(th,td) {width:auto;text-align:center;padding:8px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .menu-training .menu-fitness :is(th,td):first-child {width:36%;text-align:left}
+#game-app .menu-training .menu-player-link {display:grid;grid-template-columns:44px minmax(0,1fr);width:100%;align-items:center;gap:9px;padding:0}
+#game-app .menu-training .menu-player-link > .fe-card-mini {width:100%;height:auto;aspect-ratio:1}
+#game-app .menu-training .menu-player-link strong {min-width:0;line-height:1.4;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:650px) {
+  #game-app .menu-training .menu-fitness tr {
+    display:grid;grid-template-columns:minmax(0,1fr) 46px 46px 68px;
+    align-items:center;grid-template-rows:auto auto;border-bottom:1px solid #dce4ed;
+  }
+  #game-app .menu-training .menu-fitness thead tr {background:#17344f}
+  #game-app .menu-training .menu-fitness :is(th,td) {border:0;font-size:12px;padding:8px 2px}
+  #game-app .menu-training .menu-fitness :is(th,td):first-child {width:auto;grid-row:1/3;padding-inline:5px}
+  #game-app .menu-training .menu-fitness :is(th,td):nth-child(5) {grid-column:2/-1;font-size:11px;padding:0 2px 8px}
+  #game-app .menu-training .menu-fitness tbody td:nth-child(5) {color:#405668}
+  #game-app .menu-training .menu-fitness tbody td:nth-child(n+2):nth-child(-n+4) {padding-bottom:3px}
+  #game-app .menu-training .menu-player-link {grid-template-columns:34px minmax(0,1fr);gap:6px}
+}
+
+/* Fit a readable two-line name in the same frame as the prematch lineup. */
+#game-app .tactic-workspace :is(.tac-pitch-photo,.tac-bench-art) .card-name {padding:0 2%;gap:0}
+#game-app .tactic-workspace :is(.tac-pitch-photo,.tac-bench-art) .card-name strong {
+  font-size:clamp(7.5px,13cqw,12px);line-height:1.08;letter-spacing:-.04em;text-wrap:balance
+}
+@container (max-width:115px) {
+  #game-app .tactic-workspace :is(.tac-pitch-photo,.tac-bench-art) .card-name>span {display:none}
+}
+@media (max-width:520px) {
+  #game-app .tactic-workspace .tac-pitch-row .tac-pitch-player {width:min(23%,78px);min-width:0}
+}
+#game-app :is(.squad-board-select,.squad-swap-target,.squad-command-player) :is(strong,h3){
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance
+}
+#game-app .squad-board-row .squad-board-ovr{font-variant-numeric:tabular-nums}
+@media(max-width:420px){
+  #game-app .squad-board-toolbar .squad-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:2px}
+  #game-app .squad-board-toolbar .squad-filters button{display:grid;gap:3px;justify-items:center;min-width:0;padding:7px 1px;line-height:1.25}
+  #game-app .squad-board-toolbar .squad-filters button small{display:block;font-size:11px}
+}
+#game-app .squad-swap-groups button{padding-inline:3px;word-break:keep-all;line-height:1.35}
+#game-app .squad-swap-groups button:disabled{color:#5a6e84;opacity:1}
+#game-app .squad-swap-guide{word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+@media(max-width:360px){
+ #game-app .squad-swap-groups button{font-size:12px}
+}

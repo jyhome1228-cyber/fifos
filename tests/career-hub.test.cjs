@@ -6,7 +6,7 @@ const listeners=new Map(),node={innerHTML:"",dataset:{},style:{setProperty(){}},
 let scrolls=0;
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(id){return id==="squad-player-dialog"?dialog:node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){scrolls++}});ctx.window=ctx;
-for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","growth"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","growth","mindset","office"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const file of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(file),ctx);
 const league=ctx.FIFOSCore.world([require("../data/england-division-1.json")])[0],team=league.teams[0],coach=ctx.FORZACoaches.profiles[0],career={...ctx.FIFOSCore.createCareer(coach.nameKo,league,team.id,"hub-test"),managerProfileId:coach.id},players=ctx.FIFOSPlayerPacks.validate(require("../data/special-players.json"));
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__hub={setup(s,l,p){state.page="dashboard";state.career=s;state.tab="overview";leagues=[l,...["GER","FRA","ITA","ESP"].map(code=>({id:code+"1",ready:false,teams:[{id:code+"-A",nameKo:code+" A"},{id:code+"-B",nameKo:code+" B"}]}))];packPlayers=p;core.write(localStorage,s);render();},rerender:()=>render(),dirty(){state.lineupDirty=true;render();},clean(){state.lineupDirty=false;render();},career(){return state.career},round(s){state.career=s;state.tab="overview";render();}};',ctx);
@@ -16,6 +16,24 @@ const nav=node.innerHTML.match(/<nav class="career-nav hub-nav"[^>]*>(.*?)<\/nav
 assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]),["overview","match","club","squad","packs","upgrade","cards","training"]);
 assert.match(node.innerHTML,/첫 시즌 준비/);assert.ok(node.innerHTML.indexOf("hub-greeting-copy")<node.innerHTML.indexOf("hub-my-rank"));assert.match(node.innerHTML,/득점 · 실점/);assert.match(node.innerHTML,/득실 차/);assert.match(node.innerHTML,/첫 경기입니다/);assert.match(node.innerHTML,/경기 시작/);assert.match(node.innerHTML,/시즌 시작 전/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);
 assert.equal(node.dataset.screenEnter,"true");const old=scrolls;ctx.__hub.rerender();assert.equal(node.dataset.screenEnter,"false");assert.equal(scrolls,old);
+// A busy match day keeps the fixture visible and the original actions reachable.
+assert.doesNotMatch(node.innerHTML,/class="hub-inbox"/);
+const [injured,listed,waiting]=team.players;
+const busy={...career,
+ discipline:{[injured.id]:{injury:2,diagnosis:"발목 부상"}},
+ market:{week:2,list:{},offers:{[listed.id]:{buyer:league.teams[1].id,until:2,fee:20000}}},
+ office:{active:{id:waiting.id,status:"request"}}
+};
+ctx.__hub.round(busy);
+const briefing=node.innerHTML.match(/<details class="hub-inbox"><summary>(.*?)<\/summary>/s)?.[1];
+assert.match(briefing,/면담 요청/);
+assert.match(briefing,/이적 제안 1건 · 이번 경기 후 마감/);
+assert.match(briefing,/의무실 1명/);
+assert.match(node.innerHTML,/data-deal="accept"/);
+assert.match(node.innerHTML,/data-office-choice="promise"/);
+assert.doesNotMatch(node.innerHTML,/undefined경기/);
+ctx.__hub.round(career);
+assert.doesNotMatch(node.innerHTML,/class="hub-inbox"/);
 const id=team.players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id))[0].id;
 click({player:id});assert.equal(dialog.open,true);assert.match(dialog.innerHTML,/선수 상세정보/);
 ctx.__hub.dirty();assert.match(node.innerHTML,/전술과 선발 명단을 저장한 후/);assert.match(node.innerHTML,/전술 저장하기/);ctx.__hub.clean();
