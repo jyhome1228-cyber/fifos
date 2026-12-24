@@ -79,3 +79,13 @@ console.log("PASS: 148-player pool, ticket rules, exact odds, unique acquisition
  click({packMode:"owned"});assert.equal((node.innerHTML.match(/data-pack-player=/g)||[]).length,1);
  click({tab:"overview"});assert.match(node.innerHTML,/data-tab="overview"/);
  console.log("PASS: actual game navigation hook, click, spend-before-reveal, double-click guard, skip, save/load, collection filtering");
+
+const mixed=P.catalog(players,[{teams:[{players:[60,70,80].map(overall=>({id:String(overall),overall}))}]}]);
+for(const [i,k] of P.PACKS.entries()){
+ const paid={...basic,fixtures:Array(4).fill({home:"A",homeGoals:1,awayGoals:0})};
+ const normal=P.open(paid,mixed,k.id,()=>0);
+ assert.equal(normal.player.overall,60+i*10);
+ assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="base"+k.name).probability),99-i*2);
+ assert.ok(players.includes(P.open(paid,mixed,k.id,()=>0.99999).player));
+ assert.equal(P.eligible(mixed,normal.next.specialPacks.owned,k.id).length,0);
+}

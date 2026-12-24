@@ -91,3 +91,24 @@
 @media(max-width:650px){.pack-profile-dialog{width:calc(100% - 16px);max-width:none;max-height:calc(100dvh - 16px)}.pack-profile-layout{padding:13px;grid-template-columns:minmax(0,116px) minmax(0,1fr);gap:12px;align-items:start}.pack-profile-main{display:contents}.pack-profile-name{min-width:0;align-self:center}.pack-profile-name h3{font-size:20px}.pack-profile-facts,.pack-profile-note,.pack-profile-stats{grid-column:1/-1}.pack-profile-facts>div{padding:9px 10px}.pack-profile-reveal .pack-reveal-inner>h2{padding:12px 13px;font-size:14px}.pack-profile-footer{padding:12px 13px}.pack-profile-footer .pack-recruit-actions .pack-btn{min-height:40px;min-width:90px}.pack-profile-footer .pack-recruit-actions .pack-btn.primary{min-width:120px}.pack-profile-stats>div{gap:7px}}
 @media(prefers-reduced-motion:reduce){.pack-profile-track i{animation:none}}
 html[data-forza-reduce-motion="true"] .pack-profile-track i{animation:none}
+
+/* FORZA ELEVEN numbered foil series */
+.pack-workspace .pack-foil{
+ container-type:inline-size;
+ background:linear-gradient(108deg,#ffffff35,transparent 15% 78%,#ffffff28 90%,transparent),
+ linear-gradient(127deg,#101c30 25%,var(--foil) 25% 28%,var(--metal) 28% 29%,#101928 29% 67%,var(--metal) 67% 68%,var(--foil) 68% 73%,#101c30 73%);
+}
+.pack-foil .series-number{
+ font:1000 italic 59cqw/.98 Arial,sans-serif;text-align:center;letter-spacing:-.105em;padding-right:.12em;
+ background:linear-gradient(160deg,var(--metal) 14%,white 38%,var(--metal) 49%,var(--foil) 50%,var(--metal) 75%,white);
+ background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0006)
+}
+.pack-foil .series-label{font:800 4.4cqw/1.4 Arial,sans-serif;letter-spacing:.28em;text-align:center;color:white}
+.pack-workspace .pack-offer{background:linear-gradient(#eef2f6,#fff 68%)}
+.pack-offer .pack-odds summary{font-weight:700;color:#243e59}
+.pack-workspace .series-label,.pack-workspace .pack-foil-bottom{text-shadow:0 1px 3px #000,0 0 4px #000}
+@media(max-width:760px){
+ body .pack-workspace .pack-offers .pack-offer{background:#101f34!important}
+ body .pack-workspace .pack-offer :is(.pack-offer-meta,.pack-odds,.pack-offer-meta *,.pack-odds *){color:white!important;text-shadow:none}
+ body .pack-workspace .pack-offer .pack-odds div{background:#152841}
+}
