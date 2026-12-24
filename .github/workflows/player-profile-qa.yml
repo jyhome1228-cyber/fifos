@@ -13,6 +13,10 @@ on:
       - 'tests/player-cards.test.cjs'
       - 'tests/player-packs.test.cjs'
       - 'tests/roster.test.cjs'
+      - 'tests/pack-edition.test.cjs'
+      - 'tests/pack-shop.test.cjs'
+      - 'tests/manager-level.test.cjs'
+      - 'tests/card-transfer.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
   pull_request:
     paths:
@@ -27,6 +31,10 @@ on:
       - 'tests/player-cards.test.cjs'
       - 'tests/player-packs.test.cjs'
       - 'tests/roster.test.cjs'
+      - 'tests/pack-edition.test.cjs'
+      - 'tests/pack-shop.test.cjs'
+      - 'tests/manager-level.test.cjs'
+      - 'tests/card-transfer.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
 permissions:
   contents: read
@@ -44,3 +52,7 @@ jobs:
       - run: node tests/player-cards.test.cjs
       - run: node tests/player-packs.test.cjs
       - run: node tests/roster.test.cjs
+      - run: node tests/pack-edition.test.cjs
+      - run: node tests/pack-shop.test.cjs
+      - run: node tests/manager-level.test.cjs
+      - run: node tests/card-transfer.test.cjs
