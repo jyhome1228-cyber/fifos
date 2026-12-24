@@ -16,8 +16,14 @@ function normalize(raw){
  return {...l,teams:ts,rivalries:raw.rivalries.map(r=>({...r,leagueId:l.id}))};
 }
 function luminance(hex){const rgb=color(hex).slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]}
-function crestBG(t){return luminance(t.crest?.primaryColor||t.primaryColor)>.38?"#24354a":"#fff"}
-function crest(t,cls="",bg=false){if(!t.crest?.primaryPath){const size=cls==="mini-crest"?32:cls==="hero-crest"?100:76;return '<span class="'+esc(cls)+'" role="img" aria-label="엠블럼 제작 예정" style="display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:'+size+'px;height:'+size+'px;background:'+color(t.primaryColor)+';color:'+(luminance(color(t.primaryColor))>.36?"#17283d":"#fff")+';font-weight:700;font-size:'+(size<40?10:18)+'px">'+esc(t.shortName)+'</span>'}return '<img class="'+esc(cls)+'" src="'+esc(asset(t.crest?.primaryPath))+'" alt="'+esc(t.name)+' 엠블럼" loading="lazy"'+(bg?' style="background:'+crestBG(t)+'"':'')+'>'}
+// Keep every database crest on white; preserve the brand hue and improve contrast only when necessary.
+function crest(t,cls=""){
+ const c=t.crest||{},primary=asset(c.primaryPath);
+ if(!primary){const size=cls==="mini-crest"?34:cls==="hero-crest"?120:104;return '<span class="crest-placeholder '+esc(cls)+'" role="img" aria-label="엠블럼 제작 예정" style="--placeholder-size:'+size+'px;--placeholder-color:'+color(t.primaryColor)+'">'+esc(t.shortName||t.nameKo||"FC")+'</span>'}
+ const light=luminance(c.primaryColor||t.primaryColor),reverse=light>.75&&c.reverseColor&&luminance(c.reverseColor)<.45?asset(c.reversePath):"";
+ const contrast=reverse?"":light>.75?" crest-contrast-high":light>.55?" crest-contrast-medium":light>.38?" crest-contrast-low":"";
+ return '<img class="database-crest '+esc(cls)+contrast+'" src="'+esc(reverse||primary)+'" alt="'+esc(t.name)+' 엠블럼" loading="lazy" decoding="async">';
+}
 const playerName=p=>p.nameKo||p.name;
 function kitAccent(t){
  const base=color(t.kitPlan?.primaryColor||t.primaryColor);
@@ -59,7 +65,7 @@ function clubResults(){
  const q=state.clubSearch.trim().toLowerCase(), ts=activeLeague(teams).filter(t=>[t.code,t.name,t.nameKo,t.shortName,t.city,t.stadium?.name].join(" ").toLowerCase().includes(q));
  ts.sort((a,b)=>state.clubSort==="power"?(b.strength?.rating??-1)-(a.strength?.rating??-1):state.clubSort==="year"?a.foundedYear-b.foundedYear:state.clubSort==="capacity"?b.stadium.capacity-a.stadium.capacity:a.id.localeCompare(b.id));
  $("club-count").textContent=ts.length+"개 구단";
- $("club-grid").innerHTML=ts.map(t=>'<a class="club-card" href="#club/'+esc(t.id)+'"><div class="crest-stage" style="background:'+crestBG(t)+'"><span class="division-tag">'+t.division+'부</span>'+crest(t)+'</div><div class="club-body"><div class="club-name">'+esc(t.name)+'</div><div class="club-ko">'+esc(t.nameKo)+'</div><div class="club-bottom"><span>'+esc(t.city)+' · '+t.foundedYear+'</span><b class="num" title="초기 전력">'+(t.strength?.rating!=null?t.strength.rating.toFixed(1):'미정')+'</b></div><div style="margin-top:9px">'+swatches(t)+'</div></div></a>').join("")||'<p class="message">일치하는 구단이 없습니다.</p>';
+ $("club-grid").innerHTML=ts.map(t=>'<a class="club-card" href="#club/'+esc(t.id)+'" style="--club-accent:'+color(t.primaryColor)+'"><div class="crest-stage"><span class="division-tag">'+esc(leagueNation(t.leagueId))+' '+t.division+'부</span>'+crest(t)+'</div><div class="club-body"><div class="club-name">'+esc(t.name)+'</div><div class="club-ko">'+esc(t.nameKo)+'</div><div class="club-bottom"><span>'+esc(t.city)+' · '+esc(t.foundedYear)+'</span><span class="club-power"><small>전력</small><b class="num">'+(t.strength?.rating!=null?t.strength.rating.toFixed(1):'미정')+'</b></span></div></div></a>').join("")||'<p class="message">일치하는 구단이 없습니다.</p>';
 }
 function renderClubs(){
  app.innerHTML=pageTop("구단 도감","유럽 가상 축구 리그 · 구단의 역사, 엠블럼, 선수단")+leagueTabs()+metrics(activeLeague(teams))+'<div class="toolbar"><div class="result">구단 <small id="club-count"></small></div><input class="field" type="search" id="club-search" aria-label="구단 검색" placeholder="구단명 · 연고지 검색" value="'+esc(state.clubSearch)+'"><select class="field" id="club-sort" aria-label="구단 정렬">'+[["code","구단 순서"],["power","전력 높은 순"],["year","창단연도 순"],["capacity","경기장 규모 순"]].map(x=>opt(...x,state.clubSort)).join("")+'</select></div><div class="grid" id="club-grid"></div><p class="caption">전력은 초기 선수 능력치를 바탕으로 한 평가이며 실제 리그 순위가 아닙니다.</p>';

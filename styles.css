@@ -52,3 +52,35 @@
 .card-portrait{
   --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 88%,transparent 100%);
 }
+
+/* FORZA ELEVEN database refresh — uniform white emblem stages and aligned cards. */
+.database-page .site-header{gap:clamp(16px,2.6vw,44px)}
+.database-page .forza-brand{position:relative;display:block;flex:none;width:184px;height:36px;overflow:hidden}
+.database-page .forza-brand img{position:absolute;max-width:none;width:300px;height:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.database-page .database-crest{background:transparent}
+.database-page .crest-contrast-low{filter:brightness(.84)}
+.database-page .crest-contrast-medium{filter:brightness(.69)}
+.database-page .crest-contrast-high{filter:brightness(.55)}
+.database-page .crest-placeholder{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--placeholder-size,104px);height:var(--placeholder-size,104px);max-width:100%;background:#fff;border:1px solid #e0e4e8;border-top:2px solid var(--placeholder-color,#17283d);color:#17283d;font-weight:800;font-size:clamp(10px,1.1vw,16px);text-align:center;padding:5px;overflow:hidden;overflow-wrap:anywhere}
+.database-page .mini-crest.crest-placeholder{font-size:9px}
+.database-page #club-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;border:0}
+.database-page .club-card{display:flex;flex-direction:column;border:1px solid var(--line);background:#fff;position:relative;min-width:0;transition:border-color .18s,box-shadow .18s}
+.database-page .club-card:hover,.database-page .club-card:focus-visible{background:#fff;border-color:var(--club-accent,#24354a);box-shadow:0 3px 12px #17283d0b}
+.database-page .crest-stage{height:158px;background:#fff;border-bottom:1px solid #edf0f2;padding:22px 14px 10px}
+.database-page .crest-stage img{width:112px;height:112px;object-fit:contain}
+.database-page .division-tag{background:#fff;border:0;padding:0;font-size:11px;left:12px;top:10px;color:#536071}
+.database-page .club-body{display:flex;flex-direction:column;flex:1;min-height:108px;padding:13px 14px 12px}
+.database-page .club-name{min-height:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.database-page .club-ko{font-size:12px;line-height:1.35;margin:3px 0 10px;overflow-wrap:anywhere}
+.database-page .club-bottom{margin-top:auto;align-items:flex-end;min-height:30px;gap:6px;font-size:11px}
+.database-page .club-bottom>span:first-child{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.database-page .club-power{display:flex;align-items:flex-end;gap:3px;white-space:nowrap;flex:none;line-height:1}
+.database-page .club-power small{font-size:10px;color:#536071;padding-bottom:1px}
+.database-page .club-power b{font-size:17px}
+.database-page #club-grid>.message{grid-column:1/-1}
+@media(max-width:1450px){.database-page #club-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1120px){.database-page #club-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:880px){.database-page #club-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.database-page .site-header{gap:12px}.database-page .forza-brand{width:160px}.database-page .forza-brand img{width:265px}}
+@media(max-width:760px){.database-page .site-header{gap:0}.database-page #club-grid{gap:8px}.database-page .crest-stage{height:132px}.database-page .crest-stage img{width:94px;height:94px}.database-page .crest-stage .crest-placeholder{width:88px;height:88px}.database-page .club-body{padding:11px;min-height:104px}}
+@media(max-width:620px){.database-page #club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.database-page .club-name{font-size:13px}.database-page .club-ko{font-size:11px}.database-page .club-power{flex-direction:column;align-items:flex-end;gap:2px}.database-page .club-power b{font-size:15px}.database-page .club-bottom{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.database-page .club-card,.database-page .crest-stage img{transition:none}.database-page .club-card:hover .crest-stage img{transform:none}}
