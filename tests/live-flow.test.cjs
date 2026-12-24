@@ -4,16 +4,16 @@ const source=fs.readFileSync(require("node:path").join(__dirname,"../game/game.j
 const flow=source.slice(source.indexOf("const popupDuration="),source.indexOf("function spatialNextMinute("));
 const halftime=source.slice(source.indexOf("function scheduleHalftime("),source.indexOf("function spatialLoop("));
 function harness(){
- let now=0,id=0,timers=new Map(),rendered=[],resume=[],label={textContent:""},node={dataset:{},style:{setProperty(){}}};
+ let now=0,id=0,timers=new Map(),rendered=[],resume=[],flashes=[],label={textContent:""},node={dataset:{},style:{setProperty(){}}};
  const session={speed:4,minute:45,paused:true,halftimeBreak:true,halftimeDeadline:5000};
  const ctx=vm.createContext({console,window:{performance:{now:()=>now}},state:{page:"live"},liveSession:session,
   KICKOFF_MS:1000,HALFTIME_MS:5000,el:{querySelector:s=>s.includes("count")?label:node},spatialPopupTimer:null,halftimeTimer:null,
   setTimeout(fn,delay){timers.set(++id,{fn,at:now+delay});return id;},clearTimeout(i){timers.delete(i);},
-  broadcastAlert:(e,visible)=>rendered.push({type:e?.type||"clear",at:now,score:visible?.home?.goals}),spatialVisible:()=>({home:{goals:session.score||0}}),
+  showPitchGoal:(s,e)=>flashes.push({minute:e.minute,at:now}),broadcastAlert:(e,visible)=>rendered.push({type:e?.type||"clear",at:now,score:visible?.home?.goals}),spatialVisible:()=>({home:{goals:session.score||0}}),
   renderLive:()=>{resume.push({at:now,paused:session.paused});if(session.firstKickoffDeadline)ctx.director.scheduleFirstKickoff(session);else if(session.secondKickoffDeadline)ctx.director.scheduleSecondKickoff(session);},spatialRefresh(){},broadcastPhaseScene(){}});
  vm.runInContext("const SPATIAL_MINUTE_MS=1500;\n"+flow+"\n"+halftime+"\n globalThis.director={spatialPopup,scheduleHalftime,scheduleFirstKickoff,scheduleSecondKickoff,beginSecondKickoff,popupDuration};",ctx);
  function advance(ms){const end=now+ms;while(true){const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;timers.delete(next[0]);next[1].fn();}now=end;}
- return {session,advance,rendered,resume,label,director:ctx.director};
+ return {session,advance,rendered,resume,flashes,label,director:ctx.director};
 }
 test("event cards remain readable at 4x, goals and red cards precede pending routine alerts",()=>{
  const {director,session,rendered,advance}=harness();
@@ -40,4 +40,13 @@ test("accelerated playback reserves time for an impending goal without hiding it
 
 test("first kickoff protects minute zero at every match speed",()=>{
  const {director,session,advance,resume,label}=harness();session.minute=0;session.halftimeBreak=false;session.halftimeDeadline=null;session.firstKickoffDeadline=1000;director.scheduleFirstKickoff(session);advance(999);assert.equal(session.paused,true);assert.equal(session.minute,0);assert.equal(resume.length,0);advance(1);assert.equal(session.firstKickoffDeadline,null);assert.equal(session.paused,false);assert.deepEqual(resume,[{at:1000,paused:false}]);
+});
+
+
+test("corner alert is readable without delaying a real goal flash",()=>{
+ const {director,session,rendered,flashes,advance}=harness();
+ director.spatialPopup(session,{type:"corner",minute:12});
+ assert.equal(rendered.at(-1).type,"corner");assert.equal(director.popupDuration("corner"),1700);
+ advance(500);director.spatialPopup(session,{type:"goal",minute:13});assert.deepEqual(flashes,[{minute:13,at:500}]);assert.equal(rendered.at(-1).type,"corner");
+ advance(1200);assert.equal(rendered.at(-1).type,"goal");
 });
