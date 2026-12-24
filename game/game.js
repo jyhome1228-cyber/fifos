@@ -659,8 +659,8 @@ function plannedCareerPanel(tab,s,t,plan){
 }
 function clubPanel(s,t,l,plan,preview=false){
  const book=clubChronicle(t,s),own=t.id===s.clubId;
- const history=t.history||{},stadium=t.stadium||{},coach=own&&coaches.byId(s.managerProfileId),photo=stadiumPhoto(t,"menu-club-photo",true),stars=starPlayers(t).map(p=>preview?'<div>'+framedPlayer(p,t)+'</div>':'<button type="button" class="hub-player" data-player="'+esc(p.id)+'" aria-label="'+esc((p.nameKo||p.name)+" 선수 상세 보기")+'">'+framedPlayer(p,t)+'</button>').join("");
- return (preview?"":'<div class="five-banner"><div><small>'+esc(l.nameKo)+' · '+s.season+'</small><h2>'+esc(t.nameKo)+'</h2></div><div class="five-tools"><button data-tab="schedule">경기 일정</button><button data-tab="lineup">전술 관리</button></div></div>')+'<div class="menu-club-grid"><section class="dash-card menu-club-profile"><div class="menu-club-name">'+logo(t,"menu-club-crest")+'<div><h2>'+esc(t.nameKo)+'</h2><p>'+esc(t.name||"")+'</p><span>'+esc(t.city||"도시 미정")+' · '+esc(t.foundedYear||"미정")+'년 창단</span></div>'+(coach?coachAvatar(coach.id,"coach-avatar menu-coach"):"")+'</div><dl class="hub-facts"><div><dt>'+(own?'감독':'연고지')+'</dt><dd>'+esc(own?s.manager:t.city)+'</dd></div><div><dt>등록 선수</dt><dd>'+t.players.length+'명</dd></div><div><dt>포메이션</dt><dd>'+esc(plan.formation)+'</dd></div><div><dt>홈 경기장</dt><dd>'+esc(stadium.nameKo||stadium.name||"미정")+'</dd></div></dl>'+book.season+(preview?"":'<button class="button secondary" type="button" data-tab="squad">선수단 보기</button>')+'</section><section class="dash-card menu-club-venue"><h2>홈 경기장</h2>'+(photo?'<div class="menu-venue-photo">'+photo+'</div>':"")+'<div class="menu-venue-caption"><strong>'+esc(stadium.nameKo||stadium.name||"미정")+'</strong><span>'+(Number.isFinite(stadium.capacity)?num(stadium.capacity)+"석":"수용 인원 미정")+'</span></div></section><section class="dash-card menu-club-history"><h2>구단 역사</h2>'+book.history+'</section><section class="dash-card"><h2>대표 선수</h2><div class="hub-star-grid">'+stars+'</div><h2>라이벌 구단</h2>'+clubRivals(t)+'</section></div>'+(preview?'<details><summary>등록 선수 '+t.players.length+'명</summary><div class="cb-roster">'+t.players.map(p=>'<span>'+esc(p.position)+' · '+esc(p.nameKo||p.name)+' · '+esc(p.overall)+'</span>').join("")+'</div></details>':'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog>');
+ const history=t.history||{},stadium=t.stadium||{},coach=own&&coaches.byId(s.managerProfileId),photo=stadiumPhoto(t,"menu-club-photo",true),stars=starPlayers(t).map(p=>'<button type="button" class="hub-player" data-player="'+esc(p.id)+'" aria-label="'+esc((p.nameKo||p.name)+" 선수 상세 보기")+'">'+framedPlayer(p,t)+'</button>').join("");
+ return (preview?"":'<div class="five-banner"><div><small>'+esc(l.nameKo)+' · '+s.season+'</small><h2>'+esc(t.nameKo)+'</h2></div><div class="five-tools"><button data-tab="schedule">경기 일정</button><button data-tab="lineup">전술 관리</button></div></div>')+'<div class="menu-club-grid"><section class="dash-card menu-club-profile"><div class="menu-club-name">'+logo(t,"menu-club-crest")+'<div><h2>'+esc(t.nameKo)+'</h2><p>'+esc(t.name||"")+'</p><span>'+esc(t.city||"도시 미정")+' · '+esc(t.foundedYear||"미정")+'년 창단</span></div>'+(coach?coachAvatar(coach.id,"coach-avatar menu-coach"):"")+'</div><dl class="hub-facts"><div><dt>'+(own?'감독':'연고지')+'</dt><dd>'+esc(own?s.manager:t.city)+'</dd></div><div><dt>등록 선수</dt><dd>'+t.players.length+'명</dd></div><div><dt>포메이션</dt><dd>'+esc(plan.formation)+'</dd></div><div><dt>홈 경기장</dt><dd>'+esc(stadium.nameKo||stadium.name||"미정")+'</dd></div></dl>'+book.season+(preview?"":'<button class="button secondary" type="button" data-tab="squad">선수단 보기</button>')+'</section><section class="dash-card menu-club-venue"><h2>홈 경기장</h2>'+(photo?'<div class="menu-venue-photo">'+photo+'</div>':"")+'<div class="menu-venue-caption"><strong>'+esc(stadium.nameKo||stadium.name||"미정")+'</strong><span>'+(Number.isFinite(stadium.capacity)?num(stadium.capacity)+"석":"수용 인원 미정")+'</span></div></section><section class="dash-card menu-club-history"><h2>구단 역사</h2>'+book.history+'</section><section class="dash-card"><h2>대표 선수</h2><div class="hub-star-grid">'+stars+'</div><h2>라이벌 구단</h2>'+clubRivals(t)+'</section></div>'+(preview?'<details><summary>등록 선수 '+t.players.length+'명</summary><div class="cb-roster">'+t.players.map(p=>'<button type="button" data-player="'+esc(p.id)+'">'+esc(p.position)+' · '+esc(p.nameKo||p.name)+' · '+esc(p.overall)+'</button>').join("")+'</div></details>':'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog>');
 }
 const SQUAD_FILTERS=[["all","전체"],["GK","골키퍼"],["DEF","수비수"],["MID","미드필더"],["ATT","공격수"]];
 const PLAYER_STATS={pace:"스피드",shooting:"슈팅",passing:"패스",dribbling:"드리블",defending:"수비",physical:"피지컬",diving:"다이빙",handling:"볼 처리",kicking:"킥",reflexes:"반사 신경",positioning:"위치 선정",stamina:"지구력",leadership:"리더십"};
@@ -686,7 +686,7 @@ function squadPanel(s,l,t,plan){
  const sections=groups.map(([name,list])=>[name,list.filter(p=>filter==="all"||ratings.group(p.position)===filter)]).filter(([,list])=>list.length).map(([name,list])=>'<section class="squad-group"><div class="squad-group-heading"><h3>'+name+'</h3><span>'+list.length+'명</span><span class="unit-rating">평균 OVR <b>'+(list.reduce((a,p)=>a+p.overall,0)/list.length).toFixed(1)+'</b></span></div><div class="squad-grid">'+list.map(p=>squadCard(s,p,t)).join("")+'</div></section>').join("");
  return '<section class="squad-workspace" '+clubTint(t)+'><header class="squad-header"><div class="squad-heading">'+logo(t,"squad-header-crest")+'<div><span>'+esc(t.nameKo)+' · '+esc(s.season)+'</span><h2>등록 명단</h2></div></div><div class="squad-header-stats"><div><span>등록 선수</span><strong>'+players.length+'<small>명</small></strong></div><div><span>출전 불가</span><strong class="'+(unavailable?"squad-unavailable":"")+'">'+unavailable+'<small>명</small></strong></div><button class="button secondary" type="button" data-tab="lineup">전술 관리</button></div></header><div class="squad-toolbar"><div class="squad-filters" role="group" aria-label="포지션 필터">'+filters+'</div><span class="squad-count" aria-live="polite">'+visible.length+'명 표시</span></div>'+(sections||'<div class="squad-empty">해당 포지션에 등록된 선수가 없습니다.</div>')+'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></section>';
 }
-function squadDetail(s,l,t,p,plan){
+function squadDetail(s,l,t,p,plan,reading=false){
  const f=Math.round(fitness.value(s.fitness,p.id)),blocked=discipline.blocked(s.discipline,p.id),group=ratings.group(p.position),ownFixtures=s.fixtures.filter(x=>x.home===t.id||x.away===t.id),summary=seasonStats.summarize({...s,fixtures:ownFixtures},l),record=summary.players.find(x=>x.id===p.id&&x.teamId===t.id),partial=summary.rated<summary.played;
  const statKeys=[...(p.position==="GK"?["diving","handling","kicking","reflexes","positioning"]:["pace","shooting","passing","dribbling","defending","physical"]),"stamina","leadership"];
  const best=statKeys.filter(k=>Number.isFinite(p.stats?.[k])).sort((a,b)=>p.stats[b]-p.stats[a]).slice(0,2);
@@ -695,15 +695,22 @@ function squadDetail(s,l,t,p,plan){
  const metric=(key)=>record?num(record[key]??0):partial?"—":"0";
  const status=discipline.label(s.discipline,p.id),available=blocked?"출전 불가":"출전 가능",profiles=window.FORZAPlayerProfiles,profileFacts=profiles.facts(p,profiles.profileDate(s,l));
  const profileNote=profiles.profileNote(p),seasonNote=partial?"이전 버전의 경기 기록이 일부 없어 확인 가능한 기록만 표시합니다.":!summary.rated?"시즌 첫 경기 전":"";
- const profile='<aside class="profile-rail"><div class="profile-identity"><div class="profile-club">'+logo(t,"profile-club-crest")+'<span>'+esc(t.nameKo)+'</span></div><h2 id="squad-player-name">'+esc(p.nameKo||p.name)+'</h2><p class="profile-roman">'+esc(p.name||"")+'</p><div class="profile-tags"><span class="pos-'+group.toLowerCase()+'">'+esc(p.position)+'</span><span class="profile-squad-role">'+squadStatus(p,plan)+'</span>'+(p.shirtNumber!=null?'<span class="profile-shirt-number">No. '+esc(p.shirtNumber)+'</span>':'')+'</div></div><div class="profile-card-stage">'+framedPlayer(p,t)+'</div><div class="profile-facts">'+profileFacts.map(([label,value])=>cell(label,value)).join("")+'</div>'+(profileNote?'<p class="profile-era-note">'+esc(profileNote)+'</p>':"")+'<button class="button primary profile-upgrade" type="button" data-upgrade-go="'+esc(p.id)+'">선수 강화</button></aside>';
+ const profile='<aside class="profile-rail"><div class="profile-identity"><div class="profile-club">'+logo(t,"profile-club-crest")+'<span>'+esc(t.nameKo)+'</span></div><h2 id="squad-player-name">'+esc(p.nameKo||p.name)+'</h2><p class="profile-roman">'+esc(p.name||"")+'</p><div class="profile-tags"><span class="pos-'+group.toLowerCase()+'">'+esc(p.position)+'</span><span class="profile-squad-role">'+squadStatus(p,plan)+'</span>'+(p.shirtNumber!=null?'<span class="profile-shirt-number">No. '+esc(p.shirtNumber)+'</span>':'')+'</div></div><div class="profile-card-stage">'+framedPlayer(p,t)+'</div><div class="profile-facts">'+profileFacts.map(([label,value])=>cell(label,value)).join("")+'</div>'+(profileNote?'<p class="profile-era-note">'+esc(profileNote)+'</p>':"")+(reading?'':'<button class="button primary profile-upgrade" type="button" data-upgrade-go="'+esc(p.id)+'">선수 강화</button>')+'</aside>';
  const highlights=best.length?'<div class="profile-best"><span>주요 능력</span>'+best.map(k=>'<span>'+esc(PLAYER_STATS[k])+' <b>'+p.stats[k]+'</b></span>').join("")+'</div>':"";
  const abilities='<section class="profile-abilities" aria-labelledby="profile-ability-heading"><div class="profile-section-heading"><h3 id="profile-ability-heading">능력치</h3><div class="profile-overall"><span>종합 능력치</span><strong>'+esc(p.overall??"—")+'</strong></div></div>'+highlights+'<div class="profile-stat-list">'+statKeys.map(statRow).join("")+'</div></section>';
  const condition='<section class="profile-condition" aria-labelledby="profile-state-heading"><h3 id="profile-state-heading">선수 상태</h3><div class="profile-condition-grid"><div class="profile-condition-fitness"><div class="profile-condition-top"><span>체력 <strong class="profile-fitness-label">'+esc(fitness.label(f))+'</strong></span><strong>'+f+'<small> / 100</small></strong></div><div class="squad-detail-fitness '+squadLevel(f)+'" role="meter" aria-label="체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+f+'"><i style="width:'+f+'%"></i></div></div><div class="profile-availability '+(blocked?"is-blocked":"is-available")+'"><span>출전 상태</span><strong><i aria-hidden="true"></i>'+available+'</strong>'+(status!==available&&status!=="출전 가능"?'<small>'+esc(status)+'</small>':"")+'</div></div></section>';
  const season='<section class="profile-season" aria-labelledby="profile-season-heading"><div class="profile-section-heading"><h3 id="profile-season-heading">'+esc(s.season)+' 시즌 기록</h3><span class="profile-season-status">'+summary.rated+' / '+summary.played+' 경기 집계</span></div><div class="profile-season-grid">'+cell("출전",metric("appearances"))+cell("출전 시간",record?num(record.minutes)+"분":partial?"—":"0분")+cell(p.position==="GK"?"선방":"득점",metric(p.position==="GK"?"saves":"goals"))+cell(p.position==="GK"?"무실점":"도움",metric(p.position==="GK"?"cleanSheets":"assists"))+cell("평균 평점",record&&Number.isFinite(record.rating)?record.rating.toFixed(2):"—")+cell("MOM",metric("mom"))+'</div>'+(seasonNote?'<p class="profile-season-note">'+esc(seasonNote)+'</p>':"")+'</section>';
- return '<div class="squad-detail-frame squad-player-profile" '+clubTint(t)+'><header class="squad-detail-top profile-top"><span>선수 상세정보</span><button type="button" class="squad-close" data-action="close-player" aria-label="선수 상세정보 닫기" autofocus>×</button></header><div class="profile-layout">'+profile+'<div class="profile-data">'+abilities+condition+season+'</div></div></div>';
+ return '<div class="squad-detail-frame squad-player-profile" '+clubTint(t)+'><header class="squad-detail-top profile-top"><span>선수 상세정보</span><button type="button" class="squad-close" data-action="close-player" aria-label="선수 상세정보 닫기" autofocus>×</button></header><div class="profile-layout">'+profile+'<div class="profile-data">'+abilities+(t.id===s.clubId?condition:"")+season+'</div></div></div>';
 }
 
-function openSquadPlayer(id){
+function openSquadPlayer(id,book){
+ if(book&&state.page==="dashboard"&&state.tab==="standings"){
+  const s=state.career,l=careerLeague(s),t=l.teams.find(x=>x.id===book.dataset.club),p=t?.players.find(x=>x.id===id);
+  const dialog=book.querySelector("#squad-player-dialog");if(!p||!dialog)return;
+  const plan=t.id===s.clubId?savedLineup(s,t):lineup.defaultPlan(t);
+  dialog.innerHTML=squadDetail(s,l,t,p,plan,true);
+  dialog.showModal();dialog.scrollTop=0;return;
+ }
  if(state.page!=="dashboard"||!["overview","squad","lineup","club","training"].includes(state.tab))return;
  const s=state.career,l=careerLeague(s),t=l?.teams.find(x=>x.id===s.clubId),p=t?.players.find(x=>x.id===id),dialog=document.getElementById("squad-player-dialog");if(!p||!dialog)return;
  let plan;try{plan=state.tab==="lineup"?editorPlan(s,t):savedLineup(s,t)}catch{plan=lineup.defaultPlan(t)}
@@ -1107,7 +1114,7 @@ el.addEventListener("lostpointercapture",e=>finishCarouselDrag(e,true));
 el.addEventListener("pointerleave",e=>{if(coachSwipe?.id===e.pointerId&&!coachSwipe.dragging)resetCarouselDrag();});
 el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&state.tab==="standings")return openClubBook(book);const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.action==="replay-close"){closeReplay();return;}if(b.dataset.action==="replay-again"){runReplay();return;}if(b.dataset.replayIndex!==undefined){openReplay(Number(b.dataset.replayRound),Number(b.dataset.replayIndex));return;}if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleUpgradeAction(b))return;if(handlePackAction(b))return;state.error="";
  if(b.dataset.action==="close-player"){document.getElementById("squad-player-dialog")?.close();return;}
- if(b.dataset.player){return openSquadPlayer(b.dataset.player);}
+ if(b.dataset.player){return openSquadPlayer(b.dataset.player,state.tab==="standings"?b.closest(".cb-dialog"):null);}
  if(b.dataset.squadFilter&&state.page==="dashboard"&&state.tab==="squad"){const k=b.dataset.squadFilter;if(SQUAD_FILTERS.some(([v])=>v===k)){state.squadFilter=k;render();el.querySelector?.('[data-squad-filter="'+k+'"]')?.focus?.({preventScroll:true});}return;}
  if(b.dataset.coachMove){const move=Number(b.dataset.coachMove);if(move===1||move===-1)selectCoachAt(coachIndex()+move);return;}
  if(b.dataset.coach){const index=coaches.profiles.findIndex(p=>p.id===b.dataset.coach);if(index>=0)selectCoachAt(index,true);return;}
@@ -1188,8 +1195,228 @@ const derbyArchive=new Map();
 function registerDerbies(raw){
  for(const league of raw)for(const d of league.rivalries||[])derbyArchive.set(d.id,d);
 }
+// Fictional local milestones, keyed by stable club ID.
+const localEvents={"FRA2-A": [1950, "하역반 교대 시간에 맞춰 훈련을 두 차례 편성"],
+"FRA2-B": [1967, "종탑과 성벽을 잇는 홈 행진 시작"],
+"FRA2-C": [1984, "수로 관리인들이 잔디 배수로 정비"],
+"FRA2-D": [1957, "다리 양편 주민을 위한 정기전 창설"],
+"FRA2-E": [1974, "포도 수확기 자선 경기 개최"],
+"FRA2-F": [1991, "언덕 위 자연 관람석 정비"],
+"FRA2-G": [1964, "공장 정비공들이 연습장 조명 설치"],
+"FRA2-H": [1981, "강변 정원에 팬 기념수 식재"],
+"FRA2-I": [1954, "돛 제작소가 주황색 응원막 기증"],
+"FRA2-J": [1971, "갈대 습지 보전 경기 개최"],
+"FRA2-K": [1988, "화산석으로 구단 기념벽 축조"],
+"FRA2-L": [1961, "철교 기술자들이 보조 관중석 설계"],
+"FRA2-M": [1978, "유리 장인들이 회관 채광창 제작"],
+"FRA2-N": [1951, "백악 언덕에 크로스컨트리 훈련장 조성"],
+"FRA2-O": [1968, "론강 아치교 도보 응원단 출범"],
+"FRA2-P": [1985, "선착장에서 원정 환영식 개최"],
+"FRA2-Q": [1958, "망루까지 오르는 여름 합숙 도입"],
+"FRA2-R": [1975, "산악 마을 순회 코칭 시작"],
+"GER1-A": [1978, "이자르강 공방과 대학팀의 동계 교류전 개최"],
+"GER1-B": [1951, "항만 크레인 기사들이 야간 응원단 결성"],
+"GER1-C": [1969, "성벽 아래 강변 훈련장 개방"],
+"GER1-D": [1985, "제강소 장인들이 우승 기념 왕관 제작"],
+"GER1-E": [1958, "쌍탑 광장에서 회원 총회 개최"],
+"GER1-F": [1975, "강변 조정 클럽과 합동 체력 훈련 시작"],
+"GER1-G": [1992, "기계공들이 도시문 모양 선수 입구 제작"],
+"GER1-H": [1965, "등대 관리인 가족 초청전 개최"],
+"GER1-I": [1982, "교량 개통 기념 시민 대회 유치"],
+"GER1-J": [1955, "인쇄공들이 보리수 문양 연감 창간"],
+"GER1-K": [1972, "호숫가에서 여름 골키퍼 캠프 개최"],
+"GER1-L": [1989, "숲길 지구력 훈련반 개설"],
+"GER1-M": [1962, "갱도 입구에 광부 선수 기념판 설치"],
+"GER1-N": [1979, "두 강 사이 학교 대항전 창설"],
+"GER1-O": [1952, "성벽 복원 자선 경기 개최"],
+"GER1-P": [1969, "산악 구조대와 선수 응급처치 강습 시작"],
+"GER1-Q": [1986, "광부 등불을 드는 개막 행렬 시작"],
+"GER1-R": [1959, "범선 동호회와 해풍 적응 훈련 도입"],
+"ENG1-A": [1962, "금속공들이 만든 황동 시즌권 발행"],
+"ENG1-B": [1979, "부두 선원 가족을 위한 토요 관람석 개방"],
+"ENG1-C": [1952, "항구 언덕에 원정 팬 숙소 마련"],
+"ENG1-D": [1969, "방직소별 응원단을 단일 서포터회로 통합"],
+"ENG1-E": [1986, "농산물 시장 광장에서 공개 선수 선발전 개최"],
+"ENG1-F": [1959, "구역별 학교 대표팀 초청전 창설"],
+"ENG1-G": [1976, "공장 야간 근무자를 위한 저녁 경기 도입"],
+"ENG1-H": [1993, "강변 다리에서 출발하는 홈 응원 행진 시작"],
+"ENG1-I": [1966, "제강소에서 기증한 철골로 지붕 보강"],
+"ENG1-J": [1983, "숲길 달리기를 동계 훈련에 도입"],
+"ENG1-K": [1956, "해양학교와 해변 체력 캠프 개최"],
+"ENG1-L": [1973, "해안 산책로에 경기 안내소 개설"],
+"ENG1-M": [1990, "조선소 견습공 대상 축구학교 운영"],
+"ENG1-N": [1963, "철도 정비창에서 원정 응원 열차 편성"],
+"ENG1-O": [1980, "대학 동아리와 전술 연구회 발족"],
+"ENG1-P": [1953, "군항 가족을 위한 친선 경기 개최"],
+"ENG1-Q": [1970, "동네 공원마다 순회 축구 교실 개설"],
+"ENG1-R": [1987, "자전거 공방 후원으로 원정 자전거단 창설"],
+"ENG1-S": [1960, "지역 상인들이 수익금을 모아 선수 재활실 마련"],
+"ENG1-T": [1977, "어시장 개장에 맞춘 새벽 훈련반 운영"],
+"ITA2-A": [1954, "도라강 기술학교에 실습형 축구부 개설"],
+"ITA2-B": [1971, "제철공들이 강변 훈련장 울타리 설치"],
+"ITA2-C": [1988, "왕립공원 인근에서 어린이 축구제 개최"],
+"ITA2-D": [1961, "호수 범선 조합과 여름 캠프 운영"],
+"ITA2-E": [1978, "현악기 장인들이 홈 개막 연주회 개최"],
+"ITA2-F": [1951, "공장 기사들이 금빛 명예 방패 제작"],
+"ITA2-G": [1968, "네 잎 클로버 어린이 회원단 창설"],
+"ITA2-H": [1985, "성문 앞에 푸른 별 응원 광장 개설"],
+"ITA2-I": [1958, "회랑에 역대 주장 사진 전시"],
+"ITA2-J": [1975, "언덕길 구단 기념 기둥 설치"],
+"ITA2-K": [1992, "항구 맞바람에 대비한 크로스 훈련 도입"],
+"ITA2-L": [1965, "선박 정비소가 이동식 훈련 장비 제작"],
+"ITA2-M": [1982, "등대 옆 해변에서 골키퍼 교실 개최"],
+"ITA2-N": [1955, "언덕 응원석에 그리핀 벽화 제작"],
+"ITA2-O": [1972, "강철 노동자 가족 리그 출범"],
+"ITA2-P": [1989, "돛 천으로 파란 응원막 제작"],
+"ITA2-Q": [1962, "밀 수확 후 마을 순회전 개최"],
+"ITA2-R": [1979, "산림 감시대와 겨울 달리기 코스 정비"],
+"ITA2-S": [1952, "화산 마을을 위한 모금전 개최"],
+"ITA2-T": [1969, "해협 양편을 잇는 별빛 친선전 개최"],
+"FRA1-A": [1990, "센강 인쇄소가 첫 전술 해설지 발행"],
+"FRA1-B": [1963, "범선 조합과 항구 소년 대회 개최"],
+"FRA1-C": [1980, "두 강변 방직공 팀의 통합 축제 개최"],
+"FRA1-D": [1953, "종탑 광장에 직조 응원기 전시"],
+"FRA1-E": [1970, "지붕 장인들이 홈 관중석 차양 설치"],
+"FRA1-F": [1987, "벽돌공 조합이 구단 회관 건립"],
+"FRA1-G": [1960, "라인강 양안 청소년 교류전 출범"],
+"FRA1-H": [1977, "해안 곶에 선수 휴양소 개설"],
+"FRA1-I": [1950, "산악 성채 계단 훈련 도입"],
+"FRA1-J": [1967, "강 굽이 선착장에 팬 전용 배편 개설"],
+"FRA1-K": [1984, "브르타뉴어 응원가 경연 개최"],
+"FRA1-L": [1957, "대장장이들이 직접 만든 컵 트로피 기증"],
+"FRA1-M": [1974, "정원 축제에 어린이 미니 구장 개설"],
+"FRA1-N": [1991, "저장고 아치를 활용한 팬 전시실 개관"],
+"FRA1-O": [1964, "어부 가족 초청 해변 경기 개최"],
+"FRA1-P": [1981, "광산 철탑 아래 야간 훈련장 개설"],
+"FRA1-Q": [1954, "강변 은공예가들이 기념 메달 제작"],
+"FRA1-R": [1971, "바위 해안 원정길 사진전 개최"],
+"ITA1-A": [1974, "운하 수상택시로 팬 원정단 운송"],
+"ITA1-B": [1991, "기계 공방이 첫 회전식 출입문 제작"],
+"ITA1-C": [1964, "강변 광장에 독수리 응원기 게양"],
+"ITA1-D": [1981, "성벽 아래 늑대 응원단 결성"],
+"ITA1-E": [1954, "다리 건너 상인들과 장학 경기 개최"],
+"ITA1-F": [1971, "화산 기슭 마을 순회전 개최"],
+"ITA1-G": [1988, "돌다리에 백합 문양 구단기 게양"],
+"ITA1-H": [1961, "등대 부두에서 선원 가족 축제 개최"],
+"ITA1-I": [1978, "회랑에 축구 전문 작은 도서관 개설"],
+"ITA1-J": [1951, "성벽 광장에서 수비수 공개 훈련 개최"],
+"ITA1-K": [1968, "강변 둔치에 미니 구장 조성"],
+"ITA1-L": [1985, "석호의 섬들을 잇는 소년 대회 개최"],
+"ITA1-M": [1958, "수로변 궁정 광장에 구단 자료 전시"],
+"ITA1-N": [1975, "동문 항만에 단체 응원선 취항"],
+"ITA1-O": [1992, "감귤 농가 후원 원정 장학금 조성"],
+"ITA1-P": [1965, "해안 탑까지 이어지는 모래 훈련 도입"],
+"ITA1-Q": [1982, "평야 농촌 학교에 이동식 골대 보급"],
+"ITA1-R": [1955, "석공들이 빛 반사 표지석 제작"],
+"ITA1-S": [1972, "강둑에 시민 관람 테라스 조성"],
+"ITA1-T": [1989, "절벽길을 잇는 원정 팬 셔틀 도입"],
+"ENG4-A": [1966, "온천수 재활 프로그램 도입"],
+"ENG4-B": [1983, "곡물 창고를 실내 훈련장으로 개조"],
+"ENG4-C": [1956, "개울가 삼나무 쉼터 조성"],
+"ENG4-D": [1973, "귀소비둘기로 원정 결과를 전한 기록 전시"],
+"ENG4-E": [1990, "바닷바람을 막는 석벽 관람석 완공"],
+"ENG4-F": [1963, "강변 산책길에 구단 표지석 설치"],
+"ENG4-G": [1980, "종탑 타종과 함께 홈 개막 행사 시작"],
+"ENG4-H": [1953, "목공 조합이 언덕 관람대 제작"],
+"ENG4-I": [1970, "지역 작가들이 경기 수필집 발간"],
+"ENG4-J": [1987, "홈 응원단의 언덕 숲 가꾸기 시작"],
+"ENG4-K": [1960, "항만 성벽 아래 첫 팬 광장 조성"],
+"ENG4-L": [1977, "호수 유람선을 이용한 단체 응원 시작"],
+"ENG4-M": [1950, "방직공장 자녀를 위한 강변 축구 교실 개설"],
+"ENG4-N": [1967, "교량 개통을 기념한 양안 친선전 개최"],
+"ENG4-O": [1985, "기계공들이 참나무 소재 선수 벤치 제작"],
+"ENG4-P": [1957, "계곡 오솔길을 동계 훈련 코스로 정비"],
+"ENG4-Q": [1974, "습지 보호 기금 마련 친선전 개최"],
+"ENG4-R": [1991, "정원사들이 선수 입장로에 장미 아치 조성"],
+"GER2-A": [1950, "조선소 폐목재로 첫 응원단 단상 제작"],
+"GER2-B": [1967, "성문 부두에 선수단 환영 깃발 설치"],
+"GER2-C": [1984, "성탑 시계 수리공들이 경기 시계 제작"],
+"GER2-D": [1957, "소금길을 따라가는 동계 훈련 도입"],
+"GER2-E": [1974, "공장 아치 아래 실내 패스 훈련장 개설"],
+"GER2-F": [1991, "지역 목공소가 성문형 매표소 제작"],
+"GER2-G": [1964, "강변 도서관에 구단 기록실 개관"],
+"GER2-H": [1981, "철도 노조 후원 원정 열차 운행"],
+"GER2-I": [1954, "직조공들이 숲 문양 목도리 제작"],
+"GER2-J": [1971, "운하를 따라 별빛 응원 행진 시작"],
+"GER2-K": [1988, "대장간 조합이 철제 골대 기증"],
+"GER2-L": [1961, "망루 아래 강변 응원석 조성"],
+"GER2-M": [1978, "온천 시설과 부상 선수 회복반 운영"],
+"GER2-N": [1951, "포도밭 언덕에서 유소년 합숙 시작"],
+"GER2-O": [1968, "인쇄공들이 첫 회원 명부 제작"],
+"GER2-P": [1985, "돌다리 양안 유소년 정기전 창설"],
+"GER2-Q": [1958, "기계공들이 수동 전광판 설치"],
+"GER2-R": [1975, "전나무 숲에 산악 훈련소 개설"],
+"ESP1-A": [1978, "강변 학교 교사들이 경기 읽기 교재 발간"],
+"ESP1-B": [1951, "대장간 견습생의 고원 리그 창설"],
+"ESP1-C": [1968, "해안 소년단 별 모양 배지 도입"],
+"ESP1-D": [1985, "성벽 아래 강변 관중석 증축"],
+"ESP1-E": [1958, "오렌지 농가 후원 탑 광장 축제 개최"],
+"ESP1-F": [1975, "개화기 강변 초청전 시작"],
+"ESP1-G": [1992, "도공들이 교량 문양 타일 벽화 제작"],
+"ESP1-H": [1965, "석공과 철공이 합동으로 선수 터널 건설"],
+"ESP1-I": [1982, "해안 언덕에 별빛 야간 구장 조성"],
+"ESP1-J": [1955, "어선 선주들이 안개 경보 장치 기증"],
+"ESP1-K": [1972, "대서양 등대길 팬 행진 시작"],
+"ESP1-L": [1989, "에브로강 양안 청소년 교류전 개최"],
+"ESP1-M": [1962, "해변 꽃 축제에 선수단 참여"],
+"ESP1-N": [1979, "요새 광장에서 수비 전술 강습 개최"],
+"ESP1-O": [1952, "강둑 돌계단에 회원 이름 각인"],
+"ESP1-P": [1969, "황소 문양 깃발을 든 성벽 행진 출범"],
+"ESP1-Q": [1986, "대서양 섬마을 합동 캠프 개최"],
+"ESP1-R": [1959, "석류 농가와 유소년 급식 협약 체결"],
+"ESP1-S": [1976, "붉은 탑에서 출발하는 응원 행렬 시작"],
+"ESP1-T": [1993, "산악 마을에 겨울 훈련 장비 보급"],
+"ENG3-A": [1970, "주조소가 만든 망치 모양 주장패 수여"],
+"ENG3-B": [1987, "황야를 가로지르는 응원 도보 행사 시작"],
+"ENG3-C": [1960, "성문 앞 광장에서 시즌 출정식 개최"],
+"ENG3-D": [1977, "폐기관차 바퀴를 홈 관중석 입구에 설치"],
+"ENG3-E": [1950, "느릅나무 아래 첫 시즌권 창구 개설"],
+"ENG3-F": [1967, "시장 인쇄공들이 주말 경기 소식지 창간"],
+"ENG3-G": [1984, "귀항 어선을 맞아 부두 친선전 개최"],
+"ENG3-H": [1957, "방적공들이 직접 짠 첫 대형 응원기 공개"],
+"ENG3-I": [1974, "해안 아치를 잇는 유소년 달리기 대회 개최"],
+"ENG3-J": [1991, "폐광 수레를 개조한 이동 매표소 운영"],
+"ENG3-K": [1965, "직조공 가족을 위한 언덕 관람석 조성"],
+"ENG3-L": [1981, "수확철 마을 대항전 결승 유치"],
+"ENG3-M": [1954, "증기선 선원과 수변 자선 경기 개최"],
+"ENG3-N": [1971, "국경 양쪽 마을을 잇는 원정단 결성"],
+"ENG3-O": [1988, "면직공 조합이 첫 원정 유니폼 제작"],
+"ENG3-P": [1961, "수문 관리소에 팬클럽 회관 개설"],
+"ENG3-Q": [1978, "채석공들이 관중석 돌계단 축조"],
+"ENG3-R": [1951, "강 굽이에 까마귀 깃발을 단 응원대 설치"],
+"ESP2-A": [1954, "기계공들이 참나무 선수 벤치 제작"],
+"ESP2-B": [1971, "야간 학교와 축구 도서관 개설"],
+"ESP2-C": [1988, "파도 피해를 입은 성벽 복구 모금전 개최"],
+"ESP2-D": [1961, "직조공들이 방패 문양 깃발 제작"],
+"ESP2-E": [1978, "도공과 석공의 합동 기념벽 완공"],
+"ESP2-F": [1951, "야자수 길에 어린이 팬 구역 마련"],
+"ESP2-G": [1968, "농업 학교와 강변 잔디 실습장 운영"],
+"ESP2-H": [1985, "염전 노동자 가족 초청전 개최"],
+"ESP2-I": [1958, "등대 관리소까지 달리는 체력 시험 도입"],
+"ESP2-J": [1975, "하얀 회랑에 구단 정원 조성"],
+"ESP2-K": [1992, "만을 가로지르는 응원 범선단 결성"],
+"ESP2-L": [1965, "광산 마을과 강변 학교의 정기전 개최"],
+"ESP2-M": [1982, "철강 노동자와 선원들의 자선 경기 개최"],
+"ESP2-N": [1955, "암벽 등반가와 하체 강화 훈련 도입"],
+"ESP2-O": [1972, "돛 제작소에서 관중석 차양 기증"],
+"ESP2-P": [1989, "북문 강변에 원정단 집결지 마련"],
+"ESP2-Q": [1962, "돌사자상 앞에서 주장 완장 전달식 시작"],
+"ESP2-R": [1979, "석조 회랑에 축구 연감 보관소 개설"],
+"ESP2-S": [1952, "포도 수확철 계곡 마을 순회전 시작"],
+"ESP2-T": [1969, "대장간 장인들이 계곡 구장 난간 설치"],
+"ESP2-U": [1986, "화산 정상 일출 산행을 시즌 개막 행사로 채택"],
+"ESP2-V": [1959, "풍차 마을 어린이 대회 출범"]};
 function clubChronicle(t,s){
  const items=[...(t.history?.timeline||[])];
+ const local=localEvents[t.id];
+ if(local){
+  items.push({year:local[0],event:local[1]});
+  const motif=t.crestPlan?.motifKo;
+  if(motif){
+   const year=t.foundedYear+Math.min(25,Math.max(4,(t.stadium?.openedYear||t.foundedYear+10)-t.foundedYear+2));
+   items.push({year,event:"구단 상징 채택",detail:"회원들이 선정한 문양은 ‘"+motif+"’. 이후 구단기와 선수단 배지에 함께 사용했다."});
+  }
+ }
  if(!items.length&&t.foundedYear)items.push({year:t.foundedYear,event:t.nameKo+" 창단"});
  if(t.id.startsWith("ENG2-"))for(const line of clubStories[t.id.slice(-1).charCodeAt(0)-65]?.split("|")||[])items.push({year:+line.slice(0,4),event:line.slice(5)});
  for(const ref of t.rivalries||[]){
@@ -1211,9 +1438,10 @@ function clubChronicle(t,s){
 }
 function openClubBook(id){
  const s=state.career,l=careerLeague(s),t=l.teams.find(x=>x.id===id);if(!t)return;
- const dialog=document.createElement("dialog");dialog.className="cb-dialog";dialog.setAttribute("aria-label",t.nameKo+" 구단 정보");
+ const dialog=document.createElement("dialog");dialog.className="cb-dialog";dialog.dataset.club=id;dialog.setAttribute("aria-label",t.nameKo+" 구단 정보");
  const own=id===s.clubId,plan=own?savedLineup(s,t):{formation:t.formation||"—"};
  dialog.innerHTML='<form method="dialog"><strong>'+esc(l.nameKo)+' · '+(own?"내 구단":"구단 정보")+'</strong><button autofocus>닫기 ×</button></form>'+clubPanel(s,t,l,plan,true);
+ dialog.insertAdjacentHTML("beforeend",'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog>');
  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
  el.appendChild(dialog);dialog.showModal();
 }

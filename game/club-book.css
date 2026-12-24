@@ -32,3 +32,6 @@
 .cb-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;padding-top:15px}
 .cb-roster span{padding:9px;background:#f1f5f8;font-size:13px}
 @media(max-width:650px){.menu-club-profile .hub-facts{grid-template-columns:1fr}.cb-dialog .dash-card{padding:12px}.cb-line{gap:5px}.cb-dialog .menu-club-grid{padding:6px}.cb-dialog .menu-club-name{gap:8px}.cb-stats b{font-size:16px}.cb-dialog .hub-star-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cb-roster button{background:#f1f5f8;color:#162a41;text-align:left;padding:12px;border:0;font:inherit;font-size:13px;cursor:pointer}
+.cb-roster button:hover,.cb-roster button:focus-visible{background:#dfeaf5;text-decoration:underline}
+.cb-dialog .hub-player{cursor:pointer}
