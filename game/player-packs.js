@@ -41,7 +41,7 @@
   if(s===undefined)return {version:VERSION,spent:0,owned:[],history:[]};
   if(!s||s.version!==VERSION||!Number.isSafeInteger(s.spent)||s.spent<0||!Array.isArray(s.owned)||!Array.isArray(s.history)||s.owned.length!==s.history.length||new Set(s.owned).size!==s.owned.length)throw Error("선수팩 저장 데이터 오류");
   const known=new Set(players.map(p=>p.id)),ids=new Set();
-  let spent=0;for(const h of s.history){const k=pack(h.packId);if(!k||!known.has(h.playerId)||ids.has(h.playerId)||h.cost!==k.cost)throw Error("선수팩 개봉 기록 오류");ids.add(h.playerId);spent+=h.cost;}
+  let spent=0;for(const h of s.history){const k=h.packId==="reward"&&career.matchRewards?.[h.matchKey]?.playerId===h.playerId?{cost:0}:pack(h.packId);if(!k||!known.has(h.playerId)||ids.has(h.playerId)||h.cost!==k.cost)throw Error("선수팩 개봉 기록 오류");ids.add(h.playerId);spent+=h.cost;}
   if(spent!==s.spent||s.owned.some(id=>!ids.has(id)))throw Error("선수팩 보유 기록 오류");
   return s;
  }
@@ -77,6 +77,19 @@
   const player=pick(selected.players,rng()),record={playerId:player.id,packId:k.id,cost:k.cost,openedAt:now()};
   const next={...career,specialPacks:{version:VERSION,spent:s.spent+k.cost,owned:[...s.owned,player.id],history:[...s.history,record]}};
   return {next,player,pack:k,record};
+ }
+ function reward(career,players,f,key,rng=random){
+  if(!f||!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals)||![f.home,f.away].includes(career.clubId)||career.matchRewards?.[key])return career;
+  const win=f.penaltyWinner?f.penaltyWinner===career.clubId:(f.homeGoals-f.awayGoals)*(f.home===career.clubId?1:-1)>0;
+  const record={ep:win?450:300},out={...career,matchRewards:{...career.matchRewards,[key]:record}};
+  if(rng()>=.30)return out;
+  const log=ledger(career,players),owned=new Set(log.owned);
+  const pool=players.filter(p=>p.collection.startsWith("base")&&!owned.has(p.id));
+  if(!pool.length)return out;
+  const p=pick(pool,rng());
+  record.playerId=p.id;
+  out.specialPacks={...log,owned:[...log.owned,p.id],history:[...log.history,{playerId:p.id,packId:"reward",matchKey:key,cost:0,openedAt:new Date().toISOString()}]};
+  return out;
  }
  function face(p,base){
   const f=p.face||{},local=typeof f.path==="string"&&/^public\/assets\/players\/[a-z0-9_./-]+$/i.test(f.path)&&!f.path.includes("..");
@@ -131,5 +144,5 @@
   const actions=(owned.has(p.id)&&root.FIFOSEnhancement?btn("선수 강화",'data-upgrade-go="'+esc(p.id)+'"'):"")+(registered.has(p.id)?btn("전술에서 배치",'data-pack-tactics="'+esc(p.id)+'"',"primary"):owned.has(p.id)?btn("선수단 등록",'data-pack-register="'+esc(p.id)+'"',"primary"):"")+btn("확인",'data-pack-close="1"',owned.has(p.id)?"":"primary");
   return '<dialog class="pack-dialog'+(legend?" legend-draw":"")+(!concealed&&!r.detail?" pack-award":"")+ (concealed?"":" pack-profile-dialog")+'" id="pack-reveal" aria-labelledby="pack-dialog-title"><div class="pack-reveal '+(concealed?"opening":"revealed pack-profile-reveal")+'" style="--rarity:'+c.color+';--draw-metal:'+(legend?"#ffce69":k.metal)+'"><div class="pack-reveal-lights" aria-hidden="true"></div><div class="pack-reveal-inner"><h2 id="pack-dialog-title">'+heading+'</h2>'+(concealed?spotlight(p,base)+'<div class="draw-title" aria-hidden="true">'+(legend?'★ LEGEND ★':esc(k.label))+'</div><div class="pack-opening-foil">'+foil(k,base,null)+'<div class="foil-copy" aria-hidden="true">'+foil(k,base,null)+'</div></div><div class="pack-opening-flash" aria-hidden="true"></div>'+btn("건너뛰기",'data-pack-skip="1"',"skip"):playerProfile(p,base,career)+'<div class="pack-profile-footer"><p>'+message+'</p>'+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+actions+'</div></div>')+'</div></div></dialog>';
  }
- root.FIFOSPlayerPacks={VERSION,START,CLASSES,PACKS,isLegend,catalog,validate,ledger,earned,eligible,odds,open,face,playerCard,view};
+ root.FIFOSPlayerPacks={VERSION,START,CLASSES,PACKS,isLegend,catalog,validate,ledger,earned,eligible,odds,open,reward,face,playerCard,view};
 })(globalThis);

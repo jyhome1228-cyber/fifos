@@ -32,3 +32,14 @@ article>.rise-fork>.rise-game>.rise-round,.rise-start .rise-round{color:#fff;bac
  .rise-final .rise-sources .rise-sources{display:none}
  .rise-earlier{display:block;background:#fff;border:1px solid #9bb1c5;padding:11px;font:inherit;font-weight:700;color:#15324c;width:100%;cursor:pointer}
 }
+.europe-grid .europe-card{min-width:0}
+#game-app .europe-card .rise-board{grid-template-columns:minmax(0,1fr)}
+#game-app .europe-card .ko-tree{padding:8px;margin-top:12px;text-align:left}
+#game-app .ko-tree .ko-toolbar button[aria-pressed=true]{background:#155f92;color:white;box-shadow:inset 0 -3px #79d6ff}
+.rise-board .wait-mark{text-align:center;color:#61798f}
+.match-prize{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(105deg,#102b44,#214968);color:#fff;padding:14px 18px;font-size:14px}
+#game-app .match-prize strong{font-size:20px;color:#ffdc89}
+.match-prize>span,.match-prize>button{margin-left:auto}
+.match-prize>button{display:flex;gap:10px;align-items:center;padding:4px 12px;background:#fff;color:#163a58;border:0;cursor:pointer;font:inherit}
+.match-prize .pack-face{width:52px;flex:none}
+@media(max-width:760px){.match-prize>span,.match-prize>button{margin:0;font-size:12px}.europe-card .rise-board .knock-node>div{grid-template-columns:minmax(0,1fr)}.europe-card .wait-mark,.europe-card .knock-node b{display:none}}

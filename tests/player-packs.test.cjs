@@ -93,3 +93,17 @@ for(const [i,k] of P.PACKS.entries()){
  assert.ok(players.includes(P.open(paid,mixed,k.id,()=>0.99999).player));
  assert.equal(P.eligible(mixed,normal.next.specialPacks.owned,k.id).length,0);
 }
+
+const played={home:"A",away:"B",homeGoals:2,awayGoals:1};
+const rewardKey="2026/27|cup|R1-1|A|B";
+const bonus=P.reward(basic,mixed,played,rewardKey,()=>.299999);
+assert.equal(bonus.matchRewards[rewardKey].ep,450);
+assert.equal(P.ledger(bonus,mixed).spent,0);
+assert.equal(bonus.specialPacks.owned.length,1);
+assert.equal(P.reward(bonus,mixed,played,rewardKey,()=>0),bonus);
+assert.equal(P.reward(basic,mixed,played,rewardKey,()=>.30).specialPacks,undefined);
+assert.equal(P.ledger(JSON.parse(JSON.stringify(bonus)),mixed).owned.length,1);
+assert.equal(P.reward(basic,mixed,{...played,homeGoals:1,penaltyWinner:"B"},rewardKey,()=>.5).matchRewards[rewardKey].ep,300);
+require("../game/enhancement.js");
+assert.equal(FIFOSEnhancement.earned(bonus)-FIFOSEnhancement.earned(basic),450);
+assert.equal(FIFOSEnhancement.earned(P.reward({...basic,fixtures:[played]},mixed,played,"2026/27|league|1|A|B",()=>0))-FIFOSEnhancement.earned(basic),450);
