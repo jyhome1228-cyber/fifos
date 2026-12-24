@@ -1,0 +1,34 @@
+name: Player profile QA
+on:
+  push:
+    paths:
+      - 'data/**'
+      - 'public/assets/players/**'
+      - 'game/**'
+      - 'app.js'
+      - 'player-cards.*'
+      - 'tests/player-profiles.test.cjs'
+      - 'tests/player-cards.test.cjs'
+      - '.github/workflows/player-profile-qa.yml'
+  pull_request:
+    paths:
+      - 'data/**'
+      - 'public/assets/players/**'
+      - 'game/**'
+      - 'app.js'
+      - 'player-cards.*'
+      - 'tests/player-profiles.test.cjs'
+      - 'tests/player-cards.test.cjs'
+      - '.github/workflows/player-profile-qa.yml'
+permissions:
+  contents: read
+jobs:
+  check-profiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/player-profiles.test.cjs
+      - run: node tests/player-cards.test.cjs

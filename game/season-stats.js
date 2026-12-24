@@ -7,7 +7,7 @@
   if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(career,league);
   if(career.leagueId!==league.id)throw Error("리그 기록 불일치");
   const all=career.fixtures.filter(f=>round===null||f.round===round),played=all.filter(root.FIFOSMatch.played),rated=played.filter(isRated),map=new Map(),catalog=new Map();
-  for(const team of league.teams)for(const p of team.players||[])catalog.set(p.id,{id:p.id,teamId:team.id,name:p.nameKo||p.name||p.id,age:Number.isFinite(p.age)?p.age:null,position:p.position});
+  for(const team of league.teams)for(const p of team.players||[])catalog.set(p.id,{id:p.id,teamId:team.id,name:p.nameKo||p.name||p.id,age:root.FORZAPlayerProfiles?root.FORZAPlayerProfiles.profileAge(p,root.FORZAPlayerProfiles.profileDate(career,league)):Number.isFinite(p.age)?p.age:null,position:p.position});
   const rounds=[...new Set(rated.map(f=>f.round))].sort((a,b)=>a-b),playedRounds=[...new Set(played.map(f=>f.round))].sort((a,b)=>a-b),completeRounds=playedRounds.filter(n=>{const list=all.filter(f=>f.round===n);return list.length>0&&list.every(f=>root.FIFOSMatch.played(f)&&isRated(f));});
   for(const f of rated)for(const side of ["home","away"]){const other=side==="home"?"away":"home";
    for(const p of root.FIFOSRatings.rows(f.report,side)){if(p.minutes<=0)continue;const meta=catalog.get(p.id)||{id:p.id,teamId:f[side],name:p.id,age:null,position:p.position};

@@ -92,3 +92,7 @@
 .player-profile-facts dd{font-size:13px;font-weight:750;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .player-detail-top>div:last-child{min-width:0;flex:1}
 @media(max-width:560px){.player-profile-facts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}.player-profile-facts>div{padding:6px 7px}.player-profile-facts>div:last-child{grid-column:1/-1}.player-profile-facts dd{font-size:12px}}
+
+/* Shared player profile grid: complete pairs with no orphan cell on narrow screens. */
+.player-profile-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player-profile-facts>div:last-child{grid-column:auto}

@@ -22,5 +22,12 @@ assert.equal((ctx.__frame.squad(career,league,t,plan).match(/class="card-art fe-
 assert.match(ctx.__frame.tactics(career,t),/fe-card-mini/);assert.match(ctx.__frame.tactics(career,t),/class="card-art fe-card"/);
 assert.equal((ctx.__frame.stars(t).match(/class="card-art fe-card"/g)||[]).length,3);
 assert.match(ctx.__frame.detail(career,league,t,p,plan),/class="card-art fe-card"/);
+
+const profileLeague=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(raw)])[0],norchester=profileLeague.teams.find(x=>x.id==="ENG1-N"),moreau=norchester.players.find(x=>x.id==="ENG1-N-18"),veteranCareer=ctx.FIFOSCore.createCareer("테스트",profileLeague,norchester.id,"profile-qa");
+ctx.__frame.setup(veteranCareer,profileLeague);
+const veteranDetail=ctx.__frame.detail(veteranCareer,profileLeague,norchester,moreau,ctx.FIFOSLineup.defaultPlan(norchester));
+assert.match(veteranDetail,/34세/);assert.match(veteranDetail,/프랑스/);assert.match(veteranDetail,/생년월일/);assert.match(veteranDetail,/주발/);assert.equal((veteranDetail.match(/출전 가능/g)||[]).length,1);
+assert.match(veteranDetail,/class="card-art fe-card"/);assert.match(veteranDetail,/assets\/crests\/N.svg/);
+
 assert.match(read("database/index.html"),/player-cards\.js/);assert.match(read("game/index.html"),/player-cards\.js/);assert.match(read("app.js"),/FIFOSPlayerCards\.art/);
 console.log("PASS: common database/career card, normal and special frames, all 148 special card portraits, compact variant, squad, tactics, club stars and player detail");

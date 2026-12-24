@@ -981,3 +981,9 @@ html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] :is([d
 @media(max-width:850px){.menu-club-grid,.menu-match-preview{grid-template-columns:1fr}.menu-venue-photo{aspect-ratio:2}.game .menu-match-preview .stadium-match-photo{min-height:140px;max-height:230px}.menu-metrics>div{padding:14px 10px}.game .career-menu-view .dash-card{padding:14px}.game .career-menu-view .menu-intro h1{font-size:25px}.game .career-menu-view .menu-intro p{font-size:13px}.game .career-menu-view{gap:12px}}
 @media(prefers-reduced-motion:reduce){#game-app[data-screen-enter="true"] .career-menu-view *,#game-app[data-screen-enter="true"] .career-menu-view *::before,#game-app[data-screen-enter="true"] .career-menu-view *::after{animation:none!important;transition:none!important}}
 html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .career-menu-view *,html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .career-menu-view *::before,html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .career-menu-view *::after{animation:none!important;transition:none!important}
+
+/* Profile QA: preserve the emblem's internal details and align all eight identity fields. */
+.game .squad-detail-watermark{filter:none;opacity:.22}
+.game .squad-detail-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.game .card-unavailable{display:grid;place-items:center;text-align:center;padding:12px;color:#26384a;border:1px solid #d1d8df}
+@media(max-width:760px){.game .squad-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
