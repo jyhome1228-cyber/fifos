@@ -121,6 +121,8 @@ setTimeout(()=>{
   for(const [i,p] of franceB.players.entries()){
     assert.equal(p.portrait.sheet,Math.floor(i/9)+1);assert.equal(p.portrait.index,i%9);
     assert.equal(p.portrait.column,i%3);assert.equal(p.portrait.row,Math.floor(i%9/3));
+    assert.equal(p.portrait.assetVersion,franceB.portraitSheets[p.portrait.sheet-1].sha256.slice(0,12));
+    assert.ok(run('portraitStyle(playerById.get('+JSON.stringify(p.id)+').portrait,'+JSON.stringify(p.id)+')').includes('?v='+p.portrait.assetVersion));
     assert.deepEqual(audit.clips[p.id],[0,0,418,0,418,418,0,418]);
   }
   const eng2gSheet=fs.readFileSync(path.join(root,'public/assets/players/eng2/G-03.webp'));

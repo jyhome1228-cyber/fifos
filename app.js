@@ -35,7 +35,7 @@ function portraitStyle(q,id){
  const polygon=valid?"clip-path:polygon("+Array.from({length:pts.length/2},(_,i)=>(pts[i*2]/418*100).toFixed(3)+"% "+(pts[i*2+1]/418*100).toFixed(3)+"%").join(",")+");":"";
  // Fall back to the safe generic mask if the optional audit file cannot be loaded.
  const top=!valid&&row>0,left=!valid&&col>0,right=!valid&&col<2,bottom=!valid&&row<2;
- return 'background-image:url(&quot;'+esc(asset(q.path)+(q.path==='public/assets/players/I-03.webp'?'?v=abb0eb2b':''))+'&quot;);background-position:'+col*50+'% '+y+'%;'+polygon+'--seam-top:'+(top?'2.8%':'0%')+';--seam-top-fade:'+(top?'4%':'0%')+';--seam-left:'+(left?'4%':'0%')+';--seam-left-fade:'+(left?'5.2%':'0%')+';--seam-right:'+(right?'4%':'0%')+';--seam-right-fade:'+(right?'5.2%':'0%')+';--seam-bottom:'+(bottom?'3%':'0%')+';--seam-bottom-fade:'+(bottom?'4%':'0%');
+ return 'background-image:url(&quot;'+esc(asset(q.path)+(/^[a-f0-9]{12}$/.test(q.assetVersion||'')?'?v='+q.assetVersion:q.path==='public/assets/players/I-03.webp'?'?v=abb0eb2b':''))+'&quot;);background-position:'+col*50+'% '+y+'%;'+polygon+'--seam-top:'+(top?'2.8%':'0%')+';--seam-top-fade:'+(top?'4%':'0%')+';--seam-left:'+(left?'4%':'0%')+';--seam-left-fade:'+(left?'5.2%':'0%')+';--seam-right:'+(right?'4%':'0%')+';--seam-right-fade:'+(right?'5.2%':'0%')+';--seam-bottom:'+(bottom?'3%':'0%')+';--seam-bottom-fade:'+(bottom?'4%':'0%');
 }
 function playerCard(p){
  const t=teamById.get(p.teamId),{base,accent}=kitAccent(t),q=p.portrait;
