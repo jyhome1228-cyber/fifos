@@ -237,3 +237,68 @@ html[data-forza-reduce-motion="true"] #game-app .draft-onboarding .draft-club-re
 @media(max-width:480px){#game-app .draft-onboarding .coach-carousel{--coach-width:clamp(167px,56vw,232px);--coach-step:clamp(132px,46vw,196px)}#game-app .draft-onboarding .coach-carousel-top{padding:10px 12px}#game-app .draft-onboarding .coach-carousel-stage{min-height:calc(var(--coach-width) + 110px)}#game-app .draft-onboarding .coach-carousel-caption{padding:8px 9px;min-height:72px;gap:4px}#game-app .draft-onboarding .coach-carousel-caption small{font-size:10px}#game-app .draft-onboarding .coach-carousel-arrow{width:31px;height:44px}#game-app .draft-onboarding .coach-carousel-prev{left:5px}#game-app .draft-onboarding .coach-carousel-next{right:5px}#game-app .draft-onboarding .coach-carousel-card[data-distance="2"]{opacity:0;pointer-events:none}#game-app .draft-onboarding .coach-carousel-controls{padding:9px 10px;grid-template-columns:1fr;gap:7px}#game-app .draft-onboarding .coach-carousel-jump{justify-content:flex-start}#game-app .draft-onboarding .coach-carousel-jump>span{display:block}#game-app .draft-onboarding .coach-carousel-jump select{max-width:100%;flex:1}#game-app .draft-onboarding .coach-carousel-hint{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#game-app .draft-onboarding .coach-carousel-card{transition:none!important}}
 html[data-forza-reduce-motion="true"] #game-app .draft-onboarding .coach-carousel-card{transition:none!important}
+
+/* Country, league and club — interactive identity selection. */
+#game-app .draft-onboarding .draft-orbit-flow{display:grid;gap:14px;min-width:0}
+#game-app .draft-onboarding .draft-orbit{--orbit-width:clamp(175px,19vw,252px);--orbit-step:clamp(145px,16vw,245px);background:white;border:1px solid #dce1e6;min-width:0}
+#game-app .draft-onboarding .draft-orbit-club .draft-orbit{--orbit-width:clamp(142px,16.3vw,216px);--orbit-step:clamp(122px,14vw,195px)}
+#game-app .draft-onboarding .draft-orbit-heading{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;border-bottom:1px solid #e4e8ec;color:#182635;font-size:13px}
+#game-app .draft-onboarding .draft-orbit-count{font-size:12px;color:#5d6974;font-variant-numeric:tabular-nums}
+#game-app .draft-onboarding .draft-orbit-count b{color:#182635;font-size:20px}
+#game-app .draft-onboarding .draft-orbit-stage{position:relative;overflow:hidden;isolation:isolate;height:clamp(182px,22vw,280px);background:linear-gradient(166deg,#f8fafb 0%,#e6ebef 76%,#dae1e7 76.2%,#eff2f5 100%)}
+#game-app .draft-onboarding .draft-orbit-club .draft-orbit-stage{height:clamp(164px,17vw,225px)}
+#game-app .draft-onboarding .draft-orbit-track{position:absolute;inset:0;touch-action:pan-y;user-select:none}
+#game-app .draft-onboarding .draft-orbit-card{position:absolute;left:50%;top:50%;width:var(--orbit-width);padding:0;display:flex;flex-direction:column;text-align:left;border:1px solid #cfd6dd;border-top:4px solid var(--orbit-color);background:white;color:#172635;transform:translate(-50%,-50%) translateX(calc(var(--orbit-offset)*var(--orbit-step))) scale(.72);opacity:.87;z-index:1;box-shadow:0 6px 15px #18273512;transition:transform .4s cubic-bezier(.2,.82,.25,1),opacity .25s,border-color .2s,box-shadow .24s;overflow:hidden}
+#game-app .draft-onboarding .draft-orbit-card[data-distance="1"]{transform:translate(-50%,-50%) translateX(calc(var(--orbit-offset)*var(--orbit-step))) scale(.85);opacity:.95;z-index:2}
+#game-app .draft-onboarding .draft-orbit-card[data-distance="0"]{transform:translate(-50%,-50%) translateX(calc(var(--orbit-offset)*var(--orbit-step))) scale(1);opacity:1;z-index:4;border-color:var(--orbit-color);box-shadow:0 10px 26px #16273d29}
+#game-app .draft-onboarding .draft-orbit-card[data-visible="false"]{visibility:hidden;opacity:0;pointer-events:none;z-index:0;transition:transform .4s cubic-bezier(.2,.82,.25,1),opacity .25s,visibility 0s .4s}
+#game-app .draft-onboarding .draft-orbit-card:disabled{cursor:not-allowed;opacity:.56}
+#game-app .draft-onboarding .draft-orbit-card:not(:disabled):hover{box-shadow:0 8px 24px #17263728;opacity:1}
+#game-app .draft-onboarding .draft-orbit-logo{position:relative;display:grid;place-items:center;height:clamp(76px,10vw,132px);padding:15px 19px;background:#fff;pointer-events:none;min-width:0}
+#game-app .draft-onboarding .draft-orbit-mark{width:100%;height:100%;object-fit:contain;display:block;max-width:100%;max-height:100%;min-height:0}
+#game-app .draft-onboarding .draft-orbit-club .draft-orbit-logo{height:clamp(65px,8vw,108px);padding:10px 16px}
+#game-app .draft-onboarding .draft-orbit-check{position:absolute;right:7px;top:7px;width:23px;height:23px;display:grid;place-items:center;background:#172635;color:#fff;font-size:12px;opacity:0;transform:scale(.75);transition:opacity .18s,transform .18s}
+#game-app .draft-onboarding .draft-orbit-card[aria-pressed="true"] .draft-orbit-check{opacity:1;transform:scale(1)}
+#game-app .draft-onboarding .draft-orbit-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;align-content:center;min-height:65px;padding:10px 12px;background:#f4f6f8;border-top:1px solid #e2e6ea;pointer-events:none}
+#game-app .draft-onboarding .draft-orbit-card[data-distance="0"] .draft-orbit-caption{background:color-mix(in srgb,var(--orbit-color) 11%,white);border-top:1px solid var(--orbit-color)}
+#game-app .draft-onboarding .draft-orbit-caption strong{font-size:clamp(13px,1.2vw,17px);font-weight:850;line-height:1.23;grid-column:1/-1;overflow-wrap:anywhere;word-break:keep-all}
+#game-app .draft-onboarding .draft-orbit-caption small{font-size:11px;color:#465563;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game-app .draft-onboarding .draft-orbit-caption .draft-orbit-availability{font-size:10px;font-weight:700}
+#game-app .draft-onboarding .draft-orbit-caption .draft-club-rating{font-size:15px;color:#182635;line-height:1.1}
+#game-app .draft-onboarding .draft-orbit-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:54px;z-index:6;display:grid;place-items:center;background:white;border:1px solid #c6cfd8;color:#172635;box-shadow:0 3px 14px #17263512;transition:background .16s,color .16s}
+#game-app .draft-onboarding .draft-orbit-arrow:not(:disabled):hover{background:#172635;color:white}
+#game-app .draft-onboarding .draft-orbit-arrow:disabled{opacity:.4;cursor:not-allowed}
+#game-app .draft-onboarding .draft-orbit-arrow i{width:12px;height:12px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+#game-app .draft-onboarding .draft-orbit-prev{left:12px}
+#game-app .draft-onboarding .draft-orbit-prev i{transform:rotate(-135deg)}
+#game-app .draft-onboarding .draft-orbit-next{right:12px}
+#game-app .draft-onboarding .draft-orbit-controls{display:grid;grid-template-columns:1fr minmax(60px,200px) 1fr;gap:18px;align-items:center;padding:10px 20px;border-top:1px solid #dce1e6;color:#53616e;font-size:12px}
+#game-app .draft-onboarding .draft-orbit-progress{height:4px;background:#e1e6ea;overflow:hidden}
+#game-app .draft-onboarding .draft-orbit-progress i{display:block;width:var(--orbit-progress);height:100%;background:var(--draft-accent);transition:width .25s}
+#game-app .draft-onboarding .draft-orbit-controls label{display:flex;align-items:center;justify-content:flex-end;gap:9px;font-size:11px;font-weight:650}
+#game-app .draft-onboarding .draft-orbit-controls label>span{white-space:nowrap}
+#game-app .draft-onboarding .draft-orbit-controls select{min-width:0;max-width:210px;padding:6px 8px;border:1px solid #d5dce2;background:#fff;color:#182635;font:inherit;font-size:12px}
+#game-app .draft-onboarding .draft-orbit-preview{min-width:0}
+#game-app .draft-onboarding .draft-orbit-preview .draft-region-preview{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+#game-app .draft-onboarding .draft-orbit-preview .draft-region-hero{grid-row:1/3;min-height:220px}
+#game-app .draft-onboarding .draft-orbit-preview .draft-region-facts,#game-app .draft-onboarding .draft-orbit-preview .draft-region-detail{grid-column:2}
+#game-app .draft-onboarding .draft-orbit-preview .draft-region-name h2{font-size:clamp(25px,2.4vw,39px)}
+#game-app .draft-onboarding .draft-orbit-preview .draft-league-crests{grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px}
+#game-app .draft-onboarding .draft-orbit-preview .draft-region-preview[data-region-reveal="true"] .draft-region-brand{animation:orbit-mark-reveal .5s cubic-bezier(.16,1,.3,1) both}
+#game-app .draft-onboarding .draft-orbit-preview .draft-region-preview[data-region-reveal="true"] .draft-region-name{animation:orbit-detail-reveal .4s .08s ease-out both}
+#game-app .draft-onboarding .draft-orbit-preview .draft-region-preview[data-region-reveal="true"] .draft-region-detail{animation:orbit-detail-reveal .4s .14s ease-out both}
+#game-app .draft-onboarding .draft-orbit-preview .select-club-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto auto;align-items:start}
+#game-app .draft-onboarding .draft-orbit-preview .select-club-hero{grid-column:1;min-height:clamp(190px,20vw,270px)}
+#game-app .draft-onboarding .draft-orbit-preview .draft-club-story{grid-column:1;padding:12px 16px}
+#game-app .draft-onboarding .draft-orbit-preview .select-club-facts{grid-column:1}
+#game-app .draft-onboarding .draft-orbit-preview .select-club-detail-body{grid-column:2;grid-row:1/4;align-self:stretch;border-left:1px solid #dce1e6;padding:12px 14px}
+#game-app .draft-onboarding .draft-orbit-preview .select-club-detail-body .identity-stars{max-width:100%;gap:6px}
+#game-app .draft-onboarding .draft-orbit-preview .select-club-detail-body .identity-player{max-width:180px}
+#game-app .draft-onboarding .draft-orbit-preview .draft-reveal-emblem{animation:orbit-mark-reveal .52s cubic-bezier(.16,1,.3,1) both}
+#game-app[data-screen-enter="true"] .draft-onboarding:is(.onboarding-step-2,.onboarding-step-3,.onboarding-step-4) .onboarding-content{animation:orbit-detail-reveal .25s ease-out both}
+@keyframes orbit-mark-reveal{from{transform:scale(.72);opacity:.85}to{transform:scale(1);opacity:1}}
+@keyframes orbit-detail-reveal{from{transform:translateY(5px);opacity:.82}to{transform:none;opacity:1}}
+@media(max-width:900px){#game-app .draft-onboarding .draft-orbit{--orbit-width:clamp(155px,32vw,235px);--orbit-step:clamp(125px,25vw,205px)}#game-app .draft-onboarding .draft-orbit-club .draft-orbit{--orbit-width:clamp(140px,29vw,205px);--orbit-step:clamp(116px,23vw,176px)}#game-app .draft-onboarding .draft-orbit-preview .draft-region-preview,#game-app .draft-onboarding .draft-orbit-preview .select-club-detail{display:flex;flex-direction:column;align-items:stretch}#game-app .draft-onboarding .draft-orbit-preview .select-club-detail-body{border-left:0}#game-app .draft-onboarding .draft-orbit-controls{grid-template-columns:1fr 1fr;gap:10px}#game-app .draft-onboarding .draft-orbit-progress{display:none}#game-app .draft-onboarding .draft-orbit-controls label>span{display:none}}
+@media(max-width:480px){#game-app .draft-onboarding .draft-orbit,#game-app .draft-onboarding .draft-orbit-club .draft-orbit{--orbit-width:clamp(136px,54vw,216px);--orbit-step:clamp(108px,42vw,174px)}#game-app .draft-onboarding .draft-orbit-stage{height:195px}#game-app .draft-onboarding .draft-orbit-club .draft-orbit-stage{height:172px}#game-app .draft-onboarding .draft-orbit-card[data-distance="2"]{opacity:0;pointer-events:none}#game-app .draft-onboarding .draft-orbit-heading{padding:8px 10px}#game-app .draft-onboarding .draft-orbit-controls{grid-template-columns:1fr;padding:9px 10px;gap:6px}#game-app .draft-onboarding .draft-orbit-controls label{justify-content:flex-start}#game-app .draft-onboarding .draft-orbit-controls label>span{display:block}#game-app .draft-onboarding .draft-orbit-controls select{max-width:100%;flex:1}#game-app .draft-onboarding .draft-orbit-arrow{width:30px;height:44px}#game-app .draft-onboarding .draft-orbit-prev{left:4px}#game-app .draft-onboarding .draft-orbit-next{right:4px}#game-app .draft-onboarding .draft-orbit-logo{height:80px;padding:12px}#game-app .draft-onboarding .draft-orbit-club .draft-orbit-logo{height:65px}#game-app .draft-onboarding .draft-orbit-caption{padding:8px;min-height:58px}}
+
+#game-app .draft-onboarding .draft-orbit-card[data-visible="false"]:disabled{opacity:0}

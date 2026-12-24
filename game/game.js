@@ -65,7 +65,7 @@ function clubTint(t){
 }
 function applyClubTheme(){
  const t=state.page==="wizard"&&state.step>=4?byClub(state.club):["dashboard","live"].includes(state.page)?byClub(state.career?.clubId):null;
- const raw=t?clubColor(t):"#172A45";
+ const raw=t?clubColor(t):state.page==="wizard"&&state.step===2&&state.country?LEAGUE_COLORS[state.country+"1"]||"#172A45":state.page==="wizard"&&state.step===3&&state.league?LEAGUE_COLORS[state.league]||"#172A45":"#172A45";
  const rgb=[1,3,5].map(i=>parseInt(raw.slice(i,i+2),16));
  const luminance=v=>v.map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
  let ui=rgb.slice();while(luminance(ui)>.176)ui=ui.map(n=>Math.floor(n*.92));
@@ -101,44 +101,86 @@ function clubSelectPreview(t,l,selected,reveal=false){
  const intro=reveal?'<div class="draft-club-reveal" aria-hidden="true"><div class="draft-reveal-beam"></div><div class="draft-reveal-emblem">'+logo(t,"draft-reveal-crest")+'</div></div>':"";
  return '<article class="select-club-detail draft-preview" data-club-reveal="'+reveal+'" '+clubTint(t)+'><div class="select-club-hero">'+stadiumPhoto(t,"select-club-stadium",true)+'<div class="select-club-hero-shade"></div><span class="draft-feature-flag">'+(selected?"선택 완료":"구단 미리보기")+'</span><div class="select-club-identity">'+logo(t,"select-club-bigcrest")+'<div><span>'+esc(l?.nameKo||"")+'</span><h3>'+esc(t.nameKo)+'</h3><p>'+esc(t.name||"")+'</p><small>'+esc(t.city||"")+(t.foundedYear?" · "+t.foundedYear+"년 창단":"")+'</small></div></div><div class="select-club-stadium-label">'+esc(stadium.nameKo||stadium.name||"홈 경기장")+'</div>'+intro+'</div><div class="draft-club-story"><h4>구단 소개</h4><p>'+esc(t.history?.summary||"구단 역사를 준비하고 있습니다.")+'</p></div><div class="select-club-facts"><div><span>팀 전력</span><b>'+power+'</b></div><div><span>등록 선수</span><b>'+(t.players||[]).length+'명</b></div><div><span>포메이션</span><b>'+esc(t.formation||"—")+'</b></div></div><div class="select-club-detail-body"><section><h4>대표 선수</h4>'+starCards(t)+'</section><details class="select-club-more"><summary>경기장 · 라이벌 구단</summary><p>'+esc(stadium.nameKo||stadium.name||"미정")+' · '+(Number.isFinite(stadium.capacity)?num(stadium.capacity)+"석":"수용 인원 미정")+'</p>'+clubRivals(t)+'</details></div></article>';
 }
-function clubPicker(l,t,reveal=false){
- const teams=l?.teams||[],featured=t||teams[0];
- return '<div class="select-club-layout draft-club-layout"><section class="select-club-roster"><div class="select-club-roster-head"><div>'+leagueLogo(l?.id,"select-roster-league")+'<strong>'+esc(l?.nameKo||"구단")+'</strong></div><span>'+teams.length+'개 구단</span></div><div class="draft-club-list-label"><span>구단을 선택하세요</span><span>전력</span></div><div class="select-club-grid draft-club-grid" role="group" aria-label="구단 선택">'+teams.map(c=>'<button type="button" class="select-club-card '+(t?.id===c.id?"selected":"")+'" '+clubTint(c)+' data-club="'+esc(c.id)+'" aria-pressed="'+(t?.id===c.id)+'"><span class="select-club-tile-logo">'+logo(c,"select-club-crest")+'</span><span class="draft-club-name"><strong>'+esc(c.nameKo)+'</strong><small>'+esc(c.city||"")+'</small></span><span class="draft-club-rating">'+esc(Number.isFinite(c.strength?.rating)?Math.round(c.strength.rating):"—")+'</span>'+(t?.id===c.id?'<span class="select-check" aria-hidden="true">✓</span>':'')+'</button>').join("")+'</div></section><aside id="club-preview">'+clubSelectPreview(featured,l,!!t,reveal)+'</aside></div>';
-}
+function clubPicker(l,t,reveal=false){return draftOrbitScreen("club",state.club,reveal);}
 const LEAGUE_COLORS=Object.freeze({"ENG1":"#6400b7","ENG2":"#930a2b","ENG3":"#0445b7","ENG4":"#041f4e","FRA1":"#061e47","FRA2":"#c10416","ESP1":"#c20b1f","ESP2":"#aa8429","ITA1":"#0a48b5","ITA2":"#064426","GER1":"#0e0f0f","GER2":"#a90918"});
 function leagueLogo(id,cls="league-card-logo"){return Object.hasOwn(LEAGUE_COLORS,id)?'<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/leagues/"+id+".svg",base).href)+'" alt="" decoding="async" draggable="false">':""}
 function leagueAccent(id){return 'style="--league-accent:'+(Object.hasOwn(LEAGUE_COLORS,id)?LEAGUE_COLORS[id]:"#172A45")+'"'}
 function draftVenue(list){const teams=list.flatMap(l=>l.teams||[]);return teams.find(t=>window.FORZAStadiums?.resolve(t))||teams[0];}
-function draftRegionHero(leagueList,code,title,selected,leagueId){
+function draftRegionHero(leagueList,code,title,selected,leagueId,reveal=false){
  const venue=draftVenue(leagueList),available=leagueList.filter(l=>l.ready),clubCount=leagueList.reduce((sum,l)=>sum+l.teams.length,0),photo=venue?stadiumPhoto(venue,"draft-venue-photo",true):"";
  const marks=leagueId?(leagueList[0]?.teams||[]).map(t=>'<span class="draft-league-team" title="'+esc(t.nameKo)+'">'+logo(t,"draft-league-crest")+'</span>').join(""):leagueList.map(l=>'<div class="draft-region-league"><span>'+leagueLogo(l.id,"draft-region-logo")+'</span><strong>'+esc(l.nameKo)+'</strong><small>'+ (l.ready?"선택 가능":"준비 중")+'</small></div>').join("");
- return '<article class="draft-region-preview draft-preview" '+leagueAccent(leagueId||code+"1")+'><div class="draft-region-hero">'+photo+'<div class="draft-region-shade"></div><div class="draft-region-hero-content"><div class="draft-region-mark">'+leagueLogo(leagueId||code+"1","draft-region-brand")+'</div><span class="draft-feature-flag">'+(selected?"선택 완료":"미리보기")+'</span><div class="draft-region-name"><span>'+esc(leagueId?core.COUNTRIES[code]:"2026/27 시즌")+'</span><h2>'+esc(title)+'</h2></div></div>'+(photo?'<span class="draft-venue-caption">'+esc(venue.stadium?.nameKo||venue.nameKo||"")+'</span>':'')+'</div><div class="draft-region-facts"><div><span>'+(leagueId?"참가 구단":"전체 리그")+'</span><strong>'+(leagueId?clubCount:leagueList.length)+'</strong></div><div><span>'+(leagueId?"커리어 상태":"선택 가능 리그")+'</span><strong>'+(leagueId?(available.length?"가능":"준비 중"):available.length)+'</strong></div>'+(!leagueId?'<div><span>전체 구단</span><strong>'+clubCount+'</strong></div>':'')+'</div><div class="draft-region-detail"><h3>'+(leagueId?"참가 구단":"리그 구성")+'</h3>'+(marks?'<div class="'+(leagueId?"draft-league-crests":"draft-region-leagues")+'">'+marks+'</div>':'<p class="small-note">구단 정보를 준비하고 있습니다.</p>')+'</div></article>';
+ return '<article class="draft-region-preview draft-preview" data-region-reveal="'+reveal+'" '+leagueAccent(leagueId||code+"1")+'><div class="draft-region-hero">'+photo+'<div class="draft-region-shade"></div><div class="draft-region-hero-content"><div class="draft-region-mark">'+leagueLogo(leagueId||code+"1","draft-region-brand")+'</div><span class="draft-feature-flag">'+(selected?"선택 완료":"미리보기")+'</span><div class="draft-region-name"><span>'+esc(leagueId?core.COUNTRIES[code]:"2026/27 시즌")+'</span><h2>'+esc(title)+'</h2></div></div>'+(photo?'<span class="draft-venue-caption">'+esc(venue.stadium?.nameKo||venue.nameKo||"")+'</span>':'')+'</div><div class="draft-region-facts"><div><span>'+(leagueId?"참가 구단":"전체 리그")+'</span><strong>'+(leagueId?clubCount:leagueList.length)+'</strong></div><div><span>'+(leagueId?"커리어 상태":"선택 가능 리그")+'</span><strong>'+(leagueId?(available.length?"가능":"준비 중"):available.length)+'</strong></div>'+(!leagueId?'<div><span>전체 구단</span><strong>'+clubCount+'</strong></div>':'')+'</div><div class="draft-region-detail"><h3>'+(leagueId?"참가 구단":"리그 구성")+'</h3>'+(marks?'<div class="'+(leagueId?"draft-league-crests":"draft-region-leagues")+'">'+marks+'</div>':'<p class="small-note">구단 정보를 준비하고 있습니다.</p>')+'</div></article>';
 }
-function countryOptions(){
- const entries=Object.entries(core.COUNTRIES),selected=entries.find(([code])=>state.country===code),featured=selected||entries.find(([code])=>leagues.some(l=>l.id.startsWith(code)&&l.ready))||entries[0],code=featured[0],list=leagues.filter(l=>l.id.startsWith(code));
- const options=entries.map(([id,name])=>{const ls=leagues.filter(l=>l.id.startsWith(id)),ready=ls.some(l=>l.ready),active=state.country===id;return '<button class="draft-region-option '+(active?"selected":"")+'" data-country="'+esc(id)+'" type="button" aria-pressed="'+active+'" '+leagueAccent(id+"1")+' '+(!ready?"disabled":"")+'><span class="draft-option-logo">'+leagueLogo(id+"1","draft-option-mark")+'</span><span class="draft-option-text"><strong>'+esc(name)+'</strong><small>'+ls.length+'개 리그 · '+ls.reduce((n,l)=>n+l.teams.length,0)+'구단</small></span><span class="draft-option-status '+(ready?"ready":"pending")+'">'+(active?"✓ 선택":ready?"선택 가능":"준비 중")+'</span></button>'}).join("");
- return '<div class="draft-region-layout"><section class="draft-region-picker"><div class="draft-library-head"><h2>국가 선택</h2><span>'+entries.length+'개 국가</span></div><div class="draft-region-options" role="group" aria-label="국가 선택">'+options+'</div></section>'+draftRegionHero(list,code,featured[1],!!selected)+'</div>';
+// Shared carousel: keep identity cards mounted; refresh only the detail panel.
+const ORBIT_LABELS={country:"국가",league:"리그",club:"구단"};
+function draftOrbitItems(kind){
+ if(kind==="country")return Object.entries(core.COUNTRIES).map(([id,name])=>{const list=leagues.filter(l=>l.id.startsWith(id));return {id,name,ready:list.some(l=>l.ready),meta:list.length+"개 리그 · "+list.reduce((n,l)=>n+l.teams.length,0)+"구단",color:LEAGUE_COLORS[id+"1"]||"#172A45",mark:leagueLogo(id+"1","draft-orbit-mark")};});
+ if(kind==="league")return leagues.filter(l=>l.id.startsWith(state.country)).map(l=>({id:l.id,name:l.nameKo,ready:l.ready,meta:l.teams.length+"개 구단",color:LEAGUE_COLORS[l.id]||"#172A45",mark:leagueLogo(l.id,"draft-orbit-mark")}));
+ return (currentLeague()?.teams||[]).map(t=>({id:t.id,name:t.nameKo,ready:true,meta:t.city||"",rating:Number.isFinite(t.strength?.rating)?Math.round(t.strength.rating):"—",color:clubColor(t),mark:logo(t,"draft-orbit-mark")}));
 }
-function leagueOptions(){
- const list=leagues.filter(l=>l.id.startsWith(state.country)),selected=list.find(l=>l.id===state.league),featured=selected||list.find(l=>l.ready)||list[0];
- const options=list.map(l=>{const active=state.league===l.id;return '<button class="draft-region-option '+(active?"selected":"")+'" data-league="'+esc(l.id)+'" type="button" aria-pressed="'+active+'" '+leagueAccent(l.id)+' '+(!l.ready?"disabled":"")+'><span class="draft-option-logo">'+leagueLogo(l.id,"draft-option-mark")+'</span><span class="draft-option-text"><strong>'+esc(l.nameKo)+'</strong><small>'+l.teams.length+'개 구단</small></span><span class="draft-option-status '+(l.ready?"ready":"pending")+'">'+(active?"✓ 선택":l.ready?"선택 가능":"준비 중")+'</span></button>'}).join("");
- return '<div class="draft-region-layout"><section class="draft-region-picker"><div class="draft-library-head"><h2>'+esc(core.COUNTRIES[state.country])+' 리그</h2><span>'+list.length+'개 리그</span></div><div class="draft-region-options" role="group" aria-label="리그 선택">'+options+'</div></section>'+(featured?draftRegionHero([featured],state.country,featured.nameKo,!!selected,featured.id):'<p class="small-note">선택할 수 있는 리그가 없습니다.</p>')+'</div>';
+function draftOrbitActive(items,selected){const i=items.findIndex(p=>p.id===selected);return i>=0?i:Math.max(0,items.findIndex(p=>p.ready));}
+function draftOrbitPosition(index,active,n){
+ const d=index-active,offset=n<=2?d:((d+Math.floor(n/2)+n)%n)-Math.floor(n/2),distance=Math.abs(offset);
+ return {offset:n===2?offset+(active===0?-.5:.5):Math.max(-3,Math.min(3,offset)),distance:Math.min(distance,3),visible:distance<=2};
+}
+function draftOrbitPreview(kind,id,selected,reveal){
+ if(kind==="club")return clubSelectPreview(byClub(id),currentLeague(),selected,reveal);
+ if(kind==="country")return draftRegionHero(leagues.filter(l=>l.id.startsWith(id)),id,core.COUNTRIES[id],selected,null,reveal);
+ const l=leagues.find(l=>l.id===id);return l?draftRegionHero([l],state.country,l.nameKo,selected,l.id,reveal):"";
+}
+function draftOrbitScreen(kind,selected,reveal=false){
+ const items=draftOrbitItems(kind);if(!items.length)return '<p class="small-note">선택할 수 있는 '+ORBIT_LABELS[kind]+'이 없습니다.</p>';
+ const n=items.length,active=draftOrbitActive(items,selected),featured=items[active],chosen=featured.id===selected,label=ORBIT_LABELS[kind];
+ const cards=items.map((p,i)=>{const pos=draftOrbitPosition(i,active,n);return '<button type="button" class="draft-orbit-card" data-'+kind+'="'+esc(p.id)+'" data-orbit-id="'+esc(p.id)+'" data-distance="'+pos.distance+'" data-visible="'+pos.visible+'" style="--orbit-offset:'+pos.offset+';--orbit-color:'+p.color+'" aria-hidden="'+!pos.visible+'" aria-pressed="'+(p.id===selected)+'" tabindex="'+(i===active&&p.ready?0:-1)+'" '+(!p.ready?'disabled':'')+'><span class="draft-orbit-logo">'+p.mark+'<span class="draft-orbit-check" aria-hidden="true">✓</span></span><span class="draft-orbit-caption"><strong>'+esc(p.name)+'</strong><small>'+esc(p.meta)+'</small>'+(kind==="club"?'<b class="draft-club-rating">'+esc(p.rating)+'</b>':'<small class="draft-orbit-availability">'+(p.ready?'선택 가능':'준비 중')+'</small>')+'</span></button>';}).join("");
+ const options=items.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===featured.id?'selected':'')+' '+(!p.ready?'disabled':'')+'>'+esc(p.name)+'</option>').join("");
+ return '<div class="draft-orbit-flow draft-orbit-'+kind+'"><section class="draft-orbit" data-orbit-kind="'+kind+'" data-count="'+n+'" aria-label="'+label+' 선택"><div class="draft-orbit-heading"><strong class="draft-orbit-status">'+(chosen?'선택한 '+label:label+'을 선택하세요')+'</strong><span class="draft-orbit-count"><b>'+String(active+1).padStart(2,"0")+'</b> / '+n+'</span></div><div class="draft-orbit-stage" role="group" aria-label="'+label+' 카드. 좌우 방향키로 탐색"><div class="draft-orbit-track">'+cards+'</div><button type="button" class="draft-orbit-arrow draft-orbit-prev" data-orbit-move="-1" aria-label="이전 '+label+'" '+(items.filter(p=>p.ready).length<2?'disabled':'')+'><i aria-hidden="true"></i></button><button type="button" class="draft-orbit-arrow draft-orbit-next" data-orbit-move="1" aria-label="다음 '+label+'" '+(items.filter(p=>p.ready).length<2?'disabled':'')+'><i aria-hidden="true"></i></button></div><div class="draft-orbit-controls"><span>좌우로 넘기거나 카드를 선택하세요.</span><div class="draft-orbit-progress" aria-hidden="true"><i style="--orbit-progress:'+((active+1)/n*100)+'%"></i></div><label><span>'+label+' 바로 찾기</span><select id="draft-orbit-jump" aria-label="'+label+' 바로 찾기">'+options+'</select></label></div><span class="coach-carousel-announcement" role="status" aria-live="polite">'+esc(chosen?featured.name+' 선택됨':label+'을 선택하세요.')+'</span></section><aside '+(kind==="club"?'id="club-preview"':'')+' class="draft-orbit-preview">'+draftOrbitPreview(kind,featured.id,chosen,reveal)+'</aside></div>';
+}
+function countryOptions(){return draftOrbitScreen("country",state.country,pendingRegionReveal===state.country&&!!state.country);}
+function leagueOptions(){return draftOrbitScreen("league",state.league,pendingRegionReveal===state.league&&!!state.league);}
+function draftOrbitKind(){return state.page==="wizard"?({2:"country",3:"league",4:"club"}[state.step]||""):"";}
+function selectDraftOrbit(kind,id,focusCard=false){
+ if(kind!==draftOrbitKind())return;
+ const items=draftOrbitItems(kind),index=items.findIndex(p=>p.id===id&&p.ready);if(index<0)return;
+ const p=items[index],changed=state[kind]!==id;
+ if(changed){state[kind]=id;if(kind==="country"){state.league="";state.club="";}else if(kind==="league")state.club="";}
+ const orbit=el.querySelector?.(".draft-orbit");
+ if(!orbit?.querySelectorAll){if(changed){if(kind==="club")pendingClubReveal=id;else pendingRegionReveal=id;}render();return;}
+ if(!changed){if(focusCard)orbit.querySelector('[data-orbit-id="'+id+'"]')?.focus?.({preventScroll:true});return;}
+ applyClubTheme();
+ const n=items.length;
+ orbit.querySelectorAll(".draft-orbit-card").forEach((card,i)=>{const pos=draftOrbitPosition(i,index,n);card.dataset.distance=String(pos.distance);card.dataset.visible=String(pos.visible);card.style.setProperty("--orbit-offset",String(pos.offset));card.setAttribute("aria-hidden",String(!pos.visible));card.setAttribute("aria-pressed",String(i===index));card.tabIndex=i===index?0:-1;});
+ orbit.querySelector(".draft-orbit-status").textContent="선택한 "+ORBIT_LABELS[kind];orbit.querySelector(".draft-orbit-count b").textContent=String(index+1).padStart(2,"0");
+ orbit.querySelector(".draft-orbit-progress i").style.setProperty("--orbit-progress",((index+1)/n*100)+"%");orbit.querySelector("#draft-orbit-jump").value=id;orbit.querySelector('[role="status"]').textContent=p.name+" 선택됨";
+ const preview=el.querySelector(".draft-orbit-preview");if(preview)preview.innerHTML=draftOrbitPreview(kind,id,true,true);
+ const section=el.querySelector(".draft-onboarding");if(section)section.dataset.previewEnter="true";
+ const selection=el.querySelector(".onboarding-selection");if(selection)selection.innerHTML=(kind==="club"?logo(byClub(id),"draft-footer-crest"):"")+'<span>선택</span><strong>'+esc(p.name)+'</strong>';
+ const next=el.querySelector('[data-action="next"]');if(next)next.disabled=false;
+ lastWizardPreviewKey=[state.step,state.coachSet,state.coachId,state.country,state.league,state.club].join(":");
+ if(focusCard)orbit.querySelector('[data-orbit-id="'+id+'"]')?.focus?.({preventScroll:true});
+}
+function moveDraftOrbit(delta,focusCard=false){
+ const kind=draftOrbitKind();if(!kind)return;
+ const items=draftOrbitItems(kind),n=items.length;if(!n)return;
+ const active=draftOrbitActive(items,state[kind]);
+ if(delta==="Home"||delta==="End"){const p=(delta==="Home"?items:[...items].reverse()).find(p=>p.ready);if(p)selectDraftOrbit(kind,p.id,focusCard);return;}
+ if(delta!==1&&delta!==-1)return;
+ for(let i=1;i<=n;i++){const p=items[(active+i*delta+n)%n];if(p.ready){selectDraftOrbit(kind,p.id,focusCard);return;}}
 }
 function draftAppointment(club,league){
  const coach=coaches.byId(state.coachId),stadium=club.stadium||{},photo=stadiumPhoto(club,"draft-venue-photo",true);
  return '<article class="draft-appointment" '+clubTint(club)+'><div class="draft-appointment-hero">'+photo+'<div class="draft-region-shade"></div><div class="draft-appointment-copy"><span>'+esc(league.nameKo)+' · 2026/27 시즌</span><h2>'+esc(club.nameKo)+'</h2><p>'+esc(coach?.nameKo||state.manager)+' 감독님, 환영합니다.</p></div>'+logo(club,"draft-appointment-crest")+'</div><div class="draft-appointment-details"><div class="draft-appointment-coach">'+coachAvatar(coach?.id,"coach-avatar draft-appointment-portrait")+'<div><span>신임 감독</span><h3>'+esc(coach?.nameKo||state.manager)+'</h3><p>'+esc(coach?.country||"")+' · '+esc(coach?.age||"")+'세</p></div></div><dl class="draft-appointment-facts"><div><dt>홈 경기장</dt><dd>'+esc(stadium.nameKo||stadium.name||"미정")+'</dd></div><div><dt>팀 전력</dt><dd>'+esc(club.strength?.rating??"—")+'</dd></div><div><dt>등록 선수</dt><dd>'+club.players.length+'명</dd></div><div><dt>기본 포메이션</dt><dd>'+esc(club.formation||"—")+'</dd></div></dl></div></article>';
 }
-let lastWizardPreviewKey="",pendingClubReveal="";
+let lastWizardPreviewKey="",pendingClubReveal="",pendingRegionReveal="";
 function wizard(){
  const step=state.step, league=currentLeague(), club=byClub(state.club), names=["감독","국가","리그","구단","부임"];let content="";
  if(step===1)content=coachPicker();
  if(step===2)content=countryOptions();
  if(step===3)content=leagueOptions();
  if(step===4)content=clubPicker(league,club,!!club&&pendingClubReveal===club.id);
- pendingClubReveal="";
+ pendingClubReveal="";pendingRegionReveal="";
  if(step===5&&club)content=draftAppointment(club,league);
  const blocked=step===1?!coaches.byId(state.coachId):step===2?!leagues.some(l=>l.id.startsWith(state.country)&&l.ready)||!state.country:step===3?!league?.ready:step===4?!club:!club||!league?.ready;
- const selectedCoach=coaches.byId(state.coachId),titles=["감독 선택","국가 선택","리그 선택","구단 선택","부임 준비"],descriptions=["함께 시즌을 시작할 감독을 선택하세요.",(selectedCoach?.nameKo||"")+" 감독님, 첫 시즌을 시작할 국가를 선택하세요.","첫 시즌에 도전할 무대를 선택하세요.","엠블럼을 선택해 구단의 역사와 선수단을 살펴보세요.","새로운 구단에서 첫 시즌을 시작합니다."],selection=step===1?selectedCoach?.nameKo:step===2?core.COUNTRIES[state.country]:step===3?league?.nameKo:club?.nameKo;
+ const selectedCoach=coaches.byId(state.coachId),titles=["감독 선택","국가 선택","리그 선택","구단 선택","부임 준비"],descriptions=["함께 시즌을 시작할 감독을 선택하세요.",(selectedCoach?.nameKo||"")+" 감독님, 첫 시즌을 시작할 국가를 선택하세요.","첫 시즌에 도전할 무대를 선택하세요.","엠블럼을 넘겨보며 당신이 이끌 구단을 선택하세요.","새로운 구단에서 첫 시즌을 시작합니다."],selection=step===1?selectedCoach?.nameKo:step===2?core.COUNTRIES[state.country]:step===3?league?.nameKo:club?.nameKo;
  const action=["감독 선택 완료","국가 선택 완료","리그 선택 완료","이 구단 선택","커리어 시작"][step-1];
  const previewKey=[step,state.coachSet,state.coachId,state.country,state.league,state.club].join(":");const previewEnter=lastWizardPreviewKey!==previewKey;lastWizardPreviewKey=previewKey;
  el.innerHTML='<section class="workspace wizard game-onboarding draft-onboarding onboarding-step-'+step+'" data-preview-enter="'+previewEnter+'"><div class="onboarding-body"><div class="onboarding-stage"><div class="onboarding-intro"><div class="onboarding-prompt"><h1 id="onboarding-title" tabindex="-1" data-motion-text="title">'+esc(titles[step-1])+'</h1><p data-motion-text="body">'+esc(descriptions[step-1])+'</p></div><ol class="onboarding-steps" aria-label="커리어 설정 진행 단계">'+names.map((name,i)=>'<li class="'+(step===i+1?"current":step>i+1?"complete":"")+'" '+(step===i+1?'aria-current="step"':'')+'><span class="onboarding-step-dot" aria-hidden="true"></span><span>'+name+'</span></li>').join("")+'</ol></div><div class="onboarding-content">'+content+'</div>'+(state.error?'<p role="alert" class="error">'+esc(state.error)+'</p>':'')+'</div></div><footer class="onboarding-actions"><div class="onboarding-action-inner">'+button("이전",step===1?"launch":"back","button secondary")+'<div class="onboarding-selection">'+(selection?''+(step>=4&&club?logo(club,"draft-footer-crest"):"")+'<span>선택</span><strong>'+esc(selection)+'</strong>':'<span>선택을 완료하면 다음 단계로 이동할 수 있습니다.</span>')+'</div>'+button(action,step===5?"start":"next","button primary",blocked)+'</div></footer></section>';
@@ -588,26 +630,29 @@ document.getElementById("game-logout")?.addEventListener("click",()=>{
  closeReplay();resetUpgradeUI();state.page="launch";state.error="";state.career=null;readSaves();render();window.scrollTo(0,0);
 });
 el.addEventListener("input",e=>{if(e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!state.manager.trim()||!coaches.byId(state.coachId)}});
-el.addEventListener("change",e=>{if(e.target.id==="coach-carousel-jump"){const index=coaches.profiles.findIndex(p=>p.id===e.target.value);if(index>=0)selectCoachAt(index);return;}if(e.target.id==="stats-round"&&state.tab==="records"){state.statRound=Number(e.target.value);render()}});
+el.addEventListener("change",e=>{if(e.target.id==="coach-carousel-jump"){const index=coaches.profiles.findIndex(p=>p.id===e.target.value);if(index>=0)selectCoachAt(index);return;}if(e.target.id==="draft-orbit-jump"){selectDraftOrbit(draftOrbitKind(),e.target.value);return;}if(e.target.id==="stats-round"&&state.tab==="records"){state.statRound=Number(e.target.value);render()}});
 el.addEventListener("error",e=>{if(e.target.tagName==="IMG"&&e.target.closest?.(".pack-face")){e.target.hidden=true;return;}if(e.target.classList?.contains("squad-sprite")){e.target.hidden=true;e.target.parentElement?.classList.add("portrait-missing")}},true);
 let coachSwipe=null,coachSwipeAt=0;
 el.addEventListener("keydown",e=>{
- if(state.page!=="wizard"||state.step!==1||!e.target.closest?.(".coach-carousel-stage")||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(state.page!=="wizard"||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(draftOrbitKind()&&e.target.closest?.(".draft-orbit-stage")&&["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();moveDraftOrbit(e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:e.key,true);return;}
+ if(state.step!==1||!e.target.closest?.(".coach-carousel-stage"))return;
  const moves={ArrowLeft:-1,ArrowRight:1};if(!Object.hasOwn(moves,e.key)&&!["Home","End"].includes(e.key))return;
  e.preventDefault();selectCoachAt(e.key==="Home"?0:e.key==="End"?coaches.profiles.length-1:coachIndex()+moves[e.key],true);
 });
-el.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.isPrimary&&e.target.closest?.(".coach-carousel-track"))coachSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};});
+el.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.isPrimary&&(e.target.closest?.(".coach-carousel-track")||e.target.closest?.(".draft-orbit-track")))coachSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,step:state.step};});
 el.addEventListener("pointercancel",()=>{coachSwipe=null;});
-el.addEventListener("pointerup",e=>{if(!coachSwipe||coachSwipe.id!==e.pointerId)return;const dx=e.clientX-coachSwipe.x,dy=e.clientY-coachSwipe.y;coachSwipe=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.35){coachSwipeAt=Date.now();selectCoachAt(coachIndex()+(dx<0?1:-1));}});
-el.addEventListener("click",e=>{if(coachSwipeAt&&Date.now()-coachSwipeAt<500&&e.target.closest?.(".coach-carousel-card")?.dataset?.coach){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"){e.target.close();return;}const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.action==="replay-close"){closeReplay();return;}if(b.dataset.action==="replay-again"){runReplay();return;}if(b.dataset.replayIndex!==undefined){openReplay(Number(b.dataset.replayRound),Number(b.dataset.replayIndex));return;}if(state.page==="live")return handleLive(b);if(handleUpgradeAction(b))return;if(handlePackAction(b))return;state.error="";
+el.addEventListener("pointerup",e=>{if(!coachSwipe||coachSwipe.id!==e.pointerId)return;const dx=e.clientX-coachSwipe.x,dy=e.clientY-coachSwipe.y,step=coachSwipe.step;coachSwipe=null;if(step===state.step&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.35){coachSwipeAt=Date.now();if(step===1)selectCoachAt(coachIndex()+(dx<0?1:-1));else moveDraftOrbit(dx<0?1:-1);}});
+el.addEventListener("click",e=>{if(coachSwipeAt&&Date.now()-coachSwipeAt<500&&(e.target.closest?.(".coach-carousel-card")?.dataset?.coach||e.target.closest?.(".draft-orbit-card")?.dataset?.orbitId)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"){e.target.close();return;}const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.action==="replay-close"){closeReplay();return;}if(b.dataset.action==="replay-again"){runReplay();return;}if(b.dataset.replayIndex!==undefined){openReplay(Number(b.dataset.replayRound),Number(b.dataset.replayIndex));return;}if(state.page==="live")return handleLive(b);if(handleUpgradeAction(b))return;if(handlePackAction(b))return;state.error="";
  if(b.dataset.action==="close-player"){document.getElementById("squad-player-dialog")?.close();return;}
  if(b.dataset.player){return openSquadPlayer(b.dataset.player);}
  if(b.dataset.squadFilter&&state.page==="dashboard"&&state.tab==="squad"){const k=b.dataset.squadFilter;if(SQUAD_FILTERS.some(([v])=>v===k)){state.squadFilter=k;render();el.querySelector?.('[data-squad-filter="'+k+'"]')?.focus?.({preventScroll:true});}return;}
  if(b.dataset.coachMove){const move=Number(b.dataset.coachMove);if(move===1||move===-1)selectCoachAt(coachIndex()+move);return;}
  if(b.dataset.coach){const index=coaches.profiles.findIndex(p=>p.id===b.dataset.coach);if(index>=0)selectCoachAt(index,true);return;}
- if(b.dataset.country){const code=b.dataset.country;if(!leagues.some(l=>l.id.startsWith(code)&&l.ready)||!Object.hasOwn(core.COUNTRIES,code))return;if(state.country!==code){state.country=code;state.league="";state.club="";}render();el.querySelector?.('[data-country="'+code+'"]')?.focus?.({preventScroll:true});return;}
- if(b.dataset.league){const id=b.dataset.league;if(!leagues.some(l=>l.id===id&&id.startsWith(state.country)&&l.ready))return;if(state.league!==id){state.league=id;state.club="";}render();el.querySelector?.('[data-league="'+id+'"]')?.focus?.({preventScroll:true});return;}
- if(b.dataset.club){if(!currentLeague()?.teams.some(t=>t.id===b.dataset.club))return;const list=el.querySelector?.(".draft-club-grid"),top=list?.scrollTop||0;if(state.club!==b.dataset.club)pendingClubReveal=b.dataset.club;state.club=b.dataset.club;render();const updated=el.querySelector?.(".draft-club-grid");if(updated)updated.scrollTop=top;el.querySelector?.('[data-club="'+state.club+'"]')?.focus?.({preventScroll:true});if(window.matchMedia?.("(max-width: 900px)")?.matches)document.getElementById("club-preview")?.scrollIntoView?.({block:"start",behavior:"auto"});return;}
+ if(b.dataset.orbitMove){moveDraftOrbit(Number(b.dataset.orbitMove));return;}
+ if(b.dataset.country){selectDraftOrbit("country",b.dataset.country,true);return;}
+ if(b.dataset.league){selectDraftOrbit("league",b.dataset.league,true);return;}
+ if(b.dataset.club){selectDraftOrbit("club",b.dataset.club,true);return;}
  if(b.dataset.tab){if(!CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))return;if(state.tab==="upgrade"&&b.dataset.tab!=="upgrade")resetUpgradeUI();state.tab=b.dataset.tab;if(state.tab==="match")state.reportRound=null;if(!["packs","cards"].includes(state.tab)){clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";}return render()}
  if(b.dataset.statMode){if(["rank","round","awards"].includes(b.dataset.statMode)){state.statMode=b.dataset.statMode;state.statAll=false;}return render()}
  if(b.dataset.statMetric){if(Object.hasOwn(seasonStats.METRICS,b.dataset.statMetric)){state.statMetric=b.dataset.statMetric;state.statAll=false;}return render()}
