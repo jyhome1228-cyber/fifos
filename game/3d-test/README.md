@@ -1,8 +1,29 @@
-# FORZA ELEVEN · 3D test, v5 — positional tactics and natural movement
+# FORZA ELEVEN · 3D test, v6 — live manager tactics
 
 Standalone stage: `/game/3d-test/`. Existing career game, teams, league data and production match engine are untouched. **Ball play** is the default; select **이동** to return to the movement benchmark.
 
-## What's new in v5
+## What's new in v6
+
+- Live, independent HOME/AWAY manager orders: **수비형 (defensive), 균형형 (balanced), 공격형 (attacking)**. The default balanced preset preserves v5 behavior. The active 4-3-3 roles are unchanged; this is a mentality switch, not a new formation system.
+- Presets affect actual simulation decisions: defensive/attacking line depth, team width, fullback overlap, press selection/reach/commitment, cover, counterattack and counterpress, support runs, pass preference, dribbling and shot selection. Targets are filtered, with the existing physical acceleration/turning limits; changing an order does not teleport players.
+- The worker applies each validated order without advancing the physics clock, sends a revision/acknowledgment to the HUD, and retains tactics after goals and kickoffs. Explicit match reset restores balanced orders. The controls work while playing or paused; an order neither resets the score nor discards ongoing ball action.
+- HUD displays the actual mean center-back distance from the team's own goal line and actual outfield team width. No renderer-driven AI, extra player geometry or duplicate GLB downloads. The stationary loose-ball recovery boundary now matches the pitch, including near the touchlines.
+
+### Deterministic 22-player live tactics checks
+
+Same seed, starting formation and balanced opponent, 900 simulation seconds per HOME preset:
+
+| HOME preset | Mean CB line (m) | Mean width (m) | Press active (s) | HOME shots |
+|---|---:|---:|---:|---:|
+| Defensive | 18.22 | 35.34 | 333.3 | 1 |
+| Balanced | 31.33 | 41.58 | 417.9 | 9 |
+| Attacking | 37.01 | 43.48 | 490.7 | 17 |
+
+A paired comparison forks an identical live state at 12 s and advances each preset another 8 s: defensive/attacking mean CB line 23.36/30.91 m, mean width 32.69/38.40 m. Physical state is identical at the instant of the order, then trajectories diverge. A fourth 900 s drill applies eight live orders across both teams, reaches the end without a stationary-ball deadlock, retains tactics across goals and produces 197 passes and 13 shots. These are deterministic drill outcomes, not calibrated league statistics or expected score guarantees.
+
+The Chromium manager browser test checks live orders, paused physical-state invariance, independent team orders, rapid sequential acknowledgment, resume, explicit reset, legacy movement mode, render budget and responsive layout at desktop and emulated mobile viewports. Both passed with 31,454 rendered triangles, 36 draw calls, one original GLB fetch and 22 players in the sampled low-quality view. Software-rendered short FPS samples were 18.1 / 24.3; no physical GPU or deployment-performance claim is implied.
+
+## Positional tactics (v5 carried forward)
 
 - 4-3-3 roles: GK, LB, LCB, RCB, RB, LCM, DM, RCM, LW, ST, RW. In possession, the ball-side fullback can overlap while the far-side fullback and center backs preserve rest defense. The DM supports behind the ball; the two CMs form passing angles, the wingers retain width or attack the far post, and the striker stretches the back line.
 - Out of possession: coordinated back line, distinct goal-side zonal marking of nearby threats, midfield screen and higher outlet. One committed primary presser and one cover player per defending team; commitment/hysteresis limit reassignment. A support runner holds a run briefly; conservative defender-depth cue prevents some premature runs but **does not adjudicate offside**.
@@ -47,6 +68,7 @@ python -m http.server 8000
 node game/3d-test/motion.test.mjs
 node game/3d-test/ball-motion.test.mjs
 node game/3d-test/tactics.test.mjs
+node game/3d-test/manager-tactics.test.mjs
 node game/3d-test/shot-physics.test.mjs
 node game/3d-test/render-policy.test.mjs
 node game/3d-test/assets.test.mjs
@@ -54,7 +76,7 @@ node game/3d-test/assets.test.mjs
 
 Open http://localhost:8000/game/3d-test/ in a WebGL2 browser. Select 볼 플레이 (default), 2× speed to preview faster, and 중계 or 선수 추적 for motion inspection.
 
-V5 deterministic 900-second regression: 22 players, 201 passes, 163 completions, 38 interceptions, 17 shots, 14 on-target outcomes, 8 goals (4:4), 6 goalkeeper saves, 1 outfield block, 2 woodwork contacts, 16 controlled steals, 58 possession transitions, 8 kickoffs and 2 boundary restarts. All eight tactical phases and 16 distinct role/intent targets were exercised. Minimum sampled player gap 0.818 m (v4 baseline 0.693 m), max horizontal ball speed 24.901 m/s. 4,423 tactical plans for 18,000 physics ticks. Same starting conditions give identical snapshots. These are drill results, not match balance or official analytics; 8 goals in 15 minutes is not a production tuning target.
+V5 deterministic 900-second regression (reproduced by the v6 balanced preset): 22 players, 201 passes, 163 completions, 38 interceptions, 17 shots, 14 on-target outcomes, 8 goals (4:4), 6 goalkeeper saves, 1 outfield block, 2 woodwork contacts, 16 controlled steals, 58 possession transitions, 8 kickoffs and 2 boundary restarts. All eight tactical phases and 16 distinct role/intent targets were exercised. Minimum sampled player gap 0.818 m (v4 baseline 0.693 m), max horizontal ball speed 24.901 m/s. 4,423 tactical plans for 18,000 physics ticks. Same starting conditions give identical snapshots. These are drill results, not match balance or official analytics; 8 goals in 15 minutes is not a production tuning target.
 
 CPU-only 900-second simulation repeated four times on this environment: 0.028–0.041 ms per physics tick (including initial warmup; no renderer). Software-rendered Chromium low-quality wide view: 31,550 triangles, 38 draws, 22 models; short sample 19.6 FPS at desktop 1366×768 / 26.1 FPS at emulated mobile 390×844. Actual GPU, thermal load and device performance remain unverified.
 
@@ -69,6 +91,7 @@ node game/3d-test/tools/browser-test.cjs
 node game/3d-test/tools/ball-browser-test.cjs
 node game/3d-test/tools/shot-browser-test.cjs
 node game/3d-test/tools/tactics-browser-test.cjs
+node game/3d-test/tools/manager-browser-test.cjs
 ```
 
 Optional `FORZA_TEST_URL`, `FORZA_CHROMIUM`, `FORZA_SOFTWARE=1`, `FORZA_SCREENSHOTS=1`. The shot browser test checks desktop/mobile viewports, actual shots, keeper action sampling, score and goal overlay, kickoff, mode changes, pause/resume, reset, one GLB request and overflow. The v5 tactics browser test checks real ball steals/transition HUD, 22-player load, wide rendering budget, tracking LOD, pause/resume, mode changes/reset, one GLB load and desktop/mobile layout. Software-rendered Chromium readings are not physical device GPU performance guarantees.

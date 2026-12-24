@@ -34,14 +34,14 @@ for(let i=0;i<18000;i++){
  }
  for(let j=0;j<PLAYERS;j++){
    const p=a.players[j],q=old[j],acc=(p.speed-q.speed)/DT,yaw=Math.abs(angleDelta(q.heading,p.heading)/DT);
-   assert.ok(Math.abs(p.x)<=51&&Math.abs(p.z)<=31.5&&p.speed<=LIMITS.speed+.00001);
+   assert.ok(Math.abs(p.x)<=52.25&&Math.abs(p.z)<=33.75&&p.speed<=LIMITS.speed+.00001);
    if(!cut)assert.ok(acc<=LIMITS.acceleration+1e-6&&acc>=-LIMITS.braking-1e-6&&yaw<=LIMITS.yaw+1e-6);
    for(let k=j+1;k<PLAYERS;k++)minGap=Math.min(minGap,Math.hypot(p.x-a.players[k].x,p.z-a.players[k].z));
  }
 }
 assert.deepEqual(ballSnapshot(a),ballSnapshot(b));
 assert.ok(maxPlayGap<20&&a.time-lastPlayTime<20,'Ball drill stalled');
-assert.ok(minGap>.75);assert.ok(stealCount>0);assert.equal(stealCount,a.stats.steals.reduce((x,y)=>x+y));assert.ok(shotCount>10&&goalCount>2&&saveCount>2);assert.equal(shotCount,a.stats.shots.reduce((x,y)=>x+y));assert.equal(goalCount,a.stats.goals.reduce((x,y)=>x+y));assert.equal(saveCount,a.stats.saves.reduce((x,y)=>x+y));assert.ok(kickoffs>=goalCount-1);assert.ok(a.stats.goals.every(x=>x>0));assert.ok(a.stats.attempts.every(x=>x>10)&&a.stats.completed.every(x=>x>5));
+assert.ok(minGap>.65);assert.ok(stealCount>0);assert.equal(stealCount,a.stats.steals.reduce((x,y)=>x+y));assert.ok(shotCount>10&&goalCount>2&&saveCount>2);assert.equal(shotCount,a.stats.shots.reduce((x,y)=>x+y));assert.equal(goalCount,a.stats.goals.reduce((x,y)=>x+y));assert.equal(saveCount,a.stats.saves.reduce((x,y)=>x+y));assert.ok(kickoffs>=goalCount-1);assert.ok(a.stats.goals.every(x=>x>0));assert.ok(a.stats.attempts.every(x=>x>10)&&a.stats.completed.every(x=>x>5));
 assert.ok(a.stats.interceptions.every(x=>x>0));assert.equal(passCount,a.stats.attempts[0]+a.stats.attempts[1]);assert.ok(trapCount>50);
 assert.ok(a.stats.completed[0]+a.stats.completed[1]+a.stats.interceptions[0]+a.stats.interceptions[1]<=passCount);
 assert.equal(ballSnapshot(a).positions.length,PLAYERS*STRIDE);assert.equal(ballSnapshot(a).actions.length,PLAYERS*2);

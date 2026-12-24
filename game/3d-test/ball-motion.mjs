@@ -1,5 +1,6 @@
 // Original 22-player possession, finishing and goalkeeper drill. Not the production match engine.
 import {createDrill,movePlayers,snapshot,DT,PLAYERS,clamp,angleDelta} from './motion.mjs';
+import {createManager,presetFor,managerSnapshot,setTeamPreset} from './manager-tactics.mjs';
 import {createTactics,updateTactics,tacticsSnapshot,dribbleGoal} from './tactics.mjs';
 import {FIELD_X,FIELD_Z,GOAL_HALF,GOAL_HEIGHT,GOAL_DEPTH,POST_RADIUS,BALL_RADIUS,goalCrossing,frameCollision} from './shot-physics.mjs';
 export {BALL_RADIUS};
@@ -27,7 +28,7 @@ export function createBallDrill(){
   s.ball={x:b.x,z:b.z,y:BALL_RADIUS,vx:0,vz:0,vy:0,owner,receiver:-1,lastTouch:owner,passFrom:-1,mode:'owned',holdSince:0,trapUntil:0,looseSince:0,travel:0};
   s.ballX=b.x;s.ballZ=b.z;s.pending=null;s.actions=Array.from({length:PLAYERS},()=>({kind:0,start:0}));
   s.stats=emptyStats();s.event={seq:1,type:'dribble',team:0,player:owner,target:-1,time:0};
-  s.previousPasser=-1;s.restart=null;s.goal=null;s.resetSerial=0;s.mode='ball';s.tactics=createTactics(s);updateTactics(s,0,true);s.dribblePlan=null;return s;
+  s.previousPasser=-1;s.restart=null;s.goal=null;s.resetSerial=0;s.mode='ball';s.manager=createManager();s.tactics=createTactics(s);updateTactics(s,0,true);s.dribblePlan=null;return s;
 }
 // Segment-distance tests avoid missing a moving ball between the 20 Hz snapshots.
 export function pointSegment(px,pz,ax,az,bx,bz){
@@ -36,10 +37,10 @@ export function pointSegment(px,pz,ax,az,bx,bz){
   return {distance:length(px-ax-t*dx,pz-az-t*dz),t};
 }
 function choosePass(s,owner){
-  const p=s.players[owner],b=s.ball;let best=null;
+  const p=s.players[owner],b=s.ball,preset=presetFor(s,team(owner));let best=null;
   for(let i=team(owner)*11;i<(team(owner)+1)*11;i++){
     if(i===owner||i%11===0)continue;
-    const q=s.players[i],d=distance(p,q);if(d<4.3||d>34)continue;
+    const q=s.players[i],d=distance(p,q);if(d<4.3||d>preset.passRange)continue;
     const lead=clamp(d/13,.35,1.25),runner=s.tactics.runs[team(owner)]===i;
     const g=s.tactics.targets[i],gx=g?.x??q.x,gz=g?.z??q.z,delta=length(gx-q.x,gz-q.z),ahead=runner?Math.min(delta,3.1):0;
     const target=position(q.x+Math.sin(q.heading)*q.speed*lead*.45+(delta>.1?(gx-q.x)/delta*ahead:0),q.z+Math.cos(q.heading)*q.speed*lead*.45+(delta>.1?(gz-q.z)/delta*ahead:0));
@@ -54,8 +55,8 @@ function choosePass(s,owner){
     }
     const progress=(q.x-p.x)*side(owner),angle=Math.abs(angleDelta(p.heading,heading(p,target)));
     const phase=s.tactics.phase[team(owner)],build=phase==='build',r=i%11;
-    const roleBonus=(runner?1.5:0)+(build&&(r===6||r===5||r===7)?1.10:0)+(phase==='final'&&r>=8?.55:0);
-    const score=2.30*clamp(clearance,0,4)+.95*clamp(receiverClear,0,5)+(phase==='counter'?.53:.34)*clamp(progress,-18,24)-.10*d-.78*angle-(i===s.previousPasser?2.0:0)+roleBonus;
+    const roleBonus=(runner?preset.runnerBonus:0)+(build&&(r===6||r===5||r===7)?1.10:0)+(phase==='final'&&r>=8?.55:0);
+    const score=preset.passClearance*clamp(clearance,0,4)+preset.passSpace*clamp(receiverClear,0,5)+(phase==='counter'?preset.counterProgress:preset.progress)*clamp(progress,-18,24)-preset.passDistance*d-.78*angle-(i===s.previousPasser?2.0:0)+roleBonus;
     if(!best||score>best.score)best={to:i,aimX:target.x,aimZ:target.z,score};
   }
   return best;
@@ -67,10 +68,10 @@ function pressure(s,owner){
 }
 function planPass(s){
   const b=s.ball;if(b.owner<0||b.mode!=='owned'||s.pending||s.time<b.trapUntil)return;
-  const p=s.players[b.owner],held=s.time-b.holdSince,sg=side(b.owner);
+  const p=s.players[b.owner],held=s.time-b.holdSince,sg=side(b.owner),preset=presetFor(s,team(b.owner));
   // Shoot only from a plausible scoring position; otherwise keep the build-up.
   const goalDist=length(sg*FIELD_X-p.x,p.z),angle=Math.atan2(Math.abs(p.z),Math.max(1,FIELD_X-sg*p.x));
-  if(b.owner%11!==0&&held>=.75&&sg*p.x>24&&goalDist<29&&angle<.91){
+  if(b.owner%11!==0&&held>=.75&&sg*p.x>preset.shotMin&&goalDist<preset.shotDistance&&angle<.91){
     const keeper=s.players[(1-team(b.owner))*11],n=s.stats.shots[0]+s.stats.shots[1];
     const corner=keeper.z>.20?-1:keeper.z<-.20?1:n%2?1:-1;
     const aimZ=corner*(n%6===4?3.90:1.82+(n%4)*.34);
@@ -80,7 +81,7 @@ function planPass(s){
     event(s,'shotPrepare',b.owner);return;
   }
   const press=pressure(s,b.owner);
-  if(held<.90||held<(press<2.6?1.05:2.15)&&Math.abs(p.x)<42)return;
+  if(held<preset.passMin||held<(press<2.6?preset.passUnderPressure:preset.passNormal)&&Math.abs(p.x)<42)return;
   const choice=choosePass(s,b.owner);if(!choice)return;
   s.pending={from:b.owner,...choice,kind:'pass',stage:'align',began:s.time,face:heading(p,{x:choice.aimX,z:choice.aimZ})};
   event(s,'prepare',b.owner,choice.to);
@@ -97,7 +98,7 @@ function formationGoals(s,dt){
     }
     for(let i=0;i<PLAYERS;i++){
       const p=s.players[i],d=distance(p,b);
-      if(i===b.claimant)goals[i]={...position(b.x,b.z),speedCap:3.2};
+      if(i===b.claimant)goals[i]={x:clamp(b.x,-52.25,52.25),z:clamp(b.z,-33.75,33.75),speedCap:3.2,space:2.1};
       else if(d<4.6){const ux=d>.01?(p.x-b.x)/d:side(i),uz=d>.01?(p.z-b.z)/d:0;goals[i]={...position(b.x+ux*4.8,b.z+uz*4.8),speedCap:3.3};}
     }
   }
@@ -348,6 +349,11 @@ function clearActions(s){
     if(a.kind&&s.time-a.start>=duration)s.actions[i]={kind:0,start:0};
   }
 }
+export function applyManagerTactic(s,t,id){
+  const revision=s.manager.revision,ok=setTeamPreset(s,t,id);
+  if(ok&&s.manager.revision!==revision)updateTactics(s,0);
+  return ok;
+}
 export function stepBallDrill(s,dt=DT){
   if(dt>DT+1e-9){const n=Math.ceil(dt/DT);for(let i=0;i<n;i++)stepBallDrill(s,dt/n);return s;}
   if(!(dt>0))return s;
@@ -389,5 +395,5 @@ export function stepBallDrill(s,dt=DT){
 export function ballSnapshot(s){
   const base=snapshot(s),b=s.ball,actions=new Float32Array(PLAYERS*2);
   s.actions.forEach((a,i)=>{actions[i*2]=a.kind;actions[i*2+1]=a.start;});
-  return {...base,mode:'ball',ballY:b.y,ballVX:b.vx,ballVZ:b.vz,owner:b.owner,receiver:b.receiver,ballMode:b.mode,resetSerial:s.resetSerial,goal:s.goal?{...s.goal}:null,tactics:tacticsSnapshot(s),actions,event:{...s.event},stats:structuredClone(s.stats)};
+  return {...base,mode:'ball',ballY:b.y,ballVX:b.vx,ballVZ:b.vz,owner:b.owner,receiver:b.receiver,ballMode:b.mode,resetSerial:s.resetSerial,goal:s.goal?{...s.goal}:null,tactics:tacticsSnapshot(s),manager:managerSnapshot(s),actions,event:{...s.event},stats:structuredClone(s.stats)};
 }

@@ -46,6 +46,8 @@ export function stepDrill(s,dt=DT){
 // A stationary ball interaction may supply an explicit facing angle and speed cap.
 export function movePlayers(s,goals,dt=DT){
   const tactical=goals.some(g=>g.space!==undefined);
+  // Match players can reach the touchline; retain the legacy benchmark's narrower limits.
+  const fieldX=s.mode==='ball'?52.25:51,fieldZ=s.mode==='ball'?33.75:31.5;
   const targets=s.players.map((p,i)=>{
     const {x:tx,z:tz,face,speedCap=Infinity,space=3.5,engage=-2}=goals[i],keeper=i%11===0;
     let dx=tx-p.x,dz=tz-p.z,avoidCap=Infinity,escapeX=0,escapeZ=0;
@@ -113,12 +115,12 @@ export function movePlayers(s,goals,dt=DT){
     let goal=arrive*turnFactor;
     // No instant direction flips or acceleration jumps at the touchline.
     const mid=oldHeading+yawStep*.5,fx=Math.sin(mid),fz=Math.cos(mid);
-    const edge=Math.min(fx>0?(51-p.x)/Math.max(fx,.001):fx<0?(-51-p.x)/fx:Infinity,
-      fz>0?(31.5-p.z)/Math.max(fz,.001):fz<0?(-31.5-p.z)/fz:Infinity);
+    const edge=Math.min(fx>0?(fieldX-p.x)/Math.max(fx,.001):fx<0?(-fieldX-p.x)/fx:Infinity,
+      fz>0?(fieldZ-p.z)/Math.max(fz,.001):fz<0?(-fieldZ-p.z)/fz:Infinity);
     goal=Math.min(goal,Math.sqrt(2*LIMITS.braking*Math.max(0,edge-.2)));
     p.speed=oldSpeed+clamp(goal-oldSpeed,-LIMITS.braking*dt,LIMITS.acceleration*dt);
     const travel=(oldSpeed+p.speed)*.5*dt;
-    p.x=clamp(p.x+fx*travel,-51,51);p.z=clamp(p.z+fz*travel,-31.5,31.5);
+    p.x=clamp(p.x+fx*travel,-fieldX,fieldX);p.z=clamp(p.z+fz*travel,-fieldZ,fieldZ);
     p.accel=(p.speed-oldSpeed)/dt;
     p.phase+=phaseRate((oldSpeed+p.speed)*.5,p.turn)*dt;
   }

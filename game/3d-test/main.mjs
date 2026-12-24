@@ -2,11 +2,12 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './vendor/three-runtime.mjs';
 import {PLAYERS,STRIDE,createDrill,snapshot,gaitWeights,clamp,angleDelta} from './motion.mjs';
 import {createBallDrill,ballSnapshot,BALL_RADIUS,ACTION,actionDuration} from './ball-motion.mjs';
 import {ROLES} from './tactics.mjs';
+import {TACTIC_PRESETS} from './manager-tactics.mjs';
 import {FIELD_X,GOAL_HALF,GOAL_HEIGHT,GOAL_DEPTH} from './shot-physics.mjs';
 import {QUALITY,LEVELS,AdaptiveQuality,SnapshotBuffer,selectLod} from './render-policy.mjs';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loading=$('loading');
-const state={loadedCount:0,simTicks:0,positions:[],paused:false,fps:0,p95:0,draws:0,triangles:0,quality:'auto',profile:'medium',camera:'wide',assetLoads:0,lod:{high:0,medium:0,low:0,culled:0},poseUpdates:0,renderedFrames:0,playerTriangles:0,assetReadyMs:0,gaitClips:[],actionClips:[],mode:'ball',owner:-1,ballMode:'owned',event:null,stats:null,tactics:null,ballPosition:null,activeActions:0,actionSamples:0};
+const state={loadedCount:0,simTicks:0,positions:[],paused:false,fps:0,p95:0,draws:0,triangles:0,quality:'auto',profile:'medium',camera:'wide',assetLoads:0,lod:{high:0,medium:0,low:0,culled:0},poseUpdates:0,renderedFrames:0,playerTriangles:0,assetReadyMs:0,gaitClips:[],actionClips:[],mode:'ball',owner:-1,ballMode:'owned',event:null,stats:null,tactics:null,manager:null,managerAck:null,simTime:0,resetSerial:0,ballPosition:null,activeActions:0,actionSamples:0};
 window.__FORZA_3D_TEST__=state;
 let renderer,scene,camera,worker,players=[],shadows,ball,ownerMarker,ballMarker,crowd,crowdHigh,crowdLow,ready=false,running=true,hidden=document.hidden;
 const buffer=new SnapshotBuffer(110),adaptive=new AdaptiveQuality(innerWidth<700?0:1);
@@ -15,6 +16,8 @@ let cameraMode='wide',qualityMode='auto',drillMode='ball',profile=adaptive.tier,
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const cameraAim=V(0,0,0), cameraTarget=V(0,0,0), positionTarget=V(0,0,0), tmp=new T.Object3D();
 const frustum=new T.Frustum(),projectionView=new T.Matrix4(),playerSphere=new T.Sphere(V(0,0,0),1.45),camSpace=V(0,0,0);
+const managerButtons=Array.from(document.querySelectorAll('[data-manager-team]'));
+let nextManagerOrder=0,pendingManager=[null,null],managerSyncKey='',managerShapeAt=-Infinity;
 const labelProfile={low:'낮음',medium:'균형',high:'높음',original:'원본'};
 const GAITS=['Idle','Walk','Jog','Sprint'];
 const INTERACTIONS=['Kick_R','Trap','SaveLeft','SaveRight'];
@@ -271,9 +274,38 @@ function updateTransforms(sample){
   ballMarker.position.set(sample.ballX,.038,sample.ballZ);
   updatePlayHud(sample);
 }
+function syncManagerControls(manager,force=false){
+  $('manager-controls').hidden=drillMode!=='ball';
+  const enabled=ready&&drillMode==='ball'&&!!manager;
+  const key=JSON.stringify([enabled,manager?.presets,manager?.revision,pendingManager.map(x=>x?.id)]);
+  if(force||key!==managerSyncKey){
+    managerSyncKey=key;
+    for(const button of managerButtons){
+      const t=Number(button.dataset.managerTeam),id=button.dataset.preset;
+      button.disabled=!enabled;
+      button.setAttribute('aria-pressed',String((manager?.presets?.[t]??'balanced')===id));
+      button.dataset.pending=String(pendingManager[t]?.preset===id);
+    }
+    for(let t=0;t<2;t++){
+      const id=manager?.presets?.[t]??'balanced',p=TACTIC_PRESETS[id];
+      $('manager-description-'+t).textContent=p.line+' 수비 라인 · '+p.pressure+' 압박';
+      $('manager-ack-'+t).textContent=pendingManager[t]?'지시 전달 중':manager?.changes[t]>0?p.label+' 적용 완료':p.label;
+      $('manager-ack-'+t).dataset.pending=String(!!pendingManager[t]);
+    }
+  }
+  // Player positions are sampled by the worker; throttle text updates separately from rendering.
+  const now=performance.now();
+  if(manager&&(force||now-managerShapeAt>=400)){
+    managerShapeAt=now;
+    for(let t=0;t<2;t++){
+      const shape=manager.shape[t];
+      $('manager-shape-'+t).textContent='수비 라인 '+shape.line.toFixed(1)+'m · 폭 '+shape.width.toFixed(1)+'m';
+    }
+  }
+}
 function updatePlayHud(sample,force=false){
   const isBall=sample.mode==='ball';
-  if(force){$('ball-stats').hidden=!isBall;$('tactical-hud').hidden=!isBall;}
+  if(force){$('ball-stats').hidden=!isBall;$('tactical-hud').hidden=!isBall;syncManagerControls(state.manager??sample.manager);}
   if(!isBall){if(force){$('play-event').textContent='4-3-3 포메이션 · 이동 테스트';$('ball-owner').textContent='—';$('score').textContent='11 v 11';$('goal-celebration').hidden=true;}return;}
   const e=sample.event;
   const eventChanged=e?.seq!==shownEvent;
@@ -378,12 +410,25 @@ async function init(){
   worker=new Worker('./motion-worker.mjs',{type:'module'});
   worker.onmessage=({data})=>{
     if(data.epoch!==epoch)return;
-    latest=data;buffer.push(data,performance.now());state.simTicks=data.tick;state.positions=Array.from(data.positions);state.mode=data.mode;state.owner=data.owner??-1;state.ballMode=data.ballMode;state.ballPosition=[data.ballX,data.ballY??.11,data.ballZ];state.event=data.event||null;state.stats=data.stats||null;state.tactics=data.tactics||null;
+    latest=data;buffer.push(data,performance.now());state.simTicks=data.tick;state.positions=Array.from(data.positions);state.mode=data.mode;state.owner=data.owner??-1;state.ballMode=data.ballMode;state.ballPosition=[data.ballX,data.ballY??.11,data.ballZ];state.event=data.event||null;state.stats=data.stats||null;state.tactics=data.tactics||null;state.manager=data.manager||null;state.simTime=data.time;state.resetSerial=data.resetSerial??0;
+    if(data.orderAck){
+      const ack=data.orderAck;state.managerAck=ack;
+      if((ack.team===0||ack.team===1)&&pendingManager[ack.team]?.id===ack.id){pendingManager[ack.team]=null;syncManagerControls(state.manager,true);if(!ack.accepted)$('manager-ack-'+ack.team).textContent='지시 적용 실패';}
+    }
+    syncManagerControls(state.manager);
   };worker.onerror=e=>fail(e);
+  for(const button of managerButtons)button.onclick=()=>{
+    if(!ready||drillMode!=='ball')return;
+    const t=Number(button.dataset.managerTeam),preset=button.dataset.preset;
+    if(!pendingManager[t]&&state.manager?.presets[t]===preset)return;
+    const id=++nextManagerOrder;pendingManager[t]={id,preset};
+    syncManagerControls(state.manager,true);
+    worker.postMessage({type:'manager',epoch,team:t,preset,id});
+  };
   $('play').onclick=()=>{running=!running;syncRun();};
   function restart(){
     epoch++;buffer.clear();latest=display=drillMode==='ball'?ballSnapshot(createBallDrill()):{...snapshot(createDrill()),mode:'movement',ballY:.11,owner:-1,receiver:-1};state.simTicks=0;state.positions=Array.from(latest.positions);
-    state.mode=drillMode;state.event=latest.event||null;state.stats=latest.stats||null;state.tactics=latest.tactics||null;state.actionSamples=0;shownEvent=-1;ballReset=true;
+    state.mode=drillMode;state.event=latest.event||null;state.stats=latest.stats||null;state.tactics=latest.tactics||null;state.manager=latest.manager||null;state.managerAck=null;state.simTime=0;state.resetSerial=0;pendingManager=[null,null];managerSyncKey='';managerShapeAt=-Infinity;state.actionSamples=0;shownEvent=-1;ballReset=true;
     for(const p of players){p.nextPose=0;p.actionKind=0;}
     updateTransforms(display);updatePlayHud(display,true);worker.postMessage({type:'reset',epoch,mode:drillMode});running=true;syncRun();
   }
@@ -393,6 +438,6 @@ async function init(){
   $('quality').onchange=e=>{qualityMode=state.quality=e.target.value;if(qualityMode==='auto'){adaptive.level=innerWidth<700?0:1;adaptive.slow=adaptive.fast=0;}applyProfile();};
   $('rate').onchange=e=>{worker.postMessage({type:'rate',value:Number(e.target.value)});};
   document.addEventListener('visibilitychange',()=>{hidden=document.hidden;buffer.clear();lastFrame=metricAt=performance.now();frameCount=0;frameTimes=[];syncRun();});
-  requestAnimationFrame(frame);await loadPlayers();updatePlayHud(display,true);syncRun();
+  requestAnimationFrame(frame);await loadPlayers();syncManagerControls(state.manager??display.manager,true);updatePlayHud(display,true);syncRun();
 }
 init().catch(fail);
