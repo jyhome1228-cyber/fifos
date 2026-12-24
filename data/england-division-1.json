@@ -16355,6 +16355,351 @@
             "physical": 53
           },
           "nameKo": "하비 돌턴"
+        },
+        {
+          "id": "ENG1-O-19",
+          "name": "Cian Merrigan",
+          "nameKo": "키언 메리건",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 64,
+          "stats": {
+            "diving": 64,
+            "handling": 62,
+            "kicking": 60,
+            "reflexes": 67,
+            "positioning": 64
+          },
+          "nationality": "Ireland"
+        },
+        {
+          "id": "ENG1-O-20",
+          "name": "Ibrahima Sarré",
+          "nameKo": "이브라히마 사레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 64,
+          "stats": {
+            "pace": 61,
+            "shooting": 37,
+            "passing": 54,
+            "dribbling": 52,
+            "defending": 68,
+            "physical": 70
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG1-O-21",
+          "name": "Mikkel Bjerre",
+          "nameKo": "미켈 비에레",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 64,
+          "stats": {
+            "pace": 70,
+            "shooting": 49,
+            "passing": 61,
+            "dribbling": 64,
+            "defending": 64,
+            "physical": 63
+          },
+          "nationality": "Denmark"
+        },
+        {
+          "id": "ENG1-O-22",
+          "name": "Nassim Zeroual",
+          "nameKo": "나심 제루알",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 64,
+          "stats": {
+            "pace": 69,
+            "shooting": 47,
+            "passing": 61,
+            "dribbling": 64,
+            "defending": 65,
+            "physical": 63
+          },
+          "nationality": "Algeria"
+        },
+        {
+          "id": "ENG1-O-23",
+          "name": "Rhys Trevelyan",
+          "nameKo": "리스 트레벨리언",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 64,
+          "stats": {
+            "pace": 58,
+            "shooting": 50,
+            "passing": 64,
+            "dribbling": 60,
+            "defending": 68,
+            "physical": 67
+          },
+          "nationality": "Wales"
+        },
+        {
+          "id": "ENG1-O-24",
+          "name": "Reuben Ashcroft",
+          "nameKo": "루벤 애시크로프트",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 64,
+          "stats": {
+            "pace": 64,
+            "shooting": 60,
+            "passing": 67,
+            "dribbling": 66,
+            "defending": 59,
+            "physical": 61
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-O-25",
+          "name": "Vasco Noronha",
+          "nameKo": "바스쿠 노로냐",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 66,
+          "stats": {
+            "pace": 69,
+            "shooting": 64,
+            "passing": 65,
+            "dribbling": 70,
+            "defending": 38,
+            "physical": 53
+          },
+          "nationality": "Portugal"
+        },
+        {
+          "id": "ENG1-O-26",
+          "name": "Chinedu Azubuike",
+          "nameKo": "치네두 아주부이케",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 67,
+          "stats": {
+            "pace": 70,
+            "shooting": 70,
+            "passing": 52,
+            "dribbling": 65,
+            "defending": 33,
+            "physical": 69
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-O-27",
+          "name": "Luka Vukelić",
+          "nameKo": "루카 부켈리치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/O-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 66,
+          "stats": {
+            "pace": 71,
+            "shooting": 64,
+            "passing": 62,
+            "dribbling": 70,
+            "defending": 38,
+            "physical": 56
+          },
+          "nationality": "Croatia"
         }
       ],
       "formation": "4-3-3",
@@ -16372,9 +16717,9 @@
         "ENG1-O-07"
       ],
       "strength": {
-        "rating": 67,
+        "rating": 67.3,
         "startingXI": 68.3,
-        "bench": 61.9,
+        "bench": 63.5,
         "attack": 69.3,
         "midfield": 67.7,
         "defence": 68,

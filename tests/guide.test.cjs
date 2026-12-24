@@ -1,6 +1,6 @@
 // Dependency-free data and rendering regression tests. Run: node tests/guide.test.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),leagueFiles=['england-division-1','england-division-2','england-division-3','england-division-4','germany-division-1','germany-division-2','france-division-1','france-division-2','italy-division-1','italy-division-2'],data=leagueFiles.map(n=>JSON.parse(fs.readFileSync(path.join(root,'data',n+'.json'),'utf8')));
+const root=path.resolve(__dirname,'..'),leagueFiles=['england-division-1','england-division-2','england-division-3','england-division-4','germany-division-1','germany-division-2','france-division-1','france-division-2','italy-division-1','italy-division-2','spain-division-1','spain-division-2'],data=leagueFiles.map(n=>JSON.parse(fs.readFileSync(path.join(root,'data',n+'.json'),'utf8')));
 const audit=JSON.parse(fs.readFileSync(path.join(root,'data','portrait-clips.json'),'utf8'));
 const elements=new Map(),listeners=new Map();
 const document={getElementById(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',open:false,addEventListener(type,fn){listeners.set(id+':'+type,fn)},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)},querySelectorAll(){return []}};
@@ -46,13 +46,17 @@ setTimeout(()=>{
   assert.equal(nSheet.toString('ascii',0,4),'RIFF');assert.equal(nSheet.toString('ascii',8,12),'WEBP');assert.equal(nSheet.readUInt32LE(4)+8,nSheet.length);assert.ok(nSheet[20]&0x10);
   assert.equal(require('node:crypto').createHash('sha256').update(nSheet).digest('hex'),'d749c13f1a80a0bbb08216e22959c03dd9b63b93bc1851e3f2dda802c458c714');
   for(let i=19;i<=27;i++)assert.deepEqual(audit.clips['ENG1-N-'+i],[0,0,418,0,418,418,0,418]);
+  const oSheet=fs.readFileSync(path.join(root,'public/assets/players/O-03.webp'));
+  assert.equal(oSheet.toString('ascii',0,4),'RIFF');assert.equal(oSheet.toString('ascii',8,12),'WEBP');assert.equal(oSheet.readUInt32LE(4)+8,oSheet.length);assert.ok(oSheet[20]&0x10);
+  assert.equal(require('node:crypto').createHash('sha256').update(oSheet).digest('hex'),'660af17232f9dfebfa2cce78d9e558b118bd543becf4d3965c298fe04fb3bac6');
+  for(let i=19;i<=27;i++)assert.deepEqual(audit.clips['ENG1-O-'+i],[0,0,418,0,418,418,0,418]);
   assert.ok(fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('mask-composite:intersect'));
   assert.equal(count('club-grid','class="club-card"'),clubTotal);
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
   run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
   for(const d of data)for(const t of d.teams){
     if(!t.players.length){run('renderClub('+JSON.stringify(t.id)+')');assert.ok(get('app').innerHTML.includes('선수단 제작 예정'),t.id);assert.equal(count('app','class="player-card"'),0,t.id);continue;}
-    assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,['ENG1-A','ENG1-B','ENG1-C','ENG1-D','ENG1-E','ENG1-F','ENG1-G','ENG1-H','ENG1-I','ENG1-J','ENG1-K','ENG1-L','ENG1-M','ENG1-N'].includes(t.id)?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
+    assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,['ENG1-A','ENG1-B','ENG1-C','ENG1-D','ENG1-E','ENG1-F','ENG1-G','ENG1-H','ENG1-I','ENG1-J','ENG1-K','ENG1-L','ENG1-M','ENG1-N','ENG1-O'].includes(t.id)?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
     for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
     run('renderClub('+JSON.stringify(t.id)+')');
     assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),t.players.length,t.id);assert.equal(count('app','--seam-top:'),t.players.length+11,t.id);
