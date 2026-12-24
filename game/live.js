@@ -20,18 +20,18 @@
   const next=root.FIFOSMatch.advanceRound(previous,league,tactic),fixture=next.fixtures.find(f=>f.round===previous.round&&(f.home===previous.clubId||f.away===previous.clubId));
   if(!fixture)throw Error("중계할 경기가 없습니다.");snapshot(fixture,DURATION);
   const ownHome=fixture.home===previous.clubId,team=league.teams.find(t=>t.id===previous.clubId),opponent=league.teams.find(t=>t.id===(ownHome?fixture.away:fixture.home)),plan=next.lineup,detail=next.detailTactics,home=ownHome?team:opponent,away=ownHome?opponent:team;
-  const initial=root.FIFOSAI.run(home,away,previous,fixture,plan,tactic,detail);
-  return {previous,next,fixture,league,trace:initial.trace,initialPlan:plan,initialTactic:tactic,initialDetail:detail,actions:[],minute:0,speed:1,paused:false,halftime:false,finished:false,saveError:"",team,opponent,ownHome,plan,tactic,detail,changes:[],windows:[],subCount:0,selectedOut:null,selectedIn:null,actionError:""};
+  const initial=root.FIFOSAI.run(home,away,previous,fixture,plan,tactic,detail,[],true);
+  return {previous,next,fixture,league,trace:initial.trace,frames:initial.frames,initialPlan:plan,initialTactic:tactic,initialDetail:detail,actions:[],minute:0,speed:1,paused:false,halftime:false,finished:false,saveError:"",team,opponent,ownHome,plan,tactic,detail,changes:[],windows:[],subCount:0,selectedOut:null,selectedIn:null,actionError:""};
  }
  function fitnessAt(s){return root.FIFOSAI.at(s.trace,s.fixture.report.incidents,s.minute);}
  function editable(s){if(!s||!s.paused||s.finished||s.minute>=DURATION)throw Error("경기를 일시정지한 후 변경하세요.");}
  function canSub(s){return !s.finished&&s.paused&&s.minute>0&&s.subCount<MAX_SUBS&&s.plan.bench.length>0&&(s.minute===45||s.windows.includes(s.minute)||s.windows.length<MAX_WINDOWS);}
  function recalculate(s,plan,tactic,detail,change){
-  const m=s.minute,old=s.fixture,F=root.FIFOSFitness,home=s.ownHome?s.team:s.opponent,away=s.ownHome?s.opponent:s.team,actions=[...s.actions,{minute:m,plan,tactic,detail,change}],run=root.FIFOSAI.run(home,away,s.previous,old,s.initialPlan,s.initialTactic,s.initialDetail,actions),fixture={...old,...run.result};
+  const m=s.minute,old=s.fixture,F=root.FIFOSFitness,home=s.ownHome?s.team:s.opponent,away=s.ownHome?s.opponent:s.team,actions=[...s.actions,{minute:m,plan,tactic,detail,change}],run=root.FIFOSAI.run(home,away,s.previous,old,s.initialPlan,s.initialTactic,s.initialDetail,actions,true),fixture={...old,...run.result};
   const before=snapshot(old,m),after=snapshot(fixture,m);if(JSON.stringify(before)!==JSON.stringify(after))throw Error("지난 경기 기록 변경 감지");
   snapshot(fixture,DURATION);
   const fixtures=s.next.fixtures.map(f=>f.round===old.round&&f.home===old.home&&f.away===old.away?fixture:f),next={...s.next,fixtures,fitness:F.recover(s.previous.fitness,s.league.teams,fixtures,old.round),discipline:root.FIFOSDiscipline.recover(s.previous.discipline,s.league.teams,fixtures,old.round)};
-  Object.assign(s,{plan,tactic,detail,fixture,next,actions,changes:actions.map(e=>e.change),trace:run.trace});
+  Object.assign(s,{plan,tactic,detail,fixture,next,actions,changes:actions.map(e=>e.change),trace:run.trace,frames:run.frames});
  }
  function forStorage(s){if(!s.finished)throw Error("경기 종료 후 저장할 수 있습니다.");return {...s.next,fixtures:s.next.fixtures.map(f=>{if(f.round!==s.previous.round||f.home===s.previous.clubId||f.away===s.previous.clubId||!f.report)return f;const {timeline,possessions,...report}=f.report;return {...f,report:{...report,incidents:(report.incidents||[]).filter(e=>e.type!=="foul")}};})};}
  function substitute(s,index,id){editable(s);if(!canSub(s))throw Error("교체 가능 횟수 또는 후보 명단을 확인하세요.");const L=root.FIFOSLineup,ss=L.slots(s.plan.formation),p=s.team.players.find(p=>p.id===id);if(!Number.isInteger(index)||!ss[index]||!s.plan.bench.includes(id)||!L.fit(p,ss[index].position))throw Error("해당 위치에 교체할 수 없습니다.");
@@ -40,7 +40,7 @@
   s.subCount++;if(s.minute!==45&&!s.windows.includes(s.minute))s.windows.push(s.minute);s.selectedOut=null;s.selectedIn=null;return s;
  }
  function setTactics(s,tactic,detail){editable(s);if(!Object.hasOwn(root.FIFOSMatch.TACTICS,tactic))throw Error("팀 전술 오류");const d=root.FIFOSTactics.normalize(detail);if(s.tactic===tactic&&JSON.stringify(s.detail)===JSON.stringify(d))return s;recalculate(s,s.plan,tactic,d,{minute:s.minute,type:"tactics",tactic,detail:d});return s;}
- function tick(session){if(session.paused||session.finished)return session;session.minute=Math.min(DURATION,session.minute+1);if(session.minute===45&&!session.halftime){session.halftime=true;session.paused=true;}if((session.fixture.report.incidents||[]).some(e=>e.minute===session.minute&&e.side===(session.ownHome?'home':'away')&&(e.type==='injury'||e.type==='red')))session.paused=true;if(session.minute===DURATION){session.finished=true;session.paused=true;}return session;}
+ function tick(session){if(session.paused||session.finished)return session;session.minute=Math.min(DURATION,session.minute+1);if(session.minute===45&&!session.halftime){session.halftime=true;if(!session.frames?.length)session.paused=true;}if(!session.frames?.length&&(session.fixture.report.incidents||[]).some(e=>e.minute===session.minute&&e.side===(session.ownHome?"home":"away")&&(e.type==="injury"||e.type==="red")))session.paused=true;if(session.minute===DURATION){session.finished=true;session.paused=true;}return session;}
  function finish(session){session.minute=DURATION;session.finished=true;session.paused=true;return session;}
  root.FIFOSLive={SPEEDS,DURATION,MAX_SUBS,MAX_WINDOWS,snapshot,create,tick,finish,fitnessAt,forStorage,canSub,substitute,setTactics};
 })(globalThis);

@@ -29,10 +29,11 @@
   if(made){state.plan=L.validate(state.team,{...state.plan,ids,bench});if(m!==45&&!state.windows.includes(m))state.windows.push(m);}
   return changes;
  }
- function run(home,away,career,fixture,userPlan,tactic,detail,actions=[]){
+ function run(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false){
   const L=root.FIFOSLineup,F=root.FIFOSFitness,M=root.FIFOSMatch,homeState=home.id===career.clubId?user(home,userPlan,tactic,detail):prepare(home,career),awayState=away.id===career.clubId?user(away,userPlan,tactic,detail):prepare(away,career),seed=career.id+"|"+career.season+"|"+fixture.round+"|"+fixture.home+"|"+fixture.away;
   const refereePolicy=root.FIFOSReferees?.policy(career,fixture)||null;
-  let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null;
+  let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[];
+  const spatial=!!root.FIFOSSpatial&&[home.id,away.id].includes(career.clubId);
   const pending=actions.slice();const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
   function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
   // Kickoff changes affect future only, while retaining the original chosen formation in report.
@@ -40,17 +41,19 @@
    if(minute>0){changes.push(...decide(homeState,minute,score(),base,incidents,"home"),...decide(awayState,minute,score(),base,incidents,"away"));}
    applyUser(minute);
    const h=L.apply(home,homeState.plan),a=L.apply(away,awayState.plan),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
-   r=M.simulate(h,a,{seed,refereePolicy,afterMinute:minute,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")});
+   endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
+   r=M.simulate(h,a,{seed,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")});
    if(!initial)initial=r.report;final=r.report;
-   const next=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));
+   const next=r.endMinute??Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));
    if(next<=minute)throw Error("AI 경기 구간 오류");
+   if(spatial){spatialState=r.spatialState;if(captureFrames)frames.push(...r.frames);}
    const elapsed=next-minute,prefix=r.report.incidents.filter(e=>e.minute<=next);timeline.push(...r.report.timeline.filter(e=>e.minute<=next));decisions.push(...(r.report.decisions||[]).filter(e=>e.minute<=next));possessions.push(...r.report.possessions.slice(0,elapsed));incidents=prefix;
    trace.push({minute,end:next,base,homeModel:hm,awayModel:am,homeTactic:homeState.tactic,awayTactic:awayState.tactic});
    homeRecords=F.merge(homeRecords,hm,elapsed,incidents,minute);awayRecords=F.merge(awayRecords,am,elapsed,incidents,minute);
    base={...base,...F.at(hm,elapsed,incidents,minute),...F.at(am,elapsed,incidents,minute)};minute=next;
   }
   const pos=Math.round(possessions.reduce((s,v)=>s+v,0)/90),summary=side=>{const t=timeline.filter(e=>e.side===side);return {shots:t.length,onTarget:t.filter(e=>e.type!=="miss").length,xg:round(t.reduce((s,e)=>s+e.xg,0)),possession:side==="home"?pos:100-pos,penalties:t.filter(e=>e.restart==="penalty").length,varReviews:decisions.filter(e=>e.side===side&&e.type==="var").length,...root.FIFOSDiscipline.counts(incidents,side)};},goals=score();
-  const report={...initial,home:summary("home"),away:summary("away"),timeline,decisions,possessions,incidents,events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),fitness:{home:homeRecords,away:awayRecords},changes,finalHomeXI:final.homeXI,finalAwayXI:final.awayXI,finalHomeTactic:final.homeTactic,finalAwayTactic:final.awayTactic,finalHomeDetails:final.homeDetails,finalAwayDetails:final.awayDetails,homeCoach:homeState.coach||"사용자 감독",awayCoach:awayState.coach||"사용자 감독"};report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace};
+  const report={...initial,home:summary("home"),away:summary("away"),timeline,decisions,possessions,incidents,events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),fitness:{home:homeRecords,away:awayRecords},changes,finalHomeXI:final.homeXI,finalAwayXI:final.awayXI,finalHomeTactic:final.homeTactic,finalAwayTactic:final.awayTactic,finalHomeDetails:final.homeDetails,finalAwayDetails:final.awayDetails,homeCoach:homeState.coach||"사용자 감독",awayCoach:awayState.coach||"사용자 감독"};report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
  root.FIFOSAI={style,prepare,run,at};

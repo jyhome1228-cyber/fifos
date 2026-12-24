@@ -318,3 +318,11 @@ html:has(.pm-shell,.broadcast-shell,.pm-kickoff){scrollbar-gutter:stable}
 @media(max-width:640px){.game .pm-shell{grid-template-rows:auto minmax(0,1fr) auto}.pm-player-slot{width:min(17%,86px)}.pm-lineup-row{padding-inline:2px;gap:4px}.pm-officials .referee-face{flex-basis:72px;width:72px;height:72px}.pm-actions{min-height:0}.broadcast-crest{width:39px;height:39px;padding:3px}.broadcast-stadium{padding:9px 9px 10px}.broadcast-score-main{gap:4px}.broadcast-score-center>strong{font-size:36px}.broadcast-command,.broadcast-stats,.broadcast-pitch-card{padding:9px}}
 @media(prefers-reduced-motion:reduce){.pm-kickoff[data-pm-exit="true"]{animation:none}}
 html[data-forza-reduce-motion="true"] .pm-kickoff[data-pm-exit="true"]{animation:none}
+
+/* Keep the venue guide and the kickoff action together, instead of a large
+   empty spacer at tall desktop resolutions. */
+@media(min-width:881px){
+ .game .pm-shell:has(.pm-venue){grid-template-rows:auto auto auto;align-content:start}
+ .pm-shell:has(.pm-venue) .pm-venue-picture{min-height:clamp(256px,34vh,400px)}
+ .pm-shell:has(.pm-venue) .pm-actions{position:sticky;bottom:0}
+}
