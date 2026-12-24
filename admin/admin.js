@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, collection, collectionGroup, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, collection, collectionGroup, getCountFromServer, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // Firebase Web configuration is a public client identifier, not an admin credential.
 // Keep privileged Admin SDK keys and service-account files out of this repository.
@@ -43,14 +43,14 @@ async function loadOverview() {
   $("auth-state").textContent = "인증 연결됨";
   $("db-state").textContent = "조회 대기";
   try {
-    const usersSnap = await getDocs(query(collection(db, "users"), limit(500)));
-    $("metric-members").textContent = usersSnap.size.toLocaleString("ko-KR");
+    const usersCount = await getCountFromServer(collection(db, "users"));
+    $("metric-members").textContent = usersCount.data().count.toLocaleString("ko-KR");
     $("db-state").textContent = "연결됨";
     $("metric-careers").textContent = "—";
     // Career count is intentionally queried separately; it may require a collection-group index.
     try {
-      const careersSnap = await getDocs(query(collectionGroup(db, "careers"), limit(1500)));
-      $("metric-careers").textContent = careersSnap.size.toLocaleString("ko-KR");
+      const careersCount = await getCountFromServer(collectionGroup(db, "careers"));
+      $("metric-careers").textContent = careersCount.data().count.toLocaleString("ko-KR");
     } catch (error) {
       console.info("Career aggregate is not available yet:", error.code || error.message);
     }
