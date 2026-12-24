@@ -1,0 +1,81 @@
+/* Career broadcast — use the club's own reverse artwork on photography. */
+body.game #forza-intro{background:radial-gradient(ellipse at 70% 100%,#214976,#091b32 73%)}
+#forza-intro .forza-intro-mark img,#forza-intro .forza-sponsor-grid img,.game:has(.career-launch-scene,.career-setup) .game-utility-logo{filter:brightness(0) invert(1)}
+body.game #forza-intro:before,body.game #forza-intro:after{background:#62d5ff}
+#forza-intro .forza-intro-partners h2,#forza-intro button.intro-skip{color:#fff;background:transparent;border-color:#ffffff66}
+.game:has(.career-launch-scene,.career-setup) .game-utility-bar{background:#091a30;border-bottom:1px solid #ffffff24}
+.game:has(.career-launch-scene,.career-setup) .game-icon-btn{color:white;background:transparent}
+.game:has(.career-launch-scene,.career-setup) .game-icon-btn:hover{background:#294764}
+#game-app .career-launch-scene .welcome-image:after{background:linear-gradient(93deg,#06162df7,#0a2039bd 34%,transparent 79%),linear-gradient(0deg,#06182dbb,transparent 42%)}
+#game-app .career-launch-scene .welcome-menu-panel{width:min(100%,460px)}
+#game-app .career-launch-scene .welcome-menu-heading h1{font-weight:700;font-size:clamp(35px,4vw,58px);letter-spacing:-.03em}
+#game-app .career-launch-scene .welcome-actions .resume-club{background:linear-gradient(105deg,#134471ed,#0d2744cc);border:1px solid #73cafa70;box-shadow:inset 4px 0 #65dbff;color:white}
+#game-app .resume-team{border-color:#ffffff40}
+#game-app .resume-team small,#game-app .resume-note{color:#d3e6fa}
+#game-app .resume-mark{width:70px;height:70px}
+#game-app .career-launch-scene .welcome-actions .resume-club:hover{background:#164877}
+#game-app .career-launch-scene .welcome-actions .button:enabled,#game-app .resume-club{transition:transform .2s,background .2s}
+#game-app .career-launch-scene .welcome-actions :is(.button:enabled,.resume-club):hover{transform:translateX(5px)}
+#game-app .career-setup{background:linear-gradient(158deg,#0a1b31 10%,#183957 65%,#0b233d);--draft-accent:#167ab8}
+#game-app .career-setup .onboarding-stage{max-width:1520px;justify-content:center}
+#game-app .career-setup .onboarding-intro{border:0;padding:0}
+#game-app .career-setup .onboarding-prompt h1{color:white}
+#game-app .career-setup .onboarding-prompt p{color:#c7daec}
+#game-app .career-setup .onboarding-steps{counter-reset:stage;background:transparent;border:0;gap:5px}
+#game-app .career-setup .onboarding-steps li{counter-increment:stage;position:relative;background:#ffffff09;color:#bdcde0;border:0;border-bottom:3px solid #ffffff26;justify-content:center}
+#game-app .career-setup .onboarding-steps li>span:before{content:counter(stage,decimal-leading-zero);font-size:11px;margin-right:6px;opacity:.75}
+#game-app .career-setup .onboarding-steps li.complete{background:#183856;color:white;border-color:#588db4}
+#game-app .career-setup .onboarding-steps li small{color:#c9dff3}
+#game-app .career-setup .onboarding-steps li.current{background:#245177;color:white;border-color:#65dcff}
+#game-app .career-setup .onboarding-scene{margin-block:0;border:0;box-shadow:0 24px 60px #020f2138;background:#edf3f8}
+#game-app .career-setup .onboarding-actions{background:#fff;border-top:1px solid #d3dfeb}
+#game-app .career-setup .onboarding-actions .button.primary:enabled{background:#125490;color:white;border:0;box-shadow:inset 0 -3px #52cfff}
+#game-app .career-setup .onboarding-actions .button.primary:enabled:hover{background:#1268af}
+#game-app .career-setup .manager-name-stage{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(315px,53dvh,610px);background:#0a223f}
+#game-app .career-setup .manager-name-visual{position:absolute;inset:0;z-index:-1;height:100%;display:block}
+#game-app .career-setup .manager-name-visual:after{background:linear-gradient(90deg,#06192efc,#0b223edc 36%,#0b213b22 90%)}
+#game-app .career-setup .manager-name-visual-copy{display:none}
+#game-app .career-setup .manager-name-entry{width:min(100%,650px);background:none;padding:clamp(24px,5vw,84px)}
+#game-app .career-setup .manager-name-entry:before{content:"2026/27    •    MANAGER ID";font-size:12px;font-weight:700;letter-spacing:.14em;color:#72d9ff;margin-bottom:15px}
+#game-app .career-setup .manager-name-entry :is(label,span,input,p){color:white}
+#game-app .career-setup .manager-name-entry input{border-color:#6edfff;caret-color:#6edfff;font-weight:700}
+#game-app .career-setup .manager-name-entry input::placeholder{color:#becfe3}
+#game-app .career-setup #manager-name-help.manager-name-error{color:#ffbfaf}
+#game-app .career-setup.onboarding-step-1 .coach-carousel{background:radial-gradient(ellipse at center,#e9f5ff,#afc5da)}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card[data-distance="0"]{border-color:#125490;box-shadow:0 10px 26px #0b223c42}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card[data-distance="0"] .coach-carousel-caption{background:#102b49;color:white}
+#game-app .career-setup.onboarding-step-1 .coach-carousel-card[data-distance="0"] .coach-carousel-caption small{color:#cee0f2}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-card{background:transparent;border:0;border-bottom:1px solid #c8d6e3;box-shadow:none}
+#game-app .career-setup .draft-orbit[data-orbit-view="grid"] .draft-orbit-card[aria-pressed=true]{background:color-mix(in srgb,var(--orbit-color) 12%,#edf4fb);box-shadow:inset 0 -3px var(--orbit-color)}
+#game-app .career-setup .draft-orbit .draft-orbit-logo,#game-app .career-setup :is(.draft-league-team,.draft-region-league>span,.draft-region-mark,.select-club-bigcrest,.draft-appointment-crest,.draft-reveal-emblem),#game-app .hub-match-team .hub-match-crest,#game-app .appointment-handoff-crest{background:transparent!important;clip-path:none!important;padding:0!important;box-shadow:none!important;border:0!important}
+#game-app .draft-region-brand{filter:brightness(0) invert(1)}
+#game-app .career-setup .draft-region-hero .draft-region-shade{background:linear-gradient(110deg,#071930dc,#11294447),linear-gradient(0deg,#091a30cc,transparent)}
+#game-app .career-setup .draft-orbit-preview .select-club-hero{min-height:clamp(185px,26vh,300px)}
+#game-app .career-setup .draft-appointment-hero .draft-region-shade{background:linear-gradient(105deg,#071a32ed,color-mix(in srgb,var(--club-color) 53%,#081d37ba),#071b35ad)}
+#game-app .appointment-handoff,#game-app .career-setup .draft-club-reveal{background:linear-gradient(115deg,#081a31 15%,color-mix(in srgb,var(--club-color) 62%,#07192d) 15% 86%,#081a31 86%)}
+#game-app .appointment-handoff-inner small{font-size:11px;letter-spacing:.23em}
+#game-app .career-hub .hub-club-identity{border:0;border-right:4px solid var(--theme-brand);background:transparent}
+#game-app .career-hub .hub-facts{gap:1px;background:#ffffff29}
+#game-app .career-hub .hub-metric{background:#112b48;color:white;border:0;text-align:left}
+#game-app .career-hub .hub-metric:hover{background:#204464}
+#game-app .career-hub .hub-metric :is(span,small){color:#c7d9ed}
+#game-app .career-hub .hub-metric strong{color:white;font-weight:700}
+#game-app .hub-match-layout{min-height:clamp(290px,36vh,435px)}
+#game-app .hub-stadium:after{background:linear-gradient(#071932eb,#091f39a8 40%,#07172cf5)}
+#game-app .hub-match-team .hub-match-crest{width:clamp(72px,7vw,114px);height:clamp(72px,7vw,114px);filter:drop-shadow(0 3px 8px #07193370)}
+#game-app .hub-versus{font-style:italic;font-size:24px;color:#b6d9ed}
+@media(max-width:740px){
+ #game-app .career-setup .onboarding-steps li{padding:6px 2px;align-items:center;min-height:38px}
+ #game-app .career-setup .onboarding-steps li>span:before,#game-app .career-setup .onboarding-steps li small{display:none}
+ #game-app .career-setup .manager-name-visual:after{background:#081e39c9}
+ #game-app .career-setup .onboarding-intro{grid-template-columns:1fr;gap:12px}
+ #game-app .career-setup .draft-orbit-preview .select-club-hero{min-height:165px}
+}
+@keyframes fe-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fe-lens{from{transform:scale(1.065)}to{transform:scale(1)}}
+@keyframes fe-wipe{0%,65%{clip-path:polygon(0 0,120% 0,100% 100%,0 100%)}100%{clip-path:polygon(0 0,0 0,-20% 100%,0 100%)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app[data-screen-enter=true] :is(.welcome-menu-panel,.onboarding-scene,.hub-match-teams){animation:fe-enter .36s cubic-bezier(.16,.8,.25,1) both}
+ html:not([data-forza-reduce-motion=true]) #game-app[data-screen-enter=true] :is(.welcome-stadium,.manager-name-stadium,.hub-stadium-photo){animation:fe-lens 1.1s ease-out both}
+ html:not([data-forza-reduce-motion=true]) #game-app .appointment-handoff{animation:fe-wipe 1.55s cubic-bezier(.72,0,.25,1) both}
+}
