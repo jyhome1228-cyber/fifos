@@ -1,6 +1,7 @@
 import {THREE as T,GLTFLoader,cloneSkeleton} from './vendor/three-runtime.mjs';
 import {PLAYERS,STRIDE,createDrill,snapshot,gaitWeights,clamp,angleDelta} from './motion.mjs';
-import {createBallDrill,ballSnapshot,BALL_RADIUS,ACTION} from './ball-motion.mjs';
+import {createBallDrill,ballSnapshot,BALL_RADIUS,ACTION,actionDuration} from './ball-motion.mjs';
+import {FIELD_X,GOAL_HALF,GOAL_HEIGHT,GOAL_DEPTH} from './shot-physics.mjs';
 import {QUALITY,LEVELS,AdaptiveQuality,SnapshotBuffer,selectLod} from './render-policy.mjs';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loading=$('loading');
@@ -15,10 +16,10 @@ const cameraAim=V(0,0,0), cameraTarget=V(0,0,0), positionTarget=V(0,0,0), tmp=ne
 const frustum=new T.Frustum(),projectionView=new T.Matrix4(),playerSphere=new T.Sphere(V(0,0,0),1.45),camSpace=V(0,0,0);
 const labelProfile={low:'낮음',medium:'균형',high:'높음',original:'원본'};
 const GAITS=['Idle','Walk','Jog','Sprint'];
-const INTERACTIONS=['Kick_R','Trap'];
+const INTERACTIONS=['Kick_R','Trap','SaveLeft','SaveRight'];
 const rollAxis=V(0,0,0);
 const labelPlayer=i=>i<0||i==null?'—':(i<11?'HOME ':'AWAY ')+String(i%11+1).padStart(2,'0');
-const labelEvent={dribble:'드리블',prepare:'패스 준비',pass:'패스',receive:'볼 트래핑',intercept:'패스 차단',recover:'볼 회수',loose:'루즈볼',out:'아웃 오브 플레이',restart:'재개'};
+const labelEvent={dribble:'드리블',prepare:'패스 준비',pass:'패스',receive:'볼 트래핑',intercept:'패스 차단',recover:'볼 회수',loose:'루즈볼',out:'아웃 오브 플레이',restart:'재개',shotPrepare:'슛 준비',shot:'슈팅',save:'골키퍼 선방',block:'슈팅 차단',woodwork:'골대 강타',goal:'득점',kickoff:'킥오프'};
 const markDirty=(ms=1500)=>{dirtyUntil=Math.max(Number.isFinite(dirtyUntil)?dirtyUntil:0,performance.now()+ms);};
 function setStatus(message,mode='ready'){status.className='stage-status '+mode;status.lastElementChild.textContent=message;}
 function fail(err){console.error(err);state.error=String(err);setStatus('로드 실패','error');loading.hidden=false;loading.querySelector('strong').textContent='3D 테스트를 실행할 수 없습니다';loading.querySelector('small').textContent=String(err.message||err).slice(0,160);loading.querySelector('.spinner').style.display='none';}
@@ -66,7 +67,7 @@ function buildPitch(){
   const white=new T.MeshLambertMaterial({color:0xf6f6f2});
   const bar=(a,b,r=.06)=>{const d=b.clone().sub(a),g=new T.CylinderGeometry(r,r,d.length(),8),m=mesh(g,white);m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());};
   for(const s of [-1,1]){
-    const x=s*52.5,back=s*54.8,half=3.66,h=2.44;
+    const x=s*FIELD_X,back=s*(FIELD_X+GOAL_DEPTH),half=GOAL_HALF,h=GOAL_HEIGHT;
     for(const z of [-half,half]){bar(V(x,0,z),V(x,h,z));bar(V(x,h,z),V(back,h,z),.045);bar(V(back,0,z),V(back,h,z),.045);}
     bar(V(x,h,-half),V(x,h,half));bar(V(back,h,-half),V(back,h,half),.045);
     const lines=[],line=(a,b)=>lines.push(...a,...b);
@@ -234,7 +235,7 @@ function updateCamera(dt,instant=false){
   else if(cameraMode==='close'){positionTarget.set(x*.94,17*fit,25*fit+z*.9);cameraTarget.set(x,0,z);}
   else{
     // Fixed sideline-style tracking angle: inspect a full-size avatar without chasing every yaw change.
-    const follow=display.owner>=0?display.owner:display.receiver>=0?display.receiver:9;
+    const follow=display.owner>=0?display.owner:display.receiver>=0?display.receiver:display.ballMode==='shot'||display.ballMode==='goal'?(display.ballX>0?11:0):9;
     const k=follow*STRIDE,px=display.positions[k],pz=display.positions[k+1];
     positionTarget.set(px+3.5*fit,2.65*fit,pz+4.9*fit);cameraTarget.set(px,.94,pz);
   }
@@ -270,12 +271,22 @@ function updateTransforms(sample){
 function updatePlayHud(sample,force=false){
   const isBall=sample.mode==='ball';
   if(force)$('ball-stats').hidden=!isBall;
-  if(!isBall){if(force){$('play-event').textContent='4-3-3 포메이션 · 이동 테스트';$('ball-owner').textContent='—';}return;}
+  if(!isBall){if(force){$('play-event').textContent='4-3-3 포메이션 · 이동 테스트';$('ball-owner').textContent='—';$('score').textContent='11 v 11';$('goal-celebration').hidden=true;}return;}
   const e=sample.event;
-  if(force||e?.seq!==shownEvent){
+  const eventChanged=e?.seq!==shownEvent;
+  if(force||eventChanged){
     shownEvent=e?.seq??-1;
     $('play-event').textContent=e?labelPlayer(e.player)+(e.target>=0?' → '+labelPlayer(e.target):'')+' · '+(labelEvent[e.type]||e.type):'볼 플레이';
-    $('ball-owner').textContent=sample.owner>=0?labelPlayer(sample.owner):(sample.ballMode==='pass'?'패스 진행 중':sample.ballMode==='restart'?'재개 대기':'루즈볼');
+    $('ball-owner').textContent=sample.owner>=0?labelPlayer(sample.owner):(sample.ballMode==='pass'?'패스 진행 중':sample.ballMode==='shot'?'슈팅 진행 중':sample.ballMode==='goal'?'득점 · 재개 대기':sample.ballMode==='restart'?'재개 대기':'루즈볼');
+  }
+  if((force||eventChanged)&&sample.stats){
+    const st=sample.stats;
+    $('score').textContent=st.goals.join(' - ');
+    $('shots').textContent=st.shots.join(' : ');
+    $('on-target').textContent=st.onTarget.join(' : ');
+    $('saves').textContent=st.saves.join(' : ');
+    $('goal-celebration').hidden=!sample.goal;
+    if(sample.goal){$('goal-team').textContent=sample.goal.team===0?'HOME':'AWAY';$('goal-scorer').textContent=labelPlayer(sample.goal.scorer);}
   }
   if(force&&sample.stats){const st=sample.stats;for(let i=0;i<2;i++)$('passes-'+i).textContent=st.completed[i]+' / '+st.attempts[i];$('intercepts').textContent=st.interceptions[0]+' : '+st.interceptions[1];}
 }
@@ -296,14 +307,14 @@ function updatePresentation(sample,now){
     if(changed){p.lod=lod;p.skin.geometry=p.lods[lod];p.skin.material=lod==='high'?p.highMat:p.liteMat;}
     counts[lod]++;tris+=p.skin.geometry.index.count/3;
     const code=sample.actions?.[i*2]||0,start=sample.actions?.[i*2+1]||0,elapsed=sample.time-start;
-    const activeKind=code&&elapsed>=0&&elapsed<(code===ACTION.kick?.90:.60)?code:0;
+    const activeKind=code&&elapsed>=0&&elapsed<actionDuration(code)?code:0;
     if(activeKind)active++;
     const actionChanged=p.actionKind!==activeKind;
     if(forcePose||changed||!wasVisible||actionChanged||now>=p.nextPose){
       // Shared phase from actual integrated travel, never fixed playback speed independent of ground speed.
       gaitWeights(coords[k+3],coords[k+4],p.weights);
       const phase=((coords[k+6]%1)+1)%1;
-      const duration=activeKind===ACTION.kick?.90:.60;
+      const duration=actionDuration(activeKind);
       // Keep the authored contact frame intact, softly blending out the legs and torso to gait.
       const blend=activeKind?Math.min(1,Math.max(0,elapsed/(activeKind===ACTION.trap?.07:.13)),Math.max(0,(duration-elapsed)/.16)):0;
       for(let j=0;j<4;j++){

@@ -11,7 +11,7 @@ for(const [name,viewport] of [['desktop',{width:1366,height:768}],['mobile',{wid
  await page.waitForSelector('body[data-ready=true]',{timeout:45000});
  await page.locator('#quality').selectOption('low');await page.locator('#rate').selectOption('2');
  const read=()=>page.evaluate(()=>({...window.__FORZA_3D_TEST__,at:performance.now()}));
- let initial=await read();assert.equal(initial.loadedCount,22);assert.equal(loads,1);assert.deepEqual(initial.actionClips,['Kick_R','Trap']);
+ let initial=await read();assert.equal(initial.loadedCount,22);assert.equal(loads,1);assert.deepEqual(initial.actionClips,['Kick_R','Trap','SaveLeft','SaveRight']);
  await page.waitForFunction(()=>window.__FORZA_3D_TEST__.stats?.completed.reduce((a,b)=>a+b,0)>=2,{},{timeout:45000});
  let a=await read();await page.waitForTimeout(3500);let b=await read();
  assert.ok(b.stats.attempts.reduce((x,y)=>x+y,0)>=3);assert.ok(b.actionSamples>0);assert.ok(b.ballPosition.every(Number.isFinite));assert.equal(b.lod.low,22);assert.notDeepEqual(a.ballPosition,b.ballPosition);assert.ok(b.simTicks>a.simTicks);

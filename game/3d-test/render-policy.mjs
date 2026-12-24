@@ -35,7 +35,7 @@ export class SnapshotBuffer{
    const time=Number.isFinite(data.stamp)?data.stamp-performance.timeOrigin:now;
    const sample={...data,wall:Math.min(now,time)};
    const last=this.items.at(-1);
-   if(last&&sample.epoch!==last.epoch)this.clear();
+   if(last&&(sample.epoch!==last.epoch||sample.resetSerial!==last.resetSerial))this.clear();
    if(this.items.at(-1)?.wall>sample.wall)return;
    this.items.push(sample);if(this.items.length>12)this.items.shift();
  }
@@ -50,6 +50,6 @@ export class SnapshotBuffer{
    const d=frac>=.999?b:a;
    return {positions:this.output,time:a.time+(b.time-a.time)*frac,ballX:a.ballX+(b.ballX-a.ballX)*frac,ballZ:a.ballZ+(b.ballZ-a.ballZ)*frac,
      ballY:(a.ballY??.11)+((b.ballY??.11)-(a.ballY??.11))*frac,ballVX:(a.ballVX??0)+((b.ballVX??0)-(a.ballVX??0))*frac,ballVZ:(a.ballVZ??0)+((b.ballVZ??0)-(a.ballVZ??0))*frac,
-     mode:d.mode||'movement',ballMode:d.ballMode||'reference',owner:d.owner??-1,receiver:d.receiver??-1,actions:d.actions,event:d.event,stats:d.stats};
+     mode:d.mode||'movement',resetSerial:d.resetSerial??0,goal:d.goal??null,ballMode:d.ballMode||'reference',owner:d.owner??-1,receiver:d.receiver??-1,actions:d.actions,event:d.event,stats:d.stats};
  }
 }

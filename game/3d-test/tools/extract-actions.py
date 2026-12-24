@@ -1,5 +1,5 @@
 # Extract original kick and new trap channels; never duplicate the player mesh.
-# python tools/extract-gaits.py /tmp/forza-gaits-new.glb
+# python tools/extract-actions.py /tmp/forza-trap.glb [/tmp/forza-saves.glb]
 import json,struct,sys,math
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -26,7 +26,10 @@ def read_gltf(path):
     return clips
 base=read_gltf(root/'assets/player-03.glb');new=read_gltf(sys.argv[1])
 result={'version':1,'clips':{}}
-for name,(duration,tracks) in [('Kick_R',base['Kick_R']),('Trap',new['Trap'])]:
+clips=[('Kick_R',base['Kick_R']),('Trap',new['Trap'])]
+if len(sys.argv)>2:
+    saves=read_gltf(sys.argv[2]);clips.extend((name,saves[name]) for name in ('SaveLeft','SaveRight'))
+for name,(duration,tracks) in clips:
     out=[]
     for (node,prop),(ts,values) in tracks.items():
         out.append([node,prop,[round(t-ts[0],6) for t in ts],[round(x,6) for v in values for x in v]])

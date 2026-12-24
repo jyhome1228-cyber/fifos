@@ -15,9 +15,10 @@
 <main>
   <section class="stage" aria-label="3D 축구 경기장">
     <div id="viewport" class="viewport"></div>
-    <div class="scorebar"><span class="kit home-kit"></span><b>HOME</b><span class="score">11 v 11</span><b>AWAY</b><span class="kit away-kit"></span></div>
+    <div class="scorebar"><span class="kit home-kit"></span><b>HOME</b><span class="score" id="score">0 - 0</span><b>AWAY</b><span class="kit away-kit"></span></div>
     <div class="stage-status" id="status" role="status"><i></i><span>모델 불러오는 중</span></div>
     <div id="loading" class="loading"><span class="spinner"></span><strong>3D 경기장 준비 중</strong><small>선수 모델과 경기장 로딩</small></div>
+    <div id="goal-celebration" class="goal-celebration" hidden><span id="goal-team">HOME</span><strong>GOAL</strong><span id="goal-scorer"></span></div>
     <div class="drill-label" id="play-event">볼 플레이 · 4-3-3</div>
   </section>
   <section class="controls" aria-label="테스트 설정">
@@ -29,6 +30,9 @@
     <div><span>HOME 패스 (성공 / 시도)</span><strong id="passes-0">0 / 0</strong></div>
     <div><span>AWAY 패스 (성공 / 시도)</span><strong id="passes-1">0 / 0</strong></div>
     <div><span>인터셉트 (H : A)</span><strong id="intercepts">0 : 0</strong></div>
+    <div><span>슈팅</span><strong id="shots">0 : 0</strong></div>
+    <div><span>유효 슈팅</span><strong id="on-target">0 : 0</strong></div>
+    <div><span>선방</span><strong id="saves">0 : 0</strong></div>
   </section>
   <section class="metrics" aria-label="실시간 성능 지표">
     <div><span>FPS</span><strong id="fps">—</strong></div>
@@ -42,7 +46,7 @@
     <div><span>렌더 품질</span><strong id="profile">—</strong></div>
     <div><span>시뮬레이션</span><strong id="ticks">—</strong></div>
   </section>
-  <p class="note">22인 이동과 공 소유·드리블·지상 패스·받기를 실시간으로 검증합니다. 이동 모드로 기존 LOD 비교도 가능합니다. 득점·경기 규칙·전술 결과는 아직 연동하지 않습니다.</p>
+  <p class="note">22인 볼 플레이 · 슈팅 · 골키퍼 선방 · 득점 후 킥오프 테스트입니다. 이동 모드에서 LOD 비교가 가능합니다. 정식 경기 결과 및 리그 데이터에는 반영하지 않습니다.</p>
 </main>
 <script type="module" src="./main.mjs"></script>
 </body>

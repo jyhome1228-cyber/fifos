@@ -20,3 +20,8 @@ discrete.push({...bb,epoch:0,owner:-1,receiver:8,ballMode:'pass',ballY:.19,actio
 const ballMid=discrete.sample(150);assert.equal(ballMid.owner,5);assert.ok(Math.abs(ballMid.ballY-.15)<1e-6);assert.equal(ballMid.event.type,'prepare');
 const release=discrete.sample(200);assert.equal(release.owner,-1);assert.equal(release.receiver,8);assert.equal(release.event.type,'pass');
 console.log('PASS: interpolated ball height and discrete contact/possession events');
+const kickoff=new SnapshotBuffer(0);
+kickoff.push({...ba,epoch:0,resetSerial:0,ballX:52.7,goal:{team:0}},100);
+kickoff.push({...bb,epoch:0,resetSerial:1,ballX:0,goal:null},200);
+assert.equal(kickoff.items.length,1);assert.equal(kickoff.sample(150).ballX,0);assert.equal(kickoff.sample(150).goal,null);
+console.log('PASS: explicit kickoff cut, no cross-pitch interpolation');

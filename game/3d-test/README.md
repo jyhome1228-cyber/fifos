@@ -1,23 +1,23 @@
-# FORZA ELEVEN · 3D test, v3 — ball play
+# FORZA ELEVEN · 3D test, v4 — finishing and goalkeepers
 
-Standalone stage: `/game/3d-test/`. Existing career game, teams, league data and production match engine are untouched. **Ball play** is the default; select **이동** (Movement) to return to the previous 22-player rendering benchmark.
+Standalone stage: `/game/3d-test/`. Existing career game, teams, league data and production match engine are untouched. **Ball play** is the default; select **이동** to return to the movement benchmark.
 
-## Ball interaction (v3)
+## What's new in v4
 
-- A single ball with a 0.11 m radius, position, rolling velocity, small ground-pass hop, gravity, friction, swept contact tests and rolling visual rotation. Physics runs in the existing fixed 20 Hz worker, not the renderer.
-- Exactly one owner or no owner. Dribbling uses the owner's heading, speed, alternating foot-touch offsets and a bounded-acceleration ball follower; it has inertia and can genuinely become loose. This is a simplified contact-driven model, **not a physically solved foot/ball collision system**.
-- Contextual pass selection evaluates teammate distance, forward progress, lane clearance and receiver space. The owner brakes and faces the selected teammate before kicking. Pass direction is locked for contact, and the ball travels to the receiving space without teleporting.
-- The original Kick_R right-foot action is normalized to a 0.90 s clip; launch is synchronized to the authored contact at 13/30 s. New Trap (0.60 s) is authored on the same rig. A receiver anticipates the ball, cushions it with a damped velocity change and blends the action into locomotion.
-- Opponents can cut a ground-pass path and recover loose balls. A nearest-player recovery lane prevents deadlock on a stationary ball. Touchline exits roll the ball inward after a player approaches the boundary; this is a **simplified restart**, not throw-ins, corners or the full laws of football.
-- Match HUD: possession, actual successful/attempted passes, intercepts, current action and ball/owner marks. Player-tracking camera follows the ball owner or intended receiver.
-- No shots, goals, final score, offsides, fouls, tackling animations, goalkeeper intelligence, or actual tactical match outcomes yet. All states are from the deterministic drill, not real league match data.
+- Forward build-up and contextual shot selection based on distance/angle to the goal. The shooter decelerates, plants, faces the target, and launches at the existing Kick_R contact frame. Deterministic target variation (including occasional misses) is for testing, not a player-finishing skill or balanced match-result engine.
+- A ball with rolling friction, gravity, bounce, and shot flight up to 27 m/s. The goal line uses a swept whole-ball crossing test, inner post/bar clearance and approximate swept sphere/capsule rebounds. Goal geometry is shared with rendering. There is no full rigid-body physics or detailed collision mesh.
+- Keepers track the ball, react to incoming shots, and parry or catch based on approach/reach. Two new lateral save clips (SaveLeft, SaveRight) use the same original skinned rig. Predictive reach and contact are simplified, not dynamic hand IK or motion capture. Outfielders can block shots.
+- The scoring team receives one goal per crossing; a goal overlay and actual live score are displayed. The ball slows to a stop in the net, then a short celebration hold ends with an explicitly cut kickoff reset for the conceding team. Players reset to formation only at that dead-ball cut (no cross-pitch interpolation). Boundary recovery clears a lane for the restart taker.
+- HUD displays test shots, on-target outcomes (a shot ending in a goal or goalkeeper intervention), saves, passes, possession and interceptions. These are **drill statistics**, not official match analytics.
+- Still missing: full football rules (offside, fouls, authentic set pieces), goalkeeper dive/landing ragdoll or hand IK, tactical/ability-driven outcomes, match clock/half/full-time regulations, and career data linkage.
 
-## Movement and rendering (v2 carried forward)
+## Ball and movement engine carried forward
 
-- Original Player 03 GLB remains byte-for-byte unchanged and is fetched once. 22 independent skinned clones share geometry and kit materials.
-- Idle, Walk, Jog, Sprint clips use speed-linked gait phases. Original action/locomotion layer weights blend at contact. Full dynamic foot locking and perfect motion capture are not implemented.
-- Same fixed-step acceleration (3.8 m/s²), braking (5.5 m/s²), run speed (6.4 m/s), yaw limits, prediction-based local avoidance, timestamped snapshots and render interpolation.
-- Two 4-3-3 formations; ball play adds support, pressing, passing and receiving targets using the same movement integrator.
+- A single ball with 0.11 m radius and exactly one owner or no owner. Dribbling uses bounded acceleration and alternating offsets; the ball can become loose. Simplified contact model rather than physically solved foot/ball collision.
+- Passing evaluates distance, forward progress, lane clearance and receiver space. Kick_R is 0.90 s, with contact at 13/30 s; Trap is 0.60 s. Opponents can intercept. Nearest-player recovery lane prevents stationary-ball deadlocks. Boundary restart is simplified, not authentic throw-ins/corners.
+- Fixed 20 Hz worker, 22 independent player states, acceleration (3.8 m/s²), braking (5.5 m/s²), max running speed (6.4 m/s), yaw limits, predictive local avoidance, timestamped snapshot interpolation.
+- Original Player 03 GLB is unchanged and fetched once. 22 independent skinned clones share geometry and kit materials. Idle, Walk, Jog, Sprint use speed-linked gait phases; actions blend into locomotion.
+- Two 4-3-3 formations; ball play adds support, pressing, passing, receiving and finishing targets using the same movement integrator.
 
 | Level | Triangles / player | Use |
 |---|---:|---|
@@ -25,9 +25,9 @@ Standalone stage: `/game/3d-test/`. Existing career game, teams, league data and
 | Medium | 3,000 | Near match-camera view |
 | Low | 950 | Wide pitch view |
 
-- Distance-based LOD hysteresis, pose sampling frequency, frustum culling, shared reduced-size textures, adaptive quality and pitch mipmaps retained. Only the ball, owner ring, and ball ground marker are additional visual elements.
-- Four camera modes; quality/scale auto tuning; pause/hidden screen stops continuous draws. Ball physics and formation state continue independently of visibility when playing.
-- Three.js 0.180.0 bundled locally with license. No runtime npm or CDN dependency. meshoptimizer is only used offline for generating index buffers.
+- Distance-based LOD hysteresis, pose frequency, frustum culling, shared reduced-size textures, adaptive quality and pitch mipmaps retained. No added player meshes; goal overlay is HTML, keeper clips add only animation channels.
+- Four camera modes; automatic quality scaling; pause/hidden screen stops continuous draws. Ball physics is independent of render visibility while playing.
+- Three.js 0.180.0 bundled locally with license. No runtime npm or CDN dependency. meshoptimizer is only used offline to generate index buffers.
 
 ## Run and verify
 
@@ -37,38 +37,41 @@ From repository root:
 python -m http.server 8000
 node game/3d-test/motion.test.mjs
 node game/3d-test/ball-motion.test.mjs
+node game/3d-test/shot-physics.test.mjs
 node game/3d-test/render-policy.test.mjs
 node game/3d-test/assets.test.mjs
 ```
 
-Open http://localhost:8000/game/3d-test/ in a WebGL2 browser. Select 볼 플레이 (default) and watch the ball; use 선수 추적 to inspect passing/trapping. Select 이동 for independent motion rendering comparisons.
+Open http://localhost:8000/game/3d-test/ in a WebGL2 browser. Select 볼 플레이 (default), 2× speed to preview faster, and 중계 or 선수 추적 for motion inspection.
 
-The v3 deterministic 900-second regression tests 22 players, speed/turn/braking limits, pass/referee-independent interceptions, contact sync, continuous ball travel, boundary recovery and no stationary-ball deadlock. Result: 192 passes, 167 completed, 21 interceptions, 3 loose-ball recoveries, longest gap between passes 8.25 seconds, and max ball displacement 0.639 m per 50 ms world step. Simulation statistics are from a test drill, not a real match.
+V4 deterministic 900-second regression: 22 players, 164 passes, 118 completions, 44 interceptions, 31 shots, 21 on-target outcomes, 12 goals, 9 goalkeeper saves, 1 outfield block, 3 woodwork contacts, 12 kickoffs; 8 boundary restarts. The same starting conditions give identical simulation states. Max sampled horizontal ball speed 25.047 m/s, min player gap 0.693 m. The high goal frequency is intentional only as a test of finishing interactions; match balance remains to be tuned.
 
-### Optional browser tests
+Tests cover whole-ball goal detection in both directions, high/wide misses, frame contacts, duplicate score prevention, team-specific kickoff, reset snapshot cuts, deterministic simulation, boundary recovery, physics/locomotion limits and animation binding validation.
 
-With Playwright installed (see scripts), run:
+### Optional browser verification
+
+With Playwright installed:
 
 ```sh
 node game/3d-test/tools/browser-test.cjs
 node game/3d-test/tools/ball-browser-test.cjs
+node game/3d-test/tools/shot-browser-test.cjs
 ```
 
-`FORZA_TEST_URL`, `FORZA_CHROMIUM`, `FORZA_SOFTWARE=1`, and `FORZA_SCREENSHOTS=1` are optional. Movement test compares original and LOD modes; ball test checks loading, real pass completion, action animation sampling, camera, pause/resume, mode switching, reset and desktop/mobile viewport overflow.
-
-Prior v2 software-rendered Chromium 1366×768 sample: 268,126 triangles/9.8 FPS in original comparison, 31,190 triangles/15.6 FPS in balanced, 31,190 triangles/23.1 FPS in low. These are short software-GPU readings, not guarantees or physical device performance.
+Optional `FORZA_TEST_URL`, `FORZA_CHROMIUM`, `FORZA_SOFTWARE=1`, `FORZA_SCREENSHOTS=1`. The shot browser test checks desktop/mobile viewports, actual shots, keeper action sampling, score and goal overlay, kickoff, mode changes, pause/resume, reset, one GLB request and overflow. Software-rendered Chromium readings are not physical device GPU performance guarantees.
 
 ## Rebuild offline assets (optional)
 
-LOD generation: install `meshoptimizer@0.25.0` offline and run `node tools/build-lods.cjs` in this directory. The source GLB checksum and all indices are verified by tests.
+LOD: install `meshoptimizer@0.25.0` offline and run `node tools/build-lods.cjs` in this directory. Tests verify source GLB checksum and indices.
 
-Gait and trap authoring use the original Player 03 Blender file (Blender 4.3):
+Original Player 03 Blender file (Blender 4.3):
 
 ```sh
 blender -b /path/to/FORZA_ELEVEN_Player_03.blend -P tools/bake-gaits.py -- /tmp/forza-gaits.glb
 python tools/extract-gaits.py /tmp/forza-gaits.glb
 blender -b /path/to/FORZA_ELEVEN_Player_03.blend -P tools/bake-trap.py -- /tmp/forza-trap.glb
-python tools/extract-actions.py /tmp/forza-trap.glb
+blender -b /path/to/FORZA_ELEVEN_Player_03.blend -P tools/bake-saves.py -- /tmp/forza-saves.glb
+python tools/extract-actions.py /tmp/forza-trap.glb /tmp/forza-saves.glb
 ```
 
-Only reduced index buffers and animation channels are extracted. The original mesh/texture/GLB remain unchanged.
+Only reduced index buffers and animation channels are extracted. Original mesh, texture and GLB remain unchanged.

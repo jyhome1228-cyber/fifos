@@ -32,7 +32,7 @@ for(const name of ['Idle','Walk','Jog','Sprint']){
 console.log('PASS: original GLB checksum; 3 LODs; indices; four looped gait clips; 17-bone animation bindings');
 const interactions=JSON.parse(read('player-03-actions.json'));
 assert.equal(interactions.version,1);
-for(const [name,duration] of [['Kick_R',.9],['Trap',.6]]){
+for(const [name,duration] of [['Kick_R',.9],['Trap',.6],['SaveLeft',1.1],['SaveRight',1.1]]){
   const clip=interactions.clips[name];assert.equal(clip.duration,duration);assert.equal(clip.tracks.length,51);
   const keys=new Set();
   for(const [bone,prop,times,values] of clip.tracks){
@@ -42,4 +42,4 @@ for(const [name,duration] of [['Kick_R',.9],['Trap',.6]]){
   }
   assert.equal(keys.size,51);
 }
-console.log('PASS: Kick_R and Trap channels validate against the original Player 03 rig');
+console.log('PASS: kick/trap/keeper-save channels validate against the original Player 03 rig');
