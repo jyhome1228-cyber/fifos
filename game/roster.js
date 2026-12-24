@@ -38,6 +38,7 @@
   return {...team,...(stored.size?{startingXI:career.lineup?.ids||team.startingXI.filter(id=>!stored.has(id))}:{}),players:players.map(p=>{const trained=growthLog?growth.apply(career,p,growthLog):p;return log?enhance.player(career,trained,log):trained;})};
  }
  function withLeague(career,league){
+  if(league&&career&&league.id!==career.leagueId&&career.signings?.some(x=>league.teams.some(t=>t.id===x.seller)))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(!league||league.id!==career?.leagueId||(!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
   return {...league,teams:league.teams.map(t=>withTeam(career,t))};
  }
@@ -139,9 +140,9 @@
   const unavailable=t.players.length<=18||(p.position==="GK"&&t.players.filter(q=>q.position==="GK").length<=2);
   return {price,starter,unavailable};
  }
- function bid(c,league,seller,id,action){
-  const raw=league.teams.find(t=>t.id===seller),own=league.teams.find(t=>t.id===c.clubId);
-  if(!raw||!own||league.id!==c.leagueId)throw Error("소속 리그를 확인하세요.");
+ function bid(c,league,seller,id,action,world=[league]){
+  const raw=world.find(l=>l.teams.some(t=>t.id===seller))?.teams.find(t=>t.id===seller),own=league.teams.find(t=>t.id===c.clubId);
+  if(!raw?.players?.length||!own||league.id!==c.leagueId)throw Error("소속 리그를 확인하세요.");
   const t=withTeam(c,raw),p=t.players.find(q=>q.id===id),q=quote(c,t,p);
   const bids={...c.bids},old=bids[id],week=c.market?.week||0;
   if(action==="cancel"){delete bids[id];return {...c,bids};}

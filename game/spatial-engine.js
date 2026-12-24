@@ -62,7 +62,7 @@
    x=fx(row===0?4.5:22+(row-1)*52/Math.max(1,shape.length-2),d),lane=n===1?34:8+slot.index*52/(n-1),y=d>0?lane:H-lane;
    return {id,side,index:i,row,role:p.tacticalRole||"normal",position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
     pace:stat(p,"pace"),pass:row===0?stat(p,"kicking"):stat(p,"passing"),shoot:stat(p,"shooting"),dribble:stat(p,"dribbling"),def:stat(p,"defending"),physical:stat(p,"physical"),keeper:stat(p,"diving")*.28+stat(p,"handling")*.20+stat(p,"reflexes")*.32+stat(p,"positioning")*.20,
-    fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
+    drain:root.FIFOSFitness.drain(p,detail,tactic),fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
   });
  }
  function foot(p){const speed=Math.hypot(p.vx,p.vy);return {x:clamp(p.x+(speed>1?p.vx/speed:p.dir)*.75,.12,W-.12),y:clamp(p.y+(speed>1?p.vy/speed:0)*.75,.12,H-.12)}}
@@ -296,7 +296,7 @@
    if(dist>reach||height>(keeper?2.7:aerial?2.55:1.15)||u>=interceptT||u>edgeT)continue;
    if(aerial&&!keeper&&rng()>clamp(.45+p.physical*.004-dist*.08,.25,.83))continue;
    if(f?.kind==="shot"){if(p.side===f.side||f.restart==="penalty"&&!keeper||f.attempted?.includes(p.id))continue;(f.attempted??=[]).push(p.id);
-    if(!keeper&&rng()>.40||keeper&&rng()>clamp((f.restart==="penalty"?.34:f.header?.80:f.chance==="one-on-one"?.68:.72)+p.keeper*.0035-dist*.045,.22,.87))continue;}
+    if(!keeper&&rng()>.40||keeper&&rng()>clamp((f.restart==="penalty"?.34:f.header?.80:f.chance==="one-on-one"?.68:.72)+p.keeper*.0038-dist*.045,.22,.91))continue;}
    intercept=p;interceptT=u;}
   if(intercept){b.x=old.x+dx*interceptT;b.y=old.y+dy*interceptT;
    if(f?.kind==="shot"){
@@ -341,7 +341,7 @@
   let w=previous?{...previous,players,ball:{...previous.ball,flight:previous.ball.flight?{...previous.ball.flight}:null},restart:previous.restart?{...previous.restart}:null}:startWorld(players),timeline=[],possessions=[],frames=[],teamMetrics=[],incidents=scheduled.slice(),decisions=[];
   for(let minute=after+1;minute<=end;minute++){
    const rng=root.FIFOSMatch.rng(seed+"|spatial|"+minute),samples=[],events=[];
-   for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&e.minute<minute);p.fatigue=clamp(p.fatigue-.20,35,100);}
+   for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&e.minute<minute);p.fatigue=clamp(p.fatigue-p.drain,35,100);}
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
    w.metrics=metrics();w.sampleStep=0;
    if(captureFrames)samples.push(capture(w,minute));let homeTicks=0;

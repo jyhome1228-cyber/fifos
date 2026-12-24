@@ -730,7 +730,7 @@ function homeFormation(team,plan){
 }
 function bidView(c,t,p){
  const q=window.FIFOSRoster?.quote?.(c,t,p);
- if(!q||!leagues.find(x=>x.id===c.leagueId)?.teams.some(x=>x.id===t.id))return "";
+ if(!q)return "";
  const o=c.bids?.[p.id],balance=window.FIFOSEnhancement.ledger(c).balance;
  const btn=(k,text,fee=0)=>'<button type="button" data-bid="'+k+'" data-seller="'+esc(t.id)+'" data-pid="'+esc(p.id)+'" '+(balance<fee?"disabled":"")+'>'+text+'</button>';
  const status=o?(o.final?"최종 제안":o.fee===o.amount?"제안 수락":"상대 구단 역제안"):"영입 제안";
@@ -739,6 +739,38 @@ function bidView(c,t,p){
  const controls=o?(!o.final&&o.fee>o.amount?btn("counter",num(mid)+" EP 재협상",mid):"")+btn("sign","계약 확정",fee)+btn("cancel","철회"):[80,90,100].map(n=>{const price=Math.round(q.price*n/100);return btn(n,num(price)+" EP 제안",price)}).join("");
  return '<section class="bid-box"><div><b>'+status+'</b><span>보유 '+num(balance)+' EP</span></div>'+(q.unavailable?'구단 최소 인원 유지로 이적 불가':'<div>'+terms+'<strong>'+num(fee)+' EP</strong></div><div>'+controls+'</div>'+(balance<fee?'<small>잔액을 초과하는 금액은 선택할 수 없습니다.</small>':""))+'</section>';
 }
+function scoutSearch(c){
+ const opts=leagues.filter(l=>l.teams.some(t=>t.players?.length>=18)).map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nameKo)+'</option>').join("");
+ const pos=["GK","CB","LB","RB","LWB","RWB","CDM","CM","CAM","LM","RM","LW","RW","CF","ST"];
+ const range=(name,label)=>'<fieldset><legend>'+label+'</legend><input aria-label="'+label+' 최소" name="'+name+'Min" type="number" min="0" placeholder="최소"> – <input aria-label="'+label+' 최대" name="'+name+'Max" type="number" min="0" placeholder="최대"></fieldset>';
+ return '<details class="scout"><summary>선수 영입 · 전체 리그 검색</summary><form class="scout-query"><label>선수·구단명<input name="query" type="search" placeholder="이름 검색"></label><label>리그<select name="league"><option value="">전체 리그</option>'+opts+'</select></label><label>포지션<select name="pos"><option value="">전체</option>'+pos.map(k=>'<option>'+k+'</option>').join("")+'</select></label>'+range("age","나이")+range("ovr","능력치 (OVR)")+range("fee","희망 이적료 (EP)")+'<label>정렬<select name="order"><option value="ovr">능력치 높은 순</option><option value="fee">이적료 낮은 순</option><option value="age">나이 어린 순</option></select></label><button type="reset" class="button">초기화</button></form><section class="scout-list"></section></details>';
+}
+function searchPlayers(panel,page=0){
+ const c=state.career,v=Object.fromEntries(new FormData(panel.querySelector("form"))),matches=[];
+ const within=(k,n)=>n>=Number(v[k+"Min"]||0)&&n<=Number(v[k+"Max"]||Infinity);
+ const needle=v.query.trim().toLowerCase();
+ for(const l of leagues){
+  if(v.league&&v.league!==l.id)continue;
+  for(const raw of l.teams){
+   if(raw.id===c.clubId||raw.players?.length<18||!raw.players)continue;
+   const t=window.FIFOSRoster.withTeam(c,raw);
+   for(const p of t.players){
+    if(v.pos&&p.position!==v.pos||!within("ovr",p.overall)||!within("age",p.age))continue;
+    if(needle&&![p.nameKo,p.name,t.nameKo,t.name].some(x=>x?.toLowerCase().includes(needle)))continue;
+    const q=window.FIFOSRoster.quote(c,t,p);
+    if(q&&!q.unavailable&&within("fee",q.price))matches.push({p,t,l,fee:q.price});
+   }
+  }
+ }
+ matches.sort((a,b)=>(v.order==="fee"?a.fee-b.fee:v.order==="age"?a.p.age-b.p.age:0)||b.p.overall-a.p.overall||a.p.id.localeCompare(b.p.id));
+ const pages=Math.max(1,Math.ceil(matches.length/12));
+ const controls='<nav><strong>검색 결과 '+num(matches.length)+'명</strong><button type="button" data-scout-page="'+(page-1)+'" '+(!page?'disabled':'')+'>이전</button>'+ (page+1)+' / '+pages+'<button type="button" data-scout-page="'+(page+1)+'" '+(page+1>=pages?'disabled':'')+'>다음</button></nav>';
+ panel.querySelector(".scout-list").innerHTML=controls+(matches.slice(page*12,page*12+12).map(({p,t,l,fee})=>'<button type="button" class="scout-result" data-scout="'+esc(t.id)+'" data-pid="'+esc(p.id)+'"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(t.nameKo)+' · '+esc(l.nameKo)+'</span><span>'+esc(p.position)+' · '+p.age+'세</span><b>OVR '+p.overall+'</b><b>'+num(fee)+' EP</b></button>').join("")||'<p>조건에 맞는 영입 가능 선수가 없습니다.</p>');
+}
+el.addEventListener("toggle",e=>{if(e.target.matches?.("details.scout[open]"))searchPlayers(e.target)},true);
+el.addEventListener("input",e=>{if(e.target.closest?.(".scout-query"))searchPlayers(e.target.closest(".scout"))});
+el.addEventListener("reset",e=>{if(e.target.matches?.(".scout-query"))queueMicrotask(()=>searchPlayers(e.target.closest(".scout")))});
+el.addEventListener("submit",e=>{if(e.target.matches?.(".scout-query"))e.preventDefault()});
 function scouting(c){
  const l=leagues.find(x=>x.id===c.leagueId);
  if(!l)return "";
@@ -747,7 +779,7 @@ function scouting(c){
   return '<div class="deal-line"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(t.nameKo)+' · '+(o.until-(c.market?.week||0))+'경기 남음</span><b>'+num(o.fee)+' EP</b><button class="button" data-scout="'+esc(t.id)+'" data-pid="'+esc(id)+'">협상 계속</button></div>';
  }).join("");
  const history=(c.signings||[]).slice(-4).reverse().map(x=>'<div class="deal-line"><strong>'+esc(x.player.nameKo)+'</strong><span>'+esc(byClub(x.seller).nameKo)+' 영입 완료</span><b>−'+num(x.fee)+' EP</b></div>').join("");
- return '<details class="scout"><summary>선수 영입 · '+esc(l.nameKo)+'</summary><p>구단에서 선수를 선택해 이적료를 제안하세요. 계약 전까지 EP가 차감되지 않습니다.</p><div>'+l.teams.filter(t=>t.id!==c.clubId).map(t=>'<button class="button" data-scout="'+esc(t.id)+'">'+logo(t)+' '+esc(t.nameKo)+'</button>').join("")+'</div></details>'+bids+history;
+ return scoutSearch(c)+bids+history;
 }
 function marketPanel(c,t,full=false){
  const m=c.market||{},sales=c.sales||[],action=(id,k,label)=>'<button type="button" class="button secondary" data-deal="'+k+'" data-target="'+esc(id)+'">'+label+'</button>';
@@ -1777,6 +1809,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
  const b=e.target.closest("button");if(!b||b.disabled)return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
+ if(b.dataset.scoutPage!==undefined)return searchPlayers(b.closest(".scout"),Number(b.dataset.scoutPage));
  if(b.dataset.scout&&state.page==="dashboard"){
   if(b.dataset.pid)return openRecord(b.dataset.scout,b.dataset.pid);
   openClubBook(b.dataset.scout);
@@ -1789,13 +1822,17 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
   try{
    const t=byClub(seller),p=t.players.find(x=>x.id===id);
    if(k==="sign"&&!window.confirm(p.nameKo+" 선수를 "+num(c.bids[id].fee)+" EP에 영입할까요? 선수단에 등록되고 이적료가 차감됩니다."))return;
-   const next=window.FIFOSRoster.bid(c,l,seller,id,k);
+   const next=window.FIFOSRoster.bid(c,l,seller,id,k,leagues);
    core.update(localStorage,c,next);state.career=next;
    if(k==="sign"){state.tab="squad";state.squadGroup="all";state.squadFilter="all";state.squadSelected=id;state.squadNotice=p.nameKo+" 영입 완료 · "+num(c.bids[id].fee)+" EP 지급";return render();}
    if(k==="cancel")return render();
    b.closest(".bid-box").outerHTML=bidView(next,t,p);
    const market=el.querySelector(".market .scout");
-   if(market&&state.tab==="club")market.closest(".market").outerHTML=marketPanel(next,byClub(c.clubId),true);
+   if(market&&state.tab==="club"){
+    const box=market.closest(".market");market.remove();
+    box.innerHTML=marketPanel(next,byClub(c.clubId),true).replace(/^<section[^>]*>|<\/section>$/g,"");
+    box.querySelector(".scout").replaceWith(market);
+   }
    return;
   }catch(err){window.alert(err.message);return;}
  }
@@ -2158,7 +2195,7 @@ function clubChronicle(t,s){
  return {season,history};
 }
 function openRecord(team,id){
- const s=state.career,l=careerLeague(s),t=l.teams.find(x=>x.id===team),p=t?.players.find(x=>x.id===id);
+ const s=state.career,l=careerLeague(s),t=byClub(team),p=t?.players.find(x=>x.id===id);
  if(!p)return;
  const dialog=document.createElement("dialog");dialog.id="squad-player-dialog";dialog.className="squad-dialog";
  dialog.setAttribute("aria-labelledby","squad-player-name");

@@ -58,3 +58,17 @@ assert(E.pool(signed,team).some(p=>p.id===target.id));
 const stored=R.returnToCards(signed,team,target.id);
 assert(!R.withTeam(stored,team).players.some(p=>p.id===target.id));
 assert(R.withTeam(R.register(stored,players,team,target.id),team).players.some(p=>p.id===target.id));
+
+const abroad=C.world([require("../data/france-division-2.json")])[0],foreign=abroad.teams[0];
+const recruit=foreign.players.find(p=>foreign.startingXI.includes(p.id)&&p.position!=="GK");
+const international=(s,action)=>R.bid(s,league,foreign.id,recruit.id,action,[league,abroad]);
+const negotiated=international(international(funded,"80"),"counter");
+const transfer=international(negotiated,"sign");
+const saved=C.read({getItem:()=>C.encode([transfer])})[0];
+assert.equal(E.ledger(saved).balance,E.ledger(funded).balance-negotiated.bids[recruit.id].fee);
+assert(R.withTeam(saved,team).players.some(p=>p.id===recruit.id));
+const former=R.withLeague(saved,abroad).teams[0];
+assert(!former.players.some(p=>p.id===recruit.id));
+assert.equal(former.startingXI.length,11);
+assert(!former.startingXI.includes(recruit.id));
+assert.throws(()=>international(saved,"sign"));

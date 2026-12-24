@@ -18,14 +18,16 @@ test("real 90-minute spatial league matches: appearances, substitution, level up
   matches.push({round:s.previous.round,result:s.fixture.homeGoals+":"+s.fixture.awayGoals,side:side(s),strikerApps:G.info(c,striker.id).appearances,level:G.info(c,striker.id).level});
  };
  const need=G.required(striker.id,1);assert(need>=5&&need<=7);
- for(let i=0;i<need;i++){
+ for(let i=0;G.info(c,striker.id).appearances<need;i++){
+  assert(i<15);
+  if(!FIFOSDiscipline.blocked(c.discipline,striker.id)&&c.lineup&&!c.lineup.ids.includes(striker.id)){const n={...c,lineup:LU.defaultPlan(club)};C.update(disk,c,n);c=n;}
   const s=L.create(c,league,"balanced");if(i===0){tickTo(s,60);s.paused=true;
    const index=s.plan.ids.findIndex((id,j)=>id!==striker.id&&id!==keeper.id&&s.plan.bench.some(b=>LU.fit(player(club,b),LU.slots(s.plan.formation)[j].position)>0)&&!s.fixture.report.incidents.some(e=>e.type==="red"&&e.playerId===id&&e.minute<=60));
    assert(index>=0);const pos=LU.slots(s.plan.formation)[index].position,sub=s.plan.bench.find(b=>LU.fit(player(club,b),pos)>0),unused=s.plan.bench.find(id=>id!==sub);
    L.substitute(s,index,sub);save(s);
    const r=RA.rows(s.fixture.report,side(s)).find(x=>x.id===sub);assert(r.minutes>0&&r.minutes<=30);assert.equal(G.info(c,sub).appearances,1);assert.equal(G.info(c,unused).appearances,0);t.diagnostic("substitution: "+sub+" "+r.minutes+" minutes counted once");
   }else save(s);
-  assert.equal(G.info(c,striker.id).level,i===need-1?2:1);assert.equal(G.info(c,striker.id).points,i===need-1?1:0);
+  assert.equal(G.info(c,striker.id).level,counts.get(striker.id)===need?2:1);assert.equal(G.info(c,striker.id).points,counts.get(striker.id)===need?1:0);
  }
  const old=player(R.withTeam(c,club),striker.id);assert.equal(old.stats.shooting,striker.stats.shooting);
  const before=L.create(c,league,"balanced");const trained=G.spend(c,club,striker.id,"shooting");

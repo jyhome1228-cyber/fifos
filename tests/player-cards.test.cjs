@@ -31,7 +31,7 @@ const league=ctx.FIFOSCore.world([raw])[0],career=ctx.FIFOSCore.createCareer("�
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__frame={setup(c,l){state.page="dashboard";state.career=c;leagues=[l];},squad:(s,l,t,p)=>squadPanel(s,l,t,p),tactics:(s,t)=>lineupPanel(s,t),select(id){state.lineupCandidate=id;state.squadSelected=id;},selectForPlan(s,t,plan,id,previous){state.slotIndex=previous;selectLineupPlayer(s,t,plan,id);return state.slotIndex;},place:(s,t,p,plan)=>placementActions(s,t,p,plan),stars:t=>starCards(t),detail:(s,l,t,p,plan)=>squadDetail(s,l,t,p,plan),highlights:f=>highlightPanel(f)};',ctx);
 ctx.__frame.setup(career,league);
 assert.equal((ctx.__frame.squad(career,league,t,plan).match(/data-squad-select=/g)||[]).length,t.players.length);
-assert.match(ctx.__frame.squad(career,league,t,plan),/class="card-art fe-card"/);
+assert.equal((ctx.__frame.squad(career,league,t,plan).match(/class="squad-board-photo"/g)||[]).length,t.players.length);
 const tactics=ctx.__frame.tactics(career,t),pitch=tactics.slice(tactics.indexOf('<div class="tac-pitch"'),tactics.indexOf('<section class="tac-bench"')),bench=tactics.slice(tactics.indexOf('<div class="tac-bench-grid"'),tactics.indexOf('<aside class="tac-management"'));
 assert.equal((pitch.match(/class="card-art fe-card"/g)||[]).length,11);
 assert.equal((pitch.match(/class="card-frame"/g)||[]).length,11);
@@ -41,8 +41,8 @@ assert.match(tactics,/fe-card-mini/); // The compact roster list still uses port
 const reserves=t.players.filter(p=>!plan.ids.includes(p.id)&&!plan.bench.includes(p.id)),reserve=reserves.find(p=>p.position!=="GK");
 assert(reserve);
 const quick=ctx.__frame.place(career,t,reserve,plan);
-assert.match(quick,/선발 등록/);assert.match(quick,/후보 등록/);assert.match(quick,/다른 자리 선택/);assert.doesNotMatch(quick,/<select|<option/);
-const buttons=[...quick.matchAll(/data-squad-move="([^"]+)" data-target="([^"]+)"/g)];
+assert.match(quick,/선발로 이동/);assert.match(quick,/후보로 이동/);assert.match(quick,/교체 선수 선택/);assert.doesNotMatch(quick,/<select|<option/);
+const buttons=[...quick.matchAll(/data-squad-destination="([^"]+)" data-squad-source="([^"]+)"/g)].map(([,group,id])=>[group,id,ctx.FIFOSLineup.groupOptions(t,plan,id,group)[0].value]);
 assert.equal(buttons[0][1],reserve.id);assert.match(buttons[0][2],/^start:/);assert.match(buttons[1][2],/^bench:/);
 for(const [,id,target] of buttons.slice(0,2)){const next=ctx.FIFOSLineup.move(t,plan,id,target);ctx.FIFOSLineup.validate(t,next);assert.equal(next.ids.length,11);assert.equal(next.bench.length,7);assert.equal(new Set([...next.ids,...next.bench]).size,18);assert((target.startsWith("start:")?next.ids:next.bench).includes(reserve.id));}
 // A move from reserve to a full bench must recommend the new player's natural slot,
@@ -53,14 +53,13 @@ for(const [,id,target] of buttons.slice(0,2)){const next=ctx.FIFOSLineup.move(t,
  const suggested=ctx.__frame.selectForPlan(career,t,promotedBench,reserve.id,previous);
  assert.equal(targetRoutes.find(d=>d.value==="start:"+suggested).fit,Math.max(...targetRoutes.map(d=>d.fit)));
  const benchQuick=ctx.__frame.place(career,t,reserve,promotedBench,suggested);
- assert.match(benchQuick,/후보 등록됨/);
+ assert.match(benchQuick,/후보<\/strong>/);
  const starter=t.players.find(x=>x.id===plan.ids[0]);
- assert.match(ctx.__frame.place(career,t,starter,plan),/선발 등록됨/);
- const alternative=quick.match(/class="squad-place-button alternative"[^>]*><strong>([^<]+)<\/strong><small>([^<]+)<\/small>/);
- assert(alternative&&alternative[1]!==alternative[2].split(" · ")[0]);
+ assert.match(ctx.__frame.place(career,t,starter,plan),/선발<\/strong>/);
+assert.match(quick,/data-squad-destination="bench"/);
  ctx.__frame.select(reserve.id);
-assert.doesNotMatch(ctx.__frame.squad(career,league,t,plan),/squad-destination/);
-assert(ctx.__frame.tactics(career,t).includes('data-squad-move="'+reserve.id+'"'));
+assert.doesNotMatch(ctx.__frame.squad(career,league,t,plan),/<select/);
+assert(ctx.__frame.tactics(career,t).includes('data-squad-source="'+reserve.id+'"'));
 assert.equal((ctx.__frame.stars(t).match(/class="card-art fe-card"/g)||[]).length,3);
 assert.match(ctx.__frame.detail(career,league,t,p,plan),/class="card-art fe-card"/);
 
