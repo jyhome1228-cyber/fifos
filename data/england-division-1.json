@@ -20793,6 +20793,351 @@
             "physical": 61
           },
           "nameKo": "이케르 베나비데스"
+        },
+        {
+          "id": "ENG1-S-19",
+          "name": "Joris van Drunen",
+          "nameKo": "요리스 판 드루넨",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 69,
+          "stats": {
+            "diving": 69,
+            "handling": 68,
+            "kicking": 65,
+            "reflexes": 72,
+            "positioning": 69
+          },
+          "nationality": "Netherlands"
+        },
+        {
+          "id": "ENG1-S-20",
+          "name": "Yaw Oforiwa",
+          "nameKo": "야우 오포리와",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 69,
+          "stats": {
+            "pace": 65,
+            "shooting": 40,
+            "passing": 59,
+            "dribbling": 56,
+            "defending": 74,
+            "physical": 76
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG1-S-21",
+          "name": "Hugo Whitefield",
+          "nameKo": "휴고 화이트필드",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 69,
+          "stats": {
+            "pace": 76,
+            "shooting": 50,
+            "passing": 67,
+            "dribbling": 69,
+            "defending": 69,
+            "physical": 67
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-S-22",
+          "name": "Mehdi Ben Youssef",
+          "nameKo": "메흐디 벤 유세프",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 69,
+          "stats": {
+            "pace": 74,
+            "shooting": 49,
+            "passing": 67,
+            "dribbling": 68,
+            "defending": 70,
+            "physical": 66
+          },
+          "nationality": "Tunisia"
+        },
+        {
+          "id": "ENG1-S-23",
+          "name": "Bartosz Radecki",
+          "nameKo": "바르토시 라데츠키",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 70,
+          "stats": {
+            "pace": 63,
+            "shooting": 52,
+            "passing": 70,
+            "dribbling": 65,
+            "defending": 74,
+            "physical": 73
+          },
+          "nationality": "Poland"
+        },
+        {
+          "id": "ENG1-S-24",
+          "name": "Tariq Wetherby",
+          "nameKo": "타리크 웨더비",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 70,
+          "stats": {
+            "pace": 70,
+            "shooting": 65,
+            "passing": 73,
+            "dribbling": 72,
+            "defending": 65,
+            "physical": 68
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-S-25",
+          "name": "Joaquín Mardones",
+          "nameKo": "호아킨 마르도네스",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 72,
+          "stats": {
+            "pace": 73,
+            "shooting": 70,
+            "passing": 73,
+            "dribbling": 76,
+            "defending": 39,
+            "physical": 56
+          },
+          "nationality": "Chile"
+        },
+        {
+          "id": "ENG1-S-26",
+          "name": "Chukwuma Nwosu",
+          "nameKo": "추쿠마 은워수",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 73,
+          "stats": {
+            "pace": 77,
+            "shooting": 76,
+            "passing": 57,
+            "dribbling": 72,
+            "defending": 34,
+            "physical": 74
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-S-27",
+          "name": "Soma Kurokawa",
+          "nameKo": "소마 쿠로카와",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/S-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 72,
+          "stats": {
+            "pace": 79,
+            "shooting": 70,
+            "passing": 67,
+            "dribbling": 75,
+            "defending": 38,
+            "physical": 60
+          },
+          "nationality": "Japan"
         }
       ],
       "formation": "4-3-3",
@@ -20810,9 +21155,9 @@
         "ENG1-S-07"
       ],
       "strength": {
-        "rating": 73.6,
+        "rating": 73.8,
         "startingXI": 74.9,
-        "bench": 68.4,
+        "bench": 69.5,
         "attack": 74.7,
         "midfield": 74,
         "defence": 76,
