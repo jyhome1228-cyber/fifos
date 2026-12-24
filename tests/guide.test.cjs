@@ -33,7 +33,7 @@ setTimeout(()=>{
     run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),t.players.length+1,t.id);run('state.rosterView="cards"');
     for(const p of t.players){run('openPlayer('+JSON.stringify(p.id)+')');assert.equal(count('player-content','class="stat-row"'),Object.keys(p.stats).length,p.id)}
   }
-  run('state.league="all";renderLeagues()');assert.equal(count('app','<tr>'),46);
+  run('state.league="all";renderLeagues()');assert.equal(count('app','<tr>'),46);for(const d of data)assert.ok(get('app').innerHTML.includes('<b>'+d.teams.reduce((n,t)=>n+t.players.length,0)+'</b><span>선수</span>'));
   run('renderPlayers()');assert.equal(get('player-count').textContent,rosterTotal+'명');assert.equal(count('player-results','class="player-card"'),36);
   run('state.playerView="table";playerResults()');assert.equal(count('player-results','<tr>'),37);
   run('state.playerView="cards";state.playerSearch="김준서";state.playerPage=1;playerResults()');assert.equal(get('player-count').textContent,'1명');assert.ok(get('player-results').innerHTML.includes('김준서'));assert.equal(run('playerById.get("ENG1-A-09").name'), 'Junseo Kim');
@@ -42,5 +42,5 @@ setTimeout(()=>{
   run('state.playerPage=2;playerResults()');assert.match(get('pagination').innerHTML,/2 \/ 3/);
   run('renderRivals()');assert.equal(count('app','class="rival-card"'),33);
   run('state.rivalPriority="PRIMARY";renderRivals()');assert.equal(count('app','class="rival-card"'),22);
-  console.log('PASS: 44 club cards and colors, 864 Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, 33 rivalries');
+  console.log(`PASS: 44 club cards and colors, ${rosterTotal} Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, 33 rivalries`);
 },0);

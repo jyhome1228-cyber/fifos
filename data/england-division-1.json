@@ -9730,7 +9730,7 @@
           "position": "GK",
           "secondaryPositions": [],
           "age": 24,
-          "shirtNumber": 20,
+          "shirtNumber": 12,
           "overall": 66,
           "stats": {
             "diving": 68,
@@ -9767,7 +9767,7 @@
             "CDM"
           ],
           "age": 26,
-          "shirtNumber": 21,
+          "shirtNumber": 20,
           "overall": 68,
           "stats": {
             "pace": 63,
@@ -9806,7 +9806,7 @@
             "RM"
           ],
           "age": 22,
-          "shirtNumber": 22,
+          "shirtNumber": 21,
           "overall": 68,
           "stats": {
             "pace": 74,
@@ -9845,7 +9845,7 @@
             "LM"
           ],
           "age": 24,
-          "shirtNumber": 23,
+          "shirtNumber": 22,
           "overall": 68,
           "stats": {
             "pace": 72,
@@ -9884,7 +9884,7 @@
             "CB"
           ],
           "age": 27,
-          "shirtNumber": 24,
+          "shirtNumber": 23,
           "overall": 68,
           "stats": {
             "pace": 60,
@@ -9923,7 +9923,7 @@
             "CAM"
           ],
           "age": 23,
-          "shirtNumber": 25,
+          "shirtNumber": 24,
           "overall": 68,
           "stats": {
             "pace": 67,
@@ -9962,7 +9962,7 @@
             "RW"
           ],
           "age": 20,
-          "shirtNumber": 26,
+          "shirtNumber": 25,
           "overall": 68,
           "stats": {
             "pace": 70,
@@ -10000,7 +10000,7 @@
             "LW"
           ],
           "age": 25,
-          "shirtNumber": 27,
+          "shirtNumber": 26,
           "overall": 70,
           "stats": {
             "pace": 73,
@@ -10039,7 +10039,7 @@
             "LW"
           ],
           "age": 21,
-          "shirtNumber": 28,
+          "shirtNumber": 27,
           "overall": 69,
           "stats": {
             "pace": 72,
