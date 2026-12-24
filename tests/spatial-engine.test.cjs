@@ -5,7 +5,7 @@ const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,V=FIFOSLive,league=C.world([require(".
 let totalGoals=0,totalShots=0,redObserved=false,flightObserved=false,distinctMovement=false;
 for(let i=0;i<12;i++){
  const career=C.createCareer("엔진 QA",league,home.id,"spatial"+i),run=A.run(home,away,career,fixture,plan,"balanced",{},[],true),{result,frames}=run,r=result.report;
- assert.equal(r.engine,"spatial-v1");assert.equal(frames.length,90);assert.equal(r.possessions.length,90);
+ assert.equal(r.engine,"spatial-v1");assert.equal(frames.length,90);assert.equal(r.possessions.length,90);assert.equal(r.spatialMetrics.length,90);assert.ok(r.home.passes+r.away.passes>50);assert.ok(r.home.completedPasses+r.away.completedPasses>10);assert.ok(r.home.interceptions+r.away.interceptions>0);
  totalGoals+=result.homeGoals+result.awayGoals;totalShots+=r.home.shots+r.away.shots;
  const again=A.run(home,away,career,fixture,plan,"balanced",{});assert.deepEqual(again.result,result);
  for(const side of ["home","away"]){
@@ -17,7 +17,7 @@ for(let i=0;i<12;i++){
   }
  }
  for(const [m,samples] of frames.entries()){
-  assert.equal(samples.length,14);const ids=new Set(samples[0].players.map(p=>p.id));assert.equal(ids.size,samples[0].players.length);
+  assert.equal(samples.length,Math.ceil(FIFOSSpatial.STEPS/FIFOSSpatial.STRIDE)+1);const ids=new Set(samples[0].players.map(p=>p.id));assert.equal(ids.size,samples[0].players.length);
   for(const sample of samples){
    assert.ok(sample.players.length>=18&&sample.players.length<=22);
    assert.ok(sample.players.every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1&&Number.isFinite(p.vx)&&Number.isFinite(p.vy)));

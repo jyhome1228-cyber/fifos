@@ -1,0 +1,32 @@
+"use strict";
+const assert=require("node:assert/strict"),{test}=require("node:test"),vm=require("node:vm"),fs=require("node:fs");
+const source=fs.readFileSync(require("node:path").join(__dirname,"../game/game.js"),"utf8");
+const flow=source.slice(source.indexOf("const popupDuration="),source.indexOf("function spatialNextMinute("));
+const halftime=source.slice(source.indexOf("function scheduleHalftime("),source.indexOf("function spatialLoop("));
+function harness(){
+ let now=0,id=0,timers=new Map(),rendered=[],resume=[],label={textContent:""},node={dataset:{},style:{setProperty(){}}};
+ const session={speed:4,minute:45,paused:true,halftimeBreak:true,halftimeDeadline:5000};
+ const ctx=vm.createContext({console,window:{performance:{now:()=>now}},state:{page:"live"},liveSession:session,
+  el:{querySelector:s=>s==="#half-auto-count"?label:node},spatialPopupTimer:null,halftimeTimer:null,
+  setTimeout(fn,delay){timers.set(++id,{fn,at:now+delay});return id;},clearTimeout(i){timers.delete(i);},
+  broadcastAlert:(e,visible)=>rendered.push({type:e?.type||"clear",at:now,score:visible?.home?.goals}),spatialVisible:()=>({home:{goals:session.score||0}}),
+  renderSpatialLive:s=>resume.push({at:now,paused:s.paused}),spatialRefresh(){},broadcastPhaseScene(){}});
+ vm.runInContext(flow+"\n"+halftime+"\n globalThis.director={spatialPopup,scheduleHalftime,popupDuration};",ctx);
+ function advance(ms){const end=now+ms;while(true){const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;timers.delete(next[0]);next[1].fn();}now=end;}
+ return {session,advance,rendered,resume,label,director:ctx.director};
+}
+test("event cards remain readable at 4x, goals and red cards precede pending routine alerts",()=>{
+ const {director,session,rendered,advance}=harness();
+ director.spatialPopup(session,{type:"save"});session.score=1;director.spatialPopup(session,{type:"yellow"});director.spatialPopup(session,{type:"goal"});director.spatialPopup(session,{type:"red"});
+ assert.deepEqual(rendered.map(x=>x.type),["save"]);advance(2199);assert.equal(rendered.length,1);
+ advance(1);assert.deepEqual(rendered.map(x=>x.type),["save","goal"]);assert.equal(rendered.at(-1).score,1);
+ advance(3599);assert.equal(rendered.length,2);advance(1);assert.equal(rendered.at(-1).type,"red");
+ advance(3100);assert.equal(rendered.at(-1).type,"yellow");advance(2800);assert.equal(rendered.at(-1).type,"clear");
+ assert.equal(director.popupDuration("goal"),3600);
+});
+test("half-time counts down five real seconds then automatically resumes; manual management can stop it",()=>{
+ const {director,session,resume,label,advance}=harness();director.scheduleHalftime(session);
+ assert.match(label.textContent,/5초/);advance(4999);assert.equal(session.paused,true);assert.equal(resume.length,0);
+ advance(1);assert.equal(session.paused,false);assert.equal(session.halftimeBreak,false);assert.deepEqual(resume,[{at:5000,paused:false}]);
+ const manual=harness();manual.director.scheduleHalftime(manual.session);manual.advance(1000);manual.session.halftimeDeadline=null;manual.advance(6000);assert.equal(manual.session.paused,true);assert.equal(manual.resume.length,0);
+});

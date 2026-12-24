@@ -1,0 +1,65 @@
+/* Score-independent broadcast cards. The canvas continues under the overlay. */
+#game-app .broadcast-pitch-alert[data-art="true"]{
+ top:auto;bottom:4%;width:min(92%,500px);z-index:5;pointer-events:none;
+}
+#game-app .broadcast-pitch-alert[data-art="true"]:has(.player-event-strip){top:auto;bottom:4%;width:min(92%,500px)}
+#game-app .broadcast-pitch-alert .player-event-strip{
+ position:relative;isolation:isolate;
+ grid-template-columns:clamp(76px,12vw,120px) minmax(0,1fr) auto;
+ gap:0;min-height:106px;background:linear-gradient(103deg,#142c45 0%,#101f33 90%);
+ color:#fff;box-shadow:0 5px 22px #030d1d70;border:1px solid #58718a;border-left:4px solid #8bc4ed;border-bottom:0;
+ --timeline-color:#8bc4ed;animation:live-card-in .20s ease-out both;
+}
+#game-app .broadcast-pitch-alert .player-event-strip[data-kind="goal"]{--timeline-color:#6ac7f4;border-left-color:#6ac7f4}
+#game-app .broadcast-pitch-alert .player-event-strip[data-kind="goal"].is-rival,#game-app .broadcast-pitch-alert .player-event-strip[data-kind="red"]{--timeline-color:#ed7881;border-left-color:#ed7881}
+#game-app .broadcast-pitch-alert .player-event-strip[data-kind="yellow"]{--timeline-color:#f4cc56;border-left-color:#f4cc56}
+#game-app .broadcast-pitch-alert .player-event-strip[data-kind="injury"]{--timeline-color:#ffad71;border-left-color:#ffad71}
+#game-app .broadcast-pitch-alert .player-event-portrait{background:linear-gradient(135deg,#e8eff7,#cbd9e8);align-self:stretch;display:grid;align-items:end}
+#game-app .broadcast-pitch-alert .player-event-portrait .squad-portrait{width:100%;height:auto;aspect-ratio:1/1}
+#game-app .broadcast-pitch-alert .player-event-info{padding:10px 13px 13px;gap:4px;align-content:center}
+#game-app .broadcast-pitch-alert .player-event-meta{font-size:11px;font-weight:600;gap:6px;line-height:1.25}
+#game-app .broadcast-pitch-alert .player-event-meta .player-event-crest{background:transparent;padding:0;width:18px;height:18px}
+#game-app .broadcast-pitch-alert .player-event-meta .match-side-badge{font-size:10px;padding:3px 5px}
+#game-app .broadcast-pitch-alert .player-event-title{font-size:14px;color:var(--timeline-color);font-weight:800;line-height:1.1}
+#game-app .broadcast-pitch-alert .player-event-info>strong{font-size:clamp(17px,2vw,23px);color:white;line-height:1.16;overflow-wrap:anywhere}
+#game-app .broadcast-pitch-alert .player-event-info>small{font-size:12px;line-height:1.25;color:#d5e2ef;overflow-wrap:anywhere}
+#game-app .broadcast-pitch-alert .player-event-strip .broadcast-art-score{align-self:stretch;min-width:72px;padding:9px 12px;display:grid;place-items:center;background:#eaf2fa;color:#16334d;font-size:clamp(19px,2vw,27px);font-variant-numeric:tabular-nums}
+#game-app .broadcast-pitch-alert .broadcast-art-highlight{grid-template-columns:minmax(0,1fr) minmax(76px,130px);min-height:106px;border:1px solid #58718a;border-left:4px solid var(--event-accent);background:#11283f;box-shadow:0 5px 22px #030d1d70;animation:live-card-in .20s ease-out both}
+#game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-copy{padding:10px 14px 13px;gap:5px}
+#game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-copy>b{font-size:19px;line-height:1.15}
+#game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-copy>strong{font-size:13px;line-height:1.35;color:#e7edf5}
+#game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-crest{background:transparent;padding:0}
+#game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-image-wrap{min-height:106px}
+#game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-image-wrap>small{display:none}
+#game-app .broadcast-pitch-alert .broadcast-art-highlight.art-missing{grid-template-columns:minmax(0,1fr)}
+#game-app .broadcast-pitch-alert[data-duration] :is(.player-event-strip,.broadcast-art-highlight)::after{
+ content:"";position:absolute;bottom:0;left:0;right:0;height:3px;z-index:3;
+ background:var(--timeline-color,var(--event-accent,#8bc4ed));transform-origin:left;
+ animation:live-popup-remaining var(--event-hold,3s) linear forwards;
+}
+@keyframes live-popup-remaining{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes live-card-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#game-app .broadcast-phase-scene .broadcast-phase-copy{background:#0e2238dd;border:1px solid #b3cad766;border-top:3px solid #a9d9f6;min-width:min(90%,240px);padding:16px 22px}
+#game-app .broadcast-phase-copy #half-auto-count{color:#cae8fc;background:#132e4c;border:1px solid #7793ae;padding:7px 10px;font-weight:700;font-size:13px;letter-spacing:0;line-height:1.25;margin-top:6px}
+#game-app .broadcast-phase-scene .broadcast-phase-copy>b{font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ #game-app .broadcast-pitch-alert[data-art="true"],#game-app .broadcast-pitch-alert[data-art="true"]:has(.player-event-strip){width:95%;bottom:2%}
+ #game-app .broadcast-pitch-alert .player-event-strip{grid-template-columns:58px minmax(0,1fr) auto;min-height:80px}
+ #game-app .broadcast-pitch-alert .player-event-info{padding:6px 7px 8px;gap:3px}
+ #game-app .broadcast-pitch-alert .player-event-meta{font-size:9px;gap:3px}
+ #game-app .broadcast-pitch-alert .player-event-meta .player-event-crest{height:14px;width:14px}
+ #game-app .broadcast-pitch-alert .player-event-meta .match-side-badge{font-size:9px;padding:1px 3px}
+ #game-app .broadcast-pitch-alert .player-event-title{font-size:12px}
+ #game-app .broadcast-pitch-alert .player-event-info>strong{font-size:15px}
+ #game-app .broadcast-pitch-alert .player-event-info>small{font-size:10px}
+ #game-app .broadcast-pitch-alert .player-event-strip .broadcast-art-score{min-width:46px;padding:5px 7px;font-size:17px}
+ #game-app .broadcast-pitch-alert .broadcast-art-highlight{grid-template-columns:minmax(0,1fr) 76px;min-height:80px}
+ #game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-copy{padding:8px;gap:3px}
+ #game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-copy>b{font-size:15px}
+ #game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-copy>strong{font-size:11px}
+ #game-app .broadcast-pitch-alert .broadcast-art-highlight .broadcast-art-image-wrap{min-height:80px}
+ #game-app .broadcast-phase-scene .broadcast-phase-copy{padding:10px 14px}
+ #game-app .broadcast-phase-copy #half-auto-count{font-size:11px;margin-top:2px;padding:4px 7px}
+}
+@media(prefers-reduced-motion:reduce){#game-app .broadcast-pitch-alert :is(.player-event-strip,.broadcast-art-highlight){animation:none!important}}
+html[data-forza-reduce-motion=true] #game-app .broadcast-pitch-alert :is(.player-event-strip,.broadcast-art-highlight){animation:none!important}

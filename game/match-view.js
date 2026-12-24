@@ -333,18 +333,19 @@
   }
   return {fixture:f,team:home,opponent:away,ownHome:true,trace,minute:0};
  }
- function replayScene(s,event){
+ function canReplay(s,event){
   if(!s||!event||!["goal","save","on-target","miss"].includes(event.type)||!s.fixture.report.timeline.includes(event))return null;
   const players=positions(s,event.side,event.minute,Math.max(0,event.minute-1));
   if(!players.some(p=>p.id===event.playerId)||event.assistId&&!players.some(p=>p.id===event.assistId))return null;
   if(event.keeperId&&!positions(s,other(event.side),event.minute,Math.max(0,event.minute-1)).some(p=>p.id===event.keeperId))return null;
-  return createScene(s,event.minute,event);
+  return true;
  }
+ function replayScene(s,event){return canReplay(s,event)?createScene(s,event.minute,event):null;}
  // Interpolate the actual fixed-step engine samples. No scene generation,
  // synchronized team easing, or event-specific animation delay in live play.
  function spatialFrame(s,minute,progress=0,appearance=null){
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
-  const q=clamp(progress,0,1),at=q*root.FIFOSSpatial.STEPS,i=Math.min(samples.length-2,Math.floor(at/2)),a=samples[i],b=samples[i+1]||a,t=clamp((at-i*2)/Math.min(2,root.FIFOSSpatial.STEPS-i*2),0,1),old=new Map(a.players.map(p=>[p.id,p]));
+  const q=clamp(progress,0,1),steps=root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],b=samples[i+1]||a,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1),old=new Map(a.players.map(p=>[p.id,p]));
   const players=b.players.map(p=>{const from=old.get(p.id)||p;return {...p,own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,t),y:lerp(from.y,p.y,t),active:false};});
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
@@ -384,5 +385,5 @@
   canvas.addEventListener("click",select);
   return {play,replay,spatial(s,minute,progress){if(stopped)return;appearance??={colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)};render(s,spatialFrame(s,minute,progress,appearance));},show(s){stop();if(s.minute===0){render(s,kickoffFrame(s));return;}const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;stadium?.destroy();canvas.removeEventListener("click",select);}};
  }
- root.FIFOSPitch={frame,spatialFrame,kickoffFrame,spreadPlayers,mount,colors,eventPath,createScene,sample,replaySession,replayScene};
+ root.FIFOSPitch={frame,spatialFrame,kickoffFrame,spreadPlayers,mount,colors,eventPath,createScene,sample,replaySession,replayScene,canReplay};
 })(globalThis);
