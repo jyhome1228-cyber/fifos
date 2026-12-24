@@ -112,3 +112,32 @@ body.game #game-app .upgrade-layout .dash-card.upgrade-preview{background:linear
 #game-app .upgrade-layout .upgrade-preview>.competition-head{background:transparent!important;min-height:54px}
 #game-app .broadcast-pitch-heading>span,#game-app .broadcast-pitch-caption>span{color:#d5e8ff}
 #game-app .broadcast-shell .broadcast-stadium-shade{background:linear-gradient(95deg,color-mix(in srgb,var(--broadcast-home) 26%,#081931),#07172bdd 43% 57%,color-mix(in srgb,var(--broadcast-away) 20%,#081931))}
+/* Keep marks unobstructed. The selection edge follows the club kit. */
+#game-app .draft-onboarding .draft-orbit-club [data-orbit-view=grid] .draft-orbit-check{display:none}
+#game-app .draft-onboarding .draft-orbit-club [data-orbit-view=grid] .draft-orbit-card[aria-pressed=true]{
+ background:#102944!important;color:white;box-shadow:inset 4px 0 var(--orbit-color);border-color:#102944}
+#game-app .draft-onboarding .draft-orbit-club [data-orbit-view=grid] [aria-pressed=true] .draft-orbit-caption :is(strong,b,small){color:#fff}
+#game-app .draft-orbit-club [data-orbit-view=grid] [aria-pressed=true] .draft-orbit-logo img{filter:brightness(0) invert(1)}
+#game-app .draft-orbit-club .select-club-facts b{font-variant-numeric:tabular-nums}
+#game-app .draft-orbit-club .select-club-facts span{color:#c6daf0!important;font-size:12px}
+#game-app .upgrade-layout .upgrade-preview>.competition-head{display:flex;align-items:center;gap:16px;justify-content:space-between}
+#game-app .upgrade-preview .ovr-shift{display:flex;align-items:center;gap:10px;color:#fff;font-size:26px;font-variant-numeric:tabular-nums}
+#game-app .upgrade-preview .ovr-shift small{color:#bcd3e6;font-size:12px}
+#game-app .upgrade-preview .ovr-shift strong{color:#ffcf75;font-size:inherit}
+#game-app .upgrade-preview .ovr-shift span{font-size:18px;color:#a4c9e6}
+#game-app .upgrade-layout .upgrade-preview .upgrade-card-compare>div>span:first-child{font-size:13px;color:#daecff}
+#game-app .upgrade-layout .upgrade-preview .upgrade-card-compare>div:last-child:not(:first-child)>span:first-child{color:#ffcf75}
+#game-app .upgrade-roster-item:is(:focus-visible,:hover):not(.active){background:#ebf3fc;box-shadow:inset 3px 0 #648db5}
+@media(min-width:1160px){
+ #game-app .upgrade-layout .upgrade-roster-list{max-height:clamp(320px,calc(100dvh - 490px),490px)}
+ #game-app .upgrade-layout .upgrade-preview .upgrade-stat-grid>div{font-size:13px}
+}
+@media(max-width:740px){#game-app .upgrade-preview .ovr-shift{display:none}}
+@keyframes air-pick{from{opacity:.72;translate:0 6px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app .upgrade-layout[data-motion-panel]{animation:air-pick .22s ease-out both}
+ html:not([data-forza-reduce-motion=true]) #game-app .upgrade-layout .upgrade-preview :is(.upgrade-card-compare>div,.ovr-shift strong,.rank-display){animation:air-pick .22s ease-out both}
+ html:not([data-forza-reduce-motion=true]) #game-app .upgrade-layout .upgrade-preview .upgrade-card-compare>div:last-child{animation-delay:65ms}
+ html:not([data-forza-reduce-motion=true]) #game-app .draft-orbit-club .select-club-detail :is(.select-club-identity,.select-club-facts,.identity-stars){animation:air-pick .24s ease-out both}
+ html:not([data-forza-reduce-motion=true]) #game-app :is(.upgrade-roster-item,.draft-orbit-club [data-orbit-view=grid] .draft-orbit-card){transition:background-color .14s,box-shadow .14s}
+}
