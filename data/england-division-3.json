@@ -164,12 +164,12 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 9,
-      "playersRegistered": 243,
-      "portraitSheets": 27
+      "clubsWithPlayers": 10,
+      "playersRegistered": 270,
+      "portraitSheets": 30
     },
     "crestProgress": {
-      "clubsWithCrests": 9,
+      "clubsWithCrests": 10,
       "plannedClubs": 18
     }
   },
@@ -10911,19 +10911,1091 @@
         "primaryColor": "#D65C25",
         "secondaryColor": "#FFFFFF",
         "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "status": "PORTRAITS_COMPLETE",
+        "outfieldDesign": "Burnt orange body with broad white vertical center panel, white crew neck and cuffs",
+        "goalkeeperDesign": "Forest green body, white neckline and cuffs"
       },
       "crestPlan": {
         "motifKo": "불씨와 광산 수레",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "ENG3-J-01",
+          "name": "George Hawkridge",
+          "nameKo": "조지 호크리지",
+          "nationality": "England",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 29,
+          "shirtNumber": 1,
+          "overall": 61,
+          "stats": {
+            "diving": 59,
+            "handling": 63,
+            "kicking": 57,
+            "reflexes": 62,
+            "positioning": 62
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-02",
+          "name": "Cheikh Ndao",
+          "nameKo": "셰이크 은다오",
+          "nationality": "Senegal",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 27,
+          "shirtNumber": 4,
+          "overall": 63,
+          "stats": {
+            "pace": 60,
+            "shooting": 44,
+            "passing": 53,
+            "dribbling": 49,
+            "defending": 66,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-03",
+          "name": "Eetu Lehtosaari",
+          "nameKo": "에투 레흐토사리",
+          "nationality": "Finland",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 24,
+          "shirtNumber": 5,
+          "overall": 65,
+          "stats": {
+            "pace": 61,
+            "shooting": 43,
+            "passing": 53,
+            "dribbling": 53,
+            "defending": 68,
+            "physical": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-04",
+          "name": "Fares Trabelsi",
+          "nameKo": "파레스 트라벨시",
+          "nationality": "Tunisia",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 3,
+          "overall": 63,
+          "stats": {
+            "pace": 65,
+            "shooting": 46,
+            "passing": 59,
+            "dribbling": 61,
+            "defending": 68,
+            "physical": 62
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-05",
+          "name": "Iain McKinnon",
+          "nameKo": "이언 맥키넌",
+          "nationality": "Scotland",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 28,
+          "shirtNumber": 6,
+          "overall": 64,
+          "stats": {
+            "pace": 61,
+            "shooting": 50,
+            "passing": 63,
+            "dribbling": 60,
+            "defending": 65,
+            "physical": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-06",
+          "name": "Lorenzo Bellandi",
+          "nameKo": "로렌초 벨란디",
+          "nationality": "Italy",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 25,
+          "shirtNumber": 8,
+          "overall": 67,
+          "stats": {
+            "pace": 70,
+            "shooting": 60,
+            "passing": 67,
+            "dribbling": 73,
+            "defending": 60,
+            "physical": 63
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-07",
+          "name": "Kwaku Asamoah",
+          "nameKo": "콰쿠 아사모아",
+          "nationality": "Ghana",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 7,
+          "overall": 67,
+          "stats": {
+            "pace": 72,
+            "shooting": 64,
+            "passing": 60,
+            "dribbling": 71,
+            "defending": 40,
+            "physical": 57
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-08",
+          "name": "Matěj Havelka",
+          "nameKo": "마테이 하벨카",
+          "nationality": "Czech Republic",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 26,
+          "shirtNumber": 9,
+          "overall": 67,
+          "stats": {
+            "pace": 71,
+            "shooting": 71,
+            "passing": 51,
+            "dribbling": 66,
+            "defending": 32,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-09",
+          "name": "Tiago Figueiredo",
+          "nameKo": "티아구 피게이레두",
+          "nationality": "Portugal",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM",
+            "RW"
+          ],
+          "age": 23,
+          "shirtNumber": 11,
+          "overall": 67,
+          "stats": {
+            "pace": 77,
+            "shooting": 65,
+            "passing": 56,
+            "dribbling": 68,
+            "defending": 33,
+            "physical": 52
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "521908b9d086"
+          }
+        },
+        {
+          "id": "ENG3-J-10",
+          "name": "Owen Cwmbran",
+          "nameKo": "오언 쿰브란",
+          "nationality": "Wales",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 13,
+          "overall": 58,
+          "stats": {
+            "diving": 56,
+            "handling": 62,
+            "kicking": 51,
+            "reflexes": 58,
+            "positioning": 60
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-11",
+          "name": "Joël Ndom",
+          "nameKo": "조엘 은돔",
+          "nationality": "Cameroon",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 29,
+          "shirtNumber": 15,
+          "overall": 61,
+          "stats": {
+            "pace": 53,
+            "shooting": 39,
+            "passing": 50,
+            "dribbling": 48,
+            "defending": 67,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-12",
+          "name": "Jonas Ravn",
+          "nameKo": "요나스 라운",
+          "nationality": "Denmark",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 24,
+          "shirtNumber": 2,
+          "overall": 65,
+          "stats": {
+            "pace": 76,
+            "shooting": 45,
+            "passing": 59,
+            "dribbling": 68,
+            "defending": 63,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-13",
+          "name": "Iñigo Arrieta",
+          "nameKo": "이니고 아리에타",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 21,
+          "shirtNumber": 16,
+          "overall": 59,
+          "stats": {
+            "pace": 64,
+            "shooting": 40,
+            "passing": 55,
+            "dribbling": 59,
+            "defending": 61,
+            "physical": 57
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-14",
+          "name": "Florian Perrin",
+          "nameKo": "플로리앙 페랭",
+          "nationality": "France",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 26,
+          "shirtNumber": 10,
+          "overall": 66,
+          "stats": {
+            "pace": 65,
+            "shooting": 59,
+            "passing": 67,
+            "dribbling": 71,
+            "defending": 62,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-15",
+          "name": "Ilyes Bouzid",
+          "nameKo": "일리에스 부지드",
+          "nationality": "Algeria",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 23,
+          "shirtNumber": 17,
+          "overall": 58,
+          "stats": {
+            "pace": 61,
+            "shooting": 55,
+            "passing": 58,
+            "dribbling": 63,
+            "defending": 27,
+            "physical": 44
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-16",
+          "name": "Jevon Walters",
+          "nameKo": "제본 월터스",
+          "nationality": "Jamaica",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RM",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 22,
+          "shirtNumber": 19,
+          "overall": 62,
+          "stats": {
+            "pace": 69,
+            "shooting": 64,
+            "passing": 60,
+            "dribbling": 60,
+            "defending": 38,
+            "physical": 55
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-17",
+          "name": "Vladimir Stojanović",
+          "nameKo": "블라디미르 스토야노비치",
+          "nationality": "Serbia",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 28,
+          "shirtNumber": 18,
+          "overall": 65,
+          "stats": {
+            "pace": 68,
+            "shooting": 70,
+            "passing": 45,
+            "dribbling": 62,
+            "defending": 30,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-18",
+          "name": "Rory Woollard",
+          "nameKo": "로리 울러드",
+          "nationality": "England",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM",
+            "RW"
+          ],
+          "age": 20,
+          "shirtNumber": 21,
+          "overall": 62,
+          "stats": {
+            "pace": 69,
+            "shooting": 59,
+            "passing": 52,
+            "dribbling": 66,
+            "defending": 33,
+            "physical": 47
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c7f0b56860dc"
+          }
+        },
+        {
+          "id": "ENG3-J-19",
+          "name": "Sverre Eikrem",
+          "nameKo": "스베레 에이크렘",
+          "nationality": "Norway",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 21,
+          "shirtNumber": 12,
+          "overall": 57,
+          "stats": {
+            "diving": 58,
+            "handling": 59,
+            "kicking": 50,
+            "reflexes": 59,
+            "positioning": 56
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        },
+        {
+          "id": "ENG3-J-20",
+          "name": "Louis Waddington",
+          "nameKo": "루이스 와딩턴",
+          "nationality": "England",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 23,
+          "shirtNumber": 20,
+          "overall": 59,
+          "stats": {
+            "pace": 55,
+            "shooting": 36,
+            "passing": 49,
+            "dribbling": 49,
+            "defending": 63,
+            "physical": 64
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        },
+        {
+          "id": "ENG3-J-21",
+          "name": "Emeka Umeh",
+          "nameKo": "에메카 우메",
+          "nationality": "Nigeria",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 61,
+          "stats": {
+            "pace": 68,
+            "shooting": 39,
+            "passing": 55,
+            "dribbling": 66,
+            "defending": 63,
+            "physical": 60
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        },
+        {
+          "id": "ENG3-J-22",
+          "name": "Anas El Idrissi",
+          "nameKo": "아나스 엘 이드리시",
+          "nationality": "Morocco",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 57,
+          "stats": {
+            "pace": 61,
+            "shooting": 39,
+            "passing": 56,
+            "dribbling": 55,
+            "defending": 59,
+            "physical": 57
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        },
+        {
+          "id": "ENG3-J-23",
+          "name": "Ivan Kraljević",
+          "nameKo": "이반 크랄레비치",
+          "nationality": "Croatia",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 25,
+          "shirtNumber": 23,
+          "overall": 60,
+          "stats": {
+            "pace": 56,
+            "shooting": 49,
+            "passing": 59,
+            "dribbling": 53,
+            "defending": 62,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        },
+        {
+          "id": "ENG3-J-24",
+          "name": "Wessel Van Dijkhuizen",
+          "nameKo": "베셀 반 다이크하위전",
+          "nationality": "Netherlands",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 21,
+          "shirtNumber": 24,
+          "overall": 63,
+          "stats": {
+            "pace": 65,
+            "shooting": 59,
+            "passing": 63,
+            "dribbling": 66,
+            "defending": 57,
+            "physical": 64
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        },
+        {
+          "id": "ENG3-J-25",
+          "name": "Lucas Nogueira",
+          "nameKo": "루카스 노게이라",
+          "nationality": "Brazil",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 23,
+          "shirtNumber": 25,
+          "overall": 63,
+          "stats": {
+            "pace": 61,
+            "shooting": 64,
+            "passing": 63,
+            "dribbling": 65,
+            "defending": 38,
+            "physical": 51
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        },
+        {
+          "id": "ENG3-J-26",
+          "name": "Bartosz Marciniak",
+          "nameKo": "바르토시 마르치니아크",
+          "nationality": "Poland",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 67,
+          "stats": {
+            "pace": 73,
+            "shooting": 70,
+            "passing": 47,
+            "dribbling": 66,
+            "defending": 29,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        },
+        {
+          "id": "ENG3-J-27",
+          "name": "Jamie Lockwood",
+          "nameKo": "제이미 록우드",
+          "nationality": "England",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 19,
+          "shirtNumber": 27,
+          "overall": 67,
+          "stats": {
+            "pace": 76,
+            "shooting": 61,
+            "passing": 56,
+            "dribbling": 72,
+            "defending": 34,
+            "physical": 50
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/J-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "c6a1eebd73b7"
+          }
+        }
+      ],
+      "startingXI": [
+        "ENG3-J-01",
+        "ENG3-J-04",
+        "ENG3-J-02",
+        "ENG3-J-03",
+        "ENG3-J-12",
+        "ENG3-J-05",
+        "ENG3-J-06",
+        "ENG3-J-14",
+        "ENG3-J-09",
+        "ENG3-J-08",
+        "ENG3-J-07"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "MID_TABLE",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG3-RIV-AJ",
@@ -10934,6 +12006,51 @@
           "rivalryId": "ENG3-RIV-J-ENG1-J",
           "opponentTeamId": "ENG1-J",
           "priority": "SECONDARY"
+        }
+      ],
+      "strength": {
+        "rating": 64.2,
+        "startingXI": 65,
+        "bench": 61.2,
+        "attack": 67,
+        "midfield": 65.7,
+        "defence": 64,
+        "goalkeeper": 61,
+        "tier": "MID_TABLE",
+        "rankStatus": "PROVISIONAL"
+      },
+      "crest": {
+        "shape": "ROUNDED_SQUARE",
+        "motif": "Ember flame and mine cart",
+        "motifKo": "불씨와 광산 수레",
+        "primaryColor": "#D65C25",
+        "primaryPath": "public/assets/crests/ENG3-J.svg",
+        "reversePath": "public/assets/crests/ENG3-J-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/eng3/J-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 348796,
+          "sha256": "521908b9d08665c9934752ddf76935044fd3ce984fb5a426ee8729363bd9c0ff"
+        },
+        {
+          "path": "public/assets/players/eng3/J-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 341546,
+          "sha256": "c7f0b56860dc28def5a17b6bfbf0220fbbc5687aeefb5ee4a740c6188bdc0d51"
+        },
+        {
+          "path": "public/assets/players/eng3/J-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 345756,
+          "sha256": "c6a1eebd73b7ef448042da25586dd4da99ade7a854b7fdf525fddc90a91dca6e"
         }
       ]
     },
