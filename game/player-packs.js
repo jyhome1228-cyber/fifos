@@ -67,7 +67,8 @@
    const parts=key.split("|");
    if(key!==excludeKey&&r?.ticket===1&&parts.length===5&&["league","cup"].includes(parts[1])&&parts.slice(3).includes(career.clubId))keys.add(key);
   }
-  let level=1,progress=keys.size,tickets=0,required=7+managerRoll(career,level,"matches",4);
+  const xp=Array.from(keys).reduce((n,k)=>n+(career.finances?.[k]?.xp||0),0);
+  let level=1,progress=keys.size+xp,tickets=0,required=7+managerRoll(career,level,"matches",4);
   while(progress>=required){
    progress-=required;
    level++;
