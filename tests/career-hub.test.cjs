@@ -29,7 +29,7 @@ const assigned=ctx.FIFOSReferees.crew(career,upcoming);
 assert.equal(assigned.length,3);assert.match(node.innerHTML,/배정 심판/);assert.match(node.innerHTML,/제1부심/);assert.match(node.innerHTML,/제2부심/);
 for(const ref of assigned)assert.ok(node.innerHTML.includes('data-referee-id="'+ref.id+'"'));
 
-for(const [tab,label] of [["schedule","다음 경기 준비"],["standings","순위표"],["records","아직 집계된 선수 기록"],["cups","컵 경기 진행은 아직 준비 중"],["europe","출전권 확정 대기"]]){click({tab});assert.match(node.innerHTML,new RegExp(label));assert.match(node.innerHTML,/data-motion-text="title"/);assert.equal(node.dataset.screenEnter,"true");}
+for(const [tab,label] of [["schedule","다음 경기 준비"],["standings","순위표"],["records","아직 집계된 선수 기록"],["cups","크라운 컵"],["europe","출전권 확정 대기"]]){click({tab});assert.match(node.innerHTML,new RegExp(label));assert.match(node.innerHTML,/data-motion-text="title"/);assert.equal(node.dataset.screenEnter,"true");}
 click({tab:"club"});assert.match(node.innerHTML,/구단 역사/);assert.match(node.innerHTML,/홈 경기장/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);click({player:id});assert.equal(dialog.open,true);
 click({tab:"packs"});assert.match(node.innerHTML,/data-pack-open/);assert.doesNotMatch(node.innerHTML,/class="pack-collection-grid"/);
 click({packOpen:"standard"});click({packSkip:"1"});click({packClose:"1"});const got=ctx.__hub.career().specialPacks.owned[0];assert.ok(got);
