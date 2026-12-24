@@ -1,0 +1,22 @@
+/* The match clock remains paused while phase announcements are displayed. */
+.pm-kickoff .pm-kickoff-count{position:absolute;bottom:clamp(20px,6vh,64px);left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;padding:12px 24px;border:1px solid #ffffff59;background:#071a2be8;color:#fff;font-size:15px;font-weight:700;letter-spacing:-.03em}
+.broadcast-phase-scene[data-phase-alert]{background:#091b2b;z-index:3}
+.broadcast-phase-scene[data-phase-alert] .broadcast-phase-copy{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;padding:18px;color:#fff}
+.broadcast-phase-copy .phase-english{font-size:13px;font-weight:800;letter-spacing:.2em;color:#90e5fc}
+.broadcast-phase-copy .phase-title{font-size:clamp(22px,4vw,46px);font-weight:900;line-height:1.25}
+.broadcast-phase-copy .phase-count{font-size:clamp(12px,1.5vw,16px);padding:9px 18px;border:1px solid #b1def269;background:#0d203bd9;color:#fff;font-weight:700}
+.match-fulltime[data-phase-alert] .end-footer{justify-content:center}
+.postmatch-shell{max-width:none;display:grid;gap:16px;padding-bottom:24px}
+.postmatch-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;background:linear-gradient(115deg,#0b1b31,#17364d);color:#fff}
+.postmatch-header span{font-size:12px;color:#cae0f2;font-weight:600}
+.postmatch-header h1{font-size:24px;line-height:1.2;margin:4px 0 0;color:#fff;letter-spacing:-.04em}
+.postmatch-body{display:grid;gap:14px;min-width:0}
+.postmatch-actions{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#fff;border:1px solid #d7dde4;box-shadow:0 -5px 20px #0c203013}
+.postmatch-actions span{font-size:13px;font-weight:600;color:#46586d}
+.postmatch-actions button{min-width:145px;background:#142c45;color:white;border-color:#142c45;border-radius:0}
+.postmatch-actions button:hover{background:#21496d;color:#fff}
+@media(max-width:600px){.postmatch-shell{gap:10px;padding-bottom:12px}.postmatch-header{padding:15px}.postmatch-header h1{font-size:19px}.postmatch-actions{padding:12px}.postmatch-actions button{min-width:110px}.broadcast-phase-scene[data-phase-alert] .broadcast-phase-copy{gap:5px;padding:8px}.broadcast-phase-copy .phase-count{padding:6px 10px}.pm-kickoff .pm-kickoff-count{font-size:13px}}
+
+.pm-kickoff-title>i::after{animation-duration:3s}
+
+.postmatch-header h1:focus{outline:none}
