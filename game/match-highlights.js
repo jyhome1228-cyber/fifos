@@ -1,0 +1,16 @@
+"use strict";
+(function(root){
+ const ART=Object.freeze({goal:["GOAL!","득점"],save:["SAVE","슈퍼 세이브"],yellow:["YELLOW CARD","경고"],red:["RED CARD","퇴장"],foul:["FOUL","파울"],penalty:["PENALTY KICK","페널티킥"],var:["VAR CHECK","비디오 판독"]});
+ const priority={red:5,var:4,penalty:3,yellow:2,foul:1};
+ function artwork(type){return Object.hasOwn(ART,type)?{path:"public/assets/match-highlights/"+type+".webp",label:ART[type][0],description:ART[type][1]}:null;}
+ function incidentsAt(report,minute){
+  const events=(report?.incidents||[]).filter(e=>e.minute===minute&&Object.hasOwn(priority,e.type)&&["home","away"].includes(e.side));
+  const chosen=new Map();
+  for(const e of events){const key=e.side+":"+e.playerId+":"+ (["var","penalty"].includes(e.type)?e.type:"discipline");const old=chosen.get(key);if(!old||priority[e.type]>priority[old.type])chosen.set(key,e);}
+  return [...chosen.values()].sort((a,b)=>priority[b.type]-priority[a.type]);
+ }
+ function hold(type,speed=1){return Math.round((type==="foul"?640:type==="red"||type==="var"||type==="penalty"?1450:1050)/Math.sqrt(Math.max(1,speed)));}
+ const cache=[];
+ function warm(base){if(!root.Image||cache.length)return;for(const type of ["goal","save","yellow","red","foul"]){const img=new root.Image();img.src=new URL(artwork(type).path,base).href;cache.push(img);}}
+ root.FORZAHighlights={artwork,incidentsAt,hold,warm};
+})(globalThis);

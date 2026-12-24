@@ -1,0 +1,20 @@
+/* Original ELEVOS illustrations, presented as FORZA match broadcast stingers. */
+.broadcast-pitch-alert[data-art="true"]{top:5%;width:min(92%,540px);z-index:3}
+.broadcast-art-highlight{--event-accent:var(--club-color,#4b84c4);display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:center;min-height:112px;background:linear-gradient(119deg,#111b2a 0%,#17263a 57%,color-mix(in srgb,var(--event-accent) 43%,#0d1522) 100%);border-left:5px solid var(--event-accent);color:#fff;overflow:hidden;box-shadow:0 12px 36px #07101f65;animation:forza-event-in .24s cubic-bezier(.2,.8,.2,1) both;position:relative;isolation:isolate;text-align:left}
+.broadcast-art-highlight[data-kind="goal"]{--event-accent:#7acb65}
+.broadcast-art-highlight[data-kind="yellow"]{--event-accent:#f4c344}
+.broadcast-art-highlight[data-kind="red"]{--event-accent:#e84e51}
+.broadcast-art-highlight[data-kind="var"]{--event-accent:#88bbec}
+.broadcast-art-copy{padding:14px 0 14px 16px;display:grid;gap:6px;min-width:0;position:relative;z-index:1}
+.broadcast-art-meta{display:flex;align-items:center;gap:6px;font-size:clamp(10px,1vw,13px);font-weight:600;color:#e3eaf4;min-width:0}
+.broadcast-art-meta .broadcast-art-crest{width:23px;height:23px;object-fit:contain;background:#fff;padding:2px;flex:none}
+.broadcast-art-copy>b{font-size:clamp(20px,3vw,34px);font-weight:800;line-height:1;letter-spacing:-.045em;color:#fff}
+.broadcast-art-copy>strong{font-size:clamp(12px,1.4vw,18px);line-height:1.25;overflow-wrap:anywhere}
+.broadcast-art-score{font-size:16px;color:#fff;font-weight:700;letter-spacing:.04em}
+.broadcast-art-image{display:block;width:100%;height:clamp(105px,13vw,158px);object-fit:contain;object-position:center;filter:drop-shadow(0 3px 8px #0004)}
+.broadcast-art-highlight.art-missing{grid-template-columns:minmax(0,1fr)}
+.broadcast-art-highlight.art-missing .broadcast-art-image{display:none}
+@keyframes forza-event-in{from{opacity:0;transform:translateY(-10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.broadcast-pitch-alert[data-art="true"]{top:3%;width:94%}.broadcast-art-copy{padding:9px 0 9px 10px;gap:3px}.broadcast-art-highlight{min-height:80px}.broadcast-art-image{height:90px}.broadcast-art-meta .broadcast-art-crest{width:18px;height:18px}}
+@media(prefers-reduced-motion:reduce){.broadcast-art-highlight{animation:none}}
+html[data-forza-reduce-motion="true"] .broadcast-art-highlight{animation:none}
