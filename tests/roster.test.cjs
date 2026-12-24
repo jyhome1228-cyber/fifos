@@ -52,15 +52,15 @@ const fullTeam=R.withTeam(full,team),assigned=fullTeam.players.map(p=>p.shirtNum
 assert.equal(full.recruits.length,148);assert.equal(fullTeam.players.length,count+148);assert.equal(new Set(assigned).size,assigned.length);assert.ok(full.recruits.some(p=>p.position==="GK"));assert.deepEqual(full.lineup,baseline);
 assert.equal(L.auto(fullTeam,baseline.formation,baseline).ids.length,11);
 console.log("PASS: ownership, registration, isolation, jersey, preservation of lineup, reload, starter, substitution, season record, all 148 registrations");
-// Verify the real delegated click route, including transition directly to the tactics tab.
+// Verify the real delegated click route, including transition directly to the squad tab.
 const listeners=new Map(),node={innerHTML:"",addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}},mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},setTimeout:()=>1,clearTimeout(){},window:null});ctx.window=ctx;
 for(const name of modules)vm.runInContext(fs.readFileSync(path.join(__dirname,"../game",name+".js"),"utf8"),ctx);
 const game=fs.readFileSync(path.join(__dirname,"../game/game.js"),"utf8").replace(/\binit\(\);\s*$/,"");
-vm.runInContext(game+'\nwindow.__test={setup(c,p,l){state.page="dashboard";state.tab="cards";state.career=c;leagues=[l];packPlayers=p;render=()=>{el.innerHTML=["packs","cards"].includes(state.tab)?packPanel(state.career):lineupPanel(state.career,byClub(state.career.clubId));};core.write(localStorage,c);render();},current:()=>state.career,tab:()=>state.tab,candidate:()=>state.lineupCandidate,portrait:(p)=>squadPortrait(p)};',ctx);
+vm.runInContext(game+'\nwindow.__test={setup(c,p,l){state.page="dashboard";state.tab="cards";state.career=c;leagues=[l];packPlayers=p;render=()=>{el.innerHTML=["packs","cards"].includes(state.tab)?packPanel(state.career):lineupPanel(state.career,byClub(state.career.clubId));};core.write(localStorage,c);render();},current:()=>state.career,tab:()=>state.tab,candidate:()=>state.squadSelected,portrait:(p)=>squadPortrait(p)};',ctx);
 ctx.__test.setup(draw.next,players,league);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
-click({packPlayer:id});assert.match(node.innerHTML,/data-pack-register/);click({packRegister:id});assert.match(node.innerHTML,/data-pack-register-confirm/);click({packRegisterConfirm:id});assert.equal(ctx.__test.current().recruits.length,1);assert.match(node.innerHTML,/data-pack-tactics/);
+click({packPlayer:id});assert.match(node.innerHTML,/data-pack-register/);click({packRegister:id});assert.match(node.innerHTML,/data-pack-register-confirm/);click({packRegisterConfirm:id});assert.equal(ctx.__test.current().recruits.length,1);assert.equal(ctx.__test.tab(),"squad");assert.equal(ctx.__test.candidate(),id);
 assert.match(ctx.__test.portrait(ctx.__test.current().recruits[0]),/pack-face/);
-click({packTactics:id});assert.equal(ctx.__test.tab(),"lineup");assert.equal(ctx.__test.candidate(),id);assert.ok(node.innerHTML.includes(id));
-console.log("PASS: delegated register click, persistence, portrait, tactics navigation");
+assert.ok(!ctx.__test.current().lineup.ids.includes(id));
+console.log("PASS: delegated register click, persistence, portrait, reserve squad navigation");

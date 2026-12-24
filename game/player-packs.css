@@ -151,3 +151,11 @@ html[data-forza-reduce-motion="true"] .pack-profile-track i{animation:none}
  #game-app .pack-info .pack-btn{min-height:42px}
  .pack-info details>div{padding:6px;font-size:11px}
 }
+
+/* Reversible card transfer. Keep acquired storage distinct from the active squad. */
+#game-app .card-transfer-notice{margin:10px 0;padding:12px 16px;background:#e6f2ea;border-left:3px solid #248258;color:#185b40;font-size:14px;font-weight:700}
+#game-app .club-card-storage{margin-bottom:16px}
+#game-app .club-card-storage .pack-owned-item{max-width:220px}
+#game-app .card-transfer-dialog .recruit-confirm-card .fe-card{width:100%}
+#game-app .squad-card-return{width:100%;border-color:#b4c2cf;color:#203b59}
+#game-app .card-transfer-dialog [hidden]{display:none}
