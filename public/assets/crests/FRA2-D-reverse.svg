@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Cobalt de Rouen">
+<title>Cobalt de Rouen</title><desc>Original single-color shield with an architectural bridge and the river Seine.</desc>
+<g fill="#FFFFFF">
+<path d="M200 17 352 56v153c0 81-70 139-152 176C118 348 48 290 48 209V56Z" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M200 34 337 68v141c0 69-62 123-137 158C125 332 63 278 63 209V68Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+<text x="200" y="105" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="2">COBALT</text>
+<text x="200" y="129" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3">DE ROUEN</text>
+<path d="M84 170h232v14H84z M94 184h15v64H94z M291 184h15v64h-15z M143 184h14v64h-14z M243 184h14v64h-14z"/>
+<path d="M101 219q25-49 50 0m0 0q49-75 99 0m0 0q25-49 49 0" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+<path d="M83 258q39-17 78 0t78 0 78 0v8q-39-17-78 0t-78 0-78 0z M103 280q29-16 59 0t76 0 59 0l-7 8q-23-12-52 1t-76 0-52 0z"/>
+<text x="200" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="4">1901</text>
+</g></svg>
