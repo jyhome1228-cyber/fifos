@@ -20,7 +20,7 @@
   const entry={id:p.id,title,text,changes,at:o.games};
   return {...career,office:{...o,active:choice==="promise"?{id:p.id,status:"promise"}:null,history:[entry,...o.history].slice(0,8),cooldown:2}};
  }
- function settle(before,after,team,key,starters){
+ function settleMeeting(before,after,team,key,starters){
   if(!Array.isArray(starters)||starters.length!==11||before.office?.last===key||before.matchRewards?.[key])return after;
   const old=before.office||{games:0,history:[]},games=old.games+1;
   const o={...old,games,last:key,misses:{...old.misses},cooldown:Math.max(0,(old.cooldown||0)-1)};
@@ -49,5 +49,48 @@
   }
   return {...after,office:o};
  }
- root.FIFOSOffice={answer,settle};
+ const stages=[
+  ["안정","정상",100],["출전 불만","집중력 저하",97],["감독과 갈등","소극적 참여",94],
+  ["태업","일부 훈련 불참",88],["이적 요청","개인 훈련만 참여",84]
+ ];
+ function settle(before,after,team,key,starters,fixture){
+  const result=settleMeeting(before,after,team,key,starters);
+  if(result===after||result.office?.last!==key)return result;
+  const unrest={...before.unrest},fitness={...result.fitness},o=result.office;
+  const side=fixture?.home===before.clubId?"home":"away";
+  const minutes=new Map((fixture?.report?.ratings?.[side]||[]).map(r=>Array.isArray(r)?[r[0],r[2]]:[r.id,r.minutes]));
+  for(const p of team.players){
+   const id=p.id,old=unrest[id],m=root.FIFOSMindset.info(result,p);
+   if(blocked(before,id))continue;
+   const started=starters.includes(id),mins=minutes.get(id)||0;
+   const promise=before.office?.active?.id===id&&before.office.active.status==="promise";
+   const request=o.active?.id===id&&o.active.status==="request";
+   const impatient=m.name==="야망형",patient=["충성형","성실형"].includes(m.name);
+   let level=old?.level||0,wait=old?.wait||0,reason=old?.reason;
+   if(started||mins>=30){
+    level=Math.max(0,level-(promise?3:started?2:1));wait=0;
+    reason=started?"선발 출전으로 관계 개선":"교체 출전으로 관계 개선";
+   }else if(promise){
+    level=Math.min(4,Math.max(2,level+1));wait=0;reason="선발 약속 불이행";
+   }else if(!level){
+    if(request||(o.misses[id]>=4&&m.satisfaction<35&&m.trust<50)){
+     level=1;reason="선발 기회 부족";
+    }
+   }else if(level<4){
+    wait+=mins>0?.5:1;
+    const tolerance=(patient?3:impatient?1:2)+(m.trust>=65?1:0);
+    if(wait>=tolerance){
+     level++;wait=0;reason=request?"면담 요청 미해결":"출전 기회 부족 지속";
+     const changed=change(result,p,[-2,-4,-3],reason);
+     result.mindset=changed.career.mindset;
+    }
+   }
+   if(!level){delete unrest[id];continue;}
+   unrest[id]={level,wait,reason};
+   // Limit recovered condition without deducting fatigue repeatedly.
+   fitness[id]=Math.min(fitness[id]??100,stages[level][2]);
+  }
+  return {...result,unrest,fitness};
+ }
+ root.FIFOSOffice={answer,settle,stages};
 })(globalThis);

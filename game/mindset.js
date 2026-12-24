@@ -19,8 +19,9 @@
   const morale=limit(saved?.morale??(52+(n>>>5)%34));
   const trust=limit(saved?.trust??(54+(n>>>12)%31));
   const satisfaction=limit(saved?.satisfaction??(50+(n>>>19)%36));
-  const effect=Math.max(-4,Math.min(4,Math.round((morale*.45+trust*.25+satisfaction*.30-65)/10)));
-  return {name,trait,type,morale,trust,satisfaction,effect,reason:saved?.reason||"시즌 기본 상태"};
+  const issue=c.unrest?.[p.id]?.level||0;
+  const effect=Math.max(-4,Math.min(4,Math.round((morale*.45+trust*.25+satisfaction*.30-65)/10)))-[0,0,1,2,3][issue];
+  return {name,trait,type,issue,morale,trust,satisfaction,effect,reason:saved?.reason||"시즌 기본 상태"};
  }
  // Transient adjustments only. Cards, training and enhancement retain their original values.
  function matchTeam(c,t){

@@ -20,3 +20,14 @@ for(const kept of [true,false]){
  assert.equal(office.settle(result,result,team,"cup",xi),result);
 }
 console.log("PASS office requests, answers, injury and ban deferral, fulfilled and broken promises, replay guard");
+let unhappy=office.settle(promise,promise,team,"broken",xi);
+assert.equal(unhappy.unrest.F25.level,2);
+const paused={...unhappy,discipline:{F25:{injury:1}}};
+assert.deepEqual(office.settle(paused,paused,team,"injury",xi).unrest,unhappy.unrest);
+for(let i=0;i<8;i++)unhappy=office.settle(unhappy,unhappy,team,"miss"+i,xi);
+assert.equal(unhappy.unrest.F25.level,4);
+assert.equal(unhappy.fitness.F25,84);
+const sub=office.settle(unhappy,unhappy,team,"sub",xi,{home:"A",report:{ratings:{away:[[p.id,"ST",30]]}}});
+assert.equal(sub.unrest.F25.level,3);
+for(let i=0;i<2;i++)unhappy=office.settle(unhappy,unhappy,team,"return"+i,[p.id,...xi.slice(1)]);
+assert.equal(unhappy.unrest.F25,undefined);

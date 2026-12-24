@@ -42,3 +42,21 @@ test("availability, minutes, result, stable traits and bounds",()=>{
  const bench=club.players.find(p=>!club.startingXI.includes(p.id));
  assert.ok(mind.info(next,bench).satisfaction<mind.info(c,bench).satisfaction);
 });
+test("transfer request reduces live passing and shooting independently of morale",()=>{
+ const actual=M.simulate,values=[];
+ M.simulate=(h,a,opts)=>{
+  const r=actual(h,a,opts);
+  if(opts.spatial&&!opts.afterMinute){
+   const player=r.spatialState.players.find(p=>p.id===striker.id);
+   values.push([player.shoot,player.pass]);
+  }
+  return r;
+ };
+ try{
+  for(const level of [0,4]){
+   const c={...base,unrest:{[striker.id]:{level}}};
+   L.finish(L.create(c,league,"balanced"));
+  }
+ }finally{M.simulate=actual}
+ assert.deepEqual(values[1],values[0].map(x=>x-3));
+});
