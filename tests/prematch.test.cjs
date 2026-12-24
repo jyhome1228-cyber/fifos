@@ -6,10 +6,10 @@ const listeners=new Map(),node={innerHTML:"",dataset:{},style:{setProperty(){}},
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 let timerCount=0;const timers=new Map();
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/game/game.js"}},window:null,setTimeout(fn){timers.set(++timerCount,fn);return timerCount},clearTimeout(id){timers.delete(id)},scrollTo(){}});ctx.window=ctx;
-for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
- window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,side:()=>prematchSide,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),render:()=>render()};
+ window.__pm={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="overview";core.write(localStorage,s);render()},state:()=>state,session:()=>liveSession,stage:()=>prematchStep,side:()=>prematchSide,form:(id)=>prematchForm(liveSession,id),stats:()=>broadcastStats(liveSession),stat:(...args)=>broadcastStatBar(...args),manager:()=>liveManagerPanel(liveSession),score:()=>broadcastScore(liveSession),feed:(v)=>broadcastTimeline(liveSession,v),frame:()=>liveFrame(),actor:(e)=>eventActor(liveSession.fixture,e),alert(e,v){const old=el.querySelector,alert={dataset:{},innerHTML:"",querySelector(){return null}};el.querySelector=sel=>sel==="#broadcast-pitch-alert"?alert:null;try{broadcastAlert(e,v);return alert.innerHTML}finally{el.querySelector=old}},result:(f)=>matchReport(f,state.career),render:()=>render()};
 `,ctx);
 const raw=require("../data/france-division-1.json"),league=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(raw)])[0],team=league.teams[16],career=ctx.FIFOSCore.createCareer("테스트 감독",league,team.id,"pm-test");
 career.managerProfileId=ctx.FORZACoaches.profiles[0].id;
@@ -48,6 +48,24 @@ const curtain=timers.get(timerCount);assert.equal(typeof curtain,"function");cli
 assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session(),started);assert.equal(started.paused,false);assert.equal(started.minute,0);assert.ok(timerCount>startingTimers);assert.match(node.innerHTML,/id="broadcast-pitch"/);assert.match(node.innerHTML,/배정 심판 보기/);
 assert.match(node.innerHTML,/--broadcast-home:#[0-9a-f]{6};--broadcast-away:#[0-9a-f]{6}/i);
 assert.match(ctx.__pm.stats(),/broadcast-officiating-stats/);
+// Explicit career identity applies equally to an away club and a home club.
+const homePlayer=started.fixture.report.homeXI.find(x=>x.position!=="GK")||started.fixture.report.homeXI[1],awayPlayer=started.fixture.report.awayXI.find(x=>x.position!=="GK")||started.fixture.report.awayXI[1];
+const snapshot={home:{goals:1},away:{goals:1},events:[],incidents:[],decisions:[]};
+assert.match(ctx.__pm.score(),/내 구단/);assert.match(ctx.__pm.score(),/상대 구단/);
+assert.match(ctx.__pm.frame(),/<aside class="broadcast-right"><div id="broadcast-feed">/);
+for(const [side,p] of [["home",homePlayer],["away",awayPlayer]]){
+ const event={side,type:"goal",minute:10,playerId:p.id,playerName:"테스트 선수"};
+ const own=started.fixture[side]===career.clubId, label=own?"내 구단":"상대 구단";
+ const goal=ctx.__pm.alert(event,snapshot),red=ctx.__pm.alert({...event,type:"red"},snapshot);
+ assert.ok(goal.includes(label+" 득점!")&&goal.includes("player-event-portrait")&&goal.includes("squad-portrait"),goal);
+ assert.ok(red.includes("퇴장")&&red.includes(label)&&red.includes("squad-portrait"),red);
+ const feed=ctx.__pm.feed({...snapshot,events:[event]});
+ assert.ok(feed.includes(label)&&feed.includes("문자 중계")&&feed.includes(own?"own-event":"rival-event"));
+}
+const keep=started.fixture.report.awayXI[0],save={type:"save",side:"home",keeperId:keep.id,playerId:homePlayer.id,minute:11};
+assert.equal(ctx.__pm.actor(save).side,"away");
+assert.equal(ctx.__pm.actor(save).p.id,keep.id);
+
 assert.match(ctx.__pm.stat("슈팅",0,0),/data-empty="true".*width:0.00%.*width:0.00%/);
 assert.match(ctx.__pm.stat("점유율",null,null),/—/);
 assert.match(ctx.__pm.stat("슈팅",1,3),/width:25.00%.*width:75.00%/);
@@ -58,7 +76,7 @@ const locked={id:"locked",position:"ST",x:.5,y:.5};
 const spread=ctx.FIFOSPitch.spreadPlayers([locked,{id:"other",position:"CB",x:.5,y:.5}],new Set(["locked"]));
 assert.equal(locked.x,.5);assert.equal(locked.y,.5);assert.ok(Math.hypot((spread[1].x-.5)*916,(spread[1].y-.5)*516)>=33);
 const frame=ctx.FIFOSPitch.kickoffFrame(started);
-assert.equal(frame.players.length,22);assert.equal(new Set(Array.from(frame.players,p=>p.id)).size,22);assert.equal(frame.ball.x,.5);assert.equal(frame.ball.y,.5);assert.ok(frame.players.every(p=>p.side==="home"?p.x<.5:p.x>.5));
+assert.equal(frame.players.length,22);assert.equal(frame.players.filter(p=>p.own).length,11);assert.ok(frame.players.every(p=>p.own===(p.side===(started.ownHome?"home":"away"))));assert.equal(new Set(Array.from(frame.players,p=>p.id)).size,22);assert.equal(frame.ball.x,.5);assert.equal(frame.ball.y,.5);assert.ok(frame.players.every(p=>p.side==="home"?p.x<.5:p.x>.5));
 const scorer=frame.players.find(p=>p.side==="home"&&p.position!=="GK");
 const goalScene=ctx.FIFOSPitch.createScene(started,1,{type:"goal",side:"home",minute:1,playerId:scorer.id},frame);
 const restart=goalScene.stages.at(-1);

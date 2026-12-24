@@ -1,0 +1,245 @@
+/* Player dossier and match preparation share the same compact, square game surface. */
+.game .squad-dialog:has(.squad-player-profile){width:min(1080px,calc(100% - 40px));max-height:calc(100dvh - 28px);scrollbar-gutter:stable}
+.game .squad-player-profile{--dossier-accent:color-mix(in srgb,var(--club-color,#172a45) 66%,#172a45);--profile-line:#dce3ea}
+.game .squad-player-profile .profile-top{background:#fff;color:#16273a;border-top:4px solid var(--dossier-accent);border-bottom:1px solid var(--profile-line);min-height:43px;padding:2px 14px 2px 20px}
+.game .squad-player-profile .profile-top .squad-close{color:#172a45;background:transparent;font-size:25px}
+.game .squad-player-profile .profile-top .squad-close:hover{background:#e8eef3}
+.game .squad-player-profile .profile-layout{grid-template-columns:minmax(285px,32%) minmax(0,1fr)}
+.game .squad-player-profile .profile-rail{background:#f3f6f8;gap:12px;padding:18px;grid-template-areas:"identity" "card" "facts" "note" "upgrade"}
+.game .squad-player-profile .profile-identity{grid-area:identity;gap:5px}
+.game .squad-player-profile .profile-identity h2{font-size:clamp(21px,2vw,28px);letter-spacing:-.045em;line-height:1.15}
+.game .squad-player-profile .profile-club{font-size:12px;color:#354659}
+.game .squad-player-profile .profile-club-crest{width:25px;height:25px;flex-basis:25px}
+.game .squad-player-profile .profile-card-stage{grid-area:card;background:linear-gradient(150deg,#fff 5%,#e8eef4 70%,color-mix(in srgb,var(--club-color,#172a45) 17%,#e6edf5));padding:16px 10px;border:1px solid #dce3ea;min-height:0}
+.game .squad-player-profile .profile-card-stage .fe-card{width:min(100%,162px);box-shadow:0 9px 18px #11233d29}
+.game .squad-player-profile .profile-facts{grid-area:facts;gap:0 14px}
+.game .squad-player-profile .profile-facts>div{gap:2px;padding:6px 0}
+.game .squad-player-profile .profile-era-note{grid-area:note}
+.game .squad-player-profile .profile-upgrade{grid-area:upgrade;justify-content:center;background:var(--theme-ui,var(--dossier-accent));min-height:40px;margin:0;letter-spacing:-.025em}
+.game .squad-player-profile .profile-data{padding:20px 22px;gap:18px;align-content:start}
+.game .squad-player-profile .profile-section-heading{gap:8px}
+.game .squad-player-profile .profile-abilities .profile-section-heading{padding-bottom:10px}
+.game .squad-player-profile .profile-overall{gap:9px}
+.game .squad-player-profile .profile-overall strong{font-size:30px;color:var(--dossier-accent)}
+.game .squad-player-profile .profile-best{background:transparent;margin:8px 0 4px;padding:0;font-size:12px;gap:6px}
+.game .squad-player-profile .profile-best>span{padding:5px 8px;background:#edf2f6;color:#243a50;line-height:1.4}
+.game .squad-player-profile .profile-best>span:first-child{background:none;padding-left:0;color:#43566b}
+.game .squad-player-profile .profile-best b{color:var(--dossier-accent)}
+.game .squad-player-profile .profile-stat-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.game .squad-player-profile .squad-detail-stat{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 6px;gap:7px 8px;align-items:center;padding:9px 11px;min-height:56px;background:#f8fafb;border:1px solid #e1e7ed}
+.game .squad-player-profile .squad-detail-stat:last-child{border-bottom:1px solid #e1e7ed}
+.game .squad-player-profile .squad-detail-stat.is-key{background:color-mix(in srgb,var(--dossier-accent) 5%,#fff);border-color:color-mix(in srgb,var(--dossier-accent) 33%,#dce3ea);box-shadow:inset 3px 0 var(--dossier-accent)}
+.game .squad-player-profile .squad-detail-stat>span{grid-column:1;grid-row:1;font-weight:650;color:#3b4b5c;overflow-wrap:anywhere}
+.game .squad-player-profile .squad-detail-stat>b{grid-column:2;grid-row:1;font-size:20px;line-height:1;color:#182c41}
+.game .squad-player-profile .squad-detail-stat.is-high>b{color:#aa5b14}
+.game .squad-player-profile .squad-detail-stat.is-elite>b{color:#b52b34}
+.game .squad-player-profile .squad-detail-track{grid-column:1/-1;grid-row:2;height:6px;background:#dfe6ed}
+.game .squad-player-profile .squad-detail-track i{border-radius:0;background:var(--dossier-accent)}
+.game .squad-player-profile .squad-detail-stat.is-high .squad-detail-track i{background:#b86a24}
+.game .squad-player-profile .squad-detail-stat.is-elite .squad-detail-track i{background:#b52b34}
+.game .squad-player-profile .profile-condition,.game .squad-player-profile .profile-season{padding-top:13px}
+.game .squad-player-profile .profile-condition-grid{margin-top:8px;background:#f8fafb}
+.game .squad-player-profile .profile-season-grid{margin-top:8px;border-top:2px solid var(--dossier-accent)}
+.game .squad-player-profile .profile-season-grid>div{gap:5px;padding:11px 7px}
+.game .squad-player-profile .profile-season-grid>div:first-child{padding-left:7px}
+.game .squad-player-profile .profile-season-grid>div>strong{font-size:20px}
+@media(min-width:631px) and (max-height:810px){
+ .game .squad-player-profile .profile-rail{gap:8px;padding:13px 16px}
+ .game .squad-player-profile .profile-card-stage{padding:8px}
+ .game .squad-player-profile .profile-card-stage .fe-card{width:min(100%,138px)}
+ .game .squad-player-profile .profile-data{padding:15px 18px;gap:13px}
+ .game .squad-player-profile .squad-detail-stat{min-height:48px;padding:7px 9px;gap:5px}
+ .game .squad-player-profile .profile-facts>div{padding:5px 0}
+}
+@media(max-width:850px){.game .squad-player-profile .profile-layout{grid-template-columns:255px minmax(0,1fr)}.game .squad-player-profile .profile-rail{padding:14px}.game .squad-player-profile .profile-data{padding:16px}}
+@media(max-width:630px){
+ .game .squad-dialog:has(.squad-player-profile){width:calc(100% - 12px);max-height:calc(100dvh - 12px);scrollbar-gutter:auto}
+ .game .squad-player-profile .profile-layout{grid-template-columns:minmax(0,1fr)}
+ .game .squad-player-profile .profile-rail{grid-template-columns:minmax(0,118px) minmax(0,1fr);grid-template-areas:"card identity" "facts facts" "note note" "upgrade upgrade";gap:9px 13px;padding:12px}
+ .game .squad-player-profile .profile-card-stage{padding:7px}
+ .game .squad-player-profile .profile-identity h2{font-size:22px}
+ .game .squad-player-profile .profile-data{padding:13px;gap:13px}
+ .game .squad-player-profile .squad-detail-stat{padding:8px;min-height:51px}
+ .game .squad-player-profile .squad-detail-stat>b{font-size:18px}
+}
+/* Match prep: one venue + fixture, with meaningful next actions and compact officiating. */
+#game-app .match-prep{--prep-line:#dce3ea;--prep-ink:#15263a;--prep-muted:#4c6074;--prep-accent:var(--theme-ui,#172a45);display:grid;gap:16px}
+#game-app .match-prep>.competition-head{margin:0;padding:0 0 10px;border-bottom:1px solid var(--prep-line);gap:10px}
+#game-app .match-prep>.competition-head h2{margin:0;color:var(--prep-ink);font-size:18px;letter-spacing:-.04em}
+#game-app .prep-fixture{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);min-width:0;border:1px solid var(--prep-line);background:#fff}
+#game-app .prep-venue{position:relative;min-height:236px;margin:0;isolation:isolate;overflow:hidden;background:#16334a;display:flex;align-items:end}
+#game-app .prep-venue .prep-stadium{position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center 52%;margin:0;aspect-ratio:auto}
+#game-app .prep-venue:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#081b2deb 0%,#081b2d40 38%,transparent 66%);pointer-events:none}
+#game-app .prep-venue figcaption{display:grid;gap:3px;align-items:start;color:#fff;padding:17px 19px;min-width:0}
+#game-app .prep-venue figcaption span,#game-app .prep-venue figcaption small{font-size:12px;color:#e1ebf2}
+#game-app .prep-venue figcaption strong{font-size:clamp(17px,2vw,24px);letter-spacing:-.04em;line-height:1.2;color:white;overflow-wrap:anywhere}
+#game-app .prep-match-card{display:grid;align-content:center;gap:10px;padding:14px clamp(14px,2vw,28px);min-width:0}
+#game-app .prep-match-meta{display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:12px;font-weight:650;color:var(--prep-muted);border-bottom:1px solid var(--prep-line);padding-bottom:8px}
+#game-app .prep-match-meta>span:last-child{color:var(--prep-accent)}
+#game-app .prep-matchup{display:grid;grid-template-columns:minmax(0,1fr) minmax(44px,auto) minmax(0,1fr);align-items:center;gap:9px;text-align:center}
+#game-app .prep-team{min-width:0;display:grid;gap:5px;justify-items:center;align-content:start;position:relative}
+#game-app .prep-team-side{font-size:12px;font-weight:700;color:#46596c;display:flex;gap:6px;align-items:center}
+#game-app .prep-team-side b{color:var(--prep-accent);font-size:11px}
+#game-app .prep-crest{width:clamp(62px,5.8vw,88px);height:clamp(62px,5.8vw,88px);object-fit:contain;display:grid;place-items:center;color:var(--club-color);background:#fff;filter:none!important}
+#game-app .prep-team>strong{font-size:clamp(14px,1.5vw,19px);font-weight:750;line-height:1.25;color:var(--prep-ink);word-break:keep-all;overflow-wrap:anywhere}
+#game-app .prep-form{display:flex;justify-content:center;gap:3px;min-height:22px;align-items:center;flex-wrap:wrap}
+#game-app .prep-form-token{display:grid;place-items:center;width:22px;height:22px;background:#e7edf2;font-size:11px;font-weight:750;color:#314354}
+#game-app .prep-form-token.win{background:#dbece4;color:#15593f}
+#game-app .prep-form-token.loss{background:#f2e2e4;color:#922f38}
+#game-app .prep-form-empty{font-size:11px;color:#536679}
+#game-app .prep-versus{display:grid;gap:3px;align-items:center;color:#1b2e43}
+#game-app .prep-versus b{font:italic 800 clamp(27px,3.4vw,44px)/1 Arial,sans-serif;letter-spacing:-.05em}
+#game-app .prep-versus small{font-size:10px;font-weight:650;color:#536679;white-space:nowrap}
+#game-app .prep-opponent{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 0;border-top:1px solid var(--prep-line);font-size:12px;color:var(--prep-muted)}
+#game-app .prep-opponent strong{color:var(--prep-ink);font-weight:750}
+#game-app .prep-match-card .menu-match-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:7px}
+#game-app .prep-match-card .menu-match-actions .button{margin:0;min-height:40px;width:100%;text-align:center}
+#game-app .match-prep>.match-tactics{margin:0;padding:12px 0 0;border-top:1px solid var(--prep-line)}
+#game-app .match-prep>.match-tactics h2,#game-app .match-prep>.referee-panel h3{margin:0 0 9px;color:var(--prep-ink);font-size:15px;letter-spacing:-.03em}
+#game-app .match-prep .tactic-choices{gap:7px}
+#game-app .match-prep .tactic-choices button{padding:10px 12px;text-align:left;border:1px solid var(--prep-line);background:white;min-height:58px;box-shadow:none}
+#game-app .match-prep .tactic-choices button.active{border-color:var(--prep-accent);background:color-mix(in srgb,var(--prep-accent) 6%,#fff);box-shadow:inset 3px 0 var(--prep-accent)}
+#game-app .match-prep .tactic-choices button.active strong{color:var(--prep-accent)}
+#game-app .match-prep .match-tactics .saved-tactic-summary{padding:8px 10px;margin:5px 0 0;background:#f3f6f8;border:0;color:var(--prep-muted);font-size:12px}
+#game-app .match-prep>.referee-panel{padding:12px 0 0;margin:0;border-top:1px solid var(--prep-line)}
+#game-app .match-prep .referee-crew{gap:8px}
+#game-app .match-prep .referee-official{display:grid;grid-template-columns:clamp(55px,6vw,90px) minmax(0,1fr);gap:10px;padding:12px;background:#f7f9fb;border-color:var(--prep-line);align-items:start;text-align:left}
+#game-app .match-prep .referee-face{width:100%;max-width:none;height:auto;aspect-ratio:1;background-color:#e9eef3}
+#game-app .match-prep .referee-person{width:100%;min-width:0;gap:3px}
+#game-app .match-prep .referee-person>strong{font-size:14px;line-height:1.25}
+#game-app .match-prep .referee-person small{font-size:11px}
+#game-app .match-prep .referee-traits{display:grid;gap:6px;margin:6px 0 0;width:100%;min-width:0}
+#game-app .match-prep .referee-traits div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 4px;align-items:center;border:0;padding:0}
+#game-app .match-prep .referee-traits div:after{content:"";grid-column:1/-1;height:4px;background:linear-gradient(to right,#526d88 0 var(--referee-value),#dce4eb var(--referee-value));display:block}
+#game-app .match-prep .referee-traits dt{font-size:11px;white-space:normal;color:#43576b}
+#game-app .match-prep .referee-traits dd{gap:4px}
+#game-app .match-prep .referee-traits dd strong{font-size:12px;color:#1e354c}
+#game-app .match-prep .referee-traits dd span{font-size:10px;color:#4b5e71}
+#game-app .match-prep .referee-policy{background:#f0f4f7;margin-top:8px;padding:9px 12px;gap:4px 10px;font-size:12px}
+@media(max-width:1050px){#game-app .match-prep .referee-official{padding:8px;gap:7px}#game-app .match-prep .referee-traits dd span{display:none}}
+@media(max-width:760px){
+ #game-app .prep-fixture{grid-template-columns:minmax(0,1fr)}
+ #game-app .prep-venue{min-height:180px;max-height:200px}
+ #game-app .prep-match-card{padding:12px;gap:10px}
+ #game-app .match-prep .referee-crew{grid-template-columns:minmax(0,1fr)}
+ #game-app .match-prep .referee-official{grid-template-columns:75px minmax(0,1fr);padding:10px}
+ #game-app .match-prep .referee-traits dd span{display:inline}
+ #game-app .match-prep .competition-head{flex-wrap:wrap}
+}
+@media(max-width:400px){#game-app .prep-matchup{gap:4px}#game-app .prep-versus small{white-space:normal}#game-app .prep-form-token{width:17px;height:19px}#game-app .match-prep .tactic-choices{grid-template-columns:minmax(0,1fr)}}
+@keyframes prep-card-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app[data-screen-enter=true] .prep-matchup,
+ html:not([data-forza-reduce-motion=true]) .game .squad-dialog[open] .profile-stat-list{animation:prep-card-in .24s ease-out both}
+}
+
+/* Matchday identity is independent of home/away. */
+#game-app .match-side-badge{display:inline-flex;align-items:center;white-space:nowrap;line-height:1.15;font-size:10px;font-weight:800;letter-spacing:0;padding:3px 6px;background:#e8edf2;color:#364b61}
+#game-app .match-side-badge.is-own{background:#dceeff;color:#153e64}
+#game-app .prep-team-side .prep-rival{color:#52677d}
+#game-app .broadcast-team-crest,#game-app .ft-team-crest{width:clamp(48px,5.1vw,74px);height:clamp(48px,5.1vw,74px);object-fit:contain;display:grid;place-items:center;background:#fff;padding:5px;flex:none;filter:none!important;color:#172a45}
+#game-app .broadcast-team small{display:flex;align-items:center;gap:4px;letter-spacing:0;font-size:11px}
+#game-app .broadcast-team.away small{justify-content:flex-end}
+#game-app .broadcast-legend{display:flex;flex-wrap:wrap;gap:7px 13px}
+#game-app .broadcast-legend span{display:flex;align-items:center;gap:5px;white-space:normal;line-height:1.2}
+#game-app .broadcast-legend i{width:14px;height:14px;flex:none;border:2px solid #fff}
+#game-app .broadcast-legend .own i{border-radius:50%}
+#game-app .broadcast-legend .rival i{border-radius:3px;border-width:1px}
+#game-app .broadcast-layout{grid-template-columns:minmax(0,1fr) minmax(280px,32%);gap:10px;align-items:start;width:100%;max-width:100%}
+#game-app .broadcast-left,#game-app .broadcast-right{min-width:0;gap:10px}
+#game-app .broadcast-right #broadcast-feed{min-width:0}
+#game-app #broadcast-feed .broadcast-feed{padding:10px 11px}
+#game-app #broadcast-feed .broadcast-panel-head{margin-bottom:7px}
+#game-app #broadcast-feed .broadcast-event-list{height:clamp(175px,29vh,300px);max-height:none;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;gap:3px}
+#game-app #broadcast-feed .broadcast-event{grid-template-columns:31px 51px minmax(0,1fr);gap:6px;min-height:52px;padding:7px 4px;border-bottom:1px solid #e5e9ef;border-left:3px solid var(--broadcast-home);flex:none;background:#f7fafb}
+#game-app #broadcast-feed .broadcast-event[data-side=away]{border-left-color:var(--broadcast-away)}
+#game-app #broadcast-feed .broadcast-event.own-event{background:#edf4fa}
+#game-app #broadcast-feed .broadcast-event.rival-event{background:#f7f8fa}
+#game-app #broadcast-feed .broadcast-event.goal-event{box-shadow:inset 0 0 0 1px #9bbdce;background:#e3edf4}
+#game-app #broadcast-feed .broadcast-event.rival-event.goal-event{background:#f6e7e9;box-shadow:inset 0 0 0 1px #d7a8ae}
+#game-app #broadcast-feed .broadcast-event.red-event{background:#f6e7e9}
+#game-app #broadcast-feed .broadcast-event-kind{font-size:10px;padding:4px 2px;color:#273b4f;background:#e4eaf0;white-space:normal}
+#game-app #broadcast-feed .goal-event .broadcast-event-kind{background:#193d61;color:white}
+#game-app #broadcast-feed .rival-event.goal-event .broadcast-event-kind,#game-app #broadcast-feed .red-event .broadcast-event-kind{background:#a12d3f;color:white}
+#game-app #broadcast-feed .broadcast-event>div small{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:10px;line-height:1.3}
+#game-app #broadcast-feed .match-side-badge{padding:2px 4px;font-size:9px}
+#game-app #broadcast-feed .broadcast-event strong{font-size:12px;line-height:1.35}
+#game-app .broadcast-pitch-alert:has(.player-event-strip){top:auto;bottom:5%;width:min(91%,540px);z-index:3}
+#game-app .player-event-strip{display:grid;grid-template-columns:clamp(66px,9vw,120px) minmax(0,1fr) auto;align-items:stretch;gap:0;min-height:98px;background:linear-gradient(105deg,color-mix(in srgb,var(--club-color,#153753) 38%,#102139),#0e2136);color:white;border-bottom:4px solid #8cccf1;box-shadow:0 5px 22px #030f2080;overflow:hidden}
+#game-app .player-event-strip.is-rival[data-kind=goal],#game-app .player-event-strip[data-kind=red]{border-bottom-color:#e25364}
+#game-app .player-event-strip[data-kind=yellow]{border-bottom-color:#f2ce58}
+#game-app .player-event-portrait{display:grid;place-items:end center;min-width:0;overflow:hidden;background:linear-gradient(135deg,#f8fafb,#b9cadb);position:relative}
+#game-app .player-event-portrait .squad-portrait{width:100%;height:auto;max-height:none;aspect-ratio:1;align-self:end}
+#game-app .player-event-portrait .event-fallback-crest{width:70%;height:auto;object-fit:contain;align-self:center}
+#game-app .player-event-info{display:grid;align-content:center;gap:3px;padding:9px 11px;min-width:0;text-align:left}
+#game-app .player-event-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#d8e6f4;font-size:10px}
+#game-app .player-event-crest{width:20px;height:20px;object-fit:contain;background:white;padding:1px}
+#game-app .player-event-title{font-size:clamp(15px,1.7vw,23px);font-weight:850;color:#abebff;letter-spacing:-.04em;line-height:1.15}
+#game-app .player-event-strip.is-rival[data-kind=goal] .player-event-title,#game-app .player-event-strip[data-kind=red] .player-event-title{color:#ffb5bd}
+#game-app .player-event-strip[data-kind=yellow] .player-event-title{color:#ffe08a}
+#game-app .player-event-info>strong{font-size:clamp(14px,1.6vw,21px);color:white;line-height:1.12;overflow-wrap:anywhere}
+#game-app .player-event-info>small{font-size:11px;color:#dce8f3}
+#game-app .player-event-strip .broadcast-art-score{display:grid;place-items:center;background:#f4f8fc;color:#183653;padding:8px 13px;font-size:clamp(18px,2vw,28px);white-space:nowrap;font-weight:850}
+#game-app .ft-stage .scoreboard{padding:16px 12px;min-height:160px}
+#game-app .ft-team{min-width:0;gap:6px}
+#game-app .ft-team-crest{width:clamp(45px,5vw,68px);height:clamp(45px,5vw,68px)}
+#game-app .ft-side{display:flex;align-items:center;justify-content:center;gap:5px;color:#e7eef6;font-size:11px}
+#game-app .ft-stage .score-center .ft-outcome{font-size:14px;font-weight:800;line-height:1.2;background:#dceeff;color:#17436b;padding:4px 11px}
+#game-app .ft-stage .score-center .ft-outcome.loss{background:#f6e1e5;color:#922f40}
+#game-app .ft-stage .score-center .ft-outcome.draw{background:#e5e9ee;color:#344c62}
+#game-app[data-club-theme] .result-fulltime .result-mom{background:#f3f6f9;color:#172a45;border:1px solid #dce4ec;border-left:4px solid var(--club-color,#172a45);min-height:0;grid-template-columns:minmax(100px,19%) minmax(0,1fr) auto;padding:12px;gap:18px}
+#game-app .result-fulltime .result-mom-portrait{background:transparent;padding:0;align-items:center;justify-items:center}
+#game-app .result-fulltime .result-mom-portrait .fe-card{width:min(100%,112px);max-width:112px}
+#game-app .result-fulltime .result-mom-info{padding:0}
+#game-app .result-fulltime .result-mom-kicker{color:#475b72;margin-bottom:5px}
+#game-app .result-fulltime .result-mom-club,#game-app .result-fulltime .result-mom-info p,#game-app .result-fulltime .result-mom-stats span,#game-app .result-fulltime .result-mom-score small,#game-app .result-fulltime .result-mom-score span{color:#486075}
+#game-app .result-fulltime .result-mom-info h3,#game-app .result-fulltime .result-mom-stats b{color:#182c41}
+#game-app .result-fulltime .result-mom-info h3{font-size:clamp(17px,2vw,25px);margin:5px 0}
+#game-app .result-fulltime .result-mom-stats{margin-top:9px;gap:20px}
+#game-app .result-fulltime .result-mom-score{border-color:#d6e1e9;padding:0 14px}
+#game-app .result-fulltime .result-mom-score b{color:#213e59;font-size:clamp(27px,4vw,44px)}
+#game-app .result-match-details .match-stat .match-bar i:first-child{background:var(--broadcast-home)}
+#game-app .result-match-details .match-stat .match-bar i:last-child{background:var(--broadcast-away)}
+#game-app .result-highlights .result-highlight-item.is-own-event{box-shadow:inset 3px 0 var(--club-color)}
+#game-app .result-highlights .result-highlight-item.is-rival-event{box-shadow:inset 3px 0 var(--club-color);background:#f5f6f8}
+#game-app .result-highlights .result-highlight-item.is-rival-event.is-goal{background:#f6e7e9}
+@media(max-width:900px){
+ #game-app .broadcast-layout{grid-template-columns:minmax(0,1fr)}
+ #game-app .broadcast-layout .broadcast-right{grid-row:auto;grid-template-columns:minmax(0,1fr)}
+ #game-app .broadcast-left{display:contents}
+ #game-app .broadcast-pitch-card{grid-row:1}
+ #game-app .broadcast-right{grid-row:2}
+ #game-app #broadcast-manager{grid-row:3}
+ #game-app #broadcast-highlights{grid-row:4}
+ #game-app .broadcast-officials{grid-row:5}
+ #game-app #broadcast-feed .broadcast-event-list{height:220px}
+}
+@media(max-width:520px){
+ #game-app .broadcast-team-crest{width:37px;height:37px;padding:3px}
+ #game-app .broadcast-team small{gap:2px;flex-wrap:wrap;font-size:9px}
+ #game-app .broadcast-team .match-side-badge{font-size:9px;padding:2px 3px}
+ #game-app .broadcast-legend{gap:5px;font-size:10px}
+ #game-app .broadcast-pitch-alert:has(.player-event-strip){bottom:2%;width:96%}
+ #game-app .player-event-strip{grid-template-columns:60px minmax(0,1fr) auto;min-height:68px}
+ #game-app .player-event-info{padding:5px;gap:2px}
+ #game-app .player-event-meta{font-size:9px}
+ #game-app .player-event-crest{width:14px;height:14px}
+ #game-app .player-event-strip .broadcast-art-score{padding:6px;font-size:17px}
+ #game-app .player-event-info>small{font-size:10px}
+ #game-app[data-club-theme] .result-fulltime .result-mom{grid-template-columns:83px minmax(0,1fr) auto;gap:8px;padding:8px}
+ #game-app .result-fulltime .result-mom-stats{gap:7px}
+ #game-app .result-fulltime .result-mom-score{padding:0 3px}
+ #game-app .result-fulltime .result-mom-score small{font-size:10px}
+ #game-app .ft-side{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:no-preference){html:not([data-forza-reduce-motion=true]) #game-app .player-event-strip{animation:prep-card-in .24s ease-out both}}
+#game-app .menu-match>.match-menu-intro{display:flex;justify-content:space-between;align-items:baseline;padding:0;gap:12px}
+#game-app .menu-match>.match-menu-intro h1{margin:0}
+#game-app .menu-match>.match-menu-intro .hub-season{margin:0;white-space:normal;text-align:right}
+#game-app .menu-match .match-prep{gap:12px}
+#game-app .prep-match-card{gap:8px;padding-block:12px}
+#game-app .prep-venue{min-height:218px}
+#game-app .match-prep .referee-official{padding-block:9px}
+#game-app .broadcast-event.goal-event.rival-event>div strong,#game-app .broadcast-event.goal-event.rival-event>b{color:#8c2938}
+#game-app .broadcast-event.goal-event.own-event>div strong,#game-app .broadcast-event.goal-event.own-event>b{color:#1b4367}
+@media(max-width:760px){#game-app .prep-venue{min-height:164px;max-height:200px}}
