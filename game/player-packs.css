@@ -54,3 +54,5 @@
 
 /* Keep special collection color in the same framed card as the squad. */
 .pack-player-card.unified-pack-card{display:block;border:0;overflow:visible;background:transparent}.pack-player-card.unified-pack-card:before{display:none}.unified-pack-card .pack-attributes{border:1px solid #d8dfe6;border-top:0}.pack-result-card .unified-pack-card{box-shadow:none}.pack-result-card .fe-card{border-color:var(--rarity)}
+
+.pack-collection-link{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:14px 0 0;padding:13px 0;border-top:1px solid #e1e5e8;flex-wrap:wrap}.pack-collection-link>span{margin-right:auto;font-size:13px;color:#38424d}.pack-collection-link .pack-btn{min-height:42px}.pack-collection-link .pack-btn.primary{background:var(--theme-ui,#18202a);border-color:var(--theme-ui,#18202a);color:#fff}

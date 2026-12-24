@@ -44,14 +44,14 @@ console.log("PASS: 148-player pool, ticket rules, exact odds, unique acquisition
  for(const s of ["engine.js","player-packs.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../game",s),"utf8"),ctx);
  const game=fs.readFileSync(path.join(__dirname,"../game/game.js"),"utf8");
  assert.match(game,/data-pack-open|handlePackAction/);assert.match(fs.readFileSync(path.join(__dirname,"../game/index.html"),"utf8"),/player-packs\.js/);
- assert.match(game,/if\(state\.tab==="packs"\)body=packPanel\(s\)/);
- const setup=game.replace(/\binit\(\);\s*$/,"")+'\nwindow.__test={setup(career,players){state.page="dashboard";state.tab="packs";state.career=career;packPlayers=players;render=()=>{el.innerHTML=state.tab==="packs"?packPanel(state.career):careerNav(state.tab);};core.write(localStorage,career);render();},nav:()=>careerNav("packs"),reopen(){state.career=core.read(localStorage)[0];render();},current:()=>state.career};';
+ assert.match(game,/if\(state\.tab==="packs"\|\|state\.tab==="cards"\)body=packPanel\(s\)/);
+ const setup=game.replace(/\binit\(\);\s*$/,"")+'\nwindow.__test={setup(career,players){state.page="dashboard";state.tab="packs";state.career=career;packPlayers=players;render=()=>{el.innerHTML=["packs","cards"].includes(state.tab)?packPanel(state.career):careerNav(state.tab);};core.write(localStorage,career);render();},nav:()=>careerNav("packs"),reopen(){state.career=core.read(localStorage)[0];render();},current:()=>state.career};';
  vm.runInContext(setup,ctx);ctx.__test.setup(basic,players);
  function click(dataset){listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}})}
  assert.match(ctx.__test.nav(),/선수팩/);assert.match(node.innerHTML,/보유 티켓/);
  click({packOpen:"standard"});assert.equal(ctx.__test.current().specialPacks.owned.length,1);assert.match(node.innerHTML,/개봉 중/);
  click({packOpen:"standard"});assert.equal(ctx.__test.current().specialPacks.owned.length,1);
- click({packSkip:"1"});assert.match(node.innerHTML,/새로운 선수 획득/);click({packClose:"1"});assert.match(node.innerHTML,/영입 후보/);
+ click({packSkip:"1"});assert.match(node.innerHTML,/새로운 선수 획득/);click({packClose:"1"});assert.match(node.innerHTML,/보유 카드 보기/);click({tab:"cards"});assert.match(node.innerHTML,/영입 후보/);assert.doesNotMatch(node.innerHTML,/data-pack-open=/);
  ctx.__test.reopen();assert.equal(ctx.__test.current().specialPacks.spent,1);
  click({packMode:"all"});assert.equal((node.innerHTML.match(/data-pack-player=/g)||[]).length,148);
  click({packMode:"owned"});assert.equal((node.innerHTML.match(/data-pack-player=/g)||[]).length,1);

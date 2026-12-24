@@ -52,7 +52,7 @@ const listeners=new Map(),node={innerHTML:"",addEventListener(k,fn){listeners.se
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},setTimeout:()=>1,clearTimeout(){},window:null});ctx.window=ctx;
 for(const name of modules)vm.runInContext(fs.readFileSync(path.join(__dirname,"../game",name+".js"),"utf8"),ctx);
 const game=fs.readFileSync(path.join(__dirname,"../game/game.js"),"utf8").replace(/\binit\(\);\s*$/,"");
-vm.runInContext(game+'\nwindow.__test={setup(c,p,l){state.page="dashboard";state.tab="packs";state.career=c;leagues=[l];packPlayers=p;render=()=>{el.innerHTML=state.tab==="packs"?packPanel(state.career):lineupPanel(state.career,byClub(state.career.clubId));};core.write(localStorage,c);render();},current:()=>state.career,tab:()=>state.tab,candidate:()=>state.lineupCandidate,portrait:(p)=>squadPortrait(p)};',ctx);
+vm.runInContext(game+'\nwindow.__test={setup(c,p,l){state.page="dashboard";state.tab="cards";state.career=c;leagues=[l];packPlayers=p;render=()=>{el.innerHTML=["packs","cards"].includes(state.tab)?packPanel(state.career):lineupPanel(state.career,byClub(state.career.clubId));};core.write(localStorage,c);render();},current:()=>state.career,tab:()=>state.tab,candidate:()=>state.lineupCandidate,portrait:(p)=>squadPortrait(p)};',ctx);
 ctx.__test.setup(draw.next,players,league);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
 click({packPlayer:id});assert.match(node.innerHTML,/data-pack-register/);click({packRegister:id});assert.equal(ctx.__test.current().recruits.length,1);assert.match(node.innerHTML,/data-pack-tactics/);
