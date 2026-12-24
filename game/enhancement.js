@@ -5,6 +5,7 @@
  function earned(c){const played=(c.fixtures||[]).filter(f=>(f.home===c.clubId||f.away===c.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)),wins=played.filter(f=>f.home===c.clubId?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals).length;const cup=Object.entries(c.matchRewards||{}).reduce((n,[key,r])=>n+(key.startsWith(c.season+"|cup|")&&[MATCH,MATCH+WIN].includes(r.ep)?r.ep:0),0);return START+played.length*MATCH+wins*WIN+cup+(c.sales||[]).reduce((v,s)=>v+s.fee,0);}
  function ledger(c){const history=c.enhancement?.history??[];if(!Array.isArray(history))throw Error("강화 기록 오류");const levels=new Map();let spent=0;
   for(const r of history){const level=levels.get(r?.id)||0,step=STEPS[level];if(!r||typeof r.id!=="string"||!r.id||!step||r.from!==level||r.cost!==step.cost||typeof r.success!=="boolean"||(!r.success&&step.probability===100))throw Error("강화 기록 오류");spent+=r.cost;if(r.success)levels.set(r.id,level+1);}
+  for(const payment of c.contractPayments||[])spent+=payment.cost;
   for(const deal of c.signings||[])spent+=deal.fee;
   const total=earned(c);if(spent>total)throw Error("강화 포인트 기록 오류");return {history,levels,spent,total,balance:total-spent};
  }

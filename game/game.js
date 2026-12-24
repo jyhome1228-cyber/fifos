@@ -790,12 +790,12 @@ function marketPanel(c,t,full=false){
   const name='<strong>'+esc(p.nameKo||p.name)+'</strong>';
   if(!o)return '<div class="deal-line">'+name+'<span>'+esc(p.position)+' · OVR '+p.overall+'</span>'+action(id,listed?"unlist":"list",listed?"등록 취소":"이적 명단 등록")+'</div>';
   const club=byClub(o.buyer);
-  return '<div class="deal-line">'+squadPortrait(p)+name+'<span>'+esc(club.nameKo)+' · '+(o.counter?"수정 제안":o.final?"인상 동의":"영입 제안")+' · '+(o.until-m.week+1)+'경기 남음</span><b>'+num(o.fee)+' EP</b><div>'+(o.final?"":action(id,"5","+5% 요청")+action(id,"15","+15% 요청"))+action(id,"reject","거절")+action(id,"accept","이적 승인")+'</div></div>';
+  return '<div class="deal-line bid-live">'+squadPortrait(p)+'<div class="bid-person">'+name+'<small>'+esc(p.position)+' · OVR '+p.overall+'</small></div><span>'+esc(club.nameKo)+' · '+(o.counter?"수정 제안":o.final?"인상 동의":"영입 제안")+' · '+(o.until-m.week+1)+'경기 남음</span><b>'+num(o.fee)+' EP</b><div>'+(o.final?"":action(id,"5","+5% 요청")+action(id,"15","+15% 요청"))+action(id,"reject","거절")+action(id,"accept","선수 판매")+'</div></div>';
  });
  const count=Object.keys(m.offers||{}).length;
  if(!full&&!count&&(!sales.length||sales.at(-1)?.week!==m.week))return "";
  const history=sales.slice(-5).reverse().map(x=>'<div class="deal-line"><strong>'+esc(x.player.nameKo||x.player.name)+'</strong><span>'+esc(byClub(x.buyer).nameKo)+' 이적 완료</span><b>+'+num(x.fee)+' EP</b>'+action(x.player.id,"buyer","영입 구단 보기")+'</div>');
- return '<section class="office-panel market"><h2>이적시장 · 받은 제안 '+count+'건</h2>'+(full?scouting(c):'')+rows.filter((_,i)=>m.offers?.[t.players[i].id]).join("")+(full?'<details><summary>이적 명단 관리 · '+Object.keys(m.list||{}).length+'명</summary><p>이적 요청 또는 명단 등록 후 경기 종료 시 제안이 도착합니다. 금액 협상은 한 번 가능합니다.</p>'+rows.filter((_,i)=>!m.offers?.[t.players[i].id]).join("")+'</details>':"")+(full?history:history.slice(0,1)).join("")+'</section>';
+ return '<section class="office-panel market"><h2>받은 이적 제안 '+count+'건</h2>'+(full?scouting(c):'')+rows.filter((_,i)=>m.offers?.[t.players[i].id]).join("")+(full?'<details><summary>이적 명단 관리 · '+Object.keys(m.list||{}).length+'명</summary><p>이적 요청 또는 명단 등록 후 경기 종료 시 제안이 도착합니다. 금액 협상은 한 번 가능합니다.</p>'+rows.filter((_,i)=>!m.offers?.[t.players[i].id]).join("")+'</details>':"")+(full?history:history.slice(0,1)).join("")+'</section>';
 }
 function finalScene(f){
  const a=byClub(f.home),b=byClub(f.away);
@@ -864,17 +864,17 @@ function contractPanel(c,t){
  const total=rows.reduce((v,[,x])=>v+x.wage,0);
  const expiring=rows.filter(([,x])=>x.years===1&&!x.renewed);
  const free=c.freeAgents||[];
- return '<section class="desk-contract"><h2>선수 계약</h2><p>시즌 연봉 합계 '+num(total)+' EP · 만료 예정 '+expiring.length+'명 · 선수팩 출신 계약 면제</p>'+
+ return '<section class="desk-contract"><h2>선수 계약</h2><p>보유 '+num(FIFOSEnhancement.ledger(c).balance)+' EP · 시즌 연봉 합계 '+num(total)+' EP · 만료 예정 '+expiring.length+'명 · 선수팩 출신 계약 면제</p><p>계약 시 계약금만 한 번 차감됩니다. 기간에 따라 제안 연봉의 60~140%를 지급합니다.</p>'+
   (c.completedSeason&&!c.settledContracts?'<button class="button primary" data-settle-contracts="1">시즌 계약 정산</button>':'')+
-  (free.length?'<h3>자유계약 선수</h3>'+free.map(p=>'<div class="desk-row"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+'</span><button class="button secondary" data-free-agent="'+esc(p.id)+'">이적료 없이 2년 계약</button></div>').join(""):"")+
-  rows.map(([p,x])=>'<details><summary><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+x.years+'시즌</span><b>연봉 '+x.wage+' EP</b><span>'+(x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+(x.renewed?"":'<div class="desk-row"><span>희망 연봉 '+x.demand+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 <input type="number" min="1" value="'+x.demand+'"> EP</label><button class="button primary" data-renew="'+esc(p.id)+'">재계약 제안</button></div>')+'</details>').join("")+'</section>';
+  (free.length?'<h3>자유계약 선수</h3>'+free.map(p=>'<div class="desk-row"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+'</span><button class="button secondary" data-free-agent="'+esc(p.id)+'">2년 계약 · 계약금 '+num(ClubDesk.fee(ClubDesk.terms(c,p).demand,2))+' EP</button></div>').join(""):"")+
+  rows.map(([p,x])=>'<details><summary><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+x.years+'시즌</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+(x.renewed?"":'<div class="desk-row"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 <input type="number" min="1" value="'+x.demand+'"> EP</label><button class="button primary" data-renew="'+esc(p.id)+'">계약금 '+num(x.demand)+' EP · 제안</button></div>')+'</details>').join("")+'</section>';
 }
 function newsPage(c,t){
  const due=deskIssues(c,t).some(id=>id.startsWith("contracts"))?t.players.filter(p=>{const x=ClubDesk.terms(c,p);return x?.years===1&&!x.renewed}):[];
  const feed=(due.length?'<section class="office-panel"><h2>시즌 종료 시 계약 만료 · '+due.length+'명</h2><p>'+due.map(p=>esc(p.nameKo)).join(" · ")+'</p></section>':"")+(homeInbox(c,t)||"");
  const archive=[...(c.signings||[]).slice(-3).reverse().map(s=>[s,"영입"]),...(c.sales||[]).slice(-3).reverse().map(s=>[s,"매각"])];
- return '<div class="desk-news career-hub"><h1>구단 소식</h1>'+(feed||'<section class="office-panel">현재 확인할 새 이슈가 없습니다.</section>')+
-  (archive.length?'<section class="office-panel"><h2>최근 이적</h2>'+archive.map(([x,k])=>'<p>'+esc(x.player.nameKo)+' · '+k+' · '+num(x.fee)+' EP</p>').join("")+'</section>':"")+'<button data-tab="contracts" class="button secondary">선수 계약 및 FA 관리</button></div>';
+ return '<div class="desk-news career-hub"><header class="news-top"><h1>구단 소식</h1><button data-tab="contracts" class="button secondary">선수 계약 및 FA 관리</button></header>'+(feed||'<section class="office-panel">현재 확인할 새 이슈가 없습니다.</section>')+
+  (archive.length?'<section class="office-panel"><h2>최근 이적</h2>'+archive.map(([x,k])=>'<p>'+esc(x.player.nameKo)+' · '+k+' · '+num(x.fee)+' EP</p>').join("")+'</section>':"")+'</div>';
 }
 function homeInbox(s,t){
  const offers=Object.values(s.market?.offers||{}),sale=s.sales?.at(-1);
@@ -891,8 +891,8 @@ function homeInbox(s,t){
  if(!notes.length&&s.office?.history?.length)notes.push(s.office.history[0].title||"면담 기록");
  if(!notes.length)return "";
  const open=" open";
- return '<details class="hub-inbox"'+open+'><summary><strong>구단 소식</strong><span>'+notes.map(n=>'<span>'+esc(n)+'</span>').join("")+'</span></summary>'+
-  ((person||s.office?.history?.length)?officePanel(s,t):"")+market+medical.html+unrest+'</details>';
+ return '<details class="hub-inbox"'+open+'><summary><strong>주요 이슈</strong><span>'+notes.map(n=>'<span>'+esc(n)+'</span>').join("")+'</span></summary>'+
+  market+((person||s.office?.history?.length)?officePanel(s,t):"")+'<div class="news-health">'+medical.html+unrest+'</div></details>';
 }
 function careerHome(s,l,t,fixtures,next,current){
  const rows=comp.standings(l.teams.map(x=>x.id),s.fixtures),own=rows.find(x=>x.id===t.id),played=fixtures.filter(match.played),recent=played.slice(-4).reverse(),last=recent[0],fit=current.ids.length?Math.round(current.ids.reduce((sum,id)=>sum+fitness.value(s.fitness,id),0)/current.ids.length):0,unavailable=t.players.filter(p=>discipline.blocked(s.discipline,p.id)).length,style=match.TACTICS[state.tactic]?.name||"균형",coach=coaches.byId(s.managerProfileId);
@@ -1900,7 +1900,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
    const l=leagues.find(x=>x.id===c.leagueId);
    if(k==="accept"){
     const o=c.market.offers[id],p=byClub(c.clubId).players.find(q=>q.id===id);
-    if(!window.confirm((p.nameKo||p.name)+" 선수를 "+byClub(o.buyer).nameKo+" 구단으로 이적시킬까요? "+num(o.fee)+" EP를 받으며 선수와 카드는 구단을 떠납니다."))return;
+    if(!window.confirm((p.nameKo||p.name)+" 선수를 "+byClub(o.buyer).nameKo+" 구단으로 이적시킬까요? "+num(o.fee)+" EP를 받으며 선수와 카드는 구단을 떠납니다.\n판매 후 잔액 "+num(FIFOSEnhancement.ledger(c).balance+o.fee)+" EP"))return;
    }
    const next=window.FIFOSRoster.trade(c,l,id,k);
    core.update(localStorage,c,next);state.career=next;state.error="";
@@ -1935,6 +1935,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
    let next;
    if(b.dataset.renew){
     const row=b.closest(".desk-row");
+    if(!window.confirm("계약이 성사되면 계약금 "+num(ClubDesk.fee(Number(row.querySelector("input").value),Number(row.querySelector("select").value)))+" EP가 차감됩니다. 제안할까요?"))return;
     next=ClubDesk.renew(c,t,b.dataset.renew,Number(row.querySelector("select").value),Number(row.querySelector("input").value));
    }else if(b.dataset.freeAgent)next=ClubDesk.sign(c,b.dataset.freeAgent);
    else{

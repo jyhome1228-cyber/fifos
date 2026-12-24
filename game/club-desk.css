@@ -52,3 +52,41 @@
 .gift-steps .desk-ticket:before{display:none}
 #career-status .frame-season{display:none}
 }
+.desk-dot{background:#ffdf42;box-shadow:0 0 3px #fff6a0,0 0 9px #ffce00,0 0 17px #ffbd00aa;animation:newsLight 2s ease-in-out infinite}
+@keyframes newsLight{50%{box-shadow:0 0 0 3px #ffdc4333,0 0 11px 3px #ffc900aa;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.desk-dot{animation:none}}
+#game-app .news-top{display:flex;align-items:center;justify-content:space-between}
+#game-app .desk-news .hub-inbox{background:transparent;border:0;overflow:visible}
+#game-app .desk-news .hub-inbox>summary{background:#152e48;color:white;padding:16px 20px}
+#game-app .desk-news .hub-inbox>summary *{color:#fff}
+#game-app .desk-news .office-panel{margin:14px 0 0;padding:18px 20px;border:1px solid #d2dce6;background:#fff;color:#152e48}
+#game-app .desk-news .office-panel h2{font-size:17px;color:#122d49}
+#game-app .news-health{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,550px),1fr));gap:0 14px}
+#game-app .desk-news .med-row{display:grid;grid-template-columns:54px 1fr auto;gap:4px 12px;align-items:center;padding:12px 0}
+#game-app .desk-news .med-row>:first-child{grid-row:1/3}
+#game-app .desk-news .med-row>span:last-child{grid-column:2/-1;line-height:1.6;color:#41546a}
+#game-app .market .bid-live{display:grid;grid-template-columns:60px minmax(140px,auto) 1fr auto auto;align-items:center;gap:14px;background:#f3f7fb;border-left:4px solid #35638b;padding:14px;margin-top:12px}
+#game-app .market .bid-live .bid-person{display:grid;gap:4px;justify-content:start}
+#game-app .bid-person small{color:#445972}
+#game-app .market .bid-live>b{font-size:20px;color:#125685;white-space:nowrap}
+#game-app .market .bid-live [data-deal=accept]{background:#143b5b;color:white;border-color:#143b5b}
+#game-app .desk-contract summary>span:last-child{color:#125685;text-align:right;font-weight:700}
+@media(max-width:1100px){
+#game-app .market .bid-live{grid-template-columns:50px 1fr auto;gap:8px;padding:10px}
+#game-app .market .bid-live>b{grid-area:1/3;font-size:16px}
+#game-app .market .bid-live>span:last-of-type,#game-app .market .bid-live>div:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+#game-app .market .bid-live>div:last-child button{flex:1 0 40%;margin:0}
+#game-app .desk-news .office-panel{padding:12px}
+}
+#game-app .market .bid-live button[data-deal="accept"]{background:#143b5b!important;color:white!important;border-color:#143b5b!important}
+#game-app .desk-news .hub-inbox>summary:after{border-color:white}
+#game-app .desk-news .med-row>span:last-child{grid-column:2/-1!important;grid-row:2}
+#game-app .desk-news .med-row>b{grid-column:3;grid-row:1}
+@media(max-width:1100px){
+#game-app .market .bid-live{display:grid!important;grid-template-columns:46px minmax(0,1fr) auto!important}
+#game-app .market .bid-live>:first-child{grid-area:1/1!important}
+#game-app .market .bid-live .bid-person{grid-area:1/2!important;display:grid!important;font-size:13px}
+#game-app .market .bid-live>b{grid-area:1/3!important}
+#game-app .market .bid-live>span:last-of-type{grid-area:2/1/3/4!important}
+#game-app .market .bid-live>div:last-child{grid-area:3/1/4/4!important}
+}

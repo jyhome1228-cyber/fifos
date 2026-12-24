@@ -34,16 +34,22 @@
  function terms(c,p){
   if(p.specialOrigin==="pack"||p.collection)return null;
   const existing=c.contracts?.[p.id],joined=c.signings?.some(x=>x.player.id===p.id);
-  const wage=Math.max(20,Math.round((p.overall-40)**2/20));
+  const wage=Math.max(150,Math.round((p.overall-45)**2*0.075)*10);
   const mind=root.FIFOSMindset.info(c,p),years=existing?.years??(joined?3:1+hash(p.id)%5);
-  const demand=Math.ceil(wage*(1.1+(65-mind.trust)/250+(65-mind.satisfaction)/350+(p.age<25?.06:0)+(c.unrest?.[p.id]?.level||0)*.06));
+  const demand=10*Math.ceil(wage/10*(1.1+(65-mind.trust)/250+(65-mind.satisfaction)/350+(p.age<25?.06:0)+(c.unrest?.[p.id]?.level||0)*.06));
   return {years,wage:existing?.wage||wage,demand,renewed:!!existing};
+ }
+ function fee(wage,years){return Math.round(wage*(years+2)/5)}
+ function charge(c,id,years,wage){
+  const cost=fee(wage,years);
+  if(!Number.isSafeInteger(cost)||cost<1||cost>root.FIFOSEnhancement.ledger(c).balance)throw Error("보유 EP가 부족합니다. 계약금 "+cost+" EP가 필요합니다.");
+  return {...c,contractPayments:[...(c.contractPayments||[]),{id,years,cost}]};
  }
  function renew(c,team,id,years,offer){
   const p=team.players.find(p=>p.id===id),t=p&&terms(c,p);
   if(!t||t.renewed||![1,2,3,4,5].includes(years)||!Number.isSafeInteger(offer)||offer<=0)throw Error("계약 조건을 확인하세요.");
   if(offer<t.demand)throw Error("선수가 제안을 거절했습니다. 희망 연봉은 "+t.demand+" EP입니다.");
-  return {...c,contracts:{...c.contracts,[id]:{years,wage:offer}}};
+  return {...charge(c,id,years,offer),contracts:{...c.contracts,[id]:{years,wage:offer}}};
  }
  function settle(c,raw){
   if(!c.completedSeason||c.settledContracts)throw Error("시즌 종료 후 정산할 수 있습니다.");
@@ -64,7 +70,11 @@
  }
  function sign(c,id){
   const p=c.freeAgents?.find(x=>x.id===id);if(!p)throw Error("계약할 수 없는 선수입니다.");
-  return {...c,freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand}}};
+  return {...charge(c,id,2,terms(c,p).demand),freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand}}};
  }
- root.ClubDesk={settle,sign,step,date,load,key,advance,claim,terms,renew};
+ root.ClubDesk={fee,settle,sign,step,date,load,key,advance,claim,terms,renew};
 })(globalThis);
+if(typeof document!=="undefined")document.addEventListener("input",event=>{
+ const row=event.target.closest(".desk-contract .desk-row"),btn=row?.querySelector("[data-renew]");
+ if(btn)btn.textContent="계약금 "+ClubDesk.fee(Number(row.querySelector("input").value),Number(row.querySelector("select").value)).toLocaleString("ko-KR")+" EP · 제안";
+});
