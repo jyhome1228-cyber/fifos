@@ -71,13 +71,17 @@ setTimeout(()=>{
   assert.equal(require('node:crypto').createHash('sha256').update(tSheet).digest('hex'),'2c96613d7a9ceeeae51b728c5f626b29ca3f9c836a88def17ed7d3c8dc696f40');
   for(let i=19;i<=27;i++)assert.deepEqual(audit.clips['ENG1-T-'+i],[0,0,418,0,418,418,0,418]);
   assert.equal(data[0].teams.length,20);assert.ok(data[0].teams.every(t=>t.players.length===27));assert.equal(data[0].teams.reduce((s,t)=>s+t.players.length,0),540);
+  const eng2aSheet=fs.readFileSync(path.join(root,'public/assets/players/eng2/A-03.webp'));
+  assert.equal(eng2aSheet.toString('ascii',0,4),'RIFF');assert.equal(eng2aSheet.toString('ascii',8,12),'WEBP');assert.equal(eng2aSheet.readUInt32LE(4)+8,eng2aSheet.length);assert.ok(eng2aSheet[20]&0x10);
+  assert.equal(require('node:crypto').createHash('sha256').update(eng2aSheet).digest('hex'),'1a35e99e782b6b3081ea6fea456a1a3cdce2bb600a5c49fcb8167fb45c648b13');
+  for(let i=19;i<=27;i++)assert.deepEqual(audit.clips['ENG2-A-'+i],[0,0,418,0,418,418,0,418]);
   assert.ok(fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('mask-composite:intersect'));
   assert.equal(count('club-grid','class="club-card"'),clubTotal);
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
   run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
   for(const d of data)for(const t of d.teams){
     if(!t.players.length){run('renderClub('+JSON.stringify(t.id)+')');assert.ok(get('app').innerHTML.includes('선수단 제작 예정'),t.id);assert.equal(count('app','class="player-card"'),0,t.id);continue;}
-    assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,['ENG1-A','ENG1-B','ENG1-C','ENG1-D','ENG1-E','ENG1-F','ENG1-G','ENG1-H','ENG1-I','ENG1-J','ENG1-K','ENG1-L','ENG1-M','ENG1-N','ENG1-O','ENG1-P','ENG1-Q','ENG1-R','ENG1-S','ENG1-T'].includes(t.id)?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
+    assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,['ENG1-A','ENG1-B','ENG1-C','ENG1-D','ENG1-E','ENG1-F','ENG1-G','ENG1-H','ENG1-I','ENG1-J','ENG1-K','ENG1-L','ENG1-M','ENG1-N','ENG1-O','ENG1-P','ENG1-Q','ENG1-R','ENG1-S','ENG1-T','ENG2-A'].includes(t.id)?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
     for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
     run('renderClub('+JSON.stringify(t.id)+')');
     assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),t.players.length,t.id);assert.equal(count('app','--seam-top:'),t.players.length+11,t.id);
@@ -94,7 +98,7 @@ setTimeout(()=>{
   run('state.playerView="cards";state.playerSearch="김준서";state.playerPage=1;playerResults()');assert.equal(get('player-count').textContent,'1명');assert.ok(get('player-results').innerHTML.includes('김준서'));assert.equal(run('playerById.get("ENG1-A-09").name'), 'Junseo Kim');
   run('state.playerSearch="";playerResults()');
   run('state.position="GK";playerResults()');assert.equal(get('player-count').textContent,data.flatMap(d=>d.teams).flatMap(t=>t.players).filter(p=>p.position==='GK').length+'명');
-  run('state.playerPage=2;playerResults()');assert.match(get('pagination').innerHTML,/2 \/ 3/);
+  run('state.playerPage=2;playerResults()');assert.ok(get('pagination').innerHTML.includes('2 / '+Math.ceil(data.flatMap(d=>d.teams).flatMap(t=>t.players).filter(p=>p.position==='GK').length/36)));
   run('renderRivals()');assert.equal(count('app','class="rival-card"'),rivalTotal);
   run('state.rivalPriority="PRIMARY";renderRivals()');assert.equal(count('app','class="rival-card"'),data.flatMap(d=>d.rivalries).filter(r=>r.priority==='PRIMARY'||r.type==='PRIMARY').length);
   console.log(`PASS: ${clubTotal} club cards and colors, ${rosterTotal} Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, ${rivalTotal} rivalries`);

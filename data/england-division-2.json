@@ -8,7 +8,7 @@
     "country": "England",
     "fictional": true,
     "teamCount": 24,
-    "playersPerTeam": 18,
+    "playersPerTeam": 27,
     "ratingScale": {
       "min": 1,
       "max": 99
@@ -143,8 +143,8 @@
       "max": 100,
       "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
     },
-    "plannedPlayerCount": 432,
-    "plannedPortraitSheets": 48,
+    "plannedPlayerCount": 648,
+    "plannedPortraitSheets": 72,
     "competitionPlan": {
       "rounds": 46,
       "fixturesPerSeason": 552,
@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 432,
-      "portraitSheets": 48
+      "playersRegistered": 441,
+      "portraitSheets": 49
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -885,6 +885,351 @@
             "physical": 62
           },
           "nameKo": "뤼시앵 데르보"
+        },
+        {
+          "id": "ENG2-A-19",
+          "name": "Pieter Van Loen",
+          "nameKo": "피터 판 룬",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 70,
+          "stats": {
+            "diving": 70,
+            "handling": 69,
+            "kicking": 66,
+            "reflexes": 73,
+            "positioning": 70
+          },
+          "nationality": "Belgium"
+        },
+        {
+          "id": "ENG2-A-20",
+          "name": "Abdoulaye Sembène",
+          "nameKo": "압둘라예 셈벤",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 70,
+          "stats": {
+            "pace": 66,
+            "shooting": 41,
+            "passing": 60,
+            "dribbling": 57,
+            "defending": 75,
+            "physical": 77
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG2-A-21",
+          "name": "Owain Penhaligon",
+          "nameKo": "오웨인 펜할리곤",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 70,
+          "stats": {
+            "pace": 77,
+            "shooting": 51,
+            "passing": 68,
+            "dribbling": 70,
+            "defending": 70,
+            "physical": 68
+          },
+          "nationality": "Wales"
+        },
+        {
+          "id": "ENG2-A-22",
+          "name": "Yacine El Hachmi",
+          "nameKo": "야신 엘 하크미",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 70,
+          "stats": {
+            "pace": 75,
+            "shooting": 50,
+            "passing": 68,
+            "dribbling": 69,
+            "defending": 71,
+            "physical": 67
+          },
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG2-A-23",
+          "name": "Vuk Milošev",
+          "nameKo": "부크 밀로셰브",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 71,
+          "stats": {
+            "pace": 64,
+            "shooting": 53,
+            "passing": 71,
+            "dribbling": 66,
+            "defending": 75,
+            "physical": 74
+          },
+          "nationality": "Serbia"
+        },
+        {
+          "id": "ENG2-A-24",
+          "name": "Amari Ravenscroft",
+          "nameKo": "아마리 레이븐스크로프트",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 71,
+          "stats": {
+            "pace": 71,
+            "shooting": 66,
+            "passing": 74,
+            "dribbling": 73,
+            "defending": 66,
+            "physical": 69
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-A-25",
+          "name": "Nuno Carvalhal",
+          "nameKo": "누누 카르발랄",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 73,
+          "stats": {
+            "pace": 75,
+            "shooting": 71,
+            "passing": 74,
+            "dribbling": 77,
+            "defending": 40,
+            "physical": 57
+          },
+          "nationality": "Portugal"
+        },
+        {
+          "id": "ENG2-A-26",
+          "name": "Obinna Chukwudi",
+          "nameKo": "오빈나 추쿠디",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 74,
+          "stats": {
+            "pace": 78,
+            "shooting": 77,
+            "passing": 58,
+            "dribbling": 73,
+            "defending": 35,
+            "physical": 75
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG2-A-27",
+          "name": "Riku Hoshizora",
+          "nameKo": "리쿠 호시조라",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/A-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 73,
+          "stats": {
+            "pace": 80,
+            "shooting": 71,
+            "passing": 68,
+            "dribbling": 76,
+            "defending": 39,
+            "physical": 61
+          },
+          "nationality": "Japan"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -910,9 +1255,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 73.8,
+        "rating": 74,
         "startingXI": 74.9,
-        "bench": 69.6,
+        "bench": 70.6,
         "attack": 76,
         "midfield": 74.7,
         "defence": 74.3,
