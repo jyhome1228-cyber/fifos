@@ -32,7 +32,7 @@
  function slots(formation){if(!Object.hasOwn(F,formation))throw Error("알 수 없는 포메이션입니다.");return F[formation].flatMap((row,r)=>row.map((position,i)=>({id:r+"-"+i,position,row:r,index:i})));}
  function fit(p,position){if(!p||typeof position!=="string")return 0;if(keeper(p)||position==="GK")return keeper(p)&&position==="GK"?1:0;if(p.position===position)return 1;if(Array.isArray(p.secondaryPositions)&&p.secondaryPositions.includes(position))return .99;const from=lines.findIndex(g=>g.includes(p.position)),to=lines.findIndex(g=>g.includes(position));if(from<0||to<0)return .95;if(from===to||near.some(g=>g.includes(p.position)&&g.includes(position)))return .98;if(Math.abs(from-to)===1)return .95;return .84;}
  function fitLabel(n){return n===1?"주 포지션":n===.99?"보조 포지션":n===.98?"유사 포지션":n===.95?"전환 가능":n>0?"포지션 부적합":"배치 불가";}
- const ovr=p=>Number.isFinite(p.overall)?Math.max(1,Math.min(99,p.overall)):50;
+ const ovr=p=>Number.isFinite(p.overall)?Math.max(1,Math.min(109,p.overall)):50;
  function optimal(players,ss,fitness){if(players.length<ss.length)throw Error("선수단 인원이 부족합니다.");const full=(1<<ss.length)-1,dp=new Float64Array(full+1),paths=Array(full+1);dp.fill(-Infinity);dp[0]=0;
  for(const p of players){for(let mask=full;mask>=0;mask--){if(!Number.isFinite(dp[mask]))continue;for(let i=0;i<ss.length;i++){if(mask&(1<<i))continue;const f=fit(p,ss[i].position);if(!f)continue;const next=mask|(1<<i),score=dp[mask]+ovr(p)*f*(fitness?root.FIFOSFitness.factor(root.FIFOSFitness.value(fitness,p.id)):1);if(score>dp[next]+1e-8){dp[next]=score;paths[next]={prev:paths[mask],i,id:p.id};}}}}
  if(!Number.isFinite(dp[full]))throw Error("골키퍼와 필드 선수 구성이 부족합니다.");const ids=Array(ss.length);for(let node=paths[full];node;node=node.prev)ids[node.i]=node.id;return ids;}

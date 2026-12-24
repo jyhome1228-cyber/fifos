@@ -1,0 +1,48 @@
+
+/* Enhancement workshop: white career surfaces, metal tier accents and contained reveal. */
+.game .upgrade-intro{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.upgrade-balance{display:grid;gap:4px;background:#fff;border:1px solid #e0e3e7;padding:13px 20px;min-width:190px}
+.upgrade-balance>span{font-size:12px;color:#53606b}.upgrade-balance strong{font-size:29px;line-height:1.2;color:#18212b;font-weight:850;font-variant-numeric:tabular-nums}.upgrade-balance small{font-size:13px}
+.upgrade-stages{display:grid;grid-template-columns:repeat(10,minmax(60px,1fr));gap:6px;overflow-x:auto;padding:2px 0}
+.upgrade-stage{display:grid;place-items:center;gap:5px;background:#f7f8f9;border:1px solid #e3e6e8;padding:10px 3px;min-width:60px;white-space:nowrap}
+.upgrade-stage.complete{background:#ebf1ec;border-color:#c9d9cb}.upgrade-stage.next{border-color:var(--theme-brand,#172a45);box-shadow:inset 0 -3px var(--theme-brand,#172a45);background:#fff}
+.upgrade-stage .upgrade-stage-badge{position:relative;inset:auto;width:48px;container-type:inline-size;filter:none}.upgrade-stage .upgrade-stage-badge b{font-size:19px}
+.upgrade-stage strong{font-size:15px;color:#26313d}.upgrade-stage small{font-size:10px;color:#596771}
+.upgrade-layout{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.5fr);gap:14px;align-items:start}
+.upgrade-roster .competition-head{margin-bottom:10px}.upgrade-roster .competition-head>span,.upgrade-current-level{font-size:13px;color:#52606c;font-weight:750}
+.upgrade-filters{display:flex;gap:5px;margin-bottom:12px}.upgrade-filters button{flex:1;min-height:36px;background:#fff;border:1px solid #dce0e4;color:#394550;font-size:12px;font-weight:700}.upgrade-filters button.active{border-color:var(--theme-brand,#172a45);color:var(--theme-ui,#172a45);background:#f5f6f8}
+.upgrade-roster-list{display:grid;gap:5px;max-height:690px;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 2px 0}
+.upgrade-roster-item{display:grid;grid-template-columns:45px minmax(0,1fr) 31px 27px;align-items:center;gap:9px;border:1px solid #e3e6e9;background:#fff;padding:6px;text-align:left;min-width:0;color:#19242d}
+.upgrade-roster-item:hover,.upgrade-roster-item.active{border-color:var(--theme-brand,#172a45);background:color-mix(in srgb,var(--theme-brand,#172a45) 6%,white)}
+.upgrade-roster-item>span:nth-child(2){display:grid;gap:4px;min-width:0}
+.upgrade-roster-item strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upgrade-roster-item small{font-size:11px;color:#5a6773}.upgrade-roster-item>b{font-size:15px;text-align:center;font-variant-numeric:tabular-nums}.upgrade-level-text{font-size:12px;text-align:center;color:#52606c;font-weight:800}
+.upgrade-roster-item .fe-card{width:45px}
+.upgrade-card-compare{display:grid;grid-template-columns:minmax(0,220px) 28px minmax(0,220px);gap:12px;justify-content:center;align-items:center;margin:8px auto 20px}
+.upgrade-card-compare:has(>div:only-child){grid-template-columns:minmax(0,220px)}.upgrade-card-compare>div{min-width:0;display:grid;gap:7px}.upgrade-card-compare>div>span:first-child{font-size:12px;text-align:center;font-weight:750;color:#52606c}
+.upgrade-card-compare .pack-player-card,.upgrade-reveal-card .pack-player-card{padding:0;border:0;background:transparent;box-shadow:none}
+.upgrade-arrow{color:#7a838c;font-weight:800;text-align:center;font-size:22px}
+.upgrade-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;margin-bottom:18px}.upgrade-stat-grid>div{display:grid;grid-template-columns:minmax(0,1fr) 30px 28px;gap:5px;align-items:center;padding:9px 0;border-bottom:1px solid #e8ebee;font-size:12px}.upgrade-stat-grid b{text-align:right}.upgrade-stat-next{text-align:right;color:#176438;font-weight:800}
+.upgrade-chance{padding:14px 0;border-top:1px solid #e0e3e7}.upgrade-chance>div:first-child,.upgrade-cost{display:flex;justify-content:space-between;align-items:center;gap:8px}.upgrade-chance span,.upgrade-cost span{font-size:13px;font-weight:700;color:#46515d}.upgrade-chance strong{font-size:28px;line-height:1;color:#18212b;font-weight:850}.upgrade-chance small{font-size:14px}.upgrade-chance-track{height:7px;background:#e5e8eb;margin:10px 0;overflow:hidden}.upgrade-chance-track i{height:100%;display:block;background:var(--theme-ui,#172a45)}.upgrade-chance p{font-size:12px;color:#52606c;margin:0}
+.upgrade-cost{padding:13px 0;border-top:1px solid #e0e3e7}.upgrade-cost strong{font-size:19px;font-weight:800}.upgrade-attempt{width:100%;min-height:48px!important}.upgrade-max{padding:14px;background:#f3f6f4;border:1px solid #d3e2d7}.upgrade-max strong{color:#22613d}.upgrade-max p{color:#46515d;font-size:13px;margin:5px 0 0}
+.upgrade-history-success{font-weight:800;color:#176438}.upgrade-history-fail{font-weight:800;color:#a12634}
+.upgrade-dialog{width:min(92vw,480px);max-width:100%;max-height:90dvh;padding:0;border:1px solid #abb2bc;background:#121c2a;color:white;overflow:auto}
+.upgrade-dialog::backdrop{background:#0b111cbb;backdrop-filter:blur(3px)}
+.upgrade-reveal{position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:center;gap:16px;padding:28px 24px;text-align:center;background:radial-gradient(ellipse at center,#273d55 0%,#111b29 68%)}
+.upgrade-reveal h2{margin:0;color:#fff;font-size:27px;letter-spacing:-.045em;line-height:1.2;font-weight:900;z-index:2}
+.upgrade-reveal-card{width:min(65%,230px);position:relative;z-index:2}
+.upgrade-reveal-summary{font-size:21px;font-weight:850;color:#fff;z-index:2}
+.upgrade-reveal p{margin:0;color:#e3e7ed;font-size:13px;line-height:1.6;z-index:2;word-break:keep-all}
+.upgrade-reveal .button{width:100%;position:relative;z-index:2;min-height:44px}
+.upgrade-reveal-glow{position:absolute;inset:18% -20%;z-index:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 25%,#f5d48055 28%,transparent 31% 48%,#eef4ff55 52%,transparent 55% 75%,#f5d48066 79%,transparent 82%);mask-image:radial-gradient(ellipse,#000 0%,transparent 68%);opacity:.6}
+.upgrade-reveal.opening .upgrade-reveal-card{animation:enhance-charge 1.5s ease-in-out both}.upgrade-reveal.opening .upgrade-reveal-glow{animation:enhance-spin 1.5s ease-in-out both}
+.upgrade-reveal.success{background:radial-gradient(ellipse at center,#57451e,#1a2432 65%)}.upgrade-reveal.success .upgrade-reveal-card{animation:enhance-success .48s cubic-bezier(.18,.75,.23,1.3) both}.upgrade-reveal.success .upgrade-reveal-glow{animation:enhance-flash .65s ease-out both}.upgrade-reveal.success .upgrade-reveal-summary{color:#ffe3a0}
+.upgrade-reveal.failure{background:radial-gradient(ellipse at center,#39404a,#151e2b 68%)}.upgrade-reveal.failure .upgrade-reveal-card{animation:enhance-failure .45s ease-out both}
+@keyframes enhance-charge{0%{transform:scale(.96);filter:brightness(1)}40%{transform:scale(1.035);filter:brightness(1.18)}80%{transform:scale(.99);filter:brightness(1.42)}100%{transform:scale(1.02);filter:brightness(1.65)}}
+@keyframes enhance-spin{0%{transform:rotate(-60deg);opacity:.15}100%{transform:rotate(110deg);opacity:1}}
+@keyframes enhance-success{from{transform:scale(.82);opacity:.3}to{transform:scale(1);opacity:1}}
+@keyframes enhance-flash{from{transform:scale(.6);opacity:1}to{transform:scale(1.7);opacity:.45}}
+@keyframes enhance-failure{0%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}100%{transform:none}}
+@media(max-width:800px){.upgrade-layout{grid-template-columns:1fr}.upgrade-roster-list{max-height:260px}.game .upgrade-intro{align-items:stretch;flex-direction:column;gap:12px}.upgrade-card-compare{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);gap:6px}.upgrade-stat-grid{column-gap:10px}.upgrade-balance{min-width:0}.upgrade-stage{padding:8px 3px}.upgrade-reveal{padding:22px 14px}}
+@media(prefers-reduced-motion:reduce){.upgrade-reveal *{animation:none!important;transition:none!important}.upgrade-reveal-glow{display:none}}
+html[data-forza-reduce-motion="true"] .upgrade-reveal *{animation:none!important;transition:none!important}
+html[data-forza-reduce-motion="true"] .upgrade-reveal-glow{display:none}
