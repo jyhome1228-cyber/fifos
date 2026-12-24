@@ -53,7 +53,11 @@ for(const p of players){
 
 const lastRed=players.filter(p=>p.collection==="red").at(-1);assert.match(P.face(lastRed,base),/height:100%;left:-200%;top:-0%/);
 assert.match(P.face(players.find(p=>p.collection==="legend"),base),/https:\/\/example.test\/fifos\/public\/assets\/players\/legend-elite/);
-assert.match(P.face(players.find(p=>p.collection==="ballon"),base),/https:\/\/nineworksdatabase\.planus253\.workers\.dev/);
+for(const p of players){
+ assert.ok(p.face.path && fs.existsSync(path.resolve(__dirname,"..",p.face.path)));
+ assert.ok(P.face(p,base).includes(new URL(p.face.path,base).href));
+ assert.doesNotMatch(P.face(p,base),/<b>|workers\.dev/);
+}
 assert.throws(()=>P.ledger({...basic,specialPacks:{version:1,spent:1,owned:[],history:[]}},players),/기록 오류/);
 console.log("PASS: 148-player pool, ticket rules, exact odds, unique acquisitions, exhaustion, save/reload, portrait crop, reveal UI");
 

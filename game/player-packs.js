@@ -30,7 +30,7 @@
    if(root.FORZAPlayerProfiles&&root.FORZAPlayerProfiles.ageAt(date,data.profileReferenceDate)!==p.age)throw Error("특별 선수 나이 오류: "+p.id);
    const f=p.face||{},src=f.path||f.url,k=src+"|"+f.x+"|"+f.y;
    const local=typeof f.path==="string"&&/^public\/assets\/players\/[a-z0-9_./-]+$/i.test(f.path)&&!f.path.includes("..");
-   if(!local&&!/^https:\/\/nineworksdatabase\.planus253\.workers\.dev\//.test(f.url||""))throw Error("특별 선수 초상 경로 오류: "+p.id);
+   if(!local)throw Error("특별 선수 초상 경로 오류: "+p.id);
    if(![f.cols,f.rows].every(n=>Number.isInteger(n)&&n>=1&&n<=8)||![f.x,f.y].every(n=>Number.isFinite(n)&&n>=0&&n<=100)||!Number.isInteger(f.x*(f.cols-1)/100)||!Number.isInteger(f.y*(f.rows-1)/100)||atlasSlots.has(k))throw Error("특별 선수 초상 슬롯 오류: "+p.id);
    atlasSlots.add(k);
   }
@@ -80,11 +80,13 @@
  }
  function face(p,base){
   const f=p.face||{},local=typeof f.path==="string"&&/^public\/assets\/players\/[a-z0-9_./-]+$/i.test(f.path)&&!f.path.includes("..");
-  let url="";try{if(local)url=new URL(f.path,base).href;else{const u=new URL(f.url);if(u.protocol==="https:"&&u.hostname==="nineworksdatabase.planus253.workers.dev")url=u.href;}}catch{}
+  // Older saves may still carry the original atlas URL.
+  const legacy=String(f.url||"").match(/^https:\/\/nineworksdatabase\.planus253\.workers\.dev\/cdn\/uncategorized\/([a-z0-9-]+\.webp)$/i);
+  const path=local?f.path:legacy?"public/assets/players/legends/"+legacy[1]:"";
+  const url=path?new URL(path,base).href:"";
   const valid=url&&Number.isInteger(f.cols)&&f.cols>=1&&f.cols<=8&&Number.isInteger(f.rows)&&f.rows>=1&&f.rows<=8&&[f.x,f.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100);
-  const initials=esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));
   const x=f.cols===1?0:(Math.round(f.x*(f.cols-1)/100)*100),y=f.rows===1?0:(Math.round(f.y*(f.rows-1)/100)*100);
-  return '<span class="pack-face" aria-hidden="true"><b>'+initials+'</b>'+(valid?'<img loading="lazy" decoding="async" alt="" draggable="false" src="'+esc(url)+'" style="width:'+f.cols*100+'%;height:'+f.rows*100+'%;left:-'+x+'%;top:-'+y+'%">':'')+'</span>';
+  return '<span class="pack-face" aria-hidden="true">'+(valid?'<img loading="lazy" decoding="async" alt="" draggable="false" src="'+esc(url)+'" style="width:'+f.cols*100+'%;height:'+f.rows*100+'%;left:-'+x+'%;top:-'+y+'%">':'')+'</span>';
  }
  function playerCard(p,base,withStats=false){
   const c=meta(p.collection);if(!c)return "";
