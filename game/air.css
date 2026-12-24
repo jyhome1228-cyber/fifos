@@ -107,3 +107,8 @@
  html:not([data-forza-reduce-motion=true]) :is(.goal-person,.goal-strip .broadcast-art-score,.pm-lineup-row,.pm-team-hero,.ft-scorers,.replay-score,.rank-display,.select-club-facts){animation:air-in .34s .08s ease-out backwards}
  html:not([data-forza-reduce-motion=true]) .pm-lineup-row:nth-child(even){animation-delay:.16s}
 }
+/* The career theme paints generic dashboard cards white. Keep the stage dark. */
+body.game #game-app .upgrade-layout .dash-card.upgrade-preview{background:linear-gradient(120deg,#0a1e37,#173953)!important;color:#fff}
+#game-app .upgrade-layout .upgrade-preview>.competition-head{background:transparent!important;min-height:54px}
+#game-app .broadcast-pitch-heading>span,#game-app .broadcast-pitch-caption>span{color:#d5e8ff}
+#game-app .broadcast-shell .broadcast-stadium-shade{background:linear-gradient(95deg,color-mix(in srgb,var(--broadcast-home) 26%,#081931),#07172bdd 43% 57%,color-mix(in srgb,var(--broadcast-away) 20%,#081931))}
