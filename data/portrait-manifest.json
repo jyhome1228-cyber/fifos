@@ -2015,6 +2015,21 @@
       "path": "public/assets/players/ger2/O-03.webp",
       "sha256": "bb4c56204804d6c52bf98bce48a2cdaccaa2780293e22da338caa47c5c016bbe",
       "bytes": 442000
+    },
+    {
+      "path": "public/assets/players/ger2/P-01.webp",
+      "sha256": "2ebaa491b6d6406c3516dc47e3d39eeb8802619bd127332949249fae1ee545a4",
+      "bytes": 436070
+    },
+    {
+      "path": "public/assets/players/ger2/P-02.webp",
+      "sha256": "329f87de65945adb50b2cc88b651312ae6b14dd16e24e3aa0eaf3bed88767d26",
+      "bytes": 423552
+    },
+    {
+      "path": "public/assets/players/ger2/P-03.webp",
+      "sha256": "5268b4127aa558d283077a35e1cdcebc3b11891cd898c5774489f8452491e398",
+      "bytes": 435794
     }
   ]
 }
