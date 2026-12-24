@@ -1,0 +1,27 @@
+"use strict";
+// Run: node tests/onboarding.test.cjs
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const listeners=new Map(),node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}};
+const storage={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
+const ctx=vm.createContext({URL,console,localStorage:storage,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){}});ctx.window=ctx;
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+for(const file of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches"])vm.runInContext(read("game/"+file+".js"),ctx);
+const league=ctx.FIFOSCore.world([require("../data/england-division-1.json")])[0],pending={id:"GER1",nameKo:"독일 1부",teams:[],ready:false};
+vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__test={setup(l){leagues=l;dashboard=()=>{el.innerHTML="dashboard";};render();},page:()=>state.page,step:()=>state.step,career:()=>state.career,coach:()=>coaches.profiles[0]};',ctx);
+ctx.__test.setup([league,pending]);
+const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
+const html=read("game/index.html"),bar=html.match(/<div class="game-utility-bar".*?<main/s)[0];
+assert.ok(bar.indexOf("game-utility-logo")<bar.indexOf("game-utility-actions"));
+assert.match(bar,/id="game-logout" aria-label="로그아웃"/);assert.match(bar,/id="game-settings-open" aria-label="설정"/);assert.equal((bar.match(/<svg /g)||[]).length,2);
+assert.match(node.innerHTML,/안녕하세요, 감독님/);assert.match(node.innerHTML,/새 커리어 시작/);
+click({action:"new"});assert.equal(ctx.__test.step(),1);assert.match(node.innerHTML,/어떤 감독으로 시작할까요/);assert.doesNotMatch(node.innerHTML,/onboarding-header/);
+click({action:"next"});assert.equal(ctx.__test.step(),1);
+const coach=ctx.__test.coach();click({coach:coach.id});click({action:"next"});assert.equal(ctx.__test.step(),2);assert.ok(node.innerHTML.includes(coach.nameKo+" 감독님"));assert.match(node.innerHTML,/data-country="GER"[^>]*disabled/);
+click({country:"GER"});click({action:"next"});assert.equal(ctx.__test.step(),2);
+click({country:"ENG"});click({action:"next"});assert.equal(ctx.__test.step(),3);
+click({league:league.id});click({action:"next"});assert.equal(ctx.__test.step(),4);assert.match(node.innerHTML,/구단을 선택하세요/);
+click({action:"next"});assert.equal(ctx.__test.step(),4);
+const team=league.teams[0];click({club:team.id});assert.ok(node.innerHTML.includes(team.nameKo));click({action:"next"});assert.equal(ctx.__test.step(),5);assert.match(node.innerHTML,/새로운 여정의 시작/);
+click({action:"back"});assert.equal(ctx.__test.step(),4);assert.match(node.innerHTML,/aria-pressed="true"/);click({action:"next"});click({action:"start"});
+assert.equal(ctx.__test.page(),"dashboard");assert.equal(ctx.__test.career().clubId,team.id);assert.equal(ctx.__test.career().managerProfileId,coach.id);assert.equal(ctx.FIFOSCore.read(storage).length,1);
+console.log("PASS: minimal utility controls, welcome, coach, country availability, league, explicit club selection, back, appointment and save");
