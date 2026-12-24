@@ -1,0 +1,5096 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "FIFOS-SPECIAL-PLAYERS-001",
+  "source": "data/elevos-legends.json",
+  "balanceVersion": 1,
+  "ratingScale": {
+    "min": 1,
+    "max": 99
+  },
+  "playerCount": 148,
+  "collections": [
+    {
+      "id": "ballon",
+      "name": "BALLON D’OR",
+      "count": 18
+    },
+    {
+      "id": "moment",
+      "name": "ONE MOMENT",
+      "count": 24
+    },
+    {
+      "id": "pioneers",
+      "name": "THE PIONEERS",
+      "count": 10
+    },
+    {
+      "id": "legend",
+      "name": "LEGEND ELITE",
+      "count": 24
+    },
+    {
+      "id": "red",
+      "name": "RED ELITE",
+      "count": 48
+    },
+    {
+      "id": "lost-nations",
+      "name": "LOST NATIONS",
+      "count": 24
+    }
+  ],
+  "players": [
+    {
+      "id": "ELEVOS-BALLON-001",
+      "name": "Alessio Varenzi",
+      "nameKo": "알레시오 바렌치",
+      "nationality": "이탈리아",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 98,
+      "stats": {
+        "pace": 99,
+        "shooting": 99,
+        "passing": 89,
+        "dribbling": 99,
+        "defending": 73,
+        "physical": 98,
+        "stamina": 91,
+        "leadership": 87
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110138-le-1-48632146.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 139,
+      "title": "결승전의 지배자",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121108-1-b3c8d881.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-002",
+      "name": "Malik Adebayo",
+      "nameKo": "말릭 아데바요",
+      "nationality": "가나",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 98,
+      "stats": {
+        "pace": 99,
+        "shooting": 99,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 75,
+        "physical": 90,
+        "stamina": 96,
+        "leadership": 98
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110138-le-1-48632146.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 138,
+      "title": "폭발적인 측면의 왕",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121109-2-8bb986db.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-003",
+      "name": "Viktor Dragović",
+      "nameKo": "빅토르 드라고비치",
+      "nationality": "크로아티아",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 97,
+      "stats": {
+        "pace": 97,
+        "shooting": 68,
+        "passing": 99,
+        "dribbling": 78,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 96,
+        "leadership": 95
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110138-le-1-48632146.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 136,
+      "title": "철벽의 수호자",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121110-3-eca1c322.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-004",
+      "name": "Lennart Rosenfeld",
+      "nameKo": "렌나르트 로젠펠트",
+      "nationality": "독일",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 98,
+      "stats": {
+        "pace": 99,
+        "shooting": 98,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 90,
+        "physical": 95,
+        "stamina": 99,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110138-le-1-48632146.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 137,
+      "title": "중원의 지휘자",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121110-4-da348261.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-005",
+      "name": "Rafael Monteverde",
+      "nameKo": "라파엘 몬테베르데",
+      "nationality": "스페인",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "ST",
+      "sourcePosition": "CF",
+      "secondaryPositions": [
+        "CF",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 97,
+      "stats": {
+        "pace": 96,
+        "shooting": 99,
+        "passing": 85,
+        "dribbling": 99,
+        "defending": 72,
+        "physical": 99,
+        "stamina": 92,
+        "leadership": 87
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110138-le-1-48632146.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 135,
+      "title": "창조적인 마에스트로",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121111-5-f648b6bf.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-006",
+      "name": "Darius Adebayo",
+      "nameKo": "다리우스 아데바요",
+      "nationality": "프랑스",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 99,
+      "stats": {
+        "pace": 99,
+        "shooting": 99,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 74,
+        "physical": 99,
+        "stamina": 99,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110138-le-1-48632146.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 139,
+      "title": "골의 제왕",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121111-6-93f650ff.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-007",
+      "name": "Lucien Valmont",
+      "nameKo": "뤼시앵 발몽",
+      "nationality": "프랑스",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "CAM",
+      "sourcePosition": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 97,
+        "shooting": 99,
+        "passing": 99,
+        "dribbling": 94,
+        "defending": 74,
+        "physical": 88,
+        "stamina": 95,
+        "leadership": 86
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-2-2a32f4f9.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 134,
+      "title": "결정적인 패스의 달인",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121112-7-00d4af1d.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-008",
+      "name": "Kofi Adebayo",
+      "nameKo": "코피 아데바요",
+      "nationality": "가나",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 97,
+      "stats": {
+        "pace": 99,
+        "shooting": 99,
+        "passing": 93,
+        "dribbling": 99,
+        "defending": 70,
+        "physical": 91,
+        "stamina": 97,
+        "leadership": 86
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-2-2a32f4f9.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 135,
+      "title": "대륙의 날개",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121112-8-50c92f45.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-009",
+      "name": "Dante Ravelli",
+      "nameKo": "단테 라벨리",
+      "nationality": "이탈리아",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 87,
+        "shooting": 67,
+        "passing": 99,
+        "dribbling": 81,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 99,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-2-2a32f4f9.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 133,
+      "title": "수비의 사령관",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121113-9-6df5ea4d.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-010",
+      "name": "Emil Rosenfeld",
+      "nameKo": "에밀 로젠펠트",
+      "nationality": "독일",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 97,
+      "stats": {
+        "pace": 95,
+        "shooting": 94,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 92,
+        "physical": 93,
+        "stamina": 99,
+        "leadership": 97
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-2-2a32f4f9.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 136,
+      "title": "황금기의 설계자",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121113-10-9ab12415.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-011",
+      "name": "Thiago Vesper",
+      "nameKo": "티아고 베스페르",
+      "nationality": "포르투갈",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 98,
+      "stats": {
+        "pace": 99,
+        "shooting": 99,
+        "passing": 90,
+        "dribbling": 98,
+        "defending": 73,
+        "physical": 99,
+        "stamina": 96,
+        "leadership": 87
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-2-2a32f4f9.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 137,
+      "title": "불굴의 골잡이",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121114-11-0539572a.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-012",
+      "name": "Noah Kessari",
+      "nameKo": "노아 케사리",
+      "nationality": "벨기에",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 98,
+        "shooting": 97,
+        "passing": 94,
+        "dribbling": 99,
+        "defending": 72,
+        "physical": 90,
+        "stamina": 97,
+        "leadership": 88
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-2-2a32f4f9.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 132,
+      "title": "예측 불가능한 드리블러",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121115-12-dafcf25f.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-013",
+      "name": "Adrian Sorel",
+      "nameKo": "아드리안 소렐",
+      "nationality": "프랑스",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 97,
+      "stats": {
+        "diving": 99,
+        "handling": 99,
+        "kicking": 90,
+        "reflexes": 96,
+        "positioning": 99,
+        "stamina": 87,
+        "leadership": 96
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-3-32ec5c2e.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 135,
+      "title": "황금 장갑",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121115-13-df7cca81.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-014",
+      "name": "Isaiah Okoro",
+      "nameKo": "아이재아 오코로",
+      "nationality": "잉글랜드",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 92,
+        "shooting": 81,
+        "passing": 98,
+        "dribbling": 91,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 96,
+        "leadership": 94
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-3-32ec5c2e.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 134,
+      "title": "공수 전환의 지배자",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121116-14-3651d738.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-015",
+      "name": "Matteo Silvani",
+      "nameKo": "마테오 실바니",
+      "nationality": "이탈리아",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "LB",
+      "sourcePosition": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 99,
+        "shooting": 74,
+        "passing": 99,
+        "dribbling": 97,
+        "defending": 96,
+        "physical": 97,
+        "stamina": 95,
+        "leadership": 96
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-3-32ec5c2e.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 130,
+      "title": "측면의 개척자",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121116-15-7ef9b86b.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-016",
+      "name": "Oskar Lindevik",
+      "nameKo": "오스카 린데비크",
+      "nationality": "스웨덴",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 97,
+        "shooting": 96,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 75,
+        "physical": 86,
+        "stamina": 99,
+        "leadership": 91
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-3-32ec5c2e.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 131,
+      "title": "정교한 왼발",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121117-16-6ab20d13.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-017",
+      "name": "Marek Voss",
+      "nameKo": "마레크 보스",
+      "nationality": "독일",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 97,
+      "stats": {
+        "diving": 99,
+        "handling": 99,
+        "kicking": 89,
+        "reflexes": 97,
+        "positioning": 99,
+        "stamina": 93,
+        "leadership": 93
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-3-32ec5c2e.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 136,
+      "title": "기적의 수문장",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121117-17-f989e4d4.webp"
+    },
+    {
+      "id": "ELEVOS-BALLON-018",
+      "name": "Jamal Diarra",
+      "nameKo": "자말 디아라",
+      "nationality": "세네갈",
+      "collection": "ballon",
+      "collectionName": "BALLON D’OR",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 98,
+      "stats": {
+        "pace": 99,
+        "shooting": 99,
+        "passing": 87,
+        "dribbling": 99,
+        "defending": 68,
+        "physical": 99,
+        "stamina": 99,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110139-le-3-32ec5c2e.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 138,
+      "title": "결승전의 해결사",
+      "photo": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-121118-18-8fe34020.webp"
+    },
+    {
+      "id": "ELEVOS-MOMENT-001",
+      "name": "Lorenzo Vescari",
+      "nameKo": "로렌초 베스카리",
+      "nationality": "이탈리아",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 99,
+        "shooting": 96,
+        "passing": 90,
+        "dribbling": 99,
+        "defending": 66,
+        "physical": 98,
+        "stamina": 95,
+        "leadership": 93
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-1-924b4372.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 135,
+      "title": "결승전의 영원한 주인공"
+    },
+    {
+      "id": "ELEVOS-MOMENT-002",
+      "name": "Amadou Sarré",
+      "nameKo": "아마두 사레",
+      "nationality": "세네갈",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 97,
+        "shooting": 96,
+        "passing": 93,
+        "dribbling": 98,
+        "defending": 72,
+        "physical": 89,
+        "stamina": 99,
+        "leadership": 95
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-1-924b4372.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 133,
+      "title": "마지막까지 빛난 날개"
+    },
+    {
+      "id": "ELEVOS-MOMENT-003",
+      "name": "Bastian Kroner",
+      "nameKo": "바스티안 크로너",
+      "nationality": "독일",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 87,
+        "shooting": 68,
+        "passing": 93,
+        "dribbling": 77,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 96,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-1-924b4372.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 134,
+      "title": "돌아온 철벽"
+    },
+    {
+      "id": "ELEVOS-MOMENT-004",
+      "name": "Elias Nordvik",
+      "nameKo": "엘리아스 노르드비크",
+      "nationality": "노르웨이",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 94,
+        "shooting": 87,
+        "passing": 98,
+        "dribbling": 99,
+        "defending": 85,
+        "physical": 90,
+        "stamina": 93,
+        "leadership": 83
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-1-924b4372.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 132,
+      "title": "중원의 버팀목"
+    },
+    {
+      "id": "ELEVOS-MOMENT-005",
+      "name": "Santiago Alvarés",
+      "nameKo": "산티아고 알바레스",
+      "nationality": "스페인",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CAM",
+      "sourcePosition": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 94,
+        "shooting": 99,
+        "passing": 99,
+        "dribbling": 96,
+        "defending": 76,
+        "physical": 88,
+        "stamina": 89,
+        "leadership": 89
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-1-924b4372.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 135,
+      "title": "마지막 프리킥의 마법사"
+    },
+    {
+      "id": "ELEVOS-MOMENT-006",
+      "name": "Kévin N'Daro",
+      "nameKo": "케빈 은다로",
+      "nationality": "프랑스",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 95,
+        "shooting": 99,
+        "passing": 92,
+        "dribbling": 99,
+        "defending": 74,
+        "physical": 84,
+        "stamina": 99,
+        "leadership": 98
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-1-924b4372.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 134,
+      "title": "더비의 영웅"
+    },
+    {
+      "id": "ELEVOS-MOMENT-007",
+      "name": "Marco Bellandi",
+      "nameKo": "마르코 벨란디",
+      "nationality": "이탈리아",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "ST",
+      "sourcePosition": "CF",
+      "secondaryPositions": [
+        "CF",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 95,
+        "shooting": 98,
+        "passing": 86,
+        "dribbling": 93,
+        "defending": 68,
+        "physical": 94,
+        "stamina": 99,
+        "leadership": 88
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-2-e7581c33.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 131,
+      "title": "오랜 시간의 해결사"
+    },
+    {
+      "id": "ELEVOS-MOMENT-008",
+      "name": "Idris Kambélé",
+      "nameKo": "이드리스 캄벨레",
+      "nationality": "프랑스",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 99,
+        "shooting": 95,
+        "passing": 87,
+        "dribbling": 99,
+        "defending": 72,
+        "physical": 99,
+        "stamina": 88,
+        "leadership": 95
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-2-e7581c33.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 135,
+      "title": "결승전의 해트트릭"
+    },
+    {
+      "id": "ELEVOS-MOMENT-009",
+      "name": "Henrik Solberg",
+      "nameKo": "헨리크 솔베르그",
+      "nationality": "덴마크",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 88,
+        "shooting": 64,
+        "passing": 89,
+        "dribbling": 78,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 93,
+        "leadership": 92
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-2-e7581c33.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 130,
+      "title": "끝까지 지킨 수비"
+    },
+    {
+      "id": "ELEVOS-MOMENT-010",
+      "name": "Roman Valtner",
+      "nameKo": "로만 발트너",
+      "nationality": "오스트리아",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 95,
+      "stats": {
+        "diving": 99,
+        "handling": 99,
+        "kicking": 92,
+        "reflexes": 88,
+        "positioning": 99,
+        "stamina": 82,
+        "leadership": 97
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-2-e7581c33.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 133,
+      "title": "승부차기의 수호자"
+    },
+    {
+      "id": "ELEVOS-MOMENT-011",
+      "name": "Takumi Shirasawa",
+      "nameKo": "타쿠미 시라사와",
+      "nationality": "일본",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 93,
+        "shooting": 89,
+        "passing": 95,
+        "dribbling": 99,
+        "defending": 85,
+        "physical": 89,
+        "stamina": 92,
+        "leadership": 95
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-2-e7581c33.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 129,
+      "title": "유소년에서 주장까지"
+    },
+    {
+      "id": "ELEVOS-MOMENT-012",
+      "name": "Ruben Da Costa",
+      "nameKo": "루벤 다 코스타",
+      "nationality": "포르투갈",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 91,
+        "shooting": 99,
+        "passing": 94,
+        "dribbling": 99,
+        "defending": 73,
+        "physical": 84,
+        "stamina": 97,
+        "leadership": 88
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110604-2-e7581c33.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 132,
+      "title": "마지막 패스의 주인"
+    },
+    {
+      "id": "ELEVOS-MOMENT-013",
+      "name": "Dario Ferretti",
+      "nameKo": "다리오 페레티",
+      "nationality": "이탈리아",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 99,
+        "shooting": 94,
+        "passing": 87,
+        "dribbling": 99,
+        "defending": 71,
+        "physical": 95,
+        "stamina": 95,
+        "leadership": 88
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-3-be6bb39e.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 134,
+      "title": "250골의 약속"
+    },
+    {
+      "id": "ELEVOS-MOMENT-014",
+      "name": "Moussa Diallen",
+      "nameKo": "무사 디알렌",
+      "nationality": "프랑스",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 89,
+        "shooting": 82,
+        "passing": 92,
+        "dribbling": 91,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 99,
+        "leadership": 88
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-3-be6bb39e.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 130,
+      "title": "중원을 지킨 방패"
+    },
+    {
+      "id": "ELEVOS-MOMENT-015",
+      "name": "Nikolai Verdan",
+      "nameKo": "니콜라이 베르단",
+      "nationality": "독일",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 86,
+        "shooting": 64,
+        "passing": 91,
+        "dribbling": 74,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 88,
+        "leadership": 88
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-3-be6bb39e.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 131,
+      "title": "더비의 마지막 헤더"
+    },
+    {
+      "id": "ELEVOS-MOMENT-016",
+      "name": "Seo Ji-han",
+      "nameKo": "서지한",
+      "nationality": "대한민국",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CAM",
+      "sourcePosition": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 91,
+        "shooting": 99,
+        "passing": 99,
+        "dribbling": 88,
+        "defending": 67,
+        "physical": 84,
+        "stamina": 90,
+        "leadership": 85
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-3-be6bb39e.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 128,
+      "title": "잔류를 만든 한 방"
+    },
+    {
+      "id": "ELEVOS-MOMENT-017",
+      "name": "Gabriel Torvès",
+      "nameKo": "가브리엘 토르베스",
+      "nationality": "스페인",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 94,
+      "stats": {
+        "diving": 96,
+        "handling": 93,
+        "kicking": 89,
+        "reflexes": 93,
+        "positioning": 99,
+        "stamina": 82,
+        "leadership": 87
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-3-be6bb39e.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 132,
+      "title": "마지막 슈팅을 막다"
+    },
+    {
+      "id": "ELEVOS-MOMENT-018",
+      "name": "Lucás Maravilla",
+      "nameKo": "루카스 마라비야",
+      "nationality": "브라질",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 97,
+        "shooting": 99,
+        "passing": 93,
+        "dribbling": 99,
+        "defending": 75,
+        "physical": 85,
+        "stamina": 93,
+        "leadership": 96
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-3-be6bb39e.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 135,
+      "title": "세 명을 넘어선 순간"
+    },
+    {
+      "id": "ELEVOS-MOMENT-019",
+      "name": "Matías Corvello",
+      "nameKo": "마티아스 코르벨로",
+      "nationality": "아르헨티나",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "ST",
+      "sourcePosition": "CF",
+      "secondaryPositions": [
+        "CF",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 94,
+        "shooting": 99,
+        "passing": 88,
+        "dribbling": 94,
+        "defending": 65,
+        "physical": 96,
+        "stamina": 93,
+        "leadership": 92
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-4-491e4f1a.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 133,
+      "title": "은퇴 시즌의 역전골"
+    },
+    {
+      "id": "ELEVOS-MOMENT-020",
+      "name": "Victor N'Kassa",
+      "nameKo": "빅토르 은카사",
+      "nationality": "벨기에",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 99,
+        "shooting": 76,
+        "passing": 92,
+        "dribbling": 91,
+        "defending": 96,
+        "physical": 88,
+        "stamina": 92,
+        "leadership": 87
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-4-491e4f1a.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 127,
+      "title": "골라인의 수호자"
+    },
+    {
+      "id": "ELEVOS-MOMENT-021",
+      "name": "Olivier De Lune",
+      "nameKo": "올리비에 드 룬",
+      "nationality": "프랑스",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 91,
+        "shooting": 87,
+        "passing": 95,
+        "dribbling": 99,
+        "defending": 88,
+        "physical": 91,
+        "stamina": 99,
+        "leadership": 92
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-4-491e4f1a.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 129,
+      "title": "20년 만의 우승 주장"
+    },
+    {
+      "id": "ELEVOS-MOMENT-022",
+      "name": "Stefan Roven",
+      "nameKo": "슈테판 로벤",
+      "nationality": "크로아티아",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 81,
+        "shooting": 64,
+        "passing": 89,
+        "dribbling": 76,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 89,
+        "leadership": 97
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-4-491e4f1a.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 125,
+      "title": "잔류의 마지막 벽"
+    },
+    {
+      "id": "ELEVOS-MOMENT-023",
+      "name": "Bruno Valerón",
+      "nameKo": "브루노 발레론",
+      "nationality": "스페인",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "LB",
+      "sourcePosition": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 99,
+        "shooting": 75,
+        "passing": 97,
+        "dribbling": 91,
+        "defending": 92,
+        "physical": 90,
+        "stamina": 93,
+        "leadership": 90
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-4-491e4f1a.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 126,
+      "title": "우승을 만든 크로스"
+    },
+    {
+      "id": "ELEVOS-MOMENT-024",
+      "name": "Kwame Essando",
+      "nameKo": "콰메 에산도",
+      "nationality": "가나",
+      "collection": "moment",
+      "collectionName": "ONE MOMENT",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 94,
+        "shooting": 99,
+        "passing": 88,
+        "dribbling": 94,
+        "defending": 71,
+        "physical": 97,
+        "stamina": 99,
+        "leadership": 97
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-110605-4-491e4f1a.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 134,
+      "title": "마지막 홈경기의 골"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-001",
+      "name": "Arthur Whitmore",
+      "nameKo": "아서 휘트모어",
+      "nationality": "잉글랜드",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 98,
+      "stats": {
+        "pace": 99,
+        "shooting": 99,
+        "passing": 87,
+        "dribbling": 99,
+        "defending": 74,
+        "physical": 99,
+        "stamina": 99,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161133-cda9712e-f50e-4e07-86bb-ba8f056bf573-5bf8a9e4.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 139,
+      "title": "다시 열린 골문"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-002",
+      "name": "Friedrich Adler",
+      "nameKo": "프리드리히 아들러",
+      "nationality": "독일",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 97,
+      "stats": {
+        "pace": 97,
+        "shooting": 68,
+        "passing": 99,
+        "dribbling": 77,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 99,
+        "leadership": 96
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161133-cda9712e-f50e-4e07-86bb-ba8f056bf573-5bf8a9e4.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 137,
+      "title": "흔들리지 않는 수비"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-003",
+      "name": "Vittorio Bellini",
+      "nameKo": "비토리오 벨리니",
+      "nationality": "이탈리아",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "ST",
+      "sourcePosition": "CF",
+      "secondaryPositions": [
+        "CF",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 97,
+      "stats": {
+        "pace": 98,
+        "shooting": 99,
+        "passing": 86,
+        "dribbling": 99,
+        "defending": 72,
+        "physical": 99,
+        "stamina": 99,
+        "leadership": 90
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161133-cda9712e-f50e-4e07-86bb-ba8f056bf573-5bf8a9e4.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 138,
+      "title": "침묵 속의 골잡이"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-004",
+      "name": "William Ashford",
+      "nameKo": "윌리엄 애시퍼드",
+      "nationality": "스코틀랜드",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 96,
+      "stats": {
+        "diving": 97,
+        "handling": 98,
+        "kicking": 93,
+        "reflexes": 94,
+        "positioning": 99,
+        "stamina": 89,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161133-cda9712e-f50e-4e07-86bb-ba8f056bf573-5bf8a9e4.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 135,
+      "title": "마지막 수호자"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-005",
+      "name": "Émile Laurent",
+      "nameKo": "에밀 로랑",
+      "nationality": "프랑스",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 94,
+        "shooting": 99,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 75,
+        "physical": 89,
+        "stamina": 98,
+        "leadership": 97
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161133-cda9712e-f50e-4e07-86bb-ba8f056bf573-5bf8a9e4.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 133,
+      "title": "다시 달리는 날개"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-006",
+      "name": "Henrik Falk",
+      "nameKo": "헨리크 팔크",
+      "nationality": "덴마크",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 96,
+      "stats": {
+        "pace": 88,
+        "shooting": 83,
+        "passing": 97,
+        "dribbling": 96,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 99,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161133-cda9712e-f50e-4e07-86bb-ba8f056bf573-5bf8a9e4.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 134,
+      "title": "중원의 버팀목"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-007",
+      "name": "Rafael Moretti",
+      "nameKo": "라파엘 모레티",
+      "nationality": "아르헨티나",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "CAM",
+      "sourcePosition": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 97,
+      "stats": {
+        "pace": 99,
+        "shooting": 99,
+        "passing": 99,
+        "dribbling": 97,
+        "defending": 71,
+        "physical": 88,
+        "stamina": 99,
+        "leadership": 96
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161133-eb1ec8ed-7a76-41ea-92d1-e23963d2a86c-7ad2397c.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 136,
+      "title": "대륙을 잇는 패스"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-008",
+      "name": "Magnus Lindberg",
+      "nameKo": "마그누스 린드베리",
+      "nationality": "스웨덴",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 87,
+        "shooting": 63,
+        "passing": 93,
+        "dribbling": 79,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 90,
+        "leadership": 96
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161133-eb1ec8ed-7a76-41ea-92d1-e23963d2a86c-7ad2397c.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 132,
+      "title": "침착한 방벽"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-009",
+      "name": "Tomás Ferreira",
+      "nameKo": "토마스 페레이라",
+      "nationality": "포르투갈",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 93,
+        "shooting": 89,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 91,
+        "physical": 92,
+        "stamina": 92,
+        "leadership": 94
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161134-f9ee6458-554b-492a-aeb2-fe9c72adba44-681857f9.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 131,
+      "title": "연결의 기술"
+    },
+    {
+      "id": "ELEVOS-PIONEERS-010",
+      "name": "Alejandro Vidal",
+      "nameKo": "알레한드로 비달",
+      "nationality": "우루과이",
+      "collection": "pioneers",
+      "collectionName": "THE PIONEERS",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 98,
+        "shooting": 95,
+        "passing": 90,
+        "dribbling": 99,
+        "defending": 75,
+        "physical": 84,
+        "stamina": 87,
+        "leadership": 89
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-161134-f9ee6458-554b-492a-aeb2-fe9c72adba44-681857f9.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 130,
+      "title": "오른쪽의 희망"
+    },
+    {
+      "id": "ELEVOS-LEGEND-001",
+      "name": "Adrian Voss",
+      "nameKo": "아드리안 보스",
+      "nationality": "잉글랜드",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 90,
+        "shooting": 91,
+        "passing": 84,
+        "dribbling": 95,
+        "defending": 67,
+        "physical": 96,
+        "stamina": 91,
+        "leadership": 82
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 113,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-002",
+      "name": "Marcus Sterling",
+      "nameKo": "마커스 스털링",
+      "nationality": "프랑스",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 81,
+        "shooting": 65,
+        "passing": 89,
+        "dribbling": 76,
+        "defending": 95,
+        "physical": 98,
+        "stamina": 90,
+        "leadership": 96
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 114,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-LEGEND-003",
+      "name": "Victor Arden",
+      "nameKo": "빅토르 아르덴",
+      "nationality": "독일",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 90,
+        "shooting": 87,
+        "passing": 96,
+        "dribbling": 98,
+        "defending": 83,
+        "physical": 87,
+        "stamina": 87,
+        "leadership": 84
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 115,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-004",
+      "name": "Luca Bellini",
+      "nameKo": "루카 벨리니",
+      "nationality": "이탈리아",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 92,
+        "shooting": 92,
+        "passing": 89,
+        "dribbling": 99,
+        "defending": 66,
+        "physical": 84,
+        "stamina": 89,
+        "leadership": 94
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 116,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-LEGEND-005",
+      "name": "Gabriel Laurent",
+      "nameKo": "가브리엘 로랑",
+      "nationality": "스페인",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 92,
+      "stats": {
+        "diving": 97,
+        "handling": 94,
+        "kicking": 86,
+        "reflexes": 88,
+        "positioning": 95,
+        "stamina": 84,
+        "leadership": 97
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 117,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-006",
+      "name": "Elias Holm",
+      "nameKo": "엘리아스 홀름",
+      "nationality": "포르투갈",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 99,
+        "shooting": 70,
+        "passing": 91,
+        "dribbling": 94,
+        "defending": 92,
+        "physical": 89,
+        "stamina": 99,
+        "leadership": 92
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 118,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-007",
+      "name": "Rafael Duarte",
+      "nameKo": "라파엘 두아르테",
+      "nationality": "네덜란드",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 87,
+        "shooting": 79,
+        "passing": 90,
+        "dribbling": 89,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 90,
+        "leadership": 84
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 119,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-LEGEND-008",
+      "name": "Nicolas Navarro",
+      "nameKo": "니콜라 나바로",
+      "nationality": "스페인",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 93,
+        "shooting": 94,
+        "passing": 89,
+        "dribbling": 99,
+        "defending": 68,
+        "physical": 87,
+        "stamina": 90,
+        "leadership": 85
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 120,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-LEGEND-009",
+      "name": "Leon Fischer",
+      "nameKo": "레온 피셔",
+      "nationality": "잉글랜드",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 91,
+        "shooting": 97,
+        "passing": 86,
+        "dribbling": 94,
+        "defending": 69,
+        "physical": 93,
+        "stamina": 93,
+        "leadership": 93
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-01.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 121,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-010",
+      "name": "Felix Keller",
+      "nameKo": "펠릭스 켈러",
+      "nationality": "프랑스",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 87,
+        "shooting": 62,
+        "passing": 90,
+        "dribbling": 74,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 88,
+        "leadership": 99
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 122,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-LEGEND-011",
+      "name": "Mateo Navarro",
+      "nameKo": "마테오 나바로",
+      "nationality": "스페인",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 93,
+        "shooting": 87,
+        "passing": 99,
+        "dribbling": 96,
+        "defending": 89,
+        "physical": 92,
+        "stamina": 92,
+        "leadership": 95
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 123,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-012",
+      "name": "Emil Weiss",
+      "nameKo": "에밀 바이스",
+      "nationality": "이탈리아",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 88,
+        "shooting": 92,
+        "passing": 89,
+        "dribbling": 99,
+        "defending": 69,
+        "physical": 82,
+        "stamina": 91,
+        "leadership": 82
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 113,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-LEGEND-013",
+      "name": "Marco Bianchi",
+      "nameKo": "마르코 비앙키",
+      "nationality": "스페인",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 91,
+      "stats": {
+        "diving": 97,
+        "handling": 95,
+        "kicking": 83,
+        "reflexes": 84,
+        "positioning": 96,
+        "stamina": 88,
+        "leadership": 90
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 114,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-014",
+      "name": "Alex Mertens",
+      "nameKo": "알렉스 메르텐스",
+      "nationality": "포르투갈",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 99,
+        "shooting": 73,
+        "passing": 92,
+        "dribbling": 95,
+        "defending": 89,
+        "physical": 91,
+        "stamina": 91,
+        "leadership": 84
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 115,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-015",
+      "name": "Daniel Rossi",
+      "nameKo": "다니엘 로시",
+      "nationality": "네덜란드",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 87,
+        "shooting": 77,
+        "passing": 90,
+        "dribbling": 87,
+        "defending": 97,
+        "physical": 99,
+        "stamina": 94,
+        "leadership": 81
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 116,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-LEGEND-016",
+      "name": "Tomas Silva",
+      "nameKo": "토마스 실바",
+      "nationality": "벨기에",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 93,
+        "shooting": 97,
+        "passing": 87,
+        "dribbling": 96,
+        "defending": 65,
+        "physical": 81,
+        "stamina": 88,
+        "leadership": 87
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 117,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-LEGEND-017",
+      "name": "Oscar Berger",
+      "nameKo": "오스카르 베르거",
+      "nationality": "잉글랜드",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 93,
+        "shooting": 96,
+        "passing": 81,
+        "dribbling": 96,
+        "defending": 63,
+        "physical": 93,
+        "stamina": 86,
+        "leadership": 90
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 118,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-018",
+      "name": "Hugo Nielsen",
+      "nameKo": "위고 닐센",
+      "nationality": "프랑스",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 87,
+        "shooting": 61,
+        "passing": 85,
+        "dribbling": 76,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 91,
+        "leadership": 99
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-02.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 119,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-LEGEND-019",
+      "name": "Bruno Costa",
+      "nameKo": "브루노 코스타",
+      "nationality": "독일",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 89,
+        "shooting": 89,
+        "passing": 97,
+        "dribbling": 99,
+        "defending": 84,
+        "physical": 89,
+        "stamina": 89,
+        "leadership": 83
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 120,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-020",
+      "name": "Jonas Hansen",
+      "nameKo": "요나스 한센",
+      "nationality": "이탈리아",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 92,
+        "shooting": 96,
+        "passing": 89,
+        "dribbling": 99,
+        "defending": 71,
+        "physical": 82,
+        "stamina": 94,
+        "leadership": 92
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 121,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-LEGEND-021",
+      "name": "Andre Moreau",
+      "nameKo": "안드레 모로",
+      "nationality": "스페인",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 94,
+      "stats": {
+        "diving": 98,
+        "handling": 92,
+        "kicking": 86,
+        "reflexes": 93,
+        "positioning": 98,
+        "stamina": 88,
+        "leadership": 99
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 122,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-022",
+      "name": "Sebastian Varela",
+      "nameKo": "세바스티안 바렐라",
+      "nationality": "포르투갈",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 99,
+        "shooting": 78,
+        "passing": 97,
+        "dribbling": 94,
+        "defending": 93,
+        "physical": 91,
+        "stamina": 96,
+        "leadership": 89
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 123,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-LEGEND-023",
+      "name": "Pablo Correa",
+      "nameKo": "파블로 코레아",
+      "nationality": "네덜란드",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 81,
+        "shooting": 78,
+        "passing": 85,
+        "dribbling": 91,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 90,
+        "leadership": 80
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 113,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-LEGEND-024",
+      "name": "Martin Schmidt",
+      "nameKo": "마르틴 슈미트",
+      "nationality": "벨기에",
+      "collection": "legend",
+      "collectionName": "LEGEND ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 86,
+        "shooting": 96,
+        "passing": 87,
+        "dribbling": 99,
+        "defending": 69,
+        "physical": 84,
+        "stamina": 92,
+        "leadership": 84
+      },
+      "face": {
+        "url": "/public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "path": "public/assets/players/legend-elite/LEGEND-ELITE-03.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 2
+      },
+      "sourceOvr": 114,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-RED-001",
+      "name": "Lorenzo Conti",
+      "nameKo": "로렌초 콘티",
+      "nationality": "잉글랜드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 91,
+        "shooting": 92,
+        "passing": 78,
+        "dribbling": 91,
+        "defending": 63,
+        "physical": 94,
+        "stamina": 94,
+        "leadership": 80
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 110,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-RED-002",
+      "name": "David Mercer",
+      "nameKo": "데이비드 머서",
+      "nationality": "프랑스",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 79,
+        "shooting": 58,
+        "passing": 85,
+        "dribbling": 74,
+        "defending": 96,
+        "physical": 97,
+        "stamina": 95,
+        "leadership": 88
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 111,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-RED-003",
+      "name": "Matthias Wolf",
+      "nameKo": "마티아스 볼프",
+      "nationality": "독일",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 88,
+        "shooting": 88,
+        "passing": 94,
+        "dribbling": 93,
+        "defending": 81,
+        "physical": 89,
+        "stamina": 95,
+        "leadership": 93
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 112,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-RED-004",
+      "name": "Alessio Romano",
+      "nameKo": "알레시오 로마노",
+      "nationality": "이탈리아",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 89,
+        "shooting": 92,
+        "passing": 90,
+        "dribbling": 98,
+        "defending": 68,
+        "physical": 84,
+        "stamina": 94,
+        "leadership": 91
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 113,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-RED-005",
+      "name": "Thierry Beaumont",
+      "nameKo": "티에리 보몽",
+      "nationality": "스페인",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 91,
+      "stats": {
+        "diving": 98,
+        "handling": 92,
+        "kicking": 85,
+        "reflexes": 82,
+        "positioning": 99,
+        "stamina": 75,
+        "leadership": 94
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 114,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-RED-006",
+      "name": "Sven Dahl",
+      "nameKo": "스벤 달",
+      "nationality": "포르투갈",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 99,
+        "shooting": 73,
+        "passing": 90,
+        "dribbling": 89,
+        "defending": 93,
+        "physical": 86,
+        "stamina": 97,
+        "leadership": 86
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 115,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-RED-007",
+      "name": "Diego Salazar",
+      "nameKo": "디에고 살라사르",
+      "nationality": "네덜란드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 84,
+        "shooting": 78,
+        "passing": 92,
+        "dribbling": 87,
+        "defending": 99,
+        "physical": 94,
+        "stamina": 97,
+        "leadership": 89
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 116,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-RED-008",
+      "name": "Julien Marchand",
+      "nameKo": "쥘리앵 마르샹",
+      "nationality": "벨기에",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 87,
+        "shooting": 95,
+        "passing": 92,
+        "dribbling": 99,
+        "defending": 71,
+        "physical": 87,
+        "stamina": 85,
+        "leadership": 88
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 117,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-RED-009",
+      "name": "Samuel Grant",
+      "nameKo": "새뮤얼 그랜트",
+      "nationality": "잉글랜드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 96,
+        "shooting": 94,
+        "passing": 86,
+        "dribbling": 91,
+        "defending": 68,
+        "physical": 91,
+        "stamina": 90,
+        "leadership": 83
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-01.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 118,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-RED-010",
+      "name": "Lukas Hartmann",
+      "nameKo": "루카스 하르트만",
+      "nationality": "프랑스",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 80,
+        "shooting": 60,
+        "passing": 85,
+        "dribbling": 76,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 84,
+        "leadership": 93
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 119,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-RED-011",
+      "name": "Ruben Alvarez",
+      "nameKo": "루벤 알바레스",
+      "nationality": "독일",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 90,
+        "shooting": 89,
+        "passing": 97,
+        "dribbling": 95,
+        "defending": 90,
+        "physical": 91,
+        "stamina": 99,
+        "leadership": 90
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 120,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-RED-012",
+      "name": "Emil Falk",
+      "nameKo": "에밀 팔크",
+      "nationality": "이탈리아",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 88,
+        "shooting": 90,
+        "passing": 85,
+        "dribbling": 99,
+        "defending": 67,
+        "physical": 83,
+        "stamina": 90,
+        "leadership": 80
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 110,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-RED-013",
+      "name": "Stefan Meier",
+      "nameKo": "슈테판 마이어",
+      "nationality": "스페인",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 90,
+      "stats": {
+        "diving": 95,
+        "handling": 94,
+        "kicking": 82,
+        "reflexes": 85,
+        "positioning": 93,
+        "stamina": 85,
+        "leadership": 83
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 111,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-RED-014",
+      "name": "Rafael Neves",
+      "nameKo": "라파엘 네베스",
+      "nationality": "포르투갈",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 99,
+        "shooting": 73,
+        "passing": 92,
+        "dribbling": 89,
+        "defending": 85,
+        "physical": 90,
+        "stamina": 97,
+        "leadership": 79
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 112,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-RED-015",
+      "name": "Nicolas Perrin",
+      "nameKo": "니콜라 페랭",
+      "nationality": "네덜란드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 87,
+        "shooting": 75,
+        "passing": 87,
+        "dribbling": 89,
+        "defending": 99,
+        "physical": 94,
+        "stamina": 95,
+        "leadership": 82
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 113,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-RED-016",
+      "name": "Leon Brooks",
+      "nameKo": "레온 브룩스",
+      "nationality": "벨기에",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 83,
+        "shooting": 97,
+        "passing": 92,
+        "dribbling": 99,
+        "defending": 67,
+        "physical": 85,
+        "stamina": 87,
+        "leadership": 94
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 114,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-RED-017",
+      "name": "Tomas Herrera",
+      "nameKo": "토마스 에레라",
+      "nationality": "잉글랜드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 91,
+        "shooting": 94,
+        "passing": 85,
+        "dribbling": 93,
+        "defending": 62,
+        "physical": 90,
+        "stamina": 84,
+        "leadership": 80
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 115,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-RED-018",
+      "name": "Elias Berg",
+      "nameKo": "엘리아스 베르그",
+      "nationality": "프랑스",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 82,
+        "shooting": 66,
+        "passing": 89,
+        "dribbling": 72,
+        "defending": 99,
+        "physical": 96,
+        "stamina": 86,
+        "leadership": 95
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-02.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 116,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-RED-019",
+      "name": "Marco Ricci",
+      "nameKo": "마르코 리치",
+      "nationality": "독일",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 90,
+        "shooting": 86,
+        "passing": 96,
+        "dribbling": 98,
+        "defending": 83,
+        "physical": 89,
+        "stamina": 92,
+        "leadership": 89
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 117,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-RED-020",
+      "name": "Hugo Lambert",
+      "nameKo": "위고 랑베르",
+      "nationality": "이탈리아",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 89,
+        "shooting": 92,
+        "passing": 93,
+        "dribbling": 99,
+        "defending": 67,
+        "physical": 87,
+        "stamina": 89,
+        "leadership": 82
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 118,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-RED-021",
+      "name": "Andre Carvalho",
+      "nameKo": "안드레 카르발류",
+      "nationality": "스페인",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 93,
+      "stats": {
+        "diving": 94,
+        "handling": 92,
+        "kicking": 85,
+        "reflexes": 93,
+        "positioning": 99,
+        "stamina": 85,
+        "leadership": 85
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 119,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-RED-022",
+      "name": "Felix Braun",
+      "nameKo": "펠릭스 브라운",
+      "nationality": "포르투갈",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 99,
+        "shooting": 75,
+        "passing": 94,
+        "dribbling": 92,
+        "defending": 93,
+        "physical": 92,
+        "stamina": 89,
+        "leadership": 95
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 120,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-RED-023",
+      "name": "Pablo Serrano",
+      "nameKo": "파블로 세라노",
+      "nationality": "네덜란드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 84,
+        "shooting": 78,
+        "passing": 84,
+        "dribbling": 86,
+        "defending": 98,
+        "physical": 98,
+        "stamina": 91,
+        "leadership": 86
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 110,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-RED-024",
+      "name": "Martin Weber",
+      "nameKo": "마르틴 베버",
+      "nationality": "벨기에",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 85,
+        "shooting": 94,
+        "passing": 89,
+        "dribbling": 98,
+        "defending": 65,
+        "physical": 82,
+        "stamina": 93,
+        "leadership": 92
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 111,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-RED-025",
+      "name": "Dario Mancini",
+      "nameKo": "다리오 만치니",
+      "nationality": "잉글랜드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 93,
+        "shooting": 90,
+        "passing": 78,
+        "dribbling": 92,
+        "defending": 63,
+        "physical": 95,
+        "stamina": 84,
+        "leadership": 81
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 112,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-RED-026",
+      "name": "Oscar Lind",
+      "nameKo": "오스카르 린드",
+      "nationality": "프랑스",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 81,
+        "shooting": 62,
+        "passing": 88,
+        "dribbling": 72,
+        "defending": 96,
+        "physical": 98,
+        "stamina": 92,
+        "leadership": 99
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 113,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-RED-027",
+      "name": "Victor Santos",
+      "nameKo": "빅토르 산투스",
+      "nationality": "독일",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 89,
+        "shooting": 85,
+        "passing": 93,
+        "dribbling": 98,
+        "defending": 86,
+        "physical": 88,
+        "stamina": 92,
+        "leadership": 91
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-03.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 114,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-RED-028",
+      "name": "Gabriel Rocha",
+      "nameKo": "가브리엘 로샤",
+      "nationality": "이탈리아",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 87,
+        "shooting": 92,
+        "passing": 92,
+        "dribbling": 99,
+        "defending": 68,
+        "physical": 83,
+        "stamina": 92,
+        "leadership": 84
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 115,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-RED-029",
+      "name": "Adrian Cole",
+      "nameKo": "아드리안 콜",
+      "nationality": "스페인",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 92,
+      "stats": {
+        "diving": 95,
+        "handling": 91,
+        "kicking": 85,
+        "reflexes": 90,
+        "positioning": 98,
+        "stamina": 76,
+        "leadership": 90
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 116,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-RED-030",
+      "name": "Nils Eriksen",
+      "nameKo": "닐스 에릭센",
+      "nationality": "포르투갈",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 99,
+        "shooting": 76,
+        "passing": 95,
+        "dribbling": 93,
+        "defending": 87,
+        "physical": 91,
+        "stamina": 97,
+        "leadership": 88
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 117,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-RED-031",
+      "name": "Mateo Cruz",
+      "nameKo": "마테오 크루스",
+      "nationality": "네덜란드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 84,
+        "shooting": 78,
+        "passing": 91,
+        "dribbling": 88,
+        "defending": 98,
+        "physical": 97,
+        "stamina": 96,
+        "leadership": 89
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 118,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-RED-032",
+      "name": "Daniel Foster",
+      "nameKo": "다니엘 포스터",
+      "nationality": "벨기에",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 92,
+        "shooting": 95,
+        "passing": 92,
+        "dribbling": 99,
+        "defending": 69,
+        "physical": 83,
+        "stamina": 87,
+        "leadership": 95
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 119,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-RED-033",
+      "name": "Leo Moretti",
+      "nameKo": "레오 모레티",
+      "nationality": "잉글랜드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 96,
+        "shooting": 93,
+        "passing": 84,
+        "dribbling": 94,
+        "defending": 66,
+        "physical": 97,
+        "stamina": 88,
+        "leadership": 93
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 120,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-RED-034",
+      "name": "Jonas Lund",
+      "nameKo": "요나스 룬드",
+      "nationality": "프랑스",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 82,
+        "shooting": 61,
+        "passing": 86,
+        "dribbling": 75,
+        "defending": 95,
+        "physical": 96,
+        "stamina": 86,
+        "leadership": 98
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 110,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-RED-035",
+      "name": "Bruno Almeida",
+      "nameKo": "브루노 알메이다",
+      "nationality": "독일",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 89,
+        "shooting": 85,
+        "passing": 95,
+        "dribbling": 94,
+        "defending": 83,
+        "physical": 84,
+        "stamina": 92,
+        "leadership": 84
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 111,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-RED-036",
+      "name": "Cesar Molina",
+      "nameKo": "세사르 몰리나",
+      "nationality": "이탈리아",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 86,
+        "shooting": 94,
+        "passing": 87,
+        "dribbling": 98,
+        "defending": 63,
+        "physical": 83,
+        "stamina": 90,
+        "leadership": 81
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-04.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 112,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-RED-037",
+      "name": "Anton Kruger",
+      "nameKo": "안톤 크뤼거",
+      "nationality": "스페인",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 91,
+      "stats": {
+        "diving": 96,
+        "handling": 95,
+        "kicking": 84,
+        "reflexes": 84,
+        "positioning": 96,
+        "stamina": 80,
+        "leadership": 95
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 113,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-RED-038",
+      "name": "Milan Decker",
+      "nameKo": "밀란 데커",
+      "nationality": "포르투갈",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 99,
+        "shooting": 72,
+        "passing": 90,
+        "dribbling": 88,
+        "defending": 92,
+        "physical": 90,
+        "stamina": 90,
+        "leadership": 93
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 114,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-RED-039",
+      "name": "Noah Walsh",
+      "nameKo": "노아 월시",
+      "nationality": "네덜란드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 84,
+        "shooting": 80,
+        "passing": 85,
+        "dribbling": 90,
+        "defending": 99,
+        "physical": 97,
+        "stamina": 89,
+        "leadership": 91
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 115,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-RED-040",
+      "name": "Enzo Rinaldi",
+      "nameKo": "엔초 리날디",
+      "nationality": "벨기에",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 91,
+        "shooting": 92,
+        "passing": 90,
+        "dribbling": 99,
+        "defending": 66,
+        "physical": 85,
+        "stamina": 89,
+        "leadership": 88
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 0,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 116,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-RED-041",
+      "name": "Soren Nielsen",
+      "nameKo": "쇠렌 닐센",
+      "nationality": "잉글랜드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 91,
+        "shooting": 96,
+        "passing": 85,
+        "dribbling": 91,
+        "defending": 67,
+        "physical": 94,
+        "stamina": 86,
+        "leadership": 92
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 50,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 117,
+      "title": "문전의 지배자"
+    },
+    {
+      "id": "ELEVOS-RED-042",
+      "name": "Julian Hart",
+      "nameKo": "율리안 하트",
+      "nationality": "프랑스",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 80,
+        "shooting": 61,
+        "passing": 86,
+        "dribbling": 73,
+        "defending": 99,
+        "physical": 98,
+        "stamina": 97,
+        "leadership": 90
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 100,
+        "y": 50,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 118,
+      "title": "철벽의 지휘관"
+    },
+    {
+      "id": "ELEVOS-RED-043",
+      "name": "Theo Bernard",
+      "nameKo": "테오 베르나르",
+      "nationality": "독일",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 93,
+        "shooting": 89,
+        "passing": 93,
+        "dribbling": 99,
+        "defending": 89,
+        "physical": 93,
+        "stamina": 94,
+        "leadership": 95
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 119,
+      "title": "중원의 설계자"
+    },
+    {
+      "id": "ELEVOS-RED-044",
+      "name": "Rafael Pinto",
+      "nameKo": "라파엘 핀투",
+      "nationality": "이탈리아",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 90,
+        "shooting": 96,
+        "passing": 94,
+        "dribbling": 99,
+        "defending": 68,
+        "physical": 85,
+        "stamina": 90,
+        "leadership": 86
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 50,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 120,
+      "title": "측면의 마술사"
+    },
+    {
+      "id": "ELEVOS-RED-045",
+      "name": "Louis Girard",
+      "nameKo": "루이 지라르",
+      "nationality": "스페인",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 90,
+      "stats": {
+        "diving": 91,
+        "handling": 88,
+        "kicking": 82,
+        "reflexes": 90,
+        "positioning": 97,
+        "stamina": 78,
+        "leadership": 95
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-05.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 3,
+        "rows": 3
+      },
+      "sourceOvr": 110,
+      "title": "최후의 수호자"
+    },
+    {
+      "id": "ELEVOS-RED-046",
+      "name": "Erik Svensson",
+      "nameKo": "에리크 스벤손",
+      "nationality": "포르투갈",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 90,
+      "stats": {
+        "pace": 99,
+        "shooting": 68,
+        "passing": 88,
+        "dribbling": 89,
+        "defending": 91,
+        "physical": 86,
+        "stamina": 96,
+        "leadership": 79
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-06.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-06.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 3,
+        "rows": 1
+      },
+      "sourceOvr": 111,
+      "title": "측면의 개척자"
+    },
+    {
+      "id": "ELEVOS-RED-047",
+      "name": "Pablo Reyes",
+      "nameKo": "파블로 레예스",
+      "nationality": "네덜란드",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 85,
+        "shooting": 75,
+        "passing": 85,
+        "dribbling": 91,
+        "defending": 99,
+        "physical": 97,
+        "stamina": 96,
+        "leadership": 89
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-06.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-06.webp",
+        "x": 50,
+        "y": 0,
+        "cols": 3,
+        "rows": 1
+      },
+      "sourceOvr": 112,
+      "title": "중원의 방패"
+    },
+    {
+      "id": "ELEVOS-RED-048",
+      "name": "Sebastian Klein",
+      "nameKo": "세바스티안 클라인",
+      "nationality": "벨기에",
+      "collection": "red",
+      "collectionName": "RED ELITE",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 91,
+      "stats": {
+        "pace": 95,
+        "shooting": 91,
+        "passing": 87,
+        "dribbling": 94,
+        "defending": 67,
+        "physical": 84,
+        "stamina": 84,
+        "leadership": 88
+      },
+      "face": {
+        "url": "/public/assets/players/red-elite/RED-ELITE-06.webp",
+        "path": "public/assets/players/red-elite/RED-ELITE-06.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 3,
+        "rows": 1
+      },
+      "sourceOvr": 113,
+      "title": "오른쪽의 폭풍"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-001",
+      "name": "Erich Bauer",
+      "nameKo": "에리히 바우어",
+      "nationality": "동독",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 84,
+        "shooting": 56,
+        "passing": 88,
+        "dribbling": 76,
+        "defending": 98,
+        "physical": 98,
+        "stamina": 92,
+        "leadership": 95
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105941-1-bee419a3.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 125,
+      "title": "베를린의 장벽"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-002",
+      "name": "Milan Drakovic",
+      "nameKo": "밀란 드라코비치",
+      "nationality": "유고슬라비아",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "LB",
+      "sourcePosition": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 99,
+        "shooting": 67,
+        "passing": 93,
+        "dribbling": 95,
+        "defending": 90,
+        "physical": 90,
+        "stamina": 99,
+        "leadership": 85
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105941-1-bee419a3.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 124,
+      "title": "발칸의 방패"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-003",
+      "name": "Jan Bohumil Novak",
+      "nameKo": "얀 보후밀 노박",
+      "nationality": "체코슬로바키아",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 84,
+        "shooting": 59,
+        "passing": 88,
+        "dribbling": 71,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 91,
+        "leadership": 94
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105941-1-bee419a3.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 127,
+      "title": "프라하의 탑"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-004",
+      "name": "Ali bin Nasser",
+      "nameKo": "알리 빈 나세르",
+      "nationality": "북예멘",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "RM",
+      "sourcePosition": "RM",
+      "secondaryPositions": [
+        "RW"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 88,
+        "shooting": 91,
+        "passing": 96,
+        "dribbling": 99,
+        "defending": 74,
+        "physical": 89,
+        "stamina": 99,
+        "leadership": 92
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105941-1-bee419a3.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 123,
+      "title": "사막의 바람"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-005",
+      "name": "Hans Jürgen Wolf",
+      "nameKo": "한스 위르겐 볼프",
+      "nationality": "동독",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CAM",
+      "sourcePosition": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 93,
+        "shooting": 95,
+        "passing": 99,
+        "dribbling": 93,
+        "defending": 67,
+        "physical": 86,
+        "stamina": 98,
+        "leadership": 86
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105941-2-9c46836c.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 128,
+      "title": "동쪽의 마에스트로"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-006",
+      "name": "Nikola Petrovic",
+      "nameKo": "니콜라 페트로비치",
+      "nationality": "유고슬라비아",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 90,
+        "shooting": 91,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 85,
+        "physical": 91,
+        "stamina": 93,
+        "leadership": 98
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105941-2-9c46836c.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 130,
+      "title": "마지막 예술가"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-007",
+      "name": "Josef Karel Havel",
+      "nameKo": "요제프 카렐 하벨",
+      "nationality": "체코슬로바키아",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CAM",
+      "sourcePosition": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 95,
+        "shooting": 99,
+        "passing": 99,
+        "dribbling": 87,
+        "defending": 66,
+        "physical": 79,
+        "stamina": 95,
+        "leadership": 91
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105941-2-9c46836c.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 127,
+      "title": "프라하의 마술사"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-008",
+      "name": "Karim Al Mansur",
+      "nameKo": "카림 알 만수르",
+      "nationality": "남예멘",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "LB",
+      "sourcePosition": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 99,
+        "shooting": 71,
+        "passing": 96,
+        "dribbling": 93,
+        "defending": 88,
+        "physical": 91,
+        "stamina": 88,
+        "leadership": 93
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105941-2-9c46836c.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 123,
+      "title": "항구의 수호자"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-009",
+      "name": "Lev Ivan Rodin",
+      "nameKo": "레프 이반 로딘",
+      "nationality": "소련",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 95,
+      "stats": {
+        "diving": 99,
+        "handling": 96,
+        "kicking": 87,
+        "reflexes": 96,
+        "positioning": 94,
+        "stamina": 81,
+        "leadership": 94
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105942-3-206c15b5.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 130,
+      "title": "검은 요새"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-010",
+      "name": "Otto Kraus",
+      "nameKo": "오토 크라우스",
+      "nationality": "서독",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 93,
+      "stats": {
+        "diving": 94,
+        "handling": 94,
+        "kicking": 91,
+        "reflexes": 91,
+        "positioning": 96,
+        "stamina": 81,
+        "leadership": 91
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105942-3-206c15b5.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 127,
+      "title": "철벽의 수문장"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-011",
+      "name": "Jean-Pierre Mbara",
+      "nameKo": "장 피에르 음바라",
+      "nationality": "자이르",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "RW",
+      "sourcePosition": "RW",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 93,
+        "shooting": 97,
+        "passing": 93,
+        "dribbling": 99,
+        "defending": 62,
+        "physical": 85,
+        "stamina": 91,
+        "leadership": 88
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105942-3-206c15b5.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 129,
+      "title": "킨샤사의 표범"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-012",
+      "name": "Salim bin Hadi",
+      "nameKo": "살림 빈 하디",
+      "nationality": "남예멘",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 94,
+        "shooting": 91,
+        "passing": 79,
+        "dribbling": 98,
+        "defending": 58,
+        "physical": 97,
+        "stamina": 88,
+        "leadership": 92
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105942-3-206c15b5.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 124,
+      "title": "아덴의 사자"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-013",
+      "name": "Dragan Markovic",
+      "nameKo": "드라간 마르코비치",
+      "nationality": "유고슬라비아",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "LW",
+      "sourcePosition": "LW",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 90,
+        "shooting": 98,
+        "passing": 98,
+        "dribbling": 99,
+        "defending": 64,
+        "physical": 89,
+        "stamina": 87,
+        "leadership": 94
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105943-4-07ca4efd.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 129,
+      "title": "발칸의 황금발"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-014",
+      "name": "Milos Vaclav",
+      "nameKo": "밀로시 바츨라프",
+      "nationality": "체코슬로바키아",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 85,
+        "shooting": 78,
+        "passing": 91,
+        "dribbling": 89,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 92,
+        "leadership": 96
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105943-4-07ca4efd.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 126,
+      "title": "보헤미아의 심장"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-015",
+      "name": "Nabil Al Rashid",
+      "nameKo": "나빌 알 라시드",
+      "nationality": "북예멘",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 92,
+      "stats": {
+        "pace": 99,
+        "shooting": 68,
+        "passing": 94,
+        "dribbling": 91,
+        "defending": 92,
+        "physical": 90,
+        "stamina": 90,
+        "leadership": 95
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105943-4-07ca4efd.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 123,
+      "title": "사막의 질주"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-016",
+      "name": "Yuri Alexeyev",
+      "nameKo": "유리 알렉세예프",
+      "nationality": "소련",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "GK",
+      "sourcePosition": "GK",
+      "secondaryPositions": [],
+      "role": "GK",
+      "overall": 93,
+      "stats": {
+        "diving": 98,
+        "handling": 99,
+        "kicking": 92,
+        "reflexes": 83,
+        "positioning": 97,
+        "stamina": 79,
+        "leadership": 84
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105943-4-07ca4efd.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 126,
+      "title": "얼어붙은 장갑"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-017",
+      "name": "Marcel Kabanga",
+      "nameKo": "마르셀 카방가",
+      "nationality": "자이르",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "ST",
+      "sourcePosition": "CF",
+      "secondaryPositions": [
+        "CF",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 98,
+        "shooting": 95,
+        "passing": 89,
+        "dribbling": 99,
+        "defending": 59,
+        "physical": 96,
+        "stamina": 88,
+        "leadership": 98
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105943-5-b5d62284.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 130,
+      "title": "검은 태양"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-018",
+      "name": "Dieter Heinz",
+      "nameKo": "디터 하인츠",
+      "nationality": "서독",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "RB",
+      "sourcePosition": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 99,
+        "shooting": 68,
+        "passing": 95,
+        "dribbling": 93,
+        "defending": 92,
+        "physical": 93,
+        "stamina": 94,
+        "leadership": 88
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105943-5-b5d62284.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 125,
+      "title": "백색 기관차"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-019",
+      "name": "Viktor Sergeyev",
+      "nameKo": "빅토르 세르게예프",
+      "nationality": "소련",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CDM",
+      "sourcePosition": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 83,
+        "shooting": 78,
+        "passing": 93,
+        "dribbling": 95,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 96,
+        "leadership": 84
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105943-5-b5d62284.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 128,
+      "title": "붉은 엔진"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-020",
+      "name": "Oleg Mironov",
+      "nameKo": "올레그 미로노프",
+      "nationality": "소련",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 96,
+        "shooting": 97,
+        "passing": 82,
+        "dribbling": 94,
+        "defending": 62,
+        "physical": 95,
+        "stamina": 99,
+        "leadership": 96
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105943-5-b5d62284.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 129,
+      "title": "붉은 폭격기"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-021",
+      "name": "Franz von Werner",
+      "nameKo": "프란츠 폰 베르너",
+      "nationality": "서독",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 95,
+      "stats": {
+        "pace": 86,
+        "shooting": 62,
+        "passing": 95,
+        "dribbling": 79,
+        "defending": 99,
+        "physical": 99,
+        "stamina": 93,
+        "leadership": 99
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105944-6-f3c3d334.webp",
+        "x": 0,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 130,
+      "title": "최후의 지휘관"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-022",
+      "name": "Emmanuel Nkongo",
+      "nameKo": "에마뉘엘 은콩고",
+      "nationality": "자이르",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CM",
+      "sourcePosition": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 88,
+        "shooting": 85,
+        "passing": 99,
+        "dribbling": 99,
+        "defending": 88,
+        "physical": 93,
+        "stamina": 96,
+        "leadership": 93
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105944-6-f3c3d334.webp",
+        "x": 100,
+        "y": 0,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 128,
+      "title": "킨샤사의 지휘자"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-023",
+      "name": "Rudolf Steiner",
+      "nameKo": "루돌프 슈타이너",
+      "nationality": "서독",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "CB",
+      "sourcePosition": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "role": "OUTFIELD",
+      "overall": 93,
+      "stats": {
+        "pace": 86,
+        "shooting": 58,
+        "passing": 91,
+        "dribbling": 73,
+        "defending": 98,
+        "physical": 99,
+        "stamina": 91,
+        "leadership": 91
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105944-6-f3c3d334.webp",
+        "x": 0,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 127,
+      "title": "철의 신사"
+    },
+    {
+      "id": "ELEVOS-LOST-NATIONS-024",
+      "name": "Joseph Mbele",
+      "nameKo": "조제프 음벨레",
+      "nationality": "자이르",
+      "collection": "lost-nations",
+      "collectionName": "LOST NATIONS",
+      "position": "ST",
+      "sourcePosition": "ST",
+      "secondaryPositions": [],
+      "role": "OUTFIELD",
+      "overall": 94,
+      "stats": {
+        "pace": 98,
+        "shooting": 91,
+        "passing": 87,
+        "dribbling": 99,
+        "defending": 61,
+        "physical": 99,
+        "stamina": 95,
+        "leadership": 94
+      },
+      "face": {
+        "url": "https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261125-105944-6-f3c3d334.webp",
+        "x": 100,
+        "y": 100,
+        "cols": 2,
+        "rows": 2
+      },
+      "sourceOvr": 129,
+      "title": "불굴의 사자"
+    }
+  ]
+}

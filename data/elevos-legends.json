@@ -81,7 +81,24 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 98,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 99,
+          "shooting": 99,
+          "passing": 89,
+          "dribbling": 99,
+          "defending": 73,
+          "physical": 98,
+          "stamina": 91,
+          "leadership": 87
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-002",
@@ -119,7 +136,26 @@
       "relatedPlayerIds": [
         "ELEVOS-BALLON-008",
         "ELEVOS-BALLON-006"
-      ]
+      ],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 98,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 99,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 75,
+          "physical": 90,
+          "stamina": 96,
+          "leadership": 98
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-003",
@@ -151,7 +187,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 97,
+          "shooting": 68,
+          "passing": 99,
+          "dribbling": 78,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 96,
+          "leadership": 95
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-004",
@@ -187,7 +242,27 @@
       ],
       "relatedPlayerIds": [
         "ELEVOS-BALLON-010"
-      ]
+      ],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 98,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 98,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 90,
+          "physical": 95,
+          "stamina": 99,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-005",
@@ -219,7 +294,27 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "ST",
+        "sourcePosition": "CF",
+        "secondaryPositions": [
+          "CF",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 96,
+          "shooting": 99,
+          "passing": 85,
+          "dribbling": 99,
+          "defending": 72,
+          "physical": 99,
+          "stamina": 92,
+          "leadership": 87
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-006",
@@ -257,7 +352,24 @@
       "relatedPlayerIds": [
         "ELEVOS-BALLON-002",
         "ELEVOS-BALLON-008"
-      ]
+      ],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 99,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 99,
+          "shooting": 99,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 74,
+          "physical": 99,
+          "stamina": 99,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-007",
@@ -289,7 +401,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "CAM",
+        "sourcePosition": "CAM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 97,
+          "shooting": 99,
+          "passing": 99,
+          "dribbling": 94,
+          "defending": 74,
+          "physical": 88,
+          "stamina": 95,
+          "leadership": 86
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-008",
@@ -327,7 +458,26 @@
       "relatedPlayerIds": [
         "ELEVOS-BALLON-002",
         "ELEVOS-BALLON-006"
-      ]
+      ],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 99,
+          "passing": 93,
+          "dribbling": 99,
+          "defending": 70,
+          "physical": 91,
+          "stamina": 97,
+          "leadership": 86
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-009",
@@ -359,7 +509,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 67,
+          "passing": 99,
+          "dribbling": 81,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 99,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-010",
@@ -395,7 +564,27 @@
       ],
       "relatedPlayerIds": [
         "ELEVOS-BALLON-004"
-      ]
+      ],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 95,
+          "shooting": 94,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 92,
+          "physical": 93,
+          "stamina": 99,
+          "leadership": 97
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-011",
@@ -427,7 +616,24 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 98,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 99,
+          "shooting": 99,
+          "passing": 90,
+          "dribbling": 98,
+          "defending": 73,
+          "physical": 99,
+          "stamina": 96,
+          "leadership": 87
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-012",
@@ -459,7 +665,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 98,
+          "shooting": 97,
+          "passing": 94,
+          "dribbling": 99,
+          "defending": 72,
+          "physical": 90,
+          "stamina": 97,
+          "leadership": 88
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-013",
@@ -491,7 +716,23 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 99,
+          "handling": 99,
+          "kicking": 90,
+          "reflexes": 96,
+          "positioning": 99,
+          "stamina": 87,
+          "leadership": 96
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-014",
@@ -523,7 +764,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 92,
+          "shooting": 81,
+          "passing": 98,
+          "dribbling": 91,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 96,
+          "leadership": 94
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-015",
@@ -555,7 +815,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "LB",
+        "sourcePosition": "LB",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 74,
+          "passing": 99,
+          "dribbling": 97,
+          "defending": 96,
+          "physical": 97,
+          "stamina": 95,
+          "leadership": 96
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-016",
@@ -587,7 +866,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 97,
+          "shooting": 96,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 75,
+          "physical": 86,
+          "stamina": 99,
+          "leadership": 91
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-017",
@@ -619,7 +917,23 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 99,
+          "handling": 99,
+          "kicking": 89,
+          "reflexes": 97,
+          "positioning": 99,
+          "stamina": 93,
+          "leadership": 93
+        }
+      }
     },
     {
       "id": "ELEVOS-BALLON-018",
@@ -651,7 +965,24 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 98,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 99,
+          "shooting": 99,
+          "passing": 87,
+          "dribbling": 99,
+          "defending": 68,
+          "physical": 99,
+          "stamina": 99,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-001",
@@ -681,7 +1012,24 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 99,
+          "shooting": 96,
+          "passing": 90,
+          "dribbling": 99,
+          "defending": 66,
+          "physical": 98,
+          "stamina": 95,
+          "leadership": 93
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-002",
@@ -711,7 +1059,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 97,
+          "shooting": 96,
+          "passing": 93,
+          "dribbling": 98,
+          "defending": 72,
+          "physical": 89,
+          "stamina": 99,
+          "leadership": 95
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-003",
@@ -741,7 +1108,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 68,
+          "passing": 93,
+          "dribbling": 77,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 96,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-004",
@@ -771,7 +1157,27 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 94,
+          "shooting": 87,
+          "passing": 98,
+          "dribbling": 99,
+          "defending": 85,
+          "physical": 90,
+          "stamina": 93,
+          "leadership": 83
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-005",
@@ -801,7 +1207,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "CAM",
+        "sourcePosition": "CAM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 94,
+          "shooting": 99,
+          "passing": 99,
+          "dribbling": 96,
+          "defending": 76,
+          "physical": 88,
+          "stamina": 89,
+          "leadership": 89
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-006",
@@ -831,7 +1256,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 95,
+          "shooting": 99,
+          "passing": 92,
+          "dribbling": 99,
+          "defending": 74,
+          "physical": 84,
+          "stamina": 99,
+          "leadership": 98
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-007",
@@ -861,7 +1305,27 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "ST",
+        "sourcePosition": "CF",
+        "secondaryPositions": [
+          "CF",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 95,
+          "shooting": 98,
+          "passing": 86,
+          "dribbling": 93,
+          "defending": 68,
+          "physical": 94,
+          "stamina": 99,
+          "leadership": 88
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-008",
@@ -891,7 +1355,24 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 99,
+          "shooting": 95,
+          "passing": 87,
+          "dribbling": 99,
+          "defending": 72,
+          "physical": 99,
+          "stamina": 88,
+          "leadership": 95
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-009",
@@ -921,7 +1402,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 88,
+          "shooting": 64,
+          "passing": 89,
+          "dribbling": 78,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 93,
+          "leadership": 92
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-010",
@@ -951,7 +1451,23 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 99,
+          "handling": 99,
+          "kicking": 92,
+          "reflexes": 88,
+          "positioning": 99,
+          "stamina": 82,
+          "leadership": 97
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-011",
@@ -981,7 +1497,27 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 93,
+          "shooting": 89,
+          "passing": 95,
+          "dribbling": 99,
+          "defending": 85,
+          "physical": 89,
+          "stamina": 92,
+          "leadership": 95
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-012",
@@ -1011,7 +1547,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 91,
+          "shooting": 99,
+          "passing": 94,
+          "dribbling": 99,
+          "defending": 73,
+          "physical": 84,
+          "stamina": 97,
+          "leadership": 88
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-013",
@@ -1041,7 +1596,24 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 99,
+          "shooting": 94,
+          "passing": 87,
+          "dribbling": 99,
+          "defending": 71,
+          "physical": 95,
+          "stamina": 95,
+          "leadership": 88
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-014",
@@ -1071,7 +1643,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 89,
+          "shooting": 82,
+          "passing": 92,
+          "dribbling": 91,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 99,
+          "leadership": 88
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-015",
@@ -1101,7 +1692,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 86,
+          "shooting": 64,
+          "passing": 91,
+          "dribbling": 74,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 88,
+          "leadership": 88
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-016",
@@ -1131,7 +1741,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CAM",
+        "sourcePosition": "CAM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 91,
+          "shooting": 99,
+          "passing": 99,
+          "dribbling": 88,
+          "defending": 67,
+          "physical": 84,
+          "stamina": 90,
+          "leadership": 85
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-017",
@@ -1161,7 +1790,23 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 96,
+          "handling": 93,
+          "kicking": 89,
+          "reflexes": 93,
+          "positioning": 99,
+          "stamina": 82,
+          "leadership": 87
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-018",
@@ -1191,7 +1836,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 97,
+          "shooting": 99,
+          "passing": 93,
+          "dribbling": 99,
+          "defending": 75,
+          "physical": 85,
+          "stamina": 93,
+          "leadership": 96
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-019",
@@ -1221,7 +1885,27 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "ST",
+        "sourcePosition": "CF",
+        "secondaryPositions": [
+          "CF",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 94,
+          "shooting": 99,
+          "passing": 88,
+          "dribbling": 94,
+          "defending": 65,
+          "physical": 96,
+          "stamina": 93,
+          "leadership": 92
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-020",
@@ -1251,7 +1935,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 76,
+          "passing": 92,
+          "dribbling": 91,
+          "defending": 96,
+          "physical": 88,
+          "stamina": 92,
+          "leadership": 87
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-021",
@@ -1281,7 +1984,27 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 91,
+          "shooting": 87,
+          "passing": 95,
+          "dribbling": 99,
+          "defending": 88,
+          "physical": 91,
+          "stamina": 99,
+          "leadership": 92
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-022",
@@ -1311,7 +2034,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 81,
+          "shooting": 64,
+          "passing": 89,
+          "dribbling": 76,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 89,
+          "leadership": 97
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-023",
@@ -1341,7 +2083,26 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "LB",
+        "sourcePosition": "LB",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 75,
+          "passing": 97,
+          "dribbling": 91,
+          "defending": 92,
+          "physical": 90,
+          "stamina": 93,
+          "leadership": 90
+        }
+      }
     },
     {
       "id": "ELEVOS-MOMENT-024",
@@ -1371,7 +2132,24 @@
         "cols": 3,
         "rows": 2
       },
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 94,
+          "shooting": 99,
+          "passing": 88,
+          "dribbling": 94,
+          "defending": 71,
+          "physical": 97,
+          "stamina": 99,
+          "leadership": 97
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-001",
@@ -1412,7 +2190,24 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 98,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 99,
+          "shooting": 99,
+          "passing": 87,
+          "dribbling": 99,
+          "defending": 74,
+          "physical": 99,
+          "stamina": 99,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-002",
@@ -1453,7 +2248,26 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 97,
+          "shooting": 68,
+          "passing": 99,
+          "dribbling": 77,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 99,
+          "leadership": 96
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-003",
@@ -1494,7 +2308,27 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "ST",
+        "sourcePosition": "CF",
+        "secondaryPositions": [
+          "CF",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 98,
+          "shooting": 99,
+          "passing": 86,
+          "dribbling": 99,
+          "defending": 72,
+          "physical": 99,
+          "stamina": 99,
+          "leadership": 90
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-004",
@@ -1535,7 +2369,23 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 97,
+          "handling": 98,
+          "kicking": 93,
+          "reflexes": 94,
+          "positioning": 99,
+          "stamina": 89,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-005",
@@ -1576,7 +2426,26 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 94,
+          "shooting": 99,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 75,
+          "physical": 89,
+          "stamina": 98,
+          "leadership": 97
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-006",
@@ -1617,7 +2486,26 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 96,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 88,
+          "shooting": 83,
+          "passing": 97,
+          "dribbling": 96,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 99,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-007",
@@ -1658,7 +2546,26 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 97,
+        "position": "CAM",
+        "sourcePosition": "CAM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 99,
+          "passing": 99,
+          "dribbling": 97,
+          "defending": 71,
+          "physical": 88,
+          "stamina": 99,
+          "leadership": 96
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-008",
@@ -1699,7 +2606,26 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 63,
+          "passing": 93,
+          "dribbling": 79,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 90,
+          "leadership": 96
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-009",
@@ -1740,7 +2666,27 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 93,
+          "shooting": 89,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 91,
+          "physical": 92,
+          "stamina": 92,
+          "leadership": 94
+        }
+      }
     },
     {
       "id": "ELEVOS-PIONEERS-010",
@@ -1781,7 +2727,26 @@
       ],
       "seasonPassive": "팀 결속력",
       "packRate": 0.005,
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 98,
+          "shooting": 95,
+          "passing": 90,
+          "dribbling": 99,
+          "defending": 75,
+          "physical": 84,
+          "stamina": 87,
+          "leadership": 89
+        }
+      }
     },
     {
       "id": "ELEVOS-LEGEND-001",
@@ -1820,6 +2785,23 @@
         "y": 0,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 90,
+          "shooting": 91,
+          "passing": 84,
+          "dribbling": 95,
+          "defending": 67,
+          "physical": 96,
+          "stamina": 91,
+          "leadership": 82
+        }
       }
     },
     {
@@ -1859,6 +2841,25 @@
         "y": 0,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 81,
+          "shooting": 65,
+          "passing": 89,
+          "dribbling": 76,
+          "defending": 95,
+          "physical": 98,
+          "stamina": 90,
+          "leadership": 96
+        }
       }
     },
     {
@@ -1898,6 +2899,26 @@
         "y": 0,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 90,
+          "shooting": 87,
+          "passing": 96,
+          "dribbling": 98,
+          "defending": 83,
+          "physical": 87,
+          "stamina": 87,
+          "leadership": 84
+        }
       }
     },
     {
@@ -1937,6 +2958,25 @@
         "y": 0,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 92,
+          "shooting": 92,
+          "passing": 89,
+          "dribbling": 99,
+          "defending": 66,
+          "physical": 84,
+          "stamina": 89,
+          "leadership": 94
+        }
       }
     },
     {
@@ -1976,6 +3016,22 @@
         "y": 20,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 97,
+          "handling": 94,
+          "kicking": 86,
+          "reflexes": 88,
+          "positioning": 95,
+          "stamina": 84,
+          "leadership": 97
+        }
       }
     },
     {
@@ -2015,6 +3071,25 @@
         "y": 20,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 70,
+          "passing": 91,
+          "dribbling": 94,
+          "defending": 92,
+          "physical": 89,
+          "stamina": 99,
+          "leadership": 92
+        }
       }
     },
     {
@@ -2054,6 +3129,25 @@
         "y": 20,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 79,
+          "passing": 90,
+          "dribbling": 89,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 90,
+          "leadership": 84
+        }
       }
     },
     {
@@ -2097,6 +3191,25 @@
         "y": 20,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 93,
+          "shooting": 94,
+          "passing": 89,
+          "dribbling": 99,
+          "defending": 68,
+          "physical": 87,
+          "stamina": 90,
+          "leadership": 85
+        }
       }
     },
     {
@@ -2136,6 +3249,23 @@
         "y": 40,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 91,
+          "shooting": 97,
+          "passing": 86,
+          "dribbling": 94,
+          "defending": 69,
+          "physical": 93,
+          "stamina": 93,
+          "leadership": 93
+        }
       }
     },
     {
@@ -2175,6 +3305,25 @@
         "y": 40,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 62,
+          "passing": 90,
+          "dribbling": 74,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 88,
+          "leadership": 99
+        }
       }
     },
     {
@@ -2218,6 +3367,26 @@
         "y": 40,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 93,
+          "shooting": 87,
+          "passing": 99,
+          "dribbling": 96,
+          "defending": 89,
+          "physical": 92,
+          "stamina": 92,
+          "leadership": 95
+        }
       }
     },
     {
@@ -2257,6 +3426,25 @@
         "y": 40,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 88,
+          "shooting": 92,
+          "passing": 89,
+          "dribbling": 99,
+          "defending": 69,
+          "physical": 82,
+          "stamina": 91,
+          "leadership": 82
+        }
       }
     },
     {
@@ -2296,6 +3484,22 @@
         "y": 60,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 97,
+          "handling": 95,
+          "kicking": 83,
+          "reflexes": 84,
+          "positioning": 96,
+          "stamina": 88,
+          "leadership": 90
+        }
       }
     },
     {
@@ -2335,6 +3539,25 @@
         "y": 60,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 73,
+          "passing": 92,
+          "dribbling": 95,
+          "defending": 89,
+          "physical": 91,
+          "stamina": 91,
+          "leadership": 84
+        }
       }
     },
     {
@@ -2374,6 +3597,25 @@
         "y": 60,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 77,
+          "passing": 90,
+          "dribbling": 87,
+          "defending": 97,
+          "physical": 99,
+          "stamina": 94,
+          "leadership": 81
+        }
       }
     },
     {
@@ -2413,6 +3655,25 @@
         "y": 60,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 93,
+          "shooting": 97,
+          "passing": 87,
+          "dribbling": 96,
+          "defending": 65,
+          "physical": 81,
+          "stamina": 88,
+          "leadership": 87
+        }
       }
     },
     {
@@ -2452,6 +3713,23 @@
         "y": 80,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 93,
+          "shooting": 96,
+          "passing": 81,
+          "dribbling": 96,
+          "defending": 63,
+          "physical": 93,
+          "stamina": 86,
+          "leadership": 90
+        }
       }
     },
     {
@@ -2491,6 +3769,25 @@
         "y": 80,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 61,
+          "passing": 85,
+          "dribbling": 76,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 91,
+          "leadership": 99
+        }
       }
     },
     {
@@ -2530,6 +3827,26 @@
         "y": 80,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 89,
+          "shooting": 89,
+          "passing": 97,
+          "dribbling": 99,
+          "defending": 84,
+          "physical": 89,
+          "stamina": 89,
+          "leadership": 83
+        }
       }
     },
     {
@@ -2569,6 +3886,25 @@
         "y": 80,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 92,
+          "shooting": 96,
+          "passing": 89,
+          "dribbling": 99,
+          "defending": 71,
+          "physical": 82,
+          "stamina": 94,
+          "leadership": 92
+        }
       }
     },
     {
@@ -2608,6 +3944,22 @@
         "y": 100,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 98,
+          "handling": 92,
+          "kicking": 86,
+          "reflexes": 93,
+          "positioning": 98,
+          "stamina": 88,
+          "leadership": 99
+        }
       }
     },
     {
@@ -2647,6 +3999,25 @@
         "y": 100,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 78,
+          "passing": 97,
+          "dribbling": 94,
+          "defending": 93,
+          "physical": 91,
+          "stamina": 96,
+          "leadership": 89
+        }
       }
     },
     {
@@ -2686,6 +4057,25 @@
         "y": 100,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 81,
+          "shooting": 78,
+          "passing": 85,
+          "dribbling": 91,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 90,
+          "leadership": 80
+        }
       }
     },
     {
@@ -2725,6 +4115,25 @@
         "y": 100,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 86,
+          "shooting": 96,
+          "passing": 87,
+          "dribbling": 99,
+          "defending": 69,
+          "physical": 84,
+          "stamina": 92,
+          "leadership": 84
+        }
       }
     },
     {
@@ -2764,6 +4173,23 @@
         "y": 0,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 91,
+          "shooting": 92,
+          "passing": 78,
+          "dribbling": 91,
+          "defending": 63,
+          "physical": 94,
+          "stamina": 94,
+          "leadership": 80
+        }
       }
     },
     {
@@ -2803,6 +4229,25 @@
         "y": 0,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 79,
+          "shooting": 58,
+          "passing": 85,
+          "dribbling": 74,
+          "defending": 96,
+          "physical": 97,
+          "stamina": 95,
+          "leadership": 88
+        }
       }
     },
     {
@@ -2842,6 +4287,26 @@
         "y": 0,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 88,
+          "shooting": 88,
+          "passing": 94,
+          "dribbling": 93,
+          "defending": 81,
+          "physical": 89,
+          "stamina": 95,
+          "leadership": 93
+        }
       }
     },
     {
@@ -2881,6 +4346,25 @@
         "y": 0,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 89,
+          "shooting": 92,
+          "passing": 90,
+          "dribbling": 98,
+          "defending": 68,
+          "physical": 84,
+          "stamina": 94,
+          "leadership": 91
+        }
       }
     },
     {
@@ -2920,6 +4404,22 @@
         "y": 50,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 98,
+          "handling": 92,
+          "kicking": 85,
+          "reflexes": 82,
+          "positioning": 99,
+          "stamina": 75,
+          "leadership": 94
+        }
       }
     },
     {
@@ -2959,6 +4459,25 @@
         "y": 50,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 73,
+          "passing": 90,
+          "dribbling": 89,
+          "defending": 93,
+          "physical": 86,
+          "stamina": 97,
+          "leadership": 86
+        }
       }
     },
     {
@@ -2998,6 +4517,25 @@
         "y": 50,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 84,
+          "shooting": 78,
+          "passing": 92,
+          "dribbling": 87,
+          "defending": 99,
+          "physical": 94,
+          "stamina": 97,
+          "leadership": 89
+        }
       }
     },
     {
@@ -3037,6 +4575,25 @@
         "y": 50,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 95,
+          "passing": 92,
+          "dribbling": 99,
+          "defending": 71,
+          "physical": 87,
+          "stamina": 85,
+          "leadership": 88
+        }
       }
     },
     {
@@ -3076,6 +4633,23 @@
         "y": 100,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 96,
+          "shooting": 94,
+          "passing": 86,
+          "dribbling": 91,
+          "defending": 68,
+          "physical": 91,
+          "stamina": 90,
+          "leadership": 83
+        }
       }
     },
     {
@@ -3115,6 +4689,25 @@
         "y": 100,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 80,
+          "shooting": 60,
+          "passing": 85,
+          "dribbling": 76,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 84,
+          "leadership": 93
+        }
       }
     },
     {
@@ -3154,6 +4747,26 @@
         "y": 100,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 90,
+          "shooting": 89,
+          "passing": 97,
+          "dribbling": 95,
+          "defending": 90,
+          "physical": 91,
+          "stamina": 99,
+          "leadership": 90
+        }
       }
     },
     {
@@ -3193,6 +4806,25 @@
         "y": 100,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 88,
+          "shooting": 90,
+          "passing": 85,
+          "dribbling": 99,
+          "defending": 67,
+          "physical": 83,
+          "stamina": 90,
+          "leadership": 80
+        }
       }
     },
     {
@@ -3232,6 +4864,22 @@
         "y": 0,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 95,
+          "handling": 94,
+          "kicking": 82,
+          "reflexes": 85,
+          "positioning": 93,
+          "stamina": 85,
+          "leadership": 83
+        }
       }
     },
     {
@@ -3271,6 +4919,25 @@
         "y": 0,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 73,
+          "passing": 92,
+          "dribbling": 89,
+          "defending": 85,
+          "physical": 90,
+          "stamina": 97,
+          "leadership": 79
+        }
       }
     },
     {
@@ -3310,6 +4977,25 @@
         "y": 0,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 75,
+          "passing": 87,
+          "dribbling": 89,
+          "defending": 99,
+          "physical": 94,
+          "stamina": 95,
+          "leadership": 82
+        }
       }
     },
     {
@@ -3349,6 +5035,25 @@
         "y": 0,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 83,
+          "shooting": 97,
+          "passing": 92,
+          "dribbling": 99,
+          "defending": 67,
+          "physical": 85,
+          "stamina": 87,
+          "leadership": 94
+        }
       }
     },
     {
@@ -3388,6 +5093,23 @@
         "y": 50,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 91,
+          "shooting": 94,
+          "passing": 85,
+          "dribbling": 93,
+          "defending": 62,
+          "physical": 90,
+          "stamina": 84,
+          "leadership": 80
+        }
       }
     },
     {
@@ -3427,6 +5149,25 @@
         "y": 50,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 82,
+          "shooting": 66,
+          "passing": 89,
+          "dribbling": 72,
+          "defending": 99,
+          "physical": 96,
+          "stamina": 86,
+          "leadership": 95
+        }
       }
     },
     {
@@ -3466,6 +5207,26 @@
         "y": 50,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 90,
+          "shooting": 86,
+          "passing": 96,
+          "dribbling": 98,
+          "defending": 83,
+          "physical": 89,
+          "stamina": 92,
+          "leadership": 89
+        }
       }
     },
     {
@@ -3505,6 +5266,25 @@
         "y": 50,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 89,
+          "shooting": 92,
+          "passing": 93,
+          "dribbling": 99,
+          "defending": 67,
+          "physical": 87,
+          "stamina": 89,
+          "leadership": 82
+        }
       }
     },
     {
@@ -3544,6 +5324,22 @@
         "y": 100,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 94,
+          "handling": 92,
+          "kicking": 85,
+          "reflexes": 93,
+          "positioning": 99,
+          "stamina": 85,
+          "leadership": 85
+        }
       }
     },
     {
@@ -3583,6 +5379,25 @@
         "y": 100,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 75,
+          "passing": 94,
+          "dribbling": 92,
+          "defending": 93,
+          "physical": 92,
+          "stamina": 89,
+          "leadership": 95
+        }
       }
     },
     {
@@ -3622,6 +5437,25 @@
         "y": 100,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 84,
+          "shooting": 78,
+          "passing": 84,
+          "dribbling": 86,
+          "defending": 98,
+          "physical": 98,
+          "stamina": 91,
+          "leadership": 86
+        }
       }
     },
     {
@@ -3661,6 +5495,25 @@
         "y": 100,
         "cols": 4,
         "rows": 3
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 85,
+          "shooting": 94,
+          "passing": 89,
+          "dribbling": 98,
+          "defending": 65,
+          "physical": 82,
+          "stamina": 93,
+          "leadership": 92
+        }
       }
     },
     {
@@ -3700,6 +5553,23 @@
         "y": 0,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 93,
+          "shooting": 90,
+          "passing": 78,
+          "dribbling": 92,
+          "defending": 63,
+          "physical": 95,
+          "stamina": 84,
+          "leadership": 81
+        }
       }
     },
     {
@@ -3739,6 +5609,25 @@
         "y": 0,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 81,
+          "shooting": 62,
+          "passing": 88,
+          "dribbling": 72,
+          "defending": 96,
+          "physical": 98,
+          "stamina": 92,
+          "leadership": 99
+        }
       }
     },
     {
@@ -3778,6 +5667,26 @@
         "y": 0,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 89,
+          "shooting": 85,
+          "passing": 93,
+          "dribbling": 98,
+          "defending": 86,
+          "physical": 88,
+          "stamina": 92,
+          "leadership": 91
+        }
       }
     },
     {
@@ -3817,6 +5726,25 @@
         "y": 0,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 87,
+          "shooting": 92,
+          "passing": 92,
+          "dribbling": 99,
+          "defending": 68,
+          "physical": 83,
+          "stamina": 92,
+          "leadership": 84
+        }
       }
     },
     {
@@ -3856,6 +5784,22 @@
         "y": 20,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 95,
+          "handling": 91,
+          "kicking": 85,
+          "reflexes": 90,
+          "positioning": 98,
+          "stamina": 76,
+          "leadership": 90
+        }
       }
     },
     {
@@ -3895,6 +5839,25 @@
         "y": 20,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 76,
+          "passing": 95,
+          "dribbling": 93,
+          "defending": 87,
+          "physical": 91,
+          "stamina": 97,
+          "leadership": 88
+        }
       }
     },
     {
@@ -3934,6 +5897,25 @@
         "y": 20,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 84,
+          "shooting": 78,
+          "passing": 91,
+          "dribbling": 88,
+          "defending": 98,
+          "physical": 97,
+          "stamina": 96,
+          "leadership": 89
+        }
       }
     },
     {
@@ -3973,6 +5955,25 @@
         "y": 20,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 92,
+          "shooting": 95,
+          "passing": 92,
+          "dribbling": 99,
+          "defending": 69,
+          "physical": 83,
+          "stamina": 87,
+          "leadership": 95
+        }
       }
     },
     {
@@ -4012,6 +6013,23 @@
         "y": 40,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 96,
+          "shooting": 93,
+          "passing": 84,
+          "dribbling": 94,
+          "defending": 66,
+          "physical": 97,
+          "stamina": 88,
+          "leadership": 93
+        }
       }
     },
     {
@@ -4051,6 +6069,25 @@
         "y": 40,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 82,
+          "shooting": 61,
+          "passing": 86,
+          "dribbling": 75,
+          "defending": 95,
+          "physical": 96,
+          "stamina": 86,
+          "leadership": 98
+        }
       }
     },
     {
@@ -4090,6 +6127,26 @@
         "y": 40,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 89,
+          "shooting": 85,
+          "passing": 95,
+          "dribbling": 94,
+          "defending": 83,
+          "physical": 84,
+          "stamina": 92,
+          "leadership": 84
+        }
       }
     },
     {
@@ -4129,6 +6186,25 @@
         "y": 40,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 86,
+          "shooting": 94,
+          "passing": 87,
+          "dribbling": 98,
+          "defending": 63,
+          "physical": 83,
+          "stamina": 90,
+          "leadership": 81
+        }
       }
     },
     {
@@ -4168,6 +6244,22 @@
         "y": 60,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 96,
+          "handling": 95,
+          "kicking": 84,
+          "reflexes": 84,
+          "positioning": 96,
+          "stamina": 80,
+          "leadership": 95
+        }
       }
     },
     {
@@ -4207,6 +6299,25 @@
         "y": 60,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 72,
+          "passing": 90,
+          "dribbling": 88,
+          "defending": 92,
+          "physical": 90,
+          "stamina": 90,
+          "leadership": 93
+        }
       }
     },
     {
@@ -4246,6 +6357,25 @@
         "y": 60,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 84,
+          "shooting": 80,
+          "passing": 85,
+          "dribbling": 90,
+          "defending": 99,
+          "physical": 97,
+          "stamina": 89,
+          "leadership": 91
+        }
       }
     },
     {
@@ -4285,6 +6415,25 @@
         "y": 60,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 91,
+          "shooting": 92,
+          "passing": 90,
+          "dribbling": 99,
+          "defending": 66,
+          "physical": 85,
+          "stamina": 89,
+          "leadership": 88
+        }
       }
     },
     {
@@ -4324,6 +6473,23 @@
         "y": 80,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 91,
+          "shooting": 96,
+          "passing": 85,
+          "dribbling": 91,
+          "defending": 67,
+          "physical": 94,
+          "stamina": 86,
+          "leadership": 92
+        }
       }
     },
     {
@@ -4363,6 +6529,25 @@
         "y": 80,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 80,
+          "shooting": 61,
+          "passing": 86,
+          "dribbling": 73,
+          "defending": 99,
+          "physical": 98,
+          "stamina": 97,
+          "leadership": 90
+        }
       }
     },
     {
@@ -4402,6 +6587,26 @@
         "y": 80,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 93,
+          "shooting": 89,
+          "passing": 93,
+          "dribbling": 99,
+          "defending": 89,
+          "physical": 93,
+          "stamina": 94,
+          "leadership": 95
+        }
       }
     },
     {
@@ -4441,6 +6646,25 @@
         "y": 80,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 90,
+          "shooting": 96,
+          "passing": 94,
+          "dribbling": 99,
+          "defending": 68,
+          "physical": 85,
+          "stamina": 90,
+          "leadership": 86
+        }
       }
     },
     {
@@ -4480,6 +6704,22 @@
         "y": 100,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 91,
+          "handling": 88,
+          "kicking": 82,
+          "reflexes": 90,
+          "positioning": 97,
+          "stamina": 78,
+          "leadership": 95
+        }
       }
     },
     {
@@ -4519,6 +6759,25 @@
         "y": 100,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 90,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 68,
+          "passing": 88,
+          "dribbling": 89,
+          "defending": 91,
+          "physical": 86,
+          "stamina": 96,
+          "leadership": 79
+        }
       }
     },
     {
@@ -4558,6 +6817,25 @@
         "y": 100,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 85,
+          "shooting": 75,
+          "passing": 85,
+          "dribbling": 91,
+          "defending": 99,
+          "physical": 97,
+          "stamina": 96,
+          "leadership": 89
+        }
       }
     },
     {
@@ -4597,6 +6875,25 @@
         "y": 100,
         "cols": 4,
         "rows": 6
+      },
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 91,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 95,
+          "shooting": 91,
+          "passing": 87,
+          "dribbling": 94,
+          "defending": 67,
+          "physical": 84,
+          "stamina": 84,
+          "leadership": 88
+        }
       }
     },
     {
@@ -4647,7 +6944,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 84,
+          "shooting": 56,
+          "passing": 88,
+          "dribbling": 76,
+          "defending": 98,
+          "physical": 98,
+          "stamina": 92,
+          "leadership": 95
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-002",
@@ -4697,7 +7013,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "LB",
+        "sourcePosition": "LB",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 67,
+          "passing": 93,
+          "dribbling": 95,
+          "defending": 90,
+          "physical": 90,
+          "stamina": 99,
+          "leadership": 85
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-003",
@@ -4747,7 +7082,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 84,
+          "shooting": 59,
+          "passing": 88,
+          "dribbling": 71,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 91,
+          "leadership": 94
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-004",
@@ -4797,7 +7151,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "RM",
+        "sourcePosition": "RM",
+        "secondaryPositions": [
+          "RW"
+        ],
+        "stats": {
+          "pace": 88,
+          "shooting": 91,
+          "passing": 96,
+          "dribbling": 99,
+          "defending": 74,
+          "physical": 89,
+          "stamina": 99,
+          "leadership": 92
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-005",
@@ -4847,7 +7220,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CAM",
+        "sourcePosition": "CAM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 93,
+          "shooting": 95,
+          "passing": 99,
+          "dribbling": 93,
+          "defending": 67,
+          "physical": 86,
+          "stamina": 98,
+          "leadership": 86
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-006",
@@ -4897,7 +7289,27 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 90,
+          "shooting": 91,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 85,
+          "physical": 91,
+          "stamina": 93,
+          "leadership": 98
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-007",
@@ -4947,7 +7359,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CAM",
+        "sourcePosition": "CAM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 95,
+          "shooting": 99,
+          "passing": 99,
+          "dribbling": 87,
+          "defending": 66,
+          "physical": 79,
+          "stamina": 95,
+          "leadership": 91
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-008",
@@ -4997,7 +7428,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "LB",
+        "sourcePosition": "LB",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 71,
+          "passing": 96,
+          "dribbling": 93,
+          "defending": 88,
+          "physical": 91,
+          "stamina": 88,
+          "leadership": 93
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-009",
@@ -5047,7 +7497,23 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 99,
+          "handling": 96,
+          "kicking": 87,
+          "reflexes": 96,
+          "positioning": 94,
+          "stamina": 81,
+          "leadership": 94
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-010",
@@ -5097,7 +7563,23 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 94,
+          "handling": 94,
+          "kicking": 91,
+          "reflexes": 91,
+          "positioning": 96,
+          "stamina": 81,
+          "leadership": 91
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-011",
@@ -5147,7 +7629,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "RW",
+        "sourcePosition": "RW",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 93,
+          "shooting": 97,
+          "passing": 93,
+          "dribbling": 99,
+          "defending": 62,
+          "physical": 85,
+          "stamina": 91,
+          "leadership": 88
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-012",
@@ -5197,7 +7698,24 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 94,
+          "shooting": 91,
+          "passing": 79,
+          "dribbling": 98,
+          "defending": 58,
+          "physical": 97,
+          "stamina": 88,
+          "leadership": 92
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-013",
@@ -5247,7 +7765,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "LW",
+        "sourcePosition": "LW",
+        "secondaryPositions": [
+          "LM"
+        ],
+        "stats": {
+          "pace": 90,
+          "shooting": 98,
+          "passing": 98,
+          "dribbling": 99,
+          "defending": 64,
+          "physical": 89,
+          "stamina": 87,
+          "leadership": 94
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-014",
@@ -5297,7 +7834,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 85,
+          "shooting": 78,
+          "passing": 91,
+          "dribbling": 89,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 92,
+          "leadership": 96
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-015",
@@ -5347,7 +7903,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 92,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 68,
+          "passing": 94,
+          "dribbling": 91,
+          "defending": 92,
+          "physical": 90,
+          "stamina": 90,
+          "leadership": 95
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-016",
@@ -5397,7 +7972,23 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "GK",
+        "sourcePosition": "GK",
+        "secondaryPositions": [],
+        "stats": {
+          "diving": 98,
+          "handling": 99,
+          "kicking": 92,
+          "reflexes": 83,
+          "positioning": 97,
+          "stamina": 79,
+          "leadership": 84
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-017",
@@ -5447,7 +8038,27 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "ST",
+        "sourcePosition": "CF",
+        "secondaryPositions": [
+          "CF",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 98,
+          "shooting": 95,
+          "passing": 89,
+          "dribbling": 99,
+          "defending": 59,
+          "physical": 96,
+          "stamina": 88,
+          "leadership": 98
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-018",
@@ -5497,7 +8108,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "RB",
+        "sourcePosition": "RB",
+        "secondaryPositions": [
+          "RM"
+        ],
+        "stats": {
+          "pace": 99,
+          "shooting": 68,
+          "passing": 95,
+          "dribbling": 93,
+          "defending": 92,
+          "physical": 93,
+          "stamina": 94,
+          "leadership": 88
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-019",
@@ -5547,7 +8177,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CDM",
+        "sourcePosition": "CDM",
+        "secondaryPositions": [
+          "CM"
+        ],
+        "stats": {
+          "pace": 83,
+          "shooting": 78,
+          "passing": 93,
+          "dribbling": 95,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 96,
+          "leadership": 84
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-020",
@@ -5597,7 +8246,24 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 96,
+          "shooting": 97,
+          "passing": 82,
+          "dribbling": 94,
+          "defending": 62,
+          "physical": 95,
+          "stamina": 99,
+          "leadership": 96
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-021",
@@ -5647,7 +8313,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 95,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 86,
+          "shooting": 62,
+          "passing": 95,
+          "dribbling": 79,
+          "defending": 99,
+          "physical": 99,
+          "stamina": 93,
+          "leadership": 99
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-022",
@@ -5697,7 +8382,27 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "CM",
+        "sourcePosition": "CM",
+        "secondaryPositions": [
+          "CDM",
+          "CAM"
+        ],
+        "stats": {
+          "pace": 88,
+          "shooting": 85,
+          "passing": 99,
+          "dribbling": 99,
+          "defending": 88,
+          "physical": 93,
+          "stamina": 96,
+          "leadership": 93
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-023",
@@ -5747,7 +8452,26 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 93,
+        "position": "CB",
+        "sourcePosition": "CB",
+        "secondaryPositions": [
+          "CDM"
+        ],
+        "stats": {
+          "pace": 86,
+          "shooting": 58,
+          "passing": 91,
+          "dribbling": 73,
+          "defending": 98,
+          "physical": 99,
+          "stamina": 91,
+          "leadership": 91
+        }
+      }
     },
     {
       "id": "ELEVOS-LOST-NATIONS-024",
@@ -5797,7 +8521,24 @@
         "rows": 2
       },
       "related": [],
-      "relatedPlayerIds": []
+      "relatedPlayerIds": [],
+      "fifos": {
+        "balanceVersion": 1,
+        "overall": 94,
+        "position": "ST",
+        "sourcePosition": "ST",
+        "secondaryPositions": [],
+        "stats": {
+          "pace": 98,
+          "shooting": 91,
+          "passing": 87,
+          "dribbling": 99,
+          "defending": 61,
+          "physical": 99,
+          "stamina": 95,
+          "leadership": 94
+        }
+      }
     }
   ],
   "sourceFiles": [
@@ -5850,5 +8591,201 @@
       ],
       "style": "Vintage dynamic football portrait redesign in purple/navy; archival fields retained; visual appearance reimagined."
     }
+  },
+  "fifosBalance": {
+    "version": 1,
+    "date": "2026-12-24",
+    "scale": {
+      "min": 1,
+      "max": 99
+    },
+    "overallFormula": "Round the weighted mean of position-specific core attributes, using FIFOS league balance weights. Stamina and leadership are separate gameplay ratings.",
+    "reference": "data/england-division-1.json",
+    "classRanges": {
+      "red": {
+        "min": 90,
+        "max": 93,
+        "counts": {
+          "90": 14,
+          "91": 14,
+          "92": 13,
+          "93": 7
+        }
+      },
+      "legend": {
+        "min": 91,
+        "max": 94,
+        "counts": {
+          "91": 6,
+          "92": 7,
+          "93": 7,
+          "94": 4
+        }
+      },
+      "lost-nations": {
+        "min": 92,
+        "max": 95,
+        "counts": {
+          "92": 6,
+          "93": 7,
+          "94": 7,
+          "95": 4
+        }
+      },
+      "moment": {
+        "min": 93,
+        "max": 96,
+        "counts": {
+          "93": 6,
+          "94": 7,
+          "95": 7,
+          "96": 4
+        }
+      },
+      "pioneers": {
+        "min": 95,
+        "max": 98,
+        "counts": {
+          "95": 3,
+          "96": 3,
+          "97": 3,
+          "98": 1
+        }
+      },
+      "ballon": {
+        "min": 96,
+        "max": 99,
+        "counts": {
+          "96": 6,
+          "97": 6,
+          "98": 5,
+          "99": 1
+        }
+      }
+    },
+    "overallWeights": {
+      "GK": [
+        0.23,
+        0.2,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CB": [
+        0.12,
+        0.03,
+        0.13,
+        0.06,
+        0.39,
+        0.27
+      ],
+      "LB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "RB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "CDM": [
+        0.1,
+        0.05,
+        0.28,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CM": [
+        0.13,
+        0.12,
+        0.32,
+        0.22,
+        0.1,
+        0.11
+      ],
+      "CAM": [
+        0.15,
+        0.23,
+        0.27,
+        0.29,
+        0.02,
+        0.04
+      ],
+      "RW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "LW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "ST": [
+        0.21,
+        0.37,
+        0.07,
+        0.2,
+        0.02,
+        0.13
+      ],
+      "RM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ],
+      "LM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ]
+    },
+    "attributeKeys": {
+      "outfield": [
+        "pace",
+        "shooting",
+        "passing",
+        "dribbling",
+        "defending",
+        "physical"
+      ],
+      "goalkeeper": [
+        "diving",
+        "handling",
+        "kicking",
+        "reflexes",
+        "positioning"
+      ],
+      "additional": [
+        "stamina",
+        "leadership"
+      ]
+    },
+    "notes": [
+      "FIFOS numbers are authored game balance values, not historical records. Within each class, ratings are ranked by source ELEVOS OVR with sourceIndex as stable tiebreaker.",
+      "Source career statistics, OVR, face references and records are retained separately unchanged. LOST NATIONS original attribute profiles inform style but remain in the original scale.",
+      "CF uses ST as its FIFOS primary slot and retains CF/CAM as secondary positions. Other secondary positions follow positional compatibility; these are authored design choices.",
+      "Only one BALLON D’OR player has OVR 99. Individual core and additional attributes are capped at 99."
+    ]
   }
 }
