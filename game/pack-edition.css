@@ -1,0 +1,151 @@
+/* FORZA ELEVEN / pack edition and acquisition desk. Last-loaded, scoped to packs. */
+#game-app .pack-workspace .pack-offers{gap:16px}
+#game-app .pack-workspace .pack-offers .pack-offer{border:1px solid #d5dce4;box-shadow:0 2px 8px #10243b08;min-width:0}
+#game-app .pack-offer .pack-display{background:radial-gradient(ellipse at 50% 89%,#b8c3cc50 0%,transparent 56%),linear-gradient(155deg,#fff,#edf1f5);border-top:3px solid var(--finish);border-bottom:1px solid #dce3e9;padding:clamp(18px,2.6vw,34px) 0;min-width:0}
+#game-app .pack-offer .pack-display::before{content:none}
+#game-app .pack-offer .pack-display .edition-foil{width:auto;height:clamp(206px,29vh,300px);max-width:90%;transform:none;box-shadow:0 15px 18px -10px #13263a8f,0 2px 3px #11233638}
+#game-app .pack-offer:hover .pack-display .edition-foil{transform:translateY(-4px)}
+#game-app .edition-foil{--cover:#16273b;--cover-dark:#091624;--shine:#f6dbb9;container-type:inline-size;aspect-ratio:0.68;position:relative;isolation:isolate;display:grid;grid-template-rows:5% 90% 5%;overflow:hidden;color:#fff;border:1px solid color-mix(in srgb,var(--metal) 63%,#17283a);background:linear-gradient(100deg,var(--cover-dark),var(--cover) 28%,#0b1c2f 75%,var(--cover-dark));box-sizing:border-box;box-shadow:0 15px 26px -10px #06132080}
+#game-app .edition-standard{--cover:#48302d;--cover-dark:#231c26;--shine:#ffe2c8}
+#game-app .edition-premium{--cover:#25465f;--cover-dark:#0b233b;--shine:#e6f3ff}
+#game-app .edition-legendary{--cover:#55401a;--cover-dark:#2c261b;--shine:#fff0c3}
+#game-app .edition-foil::before{inset:5% 0;z-index:0;opacity:1;background:linear-gradient(135deg,transparent 0 19%,#ffffff18 19.2% 19.7%,transparent 19.9% 56%,var(--foil) 56.1% 61%,var(--metal) 61.1% 61.6%,transparent 61.7% 78%,#ffffff0b 78.1% 84%,transparent 84.1%),linear-gradient(90deg,#0006,transparent 8% 92%,#0006)}
+#game-app .edition-foil::after{opacity:.35;background:linear-gradient(110deg,transparent 20%,#ffffff6e 50%,transparent 80%)}
+#game-app .edition-crimp{z-index:1;position:relative;background:repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 3px),linear-gradient(100deg,var(--foil),var(--metal) 26%,var(--shine) 46%,var(--metal) 63%,var(--foil));border-bottom:1px solid #ffffff72}
+#game-app .edition-crimp.bottom{border-bottom:0;border-top:1px solid #ffffff72}
+#game-app .edition-face{z-index:1;position:relative;display:grid;grid-template-rows:22% 1fr 14%;padding:4% 8%;margin:0 4%;border-inline:1px solid #ffffff3a;min-height:0;align-items:center}
+#game-app .edition-brand{display:block;object-fit:contain;object-position:center;width:100%;max-height:100%;padding:0 3%;filter:brightness(0) invert(1);box-sizing:border-box}
+#game-app .edition-mark{display:grid;align-content:center;justify-items:center;min-height:0;gap:1cqw;text-align:center}
+#game-app .edition-mark>span{font:800 6cqw/1.15 Arial,sans-serif;letter-spacing:.19em;color:var(--shine)}
+#game-app .edition-mark>strong{display:block;font:900 italic 57cqw/.85 Arial,sans-serif;letter-spacing:-.09em;margin-left:-.07em;padding:4% 8% 4% 0;color:var(--shine);background:linear-gradient(155deg,#fff 0%,var(--shine) 30%,var(--metal) 58%,var(--shine) 61%,#fff 82%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 3px 0 #0005)}
+#game-app .edition-mark>small{font:800 5.2cqw/1.1 Arial,sans-serif;letter-spacing:.13em;color:#e9eef5}
+#game-app .edition-spec{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:2px;border-top:1px solid #ffffff58;color:white;font:700 4.1cqw/1.1 Arial,sans-serif;white-space:nowrap}
+#game-app .pack-info{gap:12px;padding:18px 20px 20px}
+#game-app .pack-info .pack-offer-meta h3{font-size:20px;letter-spacing:-.045em;color:#152b41}
+#game-app .pack-info .pack-offer-meta>b{font-size:23px;color:#152b41}
+#game-app .pack-info .pack-offer-meta b small{font-size:12px}
+#game-app .pack-tier-odds{display:grid;gap:0;margin:0;border-block:1px solid #e0e6ec;font-variant-numeric:tabular-nums}
+#game-app .pack-tier-odds>div{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px 0;font-size:13px;color:#34495d;line-height:1.3}
+#game-app .pack-tier-odds>div+div{border-top:1px solid #edf0f3}
+#game-app .pack-tier-odds dt,#game-app .pack-tier-odds dd{margin:0}
+#game-app .pack-tier-odds dd{font-weight:800;color:#19324c;font-size:16px}
+#game-app .pack-tier-odds .pack-legend-rate :is(dt,dd){color:#95621a;font-weight:750}
+#game-app .pack-info .pack-btn.primary{background:#18344e;border-color:#18344e;border-radius:0;font-size:14px}
+#game-app .pack-info .pack-btn.primary:disabled{background:#e8edf1;border-color:#d7dfe7;color:#566777}
+#game-app .pack-all-odds{margin-top:14px;background:#fff;border:1px solid #d6dfe7;color:#21374b;min-width:0}
+#game-app .pack-all-odds summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;cursor:pointer;list-style:none}
+#game-app .pack-all-odds summary::-webkit-details-marker{display:none}
+#game-app .pack-all-odds summary>span:first-child{display:grid;gap:4px}
+#game-app .pack-all-odds summary strong{font-size:16px;font-weight:800}
+#game-app .pack-all-odds summary small{font-size:12px;color:#52687d}
+#game-app .pack-all-odds summary>span:last-child{font-size:13px;font-weight:700;display:flex;align-items:center;gap:11px;white-space:nowrap}
+#game-app .pack-all-odds summary>span:last-child:after{content:"";border:solid #52687d;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg);margin-bottom:3px}
+#game-app .pack-all-odds[open] summary>span:last-child:after{transform:rotate(225deg);margin-bottom:-3px}
+#game-app .pack-odds-panel{border-top:1px solid #e0e7ed;padding:16px 20px 20px}
+#game-app .pack-odds-panel p{font-size:12px;margin:0 0 14px;color:#53677a;line-height:1.5}
+#game-app .pack-odds-search{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;font-weight:700}
+#game-app .pack-odds-search input{font:inherit;font-weight:500;border:1px solid #bfcdd8;border-radius:0;min-height:36px;padding:8px;max-width:380px;flex:1;min-width:0;background:white;color:#162d43}
+#game-app .pack-odds-search [data-odds-count]{margin-left:auto;font-variant-numeric:tabular-nums;color:#53677a;white-space:nowrap}
+#game-app .pack-odds-scroll{max-height:430px;overflow:auto;border:1px solid #dce3eb;scrollbar-width:thin}
+#game-app .pack-odds-scroll table{width:100%;border-collapse:collapse;min-width:510px;font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
+#game-app .pack-odds-scroll :is(th,td){padding:9px 12px;border-bottom:1px solid #e1e6eb;white-space:nowrap}
+#game-app .pack-odds-scroll th{position:sticky;top:0;z-index:1;background:#18344e;color:white;font-size:12px;font-weight:700}
+#game-app .pack-odds-scroll :is(th,td):nth-child(-n+2){text-align:left}
+#game-app .pack-odds-scroll td:first-child{text-align:left}
+#game-app .pack-odds-scroll td:first-child strong{display:block;font-weight:750;color:#192d42}
+#game-app .pack-odds-scroll td:first-child small{display:block;color:#5e7082;font-size:10px;margin-top:2px}
+#game-app .pack-odds-scroll tbody tr:nth-child(even){background:#f5f8fa}
+#game-app .pack-odds-scroll tr[hidden]{display:none!important}
+#game-app .pack-odds-scroll .odds-zero{color:#8895a2}
+#game-app .pack-odds-scroll .odds-legend{font-weight:700;color:#95621a}
+/* Card artwork: genuine portrait, crisp double metal rule, dark signature panel. */
+.pack-player-card.unified-pack-card .fe-card.card-art{border:1px solid var(--rarity);background:linear-gradient(135deg,#fff 0%,#f7f8fa 49%,#e3e8ed 100%);box-shadow:0 2px 5px #10243b20;overflow:hidden}
+.pack-player-card.unified-pack-card .fe-card.card-art::before{opacity:.7;z-index:0;background:linear-gradient(135deg,transparent 17%,#dfe5ed66 17.2% 18%,transparent 18.2% 66%,#dfe5ed80 66.1% 67%,transparent 67.1%)}
+.pack-player-card.unified-pack-card .fe-card.card-art::after{content:"";position:absolute;inset:1.8%;border:1px solid color-mix(in srgb,var(--rarity) 72%,white);z-index:5;pointer-events:none}
+.pack-player-card.unified-pack-card .fe-card .card-frame{color:var(--rarity)}
+.pack-player-card.unified-pack-card .fe-card .card-portrait{bottom:22%;left:5%;width:90%;--sprite-vertical:linear-gradient(to bottom,transparent 0%,#000 6%,#000 90%,transparent 100%)}
+.pack-player-card.unified-pack-card .fe-card .card-rating{left:8%;top:6%;color:#17293d}
+.pack-player-card.unified-pack-card .fe-card .card-rating strong{font-size:21cqw;letter-spacing:-.07em;font-weight:900}
+.pack-player-card.unified-pack-card .fe-card .card-rating>.card-position{font-size:7.4cqw;margin-top:4%}
+.pack-player-card.unified-pack-card .fe-card .card-name{height:21.6%;padding:3% 6% 3%;background:linear-gradient(115deg,#142b43,#0d1d30);color:#fff;border-top:2px solid var(--rarity);z-index:3}
+.pack-player-card.unified-pack-card .fe-card .card-name strong{font-size:7.3cqw;font-weight:800}
+.pack-player-card.unified-pack-card .fe-card .card-name span{color:#cbd6e2;font-size:5.1cqw;font-weight:700}
+.pack-player-card.unified-pack-card .fe-card .card-crest-fallback{font-size:5cqw;letter-spacing:-.02em;color:#536779}
+.legend-draw .pack-player-card.unified-pack-card .fe-card .card-name{background:linear-gradient(120deg,#192e45,#0d1e31);border-top:2px solid #b88732}
+.legend-draw .pack-player-card.unified-pack-card .fe-card .card-name span{color:#f1dba5}
+#pack-reveal.pack-profile-dialog{width:min(94vw,900px);max-height:calc(100dvh - 32px);border:1px solid #a8b8c7;box-shadow:0 24px 100px #071727aa;background:#fff}
+#pack-reveal.pack-profile-dialog::backdrop{background:#07182bc7;backdrop-filter:blur(4px)}
+#pack-reveal.pack-profile-dialog .pack-profile-reveal #pack-dialog-title{background:#102a43;color:white;border:0;border-left:4px solid var(--rarity);font-size:17px;line-height:1.35;font-weight:800;padding:15px 22px;box-shadow:none}
+#pack-reveal.legend-draw.pack-profile-dialog .pack-profile-reveal #pack-dialog-title{color:#ffe4ac;border-left-color:#d6ad53}
+#pack-reveal.pack-profile-dialog .pack-profile-layout{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:0;align-items:stretch;padding:0;border:0;background:white}
+#pack-reveal .pack-showcase{display:grid;place-items:center;min-width:0;align-self:stretch;position:relative;overflow:hidden;padding:32px 24px;background:linear-gradient(137deg,transparent 49%,#ffffff0d 49.2% 49.7%,transparent 49.9%),radial-gradient(ellipse at 50% 48%,#395979 0%,#16324a 51%,#0c2136 100%);border-right:1px solid #b7c8d5}
+#pack-reveal.legend-draw .pack-showcase{background:linear-gradient(137deg,transparent 47%,#d9b4671a 47.2% 47.8%,transparent 48%),radial-gradient(ellipse at 50% 50%,#524b3b,#19324a 52%,#0a1e32 100%)}
+#pack-reveal .pack-showcase .pack-result-card{width:100%;max-width:246px;align-self:center;filter:drop-shadow(0 13px 16px #020e1a77)}
+#pack-reveal .pack-profile-main{min-width:0;display:grid;gap:15px;padding:23px 24px 24px;align-content:center}
+#pack-reveal .pack-profile-name{gap:4px;padding:0 0 14px;border-bottom:1px solid #e0e6eb}
+#pack-reveal .pack-profile-name h3{font-size:clamp(23px,2.7vw,31px);font-weight:850;letter-spacing:-.045em;color:#142b43}
+#pack-reveal .pack-profile-name .pack-profile-class{font-size:12px;color:#395e80;font-weight:800}
+#pack-reveal.legend-draw .pack-profile-name .pack-profile-class{color:#8d621b}
+#pack-reveal .pack-profile-name .pack-profile-title{font-size:12px;color:#52667a}
+#pack-reveal .pack-profile-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;border:none;background:none}
+#pack-reveal .pack-profile-facts>div{padding:8px 0;gap:4px 8px;border-bottom:1px solid #e4e9ef;align-items:baseline;background:none}
+#pack-reveal .pack-profile-facts :is(dt,dd){font-size:12px;line-height:1.35}
+#pack-reveal .pack-profile-note{font-size:11px;color:#617084;line-height:1.5;margin:0}
+#pack-reveal .pack-profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:7px}
+#pack-reveal .pack-profile-stats h4{grid-column:1/-1;margin:0 0 4px;font-size:14px;color:#213b54}
+#pack-reveal .pack-profile-stats>div{grid-template-columns:60px minmax(12px,1fr) 23px;gap:6px;font-size:12px;min-height:22px;color:#243a4d}
+#pack-reveal .pack-profile-stats>div>span:first-child{white-space:normal;word-break:keep-all;line-height:1.25}
+#pack-reveal .pack-profile-track{height:5px;background:#e3e9ee}
+#pack-reveal .pack-profile-track i{background:#416787}
+#pack-reveal.legend-draw .pack-profile-track i{background:#a5772d}
+#pack-reveal .pack-profile-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#f4f7fa;border-top:1px solid #dce4eb;padding:14px 20px}
+#pack-reveal .pack-profile-footer>p{max-width:38ch;font-size:12px;color:#40576d;line-height:1.45}
+#pack-reveal .pack-profile-footer .pack-recruit-actions{width:auto;max-width:100%;flex:none;gap:7px}
+#pack-reveal .pack-profile-footer .pack-recruit-actions .pack-btn{min-width:79px;font-size:13px;padding:9px 13px}
+#pack-reveal .pack-profile-footer .pack-recruit-actions .pack-btn.primary{min-width:108px;background:#18344e;color:white;border-color:#18344e}
+#pack-reveal .pack-profile-footer>.pack-error{flex:1}
+#pack-reveal .opening{background:radial-gradient(ellipse at 50% 48%,#324f6e,#10273f 62%,#071728)}
+#pack-reveal.legend-draw .opening{background:radial-gradient(ellipse at 50% 54%,#61513a,#12283e 59%,#071728)}
+#pack-reveal .draw-stage{background:radial-gradient(ellipse at center,#ffffff22,transparent 58%)}
+#pack-reveal .draw-rays{opacity:.22;animation-duration:35s}
+#pack-reveal .draw-stage i{width:2px;height:8px;opacity:.75}
+#pack-reveal .draw-title{color:#f3e5c3;font-size:clamp(23px,4vw,36px);letter-spacing:.06em;font-weight:900}
+#pack-reveal.legend-draw .draw-title{text-shadow:0 0 18px #b68f46;color:#ffe5ac}
+#pack-reveal .opening .pack-btn.skip{background:#e9eef4;color:#17334d;border:1px solid #d0dbe5}
+#pack-reveal .opening .edition-foil{width:225px;max-width:100%;box-shadow:0 10px 40px #1118}
+@media(max-width:800px){
+ #pack-reveal .pack-profile-footer{display:grid;gap:10px}
+ #pack-reveal .pack-profile-footer>p{max-width:none}
+ #pack-reveal .pack-profile-footer .pack-recruit-actions{justify-content:flex-end;width:100%}
+}
+@media(max-width:760px){
+ #game-app .pack-workspace .pack-offers{gap:9px}
+ #game-app .pack-offer .pack-display{padding:16px 0;border-right:1px solid #dce3e9;border-bottom:0}
+ #game-app .pack-offer .pack-display .edition-foil{width:82%;height:auto;max-width:145px}
+ #game-app .pack-info{padding:11px 12px;gap:8px}
+ #game-app .pack-info .pack-offer-meta h3,#game-app .pack-info .pack-offer-meta>b{font-size:17px}
+ #game-app .pack-tier-odds>div{padding:6px 0;font-size:12px}
+ #game-app .pack-tier-odds dd{font-size:14px}
+ #game-app .pack-info .pack-btn.primary{font-size:13px}
+ #game-app .pack-all-odds summary,#game-app .pack-odds-panel{padding:12px}
+ #game-app .pack-all-odds summary small{font-size:11px}
+ #game-app .pack-odds-search label{display:none}
+}
+@media(max-width:650px){
+ #pack-reveal.pack-profile-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ #pack-reveal.pack-profile-dialog .pack-profile-reveal #pack-dialog-title{padding:12px 14px;font-size:15px}
+ #pack-reveal.pack-profile-dialog .pack-profile-layout{grid-template-columns:minmax(0,36%) minmax(0,1fr);padding:13px;gap:12px;align-items:start}
+ #pack-reveal .pack-showcase{padding:9px;border:0;align-self:start}
+ #pack-reveal .pack-profile-main{display:contents}
+ #pack-reveal .pack-profile-name{padding:8px 0 10px;align-self:center;border:0}
+ #pack-reveal .pack-profile-name h3{font-size:21px}
+ #pack-reveal .pack-profile-facts{gap:0 12px}
+ #pack-reveal .pack-profile-facts :is(dt,dd){font-size:11px}
+ #pack-reveal .pack-profile-stats{gap:6px 12px}
+ #pack-reveal .pack-profile-stats>div{grid-template-columns:54px minmax(0,1fr) 22px;gap:4px;font-size:11px}
+ #pack-reveal .pack-profile-footer{padding:11px 13px}
+ #pack-reveal .pack-profile-footer .pack-recruit-actions .pack-btn{flex:1;min-width:0;padding:7px 3px;font-size:12px}
+ #pack-reveal .pack-profile-footer .pack-recruit-actions .pack-btn.primary{flex:1.25;min-width:0}
+}
+@media(max-width:370px){#pack-reveal .pack-profile-stats{grid-template-columns:1fr}#game-app .pack-info .pack-offer-meta>b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#game-app .edition-foil,#pack-reveal .edition-foil{transition:none!important}}
