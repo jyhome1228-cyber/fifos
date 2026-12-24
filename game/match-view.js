@@ -23,6 +23,13 @@
  const other=side=>side==="home"?"away":"home", depth=(x,dir)=>dir>0?x:1-x, fieldX=(d,dir)=>dir>0?d:1-d;
  const foot=p=>({x:clamp(p.x+p.dir*.013,.012,.988),y:p.y,side:p.side,carrierId:p.id});
  const nearest=(players,x,y)=>players.slice().sort((a,b)=>Math.hypot(a.x-x,(a.y-y)*.75)-Math.hypot(b.x-x,(b.y-y)*.75))[0];
+ // Only the opening visual frame changes; the simulation and results are untouched.
+ function kickoffFrame(s){
+  const players=[...positions(s,"home",0),...positions(s,"away",0)].map(p=>({...p,x:fieldX(.065+(depth(p.x,p.dir)-.065)*.57,p.dir)}));
+  const starter=nearest(players.filter(p=>p.side==="home"&&p.position!=="GK"),.5,.5);
+  if(starter){starter.x=.487;starter.y=.5;starter.active=true;}
+  return {minute:0,players,ball:{x:.5,y:.5,side:"home",carrierId:starter?.id,height:0},event:null,eventProgress:0,phase:"킥오프 준비",colors:colors(team(s,"home"),team(s,"away")),trail:null,goal:false};
+ }
  function eventPath(s,e){const dir=(e.side==="home"?1:-1)*(e.minute>45?-1:1),r=seedNumber(e.playerId+"|"+e.minute+"|"+e.type),shooter=e.restart==="penalty"?{x:fieldX(.895,dir),y:.5}:{x:fieldX(.79+r*.095,dir),y:.32+r*.36},goalX=fieldX(1.011,dir),goalY=.455+r*.09;
   return {dir,shooter,end:e.type==="goal"?{x:goalX,y:goalY}:e.type==="save"||e.type==="on-target"?{x:fieldX(.963,dir),y:goalY}:{x:goalX,y:r>.5?.68:.32}};
  }
@@ -214,7 +221,7 @@
   }
   function select(e){if(!current||!last||!onSelect)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,own=last.ownHome?"home":"away",target=current.players.filter(p=>p.side===own).map(p=>({p,d:Math.hypot(x-xy(p)[0],y-xy(p)[1])})).sort((a,b)=>a.d-b.d)[0];if(target&&target.d<26)onSelect(target.p.id);}
   canvas.addEventListener("click",select);
-  return {play,replay,show(s){stop();const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;canvas.removeEventListener("click",select);}};
+  return {play,replay,show(s){stop();if(s.minute===0){render(s,kickoffFrame(s));return;}const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;canvas.removeEventListener("click",select);}};
  }
- root.FIFOSPitch={frame,mount,colors,eventPath,createScene,sample,replaySession,replayScene};
+ root.FIFOSPitch={frame,kickoffFrame,mount,colors,eventPath,createScene,sample,replaySession,replayScene};
 })(globalThis);

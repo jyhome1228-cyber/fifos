@@ -180,3 +180,81 @@ html[data-forza-reduce-motion="true"] .pm-content{animation:none}
 #game-app[data-screen-enter="true"] .broadcast-shell{animation:pm-reveal .32s ease-out both}
 @media(prefers-reduced-motion:reduce){#game-app[data-screen-enter="true"] .broadcast-shell{animation:none}}
 html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .broadcast-shell{animation:none}
+
+/* Match-day 2.0: consistent broadcast graphics, compact first-screen lineups. */
+.game .pm-shell{gap:14px;padding-top:10px;padding-bottom:16px}
+.pm-top{padding-top:12px;gap:18px}
+.pm-content{gap:14px;animation:pm-enter .28s ease-out both}
+@keyframes pm-enter{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:none}}
+.pm-fixture-hero{min-height:292px;gap:17px;padding-block:20px;border-top:4px solid var(--pm-home-color)}
+.pm-fixture-hero::before,.pm-kickoff::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,var(--pm-home-color) 0%,var(--pm-home-color) 37%,transparent 37.1%,transparent 63%,var(--pm-away-color) 63.1%);opacity:.59;pointer-events:none}
+.pm-hero-shade{z-index:-2;background:linear-gradient(90deg,#0b1725e8,#091a2b94 50%,#0b1725e8)}
+.pm-fixture-hero .pm-hero-photo{z-index:-3;animation:pm-stadium-in 1.15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pm-stadium-in{from{transform:scale(1.035)}to{transform:scale(1)}}
+.pm-team-hero .pm-crest-frame{width:clamp(82px,8vw,118px);padding:10px;border:0;box-shadow:none;clip-path:polygon(12% 0,100% 0,100% 88%,88% 100%,0 100%,0 12%);background:#fff}
+.pm-team-hero{gap:9px}
+.pm-versus .home,.pm-kickoff-match .home{animation:pm-home-enter .48s cubic-bezier(.19,.75,.28,1) both}
+.pm-versus .away,.pm-kickoff-match .away{animation:pm-away-enter .48s cubic-bezier(.19,.75,.28,1) both}
+@keyframes pm-home-enter{from{transform:translateX(-24px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes pm-away-enter{from{transform:translateX(24px);opacity:.5}to{transform:none;opacity:1}}
+.pm-team-hero h2{font-size:clamp(18px,2.2vw,29px);text-shadow:0 1px 7px #071525bb}
+.pm-team-hero .pm-side-label,.pm-team-hero p{color:#fff;text-shadow:0 1px 6px #071525}
+.pm-vs{display:grid;place-items:center;position:relative;width:clamp(60px,8vw,100px);height:64px;font-size:clamp(28px,4vw,46px);isolation:isolate}
+.pm-vs::before{content:"";position:absolute;inset:1px 8px;background:#0b192be6;border:1px solid #ffffff65;transform:skewX(-12deg);z-index:-1}
+.pm-panel{padding:14px 17px}
+.pm-form-panel{border-top:3px solid var(--club-color,#172a45)}
+.pm-panel-head{padding-bottom:9px}
+.pm-form-summary{margin:10px 0 7px}
+.pm-results{margin-top:7px}
+.pm-results li{padding:6px 0}
+.pm-empty{margin:9px 0 0}
+.pm-h2h .pm-panel-head{padding-bottom:8px}
+.pm-actions{padding:10px 0 4px}
+.pm-lineups{gap:14px}
+.pm-lineup-header{padding:8px 12px}
+.pm-lineup-header .pm-crest-frame{width:40px;height:40px}
+.pm-lineup-pitch{gap:5px;padding:12px 9px;background:repeating-linear-gradient(0deg,#1e5645 0,#1e5645 14.285%,#28634e 14.285%,#28634e 28.57%)}
+.pm-pitch-details{inset:7px}
+.pm-player-slot{width:min(16.5%,clamp(62px,calc((100dvh - 300px)/var(--pm-row-scale,7.28)),96px));gap:2px;animation:pm-card-enter .36s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--pm-row,0)*65ms)}
+@keyframes pm-card-enter{from{opacity:.36;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
+.pm-shirt-number{padding:2px 1px;line-height:1.2;font-size:10px}
+.pm-venue{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.pm-venue-picture{min-height:256px}
+.pm-venue-details{padding:17px;gap:14px}
+.pm-venue-header h3{font-size:19px}
+.pm-venue-details dl{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pm-venue-details dl div{display:grid;gap:5px;padding:9px 0;font-size:12px;align-content:start}
+.pm-venue-details dd{text-align:left;font-size:15px}
+.pm-venue-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pm-venue-teams>div{gap:5px;padding:7px 0}
+.pm-venue-teams .pm-crest-frame{width:40px;height:40px}
+.pm-officials{padding:13px 16px}
+.pm-officials .referee-full .referee-official{flex-wrap:nowrap;align-items:flex-start;padding:10px;gap:10px}
+.pm-officials .referee-face{width:clamp(52px,5.5vw,78px);height:clamp(52px,5.5vw,78px);flex-basis:clamp(52px,5.5vw,78px)}
+.pm-officials .referee-policy{margin-top:10px;padding-top:8px}
+.pm-officials .referee-traits dd span{display:none}
+.broadcast-crest{filter:none;opacity:1;background:#fff;padding:5px;box-sizing:border-box;clip-path:polygon(10% 0,100% 0,100% 90%,90% 100%,0 100%,0 10%)}
+#game-app[data-screen-enter="true"] .broadcast-shell{animation:pm-enter .28s ease-out both}
+.pm-kickoff{position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;background:#0c1727;display:grid;align-content:center;gap:clamp(25px,6vw,68px);color:#fff;padding:clamp(16px,5vw,80px);animation:pm-kickoff-in .24s ease-out both}
+.pm-kickoff>.pm-hero-photo,.pm-kickoff-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+.pm-kickoff-shade{z-index:-2;background:linear-gradient(0deg,#091528e8,#0a1e3095)}
+.pm-kickoff::before{animation:pm-sweep .55s cubic-bezier(.2,.75,.2,1) both}
+@keyframes pm-sweep{from{transform:scaleX(.35);opacity:.15}to{transform:none;opacity:.59}}
+@keyframes pm-kickoff-in{from{opacity:.65}to{opacity:1}}
+.pm-kickoff-league{display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.pm-kickoff-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,45px)}
+.pm-kickoff-title{text-align:center;display:grid;gap:8px}
+.pm-kickoff-title>span{font-size:14px;font-weight:700}
+.pm-kickoff-title>strong{font-size:clamp(28px,6vw,82px);font-weight:700;letter-spacing:-.065em;line-height:1;white-space:nowrap;font-style:italic;animation:pm-kick-text .48s cubic-bezier(.15,.75,.3,1) both;text-shadow:0 4px 20px #04101f}
+.pm-kickoff-title>i{display:block;height:4px;background:#fff8;position:relative;overflow:hidden}
+.pm-kickoff-title>i::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:pm-kick-progress 1.65s linear both}
+@keyframes pm-kick-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pm-kick-text{from{transform:scale(.86);opacity:.5}to{transform:none;opacity:1}}
+.pm-kickoff-skip.button{position:absolute;bottom:clamp(16px,4vw,48px);right:clamp(16px,4vw,48px);border:1px solid #ffffff80;background:#0b1725c9;color:#fff;border-radius:0;font-weight:700;min-height:42px;padding:10px 20px}
+.pm-kickoff-skip:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(min-width:641px) and (max-height:820px){.pm-player-slot{width:min(16.5%,clamp(54px,calc((100dvh - 280px)/var(--pm-row-scale,7.28)),86px))}.pm-lineup-pitch{padding-block:9px;gap:4px}}
+@media(max-width:880px){.pm-top{gap:10px}.pm-officials .referee-full .referee-official{flex-direction:column;align-items:center}.pm-venue-details{padding:12px}.pm-venue-teams{grid-template-columns:1fr}.pm-venue-details dd{font-size:13px}}
+@media(max-width:640px){.game .pm-shell{gap:10px;padding:8px 12px 15px}.pm-top{padding-top:8px}.pm-fixture-hero{min-height:222px;padding:15px 8px;gap:12px}.pm-team-hero .pm-crest-frame{width:68px;padding:5px}.pm-team-hero h2{font-size:15px}.pm-vs{width:44px;height:44px;font-size:23px}.pm-vs::before{inset:0 4px}.pm-player-slot{width:min(17%,86px)}.pm-lineup-pitch{padding:10px 6px;gap:7px}.pm-venue{grid-template-columns:1fr}.pm-venue-picture{min-height:198px}.pm-venue-teams{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-officials .referee-full .referee-official{flex-direction:row;align-items:center}.pm-officials .referee-traits{max-width:none}.pm-kickoff{padding:12px}.pm-kickoff-match{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}.pm-kickoff-title{grid-column:1/-1;grid-row:2;justify-self:center}.pm-kickoff-title>strong{font-size:48px}.broadcast-crest{padding:3px}}
+@media(prefers-reduced-motion:reduce){.pm-content,.pm-fixture-hero .pm-hero-photo,.pm-versus .pm-team-hero,.pm-player-slot,.pm-kickoff,.pm-kickoff::before,.pm-kickoff-title>strong,.pm-kickoff-title>i::after,.pm-kickoff-match .pm-team-hero,#game-app[data-screen-enter="true"] .broadcast-shell{animation:none!important}}
+html[data-forza-reduce-motion="true"] :is(.pm-content,.pm-fixture-hero .pm-hero-photo,.pm-versus .pm-team-hero,.pm-player-slot,.pm-kickoff,.pm-kickoff-title>strong,.pm-kickoff-match .pm-team-hero,.broadcast-shell){animation:none!important}
+html[data-forza-reduce-motion="true"] .pm-kickoff::before,html[data-forza-reduce-motion="true"] .pm-kickoff-title>i::after{animation:none!important}
