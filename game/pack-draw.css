@@ -1,0 +1,36 @@
+#pack-reveal .opening{
+ background:radial-gradient(ellipse at center,#223e5c,#081525 72%);
+ min-height:min(570px,90dvh);
+}
+#pack-reveal .opening .pack-reveal-inner{position:static}
+#pack-reveal .opening #pack-dialog-title{font-size:15px;animation:draw-out .24s 1s both}
+#pack-reveal .opening .pack-btn{position:relative;z-index:5}
+#pack-reveal .opening .pack-opening-foil{z-index:2}
+#pack-reveal .opening .pack-reveal-lights{display:none}
+.draw-stage,.draw-rays,.draw-card{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.draw-stage{color:var(--draw-metal);background:radial-gradient(circle,currentColor,transparent 65%);animation:draw-light .42s 1.02s both}
+.draw-rays{inset:-70%;background:repeating-conic-gradient(#fff2 0deg,transparent 5deg 15deg);animation:draw-spin 20s linear infinite}
+.draw-stage i{position:absolute;width:4px;height:10px;background:currentColor;box-shadow:0 0 9px currentColor;animation:draw-spark 1.3s calc(1.08s + var(--lag)) ease-out both}
+#pack-reveal .draw-card{inset:16% 0;animation:draw-turn .75s 1.17s cubic-bezier(.15,.78,.28,1.12) both}
+#pack-reveal .draw-card .pack-player-card{width:min(192px,45vw,35dvh);filter:drop-shadow(0 12px 16px #02081988)}
+#pack-reveal .draw-title{position:absolute;top:7%;font:bold italic clamp(20px,4vw,32px)/1.1 Arial,sans-serif;color:var(--draw-metal);letter-spacing:.08em;animation:draw-light .3s 1.25s both}
+#pack-reveal.legend-draw .opening{background:radial-gradient(ellipse,#7c4517,#1d120d 63%,#090b14)}
+#pack-reveal.legend-draw .draw-title{animation:draw-stamp .55s 1.16s both;color:#ffe496;text-shadow:0 0 24px #ffa21c}
+#pack-reveal.legend-draw .draw-card{animation:draw-turn 1s 1.37s both,draw-gold .56s 2.16s both}
+.legend-draw .draw-stage i{animation-duration:2.1s}
+#pack-reveal.legend-draw .opening .pack-opening-foil{filter:drop-shadow(0 0 16px #ffb627)}
+#pack-reveal.legend-draw.pack-award #pack-dialog-title{background:linear-gradient(105deg,#201207,#744112,#2f1a09);color:#ffe099;border-color:#ffc152}
+#pack-reveal.legend-draw.pack-award .pack-profile-layout{background:linear-gradient(110deg,#60330f,#e6b55e 26%,#fff4d9 26.1%,white 69%)}
+#pack-reveal.legend-draw.pack-award .pack-result-card{filter:drop-shadow(0 3px 9px #92600f70)}
+@keyframes draw-spark{from{transform:rotate(var(--angle)) translateY(44px)}to{transform:rotate(var(--angle)) translateY(var(--travel)) rotateX(265deg);opacity:0}}
+@keyframes draw-light{from{opacity:0}to{opacity:1}}
+@keyframes draw-out{to{opacity:0}}
+@keyframes draw-spin{to{transform:rotate(360deg)}}
+@keyframes draw-turn{from{opacity:0;transform:perspective(800px) rotateY(-88deg) scale(.42)}to{opacity:1;transform:none}}
+@keyframes draw-stamp{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:none}}
+@keyframes draw-gold{0%{filter:brightness(0)}60%{filter:brightness(1.8) drop-shadow(0 0 24px gold)}100%{filter:none}}
+html[data-forza-reduce-motion=true] :is(.draw-stage,.draw-title){display:none}
+@media(prefers-reduced-motion:reduce){.draw-stage,.draw-title{display:none}}
+#pack-reveal .opening .pack-btn.skip{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:min(55%,205px)}
+#pack-reveal.pack-award .pack-reveal-inner{display:block;width:100%}
+#pack-reveal .draw-stage .pack-face img{visibility:visible}
