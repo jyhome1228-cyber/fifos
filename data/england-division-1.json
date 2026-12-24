@@ -10813,6 +10813,351 @@
             "physical": 57
           },
           "nameKo": "캐머런 벡퍼드"
+        },
+        {
+          "id": "ENG1-J-19",
+          "name": "Fabian Riedel",
+          "nameKo": "파비안 리델",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 12,
+          "overall": 68,
+          "stats": {
+            "diving": 69,
+            "handling": 67,
+            "kicking": 64,
+            "reflexes": 70,
+            "positioning": 67
+          },
+          "nationality": "Germany"
+        },
+        {
+          "id": "ENG1-J-20",
+          "name": "Nathan Okoro",
+          "nameKo": "네이선 오코로",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 70,
+          "stats": {
+            "pace": 66,
+            "shooting": 40,
+            "passing": 59,
+            "dribbling": 56,
+            "defending": 74,
+            "physical": 76
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-J-21",
+          "name": "Sven Lindholm",
+          "nameKo": "스벤 린드홀름",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 70,
+          "stats": {
+            "pace": 76,
+            "shooting": 54,
+            "passing": 68,
+            "dribbling": 69,
+            "defending": 69,
+            "physical": 68
+          },
+          "nationality": "Sweden"
+        },
+        {
+          "id": "ENG1-J-22",
+          "name": "Amine El Mansouri",
+          "nameKo": "아민 엘 만수리",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 69,
+          "stats": {
+            "pace": 74,
+            "shooting": 50,
+            "passing": 68,
+            "dribbling": 69,
+            "defending": 70,
+            "physical": 67
+          },
+          "nationality": "Morocco"
+        },
+        {
+          "id": "ENG1-J-23",
+          "name": "Luka Vukovic",
+          "nameKo": "루카 부코비치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 69,
+          "stats": {
+            "pace": 62,
+            "shooting": 54,
+            "passing": 70,
+            "dribbling": 64,
+            "defending": 74,
+            "physical": 72
+          },
+          "nationality": "Croatia"
+        },
+        {
+          "id": "ENG1-J-24",
+          "name": "Isaac Morgan",
+          "nameKo": "아이작 모건",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 69,
+          "stats": {
+            "pace": 68,
+            "shooting": 65,
+            "passing": 73,
+            "dribbling": 71,
+            "defending": 63,
+            "physical": 66
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-J-25",
+          "name": "Caio Ribeiro",
+          "nameKo": "카이우 리베이루",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 20,
+          "shirtNumber": 25,
+          "overall": 71,
+          "stats": {
+            "pace": 73,
+            "shooting": 68,
+            "passing": 71,
+            "dribbling": 75,
+            "defending": 43,
+            "physical": 57
+          },
+          "nationality": "Brazil"
+        },
+        {
+          "id": "ENG1-J-26",
+          "name": "Moussa Diagne",
+          "nameKo": "무사 디아뉴",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 72,
+          "stats": {
+            "pace": 76,
+            "shooting": 76,
+            "passing": 55,
+            "dribbling": 70,
+            "defending": 35,
+            "physical": 74
+          },
+          "nationality": "Senegal"
+        },
+        {
+          "id": "ENG1-J-27",
+          "name": "Alessio Conti",
+          "nameKo": "알레시오 콘티",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/J-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 21,
+          "shirtNumber": 27,
+          "overall": 71,
+          "stats": {
+            "pace": 75,
+            "shooting": 69,
+            "passing": 67,
+            "dribbling": 75,
+            "defending": 41,
+            "physical": 60
+          },
+          "nationality": "Italy"
         }
       ],
       "formation": "4-3-3",
@@ -10830,9 +11175,9 @@
         "ENG1-J-07"
       ],
       "strength": {
-        "rating": 71.6,
+        "rating": 72,
         "startingXI": 72.9,
-        "bench": 66.1,
+        "bench": 68.3,
         "attack": 73,
         "midfield": 73,
         "defence": 72.8,
