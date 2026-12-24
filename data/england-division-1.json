@@ -15247,6 +15247,351 @@
             "physical": 66
           },
           "nameKo": "뤼시앵 모로"
+        },
+        {
+          "id": "ENG1-N-19",
+          "name": "Emil Rasmussen",
+          "nameKo": "에밀 라스무센",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 75,
+          "stats": {
+            "diving": 76,
+            "handling": 74,
+            "kicking": 70,
+            "reflexes": 78,
+            "positioning": 75
+          },
+          "nationality": "Denmark"
+        },
+        {
+          "id": "ENG1-N-20",
+          "name": "Chukwudi Nnamdi",
+          "nameKo": "추쿠디 남디",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 74,
+          "stats": {
+            "pace": 71,
+            "shooting": 45,
+            "passing": 65,
+            "dribbling": 62,
+            "defending": 79,
+            "physical": 80
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG1-N-21",
+          "name": "Niels van den Berg",
+          "nameKo": "닐스 판덴베르흐",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 76,
+          "stats": {
+            "pace": 82,
+            "shooting": 58,
+            "passing": 74,
+            "dribbling": 76,
+            "defending": 76,
+            "physical": 72
+          },
+          "nationality": "Netherlands"
+        },
+        {
+          "id": "ENG1-N-22",
+          "name": "Rayan Bensaid",
+          "nameKo": "라얀 벤사이드",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 75,
+          "stats": {
+            "pace": 80,
+            "shooting": 55,
+            "passing": 74,
+            "dribbling": 75,
+            "defending": 77,
+            "physical": 73
+          },
+          "nationality": "Algeria"
+        },
+        {
+          "id": "ENG1-N-23",
+          "name": "Tomas Kral",
+          "nameKo": "토마시 크랄",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 76,
+          "stats": {
+            "pace": 68,
+            "shooting": 60,
+            "passing": 77,
+            "dribbling": 71,
+            "defending": 80,
+            "physical": 78
+          },
+          "nationality": "Czech Republic"
+        },
+        {
+          "id": "ENG1-N-24",
+          "name": "George Pennington",
+          "nameKo": "조지 페닝턴",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 75,
+          "stats": {
+            "pace": 74,
+            "shooting": 71,
+            "passing": 79,
+            "dribbling": 77,
+            "defending": 70,
+            "physical": 72
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-N-25",
+          "name": "Santiago Ibarra",
+          "nameKo": "산티아고 이바라",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 20,
+          "shirtNumber": 25,
+          "overall": 78,
+          "stats": {
+            "pace": 80,
+            "shooting": 75,
+            "passing": 79,
+            "dribbling": 82,
+            "defending": 47,
+            "physical": 63
+          },
+          "nationality": "Argentina"
+        },
+        {
+          "id": "ENG1-N-26",
+          "name": "Wilfried Kone",
+          "nameKo": "윌프리드 코네",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 78,
+          "stats": {
+            "pace": 82,
+            "shooting": 82,
+            "passing": 62,
+            "dribbling": 77,
+            "defending": 40,
+            "physical": 79
+          },
+          "nationality": "Ivory Coast"
+        },
+        {
+          "id": "ENG1-N-27",
+          "name": "Matteo Ricciardi",
+          "nameKo": "마테오 리차르디",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/N-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 21,
+          "shirtNumber": 27,
+          "overall": 77,
+          "stats": {
+            "pace": 81,
+            "shooting": 76,
+            "passing": 74,
+            "dribbling": 81,
+            "defending": 47,
+            "physical": 66
+          },
+          "nationality": "Italy"
         }
       ],
       "formation": "4-3-3",
@@ -15264,9 +15609,9 @@
         "ENG1-N-07"
       ],
       "strength": {
-        "rating": 78,
+        "rating": 78.2,
         "startingXI": 78.9,
-        "bench": 74.3,
+        "bench": 75.3,
         "attack": 78,
         "midfield": 81.7,
         "defence": 77.8,
