@@ -323,3 +323,10 @@ html[data-forza-reduce-motion="true"] #game-app .draft-onboarding .coach-carouse
 #game-app .draft-onboarding .draft-orbit-preview .draft-region-preview,#game-app .draft-onboarding .draft-orbit-preview .select-club-detail{border:0;box-shadow:none}
 #game-app .draft-onboarding .onboarding-actions{border:0;box-shadow:none;background:linear-gradient(0deg,#f2f4f6 0%,#f2f4f6 82%,#f2f4f6e3 100%)}
 @media(max-width:480px){#game-app .draft-onboarding .coach-carousel-top,#game-app .draft-onboarding .draft-orbit-heading{top:0;right:4px}#game-app .draft-onboarding .coach-carousel-counter b,#game-app .draft-onboarding .draft-orbit-count b{font-size:16px}#game-app .draft-onboarding .coach-carousel-arrow,#game-app .draft-onboarding .draft-orbit-arrow{width:31px;height:44px}#game-app .draft-onboarding .coach-carousel-controls,#game-app .draft-onboarding .draft-orbit-controls{padding:3px 5px 6px;min-height:35px}#game-app .draft-onboarding .coach-carousel-jump select,#game-app .draft-onboarding .draft-orbit-controls select{max-width:200px}}
+
+/* Prevent wraparound cards crossing the selected card, and keep adjacent labels clear. */
+#game-app .draft-onboarding .draft-orbit-card[data-orbit-wrap="true"]{transition:none!important}
+@media(min-width:901px){
+ #game-app .draft-onboarding .coach-carousel{--coach-width:clamp(205px,21.4vw,360px);--coach-step:calc(var(--coach-width)*.95)}
+ #game-app .draft-onboarding .draft-orbit,#game-app .draft-onboarding .draft-orbit-club .draft-orbit{--orbit-step:calc(var(--orbit-width)*.96)}
+}
