@@ -172,12 +172,13 @@ function showAppointmentEntry(entry){
  if(!entry||state.page!=="dashboard"||state.career?.id!==entry.careerId||state.tab!=="overview")return;
  if(document.documentElement?.dataset?.forzaReduceMotion==="true"||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)return;
  const club=byClub(entry.clubId);if(!club||!el.insertAdjacentHTML)return;
- el.insertAdjacentHTML("beforeend",'<div class="appointment-handoff" '+clubTint(club)+' role="status"><div class="appointment-handoff-inner">'+logo(club,"appointment-handoff-crest")+'<strong>'+esc(club.nameKo)+'</strong><span>'+esc(state.career.manager)+' 감독님, 부임을 축하합니다.</span></div></div>');
+ el.insertAdjacentHTML("beforeend",'<div class="appointment-handoff" '+clubTint(club)+' role="status"><div class="appointment-handoff-inner">'+logo(club,"appointment-handoff-crest")+'<strong>'+esc(club.nameKo)+'</strong><span>'+esc(managerSalutation(state.career.manager))+', 부임을 축하합니다.</span></div></div>');
  const overlay=el.querySelector(".appointment-handoff");if(!overlay)return;
  const cleanup=()=>{clearTimeout(timer);overlay.remove()};
  const timer=setTimeout(cleanup,1700);overlay.addEventListener("animationend",e=>{if(e.target===overlay)cleanup()});
 }
 let lastWizardPreviewKey="",pendingClubReveal="",pendingRegionReveal="";
+function managerSalutation(value){const name=String(value||"").trim();return !name?"감독님":name.endsWith("감독님")?name:name.endsWith("감독")?name+"님":name+" 감독님";}
 function validManagerName(value){const name=String(value||"").trim();return name.length>=1&&name.length<=24;}
 function managerNamePicker(){return '<section class="manager-name-stage"><div class="manager-name-entry"><label for="manager">감독 이름</label><input type="text" id="manager" name="manager" maxlength="24" autocomplete="off" placeholder="예: 박재영" value="'+esc(state.manager)+'" aria-describedby="manager-name-help"><p id="manager-name-help">1~24자 · 입력한 이름이 커리어와 경기 기록에 사용됩니다.</p></div></section>';}
 function wizard(){
@@ -190,7 +191,7 @@ function wizard(){
  pendingClubReveal="";pendingRegionReveal="";
  if(step===5&&club)content=draftAppointment(club,league);
  const blocked=step===0?!validManagerName(state.manager):step===1?!coaches.byId(state.coachId):step===2?!leagues.some(l=>l.id.startsWith(state.country)&&l.ready)||!state.country:step===3?!league?.ready:step===4?!club:!club||!league?.ready;
- const selectedCoach=coaches.byId(state.coachId),titles=["감독 이름 입력","감독 프로필 선택","국가 선택","리그 선택","구단 선택","부임 준비"],descriptions=["커리어에서 사용할 이름을 입력하세요.",state.manager+" 감독님, 자신을 대표할 프로필을 선택하세요.",state.manager+" 감독님, 첫 시즌을 시작할 국가를 선택하세요.","첫 시즌에 도전할 무대를 선택하세요.","엠블럼을 넘겨보며 당신이 이끌 구단을 선택하세요.","감독님, 새로운 여정을 시작할 시간입니다."],selection=step===0?"":step===1?selectedCoach?.nameKo:step===2?core.COUNTRIES[state.country]:step===3?league?.nameKo:club?.nameKo;
+ const selectedCoach=coaches.byId(state.coachId),titles=["감독 이름 입력","감독 프로필 선택","국가 선택","리그 선택","구단 선택","부임 준비"],descriptions=["커리어에서 사용할 이름을 입력하세요.",managerSalutation(state.manager)+", 자신을 대표할 프로필을 선택하세요.",managerSalutation(state.manager)+", 첫 시즌을 시작할 국가를 선택하세요.","첫 시즌에 도전할 무대를 선택하세요.","엠블럼을 넘겨보며 당신이 이끌 구단을 선택하세요.","감독님, 새로운 여정을 시작할 시간입니다."],selection=step===0?"":step===1?selectedCoach?.nameKo:step===2?core.COUNTRIES[state.country]:step===3?league?.nameKo:club?.nameKo;
  const action=["프로필 선택","감독 선택 완료","국가 선택 완료","리그 선택 완료","이 구단 선택","커리어 시작"][step];
  const previewKey=[step,state.coachSet,state.coachId,state.country,state.league,state.club].join(":");const previewEnter=lastWizardPreviewKey!==previewKey;lastWizardPreviewKey=previewKey;
  el.innerHTML='<section class="workspace wizard game-onboarding draft-onboarding onboarding-step-'+step+'" data-preview-enter="'+previewEnter+'"><div class="onboarding-body"><div class="onboarding-stage"><div class="onboarding-intro"><div class="onboarding-prompt"><h1 id="onboarding-title" tabindex="-1" data-motion-text="title">'+esc(titles[step])+'</h1><p data-motion-text="body">'+esc(descriptions[step])+'</p></div><ol class="onboarding-steps" aria-label="커리어 설정 진행 단계">'+names.map((name,i)=>'<li class="'+(step===i?"current":step>i?"complete":"")+'" '+(step===i?'aria-current="step"':'')+'><span class="onboarding-step-dot" aria-hidden="true"></span><span>'+name+'</span></li>').join("")+'</ol></div><div class="onboarding-content">'+content+'</div>'+(state.error?'<p role="alert" class="error">'+esc(state.error)+'</p>':'')+'</div></div><footer class="onboarding-actions"><div class="onboarding-action-inner">'+button("이전",step===0?"launch":"back","button secondary")+'<div class="onboarding-selection">'+(selection?''+(step>=4&&club?logo(club,"draft-footer-crest"):"")+'<span>선택</span><strong>'+esc(selection)+'</strong>':(step===0?'':'<span>선택을 완료하면 다음 단계로 이동할 수 있습니다.</span>'))+'</div>'+button(action,step===5?"start":"next","button primary",blocked)+'</div></footer></section>';
@@ -380,7 +381,7 @@ function statsPanel(s,l){
 function careerHome(s,l,t,fixtures,next,current){
  const rows=comp.standings(l.teams.map(x=>x.id),s.fixtures),own=rows.find(x=>x.id===t.id),played=fixtures.filter(match.played),recent=played.slice(-4).reverse(),last=recent[0],fit=current.ids.length?Math.round(current.ids.reduce((sum,id)=>sum+fitness.value(s.fitness,id),0)/current.ids.length):0,unavailable=t.players.filter(p=>discipline.blocked(s.discipline,p.id)).length,style=match.TACTICS[state.tactic]?.name||"균형",coach=coaches.byId(s.managerProfileId);
  const opponent=next?byClub(next.home===t.id?next.away:next.home):null,venue=next?byClub(next.home):null;
- const title=!played.length?s.manager+" 감독님, 환영합니다.":!next?"감독님, 시즌을 마쳤습니다.":s.manager+" 감독님, 다음 경기를 준비할 시간입니다.";
+ const title=!played.length?managerSalutation(s.manager)+", 환영합니다.":!next?"감독님, 시즌을 마쳤습니다.":managerSalutation(s.manager)+", 다음 경기를 준비할 시간입니다.";
  const previousResult=last?(last.home===t.id?last.homeGoals-last.awayGoals:last.awayGoals-last.homeGoals):0;
  const recap=!last?"":previousResult>0?"직전 경기에서 승리했습니다. ":previousResult===0?"직전 경기를 무승부로 마쳤습니다. ":"직전 경기는 아쉽게 패했습니다. ";
  const message=!next?"정규 리그 일정을 모두 마쳤습니다. 이번 시즌의 성적과 선수 기록을 확인해 보세요.":state.lineupDirty?"변경한 전술과 선발 명단을 저장한 후 경기를 시작해 주세요.":unavailable?recap+unavailable+"명의 선수가 출전할 수 없습니다. 경기 전 출전 명단을 확인해 주세요.":!played.length?t.nameKo+"에서의 첫 경기입니다. 선발 명단을 확인하고 시즌을 시작해 보세요.":fit<80?recap+"선발 선수들의 평균 체력이 "+fit+"입니다. 체력과 상대 전술을 확인하고 선발 명단을 조정해 보세요.":recap+(opponent?.nameKo||"다음 상대")+"와의 "+(next.home===t.id?"홈":"원정")+" 경기를 준비해 보세요.";
