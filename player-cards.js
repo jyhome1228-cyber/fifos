@@ -1,0 +1,30 @@
+"use strict";
+(function(root){
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const color=(v,fallback="#25354c")=>/^#[0-9a-f]{6}$/i.test(v||"")?v:fallback;
+ const luminance=hex=>{const rgb=color(hex).slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};
+ const asset=(p,base)=>typeof p==="string"&&/^public\/assets\/[a-z0-9_./-]+$/i.test(p)&&!p.includes("..")?new URL(p,base).href:"";
+ const classes={red:"#a82438",legend:"#68429a","lost-nations":"#2a536e",moment:"#347f83",pioneers:"#8a633c",ballon:"#ae7b20"};
+ function palette(p,t){const kit=color(t?.kitPlan?.primaryColor||t?.primaryColor);let accent=luminance(kit)>.78?color(t?.kitPlan?.secondaryColor||t?.secondaryColor||t?.crest?.primaryColor):kit;if(luminance(accent)>.88)accent="#25354c";return {kit,accent:classes[p.collection]||accent};}
+ function cardFrame(mini=false){return '<svg class="card-frame" viewBox="0 0 300 '+(mini?356:455)+'" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110 106 0H194L0 198Z" fill="#fff" opacity=".75"/><path d="M300 98 138 256 116 256 300 76Z" fill="currentColor" opacity=".055"/><path d="M300 128 169 256" stroke="currentColor" opacity=".13"/><path d="M0 315 41 356H0Z" fill="currentColor" opacity=".11"/><path d="M0 315 41 356" stroke="currentColor" stroke-width="1.6" opacity=".36"/><path d="M0 1H300V8H0Z M0 8H54L46 16H0Z M246 8H300V16H254Z" fill="currentColor"/><path d="M10 21V53 M290 21V53 M9 436V445H36 M291 436V445H264" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M0 356H300" stroke="currentColor" stroke-width="3"/><path d="M134 356 142 348H158L166 356 158 364H142Z" fill="currentColor"/></svg>'}
+ function initials(p){return esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));}
+ function portraitCss(q,id,base,audit={}){
+  const url=asset(q?.path,base);if(!url)return "";
+  const c=q.crop,w=q.sheetWidth,h=q.sheetHeight,validCrop=[w,h,c?.x,c?.y,c?.width,c?.height].every(Number.isFinite)&&c.width>0&&c.height>0&&c.x>=0&&c.y>=0&&c.x+c.width<=w&&c.y+c.height<=h;
+  const col=Math.max(0,Math.min(2,Number(q.column)||0)),row=Math.max(0,Math.min(2,Number(q.row)||0));
+  const grid=!validCrop||(w===c.width*3&&h===c.height*3&&c.x===col*c.width&&c.y===row*c.height);
+  const pts=audit.clips?.[id],valid=grid&&Array.isArray(pts)&&pts.length>=6&&pts.length%2===0&&pts.every(v=>Number.isFinite(v)&&v>=0&&v<=418);
+  const offset=valid&&row>0?Math.max(-24,Math.min(0,Number(audit.offsetY?.[id])||0)):0;
+  const x=grid?col*50:w===c.width?0:100*c.x/(w-c.width),y=grid?(row*418+offset)/836*100:h===c.height?0:100*c.y/(h-c.height);
+  const polygon=valid?"clip-path:polygon("+Array.from({length:pts.length/2},(_,i)=>(pts[i*2]/418*100).toFixed(3)+"% "+(pts[i*2+1]/418*100).toFixed(3)+"%").join(",")+");":"";
+  const top=!valid&&(grid?row>0:c.y>0),left=!valid&&(grid?col>0:c.x>0),right=!valid&&(grid?col<2:c.x+c.width<w),bottom=!valid&&(grid?row<2:c.y+c.height<h);
+  const version=/^[a-f0-9]{12}$/.test(q.assetVersion||"")?"?v="+q.assetVersion:q.path==="public/assets/players/I-03.webp"?"?v=abb0eb2b":"";
+  return 'background-image:url(&quot;'+esc(url+version)+'&quot;);background-size:'+(grid?"300% 300%":100*w/c.width+"% "+100*h/c.height+"%")+';background-position:'+x+'% '+y+'%;'+polygon+'--seam-top:'+(top?"2.8%":"0%")+';--seam-top-fade:'+(top?"4%":"0%")+';--seam-left:'+(left?"4%":"0%")+';--seam-left-fade:'+(left?"5.2%":"0%")+';--seam-right:'+(right?"4%":"0%")+';--seam-right-fade:'+(right?"5.2%":"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4%":"0%");
+ }
+ function art(p,t,base,opts={}){
+  const {kit,accent}=palette(p,t),mini=opts.mini===true,style=portraitCss(p.portrait,p.id,base,opts.audit),portrait=opts.portraitHtml?'<span class="card-portrait card-face-custom">'+opts.portraitHtml+'</span>':style?'<span class="card-portrait" style="'+style+'" aria-hidden="true"></span>':'<span class="card-portrait card-initials" aria-hidden="true">'+initials(p)+'</span>';
+  const c=t?.crest||{},crest=asset(luminance(c.primaryColor||kit)>.58?(c.reversePath||c.primaryPath):c.primaryPath,base),badge=crest?'<img class="card-crest" src="'+esc(crest)+'" alt="" loading="lazy" decoding="async">':'<span class="card-crest card-crest-fallback">'+esc(t?.shortName||"FE")+'</span>';
+  return '<span class="card-art fe-card'+(mini?" fe-card-mini":"")+'" style="--kit:'+kit+';--card-accent:'+accent+'">'+cardFrame(mini)+portrait+(mini?"":'<span class="card-rating"><strong>'+esc(opts.overall??p.overall??"—")+'</strong><span>'+esc(opts.position||p.position)+'</span></span>'+badge+'<span class="card-name"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(opts.caption||p.collectionName||"26/27")+'</span></span>')+'</span>';
+ }
+ root.FIFOSPlayerCards={art,palette,portraitCss};
+})(globalThis);

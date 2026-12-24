@@ -768,3 +768,27 @@ html[data-forza-reduce-motion="true"] .game :is(.select-coach-card,.select-club-
 @media(max-width:420px){.game .select-coach-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.welcome-copy h1{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.welcome-copy,.welcome-image{animation:none!important}.game .game-icon-btn{transition:none}}
 html[data-forza-reduce-motion="true"] .welcome-copy,html[data-forza-reduce-motion="true"] .welcome-image{animation:none!important}
+
+/* Full-size squad and club player cards use the database frame. Dense tactical and match lists use its square variant. */
+.game .squad-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(142px,13vw,200px),1fr));gap:16px 12px}
+.game .squad-player-card.framed-squad-card{border:0;background:transparent;overflow:visible;box-shadow:none;display:flex;align-items:stretch}
+.game .framed-squad-card:hover{box-shadow:none;transform:none}
+.game .framed-squad-card:hover>.fe-card,.game .framed-squad-card:focus-visible>.fe-card{border-color:var(--card-accent);box-shadow:0 4px 12px #18202d14}
+.game .framed-squad-card .squad-card-info{background:transparent;padding:7px 1px 0;gap:5px}
+.framed-card-meta{display:flex;justify-content:space-between;gap:4px;align-items:center;white-space:nowrap;font-size:11px;line-height:1.4;color:#556171;font-variant-numeric:tabular-nums}
+.framed-card-meta>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.game .framed-squad-card .squad-card-meta{font-size:10px;color:#667483}
+.game .framed-squad-card .squad-card-fitness{margin-top:0}
+.game .identity-stars .framed-identity,.game .branded-dashboard .home-identity-stars .framed-identity,.game .select-club-detail-body .identity-stars .framed-identity{display:block;min-width:0;border:0;padding:0;overflow:visible;background:transparent;box-shadow:none}
+.game .framed-detail-photo{display:flex;align-items:center;justify-content:center;padding:10px;background:transparent;border:0;overflow:visible}
+.game .squad-detail-photo.framed-detail-photo .fe-card{max-width:210px}
+.game .tac-selected-photo.framed-detail-photo{padding:0}
+.game .result-mom-portrait.framed-detail-photo{padding:10px}
+.game .result-mom-portrait.framed-detail-photo .fe-card{max-width:174px}
+.game .tac-roster-photo,.game .tac-pitch-photo,.game .broadcast-player-photo,.game .result-rating-photo,.game .result-highlight-photo,.game .replay-person-photo{background:transparent}
+.game .tac-pitch-photo{border:0}
+.game .tac-roster-player.unavailable .fe-card{filter:grayscale(.7);opacity:.65}
+@media(max-width:760px){.game .squad-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 7px}.game .framed-card-meta{font-size:10px}.game .framed-squad-card .squad-card-info{padding:5px 0 0}.game .framed-squad-card .squad-card-meta{font-size:9px}.game .framed-detail-photo{padding:6px}.game .result-mom-portrait.framed-detail-photo{padding:5px}}
+@media(max-width:430px){.game .squad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.game .tac-selected-photo.framed-detail-photo>.fe-card{position:relative;top:auto;left:auto;color:#18202d;font-size:inherit;font-weight:inherit}

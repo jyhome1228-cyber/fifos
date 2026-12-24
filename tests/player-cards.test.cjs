@@ -1,0 +1,26 @@
+"use strict";
+// Run: node tests/player-cards.test.cjs
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+require("../player-cards.js");require("../game/player-packs.js");
+const C=FIFOSPlayerCards,P=FIFOSPlayerPacks,base=new URL("https://example.test/fifos/"),raw=require("../data/england-division-1.json"),t=raw.teams[0],p=t.players[0];
+const normal=C.art(p,t,base);
+assert.match(normal,/viewBox="0 0 300 455"/);assert.match(normal,/card-crest/);assert.match(normal,/card-rating/);assert.match(normal,/26\/27/);assert.ok(normal.includes(p.nameKo));
+assert.match(C.art(p,t,base,{mini:true}),/fe-card-mini/);assert.doesNotMatch(C.art(p,t,base,{mini:true}),/card-name/);
+assert.match(C.art({...p,portrait:undefined},t,base),/card-initials/);
+assert.match(C.art({...p,portrait:{path:"https://bad.example/image.webp"}},t,base),/card-initials/);
+assert.equal(C.palette(p,{primaryColor:"#ffffff",secondaryColor:"#d6a521"}).accent,"#d6a521");
+const classes=new Set();for(const s of P.validate(require("../data/special-players.json"))){const card=P.playerCard(s,base,true);assert.match(card,/fe-card/);assert.match(card,/card-face-custom/);assert.match(card,/pack-attributes/);assert.ok(card.includes(s.nameKo));classes.add(C.palette(s,t).accent)}assert.equal(classes.size,6);
+const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null}};
+const ctx=vm.createContext({URL,console,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){}});ctx.window=ctx;
+for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches"])vm.runInContext(read("game/"+n+".js"),ctx);
+vm.runInContext(read("player-cards.js"),ctx);vm.runInContext(read("data/player-profiles.js"),ctx);
+const league=ctx.FIFOSCore.world([raw])[0],career=ctx.FIFOSCore.createCareer("테스트",league,t.id,"test-frame"),plan=ctx.FIFOSLineup.defaultPlan(t);
+vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__frame={setup(c,l){state.page="dashboard";state.career=c;leagues=[l];},squad:(s,l,t,p)=>squadPanel(s,l,t,p),tactics:(s,t)=>lineupPanel(s,t),stars:t=>starCards(t),detail:(s,l,t,p,plan)=>squadDetail(s,l,t,p,plan)};',ctx);
+ctx.__frame.setup(career,league);
+assert.equal((ctx.__frame.squad(career,league,t,plan).match(/class="card-art fe-card"/g)||[]).length,t.players.length);
+assert.match(ctx.__frame.tactics(career,t),/fe-card-mini/);assert.match(ctx.__frame.tactics(career,t),/class="card-art fe-card"/);
+assert.equal((ctx.__frame.stars(t).match(/class="card-art fe-card"/g)||[]).length,3);
+assert.match(ctx.__frame.detail(career,league,t,p,plan),/class="card-art fe-card"/);
+assert.match(read("database/index.html"),/player-cards\.js/);assert.match(read("game/index.html"),/player-cards\.js/);assert.match(read("app.js"),/FIFOSPlayerCards\.art/);
+console.log("PASS: common database/career card, normal and special frames, all 148 special card portraits, compact variant, squad, tactics, club stars and player detail");

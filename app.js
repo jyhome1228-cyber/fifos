@@ -25,13 +25,6 @@ function crest(t,cls=""){
  return '<img class="database-crest '+esc(cls)+contrast+'" src="'+esc(reverse||primary)+'" alt="'+esc(t.name)+' 엠블럼" loading="lazy" decoding="async">';
 }
 const playerName=p=>p.nameKo||p.name;
-function kitAccent(t){
- const base=color(t.kitPlan?.primaryColor||t.primaryColor);
- // White/light shirts retain their primary fill; use the contrasting trim for the frame.
- const l=luminance(base);
- return {base,accent:l>.78?color(t.kitPlan?.secondaryColor||t.secondaryColor||t.crest?.primaryColor,"#25354c"):base};
-}
-function cardFrame(){return '<svg class="card-frame" viewBox="0 0 300 455" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110 106 0H194L0 198Z" fill="#fff" opacity=".75"/><path d="M300 98 138 256 116 256 300 76Z" fill="currentColor" opacity=".055"/><path d="M300 128 169 256" stroke="currentColor" opacity=".13"/><path d="M0 315 41 356H0Z" fill="currentColor" opacity=".11"/><path d="M0 315 41 356" stroke="currentColor" stroke-width="1.6" opacity=".36"/><path d="M0 1H300V8H0Z M0 8H54L46 16H0Z M246 8H300V16H254Z" fill="currentColor"/><path d="M10 21V53 M290 21V53 M9 436V445H36 M291 436V445H264" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M0 356H300" stroke="currentColor" stroke-width="3"/><path d="M134 356 142 348H158L166 356 158 364H142Z" fill="currentColor"/></svg>'}
 // Per-player clipping geometry calculated from the 88 original transparent sheets.
 let portraitAudit={clips:{},offsetY:{}};
 function portraitStyle(q,id){
@@ -45,11 +38,8 @@ function portraitStyle(q,id){
  return 'background-image:url(&quot;'+esc(asset(q.path)+(/^[a-f0-9]{12}$/.test(q.assetVersion||'')?'?v='+q.assetVersion:q.path==='public/assets/players/I-03.webp'?'?v=abb0eb2b':''))+'&quot;);background-position:'+col*50+'% '+y+'%;'+polygon+'--seam-top:'+(top?'2.8%':'0%')+';--seam-top-fade:'+(top?'4%':'0%')+';--seam-left:'+(left?'4%':'0%')+';--seam-left-fade:'+(left?'5.2%':'0%')+';--seam-right:'+(right?'4%':'0%')+';--seam-right-fade:'+(right?'5.2%':'0%')+';--seam-bottom:'+(bottom?'3%':'0%')+';--seam-bottom-fade:'+(bottom?'4%':'0%');
 }
 function playerCard(p){
- const t=teamById.get(p.teamId),{base,accent}=kitAccent(t),q=p.portrait;
- const title=playerName(p);
- const img=q?'<span class="card-portrait" style="'+portraitStyle(q,p.id)+'"></span>':'';
- const crestPath=luminance(t.crest?.primaryColor||base)>.58?(t.crest?.reversePath||t.crest?.primaryPath):t.crest?.primaryPath;
- return '<button class="player-card" data-player="'+esc(p.id)+'" type="button" aria-label="'+esc(title+' '+p.position+' '+p.overall+' 선수 정보')+'" style="--kit:'+base+';--card-accent:'+accent+'"><div class="card-art">'+cardFrame()+img+'<div class="card-rating"><strong>'+p.overall+'</strong><span>'+esc(p.position)+'</span></div><img class="card-crest" src="'+esc(asset(crestPath))+'" alt="" loading="lazy"><div class="card-name"><strong>'+esc(title)+'</strong><span>26/27</span></div></div><div class="card-meta"><span>'+esc(p.position)+' · '+p.age+'세</span><span>NO. '+p.shirtNumber+'</span></div></button>';
+ const t=teamById.get(p.teamId),title=playerName(p);
+ return '<button class="player-card" data-player="'+esc(p.id)+'" type="button" aria-label="'+esc(title+' '+p.position+' '+p.overall+' 선수 정보')+'">'+window.FIFOSPlayerCards.art(p,t,databaseRoot,{audit:portraitAudit})+'<div class="card-meta"><span>'+esc(p.position)+' · '+p.age+'세</span><span>NO. '+p.shirtNumber+'</span></div></button>';
 }
 function playerCards(ps){return '<div class="player-card-grid">'+ps.map(playerCard).join("")+'</div>'}
 function viewControls(scope){const selected=scope==="roster"?state.rosterView:state.playerView;return '<div class="view-controls" role="group" aria-label="선수 보기"><button type="button" data-view-scope="'+scope+'" data-player-view="cards" aria-pressed="'+(selected==="cards")+'">카드</button><button type="button" data-view-scope="'+scope+'" data-player-view="table" aria-pressed="'+(selected==="table")+'">목록</button></div>'}

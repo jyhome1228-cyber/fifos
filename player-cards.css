@@ -1,0 +1,20 @@
+
+/* FORZA ELEVEN — unified player-card frame (database and career). */
+.fe-card.card-art{display:block;position:relative;isolation:isolate;width:100%;min-width:0;aspect-ratio:300/455;overflow:hidden;border:1px solid #cdd1d8;background:linear-gradient(to bottom,transparent 78.2%,#fff 78.2%),linear-gradient(135deg,#fff 0%,#eff1f4 54%,#dce0e5 100%);container-type:inline-size;box-sizing:border-box;text-align:left}
+.fe-card.card-art:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 24%,var(--kit) 100%);opacity:.055;pointer-events:none}
+.fe-card .card-frame{position:absolute;inset:0;width:100%;height:100%;color:var(--card-accent);z-index:1;pointer-events:none}
+.fe-card .card-portrait{display:block;position:absolute;bottom:21.8%;width:92%;left:4%;aspect-ratio:1;background-size:300% 300%;background-repeat:no-repeat;z-index:2;--sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 88%,transparent 100%);--sprite-horizontal:linear-gradient(to right,transparent var(--seam-left,0%),#000 var(--seam-left-fade,0%),#000 calc(100% - var(--seam-right-fade,0%)),transparent calc(100% - var(--seam-right,0%)));-webkit-mask-image:var(--sprite-vertical),var(--sprite-horizontal);-webkit-mask-composite:source-in;mask-image:var(--sprite-vertical),var(--sprite-horizontal);mask-composite:intersect}
+.fe-card .card-rating{position:absolute;top:7%;left:8%;z-index:4;display:flex;flex-direction:column;line-height:1;color:#19212e}
+.fe-card .card-rating strong{font-size:23cqw;font-weight:900;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.fe-card .card-rating span{font-size:8cqw;font-weight:800;margin-top:4%}
+.fe-card .card-crest{position:absolute;top:7%;right:7%;width:17%;height:14%;object-fit:contain;z-index:4}
+.fe-card .card-crest-fallback{display:grid;place-items:center;color:#172332;font-size:5cqw;font-weight:850}
+.fe-card .card-name{position:absolute;bottom:0;left:0;right:0;height:21.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4%;padding:4% 5% 2%;background:transparent;color:#18202d;z-index:2}
+.fe-card .card-name strong{font-size:8cqw;line-height:1.18;font-weight:800;letter-spacing:-.035em;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+.fe-card .card-name span{font-size:5.3cqw;font-weight:650;letter-spacing:.025em;color:#677281;max-width:100%;text-align:center;overflow-wrap:anywhere}
+.fe-card .card-initials{display:grid;place-items:center;color:#6c7884;font-size:20cqw;font-weight:800}
+.fe-card .card-face-custom .pack-face{display:block;width:100%;height:100%;aspect-ratio:1;margin:0;position:relative;mask-image:none;background:transparent;overflow:hidden}
+.fe-card.card-art.fe-card-mini{aspect-ratio:1;background:linear-gradient(135deg,#fff,#e9edf0)}
+.fe-card.fe-card-mini .card-portrait{bottom:0;width:100%;left:0}
+.fe-card-mini .card-frame{z-index:3}
+@media(prefers-reduced-motion:reduce){.fe-card{transition:none!important}}
