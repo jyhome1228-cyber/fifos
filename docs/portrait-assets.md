@@ -9,3 +9,7 @@ The visual target is a football game player-card portrait, not a passport or sta
 Keep hands and complete heads inside each cell and leave transparent separation. Do not include another player's shoulders or hands in the crop. Verify all nine images visually before registering the sheet. When replacing an existing sheet, retain the roster IDs and data and update the asset hash and portrait manifest to invalidate cached images.
 
 Reference for expressive composition: FRA2-I player atlases.
+
+## Clip coordinate contract
+
+`portrait.crop` is the atlas-space rectangle. Every point in `data/portrait-clips.json` is **local to the cropped cell**, in the range `0..418` for a 418 × 418 portrait. For a full-cell mask, use `[0,0,418,0,418,418,0,418]` regardless of row/column; do not add the atlas crop origin. The targeted regression test is `node tests/eng4-portrait-clips.test.cjs`.
