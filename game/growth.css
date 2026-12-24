@@ -139,3 +139,32 @@
 @media(max-width:800px){#game-app .growth-layout{grid-template-columns:1fr}#game-app .growth-roster-list{max-height:300px}#game-app .growth-header{padding:15px}#game-app .growth-total{gap:10px}#game-app .growth-total>div{padding-left:10px}#game-app .growth-total strong{font-size:22px}#game-app .growth-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#game-app .growth-roster,#game-app .growth-detail{padding:12px}}
 @media(max-width:580px){#game-app .growth-header{flex-direction:column;align-items:stretch}#game-app .growth-total{border-top:1px solid #ffffff35;padding-top:10px;justify-content:space-between}#game-app .growth-total>div{border-left:0;padding:0}#game-app .growth-stat-grid{grid-template-columns:1fr}#game-app .growth-player-hero{grid-template-columns:90px minmax(0,1fr);gap:10px;padding:10px}#game-app .growth-identity>strong{font-size:17px}#game-app .growth-balance{padding:8px}#game-app .growth-balance>b{font-size:20px}#game-app .growth-player{grid-template-columns:36px minmax(0,1fr) 72px 54px;gap:5px;padding:7px 5px}#game-app .growth-table-heading{grid-template-columns:minmax(0,1fr) 72px 54px;gap:5px;padding:7px 5px}#game-app .growth-face{width:36px;height:40px}}
 @media(prefers-reduced-motion:reduce){#game-app .growth-stat.growth-applied{animation:none}}
+
+/* Follow-up from deployed UI: tighter player header, larger figures, steady allocation grid. */
+#game-app .growth-header{padding:16px 22px}
+#game-app .growth-layout{gap:14px}
+#game-app .growth-player-hero{grid-template-columns:clamp(100px,10vw,120px) minmax(0,1fr);gap:20px;padding:12px;margin-bottom:15px}
+#game-app .growth-card .fe-card{max-width:120px}
+#game-app .growth-identity>strong{font-size:21px}
+#game-app .growth-identity>span{font-size:13px}
+#game-app .growth-balance{padding:9px 12px}
+#game-app .growth-balance>b{font-size:27px}
+#game-app .growth-player-name strong{font-size:14px}
+#game-app .growth-player-name small,#game-app .growth-player-level small{font-size:11px}
+#game-app .growth-roster-list{max-height:496px}
+#game-app .growth-player{height:62px;min-height:62px;box-sizing:border-box}
+#game-app .growth-stat{grid-template-columns:minmax(0,1fr) minmax(96px,auto) auto;min-height:72px}
+#game-app .growth-stat-label>span{font-size:14px}
+#game-app .growth-stat-values{display:grid;grid-template-columns:minmax(32px,auto) 12px minmax(38px,auto);gap:4px;align-items:end;text-align:center}
+#game-app .growth-stat-values>div{display:grid;justify-items:center;gap:2px}
+#game-app .growth-stat-values>div small{font-size:10px;line-height:1.2;color:#52677d;white-space:nowrap}
+#game-app .growth-stat-values strong,#game-app .growth-stat-values b{font-size:20px;line-height:1.2}
+#game-app .growth-stat-values>span{align-self:end;padding-bottom:2px}
+#game-app .growth-stat-values .unavailable b{color:#778796}
+#game-app .growth-message{min-height:36px;box-sizing:border-box;padding:8px 12px;margin-bottom:8px}
+#game-app .growth-message.is-idle{background:#f1f5f8;color:#486077;border-left-color:#a4b9ca;font-weight:500}
+#game-app .growth-next-player{display:block;width:100%;padding:12px;margin-top:10px;border:1px solid #bed0df;background:#edf4f9;color:#17344f;font-weight:700;text-align:center;border-radius:0}
+#game-app .growth-next-player:hover{background:#e2eef7}
+@media(max-width:1170px){#game-app .growth-stat-grid{grid-template-columns:1fr}}
+@media(max-width:800px){#game-app .growth-header{padding:14px}#game-app .growth-roster-list{max-height:248px}#game-app .growth-stat-grid{grid-template-columns:1fr}}
+@media(max-width:580px){#game-app .growth-player-hero{grid-template-columns:86px minmax(0,1fr);gap:10px;padding:10px}#game-app .growth-identity>strong{font-size:17px}#game-app .growth-identity>span{font-size:11px}#game-app .growth-stat{gap:6px;padding:8px;grid-template-columns:minmax(0,1fr) 94px auto}#game-app .growth-stat-values strong,#game-app .growth-stat-values b{font-size:18px}#game-app .growth-balance>b{font-size:22px}}

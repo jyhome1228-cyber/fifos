@@ -18,8 +18,14 @@ assert.match(ui.page(),/선수 성장[\s\S]*선수단 컨디션 관리/);
 ui.click({growthFilter:"ready"});assert.equal((ui.html().match(/data-growth-player=/g)||[]).length,1);
 ui.click({growthStat:key,growthId:p.id});const saved=ui.career();assert.equal(G.info(saved,p.id).points,0);assert.equal(G.info(saved,other.id).points,0);
 assert.equal(G.apply(saved,p).stats[key],before+1);assert.equal(G.apply(saved,p).overall,p.overall);
-assert.equal(G.info(C.read(localStorage)[0],p.id).points,0);assert.match(ui.html(),/잔여 0 PT/);assert.match(ui.html(),/PT 부족/);
+assert.equal(G.info(C.read(localStorage)[0],p.id).points,0);assert.match(ui.html(),/잔여 0 PT/);assert.match(ui.html(),/PT 부족/);assert.match(ui.html(),/배분 완료/);assert.match(ui.html(),/data-growth-filter="ready" aria-pressed="true"/);assert.match(ui.html(),/현재<\/small>/);assert.match(ui.html(),/적용 후<\/small>/);
 ui.click({growthStat:key,growthId:p.id});assert.equal(G.apply(ui.career(),p).stats[key],before+1);assert.match(ui.html(),/사용 가능한 성장 포인트가 없습니다/);
 ui.click({growthFilter:"ready"});assert.match(ui.html(),/배분 가능한 포인트가 없습니다/);
+const second=C.createCareer("훈련 QA2",league,team.id,"training-qa2");let played=0;
+for(const f of second.fixtures){if(f.home!==team.id&&f.away!==team.id)continue;if(played++>=Math.max(G.required(p.id,1),G.required(other.id,1)))break;const side=f.home===team.id?"home":"away";f.homeGoals=1;f.awayGoals=0;f.report={ratings:{[side]:[[p.id,p.position,90],[other.id,other.position,90]]}}}
+C.write(localStorage,second);ui.setup(second,league,p.id);ui.click({growthFilter:"ready"});ui.click({growthPlayer:p.id});
+assert.equal(G.info(second,p.id).points,1);assert.equal(G.info(second,other.id).points,1);
+ui.click({growthStat:key,growthId:p.id});assert.match(ui.html(),/다음 포인트 보유 선수 선택/);assert.match(ui.html(),/배분 완료/);
+ui.click({growthPlayer:other.id});assert.equal((ui.html().match(/data-growth-player=/g)||[]).length,1);assert.equal(G.info(ui.career(),other.id).points,1);assert.doesNotMatch(ui.html(),/다음 포인트 보유 선수 선택/);
 console.log("PASS: real career save, personal point spend, stat +1, unchanged OVR, empty filter, no overspend, training-condition order");
 if(process.env.TRAINING_QA_HTML){ui.setup(career,league,p.id);ui.click({growthFilter:"all"});fs.writeFileSync(process.env.TRAINING_QA_HTML,ui.page());}
