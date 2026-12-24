@@ -31,7 +31,9 @@
   const used=new Set(roster.players.map(x=>x.shirtNumber));
   const number=Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n))??null;
   const player={...p,stats:{...p.stats},face:{...p.face},secondaryPositions:[...(p.secondaryPositions||[])],shirtNumber:number,specialOrigin:"pack",registeredRound:career.round};
-  const lineup=career.lineup||root.FIFOSDiscipline.plan(roster,null,career.discipline,career.fitness);
+  // Resolve the effective match squad BEFORE adding the recruit (including suspension/injury replacements).
+  // The newcomer must never participate in an automatic XI or bench fill during registration.
+  const lineup=root.FIFOSDiscipline.plan(roster,career.lineup,career.discipline,career.fitness);
   return {...career,lineup,recruits:[...list,player]};
  }
  root.FIFOSRoster={recruits,withTeam,withLeague,register,setCatalog};

@@ -43,7 +43,31 @@
  function auto(team,formation,previous,retain=false,fitness){const old=previous?validate(team,previous):null,players=retain&&old?old.ids.map(id=>team.players.find(p=>p.id===id)):team.players,ids=optimal(players,slots(formation),fitness);return validate(team,{formation,ids,bench:fillBench(team,ids,old?.bench),...(old?.formation===formation&&old.roles?{roles:[...old.roles]}:{})});}
  function assign(team,plan,index,id){validate(team,plan);const ss=slots(plan.formation),p=team.players.find(x=>x.id===id);if(!Number.isInteger(index)||index<0||index>=ss.length||!fit(p,ss[index].position))throw Error("이 포지션에는 배치할 수 없습니다.");const ids=[...plan.ids],old=ids[index],other=ids.indexOf(id);if(other===index)return plan;if(other>=0){if(!fit(team.players.find(x=>x.id===old),ss[other].position))throw Error("두 선수의 포지션 교환이 불가능합니다.");ids[other]=old;}ids[index]=id;const bench=plan.bench.map(x=>x===id?old:x);return validate(team,{...plan,ids,bench});}
  function toggleBench(team,plan,id){validate(team,plan);if(plan.ids.includes(id)||!team.players.some(p=>p.id===id))throw Error("선발 선수는 후보에 중복 등록할 수 없습니다.");const b=plan.bench.includes(id)?plan.bench.filter(x=>x!==id):[...plan.bench,id];if(b.length>BENCH)throw Error("후보는 최대 7명까지 등록할 수 있습니다.");return validate(team,{...plan,bench:b});}
+ // Shared roster editor: choose exactly one destination without duplicating or losing a player.
+ function move(team,plan,id,target){
+  validate(team,plan);const p=team.players.find(x=>x.id===id);if(!p)throw Error("출전 가능한 선수를 선택하세요.");if(typeof target!=="string")throw Error("배치할 위치를 선택하세요.");
+  const from=plan.ids.indexOf(id),benchIndex=plan.bench.indexOf(id);
+  if(/^start:\d+$/.test(target))return assign(team,plan,Number(target.slice(6)),id);
+  if(target==="reserve"){if(benchIndex<0)throw Error("후보 선수만 예비로 이동할 수 있습니다.");return toggleBench(team,plan,id);}
+  if(target==="bench:add"){if(benchIndex>=0||from>=0)throw Error("예비 선수만 후보에 추가할 수 있습니다.");return toggleBench(team,plan,id);}
+  if(target.startsWith("bench:")){
+   const dest=target.slice(6),i=plan.bench.indexOf(dest);if(i<0)throw Error("교환할 후보 선수를 선택하세요.");
+   if(dest===id)return plan;
+   if(from>=0)return assign(team,plan,from,dest);
+   const bench=[...plan.bench];bench[i]=id;if(benchIndex>=0)bench[benchIndex]=dest;return validate(team,{...plan,bench});
+  }
+  throw Error("배치할 위치를 선택하세요.");
+ }
+ function destinations(team,plan,id){
+  validate(team,plan);const p=team.players.find(x=>x.id===id);if(!p)return [];
+  const by=new Map(team.players.map(x=>[x.id,x])),ss=slots(plan.formation),from=plan.ids.indexOf(id),bi=plan.bench.indexOf(id),out=[];
+  for(let i=0;i<ss.length;i++){if(i!==from&&fit(p,ss[i].position)>0&&(from<0||fit(by.get(plan.ids[i]),ss[from].position)>0))out.push({value:"start:"+i,kind:"start",position:ss[i].position,player:by.get(plan.ids[i]),fit:fit(p,ss[i].position)});}
+  for(const other of plan.bench){if(other!==id&&(from<0||fit(by.get(other),ss[from].position)>0))out.push({value:"bench:"+other,kind:"bench",player:by.get(other)});}
+  if(from<0&&bi<0&&plan.bench.length<BENCH)out.push({value:"bench:add",kind:"add"});
+  if(bi>=0)out.push({value:"reserve",kind:"reserve"});
+  return out;
+ }
  function metrics(team,plan){validate(team,plan);const ss=slots(plan.formation),players=plan.ids.map(id=>team.players.find(p=>p.id===id));return {raw:Math.round(players.reduce((s,p)=>s+ovr(p),0)/11*10)/10,effective:Math.round(players.reduce((s,p,i)=>s+ovr(p)*fit(p,ss[i].position),0)/11*10)/10,poor:players.filter((p,i)=>fit(p,ss[i].position)<.9).length};}
  function apply(team,plan){validate(team,plan);const ss=slots(plan.formation),mapped=new Map(plan.ids.map((id,i)=>[id,{position:ss[i].position,tacticalRole:roleAt(plan,i)}]));return {...team,formation:plan.formation,startingXI:[...plan.ids],matchBench:[...plan.bench],players:team.players.map(p=>{if(!mapped.has(p.id))return p;const {position,tacticalRole}=mapped.get(p.id),factor=fit(p,position);return {...p,naturalPosition:p.position,position,tacticalRole,positionFit:factor,overall:Math.max(1,Math.round(ovr(p)*factor)),stats:Object.fromEntries(Object.entries(p.stats||{}).map(([k,v])=>[k,Number.isFinite(v)?Math.max(1,Math.round(v*factor)):v]))};})};}
- root.FIFOSLineup={F,BENCH,ROLES,roleOptions,roleAt,setRole,slots,fit,fitLabel,defaultPlan,auto,assign,toggleBench,validate,metrics,apply};
+ root.FIFOSLineup={F,BENCH,ROLES,roleOptions,roleAt,setRole,slots,fit,fitLabel,defaultPlan,auto,assign,toggleBench,move,destinations,validate,metrics,apply};
 })(globalThis);
