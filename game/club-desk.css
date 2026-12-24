@@ -1,0 +1,54 @@
+#game-app .career-shell .hub-nav{grid-template-columns:repeat(9,minmax(0,1fr))}
+#game-app .career-shell .hub-nav button{position:relative;white-space:nowrap}
+.desk-dot{display:inline-block;position:absolute;top:7px;right:10%;width:9px;height:9px;border-radius:50%;background:#ffcd27;box-shadow:0 0 0 2px #172d46}
+#desk-gift{display:flex;align-items:center;gap:6px;position:relative;flex:none;color:#142d46;background:white;border:none;padding:7px 3px;cursor:pointer;font-size:14px;font-weight:750}
+#desk-gift i{top:1px;right:-3px;box-shadow:0 0 0 2px #fff}
+#gift-box{width:min(540px,94vw);border:none;padding:0;color:#112a44;background:white;font-family:inherit;letter-spacing:-.03em}
+#gift-box::backdrop{background:#051829b5}
+#gift-box header,.gift-hero,.desk-row,.desk-contract summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#gift-box header{padding:12px 20px;border-bottom:1px solid #dbe2eb}
+#gift-box h2,.desk-contract h2{margin:0;font-size:19px}
+#gift-box button{cursor:pointer;border:none;background:white;font:inherit;color:inherit}
+#gift-box header button{font-size:25px}
+#gift-box section,.desk-contract{padding:20px}
+.gift-hero{background:linear-gradient(115deg,#0b1f38,#234c71);color:#fff;padding:20px;font-size:14px}
+.gift-time{display:block;margin-top:5px;font-size:19px}
+#gift-box progress{width:100%;height:6px;display:block;appearance:none;background:#dbe3ee;accent-color:#e4ab36}
+#gift-box progress::-webkit-progress-bar{background:#dbe3ee}
+#gift-box progress::-webkit-progress-value{background:#e4ab36}
+.gift-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}
+.gift-steps>div{background:#f1f5f9;color:#425366;padding:12px 2px;text-align:center;font-size:14px}
+.gift-steps .ready{background:#fff2cb;color:#694108;box-shadow:inset 0 0 0 1px #dfad3e}
+.gift-steps .done .desk-ticket{background:#d7e2ec;color:#344e69}
+#gift-box .desk-ticket,#game-app .pack-balance .desk-ticket{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:6px;padding:6px 11px;color:#342306;background:linear-gradient(115deg,#efb942,#ffe9aa 48%,#edb941);font-size:13px;font-weight:850;white-space:nowrap;mask:radial-gradient(5px at 0 50%,transparent 95%,black) left/51% 100% no-repeat,radial-gradient(5px at 100% 50%,transparent 95%,black) right/51% 100% no-repeat}
+.desk-ticket:before{content:"★";padding-right:5px;border-right:1px dashed currentColor}
+#gift-box .gift-hero .desk-ticket{transform:rotate(-9deg);font:italic 900 13px Arial;padding:13px 16px}
+#gift-box .gift-steps .desk-ticket{display:flex;margin:9px auto 0;width:fit-content}
+#gift-box p{font-size:14px;font-weight:700;margin:14px 0 6px}
+#gift-box small{color:#475e72;line-height:1.6;word-break:keep-all}
+#gift-box [data-claim]{width:100%;background:#143754;color:white;padding:13px;font-weight:800}
+#gift-box [data-claim]:disabled{background:#e7edf4;color:#44566b;cursor:default}
+#gift-box [role=status]:not(:empty){text-align:center;padding-top:12px;font-weight:700}
+.desk-contract{background:white;color:#112a44}
+.desk-contract details{border-top:1px solid #d7e0ea;padding:13px 0}
+.desk-contract summary{cursor:pointer;display:grid;grid-template-columns:2fr repeat(3,1fr)}
+.desk-row{flex-wrap:wrap;padding:12px;background:#f1f5fa;margin-top:8px}
+.desk-row :is(select,input){padding:8px;width:90px;background:white;color:#182e44;border:1px solid #98aec4}
+#game-app .desk-news{display:grid;gap:14px}
+#game-app .desk-news h1{font-size:23px;margin:0}
+@media(max-width:960px){
+#game-app .career-shell .hub-nav{display:flex;overflow:auto;scrollbar-width:thin}
+#game-app .career-shell .hub-nav button{flex:1 0 92px}
+#desk-gift span{display:none}
+#career-status:not([hidden]){gap:9px}
+.desk-contract summary{grid-template-columns:1fr 1fr;font-size:14px}
+}
+@media(max-width:520px){
+#gift-box section{padding:12px}
+#gift-box .gift-hero .desk-ticket{font-size:10px;padding:10px}
+.gift-hero{padding:14px 10px}
+.gift-time{font-size:15px}
+#gift-box .gift-steps .desk-ticket{font-size:12px;padding:6px 9px}
+.gift-steps .desk-ticket:before{display:none}
+#career-status .frame-season{display:none}
+}

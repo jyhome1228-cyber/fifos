@@ -1,0 +1,70 @@
+"use strict";
+(function(root){
+ const step=1800000,day=86400000,offset=9*3600000;
+ const date=now=>Math.floor((now+offset)/day);
+ const key=c=>"fe.rewards.1."+c.id;
+ function load(c,now=Date.now()){
+  const r=JSON.parse(localStorage.getItem(key(c))||"null")||{day:date(now),ms:0,last:0,items:[],seq:c.giftTaken||0};
+  r.items=r.items.filter(x=>x.id>(c.giftTaken||0));
+  return r;
+ }
+ function advance(r,now,elapsed,roll=Math.random){
+  if(now<r.last)return;
+  const from=Math.max(now-elapsed,r.last),d=date(now),start=d*day-offset;
+  function add(ms){
+   const before=Math.floor(r.ms/step);
+   r.ms=Math.min(step*4,r.ms+Math.max(0,ms));
+   for(let i=before;i<Math.floor(r.ms/step);i++){
+    const value=2+Math.floor(roll()*9);
+    r.items.push({id:++r.seq,day:r.day,index:i+1,value});
+   }
+  }
+  if(d>r.day){
+   if(d===r.day+1)add(start-from);
+   r.ms=0;r.day=d;
+  }
+  add(now-Math.max(start,from));r.last=now;
+ }
+ function claim(c,r){
+  const pending=r.items.filter(x=>x.id>(c.giftTaken||0));
+  if(!pending.length)return c;
+  return {...c,giftTaken:pending.at(-1).id,giftTickets:(c.giftTickets||0)+pending.reduce((v,x)=>v+x.value,0)};
+ }
+ const hash=id=>Array.from(id).reduce((h,x)=>(h*31+x.charCodeAt(0))>>>0,17);
+ function terms(c,p){
+  if(p.specialOrigin==="pack"||p.collection)return null;
+  const existing=c.contracts?.[p.id],joined=c.signings?.some(x=>x.player.id===p.id);
+  const wage=Math.max(20,Math.round((p.overall-40)**2/20));
+  const mind=root.FIFOSMindset.info(c,p),years=existing?.years??(joined?3:1+hash(p.id)%5);
+  const demand=Math.ceil(wage*(1.1+(65-mind.trust)/250+(65-mind.satisfaction)/350+(p.age<25?.06:0)+(c.unrest?.[p.id]?.level||0)*.06));
+  return {years,wage:existing?.wage||wage,demand,renewed:!!existing};
+ }
+ function renew(c,team,id,years,offer){
+  const p=team.players.find(p=>p.id===id),t=p&&terms(c,p);
+  if(!t||t.renewed||![1,2,3,4,5].includes(years)||!Number.isSafeInteger(offer)||offer<=0)throw Error("계약 조건을 확인하세요.");
+  if(offer<t.demand)throw Error("선수가 제안을 거절했습니다. 희망 연봉은 "+t.demand+" EP입니다.");
+  return {...c,contracts:{...c.contracts,[id]:{years,wage:offer}}};
+ }
+ function settle(c,raw){
+  if(!c.completedSeason||c.settledContracts)throw Error("시즌 종료 후 정산할 수 있습니다.");
+  const R=root.FIFOSRoster,team=R.withTeam(c,raw);
+  let next={...c,settledContracts:true,freeAgents:[],contracts:{...c.contracts}};
+  for(const p of team.players){
+   const t=terms(c,p);
+   if(!t||t.renewed)continue;
+   if(t.years>1){next.contracts[p.id]={years:t.years-1,wage:t.wage};continue;}
+   if(R.withTeam(next,raw).players.length<=18||p.position==="GK"&&R.withTeam(next,raw).players.filter(q=>q.position==="GK").length<=2){
+    next.contracts[p.id]={years:1,wage:t.wage};continue;
+   }
+   const moved=R.returnToCards(next,raw,p.id);
+   next={...moved,cardArchive:next.cardArchive,freeAgents:[...next.freeAgents,moved.cardArchive.at(-1)]};
+   if(next.office?.active?.id===p.id)next.office={...next.office,active:null};
+  }
+  return next;
+ }
+ function sign(c,id){
+  const p=c.freeAgents?.find(x=>x.id===id);if(!p)throw Error("계약할 수 없는 선수입니다.");
+  return {...c,freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand}}};
+ }
+ root.ClubDesk={settle,sign,step,date,load,key,advance,claim,terms,renew};
+})(globalThis);

@@ -13,7 +13,7 @@ vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__h
 ctx.__hub.setup(career,league,players);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
 const nav=node.innerHTML.match(/<nav class="career-nav hub-nav"[^>]*>(.*?)<\/nav>/s)[1];
-assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]),["overview","match","club","squad","packs","upgrade","cards","training"]);
+assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]),["overview","news","match","club","squad","packs","upgrade","cards","training"]);
 assert.match(node.innerHTML,/첫 시즌 준비/);assert.ok(node.innerHTML.indexOf("hub-greeting-copy")<node.innerHTML.indexOf("hub-my-rank"));assert.match(node.innerHTML,/득점 · 실점/);assert.match(node.innerHTML,/득실 차/);assert.match(node.innerHTML,/첫 경기입니다/);assert.match(node.innerHTML,/경기 시작/);assert.match(node.innerHTML,/시즌 시작 전/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);
 assert.equal(node.dataset.screenEnter,"true");const old=scrolls;ctx.__hub.rerender();assert.equal(node.dataset.screenEnter,"false");assert.equal(scrolls,old);
 // A busy match day keeps the fixture visible and the original actions reachable.
@@ -25,13 +25,15 @@ const busy={...career,
  office:{active:{id:waiting.id,status:"request"}}
 };
 ctx.__hub.round(busy);
-const briefing=node.innerHTML.match(/<details class="hub-inbox"><summary>(.*?)<\/summary>/s)?.[1];
+assert.match(node.innerHTML,/desk-dot/);assert.doesNotMatch(node.innerHTML,/class="hub-inbox"/);click({tab:"news"});assert.doesNotMatch(node.innerHTML,/desk-dot/);
+const briefing=node.innerHTML.match(/<details class="hub-inbox" open><summary>(.*?)<\/summary>/s)?.[1];
 assert.match(briefing,/면담 요청/);
 assert.match(briefing,/이적 제안 1건 · 이번 경기 후 마감/);
 assert.match(briefing,/의무실 1명/);
 assert.match(node.innerHTML,/data-deal="accept"/);
 assert.match(node.innerHTML,/data-office-choice="promise"/);
 assert.doesNotMatch(node.innerHTML,/undefined경기/);
+click({tab:"overview"});
 ctx.__hub.round(career);
 assert.doesNotMatch(node.innerHTML,/class="hub-inbox"/);
 const id=team.players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id))[0].id;
@@ -60,4 +62,4 @@ click({tab:"upgrade"});click({upgradeFilter:"cards"});assert.ok(!node.innerHTML.
 click({tab:"overview"});assert.match(node.innerHTML,/첫 경기입니다/);
 const next=ctx.FIFOSMatch.advanceRound(ctx.__hub.career(),league,"balanced");ctx.__hub.round(next);assert.match(node.innerHTML,/다음 경기 준비/);assert.match(node.innerHTML,/직전 경기/);assert.match(node.innerHTML,/hub-result-row/);
 assert.match(read("game/career-ui.css"),/repeat\(8,minmax\(0,1fr\)\)/);assert.match(read("game/career-ui.css"),/prefers-reduced-motion:reduce/);
-console.log("PASS: eight tabs, personalized first and later round copy, navigation scroll and motion gating, clickable cards, dirty lineup, separated pack/card management, honest planned screens");
+console.log("PASS: nine tabs, personalized first and later round copy, navigation scroll and motion gating, clickable cards, dirty lineup, separated pack/card management, honest planned screens");

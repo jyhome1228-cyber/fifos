@@ -17,7 +17,7 @@
   for(const deal of c.signings||[])base.set(deal.player.id,deal.player);
   for(const p of c.recruits||[])if(owned.has(p.id))base.set(p.id,p);
   for(const p of catalog||[])if(owned.has(p.id)&&!base.has(p.id))base.set(p.id,p);
-  return [...base.values()].filter(p=>!c.sales?.some(s=>s.player.id===p.id));
+  return [...base.values()].filter(p=>!c.freeAgents?.some(x=>x.id===p.id)&&!c.sales?.some(s=>s.player.id===p.id));
  }
  function random(){if(root.crypto?.getRandomValues){const a=new Uint32Array(1);root.crypto.getRandomValues(a);return a[0]/4294967296;}return Math.random();}
  function attempt(c,rawTeam,catalog,id,rng=random){const log=ledger(c),raw=pool(c,rawTeam,catalog).find(p=>p.id===id),p=raw&&root.FIFOSGrowth?.hasAllocations(c)?root.FIFOSGrowth.apply(c,raw):raw;if(!p)throw Error("등록 선수 또는 획득한 카드만 강화할 수 있습니다.");const level=log.levels.get(id)||0,step=STEPS[level];if(!step)throw Error("최대 강화 단계입니다.");if(log.balance<step.cost)throw Error("강화 포인트가 부족합니다.");
