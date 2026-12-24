@@ -9,7 +9,7 @@
 #game-app .pack-workspace .pack-offers:is(.ticket-shop,.ep-shop) .pack-offer{
  display:flex;flex-direction:column;min-width:0;gap:0;padding:0;--finish:#62686e
 }
-#game-app .pack-workspace .ticket-shop .pack-display{background:radial-gradient(ellipse at 50% 76%,#fff,#e7e8e9 76%);padding:20px 10px}
+#game-app .pack-workspace .ticket-shop .pack-display{background:radial-gradient(ellipse at 50% 76%,#fff,color-mix(in srgb,var(--finish) 17%,#f3f3f3) 76%);padding:20px 10px}
 #game-app .pack-workspace .ep-shop .pack-display{background:radial-gradient(ellipse at 50% 76%,#fff,#e5e8ea 76%);padding:20px 10px}
 #game-app .pack-workspace .pack-display:before{background:linear-gradient(130deg,transparent 25%,#fff9 25% 25.5%,transparent 25.5% 74%,#fff9 74% 74.5%,transparent 74.5%)}
 #game-app .pack-workspace .pack-offer .pack-display .shop-foil{
@@ -75,3 +75,6 @@
  #game-app .pack-workspace .pack-balance{border-left:0;border-top:1px solid #ffffff35;padding:10px 0 0;min-width:0;justify-self:stretch;justify-content:start}
  #game-app .pack-workspace .pack-balance small{white-space:normal}
 }
+
+/* Full position names remain readable on the printed pack and opening stage. */
+#game-app .shop-foil.position-foil .kit-tier{font-size:4.8cqw;letter-spacing:.02em;text-align:center;padding:0 3%;white-space:normal}

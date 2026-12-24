@@ -6,14 +6,14 @@
  const LEGEND={id:"legend",name:"레전드",color:"#ae7b20",range:"90–99"};
  const PACKS=[
   {id:"starter",name:"50",label:"50팩",cost:1,chance:0.5,range:"50–59",color:"#272a2d",metal:"#b9bec4",weights:[45,25,15,10,4,1]},
-  {id:"standard",name:"60",label:"60팩",cost:2,chance:1,range:"60–69",color:"#3b4147",metal:"#d0d3d5",weights:[45,25,15,10,4,1],feature:"red"},
-  {id:"premium",name:"70",label:"70팩",cost:5,chance:3,range:"70–79",color:"#596067",metal:"#dce0e4",weights:[25,25,20,16,9,5],feature:"legend"},
-  {id:"legendary",name:"80",label:"80팩",cost:10,chance:5,range:"80–89",color:"#171b20",metal:"#f4f5f7",weights:[0,0,25,30,25,20],feature:"ballon"}
+  {id:"standard",name:"60",label:"60팩",cost:2,chance:1,range:"60–69",color:"#96542f",metal:"#efb68d",material:"BRONZE",weights:[45,25,15,10,4,1],feature:"red"},
+  {id:"premium",name:"70",label:"70팩",cost:5,chance:3,range:"70–79",color:"#63798c",metal:"#dce8f2",material:"SILVER",weights:[25,25,20,16,9,5],feature:"legend"},
+  {id:"legendary",name:"80",label:"80팩",cost:10,chance:5,range:"80–89",color:"#987018",metal:"#ffe084",material:"GOLD",weights:[0,0,25,30,25,20],feature:"ballon"}
  ];
  const EP_PACKS=[
   {id:"all-ep",name:"ALL",label:"ALL 선수팩",ep:700,chance:1,range:"50–99",tier:"ALL POSITIONS",color:"#176846",metal:"#a1e3b8",weights:[45,25,15,10,4,1]},
-  {id:"attack-ep",name:"ALL",label:"ALL 공격·미드",ep:900,chance:2,range:"50–99",tier:"ATTACK / MID",group:"attack",color:"#25496c",metal:"#a9cae5",weights:[35,25,18,12,7,3]},
-  {id:"defence-ep",name:"ALL",label:"ALL 수비·GK",ep:900,chance:2,range:"50–99",tier:"DEFENCE / GK",group:"defence",color:"#444b56",metal:"#d4d9e0",weights:[35,25,18,12,7,3]},
+  {id:"attack-ep",name:"ALL",label:"ALL 공격수·미드필더 팩",ep:900,chance:2,range:"50–99",tier:"FORWARDS / MIDFIELDERS",group:"attack",color:"#25496c",metal:"#a9cae5",weights:[35,25,18,12,7,3]},
+  {id:"defence-ep",name:"ALL",label:"ALL 수비수·골키퍼 팩",ep:900,chance:2,range:"50–99",tier:"DEFENDERS / GOALKEEPERS",group:"defence",color:"#444b56",metal:"#d4d9e0",weights:[35,25,18,12,7,3]},
   {id:"ticket-box",name:"TICKET",label:"티켓 랜덤박스",ep:600,range:"1–5",tier:"RANDOM BOX",color:"#4b4333",metal:"#e9ce87",box:true}
  ];
  const BOX_ODDS=[50,30,15,4,1];
@@ -198,7 +198,7 @@
  }
  function foil(k,base){
   const brand=esc(new URL("game/forza-eleven-wordmark.svg",base).href);
-  return '<div class="pack-foil kit-foil shop-foil'+(k.ep?' ep-foil':'')+(k.box?' box-foil':'')+'" style="--foil:'+k.color+';--metal:'+k.metal+'"><div class="pack-seal"></div><div class="pack-foil-content"><div class="shop-brand"><img class="pack-brand" src="'+brand+'" alt="FORZA ELEVEN"></div><div class="shop-foil-art"><span class="shop-series">'+(k.box?'TICKET':k.name)+'</span><span class="shop-type">'+(k.box?'1–5':k.ep?'PLAYER':'PLAYER PACK')+'</span></div><div class="kit-tier">'+(k.tier||"OVR "+k.range)+'</div><div class="pack-foil-bottom"><span>2026/27</span><span>'+(k.box?'1 BOX':'1 PLAYER')+'</span></div></div><div class="pack-seal bottom"></div></div>';
+  return '<div class="pack-foil kit-foil shop-foil'+(k.ep?' ep-foil':'')+(k.box?' box-foil':'')+(k.group?' position-foil':'')+'" style="--foil:'+k.color+';--metal:'+k.metal+'"><div class="pack-seal"></div><div class="pack-foil-content"><div class="shop-brand"><img class="pack-brand" src="'+brand+'" alt="FORZA ELEVEN"></div><div class="shop-foil-art"><span class="shop-series">'+(k.box?'TICKET':k.name)+'</span><span class="shop-type">'+(k.box?'1–5':k.ep?'PLAYER':k.material?k.material+' PACK':'PLAYER PACK')+'</span></div><div class="kit-tier">'+(k.tier||"OVR "+k.range)+'</div><div class="pack-foil-bottom"><span>2026/27</span><span>'+(k.box?'1 BOX':'1 PLAYER')+'</span></div></div><div class="pack-seal bottom"></div></div>';
  }
  function btn(label,attr,cls="",disabled=false){return '<button type="button" '+attr+' class="pack-btn '+cls+'" '+(disabled?"disabled":"")+'>'+esc(label)+'</button>';}
  function emptyCollection(players,base,filter){

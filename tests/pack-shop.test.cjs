@@ -5,6 +5,8 @@ const P=FIFOSPlayerPacks,E=FIFOSEnhancement;
 const c={version:1,id:"shop-test",manager:"검수",clubId:"A",leagueId:"ENG1",season:"2026/27",fixtures:[],giftTickets:10};
 const players=[{id:"rare",collection:"red",overall:95,position:"ST"},{id:"rare2",collection:"red",overall:93,position:"CB"},...["ST","CM","GK","CB"].flatMap(position=>[55,65,75,85].map(overall=>({id:position+overall,position,overall,collection:"base"+Math.floor(overall/10)*10})))];
 assert.equal(P.PACKS.length,4);assert.equal(P.EP_PACKS.length,4);
+assert.deepEqual(P.PACKS.map(p=>p.material||"NEUTRAL"),["NEUTRAL","BRONZE","SILVER","GOLD"]);
+assert.deepEqual(P.EP_PACKS.filter(p=>p.group).map(p=>p.label),["ALL 공격수·미드필더 팩","ALL 수비수·골키퍼 팩"]);
 const low=P.open(c,players,"starter",()=>0);assert.equal(low.player.overall,55);assert.equal(low.next.specialPacks.spent,1);assert.equal(E.ledger(low.next).balance,1000);
 for(const k of P.EP_PACKS.filter(k=>!k.box)){
  const result=P.open(c,players,k.id,()=>0);
