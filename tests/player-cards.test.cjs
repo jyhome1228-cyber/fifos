@@ -28,6 +28,25 @@ ctx.__frame.setup(veteranCareer,profileLeague);
 const veteranDetail=ctx.__frame.detail(veteranCareer,profileLeague,norchester,moreau,ctx.FIFOSLineup.defaultPlan(norchester));
 assert.match(veteranDetail,/34세/);assert.match(veteranDetail,/프랑스/);assert.match(veteranDetail,/생년월일/);assert.match(veteranDetail,/주발/);assert.equal((veteranDetail.match(/출전 가능/g)||[]).length,1);
 assert.match(veteranDetail,/class="card-art fe-card"/);assert.match(veteranDetail,/assets\/crests\/N.svg/);
+// The shared dossier keeps one compact profile rail and a separate statistics panel.
+assert.match(veteranDetail,/squad-player-profile/);
+assert.match(veteranDetail,/<aside class="profile-rail">/);
+assert.match(veteranDetail,/class="profile-data"/);
+assert.match(veteranDetail,/class="profile-abilities"/);
+assert.match(veteranDetail,/class="profile-condition"/);
+assert.match(veteranDetail,/class="profile-season"/);
+assert.match(veteranDetail,/data-upgrade-go="ENG1-N-18"/);
+assert.match(veteranDetail,/aria-valuenow="100"/);
+assert.equal((veteranDetail.match(/class="squad-detail-stat(?: |")/g)||[]).length,8);
+assert.doesNotMatch(veteranDetail,/squad-detail-watermark/);
+const gk=norchester.players.find(p=>p.position==="GK");
+const keeperDetail=ctx.__frame.detail({...veteranCareer,fitness:{[gk.id]:52},discipline:{[gk.id]:{injury:2,ban:0,yellows:0}}},profileLeague,norchester,gk,ctx.FIFOSLineup.defaultPlan(norchester));
+assert.equal((keeperDetail.match(/class="squad-detail-stat(?: |")/g)||[]).length,7);
+assert.match(keeperDetail,/선방/);assert.match(keeperDetail,/무실점/);
+assert.match(keeperDetail,/aria-valuenow="52"/);assert.match(keeperDetail,/출전 불가/);
+assert.match(read("game/index.html"),/player-profile\.css\?v=/);
+assert.match(read("game/player-profile.css"),/prefers-reduced-motion/);
+
 
 assert.match(read("database/index.html"),/player-cards\.js/);assert.match(read("game/index.html"),/player-cards\.js/);assert.match(read("app.js"),/FIFOSPlayerCards\.art/);
 console.log("PASS: common database/career card, normal and special frames, all 148 special card portraits, compact variant, squad, tactics, club stars and player detail");
