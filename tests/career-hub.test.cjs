@@ -14,7 +14,7 @@ ctx.__hub.setup(career,league,players);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
 const nav=node.innerHTML.match(/<nav class="career-nav hub-nav"[^>]*>(.*?)<\/nav>/s)[1];
 assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]),["overview","match","club","squad","packs","upgrade","cards","training"]);
-assert.match(node.innerHTML,/감독님, 환영합니다/);assert.match(node.innerHTML,/첫 경기입니다/);assert.match(node.innerHTML,/경기 시작/);assert.match(node.innerHTML,/시즌 시작 전/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);
+assert.match(node.innerHTML,/첫 시즌 준비/);assert.ok(node.innerHTML.indexOf("hub-greeting-copy")<node.innerHTML.indexOf("hub-my-rank"));assert.match(node.innerHTML,/득점 · 실점/);assert.match(node.innerHTML,/득실 차/);assert.match(node.innerHTML,/첫 경기입니다/);assert.match(node.innerHTML,/경기 시작/);assert.match(node.innerHTML,/시즌 시작 전/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);
 assert.equal(node.dataset.screenEnter,"true");const old=scrolls;ctx.__hub.rerender();assert.equal(node.dataset.screenEnter,"false");assert.equal(scrolls,old);
 const id=team.players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id))[0].id;
 click({player:id});assert.equal(dialog.open,true);assert.match(dialog.innerHTML,/선수 상세정보/);
@@ -40,6 +40,6 @@ click({tab:"training"});assert.match(node.innerHTML,/성장/);assert.match(node.
 click({tab:"cards"});click({packPlayer:got});click({packRegister:got});click({packRegisterConfirm:got});assert.equal(ctx.__hub.career().recruits.length,1);click({packClose:"1"});
 click({tab:"upgrade"});click({upgradeFilter:"cards"});assert.ok(!node.innerHTML.includes("data-upgrade-attempt="));
 click({tab:"overview"});assert.match(node.innerHTML,/첫 경기입니다/);
-const next=ctx.FIFOSMatch.advanceRound(ctx.__hub.career(),league,"balanced");ctx.__hub.round(next);assert.match(node.innerHTML,/다음 경기를 준비할 시간입니다/);assert.match(node.innerHTML,/직전 경기/);assert.match(node.innerHTML,/hub-result-row/);
+const next=ctx.FIFOSMatch.advanceRound(ctx.__hub.career(),league,"balanced");ctx.__hub.round(next);assert.match(node.innerHTML,/다음 경기 준비/);assert.match(node.innerHTML,/직전 경기/);assert.match(node.innerHTML,/hub-result-row/);
 assert.match(read("game/career-ui.css"),/repeat\(8,minmax\(0,1fr\)\)/);assert.match(read("game/career-ui.css"),/prefers-reduced-motion:reduce/);
 console.log("PASS: eight tabs, personalized first and later round copy, navigation scroll and motion gating, clickable cards, dirty lineup, separated pack/card management, honest planned screens");

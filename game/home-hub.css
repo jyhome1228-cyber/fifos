@@ -1,0 +1,136 @@
+/* FORZA ELEVEN — home command centre. Scoped to the home route. */
+#game-app .career-shell .career-hub {
+  --hub-ink:#142940;--hub-muted:#526578;--hub-rule:#d5dfe7;
+  --hub-gap:clamp(12px,1vw,20px);
+  gap:var(--hub-gap);min-width:0;
+}
+#game-app .career-shell .hub-greeting {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,220px) minmax(190px,258px);
+  grid-template-areas:"copy rank club";align-items:center;gap:clamp(14px,1.5vw,28px);
+  padding:clamp(16px,1.6vw,26px);background:#fff;border:1px solid var(--hub-rule);
+  border-left:4px solid #234a6b;min-width:0;
+}
+#game-app .career-shell .hub-greeting-copy {grid-area:copy;min-width:0;display:grid;gap:6px}
+#game-app .career-shell .hub-greeting .hub-season {
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0;color:var(--hub-muted);
+  font-size:12px;font-weight:600;line-height:1.4;
+}
+#game-app .career-shell .hub-greeting .hub-season .season-mark {width:82px;height:25px;flex-shrink:0}
+#game-app .career-shell .hub-greeting h1 {
+  margin:0;color:var(--hub-ink);font-size:clamp(25px,1.75vw,32px);font-weight:700;
+  letter-spacing:-.035em;line-height:1.24;word-break:keep-all;overflow-wrap:anywhere;
+}
+#game-app .career-shell .hub-greeting p {
+  margin:0;color:var(--hub-muted);font-size:13px;font-weight:500;line-height:1.55;
+  overflow-wrap:anywhere;word-break:keep-all;
+}
+#game-app .career-hub .hub-greeting .hub-my-rank {
+  grid-area:rank;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+  align-items:baseline;gap:4px 10px;justify-items:start;width:100%;min-width:0;
+  padding:12px 14px;background:linear-gradient(115deg,#132a43,#254b6c);
+  color:#fff;border:0;border-inline-start:3px solid #90d8fa;text-align:left;
+}
+#game-app .career-hub .hub-my-rank>span {
+  grid-area:1/1/2/-1;font-size:12px;line-height:1.35;color:#d5e6f4;font-weight:500;
+}
+#game-app .career-hub .hub-my-rank>strong {
+  grid-area:2/1/3/2;font-size:clamp(24px,2vw,30px);line-height:1.1;color:white;font-weight:700;white-space:nowrap;
+}
+#game-app .career-hub .hub-my-rank>b {
+  grid-area:2/2/3/3;font-size:13px;font-weight:700;color:white;white-space:nowrap;
+}
+#game-app .career-hub .hub-my-rank>small {
+  grid-area:3/1/4/-1;justify-self:start;line-height:1.45;font-size:11px;color:#dbe9f5;overflow-wrap:anywhere;
+}
+#game-app .career-hub .hub-greeting .hub-my-rank:hover {background:linear-gradient(115deg,#1b3b58,#315e80)}
+#game-app .career-hub .hub-greeting .hub-club-identity {
+  grid-area:club;display:grid;grid-template-columns:42px minmax(0,1fr) 46px;align-items:center;
+  gap:10px;max-width:none;min-width:0;width:100%;padding:6px 0 6px 16px;
+  background:transparent;border:0;border-inline-start:1px solid var(--hub-rule);text-align:left;
+}
+#game-app .career-hub .hub-greeting .hub-club-identity:not(:has(.hub-coach)) {grid-template-columns:42px minmax(0,1fr)}
+#game-app .career-hub .hub-club-identity>.hub-club-crest {width:42px;height:42px;object-fit:contain}
+#game-app .career-hub .hub-club-identity>span:not(.hub-coach) {min-width:0;gap:4px}
+#game-app .career-hub .hub-club-identity strong {font-size:14px;line-height:1.35;font-weight:700;word-break:keep-all;overflow-wrap:anywhere;color:var(--hub-ink)}
+#game-app .career-hub .hub-club-identity small {font-size:12px;line-height:1.35;color:var(--hub-muted);overflow-wrap:anywhere}
+#game-app .career-hub .hub-club-identity .hub-coach {width:46px;height:46px;margin:0}
+#game-app .career-hub .office-panel {padding:12px 17px;border:1px solid var(--hub-rule);border-left:3px solid #28587d}
+#game-app .career-hub .office-row {gap:8px 13px;align-items:center}
+#game-app .career-hub .office-row h2 {font-size:16px;line-height:1.4;font-weight:700;white-space:nowrap}
+#game-app .career-hub .office-row>b {font-size:12px;line-height:1.4;padding:5px 8px;font-weight:700}
+#game-app .career-hub .office-row>span:not(.squad-portrait) {font-size:13px;line-height:1.55;color:#40566c}
+#game-app .career-hub .office-row>strong {font-size:14px;line-height:1.45;overflow-wrap:anywhere;min-width:0}
+#game-app .career-hub .office-row>button,#game-app .career-hub .office-talk summary {font-size:13px;min-height:38px;line-height:1.4}
+#game-app .career-hub .hub-overview-grid {gap:var(--hub-gap);grid-template-columns:minmax(0,1.62fr) minmax(340px,1fr);align-items:stretch}
+#game-app .career-hub .hub-panel {min-width:0;box-shadow:none;border-color:var(--hub-rule)}
+#game-app .career-hub .hub-panel-heading {min-height:30px;gap:10px}
+#game-app .career-hub .hub-panel-heading>h2 {font-size:17px;font-weight:700;line-height:1.35;color:var(--hub-ink)}
+#game-app .career-hub .hub-panel-heading .hub-text-link {font-size:13px;font-weight:600;line-height:1.35}
+#game-app .career-hub .hub-match>.hub-panel-heading {padding:12px 18px;min-height:53px}
+#game-app .career-hub .hub-match-layout {min-height:clamp(315px,34vh,420px);overflow:hidden}
+#game-app .career-hub .hub-match-details {display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:16px 20px}
+#game-app .career-hub .hub-match-meta {align-items:center;font-size:12px}
+#game-app .career-hub .hub-match-meta .competition-label {min-width:0;flex-wrap:wrap}
+#game-app .career-hub .hub-match-meta>b {font-weight:600;white-space:nowrap}
+#game-app .career-hub .hub-match-teams {width:min(100%,660px);align-self:center;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px;padding:10px 0 0}
+#game-app .career-hub .hub-match-team {gap:8px}
+#game-app .career-hub .hub-match-team strong {font-size:clamp(16px,1.4vw,23px);font-weight:700;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
+#game-app .career-hub .hub-match-team>span:not(.hub-match-crest) {font-size:12px;line-height:1.3;color:#e5eff9}
+#game-app .career-hub .hub-match-team .hub-match-crest {width:clamp(68px,6vw,104px);height:clamp(68px,6vw,104px)}
+#game-app .career-hub .hub-venue-name {font-size:12px;line-height:1.4;color:#dbe8f5;margin:2px 0 2px;text-align:center}
+#game-app .career-hub .hub-match-actions {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}
+#game-app .career-hub .hub-match-actions .button {min-width:0;min-height:46px;font-size:14px;font-weight:700;white-space:normal;line-height:1.3}
+#game-app .career-hub .hub-match .referee-compact {padding:12px 18px 14px}
+#game-app .career-hub .hub-match .referee-compact h3 {font-size:13px;font-weight:700;margin:0 0 8px;color:var(--hub-muted)}
+#game-app .career-hub .hub-match .referee-crew {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:none}
+#game-app .career-hub .hub-match .referee-official {min-width:0;width:auto;max-width:none;gap:8px;background:#f3f6f8;padding:8px;border:1px solid #dce4eb;align-items:center}
+#game-app .career-hub .hub-match .referee-official.is-chief {border-color:#8ca9c3}
+#game-app .career-hub .hub-match .referee-person strong {font-size:13px;line-height:1.35;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .career-hub .hub-match .referee-role {font-size:11px;line-height:1.3;color:var(--hub-muted)}
+#game-app .career-hub .hub-readiness {padding:14px 17px;gap:12px}
+#game-app .career-hub .hub-readiness .hub-condition {gap:8px 10px}
+#game-app .career-hub .hub-readiness .hub-condition strong {font-size:26px;font-weight:700}
+#game-app .career-hub .hub-readiness .hub-facts {background:#f4f7fa;border-color:var(--hub-rule);padding:12px 0}
+#game-app .career-hub .hub-readiness .hub-facts dt {font-size:12px;color:var(--hub-muted);font-weight:500}
+#game-app .career-hub .hub-readiness .hub-facts dd {font-size:17px;font-weight:700}
+#game-app .career-hub .home-pitch {min-height:230px;padding:14px 8px;gap:9px;background:linear-gradient(160deg,#264b66,#18374e)}
+#game-app .career-hub .home-pitch button {gap:5px;padding:3px 0}
+#game-app .career-hub .home-pitch b {font-size:11px;line-height:19px;min-width:34px;font-weight:700}
+#game-app .career-hub .home-pitch span {font-size:12px;line-height:1.35;color:#f0f6fa;font-weight:500}
+#game-app .career-hub .hub-season-metrics {background:linear-gradient(105deg,#11243b,#203b59);border:0;overflow:hidden}
+#game-app .career-hub .hub-season-metrics .hub-metric {padding:14px 20px;gap:7px;background:transparent;border-right:1px solid #ffffff22}
+#game-app .career-hub .hub-season-metrics .hub-metric:last-child {border:0}
+#game-app .career-hub .hub-metric>span {font-size:12px;font-weight:500;color:#d4e2ef}
+#game-app .career-hub .hub-metric>strong {font-size:23px;font-weight:700;color:#fff;line-height:1.2}
+#game-app .career-hub .hub-season-metrics .hub-metric:hover {background:#ffffff13}
+#game-app .career-hub :is(.hub-my-rank,.hub-club-identity,.hub-text-link,.hub-metric,.home-pitch button):focus-visible {outline:2px solid #4e9fd0;outline-offset:2px}
+@media(max-width:1100px) {
+  #game-app .career-shell .hub-greeting {grid-template-columns:minmax(0,1fr) 210px;grid-template-areas:"copy rank" "club club";gap:13px;padding:16px}
+  #game-app .career-hub .hub-greeting .hub-club-identity {width:fit-content;max-width:100%;padding:0;border:0;grid-template-columns:34px minmax(0,1fr) 34px}
+  #game-app .career-hub .hub-club-identity .hub-coach,#game-app .career-hub .hub-club-identity>.hub-club-crest {width:34px;height:34px}
+  #game-app .career-hub .hub-overview-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px) {
+  #game-app .career-shell .hub-greeting {grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "rank" "club";padding:14px;gap:12px}
+  #game-app .career-shell .hub-greeting h1 {font-size:24px}
+  #game-app .career-hub .hub-greeting .hub-my-rank {padding:11px 13px}
+  #game-app .career-hub .hub-my-rank>strong {font-size:25px}
+  #game-app .career-hub .hub-match-details {padding:12px 10px;gap:10px}
+  #game-app .career-hub .hub-match-teams {grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);gap:7px;padding:6px 0}
+  #game-app .career-hub .hub-versus {font-size:17px}
+  #game-app .career-hub .hub-match-team strong {font-size:16px}
+  #game-app .career-hub .hub-match-team>span:not(.hub-match-crest) {font-size:11px}
+  #game-app .career-hub .hub-match-actions .button {font-size:13px;padding-inline:6px}
+  #game-app .career-hub .hub-match .referee-compact {padding:11px 10px}
+  #game-app .career-hub .hub-match .referee-official {flex-direction:column;padding:6px 3px;text-align:center;gap:5px}
+  #game-app .career-hub .hub-match .referee-person strong {font-size:12px}
+  #game-app .career-hub .hub-season-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #game-app .career-hub .hub-season-metrics .hub-metric {padding:13px;border-bottom:1px solid #ffffff22}
+  #game-app .career-hub .hub-readiness {padding:12px}
+  #game-app .career-hub .hub-readiness .hub-facts dt {font-size:11px}
+  #game-app .career-hub .hub-readiness .hub-facts dd {font-size:15px}
+  #game-app .career-hub .home-pitch span {font-size:11px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #game-app .career-hub * {scroll-behavior:auto}
+}
