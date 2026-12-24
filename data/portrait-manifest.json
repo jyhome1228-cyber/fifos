@@ -1970,6 +1970,21 @@
       "path": "public/assets/players/ger2/M-03.webp",
       "sha256": "f586eabd0d2318292665927da2e47862047e6b47a7ed75bf8f2dfcf8fd1656dd",
       "bytes": 430224
+    },
+    {
+      "path": "public/assets/players/eng4/C-01.webp",
+      "bytes": 382526,
+      "sha256": "e9f99f5b724c04c69a84c0be22c69b542f2157cedcce6576d6ae7022ab1424fd"
+    },
+    {
+      "path": "public/assets/players/eng4/C-02.webp",
+      "bytes": 329604,
+      "sha256": "f336bc02d8031504fe54dc91bfec3649c16443930dc5e7fc3558faec93962c0b"
+    },
+    {
+      "path": "public/assets/players/eng4/C-03.webp",
+      "bytes": 331506,
+      "sha256": "5ca48d4058cc7b0cb2498b60e7e7df370f0fd83deda56f7d7da5320a1fd514b2"
     }
   ]
 }
