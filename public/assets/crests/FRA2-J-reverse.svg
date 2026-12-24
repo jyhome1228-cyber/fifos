@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Marais d'Armor Guingamp">
+<title>Marais d'Armor Guingamp</title><desc>Original burgundy single-color shield with marsh reeds, water lines and founding year 1913.</desc>
+<g fill="#FFFFFF">
+<path d="M76 33Q200 6 324 33v172c0 85-48 135-124 172C124 340 76 290 76 205Z" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/>
+<path d="M91 46Q200 24 309 46v159c0 73-42 122-109 155-67-33-109-82-109-155Z" fill="none" stroke="#FFFFFF" stroke-width="2.8"/>
+<text x="200" y="82" font-size="25" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" letter-spacing="1.4">MARAIS</text>
+<text x="200" y="106" font-size="17" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" letter-spacing="2">D'ARMOR</text>
+<path d="M200 262v-121m-39 121-7-96m83 96 11-96" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+<rect x="193" y="123" width="14" height="42" rx="7"/><rect x="147" y="148" width="14" height="40" rx="7" transform="rotate(-6 154 168)"/><rect x="241" y="148" width="14" height="40" rx="7" transform="rotate(6 248 168)"/>
+<path d="M192 247q-34-47-64-46 14 27 64 56m16-18q36-45 67-41-13 23-67 51m-45-12q-19-31-43-29 9 20 43 39m75-8q20-33 44-30-11 23-44 39"/>
+<path d="M119 265q20-10 40 0t40 0 40 0 42 0M133 280q17-7 34 0t34 0 34 0 32 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+<text x="200" y="309" font-size="23" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" letter-spacing="1">GUINGAMP</text>
+<text x="200" y="334" font-size="17" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" letter-spacing="3">1913</text>
+</g></svg>
