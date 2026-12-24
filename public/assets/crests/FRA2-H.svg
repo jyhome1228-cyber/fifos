@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Anjou Courbe Angers">
+<title>Anjou Courbe Angers</title><desc>Original oval badge with an abstract river curve and a formal garden motif.</desc>
+<g fill="#272D35">
+<ellipse cx="200" cy="200" rx="153" ry="184" fill="none" stroke="#272D35" stroke-width="10"/>
+<ellipse cx="200" cy="200" rx="136" ry="166" fill="none" stroke="#272D35" stroke-width="3"/>
+<text x="200" y="92" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="2">ANJOU</text>
+<text x="200" y="118" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">COURBE</text>
+<path d="M91 163q65-26 109 15t109 2l-5 15q-62 39-110-1t-103-15Z M91 197q56-21 99 16t113 3l-6 15q-66 37-116-2t-85-16Z"/>
+<path d="M200 252q-29-35-60-21 9 33 52 38-23 9-28 29 27 5 36-20 9 25 36 20-5-20-28-29 43-5 52-38-31-14-60 21Z"/>
+<path d="M200 245v58" stroke="#272D35" stroke-width="4"/>
+<text x="200" y="328" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="2">ANGERS</text>
+<text x="200" y="352" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">1904</text>
+</g></svg>
