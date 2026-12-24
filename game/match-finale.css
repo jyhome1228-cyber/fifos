@@ -161,3 +161,40 @@ html[data-forza-reduce-motion=true] #game-app :is(.match-fulltime,.match-fulltim
 }
 @media(prefers-reduced-motion:reduce){#game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-strip{animation:none!important}}
 html[data-forza-reduce-motion=true] #game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-strip{animation:none!important}
+
+/* Give the event portrait the same full-width square stage as its height,
+   rather than placing a small square image at the bottom of a tall column. */
+#game-app .broadcast-event-dock{--event-square:clamp(118px,10.1vw,148px);min-height:calc(var(--event-square) + 2px)}
+#game-app .broadcast-event-dock .broadcast-event-status{min-height:var(--event-square)}
+#game-app[data-club-theme] .broadcast-event-dock .broadcast-pitch-alert .player-event-strip,
+#game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-strip{
+ grid-template-columns:var(--event-square) minmax(0,1fr) auto;min-height:var(--event-square);
+}
+#game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-strip .player-event-portrait{
+ width:var(--event-square);height:var(--event-square);aspect-ratio:1;min-width:0;align-self:center;box-sizing:border-box;display:grid;place-items:end center;
+}
+#game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-portrait .squad-portrait{
+ width:100%;max-width:100%;height:auto;max-height:100%;align-self:end;
+}
+#game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-portrait .squad-portrait .squad-sprite{object-fit:fill}
+#game-app .broadcast-event-dock .event-photo-number{font-size:clamp(65px,7vw,91px);top:-6px}
+#game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-info{padding:10px 9px 12px}
+#game-app .broadcast-event-dock .broadcast-pitch-alert .broadcast-art-highlight,
+#game-app .broadcast-event-dock .broadcast-art-highlight .broadcast-art-image-wrap{min-height:var(--event-square)}
+#game-app .broadcast-event-dock .player-event-strip:is([data-kind=freekick],[data-kind=penalty]){--timeline-color:#a5e2ff}
+#game-app .broadcast-event-dock .player-event-strip.is-rival:is([data-kind=freekick],[data-kind=penalty]){--timeline-color:#ffac9b}
+#game-app .broadcast-event-dock .player-event-strip[data-kind=foul]{--timeline-color:#f4cb85}
+@media(max-width:1200px) and (min-width:901px){
+ #game-app .broadcast-event-dock{--event-square:104px}
+ #game-app .broadcast-event-dock .event-photo-number{font-size:67px}
+}
+@media(max-width:900px){
+ #game-app .broadcast-layout>.broadcast-event-dock{--event-square:108px;min-height:110px}
+ #game-app .broadcast-event-dock .broadcast-pitch-alert .player-event-info{padding:7px 6px 9px}
+ #game-app .broadcast-event-dock .event-photo-number{font-size:64px}
+}
+@media(max-width:400px){
+ #game-app .broadcast-layout>.broadcast-event-dock{--event-square:96px;min-height:98px}
+ #game-app .broadcast-event-dock .player-event-title{font-size:14px}
+ #game-app .broadcast-event-dock .event-score-block{min-width:49px;padding:4px}
+}

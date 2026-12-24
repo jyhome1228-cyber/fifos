@@ -2,11 +2,20 @@
 const assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,V=FIFOSLive,league=C.world([require("../data/france-division-1.json")])[0],home=league.teams[0],away=league.teams[1],plan=L.defaultPlan(home),fixture={round:1,home:home.id,away:away.id};
-let totalGoals=0,totalShots=0,totalPasses=0,totalCompleted=0,topThrows=0,bottomThrows=0,redObserved=false,flightObserved=false,distinctMovement=false;
+let totalGoals=0,totalShots=0,totalPasses=0,totalCompleted=0,topThrows=0,bottomThrows=0,totalFouls=0,totalPK=0,totalFK=0,oneShots=0,oneGoals=0,redObserved=false,flightObserved=false,distinctMovement=false;
 for(let i=0;i<12;i++){
  const career=C.createCareer("엔진 QA",league,home.id,"spatial"+i),run=A.run(home,away,career,fixture,plan,"balanced",{},[],true),{result,frames}=run,r=result.report;
  assert.equal(r.engine,"spatial-v1");assert.equal(frames.length,90);assert.equal(r.possessions.length,90);assert.equal(r.spatialMetrics.length,90);assert.ok(r.home.passes+r.away.passes>50);assert.ok(r.home.completedPasses+r.away.completedPasses>10);assert.ok(r.home.interceptions+r.away.interceptions>0);
  totalGoals+=result.homeGoals+result.awayGoals;totalShots+=r.home.shots+r.away.shots;totalPasses+=r.home.passes+r.away.passes;totalCompleted+=r.home.completedPasses+r.away.completedPasses;
+ totalFouls+=r.home.fouls+r.away.fouls;totalPK+=r.home.penalties+r.away.penalties;totalFK+=r.home.freeKicks+r.away.freeKicks;
+ for(const d of r.decisions.filter(e=>e.type==="penalty"||e.type==="freekick")){
+  const foul=r.incidents.find(e=>e.minute===d.minute&&e.playerId===d.offenderId&&e.side!==d.side&&e.foul&&e.at===d.at);
+  assert.ok(foul,"every set piece must follow a real contact");const spot=d.location,depth=((d.side==="home")===(d.minute<=45)?spot.x:1-spot.x)*105;
+  const inside=depth>=88.5-1e-8&&Math.abs(spot.y*68-34)<=20.15+1e-8;
+  assert.equal(d.type==="penalty",inside,"a box foul gives a penalty, an outside foul gives a free kick");
+ }
+ assert.equal(r.home.freeKicks+r.away.freeKicks,r.decisions.filter(e=>e.type==="freekick").length);
+ oneShots+=r.timeline.filter(e=>e.chance==="one-on-one").length;oneGoals+=r.timeline.filter(e=>e.chance==="one-on-one"&&e.type==="goal").length;
  const again=A.run(home,away,career,fixture,plan,"balanced",{});assert.deepEqual(again.result,result);
  for(const side of ["home","away"]){
   const shots=r.timeline.filter(e=>e.side===side);
@@ -33,11 +42,19 @@ for(let i=0;i<12;i++){
  for(const e of r.incidents.filter(x=>x.type==="red"&&x.minute<90)){redObserved=true;assert.ok(frames[e.minute].every(f=>f.players.every(p=>p.id!==e.playerId)));}
  assert.equal(frames[0][0].players.find(p=>p.side==="home").dir,1);assert.equal(frames[45][0].players.find(p=>p.side==="home").dir,-1);
 }
-assert.ok(flightObserved&&distinctMovement);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>1&&totalGoals/12<6);assert.ok(totalShots/12>12&&totalShots/12<55);
+assert.ok(flightObserved&&distinctMovement);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>=3&&totalGoals/12<7);assert.ok(totalFouls/12>=15&&totalFouls/12<45);assert.ok(totalPK>0&&totalFK>0&&oneShots>0&&oneGoals>0);assert.ok(totalShots/12>12&&totalShots/12<55);
 const career=C.createCareer("엔진 QA",league,home.id,"spatial-live");const s=V.create(career,league,"balanced");
 assert.equal(s.frames.length,90);assert.equal(s.fixture.report.engine,"spatial-v1");const before=V.snapshot(s.fixture,30),prefix=JSON.stringify(s.frames.slice(0,30));
 s.minute=30;s.paused=true;V.setTactics(s,"attacking",{...s.detail,pressing:"high"});assert.deepEqual(V.snapshot(s.fixture,30),before);assert.equal(JSON.stringify(s.frames.slice(0,30)),prefix);
 const mid=FIFOSPitch.spatialFrame(s,31,.35);assert.ok(mid.players.length<=22);assert.ok(mid.players.every(p=>p.own===(p.side===(s.ownHome?"home":"away"))));
 s.minute=44;s.paused=false;V.tick(s);assert.equal(s.minute,45);assert.equal(s.paused,false);
 V.finish(s);assert.equal(V.snapshot(s.fixture,90).home.goals,s.fixture.homeGoals);const stored=V.forStorage(s);assert.ok(!JSON.stringify(stored).includes('"frames"'));assert.equal(stored.round,2);
-console.log("PASS spatial match: autonomous movement, ball flight, goal-plane validation, determinism, continuity, tactical prefix, halftime and compact save",{averageGoals:totalGoals/12,averageShots:totalShots/12,redObserved,passCompletion:totalCompleted/totalPasses,topThrows,bottomThrows});
+// Directly test a clear one-on-one with a striker who just shot. No sideways
+// pass or ordinary shooting cooldown may postpone the next clear finish.
+for(const dir of [1,-1]){
+ const striker={row:3,x:dir===1?88:17,y:33,dir,hold:.26,lastShot:99.9,shotCount:9};
+ const keeper={row:0,x:dir===1?103:2,y:34,dir:-dir},trailing={row:1,x:dir===1?82:23,y:38,dir:-dir};
+ const c=FIFOSSpatial.chanceFor(striker,[keeper,trailing]);assert.ok(c.one);assert.equal(FIFOSSpatial.shouldShoot(striker,c,100,()=>.99),true);
+ const blocking={row:1,x:dir===1?94:11,y:34,dir:-dir};const blocked=FIFOSSpatial.chanceFor(striker,[keeper,blocking]);assert.equal(blocked.one,false);assert.equal(FIFOSSpatial.shouldShoot(striker,blocked,100,()=>.99),false);
+}
+console.log("PASS spatial match: autonomous movement, ball flight, goal-plane validation, determinism, continuity, tactical prefix, halftime and compact save",{averageGoals:totalGoals/12,averageShots:totalShots/12,redObserved,passCompletion:totalCompleted/totalPasses,topThrows,bottomThrows,averageFouls:totalFouls/12,averagePenalties:totalPK/12,averageFreeKicks:totalFK/12,oneShots,oneGoals});

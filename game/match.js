@@ -55,16 +55,11 @@
  function simulateSpatial(home,away,opts){
   const hs=opts.homeTactic||"balanced",as=opts.awayTactic||"balanced",after=opts.afterMinute??0,seed=opts.seed||home.id+"|"+away.id,F=root.FIFOSFitness,D=root.FIFOSDiscipline,T=root.FIFOSTactics,
    hd=T.normalize(opts.homeDetails),ad=T.normalize(opts.awayDetails),h=profile(home),a=profile(away),hm=F.model(home,opts.homeFitness,hd,hs),am=F.model(away,opts.awayFitness,ad,as),
-   hi=D.incidents(home,hm,hd,hs,seed,"home",after,opts.priorHome||[],opts.refereePolicy),ai=D.incidents(away,am,ad,as,seed,"away",after,opts.priorAway||[],opts.refereePolicy);
+   hi=D.incidents(home,hm,hd,hs,seed,"home",after,opts.priorHome||[],opts.refereePolicy,true),ai=D.incidents(away,am,ad,as,seed,"away",after,opts.priorAway||[],opts.refereePolicy,true);
   const end=Math.min(opts.endMinute??90,...hi.filter(e=>opts.homeAI&&e.type==="injury"&&e.minute>after).map(e=>e.minute),...ai.filter(e=>opts.awayAI&&e.type==="injury"&&e.minute>after).map(e=>e.minute));
-  const incidents=[...hi,...ai].filter(e=>e.minute<=end).sort((a,b)=>a.minute-b.minute),decisions=[],penalties=[];
-  for(let m=after+1;m<=end;m++)for(const [own,opp,side,om,pm,oi,pi] of [[h,a,"home",hm,am,hi,ai],[a,h,"away",am,hm,ai,hi]]){
-   if(!pi.some(e=>e.minute===m&&(e.foul||e.type==="foul")))continue;
-   const pk=penaltyDecision(adjusted(own,F.at(om,m-after-1,oi,after),oi,m-1),adjusted(opp,F.at(pm,m-after-1,pi,after),pi,m-1),m,side,seed,pi,oi,opts.refereePolicy);
-   if(pk){decisions.push(...pk.decisions);if(pk.shot)penalties.push(pk.shot);}
-  }
-  const r=root.FIFOSSpatial.run(home,away,{...opts,seed,homeTactic:hs,awayTactic:as,homeDetails:hd,awayDetails:ad,afterMinute:after,endMinute:end,incidents,penalties,previous:opts.spatialState}),timeline=r.timeline,possessions=r.possessions,
-   pos=Math.round(avg(possessions)||50),summary=side=>{const t=timeline.filter(e=>e.side===side);return {shots:t.length,onTarget:t.filter(e=>e.type!=="miss").length,xg:round(t.reduce((v,e)=>v+e.xg,0)),possession:side==="home"?pos:100-pos,penalties:t.filter(e=>e.restart==="penalty").length,varReviews:decisions.filter(e=>e.side===side&&e.type==="var").length,...D.counts(incidents,side)};};
+  const planned=[...hi,...ai].filter(e=>e.minute<=end).sort((a,b)=>a.minute-b.minute);
+  const r=root.FIFOSSpatial.run(home,away,{...opts,seed,homeTactic:hs,awayTactic:as,homeDetails:hd,awayDetails:ad,afterMinute:after,endMinute:end,incidents:planned,previous:opts.spatialState}),timeline=r.timeline,possessions=r.possessions,incidents=r.incidents,decisions=r.decisions,
+   pos=Math.round(avg(possessions)||50),summary=side=>{const t=timeline.filter(e=>e.side===side);return {shots:t.length,onTarget:t.filter(e=>e.type!=="miss").length,xg:round(t.reduce((v,e)=>v+e.xg,0)),possession:side==="home"?pos:100-pos,penalties:t.filter(e=>e.restart==="penalty").length,freeKicks:decisions.filter(e=>e.side===side&&e.type==="freekick").length,varReviews:decisions.filter(e=>e.side===side&&e.type==="var").length,...D.counts(incidents,side)};};
   return {homeGoals:timeline.filter(e=>e.side==="home"&&e.type==="goal").length,awayGoals:timeline.filter(e=>e.side==="away"&&e.type==="goal").length,endMinute:end,spatialState:r.world,frames:r.frames,
    report:{version:13,engine:"spatial-v1",spatialMetrics:r.teamMetrics,officiating:opts.refereePolicy||null,homeTactic:hs,awayTactic:as,homeDetails:hd,awayDetails:ad,homeFormation:home.formation||"미정",awayFormation:away.formation||"미정",homeXI:h.xi.map(p=>({id:p.id,position:p.position,role:p.tacticalRole||"normal"})),awayXI:a.xi.map(p=>({id:p.id,position:p.position,role:p.tacticalRole||"normal"})),home:summary("home"),away:summary("away"),events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),timeline,decisions,possessions,incidents,fitness:{home:F.records(hm,end-after,incidents,after),away:F.records(am,end-after,incidents,after)}}};
  }

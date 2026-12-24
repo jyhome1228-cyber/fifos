@@ -20,7 +20,7 @@
   const list=(events||[]).filter(e=>e.side===side);
   return {fouls:list.filter(e=>e.foul===true||e.type==="foul").length,yellow:list.filter(e=>e.type==="yellow"||e.type==="red"&&e.reason==="second-yellow").length,red:list.filter(e=>e.type==="red").length};
  }
- function incidents(team,model,detail,tactic,seed,side,after,prior=[],policy=null){
+ function incidents(team,model,detail,tactic,seed,side,after,prior=[],policy=null,injuryOnly=false){
   const F=root.FIFOSFitness,events=prior.slice(),players=team.startingXI.map(id=>team.players.find(p=>p.id===id)).filter(p=>p&&p.position!=="GK"&&p.role!=="GK"),traits=tendencies(policy);
   const strict=.72+traits.strictness*.0056,call=.70+traits.foul*.006,card=.62+traits.warning*.0076;
   const pressure=detail.pressing==="high"?1.20:detail.pressing==="low"?.82:1,approach=tactic==="attacking"?1.06:tactic==="defensive"?.98:1;
@@ -31,6 +31,7 @@
    // Separate stream: stricter officiating does not independently generate more injuries.
    const injuryRng=root.FIFOSMatch.rng(seed+"|physical-injury|"+side+"|"+minute);
    if(canRemove&&injuryRng()<.0012*(f<65?1.4:1)*pressure){const r=injuryRng();events.push({...base,type:"injury",games:r<.76?1:r<.97?2:4});continue;}
+   if(injuryOnly)continue;
    const chance=clamp(.125*pressure*approach*strict*call*(f<65?1.12:1),.045,.26);
    if(roll>=chance)continue;
    const called={...base,foul:true},severityRng=root.FIFOSMatch.rng(seed+"|foul-severity|"+side+"|"+minute),severity=severityRng(),booked=events.some(e=>e.playerId===p.id&&e.type==="yellow");
