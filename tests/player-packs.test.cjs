@@ -10,10 +10,10 @@ assert.ok(players.every(p=>p.collectionName==="레전드"));
 const Profiles=FORZAPlayerProfiles,archive=new Map(require("../data/elevos-legends.json").players.map(p=>[p.id,p])),slots=new Set();
 for(const p of players){
  const source=archive.get(p.id);assert.ok(source,p.id);assert.equal(p.overall,source.fifos.overall);assert.deepEqual(p.stats,source.fifos.stats);assert.deepEqual(p.face,source.face);assert.equal(p.name,source.en);
- assert.equal(Profiles.ageAt(p.birthDate,raw.profileReferenceDate),p.age);assert.ok(Profiles.facts(p).every(([,v])=>v!=="미등록"));assert.ok(Profiles.profileNote(p));
+ assert.equal(Profiles.ageAt(p.birthDate,raw.profileReferenceDate),p.age);assert.ok(Profiles.facts(p).every(([,v])=>v!=="미등록"));assert.ok(Profiles.profileNote(p));assert.ok(+p.birthDate.slice(0,4)>=1920&&+p.birthDate.slice(0,4)<=1970);assert.ok(p.age>=55&&p.age<=106);
  assert.ok(["R","L","B"].includes(p.preferredFoot));assert.ok(p.heightCm>=150&&p.heightCm<=220);assert.ok(p.weightKg>=45&&p.weightKg<=125);
- if(p.collection==="pioneers"){assert.equal(p.age,source.age);assert.equal(p.profileEra.archiveBirthYear,source.birth);assert.equal(p.profileEra.archiveReferenceYear,source.year);}
- if(p.collection==="lost-nations"){assert.equal(p.nationality,source.nation);assert.equal(p.profileEra.archiveBirthYear,source.birth);assert.equal(p.age,p.profileEra.archiveReferenceYear-source.birth);}
+ if(p.collection==="pioneers"){assert.equal(p.profileEra.primeAge,source.age);assert.equal(p.profileEra.archiveBirthYear,source.birth);assert.equal(p.profileEra.archiveReferenceYear,source.year);}
+ if(p.collection==="lost-nations"){assert.equal(p.nationality,source.nation);assert.equal(p.profileEra.archiveBirthYear,source.birth);assert.equal(p.profileEra.primeAge,p.profileEra.archiveReferenceYear-source.birth);}
  const f=p.face,k=(f.path||f.url)+"|"+f.x+"|"+f.y;assert.ok(!slots.has(k),p.id);slots.add(k);if(f.path)assert.ok(fs.existsSync(path.join(__dirname,"..",f.path)),p.id);
 }
 assert.equal(slots.size,148);
@@ -26,18 +26,18 @@ for(const k of P.PACKS)assert.ok(Math.abs(P.odds(players,[],k.id).reduce((n,p)=>
 const first=P.open(basic,players,"standard",()=>0,()=> "test");
 assert.equal(first.player.collection,"red");assert.equal(first.next.specialPacks.spent,2);assert.equal(basic.specialPacks,undefined);
 const second=P.open({...first.next,fixtures:[{home:"A",away:"B",homeGoals:1,awayGoals:1}]},players,"standard",()=>0);
-assert.notEqual(first.player.id,second.player.id);assert.equal(second.next.specialPacks.owned.length,2);
+assert.equal(first.player.id,second.player.id);assert.equal(second.next.specialPacks.owned.length,1);assert.equal(second.next.specialPacks.history.length,2);assert.notEqual(first.record.cardId,second.record.cardId);
 assert.throws(()=>P.open(second.next,players,"premium",()=>0),/부족/);
 assert.throws(()=>P.open(basic,players,"unknown",()=>0));
 assert.throws(()=>P.open(basic,players,"standard",()=>1),/난수/);
 const allRed=players.filter(p=>p.collection==="red").map(p=>p.id);
-assert.equal(P.eligible(players,allRed,"standard").some(c=>c.id==="red"),false);
+assert.equal(P.eligible(players,allRed,"standard").some(c=>c.id==="red"),true);assert.deepEqual(P.cardOdds(players,allRed,"standard"),P.cardOdds(players,[],"standard"));
 assert.equal(P.odds(players,allRed,"standard").find(c=>c.id==="legend").probability,100);
 assert.ok(Math.abs(P.odds(players,allRed,"standard").reduce((n,p)=>n+p.probability,0)-100)<1e-8);
 let rich={...basic,fixtures:Array.from({length:400},(_,i)=>({round:i+1,home:"A",away:"B",homeGoals:1,awayGoals:0}))};
 assert.equal(P.open(rich,players,"legendary",()=>0).player.collection,"lost-nations");
 for(let i=0;i<148;i++)rich=P.open(rich,players,"standard",()=>0).next;
-assert.equal(new Set(rich.specialPacks.owned).size,148);assert.throws(()=>P.open(rich,players,"standard",()=>0),/신규 선수/);
+assert.equal(new Set(rich.specialPacks.owned).size,1);assert.equal(rich.specialPacks.history.length,148);assert.equal(new Set(P.cardCopies(rich).map(c=>c.cardId)).size,148);assert.equal(P.open(rich,players,"standard",()=>0).next.specialPacks.history.length,149);
 const fake={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 C.write(fake,basic);C.update(fake,basic,first.next);assert.deepEqual(C.read(fake)[0],first.next);assert.throws(()=>C.update(fake,basic,first.next),/다른 창/);
 const base=new URL("https://example.test/fifos/");
@@ -61,7 +61,7 @@ assert.match(P.view(first.next,players,base,{reveal:{playerId:first.player.id,pa
 for(const p of players){
  const profile=P.view(first.next,players,base,{surface:"collection",reveal:{playerId:p.id,detail:true,phase:"revealed"}});
  const escaped=v=>v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- assert.ok(profile.includes(escaped(p.nameKo)));assert.ok(profile.includes(escaped(p.name)));assert.match(profile,/pack-profile-dialog/);assert.match(profile,/게임 생년월일/);assert.match(profile,/주발/);assert.match(profile,/전성기 재현 설정/);assert.match(profile,/능력치/);
+ assert.ok(profile.includes(escaped(p.nameKo)));assert.ok(profile.includes(escaped(p.name)));assert.match(profile,/pack-profile-dialog/);assert.match(profile,/생년월일/);assert.doesNotMatch(profile,/게임 생년월일/);assert.match(profile,/주발/);assert.match(profile,/전성기 재현 설정/);assert.match(profile,/능력치/);
  const detail=profile.slice(profile.indexOf('<dialog class="pack-dialog'));
  assert.doesNotMatch(detail,/미등록/);
 }
@@ -74,7 +74,7 @@ for(const p of players){
  assert.doesNotMatch(P.face(p,base),/<b>|workers\.dev/);
 }
 assert.throws(()=>P.ledger({...basic,specialPacks:{version:1,spent:1,owned:[],history:[]}},players),/기록 오류/);
-console.log("PASS: 148-player pool, ticket rules, exact odds, unique acquisitions, exhaustion, save/reload, portrait crop, reveal UI");
+console.log("PASS: 148-player pool, ticket rules, exact odds, repeat acquisitions, unique card IDs, save/reload, portrait crop, reveal UI");
 
  // Exercise the actual game.js delegated click path with a simulated DOM and real career storage.
  const vm=require("node:vm"),listeners=new Map(),node={innerHTML:"",addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}};
@@ -108,7 +108,7 @@ for(const k of P.PACKS){
  assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="legend").probability*100)/100,k.chance);
  assert.equal(P.odds(mixed,[],k.id).filter(c=>c.name==="레전드").length,1);
  assert.ok(players.includes(P.open(paid,mixed,k.id,()=>0.99999).player));
- assert.equal(P.eligible(mixed,normal.next.specialPacks.owned,k.id).length,0);
+ assert.deepEqual(P.odds(mixed,normal.next.specialPacks.owned,k.id),P.odds(mixed,[],k.id));
 }
 
 const played={home:"A",away:"B",homeGoals:2,awayGoals:1};
@@ -117,11 +117,16 @@ const bonus=P.reward(basic,mixed,played,rewardKey,()=>.299999);
 assert.equal(bonus.matchRewards[rewardKey].ep,450);
 assert.equal(P.ledger(bonus,mixed).spent,0);
 assert.equal(bonus.specialPacks,undefined);
-assert.equal(bonus.matchRewards[rewardKey].packId,"standard");
-for(const [roll,id] of [[0,"standard"],[.79999,"standard"],[.8,"premium"],[.94999,"premium"],[.95,"legendary"],[.99999,"legendary"]]){
- const draws=[.49999,roll],won=P.reward(basic,mixed,played,rewardKey,()=>draws.shift());
- assert.equal(won.matchRewards[rewardKey].packId,id);
- const {next}=P.open(JSON.parse(JSON.stringify(won)),mixed,id,()=>0);
+assert.equal(bonus.matchRewards[rewardKey].packId,undefined);
+for(const roll of [0,.01,.3,.49999,.8,.95,.99999]){
+ const won=P.reward(basic,mixed,played,rewardKey,()=>roll);
+ assert.equal(won.matchRewards[rewardKey].ticket,1);
+ assert.equal(won.matchRewards[rewardKey].packId,undefined);
+}
+ // Honor old pack entitlements without issuing any new ones.
+for(const id of ["standard","premium","legendary"]){
+ const legacyReward={...bonus,matchRewards:{[rewardKey]:{...bonus.matchRewards[rewardKey],packId:id}}};
+ const {next}=P.open(JSON.parse(JSON.stringify(legacyReward)),mixed,id,()=>0);
  assert.equal(P.ledger(next,mixed).spent,0);
  assert.equal(next.specialPacks.history[0].matchKey,rewardKey);
  assert.equal(next.specialPacks.owned.length,1);

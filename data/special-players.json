@@ -74,13 +74,15 @@
       "sourceOvr": 139,
       "title": "결승전의 지배자",
       "photo": "/public/assets/players/legends/20261124-121108-1-b3c8d881.webp",
-      "age": 29,
-      "birthDate": "1997-01-01",
+      "age": 56,
+      "birthDate": "1970-01-01",
       "heightCm": 193,
       "weightKg": 91,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1999
       }
     },
     {
@@ -118,13 +120,15 @@
       "sourceOvr": 138,
       "title": "폭발적인 측면의 왕",
       "photo": "/public/assets/players/legends/20261124-121109-2-8bb986db.webp",
-      "age": 27,
-      "birthDate": "1999-10-10",
+      "age": 56,
+      "birthDate": "1970-10-10",
       "heightCm": 179,
       "weightKg": 73,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1997
       }
     },
     {
@@ -162,13 +166,15 @@
       "sourceOvr": 136,
       "title": "철벽의 수호자",
       "photo": "/public/assets/players/legends/20261124-121110-3-eca1c322.webp",
-      "age": 31,
-      "birthDate": "1995-03-11",
+      "age": 56,
+      "birthDate": "1970-03-11",
       "heightCm": 196,
       "weightKg": 89,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 31,
+        "primeYear": 2001
       }
     },
     {
@@ -207,13 +213,15 @@
       "sourceOvr": 137,
       "title": "중원의 지휘자",
       "photo": "/public/assets/players/legends/20261124-121110-4-da348261.webp",
-      "age": 28,
-      "birthDate": "1998-08-20",
+      "age": 56,
+      "birthDate": "1970-08-20",
       "heightCm": 184,
       "weightKg": 74,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1998
       }
     },
     {
@@ -252,13 +260,15 @@
       "sourceOvr": 135,
       "title": "창조적인 마에스트로",
       "photo": "/public/assets/players/legends/20261124-121111-5-f648b6bf.webp",
-      "age": 27,
-      "birthDate": "1999-01-21",
+      "age": 57,
+      "birthDate": "1969-01-21",
       "heightCm": 174,
       "weightKg": 71,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1996
       }
     },
     {
@@ -294,13 +304,15 @@
       "sourceOvr": 139,
       "title": "골의 제왕",
       "photo": "/public/assets/players/legends/20261124-121111-6-93f650ff.webp",
-      "age": 30,
-      "birthDate": "1996-06-02",
+      "age": 56,
+      "birthDate": "1970-06-02",
       "heightCm": 179,
       "weightKg": 76,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 2000
       }
     },
     {
@@ -338,13 +350,15 @@
       "sourceOvr": 134,
       "title": "결정적인 패스의 달인",
       "photo": "/public/assets/players/legends/20261124-121112-7-00d4af1d.webp",
-      "age": 28,
-      "birthDate": "1998-11-07",
+      "age": 60,
+      "birthDate": "1966-11-07",
       "heightCm": 181,
       "weightKg": 75,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1994
       }
     },
     {
@@ -382,13 +396,15 @@
       "sourceOvr": 135,
       "title": "대륙의 날개",
       "photo": "/public/assets/players/legends/20261124-121112-8-50c92f45.webp",
-      "age": 25,
-      "birthDate": "2001-04-28",
+      "age": 64,
+      "birthDate": "1962-04-28",
       "heightCm": 183,
       "weightKg": 73,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1987
       }
     },
     {
@@ -426,13 +442,15 @@
       "sourceOvr": 133,
       "title": "수비의 사령관",
       "photo": "/public/assets/players/legends/20261124-121113-9-6df5ea4d.webp",
-      "age": 31,
-      "birthDate": "1995-09-17",
+      "age": 63,
+      "birthDate": "1963-09-17",
       "heightCm": 186,
       "weightKg": 87,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 31,
+        "primeYear": 1994
       }
     },
     {
@@ -471,13 +489,15 @@
       "sourceOvr": 136,
       "title": "황금기의 설계자",
       "photo": "/public/assets/players/legends/20261124-121113-10-9ab12415.webp",
-      "age": 29,
-      "birthDate": "1997-11-03",
+      "age": 56,
+      "birthDate": "1970-11-03",
       "heightCm": 183,
       "weightKg": 75,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1999
       }
     },
     {
@@ -513,13 +533,15 @@
       "sourceOvr": 137,
       "title": "불굴의 골잡이",
       "photo": "/public/assets/players/legends/20261124-121114-11-0539572a.webp",
-      "age": 26,
-      "birthDate": "2000-02-14",
+      "age": 56,
+      "birthDate": "1970-02-14",
       "heightCm": 188,
       "weightKg": 88,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1996
       }
     },
     {
@@ -557,13 +579,15 @@
       "sourceOvr": 132,
       "title": "예측 불가능한 드리블러",
       "photo": "/public/assets/players/legends/20261124-121115-12-dafcf25f.webp",
-      "age": 24,
-      "birthDate": "2002-09-21",
+      "age": 56,
+      "birthDate": "1970-09-21",
       "heightCm": 180,
       "weightKg": 68,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 24,
+        "primeYear": 1994
       }
     },
     {
@@ -598,13 +622,15 @@
       "sourceOvr": 135,
       "title": "황금 장갑",
       "photo": "/public/assets/players/legends/20261124-121115-13-df7cca81.webp",
-      "age": 32,
-      "birthDate": "1994-12-04",
+      "age": 56,
+      "birthDate": "1970-12-04",
       "heightCm": 185,
       "weightKg": 80,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 32,
+        "primeYear": 2002
       }
     },
     {
@@ -642,13 +668,15 @@
       "sourceOvr": 134,
       "title": "공수 전환의 지배자",
       "photo": "/public/assets/players/legends/20261124-121116-14-3651d738.webp",
-      "age": 27,
-      "birthDate": "1999-03-07",
+      "age": 56,
+      "birthDate": "1970-03-07",
       "heightCm": 176,
       "weightKg": 67,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1997
       }
     },
     {
@@ -686,13 +714,15 @@
       "sourceOvr": 130,
       "title": "측면의 개척자",
       "photo": "/public/assets/players/legends/20261124-121116-15-7ef9b86b.webp",
-      "age": 25,
-      "birthDate": "2001-06-06",
+      "age": 56,
+      "birthDate": "1970-06-06",
       "heightCm": 181,
       "weightKg": 70,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1995
       }
     },
     {
@@ -730,13 +760,15 @@
       "sourceOvr": 131,
       "title": "정교한 왼발",
       "photo": "/public/assets/players/legends/20261124-121117-16-6ab20d13.webp",
-      "age": 26,
-      "birthDate": "2000-09-21",
+      "age": 56,
+      "birthDate": "1970-09-21",
       "heightCm": 184,
       "weightKg": 77,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1996
       }
     },
     {
@@ -771,13 +803,15 @@
       "sourceOvr": 136,
       "title": "기적의 수문장",
       "photo": "/public/assets/players/legends/20261124-121117-17-f989e4d4.webp",
-      "age": 30,
-      "birthDate": "1996-08-04",
+      "age": 56,
+      "birthDate": "1970-08-04",
       "heightCm": 199,
       "weightKg": 98,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 2000
       }
     },
     {
@@ -813,13 +847,15 @@
       "sourceOvr": 138,
       "title": "결승전의 해결사",
       "photo": "/public/assets/players/legends/20261124-121118-18-8fe34020.webp",
-      "age": 29,
-      "birthDate": "1997-03-15",
+      "age": 56,
+      "birthDate": "1970-03-15",
       "heightCm": 181,
       "weightKg": 78,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1999
       }
     },
     {
@@ -854,13 +890,15 @@
       },
       "sourceOvr": 135,
       "title": "결승전의 영원한 주인공",
-      "age": 32,
-      "birthDate": "1994-01-17",
+      "age": 58,
+      "birthDate": "1968-01-17",
       "heightCm": 178,
       "weightKg": 77,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 32,
+        "primeYear": 2000
       }
     },
     {
@@ -897,13 +935,15 @@
       },
       "sourceOvr": 133,
       "title": "마지막까지 빛난 날개",
-      "age": 29,
-      "birthDate": "1997-06-26",
+      "age": 56,
+      "birthDate": "1970-06-26",
       "heightCm": 183,
       "weightKg": 77,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1999
       }
     },
     {
@@ -940,13 +980,15 @@
       },
       "sourceOvr": 134,
       "title": "돌아온 철벽",
-      "age": 30,
-      "birthDate": "1996-11-03",
+      "age": 56,
+      "birthDate": "1970-11-03",
       "heightCm": 192,
       "weightKg": 93,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 2000
       }
     },
     {
@@ -984,13 +1026,15 @@
       },
       "sourceOvr": 132,
       "title": "중원의 버팀목",
-      "age": 28,
-      "birthDate": "1998-12-20",
+      "age": 56,
+      "birthDate": "1970-12-20",
       "heightCm": 184,
       "weightKg": 76,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1998
       }
     },
     {
@@ -1027,13 +1071,15 @@
       },
       "sourceOvr": 135,
       "title": "마지막 프리킥의 마법사",
-      "age": 30,
-      "birthDate": "1996-05-21",
+      "age": 56,
+      "birthDate": "1970-05-21",
       "heightCm": 187,
       "weightKg": 82,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 2000
       }
     },
     {
@@ -1070,13 +1116,15 @@
       },
       "sourceOvr": 134,
       "title": "더비의 영웅",
-      "age": 27,
-      "birthDate": "1999-06-02",
+      "age": 56,
+      "birthDate": "1970-06-02",
       "heightCm": 185,
       "weightKg": 76,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1997
       }
     },
     {
@@ -1114,13 +1162,15 @@
       },
       "sourceOvr": 131,
       "title": "오랜 시간의 해결사",
-      "age": 33,
-      "birthDate": "1993-03-15",
+      "age": 58,
+      "birthDate": "1968-03-15",
       "heightCm": 182,
       "weightKg": 76,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 33,
+        "primeYear": 2001
       }
     },
     {
@@ -1155,13 +1205,15 @@
       },
       "sourceOvr": 135,
       "title": "결승전의 해트트릭",
-      "age": 30,
-      "birthDate": "1996-08-12",
+      "age": 56,
+      "birthDate": "1970-08-12",
       "heightCm": 188,
       "weightKg": 85,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 2000
       }
     },
     {
@@ -1198,13 +1250,15 @@
       },
       "sourceOvr": 130,
       "title": "끝까지 지킨 수비",
-      "age": 33,
-      "birthDate": "1993-05-05",
+      "age": 56,
+      "birthDate": "1970-05-05",
       "heightCm": 182,
       "weightKg": 82,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 33,
+        "primeYear": 2003
       }
     },
     {
@@ -1238,13 +1292,15 @@
       },
       "sourceOvr": 133,
       "title": "승부차기의 수호자",
-      "age": 32,
-      "birthDate": "1994-11-07",
+      "age": 56,
+      "birthDate": "1970-11-07",
       "heightCm": 197,
       "weightKg": 93,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 32,
+        "primeYear": 2002
       }
     },
     {
@@ -1282,13 +1338,15 @@
       },
       "sourceOvr": 129,
       "title": "유소년에서 주장까지",
-      "age": 29,
-      "birthDate": "1997-10-26",
+      "age": 56,
+      "birthDate": "1970-10-26",
       "heightCm": 182,
       "weightKg": 72,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1999
       }
     },
     {
@@ -1325,13 +1383,15 @@
       },
       "sourceOvr": 132,
       "title": "마지막 패스의 주인",
-      "age": 27,
-      "birthDate": "1999-05-09",
+      "age": 56,
+      "birthDate": "1970-05-09",
       "heightCm": 184,
       "weightKg": 72,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1997
       }
     },
     {
@@ -1366,13 +1426,15 @@
       },
       "sourceOvr": 134,
       "title": "250골의 약속",
-      "age": 32,
-      "birthDate": "1994-04-24",
+      "age": 58,
+      "birthDate": "1968-04-24",
       "heightCm": 178,
       "weightKg": 76,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 32,
+        "primeYear": 2000
       }
     },
     {
@@ -1409,13 +1471,15 @@
       },
       "sourceOvr": 130,
       "title": "중원을 지킨 방패",
-      "age": 30,
-      "birthDate": "1996-03-27",
+      "age": 56,
+      "birthDate": "1970-03-27",
       "heightCm": 188,
       "weightKg": 81,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 2000
       }
     },
     {
@@ -1452,13 +1516,15 @@
       },
       "sourceOvr": 131,
       "title": "더비의 마지막 헤더",
-      "age": 31,
-      "birthDate": "1995-06-10",
+      "age": 56,
+      "birthDate": "1970-06-10",
       "heightCm": 191,
       "weightKg": 83,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 31,
+        "primeYear": 2001
       }
     },
     {
@@ -1495,13 +1561,15 @@
       },
       "sourceOvr": 128,
       "title": "잔류를 만든 한 방",
-      "age": 25,
-      "birthDate": "2001-05-05",
+      "age": 56,
+      "birthDate": "1970-05-05",
       "heightCm": 175,
       "weightKg": 69,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1995
       }
     },
     {
@@ -1535,13 +1603,15 @@
       },
       "sourceOvr": 132,
       "title": "마지막 슈팅을 막다",
-      "age": 31,
-      "birthDate": "1995-04-20",
+      "age": 56,
+      "birthDate": "1970-04-20",
       "heightCm": 199,
       "weightKg": 96,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 31,
+        "primeYear": 2001
       }
     },
     {
@@ -1578,13 +1648,15 @@
       },
       "sourceOvr": 135,
       "title": "세 명을 넘어선 순간",
-      "age": 27,
-      "birthDate": "1999-03-11",
+      "age": 56,
+      "birthDate": "1970-03-11",
       "heightCm": 182,
       "weightKg": 70,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1997
       }
     },
     {
@@ -1622,13 +1694,15 @@
       },
       "sourceOvr": 133,
       "title": "은퇴 시즌의 역전골",
-      "age": 36,
-      "birthDate": "1990-10-06",
+      "age": 58,
+      "birthDate": "1968-10-06",
       "heightCm": 195,
       "weightKg": 88,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 36,
+        "primeYear": 2004
       }
     },
     {
@@ -1665,13 +1739,15 @@
       },
       "sourceOvr": 127,
       "title": "골라인의 수호자",
-      "age": 28,
-      "birthDate": "1998-06-18",
+      "age": 56,
+      "birthDate": "1970-06-18",
       "heightCm": 177,
       "weightKg": 72,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1998
       }
     },
     {
@@ -1709,13 +1785,15 @@
       },
       "sourceOvr": 129,
       "title": "20년 만의 우승 주장",
-      "age": 34,
-      "birthDate": "1992-11-19",
+      "age": 56,
+      "birthDate": "1970-11-19",
       "heightCm": 183,
       "weightKg": 79,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 34,
+        "primeYear": 2004
       }
     },
     {
@@ -1752,13 +1830,15 @@
       },
       "sourceOvr": 125,
       "title": "잔류의 마지막 벽",
-      "age": 30,
-      "birthDate": "1996-08-24",
+      "age": 56,
+      "birthDate": "1970-08-24",
       "heightCm": 193,
       "weightKg": 85,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 2000
       }
     },
     {
@@ -1795,13 +1875,15 @@
       },
       "sourceOvr": 126,
       "title": "우승을 만든 크로스",
-      "age": 28,
-      "birthDate": "1998-01-17",
+      "age": 56,
+      "birthDate": "1970-01-17",
       "heightCm": 168,
       "weightKg": 60,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1998
       }
     },
     {
@@ -1836,13 +1918,15 @@
       },
       "sourceOvr": 134,
       "title": "마지막 홈경기의 골",
-      "age": 34,
-      "birthDate": "1992-02-10",
+      "age": 56,
+      "birthDate": "1970-02-10",
       "heightCm": 192,
       "weightKg": 89,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 34,
+        "primeYear": 2004
       }
     },
     {
@@ -1877,15 +1961,17 @@
       },
       "sourceOvr": 139,
       "title": "다시 열린 골문",
-      "age": 27,
-      "birthDate": "1999-12-16",
+      "age": 96,
+      "birthDate": "1930-12-16",
       "heightCm": 186,
       "weightKg": 84,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1914,
-        "archiveReferenceYear": 1941
+        "archiveReferenceYear": 1941,
+        "primeAge": 27,
+        "primeYear": 1957
       }
     },
     {
@@ -1922,15 +2008,17 @@
       },
       "sourceOvr": 137,
       "title": "흔들리지 않는 수비",
-      "age": 35,
-      "birthDate": "1991-11-07",
+      "age": 102,
+      "birthDate": "1924-11-07",
       "heightCm": 192,
       "weightKg": 90,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1908,
-        "archiveReferenceYear": 1943
+        "archiveReferenceYear": 1943,
+        "primeAge": 35,
+        "primeYear": 1959
       }
     },
     {
@@ -1968,15 +2056,17 @@
       },
       "sourceOvr": 138,
       "title": "침묵 속의 골잡이",
-      "age": 30,
-      "birthDate": "1996-10-14",
+      "age": 100,
+      "birthDate": "1926-10-14",
       "heightCm": 185,
       "weightKg": 83,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1910,
-        "archiveReferenceYear": 1940
+        "archiveReferenceYear": 1940,
+        "primeAge": 30,
+        "primeYear": 1956
       }
     },
     {
@@ -2010,15 +2100,17 @@
       },
       "sourceOvr": 135,
       "title": "마지막 수호자",
-      "age": 37,
-      "birthDate": "1989-05-01",
+      "age": 105,
+      "birthDate": "1921-05-01",
       "heightCm": 194,
       "weightKg": 87,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1905,
-        "archiveReferenceYear": 1942
+        "archiveReferenceYear": 1942,
+        "primeAge": 37,
+        "primeYear": 1958
       }
     },
     {
@@ -2055,15 +2147,17 @@
       },
       "sourceOvr": 133,
       "title": "다시 달리는 날개",
-      "age": 22,
-      "birthDate": "2004-04-24",
+      "age": 89,
+      "birthDate": "1937-04-24",
       "heightCm": 167,
       "weightKg": 66,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1921,
-        "archiveReferenceYear": 1943
+        "archiveReferenceYear": 1943,
+        "primeAge": 22,
+        "primeYear": 1959
       }
     },
     {
@@ -2100,15 +2194,17 @@
       },
       "sourceOvr": 134,
       "title": "중원의 버팀목",
-      "age": 34,
-      "birthDate": "1992-07-03",
+      "age": 103,
+      "birthDate": "1923-07-03",
       "heightCm": 176,
       "weightKg": 68,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1907,
-        "archiveReferenceYear": 1941
+        "archiveReferenceYear": 1941,
+        "primeAge": 34,
+        "primeYear": 1957
       }
     },
     {
@@ -2145,15 +2241,17 @@
       },
       "sourceOvr": 136,
       "title": "대륙을 잇는 패스",
-      "age": 27,
-      "birthDate": "1999-10-14",
+      "age": 93,
+      "birthDate": "1933-10-14",
       "heightCm": 172,
       "weightKg": 67,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1917,
-        "archiveReferenceYear": 1944
+        "archiveReferenceYear": 1944,
+        "primeAge": 27,
+        "primeYear": 1960
       }
     },
     {
@@ -2190,15 +2288,17 @@
       },
       "sourceOvr": 132,
       "title": "침착한 방벽",
-      "age": 38,
-      "birthDate": "1988-01-09",
+      "age": 106,
+      "birthDate": "1920-01-09",
       "heightCm": 182,
       "weightKg": 80,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1904,
-        "archiveReferenceYear": 1942
+        "archiveReferenceYear": 1942,
+        "primeAge": 38,
+        "primeYear": 1958
       }
     },
     {
@@ -2236,15 +2336,17 @@
       },
       "sourceOvr": 131,
       "title": "연결의 기술",
-      "age": 36,
-      "birthDate": "1990-08-28",
+      "age": 101,
+      "birthDate": "1925-08-28",
       "heightCm": 184,
       "weightKg": 78,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1909,
-        "archiveReferenceYear": 1945
+        "archiveReferenceYear": 1945,
+        "primeAge": 36,
+        "primeYear": 1961
       }
     },
     {
@@ -2281,15 +2383,17 @@
       },
       "sourceOvr": 130,
       "title": "오른쪽의 희망",
-      "age": 29,
-      "birthDate": "1997-06-18",
+      "age": 95,
+      "birthDate": "1931-06-18",
       "heightCm": 167,
       "weightKg": 61,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-age",
+        "basis": "historical-legend",
         "archiveBirthYear": 1915,
-        "archiveReferenceYear": 1944
+        "archiveReferenceYear": 1944,
+        "primeAge": 29,
+        "primeYear": 1960
       }
     },
     {
@@ -2324,13 +2428,15 @@
       },
       "sourceOvr": 113,
       "title": "문전의 지배자",
-      "age": 28,
-      "birthDate": "1998-06-02",
+      "age": 78,
+      "birthDate": "1948-06-02",
       "heightCm": 190,
       "weightKg": 82,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1976
       }
     },
     {
@@ -2367,13 +2473,15 @@
       },
       "sourceOvr": 114,
       "title": "철벽의 지휘관",
-      "age": 32,
-      "birthDate": "1994-05-21",
+      "age": 72,
+      "birthDate": "1954-05-21",
       "heightCm": 186,
       "weightKg": 83,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 32,
+        "primeYear": 1986
       }
     },
     {
@@ -2411,13 +2519,15 @@
       },
       "sourceOvr": 115,
       "title": "중원의 설계자",
-      "age": 30,
-      "birthDate": "1996-12-20",
+      "age": 81,
+      "birthDate": "1945-12-20",
       "heightCm": 168,
       "weightKg": 67,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 1975
       }
     },
     {
@@ -2454,13 +2564,15 @@
       },
       "sourceOvr": 116,
       "title": "측면의 마술사",
-      "age": 27,
-      "birthDate": "1999-07-03",
+      "age": 75,
+      "birthDate": "1951-07-03",
       "heightCm": 168,
       "weightKg": 63,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1978
       }
     },
     {
@@ -2494,13 +2606,15 @@
       },
       "sourceOvr": 117,
       "title": "최후의 수호자",
-      "age": 34,
-      "birthDate": "1992-06-26",
+      "age": 84,
+      "birthDate": "1942-06-26",
       "heightCm": 186,
       "weightKg": 82,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 34,
+        "primeYear": 1976
       }
     },
     {
@@ -2537,13 +2651,15 @@
       },
       "sourceOvr": 118,
       "title": "측면의 개척자",
-      "age": 28,
-      "birthDate": "1998-01-13",
+      "age": 78,
+      "birthDate": "1948-01-13",
       "heightCm": 172,
       "weightKg": 63,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1976
       }
     },
     {
@@ -2580,13 +2696,15 @@
       },
       "sourceOvr": 119,
       "title": "중원의 방패",
-      "age": 29,
-      "birthDate": "1997-08-08",
+      "age": 87,
+      "birthDate": "1939-08-08",
       "heightCm": 181,
       "weightKg": 76,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1968
       }
     },
     {
@@ -2623,13 +2741,15 @@
       },
       "sourceOvr": 120,
       "title": "오른쪽의 폭풍",
-      "age": 26,
-      "birthDate": "2000-03-11",
+      "age": 82,
+      "birthDate": "1944-03-11",
       "heightCm": 172,
       "weightKg": 63,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1970
       }
     },
     {
@@ -2664,13 +2784,15 @@
       },
       "sourceOvr": 121,
       "title": "문전의 지배자",
-      "age": 28,
-      "birthDate": "1998-02-26",
+      "age": 82,
+      "birthDate": "1944-02-26",
       "heightCm": 183,
       "weightKg": 79,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1972
       }
     },
     {
@@ -2707,13 +2829,15 @@
       },
       "sourceOvr": 122,
       "title": "철벽의 지휘관",
-      "age": 30,
-      "birthDate": "1996-04-12",
+      "age": 76,
+      "birthDate": "1950-04-12",
       "heightCm": 181,
       "weightKg": 79,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 1980
       }
     },
     {
@@ -2751,13 +2875,15 @@
       },
       "sourceOvr": 123,
       "title": "중원의 설계자",
-      "age": 29,
-      "birthDate": "1997-01-05",
+      "age": 79,
+      "birthDate": "1947-01-05",
       "heightCm": 181,
       "weightKg": 71,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1976
       }
     },
     {
@@ -2794,13 +2920,15 @@
       },
       "sourceOvr": 113,
       "title": "측면의 마술사",
-      "age": 27,
-      "birthDate": "1999-10-14",
+      "age": 79,
+      "birthDate": "1947-10-14",
       "heightCm": 169,
       "weightKg": 61,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1974
       }
     },
     {
@@ -2834,13 +2962,15 @@
       },
       "sourceOvr": 114,
       "title": "최후의 수호자",
-      "age": 34,
-      "birthDate": "1992-03-07",
+      "age": 73,
+      "birthDate": "1953-03-07",
       "heightCm": 196,
       "weightKg": 90,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 34,
+        "primeYear": 1987
       }
     },
     {
@@ -2877,13 +3007,15 @@
       },
       "sourceOvr": 115,
       "title": "측면의 개척자",
-      "age": 28,
-      "birthDate": "1998-04-08",
+      "age": 82,
+      "birthDate": "1944-04-08",
       "heightCm": 167,
       "weightKg": 64,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1972
       }
     },
     {
@@ -2920,13 +3052,15 @@
       },
       "sourceOvr": 116,
       "title": "중원의 방패",
-      "age": 30,
-      "birthDate": "1996-09-09",
+      "age": 76,
+      "birthDate": "1950-09-09",
       "heightCm": 190,
       "weightKg": 80,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 1980
       }
     },
     {
@@ -2963,13 +3097,15 @@
       },
       "sourceOvr": 117,
       "title": "오른쪽의 폭풍",
-      "age": 26,
-      "birthDate": "2000-10-10",
+      "age": 85,
+      "birthDate": "1941-10-10",
       "heightCm": 183,
       "weightKg": 72,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1967
       }
     },
     {
@@ -3004,13 +3140,15 @@
       },
       "sourceOvr": 118,
       "title": "문전의 지배자",
-      "age": 29,
-      "birthDate": "1997-03-23",
+      "age": 71,
+      "birthDate": "1955-03-23",
       "heightCm": 196,
       "weightKg": 91,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1984
       }
     },
     {
@@ -3047,13 +3185,15 @@
       },
       "sourceOvr": 119,
       "title": "철벽의 지휘관",
-      "age": 31,
-      "birthDate": "1995-04-04",
+      "age": 80,
+      "birthDate": "1946-04-04",
       "heightCm": 189,
       "weightKg": 85,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 31,
+        "primeYear": 1977
       }
     },
     {
@@ -3091,13 +3231,15 @@
       },
       "sourceOvr": 120,
       "title": "중원의 설계자",
-      "age": 28,
-      "birthDate": "1998-05-01",
+      "age": 74,
+      "birthDate": "1952-05-01",
       "heightCm": 185,
       "weightKg": 79,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1980
       }
     },
     {
@@ -3134,13 +3276,15 @@
       },
       "sourceOvr": 121,
       "title": "측면의 마술사",
-      "age": 27,
-      "birthDate": "1999-09-09",
+      "age": 83,
+      "birthDate": "1943-09-09",
       "heightCm": 178,
       "weightKg": 68,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1970
       }
     },
     {
@@ -3174,13 +3318,15 @@
       },
       "sourceOvr": 122,
       "title": "최후의 수호자",
-      "age": 34,
-      "birthDate": "1992-04-04",
+      "age": 77,
+      "birthDate": "1949-04-04",
       "heightCm": 189,
       "weightKg": 83,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 34,
+        "primeYear": 1983
       }
     },
     {
@@ -3217,13 +3363,15 @@
       },
       "sourceOvr": 123,
       "title": "측면의 개척자",
-      "age": 29,
-      "birthDate": "1997-07-11",
+      "age": 86,
+      "birthDate": "1940-07-11",
       "heightCm": 170,
       "weightKg": 66,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1969
       }
     },
     {
@@ -3260,13 +3408,15 @@
       },
       "sourceOvr": 113,
       "title": "중원의 방패",
-      "age": 30,
-      "birthDate": "1996-06-22",
+      "age": 80,
+      "birthDate": "1946-06-22",
       "heightCm": 191,
       "weightKg": 80,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 1976
       }
     },
     {
@@ -3303,13 +3453,15 @@
       },
       "sourceOvr": 114,
       "title": "오른쪽의 폭풍",
-      "age": 28,
-      "birthDate": "1998-01-25",
+      "age": 89,
+      "birthDate": "1937-01-25",
       "heightCm": 186,
       "weightKg": 76,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1965
       }
     },
     {
@@ -3344,13 +3496,15 @@
       },
       "sourceOvr": 110,
       "title": "문전의 지배자",
-      "age": 26,
-      "birthDate": "2000-08-24",
+      "age": 70,
+      "birthDate": "1956-08-24",
       "heightCm": 193,
       "weightKg": 91,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1982
       }
     },
     {
@@ -3387,13 +3541,15 @@
       },
       "sourceOvr": 111,
       "title": "철벽의 지휘관",
-      "age": 28,
-      "birthDate": "1998-11-03",
+      "age": 64,
+      "birthDate": "1962-11-03",
       "heightCm": 188,
       "weightKg": 81,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1990
       }
     },
     {
@@ -3431,13 +3587,15 @@
       },
       "sourceOvr": 112,
       "title": "중원의 설계자",
-      "age": 27,
-      "birthDate": "1999-02-14",
+      "age": 58,
+      "birthDate": "1968-02-14",
       "heightCm": 170,
       "weightKg": 63,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1995
       }
     },
     {
@@ -3474,13 +3632,15 @@
       },
       "sourceOvr": 113,
       "title": "측면의 마술사",
-      "age": 24,
-      "birthDate": "2002-01-09",
+      "age": 70,
+      "birthDate": "1956-01-09",
       "heightCm": 176,
       "weightKg": 70,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 24,
+        "primeYear": 1980
       }
     },
     {
@@ -3514,13 +3674,15 @@
       },
       "sourceOvr": 114,
       "title": "최후의 수호자",
-      "age": 31,
-      "birthDate": "1995-04-16",
+      "age": 64,
+      "birthDate": "1962-04-16",
       "heightCm": 197,
       "weightKg": 92,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 31,
+        "primeYear": 1993
       }
     },
     {
@@ -3557,13 +3719,15 @@
       },
       "sourceOvr": 115,
       "title": "측면의 개척자",
-      "age": 26,
-      "birthDate": "2000-03-07",
+      "age": 58,
+      "birthDate": "1968-03-07",
       "heightCm": 182,
       "weightKg": 73,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1994
       }
     },
     {
@@ -3600,13 +3764,15 @@
       },
       "sourceOvr": 116,
       "title": "중원의 방패",
-      "age": 28,
-      "birthDate": "1998-10-18",
+      "age": 70,
+      "birthDate": "1956-10-18",
       "heightCm": 191,
       "weightKg": 79,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1984
       }
     },
     {
@@ -3643,13 +3809,15 @@
       },
       "sourceOvr": 117,
       "title": "오른쪽의 폭풍",
-      "age": 25,
-      "birthDate": "2001-05-21",
+      "age": 64,
+      "birthDate": "1962-05-21",
       "heightCm": 184,
       "weightKg": 71,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1987
       }
     },
     {
@@ -3684,13 +3852,15 @@
       },
       "sourceOvr": 118,
       "title": "문전의 지배자",
-      "age": 26,
-      "birthDate": "2000-04-12",
+      "age": 68,
+      "birthDate": "1958-04-12",
       "heightCm": 192,
       "weightKg": 91,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1984
       }
     },
     {
@@ -3727,13 +3897,15 @@
       },
       "sourceOvr": 119,
       "title": "철벽의 지휘관",
-      "age": 29,
-      "birthDate": "1997-10-06",
+      "age": 62,
+      "birthDate": "1964-10-06",
       "heightCm": 195,
       "weightKg": 96,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1993
       }
     },
     {
@@ -3771,13 +3943,15 @@
       },
       "sourceOvr": 120,
       "title": "중원의 설계자",
-      "age": 25,
-      "birthDate": "2001-11-19",
+      "age": 56,
+      "birthDate": "1970-11-19",
       "heightCm": 179,
       "weightKg": 68,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1995
       }
     },
     {
@@ -3814,13 +3988,15 @@
       },
       "sourceOvr": 110,
       "title": "측면의 마술사",
-      "age": 24,
-      "birthDate": "2002-04-04",
+      "age": 68,
+      "birthDate": "1958-04-04",
       "heightCm": 167,
       "weightKg": 61,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 24,
+        "primeYear": 1982
       }
     },
     {
@@ -3854,13 +4030,15 @@
       },
       "sourceOvr": 111,
       "title": "최후의 수호자",
-      "age": 32,
-      "birthDate": "1994-05-17",
+      "age": 62,
+      "birthDate": "1964-05-17",
       "heightCm": 185,
       "weightKg": 87,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 32,
+        "primeYear": 1996
       }
     },
     {
@@ -3897,13 +4075,15 @@
       },
       "sourceOvr": 112,
       "title": "측면의 개척자",
-      "age": 26,
-      "birthDate": "2000-06-18",
+      "age": 74,
+      "birthDate": "1952-06-18",
       "heightCm": 181,
       "weightKg": 74,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1978
       }
     },
     {
@@ -3940,13 +4120,15 @@
       },
       "sourceOvr": 113,
       "title": "중원의 방패",
-      "age": 27,
-      "birthDate": "1999-03-07",
+      "age": 68,
+      "birthDate": "1958-03-07",
       "heightCm": 176,
       "weightKg": 68,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1985
       }
     },
     {
@@ -3983,13 +4165,15 @@
       },
       "sourceOvr": 114,
       "title": "오른쪽의 폭풍",
-      "age": 25,
-      "birthDate": "2001-04-28",
+      "age": 62,
+      "birthDate": "1964-04-28",
       "heightCm": 185,
       "weightKg": 75,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1989
       }
     },
     {
@@ -4024,13 +4208,15 @@
       },
       "sourceOvr": 115,
       "title": "문전의 지배자",
-      "age": 27,
-      "birthDate": "1999-05-17",
+      "age": 66,
+      "birthDate": "1960-05-17",
       "heightCm": 188,
       "weightKg": 82,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1987
       }
     },
     {
@@ -4067,13 +4253,15 @@
       },
       "sourceOvr": 116,
       "title": "철벽의 지휘관",
-      "age": 28,
-      "birthDate": "1998-10-18",
+      "age": 60,
+      "birthDate": "1966-10-18",
       "heightCm": 187,
       "weightKg": 87,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1994
       }
     },
     {
@@ -4111,13 +4299,15 @@
       },
       "sourceOvr": 117,
       "title": "중원의 설계자",
-      "age": 26,
-      "birthDate": "2000-03-19",
+      "age": 72,
+      "birthDate": "1954-03-19",
       "heightCm": 175,
       "weightKg": 72,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1980
       }
     },
     {
@@ -4154,13 +4344,15 @@
       },
       "sourceOvr": 118,
       "title": "측면의 마술사",
-      "age": 24,
-      "birthDate": "2002-03-15",
+      "age": 66,
+      "birthDate": "1960-03-15",
       "heightCm": 184,
       "weightKg": 79,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 24,
+        "primeYear": 1984
       }
     },
     {
@@ -4194,13 +4386,15 @@
       },
       "sourceOvr": 119,
       "title": "최후의 수호자",
-      "age": 31,
-      "birthDate": "1995-02-10",
+      "age": 60,
+      "birthDate": "1966-02-10",
       "heightCm": 198,
       "weightKg": 94,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 31,
+        "primeYear": 1997
       }
     },
     {
@@ -4237,13 +4431,15 @@
       },
       "sourceOvr": 120,
       "title": "측면의 개척자",
-      "age": 26,
-      "birthDate": "2000-01-21",
+      "age": 72,
+      "birthDate": "1954-01-21",
       "heightCm": 184,
       "weightKg": 75,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1980
       }
     },
     {
@@ -4280,13 +4476,15 @@
       },
       "sourceOvr": 110,
       "title": "중원의 방패",
-      "age": 29,
-      "birthDate": "1996-12-24",
+      "age": 65,
+      "birthDate": "1960-12-24",
       "heightCm": 173,
       "weightKg": 65,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1989
       }
     },
     {
@@ -4323,13 +4521,15 @@
       },
       "sourceOvr": 111,
       "title": "오른쪽의 폭풍",
-      "age": 25,
-      "birthDate": "2001-03-15",
+      "age": 60,
+      "birthDate": "1966-03-15",
       "heightCm": 176,
       "weightKg": 67,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1991
       }
     },
     {
@@ -4364,13 +4564,15 @@
       },
       "sourceOvr": 112,
       "title": "문전의 지배자",
-      "age": 27,
-      "birthDate": "1999-02-22",
+      "age": 64,
+      "birthDate": "1962-02-22",
       "heightCm": 189,
       "weightKg": 85,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1989
       }
     },
     {
@@ -4407,13 +4609,15 @@
       },
       "sourceOvr": 113,
       "title": "철벽의 지휘관",
-      "age": 28,
-      "birthDate": "1998-09-05",
+      "age": 58,
+      "birthDate": "1968-09-05",
       "heightCm": 194,
       "weightKg": 87,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1996
       }
     },
     {
@@ -4451,13 +4655,15 @@
       },
       "sourceOvr": 114,
       "title": "중원의 설계자",
-      "age": 26,
-      "birthDate": "2000-12-16",
+      "age": 70,
+      "birthDate": "1956-12-16",
       "heightCm": 168,
       "weightKg": 60,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1982
       }
     },
     {
@@ -4494,13 +4700,15 @@
       },
       "sourceOvr": 115,
       "title": "측면의 마술사",
-      "age": 25,
-      "birthDate": "2001-11-15",
+      "age": 64,
+      "birthDate": "1962-11-15",
       "heightCm": 174,
       "weightKg": 70,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1987
       }
     },
     {
@@ -4534,13 +4742,15 @@
       },
       "sourceOvr": 116,
       "title": "최후의 수호자",
-      "age": 30,
-      "birthDate": "1996-02-22",
+      "age": 58,
+      "birthDate": "1968-02-22",
       "heightCm": 193,
       "weightKg": 86,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 30,
+        "primeYear": 1998
       }
     },
     {
@@ -4577,13 +4787,15 @@
       },
       "sourceOvr": 117,
       "title": "측면의 개척자",
-      "age": 26,
-      "birthDate": "2000-04-20",
+      "age": 70,
+      "birthDate": "1956-04-20",
       "heightCm": 183,
       "weightKg": 70,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1982
       }
     },
     {
@@ -4620,13 +4832,15 @@
       },
       "sourceOvr": 118,
       "title": "중원의 방패",
-      "age": 27,
-      "birthDate": "1999-05-09",
+      "age": 64,
+      "birthDate": "1962-05-09",
       "heightCm": 190,
       "weightKg": 76,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1989
       }
     },
     {
@@ -4663,13 +4877,15 @@
       },
       "sourceOvr": 119,
       "title": "오른쪽의 폭풍",
-      "age": 24,
-      "birthDate": "2002-02-22",
+      "age": 76,
+      "birthDate": "1950-02-22",
       "heightCm": 179,
       "weightKg": 72,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 24,
+        "primeYear": 1974
       }
     },
     {
@@ -4704,13 +4920,15 @@
       },
       "sourceOvr": 120,
       "title": "문전의 지배자",
-      "age": 26,
-      "birthDate": "2000-11-23",
+      "age": 62,
+      "birthDate": "1964-11-23",
       "heightCm": 191,
       "weightKg": 90,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1990
       }
     },
     {
@@ -4747,13 +4965,15 @@
       },
       "sourceOvr": 110,
       "title": "철벽의 지휘관",
-      "age": 29,
-      "birthDate": "1997-12-20",
+      "age": 56,
+      "birthDate": "1970-12-20",
       "heightCm": 189,
       "weightKg": 88,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1999
       }
     },
     {
@@ -4791,13 +5011,15 @@
       },
       "sourceOvr": 111,
       "title": "중원의 설계자",
-      "age": 27,
-      "birthDate": "1999-05-09",
+      "age": 68,
+      "birthDate": "1958-05-09",
       "heightCm": 173,
       "weightKg": 65,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1985
       }
     },
     {
@@ -4834,13 +5056,15 @@
       },
       "sourceOvr": 112,
       "title": "측면의 마술사",
-      "age": 25,
-      "birthDate": "2001-10-02",
+      "age": 62,
+      "birthDate": "1964-10-02",
       "heightCm": 167,
       "weightKg": 60,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1989
       }
     },
     {
@@ -4874,13 +5098,15 @@
       },
       "sourceOvr": 113,
       "title": "최후의 수호자",
-      "age": 33,
-      "birthDate": "1993-07-19",
+      "age": 74,
+      "birthDate": "1952-07-19",
       "heightCm": 192,
       "weightKg": 84,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 33,
+        "primeYear": 1985
       }
     },
     {
@@ -4917,13 +5143,15 @@
       },
       "sourceOvr": 114,
       "title": "측면의 개척자",
-      "age": 26,
-      "birthDate": "2000-04-16",
+      "age": 68,
+      "birthDate": "1958-04-16",
       "heightCm": 167,
       "weightKg": 65,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1984
       }
     },
     {
@@ -4960,13 +5188,15 @@
       },
       "sourceOvr": 115,
       "title": "중원의 방패",
-      "age": 28,
-      "birthDate": "1998-05-13",
+      "age": 62,
+      "birthDate": "1964-05-13",
       "heightCm": 190,
       "weightKg": 84,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 28,
+        "primeYear": 1992
       }
     },
     {
@@ -5003,13 +5233,15 @@
       },
       "sourceOvr": 116,
       "title": "오른쪽의 폭풍",
-      "age": 24,
-      "birthDate": "2002-05-21",
+      "age": 74,
+      "birthDate": "1952-05-21",
       "heightCm": 178,
       "weightKg": 67,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 24,
+        "primeYear": 1976
       }
     },
     {
@@ -5044,13 +5276,15 @@
       },
       "sourceOvr": 117,
       "title": "문전의 지배자",
-      "age": 27,
-      "birthDate": "1999-12-20",
+      "age": 60,
+      "birthDate": "1966-12-20",
       "heightCm": 183,
       "weightKg": 78,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1993
       }
     },
     {
@@ -5087,13 +5321,15 @@
       },
       "sourceOvr": 118,
       "title": "철벽의 지휘관",
-      "age": 29,
-      "birthDate": "1997-11-03",
+      "age": 56,
+      "birthDate": "1970-11-03",
       "heightCm": 192,
       "weightKg": 91,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 29,
+        "primeYear": 1999
       }
     },
     {
@@ -5131,13 +5367,15 @@
       },
       "sourceOvr": 119,
       "title": "중원의 설계자",
-      "age": 26,
-      "birthDate": "2000-06-22",
+      "age": 66,
+      "birthDate": "1960-06-22",
       "heightCm": 174,
       "weightKg": 68,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1986
       }
     },
     {
@@ -5174,13 +5412,15 @@
       },
       "sourceOvr": 120,
       "title": "측면의 마술사",
-      "age": 25,
-      "birthDate": "2001-09-17",
+      "age": 60,
+      "birthDate": "1966-09-17",
       "heightCm": 172,
       "weightKg": 68,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1991
       }
     },
     {
@@ -5214,13 +5454,15 @@
       },
       "sourceOvr": 110,
       "title": "최후의 수호자",
-      "age": 32,
-      "birthDate": "1994-12-20",
+      "age": 72,
+      "birthDate": "1954-12-20",
       "heightCm": 188,
       "weightKg": 81,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 32,
+        "primeYear": 1986
       }
     },
     {
@@ -5257,13 +5499,15 @@
       },
       "sourceOvr": 111,
       "title": "측면의 개척자",
-      "age": 26,
-      "birthDate": "2000-11-15",
+      "age": 66,
+      "birthDate": "1960-11-15",
       "heightCm": 174,
       "weightKg": 69,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 26,
+        "primeYear": 1986
       }
     },
     {
@@ -5300,13 +5544,15 @@
       },
       "sourceOvr": 112,
       "title": "중원의 방패",
-      "age": 27,
-      "birthDate": "1999-06-26",
+      "age": 60,
+      "birthDate": "1966-06-26",
       "heightCm": 179,
       "weightKg": 73,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 27,
+        "primeYear": 1993
       }
     },
     {
@@ -5343,13 +5589,15 @@
       },
       "sourceOvr": 113,
       "title": "오른쪽의 폭풍",
-      "age": 25,
-      "birthDate": "2001-05-21",
+      "age": 72,
+      "birthDate": "1954-05-21",
       "heightCm": 182,
       "weightKg": 76,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "fictional-prime"
+        "basis": "historical-legend",
+        "primeAge": 25,
+        "primeYear": 1979
       }
     },
     {
@@ -5386,15 +5634,17 @@
       },
       "sourceOvr": 125,
       "title": "베를린의 장벽",
-      "age": 28,
-      "birthDate": "1998-04-24",
+      "age": 78,
+      "birthDate": "1948-04-24",
       "heightCm": 181,
       "weightKg": 76,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1948,
-        "archiveReferenceYear": 1976
+        "archiveReferenceYear": 1976,
+        "primeAge": 28,
+        "primeYear": 1976
       }
     },
     {
@@ -5431,15 +5681,17 @@
       },
       "sourceOvr": 124,
       "title": "발칸의 방패",
-      "age": 29,
-      "birthDate": "1997-03-03",
+      "age": 71,
+      "birthDate": "1955-03-03",
       "heightCm": 170,
       "weightKg": 63,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1955,
-        "archiveReferenceYear": 1984
+        "archiveReferenceYear": 1984,
+        "primeAge": 29,
+        "primeYear": 1984
       }
     },
     {
@@ -5476,15 +5728,17 @@
       },
       "sourceOvr": 127,
       "title": "프라하의 탑",
-      "age": 29,
-      "birthDate": "1997-06-26",
+      "age": 77,
+      "birthDate": "1949-06-26",
       "heightCm": 191,
       "weightKg": 83,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1949,
-        "archiveReferenceYear": 1978
+        "archiveReferenceYear": 1978,
+        "primeAge": 29,
+        "primeYear": 1978
       }
     },
     {
@@ -5521,15 +5775,17 @@
       },
       "sourceOvr": 123,
       "title": "사막의 바람",
-      "age": 27,
-      "birthDate": "1999-09-13",
+      "age": 69,
+      "birthDate": "1957-09-13",
       "heightCm": 179,
       "weightKg": 73,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1957,
-        "archiveReferenceYear": 1984
+        "archiveReferenceYear": 1984,
+        "primeAge": 27,
+        "primeYear": 1984
       }
     },
     {
@@ -5566,15 +5822,17 @@
       },
       "sourceOvr": 128,
       "title": "동쪽의 마에스트로",
-      "age": 28,
-      "birthDate": "1998-12-04",
+      "age": 73,
+      "birthDate": "1953-12-04",
       "heightCm": 172,
       "weightKg": 70,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1953,
-        "archiveReferenceYear": 1981
+        "archiveReferenceYear": 1981,
+        "primeAge": 28,
+        "primeYear": 1981
       }
     },
     {
@@ -5612,15 +5870,17 @@
       },
       "sourceOvr": 130,
       "title": "마지막 예술가",
-      "age": 26,
-      "birthDate": "2000-03-23",
+      "age": 64,
+      "birthDate": "1962-03-23",
       "heightCm": 179,
       "weightKg": 68,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1962,
-        "archiveReferenceYear": 1988
+        "archiveReferenceYear": 1988,
+        "primeAge": 26,
+        "primeYear": 1988
       }
     },
     {
@@ -5657,15 +5917,17 @@
       },
       "sourceOvr": 127,
       "title": "프라하의 마술사",
-      "age": 29,
-      "birthDate": "1997-02-02",
+      "age": 79,
+      "birthDate": "1947-02-02",
       "heightCm": 170,
       "weightKg": 66,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1947,
-        "archiveReferenceYear": 1976
+        "archiveReferenceYear": 1976,
+        "primeAge": 29,
+        "primeYear": 1976
       }
     },
     {
@@ -5702,15 +5964,17 @@
       },
       "sourceOvr": 123,
       "title": "항구의 수호자",
-      "age": 28,
-      "birthDate": "1998-09-25",
+      "age": 72,
+      "birthDate": "1954-09-25",
       "heightCm": 176,
       "weightKg": 68,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1954,
-        "archiveReferenceYear": 1982
+        "archiveReferenceYear": 1982,
+        "primeAge": 28,
+        "primeYear": 1982
       }
     },
     {
@@ -5744,15 +6008,17 @@
       },
       "sourceOvr": 130,
       "title": "검은 요새",
-      "age": 30,
-      "birthDate": "1996-04-16",
+      "age": 88,
+      "birthDate": "1938-04-16",
       "heightCm": 187,
       "weightKg": 88,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1938,
-        "archiveReferenceYear": 1968
+        "archiveReferenceYear": 1968,
+        "primeAge": 30,
+        "primeYear": 1968
       }
     },
     {
@@ -5786,15 +6052,17 @@
       },
       "sourceOvr": 127,
       "title": "철벽의 수문장",
-      "age": 30,
-      "birthDate": "1996-02-18",
+      "age": 80,
+      "birthDate": "1946-02-18",
       "heightCm": 200,
       "weightKg": 99,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1946,
-        "archiveReferenceYear": 1976
+        "archiveReferenceYear": 1976,
+        "primeAge": 30,
+        "primeYear": 1976
       }
     },
     {
@@ -5831,15 +6099,17 @@
       },
       "sourceOvr": 129,
       "title": "킨샤사의 표범",
-      "age": 27,
-      "birthDate": "1999-03-11",
+      "age": 75,
+      "birthDate": "1951-03-11",
       "heightCm": 180,
       "weightKg": 75,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1951,
-        "archiveReferenceYear": 1978
+        "archiveReferenceYear": 1978,
+        "primeAge": 27,
+        "primeYear": 1978
       }
     },
     {
@@ -5874,15 +6144,17 @@
       },
       "sourceOvr": 124,
       "title": "아덴의 사자",
-      "age": 27,
-      "birthDate": "1999-04-20",
+      "age": 70,
+      "birthDate": "1956-04-20",
       "heightCm": 174,
       "weightKg": 75,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1956,
-        "archiveReferenceYear": 1983
+        "archiveReferenceYear": 1983,
+        "primeAge": 27,
+        "primeYear": 1983
       }
     },
     {
@@ -5919,15 +6191,17 @@
       },
       "sourceOvr": 129,
       "title": "발칸의 황금발",
-      "age": 28,
-      "birthDate": "1998-01-09",
+      "age": 67,
+      "birthDate": "1959-01-09",
       "heightCm": 186,
       "weightKg": 73,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1959,
-        "archiveReferenceYear": 1987
+        "archiveReferenceYear": 1987,
+        "primeAge": 28,
+        "primeYear": 1987
       }
     },
     {
@@ -5964,15 +6238,17 @@
       },
       "sourceOvr": 126,
       "title": "보헤미아의 심장",
-      "age": 29,
-      "birthDate": "1997-02-18",
+      "age": 75,
+      "birthDate": "1951-02-18",
       "heightCm": 187,
       "weightKg": 80,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1951,
-        "archiveReferenceYear": 1980
+        "archiveReferenceYear": 1980,
+        "primeAge": 29,
+        "primeYear": 1980
       }
     },
     {
@@ -6009,15 +6285,17 @@
       },
       "sourceOvr": 123,
       "title": "사막의 질주",
-      "age": 27,
-      "birthDate": "1999-11-07",
+      "age": 67,
+      "birthDate": "1959-11-07",
       "heightCm": 186,
       "weightKg": 77,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1959,
-        "archiveReferenceYear": 1986
+        "archiveReferenceYear": 1986,
+        "primeAge": 27,
+        "primeYear": 1986
       }
     },
     {
@@ -6051,15 +6329,17 @@
       },
       "sourceOvr": 126,
       "title": "얼어붙은 장갑",
-      "age": 28,
-      "birthDate": "1998-08-28",
+      "age": 71,
+      "birthDate": "1955-08-28",
       "heightCm": 188,
       "weightKg": 81,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1955,
-        "archiveReferenceYear": 1983
+        "archiveReferenceYear": 1983,
+        "primeAge": 28,
+        "primeYear": 1983
       }
     },
     {
@@ -6097,15 +6377,17 @@
       },
       "sourceOvr": 130,
       "title": "검은 태양",
-      "age": 29,
-      "birthDate": "1997-09-05",
+      "age": 65,
+      "birthDate": "1961-09-05",
       "heightCm": 193,
       "weightKg": 88,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1961,
-        "archiveReferenceYear": 1990
+        "archiveReferenceYear": 1990,
+        "primeAge": 29,
+        "primeYear": 1990
       }
     },
     {
@@ -6142,15 +6424,17 @@
       },
       "sourceOvr": 125,
       "title": "백색 기관차",
-      "age": 28,
-      "birthDate": "1998-06-14",
+      "age": 75,
+      "birthDate": "1951-06-14",
       "heightCm": 185,
       "weightKg": 78,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1951,
-        "archiveReferenceYear": 1979
+        "archiveReferenceYear": 1979,
+        "primeAge": 28,
+        "primeYear": 1979
       }
     },
     {
@@ -6187,15 +6471,17 @@
       },
       "sourceOvr": 128,
       "title": "붉은 엔진",
-      "age": 28,
-      "birthDate": "1998-03-23",
+      "age": 68,
+      "birthDate": "1958-03-23",
       "heightCm": 180,
       "weightKg": 75,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1958,
-        "archiveReferenceYear": 1986
+        "archiveReferenceYear": 1986,
+        "primeAge": 28,
+        "primeYear": 1986
       }
     },
     {
@@ -6230,15 +6516,17 @@
       },
       "sourceOvr": 129,
       "title": "붉은 폭격기",
-      "age": 28,
-      "birthDate": "1998-07-03",
+      "age": 76,
+      "birthDate": "1950-07-03",
       "heightCm": 182,
       "weightKg": 81,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1950,
-        "archiveReferenceYear": 1978
+        "archiveReferenceYear": 1978,
+        "primeAge": 28,
+        "primeYear": 1978
       }
     },
     {
@@ -6275,15 +6563,17 @@
       },
       "sourceOvr": 130,
       "title": "최후의 지휘관",
-      "age": 30,
-      "birthDate": "1996-02-02",
+      "age": 82,
+      "birthDate": "1944-02-02",
       "heightCm": 187,
       "weightKg": 82,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1944,
-        "archiveReferenceYear": 1974
+        "archiveReferenceYear": 1974,
+        "primeAge": 30,
+        "primeYear": 1974
       }
     },
     {
@@ -6321,15 +6611,17 @@
       },
       "sourceOvr": 128,
       "title": "킨샤사의 지휘자",
-      "age": 28,
-      "birthDate": "1998-09-01",
+      "age": 73,
+      "birthDate": "1953-09-01",
       "heightCm": 177,
       "weightKg": 70,
       "preferredFoot": "R",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1953,
-        "archiveReferenceYear": 1981
+        "archiveReferenceYear": 1981,
+        "primeAge": 28,
+        "primeYear": 1981
       }
     },
     {
@@ -6366,15 +6658,17 @@
       },
       "sourceOvr": 127,
       "title": "철의 신사",
-      "age": 29,
-      "birthDate": "1997-04-08",
+      "age": 84,
+      "birthDate": "1942-04-08",
       "heightCm": 193,
       "weightKg": 90,
       "preferredFoot": "B",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1942,
-        "archiveReferenceYear": 1971
+        "archiveReferenceYear": 1971,
+        "primeAge": 29,
+        "primeYear": 1971
       }
     },
     {
@@ -6409,15 +6703,17 @@
       },
       "sourceOvr": 129,
       "title": "불굴의 사자",
-      "age": 28,
-      "birthDate": "1998-11-23",
+      "age": 69,
+      "birthDate": "1957-11-23",
       "heightCm": 183,
       "weightKg": 79,
       "preferredFoot": "L",
       "profileEra": {
-        "basis": "archive-prime",
+        "basis": "historical-legend",
         "archiveBirthYear": 1957,
-        "archiveReferenceYear": 1985
+        "archiveReferenceYear": 1985,
+        "primeAge": 28,
+        "primeYear": 1985
       }
     }
   ],

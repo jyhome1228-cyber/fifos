@@ -149,3 +149,11 @@
 }
 @media(max-width:370px){#pack-reveal .pack-profile-stats{grid-template-columns:1fr}#game-app .pack-info .pack-offer-meta>b{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#game-app .edition-foil,#pack-reveal .edition-foil{transition:none!important}}
+
+
+/* Fix full-width dialog heading and retain legibility inside the dark card signature. */
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-reveal #pack-dialog-title{display:block;width:100%;max-width:none;box-sizing:border-box;margin:0;align-self:stretch;text-align:left}
+#game-app .pack-player-card.unified-pack-card .fe-card .card-name>span{color:#d7e5f1!important}
+#game-app #pack-reveal.legend-draw .pack-player-card.unified-pack-card .fe-card .card-name>span{color:#f3dca6!important}
+#game-app .pack-owned-item{position:relative}
+#game-app .pack-copy-count{position:absolute;top:7px;right:7px;z-index:6;background:#17334d;color:#fff;border:1px solid #bbcbda;padding:4px 7px;font-size:13px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;box-shadow:0 2px 4px #07152530}

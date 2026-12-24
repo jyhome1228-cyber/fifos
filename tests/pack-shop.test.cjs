@@ -19,5 +19,10 @@ for(const [rng,tickets] of [[0,1],[.51,2],[.81,3],[.96,4],[.999,5]]){
  assert.equal(P.earned(JSON.parse(JSON.stringify(r.next))).total,P.earned(c).total+tickets);
 }
 const rich={...c,sponsorIncome:2000};const a=P.open(rich,players,"attack-ep",()=>0),b=P.open(a.next,players,"defence-ep",()=>0);assert.notEqual(a.player.id,b.player.id);assert.equal(E.ledger(b.next).balance,1200);assert.equal(P.ledger(b.next,players).owned.length,2);
+const repeat=P.open(a.next,players,"attack-ep",()=>0);
+assert.equal(repeat.player.id,a.player.id);
+assert.notEqual(repeat.record.cardId,a.record.cardId);
+assert.equal(P.ledger(repeat.next,players).history.length,2);
+assert.deepEqual(P.odds(players,[a.player.id],"attack-ep"),P.odds(players,[],"attack-ep"));
 assert.throws(()=>P.open({...c,packBoxes:[{ep:600,tickets:9}]},players,"starter"),/기록 오류/);
 console.log("PASS: 50 pack, EP debit, positional pools, dynamic odds, ticket boxes and reload");
