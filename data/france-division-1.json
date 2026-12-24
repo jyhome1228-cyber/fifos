@@ -157,7 +157,7 @@
     "rosterProgress": {
       "clubsWithPlayers": 1,
       "playersRegistered": 27,
-      "portraitSheets": 0
+      "portraitSheets": 3
     },
     "crestProgress": {
       "clubsWithCrests": 1,
@@ -212,7 +212,7 @@
         "primaryColor": "#233C69",
         "secondaryColor": "#D6B55C",
         "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
         "motifKo": "별과 센강의 물결",
@@ -237,7 +237,21 @@
             "reflexes": 88,
             "positioning": 89
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-02",
@@ -260,7 +274,21 @@
             "defending": 89,
             "physical": 92
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-03",
@@ -283,7 +311,21 @@
             "defending": 93,
             "physical": 91
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-04",
@@ -307,7 +349,21 @@
             "defending": 79,
             "physical": 82
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-05",
@@ -331,7 +387,21 @@
             "defending": 89,
             "physical": 89
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-06",
@@ -355,7 +425,21 @@
             "defending": 82,
             "physical": 83
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-07",
@@ -379,7 +463,21 @@
             "defending": 56,
             "physical": 76
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-08",
@@ -402,7 +500,21 @@
             "defending": 57,
             "physical": 91
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-09",
@@ -426,7 +538,21 @@
             "defending": 58,
             "physical": 77
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-10",
@@ -446,7 +572,21 @@
             "reflexes": 79,
             "positioning": 77
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-11",
@@ -470,7 +610,21 @@
             "defending": 86,
             "physical": 81
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-12",
@@ -493,7 +647,21 @@
             "defending": 85,
             "physical": 88
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-13",
@@ -517,7 +685,21 @@
             "defending": 80,
             "physical": 75
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-14",
@@ -541,7 +723,21 @@
             "defending": 78,
             "physical": 84
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-15",
@@ -565,7 +761,21 @@
             "defending": 54,
             "physical": 69
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-16",
@@ -589,7 +799,21 @@
             "defending": 60,
             "physical": 70
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-17",
@@ -612,7 +836,21 @@
             "defending": 47,
             "physical": 86
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-18",
@@ -636,7 +874,21 @@
             "defending": 64,
             "physical": 74
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-19",
@@ -656,7 +908,21 @@
             "reflexes": 73,
             "positioning": 74
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-20",
@@ -679,7 +945,21 @@
             "defending": 86,
             "physical": 87
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-21",
@@ -703,7 +983,21 @@
             "defending": 79,
             "physical": 74
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-22",
@@ -727,7 +1021,21 @@
             "defending": 76,
             "physical": 78
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-23",
@@ -751,7 +1059,21 @@
             "defending": 89,
             "physical": 84
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-24",
@@ -775,7 +1097,21 @@
             "defending": 75,
             "physical": 81
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-25",
@@ -799,7 +1135,21 @@
             "defending": 47,
             "physical": 62
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-26",
@@ -823,7 +1173,21 @@
             "defending": 46,
             "physical": 80
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         },
         {
           "id": "FRA1-A-27",
@@ -847,7 +1211,21 @@
             "defending": 48,
             "physical": 68
           },
-          "portraitStatus": "PLANNED"
+          "portrait": {
+            "path": "public/assets/players/fra1/A-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          }
         }
       ],
       "startingXI": [
@@ -869,7 +1247,7 @@
         "targetTier": "TITLE_CONTENDER",
         "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "ROSTER_REGISTERED_PORTRAITS_PENDING",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "FRA1-RIV-FRA1-A-FRA1-N",
@@ -914,7 +1292,30 @@
         "format": "svg",
         "viewBox": "0 0 400 400",
         "status": "DESIGN_V1"
-      }
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/fra1/A-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 338000,
+          "sha256": "b874ab46772213fc4fdfa3226c06cb9bce05d3d49974854c1c5b560258be8164"
+        },
+        {
+          "path": "public/assets/players/fra1/A-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 363740,
+          "sha256": "3f2d6cbd04be38f2d84b90aa3bcdce1c3fd0877a5ccd15a12a75a295fa0bd683"
+        },
+        {
+          "path": "public/assets/players/fra1/A-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 305516,
+          "sha256": "69c97e5726b894ce6dd1c268f52120982ddb6d1f7ab250fb57770901a85571d9"
+        }
+      ]
     },
     {
       "id": "FRA1-B",
