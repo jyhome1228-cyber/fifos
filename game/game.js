@@ -261,10 +261,7 @@ function crown(s,played=null){
    const goals=(a,b,bonus)=>Array.from({length:7},()=>rand()<Math.max(.055,Math.min(.48,.17+bonus+(rating(a)-rating(b))*.005))).filter(Boolean).length;
    const game=f===own&&due&&played&&match.played(played)?{...played}:{...f,homeGoals:goals(f.home,f.away,.035),awayGoals:goals(f.away,f.home,0)};
    if(game.homeGoals===game.awayGoals){
-    let h=0,a=0;
-    for(let i=0;i<5;i++){h+=Number(rand()<.76);a+=Number(rand()<.76);if(Math.abs(h-a)>4-i)break}
-    while(h===a){h+=Number(rand()<.76);a+=Number(rand()<.76)}
-    game.penaltyWinner=h>a?f.home:f.away;game.shootout=h+"–"+a;
+    playPens(game,rand);
    }
    return game;
   });
@@ -286,19 +283,102 @@ function cupMatch(s,f){
 function cupCommit(base,fixture){
  const c=crown(base,fixture),last=c.rounds.at(-1);
  const next=cupSave(base,c);core.update(localStorage,base,next);state.career=next;
- state.cupStage=last.round;state.cupCode="ENG";state.tab="cups";state.page="dashboard";state.error="";
+ state.koPage=0;state.cupStage=last.round;state.cupCode="ENG";state.tab="cups";state.page="dashboard";state.error="";
  liveSession=null;readSaves();render();
+ const game=last.fixtures.find(g=>[g.home,g.away].includes(base.clubId));
+ if(game?.kicks||c.champion)crownShow(game,!game?.kicks);
 }
 function cupScore(f){return match.played(f)?f.homeGoals+" : "+f.awayGoals+(f.shootout?" · PK "+f.shootout:""):"VS"}
+function cupWinner(f){
+ if(!f||!match.played(f))return "";
+ return f.penaltyWinner||(f.homeGoals>f.awayGoals?f.home:f.away);
+}
+function playPens(game,rand){
+ let h=0,a=0;game.kicks=[];
+ const kick=()=>{const goal=rand()<.76;game.kicks.push(goal);return +goal};
+ for(let i=0;i<5;i++){
+  h+=kick();
+  if(h>a+5-i||a>h+4-i)break;
+  a+=kick();
+  if(Math.abs(h-a)>4-i)break;
+ }
+ while(h===a){h+=kick();a+=kick()}
+ game.penaltyWinner=h>a?game.home:game.away;game.shootout=h+"–"+a;
+}
+function bracket(s,c,stage){
+ const rounds=c.rounds.concat(c.current||[]),index=stage.round-1,prior=rounds[index-1],next=rounds[index+1];
+ const team=id=>esc(rawClub(id)?.nameKo||id);
+ const mine=f=>f&&[f.home,f.away].includes(s.clubId);
+ const node=(f,round)=>{
+  const won=cupWinner(f);
+  return '<div class="knock-node '+(mine(f)?"knock-own":"")+'">'+["home","away"].map(side=>{
+   const id=f[side],score=f[side+"Goals"];
+   return '<div class="'+(won===id?"advanced":"")+'">'+logo(rawClub(id),"ko-mark")+'<span>'+team(id)+'</span><b>'+(score??"–")+'</b></div>';
+  }).join("")+(f.shootout?(f.kicks?.length?'<button type="button" data-pens="'+round+':'+f.id+'">▶ 승부차기 '+esc(f.shootout)+'</button>':'<small>PK '+esc(f.shootout)+'</small>'):"")+'</div>';
+ };
+ const source=(id,prev)=>{
+  const f=prev?.fixtures.find(g=>cupWinner(g)===id);
+  return f?node(f,prev.round):'<div class="ko-bye">'+team(id)+' · '+(prev?"부전승":"본선 추첨")+'</div>';
+ };
+ const pair=(a,b)=>'<div class="ko-pair"><div>'+a+'</div><div>'+b+'</div></div>';
+ const branch=f=>'<div class="ko-branch">'+(prior?pair(source(f.home,prior),source(f.away,prior)):"")+node(f,stage.round)+'</div>';
+ const groups=[];
+ if(next){
+  for(const f of next.fixtures){
+   const feeders=[f.home,f.away].map(id=>stage.fixtures.find(g=>cupWinner(g)===id));
+   if(feeders.some(Boolean))groups.push({own:feeders.some(mine)||mine(f),html:pair(...feeders.map((g,i)=>g?branch(g):source(f[i?"away":"home"],stage)))+node(f,next.round)});
+  }
+ }else for(const f of stage.fixtures)groups.push({own:mine(f),html:branch(f)+'<div class="ko-end">'+(c.champion?"우승 · "+team(c.champion):stage.label==="결승"?"우승팀 미정":"승자 · 다음 라운드 추첨 대기")+'</div>'});
+ groups.sort((a,b)=>Number(b.own)-Number(a.own));
+ const size=4,pages=Math.ceil(groups.length/size),page=Math.min(state.koPage||0,pages-1);
+ const path=rounds.map(r=>{
+  const f=r.fixtures.find(mine);
+  if(!f&&!r.byes.includes(s.clubId))return "";
+  const score=!f?"부전승":!match.played(f)?"예정":cupWinner(f)===s.clubId?"승리":"패배";
+  return '<button data-cup-stage="'+r.round+'" aria-pressed="'+(r===stage)+'">'+r.label+' · '+score+'</button>';
+ }).join("");
+ return '<section class="ko-tree"><div class="ko-toolbar"><b>내 구단 여정</b>'+path+'</div><div class="ko-scroll"><div class="ko-rows '+(prior?"":"ko-first")+'"><header>'+(prior?'<span>'+prior.label+'</span>':"")+'<strong>'+stage.label+'</strong><span>'+(next?.label||(stage.label==="결승"?"우승":"다음 대진"))+'</span></header>'+groups.slice(page*size,(page+1)*size).map(g=>'<article>'+g.html+'</article>').join("")+'</div></div>'+(pages>1?'<div class="five-tools">'+Array.from({length:pages},(_,i)=>'<button data-ko-page="'+i+'" aria-pressed="'+(i===page)+'">'+(i+1)+'</button>').join("")+'</div>':"")+'</section>';
+}
+function crownShow(f,champion=false){
+ const dialog=el.querySelector?.("#crown-show");if(!dialog?.showModal||!f)return;
+ const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement.dataset?.forzaReduceMotion==="true";
+ const team=id=>esc(rawClub(id)?.nameKo||id);
+ const title=cupWinner(f),kicks=f.kicks||[];
+ let n=reduced?kicks.length:0,timer;
+ const crest=id=>logo(rawClub(id),"ft-team-crest");
+ function paint(){
+  clearTimeout(timer);
+  if(champion){
+   const ribbon=Array.from({length:28},(_,i)=>'<i style="left:'+((i*37)%99)+'%;animation-delay:'+((i%9)*.12)+'s"></i>').join("");
+   dialog.innerHTML='<div class="cup-night" style="--winner:'+clubColor(rawClub(title))+'"><div class="cup-ribbons" aria-hidden="true">'+ribbon+'</div><small>CROWN CUP · '+esc(state.career.season)+'</small><div class="gold-cup"><svg viewBox="0 0 200 210" aria-hidden="true"><defs><linearGradient id="gold"><stop stop-color="#a15d13"/><stop offset=".28" stop-color="#ffedaa"/><stop offset=".65" stop-color="#df9927"/><stop offset="1" stop-color="#fff2b1"/></linearGradient></defs><g stroke="url(#gold)" stroke-width="9" fill="none"><path d="M44 36H12Q14 106 77 106M156 36H188Q186 106 123 106"/></g><path fill="url(#gold)" d="M39 20H161Q158 112 111 127L110 152L133 168H67L90 152L89 127Q42 112 39 20M35 9H165V17H35M60 172H140L147 194H53Z"/></svg></div><h2>크라운 컵 우승</h2><div class="cup-victor">'+crest(title)+team(title)+'</div><p>'+team(f.home)+'　'+cupScore(f)+'　'+team(f.away)+'</p><button class="button" data-end-show>대진표 보기</button></div>';return;
+  }
+  const ended=n===kicks.length;
+  const side=i=>{const id=i?f.away:f.home,list=kicks.filter((_,j)=>j%2===i);
+   return '<div class="pen-club">'+crest(id)+'<b>'+team(id)+'</b><strong>'+list.filter((g,j)=>2*j+i<n&&g).length+'</strong><div>'+Array.from({length:Math.max(5,Math.ceil(n/2))},(_,j)=>{const played=2*j+i<n;return '<i class="'+(played?list[j]?"in":"out":"")+'">'+(played?list[j]?"✓":"×":"·")+'</i>'}).join("")+'</div></div>'};
+  const turn=n?team(n%2?f.home:f.away)+" · "+(kicks[n-1]?"성공":"실패"):"첫 번째 키커 준비";
+  dialog.innerHTML='<div class="pen-night"><small>크라운 컵 · '+f.homeGoals+' : '+f.awayGoals+'</small><h2>승부차기</h2><div class="pen-line">'+side(0)+side(1)+'</div><div class="pen-net" aria-hidden="true"><i class="'+(n?kicks[n-1]?"hit":"miss":"")+'" style="--aim:'+(n%2?"26%":"74%")+'"></i></div><p aria-live="polite">'+(ended?team(title)+" 승리":(n>10?"서든데스 · ":"")+turn)+'</p><button class="button" data-end-show>'+(ended?f.cup==="결승"?"우승 연출":"결과 확인":"건너뛰기")+'</button></div>';
+  if(!ended)timer=setTimeout(paintNext,720);
+ }
+ function paintNext(){if(dialog.open){n++;paint()}}
+ dialog.onclick=e=>{if(!e.target.closest("[data-end-show]"))return;
+  if(!champion&&n<kicks.length){n=kicks.length;paint()}
+  else if(!champion&&f.cup==="결승"){champion=true;paint()}
+  else dialog.close();
+ };
+ dialog.onclose=()=>clearTimeout(timer);
+ paint();dialog.showModal();
+}
+
 function cupBoard(s,c){
  const all=c.rounds.concat(c.current||[]),stage=all.find(r=>r.round===state.cupStage)||all.at(-1);
- const ordered=stage.fixtures.slice().sort((a,b)=>Number([b.home,b.away].includes(s.clubId))-Number([a.home,a.away].includes(s.clubId)));
+ const ordered=stage.fixtures;
  const mine=ordered.find(f=>[f.home,f.away].includes(s.clubId));
  const status=!mine?stage.byes.includes(s.clubId)?"부전승":"관전":!match.played(mine)?"경기 예정":(mine.penaltyWinner||(mine.homeGoals>mine.awayGoals?mine.home:mine.away))===s.clubId?(stage.label==="결승"?"우승":"다음 라운드 진출"):"탈락";
- return '<section class="crown"><div class="five-banner"><div><small>ENGLAND · '+s.season+'</small><h2>크라운 컵</h2>1~4부 '+c.count+'팀 · 단판 토너먼트 · 무승부 시 승부차기</div><strong>'+(c.champion?"우승 · "+esc(byClub(c.champion).nameKo):stage.label+" · "+status)+'</strong></div><div class="five-tools">'+all.map(r=>'<button data-cup-stage="'+r.round+'" aria-pressed="'+(stage===r)+'">'+r.label+'</button>').join("")+'<button data-tab="schedule">월간 일정</button></div>'+
+ return '<section class="crown"><div class="five-banner"><div><small>ENGLAND · '+s.season+'</small><h2>크라운 컵</h2>1~4부 '+c.count+'팀 · 단판 토너먼트 · 무승부 시 승부차기</div><strong>'+(c.champion?"우승 · "+esc(byClub(c.champion).nameKo):stage.label+" · "+status)+'</strong></div><div class="five-tools">'+all.map(r=>'<button data-cup-stage="'+r.round+'" aria-pressed="'+(stage===r)+'">'+r.label+'</button>').join("")+'<button data-ko-page="0">토너먼트 대진표</button><button data-tab="schedule">월간 일정</button></div>'+
+ (c.champion?'<button class="button primary" data-trophy="1">우승 연출 다시 보기</button>':"")+
  (c.due?'<button class="button primary" data-tab="match">크라운 컵 경기 준비</button>':"")+
  (stage.auto?'<p>내 구단 경기는 전력 기반으로 자동 진행됐습니다.</p>':"")+
- (mine?.report?matchReport(mine,s)+ratingPanel(mine):"")+ordered.map(f=>'<div class="cup-pair '+(mine===f?"my-pair":"")+'">'+clubLabel(f.home)+'<b>'+cupScore(f)+'</b>'+clubLabel(f.away)+'</div>').join("")+
+ (mine?.report?matchReport(mine,s)+ratingPanel(mine):"")+bracket(s,c,stage)+'<dialog id="crown-show" aria-label="크라운 컵 경기 연출"></dialog>'+
  (stage.byes.length?'<details><summary>부전승 '+stage.byes.length+'팀</summary>'+stage.byes.map(clubLabel).join("")+'</details>':"")+'</section>';
 }
 function seasonCalendar(s,fixtures){
@@ -1004,7 +1084,11 @@ function beginLive(quick=false){clearPrematchKickoff();if(state.lineupDirty){sta
  if(due&&!playableCup(due)){if(!quick){state.tab="match";return render()}return cupCommit(prev,due)}
  liveSession=due?cupMatch(prev,due):live.create(prev,l,state.tactic);liveSession.uiManager="sub";if(quick){state.page="live";live.finish(liveSession);return commitLive();}liveSession.paused=true;prematchStep=0;prematchSide="home";state.page="prematch";render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.error=err.message||"경기 시작 실패";render();}}
 function commitLive(){stopLiveTimer();const s=liveSession;if(!s||!s.finished)return;try{if(s.cupBase)return cupCommit(s.cupBase,s.fixture);
- const saved=cupSave(live.forStorage(s),crown(s.previous));core.update(localStorage,s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}stopLivePitch();state.career=s.next;state.reportRound=s.next.latestRound;state.tab="match";state.page="dashboard";liveSession=null;readSaves();render();}
+ const tournament=crown(s.previous);
+ const saved=cupSave(live.forStorage(s),tournament);
+ if(tournament?.champion&&tournament.rounds.length>(s.previous.crownCup?.rounds.length||0))s.cupFinal=tournament.rounds.at(-1).fixtures[0];core.update(localStorage,s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}stopLivePitch();state.career=s.next;state.reportRound=s.next.latestRound;state.tab="match";state.page="dashboard";liveSession=null;readSaves();render();
+ if(s.cupFinal){el.insertAdjacentHTML?.("beforeend",'<dialog id="crown-show" aria-label="크라운 컵 우승"></dialog>');crownShow(s.cupFinal,true)}
+}
 function handleLive(b){
  const s=liveSession;if(!s)return;s.actionError="";
  if(!s.finished&&b.dataset.liveTactic){const wasRunning=!s.paused;stopLiveTimer();s.paused=true;try{live.setTactics(s,b.dataset.liveTactic,s.detail);s.paused=!wasRunning;}catch(err){s.actionError=err.message||"감독 지시 실패";}return renderLive();}
@@ -1123,7 +1207,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
  if(b.dataset.country){selectDraftOrbit("country",b.dataset.country,true);return;}
  if(b.dataset.league){selectDraftOrbit("league",b.dataset.league,true);return;}
  if(b.dataset.club){selectDraftOrbit("club",b.dataset.club,true);return;}
- if(b.dataset.tab){if(!CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))return;if(state.tab==="upgrade"&&b.dataset.tab!=="upgrade")resetUpgradeUI();state.tab=b.dataset.tab;if(state.tab==="schedule")state.diaryMonth=null;if(state.tab==="cups"){state.cupCode=null;state.cupStage=0}if(state.tab==="match")state.reportRound=null;if(!["packs","cards"].includes(state.tab)){clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";}return render()}
+ if(b.dataset.tab){if(!CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))return;if(state.tab==="upgrade"&&b.dataset.tab!=="upgrade")resetUpgradeUI();state.tab=b.dataset.tab;if(state.tab==="schedule")state.diaryMonth=null;if(state.tab==="cups"){state.cupCode=null;state.cupStage=0;state.koPage=0}if(state.tab==="match")state.reportRound=null;if(!["packs","cards"].includes(state.tab)){clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";}return render()}
  if(b.dataset.statMode){if(["rank","round","awards"].includes(b.dataset.statMode)){state.statMode=b.dataset.statMode;state.statAll=false;}return render()}
  if(b.dataset.statMetric){if(Object.hasOwn(seasonStats.METRICS,b.dataset.statMetric)){state.statMetric=b.dataset.statMetric;state.statAll=false;}return render()}
  if(b.dataset.statClub){state.statClub=b.dataset.statClub==="own"?"own":"all";state.statAll=false;return render()}
@@ -1139,7 +1223,10 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
  if(b.dataset.tactic&&match.TACTICS[b.dataset.tactic]){state.tactic=b.dataset.tactic;return render()}
  if(b.dataset.report){state.reportRound=Number(b.dataset.report);state.tab="match";return render()}
  if(b.dataset.month){state.diaryMonth=b.dataset.month;return render()}
- if(b.dataset.cupStage){state.cupStage=Number(b.dataset.cupStage);state.cupCode="ENG";state.tab="cups";return render()}
+ if(b.dataset.pens){const [r,id]=b.dataset.pens.split(":");const f=crown(state.career)?.rounds[Number(r)-1]?.fixtures.find(g=>g.id===id);return crownShow(f)}
+ if(b.dataset.trophy)return crownShow(crown(state.career)?.rounds.at(-1)?.fixtures[0],true);
+ if(b.dataset.koPage!==undefined){state.koPage=Number(b.dataset.koPage);render();return el.querySelector?.(".ko-tree")?.scrollIntoView?.({block:"start"})}
+ if(b.dataset.cupStage){state.koPage=0;state.cupStage=Number(b.dataset.cupStage);state.cupCode="ENG";state.tab="cups";return render()}
  if(b.dataset.drill){state.drill=b.dataset.drill;return render()}
  if(b.dataset.cup){state.cupCode=b.dataset.cup;return render()}
  if(b.dataset.save){const saved=saves.find(s=>s.id===b.dataset.save),l=leagues.find(x=>x.id===saved?.leagueId);if(!saved||!l?.ready||!l.teams.some(t=>t.id===saved.clubId)){state.error="현재 구단 데이터로 불러올 수 없습니다.";return render()}state.career=saved;resetPackUI();resetUpgradeUI();state.squadFilter="all";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic=match.TACTICS[saved.tactic]?saved.tactic:"balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";return render()}
