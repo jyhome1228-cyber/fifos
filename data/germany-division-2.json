@@ -1,0 +1,1899 @@
+{
+  "league": {
+    "id": "GER2",
+    "name": "Meisterliga 2",
+    "nameKo": "마이스터리가 2",
+    "country": "Germany",
+    "fictional": true,
+    "teamCount": 18,
+    "playersPerTeam": 27,
+    "ratingScale": {
+      "min": 1,
+      "max": 99
+    },
+    "season": "2026/27",
+    "ageReferenceDate": "2026-12-23",
+    "balanceVersion": 1,
+    "powerFormula": "80% starting XI mean overall + 20% remaining squad mean overall",
+    "overallWeights": {
+      "GK": [
+        0.23,
+        0.2,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CB": [
+        0.12,
+        0.03,
+        0.13,
+        0.06,
+        0.39,
+        0.27
+      ],
+      "LB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "RB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "CDM": [
+        0.1,
+        0.05,
+        0.28,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CM": [
+        0.13,
+        0.12,
+        0.32,
+        0.22,
+        0.1,
+        0.11
+      ],
+      "CAM": [
+        0.15,
+        0.23,
+        0.27,
+        0.29,
+        0.02,
+        0.04
+      ],
+      "RW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "LW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "ST": [
+        0.21,
+        0.37,
+        0.07,
+        0.2,
+        0.02,
+        0.13
+      ],
+      "RM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ],
+      "LM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ]
+    },
+    "attributeKeys": {
+      "outfield": [
+        "pace",
+        "shooting",
+        "passing",
+        "dribbling",
+        "defending",
+        "physical"
+      ],
+      "goalkeeper": [
+        "diving",
+        "handling",
+        "kicking",
+        "reflexes",
+        "positioning"
+      ]
+    },
+    "worldbuilding": {
+      "fictional": true,
+      "historyVersion": 1,
+      "rivalryVersion": 1,
+      "crestVersion": 0,
+      "description": "Original fictional histories, stadiums and rivalries; real cities are used as fictional club locations."
+    },
+    "rivalryIntensityScale": {
+      "min": 1,
+      "max": 100,
+      "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
+    },
+    "plannedPlayerCount": 486,
+    "plannedPortraitSheets": 54,
+    "competitionPlan": {
+      "rounds": 34,
+      "fixturesPerSeason": 306,
+      "homeAway": true,
+      "promotion": {
+        "automaticPlaces": 2,
+        "playoffPlaces": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "playoffWinners": 1
+      },
+      "relegation": {
+        "places": 0,
+        "status": "PENDING_DIVISION_3"
+      },
+      "status": "PROPOSED"
+    },
+    "rosterProgress": {
+      "clubsWithPlayers": 0,
+      "playersRegistered": 0,
+      "portraitSheets": 0
+    },
+    "crestProgress": {
+      "clubsWithCrests": 0,
+      "plannedClubs": 18
+    }
+  },
+  "teams": [
+    {
+      "id": "GER2-A",
+      "code": "A",
+      "name": "Elbkran Rostock",
+      "nameKo": "엘프크란 로스토크",
+      "shortName": "ELK",
+      "city": "Rostock",
+      "country": "Germany",
+      "primaryColor": "#24588C",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1906,
+      "history": {
+        "summary": "발트해 항만 하역 및 조선 노동자의 팀에서 출발한 구단이다. 역사적 이정표로는 북부 지역 컵 우승 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1906,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1927,
+            "event": "하펜토어 펠트 개장"
+          },
+          {
+            "year": 1954,
+            "event": "북부 지역 컵 우승"
+          },
+          {
+            "year": 2007,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-A-STADIUM",
+        "name": "Hafentor Feld",
+        "nameKo": "하펜토어 펠트",
+        "city": "Rostock",
+        "openedYear": 1927,
+        "capacity": 22400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#24588C",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "항만 크레인과 파도",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-A-GER2-B",
+          "opponentTeamId": "GER2-B",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-A-GER1-R",
+          "opponentTeamId": "GER1-R",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-B",
+      "code": "B",
+      "name": "Fjordwacht Lübeck",
+      "nameKo": "피오르트바흐트 뤼베크",
+      "shortName": "FJO",
+      "city": "Lübeck",
+      "country": "Germany",
+      "primaryColor": "#24704B",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1903,
+      "history": {
+        "summary": "한자 무역 유산을 공유하던 상인과 선원의 모임에서 출발한 구단이다. 역사적 이정표로는 지역 무역 도시 초청 컵 우승 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1903,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1922,
+            "event": "홀슈텐토어 비제 개장"
+          },
+          {
+            "year": 1961,
+            "event": "지역 무역 도시 초청 컵 우승"
+          },
+          {
+            "year": 2010,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-B-STADIUM",
+        "name": "Holstentor Wiese",
+        "nameKo": "홀슈텐토어 비제",
+        "city": "Lübeck",
+        "openedYear": 1922,
+        "capacity": 14600,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#24704B",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "성문과 배",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-A-GER2-B",
+          "opponentTeamId": "GER2-A",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-B-GER1-B",
+          "opponentTeamId": "GER1-B",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-C",
+      "code": "C",
+      "name": "Ostmark Magdeburg",
+      "nameKo": "오스트마르크 마그데부르크",
+      "shortName": "OST",
+      "city": "Magdeburg",
+      "country": "Germany",
+      "primaryColor": "#2D56A0",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "엘베강 기계 제작소와 노동자 체육단체의 팀에서 출발한 구단이다. 역사적 이정표로는 전국 리그 승격 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1929,
+            "event": "엘프바흐트 슈타디온 개장"
+          },
+          {
+            "year": 1968,
+            "event": "전국 리그 승격"
+          },
+          {
+            "year": 2013,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-C-STADIUM",
+        "name": "Elbwacht Stadion",
+        "nameKo": "엘프바흐트 슈타디온",
+        "city": "Magdeburg",
+        "openedYear": 1929,
+        "capacity": 24700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#2D56A0",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "기어와 성탑",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-C-GER2-D",
+          "opponentTeamId": "GER2-D",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-C-GER1-J",
+          "opponentTeamId": "GER1-J",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-D",
+      "code": "D",
+      "name": "Saalehain Halle",
+      "nameKo": "잘레하인 할레",
+      "shortName": "SAAH",
+      "city": "Halle (Saale)",
+      "country": "Germany",
+      "primaryColor": "#B83C40",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1910,
+      "history": {
+        "summary": "소금 산업 및 대학 체육 모임의 통합팀에서 출발한 구단이다. 역사적 이정표로는 지역 컵 우승 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1910,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1932,
+            "event": "잘레우퍼 파크 개장"
+          },
+          {
+            "year": 1975,
+            "event": "지역 컵 우승"
+          },
+          {
+            "year": 2016,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-D-STADIUM",
+        "name": "Saaleufer Park",
+        "nameKo": "잘레우퍼 파크",
+        "city": "Halle (Saale)",
+        "openedYear": 1932,
+        "capacity": 15800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B83C40",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "소금 결정과 숲",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-C-GER2-D",
+          "opponentTeamId": "GER2-C",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-D-GER1-J",
+          "opponentTeamId": "GER1-J",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-E",
+      "code": "E",
+      "name": "Wismutbogen Chemnitz",
+      "nameKo": "비스무트보겐 켐니츠",
+      "shortName": "WIS",
+      "city": "Chemnitz",
+      "country": "Germany",
+      "primaryColor": "#5B91B7",
+      "secondaryColor": "#252525",
+      "foundedYear": 1901,
+      "history": {
+        "summary": "기계공장 직원과 산업 교육생의 축구 모임에서 출발한 구단이다. 역사적 이정표로는 공업 도시 컵 우승 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1901,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1920,
+            "event": "인두스트리보겐 슈타디온 개장"
+          },
+          {
+            "year": 1982,
+            "event": "공업 도시 컵 우승"
+          },
+          {
+            "year": 2019,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-E-STADIUM",
+        "name": "Industriebogen Stadion",
+        "nameKo": "인두스트리보겐 슈타디온",
+        "city": "Chemnitz",
+        "openedYear": 1920,
+        "capacity": 19400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#5B91B7",
+        "secondaryColor": "#252525",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "기어와 공장 아치",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-E-GER2-F",
+          "opponentTeamId": "GER2-F",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-E-GER1-I",
+          "opponentTeamId": "GER1-I",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-F",
+      "code": "F",
+      "name": "Wartburgwald Erfurt",
+      "nameKo": "바르트부르크발트 에르푸르트",
+      "shortName": "WAR",
+      "city": "Erfurt",
+      "country": "Germany",
+      "primaryColor": "#A63241",
+      "secondaryColor": "#F0E8D9",
+      "foundedYear": 1907,
+      "history": {
+        "summary": "원예업 종사자와 철도 정비공의 팀에서 출발한 구단이다. 역사적 이정표로는 튀링겐 지역 컵 우승 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "게라우엔 펠트 개장"
+          },
+          {
+            "year": 1955,
+            "event": "튀링겐 지역 컵 우승"
+          },
+          {
+            "year": 2022,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-F-STADIUM",
+        "name": "Geraauen Feld",
+        "nameKo": "게라우엔 펠트",
+        "city": "Erfurt",
+        "openedYear": 1928,
+        "capacity": 16800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#A63241",
+        "secondaryColor": "#F0E8D9",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "나무와 도시 성문",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-E-GER2-F",
+          "opponentTeamId": "GER2-E",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-F-GER1-J",
+          "opponentTeamId": "GER1-J",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-G",
+      "code": "G",
+      "name": "Leinebogen Göttingen",
+      "nameKo": "라이네보겐 괴팅겐",
+      "shortName": "LEI",
+      "city": "Göttingen",
+      "country": "Germany",
+      "primaryColor": "#34916D",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1911,
+      "history": {
+        "summary": "대학 체육 모임과 정밀기계 장인의 통합팀에서 출발한 구단이다. 역사적 이정표로는 학생과 시민 연계 유소년 프로그램 개설 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1911,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1932,
+            "event": "라이네비제 슈타디온 개장"
+          },
+          {
+            "year": 1962,
+            "event": "학생과 시민 연계 유소년 프로그램 개설"
+          },
+          {
+            "year": 2009,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-G-STADIUM",
+        "name": "Leinewiese Stadion",
+        "nameKo": "라이네비제 슈타디온",
+        "city": "Göttingen",
+        "openedYear": 1932,
+        "capacity": 12400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#34916D",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "강과 책",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-G-GER2-H",
+          "opponentTeamId": "GER2-H",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-G-GER1-K",
+          "opponentTeamId": "GER1-K",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-H",
+      "code": "H",
+      "name": "Emskrone Osnabrück",
+      "nameKo": "엠스크로네 오스나브뤼크",
+      "shortName": "EMS",
+      "city": "Osnabrück",
+      "country": "Germany",
+      "primaryColor": "#27416F",
+      "secondaryColor": "#D6B65E",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "철도 및 금속 가공 공업 종사자의 팀에서 출발한 구단이다. 역사적 이정표로는 서북부 컵 첫 우승 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1925,
+            "event": "크로넨비제 파크 개장"
+          },
+          {
+            "year": 1969,
+            "event": "서북부 컵 첫 우승"
+          },
+          {
+            "year": 2012,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-H-STADIUM",
+        "name": "Kronenwiese Park",
+        "nameKo": "크로넨비제 파크",
+        "city": "Osnabrück",
+        "openedYear": 1925,
+        "capacity": 18100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#27416F",
+        "secondaryColor": "#D6B65E",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "왕관과 철도",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-G-GER2-H",
+          "opponentTeamId": "GER2-G",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-H-GER1-H",
+          "opponentTeamId": "GER1-H",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-I",
+      "code": "I",
+      "name": "Wesertor Bielefeld",
+      "nameKo": "베저토어 빌레펠트",
+      "shortName": "WET",
+      "city": "Bielefeld",
+      "country": "Germany",
+      "primaryColor": "#244D83",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1900,
+      "history": {
+        "summary": "직물 제조업의 작업장들과 산림 체육 모임에서 출발한 구단이다. 역사적 이정표로는 지역 산업 리그 우승 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1900,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1918,
+            "event": "토이토발트 슈타디온 개장"
+          },
+          {
+            "year": 1976,
+            "event": "지역 산업 리그 우승"
+          },
+          {
+            "year": 2015,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-I-STADIUM",
+        "name": "Teutowald Stadion",
+        "nameKo": "토이토발트 슈타디온",
+        "city": "Bielefeld",
+        "openedYear": 1918,
+        "capacity": 23800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#244D83",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "직조기와 숲",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-I-GER2-J",
+          "opponentTeamId": "GER2-J",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-I-GER1-D",
+          "opponentTeamId": "GER1-D",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-J",
+      "code": "J",
+      "name": "Westfalenhafen Münster",
+      "nameKo": "베스트팔렌하펜 뮌스터",
+      "shortName": "WESM",
+      "city": "Münster",
+      "country": "Germany",
+      "primaryColor": "#286447",
+      "secondaryColor": "#212121",
+      "foundedYear": 1906,
+      "history": {
+        "summary": "운하 인근 운송 노동자와 학생 체육 모임에서 출발한 구단이다. 역사적 이정표로는 지역 대학과 유소년 협약 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1906,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1927,
+            "event": "아제 슈타디온 개장"
+          },
+          {
+            "year": 1983,
+            "event": "지역 대학과 유소년 협약"
+          },
+          {
+            "year": 2018,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-J-STADIUM",
+        "name": "Aasee Stadion",
+        "nameKo": "아제 슈타디온",
+        "city": "Münster",
+        "openedYear": 1927,
+        "capacity": 17400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#286447",
+        "secondaryColor": "#212121",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "운하와 별",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-I-GER2-J",
+          "opponentTeamId": "GER2-I",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-J-GER1-M",
+          "opponentTeamId": "GER1-M",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-K",
+      "code": "K",
+      "name": "Rheinschmiede Duisburg",
+      "nameKo": "라인슈미데 뒤스부르크",
+      "shortName": "RHS",
+      "city": "Duisburg",
+      "country": "Germany",
+      "primaryColor": "#2F62A6",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1901,
+      "history": {
+        "summary": "라인강 제철소와 내륙 항만 노동자의 구단에서 출발한 구단이다. 역사적 이정표로는 지역 산업 컵 우승 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1901,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1920,
+            "event": "슈멜츠베르크 아레나 개장"
+          },
+          {
+            "year": 1956,
+            "event": "지역 산업 컵 우승"
+          },
+          {
+            "year": 2021,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-K-STADIUM",
+        "name": "Schmelzwerk Arena",
+        "nameKo": "슈멜츠베르크 아레나",
+        "city": "Duisburg",
+        "openedYear": 1920,
+        "capacity": 28600,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#2F62A6",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "대장간과 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-K-GER2-L",
+          "opponentTeamId": "GER2-L",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-K-GER1-M",
+          "opponentTeamId": "GER1-M",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-L",
+      "code": "L",
+      "name": "Rheinwacht Düsseldorf",
+      "nameKo": "라인바흐트 뒤셀도르프",
+      "shortName": "RWD",
+      "city": "Düsseldorf",
+      "country": "Germany",
+      "primaryColor": "#C13241",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1905,
+      "history": {
+        "summary": "무역 박람회 종사자와 강변 공방의 팀에서 출발한 구단이다. 역사적 이정표로는 전국 리그 승격 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1905,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1926,
+            "event": "라인바흐트 파크 개장"
+          },
+          {
+            "year": 1963,
+            "event": "전국 리그 승격"
+          },
+          {
+            "year": 2008,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-L-STADIUM",
+        "name": "Rheinwacht Park",
+        "nameKo": "라인바흐트 파크",
+        "city": "Düsseldorf",
+        "openedYear": 1926,
+        "capacity": 36200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#C13241",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "강물과 망루",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-K-GER2-L",
+          "opponentTeamId": "GER2-K",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-L-GER1-E",
+          "opponentTeamId": "GER1-E",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-M",
+      "code": "M",
+      "name": "Eifelkrone Aachen",
+      "nameKo": "아이펠크로네 아헨",
+      "shortName": "EIF",
+      "city": "Aachen",
+      "country": "Germany",
+      "primaryColor": "#D5AF24",
+      "secondaryColor": "#252525",
+      "foundedYear": 1898,
+      "history": {
+        "summary": "온천 시설과 국경 교역 상인들의 체육 모임에서 출발한 구단이다. 역사적 이정표로는 국경 지역 컵 우승 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1898,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1916,
+            "event": "크벨렌링 슈타디온 개장"
+          },
+          {
+            "year": 1970,
+            "event": "국경 지역 컵 우승"
+          },
+          {
+            "year": 2011,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-M-STADIUM",
+        "name": "Quellenring Stadion",
+        "nameKo": "크벨렌링 슈타디온",
+        "city": "Aachen",
+        "openedYear": 1916,
+        "capacity": 22500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#D5AF24",
+        "secondaryColor": "#252525",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "왕관과 온천",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-M-GER2-N",
+          "opponentTeamId": "GER2-N",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-M-GER1-E",
+          "opponentTeamId": "GER1-E",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-N",
+      "code": "N",
+      "name": "Moselstern Trier",
+      "nameKo": "모젤슈테른 트리어",
+      "shortName": "MOS",
+      "city": "Trier",
+      "country": "Germany",
+      "primaryColor": "#285C87",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1909,
+      "history": {
+        "summary": "모젤강 수운업과 포도밭 노동자의 팀에서 출발한 구단이다. 역사적 이정표로는 지역 컵 첫 우승 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1909,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "모젤토어 펠트 개장"
+          },
+          {
+            "year": 1977,
+            "event": "지역 컵 첫 우승"
+          },
+          {
+            "year": 2014,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-N-STADIUM",
+        "name": "Moseltor Feld",
+        "nameKo": "모젤토어 펠트",
+        "city": "Trier",
+        "openedYear": 1930,
+        "capacity": 12100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#285C87",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "별과 포도",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-M-GER2-N",
+          "opponentTeamId": "GER2-M",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-N-GER1-Q",
+          "opponentTeamId": "GER1-Q",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-O",
+      "code": "O",
+      "name": "Mainpforte Mainz",
+      "nameKo": "마인프포르테 마인츠",
+      "shortName": "MAP",
+      "city": "Mainz",
+      "country": "Germany",
+      "primaryColor": "#BC303B",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "인쇄 장인과 라인강 교역 상인의 축구 모임에서 출발한 구단이다. 역사적 이정표로는 지역 컵 우승 등이 있다. 연고지 공동체와 함께 기술적이고 활동적인 축구를 발전시켜 왔다.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1921,
+            "event": "라인토어 아레나 개장"
+          },
+          {
+            "year": 1984,
+            "event": "지역 컵 우승"
+          },
+          {
+            "year": 2017,
+            "event": "지역 학교 연계 선수 육성 사업 시작"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-O-STADIUM",
+        "name": "Rheintor Arena",
+        "nameKo": "라인토어 아레나",
+        "city": "Mainz",
+        "openedYear": 1921,
+        "capacity": 24800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#BC303B",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "인쇄 활자와 문",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-O-GER2-P",
+          "opponentTeamId": "GER2-P",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-O-GER1-F",
+          "opponentTeamId": "GER1-F",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-P",
+      "code": "P",
+      "name": "Donauwacht Regensburg",
+      "nameKo": "도나우바흐트 레겐스부르크",
+      "shortName": "DON",
+      "city": "Regensburg",
+      "country": "Germany",
+      "primaryColor": "#A73336",
+      "secondaryColor": "#EDE5D8",
+      "foundedYear": 1907,
+      "history": {
+        "summary": "도나우강 교량 수리공과 전통 공예 장인의 팀에서 출발한 구단이다. 역사적 이정표로는 동부 바이에른 지역 컵 우승 등이 있다. 지역 팬과의 유대 및 빠른 전환 축구를 구단의 정체성으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "도나우보겐 파크 개장"
+          },
+          {
+            "year": 1957,
+            "event": "동부 바이에른 지역 컵 우승"
+          },
+          {
+            "year": 2020,
+            "event": "팬 참여형 구단 운영 프로그램 도입"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-P-STADIUM",
+        "name": "Donaubogen Park",
+        "nameKo": "도나우보겐 파크",
+        "city": "Regensburg",
+        "openedYear": 1928,
+        "capacity": 15200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#A73336",
+        "secondaryColor": "#EDE5D8",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "석교와 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-O-GER2-P",
+          "opponentTeamId": "GER2-O",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-P-GER1-O",
+          "opponentTeamId": "GER1-O",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-Q",
+      "code": "Q",
+      "name": "Riesentor Ingolstadt",
+      "nameKo": "리젠토어 잉골슈타트",
+      "shortName": "RIE",
+      "city": "Ingolstadt",
+      "country": "Germany",
+      "primaryColor": "#252525",
+      "secondaryColor": "#BA3342",
+      "foundedYear": 1912,
+      "history": {
+        "summary": "기계 기술학교와 공장 직원의 공동체 팀에서 출발한 구단이다. 역사적 이정표로는 기술학교 선수 육성 협약 등이 있다. 지역 유망주 육성과 안정적인 선수단 운영을 중시한다.",
+        "timeline": [
+          {
+            "year": 1912,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1934,
+            "event": "베르크스토어 슈타디온 개장"
+          },
+          {
+            "year": 1964,
+            "event": "기술학교 선수 육성 협약"
+          },
+          {
+            "year": 2007,
+            "event": "유소년 아카데미 확장"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-Q-STADIUM",
+        "name": "Werkstor Stadion",
+        "nameKo": "베르크스토어 슈타디온",
+        "city": "Ingolstadt",
+        "openedYear": 1934,
+        "capacity": 13700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#252525",
+        "secondaryColor": "#BA3342",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "기어와 성문",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-Q-GER2-R",
+          "opponentTeamId": "GER2-R",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-Q-GER1-A",
+          "opponentTeamId": "GER1-A",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "GER2-R",
+      "code": "R",
+      "name": "Alpenhain Rosenheim",
+      "nameKo": "알펜하인 로젠하임",
+      "shortName": "ALP",
+      "city": "Rosenheim",
+      "country": "Germany",
+      "primaryColor": "#325C9B",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1913,
+      "history": {
+        "summary": "산악 철도 종사자와 목재 상인들의 축구 클럽에서 출발한 구단이다. 역사적 이정표로는 알프스 지역 컵 우승 등이 있다. 강한 홈 응원과 조직적인 수비를 구단의 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1913,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1935,
+            "event": "알펜우퍼 펠트 개장"
+          },
+          {
+            "year": 1971,
+            "event": "알프스 지역 컵 우승"
+          },
+          {
+            "year": 2010,
+            "event": "경기장 관중석 및 편의시설 개보수"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "GER2-R-STADIUM",
+        "name": "Alpenufer Feld",
+        "nameKo": "알펜우퍼 펠트",
+        "city": "Rosenheim",
+        "openedYear": 1935,
+        "capacity": 10900,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#325C9B",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "산과 전나무",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "GER2-RIV-GER2-Q-GER2-R",
+          "opponentTeamId": "GER2-Q",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "GER2-RIV-GER2-R-GER1-A",
+          "opponentTeamId": "GER1-A",
+          "priority": "SECONDARY"
+        }
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "id": "GER2-RIV-GER2-A-GER2-B",
+      "teamIds": [
+        "GER2-A",
+        "GER2-B"
+      ],
+      "name": "Ostsee Handel Derby",
+      "nameKo": "발트해 교역 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1921,
+      "intensity": 94,
+      "historyKo": "로스토크와 뤼베크의 한자 항만 공동체 축구 대결.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-C-GER2-D",
+      "teamIds": [
+        "GER2-C",
+        "GER2-D"
+      ],
+      "name": "Elbe-Saale Derby",
+      "nameKo": "엘베·잘레 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1925,
+      "intensity": 95,
+      "historyKo": "마그데부르크와 할레의 공업·교육 공동체 대결.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-E-GER2-F",
+      "teamIds": [
+        "GER2-E",
+        "GER2-F"
+      ],
+      "name": "Mitteldeutschland Werkduell",
+      "nameKo": "중부 독일 공업 대결",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1922,
+      "intensity": 88,
+      "historyKo": "켐니츠와 에르푸르트의 지역 제조업 구단 간 라이벌.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-G-GER2-H",
+      "teamIds": [
+        "GER2-G",
+        "GER2-H"
+      ],
+      "name": "Nordwestpokal",
+      "nameKo": "북서부 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1926,
+      "intensity": 77,
+      "historyKo": "괴팅겐과 오스나브뤼크의 대학·철도 공동체 초청 컵 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-I-GER2-J",
+      "teamIds": [
+        "GER2-I",
+        "GER2-J"
+      ],
+      "name": "Westfalen Derby",
+      "nameKo": "베스트팔렌 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1921,
+      "intensity": 94,
+      "historyKo": "빌레펠트와 뮌스터의 지역 대표권 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-K-GER2-L",
+      "teamIds": [
+        "GER2-K",
+        "GER2-L"
+      ],
+      "name": "Niederrhein Derby",
+      "nameKo": "니더라인 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1920,
+      "intensity": 97,
+      "historyKo": "뒤스부르크와 뒤셀도르프의 라인강 무역 및 공업 구단 대결.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-M-GER2-N",
+      "teamIds": [
+        "GER2-M",
+        "GER2-N"
+      ],
+      "name": "Westgrenze Duell",
+      "nameKo": "서부 국경 대결",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1924,
+      "intensity": 84,
+      "historyKo": "아헨과 트리어의 서부 교역 도시 초청 경기 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-O-GER2-P",
+      "teamIds": [
+        "GER2-O",
+        "GER2-P"
+      ],
+      "name": "Flusspokal Rivalität",
+      "nameKo": "강변 도시 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1922,
+      "intensity": 75,
+      "historyKo": "마인츠와 레겐스부르크의 강변 공예 상업 도시 초청 컵에서 유래.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-Q-GER2-R",
+      "teamIds": [
+        "GER2-Q",
+        "GER2-R"
+      ],
+      "name": "Südbayern Werkderby",
+      "nameKo": "남바이에른 공업 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1928,
+      "intensity": 90,
+      "historyKo": "잉골슈타트와 로젠하임의 남바이에른 산업 공동체 대결.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-A-GER1-R",
+      "teamIds": [
+        "GER2-A",
+        "GER1-R"
+      ],
+      "name": "Ostsee Küstenduell",
+      "nameKo": "발트해 해안 대결",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1924,
+      "intensity": 94,
+      "historyKo": "로스토크와 킬의 조선 및 해양 교육 공동체 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-B-GER1-B",
+      "teamIds": [
+        "GER2-B",
+        "GER1-B"
+      ],
+      "name": "Hanse Derby",
+      "nameKo": "한자 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1918,
+      "intensity": 95,
+      "historyKo": "뤼베크와 함부르크의 한자 상업 항구 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-C-GER1-J",
+      "teamIds": [
+        "GER2-C",
+        "GER1-J"
+      ],
+      "name": "Mitteldeutschland Derby",
+      "nameKo": "중부 독일 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1923,
+      "intensity": 91,
+      "historyKo": "마그데부르크와 라이프치히의 산업·박람회 도시 대결.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-D-GER1-J",
+      "teamIds": [
+        "GER2-D",
+        "GER1-J"
+      ],
+      "name": "Saale-Linden Derby",
+      "nameKo": "잘레·보리수 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1925,
+      "intensity": 96,
+      "historyKo": "할레와 라이프치히 근교 지역 팬들의 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-E-GER1-I",
+      "teamIds": [
+        "GER2-E",
+        "GER1-I"
+      ],
+      "name": "Sachsen Werkderby",
+      "nameKo": "작센 공업 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1921,
+      "intensity": 95,
+      "historyKo": "켐니츠와 드레스덴의 작센 공방 공동체 대결.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-F-GER1-J",
+      "teamIds": [
+        "GER2-F",
+        "GER1-J"
+      ],
+      "name": "Thüringen-Sachsen Duell",
+      "nameKo": "튀링겐·작센 대결",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1922,
+      "intensity": 86,
+      "historyKo": "에르푸르트와 라이프치히의 중부 지역 컵 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-G-GER1-K",
+      "teamIds": [
+        "GER2-G",
+        "GER1-K"
+      ],
+      "name": "Leine Derby",
+      "nameKo": "라이네 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1926,
+      "intensity": 89,
+      "historyKo": "괴팅겐과 하노버의 라이네강 권역 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-H-GER1-H",
+      "teamIds": [
+        "GER2-H",
+        "GER1-H"
+      ],
+      "name": "Nordwestbahn Derby",
+      "nameKo": "북서부 철도 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1919,
+      "intensity": 86,
+      "historyKo": "오스나브뤼크와 브레멘의 북서부 교역 경로를 둘러싼 스포츠 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-I-GER1-D",
+      "teamIds": [
+        "GER2-I",
+        "GER1-D"
+      ],
+      "name": "Ostwestfalen Duell",
+      "nameKo": "동베스트팔렌 대결",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1917,
+      "intensity": 90,
+      "historyKo": "빌레펠트와 도르트문트의 베스트팔렌 지역 대회 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-J-GER1-M",
+      "teamIds": [
+        "GER2-J",
+        "GER1-M"
+      ],
+      "name": "Westfalen Revier Duell",
+      "nameKo": "베스트팔렌·루어 대결",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1921,
+      "intensity": 90,
+      "historyKo": "뮌스터와 에센의 지역 공동체 축구 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-K-GER1-M",
+      "teamIds": [
+        "GER2-K",
+        "GER1-M"
+      ],
+      "name": "Ruhrhafen Derby",
+      "nameKo": "루어 항만 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1916,
+      "intensity": 96,
+      "historyKo": "뒤스부르크와 에센 제철·항만 공동체 더비.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-L-GER1-E",
+      "teamIds": [
+        "GER2-L",
+        "GER1-E"
+      ],
+      "name": "Rhein Metropol Derby",
+      "nameKo": "라인 대도시 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1920,
+      "intensity": 98,
+      "historyKo": "뒤셀도르프와 쾰른의 라인강 도시 경쟁.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-M-GER1-E",
+      "teamIds": [
+        "GER2-M",
+        "GER1-E"
+      ],
+      "name": "Rheinland Grenzderby",
+      "nameKo": "라인란트 국경 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1913,
+      "intensity": 91,
+      "historyKo": "아헨과 쾰른의 지역 대항전.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-N-GER1-Q",
+      "teamIds": [
+        "GER2-N",
+        "GER1-Q"
+      ],
+      "name": "Mosel-Saar Derby",
+      "nameKo": "모젤·자르 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1924,
+      "intensity": 91,
+      "historyKo": "트리어와 자르브뤼켄의 교역 강변 지역 라이벌.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-O-GER1-F",
+      "teamIds": [
+        "GER2-O",
+        "GER1-F"
+      ],
+      "name": "Rhein-Main Nachbarn",
+      "nameKo": "라인·마인 이웃 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1919,
+      "intensity": 96,
+      "historyKo": "마인츠와 프랑크푸르트의 라인·마인권 대결.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-P-GER1-O",
+      "teamIds": [
+        "GER2-P",
+        "GER1-O"
+      ],
+      "name": "Bayern Nordost Derby",
+      "nameKo": "북동 바이에른 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1922,
+      "intensity": 90,
+      "historyKo": "레겐스부르크와 뉘른베르크 지역 공예·교통 구단 대결.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-Q-GER1-A",
+      "teamIds": [
+        "GER2-Q",
+        "GER1-A"
+      ],
+      "name": "Bayern Werkduell",
+      "nameKo": "바이에른 기계공업 대결",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1927,
+      "intensity": 92,
+      "historyKo": "잉골슈타트와 뮌헨의 기계 산업 공동체 라이벌.",
+      "fictional": true
+    },
+    {
+      "id": "GER2-RIV-GER2-R-GER1-A",
+      "teamIds": [
+        "GER2-R",
+        "GER1-A"
+      ],
+      "name": "Alpen-Isar Derby",
+      "nameKo": "알프스·이자르 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "SECONDARY",
+      "sinceYear": 1928,
+      "intensity": 91,
+      "historyKo": "로젠하임과 뮌헨의 산악 교통 및 상업 지역 대결.",
+      "fictional": true
+    }
+  ]
+}
