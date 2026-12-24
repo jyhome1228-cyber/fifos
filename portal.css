@@ -26,3 +26,5 @@
 
 /* Availability and discipline */
 .discipline-status{display:block;font-size:10px;line-height:1.4;color:#745022;white-space:nowrap;margin-top:3px}.incident-marker{display:inline-block;font-size:11px;font-weight:700;padding:2px 5px;color:#26384a;background:#eef2f6;border:1px solid #cbd5e1}.incident-marker.yellow{background:#fff4c5;color:#704c00;border-color:#eac85a}.incident-marker.red{background:#a53036;color:#fff;border-color:#a53036}.incident-marker.injury{background:#f7e8e7;color:#a53036;border-color:#eac2be}.live-player .incident-marker{grid-column:2 / 4;text-align:left;justify-self:start}.live-player:disabled .incident-marker.red{opacity:1}.live-workspace .match-changes{margin-top:14px}
+
+.ai-side{display:inline-block;font-size:10px;font-weight:700;color:#345f91;border:1px solid #d0dbe7;padding:2px 5px;margin-right:3px;white-space:nowrap}

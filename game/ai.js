@@ -1,0 +1,56 @@
+"use strict";
+(function(root){
+ const STYLES=[
+ {name:"전진 압박",tactic:"attacking",detail:{pressing:"high",line:"high",tempo:"fast",passing:"mixed",width:"normal"}},
+ {name:"점유율 축구",tactic:"balanced",detail:{pressing:"normal",line:"normal",passing:"short",width:"wide",tempo:"slow"}},
+ {name:"역습",tactic:"defensive",detail:{pressing:"low",line:"deep",passing:"direct",width:"normal",tempo:"fast"}},
+ {name:"균형형",tactic:"balanced",detail:{pressing:"normal",line:"normal",passing:"mixed",width:"normal",tempo:"normal"}},
+ {name:"측면 공격",tactic:"attacking",detail:{pressing:"normal",line:"normal",passing:"direct",width:"wide",tempo:"normal"}}
+ ];
+ const checkpoints=[45,60,75],round=n=>Math.round(n*100)/100;
+ function style(team){let h=2166136261;for(const c of team.id){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return STYLES[(h>>>0)%STYLES.length];}
+ function prepare(team,career){const L=root.FIFOSLineup,F=root.FIFOSFitness,D=root.FIFOSDiscipline,st=style(team),available=D.eligible(team,career.discipline).players,formation=Object.hasOwn(L.F,team.formation)?team.formation:"4-3-3",slots=L.slots(formation),ids=[],used=new Set();
+  const rank=(p,pos)=>p.overall*L.fit(p,pos)*F.factor(F.value(career.fitness,p.id))+(F.value(career.fitness,p.id)-100)*.13;
+  for(const s of slots){const options=available.filter(p=>!used.has(p.id)&&L.fit(p,s.position)>0).sort((a,b)=>rank(b,s.position)-rank(a,s.position)||a.id.localeCompare(b.id));if(!options.length)throw Error("AI 선발 구성 불가: "+team.id);ids.push(options[0].id);used.add(options[0].id);}
+  const rest=available.filter(p=>!used.has(p.id)).sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id)),gk=rest.find(p=>p.position==="GK"),bench=[...(gk?[gk.id]:[]),...rest.filter(p=>p!==gk).map(p=>p.id)].slice(0,L.BENCH);
+  const plan=L.validate(team,{formation,ids,bench});return {team,plan,tactic:st.tactic,detail:root.FIFOSTactics.normalize(st.detail),coach:st.name,ai:true,subs:0,windows:[]};
+ }
+ function user(team,plan,tactic,detail){return {team,plan,tactic,detail:root.FIFOSTactics.normalize(detail),ai:false,subs:0,windows:[]};}
+ function decide(state,m,score,base,incidents,side){if(!state.ai)return [];const L=root.FIFOSLineup,F=root.FIFOSFitness,D=root.FIFOSDiscipline,changes=[],by=new Map(state.team.players.map(p=>[p.id,p])),slots=L.slots(state.plan.formation),own=score[side],opp=score[side==="home"?"away":"home"],prior=incidents.filter(e=>e.side===side),isWindow=m===45||state.windows.includes(m)||state.windows.length<3;
+  if(checkpoints.includes(m)){let tactic=state.tactic,detail={...state.detail};if(own<opp){tactic="attacking";detail={...detail,tempo:"fast",pressing:"high"};}else if(own>opp&&m>=60){tactic="defensive";detail={...detail,tempo:"slow",pressing:"low",line:"deep"};}else if(own===opp){const st=style(state.team);tactic=st.tactic;detail={...st.detail};if(m>=75&&st.tactic!=="defensive"){tactic="attacking";detail.tempo="fast";}}
+   if(tactic!==state.tactic||JSON.stringify(detail)!==JSON.stringify(state.detail)){state.tactic=tactic;state.detail=detail;changes.push({minute:m,side,ai:true,type:"tactics",tactic,detail:{...detail},reason:own<opp?"추격":own>opp?"리드 보호":"경기 흐름 대응"});}
+  }
+  if(!isWindow)return changes;const ids=[...state.plan.ids],bench=[...state.plan.bench];let made=0;
+  for(let k=0;k<2&&state.subs<5;k++){
+   const options=ids.map((id,i)=>{const p=by.get(id),red=prior.some(e=>e.playerId===id&&e.type==="red"),inj=prior.some(e=>e.playerId===id&&e.type==="injury"),fit=F.value(base,id);return {id,i,p,inj,fit,red};}).filter(x=>!x.red&&(x.inj||(checkpoints.includes(m)&&m>=60&&x.fit<76&&x.p.position!=="GK"))).sort((a,b)=>Number(b.inj)-Number(a.inj)||a.fit-b.fit||a.i-b.i);
+   let chosen=null;for(const x of options){const pos=slots[x.i].position,candidate=bench.map(id=>by.get(id)).filter(p=>L.fit(p,pos)>0).sort((a,b)=>(b.overall*L.fit(b,pos)*F.factor(F.value(base,b.id)))-(a.overall*L.fit(a,pos)*F.factor(F.value(base,a.id)))||a.id.localeCompare(b.id))[0];if(candidate&&(x.inj||F.value(base,candidate.id)>=x.fit+8&&candidate.overall*L.fit(candidate,pos)>=x.p.overall*L.fit(x.p,pos)-12)){chosen={...x,candidate,pos};break;}}
+   if(!chosen)break;const {id,i,p,candidate,pos,inj}=chosen;ids[i]=candidate.id;bench.splice(bench.indexOf(candidate.id),1);state.subs++;made++;changes.push({minute:m,side,ai:true,type:"sub",out:id,in:candidate.id,outName:p.nameKo||p.name,inName:candidate.nameKo||candidate.name,position:pos,reason:inj?"부상 교체":"체력 관리"});
+  }
+  if(made){state.plan=L.validate(state.team,{...state.plan,ids,bench});if(m!==45&&!state.windows.includes(m))state.windows.push(m);}
+  return changes;
+ }
+ function run(home,away,career,fixture,userPlan,tactic,detail,actions=[]){
+  const L=root.FIFOSLineup,F=root.FIFOSFitness,M=root.FIFOSMatch,homeState=home.id===career.clubId?user(home,userPlan,tactic,detail):prepare(home,career),awayState=away.id===career.clubId?user(away,userPlan,tactic,detail):prepare(away,career),seed=career.id+"|"+career.season+"|"+fixture.round+"|"+fixture.home+"|"+fixture.away;
+  let base={...(career.fitness||{})},minute=0,timeline=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null;
+  const pending=actions.slice();const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
+  function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
+  // Kickoff changes affect future only, while retaining the original chosen formation in report.
+  while(minute<90){
+   if(minute>0){changes.push(...decide(homeState,minute,score(),base,incidents,"home"),...decide(awayState,minute,score(),base,incidents,"away"));}
+   applyUser(minute);
+   const h=L.apply(home,homeState.plan),a=L.apply(away,awayState.plan),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
+   r=M.simulate(h,a,{seed,afterMinute:minute,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")});
+   if(!initial)initial=r.report;final=r.report;
+   const next=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));
+   if(next<=minute)throw Error("AI 경기 구간 오류");
+   const elapsed=next-minute,prefix=r.report.incidents.filter(e=>e.minute<=next);timeline.push(...r.report.timeline.filter(e=>e.minute<=next));possessions.push(...r.report.possessions.slice(0,elapsed));incidents=prefix;
+   trace.push({minute,end:next,base,homeModel:hm,awayModel:am,homeTactic:homeState.tactic,awayTactic:awayState.tactic});
+   homeRecords=F.merge(homeRecords,hm,elapsed,incidents,minute);awayRecords=F.merge(awayRecords,am,elapsed,incidents,minute);
+   base={...base,...F.at(hm,elapsed,incidents,minute),...F.at(am,elapsed,incidents,minute)};minute=next;
+  }
+  const pos=Math.round(possessions.reduce((s,v)=>s+v,0)/90),summary=side=>{const t=timeline.filter(e=>e.side===side);return {shots:t.length,onTarget:t.filter(e=>e.type!=="miss").length,xg:round(t.reduce((s,e)=>s+e.xg,0)),possession:side==="home"?pos:100-pos};},goals=score();
+  return {result:{homeGoals:goals.home,awayGoals:goals.away,report:{...initial,home:summary("home"),away:summary("away"),timeline,possessions,incidents,events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),fitness:{home:homeRecords,away:awayRecords},changes,finalHomeXI:final.homeXI,finalAwayXI:final.awayXI,finalHomeTactic:final.homeTactic,finalAwayTactic:final.awayTactic,finalHomeDetails:final.homeDetails,finalAwayDetails:final.awayDetails,homeCoach:homeState.coach||"사용자 감독",awayCoach:awayState.coach||"사용자 감독"}},trace};
+ }
+ function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
+ root.FIFOSAI={style,prepare,run,at};
+})(globalThis);

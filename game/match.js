@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
- const VERSION=8,TACTICS={
+ const VERSION=9,TACTICS={
  balanced:{name:"균형",description:"공격과 수비의 균형을 유지",attack:0,guard:0,control:0},
  attacking:{name:"공격",description:"슈팅 기회를 늘리되 상대 역습 공간도 증가",attack:1,guard:-0.75,control:0.25},
  defensive:{name:"수비",description:"수비 집중으로 상대 기회를 줄이되 공격 기회도 감소",attack:-0.75,guard:1,control:-0.2}
@@ -33,7 +33,7 @@
  function played(f){return Number.isInteger(f.homeGoals)&&f.homeGoals>=0&&Number.isInteger(f.awayGoals)&&f.awayGoals>=0;}
  function prepareTeam(team,career){const D=root.FIFOSDiscipline;return team.startingXI.some(id=>D.blocked(career.discipline,id))?root.FIFOSLineup.apply(team,D.plan(team,null,career.discipline,career.fitness)):team;}
  function advanceRound(career,league,tactic="balanced"){if(!TACTICS[tactic]||!league?.ready||career.leagueId!==league.id||!league.teams.some(t=>t.id===career.clubId))throw Error("진행할 수 없는 리그 또는 전술입니다.");const round=career.round;if(!Number.isInteger(round)||round<1)throw Error("라운드 상태 오류");const next=career.fixtures.filter(f=>f.round===round),by=new Map(league.teams.map(t=>[t.id,t]));if(!next.length)throw Error("정규 리그 시즌이 종료되었습니다.");if(next.length*2!==by.size||new Set(next.flatMap(f=>[f.home,f.away])).size!==by.size||next.some(f=>played(f)||f.homeGoals!=null||f.awayGoals!=null||!by.has(f.home)||!by.has(f.away)))throw Error("중복 경기 또는 손상된 대진입니다.");if(career.fixtures.some(f=>f.round<round&&!played(f)||f.round>round&&(f.homeGoals!=null||f.awayGoals!=null)))throw Error("라운드 진행 순서가 올바르지 않습니다.");
- const own=by.get(career.clubId),lineup=root.FIFOSDiscipline.plan(own,career.lineup,career.discipline,career.fitness);for(const [id,t] of by)if(id!==own.id)by.set(id,prepareTeam(t,career));by.set(own.id,root.FIFOSLineup.apply(own,lineup));const detailTactics=root.FIFOSTactics.normalize(career.detailTactics);
- const fixtures=career.fixtures.map(f=>{if(f.round!==round)return f;const seed=career.id+"|"+career.season+"|"+round+"|"+f.home+"|"+f.away;return {...f,...simulate(by.get(f.home),by.get(f.away),{seed,homeTactic:f.home===career.clubId?tactic:"balanced",awayTactic:f.away===career.clubId?tactic:"balanced",homeDetails:f.home===career.clubId?detailTactics:undefined,awayDetails:f.away===career.clubId?detailTactics:undefined,homeFitness:career.fitness,awayFitness:career.fitness})}});return {...career,round:round+1,tactic,lineup,detailTactics,fitness:root.FIFOSFitness.recover(career.fitness,league.teams,fixtures,round),discipline:root.FIFOSDiscipline.recover(career.discipline,league.teams,fixtures,round),latestRound:round,completedSeason:!fixtures.some(f=>f.round>round),fixtures};}
+ const own=by.get(career.clubId),lineup=root.FIFOSDiscipline.plan(own,career.lineup,career.discipline,career.fitness);const detailTactics=root.FIFOSTactics.normalize(career.detailTactics);
+ const fixtures=career.fixtures.map(f=>{if(f.round!==round)return f;return {...f,...root.FIFOSAI.run(by.get(f.home),by.get(f.away),career,f,lineup,tactic,detailTactics).result}});return {...career,round:round+1,tactic,lineup,detailTactics,fitness:root.FIFOSFitness.recover(career.fitness,league.teams,fixtures,round),discipline:root.FIFOSDiscipline.recover(career.discipline,league.teams,fixtures,round),latestRound:round,completedSeason:!fixtures.some(f=>f.round>round),fixtures};}
  root.FIFOSMatch={VERSION,TACTICS,profile,roleEffects,rng,simulate,played,prepareTeam,advanceRound};
 })(globalThis);
