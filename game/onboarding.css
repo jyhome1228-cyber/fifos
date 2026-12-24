@@ -1,0 +1,145 @@
+
+/* FORZA ELEVEN — career draft. Scoped to onboarding only. */
+#game-app .draft-onboarding{background:#f2f4f6;color:#18212b;--draft-ink:#17212d;--draft-line:#dce1e6;--draft-muted:#52606c;--draft-accent:var(--theme-ui,#172a45);min-width:0}
+#game-app .draft-onboarding .onboarding-body{padding:clamp(18px,2.2vw,36px) clamp(16px,3vw,48px) 20px;min-width:0}
+#game-app .draft-onboarding .onboarding-stage,#game-app .draft-onboarding .onboarding-action-inner{max-width:none;width:100%}
+#game-app .draft-onboarding .onboarding-stage{gap:20px}
+#game-app .draft-onboarding .onboarding-intro{align-items:center;gap:20px;background:transparent;padding:0 0 15px;border-bottom:1px solid #d7dce1}
+#game-app .draft-onboarding .onboarding-prompt h1{font-size:clamp(25px,2.1vw,34px);font-weight:850;letter-spacing:-.045em;line-height:1.2;margin:0 0 7px}
+#game-app .draft-onboarding .onboarding-prompt p{color:#475462;font-size:14px;line-height:1.55}
+#game-app .draft-onboarding .onboarding-steps{flex:0 1 485px;gap:5px;margin:0}
+#game-app .draft-onboarding .onboarding-steps li{position:relative;flex:1;min-width:0;font-size:12px;color:#65727e;padding:9px 10px;background:#e5e9ed;border:0;display:flex;align-items:center;justify-content:center;gap:6px;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%,6px 50%);font-weight:700}
+#game-app .draft-onboarding .onboarding-steps li:first-child{clip-path:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%)}
+#game-app .draft-onboarding .onboarding-steps li.current{background:var(--draft-accent);color:white;font-weight:850}
+#game-app .draft-onboarding .onboarding-steps li.complete{background:#cbd4dd;color:#233445}
+#game-app .draft-onboarding .onboarding-step-dot{display:none}
+#game-app .draft-onboarding button:focus-visible,#game-app .draft-onboarding summary:focus-visible{outline:2px solid #2666a8;outline-offset:3px}
+.draft-coach-layout,.draft-region-layout,.draft-club-layout{display:grid;gap:16px;align-items:stretch;min-width:0}
+.draft-coach-layout{grid-template-columns:minmax(300px,.82fr) minmax(0,1.18fr)}
+.draft-coach-feature,.draft-coach-library,.draft-region-picker,.draft-region-preview,#game-app .draft-onboarding .select-club-roster,#game-app .draft-onboarding .select-club-detail,.draft-appointment{background:#fff;border:1px solid var(--draft-line);min-width:0;overflow:hidden;box-shadow:none}
+.draft-coach-feature{display:flex;flex-direction:column}
+.draft-coach-art{position:relative;isolation:isolate;background:linear-gradient(145deg,#edf0f3 0 50%,#d9dfe5 50%);min-height:clamp(260px,32vh,390px);display:grid;place-items:center;overflow:hidden}
+.draft-coach-stripe{position:absolute;z-index:-1;inset:0;background:linear-gradient(135deg,transparent 0 36%,#172a45 36% 40%,transparent 40% 44%,#172a4522 44% 47%,transparent 47%);opacity:.85}
+.draft-coach-art::after{content:"";position:absolute;inset:auto 0 0;height:7px;background:linear-gradient(90deg,#172a45 0 28%,#8193a5 28% 38%,#dce1e6 38%);z-index:2}
+#game-app .draft-coach-portrait{width:min(74%,345px);height:auto;aspect-ratio:1;display:block;align-self:end;background-size:300% 300%;border:1px solid #fff;clip-path:polygon(0 0,100% 0,100% 94%,94% 100%,0 100%);box-shadow:0 9px 28px #18212b22}
+.draft-feature-flag{position:absolute;top:15px;left:15px;padding:7px 10px;background:#152333;color:white;line-height:1.2;font-size:11px;font-weight:750;z-index:5;letter-spacing:-.01em}
+.draft-coach-caption{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;flex:1}
+.draft-coach-caption h2{font-size:clamp(21px,2vw,31px);line-height:1.25;color:#17212d;font-weight:850;letter-spacing:-.045em;margin:0 0 4px;word-break:keep-all}
+.draft-coach-caption p{font-size:13px;color:#596672;margin:0 0 15px}
+.draft-coach-caption dl{display:flex;gap:24px;margin:0}.draft-coach-caption dl>div{display:grid;gap:4px}.draft-coach-caption dt{font-size:11px;color:#596672}.draft-coach-caption dd{font-size:14px;font-weight:800;margin:0;color:#26323d}
+.draft-chosen{font-size:12px;font-weight:800;color:#246044;white-space:nowrap}.draft-pick{white-space:nowrap;min-height:40px}
+.draft-coach-library,.draft-region-picker{padding:18px;display:flex;flex-direction:column;gap:13px}
+.draft-library-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #e5e9ed}
+.draft-library-head h2{font-size:16px;font-weight:850;color:#18212b;margin:0}
+.draft-library-head>span,.draft-pagination>span{font-size:12px;color:#586572;white-space:nowrap;font-weight:600}
+#game-app .draft-onboarding .select-coach-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:9px;flex:1}
+#game-app .draft-onboarding .select-coach-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:stretch;min-width:0;padding:0;position:relative;overflow:hidden;text-align:left;border:1px solid #dce1e5;box-shadow:none;background:#f6f7f9;color:#18212b;transition:background .16s,border-color .16s,transform .16s}
+#game-app .draft-onboarding .select-coach-card .select-coach-photo{width:100%;height:auto;aspect-ratio:1;background-color:#fff;max-width:none;max-height:none;display:block}
+#game-app .draft-onboarding .select-coach-name{background:#f5f7f8;display:flex;flex-direction:column;gap:4px;padding:8px 9px;min-height:44px;justify-content:center;border-top:1px solid #e5e8eb}
+#game-app .draft-onboarding .select-coach-name strong{font-size:12px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .draft-onboarding .select-coach-name span{font-size:10px;line-height:1.2;color:#52606c}
+#game-app .draft-onboarding .select-coach-card:hover{border-color:#52677b;transform:translateY(-1px)}
+#game-app .draft-onboarding .select-coach-card.selected{border-color:#172a45;box-shadow:inset 0 0 0 1px #172a45}
+#game-app .draft-onboarding .select-coach-card.selected .select-coach-name{background:#172a45;color:#fff;border-color:#172a45}
+#game-app .draft-onboarding .select-coach-card.selected .select-coach-name span{color:#e2e7ee}
+#game-app .draft-onboarding .select-check{top:5px;right:5px;background:#172a45;width:21px;height:21px;font-size:12px;z-index:5}
+.draft-pagination{display:flex;justify-content:space-between;align-items:center;gap:7px;padding-top:4px}
+.draft-pagination>div{display:flex;gap:4px}
+.draft-pagination button{min-width:49px;padding:7px 8px;border:1px solid #dce1e6;background:#fff;color:#334252;font-size:11px;font-weight:750}
+.draft-pagination button.active{background:#172a45;color:white;border-color:#172a45}
+.draft-region-layout{grid-template-columns:minmax(280px,.75fr) minmax(0,1.25fr)}
+.draft-region-options{display:grid;gap:7px}
+.draft-region-option{position:relative;display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;text-align:left;gap:14px;min-height:83px;padding:9px 12px;background:#fff;border:1px solid #dce1e5;border-left:4px solid #dce1e5;color:#18212b;min-width:0;transition:border-color .16s,background .16s,transform .16s}
+.draft-region-option:not(:disabled):hover{border-color:var(--league-accent);background:#f5f7f9;transform:translateX(2px)}
+.draft-region-option.selected{border-color:var(--league-accent);border-left-width:4px;background:color-mix(in srgb,var(--league-accent) 5%,white)}
+.draft-region-option:disabled{opacity:1;cursor:not-allowed;background:#f3f4f5;color:#64717d}
+.draft-region-option:disabled .draft-option-logo{filter:grayscale(.45);opacity:.68}
+.draft-option-logo{display:grid;place-items:center;min-height:56px;padding:8px;background:#fff;border:1px solid #ebedef;min-width:0}
+.draft-option-mark{width:100%;height:42px;object-fit:contain;display:block}
+.draft-option-text{display:grid;gap:5px;min-width:0}
+.draft-option-text strong{font-weight:850;font-size:16px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.draft-option-text small{font-weight:550;font-size:12px;color:#56636f}
+.draft-option-status{font-size:10px;line-height:1.3;font-weight:750;white-space:nowrap;padding:5px 7px;background:#edf2f0;color:#2b6347}
+.draft-option-status.pending{background:#e6e9ec;color:#556472}
+.draft-region-preview{display:flex;flex-direction:column}
+.draft-region-hero,.draft-appointment-hero{position:relative;isolation:isolate;overflow:hidden;background:#28394a;min-height:clamp(220px,32vh,340px);color:white}
+.draft-venue-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2;border:0;max-width:none;aspect-ratio:auto}
+.draft-region-shade{position:absolute;inset:0;background:linear-gradient(0deg,#111d2de8 0%,#16243565 48%,#16243520 100%);z-index:-1}
+.draft-region-hero-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:22px 24px}
+.draft-region-hero .draft-feature-flag{left:auto;right:15px}
+.draft-region-mark{width:clamp(124px,15vw,205px);height:clamp(64px,8vw,100px);padding:12px 14px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 20px #10192339;clip-path:polygon(0 0,100% 0,100% 82%,91% 100%,0 100%)}
+.draft-region-brand{display:block;width:100%;height:100%;object-fit:contain;min-width:0}
+.draft-region-name{padding:0 0 7px;max-width:100%}.draft-region-name>span,.draft-appointment-copy>span{font-size:12px;font-weight:650;color:#e3e9f0}
+.draft-region-name h2,.draft-appointment-copy h2{font-size:clamp(26px,3vw,43px);font-weight:900;line-height:1.13;letter-spacing:-.05em;color:white;margin:7px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+.draft-venue-caption{position:absolute;bottom:12px;right:15px;font-size:10px;color:#e3e9f0;max-width:45%;text-align:right}
+.draft-region-facts{display:flex;border-bottom:1px solid #dce1e6}
+.draft-region-facts>div{display:grid;gap:6px;padding:15px 18px;flex:1;min-width:0;border-right:1px solid #e5e8eb}
+.draft-region-facts>div:last-child{border-right:0}
+.draft-region-facts span{font-size:11px;color:#52606c}.draft-region-facts strong{font-size:21px;line-height:1.2;font-weight:850;color:#17212d;word-break:keep-all}
+.draft-region-detail{padding:16px 18px;flex:1}.draft-region-detail h3{font-size:14px;font-weight:800;margin:0 0 12px;color:#17212d}
+.draft-region-leagues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.draft-region-league{display:grid;grid-template-columns:minmax(44px,65px) minmax(0,1fr);align-items:center;gap:4px 9px;border:1px solid #e1e5e9;padding:8px;min-width:0}
+.draft-region-league>span{grid-row:span 2;display:grid;place-items:center;min-width:0}.draft-region-logo{width:100%;height:32px;object-fit:contain}.draft-region-league strong{font-size:12px;overflow-wrap:anywhere}.draft-region-league small{font-size:10px;color:#52606c}
+.draft-league-crests{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:5px}
+.draft-league-team{display:grid;place-items:center;aspect-ratio:1;background:#f6f7f9;border:1px solid #e5e8eb;padding:7px}.draft-league-crest{width:100%;height:100%;max-width:47px;max-height:47px;object-fit:contain}
+#game-app .draft-onboarding .draft-club-layout{grid-template-columns:minmax(275px,.85fr) minmax(0,1.15fr);align-items:start}
+#game-app .draft-onboarding .select-club-roster{padding:16px}
+#game-app .draft-onboarding .select-club-roster-head{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #e5e8eb}
+#game-app .draft-onboarding .select-club-roster-head>div{min-width:0;gap:8px}
+#game-app .draft-onboarding .select-roster-league{width:84px;height:38px;object-fit:contain}
+.draft-club-list-label{display:flex;justify-content:space-between;gap:8px;padding:0 9px 9px;color:#596672;font-weight:650;font-size:11px}
+#game-app .draft-onboarding .draft-club-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:550px;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 3px 1px}
+#game-app .draft-onboarding .select-club-card{display:grid;grid-template-columns:42px minmax(0,1fr) 27px;gap:8px;align-items:center;justify-content:stretch;text-align:left;min-height:68px;padding:8px;border:1px solid #dfe4e8;border-left:3px solid var(--club-color);background:white;color:#17212d;min-width:0;position:relative}
+#game-app .draft-onboarding .select-club-card:hover{transform:none;border-color:var(--club-color);background:#f4f6f8}
+#game-app .draft-onboarding .select-club-card.selected{padding:8px;border:1px solid var(--club-color);border-left:3px solid var(--club-color);background:color-mix(in srgb,var(--club-color) 8%,white);box-shadow:inset 0 0 0 1px var(--club-color)}
+#game-app .draft-onboarding .select-club-tile-logo{width:42px;height:42px}
+#game-app .draft-onboarding .select-club-crest{width:40px;height:40px;object-fit:contain}
+.draft-club-name{display:grid;gap:4px;min-width:0}.draft-club-name strong{font-weight:800;font-size:12px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}.draft-club-name small{font-size:10px;line-height:1.2;color:#596672;overflow-wrap:anywhere}
+.draft-club-rating{font-size:17px;font-weight:850;text-align:right;color:#283745;font-variant-numeric:tabular-nums}
+#game-app .draft-onboarding .select-club-card .select-check{width:14px;height:14px;font-size:9px;top:2px;right:2px;background:var(--theme-ui,#172a45)}
+#game-app .draft-onboarding #club-preview{min-width:0;scroll-margin-top:var(--utility-height,60px)}
+#game-app .draft-onboarding .select-club-detail{animation:none}
+#game-app .draft-onboarding .select-club-hero{min-height:clamp(205px,29vh,300px);padding:22px;justify-content:flex-end}
+#game-app .draft-onboarding .select-club-hero .draft-feature-flag{top:13px;left:13px}
+#game-app .draft-onboarding .select-club-hero-shade{background:linear-gradient(90deg,#111d2dd9,#15233150 76%),linear-gradient(0deg,#111d2dbf,transparent 76%);opacity:1}
+#game-app .draft-onboarding .select-club-bigcrest{filter:none;background:white;padding:10px;width:clamp(65px,8vw,107px);height:clamp(65px,8vw,107px);box-shadow:0 6px 24px #0003;clip-path:polygon(0 0,100% 0,100% 87%,87% 100%,0 100%)}
+#game-app .draft-onboarding .select-club-identity{gap:15px}
+#game-app .draft-onboarding .select-club-identity h3{font-size:clamp(23px,2.3vw,35px);font-weight:900}
+#game-app .draft-onboarding .select-club-facts{background:#fff;border-bottom:1px solid #e0e4e8}
+#game-app .draft-onboarding .select-club-facts>div{padding:13px 16px;border-right:1px solid #e4e8ec}
+#game-app .draft-onboarding .select-club-facts>div:last-child{border-right:0}
+#game-app .draft-onboarding .select-club-facts b{font-size:22px;color:#18212b;font-weight:850}
+#game-app .draft-onboarding .select-club-detail-body{padding:16px;gap:14px}
+#game-app .draft-onboarding .select-club-detail-body .identity-stars{max-width:550px;margin:0;gap:8px}
+#game-app .draft-onboarding .select-club-detail-body .identity-player{max-width:180px}
+#game-app .draft-onboarding .select-club-detail-body h4{font-size:14px;color:#18212b;font-weight:800}
+#game-app .draft-onboarding .select-club-detail-body p{font-size:12px;line-height:1.6;color:#465360}
+.draft-appointment{max-width:none}
+.draft-appointment-hero{min-height:clamp(235px,40vh,410px);display:flex;justify-content:space-between;align-items:flex-end;padding:30px 34px;gap:16px}
+.draft-appointment-copy{min-width:0}.draft-appointment-copy p{font-size:16px;color:#e7ecf2;margin:10px 0 0}
+.draft-appointment-crest{width:clamp(88px,13vw,155px);height:clamp(88px,13vw,155px);object-fit:contain;padding:15px;background:#fff;box-shadow:0 7px 24px #10192345;clip-path:polygon(0 0,100% 0,100% 85%,85% 100%,0 100%);flex:none}
+.draft-appointment-details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px;padding:22px}
+.draft-appointment-coach{display:flex;align-items:center;gap:16px;min-width:0}
+.draft-appointment-portrait{width:clamp(70px,10vw,120px);border:1px solid #e0e3e6}
+.draft-appointment-coach span{font-size:12px;color:#52606c;font-weight:650}.draft-appointment-coach h3{margin:5px 0;font-size:clamp(19px,2vw,26px);font-weight:850;word-break:keep-all;color:#18212b}.draft-appointment-coach p{font-size:12px;color:#52606c;margin:0}
+.draft-appointment-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;border:1px solid #e3e7eb}
+.draft-appointment-facts>div{display:grid;gap:6px;padding:12px 14px;border-right:1px solid #e3e7eb;border-bottom:1px solid #e3e7eb;min-width:0}.draft-appointment-facts>div:nth-child(2n){border-right:0}.draft-appointment-facts>div:nth-last-child(-n+2){border-bottom:0}
+.draft-appointment-facts dt{font-size:11px;color:#586572}.draft-appointment-facts dd{margin:0;font-size:15px;font-weight:800;overflow-wrap:anywhere}
+#game-app .draft-onboarding .onboarding-actions{position:sticky;bottom:0;z-index:12;background:#fff;border-top:1px solid #d8dde2;padding:11px clamp(16px,3vw,48px) max(11px,env(safe-area-inset-bottom));box-shadow:0 -3px 16px #18212b0a}
+#game-app .draft-onboarding .onboarding-selection{display:flex;align-items:center;gap:8px;min-width:0}
+#game-app .draft-onboarding .onboarding-selection span{font-size:12px;font-weight:600;color:#596672;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game-app .draft-onboarding .onboarding-selection strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game-app .draft-onboarding .onboarding-actions .primary{background:var(--draft-accent);border-color:var(--draft-accent);min-width:160px;color:white;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%);transition:background .16s}
+#game-app .draft-onboarding .onboarding-actions .primary:disabled{background:#d7dce1;border-color:#d7dce1;color:#57616d}
+#game-app[data-screen-enter="true"] .draft-onboarding .onboarding-content{animation:draft-screen-in .3s ease-out both}
+#game-app .draft-onboarding[data-preview-enter="true"] .draft-preview{animation:draft-preview-in .32s cubic-bezier(.2,.7,.2,1) both}
+#game-app .draft-onboarding[data-preview-enter="true"] .draft-preview :is(.draft-coach-portrait,.draft-region-brand,.select-club-identity){animation:draft-subject-in .38s .04s ease-out both}
+@keyframes draft-screen-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes draft-preview-in{from{opacity:.6;transform:translateX(7px)}to{opacity:1;transform:none}}
+@keyframes draft-subject-in{from{opacity:.6;transform:translateY(5px) scale(.985)}to{opacity:1;transform:none}}
+@media(min-width:620px){#game-app .draft-onboarding .select-coach-card{grid-template-columns:minmax(65px,44%) minmax(0,1fr);grid-template-rows:1fr;align-items:center;min-height:98px}#game-app .draft-onboarding .select-coach-card .select-coach-photo{align-self:center;aspect-ratio:1;height:auto;max-height:none}#game-app .draft-onboarding .select-coach-name{border-top:0;align-self:stretch;min-width:0}#game-app .draft-onboarding .select-coach-name strong{font-size:13px}.draft-coach-library{min-height:100%}}
+@media(max-width:1220px){#game-app .draft-onboarding .draft-club-grid{grid-template-columns:1fr;max-height:520px}.draft-region-option{grid-template-columns:70px minmax(0,1fr) auto;gap:9px}.draft-option-text strong{font-size:14px}.draft-coach-caption{padding:16px}}
+@media(max-width:900px){#game-app .draft-onboarding .onboarding-intro{flex-wrap:wrap;gap:13px}#game-app .draft-onboarding .onboarding-steps{flex:1 1 100%}.draft-coach-layout,.draft-region-layout,#game-app .draft-onboarding .draft-club-layout{grid-template-columns:1fr}.draft-coach-art{min-height:220px}#game-app .draft-coach-portrait{width:min(48%,250px)}.draft-coach-library{padding:12px}#game-app .draft-onboarding .select-coach-card .select-coach-photo{width:100%;max-height:none;aspect-ratio:1}#game-app .draft-onboarding .select-coach-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#game-app .draft-onboarding .draft-club-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:365px}.draft-region-picker{padding:12px}.draft-appointment-details{grid-template-columns:1fr;gap:14px}.draft-appointment-hero{min-height:250px;padding:20px}.draft-region-hero{min-height:230px}.draft-coach-caption{padding:12px 14px}.draft-region-leagues{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#game-app .draft-onboarding .onboarding-body{padding:14px 10px 16px}#game-app .draft-onboarding .onboarding-stage{gap:13px}#game-app .draft-onboarding .onboarding-intro{padding-bottom:10px}#game-app .draft-onboarding .onboarding-steps li{font-size:10px;padding:8px 5px}#game-app .draft-onboarding .onboarding-prompt h1{font-size:25px}#game-app .draft-onboarding .onboarding-prompt p{font-size:13px}.draft-coach-art{min-height:185px}#game-app .draft-coach-portrait{width:min(58%,205px)}.draft-coach-caption{gap:8px}.draft-coach-caption h2{font-size:20px}.draft-coach-caption p{font-size:11px;margin-bottom:8px}.draft-coach-caption dl{gap:12px}.draft-pick{font-size:11px;padding:7px}.draft-coach-caption dd{font-size:12px}.draft-chosen{font-size:11px}.draft-region-option{grid-template-columns:64px minmax(0,1fr) auto;min-height:72px;padding:7px;gap:7px}.draft-option-logo{min-height:45px;padding:5px}.draft-option-mark{height:35px}.draft-option-status{font-size:9px;padding:4px}.draft-option-text small{font-size:10px}.draft-region-hero-content{padding:15px}.draft-region-facts>div{padding:10px 9px}.draft-region-facts strong{font-size:18px}.draft-region-detail{padding:12px 10px}.draft-region-leagues{grid-template-columns:1fr}#game-app .draft-onboarding .draft-club-grid{grid-template-columns:1fr;max-height:330px}#game-app .draft-onboarding .select-club-card{min-height:56px;padding:6px}#game-app .draft-onboarding .select-club-card.selected{padding:6px}#game-app .draft-onboarding .select-club-detail-body{padding:10px}#game-app .draft-onboarding .select-club-facts>div{padding:9px 7px}#game-app .draft-onboarding .select-club-facts b{font-size:17px}.draft-appointment-details{padding:13px}.draft-appointment-hero{padding:15px;min-height:220px}#game-app .draft-onboarding .onboarding-actions{padding:8px 10px max(8px,env(safe-area-inset-bottom))}#game-app .draft-onboarding .onboarding-actions .primary{min-width:108px;font-size:12px}#game-app .draft-onboarding .onboarding-selection span{display:none}#game-app .draft-onboarding .onboarding-selection strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#game-app .draft-onboarding *,#game-app .draft-onboarding *::before,#game-app .draft-onboarding *::after{animation:none!important;transition:none!important}}
+html[data-forza-reduce-motion="true"] #game-app .draft-onboarding *,html[data-forza-reduce-motion="true"] #game-app .draft-onboarding *::before,html[data-forza-reduce-motion="true"] #game-app .draft-onboarding *::after{animation:none!important;transition:none!important}
