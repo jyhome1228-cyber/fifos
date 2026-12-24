@@ -1,0 +1,11 @@
+{
+  "name": "fifos-admin-claim",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "grant": "node grant-admin.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
