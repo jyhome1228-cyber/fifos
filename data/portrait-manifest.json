@@ -445,6 +445,21 @@
       "path": "public/assets/players/fra1/P-03.webp",
       "bytes": 366068,
       "sha256": "e0f166cdc5047232a378db68f2a28611df748690625807b994bdeebc84cb4875"
+    },
+    {
+      "path": "public/assets/players/fra1/Q-01.webp",
+      "bytes": 294230,
+      "sha256": "b365b4758c62cd01a1dec1fd170f03b9271374a00510cb306b94b4e0825e14ce"
+    },
+    {
+      "path": "public/assets/players/fra1/Q-02.webp",
+      "bytes": 311560,
+      "sha256": "c3b8d969ede92cc7f4984c00cff5b3db311a1fd6c3a5fdaeb819f6c57b917089"
+    },
+    {
+      "path": "public/assets/players/fra1/Q-03.webp",
+      "bytes": 317648,
+      "sha256": "099013b14550968bf706925561638400f9e43b729b96cb66fd025f5363d51453"
     }
   ]
 }
