@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Galet du Var Toulon">
+<title>Galet du Var Toulon</title><desc>Original monochrome smooth coastal pebble badge with an anchor, three pebble forms, and 1908.</desc>
+<g fill="#FFFFFF">
+<path d="M200 28C294 24 350 87 350 191c0 96-55 177-150 181C104 368 50 287 50 191 50 87 106 24 200 28Z" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+<path d="M200 44c82-4 134 52 134 147 0 86-49 160-134 165-85-5-134-79-134-165 0-95 52-151 134-147Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+<text x="200" y="96" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" letter-spacing="4">GALET</text>
+<text x="200" y="119" font-family="Arial,sans-serif" font-size="18" font-weight="700" text-anchor="middle" letter-spacing="2.5">DU VAR</text>
+<circle cx="200" cy="151" r="14" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M200 166v99m-35-79h70m-112 33c10 42 36 50 77 50s67-8 77-50" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M111 229l8-32 27 19-18 2Zm178 0-8-32-27 19 18 2Z"/>
+<ellipse cx="142" cy="279" rx="19" ry="7" transform="rotate(12 142 279)"/>
+<ellipse cx="200" cy="285" rx="26" ry="8"/>
+<ellipse cx="258" cy="279" rx="19" ry="7" transform="rotate(-12 258 279)"/>
+<text x="200" y="317" font-family="Arial,sans-serif" font-size="29" font-weight="700" text-anchor="middle" letter-spacing="3">TOULON</text>
+<text x="200" y="339" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="3">1908</text>
+</g></svg>
