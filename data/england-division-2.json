@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 567,
-      "portraitSheets": 63
+      "playersRegistered": 576,
+      "portraitSheets": 64
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -16908,7 +16908,7 @@
       "kitPlan": {
         "primaryColor": "#E65D29",
         "secondaryColor": "#203451",
-        "portraitStyle": "3x3 upper body, two sheets, 2 goalkeepers + 16 outfield",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
         "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
@@ -17575,6 +17575,351 @@
             "sheetHeight": 1254
           },
           "nameKo": "키런 던모어"
+        },
+        {
+          "id": "ENG2-P-19",
+          "name": "Sondre Granli Viken",
+          "nameKo": "손드레 그란리 비켄",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 66,
+          "stats": {
+            "diving": 66,
+            "handling": 65,
+            "kicking": 62,
+            "reflexes": 69,
+            "positioning": 66
+          },
+          "nationality": "Norway"
+        },
+        {
+          "id": "ENG2-P-20",
+          "name": "Mamadou Lamine Soumah",
+          "nameKo": "마마두 라민 수마",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 67,
+          "stats": {
+            "pace": 63,
+            "shooting": 39,
+            "passing": 57,
+            "dribbling": 54,
+            "defending": 72,
+            "physical": 74
+          },
+          "nationality": "Guinea"
+        },
+        {
+          "id": "ENG2-P-21",
+          "name": "Archie Fellbridge",
+          "nameKo": "아치 펠브리지",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 67,
+          "stats": {
+            "pace": 74,
+            "shooting": 49,
+            "passing": 65,
+            "dribbling": 67,
+            "defending": 67,
+            "physical": 65
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-P-22",
+          "name": "Rami Haddad Khoury",
+          "nameKo": "라미 하다드 쿠리",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 66,
+          "stats": {
+            "pace": 71,
+            "shooting": 47,
+            "passing": 65,
+            "dribbling": 66,
+            "defending": 67,
+            "physical": 64
+          },
+          "nationality": "Lebanon"
+        },
+        {
+          "id": "ENG2-P-23",
+          "name": "Janik Hohenfeld",
+          "nameKo": "야니크 호엔펠트",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 68,
+          "stats": {
+            "pace": 61,
+            "shooting": 51,
+            "passing": 68,
+            "dribbling": 63,
+            "defending": 72,
+            "physical": 71
+          },
+          "nationality": "Germany"
+        },
+        {
+          "id": "ENG2-P-24",
+          "name": "Bruno Soria Ledesma",
+          "nameKo": "브루노 소리아 레데스마",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 68,
+          "stats": {
+            "pace": 68,
+            "shooting": 63,
+            "passing": 71,
+            "dribbling": 70,
+            "defending": 63,
+            "physical": 66
+          },
+          "nationality": "Argentina"
+        },
+        {
+          "id": "ENG2-P-25",
+          "name": "Fionn Kelleher Byrne",
+          "nameKo": "피언 켈러허 번",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 69,
+          "stats": {
+            "pace": 71,
+            "shooting": 67,
+            "passing": 70,
+            "dribbling": 73,
+            "defending": 38,
+            "physical": 53
+          },
+          "nationality": "Ireland"
+        },
+        {
+          "id": "ENG2-P-26",
+          "name": "Chisom Eze Okafor",
+          "nameKo": "치솜 에제 오카포르",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 71,
+          "stats": {
+            "pace": 75,
+            "shooting": 74,
+            "passing": 55,
+            "dribbling": 70,
+            "defending": 33,
+            "physical": 72
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG2-P-27",
+          "name": "Daan van der Woude",
+          "nameKo": "단 판 데르 바우더",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/P-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 70,
+          "stats": {
+            "pace": 77,
+            "shooting": 68,
+            "passing": 65,
+            "dribbling": 73,
+            "defending": 37,
+            "physical": 58
+          },
+          "nationality": "Netherlands"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -17600,9 +17945,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 70.4,
+        "rating": 70.6,
         "startingXI": 71.4,
-        "bench": 66.6,
+        "bench": 67.4,
         "attack": 73.3,
         "midfield": 71,
         "defence": 70.3,
@@ -17623,6 +17968,13 @@
           "height": 1254,
           "bytes": 359022,
           "sha256": "9e2c0a2484eefaad6d3ccef48bb4b3c9f7452ee06e926a842f23740377fbceaa"
+        },
+        {
+          "path": "public/assets/players/eng2/P-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 317626,
+          "sha256": "2aa78e44fff306767da55f4894d1ef173f51a0a1d93f394cfd6765b0381ff5f8"
         }
       ],
       "crest": {
