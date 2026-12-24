@@ -230,7 +230,13 @@
       "set": 1,
       "artboard": 9,
       "position": 1,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP001.svg",
+      "viewBoxSize": {
+        "width": 117,
+        "height": 26
+      },
+      "introFeatured": true
     },
     {
       "id": "SP002",
@@ -238,7 +244,13 @@
       "set": 1,
       "artboard": 9,
       "position": 2,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP002.svg",
+      "viewBoxSize": {
+        "width": 121,
+        "height": 24
+      },
+      "introFeatured": true
     },
     {
       "id": "SP003",
@@ -246,7 +258,13 @@
       "set": 1,
       "artboard": 9,
       "position": 3,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP003.svg",
+      "viewBoxSize": {
+        "width": 121,
+        "height": 27
+      },
+      "introFeatured": true
     },
     {
       "id": "SP004",
@@ -254,7 +272,13 @@
       "set": 1,
       "artboard": 9,
       "position": 4,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP004.svg",
+      "viewBoxSize": {
+        "width": 117,
+        "height": 27
+      },
+      "introFeatured": true
     },
     {
       "id": "SP005",
@@ -262,7 +286,13 @@
       "set": 1,
       "artboard": 9,
       "position": 5,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP005.svg",
+      "viewBoxSize": {
+        "width": 124,
+        "height": 30
+      },
+      "introFeatured": true
     },
     {
       "id": "SP006",
@@ -270,7 +300,13 @@
       "set": 1,
       "artboard": 9,
       "position": 6,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP006.svg",
+      "viewBoxSize": {
+        "width": 117,
+        "height": 27
+      },
+      "introFeatured": true
     },
     {
       "id": "SP007",
@@ -278,7 +314,13 @@
       "set": 1,
       "artboard": 9,
       "position": 7,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP007.svg",
+      "viewBoxSize": {
+        "width": 118,
+        "height": 37
+      },
+      "introFeatured": true
     },
     {
       "id": "SP008",
@@ -286,7 +328,13 @@
       "set": 1,
       "artboard": 9,
       "position": 8,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP008.svg",
+      "viewBoxSize": {
+        "width": 123,
+        "height": 25
+      },
+      "introFeatured": true
     },
     {
       "id": "SP009",
@@ -294,7 +342,13 @@
       "set": 1,
       "artboard": 9,
       "position": 9,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP009.svg",
+      "viewBoxSize": {
+        "width": 114,
+        "height": 23
+      },
+      "introFeatured": true
     },
     {
       "id": "SP010",
@@ -302,7 +356,13 @@
       "set": 1,
       "artboard": 9,
       "position": 10,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP010.svg",
+      "viewBoxSize": {
+        "width": 123,
+        "height": 34
+      },
+      "introFeatured": true
     },
     {
       "id": "SP011",
@@ -310,7 +370,13 @@
       "set": 2,
       "artboard": 10,
       "position": 1,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP011.svg",
+      "viewBoxSize": {
+        "width": 183,
+        "height": 36
+      },
+      "introFeatured": true
     },
     {
       "id": "SP012",
@@ -318,7 +384,13 @@
       "set": 2,
       "artboard": 10,
       "position": 2,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP012.svg",
+      "viewBoxSize": {
+        "width": 182,
+        "height": 35
+      },
+      "introFeatured": true
     },
     {
       "id": "SP013",
@@ -326,7 +398,13 @@
       "set": 2,
       "artboard": 10,
       "position": 3,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP013.svg",
+      "viewBoxSize": {
+        "width": 183,
+        "height": 38
+      },
+      "introFeatured": true
     },
     {
       "id": "SP014",
@@ -334,7 +412,13 @@
       "set": 2,
       "artboard": 10,
       "position": 4,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP014.svg",
+      "viewBoxSize": {
+        "width": 186,
+        "height": 38
+      },
+      "introFeatured": true
     },
     {
       "id": "SP015",
@@ -342,7 +426,13 @@
       "set": 2,
       "artboard": 10,
       "position": 5,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP015.svg",
+      "viewBoxSize": {
+        "width": 186,
+        "height": 38
+      },
+      "introFeatured": true
     },
     {
       "id": "SP016",
@@ -350,7 +440,13 @@
       "set": 2,
       "artboard": 10,
       "position": 6,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP016.svg",
+      "viewBoxSize": {
+        "width": 176,
+        "height": 40
+      },
+      "introFeatured": true
     },
     {
       "id": "SP017",
@@ -358,7 +454,13 @@
       "set": 2,
       "artboard": 10,
       "position": 7,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP017.svg",
+      "viewBoxSize": {
+        "width": 188,
+        "height": 41
+      },
+      "introFeatured": true
     },
     {
       "id": "SP018",
@@ -366,7 +468,13 @@
       "set": 2,
       "artboard": 10,
       "position": 8,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP018.svg",
+      "viewBoxSize": {
+        "width": 189,
+        "height": 40
+      },
+      "introFeatured": true
     },
     {
       "id": "SP019",
@@ -374,7 +482,13 @@
       "set": 2,
       "artboard": 10,
       "position": 9,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP019.svg",
+      "viewBoxSize": {
+        "width": 184,
+        "height": 34
+      },
+      "introFeatured": true
     },
     {
       "id": "SP020",
@@ -382,7 +496,13 @@
       "set": 2,
       "artboard": 10,
       "position": 10,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP020.svg",
+      "viewBoxSize": {
+        "width": 185,
+        "height": 41
+      },
+      "introFeatured": true
     },
     {
       "id": "SP021",
@@ -390,7 +510,13 @@
       "set": 3,
       "artboard": 11,
       "position": 1,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP021.svg",
+      "viewBoxSize": {
+        "width": 128,
+        "height": 31
+      },
+      "introFeatured": true
     },
     {
       "id": "SP022",
@@ -398,7 +524,13 @@
       "set": 3,
       "artboard": 11,
       "position": 2,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP022.svg",
+      "viewBoxSize": {
+        "width": 132,
+        "height": 30
+      },
+      "introFeatured": true
     },
     {
       "id": "SP023",
@@ -406,7 +538,13 @@
       "set": 3,
       "artboard": 11,
       "position": 3,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP023.svg",
+      "viewBoxSize": {
+        "width": 125,
+        "height": 40
+      },
+      "introFeatured": true
     },
     {
       "id": "SP024",
@@ -414,7 +552,13 @@
       "set": 3,
       "artboard": 11,
       "position": 4,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP024.svg",
+      "viewBoxSize": {
+        "width": 133,
+        "height": 30
+      },
+      "introFeatured": true
     },
     {
       "id": "SP025",
@@ -422,7 +566,13 @@
       "set": 3,
       "artboard": 11,
       "position": 5,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP025.svg",
+      "viewBoxSize": {
+        "width": 133,
+        "height": 42
+      },
+      "introFeatured": true
     },
     {
       "id": "SP026",
@@ -430,7 +580,13 @@
       "set": 3,
       "artboard": 11,
       "position": 6,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP026.svg",
+      "viewBoxSize": {
+        "width": 139,
+        "height": 27
+      },
+      "introFeatured": true
     },
     {
       "id": "SP027",
@@ -438,7 +594,13 @@
       "set": 3,
       "artboard": 11,
       "position": 7,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP027.svg",
+      "viewBoxSize": {
+        "width": 134,
+        "height": 33
+      },
+      "introFeatured": true
     },
     {
       "id": "SP028",
@@ -446,7 +608,13 @@
       "set": 3,
       "artboard": 11,
       "position": 8,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP028.svg",
+      "viewBoxSize": {
+        "width": 138,
+        "height": 27
+      },
+      "introFeatured": true
     },
     {
       "id": "SP029",
@@ -454,7 +622,13 @@
       "set": 3,
       "artboard": 11,
       "position": 9,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP029.svg",
+      "viewBoxSize": {
+        "width": 132,
+        "height": 34
+      },
+      "introFeatured": true
     },
     {
       "id": "SP030",
@@ -462,7 +636,13 @@
       "set": 3,
       "artboard": 11,
       "position": 10,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP030.svg",
+      "viewBoxSize": {
+        "width": 135,
+        "height": 37
+      },
+      "introFeatured": true
     },
     {
       "id": "SP031",
@@ -470,7 +650,13 @@
       "set": 4,
       "artboard": 12,
       "position": 1,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP031.svg",
+      "viewBoxSize": {
+        "width": 128,
+        "height": 34
+      },
+      "introFeatured": false
     },
     {
       "id": "SP032",
@@ -478,7 +664,13 @@
       "set": 4,
       "artboard": 12,
       "position": 2,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP032.svg",
+      "viewBoxSize": {
+        "width": 127,
+        "height": 31
+      },
+      "introFeatured": false
     },
     {
       "id": "SP033",
@@ -486,7 +678,13 @@
       "set": 4,
       "artboard": 12,
       "position": 3,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP033.svg",
+      "viewBoxSize": {
+        "width": 127,
+        "height": 31
+      },
+      "introFeatured": false
     },
     {
       "id": "SP034",
@@ -494,7 +692,13 @@
       "set": 4,
       "artboard": 12,
       "position": 4,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP034.svg",
+      "viewBoxSize": {
+        "width": 127,
+        "height": 30
+      },
+      "introFeatured": false
     },
     {
       "id": "SP035",
@@ -502,7 +706,13 @@
       "set": 4,
       "artboard": 12,
       "position": 5,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP035.svg",
+      "viewBoxSize": {
+        "width": 130,
+        "height": 29
+      },
+      "introFeatured": false
     },
     {
       "id": "SP036",
@@ -510,7 +720,13 @@
       "set": 4,
       "artboard": 12,
       "position": 6,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP036.svg",
+      "viewBoxSize": {
+        "width": 126,
+        "height": 25
+      },
+      "introFeatured": false
     },
     {
       "id": "SP037",
@@ -518,7 +734,13 @@
       "set": 4,
       "artboard": 12,
       "position": 7,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP037.svg",
+      "viewBoxSize": {
+        "width": 126,
+        "height": 35
+      },
+      "introFeatured": false
     },
     {
       "id": "SP038",
@@ -526,7 +748,13 @@
       "set": 4,
       "artboard": 12,
       "position": 8,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP038.svg",
+      "viewBoxSize": {
+        "width": 135,
+        "height": 28
+      },
+      "introFeatured": false
     },
     {
       "id": "SP039",
@@ -534,7 +762,13 @@
       "set": 4,
       "artboard": 12,
       "position": 9,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP039.svg",
+      "viewBoxSize": {
+        "width": 119,
+        "height": 32
+      },
+      "introFeatured": false
     },
     {
       "id": "SP040",
@@ -542,7 +776,13 @@
       "set": 4,
       "artboard": 12,
       "position": 10,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP040.svg",
+      "viewBoxSize": {
+        "width": 128,
+        "height": 34
+      },
+      "introFeatured": false
     },
     {
       "id": "SP041",
@@ -550,7 +790,13 @@
       "set": 5,
       "artboard": 13,
       "position": 1,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP041.svg",
+      "viewBoxSize": {
+        "width": 169,
+        "height": 65
+      },
+      "introFeatured": false
     },
     {
       "id": "SP042",
@@ -558,7 +804,13 @@
       "set": 5,
       "artboard": 13,
       "position": 2,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP042.svg",
+      "viewBoxSize": {
+        "width": 161,
+        "height": 67
+      },
+      "introFeatured": false
     },
     {
       "id": "SP043",
@@ -566,7 +818,13 @@
       "set": 5,
       "artboard": 13,
       "position": 3,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP043.svg",
+      "viewBoxSize": {
+        "width": 202,
+        "height": 42
+      },
+      "introFeatured": false
     },
     {
       "id": "SP044",
@@ -574,7 +832,13 @@
       "set": 5,
       "artboard": 13,
       "position": 4,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP044.svg",
+      "viewBoxSize": {
+        "width": 199,
+        "height": 53
+      },
+      "introFeatured": false
     },
     {
       "id": "SP045",
@@ -582,7 +846,13 @@
       "set": 5,
       "artboard": 13,
       "position": 5,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP045.svg",
+      "viewBoxSize": {
+        "width": 196,
+        "height": 51
+      },
+      "introFeatured": false
     },
     {
       "id": "SP046",
@@ -590,7 +860,13 @@
       "set": 5,
       "artboard": 13,
       "position": 6,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP046.svg",
+      "viewBoxSize": {
+        "width": 186,
+        "height": 41
+      },
+      "introFeatured": false
     },
     {
       "id": "SP047",
@@ -598,7 +874,13 @@
       "set": 5,
       "artboard": 13,
       "position": 7,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP047.svg",
+      "viewBoxSize": {
+        "width": 201,
+        "height": 46
+      },
+      "introFeatured": false
     },
     {
       "id": "SP048",
@@ -606,7 +888,13 @@
       "set": 5,
       "artboard": 13,
       "position": 8,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP048.svg",
+      "viewBoxSize": {
+        "width": 199,
+        "height": 43
+      },
+      "introFeatured": false
     },
     {
       "id": "SP049",
@@ -614,7 +902,13 @@
       "set": 5,
       "artboard": 13,
       "position": 9,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP049.svg",
+      "viewBoxSize": {
+        "width": 169,
+        "height": 65
+      },
+      "introFeatured": false
     },
     {
       "id": "SP050",
@@ -622,7 +916,13 @@
       "set": 5,
       "artboard": 13,
       "position": 10,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP050.svg",
+      "viewBoxSize": {
+        "width": 205,
+        "height": 50
+      },
+      "introFeatured": false
     },
     {
       "id": "SP051",
@@ -630,7 +930,13 @@
       "set": 6,
       "artboard": 14,
       "position": 1,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP051.svg",
+      "viewBoxSize": {
+        "width": 156,
+        "height": 42
+      },
+      "introFeatured": false
     },
     {
       "id": "SP052",
@@ -638,7 +944,13 @@
       "set": 6,
       "artboard": 14,
       "position": 2,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP052.svg",
+      "viewBoxSize": {
+        "width": 157,
+        "height": 32
+      },
+      "introFeatured": false
     },
     {
       "id": "SP053",
@@ -646,7 +958,13 @@
       "set": 6,
       "artboard": 14,
       "position": 3,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP053.svg",
+      "viewBoxSize": {
+        "width": 172,
+        "height": 43
+      },
+      "introFeatured": false
     },
     {
       "id": "SP054",
@@ -654,7 +972,13 @@
       "set": 6,
       "artboard": 14,
       "position": 4,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP054.svg",
+      "viewBoxSize": {
+        "width": 167,
+        "height": 36
+      },
+      "introFeatured": false
     },
     {
       "id": "SP055",
@@ -662,7 +986,13 @@
       "set": 6,
       "artboard": 14,
       "position": 5,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP055.svg",
+      "viewBoxSize": {
+        "width": 160,
+        "height": 42
+      },
+      "introFeatured": false
     },
     {
       "id": "SP056",
@@ -670,7 +1000,13 @@
       "set": 6,
       "artboard": 14,
       "position": 6,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP056.svg",
+      "viewBoxSize": {
+        "width": 169,
+        "height": 44
+      },
+      "introFeatured": false
     },
     {
       "id": "SP057",
@@ -678,7 +1014,13 @@
       "set": 6,
       "artboard": 14,
       "position": 7,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP057.svg",
+      "viewBoxSize": {
+        "width": 162,
+        "height": 26
+      },
+      "introFeatured": false
     },
     {
       "id": "SP058",
@@ -686,7 +1028,13 @@
       "set": 6,
       "artboard": 14,
       "position": 8,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP058.svg",
+      "viewBoxSize": {
+        "width": 166,
+        "height": 43
+      },
+      "introFeatured": false
     },
     {
       "id": "SP059",
@@ -694,7 +1042,13 @@
       "set": 6,
       "artboard": 14,
       "position": 9,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP059.svg",
+      "viewBoxSize": {
+        "width": 165,
+        "height": 29
+      },
+      "introFeatured": false
     },
     {
       "id": "SP060",
@@ -702,7 +1056,13 @@
       "set": 6,
       "artboard": 14,
       "position": 10,
-      "fictional": true
+      "fictional": true,
+      "assetPath": "public/assets/brand/sponsors/SP060.svg",
+      "viewBoxSize": {
+        "width": 169,
+        "height": 39
+      },
+      "introFeatured": false
     }
   ],
   "sponsorSets": [
@@ -742,5 +1102,41 @@
       "count": 10,
       "assetPath": "public/assets/brand/sponsors/set-06.svg"
     }
-  ]
+  ],
+  "sponsorIntro": {
+    "layout": "individual-grid",
+    "featuredCount": 30,
+    "ids": [
+      "SP001",
+      "SP002",
+      "SP003",
+      "SP004",
+      "SP005",
+      "SP006",
+      "SP007",
+      "SP008",
+      "SP009",
+      "SP010",
+      "SP011",
+      "SP012",
+      "SP013",
+      "SP014",
+      "SP015",
+      "SP016",
+      "SP017",
+      "SP018",
+      "SP019",
+      "SP020",
+      "SP021",
+      "SP022",
+      "SP023",
+      "SP024",
+      "SP025",
+      "SP026",
+      "SP027",
+      "SP028",
+      "SP029",
+      "SP030"
+    ]
+  }
 }

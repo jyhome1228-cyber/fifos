@@ -620,3 +620,63 @@
 @media(max-width:760px){.game .onboarding-header{position:relative;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px 14px 10px}.onboarding-header h1{font-size:20px}.onboarding-steps{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:5px}.onboarding-header .onboarding-exit{grid-column:2;grid-row:1}.onboarding-steps li{font-size:11px;gap:4px}.onboarding-body{padding:14px}.onboarding-actions{padding:9px 14px;gap:8px}.onboarding-actions .button{min-width:64px;min-height:43px;font-size:12px;padding:8px 12px}.onboarding-actions .primary{min-width:94px}.onboarding-selection strong{font-size:12px}.onboarding-selection span{display:none}.select-coach-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.select-coach-name{padding:6px;min-height:43px}.select-coach-name strong{font-size:11px}.select-coach-name span{font-size:10px}.select-club-layout{grid-template-columns:1fr;gap:14px}.select-club-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.select-club-card{min-height:96px;padding:7px 4px;gap:4px}.select-club-card.selected{padding:6px 3px}.select-club-tile-logo{height:40px}.select-club-crest{width:40px;height:40px}.select-club-card>strong{font-size:10px}.select-club-card>small{font-size:9px}.select-club-hero{min-height:180px}.select-club-detail-body{padding:11px}.game-onboarding .country-options,.game-onboarding .league-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.game-onboarding .league-choice{min-height:145px}.game-onboarding .league-choice .league-logo-stage{height:90px;padding:12px}.game-onboarding .league-choice-info{padding:9px}.game-onboarding .league-choice-info strong{font-size:13px}.game .title-screen{min-height:calc(100dvh - 100px)}}
 @media(max-width:420px){.select-coach-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.select-club-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.select-club-roster-head{flex-wrap:wrap}.select-roster-league{width:87px}.select-club-facts>div{padding:9px}.select-club-facts b{font-size:16px}.select-club-identity{gap:11px}.onboarding-steps li{font-size:10px}.onboarding-step-dot{width:11px;height:11px}}
 @media(prefers-reduced-motion:reduce){.title-content,.select-club-detail{animation:none}.select-coach-card,.select-club-card,.title-start,.title-continue,.league-choice{transition:none!important}}
+
+/* Game chrome and adaptive club identity: neutral shell, selected club colors. */
+.game{--utility-height:48px;min-height:100dvh;background:#f3f5f7}
+.game-utility-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(14px,2.4vw,36px);height:var(--utility-height);min-height:var(--utility-height);background:#fff;color:#18202a;border-bottom:1px solid #e4e6e9}
+.game-utility-actions{display:flex;gap:18px;align-items:center}
+.game-utility-actions button{border:0;background:transparent;padding:7px 0;font-size:12px;font-weight:750;white-space:nowrap;color:#18202a}
+.game-utility-actions button:hover{text-decoration:underline;text-underline-offset:3px}
+.game-utility-logo{display:block;width:clamp(125px,15vw,172px);height:auto;object-fit:contain;flex:none}
+.game-settings-dialog{position:fixed;inset:0;margin:auto;border:1px solid #dce1e6;padding:0;width:min(390px,calc(100vw - 28px));color:#18202a;background:#fff;box-shadow:0 10px 40px #0003}
+.game-settings-dialog::backdrop{background:#0007}
+.game-settings-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #e1e5e9}
+.game-settings-head h2{font-size:17px;margin:0}.game-settings-head button{font-size:12px;background:white;border:0}
+.game-settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 18px;font-size:14px}.game-settings-row input{width:18px;height:18px;accent-color:#18202a}
+.game #game-app{--theme-brand:#172a45;--theme-ui:#172a45;--theme-soft:color-mix(in srgb,var(--theme-brand) 7%,white);--theme-line:color-mix(in srgb,var(--theme-brand) 24%,#e1e5e9);min-width:0;min-height:calc(100dvh - var(--utility-height))}
+.game .title-screen,.game .game-onboarding,.game .career-shell,.game #game-app>.launch{min-height:calc(100dvh - var(--utility-height))}
+.game .onboarding-header{top:var(--utility-height);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.game .onboarding-header h1{min-width:0;white-space:normal}
+.game .onboarding-steps{grid-column:2}
+.game .career-nav{top:var(--utility-height)}
+.game .career-clubbar .coach-dashboard-avatar{margin-left:auto}
+.game .game-onboarding .league-choice{min-width:0;box-sizing:border-box;padding:0}
+.game .game-onboarding .league-choice .league-logo-stage{display:grid;place-items:center;width:100%;min-width:0;max-width:100%;padding:18px;overflow:hidden}
+.game .game-onboarding .league-logo-stage .league-card-logo{display:block;width:100%;max-width:215px;height:100%;max-height:100%;min-width:0;object-fit:contain;object-position:center;transform:none!important}
+.game .select-roster-league{max-width:108px;object-fit:contain}
+.game .select-club-detail-body .identity-portrait,.game .branded-dashboard .home-identity-stars .identity-portrait{height:auto;max-height:none;min-height:0}
+.game #game-app[data-club-theme="true"]{--navy:var(--theme-ui);--blue:var(--theme-ui);--line:#dfe3e7;--wash:var(--theme-soft)}
+#game-app[data-club-theme="true"] .game-onboarding{--selector-line:var(--theme-line);--selector-bg:#f3f5f7}
+#game-app[data-club-theme="true"] .onboarding-steps li.current,#game-app[data-club-theme="true"] .onboarding-steps li.complete,#game-app[data-club-theme="true"] .onboarding-selection strong{color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .onboarding-step-dot{border-color:var(--theme-line)}
+#game-app[data-club-theme="true"] .onboarding-steps li.current .onboarding-step-dot,#game-app[data-club-theme="true"] .onboarding-steps li.complete .onboarding-step-dot{background:var(--theme-ui);border-color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .career-clubbar{border-top:0;border-bottom:1px solid var(--theme-line)}
+#game-app[data-club-theme="true"] .career-clubbar h1{color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .career-nav{background:var(--theme-ui);border-bottom:0}
+#game-app[data-club-theme="true"] .career-nav button{color:#fff;border-right:1px solid #ffffff26}
+#game-app[data-club-theme="true"] .career-nav button.active{background:#fff;color:var(--theme-ui);box-shadow:inset 0 -4px var(--theme-brand)}
+#game-app[data-club-theme="true"] .career-nav button:not(:disabled):not(.active):hover{background:color-mix(in srgb,var(--theme-ui) 80%,white)}
+#game-app[data-club-theme="true"] .career-subnav button.active{color:var(--theme-ui);border-color:var(--theme-brand)}
+#game-app[data-club-theme="true"] .button.primary:not(:disabled),#game-app[data-club-theme="true"] .tac-selected-actions .primary:not(:disabled),#game-app[data-club-theme="true"] .broadcast-management-tabs button.active,#game-app[data-club-theme="true"] .broadcast-quick-tactic button.active,#game-app[data-club-theme="true"] .live-speeds button.active{background:var(--theme-ui);border-color:var(--theme-ui);color:#fff}
+#game-app[data-club-theme="true"] .button.primary:not(:disabled):hover{filter:brightness(.88)}
+#game-app[data-club-theme="true"] .button.secondary:not(:disabled):hover{color:var(--theme-ui);border-color:var(--theme-ui);background:var(--theme-soft)}
+#game-app[data-club-theme="true"] :is(button,a,input,select):focus-visible{outline-color:var(--theme-ui)}
+#game-app[data-club-theme="true"] :is(.home-card,.dash-card,.home-metrics,.squad-header,.tac-header,.select-club-detail){border-color:var(--theme-line)}
+#game-app[data-club-theme="true"] :is(.home-card h2,.dash-card h2,.select-club-facts b,.home-metric strong,.home-status,.home-section-link,.result-link,.career-content .home-card a){color:var(--theme-ui)}
+#game-app[data-club-theme="true"] :is(.identity-player>b,.squad-card-ovr,.select-club-detail-body .identity-player>b){background:var(--theme-ui);color:#fff}
+#game-app[data-club-theme="true"] .select-club-card.selected .select-check{background:var(--theme-ui)}
+#game-app[data-club-theme="true"] .select-club-hero-shade{background:linear-gradient(90deg,color-mix(in srgb,var(--theme-ui) 82%,#111) 0%,color-mix(in srgb,var(--theme-ui) 65%,transparent) 48%,#0005 100%),linear-gradient(0deg,#0007,transparent 55%)}
+#game-app[data-club-theme="true"] .club-hero{background-image:linear-gradient(135deg,var(--theme-ui),color-mix(in srgb,var(--theme-ui) 60%,#121212));border-top-color:var(--theme-brand)}
+#game-app[data-club-theme="true"] .home-identity-stars .identity-player-info{background:var(--theme-ui);border-top-color:var(--theme-brand)}
+#game-app[data-club-theme="true"] :is(.my-club,.squad-filters button.active,.tac-roster-filters button.active,.tac-formation.active,.tac-roster-player.selected){background:var(--theme-soft);color:var(--theme-ui)}
+#game-app[data-club-theme="true"] :is(.appointment-hero,.squad-detail-hero,.result-mom){background-image:linear-gradient(125deg,var(--theme-ui),color-mix(in srgb,var(--theme-ui) 65%,#111))}
+#game-app[data-club-theme="true"] .replay-head{background:var(--theme-ui)}
+@media(max-width:760px){.game{--utility-height:44px}.game-utility-actions{gap:15px}.game .onboarding-header{grid-template-columns:minmax(0,1fr);top:auto}.game .onboarding-steps{grid-column:1/-1}.game .game-onboarding .league-choice .league-logo-stage{padding:10px;height:96px}.game .career-nav{top:var(--utility-height)}}
+html[data-forza-reduce-motion="true"] #forza-intro,html[data-forza-reduce-motion="true"] #forza-intro .forza-intro-mark,html[data-forza-reduce-motion="true"] #forza-intro .forza-intro-partners{transition:none}
+html[data-forza-reduce-motion="true"] #forza-intro.forza-play .forza-intro-mark img{animation:none;opacity:1}
+html[data-forza-reduce-motion="true"] #forza-intro::before,html[data-forza-reduce-motion="true"] #forza-intro::after{display:none}
+html[data-forza-reduce-motion="true"] .game :is(.title-content,.select-club-detail,.club-hero-content,.club-hero-watermark,.appointment-hero-main,.home-fitness-bar i){animation:none!important}
+html[data-forza-reduce-motion="true"] .game :is(.select-coach-card,.select-club-card,.title-start,.title-continue,.league-choice,.identity-portrait){transition:none!important;transform:none!important}
+
+@media(max-width:760px){.game .title-screen{min-height:calc(100dvh - var(--utility-height))!important;align-items:center!important;padding:26px 18px!important}.game .title-screen .title-content{padding-top:0}.game .game-onboarding .league-choice .league-logo-stage{grid-template-rows:minmax(0,1fr)}}
+.game .game-onboarding .league-choice .league-logo-stage{grid-template-rows:minmax(0,1fr)}
