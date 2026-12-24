@@ -5,7 +5,7 @@
     "nameKo": "크라운 리그 원",
     "country": "England",
     "fictional": true,
-    "teamCount": 24,
+    "teamCount": 18,
     "playersPerTeam": 27,
     "ratingScale": {
       "min": 1,
@@ -141,11 +141,11 @@
       "max": 100,
       "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
     },
-    "plannedPlayerCount": 648,
-    "plannedPortraitSheets": 72,
+    "plannedPlayerCount": 486,
+    "plannedPortraitSheets": 54,
     "competitionPlan": {
-      "rounds": 46,
-      "fixturesPerSeason": 552,
+      "rounds": 34,
+      "fixturesPerSeason": 306,
       "homeAway": true,
       "promotion": {
         "automaticPlaces": 2,
@@ -164,13 +164,13 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 3,
-      "playersRegistered": 81,
-      "portraitSheets": 9
+      "clubsWithPlayers": 4,
+      "playersRegistered": 108,
+      "portraitSheets": 12
     },
     "crestProgress": {
-      "clubsWithCrests": 3,
-      "plannedClubs": 24
+      "clubsWithCrests": 4,
+      "plannedClubs": 18
     }
   },
   "teams": [
@@ -3781,19 +3781,1091 @@
         "primaryColor": "#B57924",
         "secondaryColor": "#252525",
         "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "status": "PORTRAITS_COMPLETE",
+        "outfieldDesign": "Amber ochre body with two narrow black vertical stripes, black crewneck and cuffs",
+        "goalkeeperDesign": "Teal body, black crewneck"
       },
       "crestPlan": {
         "motifKo": "철도 바퀴와 호박색 띠",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "ENG3-D-01",
+          "name": "Matthew Henshall",
+          "nameKo": "매튜 헨셜",
+          "nationality": "England",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 30,
+          "shirtNumber": 1,
+          "overall": 64,
+          "stats": {
+            "diving": 62,
+            "handling": 66,
+            "kicking": 60,
+            "reflexes": 65,
+            "positioning": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-02",
+          "name": "Kweku Antwi Boakye",
+          "nameKo": "퀘쿠 안트위 보아키에",
+          "nationality": "Ghana",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 27,
+          "shirtNumber": 4,
+          "overall": 65,
+          "stats": {
+            "pace": 59,
+            "shooting": 42,
+            "passing": 57,
+            "dribbling": 52,
+            "defending": 68,
+            "physical": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-03",
+          "name": "Gareth Abernethy",
+          "nameKo": "개러스 애버네시",
+          "nationality": "Wales",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 25,
+          "shirtNumber": 5,
+          "overall": 64,
+          "stats": {
+            "pace": 61,
+            "shooting": 41,
+            "passing": 56,
+            "dribbling": 54,
+            "defending": 67,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-04",
+          "name": "Mathis Lenoir",
+          "nameKo": "마티스 르누아르",
+          "nationality": "France",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 22,
+          "shirtNumber": 3,
+          "overall": 63,
+          "stats": {
+            "pace": 67,
+            "shooting": 45,
+            "passing": 62,
+            "dribbling": 61,
+            "defending": 65,
+            "physical": 63
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-05",
+          "name": "Lewis McCrimmon",
+          "nameKo": "루이스 맥크리먼",
+          "nationality": "Scotland",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 28,
+          "shirtNumber": 6,
+          "overall": 65,
+          "stats": {
+            "pace": 58,
+            "shooting": 50,
+            "passing": 66,
+            "dribbling": 59,
+            "defending": 67,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-06",
+          "name": "Pablo Ferrándiz",
+          "nameKo": "파블로 페란디스",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 24,
+          "shirtNumber": 8,
+          "overall": 66,
+          "stats": {
+            "pace": 68,
+            "shooting": 60,
+            "passing": 69,
+            "dribbling": 70,
+            "defending": 59,
+            "physical": 64
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-07",
+          "name": "Uchechukwu Okorie",
+          "nameKo": "우체추쿠 오코리에",
+          "nationality": "Nigeria",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 21,
+          "shirtNumber": 7,
+          "overall": 64,
+          "stats": {
+            "pace": 69,
+            "shooting": 62,
+            "passing": 61,
+            "dribbling": 66,
+            "defending": 36,
+            "physical": 54
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-08",
+          "name": "Sean Molloy",
+          "nameKo": "숀 몰로이",
+          "nationality": "Ireland",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 26,
+          "shirtNumber": 9,
+          "overall": 67,
+          "stats": {
+            "pace": 70,
+            "shooting": 70,
+            "passing": 52,
+            "dribbling": 67,
+            "defending": 33,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-09",
+          "name": "Lucas Nascimento Veiga",
+          "nameKo": "루카스 나시멘투 베이가",
+          "nationality": "Brazil",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM",
+            "RW"
+          ],
+          "age": 23,
+          "shirtNumber": 11,
+          "overall": 64,
+          "stats": {
+            "pace": 72,
+            "shooting": 59,
+            "passing": 58,
+            "dribbling": 69,
+            "defending": 33,
+            "physical": 51
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "54993cdc23bc"
+          }
+        },
+        {
+          "id": "ENG3-D-10",
+          "name": "Sven van Rijswijk",
+          "nameKo": "스벤 판 레이스베이크",
+          "nationality": "Netherlands",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 24,
+          "shirtNumber": 13,
+          "overall": 59,
+          "stats": {
+            "diving": 57,
+            "handling": 61,
+            "kicking": 55,
+            "reflexes": 60,
+            "positioning": 60
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-11",
+          "name": "Boubacar Niane Samb",
+          "nameKo": "부바카르 니안 삼브",
+          "nationality": "Senegal",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 15,
+          "overall": 61,
+          "stats": {
+            "pace": 55,
+            "shooting": 38,
+            "passing": 53,
+            "dribbling": 48,
+            "defending": 64,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-12",
+          "name": "Oliver Tansley",
+          "nameKo": "올리버 탠즐리",
+          "nationality": "England",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 23,
+          "shirtNumber": 2,
+          "overall": 64,
+          "stats": {
+            "pace": 72,
+            "shooting": 44,
+            "passing": 61,
+            "dribbling": 66,
+            "defending": 64,
+            "physical": 62
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-13",
+          "name": "Walid Ben Messaoud",
+          "nameKo": "왈리드 벤 메사우드",
+          "nationality": "Algeria",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 21,
+          "shirtNumber": 16,
+          "overall": 59,
+          "stats": {
+            "pace": 63,
+            "shooting": 41,
+            "passing": 58,
+            "dribbling": 57,
+            "defending": 61,
+            "physical": 59
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-14",
+          "name": "Niklas Hagedorn",
+          "nameKo": "니클라스 하게도른",
+          "nationality": "Germany",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 25,
+          "shirtNumber": 10,
+          "overall": 65,
+          "stats": {
+            "pace": 65,
+            "shooting": 60,
+            "passing": 69,
+            "dribbling": 67,
+            "defending": 59,
+            "physical": 64
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-15",
+          "name": "Stefan Vasić",
+          "nameKo": "스테판 바시치",
+          "nationality": "Serbia",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 22,
+          "shirtNumber": 17,
+          "overall": 61,
+          "stats": {
+            "pace": 64,
+            "shooting": 58,
+            "passing": 61,
+            "dribbling": 66,
+            "defending": 30,
+            "physical": 47
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-16",
+          "name": "Tyrese Brampton",
+          "nameKo": "타이리스 브램프턴",
+          "nationality": "Jamaica",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RM",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 20,
+          "shirtNumber": 19,
+          "overall": 60,
+          "stats": {
+            "pace": 64,
+            "shooting": 58,
+            "passing": 62,
+            "dribbling": 61,
+            "defending": 38,
+            "physical": 54
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-17",
+          "name": "Nuno Correia Ramos",
+          "nameKo": "누누 코헤이아 라무스",
+          "nationality": "Portugal",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 24,
+          "shirtNumber": 18,
+          "overall": 62,
+          "stats": {
+            "pace": 65,
+            "shooting": 65,
+            "passing": 47,
+            "dribbling": 62,
+            "defending": 28,
+            "physical": 63
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-18",
+          "name": "Mikkel Østerlund",
+          "nameKo": "미켈 외스테르룬",
+          "nationality": "Denmark",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "LM",
+            "RW"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 61,
+          "stats": {
+            "pace": 69,
+            "shooting": 56,
+            "passing": 55,
+            "dribbling": 66,
+            "defending": 30,
+            "physical": 48
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "d6e9348b9a69"
+          }
+        },
+        {
+          "id": "ENG3-D-19",
+          "name": "Fabian Ederer",
+          "nameKo": "파비안 에더러",
+          "nationality": "Austria",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 23,
+          "shirtNumber": 12,
+          "overall": 58,
+          "stats": {
+            "diving": 56,
+            "handling": 60,
+            "kicking": 54,
+            "reflexes": 59,
+            "positioning": 59
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        },
+        {
+          "id": "ENG3-D-20",
+          "name": "Didier Kouassi Yao",
+          "nameKo": "디디에 쿠아시 야오",
+          "nationality": "Ivory Coast",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 25,
+          "shirtNumber": 20,
+          "overall": 60,
+          "stats": {
+            "pace": 54,
+            "shooting": 37,
+            "passing": 52,
+            "dribbling": 47,
+            "defending": 63,
+            "physical": 66
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        },
+        {
+          "id": "ENG3-D-21",
+          "name": "Harley Crompton",
+          "nameKo": "할리 크롬프턴",
+          "nationality": "England",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 14,
+          "overall": 60,
+          "stats": {
+            "pace": 68,
+            "shooting": 40,
+            "passing": 57,
+            "dribbling": 62,
+            "defending": 60,
+            "physical": 58
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        },
+        {
+          "id": "ENG3-D-22",
+          "name": "Marwen Trabelsi",
+          "nameKo": "마르웬 트라벨시",
+          "nationality": "Tunisia",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "LM"
+          ],
+          "age": 23,
+          "shirtNumber": 22,
+          "overall": 60,
+          "stats": {
+            "pace": 64,
+            "shooting": 42,
+            "passing": 59,
+            "dribbling": 58,
+            "defending": 62,
+            "physical": 60
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        },
+        {
+          "id": "ENG3-D-23",
+          "name": "Eirik Hovland",
+          "nameKo": "에이리크 호블란",
+          "nationality": "Norway",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 61,
+          "stats": {
+            "pace": 54,
+            "shooting": 46,
+            "passing": 62,
+            "dribbling": 55,
+            "defending": 63,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        },
+        {
+          "id": "ENG3-D-24",
+          "name": "Alejandro Salazar Vega",
+          "nameKo": "알레한드로 살라사르 베가",
+          "nationality": "Peru",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 24,
+          "shirtNumber": 24,
+          "overall": 62,
+          "stats": {
+            "pace": 64,
+            "shooting": 56,
+            "passing": 65,
+            "dribbling": 66,
+            "defending": 55,
+            "physical": 60
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        },
+        {
+          "id": "ENG3-D-25",
+          "name": "Ruaridh McAlpine",
+          "nameKo": "루어리 맥알파인",
+          "nationality": "Scotland",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 21,
+          "shirtNumber": 25,
+          "overall": 62,
+          "stats": {
+            "pace": 62,
+            "shooting": 62,
+            "passing": 65,
+            "dribbling": 64,
+            "defending": 34,
+            "physical": 51
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        },
+        {
+          "id": "ENG3-D-26",
+          "name": "Jonathan Mbuyi Kanku",
+          "nameKo": "조나탕 음부이 칸쿠",
+          "nationality": "DR Congo",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 64,
+          "stats": {
+            "pace": 67,
+            "shooting": 67,
+            "passing": 49,
+            "dribbling": 64,
+            "defending": 30,
+            "physical": 65
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        },
+        {
+          "id": "ENG3-D-27",
+          "name": "Riccardo Ventresca",
+          "nameKo": "리카르도 벤트레스카",
+          "nationality": "Italy",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 23,
+          "shirtNumber": 27,
+          "overall": 63,
+          "stats": {
+            "pace": 71,
+            "shooting": 58,
+            "passing": 57,
+            "dribbling": 68,
+            "defending": 32,
+            "physical": 50
+          },
+          "portrait": {
+            "path": "public/assets/players/eng3/D-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "34579e7774ae"
+          }
+        }
+      ],
+      "startingXI": [
+        "ENG3-D-01",
+        "ENG3-D-04",
+        "ENG3-D-02",
+        "ENG3-D-03",
+        "ENG3-D-12",
+        "ENG3-D-05",
+        "ENG3-D-06",
+        "ENG3-D-14",
+        "ENG3-D-09",
+        "ENG3-D-08",
+        "ENG3-D-07"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "MID_TABLE",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ENG3-RIV-CD",
@@ -3804,6 +4876,51 @@
           "rivalryId": "ENG3-RIV-D-ENG2-X",
           "opponentTeamId": "ENG2-X",
           "priority": "SECONDARY"
+        }
+      ],
+      "strength": {
+        "rating": 63.8,
+        "startingXI": 64.6,
+        "bench": 60.8,
+        "attack": 65,
+        "midfield": 65.3,
+        "defence": 64,
+        "goalkeeper": 64,
+        "tier": "MID_TABLE",
+        "rankStatus": "PROVISIONAL"
+      },
+      "crest": {
+        "shape": "DIAMOND",
+        "motif": "Railway wheel and amber stripe",
+        "motifKo": "철도 바퀴와 호박색 띠",
+        "primaryColor": "#B57924",
+        "primaryPath": "public/assets/crests/ENG3-D.svg",
+        "reversePath": "public/assets/crests/ENG3-D-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/eng3/D-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 319264,
+          "sha256": "54993cdc23bc03f8482014a8ce45e15e65cbb2a2842a3f1604e53963d46e03e0"
+        },
+        {
+          "path": "public/assets/players/eng3/D-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 367474,
+          "sha256": "d6e9348b9a692a084c98551da2863cda58cfca339ca4558bbf9d91e9d85dc2e4"
+        },
+        {
+          "path": "public/assets/players/eng3/D-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 352582,
+          "sha256": "34579e7774aedb76cbe29eaa7eda92ed559761a89008fe7e8c10cd08f85c49f4"
         }
       ]
     },
@@ -4015,8 +5132,8 @@
       "assetStatus": "PLANNED",
       "rivalries": [
         {
-          "rivalryId": "ENG3-RIV-GT",
-          "opponentTeamId": "ENG3-T",
+          "rivalryId": "ENG3-RIV-GN",
+          "opponentTeamId": "ENG3-N",
           "priority": "PRIMARY"
         }
       ]
@@ -4438,8 +5555,8 @@
       "assetStatus": "PLANNED",
       "rivalries": [
         {
-          "rivalryId": "ENG3-RIV-MX",
-          "opponentTeamId": "ENG3-X",
+          "rivalryId": "ENG3-RIV-MR",
+          "opponentTeamId": "ENG3-R",
           "priority": "PRIMARY"
         },
         {
@@ -4511,8 +5628,8 @@
       "assetStatus": "PLANNED",
       "rivalries": [
         {
-          "rivalryId": "ENG3-RIV-NW",
-          "opponentTeamId": "ENG3-W",
+          "rivalryId": "ENG3-RIV-GN",
+          "opponentTeamId": "ENG3-G",
           "priority": "PRIMARY"
         }
       ]
@@ -4793,435 +5910,7 @@
       "assetStatus": "PLANNED",
       "rivalries": [
         {
-          "rivalryId": "ENG3-RIV-RS",
-          "opponentTeamId": "ENG3-S",
-          "priority": "PRIMARY"
-        }
-      ]
-    },
-    {
-      "id": "ENG3-S",
-      "code": "S",
-      "name": "Silvermere Athletic",
-      "nameKo": "실버미어 애슬레틱",
-      "shortName": "SIL",
-      "city": "Crewe",
-      "country": "England",
-      "primaryColor": "#8C969F",
-      "secondaryColor": "#262C36",
-      "foundedYear": 1905,
-      "history": {
-        "summary": "철도 교차역 정비 인력의 팀으로 창단했다. 선수 육성 후 상위 리그 구단으로 보내는 전통을 발전시켰다.",
-        "timeline": [
-          {
-            "year": 1905,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1922,
-            "event": "실버 정션 아레나 개장"
-          },
-          {
-            "year": 1969,
-            "event": "지역 리그 우승"
-          },
-          {
-            "year": 2007,
-            "event": "아카데미 기숙사 개관"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ENG3-S-STADIUM",
-        "name": "Silver Junction Arena",
-        "nameKo": "실버 정션 아레나",
-        "city": "Crewe",
-        "openedYear": 1922,
-        "capacity": 11900,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#8C969F",
-        "secondaryColor": "#262C36",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "철도 분기점과 은색 별",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ENG3-RIV-RS",
-          "opponentTeamId": "ENG3-R",
-          "priority": "PRIMARY"
-        }
-      ]
-    },
-    {
-      "id": "ENG3-T",
-      "code": "T",
-      "name": "Thornwick Town",
-      "nameKo": "손윅 타운",
-      "shortName": "THO",
-      "city": "Hartlepool",
-      "country": "England",
-      "primaryColor": "#2B7650",
-      "secondaryColor": "#FFFFFF",
-      "foundedYear": 1892,
-      "history": {
-        "summary": "조선 및 선박 수리업에 종사하는 노동자들이 만든 팀이다. 해안 지역의 단결력과 강인한 수비를 특징으로 삼는다.",
-        "timeline": [
-          {
-            "year": 1892,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1906,
-            "event": "손 하버 개장"
-          },
-          {
-            "year": 1956,
-            "event": "북동부 지역 컵 우승"
-          },
-          {
-            "year": 2015,
-            "event": "항구 커뮤니티 센터 개관"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ENG3-T-STADIUM",
-        "name": "Thorn Harbour",
-        "nameKo": "손 하버",
-        "city": "Hartlepool",
-        "openedYear": 1906,
-        "capacity": 13700,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#2B7650",
-        "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "가시나무와 닻",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ENG3-RIV-GT",
-          "opponentTeamId": "ENG3-G",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ENG3-RIV-T-ENG2-A",
-          "opponentTeamId": "ENG2-A",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ENG3-U",
-      "code": "U",
-      "name": "Underwood FC",
-      "nameKo": "언더우드 FC",
-      "shortName": "UND",
-      "city": "Walsall",
-      "country": "England",
-      "primaryColor": "#932F39",
-      "secondaryColor": "#EFE0C9",
-      "foundedYear": 1910,
-      "history": {
-        "summary": "가죽 공예 작업장 장인들의 축구 모임에서 시작했다. 근교 지역의 소규모 구단과 연계한 선수 육성에 힘쓴다.",
-        "timeline": [
-          {
-            "year": 1910,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1929,
-            "event": "레더웍스 필드 개장"
-          },
-          {
-            "year": 1989,
-            "event": "전국 컵대회 본선 진출"
-          },
-          {
-            "year": 2019,
-            "event": "지역 유소년 연맹 가입"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ENG3-U-STADIUM",
-        "name": "Leatherworks Field",
-        "nameKo": "레더웍스 필드",
-        "city": "Walsall",
-        "openedYear": 1929,
-        "capacity": 10800,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#932F39",
-        "secondaryColor": "#EFE0C9",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "가죽 공예 도구와 참나무",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ENG3-RIV-UV",
-          "opponentTeamId": "ENG3-V",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ENG3-RIV-U-ENG2-K",
-          "opponentTeamId": "ENG2-K",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ENG3-V",
-      "code": "V",
-      "name": "Valleyford City",
-      "nameKo": "밸리포드 시티",
-      "shortName": "VAL",
-      "city": "Rotherham",
-      "country": "England",
-      "primaryColor": "#B8392E",
-      "secondaryColor": "#FFFFFF",
-      "foundedYear": 1890,
-      "history": {
-        "summary": "강을 따라 발달한 제강소 직원들이 창단했다. 강한 홈 응원과 빠른 공격 전환을 기반으로 성장했다.",
-        "timeline": [
-          {
-            "year": 1890,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1905,
-            "event": "스틸워터 스타디움 개장"
-          },
-          {
-            "year": 1960,
-            "event": "하부 리그 우승"
-          },
-          {
-            "year": 2012,
-            "event": "홈 경기장 안전 및 편의시설 개편"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ENG3-V-STADIUM",
-        "name": "Steelwater Stadium",
-        "nameKo": "스틸워터 스타디움",
-        "city": "Rotherham",
-        "openedYear": 1905,
-        "capacity": 18400,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#B8392E",
-        "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "강과 제강 불꽃",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ENG3-RIV-UV",
-          "opponentTeamId": "ENG3-U",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ENG3-RIV-V-ENG1-I",
-          "opponentTeamId": "ENG1-I",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ENG3-W",
-      "code": "W",
-      "name": "Westhaven Albion",
-      "nameKo": "웨스트헤이븐 앨비언",
-      "shortName": "WES",
-      "city": "Birkenhead",
-      "country": "England",
-      "primaryColor": "#F4F4F4",
-      "secondaryColor": "#244C70",
-      "foundedYear": 1897,
-      "history": {
-        "summary": "머지강 서안의 나루터 노동자와 조선공이 창단했다. 강 건너 라이벌과의 만남은 지역 축제처럼 자리 잡았다.",
-        "timeline": [
-          {
-            "year": 1897,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1913,
-            "event": "웨스트 페리 파크 개장"
-          },
-          {
-            "year": 1977,
-            "event": "지역 항만 컵 우승"
-          },
-          {
-            "year": 2017,
-            "event": "페리 연계 팬 교통 사업 시작"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ENG3-W-STADIUM",
-        "name": "West Ferry Park",
-        "nameKo": "웨스트 페리 파크",
-        "city": "Birkenhead",
-        "openedYear": 1913,
-        "capacity": 15600,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#F4F4F4",
-        "secondaryColor": "#244C70",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "나룻배와 서쪽 별",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ENG3-RIV-NW",
-          "opponentTeamId": "ENG3-N",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ENG3-RIV-W-ENG1-B",
-          "opponentTeamId": "ENG1-B",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ENG3-X",
-      "code": "X",
-      "name": "Exonbridge Rovers",
-      "nameKo": "엑손브리지 로버스",
-      "shortName": "EXO",
-      "city": "Cheltenham",
-      "country": "England",
-      "primaryColor": "#CDA32C",
-      "secondaryColor": "#293749",
-      "foundedYear": 1909,
-      "history": {
-        "summary": "온천 관광업과 지역 학교의 축구팀이 합쳐져 출발했다. 기술과 움직임 중심의 축구를 구단 교육 철학으로 삼는다.",
-        "timeline": [
-          {
-            "year": 1909,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1931,
-            "event": "골든 브리지 그라운드 개장"
-          },
-          {
-            "year": 1987,
-            "event": "지역 컵 우승"
-          },
-          {
-            "year": 2022,
-            "event": "학교 연계 훈련 프로그램 확대"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ENG3-X-STADIUM",
-        "name": "Golden Bridge Ground",
-        "nameKo": "골든 브리지 그라운드",
-        "city": "Cheltenham",
-        "openedYear": 1931,
-        "capacity": 10500,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#CDA32C",
-        "secondaryColor": "#293749",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "다리와 황금빛 물결",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ENG3-RIV-MX",
+          "rivalryId": "ENG3-RIV-MR",
           "opponentTeamId": "ENG3-M",
           "priority": "PRIMARY"
         }
@@ -5305,21 +5994,6 @@
       "fictional": true
     },
     {
-      "id": "ENG3-RIV-GT",
-      "teamIds": [
-        "ENG3-G",
-        "ENG3-T"
-      ],
-      "name": "North Sea Ports Rivalry",
-      "nameKo": "북해 항만 라이벌",
-      "type": "SPORTING_RIVALRY",
-      "priority": "PRIMARY",
-      "sinceYear": 1956,
-      "intensity": 81,
-      "historyKo": "어업 및 조선 항구의 구단들이 북동부 컵 결승에서 만난 뒤 경쟁을 이어왔다.",
-      "fictional": true
-    },
-    {
       "id": "ENG3-RIV-HO",
       "teamIds": [
         "ENG3-H",
@@ -5335,36 +6009,6 @@
       "fictional": true
     },
     {
-      "id": "ENG3-RIV-MX",
-      "teamIds": [
-        "ENG3-M",
-        "ENG3-X"
-      ],
-      "name": "Western Counties Derby",
-      "nameKo": "서부 지역 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "PRIMARY",
-      "sinceYear": 1937,
-      "intensity": 83,
-      "historyKo": "스윈던과 첼트넘의 서부 지역 대회에서 출발한 경쟁이다.",
-      "fictional": true
-    },
-    {
-      "id": "ENG3-RIV-NW",
-      "teamIds": [
-        "ENG3-N",
-        "ENG3-W"
-      ],
-      "name": "Border & Ferry Cup Rivalry",
-      "nameKo": "국경·나루터 컵 라이벌",
-      "type": "SPORTING_RIVALRY",
-      "priority": "PRIMARY",
-      "sinceYear": 1987,
-      "intensity": 70,
-      "historyKo": "칼라일과 버컨헤드의 구단이 하부 리그 컵에서 연속으로 맞붙으며 원정 응원 라이벌 관계를 형성했다.",
-      "fictional": true
-    },
-    {
       "id": "ENG3-RIV-PQ",
       "teamIds": [
         "ENG3-P",
@@ -5377,36 +6021,6 @@
       "sinceYear": 1931,
       "intensity": 84,
       "historyKo": "위건과 스톡포트의 운송 및 채석 공동체 축구팀 사이의 경쟁이 이어졌다.",
-      "fictional": true
-    },
-    {
-      "id": "ENG3-RIV-RS",
-      "teamIds": [
-        "ENG3-R",
-        "ENG3-S"
-      ],
-      "name": "Marches Junction Derby",
-      "nameKo": "마치스 교차역 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "PRIMARY",
-      "sinceYear": 1926,
-      "intensity": 87,
-      "historyKo": "슈루즈베리와 크루를 잇는 교통망 주변의 지역 팬들이 정기 대결을 이어갔다.",
-      "fictional": true
-    },
-    {
-      "id": "ENG3-RIV-UV",
-      "teamIds": [
-        "ENG3-U",
-        "ENG3-V"
-      ],
-      "name": "Industrial Heritage Cup Rivalry",
-      "nameKo": "산업 유산 컵 라이벌",
-      "type": "SPORTING_RIVALRY",
-      "priority": "PRIMARY",
-      "sinceYear": 1967,
-      "intensity": 76,
-      "historyKo": "월솔 가죽 산업과 로더럼 제강 산업의 구단들이 산업 도시 초청 컵에서 맞붙으며 경쟁 관계를 형성했다.",
       "fictional": true
     },
     {
@@ -5530,21 +6144,6 @@
       "fictional": true
     },
     {
-      "id": "ENG3-RIV-U-ENG2-K",
-      "teamIds": [
-        "ENG3-U",
-        "ENG2-K"
-      ],
-      "name": "Walsall Leather Derby",
-      "nameKo": "월솔 가죽공예 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1942,
-      "intensity": 93,
-      "historyKo": "월솔 가죽공예 공동체와 기존 지역 구단이 지역 컵에서 경쟁한 역사가 있다.",
-      "fictional": true
-    },
-    {
       "id": "ENG3-RIV-J-ENG1-J",
       "teamIds": [
         "ENG3-J",
@@ -5557,36 +6156,6 @@
       "sinceYear": 1952,
       "intensity": 86,
       "historyKo": "맨스필드 광산 지역과 노팅엄 도시 구단의 지역 대결이다.",
-      "fictional": true
-    },
-    {
-      "id": "ENG3-RIV-V-ENG1-I",
-      "teamIds": [
-        "ENG3-V",
-        "ENG1-I"
-      ],
-      "name": "South Yorkshire Steel Derby",
-      "nameKo": "사우스요크셔 철강 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1918,
-      "intensity": 94,
-      "historyKo": "로더럼과 셰필드 제강소 공동체에서 출발한 오랜 라이벌이다.",
-      "fictional": true
-    },
-    {
-      "id": "ENG3-RIV-W-ENG1-B",
-      "teamIds": [
-        "ENG3-W",
-        "ENG1-B"
-      ],
-      "name": "Mersey Ferry Derby",
-      "nameKo": "머지강 페리 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1927,
-      "intensity": 96,
-      "historyKo": "머지강 양안의 조선 및 항만 공동체들의 뿌리 깊은 더비다.",
       "fictional": true
     },
     {
@@ -5605,18 +6174,33 @@
       "fictional": true
     },
     {
-      "id": "ENG3-RIV-T-ENG2-A",
+      "id": "ENG3-RIV-GN",
       "teamIds": [
-        "ENG3-T",
-        "ENG2-A"
+        "ENG3-G",
+        "ENG3-N"
       ],
-      "name": "North East Shipyard Derby",
-      "nameKo": "북동부 조선소 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1947,
-      "intensity": 87,
-      "historyKo": "하틀풀과 선덜랜드의 조선소 공동체가 지역 컵에서 경쟁했다.",
+      "name": "Northern Rail Cup Rivalry",
+      "nameKo": "북부 철도 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1953,
+      "intensity": 78,
+      "historyKo": "그림즈비와 칼라일의 철도 및 항만 공동체가 북부 지역 컵에서 경쟁했다.",
+      "fictional": true
+    },
+    {
+      "id": "ENG3-RIV-MR",
+      "teamIds": [
+        "ENG3-M",
+        "ENG3-R"
+      ],
+      "name": "Western County Cup Rivalry",
+      "nameKo": "서부 카운티 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1958,
+      "intensity": 78,
+      "historyKo": "스윈던과 슈루즈버리의 지역 컵 경기에서 발전한 가상 스포츠 라이벌이다.",
       "fictional": true
     }
   ]

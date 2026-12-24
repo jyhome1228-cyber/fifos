@@ -2,6 +2,12 @@
 
 Independent fictional football game database — not an ELEVOS fork.
 
+## Current England league structure
+
+- Division 1: 20 clubs; Division 2: 24 clubs; Divisions 3 and 4: 18 clubs each (A–R).
+- Divisions 3 and 4 use a 34-round home-and-away schedule (306 fixtures per division). Existing promotion and relegation rules are retained.
+- The lower divisions plan 486 players and 54 portrait sheets each, at 27 players per club. Unproduced S–X clubs in each lower division are excluded.
+
 ## England Division 1
 
 - 20 fictional clubs (A–T), based in English cities.
@@ -44,7 +50,7 @@ Original PNGs remain in the source asset collection; these WebP files are web-op
 
 - 24 fictional clubs, 432 players (18 each), 48 portrait sheets and 48 crest SVGs (primary/reverse).
 - `data/england-division-2.json` is the separate roster source of truth. Division 2 history and rivalry details remain draft where the JSON indicates draft status.
-- The league proposal contains 46 rounds, 552 fixtures, two automatic promotion spots and a four-club promotion playoff for one winner; relegation is pending Division 3.
+- The league proposal contains 46 rounds, 552 fixtures, two automatic promotion spots and a four-club promotion playoff for one winner; three clubs are relegated to Division 3.
 
 ## Club and league directory
 
