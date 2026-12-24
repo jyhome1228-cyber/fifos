@@ -167,8 +167,8 @@
     },
     "rosterProgress": {
       "clubsWithPlayers": 24,
-      "playersRegistered": 450,
-      "portraitSheets": 50
+      "playersRegistered": 459,
+      "portraitSheets": 51
     },
     "crestProgress": {
       "clubsWithCrests": 24,
@@ -3117,6 +3117,351 @@
             "physical": 53
           },
           "nameKo": "브레누 칸데이아스"
+        },
+        {
+          "id": "ENG2-C-19",
+          "name": "Darragh Mullaney",
+          "nameKo": "다라 멀레이니",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 63,
+          "stats": {
+            "diving": 63,
+            "handling": 61,
+            "kicking": 58,
+            "reflexes": 66,
+            "positioning": 63
+          },
+          "nationality": "Ireland"
+        },
+        {
+          "id": "ENG2-C-20",
+          "name": "Ikechukwu Ezenwa",
+          "nameKo": "이케추쿠 에젠와",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 63,
+          "stats": {
+            "pace": 59,
+            "shooting": 36,
+            "passing": 52,
+            "dribbling": 50,
+            "defending": 68,
+            "physical": 70
+          },
+          "nationality": "Nigeria"
+        },
+        {
+          "id": "ENG2-C-21",
+          "name": "Felix Wendelmann",
+          "nameKo": "펠릭스 벤델만",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "shirtNumber": 21,
+          "overall": 63,
+          "stats": {
+            "pace": 70,
+            "shooting": 46,
+            "passing": 61,
+            "dribbling": 63,
+            "defending": 63,
+            "physical": 61
+          },
+          "nationality": "Germany"
+        },
+        {
+          "id": "ENG2-C-22",
+          "name": "Rachid Benaïssa",
+          "nameKo": "라시드 베나이사",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 63,
+          "stats": {
+            "pace": 68,
+            "shooting": 45,
+            "passing": 61,
+            "dribbling": 62,
+            "defending": 64,
+            "physical": 60
+          },
+          "nationality": "Algeria"
+        },
+        {
+          "id": "ENG2-C-23",
+          "name": "Ivan Kordić",
+          "nameKo": "이반 코르디치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 64,
+          "stats": {
+            "pace": 57,
+            "shooting": 47,
+            "passing": 64,
+            "dribbling": 59,
+            "defending": 68,
+            "physical": 67
+          },
+          "nationality": "Croatia"
+        },
+        {
+          "id": "ENG2-C-24",
+          "name": "Jaden Calderwick",
+          "nameKo": "제이든 콜더윅",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 64,
+          "stats": {
+            "pace": 64,
+            "shooting": 59,
+            "passing": 67,
+            "dribbling": 66,
+            "defending": 59,
+            "physical": 62
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG2-C-25",
+          "name": "Benjamín Carrasco",
+          "nameKo": "벤하민 카라스코",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 66,
+          "stats": {
+            "pace": 68,
+            "shooting": 64,
+            "passing": 67,
+            "dribbling": 70,
+            "defending": 36,
+            "physical": 50
+          },
+          "nationality": "Chile"
+        },
+        {
+          "id": "ENG2-C-26",
+          "name": "Kwesi Antwi",
+          "nameKo": "퀘시 안트위",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 67,
+          "stats": {
+            "pace": 71,
+            "shooting": 70,
+            "passing": 51,
+            "dribbling": 66,
+            "defending": 32,
+            "physical": 68
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG2-C-27",
+          "name": "Yuto Kirishima",
+          "nameKo": "유토 키리시마",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/eng2/C-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 66,
+          "stats": {
+            "pace": 73,
+            "shooting": 64,
+            "passing": 61,
+            "dribbling": 69,
+            "defending": 35,
+            "physical": 54
+          },
+          "nationality": "Japan"
         }
       ],
       "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
@@ -3142,9 +3487,9 @@
       ],
       "formation": "4-3-3",
       "strength": {
-        "rating": 66.7,
+        "rating": 66.9,
         "startingXI": 67.8,
-        "bench": 62.3,
+        "bench": 63.4,
         "attack": 68.7,
         "midfield": 67.7,
         "defence": 67.3,
