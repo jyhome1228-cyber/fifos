@@ -1,0 +1,25 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const root=path.resolve(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null},querySelectorAll(){return []}};
+const storage=new Map(),localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+const ctx=vm.createContext({URL,console,localStorage,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){}});ctx.window=ctx;
+for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","player-packs","enhancement","roster","coaches","growth","mindset"]){if(fs.existsSync(path.join(root,"game",n+".js")))vm.runInContext(read("game/"+n+".js"),ctx);}
+vm.runInContext(read("player-cards.js"),ctx);
+const C=ctx.FIFOSCore,G=ctx.FIFOSGrowth,league=C.world([require(path.join(root,"data/england-division-1.json"))])[0],team=league.teams[0],p=team.players.find(p=>p.position==="CM")||team.players.find(p=>Number.isFinite(p.stats?.pace)),other=team.players.find(x=>x.id!==p.id);
+const career=C.createCareer("훈련 QA",league,team.id,"training-qa");
+let matches=0;for(const f of career.fixtures){if(f.home!==team.id&&f.away!==team.id)continue;if(matches++>=G.required(p.id,1))break;const side=f.home===team.id?"home":"away";f.homeGoals=1;f.awayGoals=0;f.report={ratings:{[side]:[[p.id,p.position,90]]}}}
+C.write(localStorage,career);assert.equal(G.info(career,p.id).points,1);
+vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__training={setup(c,l,id){state.page="dashboard";state.tab="training";state.career=c;leagues=[l];state.growthPlayer=id;render=()=>{};},html(){return growthPanel(state.career,byClub(state.career.clubId));},page(){const t=byClub(state.career.clubId);return plannedCareerPanel("training",state.career,t,lineup.defaultPlan(t));},click(d){return handleGrowthAction({dataset:d})},career(){return state.career}};',ctx);
+const ui=ctx.__training;ui.setup(career,league,p.id);
+const key=G.KEYS.find(k=>Number.isFinite(p.stats[k])&&p.stats[k]<G.CAP),before=p.stats[key],html=ui.html();
+assert.match(html,/포인트 보유/);assert.match(html,/다른 선수에게 양도 불가/);assert.match(html,/OVR은 그대로 유지/);assert.match(html,/data-growth-stat=/);
+assert.match(ui.page(),/선수 성장[\s\S]*선수단 컨디션 관리/);
+ui.click({growthFilter:"ready"});assert.equal((ui.html().match(/data-growth-player=/g)||[]).length,1);
+ui.click({growthStat:key,growthId:p.id});const saved=ui.career();assert.equal(G.info(saved,p.id).points,0);assert.equal(G.info(saved,other.id).points,0);
+assert.equal(G.apply(saved,p).stats[key],before+1);assert.equal(G.apply(saved,p).overall,p.overall);
+assert.equal(G.info(C.read(localStorage)[0],p.id).points,0);assert.match(ui.html(),/잔여 0 PT/);assert.match(ui.html(),/PT 부족/);
+ui.click({growthStat:key,growthId:p.id});assert.equal(G.apply(ui.career(),p).stats[key],before+1);assert.match(ui.html(),/사용 가능한 성장 포인트가 없습니다/);
+ui.click({growthFilter:"ready"});assert.match(ui.html(),/배분 가능한 포인트가 없습니다/);
+console.log("PASS: real career save, personal point spend, stat +1, unchanged OVR, empty filter, no overspend, training-condition order");
+if(process.env.TRAINING_QA_HTML){ui.setup(career,league,p.id);ui.click({growthFilter:"all"});fs.writeFileSync(process.env.TRAINING_QA_HTML,ui.page());}

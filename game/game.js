@@ -1029,30 +1029,54 @@ function handleUpgradeAction(b){const d=b.dataset;if(state.page!=="dashboard")re
 }
 function growthPanel(s,t){
  const G=window.FIFOSGrowth,log=G.ledger(s),rows=t.players.map(p=>({p,g:G.info(s,p.id,log)})).sort((a,b)=>b.g.points-a.g.points||b.g.level-a.g.level||b.p.overall-a.p.overall||a.p.id.localeCompare(b.p.id));
- const selected=rows.find(x=>x.p.id===state.growthPlayer)||rows[0],total=rows.reduce((n,x)=>n+x.g.points,0),ready=rows.filter(x=>x.g.points>0).length;
- if(!selected)return '<section class="dash-card"><h2>등록 선수가 없습니다.</h2></section>';
+ const available=rows.filter(x=>x.g.points>0),total=rows.reduce((n,x)=>n+x.g.points,0);
+ if(!rows.length)return '<section class="dash-card"><h2>등록 선수가 없습니다.</h2></section>';
+ const filter=state.growthFilter==="ready"?"ready":"all",visible=filter==="ready"?available:rows;
+ const selected=visible.find(x=>x.p.id===state.growthPlayer)||visible[0];
+ const header='<header class="growth-header"><div><h2>선수 성장</h2><p>출전 5~7경기마다 레벨 +1, 개인 성장 포인트 1 PT 획득</p></div><div class="growth-total"><div><span>배분 가능한 선수</span><strong>'+available.length+'<small>명</small></strong></div><div><span>선수단 미사용 포인트 합계</span><strong>'+total+'<small> PT</small></strong></div></div></header>';
+ const filters=[["all","전체 선수",rows.length],["ready","포인트 보유",available.length]].map(([key,label,count])=>'<button type="button" data-growth-filter="'+key+'" aria-pressed="'+(filter===key)+'" class="'+(filter===key?"active":"")+'">'+label+' <b>'+count+'</b></button>').join("");
+ const roster=visible.map(({p:q,g:r})=>'<button type="button" data-growth-player="'+esc(q.id)+'" class="growth-player '+(q.id===selected?.p.id?"active":"")+'" aria-pressed="'+(q.id===selected?.p.id)+'"><span class="growth-face">'+squadPortrait(q)+'</span><span class="growth-player-name"><strong>'+esc(q.nameKo||q.name)+'</strong><small>'+esc(q.position)+' · OVR '+q.overall+'</small></span><span class="growth-player-level"><b>LV '+r.level+'</b><small>'+r.played+' / '+r.need+' 경기</small><i class="growth-row-meter" aria-hidden="true"><i style="width:'+r.played/r.need*100+'%"></i></i></span><b class="growth-player-points '+(r.points?"available":"")+'">'+r.points+'<small> PT</small></b></button>').join("");
+ const left='<section class="dash-card growth-roster" aria-label="성장할 선수 선택"><div class="growth-panel-title"><h3>선수 선택</h3><span>'+visible.length+'명</span></div><div class="growth-filters" role="group" aria-label="선수 필터">'+filters+'</div><div class="growth-table-heading"><span>선수</span><span>레벨 / 출전</span><span>잔여 PT</span></div><div class="growth-roster-list">'+(roster||'<p class="growth-empty">배분 가능한 포인트가 없습니다. 경기에 출전하면 포인트를 얻을 수 있습니다.</p>')+'</div></section>';
+ if(!selected)return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail growth-empty">전체 선수에서 성장 진행 상황을 확인하세요.<button type="button" data-growth-filter="all" class="button secondary">전체 선수 보기</button></section></div></section>';
  const {p,g}=selected;state.growthPlayer=p.id;
- const roster=rows.map(({p:q,g:r})=>'<button type="button" data-growth-player="'+esc(q.id)+'" class="growth-player '+(q.id===p.id?"active":"")+'" aria-pressed="'+(q.id===p.id)+'"><span class="growth-face">'+squadPortrait(q)+'</span><span class="growth-player-name"><strong>'+esc(q.nameKo||q.name)+'</strong><small>'+esc(q.position)+' · '+r.played+'/'+r.need+' 경기</small></span><span class="growth-player-level">LV '+r.level+'</span><b class="growth-player-points '+(r.points?"available":"")+'">'+r.points+'</b></button>').join("");
- const stats=G.KEYS.filter(k=>Number.isFinite(p.stats?.[k])).map(k=>{const v=p.stats[k],plus=g.allocations[k]||0,can=g.points>0&&v<G.CAP;return '<div class="growth-stat"><span>'+esc(PLAYER_STATS[k]||k)+'</span><strong class="'+(v>=100?"elite":v>=90?"high":"")+'">'+v+'</strong><small>'+(plus?'+'+plus:'—')+'</small><button type="button" data-growth-stat="'+esc(k)+'" data-growth-id="'+esc(p.id)+'" aria-label="'+esc(PLAYER_STATS[k]||k)+' 1 올리기" '+(can?"":"disabled")+'>+1</button></div>';}).join("");
- return '<section class="growth-page"><header class="growth-header"><div><h2>선수 성장</h2><p>실제 출전 5~7경기당 레벨 +1 · 개인 성장 포인트 +1</p></div><div class="growth-total"><span>사용 가능 선수</span><strong>'+ready+'<small>명</small></strong><span>보유 포인트</span><strong>'+total+'<small> PT</small></strong></div></header><div class="growth-layout"><section class="dash-card growth-roster" aria-label="성장할 선수 선택"><div class="growth-table-heading"><span>선수 / 다음 레벨</span><span>레벨</span><span>PT</span></div><div class="growth-roster-list">'+roster+'</div></section><section class="dash-card growth-detail"><div class="growth-player-hero"><div class="growth-card">'+framedPlayer(p,t)+'</div><div class="growth-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+'</span><div class="growth-level"><b>LV '+g.level+'</b><span>'+g.appearances+'경기 출전</span></div><div class="growth-meter" role="progressbar" aria-label="다음 레벨까지 출전" aria-valuemin="0" aria-valuemax="'+g.need+'" aria-valuenow="'+g.played+'"><i style="width:'+g.played/g.need*100+'%"></i></div><small>다음 레벨까지 '+(g.need-g.played)+'경기</small><div class="growth-balance"><span>사용 가능 포인트</span><b>'+g.points+' PT</b></div></div></div><div class="growth-stat-heading"><span>능력치</span><span>현재</span><span>성장</span><span>배분</span></div>'+stats+'<p class="growth-note">선택한 능력치만 1 상승합니다. 사용하지 않은 포인트는 누적됩니다.</p><p class="growth-message" role="status">'+esc(state.growthMessage||"")+'</p></section></div></section>';
+ const stats=G.KEYS.filter(k=>Number.isFinite(p.stats?.[k])).map(k=>{
+  const v=p.stats[k],plus=g.allocations[k]||0,can=g.points>0&&v<G.CAP,label=PLAYER_STATS[k]||k;
+  return '<div class="growth-stat'+(state.growthLastStat===k&&state.growthMessage&&!state.growthError?" growth-applied":"")+'"><div class="growth-stat-label"><span>'+esc(label)+'</span>'+(plus?'<small>누적 성장 +'+plus+'</small>':'')+'<i class="growth-stat-meter" aria-hidden="true"><i style="width:'+Math.min(100,v/G.CAP*100)+'%"></i></i></div><div class="growth-stat-values"><strong class="'+(v>=100?"elite":v>=90?"high":"")+'">'+v+'</strong>'+(can?'<span aria-hidden="true">→</span><b>'+(v+1)+'</b>':'')+'</div><button type="button" data-growth-stat="'+esc(k)+'" data-growth-id="'+esc(p.id)+'" aria-label="'+esc(label)+' 1 PT 사용하여 '+Math.min(G.CAP,v+1)+'로 올리기" '+(can?"":"disabled")+'>'+(v>=G.CAP?"최대":g.points>0?"+1 적용":"PT 부족")+'</button></div>';
+ }).join("");
+ const message=state.growthMessage?'<p class="growth-message'+(state.growthError?" is-error":"")+'" role="status">'+esc(state.growthMessage)+'</p>':"";
+ return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail" aria-label="선택 선수 성장"><div class="growth-player-hero"><div class="growth-card">'+framedPlayer(p,t)+'</div><div class="growth-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+' · 시즌 '+g.appearances+'경기 출전</span><div class="growth-level"><b>LV '+g.level+'</b><span>다음 LV '+(g.level+1)+'</span></div><div class="growth-meter" role="progressbar" aria-label="다음 레벨까지 출전" aria-valuemin="0" aria-valuemax="'+g.need+'" aria-valuenow="'+g.played+'"><i style="width:'+g.played/g.need*100+'%"></i></div><div class="growth-progress-label"><small>'+g.played+' / '+g.need+'경기 출전</small><b>'+ (g.need-g.played)+'경기 더 출전하면 레벨업</b></div><div class="growth-balance"><div><span>이 선수의 배분 가능 포인트</span><small>누적 사용 '+g.spent+' PT · 다른 선수에게 양도 불가</small></div><b>'+g.points+' <small>PT</small></b></div></div></div><div class="growth-panel-title growth-allocate-title"><div><h3>능력치 배분</h3><p>1 PT 사용 시 선택한 능력치 +1 · 즉시 저장 · OVR은 그대로 유지</p></div><span>'+(g.points?"배분 가능":"포인트 없음")+'</span></div>'+message+'<div class="growth-stat-grid">'+stats+'</div><p class="growth-note">'+(g.points?"버튼을 누르면 해당 선수의 포인트가 즉시 차감됩니다.":"경기 출전으로 다음 포인트를 획득하세요.")+' 미사용 포인트는 누적됩니다.</p></section></div></section>';
 }
 function handleGrowthAction(b){
- if(!b.dataset.growthPlayer&&!b.dataset.growthStat&&!b.dataset.growthGo)return false;
+ const d=b.dataset;if(!d.growthPlayer&&!d.growthStat&&!d.growthGo&&!d.growthFilter)return false;
  if(state.page!=="dashboard"||!state.career)return true;
- const c=state.career,t=byClub(c.clubId),id=b.dataset.growthGo||b.dataset.growthPlayer||b.dataset.growthId;
+ const c=state.career,t=byClub(c.clubId),id=d.growthGo||d.growthPlayer||d.growthId;
+ const scroll=el.querySelector(".growth-roster-list")?.scrollTop||0;
+ if(d.growthFilter){
+  if(state.tab!=="training")return true;state.growthFilter=d.growthFilter==="ready"?"ready":"all";state.growthMessage="";state.growthLastStat="";render();
+  el.querySelector('[data-growth-filter="'+state.growthFilter+'"]')?.focus?.({preventScroll:true});return true;
+ }
  if(!t?.players.some(p=>p.id===id))return true;
- state.growthPlayer=id;state.growthMessage="";
- if(b.dataset.growthGo){document.querySelector("dialog.squad-dialog[open]")?.close?.();state.tab="training";render();return true;}
+ state.growthPlayer=id;state.growthMessage="";state.growthError=false;state.growthLastStat="";
+ if(d.growthGo){document.querySelector("dialog.squad-dialog[open]")?.close?.();state.growthFilter="all";state.tab="training";render();return true;}
  if(state.tab!=="training")return true;
- if(b.dataset.growthStat)try{const next=window.FIFOSGrowth.spend(c,rawClub(c.clubId),id,b.dataset.growthStat);core.update(localStorage,c,next);state.career=next;state.growthMessage=(PLAYER_STATS[b.dataset.growthStat]||b.dataset.growthStat)+" +1 적용 완료";readSaves();}catch(e){state.growthMessage=e.message||"포인트 배분 실패";}
- render();return true;
+ if(d.growthStat)try{
+  const G=window.FIFOSGrowth,next=G.spend(c,rawClub(c.clubId),id,d.growthStat);
+  core.update(localStorage,c,next);state.career=next;const points=G.info(next,id).points;
+  state.growthMessage=(PLAYER_STATS[d.growthStat]||d.growthStat)+" +1 적용 완료 · 잔여 "+points+" PT";state.growthLastStat=d.growthStat;
+  if(!points&&state.growthFilter==="ready")state.growthFilter="all";
+  readSaves();
+ }catch(e){state.growthMessage=e.message||"포인트 배분 실패";state.growthError=true;}
+ render();
+ const list=el.querySelector(".growth-roster-list");if(list)list.scrollTop=scroll;
+ const target=d.growthStat?Array.from(el.querySelectorAll("[data-growth-stat]")).find(x=>x.dataset.growthStat===d.growthStat&&!x.disabled):el.querySelector(".growth-player.active");
+ (target||el.querySelector(".growth-player.active"))?.focus?.({preventScroll:true});return true;
 }
 function plannedCareerPanel(tab,s,t,plan){
  const players=t.players,fit=players.length?Math.round(players.reduce((sum,p)=>sum+fitness.value(s.fitness,p.id),0)/players.length):0,low=players.filter(p=>fitness.value(s.fitness,p.id)<80).length,blocked=players.filter(p=>discipline.blocked(s.discipline,p.id)).length;
  const metric=(label,value)=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>';
  const status=metric("선수단 평균 체력",fit+" / 100")+metric("체력 80 미만",low+"명")+metric("출전 불가",blocked+"명");
- const cards='<section class="dash-card"><div class="competition-head"><h2>선수 컨디션</h2><button type="button" class="button secondary" data-tab="lineup">전술 관리</button></div><div class="table-scroll"><table class="menu-fitness"><thead><tr><th>선수</th><th>포지션</th><th>명단</th><th>체력</th><th>출전 상태</th></tr></thead><tbody>'+players.slice().sort((a,b)=>fitness.value(s.fitness,a.id)-fitness.value(s.fitness,b.id)).map(p=>'<tr><td><button type="button" class="menu-player-link" data-player="'+esc(p.id)+'">'+framedPlayer(p,t,true)+'<strong>'+esc(p.nameKo||p.name)+'</strong></button></td><td>'+esc(p.position)+'</td><td>'+squadStatus(p,plan)+'</td><td>'+conditionTag(s.fitness,p.id)+'</td><td>'+esc(discipline.blocked(s.discipline,p.id)?discipline.label(s.discipline,p.id):"출전 가능")+'</td></tr>').join("")+'</tbody></table></div><dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></section>';
- return unrestPanel(s,t)+growthPanel(s,t)+'<section class="menu-metrics" aria-label="현재 상태">'+status+'</section>'+cards;
+ const cards='<section class="dash-card"><div class="competition-head"><h2>선수 컨디션</h2><button type="button" class="button secondary" data-tab="lineup">전술 관리</button></div><div class="table-scroll training-condition-scroll"><table class="menu-fitness training-condition-table"><thead><tr><th>선수</th><th>포지션</th><th>명단</th><th>체력</th><th>출전 상태</th></tr></thead><tbody>'+players.slice().sort((a,b)=>fitness.value(s.fitness,a.id)-fitness.value(s.fitness,b.id)).map(p=>'<tr><td><button type="button" class="menu-player-link training-condition-player" data-player="'+esc(p.id)+'">'+squadPortrait(p)+'<strong>'+esc(p.nameKo||p.name)+'</strong></button></td><td>'+esc(p.position)+'</td><td>'+squadStatus(p,plan)+'</td><td>'+conditionTag(s.fitness,p.id)+'</td><td>'+esc(discipline.blocked(s.discipline,p.id)?discipline.label(s.discipline,p.id):"출전 가능")+'</td></tr>').join("")+'</tbody></table></div><dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></section>';
+ return growthPanel(s,t)+'<section class="training-condition" aria-label="선수단 컨디션"><div class="training-condition-head"><h2>선수단 컨디션 관리</h2><p>체력과 출전 상태를 확인하고 선발 명단을 조정하세요.</p></div><section class="menu-metrics" aria-label="현재 상태">'+status+'</section>'+unrestPanel(s,t)+cards+'</section>';
 }
 function clubPanel(s,t,l,plan,preview=false){
  const book=clubChronicle(t,s),own=t.id===s.clubId;

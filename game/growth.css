@@ -50,3 +50,92 @@
 #game-app .profile-growth span{font-size:12px}
 @media(max-width:800px){#game-app .growth-layout{grid-template-columns:1fr}#game-app .growth-roster-list{max-height:260px}#game-app .growth-header{padding:14px;align-items:flex-start}#game-app .growth-header h2{font-size:19px}}
 @media(max-width:480px){#game-app .growth-header{flex-direction:column;gap:8px}#game-app .growth-total{grid-template-columns:auto auto auto auto}#game-app .growth-player-hero{grid-template-columns:110px minmax(0,1fr);gap:10px}#game-app .growth-stat,#game-app .growth-stat-heading{grid-template-columns:minmax(0,1fr) 42px 34px 46px;gap:5px}}
+
+/* Training workbench — growth points are personal, never a shared currency. */
+#game-app .growth-page{--training-navy:#17344f;--training-ink:#172a40;--training-line:#dce4eb;--training-green:#176248;color:var(--training-ink)}
+#game-app .growth-header{background:linear-gradient(108deg,#102237,#1d435e);padding:20px 24px;border-bottom:3px solid #91c5e4}
+#game-app .growth-header h2{font-size:23px;font-weight:700;letter-spacing:-.03em}
+#game-app .growth-header p{font-size:13px;line-height:1.5}
+#game-app .growth-total{display:flex;align-items:stretch;gap:20px}
+#game-app .growth-total>div{display:flex;flex-direction:column;justify-content:center;gap:5px;padding-left:20px;border-left:1px solid #ffffff35}
+#game-app .growth-total span{font-size:12px;color:#dce9f3}
+#game-app .growth-total strong{font-size:25px;font-weight:700;line-height:1.1}
+#game-app .growth-total small{font-size:12px;color:#cfdfed}
+#game-app .growth-layout{grid-template-columns:minmax(300px,.85fr) minmax(0,1.65fr);gap:14px;align-items:start;margin-top:14px}
+#game-app .growth-roster,#game-app .growth-detail{padding:18px;border:1px solid var(--training-line);box-shadow:none}
+#game-app .growth-panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+#game-app .growth-panel-title h3{font-size:17px;font-weight:700;line-height:1.3;margin:0;letter-spacing:-.025em}
+#game-app .growth-panel-title>span{font-size:12px;color:#52677d;white-space:nowrap}
+#game-app .growth-filters{display:flex;gap:6px;margin-bottom:10px}
+#game-app .growth-filters button{flex:1;min-width:0;padding:10px 8px;background:#f1f5f8;border:1px solid #dce4eb;color:#354c61;text-align:center;font-size:13px;font-weight:600;border-radius:0;white-space:nowrap}
+#game-app .growth-filters button.active{background:var(--training-navy);color:white;border-color:var(--training-navy)}
+#game-app .growth-filters b{margin-left:3px;font-variant-numeric:tabular-nums}
+#game-app .growth-table-heading{grid-template-columns:minmax(0,1fr) 92px 65px;gap:8px;padding:9px 8px;background:#f3f6f9;font-size:11px;align-items:center}
+#game-app .growth-table-heading>span:last-child{text-align:center}
+#game-app .growth-roster-list{max-height:530px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#9db1c3 #eef2f5}
+#game-app .growth-player{grid-template-columns:40px minmax(0,1fr) 92px 60px;padding:9px 8px;min-height:62px;gap:8px}
+#game-app .growth-player:hover{background:#f1f6fa}
+#game-app .growth-player.active{background:#e6f0f8;box-shadow:inset 3px 0 var(--training-navy)}
+#game-app .growth-player-name strong{font-size:13px;font-weight:700}
+#game-app .growth-player-name small{font-size:11px}
+#game-app .growth-player-level{display:grid;gap:3px;line-height:1.1}
+#game-app .growth-player-level b{color:var(--training-ink);font-size:12px;font-weight:700}
+#game-app .growth-player-level small{font-size:10px;color:#50657a}
+#game-app .growth-row-meter,#game-app .growth-stat-meter{display:block;height:4px;background:#e1e8ef;overflow:hidden}
+#game-app .growth-row-meter>i,#game-app .growth-stat-meter>i{display:block;height:100%;background:#5d8bad}
+#game-app .growth-player-points{display:block;padding:5px 2px;color:#647589;font-size:14px;font-weight:700;white-space:nowrap}
+#game-app .growth-player-points small{font-size:10px}
+#game-app .growth-player-points.available{background:#e0f2e9;color:#146047;font-size:15px}
+#game-app .growth-player-hero{grid-template-columns:clamp(106px,13vw,148px) minmax(0,1fr);gap:22px;margin:0 0 20px;padding:14px;background:linear-gradient(110deg,#edf3f8,#f8fafc);border:1px solid #e0e7ee;align-items:center}
+#game-app .growth-identity{gap:8px}
+#game-app .growth-identity>strong{font-weight:700;font-size:22px;letter-spacing:-.03em;line-height:1.25}
+#game-app .growth-level{margin-top:5px}
+#game-app .growth-level b{font-size:23px;color:var(--training-navy)}
+#game-app .growth-level span{color:#40596f;font-weight:600}
+#game-app .growth-meter{height:7px;background:#d9e3ec}
+#game-app .growth-meter i{background:linear-gradient(90deg,#244865,#6ca9ca)}
+#game-app .growth-progress-label{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;color:#4d6277;font-size:12px}
+#game-app .growth-progress-label small{font-size:12px}
+#game-app .growth-progress-label b{font-size:12px;font-weight:600;color:#285b7c}
+#game-app .growth-balance{padding:11px 12px;border:1px solid #c7dfd4;background:#e7f3ed;margin:5px 0 0;gap:8px;align-items:center}
+#game-app .growth-balance>div{display:grid;gap:4px}
+#game-app .growth-balance>div>span{font-size:12px;font-weight:700;color:#20533e}
+#game-app .growth-balance>div>small{color:#416354;font-size:11px;line-height:1.3}
+#game-app .growth-balance>b{font-size:25px;font-weight:700;color:#176248;white-space:nowrap}
+#game-app .growth-balance>b small{font-size:12px}
+#game-app .growth-allocate-title{border-bottom:1px solid var(--training-line);padding-bottom:12px;margin-bottom:10px}
+#game-app .growth-allocate-title p{font-size:12px;color:#536a80;line-height:1.5;margin:4px 0 0}
+#game-app .growth-allocate-title>span{color:var(--training-green);font-weight:700}
+#game-app .growth-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#game-app .growth-stat{grid-template-columns:minmax(0,1fr) auto auto;gap:9px;border:1px solid #dfe7ee;padding:10px;min-height:66px;background:#fff;text-align:left}
+#game-app .growth-stat-label{display:grid;gap:5px;min-width:0}
+#game-app .growth-stat-label>span{font-size:13px;font-weight:700;color:#233b51;overflow-wrap:anywhere}
+#game-app .growth-stat-label>small{font-size:10px;color:#176248;line-height:1.1}
+#game-app .growth-stat-meter{height:4px;background:#e5ebf0}
+#game-app .growth-stat-values{display:flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#game-app .growth-stat-values strong{font-size:17px;font-weight:700}
+#game-app .growth-stat-values span{font-size:13px;color:#658299}
+#game-app .growth-stat-values b{font-size:17px;color:#176248}
+#game-app .growth-stat button{background:var(--training-navy);color:white;font-size:12px;font-weight:700;min-height:36px;min-width:66px;padding:7px 8px;white-space:nowrap}
+#game-app .growth-stat button:not(:disabled):hover{background:#2e5877}
+#game-app .growth-stat button:disabled{background:#e9eef2;color:#53677a}
+#game-app .growth-message{background:#e7f3ed;border-left:3px solid #248363;margin:0 0 10px;padding:9px 12px;line-height:1.4}
+#game-app .growth-message.is-error{color:#943441;border-color:#b63f4e;background:#f9edef}
+#game-app .growth-stat.growth-applied{border-color:#5da98a;background:#f3faf6;animation:training-applied .4s ease-out}
+@keyframes training-applied{from{box-shadow:inset 0 0 0 2px #70b994}to{box-shadow:inset 0 0 0 0 transparent}}
+#game-app .growth-empty{display:grid;align-content:center;justify-items:start;gap:12px;padding:20px;color:#536a80;font-size:13px;line-height:1.5}
+#game-app .growth-note{font-size:12px;line-height:1.5;margin-top:12px}
+#game-app .training-condition{margin:18px 0 0;display:grid;gap:12px}
+#game-app .training-condition-head{border-bottom:1px solid #cdd8e2;padding:4px 0 10px}
+#game-app .training-condition-head h2{font-size:20px;font-weight:700;margin:0;color:#17344f}
+#game-app .training-condition-head p{font-size:13px;color:#51677c;margin:4px 0 0}
+#game-app .training-condition .menu-metrics,#game-app .training-condition .office-panel{margin:0}
+#game-app .training-condition .unrest-panel{border-left:3px solid #b77e3a}
+#game-app .training-condition-scroll{max-height:430px;overflow:auto}
+#game-app .training-condition-table thead{position:sticky;top:0;z-index:1;background:#f1f5f8}
+#game-app .training-condition-player{display:flex;align-items:center;gap:9px;text-align:left}
+#game-app .training-condition-player .squad-portrait{width:40px;height:40px;flex:0 0 40px;overflow:hidden}
+@media(max-width:1170px){#game-app .growth-stat-grid{grid-template-columns:1fr}#game-app .growth-layout{grid-template-columns:minmax(280px,.9fr) minmax(0,1.3fr)}}
+@media(max-width:800px){#game-app .growth-layout{grid-template-columns:1fr}#game-app .growth-roster-list{max-height:300px}#game-app .growth-header{padding:15px}#game-app .growth-total{gap:10px}#game-app .growth-total>div{padding-left:10px}#game-app .growth-total strong{font-size:22px}#game-app .growth-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#game-app .growth-roster,#game-app .growth-detail{padding:12px}}
+@media(max-width:580px){#game-app .growth-header{flex-direction:column;align-items:stretch}#game-app .growth-total{border-top:1px solid #ffffff35;padding-top:10px;justify-content:space-between}#game-app .growth-total>div{border-left:0;padding:0}#game-app .growth-stat-grid{grid-template-columns:1fr}#game-app .growth-player-hero{grid-template-columns:90px minmax(0,1fr);gap:10px;padding:10px}#game-app .growth-identity>strong{font-size:17px}#game-app .growth-balance{padding:8px}#game-app .growth-balance>b{font-size:20px}#game-app .growth-player{grid-template-columns:36px minmax(0,1fr) 72px 54px;gap:5px;padding:7px 5px}#game-app .growth-table-heading{grid-template-columns:minmax(0,1fr) 72px 54px;gap:5px;padding:7px 5px}#game-app .growth-face{width:36px;height:40px}}
+@media(prefers-reduced-motion:reduce){#game-app .growth-stat.growth-applied{animation:none}}
