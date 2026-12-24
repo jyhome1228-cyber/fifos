@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Cœur de l'Atlantique Lorient">
+<title>Cœur de l'Atlantique Lorient</title><desc>Original single-color pointed crest featuring a sail and the abstract heart of the Atlantic.</desc>
+<g fill="#D96E2C">
+<path d="M200 18 349 92v125c0 73-68 128-149 164C119 345 51 290 51 217V92Z" fill="none" stroke="#D96E2C" stroke-width="9" stroke-linejoin="round"/>
+<path d="M200 36 333 101v116c0 64-62 115-133 147C129 332 67 281 67 217V101Z" fill="none" stroke="#D96E2C" stroke-width="3"/>
+<text x="200" y="109" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="2">CŒUR</text>
+<text x="200" y="131" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="1">DE L'ATLANTIQUE</text>
+<path d="M200 271c-30-31-93-61-93-109 0-38 41-43 66-18l27 27 27-27c25-25 66-20 66 18 0 48-63 78-93 109Z" fill="none" stroke="#D96E2C" stroke-width="5"/>
+<path d="M199 151v77h-55Z M207 157l41 71h-41Z M145 235h104l-19 17h-66Z"/>
+<path d="M101 279q31-11 51 0t48 0 48 0 51 0" fill="none" stroke="#D96E2C" stroke-width="6" stroke-linecap="round"/>
+<text x="200" y="313" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="3">LORIENT</text>
+<text x="200" y="341" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="2">1911</text>
+</g></svg>
