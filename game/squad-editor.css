@@ -127,3 +127,9 @@
  #game-app .squad-selection .player-mind{grid-column:1/-1}
  #game-app .tactic-workspace .tac-bench-grid{grid-template-columns:repeat(7,minmax(78px,1fr))}
 }
+
+/* Prioritise the registration buttons before the large card on every viewport. */
+#game-app .squad-selection .squad-place{padding-bottom:10px;border-bottom:1px solid var(--sq-line)}
+#game-app .squad-place-button small,#game-app .squad-place-current small{word-break:keep-all;overflow-wrap:break-word}
+#game-app .squad-place-button.alternative strong{word-break:keep-all;overflow-wrap:break-word}
+@media(max-width:690px){#game-app .squad-selection .squad-selection-card{grid-row:auto;grid-column:1/-1}}
