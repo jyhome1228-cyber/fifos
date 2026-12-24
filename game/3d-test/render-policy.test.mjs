@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {selectLod,AdaptiveQuality,SnapshotBuffer} from './render-policy.mjs';
+import {snapshot,createDrill,STRIDE,angleDelta} from './motion.mjs';
+assert.equal(selectLod(10,'medium'),'low');assert.equal(selectLod(40,'medium'),'medium');assert.equal(selectLod(100,'medium'),'high');
+assert.equal(selectLod(22,'medium','medium'),'medium');assert.equal(selectLod(22,'medium','low'),'low');
+assert.equal(selectLod(1,'original'),'high');
+const q=new AdaptiveQuality(1);assert.equal(q.update(30,45),false);assert.equal(q.update(30,45),true);assert.equal(q.tier,'low');
+for(let i=0;i<8;i++)assert.equal(q.update(60,18),false);
+assert.equal(q.update(60,18),true);assert.equal(q.tier,'medium');
+const buffer=new SnapshotBuffer(0),a=snapshot(createDrill()),b=snapshot(createDrill());
+a.positions[2]=Math.PI-.05;b.positions[2]=-Math.PI+.05;b.positions[0]+=2;b.positions[6]+=1;
+buffer.push({...a,epoch:0},100);buffer.push({...b,epoch:0},200);
+const mid=buffer.sample(150);assert.ok(Math.abs(mid.positions[0]-a.positions[0]-1)<1e-6);assert.ok(Math.abs(angleDelta(Math.PI,mid.positions[2]))<1e-6);assert.ok(Math.abs(mid.positions[6]-.5)<1e-6);
+assert.equal(mid.positions.length,22*STRIDE);buffer.push({...a,epoch:1},300);assert.equal(buffer.items.length,1);
+console.log('PASS: LOD hysteresis, adaptive quality, snapshot interpolation, wrap-around yaw and reset epoch');

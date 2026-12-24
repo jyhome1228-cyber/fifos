@@ -22,18 +22,21 @@
   </section>
   <section class="controls" aria-label="테스트 설정">
     <div class="control-group"><button id="play" disabled>일시정지</button><button id="reset" class="secondary" disabled>재시작</button><span id="clock" class="clock">00:00</span></div>
-    <div class="control-group settings"><label>카메라<select id="camera"><option value="wide">전체</option><option value="broadcast">중계</option><option value="close">확대</option></select></label><label>그래픽<select id="quality"><option value="auto">자동</option><option value="high">높음</option><option value="medium">균형</option><option value="low">낮음</option></select></label><label>속도<select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+    <div class="control-group settings"><label>카메라<select id="camera"><option value="wide">전체</option><option value="broadcast">중계</option><option value="close">확대</option><option value="player">선수 추적</option></select></label><label>그래픽<select id="quality"><option value="auto">자동</option><option value="high">높음</option><option value="medium">균형</option><option value="low">낮음</option><option value="original">원본 비교</option></select></label><label>속도<select id="rate"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
   </section>
   <section class="metrics" aria-label="실시간 성능 지표">
     <div><span>FPS</span><strong id="fps">—</strong></div>
     <div><span>프레임 P95</span><strong id="p95">—</strong></div>
     <div><span>선수</span><strong id="count">0 / 22</strong></div>
+    <div><span>화면 내 선수</span><strong id="visible">—</strong></div>
+    <div><span>LOD (고 / 중 / 저)</span><strong id="lod">—</strong></div>
     <div><span>드로우 콜</span><strong id="draws">—</strong></div>
     <div><span>삼각형</span><strong id="triangles">—</strong></div>
     <div><span>실제 렌더 배율</span><strong id="scale">—</strong></div>
+    <div><span>렌더 품질</span><strong id="profile">—</strong></div>
     <div><span>시뮬레이션</span><strong id="ticks">—</strong></div>
   </section>
-  <p class="note">선수 22명의 이동·회전·달리기 애니메이션 성능 검증용입니다. 공의 이동은 시각 기준점이며 실제 경기 판단·스코어와 연결되지 않습니다.</p>
+  <p class="note">거리별 LOD와 보행·조깅·질주를 실시간으로 검증합니다. 그래픽의 원본 비교로 LOD 적용 전후를 확인할 수 있습니다. 실제 경기 판단·스코어와는 아직 연결되지 않습니다.</p>
 </main>
 <script type="module" src="./main.mjs"></script>
 </body>

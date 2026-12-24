@@ -1,17 +1,20 @@
 import {THREE as T,GLTFLoader,cloneSkeleton} from './vendor/three-runtime.mjs';
-import {PLAYERS,STRIDE,createDrill,snapshot} from './motion.mjs';
+import {PLAYERS,STRIDE,createDrill,snapshot,gaitWeights,clamp,angleDelta} from './motion.mjs';
+import {QUALITY,LEVELS,AdaptiveQuality,SnapshotBuffer,selectLod} from './render-policy.mjs';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), status=$('status'), loading=$('loading');
-const state={loadedCount:0,simTicks:0,positions:[],paused:false,fps:0,p95:0,draws:0,triangles:0,quality:'auto',camera:'wide',assetLoads:0};
+const state={loadedCount:0,simTicks:0,positions:[],paused:false,fps:0,p95:0,draws:0,triangles:0,quality:'auto',profile:'medium',camera:'wide',assetLoads:0,lod:{high:0,medium:0,low:0,culled:0},poseUpdates:0,renderedFrames:0,playerTriangles:0,assetReadyMs:0,gaitClips:[]};
 window.__FORZA_3D_TEST__=state;
-let renderer,scene,camera,worker,players=[],shadows,ball,ready=false,rate=1,running=true,hidden=document.hidden;
-let latest=snapshot(createDrill()),prev=latest,receivedAt=performance.now(),lastFrame=performance.now(),metricAt=lastFrame,frameTimes=[],scale=1,slowWindows=0,fastWindows=0,frameCount=0;
-let cameraMode='wide',qualityMode='auto';
+let renderer,scene,camera,worker,players=[],shadows,ball,crowd,crowdHigh,crowdLow,ready=false,running=true,hidden=document.hidden;
+const buffer=new SnapshotBuffer(110),adaptive=new AdaptiveQuality(innerWidth<700?0:1);
+let latest=snapshot(createDrill()),display=latest,lastFrame=performance.now(),metricAt=lastFrame,frameTimes=[],scale=1,frameCount=0,epoch=0,dirtyUntil=Infinity,forcePose=true,poseCounter=0;
+let cameraMode='wide',qualityMode='auto',profile=adaptive.tier,rendererHeight=1;
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const cameraAim=V(0,0,0), cameraTarget=V(0,0,0), positionTarget=V(0,0,0), tmp=new T.Object3D();
-const pitchW=105,pitchH=68;
+const frustum=new T.Frustum(),projectionView=new T.Matrix4(),playerSphere=new T.Sphere(V(0,0,0),1.45),camSpace=V(0,0,0);
+const labelProfile={low:'낮음',medium:'균형',high:'높음',original:'원본'};
+const GAITS=['Idle','Walk','Jog','Sprint'];
+const markDirty=(ms=1500)=>{dirtyUntil=Math.max(Number.isFinite(dirtyUntil)?dirtyUntil:0,performance.now()+ms);};
 function setStatus(message,mode='ready'){status.className='stage-status '+mode;status.lastElementChild.textContent=message;}
 function fail(err){console.error(err);state.error=String(err);setStatus('로드 실패','error');loading.hidden=false;loading.querySelector('strong').textContent='3D 테스트를 실행할 수 없습니다';loading.querySelector('small').textContent=String(err.message||err).slice(0,160);loading.querySelector('.spinner').style.display='none';}
 function mesh(geo,mat,x=0,y=0,z=0){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);scene.add(m);return m;}
@@ -36,27 +39,26 @@ function buildPitch(){
   scene.add(new T.HemisphereLight(0xf1f5ff,0x71805b,2.15));
   const sun=new T.DirectionalLight(0xfff2db,2.05);sun.position.set(-62,78,-42);scene.add(sun);
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
-  // Flat alternating grass stripes, with shared geometries/materials.
-  const base=new T.MeshStandardMaterial({color:0x38682c,roughness:1});
-  mesh(new T.BoxGeometry(127,.12,88),base,0,-.08,0);
-  const stripeGeo=new T.PlaneGeometry(8.75,68);stripeGeo.rotateX(-Math.PI/2);
-  const stripeMats=[0x4c8130,0x3e752c].map(color=>new T.MeshStandardMaterial({color,roughness:1}));
-  for(let i=0;i<12;i++)mesh(stripeGeo,stripeMats[i%2],-52.5+4.375+i*8.75,.008,0);
-  const paintMat=new T.MeshBasicMaterial({color:0xe2e7d0,side:T.DoubleSide});
-  const paintVertices=[];
-  const mark=(x1,z1,x2,z2,w=.125)=>{
-    const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),nx=-dz/len*w/2,nz=dx/len*w/2;
-    const a=[x1+nx,.026,z1+nz],b=[x1-nx,.026,z1-nz],c=[x2-nx,.026,z2-nz],d=[x2+nx,.026,z2+nz];
-    paintVertices.push(...a,...b,...c,...a,...c,...d);
-  };
-  const rect=(x1,z1,x2,z2)=>{mark(x1,z1,x2,z1);mark(x2,z1,x2,z2);mark(x2,z2,x1,z2);mark(x1,z2,x1,z1);};
-  const arc=(x,z,r,start,end)=>{const n=32;for(let i=0;i<n;i++){const a=start+(end-start)*i/n,b=start+(end-start)*(i+1)/n;mark(x+r*Math.cos(a),z+r*Math.sin(a),x+r*Math.cos(b),z+r*Math.sin(b));}};
-  const spot=(x,z)=>{const g=new T.CircleGeometry(.17,12);g.rotateX(-Math.PI/2);mesh(g,paintMat,x,.029,z);};
-  rect(-52.5,-34,52.5,34);mark(0,-34,0,34);arc(0,0,9.15,0,Math.PI*2);spot(0,0);
-  for(const s of [-1,1]){rect(s*52.5,-20.16,s*36,20.16);rect(s*52.5,-9.16,s*47,9.16);spot(s*41.5,0);const a=Math.acos(5.5/9.15);arc(s*41.5,0,9.15,s===-1?-a:Math.PI-a,s===-1?a:Math.PI+a);}
-  for(const sx of [-1,1])for(const sz of [-1,1])arc(sx*52.5,sz*34,1,sx===1?(sz===1?Math.PI:Math.PI/2):(sz===1?-Math.PI/2:0),sx===1?(sz===1?Math.PI*1.5:Math.PI):(sz===1?0:Math.PI/2));
-  const paintGeo=new T.BufferGeometry();paintGeo.setAttribute('position',new T.Float32BufferAttribute(paintVertices,3));mesh(paintGeo,paintMat);
-  const white=new T.MeshStandardMaterial({color:0xf6f6f2,roughness:.7});
+  // A single mipmapped pitch atlas keeps the white lines stable on distant/mobile views,
+  // unlike subpixel geometry strips. Geometry, markings and grass share one draw call.
+  mesh(new T.BoxGeometry(127,.12,88),new T.MeshLambertMaterial({color:0x38682c}),0,-.08,0);
+  const pitchCanvas=document.createElement('canvas');pitchCanvas.width=2048;pitchCanvas.height=1328;
+  const pitchCtx=pitchCanvas.getContext('2d');pitchCtx.scale(pitchCanvas.width/105,pitchCanvas.height/68);pitchCtx.translate(52.5,34);
+  for(let i=0;i<12;i++){pitchCtx.fillStyle=i%2?'#3e752c':'#4c8130';pitchCtx.fillRect(-52.5+i*8.75,-34,8.76,68);}
+  // The fine mowing texture averages out through mipmaps at distance.
+  let seed=123456;
+  for(let i=0;i<24000;i++){seed=(1664525*seed+1013904223)>>>0;const x=seed/4294967296*105-52.5;seed=(1664525*seed+1013904223)>>>0;const z=seed/4294967296*68-34;pitchCtx.fillStyle=i%2?'rgba(12,29,11,.045)':'rgba(220,233,173,.04)';pitchCtx.fillRect(x,z,.12,.26);}
+  pitchCtx.strokeStyle='#e4e9d8';pitchCtx.fillStyle='#e4e9d8';pitchCtx.lineWidth=.18;pitchCtx.lineJoin='round';
+  const rect=(x1,z1,x2,z2)=>pitchCtx.strokeRect(Math.min(x1,x2),Math.min(z1,z2),Math.abs(x2-x1),Math.abs(z2-z1));
+  const mark=(x1,z1,x2,z2)=>{pitchCtx.beginPath();pitchCtx.moveTo(x1,z1);pitchCtx.lineTo(x2,z2);pitchCtx.stroke();};
+  const arc=(x,z,r,start,end)=>{pitchCtx.beginPath();pitchCtx.arc(x,z,r,start,end);pitchCtx.stroke();};
+  const spot=(x,z)=>{pitchCtx.beginPath();pitchCtx.arc(x,z,.17,0,Math.PI*2);pitchCtx.fill();};
+  rect(-52.41,-33.91,52.41,33.91);mark(0,-34,0,34);arc(0,0,9.15,0,Math.PI*2);spot(0,0);
+  for(const sx of [-1,1]){rect(sx*52.41,-20.16,sx*36,20.16);rect(sx*52.41,-9.16,sx*47,9.16);spot(sx*41.5,0);const a=Math.acos(5.5/9.15);arc(sx*41.5,0,9.15,sx===-1?-a:Math.PI-a,sx===-1?a:Math.PI+a);}
+  for(const sx of [-1,1])for(const sz of [-1,1])arc(sx*52.41,sz*33.91,1,sx===1?(sz===1?Math.PI:Math.PI/2):(sz===1?-Math.PI/2:0),sx===1?(sz===1?Math.PI*1.5:Math.PI):(sz===1?0:Math.PI/2));
+  const pitchTexture=new T.CanvasTexture(pitchCanvas);pitchTexture.colorSpace=T.SRGBColorSpace;pitchTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  const pitchGeo=new T.PlaneGeometry(105,68);pitchGeo.rotateX(-Math.PI/2);mesh(pitchGeo,new T.MeshLambertMaterial({map:pitchTexture}),0,.01,0);
+  const white=new T.MeshLambertMaterial({color:0xf6f6f2});
   const bar=(a,b,r=.06)=>{const d=b.clone().sub(a),g=new T.CylinderGeometry(r,r,d.length(),8),m=mesh(g,white);m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());};
   for(const s of [-1,1]){
     const x=s*52.5,back=s*54.8,half=3.66,h=2.44;
@@ -69,7 +71,7 @@ function buildPitch(){
     const ng=new T.BufferGeometry();ng.setAttribute('position',new T.Float32BufferAttribute(lines,3));scene.add(new T.LineSegments(ng,new T.LineBasicMaterial({color:0xf0f1dc,transparent:true,opacity:.6})));
   }
   // Low-cost original stadium: stepped concrete, seating tiers and perimeter boards.
-  const concrete=new T.MeshStandardMaterial({color:0x82918d,roughness:1}), seatMat=new T.MeshStandardMaterial({color:0x334b56,roughness:1}), rail=new T.MeshStandardMaterial({color:0x1a3038,roughness:.85});
+  const concrete=new T.MeshLambertMaterial({color:0x82918d}), seatMat=new T.MeshLambertMaterial({color:0x334b56}), rail=new T.MeshLambertMaterial({color:0x1a3038});
   for(const s of [-1,1]){
     mesh(new T.BoxGeometry(127,1.25,.24),rail,0,.625,s*37.5);
     mesh(new T.BoxGeometry(.24,1.25,70),rail,s*58,.625,0);
@@ -82,8 +84,11 @@ function buildPitch(){
     }
   }
   // Instanced low-detail audience (one draw per color-shaded geometry).
-  const crowdGeo=new T.BoxGeometry(.33,.55,.30), crowdMat=new T.MeshLambertMaterial({color:0xffffff});
-  const crowd=new T.InstancedMesh(crowdGeo,crowdMat,4*7*76);const palette=[0x344c5c,0x8a9c9e,0xd3c5aa,0x273841,0x637c72,0x52627a];let n=0;
+  crowdHigh=new T.BoxGeometry(.33,.55,.30);
+  // Crossed upright quads retain crowd silhouettes while using 4 instead of 12 triangles per instance.
+  crowdLow=new T.BufferGeometry();crowdLow.setAttribute('position',new T.Float32BufferAttribute([-.165,-.275,0,.165,-.275,0,.165,.275,0,-.165,-.275,0,.165,.275,0,-.165,.275,0,0,-.275,-.15,0,-.275,.15,0,.275,.15,0,-.275,-.15,0,.275,.15,0,.275,-.15],3));crowdLow.computeVertexNormals();
+  const crowdMat=new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide});
+  crowd=new T.InstancedMesh(crowdLow,crowdMat,4*7*76);const palette=[0x344c5c,0x8a9c9e,0xd3c5aa,0x273841,0x637c72,0x52627a];let n=0;
   for(const s of [-1,1])for(let row=0;row<7;row++)for(let i=0;i<76;i++){
     const y=.55+row*.62+.39;
     for(const end of [false,true]){const a=(i-37.5)*(end?1.02:1.65);tmp.position.set(end?s*(61+row*1.65):a,y,end?a:s*(41+row*1.65));tmp.rotation.set(0,0,0);tmp.updateMatrix();crowd.setMatrixAt(n,tmp.matrix);crowd.setColorAt(n,new T.Color(palette[(n*13+row*3)%palette.length]));n++;}
@@ -108,7 +113,8 @@ function cleanAtlas(original){
   const w=canvas.width,h=canvas.height,img=ctx.getImageData(0,0,w,h),d=img.data,count=w*h;
   const marked=new Uint8Array(count),queue=new Int32Array(count);let tail=0,head=0;
   for(let k=0;k<count;k++){const i=k*4,r=d[i],g=d[i+1],b=d[i+2];if(r>160&&b>150&&r-g>90&&b-g>90)marked[k]=1;else queue[tail++]=k;}
-  while(head<tail){const k=queue[head++],x=k%w,y=Math.floor(k/w);for(const j of [x>0?k-1:-1,x<w-1?k+1:-1,y>0?k-w:-1,y<h-1?k+w:-1]){if(j<0||!marked[j])continue;marked[j]=0;const i=j*4,q=k*4;d[i]=d[q];d[i+1]=d[q+1];d[i+2]=d[q+2];d[i+3]=255;queue[tail++]=j;}}
+  const fill=(j,q)=>{if(!marked[j])return;marked[j]=0;const i=j*4;d[i]=d[q];d[i+1]=d[q+1];d[i+2]=d[q+2];d[i+3]=255;queue[tail++]=j;};
+  while(head<tail){const k=queue[head++],x=k%w,q=k*4;if(x>0)fill(k-1,q);if(x<w-1)fill(k+1,q);if(k>=w)fill(k-w,q);if(k<count-w)fill(k+w,q);}
   ctx.putImageData(img,0,0);return makeTexture(canvas,original);
 }
 function recolor(source,kit){
@@ -120,86 +126,193 @@ function recolor(source,kit){
   for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(b>r*1.09&&b>g*1.04&&b-r>7){const l=.24*r+.46*g+.30*b;d[i]=Math.min(255,l*target[0]+(kit==='away'?60:20));d[i+1]=Math.min(255,l*target[1]+(kit==='homeGK'?36:14));d[i+2]=Math.min(255,l*target[2]+10);}}
   ctx.putImageData(img,0,0);m.map=makeTexture(canvas,original);m.needsUpdate=true;return m;
 }
-async function loadPlayers(){
-  state.assetLoads++;
-  const gltf=await new GLTFLoader().loadAsync('./assets/player-03.glb'),model=gltf.scene;
-  let material;model.traverse(o=>{if(o.isSkinnedMesh&&!material)material=o.material;});if(!material)throw Error('스킨 메시 없음');
-  const clips=Object.fromEntries(gltf.animations.map(x=>[x.name,x]));
-  if(!clips.Idle||!clips.Run)throw Error('Idle / Run 애니메이션 없음');
-  material=material.clone();material.map=cleanAtlas(material.map);material.needsUpdate=true;
-  const kits={home:material,away:recolor(material,'away'),homeGK:recolor(material,'homeGK'),awayGK:recolor(material,'awayGK')};
-  for(let i=0;i<PLAYERS;i++){
-    const avatar=cloneSkeleton(model);const kit=i===0?'homeGK':i===11?'awayGK':i<11?'home':'away';
-    avatar.traverse(o=>{if(o.isSkinnedMesh){o.material=kits[kit];o.frustumCulled=false;}});
-    const root=new T.Group();root.add(avatar);scene.add(root);root.position.set(latest.positions[i*STRIDE],.03,latest.positions[i*STRIDE+1]);root.rotation.y=latest.positions[i*STRIDE+2];
-    const mixer=new T.AnimationMixer(avatar),idle=mixer.clipAction(clips.Idle),run=mixer.clipAction(clips.Run);
-    idle.play();idle.time=(i*.097)%clips.Idle.duration;run.play();run.time=(i*.137)%clips.Run.duration;run.setEffectiveWeight(0);
-    players.push({root,mixer,idle,run,blend:0,heading:root.rotation.y});
+async function getAsset(path,format){
+  const response=await fetch(path);if(!response.ok)throw Error(path+' '+response.status);
+  return format==='json'?response.json():response.arrayBuffer();
+}
+function geometryLod(source,indices){
+  // Keep the exact original positions, UVs, skin indices and weights. Only change triangle indices.
+  const geo=new T.BufferGeometry();for(const [key,attr] of Object.entries(source.attributes))geo.setAttribute(key,attr);
+  geo.setIndex(new T.BufferAttribute(indices,1));geo.boundingSphere=source.boundingSphere?.clone()||null;return geo;
+}
+function buildLods(source,meta,bytes){
+  if(meta.version!==1||source.attributes.position.count!==meta.vertexCount||source.index.count/3!==meta.baseTriangles)throw Error('LOD does not match Player 03');
+  source.computeBoundingSphere();const levels={high:source};
+  for(const name of ['medium','low']){
+    const x=meta.levels[name],indices=new Uint16Array(bytes,x.offset,x.count);
+    if(indices.length%3||indices.some(i=>i>=meta.vertexCount))throw Error('Invalid LOD index');
+    levels[name]=geometryLod(source,indices);
   }
-  state.loadedCount=players.length;state.positions=Array.from(latest.positions);$('count').textContent=players.length+' / 22';
-  ready=true;metricAt=lastFrame=performance.now();frameCount=0;frameTimes=[];document.body.dataset.ready='true';loading.hidden=true;setStatus('이동 테스트 실행 중');
+  return levels;
+}
+function liteMaterial(source){
+  // Same atlas and skinning, with a cheaper shader and smaller texture at match-camera distance.
+  const im=source.map.image,canvas=document.createElement('canvas'),ratio=Math.min(1,512/Math.max(im.width,im.height));
+  canvas.width=Math.round(im.width*ratio);canvas.height=Math.round(im.height*ratio);canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);
+  return new T.MeshLambertMaterial({map:makeTexture(canvas,source.map),color:source.color,side:source.side});
+}
+function buildGaits(data){
+  if(data.version!==1)throw Error('Unknown animation data');
+  const clips={};
+  for(const name of GAITS){
+    const d=data.clips[name];if(!d)throw Error('Missing gait '+name);
+    const tracks=d.tracks.map(([bone,prop,times,values])=>{
+      const node=T.PropertyBinding.sanitizeNodeName(bone);
+      return prop==='rotation'?new T.QuaternionKeyframeTrack(node+'.quaternion',times,values):new T.VectorKeyframeTrack(node+'.'+(prop==='translation'?'position':'scale'),times,values);
+    });
+    clips[name]=new T.AnimationClip(name,d.duration,tracks).optimize();
+  }
+  return clips;
+}
+function applyConstants(avatar,constants){
+  for(const [bone,prop,values] of constants){
+    const node=avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(bone));
+    if(!node)throw Error('Animation bind node missing: '+bone);
+    if(prop==='rotation')node.quaternion.fromArray(values).normalize();else node[prop==='translation'?'position':'scale'].fromArray(values);
+  }
+}
+async function loadPlayers(){
+  const started=performance.now();state.assetLoads++;
+  // One original model fetch; the additional files contain only reduced index buffers and animation channels.
+  const [gltf,meta,lodBytes,gaitData]=await Promise.all([
+    new GLTFLoader().loadAsync('./assets/player-03.glb'),getAsset('./assets/player-03-lod.json','json'),
+    getAsset('./assets/player-03-lod.bin','arrayBuffer'),getAsset('./assets/player-03-gaits.json','json')
+  ]);
+  const model=gltf.scene;let sourceMesh;model.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('스킨 메시 없음');
+  const lods=buildLods(sourceMesh.geometry,meta,lodBytes),clips=buildGaits(gaitData);
+  let material=sourceMesh.material.clone();material.map=cleanAtlas(material.map);material.needsUpdate=true;
+  const kits={home:material,away:recolor(material,'away'),homeGK:recolor(material,'homeGK'),awayGK:recolor(material,'awayGK')},lite={};
+  for(const [name,mat] of Object.entries(kits))lite[name]=liteMaterial(mat);
+  for(let i=0;i<PLAYERS;i++){
+    const avatar=cloneSkeleton(model),kit=i===0?'homeGK':i===11?'awayGK':i<11?'home':'away';
+    let skin;avatar.traverse(o=>{if(o.isSkinnedMesh){skin=o;o.material=lite[kit];o.geometry=lods.low;o.frustumCulled=false;}});
+    applyConstants(avatar,gaitData.constants);
+    const root=new T.Group();root.add(avatar);scene.add(root);root.position.set(latest.positions[i*STRIDE],.03,latest.positions[i*STRIDE+1]);root.rotation.y=latest.positions[i*STRIDE+2];
+    const mixer=new T.AnimationMixer(avatar),actions=GAITS.map(name=>{
+      const action=mixer.clipAction(clips[name]);action.play();action.paused=true;action.setEffectiveWeight(name==='Idle'?1:0);return action;
+    });
+    const weights=new Float32Array([1,0,0,0]);mixer.update(0);
+    players.push({root,skin,avatar,mixer,actions,weights,kit,highMat:kits[kit],liteMat:lite[kit],lods,lod:'low',nextPose:0,visible:true,heading:root.rotation.y});
+  }
+  state.loadedCount=players.length;state.positions=Array.from(latest.positions);state.gaitClips=GAITS.slice();state.assetReadyMs=Math.round(performance.now()-started);$('count').textContent=players.length+' / 22';
+  ready=true;applyProfile();metricAt=lastFrame=performance.now();frameCount=0;frameTimes=[];document.body.dataset.ready='true';loading.hidden=true;setStatus('이동 테스트 실행 중');
   $('play').disabled=false;$('reset').disabled=false;
 }
-function applyScale(){
+function applyProfile(){
   const dpr=window.devicePixelRatio||1;
-  const factors={high:Math.min(dpr,1.5),medium:Math.min(dpr,1),low:Math.min(dpr,.65)};
-  if(qualityMode!=='auto')scale=factors[qualityMode];else scale=clamp(scale,.6,Math.min(dpr,1.5));
+  profile=qualityMode==='auto'?adaptive.tier:qualityMode;
+  state.profile=profile;
+  scale=Math.min(dpr,QUALITY[profile].resolution);
   renderer.setPixelRatio(scale);resize();$('scale').textContent=scale.toFixed(2)+'×';
+  if(crowd)crowd.geometry=QUALITY[profile].crowd==='high'?crowdHigh:crowdLow;
+  if($('profile'))$('profile').textContent=(qualityMode==='auto'?'자동 · ':'')+labelProfile[profile];
+  forcePose=true;markDirty();
 }
-function resize(){if(!renderer)return;const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function resize(){if(!renderer)return;const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;rendererHeight=h;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();markDirty();}
 function updateCamera(dt,instant=false){
-  const aspect=camera.aspect||1,fit=Math.max(1,1.65/aspect),x=latest.ballX,z=latest.ballZ;
+  const aspect=camera.aspect||1,fit=Math.max(1,1.65/aspect),x=display.ballX,z=display.ballZ;
   if(cameraMode==='wide'){positionTarget.set(0,65*fit,70*fit);cameraTarget.set(0,0,0);}
   else if(cameraMode==='broadcast'){positionTarget.set(x*.66,40*fit,52*fit+z*.3);cameraTarget.set(x*.8,0,z*.7);}
-  else{positionTarget.set(x*.94,17*fit,25*fit+z*.9);cameraTarget.set(x,0,z);}
-  const a=instant?1:1-Math.exp(-dt*3.6);
-  camera.position.lerp(positionTarget,a);cameraAim.lerp(cameraTarget,a);camera.lookAt(cameraAim);
+  else if(cameraMode==='close'){positionTarget.set(x*.94,17*fit,25*fit+z*.9);cameraTarget.set(x,0,z);}
+  else{
+    // Fixed sideline-style tracking angle: inspect a full-size avatar without chasing every yaw change.
+    const k=9*STRIDE,px=display.positions[k],pz=display.positions[k+1];
+    positionTarget.set(px+3.5*fit,2.65*fit,pz+4.9*fit);cameraTarget.set(px,.94,pz);
+  }
+  const a=instant?1:1-Math.exp(-dt*(cameraMode==='player'?6:3.6));
+  camera.position.lerp(positionTarget,a);cameraAim.lerp(cameraTarget,a);camera.lookAt(cameraAim);camera.updateMatrixWorld();
+  projectionView.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(projectionView);
 }
-function syncRun(){worker?.postMessage({type:'run',value:ready&&running&&!hidden});state.paused=!running;$('play').textContent=running?'일시정지':'계속하기';if(ready)setStatus(running?'이동 테스트 실행 중':'일시정지');}
-function updatePlayers(dt,now){
-  const alpha=clamp((now-receivedAt)/50,0,1);
+function syncRun(){
+  worker?.postMessage({type:'run',value:ready&&running&&!hidden});state.paused=!running;$('play').textContent=running?'일시정지':'계속하기';if(ready)setStatus(running?'이동 테스트 실행 중':'일시정지');
+  if(running){buffer.clear();lastFrame=metricAt=performance.now();frameCount=0;frameTimes=[];}
+  forcePose=true;markDirty();
+}
+function updateTransforms(sample){
+  const coords=sample.positions;
   for(let i=0;i<players.length;i++){
-    const p=players[i],k=i*STRIDE,a=prev.positions,b=latest.positions;
-    p.root.position.x=T.MathUtils.lerp(a[k],b[k],alpha);p.root.position.z=T.MathUtils.lerp(a[k+1],b[k+1],alpha);
-    const goal=a[k+2]+angleDelta(a[k+2],b[k+2])*alpha;p.heading+=angleDelta(p.heading,goal)*(1-Math.exp(-dt*10));p.root.rotation.y=p.heading;
-    const speed=T.MathUtils.lerp(a[k+3],b[k+3],alpha),weight=clamp((speed-.15)/1.45,0,1);
-    p.blend=T.MathUtils.lerp(p.blend,weight,1-Math.exp(-dt*8));
-    p.idle.setEffectiveWeight(1-p.blend);p.run.setEffectiveWeight(p.blend);p.run.setEffectiveTimeScale(clamp(speed/3.5,.4,1.65));p.mixer.update(dt*rate);
-    tmp.position.set(p.root.position.x,.031,p.root.position.z);tmp.rotation.set(0,p.heading,0);tmp.scale.set(.49,1,.33);tmp.updateMatrix();shadows.setMatrixAt(i,tmp.matrix);
+    const p=players[i],k=i*STRIDE;
+    p.root.position.set(coords[k],.03,coords[k+1]);p.root.rotation.y=coords[k+2];p.heading=coords[k+2];
+    tmp.position.set(coords[k],.031,coords[k+1]);tmp.rotation.set(0,p.heading,0);tmp.scale.set(.49,1,.33);tmp.updateMatrix();shadows.setMatrixAt(i,tmp.matrix);
   }
   shadows.instanceMatrix.needsUpdate=true;
-  ball.position.x=T.MathUtils.lerp(prev.ballX,latest.ballX,alpha);ball.position.z=T.MathUtils.lerp(prev.ballZ,latest.ballZ,alpha);ball.userData.shadow.position.set(ball.position.x,.032,ball.position.z);
+  ball.position.x=sample.ballX;ball.position.z=sample.ballZ;ball.userData.shadow.position.set(ball.position.x,.032,ball.position.z);
+}
+function updatePresentation(sample,now){
+  const coords=sample.positions,q=QUALITY[profile],counts={high:0,medium:0,low:0,culled:0};
+  let tris=0;
+  const pixels=rendererHeight/(2*Math.tan(T.MathUtils.degToRad(camera.fov*.5)));
+  for(let i=0;i<players.length;i++){
+    const p=players[i],k=i*STRIDE;
+    playerSphere.center.copy(p.root.position);playerSphere.center.y+=.9;
+    // Original comparison keeps all animation updates, while geometry outside the camera is still culled.
+    const visible=frustum.intersectsSphere(playerSphere),wasVisible=p.visible;
+    p.root.visible=visible;p.visible=visible;
+    if(!visible){counts.culled++;continue;}
+    camSpace.copy(playerSphere.center).applyMatrix4(camera.matrixWorldInverse);
+    const height=1.8*pixels/Math.max(.3,-camSpace.z);
+    const lod=selectLod(height,profile,p.lod),changed=lod!==p.lod;
+    if(changed){p.lod=lod;p.skin.geometry=p.lods[lod];p.skin.material=lod==='high'?p.highMat:p.liteMat;}
+    counts[lod]++;tris+=p.skin.geometry.index.count/3;
+    if(forcePose||changed||!wasVisible||now>=p.nextPose){
+      // Shared phase from actual integrated travel, never fixed playback speed independent of ground speed.
+      gaitWeights(coords[k+3],coords[k+4],p.weights);
+      const phase=((coords[k+6]%1)+1)%1;
+      for(let j=0;j<4;j++){
+        const action=p.actions[j],duration=action.getClip().duration;
+        action.time=j===0?(sample.time+i*.143)%duration:phase*duration;
+        action.setEffectiveWeight(p.weights[j]);
+      }
+      // The mixer evaluates the exact sampled phase, even after a missed render frame.
+      p.mixer.update(0);poseCounter++;
+      p.nextPose=now+1000/q.poseHz[LEVELS.indexOf(lod)]-.5;
+    }
+  }
+  state.lod=counts;state.playerTriangles=tris;forcePose=false;
 }
 function showMetrics(now){
   const elapsed=now-metricAt;if(elapsed<1000)return;
   const fps=frameCount*1000/elapsed,sorted=frameTimes.slice().sort((a,b)=>a-b),p95=sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]||0;
-  state.fps=Number(fps.toFixed(1));state.p95=Number(p95.toFixed(1));state.draws=renderer.info.render.calls;state.triangles=renderer.info.render.triangles;
-  $('fps').textContent=state.fps.toFixed(1);$('p95').textContent=state.p95.toFixed(1)+' ms';$('draws').textContent=state.draws.toLocaleString();$('triangles').textContent=state.triangles.toLocaleString();$('ticks').textContent=state.simTicks.toLocaleString()+' ticks';
-  const t=Math.floor(latest.time);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
-  if(ready&&running&&qualityMode==='auto'){
-    slowWindows=fps<43?slowWindows+1:0;fastWindows=fps>57?fastWindows+1:0;
-    if(slowWindows>=3&&scale>.61){scale=Math.max(.6,scale-.2);slowWindows=0;applyScale();}
-    if(fastWindows>=10&&scale<Math.min(window.devicePixelRatio||1,1.5)){scale=Math.min(Math.min(window.devicePixelRatio||1,1.5),scale+.10);fastWindows=0;applyScale();}
-  }
-  frameTimes=[];frameCount=0;metricAt=now;
+  state.fps=Number(fps.toFixed(1));state.p95=Number(p95.toFixed(1));state.draws=renderer.info.render.calls;state.triangles=renderer.info.render.triangles;state.poseUpdates=Number((poseCounter*1000/elapsed).toFixed(0));
+  $('fps').textContent=running?state.fps.toFixed(1):'—';$('p95').textContent=running?state.p95.toFixed(1)+' ms':'—';$('draws').textContent=state.draws.toLocaleString();$('triangles').textContent=state.triangles.toLocaleString();$('ticks').textContent=state.simTicks.toLocaleString()+' ticks';
+  $('lod').textContent=state.lod.high+'/'+state.lod.medium+'/'+state.lod.low;$('visible').textContent=(PLAYERS-state.lod.culled)+' / '+PLAYERS;
+  const t=Math.floor(display.time);$('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  if(ready&&running&&qualityMode==='auto'&&adaptive.update(fps,p95))applyProfile();
+  frameTimes=[];frameCount=0;poseCounter=0;metricAt=now;
 }
 function frame(now){
-  requestAnimationFrame(frame);if(hidden){lastFrame=now;return;}const raw=now-lastFrame,dt=clamp(raw/1000,0,.1);lastFrame=now;
-  if(ready&&running)updatePlayers(dt,now);updateCamera(Math.min(raw/1000,.5));renderer.render(scene,camera);
-  if(raw>0&&raw<2000){frameTimes.push(raw);frameCount++;}showMetrics(now);
+  requestAnimationFrame(frame);
+  if(hidden){lastFrame=now;return;}
+  const raw=now-lastFrame;lastFrame=now;
+  // Paused/hidden screens must not burn GPU cycles. Camera/quality/resize mark a short redraw window.
+  if(ready&&!running&&now>dirtyUntil){$('fps').textContent='—';$('p95').textContent='—';return;}
+  if(ready&&running){const result=buffer.sample(now);if(result)display=result;updateTransforms(display);}
+  updateCamera(clamp(raw/1000,0,.5));
+  if(ready)updatePresentation(display,now);
+  renderer.render(scene,camera);state.renderedFrames++;
+  if(raw>0&&Number.isFinite(raw)){frameTimes.push(raw);frameCount++;}showMetrics(now);
 }
 async function init(){
-  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});renderer.outputColorSpace=T.SRGBColorSpace;viewport.appendChild(renderer.domElement);
+  // Avoid multisample overhead on low-end GPUs; high quality uses increased pixel density.
+  renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',alpha:false});renderer.outputColorSpace=T.SRGBColorSpace;viewport.appendChild(renderer.domElement);
   scene=new T.Scene();camera=new T.PerspectiveCamera(48,1,.1,400);
-  scale=Math.min(window.devicePixelRatio||1,1.25);applyScale();buildPitch();updateCamera(0,true);
+  applyProfile();buildPitch();updateCamera(0,true);
   new ResizeObserver(resize).observe(viewport);
-  worker=new Worker('./motion-worker.mjs',{type:'module'});worker.onmessage=({data})=>{prev=latest;latest=data;receivedAt=performance.now();state.simTicks=data.tick;state.positions=Array.from(data.positions);};worker.onerror=e=>fail(e);
+  worker=new Worker('./motion-worker.mjs',{type:'module'});
+  worker.onmessage=({data})=>{
+    if(data.epoch!==epoch)return;
+    latest=data;buffer.push(data,performance.now());state.simTicks=data.tick;state.positions=Array.from(data.positions);
+  };worker.onerror=e=>fail(e);
   $('play').onclick=()=>{running=!running;syncRun();};
-  $('reset').onclick=()=>{const initial=snapshot(createDrill());prev=latest=initial;receivedAt=performance.now();for(const p of players){p.mixer.setTime(0);p.blend=0;}worker.postMessage({type:'reset'});running=true;syncRun();};
-  $('camera').onchange=e=>{cameraMode=state.camera=e.target.value;};
-  $('quality').onchange=e=>{qualityMode=state.quality=e.target.value;slowWindows=fastWindows=0;if(qualityMode==='auto')scale=Math.min(window.devicePixelRatio||1,1.25);applyScale();};
-  $('rate').onchange=e=>{rate=Number(e.target.value);worker.postMessage({type:'rate',value:rate});};
-  document.addEventListener('visibilitychange',()=>{hidden=document.hidden;lastFrame=metricAt=performance.now();frameCount=0;frameTimes=[];syncRun();});
+  $('reset').onclick=()=>{
+    epoch++;buffer.clear();latest=display=snapshot(createDrill());state.simTicks=0;state.positions=Array.from(latest.positions);
+    for(const p of players)p.nextPose=0;
+    updateTransforms(display);worker.postMessage({type:'reset',epoch});running=true;syncRun();
+  };
+  $('camera').onchange=e=>{cameraMode=state.camera=e.target.value;forcePose=true;markDirty(2000);};
+  $('quality').onchange=e=>{qualityMode=state.quality=e.target.value;if(qualityMode==='auto'){adaptive.level=innerWidth<700?0:1;adaptive.slow=adaptive.fast=0;}applyProfile();};
+  $('rate').onchange=e=>{worker.postMessage({type:'rate',value:Number(e.target.value)});};
+  document.addEventListener('visibilitychange',()=>{hidden=document.hidden;buffer.clear();lastFrame=metricAt=performance.now();frameCount=0;frameTimes=[];syncRun();});
   requestAnimationFrame(frame);await loadPlayers();syncRun();
 }
 init().catch(fail);

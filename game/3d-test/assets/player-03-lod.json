@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "sourceSha256": "e75e2fc2e3ea8af3fffec0667086b5507ab01ecbeb898b425fa54a3fbf311596",
+  "baseTriangles": 10946,
+  "vertexCount": 6035,
+  "levels": {
+    "medium": {
+      "offset": 0,
+      "count": 9000,
+      "triangles": 3000,
+      "error": 0.0023850698489695787
+    },
+    "low": {
+      "offset": 18000,
+      "count": 2850,
+      "triangles": 950,
+      "error": 0.008039186708629131
+    }
+  }
+}
