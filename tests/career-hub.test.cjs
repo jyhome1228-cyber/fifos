@@ -6,7 +6,7 @@ const listeners=new Map(),node={innerHTML:"",dataset:{},style:{setProperty(){}},
 let scrolls=0;
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(id){return id==="squad-player-dialog"?dialog:node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){scrolls++}});ctx.window=ctx;
-for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const file of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(file),ctx);
 const league=ctx.FIFOSCore.world([require("../data/england-division-1.json")])[0],team=league.teams[0],coach=ctx.FORZACoaches.profiles[0],career={...ctx.FIFOSCore.createCareer(coach.nameKo,league,team.id,"hub-test"),managerProfileId:coach.id},players=ctx.FIFOSPlayerPacks.validate(require("../data/special-players.json"));
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__hub={setup(s,l,p){state.page="dashboard";state.career=s;state.tab="overview";leagues=[l,...["GER","FRA","ITA","ESP"].map(code=>({id:code+"1",ready:false,teams:[{id:code+"-A",nameKo:code+" A"},{id:code+"-B",nameKo:code+" B"}]}))];packPlayers=p;core.write(localStorage,s);render();},rerender:()=>render(),dirty(){state.lineupDirty=true;render();},clean(){state.lineupDirty=false;render();},career(){return state.career},round(s){state.career=s;state.tab="overview";render();}};',ctx);
@@ -24,6 +24,11 @@ click({squadFilter:"GK"});assert.equal(node.dataset.screenEnter,"false");assert.
 click({tab:"lineup"});assert.match(node.innerHTML,/전술 및 선발 명단/);assert.match(node.innerHTML,/data-motion-text="title"/);
 click({tab:"match"});assert.match(node.innerHTML,/경기 준비/);assert.match(node.innerHTML,/리그 순위/);
 assert.match(node.innerHTML,/빠른 결과 확인/);
+const upcoming=career.fixtures.find(f=>f.round===career.round&&(f.home===career.clubId||f.away===career.clubId));
+const assigned=ctx.FIFOSReferees.crew(career,upcoming);
+assert.equal(assigned.length,3);assert.match(node.innerHTML,/배정 심판/);assert.match(node.innerHTML,/제1부심/);assert.match(node.innerHTML,/제2부심/);
+for(const ref of assigned)assert.ok(node.innerHTML.includes('data-referee-id="'+ref.id+'"'));
+
 for(const [tab,label] of [["schedule","다음 경기 준비"],["standings","순위표"],["records","아직 집계된 선수 기록"],["cups","컵 경기 진행은 아직 준비 중"],["europe","출전권 확정 대기"]]){click({tab});assert.match(node.innerHTML,new RegExp(label));assert.match(node.innerHTML,/data-motion-text="title"/);assert.equal(node.dataset.screenEnter,"true");}
 click({tab:"club"});assert.match(node.innerHTML,/구단 역사/);assert.match(node.innerHTML,/홈 경기장/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);click({player:id});assert.equal(dialog.open,true);
 click({tab:"packs"});assert.match(node.innerHTML,/data-pack-open/);assert.doesNotMatch(node.innerHTML,/class="pack-collection-grid"/);
