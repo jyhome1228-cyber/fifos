@@ -17463,6 +17463,351 @@
             "physical": 67
           },
           "nameKo": "티아구 발렌트"
+        },
+        {
+          "id": "ENG1-P-19",
+          "name": "Jakub Wierzbicki",
+          "nameKo": "야쿠프 비에르즈비츠키",
+          "squad": 3,
+          "role": "GK",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "shirtNumber": 12,
+          "overall": 79,
+          "stats": {
+            "diving": 79,
+            "handling": 78,
+            "kicking": 75,
+            "reflexes": 82,
+            "positioning": 79
+          },
+          "nationality": "Poland"
+        },
+        {
+          "id": "ENG1-P-20",
+          "name": "Kofi Agyemang",
+          "nameKo": "코피 아게망",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "shirtNumber": 20,
+          "overall": 79,
+          "stats": {
+            "pace": 76,
+            "shooting": 48,
+            "passing": 70,
+            "dribbling": 65,
+            "defending": 84,
+            "physical": 85
+          },
+          "nationality": "Ghana"
+        },
+        {
+          "id": "ENG1-P-21",
+          "name": "Ewan Kincaid",
+          "nameKo": "유언 킨케이드",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 23,
+          "shirtNumber": 21,
+          "overall": 79,
+          "stats": {
+            "pace": 85,
+            "shooting": 58,
+            "passing": 78,
+            "dribbling": 78,
+            "defending": 79,
+            "physical": 77
+          },
+          "nationality": "Scotland"
+        },
+        {
+          "id": "ENG1-P-22",
+          "name": "Álvaro Mendieta",
+          "nameKo": "알바로 멘디에타",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "shirtNumber": 22,
+          "overall": 79,
+          "stats": {
+            "pace": 84,
+            "shooting": 56,
+            "passing": 78,
+            "dribbling": 80,
+            "defending": 79,
+            "physical": 76
+          },
+          "nationality": "Spain"
+        },
+        {
+          "id": "ENG1-P-23",
+          "name": "Nikola Vasić",
+          "nameKo": "니콜라 바시치",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 27,
+          "shirtNumber": 23,
+          "overall": 80,
+          "stats": {
+            "pace": 73,
+            "shooting": 60,
+            "passing": 81,
+            "dribbling": 73,
+            "defending": 84,
+            "physical": 83
+          },
+          "nationality": "Serbia"
+        },
+        {
+          "id": "ENG1-P-24",
+          "name": "Isaiah Westerdale",
+          "nameKo": "아이제이아 웨스터데일",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 23,
+          "shirtNumber": 24,
+          "overall": 80,
+          "stats": {
+            "pace": 79,
+            "shooting": 75,
+            "passing": 83,
+            "dribbling": 82,
+            "defending": 73,
+            "physical": 77
+          },
+          "nationality": "England"
+        },
+        {
+          "id": "ENG1-P-25",
+          "name": "Rémi Delacroix",
+          "nameKo": "레미 들라크루아",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "RW"
+          ],
+          "age": 24,
+          "shirtNumber": 25,
+          "overall": 81,
+          "stats": {
+            "pace": 82,
+            "shooting": 79,
+            "passing": 84,
+            "dribbling": 85,
+            "defending": 48,
+            "physical": 65
+          },
+          "nationality": "France"
+        },
+        {
+          "id": "ENG1-P-26",
+          "name": "Caio Furtado",
+          "nameKo": "카이우 푸르타두",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "ST",
+          "secondaryPositions": [
+            "LW"
+          ],
+          "age": 25,
+          "shirtNumber": 26,
+          "overall": 82,
+          "stats": {
+            "pace": 85,
+            "shooting": 85,
+            "passing": 68,
+            "dribbling": 82,
+            "defending": 39,
+            "physical": 81
+          },
+          "nationality": "Brazil"
+        },
+        {
+          "id": "ENG1-P-27",
+          "name": "Renji Takasugi",
+          "nameKo": "렌지 타카스기",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "portrait": {
+            "path": "public/assets/players/P-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254
+          },
+          "position": "RW",
+          "secondaryPositions": [
+            "RM",
+            "LW"
+          ],
+          "age": 22,
+          "shirtNumber": 27,
+          "overall": 81,
+          "stats": {
+            "pace": 87,
+            "shooting": 79,
+            "passing": 78,
+            "dribbling": 85,
+            "defending": 45,
+            "physical": 69
+          },
+          "nationality": "Japan"
         }
       ],
       "formation": "4-3-3",
@@ -17480,9 +17825,9 @@
         "ENG1-P-07"
       ],
       "strength": {
-        "rating": 82.8,
+        "rating": 83,
         "startingXI": 83.9,
-        "bench": 78.1,
+        "bench": 79.2,
         "attack": 84,
         "midfield": 84.3,
         "defence": 83,
