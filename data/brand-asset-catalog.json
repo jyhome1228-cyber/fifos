@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "designStatus": "archived-master; 12 individual league vector exports complete; cup and sponsor exports pending",
+  "designStatus": "archived-master; 12 league vector exports and six original sponsor set vector exports complete; cup and individual sponsor exports pending",
   "brand": "FORZA ELEVEN",
   "archivedOn": "2026-12-24",
   "source": {
@@ -703,6 +703,44 @@
       "artboard": 14,
       "position": 10,
       "fictional": true
+    }
+  ],
+  "sponsorSets": [
+    {
+      "set": 1,
+      "artboard": 9,
+      "count": 10,
+      "assetPath": "public/assets/brand/sponsors/set-01.svg"
+    },
+    {
+      "set": 2,
+      "artboard": 10,
+      "count": 10,
+      "assetPath": "public/assets/brand/sponsors/set-02.svg"
+    },
+    {
+      "set": 3,
+      "artboard": 11,
+      "count": 10,
+      "assetPath": "public/assets/brand/sponsors/set-03.svg"
+    },
+    {
+      "set": 4,
+      "artboard": 12,
+      "count": 10,
+      "assetPath": "public/assets/brand/sponsors/set-04.svg"
+    },
+    {
+      "set": 5,
+      "artboard": 13,
+      "count": 10,
+      "assetPath": "public/assets/brand/sponsors/set-05.svg"
+    },
+    {
+      "set": 6,
+      "artboard": 14,
+      "count": 10,
+      "assetPath": "public/assets/brand/sponsors/set-06.svg"
     }
   ]
 }

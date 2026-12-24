@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FORZA ELEVEN | 감독 커리어</title><link rel="stylesheet" href="../portal.css?v=15"><script defer src="./engine.js?v=4-league-brands"></script><script defer src="./competitions.js?v=1"></script><script defer src="./discipline.js?v=1"></script><script defer src="./fitness.js?v=2"></script><script defer src="./lineup.js?v=3"></script><script defer src="./tactics.js?v=1"></script><script defer src="./season-stats.js?v=1"></script><script defer src="./ratings.js?v=1"></script><script defer src="./ai.js?v=2"></script><script defer src="./match.js?v=10"></script><script defer src="./live.js?v=5"></script><link rel="stylesheet" href="./coaches.css?v=1"><link rel="stylesheet" href="./career-ui.css?v=7-league-brands"><script defer src="./coaches.js?v=1"></script><link rel="stylesheet" href="../stadiums.css?v=1"><script defer src="../data/stadium-assets.js?v=1"></script><script defer src="../data/player-profiles.js?v=1"></script><script defer src="./match-view.js?v=3-replay"></script><script defer src="./game.js?v=26-league-brands"></script><link rel="preload" as="image" href="./forza-eleven-wordmark.svg"><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FORZA ELEVEN | 감독 커리어</title><link rel="stylesheet" href="../portal.css?v=15"><script defer src="./engine.js?v=4-league-brands"></script><script defer src="./competitions.js?v=1"></script><script defer src="./discipline.js?v=1"></script><script defer src="./fitness.js?v=2"></script><script defer src="./lineup.js?v=3"></script><script defer src="./tactics.js?v=1"></script><script defer src="./season-stats.js?v=1"></script><script defer src="./ratings.js?v=1"></script><script defer src="./ai.js?v=2"></script><script defer src="./match.js?v=10"></script><script defer src="./live.js?v=5"></script><link rel="stylesheet" href="./coaches.css?v=1"><link rel="stylesheet" href="./career-ui.css?v=8-onboarding"><script defer src="./coaches.js?v=1"></script><link rel="stylesheet" href="../stadiums.css?v=1"><script defer src="../data/stadium-assets.js?v=1"></script><script defer src="../data/player-profiles.js?v=1"></script><script defer src="./match-view.js?v=3-replay"></script><script defer src="./game.js?v=27-onboarding"></script><link rel="preload" as="image" href="./forza-eleven-wordmark.svg"><style>
 #forza-intro[hidden]{display:none}
 #forza-intro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#fff;overflow:hidden;opacity:1;transition:opacity .46s cubic-bezier(.2,.6,.2,1)}
 .forza-intro-mark{width:min(78vw,560px);position:relative;isolation:isolate}
@@ -14,25 +14,51 @@
 .game-header .forza-wordmark img{display:block;width:100%;height:auto;filter:brightness(0) invert(1)}
 @media(max-width:540px){#forza-intro.forza-play::before{top:calc(50% - 35px)}#forza-intro.forza-play::after{top:calc(50% + 35px)}}
 @media(prefers-reduced-motion:reduce){#forza-intro{transition:none}#forza-intro.forza-play .forza-intro-mark img{animation:none;opacity:1}#forza-intro::before,#forza-intro::after{display:none}}
-</style><noscript><style>#forza-intro{display:none}</style></noscript></head><body class="game"><div id="forza-intro" role="status" aria-label="FORZA ELEVEN 게임 시작"><div class="forza-intro-mark"><img src="./forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55" fetchpriority="high" draggable="false"></div></div><header class="portal-header game-header"><a class="wordmark forza-wordmark" href="../" aria-label="FORZA ELEVEN 홈"><img src="./forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55"></a><nav aria-label="게임 메뉴"><a href="../database/" target="_blank" rel="noopener">구단 도감</a><a href="../">공식 홈페이지</a></nav></header><main id="game-app" aria-live="polite"><section class="launch"><h1>감독 커리어</h1><p>리그 데이터를 불러오는 중…</p></section></main><footer class="portal-footer game-footer"><strong>FORZA ELEVEN</strong><span>개발 빌드 · 로컬 저장</span></footer><script>
+
+#forza-intro{background:#fff;color:#111d2d}
+#forza-intro .forza-intro-mark{grid-area:1/1;transition:opacity .25s ease}
+#forza-intro .forza-intro-partners{grid-area:1/1;align-self:center;justify-self:center;width:min(90vw,1020px);max-height:88dvh;display:grid;gap:clamp(12px,2.5vh,26px);opacity:0;visibility:hidden;transition:opacity .32s ease;pointer-events:none}
+.forza-intro-partners h2{font-size:clamp(12px,1.15vw,15px);font-weight:700;letter-spacing:.16em;text-align:center;margin:0;color:#243147}
+.forza-sponsor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,40px);height:min(72dvh,620px);align-items:center}
+.forza-sponsor-grid img{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;object-position:center}
+#forza-intro.forza-partners .forza-intro-mark{opacity:0;visibility:hidden}
+#forza-intro.forza-partners::before,#forza-intro.forza-partners::after{display:none}
+#forza-intro.forza-partners .forza-intro-partners{opacity:1;visibility:visible}
+#forza-intro .intro-skip{position:absolute;right:clamp(15px,3vw,34px);bottom:clamp(12px,2.5vh,24px);z-index:2;background:white;border:1px solid #d4dae2;padding:9px 16px;font-size:12px;color:#172a45;font-weight:700;cursor:pointer}
+#forza-intro .intro-skip:focus-visible{outline:2px solid #172a45;outline-offset:3px}
+@media(max-width:620px){#forza-intro .forza-intro-partners{width:92vw;gap:12px}.forza-sponsor-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));height:min(71dvh,640px);gap:11px 16px}.forza-intro-partners h2{font-size:12px}}
+@media(max-height:500px) and (min-width:621px){.forza-sponsor-grid{height:67dvh;gap:8px 22px}.forza-intro-partners{gap:6px!important}}
+@media(prefers-reduced-motion:reduce){#forza-intro .forza-intro-mark,#forza-intro .forza-intro-partners{transition:none}}
+</style><noscript><style>#forza-intro{display:none}</style></noscript></head><body class="game"><div id="forza-intro" role="status" aria-label="FORZA ELEVEN 게임 시작"><div class="forza-intro-mark"><img src="./forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55" fetchpriority="high" draggable="false"></div><section class="forza-intro-partners" aria-label="FORZA ELEVEN 게임 내 공식 스폰서 60개"><h2>OUR PARTNERS</h2><div class="forza-sponsor-grid"><img src="../public/assets/brand/sponsors/set-01.svg" alt="VELTRON, NORDVANE, MEROVIA, AXENOR, ORBENTIS, KAVORA, TERAVOLT, LUMERIQ, VELOQ, ASTREVIA" decoding="async"><img src="../public/assets/brand/sponsors/set-02.svg" alt="SOLVENA, MIRAVO, BRENTIQ, ALDESSA, VIONEL, FRESQO, ORELLAN, NUVESSA, TAVIRO, BELVANT" decoding="async"><img src="../public/assets/brand/sponsors/set-03.svg" alt="KORVANT, RIVEXA, MONTIQ, DREVON, STELVIC, AEROVANT, NOVELTIS, FERRONEX, ZENTAVO, GRAVENOR" decoding="async"><img src="../public/assets/brand/sponsors/set-04.svg" alt="AVENTORA, BEXLON, CAVENTIQ, DOMERIS, ELVANDER, FALVORA, GILVERA, HORIZENZA, IVERNEX, JOVELIN" decoding="async"><img src="../public/assets/brand/sponsors/set-05.svg" alt="KELMORE, LORVANI, MAREVIA, NEVORA, OSTELIQ, PAVENTO, QUORVEL, ROSVANI, SORVEX, TRAVESSO" decoding="async"><img src="../public/assets/brand/sponsors/set-06.svg" alt="ULVANT, VARNIQ, WESTORA, XYLENT, YORVEX, ZAVENTIS, BRAVENZA, CORTELIQ, ELMAVEX, FOVENTRA" decoding="async"></div></section><button type="button" class="intro-skip">건너뛰기</button></div><header class="portal-header game-header"><a class="wordmark forza-wordmark" href="../" aria-label="FORZA ELEVEN 홈"><img src="./forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55"></a><nav aria-label="게임 메뉴"><a href="../database/" target="_blank" rel="noopener">구단 도감</a><a href="../">공식 홈페이지</a></nav></header><main id="game-app" aria-live="polite"><section class="launch"><h1>감독 커리어</h1><p>리그 데이터를 불러오는 중…</p></section></main><footer class="portal-footer game-footer"><strong>FORZA ELEVEN</strong><span>개발 빌드 · 로컬 저장</span></footer><script>
 (function(){
- const splash=document.getElementById("forza-intro"),app=document.getElementById("game-app"),mark=splash.querySelector("img");
+ const splash=document.getElementById("forza-intro"),app=document.getElementById("game-app"),mark=splash.querySelector(".forza-intro-mark img"),partners=[...splash.querySelectorAll(".forza-sponsor-grid img")];
  const background=[document.querySelector(".game-header"),app,document.querySelector(".game-footer")].filter(Boolean);
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,initial=app.innerHTML;
- let started=false,minElapsed=false,ready=false,finished=false,minTimer,maxTimer,startTimer;
+ let started=false,partnerPhase=false,minimumDone=false,ready=false,finished=false,logoTimer,partnerTimer,maxTimer,startTimer,waitTimer;
  const observer=new MutationObserver(()=>{if(app.innerHTML!==initial){ready=true;maybeFinish();}});
  function finish(){
-  if(finished)return;finished=true;observer.disconnect();clearTimeout(startTimer);clearTimeout(minTimer);clearTimeout(maxTimer);
+  if(finished)return;finished=true;observer.disconnect();[logoTimer,partnerTimer,maxTimer,startTimer,waitTimer].forEach(clearTimeout);
   splash.classList.add("forza-exit");setTimeout(()=>{splash.hidden=true;background.forEach(el=>el.inert=false)},reduced?0:480);
  }
- function maybeFinish(){if(minElapsed&&ready)finish()}
+ function maybeFinish(){if(minimumDone&&ready)finish();}
+ function partnersStage(){
+  if(finished||partnerPhase)return;partnerPhase=true;clearTimeout(waitTimer);splash.classList.add("forza-partners");
+  partnerTimer=setTimeout(()=>{minimumDone=true;maybeFinish()},reduced?1100:2600);
+ }
+ function waitForPartners(){
+  if(finished)return;if(partners.every(img=>img.complete)){partnersStage();return;}
+  const check=()=>{if(partners.every(img=>img.complete))partnersStage()};
+  partners.forEach(img=>{img.addEventListener("load",check,{once:true});img.addEventListener("error",check,{once:true})});
+  waitTimer=setTimeout(partnersStage,900);
+ }
  function start(){
   if(started||finished)return;started=true;splash.classList.add("forza-play");clearTimeout(startTimer);
-  minTimer=setTimeout(()=>{minElapsed=true;maybeFinish()},reduced?400:1950);
+  logoTimer=setTimeout(waitForPartners,reduced?400:1600);
  }
  background.forEach(el=>el.inert=true);
  observer.observe(app,{childList:true,subtree:true});
+ splash.querySelector(".intro-skip").addEventListener("click",finish);
  if(mark.complete)start();else{mark.addEventListener("load",start,{once:true});mark.addEventListener("error",start,{once:true});startTimer=setTimeout(start,800)}
- maxTimer=setTimeout(finish,6500);
+ maxTimer=setTimeout(finish,8000);
 })();
 </script></body></html>
