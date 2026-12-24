@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "designStatus": "archived-master; 12 league vector exports and six original sponsor set vector exports complete; cup and individual sponsor exports pending",
+  "designStatus": "Archived master; all 12 league and seven cup vector exports complete; sponsor vectors retained.",
   "brand": "FORZA ELEVEN",
   "archivedOn": "2026-12-24",
   "source": {
@@ -184,43 +184,50 @@
       "id": "ENG-CUP",
       "name": "Crown Cup",
       "nameKo": "크라운 컵",
-      "artboard": 7
+      "artboard": 7,
+      "assetPath": "public/assets/brand/cups/ENG-CUP.svg"
     },
     {
       "id": "GER-CUP",
       "name": "Meister Cup",
       "nameKo": "마이스터 컵",
-      "artboard": 7
+      "artboard": 7,
+      "assetPath": "public/assets/brand/cups/GER-CUP.svg"
     },
     {
       "id": "FRA-CUP",
       "name": "Coupe Royale",
       "nameKo": "쿠프 루아얄",
-      "artboard": 7
+      "artboard": 7,
+      "assetPath": "public/assets/brand/cups/FRA-CUP.svg"
     },
     {
       "id": "ITA-CUP",
       "name": "Coppa Prima",
       "nameKo": "코파 프리마",
-      "artboard": 7
+      "artboard": 7,
+      "assetPath": "public/assets/brand/cups/ITA-CUP.svg"
     },
     {
       "id": "ESP-CUP",
       "name": "Copa Real",
       "nameKo": "코파 레알",
-      "artboard": 7
+      "artboard": 7,
+      "assetPath": "public/assets/brand/cups/ESP-CUP.svg"
     },
     {
       "id": "CEC",
       "name": "Champion European Cup",
       "nameKo": "챔피언 유러피언 컵",
-      "artboard": 8
+      "artboard": 8,
+      "assetPath": "public/assets/brand/cups/CEC.svg"
     },
     {
       "id": "CONF",
       "name": "Conference European Cup",
       "nameKo": "컨퍼런스 유러피언 컵",
-      "artboard": 8
+      "artboard": 8,
+      "assetPath": "public/assets/brand/cups/CONF.svg"
     }
   ],
   "sponsors": [

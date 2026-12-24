@@ -1,0 +1,65 @@
+/* The selected club supplies the common interface palette. Match pitch grass,
+   competition identity, card rarity and result colours keep their own meaning. */
+.game #game-app[data-club-theme="true"]{
+ --frame-base:color-mix(in srgb,var(--theme-ui) 77%,#141619);
+ --frame-raised:color-mix(in srgb,var(--theme-ui) 88%,#15181c);
+ --frame-bg:color-mix(in srgb,var(--theme-brand) 6%,#f2f3f5);
+ --frame-line:color-mix(in srgb,var(--theme-brand) 16%,#dfe2e6);
+ --frame-blue:var(--theme-ui);
+ --theme-deep:color-mix(in srgb,var(--theme-ui) 68%,#0e1016);
+ --theme-stage:color-mix(in srgb,var(--theme-ui) 82%,#20242b);
+ --theme-active:color-mix(in srgb,var(--theme-ui) 86%,#fff);
+ --theme-highlight:color-mix(in srgb,var(--theme-brand) 36%,#fff);
+}
+#game-app[data-club-theme="true"] .career-shell .hub-nav{background:var(--frame-base)}
+#game-app[data-club-theme="true"] .career-shell .hub-nav button:not(.active){background:transparent;color:#fff}
+#game-app[data-club-theme="true"] .career-shell .hub-nav button:not(.active):enabled:hover{background:#ffffff16}
+#game-app[data-club-theme="true"] .career-shell .hub-nav button.active{background:#ffffff19;color:white;box-shadow:inset 0 -4px var(--theme-highlight)}
+#game-app[data-club-theme="true"] .career-shell .hub-nav button.active svg{color:var(--theme-highlight)}
+#game-app[data-club-theme="true"] .career-shell .hub-subnav button.active{color:var(--theme-ui);background:var(--theme-soft)}
+#game-app[data-club-theme="true"] .career-shell .hub-season-metrics{background:var(--theme-deep);border-color:var(--theme-deep)}
+#game-app[data-club-theme="true"] .career-shell .hub-metric{background:transparent;border-color:#ffffff22;color:#fff}
+#game-app[data-club-theme="true"] .career-shell .hub-metric :is(span,strong,small){color:#fff}
+#game-app[data-club-theme="true"] .career-shell .hub-metric:hover{background:#ffffff12}
+#game-app[data-club-theme="true"] .hub-match-layout,
+#game-app[data-club-theme="true"] .hub-stadium{background:var(--theme-deep)}
+#game-app[data-club-theme="true"] .hub-stadium:after{background:linear-gradient(color-mix(in srgb,var(--theme-deep) 88%,transparent),color-mix(in srgb,var(--theme-deep) 48%,transparent) 46%,color-mix(in srgb,var(--theme-deep) 94%,transparent))}
+#game-app[data-club-theme="true"] .career-shell .hub-match-actions .button.secondary{background:color-mix(in srgb,var(--theme-deep) 76%,transparent);border-color:#ffffff88;color:#fff}
+#game-app[data-club-theme="true"] .home-pitch{background:linear-gradient(90deg,transparent calc(50% - .5px),#ffffff36 50%,transparent calc(50% + .5px)),var(--theme-stage)}
+#game-app[data-club-theme="true"] .home-pitch b{color:var(--theme-deep)}
+#game-app[data-club-theme="true"] .home-pitch button:hover b{background:var(--theme-highlight)}
+#game-app[data-club-theme="true"] .five-banner{background:linear-gradient(120deg,var(--theme-deep),var(--theme-stage));border-color:var(--theme-highlight);color:white}
+#game-app[data-club-theme="true"] .five-banner small{color:#ffffffda}
+#game-app[data-club-theme="true"] .crown .five-banner{border-color:#ffc25c}
+#game-app[data-club-theme="true"] .five-banner .five-tools button{background:#ffffff14;border-color:#ffffff66;color:#fff}
+#game-app[data-club-theme="true"] .upgrade-preview .upgrade-card-compare{background:radial-gradient(ellipse at 50% 30%,var(--theme-stage),var(--theme-deep) 80%)}
+#game-app[data-club-theme="true"] .career-shell .button.primary:not(:disabled){background:var(--theme-ui);border-color:var(--theme-ui);color:white}
+#game-app[data-club-theme="true"] .tac-pitch{background-color:var(--theme-stage);background-image:repeating-linear-gradient(0deg,#fff0 0 12.5%,#ffffff06 12.5% 25%)}
+#game-app[data-club-theme="true"] :is(.ko-rows header,.ko-end,.ko-toolbar button){background:var(--theme-deep)}
+#game-app[data-club-theme="true"] .ko-tree{background:var(--theme-soft)}
+#game-app[data-club-theme="true"] .knock-node.knock-own{border-color:var(--theme-ui)}
+#game-app[data-club-theme="true"] .knock-node .advanced{background:var(--theme-soft);color:var(--theme-ui)}
+#game-app .competition-label{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+#game-app .competition-mark{width:104px;height:32px;object-fit:contain;object-position:left center;background:none!important;box-shadow:none;border:0;padding:0;flex:none}
+#game-app .night-mark{filter:brightness(0) invert(1);background:transparent!important}
+#game-app .hub-season{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#game-app .hub-season .season-mark{width:105px;height:31px}
+#game-app .cup-selector button{display:grid;justify-items:start;align-content:center;gap:5px;padding:14px;min-height:102px;color:#19232b;background:white}
+#game-app .cup-selector button.active{background:var(--theme-soft);border-color:var(--theme-ui);box-shadow:inset 0 -3px var(--theme-ui);color:var(--theme-ui)}
+#game-app .cup-selector button small{color:#536171}
+#game-app .cup-selector-mark{width:min(100%,150px);height:43px;object-fit:contain;object-position:left center;background:transparent}
+#game-app .cup-hero-mark{width:145px;height:52px}
+#game-app .europe-brand{min-height:74px;display:flex;align-items:center}
+#game-app .europe-mark{width:min(100%,220px);height:66px;object-fit:contain;object-position:left center;background:transparent}
+#game-app .europe-card{background:#fff;color:#19232b;border:1px solid var(--frame-line);border-top:4px solid var(--theme-ui)}
+#game-app .europe-card :is(h2,p,.competition-stats strong,.competition-stats span){color:#19232b}
+#game-app .cup-ceremony-brand{display:flex;justify-content:center;margin-bottom:12px}
+#game-app .cup-ceremony-brand .competition-mark{width:126px;height:45px;object-position:center}
+#game-app .pm-fixture-label .pm-league-logo,#game-app .pm-kickoff-league .pm-league-logo{background:transparent!important;box-shadow:none;padding:0}
+@media(max-width:760px){
+ #game-app .competition-label{gap:5px}
+ #game-app .competition-mark{width:83px;height:25px}
+ #game-app .cup-selector button{padding:10px;min-height:88px}
+ #game-app .cup-selector-mark{height:35px}
+ #game-app .cup-hero-mark{width:110px;height:40px}
+}
