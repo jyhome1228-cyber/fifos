@@ -14,7 +14,7 @@
   return team.startingXI.map((id,i)=>{const p=by.get(id),slot=slots[i],prev=old?.find(q=>q.id===id)||old?.find(q=>q.side===side&&q.index===i),row=slot.row,n=shape[row].length,
    x=fx(row===0?4.5:22+(row-1)*52/Math.max(1,shape.length-2),d),lane=n===1?34:8+slot.index*52/(n-1),y=d>0?lane:H-lane;
    return {id,side,index:i,row,role:p.tacticalRole||"normal",position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
-    pace:stat(p,"pace"),pass:stat(p,"passing"),shoot:stat(p,"shooting"),dribble:stat(p,"dribbling"),def:stat(p,"defending"),physical:stat(p,"physical"),keeper:(stat(p,"reflexes")+stat(p,"handling")+stat(p,"positioning"))/3,
+    pace:stat(p,"pace"),pass:row===0?stat(p,"kicking"):stat(p,"passing"),shoot:stat(p,"shooting"),dribble:stat(p,"dribbling"),def:stat(p,"defending"),physical:stat(p,"physical"),keeper:stat(p,"diving")*.28+stat(p,"handling")*.20+stat(p,"reflexes")*.32+stat(p,"positioning")*.20,
     fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
   });
  }

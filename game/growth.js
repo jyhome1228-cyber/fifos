@@ -12,7 +12,10 @@
    if(!f||!Number.isInteger(f.homeGoals)||f.homeGoals<0||!Number.isInteger(f.awayGoals)||f.awayGoals<0||!f.report)return;
    const side=f.home===c.clubId?"home":f.away===c.clubId?"away":null;if(!side)return;
    const key=[scope,f.round,f.id||"",f.home,f.away].join("|");if(seen.has(key))return;seen.add(key);
-   const rated=f.report.ratings?.[side],fit=f.report.fitness?.[side],rows=Array.isArray(rated)&&rated.length?rated:Array.isArray(fit)?fit:[];
+   // Reports use compact rating arrays [id, position, minutes, ...] in live matches.
+   // Older reports may carry objects; fitness is the fallback when ratings are missing.
+   const rated=f.report.ratings?.[side],fit=f.report.fitness?.[side];
+   const rows=Array.isArray(rated)&&rated.length?rated.map(r=>Array.isArray(r)?{id:r[0],minutes:r[2]}:r):Array.isArray(fit)?fit:[];
    for(const id of new Set(rows.filter(r=>typeof r?.id==="string"&&Number.isFinite(r.minutes)&&r.minutes>0).map(r=>r.id)))counts[id]=(counts[id]||0)+1;
   };
   for(const f of c.fixtures||[])add(f,"league");

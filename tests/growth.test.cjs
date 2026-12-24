@@ -46,3 +46,9 @@ test("earned points accumulate and feed the real match profile without changing 
  const before=M.profile(full),c1=G.spend(c,full,p.id,"shooting"),c2=G.spend(c1,full,p.id,"shooting"),after=M.profile(R.withTeam(c2,full));
  assert.equal(G.info(c2,p.id).points,0);assert(after.attack>before.attack);assert.equal(p.stats.shooting,80);
 });
+
+test("compact rating rows from the production engine, object history and fitness fallback",()=>{
+ const c=career(0),compact=match(1,[[p.id,"ST",90,7.2],[p.id,"ST",90,7.2],[q.id,"GK",0,6.0]]);
+ const legacy=match(2,[fixture(p.id,10)]),fallback={...match(3,[]),report:{fitness:{home:[fixture(p.id,30),fixture(q.id,90)]}}};
+ c.fixtures=[compact,legacy,fallback];assert.equal(G.info(c,p.id).appearances,3);assert.equal(G.info(c,q.id).appearances,1);
+});
