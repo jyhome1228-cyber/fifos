@@ -1,0 +1,52 @@
+#game-app .growth-page{margin-bottom:16px;color:#172a45}
+#game-app .growth-header{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(100deg,#101d31,color-mix(in srgb,var(--club-color,#172a45) 30%,#0a192b));color:#fff;padding:20px 24px}
+#game-app .growth-header h2{margin:0 0 6px;font-size:22px;font-weight:700}
+#game-app .growth-header p{margin:0;color:#c8d6e3;font-size:12px}
+#game-app .growth-total{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 12px;white-space:nowrap}
+#game-app .growth-total span{font-size:11px;color:#cfdfed}
+#game-app .growth-total strong{font-size:22px;font-variant-numeric:tabular-nums}
+#game-app .growth-total small{font-size:11px}
+#game-app .growth-layout{display:grid;grid-template-columns:minmax(260px,0.9fr) minmax(0,1.3fr);gap:10px;margin-top:10px}
+#game-app .growth-roster,#game-app .growth-detail{margin:0;min-width:0;padding:14px;border-radius:0;background:white}
+#game-app .growth-table-heading{display:grid;grid-template-columns:minmax(0,1fr) 54px 36px;gap:8px;padding:8px 6px;color:#52677d;font-size:11px;border-bottom:1px solid #dce2e8}
+#game-app .growth-roster-list{max-height:580px;overflow:auto}
+#game-app .growth-player{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) 54px 36px;align-items:center;gap:8px;padding:8px 6px;border:0;border-bottom:1px solid #e4e8ed;background:#fff;color:#152438;text-align:left;border-radius:0;cursor:pointer}
+#game-app .growth-player.active{background:#edf3f8;box-shadow:inset 3px 0 var(--club-color,#244b74)}
+#game-app .growth-player:focus-visible,#game-app .growth-stat button:focus-visible{outline:2px solid #3176ac;outline-offset:-2px}
+#game-app .growth-face{width:42px;height:44px;display:block;overflow:hidden}
+#game-app .growth-face .squad-portrait{width:100%;height:100%;display:block;position:relative;overflow:hidden}
+#game-app .growth-player-name{display:grid;min-width:0;gap:3px}
+#game-app .growth-player-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#game-app .growth-player-name small,#game-app .growth-player-level{font-size:11px;color:#52677d}
+#game-app .growth-player-points{text-align:center;font-variant-numeric:tabular-nums;color:#7b8c9c}
+#game-app .growth-player-points.available{color:#185f3c;font-size:17px}
+#game-app .growth-player-hero{display:grid;grid-template-columns: minmax(110px,160px) minmax(0,1fr);align-items:center;gap:16px;margin-bottom:18px}
+#game-app .growth-card{min-width:0}
+#game-app .growth-card .fe-card{width:100%;max-width:160px}
+#game-app .growth-identity{display:grid;gap:6px;min-width:0}
+#game-app .growth-identity>strong{font-size:19px;overflow-wrap:anywhere}
+#game-app .growth-identity>span,#game-app .growth-identity>small{font-size:12px;color:#556a80}
+#game-app .growth-level,#game-app .growth-balance{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#game-app .growth-level b{font-size:23px}
+#game-app .growth-level span{font-size:11px;color:#52677d}
+#game-app .growth-meter{height:5px;background:#e1e7ee;overflow:hidden}
+#game-app .growth-meter i{height:100%;display:block;background:var(--club-color,#244b74)}
+#game-app .growth-balance{padding:8px 0;border-top:1px solid #dce2e8;margin-top:4px;font-size:12px}
+#game-app .growth-balance b{font-size:18px;color:#185f3c}
+#game-app .growth-stat,#game-app .growth-stat-heading{display:grid;grid-template-columns:minmax(0,1fr) 52px 48px 56px;align-items:center;gap:8px;border-bottom:1px solid #e5e9ee;padding:7px 0;text-align:center;font-variant-numeric:tabular-nums}
+#game-app .growth-stat-heading{color:#52677d;font-size:11px}
+#game-app .growth-stat>span,#game-app .growth-stat-heading>span:first-child{text-align:left;font-size:13px}
+#game-app .growth-stat strong{font-size:18px}
+#game-app .growth-stat strong.high{color:#c2680a}
+#game-app .growth-stat strong.elite{color:#b72c35}
+#game-app .growth-stat small{color:#185f3c}
+#game-app .growth-stat button{background:var(--club-color,#244b74);color:white;border:0;border-radius:0;padding:7px;min-height:32px;cursor:pointer;font-weight:700}
+#game-app .growth-stat button:disabled{background:#e9edf1;color:#778796;cursor:not-allowed}
+#game-app .growth-note,#game-app .growth-message{font-size:12px;color:#52677d;line-height:1.5;margin:10px 0 0}
+#game-app .growth-message:empty{display:none}
+#game-app .growth-message{color:#185f3c;font-weight:700}
+#game-app .profile-growth{display:grid;gap:6px;padding:10px;border:1px solid #dce2e8;color:#172a45;background:#fff}
+#game-app .profile-growth b{font-size:18px}
+#game-app .profile-growth span{font-size:12px}
+@media(max-width:800px){#game-app .growth-layout{grid-template-columns:1fr}#game-app .growth-roster-list{max-height:260px}#game-app .growth-header{padding:14px;align-items:flex-start}#game-app .growth-header h2{font-size:19px}}
+@media(max-width:480px){#game-app .growth-header{flex-direction:column;gap:8px}#game-app .growth-total{grid-template-columns:auto auto auto auto}#game-app .growth-player-hero{grid-template-columns:110px minmax(0,1fr);gap:10px}#game-app .growth-stat,#game-app .growth-stat-heading{grid-template-columns:minmax(0,1fr) 42px 34px 46px;gap:5px}}

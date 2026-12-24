@@ -1,0 +1,63 @@
+"use strict";
+(function(root){
+ // FORZA ELEVEN: one earned point per level; no passive stat increase.
+ const VERSION=1,CAP=109,KEYS=["pace","shooting","passing","dribbling","defending","physical","diving","handling","kicking","reflexes","positioning","stamina","leadership"];
+ const hash=id=>{let n=2166136261;for(const ch of String(id)){n^=ch.charCodeAt(0);n=Math.imul(n,16777619);}return n>>>0;};
+ const required=(id,level)=>5+(hash(id)%3+level-1)%3;
+ function appearances(c){
+  // A temporary cup session replaces league fixtures; retain canonical pre-match counts.
+  if(c.growthAppearanceContext)return {...c.growthAppearanceContext};
+  const counts=Object.create(null),seen=new Set();
+  const add=(f,scope)=>{
+   if(!f||!Number.isInteger(f.homeGoals)||f.homeGoals<0||!Number.isInteger(f.awayGoals)||f.awayGoals<0||!f.report)return;
+   const side=f.home===c.clubId?"home":f.away===c.clubId?"away":null;if(!side)return;
+   const key=[scope,f.round,f.id||"",f.home,f.away].join("|");if(seen.has(key))return;seen.add(key);
+   const rated=f.report.ratings?.[side],fit=f.report.fitness?.[side],rows=Array.isArray(rated)&&rated.length?rated:Array.isArray(fit)?fit:[];
+   for(const id of new Set(rows.filter(r=>typeof r?.id==="string"&&Number.isFinite(r.minutes)&&r.minutes>0).map(r=>r.id)))counts[id]=(counts[id]||0)+1;
+  };
+  for(const f of c.fixtures||[])add(f,"league");
+  if(c.crownCup?.season===c.season)for(const r of c.crownCup.rounds||[])for(const f of r.fixtures||[])add(f,"cup:"+r.round);
+  return counts;
+ }
+ function progress(id,n){
+  let level=1,remaining=Math.max(0,Math.floor(Number(n)||0)),need=required(id,level);
+  while(remaining>=need){remaining-=need;level++;need=required(id,level);}
+  return {level,earned:level-1,played:remaining,need,appearances:n||0};
+ }
+ function hasAllocations(c){return !!Object.keys(c?.growth?.allocations||{}).length;}
+ function ledger(c){
+  const counts=appearances(c),records=c.growth?.allocations??{};
+  if(!records||typeof records!=="object"||Array.isArray(records))throw Error("성장 포인트 기록 오류");
+  const allocations=Object.create(null);
+  for(const [id,stats] of Object.entries(records)){
+   if(!id||!stats||typeof stats!=="object"||Array.isArray(stats))throw Error("성장 포인트 기록 오류");
+   const entries=Object.entries(stats);if(entries.some(([k,v])=>!KEYS.includes(k)||!Number.isInteger(v)||v<1))throw Error("성장 능력치 기록 오류");
+   if(entries.reduce((a,[,v])=>a+v,0)>progress(id,counts[id]).earned)throw Error("성장 포인트 초과 사용");
+   allocations[id]=Object.fromEntries(entries);
+  }
+  return {counts,allocations};
+ }
+ function info(c,id,log=ledger(c)){
+  const a=log.allocations[id]||{},spent=Object.values(a).reduce((n,v)=>n+v,0),p=progress(id,log.counts[id]);
+  return {...p,spent,points:p.earned-spent,allocations:{...a}};
+ }
+ function apply(c,p,log=ledger(c)){
+  const a=log.allocations[p.id];if(!a||!Object.keys(a).length)return p;
+  const signature=KEYS.filter(k=>a[k]).map(k=>k+":"+a[k]).join("|");
+  if(p.growthSignature===signature)return p; // repeated roster construction cannot stack points.
+  const raw=p.growthBaseStats??p.baseStats??p.stats??{},ovr=p.growthBaseOverall??p.baseOverall??p.overall;
+  const {baseStats,baseOverall,enhancementLevel,...rest}=p;
+  // Enhancement runs after growth and sees the trained base stats. Never increase OVR automatically.
+  return {...rest,overall:ovr,stats:Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Number.isFinite(v)&&a[k]?Math.min(CAP,v+a[k]):v])),growthBaseStats:{...raw},growthBaseOverall:ovr,growthSignature:signature};
+ }
+ function spend(c,rawTeam,id,key){
+  if(!rawTeam||rawTeam.id!==c.clubId||!KEYS.includes(key))throw Error("올바른 선수와 능력치를 선택하세요.");
+  const log=ledger(c),g=info(c,id,log),team=root.FIFOSRoster?.withTeam(c,rawTeam)||rawTeam,p=team.players.find(x=>x.id===id);
+  if(!p)throw Error("등록된 내 구단 선수만 성장할 수 있습니다.");
+  if(g.points<1)throw Error("사용 가능한 성장 포인트가 없습니다.");
+  if(!Number.isFinite(p.stats?.[key]))throw Error("선수에게 없는 능력치입니다.");
+  if(p.stats[key]>=CAP)throw Error("최대 능력치에 도달했습니다.");
+  return {...c,growth:{version:VERSION,allocations:{...log.allocations,[id]:{...g.allocations,[key]:(g.allocations[key]||0)+1}}}};
+ }
+ root.FIFOSGrowth={VERSION,CAP,KEYS,required,appearances,progress,hasAllocations,ledger,info,apply,spend};
+})(globalThis);

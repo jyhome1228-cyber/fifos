@@ -14,12 +14,12 @@
  }
  function withTeam(career,team){
   if(!team||team.id!==career?.clubId)return team;
-  const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career);if(!list.length&&!log?.levels.size)return team;
+  const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;if(!list.length&&!log?.levels.size&&!growthLog)return team;
   const ids=new Set(list.map(p=>p.id)),players=[...team.players.filter(p=>!ids.has(p.id)),...list.map(refreshProfile)];
-  return {...team,players:log?players.map(p=>enhance.player(career,p,log)):players};
+  return {...team,players:players.map(p=>{const trained=growthLog?growth.apply(career,p,growthLog):p;return log?enhance.player(career,trained,log):trained;})};
  }
  function withLeague(career,league){
-  if(!league||league.id!==career?.leagueId||(!recruits(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size))return league;
+  if(!league||league.id!==career?.leagueId||(!recruits(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
   return {...league,teams:league.teams.map(t=>withTeam(career,t))};
  }
  function register(career,players,team,id){
