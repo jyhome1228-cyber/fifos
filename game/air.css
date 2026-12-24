@@ -141,3 +141,52 @@ body.game #game-app .career-setup .draft-orbit-flow.draft-orbit-club .draft-orbi
  html:not([data-forza-reduce-motion=true]) #game-app .draft-orbit-club .select-club-detail :is(.select-club-identity,.select-club-facts,.identity-stars){animation:air-pick .24s ease-out both}
  html:not([data-forza-reduce-motion=true]) #game-app :is(.upgrade-roster-item,.draft-orbit-club [data-orbit-view=grid] .draft-orbit-card){transition:background-color .14s,box-shadow .14s}
 }
+/* Reward stage. All lights sit behind the portrait. */
+#upgrade-dialog,#pack-reveal:not(.pack-profile-dialog){width:min(94vw,660px);border:0;background:#08182c}
+#upgrade-dialog::backdrop,#pack-reveal::backdrop{background:#020e20cc;backdrop-filter:blur(5px)}
+#upgrade-dialog .upgrade-reveal,#pack-reveal .opening{
+ --beam:#71d8ff;position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 44%,color-mix(in srgb,var(--beam) 35%,#0d223d),transparent 65%),linear-gradient(125deg,#071426,#102d4d 54%,#08172a);
+ border-block:2px solid var(--beam);padding:clamp(14px,3vh,32px) 18px;gap:14px}
+#upgrade-dialog .success{--beam:#ffd078}
+#upgrade-dialog .failure{--beam:#ff988c}
+#pack-reveal .opening{--beam:#ffda8b;display:grid;place-items:center;min-height:min(82dvh,570px)}
+#upgrade-dialog h2,#pack-reveal .opening h2{font-size:clamp(21px,3vh,28px);color:white;letter-spacing:-.03em;font-weight:700}
+#upgrade-dialog .upgrade-reveal-card{width:min(62%,33dvh,240px);box-shadow:0 14px 35px #0006,0 0 0 1px var(--beam)}
+#upgrade-dialog .upgrade-reveal-summary{font-size:21px;font-weight:700;color:var(--beam);font-variant-numeric:tabular-nums}
+#upgrade-dialog .upgrade-reveal p{color:#dceaf8;margin:0;font-size:14px}
+#upgrade-dialog .upgrade-reveal .button,#pack-reveal .opening .pack-btn{background:var(--beam);color:#06192e;font-weight:700;width:min(310px,100%);border:0;border-radius:0}
+#upgrade-dialog .upgrade-reveal-glow,#pack-reveal .pack-reveal-lights{
+ position:absolute;inset:0;z-index:-1;opacity:.55;pointer-events:none;
+ background:repeating-conic-gradient(from 12deg at 50% 45%,transparent 0 14deg,color-mix(in srgb,var(--beam) 28%,transparent) 15deg,transparent 18deg);
+ mask-image:radial-gradient(ellipse,#000 10%,transparent 72%);animation:none}
+#upgrade-dialog .opening .upgrade-reveal-summary:after{content:"";display:block;width:min(55vw,260px);height:5px;margin-top:10px;transform-origin:left;background:repeating-linear-gradient(105deg,var(--beam) 0 21px,transparent 21px 24px)}
+#pack-reveal .pack-opening-foil{position:relative;display:grid;animation:none}
+#pack-reveal .foil-copy,#pack-reveal .pack-opening-flash{display:none}
+#pack-reveal.pack-award #pack-dialog-title{background:linear-gradient(105deg,#081931 45%,color-mix(in srgb,var(--rarity) 55%,#0a213d));font-size:19px;font-weight:700;border-left:5px solid #ffd078}
+#pack-reveal.pack-award .pack-profile-layout{background:linear-gradient(109deg,#102744 0 21%,#e9f1fa 21.1%,#fff 61%)}
+@media(max-width:600px){#pack-reveal.pack-award .pack-profile-layout{background:#f4f8fc}}
+@keyframes fe-load{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes fe-focus{0%{transform:perspective(850px) translateY(13px) rotateY(-19deg) scale(.84)}70%{transform:scale(1.035)}100%{transform:none}}
+@keyframes fe-lock{0%{transform:scale(.95)}72%{transform:scale(1.035)}94%,100%{transform:scale(.96)}}
+@keyframes fe-wave{0%{opacity:0;transform:scale(.45)}45%{opacity:1}100%{opacity:.55;transform:scale(1.15)}}
+@keyframes fe-drop{0%,100%{transform:none}25%{transform:translate(-6px,5px) rotate(-2deg)}50%{transform:translate(4px,4px) rotate(1deg)}75%{transform:translate(-2px,1px)}}
+@keyframes fe-break{0%,68%{transform:none;opacity:1}100%{transform:translateX(var(--tear)) rotate(var(--twist));opacity:0}}
+@keyframes fe-slit{0%,56%{opacity:0;transform:scaleY(0)}73%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scale(9,1.2)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]){
+ & #upgrade-dialog .opening .upgrade-reveal-summary:after{animation:fe-load 1.46s cubic-bezier(.3,0,.3,1) both}
+ & #upgrade-dialog .opening .upgrade-reveal-card{animation:fe-lock 1.5s both}
+ & #upgrade-dialog .success .upgrade-reveal-card,& #pack-reveal.pack-award .pack-result-card{animation:fe-focus .54s cubic-bezier(.18,.7,.25,1) both}
+ & #upgrade-dialog .success .upgrade-reveal-glow{animation:fe-wave .72s ease-out both}
+ & #upgrade-dialog .failure .upgrade-reveal-card{animation:fe-drop .36s ease-out both}
+ & #upgrade-dialog :is(.success,.failure) .upgrade-reveal-summary,& #pack-reveal.pack-award .pack-profile-main{animation:air-in .32s .22s ease-out backwards}
+ & #pack-reveal .pack-opening-foil{animation:fe-focus .55s both}
+ & #pack-reveal .pack-opening-foil>*{grid-area:1/1;animation:fe-break 1.4s ease-in both}
+ & #pack-reveal .pack-opening-foil>.pack-foil{--tear:-83%;--twist:-12deg;clip-path:polygon(0 0,55% 0,46% 54%,53% 52%,42% 100%,0 100%)}
+ & #pack-reveal .pack-opening-foil>.foil-copy{display:grid;--tear:83%;--twist:12deg;clip-path:polygon(54.5% 0,100% 0,100% 100%,41.5% 100%,52.5% 52%,45.5% 54%)}
+ & #pack-reveal .pack-opening-foil:after{content:"";position:absolute;inset:0 calc(50% - 2px);background:#fff6de;box-shadow:0 0 15px 5px #ffd792;animation:fe-slit 1.4s both}
+ }
+}
+html[data-forza-reduce-motion=true] :is(#pack-reveal,#upgrade-dialog) *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){:is(#pack-reveal,#upgrade-dialog) *{animation:none!important;transition:none!important}}
