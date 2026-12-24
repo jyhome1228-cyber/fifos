@@ -160,3 +160,67 @@ body.game #game-app[data-club-theme="true"] .upgrade-layout .dash-card.upgrade-p
 #game-app[data-club-theme="true"] .career-shell .hub-season-metrics{background:linear-gradient(105deg,#11243b,#203b59)}
 #game-app[data-club-theme="true"] :is(.pm-fixture-hero,.pm-kickoff){border-color:#203b59}
 #game-app[data-club-theme="true"] :is(.pm-fixture-hero,.pm-kickoff)::before{background:linear-gradient(110deg,#10243b,#204664)}
+
+/* Cross-screen readability QA. Keep visual identity separate from interface
+   controls: kit/crest/card art and on-pitch player markers are untouched. */
+.game #game-app{--ui-home:#203b59;--ui-away:#7899b1;--ui-muted:#4a5d70;--ui-gold-text:#775013}
+#game-app .fe-card .card-name>span,#squad-player-dialog .fe-card .card-name>span,
+#pack-reveal .fe-card .card-name>span{color:#43566b}
+#game-app .framed-squad-card .squad-card-meta,
+#game-app .tac-roster-player:not(.unavailable) .tac-roster-content small,
+#game-app .tac-roster-filters button small,
+#game-app .pack-workspace .pack-note{color:var(--ui-muted)}
+#game-app .growth-player-points:not(.available){color:#53687b}
+#game-app .growth-stat strong.high{color:#8c500b}
+#game-app .career-setup .setup-picker-heading .draft-orbit-status{color:#4a5d70}
+#game-app .career-setup .coach-carousel-counter,
+#game-app .career-setup .draft-orbit-count{background:#edf4fa;color:#40566b;padding:3px 8px}
+#game-app .career-setup .coach-carousel-counter b,
+#game-app .career-setup .draft-orbit-count b{color:#172a45}
+#game-app .career-setup .onboarding-action-inner .button.primary:enabled{background:#203b59;color:#fff;border-color:#203b59}
+#game-app .career-setup .onboarding-action-inner .button.primary:disabled{background:#e2e7ec;color:#506072;border-color:#e2e7ec}
+
+/* Match comparison colours are fixed across clubs. The pitch and its
+   legend still carry the actual playing sides to identify players. */
+#game-app[data-club-theme="true"] .broadcast-shell .broadcast-stadium-shade{background:linear-gradient(95deg,#10243be0,#10243b70 45% 55%,#10243be0)}
+#game-app .result-match-details .result-stat-team strong{color:#203b59}
+#game-app .result-match-details .match-stat .match-bar i:first-child,
+#game-app .broadcast-stat .match-bar i:first-child{background:var(--ui-home)}
+#game-app .result-match-details .match-stat .match-bar i:last-child,
+#game-app .broadcast-stat .match-bar i:last-child{background:var(--ui-away)}
+#game-app .result-match-details .result-highlight-item.is-own-event{box-shadow:inset 3px 0 var(--ui-home);background:#fff}
+#game-app .result-match-details .result-highlight-item.is-rival-event{box-shadow:inset 3px 0 var(--ui-away);background:#f5f7f9}
+#game-app .result-match-details .result-highlight-item.is-goal{background:#e7f0f8}
+#game-app .result-match-details .result-highlight-item.is-rival-event.is-goal{background:#e9edf1}
+#game-app .result-match-details .result-highlight-item:hover:enabled{background:#dcebf7}
+#game-app .result-highlight-item.is-goal .result-highlight-minute>small{color:#775013}
+#game-app .result-rating-team>header span,
+#game-app .result-team-average small,
+#game-app .result-rating-labels,
+#game-app .result-rating-player small{color:#4a5d70}
+#game-app .result-mom-mini{color:#674608;background:#f4e0a7}
+#game-app #broadcast-feed .broadcast-event{border-left-color:var(--ui-home)}
+#game-app #broadcast-feed .broadcast-event[data-side=away]{border-left-color:var(--ui-away)}
+#game-app #broadcast-feed .broadcast-event.rival-event.goal-event:not(.red-event){background:#e9edf1;box-shadow:inset 0 0 0 1px #c3d0db}
+#game-app #broadcast-feed .rival-event.goal-event:not(.red-event) .broadcast-event-kind{background:#4a5d70;color:#fff}
+#game-app .broadcast-event.goal-event.rival-event:not(.red-event)>div strong,
+#game-app .broadcast-event.goal-event.rival-event:not(.red-event)>b{color:#203b59}
+#game-app .broadcast-pitch-wrap canvas,#game-app .replay-pitch canvas,dialog .replay-pitch canvas{color:#fff}
+.cup-night{background:radial-gradient(ellipse at 50% 40%,#ffd46d52,transparent 62%),linear-gradient(120deg,#06182b,#203b59,#071528)}
+
+/* Acquired-player text sits on a predictable light surface at all widths.
+   The foil and special gold legend reveal keep their collectible identity. */
+#pack-reveal.pack-award .pack-profile-reveal{display:block;width:100%;max-width:none;padding:0;min-height:0;background:#fff;color:#172234}
+#pack-reveal.pack-award .pack-reveal-inner{width:100%;max-width:none}
+#pack-reveal.pack-award:not(.legend-draw) #pack-dialog-title{display:block;width:100%;box-sizing:border-box;background:linear-gradient(112deg,#10243b,#204664);color:#fff;border-left:4px solid #90cbee;text-align:left}
+#pack-reveal.legend-draw.pack-award #pack-dialog-title{display:block;width:100%;box-sizing:border-box;text-align:left}
+#pack-reveal.pack-award .pack-profile-layout{background:#f2f6fa;color:#172234}
+#pack-reveal.legend-draw.pack-award .pack-profile-layout{background:#fff8e8;color:#172234}
+#pack-reveal.pack-award .pack-profile-class{color:#203b59}
+#pack-reveal.legend-draw.pack-award .pack-profile-class{color:#775013}
+#pack-reveal.pack-award .pack-profile-name h3,
+#pack-reveal.pack-award .pack-profile-stats{color:#172234}
+#pack-reveal.pack-award .pack-profile-roman{color:#4a5d70}
+#pack-reveal.pack-award .pack-profile-track i{background:#203b59}
+#pack-reveal.legend-draw.pack-award .pack-profile-track i{background:#94701e}
+#pack-reveal.pack-award .pack-profile-footer{width:100%;box-sizing:border-box;color:#172234}
