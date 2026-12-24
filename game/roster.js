@@ -22,6 +22,14 @@
  function withTeam(career,team){
   if(!team||!career)return team;
   if(team.id!==career.clubId){
+   for(const d of career.leagueDeals||[]){
+    if(d.seller===team.id&&team.players.some(p=>p.id===d.player.id))team={...team,players:team.players.filter(p=>p.id!==d.player.id),startingXI:team.startingXI.map(id=>id===d.player.id?d.cover:id)};
+    if(d.buyer===team.id&&!team.players.some(p=>p.id===d.player.id)){
+     const players=[...team.players,d.player];
+     const startingXI=team.startingXI.map(id=>id===d.replaces?d.player.id:id);
+     team={...team,players,startingXI};
+    }
+   }
    const departures=new Set((career.signings||[]).filter(x=>x.seller===team.id).map(x=>x.player.id));
    if(departures.size){
     const players=team.players.filter(p=>!departures.has(p.id));
@@ -39,7 +47,7 @@
  }
  function withLeague(career,league){
   if(league&&career&&league.id!==career.leagueId&&career.signings?.some(x=>league.teams.some(t=>t.id===x.seller)))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
-  if(!league||league.id!==career?.leagueId||(!career.freeAgents?.length&&!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
+  if(!league||league.id!==career?.leagueId||(!career.leagueDeals?.length&&!career.freeAgents?.length&&!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
   return {...league,teams:league.teams.map(t=>withTeam(career,t))};
  }
  function register(career,players,team,id){

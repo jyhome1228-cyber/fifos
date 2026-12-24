@@ -35,7 +35,7 @@ function post(c,f,key,t,l,cup){
  const p=current(c),home=f.home===c.clubId,win=f.penaltyWinner?f.penaltyWinner===c.clubId:(f.homeGoals-f.awayGoals)*(home?1:-1)>0;
  const past=Object.values(c.finances||{}).filter(x=>x.season===c.season);
  const form=past.slice(-5).filter(x=>x.win).length;
- const attendance=home?Math.floor((t.stadium?.capacity||10000)*(.72+.04*form+(cup ? .05 : 0))):0;
+ const attendance=home?Math.floor((t.stadium?.capacity||10000)*Math.min(1,.72+.04*form+(cup ? .05 : 0)+((c.fans??60)-60)*.002)):0;
  const gate=Math.round(180*Math.sqrt(attendance/20000)),wages=cup?0:payroll(c,t).due,tv=cup?0:distribution(l,c.clubId);
  const sponsor=p?p.pay+(win?p.win:0)+Math.floor(attendance*p.gate/1000):0;
  const xp=p?.xp&&(past.filter(x=>x.partner===p.id).length+1)%p.xp===0?1:0;

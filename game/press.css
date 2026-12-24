@@ -1,0 +1,15 @@
+#game-app .press-board{background:white;color:#142b41;border:1px solid #d1dce5}
+.press-board article,.press-board details,.press-lead{padding:16px 20px}
+.press-lead,.press-move{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#game-app .press-lead{background:linear-gradient(110deg,#102439,#21476a);color:white}
+#game-app .press-lead h2{font-size:20px;color:white;margin:6px 0}
+#game-app .press-lead b{display:block;font-size:25px;color:#ffdb76}
+.press-lead span,.press-board p,.press-move,.press-board summary{font-size:14px;line-height:1.6}
+#game-app .press-board h3{font-size:16px;margin:0;color:#15334c}
+.press-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin-bottom:10px}
+#game-app .press-choices button,.press-response{background:#f5f8fb;color:#152f46;border:1px solid #cbd9e5;text-align:left;padding:14px;font-size:14px;font-weight:700;line-height:1.55;cursor:pointer}
+#game-app .press-choices button:is(:hover,:focus-visible){border-color:#225a88;background:#e4f1fc}
+.press-choices small{display:block;margin-top:6px;color:#285c85}
+.press-board details,.press-move{margin-top:10px;border-top:1px solid #dde6ec;padding-top:12px}
+.press-board summary{cursor:pointer;font-weight:700}
+.press-move>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
