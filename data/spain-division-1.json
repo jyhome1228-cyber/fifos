@@ -1,0 +1,1791 @@
+{
+  "league": {
+    "id": "ESP1",
+    "name": "Liga Real",
+    "nameKo": "리가 레알",
+    "country": "Spain",
+    "fictional": true,
+    "teamCount": 20,
+    "playersPerTeam": 27,
+    "ratingScale": {
+      "min": 1,
+      "max": 99
+    },
+    "season": "2026/27",
+    "ageReferenceDate": "2026-12-23",
+    "balanceVersion": 1,
+    "powerFormula": "80% starting XI mean overall + 20% remaining squad mean overall",
+    "overallWeights": {
+      "GK": [
+        0.23,
+        0.2,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CB": [
+        0.12,
+        0.03,
+        0.13,
+        0.06,
+        0.39,
+        0.27
+      ],
+      "LB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "RB": [
+        0.24,
+        0.05,
+        0.2,
+        0.14,
+        0.25,
+        0.12
+      ],
+      "CDM": [
+        0.1,
+        0.05,
+        0.28,
+        0.1,
+        0.27,
+        0.2
+      ],
+      "CM": [
+        0.13,
+        0.12,
+        0.32,
+        0.22,
+        0.1,
+        0.11
+      ],
+      "CAM": [
+        0.15,
+        0.23,
+        0.27,
+        0.29,
+        0.02,
+        0.04
+      ],
+      "RW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "LW": [
+        0.3,
+        0.2,
+        0.13,
+        0.29,
+        0.03,
+        0.05
+      ],
+      "ST": [
+        0.21,
+        0.37,
+        0.07,
+        0.2,
+        0.02,
+        0.13
+      ],
+      "RM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ],
+      "LM": [
+        0.27,
+        0.13,
+        0.25,
+        0.24,
+        0.05,
+        0.06
+      ]
+    },
+    "attributeKeys": {
+      "outfield": [
+        "pace",
+        "shooting",
+        "passing",
+        "dribbling",
+        "defending",
+        "physical"
+      ],
+      "goalkeeper": [
+        "diving",
+        "handling",
+        "kicking",
+        "reflexes",
+        "positioning"
+      ]
+    },
+    "worldbuilding": {
+      "fictional": true,
+      "historyVersion": 1,
+      "rivalryVersion": 1,
+      "crestVersion": 0,
+      "description": "Original fictional histories, stadiums and rivalries; real cities are used as fictional club locations."
+    },
+    "rivalryIntensityScale": {
+      "min": 1,
+      "max": 100,
+      "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
+    },
+    "plannedPlayerCount": 540,
+    "plannedPortraitSheets": 60,
+    "competitionPlan": {
+      "rounds": 38,
+      "fixturesPerSeason": 380,
+      "homeAway": true,
+      "promotion": null,
+      "relegation": {
+        "places": 3,
+        "status": "PROPOSED"
+      },
+      "status": "PROPOSED"
+    },
+    "rosterProgress": {
+      "clubsWithPlayers": 0,
+      "playersRegistered": 0,
+      "portraitSheets": 0
+    },
+    "crestProgress": {
+      "clubsWithCrests": 0,
+      "plannedClubs": 20
+    }
+  },
+  "teams": [
+    {
+      "id": "ESP1-A",
+      "code": "A",
+      "name": "Corona del Manzanares Madrid",
+      "nameKo": "코로나 델 만사나레스 마드리드",
+      "shortName": "CMM",
+      "city": "Madrid",
+      "country": "Spain",
+      "primaryColor": "#F4F4F4",
+      "secondaryColor": "#D4AE51",
+      "foundedYear": 1892,
+      "history": {
+        "summary": "만사나레스강 주변의 인쇄공과 교사들이 창단했다. 수도의 다양한 지역 출신 선수들을 모아 기술적인 패스 축구를 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1892,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1912,
+            "event": "에스타디오 데 라 코로나 개장"
+          },
+          {
+            "year": 1956,
+            "event": "국내 리그 첫 우승"
+          },
+          {
+            "year": 2007,
+            "event": "지역 학교 연계 유소년 훈련 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-A-STADIUM",
+        "name": "Estadio de la Corona",
+        "nameKo": "에스타디오 데 라 코로나",
+        "city": "Madrid",
+        "openedYear": 1912,
+        "capacity": 72100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#F4F4F4",
+        "secondaryColor": "#D4AE51",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "왕관과 만사나레스강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-A-ESP1-B",
+          "opponentTeamId": "ESP1-B",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-B-ESP1-A",
+          "opponentTeamId": "ESP2-B",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-B",
+      "code": "B",
+      "name": "Forja de la Meseta Madrid",
+      "nameKo": "포르하 데 라 메세타 마드리드",
+      "shortName": "FMM",
+      "city": "Madrid",
+      "country": "Spain",
+      "primaryColor": "#B8333C",
+      "secondaryColor": "#263F69",
+      "foundedYear": 1900,
+      "history": {
+        "summary": "수도 철도 차량 제작소 노동자와 교외 공방 장인들의 체육 모임을 기반으로 창단했다. 강한 전방 압박과 지역 응원을 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1900,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1921,
+            "event": "에스타디오 데 라스 포르하스 개장"
+          },
+          {
+            "year": 1965,
+            "event": "국내 컵 첫 우승"
+          },
+          {
+            "year": 2014,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-B-STADIUM",
+        "name": "Estadio de las Forjas",
+        "nameKo": "에스타디오 데 라스 포르하스",
+        "city": "Madrid",
+        "openedYear": 1921,
+        "capacity": 61500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B8333C",
+        "secondaryColor": "#263F69",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "대장간과 고원",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-A-ESP1-B",
+          "opponentTeamId": "ESP1-A",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-A-ESP1-B",
+          "opponentTeamId": "ESP2-A",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-C",
+      "code": "C",
+      "name": "Estel de la Costa Barcelona",
+      "nameKo": "에스텔 데 라 코스타 바르셀로나",
+      "shortName": "ECB",
+      "city": "Barcelona",
+      "country": "Spain",
+      "primaryColor": "#244778",
+      "secondaryColor": "#B93246",
+      "foundedYear": 1895,
+      "history": {
+        "summary": "해변의 선박 공방과 지역 학교 체육 동아리가 조직한 팀이다. 기술적인 볼 소유와 유소년 교육을 구단 철학으로 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1895,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1915,
+            "event": "에스타디 데 레스텔 마리 개장"
+          },
+          {
+            "year": 1959,
+            "event": "국내 리그 첫 우승"
+          },
+          {
+            "year": 2021,
+            "event": "연고지 공방과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-C-STADIUM",
+        "name": "Estadi de l'Estel Marí",
+        "nameKo": "에스타디 데 레스텔 마리",
+        "city": "Barcelona",
+        "openedYear": 1915,
+        "capacity": 68500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#244778",
+        "secondaryColor": "#B93246",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "바다 별과 카탈루냐 해안",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-C-ESP1-D",
+          "opponentTeamId": "ESP1-D",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-C-ESP1-C",
+          "opponentTeamId": "ESP2-C",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-D",
+      "code": "D",
+      "name": "Baluard del Llobregat Barcelona",
+      "nameKo": "발루아르 델 요브레가트 바르셀로나",
+      "shortName": "BLB",
+      "city": "Barcelona",
+      "country": "Spain",
+      "primaryColor": "#3F89B9",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1903,
+      "history": {
+        "summary": "요브레가트강 주변의 직물 공장과 철도 직원들이 창단했다. 조직적인 수비와 날카로운 전환을 선호하며 근교 주민의 지지를 받는다.",
+        "timeline": [
+          {
+            "year": 1903,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1924,
+            "event": "에스타디 델 발루아르 블라우 개장"
+          },
+          {
+            "year": 1971,
+            "event": "국내 컵 첫 우승"
+          },
+          {
+            "year": 2011,
+            "event": "팬 운영위원회와 구단 역사 자료실 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-D-STADIUM",
+        "name": "Estadi del Baluard Blau",
+        "nameKo": "에스타디 델 발루아르 블라우",
+        "city": "Barcelona",
+        "openedYear": 1924,
+        "capacity": 39700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#3F89B9",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "성벽과 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-C-ESP1-D",
+          "opponentTeamId": "ESP1-C",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-D-ESP1-D",
+          "opponentTeamId": "ESP2-D",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-E",
+      "code": "E",
+      "name": "Torre de Turia Valencia",
+      "nameKo": "토레 데 투리아 발렌시아",
+      "shortName": "TTV",
+      "city": "Valencia",
+      "country": "Spain",
+      "primaryColor": "#D8792F",
+      "secondaryColor": "#252525",
+      "foundedYear": 1898,
+      "history": {
+        "summary": "투리아강의 농산물 시장과 도예 공방 직원들이 만든 구단이다. 측면 선수의 육성과 지역 학교 연계 훈련을 꾸준히 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1898,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1919,
+            "event": "에스타디오 데 라스 토레스 개장"
+          },
+          {
+            "year": 1962,
+            "event": "국내 리그 우승"
+          },
+          {
+            "year": 2018,
+            "event": "지역 학교 연계 유소년 훈련 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-E-STADIUM",
+        "name": "Estadio de las Torres",
+        "nameKo": "에스타디오 데 라스 토레스",
+        "city": "Valencia",
+        "openedYear": 1919,
+        "capacity": 49200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#D8792F",
+        "secondaryColor": "#252525",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "탑과 오렌지 잎",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-E-ESP1-N",
+          "opponentTeamId": "ESP1-N",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-E-ESP1-E",
+          "opponentTeamId": "ESP2-E",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-V-ESP1-E",
+          "opponentTeamId": "ESP2-V",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-F",
+      "code": "F",
+      "name": "Azahar del Guadalquivir Sevilla",
+      "nameKo": "아사르 델 과달키비르 세비야",
+      "shortName": "AGS",
+      "city": "Sevilla",
+      "country": "Spain",
+      "primaryColor": "#B93440",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1899,
+      "history": {
+        "summary": "과달키비르강의 항만 상인과 오렌지 재배지 노동자들이 만든 축구단이다. 공격적인 축구와 지역 축제에 뿌리내린 팬 문화가 강하다.",
+        "timeline": [
+          {
+            "year": 1899,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1920,
+            "event": "에스타디오 델 아사르 개장"
+          },
+          {
+            "year": 1968,
+            "event": "국내 컵 우승"
+          },
+          {
+            "year": 2008,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-F-STADIUM",
+        "name": "Estadio del Azahar",
+        "nameKo": "에스타디오 델 아사르",
+        "city": "Sevilla",
+        "openedYear": 1920,
+        "capacity": 48200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B93440",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "오렌지 꽃과 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-F-ESP1-G",
+          "opponentTeamId": "ESP1-G",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-J-ESP1-F",
+          "opponentTeamId": "ESP2-J",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-L-ESP1-F",
+          "opponentTeamId": "ESP2-L",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-G",
+      "code": "G",
+      "name": "Verde de Triana Sevilla",
+      "nameKo": "베르데 데 트리아나 세비야",
+      "shortName": "VTS",
+      "city": "Sevilla",
+      "country": "Spain",
+      "primaryColor": "#298050",
+      "secondaryColor": "#F5F3E7",
+      "foundedYear": 1907,
+      "history": {
+        "summary": "트리아나의 도예 장인과 다리 주변 주민들이 창단했다. 팬 공동체 중심 운영과 창의적인 중원 플레이를 전통으로 삼는다.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "에스타디오 델 푸엔테 베르데 개장"
+          },
+          {
+            "year": 1980,
+            "event": "국내 컵 첫 우승"
+          },
+          {
+            "year": 2015,
+            "event": "연고지 공방과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-G-STADIUM",
+        "name": "Estadio del Puente Verde",
+        "nameKo": "에스타디오 델 푸엔테 베르데",
+        "city": "Sevilla",
+        "openedYear": 1928,
+        "capacity": 43500,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#298050",
+        "secondaryColor": "#F5F3E7",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "녹색 교량과 도자기",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-F-ESP1-G",
+          "opponentTeamId": "ESP1-F",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-K-ESP1-G",
+          "opponentTeamId": "ESP2-K",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-H",
+      "code": "H",
+      "name": "Harri Nerbioi Bilbao",
+      "nameKo": "아리 네르비오이 빌바오",
+      "shortName": "HNB",
+      "city": "Bilbao",
+      "country": "Spain",
+      "primaryColor": "#B82E3B",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1894,
+      "history": {
+        "summary": "네르비온강 제철소와 조선 공방 노동자들이 만든 팀이다. 바스크 지역 인재 육성과 강한 활동량을 구단의 핵심 가치로 삼는다.",
+        "timeline": [
+          {
+            "year": 1894,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1913,
+            "event": "아리 이차사다르 에스타디오아 개장"
+          },
+          {
+            "year": 1954,
+            "event": "국내 리그 첫 우승"
+          },
+          {
+            "year": 2022,
+            "event": "팬 운영위원회와 구단 역사 자료실 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-H-STADIUM",
+        "name": "Harri Itsasadar Estadioa",
+        "nameKo": "아리 이차사다르 에스타디오아",
+        "city": "Bilbao",
+        "openedYear": 1913,
+        "capacity": 52800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B82E3B",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "돌과 강철",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-H-ESP1-I",
+          "opponentTeamId": "ESP1-I",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-M-ESP1-H",
+          "opponentTeamId": "ESP2-M",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-O-ESP1-H",
+          "opponentTeamId": "ESP2-O",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-I",
+      "code": "I",
+      "name": "Izar Ulia Donostia",
+      "nameKo": "이사르 울리아 도노스티아",
+      "shortName": "IUD",
+      "city": "San Sebastián",
+      "country": "Spain",
+      "primaryColor": "#2E66A8",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1904,
+      "history": {
+        "summary": "울리아 언덕의 주민과 해변 스포츠 모임이 연합하며 탄생했다. 정교한 기술 훈련과 지역 유소년 중심 축구를 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1904,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1926,
+            "event": "울리아 이사르 에스타디오아 개장"
+          },
+          {
+            "year": 1983,
+            "event": "국내 리그 우승"
+          },
+          {
+            "year": 2012,
+            "event": "지역 학교 연계 유소년 훈련 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-I-STADIUM",
+        "name": "Ulia Izar Estadioa",
+        "nameKo": "울리아 이사르 에스타디오아",
+        "city": "San Sebastián",
+        "openedYear": 1926,
+        "capacity": 33400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#2E66A8",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "별과 해안 언덕",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-H-ESP1-I",
+          "opponentTeamId": "ESP1-H",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-N-ESP1-I",
+          "opponentTeamId": "ESP2-N",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-T-ESP1-I",
+          "opponentTeamId": "ESP2-T",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-J",
+      "code": "J",
+      "name": "Brétema da Ría Vigo",
+      "nameKo": "브레테마 다 리아 비고",
+      "shortName": "BRV",
+      "city": "Vigo",
+      "country": "Spain",
+      "primaryColor": "#70A9D0",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1902,
+      "history": {
+        "summary": "리아 해안의 어선 정비공과 수산시장 노동자들이 결성했다. 습한 해안 환경에서도 빠른 패스와 측면 전개를 추구한다.",
+        "timeline": [
+          {
+            "year": 1902,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1923,
+            "event": "에스타디오 다 브레테마 개장"
+          },
+          {
+            "year": 1975,
+            "event": "국내 컵 결승 첫 진출"
+          },
+          {
+            "year": 2019,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-J-STADIUM",
+        "name": "Estadio da Brétema",
+        "nameKo": "에스타디오 다 브레테마",
+        "city": "Vigo",
+        "openedYear": 1923,
+        "capacity": 31700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#70A9D0",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "안개와 어선",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-J-ESP1-K",
+          "opponentTeamId": "ESP1-K",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-K",
+      "code": "K",
+      "name": "Faro do Atlántico Coruña",
+      "nameKo": "파로 도 아틀란티코 코루냐",
+      "shortName": "FAC",
+      "city": "A Coruña",
+      "country": "Spain",
+      "primaryColor": "#2D63AB",
+      "secondaryColor": "#F4F4F4",
+      "foundedYear": 1903,
+      "history": {
+        "summary": "대서양 등대 관리인과 항만 공업학교가 공동 창단했다. 단단한 수비와 항만 공동체의 팬 참여를 토대로 발전했다.",
+        "timeline": [
+          {
+            "year": 1903,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1924,
+            "event": "에스타디오 도 파로 알토 개장"
+          },
+          {
+            "year": 1991,
+            "event": "국내 컵 첫 우승"
+          },
+          {
+            "year": 2009,
+            "event": "연고지 공방과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-K-STADIUM",
+        "name": "Estadio do Faro Alto",
+        "nameKo": "에스타디오 도 파로 알토",
+        "city": "A Coruña",
+        "openedYear": 1924,
+        "capacity": 34800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#2D63AB",
+        "secondaryColor": "#F4F4F4",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "등대와 대서양",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-J-ESP1-K",
+          "opponentTeamId": "ESP1-J",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-L",
+      "code": "L",
+      "name": "Puente de Aragón Zaragoza",
+      "nameKo": "푸엔테 데 아라곤 사라고사",
+      "shortName": "PAZ",
+      "city": "Zaragoza",
+      "country": "Spain",
+      "primaryColor": "#F4F4F4",
+      "secondaryColor": "#32599A",
+      "foundedYear": 1906,
+      "history": {
+        "summary": "에브로강 교량 기술자와 역무원들이 만든 구단이다. 중앙 미드필더의 조직적 전개와 지역 스포츠 교육에 집중한다.",
+        "timeline": [
+          {
+            "year": 1906,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1927,
+            "event": "에스타디오 델 에브로 레알 개장"
+          },
+          {
+            "year": 1970,
+            "event": "국내 컵 우승"
+          },
+          {
+            "year": 2016,
+            "event": "팬 운영위원회와 구단 역사 자료실 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-L-STADIUM",
+        "name": "Estadio del Ebro Real",
+        "nameKo": "에스타디오 델 에브로 레알",
+        "city": "Zaragoza",
+        "openedYear": 1927,
+        "capacity": 34200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#F4F4F4",
+        "secondaryColor": "#32599A",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "교량과 에브로강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-L-ESP1-S",
+          "opponentTeamId": "ESP1-S",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-M",
+      "code": "M",
+      "name": "Costa de Biznaga Málaga",
+      "nameKo": "코스타 데 비스나가 말라가",
+      "shortName": "CBMZ",
+      "city": "Málaga",
+      "country": "Spain",
+      "primaryColor": "#4595C9",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1909,
+      "history": {
+        "summary": "해안 숙박업 종사자와 꽃 공예 장인들이 조직한 클럽이다. 해변 도시 특유의 날카로운 측면 공격과 유망주 육성이 특징이다.",
+        "timeline": [
+          {
+            "year": 1909,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1931,
+            "event": "에스타디오 데 라 비스나가 개장"
+          },
+          {
+            "year": 1987,
+            "event": "전국 1부 리그 승격"
+          },
+          {
+            "year": 2023,
+            "event": "지역 학교 연계 유소년 훈련 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-M-STADIUM",
+        "name": "Estadio de la Biznaga",
+        "nameKo": "에스타디오 데 라 비스나가",
+        "city": "Málaga",
+        "openedYear": 1931,
+        "capacity": 30200,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#4595C9",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "꽃 장식과 해안",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-M-ESP1-R",
+          "opponentTeamId": "ESP1-R",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-N",
+      "code": "N",
+      "name": "Castillo del Levante Alicante",
+      "nameKo": "카스티요 델 레반테 알리칸테",
+      "shortName": "CLA",
+      "city": "Alicante",
+      "country": "Spain",
+      "primaryColor": "#295694",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1905,
+      "history": {
+        "summary": "언덕 요새 주변 상인과 항구 운송업 노동자의 친선팀에서 탄생했다. 역습과 강한 홈 응원으로 지역 지지를 넓혔다.",
+        "timeline": [
+          {
+            "year": 1905,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1926,
+            "event": "에스타디오 데 라 포르탈레사 개장"
+          },
+          {
+            "year": 1984,
+            "event": "전국 1부 리그 승격"
+          },
+          {
+            "year": 2013,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-N-STADIUM",
+        "name": "Estadio de la Fortaleza",
+        "nameKo": "에스타디오 데 라 포르탈레사",
+        "city": "Alicante",
+        "openedYear": 1926,
+        "capacity": 25700,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#295694",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "요새와 바다",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-E-ESP1-N",
+          "opponentTeamId": "ESP1-E",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-F-ESP1-N",
+          "opponentTeamId": "ESP2-F",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-G-ESP1-N",
+          "opponentTeamId": "ESP2-G",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-H-ESP1-N",
+          "opponentTeamId": "ESP2-H",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-O",
+      "code": "O",
+      "name": "Piedra del Pisuerga Valladolid",
+      "nameKo": "피에드라 델 피수에르가 바야돌리드",
+      "shortName": "PPV",
+      "city": "Valladolid",
+      "country": "Spain",
+      "primaryColor": "#81476D",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1908,
+      "history": {
+        "summary": "피수에르가강 주변 석공과 기계공들의 체육 모임에서 출발했다. 지역 공업학교와 연계한 유소년 교육을 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1908,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "에스타디오 데 라 피에드라 개장"
+          },
+          {
+            "year": 1986,
+            "event": "국내 컵 결승 진출"
+          },
+          {
+            "year": 2020,
+            "event": "연고지 공방과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-O-STADIUM",
+        "name": "Estadio de la Piedra",
+        "nameKo": "에스타디오 데 라 피에드라",
+        "city": "Valladolid",
+        "openedYear": 1930,
+        "capacity": 26400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#81476D",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "석재와 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-O-ESP1-P",
+          "opponentTeamId": "ESP1-P",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-P-ESP1-O",
+          "opponentTeamId": "ESP2-P",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-Q-ESP1-O",
+          "opponentTeamId": "ESP2-Q",
+          "priority": "SECONDARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-R-ESP1-O",
+          "opponentTeamId": "ESP2-R",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-P",
+      "code": "P",
+      "name": "Gorri Iruña Pamplona",
+      "nameKo": "고리 이루냐 팜플로나",
+      "shortName": "GIP",
+      "city": "Pamplona",
+      "country": "Spain",
+      "primaryColor": "#B63141",
+      "secondaryColor": "#233B65",
+      "foundedYear": 1909,
+      "history": {
+        "summary": "도시 성벽 일대 시장 상인과 주민 체육회가 결성했다. 강한 압박과 가족 단위 홈 응원단의 활동이 특징이다.",
+        "timeline": [
+          {
+            "year": 1909,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1930,
+            "event": "에스타디오 데 라 무라야 로하 개장"
+          },
+          {
+            "year": 1982,
+            "event": "전국 1부 리그 승격"
+          },
+          {
+            "year": 2010,
+            "event": "팬 운영위원회와 구단 역사 자료실 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-P-STADIUM",
+        "name": "Estadio de la Muralla Roja",
+        "nameKo": "에스타디오 데 라 무라야 로하",
+        "city": "Pamplona",
+        "openedYear": 1930,
+        "capacity": 24100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B63141",
+        "secondaryColor": "#233B65",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "붉은 성벽과 황소",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-O-ESP1-P",
+          "opponentTeamId": "ESP1-O",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-S-ESP1-P",
+          "opponentTeamId": "ESP2-S",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-Q",
+      "code": "Q",
+      "name": "Sol de Tamarán Las Palmas",
+      "nameKo": "솔 데 타마란 라스팔마스",
+      "shortName": "STP",
+      "city": "Las Palmas de Gran Canaria",
+      "country": "Spain",
+      "primaryColor": "#E0B728",
+      "secondaryColor": "#2B5A95",
+      "foundedYear": 1910,
+      "history": {
+        "summary": "섬 항구의 선원과 지역 학교 학생들이 함께 창단했다. 먼 원정 환경을 고려한 체력 관리와 섬 유망주 교육을 중시한다.",
+        "timeline": [
+          {
+            "year": 1910,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1932,
+            "event": "에스타디오 델 솔 아틀란티코 개장"
+          },
+          {
+            "year": 1979,
+            "event": "국내 컵 결승 진출"
+          },
+          {
+            "year": 2017,
+            "event": "지역 학교 연계 유소년 훈련 프로그램 개설"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-Q-STADIUM",
+        "name": "Estadio del Sol Atlántico",
+        "nameKo": "에스타디오 델 솔 아틀란티코",
+        "city": "Las Palmas de Gran Canaria",
+        "openedYear": 1932,
+        "capacity": 29300,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#E0B728",
+        "secondaryColor": "#2B5A95",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "태양과 대서양",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-Q-ESP1-T",
+          "opponentTeamId": "ESP1-T",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-U-ESP1-Q",
+          "opponentTeamId": "ESP2-U",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-R",
+      "code": "R",
+      "name": "Granate del Darro Granada",
+      "nameKo": "그라나테 델 다로 그라나다",
+      "shortName": "GDG",
+      "city": "Granada",
+      "country": "Spain",
+      "primaryColor": "#A92E45",
+      "secondaryColor": "#F3E8D0",
+      "foundedYear": 1911,
+      "history": {
+        "summary": "다로강 인근 석조 장인과 산지 운송 종사자들이 설립했다. 언덕 지형에서 발전한 체력 훈련과 역습이 전통이다.",
+        "timeline": [
+          {
+            "year": 1911,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1933,
+            "event": "에스타디오 델 미라도르 개장"
+          },
+          {
+            "year": 1988,
+            "event": "전국 1부 리그 승격"
+          },
+          {
+            "year": 2007,
+            "event": "홈 경기장 관중석 및 접근성 개선"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-R-STADIUM",
+        "name": "Estadio del Mirador",
+        "nameKo": "에스타디오 델 미라도르",
+        "city": "Granada",
+        "openedYear": 1933,
+        "capacity": 25400,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#A92E45",
+        "secondaryColor": "#F3E8D0",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "석류와 강",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-M-ESP1-R",
+          "opponentTeamId": "ESP1-M",
+          "priority": "PRIMARY"
+        },
+        {
+          "rivalryId": "ESP2-RIV-ESP2-I-ESP1-R",
+          "opponentTeamId": "ESP2-I",
+          "priority": "SECONDARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-S",
+      "code": "S",
+      "name": "Torre d'Onyar Girona",
+      "nameKo": "토레 도냐르 지로나",
+      "shortName": "TOG",
+      "city": "Girona",
+      "country": "Spain",
+      "primaryColor": "#BC4048",
+      "secondaryColor": "#FFFFFF",
+      "foundedYear": 1907,
+      "history": {
+        "summary": "오냐르강의 교량 관리인과 지역 상점 직원들이 축구팀을 결성했다. 분석적인 경기 운영과 근교 인재 발굴을 중시한다.",
+        "timeline": [
+          {
+            "year": 1907,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1928,
+            "event": "에스타디 델스 폰츠 도냐르 개장"
+          },
+          {
+            "year": 1995,
+            "event": "전국 1부 리그 승격"
+          },
+          {
+            "year": 2014,
+            "event": "연고지 공방과 선수 육성 및 지역사회 협약"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-S-STADIUM",
+        "name": "Estadi dels Ponts d'Onyar",
+        "nameKo": "에스타디 델스 폰츠 도냐르",
+        "city": "Girona",
+        "openedYear": 1928,
+        "capacity": 21800,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#BC4048",
+        "secondaryColor": "#FFFFFF",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "교량과 붉은 탑",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-L-ESP1-S",
+          "opponentTeamId": "ESP1-L",
+          "priority": "PRIMARY"
+        }
+      ]
+    },
+    {
+      "id": "ESP1-T",
+      "code": "T",
+      "name": "Vent de Tramuntana Palma",
+      "nameKo": "벤트 데 트라문타나 팔마",
+      "shortName": "VTP",
+      "city": "Palma",
+      "country": "Spain",
+      "primaryColor": "#B83440",
+      "secondaryColor": "#253745",
+      "foundedYear": 1912,
+      "history": {
+        "summary": "마요르카의 산악 마을 주민과 항구 조선공들이 연합해 창단했다. 섬 지역 구단들과 인재 교류 및 소규모 아카데미 네트워크를 발전시켰다.",
+        "timeline": [
+          {
+            "year": 1912,
+            "event": "구단 창단"
+          },
+          {
+            "year": 1934,
+            "event": "에스타디 데 라 트라문타나 개장"
+          },
+          {
+            "year": 1994,
+            "event": "국내 컵 준우승"
+          },
+          {
+            "year": 2021,
+            "event": "팬 운영위원회와 구단 역사 자료실 개관"
+          }
+        ],
+        "status": "WORLD_BUILDING_V1",
+        "fictional": true
+      },
+      "stadium": {
+        "id": "ESP1-T-STADIUM",
+        "name": "Estadi de la Tramuntana",
+        "nameKo": "에스타디 데 라 트라문타나",
+        "city": "Palma",
+        "openedYear": 1934,
+        "capacity": 27100,
+        "fictional": true
+      },
+      "kitPlan": {
+        "primaryColor": "#B83440",
+        "secondaryColor": "#253745",
+        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
+        "status": "PLANNED"
+      },
+      "crestPlan": {
+        "motifKo": "산맥과 바람",
+        "status": "PLANNED"
+      },
+      "players": [],
+      "startingXI": [],
+      "formation": "4-3-3",
+      "strengthPlan": {
+        "status": "PENDING_ROSTER"
+      },
+      "assetStatus": "PLANNED",
+      "rivalries": [
+        {
+          "rivalryId": "ESP1-RIV-ESP1-Q-ESP1-T",
+          "opponentTeamId": "ESP1-Q",
+          "priority": "PRIMARY"
+        }
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "id": "ESP1-RIV-ESP1-A-ESP1-B",
+      "teamIds": [
+        "ESP1-A",
+        "ESP1-B"
+      ],
+      "name": "Derbi de la Corona y la Forja",
+      "nameKo": "왕관·대장간 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1915,
+      "intensity": 99,
+      "historyKo": "마드리드 강변 인쇄공과 교외 철도 제작소 노동자 공동체의 수도 대표권 대결이다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-C-ESP1-D",
+      "teamIds": [
+        "ESP1-C",
+        "ESP1-D"
+      ],
+      "name": "Derbi de l'Estel i el Baluard",
+      "nameKo": "별·성벽 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1922,
+      "intensity": 99,
+      "historyKo": "바르셀로나 해안 조선 공방과 요브레가트강 직물 공장 구단이 도시 대표권을 겨룬다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-E-ESP1-N",
+      "teamIds": [
+        "ESP1-E",
+        "ESP1-N"
+      ],
+      "name": "Derbi de las Torres del Levante",
+      "nameKo": "레반테 탑 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1918,
+      "intensity": 94,
+      "historyKo": "발렌시아 도예·농업 공동체와 알리칸테 항구 주민의 동부 지역 대표권 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-F-ESP1-G",
+      "teamIds": [
+        "ESP1-F",
+        "ESP1-G"
+      ],
+      "name": "Derbi del Azahar y el Puente",
+      "nameKo": "오렌지꽃·교량 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1932,
+      "intensity": 99,
+      "historyKo": "세비야 강변 시장과 트리아나 도예 공방의 팬층이 강을 사이에 두고 대결해 왔다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-H-ESP1-I",
+      "teamIds": [
+        "ESP1-H",
+        "ESP1-I"
+      ],
+      "name": "Derbi de las Dos Rías Vascas",
+      "nameKo": "바스크 두 해안 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1915,
+      "intensity": 98,
+      "historyKo": "빌바오 제철·조선 노동자와 도노스티아 해안 주민이 바스크 지역 대회에서 경쟁했다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-J-ESP1-K",
+      "teamIds": [
+        "ESP1-J",
+        "ESP1-K"
+      ],
+      "name": "Derbi dos Faros Galegos",
+      "nameKo": "갈리시아 등대 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1918,
+      "intensity": 98,
+      "historyKo": "비고 수산시장과 코루냐 항만 공업 공동체가 갈리시아 대표권을 두고 겨룬다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-L-ESP1-S",
+      "teamIds": [
+        "ESP1-L",
+        "ESP1-S"
+      ],
+      "name": "Copa del Ebro y Onyar",
+      "nameKo": "에브로·오냐르 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1932,
+      "intensity": 82,
+      "historyKo": "사라고사와 지로나 교량 종사자들이 동북부 지역 초청 대회에서 경쟁했다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-M-ESP1-R",
+      "teamIds": [
+        "ESP1-M",
+        "ESP1-R"
+      ],
+      "name": "Derbi de la Costa y Sierra",
+      "nameKo": "해안·산맥 더비",
+      "type": "REGIONAL_DERBY",
+      "priority": "PRIMARY",
+      "sinceYear": 1936,
+      "intensity": 96,
+      "historyKo": "말라가의 해안 상업 공동체와 그라나다의 산지 공예 장인 사이 안달루시아 대회 경쟁이다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-O-ESP1-P",
+      "teamIds": [
+        "ESP1-O",
+        "ESP1-P"
+      ],
+      "name": "Copa de las Murallas del Norte",
+      "nameKo": "북부 성벽 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1934,
+      "intensity": 80,
+      "historyKo": "바야돌리드 석공과 팜플로나 성벽 시장 상인들의 지역 초청 컵 대결에서 시작했다.",
+      "fictional": true
+    },
+    {
+      "id": "ESP1-RIV-ESP1-Q-ESP1-T",
+      "teamIds": [
+        "ESP1-Q",
+        "ESP1-T"
+      ],
+      "name": "Copa de los Vientos Insulares",
+      "nameKo": "섬바람 컵 라이벌",
+      "type": "SPORTING_RIVALRY",
+      "priority": "PRIMARY",
+      "sinceYear": 1925,
+      "intensity": 83,
+      "historyKo": "라스팔마스와 팔마의 섬 연고 구단이 해상 교통 스포츠 교류 대회에서 라이벌 관계를 형성했다.",
+      "fictional": true
+    }
+  ]
+}
