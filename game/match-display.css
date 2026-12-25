@@ -59,3 +59,14 @@
 }
 #game-app .pitch-goal-ribbon strong{background:#7de6fa;color:#09233a;padding:.52em .85em;letter-spacing:.07em;font-weight:900}
 #game-app .pitch-goal-ribbon span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:.52em 1.1em}
+#game-app .pitch-goal-ribbon{max-width:92%;align-items:stretch;border:1px solid #ffffff47}
+#game-app .pitch-goal-ribbon strong{display:grid;place-items:center;background:#f4f7fb;color:#122e4d}
+#game-app .pitch-goal-ribbon[data-team=own] strong{background:#cefb58}
+#game-app .pitch-goal-ribbon span{display:grid;gap:1px;min-width:0;padding:.42em .85em}
+#game-app .pitch-goal-ribbon :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game-app .pitch-goal-ribbon small{font-size:max(11px,.8em);font-weight:500;color:#d3dfed}
+#game-app .result-highlight-info .shot-context{display:block;color:#30567c;font-weight:650;white-space:normal;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app .pitch-goal-ribbon{animation:fe-score-in .18s ease-out both}
+}
+@keyframes fe-score-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}

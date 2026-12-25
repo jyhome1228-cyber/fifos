@@ -805,12 +805,22 @@ function highlightEvents(f,observed=null){
  const list=Array.isArray(f.report?.timeline)?f.report.timeline:[],events=observed??list;
  return events.map(e=>({e,index:list.indexOf(e)})).filter(({e,index})=>index>=0&&(e.type==="goal"||e.type==="save"||e.type==="on-target"||(e.type==="miss"&&e.xg>=.14)));
 }
+function shotContext(e){
+ if(e.restart==="corner")return e.header?"코너킥 헤더":"코너킥";
+ if(e.restart==="penalty"||e.chance==="penalty")return "페널티킥";
+ if(e.restart==="freekick"||e.chance==="free-kick")return "직접 프리킥";
+ if(e.chance==="one-on-one")return "1대1";
+ if(e.header||e.chance==="header")return "헤더";
+ if(e.blocked)return "수비 차단";
+ return "";
+}
 function highlightPanel(f,observed=null,isLive=false){
  const clips=highlightEvents(f,observed),visible=isLive?clips.slice().reverse().slice(0,6):clips;
  return '<section class="'+(isLive?"broadcast-feed":"dash-card")+' result-highlights"><div class="result-section-head"><h2>경기 하이라이트</h2><span>'+clips.length+'개 장면</span></div><div class="result-highlight-list">'+(visible.length?visible.map(({e,index})=>{
   const actor=eventActor(f,e),t=actor.t,player=actor.p,goal=e.type==="goal",score=f.report.timeline.slice(0,index+1).filter(x=>x.type==="goal"),scoreText=score.filter(x=>x.side==="home").length+' : '+score.filter(x=>x.side==="away").length;
   const displayName=player?.nameKo||player?.name||e.playerName||"선수",detail=goal&&e.assistId?"도움 "+(t?.players.find(x=>x.id===e.assistId)?.nameKo||t?.players.find(x=>x.id===e.assistId)?.name||"—"):t?.nameKo||"";
-  return '<div class="result-highlight-item '+(goal?"is-goal":"")+(f[actor.side]===state.career?.clubId?" is-own-event":" is-rival-event")+'" '+clubTint(t)+'><span class="result-highlight-minute"><b>'+eventMinute(e)+'</b><small>'+HIGHLIGHT_LABELS[e.type]+'</small></span><span class="result-highlight-photo" '+(t?clubTint(t):'')+'>'+(player?framedPlayer(player,t,true):logo(t,"result-highlight-crest"))+'</span><span class="result-highlight-info"><strong>'+esc(displayName)+'</strong><small>'+matchSideName(f,actor.side)+' · '+esc(t?.nameKo||"")+(goal&&e.assistId?' · '+esc(detail):"")+'</small></span><span class="result-highlight-end">'+(goal?'<b>'+scoreText+'</b>':'')+'</span></div>';
+  const context=shotContext(e),caption=[context,goal&&e.assistId?detail:""].filter(Boolean).join(" · ");
+  return '<div class="result-highlight-item '+(goal?"is-goal":"")+(f[actor.side]===state.career?.clubId?" is-own-event":" is-rival-event")+'" '+clubTint(t)+'><span class="result-highlight-minute"><b>'+eventMinute(e)+'</b><small>'+HIGHLIGHT_LABELS[e.type]+'</small></span><span class="result-highlight-photo" '+(t?clubTint(t):'')+'>'+(player?framedPlayer(player,t,true):logo(t,"result-highlight-crest"))+'</span><span class="result-highlight-info"><strong>'+esc(displayName)+'</strong><small>'+matchSideName(f,actor.side)+' · '+esc(t?.nameKo||"")+'</small>'+(caption?'<small class="shot-context">'+esc(caption)+'</small>':"")+'</span><span class="result-highlight-end">'+(goal?'<b>'+scoreText+'</b>':'')+'</span></div>';
  }).join(""):'<p class="comp-note">'+(isLive?"주요 장면이 발생하면 여기에 표시됩니다.":"기록된 주요 장면이 없습니다.")+'</p>'+(!isLive&&!Array.isArray(f.report?.timeline)?(f.report?.events||[]).map(e=>'<div class="result-legacy-event"><b>'+esc(eventMinute(e))+'</b> '+esc(e.playerName)+' · '+esc(HIGHLIGHT_LABELS[e.type]||"경기 장면")+'</div>').join(""):""))+'</div></section>';
 }
 function refereeStatRows(home,away){
@@ -1747,14 +1757,14 @@ function kickoffAlertMarkup(second,s=liveSession){
 }
 function showPitchGoal(s,e){
  const node=el.querySelector("#broadcast-goal-flash");if(!node||!s||state.page!=="live")return;
- const team=byClub(s.fixture[e.side]);
- if(s.goalScene){
-  node.innerHTML='<div class="pitch-goal-ribbon" role="status"><strong>GOAL</strong><span>'+esc(e.playerName||team?.nameKo||"득점")+'</span></div>';
-  return;
- }
- node.innerHTML='<div class="pitch-goal-flash" role="status"><strong>GOAL!</strong><span>'+esc(matchSideName(s.fixture,e.side,s.previous.clubId))+' · '+esc(team?.nameKo||"")+'</span></div>';
+ const team=byClub(s.fixture[e.side]),side=matchSideName(s.fixture,e.side,s.previous.clubId);
+ const scorer=e.playerName||team?.players?.find(p=>p.id===e.playerId)?.nameKo||team?.nameKo||"득점";
+ const minute=e.minute?eventMinute(e)+" ":"";
+ // The ball and the restart remain visible at every playback speed.
+ node.innerHTML='<div class="pitch-goal-ribbon" role="status" data-team="'+(s.fixture[e.side]===s.previous.clubId?"own":"rival")+'"><strong>GOAL!</strong><span><b>'+esc(minute+scorer)+'</b><small>'+esc(side+' · '+(team?.nameKo||""))+'</small></span></div>';
+ if(s.goalScene)return;
  const flash=node.firstElementChild;
- setTimeout(()=>{if(node.firstElementChild===flash)node.innerHTML="";},3000);
+ setTimeout(()=>{if(node.firstElementChild===flash)node.innerHTML="";},1600);
 }
 function pitchEndMarkup(type,s){
  const full=type==="fulltime",v=live.snapshot(s.fixture,full?90:s.minute),own=s.ownHome?v.home.goals:v.away.goals,rival=s.ownHome?v.away.goals:v.home.goals;
