@@ -1,0 +1,12 @@
+.fe-quick{position:relative;display:flex;flex:1;align-items:stretch;min-width:0;color:#17324d;border:1px solid #a2b6c9;background:#f5f9fc}
+.hub-match-actions .fe-quick{background:#0d233be6;color:white;border-color:#a0b6c9}
+.fe-quick .button[data-action=quick-sim],.fe-quick .fe-quick-info{border:0;color:inherit;background:none;opacity:1;box-shadow:none;min-height:44px}
+.fe-quick .button[data-action=quick-sim]{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;flex-wrap:wrap;padding:6px;line-height:1.25;white-space:normal}
+.fe-quick .button[data-action=quick-sim]:disabled{cursor:not-allowed;opacity:.74}
+.fe-quick .button span{font-weight:500;font-size:.9em}
+.fe-quick .button b{font-variant-numeric:tabular-nums;margin-left:6px}
+.fe-quick .fe-quick-info{flex:0 0 38px;width:38px;min-width:0;padding:0;border-left:1px solid #90a9bf80;font:bold 16px Arial;cursor:help}
+.fe-quick button:enabled:hover,.fe-quick button:focus-visible{background:#387bb945}
+.fe-quick [role=tooltip]{visibility:hidden;opacity:0;position:absolute;z-index:20;right:0;bottom:calc(100% + 9px);width:min(285px,75vw);box-sizing:border-box;padding:12px 15px;color:white;background:#081b30;border:1px solid #7695b1;box-shadow:0 6px 18px #0003;text-align:left;font-size:14px;font-weight:500;line-height:1.55;word-break:keep-all;pointer-events:none;transition:opacity .16s}
+.fe-quick [role=tooltip]:after{content:"";position:absolute;right:13px;bottom:-6px;width:10px;height:10px;transform:rotate(45deg);background:#081b30;border:solid #7695b1;border-width:0 1px 1px 0}
+.fe-quick:hover [role=tooltip],.fe-quick:focus-within [role=tooltip]{visibility:visible;opacity:1}

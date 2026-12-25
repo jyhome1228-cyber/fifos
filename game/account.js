@@ -68,6 +68,11 @@ async function writeSlot(uid,slot,expected,record){
   const r=ref(uid,slot),old=await tx.get(r),m=old.exists()?old.data():null;
   if(m)checkHeader(m);
   if((m?.revision||0)!==expected||(m&&m.careerId!==record.id))throw Error("다른 기기에서 커리어가 변경되었습니다. 기존 클라우드 저장을 덮어쓰지 않았습니다.");
+  if(!m&&record.welcomeBundle===1){
+   const owner=doc(db,"users",uid),profile=await tx.get(owner);
+   if(profile.data()?.welcomePending!==true)throw Error("이미 가입 보상을 받은 계정입니다. 다시 로그인해 주세요.");
+   tx.update(owner,{welcomePending:false,welcomeCareer:record.id});
+  }
   const revision=expected+1;
   for(let i=0;i<packed.parts.length;i++)tx.set(part(uid,slot,i),{revision,data:packed.parts[i]});
   for(let i=packed.parts.length;i<(m?.partCount||0);i++)tx.delete(part(uid,slot,i));
@@ -83,9 +88,10 @@ async function removeSlot(uid,slot,expected,id){
 }
 async function profile(user){
  const r=doc(db,"users",user.uid);
- await runTransaction(db,async tx=>{
+ return runTransaction(db,async tx=>{
   const old=await tx.get(r);
-  tx.set(r,{email:user.email||"",displayName:user.displayName||"",providerId:"password",isAnonymous:false,updatedAt:serverTimestamp(),...(!old.exists()?{createdAt:serverTimestamp()}:{})},{merge:true});
+  tx.set(r,{email:user.email||"",displayName:user.displayName||"",providerId:"password",isAnonymous:false,updatedAt:serverTimestamp(),...(!old.exists()?{createdAt:serverTimestamp(),welcomePending:true}:{})},{merge:true});
+  return !old.exists()||old.data().welcomePending===true;
  });
 }
 // Pending account snapshots are stored in IndexedDB, never in the shared legacy save key.
@@ -133,7 +139,7 @@ function makeSession(uid,loaded,user){
    let entry=s.slots.find(x=>x.record?.id===record.id);if(!entry)entry=s.slots.find(x=>!x.record);
    if(!entry)throw Error("저장 슬롯이 모두 사용 중입니다.");
    if(same(entry.record,record))continue;
-   entry.record=record;const old=s.pending.get(entry.slot);s.pending.set(entry.slot,{record,expected:old?.expected??entry.revision});
+   if(record.welcomeBundle===1)s.welcomePending=false;entry.record=record;const old=s.pending.get(entry.slot);s.pending.set(entry.slot,{record,expected:old?.expected??entry.revision});
   }
   schedule(s);
  }};
@@ -142,7 +148,7 @@ function makeSession(uid,loaded,user){
 async function useAccount(user,epoch){
  phase="loading";lastError="";listener();
  try{
-  await profile(user);
+  const welcomePending=await profile(user);
   const loaded=await Promise.all(SLOT_IDS.map(slot=>loadSlot(user.uid,slot)));
   if(epoch!==authEpoch||auth.currentUser?.uid!==user.uid)return;
   const s=makeSession(user.uid,loaded,user);
@@ -154,6 +160,7 @@ async function useAccount(user,epoch){
    if(slot.revision!==entry.expected){s.pending.set(entry.slot,{record:entry.record,expected:entry.expected});s.error="다른 기기 저장과 충돌한 복구 백업이 있습니다.";continue;}
    slot.record=entry.record;s.pending.set(entry.slot,{record:entry.record,expected:entry.expected});
   }
+  s.welcomePending=welcomePending&&!s.slots.some(x=>x.record?.welcomeBundle===1);
   session=s;phase="cloud";listener();publish(s);if(s.pending.size&&!s.error)schedule(s);
  }catch(error){if(epoch!==authEpoch)return;phase="error";lastError=accountError(error);listener();}
 }
@@ -167,7 +174,7 @@ export function connect(onChange){
   useAccount(user,epoch);
  },error=>{phase="error";lastError=accountError(error);listener();});
 }
-export function view(){return {phase,error:lastError,uid:session?.uid,email:session?.user.email||"",signedIn:!!auth.currentUser&&!auth.currentUser.isAnonymous,saveError:session?.error||"",count:session?.slots.filter(x=>x.record).length||0,pending:session?.pending.size||0};}
+export function view(){return {welcomePending:!!session?.welcomePending,phase,error:lastError,uid:session?.uid,email:session?.user.email||"",signedIn:!!auth.currentUser&&!auth.currentUser.isAnonymous,saveError:session?.error||"",count:session?.slots.filter(x=>x.record).length||0,pending:session?.pending.size||0};}
 export const storage=()=>session?.storage;
 export async function login(email,password,signup){return signup?createUserWithEmailAndPassword(auth,email,password):signInWithEmailAndPassword(auth,email,password);}
 export async function reset(email){return sendPasswordResetEmail(auth,email);}
