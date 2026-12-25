@@ -108,7 +108,7 @@ function memberRow(snap) {
 function careerRow(snap) {
   const d = snap.data() || {};
   const c = d.career && typeof d.career === "object" ? d.career : d.state && typeof d.state === "object" ? d.state : d;
-  return { uid: snap.ref.parent.parent?.id || "", id: snap.id, manager: scalar(c.manager, c.managerName, d.managerName), club: scalar(c.clubName, c.clubId, d.clubName), league: scalar(c.leagueName, c.leagueId, d.leagueName), season: scalar(c.season, d.season), round: scalar(c.round, d.round), updated: formatDate(d.updatedAt || c.updatedAt || c.createdAt || d.createdAt) };
+  return { uid: snap.ref.parent.parent?.id || "", id: scalar(d.careerId, snap.id), manager: scalar(c.manager, c.managerName, d.managerName), club: scalar(c.clubName, c.clubId, d.clubName), league: scalar(c.leagueName, c.leagueId, d.leagueName), season: scalar(c.season, d.season), round: scalar(c.round, d.round), updated: formatDate(d.updatedAt || c.updatedAt || c.createdAt || d.createdAt) };
 }
 function ownList(state) { return listState === state && state.version === viewVersion && verifiedUid && auth.currentUser?.uid === verifiedUid; }
 function listError(error) {
