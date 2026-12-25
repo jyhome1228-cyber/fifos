@@ -287,7 +287,11 @@
   }
   if(!b.owner&&p===chasers[p.side]&&!w.restart){const f=b.flight;if(f?.kind==="pass"&&f.side===p.side&&f.receiver===p.id&&f.age<(f.travelTime??1.5)+.25&&((f.point.x-b.x)*b.vx+(f.point.y-b.y)*b.vy)>0)return f.point;return{x:clamp(b.x+b.vx*.20,.8,W-.8),y:clamp(b.y+b.vy*.20,.8,H-.8)};}
   if(!w.restart&&!own&&p===press){return{x:clamp(b.x+(owner?.vx||0)*.20,.8,W-.8),y:clamp(b.y+(owner?.vy||0)*.20,.8,H-.8)};}
-  if(!w.restart&&!own&&p===cover){return{x:clamp(b.x-d*5,2,W-2),y:clamp(lerp(b.y,34,.35)+(p.ay>34?5:-5),3,H-3)};}
+  if(!w.restart&&!own&&p===cover){
+   if(owner&&p.detail.pressing==="high"&&row>1&&distance(p,b)<19){
+    return {x:clamp(b.x-d*2.4,2,W-2),y:clamp(b.y+(b.y<34?2.6:-2.6),3,H-3)};
+   }
+   return{x:clamp(b.x-d*5,2,W-2),y:clamp(lerp(b.y,34,.35)+(p.ay>34?5:-5),3,H-3)};}
   const line=p.detail.line==="high"?6:p.detail.line==="deep"?-6:0,shift=clamp((bd-50)*(own?(row===1?.40:.65):(row===1?.34:.54)),-19,19);
   let tx=base+shift+line+ment*4,ty=34+(p.ay-34)*width+(b.y-34)*(own?.10:.23);
   if(own){
@@ -310,6 +314,9 @@
    if(/^(LB|RB|LWB|RWB)$/.test(p.position)){if(p.detail.fullbacks==="stay")tx=Math.min(tx,Math.max(16,bd-18));else if(p.detail.fullbacks==="overlap")tx=Math.max(tx,Math.min(84,bd+3));}
    if(row>1&&(Math.abs(ment)===2||p.detail.approach!=="mixed"||p.detail.direction!=="free"||p.detail.fullbacks!=="normal")){const offside=w.players.filter(q=>q.active&&q.side!==p.side).map(q=>depth(q,d)).sort((a,b)=>b-a)[1]??W;tx=Math.min(tx,Math.max(bd+1,offside-1));}
   }else if(ment===-2&&row>0){tx-=3;ty=lerp(ty,34,.12);}
+  if(!own&&!w.restart&&row>1&&bd>45&&p.detail.pressing==="high"){
+   tx+=clamp(bd-tx,0,5);ty=lerp(ty,b.y,.12);
+  }
   // Each player's reaction cadence and lane vary independently, not with a team tween.
   ty+=Math.sin(w.time*.31+hash(p.id+"lane")*6.28)*2.1;
   return {x:fx(clamp(tx,6,98),d),y:clamp(ty,3,H-3)};
@@ -395,8 +402,12 @@
    flag(w,w.receipt.call,minute,index/STEPS,decisions);return;
   }
   const chasers={};for(const side of ["home","away"]){const list=sides[side].filter(p=>p.row>0),f=b.flight,receiver=f?.kind==="pass"&&f.age<(f.travelTime??1.5)+.25?list.find(p=>p.id===f.receiver):null;chasers[side]=receiver||nearest(list,b);}
-  const defend=other(b.side),defenders=sides[defend].filter(p=>p.row>0).sort((a,q)=>distance(a,b)-distance(q,b)),press=defenders[0],cover=defenders[1];
-  for(const p of players){p.think-=DT;const urgent=p===owner||p.id===w.restart?.takerId||!w.restart&&(p===press||p===chasers[p.side]&&!b.owner);
+  const defend=other(b.side),defenders=sides[defend].filter(p=>p.row>0).sort((a,q)=>distance(a,b)-distance(q,b)),first=defenders[0];
+  // Low pressure holds shape outside the defensive third until the ball comes close.
+  const hold=owner&&first?.detail.pressing==="low"&&depth(b,first.dir)>35&&distance(first,b)>10;
+  const press=hold?null:first,cover=defenders[1];
+  const support=owner&&cover?.detail.pressing==="high"&&cover.row>1&&distance(cover,b)<19?cover:null;
+  for(const p of players){p.think-=DT;const urgent=p===owner||p.id===w.restart?.takerId||!w.restart&&(p===press||p===support||p===chasers[p.side]&&!b.owner);
    if(p.think<=0||urgent){const target=targetFor(p,w,owner,press,p===cover&&p.detail.pressing!=="low"?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
    const max=(6.875+skillDelta(p.pace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(p.dribble)*.003:urgent?1:.84);
    const throwing=w.restart?.kind==="throw"&&p.id===w.restart.takerId;

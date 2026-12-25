@@ -2045,10 +2045,21 @@ function scheduleHalftime(s){
  };
  update();
 }
+function returnToBroadcast(s){
+ if(liveSession!==s||state.page!=="live")return;
+ const bar=el.querySelector("#broadcast-controls");
+ bar?.querySelector?.("button:enabled")?.focus?.({preventScroll:true});
+ // On short phones keep the pitch in view without hiding the score under the toolbar.
+ const pitch=el.querySelector(".broadcast-pitch-wrap")?.getBoundingClientRect?.();
+ const score=el.querySelector("#broadcast-score")?.getBoundingClientRect?.();
+ const y=window.scrollY||0;
+ const top=pitch&&score?Math.max(0,Math.min(score.top+y-56,pitch.bottom+y-window.innerHeight+8)):0;
+ window.scrollTo?.({top,behavior:"instant"});
+}
 function beginSecondKickoff(s){
  if(liveSession!==s||state.page!=="live"||s.finished||!s.halftimeBreak)return;
  s.halftimeBreak=false;s.halftimeDeadline=null;s.secondKickoffDeadline=true;
- s.paused=true;s.uiManagerOpen=false;s.selectedOut=null;s.selectedIn=null;renderLive();
+ s.paused=true;s.uiManagerOpen=false;s.selectedOut=null;s.selectedIn=null;renderLive();returnToBroadcast(s);
 }
 function scheduleKickoff(s,second){
  const key=second?"secondKickoffDeadline":"firstKickoffDeadline";
@@ -2254,7 +2265,7 @@ function prematchVenue(s){
  const h=prematchTeam(s,"home"),a=prematchTeam(s,"away"),venue=h.stadium||{};
  return '<div class="pm-venue"><div class="pm-venue-picture">'+stadiumPhoto(h,"pm-venue-photo")+'<div class="pm-venue-caption"><span>HOME STADIUM</span><h2>'+esc(venue.nameKo||venue.name||"홈 경기장")+'</h2></div></div><section class="pm-venue-details"><div class="pm-venue-header"><h3>경기장 정보</h3><p>'+esc(venue.name||"")+'</p></div><dl><div><dt>연고지</dt><dd>'+esc(venue.city||h.city||"—")+'</dd></div><div><dt>수용 인원</dt><dd>'+(Number.isFinite(venue.capacity)?num(venue.capacity)+"명":"—")+'</dd></div><div><dt>개장</dt><dd>'+esc(venue.openedYear?venue.openedYear+"년":"—")+'</dd></div></dl><div class="pm-venue-teams"><div>'+prematchCrest(h,"pm-lineup-crest")+'<span><small>HOME · 홈 · '+(s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(h.nameKo)+'</b></span></div><div>'+prematchCrest(a,"pm-lineup-crest")+'<span><small>AWAY · 원정 · '+(!s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(a.nameKo)+'</b></span></div></div></section></div><section class="pm-officials">'+(refereePanel(s.previous,s.fixture,"full",true)||'<p class="pm-empty">심판 배정 정보를 불러올 수 없습니다.</p>')+'</section>';
 }
-const MATCH_LOADING_MS=4000;
+const MATCH_LOADING_MS=1600;
 let matchLoadingTimer=null;
 const matchLoadingNow=()=>window.performance?.now?.()??Date.now();
 function clearMatchLoading(){
@@ -2311,6 +2322,28 @@ function handlePrematch(b){
  render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});
 }
 
+let preparingMatch=false;
+function requestMatch(quick=false){
+ if(preparingMatch||state.page!=="dashboard")return;
+ if(state.lineupDirty||typeof HTMLDialogElement==="undefined")return beginLive(quick);
+ const career=state.career,tab=state.tab,overlay=document.createElement("dialog");
+ overlay.className="match-preparing";
+ overlay.setAttribute("aria-labelledby","preparing-title");
+ overlay.innerHTML='<strong id="preparing-title">'+(quick?"퀵매치 진행 중":"경기 준비 중")+'</strong><p role="status">'+(quick?"경기 결과와 선수 평점을 계산하고 있습니다.":"두 구단의 선발 명단과 전술을 확인하고 있습니다.")+'</p><div aria-hidden="true"></div>';
+ overlay.addEventListener("cancel",e=>e.preventDefault());
+ document.body.append(overlay);preparingMatch=true;
+ const run=()=>{
+  try{
+   if(state.page==="dashboard"&&state.career===career&&state.tab===tab)beginLive(quick);
+  }finally{
+   preparingMatch=false;overlay.close();overlay.remove();
+   el.querySelector("#pm-stage-title, #postmatch-heading")?.focus?.({preventScroll:true});
+  }
+ };
+ // Let the browser paint the modal before synchronous match computation.
+ try{overlay.showModal();requestAnimationFrame(()=>requestAnimationFrame(run));}
+ catch{run();}
+}
 function beginLive(quick=false){if(state.lineupDirty){state.tab="lineup";state.error="전술과 명단을 저장한 후 경기 진행을 선택하세요.";return render();}try{const prev=state.career,l=careerLeague(prev);const due=nextExtra(prev);
  if(quick&&(due||!quickLeft(prev)))throw Error(due?"컵과 플레이오프는 직접 진행하세요.":"직접 한 경기를 마치면 빠른 진행 2회가 충전됩니다.");
  if(due&&!playableCup(due))throw Error("대회 상대 선수단을 불러올 수 없습니다.");
@@ -2386,7 +2419,7 @@ function handleLive(b){
  if(b.dataset.speed){const n=Number(b.dataset.speed);if(live.SPEEDS.includes(n)&&!s.finished){s.speed=n;renderLive();}return;}
  switch(b.dataset.action){
  case "live-manage":case "live-details":if(!s.finished){stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManagerOpen=true;s.uiManager="sub";renderLive();el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});}break;
- case "live-toggle":if(!s.finished){if(s.halftimeBreak)return beginSecondKickoff(s);s.paused=!s.paused;if(!s.paused){s.halftimeBreak=false;s.halftimeDeadline=null;s.uiManagerOpen=false;}s.selectedOut=null;s.selectedIn=null;renderLive();}break;
+ case "live-toggle":if(!s.finished){if(s.halftimeBreak)return beginSecondKickoff(s);s.paused=!s.paused;if(!s.paused){s.halftimeBreak=false;s.halftimeDeadline=null;s.uiManagerOpen=false;}s.selectedOut=null;s.selectedIn=null;renderLive();if(!s.paused)returnToBroadcast(s);}break;
  case "live-save":if(s.finished)commitLive();break;
  case "live-reload":if(s.finished&&s.saveError){stopLiveTimer();stopLivePitch();liveSession=null;state.page="saves";readSaves();render();}break;
  }
@@ -2735,8 +2768,8 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  case "reset-lineup":state.squadNotice="";state.squadUndo=null;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.lineupCandidate="";break;
  case "save-lineup":try{state.squadUndo=null;state.squadNotice="";const prev=state.career,t=byClub(prev.clubId),plan=lineup.validate(discipline.eligible(t,prev.discipline),editorPlan(prev,t)),next={...prev,lineup:plan,detailTactics:details.normalize(detailPlan(prev))};core.update(careerStorage(),prev,next);state.career=next;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;readSaves()}catch(err){state.error=err.message||"명단 저장 실패"}break;
  case "match-tab":state.tab="match";state.reportRound=null;break;
- case "simulate":return beginLive();
- case "quick-sim":return beginLive(true);
+ case "simulate":return requestMatch();
+ case "quick-sim":return requestMatch(true);
  case "new":if(accountMode==="cloud"&&saves.length>=3){state.error="계정별 커리어는 최대 3개입니다.";return render();}Object.keys(draftOrbitViews).forEach(k=>draftOrbitViews[k]="grid");lastWizardPreviewKey="";resetCarouselDrag();coachSwipeAt=0;state.page="wizard";state.step=0;state.manager="";state.coachId="";state.coachSet=1;state.country="";state.league="";state.club="";break;
  case "saves":readSaves();state.page="saves";break;
  case "back":state.step=Math.max(0,state.step-1);break;

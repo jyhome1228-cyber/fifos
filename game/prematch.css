@@ -350,7 +350,7 @@ dialog.match-loading::backdrop{background:#0c1e32}
 .match-loading-status h1{font-size:clamp(16px,1.7vw,23px);font-weight:700;letter-spacing:-.03em;margin:0;color:#fff;outline:none}
 .match-loading-status span{font-size:13px;color:#bfd4e4}
 .match-loading-track{height:4px;background:rgba(255,255,255,.22);overflow:hidden}
-.match-loading-track i{display:block;width:100%;height:100%;background:#92d6ff;transform-origin:left;animation:match-loading-progress var(--loading-duration,4000ms) linear var(--loading-elapsed,0ms) both}
+.match-loading-track i{display:block;width:100%;height:100%;background:#92d6ff;transform-origin:left;animation:match-loading-progress var(--loading-duration,1600ms) linear var(--loading-elapsed,0ms) both}
 @keyframes match-loading-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes match-loading-enter{from{opacity:0}to{opacity:1}}
 @keyframes match-loading-content{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
@@ -358,3 +358,12 @@ dialog.match-loading::backdrop{background:#0c1e32}
 @media(max-width:600px){dialog.match-loading{padding:24px 18px}.match-loading-matchup{gap:10px}.match-loading-team{gap:8px}.match-loading-mark{height:30px;max-width:100px}}
 @media(max-height:500px){dialog.match-loading{padding:12px 22px}.match-loading-center{gap:8px}.match-loading .match-loading-crest{height:64px;width:64px}.match-loading-team{gap:4px}.match-loading-team h2{font-size:20px}.match-loading-mark{height:24px}.match-loading-footer{gap:6px}}
 @media(prefers-reduced-motion:reduce){dialog.match-loading[open],.match-loading-center,.match-loading .match-loading-photo{animation:none}.match-loading-track i{animation:none;transform:none}}
+
+dialog.match-preparing{box-sizing:border-box;width:min(370px,calc(100vw - 32px));margin:auto;padding:25px 24px;border:1px solid #415e7a;border-radius:0;background:#11243b;color:#fff;text-align:left;font:inherit;word-break:keep-all}
+dialog.match-preparing::backdrop{background:rgba(6,18,33,.68)}
+.match-preparing strong{font-size:19px;letter-spacing:-.03em}
+.match-preparing p{margin:8px 0 19px;font-size:14px;line-height:1.55;color:#d5e1ef}
+.match-preparing div{height:3px;background:#38516d;overflow:hidden}
+.match-preparing div:after{content:"";display:block;width:40%;height:100%;background:#a7d9ff;animation:prepare-slide 1s ease-in-out infinite alternate}
+@keyframes prepare-slide{to{transform:translateX(150%)}}
+@media(prefers-reduced-motion:reduce){.match-preparing div:after{animation:none;width:100%}}

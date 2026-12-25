@@ -75,7 +75,7 @@
  }
  function assignments(s){
   const b=s.ball,carrier=s.players.find(p=>p.id===b.owner),side=carrier?.side||b.side;
-  const pressers=new Map(),chasers=new Map();
+  const pressers=new Map(),support=new Map(),chasers=new Map();
   for(const team of ["home","away"]){
    const candidates=s.players.filter(p=>p.side===team&&p.group!=="keeper").sort((a,c)=>dist(a,b)-dist(c,b));
    if(!carrier){const expected=s.players.find(p=>p.id===b.receiver&&p.side===team);
@@ -83,11 +83,16 @@
     const nearest=candidates.slice().sort((a,c)=>dist(a,prediction)-dist(c,prediction))[0];
     chasers.set(team,expected&&dist(expected,prediction)<20?expected:nearest);}
    if(team!==side){
-    const near=candidates.filter(p=>dist(p,b)<(p.tactics?.pressing==="high"?30:p.tactics?.pressing==="low"?13:22));
+    const near=candidates.filter(p=>dist(p,b)<(p.tactics?.pressing==="high"?30:p.tactics?.pressing==="low"?9:22));
     const pick=near.sort((a,c)=>(dist(a,b)+(a.group==="centreback"?4:0))-(dist(c,b)+(c.group==="centreback"?4:0)))[0];
     if(pick)pressers.set(team,pick);
+    // Close the inside passing lane without pulling a second centre-back out.
+    if(pick?.tactics?.pressing==="high"&&carrier){
+     const second=near.find(q=>q!==pick&&q.group!=="centreback"&&dist(q,b)<19);
+     if(second)support.set(team,second);
+    }
    }
-  }return {carrier,side,pressers,chasers};
+  }return {carrier,side,pressers,support,chasers};
  }
  function target(s,p,a){
   const b=s.ball,t=p.tactics||{},r=role[p.group]||role.midfield,own=p.side===a.side,depth=p.dir>0?b.x:L-b.x,baseDepth=p.dir>0?p.ax:L-p.ax;
@@ -111,6 +116,8 @@
    tx=clamp(b.x+b.vx*.24,1,L-1);ty=clamp(b.y+b.vy*.24,1,W-1);job=p.id===b.receiver?"receive":"recover";
   }else if(a.pressers.get(p.side)?.id===p.id&&a.carrier){
    tx=b.x+p.dir*.35;ty=b.y;job="press";
+  }else if(a.support.get(p.side)===p){
+   tx=b.x-p.dir*2.4;ty=b.y+(b.y<W/2?2.6:-2.6);job="press";
   }else if(!own){
    // Each defender selects his own nearby threat, instead of all pursuing the ball.
    const threats=enemy(s,p).filter(q=>q.group!=="keeper"&&dist(q,{x:tx,y:ty})<r.range*.72);
