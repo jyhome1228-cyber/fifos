@@ -1,5 +1,5 @@
-.database-page{--ink:#101820;--pad:5vw;letter-spacing:-.03em;font-family:Pretendard,"Noto Sans CJK KR",sans-serif;background:#f5f7f9;word-break:keep-all}
-.database-page .site-header{background:#090e13;color:white;justify-content:space-between;border-bottom:0;gap:20px;height:70px}
+.database-page{--ink:#11243b;--pad:5vw;letter-spacing:-.03em;font-family:Pretendard,"Noto Sans CJK KR",sans-serif;background:#edf1f5;word-break:keep-all}
+.database-page .site-header{background:#11243b;color:white;justify-content:space-between;border-bottom:0;gap:20px;height:70px}
 .database-page .forza-brand img{filter:brightness(0) invert(1)}
 .database-page .site-header nav{gap:3vw}
 .database-page .site-header nav a{color:#ecf0f3;font-size:15px}
@@ -9,7 +9,7 @@
 .launch-game:before{content:"";border-left:9px solid;border-block:6px solid transparent}
 .database-page .league-tabs{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border:1px solid var(--line);margin-bottom:18px}
 .database-page .league-tabs button{padding:15px 0;white-space:nowrap;justify-content:center;gap:5px}
-.database-page .league-tabs button:hover:not(.active){background:#effbd1}
+.database-page .league-tabs button:hover:not(.active){background:#e9f1f8}
 .league-picker.field{display:none}
 .database-page .metrics{background:white;margin-bottom:16px}.database-page .metrics .metric{display:flex;align-items:center;justify-content:space-between;padding:14px;gap:4px}
 .metrics .metric small{margin:0}.metrics .metric b{font-size:21px}
@@ -27,3 +27,11 @@
 @media(max-width:850px){.database-page .site-header{height:auto;padding-top:12px;gap:0;flex-wrap:wrap}.database-page .site-header nav{width:100%;order:3;gap:0;justify-content:space-between;height:44px;margin-top:6px}.database-page .site-header nav a{font-size:14px}.database-page .forza-brand{width:min(40vw,160px)}.launch-game{height:36px;font-size:14px;padding-inline:14px}.database-page .metrics{grid-template-columns:repeat(4,1fr)}.database-page .metrics .metric{padding:10px 5px;align-items:center}.metrics .metric b{font-size:17px}.metrics .metric small{font-size:11px}.database-page .page-top p{font-size:13px;line-height:1.6}.database-page .page-top{margin-bottom:15px}.database-page .toolbar{flex-wrap:wrap}.database-page .field{min-width:0}.database-page .club-body{padding:10px}}
 @media(max-width:560px){.database-page .player-card-grid,.database-page .card-squad .player-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.database-page .toolbar .field[type=search]{width:100%;flex-basis:100%}.database-page .toolbar{gap:7px}.database-page .toolbar select{flex:1;width:0;min-width:86px;padding-inline:5px}.database-page .toolbar .result{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.database-page *{transition:none!important;animation:none!important}}
+
+.database-page .site-header nav a[aria-current=page]{color:#ceff39}
+.database-page .site-footer{background:#11243b;color:white}
+.database-page .site-footer a:hover{color:#ceff39}
+@media(max-width:850px){.database-page .site-header nav a{font-size:clamp(11px,2.8vw,14px);white-space:nowrap}.database-page .site-footer{flex-wrap:wrap;gap:12px}}
+
+.database-page .site-footer strong{color:white}
+@media(min-width:851px) and (max-width:1100px){.database-page .site-header nav{gap:clamp(10px,1.5vw,17px)}.database-page .site-header nav a{font-size:13px}.database-page .forza-brand{width:155px}.launch-game{padding-inline:17px;white-space:nowrap}}

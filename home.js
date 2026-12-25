@@ -64,3 +64,23 @@ $('.hero').addEventListener('touchend',e=>{
  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.7){show((current+(dx<0?1:2))%3);clock()}
 },{passive:true});
+
+// The board is the source of truth: the homepage follows its latest three published posts.
+(async function latestNotes(){
+ const target=document.getElementById('latest-updates');
+ if(!target)return;
+ try{
+  const response=await fetch('./updates/',{cache:'no-cache'});
+  if(!response.ok)return;
+  const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+  const notes=[...doc.querySelectorAll('.board-list .note')].slice(0,3);
+  if(!notes.length)return;
+  const rows=notes.map(note=>{
+   const id=note.id,category=note.querySelector('.note-category'),title=note.querySelector('.note-title strong'),time=note.querySelector('time');
+   if(!/^[a-z0-9-]+$/.test(id)||!category||!title||!time)return null;
+   const a=document.createElement('a'),c=document.createElement('span'),s=document.createElement('strong'),t=document.createElement('time');
+   a.className='update-preview';a.href='./updates/#'+id;c.className='note-category';c.textContent=category.textContent;s.textContent=title.textContent;t.dateTime=time.dateTime;t.textContent=time.textContent;a.append(c,s,t);return a;
+  }).filter(Boolean);
+  if(rows.length)target.replaceChildren(...rows);
+ }catch{/* Keep the built-in links when the network is unavailable. */}
+})();
