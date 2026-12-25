@@ -181,7 +181,7 @@ export async function reset(email){return sendPasswordResetEmail(auth,email);}
 export async function reconnect(){if(auth.currentUser&&!auth.currentUser.isAnonymous)await useAccount(auth.currentUser,++authEpoch);}
 export async function logout(){const s=session;if(s){await flush(s);if(s.pending.size||s.busy)throw Error("아직 저장되지 않은 커리어가 있습니다. 저장 재시도 후 로그아웃하세요.");}await signOut(auth);}
 export function retry(){const s=session;if(!s)return;s.error="";flush(s);}
-export function downloadBackup(){const s=session;if(!s||!s.pending.size)throw Error("다운로드할 미저장 데이터가 없습니다.");const url=URL.createObjectURL(new Blob([JSON.stringify([...s.pending.values()].map(v=>v.record))],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="FIFOS-Cloud-Recovery.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+export function downloadBackup(){const s=session;if(!s||!s.pending.size)throw Error("다운로드할 미저장 데이터가 없습니다.");const url=URL.createObjectURL(new Blob([JSON.stringify([...s.pending.values()].map(v=>v.record))],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="FORZA-ELEVEN-Cloud-Recovery.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export async function deleteCareer(id){
  const s=session;if(!s||!current(s)||s.pending.size||s.busy||s.deleting)throw Error("클라우드 저장이 끝난 후 삭제할 수 있습니다.");
  const entry=s.slots.find(x=>x.record?.id===id);if(!entry)throw Error("저장된 커리어를 찾을 수 없습니다.");
