@@ -940,32 +940,51 @@ function contractPanel(c,t){
   (free.length?'<h3>자유계약 선수</h3>'+free.map(p=>'<div class="desk-row"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+'</span><button class="button secondary" data-free-agent="'+esc(p.id)+'">2년 계약 · 계약금 '+num(ClubDesk.fee(ClubDesk.terms(c,p).demand,2))+' EP</button></div>').join(""):"")+
   rows.map(([p,x])=>'<details><summary><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+x.years+'시즌</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+(x.renewed?"":'<div class="desk-row"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 <input type="number" min="1" value="'+x.demand+'"> EP</label><button class="button primary" data-renew="'+esc(p.id)+'">계약금 '+num(x.demand)+' EP · 제안</button></div>')+'</details>').join("")+'</section>';
 }
-function pressPanel(c){
- const [h,...old]=c.press||[];
- if(!h)return "";
- const name=x=>esc(byClub(x.opponent)?.nameKo||x.opponent);
- const title=x=>name(x)+'전 '+x.goals+'–'+x.against+(x.pens?' 승부차기':'')+' '+(x.r>0?'승리':x.r<0?'패배':'무승부');
+function pressPanel(c,t){
+ const [h]=c.press||[];
+ if(!h)return '<section class="news-empty"><h2>첫 경기 소식을 기다리고 있습니다.</h2><p>경기를 마치면 이곳에서 경기 보도와 감독 기자회견을 확인할 수 있습니다.</p><button type="button" class="button secondary" data-tab="match">경기 일정 확인</button></section>';
+ const opponent=byClub(h.opponent),name=opponent?.nameKo||h.opponent;
+ const outcome=h.r>0?"승리":h.r<0?"패배":"무승부",tone=h.r>0?"win":h.r<0?"loss":"draw";
  const quote=h.r>0?'승리를 이끈 선수들에게 어떤 말을 전하고 싶으신가요?':h.r<0?'패배에 실망한 팬들에게 한마디 부탁드립니다.':'승부를 가르지 못한 오늘 경기, 어떻게 평가하시나요?';
- const fans=c.fans>=75?'팬들은 감독의 경기 운영을 지지합니다.':c.fans<45?'팬들은 분위기를 바꿀 결단을 요구합니다.':h.r>0?'팬들은 다음 경기에서도 좋은 흐름을 기대합니다.':h.r<0?'팬들은 다음 경기에서 달라진 모습을 기대합니다.':'팬들은 승부를 결정지을 한 방을 원합니다.';
- const qa=h.qa||{label:"경기 총평",context:title(h),question:quote,options:LeaguePress.answers};
- const signed=n=>n>0?'+'+n:String(n);
- const effect=(m,f)=>'<span class="pr-effects"><span>선수단 사기 <b class="'+(m<0?'pr-down':'pr-up')+'">'+signed(m)+'</b></span><span>팬 지지율 <b class="'+(f<0?'pr-down':'pr-up')+'">'+signed(f)+'%p</b></span></span>';
- const replies=qa.options.map(([a,m,f],i)=>'<button data-press="'+i+'" data-report="'+esc(h.key)+'"><strong>'+esc(a)+'</strong>'+effect(m,f)+'</button>').join("");
- const response=x=>esc((x.qa?.options||LeaguePress.answers)[x.reply]?.[0]);
- const panel='<article class="pr-interview"><header><strong>경기 후 기자회견</strong><span>'+esc(qa.label)+'</span><b>'+esc(qa.context)+'</b></header><h3>'+esc(qa.question)+'</h3>'+
- (h.reply==null?'<div class="press-choices">'+replies+'</div><small>다음 경기 전까지 한 번 선택할 수 있습니다. 답변은 즉시 반영되며 팬 지지율은 홈 관중 수에 영향을 줍니다.</small>':'<div class="press-response"><strong>답변 완료</strong> “'+response(h)+'”'+effect(qa.options[h.reply][1],h.fanDelta??qa.options[h.reply][2])+'</div>')+'</article>';
+ const qa=h.qa||{label:"경기 총평",context:name+"전",question:quote,options:LeaguePress.answers};
+ const options=Array.isArray(qa.options)&&qa.options.length?qa.options:LeaguePress.answers;
+ const signed=n=>n>0?"+"+n:String(n),toneFor=n=>n<0?"pr-down":n>0?"pr-up":"pr-neutral";
+ const effect=(m,f)=>'<span class="pr-effects"><span>선수단 사기 <b class="'+toneFor(m)+'">'+signed(m)+'</b></span><span>팬 지지율 <b class="'+toneFor(f)+'">'+signed(f)+'%p</b></span></span>';
+ const replies=options.map(([a,m,f],i)=>'<button type="button" data-press="'+i+'" data-report="'+esc(h.key)+'"><span class="news-reply-index">'+String.fromCharCode(65+i)+'</span><strong>'+esc(a)+'</strong>'+effect(m,f)+'</button>').join("");
+ const replied=h.reply!=null,selected=options[h.reply];
+ const left=h.home?t:opponent,right=h.home?opponent:t,leftName=h.home?t?.nameKo:name,rightName=h.home?name:t?.nameKo;
+ const leftScore=h.home?h.goals:h.against,rightScore=h.home?h.against:h.goals;
+ const team=(club,label)=>'<div class="news-score-team">'+(club?logo(club,"news-score-crest"):"")+'<strong>'+esc(label||"구단")+'</strong></div>';
+ return '<section class="press-board news-match-card"><div class="news-match-head"><div class="news-match-meta"><span>'+esc(h.cup?"컵 경기":h.round+"라운드")+' · '+(h.home?"홈":"원정")+'</span><span class="news-outcome '+tone+'">'+outcome+(h.pens?' · 승부차기':'')+'</span></div><div class="news-scoreboard">'+team(left,leftName)+'<div class="news-score"><strong>'+esc(leftScore)+' <i>:</i> '+esc(rightScore)+'</strong><span>경기 종료</span></div>'+team(right,rightName)+'</div><p>'+esc(h.story||name+"전 "+outcome)+'</p></div>'+
+ '<article class="pr-interview"><header><strong>감독 기자회견</strong><span>'+esc(qa.label)+'</span><b>'+esc(qa.context)+'</b><em class="news-interview-state '+(replied?'done':'pending')+'">'+(replied?'답변 완료':'답변 필요')+'</em></header><h3>'+esc(qa.question)+'</h3>'+
+ (!replied?'<div class="press-choices">'+replies+'</div><small>답변을 한 번 선택할 수 있습니다. 선수단 사기와 팬 지지율에 즉시 반영됩니다.</small>':'<div class="press-response"><div><strong>선택한 답변</strong><p>“'+esc(selected?.[0]||"이전 답변")+'”</p></div>'+(selected?effect(selected[1],h.fanDelta??selected[2]):'')+'</div>')+'</article></section>';
+}
+function newsSupport(c){
+ const h=c.press?.[0],fans=Math.max(0,Math.min(100,Number(c.fans??60)||0)),delta=h?.fanDelta;
+ const sentiment=fans>=75?"팬들의 지지를 받고 있습니다.":fans<45?"팬들의 신뢰 회복이 필요합니다.":"팬들은 다음 경기 결과를 기대하고 있습니다.";
+ return '<section class="news-side-card"><div class="news-card-heading"><h2>팬 지지율</h2>'+(Number.isFinite(delta)?'<span class="'+(delta<0?'pr-down':delta>0?'pr-up':'pr-neutral')+'">'+(delta>0?'+':'')+delta+'%p</span>':'')+'</div><div class="news-support-value">'+fans+'<span>%</span></div><div class="news-support-track" role="meter" aria-label="팬 지지율" aria-valuenow="'+fans+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+fans+'%"></span></div><p>'+sentiment+'</p><small>팬 지지율은 홈 관중 수에 영향을 줍니다.</small></section>';
+}
+function newsArchive(c){
+ const old=(c.press||[]).slice(1);
+ const report=x=>{
+  const club=byClub(x.opponent),name=club?.nameKo||x.opponent,tone=x.r>0?"win":x.r<0?"loss":"draw",result=x.r>0?"승":x.r<0?"패":"무";
+  const response=(x.qa?.options||LeaguePress.answers)[x.reply]?.[0];
+  return '<details class="news-archive-row"><summary><span class="news-result-dot '+tone+'">'+result+'</span>'+(club?logo(club,"news-archive-crest"):"")+'<span class="news-archive-name"><b>'+esc(name)+'</b><small>'+esc(x.cup?"컵 경기":x.round+"R")+' · '+(x.home?"홈":"원정")+'</small></span><strong>'+esc(x.goals)+' : '+esc(x.against)+'</strong></summary><div class="news-archive-body">'+(x.story?'<p>'+esc(x.story)+'</p>':'')+(x.qa?.question?'<p><b>Q.</b> '+esc(x.qa.question)+'</p>':'')+(response?'<p><b>A.</b> '+esc(response)+'</p>':'')+'<small>당시 팬 지지율 '+esc(x.fans??"—")+'%</small></div></details>';
+ };
+ return '<section class="news-side-card news-archive"><div class="news-card-heading"><h2>지난 경기 보도</h2><span>'+old.length+'건</span></div>'+(old.length?old.slice(0,5).map(report).join("")+(old.length>5?'<details class="news-archive-more"><summary>이전 경기 '+(old.length-5)+'건 더 보기</summary>'+old.slice(5).map(report).join("")+'</details>':''):'<p>아직 이전 경기 보도가 없습니다.</p>')+'</section>';
+}
+function newsTransfers(c){
  const deals=(c.leagueDeals||[]).slice().reverse();
- return '<section class="press-board"><div class="press-lead"><div><small>'+(h.cup?'컵 경기':h.round+'라운드')+' · '+(h.home?'홈':'원정')+' 경기 보도</small><h2>'+title(h)+'</h2><span>'+esc(h.story)+' '+fans+'</span></div><div>팬 지지율<b>'+c.fans+'%</b></div></div>'+
- panel+
- (old.length?'<details><summary>지난 경기 보도 '+old.length+'건</summary>'+old.map(x=>'<p>'+title(x)+' · '+esc(x.qa?.question||x.story)+' 팬 지지율 '+x.fans+'%'+(x.reply==null?'':' · '+response(x))+'</p>').join("")+'</details>':'')+'</section>'+
- (deals.length?'<section class="press-board"><article><h3>리그 이적 소식</h3>'+deals.map(d=>'<div class="press-move"><b>'+esc(d.player.nameKo)+' · '+esc(d.player.position)+' '+d.player.overall+'</b><div>'+bookLabel(d.seller)+' → '+bookLabel(d.buyer)+'</div><span>'+d.round+'R · '+num(d.fee)+' EP · 해당 포지션 선발 OVR +'+d.gain+'</span></div>').join("")+'</article></section>':'');
+ const card=d=>'<article class="news-transfer-row"><div class="news-transfer-player">'+playerPortrait(d.player)+'<div><strong>'+esc(d.player.nameKo||d.player.name)+'</strong><small>'+esc(d.player.position)+' · OVR '+esc(d.player.overall)+'</small></div></div><div class="news-transfer-route">'+bookLabel(d.seller)+'<span aria-hidden="true">→</span>'+bookLabel(d.buyer)+'</div><div class="news-transfer-fee"><strong>'+num(d.fee)+' EP</strong><small>'+esc(d.round)+'R'+(Number.isFinite(d.gain)?' · 선발 OVR +'+d.gain:'')+'</small></div></article>';
+ return '<section class="news-side-card news-transfers"><div class="news-card-heading"><h2>리그 이적 소식</h2><span>'+deals.length+'건</span></div>'+(deals.length?'<div class="news-transfer-list">'+deals.slice(0,6).map(card).join("")+'</div>'+(deals.length>6?'<details class="news-archive-more"><summary>이전 이적 '+(deals.length-6)+'건 더 보기</summary>'+deals.slice(6).map(card).join("")+'</details>':''):'<p>아직 기록된 리그 이적 소식이 없습니다.</p>')+'</section>';
 }
 function newsPage(c,t){
  const due=deskIssues(c,t).some(id=>id.startsWith("contracts"))?t.players.filter(p=>{const x=ClubDesk.terms(c,p);return x?.years===1&&!x.renewed}):[];
- const feed=(due.length?'<section class="office-panel"><h2>시즌 종료 시 계약 만료 · '+due.length+'명</h2><p>'+due.map(p=>esc(p.nameKo)).join(" · ")+'</p></section>':"")+(homeInbox(c,t)||"");
+ const feed=homeInbox(c,t)||"";
  const archive=[...(c.signings||[]).slice(-3).reverse().map(s=>[s,"영입"]),...(c.sales||[]).slice(-3).reverse().map(s=>[s,"매각"])];
- return '<div class="desk-news career-hub"><header class="news-top"><h1>구단 소식</h1><button data-tab="contracts" class="button secondary">선수 계약 및 FA 관리</button></header>'+pressPanel(c)+(feed||(c.press?.length?"":'<section class="office-panel">현재 확인할 새 이슈가 없습니다.</section>'))+
-  (archive.length?'<section class="office-panel"><h2>최근 이적</h2>'+archive.map(([x,k])=>'<p>'+esc(x.player.nameKo)+' · '+k+' · '+num(x.fee)+' EP</p>').join("")+'</section>':"")+'</div>';
+ const contracts=due.length?'<section class="news-side-card news-contract-alert"><div class="news-card-heading"><h2>계약 만료 예정</h2><span>'+due.length+'명</span></div><p>'+due.map(p=>esc(p.nameKo)).join(" · ")+'</p><button type="button" class="button secondary" data-tab="contracts">계약 관리</button></section>':"";
+ return '<div class="desk-news career-hub news-editorial"><header class="news-top"><div><h1>구단 소식</h1><small>'+esc(t.nameKo||t.name)+' · '+esc(c.season)+' 시즌</small></div><button type="button" data-tab="contracts" class="button secondary">선수 계약 및 FA 관리</button></header><div class="news-layout"><div class="news-main">'+pressPanel(c,t)+(feed?'<div class="news-issues">'+feed+'</div>':'')+'</div><aside class="news-rail">'+newsSupport(c)+contracts+newsArchive(c)+'</aside></div>'+newsTransfers(c)+
+ (archive.length?'<section class="news-side-card"><div class="news-card-heading"><h2>우리 구단 최근 이적</h2></div><div class="news-transfer-list">'+archive.map(([x,k])=>'<article class="news-own-transfer"><div class="news-transfer-player">'+playerPortrait(x.player)+'<div><strong>'+esc(x.player.nameKo||x.player.name)+'</strong><small>'+esc(x.player.position||"")+'</small></div></div><span class="news-outcome '+(k==="영입"?"win":"draw")+'">'+k+'</span><strong>'+num(x.fee)+' EP</strong></article>').join("")+'</div></section>':'')+'</div>';
 }
 function homeInbox(s,t){
  const offers=Object.values(s.market?.offers||{}),sale=s.sales?.at(-1);
