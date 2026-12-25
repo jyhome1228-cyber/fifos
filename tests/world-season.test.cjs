@@ -21,7 +21,7 @@ for(const l of base){
  for(let i=0;i<mid.length;i++)if(M.played(mid[i]))assert.deepEqual(mid[i],late[i]);
  for(let s=0;s<4;s++){
   const prior=c,cnext=resolveExtra(finish(c,s%2===0));C.update(mem,prior,cnext);c=cnext;
-  const summary=W.complete(c,base);assert.equal(summary.moves.length,38);assert.equal(new Set(summary.moves.map(m=>m.id)).size,38);
+  const summary=W.complete(c,base);assert.equal(summary.moves.length,24+2*Object.values(summary.playoffs).flat().filter(f=>f.away===f.winner).length);assert.equal(new Set(summary.moves.map(m=>m.id)).size,summary.moves.length);
   assert.equal(summary.europe.CEC.length,16);assert.equal(summary.europe.CONF.length,16);assert.equal(new Set([...summary.europe.CEC,...summary.europe.CONF]).size,32);
   for(const q of base){assert.equal(summary.tables[q.id].length,counts[q.id]);assert(summary.tables[q.id].every(r=>r.p===2*(counts[q.id]-1)));}
   const beforeEP=E.ledger(c).balance,beforeTickets=P.earned(c).total,beforeLevel=P.managerProgress(c).level;
@@ -32,7 +32,7 @@ for(const l of base){
   const actual=W.leagues(c,base).find(q=>q.id===c.leagueId);assert(actual.teams.some(t=>t.id===c.clubId));
  }
 }
-console.log("10 league origins × 4 seasons: 40 rollovers, 38 moves/year, exact club counts, carryover, persistent reload and stale write checks passed");
+console.log("10 league origins × 4 seasons: 40 rollovers, balanced moves, exact club counts, carryover, persistent reload and stale write checks passed");
 if(process.env.FIFOS_FULL_SEASON_QA==="1"){
  let c=C.createCareer("시즌테스트",base.find(l=>l.id==="ENG4"),"ENG4-A","season-multitest"),rounds=0,leagueGames=0;
  for(let s=0;s<3;s++){

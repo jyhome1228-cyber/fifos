@@ -1,0 +1,25 @@
+dialog.fe-notice,#crown-show:has(.fe-show){width:min(760px,94vw);max-width:94vw;max-height:94dvh;padding:0;border:0;background:#0a1d32;color:white;overflow:auto;margin:auto}
+dialog.fe-notice::backdrop,#crown-show::backdrop{background:#041322d9;backdrop-filter:blur(7px)}
+.fe-show,.hub-season-complete:has(.fe-verdict){position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:16px;color:white;padding:clamp(20px,5vh,56px) 5%;background:radial-gradient(ellipse at 50% 0,#356381,transparent 77%),linear-gradient(115deg,#07182a,#112d49);border-top:3px solid #8edaff}
+.fe-show.fe-win{border-color:#ffdb89;background:radial-gradient(ellipse at 50% 36%,#405678,transparent 61%),linear-gradient(120deg,#061425,#122e48)}
+.fe-show:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#fff2,transparent 65%);animation:feBeam 1.65s ease-out both}
+.fe-show>.cup-ribbons{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.fe-show>.cup-ribbons i{position:absolute;top:-16px;width:6px;height:15px;background:#ffe29d;animation:feFall 3.6s linear both}
+.fe-show>.cup-ribbons i:nth-child(even){background:#edf9ff;animation-duration:4.4s}
+.fe-show .night-mark{height:38px;width:112px;object-fit:contain}
+.fe-show .fe-emblem{width:clamp(78px,16vh,150px);height:clamp(78px,16vh,150px);object-fit:contain;animation:feLift .85s .22s cubic-bezier(.17,.85,.28,1.15) both}
+.fe-show>strong{font:italic 700 clamp(32px,8vw,80px)/1 Arial,sans-serif;letter-spacing:-.055em;color:#ffe29c;animation:feLift .52s both}
+.fe-show h2,.fe-verdict h2{font-size:clamp(23px,3vw,38px);line-height:1.22;margin:0;color:white;font-weight:700;letter-spacing:-.035em;animation:feLift .48s .3s both}
+.fe-verdict{display:grid;gap:12px;text-align:center;color:white}
+.fe-show small,.fe-verdict small,.fe-verdict b{font-size:16px;color:#ffdf9c;font-weight:700}
+.fe-show small:empty,.fe-verdict div:empty{display:none}
+.fe-show .fe-score{display:grid;width:100%;grid-template-columns:1fr auto 1fr;align-items:center;gap:4%;border-block:1px solid #ffffff38;padding:16px 0;font-size:clamp(14px,2vw,19px);word-break:keep-all;animation:feLift .46s .55s both}
+.fe-score b{color:#ffdf9c;font-size:1.42em}
+.fe-show .button,.hub-season-complete:has(.fe-verdict) .button{background:#ffdb87;color:#10253b;min-height:46px;padding:0 28px;border:0;margin-top:10px;cursor:pointer;font-weight:700}
+.fe-show .button:hover{background:white}
+.fe-direct{display:grid;place-items:center;font-weight:700;font-size:14px}
+@keyframes feFall{to{transform:translate(30px,105vh) rotate(590deg) rotateY(720deg)}}
+@keyframes feLift{from{opacity:0;transform:translateY(22px) scale(.87)}}
+@keyframes feBeam{from{transform:translateX(-90%)}to{transform:translateX(95%)}}
+@media(prefers-reduced-motion:reduce){.fe-show *,.fe-show:before,.fe-verdict h2{animation:none!important}}
+html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=true] .fe-show:before,html[data-forza-reduce-motion=true] .fe-verdict h2{animation:none!important}

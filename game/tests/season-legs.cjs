@@ -10,7 +10,7 @@ for(let year=0;year<4;year++){
  c.round=31;c.completedSeason=true;
  let cup=ctx.crown(c);assert(cup.champion);assert.equal(cup.rounds.filter(r=>r.leg).length,6);c=ctx.cupSave(c,cup);
  for(let i=0;i<20;i++){let f=W.extraDue(c,world);if(!f)break;c=W.storeExtra(c,world,{...f,homeGoals:1,awayGoals:0})}
- const check=W.complete(c,world);for(const arr of Object.values(check.playoffs)){assert.equal(arr.length,6);assert(arr[5].tieWinner)}
+ const check=W.complete(c,world);for(const arr of Object.values(check.playoffs)){assert.equal(arr.length,2);assert(arr.every(f=>!f.leg&&f.winner))}
  if(year)for(const t of Object.values(check.continental)){assert(t.champion);assert.equal(t.rounds.length,8);assert.equal(t.rounds.flatMap(r=>r.fixtures).length,30)}
  c=W.advance(c,world);assert.equal(c.signings.length,1);console.log(c.season,check.moves.length);
 }
