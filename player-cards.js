@@ -21,7 +21,10 @@
   const width=grid?418:c.width,height=grid?418:c.height,sheetW=grid?1254:w,sheetH=grid?1254:h,cropX=grid?col*418:c.x,cropY=grid?row*418+offset:c.y;
   const x=sheetW===width?0:100*cropX/(sheetW-width),y=sheetH===height?0:100*cropY/(sheetH-height);
   const polygon=traced?"clip-path:polygon("+Array.from({length:pts.length/2},(_,i)=>(pts[i*2]/418*100).toFixed(3)+"% "+(pts[i*2+1]/418*100).toFixed(3)+"%").join(",")+");":"";
-  const top=!traced&&cropY>0,left=!traced&&cropX>0,right=!traced&&cropX+width<sheetW,bottom=!traced&&cropY+height<sheetH;
+  // ENG4-O-17's verified alpha crop starts with three transparent rows, then hair.
+  // The standard 4.5% seam fade removes the top of his head; retain other guards.
+  const clearTop=id==="ENG4-O-17"&&q.path==="public/assets/players/eng4/O-02.webp"&&q.assetVersion==="fa5e4a4b1873"&&cropX===418&&cropY===836&&width===418&&height===418;
+  const top=!traced&&cropY>0&&!clearTop,left=!traced&&cropX>0,right=!traced&&cropX+width<sheetW,bottom=!traced&&cropY+height<sheetH;
   const version=/^[a-f0-9]{12}$/.test(q.assetVersion||"")?"?v="+q.assetVersion:q.path==="public/assets/players/I-03.webp"?"?v=abb0eb2b":"";
   const guard=polygon+'--seam-top:'+(top?"3%":"0%")+';--seam-top-fade:'+(top?"4.5%":"0%")+';--seam-left:'+(left?"7%":"0%")+';--seam-left-fade:'+(left?"9%":"0%")+';--seam-right:'+(right?"7%":"0%")+';--seam-right-fade:'+(right?"9%":"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4.5%":"0%");
   return {url:url+version,guard,width,height,sheetW,sheetH,cropX,cropY,x,y};
