@@ -2208,10 +2208,10 @@ function finishPostmatch(tab="overview"){
 }
 let lastScreenKey="";
 function render(){const key=[state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed)window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="match-loading")return renderMatchLoading();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);}else launch();}
-document.getElementById("game-logout")?.addEventListener("click",()=>{
- if(["live","prematch","match-loading"].includes(state.page)){if(!window.confirm("현재 경기를 종료하고 시작 화면으로 돌아갈까요? 저장된 커리어는 유지됩니다."))return;stopLiveTimer();stopLivePitch();liveSession=null;}
+document.getElementById("game-logout")?.addEventListener("click",async()=>{
+ if(["live","prematch","match-loading"].includes(state.page)){const session=liveSession;if(!await FIFOSDialogs.ask({title:"경기 종료",kind:"warning",copy:"현재 경기를 종료하고 시작 화면으로 돌아갑니다. 저장된 커리어는 유지되지만 진행 중인 경기 결과는 저장되지 않습니다.",action:"경기 종료"}))return;if(liveSession!==session)return;stopLiveTimer();stopLivePitch();liveSession=null;}
  if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";render();return;}
- if(state.page==="wizard"&&!window.confirm("현재 구단 선택을 종료하고 시작 화면으로 돌아갈까요?"))return;
+ if(state.page==="wizard"&&!await FIFOSDialogs.ask({title:"커리어 설정 종료",copy:"현재 구단 선택을 종료하고 시작 화면으로 돌아갑니다.",action:"종료하기",kind:"warning"}))return;
  postMatch=null;resetUpgradeUI();state.page="launch";state.error="";state.career=null;readSaves();render();window.scrollTo(0,0);
 });
 el.addEventListener("input",e=>{if(state.page==="wizard"&&state.step===0&&e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!validManagerName(state.manager);const count=el.querySelector('.manager-name-count');if(count)count.textContent=state.manager.length+' / 24';updateManagerNameFeedback(e.target)}});
@@ -2294,7 +2294,7 @@ el.addEventListener("pointerup",e=>finishCarouselDrag(e));
 el.addEventListener("pointercancel",e=>finishCarouselDrag(e,true));
 el.addEventListener("lostpointercapture",e=>finishCarouselDrag(e,true));
 el.addEventListener("pointerleave",e=>{if(coachSwipe?.id===e.pointerId&&!coachSwipe.dragging)resetCarouselDrag();});
-el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&["schedule","match","standings","records","world"].includes(state.tab))return openClubBook(book);
+el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&["schedule","match","standings","records","world"].includes(state.tab))return openClubBook(book);
  if(state.page==="dashboard"&&state.tab==="records"){
   const record=e.target.closest("[data-record-id]")?.dataset;
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
@@ -2302,13 +2302,16 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
  const b=e.target.closest("button");if(!b||b.disabled)return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
  if(b.dataset.press!==undefined){
   const c=state.career;
-  try{const next=LeaguePress.answer(c,b.dataset.report,Number(b.dataset.press),byClub(c.clubId));core.update(localStorage,c,next);state.career=next;readSaves();render()}catch(e){window.alert(e.message)}return;
+  try{const next=LeaguePress.answer(c,b.dataset.report,Number(b.dataset.press),byClub(c.clubId));core.update(localStorage,c,next);state.career=next;readSaves();render()}catch(e){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:e.message})}return;
  }
  if(b.dataset.partnerType!==undefined){state.partnerType=Number(b.dataset.partnerType);return render();}
  if(b.dataset.partner){
   const c=state.career,p=ClubFinance.partners.find(x=>x.id===b.dataset.partner);
-  if(!p||!window.confirm(p.name+"와 시즌 종료까지 계약할까요? 계약금 "+num(p.upfront)+" EP가 지급되며 이번 시즌에는 변경할 수 없습니다."))return;
-  try{const next=ClubFinance.sign(c,p.id);core.update(localStorage,c,next);state.career=next;readSaves();render()}catch(e){window.alert(e.message)}return;
+  if(!p)return;
+  const brand={src:new URL("public/assets/brand/sponsors/"+p.id+".svg",base).href,name:p.name,subtitle:p.type+" 중심 · 메인 스폰서"};
+  const color=GAME_UI_NAVY.ui,facts=[["계약 기간",c.season+" 시즌 종료까지"],["경기당 지원",num(p.pay)+" EP"],["승리 추가 수당",num(p.win)+" EP"],...(p.gate?[["홈 관중 지원","1천 명당 "+num(p.gate)+" EP"]]:[]),...(p.xp?[["감독 경험치",p.xp+"경기마다 +1"]]:[]),["계약 후 보유 EP",num(FIFOSEnhancement.ledger(c).balance+p.upfront)+" EP"]];
+  if(!await FIFOSDialogs.ask({title:"스폰서 계약",kicker:"SPONSOR AGREEMENT",brand,color,amount:p.upfront,amountLabel:"즉시 지급 계약금",facts,copy:"계약금은 즉시 지급됩니다. 이번 시즌 동안 계약을 변경할 수 없습니다.",action:"계약 확정"}))return;
+  try{if(state.career!==c)throw Error("구단 정보가 변경되었습니다. 다시 시도하세요.");const next=ClubFinance.sign(c,p.id);core.update(localStorage,c,next);state.career=next;readSaves();render();FIFOSDialogs.notice({title:"스폰서 계약 완료",kicker:"CONTRACT COMPLETE",kind:"success",status:"메인 스폰서 계약 체결",brand,color,amount:p.upfront,amountLabel:"지급된 계약금",facts:[["현재 보유 EP",num(FIFOSEnhancement.ledger(next).balance)+" EP"],["계약 기간",c.season+" 시즌 종료까지"]],copy:"계약이 저장되었습니다. 다음 경기부터 스폰서 지원 혜택이 적용됩니다."})}catch(e){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:e.message})}return;
  }
  if(b.dataset.scoutPage!==undefined)return searchPlayers(b.closest(".scout"),Number(b.dataset.scoutPage));
  if(b.dataset.scout&&state.page==="dashboard"){
@@ -2339,7 +2342,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
     box.querySelector(".scout").replaceWith(market);
    }
    return;
-  }catch(err){window.alert(err.message);return;}
+  }catch(err){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:err.message});return;}
  }
  if(b.dataset.deal&&state.page==="dashboard"){
   const c=state.career,id=b.dataset.target,k=b.dataset.deal;
@@ -2356,7 +2359,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
    core.update(localStorage,c,next);state.career=next;state.error="";
    if(k==="accept"){state.lineupDraft=null;state.lineupDirty=false;}
    return render();
-  }catch(err){window.alert(err.message);return;}
+  }catch(err){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:err.message});return;}
  }
  if(b.dataset.action==="close-player"){document.getElementById("squad-player-dialog")?.close();return;}
  if(b.dataset.player){return openSquadPlayer(b.dataset.player,b.closest?.(".cb-dialog")||null);}
@@ -2399,11 +2402,11 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
     });return;
    }
    else{
-    if(!window.confirm("미갱신 만료 선수를 자유계약으로 전환할까요? 최소 선수단 유지를 위한 선수는 보호됩니다."))return;
+    if(!await FIFOSDialogs.ask({title:"만료 계약 정산",kind:"warning",copy:"미갱신 만료 선수를 자유계약으로 전환합니다. 최소 선수단 유지를 위한 선수는 보호됩니다.",action:"정산 확정"}))return;if(state.career!==c)throw Error("구단 정보가 변경되었습니다.");
     next=ClubDesk.settle(c,rawClub(c.clubId));
    }
    core.update(localStorage,c,next);state.career=next;readSaves();return render();
-  }catch(err){window.alert(err.message);return;}
+  }catch(err){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:err.message});return;}
  }
  if(b.dataset.officeChoice){
   const c=state.career;
@@ -2417,7 +2420,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
  if(b.dataset.europeSeason){state.europeSeason=b.dataset.europeSeason;return render()}
  if(b.dataset.worldLeague){state.worldLeague=b.dataset.worldLeague;return render()}
  if(b.dataset.worldSeason){state.worldSeason=b.dataset.worldSeason;state.worldLeague=(state.career.seasonHistory||[]).find(h=>h.season===state.worldSeason)?.ownLeague||state.career.leagueId;return render()}
- if(b.dataset.action==="next-season"){if(state.page!=="dashboard"||state.tab!=="world")return;try{const c=state.career;if(state.lineupDirty)throw Error("선발 명단 변경을 먼저 저장하세요.");if(nextExtra(c))throw Error("남은 대회 경기를 먼저 완료하세요.");if(!window.confirm("시즌을 종료하고 다음 시즌을 시작할까요? 미정산 계약은 정산되며 만료 선수는 보호 인원 기준에 따라 처리됩니다."))return;const l=careerLeague(c),award=seasonStats.awards(seasonStats.summarize(c,l)),extra={awards:award.final?award.categories.map(a=>({label:a.label,players:a.players.map(p=>({id:p.id,name:p.name,teamId:p.teamId}))})):[]};const next=core.advanceSeason(localStorage,c,leagues,extra);state.career=next;state.worldSeason=c.season;state.worldLeague=c.leagueId;state.reportRound=null;state.diaryMonth=null;state.statRound=null;state.statMode="rank";state.statClub="all";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadUndo=null;state.squadNotice="";state.error="";readSaves();return render()}catch(err){state.error=err.message;return render()}}
+ if(b.dataset.action==="next-season"){if(state.page!=="dashboard"||state.tab!=="world")return;try{const c=state.career;if(state.lineupDirty)throw Error("선발 명단 변경을 먼저 저장하세요.");if(nextExtra(c))throw Error("남은 대회 경기를 먼저 완료하세요.");if(!await FIFOSDialogs.ask({title:"다음 시즌 시작",kicker:"SEASON TRANSITION",facts:[["현재 시즌",c.season],["다음 시즌",FIFOSWorldSeason.yearAfter(c.season)]],copy:"미정산 계약은 정산되며 만료 선수는 보호 인원 기준에 따라 처리됩니다.",action:"다음 시즌 시작"}))return;if(state.career!==c)throw Error("구단 정보가 변경되었습니다.");const l=careerLeague(c),award=seasonStats.awards(seasonStats.summarize(c,l)),extra={awards:award.final?award.categories.map(a=>({label:a.label,players:a.players.map(p=>({id:p.id,name:p.name,teamId:p.teamId}))})):[]};const next=core.advanceSeason(localStorage,c,leagues,extra);state.career=next;state.worldSeason=c.season;state.worldLeague=c.leagueId;state.reportRound=null;state.diaryMonth=null;state.statRound=null;state.statMode="rank";state.statClub="all";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadUndo=null;state.squadNotice="";state.error="";readSaves();return render()}catch(err){state.error=err.message;return render()}}
  if(b.dataset.tab){if(!CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))return;if(state.tab==="upgrade"&&b.dataset.tab!=="upgrade")resetUpgradeUI();state.tab=b.dataset.tab;if(state.tab!=="squad")state.squadNotice="";if(state.tab!=="cards")packUI.notice="";if(state.tab==="schedule")state.diaryMonth=null;if(state.tab==="cups"){state.cupCode=null;state.cupStage=0;state.koPage=0}if(state.tab==="match")state.reportRound=null;if(!["packs","cards"].includes(state.tab)){clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";}return render()}
  if(b.dataset.statMode){if(["rank","round","awards"].includes(b.dataset.statMode)){state.statMode=b.dataset.statMode;state.statAll=false;}return render()}
  if(b.dataset.statMetric){if(Object.hasOwn(seasonStats.METRICS,b.dataset.statMetric)){state.statMetric=b.dataset.statMetric;state.statAll=false;}return render()}
