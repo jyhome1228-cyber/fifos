@@ -1,0 +1,15 @@
+/* Full formation catalogue: compact thumbnails with readable names, no horizontal overflow. */
+#game-app .tactic-workspace .tac-formation-section{grid-template-columns:minmax(0,1fr);gap:10px}
+#game-app .tactic-workspace .tac-formations{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+#game-app .tactic-workspace .tac-formation{padding:7px 4px;min-height:66px;gap:4px}
+#game-app .tactic-workspace .tac-formation-mini{width:44px;height:42px;gap:1px;padding:4px}
+#game-app .tactic-workspace .tac-formation-row{gap:2px}
+#game-app .tactic-workspace .tac-formation-row i{width:3px;height:3px}
+#game-app .tactic-workspace .tac-formation strong{font-size:12px;letter-spacing:-.035em}
+#game-app .tactic-workspace .formation-count{font-size:12px;font-weight:650;margin-left:5px;color:#52677a}
+#game-app .tactic-workspace .tac-metrics{max-width:none;justify-content:flex-end;border-top:1px solid #e0e6eb;padding-top:9px}
+#game-app .tactic-workspace .tac-metrics>span{flex-direction:row;align-items:center;gap:5px}
+#game-app .tactic-workspace .tac-pitch[data-rows="5"] .tac-pitch-player{width:min(18%,104px)}
+#game-app .tactic-workspace .tac-pitch[data-rows="6"] .tac-pitch-player{width:min(18%,87px)}
+@media(max-width:1050px){#game-app .tactic-workspace .tac-formations{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:560px){#game-app .tactic-workspace .tac-formations{grid-template-columns:repeat(3,minmax(0,1fr))}#game-app .tactic-workspace .tac-metrics{justify-content:flex-start}#game-app .tactic-workspace .tac-pitch[data-rows="5"] .tac-pitch-player,#game-app .tactic-workspace .tac-pitch[data-rows="6"] .tac-pitch-player{width:min(18%,72px)}}

@@ -6,9 +6,23 @@
  "4-2-3-1":[["GK"],["LB","CB","CB","RB"],["CDM","CDM"],["LW","CAM","RW"],["ST"]],
  "3-5-2":[["GK"],["CB","CB","CB"],["LM","CM","CDM","CM","RM"],["ST","ST"]],
  "5-3-2":[["GK"],["LB","CB","CB","CB","RB"],["CM","CDM","CM"],["ST","ST"]],
- "3-4-3":[["GK"],["CB","CB","CB"],["LM","CM","CM","RM"],["LW","ST","RW"]]
+ "3-4-3":[["GK"],["CB","CB","CB"],["LM","CM","CM","RM"],["LW","ST","RW"]],
+ "4-1-2-3":[["GK"],["LB","CB","CB","RB"],["CDM"],["CM","CM"],["LW","ST","RW"]],
+ "4-2-1-3":[["GK"],["LB","CB","CB","RB"],["CDM","CDM"],["CAM"],["LW","ST","RW"]],
+ "4-1-4-1":[["GK"],["LB","CB","CB","RB"],["CDM"],["LM","CM","CM","RM"],["ST"]],
+ "4-1-2-1-2":[["GK"],["LB","CB","CB","RB"],["CDM"],["CM","CM"],["CAM"],["ST","ST"]],
+ "4-2-2-2":[["GK"],["LB","CB","CB","RB"],["CDM","CDM"],["CAM","CAM"],["ST","ST"]],
+ "4-4-1-1":[["GK"],["LB","CB","CB","RB"],["LM","CM","CM","RM"],["CF"],["ST"]],
+ "4-5-1":[["GK"],["LB","CB","CB","RB"],["LM","CM","CDM","CM","RM"],["ST"]],
+ "3-4-1-2":[["GK"],["CB","CB","CB"],["LM","CM","CM","RM"],["CAM"],["ST","ST"]],
+ "3-4-2-1":[["GK"],["CB","CB","CB"],["LM","CM","CM","RM"],["CAM","CAM"],["ST"]],
+ "5-4-1":[["GK"],["LWB","CB","CB","CB","RWB"],["LM","CM","CM","RM"],["ST"]],
+ "5-2-3":[["GK"],["LWB","CB","CB","CB","RWB"],["CM","CM"],["LW","ST","RW"]],
+ "5-2-1-2":[["GK"],["LWB","CB","CB","CB","RWB"],["CM","CM"],["CAM"],["ST","ST"]]
  };
  const BENCH=7;
+ const WIDE=new Set(["LW","RW","LM","RM"]),WIDE_BACK=new Set(["LB","RB","LWB","RWB"]);
+ const LEGACY=new Set(["4-3-3","4-4-2","4-2-3-1","3-5-2","5-3-2","3-4-3"]);
  const lines=[["CB","SW","LB","RB","LWB","RWB"],["CDM","DM","CM","CAM","AM","LM","RM"],["ST","CF","LF","RF","LW","RW"]];
  const near=[["LB","LWB","LM"],["RB","RWB","RM"],["LM","LW"],["RM","RW"],["CB","CDM","DM"],["CAM","AM","CF","ST"],["CM","CDM","DM","CAM","AM"]];
  // Role instructions belong to the tactical slot, not the player's permanent position.
@@ -26,12 +40,29 @@
  RM:{normal:["측면 미드필더","측면 공수 연결"],overlap:["공격형 측면 미드필더","측면 공격 지원"]},
  ST:{normal:["골잡이","득점 집중"],target:["타깃형 공격수","몸싸움 및 득점 기회 지원"],link:["연계형 공격수","중앙 연계와 동료 득점 기회 지원"]}
  };
- const roleOptions=position=>ROLES[position]||{normal:["기본 역할","균형 잡힌 플레이"]};
+ const roleOptions=position=>ROLES[position]||ROLES[({LWB:"LB",RWB:"RB",CF:"ST"})[position]]||{normal:["기본 역할","균형 잡힌 플레이"]};
  const roleAt=(plan,i)=>plan.roles?.[i]||"normal";
  const keeper=p=>p.position==="GK"||p.role==="GK";
  function slots(formation){if(!Object.hasOwn(F,formation))throw Error("알 수 없는 포메이션입니다.");return F[formation].flatMap((row,r)=>row.map((position,i)=>({id:r+"-"+i,position,row:r,index:i})));}
- function fit(p,position){if(!p||typeof position!=="string")return 0;if(keeper(p)||position==="GK")return keeper(p)&&position==="GK"?1:0;if(p.position===position)return 1;if(Array.isArray(p.secondaryPositions)&&p.secondaryPositions.includes(position))return .99;const from=lines.findIndex(g=>g.includes(p.position)),to=lines.findIndex(g=>g.includes(position));if(from<0||to<0)return .95;if(from===to||near.some(g=>g.includes(p.position)&&g.includes(position)))return .98;if(Math.abs(from-to)===1)return .95;return .84;}
- function fitLabel(n){return n===1?"주 포지션":n===.99?"보조 포지션":n===.98?"유사 포지션":n===.95?"전환 가능":n>0?"포지션 부적합":"배치 불가";}
+ function pitchSlot(formation,slot){
+  const shape=F[formation],r=slot.row,n=shape[r].length;
+  const depth=r===0?4.5:22+(r-1)*52/Math.max(1,shape.length-2);
+  if(LEGACY.has(formation))return {depth,lane:n===1?34:8+slot.index*52/(n-1),roleRow:r};
+  const flank=WIDE.has(slot.position)||WIDE_BACK.has(slot.position),wideRow=shape[r].some(p=>WIDE.has(p)||WIDE_BACK.has(p));
+  const span=wideRow?52:n===2?21:n===3?30:38;
+  const lane=n===1?34:34-span/2+slot.index*span/(n-1);
+  const roleRow=slot.position==="GK"?0:lines[0].includes(slot.position)?1:/^(ST|CF|LW|RW|CAM)$/.test(slot.position)?3:2;
+  return {depth,lane:flank?(slot.position[0]==="L"?8:60):lane,roleRow};
+ }
+ function fit(p,position){if(!p||typeof position!=="string")return 0;if(keeper(p)||position==="GK")return keeper(p)&&position==="GK"?1:0;if(p.position===position)return 1;
+ // Adjacent wide roles and mirrored flanks are tactically interchangeable.
+ // A tiny soft factor keeps the natural role preferred in automatic selection
+ // without losing a displayed OVR/stat point on ordinary players.
+ const fromSide=p.position?.[0],toSide=position[0];
+ if(WIDE.has(p.position)&&WIDE.has(position))return fromSide===toSide?.998:p.position.slice(1)===position.slice(1)?.997:.995;
+ if(WIDE_BACK.has(p.position)&&WIDE_BACK.has(position))return fromSide===toSide?.998:p.position.slice(1)===position.slice(1)?.997:.995;
+ if(Array.isArray(p.secondaryPositions)&&p.secondaryPositions.includes(position))return .99;const from=lines.findIndex(g=>g.includes(p.position)),to=lines.findIndex(g=>g.includes(position));if(from<0||to<0)return .95;if(from===to||near.some(g=>g.includes(p.position)&&g.includes(position)))return .98;if(Math.abs(from-to)===1)return .95;return .84;}
+ function fitLabel(n){return n===1?"주 포지션":n>=.995?"측면 호환":n===.99?"보조 포지션":n===.98?"유사 포지션":n===.95?"전환 가능":n>0?"포지션 부적합":"배치 불가";}
  const ovr=p=>Number.isFinite(p.overall)?Math.max(1,Math.min(109,p.overall)):50;
  function optimal(players,ss,fitness){if(players.length<ss.length)throw Error("선수단 인원이 부족합니다.");const full=(1<<ss.length)-1,dp=new Float64Array(full+1),paths=Array(full+1);dp.fill(-Infinity);dp[0]=0;
  for(const p of players){for(let mask=full;mask>=0;mask--){if(!Number.isFinite(dp[mask]))continue;for(let i=0;i<ss.length;i++){if(mask&(1<<i))continue;const f=fit(p,ss[i].position);if(!f)continue;const next=mask|(1<<i),score=dp[mask]+ovr(p)*f*(fitness?root.FIFOSFitness.factor(root.FIFOSFitness.value(fitness,p.id)):1);if(score>dp[next]+1e-8){dp[next]=score;paths[next]={prev:paths[mask],i,id:p.id};}}}}
@@ -101,5 +132,5 @@
  }
  function metrics(team,plan){validate(team,plan);const ss=slots(plan.formation),players=plan.ids.map(id=>team.players.find(p=>p.id===id));return {raw:Math.round(players.reduce((s,p)=>s+ovr(p),0)/11*10)/10,effective:Math.round(players.reduce((s,p,i)=>s+ovr(p)*fit(p,ss[i].position),0)/11*10)/10,poor:players.filter((p,i)=>fit(p,ss[i].position)<.9).length};}
  function apply(team,plan){validate(team,plan);const ss=slots(plan.formation),mapped=new Map(plan.ids.map((id,i)=>[id,{position:ss[i].position,tacticalRole:roleAt(plan,i)}]));return {...team,formation:plan.formation,startingXI:[...plan.ids],matchBench:[...plan.bench],players:team.players.map(p=>{if(!mapped.has(p.id))return p;const {position,tacticalRole}=mapped.get(p.id),factor=fit(p,position);return {...p,naturalPosition:p.position,position,tacticalRole,positionFit:factor,overall:Math.max(1,Math.round(ovr(p)*factor)),stats:Object.fromEntries(Object.entries(p.stats||{}).map(([k,v])=>[k,Number.isFinite(v)?Math.max(1,Math.round(v*factor)):v]))};})};}
- root.FIFOSLineup={F,BENCH,ROLES,roleOptions,roleAt,setRole,slots,fit,fitLabel,defaultPlan,auto,assign,toggleBench,move,destinations,groupOptions,validate,metrics,apply};
+ root.FIFOSLineup={F,BENCH,pitchSlot,ROLES,roleOptions,roleAt,setRole,slots,fit,fitLabel,defaultPlan,auto,assign,toggleBench,move,destinations,groupOptions,validate,metrics,apply};
 })(globalThis);
