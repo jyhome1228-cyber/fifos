@@ -2,6 +2,7 @@
 const assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,V=FIFOSLive,league=C.world([require("../data/france-division-1.json")])[0],home=league.teams[0],away=league.teams[1],plan=L.defaultPlan(home),fixture={round:1,home:home.id,away:away.id};
+let placedKicks=0,overheadThrows=0;
 let totalGoals=0,totalShots=0,totalPasses=0,totalCompleted=0,topThrows=0,bottomThrows=0,totalFouls=0,totalPK=0,totalFK=0,oneShots=0,oneGoals=0,redObserved=false,flightObserved=false,distinctMovement=false,corners=0,cornerCrosses=0,cornerShots=0,topCorner=0,bottomCorner=0,multiScoringSides=0,eligibleScoringSides=0;
 for(let i=0;i<12;i++){
  const career=C.createCareer("엔진 QA",league,home.id,"spatial"+i),run=A.run(home,away,career,fixture,plan,"balanced",{},[],true),{result,frames}=run,r=result.report;
@@ -32,8 +33,29 @@ for(let i=0;i<12;i++){
   }
  }
  for(const [m,samples] of frames.entries()){
-  assert.equal(samples.length,Math.ceil(FIFOSSpatial.STEPS/FIFOSSpatial.STRIDE)+1);const ids=new Set(samples[0].players.map(p=>p.id));assert.equal(ids.size,samples[0].players.length);
-  for(const sample of samples){
+  const added=m===44?r.addedTime.first.minutes:m===89?r.addedTime.second.minutes:0;
+  assert.equal(samples.length,Math.ceil(FIFOSSpatial.STEPS/FIFOSSpatial.STRIDE)*(1+added)+1);
+  assert.equal(samples.at(-1).step,FIFOSSpatial.STEPS*(1+added));
+  const ids=new Set(samples[0].players.map(p=>p.id));assert.equal(ids.size,samples[0].players.length);
+  for(const [i,sample] of samples.entries()){
+   const prior=samples[i-1];
+   if(prior?.restart&&!sample.restart){
+    const kind=prior.restart.kind;
+    if(kind==="goalkick"||kind==="throw"){
+     assert.equal(prior.ball.carrierId,null);
+     assert.equal(sample.release?.restart,kind);
+     assert.equal(sample.release.playerId,prior.restart.takerId);
+     if(kind==="throw"){
+      assert.ok(sample.ball.height/4>=2,"throw must leave from above the head");
+      overheadThrows++;
+     }else{
+      assert.equal(prior.ball.height,0);
+      assert.equal(sample.release.x,prior.restart.x);
+      assert.equal(sample.release.y,prior.restart.y);
+      placedKicks++;
+     }
+    }
+   }
    assert.ok(sample.players.length>=18&&sample.players.length<=22);
    assert.ok(sample.players.every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1&&Number.isFinite(p.vx)&&Number.isFinite(p.vy)));
    assert.ok(Number.isFinite(sample.ball.x)&&Number.isFinite(sample.ball.y)&&sample.ball.height>=0);
@@ -50,6 +72,7 @@ for(let i=0;i<12;i++){
  for(const e of r.incidents.filter(x=>x.type==="red"&&x.minute<90)){redObserved=true;assert.ok(frames[e.minute].every(f=>f.players.every(p=>p.id!==e.playerId)));}
  assert.equal(frames[0][0].players.find(p=>p.side==="home").dir,1);assert.equal(frames[45][0].players.find(p=>p.side==="home").dir,-1);
 }
+assert.ok(placedKicks&&overheadThrows);
 assert.ok(flightObserved&&distinctMovement);assert.ok(corners>=12&&cornerCrosses>0&&cornerShots>0&&topCorner>0&&bottomCorner>0);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>=1.5&&totalGoals/12<4.5);assert.ok(totalFouls/12>=12&&totalFouls/12<45,"a low-contact fixture may have fewer fouls; multi-league calibration below checks overall frequency");assert.ok(totalPK>0&&totalFK>0&&oneShots>0&&oneGoals>0);assert.ok(totalShots/12>12&&totalShots/12<55);
 const career=C.createCareer("엔진 QA",league,home.id,"spatial-live");const s=V.create(career,league,"balanced");
 assert.equal(s.frames.length,90);assert.equal(s.fixture.report.engine,"spatial-v1");const before=V.snapshot(s.fixture,30),prefix=JSON.stringify(s.frames.slice(0,30));
