@@ -27,9 +27,14 @@ C.write(localStorage,second);ui.setup(second,league,p.id);ui.click({growthFilter
 assert.equal(G.info(second,p.id).points,1);assert.equal(G.info(second,other.id).points,1);
 ui.click({growthStat:key,growthId:p.id});assert.match(ui.html(),/다음 포인트 보유 선수 선택/);assert.match(ui.html(),/배분 완료/);
 assert.match(ui.html(),/data-growth-undo/);
+assert.ok(ui.html().includes(before+" → "+(before+1)+" · 잔여 0 PT"));
+assert.match(ui.html(),/growth-receipt[\s\S]*data-growth-undo[\s\S]*growth-next-player/);
+assert.equal((ui.html().match(/data-growth-undo=/g)||[]).length,1);
+if(p.position==="CM")assert.equal(ui.html().match(/data-growth-stat="(.*?)"/)[1],"passing");
 ui.click({growthUndo:other.id});assert.equal(G.info(ui.career(),p.id).points,0);
 ui.click({growthUndo:p.id});assert.equal(G.info(ui.career(),p.id).points,1);
 assert.equal(G.apply(ui.career(),p).stats[key],before);
+assert.doesNotMatch(ui.html(),/growth-receipt/);
 assert.equal(G.info(C.read(localStorage).find(x=>x.id===second.id),p.id).points,1);
 ui.click({growthUndo:p.id});assert.equal(G.info(ui.career(),p.id).points,1);
 ui.click({growthStat:key,growthId:p.id});assert.equal(G.info(ui.career(),p.id).points,0);

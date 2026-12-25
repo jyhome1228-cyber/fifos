@@ -1504,13 +1504,17 @@ function growthPanel(s,t){
  if(!selected)return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail growth-empty">전체 선수에서 성장 진행 상황을 확인하세요.<button type="button" data-growth-filter="all" class="button secondary">전체 선수 보기</button></section></div></section>';
  const {p,g}=selected;state.growthPlayer=p.id;
  const priority=growthPriorities(p.position);
- const undo=growthUndo?.career===s&&growthUndo.id===p.id?'<button type="button" class="growth-undo" data-growth-undo="'+esc(p.id)+'">'+esc(PLAYER_STATS[growthUndo.key])+' 배분 취소 · 1 PT 회수</button>':"";
- const stats=G.KEYS.filter(k=>Number.isFinite(p.stats?.[k])).map(k=>{
+ const last=growthUndo?.career===s&&growthUndo.id===p.id?growthUndo:null;
+ const nextPlayer=!g.points&&available.length?available[0].p:null;
+ const advance=nextPlayer?'<button type="button" class="growth-next-player" data-growth-player="'+esc(nextPlayer.id)+'" aria-label="다음 포인트 보유 선수 선택 · '+esc(nextPlayer.nameKo||nextPlayer.name)+'">다음 선수 · '+esc(nextPlayer.nameKo||nextPlayer.name)+'</button>':"";
+ const receipt=last?'<div class="growth-receipt"><strong>'+esc(PLAYER_STATS[last.key]||last.key)+' '+last.before+' → '+p.stats[last.key]+' · 잔여 '+g.points+' PT</strong><button type="button" class="growth-undo" data-growth-undo="'+esc(p.id)+'">배분 취소 · 1 PT 회수</button>'+advance+'</div>':"";
+ const ordered=[...new Set([...priority,...G.KEYS])];
+ const stats=ordered.filter(k=>G.KEYS.includes(k)&&Number.isFinite(p.stats?.[k])).map(k=>{
   const v=p.stats[k],plus=g.allocations[k]||0,can=g.points>0&&v<G.CAP,label=PLAYER_STATS[k]||k;
-  return '<div class="growth-stat'+(state.growthLastStat===k&&state.growthMessage&&!state.growthError?" growth-applied":"")+'"><div class="growth-stat-label"><span>'+esc(label)+'</span>'+(priority.includes(k)&&v<G.CAP?'<small class="growth-priority">'+esc(p.position)+' 추천</small>':'')+(plus?'<small>누적 성장 +'+plus+'</small>':'')+'<i class="growth-stat-meter" aria-hidden="true"><i style="width:'+Math.min(100,v/G.CAP*100)+'%"></i></i></div><div class="growth-stat-values"><div><small>현재</small><strong class="'+(v>=100?"elite":v>=90?"high":"")+'">'+v+'</strong></div><span aria-hidden="true">→</span><div class="growth-preview'+(can?"":" unavailable")+'"><small>적용 후</small><b>'+(can?v+1:"—")+'</b></div></div><button type="button" data-growth-stat="'+esc(k)+'" data-growth-id="'+esc(p.id)+'" aria-label="'+esc(label)+' 1 PT 사용하여 '+Math.min(G.CAP,v+1)+'로 올리기" '+(can?"":"disabled")+'>'+(v>=G.CAP?"최대":g.points>0?"+1 적용":"PT 부족")+'</button></div>';
+  return '<div class="growth-stat'+(last?.key===k?" growth-applied":"")+'"><div class="growth-stat-label"><span>'+esc(label)+'</span>'+(priority.includes(k)&&v<G.CAP?'<small class="growth-priority">'+esc(p.position)+' 추천</small>':'')+(plus?'<small>누적 성장 +'+plus+'</small>':'')+'<i class="growth-stat-meter" aria-hidden="true"><i style="width:'+Math.min(100,v/G.CAP*100)+'%"></i></i></div><div class="growth-stat-values"><div><small>현재</small><strong class="'+(v>=100?"elite":v>=90?"high":"")+'">'+v+'</strong></div><span aria-hidden="true">→</span><div class="growth-preview'+(can?"":" unavailable")+'"><small>적용 후</small><b>'+(can?v+1:"—")+'</b></div></div><button type="button" data-growth-stat="'+esc(k)+'" data-growth-id="'+esc(p.id)+'" aria-label="'+esc(label)+' 1 PT 사용하여 '+Math.min(G.CAP,v+1)+'로 올리기" '+(can?"":"disabled")+'>'+(v>=G.CAP?"최대":g.points>0?"+1 적용":"PT 부족")+'</button>'+(last?.key===k?receipt:'')+'</div>';
  }).join("");
  const message='<p class="growth-message'+(state.growthError?" is-error":"")+(state.growthMessage?"":" is-idle")+'" role="status">'+esc(state.growthMessage||(g.points?"능력치를 선택해 1 PT를 사용하세요.":"선수 출전으로 다음 성장 포인트를 획득하세요."))+'</p>';
- return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail" aria-label="선택 선수 성장"><div class="growth-player-hero"><div class="growth-card">'+framedPlayer(p,t)+'</div><div class="growth-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+' · 누적 '+g.appearances+'경기 출전</span><div class="growth-level"><b>LV '+g.level+'</b><span>다음 LV '+(g.level+1)+'</span></div><div class="growth-meter" role="progressbar" aria-label="다음 레벨까지 출전" aria-valuemin="0" aria-valuemax="'+g.need+'" aria-valuenow="'+g.played+'"><i style="width:'+g.played/g.need*100+'%"></i></div><div class="growth-progress-label"><small>'+g.played+' / '+g.need+'경기 출전</small><b>'+ (g.need-g.played)+'경기 더 출전하면 레벨업</b></div><div class="growth-balance"><div><span>배분 가능 포인트</span><small>누적 사용 '+g.spent+' PT</small></div><b>'+g.points+' <small>PT</small></b></div></div></div><div class="growth-panel-title growth-allocate-title"><div><h3>능력치 배분</h3><p>1 PT 사용 시 선택한 능력치 +1 · 즉시 저장 · OVR은 그대로 유지</p></div><span>'+(completed?"배분 완료":g.points?"배분 가능":"포인트 없음")+'</span></div>'+message+undo+'<div class="growth-stat-grid">'+stats+'</div>'+(completed&&visible.length?'<button type="button" class="growth-next-player" data-growth-player="'+esc(visible[0].p.id)+'">다음 포인트 보유 선수 선택 →</button>':'')+'<p class="growth-note">지구력이 높으면 경기 중 체력이 덜 소모됩니다. 리더십은 압박을 받을 때 패스를 주고받는 두 선수의 패스 오차를 줄입니다.</p><p class="growth-note">'+(g.points?"버튼을 누르면 해당 선수의 포인트가 즉시 차감됩니다.":"경기 출전으로 다음 포인트를 획득하세요.")+' 미사용 PT는 누적됩니다. 다른 선수에게 양도 불가 · 직전 배분만 취소 가능</p></section></div></section>';
+ return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail" aria-label="선택 선수 성장"><div class="growth-player-hero"><div class="growth-card">'+framedPlayer(p,t)+'</div><div class="growth-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+' · 누적 '+g.appearances+'경기 출전</span><div class="growth-level"><b>LV '+g.level+'</b><span>다음 LV '+(g.level+1)+'</span></div><div class="growth-meter" role="progressbar" aria-label="다음 레벨까지 출전" aria-valuemin="0" aria-valuemax="'+g.need+'" aria-valuenow="'+g.played+'"><i style="width:'+g.played/g.need*100+'%"></i></div><div class="growth-progress-label"><small>'+g.played+' / '+g.need+'경기 출전</small><b>'+ (g.need-g.played)+'경기 더 출전하면 레벨업</b></div><div class="growth-balance"><div><span>배분 가능 포인트</span><small>누적 사용 '+g.spent+' PT</small></div><b>'+g.points+' <small>PT</small></b></div></div></div><div class="growth-panel-title growth-allocate-title"><div><h3>능력치 배분</h3><p>1 PT 사용 시 선택한 능력치 +1 · 즉시 저장 · OVR은 그대로 유지</p></div><span>'+(completed?"배분 완료":g.points?"배분 가능":"포인트 없음")+'</span></div>'+message+'<div class="growth-stat-grid">'+stats+'</div>'+(completed&&!last?advance:"")+'<p class="growth-note">지구력이 높으면 경기 중 체력이 덜 소모됩니다. 리더십은 압박을 받을 때 패스를 주고받는 두 선수의 패스 오차를 줄입니다.</p><p class="growth-note">'+(g.points?"버튼을 누르면 해당 선수의 포인트가 즉시 차감됩니다.":"경기 출전으로 다음 포인트를 획득하세요.")+' 미사용 PT는 누적됩니다. 다른 선수에게 양도 불가 · 직전 배분만 취소 가능</p></section></div></section>';
 }
 function handleGrowthAction(b){
  const d=b.dataset;if(!d.growthPlayer&&!d.growthStat&&!d.growthGo&&!d.growthFilter&&!d.growthUndo)return false;
@@ -1518,13 +1522,18 @@ function handleGrowthAction(b){
  const c=state.career,t=byClub(c.clubId),id=d.growthGo||d.growthPlayer||d.growthId||d.growthUndo;
  if(d.growthUndo){
   if(state.tab!=="training"||growthUndo?.career!==c||growthUndo.id!==id||state.growthPlayer!==id)return true;
+  const restoreKey=growthUndo.key;
   try{
    const next={...c};
    if(growthUndo.previous)next.growth=growthUndo.previous;else delete next.growth;
    core.update(careerStorage(),c,next);state.career=next;growthUndo=null;
    state.growthLastStat="";state.growthError=false;state.growthMessage="배분 취소 완료 · 잔여 "+window.FIFOSGrowth.info(next,id).points+" PT";readSaves();
   }catch(e){state.growthError=true;state.growthMessage=e.message;}
-  render();return true;
+  render();
+  const restored=Array.from(el.querySelectorAll("[data-growth-stat]")).find(x=>x.dataset.growthStat===restoreKey);
+  restored?.focus?.({preventScroll:true});
+  restored?.closest?.(".growth-stat")?.scrollIntoView?.({block:"nearest",behavior:"instant"});
+  return true;
  }
  const scroll=el.querySelector(".growth-roster-list")?.scrollTop||0;
  if(d.growthFilter){
@@ -1536,15 +1545,22 @@ function handleGrowthAction(b){
  if(d.growthGo){document.querySelector("dialog.squad-dialog[open]")?.close?.();state.growthFilter="all";state.squadReady=false;state.tab="training";render();growthFocus(".growth-detail");return true;}
  if(state.tab!=="training")return true;
  if(d.growthStat)try{
+  const before=t.players.find(x=>x.id===id).stats[d.growthStat];
   const G=window.FIFOSGrowth,next=G.spend(c,rawClub(c.clubId),id,d.growthStat);
-  core.update(careerStorage(),c,next);state.career=next;growthUndo={career:next,id,key:d.growthStat,previous:c.growth};const points=G.info(next,id).points;
+  core.update(careerStorage(),c,next);state.career=next;growthUndo={career:next,id,before,key:d.growthStat,previous:c.growth};const points=G.info(next,id).points;
   state.growthMessage=(PLAYER_STATS[d.growthStat]||d.growthStat)+" +1 적용 완료 · 잔여 "+points+" PT";state.growthLastStat=d.growthStat;
 
   readSaves();
  }catch(e){state.growthMessage=e.message||"포인트 배분 실패";state.growthError=true;}
  render();
  const list=el.querySelector(".growth-roster-list"),row=el.querySelector(".growth-player.active");if(list){list.scrollTop=scroll;if(row&&list.getBoundingClientRect&&row.getBoundingClientRect){const l=list.getBoundingClientRect(),r=row.getBoundingClientRect();if(r.top<l.top)list.scrollTop-=l.top-r.top;else if(r.bottom>l.bottom)list.scrollTop+=r.bottom-l.bottom;}}
- if(d.growthPlayer)growthFocus(".growth-detail");
+ if(d.growthPlayer||d.growthGo)growthFocus(".growth-detail");
+ if(d.growthStat&&!state.growthError){
+  const applied=el.querySelector(".growth-applied");
+  applied?.scrollIntoView?.({block:"nearest",behavior:"instant"});
+  const focus=applied?.querySelector("[data-growth-stat]:enabled")||applied?.querySelector("[data-growth-undo]");
+  if(focus){focus.focus({preventScroll:true});return true;}
+ }
  const target=d.growthStat?Array.from(el.querySelectorAll("[data-growth-stat]")).find(x=>x.dataset.growthStat===d.growthStat&&!x.disabled):el.querySelector(".growth-player.active");
  (target||row||el.querySelector(".growth-next-player")||el.querySelector("[data-growth-filter=ready]"))?.focus?.({preventScroll:true});return true;
 }
