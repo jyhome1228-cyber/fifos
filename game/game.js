@@ -69,7 +69,7 @@ function accountStatusBar(){
 async function startAccounts(){
  accountMode="gate";state.page="account";accountStatusBar();render();
  try{
-  accountApi=await import("./account.js?v=20261225-cloud2-welcome1-forza");
+  accountApi=await import("./account.js?v=20261225-cloud2-welcome1-forza-quietsave1");
   accountApi.connect(()=>{
    const info=accountInfo();accountFeedback="";accountBusy=false;
    // A delayed Firebase response must never interrupt local play.
