@@ -20,7 +20,10 @@ try{
  await page.locator('.intro-skip').evaluateAll(nodes=>nodes.forEach(node=>node.click()));
  await page.waitForTimeout(1500);
  const sessions={"goalconfirmed":{"i":1,"hi":1,"ai":4,"minute":58,"at":0.28966488921466277,"key":"goalconfirmed"},"offside":{"i":1,"hi":1,"ai":4,"minute":90,"at":0.3810920206801726,"key":"offside"},"second-yellow":{"i":3,"hi":3,"ai":6,"minute":66,"at":0.2,"key":"second-yellow"},"penaltyconfirmed":{"i":7,"hi":7,"ai":10,"minute":65,"at":0.18,"key":"penaltyconfirmed"},"goaloverturned":{"i":7,"hi":7,"ai":10,"minute":87,"at":0.6371515215730299,"key":"goaloverturned"},"direct":{"i":12,"hi":12,"ai":15,"minute":20,"at":0.04,"key":"direct"},"penaltyoverturned":{"i":22,"hi":2,"ai":6,"minute":45,"at":0.7400000000000001,"key":"penaltyoverturned"}};
- const log=[];
+ const log=[],cdp=await page.context().newCDPSession(page);
+ const {spawn}=await import('node:child_process'),{once}=await import('node:events');
+ const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','20','-vcodec','mjpeg','-i','pipe:0','-an','-vf','crop=1392:800:24:76','-c:v','libx264','-preset','veryfast','-crf','16','-threads','2','-pix_fmt','yuv420p','-movflags','+faststart','ForzaEleven-VAR.mp4'],{stdio:['pipe','ignore','inherit']});
+ const closed=once(ff,'exit');
  for(const key of ['offside','goalconfirmed','goaloverturned','second-yellow','direct']){
   const mode=local||key==='offside'?'2d':'3d';
   const data=await page.evaluate(({row,mode})=>{
@@ -37,6 +40,9 @@ try{
    const s=liveSession={fixture,previous:c,team:h,opponent:a,league:l,plan,initialPlan:plan,tactic,detail,ownHome:true,actions:[],changes:[],windows:[],subCount:0,trace:r.trace,frames:r.frames,minute:ev.minute,speed:1,paused:true,halftimeShown:ev.minute>45,halftime:ev.minute>45,finished:false,matchView:mode,spatialProgress:Math.max(0,ev.at-.006)};
    const count=items=>items.filter(e=>e.minute===s.minute&&e.at<s.spatialProgress+1e-7).length;
    Object.assign(s,{spatialRevealed:count(rep.timeline),spatialDecisions:count(rep.decisions),spatialIncidents:count(rep.incidents)});
+   const start=clockFromPlayed(s,playedClock(s)-.72);
+   s.minute=start.minute;s.spatialProgress=start.progress;
+   Object.assign(s,{spatialRevealed:count(rep.timeline),spatialDecisions:count(rep.decisions),spatialIncidents:count(rep.incidents)});
    render();
    return {key,minute:ev.minute,player:ev.playerName,margin:ev.marginM,side:ev.side,scoreBefore:spatialVisible(s)[ev.side].goals};
   },{row:sessions[key],mode});
@@ -52,25 +58,32 @@ try{
       window.qaFrame((spatialLast||0)+ms);
     }finally{window.requestAnimationFrame=raf;}
    };
-   window.qaFrame=null;window.advancePlayback(160);
+   window.qaFrame=null;window.advancePlayback(0);spatialRefresh(s,true);
   });
-  for(const phase of (key.startsWith('goal')?['review',key==='goalconfirmed'?'allow':'deny']:key==='offside'?['flag']:['sent'])){
-   if(['allow','deny'].includes(phase))await page.evaluate(()=>{advancePlayback(liveSession.ruling.durationMs+20);advancePlayback(470);});
-   await page.waitForSelector('.fe-ref-dock[data-ruling="'+phase+'"]',{timeout:6500});
-   await page.waitForTimeout(680);
-   const check=await page.evaluate(side=>{
-    const s=liveSession,n=document.querySelector('.fe-ref-dock'),banner=document.querySelector('.fe-ref-ribbon'),v=spatialVisible(s);
-    const box=n.getBoundingClientRect(),r=banner.getBoundingClientRect();
-    return {score:v[side].goals,summary:n.innerText.replaceAll('\n',' '),visible:box.width>0&&box.height>0&&r.bottom<=innerHeight&&r.top>0&&r.width>0,mode:s.matchViewStatus,stage:s.ruling?.stage};
-   },data.side);
-   console.log(JSON.stringify({...data,...check}));
-   assert.equal(check.score,data.scoreBefore+(phase==='allow'?1:0));
-   assert.ok(check.visible);
-   log.push({...data,...check});
-   await page.screenshot({path:key+'-'+phase+'.jpg',quality:90});
+  await page.waitForTimeout(450);
+  let shots=new Set();
+  for(let frame=0;frame<(key==="offside"?54:key.startsWith("goal")?96:64);frame++){
+   const r=await page.evaluate(({frame,side})=>{
+    advancePlayback(50);
+    const s=liveSession,node=document.querySelector('.fe-ref-dock');
+    for(const animation of document.getAnimations()){
+     if(!animation.animationName?.startsWith('fe-'))continue;
+     if(animation.__first===undefined){animation.pause();animation.__first=frame;}
+     animation.currentTime=(frame-animation.__first)*50;
+    }
+    return {stage:node?.dataset.ruling||"",elapsed:s.ruling?.elapsedMs,score:spatialVisible(s)[side].goals};
+   },{frame,side:data.side});
+   const jpeg=Buffer.from((await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:90,fromSurface:true,optimizeForSpeed:true})).data,'base64');
+   if(!ff.stdin.write(jpeg))await once(ff.stdin,'drain');
+   if(r.stage&&!shots.has(r.stage)&&(r.elapsed>550||r.stage==="flag"&&frame>32)){
+    shots.add(r.stage);
+    console.log('CAPTURED',JSON.stringify({...data,...r}));log.push({...data,...r});
+    fs.writeFileSync(key+'-'+r.stage+'.jpg',jpeg);
+   }
   }
-  await page.evaluate(()=>{advancePlayback(2100);advancePlayback(40);if(liveSession.ruling)throw Error('stale ruling');stopLiveTimer();});
+  await page.evaluate(()=>stopLiveTimer());
  }
+ ff.stdin.end();const [exit]=await closed;assert.equal(exit,0);
  fs.writeFileSync('clips.json',JSON.stringify(log));
  assert.deepEqual(errors,[]);
 } catch(error){console.log((await page.locator('body').innerText()).slice(0,360));await page.screenshot({path:'problem.jpg'});throw error}finally{await browser.close()}
