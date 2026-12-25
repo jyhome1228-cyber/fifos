@@ -370,7 +370,7 @@ function applyConstants(avatar,constants){
     slot.root.rotation.y=slot.heading;
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
-    const pixels=projectedHeight*scale/depth;
+    const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
     const featured=carrier||keeper||throwing||p.cheer;
     const detail=mode!=='wide'&&(highQuality||pixels>32||featured);
     const close=mode!=='wide'&&pixels>(featured?58:highQuality?72:96);
@@ -459,9 +459,17 @@ function applyConstants(avatar,constants){
      const times=frameTimes.slice().sort((a,b)=>a-b);
      metrics.fps=1000/(times.reduce((a,b)=>a+b,0)/times.length);metrics.p95=times[Math.ceil(times.length*.95)-1];
      if(quality==='auto'){
-      // Keep small players readable at lower frame rates.
+      // Resize once on severely limited renderers. Stepping down by
+      // 1/8 each sample repeatedly stalls the live image as buffers resize.
+      // Keep AA and high-detail meshes on nearby featured players.
       let next=pixelRatio;
-      if(metrics.fps<21||metrics.p95>78){highQuality=false;next=Math.max(width<1050?1:.875,pixelRatio-.125);}
+      if(metrics.fps<14){
+       highQuality=false;
+       next=Math.min(pixelRatio,clamp(690/width,.63,.80));
+      }else if(metrics.fps<24||metrics.p95>78){
+       highQuality=false;
+       next=Math.min(pixelRatio,Math.max(.82,pixelRatio-.125));
+      }
       else if(metrics.fps>35&&metrics.p95<40){highQuality=true;next=Math.min(1.5,pixelRatio+.125);}
       if(pixelRatio!==Math.min(window.devicePixelRatio||1,next))pendingRatio=next;
      }
