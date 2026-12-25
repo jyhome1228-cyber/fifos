@@ -183,3 +183,48 @@
  #game-app #upgrade-dialog .tx-facts>div{padding:4px 0}
  #game-app #upgrade-dialog .tx-copy{font-size:12px;line-height:1.4}
 }
+
+#game-app .market-budget,#game-app .contract-stats{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#132c48;color:#fff;padding:14px 16px;font-size:13px;font-variant-numeric:tabular-nums}
+#game-app .market-budget b{font-size:16px;margin-left:5px}
+#game-app .market .market-budget button{min-height:40px;background:transparent;color:white;border-color:#66829f}
+#game-app .market .deal-due,#game-app .bid-box .deal-due{color:#a23234;background:#fff1ef;display:inline-block;font-size:12px;padding:3px 6px;white-space:nowrap}
+#game-app .market .scout{margin:12px 0}
+#game-app .market h3{font-size:15px;margin:18px 0 6px}
+#game-app .market h2:not(:first-child){margin:20px 0 8px}
+#game-app .contract-stats{margin:14px 0;justify-content:flex-start;flex-wrap:wrap}
+#game-app .contract-stats span{color:#c3d4e6;display:grid;gap:5px;flex:1;min-width:fit-content}
+#game-app .contract-stats b{font-size:18px;color:white}
+#game-app .contract-stats span:first-child b{color:#cefb58}
+#game-app .desk-contract p,#game-app .market p{color:#3d556d;line-height:1.6;font-size:13px;word-break:keep-all}
+#game-app .desk-contract :is(button,select,input[type=number]){min-height:42px;font:inherit;font-size:13px;box-sizing:border-box}
+#game-app .desk-contract output{font-size:13px;font-weight:650;line-height:1.6;color:#183c5d;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .desk-contract output.over{color:#9b3338}
+#game-app .desk-contract button:disabled{opacity:.5;cursor:not-allowed}
+#game-app .desk-contract .ops-bulk output{flex-basis:100%;padding-top:8px;border-top:1px solid #ccd9e6}
+#game-app .desk-contract .renew-row{display:grid;grid-template-columns:auto auto auto minmax(140px,1fr) auto;gap:12px;font-size:13px;align-items:center}
+#game-app .desk-contract .renew-row label{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#game-app .desk-contract .ops-contract:has([data-due=true]) summary>span:last-child{color:#9c3437}
+#game-app .fin-history h3{margin-top:18px;padding-top:14px;border-top:2px solid #17334d}
+@media(max-width:1050px){
+ #game-app .desk-contract .renew-row{grid-template-columns:1fr 1fr}
+ #game-app .desk-contract .renew-row :is(span,output,button){grid-column:1/-1}
+}
+@media(max-width:600px){
+ #game-app .desk-contract{padding:12px}
+ #game-app .contract-stats{padding:12px;gap:8px;justify-content:space-between}
+ #game-app .contract-stats span{font-size:11px;flex:none}
+ #game-app .contract-stats b{font-size:14px}
+ #game-app .desk-contract .ops-bulk{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+ #game-app .desk-contract .ops-bulk :is(output,[data-bulk=renew]){grid-column:1/-1}
+ #game-app .desk-contract .ops-bulk :is(select,button){padding:6px 4px;width:100%;min-height:44px}
+ #game-app .ops-contract{grid-template-columns:22px minmax(0,1fr);gap:6px}
+ #game-app .ops-contract input[type=checkbox]{height:21px;width:21px;margin:0}
+ #game-app .ops-contract summary{grid-template-columns:minmax(0,1fr) auto;font-size:12px;gap:7px}
+ #game-app .ops-contract summary strong{grid-column:1/-1;font-size:14px}
+ #game-app .ops-contract summary b{grid-column:1;grid-row:3}
+ #game-app .ops-contract summary span{grid-column:1;grid-row:2;text-align:left}
+ #game-app .ops-contract summary span:last-child{grid-column:2;grid-row:2/4;text-align:right;align-self:center}
+ #game-app .desk-contract .renew-row{padding:10px;gap:8px}
+ #game-app .desk-contract .renew-row label{display:grid;grid-template-columns:1fr;font-size:12px}
+ #game-app .desk-contract .renew-row label :is(input,select){width:100%;min-width:0;padding:6px;font-size:16px}
+}

@@ -45,3 +45,21 @@ assert.ok(!expired.recruits.some(p=>p.id===pid));
 assert.ok(expired.cardArchive.some(p=>p.id===pid));
 assert.ok(!expired.freeAgents.some(p=>p.id===pid));
 assert.ok(expired.contracts[pid].expired);
+
+{
+ const funded={...c,sponsorIncome:20000},balance=E.ledger(funded).balance;
+ const rows=pair.map(player=>{const x=D.terms(funded,player);return {...x,offer:x.demand}});
+ for(const years of [1,3,5]){
+  const q=D.estimate(rows,years,balance);
+  assert.equal(q.reason,"");
+  assert.equal(q.delta,rows.reduce((n,r)=>n+r.offer-r.wage,0));
+  assert.equal(E.ledger(D.renewMany(funded,t,ids,years)).balance,q.after);
+  assert.equal(D.estimate(rows,years,q.total).after,0);
+  assert.equal(D.estimate(rows,years,q.total).reason,"");
+  assert.match(D.estimate(rows,years,q.total-1).reason,/부족/);
+ }
+ assert.ok(D.estimate([],3,balance).reason);
+ for(const offer of [0,rows[0].demand-1,rows[0].demand+0.5]){
+  assert.ok(D.estimate([{...rows[0],offer}],3,balance).reason);
+ }
+}

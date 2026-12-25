@@ -40,6 +40,14 @@
   return {years,wage:existing?.wage||wage,demand,renewed:existing?.renewedSeason===c.season||!!existing&&!c.seasonCarry&&existing.renewedSeason===undefined};
  }
  function fee(wage,years){return Math.round(wage*(years+2)/5)}
+ // Sum rounded fees per player, just as renewMany does when charging.
+ function estimate(rows,years,balance){
+  const total=rows.reduce((n,r)=>n+fee(r.offer,years),0);
+  const delta=rows.reduce((n,r)=>n+r.offer-r.wage,0);
+  const invalid=![1,2,3,4,5].includes(years)||!Number.isSafeInteger(total)||rows.some(r=>!Number.isSafeInteger(r.offer)||r.offer<1);
+  const reason=!rows.length?"선수를 선택하세요.":invalid?"연봉을 1 EP 이상의 정수로 입력하세요.":rows.some(r=>r.offer<r.demand)?"희망 연봉 이상으로 제안하세요.":total>balance?"계약금이 부족합니다.":"";
+  return {total,delta,invalid,after:balance-total,reason};
+ }
  function charge(c,id,years,wage){
   const cost=fee(wage,years);
   if(!Number.isSafeInteger(cost)||cost<1||cost>root.FIFOSEnhancement.ledger(c).balance)throw Error("보유 EP가 부족합니다. 계약금 "+cost+" EP가 필요합니다.");
@@ -84,9 +92,5 @@
   const p=c.freeAgents?.find(x=>x.id===id);if(!p)throw Error("계약할 수 없는 선수입니다.");
   return {...charge(c,id,2,terms(c,p).demand),freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand,renewedSeason:c.season}}};
  }
- root.ClubDesk={renewMany,fee,settle,sign,step,date,load,key,advance,claim,terms,renew};
+ root.ClubDesk={estimate,renewMany,fee,settle,sign,step,date,load,key,advance,claim,terms,renew};
 })(globalThis);
-if(typeof document!=="undefined")document.addEventListener("input",event=>{
- const row=event.target.closest(".desk-contract .desk-row"),btn=row?.querySelector("[data-renew]");
- if(btn)btn.textContent="계약금 "+ClubDesk.fee(Number(row.querySelector("input").value),Number(row.querySelector("select").value)).toLocaleString("ko-KR")+" EP · 제안";
-});
