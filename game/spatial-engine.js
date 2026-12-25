@@ -315,6 +315,9 @@
     // A diving parry or a block is not a clean catch. Keep the ball physically
     // in play, with defender last touch; only a crossed byline awards a corner.
     const fromGoal=distance(b,goal(f.dir)),parry=f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?.43:.44);
+    // Preserve the actual impact before pickUp snaps the ball to its owner,
+    // or a parry starts a new flight. No change to physics or the RNG stream.
+    if(intercept.row===0)events.at(-1).contact={x:intercept.x/W,y:intercept.y/H,height:lerp(old.z,b.z,interceptT),parry};
     if(parry){const sign=b.y===34?(rng()<.5?-1:1):Math.sign(b.y-34),point={x:f.dir>0?W:0,y:clamp(b.y+sign*(7+rng()*10),2,H-2)},dx=point.x-b.x,dy=point.y-b.y,len=Math.max(1,Math.hypot(dx,dy)),speed=11+rng()*5;
      Object.assign(b,{owner:null,side:intercept.side,flight:{kind:"clearance",side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},point,age:0,deflected:true},vx:dx/len*speed,vy:dy/len*speed,z:.55,vz:2.6});w.lastPass=null;w.phase=intercept.row===0?"골키퍼 쳐내기":"수비 굴절";return;}
    }

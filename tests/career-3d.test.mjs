@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {savePose,gloveInfluence} from '../game/keeper-save.mjs';
 import {worldFrame} from '../game/match-3d.mjs';
 const require=createRequire(import.meta.url);
 for(const name of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','spatial-engine','match','live','enhancement','growth','roster','match-view','match-display'])require('../game/'+name+'.js');
@@ -16,6 +17,41 @@ for(let n=1;n<=90;n++)for(const q of [0,.25,.5,.75,1]){
  assert.equal(view.ball.worldX,(frame.ball.x-.5)*105);assert.equal(view.ball.worldZ,(frame.ball.y-.5)*68);assert.ok(Number.isFinite(view.ball.worldY)&&view.ball.worldY>=.11);
  previous=view;samples++;
 }
+// Check the actual career saves, including the collision sample before
+// a catch snaps the ball to its owner or a parry starts another flight.
+const saves=s.fixture.report.timeline.filter(e=>e.type==='save');
+let catches=0,parries=0;
+const sides=new Set();
+for(const e of saves){
+ assert.ok(Number.isFinite(e.contact?.height));
+ const t=D.viewClock(s,e.minute,e.at),hit=D.keeperContact(s,e.minute,t);
+ assert.equal(hit.event,e);assert.equal(hit.seconds,0);
+ const frame=worldFrame(P.spatialFrame(s,e.minute,e.at));
+ const p=frame.players.find(p=>p.id===e.keeperId);
+ assert.equal(p.position,'GK');
+ if(e.contact.parry)parries++;else catches++;
+ for(const scale of [1.10,1.20,1.44]){
+  const at=savePose(hit,p,scale);sides.add(at.kind);
+  assert.ok(at.kind===2||at.kind===3);
+  assert.equal(at.time,.333);assert.equal(at.weight,1);
+  assert.equal(gloveInfluence(at,true),1);
+  assert.equal(gloveInfluence({...at,seconds:.3},true),e.contact.parry?0:1);
+  assert.equal(gloveInfluence({...at,seconds:.3},false),0);
+  const side=at.kind===2?-1:1;
+  // Wrist location measured in the player's local frame at peak extension.
+  const across=scale*(side*1.18*Math.cos(at.roll)-1.23*Math.sin(at.roll)),forward=.27*scale;
+  const x=p.worldX+at.offsetX+across*Math.cos(at.yaw)+forward*Math.sin(at.yaw);
+  const z=p.worldZ+at.offsetZ-across*Math.sin(at.yaw)+forward*Math.cos(at.yaw);
+  const y=at.lift+scale*(side*1.18*Math.sin(at.roll)+1.23*Math.cos(at.roll));
+  assert.ok(Math.hypot(x-at.point.x,y-at.point.y,z-at.point.z)<.16);
+  for(const seconds of [-.76,1.58]){
+   const a=savePose({...hit,seconds},p,scale);
+   assert.equal(a.weight,0);assert.ok(Math.abs(a.roll)+Math.abs(a.offsetX)+Math.abs(a.offsetZ)+a.lift<1e-8);
+  }
+ }
+}
+assert.ok(catches>0&&parries>0&&sides.size===2);
+console.log('Keeper contacts verified:',catches,'catches,',parries,'parries on both sides.');
 let flatDraws=[],threeDraws=[],status=[],camera='',destroyed=0,failCallback;
 const mount=P.mount;
 P.mount=()=>({drawModel(s,model){flatDraws.push(model)},destroy(){destroyed++}});

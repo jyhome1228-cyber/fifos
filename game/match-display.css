@@ -18,3 +18,35 @@
 #game-app #match-view-status:empty{display:none}
 #game-app .pm-actions .match-view-picker{margin:0 auto}
 @media(max-width:600px){#game-app .broadcast-pitch-heading{flex-wrap:wrap;gap:8px}#game-app .pm-actions{flex-wrap:wrap}#game-app .pm-actions .match-view-picker{margin:0}#game-app .match-view-picker button,#game-app .match-camera-picker button{padding:8px 10px}}
+
+#game-app .broadcast-pitch3d .pitch-name{
+ position:absolute;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;line-height:1.4;
+ font-size:clamp(11px,.85vw,15px);font-weight:700;color:#fff;letter-spacing:-.025em;
+ text-shadow:0 1px 2px #000,0 0 4px #13250a,0 0 6px #101b0a;
+ max-width:min(150px,36%);overflow:hidden;text-overflow:ellipsis;padding:1px 4px;
+}
+#game-app .broadcast-pitch3d .hover-player{color:#fff5b2}
+#game-app .match-camera-picker{flex-wrap:wrap;gap:3px;justify-content:center}
+#game-app .match-camera-picker button{border:1px solid #536c82;background:#102941;color:#e1ebf4;min-height:32px;line-height:1.1;padding:7px 11px}
+#game-app .match-camera-picker button:hover:not(:disabled){border-color:#c1dbf3}
+#game-app .match-camera-picker button[aria-pressed="true"]{background:#f2f8ff;color:#102a44;border-color:#f2f8ff}
+#game-app .match-camera-picker .match-camera-zoom{display:flex;align-items:center;gap:2px;margin-left:8px}
+#game-app .match-camera-zoom[hidden],#game-app .pitch-name[hidden]{display:none!important}
+#game-app .match-camera-zoom output{font-size:12px;color:#f1f7fe;min-width:43px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+#game-app .match-camera-zoom button{width:32px;padding:0;font-size:17px}
+#game-app .match-camera-zoom button:disabled{cursor:default;opacity:.46}
+#game-app #match-view-status{color:#ffe4a6}
+#game-app .broadcast-pitch-card{container-type:inline-size}
+@container (max-width:690px){
+ #game-app .broadcast-pitch-caption:has(.match-camera-picker:not([hidden])){justify-content:center}
+ #game-app .broadcast-pitch-caption:has(.match-camera-picker:not([hidden]))>span{display:none}
+ #game-app .match-camera-picker{width:100%;gap:4px}
+ #game-app .match-camera-picker button{padding:6px 8px}
+ #game-app .match-camera-zoom button{padding:0}
+}
+@container (max-width:370px){
+ #game-app .match-camera-picker .match-camera-zoom{margin-left:2px}
+ #game-app .match-camera-picker button{padding:5px;font-size:11px}
+ #game-app .match-camera-zoom button{font-size:16px;width:27px;padding:0}
+ #game-app .match-camera-zoom output{min-width:33px;font-size:11px}
+}

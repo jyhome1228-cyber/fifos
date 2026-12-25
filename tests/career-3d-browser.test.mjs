@@ -6,6 +6,7 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 const page=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});
 const errors=[];
 page.on('pageerror',e=>errors.push(String(e)));
+page.on('console',msg=>{if(msg.type()==='error'||msg.text().includes('Career 3D renderer'))console.log(msg.text().slice(0,320));});
 const click=async selector=>page.locator(selector).click({timeout:30000});
 const text=async name=>page.getByRole('button',{name,exact:true}).click({timeout:30000});
 const host=page.locator('#broadcast-pitch3d');
@@ -46,10 +47,18 @@ try {
  await click('[data-match-view="3d"]');
  await active();
  assert.equal(await score(),frozen);
- await click('[data-match-camera="broadcast"]');
- await click('[data-match-camera="follow"]');
- await click('[data-match-camera="wide"]');
+ assert.equal(await page.locator('[data-match-camera="broadcast"]').getAttribute('aria-pressed'),'true');
  await page.screenshot({path:'career-3d-qa.png'});
+ await click('[data-match-zoom="15"]');
+ assert.equal(await page.locator('.match-camera-zoom output').innerText(),'115%');
+ await click('[data-match-zoom="-15"]');
+ for(const mode of ['follow','goal','wide','broadcast']){
+  await click('[data-match-camera="'+mode+'"]');
+  assert.equal(await page.locator('[data-match-camera="'+mode+'"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await score(),frozen);
+  assert.equal((await metrics()).active,'true');
+  await page.screenshot({path:'career-3d-qa-live-'+mode+'.png'});
+ }
  await text('경기 계속');
  await page.waitForFunction(clock=>Number(document.querySelector('#broadcast-pitch3d')?.dataset.clock)>clock,Number(paused.clock),{timeout:30000});
  await click('[data-speed="4"]');
@@ -57,7 +66,10 @@ try {
  while(Date.now()-start<180000){
    if(await page.locator('#live-broadcast').count()===0)break;
    if(await page.locator('[data-action="live-save"]').count()>0)break;
-   if(await host.count())samples.push(await metrics());
+   if(await host.count()){
+    const sample=await metrics();assert.equal(sample.active,'true');
+    if(sample.clock!==samples.at(-1).clock)samples.push(sample);
+   }
    await new Promise(r=>setTimeout(r,2000));
  }
  // Match reaches the production save/result path instead of inventing a score.
@@ -65,6 +77,7 @@ try {
    await page.locator('[data-action="live-save"]').click({timeout:10000}).catch(()=>{});
  }
  await page.waitForFunction(()=>!document.querySelector('#live-broadcast'),null,{timeout:30000});
+ await page.locator('#postmatch-heading').waitFor({timeout:20000});
  const valid=samples.filter(s=>Number(s.fps)>0);
  assert.ok(valid.length>0);
  assert.ok(samples.some(s=>Number(s.clock)>Number(first.clock)+10),'3D clock advanced');

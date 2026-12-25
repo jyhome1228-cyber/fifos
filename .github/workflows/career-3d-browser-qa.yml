@@ -5,6 +5,8 @@ on:
     paths:
       - 'game/**'
       - 'tests/career-3d-browser.test.mjs'
+      - 'tests/career-3d.test.mjs'
+      - 'tests/camera-coverage.test.mjs'
       - '.github/workflows/career-3d-browser-qa.yml'
   workflow_dispatch:
 concurrency:
@@ -21,6 +23,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check camera coverage, keeper poses and shared match state
+        run: |
+          node tests/camera-coverage.test.mjs
+          node tests/career-3d.test.mjs
       - name: Install browser test tools
         run: |
           npm install --no-save --package-lock=false playwright@1.55.0
