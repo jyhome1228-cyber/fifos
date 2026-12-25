@@ -54,7 +54,7 @@ try {
   const host=document.getElementById('broadcast-pitch3d'),probe=window.matchProbe;
   const watcher=new MutationObserver(()=>{
    const now=performance.now()-probe.kick,clock=Number(host.dataset.clock);
-   probe.times.push([Math.round(now),clock,Number(host.dataset.fps),Number(host.dataset.p95)]);
+   probe.times.push([Math.round(now),clock,Number(host.dataset.fps),Number(host.dataset.p95),probe.session?.goalScene?.elapsedMs??null]);
   });
   watcher.observe(host,{attributes:true,attributeFilter:['data-clock']});
   document.getElementById('live-broadcast').scrollIntoView({block:'start'});
@@ -83,7 +83,7 @@ try {
    saves.sort((a,b)=>order(b)-order(a));
    const catchEvent=saves.find(e=>!e.contact.parry)||saves[0];
    const parryEvent=saves.find(e=>e.contact.parry)||saves[1]||saves[0];
-   const shot=timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89)||timeline.find(e=>e.type==='miss'&&e.minute>1&&e.minute<89)||parryEvent;
+   const shot=timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89&&['one-on-one','open-play'].includes(e.chance))||timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89)||timeline.find(e=>e.type==='miss'&&e.minute>1&&e.minute<89)||parryEvent;
    const halves=Array.from({length:90},(_,i)=>({a:D.viewClock(s,i+1,0),b:D.viewClock(s,i+1,1)}));
    function frame(c){
     const k=halves.findIndex(h=>c<h.b),i=k<0?89:Math.max(0,k);
@@ -108,11 +108,10 @@ try {
     if(n>value){value=n;startPass=start;}
    }
    const plans=[
-    {id:'pass',mode:'broadcast',zoom:1.0,start:startPass,span:2,frames:180},
-    {id:'finish',event:shot,mode:'broadcast',zoom:1.15,start:t(shot)-1.34,span:1.70,frames:153},
-    {id:'catch',event:catchEvent,mode:'follow',zoom:1.30,start:t(catchEvent)-.58,span:.96,frames:180},
-    {id:'parry',event:parryEvent,mode:'goal',zoom:1.18,start:t(parryEvent)-.64,span:1.04,frames:195},
-    {id:'saveSide',event:parryEvent,mode:'follow',zoom:1.30,start:t(parryEvent)-.5,span:.88,frames:165}
+    {id:'pass',mode:'broadcast',zoom:1.0,start:startPass,span:2,frames:150},
+    {id:'finish',event:shot,mode:'broadcast',zoom:1.15,start:t(shot)-1.34,span:1.34,frames:shot.type==='goal'?210:120},
+    {id:'catch',event:catchEvent,mode:'follow',zoom:1.30,start:t(catchEvent)-.58,span:.96,frames:150},
+    {id:'parry',event:parryEvent,mode:'follow',zoom:1.30,start:t(parryEvent)-.64,span:1.04,frames:165},
    ];
    for(const item of plans){
      if(item.event){
@@ -124,16 +123,18 @@ try {
    const host=document.createElement('div');
    host.style.cssText='position:fixed;left:0;top:0;width:1280px;height:720px;overflow:hidden;z-index:2147483646;background:#10243a';
    document.body.append(host);
-   const {mount}=await import('./match-3d.mjs?v=stadium3');
+   const {mount}=await import('./match-3d.mjs?v=finish4');
    const view=await mount(host,{colors:frame(0).colors,quality:'fixed'});
    const buffer=document.createElement('canvas');buffer.width=1280;buffer.height=720;
    const ctx=buffer.getContext('2d',{alpha:false});
    let time=performance.now()+100;
    window.capture=(segment,i)=>{
-     const item=plans[segment],clock=item.start+item.span*i/item.frames,model=frame(clock);
+     const item=plans[segment],hold=item.id==='finish'&&item.event.type==='goal'&&i>=120;
+     const clock=hold?item.contact:item.start+item.span*i/(item.id==='finish'?120:item.frames);
+     const model=frame(clock),celebration=hold?{event:item.event,elapsedMs:(i-120)*1000/30}:null;
      if(i===-10){view.setCamera(item.mode);view.setZoom(item.zoom);}
      time+=1000/30;
-     view.draw(model,{clock,forceFrame:true,now:time,save:D.keeperContact(s,model.minute,clock),ownHome:s.ownHome});
+     view.draw(model,{clock,celebration,forceFrame:true,now:time,save:D.keeperContact(s,model.minute,clock),ownHome:s.ownHome});
      if(i<0)return;
      ctx.drawImage(view.canvas,0,0,1280,720);
      const name=host.querySelector('.ball-owner');
