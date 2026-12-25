@@ -147,3 +147,7 @@
  #game-app .career-history button[data-results]{grid-template-columns:1fr auto}
  #game-app .career-history button[data-results] span:not(:first-child){grid-column:1/-1}
 }
+#game-app .world-final .archive-actions{display:flex;gap:8px;flex-wrap:wrap}
+#game-app .world-final .archive-actions button{flex:1 0 auto;min-height:44px;padding:8px 12px;background:transparent;border:1px solid #a2bed7;border-radius:0;color:white;font:inherit;font-size:13px;font-weight:700}
+#game-app .world-final .archive-actions button:first-child{background:#fff;border-color:#fff;color:#142f4b}
+#game-app .world-final .archive-actions button:focus-visible{outline:2px solid #a6d9ff;outline-offset:2px}

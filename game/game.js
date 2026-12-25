@@ -411,7 +411,7 @@ function worldSeasonPanel(s){
  const movement=final?worldMovementSummary(s,result):"";
  const poState=!selected&&s.completedSeason&&id===s.leagueId?W.promotion(s,leagues):null;const poRows=final?Object.values(result.playoffs).flat().filter(f=>f.upper===id||f.lower===id||(!f.upper&&result.playoffs[id]?.includes(f))):poState?.matches;const po=poRows?.length?'<section class="dash-card world-po"><h2>승강 플레이오프 결과</h2>'+poRows.map((f,i)=>'<div><span>'+(f.cup||(i===2?"결승":"준결승"))+'</span>'+bookLabel(f.home)+'<b>'+cupScore(f)+'</b>'+bookLabel(f.away)+'<small>'+(f.winner?name(f.winner)+' '+(f.penalties?"승부차기 승":"승"):"경기 예정")+'</small></div>').join("")+'</section>':"";
  const record=final?W.seasonRecord(result,s.clubId):null;
- const hero=final?'<div class="world-final"><div><small>'+esc(result.season)+' 시즌 결산</small><h1>'+name(s.clubId)+'</h1></div>'+(!selected?'<button type="button" class="ops-next" data-action="next-season">'+W.yearAfter(s.season)+' 시즌 시작</button>':'<button type="button" class="button secondary" data-tab="overview">현재 시즌 홈</button>')+'</div>'+campaignSummary(record)+'<dialog id="crown-show" aria-label="결승 결과"></dialog>':'<header class="world-head"><div><h1>전체 리그 · 승강제</h1><p>'+esc(s.season)+' 시즌 · '+world.length+'개 리그 · '+world.reduce((n,q)=>n+q.teams.length,0)+'개 구단</p></div><span>'+(pending?"대회 경기 진행 중":"시즌 진행 중")+'</span></header>';
+ const hero=final?'<div class="world-final"><div><small>'+esc(result.season)+' 시즌 결산</small><h1>'+name(s.clubId)+'</h1></div>'+(!selected?'<button type="button" class="ops-next" data-action="next-season">'+W.yearAfter(s.season)+' 시즌 시작</button>':'<div class="archive-actions"><button type="button" data-history-back>구단 역사로</button><button type="button" data-tab="overview">현재 시즌 홈</button></div>')+'</div>'+campaignSummary(record)+'<dialog id="crown-show" aria-label="결승 결과"></dialog>':'<header class="world-head"><div><h1>전체 리그 · 승강제</h1><p>'+esc(s.season)+' 시즌 · '+world.length+'개 리그 · '+world.reduce((n,q)=>n+q.teams.length,0)+'개 구단</p></div><span>'+(pending?"대회 경기 진행 중":"시즌 진행 중")+'</span></header>';
  const eu=final?worldEuropeanSummary(s,result):"";
  const awards=selected&&selected.awards?.length?'<section class="dash-card"><h2>내 리그 시즌 시상식</h2>'+selected.awards.map(a=>'<p><strong>'+esc(a.label)+'</strong> · '+a.players.map(p=>esc(p.name)).join(", ")+'</p>').join("")+'</section>':"";
  return '<div class="world-season">'+hero+(pending?'<section class="dash-card competition-next"><h2>'+esc(cupLabel(pending))+'</h2><p>'+clubLabel(pending.home)+' VS '+clubLabel(pending.away)+'</p>'+button("경기 시작","simulate","button primary")+'</section>':"")+(err||state.error?'<p class="error" role="alert">'+esc(err||state.error)+'</p>':"")+seasonTabs+clubHistory(s)+cards+standings+po+movement+eu+awards+'</div>';
@@ -2827,7 +2827,12 @@ function finishPostmatch(tab="overview"){
  if(tab==="overview")careerNotice(state.career,finished);
 }
 let lastScreenKey="";
-function render(){const key=[state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed)window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="match-loading")return renderMatchLoading();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="account")renderAccount();else if(state.page==="account-import")renderAccountImport();else if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);}else launch();}
+function render(){
+ if(state.page!=="dashboard"||state.tab!=="world"){
+  state.historyReturn=null;
+  if(state.worldSeason){state.worldSeason=null;state.worldLeague=null}
+ }
+ const key=[state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed)window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="match-loading")return renderMatchLoading();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="account")renderAccount();else if(state.page==="account-import")renderAccountImport();else if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);}else launch();}
 function opsDialog(title,body,action="확인",manage=false){
  return new Promise(resolve=>{
   const d=document.createElement("dialog");
@@ -3138,9 +3143,34 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   }catch(err){state.error=err.message}
   return render();
  }
+ if(b.dataset.historyBack!==undefined&&state.tab==="world"){
+  const back=state.historyReturn;
+  state.historyReturn=null;
+  state.tab=back?.tab||"world";
+  state.worldSeason=back?.season||null;
+  state.worldLeague=back?.league||state.career.leagueId;
+  render();
+  const box=el.querySelector(".career-history");
+  if(!box)return;
+  box.open=true;
+  const filter=box.querySelector("[data-history-filter]");
+  if(filter){
+   filter.value=back?.filter||"all";
+   filter.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  const origin=box.querySelectorAll("[data-archive-season]")[back?.index];
+  const target=origin&&!origin.hidden?origin:box.querySelector("summary");
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"center",behavior:"instant"});
+  return;
+ }
  if(b.dataset.archiveSeason){
   const entry=state.career.seasonHistory?.find(x=>x.season===b.dataset.archiveSeason);if(!entry)return;
+  const box=b.closest(".career-history");
+  state.historyReturn={tab:state.tab,season:state.worldSeason,league:state.worldLeague,
+   filter:box.querySelector("[data-history-filter]").value,index:[...box.querySelectorAll("[data-archive-season]")].indexOf(b)};
   state.worldSeason=entry.season;state.worldLeague=entry.ownLeague;state.tab="world";render();
+  el.querySelector("[data-history-back]")?.focus({preventScroll:true});
   el.querySelector(".world-final")?.scrollIntoView({block:"start"});return;
  }
  if(b.dataset.finalCup&&state.tab==="world"){
@@ -3150,7 +3180,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  }
  if(b.dataset.europeSeason){state.europeSeason=b.dataset.europeSeason;return render()}
  if(b.dataset.worldLeague){state.worldLeague=b.dataset.worldLeague;return render()}
- if(b.dataset.worldSeason){state.worldSeason=b.dataset.worldSeason;state.worldLeague=(state.career.seasonHistory||[]).find(h=>h.season===state.worldSeason)?.ownLeague||state.career.leagueId;return render()}
+ if(b.dataset.worldSeason){state.historyReturn=null;state.worldSeason=b.dataset.worldSeason;state.worldLeague=(state.career.seasonHistory||[]).find(h=>h.season===state.worldSeason)?.ownLeague||state.career.leagueId;return render()}
  if(b.dataset.action==="next-season"){if(state.page!=="dashboard"||!["world","overview","schedule","match"].includes(state.tab))return;try{const c=state.career;if(state.lineupDirty)throw Error("선발 명단 변경을 먼저 저장하세요.");if(nextExtra(c))throw Error("남은 대회 경기를 먼저 완료하세요.");if(!await opsSeason(c,true)||state.career!==c)return;const l=careerLeague(c),award=seasonStats.awards(seasonStats.summarize(c,l)),extra={awards:award.final?award.categories.map(a=>({label:a.label,players:a.players.map(p=>({id:p.id,name:p.name,teamId:p.teamId}))})):[]};const next=core.advanceSeason(careerStorage(),c,leagues,extra);state.career=next;state.tab="overview";state.europeSeason=null;state.cupCode=null;state.cupStage=0;state.worldSeason=null;state.worldLeague=next.leagueId;state.reportRound=null;state.diaryMonth=null;state.statRound=null;state.statMode="rank";state.statClub="all";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadUndo=null;state.squadNotice="";state.error="";readSaves();return render()}catch(err){state.error=err.message;return render()}}
  if(b.dataset.tab){if(!CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))return;if(state.tab==="upgrade"&&b.dataset.tab!=="upgrade")resetUpgradeUI();state.tab=b.dataset.tab;if(state.tab!=="squad"){state.squadNotice="";state.squadReady=false;}if(state.tab!=="training"){state.growthMessage="";state.growthError=false;state.growthLastStat="";}if(state.tab!=="cards")packUI.notice="";if(state.tab==="schedule")state.diaryMonth=null;if(state.tab==="cups"){state.cupCode=null;state.cupStage=0;state.koPage=0}if(state.tab==="match")state.reportRound=null;if(!["packs","cards"].includes(state.tab)){clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";}return render()}
  if(b.dataset.statMode){if(["rank","round","awards"].includes(b.dataset.statMode)){state.statMode=b.dataset.statMode;state.statAll=false;}return render()}
