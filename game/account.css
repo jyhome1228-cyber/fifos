@@ -1,0 +1,25 @@
+/* Account gateway and save status */
+#game-app .account-shell{max-width:520px;background:#10283ee8;border:1px solid #53748d;padding:24px;color:#fff;display:grid;gap:14px}
+#game-app .account-form{display:grid;gap:8px}
+#game-app .account-form label{font-size:13px;color:#dce8f1;font-weight:700;margin-top:5px}
+#game-app .account-form input{border:1px solid #516d86;background:#0a1e31;color:#fff;height:47px;padding:0 13px;font:inherit;min-width:0;outline:none}
+#game-app .account-form input:focus{border-color:#91d6fb}
+#game-app .account-primary,#game-app .account-secondary{height:48px;border:1px solid #7cb7d8;font-size:14px;font-weight:750;color:#fff;background:#214f72;cursor:pointer}
+#game-app .account-primary{margin-top:8px;background:#8bcaed;color:#102b42;border-color:#8bcaed}
+#game-app .account-primary:disabled{opacity:.45;cursor:default}
+#game-app .account-secondary{background:#0e263b}
+#game-app .account-links{display:flex;justify-content:space-between;gap:8px}
+#game-app .account-links button,#game-app .account-mini button{font:inherit;font-size:12px;background:transparent;color:#c5e5fa;border:0;padding:6px 5px;cursor:pointer}
+#game-app .account-help,#game-app .account-feedback{font-size:12px;color:#c1d4e5;margin:0;line-height:1.65}
+#game-app .account-feedback{color:#ffd0a3}
+#game-app .account-feedback:empty{display:none}
+#game-app .account-mini{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:#dceaf5;font-size:12px;margin:0 0 14px}
+#game-app .account-mini span{font-weight:700;overflow-wrap:anywhere}
+#game-app .account-mini button{border:1px solid #496e8b;padding:8px 10px}
+#game-app .account-save-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:6px}
+#game-app .account-save-delete{border:1px solid #6c8497;background:#122a3e;color:#e6edf3;font-size:12px;padding:10px;cursor:pointer}
+.cloud-save-notice{position:fixed;z-index:200;bottom:14px;right:14px;max-width:min(420px,calc(100vw - 28px));background:#132d46;border:1px solid #456981;color:#e1effa;padding:8px 12px;font:600 12px/1.5 Pretendard,Arial,sans-serif;box-shadow:0 3px 14px #0003}
+.cloud-save-notice[data-kind=ok]{opacity:.75;pointer-events:none}.cloud-save-notice[data-kind=error]{background:#4b292a;border-color:#a46a63;color:#ffe0d8}
+.cloud-save-controls{display:flex;gap:5px;margin-top:7px}.cloud-save-controls button{font:inherit;color:white;background:#203c53;border:1px solid #86a4bb;padding:5px 9px;cursor:pointer}
+.cloud-save-notice[hidden],.cloud-save-controls[hidden]{display:none!important}
+@media(max-width:600px){#game-app .account-shell{padding:16px}#game-app .account-mini{gap:5px}.cloud-save-notice{bottom:7px;right:7px}}
