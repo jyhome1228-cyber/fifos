@@ -1350,7 +1350,11 @@ function matchViewButtons(s,prematch=false){
  const capable=!!s.frames?.length,mode=capable&&(s.matchView==="3d")?"3d":"2d";
  return '<div class="match-view-picker" role="group" aria-label="경기 화면 선택"><span>'+(prematch?"경기 화면":"보기")+'</span>'+["2d","3d"].map(v=>'<button type="button" data-match-view="'+v+'" aria-pressed="'+(mode===v)+'" '+(!capable&&v==="3d"?"disabled":"")+'>'+v.toUpperCase()+'</button>').join("")+'</div>';
 }
-function matchCameraButtons(s){const mode=s.matchCamera||"wide";return '<div class="match-camera-picker" id="match-camera-picker" role="group" aria-label="3D 카메라" hidden>'+[["wide","전체"],["broadcast","중계"],["follow","공 추적"]].map(([id,label])=>'<button type="button" data-match-camera="'+id+'" aria-pressed="'+(mode===id)+'">'+label+'</button>').join("")+'</div>';}
+function matchCameraButtons(s){
+ const mode=s.matchCamera||"broadcast",zoom=s.matchZoom||100;
+ const modes=[["broadcast","중계"],["wide","전체"],["follow","공 추적"],["goal","골대 뒤"]];
+ return '<div class="match-camera-picker" id="match-camera-picker" role="group" aria-label="3D 카메라" hidden>'+modes.map(([id,label])=>'<button type="button" data-match-camera="'+id+'" aria-pressed="'+(mode===id)+'">'+label+'</button>').join("")+'<div class="match-camera-zoom" role="group" aria-label="카메라 배율" '+(mode==="wide"?"hidden":"")+'><button type="button" data-match-zoom="-15" aria-label="축소" '+(zoom<=85?"disabled":"")+'>−</button><output>'+zoom+'%</output><button type="button" data-match-zoom="15" aria-label="확대" '+(zoom>=130?"disabled":"")+'>+</button></div></div>';
+}
 function syncMatchView(s,status,message=""){
  if(liveSession!==s||state.page!=="live")return;
  for(const b of el.querySelectorAll?.("[data-match-view]")||[])b.setAttribute("aria-pressed",String(b.dataset.matchView===s.matchView));
@@ -1378,6 +1382,8 @@ function mountMatchPitch(s){
   if(status==="2d"&&message)s.matchView="2d";
   syncMatchView(s,status,message);
  }):window.FIFOSPitch.mount(canvas,selectPitchPlayer);
+ if(s.matchCamera)pitchController?.setCamera?.(s.matchCamera);
+ if(s.matchZoom)pitchController?.setZoom?.(s.matchZoom/100);
 }
 
 function liveFrame(){
@@ -1906,7 +1912,19 @@ function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s|
 function handleLive(b){
  const s=liveSession;if(!s)return;
  if(b.dataset.matchView)return chooseMatchView(s,b.dataset.matchView);
- if(b.dataset.matchCamera){s.matchCamera=b.dataset.matchCamera;pitchController?.setCamera?.(s.matchCamera);for(const x of el.querySelectorAll?.("[data-match-camera]")||[])x.setAttribute("aria-pressed",String(x.dataset.matchCamera===s.matchCamera));return;}
+ if(b.dataset.matchCamera||b.dataset.matchZoom){
+  const picker=el.querySelector("#match-camera-picker"),group=picker.querySelector(".match-camera-zoom");
+  if(b.dataset.matchCamera){
+   s.matchCamera=b.dataset.matchCamera;pitchController?.setCamera?.(s.matchCamera);
+   for(const x of picker.querySelectorAll("[data-match-camera]"))x.setAttribute("aria-pressed",String(x.dataset.matchCamera===s.matchCamera));
+   group.hidden=s.matchCamera==="wide";
+  }else{
+   s.matchZoom=Math.max(85,Math.min(130,(s.matchZoom||100)+Number(b.dataset.matchZoom)));
+   pitchController?.setZoom?.(s.matchZoom/100);group.querySelector("output").textContent=s.matchZoom+"%";
+   for(const x of group.querySelectorAll("[data-match-zoom]"))x.disabled=Number(x.dataset.matchZoom)<0?s.matchZoom<=85:s.matchZoom>=130;
+  }
+  return;
+ }
  if(s.firstKickoffDeadline||s.secondKickoffDeadline||s.finished&&!s.saveError)return;s.actionError="";
  if(!s.finished&&(b.dataset.liveTactic||b.dataset.liveDetail)){
   if(s.minute>=90)return;

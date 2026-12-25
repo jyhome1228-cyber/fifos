@@ -1,7 +1,7 @@
 name: Career 3D browser QA
 on:
   push:
-    branches: [main]
+    branches: [main, 'qa/broadcast-view-3ca891']
     paths:
       - 'game/**'
       - 'tests/career-3d-browser.test.mjs'
@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -28,6 +30,9 @@ jobs:
       - name: Play actual career match and measure WebGL frames
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/career-3d-http.log 2>&1 &
+          git show HEAD^:game/match-3d.mjs | sed 's/resolution(\.78)/resolution(1)/' > game/previous.mjs
+          echo '<!doctype html><meta charset="utf-8"><body style="margin:0" id="game-app"><div id="broadcast-pitch3d" class="broadcast-pitch3d" style="width:1280px;height:760px"></div>' > game/probe.html
+          node tests/benchmark.mjs
           node tests/career-3d-browser.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()

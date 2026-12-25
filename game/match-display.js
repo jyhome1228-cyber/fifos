@@ -4,11 +4,11 @@
  // engine's fixed-step samples). Both presentations receive that same object.
  const script=root.document?.currentScript?.src;
  let modulePromise=null;
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=career2",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=stadium3",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(){return rendererModule().then(m=>m.preload());}
  function mount(canvas,host,onSelect,onStatus,loadRenderer=rendererModule){
   const flat=root.FIFOSPitch.mount(canvas,onSelect);
-  let disposed=false,selected="2d",status="2d",camera="wide",view=null,request=0,last=null,appearance=null;
+  let disposed=false,selected="2d",status="2d",camera="broadcast",zoom=1,view=null,request=0,last=null,appearance=null;
   const report=(mode,message="")=>{status=mode;onStatus?.(mode,message);};
   function flatVisible(){canvas.style.visibility="visible";host.hidden=true;host.dataset.active="false";}
   function loadedVisible(){host.hidden=false;host.dataset.active="true";canvas.style.visibility="hidden";}
@@ -17,7 +17,9 @@
    if(disposed||!last)return;
    const {s,model,clock}=last;
    if(status==="3d"&&view){
-    try{view.draw(model,{ownHome:s.ownHome,clock,paused:s.paused||s.finished,forceFrame:force});}
+    try{
+     const save=s.fixture.report.timeline.find(e=>e.type==="save"&&e.keeperId&&e.end&&Number.isFinite(e.at)&&clock>=e.minute-1+e.at-.09&&clock<e.minute-1+e.at+.13);
+     view.draw(model,{ownHome:s.ownHome,clock,save,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
    }else flat?.drawModel?.(s,model);
   }
@@ -35,11 +37,11 @@
    const ready=view?Promise.resolve(view):loadRenderer().then(m=>{if(disposed||serial!==request)return null;return m.mount(host,{onSelect,onError:fallback,colors:last?.model.colors});});
    ready.then(result=>{
     if(!result)return;if(disposed||serial!==request){if(result!==view)result.destroy();return;}
-    view=result;view.setCamera(camera);loadedVisible();report("3d");drawCurrent(true);
+    view=result;view.setCamera(camera);view.setZoom?.(zoom);loadedVisible();report("3d");drawCurrent(true);
    }).catch(e=>{if(!disposed&&serial===request)fallback(e);});
   }
   return {
-   setMode,setCamera(value){camera=value;view?.setCamera(value);drawCurrent(true);},
+   setMode,setZoom(value){zoom=value;view?.setZoom?.(value);drawCurrent(true);},setCamera(value){camera=value;view?.setCamera(value);drawCurrent(true);},
    spatial(s,minute,progress,force=false){
     if(disposed)return;const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);
     appearance??={colors:model.colors,venue:model.venue};

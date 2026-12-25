@@ -1,0 +1,61 @@
+// A sideline jib follows the shared ball. Camera metres and player metres use
+// the same scale. A deadband allows short touches without constant re-framing.
+import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
+const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+const vec=()=>new T.Vector3();
+export function matchCamera(camera) {
+ const aim=vec(), eye=vec(), target=vec(), ball=vec(), projected=vec(), safe=vec(), prev=vec();
+ let currentMode='',end=1,focusX=0,focusZ=0,oldAspect=0,oldZoom=0;
+ return function update(frame,mode,dt,reset,zoom=1) {
+  const b=frame.ball,x=b.worldX,z=b.worldZ,aspect=camera.aspect;
+  ball.set(x,b.worldY,z);
+  const changed=currentMode!==mode||oldAspect!==aspect||oldZoom!==zoom;
+  if(mode==='goal'&&(currentMode!=='goal'||x*end < -19)) {
+   end=x<0?-1:1;reset=true;
+  }
+  reset=reset||changed||Math.hypot(prev.x-x,prev.z-z)>28;
+  currentMode=mode;oldAspect=aspect;oldZoom=zoom;prev.copy(ball);
+  if(!reset&&!dt)return;
+  const follow=mode==='follow',wide=mode==='wide',behind=mode==='goal';
+  const limit=follow?.65:1.8;
+  focusX=reset?x:clamp(focusX,x-limit,x+limit);
+  focusZ=reset?z:clamp(focusZ,z-limit*.7,z+limit*.7);
+  const fov=wide?48:behind?40:follow?37:35;
+  const fit=Math.max(1,1.6/aspect)/(wide?1:zoom);
+  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
+  if(wide){
+   eye.set(0,78*fit,50*fit);target.set(0,0,0);
+  }else if(behind){
+   // Stay behind one end through turnovers around halfway. Cut to the other
+   // goal only after the build-up has crossed firmly into its final third.
+   const attackX=clamp(end*focusX,-20,46),depth=Math.max(0,(attackX-25)/21);
+   const centerZ=focusZ*(.80-.15*depth);
+   target.set(end*attackX,.7,centerZ);
+   eye.set(end*(attackX+30*fit),17*fit+depth*2,centerZ*.84+3);
+  }else if(follow){
+   const tx=clamp(focusX,-46,46),tz=clamp(focusZ*.85,-28,28);
+   eye.set(tx*.94,14*fit,tz+26*fit);target.set(tx,.75,tz);
+  }else{
+   // Longer lens and a lower camera show the receiving runs behind the ball.
+   const tx=clamp(focusX*.86,-37,37),tz=clamp(focusZ*.67,-20,21);
+   target.set(tx,.55,tz);
+   eye.set(tx*.78,25.5*fit,42*fit+tz*.84);
+  }
+  const alpha=reset?1:1-Math.exp(-dt*(follow?7.6:5.3));
+  camera.position.lerp(eye,alpha);aim.lerp(target,alpha);
+  camera.lookAt(aim);camera.updateMatrixWorld();
+  if(wide)return;
+  // Guard rails handle fast switches of play, deep corners and 4x playback.
+  // Project then lift the outer safe region back into pitch space, translating
+  // both eye and target. The simulation and ball position are never adjusted.
+  projected.copy(ball).project(camera);
+  if(Math.abs(projected.x)>.76||Math.abs(projected.y)>.7){
+   safe.set(clamp(projected.x,-.76,.76),clamp(projected.y,-.7,.7),projected.z).unproject(camera);
+   safe.sub(camera.position);
+   if(safe.y<-.0001){
+    safe.multiplyScalar((ball.y-camera.position.y)/safe.y).add(camera.position);
+    safe.subVectors(ball,safe);safe.y=0;aim.add(safe);camera.position.add(safe);camera.updateMatrixWorld();
+   }
+  }
+ };
+}
