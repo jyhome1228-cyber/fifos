@@ -1,0 +1,20 @@
+/* An alternate presentation of the same live match. Keep the existing 2D
+   canvas in layout so switching never shifts the event overlays or controls. */
+#game-app .match-view-picker,#game-app .match-camera-picker{display:flex;align-items:center;gap:4px;flex-shrink:0}
+#game-app .match-view-picker>span{font-size:12px;font-weight:650;margin-right:5px;white-space:nowrap}
+#game-app .match-view-picker button,#game-app .match-camera-picker button{appearance:none;border-radius:0;border:1px solid #aebfcd;background:#fff;color:#17334d;font-size:12px;font-weight:750;line-height:1;padding:9px 12px;cursor:pointer;white-space:nowrap}
+#game-app .match-view-picker button[aria-pressed="true"],#game-app .match-camera-picker button[aria-pressed="true"]{background:#17334d;color:#fff;border-color:#17334d}
+#game-app .broadcast-pitch-heading .match-view-picker button{border-color:#668197;background:#14304a;color:#e8f0f8}
+#game-app .broadcast-pitch-heading .match-view-picker button[aria-pressed="true"]{background:#fff;color:#17334d;border-color:#fff}
+#game-app .match-view-picker button:disabled{opacity:.45;cursor:default}
+#game-app .match-camera-picker[hidden],#game-app .broadcast-pitch3d[hidden]{display:none!important}
+#game-app .broadcast-pitch-wrap{position:relative;isolation:isolate}
+#game-app .broadcast-pitch3d{position:absolute;inset:0;z-index:1;background:#254c33;visibility:hidden;overflow:hidden}
+#game-app .broadcast-pitch3d[data-active="true"]{visibility:visible}
+#game-app .broadcast-pitch3d canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+#game-app #broadcast-goal-flash,#game-app #broadcast-phase-scene{z-index:3}
+#game-app .broadcast-pitch-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#game-app #match-view-status{font-weight:650;color:#785b19}
+#game-app #match-view-status:empty{display:none}
+#game-app .pm-actions .match-view-picker{margin:0 auto}
+@media(max-width:600px){#game-app .broadcast-pitch-heading{flex-wrap:wrap;gap:8px}#game-app .pm-actions{flex-wrap:wrap}#game-app .pm-actions .match-view-picker{margin:0}#game-app .match-view-picker button,#game-app .match-camera-picker button{padding:8px 10px}}
