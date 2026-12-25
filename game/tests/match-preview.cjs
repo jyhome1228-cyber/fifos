@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync(__dirname+'/../game.js','utf8');
+const pick=name=>source.slice(source.indexOf('function '+name+'('),source.indexOf('\nfunction ',source.indexOf('function '+name+'(')));
+let saved;
+const ctx={state:{career:{id:'c'},lineupDirty:false},core:{update:(storage,prev,next)=>{assert.equal(prev,ctx.state.career);saved=next}},localStorage:{},readSaves(){},prematchTeam:s=>s.league.teams[1],divisionInfo:()=> '2부 · 3위',byClub:id=>({nameKo:'구단'+id}),clubTint:()=>'',logo:()=>'',esc:String,seasonLeagues:()=>[{id:'ENG2',teams:[{id:'B'}]}],window:{FIFOSWorldSeason:{fixtures:()=>[{home:'B',away:'C',round:1,homeGoals:1,awayGoals:0}]}},match:{played:()=>true}};
+vm.runInNewContext(['persistTeam','prematchForm','prematchFormPanel'].map(pick).join('\n'),ctx);
+ctx.persistTeam({lineup:{formation:'4-4-2'}});
+ctx.persistTeam({detailTactics:{pressing:'high'}});
+assert.equal(saved.lineup.formation,'4-4-2');
+assert.equal(saved.detailTactics.pressing,'high');
+assert.equal(ctx.state.lineupDirty,false);
+ctx.core.update=()=>{throw Error('storage')};
+assert.throws(()=>ctx.persistTeam({lineup:null}),/storage/);
+assert.equal(ctx.state.career,saved);
+const html=ctx.prematchFormPanel({cupBase:{leagueId:'ENG4'},league:{teams:[{id:'A'},{id:'B'}]},fixture:{cup:'단판 결정전'}},'away');
+assert.match(html,/2부 · 3위/);
+assert.match(html,/구단C/);
