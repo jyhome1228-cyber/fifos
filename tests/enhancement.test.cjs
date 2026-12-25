@@ -21,7 +21,7 @@ assert.equal(E.earned(rich),1000+career.fixtures.filter(f=>f.home===team.id||f.a
 let cur=rich;for(let i=0;i<10;i++){const result=E.attempt(cur,team,players,id,()=>E.STEPS[i].probability/100-1e-9);assert.equal(result.record.success,true);cur=result.next}
 assert.equal(E.ledger(cur).levels.get(id),10);assert.throws(()=>E.attempt(cur,team,players,id,()=>0),/최대/);
 const capped=E.apply({id:"max",overall:99,stats:{pace:99}},10);assert.equal(capped.overall,109);assert.equal(capped.stats.pace,109);assert.equal(L.apply({...team,players:team.players.map(p=>p.id===id?{...p,overall:109}:p)},L.defaultPlan(team)).players.find(p=>p.id===id).overall,109);
-const art=FIFOSPlayerCards.art(E.apply(original,10),team,new URL("https://example.test/"));assert.match(art,/fe-enhance-badge gold/);assert.ok(art.includes("강화 +10"));
+const art=FIFOSPlayerCards.art(E.apply(original,10),team,new URL("https://example.test/"));assert.match(art,/card-position card-enhancement/);assert.doesNotMatch(art,/fe-enhance-badge/);assert.ok(art.includes("강화 +10"));
 for(let n=1;n<=10;n++){const badge=FIFOSPlayerCards.enhancementBadge(n);assert.match(badge,new RegExp(n<=4?"bronze":n<=7?"silver":"gold"));assert.ok(badge.includes("+"+n));}
 // Verify every probability boundary and distribution with deterministic stratified rolls.
 for(const step of E.STEPS){let c=rich;for(let i=1;i<step.level;i++)c=E.attempt(c,team,players,id,()=>0).next;let successes=0;for(let i=0;i<1000;i++){if(E.attempt(c,team,players,id,()=>(i+.5)/1000).record.success)successes++;}assert.equal(successes,step.probability*10);}

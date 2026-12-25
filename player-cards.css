@@ -40,13 +40,7 @@
 .fe-enhance-badge.gold{--metal-rim:#896017;--metal-edge:#fff2b3;--metal-top:#ffe7a0;--metal-mid:#e7bd55;--metal-low:#c79833;--metal-ink:#382508;--metal-shadow:#fff0b4}
 .fe-enhance-badge b{position:relative;color:inherit;font-size:14px;font-weight:900;letter-spacing:-.055em;line-height:1;text-shadow:0 1px 1px var(--metal-shadow)}
 .fe-card .card-rating-value{display:flex;align-items:flex-end;gap:2.3cqw;margin:0}
-.fe-card .card-rating .fe-enhance-badge{position:relative;flex:none;margin:0 0 2.2cqw;padding:2.6cqw 2.3cqw;width:22cqw;height:14cqw}
-.fe-card .card-rating .fe-enhance-badge b{font-size:9.5cqw}
-.fe-card .card-rating .fe-enhance-badge::before{inset:.65cqw}
-.fe-card .card-rating .fe-enhance-badge::after{inset:1.3cqw}
-.fe-card-mini .fe-enhance-badge{position:absolute;z-index:5;right:2%;bottom:2%;padding:4cqw 5cqw;min-width:28cqw}
-.fe-card-mini .fe-enhance-badge b{font-size:16cqw}
-.fe-card-mini .fe-enhance-badge::before{inset:1cqw}
-.fe-card-mini .fe-enhance-badge::after{inset:2cqw}
-/* Three-digit OVR must not collide with the club crest or the +10 plate. */
+.fe-card .card-rating>.card-enhancement{font-variant-numeric:tabular-nums}
+.fe-card-mini .card-enhancement-mini{position:absolute;z-index:5;right:3%;bottom:3%;color:#19212e;font-size:22cqw;font-weight:800;line-height:1;text-shadow:0 0 2px #fff,0 0 4px #fff}
+/* Three-digit OVR must not collide with the club crest. */
 .fe-card .card-rating-value[data-wide="true"]>strong{font-size:20cqw}

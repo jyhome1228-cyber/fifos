@@ -6,8 +6,8 @@ for(const [level,tier] of [[1,'bronze'],[4,'bronze'],[5,'silver'],[7,'silver'],[
  const badge=FIFOSPlayerCards.enhancementBadge(level);
  assert.match(badge,new RegExp('fe-enhance-badge '+tier));assert.doesNotMatch(badge,/<svg/);
  const card=FIFOSPlayerCards.art({...p,enhancementLevel:level},t,base);
- assert.ok(card.includes('<strong>71</strong>'+badge));assert.match(card,/card-position">CM/);
- assert.ok(FIFOSPlayerCards.art({...p,enhancementLevel:level},t,base,{mini:true}).includes(badge));
+ assert.ok(card.includes('<strong>71</strong></span><span class="card-position">CM</span><span class="card-position card-enhancement" aria-label="강화 +'+level+'">+'+level+'</span>'));assert.ok(!card.includes(badge));
+ assert.ok(FIFOSPlayerCards.art({...p,enhancementLevel:level},t,base,{mini:true}).includes('class="card-enhancement-mini" aria-label="강화 +'+level+'">+'+level+'</span>'));
 }
 assert.equal(FIFOSPlayerCards.enhancementBadge(0),'');
 const node={innerHTML:'',firstElementChild:{}},timers=[];
