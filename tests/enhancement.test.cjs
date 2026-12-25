@@ -33,3 +33,5 @@ const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};C
 let low=career;for(const p of team.players.slice(0,10))low=E.attempt(low,team,players,p.id,()=>0).next;assert.throws(()=>E.attempt(low,team,players,id,()=>0),/부족/);
 const after=FIFOSMatch.advanceRound(first.next,league,"balanced");assert.equal(E.ledger(after).levels.get(id),1);assert.ok(E.earned(after)>=1300);
 console.log("PASS: every +1–10 probability boundary and 1,000 stratified rolls per level, cost, failure retention, maximum, invalid input, boosted stats, idempotent match roster, cards, recruit carryover, save conflict, earnings");
+
+const wideCard=FIFOSPlayerCards.art({...original,overall:109,enhancementLevel:10},team,new URL("https://example.test/"));assert.match(wideCard,/data-wide="true"><strong>109<\/strong>/);assert.match(wideCard,/강화 \+10/);
