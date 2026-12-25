@@ -5,7 +5,7 @@ const vm=require("node:vm");
 const source=fs.readFileSync(path.join(__dirname,"../game.js"),"utf8");
 const context={esc:String,live:{SPEEDS:[1,2,4],snapshot:()=>({events:[],home:{goals:1},away:{goals:1}})},byClub:id=>({nameKo:id}),logo:()=>"",matchSideBadge:()=>"",button:(label,action)=>'<button data-action="'+action+'">'+label+'</button>'};
 vm.createContext(context);
-for(const [a,b] of [["function livePeriod(","function broadcastCommands("],["function broadcastControls(","function liveFrame("]])vm.runInContext(source.slice(source.indexOf(a),source.indexOf(b)),context);
+for(const [a,b] of [["function addedMinutes(","function broadcastCommands("],["function broadcastControls(","function liveFrame("]])vm.runInContext(source.slice(source.indexOf(a),source.indexOf(b)),context);
 const cases=[
  [{minute:0},"00′"],[{minute:1},"01′"],[{minute:45,halftimeBreak:true,halftimeShown:true},"45′"],
  [{minute:45,secondKickoffDeadline:true,halftimeShown:true},"01′"],[{minute:45,halftimeShown:true},"01′"],
@@ -17,7 +17,7 @@ assert.equal(context.livePhase({minute:45,halftimeShown:true}),"후반전");
 const state={minute:55,fixture:{home:"홈",away:"원정"},previous:{clubId:"홈"},speed:1};
 const score=context.broadcastScore(state);
 assert.match(score,/후반전 <b>10′<\/b>/);
-assert.match(score,/aria-valuenow="55"/);
+assert.match(score,/aria-valuenow="61"/);
 assert.doesNotMatch(context.broadcastControls(state),/최종 결과 보기|live-skip/);
 assert.match(context.broadcastControls(state),/일시정지/);
 assert.match(context.broadcastControls(state),/4×/);
