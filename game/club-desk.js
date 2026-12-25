@@ -88,9 +88,21 @@
   }
   return next;
  }
+ // Match the season rollover's fitness and discipline reset without writing a save.
+ function settlementPreview(c,raw,advance=false){
+  const source=advance?{...c,fitness:{},discipline:{}}:c;
+  const roster=root.FIFOSRoster;
+  const before=roster.withTeam(source,raw).players;
+  const after=source.settledContracts?source:settle(source,raw);
+  const remaining=new Set(roster.withTeam(after,raw).players.map(p=>p.id));
+  const changes=source.settledContracts?[]:before.filter(p=>{
+   const t=terms(source,p);return t.years===1&&!t.renewed;
+  }).map(player=>({player,status:remaining.has(player.id)?"protected":player.specialOrigin==="pack"?"card":"fa"}));
+  return {total:remaining.size,changes};
+ }
  function sign(c,id){
   const p=c.freeAgents?.find(x=>x.id===id);if(!p)throw Error("계약할 수 없는 선수입니다.");
   return {...charge(c,id,2,terms(c,p).demand),freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand,renewedSeason:c.season}}};
  }
- root.ClubDesk={estimate,renewMany,fee,settle,sign,step,date,load,key,advance,claim,terms,renew};
+ root.ClubDesk={settlementPreview,estimate,renewMany,fee,settle,sign,step,date,load,key,advance,claim,terms,renew};
 })(globalThis);
