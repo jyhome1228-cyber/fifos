@@ -23,3 +23,6 @@
 .cloud-save-controls{display:flex;gap:5px;margin-top:7px}.cloud-save-controls button{font:inherit;color:white;background:#203c53;border:1px solid #86a4bb;padding:5px 9px;cursor:pointer}
 .cloud-save-notice[hidden],.cloud-save-controls[hidden]{display:none!important}
 @media(max-width:600px){#game-app .account-shell{padding:16px}#game-app .account-mini{gap:5px}.cloud-save-notice{bottom:7px;right:7px}}
+
+#game-app .account-wordmark{display:block;width:clamp(180px,26vw,330px);height:auto;max-width:100%;filter:brightness(0) invert(1);margin:14px 0 8px}
+#game-app .account-secondary:disabled{opacity:.55;cursor:not-allowed}
