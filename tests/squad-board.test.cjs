@@ -71,6 +71,25 @@ assert.equal(JSON.stringify(ctx.__board.plan()),original);
 const restored=ctx.__board.career();
 click({restoreFormation:"1"});
 assert.equal(ctx.__board.career(),restored);
+// Alternating between the two editors must preserve the same ordered history.
+ctx.__board.roster();
+ctx.__board.drop(reserve.id,opts[0].player.id,"start");
+const swapped=JSON.stringify(ctx.__board.plan());
+ctx.__board.tactics();click({formation:alternate});
+assert.equal(ctx.__board.plan().formation,alternate);
+click({restoreFormation:"1"});assert.equal(JSON.stringify(ctx.__board.plan()),swapped);
+ctx.__board.roster();click({squadUndo:"1"});assert.equal(JSON.stringify(ctx.__board.plan()),original);
+ctx.__board.tactics();
+const snapshots=[original];
+for(let i=0;i<6;i++){
+ click({formation:i%2?before.formation:alternate});
+ snapshots.push(JSON.stringify(ctx.__board.plan()));
+}
+for(let i=5;i>=1;i--){
+ click({restoreFormation:"1"});assert.equal(JSON.stringify(ctx.__board.plan()),snapshots[i]);
+}
+click({restoreFormation:"1"});assert.equal(JSON.stringify(ctx.__board.plan()),snapshots[1]);
+click({formation:before.formation});
 ctx.__board.roster();
 const benchId=before.bench[0];click({squadDestination:"reserve",squadSource:benchId});assert.equal(role(ctx.__board.career().lineup,benchId),"reserve");
 ctx.__board.dirty();click({squadDestination:"bench",squadSource:benchId});assert.equal(role(ctx.__board.draft(),benchId),"bench");assert.equal(role(ctx.__board.career().lineup,benchId),"reserve");assert.match(node.innerHTML,/변경 사항 저장 필요/);

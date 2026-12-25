@@ -121,3 +121,12 @@
  #game-app .tactic-workspace .formation-result{padding:10px}
  #game-app .tactic-workspace .tac-formations .tac-formation{min-height:46px;min-width:0}
 }
+#game-app .squad-placement-dialog header .swap-source{display:block;color:#d4e7f5;font-size:13px;margin-top:4px}
+#game-app .formation-result .formation-changes{width:100%;border-top:1px solid #456079}
+#game-app .formation-changes summary{cursor:pointer;line-height:44px;color:white;font-weight:700;font-size:13px}
+#game-app .formation-changes ul{list-style:none;padding:0;margin:0}
+#game-app .formation-changes li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #34516b;font-size:13px;color:#fff;word-break:keep-all}
+#game-app .formation-changes li b{flex-shrink:0;font-size:12px}
+#game-app .formation-changes li span{font-size:13px;color:white}
+#game-app .squad-placement-dialog .squad-swap-groups button{min-height:44px}
+@media(max-height:550px){#game-app .squad-placement-dialog[open]{display:block;overflow:auto}#game-app .squad-swap-options{max-height:none}}
