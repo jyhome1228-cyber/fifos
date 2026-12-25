@@ -34,59 +34,59 @@ try {
  // Reuse a test career ID so the match is reproducible across renders.
  await page.evaluate(id=>{const uuid=crypto.randomUUID.bind(crypto);Object.defineProperty(crypto,'randomUUID',{configurable:true,value(){delete crypto.randomUUID;return id;}})},'f6f05a34-2d6a-481e-af1a-10ca3a5e3338');
  await text('커리어 시작');
- await click('[data-action="simulate"]');
- await click('[data-match-view="3d"]');
- await click('[data-action="prematch-next"]');
- assert.equal(await page.locator('[data-match-view="3d"]').getAttribute('aria-pressed'),'true');
- await click('[data-action="prematch-next"]');
- await page.evaluate(()=>{
-  const original=FIFOSPitch.spatialFrame;
-  window.matchProbe={times:[],fps:[],kick:performance.now()};
-  FIFOSPitch.spatialFrame=function(s,m,q,...rest){
-    const frame=original(s,m,q,...rest);
-    if(s.frames?.length===90)matchProbe.session=s;
-    return frame;
-  };
- });
- console.log('KICK',Date.now()-created);
- await click('[data-action="prematch-kickoff"]');
- await active();
- await page.waitForFunction(()=>Number(document.querySelector('#broadcast-pitch3d')?.dataset.fps)>0,null,{timeout:40000});
- await page.evaluate(()=>{
-  const host=document.getElementById('broadcast-pitch3d'),probe=window.matchProbe;
-  const watcher=new MutationObserver(()=>{
-   const now=performance.now()-probe.kick,clock=Number(host.dataset.clock);
-   probe.times.push([Math.round(now),clock,Number(host.dataset.fps),Number(host.dataset.p95),probe.session?.goalScene?.elapsedMs??null]);
+ await click('[data-tab="packs"]');
+ await page.locator('.fe-catalog .fe-wrapper').first().waitFor({timeout:35000});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const check=async label=>{
+  await page.evaluate(async()=>{await document.fonts.ready;await Promise.allSettled(Array.from(document.querySelectorAll('.fe-catalog img'),img=>img.decode()))});
+  const result=await page.evaluate(()=>{
+   const d=document.querySelector('dialog[open]')||document.body;
+   return {overflow:d.scrollWidth-d.clientWidth,bad:[...document.querySelectorAll('.fe-catalog img')].filter(im=>!im.naturalWidth).length,weights:[...document.querySelectorAll('.fe-catalog .pack-odds summary')].map(n=>n.textContent),balance:document.querySelector('.pack-balance').textContent,nav:document.querySelector('.hub-nav').getBoundingClientRect().bottom,heading:document.querySelector('.pack-head').getBoundingClientRect().top};
   });
-  watcher.observe(host,{attributes:true,attributeFilter:['data-clock']});
-  document.getElementById('live-broadcast').scrollIntoView({block:'start'});
+  console.log('CHECK',label,JSON.stringify(result));await page.screenshot({path:label+'.jpg',type:'jpeg',quality:92});
+  assert.equal(result.bad,0);assert.ok(result.overflow<2);
+ };
+ await check('shop');
+ // Reproducible QA only. The app's open() debits this disposable career and picks from live pack data.
+ await page.evaluate(()=>{
+  const P=FIFOSPlayerPacks,original=P.open;
+  P.open=function(c,p,k){const rng=k==='ticket-box'?[.81]:k==='standard'?[.9999999,0]:[0,0];return original(c,p,k,()=>rng.shift())}
  });
- await page.mouse.move(20,29);
- console.log('MATCH ID',await page.evaluate(()=>matchProbe.session.previous.id));
- const atStart=Date.now()-created;
- const team=await page.locator('#broadcast-score').innerText();
- console.log('RECORDING',atStart,team.slice(0,100));
- await page.waitForFunction(()=>Number(document.querySelector('#broadcast-pitch3d')?.dataset.clock)>22,null,{timeout:85000});
- const atSpeed=Date.now()-created;
- await click('[data-speed="4"]');
- await page.locator('#postmatch-heading').waitFor({timeout:180000});
- const summary=await page.evaluate(()=>{
-  const {times,session:s}=matchProbe,D=FIFOSMatchDisplay;
-  const events=s.fixture.report.timeline.map(e=>({type:e.type,m:e.minute,q:e.at,side:e.side,player:e.playerName,keeper:e.keeperId,contact:e.contact,origin:e.origin,end:e.end,clock:D.viewClock(s,e.minute,e.at)}));
-  const sides=FIFOSPitch.spatialFrame(s,1,0).players;
-  return {events,times,keepers:sides.filter(p=>p.position==='GK').map(p=>[p.side,p.name]),score:[s.fixture.homeGoals,s.fixture.awayGoals]};
- });
- const details={atStart,atSpeed,errors,...summary};
- writeFileSync('film.json',JSON.stringify(details));console.log('LIVE END',atStart,atSpeed,summary.times.length,summary.score,errors);
+ await click('[data-pack-open="standard"]');
+ await page.locator('dialog[open] .walk-laurels').waitFor({timeout:5000});
+ await page.waitForTimeout(2980);
+ await page.screenshot({path:'walkout.jpg',type:'jpeg',quality:90});
+ await page.locator('dialog.legend-draw[open]').waitFor({timeout:5000});
+ await check('legend');
+ await click('[data-pack-register]');await check('recruit');await click('[data-pack-register-cancel]');
+ await page.setViewportSize({width:390,height:844});await check('mobile');
+ await click('[data-pack-close]');
+ await click('[data-pack-open="ticket-box"]');
+ await click('[data-pack-skip]');await page.locator('.fe-ticket-result[open]').waitFor({timeout:5000});
+ await check('ticket');await click('[data-pack-close]');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await click('[data-pack-open="starter"]');await page.locator('.pack-award[open]').waitFor({timeout:3000});await check('regular');
+ await click('[data-pack-close]');await check('mobile-shop');
+ assert.deepEqual(errors,[]);console.log('PASS: shop receipts, live pack assets, mobile, skip, reduced motion.');
+ await page.setViewportSize({width:1440,height:960});
  const clips=await page.evaluate(async()=>{
-   const s=matchProbe.session,D=FIFOSMatchDisplay,P=FIFOSPitch;
-   const timeline=s.fixture.report.timeline;
-   const saves=timeline.filter(e=>e.type==='save'&&e.contact&&e.minute>1&&e.minute<89);
-   const order=(e)=>Math.abs((e.contact.y-e.end.y)*68)+e.contact.height*1.7+(e.chance==='open-play'?1:0);
-   saves.sort((a,b)=>order(b)-order(a));
-   const catchEvent=saves.find(e=>!e.contact.parry)||saves[0];
-   const parryEvent=saves.find(e=>e.contact.parry)||saves[1]||saves[0];
-   const shot=timeline.find(e=>e.type==='goal'&&e.chance==='one-on-one'&&e.minute>2&&e.minute<88)||timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89&&['one-on-one','open-play'].includes(e.chance))||timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89)||timeline.find(e=>e.type==='miss'&&e.minute>1&&e.minute<89)||parryEvent;
+   // Pick a real throw from a separate fixture in this browser session.
+   const D=FIFOSMatchDisplay,P=FIFOSPitch,league=careerLeague(state.career);
+   let s,line;
+   for(let n=0;n<32&&!line;n++){
+    const c=FIFOSCore.createCareer("영상 검수",league,league.teams[0].id,"sideline-"+n);
+    const team=league.teams[0],f=c.fixtures.find(f=>f.round===c.round&&[f.home,f.away].includes(team.id));
+    const home=league.teams.find(t=>t.id===f.home),away=league.teams.find(t=>t.id===f.away);
+    const plan=FIFOSDiscipline.plan(team,c.lineup,c.discipline,c.fitness);
+    const result=FIFOSAI.run(home,away,c,f,plan,"balanced",FIFOSTactics.normalize(c.detailTactics),[],true);
+    s={fixture:{...f,...result.result},frames:result.frames,team,opponent:home===team?away:home,ownHome:home===team,league};
+    for(let i=1;i<88&&!line;i++)for(const x of s.frames[i]){
+      if(x.release?.restart==="throw"){
+        line={at:D.viewClock(s,i+1,x.step/s.frames[i].at(-1).step)-x.release.age/5,minute:i+1};break;
+      }
+    }
+   }
+   if(!line)return [];
    const halves=Array.from({length:90},(_,i)=>({a:D.viewClock(s,i+1,0),b:D.viewClock(s,i+1,1)}));
    function frame(c){
     const k=halves.findIndex(h=>c<h.b),i=k<0?89:Math.max(0,k);
@@ -94,38 +94,7 @@ try {
     return P.spatialFrame(s,i+1,Math.max(0,Math.min(1,q)));
    }
    const t=e=>D.viewClock(s,e.minute,e.at);
-   let startPass=1,value=-1;
-   for(let start=1;start<40;start+=.25){
-    let previous='',passes=0,carriers=new Set(),moving=0,stopped=0,turnovers=0,lastSide='';
-    for(let j=0;j<41;j++){
-     const m=frame(start+j*.05),b=m.ball;
-     if(m.restart)stopped++;
-     if(m.trail&&!m.trail.shot)moving++;
-     if(b.carrierId){
-      if(previous&&previous!==b.carrierId)passes++;
-      if(lastSide&&lastSide!==b.side)turnovers++;
-      previous=b.carrierId;lastSide=b.side;carriers.add(previous);
-     }
-    }
-    const n=carriers.size*6+passes+moving*.23-turnovers*3-stopped*2;
-    if(n>value){value=n;startPass=start;}
-   }
-   const plans=[
-    {id:'pass',mode:'broadcast',zoom:1.0,start:startPass,span:2,frames:150},
-    {id:'finish',event:shot,mode:'broadcast',zoom:1.15,start:t(shot)-1.34,span:1.34,frames:shot.type==='goal'?300:120},
-    {id:'catch',event:catchEvent,mode:'follow',zoom:1.30,start:t(catchEvent)-.58,span:.96,frames:150},
-    {id:'parry',event:parryEvent,mode:'follow',zoom:1.30,start:t(parryEvent)-.64,span:1.04,frames:165},
-   ];
-   const firstRelease=kind=>{
-    for(let i=1;i<88;i++) for(const f of s.frames[i]){
-     if(f.release?.restart!==kind)continue;
-     const at=D.viewClock(s,i+1,f.step/s.frames[i].at(-1).step)-f.release.age/5;
-     return {at,minute:i+1};
-    }
-   };
-   const out=timeline.find(e=>e.type==='miss'&&!e.blocked&&(e.end?.x===0||e.end?.x===1)&&e.minute>1&&e.minute<87&&frame(t(e)+.15).restart?.kind==='goalkick');
-   if(out)plans.push({id:'restart',mode:'follow',zoom:1.18,start:t(out)-.54,span:2.32,frames:171,minute:out.minute});
-   const line=firstRelease('throw');
+   const plans=[];
    if(line)plans.push({id:'throw',mode:'follow',zoom:1.30,start:line.at-.68,span:1.19,frames:144,minute:line.minute});
    const {getPalette}=await import('./portrait-palette.mjs?v=1');
    const sampled=frame(1).players.map(p=>[p.profile?.id,p.profile?.heightCm,p.profile?.weightKg,getPalette(p.profile).skin]);
@@ -140,7 +109,7 @@ try {
    const host=document.createElement('div');
    host.style.cssText='position:fixed;left:0;top:0;width:1280px;height:720px;overflow:hidden;z-index:2147483646;background:#10243a';
    document.body.append(host);
-   const {mount}=await import('./match-3d.mjs?v=restart6');
+   const {mount}=await import('./match-3d.mjs?v=goalflow7');
    const view=await mount(host,{colors:frame(0).colors,quality:'fixed'});
    await document.fonts.ready;const buffer=document.createElement('canvas');buffer.width=1280;buffer.height=720;
    const ctx=buffer.getContext('2d',{alpha:false});
@@ -167,7 +136,7 @@ try {
    };
    return plans;
  });
- console.log('LOOKS',JSON.stringify(await page.evaluate(()=>window.fitted)));
+ 
  console.log('MOVIE PLAN',JSON.stringify(clips));
  writeFileSync('clips.json',JSON.stringify(clips));
  for(const [idx,plan] of clips.entries()){
@@ -181,7 +150,8 @@ try {
   console.log('CAPTURED',plan.id,plan.frames);
  }
 }finally{
+ await page.screenshot({path:'last.jpg'}).catch(()=>{});
  await context.close();
- renameSync(await video.path(),'game.webm');
+ 
  await browser.close();
 }

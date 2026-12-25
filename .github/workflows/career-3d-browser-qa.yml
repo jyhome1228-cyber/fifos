@@ -27,22 +27,22 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.55.0
           npx playwright install --only-shell chromium
-      - name: Play actual career match and measure WebGL frames
+      - name: Verify live pack screens and film a touchline restart
         run: |
-          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?film=710003e7"
+          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?packs=d6113324"
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y ffmpeg)
           for n in {1..36}; do
-            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'centre7'; then break; fi
+            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'showcase2'; then break; fi
             sleep 6
           done
-          curl -fsSL "$CAREER_QA_URL&loaded=1" | grep -q "centre7"
+          curl -fsSL "$CAREER_QA_URL&loaded=1" | grep -q "showcase2"
           node tests/filming.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: career-3d-qa
           path: |
-            game.webm
+            *.jpg
             clips.json
             film.json
             *.mp4
