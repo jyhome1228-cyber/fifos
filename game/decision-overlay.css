@@ -1,0 +1,119 @@
+/* Ruling artwork stays in the existing event slot. Only a slim, click-through
+   title sits over the playing surface. */
+#game-app #broadcast-ruling {
+ position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;place-items:end center;
+ padding:0 3% 3%;container-type:inline-size;overflow:hidden
+}
+#game-app #broadcast-ruling:empty {display:none}
+#game-app .fe-ref {
+ --signal:#ffcd6c;--contrast:#382807;--tint:#554224;
+ isolation:isolate;position:relative;min-width:0;box-sizing:border-box;
+ font-family:var(--frame-font,inherit);line-height:1.2;letter-spacing:-.035em;
+ background:linear-gradient(112deg,var(--tint) -30%,#132639 46%,#0a1a2f);color:#fff;
+ text-align:left;font-variant-numeric:tabular-nums;animation:fe-announce .28s cubic-bezier(.16,.8,.28,1) both
+}
+#game-app .fe-ref[data-ruling="review"] {--signal:#9de5ff;--contrast:#09243c;--tint:#154765}
+#game-app .fe-ref[data-ruling="allow"] {--signal:#81efbd;--contrast:#0a3928;--tint:#0e5444}
+#game-app .fe-ref:is([data-ruling="deny"],[data-ruling="sent"]) {--signal:#ff9296;--contrast:#530c19;--tint:#722339}
+#game-app .fe-ref-dock {
+ display:grid;grid-template-columns:min(var(--event-square,116px),37%) minmax(0,1fr);
+ align-items:stretch;align-self:stretch;min-height:var(--event-square,116px);
+ overflow:hidden;container-type:inline-size
+}
+#game-app .fe-ref-dock:after {
+ content:"";position:absolute;z-index:2;inset:auto 0 0;height:3px;background:var(--signal);
+ transform-origin:left;transform:scaleX(var(--event-progress,1))
+}
+.fe-ref-graphic {
+ position:relative;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 48% 65%,var(--tint),#0b1b2c);
+ color:var(--signal);isolation:isolate;overflow:hidden
+}
+.fe-ref-graphic .fe-ref-lines {display:block;align-self:center;width:100%;height:auto;animation:fe-line-focus .38s ease-out both}
+.fe-ref-monitor {display:grid;justify-items:center;font-weight:900;letter-spacing:.12em;font-size:13px;gap:4px;width:100%}
+.fe-ref-monitor svg {width:46%;height:auto}
+.fe-ref-monitor b {font:inherit;padding-left:.12em}
+.fe-ref[data-ruling=review] .fe-ref-graphic:after {
+ content:"";position:absolute;inset:-40% 0 100%;background:linear-gradient(transparent,#81e3ff44);
+ border-bottom:2px solid #beeeff;animation:fe-line-scan .8s ease-in-out infinite alternate
+}
+#game-app .fe-ref-graphic .squad-portrait {
+ position:absolute;inset:auto 0 0;width:100%;height:auto;aspect-ratio:1;max-width:none;
+ background:transparent;mask-image:linear-gradient(black 80%,#0008);filter:saturate(.92)
+}
+#game-app .fe-ref-graphic .squad-portrait .squad-sprite {object-fit:fill}
+#game-app .fe-ref-graphic .squad-initials {color:white}
+#game-app .fe-ref-copy {
+ min-width:0;display:grid;align-content:center;justify-items:start;padding:8px clamp(9px,3.8cqw,17px) 11px;
+ row-gap:clamp(3px,1.6cqw,6px)
+}
+#game-app .fe-ref-copy>* {min-width:0;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#game-app .fe-ref-copy .fe-ref-meta {display:flex;align-items:center;gap:7px;color:#d2e0f2;font-size:12px;font-weight:600}
+#game-app .fe-ref-meta b {flex:none;background:var(--signal);color:var(--contrast);padding:2px 5px;font-size:12px}
+#game-app .fe-ref-meta span {text-overflow:ellipsis;overflow:hidden;min-width:0}
+#game-app .fe-ref-copy strong {color:var(--signal);font-weight:850;font-size:clamp(16px,5.65cqw,24px)}
+#game-app .fe-ref-copy>span {color:white;font-weight:750;font-size:clamp(13px,4.65cqw,19px)}
+#game-app .fe-ref-copy small {color:#c4d5e9;font-weight:550;font-size:clamp(11px,3.6cqw,13px)}
+#game-app .fe-ref-ribbon {
+ display:flex;align-items:center;max-width:100%;height:clamp(31px,5.5cqw,54px);
+ font-size:clamp(13px,2.02cqw,21px);font-weight:750;
+ box-shadow:0 5px 16px #0713225c;overflow:hidden
+}
+.fe-ref-ribbon .fe-ref-symbol {
+ height:100%;aspect-ratio:1;display:grid;place-items:center;
+ color:var(--contrast);background:var(--signal);flex:none
+}
+.fe-ref-symbol svg {width:71%;height:71%}
+.fe-ref-mark {stroke-dasharray:1;animation:fe-check .32s .1s ease-out both}
+.fe-ref-ribbon[data-ruling="sent"] .fe-ref-symbol {background:var(--tint);color:#ff9393}
+#game-app .fe-ref-ribbon strong {
+ display:flex;align-items:center;gap:.5em;color:var(--signal);padding-inline:.8em;
+ font-weight:850;white-space:nowrap;font-size:inherit
+}
+#game-app .fe-ref-ribbon strong b {
+ color:#fff;letter-spacing:.025em;font-size:.67em;line-height:1;
+ border:1px solid #bfd8ee91;padding:.2em .3em
+}
+#game-app .fe-ref-ribbon>span {
+ font-size:.87em;color:#fff;line-height:1.3;border-left:1px solid #fff4;padding-inline:.85em 1em;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+#game-app .fe-ref-ribbon[data-ruling=review]:after {
+ content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--signal);
+ animation:fe-judging 1.1s ease-in-out infinite
+}
+.fe-ref-cards {position:relative;display:block;height:64%;aspect-ratio:7/10;z-index:2}
+.fe-ref-graphic .fe-ref-cards {width:40%;height:auto}
+.fe-ref-graphic.has-athlete .fe-ref-cards {width:22%;position:absolute;left:12%;bottom:14%}
+.fe-ref-cards i,.fe-ref-cards b {
+ position:absolute;display:block;inset:0;box-sizing:border-box;
+ transform-origin:60% 90%;border:1px solid #ff9b9d;box-shadow:0 2px 5px #030b18aa;
+ background:linear-gradient(122deg,#ff6760,#ff242e 56%,#d10a1d);
+ transform:rotate(10deg);animation:fe-dismiss .46s cubic-bezier(.16,.82,.32,1.2) both
+}
+.fe-ref-cards i {border-color:#fff2af;background:linear-gradient(135deg,#fff29a,#f6bb07);transform:rotate(-18deg)}
+.fe-ref-cards i+b {animation-delay:.24s}
+@media(max-width:1200px) {
+ #game-app .fe-ref-copy strong {font-size:18px}
+ #game-app .fe-ref-copy>span {font-size:15px}
+ #game-app .fe-ref-copy small {font-size:12px}
+ #game-app .fe-ref-copy {row-gap:3px;padding:7px 9px 9px}
+ #game-app .fe-ref-copy .fe-ref-meta,#game-app .fe-ref-meta b {font-size:11px}
+}
+@media(max-width:400px) {
+ #game-app .fe-ref-copy {row-gap:3px;padding-block:6px 9px}
+ #game-app .fe-ref-ribbon strong {padding-inline:.57em}
+}
+@keyframes fe-announce {from{opacity:.15;transform:translateY(7px)}}
+@keyframes fe-dismiss {from{opacity:0;transform:translateY(135%) rotate(-26deg) scale(.68)}70%{opacity:1}}
+@keyframes fe-line-scan {to{transform:translateY(350%)}}
+@keyframes fe-line-focus {from{transform:scale(1.12);opacity:.4}}
+@keyframes fe-judging {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes fe-check {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){
+ #game-app .fe-ref,#game-app .fe-ref *,#game-app .fe-ref:after,#game-app .fe-ref *:after {animation:none!important}
+}
+html[data-forza-reduce-motion=true] #game-app .fe-ref,
+html[data-forza-reduce-motion=true] #game-app .fe-ref *,
+html[data-forza-reduce-motion=true] #game-app .fe-ref:after,
+html[data-forza-reduce-motion=true] #game-app .fe-ref *:after {animation:none!important}

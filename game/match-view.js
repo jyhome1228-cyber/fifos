@@ -390,32 +390,34 @@
   if(release?.age<0&&["kickoff","goalkick"].includes(a.restart?.kind)&&!b.restart)Object.assign(ball,from);
   // At a scored shot the engine resets the ball to the centre spot in
   // the same step. Preserve its final segment through the goal plane.
-  const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6);
+  const inSegment=e=>e.minute===minute&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6;
+  const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&inSegment(e))||
+   s.fixture.report.decisions?.find(e=>e.type==="var"&&e.subject==="goal"&&e.result==="overturned"&&inSegment(e));
   let phase=t<.5?a.phase:b.phase,trail=t<.5?a.trail:b.trail,restart=t<.5?a.restart:b.restart;
   // Retain the goalmouth line-up through the exact contact and celebration.
   // Cut to the restart formation on the next instant, never interpolate across it.
-  const scored=crossing?.type==="goal",before=scored&&q<=crossing.at+1e-7;
+  const atNet=crossing?.type==="goal"||crossing?.type==="var",before=atNet&&q<=crossing.at+1e-7;
   const contact=before&&(b.goalContact||a.goalContact);
   const target=contact?.players||b.players;
-  const movement=scored?(before&&fromStep<crossing.at*steps-1e-6?clamp((at-fromStep)/(crossing.at*steps-fromStep),0,1):1):t;
+  const movement=atNet?(before&&fromStep<crossing.at*steps-1e-6?clamp((at-fromStep)/(crossing.at*steps-fromStep),0,1):1):t;
   const players=target.map(p=>{const from=old.get(p.id)||p;return {...p,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,movement),y:lerp(from.y,p.y,movement),active:false};});
   if(crossing&&q<=crossing.at+1e-7){
    const end=crossing.end,progress=clamp((at-fromStep)/Math.max(.0001,crossing.at*steps-fromStep),0,1);
    const start=fromStep>=crossing.at*steps-1e-6?end:from;
    ball.x=lerp(start.x,end.x,progress);ball.y=lerp(start.y,end.y,progress);
    ball.height=lerp(start.height||0,end.height||0,progress);ball.side=crossing.side;
-   ball.carrierId=null;phase=q>=crossing.at-1e-7?(crossing.type==="goal"?"골":"골라인 아웃"):"슈팅";restart=null;
+   ball.carrierId=null;phase=q>=crossing.at-1e-7?(s.ruling?.stage==="checking"?"VAR 판독":crossing.type==="var"?"득점 취소":crossing.type==="goal"?"골":"골라인 아웃"):"슈팅";restart=null;
    trail={...crossing.origin,shot:true};
   }else if(crossing?.type==="miss"&&q>crossing.at){
    const u=clamp((at-crossing.at*steps)/Math.max(.0001,toStep-crossing.at*steps),0,1);
    ball.x=lerp(crossing.end.x,to.x,u);ball.y=lerp(crossing.end.y,to.y,u);
    ball.height=lerp(crossing.end.height||0,to.height||0,u);restart=b.restart;trail=null;phase=b.phase;
-  }else if(crossing&&q>crossing.at&&b.restart?.kind==="kickoff"){
+  }else if(crossing&&q>crossing.at&&(b.restart?.kind==="kickoff"||crossing.type==="var")){
    Object.assign(ball,to);restart=b.restart;trail=null;phase=b.phase;
   }
   if(restart?.kind==="kickoff"&&release?.restart!=="kickoff")release=null;
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
-  const e=restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
+  const e=s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   return {minute,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
 
  }

@@ -10,11 +10,11 @@
   return [...chosen.values()].sort((a,b)=>priority[b.type]-priority[a.type]);
  }
  function hold(type,speed=1){return Math.round((type==="foul"?640:type==="red"||type==="var"||type==="penalty"?1450:1050)/Math.sqrt(Math.max(1,speed)));}
- function decisionsAt(report,minute){return (report?.decisions||[]).filter(e=>e.minute===minute&&["var","penalty"].includes(e.type));}
+ function decisionsAt(report,minute){return (report?.decisions||[]).filter(e=>e.minute===minute&&["var","penalty","offside"].includes(e.type));}
  function decisionStages(report,minute){
   const incidents=incidentsAt(report,minute),seen=new Set(),stages=[];
   for(const e of decisionsAt(report,minute)){
-   const foul=incidents.find(i=>i.playerId===e.offenderId&&i.side!==e.side);
+   const foul=e.offenderId&&incidents.find(i=>i.playerId===e.offenderId&&i.side!==e.side);
    if(foul&&!seen.has(foul)){seen.add(foul);stages.push({...foul,stage:"officiating",reveal:false});}
    if(e.type==="var")stages.push({...e,stage:"checking",reveal:false},{...e,stage:"result",reveal:true});else stages.push({...e,reveal:true});
   }
