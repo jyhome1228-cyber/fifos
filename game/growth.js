@@ -7,7 +7,7 @@
  function appearances(c){
   // A temporary cup session replaces league fixtures; retain canonical pre-match counts.
   if(c.growthAppearanceContext)return {...c.growthAppearanceContext};
-  const counts=Object.create(null),seen=new Set();
+  const counts=Object.assign(Object.create(null),c.seasonCarry?.appearances||{}),seen=new Set();
   const add=(f,scope)=>{
    if(!f||!Number.isInteger(f.homeGoals)||f.homeGoals<0||!Number.isInteger(f.awayGoals)||f.awayGoals<0||!f.report)return;
    const side=f.home===c.clubId?"home":f.away===c.clubId?"away":null;if(!side)return;

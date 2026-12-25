@@ -17,6 +17,7 @@ on:
       - 'tests/pack-shop.test.cjs'
       - 'tests/manager-level.test.cjs'
       - 'tests/card-transfer.test.cjs'
+      - 'tests/world-season.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
   pull_request:
     paths:
@@ -35,6 +36,7 @@ on:
       - 'tests/pack-shop.test.cjs'
       - 'tests/manager-level.test.cjs'
       - 'tests/card-transfer.test.cjs'
+      - 'tests/world-season.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
 permissions:
   contents: read
@@ -56,3 +58,4 @@ jobs:
       - run: node tests/pack-shop.test.cjs
       - run: node tests/manager-level.test.cjs
       - run: node tests/card-transfer.test.cjs
+      - run: node tests/world-season.test.cjs

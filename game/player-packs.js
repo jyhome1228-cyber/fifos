@@ -100,7 +100,7 @@
   h=Math.imul(h^(h>>>16),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);
   return ((h^(h>>>16))>>>0)%range;
  }
- function managerProgress(career,excludeKey){
+ function managerProgress(career,excludeKey,includeXP=false){
   const keys=new Set();
   for(const f of career.fixtures||[]){
    if(![f.home,f.away].includes(career.clubId)||!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals))continue;
@@ -109,20 +109,20 @@
   }
   for(const [key,r] of Object.entries(career.matchRewards||{})){
    const parts=key.split("|");
-   if(key!==excludeKey&&r?.ticket===1&&parts.length===5&&["league","cup"].includes(parts[1])&&parts.slice(3).includes(career.clubId))keys.add(key);
+   if(key!==excludeKey&&(!career.seasonCarry||parts[0]===career.season)&&r?.ticket===1&&parts.length===5&&["league","cup"].includes(parts[1])&&parts.slice(3).includes(career.clubId))keys.add(key);
   }
-  const xp=Array.from(keys).reduce((n,k)=>n+(career.finances?.[k]?.xp||0),0);
-  let level=1,progress=keys.size+xp,tickets=0,required=7+managerRoll(career,level,"matches",4);
+  const played=keys.size+(career.seasonCarry?.managerMatches||0),xp=keys.size+Array.from(keys).reduce((n,k)=>n+(career.finances?.[k]?.xp||0),0)+(career.seasonCarry?.managerXP||0);
+  let level=1,progress=xp,tickets=0,required=7+managerRoll(career,level,"matches",4);
   while(progress>=required){
    progress-=required;
    level++;
    tickets+=4+managerRoll(career,level,"tickets",7);
    required=7+managerRoll(career,level,"matches",4);
   }
-  return {level,played:keys.size,progress,required,tickets};
+  return {level,played,progress,required,tickets,...(includeXP?{xp}: {})};
  }
  function earned(career){const played=(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
-  return {starts:START,matches:played.length+cups,total:START+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
+  const prior=career.seasonCarry?.matches||0;return {starts:START,matches:prior+played.length+cups,total:START+prior+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
  }
  const CLASSES=[LEGEND,...PACKS.map(k=>({id:"base"+k.name,name:"일반 "+k.name,color:k.color,range:k.range}))];
  function catalog(legends,leagues){

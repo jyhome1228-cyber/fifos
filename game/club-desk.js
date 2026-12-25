@@ -37,7 +37,7 @@
   const wage=Math.max(150,Math.round((p.overall-45)**2*0.075)*10);
   const mind=root.FIFOSMindset.info(c,p),years=existing?.years??(joined?3:1+hash(p.id)%5);
   const demand=10*Math.ceil(wage/10*(1.1+(65-mind.trust)/250+(65-mind.satisfaction)/350+(p.age<25?.06:0)+(c.unrest?.[p.id]?.level||0)*.06));
-  return {years,wage:existing?.wage||wage,demand,renewed:!!existing};
+  return {years,wage:existing?.wage||wage,demand,renewed:existing?.renewedSeason===c.season||!!existing&&!c.seasonCarry&&existing.renewedSeason===undefined};
  }
  function fee(wage,years){return Math.round(wage*(years+2)/5)}
  function charge(c,id,years,wage){
@@ -49,20 +49,22 @@
   const p=team.players.find(p=>p.id===id),t=p&&terms(c,p);
   if(!t||t.renewed||![1,2,3,4,5].includes(years)||!Number.isSafeInteger(offer)||offer<=0)throw Error("계약 조건을 확인하세요.");
   if(offer<t.demand)throw Error("선수가 제안을 거절했습니다. 희망 연봉은 "+t.demand+" EP입니다.");
-  return {...charge(c,id,years,offer),contracts:{...c.contracts,[id]:{years,wage:offer}}};
+  return {...charge(c,id,years,offer),contracts:{...c.contracts,[id]:{years,wage:offer,renewedSeason:c.season}}};
  }
  function settle(c,raw){
   if(!c.completedSeason||c.settledContracts)throw Error("시즌 종료 후 정산할 수 있습니다.");
   const R=root.FIFOSRoster,team=R.withTeam(c,raw);
-  let next={...c,settledContracts:true,freeAgents:[],contracts:{...c.contracts}};
+  let next={...c,settledContracts:true,freeAgents:[...(c.freeAgents||[])],contracts:{...c.contracts}};
   for(const p of team.players){
    const t=terms(c,p);
-   if(!t||t.renewed)continue;
+   if(!t)continue;
+   if(t.renewed){next.contracts[p.id]={years:t.years,wage:t.wage};continue;}
    if(t.years>1){next.contracts[p.id]={years:t.years-1,wage:t.wage};continue;}
    if(R.withTeam(next,raw).players.length<=18||p.position==="GK"&&R.withTeam(next,raw).players.filter(q=>q.position==="GK").length<=2){
     next.contracts[p.id]={years:1,wage:t.wage};continue;
    }
-   const moved=R.returnToCards(next,raw,p.id);
+   let moved;
+   try{moved=R.returnToCards(next,raw,p.id);}catch(e){if(!/대체 가능한 선수가 없습니다|카드 반환 후에도|선발 구성|선발 명단/.test(e.message))throw e;next.contracts[p.id]={years:1,wage:t.wage};continue;}
    next={...moved,cardArchive:next.cardArchive,freeAgents:[...next.freeAgents,moved.cardArchive.at(-1)]};
    if(next.office?.active?.id===p.id)next.office={...next.office,active:null};
   }
@@ -70,7 +72,7 @@
  }
  function sign(c,id){
   const p=c.freeAgents?.find(x=>x.id===id);if(!p)throw Error("계약할 수 없는 선수입니다.");
-  return {...charge(c,id,2,terms(c,p).demand),freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand}}};
+  return {...charge(c,id,2,terms(c,p).demand),freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand,renewedSeason:c.season}}};
  }
  root.ClubDesk={fee,settle,sign,step,date,load,key,advance,claim,terms,renew};
 })(globalThis);
