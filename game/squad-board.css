@@ -109,3 +109,15 @@
 #game-app .squad-command-tools button{min-width:86px;min-height:42px}
 @media(max-width:1120px){#game-app .squad-command-tools{grid-template-columns:repeat(4,minmax(0,1fr));justify-self:stretch}}
 @media(max-width:550px){#game-app .squad-command-tools{grid-template-columns:repeat(2,minmax(0,1fr))}#game-app .squad-board-toolbar .squad-ready{margin:0 auto 0 0}}
+
+#game-app .squad-placement-dialog .swap-save-hint{display:block;color:#234b70;font-weight:700;margin-top:4px}
+#game-app .tactic-workspace .formation-result{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#112e4b;color:white;padding:12px 14px;scroll-margin-block:130px 24px}
+#game-app .formation-result strong,#game-app .formation-result span{display:block;line-height:1.55;font-size:14px;color:white}
+#game-app .formation-result span{font-size:12px;color:#d2e2f1}
+#game-app .formation-result button{background:white;color:#112e4b;min-height:44px;border:0;border-radius:0;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer}
+#game-app .formation-result button:hover{background:#e3edf7}
+@media(max-width:560px){
+ #game-app .formation-result button{width:100%}
+ #game-app .tactic-workspace .formation-result{padding:10px}
+ #game-app .tactic-workspace .tac-formations .tac-formation{min-height:46px;min-width:0}
+}
