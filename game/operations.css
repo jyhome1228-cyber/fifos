@@ -1,0 +1,45 @@
+.ops-dialog{width:min(460px,92vw);padding:0;border:0;color:#142b42;background:white;box-shadow:0 16px 80px #08182a55;font:inherit}
+.ops-dialog::backdrop{background:#07182bbe;backdrop-filter:blur(5px)}
+.ops-dialog header{background:#102942;color:white;font-weight:800;font-size:18px;padding:19px 22px;border-left:4px solid #ebc775}
+.ops-dialog main{max-height:55dvh;overflow:auto;padding:20px 22px;font-size:14px;line-height:1.55}
+.ops-dialog footer,.ops-actions,.ops-bulk{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ops-dialog footer{justify-content:flex-end;background:#f2f6fa;padding:14px}
+.ops-dialog button,.ops-bulk button,.ops-bulk select{background:white;color:#17334d;border:1px solid #bdccd7;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ops-dialog .ops-ok,#game-app .ops-bulk .primary{background:#173a59;color:white;border-color:#173a59}
+#game-app .career-shell button.ops-next{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;min-height:48px;background:#ffda79;color:#13283d;border:1px solid #d3a646;box-shadow:0 3px 0 #946b21;font:inherit;font-weight:850;cursor:pointer;white-space:nowrap}
+#game-app .career-shell button.ops-next:hover{background:#ffe8ad}
+.ops-person,.ops-contract summary strong{display:flex;align-items:center;gap:10px}
+.ops-person{padding:7px 0;border-bottom:1px solid #e1e7eb;font-weight:700}
+.ops-person small{margin-left:auto;color:#385572}
+.ops-person .squad-portrait,.ops-contract .squad-portrait{width:40px;height:40px;flex:none}
+.ops-contract{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid #dfe7ed;padding:0 10px}
+.ops-contract:has(input:checked){background:#eff7ff}
+.ops-contract input[type=checkbox]{width:17px;height:17px;accent-color:#174969;align-self:center}
+#game-app .ops-contract details{padding:7px 0;border:none}
+.ops-bulk{padding:12px;background:#eef3f7;margin:14px 0 0}
+#game-app .ops-contract .desk-row{background:#f4f7f9;padding:12px;flex-wrap:wrap}
+#game-app .diary .week{background:#e1e7ee}
+#game-app .diary .week .empty{background:#f4f6f8}
+#game-app .diary .week .day:not(.league,.cup){background:#fcfdfe;color:#728292}
+#game-app .diary .week .day.played{background:white;color:#18364d}
+#game-app .diary .week .day.played:hover{background:#eef5fa;color:#153754}
+#game-app .diary .week .day b{font-size:12px;line-height:1.4}
+#game-app .diary .week .day .ops-result{display:inline-block;font-style:normal;font-weight:800;margin-left:6px;padding:2px 6px;background:#e6eef6;color:#153950}
+#game-app .diary .week .day small:has(.ops-result){font-size:14px;font-weight:700}
+@media(min-width:761px){#game-app .diary .week .day{min-height:72px;padding:10px;vertical-align:top}#game-app .diary .week .day:is(.cup,.league){min-height:110px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}#game-app .diary .week .day.cup:not(:has(.fixture-club),.upcoming){background:#f7f8fa;color:#536273;box-shadow:inset 0 2px #bac7d2}}
+.squad-board-row{user-select:none}
+#game-app .squad-board-select{cursor:grab}
+#game-app .squad-board-photo{touch-action:none}
+#game-app .ops-target{outline:2px solid #2985b7;outline-offset:-2px;background:#daefff}
+.ops-source{opacity:.45}
+.ops-ghost{position:fixed;top:0;left:0;pointer-events:none;background:#102c47;color:white;padding:10px 16px;z-index:10000;box-shadow:0 6px 24px #08152845;font-weight:700}
+#pack-reveal .legend-prize{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#64532e,#122238 58%,#061121)}
+.ops-rays,.ops-sparks{position:absolute;inset:0;pointer-events:none}
+.ops-rays{background:repeating-conic-gradient(from 10deg,transparent 0deg 9deg,#ffdc8d75 12deg,transparent 17deg);mask-image:radial-gradient(circle,#000,transparent 70%);animation:ops-light 4s both}
+.ops-sparks i{position:absolute;top:50%;left:50%;width:3px;height:8px;background:#ffdf94;box-shadow:0 0 12px #ffc45e;animation:ops-spark 2.6s 1.15s both}
+#pack-reveal .legend-prize .pack-opening-prize .pack-player-card{animation:ops-card 2.75s 1.05s both}
+#pack-reveal .legend-prize .pack-legend-stamp{animation-delay:2.25s}
+@keyframes ops-light{0%,23%{opacity:0;transform:scale(.35)}38%{opacity:1}100%{opacity:.5;transform:scale(1.6) rotate(38deg)}}
+@keyframes ops-spark{0%{opacity:0;transform:rotate(var(--a)) translateY(15px)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(var(--r))}}
+@keyframes ops-card{0%{opacity:0;transform:perspective(800px) rotateY(-90deg) scale(.45)}23%{opacity:1;filter:brightness(0) drop-shadow(0 0 30px #ffdc80);transform:perspective(800px) rotateY(-20deg) scale(.94)}42%{filter:brightness(1.7) drop-shadow(0 0 36px #ffd86c);transform:scale(1.06)}62%,100%{opacity:1;filter:brightness(1) drop-shadow(0 0 16px #efbc5277);transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ops-rays,.ops-sparks{display:none}#pack-reveal .legend-prize .pack-opening-prize .pack-player-card{animation:none}}

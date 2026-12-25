@@ -67,7 +67,11 @@
   const used=new Set([...team.players,...roster.players].map(x=>x.shirtNumber));
   const number=stored?.shirtNumber!=null&&!used.has(stored.shirtNumber)?stored.shirtNumber:Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n))??null;
   const source=stored?refreshProfile(stored):p,player={...source,stats:{...source.stats},face:{...source.face},secondaryPositions:[...(source.secondaryPositions||[])],shirtNumber:number,specialOrigin:"pack",registeredRound:stored?.registeredRound??career.round};
-  return {...career,lineup,cardArchive,recruits:[...list,player]};
+  const next={...career,lineup,cardArchive,recruits:[...list,player]};
+  if(!root.ClubDesk)return next;
+  const terms=root.ClubDesk.terms(career,player);
+  if(career.contracts?.[id]?.expired)return root.ClubDesk.renew(next,{players:[player]},id,3,terms.demand);
+  return career.contracts?.[id]?next:{...next,contracts:{...career.contracts,[id]:{years:3,wage:terms.wage,renewedSeason:null}}};
  }
  function returnToCards(career,team,id){
   if(!team||team.id!==career.clubId)throw Error("현재 구단을 찾을 수 없습니다.");
@@ -177,7 +181,7 @@
   if(!shirtNumber||roster.players.some(x=>x.id===id))throw Error("선수단에 등록할 수 없습니다.");
   const player={...p,clubId:c.clubId,shirtNumber,registeredRound:c.round};
   delete bids[id];
-  return {...c,bids,lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
+  return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years:3,wage:root.ClubDesk.terms(c,player).wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
    signings:[...(c.signings||[]),{seller,fee:old.fee,player,week}]};
  }
  root.FIFOSRoster={bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,returnToCards,archived,clubCards,effective,setCatalog};

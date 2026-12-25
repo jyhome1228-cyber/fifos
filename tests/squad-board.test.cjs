@@ -44,12 +44,15 @@ const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementByI
 for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","growth"])vm.runInContext(read("game/"+n+".js"),ctx);
 vm.runInContext(read("player-cards.js"),ctx);
 const league=ctx.FIFOSCore.world([require("../data/england-division-1.json")])[0],club=league.teams[0],coach=ctx.FORZACoaches.profiles[0],career={...ctx.FIFOSCore.createCareer(coach.nameKo,league,club.id,"board-test"),managerProfileId:coach.id};
-vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__board={setup(c,l){state.page="dashboard";state.tab="squad";state.career=c;leagues=[l];core.write(localStorage,c);render=()=>{const t=byClub(c.clubId);el.innerHTML=squadPanel(state.career,l,t,editorPlan(state.career,t));};render();},plan(){return editorPlan(state.career,byClub(state.career.clubId));},career(){return state.career},dirty(){state.lineupDraft=this.plan();state.lineupDirty=true;render()},draft(){return state.lineupDraft}};',ctx);
+vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__board={drop:squadDrop,setup(c,l){state.page="dashboard";state.tab="squad";state.career=c;leagues=[l];core.write(localStorage,c);render=()=>{const t=byClub(c.clubId);el.innerHTML=squadPanel(state.career,l,t,editorPlan(state.career,t));};render();},plan(){return editorPlan(state.career,byClub(state.career.clubId));},career(){return state.career},dirty(){state.lineupDraft=this.plan();state.lineupDirty=true;render()},draft(){return state.lineupDraft}};',ctx);
 ctx.__board.setup(career,league);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
 assert.match(node.innerHTML,/data-board-group="start"/);assert.match(node.innerHTML,/data-board-group="bench"/);assert.match(node.innerHTML,/data-board-group="reserve"/);
 const before=ctx.__board.plan(),reserve=club.players.find(p=>!before.ids.includes(p.id)&&!before.bench.includes(p.id)&&p.position!=="GK"),opts=ctx.FIFOSLineup.groupOptions(club,before,reserve.id,"start");
 assert.ok(opts.length);
+ctx.__board.drop(reserve.id,opts[0].player.id,"start");
+assert.equal(role(ctx.__board.career().lineup,reserve.id),"start");
+click({squadUndo:"1"});
 click({squadChoose:reserve.id});assert.ok(modal?.open);assert.ok(modalHTML.includes('data-target="'+opts[0].value+'"'));
 click({squadPlacementClose:"1"});assert.equal(modal,null);
 click({squadDestination:"start",squadSource:reserve.id});assert.ok(modal?.open);
