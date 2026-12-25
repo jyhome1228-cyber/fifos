@@ -27,6 +27,34 @@ assert.match(node.innerHTML,/첫 시즌 준비/);assert.ok(node.innerHTML.indexO
 assert.equal(node.dataset.screenEnter,"true");const old=scrolls;ctx.__hub.rerender();assert.equal(node.dataset.screenEnter,"false");assert.equal(scrolls,old);
 // A busy match day keeps the fixture visible and the original actions reachable.
 assert.doesNotMatch(node.innerHTML,/class="hub-inbox"/);
+// Suspension alone must open the news feed. Recovery does not cancel a ban.
+{
+ const plan=ctx.FIFOSLineup.defaultPlan(team);
+ const [out,risk,back]=plan.ids.slice(1,4);
+ const c={...career,lineup:plan,discipline:{[out]:{ban:2}}};
+ const before=JSON.stringify(c);
+ ctx.__hub.round(c);
+ assert.match(node.innerHTML,/desk-dot/);
+ assert.match(node.innerHTML,/availability-link/);
+ click({tab:"news"});
+ assert.match(node.innerHTML,/출전 정지 2경기 남음/);
+ assert.doesNotMatch(node.innerHTML,/desk-dot/);
+ assert.equal(JSON.stringify(c),before);
+ click({tab:"overview"});
+ const updated={...c,discipline:{[out]:{returned:true,ban:1},[risk]:{yellows:4},[back]:{returned:true}}};
+ ctx.__hub.round(updated);
+ assert.match(node.innerHTML,/desk-dot/);
+ click({tab:"news"});
+ const report=node.innerHTML.split('class="availability-report"')[1].split("</section>")[0];
+ assert.match(report,/결장 1명/);
+ assert.match(report,/부상 회복 · 출전 정지 1경기 남음/);
+ assert.match(report,/경고 4\/5/);
+ assert.match(report,/복귀 가능/);
+ assert.equal((report.match(/is-out/g)||[]).length,1);
+ assert.doesNotMatch(report,/undefined/);
+ click({tab:"overview"});
+ ctx.__hub.round(career);
+}
 const [injured,listed,waiting]=team.players;
 const busy={...career,
  discipline:{[injured.id]:{injury:2,diagnosis:"발목 부상"}},
