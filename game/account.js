@@ -125,6 +125,7 @@ function makeSession(uid,loaded,user){
  s.storage={getItem:key=>key===core.SAVE_KEY?core.encode(s.slots.flatMap(x=>x.record?[x.record]:[]).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")))):null,
  setItem(key,raw){
   if(key!==core.SAVE_KEY||!current(s)||phase!=="cloud")throw Error("계정 저장소가 연결되지 않았습니다.");
+  if(s.deleting)throw Error("클라우드 커리어 삭제가 끝날 때까지 기다려 주세요.");
   if(s.error)throw Error(s.error+" · 클라우드 저장을 다시 확인하세요.");
   const rows=core.read({getItem:()=>raw});if(rows.length>3||new Set(rows.map(x=>x.id)).size!==rows.length)throw Error("계정별 최대 3개의 커리어를 저장할 수 있습니다.");
   if(s.slots.some(x=>x.record&&!rows.some(r=>r.id===x.record.id)))throw Error("저장 목록에서 삭제 기능을 이용해 주세요.");
@@ -175,9 +176,9 @@ export async function logout(){const s=session;if(s){await flush(s);if(s.pending
 export function retry(){const s=session;if(!s)return;s.error="";flush(s);}
 export function downloadBackup(){const s=session;if(!s||!s.pending.size)throw Error("다운로드할 미저장 데이터가 없습니다.");const url=URL.createObjectURL(new Blob([JSON.stringify([...s.pending.values()].map(v=>v.record))],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="FIFOS-Cloud-Recovery.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 export async function deleteCareer(id){
- const s=session;if(!s||!current(s)||s.pending.size||s.busy)throw Error("클라우드 저장이 끝난 후 삭제할 수 있습니다.");
+ const s=session;if(!s||!current(s)||s.pending.size||s.busy||s.deleting)throw Error("클라우드 저장이 끝난 후 삭제할 수 있습니다.");
  const entry=s.slots.find(x=>x.record?.id===id);if(!entry)throw Error("저장된 커리어를 찾을 수 없습니다.");
- await removeSlot(s.uid,entry.slot,entry.revision,id);if(!current(s))return;entry.record=null;entry.revision=0;publish(s);
+ s.deleting=true;try{await removeSlot(s.uid,entry.slot,entry.revision,id);if(!current(s))return;entry.record=null;entry.revision=0;publish(s);}finally{s.deleting=false;}
 }
 window.addEventListener("beforeunload",event=>{if(session?.pending.size||session?.busy){event.preventDefault();event.returnValue="";}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&session?.pending.size&&!session.error)flush(session);});
