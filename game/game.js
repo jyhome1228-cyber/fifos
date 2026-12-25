@@ -1058,10 +1058,19 @@ function bidView(c,t,p){
  const o=c.bids?.[p.id],balance=window.FIFOSEnhancement.ledger(c).balance;
  const btn=(k,text,fee=0)=>'<button type="button" data-bid="'+k+'" data-seller="'+esc(t.id)+'" data-pid="'+esc(p.id)+'" '+(k!=="cancel"&&balance<fee?"disabled":"")+'>'+text+'</button>';
  const status=o?(o.final?"최종 제안":o.fee===o.amount?"제안 수락":"상대 구단 역제안"):"영입 제안";
- const terms=o?'내 제안 '+num(o.amount)+' EP · '+dealDeadline(o.until-(c.market?.week||0)):(q.starter?'주전':'비주전')+' · 희망 이적료';
  const fee=o?.fee||q.price,mid=o?Math.ceil((o.amount+o.fee)/2):0;
- const controls=o?(!o.final&&o.fee>o.amount?btn("counter",num(mid)+" EP 재협상",mid):"")+btn("sign","계약 확정",fee)+btn("cancel","철회"):[80,90,100].map(n=>{const price=Math.round(q.price*n/100);return btn(n,num(price)+" EP 제안",price)}).join("");
- return '<section class="bid-box"><div><b>'+status+'</b><span>보유 '+num(balance)+' EP</span></div>'+(q.unavailable?'구단 최소 인원 유지로 이적 불가':'<div>'+terms+'<strong>'+num(fee)+' EP</strong></div><div>'+controls+'</div>'+'<small>3시즌 · 연봉 '+num(ClubDesk.terms(c,p).wage)+' EP · '+(balance<fee?'부족 '+num(fee-balance):'지급 후 '+num(balance-fee))+' EP</small>')+'</section>';
+ const header='<div><b>'+status+'</b><span>보유 '+num(balance)+' EP</span></div>';
+ if(q.unavailable)return '<section class="bid-box">'+header+'상대 구단 최소 인원 유지로 영입할 수 없습니다.'+(o?btn("cancel","제안 철회"):"")+'</section>';
+ const controls=o?(!o.final&&o.fee>o.amount?btn("counter",num(mid)+" EP 재협상",mid):"")+btn("sign","계약 확정",fee)+btn("cancel","철회"):[80,90,100].map(n=>{const price=Math.round(q.price*n/100);return btn(n,n+"%<br>"+num(price)+" EP",price)}).join("");
+ const own=byClub(c.clubId),pay=ClubFinance.payroll(c,{...own,players:[...own.players,p]});
+ const line=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
+ return '<section class="bid-box">'+header+
+ (o?'<div class="bid-limit">내 제안 '+num(o.amount)+' EP · '+dealDeadline(o.until-(c.market?.week||0))+'</div>':'')+
+ '<dl class="bid-costs">'+line(o?"계약 이적료":"희망 이적료",num(fee)+" EP")+
+ line(balance<fee?"부족 금액":o?"계약 후 잔액":"희망가 지급 후",num(Math.abs(balance-fee))+" EP")+
+ line("3시즌 계약 · 연봉",num(ClubDesk.terms(c,p).wage)+" EP")+
+ (pay.remaining?line("다음 리그 경기 구단 급여",num(pay.due)+" EP"):"")+'</dl>'+
+ '<small>이적료는 계약 확정 시에만 차감됩니다.</small><div class="bid-options">'+controls+'</div></section>';
 }
 function scoutSearch(c){
  const opts=seasonLeagues(c).filter(l=>l.teams.some(t=>t.players?.length>=18)).map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nameKo)+'</option>').join("");
@@ -1099,8 +1108,9 @@ function scouting(c){
  const l=seasonLeagues(c).find(x=>x.id===c.leagueId);
  if(!l)return "";
  const bids=Object.entries(c.bids||{}).sort((a,b)=>a[1].until-b[1].until).map(([id,o])=>{
-  const t=byClub(o.seller),p=t.players.find(q=>q.id===id);
-  return '<div class="deal-line"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(t.nameKo)+' · '+dealDeadline(o.until-(c.market?.week||0))+'</span><b>'+num(o.fee)+' EP</b><button class="button" data-scout="'+esc(t.id)+'" data-pid="'+esc(id)+'">협상 계속</button></div>';
+  const t=byClub(o.seller),p=t?.players.find(q=>q.id===id);
+  if(!p)return "";
+  return '<div class="deal-line"><strong>'+esc(p.nameKo)+'</strong><span>'+(o.final?"최종 제안":o.fee===o.amount?"수락":"역제안")+' · '+esc(t.nameKo)+' · '+dealDeadline(o.until-(c.market?.week||0))+'</span><b>'+num(o.fee)+' EP</b><button class="button" data-scout="'+esc(t.id)+'" data-pid="'+esc(id)+'">협상 계속</button></div>';
  }).join("");
  const history=(c.signings||[]).slice(-4).reverse().map(x=>'<div class="deal-line"><strong>'+esc(x.player.nameKo)+'</strong><span>'+esc(byClub(x.seller).nameKo)+' 영입 완료</span><b>−'+num(x.fee)+' EP</b></div>').join("");
  const budget=transferBudget(c);
@@ -1278,8 +1288,26 @@ function refreshContracts(panel,row){
  out.classList.toggle("over",rows.length>0&&!!q.reason);
  panel.querySelector('[data-bulk="renew"]').disabled=!!q.reason;
 }
+function filterContracts(panel){
+ const query=panel.querySelector("[data-contract-search]").value.trim().toLowerCase();
+ const due=panel.querySelector("[data-only-due]").checked;
+ let count=0;
+ for(const row of panel.querySelectorAll(".ops-contract")){
+  const input=row.querySelector("[data-renew-id]");
+  row.hidden=(due&&input?.dataset.due!=="true")||!row.dataset.lookup.includes(query);
+  if(row.hidden&&input)input.checked=false;
+  if(!row.hidden)count++;
+ }
+ panel.querySelector(".contract-count").textContent=count?count+"명":"검색 결과 없음";
+ for(const b of panel.querySelectorAll('[data-bulk="all"],[data-bulk="due"]')){
+  b.disabled=!panel.querySelector('.ops-contract:not([hidden]) [data-renew-id]'+(b.dataset.bulk==="due"?'[data-due="true"]':''));
+ }
+ panel.querySelector('[data-bulk="all"]').textContent=query||due?"검색 결과 선택":"전체 선택";
+ refreshContracts(panel);
+}
 el.addEventListener("input",e=>{
  const panel=e.target.closest?.(".desk-contract");
+ if(panel&&e.target.matches("[data-contract-search],[data-only-due]"))return filterContracts(panel);
  if(panel)refreshContracts(panel,e.target.closest(".desk-row"));
 });
 function contractPanel(c,t){
@@ -1291,8 +1319,8 @@ function contractPanel(c,t){
  return '<section class="desk-contract" data-balance="'+balance+'"><h2>선수 계약</h2><div class="contract-stats"><span>보유 EP<b>'+num(balance)+'</b></span><span>시즌 연봉 합계<b>'+num(total)+' EP</b></span><span>만료 예정<b>'+expiring.length+'명</b></span></div><p>계약금은 즉시, 연봉은 리그 경기마다 분할 차감됩니다. 계약금은 계약 기간에 따라 제안 연봉의 60~140%입니다.</p>'+
   (c.completedSeason&&!c.settledContracts?'<button class="button primary" data-settle-contracts="1">시즌 계약 정산</button>':'')+
   (free.length?'<h3>자유계약 선수</h3>'+free.map(p=>'<div class="desk-row"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+' · 연봉 '+num(ClubDesk.terms(c,p).demand)+' EP</span><button class="button secondary" data-free-agent="'+esc(p.id)+'" '+(balance<ClubDesk.fee(ClubDesk.terms(c,p).demand,2)?"disabled":"")+'>'+(balance<ClubDesk.fee(ClubDesk.terms(c,p).demand,2)?num(ClubDesk.fee(ClubDesk.terms(c,p).demand,2)-balance)+" EP 부족":"2시즌 계약 · 계약금 "+num(ClubDesk.fee(ClubDesk.terms(c,p).demand,2))+" EP")+'</button></div>').join(""):"")+
-  (c.settledContracts?'<p>이번 시즌 계약 정산이 끝났습니다. 새 시즌부터 재계약할 수 있습니다.</p>':' <div class="ops-bulk"><button type="button" data-bulk="all">전체 선택</button><button type="button" data-bulk="due">만료 예정 선택</button><button type="button" data-bulk="none">해제</button><select class="ops-years" aria-label="일괄 계약 기간">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?'selected':'')+'>'+n+'시즌</option>').join("")+'</select><button class="button primary" data-bulk="renew" disabled>선택 재계약</button><output class="bulk-quote" aria-live="polite">'+contractQuote([],3,balance)+'</output></div>')+
-  rows.map(([p,x])=>'<div class="ops-contract">'+(c.settledContracts||x.renewed?'<span></span>':'<input type="checkbox" aria-label="'+esc(p.nameKo)+' 선택" data-due="'+(x.years===1)+'" data-wage="'+x.wage+'" data-demand="'+x.demand+'" data-renew-id="'+esc(p.id)+'">')+'<details><summary><strong>'+squadPortrait(p)+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+x.years+'시즌</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(c.settledContracts?"정산 완료":x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+(c.settledContracts||x.renewed?"":'<div class="desk-row renew-row" data-wage="'+x.wage+'" data-demand="'+x.demand+'"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 (EP) <input type="number" min="1" value="'+x.demand+'"></label><output aria-live="polite" class="'+(balance<x.demand?"over":"")+'">'+contractQuote([{...x,offer:x.demand}],3,balance)+'</output><button class="button primary" data-renew="'+esc(p.id)+'" '+(balance<x.demand?"disabled":"")+'>재계약 제안</button></div>')+'</details></div>').join("")+'</section>';
+  (c.settledContracts?'<p>이번 시즌 계약 정산이 끝났습니다. 새 시즌부터 재계약할 수 있습니다.</p>':' <div class="contract-tools"><input type="search" data-contract-search aria-label="계약 선수 검색" placeholder="선수명 또는 포지션"><label><input type="checkbox" data-only-due>만료 예정만</label><span class="contract-count" role="status">'+rows.length+'명</span></div><div class="ops-bulk"><button type="button" data-bulk="all">전체 선택</button><button type="button" data-bulk="due">만료 예정 선택</button><button type="button" data-bulk="none">해제</button><select class="ops-years" aria-label="일괄 계약 기간">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?'selected':'')+'>'+n+'시즌</option>').join("")+'</select><button class="button primary" data-bulk="renew" disabled>선택 재계약</button><output class="bulk-quote" aria-live="polite">'+contractQuote([],3,balance)+'</output></div>')+
+  rows.map(([p,x])=>'<div class="ops-contract" data-lookup="'+esc([p.nameKo,p.name,p.position].filter(Boolean).join(" ").toLowerCase())+'">'+(c.settledContracts||x.renewed?'<span></span>':'<input type="checkbox" aria-label="'+esc(p.nameKo)+' 선택" data-due="'+(x.years===1)+'" data-wage="'+x.wage+'" data-demand="'+x.demand+'" data-renew-id="'+esc(p.id)+'">')+'<details><summary><strong>'+squadPortrait(p)+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+x.years+'시즌</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(c.settledContracts?"정산 완료":x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+(c.settledContracts||x.renewed?"":'<div class="desk-row renew-row" data-wage="'+x.wage+'" data-demand="'+x.demand+'"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 (EP) <input type="number" min="1" value="'+x.demand+'"></label><output aria-live="polite" class="'+(balance<x.demand?"over":"")+'">'+contractQuote([{...x,offer:x.demand}],3,balance)+'</output><button class="button primary" data-renew="'+esc(p.id)+'" '+(balance<x.demand?"disabled":"")+'>재계약 제안</button></div>')+'</details></div>').join("")+'</section>';
 }
 function pressPanel(c,t){
  const [h]=c.press||[];
@@ -3071,14 +3099,15 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
    const t=byClub(seller),p=t.players.find(x=>x.id===id);
    if(k==="sign"){
     const fee=c.bids[id].fee;
-    showPlayerTransaction({player:p,team:t,source:t,destination:byClub(c.clubId),receipt:()=>({team:byClub(c.clubId),player:byClub(c.clubId).players.find(q=>q.id===id)||p}),kicker:"TRANSFER IN",moneyLabel:"이적료 지급",title:"선수 영입 확정",successTitle:"선수 영입 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,facts:[["계약 기간","3시즌"],["시즌 연봉",num(ClubDesk.terms(c,p).wage)+" EP"]],copy:"이적료를 지급하고 선수를 예비 명단에 등록합니다.",successCopy:"새 선수가 선수단에 등록되었습니다.",action:"영입 확정"},()=>{
+    showPlayerTransaction({player:p,team:t,source:t,destination:byClub(c.clubId),receipt:()=>({team:byClub(c.clubId),player:byClub(c.clubId).players.find(q=>q.id===id)||p}),kicker:"TRANSFER IN",moneyLabel:"이적료 지급",title:"선수 영입 확정",successTitle:"선수 영입 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,facts:[["계약 기간","3시즌"],["시즌 연봉",num(ClubDesk.terms(c,p).wage)+" EP"]],copy:"이적료는 즉시 차감되고 연봉은 리그 경기마다 나눠 지급합니다. 선수는 예비 명단에 등록됩니다.",successCopy:"새 선수가 선수단에 등록되었습니다.",action:"영입 확정"},()=>{
      const next=window.FIFOSRoster.bid(c,l,seller,id,k,seasonLeagues(c));core.update(careerStorage(),c,next);state.career=next;state.tab="squad";state.squadGroup="all";state.squadFilter="all";state.squadSelected=id;state.squadNotice=p.nameKo+" 영입 완료 · "+num(fee)+" EP 지급";readSaves();return next;
     });return;
    }
    const next=window.FIFOSRoster.bid(c,l,seller,id,k,seasonLeagues(c));
    core.update(careerStorage(),c,next);state.career=next;
-   if(k==="cancel")return render();
+   const dialog=b.closest("dialog");
    b.closest(".bid-box").outerHTML=bidView(next,t,p);
+   dialog?.querySelector(".bid-box button:enabled")?.focus({preventScroll:true});
    const market=el.querySelector(".market .scout");
    if(market&&state.tab==="club"){
     const box=market.closest(".market");market.remove();
@@ -3129,7 +3158,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  if(b.dataset.club){selectDraftOrbit("club",b.dataset.club,true);return;}
  if(b.dataset.bulk){
   if(b.dataset.bulk==="renew")return renewGroup(b);
-  for(const x of b.closest(".desk-contract").querySelectorAll("[data-renew-id]"))x.checked=b.dataset.bulk==="all"||b.dataset.bulk==="due"&&x.dataset.due==="true";
+  for(const x of b.closest(".desk-contract").querySelectorAll("[data-renew-id]"))x.checked=!x.closest(".ops-contract").hidden&&(b.dataset.bulk==="all"||b.dataset.bulk==="due"&&x.dataset.due==="true");
   refreshContracts(b.closest(".desk-contract"));return;
  }
  if(b.dataset.renew||b.dataset.settleContracts||b.dataset.freeAgent){
