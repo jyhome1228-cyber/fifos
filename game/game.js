@@ -1957,9 +1957,12 @@ function handleCardTransfer(b){
  }catch(e){const target=dialog.querySelector("#card-transfer-error");if(target){target.hidden=false;target.textContent=e.message||"카드 이동에 실패했습니다."}}
  return true;
 }
-function resetPackUI(){clearTimeout(packTimer);packTimer=null;packUI={collectionMode:"owned",filter:"all",error:"",reveal:null};}
+function resetPackUI(){clearTimeout(packTimer);packTimer=null;packUI={fast:!!packUI.fast,collectionMode:"owned",filter:"all",error:"",reveal:null};}
 function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);if(packRequest)return packRequest;packLoadError="";packRequest=fetch(new URL("data/special-players.json?v=historical-legend1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues);window.FIFOSRoster?.setCatalog(packPlayers);}).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards","upgrade"].includes(state.tab))render()});return packRequest;}
 function packPanel(s){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpecialPacks();return '<section class="pack-workspace"><header class="pack-head"><div><h2>'+(state.tab==="cards"?"카드관리":"선수팩")+'</h2><p>'+(packLoadError?esc(packLoadError):"선수팩 데이터를 불러오는 중…")+'</p></div>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</header></section>';}try{return window.FIFOSPlayerPacks.view(s,packPlayers,base,{...packUI,rosterIds:byClub(s.clubId)?.players?.map(p=>p.id)||[],surface:state.tab==="cards"?"collection":"shop"});}catch(e){return '<section class="pack-workspace"><p role="alert" class="pack-error">'+esc(e.message)+'</p></section>'}}
+el.addEventListener("change",e=>{
+ if(e.target.matches?.("[data-pack-fast]")&&state.tab==="packs")packUI.fast=e.target.checked;
+});
 function finishPackReveal(){clearTimeout(packTimer);packTimer=null;if(!packUI.reveal)return;packUI.reveal={...packUI.reveal,phase:"revealed"};if(state.page==="dashboard"&&["packs","cards"].includes(state.tab))render();}
 function closePackReveal(){
  const reveal=packUI.reveal;
@@ -1981,7 +1984,9 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
  if(d.packSell){
   try{
    const c=state.career,result=api.sell(c,packPlayers,d.packSell),name=result.player.nameKo,ep=result.record.ep;
-   showPlayerTransaction({player:result.player,team:byClub(c.clubId),kicker:"CARD SALE",moneyLabel:"카드 판매 수익",title:"선수카드 판매",successTitle:"카드 판매 완료",amount:ep,balance:FIFOSEnhancement.ledger(result.next).balance,copy:"보관 중인 카드 1장만 판매합니다. 등록된 선수와 선발 명단은 유지됩니다.",successCopy:"보관함에서 카드 1장이 제거되고 EP가 지급되었습니다.",action:"카드 판매"},()=>{
+   const active=api.cardCopies(c).filter(x=>x.playerId===result.player.id&&x.state!=="sold");
+   const stored=active.filter(x=>x.state==="storage").length,registered=active.length-stored;
+   showPlayerTransaction({player:result.player,team:byClub(c.clubId),facts:[["보관함",stored+"장 → "+(stored-1)+"장"],["판매 후 총 보유",(active.length-1)+"장"]],kicker:"CARD SALE",moneyLabel:"카드 판매 수익",title:"선수카드 판매",successTitle:"카드 판매 완료",amount:ep,balance:FIFOSEnhancement.ledger(result.next).balance,copy:registered?"보관함 카드 1장만 판매합니다. 선수단에 등록한 선수는 유지됩니다.":active.length===1?"마지막 보유 카드입니다. 판매하면 보관함에서 사라집니다.":"가장 최근에 획득한 보관함 카드 1장을 판매합니다.",successCopy:"보관함에서 카드 1장이 제거되고 EP가 지급되었습니다.",action:"카드 판매"},()=>{
     const fresh=api.sell(c,packPlayers,d.packSell);core.update(careerStorage(),c,fresh.next);state.career=fresh.next;readSaves();
     packUI.error="";packUI.notice=name+" 카드 1장 판매 완료 · +"+num(ep)+" EP";packUI.reveal=null;state.tab="cards";return fresh.next;
    });
@@ -2003,7 +2008,9 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
   if(d.packRepeat){
    if(!r||r.detail||r.confirmRegister||r.phase!=="revealed"||r.cardId!==d.drawId||r.packId!==d.packRepeat||!api.freeCount(state.career,d.packRepeat))return true;
   }else if(r)return true;
-  try{const prev=state.career,result=api.open(prev,packPlayers,d.packRepeat||d.packOpen);core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();packUI.error="";packUI.collectionMode="owned";packUI.filter="all";packUI.reveal={playerId:result.player?.id,cardId:result.record?.cardId,boxTickets:result.boxTickets,packId:result.pack.id,phase:"opening"};render();const delay=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true"?0:api.revealMs(result.player,!!result.boxTickets);packTimer=setTimeout(finishPackReveal,delay);}catch(e){packUI.error=e.message||"선수팩 개봉에 실패했습니다.";render()}return true;}
+  try{const prev=state.career,result=api.open(prev,packPlayers,d.packRepeat||d.packOpen);core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();packUI.error="";packUI.collectionMode="owned";packUI.filter="all";packUI.reveal={playerId:result.player?.id,cardId:result.record?.cardId,boxTickets:result.boxTickets,packId:result.pack.id,phase:"opening"};
+   if(packUI.fast||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true")finishPackReveal();
+   else{render();packTimer=setTimeout(finishPackReveal,api.revealMs(result.player,!!result.boxTickets));}}catch(e){packUI.error=e.message||"선수팩 개봉에 실패했습니다.";render()}return true;}
  return false;
 }
 function dashboard(){

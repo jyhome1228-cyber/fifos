@@ -57,6 +57,18 @@ for(const id of ["starter","all-ep"]){
  const album=c=>P.view(c,players,base,{surface:"collection",collectionMode:"duplicates"});
  assert.match(album(second.next),/data-pack-player=/);
  assert.match(album({...second.next,recruits:[first.player]}),/등록 · 보관 1장/);
+ assert.match(html(second),/동일 카드 2장/);
+ assert.match(html(second),/선수단 0장 · 보관함 2장/);
+ assert.match(html(second),/data-pack-sell="card-2"/);
+ assert.equal((html(second).match(/data-pack-sell=/g)||[]).length,1);
+ const registered={...second.next,recruits:[first.player]};
+ assert.match(render(registered,{...second.record,phase:"revealed"}),/선수단 1장 · 보관함 1장/);
+ assert.throws(()=>P.sell(registered,players,first.record.cardId),/보관/);
+ const keep=P.sell(registered,players,second.record.cardId).next;
+ assert.deepEqual(P.cardCopies(keep).map(x=>x.state),["registered","sold"]);
+ assert.throws(()=>P.sell(keep,players,second.record.cardId),/보관/);
+ assert.doesNotMatch(render(keep,{...first.record,phase:"revealed",detail:true}),/data-pack-sell=/);
+ assert.match(P.view(keep,players,base,{surface:"shop",fast:true}),/data-pack-fast checked/);
  const sold=P.sell(second.next,players,first.record.cardId).next;
  assert.doesNotMatch(album(sold),/data-pack-player=/);
 }
