@@ -23,10 +23,28 @@
  function score(seed,f,rating){
   const rand=rng(seed+"|"+f.home+"|"+f.away+"|"+f.round),delta=(rating.get(f.home)-rating.get(f.away))*.057;
   const clamp=v=>Math.max(.25,Math.min(3.8,v));
-  return {...f,homeGoals:goals(clamp(1.48+delta),rand),awayGoals:goals(clamp(1.15-delta),rand)};
+  const result={...f,homeGoals:goals(clamp(1.48+delta),rand),awayGoals:goals(clamp(1.15-delta),rand)};
+  return backgroundTime(result,rand,1.48+delta,1.15-delta);
  }
  // Background leagues use a deterministic lightweight score simulation. The user's
  // division always uses its actual stored match-engine results, never regenerated.
+ function backgroundTime(f,rand,h=1.48,a=1.15){
+  if(!root.FIFOSAI)return f;
+  const addedTime={},events=[],incidents=[],reviews=[],subs=[];
+  for(let j=0;j<f.homeGoals+f.awayGoals;j++)events.push({type:"goal",minute:1+Math.floor(rand()*90)});
+  for(const end of [45,90]){
+   const minute=end-5;
+   for(let i=0;i<14;i++)if(rand()<.63)incidents.push({type:"foul",minute});
+   if(rand()<.22)incidents.push({type:"injury",minute});
+   if(rand()<.06)incidents.push({type:"red",minute});
+   if(rand()<.24)reviews.push({type:"var",minute});
+   for(let i=0;i<10;i++)if(rand()<(end===45?.03:.68))subs.push({type:"sub",minute});
+   const info=root.FIFOSAI.addedTimeFor(end,events,incidents,reviews,subs);
+   addedTime[end===45?"first":"second"]=info;info.goals=[];
+   for(let n=1;n<=info.minutes;n++)for(const side of ["home","away"])if(rand()<Math.max(.25,Math.min(3.8,side==="home"?h:a))/90){f[side+"Goals"]++;info.goals.push({side,minute:end,stoppageMinute:n});}
+  }
+  return {...f,addedTime};
+ }
  function fixtures(c,l,full=false){
   if(l.id===c.leagueId)return c.fixtures;
   const all=core.schedule(l.teams.map(t=>t.id)),max=Math.max(...all.map(f=>f.round)),ownMax=Math.max(...c.fixtures.map(f=>f.round));
@@ -48,7 +66,12 @@
  function table(c,l,full=false){return rank(l.teams.map(t=>t.id),fixtures(c,l,full),c.id+"|"+c.season+"|"+l.id);}
  // All extra fixtures have stable season-scoped IDs and use the same stored results
  // as the live match engine. AI-only games are reproducible on reload.
- function penalties(c,f){if(f.homeGoals!==f.awayGoals)return f;const rand=rng(c.id+"|"+c.season+"|PK|"+f.id+"|"+f.home+"|"+f.away);let h=0,a=0,kicks=[];const kick=()=>{const k=rand()<.76;kicks.push(k);return +k};for(let i=0;i<5;i++){h+=kick();if(h>a+5-i||a>h+4-i)break;a+=kick();if(Math.abs(h-a)>4-i)break;}while(h===a){h+=kick();a+=kick();}return {...f,kicks,shootout:h+"–"+a,penaltyWinner:h>a?f.home:f.away};}
+ function penalties(c,f){if(f.leg===1)return f;
+ if(f.leg===2){
+  const h=f.homeGoals+f.firstAway,a=f.awayGoals+f.firstHome;
+  f={...f,aggregate:[h,a]};
+  if(h!==a)return {...f,tieWinner:h>a?f.home:f.away};
+ }else if(f.homeGoals!==f.awayGoals)return f;const rand=rng(c.id+"|"+c.season+"|PK|"+f.id+"|"+f.home+"|"+f.away);let h=0,a=0,kicks=[];const kick=()=>{const k=rand()<.76;kicks.push(k);return +k};for(let i=0;i<5;i++){h+=kick();if(h>a+5-i||a>h+4-i)break;a+=kick();if(Math.abs(h-a)>4-i)break;}while(h===a){h+=kick();a+=kick();}return {...f,tieWinner:h>a?f.home:f.away,kicks,shootout:h+"–"+a,penaltyWinner:h>a?f.home:f.away};}
  const own=(c,f)=>[f.home,f.away].includes(c.clubId);
  const ratings=(c,teams)=>new Map(teams.map(t=>[t.id,c.worldStrengths?.[t.id]??strength(root.FIFOSRoster?.withTeam(c,t)||t)]));
  function resolve(c,f,rating,knockout,enabled){
@@ -58,10 +81,20 @@
   const result=score(c.id+"|"+c.season+"|"+f.id,f,rating);
   return knockout?penalties(c,result):result;
  }
+ function pair(c,f,rating,enabled,secondDue,all){
+  const first=resolve(c,{...f,leg:1,cup:f.cup+" 1차전",knockout:false},rating,false,enabled);
+  all.push(first);
+  if(!scored(first))return null;
+  const last=resolve(c,{...f,id:f.id+"-L2",round:f.round+10,leagueRound:secondDue,home:f.away,away:f.home,leg:2,cup:f.cup+" 2차전",firstHome:first.homeGoals,firstAway:first.awayGoals},rating,true,enabled&&(!secondDue||c.round>=secondDue));
+  all.push({...last,winner:last.tieWinner,penalties:!!last.penaltyWinner});
+  return last.tieWinner;
+ }
  function playoff(c,l,rows){
   const rules=comp.leagueRules(l.id),q=rules.playoff.map(p=>rows[p-1].id),rating=ratings(c,l.teams),matches=[];
   if(!q.length)return {matches,winner:null,due:null};
-  function play(a,b,n){const f=resolve(c,{id:"PO-"+l.id+"-"+n,home:a,away:b,round:200+n,cup:n===3?"결승":"준결승",competition:"PO",knockout:true},rating,true,true);const win=scored(f)?comp.advanceCup({round:1,fixtures:[f],byes:[]},f.id).champion:null;matches.push({...f,winner:win,penalties:!!f.penaltyWinner});return win;}
+  function play(a,b,n){
+   if(!Object.keys(c.extraMatches||{}).some(k=>k.startsWith("PO-")&&!c.extraMatches[k].leg))return pair(c,{id:"PO-"+l.id+"-"+n,home:a,away:b,round:200+n,cup:n===3?"결승":"준결승",competition:"PO",knockout:true},rating,true,null,matches);
+   const f=resolve(c,{id:"PO-"+l.id+"-"+n,home:a,away:b,round:200+n,cup:n===3?"결승":"준결승",competition:"PO",knockout:true},rating,true,true);const win=scored(f)?comp.advanceCup({round:1,fixtures:[f],byes:[]},f.id).champion:null;matches.push({...f,winner:win,penalties:!!f.penaltyWinner});return win;}
   const a=play(q[0],q[3],1),b=play(q[1],q[2],2),winner=a&&b?play(a,b,3):null;
   return {matches,winner,due:matches.find(f=>own(c,f)&&!scored(f))||null};
  }
@@ -73,18 +106,36 @@
   for(const [type,meta] of Object.entries(comp.EU)){
    const ids=prior.europe[type]||[];if(!ids.length)continue;
    const entries=ids.map(id=>({clubId:id,country:id.slice(0,3),place:prior.tables[id.slice(0,3)+"1"].find(r=>r.id===id).rank}));
-   const draw=comp.europeanDraw(type,entries,c.season),dates=stages[type],due=[],rounds=[];
+   const draw=comp.europeanDraw(type,entries,c.season),dates=ids.length===16?[4,8,12,14,18,22,26]:stages[type],due=[],rounds=[];
    const wrap=(f,label,idx,ko)=>({...f,id:type+"-"+(ko?"K"+idx+"-":"G-")+f.id,round:300+(type==="CONF"?20:0)+idx,cup:label,competition:type,knockout:ko,leagueRound:dates[idx]});
    for(const g of draw.groups)g.fixtures=g.fixtures.map(f=>resolve(c,wrap(f,"조별리그 "+f.round+"차전",f.round-1,false),rating,false,c.round>=dates[f.round-1]));
    const groupFixtures=draw.groups.flatMap(g=>g.fixtures);due.push(...groupFixtures.filter(f=>own(c,f)&&!scored(f)&&c.round>=f.leagueRound));
    let champion=null;
    if(groupFixtures.every(scored)){
     const ranked=draw.groups.map(g=>rank(g.teamIds,g.fixtures,c.season+"|"+type+"|"+g.id));
-    const qualify=ranked.flatMap(r=>r.slice(0,2));
-    if(type==="CEC")qualify.push(...ranked.map(r=>r[2]).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.w-a.w||fingerprint(c.season+"|"+a.id)-fingerprint(c.season+"|"+b.id)).slice(0,2));
+    const qualify=ranked.flatMap(r=>r.slice(0,ids.length===16?4:2));
+    if(ids.length!==16&&type==="CEC")qualify.push(...ranked.map(r=>r[2]).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.w-a.w||fingerprint(c.season+"|"+a.id)-fingerprint(c.season+"|"+b.id)).slice(0,2));
     let ko=comp.cupDraw(qualify.map(r=>r.id),c.season+"|"+type);
+    if(ids.length===16){
+      const fixtures=[];
+      for(let k=0;k<4;k++)for(let j=0;j<2;j++)fixtures.push({id:"R1-"+(fixtures.length+1),home:ranked[k][j].id,away:ranked[(k+1)%4][3-j].id});
+      ko={...ko,fixtures};
+    }
     for(let idx=3;idx<dates.length;idx++){
      const label=ko.fixtures.length===1?"결승":ko.fixtures.length*2+"강";
+     if(ids.length===16){
+      const legs=[];
+      for(const f of ko.fixtures)pair(c,wrap(f,label,idx,true),rating,c.round>=dates[idx],dates[idx]+2,legs);
+      for(const n of [1,2]){
+       const fixtures=legs.filter(f=>f.leg===n);
+       if(fixtures.length)rounds.push({label:label+" "+n+"차전",fixtures});
+      }
+      due.push(...legs.filter(f=>own(c,f)&&!scored(f)&&c.round>=f.leagueRound));
+      if(legs.length!==ko.fixtures.length*2||!legs.every(scored))break;
+      ko=comp.advanceCup({...ko,fixtures:legs.filter(f=>f.leg===2)},c.season+"|"+type);
+      if(ko.champion){champion=ko.champion;break;}
+      continue;
+     }
      const fixtures=ko.fixtures.map(f=>resolve(c,wrap(f,label,idx,true),rating,true,c.round>=dates[idx]));
      rounds.push({label,fixtures});due.push(...fixtures.filter(f=>own(c,f)&&!scored(f)&&c.round>=f.leagueRound));
      if(!fixtures.every(scored))break;
@@ -116,9 +167,9 @@
   for(const m of moves)next[m.to].push(m.id);
   const ownMove=moves.find(m=>m.id===c.clubId),newLeague=ownMove?.to||c.leagueId;
   const europe={CEC:[],CONF:[]};
-  for(const l of world.filter(l=>l.id.endsWith("1")))for(const [k,places] of [["CEC",[1,2,3]],["CONF",[4,5]]])for(const p of places)europe[k].push(tables[l.id][p-1].id);
+  for(const l of world.filter(l=>l.id.endsWith("1")))for(const [k,places] of [["CEC",[1,2,3,4]],["CONF",[5,6,7,8]]])for(const p of places)europe[k].push(tables[l.id][p-1].id);
   leagues({...c,worldMembership:next},base);
-  return {season:c.season,tables,moves,playoffs,europe,ownLeague:c.leagueId,newLeague,next,continental:europeArchive(c,base)};
+  return {leagueResults:Object.fromEntries(world.map(l=>[l.id,fixtures(c,l,true).map(f=>[f.round,f.home,f.away,f.homeGoals,f.awayGoals,(f.report?.addedTime||f.addedTime)?.first?.minutes,(f.report?.addedTime||f.addedTime)?.second?.minutes])])),transfers:["sales","signings","leagueDeals"].flatMap(k=>(c[k]||[]).slice(c.transferStart?.[k]||0).map(d=>({...d,seller:d.seller||(k==="sales"?c.clubId:null),buyer:d.buyer||(k==="signings"?c.clubId:null)}))).map(d=>({playerId:d.player?.id,seller:d.seller,buyer:d.buyer,amount:d.amount})),domestic:c.crownCup?.rounds?.map(r=>({...r,fixtures:r.fixtures.map(({report,kicks,...f})=>f)})),season:c.season,tables,moves,playoffs,europe,ownLeague:c.leagueId,newLeague,next,continental:europeArchive(c,base)};
  }
  function carry(c){
   const own=c.fixtures.filter(f=>scored(f)&&[f.home,f.away].includes(c.clubId)),
@@ -134,11 +185,11 @@
   let settled={...c,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);
   const {next,...history}=result;
-  const out={...settled,worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},latestRound:null,crownCup:null,extraMatches:{}};
+  const out={...settled,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},latestRound:null,crownCup:null,extraMatches:{}};
   // Keep contracts, EP, cards, training, registered squad and transfer history.
   out.worldStrengths=Object.fromEntries(base.flatMap(l=>l.teams.map(t=>[t.id,strength(root.FIFOSRoster?.withTeam(out,t)||t)])));
   if(root.FIFOSReferees)out.fixtures=out.fixtures.map(f=>root.FIFOSReferees.attach(out,f));
   return out;
  }
- root.FIFOSWorldSeason={membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
+ root.FIFOSWorldSeason={backgroundTime,penalties,membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
 })(globalThis);

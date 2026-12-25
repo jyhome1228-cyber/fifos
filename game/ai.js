@@ -50,8 +50,8 @@
   const L=root.FIFOSLineup,F=root.FIFOSFitness,M=root.FIFOSMatch,homeState=home.id===career.clubId?user(home,userPlan,tactic,detail):prepare(home,career),awayState=away.id===career.clubId?user(away,userPlan,tactic,detail):prepare(away,career),seed=career.id+"|"+career.season+"|"+fixture.round+"|"+fixture.home+"|"+fixture.away;
   const refereePolicy=root.FIFOSReferees?.policy(career,fixture)||null;
   let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[],addedTime={};
-  const spatial=!!root.FIFOSSpatial&&[home.id,away.id].includes(career.clubId);
-  const pending=actions.slice();const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
+  const spatial=!!root.FIFOSSpatial;
+  const pending=actions.filter(e=>!e.step);const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
   function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
   // Kickoff changes affect future only, while retaining the original chosen formation in report.
   while(minute<90){
@@ -79,7 +79,22 @@
     incidents=incidents.map(e=>e.minute===minute?normalize(e,0):e);
     let posSum=possessions[idx];info.possessionSamples=[possessions[idx]];info.metricSamples=[{home:{...spatialMetrics[idx].home},away:{...spatialMetrics[idx].away}}];
     for(let n=1;n<=info.minutes;n++){
-     const prior=new Set(incidents),extra=root.FIFOSSpatial.run(h,a,{seed:seed+"|added|"+minute+"|"+n,afterMinute:minute-1,endMinute:minute,
+     const prior=new Set(incidents),extra=root.FIFOSSpatial.run(L.apply(home,homeState.plan),L.apply(away,awayState.plan),{
+      commandAt(i){
+       const batch=actions.filter(e=>e.minute===minute&&e.step===(n-1)*root.FIFOSSpatial.STEPS+i);
+       if(!batch.length)return;
+       const side=homeState.ai?"away":"home",state=homeState.ai?awayState:homeState;
+       for(const e of batch){
+        if(e.change.type==="sub"&&minute===90){
+         const records=side==="home"?homeRecords:awayRecords;
+         const start=F.value(base,e.change.in);
+         records.push({id:e.change.in,start,end:start,minutes:1});
+        }
+        Object.assign(state,{plan:e.plan,tactic:e.tactic,detail:e.detail});changes.push({...e.change,side,ai:false});}
+       const team=L.apply(side==="home"?home:away,state.plan);
+       final={...final,[side+"XI"]:team.startingXI.map((id,j)=>({id,position:L.slots(team.formation)[j].position,role:team.players.find(p=>p.id===id)?.tacticalRole||"normal"})),[side+"Tactic"]:state.tactic,[side+"Details"]:state.detail};
+       return {team,side,base,tactic:state.tactic,detail:state.detail};
+      },seed:seed+"|added|"+minute+"|"+n,afterMinute:minute-1,endMinute:minute,
       homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,
       incidents,previous:spatialState,captureFrames,refereePolicy,addedMinute:n});
      spatialState=extra.world;

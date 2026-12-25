@@ -84,3 +84,17 @@ assert.equal(half.phase,"halftime");assert.equal(half.played,47);
 const ft=clockContext.backgroundPosition(bg,bg.end-bg.position);
 assert.equal(ft.phase,"fulltime");assert.equal(ft.played,96);
 console.log(JSON.stringify({matches:samples,halvesDifferent:different,extraShots:extraEvents,extraGoals},null,2));
+for(const minute of [45,90]){
+ const s=Live.create({...career,leagueId:"ENG1",round:1,fixtures:[fixture]},{id:"ENG1",teams:[h,a],ready:true},"balanced");
+ Object.assign(s,{minute,paused:true,spatialProgress:.65});
+ const old=s.frames[minute-1],prefix=old.slice(0,Math.floor((old.length-1)*.65));
+ Live.setTactics(s,"attacking",{});
+ const idx=s.plan.ids.findIndex((id,j)=>s.plan.bench.some(k=>L.fit(h.players.find(p=>p.id===k),L.slots(s.plan.formation)[j].position)));
+ const incoming=s.plan.bench.find(k=>L.fit(h.players.find(p=>p.id===k),L.slots(s.plan.formation)[idx].position));
+ Live.substitute(s,idx,incoming);
+ assert.deepEqual(s.frames[minute-1].slice(0,prefix.length),prefix);
+ assert(s.frames[minute-1].at(-1).players.some(p=>p.id===incoming));
+ assert(s.changes.every(e=>e.stoppageMinute));
+ console.log("live commands ok",minute);
+}
+assert(A.run(h,a,{...career,clubId:"other"},fixture,null,"balanced",{}).result.report.addedTime.second.minutes);

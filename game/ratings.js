@@ -12,7 +12,11 @@
    const other=side==="home"?"away":"home",initial=report[side+"XI"]||[],entry=new Map(initial.map(p=>[p.id,{minute:0,position:p.position}]));
    for(const c of report.changes||[])if(c.side===side&&c.type==="sub")entry.set(c.in,{minute:c.minute,position:c.position});
    const records=report.fitness?.[side]||[],t=report.timeline||[];
-   for(const record of records){const e=entry.get(record.id);if(!e||record.minutes<=0)continue;const id=record.id,minutes=record.minutes,position=e.position,start=e.minute,end=start+minutes,active=x=>x.minute>start&&x.minute<=end;
+   for(const record of records){const e=entry.get(record.id);if(!e||record.minutes<=0)continue;const id=record.id,minutes=record.minutes,position=e.position,start=e.minute,end=start+minutes,active=x=>{
+      const sub=(report.changes||[]).find(c=>c.type==="sub"&&c.stoppageMinute&&c.minute===x.minute&&(c.in===id||c.out===id));
+      if(sub)return sub.in===id?(x.at??0)>sub.at:(x.at??0)<=sub.at;
+      return x.minute>start&&x.minute<=end;
+    };
     const own=t.filter(x=>x.side===side&&active(x)),opp=t.filter(x=>x.side===other&&active(x)),shots=own.filter(x=>x.playerId===id),goals=shots.filter(x=>x.type==="goal").length,assists=own.filter(x=>x.type==="goal"&&x.assistId===id).length,onTarget=shots.filter(x=>x.type!=="miss").length,saves=opp.filter(x=>x.keeperId===id&&x.type!=="goal"&&x.type!=="miss").length,conceded=opp.filter(x=>x.type==="goal").length,scored=own.filter(x=>x.type==="goal").length,
     cards=(report.incidents||[]).filter(x=>x.playerId===id&&x.side===side),yellow=cards.filter(x=>x.type==="yellow").length,red=cards.some(x=>x.type==="red")?1:0,g=group(position),cleanSheet=minutes>=60&&conceded===0?1:0,weight=Math.min(1,minutes/60);
     const vals=(report.possessions||[]).slice(start,end),pos=vals.length?vals.reduce((x,y)=>x+(side==="home"?y:100-y),0)/vals.length:report[side].possession;

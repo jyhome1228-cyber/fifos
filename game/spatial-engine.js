@@ -362,7 +362,18 @@
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
    w.dispersion=dispersion;w.metrics=metrics();w.sampleStep=0;
    if(captureFrames)samples.push(capture(w,minute));let homeTicks=0;
-   for(let i=1;i<=STEPS;i++){step(w,minute,i,rng,events,incidents,decisions,refereePolicy);w.sampleStep=i;if(w.ball.side==="home")homeTicks++;if(captureFrames&&(i%STRIDE===0||i===STEPS))samples.push(capture(w,minute));}
+   for(let i=1;i<=STEPS;i++){
+    const cmd=opts.commandAt?.(i);
+    if(cmd){
+     const fresh=roles(cmd.team,cmd.side,minute,players,cmd.base,cmd.tactic,cmd.detail);
+     for(const p of fresh){
+      const old=players.find(x=>x.side===p.side&&x.index===p.index);
+      if(old.id===p.id){old.tactic=p.tactic;old.detail=p.detail;old.drain=p.drain;continue;}
+      if(w.ball.owner===old.id)w.ball.owner=p.id;
+      Object.assign(old,p);
+     }
+    }
+    step(w,minute,i,rng,events,incidents,decisions,refereePolicy);w.sampleStep=i;if(w.ball.side==="home")homeTicks++;if(captureFrames&&(i%STRIDE===0||i===STEPS))samples.push(capture(w,minute));}
    possessions.push(Math.round(homeTicks/STEPS*100));teamMetrics.push(w.metrics);timeline.push(...events);if(captureFrames)frames.push(samples);
   }
   return {timeline,possessions,teamMetrics,frames,world:w,incidents:incidents.sort((a,b)=>a.minute-b.minute||(a.at??0)-(b.at??0)),decisions};
