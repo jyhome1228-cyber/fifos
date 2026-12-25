@@ -11,7 +11,16 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return signedIn() && request.auth.token.admin == true;
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin'
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.status == 'active';
+    }
+
+    // Admin records are provisioned in the Firebase console, never by a web client.
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, write: if false;
     }
 
     match /users/{uid} {
@@ -30,6 +39,11 @@ service cloud.firestore {
         allow read: if isOwner(uid) || isAdmin();
         allow write: if isOwner(uid);
       }
+    }
+
+    // Admin-only aggregate read across career collections.
+    match /{path=**}/careers/{careerId} {
+      allow read: if isAdmin();
     }
 
     // No public access and no client-side writes to global operational collections.
