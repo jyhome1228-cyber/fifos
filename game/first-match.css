@@ -1,0 +1,33 @@
+#game-app .first-match {
+  background:#fff;color:#132e49;min-width:0;border:1px solid #cbd8e4;
+  border-left:3px solid #163654;padding:10px 18px 16px;letter-spacing:-.03em;
+  text-align:left;word-break:keep-all;overflow-wrap:anywhere;grid-column:1/-1;
+}
+#game-app .first-match .fm-heading,#game-app .first-match .fm-body {
+  display:flex;align-items:center;gap:12px;justify-content:space-between;
+}
+#game-app .first-match .fm-heading {font-size:13px;gap:9px;color:#294e71}
+#game-app .first-match .fm-heading>i {width:70px;height:4px;background:#e1e9f1}
+#game-app .first-match .fm-heading>i i {display:block;height:100%;background:#24557f}
+#game-app .first-match button,#game-settings nav .first-match-replay {
+  font:inherit;letter-spacing:inherit;color:#142d47;background:#fff;
+  min-height:44px;border:0;border-radius:0;cursor:pointer;
+}
+#game-app .first-match .fm-skip {margin-left:auto;padding:0 4px;color:#526578;font-weight:600}
+#game-app .first-match h2 {margin:0;font-size:17px;line-height:1.35;color:#112c47}
+#game-app .first-match p {margin:5px 0 0;color:#405872;font-size:14px;line-height:1.55;font-weight:500}
+#game-app .first-match .fm-next {flex:none;font-size:14px;font-weight:750;color:white;background:#132e49;padding:0 22px}
+#game-app .first-match .fm-next:hover {background:#244d72}
+#game-settings nav .first-match-replay:not([hidden]) {
+  display:flex;width:100%;align-items:center;justify-content:space-between;
+  padding:14px var(--gutter);font-size:15px;font-weight:650;border-bottom:1px solid #dae2ea;
+}
+#game-settings nav .first-match-replay:hover {background:#f2f6fa}
+@media(max-width:760px){
+  #game-app .first-match {padding:0 12px 12px}
+  #game-app .first-match .fm-body {display:grid;justify-content:stretch;gap:10px}
+  #game-app .first-match h2 {font-size:15px}
+  #game-app .first-match p {font-size:13px}
+  #game-app .first-match .fm-heading {font-size:12px}
+  #game-app .first-match .fm-heading>i {width:46px}
+}
