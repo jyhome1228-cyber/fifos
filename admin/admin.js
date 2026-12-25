@@ -214,8 +214,23 @@ function renderView(view, uid = "") {
     openList(view, uid);
     return;
   }
+  if (view === "data") {
+    const version = viewVersion;
+    const uid = verifiedUid;
+    const current = () => version === viewVersion && verifiedUid === uid && auth.currentUser?.uid === uid;
+    $("module-view").innerHTML = '<div class="welcome-row"><div><h2>게임 데이터</h2><p>리그·구단·선수·선수팩 원본 조회</p></div></div><div id="game-data-root"><section class="panel" role="status">데이터 모듈 불러오는 중…</section></div>';
+    const container = $("game-data-root");
+    import("./game-data.js?v=20261225-1").then(module => {
+      if (current()) module.mountGameData(container, current);
+    }).catch(error => {
+      if (!current()) return;
+      container.innerHTML = '<section class="panel"><p role="alert">데이터 모듈을 불러오지 못했습니다.</p><button type="button" class="table-button">다시 시도</button></section>';
+      container.querySelector("button").addEventListener("click", () => renderView("data"));
+      console.warn("Game data module unavailable:", error);
+    });
+    return;
+  }
   const descriptions = {
-    data: "5개국 12개 리그의 구단·선수·선수팩 기준 데이터를 확인합니다. 원본 게임 데이터는 운영 도구에서 안전하게 관리합니다.",
     operations: "경기 보상, 선수팩 확률, 강화 확률, 이벤트 및 점검 공지를 관리합니다. 확률 변경은 서버 측 검증과 변경 이력을 함께 적용합니다.",
     logs: "관리자 권한 변경, 회원 조치, 커리어 삭제·복구, 재화 지급 등 주요 운영 이력을 기록합니다."
   };
