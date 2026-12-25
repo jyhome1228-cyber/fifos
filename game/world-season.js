@@ -46,18 +46,65 @@
   return rows.map((r,i)=>({...r,rank:i+1}));
  }
  function table(c,l,full=false){return rank(l.teams.map(t=>t.id),fixtures(c,l,full),c.id+"|"+c.season+"|"+l.id);}
- function playoff(c,l,rows){
-  const rules=comp.leagueRules(l.id),q=rules.playoff.map(p=>rows[p-1].id),rating=new Map(l.teams.map(t=>[t.id,strength(root.FIFOSRoster?.withTeam(c,t)||t)])),matches=[];
-  function play(a,b,round){const f=score(c.id+"|"+c.season+"|PO|"+l.id,{home:a,away:b,round},rating);const win=f.homeGoals>f.awayGoals?a:f.homeGoals<f.awayGoals?b:rng(c.id+"|"+c.season+"|PO|pen|"+l.id+"|"+a+"|"+b)()<.5?a:b;matches.push({...f,winner:win,penalties:f.homeGoals===f.awayGoals});return win;}
-  if(!q.length)return {matches,winner:null};
-  const a=play(q[0],q[3],1),b=play(q[1],q[2],2);return {matches,winner:play(a,b,3)};
+ // All extra fixtures have stable season-scoped IDs and use the same stored results
+ // as the live match engine. AI-only games are reproducible on reload.
+ function penalties(c,f){if(f.homeGoals!==f.awayGoals)return f;const rand=rng(c.id+"|"+c.season+"|PK|"+f.id+"|"+f.home+"|"+f.away);let h=0,a=0,kicks=[];const kick=()=>{const k=rand()<.76;kicks.push(k);return +k};for(let i=0;i<5;i++){h+=kick();if(h>a+5-i||a>h+4-i)break;a+=kick();if(Math.abs(h-a)>4-i)break;}while(h===a){h+=kick();a+=kick();}return {...f,kicks,shootout:h+"–"+a,penaltyWinner:h>a?f.home:f.away};}
+ const own=(c,f)=>[f.home,f.away].includes(c.clubId);
+ const ratings=(c,teams)=>new Map(teams.map(t=>[t.id,c.worldStrengths?.[t.id]??strength(root.FIFOSRoster?.withTeam(c,t)||t)]));
+ function resolve(c,f,rating,knockout,enabled){
+  const saved=c.extraMatches?.[f.id];
+  if(saved){if(!own(c,f)||!scored(saved)||saved.home!==f.home||saved.away!==f.away)throw Error("대회 경기 저장 오류");return {...f,...saved};}
+  if(!enabled||own(c,f))return f;
+  const result=score(c.id+"|"+c.season+"|"+f.id,f,rating);
+  return knockout?penalties(c,result):result;
  }
+ function playoff(c,l,rows){
+  const rules=comp.leagueRules(l.id),q=rules.playoff.map(p=>rows[p-1].id),rating=ratings(c,l.teams),matches=[];
+  if(!q.length)return {matches,winner:null,due:null};
+  function play(a,b,n){const f=resolve(c,{id:"PO-"+l.id+"-"+n,home:a,away:b,round:200+n,cup:n===3?"결승":"준결승",competition:"PO",knockout:true},rating,true,true);const win=scored(f)?comp.advanceCup({round:1,fixtures:[f],byes:[]},f.id).champion:null;matches.push({...f,winner:win,penalties:!!f.penaltyWinner});return win;}
+  const a=play(q[0],q[3],1),b=play(q[1],q[2],2),winner=a&&b?play(a,b,3):null;
+  return {matches,winner,due:matches.find(f=>own(c,f)&&!scored(f))||null};
+ }
+ function promotion(c,base){if(!c.completedSeason||!c.fixtures.every(scored))return null;const l=leagues(c,base).find(l=>l.id===c.leagueId);return playoff(c,l,table(c,l,true));}
+ const stages={CEC:[4,8,12,17,22,27],CONF:[4,8,12,22,27]};
+ function europe(c,base){
+  const prior=(c.seasonHistory||[]).at(-1),out={},rating=ratings(c,base.flatMap(l=>l.teams));
+  if(!prior?.europe)return out;
+  for(const [type,meta] of Object.entries(comp.EU)){
+   const ids=prior.europe[type]||[];if(!ids.length)continue;
+   const entries=ids.map(id=>({clubId:id,country:id.slice(0,3),place:prior.tables[id.slice(0,3)+"1"].find(r=>r.id===id).rank}));
+   const draw=comp.europeanDraw(type,entries,c.season),dates=stages[type],due=[],rounds=[];
+   const wrap=(f,label,idx,ko)=>({...f,id:type+"-"+(ko?"K"+idx+"-":"G-")+f.id,round:300+(type==="CONF"?20:0)+idx,cup:label,competition:type,knockout:ko,leagueRound:dates[idx]});
+   for(const g of draw.groups)g.fixtures=g.fixtures.map(f=>resolve(c,wrap(f,"조별리그 "+f.round+"차전",f.round-1,false),rating,false,c.round>=dates[f.round-1]));
+   const groupFixtures=draw.groups.flatMap(g=>g.fixtures);due.push(...groupFixtures.filter(f=>own(c,f)&&!scored(f)&&c.round>=f.leagueRound));
+   let champion=null;
+   if(groupFixtures.every(scored)){
+    const ranked=draw.groups.map(g=>rank(g.teamIds,g.fixtures,c.season+"|"+type+"|"+g.id));
+    const qualify=ranked.flatMap(r=>r.slice(0,2));
+    if(type==="CEC")qualify.push(...ranked.map(r=>r[2]).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.w-a.w||fingerprint(c.season+"|"+a.id)-fingerprint(c.season+"|"+b.id)).slice(0,2));
+    let ko=comp.cupDraw(qualify.map(r=>r.id),c.season+"|"+type);
+    for(let idx=3;idx<dates.length;idx++){
+     const label=ko.fixtures.length===1?"결승":ko.fixtures.length*2+"강";
+     const fixtures=ko.fixtures.map(f=>resolve(c,wrap(f,label,idx,true),rating,true,c.round>=dates[idx]));
+     rounds.push({label,fixtures});due.push(...fixtures.filter(f=>own(c,f)&&!scored(f)&&c.round>=f.leagueRound));
+     if(!fixtures.every(scored))break;
+     ko=comp.advanceCup({...ko,fixtures},c.season+"|"+type);if(ko.champion){champion=ko.champion;break;}
+    }
+   }
+   out[type]={...draw,rounds,champion,due,qualified:ids.includes(c.clubId)};
+  }
+  return out;
+ }
+ function extraDue(c,base){return Object.values(europe(c,base)).flatMap(t=>t.due).sort((a,b)=>a.leagueRound-b.leagueRound)[0]||promotion(c,base)?.due||null;}
+ function storeExtra(c,base,f){const pending=extraDue(c,base);if(!pending||pending.id!==f.id||pending.home!==f.home||pending.away!==f.away||!scored(f))throw Error("진행할 대회 경기와 결과가 일치하지 않습니다.");const final=pending.knockout?penalties(c,{...pending,...f}):{...pending,...f};return {...c,extraMatches:{...c.extraMatches,[f.id]:final}};}
+ function europeArchive(c,base){const clean=({report,kicks,...f})=>f;return Object.fromEntries(Object.entries(europe(c,base)).map(([k,t])=>[k,{...t,due:[],groups:t.groups.map(g=>({...g,fixtures:g.fixtures.map(clean)})),rounds:t.rounds.map(r=>({...r,fixtures:r.fixtures.map(clean)}))}]));}
  function complete(c,base){
   if(!c.completedSeason||!c.fixtures.every(scored))throw Error("정규 리그를 모두 마쳐야 합니다.");
+  if(extraDue(c,base))throw Error("남은 승격 플레이오프 또는 유럽 대항전 경기를 먼저 완료하세요.");
   const world=leagues(c,base),by=new Map(world.map(l=>[l.id,l])),tables={},moves=[],playoffs={};
   for(const l of world){const fs=fixtures(c,l,true);comp.rankingComplete(l.teams.map(t=>t.id),fs);tables[l.id]=rank(l.teams.map(t=>t.id),fs,c.id+"|"+c.season+"|"+l.id);}
   for(const upper of world){const lower=by.get(upper.id.slice(0,3)+(Number(upper.id.slice(3))+1));if(!lower)continue;
-   const ru=comp.leagueRules(upper.id),rl=comp.leagueRules(lower.id),po=playoff(c,lower,tables[lower.id]);playoffs[lower.id]=po.matches;
+   const ru=comp.leagueRules(upper.id),rl=comp.leagueRules(lower.id),po=playoff(c,lower,tables[lower.id]);playoffs[lower.id]=po.matches.map(({report,kicks,...f})=>f);
    const up=tables[lower.id].slice(0,rl.automatic).map(r=>r.id).concat(po.winner?[po.winner]:[]),down=tables[upper.id].slice(-ru.relegation).map(r=>r.id);
    if(up.length!==down.length||!up.length)throw Error("승강 규정 불일치: "+upper.id);
    for(const id of up)moves.push({id,from:lower.id,to:upper.id});
@@ -71,7 +118,7 @@
   const europe={CEC:[],CONF:[]};
   for(const l of world.filter(l=>l.id.endsWith("1")))for(const [k,places] of [["CEC",[1,2,3]],["CONF",[4,5]]])for(const p of places)europe[k].push(tables[l.id][p-1].id);
   leagues({...c,worldMembership:next},base);
-  return {season:c.season,tables,moves,playoffs,europe,ownLeague:c.leagueId,newLeague,next};
+  return {season:c.season,tables,moves,playoffs,europe,ownLeague:c.leagueId,newLeague,next,continental:europeArchive(c,base)};
  }
  function carry(c){
   const own=c.fixtures.filter(f=>scored(f)&&[f.home,f.away].includes(c.clubId)),
@@ -87,11 +134,11 @@
   let settled={...c,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);
   const {next,...history}=result;
-  const out={...settled,worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},latestRound:null,crownCup:null};
+  const out={...settled,worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},latestRound:null,crownCup:null,extraMatches:{}};
   // Keep contracts, EP, cards, training, registered squad and transfer history.
   out.worldStrengths=Object.fromEntries(base.flatMap(l=>l.teams.map(t=>[t.id,strength(root.FIFOSRoster?.withTeam(out,t)||t)])));
   if(root.FIFOSReferees)out.fixtures=out.fixtures.map(f=>root.FIFOSReferees.attach(out,f));
   return out;
  }
- root.FIFOSWorldSeason={membership,leagues,fixtures,table,complete,advance,yearAfter};
+ root.FIFOSWorldSeason={membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
 })(globalThis);

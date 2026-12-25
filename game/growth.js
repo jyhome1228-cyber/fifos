@@ -20,6 +20,7 @@
   };
   for(const f of c.fixtures||[])add(f,"league");
   if(c.crownCup?.season===c.season)for(const r of c.crownCup.rounds||[])for(const f of r.fixtures||[])add(f,"cup:"+r.round);
+  for(const f of Object.values(c.extraMatches||{}))add(f,"extra");
   return counts;
  }
  function progress(id,n){

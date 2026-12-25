@@ -8,6 +8,7 @@ assert.equal(base.length,10);assert(base.every(l=>l.ready));
 const all=base.flatMap(l=>l.teams.map(t=>t.id)),counts=Object.fromEntries(base.map(l=>[l.id,l.teams.length]));
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v)};};
 function checkMembership(c){const world=W.leagues(c,base);assert.deepEqual(world.flatMap(l=>l.teams.map(t=>t.id)).sort(),all.slice().sort());for(const l of world)assert.equal(l.teams.length,counts[l.id]);assert(world.find(l=>l.id===c.leagueId).teams.some(t=>t.id===c.clubId));}
+function resolveExtra(c){let f;while((f=W.extraDue(c,base)))c=W.storeExtra(c,base,{...f,homeGoals:1,awayGoals:0});return c;}
 function finish(c,win=true){
  const own=c.clubId;
  // Controlled full table guarantees a particular club's promotion/relegation; other results are deterministic.
@@ -19,7 +20,7 @@ for(const l of base){
  const old=W.leagues(c,base).find(q=>q.id!==l.id),mid=W.fixtures({...c,round:5},old),late=W.fixtures({...c,round:9},old);
  for(let i=0;i<mid.length;i++)if(M.played(mid[i]))assert.deepEqual(mid[i],late[i]);
  for(let s=0;s<4;s++){
-  const prior=c,cnext=finish(c,s%2===0);C.update(mem,prior,cnext);c=cnext;
+  const prior=c,cnext=resolveExtra(finish(c,s%2===0));C.update(mem,prior,cnext);c=cnext;
   const summary=W.complete(c,base);assert.equal(summary.moves.length,38);assert.equal(new Set(summary.moves.map(m=>m.id)).size,38);
   assert.equal(summary.europe.CEC.length,12);assert.equal(summary.europe.CONF.length,8);
   for(const q of base){assert.equal(summary.tables[q.id].length,counts[q.id]);assert(summary.tables[q.id].every(r=>r.p===2*(counts[q.id]-1)));}
@@ -43,6 +44,7 @@ if(process.env.FIFOS_FULL_SEASON_QA==="1"){
    c=next;rounds++;leagueGames+=l.teams.length/2;
    if(rounds%10===0)console.log("full match engine",c.season,"round",c.round-1);
   }
+  c=resolveExtra(c);
   const pre=E.ledger(c).balance,tickets=P.earned(c).total,apps=G.appearances(c),mgr=P.managerProgress(c,undefined,true),summary=W.complete(c,base),next=W.advance(c,base);
   assert.equal(E.ledger(next).balance,pre);assert.equal(P.earned(next).total,tickets);assert.equal(P.managerProgress(next,undefined,true).xp,mgr.xp);assert.deepEqual(G.appearances(next),apps);checkMembership(next);
   // Serializing each season mirrors the game's persistent save format.
