@@ -367,3 +367,38 @@ dialog.match-preparing::backdrop{background:rgba(6,18,33,.68)}
 .match-preparing div:after{content:"";display:block;width:40%;height:100%;background:#a7d9ff;animation:prepare-slide 1s ease-in-out infinite alternate}
 @keyframes prepare-slide{to{transform:translateX(150%)}}
 @media(prefers-reduced-motion:reduce){.match-preparing div:after{animation:none;width:100%}}
+
+#game-app .pm-scout{background:#fff;border:1px solid #ccd7e2;border-top:3px solid #193854;min-width:0}
+#game-app .pm-scout-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px 20px}
+#game-app .pm-scout-row>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 14px}
+#game-app .pm-scout-row>div:last-child{direction:rtl;text-align:right}
+#game-app .pm-scout-row>div>*{direction:ltr}
+#game-app .pm-scout-row small,#game-app .pm-scout-row>span{font-size:12px;color:#466079;line-height:1.35}
+#game-app .pm-scout-row>span{text-align:center;font-weight:700;padding:0 16px}
+#game-app .pm-scout-row strong{font-size:15px;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .pm-scout-row b{grid-column:2;grid-row:1/3;font-size:23px;color:#153753;font-variant-numeric:tabular-nums}
+#game-app .pm-key,#game-app .pm-resume{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;font-size:13px;color:#153753;background:#eaf1f8}
+#game-app .pm-key strong{word-break:keep-all;overflow-wrap:anywhere}
+#game-app .pm-key span,#game-app .pm-key b{white-space:nowrap}
+#game-app .pm-resume{justify-content:space-between;font-weight:700;flex-wrap:wrap}
+#game-app .pm-resume .button{min-height:44px}
+#game-app .pm-actions{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+#game-app .pm-actions .button{min-height:44px}
+@media(max-width:650px){
+ #game-app .pm-scout-row{gap:6px;padding:10px}
+ #game-app .pm-scout-row>div{display:flex;flex-direction:column;align-items:flex-start}
+ #game-app .pm-scout-row>div:last-child{direction:ltr;align-items:flex-end}
+ #game-app .pm-scout-row small,#game-app .pm-scout-row>span{font-size:11px;padding:0}
+ #game-app .pm-scout-row strong{display:none}
+ #game-app .pm-scout-row b{font-size:21px}
+ #game-app .pm-key{font-size:12px;padding:9px;gap:8px;justify-content:space-between}
+ #game-app .pm-actions[data-step="1"] .match-view-picker{display:none}
+ #game-app .pm-actions[data-step="1"]>div:first-child{flex-wrap:nowrap}
+ #game-app .pm-actions[data-step="1"]>.button.primary{flex:1;min-width:0}
+ #game-app .pm-actions[data-step="2"] .match-view-picker span{display:none}
+ #game-app .pm-lineup-pitch{gap:4px;padding-block:6px}
+ #game-app .pm-player-slot{width:min(17%,clamp(44px,calc((100dvh - 407px)/var(--pm-row-scale,7.28)),74px))}
+ #game-app .pm-lineup-switch button{min-height:44px}
+ #game-app .pm-resume{padding:8px;gap:6px;font-size:12px}
+ #game-app .pm-resume .button{padding:8px;font-size:12px}
+}
