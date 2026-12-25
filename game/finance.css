@@ -7,7 +7,7 @@
 .fin-summary{color:white;background:linear-gradient(115deg,#0d233b,#22496c);padding:22px}
 .fin-summary b{font-size:22px;display:block;margin-top:7px}
 .fin-summary span{font-size:14px;color:#ddeeff}
-.fin-summary div:first-child b{color:#ffda88}
+.fin-summary div:first-child b{color:#cbfb45}
 .fin :is(article,section,details){min-width:0;background:white;padding:18px;border:1px solid #d6e0ea}
 .fin :is(article,section)>div,.fin h3,.fin summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
 .fin :is(article,section)>div{border-bottom:1px solid #e6edf4;padding:8px 0}
@@ -22,3 +22,13 @@
 #game-app .match-prize .fin-line{flex-basis:100%;color:#fff;margin:0;font-size:13px}
 @media(max-width:1150px){.fin-options,.fin-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.fin-grid,.fin-options{grid-template-columns:1fr}.fin-summary{padding:14px}.fin-summary b{font-size:17px}.fin-summary span{font-size:12px}}
+
+#game-app .fin section>div+h2{margin-top:22px}
+.fin section>button{margin-top:12px}
+.fin :is(section,article) b,.fin summary b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fin .fin-history section{border:0;padding:10px 0 0}
+.fin .fin-history summary{font-weight:700}
+.fin .fin-history summary:after{content:"+"}
+.fin .fin-history[open] summary:after{content:"−"}
+.fin-grid{align-items:start}
+@media(max-width:420px){.fin :is(article,section,details){padding:12px}.fin :is(article,section)>div,.fin summary{font-size:13px;flex-wrap:wrap}.fin-summary b{font-size:16px}}

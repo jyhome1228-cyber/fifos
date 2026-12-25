@@ -43,11 +43,11 @@
  function charge(c,id,years,wage){
   const cost=fee(wage,years);
   if(!Number.isSafeInteger(cost)||cost<1||cost>root.FIFOSEnhancement.ledger(c).balance)throw Error("보유 EP가 부족합니다. 계약금 "+cost+" EP가 필요합니다.");
-  return {...c,contractPayments:[...(c.contractPayments||[]),{id,years,cost}]};
+  return {...c,contractPayments:[...(c.contractPayments||[]),{id,years,cost,season:c.season}]};
  }
  function renew(c,team,id,years,offer){
   const p=team.players.find(p=>p.id===id),t=p&&terms(c,p);
-  if(!t||t.renewed||![1,2,3,4,5].includes(years)||!Number.isSafeInteger(offer)||offer<=0)throw Error("계약 조건을 확인하세요.");
+  if((c.settledContracts&&!c.contracts?.[id]?.expired)||!t||t.renewed||![1,2,3,4,5].includes(years)||!Number.isSafeInteger(offer)||offer<=0)throw Error("계약 조건을 확인하세요.");
   if(offer<t.demand)throw Error("선수가 제안을 거절했습니다. 희망 연봉은 "+t.demand+" EP입니다.");
   return {...charge(c,id,years,offer),contracts:{...c.contracts,[id]:{years,wage:offer,renewedSeason:c.season}}};
  }
@@ -66,7 +66,7 @@
   for(const p of team.players){
    const t=terms(c,p);
    if(!t)continue;
-   if(t.renewed){next.contracts[p.id]={years:t.years,wage:t.wage};continue;}
+   if(t.renewed){next.contracts[p.id]={years:t.years,wage:t.wage,renewedSeason:c.season};continue;}
    if(t.years>1){next.contracts[p.id]={years:t.years-1,wage:t.wage};continue;}
    if(R.withTeam(next,raw).players.length<=18||p.position==="GK"&&R.withTeam(next,raw).players.filter(q=>q.position==="GK").length<=2){
     next.contracts[p.id]={years:1,wage:t.wage};continue;

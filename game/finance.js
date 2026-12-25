@@ -21,7 +21,18 @@ function payroll(c,t){
  const count=c.fixtures.filter(f=>[f.home,f.away].includes(c.clubId)).length||1;
  const annual=t.players.reduce((v,p)=>v+(root.ClubDesk.terms(c,p)?.wage||0),0);
  const n=Object.values(c.finances||{}).filter(r=>r.season===c.season&&!r.cup).length;
- return {annual,due:Math.round((n+1)*annual/count)-Math.round(n*annual/count)};
+ const remaining=c.completedSeason?0:Math.max(0,count-n);
+ const paid=Math.round(n*annual/count);
+ return {annual,remaining,due:remaining?Math.round((n+1)*annual/count)-paid:0,projected:remaining?annual-paid:0};
+}
+function transfers(c){
+ const fees=k=>(c[k]||[]).slice(c.transferStart?.[k]||0).reduce((sum,row)=>sum+row.fee,0);
+ const payments=c.contractPayments||[];
+ // Legacy payments have no season. Only attribute them when the save has never rolled over.
+ const unknown=r=>!r.season&&!!c.seasonCarry;
+ const contracts=payments.filter(r=>r.season===c.season||(!r.season&&!unknown(r))).reduce((sum,r)=>sum+r.cost,0);
+ const sold=fees("sales"),bought=fees("signings");
+ return {sold,bought,contracts,net:sold-bought-contracts,partial:payments.some(unknown)};
 }
 function distribution(l,id){
  const wages=l.teams.map(t=>t.players.reduce((v,p)=>v+Math.max(150,Math.round((p.overall-45)**2*.075)*10),0));
@@ -42,5 +53,5 @@ function post(c,f,key,t,l,cup){
  const r={season:c.season,round:f.round,cup,home,win,opponent:home?f.away:f.home,attendance,gate,wages,tv,sponsor,partner:p?.id,xp,base:win?450:300};
  return {...c,finances:{...c.finances,[key]:r}};
 }
-root.ClubFinance={types,partners,sign,post,current,payroll,distribution};
+root.ClubFinance={types,partners,sign,post,current,payroll,distribution,transfers};
 })(globalThis);

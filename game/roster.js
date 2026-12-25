@@ -46,7 +46,7 @@
   return {...team,...(stored.size?{startingXI:career.lineup?.ids||team.startingXI.filter(id=>!stored.has(id))}:{}),players:players.map(p=>{const trained=growthLog?growth.apply(career,p,growthLog):p;return log?enhance.player(career,trained,log):trained;})};
  }
  function withLeague(career,league){
-  if(league&&career&&league.id!==career.leagueId&&career.signings?.some(x=>league.teams.some(t=>t.id===x.seller)))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
+  if(league&&career&&league.id!==career.leagueId&&(career.signings?.some(x=>league.teams.some(t=>t.id===x.seller))||career.sales?.some(x=>league.teams.some(t=>t.id===x.buyer))||career.leagueDeals?.some(x=>league.teams.some(t=>t.id===x.seller||t.id===x.buyer))))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(!league||league.id!==career?.leagueId||(!career.leagueDeals?.length&&!career.freeAgents?.length&&!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
   return {...league,teams:league.teams.map(t=>withTeam(career,t))};
  }
@@ -64,7 +64,7 @@
   const log=root.FIFOSPlayerPacks.ledger(career,players),p=players.find(x=>x.id===id);
   if(!p||!root.FIFOSPlayerPacks.cardCopies(career,log).some(x=>x.playerId===id&&x.state==="storage"))throw Error("획득한 보관 카드만 등록할 수 있습니다.");
   // Preserve the shirt numbers of all original club players, even stored ones.
-  const used=new Set([...team.players,...roster.players].map(x=>x.shirtNumber));
+  const used=new Set([...team.players,...roster.players,...(career.freeAgents||[]),...cardArchive].map(x=>x.shirtNumber));
   const number=stored?.shirtNumber!=null&&!used.has(stored.shirtNumber)?stored.shirtNumber:Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n))??null;
   const source=stored?refreshProfile(stored):p,player={...source,stats:{...source.stats},face:{...source.face},secondaryPositions:[...(source.secondaryPositions||[])],shirtNumber:number,specialOrigin:"pack",registeredRound:stored?.registeredRound??career.round};
   const next={...career,lineup,cardArchive,recruits:[...list,player]};
@@ -176,7 +176,7 @@
   }
   if(action!=="sign"||!Number.isSafeInteger(old.fee)||old.fee<1||balance<old.fee)throw Error("계약 금액과 보유 EP를 확인하세요.");
   const roster=withTeam(c,own);
-  const used=new Set([...roster.players,...archived(c)].map(x=>x.shirtNumber));
+  const used=new Set([...roster.players,...archived(c),...(c.freeAgents||[])].map(x=>x.shirtNumber));
   const shirtNumber=Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n));
   if(!shirtNumber||roster.players.some(x=>x.id===id))throw Error("선수단에 등록할 수 없습니다.");
   const player={...p,clubId:c.clubId,shirtNumber,registeredRound:c.round};

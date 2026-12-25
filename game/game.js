@@ -916,12 +916,12 @@ function bidView(c,t,p){
  const q=window.FIFOSRoster?.quote?.(c,t,p);
  if(!q)return "";
  const o=c.bids?.[p.id],balance=window.FIFOSEnhancement.ledger(c).balance;
- const btn=(k,text,fee=0)=>'<button type="button" data-bid="'+k+'" data-seller="'+esc(t.id)+'" data-pid="'+esc(p.id)+'" '+(balance<fee?"disabled":"")+'>'+text+'</button>';
+ const btn=(k,text,fee=0)=>'<button type="button" data-bid="'+k+'" data-seller="'+esc(t.id)+'" data-pid="'+esc(p.id)+'" '+(k!=="cancel"&&balance<fee?"disabled":"")+'>'+text+'</button>';
  const status=o?(o.final?"최종 제안":o.fee===o.amount?"제안 수락":"상대 구단 역제안"):"영입 제안";
  const terms=o?'내 제안 '+num(o.amount)+' EP · '+(o.until-(c.market?.week||0))+'경기 남음':(q.starter?'주전':'비주전')+' · 희망 이적료';
  const fee=o?.fee||q.price,mid=o?Math.ceil((o.amount+o.fee)/2):0;
  const controls=o?(!o.final&&o.fee>o.amount?btn("counter",num(mid)+" EP 재협상",mid):"")+btn("sign","계약 확정",fee)+btn("cancel","철회"):[80,90,100].map(n=>{const price=Math.round(q.price*n/100);return btn(n,num(price)+" EP 제안",price)}).join("");
- return '<section class="bid-box"><div><b>'+status+'</b><span>보유 '+num(balance)+' EP</span></div>'+(q.unavailable?'구단 최소 인원 유지로 이적 불가':'<div>'+terms+'<strong>'+num(fee)+' EP</strong></div><div>'+controls+'</div>'+(balance<fee?'<small>잔액을 초과하는 금액은 선택할 수 없습니다.</small>':""))+'</section>';
+ return '<section class="bid-box"><div><b>'+status+'</b><span>보유 '+num(balance)+' EP</span></div>'+(q.unavailable?'구단 최소 인원 유지로 이적 불가':'<div>'+terms+'<strong>'+num(fee)+' EP</strong></div><div>'+controls+'</div>'+'<small>3시즌 · 연봉 '+num(ClubDesk.terms(c,p).wage)+' EP · '+(balance<fee?'부족 '+num(fee-balance):'지급 후 '+num(balance-fee))+' EP</small>')+'</section>';
 }
 function scoutSearch(c){
  const opts=seasonLeagues(c).filter(l=>l.teams.some(t=>t.players?.length>=18)).map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nameKo)+'</option>').join("");
@@ -1043,7 +1043,7 @@ function newsDot(c,t,reading){
  return !reading&&ids.some(x=>!seen.includes(x))?'<i class="desk-dot" aria-label="새 소식"></i>':"";
 }
 function financePage(c,t,l){
- const F=ClubFinance,p=F.current(c),pay=F.payroll(c,t),items=Object.values(c.finances||{}).filter(x=>x.season===c.season).reverse();
+ const F=ClubFinance,p=F.current(c),pay=F.payroll(c,t),deals=F.transfers(c),items=Object.values(c.finances||{}).filter(x=>x.season===c.season).reverse();
  const total=k=>items.reduce((a,r)=>a+r[k],0),signed=p?.upfront||0;
  const stat=(label,v)=>'<div><span>'+label+'</span><b>'+num(v||0)+' EP</b></div>';
  const card=q=>'<article><img src="'+new URL("public/assets/brand/sponsors/"+q.id+".svg",base)+'" alt="'+esc(q.name)+'"><h3>'+esc(q.name)+'<small>'+q.type+' 중심</small></h3>'+
@@ -1051,11 +1051,14 @@ function financePage(c,t,l){
  (p?'<strong>이번 시즌 계약 중</strong>':'<button class="button primary" data-partner="'+q.id+'">계약하기</button>')+'</article>';
  const ix=state.partnerType||0;
  const pool=F.partners.filter(q=>q.type===F.types[ix]);
- const balance=FIFOSEnhancement.ledger(c).balance;
+ const ledger=FIFOSEnhancement.ledger(c),balance=ledger.balance;
  return '<div class="fin"><h1>구단 재정</h1><div class="fin-summary">'+stat("보유 EP",balance)+stat("시즌 연봉",pay.annual)+stat("다음 리그 경기 급여",pay.due)+stat("리그 경기당 중계료",F.distribution(seasonLeagues(c).find(q=>q.id===l.id),c.clubId))+'</div>'+
- '<div class="fin-grid"><section><h2>시즌 경기 수지</h2>'+stat("경기 보상",total("base"))+stat("중계권 수입",total("tv"))+stat("홈 입장료",total("gate"))+stat("스폰서 계약금 및 지원",signed+total("sponsor"))+stat("지급한 급여",-total("wages"))+stat("EP 상점 누적 지출",-(window.FIFOSPlayerPacks?.purchaseSpent(c)||0))+stat("순수입",signed+total("base")+total("gate")+total("tv")+total("sponsor")-total("wages"))+'<p>리그 경기마다 연봉을 나눠 지급합니다. 컵 경기와 선수팩 출신은 급여가 면제됩니다. 이적·계약 지출 및 강화 비용은 별도입니다.</p></section>'+
+ '<div class="fin-grid"><section><h2>시즌 경기 수지</h2>'+stat("경기 보상",total("base"))+stat("중계권 수입",total("tv"))+stat("홈 입장료",total("gate"))+stat("스폰서 계약금 및 지원",signed+total("sponsor"))+stat("지급한 급여",-total("wages"))+stat("경기·스폰서 순수입",signed+total("base")+total("gate")+total("tv")+total("sponsor")-total("wages"))+
+ '<h2>시즌 이적 및 계약</h2>'+stat("선수 매각",deals.sold)+stat("선수 영입",-deals.bought)+stat("재계약 및 FA 계약금",-deals.contracts)+stat("이적·계약 순수입",deals.net)+(deals.partial?'<p>시즌 정보가 없는 이전 계약금은 이 표에서 제외했습니다. 보유 EP에는 이미 반영되어 있습니다.</p>':'')+
+ '<h2>남은 리그 급여</h2>'+stat("현재 선수단 기준 · "+pay.remaining+"경기",pay.projected)+'<p>선수팩 출신을 포함한 등록 선수의 연봉을 리그 경기마다 나누어 지급합니다. 컵 경기에는 급여가 차감되지 않습니다.</p><button class="button secondary" data-tab="contracts">선수 계약 확인</button></section>'+
  (p?card(p):'<section><h2>메인 스폰서 미계약</h2><p>시즌 종료까지 한 곳과 계약할 수 있습니다. 계약금은 즉시 지급되며 다음 경기부터 혜택을 받습니다.</p><p>감독 경험치 1은 경기 한 번과 같습니다. 홈 관중은 경기장 규모와 최근 5경기 승리, 팬 지지율에 따라 달라집니다.</p></section>')+'</div>'+
  (p||c.completedSeason?'':'<h2>스폰서 선택</h2><div class="fin-filter">'+F.types.map((k,i)=>'<button class="button '+(i===ix?'primary':'secondary')+'" data-partner-type="'+i+'">'+k+'</button>').join("")+'</div><div class="fin-options">'+pool.map(card).join("")+'</div>')+
+ '<details class="fin-history"><summary>커리어 누적 EP 내역</summary><section>'+stat("시작 EP 포함 총수입",ledger.total)+stat("총지출",-ledger.spent)+stat("보유 EP",balance)+stat("총지출 중 EP 상점",-(window.FIFOSPlayerPacks?.purchaseSpent(c)||0))+'</section></details>'+
  '<h2>경기별 정산</h2>'+(items.length?items.map(r=>'<details><summary>'+esc(byClub(r.opponent)?.nameKo||r.opponent)+' · '+(r.cup?'컵':r.round+'R')+' · '+(r.home?'홈':'원정')+'<b>'+num(r.base+r.tv+r.sponsor+r.gate-r.wages)+' EP</b></summary>'+financeLine(r)+'</details>').join(""):'<p>다음 경기 종료 후 정산 내역이 표시됩니다.</p>')+'</div>';
 }
 function financeLine(r){
@@ -1065,13 +1068,13 @@ function contractPanel(c,t){
  if(!window.ClubDesk)return "";
  const rows=t.players.map(p=>[p,ClubDesk.terms(c,p)]).filter(x=>x[1]).sort((a,b)=>a[1].years-b[1].years);
  const total=rows.reduce((v,[,x])=>v+x.wage,0);
- const expiring=rows.filter(([,x])=>x.years===1&&!x.renewed);
+ const expiring=c.settledContracts?[]:rows.filter(([,x])=>x.years===1&&!x.renewed);
  const free=c.freeAgents||[];
  return '<section class="desk-contract"><h2>선수 계약</h2><p>보유 '+num(FIFOSEnhancement.ledger(c).balance)+' EP · 시즌 연봉 합계 '+num(total)+' EP · 만료 예정 '+expiring.length+'명</p><p>계약금은 즉시, 연봉은 리그 경기마다 분할 차감됩니다. 계약금은 계약 기간에 따라 제안 연봉의 60~140%입니다.</p>'+
   (c.completedSeason&&!c.settledContracts?'<button class="button primary" data-settle-contracts="1">시즌 계약 정산</button>':'')+
   (free.length?'<h3>자유계약 선수</h3>'+free.map(p=>'<div class="desk-row"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+'</span><button class="button secondary" data-free-agent="'+esc(p.id)+'">2년 계약 · 계약금 '+num(ClubDesk.fee(ClubDesk.terms(c,p).demand,2))+' EP</button></div>').join(""):"")+
-  '<div class="ops-bulk"><button type="button" data-bulk="all">전체 선택</button><button type="button" data-bulk="due">만료 예정 선택</button><button type="button" data-bulk="none">해제</button><select class="ops-years" aria-label="일괄 계약 기간">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?'selected':'')+'>'+n+'시즌</option>').join("")+'</select><button class="button primary" data-bulk="renew">선택 재계약</button></div>'+
-  rows.map(([p,x])=>'<div class="ops-contract">'+(x.renewed?'<span></span>':'<input type="checkbox" aria-label="'+esc(p.nameKo)+' 선택" data-due="'+(x.years===1)+'" data-renew-id="'+esc(p.id)+'">')+'<details><summary><strong>'+squadPortrait(p)+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+x.years+'시즌</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+(x.renewed?"":'<div class="desk-row"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 <input type="number" min="1" value="'+x.demand+'"> EP</label><button class="button primary" data-renew="'+esc(p.id)+'">계약금 '+num(x.demand)+' EP · 제안</button></div>')+'</details></div>').join("")+'</section>';
+  (c.settledContracts?'<p>이번 시즌 계약 정산이 끝났습니다. 새 시즌부터 재계약할 수 있습니다.</p>':' <div class="ops-bulk"><button type="button" data-bulk="all">전체 선택</button><button type="button" data-bulk="due">만료 예정 선택</button><button type="button" data-bulk="none">해제</button><select class="ops-years" aria-label="일괄 계약 기간">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?'selected':'')+'>'+n+'시즌</option>').join("")+'</select><button class="button primary" data-bulk="renew">선택 재계약</button></div>')+
+  rows.map(([p,x])=>'<div class="ops-contract">'+(c.settledContracts||x.renewed?'<span></span>':'<input type="checkbox" aria-label="'+esc(p.nameKo)+' 선택" data-due="'+(x.years===1)+'" data-renew-id="'+esc(p.id)+'">')+'<details><summary><strong>'+squadPortrait(p)+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+x.years+'시즌</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(c.settledContracts?"정산 완료":x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+(c.settledContracts||x.renewed?"":'<div class="desk-row"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 <input type="number" min="1" value="'+x.demand+'"> EP</label><button class="button primary" data-renew="'+esc(p.id)+'">계약금 '+num(x.demand)+' EP · 제안</button></div>')+'</details></div>').join("")+'</section>';
 }
 function pressPanel(c,t){
  const [h]=c.press||[];
@@ -2480,7 +2483,8 @@ async function renewGroup(button){
  const players=t.players.filter(p=>ids.includes(p.id)),rows=players.map(p=>[p,ClubDesk.terms(c,p).demand]);
  if(!rows.length)return opsNote("재계약할 선수를 선택하세요.");
  const cost=rows.reduce((n,[,w])=>n+ClubDesk.fee(w,years),0),balance=FIFOSEnhancement.ledger(c).balance;
- const body=rows.map(([p,w])=>'<div class="ops-person">'+squadPortrait(p)+esc(p.nameKo)+'<small>연봉 '+num(w)+' EP</small></div>').join("")+'<p>계약금 합계 <b>'+num(cost)+' EP</b> · '+(balance<cost?'부족 금액 '+num(cost-balance):'계약 후 잔액 '+num(balance-cost))+' EP</p>';
+ const body=rows.map(([p,w])=>'<div class="ops-person">'+squadPortrait(p)+'<span>'+esc(p.nameKo)+'</span><small>연봉 '+num(w)+' EP</small></div>').join("")+
+  '<dl class="ops-cost"><dt>계약금 합계</dt><dd>'+num(cost)+' EP</dd><dt>'+(balance<cost?'부족 금액':'계약 후 잔액')+'</dt><dd>'+num(Math.abs(balance-cost))+' EP</dd></dl>';
  if(balance<cost)return opsDialog("계약금이 부족합니다",body,null);
  if(!await opsDialog(rows.length+"명 · "+years+"시즌 재계약",body,"일괄 재계약")||state.career!==c)return;
  try{const next=ClubDesk.renewMany(c,t,ids,years);core.update(careerStorage(),c,next);state.career=next;readSaves();render();opsNote(rows.length+"명 재계약 완료 · 계약금 "+num(cost)+" EP 지급")}catch(e){opsNote(e.message)}
