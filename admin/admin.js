@@ -1,11 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, collection, collectionGroup, getCountFromServer } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, collection, collectionGroup, doc, getDoc, getCountFromServer } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 // Firebase Web configuration is a public client identifier, not an admin credential.
 // Keep privileged Admin SDK keys and service-account files out of this repository.
 const firebaseConfig = {
-  apiKey: "AIzaSyCM7L3S125FLqyj7D0bh7F1biIHRTj072U",
+  apiKey: "AIzaSyCM7L3S125FLqyj7DObh7F1biHRTjO72U",
   authDomain: "fifos-59497.firebaseapp.com",
   projectId: "fifos-59497",
   storageBucket: "fifos-59497.firebasestorage.app",
@@ -45,9 +45,14 @@ function friendlyError(error) {
   const message = messages[code] || "Firebase 인증 오류가 발생했습니다.";
   return code ? `${message} (오류 코드: ${code})` : message;
 }
-async function verifyAdmin(user, forceRefresh = false) {
-  const token = await user.getIdTokenResult(forceRefresh);
-  return token.claims.admin === true;
+async function verifyAdmin(user) {
+  // Admin access is based on the protected admins/{uid} record.
+  // Firestore rules allow a signed-in user to read only their own admin record.
+  if (!user || user.isAnonymous) return false;
+  const adminSnap = await getDoc(doc(db, "admins", user.uid));
+  if (!adminSnap.exists()) return false;
+  const adminData = adminSnap.data();
+  return adminData.role === "super_admin" && adminData.status === "active";
 }
 async function loadOverview() {
   $("connection-status").textContent = "연결됨";
@@ -116,7 +121,7 @@ $("denied-logout").addEventListener("click", logout);
 onAuthStateChanged(auth, async user => {
   if (!user) { showScreen("login"); return; }
   try {
-    if (!(await verifyAdmin(user, true))) {
+    if (!(await verifyAdmin(user))) {
       showScreen("denied");
       return;
     }
