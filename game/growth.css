@@ -198,3 +198,24 @@
 #game-app .growth-page .growth-stat .growth-receipt button:enabled:hover{border-color:#366690;box-shadow:inset 0 0 0 1px #366690}
 #game-app .growth-page .growth-receipt button.growth-undo:enabled{color:#163753;background:#fff}
 #game-app .growth-page .growth-receipt button.growth-undo:enabled:hover{background:#e6eff8}
+#game-app .growth-page .pt-open,#game-app #pt-plan button{font:inherit;font-weight:700;font-size:14px;min-height:44px;border:1px solid #c2d2df;border-radius:0;background:white;color:#173753;cursor:pointer;padding:6px}
+#game-app .growth-page .pt-open,#game-app #pt-plan button[data-plan=save]{background:#163651;color:white;border-color:#163651}
+#game-app .growth-page .pt-open{width:100%;margin-top:12px}
+#game-app #pt-plan[open]{display:flex;flex-direction:column;width:min(456px,94vw);max-width:94vw;max-height:92vh;max-height:92dvh;border:0;border-radius:0;margin:auto;padding:0;overflow:hidden;color:#163651;background:#fff;font:inherit;font-size:14px;letter-spacing:-.03em}
+#pt-plan::backdrop{background:#071729b8;backdrop-filter:blur(4px)}
+#pt-plan header,#pt-plan footer,#pt-plan .pt-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px}
+#pt-plan header{background:#112d48;color:white}
+#pt-plan header small{font-size:13px;color:#cde2f5}
+#pt-plan header b{white-space:nowrap}
+#game-app #pt-plan h2{font:inherit;font-size:17px;font-weight:700;margin:3px 0 0;color:white}
+#pt-plan .pt-tools button,#pt-plan footer button{flex:1}
+#pt-plan .pt-rows{min-height:0;overflow:auto;overscroll-behavior:contain}
+#pt-plan [data-ability]{display:grid;grid-template-columns:minmax(0,1fr) 44px 42px 44px;align-items:center;padding:8px 15px;border-top:1px solid #e0e9ef;line-height:1.5}
+#pt-plan .allocated{background:#ebf4fc}
+#pt-plan [data-ability] small{margin-left:6px;color:#346491;font-size:12px}
+#pt-plan [data-ability] span{display:block;font-size:13px}
+#pt-plan output{text-align:center;font-weight:700}
+#game-app #pt-plan button:disabled{color:#62768b;background:#eaf0f5;border-color:#eaf0f5;cursor:default}
+#game-app #pt-plan button:enabled:hover{box-shadow:inset 0 0 0 2px #56799b}
+#pt-plan .pt-note{font-size:13px;line-height:1.5;word-break:keep-all;padding:10px 15px 0;border-top:1px solid #d6e1ec}
+@media(max-height:480px){#game-app #pt-plan[open]{overflow:auto}#pt-plan .pt-rows{overflow:visible;flex:none}}

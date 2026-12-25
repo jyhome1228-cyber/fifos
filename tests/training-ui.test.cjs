@@ -41,3 +41,19 @@ ui.click({growthStat:key,growthId:p.id});assert.equal(G.info(ui.career(),p.id).p
 ui.click({growthPlayer:other.id});assert.equal((ui.html().match(/data-growth-player=/g)||[]).length,1);assert.equal(G.info(ui.career(),other.id).points,1);assert.doesNotMatch(ui.html(),/다음 포인트 보유 선수 선택/);
 console.log("PASS: real career save, personal point spend, stat +1, unchanged OVR, empty filter, no overspend, training-condition order");
 if(process.env.TRAINING_QA_HTML){ui.setup(career,league,p.id);ui.click({growthFilter:"all"});fs.writeFileSync(process.env.TRAINING_QA_HTML,ui.page());}
+// A planned allocation must be all-or-nothing even if a later stat is invalid.
+const multi={...second,seasonCarry:{appearances:{[p.id]:24}}},snapshot=JSON.stringify(multi);
+const keys=G.KEYS.filter(k=>Number.isFinite(p.stats[k])&&p.stats[k]+2<=G.CAP);
+const [a,b]=keys;
+const budget=G.info(multi,p.id).points;
+assert.ok(budget>=3);
+const batch=G.spendMany(multi,team,p.id,{[a]:2,[b]:1});
+assert.equal(G.info(batch,p.id).points,budget-3);
+assert.equal(G.apply(batch,p).stats[a],p.stats[a]+2);
+assert.equal(G.apply(batch,p).stats[b],p.stats[b]+1);
+assert.equal(G.apply(batch,p).overall,p.overall);
+for(const invalid of [{},{[a]:1.5},{[b]:-1},{[a]:budget+1},{[a]:1,bogus:1}])assert.throws(()=>G.spendMany(multi,team,p.id,invalid));
+const capped={...team,players:team.players.map(q=>q.id===p.id?{...q,stats:{...q.stats,[b]:G.CAP}}:q)};
+assert.throws(()=>G.spendMany(multi,capped,p.id,{[a]:1,[b]:1}),/최대/);
+assert.equal(JSON.stringify(multi),snapshot);
+console.log("PASS planned growth, caps, validation and unchanged original career");

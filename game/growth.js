@@ -55,13 +55,24 @@
   return {...rest,overall:ovr,stats:Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Number.isFinite(v)&&a[k]?Math.min(CAP,v+a[k]):v])),growthBaseStats:{...raw},growthBaseOverall:ovr,growthSignature:signature};
  }
  function spend(c,rawTeam,id,key){
-  if(!rawTeam||rawTeam.id!==c.clubId||!KEYS.includes(key))throw Error("올바른 선수와 능력치를 선택하세요.");
+  if(!KEYS.includes(key))throw Error("올바른 선수와 능력치를 선택하세요.");
+  return spendMany(c,rawTeam,id,{[key]:1});
+ }
+ function spendMany(c,rawTeam,id,updates){
+  if(!rawTeam||rawTeam.id!==c.clubId)throw Error("올바른 선수와 능력치를 선택하세요.");
+  const entries=Object.entries(updates);
+  if(!entries.length||entries.some(([k,n])=>!KEYS.includes(k)||!Number.isSafeInteger(n)||n<1))throw Error("배분할 능력치와 포인트를 확인하세요.");
   const log=ledger(c),g=info(c,id,log),team=root.FIFOSRoster?.withTeam(c,rawTeam)||rawTeam,p=team.players.find(x=>x.id===id);
   if(!p)throw Error("등록된 내 구단 선수만 성장할 수 있습니다.");
   if(g.points<1)throw Error("사용 가능한 성장 포인트가 없습니다.");
-  if(!Number.isFinite(p.stats?.[key]))throw Error("선수에게 없는 능력치입니다.");
-  if(p.stats[key]>=CAP)throw Error("최대 능력치에 도달했습니다.");
-  return {...c,growth:{version:VERSION,allocations:{...log.allocations,[id]:{...g.allocations,[key]:(g.allocations[key]||0)+1}}}};
+  if(entries.reduce((total,[,n])=>total+n,0)>g.points)throw Error("사용 가능한 성장 포인트가 부족합니다.");
+  const allocations={...g.allocations};
+  for(const [key,n] of entries){
+   if(!Number.isFinite(p.stats?.[key]))throw Error("선수에게 없는 능력치입니다.");
+   if(p.stats[key]+n>CAP)throw Error("최대 능력치를 초과합니다.");
+   allocations[key]=(allocations[key]||0)+n;
+  }
+  return {...c,growth:{version:VERSION,allocations:{...log.allocations,[id]:allocations}}};
  }
- root.FIFOSGrowth={VERSION,CAP,KEYS,required,appearances,progress,hasAllocations,ledger,info,apply,spend};
+ root.FIFOSGrowth={spendMany,VERSION,CAP,KEYS,required,appearances,progress,hasAllocations,ledger,info,apply,spend};
 })(globalThis);
