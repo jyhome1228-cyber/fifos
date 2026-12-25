@@ -3,7 +3,7 @@ on:
   push:
     branches: ['qa/broadcast-view-3ca891']
     paths:
-      - 'tests/benchmark.mjs'
+      - 'tests/filming.mjs'
       - 'tests/career-3d-browser.test.mjs'
       - 'tests/career-3d.test.mjs'
       - 'tests/camera-coverage.test.mjs'
@@ -29,21 +29,16 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Play actual career match and measure WebGL frames
         run: |
-          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?check=2f53e80a"
-          for n in {1..30}; do
-            if curl -fsSL --max-time 12 "$CAREER_QA_URL&n=$n" | grep -q 'match-display.js?v=stadium3'; then break; fi
-            sleep 7
-          done
-          echo "Checking $CAREER_QA_URL"
-          probe=0
-          node tests/benchmark.mjs || probe=$?
-          node tests/career-3d-browser.test.mjs
-          exit "$probe"
+          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?film=2f53e80a"
+          command -v ffmpeg || sudo apt-get install -y ffmpeg
+          node tests/filming.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: career-3d-qa
           path: |
-            career-3d-qa*.png
-            career-3d-qa.json
+            game.webm
+            clips.json
+            film.json
+            *.mp4
           if-no-files-found: warn
