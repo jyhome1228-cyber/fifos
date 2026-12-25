@@ -114,7 +114,7 @@
       const ready = step === 3 && !state.lineupDirty;
       const first = c.round === 1 && !c.seasonCarry;
       const bonus = first && c.welcomeBundle === 1 && step === 1 ?
-        "가입 혜택은 티켓 50장, 선수팩 14개, 1,000 EP입니다. " : "";
+        "가입 선물은 티켓 50장과 선수팩 7종 각 2개입니다. 시작 자금은 1,000 EP입니다. " : "";
       greeting.after(panel(c,step,ready ? "경기 준비를 이어가세요" : step === 2 ? "선발 명단을 이어서 확인하세요" : first ? "첫 경기에서 뛸 11명을 확인하세요" : "다음 경기에서 뛸 11명을 확인하세요",
         ready ? "상대와 전술을 확인하고 경기 시작을 누르세요." :
         bonus + (first ? "기본 선발이 준비돼 있어요. 선수팩을 열지 않아도 경기를 시작할 수 있습니다." : "선발 명단과 포메이션을 확인하고 경기 준비로 이동하세요."),
