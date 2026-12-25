@@ -144,6 +144,7 @@
  }
  // Only the opening visual frame changes; the simulation and results are untouched.
  function kickoffFrame(s){
+  if(s.frames?.[0]?.length)return spatialFrame(s,1,0);
   const {players,starter}=kickoffPlayers([...positions(s,"home",0),...positions(s,"away",0)],"home");
   return {minute:0,players,ball:{x:.5,y:.5,side:"home",carrierId:starter?.id,height:0},event:null,eventProgress:0,phase:"킥오프 준비",colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s),trail:null,goal:false};
  }
@@ -364,7 +365,7 @@
    }else if(k>=frames.length&&minute!==45){
     frame=s.frames[minute]?.[k-frames.length+1];step=frames.at(-1).step+(frame?.step||0);
    }
-   const release=frame?.release;if(!release)continue;
+   const release=frame?.release||frame?.goalContact?.release;if(!release)continue;
    const age=release.age+(at-step)*.10;
    const throwing=release.restart==="throw";
    if(age<(throwing?-1.6:-.60)||age>.56)continue;
@@ -377,20 +378,27 @@
  function spatialFrame(s,minute,progress=0,appearance=null){
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
   const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],b=samples[i+1]||a,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1),old=new Map(a.players.map(p=>[p.id,p]));
-  const players=b.players.map(p=>{const from=old.get(p.id)||p;return {...p,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,t),y:lerp(from.y,p.y,t),active:false};});
+
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
   ball.visibility=lerp(from.visibility??1,to.visibility??1,t);
-  const release=releaseMotion(s,minute,at,i);
-  if(release&&(release.restart==="goalkick"||release.restart==="throw")&&release.age>=0&&release.age<.20){
+  let release=releaseMotion(s,minute,at,i);
+  if(release&&(release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20){
    const u=release.age/Math.max(.001,release.age+(toStep-at)*.1);
    ball.x=lerp(release.x,to.x,u);ball.y=lerp(release.y,to.y,u);
    ball.height=lerp(release.restart==="throw"?8.2:.48,to.height||0,u);
   }
-  if(release?.age<0&&a.restart?.kind==="goalkick"&&!b.restart)Object.assign(ball,from);
+  if(release?.age<0&&["kickoff","goalkick"].includes(a.restart?.kind)&&!b.restart)Object.assign(ball,from);
   // At a scored shot the engine resets the ball to the centre spot in
   // the same step. Preserve its final segment through the goal plane.
   const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6);
   let phase=t<.5?a.phase:b.phase,trail=t<.5?a.trail:b.trail,restart=t<.5?a.restart:b.restart;
+  // Retain the goalmouth line-up through the exact contact and celebration.
+  // Cut to the restart formation on the next instant, never interpolate across it.
+  const scored=crossing?.type==="goal",before=scored&&q<=crossing.at+1e-7;
+  const contact=before&&(b.goalContact||a.goalContact);
+  const target=contact?.players||b.players;
+  const movement=scored?(before&&fromStep<crossing.at*steps-1e-6?clamp((at-fromStep)/(crossing.at*steps-fromStep),0,1):1):t;
+  const players=target.map(p=>{const from=old.get(p.id)||p;return {...p,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,movement),y:lerp(from.y,p.y,movement),active:false};});
   if(crossing&&q<=crossing.at+1e-7){
    const end=crossing.end,progress=clamp((at-fromStep)/Math.max(.0001,crossing.at*steps-fromStep),0,1);
    const start=fromStep>=crossing.at*steps-1e-6?end:from;
@@ -405,8 +413,9 @@
   }else if(crossing&&q>crossing.at&&b.restart?.kind==="kickoff"){
    Object.assign(ball,to);restart=b.restart;trail=null;phase=b.phase;
   }
+  if(restart?.kind==="kickoff"&&release?.restart!=="kickoff")release=null;
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
-  const e=s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
+  const e=restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   return {minute,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
 
  }

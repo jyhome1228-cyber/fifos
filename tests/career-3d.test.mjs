@@ -63,6 +63,29 @@ for(const e of goals){
  assert.ok(Math.abs(display.ball.worldX)>52.5);
  assert.ok(display.players.filter(p=>p.cheer).length>1);
 }
+function checkRestart(model,side){
+ assert.equal(model.restart?.kind,"kickoff");
+ assert.equal(model.ball.x,.5);assert.equal(model.ball.y,.5);
+ assert.equal(model.ball.side,side);
+ const taker=model.players.find(p=>p.id===model.restart.takerId);
+ assert.equal(taker?.side,side);
+ for(const p of model.players){
+  assert.ok((p.x-.5)*p.dir<=0,"must form up on own side");
+  const separation=Math.hypot((p.x-.5)*105,(p.y-.5)*68);
+  if(p.side!==side)assert.ok(separation>=9.15);
+  if(p===taker)assert.ok(separation<=1);
+ }
+}
+checkRestart(P.spatialFrame(s,1,0),'home');
+checkRestart(P.spatialFrame(s,46,0),'away');
+for(const goal of goals){
+ if(goal.at>.99998)continue;
+ const setup=P.spatialFrame(s,goal.minute,goal.at+.00001);
+ checkRestart(setup,goal.side==='home'?'away':'home');
+ const atGoal=P.spatialFrame(s,goal.minute,goal.at);
+ const before=atGoal.players.find(p=>p.id===goal.playerId);
+ assert.ok(Math.abs(before.x-.5)>.16,"scorer must stay in attack until the celebration ends");
+}
 const strikes=new Set();
 for(const packet of s.frames){
  for(const sample of packet)if(sample.release){
