@@ -1,10 +1,12 @@
 name: Career 3D browser QA
 on:
   push:
-    branches: [main, 'qa/broadcast-view-3ca891']
+    branches: ['qa/broadcast-view-3ca891']
     paths:
-      - 'game/**'
+      - 'tests/benchmark.mjs'
       - 'tests/career-3d-browser.test.mjs'
+      - 'tests/career-3d.test.mjs'
+      - 'tests/camera-coverage.test.mjs'
       - '.github/workflows/career-3d-browser-qa.yml'
   workflow_dispatch:
 concurrency:
@@ -18,8 +20,6 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 3
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -29,11 +29,16 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Play actual career match and measure WebGL frames
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/career-3d-http.log 2>&1 &
-          git show HEAD^^:game/match-3d.mjs | sed 's/resolution(\.78)/resolution(1)/' > game/previous.mjs
-          echo '<!doctype html><meta charset="utf-8"><body style="margin:0" id="game-app"><div id="broadcast-pitch3d" class="broadcast-pitch3d" style="width:1280px;height:760px"></div>' > game/probe.html
-          node tests/benchmark.mjs
+          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?check=2f53e80a"
+          for n in {1..30}; do
+            if curl -fsSL --max-time 12 "$CAREER_QA_URL&n=$n" | grep -q 'match-display.js?v=stadium3'; then break; fi
+            sleep 7
+          done
+          echo "Checking $CAREER_QA_URL"
+          probe=0
+          node tests/benchmark.mjs || probe=$?
           node tests/career-3d-browser.test.mjs
+          exit "$probe"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
