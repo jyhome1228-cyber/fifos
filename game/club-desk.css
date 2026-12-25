@@ -116,3 +116,33 @@
  #game-app .desk-news .hub-inbox>summary{padding:12px;flex-wrap:wrap;gap:8px}
 }
 #game-app .availability-item .availability-xi{color:#1b426a;font-weight:700}
+
+#game-app .squad-swap-name .slot-comparison{color:#173e63;font-size:12px;font-weight:700;word-break:keep-all}
+#game-app .squad-swap-target[data-preferred]{border-color:#254970;background:#edf4fa}
+#game-app .sub-review{background:#132d49;color:#fff;margin-top:10px;padding:11px 13px;text-align:left;line-height:1.45;font-size:13px;overflow-wrap:anywhere}
+#game-app .sub-review p{color:#d7e4f1;font-size:12px;margin:0}
+#game-app .sub-review :is(b,.sub-pair)+p{margin-top:7px}
+#game-app .sub-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#game-app .sub-pair>div{display:grid;gap:2px;align-content:start}
+#game-app .sub-pair>div+div{border-left:1px solid #ffffff40;padding-left:10px}
+#game-app .sub-pair :is(small,span){color:#d3dfed;font-size:11px}
+#game-app .sub-pair strong{font-size:14px;color:white}
+#game-app .sub-pair>div+div small{color:#cefb58}
+#game-app .broadcast-sub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#game-app .broadcast-sub-grid .broadcast-player.active{background:#e9f2fb;border-color:#183c60;box-shadow:inset 0 0 0 1px #183c60}
+#game-app .broadcast-player-info .sub-fit{color:#244766}
+#game-app .broadcast-sub-actions .button{min-height:44px}
+@media(max-width:600px){
+ #game-app .sub-review{padding:10px}
+ #game-app .broadcast-sub-grid{gap:6px}
+ #game-app .broadcast-player-list{max-height:min(34dvh,300px)}
+ #game-app .broadcast-player-list .broadcast-player{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:54px;padding:6px;gap:3px}
+ #game-app .broadcast-player-info strong{white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:12px}
+ #game-app .broadcast-player-info small{font-size:10px}
+ #game-app .broadcast-player-photo{display:none}
+ #game-app .broadcast-sub-actions .button{flex:1}
+}
+#game-app .squad-command-player small.squad-block-reason{color:#9e3041;font-weight:700}
+#game-app .slot-comparison span{white-space:nowrap}
+#game-app .squad-swap-options{grid-auto-rows:max-content}
+#game-app .squad-swap-cta{min-height:40px;display:grid;place-items:center}

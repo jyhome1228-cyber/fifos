@@ -727,10 +727,15 @@ function openSquadPlacement(id,group,explicit=false){
  const name=p.nameKo||p.name;
  const groupLabel=Object.entries(SQUAD_ROLES).map(([k,label])=>'<button type="button" '+(k===target?'aria-pressed="true" class="active"':'aria-pressed="false"')+' '+(k===current||!groups.includes(k)?'disabled':'data-squad-destination="'+k+'" data-squad-source="'+esc(id)+'"')+'>'+label+(k===current?' · 현재':'')+'</button>').join("");
  const description=options.length===1&&!options[0].player?(target==="bench"?"비어 있는 후보 자리에 등록합니다.":"후보 명단에서 제외합니다."):target==="start"?"교체할 선발 선수를 선택하세요. 기존 선발은 선택 선수의 이전 명단으로 이동합니다.":current==="start"?"현재 선발 자리를 채울 선수를 선택하세요. 선택한 선수가 선발로 이동합니다.":target==="bench"?"교체할 후보를 선택하면 기존 후보는 예비로 이동합니다.":"후보 명단에서 제외합니다.";
- const choices=options.map(d=>{
+ const preferred=state.tab==="lineup"&&target==="start"?"start:"+state.slotIndex:null;
+ const vacated=current==="start"?lineup.slots(plan.formation)[plan.ids.indexOf(id)].position:null;
+ const choices=options.slice().sort((a,b)=>vacated?slotRating(b.player,vacated)-slotRating(a.player,vacated):Number(b.value===preferred)-Number(a.value===preferred)).map(d=>{
   const q=d.player;if(!q)return '<button type="button" class="squad-swap-target direct" data-squad-move="'+esc(id)+'" data-target="'+esc(d.value)+'"><strong>'+(d.kind==="add"?"빈 후보 자리에 등록":"예비 명단으로 이동")+'</strong><span>바로 이동</span></button>';
-  const targetRole=squadRole(plan,q.id),fitText=d.fit?lineup.fitLabel(d.fit):"";
-  return '<button type="button" class="squad-swap-target" data-squad-move="'+esc(id)+'" data-target="'+esc(d.value)+'"><span class="squad-swap-portrait">'+squadPortrait(q)+'</span><span class="squad-swap-name"><strong>'+esc(q.nameKo||q.name)+'</strong><small>'+esc(d.position||q.position)+' · '+SQUAD_ROLES[targetRole]+(fitText?' · '+esc(fitText):'')+'</small></span><span class="squad-swap-rating"><small>OVR</small><b>'+q.overall+'</b></span><span class="squad-swap-cta">'+(d.kind==="replace"?"선발 투입":"교체")+'</span></button>';
+  const targetRole=squadRole(plan,q.id);
+  const position=target==="start"?d.position:vacated;
+  const incoming=target==="start"?p:q,leaving=target==="start"?q:p;
+  const comparison=position?'<small class="slot-comparison">'+(preferred===d.value?"선택 위치 · ":"")+esc(position)+' 적용 OVR <span>'+slotRating(leaving,position)+' → '+slotRating(incoming,position)+'</span> · '+esc(lineup.fitLabel(lineup.fit(incoming,position)))+'</small>':"";
+  return '<button type="button" class="squad-swap-target" '+(preferred===d.value?'data-preferred="true" ':'')+'data-squad-move="'+esc(id)+'" data-target="'+esc(d.value)+'"><span class="squad-swap-portrait">'+squadPortrait(q)+'</span><span class="squad-swap-name"><strong>'+esc(q.nameKo||q.name)+'</strong><small>'+esc(q.position)+' · '+SQUAD_ROLES[targetRole]+' · 체력 '+Math.round(fitness.value(s.fitness,q.id))+'</small>'+comparison+'</span><span class="squad-swap-rating"><small>OVR</small><b>'+q.overall+'</b></span><span class="squad-swap-cta">'+(d.kind==="replace"?"투입":"교체")+'</span></button>';
  }).join("");
  el.insertAdjacentHTML("beforeend",'<dialog id="squad-placement-dialog" class="squad-placement-dialog" aria-labelledby="squad-placement-title"><header><div><small>'+esc(SQUAD_ROLES[current])+' → '+SQUAD_ROLES[target]+'</small><h2 id="squad-placement-title">'+esc(name)+'</h2></div><button type="button" class="squad-swap-close" data-squad-placement-close="1" aria-label="닫기">×</button></header><div class="squad-swap-groups" role="group" aria-label="이동할 명단">'+groupLabel+'</div><p class="squad-swap-guide">'+description+'</p><div class="squad-swap-options">'+choices+'</div><footer><button type="button" class="button secondary" data-squad-placement-close="1">취소</button></footer></dialog>');
  const dialog=el.querySelector?.("#squad-placement-dialog");dialog?.showModal?.();dialog?.querySelector?.("[data-squad-move]")?.focus?.({preventScroll:true});
@@ -1531,7 +1536,7 @@ function mindsetView(s,p){
 function squadSelection(s,t,p,plan,growthLog){
  if(!p)return '<div class="squad-command-empty">이동할 선수를 선택하세요.</div>';
  const f=Math.round(fitness.value(s.fitness,p.id)),g=window.FIFOSGrowth.info(s,p.id,growthLog),status=squadStatus(p,plan);
- return '<section class="squad-command" aria-label="선택 선수"><div class="squad-command-player"><div class="squad-command-photo">'+squadPortrait(p)+'</div><div><span>'+esc(p.position)+' · '+esc(status)+' · LV '+g.level+'</span><h3>'+esc(p.nameKo||p.name)+'</h3><small>OVR '+p.overall+' · 체력 '+f+'</small><small>다음 레벨까지 '+(g.need-g.played)+'경기 · '+g.points+' PT</small></div></div>'+placementActions(s,t,p,plan)+'<div class="squad-command-tools"><button type="button" class="button secondary" data-growth-go="'+esc(p.id)+'">훈련'+(g.points?' · '+g.points+' PT':'')+'</button><button type="button" class="button secondary" data-upgrade-go="'+esc(p.id)+'">강화'+(p.enhancementLevel?' +'+p.enhancementLevel:'')+'</button><button type="button" class="button secondary" data-player="'+esc(p.id)+'">상세정보</button><button type="button" class="button secondary" data-card-return="'+esc(p.id)+'">카드 반환</button></div></section>';
+ return '<section class="squad-command" aria-label="선택 선수"><div class="squad-command-player"><div class="squad-command-photo">'+squadPortrait(p)+'</div><div><span>'+esc(p.position)+' · '+esc(status)+' · LV '+g.level+'</span><h3>'+esc(p.nameKo||p.name)+'</h3><small>OVR '+p.overall+' · 체력 '+f+'</small><small>다음 레벨까지 '+(g.need-g.played)+'경기 · '+g.points+' PT</small>'+(discipline.blocked(s.discipline,p.id)?'<small class="squad-block-reason">배치 불가 · '+esc(discipline.label(s.discipline,p.id))+'</small>':"")+'</div></div>'+placementActions(s,t,p,plan)+'<div class="squad-command-tools"><button type="button" class="button secondary" data-growth-go="'+esc(p.id)+'">훈련'+(g.points?' · '+g.points+' PT':'')+'</button><button type="button" class="button secondary" data-upgrade-go="'+esc(p.id)+'">강화'+(p.enhancementLevel?' +'+p.enhancementLevel:'')+'</button><button type="button" class="button secondary" data-player="'+esc(p.id)+'">상세정보</button><button type="button" class="button secondary" data-card-return="'+esc(p.id)+'">카드 반환</button></div></section>';
 }
 function squadBoardRow(s,p,t,plan,selected,points){
  const status=squadRole(plan,p.id),blocked=discipline.blocked(s.discipline,p.id),f=Math.round(fitness.value(s.fitness,p.id)),i=plan.ids.indexOf(p.id),position=i>=0?lineup.slots(plan.formation)[i].position:p.position;
@@ -1705,13 +1710,31 @@ function dashboard(){
  if(["packs","cards"].includes(state.tab))mountPackDialog();if(state.tab==="upgrade")mountUpgradeDialog();
 }
 
+function slotRating(p,position){return Math.round(p.overall*lineup.fit(p,position));}
+function knownIncidents(s){
+ return s.spatialProgress==null?(s.fixture.report.incidents||[]).filter(e=>e.minute<=s.minute):spatialVisible(s).incidents;
+}
 function liveManagerPanel(s){
  if(!s.paused||s.finished||(!s.uiManagerOpen&&!s.halftimeBreak))return "";
- const currentFitness=live.fitnessAt(s),p=s.plan,ss=lineup.slots(p.formation),by=new Map(s.team.players.map(x=>[x.id,x])),out=s.selectedOut,slot=Number.isInteger(out)?ss[out]:null,allowed=live.canSub(s),selected=s.selectedIn,canConfirm=allowed&&slot&&p.bench.includes(selected)&&lineup.fit(by.get(selected),slot.position)>0;
+ const currentFitness=live.fitnessAt(s),p=s.plan,ss=lineup.slots(p.formation),by=new Map(s.team.players.map(x=>[x.id,x]));
+ const out=s.selectedOut,slot=Number.isInteger(out)?ss[out]:null,reason=live.subReason(s),allowed=!reason,selected=s.selectedIn;
+ const events=knownIncidents(s),has=(id,type)=>events.some(e=>e.playerId===id&&e.type===type);
+ const leaving=by.get(p.ids[out]),incoming=by.get(selected);
+ const canConfirm=allowed&&slot&&leaving&&!has(leaving.id,"red")&&p.bench.includes(selected)&&lineup.fit(incoming,slot.position)>0;
+ const condition=player=>Math.round(fitness.value(currentFitness,player.id));
  const card=(player,position,ovr,target,active,disabled,incident="")=>'<button type="button" class="broadcast-player '+(active?"active":"")+'" '+target+' aria-pressed="'+active+'" '+(disabled?"disabled":"")+'><span class="broadcast-player-photo">'+framedPlayer(player,s.team,true)+'</span><span class="broadcast-player-info"><strong>'+esc(player.nameKo||player.name)+'</strong><small>'+esc(position)+' · 체력 '+Math.round(fitness.value(currentFitness,player.id))+'</small>'+incident+'</span><b>'+ovr+'</b></button>';
- const starters=p.ids.map((id,i)=>{const player=by.get(id),red=(s.fixture.report.incidents||[]).some(e=>e.type==="red"&&e.playerId===id&&e.minute<=s.minute),injured=(s.fixture.report.incidents||[]).some(e=>e.type==="injury"&&e.playerId===id&&e.minute<=s.minute);return card(player,ss[i].position,Math.round(player.overall*lineup.fit(player,ss[i].position)),'data-live-out="'+i+'"',i===out,!allowed||red,red?'<small class="squad-unavailable">퇴장</small>':injured?'<small class="squad-unavailable">부상 · 교체 필요</small>':'');}).join("");
- const reserves=p.bench.map(id=>{const player=by.get(id),fit=slot?lineup.fit(player,slot.position):0;return card(player,player.position,slot&&fit?Math.round(player.overall*fit):player.overall,'data-live-in="'+esc(id)+'"',selected===id,!allowed||!fit);}).join("")||'<p class="comp-note">남은 후보가 없습니다.</p>';
- const sub='<div class="broadcast-sub-summary"><span>교체 '+s.subCount+' / '+live.MAX_SUBS+'명 · 기회 '+s.windows.length+' / '+live.MAX_WINDOWS+'회</span><span>하프타임은 기회 차감 없음</span></div><p class="comp-note">'+(allowed?"선발과 후보를 선택하고 교체를 적용하세요.":"현재 교체 가능한 시간이 아니거나 횟수를 모두 사용했습니다.")+'</p><div class="broadcast-sub-grid"><div><h4>현재 선발</h4><div class="broadcast-player-list">'+starters+'</div></div><div><h4>후보</h4><div class="broadcast-player-list">'+reserves+'</div></div></div><div class="broadcast-sub-actions">'+button("교체 적용","live-sub","button primary",!canConfirm)+button(s.halftimeBreak?"후반 킥오프":"경기 계속","live-toggle","button secondary")+'</div>';
+ const starters=p.ids.map((id,i)=>{const player=by.get(id),red=has(id,"red"),injured=has(id,"injury");return card(player,ss[i].position,Math.round(player.overall*lineup.fit(player,ss[i].position)),'data-live-out="'+i+'"',i===out,!allowed||red,red?'<small class="squad-unavailable">퇴장</small>':injured?'<small class="squad-unavailable">부상 · 교체 필요</small>':'');}).join("");
+ const reserves=p.bench.map(id=>{
+  const player=by.get(id),fit=slot?lineup.fit(player,slot.position):0;
+  return {player,fit,rating:fit?slotRating(player,slot.position):player.overall};
+ }).sort((a,b)=>slot?Number(!!b.fit)-Number(!!a.fit)||b.rating-a.rating||condition(b.player)-condition(a.player):0)
+ .map(({player,fit,rating})=>card(player,player.position,rating,'data-live-in="'+esc(player.id)+'"',selected===player.id,!allowed||!fit,
+  slot?'<small class="sub-fit">'+(fit?esc(lineup.fitLabel(fit)):"배치 불가")+'</small>':"")).join("")||'<p class="comp-note">남은 후보가 없습니다.</p>';
+ const last=s.changes?.findLast(c=>c?.type==="sub");
+ const hint=reason||(!slot?"교체할 선발 선수를 선택하세요.":!p.bench.some(id=>lineup.fit(by.get(id),slot.position))?slot.position+"에 투입할 후보가 없습니다. 다른 선발을 선택하세요.":canConfirm?"선택한 두 선수를 확인한 뒤 교체를 적용하세요.":slot.position+" 적용 OVR 순으로 표시합니다. 투입할 후보를 선택하세요.");
+ const selectedCard=(label,player)=>'<div><small>'+label+'</small><strong>'+esc(player.nameKo||player.name)+'</strong><span>'+esc(slot.position)+' · OVR '+slotRating(player,slot.position)+' · 체력 '+condition(player)+'</span></div>';
+ const review='<div class="sub-review" role="status">'+(slot&&leaving?'<div class="sub-pair">'+selectedCard("나가는 선수",leaving)+(canConfirm?selectedCard("들어오는 선수",incoming):"")+'</div>':last?'<b>교체 완료 · '+esc(last.outName)+' → '+esc(last.inName)+'</b>':"")+'<p>'+esc(hint)+'</p></div>';
+ const sub='<div class="broadcast-sub-summary"><span>교체 '+s.subCount+' / '+live.MAX_SUBS+'명 · 기회 '+s.windows.length+' / '+live.MAX_WINDOWS+'회</span><span>하프타임은 기회 차감 없음</span></div>'+review+'<div class="broadcast-sub-grid"><div><h4>현재 선발</h4><div class="broadcast-player-list">'+starters+'</div></div><div><h4>후보</h4><div class="broadcast-player-list">'+reserves+'</div></div></div><div class="broadcast-sub-actions">'+button("교체 적용","live-sub","button primary",!canConfirm)+button(s.halftimeBreak?"후반 킥오프":"경기 계속","live-toggle","button secondary")+'</div>';
  return '<section class="broadcast-manager" id="broadcast-manager-panel"><div class="broadcast-panel-head"><h2>선수 교체</h2><span>일시정지 · '+formatLiveClock(s)+'</span></div>'+(s.actionError?'<p class="error" role="alert">'+esc(s.actionError)+'</p>':'')+sub+'</section>';
 }
 function liveEventText(e,f=liveSession.fixture){const actor=eventActor(f,e),assist=e.assistId&&actor.t?.players?.find(p=>p.id===e.assistId);return {side:actor.side,team:esc(actor.t?.nameKo||"구단"),message:esc(actor.name)+" · "+(e.restart==="penalty"?"페널티킥 · ":e.restart==="freekick"?"프리킥 · ":e.restart==="corner"?(e.header?"코너킥 헤더 · ":"코너킥 · "):e.chance==="one-on-one"?"1대1 찬스 · ":"")+({goal:"득점!",save:"골키퍼 선방","on-target":"유효 슈팅",miss:e.blocked?"차단된 슈팅":"골문을 벗어난 슈팅"}[e.type]||"경기 진행")+(assist&&e.type==="goal"?" · 도움 "+esc(assist.nameKo||assist.name):"")};}
@@ -1960,7 +1983,7 @@ function broadcastAlert(e,visible=null){
 }
 function selectPitchPlayer(id){
  const s=liveSession;if(!s||s.finished||s.firstKickoffDeadline||s.secondKickoffDeadline)return;const idx=s.plan.ids.indexOf(id);if(idx<0)return;
- stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManager="sub";s.uiManagerOpen=true;s.actionError="";if(live.canSub(s)){const red=(s.fixture.report.incidents||[]).some(e=>e.playerId===id&&e.type==="red"&&e.minute<=s.minute);if(!red){s.selectedOut=idx;s.selectedIn=null;}}renderLive();el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
+ stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManager="sub";s.uiManagerOpen=true;s.actionError="";if(live.canSub(s)){const red=knownIncidents(s).some(e=>e.playerId===id&&e.type==="red");if(!red){s.selectedOut=idx;s.selectedIn=null;}}renderLive();el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
 }
 function scheduleLive(delay){
  stopLiveTimer();if(!liveSession||liveSession.paused||liveSession.finished)return;
@@ -2528,6 +2551,14 @@ function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s|
  if(s.cupFinal)crownShow(s.cupFinal,true)
 }
 
+function refreshSubSelection(s,focus){
+ const lists=()=>Array.from(el.querySelectorAll?.(".broadcast-player-list")||[]);
+ const offsets=lists().map(n=>n.scrollTop);
+ renderLive();
+ lists().forEach((n,i)=>{n.scrollTop=i===1&&focus==="out"?0:offsets[i]||0;});
+ const target=el.querySelector(focus==="done"?'.broadcast-sub-actions [data-action="live-toggle"]':'[data-live-'+focus+'].active');
+ target?.focus?.({preventScroll:true});
+}
 function handleLive(b){
  const s=liveSession;if(!s)return;
  if(b.dataset.matchView)return chooseMatchView(s,b.dataset.matchView);
@@ -2558,9 +2589,9 @@ function handleLive(b){
   s.paused=!wasRunning;return renderLive();
  }
  if(s.paused&&!s.finished){try{
-  if(b.dataset.liveOut!==undefined){const idx=Number(b.dataset.liveOut);if(live.canSub(s)&&Number.isInteger(idx)&&s.plan.ids[idx]){s.selectedOut=idx;s.selectedIn=null;}return renderLive();}
-  if(b.dataset.liveIn){if(live.canSub(s)&&Number.isInteger(s.selectedOut)&&s.plan.bench.includes(b.dataset.liveIn))s.selectedIn=b.dataset.liveIn;return renderLive();}
-  if(b.dataset.action==="live-sub"){live.substitute(s,s.selectedOut,s.selectedIn);return renderLive();}
+  if(b.dataset.liveOut!==undefined){const idx=Number(b.dataset.liveOut);if(live.canSub(s)&&Number.isInteger(idx)&&s.plan.ids[idx]){s.selectedOut=idx;s.selectedIn=null;}return refreshSubSelection(s,"out");}
+  if(b.dataset.liveIn){if(live.canSub(s)&&Number.isInteger(s.selectedOut)&&s.plan.bench.includes(b.dataset.liveIn))s.selectedIn=b.dataset.liveIn;return refreshSubSelection(s,"in");}
+  if(b.dataset.action==="live-sub"){live.substitute(s,s.selectedOut,s.selectedIn);return refreshSubSelection(s,"done");}
  }catch(err){s.actionError=err.message||"감독 지시 실패";return renderLive();}}
  if(b.dataset.speed){const n=Number(b.dataset.speed);if(live.SPEEDS.includes(n)&&!s.finished){s.speed=n;renderLive();}return;}
  switch(b.dataset.action){

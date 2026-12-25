@@ -77,6 +77,28 @@ assert.match(ctx.__pm.stat("점유율",null,null),/—/);
 assert.match(ctx.__pm.stat("슈팅",1,3),/width:25.00%.*width:75.00%/);
 click("live-toggle");assert.equal(started.paused,true);assert.equal(ctx.__pm.manager(),"");
 click("live-manage");assert.match(ctx.__pm.manager(),/현재 선발/);
+{
+ const V=ctx.FIFOSLive,report=started.fixture.report;
+ const preview={...started,minute:12,spatialProgress:.3,spatialIncidents:0,selectedOut:1,selectedIn:null};
+ const playerId=preview.plan.ids[1],incident={type:"red",playerId,minute:12,side:started.ownHome?"home":"away",at:.65};
+ preview.fixture={...started.fixture,report:{...report,incidents:[incident]}};
+ const render=()=>ctx.liveManagerPanel(preview);
+ assert.doesNotMatch(render(),/퇴장/);
+ preview.spatialProgress=.7;preview.spatialIncidents=1;
+ assert.match(render(),/퇴장/);
+ incident.type="injury";
+ assert.match(render(),/부상 · 교체 필요/);
+ const pos=ctx.FIFOSLineup.slots(preview.plan.formation)[1].position;
+ preview.selectedIn=preview.plan.bench.find(id=>ctx.FIFOSLineup.fit(preview.team.players.find(p=>p.id===id),pos)>0);
+ assert.match(render(),/나가는 선수.*들어오는 선수.*OVR/);
+ preview.windows=[2,4,6];
+ assert.match(V.subReason(preview),/기회 3회/);
+ assert.ok(V.canSub({...preview,minute:6}));
+ assert.ok(V.canSub({...preview,minute:45,halftimeBreak:true}));
+ assert.match(V.subReason({...preview,subCount:5}),/인원 5명/);
+ assert.match(V.subReason({...preview,plan:{...preview.plan,bench:[]}}),/후보가 없습니다/);
+ assert.equal(V.canSub({...preview,minute:90,spatialProgress:1}),false);
+}
 click("live-toggle");assert.equal(started.paused,false);assert.equal(ctx.__pm.manager(),"");
 const locked={id:"locked",position:"ST",x:.5,y:.5};
 const spread=ctx.FIFOSPitch.spreadPlayers([locked,{id:"other",position:"CB",x:.5,y:.5}],new Set(["locked"]));
