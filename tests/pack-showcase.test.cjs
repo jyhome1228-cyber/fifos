@@ -37,3 +37,27 @@ for(const [i,x] of [.1,.6,.81,.97,.999].entries()){
  assert.equal((tearing.match(/class="fe-admit"/g)||[]).length,tickets);
 }
 console.log("PASS: legend walkout, registration, sale, five ticket amounts and post-spend receipts.");
+
+// Only a remaining inventory item can offer a second draw inside the receipt.
+for(const id of ["starter","all-ep"]){
+ const start={...career,welcomeBundle:1};
+ const first=P.open(start,players,id,()=>.32),second=P.open(first.next,players,id,()=>.32);
+ const html=x=>render(x.next,{...x.record,phase:"revealed"});
+ assert.equal(P.freeCount(first.next,id),1);
+ assert.match(html(first),/보유 팩 1개 사용 · 1개 남음/);
+ assert.match(html(first),/data-pack-repeat=/);
+ assert.doesNotMatch(render(first.next,{...first.record,phase:"revealed",detail:true}),/data-pack-repeat|draw-receipt/);
+ assert.equal(P.freeCount(second.next,id),0);
+ assert.doesNotMatch(html(second),/data-pack-repeat/);
+ assert.equal(second.next.specialPacks.spent,0);
+ assert.equal(P.purchaseSpent(second.next),0);
+ const paid=P.open(second.next,players,id,()=>.32);
+ assert.match(html(paid),id==="starter"?/티켓 [0-9]+장 사용/:/EP 사용 · 잔액/);
+ assert.doesNotMatch(html(paid),/data-pack-repeat/);
+ const album=c=>P.view(c,players,base,{surface:"collection",collectionMode:"duplicates"});
+ assert.match(album(second.next),/data-pack-player=/);
+ assert.match(album({...second.next,recruits:[first.player]}),/등록 · 보관 1장/);
+ const sold=P.sell(second.next,players,first.record.cardId).next;
+ assert.doesNotMatch(album(sold),/data-pack-player=/);
+}
+console.log("PASS: repeat guard, duplicate storage, sales and ticket/EP receipts");

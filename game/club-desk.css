@@ -146,3 +146,40 @@
 #game-app .slot-comparison span{white-space:nowrap}
 #game-app .squad-swap-options{grid-auto-rows:max-content}
 #game-app .squad-swap-cta{min-height:40px;display:grid;place-items:center}
+
+#game-app #pack-reveal.pack-profile-dialog .pack-award-source:has(.draw-receipt){display:grid;text-align:right;gap:2px;max-width:62%}
+#game-app #pack-reveal .draw-receipt{font-size:12px;font-weight:650;color:#e4effb;line-height:1.45;font-variant-numeric:tabular-nums}
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-btn.repeat-free{background:#214360;color:white;border-color:#567996}
+#game-app .menu-cards .pack-collection header .pack-filter-group{display:flex;flex-wrap:wrap;gap:6px}
+#game-app .menu-cards .pack-collection header .pack-filter-group button{min-height:40px;white-space:nowrap}
+#game-app #upgrade-dialog .enhance-next{margin:10px 0 0;font-size:13px;line-height:1.5;font-weight:700;padding:10px;background:#eaf1f8;color:#173653;text-align:center;word-break:keep-all}
+#game-app #upgrade-dialog.tx-done .upgrade-tx-level{background:#142f4d;color:white}
+#game-app #upgrade-dialog.tx-done .upgrade-tx-level strong{color:#cefb58}
+#game-app #upgrade-dialog.tx-fail .upgrade-tx-level strong{font-size:20px}
+@media(max-width:760px){
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions:has(.repeat-free){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions:has(.repeat-free) button{width:100%;min-height:40px;padding:6px}
+ #game-app .menu-cards .pack-collection header .pack-filter-group button{flex:1 1 40%}
+ #game-app #pack-reveal.pack-profile-dialog .pack-award-source:has(.draw-receipt){font-size:11px}
+ #game-app #pack-reveal .draw-receipt{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app #pack-reveal .draw-receipt,
+ html:not([data-forza-reduce-motion=true]) #game-app #upgrade-dialog .enhance-next{animation:fe-receipt-in .22s ease-out both}
+}
+@keyframes fe-receipt-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#game-app #upgrade-dialog.tx-done .tx-money{background:#edf4fa;border-color:#375978}
+#game-app #upgrade-dialog.tx-done .tx-money strong{color:#17334e}
+#game-app #upgrade-dialog.tx-done .tx-card{background:linear-gradient(145deg,#f2f7fc,#cdddec)}
+#game-app #upgrade-dialog.tx-done .tx-header{border-color:#375978}
+#game-app #upgrade-dialog.tx-done .tx-check{color:#142f4d;border-color:#e5eef8;background:#e5eef8}
+@media(max-height:680px){
+ #game-app #upgrade-dialog .tx-info{gap:5px}
+ #game-app #upgrade-dialog .tx-body{padding:10px;align-content:start;grid-auto-rows:max-content}
+ #game-app #upgrade-dialog .upgrade-tx-level{padding:4px}
+ #game-app #upgrade-dialog .tx-money{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:6px}
+ #game-app #upgrade-dialog .tx-money strong{font-size:19px}
+ #game-app #upgrade-dialog .enhance-next{font-size:12px;margin:0;padding:6px}
+ #game-app #upgrade-dialog .tx-facts>div{padding:4px 0}
+ #game-app #upgrade-dialog .tx-copy{font-size:12px;line-height:1.4}
+}
