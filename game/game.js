@@ -1233,17 +1233,18 @@ function openSquadPlayer(id,book){
 // Game-native player transaction dialog. Nothing is persisted until confirmation.
 function playerTransactionMarkup(x,done=false){
  const money=Number.isFinite(x.amount),signed=money?(x.amount>0?"+":x.amount<0?"−":"")+num(Math.abs(x.amount)):"";
- const label=x.amount<0?"지급 EP":"획득 EP";
+ const label=x.moneyLabel||(x.amount<0?"지급 EP":"획득 EP");
+ const before=Number.isFinite(x.balance)?x.balance-x.amount:0;
  const card=x.player.face&&window.FIFOSPlayerPacks?window.FIFOSPlayerPacks.playerCard(x.player,base):framedPlayer(x.player,x.team);
  const club=x.destination?'<div class="tx-club">'+logo(x.destination,"tx-crest")+'<span><small>'+esc(x.destinationLabel||"이적 구단")+'</small><strong>'+esc(x.destination.nameKo)+'</strong></span></div>':"";
- return '<dialog id="player-transaction" class="player-transaction '+(done?"tx-done":"tx-confirm")+'" aria-labelledby="tx-title"><div class="tx-shell"><header class="tx-header"><div><span>'+esc(done?"TRANSACTION COMPLETE":x.kicker||"PLAYER TRANSACTION")+'</span><h2 id="tx-title">'+esc(done?x.successTitle:x.title)+'</h2></div><button type="button" data-tx-close aria-label="닫기">×</button></header><div class="tx-body"><div class="tx-card">'+card+'</div><div class="tx-info"><h3>'+esc(x.player.nameKo||x.player.name)+'</h3><p class="tx-meta">'+esc(x.player.position)+' · OVR '+esc(x.player.overall)+'</p>'+club+(money?'<div class="tx-money"><small>'+label+'</small><strong>'+signed+' <span>EP</span></strong></div><div class="tx-balance"><span>'+(done?"현재 잔액":"처리 후 잔액")+'</span><b>'+num(x.balance)+' EP</b></div>':"")+'<p class="tx-copy">'+esc(done?x.successCopy:x.copy)+'</p></div></div><p class="tx-error" role="alert" hidden></p><footer class="tx-actions">'+(done?'<button type="button" class="tx-primary" data-tx-close>확인</button>':'<button type="button" data-tx-close>취소</button><button type="button" class="tx-primary" data-tx-confirm>'+esc(x.action)+'</button>')+'</footer></div></dialog>';
+ return '<dialog id="player-transaction" class="player-transaction '+(done?"tx-done":"tx-confirm")+'" aria-labelledby="tx-title"><div class="tx-shell"><header class="tx-header"><div><span>'+esc(done?"TRANSACTION COMPLETE":x.kicker||"PLAYER TRANSACTION")+'</span><h2 id="tx-title">'+esc(done?x.successTitle:x.title)+'</h2></div>'+(done?'<span class="tx-check" aria-label="처리 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>':'')+'<button type="button" data-tx-close aria-label="닫기">×</button></header><div class="tx-body"><div class="tx-card">'+card+'</div><div class="tx-info"><h3>'+esc(x.player.nameKo||x.player.name)+'</h3><p class="tx-meta">'+esc(x.player.position)+' · OVR '+esc(x.player.overall)+'</p>'+club+(money?'<div class="tx-money"><small>'+label+'</small><strong>'+signed+' <span>EP</span></strong></div><div class="tx-balances"><div class="tx-balance"><span>기존 잔액</span><b>'+num(before)+' EP</b></div><div class="tx-balance"><span>'+(done?"현재 잔액":"처리 후 잔액")+'</span><b>'+num(x.balance)+' EP</b></div></div>':"")+'<p class="tx-copy">'+esc(done?x.successCopy:x.copy)+'</p></div></div><p class="tx-error" role="alert" hidden></p><footer class="tx-actions">'+(done?'<button type="button" class="tx-primary" data-tx-close data-tx-ack>확인</button>':'<button type="button" data-tx-close data-tx-cancel>취소</button><button type="button" class="tx-primary" data-tx-confirm>'+esc(x.action)+'</button>')+'</footer></div></dialog>';
 }
 function showPlayerTransaction(x,commit){
  const done=typeof commit!=="function",prev=state.career,origin=document.activeElement;
  const existing=el.querySelector("#player-transaction");if(existing){existing.close();existing.remove();}
  el.insertAdjacentHTML("beforeend",playerTransactionMarkup(x,done));
  const dialog=el.querySelector("#player-transaction");if(!dialog)return;
- const close=()=>{dialog.close();dialog.remove();if(origin?.isConnected)origin.focus?.({preventScroll:true});};
+ const close=(restore=true)=>{dialog.close();dialog.remove();if(restore&&origin?.isConnected)origin.focus?.({preventScroll:true});};
  dialog.addEventListener("cancel",e=>{e.preventDefault();close();});
  dialog.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;e.stopPropagation();
@@ -1253,10 +1254,10 @@ function showPlayerTransaction(x,commit){
   try{
    if(state.career!==prev)throw Error("구단 정보가 변경되었습니다. 취소 후 다시 시도하세요.");
    const next=commit(); // commit function validates the current transaction before persisting.
-   close();render();showPlayerTransaction({...x,balance:FIFOSEnhancement.ledger(next).balance},null);
+   close(false);render();showPlayerTransaction({...x,balance:FIFOSEnhancement.ledger(next).balance},null);
   }catch(err){const target=dialog.querySelector(".tx-error");target.hidden=false;target.textContent=err.message||"처리에 실패했습니다.";b.disabled=false;}
  });
- dialog.showModal();dialog.querySelector("[data-tx-close]")?.focus();
+ dialog.showModal();dialog.querySelector(done?"[data-tx-ack]":"[data-tx-cancel]")?.focus({preventScroll:true});
 }
 function transferToSquad(next,id,name){
  state.career=next;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadSelected=id;state.squadFilter="all";state.squadGroup="all";state.squadNotice=name+" · 선수단 등록 완료";
@@ -1311,7 +1312,7 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
  if(d.packSell){
   try{
    const c=state.career,result=api.sell(c,packPlayers,d.packSell),name=result.player.nameKo,ep=result.record.ep;
-   showPlayerTransaction({player:result.player,team:byClub(c.clubId),kicker:"CARD SALE",title:"선수카드 판매",successTitle:"카드 판매 완료",amount:ep,balance:FIFOSEnhancement.ledger(result.next).balance,copy:"보관 중인 카드 1장만 판매합니다. 등록된 선수와 선발 명단은 유지됩니다.",successCopy:"보관함에서 카드 1장이 제거되고 EP가 지급되었습니다.",action:"카드 판매"},()=>{
+   showPlayerTransaction({player:result.player,team:byClub(c.clubId),kicker:"CARD SALE",moneyLabel:"카드 판매 수익",title:"선수카드 판매",successTitle:"카드 판매 완료",amount:ep,balance:FIFOSEnhancement.ledger(result.next).balance,copy:"보관 중인 카드 1장만 판매합니다. 등록된 선수와 선발 명단은 유지됩니다.",successCopy:"보관함에서 카드 1장이 제거되고 EP가 지급되었습니다.",action:"카드 판매"},()=>{
     const fresh=api.sell(c,packPlayers,d.packSell);core.update(localStorage,c,fresh.next);state.career=fresh.next;readSaves();
     packUI.error="";packUI.notice=name+" 카드 1장 판매 완료 · +"+num(ep)+" EP";packUI.reveal=null;state.tab="cards";return fresh.next;
    });
@@ -2222,7 +2223,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
    const t=byClub(seller),p=t.players.find(x=>x.id===id);
    if(k==="sign"){
     const fee=c.bids[id].fee;
-    showPlayerTransaction({player:p,team:t,destination:byClub(c.clubId),destinationLabel:"영입 구단",kicker:"TRANSFER IN",title:"선수 영입 확정",successTitle:"선수 영입 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,copy:"이적료를 지급하고 선수를 예비 명단에 등록합니다.",successCopy:"새 선수가 선수단에 등록되었습니다.",action:"영입 확정"},()=>{
+    showPlayerTransaction({player:p,team:t,destination:byClub(c.clubId),destinationLabel:"영입 구단",kicker:"TRANSFER IN",moneyLabel:"이적료 지급",title:"선수 영입 확정",successTitle:"선수 영입 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,copy:"이적료를 지급하고 선수를 예비 명단에 등록합니다.",successCopy:"새 선수가 선수단에 등록되었습니다.",action:"영입 확정"},()=>{
      const next=window.FIFOSRoster.bid(c,l,seller,id,k,seasonLeagues(c));core.update(localStorage,c,next);state.career=next;state.tab="squad";state.squadGroup="all";state.squadFilter="all";state.squadSelected=id;state.squadNotice=p.nameKo+" 영입 완료 · "+num(fee)+" EP 지급";readSaves();return next;
     });return;
    }
@@ -2246,7 +2247,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
    const l=seasonLeagues(c).find(x=>x.id===c.leagueId);
    if(k==="accept"){
     const o=c.market.offers[id],p=byClub(c.clubId).players.find(q=>q.id===id);
-    showPlayerTransaction({player:p,team:byClub(c.clubId),destination:byClub(o.buyer),kicker:"TRANSFER OUT",title:"선수 이적 승인",successTitle:"선수 이적 완료",amount:o.fee,balance:FIFOSEnhancement.ledger(c).balance+o.fee,copy:"승인하면 선수와 해당 카드는 구단을 떠납니다. 선발 명단이 필요한 경우 자동으로 조정됩니다.",successCopy:"이적이 확정되었으며 이적료가 지급되었습니다.",action:"이적 승인"},()=>{
+    showPlayerTransaction({player:p,team:byClub(c.clubId),destination:byClub(o.buyer),kicker:"TRANSFER OUT",moneyLabel:"이적료 수입",title:"선수 이적 승인",successTitle:"선수 이적 완료",amount:o.fee,balance:FIFOSEnhancement.ledger(c).balance+o.fee,copy:"승인하면 선수와 해당 카드는 구단을 떠납니다. 선발 명단이 필요한 경우 자동으로 조정됩니다.",successCopy:"이적이 확정되었으며 이적료가 지급되었습니다.",action:"이적 승인"},()=>{
      const next=window.FIFOSRoster.trade(c,l,id,k);core.update(localStorage,c,next);state.career=next;state.error="";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;readSaves();return next;
     });return;
    }
@@ -2285,7 +2286,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
     const row=b.closest(".desk-row");
     const id=b.dataset.renew,p=t.players.find(q=>q.id===id),wage=Number(row.querySelector("input").value),years=Number(row.querySelector("select").value),fee=ClubDesk.fee(wage,years);
     if(!p)throw Error("계약 대상 선수를 확인하세요.");
-    showPlayerTransaction({player:p,team:t,kicker:"CONTRACT RENEWAL",title:"재계약 제안",successTitle:"재계약 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,copy:years+"년 계약 · 연봉 "+num(wage)+" EP. 계약이 성사되면 계약금이 차감됩니다.",successCopy:years+"년 재계약을 체결했습니다.",action:"계약 제안"},()=>{
+    showPlayerTransaction({player:p,team:t,kicker:"CONTRACT RENEWAL",moneyLabel:"계약금 지급",title:"재계약 제안",successTitle:"재계약 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,copy:years+"년 계약 · 연봉 "+num(wage)+" EP. 계약이 성사되면 계약금이 차감됩니다.",successCopy:years+"년 재계약을 체결했습니다.",action:"계약 제안"},()=>{
      const next=ClubDesk.renew(c,t,id,years,wage);core.update(localStorage,c,next);state.career=next;readSaves();return next;
     });return;
    }else if(b.dataset.freeAgent)next=ClubDesk.sign(c,b.dataset.freeAgent);

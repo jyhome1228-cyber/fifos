@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 let current,paint="";
 const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(q){return q==="#player-transaction"?current:null},insertAdjacentHTML(where,html){
  paint=html;const listeners={},error={hidden:true,textContent:""};
- current={open:false,listeners,error,querySelector(q){return q===".tx-error"?error:{focus(){}}},addEventListener(k,fn){listeners[k]=fn},showModal(){this.open=true},close(){this.open=false},remove(){if(current===this)current=null}};
+ current={open:false,listeners,error,querySelector(q){return q===".tx-error"?error:{focus:()=>{this.focused=q}}},addEventListener(k,fn){listeners[k]=fn},showModal(){this.open=true},close(){this.open=false},remove(){if(current===this)current=null}};
 }};
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/game/game.js"}},window:null,setTimeout(){},clearTimeout(){},scrollTo(){}});ctx.window=ctx;
@@ -22,13 +22,13 @@ test("transfer modal shows player and club; only confirmation commits once and p
  const p=team.players.find(q=>q.position!=="GK"),listed=R.trade(career,league,p.id,"list"),offer=R.offerRound(listed,league,"league1"),o=offer.market.offers[p.id];
  const buyer=league.teams.find(t=>t.id===o.buyer),balance=E.ledger(offer).balance;
  ctx.__tx.setup(offer,league);let count=0,saved=offer;
- const data={player:p,team,destination:buyer,title:"선수 이적 승인",successTitle:"선수 이적 완료",action:"이적 승인",amount:o.fee,balance:balance+o.fee,copy:"선수와 카드는 떠납니다.",successCopy:"이적료 지급"};
+ const data={player:p,team,destination:buyer,title:"선수 이적 승인",successTitle:"선수 이적 완료",action:"이적 승인",amount:o.fee,moneyLabel:"이적료 수입",balance:balance+o.fee,copy:"선수와 카드는 떠납니다.",successCopy:"이적료 지급"};
  const commit=()=>{count++;saved=R.trade(offer,league,p.id,"accept");ctx.__tx.set(saved);return saved};
  ctx.__tx.show(data,commit);
- assert.match(paint,/class="card-art fe-card"/);assert.ok(paint.includes(p.nameKo));assert.ok(paint.includes(buyer.nameKo));assert.match(paint,/처리 후 잔액/);
+ assert.match(paint,/class="card-art fe-card"/);assert.ok(paint.includes(p.nameKo));assert.ok(paint.includes(buyer.nameKo));assert.match(paint,/처리 후 잔액/);assert.match(paint,/기존 잔액/);assert.match(paint,/이적료 수입/);assert.equal(current.focused,"[data-tx-cancel]");assert.ok(!paint.includes("tx-check"));
  click(current,"data-tx-close");assert.equal(count,0);assert.equal(current,null);assert.equal(saved,offer);
  ctx.__tx.show(data,commit);const pending=current,b=click(pending,"data-tx-confirm");
- assert.equal(count,1);assert.equal(b.disabled,true);assert.equal(E.ledger(saved).balance,balance+o.fee);assert(!R.withTeam(saved,team).players.some(x=>x.id===p.id));assert.match(paint,/선수 이적 완료/);assert.match(paint,/현재 잔액/);
+ assert.equal(count,1);assert.equal(b.disabled,true);assert.equal(E.ledger(saved).balance,balance+o.fee);assert(!R.withTeam(saved,team).players.some(x=>x.id===p.id));assert.match(paint,/선수 이적 완료/);assert.match(paint,/현재 잔액/);assert.match(paint,/tx-check/);assert.equal(current.focused,"[data-tx-ack]");
  click(current,"data-tx-close");assert.equal(count,1);
 });
 test("stored-card sale preview preserves roster; confirmation sells one copy and credits EP",()=>{

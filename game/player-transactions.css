@@ -1,9 +1,10 @@
 /* Player-facing transactions: consistent club-neutral broadcast palette. */
-#game-app .player-transaction{position:fixed;inset:0;margin:auto;width:min(600px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);overflow:auto;padding:0;border:1px solid #a8b9ca;border-radius:0;background:#fff;color:#152d44;box-shadow:0 24px 80px #081b30aa}
+#game-app .player-transaction{position:fixed;inset:0;margin:auto;width:min(600px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid #a8b9ca;border-radius:0;background:#fff;color:#152d44;box-shadow:0 24px 80px #081b30aa}
 #game-app .player-transaction::backdrop{background:#081729bd;backdrop-filter:blur(3px)}
-#game-app .tx-shell{display:grid;gap:0}
+#game-app .tx-shell{display:grid;gap:0;overflow:hidden}
 #game-app .tx-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 23px;background:linear-gradient(125deg,#10243b,#1e405b);color:#fff;border-top:3px solid #d1ad63}
 #game-app .tx-header span{font-size:10px;letter-spacing:.12em;color:#d8bb77;font-weight:800}
+#game-app .tx-header>div{flex:1;min-width:0}
 #game-app .tx-header h2{font-size:22px;line-height:1.3;letter-spacing:-.04em;margin:3px 0 0;color:#fff}
 #game-app .tx-header button{background:transparent;color:#fff;border:1px solid #ffffff55;font-size:22px;width:36px;height:36px;min-width:36px;padding:0}
 #game-app .tx-body{display:grid;grid-template-columns:minmax(120px,36%) minmax(0,1fr);align-items:center;gap:22px;padding:22px 23px}
@@ -21,6 +22,8 @@
 #game-app .tx-money{background:#eef4fa;border-left:3px solid #4a789f;padding:10px 12px;display:grid;gap:3px}
 #game-app .tx-money strong{color:#173e5f;font-size:29px;line-height:1.12;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 #game-app .tx-money strong span{font-size:14px}
+#game-app .tx-balances{display:grid;gap:5px;padding:3px 0 7px;border-bottom:1px solid #e1e7ed}
+#game-app .tx-balances .tx-balance:last-child b{font-size:17px}
 #game-app .tx-balance{display:flex;justify-content:space-between;gap:6px;align-items:baseline;color:#506579;font-size:12px;flex-wrap:wrap}
 #game-app .tx-balance b{color:#17334e;font-size:14px}
 #game-app .tx-copy{font-size:13px;line-height:1.6;margin:0;color:#43586c;word-break:keep-all;overflow-wrap:anywhere}
@@ -32,22 +35,26 @@
 #game-app .tx-error{margin:0 23px 12px;padding:10px;background:#fff0ee;color:#a32c26;font-size:13px}
 #game-app .tx-error[hidden]{display:none}
 #game-app .tx-done .tx-header{border-color:#f2cc73}
-#game-app .tx-done .tx-card{background:radial-gradient(ellipse at 50% 35%,#ffedb9,#bd913d 85%);box-shadow:inset 0 0 20px #a97a26}
+#game-app .tx-done .tx-card{background:radial-gradient(ellipse at 50% 35%,#fff9e8,#d8c49a 85%)}
+#game-app .tx-header .tx-check{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #f0d595;background:#f0d595;color:#15334b;border-radius:50%}
+#game-app .tx-check svg{width:24px;height:24px}
 #game-app .tx-done .tx-money{border-color:#b78b35;background:#fff5da}
-#game-app .tx-done .tx-money strong{color:#74521d}
+#game-app .tx-done .tx-money strong{color:#654511;font-size:33px}
 #game-app .tx-done .tx-actions .tx-primary{background:#153a59;color:#fff}
 @media(prefers-reduced-motion:no-preference){
- #game-app .player-transaction[open] .tx-shell{animation:tx-enter .24s cubic-bezier(.16,.8,.24,1) both}
- #game-app .player-transaction[open] .tx-card>*,#game-app .recruit-confirm-dialog[open] .recruit-confirm-card{animation:tx-card-in .45s cubic-bezier(.16,.8,.24,1) both}
- #game-app .tx-done[open] .tx-card::after{content:"";position:absolute;inset:-45%;background:linear-gradient(115deg,transparent 42%,#fff9 49%,transparent 56%);pointer-events:none;animation:tx-shine .95s ease-out both}
- #game-app .tx-done[open] .tx-money{animation:tx-credit .4s .16s ease-out both}
+ #game-app .tx-confirm[open] .tx-body{animation:tx-enter .20s ease-out both}
+ #game-app .tx-done[open] .tx-check{animation:tx-check-in .34s cubic-bezier(.2,.8,.2,1) both}
+ #game-app .tx-confirm[open] .tx-card>*,#game-app .recruit-confirm-dialog[open] .recruit-confirm-card{animation:tx-card-in .45s cubic-bezier(.16,.8,.24,1) both}
+ #game-app .tx-done[open] .tx-card::after{content:"";position:absolute;inset:-45%;background:linear-gradient(115deg,transparent 42%,#fff5 49%,transparent 56%);pointer-events:none;animation:tx-shine .65s ease-out both}
+ #game-app .tx-done[open] .tx-money{animation:tx-credit .32s ease-out both}
  #game-app .pack-profile-dialog[open] .pack-result-card{animation:tx-card-in .34s cubic-bezier(.16,.8,.24,1) both}
  @media(hover:hover){#game-app .pack-owned-item .fe-card{transition:transform .2s ease,filter .2s ease;transform-origin:center}#game-app .pack-owned-item:hover .fe-card{transform:translateY(-3px);filter:drop-shadow(0 4px 4px #152d4422)}}
 }
-@keyframes tx-enter{from{opacity:0;transform:translateY(8px) scale(.975)}to{opacity:1;transform:none}}
-@keyframes tx-card-in{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes tx-check-in{from{transform:scale(.78)}to{transform:none}}
+@keyframes tx-enter{from{transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes tx-card-in{from{opacity:.85;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes tx-shine{from{transform:translateX(-80%);opacity:0}25%{opacity:1}to{transform:translateX(80%);opacity:0}}
-@keyframes tx-credit{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes tx-credit{from{transform:translateY(3px)}to{opacity:1;transform:none}}
 @media(max-width:550px){
  #game-app .tx-header{padding:14px}
  #game-app .tx-header h2{font-size:19px}
@@ -59,4 +66,10 @@
  #game-app .tx-actions{padding:12px 14px}
  #game-app .tx-actions button{flex:1}
 }
-html[data-forza-reduce-motion="true"] #game-app :is(.tx-shell,.tx-card>*,.tx-card::after,.tx-money,.recruit-confirm-card,.pack-result-card){animation:none!important}
+html[data-forza-reduce-motion="true"] #game-app :is(.tx-shell,.tx-body,.tx-check,.tx-card>*,.tx-card::after,.tx-money,.recruit-confirm-card,.pack-result-card){animation:none!important}
+
+/* Only the top transaction dialog is visible; cancel reveals the original panel. */
+#game-app:has(.player-transaction[open]) dialog[open]:not(.player-transaction){visibility:hidden}
+#game-app:has(.player-transaction[open]) dialog[open]:not(.player-transaction)::backdrop{background:transparent;backdrop-filter:none}
+#game-app .tx-actions button:focus-visible{outline:2px solid #527da2;outline-offset:2px}
+@media(max-width:550px){#game-app .tx-done .tx-money strong{font-size:26px}#game-app .tx-header{gap:8px}#game-app .tx-header .tx-check{width:30px;height:30px}#game-app .tx-check svg{width:18px;height:18px}}
