@@ -157,7 +157,6 @@
 #game-app .result-receipt .receipt-net small{font-size:12px;color:#d8e8f5;font-weight:700}
 #game-app .result-receipt .receipt-net strong{font-size:25px;line-height:1.15;color:#ffdb87;font-variant-numeric:tabular-nums}
 #game-app .result-receipt .receipt-net strong span{font-size:14px}
-#game-app .match-prize.result-receipt .fin-line{flex:1 1 260px;min-width:0;padding-left:16px;border-left:1px solid #ffffff35;color:#e5eff8;line-height:1.65}
 #game-app .result-receipt>.match-ticket{margin:0 0 0 auto;padding-left:16px;border-left:1px solid #ffffff35}
 @media(max-width:560px){
  #game-app .result-fulltime>.result-mom:has(.mom-header){grid-template-columns:79px minmax(0,1fr);gap:9px;padding:10px}
@@ -165,10 +164,59 @@
  #game-app .result-fulltime .mom-header>div:first-child>strong{font-size:14px}
  #game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-stats b{font-size:19px}
  #game-app .match-prize.result-receipt{padding:12px;gap:9px}
- #game-app .match-prize.result-receipt .fin-line{order:1;flex-basis:100%;padding:9px 0 0;border-left:0;border-top:1px solid #ffffff35}
  #game-app .result-receipt .receipt-net{min-width:0}
  #game-app .result-receipt .receipt-net strong{font-size:21px}
  #game-app .result-receipt>.match-ticket{padding-left:10px}
  #game-app .match-ticket-art{width:42px;height:29px}
  #game-app .match-ticket-copy b{font-size:17px}
 }
+
+#game-app .match-prize.result-receipt{background:#112e4b;gap:10px 12px}
+#game-app .result-receipt .ft-balance{display:flex;align-items:center;flex:1 0 100%;gap:6px 16px;flex-wrap:wrap;border-top:1px solid #ffffff35;padding-top:10px;color:#d4e4f5;font-size:12px}
+#game-app .ft-balance strong{color:white;font-size:14px;font-variant-numeric:tabular-nums}
+#game-app .ft-balance span:last-child{margin-left:auto}
+#game-app .ft-ledger{background:#edf3f9;color:#163451;font-size:13px}
+#game-app .ft-ledger summary{cursor:pointer;padding:13px 15px;font-weight:700;min-height:44px;box-sizing:border-box}
+#game-app .ft-ledger dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:6px 24px;padding:0 15px 14px;margin:0}
+#game-app .ft-ledger dl div{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #d1deec;padding-top:7px}
+#game-app .ft-ledger dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+#game-app .rating-tools{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+#game-app .rating-tools>div{display:flex}
+#game-app .rating-tools>div:first-child{display:none}
+#game-app .rating-tools button{border:1px solid #ccd7e2;border-radius:0;background:#fff;color:#193953;min-height:44px;padding:7px 16px;font:inherit;font-size:13px;cursor:pointer}
+#game-app .rating-tools button[aria-pressed=true]{background:#173654;border-color:#173654;color:white;font-weight:700}
+#game-app .result-rating-panel .result-rating-teams{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){
+ #game-app .rating-tools{justify-content:space-between}
+ #game-app .rating-tools>div:first-child{display:flex}
+ #game-app .rating-tools button{padding:5px 9px;font-size:12px}
+ #game-app .result-rating-panel .result-rating-teams{grid-template-columns:minmax(0,1fr)}
+ #game-app .result-rating-panel[data-side=home] [data-rating-side=away],#game-app .result-rating-panel[data-side=away] [data-rating-side=home]{display:none}
+}
+@media(max-width:580px){
+ #game-app .result-receipt .ft-balance{display:grid;grid-template-columns:auto 1fr;gap:5px 8px}
+ #game-app .ft-balance strong{text-align:right;font-size:13px}
+ #game-app .ft-balance strong:nth-child(3){grid-row:2;grid-column:2}
+ #game-app .ft-balance span:last-child{margin:0;grid-row:2;grid-column:1}
+ #game-app .rating-tools button{padding-inline:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #game-app .postmatch-body .result-receipt{animation:ft-paid .27s ease-out both}
+ @keyframes ft-paid{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+#game-app .result-fulltime>.ft-ledger{grid-column:1/-1;order:2}
+#game-app .result-fulltime>.manager-level-reward{grid-column:1/-1;order:3}
+#game-app .result-fulltime>.result-receipt .ft-balance strong{color:white;font-size:14px}
+#game-app .result-fulltime>.result-receipt .receipt-net strong{color:white}
+#game-app .result-rating-player small{word-break:keep-all}
+@media(min-width:901px){
+ #game-app .result-fulltime>.result-receipt .ft-balance{flex:1 1 370px;justify-content:flex-end;border-top:0;padding:0}
+ #game-app .result-fulltime>.result-receipt .ft-balance span:last-child{margin-left:0}
+ #game-app .result-fulltime>.result-receipt>.match-ticket{margin-left:0}
+}
+@media(max-width:900px){
+ #game-app .result-fulltime>.match-prize.result-receipt{order:0}
+ #game-app .result-fulltime>.ft-ledger,#game-app .result-fulltime>.manager-level-reward{order:0}
+}
+#game-app .result-fulltime .score-center>span:last-child{word-break:keep-all;overflow-wrap:anywhere}
+#game-app .postmatch-actions .button{min-height:44px}

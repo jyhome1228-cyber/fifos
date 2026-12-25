@@ -479,13 +479,24 @@ function payMatch(career,f,cup=false,before=state.career,starters){
 function matchTicket(count){
  return '<span class="match-ticket" aria-label="선수팩 티켓 '+num(count)+'장 획득"><span class="match-ticket-art" aria-hidden="true"><span>★</span><i></i></span><span class="match-ticket-copy"><small>선수팩 티켓</small><b>+'+num(count)+'장</b></span></span>';
 }
+function resultSettlement(row,reward){
+ const parts=[["경기 보상",reward.ep],["중계권",row.tv],["입장료",row.gate],["스폰서",row.sponsor],["선수 급여",-row.wages]];
+ const entries=parts.map(([name,n])=>'<div><dt>'+name+'</dt><dd>'+(n>0?"+":"")+num(n)+' EP</dd></div>').join("");
+ return '<details class="ft-ledger"><summary>경기 정산 내역</summary><dl>'+entries+(row.home?'<div><dt>관중</dt><dd>'+num(row.attendance)+'명</dd></div>':"")+'</dl></details>';
+}
+function resultBalance(s,row){
+ const packs=window.FIFOSPlayerPacks;
+ if(state.page!=="postmatch"||!packs?.earned||!window.FIFOSEnhancement?.ledger)return "";
+ const ep=FIFOSEnhancement.ledger(s).balance,tickets=packs.earned(s).total-(s.specialPacks?.spent||0);
+ return '<div class="ft-balance"><span>정산 후 보유</span><strong>'+num(ep)+' EP</strong><strong>티켓 '+num(tickets)+'장</strong><span>감독 XP +'+(1+(row?.xp||0))+'</span></div>';
+}
 function matchPrize(f,s){
  const key=s.season+"|"+(f.cup||/^R\d+-/.test(f.id)?"cup":"league")+"|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
  const reward=s.matchRewards?.[key];
  if(!reward)return "";
  const levelReward=reward.managerLevel?'<div class="manager-level-reward" role="status"><div><span>감독 레벨업</span><strong>LV. '+reward.managerLevel+'</strong></div>'+matchTicket(reward.managerTickets)+'</div>':"";
  const row=s.finances?.[key],net=reward.ep+(row?row.tv+row.gate+row.sponsor-row.wages:0);
- return '<div class="match-prize result-receipt"><div class="receipt-net"><small>'+(row?'경기 순수입':'경기 보상')+'</small><strong>'+(net>0?'+':'')+num(net)+' <span>EP</span></strong></div>' +financeLine(s.finances?.[key])+(reward.ticket?matchTicket(reward.ticket):'')+'</div>'+levelReward;
+ return '<div class="match-prize result-receipt"><div class="receipt-net"><small>'+(row?'경기 순수입':'경기 보상')+'</small><strong>'+(net>0?'+':'')+num(net)+' <span>EP</span></strong></div>' +(reward.ticket?matchTicket(reward.ticket):'')+resultBalance(s,row)+'</div>'+levelReward+(row?resultSettlement(row,reward):"");
 }
 function cupCommit(base,fixture,starters){
  if(fixture.competition){
@@ -848,23 +859,39 @@ function incidentList(events,f){return (events||[]).map(e=>'<div class="live-cha
 function matchSideName(f,side,clubId=state.career?.clubId){return f[side]===clubId?"내 구단":"상대 구단";}
 function matchSideBadge(f,side,clubId=state.career?.clubId){return '<span class="match-side-badge '+(f[side]===clubId?"is-own":"is-rival")+'">'+matchSideName(f,side,clubId)+'</span>';}
 function eventActor(f,e){const side=e.type==="save"?(e.side==="home"?"away":"home"):e.side,t=byClub(f[side]),id=e.type==="save"?e.keeperId:e.playerId,p=t?.players?.find(p=>p.id===id)||(state.career&&f[side]===state.career.clubId?FIFOSRoster.archived(state.career).find(p=>p.id===id):null);return {side,t,p,name:p?.nameKo||p?.name||(e.type==="save"?"골키퍼":e.playerName||"선수")};}
+function reportPlayer(team,id){
+ return team?.players.find(p=>p.id===id)||(team?.id===state.career?.clubId&&id?window.FIFOSRoster?.archived(state.career).find(p=>p.id===id):null);
+}
 function resultMom(f){const r=f.report;if(!r?.ratings)return "";
- const h=byClub(f.home),a=byClub(f.away),mom=r.ratings.mom,team=mom?.side==="home"?h:a,player=team?.players.find(p=>p.id===mom?.id),mr=mom&&ratings.rows(r,mom.side).find(p=>p.id===mom.id);
+ const h=byClub(f.home),a=byClub(f.away),mom=r.ratings.mom,team=mom?.side==="home"?h:a,player=reportPlayer(team,mom?.id),mr=mom&&ratings.rows(r,mom.side).find(p=>p.id===mom.id);
  const hero=mom&&mr?'<article class="result-mom" '+(team?clubTint(team):'')+'><header class="mom-header"><div><span class="result-mom-kicker">MAN OF THE MATCH</span><strong>경기 최우수 선수</strong></div><div class="result-mom-score"><small>경기 평점</small><b>'+mom.rating.toFixed(1)+'<span> / 10</span></b></div></header><div class="result-mom-portrait framed-detail-photo">'+(player?framedPlayer(player,team):'')+'</div><div class="result-mom-info"><h3>'+esc(player?.nameKo||player?.name||mom.id)+'</h3><div class="result-mom-club">'+logo(team,"result-mom-crest")+'<span>'+esc(team?.nameKo||"")+'</span>'+matchSideBadge(f,mom.side)+'</div><p>'+esc(mr.position)+' · '+mr.minutes+'분 출전</p><div class="result-mom-stats"><span><b>'+mr.goals+'</b>득점</span><span><b>'+mr.assists+'</b>도움</span><span><b>'+(mr.position==="GK"?mr.saves:mr.shots)+'</b>'+(mr.position==="GK"?"선방":"슈팅")+'</span></div></div></article>':'';
  return hero;
 }
 function ratingPanel(f){
  const r=f.report;if(!r?.ratings)return '<section class="dash-card rating-panel"><h2>선수 평점</h2><p class="comp-note">이전 경기에는 선수별 평점 데이터가 없습니다.</p></section>';
- const h=byClub(f.home),a=byClub(f.away),mom=r.ratings.mom;
+ const mom=r.ratings.mom;
  const score=n=>'<span class="player-rating '+(n>=8?"rating-high":n>=7?"rating-good":n<6?"rating-low":"rating-mid")+'">'+n.toFixed(1)+'</span>';
  const table=(side,t)=>{
-  const rows=ratings.rows(r,side),starters=new Set((r[side+"XI"]||[]).map(p=>p.id)),isMom=p=>mom?.side===side&&mom.id===p.id;
-  return '<div class="result-rating-team" '+(t?clubTint(t):'')+'><header>'+logo(t,"result-rating-crest")+'<div><h3>'+esc(t?.nameKo||side)+'</h3><span>'+(side==="home"?"홈":"원정")+' · '+rows.length+'명 출전</span></div><div class="result-team-average"><small>평균</small><b>'+(rows.length?(rows.reduce((sum,p)=>sum+p.rating,0)/rows.length).toFixed(1):"—")+'</b></div></header><div class="result-rating-labels"><span>선수</span><span>득점/도움</span><span>평점</span></div><div class="result-rating-list">'+rows.map(p=>{
-    const person=t?.players.find(x=>x.id===p.id),metrics=p.position==="GK"?'선방 '+p.saves+' · 실점 '+p.conceded:'슈팅 '+p.shots+' · 유효 '+p.onTarget;
-    return '<article class="result-rating-row '+(isMom(p)?"is-mom":"")+'"><div class="result-rating-player"><div class="result-rating-photo">'+(person?framedPlayer(person,t,true):'')+'</div><div><strong>'+esc(person?.nameKo||person?.name||p.id)+(isMom(p)?'<span class="result-mom-mini">MOM</span>':'')+'</strong><small>'+esc(p.position)+' · '+p.minutes+'′ · '+(starters.has(p.id)?"선발":"교체")+'</small><small>'+metrics+(p.red?" · 퇴장":p.yellow?" · 경고 "+p.yellow:"")+'</small></div></div><div class="result-rating-ga"><b>'+p.goals+'</b><span>/</span><b>'+p.assists+'</b></div>'+score(p.rating)+'</article>';
+  const rows=ratings.rows(r,side).map((p,index)=>({...p,index})).sort((a,b)=>b.rating-a.rating||a.index-b.index),starters=new Set((r[side+"XI"]||[]).map(p=>p.id)),isMom=p=>mom?.side===side&&mom.id===p.id;
+  return '<div class="result-rating-team" data-rating-side="'+side+'" '+(t?clubTint(t):'')+'><header>'+logo(t,"result-rating-crest")+'<div><h3>'+esc(t?.nameKo||side)+'</h3><span>'+(side==="home"?"홈":"원정")+' · '+rows.length+'명 출전</span></div><div class="result-team-average"><small>평균</small><b>'+(rows.length?(rows.reduce((sum,p)=>sum+p.rating,0)/rows.length).toFixed(1):"—")+'</b></div></header><div class="result-rating-labels"><span>선수</span><span>득점/도움</span><span>평점</span></div><div class="result-rating-list">'+rows.map(p=>{
+    const person=reportPlayer(t,p.id),metrics=p.position==="GK"?'선방 '+p.saves+' · 실점 '+p.conceded:'슈팅 '+p.shots+' · 유효 '+p.onTarget;
+    return '<article class="result-rating-row '+(isMom(p)?"is-mom":"")+'" data-score="'+p.rating+'" data-sequence="'+p.index+'"><div class="result-rating-player"><div class="result-rating-photo">'+(person?framedPlayer(person,t,true):'')+'</div><div><strong>'+esc(person?.nameKo||person?.name||p.id)+(isMom(p)?'<span class="result-mom-mini">MOM</span>':'')+'</strong><small>'+esc(p.position)+' · '+p.minutes+'′ · '+(starters.has(p.id)?"선발":"교체")+'</small><small>'+metrics+(p.red?" · 퇴장":p.yellow?" · 경고 "+p.yellow:"")+'</small></div></div><div class="result-rating-ga"><b>'+p.goals+'</b><span>/</span><b>'+p.assists+'</b></div>'+score(p.rating)+'</article>';
   }).join("")+'</div></div>';
  };
- return '<section class="dash-card result-rating-panel"><div class="result-section-head"><h2>선수별 경기 평점</h2><span>10점 만점 · 실제 경기 기록</span></div><div class="result-rating-teams">'+table("home",h)+table("away",a)+'</div></section>';
+ const own=f.away===state.career?.clubId?"away":"home",other=own==="home"?"away":"home";
+ const tab=(key,label,active)=>'<button type="button" data-rating-view="'+key+'" aria-pressed="'+active+'">'+label+'</button>';
+ const controls='<div class="rating-tools"><div role="group" aria-label="평점 구단 선택">'+tab(own,"내 구단",true)+tab(other,"상대 구단",false)+'</div><div role="group" aria-label="선수 정렬">'+tab("score","평점순",true)+tab("sequence","출전순",false)+'</div></div>';
+ return '<section class="dash-card result-rating-panel" data-side="'+own+'"><div class="result-section-head"><h2>선수별 경기 평점</h2><span>10점 만점</span></div>'+controls+'<div class="result-rating-teams">'+table(own,byClub(f[own]))+table(other,byClub(f[other]))+'</div></section>';
+}
+function ratingView(button){
+ const panel=button.closest(".result-rating-panel"),key=button.dataset.ratingView;
+ if(!panel)return;
+ for(const b of button.parentElement.children)b.setAttribute("aria-pressed",String(b===button));
+ if(key==="home"||key==="away"){panel.dataset.side=key;return;}
+ for(const list of panel.querySelectorAll(".result-rating-list")){
+  const ordered=Array.from(list.children).sort((a,b)=>(key==="score"?b.dataset.score-a.dataset.score:0)||a.dataset.sequence-b.dataset.sequence);
+  list.append(...ordered);
+ }
 }
 const HIGHLIGHT_LABELS={goal:"골",save:"선방","on-target":"유효 슈팅",miss:"슈팅"};
 let shownHighlights=[];
@@ -2765,7 +2792,7 @@ function showPostmatch(fixture,saved){
 }
 function renderPostmatch(){
  const f=postMatch?.fixture,s=state.career;if(!f||!s){state.page="dashboard";state.tab="overview";return render();}
- el.innerHTML='<section class="workspace postmatch-shell" aria-labelledby="postmatch-heading"><header class="postmatch-header"><div><span>경기 종료 · '+esc(cupLabel(f))+'</span><h1 id="postmatch-heading" tabindex="-1">경기 결과 및 기록</h1></div></header><div class="postmatch-body">'+matchReport(f,s)+ratingPanel(f)+'</div><footer class="postmatch-actions"><span>경기 결과가 저장되었습니다.</span>'+button("다음으로","postmatch-next","button primary")+'</footer><dialog id="crown-show" aria-label="크라운 컵 결과"></dialog></section>';
+ el.innerHTML='<section class="workspace postmatch-shell" aria-labelledby="postmatch-heading"><header class="postmatch-header"><div><span>경기 종료 · '+esc(cupLabel(f))+'</span><h1 id="postmatch-heading" tabindex="-1">경기 결과 및 기록</h1></div></header><div class="postmatch-body">'+matchReport(f,s)+ratingPanel(f)+'</div><footer class="postmatch-actions"><span>경기 결과 저장 완료</span>'+button("다음으로 · 홈","postmatch-next","button primary")+'</footer><dialog id="crown-show" aria-label="크라운 컵 결과"></dialog></section>';
  el.querySelector("#postmatch-heading")?.focus?.({preventScroll:true});
 }
 function finishPostmatch(tab="overview"){
@@ -2940,7 +2967,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   const record=e.target.closest("[data-record-id]")?.dataset;
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
- const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
+ const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(handleGrowthAction(b))return;if(handleUpgradeAction(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
  if(b.dataset.press!==undefined){
   const c=state.career;
   try{const next=LeaguePress.answer(c,b.dataset.report,Number(b.dataset.press),byClub(c.clubId));core.update(careerStorage(),c,next);state.career=next;readSaves();render()}catch(e){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:e.message})}return;

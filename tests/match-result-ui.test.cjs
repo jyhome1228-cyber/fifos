@@ -7,7 +7,7 @@ const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementByI
 for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
- window.__result={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="match"},render:(f,s)=>matchReport(f,s),colors:resultComparisonColors,bar:statBar,highlights:(f,observed,live)=>highlightPanel(f,observed,live)};
+ window.__result={ratingPanel,setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="match"},render:(f,s)=>matchReport(f,s),colors:resultComparisonColors,bar:statBar,highlights:(f,observed,live)=>highlightPanel(f,observed,live)};
 `,ctx);
 const league=ctx.FIFOSCore.world([ctx.FORZAPlayerProfiles.enrichLeague(require("../data/england-division-1.json"))])[0];
 const career=ctx.FIFOSCore.createCareer("결과 검수",league,league.teams[0].id,"result-ui-test");
@@ -22,6 +22,21 @@ test("match summary keeps actual officials, MOM, home/away and reverse crests",(
  const key=career.season+"|league|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
  const rewarded={...career,matchRewards:{[key]:{ticket:1,ep:300,managerLevel:2,managerTickets:5}},finances:{[key]:{tv:137,gate:133,sponsor:0,wages:204,base:300,home:true,attendance:10982}}};
  const rewardHtml=ctx.__result.render(f,rewarded);
+ assert.match(rewardHtml,/경기 정산 내역/);
+ assert.match(rewardHtml,/선수 급여<\/dt><dd>-204 EP/);
+ assert.doesNotMatch(rewardHtml,/정산 후 보유/);
+ const reportBefore=JSON.stringify(f.report.ratings),panel=ctx.__result.ratingPanel(f);
+ assert.match(panel,/평점순/);assert.match(panel,/출전순/);
+ const teams=panel.split('data-rating-side="').slice(1);
+ assert.equal(teams.length,2);
+ for(const part of teams){
+  const scores=Array.from(part.matchAll(/data-score="([0-9.]+)"/g),m=>Number(m[1]));
+  assert.ok(scores.length>=11);assert.deepEqual(scores,[...scores].sort((a,b)=>b-a));
+ }
+ assert.equal(JSON.stringify(f.report.ratings),reportBefore);
+ ctx.__result.setup({...career,clubId:f.away},league);
+ assert.match(ctx.__result.ratingPanel(f),/data-side="away"/);
+ ctx.__result.setup(career,league);
  assert.match(rewardHtml,/경기 순수입/);assert.match(rewardHtml,/\+366 <span>EP/);
  assert.match(rewardHtml,/선수팩 티켓 1장 획득/);assert.match(rewardHtml,/선수팩 티켓 5장 획득/);
  assert.match(rewardHtml,/mom-header/);assert.match(rewardHtml,/경기 최우수 선수/);
