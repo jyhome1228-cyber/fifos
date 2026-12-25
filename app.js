@@ -47,7 +47,13 @@ function rosterContent(ps){return state.rosterView==="cards"?playerCards(ps):pla
 function portrait(p){const q=p.portrait;if(!q)return "";return '<span class="portrait" aria-hidden="true" style="background-size:300% 300%;'+portraitStyle(q,p.id)+'"></span>'}
 function swatches(t){return '<span class="club-colors" aria-label="유니폼 색상"><i class="swatch" style="background:'+color(t.primaryColor)+'"></i>'+(t.secondaryColor?'<i class="swatch" style="background:'+color(t.secondaryColor)+'"></i>':'')+'</span>'}
 const leagueNation=id=>({ENG:'잉글랜드',GER:'독일',FRA:'프랑스',ITA:'이탈리아'}[String(id).slice(0,3)]||'유럽');
-function leagueTabs(){return '<div class="league-tabs" role="group" aria-label="리그 선택">'+[["all","전체",teams.length],...leagues.map(l=>[l.id,leagueNation(l.id)+" "+Number(l.id.slice(3))+"부",l.teams.length])].map(([id,label,count])=>'<button type="button" data-league="'+id+'" class="'+(state.league===id?'active':'')+'" aria-pressed="'+(state.league===id)+'">'+label+' <span>'+count+'</span></button>').join("")+'</div>'}
+function leagueTabs(){
+ const choices=[["all","전체",teams.length],...leagues.map(l=>[l.id,leagueNation(l.id)+" "+Number(l.id.slice(3))+"부",l.teams.length])];
+ const options=choices.map(([id,label,count])=>'<option value="'+esc(id)+'" '+(state.league===id?'selected':'')+'>'+esc(label)+' · '+count+'개 구단</option>').join("");
+ return '<select class="league-picker field" aria-label="리그 선택">'+options+'</select><div class="league-tabs" role="group" aria-label="리그 선택">'+choices.map(([id,label,count])=>'<button type="button" data-league="'+id+'" class="'+(state.league===id?'active':'')+'" aria-pressed="'+(state.league===id)+'">'+label+' <span>'+count+'</span></button>').join("")+'</div>';
+}
+app.addEventListener("change",e=>{if(e.target.matches(".league-picker")){state.league=e.target.value;state.playerPage=1;render();app.querySelector(".league-picker")?.focus({preventScroll:true})}});
+
 function pageTop(title,sub){return '<div class="page-top"><div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div></div>'}
 function metrics(ts){const ids=new Set(ts.map(t=>t.id));return '<div class="metrics">'+[["구단",ts.length],["등록 선수",ts.reduce((n,t)=>n+t.players.length,0)],["경기장",ts.filter(t=>t.stadium).length],["라이벌 관계",rivalries.filter(r=>r.teamIds.every(id=>ids.has(id))).length]].map(([k,v])=>'<div class="metric"><small>'+k+'</small><b>'+fmt(v)+'</b></div>').join("")+'</div>'}
 function opt(value,label,current){return '<option value="'+esc(value)+'"'+(value===current?' selected':'')+'>'+esc(label)+'</option>'}
@@ -58,7 +64,7 @@ function clubResults(){
  $("club-grid").innerHTML=ts.map(t=>'<a class="club-card" href="#club/'+esc(t.id)+'" style="--club-accent:'+color(t.primaryColor)+'"><div class="crest-stage"><span class="division-tag">'+esc(leagueNation(t.leagueId))+' '+t.division+'부</span>'+crest(t)+'</div><div class="club-body"><div class="club-name">'+esc(t.name)+'</div><div class="club-ko">'+esc(t.nameKo)+'</div><div class="club-bottom"><span>'+esc(t.city)+' · '+esc(t.foundedYear)+'</span><span class="club-power"><small>전력</small><b class="num">'+(t.strength?.rating!=null?t.strength.rating.toFixed(1):'미정')+'</b></span></div></div></a>').join("")||'<p class="message">일치하는 구단이 없습니다.</p>';
 }
 function renderClubs(){
- app.innerHTML=pageTop("구단 도감","유럽 가상 축구 리그 · 구단의 역사, 엠블럼, 선수단")+leagueTabs()+metrics(activeLeague(teams))+'<div class="toolbar"><div class="result">구단 <small id="club-count"></small></div><input class="field" type="search" id="club-search" aria-label="구단 검색" placeholder="구단명 · 연고지 검색" value="'+esc(state.clubSearch)+'"><select class="field" id="club-sort" aria-label="구단 정렬">'+[["code","구단 순서"],["power","전력 높은 순"],["year","창단연도 순"],["capacity","경기장 규모 순"]].map(x=>opt(...x,state.clubSort)).join("")+'</select></div><div class="grid" id="club-grid"></div><p class="caption">전력은 초기 선수 능력치를 바탕으로 한 평가이며 실제 리그 순위가 아닙니다.</p>';
+ app.innerHTML=pageTop("구단 도감","4개국 10개 리그에서 구단을 선택해 선수단과 홈 경기장을 확인하세요.")+leagueTabs()+metrics(activeLeague(teams))+'<div class="toolbar"><div class="result">구단 <small id="club-count"></small></div><input class="field" type="search" id="club-search" aria-label="구단 검색" placeholder="구단명 · 연고지 검색" value="'+esc(state.clubSearch)+'"><select class="field" id="club-sort" aria-label="구단 정렬">'+[["code","구단 순서"],["power","전력 높은 순"],["year","창단연도 순"],["capacity","경기장 규모 순"]].map(x=>opt(...x,state.clubSort)).join("")+'</select></div><div class="grid" id="club-grid"></div><p class="caption">전력은 초기 선수 능력치를 바탕으로 한 평가이며 실제 리그 순위가 아닙니다.</p>';
  $("club-search").addEventListener("input",e=>{state.clubSearch=e.target.value;clubResults()});
  $("club-sort").addEventListener("change",e=>{state.clubSort=e.target.value;clubResults()});clubResults();
 }
