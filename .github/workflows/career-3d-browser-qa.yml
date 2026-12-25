@@ -3,7 +3,7 @@ on:
   push:
     branches: ['qa/broadcast-view-3ca891']
     paths:
-      - 'tests/filming.mjs'
+      - 'game/**'
       - 'tests/career-3d-browser.test.mjs'
       - 'tests/career-3d.test.mjs'
       - 'tests/camera-coverage.test.mjs'
@@ -20,30 +20,31 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 46f9a847fdba21a3d2d14f7ca016ee712a04755a
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check camera coverage, keeper poses and shared match state
+        run: |
+          node tests/player-shape.test.mjs
+          node tests/player-motion.test.mjs
+          node game/tests/goal-flow.test.cjs
+          node tests/camera-coverage.test.mjs
+          node tests/career-3d.test.mjs
       - name: Install browser test tools
         run: |
           npm install --no-save --package-lock=false playwright@1.55.0
-          npx playwright install --only-shell chromium
-      - name: Film 3D players running and celebrating on the deployed match engine
+          npx playwright install --with-deps chromium
+      - name: Play actual career match and measure WebGL frames
         run: |
-          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?rule=00818fa08b&qa=1798172046896"
-          sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y fonts-noto-cjk ffmpeg
-          for n in {1..36}; do
-            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'athlete8'; then break; fi
-            sleep 6
-          done
-          curl -fsSL "$CAREER_QA_URL&loaded=1" | grep -q "athlete8"
-          node tests/filming.mjs
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/career-3d-http.log 2>&1 &
+          node tests/career-3d-browser.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: career-3d-qa
           path: |
-            *.jpg
-            clips.json
-            film.json
-            *.mp4
+            career-3d-qa*.png
+            career-3d-qa.json
           if-no-files-found: warn
