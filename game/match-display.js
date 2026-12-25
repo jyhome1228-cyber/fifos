@@ -4,7 +4,7 @@
  // engine's fixed-step samples). Both presentations receive that same object.
  const script=root.document?.currentScript?.src;
  let modulePromise=null;
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=career1",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=career2",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(){return rendererModule().then(m=>m.preload());}
  function mount(canvas,host,onSelect,onStatus,loadRenderer=rendererModule){
   const flat=root.FIFOSPitch.mount(canvas,onSelect);

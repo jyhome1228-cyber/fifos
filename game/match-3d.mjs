@@ -25,7 +25,7 @@ function gaitWeights(speed,out){
 export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload();
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
- let renderer,scene,camera,shadows,ball,ownerMarker,ballMarker,crowd,crowdHigh,crowdLow;
+ let renderer,scene,camera,shadows,ball,ownerMarker,ballMarker,crowd,crowdLow,teamMarkers;
  const tmp=new T.Object3D(),resources=new Set(),players=[],currentById=new Map();
  let disposed=false,observer,mode='wide',lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=performance.now(),frameTimes=[],rendered=0,pixelRatio=0;
  let highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
@@ -49,7 +49,7 @@ function batchStatic(){
   }
 }
 function buildPitch(){
-  scene.background=new T.Color(0x899b9f);scene.fog=new T.Fog(0x899b9f,145,320);
+  scene.background=new T.Color(0x263e4b);scene.fog=new T.Fog(0x263e4b,145,320);
   scene.add(new T.HemisphereLight(0xf1f5ff,0x71805b,2.15));
   const sun=new T.DirectionalLight(0xfff2db,2.05);sun.position.set(-62,78,-42);scene.add(sun);
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
@@ -98,19 +98,22 @@ function buildPitch(){
     }
   }
   // Instanced low-detail audience (one draw per color-shaded geometry).
-  crowdHigh=new T.BoxGeometry(.33,.55,.30);
   // Crossed upright quads retain crowd silhouettes while using 4 instead of 12 triangles per instance.
   crowdLow=new T.BufferGeometry();crowdLow.setAttribute('position',new T.Float32BufferAttribute([-.165,-.275,0,.165,-.275,0,.165,.275,0,-.165,-.275,0,.165,.275,0,-.165,.275,0,0,-.275,-.15,0,-.275,.15,0,.275,.15,0,-.275,-.15,0,.275,.15,0,.275,-.15],3));crowdLow.computeVertexNormals();
   const crowdMat=new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide});
-  crowd=new T.InstancedMesh(crowdLow,crowdMat,4*7*52);const palette=[0x344c5c,0x8a9c9e,0xd3c5aa,0x273841,0x637c72,0x52627a];let n=0;
-  for(const s of [-1,1])for(let row=0;row<7;row++)for(let i=0;i<52;i++){
+  crowd=new T.InstancedMesh(crowdLow,crowdMat,4*7*36);const palette=[0x344c5c,0x8a9c9e,0xd3c5aa,0x273841,0x637c72,0x52627a];let n=0;
+  for(const s of [-1,1])for(let row=0;row<7;row++)for(let i=0;i<36;i++){
     const y=.55+row*.62+.39;
-    for(const end of [false,true]){const a=(i-25.5)*(end?1.48:2.4);tmp.position.set(end?s*(61+row*1.65):a,y,end?a:s*(41+row*1.65));tmp.rotation.set(0,0,0);tmp.updateMatrix();crowd.setMatrixAt(n,tmp.matrix);crowd.setColorAt(n,new T.Color(palette[(n*13+row*3)%palette.length]));n++;}
+    for(const end of [false,true]){const a=(i-17.5)*(end?2.15:3.45);tmp.position.set(end?s*(61+row*1.65):a,y,end?a:s*(41+row*1.65));tmp.rotation.set(0,0,0);tmp.updateMatrix();crowd.setMatrixAt(n,tmp.matrix);crowd.setColorAt(n,new T.Color(palette[(n*13+row*3)%palette.length]));n++;}
   }
   crowd.instanceMatrix.needsUpdate=true;scene.add(crowd);
   batchStatic();
   const shadowGeo=new T.CircleGeometry(1,16);shadowGeo.rotateX(-Math.PI/2);
   shadows=new T.InstancedMesh(shadowGeo,new T.MeshBasicMaterial({color:0x132815,transparent:true,opacity:.25,depthWrite:false}),PLAYERS);shadows.frustumCulled=false;scene.add(shadows);
+  // One instanced ground rim makes the two kits readable even from the wide camera.
+  const teamRing=new T.RingGeometry(.55,.69,14);teamRing.rotateX(-Math.PI/2);
+  teamMarkers=new T.InstancedMesh(teamRing,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.84,depthWrite:false,side:T.DoubleSide}),PLAYERS);teamMarkers.frustumCulled=false;
+  for(let i=0;i<PLAYERS;i++){const color=new T.Color(i<11?colors?.home||'#b8333b':colors?.away||'#4475a9');teamMarkers.setColorAt(i,color.lerp(new T.Color(0xffffff),.24));}scene.add(teamMarkers);
   // Original white/charcoal football panel texture, actual physical diameter 22 cm.
   const bc=document.createElement('canvas');bc.width=256;bc.height=128;const ctx=bc.getContext('2d');
   ctx.fillStyle='#f1f0e9';ctx.fillRect(0,0,256,128);ctx.fillStyle='#262b31';
@@ -124,7 +127,7 @@ function buildPitch(){
   ball.userData.shadow=mesh(ballShadow,new T.MeshBasicMaterial({color:0x172511,transparent:true,opacity:.35}),0,.03,0);
   const ringGeo=new T.RingGeometry(.43,.52,24);ringGeo.rotateX(-Math.PI/2);
   ownerMarker=mesh(ringGeo,new T.MeshBasicMaterial({color:0xf0ecb0,transparent:true,opacity:.83,depthWrite:false,side:T.DoubleSide}),0,.04,0);ownerMarker.visible=false;
-  const ballRing=new T.RingGeometry(.23,.29,20);ballRing.rotateX(-Math.PI/2);
+  const ballRing=new T.RingGeometry(.34,.44,20);ballRing.rotateX(-Math.PI/2);
   ballMarker=mesh(ballRing,new T.MeshBasicMaterial({color:0xf2edc8,transparent:true,opacity:.58,depthWrite:false,side:T.DoubleSide}),0,.038,0);ballMarker.visible=false;
 
 }
@@ -205,7 +208,7 @@ function applyConstants(avatar,constants){
   const b=w.ball,fit=Math.max(1,1.68/camera.aspect);
   if(mode==='broadcast'){cameraPos.set(b.worldX*.66,40*fit,52*fit+b.worldZ*.25);target.set(b.worldX*.82,0,b.worldZ*.65);}
   else if(mode==='follow'){const p=w.players.find(p=>p.id===b.carrierId);const x=p?.worldX??b.worldX,z=p?.worldZ??b.worldZ;cameraPos.set(x+5,16*fit,z+22*fit);target.set(x,.8,z);}
-  else {cameraPos.set(0,68*fit,72*fit);target.set(0,0,0);}
+  else {cameraPos.set(0,78*fit,50*fit);target.set(0,0,0);}
   const a=instant?1:1-Math.exp(-Math.max(.02,dt)*5);
   camera.position.lerp(cameraPos,a);aim.lerp(target,a);camera.lookAt(aim);camera.updateMatrixWorld();
  }
@@ -242,7 +245,7 @@ function applyConstants(avatar,constants){
   for(let i=0;i<PLAYERS;i++){
    const avatar=cloneSkeleton(gltf.scene),root=new T.Group(),kit=i===0?'homeGK':i===11?'awayGK':i<11?'home':'away';
    let skin;avatar.traverse(o=>{if(o.isSkinnedMesh){skin=o;o.userData.careerAvatar=true;o.material=kits[kit];o.geometry=lods.low;o.frustumCulled=false;}});
-   root.add(avatar);root.visible=false;scene.add(root);applyConstants(avatar,gaitData.constants);
+   avatar.scale.multiplyScalar(1.27);root.add(avatar);root.visible=false;scene.add(root);applyConstants(avatar,gaitData.constants);
    const mixer=new T.AnimationMixer(avatar),gaits=GAITS.map(n=>{const a=mixer.clipAction(clips[n]);a.play();a.paused=true;a.setEffectiveWeight(n==='Idle'?1:0);return a;});
    const skills=Object.values(actions).map(c=>{const a=mixer.clipAction(c);a.play();a.paused=true;a.setEffectiveWeight(0);return a;});
    mixer.update(0);
@@ -263,7 +266,7 @@ function applyConstants(avatar,constants){
    let active=0;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById.get(i);slot.root.visible=!!p;
-    if(!p){slot.id=null;tmp.scale.setScalar(0);tmp.position.set(0,0,0);tmp.updateMatrix();shadows.setMatrixAt(i,tmp.matrix);continue;}
+    if(!p){slot.id=null;tmp.scale.setScalar(0);tmp.position.set(0,0,0);tmp.updateMatrix();shadows.setMatrixAt(i,tmp.matrix);teamMarkers.setMatrixAt(i,tmp.matrix);continue;}
     active++;
     const fresh=slot.id!==p.id||discontinuity,dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
@@ -286,11 +289,12 @@ function applyConstants(avatar,constants){
      if(a&&elapsed>=duration)slot.action=null;
      for(let j=0;j<4;j++){const act=slot.gaits[j],len=act.getClip().duration;act.time=j===0?(clock*5+i*.143)%len:((slot.phase%1+1)%1)*len;act.setEffectiveWeight(slot.weights[j]*(1-blend));}
      for(let j=0;j<slot.skills.length;j++){const act=slot.skills[j];act.time=a?.kind===j?clamp(elapsed,0,act.getClip().duration-.00001):0;act.setEffectiveWeight(a?.kind===j?blend:0);}
-     slot.mixer.update(0);slot.nextPose=now+(highQuality?50:85);
+     slot.mixer.update(0);slot.nextPose=now+(highQuality?50:metrics.fps>0&&metrics.fps<19?140:85)+(fresh?(i%4)*16:0);
     }
-    tmp.position.set(p.worldX,.031,p.worldZ);tmp.rotation.set(0,slot.heading,0);tmp.scale.set(.49,1,.33);tmp.updateMatrix();shadows.setMatrixAt(i,tmp.matrix);
+    tmp.position.set(p.worldX,.031,p.worldZ);tmp.rotation.set(0,slot.heading,0);tmp.scale.set(.62,1,.42);tmp.updateMatrix();shadows.setMatrixAt(i,tmp.matrix);
+    tmp.position.set(p.worldX,.046,p.worldZ);tmp.rotation.set(0,0,0);tmp.scale.set(1,1,1);tmp.updateMatrix();teamMarkers.setMatrixAt(i,tmp.matrix);
    }
-   shadows.instanceMatrix.needsUpdate=true;
+   shadows.instanceMatrix.needsUpdate=true;teamMarkers.instanceMatrix.needsUpdate=true;
    const b=snap.ball,dx=b.worldX-ball.position.x,dz=b.worldZ-ball.position.z,travel=Math.hypot(dx,dz);
    if(!discontinuity&&travel>.001&&travel<4){rollAxis.set(dz,0,-dx).multiplyScalar(1/travel);ball.rotateOnWorldAxis(rollAxis,travel/BALL_RADIUS);}
    else if(discontinuity)ball.rotation.set(0,0,0);
