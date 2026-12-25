@@ -188,11 +188,10 @@ function clubHero(t,l,s){
  return '<section class="club-hero" data-crest-family="'+crestFamily(t)+'" '+clubTint(t)+'>'+stadiumPhoto(t,"stadium-hero-photo",true)+logo(t,"club-hero-watermark")+'<div class="club-hero-content"><div class="club-hero-masthead">'+logo(t,"club-hero-crest")+'<div class="club-hero-meta"><span>'+esc(l.nameKo)+' · '+esc(s.season)+'</span><h2>'+esc(t.nameKo)+'</h2><p>'+esc(t.name||"")+'</p></div></div><div class="club-hero-location"><span>'+esc(t.city||"")+(t.foundedYear?' · EST. '+esc(t.foundedYear):'')+'</span><strong>'+esc(stadium.nameKo||stadium.name||"홈구장 미정")+'</strong></div><div class="club-hero-manager">'+(coach?coachAvatar(coach.id,"coach-avatar club-hero-avatar"):'')+'<div><span>감독</span><strong>'+esc(s.manager)+'</strong></div><button type="button" data-tab="club" class="hero-club-link">구단 정보 <span aria-hidden="true">↗</span></button></div></div></section>';
 }
 
-function playerPortrait(p){if(p.specialOrigin==="pack"&&p.face)return '<span class="identity-portrait recruit-portrait">'+window.FIFOSPlayerPacks.face(p,base)+'</span>';const d=p.portrait,c=d?.crop,w=d?.sheetWidth,h=d?.sheetHeight,valid=typeof d?.path==="string"&&/^public\/assets\/players\/[a-z0-9_./-]+$/i.test(d.path)&&!d.path.includes("..")&&[w,h,c?.x,c?.y,c?.width,c?.height].every(Number.isFinite)&&c.width>0&&c.height>0&&c.x>=0&&c.y>=0&&c.x+c.width<=w&&c.y+c.height<=h;
- const initials=esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));
- if(!valid)return '<span class="identity-portrait portrait-placeholder" aria-hidden="true">'+initials+'</span>';
- const x=w===c.width?0:100*c.x/(w-c.width),y=h===c.height?0:100*c.y/(h-c.height);
- return '<span class="identity-portrait" aria-hidden="true" style="background-image:url(&quot;'+esc(new URL(d.path,base).href)+'&quot;);background-size:'+100*w/c.width+'% '+100*h/c.height+'%;background-position:'+x+'% '+y+'%;aspect-ratio:'+c.width+'/'+c.height+'"><span class="portrait-fallback">'+initials+'</span></span>';
+function playerPortrait(p){if(p.specialOrigin==="pack"&&p.face)return '<span class="identity-portrait recruit-portrait">'+window.FIFOSPlayerPacks.face(p,base)+'</span>';
+ const f=window.FIFOSPlayerCards?.portraitFrame(p.portrait,p.id,base,careerPortraitAudit),initials=esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));
+ if(!f)return '<span class="identity-portrait portrait-placeholder" aria-hidden="true">'+initials+'</span>';
+ return '<span class="identity-portrait atlas-guard" aria-hidden="true" style="'+window.FIFOSPlayerCards.portraitCss(p.portrait,p.id,base,careerPortraitAudit)+';aspect-ratio:'+f.width+'/'+f.height+'"><span class="portrait-fallback">'+initials+'</span></span>';
 }
 function starPlayers(t){const players=[...(t.players||[])].filter(p=>Number.isFinite(p.overall)).sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id));return players.slice(0,3);}
 let careerPortraitAudit={clips:{},offsetY:{}};
@@ -1337,9 +1336,8 @@ const SQUAD_FILTERS=[["all","전체"],["GK","골키퍼"],["DEF","수비수"],["M
 const PLAYER_STATS={pace:"스피드",shooting:"슈팅",passing:"패스",dribbling:"드리블",defending:"수비",physical:"피지컬",diving:"다이빙",handling:"볼 처리",kicking:"킥",reflexes:"반사 신경",positioning:"위치 선정",stamina:"지구력",leadership:"리더십"};
 function squadPortrait(p){
  if(p.specialOrigin==="pack"&&p.face)return '<span class="squad-portrait recruit-portrait">'+window.FIFOSPlayerPacks.face(p,base)+'</span>';
- const d=p.portrait,c=d?.crop,w=d?.sheetWidth,h=d?.sheetHeight,valid=typeof d?.path==="string"&&/^public\/assets\/players\/[a-z0-9_./-]+$/i.test(d.path)&&!d.path.includes("..")&&[w,h,c?.x,c?.y,c?.width,c?.height].every(Number.isFinite)&&c.width>0&&c.height>0&&c.x>=0&&c.y>=0&&c.x+c.width<=w&&c.y+c.height<=h;
- const initials=esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));
- return '<span class="squad-portrait '+(valid?"":"portrait-missing")+'" '+(valid?'style="aspect-ratio:'+c.width+'/'+c.height+'"':'')+' aria-hidden="true"><span class="squad-initials">'+initials+'</span>'+(valid?'<img class="squad-sprite" draggable="false" src="'+esc(new URL(d.path,base).href)+'" alt="" loading="lazy" decoding="async" style="width:'+100*w/c.width+'%;height:'+100*h/c.height+'%;left:'+(-100*c.x/c.width)+'%;top:'+(-100*c.y/c.height)+'%">':'')+'</span>';
+ const f=window.FIFOSPlayerCards?.portraitFrame(p.portrait,p.id,base,careerPortraitAudit),initials=esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));
+ return '<span class="squad-portrait '+(f?"atlas-guard":"portrait-missing")+'" '+(f?'style="aspect-ratio:'+f.width+'/'+f.height+';'+f.guard+'"':'')+' aria-hidden="true"><span class="squad-initials">'+initials+'</span>'+(f?'<img class="squad-sprite" draggable="false" src="'+esc(f.url)+'" alt="" loading="lazy" decoding="async" style="width:'+100*f.sheetW/f.width+'%;height:'+100*f.sheetH/f.height+'%;left:'+(-100*f.cropX/f.width)+'%;top:'+(-100*f.cropY/f.height)+'%">':'')+'</span>';
 }
 function squadStatus(p,plan){return plan.ids.includes(p.id)?"선발":plan.bench.includes(p.id)?"후보":"예비";}
 function squadGroups(t,plan){

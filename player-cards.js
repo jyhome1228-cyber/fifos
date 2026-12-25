@@ -8,18 +8,27 @@
  function palette(p,t){const kit=color(t?.kitPlan?.primaryColor||t?.primaryColor);let accent=luminance(kit)>.78?color(t?.kitPlan?.secondaryColor||t?.secondaryColor||t?.crest?.primaryColor):kit;if(luminance(accent)>.88)accent="#25354c";return {kit,accent:legendClasses.has(p.collection)?"#ae7b20":accent};}
  function cardFrame(){return '<svg class="card-frame" viewBox="0 0 300 455" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110 106 0H194L0 198Z" fill="#fff" opacity=".75"/><path d="M300 98 138 256 116 256 300 76Z" fill="currentColor" opacity=".055"/><path d="M300 128 169 256" stroke="currentColor" opacity=".13"/><path d="M0 315 41 356H0Z" fill="currentColor" opacity=".11"/><path d="M0 315 41 356" stroke="currentColor" stroke-width="1.6" opacity=".36"/><path d="M0 1H300V8H0Z M0 8H54L46 16H0Z M246 8H300V16H254Z" fill="currentColor"/><path d="M10 21V53 M290 21V53 M9 436V445H36 M291 436V445H264" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M0 356H300" stroke="currentColor" stroke-width="3"/><path d="M134 356 142 348H158L166 356 158 364H142Z" fill="currentColor"/></svg>'}
  function initials(p){return esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));}
- function portraitCss(q,id,base,audit={}){
-  const url=asset(q?.path,base);if(!url)return "";
+ // An audit rectangle covering the entire cell is a placeholder, not a silhouette.
+ // Preserve hand-traced silhouettes and protect all untraced shared atlas boundaries.
+ function portraitFrame(q,id,base,audit={}){
+  const url=asset(q?.path,base);if(!url)return null;
   const c=q.crop,w=q.sheetWidth,h=q.sheetHeight,validCrop=[w,h,c?.x,c?.y,c?.width,c?.height].every(Number.isFinite)&&c.width>0&&c.height>0&&c.x>=0&&c.y>=0&&c.x+c.width<=w&&c.y+c.height<=h;
   const col=Math.max(0,Math.min(2,Number(q.column)||0)),row=Math.max(0,Math.min(2,Number(q.row)||0));
   const grid=!validCrop||(w===c.width*3&&h===c.height*3&&c.x===col*c.width&&c.y===row*c.height);
-  const pts=audit.clips?.[id],valid=grid&&Array.isArray(pts)&&pts.length>=6&&pts.length%2===0&&pts.every(v=>Number.isFinite(v)&&v>=0&&v<=418);
-  const offset=valid&&row>0?Math.max(-24,Math.min(0,Number(audit.offsetY?.[id])||0)):0;
-  const x=grid?col*50:w===c.width?0:100*c.x/(w-c.width),y=grid?(row*418+offset)/836*100:h===c.height?0:100*c.y/(h-c.height);
-  const polygon=valid?"clip-path:polygon("+Array.from({length:pts.length/2},(_,i)=>(pts[i*2]/418*100).toFixed(3)+"% "+(pts[i*2+1]/418*100).toFixed(3)+"%").join(",")+");":"";
-  const top=!valid&&(grid?row>0:c.y>0),left=!valid&&(grid?col>0:c.x>0),right=!valid&&(grid?col<2:c.x+c.width<w),bottom=!valid&&(grid?row<2:c.y+c.height<h);
+  const pts=audit.clips?.[id],fullCell=Array.isArray(pts)&&pts.length===8&&pts.every(v=>v===0||v===418)&&new Set(Array.from({length:4},(_,i)=>pts[2*i]+","+pts[2*i+1])).size===4;
+  const traced=grid&&!fullCell&&Array.isArray(pts)&&pts.length>=6&&pts.length%2===0&&pts.every(v=>Number.isFinite(v)&&v>=0&&v<=418);
+  const offset=traced&&row>0?Math.max(-24,Math.min(0,Number(audit.offsetY?.[id])||0)):0;
+  const width=grid?418:c.width,height=grid?418:c.height,sheetW=grid?1254:w,sheetH=grid?1254:h,cropX=grid?col*418:c.x,cropY=grid?row*418+offset:c.y;
+  const x=sheetW===width?0:100*cropX/(sheetW-width),y=sheetH===height?0:100*cropY/(sheetH-height);
+  const polygon=traced?"clip-path:polygon("+Array.from({length:pts.length/2},(_,i)=>(pts[i*2]/418*100).toFixed(3)+"% "+(pts[i*2+1]/418*100).toFixed(3)+"%").join(",")+");":"";
+  const top=!traced&&cropY>0,left=!traced&&cropX>0,right=!traced&&cropX+width<sheetW,bottom=!traced&&cropY+height<sheetH;
   const version=/^[a-f0-9]{12}$/.test(q.assetVersion||"")?"?v="+q.assetVersion:q.path==="public/assets/players/I-03.webp"?"?v=abb0eb2b":"";
-  return 'background-image:url(&quot;'+esc(url+version)+'&quot;);background-size:'+(grid?"300% 300%":100*w/c.width+"% "+100*h/c.height+"%")+';background-position:'+x+'% '+y+'%;'+polygon+'--seam-top:'+(top?"2.8%":"0%")+';--seam-top-fade:'+(top?"4%":"0%")+';--seam-left:'+(left?"4%":"0%")+';--seam-left-fade:'+(left?"5.2%":"0%")+';--seam-right:'+(right?"4%":"0%")+';--seam-right-fade:'+(right?"5.2%":"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4%":"0%");
+  const guard=polygon+'--seam-top:'+(top?"3%":"0%")+';--seam-top-fade:'+(top?"4.5%":"0%")+';--seam-left:'+(left?"7%":"0%")+';--seam-left-fade:'+(left?"9%":"0%")+';--seam-right:'+(right?"7%":"0%")+';--seam-right-fade:'+(right?"9%":"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4.5%":"0%");
+  return {url:url+version,guard,width,height,sheetW,sheetH,cropX,cropY,x,y};
+ }
+ function portraitCss(q,id,base,audit={}){
+  const f=portraitFrame(q,id,base,audit);if(!f)return "";
+  return 'background-image:url(&quot;'+esc(f.url)+'&quot;);background-size:'+100*f.sheetW/f.width+'% '+100*f.sheetH/f.height+'%;background-position:'+f.x+'% '+f.y+'%;'+f.guard;
  }
  function enhancementBadge(level){if(!Number.isInteger(level)||level<1||level>10)return "";const tier=level<=4?"bronze":level<=7?"silver":"gold";return '<span class="fe-enhance-badge '+tier+'" aria-label="강화 +'+level+'"><b>+'+level+'</b></span>';}
  function enhancementText(level,mini=false){return Number.isInteger(level)&&level>=1&&level<=10?'<span class="'+(mini?"card-enhancement-mini":"card-position card-enhancement")+'" aria-label="강화 +'+level+'">+'+level+'</span>':"";}
@@ -28,5 +37,5 @@
   const c=t?.crest||{},crest=asset(luminance(c.primaryColor||kit)>.58?(c.reversePath||c.primaryPath):c.primaryPath,base),badge=crest?'<img class="card-crest" src="'+esc(crest)+'" alt="" loading="lazy" decoding="async">':'<span class="card-crest card-crest-fallback">'+esc(t?.shortName||"FE")+'</span>';
   return '<span class="card-art fe-card'+(mini?" fe-card-mini":"")+'" style="--kit:'+kit+';--card-accent:'+accent+'">'+(mini?"":cardFrame())+portrait+(mini?enhancementText(p.enhancementLevel,true):'<span class="card-rating"><span class="card-rating-value" data-wide="' + (String(opts.overall??p.overall??"").length>=3) + '"><strong>'+esc(opts.overall??p.overall??"—")+'</strong></span><span class="card-position">'+esc(opts.position||p.position)+'</span>'+enhancementText(p.enhancementLevel)+'</span>'+badge+'<span class="card-name"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(legendClasses.has(p.collection)?"레전드":opts.caption||p.collectionName||"26/27")+'</span></span>')+'</span>';
  }
- root.FIFOSPlayerCards={art,palette,portraitCss,enhancementBadge};
+ root.FIFOSPlayerCards={art,palette,portraitCss,portraitFrame,enhancementBadge};
 })(globalThis);

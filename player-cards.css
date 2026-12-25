@@ -44,3 +44,13 @@
 .fe-card-mini .card-enhancement-mini{position:absolute;z-index:5;right:3%;bottom:3%;color:#19212e;font-size:22cqw;font-weight:800;line-height:1;text-shadow:0 0 2px #fff,0 0 4px #fff}
 /* Three-digit OVR must not collide with the club crest. */
 .fe-card .card-rating-value[data-wide="true"]>strong{font-size:20cqw}
+
+/* Shared atlas guard for bare portraits used by news, squads and live events.
+   Use the same seam geometry as cards; do not clip initials on failed image loads. */
+.atlas-guard:not(.portrait-missing){
+ --atlas-v:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 calc(100% - var(--seam-bottom-fade,0%)),transparent calc(100% - var(--seam-bottom,0%)));
+ --atlas-h:linear-gradient(to right,transparent var(--seam-left,0%),#000 var(--seam-left-fade,0%),#000 calc(100% - var(--seam-right-fade,0%)),transparent calc(100% - var(--seam-right,0%)));
+ -webkit-mask-image:var(--atlas-v),var(--atlas-h);-webkit-mask-composite:source-in;
+ mask-image:var(--atlas-v),var(--atlas-h);mask-composite:intersect;
+}
+.atlas-guard.portrait-missing{clip-path:none!important}
