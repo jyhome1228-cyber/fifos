@@ -851,9 +851,9 @@ function shotContext(e){
 function highlightPanel(f,observed=null,isLive=false){
  const clips=highlightEvents(f,observed),visible=isLive?clips.slice().reverse().slice(0,6):clips;
  return '<section class="'+(isLive?"broadcast-feed":"dash-card")+' result-highlights"><div class="result-section-head"><h2>경기 하이라이트</h2><span>'+clips.length+'개 장면</span></div><div class="result-highlight-list">'+(visible.length?visible.map(({e,index})=>{
-  const actor=eventActor(f,e),t=actor.t,player=actor.p,goal=e.type==="goal",score=f.report.timeline.slice(0,index+1).filter(x=>x.type==="goal"),scoreText=score.filter(x=>x.side==="home").length+' : '+score.filter(x=>x.side==="away").length;
+  const actor=eventActor(f,e),t=actor.t,player=actor.p,goal=e.type==="goal",score=f.report.timeline.slice(0,index+1).filter(x=>x.type==="goal"),moment=goal?goalMoment(score):null,scoreText=moment?.score;
   const displayName=player?.nameKo||player?.name||e.playerName||"선수",detail=goal&&e.assistId?"도움 "+(t?.players.find(x=>x.id===e.assistId)?.nameKo||t?.players.find(x=>x.id===e.assistId)?.name||"—"):t?.nameKo||"";
-  const context=shotContext(e),caption=[context,goal&&e.assistId?detail:""].filter(Boolean).join(" · ");
+  const context=shotContext(e),caption=[moment?.label,context,goal&&e.assistId?detail:""].filter(Boolean).join(" · ");
   return '<div class="result-highlight-item '+(goal?"is-goal":"")+(f[actor.side]===state.career?.clubId?" is-own-event":" is-rival-event")+'" '+clubTint(t)+'><span class="result-highlight-minute"><b>'+eventMinute(e)+'</b><small>'+HIGHLIGHT_LABELS[e.type]+'</small></span><span class="result-highlight-photo" '+(t?clubTint(t):'')+'>'+(player?framedPlayer(player,t,true):logo(t,"result-highlight-crest"))+'</span><span class="result-highlight-info"><strong>'+esc(displayName)+'</strong><small>'+matchSideName(f,actor.side)+' · '+esc(t?.nameKo||"")+'</small>'+(caption?'<small class="shot-context">'+esc(caption)+'</small>':"")+'</span><span class="result-highlight-end">'+(goal?'<b>'+scoreText+'</b>':'')+'</span></div>';
  }).join(""):'<p class="comp-note">'+(isLive?"주요 장면이 발생하면 여기에 표시됩니다.":"기록된 주요 장면이 없습니다.")+'</p>'+(!isLive&&!Array.isArray(f.report?.timeline)?(f.report?.events||[]).map(e=>'<div class="result-legacy-event"><b>'+esc(eventMinute(e))+'</b> '+esc(e.playerName)+' · '+esc(HIGHLIGHT_LABELS[e.type]||"경기 장면")+'</div>').join(""):""))+'</div></section>';
 }
@@ -1829,13 +1829,27 @@ function kickoffAlertMarkup(second,s=liveSession){
  const type=second?"second-kickoff":"kickoff",label=second?"후반전":"전반전";
  return '<div class="pitch-kickoff-alert" data-phase-alert="'+type+'" style="--phase-elapsed:'+phaseElapsed(type,s)+'ms" role="status" aria-label="'+label+' 킥오프"><span class="pitch-kickoff-period">'+label+'</span><strong>KICK OFF!</strong></div>';
 }
+// Only count goals through this event, including in the live feed.
+function goalMoment(goals){
+ const side=goals.at(-1)?.side;
+ let home=0,away=0,trailed=false;
+ for(const g of goals){
+  if(g.side==="home")home++;else away++;
+  if(side==="home"?home<away:away<home)trailed=true;
+ }
+ const lead=side==="home"?home-away:away-home;
+ const label=goals.length===1?"선제골":lead===0?"동점골":lead<0?"추격골":lead>1?"추가골":trailed?"역전골":"앞서가는 골";
+ return {label,score:home+" : "+away};
+}
 function showPitchGoal(s,e){
  const node=el.querySelector("#broadcast-goal-flash");if(!node||!s||state.page!=="live")return;
  const team=byClub(s.fixture[e.side]),side=matchSideName(s.fixture,e.side,s.previous.clubId);
  const scorer=e.playerName||team?.players?.find(p=>p.id===e.playerId)?.nameKo||team?.nameKo||"득점";
  const minute=e.minute?eventMinute(e)+" ":"";
- // The ball and the restart remain visible at every playback speed.
- node.innerHTML='<div class="pitch-goal-ribbon" role="status" data-team="'+(s.fixture[e.side]===s.previous.clubId?"own":"rival")+'"><strong>GOAL!</strong><span><b>'+esc(minute+scorer)+'</b><small>'+esc(side+' · '+(team?.nameKo||""))+'</small></span></div>';
+ const timeline=s.fixture.report?.timeline||[],index=timeline.indexOf(e);
+ const moment=index<0?null:goalMoment(timeline.slice(0,index+1).filter(g=>g.type==="goal"));
+ const score=moment?'<em><b>'+moment.score+'</b><small>'+(s.fixture[e.side]===s.previous.clubId?"득점":"실점")+'</small></em>':"";
+ node.innerHTML='<div class="pitch-goal-ribbon" role="status" data-team="'+(s.fixture[e.side]===s.previous.clubId?"own":"rival")+'"><strong>GOAL!</strong><span><b>'+esc(minute+scorer)+'</b><small>'+esc(side+' · '+(moment?.label||team?.nameKo||""))+'</small></span>'+score+'</div>';
  if(s.goalScene)return;
  const flash=node.firstElementChild;
  setTimeout(()=>{if(node.firstElementChild===flash)node.innerHTML="";},1600);
@@ -2164,10 +2178,13 @@ function beginHalftime(s){
  clearSpatialPopup(s);s.halftimeBreak=true;s.halftimeShown=true;s.paused=true;s.halftimeDeadline=(window.performance?.now?.()??Date.now())+HALFTIME_MS;spatialLast=null;
  renderLive();
 }
-// Only a visible 3D pitch uses presentation time. The simulation, result
+// Only a visible pitch uses presentation time. The simulation, result
 // and the off-screen wall clock always stay on the original match timeline.
 const GOAL_HOLD_MS=1650;
-function goalHoldMs(speed){return Math.round(GOAL_HOLD_MS/Math.sqrt(Math.max(1,speed)));}
+function goalHoldMs(speed,s){
+ const scale=Math.sqrt(Math.max(1,speed));
+ return s.matchViewStatus==="3d"?Math.round(GOAL_HOLD_MS/scale):Math.max(950,Math.round(1450/scale));
+}
 function clearGoalScene(s){
  if(!s.goalScene)return;
  s.goalScene=null;
@@ -2184,7 +2201,7 @@ function spatialLoop(s){
   spatialRAF=null;if(liveSession!==s||state.page!=="live"||s.paused||s.finished)return;
   const dt=spatialLast===null?0:Math.max(0,ts-spatialLast);spatialLast=ts;
   let budget=dt,refresh=false;const priorMinute=s.minute;
-  const cinematic=s.matchView==="3d"&&s.matchViewStatus==="3d"&&!document.hidden;
+  const cinematic=!document.hidden;
   // Keep the budget in wall milliseconds across minute and rate boundaries.
   do{
    if(s.ruling){
@@ -2214,7 +2231,7 @@ function spatialLoop(s){
     }
     while(s.spatialRevealed<events.length&&(events[s.spatialRevealed].at??.82)<=s.spatialProgress+1e-6){
      const e=events[s.spatialRevealed++];refresh=true;
-     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0,durationMs:goalHoldMs(s.speed)};}
+     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0,durationMs:goalHoldMs(s.speed,s)};}
      spatialPopup(s,e);
      if(s.goalScene)break;
     }

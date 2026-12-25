@@ -8,7 +8,7 @@ import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
 import {matchCamera} from './match-camera.mjs?v=athlete8';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11';
 import {createGrass} from './grass.mjs?v=1';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {finishKit} from './kit-finish.mjs?v=1';
@@ -51,7 +51,7 @@ export function goalRun(snap,celebration){
  b.worldY=Math.max(BALL_RADIUS,startY*(1-settle)+BALL_RADIUS*settle+.07*Math.sin(Math.PI*settle));
  b.carrierId=null;
  const sx=scorer.worldX,sz=scorer.worldZ;
- const tz=clamp(sz+8,-28,29),tx=clamp(sx-side*2.8,-48,48);
+ const lane=sz<0?-1:1,tz=clamp(sz+lane*8,-30,30),tx=clamp(sx-side*2.8,-48,48);
  const mates=snap.players.filter(p=>p!==scorer&&p.side===e.side&&p.position!=='GK')
   .sort((a,b)=>Math.hypot(a.worldX-sx,a.worldZ-sz)-Math.hypot(b.worldX-sx,b.worldZ-sz)).slice(0,3);
  for(const p of snap.players){
@@ -61,12 +61,14 @@ export function goalRun(snap,celebration){
    p.worldX+=p.vx*105*(1-decay)*.25;p.worldZ+=p.vy*68*(1-decay)*.25;
    p.speed*=decay;continue;
   }
-  const dx=tx+(primary?0:(i-1)*1.9)-p.worldX,dz=tz-(primary?0:i===1?2.5:1.5)-p.worldZ;
+  const dx=tx+(primary?0:(i-1)*1.9)-p.worldX,dz=tz-lane*(primary?0:i===1?2.5:1.5)-p.worldZ;
   const distance=Math.hypot(dx,dz)||.01,speed=primary?4.1:5.5;
-  const travel=clamp((t-(primary?0:.19+.1*i))*speed/distance,0,1);
-  const amount=travel>.75?1-(1-travel)**2*4:travel;
+  // Integrate constant speed then a short linear deceleration.
+  const dt=Math.max(0,t-(primary?0:.19+.1*i)),ease=Math.min(.42,distance/speed);
+  const cruise=distance/speed-ease/2,tail=clamp(dt-cruise,0,ease);
+  const amount=clamp(speed*(Math.min(dt,cruise)+tail*(1-.5*tail/ease))/distance,0,1);
   p.worldX+=dx*amount;p.worldZ+=dz*amount;
-  const running=travel>0&&travel<1?Math.min(speed,(1-travel)*speed*5):0;
+  const running=dt>0?speed*(1-tail/ease):0;
   const blend=smooth(0,.17,t);p.speed=p.speed*(1-blend)+running*blend;
   p.vx=dx/distance*p.speed/105;p.vy=dz/distance*p.speed/68;
   p.cheer=primary?2:1;p.cheerVariant=primary?(e.minute+(p.number||0))%3:i;
@@ -85,7 +87,7 @@ function gaitWeights(speed,out){
 export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload();
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
- let renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
+ let stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
  const resources=new Set(),players=[],currentById=new Map();
  let lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
@@ -235,7 +237,7 @@ function applyConstants(avatar,constants){
   renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.domElement.setAttribute('aria-label','실시간 3D 경기장');renderer.domElement.setAttribute('role','img');host.append(renderer.domElement);
   scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.3,400);updateCamera=matchCamera(camera);
-  buildGround(scene,renderer,colors);ball=makeFootball(scene);shadows=buildShadows(scene);
+  stands=buildGround(scene,renderer,colors);ball=makeFootball(scene);shadows=buildShadows(scene);
   resolution(1.25);refreshSize();
   observer=new ResizeObserver(()=>{
    if(disposed||host.hidden||!host.clientWidth||!host.clientHeight)return;
@@ -305,6 +307,8 @@ function applyConstants(avatar,constants){
    if(!force&&!forceFrame&&(paused&&sameClock||now-lastDraw<15))return;
    if(pendingRatio){resolution(pendingRatio);pendingRatio=0;}
    lastInput={model,options};
+   const reduce=celebration&&(document.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+   stands?.userData.react(reduce?null:celebration);
    const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration):null;
    const dt=lastWall===null||sameClock?0:clamp((now-lastWall)/1000,0,.25);
    const physicsDt=scorer?Math.max(0,(cheer-lastCheer)/1000):lastSampleTime===null?0:Math.max(0,(clock-lastSampleTime)*5);

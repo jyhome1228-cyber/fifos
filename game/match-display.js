@@ -4,7 +4,7 @@
  // engine's fixed-step samples). Both presentations receive that same object.
  const script=root.document?.currentScript?.src;
  let modulePromise=null;
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(){return rendererModule().then(m=>m.preload());}
  // All timestamps are in the simulation's five-second units. The packets
  // at 45' and 90' can contain several extra minutes of actual movement.

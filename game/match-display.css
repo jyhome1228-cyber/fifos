@@ -70,3 +70,5 @@
  html:not([data-forza-reduce-motion=true]) #game-app .pitch-goal-ribbon{animation:fe-score-in .18s ease-out both}
 }
 @keyframes fe-score-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+#game-app .pitch-goal-ribbon em{display:grid;align-content:center;gap:1px;border-left:1px solid #ffffff35;padding:.36em .8em;text-align:center;font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+#game-app .pitch-goal-ribbon strong{flex:none}

@@ -1,6 +1,6 @@
 // All scenery is static. A pair of seeded crowd atlases gives both ends
 // their own supporters without updating or drawing individual seat meshes.
-function paintTerrace(ctx, team, seed) {
+function paintTerrace(ctx, team, seed, cheering=false) {
   const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
   const pick = list => list[Math.floor(random() * list.length)];
   const box = (x,y,w,h,c) => {ctx.fillStyle=c; ctx.fillRect(x,y,w,h);};
@@ -29,6 +29,13 @@ function paintTerrace(ctx, team, seed) {
         box(px-7,py+12,3,5,'rgba(0,0,0,.3)'); box(px+4,py+11,3,5,'rgba(0,0,0,.32)');
         box(px-3,py,6,7,skin); box(px-3.5,py-1,7,3,fanHair);
         if(random()<.15){box(px-6,py+9,12,2,'#dadfd8');box(px-6,py+11,12,2,team);}
+        if(cheering&&(s+row)%4!==0){
+          for(const dx of [-8,6]){
+            box(px+dx,py+1,2.5,10,shirt);
+            box(px+dx,py-3,2.5,5,skin);
+          }
+          if((s+row)%3===0)box(px-8,py-4,17,3,team);
+        }
         if(random()<.12){box(px+6,py+1,2.3,9,shirt);box(px+6,py-2,2.3,4,skin);}
       }
     }
@@ -86,11 +93,21 @@ export function buildGrandstand(T,scene,colors={}) {
       geometry.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
       const material=new T.MeshBasicMaterial({map,side,vertexColors:true,toneMapped:false});
       group.add(new T.Mesh(geometry,material));
+      return material;
     }
     return {quad,commit};
   }
-  const lower=batch(texture(1536,384,ctx=>paintTerrace(ctx,home,971)));
-  const visitors=batch(texture(1536,384,ctx=>paintTerrace(ctx,away,441)));
+  // Two poses in one atlas keep aisles fixed and avoid uploads during goals.
+  function terrace(team,seed){
+    const map=texture(1536,768,ctx=>{
+      paintTerrace(ctx,team,seed);
+      ctx.translate(0,384);
+      paintTerrace(ctx,team,seed,true);
+    });
+    map.repeat.y=.5;map.offset.y=.5;
+    return batch(map);
+  }
+  const lower=terrace(home,971),visitors=terrace(away,441);
   const leds=batch(texture(1920,64,paintLED));
   const concrete=batch(null),details=batch(null,T.DoubleSide);
   // Four radius corners with aligned joints from the pitch barrier up to
@@ -163,7 +180,22 @@ export function buildGrandstand(T,scene,colors={}) {
     flat(l-1,r+1,-35.21,-35.11,.042,'#d9e4d3');
     for(const x of [l-1,r+1])flat(x,x+.1,-37.7,-35.13,.042,'#d9e4d3');
   }
-  for(const b of [lower,visitors,leds,concrete,details])b.commit();
+  const sections={home:lower.commit(),away:visitors.commit()};
+  for(const b of [leds,concrete,details])b.commit();
+  let active=null;
+  group.userData.react=scene=>{
+    const side=scene?.event.side;
+    if(active&&active!==side){
+      sections[active].map.offset.y=.5;
+      sections[active].color.setScalar(1);
+      active=null;
+    }
+    if(!side||!sections[side])return;
+    active=side;
+    const t=scene.elapsedMs/1000;
+    sections[side].map.offset.y=t>=.1?0:.5;
+    sections[side].color.setScalar(1+Math.min(1,t*5)*(.22+.06*Math.sin(11*t)));
+  };
   scene.add(group);
   return group;
 }

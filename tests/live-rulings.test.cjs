@@ -28,6 +28,19 @@ function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=1
  step(0);
  return {s,alerts,frame(ms){step(time+=ms);},visible:()=>ctx.spatialVisible(s)};
 }
+for(const speed of [1,2,4]){
+ const goal={minute:13,side:"home",at:.5,type:"goal",xg:.3};
+ const {frame,s,visible}=setup({speed,view:"2d",timeline:[goal]});
+ frame(1500/speed*.51);
+ assert.equal(s.spatialProgress,.5);
+ assert.equal(visible().home.goals,1);
+ assert.ok(s.goalScene.durationMs>=950);
+ frame(s.goalScene.durationMs-1);
+ assert.equal(s.spatialProgress,.5);
+ frame(5);
+ assert.ok(!s.goalScene&&s.spatialProgress>.5);
+ assert.equal(visible().home.goals,1);
+}
 for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["confirmed","overturned"])for(const at of [.5,1]){
  const common={side:"home",minute:13,at,decisionId:"line"};
  const approved=result==="confirmed";
@@ -49,7 +62,7 @@ for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["con
  assert.equal(visible().home.goals,+approved);
  assert.equal(visible().home.varReviews,1);
  assert.equal(visible().home.offsides,+!approved);
- assert.equal(!!s.goalScene,view==="3d"&&approved);
+ assert.equal(!!s.goalScene,approved);
  frame(s.ruling.durationMs+1);
  frame(1800);
  assert.ok(!s.ruling&&!s.goalScene&&s.minute>13);

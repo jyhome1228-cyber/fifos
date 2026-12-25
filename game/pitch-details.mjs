@@ -1,7 +1,7 @@
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=1';
-import {buildGrandstand} from './grandstand.mjs?v=1';
+import {buildGrandstand} from './grandstand.mjs?v=1-goal11';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));
@@ -40,7 +40,7 @@ export function buildGround(scene,renderer,colors){
   const m=new T.Mesh(g,new T.MeshBasicMaterial({...material,toneMapped:false}));m.position.y=y;scene.add(m);
  }
  surface(132,96,{color:0x3b5334},-.018);surface(115,78,{map:grass},0);
- buildGrandstand(T,scene,colors);
+ const stands=buildGrandstand(T,scene,colors);
  const positions=[],normals=[],colorsArray=[];
  function triangle(a,b,c,tint){
   const n=vec().crossVectors(vec().subVectors(b,a),vec().subVectors(c,a)).normalize();
@@ -71,6 +71,7 @@ export function buildGround(scene,renderer,colors){
  for(const [name,array] of [['position',positions],['normal',normals],['color',colorsArray]])posts.setAttribute(name,new T.Float32BufferAttribute(array,3));
  scene.add(new T.Mesh(posts,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
  addNetting(scene);
+ return stands;
 }
 // The player's projected joints cast one soft shadow, including the parts of
 // a diving keeper clear of the ground. Keep all 22 players in one draw call.

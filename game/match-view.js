@@ -295,6 +295,28 @@
  }
  function frame(s,minute,event=null,progress=1){return sample(createScene(s,minute,event),progress);}
  function xy(p){return [G.left+p.x*(G.right-G.left),G.top+p.y*(G.bottom-G.top)];}
+ // Presentation only. Keep the recorded positions intact for replays and 3D.
+ function goalFrame(model,scene,reduce=false){
+  const e=scene.event,t=reduce?0:clamp(scene.elapsedMs,0,scene.durationMs)/1000;
+  const scorer=model.players.find(p=>p.id===e.playerId),end=e.end||model.ball,dir=end.x<.5?-1:1;
+  const distance=p=>Math.hypot((p.x-scorer.x)*105,(p.y-scorer.y)*68);
+  const mates=scorer?model.players.filter(p=>p!==scorer&&p.side===e.side&&p.position!=="GK")
+   .sort((a,b)=>distance(a)-distance(b)).slice(0,3):[];
+  const players=model.players.map(p=>{
+   const primary=p===scorer,i=mates.indexOf(p),active=primary;
+   if(!t||!primary&&i<0)return {...p,active};
+   const lane=scorer.y<.5?-1:1;
+   const x=clamp(scorer.x+(-dir*3+(primary?0:(i-1)*3.6))/105,.03,.97);
+   const y=clamp(scorer.y+lane*(primary?8:i===1?3:5)/68,.05,.95);
+   const d=Math.hypot((x-p.x)*105,(y-p.y)*68);
+   const travel=primary?t*4.1:Math.max(0,t-.19-i*.1)*5.5;
+   const u=clamp(travel/Math.max(.01,d),0,1);
+   return {...p,active,x:lerp(p.x,x,u),y:lerp(p.y,y,u)};
+  });
+  const drift=1-(1-Math.min(1,t/.23))**3,settle=clamp((t-.23)/.48,0,1);
+  const ball={...model.ball,x:end.x+dir*(.98*drift-.17*settle)/105,y:end.y,height:(model.ball.height||0)*(1-settle),visibility:1,carrierId:null};
+  return {...model,players,ball,trail:t<.2?model.trail:null,goal:true,phase:"득점",event:e,eventProgress:t*.2,cheer:t};
+ }
  function draw(ctx,model,stadium){
   if(stadium)stadium.draw(ctx,model.venue);else{
   ctx.clearRect(0,0,W,H);ctx.fillStyle="#12372d";ctx.fillRect(0,0,W,H);
@@ -303,13 +325,25 @@
   ctx.strokeStyle="#d8efdfb7";ctx.lineWidth=1.8;ctx.strokeRect(G.left,G.top,fieldW,fieldH);ctx.beginPath();ctx.moveTo(W/2,G.top);ctx.lineTo(W/2,G.bottom);ctx.stroke();ctx.beginPath();ctx.arc(W/2,H/2,75,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#d8efdf";ctx.beginPath();ctx.arc(W/2,H/2,3,0,Math.PI*2);ctx.fill();
   for(const dir of [1,-1]){const x=dir===1?G.left:G.right,sign=dir;ctx.strokeStyle="#d8efdfb7";ctx.strokeRect(Math.min(x,x+sign*150),H/2-151,150,302);ctx.strokeRect(Math.min(x,x+sign*54),H/2-72,54,144);ctx.fillStyle="#d8efdf";ctx.beginPath();ctx.arc(x+sign*105,H/2,2.8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#cfe6d8";ctx.lineWidth=2.5;ctx.strokeRect(Math.min(x,x-sign*22),H/2-42,22,84);ctx.lineWidth=.7;ctx.strokeStyle="#d6e8de55";for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(x,H/2-42+i*14);ctx.lineTo(x-sign*22,H/2-42+i*14);ctx.stroke();}for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(x-sign*i*7,H/2-42);ctx.lineTo(x-sign*i*7,H/2+42);ctx.stroke();}}
   }
+  if(model.cheer){
+   ctx.save();
+   const side=model.event.side,t=model.cheer;
+   ctx.globalAlpha=Math.min(1,t*6)*.85;
+   for(let i=0;i<96;i++){
+    if((i>=74)!==(side==="away"))continue;
+    const x=G.left+i*9.5,rise=4*Math.sin(t*12-i*.36);
+    ctx.fillStyle=i%3?model.colors[side]:"#f4f7fb";
+    ctx.fillRect(x,14+rise,7,3);ctx.fillRect(x,H-14-rise,7,3);
+   }
+   ctx.restore();
+  }
   const [bx,by]=xy(model.ball),lift=model.ball.height||0;
   if(model.trail){const [sx,sy]=xy(model.trail);ctx.save();ctx.strokeStyle=model.trail.cross?"#fff6bcbb":model.trail.shot?"#ffffffb0":"#ffffff60";ctx.lineWidth=model.trail.shot?3:1.8;ctx.beginPath();const k=model.trail.cross?.25:.63;ctx.moveTo(lerp(sx,bx,k),lerp(sy,by,k));if(model.trail.cross)ctx.quadraticCurveTo(lerp(sx,bx,.67),lerp(sy,by,.67)-lift*1.35,bx,by-lift);else ctx.lineTo(bx,by-lift);ctx.stroke();ctx.restore();}
   if(model.restart?.kind==="corner"){const [x,y]=xy(model.restart);ctx.save();ctx.strokeStyle="#ffe8a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.restore();}
-  if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffe19b30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffe19b";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
-  for(const p of model.players){const [x,y]=xy(p),c=model.colors[p.side];ctx.fillStyle="#071d1770";ctx.beginPath();ctx.ellipse(x+2,y+5,12,8,0,0,Math.PI*2);ctx.fill();if(p.active){if(model.goal){ctx.strokeStyle="#ffe19b70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#ffec98";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
+  if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffffff30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
+  for(const p of model.players){const [x,y]=xy(p),c=model.colors[p.side];ctx.fillStyle="#071d1770";ctx.beginPath();ctx.ellipse(x+2,y+5,12,8,0,0,Math.PI*2);ctx.fill();if(p.active){if(model.goal){ctx.strokeStyle="#ffffff70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#cefb58";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
    ctx.fillStyle=c;ctx.strokeStyle=p.own?"#ffffff":"#d8e1e8";ctx.lineWidth=p.own?2.6:1.9;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=contrast(c);ctx.font="bold 12px Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.number),x,y+.5);
-   if(p.active){ctx.font="bold 12px Arial,sans-serif";const label=String(p.name).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
+   if(p.active){ctx.font="bold 12px Arial,sans-serif";const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }
   ctx.save();ctx.globalAlpha=model.ball.visibility??1;ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();ctx.restore();
   const phase=model.phase||"경기 진행";ctx.font="bold 12px Arial,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";const labelW=Math.min(230,ctx.measureText(phase).width+20);ctx.fillStyle="#142439df";ctx.fillRect(G.left+7,H-25,labelW,19);ctx.fillStyle="#f4f7f8";ctx.fillText(phase,G.left+17,H-15.5,labelW-16);
@@ -424,7 +458,7 @@
  function mount(canvas,onSelect){
   const ctx=canvas?.getContext?.("2d");if(!ctx)return null;canvas.width=W;canvas.height=H;const stadium=root.FORZAStadium2D?.createPainter(W,H,G);let raf=null,last=null,stopped=false,current=null,appearance=null;
   const reduce=()=>root.document?.documentElement?.dataset?.forzaReduceMotion==="true"||root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,now=()=>root.performance?.now?.()??Date.now(),request=fn=>root.requestAnimationFrame(fn),cancel=id=>root.cancelAnimationFrame(id);
-  function render(s,model){current=model;last=s;draw(ctx,current,stadium);}
+  function render(s,model){current=s?.goalScene?goalFrame(model,s.goalScene,reduce()):model;last=s;draw(ctx,current,stadium);}
   function stop(){if(raf!==null){cancel(raf);raf=null;}}
   function play(s,events=[],speed=1,onEvent=()=>{}){
    stop();if(stopped)return 0;let prev=current;const scenes=(events.length?events:[null]).map(e=>{const scene=createScene(s,s.minute,e,prev);prev=sample(scene,1);return scene;});
@@ -454,5 +488,5 @@
   canvas.addEventListener("click",select);
   return {play,replay,drawModel(s,model){if(!stopped)render(s,model);},spatial(s,minute,progress){if(stopped)return;appearance??={colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)};render(s,spatialFrame(s,minute,progress,appearance));},show(s){stop();if(s.minute===0){render(s,kickoffFrame(s));return;}const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;stadium?.destroy();canvas.removeEventListener("click",select);}};
  }
- root.FIFOSPitch={frame,spatialFrame,kickoffFrame,spreadPlayers,mount,colors,eventPath,createScene,sample,replaySession,replayScene,canReplay};
+ root.FIFOSPitch={goalFrame,frame,spatialFrame,kickoffFrame,spreadPlayers,mount,colors,eventPath,createScene,sample,replaySession,replayScene,canReplay};
 })(globalThis);
