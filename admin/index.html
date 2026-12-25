@@ -35,7 +35,7 @@
         <div class="denied-icon">!</div>
         <p class="eyebrow">ACCESS DENIED</p>
         <h1>운영자 권한이 없습니다.</h1>
-        <p>이 계정에는 FIFOS 관리자 권한이 부여되어 있지 않습니다.</p>
+        <p id="denied-message">이 계정에는 FIFOS 관리자 권한이 부여되어 있지 않습니다.</p>
         <button class="button secondary" id="denied-logout" type="button">다른 계정으로 로그인</button>
       </div>
     </section>
@@ -64,6 +64,7 @@
           <div class="top-user"><div class="avatar">A</div><div><b>Administrator</b><small id="admin-email">관리자 계정</small></div></div>
         </header>
         <div class="content" id="view-content">
+          <div id="overview-view">
           <div class="welcome-row"><div><p class="eyebrow">OVERVIEW · 2026/27</p><h2>운영 현황</h2><p>FIFOS 서비스의 주요 지표와 시스템 상태를 확인합니다.</p></div><span class="date-chip" id="today-label">2026/27 SEASON</span></div>
           <div class="metric-grid">
             <article class="metric-card"><span>전체 회원</span><strong id="metric-members">—</strong><small>Firebase Auth 연동 후 집계</small></article>
@@ -75,12 +76,14 @@
             <section class="panel"><div class="panel-heading"><div><p class="eyebrow">SERVICE</p><h3>서비스 구성</h3></div><span class="live-dot">● 연결 확인</span></div><div class="service-list"><div><span class="service-mark">ID</span><div><b>Authentication</b><small>관리자 인증 및 권한 확인</small></div><em id="auth-state">확인 중</em></div><div><span class="service-mark">DB</span><div><b>Cloud Firestore</b><small>회원 및 커리어 데이터베이스</small></div><em id="db-state">확인 중</em></div><div><span class="service-mark">FN</span><div><b>Cloud Functions</b><small>관리자 작업 서버 검증</small></div><em class="pending">연동 예정</em></div></div></section>
             <section class="panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACCESS</p><h3>빠른 메뉴</h3></div></div><div class="quick-grid"><button data-view="members"><b>회원 관리</b><small>계정 및 이용 상태 확인</small><span>→</span></button><button data-view="careers"><b>커리어 관리</b><small>감독 및 구단 저장 데이터</small><span>→</span></button><button data-view="operations"><b>게임 운영</b><small>보상과 이벤트 운영 설정</small><span>→</span></button><button data-view="logs"><b>운영 로그</b><small>관리 작업 이력 확인</small><span>→</span></button></div></section>
           </div>
-          <section class="panel notice-panel"><div><p class="eyebrow">SETUP CHECKLIST</p><h3>어드민 연동 단계</h3><p>현재 화면은 관리자 인증을 우선 적용한 운영 포털 기반입니다. 회원·커리어 데이터 조회는 관리자 Custom Claims와 Firestore 규칙 배포 후 활성화됩니다.</p></div><div class="checklist"><span class="done">웹 앱 설정 등록</span><span class="todo">관리자 Custom Claims 발급</span><span class="todo">관리자 읽기 규칙 배포</span><span class="todo">회원·커리어 통계 연동</span></div></section>
+          <section class="panel notice-panel"><div><p class="eyebrow">SETUP CHECKLIST</p><h3>어드민 연동 단계</h3><p>현재 화면은 관리자 인증을 우선 적용한 운영 포털 기반입니다. 이메일·비밀번호로 로그인한 뒤 등록된 관리자 UID와 Firestore 권한을 확인합니다.</p></div><div class="checklist"><span class="done">웹 앱 설정 등록</span><span class="done">관리자 UID 확인</span><span>Firestore 읽기 권한 확인</span><span>회원·커리어 통계 조회</span></div></section>
           <p class="footer-note">FIFOS ADMIN · PRIVATE OPERATIONS CONSOLE</p>
+          </div>
+          <div id="module-view" hidden></div>
         </div>
       </main>
     </div>
   </div>
-  <script type="module" src="./admin.js?v=1"></script>
+  <script type="module" src="./admin.js?v=20261225-2"></script>
 </body>
 </html>
