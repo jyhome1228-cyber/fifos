@@ -73,3 +73,36 @@ html[data-forza-reduce-motion="true"] #game-app :is(.tx-shell,.tx-body,.tx-check
 #game-app:has(.player-transaction[open]) dialog[open]:not(.player-transaction)::backdrop{background:transparent;backdrop-filter:none}
 #game-app .tx-actions button:focus-visible{outline:2px solid #527da2;outline-offset:2px}
 @media(max-width:550px){#game-app .tx-done .tx-money strong{font-size:26px}#game-app .tx-header{gap:8px}#game-app .tx-header .tx-check{width:30px;height:30px}#game-app .tx-check svg{width:18px;height:18px}}
+
+/* Shared transaction details; separate recurring wages and one-time costs. */
+#game-app .tx-facts{margin:0;display:grid;gap:0;border-block:1px solid #e1e7ed}
+#game-app .tx-facts>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #edf0f3}
+#game-app .tx-facts>div:last-child{border-bottom:0}
+#game-app .tx-facts dt{font-size:12px;color:#52687c}
+#game-app .tx-facts dd{margin:0;font-size:14px;font-weight:750;color:#18334a;text-align:right}
+#game-app .tx-route{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;text-align:center;gap:7px;padding:8px 0;border-block:1px solid #e1e7ed}
+#game-app .tx-route>div{display:grid;justify-items:center;gap:3px;min-width:0}
+#game-app .tx-route small{font-size:11px;color:#52687c}
+#game-app .tx-route strong{font-size:12px;color:#17334e;overflow-wrap:anywhere}
+#game-app .tx-route>span{font-weight:800;color:#607f98}
+#game-app .upgrade-tx-level{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;background:#edf3f8;color:#3f5b73;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+#game-app .upgrade-tx-level strong{font-size:28px;color:#17334e}
+#game-app .tx-done .upgrade-tx-level{background:#fff5da}
+#game-app .tx-done .upgrade-tx-level strong{color:#74521d}
+#game-app .tx-fail .tx-header{border-color:#a65c5c}
+#game-app .tx-fail .tx-check{background:#f3e4e3;border-color:#f3e4e3;color:#882f34;font-size:26px}
+#game-app .tx-fail .tx-money{background:#f7eeee;border-color:#9d6060}
+#game-app .tx-fail .tx-money strong{color:#77363a}
+#game-app .upgrade-tx .tx-check{font-size:22px}
+#game-app .upgrade-tx-progress{height:5px;background:#e1e7ed;overflow:hidden}
+#game-app .upgrade-tx-progress i{display:block;height:100%;width:100%;background:#35648b;transform-origin:left;animation:tx-progress 1.1s linear both}
+@keyframes tx-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+ #game-app .tx-progress .tx-card>*{animation:tx-upgrade-charge 1.1s ease-in-out both}
+ #game-app .upgrade-tx.tx-done .tx-card>*{animation:tx-upgrade-result .4s ease-out both}
+ #game-app .tx-fail .tx-check{animation:tx-check-in .25s ease-out both}
+}
+@keyframes tx-upgrade-charge{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.025);filter:brightness(1.12)}}
+@keyframes tx-upgrade-result{from{transform:scale(.97)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){#game-app .upgrade-tx-progress i{animation:none}}
+html[data-forza-reduce-motion="true"] #game-app .upgrade-tx-progress i{animation:none!important}

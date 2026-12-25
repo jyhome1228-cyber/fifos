@@ -12,7 +12,7 @@ for(const n of ["referees","engine","competitions","discipline","fitness","lineu
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
  render=()=>{};
- window.__tx={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="news"},set(s){state.career=s},show:showPlayerTransaction,markup:playerTransactionMarkup};
+ window.__tx={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="news"},set(s){state.career=s},show:showPlayerTransaction,markup:playerTransactionMarkup,upgrade:confirmUpgradeAttempt,upgradeDialog,upgradeResult:()=>upgradeUI.result,setUpgrade:r=>{upgradeUI.result=r;state.career=r.next}};
 `,ctx);
 const C=ctx.FIFOSCore,R=ctx.FIFOSRoster,E=ctx.FIFOSEnhancement,P=ctx.FIFOSPlayerPacks;
 const league=C.world([ctx.FORZAPlayerProfiles.enrichLeague(require("../data/england-division-1.json"))])[0],team=league.teams[0];
@@ -45,4 +45,29 @@ test("failed or stale confirmation stays open without committing",()=>{
  const d=current,button=click(d,"data-tx-confirm");assert.equal(count,1);assert.equal(button.disabled,false);assert.equal(d.error.textContent,"보유 EP가 부족합니다.");assert.equal(d.open,true);
  ctx.__tx.set({...career});click(d,"data-tx-confirm");assert.equal(count,1);assert.match(d.error.textContent,/변경되었습니다/);
  d.listeners.cancel({preventDefault(){}});assert.equal(current,null);
+});
+
+test("incoming transfer receipt shows destination card crest and both clubs",()=>{
+ const p=league.teams[1].players[0],from=league.teams[1],to=team;
+ const data={player:p,team:from,source:from,destination:to,title:"선수 영입 확정",successTitle:"선수 영입 완료",action:"영입 확정",amount:-100,balance:900,receipt:()=>({team:to}),copy:"예비 명단",successCopy:"완료"};
+ ctx.__tx.setup(career,league);ctx.__tx.show(data,()=>career);
+ assert.ok(paint.includes(from.nameKo)&&paint.includes(to.nameKo));assert.match(paint,/tx-route/);
+ const prev=paint.match(/<img class="card-crest" src="([^"]+)"/)?.[1];
+ click(current,"data-tx-confirm");
+ const next=paint.match(/<img class="card-crest" src="([^"]+)"/)?.[1];assert.ok(prev&&next&&prev!==next);click(current,"data-tx-close");
+});
+test("renewal keeps term and annual wages separate from fee",()=>{
+ const markup=ctx.__tx.markup({player:team.players[0],team,title:"재계약",facts:[["계약 기간","3시즌"],["계약 연봉","980 EP / 시즌"]],amount:-980,balance:20,copy:"계약금 즉시 차감",action:"계약 제안"});
+ assert.match(markup,/3시즌/);assert.match(markup,/980 EP \/ 시즌/);assert.match(markup,/기존 잔액/);
+});
+test("enhancement confirmation cancels without EP or history changes, then shows actual result",()=>{
+ ctx.__tx.setup(career,league);C.write(mem,career);
+ const p=team.players[0],before=E.ledger(career).balance;
+ ctx.__tx.upgrade(p.id);assert.match(paint,/선수 강화 확인/);assert.match(paint,/100%/);assert.equal(E.ledger(C.read(mem)[0]).balance,before);
+ click(current,"data-tx-close");assert.equal(E.ledger(C.read(mem)[0]).history.length,0);
+ ctx.__tx.upgrade(p.id);click(current,"data-tx-confirm");
+ const r=ctx.__tx.upgradeResult();assert.equal(r.record.success,true);assert.equal(r.record.cost,100);assert.equal(E.ledger(C.read(mem)[0]).balance,before-100);
+ const opening=ctx.__tx.upgradeDialog(team);assert.match(opening,/강화 진행 중/);assert.match(opening,/강화 비용/);assert.match(opening,/900 EP/);
+ r.phase="revealed";assert.match(ctx.__tx.upgradeDialog(team),/강화 성공/);
+ const failed=E.attempt(r.next,team,[],p.id,()=>.99);ctx.__tx.setUpgrade({...failed,phase:"revealed"});assert.equal(failed.record.success,false);assert.match(ctx.__tx.upgradeDialog(team),/강화 실패/);assert.match(ctx.__tx.upgradeDialog(team),/기존 능력치와 강화 단계는 유지/);
 });

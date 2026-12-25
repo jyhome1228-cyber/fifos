@@ -935,7 +935,7 @@ function contractPanel(c,t){
  const total=rows.reduce((v,[,x])=>v+x.wage,0);
  const expiring=rows.filter(([,x])=>x.years===1&&!x.renewed);
  const free=c.freeAgents||[];
- return '<section class="desk-contract"><h2>선수 계약</h2><p>보유 '+num(FIFOSEnhancement.ledger(c).balance)+' EP · 시즌 연봉 합계 '+num(total)+' EP · 만료 예정 '+expiring.length+'명 · 선수팩 출신 계약 면제</p><p>계약금은 즉시, 연봉은 리그 경기마다 분할 차감됩니다. 기간에 따라 제안 연봉의 60~140%를 지급합니다.</p>'+
+ return '<section class="desk-contract"><h2>선수 계약</h2><p>보유 '+num(FIFOSEnhancement.ledger(c).balance)+' EP · 시즌 연봉 합계 '+num(total)+' EP · 만료 예정 '+expiring.length+'명 · 선수팩 출신 계약 면제</p><p>계약금은 즉시, 연봉은 리그 경기마다 분할 차감됩니다. 계약금은 계약 기간에 따라 제안 연봉의 60~140%입니다.</p>'+
   (c.completedSeason&&!c.settledContracts?'<button class="button primary" data-settle-contracts="1">시즌 계약 정산</button>':'')+
   (free.length?'<h3>자유계약 선수</h3>'+free.map(p=>'<div class="desk-row"><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+'</span><button class="button secondary" data-free-agent="'+esc(p.id)+'">2년 계약 · 계약금 '+num(ClubDesk.fee(ClubDesk.terms(c,p).demand,2))+' EP</button></div>').join(""):"")+
   rows.map(([p,x])=>'<details><summary><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.position)+' · '+x.years+'시즌</span><b>연봉 '+num(x.wage)+' EP</b><span>'+(x.renewed?"계약 완료":x.years===1?"만료 예정":"재계약")+'</span></summary>'+(x.renewed?"":'<div class="desk-row"><span>희망 연봉 '+num(x.demand)+' EP</span><label>계약 기간 <select>'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===3?"selected":"")+'>'+n+'시즌</option>').join("")+'</select></label><label>연봉 <input type="number" min="1" value="'+x.demand+'"> EP</label><button class="button primary" data-renew="'+esc(p.id)+'">계약금 '+num(x.demand)+' EP · 제안</button></div>')+'</details>').join("")+'</section>';
@@ -1061,8 +1061,17 @@ function upgradePanel(s,t){
  const last=log.history.slice(-5).reverse().map(r=>{const q=all.find(p=>p.id===r.id);return '<tr><td>'+esc(q?.nameKo||q?.name||r.id)+'</td><td>+'+r.from+' → +'+(r.from+1)+'</td><td><span class="upgrade-history-'+(r.success?"success":"fail")+'">'+(r.success?"성공":"실패")+'</span></td><td>'+num(r.cost)+' EP</td></tr>'}).join("");
  return '<header class="menu-intro upgrade-intro"><div><h1 data-motion-text="title">선수 강화</h1><p data-motion-text="body">강화 성공 시 종합 능력치와 세부 능력치가 1씩 상승합니다.</p></div><div class="upgrade-balance"><span>보유 강화 포인트</span><strong>'+num(log.balance)+' <small>EP</small></strong><span>경기 완료 +300 · 승리 +150</span></div></header><details class="dash-card upgrade-stages-panel"><summary>강화 단계 및 성공 확률</summary><span class="comp-note">브론즈 +1~4 · 실버 +5~7 · 골드 +8~10</span><div class="upgrade-stages">'+stages+'</div></details>'+(upgradeUI.error?'<p class="error" role="alert">'+esc(upgradeUI.error)+'</p>':'')+'<div class="upgrade-layout" data-motion-panel="2"><section class="dash-card upgrade-roster"><div class="competition-head"><h2>강화 대상</h2><span>'+filtered.length+'명</span></div><div class="upgrade-filters" role="group" aria-label="선수 분류">'+filters+'</div>'+(packLoadError&&owned.some(id=>!registered.has(id))?'<p class="comp-note">'+esc(packLoadError)+'</p><button class="button secondary" type="button" data-upgrade-retry="1">다시 불러오기</button>':packRequest?'<p class="comp-note">획득 카드를 불러오는 중…</p>':'')+'<div class="upgrade-roster-list">'+roster+'</div></section>'+content+'</div><section class="dash-card"><h2>최근 강화 기록</h2>'+(last?'<div class="table-scroll"><table><thead><tr><th>선수</th><th>시도 단계</th><th>결과</th><th>비용</th></tr></thead><tbody>'+last+'</tbody></table></div>':'<p class="comp-note">아직 강화 기록이 없습니다.</p>')+'<p class="comp-note">시작 포인트 1,000 EP · 게임 내 경기 보상으로만 획득 · 실패 시 비용은 반환되지 않습니다.</p></section>'+upgradeDialog(t);
 }
-function upgradeDialog(t){const r=upgradeUI.result;if(!r)return "";const opening=r.phase==="opening",success=r.record.success,p=opening?r.before:r.after;
- return '<dialog id="upgrade-dialog" class="upgrade-dialog" aria-labelledby="upgrade-dialog-title"><div class="upgrade-reveal '+(opening?"opening":success?"success":"failure")+'"><div class="upgrade-reveal-glow" aria-hidden="true"></div><h2 id="upgrade-dialog-title">'+(opening?"강화 진행 중":success?"강화 성공!":"강화 실패")+'</h2><div class="upgrade-reveal-card">'+upgradeCard(p,t)+'</div><div class="upgrade-reveal-summary" aria-live="polite">'+(opening?'+'+r.record.from+' → +'+r.step.level:success?'+'+r.step.level+' 달성 · OVR '+r.before.overall+' → '+r.after.overall:'현재 +'+r.record.from+' 단계 유지')+'</div><p>'+(opening?"선수의 능력치를 강화하고 있습니다.":success?"향상된 능력치가 선수단과 경기에도 반영됩니다.":"강화 포인트는 차감되었으며 선수와 기존 능력치는 유지됩니다.")+'</p><button type="button" class="button primary" '+(opening?'data-upgrade-skip="1"':'data-upgrade-close="1"')+'>'+(opening?"건너뛰기":"확인")+'</button></div></dialog>';
+function upgradeDialog(t){const r=upgradeUI.result;if(!r)return "";const opening=r.phase==="opening",success=r.record.success,p=opening?r.before:r.after,stage=opening?"tx-progress":success?"tx-done":"tx-fail",money=FIFOSEnhancement.ledger(state.career).balance,title=opening?"강화 진행 중":success?"강화 성공":"강화 실패",level=opening?r.step.level:(p.enhancementLevel||0);
+ const check=opening?"":'<span class="tx-check" aria-hidden="true">'+(success?'✓':'×')+'</span>';
+ return '<dialog id="upgrade-dialog" class="player-transaction upgrade-tx '+stage+'" aria-labelledby="upgrade-dialog-title"><div class="tx-shell"><header class="tx-header"><div><span>PLAYER ENHANCEMENT</span><h2 id="upgrade-dialog-title">'+title+'</h2></div>'+check+'</header><div class="tx-body"><div class="tx-card">'+upgradeCard(p,t)+'</div><div class="tx-info"><h3>'+esc(p.nameKo||p.name)+'</h3><p class="tx-meta">'+esc(p.position)+' · OVR '+p.overall+'</p><div class="upgrade-tx-level"><span>+'+r.record.from+'</span><span aria-hidden="true">→</span><strong>+'+level+'</strong></div>'+txFacts([["종합 능력치",r.before.overall+" → "+(opening?"?":r.after.overall)],["성공 확률",r.step.probability+"%"]])+'<div class="tx-money"><small>강화 비용</small><strong>−'+num(r.record.cost)+' <span>EP</span></strong></div><div class="tx-balances"><div class="tx-balance"><span>기존 잔액</span><b>'+num(money+r.record.cost)+' EP</b></div><div class="tx-balance"><span>현재 잔액</span><b>'+num(money)+' EP</b></div></div><p class="tx-copy">'+(opening?"강화 결과를 확인하고 있습니다.":success?"강화된 능력치가 선수단과 경기에도 반영됩니다.":"강화 비용은 차감되었으며 기존 능력치와 강화 단계는 유지됩니다.")+'</p>'+(opening?'<div class="upgrade-tx-progress" role="progressbar" aria-label="강화 연출 진행 중"><i></i></div>':'')+'</div></div><footer class="tx-actions"><button type="button" class="tx-primary" '+(opening?'data-upgrade-skip="1"':'data-upgrade-close="1"')+'>'+(opening?"건너뛰기":"확인")+'</button></footer></div></dialog>';
+}
+function confirmUpgradeAttempt(id){
+ const prev=state.career,api=window.FIFOSEnhancement,raw=rawClub(prev.clubId),t=byClub(prev.clubId),log=api.ledger(prev),rawPlayer=api.pool(prev,raw,packPlayers||[]).find(p=>p.id===id),p=rawPlayer&&window.FIFOSRoster.effective(prev,rawPlayer),level=log.levels.get(id)||0,step=api.STEPS[level];
+ if(!p||!step||log.balance<step.cost)throw Error("강화 대상 및 보유 EP를 확인하세요.");
+ const target=api.apply(p,step.level);
+ showPlayerTransaction({player:p,team:t,kicker:"PLAYER ENHANCEMENT",moneyLabel:"강화 비용",title:"선수 강화 확인",amount:-step.cost,balance:log.balance-step.cost,facts:[["강화 단계","+"+level+" → +"+step.level],["성공 시 OVR",p.overall+" → "+target.overall],["성공 확률",step.probability+"%"]],copy:"실패해도 현재 능력치는 유지되며 강화 비용은 반환되지 않습니다.",action:"강화 시작",afterCommit(){render();const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true";upgradeTimer=setTimeout(finishUpgrade,reduced?0:1100);}},()=>{
+  const result=api.attempt(prev,raw,packPlayers||[],id);core.update(localStorage,prev,result.next);state.career=result.next;readSaves();upgradeUI.error="";upgradeUI.result={...result,phase:"opening"};return result.next;
+ });
 }
 function finishUpgrade(){clearTimeout(upgradeTimer);upgradeTimer=null;if(upgradeUI.result?.phase!=="opening")return;upgradeUI.result.phase="revealed";if(state.page==="dashboard"&&state.tab==="upgrade")render();}
 function mountUpgradeDialog(){const d=el.querySelector?.("#upgrade-dialog");if(!d)return;try{d.showModal?.()}catch{}d.addEventListener?.("cancel",e=>{e.preventDefault();if(upgradeUI.result?.phase==="opening")finishUpgrade();else{upgradeUI.result=null;render();}});d.querySelector?.(upgradeUI.result?.phase==="opening"?"[data-upgrade-skip]":"[data-upgrade-close]")?.focus?.();}
@@ -1094,7 +1103,7 @@ function handleUpgradeAction(b){const d=b.dataset;if(state.page!=="dashboard")re
   preview.replaceWith(next);
   return true;
  }
- if(d.upgradeAttempt){if(d.upgradeAttempt!==upgradeUI.id)return true;try{const prev=state.career,result=window.FIFOSEnhancement.attempt(prev,rawClub(prev.clubId),packPlayers||[],d.upgradeAttempt);core.update(localStorage,prev,result.next);state.career=result.next;readSaves();upgradeUI.error="";upgradeUI.result={...result,phase:"opening"};render();const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true";upgradeTimer=setTimeout(finishUpgrade,reduced?0:1500);}catch(e){upgradeUI.error=e.message||"강화에 실패했습니다.";render();}return true;}
+ if(d.upgradeAttempt){if(d.upgradeAttempt!==upgradeUI.id)return true;try{confirmUpgradeAttempt(d.upgradeAttempt);}catch(e){upgradeUI.error=e.message||"강화에 실패했습니다.";render();}return true;}
  return false;
 }
 function growthPanel(s,t){
@@ -1231,13 +1240,15 @@ function openSquadPlayer(id,book){
 }
 
 // Game-native player transaction dialog. Nothing is persisted until confirmation.
+function txFacts(facts=[]){return facts.length?'<dl class="tx-facts">'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>':"";}
+function txClubRoute(from,to){return '<div class="tx-route"><div>'+logo(from,"tx-crest")+'<small>이전 구단</small><strong>'+esc(from.nameKo)+'</strong></div><span aria-hidden="true">→</span><div>'+logo(to,"tx-crest")+'<small>영입 구단</small><strong>'+esc(to.nameKo)+'</strong></div></div>';}
 function playerTransactionMarkup(x,done=false){
  const money=Number.isFinite(x.amount),signed=money?(x.amount>0?"+":x.amount<0?"−":"")+num(Math.abs(x.amount)):"";
  const label=x.moneyLabel||(x.amount<0?"지급 EP":"획득 EP");
  const before=Number.isFinite(x.balance)?x.balance-x.amount:0;
  const card=x.player.face&&window.FIFOSPlayerPacks?window.FIFOSPlayerPacks.playerCard(x.player,base):framedPlayer(x.player,x.team);
- const club=x.destination?'<div class="tx-club">'+logo(x.destination,"tx-crest")+'<span><small>'+esc(x.destinationLabel||"이적 구단")+'</small><strong>'+esc(x.destination.nameKo)+'</strong></span></div>':"";
- return '<dialog id="player-transaction" class="player-transaction '+(done?"tx-done":"tx-confirm")+'" aria-labelledby="tx-title"><div class="tx-shell"><header class="tx-header"><div><span>'+esc(done?"TRANSACTION COMPLETE":x.kicker||"PLAYER TRANSACTION")+'</span><h2 id="tx-title">'+esc(done?x.successTitle:x.title)+'</h2></div>'+(done?'<span class="tx-check" aria-label="처리 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>':'')+'<button type="button" data-tx-close aria-label="닫기">×</button></header><div class="tx-body"><div class="tx-card">'+card+'</div><div class="tx-info"><h3>'+esc(x.player.nameKo||x.player.name)+'</h3><p class="tx-meta">'+esc(x.player.position)+' · OVR '+esc(x.player.overall)+'</p>'+club+(money?'<div class="tx-money"><small>'+label+'</small><strong>'+signed+' <span>EP</span></strong></div><div class="tx-balances"><div class="tx-balance"><span>기존 잔액</span><b>'+num(before)+' EP</b></div><div class="tx-balance"><span>'+(done?"현재 잔액":"처리 후 잔액")+'</span><b>'+num(x.balance)+' EP</b></div></div>':"")+'<p class="tx-copy">'+esc(done?x.successCopy:x.copy)+'</p></div></div><p class="tx-error" role="alert" hidden></p><footer class="tx-actions">'+(done?'<button type="button" class="tx-primary" data-tx-close data-tx-ack>확인</button>':'<button type="button" data-tx-close data-tx-cancel>취소</button><button type="button" class="tx-primary" data-tx-confirm>'+esc(x.action)+'</button>')+'</footer></div></dialog>';
+ const club=x.source&&x.destination?txClubRoute(x.source,x.destination):x.destination?'<div class="tx-club">'+logo(x.destination,"tx-crest")+'<span><small>'+esc(x.destinationLabel||"이적 구단")+'</small><strong>'+esc(x.destination.nameKo)+'</strong></span></div>':"";
+ return '<dialog id="player-transaction" class="player-transaction '+(done?"tx-done":"tx-confirm")+'" aria-labelledby="tx-title"><div class="tx-shell"><header class="tx-header"><div><span>'+esc(done?"TRANSACTION COMPLETE":x.kicker||"PLAYER TRANSACTION")+'</span><h2 id="tx-title">'+esc(done?x.successTitle:x.title)+'</h2></div>'+(done?'<span class="tx-check" aria-label="처리 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>':'')+'<button type="button" data-tx-close aria-label="닫기">×</button></header><div class="tx-body"><div class="tx-card">'+card+'</div><div class="tx-info"><h3>'+esc(x.player.nameKo||x.player.name)+'</h3><p class="tx-meta">'+esc(x.player.position)+' · OVR '+esc(x.player.overall)+'</p>'+club+txFacts(x.facts||[])+(money?'<div class="tx-money"><small>'+label+'</small><strong>'+signed+' <span>EP</span></strong></div><div class="tx-balances"><div class="tx-balance"><span>기존 잔액</span><b>'+num(before)+' EP</b></div><div class="tx-balance"><span>'+(done?"현재 잔액":"처리 후 잔액")+'</span><b>'+num(x.balance)+' EP</b></div></div>':"")+'<p class="tx-copy">'+esc(done?x.successCopy:x.copy)+'</p></div></div><p class="tx-error" role="alert" hidden></p><footer class="tx-actions">'+(done?'<button type="button" class="tx-primary" data-tx-close data-tx-ack>확인</button>':'<button type="button" data-tx-close data-tx-cancel>취소</button><button type="button" class="tx-primary" data-tx-confirm>'+esc(x.action)+'</button>')+'</footer></div></dialog>';
 }
 function showPlayerTransaction(x,commit){
  const done=typeof commit!=="function",prev=state.career,origin=document.activeElement;
@@ -1254,7 +1265,9 @@ function showPlayerTransaction(x,commit){
   try{
    if(state.career!==prev)throw Error("구단 정보가 변경되었습니다. 취소 후 다시 시도하세요.");
    const next=commit(); // commit function validates the current transaction before persisting.
-   close(false);render();showPlayerTransaction({...x,balance:FIFOSEnhancement.ledger(next).balance},null);
+   close(false);
+   if(x.afterCommit){x.afterCommit(next);return;}
+   render();const receipt=x.receipt?.(next)||{};showPlayerTransaction({...x,...receipt,balance:FIFOSEnhancement.ledger(next).balance},null);
   }catch(err){const target=dialog.querySelector(".tx-error");target.hidden=false;target.textContent=err.message||"처리에 실패했습니다.";b.disabled=false;}
  });
  dialog.showModal();dialog.querySelector(done?"[data-tx-ack]":"[data-tx-cancel]")?.focus({preventScroll:true});
@@ -2223,7 +2236,7 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
    const t=byClub(seller),p=t.players.find(x=>x.id===id);
    if(k==="sign"){
     const fee=c.bids[id].fee;
-    showPlayerTransaction({player:p,team:t,destination:byClub(c.clubId),destinationLabel:"영입 구단",kicker:"TRANSFER IN",moneyLabel:"이적료 지급",title:"선수 영입 확정",successTitle:"선수 영입 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,copy:"이적료를 지급하고 선수를 예비 명단에 등록합니다.",successCopy:"새 선수가 선수단에 등록되었습니다.",action:"영입 확정"},()=>{
+    showPlayerTransaction({player:p,team:t,source:t,destination:byClub(c.clubId),receipt:()=>({team:byClub(c.clubId),player:byClub(c.clubId).players.find(q=>q.id===id)||p}),kicker:"TRANSFER IN",moneyLabel:"이적료 지급",title:"선수 영입 확정",successTitle:"선수 영입 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,copy:"이적료를 지급하고 선수를 예비 명단에 등록합니다.",successCopy:"새 선수가 선수단에 등록되었습니다.",action:"영입 확정"},()=>{
      const next=window.FIFOSRoster.bid(c,l,seller,id,k,seasonLeagues(c));core.update(localStorage,c,next);state.career=next;state.tab="squad";state.squadGroup="all";state.squadFilter="all";state.squadSelected=id;state.squadNotice=p.nameKo+" 영입 완료 · "+num(fee)+" EP 지급";readSaves();return next;
     });return;
    }
@@ -2286,10 +2299,17 @@ el.addEventListener("click",e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwi
     const row=b.closest(".desk-row");
     const id=b.dataset.renew,p=t.players.find(q=>q.id===id),wage=Number(row.querySelector("input").value),years=Number(row.querySelector("select").value),fee=ClubDesk.fee(wage,years);
     if(!p)throw Error("계약 대상 선수를 확인하세요.");
-    showPlayerTransaction({player:p,team:t,kicker:"CONTRACT RENEWAL",moneyLabel:"계약금 지급",title:"재계약 제안",successTitle:"재계약 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,copy:years+"년 계약 · 연봉 "+num(wage)+" EP. 계약이 성사되면 계약금이 차감됩니다.",successCopy:years+"년 재계약을 체결했습니다.",action:"계약 제안"},()=>{
+    showPlayerTransaction({player:p,team:t,kicker:"CONTRACT RENEWAL",moneyLabel:"계약금 지급",title:"재계약 제안",successTitle:"재계약 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,facts:[["계약 기간",years+"시즌"],["계약 연봉",num(wage)+" EP / 시즌"]],copy:"계약금은 즉시 차감되고 연봉은 리그 경기마다 분할 차감됩니다.",successCopy:"재계약 기간과 연봉이 선수 계약에 반영되었습니다.",action:"계약 제안"},()=>{
      const next=ClubDesk.renew(c,t,id,years,wage);core.update(localStorage,c,next);state.career=next;readSaves();return next;
     });return;
-   }else if(b.dataset.freeAgent)next=ClubDesk.sign(c,b.dataset.freeAgent);
+   }else if(b.dataset.freeAgent){
+    const id=b.dataset.freeAgent,p=c.freeAgents?.find(q=>q.id===id);
+    if(!p)throw Error("계약할 수 없는 선수입니다.");
+    const years=2,wage=ClubDesk.terms(c,p).demand,fee=ClubDesk.fee(wage,years);
+    showPlayerTransaction({player:p,team:t,destination:t,kicker:"FREE AGENT",moneyLabel:"계약금 지급",title:"자유계약 선수 영입",successTitle:"자유계약 영입 완료",amount:-fee,balance:FIFOSEnhancement.ledger(c).balance-fee,facts:[["계약 기간",years+"시즌"],["계약 연봉",num(wage)+" EP / 시즌"]],copy:"계약금은 즉시 차감되고 연봉은 리그 경기마다 분할 차감됩니다.",successCopy:"선수단과 계약 정보에 반영되었습니다.",action:"영입 확정"},()=>{
+     const next=ClubDesk.sign(c,id);core.update(localStorage,c,next);state.career=next;readSaves();return next;
+    });return;
+   }
    else{
     if(!window.confirm("미갱신 만료 선수를 자유계약으로 전환할까요? 최소 선수단 유지를 위한 선수는 보호됩니다."))return;
     next=ClubDesk.settle(c,rawClub(c.clubId));
