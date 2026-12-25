@@ -78,7 +78,7 @@ function gaitWeights(speed,out){
 export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload();
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
- let sourceMesh,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
+ let renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
  const tmp=new T.Object3D(),resources=new Set(),players=[],currentById=new Map();
  let lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
@@ -201,19 +201,6 @@ function applyConstants(avatar,constants){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),384,133,74);
   slot.skin.material.map.needsUpdate=true;
  }
- function fitPlayer(slot,p){
-  if(slot.look?.id===p.id)return;
-  const profile=p.profile||p;
-  slot.shape=buildFor(profile);
-  const update=(look,redraw=true)=>{
-   if(disposed||slot.look?.id!==look.id)return;
-   slot.look=look;slot.number=null;
-   sculpt(sourceMesh.geometry.attributes.position,slot.positions,slot.shape,look);
-   if(redraw&&lastInput?.options.paused){force=true;draw(lastInput.model,{...lastInput.options,forceFrame:true});}
-  };
-  slot.look=getPalette(profile,update);
-  update(slot.look,false);
- }
  function refreshSize(){
   if(disposed||!renderer)return;
   const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;width=w;height=h;
@@ -253,12 +240,11 @@ function applyConstants(avatar,constants){
   resolution(1);refreshSize();
   observer=new ResizeObserver(()=>{
    if(disposed||host.hidden||!host.clientWidth||!host.clientHeight)return;
-   refreshSize();cancelAnimationFrame(resizeFrame);
-   resizeFrame=requestAnimationFrame(()=>{if(!disposed&&!host.hidden&&lastInput?.options.paused)draw(lastInput.model,{...lastInput.options,forceFrame:true});});
+   refreshSize();refreshPaused();
   });observer.observe(host);
   renderer.domElement.addEventListener('pointermove',hover);renderer.domElement.addEventListener('pointerleave',hover);
   renderer.domElement.addEventListener('click',click);renderer.domElement.addEventListener('webglcontextlost',lost);
-  gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
+  let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   const clips=buildClips(gaitData,GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
   const cleaned=collect(cleanAtlas(sourceMesh.material.map));
@@ -294,6 +280,24 @@ function applyConstants(avatar,constants){
   }
   // Hidden players still have the engine's coordinates. Only visible skeletons
   // need animation matrices and a draw call.
+ function fitPlayer(slot,p){
+  if(slot.look?.id===p.id)return;
+  const profile=p.profile||p;
+  slot.shape=buildFor(profile);
+  const update=(look,redraw=true)=>{
+   if(disposed||slot.look?.id!==look.id)return;
+   slot.look=look;slot.number=null;
+   sculpt(sourceMesh.geometry.attributes.position,slot.positions,slot.shape,look);
+   if(redraw&&lastInput?.options.paused)refreshPaused();
+  };
+  slot.look=getPalette(profile,update);
+  update(slot.look,false);
+ }
+ function refreshPaused(){
+  // Coalesce portrait loads and resize notifications into one paused draw.
+   cancelAnimationFrame(resizeFrame);
+   resizeFrame=requestAnimationFrame(()=>{if(!disposed&&!host.hidden&&lastInput?.options.paused)draw(lastInput.model,{...lastInput.options,forceFrame:true});});
+ }
   function draw(model,options={}){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
