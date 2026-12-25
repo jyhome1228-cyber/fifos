@@ -175,7 +175,9 @@
    if(!last)return;
    const f=last.fixtures.find(f=>[f.home,f.away].includes(id)&&scored(f));
    const label=last.label||f.cup||last.roundName||"컵 경기";
-   const final=last.fixtures.length===1&&f.leg!==1&&(!last.byes?.length)&&(/결승/.test(label)||!!champion);
+   const finalLabel=/(?:^|\s)결승(?:전)?(?:\s|$)/.test(label);
+   const final=last.fixtures.length===1&&f.leg!==1&&!last.byes?.length&&
+    (finalLabel||(label==="컵 경기"&&[f.home,f.away].includes(champion)));
    const winner=champion||f.tieWinner||f.penaltyWinner||(f.homeGoals===f.awayGoals?null:f.homeGoals>f.awayGoals?f.home:f.away);
    const won=final&&winner===id;
    if(won)trophies.push(key);

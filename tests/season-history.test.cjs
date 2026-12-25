@@ -32,3 +32,21 @@ const continental={CEC:{rounds,champion:id},CONF:{rounds:[],champion:opp}};
 assert.equal(W.seasonRecord({...archive,continental},id).cups[1].stage,"우승");
 assert.equal(W.seasonRecord({...archive,continental:{CEC:{rounds,champion:opp}}},id).cups[1].stage,"준우승");
 console.log("PASS qualification boundaries, direct and playoff relegation, promotion, historic double and two-leg finals");
+for(const label of ["준결승","8강 2차전"]){
+ const previous=W.seasonRecord({...archive,domestic:[{label,fixtures:[final]}],domesticChampion:opp},id);
+ assert.deepEqual(previous.trophies,["ENG2"]);
+ assert.equal(previous.cups[0].final,null);
+}
+assert.deepEqual(W.seasonRecord({...archive,continental},id).trophies,["ENG2","ENG-CUP","CEC"]);
+const source=fs.readFileSync(path.join(root,"game/game.js"),"utf8");
+const context={FIFOSWorldSeason:W,esc:String,campaignLabel:String};
+require("node:vm").runInNewContext(source.slice(source.indexOf("function clubHistory("),source.indexOf("function worldSeasonPanel(")),context);
+const history=[archive,{...archive,season:"2027/28",continental}];
+const html=context.clubHistory({clubId:id,seasonHistory:history});
+assert.match(html,/2시즌 · 우승 5회 · 승격 2회/);
+assert.match(html,/3관왕/);
+assert.equal((html.match(/data-results="all up won"/g)||[]).length,2);
+assert.equal((html.match(/<article>/g)||[]).length,3);
+assert.ok(html.indexOf("2027/28")<html.indexOf("2026/27"));
+assert.match(context.clubHistory({clubId:id}),/다음 시즌을 시작하면/);
+assert.match(context.clubHistory({clubId:id,seasonHistory:[{...archive,tables:{}}]}),/0시즌/);
