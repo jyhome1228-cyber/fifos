@@ -32,7 +32,7 @@ function pointAlong(direction,q){
 
 // Target the palm in chest space and bend the elbow away from the ribs.
 // The palm centre is about six centimetres beyond the wrist on Player 03.
-function arm(bones,i,side,weight,x,y,z,twist){
+function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  const a=bones[i],b=bones[i+1],c=bones[i+2];
  if(!a||!b||!c||weight===0)return;
  const first=b.position.length(),second=c.position.length()+.06;
@@ -40,7 +40,7 @@ function arm(bones,i,side,weight,x,y,z,twist){
  const distance=T.MathUtils.clamp(reach.length(),.14,first+second-.006);
  reach.normalize();
  const along=(first*first-second*second+distance*distance)/(2*distance);
- outward.set(side*.62,-.49,-.38);
+ outward.set(side*(.62+.53*salute),-.49+.10*salute,-.38+.62*salute);
  outward.addScaledVector(reach,-outward.dot(reach)).normalize();
  elbow.copy(reach).multiplyScalar(along).addScaledVector(outward,Math.sqrt(Math.max(0,first*first-along*along)));
  pointAlong(elbow,shoulder);
@@ -67,17 +67,19 @@ export function celebratePose(slot,seconds,primary){
  bones[8]?.rotateX(w*(.06-.17*lift+.11*pump));
  bones[7]?.rotateY(w*(turn*.15*lift+.07*wave));
  bones[6]?.rotateX(w*(-.14*lift+.09*pump));
- bones[6]?.rotateY(w*(turn*.26+.14*wave));
+ bones[6]?.rotateY(w*(primary&&variant===2?.055*wave:turn*.26+.14*wave));
  for(let i=0;i<=3;i+=3){
   const side=i===0?-1:1;
   if(primary){
-   // A single fist pump, two arms raised on the jump, or a left-handed
-   // salute. Keep the trailing arm in the running cycle between gestures.
+   // A fist pump, two arms on the jump, or an open hand at the brow.
    const lead=variant===1||side===turn;
-   const rise=lead?lift*(1-(variant===2?.25:.72)*pump):0;
-   const spread=variant===1?.19:variant===2?.05:.12;
-   if(lead)arm(bones,i,side,w,.10+rise*spread,-.19+.71*rise+side*.035*wave,.35-.18*rise+.055*pump,.65+.27*rise);
-   else arm(bones,i,side,.68*w,.08+.15*lift,-.28+.17*lift-.06*wave,.26+.10*wave,.75);
+   if(variant===2&&lead){
+    const salute=smooth(.12,.62,t)*(1-smooth(1.68,2.12,t));
+    arm(bones,i,side,w,.12-.177*salute,-.19+.445*salute,.35-.208*salute,.66+.89*salute,salute);
+   }else if(lead){
+    const rise=lift*(1-.72*pump),spread=variant===1?.19:.12;
+    arm(bones,i,side,w,.10+rise*spread,-.19+.71*rise+side*.035*wave,.35-.18*rise+.055*pump,.65+.27*rise);
+   }else if(variant!==2)arm(bones,i,side,.52*w,.08+.08*lift,-.31+.08*lift-.05*wave,.24+.10*wave,.75);
   }else if(variant===1){
    // Repeated claps forward of the chest, not crossed forearms.
    const gap=.04+.105*(1+Math.cos(13*t));
@@ -87,7 +89,7 @@ export function celebratePose(slot,seconds,primary){
    arm(bones,i,side,w,.09+.10*rise+.07*wave,-.22+.70*rise,.30-.085*rise,1.05);
   }
  }
- if(primary){
+ if(primary&&variant!==2){
   const u=T.MathUtils.clamp((t-.71-.06*variant)/.43,0,1);
   slot.root.position.y+=(variant===1?.91:.64)*u*(1-u);
  }

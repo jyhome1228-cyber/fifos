@@ -33,6 +33,7 @@ export function buildGround(scene,renderer,colors){
  scene.background=new T.Color(0x394b53);
  scene.add(new T.HemisphereLight(0xfffefa,0x959775,2.08));
  const sun=new T.DirectionalLight(0xfff5e5,2.75);sun.position.set(-44,73,-34);scene.add(sun);
+ const fill=new T.DirectionalLight(0xe1eeff,.64);fill.position.set(14,29,44);scene.add(fill);
  const grass=new T.CanvasTexture(createGrass());grass.colorSpace=T.SRGBColorSpace;grass.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  function surface(w,h,material,y){
   const g=new T.PlaneGeometry(w,h);g.rotateX(-Math.PI/2);
@@ -71,20 +72,59 @@ export function buildGround(scene,renderer,colors){
  scene.add(new T.Mesh(posts,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
  addNetting(scene);
 }
+// The player's projected joints cast one soft shadow, including the parts of
+// a diving keeper clear of the ground. Keep all 22 players in one draw call.
 export function buildShadows(scene){
- const shade=atlas(128,128,ctx=>{
-  function mark(x,y,rx,ry,alpha,angle=0){
-   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(rx,ry);
-   const grad=ctx.createRadialGradient(0,0,0,0,0,1);
-   grad.addColorStop(0,'rgba(12,23,16,'+alpha+')');grad.addColorStop(.6,'rgba(12,23,16,'+alpha*.78+')');grad.addColorStop(1,'rgba(12,23,16,0)');
-   ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ const count=22*18,indices=[],geo=new T.BufferGeometry();
+ const pos=new T.BufferAttribute(new Float32Array(12*count),3).setUsage(T.DynamicDrawUsage);
+ const shape=new T.BufferAttribute(new Float32Array(16*count),4).setUsage(T.DynamicDrawUsage);
+ for(let i=0;i<count*4;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3);
+ geo.setAttribute('position',pos);geo.setAttribute('shape',shape);geo.setIndex(indices);
+ const mat=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
+  vertexShader:`attribute vec4 shape;varying vec4 v;
+   void main(){v=shape;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec4 v;void main(){
+   float d=length(vec2(v.x-clamp(v.x,0.,v.z),v.y));
+   gl_FragColor=vec4(.028,.062,.04,v.w*(1.-smoothstep(.14,1.,d)));}`});
+ mat.forceSinglePass=true;
+ const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;scene.add(mesh);
+ const pts=Array.from({length:17},()=>vec()),head=vec(),toe=vec(),heel=vec();
+ let n=0;
+ function cast(a,b,r,alpha,project=true){
+  const ah=project?Math.max(0,a.y):0,bh=project?Math.max(0,b.y):0;
+  const x=a.x+ah*44/73,z=a.z+ah*34/73;
+  const dx=b.x+bh*44/73-x,dz=b.z+bh*34/73-z,len=Math.hypot(dx,dz);
+  const ux=len>1e-5?dx/len:1,uz=len>1e-5?dz/len:0;
+  for(let j=0;j<4;j++){
+   const along=j&1?len+r:-r,across=j&2?r:-r;
+   pos.setXYZ(n*4+j,x+ux*along-uz*across,.012,z+uz*along+ux*across);
+   shape.setXYZW(n*4+j,along/r,across/r,len/r,alpha);
   }
-  mark(31,38,29,15,.55);mark(49,52,29,9,.42,.44);mark(63,67,35,9,.37,.92);
-  mark(75,72,26,18,.52,.65);mark(94,88,12,11,.53);
- });
- const geo=new T.PlaneGeometry(2.44,2.16);geo.rotateX(-Math.PI/2);geo.translate(.63,0,.44);
- const shadows=new T.InstancedMesh(geo,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.8}),22);
- shadows.frustumCulled=false;scene.add(shadows);return shadows;
+  n++;
+ }
+ return {
+  add(slot,s){
+   slot.root.updateMatrixWorld(true);
+   const bones=slot.skin.skeleton.bones;
+   for(let i=2;i<17;i++)pts[i].setFromMatrixPosition(bones[i].matrixWorld);
+   cast(pts[2],pts[4],.25*s,.254);cast(pts[11],pts[14],.18*s,.208);
+   cast(pts[5],pts[8],.14*s,.18);
+   head.set(0,.149,0).applyMatrix4(bones[4].matrixWorld);
+   cast(head,head,.15*s,.29);
+   for(let i=5;i<=8;i+=3){
+    cast(pts[i],pts[i+1],.096*s,.225);cast(pts[i+1],pts[i+2],.085*s,.223);
+    const f=i+8,foot=bones[f].matrixWorld;
+    cast(pts[f-2],pts[f-1],.128*s,.238);cast(pts[f-1],pts[f],.093*s,.234);
+    heel.set(0,.08,.124).applyMatrix4(foot);toe.set(0,.238,.007).applyMatrix4(foot);
+    cast(heel,toe,.092*s,.245);
+    const contact=1-Math.min(1,Math.max(0,Math.min(heel.y,toe.y))/(.27*s));
+    if(contact>0)cast(heel,toe,.125*s,.40*contact,false);
+   }
+  },
+  finish(){
+   geo.setDrawRange(0,n*6);pos.needsUpdate=true;shape.needsUpdate=true;n=0;
+  }
+ };
 }
 export function makeFootball(scene){
  // Truncate each icosahedron edge at one third. The old vertices become

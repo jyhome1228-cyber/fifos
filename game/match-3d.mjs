@@ -3,13 +3,15 @@
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette} from './portrait-palette.mjs?v=1';
 import {prepareLook,applyLook} from './player-look.mjs?v=1';
-import {buildFor,sculpt} from './player-shape.mjs?v=2';
+import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
-import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=2';
+import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
-import {matchCamera} from './match-camera.mjs?v=2';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=1';
+import {matchCamera} from './match-camera.mjs?v=athlete8';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8';
 import {createGrass} from './grass.mjs?v=1';
+import {refineGaits} from './gait-pose.mjs?v=1';
+import {finishKit} from './kit-finish.mjs?v=1';
 const PLAYERS=22,BALL_RADIUS=.11;
 const GAITS=['Idle','Walk','Jog','Sprint'];
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -84,7 +86,7 @@ export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload();
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
  let renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
- const tmp=new T.Object3D(),resources=new Set(),players=[],currentById=new Map();
+ const resources=new Set(),players=[],currentById=new Map();
  let lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
  let width=0,height=0,resizeFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
@@ -185,17 +187,9 @@ function applyConstants(avatar,constants){
  function kitTexture(source,hex,shortHex){
   const im=source.image,c=document.createElement('canvas');c.width=512;c.height=Math.round(im.height*512/im.width);
   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);prepareLook(ctx);
-  const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
-  const rgb=code=>[1,3,5].map(i=>parseInt(code.slice(i,i+2),16));
-  const kit=rgb(hex),shorts=rgb(shortHex);
-  for(let i=0;i<d.length;i+=4){
-   const v=Math.floor(i/4/c.width)/c.height,r=d[i],g=d[i+1],b=d[i+2],l=.24*r+.46*g+.30*b;
-   const shirt=(v>.141&&v<.50||v>.70&&v<.914)&&b>r*1.09&&b>g*1.05&&b-r>7;
-   const pants=v>.455&&v<.65&&l>90&&Math.abs(r-b)<52&&Math.abs(g-r)<24;
-   if(!shirt&&!pants)continue;
-   const tone=shirt?kit:shorts,shade=shirt?clamp(l/48,.4,1.55):clamp(l/215,.5,1.15);
-   for(let j=0;j<3;j++)d[i+j]=clamp(tone[j]*shade+(shirt?6:0),0,255);
-  }
+  const img=ctx.getImageData(0,0,c.width,c.height);
+  const kit=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  finishKit(img,hex,shortHex);
   ctx.putImageData(img,0,0);
   return {c,ink:(kit[0]*.3+kit[1]*.59+kit[2]*.11)>159?'#101c31':'#fcfaf1'};
  }
@@ -238,11 +232,11 @@ function applyConstants(avatar,constants){
   renderer?.dispose();renderer?.forceContextLoss?.();renderer?.domElement.remove();
  }
  try{
-  renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',alpha:false});
+  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.domElement.setAttribute('aria-label','실시간 3D 경기장');renderer.domElement.setAttribute('role','img');host.append(renderer.domElement);
   scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.3,400);updateCamera=matchCamera(camera);
   buildGround(scene,renderer,colors);ball=makeFootball(scene);shadows=buildShadows(scene);
-  resolution(1);refreshSize();
+  resolution(1.25);refreshSize();
   observer=new ResizeObserver(()=>{
    if(disposed||host.hidden||!host.clientWidth||!host.clientHeight)return;
    refreshSize();refreshPaused();
@@ -251,7 +245,7 @@ function applyConstants(avatar,constants){
   renderer.domElement.addEventListener('click',click);renderer.domElement.addEventListener('webglcontextlost',lost);
   let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
-  const clips=buildClips(gaitData,GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
+  const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
   const cleaned=collect(cleanAtlas(sourceMesh.material.map));
   const home=colors?.home||'#b52035',away=colors?.away||'#163469';
   const kits={home:kitTexture(cleaned,home,'#f5f4ed'),away:kitTexture(cleaned,away,'#17243a'),homeGK:kitTexture(cleaned,'#ffc640','#433826'),awayGK:kitTexture(cleaned,'#35cc93','#17402c')};
@@ -275,10 +269,10 @@ function applyConstants(avatar,constants){
     const joint=glove.parent.parent.parent;
     return {joint,base:joint.quaternion.clone()};
    });
-   const positions=sourceMesh.geometry.attributes.position.clone(),shapes={};
+   const positions=sourceMesh.geometry.attributes.position.clone(),normals=sourceMesh.geometry.attributes.normal.clone(),shapes={};
    for(const name of ['high','medium','low']){
     const source=lods[name],g=collect(new T.BufferGeometry());
-    for(const [key,attr] of Object.entries(source.attributes))g.setAttribute(key,key==='position'?positions:attr);
+    for(const [key,attr] of Object.entries(source.attributes))g.setAttribute(key,key==='position'?positions:key==='normal'?normals:attr);
     g.setIndex(source.index);shapes[name]=g;
    }
    players.push({positions,shapes,root,avatar,gloves,arms,chest:gloves.length?avatar.getObjectByName("chest"):null,skin,kit,jersey,number:null,mixer,gaits,skills,id:null,phase:(i*.371)%1,heading:0,x:0,z:0,nextPose:0,weights:new Float32Array(4),action:null});
@@ -293,6 +287,7 @@ function applyConstants(avatar,constants){
    if(disposed||slot.look?.id!==look.id)return;
    slot.look=look;slot.number=null;
    sculpt(sourceMesh.geometry.attributes.position,slot.positions,slot.shape,look);
+   slot.shapes.high.computeVertexNormals();
    if(redraw&&lastInput?.options.paused)refreshPaused();
   };
   slot.look=getPalette(profile,update);
@@ -319,12 +314,13 @@ function applyConstants(avatar,constants){
    if(scorer&&mode!=='wide'){
     // Keep the chosen broadcast camera. A gentle post-goal pan follows the
     // scorer without a sudden zoom/camera cut at the instant of scoring.
-    const focus=smooth(.20,.95,cheer/1000)*.68;
+    const focus=smooth(.16,Math.min(1.13,(celebration.durationMs||1650)*.00074),cheer/1000);
     const x=snap.ball.worldX+(scorer.worldX-snap.ball.worldX)*focus;
     const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
-    updateCamera({ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom);
+    updateCamera({ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom,focus);
    }else updateCamera(snap,mode,dt,cut,zoom);
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
+   const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
    const b=snap.ball,radius=mode==='wide'?.245:mode==='broadcast'?.174:.145;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
    let onGlove=false;
@@ -349,7 +345,9 @@ function applyConstants(avatar,constants){
     else if(!sameClock)slot.heading+=clamp(angleDelta(slot.heading,face),-physicsDt*7,physicsDt*7);
     if(release&&!keeper)slot.heading=strikeHeading(slot.heading,release);
     if(!fresh&&physicsDt>0){
-     const stride=p.speed>5?3.12:p.speed>2.8?2.4:1.45;
+     // Match the running cycle to metres travelled. Blend the stride with
+     // the same speed bands as the pose and account for actual leg length.
+     const stride=scale*(1.45+.95*smooth(1.55,2.8,p.speed)+.72*smooth(3.2,5.25,p.speed));
      // At accelerated playback avoid aliasing the gait into a backwards step.
      slot.phase=(slot.phase+Math.min(dist/stride,dt*3.35,.38))%1;
     }
@@ -368,13 +366,15 @@ function applyConstants(avatar,constants){
     shirt(slot,p.number??i%11+1);
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
     slot.avatar.rotation.z=keeper?.roll||0;
-    slot.root.position.set(p.worldX+(keeper?.offsetX||0),.013+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
+    slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     slot.root.rotation.y=slot.heading;
     const depth=slot.root.position.distanceTo(camera.position);
-    const detail=mode!=='wide'&&(highQuality||depth<49||carrier||keeper||throwing||p.cheer);
-    // 3,000-triangle silhouettes for readable players; use the full mesh for
-    // close action instead of visibly angular 950-triangle faces and limbs.
-    const geo=mode!=='wide'&&depth<35&&(highQuality||carrier||keeper||throwing||p.cheer)?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
+    // Choose the mesh by its on-screen size, including the current zoom.
+    const pixels=projectedHeight*scale/depth;
+    const featured=carrier||keeper||throwing||p.cheer;
+    const detail=mode!=='wide'&&(highQuality||pixels>32||featured);
+    const close=mode!=='wide'&&pixels>(featured?58:highQuality?72:96);
+    const geo=close?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
      gaitWeights(p.speed,slot.weights);
@@ -423,12 +423,9 @@ function applyConstants(avatar,constants){
       displayBall.lerp(glovePoint,w);displayBall.y=Math.max(radius,displayBall.y);onGlove=true;
      }
     }
-    tmp.position.set(slot.root.position.x,.014,slot.root.position.z);tmp.scale.setScalar(scale);
-    if(keeper){tmp.position.x+=Math.sin(-keeper.roll)*Math.cos(keeper.yaw)*.7;tmp.position.z-=Math.sin(-keeper.roll)*Math.sin(keeper.yaw)*.7;}
-    tmp.updateMatrix();
-    shadows.setMatrixAt(visible++,tmp.matrix);
+    shadows.add(slot,scale);visible++;
    }
-   shadows.count=visible;shadows.instanceMatrix.needsUpdate=true;
+   shadows.finish();
    const dx=displayBall.x-ball.position.x,dz=displayBall.z-ball.position.z,travel=Math.hypot(dx,dz);
    if(!cut&&!sameClock&&!onGlove&&travel>.001&&travel<Math.max(8,physicsDt*38)){
     rollAxis.set(dz,0,-dx).multiplyScalar(1/travel);
@@ -447,8 +444,10 @@ function applyConstants(avatar,constants){
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;
    const shown=scorer||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
-   label(ownerName,shown,(mode==='wide'?2.7:2.24)+(scorer ? .58 : 0));
-   label(hoverName,hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null);
+   const labelHeight=p=>p?cameraScale*(players[(p.side==='home'?0:11)+p.index]?.shape?.scale??1)*1.87+.08:0;
+   label(ownerName,shown,labelHeight(shown)+(scorer ? .58 : 0));
+   const hovered=hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
+   label(hoverName,hovered,labelHeight(hovered));
    const before=performance.now();renderer.render(scene,camera);const after=performance.now();
    rendered++;metrics.players=active;metrics.rendered=rendered;metrics.draws=renderer.info.render.calls;metrics.triangles=renderer.info.render.triangles;metrics.clock=clock;
    if(paused||!metricAt||forceFrame){metricAt=now;frameTimes=[];}
@@ -462,7 +461,7 @@ function applyConstants(avatar,constants){
      if(quality==='auto'){
       // Keep small players readable at lower frame rates.
       let next=pixelRatio;
-      if(metrics.fps<21||metrics.p95>78){highQuality=false;next=Math.max(.75,pixelRatio-.125);}
+      if(metrics.fps<21||metrics.p95>78){highQuality=false;next=Math.max(width<1050?1:.875,pixelRatio-.125);}
       else if(metrics.fps>35&&metrics.p95<40){highQuality=true;next=Math.min(1.5,pixelRatio+.125);}
       if(pixelRatio!==Math.min(window.devicePixelRatio||1,next))pendingRatio=next;
      }
