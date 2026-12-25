@@ -526,9 +526,10 @@ function showManagerRewards(manual=false){
  const rows=availableAwards(c);
  const prefix=(titleKey()||"local")+"/";
  if(!rows.length||(!manual&&rows.every(a=>announcedPrizes.has(prefix+a.id))))return;
+ const tickets=rows.reduce((sum,a)=>sum+FIFOSPlayerPacks.AWARD_PRIZES[a.id][0],0);
  const d=document.createElement("dialog"),team=rawClub(c.clubId)?.nameKo||c.clubId;
  d.className="manager-prize";d.setAttribute("aria-labelledby","prize-heading");
- d.innerHTML='<header><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M17 8h30l-3 21q-2 8-12 12-10-4-12-12zM18 13H6q0 17 15 18m25-18h12q0 17-15 18M32 41v9m-10 0h20l4 6H18zM25 15h14"/></svg><h2 id="prize-heading">감독 업적 달성</h2><p>'+esc(team)+' · '+esc(c.manager)+'</p></header><section>'+rows.map(a=>'<div><b>'+a.name+'</b><span>'+a.prize+'</span></div>').join("")+'</section><p role="status">'+(accountMode==="cloud"?"계정":"이 브라우저의 로컬 커리어")+' 전체에서 업적당 한 번만 받습니다. 다른 구단에서 받으려면 해당 커리어의 명예의 전당을 열어 주세요.</p><footer><button type="button" data-later>나중에</button><button type="button" data-redeem>모두 받기</button></footer>';
+ d.innerHTML='<header><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M17 8h30l-3 21q-2 8-12 12-10-4-12-12zM18 13H6q0 17 15 18m25-18h12q0 17-15 18M32 41v9m-10 0h20l4 6H18zM25 15h14"/></svg><h2 id="prize-heading">감독 업적 달성</h2><p>'+esc(team)+' · '+esc(c.manager)+'</p><p><strong>티켓 '+tickets+'장 · 선수팩 '+rows.length+'개</strong></p></header><section>'+rows.map(a=>'<div><b>'+a.name+'</b><span>'+a.prize+'</span></div>').join("")+'</section><p role="status">'+(accountMode==="cloud"?"계정":"이 브라우저의 로컬 커리어")+' 전체에서 업적당 한 번만 받습니다. 다른 구단에서 받으려면 해당 커리어의 명예의 전당을 열어 주세요.</p><footer><button type="button" data-later>나중에</button><button type="button" data-redeem>모두 받기</button></footer>';
  const later=d.querySelector("[data-later]"),take=d.querySelector("[data-redeem]"),status=d.querySelector('[role="status"]');
  let busy=false;
  d.oncancel=e=>{if(busy)e.preventDefault()};
