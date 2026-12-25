@@ -40,7 +40,7 @@ function giftButton(c){
  function open(){
   tick();const c=current();if(!c||document.getElementById("gift-box"))return;
   const box=document.createElement("dialog");box.id="gift-box";box.setAttribute("aria-label","선물함");
-  box.innerHTML='<header><h2>선물함</h2><button aria-label="닫기">×</button></header><section><div class="gift-hero"><div>오늘의 접속 보상<strong class="gift-time"></strong></div><span class="desk-ticket">PLAYER PACK</span></div><progress max="7200000"></progress><div class="gift-steps"></div><p>30분마다 티켓 2~10장 · 하루 최대 2시간</p><small>게임 탭이 보이는 동안 누적됩니다. 매일 한국 시간 0시에 초기화되며 미수령 선물은 보관됩니다.</small><p class="gift-old"></p><button data-claim></button><div role="status"></div></section>';
+  box.innerHTML='<header><h2>선물함</h2><button aria-label="닫기">×</button></header><section><div class="gift-hero"><div>오늘의 접속 보상<strong class="gift-time"></strong></div><span class="desk-ticket">PLAYER PACK</span></div><progress aria-label="오늘의 접속 시간" max="7200000"></progress><div class="gift-steps"></div><p>30분마다 티켓 2~10장 · 하루 최대 2시간</p><small>게임 탭이 보이는 동안 누적됩니다. 매일 한국 시간 0시에 초기화되며 미수령 선물은 보관됩니다.</small><p class="gift-old"></p></section><footer><div role="status"></div><button data-claim></button></footer>';
   box.querySelector("header button").onclick=()=>box.close();
   box.onclose=()=>box.remove();
   box.querySelector("[data-claim]").onclick=()=>{

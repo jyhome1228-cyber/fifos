@@ -1,0 +1,100 @@
+/* Shared dialog surface. The card reveal retains its dark collector palette. */
+body:has(dialog[open]:is(#gift-box,#game-settings,.player-transaction,.fe-decision,.pack-dialog)){overflow:hidden}
+body.game dialog:is(#gift-box,#game-settings,.player-transaction,.fe-decision,.pack-profile-dialog,.recruit-confirm-dialog){
+ --room:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ --gutter:clamp(14px,3vw,22px);--award-height:var(--room);
+ border:0;border-radius:0;box-sizing:border-box;padding:0;max-height:var(--room);max-width:calc(100vw - 24px);
+ box-shadow:0 16px 64px #07172966;overscroll-behavior:contain;font-family:inherit;letter-spacing:-.025em
+}
+body.game dialog:is(#gift-box,#game-settings,.player-transaction,.fe-decision,.pack-profile-dialog,.recruit-confirm-dialog)::backdrop{background:#061728bd;backdrop-filter:blur(4px)}
+body.game :is(#gift-box,#game-settings)[open],#game-app .player-transaction .tx-shell,body.game .fe-decision-shell,#game-app #pack-reveal.recruit-confirm-dialog .recruit-confirm{
+ display:flex;flex-direction:column;max-height:var(--room);overflow:hidden
+}
+body.game #gift-box section,#game-app .player-transaction .tx-body,body.game .fe-decision-body,#game-app #pack-reveal.recruit-confirm-dialog .recruit-confirm-body{
+ min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+body.game #gift-box header,body.game #game-settings .game-settings-head,#game-app .player-transaction .tx-header,body.game .fe-decision-shell header,#game-app #pack-reveal.recruit-confirm-dialog header,#game-app #pack-reveal.pack-profile-dialog .pack-profile-reveal #pack-dialog-title{
+ flex:none;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:6px var(--gutter);box-sizing:border-box;background:#11243b!important;color:white!important;border:0;border-bottom:1px solid #ffffff26;gap:8px;font-size:17px;font-weight:750
+}
+body.game dialog:is(#gift-box,#game-settings,.fe-decision,.player-transaction,.recruit-confirm-dialog) :is(header,.game-settings-head) h2{color:white!important;margin:0;font-size:17px;line-height:1.35}
+body.game .tx-header>div>span,body.game .fe-decision-shell header small{display:none}
+body.game #gift-box header button,body.game #game-settings .game-settings-head button,#game-app .player-transaction .tx-header button,body.game .fe-decision-shell .fe-decision-close,#game-app #pack-reveal.recruit-confirm-dialog header button{
+ flex:none;background:transparent;border:0;border-radius:0;width:44px;height:44px;color:white;font:400 24px/1 Arial;margin:0 -10px 0 0;padding:0;cursor:pointer
+}
+body.game :is(#gift-box,#game-settings,.fe-decision) footer,#game-app .player-transaction .tx-actions,#game-app #pack-reveal.recruit-confirm-dialog footer{
+ display:flex;gap:8px;padding:12px var(--gutter);flex:none;background:#f5f8fb;border-top:1px solid #dce4ec
+}
+body.game :is(#gift-box,#game-settings,.fe-decision) footer button,#game-app .player-transaction .tx-actions button,#game-app #pack-reveal.recruit-confirm-dialog .recruit-confirm footer button.pack-btn,#game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions button.pack-btn{
+ min-height:44px;height:auto;min-width:0;flex:1;padding:7px 8px;line-height:1.35;word-break:keep-all;border-radius:0;box-shadow:none;font-weight:700;font-size:14px;cursor:pointer;letter-spacing:-.03em
+}
+body.game :is(#gift-box,#game-settings) footer button:enabled,body.game .fe-decision-shell footer .fe-decision-primary,#game-app .player-transaction .tx-actions .tx-primary,#game-app #pack-reveal.recruit-confirm-dialog .recruit-confirm footer button.pack-btn.primary{background:#244b70;color:white;border:1px solid #244b70}
+body.game .fe-decision-shell footer [data-decision=cancel],#game-app .player-transaction .tx-actions [data-tx-cancel],#game-app #pack-reveal.recruit-confirm-dialog .recruit-confirm footer button:not(.primary){background:#fff;color:#18314b;border:1px solid #b7c6d5}
+body.game dialog button:enabled:hover{filter:brightness(1.12)}
+body.game dialog :is(button,a,input):focus-visible{outline:2px solid #69addf;outline-offset:-3px}
+body.game #gift-box footer{flex-direction:column}
+#gift-box footer [role=status]:empty,#gift-box .gift-old:empty{display:none}
+#gift-box section{padding:var(--gutter)}
+#gift-box .gift-hero{background:#193754}
+#gift-box progress::-webkit-progress-value{background:#598dbb}
+#gift-box progress{accent-color:#598dbb}
+#gift-box .gift-steps{gap:5px}
+#gift-box .gift-steps>div{min-width:0}
+#gift-box footer [role=status]{font-size:14px;line-height:1.5}
+body.game #game-settings{width:min(420px,100%);overflow:auto}
+#game-settings .game-settings-row,#game-settings nav a{display:flex;align-items:center;justify-content:space-between;margin:0;padding:16px var(--gutter);font-size:15px;font-weight:650;color:#142d47;border-bottom:1px solid #e5ebf1;cursor:pointer;text-decoration:none}
+#game-settings nav a:last-child{border:0}
+#game-settings nav a:hover{background:#f2f6fa}
+#game-settings nav small{font-size:12px;font-weight:500;color:#49657e}
+#game-settings input{appearance:none;width:42px;height:24px;cursor:pointer;background:#74879a;border:0;border-radius:14px;padding:3px;margin:0}
+#game-settings input:before{content:"";display:block;background:white;width:18px;height:18px;border-radius:50%}
+#game-settings input:checked{background:#244b70}
+#game-settings input:checked:before{transform:translateX(18px)}
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-layout .pack-sale-note{
+ grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:12px 0 0;margin:0;border:0;border-top:1px solid #ffffff30;background:none;color:#e1ecf6;font-size:13px
+}
+#game-app #pack-reveal .pack-profile-layout .pack-sale-note small{grid-column:1;font-size:12px;color:#bacde0;line-height:1.45;word-break:keep-all}
+#game-app #pack-reveal .pack-profile-layout .pack-sale-note .pack-btn{grid-column:2;grid-row:1/3;border:1px solid #8298ae;background:transparent;color:#fff;font-size:13px;min-height:44px;padding:6px 10px;min-width:0}
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions button.pack-btn{flex:1 0 auto}
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-layout:focus-visible{outline:2px solid #89c9fd;outline-offset:-2px}
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-reveal .pack-reveal-inner{max-height:calc(var(--room) - 2px);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-reveal .pack-profile-footer{padding:12px var(--gutter);gap:8px}
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions{padding:0}
+@media(max-width:680px){
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions button.pack-btn{flex:1 1 0;padding:6px 2px;font-size:13px}
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions button.pack-btn.primary{flex:1.25}
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-footer>p{font-size:12px}
+ #game-app .player-transaction .tx-body{align-content:start}
+}
+@media(max-width:360px){
+ #gift-box .gift-steps .desk-ticket{font-size:11px;padding:6px 4px}
+ #gift-box .gift-hero .desk-ticket{display:none}
+ #game-app .player-transaction .tx-body{grid-template-columns:74px minmax(0,1fr);gap:10px;padding:12px}
+ #game-app #pack-reveal.recruit-confirm-dialog .recruit-confirm footer button.pack-btn.primary{flex:1.6}
+}
+@media(max-height:480px){
+ body.game #game-settings form{display:flex;flex-direction:column;max-height:var(--room)}
+ #game-settings nav{overflow:auto}
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-layout{overflow:auto;min-height:0}
+}
+#game-app dialog.player-transaction .tx-shell .tx-body,body.game dialog.fe-decision .fe-decision-body{background:#fff;color:#152d44}
+#game-app .player-transaction .tx-header .tx-check{line-height:1}
+#game-app .player-transaction .tx-body .tx-money small{color:#435769}
+#game-app .player-transaction .tx-body .tx-info{align-self:center}
+#game-app .player-transaction .tx-error:not([hidden]){flex:none;margin:0;padding:8px 14px}
+#game-app #pack-reveal.pack-profile-dialog .pack-profile-layout .pack-sale-note .pack-btn{white-space:nowrap}
+@media(max-height:500px){
+ #game-app .player-transaction .tx-body{align-items:start;align-content:start;grid-auto-rows:max-content}
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-layout{align-items:start;grid-auto-rows:max-content}
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-reveal .pack-profile-footer{padding-block:7px}
+}
+@media(max-height:500px) and (min-width:551px){
+ #game-app .player-transaction .tx-body{padding:12px 18px;grid-template-columns:26% minmax(0,1fr)}
+ #game-app .player-transaction .tx-info{gap:5px}
+ #game-app .player-transaction .tx-info h3{font-size:18px}
+ #game-app .player-transaction .tx-money{display:flex;justify-content:space-between;align-items:center;padding:6px 10px}
+ #game-app .player-transaction .tx-money strong{font-size:20px}
+ #game-app .player-transaction .tx-facts>div{padding:4px 0}
+ #game-app .player-transaction .tx-card{align-self:start}
+ #game-app .player-transaction .upgrade-tx-level{padding:3px;font-size:17px}
+ #game-app .player-transaction .upgrade-tx-level strong{font-size:22px}
+}

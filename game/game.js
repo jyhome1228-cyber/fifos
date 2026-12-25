@@ -1487,7 +1487,7 @@ function showPlayerTransaction(x,commit){
  dialog.showModal();dialog.querySelector(done?"[data-tx-ack]":"[data-tx-cancel]")?.focus({preventScroll:true});
 }
 function transferToSquad(next,id,name){
- state.career=next;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadSelected=id;state.squadFilter="all";state.squadGroup="all";state.squadNotice=name+" · 선수단 등록 완료";
+ state.career=next;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadSelected=id;state.squadFilter="all";state.squadGroup="all";state.squadNotice=name+" · 예비 명단 등록 완료";
  state.error="";resetPackUI();state.tab="squad";readSaves();
 }
 function clubCardPanel(s){
@@ -1524,7 +1524,7 @@ function handleCardTransfer(b){
   }else return true;
   const moved=mode==="return"?window.FIFOSRoster.clubCards(state.career).find(x=>x.id===id):byClub(state.career.clubId).players.find(x=>x.id===id);
   dialog.close();dialog.remove();render();
-  if(moved)showPlayerTransaction({player:moved,team:byClub(state.career.clubId),successTitle:mode==="return"?"카드 반환 완료":"선수단 등록 완료",successCopy:mode==="return"?"선수를 카드 보관함으로 이동했습니다. 강화와 경기 기록은 유지됩니다.":"선수가 예비 명단에 등록되었습니다."},null);
+  if(moved&&mode==="return")showPlayerTransaction({player:moved,team:byClub(state.career.clubId),successTitle:"카드 반환 완료",successCopy:"선수를 카드 보관함으로 이동했습니다. 강화와 경기 기록은 유지됩니다."},null);
  }catch(e){const target=dialog.querySelector("#card-transfer-error");if(target){target.hidden=false;target.textContent=e.message||"카드 이동에 실패했습니다."}}
  return true;
 }
@@ -1550,7 +1550,7 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
  if(d.packSkip){finishPackReveal();return true;}if(d.packClose){closePackReveal();return true;}
  if(d.packRegisterCancel){cancelRecruitConfirmation();return true;}
  if(d.packRegister){if(packUI.reveal?.phase!=="revealed"||packUI.reveal.playerId!==d.packRegister)return true;try{if(!api.ledger(state.career,packPlayers).owned.includes(d.packRegister)||window.FIFOSRoster.recruits(state.career).some(p=>p.id===d.packRegister))throw Error("등록 가능한 선수가 아닙니다.");packUI.reveal={...packUI.reveal,confirmRegister:true};packUI.error="";}catch(e){packUI.error=e.message;}render();return true;}
- if(d.packRegisterConfirm){if(!packUI.reveal?.confirmRegister||packUI.reveal.phase!=="revealed"||packUI.reveal.playerId!==d.packRegisterConfirm)return true;try{if(state.lineupDirty)throw Error("선발 명단의 변경 사항을 먼저 저장하거나 취소하세요.");const prev=state.career,id=d.packRegisterConfirm,p=packPlayers.find(x=>x.id===id),next=window.FIFOSRoster.register(prev,packPlayers,rawClub(prev.clubId),id);core.update(careerStorage(),prev,next);transferToSquad(next,id,p.nameKo||p.name);render();showPlayerTransaction({player:byClub(next.clubId).players.find(q=>q.id===id)||p,team:byClub(next.clubId),successTitle:"선수단 등록 완료",successCopy:"새 선수가 예비 명단에 등록되었습니다."},null);return true;}catch(e){packUI.error=e.message||"선수 등록에 실패했습니다.";}render();return true;}
+ if(d.packRegisterConfirm){if(!packUI.reveal?.confirmRegister||packUI.reveal.phase!=="revealed"||packUI.reveal.playerId!==d.packRegisterConfirm)return true;try{if(state.lineupDirty)throw Error("선발 명단의 변경 사항을 먼저 저장하거나 취소하세요.");const prev=state.career,id=d.packRegisterConfirm,p=packPlayers.find(x=>x.id===id),next=window.FIFOSRoster.register(prev,packPlayers,rawClub(prev.clubId),id);core.update(careerStorage(),prev,next);transferToSquad(next,id,p.nameKo||p.name);render();return true;}catch(e){packUI.error=e.message||"선수 등록에 실패했습니다.";}render();return true;}
  if(d.packTactics){if(!window.FIFOSRoster.recruits(state.career).some(p=>p.id===d.packTactics))return true;const t=byClub(state.career.clubId),p=t.players.find(x=>x.id===d.packTactics),plan=editorPlan(state.career,t);clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";state.tab="lineup";state.lineupFilter=plan.ids.includes(p.id)?"start":plan.bench.includes(p.id)?"bench":"reserve";selectLineupPlayer(state.career,t,plan,p.id);state.error="";render();return true;}
  if(d.packMode){packUI.collectionMode=d.packMode==="all"?"all":"owned";render();return true;}
  if(d.packFilter){if(d.packFilter==="all"||api.CLASSES.some(c=>c.id===d.packFilter))packUI.filter=d.packFilter;render();return true;}
