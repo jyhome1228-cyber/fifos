@@ -27,15 +27,15 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.55.0
           npx playwright install --only-shell chromium
-      - name: Check real offside, VAR and red-card scenes in the deployed match engine
+      - name: Film 3D players running and celebrating on the deployed match engine
         run: |
-          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?rule=d893a13ca6&qa=1798170677580"
+          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?rule=00818fa08b&qa=1798172046896"
           sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y fonts-noto-cjk ffmpeg
           for n in {1..36}; do
-            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'varline1'; then break; fi
+            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'athlete8'; then break; fi
             sleep 6
           done
-          curl -fsSL "$CAREER_QA_URL&loaded=1" | grep -q "varline1"
+          curl -fsSL "$CAREER_QA_URL&loaded=1" | grep -q "athlete8"
           node tests/filming.mjs
       - uses: actions/upload-artifact@v4
         if: always()
