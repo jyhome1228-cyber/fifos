@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 142" fill="none">
+ <defs>
+  <linearGradient id="metal" x2="1" y2=".45">
+   <stop stop-color="#af732a"/><stop offset=".13" stop-color="#f4ca77"/><stop offset=".32" stop-color="#ffebaa"/><stop offset=".52" stop-color="#e0aa54"/><stop offset=".71" stop-color="#fff0b1"/><stop offset=".93" stop-color="#cc8f37"/><stop offset="1" stop-color="#ad6a21"/>
+  </linearGradient>
+  <linearGradient id="blue" x2=".9" y2=".7">
+   <stop stop-color="#0a1627"/><stop offset=".5" stop-color="#203654"/><stop offset=".78" stop-color="#101e31"/><stop offset="1" stop-color="#030e20"/>
+  </linearGradient>
+  <pattern id="moire" width="4" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+   <path d="M0 0V8" stroke="#734212" stroke-width=".6"/>
+  </pattern>
+  <pattern id="barcode" patternUnits="userSpaceOnUse" width="36" height="22">
+   <path d="M0 0H36M0 4H36M0 6H36M0 13H36M0 20H36" stroke="#111c2b" stroke-width="1.5"/>
+   <path d="M0 9H36M0 16H36" stroke="#111c2b" stroke-width="3"/>
+  </pattern>
+  <path id="card" d="M1 1H264a7 7 0 0 0 14 0h57v57a13 13 0 0 0 0 26v57h-57a7 7 0 0 0-14 0H1V84a13 13 0 0 0 0-26Z"/>
+  <path id="star" d="M0-6 1.5-2 6-2 2.4.9 3.6 5 0 2.5-3.6 5-2.4.9-6-2-1.5-2Z"/>
+ </defs>
+ <use href="#card" fill="url(#metal)" stroke="#ffeeb6" stroke-width="1.5"/>
+ <use href="#card" fill="url(#moire)" opacity=".33"/>
+ <path d="M9 9H258L262 13V129l-4 4H9V90q25-19 0-38Z" stroke="#835423" stroke-width="1.2"/>
+ <path d="M15 15H256V127H15V92q24-21 0-42Z" fill="url(#blue)"/>
+ <path d="M271 11v120" stroke="#604316" stroke-dasharray="3 3"/>
+ <path d="M272 11v120" stroke="#fff4c5" stroke-dasharray="3 3"/>
+ <path d="M279 16h18M309 16h17M279 126h18M309 126h17" stroke="#463614"/>
+ <g fill="#252116"><use href="#star" x="303" y="16"/><use href="#star" x="303" y="126"/></g>
+ <path fill="url(#barcode)" d="M287 28h26v86h-26Z"/>
+ <path stroke="url(#metal)" stroke-width=".65" opacity=".55" d="M19 19H252V123H19v-29q24-23 0-46ZM91 51H229M91 91H229"/>
+ <g fill="url(#metal)">
+  <use href="#star" x="42" y="38" opacity=".72"/><use href="#star" x="60" y="33"/><use href="#star" x="78" y="38" opacity=".72"/>
+  <circle cx="60" cy="71" r="23" fill="none" stroke="url(#metal)" stroke-width="2"/>
+  <path d="m60 61 10 7-4 11H54l-4-11Zm0-10 7 2-7 4-7-4ZM41 65l5 1-1 9-4 3ZM79 65l-5 1 1 9 4 3ZM46 84h8l2 6-5-2ZM74 84h-8l-2 6 5-2Z"/>
+  <path d="M60 56V66M44 70l8 1M76 70l-8 1M51 86l5-9M69 86l-5-9" stroke="url(#metal)" stroke-width="2"/>
+  <text x="60" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10" letter-spacing="1">FE</text>
+  <g font-family="Arial,sans-serif" font-weight="900" text-anchor="middle">
+   <text x="162" y="42" font-size="11" letter-spacing="3.4">FORZA ELEVEN</text>
+   <text x="162" y="83" font-size="34" font-style="italic" letter-spacing="-1" textLength="135" lengthAdjust="spacingAndGlyphs">TICKET</text>
+   <text x="162" y="108" font-size="10" letter-spacing="2.5">PLAYER PACK</text>
+  </g>
+ </g>
+ <path d="M233 22h15v15M233 120h15v-15M23 37V22h15M23 105v15h15" stroke="#f1d494" stroke-width="2"/>
+</svg>

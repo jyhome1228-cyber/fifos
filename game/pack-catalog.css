@@ -1,0 +1,206 @@
+/* The shop and the two halves of the opening animation print the same wrapper.
+   The seam occupies 6% at either end. Keep cover artwork relative to its width. */
+#game-app .pack-foil.shop-foil.fe-wrapper {
+  --ink:color-mix(in srgb,var(--foil) 28%,#040d18);
+  --alloy:linear-gradient(107deg,var(--foil),var(--metal) 10%,white 20%,var(--metal) 27%,var(--foil) 46%,var(--metal) 70%,white 81%,var(--foil) 98%);
+  container-type:inline-size;
+  aspect-ratio:7/10;
+  width:100%;height:auto;
+  transform:none;
+  margin:0;
+  border:0;
+  background:var(--alloy);
+  box-shadow:0 16px 22px -9px #000a,0 2px 3px #07162b70;
+  text-align:center;
+  user-select:none;
+}
+.fe-wrapper.ep-foil {--direction:-1}
+#game-app .fe-wrapper[data-finish="legendary"] .pack-foil-content,
+#game-app .fe-wrapper.box-foil .pack-foil-content {background-color:#3a220c}
+#game-app .fe-wrapper[data-finish="attack-ep"] .pack-foil-content {--foil:#205fa4}
+#game-app .fe-wrapper[data-finish="legendary"] .pack-foil-content {--ink:#37200b}
+#game-app .fe-wrapper[data-finish="defence-ep"] .pack-foil-content {--ink:#0d1323}
+#game-app .fe-wrapper .pack-seal {
+  background:repeating-linear-gradient(90deg,#10101c59,transparent .8cqw,#fff7 1.4cqw,#0c0d1622 2.15cqw),linear-gradient(0deg,#0a0c14aa,transparent 34%,#fffb 93%,#29262b66),var(--alloy);
+  border:0;
+}
+#game-app .fe-wrapper.shop-foil .pack-foil-content {
+  display:block;
+  inset:6% 0;
+  padding:0;
+  border:0;
+  background:
+    repeating-linear-gradient(128deg,transparent 0 1.6cqw,#fff2 1.7cqw 1.9cqw,transparent 2cqw 3.2cqw) top right/100% 65% no-repeat,
+    radial-gradient(ellipse at 45% 50%,var(--metal),var(--foil) 37%,var(--ink) 66%);
+}
+#game-app .fe-wrapper .pack-foil-content::before {
+  content:"";
+  position:absolute;inset:0;
+  background:var(--alloy);
+  transform:scaleX(var(--direction,1));
+  clip-path:polygon(0 29%,28% 16%,0 40%,0 44%,33% 19%,0 56%,0 92%,100% 47%,100% 32%,71% 48%,100% 16%,100% 11%,60% 39%,100% 0,100% 66%,0 89%,0 75%,100% 63%,100% 65%,0 86%);
+  opacity:.8;
+}
+#game-app .fe-wrapper .pack-foil-content::after {
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,#12131b55,#fff2 1%,#0003 2%,#fff2 3%,#14131755 5%,transparent 11% 89%,#18162122 92%,#fff3 96%,#04071a66 97%,#fff3 99%,#06091944),linear-gradient(120deg,transparent 48%,#fff1 57%,transparent 65%);
+  box-shadow:inset 0 .6cqw 1.2cqw #12162b88,inset 0 -.6cqw 1.2cqw #12162b66;
+}
+#game-app .fe-wrapper.shop-foil .pack-brand {
+  position:absolute;top:5%;
+  left:15%;width:70%;height:7%;z-index:1;
+  padding:0;
+  filter:brightness(0) invert(1);
+}
+.fe-cover {
+  position:absolute;inset:15% 0 15%;
+  mask-image:linear-gradient(transparent,#000 3% 51%,transparent 89%);
+}
+.fe-athlete {
+  display:block;position:absolute;top:2%;left:6%;width:88%;
+  aspect-ratio:1;overflow:hidden;
+  filter:grayscale(.48) contrast(1.08) brightness(1.09);
+  mask-image:linear-gradient(#000 66%,transparent);
+}
+#game-app .fe-athlete img {
+  position:absolute;
+  display:block;
+  width:300%;height:300%;
+  max-width:none;max-height:none;
+}
+.fe-cover:not([data-cast="0"])::after {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse,var(--metal) 30%,transparent 72%);
+  mix-blend-mode:multiply;opacity:.37;
+}
+.fe-cover[data-cast="2"] .fe-athlete {width:77%;top:3%;left:-11%}
+.fe-cover[data-cast="2"] .fe-athlete:last-child {left:33%;top:10%}
+.fe-cover[data-cast="3"] .fe-athlete {width:57%;top:10%;left:-9%}
+.fe-cover[data-cast="3"] .fe-athlete:nth-child(2) {left:53%}
+.fe-cover[data-cast="3"] .fe-athlete:last-child {width:75%;top:0;left:12%}
+#game-app .fe-wrapper .shop-series {
+  position:absolute;
+  left:0;bottom:16.5%;
+  width:100%;
+  transform:skew(-9deg);
+  padding-right:.035em;
+  font:1000 42cqw/1 "Arial Black",Pretendard,Arial,sans-serif;
+  text-shadow:none;
+  letter-spacing:-.05em;
+  background:linear-gradient(173deg,#fffcf4 30%,var(--metal) 54%,color-mix(in srgb,var(--metal) 68%,var(--foil)) 57%,var(--metal) 69%,white 88%);
+  -webkit-text-stroke:.7cqw #fff5;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 1.4cqw 0 var(--ink)) drop-shadow(0 1cqw 2.5cqw #0009);
+}
+#game-app .fe-wrapper.ep-foil .shop-series {font-size:32cqw;bottom:20%}
+#game-app .fe-wrapper.position-foil .shop-series {font-size:21cqw;bottom:21%}
+#game-app .fe-wrapper .shop-type {
+  position:absolute;bottom:12%;left:0;width:100%;
+  color:white;
+  font:800 5.7cqw/1.2 Arial,sans-serif;letter-spacing:.13em;
+}
+#game-app .fe-wrapper.shop-foil .pack-foil-bottom {
+  position:absolute;inset:auto 8% 1.6%;
+  height:7%;padding:0 .4cqw;
+  background:none;border-top:1px solid #fff6;
+  font-size:4.1cqw;letter-spacing:.08em;
+  color:var(--metal);
+}
+.fe-stubs {
+  position:absolute;inset:25% 15% 40%;
+  transform:rotate(-14deg);
+}
+.fe-stubs i {
+  display:grid;place-items:center;position:absolute;inset:0;
+  background:var(--alloy);color:var(--ink);
+  border:1px solid #ffeecc;
+  box-shadow:0 2cqw 3cqw #180c01aa;
+}
+.fe-stubs i:first-child {transform:translateY(-28%) rotate(-10deg)}
+.fe-stubs i:nth-child(2) {transform:translateY(-14%) rotate(-5deg)}
+.fe-stubs svg {width:95%;height:95%}
+
+/* Product stage. The light beams and contact shadow stay behind each pack. */
+#game-app .fe-catalog.pack-workspace {gap:14px}
+#game-app .fe-catalog .pack-head .pack-balance {
+  grid-template-columns:repeat(4,auto);align-items:center;
+  gap:10px;
+  border:0;
+  min-width:0;padding:0;
+}
+#game-app .fe-catalog .pack-head .pack-balance strong {font-size:26px}
+#game-app .fe-catalog .fe-ep-balance {border-left:1px solid #ffffff47;padding-left:18px;margin-left:8px}
+#game-app .fe-catalog.pack-workspace .shop-section-heading {border-bottom:0;margin:6px 0 -3px;padding:0}
+#game-app .fe-catalog.pack-workspace .shop-section-heading h3 {color:#132b44;font-size:18px}
+#game-app .fe-catalog.pack-workspace .pack-offers .pack-offer {
+  border:0;box-shadow:0 1px 1px #0618270d,0 5px 16px -7px #0d203626;
+  align-self:start;
+}
+#game-app .fe-catalog.pack-workspace .pack-offer .pack-display {
+  --spot:color-mix(in srgb,var(--finish) 67%,#344f69);
+  border:0;
+  padding:clamp(18px,1.7vw,29px) 0;
+  background:
+    radial-gradient(ellipse at 50% 81%,var(--spot),transparent 65%),
+    linear-gradient(165deg,#ffffff12,transparent 48%),
+    linear-gradient(0deg,#081222 0%,#122537 13%,transparent 20%),
+    linear-gradient(157deg,#06101f 2%,color-mix(in srgb,var(--finish) 40%,#0d1c2b) 49%,#091323);
+}
+#game-app .fe-catalog.pack-workspace .pack-offer .pack-display::before {
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(114deg,transparent 10%,#fff1 21%,transparent 22% 25%,#fff1 25%,transparent 32% 82%,#fff1 94%),radial-gradient(ellipse at 50% 92%,#030a19ad,transparent 25%);
+}
+.fe-stage-lines {position:absolute;inset:0;width:100%;height:100%;opacity:.28;color:var(--alloy);pointer-events:none}
+#game-app .fe-catalog.pack-workspace .pack-offer .pack-display .fe-wrapper {
+  width:min(58%,clamp(138px,11.4vw,183px));
+  transform:perspective(900px) rotateY(-8deg) rotate(3deg);
+}
+#game-app .fe-catalog.pack-workspace .pack-offer .pack-info {
+  padding:14px 16px 16px;gap:10px;
+}
+#game-app .fe-catalog.pack-workspace .pack-info .pack-offer-meta h3 {font-size:clamp(15px,1.25vw,20px);letter-spacing:-.045em;margin:0 0 3px}
+#game-app .fe-catalog .pack-offer-meta>div {line-height:1.25}
+#game-app .fe-catalog .pack-odds summary span:first-child {display:inline-flex;align-items:center;gap:3px}
+#game-app .fe-catalog .pack-odds summary strong {color:#8a530f}
+.fe-prize-icon {width:15px;height:15px;color:#b2822f}
+#game-app .fe-catalog .pack-info .pack-btn.primary:enabled {background:#132b45;color:white;border:1px solid #132b45}
+#game-app .fe-catalog .pack-info .pack-btn.primary:enabled:hover {background:#204864}
+#game-app .fe-catalog .pack-info .pack-btn:focus-visible {outline:3px solid #398abc;outline-offset:2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  html:not([data-forza-reduce-motion="true"]) #game-app .fe-catalog.pack-workspace .pack-offer:is(:hover,:focus-within) .pack-display .fe-wrapper {
+    transform:perspective(900px) rotateY(0deg) rotate(0) translateY(-4px) scale(1.045);
+    box-shadow:0 19px 24px -10px #000c,0 0 26px color-mix(in srgb,var(--metal) 35%,transparent);
+  }
+}
+@media(max-width:1060px) {
+  #game-app .fe-catalog.pack-workspace .pack-offers:is(.ticket-shop,.ep-shop) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px) {
+  #game-app .fe-catalog .pack-head {display:grid;gap:10px;grid-template-columns:1fr}
+  #game-app .fe-catalog .pack-head .pack-balance {padding:0;justify-content:start;font-variant-numeric:tabular-nums}
+  #game-app .fe-catalog .pack-head .pack-balance strong {font-size:20px}
+  #game-app .fe-catalog .pack-head p {max-width:none}
+  #game-app .fe-catalog.pack-workspace .pack-offer .pack-info {padding:10px;gap:8px}
+  #game-app .fe-catalog.pack-workspace .pack-info .pack-odds summary {flex-wrap:nowrap}
+}
+@media(max-width:540px) {
+  #game-app .fe-catalog.pack-workspace .pack-offers:is(.ticket-shop,.ep-shop) {grid-template-columns:1fr}
+  #game-app .fe-catalog.pack-workspace .pack-offers:is(.ticket-shop,.ep-shop) .pack-offer {display:grid;grid-template-columns:37% minmax(0,1fr)}
+  #game-app .fe-catalog.pack-workspace .pack-offer .pack-display .fe-wrapper {width:min(71%,120px)}
+  #game-app .fe-catalog.pack-workspace .pack-info .pack-offer-meta {flex-direction:row}
+  #game-app .fe-catalog.pack-workspace .pack-info .pack-odds summary span+span {margin-left:auto}
+  #game-app .fe-catalog.pack-workspace .pack-info .pack-odds summary::after {margin-left:1px}
+  #game-app .fe-catalog .pack-head .pack-balance {gap:6px;grid-template-columns:auto minmax(0,auto) auto minmax(0,auto)}
+  #game-app .fe-catalog .pack-head .pack-balance strong {overflow-wrap:anywhere;font-size:clamp(15px,4vw,20px)}
+  #game-app .fe-catalog .fe-ep-balance {padding-left:10px;margin-left:4px}
+}
+@media(max-width:380px) {
+  #game-app .fe-catalog.pack-workspace .pack-info .pack-odds summary {flex-wrap:wrap}
+  #game-app .fe-catalog.pack-workspace .pack-info .pack-offer-meta {flex-direction:column}
+}
+html[data-forza-reduce-motion="true"] #game-app .fe-catalog .fe-wrapper,
+html[data-forza-reduce-motion="true"] #game-app .fe-catalog .fe-wrapper::after {transition:none;animation:none}
+#game-app .career-shell .fe-catalog.pack-workspace .pack-head .pack-balance .desk-ticket {color:#472d06}

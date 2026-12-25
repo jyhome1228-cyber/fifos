@@ -1,0 +1,75 @@
+/* A die-cut match ticket shared by the box opening and its receipt. */
+#game-app #pack-reveal.fe-ticket-result{
+ padding:0;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);width:458px;
+ background:#fbfcfe;color:#13253a;border:1px solid #b4bfc8;box-shadow:0 28px 85px #020c1db3;
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+#pack-reveal.fe-ticket-result::backdrop{background:#020e20b8;backdrop-filter:blur(7px)}
+#pack-reveal .fe-ticket-bowl{
+ position:relative;isolation:isolate;text-align:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 55%,#455766 0%,#203951 32%,#0d233c 66%,#09192c 95%);
+ border-top:3px solid #edca81;padding:26px 12px 22px;color:white
+}
+.fe-ticket-bowl:before,.fe-ticket-bowl:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.fe-ticket-bowl:before{
+ background:repeating-radial-gradient(ellipse at 50% 128%,transparent 0 11px,#f1f5ff21 11.4px,transparent 12.3px);
+ mask-image:linear-gradient(#0000 8%,#000 50%,#0000 90%)
+}
+.fe-ticket-bowl:after{
+ background:linear-gradient(56deg,transparent 30%,#fff3ce0c 30.2%,transparent 43%),
+            linear-gradient(-56deg,transparent 30%,#fff3ce0c 30.2%,transparent 43%);
+}
+.fe-ticket-lights{position:absolute;inset:0;pointer-events:none;z-index:-1;background:
+ radial-gradient(circle at 18% 31%,#f7cc79 1px,transparent 2px),radial-gradient(circle at 83% 67%,#ffffdf 1px,transparent 2px),
+ radial-gradient(circle at 21% 60%,#efd592 1px,transparent 1.6px),radial-gradient(circle at 70% 28%,#efd592 1px,transparent 1.4px),
+ radial-gradient(circle at 73% 72%,#f5d899 1px,transparent 1.5px),radial-gradient(circle at 28% 73%,#edca81 1px,transparent 1.5px);
+ animation:fe-embers 1.6s ease-out both}
+#pack-reveal .fe-ticket-bowl header{margin:0;padding:0;display:block;border:0;background:none}
+#pack-reveal .fe-ticket-bowl header div{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#f6d696;font-weight:700}
+.fe-ticket-bowl header div:before,.fe-ticket-bowl header div:after{content:"";width:26px;height:1px;background:#c1a77199}
+#game-app #pack-reveal.fe-ticket-result #pack-dialog-title{background:none;color:white;font-size:24px;line-height:1.24;letter-spacing:-.04em;
+ padding:7px 0 0;border:none;text-align:center;margin:0;font-weight:850}
+.fe-winnings{display:grid;justify-items:center;width:100%;line-height:1.1;position:relative;isolation:isolate}
+.fe-fan{position:relative;width:min(84%,248px,52vw,39dvh);aspect-ratio:336/142;margin:33px 0 25px;
+ filter:drop-shadow(0 11px 10px #04091880)}
+.fe-winnings.is-preview .fe-fan{width:min(88%,252px,55vw,43dvh);margin-block:22px}
+.fe-admit{position:absolute;inset:0;transform-origin:50% 80%;transform:rotate(var(--foil-turn));background:center/contain no-repeat url(./pack-ticket.svg);
+ filter:drop-shadow(0 1px 2px #19090088);animation:fe-deal .52s cubic-bezier(.16,.88,.3,1.1) both}
+.fe-admit:not(:last-child){filter:brightness(.74) drop-shadow(0 1px 2px #191301)}
+.fe-admit:last-child:after{content:"";position:absolute;inset:0;mask:center/contain no-repeat url(./pack-ticket.svg);
+ background:linear-gradient(115deg,transparent 32%,#ffe8a62e 41%,#fffbd391 47%,#ffe8a62e 53%,transparent 59%) 145% 0/320% 100% no-repeat;
+ animation:fe-specular 1s .2s ease-out both}
+.fe-winnings .fe-prize-count{display:flex;gap:5px;align-items:baseline;color:#ffda8b;
+ animation:fe-payout .38s .08s cubic-bezier(.16,.88,.3,1.15) both}
+.fe-winnings .fe-prize-count strong{font:900 clamp(39px,7dvh,54px)/1 Arial,sans-serif;letter-spacing:-.055em;
+ background:linear-gradient(#fff5d2,#ffce76);background-clip:text;color:transparent}
+.fe-prize-count span{font-size:19px;font-weight:800}
+#fe-credit{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+#game-app #pack-reveal.fe-ticket-result footer{display:grid;gap:16px;padding:19px 23px 21px;margin:0;background:#fff;border:0}
+.fe-ticket-balance,.fe-ticket-balance div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fe-ticket-balance{font-size:14px;font-weight:700}
+.fe-ticket-balance s{text-decoration:none;font-weight:600;color:#5a6d7e}
+.fe-ticket-balance svg{color:#8191a0}
+.fe-ticket-balance strong{font-size:18px;color:#122d49;font-variant-numeric:tabular-nums;animation:fe-payout .3s .23s ease-out both}
+#game-app #pack-reveal.fe-ticket-result footer .pack-btn{background:#142e48;border:1px solid #142e48;color:white;
+ width:100%;padding:0;min-height:45px;line-height:1.4;font-size:15px;font-weight:800;transition:background .16s}
+#game-app #pack-reveal.fe-ticket-result footer .pack-btn:hover{background:#245076}
+#game-app #pack-reveal.fe-ticket-result footer .pack-btn:focus-visible{outline:2px solid #5480a1;outline-offset:3px}
+@keyframes fe-deal{from{transform:translateY(9px) rotate(0) scale(.94)}}
+@keyframes fe-specular{from{background-position:145% 0}to{background-position:-45% 0}}
+@keyframes fe-payout{from{opacity:0;transform:scale(.9) translateY(5px)}}
+@keyframes fe-embers{from{opacity:0;transform:translateY(22px)}50%{opacity:1}to{opacity:.5}}
+@media(max-height:540px){
+ #pack-reveal .fe-ticket-bowl{padding:13px 12px}
+ #game-app #pack-reveal.fe-ticket-result footer{padding:12px 16px;gap:10px}
+ .fe-ticket-bowl .fe-fan{margin:17px 0 12px}
+}
+@media(max-height:410px){
+ #pack-reveal .fe-ticket-bowl .fe-winnings{display:flex;justify-content:space-evenly;align-items:center;gap:12px}
+ .fe-ticket-bowl .fe-fan{margin:15px 0 10px}
+ #game-app #pack-reveal.fe-ticket-result #pack-dialog-title{font-size:18px;padding-top:1px}
+}
+@media(prefers-reduced-motion:reduce){
+ #pack-reveal :is(.fe-admit,.fe-ticket-lights,.fe-prize-count,.fe-ticket-balance strong),#pack-reveal .fe-admit:after{animation:none}
+}
+html[data-forza-reduce-motion="true"] #pack-reveal :is(.fe-admit,.fe-ticket-lights,.fe-prize-count,.fe-ticket-balance strong),html[data-forza-reduce-motion="true"] #pack-reveal .fe-admit:after{animation:none}
