@@ -69,7 +69,7 @@ function accountStatusBar(){
 async function startAccounts(){
  accountMode="gate";state.page="account";accountStatusBar();render();
  try{
-  accountApi=await import("./account.js?v=20261225-cloud1");
+  accountApi=await import("./account.js?v=20261225-cloud2");
   accountApi.connect(()=>{
    const info=accountInfo();accountFeedback="";accountBusy=false;
    if(info.phase==="cloud"){accountMode="cloud";state.page="launch";state.career=null;readSaves();}
@@ -1190,6 +1190,8 @@ const CAREER_NAV=[
 const menuPaths=["M3 10 12 3 21 10V21H15V14H9V21H3Z", "M2 5H22V19H2ZM12 5V19M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12M2 9H5V15H2M22 9H19V15H22", "M12 2 21 5V11Q21 18 12 22Q3 18 3 11V5ZM8 11 11 14 16 9", "M12 8A4 4 0 1 1 4 8A4 4 0 1 1 12 8M1 20Q1 14 8 14Q15 14 15 20M16 5Q22 8 16 12M18 15Q22 16 22 20", "M5 3H19V21H5ZM5 6H19M5 18H19M12 9 15 12 12 15 9 12Z", "M4 18 12 11 20 18M4 11 12 4 20 11", "M8 6H21V21H8ZM4 17V2H17M12 11H17M12 15H15", "M2 9V15M5 6V18M8 8V16M8 12H16M16 8V16M19 6V18M22 9V15"];
 menuPaths.splice(1,0,"M3 4H21V20H3Z M3 5L12 13L21 5");
 function frameStatus(){
+ const exit=document.getElementById("game-logout");
+ if(exit){exit.hidden=state.page==="account";const label=state.page==="launch"?(accountMode==="cloud"?"로그아웃":"로그인"):"커리어 목록";exit.setAttribute("aria-label",label);exit.title=label;}
  const bar=document.getElementById("career-status");
  if(!bar||bar===el)return;
  const s=["dashboard","postmatch"].includes(state.page)?state.career:null,t=s&&rawClub(s.clubId);
@@ -2357,6 +2359,11 @@ el.addEventListener("pointerup",e=>{
 el.addEventListener("pointercancel",clearBoardDrag);
 el.addEventListener("dragstart",e=>{if(e.target.closest(".squad-board-row"))e.preventDefault()});
 document.getElementById("game-logout")?.addEventListener("click",async()=>{
+ if(state.page==="account")return;
+ if(state.page==="launch"){
+  if(accountMode==="cloud"){try{await accountApi.logout();}catch(e){FIFOSDialogs.notice({title:"로그아웃 안내",kind:"error",copy:e.message});}return;}
+  accountMode="gate";state.page="account";render();return;
+ }
  if(["live","prematch","match-loading"].includes(state.page)){const session=liveSession;if(!await FIFOSDialogs.ask({title:"경기 종료",kind:"warning",copy:"현재 경기를 종료하고 시작 화면으로 돌아갑니다. 저장된 커리어는 유지되지만 진행 중인 경기 결과는 저장되지 않습니다.",action:"경기 종료"}))return;if(liveSession!==session)return;stopLiveTimer();stopLivePitch();liveSession=null;}
  if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";render();return;}
  if(state.page==="wizard"&&!await FIFOSDialogs.ask({title:"커리어 설정 종료",copy:"현재 구단 선택을 종료하고 시작 화면으로 돌아갑니다.",action:"종료하기",kind:"warning"}))return;
