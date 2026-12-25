@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {savePose,gloveInfluence} from '../game/keeper-save.mjs';
-import {worldFrame} from '../game/match-3d.mjs';
+import {worldFrame,goalRun,strikeHeading} from '../game/match-3d.mjs';
 const require=createRequire(import.meta.url);
 for(const name of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','spatial-engine','match','live','enhancement','growth','roster','match-view','match-display'])require('../game/'+name+'.js');
 const C=globalThis.FIFOSCore,L=globalThis.FIFOSLive,P=globalThis.FIFOSPitch,D=globalThis.FIFOSMatchDisplay;
@@ -52,6 +52,27 @@ for(const e of saves){
 }
 assert.ok(catches>0&&parries>0&&sides.size===2);
 console.log('Keeper contacts verified:',catches,'catches,',parries,'parries on both sides.');
+const goals=s.fixture.report.timeline.filter(e=>e.type==='goal');
+for(const e of goals){
+ const m=P.spatialFrame(s,e.minute,e.at),display=worldFrame(m);
+ assert.ok(Math.abs(display.ball.worldX-(e.end.x-.5)*105)<1e-5);
+ assert.ok(Math.abs(display.ball.worldZ-(e.end.y-.5)*68)<1e-5);
+ assert.equal(m.restart,null);
+ const scorer=goalRun(display,{event:e,elapsedMs:1350});
+ assert.equal(scorer.id,e.playerId);assert.equal(scorer.cheer,2);
+ assert.ok(Math.abs(display.ball.worldX)>52.5);
+ assert.ok(display.players.filter(p=>p.cheer).length>1);
+}
+const strikes=new Set();
+for(const packet of s.frames){
+ for(const sample of packet)if(sample.release){
+  const kick=sample.release,heading=strikeHeading(kick.yaw+Math.PI,{...kick,age:0});
+  assert.ok(Math.cos(heading-kick.yaw)>.999);
+  strikes.add(kick.kind);
+ }
+}
+assert.ok(strikes.has('pass')&&strikes.has('shot'));
+console.log('Checked contact direction for',Array.from(strikes),'and goal line crossings:',goals.length);
 let flatDraws=[],threeDraws=[],status=[],camera='',destroyed=0,failCallback;
 const mount=P.mount;
 P.mount=()=>({drawModel(s,model){flatDraws.push(model)},destroy(){destroyed++}});

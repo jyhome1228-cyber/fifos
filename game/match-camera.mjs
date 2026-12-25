@@ -6,7 +6,7 @@ const vec=()=>new T.Vector3();
 export function matchCamera(camera) {
  const aim=vec(), eye=vec(), target=vec(), ball=vec(), projected=vec(), safe=vec(), prev=vec();
  let currentMode='',end=1,focusX=0,focusZ=0,oldAspect=0,oldZoom=0;
- return function update(frame,mode,dt,reset,zoom=1) {
+ return function update(frame,mode,dt,reset,zoom=1,celebrate=false) {
   const b=frame.ball,x=b.worldX,z=b.worldZ,aspect=camera.aspect;
   ball.set(x,b.worldY,z);
   const changed=currentMode!==mode||oldAspect!==aspect||oldZoom!==zoom;
@@ -34,7 +34,7 @@ export function matchCamera(camera) {
    eye.set(end*(attackX+30*fit),17*fit+depth*2,centerZ*.84+3);
   }else if(follow){
    const tx=clamp(focusX,-46,46),tz=clamp(focusZ*.85,-28,28);
-   eye.set(tx*.94,14*fit,tz+26*fit);target.set(tx,.75,tz);
+   eye.set(tx*.94,(celebrate?7:14)*fit,tz+(celebrate?16:26)*fit);target.set(tx,celebrate?1:.75,tz);
   }else{
    // Longer lens and a lower camera show the receiving runs behind the ball.
    const tx=clamp(focusX*.86,-37,37),tz=clamp(focusZ*.67,-20,21);

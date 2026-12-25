@@ -50,3 +50,12 @@
  #game-app .match-camera-zoom button{font-size:16px;width:27px;padding:0}
  #game-app .match-camera-zoom output{min-width:33px;font-size:11px}
 }
+
+/* Keep the goalmouth clear during the 3D celebration. */
+#game-app .pitch-goal-ribbon{
+ position:absolute;left:2.4%;bottom:4%;display:flex;align-items:stretch;max-width:76%;
+ background:rgba(9,27,46,.94);color:white;box-shadow:0 3px 12px #06172945;
+ font-size:clamp(12px,1.05vw,17px);line-height:1.35;font-weight:750;pointer-events:none
+}
+#game-app .pitch-goal-ribbon strong{background:#7de6fa;color:#09233a;padding:.52em .85em;letter-spacing:.07em;font-weight:900}
+#game-app .pitch-goal-ribbon span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:.52em 1.1em}

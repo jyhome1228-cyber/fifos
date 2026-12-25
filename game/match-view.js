@@ -344,14 +344,50 @@
  function replayScene(s,event){return canReplay(s,event)?createScene(s,event.minute,event):null;}
  // Interpolate the actual fixed-step engine samples. No scene generation,
  // synchronized team easing, or event-specific animation delay in live play.
+ // Kicks between two 0.2 s samples (including one-touch finishes) still
+ // have an exact direction and timestamp. Look across packet boundaries.
+ function releaseMotion(s,minute,at,i){
+  const frames=s.frames[minute-1],stride=root.FIFOSSpatial.STRIDE||2;
+  let nearest=null;
+  for(let k=i-3;k<=i+4;k++){
+   let frame=frames[k],step=frame?.step;
+   if(k<0&&minute!==46){
+    const prev=s.frames[minute-2];
+    frame=prev?.[prev.length-1+k];step=k*stride;
+   }else if(k>=frames.length&&minute!==45){
+    frame=s.frames[minute]?.[k-frames.length+1];step=frames.at(-1).step+(frame?.step||0);
+   }
+   const release=frame?.release;if(!release)continue;
+   const age=release.age+(at-step)*.10;
+   if(age<-.60||age>.56||nearest&&Math.abs(nearest.age)<=Math.abs(age))continue;
+   nearest={...release,age};
+  }
+  return nearest;
+ }
  function spatialFrame(s,minute,progress=0,appearance=null){
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
   const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],b=samples[i+1]||a,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1),old=new Map(a.players.map(p=>[p.id,p]));
   const players=b.players.map(p=>{const from=old.get(p.id)||p;return {...p,own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,t),y:lerp(from.y,p.y,t),active:false};});
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
+  const release=releaseMotion(s,minute,at,i);
+  // At a scored shot the engine resets the ball to the centre spot in
+  // the same step. Preserve its final segment through the goal plane.
+  const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6);
+  let phase=t<.5?a.phase:b.phase,trail=t<.5?a.trail:b.trail,restart=t<.5?a.restart:b.restart;
+  if(crossing&&q<=crossing.at+1e-7){
+   const end=crossing.end,progress=clamp((at-fromStep)/Math.max(.0001,crossing.at*steps-fromStep),0,1);
+   const start=fromStep>=crossing.at*steps-1e-6?end:from;
+   ball.x=lerp(start.x,end.x,progress);ball.y=lerp(start.y,end.y,progress);
+   ball.height=lerp(start.height||0,end.height||0,progress);ball.side=crossing.side;
+   ball.carrierId=null;phase=q>=crossing.at-1e-7?"골":"슈팅";restart=null;
+   trail={...crossing.origin,shot:true};
+  }else if(crossing&&q>crossing.at&&b.restart?.kind==="kickoff"){
+   Object.assign(ball,to);restart=b.restart;trail=null;phase=b.phase;
+  }
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
   const e=s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
-  return {minute,players,ball,phase:t<.5?a.phase:b.phase,event:e||null,eventProgress:q,goal:!!e,trail:t<.5?a.trail:b.trail,restart:t<.5?a.restart:b.restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  return {minute,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+
  }
  function mount(canvas,onSelect){
   const ctx=canvas?.getContext?.("2d");if(!ctx)return null;canvas.width=W;canvas.height=H;const stadium=root.FORZAStadium2D?.createPainter(W,H,G);let raf=null,last=null,stopped=false,current=null,appearance=null;

@@ -1,8 +1,9 @@
 // FORZA ELEVEN career match renderer. Presentation only: never starts a worker,
 // calls a simulator, owns a match clock, or returns a match result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
+import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=1';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
-import {matchCamera} from './match-camera.mjs?v=1';
+import {matchCamera} from './match-camera.mjs?v=2';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=1';
 import {createGrass} from './grass.mjs?v=1';
 const PLAYERS=22,BALL_RADIUS=.11;
@@ -27,6 +28,45 @@ export function preload(){
 export function worldFrame(model){
  return {players:model.players.map(p=>({...p,worldX:(p.x-.5)*105,worldZ:(p.y-.5)*68,speed:Math.hypot((p.vx||0)*105,(p.vy||0)*68)})),ball:{...model.ball,worldX:(model.ball.x-.5)*105,worldY:Math.max(BALL_RADIUS,(model.ball.height||0)/4),worldZ:(model.ball.y-.5)*68}};
 }
+// Apply a goal reaction to the display copy only. The engine's next packet
+// is the restart, not a backwards pass from inside the net.
+export function goalRun(snap,celebration){
+ const {event:e,elapsedMs}=celebration,t=elapsedMs/1000;
+ const scorer=snap.players.find(p=>p.id===e.playerId);
+ if(!scorer||!e.end)return null;
+ const side=e.end.x<.5?-1:1,b=snap.ball;
+ const drift=clamp(t/.19,0,1),settle=smooth(.18,.65,t);
+ b.worldX=side*(52.5+1.38*(1-(1-drift)**2)-.40*settle);
+ b.worldZ=(e.end.y-.5)*68;
+ b.worldY=Math.max(.11,(e.end.height||0)/4*(1-settle)+.14*Math.sin(Math.PI*settle));
+ b.carrierId=null;
+ const sx=scorer.worldX,sz=scorer.worldZ;
+ const tz=clamp(sz+8,-28,29),tx=clamp(sx-side*2.8,-48,48);
+ const mates=snap.players.filter(p=>p!==scorer&&p.side===e.side&&p.position!=='GK')
+  .sort((a,b)=>Math.hypot(a.worldX-sx,a.worldZ-sz)-Math.hypot(b.worldX-sx,b.worldZ-sz)).slice(0,3);
+ for(const p of snap.players){
+  const i=mates.indexOf(p),primary=p===scorer;
+  if(!primary&&i<0){
+   const decay=Math.exp(-t*4);
+   p.worldX+=p.vx*105*(1-decay)*.25;p.worldZ+=p.vy*68*(1-decay)*.25;
+   p.speed*=decay;continue;
+  }
+  const dx=tx+(primary?0:(i-1)*1.9)-p.worldX,dz=tz-(primary?0:i===1?2.5:1.5)-p.worldZ;
+  const distance=Math.hypot(dx,dz)||.01,speed=primary?4.1:5.5;
+  const travel=clamp((t-(primary?0:.19+.1*i))*speed/distance,0,1);
+  const amount=travel>.75?1-(1-travel)**2*4:travel;
+  p.worldX+=dx*amount;p.worldZ+=dz*amount;
+  p.speed=travel>0&&travel<1?Math.min(speed,(1-travel)*speed*5):0;
+  p.vx=dx/distance*p.speed/105;p.vy=dz/distance*p.speed/68;
+  p.cheer=primary?2:1;
+ }
+ return scorer;
+}
+
+export function strikeHeading(heading,release){
+ const amount=smooth(-.60,-.06,release.age)*(1-smooth(.17,.55,release.age));
+ return heading+angleDelta(heading,release.yaw)*amount;
+}
 function gaitWeights(speed,out){
  const locomotion=smooth(.10,.85,speed),jog=smooth(1.55,2.8,speed),sprint=smooth(3.2,5.25,speed);
  out[0]=1-locomotion;out[1]=locomotion*(1-jog);out[2]=locomotion*jog*(1-sprint);out[3]=locomotion*jog*sprint;
@@ -36,7 +76,7 @@ export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
  let renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
  const tmp=new T.Object3D(),resources=new Set(),players=[],currentById=new Map();
- let mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
+ let lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
  let width=0,height=0,resizeFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
  const ray=V(),rollAxis=V(),glovePoint=V(),displayBall=V(),collect=r=>(resources.add(r),r);
@@ -232,18 +272,24 @@ function applyConstants(avatar,constants){
   // Hidden players still have the engine's coordinates. Only visible skeletons
   // need animation matrices and a draw call.
   function draw(model,options={}){
-   const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null}=options;
+   const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
-   const sameClock=lastClock===clock;
+   const cheer=celebration?.elapsedMs||0,sameClock=lastClock===clock&&lastCheer===cheer;
    if(!force&&!forceFrame&&(paused&&sameClock||now-lastDraw<15))return;
    if(pendingRatio){resolution(pendingRatio);pendingRatio=0;}
    lastInput={model,options};
-   const snap=worldFrame(model);
+   const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration):null;
    const dt=lastWall===null||sameClock?0:clamp((now-lastWall)/1000,0,.25);
-   const physicsDt=lastSampleTime===null?0:Math.max(0,(clock-lastSampleTime)*5);
-   const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastClock<=45&&clock>=45&&!sameClock;
+   const physicsDt=scorer?Math.max(0,(cheer-lastCheer)/1000):lastSampleTime===null?0:Math.max(0,(clock-lastSampleTime)*5);
+   const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastMinute===45||lastCheer>0&&!scorer;
+   lastMinute=model.minute;lastCheer=cheer;
    lastWall=now;lastSampleTime=clock;lastClock=clock;lastOwnHome=ownHome;lastModel=snap;
-   updateCamera(snap,mode,dt,cut,zoom);
+   if(scorer&&cheer>310&&mode!=='wide'){
+    const focus=smooth(.20,.95,cheer/1000);
+    const x=snap.ball.worldX+(scorer.worldX-snap.ball.worldX)*focus;
+    const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
+    updateCamera({ball:{worldX:x,worldY:.6,worldZ:z}},'follow',dt,cut,zoom,true);
+   }else updateCamera(snap,mode,dt,cut,zoom);
    const scale=mode==='wide'?1.44:mode==='broadcast'?1.20:1.10;
    const b=snap.ball,radius=mode==='wide'?.245:mode==='broadcast'?.174:.145;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
@@ -253,15 +299,18 @@ function applyConstants(avatar,constants){
    let active=0,visible=0;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById.get(i);
+    resetCelebration(slot);
     if(!p){slot.root.visible=false;slot.id=null;continue;}
     active++;
     const dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
     const fresh=slot.id!==p.id||cut||dist>Math.max(4,physicsDt*11);
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
-    const keeper=p.position==='GK'&&save?.event.keeperId===p.id?savePose(save,p,scale):null;
-    const face=keeper?keeper.yaw:p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
+    const release=!scorer&&model.release?.playerId===p.id?model.release:null;
+    const keeper=!scorer&&p.position==='GK'&&save?.event.keeperId===p.id?savePose(save,p,scale):null;
+    const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?0:p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
     if(fresh||keeper)slot.heading=face;
     else if(!sameClock)slot.heading+=clamp(angleDelta(slot.heading,face),-physicsDt*7,physicsDt*7);
+    if(release&&!keeper)slot.heading=strikeHeading(slot.heading,release);
     if(!fresh&&physicsDt>0){
      const stride=p.speed>5?3.12:p.speed>2.8?2.4:1.45;
      // At accelerated playback avoid aliasing the gait into a backwards step.
@@ -272,6 +321,9 @@ function applyConstants(avatar,constants){
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
     if(!keeper&&!fresh&&!sameClock&&prior&&!carrier&&model.trail)slot.action={kind:0,start:clock-.085};
     if(!keeper&&!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
+    if(release&&!keeper&&!release.header&&release.age>=-.35&&release.age<.53)
+     slot.action={kind:0,start:clock-(release.age+.37)/5};
+    if(scorer||release?.header)slot.action=null;
     slot.wasCarrier=carrier;
     ray.set(p.worldX,1,p.worldZ).project(camera);
     slot.root.visible=Math.abs(ray.x)<1.08&&Math.abs(ray.y)<1.18&&Math.abs(ray.z)<1;
@@ -285,7 +337,7 @@ function applyConstants(avatar,constants){
     const detail=mode!=='wide'&&(highQuality||depth<30||carrier||keeper);
     const geo=detail&&depth<53?lods.medium:lods.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
-    if(force||forceFrame||fresh||keeper||slot.action||now>=slot.nextPose){
+    if(force||forceFrame||fresh||scorer||keeper||slot.action||now>=slot.nextPose){
      gaitWeights(p.speed,slot.weights);
      const a=keeper||slot.action,elapsed=keeper?keeper.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
      const blend=keeper?keeper.weight:a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
@@ -306,6 +358,7 @@ function applyConstants(avatar,constants){
      }
      slot.mixer.update(0);slot.nextPose=now+(mode==='wide'?48:carrier||detail?14:28);
     }
+    if(p.cheer)celebratePose(slot,cheer/1000,p.cheer===2);
     if(carrier&&!keeper&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
@@ -353,8 +406,8 @@ function applyConstants(avatar,constants){
    const holder=snap.players.find(p=>p.id===b.carrierId);
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;
-   const shown=holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
-   label(ownerName,shown,mode==='wide'?2.7:2.24);
+   const shown=scorer||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
+   label(ownerName,shown,(mode==='wide'?2.7:2.24)+(scorer ? .58 : 0));
    label(hoverName,hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null);
    const before=performance.now();renderer.render(scene,camera);const after=performance.now();
    rendered++;metrics.players=active;metrics.rendered=rendered;metrics.draws=renderer.info.render.calls;metrics.triangles=renderer.info.render.triangles;metrics.clock=clock;

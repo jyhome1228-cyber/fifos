@@ -1449,6 +1449,7 @@ function matchCameraButtons(s){
 }
 function syncMatchView(s,status,message=""){
  if(liveSession!==s||state.page!=="live")return;
+ s.matchViewStatus=status;
  for(const b of el.querySelectorAll?.("[data-match-view]")||[])b.setAttribute("aria-pressed",String(b.dataset.matchView===s.matchView));
  const caption=el.querySelector("#match-view-status"),label=el.querySelector("#match-view-label"),cam=el.querySelector("#match-camera-picker");
  if(caption)caption.textContent=message||"";
@@ -1514,6 +1515,10 @@ function kickoffAlertMarkup(second,s=liveSession){
 function showPitchGoal(s,e){
  const node=el.querySelector("#broadcast-goal-flash");if(!node||!s||state.page!=="live")return;
  const team=byClub(s.fixture[e.side]);
+ if(s.goalScene){
+  node.innerHTML='<div class="pitch-goal-ribbon" role="status"><strong>GOAL</strong><span>'+esc(e.playerName||team?.nameKo||"득점")+'</span></div>';
+  return;
+ }
  node.innerHTML='<div class="pitch-goal-flash" role="status"><strong>GOAL!</strong><span>'+esc(matchSideName(s.fixture,e.side,s.previous.clubId))+' · '+esc(team?.nameKo||"")+'</span></div>';
  const flash=node.firstElementChild;
  setTimeout(()=>{if(node.firstElementChild===flash)node.innerHTML="";},3000);
@@ -1654,6 +1659,7 @@ function suspendMatchRendering(){
  const s=liveSession;if(!s)return;
  const clock=backgroundClock(s,Date.now(),window.performance?.now?.()??Date.now(),state.page);
  if(!clock)return; // previews and explicit user pauses must not advance
+ clearGoalScene(s);
  stopLiveTimer();clearBroadcastIncidents();closeFulltime();
  
  clearSpatialPopup(s);
@@ -1671,7 +1677,7 @@ function spatialVisible(s){
 function refreshEventDock(s){
  const n=el.querySelector("#broadcast-event-status");if(!n)return;
  const samples=s.frames?.[Math.max(0,s.minute-1)],sample=samples?.[Math.min(samples.length-1,Math.floor((s.spatialProgress||0)*(samples.length-1)))],carrier=sample?.players.find(p=>p.id===sample.ball.carrierId),f=s.fixture,side=sample?.ball.side,t=side?byClub(f[side]):null;
- const phase=s.finished?"경기 종료":s.firstKickoffDeadline?"전반 킥오프":s.secondKickoffDeadline?"후반 킥오프":s.halftimeBreak?"전반 종료":s.paused?"일시정지":sample?.phase||"킥오프 준비",detail=carrier&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"&&phase!=="경기 종료"?carrier.name+" · "+(t?.nameKo||""):side&&t&&phase!=="경기 종료"&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"?(t.nameKo||t.name):livePhase(s);
+ const phase=s.finished?"경기 종료":s.firstKickoffDeadline?"전반 킥오프":s.secondKickoffDeadline?"후반 킥오프":s.halftimeBreak?"전반 종료":s.paused?"일시정지":s.goalScene?"득점":sample?.phase||"킥오프 준비",detail=s.goalScene?(s.goalScene.event.playerName||"")+" · "+(byClub(f[s.goalScene.event.side])?.nameKo||""):carrier&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"&&phase!=="경기 종료"?carrier.name+" · "+(t?.nameKo||""):side&&t&&phase!=="경기 종료"&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"?(t.nameKo||t.name):livePhase(s);
  const key=phase+"|"+detail;if(s.eventDockKey===key)return;s.eventDockKey=key;n.innerHTML='<span>경기 흐름</span><strong>'+esc(phase)+'</strong><small>'+esc(detail)+'</small>';
 }
 function spatialRefresh(s,controls=false){
@@ -1702,7 +1708,7 @@ function syncSpatialPopup(s){
  const age=Math.max(0,popupClock(s)-item.startedAt),span=popupSpan(item.priority,s.speed);
  if(age>=span){clearSpatialPopup(s);return;}
  const node=el.querySelector("#broadcast-pitch-alert");
- if(node){node.dataset.duration="match";node.style.setProperty("--event-progress",String(1-age/span));}
+ if(node){node.dataset.duration="match";node.style.setProperty("--event-progress",String(s.goalScene?1-s.goalScene.elapsedMs/GOAL_HOLD_MS:1-age/span));}
 }
 function spatialPopup(s,e){
  if(!e||!["goal","red","yellow","var","penalty","injury","save","freekick","corner","foul"].includes(e.type))return;
@@ -1769,22 +1775,55 @@ function beginHalftime(s){
  clearSpatialPopup(s);s.halftimeBreak=true;s.halftimeShown=true;s.paused=true;s.halftimeDeadline=(window.performance?.now?.()??Date.now())+HALFTIME_MS;spatialLast=null;
  renderLive();
 }
+// Only a visible 3D pitch uses presentation time. The simulation, result
+// and the off-screen wall clock always stay on the original match timeline.
+const GOAL_HOLD_MS=3000,GOAL_APPROACH=.14,GOAL_APPROACH_MS=480;
+function clearGoalScene(s){
+ if(!s.goalScene)return;
+ s.goalScene=null;
+ const node=el.querySelector("#broadcast-goal-flash");if(node)node.innerHTML="";
+}
+function goalDistance(s,events,span,remaining){
+ const e=events.find((event,index)=>index>=s.spatialRevealed&&event.type==="goal");
+ if(e)return Math.max(0,((e.at??.82)-s.spatialProgress)*span);
+ // A shot can start in the preceding minute, but never in another half.
+ if(s.minute===45||s.minute===90)return Infinity;
+ const next=s.fixture.report.timeline.find(event=>event.minute===s.minute+1&&event.type==="goal");
+ return next?remaining+(next.at??.82)*minuteSpan(s,next.minute):Infinity;
+}
 function spatialLoop(s){
  if(s.paused||s.finished||!window.requestAnimationFrame)return;
  const step=ts=>{
   spatialRAF=null;if(liveSession!==s||state.page!=="live"||s.paused||s.finished)return;
   const dt=spatialLast===null?0:Math.max(0,ts-spatialLast);spatialLast=ts;
-  let budget=dt*s.speed/SPATIAL_MINUTE_MS,refresh=false;const priorMinute=s.minute;
-  // Carry fractional frame time across minutes instead of waiting for a new
-  // frame or throwing away the remainder at every boundary.
+  let budget=dt,refresh=false;const priorMinute=s.minute;
+  const cinematic=s.matchView==="3d"&&s.matchViewStatus==="3d"&&!document.hidden;
+  // Keep the budget in wall milliseconds across minute and rate boundaries.
   do{
-   if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);refresh=true;}
-   const span=minuteSpan(s),beforeAdded=addedClockMinute(s),remaining=(1-(s.spatialProgress||0))*span,advance=Math.min(budget,remaining);
-   s.spatialProgress=Math.min(1,(s.spatialProgress||0)+advance/span);budget-=advance;
-   if(beforeAdded!==addedClockMinute(s))refresh=true;
-   const events=s.fixture.report.timeline.filter(e=>e.minute===s.minute);
-   if(spatialRevealOfficials(s))refresh=true;
-   while(s.spatialRevealed<events.length&&(events[s.spatialRevealed].at??.82)<=s.spatialProgress+1e-6){const e=events[s.spatialRevealed++];refresh=true;spatialPopup(s,e);}
+   if(s.goalScene){
+    const left=cinematic?Math.max(0,GOAL_HOLD_MS-s.goalScene.elapsedMs):0;
+    if(budget<left){s.goalScene.elapsedMs+=budget;break;}
+    budget-=left;clearGoalScene(s);clearSpatialPopup(s);refresh=true;
+   }else{
+    if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);refresh=true;}
+    const span=minuteSpan(s),beforeAdded=addedClockMinute(s),remaining=(1-(s.spatialProgress||0))*span;
+    const events=s.fixture.report.timeline.filter(e=>e.minute===s.minute);
+    const distance=cinematic?goalDistance(s,events,span,remaining):Infinity;
+    const approach=distance<=GOAL_APPROACH+1e-8;
+    const rate=SPATIAL_MINUTE_MS/s.speed,unit=approach?Math.max(rate,GOAL_APPROACH_MS/GOAL_APPROACH):rate;
+    const limit=approach?distance:distance-GOAL_APPROACH;
+    const advance=Math.min(remaining,limit,budget/unit);
+    s.spatialProgress=Math.min(1,(s.spatialProgress||0)+advance/span);budget=Math.max(0,budget-advance*unit);
+    if(beforeAdded!==addedClockMinute(s))refresh=true;
+    if(spatialRevealOfficials(s))refresh=true;
+    while(s.spatialRevealed<events.length&&(events[s.spatialRevealed].at??.82)<=s.spatialProgress+1e-6){
+     const e=events[s.spatialRevealed++];refresh=true;
+     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0};}
+     spatialPopup(s,e);
+     if(s.goalScene)break;
+    }
+    if(s.goalScene)break;
+   }
    if(s.spatialProgress>=1-1e-8){s.spatialProgress=1;refresh=true;
     if(s.minute===45&&!s.halftimeShown){pitchController?.spatial?.(s,45,1);beginHalftime(s);return;}
     if(s.minute===90){s.finished=true;s.paused=true;break;}
