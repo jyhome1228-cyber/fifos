@@ -32,7 +32,7 @@ try {
  await page.getByRole('button',{name:/앨더윅 FC/}).click();
  await text('이 구단 선택');
  // Reuse a test career ID so the match is reproducible across renders.
- await page.evaluate(id=>{const uuid=crypto.randomUUID.bind(crypto);Object.defineProperty(crypto,'randomUUID',{configurable:true,value(){delete crypto.randomUUID;return id;}})},'43b05943-00ea-44c0-8b00-2eb454e4e4ef');
+ await page.evaluate(id=>{const uuid=crypto.randomUUID.bind(crypto);Object.defineProperty(crypto,'randomUUID',{configurable:true,value(){delete crypto.randomUUID;return id;}})},'f6f05a34-2d6a-481e-af1a-10ca3a5e3338');
  await text('커리어 시작');
  await click('[data-action="simulate"]');
  await click('[data-match-view="3d"]');
@@ -112,7 +112,7 @@ try {
    }
    const plans=[
     {id:'pass',mode:'broadcast',zoom:1.0,start:startPass,span:2,frames:150},
-    {id:'finish',event:shot,mode:'broadcast',zoom:1.15,start:t(shot)-1.34,span:1.34,frames:shot.type==='goal'?210:120},
+    {id:'finish',event:shot,mode:'broadcast',zoom:1.15,start:t(shot)-1.34,span:1.34,frames:shot.type==='goal'?300:120},
     {id:'catch',event:catchEvent,mode:'follow',zoom:1.30,start:t(catchEvent)-.58,span:.96,frames:150},
     {id:'parry',event:parryEvent,mode:'follow',zoom:1.30,start:t(parryEvent)-.64,span:1.04,frames:165},
    ];
@@ -129,7 +129,7 @@ try {
    if(line)plans.push({id:'throw',mode:'follow',zoom:1.30,start:line.at-.68,span:1.19,frames:144,minute:line.minute});
    const {getPalette}=await import('./portrait-palette.mjs?v=1');
    const sampled=frame(1).players.map(p=>[p.profile?.id,p.profile?.heightCm,p.profile?.weightKg,getPalette(p.profile).skin]);
-   console.log('LOOKS',JSON.stringify(sampled));
+   window.fitted=sampled;
    for(const item of plans){
      if(item.event){
        const e=item.event;
@@ -140,14 +140,16 @@ try {
    const host=document.createElement('div');
    host.style.cssText='position:fixed;left:0;top:0;width:1280px;height:720px;overflow:hidden;z-index:2147483646;background:#10243a';
    document.body.append(host);
-   const {mount}=await import('./match-3d.mjs?v=restart5');
+   const {mount}=await import('./match-3d.mjs?v=restart6');
    const view=await mount(host,{colors:frame(0).colors,quality:'fixed'});
    await document.fonts.ready;const buffer=document.createElement('canvas');buffer.width=1280;buffer.height=720;
    const ctx=buffer.getContext('2d',{alpha:false});
    let time=performance.now()+100;
    window.capture=(segment,i)=>{
-     const item=plans[segment],hold=item.id==='finish'&&item.event.type==='goal'&&i>=120;
-     const clock=hold?item.contact:item.start+item.span*i/(item.id==='finish'?120:item.frames);
+     const item=plans[segment],hold=item.id==='finish'&&item.event.type==='goal'&&i>=120&&i<210;
+     const restart=item.id==='finish'&&i>=210;
+     if(restart&&i===210)view.setCamera('wide');
+     const clock=restart?item.contact+.002+(i-210)/90*1.15:hold?item.contact:item.start+item.span*i/(item.id==='finish'?120:item.frames);
      const model=frame(clock),celebration=hold?{event:item.event,elapsedMs:(i-120)*1000/30}:null;
      if(i===-10){view.setCamera(item.mode);view.setZoom(item.zoom);}
      time+=1000/30;
@@ -165,6 +167,7 @@ try {
    };
    return plans;
  });
+ console.log('LOOKS',JSON.stringify(await page.evaluate(()=>window.fitted)));
  console.log('MOVIE PLAN',JSON.stringify(clips));
  writeFileSync('clips.json',JSON.stringify(clips));
  for(const [idx,plan] of clips.entries()){

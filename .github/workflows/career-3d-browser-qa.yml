@@ -26,16 +26,16 @@ jobs:
       - name: Install browser test tools
         run: |
           npm install --no-save --package-lock=false playwright@1.55.0
-          npx playwright install --with-deps chromium
+          npx playwright install --only-shell chromium
       - name: Play actual career match and measure WebGL frames
         run: |
-          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?film=7db4dad5"
+          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?film=710003e7"
           command -v ffmpeg || sudo apt-get install -y ffmpeg
           for n in {1..36}; do
-            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'match-display.js?v=restart5'; then break; fi
+            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'centre7'; then break; fi
             sleep 6
           done
-          curl -fsSL "$CAREER_QA_URL&loaded=1" | grep -q "match-display.js?v=restart5"
+          curl -fsSL "$CAREER_QA_URL&loaded=1" | grep -q "centre7"
           node tests/filming.mjs
       - uses: actions/upload-artifact@v4
         if: always()
