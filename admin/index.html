@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#0b1728">
-  <title>FIFOS ADMIN</title>
-  <link rel="stylesheet" href="./admin.css?v=20261225-4">
+  <title>FORZA ELEVEN ADMIN</title>
+  <link rel="stylesheet" href="./admin.css?v=20261225-4-forza">
 </head>
 <body>
   <div class="admin-shell">
     <section class="login-screen" id="login-screen">
       <div class="login-panel">
-        <a class="brand" href="../">FIFOS<span>.</span><small>ADMINISTRATION</small></a>
+        <a class="brand" href="../"><img src="../game/forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55"><small>ADMINISTRATION</small></a>
         <div class="login-copy">
           <p class="eyebrow">SECURE ACCESS</p>
           <h1>운영자 로그인</h1>
-          <p>FIFOS 운영 권한이 부여된 계정으로 로그인하세요.</p>
+          <p>FORZA ELEVEN 운영 권한이 부여된 계정으로 로그인하세요.</p>
         </div>
         <form id="login-form">
           <label for="email">이메일</label>
@@ -35,14 +35,14 @@
         <div class="denied-icon">!</div>
         <p class="eyebrow">ACCESS DENIED</p>
         <h1>운영자 권한이 없습니다.</h1>
-        <p id="denied-message">이 계정에는 FIFOS 관리자 권한이 부여되어 있지 않습니다.</p>
+        <p id="denied-message">이 계정에는 FORZA ELEVEN 관리자 권한이 부여되어 있지 않습니다.</p>
         <button class="button secondary" id="denied-logout" type="button">다른 계정으로 로그인</button>
       </div>
     </section>
 
     <div class="workspace" id="workspace" hidden>
       <aside class="sidebar" id="sidebar">
-        <a class="brand side-brand" href="./">FIFOS<span>.</span><small>ADMIN</small></a>
+        <a class="brand side-brand" href="./"><img src="../game/forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55"><small>ADMIN</small></a>
         <div class="side-label">WORKSPACE</div>
         <nav class="side-nav" aria-label="운영 메뉴">
           <button class="nav-item active" data-view="overview"><i>▦</i>대시보드</button>
@@ -60,12 +60,12 @@
 
       <main class="main-area">
         <header class="topbar">
-          <div><span class="top-kicker">FIFOS / ADMIN</span><h1 id="page-title">대시보드</h1></div>
+          <div><span class="top-kicker">FORZA ELEVEN / ADMIN</span><h1 id="page-title">대시보드</h1></div>
           <div class="top-user"><div class="avatar">A</div><div><b>Administrator</b><small id="admin-email">관리자 계정</small></div><button class="table-button mobile-logout" id="mobile-logout" type="button">로그아웃</button></div>
         </header>
         <div class="content" id="view-content">
           <div id="overview-view">
-          <div class="welcome-row"><div><p class="eyebrow">OVERVIEW · 2026/27</p><h2>운영 현황</h2><p>FIFOS 서비스의 주요 지표와 시스템 상태를 확인합니다.</p></div><span class="date-chip" id="today-label">2026/27 SEASON</span></div>
+          <div class="welcome-row"><div><p class="eyebrow">OVERVIEW · 2026/27</p><h2>운영 현황</h2><p>FORZA ELEVEN 서비스의 주요 지표와 시스템 상태를 확인합니다.</p></div><span class="date-chip" id="today-label">2026/27 SEASON</span></div>
           <div class="metric-grid">
             <article class="metric-card"><span>등록 회원</span><strong id="metric-members">—</strong><small>Firestore 회원 프로필 수</small></article>
             <article class="metric-card"><span>저장 커리어</span><strong id="metric-careers">—</strong><small>저장된 감독 커리어</small></article>
@@ -77,13 +77,13 @@
             <section class="panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACCESS</p><h3>빠른 메뉴</h3></div></div><div class="quick-grid"><button data-view="members"><b>회원 관리</b><small>계정 및 이용 상태 확인</small><span>→</span></button><button data-view="careers"><b>커리어 관리</b><small>감독 및 구단 저장 데이터</small><span>→</span></button><button data-view="operations"><b>게임 운영</b><small>보상과 이벤트 운영 설정</small><span>→</span></button><button data-view="logs"><b>운영 로그</b><small>관리 작업 이력 확인</small><span>→</span></button></div></section>
           </div>
           <section class="panel notice-panel"><div><h3>데이터 조회 범위</h3><p>회원과 커리어는 Firestore에 저장된 실제 문서만 표시합니다. 브라우저에만 저장된 게임 데이터는 집계되지 않습니다.</p></div><div class="checklist"><span class="done">Firebase 로그인 확인</span><span class="done">관리자 UID 확인</span><span>회원·커리어 조회 전용</span></div></section>
-          <p class="footer-note">FIFOS ADMIN · PRIVATE OPERATIONS CONSOLE</p>
+          <p class="footer-note">FORZA ELEVEN ADMIN · PRIVATE OPERATIONS CONSOLE</p>
           </div>
           <div id="module-view" hidden></div>
         </div>
       </main>
     </div>
   </div>
-  <script type="module" src="./admin.js?v=20261225-4-cloud1"></script>
+  <script type="module" src="./admin.js?v=20261225-4-cloud1-forza"></script>
 </body>
 </html>
