@@ -1127,15 +1127,42 @@ function homeInbox(s,t){
  return '<details class="hub-inbox"'+open+'><summary><strong>주요 이슈</strong><span>'+notes.map(n=>'<span>'+esc(n)+'</span>').join("")+'</span></summary>'+
   market+((person||s.office?.history?.length)?officePanel(s,t):"")+'<div class="news-health">'+medical.html+unrest+'</div></details>';
 }
-el.addEventListener("click",event=>{
- const info=event.target.closest(".fe-quick-info");
- if(info)info.focus({preventScroll:true});
+function setQuickHelp(box,mode){
+ if(!box)return;
+ box.dataset.help=mode;
+ box.querySelector(".fe-quick-info").setAttribute("aria-expanded",String(mode!=="closed"));
+}
+el.addEventListener("pointerover",e=>{
+ const box=e.target.closest(".fe-quick");
+ if(box&&e.pointerType==="mouse"&&!box.contains(e.relatedTarget)&&box.dataset.help!=="pinned")setQuickHelp(box,"hover");
+});
+el.addEventListener("pointerout",e=>{
+ const box=e.target.closest(".fe-quick");
+ if(box?.dataset.help==="hover"&&!box.contains(e.relatedTarget))setQuickHelp(box,"closed");
+});
+el.addEventListener("click",e=>{
+ const box=e.target.closest(".fe-quick-info")?.closest(".fe-quick");
+ if(box)setQuickHelp(box,box.dataset.help==="pinned"?"closed":"pinned");
+});
+el.addEventListener("focusin",e=>{
+ if(e.target.matches(".fe-quick button:focus-visible"))setQuickHelp(e.target.closest(".fe-quick"),"keyboard");
+});
+el.addEventListener("focusout",e=>{
+ const box=e.target.closest(".fe-quick");
+ if(box&&!box.contains(e.relatedTarget))setQuickHelp(box,"closed");
+});
+document.addEventListener("pointerdown",e=>{
+ const box=document.querySelector(".fe-quick");
+ if(box&&!box.contains(e.target))setQuickHelp(box,"closed");
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")setQuickHelp(document.querySelector(".fe-quick"),"closed");
 });
 function quickLeft(s){return [1,2].includes(s.quickLeft)?s.quickLeft:0}
 function quickButton(s,f){
  if(f.cup||f.competition)return '<span class="fe-direct">직접 경기 전용</span>';
  const n=quickLeft(s);
- return '<div class="fe-quick"><button type="button" class="button secondary" data-action="quick-sim" aria-describedby="quick-rule" '+(state.lineupDirty||!n?'disabled':'')+'>퀵매치 <span>(빠른 결과 확인)</span><b>'+n+'/2</b></button><button type="button" class="fe-quick-info" aria-label="퀵매치 이용 안내" aria-describedby="quick-rule">?</button><span role="tooltip" id="quick-rule"><strong>빠른 결과 확인 · 남은 횟수 '+n+'회</strong>정규 리그에서만 사용할 수 있습니다. 한 경기를 직접 마치면 남은 횟수가 2회로 채워집니다.</span></div>';
+ return '<div class="fe-quick"><button type="button" class="button secondary" data-action="quick-sim" aria-describedby="quick-rule" '+(state.lineupDirty||!n?'disabled':'')+'>퀵매치 <span>(빠른 결과 확인)</span><b>'+n+'/2</b></button><button type="button" class="fe-quick-info" aria-expanded="false" aria-label="퀵매치 이용 안내" aria-describedby="quick-rule">?</button><span role="tooltip" id="quick-rule"><strong>빠른 결과 확인 · 남은 횟수 '+n+'회</strong>정규 리그에서만 사용할 수 있습니다. 한 경기를 직접 마치면 남은 횟수가 2회로 채워집니다.</span></div>';
 }
 function divisionInfo(s,id){
  const l=seasonLeagues(s).find(x=>x.teams.some(t=>t.id===id));
@@ -1541,6 +1568,11 @@ function dashboard(){
  if(state.tab==="schedule")body=seasonCalendar(s,fixtures);
  if(state.tab==='lineup')body=lineupPanel(s,t);if(state.tab==='match')body=matchPanel(s,l);if(state.tab==='standings')body=rankPanel(s,l);if(state.tab==='world')body=worldSeasonPanel(s);if(state.tab==='records')body=statsPanel(s,l);if(state.tab==='cups')body=cupsPanel(s);if(state.tab==='europe')body=europePanel(s);
  el.innerHTML='<section class="workspace dashboard career-shell brand-shell" '+clubTint(t)+'>'+careerNav(state.tab,t)+'<div class="career-content">'+(state.tab==="overview"?body:'<div class="career-menu-view menu-'+esc(state.tab)+'">'+menuIntro(state.tab,s,l,fixtures)+body+'</div>')+'</div></section>';
+ const nav=el.querySelector(".career-nav"),active=nav?.querySelector('[aria-current="page"]');
+ if(active&&nav.scrollWidth>nav.clientWidth){
+  const centerTab=()=>{nav.scrollLeft+=active.getBoundingClientRect().left-nav.getBoundingClientRect().left+(active.offsetWidth-nav.clientWidth)/2};
+  centerTab();
+ }
  if(["packs","cards"].includes(state.tab))mountPackDialog();if(state.tab==="upgrade")mountUpgradeDialog();
 }
 
