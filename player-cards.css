@@ -25,14 +25,20 @@
 }
 @media(prefers-reduced-motion:reduce){.fe-card{transition:none!important}}
 
-/* Flat enhancement token, aligned with the overall rating rather than the portrait.
-   Tier colours remain bronze (+1–4), silver (+5–7), gold (+8–10). */
-.fe-enhance-badge{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;color:#704321;background:#efdfce;border-left:2px solid #a36d3a;min-width:0;white-space:nowrap;padding:3px 6px;line-height:1;font-variant-numeric:tabular-nums}
-.fe-enhance-badge.silver{color:#314357;background:#e2e8ef;border-left-color:#8194a7}
-.fe-enhance-badge.gold{color:#6b4608;background:#f5e2a6;border-left-color:#b78c28}
-.fe-enhance-badge b{color:inherit;font-size:8cqw;font-weight:700;letter-spacing:-.025em;line-height:1}
-.fe-card .card-rating-value{display:flex;align-items:center;gap:3cqw;margin:0}
-.fe-card .card-rating .fe-enhance-badge{position:static;flex:none;margin:0;padding:1.8cqw 2.3cqw}
-.fe-card .card-rating .fe-enhance-badge b{font-size:7.7cqw}
-.fe-card-mini .fe-enhance-badge{position:absolute;z-index:5;right:2%;bottom:2%;padding:2.5cqw 4cqw}
-.fe-card-mini .fe-enhance-badge b{font-size:15cqw}
+/* Faceted metal level plate. Independent of club and card rarity colours. */
+.fe-enhance-badge{--metal-rim:#6d391e;--metal-top:#cd966c;--metal-middle:#96562f;--metal-bottom:#713718;--metal-ink:#fff9f1;--metal-shadow:#522713;display:inline-flex;position:relative;isolation:isolate;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;white-space:nowrap;padding:4px 9px;line-height:1;font-variant-numeric:tabular-nums;color:var(--metal-ink);background:var(--metal-rim);clip-path:polygon(17% 0,83% 0,100% 27%,100% 73%,83% 100%,17% 100%,0 73%,0 27%);filter:none}
+.fe-enhance-badge::before,.fe-enhance-badge::after{content:"";position:absolute;pointer-events:none;clip-path:inherit;z-index:-1}
+.fe-enhance-badge::before{inset:1px;background:linear-gradient(180deg,var(--metal-top) 0%,var(--metal-middle) 24%,var(--metal-middle) 52%,var(--metal-bottom) 100%)}
+.fe-enhance-badge::after{inset:2px;background:linear-gradient(180deg,#ffffff72 0%,#ffffff00 24%,transparent 78%,#00000024 100%)}
+.fe-enhance-badge.silver{--metal-rim:#536778;--metal-top:#f7fafc;--metal-middle:#cbd6df;--metal-bottom:#91a5b7;--metal-ink:#182c3d;--metal-shadow:#e8f1f8}
+.fe-enhance-badge.gold{--metal-rim:#86530a;--metal-top:#fff5bf;--metal-middle:#eac166;--metal-bottom:#c59536;--metal-ink:#452e0c;--metal-shadow:#ffeac2}
+.fe-enhance-badge b{position:relative;color:inherit;font-size:14px;font-weight:900;letter-spacing:-.035em;line-height:1;text-shadow:0 1px 1px var(--metal-shadow)}
+.fe-card .card-rating-value{display:flex;align-items:center;gap:2.5cqw;margin:0}
+.fe-card .card-rating .fe-enhance-badge{position:relative;flex:none;margin:0;padding:2.3cqw 3cqw;min-width:18cqw;min-height:11.5cqw}
+.fe-card .card-rating .fe-enhance-badge b{font-size:8.2cqw}
+.fe-card .card-rating .fe-enhance-badge::before{inset:.6cqw}
+.fe-card .card-rating .fe-enhance-badge::after{inset:1.1cqw}
+.fe-card-mini .fe-enhance-badge{position:absolute;z-index:5;right:2%;bottom:2%;padding:4cqw 5cqw;min-width:28cqw}
+.fe-card-mini .fe-enhance-badge b{font-size:16cqw}
+.fe-card-mini .fe-enhance-badge::before{inset:1cqw}
+.fe-card-mini .fe-enhance-badge::after{inset:2cqw}
