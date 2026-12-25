@@ -16,6 +16,10 @@ const active=()=>page.waitForFunction(()=>document.querySelector('#broadcast-pit
 let result;
 try {
  await page.goto(process.env.CAREER_QA_URL||'http://127.0.0.1:8765/game/',{waitUntil:'domcontentloaded'});
+ // The login gateway also offers an isolated, browser-local career.
+ const local=page.locator('[data-account-action="local"]');
+ await local.or(page.locator('[data-action="new"]')).first().waitFor({timeout:45000});
+ if(await local.isVisible())await local.click({timeout:30000});
  await page.locator('[data-action="new"]').click({timeout:45000});
  await page.locator('#manager').fill('입체경기 QA');
  await text('프로필 선택');

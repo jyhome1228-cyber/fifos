@@ -1,12 +1,14 @@
 "use strict";
 const {test}=require("node:test"),assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
 const source=fs.readFileSync(require("node:path").join(__dirname,"../game/game.js"),"utf8");
-const block=source.slice(source.indexOf("// A hidden browser tab"),source.indexOf("function spatialVisible(s){"));
+const block=source.slice(source.indexOf("function addedMinutes("),source.indexOf("function livePossession("))+
+ source.slice(source.indexOf("function clearGoalScene("),source.indexOf("function goalDistance("))+
+ source.slice(source.indexOf("// A hidden browser tab"),source.indexOf("function spatialVisible(s){"));
 function harness(overrides={},page="live"){
  let now=10000,seq=0,timers=new Map(),events={},commits=0,renders=0,schedules=0,cleared=0;
  const session={speed:4,minute:10,spatialProgress:.5,frames:[[]],paused:false,finished:false,fixture:{report:{timeline:[{minute:18,at:.1},{minute:18,at:.8}],incidents:[{minute:18,at:.1}],decisions:[{minute:18,at:.8}]}},...overrides};
  const state={page},document={hidden:false,addEventListener(k,f){events[k]=f;}};
- const ctx=vm.createContext({console,Date:{now:()=>now},window:{performance:{now:()=>now},addEventListener(k,f){events[k]=f;}},document,state,liveSession:session,spatialPopupTimer:null,
+ const ctx=vm.createContext({console,Date:{now:()=>now},window:{performance:{now:()=>now},addEventListener(k,f){events[k]=f;}},document,state,liveSession:session,clearSpatialPopup(s){s.spatialAlertItem=null;},
  setTimeout(fn,ms){timers.set(++seq,{fn,at:now+ms});return seq;},clearTimeout(id){timers.delete(id);},stopLiveTimer(){cleared++;},clearBroadcastIncidents(){},closeFulltime(){},broadcastAlert(){},render(){renders++;},live:{finish(s){s.minute=90;s.finished=true;s.paused=true;}},commitLive(){commits++;state.page="postmatch";ctx.liveSession=null;}});
  vm.runInContext("const SPATIAL_MINUTE_MS=1500,HALFTIME_MS=5000,KICKOFF_MS=3000;\n"+block+"\n globalThis.qa={backgroundClock,backgroundPosition,wakeBackgroundMatch,onMatchVisibility};",ctx);
  function advance(ms,run=true){const end=now+ms;if(run){while(true){const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;timers.delete(next[0]);next[1].fn();}}now=end;}

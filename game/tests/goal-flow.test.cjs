@@ -1,7 +1,8 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const root=path.resolve(__dirname,".."),source=fs.readFileSync(path.join(root,"game.js"),"utf8");
-const code=source.slice(source.indexOf("const GOAL_HOLD_MS="),source.indexOf("function renderSpatialLive("));
+const code=source.slice(source.indexOf("function rulingDistance("),source.indexOf("function showRuling("))+"\n"+
+ source.slice(source.indexOf("const GOAL_HOLD_MS="),source.indexOf("function renderSpatialLive("));
 function harness(speed){
  const e={minute:12,type:"goal",at:.82},s={minute:12,speed,spatialProgress:.65,spatialRevealed:0,matchView:"3d",matchViewStatus:"3d",fixture:{report:{timeline:[e]}}};
  let callback,reveals=0;

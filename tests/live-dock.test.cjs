@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const root=path.resolve(__dirname,".."),source=fs.readFileSync(path.join(root,fs.existsSync(path.join(root,"game/game.js"))?"game/game.js":"game.js"),"utf8");
 const shown=[],props={},node={dataset:{},style:{setProperty(k,v){props[k]=v},removeProperty(k){delete props[k]}}};
 const context=vm.createContext({SPATIAL_MINUTE_MS:1500,el:{querySelector(){return node}},broadcastAlert(e){shown.push(e)},spatialVisible(){return {}},showPitchGoal(){}});
-vm.runInContext(source.slice(source.indexOf("const popupPriority="),source.indexOf("function spatialNextMinute"))+"\nthis.dock={spatialPopup,syncSpatialPopup,clearSpatialPopup,popupSpan,popupClock};",context);
+vm.runInContext(source.slice(source.indexOf("function addedMinutes("),source.indexOf("function livePossession("))+source.slice(source.indexOf("const popupPriority="),source.indexOf("function spatialNextMinute"))+"\nthis.dock={spatialPopup,syncSpatialPopup,clearSpatialPopup,popupSpan,popupClock};",context);
 const d=context.dock;
 function at(s,time){s.minute=Math.floor(time)+1;s.spatialProgress=time%1;}
 function play(s,type,time){at(s,time);d.spatialPopup(s,{type,minute:s.minute,at:s.spatialProgress});}
