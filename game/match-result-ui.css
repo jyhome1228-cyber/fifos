@@ -113,3 +113,61 @@
  #game-app .result-fulltime>.match-prize{padding:10px 12px}
  #game-app .match-prize>button{width:100%;justify-content:center}
 }
+
+/* Match award: keep the long player name and statistics out of narrow columns. */
+#game-app .result-fulltime > .result-mom:has(.mom-header){
+ display:grid;grid-template-columns:clamp(76px,24%,120px) minmax(0,1fr);grid-template-rows:auto 1fr;
+ gap:12px;padding:12px 15px;background:#fff;background-image:none;color:#172c43;
+ border:1px solid #d9e2ea;border-top:3px solid #ae853a;border-left:1px solid #d9e2ea;align-items:center;align-content:center;min-width:0
+}
+#game-app .result-fulltime .mom-header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #dde4eb;padding-bottom:10px}
+#game-app .result-fulltime .mom-header>div:first-child{display:grid;gap:3px;min-width:0}
+#game-app .result-fulltime .mom-header .result-mom-kicker{color:#876526;font-size:10px;font-weight:800;letter-spacing:.075em;margin:0}
+#game-app .result-fulltime .mom-header>div:first-child>strong{color:#172c43;font-size:16px;line-height:1.3}
+#game-app .result-fulltime .mom-header .result-mom-score{border:0;padding:6px 10px;background:#16324d;color:white;display:grid;grid-template-columns:auto;gap:2px;align-self:center;text-align:center;justify-items:center}
+#game-app .result-fulltime .mom-header .result-mom-score small{font-size:10px;color:#d6e5f2}
+#game-app .result-fulltime .mom-header .result-mom-score b{font-size:29px;color:#ffe098;letter-spacing:-.04em}
+#game-app .result-fulltime .mom-header .result-mom-score b span{font-size:11px;color:#e0eaf4;letter-spacing:normal}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-portrait{grid-column:1;grid-row:2;padding:0;align-self:center;justify-items:center;background:none}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-portrait .fe-card{width:100%;max-width:120px}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-info{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:6px;padding:0}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-info h3{font-size:clamp(15px,1.3vw,22px);line-height:1.27;margin:0;color:#142c44;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-club{gap:5px;color:#486075;flex-wrap:wrap}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-crest{width:21px;height:21px;filter:none}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-info p{font-size:12px;color:#486075}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;padding:7px 0 0;margin:3px 0 0;border-top:1px solid #dbe4ec}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-stats>span{display:grid;justify-items:center;gap:2px;font-size:11px;color:#4a6074;text-align:center;border-right:1px solid #e1e8ee}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-stats>span:last-child{border:0}
+#game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-stats b{font-size:21px;color:#152f48;line-height:1.15;font-variant-numeric:tabular-nums}
+
+/* A small foil admission-ticket icon with perforation and actual reward count. */
+#game-app .match-ticket{display:inline-flex;align-items:center;gap:10px;flex:none;white-space:nowrap;text-align:left}
+#game-app .match-ticket-art{display:grid;grid-template-columns:1fr 10px;place-items:center;position:relative;box-sizing:border-box;width:49px;height:32px;color:#684407;background:linear-gradient(120deg,#c99736 0,#ffe6a0 25%,#ffefbd 48%,#dab04e 72%,#f8d779 100%);mask:radial-gradient(5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;box-shadow:inset 0 0 0 1px #e4b755}
+#game-app .match-ticket-art>span{font-size:18px;line-height:1;text-shadow:0 1px #fff0b0}
+#game-app .match-ticket-art>i{height:23px;border-left:1px dashed #967028;width:100%;grid-column:2}
+#game-app .match-ticket-copy{display:grid;gap:2px}
+#game-app .match-ticket-copy small{font-size:11px;color:#b6cadb;font-weight:600}
+#game-app .match-ticket-copy b{font-size:19px;color:#ffe098;font-variant-numeric:tabular-nums;line-height:1.1}
+#game-app .manager-level-reward .match-ticket-copy small{color:#465c73}
+#game-app .manager-level-reward .match-ticket-copy b{color:#193f62}
+
+/* Balance, calculation, ticket form a receipt instead of an empty banner. */
+#game-app .match-prize.result-receipt{display:flex;align-items:center;justify-content:space-between;gap:16px 22px;padding:13px 17px;flex-wrap:wrap;min-height:0}
+#game-app .result-receipt .receipt-net{display:grid;gap:3px;flex:none;min-width:126px}
+#game-app .result-receipt .receipt-net small{font-size:12px;color:#d8e8f5;font-weight:700}
+#game-app .result-receipt .receipt-net strong{font-size:25px;line-height:1.15;color:#ffdb87;font-variant-numeric:tabular-nums}
+#game-app .result-receipt .receipt-net strong span{font-size:14px}
+#game-app .match-prize.result-receipt .fin-line{flex:1 1 260px;min-width:0;padding-left:16px;border-left:1px solid #ffffff35;color:#e5eff8;line-height:1.65}
+#game-app .result-receipt>.match-ticket{margin:0 0 0 auto}
+@media(max-width:560px){
+ #game-app .result-fulltime>.result-mom:has(.mom-header){grid-template-columns:79px minmax(0,1fr);gap:9px;padding:10px}
+ #game-app .result-fulltime .mom-header .result-mom-score b{font-size:25px}
+ #game-app .result-fulltime .mom-header>div:first-child>strong{font-size:14px}
+ #game-app .result-fulltime .result-mom:has(.mom-header) .result-mom-stats b{font-size:19px}
+ #game-app .match-prize.result-receipt{padding:12px;gap:9px}
+ #game-app .match-prize.result-receipt .fin-line{order:1;flex-basis:100%;padding:9px 0 0;border-left:0;border-top:1px solid #ffffff35}
+ #game-app .result-receipt .receipt-net{min-width:0}
+ #game-app .result-receipt .receipt-net strong{font-size:21px}
+ #game-app .match-ticket-art{width:42px;height:29px}
+ #game-app .match-ticket-copy b{font-size:17px}
+}

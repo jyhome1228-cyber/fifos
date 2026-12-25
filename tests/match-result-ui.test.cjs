@@ -19,6 +19,12 @@ test("match summary keeps actual officials, MOM, home/away and reverse crests",(
  for(const official of ctx.FIFOSReferees.crew(career,f,true))assert.ok(html.includes(official.nameKo));
  assert.match(html,/result-mom/);assert.match(html,/result-stat-team home/);assert.match(html,/result-stat-team away/);
  for(const side of ["home","away"]){const team=league.teams.find(t=>t.id===f[side]);assert.ok(html.includes(team.crest.reversePath));assert.ok(html.includes(team.nameKo));}
+ const key=career.season+"|league|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
+ const rewarded={...career,matchRewards:{[key]:{ticket:1,ep:300,managerLevel:2,managerTickets:5}},finances:{[key]:{tv:137,gate:133,sponsor:0,wages:204,base:300,home:true,attendance:10982}}};
+ const rewardHtml=ctx.__result.render(f,rewarded);
+ assert.match(rewardHtml,/경기 순수입/);assert.match(rewardHtml,/\+366 <span>EP/);
+ assert.match(rewardHtml,/선수팩 티켓 1장 획득/);assert.match(rewardHtml,/선수팩 티켓 5장 획득/);
+ assert.match(rewardHtml,/mom-header/);assert.match(rewardHtml,/경기 최우수 선수/);
  assert.match(html,/경기 하이라이트/);
  assert.doesNotMatch(html,/data-replay-|▶ 다시 보기|리플레이/);
  assert.doesNotMatch(html,/<button[^>]*class="result-highlight-item/);
