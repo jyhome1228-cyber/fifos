@@ -16,7 +16,8 @@ let session=null,listener=()=>{},authEpoch=0,phase="loading",lastError="";
 const ref=(uid,slot)=>doc(db,"users",uid,"careers",slot);
 const part=(uid,slot,i)=>doc(db,"users",uid,"careers",slot,"parts","part"+i);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const status=(text,kind="")=>{const el=document.getElementById("cloud-save-status");if(el){el.textContent=text;el.dataset.kind=kind;const bar=el.closest(".cloud-save-notice");if(bar){bar.hidden=!text;bar.dataset.kind=kind;bar.querySelector(".cloud-save-controls").hidden=kind!=="error";}}return text;};
+// Routine saves are silent; only actionable failures interrupt the game.
+const status=(text,kind="")=>{const el=document.getElementById("cloud-save-status"),show=kind==="error"&&!!text;if(el){el.textContent=show?text:"";el.dataset.kind=kind;const bar=el.closest(".cloud-save-notice");if(bar){bar.hidden=!show;bar.dataset.kind=kind;bar.querySelector(".cloud-save-controls").hidden=!show;}}return text;};
 const assertCareer=c=>{if(!core.validSave(c))throw Error("커리어 저장 데이터가 올바르지 않습니다.");return c;};
 export function accountError(error){
  const map={"auth/invalid-credential":"이메일 또는 비밀번호가 올바르지 않습니다.","auth/email-already-in-use":"이미 가입된 이메일입니다.","auth/weak-password":"비밀번호는 6자 이상으로 설정하세요.","auth/invalid-email":"이메일을 확인해 주세요.","auth/too-many-requests":"시도가 많습니다. 잠시 후 다시 시도하세요.","permission-denied":"Firebase 저장소 접근 권한을 확인해 주세요.","unavailable":"네트워크를 확인하고 다시 시도해 주세요."};
