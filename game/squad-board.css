@@ -102,3 +102,10 @@
  #game-app .squad-swap-target{gap:5px;grid-template-columns:37px minmax(0,1fr) 32px 48px;padding:6px}
  #game-app .squad-swap-options{margin-inline:10px}
 }
+
+#game-app .squad-board-toolbar .squad-ready{background:#eef4fa;color:#203f5d;font:inherit;font-size:12px;font-weight:700;padding:8px 12px;min-height:38px;border:1px solid #cfdae5;border-radius:0;margin-left:auto;cursor:pointer}
+#game-app .squad-board-toolbar .squad-ready[aria-pressed=true],#game-app .squad-board-name .board-pt{background:#142f4c;color:#cefa50}
+#game-app .squad-board-name .board-pt{padding:2px 5px;font-size:11px;white-space:nowrap}
+#game-app .squad-command-tools button{min-width:86px;min-height:42px}
+@media(max-width:1120px){#game-app .squad-command-tools{grid-template-columns:repeat(4,minmax(0,1fr));justify-self:stretch}}
+@media(max-width:550px){#game-app .squad-command-tools{grid-template-columns:repeat(2,minmax(0,1fr))}#game-app .squad-board-toolbar .squad-ready{margin:0 auto 0 0}}

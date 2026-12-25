@@ -5,7 +5,11 @@
  function value(map,id){const n=map&&Object.hasOwn(map,id)?map[id]:100;return Number.isFinite(n)?clamp(n,MIN_IN_MATCH,100):100;}
  function factor(n){return clamp(1-Math.max(0,90-n)*.0015,.92,1);}
  function label(n){return n>=90?"최상":n>=80?"좋음":n>=68?"보통":n>=55?"피로":"매우 피로";}
- function drain(p,detail,tactic){if(p.position==="GK"||p.role==="GK")return 6/90;const phy=Number.isFinite(p.stats?.physical)?p.stats.physical:p.overall||70;
+ function drain(p,detail,tactic){if(p.position==="GK"||p.role==="GK"){
+   const stamina=Number.isFinite(p.stats?.stamina)?p.stats.stamina:75;
+   return clamp(6+(75-stamina)*.04,4.5,8)/90;
+  }
+  const phy=Number.isFinite(p.stats?.physical)?p.stats.physical:p.overall||70;
   const stamina=Number.isFinite(p.stats?.stamina)?p.stats.stamina:phy;
   let total=20+(75-phy)*.06+(75-stamina)*.16;
   total+=detail?.pressing==="high"?5:detail?.pressing==="low"?-3:0;total+=detail?.tempo==="fast"?4:detail?.tempo==="slow"?-2:0;total+=tactic==="ultraAttacking"?4:tactic==="ultraDefensive"?-2:tactic==="attacking"?1.5:tactic==="defensive"?-.5:0;

@@ -26,6 +26,13 @@ for(const f of second.fixtures){if(f.home!==team.id&&f.away!==team.id)continue;i
 C.write(localStorage,second);ui.setup(second,league,p.id);ui.click({growthFilter:"ready"});ui.click({growthPlayer:p.id});
 assert.equal(G.info(second,p.id).points,1);assert.equal(G.info(second,other.id).points,1);
 ui.click({growthStat:key,growthId:p.id});assert.match(ui.html(),/다음 포인트 보유 선수 선택/);assert.match(ui.html(),/배분 완료/);
+assert.match(ui.html(),/data-growth-undo/);
+ui.click({growthUndo:other.id});assert.equal(G.info(ui.career(),p.id).points,0);
+ui.click({growthUndo:p.id});assert.equal(G.info(ui.career(),p.id).points,1);
+assert.equal(G.apply(ui.career(),p).stats[key],before);
+assert.equal(G.info(C.read(localStorage).find(x=>x.id===second.id),p.id).points,1);
+ui.click({growthUndo:p.id});assert.equal(G.info(ui.career(),p.id).points,1);
+ui.click({growthStat:key,growthId:p.id});assert.equal(G.info(ui.career(),p.id).points,0);
 ui.click({growthPlayer:other.id});assert.equal((ui.html().match(/data-growth-player=/g)||[]).length,1);assert.equal(G.info(ui.career(),other.id).points,1);assert.doesNotMatch(ui.html(),/다음 포인트 보유 선수 선택/);
 console.log("PASS: real career save, personal point spend, stat +1, unchanged OVR, empty filter, no overspend, training-condition order");
 if(process.env.TRAINING_QA_HTML){ui.setup(career,league,p.id);ui.click({growthFilter:"all"});fs.writeFileSync(process.env.TRAINING_QA_HTML,ui.page());}

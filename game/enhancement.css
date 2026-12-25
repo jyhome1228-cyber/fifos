@@ -46,3 +46,9 @@
 @media(prefers-reduced-motion:reduce){.upgrade-reveal *{animation:none!important;transition:none!important}.upgrade-reveal-glow{display:none}}
 html[data-forza-reduce-motion="true"] .upgrade-reveal *{animation:none!important;transition:none!important}
 html[data-forza-reduce-motion="true"] .upgrade-reveal-glow{display:none}
+
+#game-app .upgrade-layout .upgrade-preview .upgrade-stat-grid>div{grid-template-columns:minmax(0,1fr) 28px 48px;gap:4px;font-variant-numeric:tabular-nums}
+#game-app .upgrade-preview .upgrade-stat-next{white-space:nowrap;color:#235781}
+@media(max-width:460px){#game-app .upgrade-layout .upgrade-preview .upgrade-stat-grid{grid-template-columns:1fr}}
+#game-app .menu-upgrade .upgrade-layout .upgrade-preview .upgrade-card-compare>div:last-child:not(:first-child)>span:first-child,#game-app .menu-upgrade .upgrade-layout .upgrade-preview .ovr-shift strong{color:#cefa50}
+#game-app .menu-upgrade .upgrade-layout .upgrade-preview{scroll-margin-top:205px}
