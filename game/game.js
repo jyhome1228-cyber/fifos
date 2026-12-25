@@ -69,7 +69,7 @@ function accountStatusBar(){
 async function startAccounts(){
  accountMode="gate";state.page="account";accountStatusBar();render();
  try{
-  accountApi=await import("./account.js?v=20261225-cloud2-welcome1-forza-quietsave1");
+  accountApi=await import("./account.js?v=20261225-cloud2-welcome1-forza-quietsave1-prizes31");
   accountApi.connect(()=>{
    const info=accountInfo();accountFeedback="";accountBusy=false;
    // A delayed Firebase response must never interrupt local play.
@@ -107,7 +107,10 @@ async function accountAction(b){
   if(action==="import-one"){
    if(accountMode!=="cloud"||saves.length>=3)throw Error("클라우드 슬롯이 모두 사용 중입니다.");
    const c=legacySaves().find(v=>v.id===b.dataset.careerId);if(!c)throw Error("로컬 커리어를 찾을 수 없습니다.");
-   core.write(careerStorage(),c);readSaves();accountFeedback="복사 요청 완료. 클라우드 저장 상태를 확인해 주세요.";return render();
+   const claims=FIFOSPlayerPacks.prizeIds(c);
+   if(claims.length)await accountApi.claimManagerPrizes(null,c,claims);
+   else core.write(careerStorage(),c);
+   readSaves();accountFeedback="복사 요청 완료. 클라우드 저장 상태를 확인해 주세요.";return render();
   }
   if(action==="delete"){
    const saved=saves.find(c=>c.id===b.dataset.careerId);if(!saved||accountMode!=="cloud")return;
@@ -116,7 +119,7 @@ async function accountAction(b){
    else if(feats.length)wins.push({feats,onlyFeats:true});
    let keep=false;
    const option=key&&wins.length?'<label class="retain-titles"><input type="checkbox" checked>이 브라우저에 우승 기록과 감독 업적 남기기</label><p>대회·시즌·구단·리그 승점과 달성 업적만 남습니다. 다른 기기에는 동기화되지 않습니다.</p>':"";
-   const ok=await opsDialog("클라우드 저장 삭제",esc(saved.manager)+" 감독의 클라우드 커리어를 삭제할까요? 다른 기기에서도 삭제되며 기존 로컬 저장은 유지됩니다."+option,"삭제",false,d=>{keep=!!d.querySelector(".retain-titles input")?.checked});
+   const ok=await opsDialog("클라우드 저장 삭제",esc(saved.manager)+" 감독의 클라우드 커리어를 삭제할까요? 다른 기기에서도 삭제되며 기존 로컬 저장은 유지됩니다."+(FIFOSPlayerPacks.prizeIds(saved).length?"<p>이 커리어에서 받은 업적 티켓과 선수팩은 삭제되며 다른 구단에서 다시 받을 수 없습니다.</p>":"")+option,"삭제",false,d=>{keep=!!d.querySelector(".retain-titles input")?.checked});
    if(!ok||key!==titleKey())return;
    await accountApi.deleteCareer(saved.id);
    if(keep&&key)try{localStorage.setItem(key,JSON.stringify([...archivedTitles(key),...wins]))}catch{accountFeedback="커리어를 삭제했지만 이 브라우저에 우승 이력을 남기지 못했습니다.";opsNote(accountFeedback)}
@@ -489,13 +492,89 @@ function managerBadge(c){
  const title=managerAwards().find(([id])=>id===c.managerBadge);
  return title?title[1]:"";
 }
+function managerRewards(c,awards,records=saves){
+ const P=FIFOSPlayerPacks;
+ const paid=new Set([...records.flatMap(P.prizeIds),...P.prizeIds(c),...(accountMode==="cloud"?accountInfo().managerPrizes||[]:[])]);
+ return awards.map(a=>{
+  const [tickets,pack]=P.AWARD_PRIZES[a.id],label=P.PACKS.find(p=>p.id===pack).label;
+  return {...a,paid:paid.has(a.id),prize:"티켓 "+tickets+"장 · "+label+" 1개"};
+ });
+}
+function availableAwards(c){
+ return managerRewards(c,awardProgress(c).awards).filter(a=>a.done&&!a.paid);
+}
+async function redeemAwards(c,ids){
+ const next={...c,managerPrizes:[...new Set([...FIFOSPlayerPacks.prizeIds(c),...ids])]};
+ const valid=availableAwards(c).map(a=>a.id);
+ if(!ids.length||ids.some(id=>!valid.includes(id))||state.career!==c)throw Error("보상 목록이 변경되었습니다. 다시 확인해 주세요.");
+ if(accountMode==="cloud")await accountApi.claimManagerPrizes(c,next,ids);
+ else{
+  const commit=()=>{
+   if(accountMode!=="local"||state.career!==c)throw Error("커리어가 변경되었습니다.");
+   const storage=careerStorage(),records=core.read(storage);
+   if(records.some(s=>FIFOSPlayerPacks.prizeIds(s).some(id=>ids.includes(id))))throw Error("다른 창에서 이미 받은 보상입니다. 커리어를 다시 열어 주세요.");
+   core.update(storage,c,next);
+  };
+  if(navigator.locks)await navigator.locks.request("fe-manager-prizes",commit);else commit();
+ }
+ return next;
+}
+const announcedPrizes=new Set();
+function showManagerRewards(manual=false){
+ const c=state.career;
+ if(!c||state.page!=="dashboard"||document.querySelector("dialog[open]"))return;
+ const rows=availableAwards(c);
+ const prefix=(titleKey()||"local")+"/";
+ if(!rows.length||(!manual&&rows.every(a=>announcedPrizes.has(prefix+a.id))))return;
+ const d=document.createElement("dialog"),team=rawClub(c.clubId)?.nameKo||c.clubId;
+ d.className="manager-prize";d.setAttribute("aria-labelledby","prize-heading");
+ d.innerHTML='<header><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M17 8h30l-3 21q-2 8-12 12-10-4-12-12zM18 13H6q0 17 15 18m25-18h12q0 17-15 18M32 41v9m-10 0h20l4 6H18zM25 15h14"/></svg><h2 id="prize-heading">감독 업적 달성</h2><p>'+esc(team)+' · '+esc(c.manager)+'</p></header><section>'+rows.map(a=>'<div><b>'+a.name+'</b><span>'+a.prize+'</span></div>').join("")+'</section><p role="status">'+(accountMode==="cloud"?"계정":"이 브라우저의 로컬 커리어")+' 전체에서 업적당 한 번만 받습니다. 다른 구단에서 받으려면 해당 커리어의 명예의 전당을 열어 주세요.</p><footer><button type="button" data-later>나중에</button><button type="button" data-redeem>모두 받기</button></footer>';
+ const later=d.querySelector("[data-later]"),take=d.querySelector("[data-redeem]"),status=d.querySelector('[role="status"]');
+ let busy=false;
+ d.oncancel=e=>{if(busy)e.preventDefault()};
+ d.onclose=()=>d.remove();later.onclick=()=>d.close();
+ take.onclick=async()=>{
+  if(busy)return;
+  busy=true;later.disabled=take.disabled=true;take.textContent="저장 중…";
+  try{
+   const next=await redeemAwards(c,rows.map(a=>a.id));
+   if(state.career!==c){d.close();return}
+   state.career=next;readSaves();
+   const panel=el.querySelector(".award-panel");
+   if(panel){
+    const open=panel.open;
+    panel.outerHTML=awardPanel(next,awardProgress(next).awards);
+    el.querySelector(".award-panel").open=open;
+   }
+   d.querySelector("h2").textContent="보상 수령 완료";
+   status.textContent=team+"에 지급했습니다. 선수팩 메뉴에서 확인하세요.";
+   later.remove();take.textContent="확인";take.disabled=false;take.onclick=()=>d.close();take.focus();
+  }catch(error){
+   status.textContent=error.message;take.textContent="다시 시도";later.disabled=take.disabled=false;
+  }finally{busy=false}
+ };
+ document.body.append(d);d.showModal();later.focus();
+ rows.forEach(a=>announcedPrizes.add(prefix+a.id));
+}
+function queueManagerRewards(){
+ const c=state.career;
+ const show=()=>{
+  if(state.page!=="dashboard"||state.career!==c)return;
+  const blocking=document.querySelector("dialog[open]");
+  if(blocking){blocking.addEventListener("close",show,{once:true});return}
+  showManagerRewards();
+ };
+ setTimeout(show,0);
+}
 function awardPanel(c,awards){
- const rows=awards.map(a=>{
+ const rewards=managerRewards(c,awards),count=rewards.filter(a=>a.done&&!a.paid).length;
+ const claim=count?'<button type="button" class="collect-prizes" data-collect-prizes>업적 보상 '+count+'건 받기</button>':"";
+ const rows=rewards.map(a=>{
   const on=a.id===c.managerBadge;
-  return '<div class="award-row"><div><strong>'+a.name+'</strong><p>'+a.goal+'</p></div>'+
+  return '<div class="award-row"><div><strong>'+a.name+'</strong><p>'+a.goal+'</p><small>'+a.prize+(a.paid?' · 수령 완료':'')+'</small></div>'+
    (a.done||on?'<button type="button" data-manager-award="'+a.id+'" aria-label="'+a.name+' 칭호" aria-pressed="'+on+'">'+(on?'장착 해제':'칭호 장착')+'</button>':'<span>'+(a.progress||'미달성')+'</span>')+'</div>';
  }).join("");
- return '<details class="league-cabinet award-panel"><summary>감독 업적 <b>'+awards.filter(a=>a.done).length+' / '+awards.length+' 달성'+(managerBadge(c)?' · '+managerBadge(c):'')+'</b></summary><p>달성한 칭호를 커리어마다 하나씩 선택하세요. 칭호를 선택하면 지금까지 달성한 칭호가 이 커리어에 저장됩니다.</p>'+rows+'</details>';
+ return '<details class="league-cabinet award-panel"><summary>감독 업적 <b>'+awards.filter(a=>a.done).length+' / '+awards.length+' 달성'+(managerBadge(c)?' · '+managerBadge(c):'')+'</b></summary><p>달성한 칭호를 커리어마다 하나씩 선택하세요. 칭호를 선택하면 지금까지 달성한 칭호가 이 커리어에 저장됩니다.</p>'+claim+rows+'</details>';
 }
 function equipAward(b){
  const c=state.career,id=b.dataset.managerAward;
@@ -3158,6 +3237,7 @@ function finishPostmatch(tab="overview"){
  const finished=postMatch?.fixture;
  postMatch=null;state.page="dashboard";state.tab=tab;state.reportRound=null;render();
  if(tab==="overview")careerNotice(state.career,finished);
+ queueManagerRewards();
 }
 let lastScreenKey="";
 function render(){
@@ -3501,6 +3581,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   target.scrollIntoView({block:"center",behavior:"instant"});
   return;
  }
+ if(b.dataset.collectPrizes!==undefined)return showManagerRewards(true);
  if(b.dataset.managerAward)return equipAward(b);
  if(b.dataset.archiveSeason){
   const entry=state.career.seasonHistory?.find(x=>x.season===b.dataset.archiveSeason);if(!entry)return;
@@ -3519,7 +3600,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  if(b.dataset.europeSeason){state.europeSeason=b.dataset.europeSeason;return render()}
  if(b.dataset.worldLeague){state.worldLeague=b.dataset.worldLeague;return render()}
  if(b.dataset.worldSeason){state.historyReturn=null;state.worldSeason=b.dataset.worldSeason;state.worldLeague=(state.career.seasonHistory||[]).find(h=>h.season===state.worldSeason)?.ownLeague||state.career.leagueId;return render()}
- if(b.dataset.action==="next-season"){if(state.page!=="dashboard"||!["world","overview","schedule","match"].includes(state.tab))return;try{const c=state.career;if(state.lineupDirty)throw Error("선발 명단 변경을 먼저 저장하세요.");if(nextExtra(c))throw Error("남은 대회 경기를 먼저 완료하세요.");if(!await opsSeason(c,true)||state.career!==c)return;const extra=seasonStats.archive(c,careerLeague(c));const next=core.advanceSeason(careerStorage(),c,leagues,extra);state.career=next;state.tab="overview";state.europeSeason=null;state.cupCode=null;state.cupStage=0;state.worldSeason=null;state.worldLeague=next.leagueId;state.reportRound=null;state.diaryMonth=null;state.statRound=null;state.statMode="rank";state.statClub="all";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadNotice="";state.error="";readSaves();return render()}catch(err){state.error=err.message;return render()}}
+ if(b.dataset.action==="next-season"){if(state.page!=="dashboard"||!["world","overview","schedule","match"].includes(state.tab))return;try{const c=state.career;if(state.lineupDirty)throw Error("선발 명단 변경을 먼저 저장하세요.");if(nextExtra(c))throw Error("남은 대회 경기를 먼저 완료하세요.");if(!await opsSeason(c,true)||state.career!==c)return;const extra=seasonStats.archive(c,careerLeague(c));const next=core.advanceSeason(careerStorage(),c,leagues,extra);state.career=next;state.tab="overview";state.europeSeason=null;state.cupCode=null;state.cupStage=0;state.worldSeason=null;state.worldLeague=next.leagueId;state.reportRound=null;state.diaryMonth=null;state.statRound=null;state.statMode="rank";state.statClub="all";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadNotice="";state.error="";readSaves();render();queueManagerRewards();return}catch(err){state.error=err.message;return render()}}
  if(b.dataset.tab){if(!CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))return;if(state.tab==="upgrade"&&b.dataset.tab!=="upgrade")resetUpgradeUI();state.tab=b.dataset.tab;if(state.tab!=="squad"){state.squadNotice="";state.squadReady=false;}if(state.tab!=="training"){state.growthMessage="";state.growthError=false;state.growthLastStat="";}if(state.tab!=="cards")packUI.notice="";if(state.tab==="schedule")state.diaryMonth=null;if(state.tab==="cups"){state.cupCode=null;state.cupStage=0;state.koPage=0}if(state.tab==="match")state.reportRound=null;if(!["packs","cards"].includes(state.tab)){clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";}return render()}
  if(b.dataset.openCareer){state.tab="records";state.statMode="career";return render()}
  if(b.dataset.statMode){if(["rank","round","awards","career"].includes(b.dataset.statMode)){state.statMode=b.dataset.statMode;state.statAll=false;}return render()}
@@ -3545,7 +3626,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  if(b.dataset.cupStage){state.koPage=0;state.cupStage=Number(b.dataset.cupStage);state.cupCode=state.career.leagueId.slice(0,3);state.tab="cups";return render()}
  if(b.dataset.drill){state.drill=b.dataset.drill;return render()}
  if(b.dataset.cup){state.cupCode=b.dataset.cup;return render()}
- if(b.dataset.save){const saved=saves.find(s=>s.id===b.dataset.save),l=seasonLeagues(saved).find(x=>x.id===saved?.leagueId);if(!saved||!l?.ready||!l.teams.some(t=>t.id===saved.clubId)){state.error="현재 구단 데이터로 불러올 수 없습니다.";return render()}state.career=saved;state.europeSeason=null;state.worldSeason=null;state.worldLeague=null;state.squadNotice="";resetPackUI();resetUpgradeUI();state.squadFilter="all";state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic=match.TACTICS[saved.tactic]?saved.tactic:"balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";return render()}
+ if(b.dataset.save){const saved=saves.find(s=>s.id===b.dataset.save),l=seasonLeagues(saved).find(x=>x.id===saved?.leagueId);if(!saved||!l?.ready||!l.teams.some(t=>t.id===saved.clubId)){state.error="현재 구단 데이터로 불러올 수 없습니다.";return render()}state.career=saved;state.europeSeason=null;state.worldSeason=null;state.worldLeague=null;state.squadNotice="";resetPackUI();resetUpgradeUI();state.squadFilter="all";state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic=match.TACTICS[saved.tactic]?saved.tactic:"balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";render();queueManagerRewards();return}
  switch(b.dataset.action){
  case "launch":if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";break}state.page="launch";readSaves();break;
  case "lineup-tab":state.tab="lineup";break;

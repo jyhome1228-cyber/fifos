@@ -244,3 +244,22 @@
 #game-app .award-row button{min-height:44px;border:1px solid #20466a;background:#20466a;color:#fff;font-weight:700;padding:4px;cursor:pointer;border-radius:0}
 #game-app .award-row button[aria-pressed=true]{background:#ecf4fc;color:#173b5c}
 @media(max-width:380px){#game-app .award-row{padding:12px 10px}#game-app .hall-coach{padding-left:10px}}
+
+#game-app .award-row small{display:block;margin-top:5px;font-size:12px;color:#255888;font-weight:700;line-height:1.55;word-break:keep-all}
+#game-app button.collect-prizes{margin:0 12px 12px;min-height:44px;width:calc(100% - 24px);background:#20466a;color:white;border:0;border-radius:0;font-size:14px;font-weight:700;cursor:pointer}
+dialog.manager-prize{margin:auto;width:min(408px,calc(100vw - 24px));max-width:none;max-height:90dvh;overflow:auto;box-sizing:border-box;letter-spacing:-.03em;border:0;border-radius:0;padding:0;background:#fff;color:#142f4b;box-shadow:0 20px 60px #05152c50}
+dialog.manager-prize::backdrop{background:#07162ec4;backdrop-filter:blur(5px)}
+.manager-prize header{text-align:center;background:radial-gradient(ellipse at 50% 0,#325b85,#112b47 85%);color:#fff;padding:22px 12px 18px}
+.manager-prize header svg{width:60px;height:60px;fill:#f0c47f22;stroke:#ffe1a3;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.manager-prize h2{margin:6px 0;font-size:20px;color:#fff}
+.manager-prize header p{font-size:14px;color:#d7e8fa;margin:0}
+.manager-prize section{padding:4px 18px 0}
+.manager-prize section div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:14px 0;border-bottom:1px solid #dee7ef;font-size:14px}
+.manager-prize section span{font-size:13px;color:#255580}
+.manager-prize>p{color:#465d73;font-size:13px;line-height:1.6;word-break:keep-all;margin:14px 18px}
+.manager-prize footer{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 16px 16px;background:#fff}
+.manager-prize button{flex:1;border:1px solid #b8c8d7;border-radius:0;min-height:46px;color:#173454;background:white;font-size:14px;font-weight:700;cursor:pointer}
+.manager-prize button[data-redeem]{flex:1.5;color:white;background:#173d65;border-color:#173d65}
+.manager-prize button:disabled{opacity:.6}
+@media(prefers-reduced-motion:no-preference){html:not([data-forza-reduce-motion=true]) .manager-prize[open] header svg{animation:manager-prize-rise .55s ease-out both}}
+@keyframes manager-prize-rise{from{opacity:0;transform:translateY(10px) scale(.72)}65%{transform:scale(1.08)}to{opacity:1;transform:none}}
