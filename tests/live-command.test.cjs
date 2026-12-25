@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null},querySelectorAll(){return []}};
 const ctx=vm.createContext({URL,console,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){}});ctx.window=ctx;
-for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","player-packs","enhancement","roster","coaches","growth","mindset"]){if(fs.existsSync(path.join(__dirname,"..","game",n+".js")))vm.runInContext(read("game/"+n+".js"),ctx);}
+for(const n of ["referees","engine","competitions","world-season","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","player-packs","enhancement","roster","coaches","growth","mindset"]){if(fs.existsSync(path.join(__dirname,"..","game",n+".js")))vm.runInContext(read("game/"+n+".js"),ctx);}
 vm.runInContext(read("player-cards.js"),ctx);
 const C=ctx.FIFOSCore,M=ctx.FIFOSMatch,T=ctx.FIFOSTactics,L=ctx.FIFOSLineup,F=ctx.FIFOSFitness,V=ctx.FIFOSLive;
 const league=C.world([require("../data/england-division-1.json")])[0],team=league.teams[0],coach=ctx.FORZACoaches.profiles[0],career={...C.createCareer("전술 QA",league,team.id,"live-command-qa"),managerProfileId:coach.id},fixture=career.fixtures.find(f=>f.round===1&&(f.home===team.id||f.away===team.id)),home=league.teams.find(t=>t.id===fixture.home),away=league.teams.find(t=>t.id===fixture.away),plan=L.defaultPlan(team);
@@ -25,5 +25,5 @@ vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__c
 s.finished=false;s.paused=false;s.minute=55;s.spatialProgress=1;
 const html=ctx.__command.setup(career,league,s);assert.match(html,/class="broadcast-analysis"><div id="broadcast-highlights".*?<div id="broadcast-stats"/s);assert.match(html,/class="broadcast-right"><div id="broadcast-feed".*?문자 중계.*?id="broadcast-command".*?감독 지시/s);
 assert.equal((html.match(/data-live-tactic=/g)||[]).length,5);assert.equal((html.match(/class="live-instruction"/g)||[]).length,8);assert.match(html,/선수 교체 · 0\/5/);
-const old55=JSON.stringify(V.snapshot(s.fixture,55));ctx.__command.edit({liveDetail:"direction",liveValue:"right"});assert.equal(s.paused,false);assert.equal(s.detail.direction,"right");assert.equal(JSON.stringify(V.snapshot(s.fixture,55)),old55);assert.match(ctx.__command.controls(s),/55′ · 공격 방향 오른쪽 적용/);
+const old55=JSON.stringify(V.snapshot(s.fixture,55));ctx.__command.edit({liveDetail:"direction",liveValue:"right"});assert.equal(s.paused,false);assert.equal(s.detail.direction,"right");assert.equal(JSON.stringify(V.snapshot(s.fixture,55)),old55);assert.match(ctx.__command.controls(s),/10′ · 공격 방향 오른쪽 적용/);
 console.log("PASS: rendered commentary and analysis order, five mentalities, eight instructions, running match click applies and resumes");

@@ -71,3 +71,21 @@ for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["con
  assert.deepEqual(alerts.map(a=>a.type),["red","var","var","penalty"]);
 }
 console.log("Live rulings passed: 2D, 3D, 1x, 4x, scoring, cancellation, minute boundaries and simultaneous red + penalty review.");
+// A checking graphic cannot give away the result, even if the engine already knows it.
+require("../game/decision-overlay.js");
+const ui=ForzaDecisionOverlay;
+const event={type:"var",subject:"goal",result:"overturned",marginM:.788,minute:87,playerName:"<선수>"};
+const pending=ui.render({...event,stage:"checking"});
+assert.match(pending,/VAR 판독 중/);
+assert.doesNotMatch(pending,/79cm|골 취소|골 승인/);
+const verdict=ui.render({...event,stage:"result"});
+assert.match(verdict,/골 취소/);
+assert.match(verdict,/79cm/);
+assert.ok(verdict.includes("&lt;선수&gt;"));
+assert.match(ui.ribbon({...event,stage:"result",result:"confirmed",marginM:-.1}),/골 승인/);
+for(const [reason,label] of [["direct","직접 퇴장"],["second-yellow","경고 누적 퇴장"]]){
+ const red={type:"red",reason};
+ assert.ok(ui.render(red).includes(label)&&ui.ribbon(red).includes(label));
+ assert.equal(ui.render(red).includes("<i></i>"),reason==="second-yellow");
+}
+console.log("Decision graphics passed: hidden verdict, flagged margin and two dismissal types.");
