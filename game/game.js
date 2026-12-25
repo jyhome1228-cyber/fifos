@@ -1151,11 +1151,11 @@ el.addEventListener("focusout",e=>{
  const box=e.target.closest(".fe-quick");
  if(box&&!box.contains(e.relatedTarget))setQuickHelp(box,"closed");
 });
-document.addEventListener("pointerdown",e=>{
+document.addEventListener?.("pointerdown",e=>{
  const box=document.querySelector(".fe-quick");
  if(box&&!box.contains(e.target))setQuickHelp(box,"closed");
 });
-document.addEventListener("keydown",e=>{
+document.addEventListener?.("keydown",e=>{
  if(e.key==="Escape")setQuickHelp(document.querySelector(".fe-quick"),"closed");
 });
 function quickLeft(s){return [1,2].includes(s.quickLeft)?s.quickLeft:0}
