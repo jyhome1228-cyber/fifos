@@ -69,33 +69,39 @@ function accountStatusBar(){
 async function startAccounts(){
  accountMode="gate";state.page="account";accountStatusBar();render();
  try{
-  accountApi=await import("./account.js?v=20261225-cloud2-welcome1");
+  accountApi=await import("./account.js?v=20261225-cloud2-welcome1-forza");
   accountApi.connect(()=>{
    const info=accountInfo();accountFeedback="";accountBusy=false;
+   // A delayed Firebase response must never interrupt local play.
+   if(accountMode==="local")return;
    if(info.phase==="cloud"){accountMode="cloud";state.page="launch";state.career=null;readSaves();}
    else{accountMode="gate";state.page="account";state.career=null;}
    render();
   });
- }catch(error){accountInitError="Firebase 연결을 시작하지 못했습니다. 기존 로컬 커리어는 계속 사용할 수 있습니다.";render();}
+ }catch(error){accountInitError="Firebase 연결을 시작하지 못했습니다. 로컬로 바로 플레이할 수 있습니다.";render();}
 }
 function renderAccount(){
  const info=accountInfo(),local=legacySaves(),loading=info.phase==="loading",signed=info.signedIn;
- const title=accountSignup?"FIFOS 회원가입":"FIFOS 로그인";
+ const title=accountSignup?"회원가입":"로그인";
+ const localButton='<button type="button" class="account-secondary" data-account-action="local" '+(accountBusy?'disabled':'')+'>로컬로 로그인하기 (자동저장)</button>';
  const controls=loading?'<p class="account-help" role="status">Firebase 연결 확인 중…</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
  '<form id="fifos-account-form" class="account-form"><label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" required placeholder="이메일 주소"><label for="account-password">비밀번호</label><input id="account-password" type="password" autocomplete="'+(accountSignup?'new-password':'current-password')+'" required minlength="6" placeholder="비밀번호">'+(accountSignup?'<label for="account-confirm">비밀번호 확인</label><input id="account-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="비밀번호 다시 입력"><p class="account-help">첫 클라우드 커리어에 티켓 50장, 선수팩 7종 각 2개, 1,000 EP가 지급됩니다.</p>':'')+'<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+(accountSignup?'회원가입':'로그인')+'</button></form><div class="account-links"><button type="button" data-account-action="toggle">'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>'+(!accountSignup?'<button type="button" data-account-action="reset">비밀번호 찾기</button>':'')+'</div>';
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1">'+title+'</h1></header><div class="account-shell">'+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+(!loading&&!signed?'<button type="button" class="account-secondary" data-account-action="local">기존 로컬 커리어 계속하기'+(local.length?' · '+local.length+'개':'')+'</button>':'')+'<p class="account-help">계정당 클라우드 커리어 최대 3개. 기존 로컬 저장은 유지됩니다.</p></div>',"account");
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
 }
 function renderAccountImport(){
  const records=legacySaves(),existing=new Set(saves.map(s=>s.id)),full=saves.length>=3;
  const rows=records.slice().reverse().map(c=>{const t=rawClub(c.clubId);return '<button class="save-card" type="button" data-account-action="import-one" data-career-id="'+esc(c.id)+'" '+(full||existing.has(c.id)?'disabled':'')+'><div class="coach-save-icons">'+logo(t)+'</div><span class="welcome-save-identity"><strong>'+esc(t?.nameKo||c.clubId)+'</strong><small>'+esc(c.manager)+' · '+esc(c.season)+' · '+esc(c.round)+'라운드</small></span><span class="welcome-save-action">'+(existing.has(c.id)?'복사됨':full?'슬롯 없음':'복사')+'</span></button>';}).join("");
  el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">클라우드 '+saves.length+' / 3</span><h1 id="welcome-title">로컬 커리어 가져오기</h1></header><div class="account-shell"><p class="account-help">선택한 커리어를 계정에 복사합니다. 원래 로컬 저장은 삭제되지 않습니다.</p><div class="save-list welcome-save-list">'+(rows||'<p>이 브라우저에 저장된 커리어가 없습니다.</p>')+'</div><p class="account-feedback" role="status">'+esc(accountFeedback)+'</p><button class="account-secondary" type="button" data-account-action="launch">돌아가기</button></div>',"saves");
 }
+function openAccountGate(){
+ accountMode=accountInfo().phase==="cloud"?"cloud":"gate";state.page=accountMode==="cloud"?"launch":"account";state.career=null;accountFeedback="";if(accountMode==="cloud")readSaves();return render();
+}
 async function accountAction(b){
  const action=b.dataset.accountAction;accountFeedback="";
  try{
   if(action==="toggle"){accountSignup=!accountSignup;return render();}
-  if(action==="local"){accountMode="local";state.page="launch";readSaves();return render();}
-  if(action==="gate"){accountMode="gate";state.page="account";return render();}
+  if(action==="local"){if(accountBusy)return;accountMode="local";state.page="launch";state.career=null;readSaves();return render();}
+  if(action==="gate"){return openAccountGate();}
   if(action==="launch"){state.page="launch";readSaves();return render();}
   if(action==="import"){state.page="account-import";readSaves();return render();}
   if(action==="import-one"){
@@ -139,7 +145,7 @@ function welcomeScene(panel,mode="menu"){
 }
 function launch(){
  const cloud=accountMode==="cloud",info=accountInfo(),full=cloud&&saves.length>=3;
- const accountTop='<div class="account-mini"><span>'+esc(cloud?(info.email+" · 클라우드 "+saves.length+"/3"):"로컬 모드")+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 커리어 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
+ const accountTop='<div class="account-mini"><span>'+esc(cloud?(info.email+" · 클라우드 "+saves.length+"/3"):"로컬 모드 · 자동저장")+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 커리어 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
  const latest=saves[saves.length-1],club=latest&&rawClub(latest.clubId),status=state.storageError?"저장소 확인 필요":saves.length?saves.length+"개의 저장된 커리어":"저장된 커리어 없음";
  const recent=latest?'<button type="button" class="resume-club" data-save="'+esc(latest.id)+'"><span class="resume-head">바로 이어하기</span><span class="resume-team">'+logo(club,"resume-mark")+'<span><strong>'+esc(club?.nameKo||latest.clubId)+'</strong><small>'+esc(latest.manager)+' · '+esc(latest.season)+' · '+esc(latest.round)+'라운드</small></span></span><span class="resume-note">최근 생성 커리어</span></button>':"";
  const create='<button type="button" class="button welcome-primary" data-action="new" '+(full?'disabled':'')+'><strong>새 커리어 시작</strong><small>'+(full?'클라우드 슬롯 3개 사용 중':cloud&&info.welcomePending?'가입 보상 · 티켓 50장 · 선수팩 14개 · 1,000 EP':'감독 등록 및 구단 선택')+'</small></button>';
@@ -2441,7 +2447,7 @@ document.getElementById("game-logout")?.addEventListener("click",async()=>{
  if(state.page==="account")return;
  if(state.page==="launch"){
   if(accountMode==="cloud"){try{await accountApi.logout();}catch(e){FIFOSDialogs.notice({title:"로그아웃 안내",kind:"error",copy:e.message});}return;}
-  accountMode="gate";state.page="account";render();return;
+  openAccountGate();return;
  }
  if(["live","prematch","match-loading"].includes(state.page)){const session=liveSession;if(!await FIFOSDialogs.ask({title:"경기 종료",kind:"warning",copy:"현재 경기를 종료하고 시작 화면으로 돌아갑니다. 저장된 커리어는 유지되지만 진행 중인 경기 결과는 저장되지 않습니다.",action:"경기 종료"}))return;if(liveSession!==session)return;stopLiveTimer();stopLivePitch();liveSession=null;}
  if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";render();return;}
