@@ -29,12 +29,13 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Play actual career match and measure WebGL frames
         run: |
-          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?film=014f8ced"
+          export CAREER_QA_URL="https://jyhome1228-cyber.github.io/fifos/game/?film=7db4dad5"
           command -v ffmpeg || sudo apt-get install -y ffmpeg
           for n in {1..36}; do
-            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'match-display.js?v=finish4'; then break; fi
+            if curl -fsSL --max-time 15 "$CAREER_QA_URL&attempt=$n" | grep -q 'match-display.js?v=restart5'; then break; fi
             sleep 6
           done
+          curl -fsSL "$CAREER_QA_URL&loaded=1" | grep -q "match-display.js?v=restart5"
           node tests/filming.mjs
       - uses: actions/upload-artifact@v4
         if: always()

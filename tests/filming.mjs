@@ -31,6 +31,8 @@ try {
  await text('리그 선택 완료');
  await page.getByRole('button',{name:/앨더윅 FC/}).click();
  await text('이 구단 선택');
+ // Reuse a test career ID so the match is reproducible across renders.
+ await page.evaluate(id=>{const uuid=crypto.randomUUID.bind(crypto);Object.defineProperty(crypto,'randomUUID',{configurable:true,value(){delete crypto.randomUUID;return id;}})},'43b05943-00ea-44c0-8b00-2eb454e4e4ef');
  await text('커리어 시작');
  await click('[data-action="simulate"]');
  await click('[data-match-view="3d"]');
@@ -60,6 +62,7 @@ try {
   document.getElementById('live-broadcast').scrollIntoView({block:'start'});
  });
  await page.mouse.move(20,29);
+ console.log('MATCH ID',await page.evaluate(()=>matchProbe.session.previous.id));
  const atStart=Date.now()-created;
  const team=await page.locator('#broadcast-score').innerText();
  console.log('RECORDING',atStart,team.slice(0,100));
@@ -83,7 +86,7 @@ try {
    saves.sort((a,b)=>order(b)-order(a));
    const catchEvent=saves.find(e=>!e.contact.parry)||saves[0];
    const parryEvent=saves.find(e=>e.contact.parry)||saves[1]||saves[0];
-   const shot=timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89&&['one-on-one','open-play'].includes(e.chance))||timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89)||timeline.find(e=>e.type==='miss'&&e.minute>1&&e.minute<89)||parryEvent;
+   const shot=timeline.find(e=>e.type==='goal'&&e.chance==='one-on-one'&&e.minute>2&&e.minute<88)||timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89&&['one-on-one','open-play'].includes(e.chance))||timeline.find(e=>e.type==='goal'&&e.minute>1&&e.minute<89)||timeline.find(e=>e.type==='miss'&&e.minute>1&&e.minute<89)||parryEvent;
    const halves=Array.from({length:90},(_,i)=>({a:D.viewClock(s,i+1,0),b:D.viewClock(s,i+1,1)}));
    function frame(c){
     const k=halves.findIndex(h=>c<h.b),i=k<0?89:Math.max(0,k);
@@ -113,6 +116,20 @@ try {
     {id:'catch',event:catchEvent,mode:'follow',zoom:1.30,start:t(catchEvent)-.58,span:.96,frames:150},
     {id:'parry',event:parryEvent,mode:'follow',zoom:1.30,start:t(parryEvent)-.64,span:1.04,frames:165},
    ];
+   const firstRelease=kind=>{
+    for(let i=1;i<88;i++) for(const f of s.frames[i]){
+     if(f.release?.restart!==kind)continue;
+     const at=D.viewClock(s,i+1,f.step/s.frames[i].at(-1).step)-f.release.age/5;
+     return {at,minute:i+1};
+    }
+   };
+   const out=timeline.find(e=>e.type==='miss'&&!e.blocked&&(e.end?.x===0||e.end?.x===1)&&e.minute>1&&e.minute<87&&frame(t(e)+.15).restart?.kind==='goalkick');
+   if(out)plans.push({id:'restart',mode:'follow',zoom:1.18,start:t(out)-.54,span:2.32,frames:171,minute:out.minute});
+   const line=firstRelease('throw');
+   if(line)plans.push({id:'throw',mode:'follow',zoom:1.30,start:line.at-.68,span:1.19,frames:144,minute:line.minute});
+   const {getPalette}=await import('./portrait-palette.mjs?v=1');
+   const sampled=frame(1).players.map(p=>[p.profile?.id,p.profile?.heightCm,p.profile?.weightKg,getPalette(p.profile).skin]);
+   console.log('LOOKS',JSON.stringify(sampled));
    for(const item of plans){
      if(item.event){
        const e=item.event;
@@ -123,9 +140,9 @@ try {
    const host=document.createElement('div');
    host.style.cssText='position:fixed;left:0;top:0;width:1280px;height:720px;overflow:hidden;z-index:2147483646;background:#10243a';
    document.body.append(host);
-   const {mount}=await import('./match-3d.mjs?v=finish4');
+   const {mount}=await import('./match-3d.mjs?v=restart5');
    const view=await mount(host,{colors:frame(0).colors,quality:'fixed'});
-   const buffer=document.createElement('canvas');buffer.width=1280;buffer.height=720;
+   await document.fonts.ready;const buffer=document.createElement('canvas');buffer.width=1280;buffer.height=720;
    const ctx=buffer.getContext('2d',{alpha:false});
    let time=performance.now()+100;
    window.capture=(segment,i)=>{
@@ -138,7 +155,7 @@ try {
      if(i<0)return;
      ctx.drawImage(view.canvas,0,0,1280,720);
      const name=host.querySelector('.ball-owner');
-     if(name&&!name.hidden&&name.textContent){
+     if(name&&!name.hidden&&name.textContent&&name.getBoundingClientRect().y>0&&name.getBoundingClientRect().x>0){
       const r=name.getBoundingClientRect();
       ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.lineJoin='round';
       ctx.strokeStyle='#0c1d28bb';ctx.strokeText(name.textContent,r.x+r.width/2,r.bottom-4);
