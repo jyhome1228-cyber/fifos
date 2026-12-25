@@ -32,6 +32,10 @@
   return Math.min(count*k,Math.max(1,Math.floor(((count+1)*s.spatialProgress-1)*k+1e-7)+1));
  }
  const windowKey=s=>commandStep(s)?s.minute+"+"+Math.ceil(commandStep(s)/root.FIFOSSpatial.STEPS):s.minute;
+ function subWindowCost(s){
+  const key=windowKey(s);
+  return key===45||s.windows.includes(key)?0:1;
+ }
  function editable(s){if(!s||!s.paused||s.finished||s.minute>=DURATION&&!commandStep(s))throw Error("경기를 일시정지한 후 변경하세요.");}
  function subReason(s){
   if(s.finished||s.minute>=DURATION&&!commandStep(s))return "경기가 종료되어 교체할 수 없습니다.";
@@ -39,8 +43,7 @@
   if(s.minute===0)return "킥오프 후 교체할 수 있습니다.";
   if(s.subCount>=MAX_SUBS)return "교체 인원 "+MAX_SUBS+"명을 모두 사용했습니다.";
   if(!s.plan.bench.length)return "출전 가능한 후보가 없습니다.";
-  const key=windowKey(s);
-  if(key!==45&&!s.windows.includes(key)&&s.windows.length>=MAX_WINDOWS)return "교체 기회 "+MAX_WINDOWS+"회를 모두 사용했습니다."+(s.minute<=45?" 하프타임에는 교체할 수 있습니다.":"");
+  if(subWindowCost(s)&&s.windows.length>=MAX_WINDOWS)return "교체 기회 "+MAX_WINDOWS+"회를 모두 사용했습니다."+(s.minute<=45?" 하프타임에는 교체할 수 있습니다.":"");
   return "";
  }
  function canSub(s){return !subReason(s);}
@@ -55,10 +58,10 @@
  function substitute(s,index,id){editable(s);if(!canSub(s))throw Error("교체 가능 횟수 또는 후보 명단을 확인하세요.");const L=root.FIFOSLineup,ss=L.slots(s.plan.formation),p=s.team.players.find(p=>p.id===id);if(!Number.isInteger(index)||!ss[index]||!s.plan.bench.includes(id)||!L.fit(p,ss[index].position))throw Error("해당 위치에 교체할 수 없습니다.");
   const ids=[...s.plan.ids],out=ids[index];if((s.fixture.report.incidents||[]).some(e=>e.type==='red'&&e.playerId===out&&(e.minute<s.minute||e.minute===s.minute&&(e.at??0)<=(s.spatialProgress??1))))throw Error('퇴장 선수는 교체할 수 없습니다.');const outPlayer=s.team.players.find(p=>p.id===out);ids[index]=id;const plan=L.validate(s.team,{...s.plan,ids,bench:s.plan.bench.filter(x=>x!==id)});
   recalculate(s,plan,s.tactic,s.detail,{minute:s.minute,type:"sub",out,in:id,outName:outPlayer.nameKo||outPlayer.name,inName:p.nameKo||p.name,position:ss[index].position});
-  s.subCount++;if(windowKey(s)!==45&&!s.windows.includes(windowKey(s)))s.windows.push(windowKey(s));s.selectedOut=null;s.selectedIn=null;return s;
+  s.subCount++;if(subWindowCost(s))s.windows.push(windowKey(s));s.selectedOut=null;s.selectedIn=null;return s;
  }
  function setTactics(s,tactic,detail){editable(s);if(!Object.hasOwn(root.FIFOSMatch.TACTICS,tactic))throw Error("팀 전술 오류");const d=root.FIFOSTactics.normalize(detail);if(s.tactic===tactic&&JSON.stringify(s.detail)===JSON.stringify(d))return s;recalculate(s,s.plan,tactic,d,{minute:s.minute,type:"tactics",tactic,detail:d});return s;}
  function tick(session){if(session.paused||session.finished)return session;session.minute=Math.min(DURATION,session.minute+1);if(session.minute===45&&!session.halftime){session.halftime=true;if(!session.frames?.length)session.paused=true;}if(!session.frames?.length&&(session.fixture.report.incidents||[]).some(e=>e.minute===session.minute&&e.side===(session.ownHome?"home":"away")&&(e.type==="injury"||e.type==="red")))session.paused=true;if(session.minute===DURATION){session.finished=true;session.paused=true;}return session;}
  function finish(session){session.minute=DURATION;session.finished=true;session.paused=true;return session;}
- root.FIFOSLive={SPEEDS,DURATION,MAX_SUBS,MAX_WINDOWS,snapshot,create,tick,finish,fitnessAt,forStorage,subReason,canSub,substitute,setTactics};
+ root.FIFOSLive={SPEEDS,DURATION,MAX_SUBS,MAX_WINDOWS,snapshot,create,tick,finish,fitnessAt,forStorage,subWindowCost,subReason,canSub,substitute,setTactics};
 })(globalThis);

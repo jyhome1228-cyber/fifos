@@ -49,3 +49,19 @@
  #game-app .live-command-instructions .live-tactic-options button{min-height:38px;font-size:12px}
  #game-app .prep-bottom .tactic-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+#game-app .live-order,#game-app .live-key-event{background:#edf3f9;color:#163653;line-height:1.45;padding:8px 10px;min-width:0;font-size:12px}
+#game-app .live-order{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#game-app .live-order .live-command-feedback{color:#173957;flex:1 1 125px;word-break:keep-all}
+#game-app .live-order button{border:1px solid #a1b7cb;background:white;color:#163653;font-size:12px;font-weight:700;min-height:44px;padding:6px 9px;cursor:pointer;border-radius:0}
+#game-app .live-order button:hover{border-color:#193c61}
+#game-app .live-key-event{display:grid;gap:2px;overflow-wrap:anywhere;border-left:3px solid #24496b;margin-bottom:6px}
+#game-app .broadcast-player-info .sub-booked{display:block;color:#805216;font-weight:700}
+#game-app .broadcast-sub-summary{flex-wrap:wrap;gap:4px 10px}
+#game-app .broadcast-sub-summary span{white-space:normal}
+#game-app .broadcast-manager .sub-review .sub-pair+p{color:#fff;font-weight:700}
+@media(max-width:600px){
+ #game-app .broadcast-sub-summary{font-size:12px}
+ #game-app .live-command-instructions .live-tactic-options button{min-height:44px}
+ #game-app .broadcast-quick-tactic button{min-height:44px}
+}
