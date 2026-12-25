@@ -52,3 +52,15 @@ html[data-forza-reduce-motion="true"] .upgrade-reveal-glow{display:none}
 @media(max-width:460px){#game-app .upgrade-layout .upgrade-preview .upgrade-stat-grid{grid-template-columns:1fr}}
 #game-app .menu-upgrade .upgrade-layout .upgrade-preview .upgrade-card-compare>div:last-child:not(:first-child)>span:first-child,#game-app .menu-upgrade .upgrade-layout .upgrade-preview .ovr-shift strong{color:#cefa50}
 #game-app .menu-upgrade .upgrade-layout .upgrade-preview{scroll-margin-top:205px}
+
+#game-app .upgrade-preview .upgrade-personal{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;background:#eaf2f9;color:#183853;gap:4px 10px;padding:10px 12px;font-size:13px;line-height:1.55}
+#game-app #upgrade-dialog .tx-actions button{flex:1;min-height:44px;white-space:normal;word-break:keep-all;padding:8px 4px;font-size:13px}
+#game-app #upgrade-dialog.tx-done .upgrade-tx-level{background:#e7f1fc}
+#game-app #upgrade-dialog.tx-done .upgrade-tx-level strong{color:#16466c}
+#game-app #upgrade-dialog.tx-fail .upgrade-tx-level{background:#f1f3f6}
+@keyframes fe-stage-rise{0%{transform:translateY(9px);opacity:.3}100%{transform:translateY(0);opacity:1}}
+@keyframes fe-stage-hold{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #upgrade-dialog.tx-done .upgrade-tx-level strong{animation:fe-stage-rise .36s ease-out}
+ html:not([data-forza-reduce-motion=true]) #upgrade-dialog.tx-fail .upgrade-tx-level strong{animation:fe-stage-hold .34s ease-out}
+}

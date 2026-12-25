@@ -191,3 +191,28 @@
  #game-app .club-book .joint-leaders summary{grid-column:2;grid-row:1;font-size:13px}
  #game-app .club-book .joint-leaders div{grid-column:1/-1}
 }
+
+#game-app .league-cabinet{background:#fff;border:1px solid #d4e0ea;margin-bottom:12px;color:#16334e;font-size:14px;letter-spacing:-.03em;min-width:0}
+#game-app .league-cabinet>summary{cursor:pointer;background:#142f4b;color:white;padding:15px 16px;font-weight:750;line-height:1.6}
+#game-app .league-cabinet>summary b{font-size:13px;color:#c4e1fa;margin-left:12px}
+#game-app .league-cabinet progress{display:block;width:calc(100% - 32px);height:6px;margin:16px auto 10px;border:0;accent-color:#235988;background:#e2ecf5}
+#game-app .league-cabinet progress::-webkit-progress-bar{background:#e2ecf5}
+#game-app .league-cabinet progress::-webkit-progress-value{background:#235988}
+#game-app .league-cabinet>p{font-size:13px;line-height:1.6;color:#405870;margin:0;padding:0 16px;word-break:keep-all}
+#game-app .title-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px;align-items:start}
+#game-app .title-grid h3{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:0 0 5px;color:#173957}
+#game-app .title-grid h3 span{font-size:13px}
+#game-app .title-grid :is(.title-empty,summary){display:grid;align-items:center;grid-template-columns:54px 1fr auto;gap:9px;padding:9px;min-height:52px;border-top:1px solid #d7e3ee;font-size:13px;word-break:keep-all}
+#game-app .title-grid .title-empty b{color:#627181;font-weight:500}
+#game-app .title-grid summary{cursor:pointer;background:#e9f2fa;font-weight:700}
+#game-app .title-grid summary::-webkit-details-marker{display:none}
+#game-app .title-grid summary b:after{content:" ＋"}
+#game-app .title-grid details[open] summary b:after{content:" −"}
+#game-app .league-honour-mark{width:54px;height:32px;object-fit:contain}
+#game-app .title-won ol{margin:0;list-style:none;padding:0 10px}
+#game-app .title-won li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:#33516c;padding:12px 0;font-size:13px;border-top:1px solid #e7eff7}
+#game-app .title-won li strong{color:#152f49}
+#game-app .title-won li span:last-child{margin-left:auto}
+.ops-dialog .retain-titles{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;font-weight:700}
+@media(max-width:760px){#game-app .title-grid{grid-template-columns:minmax(0,1fr);padding:14px 10px}}
+@media(max-width:430px){#game-app .league-cabinet>summary b{display:block;margin-left:16px}#game-app .title-won li span:first-child{flex-basis:100%}}
