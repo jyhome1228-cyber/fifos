@@ -1,0 +1,92 @@
+// Player 03 has two orthographic UV islands. Build the material masks from
+// the pristine atlas once, before team colours make warm kits look like skin.
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ramp=(a,b,x)=>clamp((x-a)/(b-a));
+const swatches=[
+ [233,188,156],[202,148,111],[130,82,54],[170,113,78],
+ [97,61,43],[214,164,130],[154,100,69],[227,172,137]
+];
+const shades=[[32,23,22],[56,37,26],[36,30,28],[92,62,45],[29,25,25],[77,48,30],[40,31,27],[163,125,79]];
+const cleats=[[41,42,51],[58,66,79],[197,195,175],[34,40,55],[175,75,50],[49,48,52],[46,112,113],[153,158,80]];
+let mask;
+function seed(id){
+ let x=2166136261;
+ for(const c of String(id))x=Math.imul(x^c.charCodeAt(0),16777619);
+ x=Math.imul(x^(x>>>16),0x7feb352d);
+ return (x^(x>>>15))>>>0;
+}
+
+export function prepareLook(ctx){
+ const {width,height}=ctx.canvas;
+ if(mask?.width===width&&mask.height===height)return;
+ const image=ctx.getImageData(0,0,width,height).data;
+ const skin=[],hair=[],boot=[];
+ for(let j=0;j<height;j++){
+  const y=(j+.5)*1199/height;
+  if(y>211&&y<353||y>668&&y<714||y>865&&y<1075||y>1165)continue;
+  for(let i=0;i<width;i++){
+   const k=(j*width+i)*4,x=(i+.5)*1312/width,back=x>656,offset=x-(back?983:327),d=Math.abs(offset);
+   const r=image[k],g=image[k+1],b=image[k+2],l=r*.25+g*.6+b*.15;
+   const v=j/height;
+   if(v>.455&&v<.65&&Math.abs(r-b)<52&&Math.abs(g-r)<24&&.24*r+.46*g+.30*b>90||
+      v>.70&&v<.914&&b>r*1.09&&b>g*1.05&&b-r>7)continue;
+   const head=y<=211&&d<58&&y>11;
+   const arm=y>353&&y<668&&d>124&&Math.abs(d-155-(y-360)*.48)<49;
+   const knee=y>=714&&y<865&&d>27&&d<134;
+   if(head||arm||knee){
+    // The brow, eyes, lips and beard are part of the face, not the hair.
+    const fringe=back?144-Math.max(0,d-25)*.74:53+Math.max(0,d-26)*2.6;
+    if(head&&y<fringe+10&&d<54){
+     const m=ramp(117,67,r)*ramp(50,23,r-b)*ramp(fringe,fringe-4,y);
+     const shaved=ramp(fringe+10,fringe-1,y)*ramp(54,46,d)*ramp(9,15,y-d*d*.013);
+     if(m>.005||shaved>.005){
+      const top=clamp(1-Math.pow((offset+6)/61,2)-Math.pow((y-51)/118,2));
+      hair.push(k,m,l,top,ramp(26,50,d)*ramp(35,76,y),shaved);
+      if(m>.97)continue;
+     }
+    }
+    // Enforce a warm hue on the original image only. This rejects white
+    // shorts, navy sleeves/socks, key colour bleed and dark facial details.
+    const tint=ramp(knee?35:12,knee?61:43,r-b)*ramp(knee?19:4,knee?32:20,r-g)*(head&&d<27&&y>114&&y<140?1:ramp(0,11,g-b));
+    if(tint>.005)skin.push(k,tint,r,g,b,l);
+   }else if(y>=1075&&y<1165&&d>80&&d<169){
+    const m=ramp(17,6,b-r)*ramp(20,7,r-g)*ramp(14,35,l)*ramp(1165,1156,y);
+    if(m>.005)boot.push(k,m,l);
+   }
+  }
+ }
+ mask={width,height,skin:new Float32Array(skin),hair:new Float32Array(hair),boot:new Float32Array(boot)};
+}
+
+const rgb=c=>c?.length===3&&c.every(v=>Number.isFinite(v)&&v>=0&&v<=255);
+export function applyLook(ctx,look={}){
+ prepareLook(ctx);
+ const {width,height,skin,hair,boot}=mask;
+ const image=ctx.getImageData(0,0,width,height),pixels=image.data;
+ const h=seed(look.id),face=rgb(look.skin)?look.skin:swatches[h&7];
+ const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7],shoe=cleats[(h>>>16)&7];
+ const shaved=look.bald===true,fade=(h>>>25&3)*.13;
+ const red=face[0]/205,green=face[1]/152,blue=face[2]/117;
+ // Preserve local contrast and undertone. Specular highlights stay neutral
+ // even for dark complexions. The number and all kit pixels are untouched.
+ for(let i=0;i<skin.length;i+=6){
+  const k=skin[i],m=skin[i+1],shine=ramp(182,234,skin[i+5])*19;
+  pixels[k]+=(skin[i+2]*red+shine-pixels[k])*m;
+  pixels[k+1]+=(skin[i+3]*green+shine-pixels[k+1])*m;
+  pixels[k+2]+=(skin[i+4]*blue+shine-pixels[k+2])*m;
+ }
+ for(let i=0;i<hair.length;i+=6){
+  const k=hair[i],m=shaved?Math.max(hair[i+5],hair[i+1]):hair[i+1],l=hair[i+2],crown=hair[i+3],blend=shaved?1:fade*hair[i+4];
+  const gloss=ramp(39,86,l)*17,shade=clamp(.46+l*.015,.5,1.35);
+  const scalp=.67+.34*crown+.04*ramp(12,75,l);
+  for(let j=0;j<3;j++){
+   const value=(locks[j]*shade+gloss)*(1-blend)+face[j]*scalp*blend;
+   pixels[k+j]+=(value-pixels[k+j])*m;
+  }
+ }
+ for(let i=0;i<boot.length;i+=3){
+  const k=boot[i],m=boot[i+1],l=boot[i+2],shade=clamp(l/61,.32,1.32),gloss=Math.max(0,l-61)*.78;
+  for(let j=0;j<3;j++)pixels[k+j]+=(shoe[j]*shade+gloss-pixels[k+j])*m;
+ }
+ ctx.putImageData(image,0,0);
+}

@@ -1,7 +1,11 @@
 // FORZA ELEVEN career match renderer. Presentation only: never starts a worker,
 // calls a simulator, owns a match clock, or returns a match result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
-import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=1';
+import {getPalette} from './portrait-palette.mjs?v=1';
+import {prepareLook,applyLook} from './player-look.mjs?v=1';
+import {buildFor,sculpt} from './player-shape.mjs?v=1';
+import {resetThrow,throwPose} from './throw-in.mjs?v=1';
+import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=2';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
 import {matchCamera} from './match-camera.mjs?v=2';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=1';
@@ -58,13 +62,13 @@ export function goalRun(snap,celebration){
   p.worldX+=dx*amount;p.worldZ+=dz*amount;
   p.speed=travel>0&&travel<1?Math.min(speed,(1-travel)*speed*5):0;
   p.vx=dx/distance*p.speed/105;p.vy=dz/distance*p.speed/68;
-  p.cheer=primary?2:1;
+  p.cheer=primary?2:1;p.cheerVariant=primary?(e.minute+(p.number||0))%3:i;
  }
  return scorer;
 }
 
 export function strikeHeading(heading,release){
- const amount=smooth(-.60,-.06,release.age)*(1-smooth(.17,.55,release.age));
+ const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;
 }
 function gaitWeights(speed,out){
@@ -74,7 +78,7 @@ function gaitWeights(speed,out){
 export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload();
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
- let renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
+ let sourceMesh,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
  const tmp=new T.Object3D(),resources=new Set(),players=[],currentById=new Map();
  let lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
@@ -175,7 +179,7 @@ function applyConstants(avatar,constants){
  // front/back UV islands, with a navy shirt at about 49/255 luminance.
  function kitTexture(source,hex,shortHex){
   const im=source.image,c=document.createElement('canvas');c.width=512;c.height=Math.round(im.height*512/im.width);
-  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);prepareLook(ctx);
   const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
   const rgb=code=>[1,3,5].map(i=>parseInt(code.slice(i,i+2),16));
   const kit=rgb(hex),shorts=rgb(shortHex);
@@ -193,9 +197,22 @@ function applyConstants(avatar,constants){
  function shirt(slot,n){
   if(slot.number===n)return;slot.number=n;
   const {c,ink}=slot.kit,ctx=slot.jersey.getContext('2d');
-  ctx.drawImage(c,0,0);ctx.fillStyle=ink;ctx.font='900 55px Arial, sans-serif';
+  ctx.drawImage(c,0,0);applyLook(ctx,slot.look);ctx.fillStyle=ink;ctx.font='900 55px Arial, sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),384,133,74);
   slot.skin.material.map.needsUpdate=true;
+ }
+ function fitPlayer(slot,p){
+  if(slot.look?.id===p.id)return;
+  const profile=p.profile||p;
+  slot.shape=buildFor(profile);
+  const update=(look,redraw=true)=>{
+   if(disposed||slot.look?.id!==look.id)return;
+   slot.look=look;slot.number=null;
+   sculpt(sourceMesh.geometry.attributes.position,slot.positions,slot.shape,look);
+   if(redraw&&lastInput?.options.paused){force=true;draw(lastInput.model,{...lastInput.options,forceFrame:true});}
+  };
+  slot.look=getPalette(profile,update);
+  update(slot.look,false);
  }
  function refreshSize(){
   if(disposed||!renderer)return;
@@ -241,7 +258,7 @@ function applyConstants(avatar,constants){
   });observer.observe(host);
   renderer.domElement.addEventListener('pointermove',hover);renderer.domElement.addEventListener('pointerleave',hover);
   renderer.domElement.addEventListener('click',click);renderer.domElement.addEventListener('webglcontextlost',lost);
-  let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
+  gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   const clips=buildClips(gaitData,GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
   const cleaned=collect(cleanAtlas(sourceMesh.material.map));
@@ -267,7 +284,13 @@ function applyConstants(avatar,constants){
     const joint=glove.parent.parent.parent;
     return {joint,base:joint.quaternion.clone()};
    });
-   players.push({root,avatar,gloves,arms,chest:gloves.length?avatar.getObjectByName("chest"):null,skin,kit,jersey,number:null,mixer,gaits,skills,id:null,phase:(i*.371)%1,heading:0,x:0,z:0,nextPose:0,weights:new Float32Array(4),action:null});
+   const positions=sourceMesh.geometry.attributes.position.clone(),shapes={};
+   for(const name of ['high','medium','low']){
+    const source=lods[name],g=collect(new T.BufferGeometry());
+    for(const [key,attr] of Object.entries(source.attributes))g.setAttribute(key,key==='position'?positions:attr);
+    g.setIndex(source.index);shapes[name]=g;
+   }
+   players.push({positions,shapes,root,avatar,gloves,arms,chest:gloves.length?avatar.getObjectByName("chest"):null,skin,kit,jersey,number:null,mixer,gaits,skills,id:null,phase:(i*.371)%1,heading:0,x:0,z:0,nextPose:0,weights:new Float32Array(4),action:null});
   }
   // Hidden players still have the engine's coordinates. Only visible skeletons
   // need animation matrices and a draw call.
@@ -290,7 +313,7 @@ function applyConstants(avatar,constants){
     const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
     updateCamera({ball:{worldX:x,worldY:.6,worldZ:z}},'follow',dt,cut,zoom,true);
    }else updateCamera(snap,mode,dt,cut,zoom);
-   const scale=mode==='wide'?1.44:mode==='broadcast'?1.20:1.10;
+   const cameraScale=mode==='wide'?1.44:mode==='broadcast'?1.20:1.10;
    const b=snap.ball,radius=mode==='wide'?.245:mode==='broadcast'?.174:.145;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
    let onGlove=false;
@@ -299,15 +322,18 @@ function applyConstants(avatar,constants){
    let active=0,visible=0;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById.get(i);
-    resetCelebration(slot);
+    resetThrow(slot);resetCelebration(slot);
     if(!p){slot.root.visible=false;slot.id=null;continue;}
     active++;
+    fitPlayer(slot,p);
+    const scale=cameraScale*slot.shape.scale;
     const dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
     const fresh=slot.id!==p.id||cut||dist>Math.max(4,physicsDt*11);
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
     const release=!scorer&&model.release?.playerId===p.id?model.release:null;
+    const throwing=release?.restart==="throw";
     const keeper=!scorer&&p.position==='GK'&&save?.event.keeperId===p.id?savePose(save,p,scale):null;
-    const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?0:p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
+    const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):0):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
     if(fresh||keeper)slot.heading=face;
     else if(!sameClock)slot.heading+=clamp(angleDelta(slot.heading,face),-physicsDt*7,physicsDt*7);
     if(release&&!keeper)slot.heading=strikeHeading(slot.heading,release);
@@ -323,7 +349,7 @@ function applyConstants(avatar,constants){
     if(!keeper&&!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
     if(release&&!keeper&&!release.header&&release.age>=-.35&&release.age<.53)
      slot.action={kind:0,start:clock-(release.age+.37)/5};
-    if(scorer||release?.header)slot.action=null;
+    if(scorer||throwing||release?.header)slot.action=null;
     slot.wasCarrier=carrier;
     ray.set(p.worldX,1,p.worldZ).project(camera);
     slot.root.visible=Math.abs(ray.x)<1.08&&Math.abs(ray.y)<1.18&&Math.abs(ray.z)<1;
@@ -334,10 +360,10 @@ function applyConstants(avatar,constants){
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.013+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     slot.root.rotation.y=slot.heading;
     const depth=slot.root.position.distanceTo(camera.position);
-    const detail=mode!=='wide'&&(highQuality||depth<30||carrier||keeper);
-    const geo=detail&&depth<53?lods.medium:lods.low;
+    const detail=mode!=='wide'&&(highQuality||depth<30||carrier||keeper||throwing||p.cheer);
+    const geo=detail&&(throwing||p.cheer)&&depth<35?slot.shapes.high:detail&&depth<53?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
-    if(force||forceFrame||fresh||scorer||keeper||slot.action||now>=slot.nextPose){
+    if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
      gaitWeights(p.speed,slot.weights);
      const a=keeper||slot.action,elapsed=keeper?keeper.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
      const blend=keeper?keeper.weight:a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
@@ -358,8 +384,9 @@ function applyConstants(avatar,constants){
      }
      slot.mixer.update(0);slot.nextPose=now+(mode==='wide'?48:carrier||detail?14:28);
     }
-    if(p.cheer)celebratePose(slot,cheer/1000,p.cheer===2);
-    if(carrier&&!keeper&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
+    if(p.cheer){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
+    if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
+    if(carrier&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
      const stride=slot.phase*Math.PI*2,amount=smooth(.6,3.8,p.speed);
@@ -397,12 +424,12 @@ function applyConstants(avatar,constants){
     const spin=travel/radius*(displayBall.y>radius+.02?.30:1);
     ball.rotateOnWorldAxis(rollAxis,Math.min(spin,1.12));
    }else if(cut)ball.rotation.set(0,0,0);
-   ball.scale.setScalar(radius/BALL_RADIUS);
+   const visibility=b.visibility??1;ball.visible=visibility>0;ball.scale.setScalar(visibility*radius/BALL_RADIUS);
    ball.position.copy(displayBall);
    const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
    ground.position.set(displayBall.x+air*.24,.023,displayBall.z+air*.18);
    ground.scale.setScalar((1+Math.min(.6,air*.25))*radius/BALL_RADIUS);
-   ground.material.opacity=clamp(.86-air*.19,.22,.86);
+   ground.material.opacity=visibility*clamp(.86-air*.19,.22,.86);
    const holder=snap.players.find(p=>p.id===b.carrierId);
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;

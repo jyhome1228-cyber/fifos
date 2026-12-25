@@ -73,6 +73,33 @@ for(const packet of s.frames){
 }
 assert.ok(strikes.has('pass')&&strikes.has('shot'));
 console.log('Checked contact direction for',Array.from(strikes),'and goal line crossings:',goals.length);
+
+import {buildFor} from '../game/player-shape.mjs';
+assert.ok(buildFor({id:'a',heightCm:193,weightKg:88}).scale>buildFor({id:'b',heightCm:166,weightKg:60}).scale);
+assert.ok(buildFor({id:'a',heightCm:180,weightKg:86}).width>buildFor({id:'a',heightCm:180,weightKg:68}).width);
+let outs=0,ground=0,throws=0;
+for(const e of s.fixture.report.timeline){
+ if(e.type!=='miss'||e.blocked||![0,1].includes(e.end?.x))continue;
+ const m=P.spatialFrame(s,e.minute,e.at),next=P.spatialFrame(s,e.minute,e.at+.000001);
+ assert.ok(Math.hypot(m.ball.x-e.end.x,m.ball.y-e.end.y)<1e-6);
+ assert.ok(Math.abs(next.ball.x-m.ball.x)*105<.01);
+ outs++;
+}
+for(const packet of s.frames)for(let i=1;i<packet.length;i++){
+ const a=packet[i-1],b=packet[i],kind=a.restart?.kind;
+ if(kind!=='goalkick'&&kind!=='throw')continue;
+ assert.equal(a.ball.carrierId,null);
+ if(b.restart)continue;
+ assert.equal(b.release?.restart,kind);
+ assert.equal(b.ball.carrierId,null);
+ if(kind==='throw'){assert.ok(b.ball.height>=8);throws++;}
+ else{
+  assert.equal(b.release.x,a.restart.x);assert.equal(b.release.y,a.restart.y);
+  assert.equal(a.ball.height,0);ground++;
+ }
+}
+assert.ok(outs&&ground);
+console.log('Wide shots, goal kicks and throws checked:',outs,ground,throws);
 let flatDraws=[],threeDraws=[],status=[],camera='',destroyed=0,failCallback;
 const mount=P.mount;
 P.mount=()=>({drawModel(s,model){flatDraws.push(model)},destroy(){destroyed++}});

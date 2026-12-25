@@ -1,18 +1,19 @@
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 
-const rigs=new WeakMap();
-const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
-const target=new T.Quaternion(),angles=new T.Euler();
+const rigs=new WeakMap(), smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
+const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
+const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V();
+const shoulder=Q(), forearm=Q(), wrist=Q(), frame=new T.Matrix4();
 
-// Only override the upper body. The lower body keeps the existing gait and
-// identity, and restoration also covers a camera change or a skipped frame.
+// The running animation continues below the waist. Keep a per-frame snapshot
+// so changing camera or skipping the final frame never leaves a raised arm.
 function bind(slot){
- const bones=['upper_arm.R','forearm.R','hand.R','upper_arm.L','forearm.L','hand.L','head']
+ const bones=['upper_arm.R','forearm.R','hand.R','upper_arm.L','forearm.L','hand.L','head','chest','spine']
    .map(name=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name)));
- const saved=bones.map(()=>new T.Quaternion());
+ const saved=bones.map(Q);
  const rig={bones,saved,active:false,height:0,restore(){
    if(!rig.active)return;
-   for(let i=0;i<bones.length;i++)if(bones[i])bones[i].quaternion.copy(saved[i]);
+   bones.forEach((bone,i)=>{if(bone)bone.quaternion.copy(saved[i]);});
    slot.root.position.y=rig.height;
    rig.active=false;
  }};
@@ -22,37 +23,73 @@ function bind(slot){
 
 export function resetCelebration(slot){rigs.get(slot)?.restore();}
 
+function pointAlong(direction,q){
+ up.copy(direction).normalize();
+ normal.set(1,0,0).cross(up).normalize();
+ across.crossVectors(up,normal);
+ return q.setFromRotationMatrix(frame.makeBasis(across,up,normal));
+}
+
+// Target the palm in chest space and bend the elbow away from the ribs.
+// The palm centre is about six centimetres beyond the wrist on Player 03.
+function arm(bones,i,side,weight,x,y,z,twist){
+ const a=bones[i],b=bones[i+1],c=bones[i+2];
+ if(!a||!b||!c||weight===0)return;
+ const first=b.position.length(),second=c.position.length()+.06;
+ reach.set(side*x,y,z);
+ const distance=T.MathUtils.clamp(reach.length(),.14,first+second-.006);
+ reach.normalize();
+ const along=(first*first-second*second+distance*distance)/(2*distance);
+ outward.set(side*.62,-.49,-.38);
+ outward.addScaledVector(reach,-outward.dot(reach)).normalize();
+ elbow.copy(reach).multiplyScalar(along).addScaledVector(outward,Math.sqrt(Math.max(0,first*first-along*along)));
+ pointAlong(elbow,shoulder);
+ pointAlong(reach.multiplyScalar(distance).sub(elbow),forearm);
+ a.quaternion.slerp(shoulder,weight);
+ b.quaternion.slerp(shoulder.invert().multiply(forearm),weight);
+ c.quaternion.slerp(wrist.setFromAxisAngle(up.set(0,1,0),side*twist),weight);
+}
+
 export function celebratePose(slot,seconds,primary){
  const rig=rigs.get(slot)||bind(slot);
  rig.restore();
  if(!(seconds>0&&seconds<3))return rig.restore;
  const {bones,saved}=rig;
- rig.active=true;
- rig.height=slot.root.position.y;
- const stagger=primary?0:((slot.number||0)*7%11)*.03;
- const t=seconds-stagger;
- const weight=smooth(0,.36,t)*(1-smooth(2.52,3,seconds));
- const wave=Math.sin(6*t);
- const raise=primary?smooth(.72,1.1,t)*(1-smooth(1.75,2.38,t)):1;
- // The rig's arms point along local +Y. Turn the shoulder from its hanging
- // position into a spread, then lift it and bend the elbow for the cheer.
- function pose(i,x,y,z){
-   if(!bones[i])return;
-   const q=bones[i].quaternion;
-   saved[i].copy(q);
-   q.slerp(target.setFromEuler(angles.set(x,y,z,'ZXY')),weight);
+ const variant=Math.abs(slot.cheerVariant??(Number(slot.number)||0))%3;
+ const t=seconds-(primary?0:.20+.19*variant);
+ const w=smooth(0,.32,t)*(1-smooth(2.60,3,seconds));
+ if(!w)return rig.restore;
+ bones.forEach((bone,i)=>{if(bone)saved[i].copy(bone.quaternion);});
+ rig.active=true;rig.height=slot.root.position.y;
+ const wave=Math.sin(t*6.3),lift=smooth(.22,.82,t)*(1-smooth(2.03,2.59,seconds));
+ const pump=smooth(.82,1.10,t)*(1-smooth(1.15,1.47,t))+.8*smooth(1.58,1.82,t)*(1-smooth(1.90,2.22,t));
+ const turn=primary?(variant===2?-1:1):variant-1;
+ bones[8]?.rotateX(w*(.06-.17*lift+.11*pump));
+ bones[7]?.rotateY(w*(turn*.15*lift+.07*wave));
+ bones[6]?.rotateX(w*(-.14*lift+.09*pump));
+ bones[6]?.rotateY(w*(turn*.26+.14*wave));
+ for(let i=0;i<=3;i+=3){
+  const side=i===0?-1:1;
+  if(primary){
+   // A single fist pump, two arms raised on the jump, or a left-handed
+   // salute. Keep the trailing arm in the running cycle between gestures.
+   const lead=variant===1||side===turn;
+   const rise=lead?lift*(1-(variant===2?.25:.72)*pump):0;
+   const spread=variant===1?.19:variant===2?.05:.12;
+   if(lead)arm(bones,i,side,w,.10+rise*spread,-.19+.71*rise+side*.035*wave,.35-.18*rise+.055*pump,.65+.27*rise);
+   else arm(bones,i,side,.68*w,.08+.15*lift,-.28+.17*lift-.06*wave,.26+.10*wave,.75);
+  }else if(variant===1){
+   // Repeated claps forward of the chest, not crossed forearms.
+   const gap=.04+.105*(1+Math.cos(13*t));
+   arm(bones,i,side,w,gap-Math.abs(bones[i]?.position.x??.16),-.02+.05*wave,.415,1.52);
+  }else if(side===turn||variant===2){
+   const rise=lift*(.90+.08*Math.sin(t*8+side));
+   arm(bones,i,side,w,.09+.10*rise+.07*wave,-.22+.70*rise,.30-.085*rise,1.05);
+  }
  }
- for(let i=0;i<6;i+=3){
-   const s=i===0?-1:1;
-   const elevation=1.60+raise*(.69+.14*wave)+.06*s*Math.sin(4*t);
-   pose(i,Math.PI+.06,s*.43,s*elevation);
-   pose(i+1,-.14-.14*raise,0,-s*(.08+.53*raise));
-   pose(i+2,0,-s*.64,0);
- }
- pose(6,-.08-.13*raise,.1*wave,0);
  if(primary){
-   const u=T.MathUtils.clamp((t-.89)/.43,0,1);
-   slot.root.position.y+=.91*u*(1-u);
+  const u=T.MathUtils.clamp((t-.71-.06*variant)/.43,0,1);
+  slot.root.position.y+=(variant===1?.91:.64)*u*(1-u);
  }
  return rig.restore;
 }

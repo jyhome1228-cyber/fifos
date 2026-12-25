@@ -310,7 +310,7 @@
    ctx.fillStyle=c;ctx.strokeStyle=p.own?"#ffffff":"#d8e1e8";ctx.lineWidth=p.own?2.6:1.9;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=contrast(c);ctx.font="bold 12px Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(p.number),x,y+.5);
    if(p.active){ctx.font="bold 12px Arial,sans-serif";const label=String(p.name).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }
-  ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.globalAlpha=model.ball.visibility??1;ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();ctx.restore();
   const phase=model.phase||"경기 진행";ctx.font="bold 12px Arial,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";const labelW=Math.min(230,ctx.measureText(phase).width+20);ctx.fillStyle="#142439df";ctx.fillRect(G.left+7,H-25,labelW,19);ctx.fillStyle="#f4f7f8";ctx.fillText(phase,G.left+17,H-15.5,labelW-16);
  }
 
@@ -346,10 +346,17 @@
  // synchronized team easing, or event-specific animation delay in live play.
  // Kicks between two 0.2 s samples (including one-touch finishes) still
  // have an exact direction and timestamp. Look across packet boundaries.
+ const profilesByTeam=new WeakMap();
+ function playerProfile(s,p){
+  const t=team(s,p.side);if(!t?.players)return;
+  let byId=profilesByTeam.get(t);
+  if(!byId){byId=new Map(t.players.map(player=>[player.id,player]));profilesByTeam.set(t,byId);}
+  return byId.get(p.id);
+ }
  function releaseMotion(s,minute,at,i){
   const frames=s.frames[minute-1],stride=root.FIFOSSpatial.STRIDE||2;
   let nearest=null;
-  for(let k=i-3;k<=i+4;k++){
+  for(let k=i-4;k<=i+10;k++){
    let frame=frames[k],step=frame?.step;
    if(k<0&&minute!==46){
     const prev=s.frames[minute-2];
@@ -359,7 +366,10 @@
    }
    const release=frame?.release;if(!release)continue;
    const age=release.age+(at-step)*.10;
-   if(age<-.60||age>.56||nearest&&Math.abs(nearest.age)<=Math.abs(age))continue;
+   const throwing=release.restart==="throw";
+   if(age<(throwing?-1.6:-.60)||age>.56)continue;
+   if(nearest&&nearest.restart==="throw"&&nearest.age<=.12)continue;
+   if(nearest&&!throwing&&Math.abs(nearest.age)<=Math.abs(age))continue;
    nearest={...release,age};
   }
   return nearest;
@@ -367,20 +377,31 @@
  function spatialFrame(s,minute,progress=0,appearance=null){
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
   const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],b=samples[i+1]||a,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1),old=new Map(a.players.map(p=>[p.id,p]));
-  const players=b.players.map(p=>{const from=old.get(p.id)||p;return {...p,own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,t),y:lerp(from.y,p.y,t),active:false};});
+  const players=b.players.map(p=>{const from=old.get(p.id)||p;return {...p,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,t),y:lerp(from.y,p.y,t),active:false};});
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
+  ball.visibility=lerp(from.visibility??1,to.visibility??1,t);
   const release=releaseMotion(s,minute,at,i);
+  if(release&&(release.restart==="goalkick"||release.restart==="throw")&&release.age>=0&&release.age<.20){
+   const u=release.age/Math.max(.001,release.age+(toStep-at)*.1);
+   ball.x=lerp(release.x,to.x,u);ball.y=lerp(release.y,to.y,u);
+   ball.height=lerp(release.restart==="throw"?8.2:.48,to.height||0,u);
+  }
+  if(release?.age<0&&a.restart?.kind==="goalkick"&&!b.restart)Object.assign(ball,from);
   // At a scored shot the engine resets the ball to the centre spot in
   // the same step. Preserve its final segment through the goal plane.
-  const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6);
+  const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6);
   let phase=t<.5?a.phase:b.phase,trail=t<.5?a.trail:b.trail,restart=t<.5?a.restart:b.restart;
   if(crossing&&q<=crossing.at+1e-7){
    const end=crossing.end,progress=clamp((at-fromStep)/Math.max(.0001,crossing.at*steps-fromStep),0,1);
    const start=fromStep>=crossing.at*steps-1e-6?end:from;
    ball.x=lerp(start.x,end.x,progress);ball.y=lerp(start.y,end.y,progress);
    ball.height=lerp(start.height||0,end.height||0,progress);ball.side=crossing.side;
-   ball.carrierId=null;phase=q>=crossing.at-1e-7?"골":"슈팅";restart=null;
+   ball.carrierId=null;phase=q>=crossing.at-1e-7?(crossing.type==="goal"?"골":"골라인 아웃"):"슈팅";restart=null;
    trail={...crossing.origin,shot:true};
+  }else if(crossing?.type==="miss"&&q>crossing.at){
+   const u=clamp((at-crossing.at*steps)/Math.max(.0001,toStep-crossing.at*steps),0,1);
+   ball.x=lerp(crossing.end.x,to.x,u);ball.y=lerp(crossing.end.y,to.y,u);
+   ball.height=lerp(crossing.end.height||0,to.height||0,u);restart=b.restart;trail=null;phase=b.phase;
   }else if(crossing&&q>crossing.at&&b.restart?.kind==="kickoff"){
    Object.assign(ball,to);restart=b.restart;trail=null;phase=b.phase;
   }
