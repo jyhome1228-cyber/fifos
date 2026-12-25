@@ -25,6 +25,7 @@ jobs:
           node-version: '22'
       - name: Check camera coverage, keeper poses and shared match state
         run: |
+          node game/tests/goal-flow.test.cjs
           node tests/camera-coverage.test.mjs
           node tests/career-3d.test.mjs
       - name: Install browser test tools

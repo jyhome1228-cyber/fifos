@@ -443,8 +443,8 @@
    function show(q){current=sample(scene,q);draw(ctx,current,stadium);}
    if(reduce()||!root.requestAnimationFrame){show(scene.event.type==="goal"?.90:.84);onProgress(1,true);return 0;}
    function tick(ts){if(stopped)return;const t=clamp((ts-start)/duration,0,1),outcome=scene.outcomeAt;
-    // Slow the approach to the shot and hold on the outcome instead of replaying kickoff.
-    const q=t<.55?lerp(0,outcome-.12,t/.55):t<.82?lerp(outcome-.12,outcome,(t-.55)/.27):lerp(outcome,end,(t-.82)/.18);
+    // Keep the shot approach at a single playback rate. Ease only after the outcome.
+    const q=t<.80?lerp(0,outcome,t/.80):lerp(outcome,end,(t-.80)/.20);
     show(q);onProgress(t,t>=1);if(t>=1){raf=null;return;}raf=request(tick);}
    tick(start);return duration;
   }

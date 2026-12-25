@@ -1808,7 +1808,7 @@ function syncSpatialPopup(s){
  const age=Math.max(0,popupClock(s)-item.startedAt),span=popupSpan(item.priority,s.speed);
  if(age>=span){clearSpatialPopup(s);return;}
  const node=el.querySelector("#broadcast-pitch-alert");
- if(node){node.dataset.duration="match";node.style.setProperty("--event-progress",String(s.goalScene?1-s.goalScene.elapsedMs/GOAL_HOLD_MS:1-age/span));}
+ if(node){node.dataset.duration="match";node.style.setProperty("--event-progress",String(s.goalScene?1-s.goalScene.elapsedMs/s.goalScene.durationMs:1-age/span));}
 }
 function spatialPopup(s,e){
  if(!e||!["goal","red","yellow","var","penalty","injury","save","freekick","corner","foul"].includes(e.type))return;
@@ -1877,19 +1877,17 @@ function beginHalftime(s){
 }
 // Only a visible 3D pitch uses presentation time. The simulation, result
 // and the off-screen wall clock always stay on the original match timeline.
-const GOAL_HOLD_MS=3000,GOAL_APPROACH=.14,GOAL_APPROACH_MS=480;
+const GOAL_HOLD_MS=1650;
+function goalHoldMs(speed){return Math.round(GOAL_HOLD_MS/Math.sqrt(Math.max(1,speed)));}
 function clearGoalScene(s){
  if(!s.goalScene)return;
  s.goalScene=null;
  const node=el.querySelector("#broadcast-goal-flash");if(node)node.innerHTML="";
 }
-function goalDistance(s,events,span,remaining){
+function goalDistance(s,events,span){
+ // Stop at the exact goal crossing, not in a slow-motion approach zone.
  const e=events.find((event,index)=>index>=s.spatialRevealed&&event.type==="goal");
- if(e)return Math.max(0,((e.at??.82)-s.spatialProgress)*span);
- // A shot can start in the preceding minute, but never in another half.
- if(s.minute===45||s.minute===90)return Infinity;
- const next=s.fixture.report.timeline.find(event=>event.minute===s.minute+1&&event.type==="goal");
- return next?remaining+(next.at??.82)*minuteSpan(s,next.minute):Infinity;
+ return e?Math.max(0,((e.at??.82)-s.spatialProgress)*span):Infinity;
 }
 function spatialLoop(s){
  if(s.paused||s.finished||!window.requestAnimationFrame)return;
@@ -1901,24 +1899,22 @@ function spatialLoop(s){
   // Keep the budget in wall milliseconds across minute and rate boundaries.
   do{
    if(s.goalScene){
-    const left=cinematic?Math.max(0,GOAL_HOLD_MS-s.goalScene.elapsedMs):0;
+    const left=cinematic?Math.max(0,s.goalScene.durationMs-s.goalScene.elapsedMs):0;
     if(budget<left){s.goalScene.elapsedMs+=budget;break;}
     budget-=left;clearGoalScene(s);clearSpatialPopup(s);refresh=true;
    }else{
     if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);refresh=true;}
     const span=minuteSpan(s),beforeAdded=addedClockMinute(s),remaining=(1-(s.spatialProgress||0))*span;
     const events=s.fixture.report.timeline.filter(e=>e.minute===s.minute);
-    const distance=cinematic?goalDistance(s,events,span,remaining):Infinity;
-    const approach=distance<=GOAL_APPROACH+1e-8;
-    const rate=SPATIAL_MINUTE_MS/s.speed,unit=approach?Math.max(rate,GOAL_APPROACH_MS/GOAL_APPROACH):rate;
-    const limit=approach?distance:distance-GOAL_APPROACH;
-    const advance=Math.min(remaining,limit,budget/unit);
-    s.spatialProgress=Math.min(1,(s.spatialProgress||0)+advance/span);budget=Math.max(0,budget-advance*unit);
+    const distance=cinematic?goalDistance(s,events,span):Infinity;
+    const rate=SPATIAL_MINUTE_MS/s.speed;
+    const advance=Math.min(remaining,distance,budget/rate);
+    s.spatialProgress=Math.min(1,(s.spatialProgress||0)+advance/span);budget=Math.max(0,budget-advance*rate);
     if(beforeAdded!==addedClockMinute(s))refresh=true;
     if(spatialRevealOfficials(s))refresh=true;
     while(s.spatialRevealed<events.length&&(events[s.spatialRevealed].at??.82)<=s.spatialProgress+1e-6){
      const e=events[s.spatialRevealed++];refresh=true;
-     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0};}
+     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0,durationMs:goalHoldMs(s.speed)};}
      spatialPopup(s,e);
      if(s.goalScene)break;
     }

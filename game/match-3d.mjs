@@ -3,7 +3,7 @@
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette} from './portrait-palette.mjs?v=1';
 import {prepareLook,applyLook} from './player-look.mjs?v=1';
-import {buildFor,sculpt} from './player-shape.mjs?v=1';
+import {buildFor,sculpt} from './player-shape.mjs?v=2';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=2';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
@@ -39,10 +39,14 @@ export function goalRun(snap,celebration){
  const scorer=snap.players.find(p=>p.id===e.playerId);
  if(!scorer||!e.end)return null;
  const side=e.end.x<.5?-1:1,b=snap.ball;
- const drift=clamp(t/.19,0,1),settle=smooth(.18,.65,t);
- b.worldX=side*(52.5+1.38*(1-(1-drift)**2)-.40*settle);
+ // Begin at the actual crossing position; the net absorbs the shot after
+ // the ball has crossed the line, never slowing the approach beforehand.
+ const drift=clamp(t/.23,0,1),settle=smooth(.23,.71,t);
+ const startX=(e.end.x-.5)*105,startY=Math.max(BALL_RADIUS,(e.end.height||0)/4);
+ const netDepth=.98*(1-(1-drift)**3)-.17*settle;
+ b.worldX=startX+side*netDepth;
  b.worldZ=(e.end.y-.5)*68;
- b.worldY=Math.max(.11,(e.end.height||0)/4*(1-settle)+.14*Math.sin(Math.PI*settle));
+ b.worldY=Math.max(BALL_RADIUS,startY*(1-settle)+BALL_RADIUS*settle+.07*Math.sin(Math.PI*settle));
  b.carrierId=null;
  const sx=scorer.worldX,sz=scorer.worldZ;
  const tz=clamp(sz+8,-28,29),tx=clamp(sx-side*2.8,-48,48);
@@ -60,7 +64,8 @@ export function goalRun(snap,celebration){
   const travel=clamp((t-(primary?0:.19+.1*i))*speed/distance,0,1);
   const amount=travel>.75?1-(1-travel)**2*4:travel;
   p.worldX+=dx*amount;p.worldZ+=dz*amount;
-  p.speed=travel>0&&travel<1?Math.min(speed,(1-travel)*speed*5):0;
+  const running=travel>0&&travel<1?Math.min(speed,(1-travel)*speed*5):0;
+  const blend=smooth(0,.17,t);p.speed=p.speed*(1-blend)+running*blend;
   p.vx=dx/distance*p.speed/105;p.vy=dz/distance*p.speed/68;
   p.cheer=primary?2:1;p.cheerVariant=primary?(e.minute+(p.number||0))%3:i;
  }
@@ -311,13 +316,15 @@ function applyConstants(avatar,constants){
    const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastMinute===45||lastCheer>0&&!scorer;
    lastMinute=model.minute;lastCheer=cheer;
    lastWall=now;lastSampleTime=clock;lastClock=clock;lastOwnHome=ownHome;lastModel=snap;
-   if(scorer&&cheer>310&&mode!=='wide'){
-    const focus=smooth(.20,.95,cheer/1000);
+   if(scorer&&mode!=='wide'){
+    // Keep the chosen broadcast camera. A gentle post-goal pan follows the
+    // scorer without a sudden zoom/camera cut at the instant of scoring.
+    const focus=smooth(.20,.95,cheer/1000)*.68;
     const x=snap.ball.worldX+(scorer.worldX-snap.ball.worldX)*focus;
     const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
-    updateCamera({ball:{worldX:x,worldY:.6,worldZ:z}},'follow',dt,cut,zoom,true);
+    updateCamera({ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom);
    }else updateCamera(snap,mode,dt,cut,zoom);
-   const cameraScale=mode==='wide'?1.44:mode==='broadcast'?1.20:1.10;
+   const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
    const b=snap.ball,radius=mode==='wide'?.245:mode==='broadcast'?.174:.145;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
    let onGlove=false;
@@ -364,8 +371,10 @@ function applyConstants(avatar,constants){
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.013+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     slot.root.rotation.y=slot.heading;
     const depth=slot.root.position.distanceTo(camera.position);
-    const detail=mode!=='wide'&&(highQuality||depth<30||carrier||keeper||throwing||p.cheer);
-    const geo=detail&&(throwing||p.cheer)&&depth<35?slot.shapes.high:detail&&depth<53?slot.shapes.medium:slot.shapes.low;
+    const detail=mode!=='wide'&&(highQuality||depth<49||carrier||keeper||throwing||p.cheer);
+    // 3,000-triangle silhouettes for readable players; use the full mesh for
+    // close action instead of visibly angular 950-triangle faces and limbs.
+    const geo=mode!=='wide'&&depth<35&&(highQuality||carrier||keeper||throwing||p.cheer)?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
      gaitWeights(p.speed,slot.weights);
@@ -386,7 +395,7 @@ function applyConstants(avatar,constants){
       for(const arm of slot.arms)arm.joint.quaternion.copy(arm.base);
       slot.gathered=false;
      }
-     slot.mixer.update(0);slot.nextPose=now+(mode==='wide'?48:carrier||detail?14:28);
+     slot.mixer.update(0);slot.nextPose=now+(mode==='wide'?42:carrier||detail?14:25);
     }
     if(p.cheer){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
