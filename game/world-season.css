@@ -22,3 +22,59 @@
 
 /* Playable continental fixtures and promotion playoffs */
 .europe-live{min-width:0}.europe-live .competition-head{gap:12px;flex-wrap:wrap}.europe-group{margin:18px 0;border-top:1px solid #dce2e7;padding-top:12px}.europe-group summary{cursor:pointer;font-weight:700;padding:10px 0}.extra-fixture{display:grid;grid-template-columns:minmax(60px,.65fr) minmax(0,1.5fr) minmax(50px,.65fr) minmax(0,1.5fr);gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid #e0e5e9;font-size:12px}.extra-fixture .comp-club{min-width:0;overflow-wrap:anywhere}.extra-fixture strong{text-align:center;white-space:normal}.extra-fixture.my-club,.europe-live tr.my-club{background:#e5eff5;box-shadow:inset 3px 0 #28769c}.competition-next{border-left:3px solid #28769c;padding:14px;background:#edf4f8;margin-bottom:14px}.competition-next .button{margin-top:12px}.europe-winner{display:flex;gap:14px;align-items:center;background:#10283d;color:white;padding:20px;margin-top:10px}.europe-winner small{color:#edcb80;font-weight:900;font-style:italic}.europe-grid:has(.europe-live){align-items:start}@media(max-width:750px){.europe-grid:has(.europe-live){grid-template-columns:1fr}.extra-fixture{grid-template-columns:1fr 1fr 50px 1fr;gap:4px}}
+
+/* Season archive: paired divisions and explicit qualification groups. */
+.world-move-pairs,.world-eu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;text-align:left}
+.world-move-pair,.world-eu-competition{min-width:0;border:1px solid #dce3e8;background:#fff}
+.world-move-pair>header,.world-eu-competition>header{padding:14px 16px;background:#f4f7f9;border-bottom:1px solid #dce3e8;text-align:left}
+.world-summary-country{display:flex;align-items:center;gap:7px;color:#4e6170;font-size:12px;font-weight:700;margin-bottom:8px}
+.world-summary-country .setup-country-flag,.world-eu-nation .setup-country-flag{width:21px;height:14px;flex:none}
+.world-move-pair h3{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:14px;margin:0;color:#152739;line-height:1.45}
+.world-summary-league{width:25px;height:23px;object-fit:contain;flex:none}
+.world-pair-swap{color:#526777;margin:0 4px}
+.world-move-directions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.world-move-direction{min-width:0;padding:13px 14px 9px}
+.world-move-direction+.world-move-direction{border-left:1px solid #dce3e8}
+.world-move-direction-head{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.world-move-direction-head strong{font-size:14px;color:#16724a}
+.world-move-direction-head strong span{font-size:17px}
+.world-move-direction.down .world-move-direction-head strong{color:#a13745}
+.world-move-direction-head>span,.world-summary-rank{color:#536879;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.world-move-direction>p{font-size:11px;color:#526777;margin:5px 0 10px;line-height:1.45;text-align:left;word-break:keep-all}
+.world-summary-club{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:9px 0;border-top:1px solid #e5eaee}
+.world-summary-club .cb-link{flex:1;min-width:0;text-align:left;justify-content:flex-start;max-width:100%;font-size:13px}
+.world-summary-club .comp-club{display:flex;align-items:center;gap:7px;white-space:normal;text-align:left;min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.world-summary-club .comp-club>span{min-width:0}
+.world-summary-club .tiny-crest{width:23px;height:23px;flex:none;object-fit:contain}
+.world-summary-club.is-own{background:#eaf2f8;box-shadow:inset 3px 0 #286d9b;padding-left:8px;padding-right:7px;font-weight:700}
+.world-eu-competition>header{display:flex;align-items:center;gap:10px}
+.world-eu-competition>header h3{font-size:15px;margin:0;flex:1;min-width:0;color:#152739;text-align:left}
+.world-eu-competition>header>span{font-size:12px;color:#526777;white-space:nowrap}
+.world-eu-mark{width:38px;height:38px;object-fit:contain;flex:none}
+.world-eu-nations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+.world-eu-nation{min-width:0;border:1px solid #e0e6ea;padding:0 10px 5px}
+.world-eu-nation h4{display:flex;align-items:center;gap:7px;font-size:13px;color:#152739;margin:0;padding:11px 0;text-align:left}
+.world-eu-nation h4>span:last-child:not(.setup-country-flag){margin-left:auto;color:#526777;font-weight:500;font-size:11px;white-space:nowrap}
+.world-summary-empty{color:#526777;font-size:13px}
+/* Completed regular season: same left inset as the next-match header. */
+#game-app .career-hub .hub-match:has(.hub-season-complete){justify-content:flex-start}
+#game-app .career-hub .hub-season-complete{display:flex;flex:1;flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start;min-height:0;padding:0;margin:0;text-align:left}
+#game-app .career-hub .hub-season-finish-hero{position:relative;isolation:isolate;min-height:190px;flex:1;display:flex;align-items:center;overflow:hidden;background:#132c43;color:#fff}
+#game-app .career-hub .hub-season-stadium{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#game-app .career-hub .hub-season-finish-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,32,51,.94),rgba(12,32,51,.74) 55%,rgba(12,32,51,.46))}
+#game-app .career-hub .hub-season-finish-copy{display:flex;gap:16px;align-items:center;padding:25px 18px;text-align:left;min-width:0}
+#game-app .career-hub .hub-season-finish-crest{width:74px;height:74px;object-fit:contain;flex:none}
+#game-app .career-hub .hub-season-finish-copy span{color:#d7e5f1;font-size:13px}
+#game-app .career-hub .hub-season-finish-copy h3{color:#fff;font-size:clamp(22px,2.1vw,32px);margin:6px 0;line-height:1.2}
+#game-app .career-hub .hub-season-finish-copy p{font-size:13px;color:#e6eef5;margin:0;word-break:keep-all}
+#game-app .career-hub .hub-season-finish-body{padding:18px;display:grid;gap:16px;justify-items:start}
+#game-app .career-hub .hub-season-finish-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;margin:0;background:#f4f7f9;border:1px solid #dce3e8;text-align:left}
+#game-app .career-hub .hub-season-finish-stats>div{padding:14px 16px;min-width:0}
+#game-app .career-hub .hub-season-finish-stats>div+div{border-left:1px solid #dce3e8}
+#game-app .career-hub .hub-season-finish-stats dt{font-size:12px;color:#455d70;margin:0 0 6px}
+#game-app .career-hub .hub-season-finish-stats dd{font-size:22px;font-weight:800;color:#142d45;margin:0;line-height:1.3}
+#game-app .career-hub .hub-season-finish-stats dd small{font-size:12px;font-weight:500;color:#526777;white-space:nowrap}
+#game-app .career-hub .hub-season-finish-body .button{margin:0;justify-self:start}
+@media(max-width:1500px){.world-eu-nations{grid-template-columns:1fr}}
+@media(max-width:1000px){.world-move-pairs,.world-eu-grid{grid-template-columns:1fr}.world-eu-nations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.world-move-directions,.world-eu-nations{grid-template-columns:1fr}.world-move-direction+.world-move-direction{border-left:0;border-top:1px solid #dce3e8}#game-app .career-hub .hub-season-finish-copy{padding:18px 13px;gap:10px}#game-app .career-hub .hub-season-finish-crest{width:48px;height:48px}#game-app .career-hub .hub-season-finish-body{padding:13px}#game-app .career-hub .hub-season-finish-stats>div{padding:10px 8px}#game-app .career-hub .hub-season-finish-stats dd{font-size:17px}#game-app .career-hub .hub-season-finish-stats dd small{display:block}}
