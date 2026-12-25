@@ -1,0 +1,78 @@
+#game-app#game-app [data-ct-hide],#game-app .ct-empty[hidden],#game-app .ct-more[hidden],
+#game-app :is(.ct-picker,.ct-small,.ct-officials){display:none!important}
+#game-app .ct-shortcuts,#game-app .ct-tabs{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  gap:1px;border:1px solid #cedae6;background:#cedae6;
+}
+#game-app .ct-shortcuts{grid-column:1/-1;order:1}
+#game-app :is(.ct-tabs,.ct-shortcuts) button,#game-app :is(.ct-officials,.ct-more,.ct-picker,.ct-search input){
+  border:0;border-radius:0;background:white;min-height:44px;font:700 14px/1.35 Pretendard,sans-serif;
+  letter-spacing:-.03em;min-width:0;padding:6px 5px;color:#193852;
+}
+#game-app :is(.ct-tabs,.ct-shortcuts) button:hover,#game-app .ct-more:hover{background:#eef4fa}
+#game-app .ct-tabs button[aria-pressed=true]{background:#142e4b;color:white}
+#game-app .ct-tabs button:disabled{background:#f3f6f9;color:#657787;cursor:default}
+#game-app .ct-search{display:flex;gap:12px;align-items:center;margin:12px 0;color:#39536f;font-size:13px}
+#game-app .ct-search input{width:100%;flex:1;padding-inline:12px;font-weight:500;border:1px solid #bdcddd}
+#game-app .ct-empty{background:#f0f5fa;color:#38516c;text-align:center;font-size:14px;padding:18px;word-break:keep-all}
+#game-app .ct-more{margin-top:12px;width:100%;border:1px solid #bdcddd}
+#game-app .menu-cards .pack-workspace>.pack-head{display:none!important}
+#game-app .menu-upgrade .upgrade-preview .upgrade-chance-track i{background:#2c6fa7}
+@media(max-width:760px){
+  #game-app#game-app [data-small-hide]{display:none!important}
+  #game-app .ct-shortcuts{order:0}
+  #game-app .ct-tabs.ct-small{display:grid!important}
+  #game-app :is(.ct-tabs,.ct-shortcuts) button{font-size:13px}
+  #game-app .ct-picker,#game-app .ct-officials{
+    display:block!important;width:100%;font-size:14px;padding:8px 10px;border:1px solid #cbd8e5;
+  }
+  #game-app .ct-officials{display:flex!important;justify-content:space-between;align-items:center;border:0;border-top:1px solid #dee6ee;font-size:13px}
+  #game-app .ct-officials:after{content:"+";font-size:18px}
+  #game-app .ct-officials[aria-expanded=true]:after{content:"−"}
+  #game-app .career-hub .hub-match{min-height:0}
+  #game-app .career-shell .career-hub .hub-greeting{padding:10px;gap:6px}
+  #game-app .career-shell .career-hub .hub-greeting h1{font-size:19px}
+  #game-app .career-hub .hub-greeting .hub-my-rank{padding:7px 10px}
+  #game-app .career-hub .hub-match-details{padding:8px 10px;gap:6px}
+  #game-app .career-hub .hub-match-layout{min-height:0}
+  #game-app .menu-cards .pack-collection{padding:12px}
+  #game-app .menu-cards .pack-collection header{gap:8px}
+  #game-app .menu-cards .pack-collection .pack-sale-summary{margin:6px 0;padding:6px 0;gap:4px}
+  #game-app .menu-cards .pack-collection .pack-progress{margin:6px 0 10px}
+  #game-app .ct-search input,#game-app .ct-picker{font-size:16px}
+  #game-app .menu-upgrade .upgrade-layout .upgrade-roster{padding:10px}
+  #game-app .menu-upgrade .upgrade-roster:has(.ct-picker)>.competition-head{display:none}
+  #game-app .menu-upgrade .upgrade-roster .upgrade-filters{margin:0 0 8px}
+  #game-app .menu-upgrade .upgrade-filters button{min-height:42px}
+  #game-app .menu-upgrade .upgrade-preview{display:flex;flex-direction:column;gap:10px}
+  #game-app .menu-upgrade .upgrade-preview>.competition-head{margin:0;padding:0;gap:6px;width:100%}
+  #game-app .menu-upgrade .upgrade-preview .frame-upgrade-info{display:flex;flex-direction:column;width:100%;gap:8px;padding:12px;background:#fff;color:#122c46}
+  #game-app .menu-upgrade .upgrade-preview .upgrade-stat-grid{order:3;margin:4px 0 0}
+  #game-app .menu-upgrade .upgrade-preview .upgrade-card-compare{order:2;margin:0}
+  #game-app .menu-upgrade .upgrade-preview :is(.upgrade-chance,.upgrade-cost,.ep-after,.upgrade-attempt){margin:0}
+  #game-app .menu-upgrade .upgrade-preview :is(.upgrade-chance,.upgrade-cost,.ep-after){padding:3px 0}
+}
+@media(max-width:760px){
+  #game-app .menu-upgrade .upgrade-preview>.competition-head .rank-display{margin:0;gap:5px}
+  #game-app .menu-upgrade .upgrade-intro{padding:12px;gap:8px}
+  #game-app .menu-upgrade .upgrade-intro h1{font-size:20px}
+  #game-app .menu-upgrade .upgrade-intro .upgrade-balance{margin:0;padding-top:6px}
+  #game-app .menu-upgrade .upgrade-preview .frame-upgrade-info .upgrade-cost{color:#142c46}
+  #game-app .menu-cards .five-banner{padding:12px;min-height:0}
+  #game-app .menu-cards .pack-collection .pack-sale-summary span+span{display:none}
+  #game-app .career-hub .hub-insight-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px) and (max-height:650px){
+  #game-app .career-hub .hub-greeting .hub-greeting-copy p{font-size:12px;line-height:1.25}
+  #game-app .career-hub .hub-greeting .hub-greeting-copy{gap:3px}
+  #game-app .career-shell .career-hub .hub-greeting{padding:8px}
+  #game-app .menu-upgrade .upgrade-intro>div:first-child p{display:none}
+  #game-app .menu-upgrade .upgrade-preview .rank-display>div{display:none}
+}
+#game-app .menu-upgrade .rank-display .next{background:#cefb58}
+#game-app .career-shell .fe-catalog.pack-workspace .pack-head .pack-balance .desk-ticket{background:#e8eff7;color:#142f4d}
+#game-app .menu-packs .ct-tabs button:last-child[aria-pressed=true]:not(:disabled){box-shadow:inset 0 -3px #cefb58}
+@media(max-width:760px) and (max-height:650px){
+  #game-app .career-hub .hub-match .hub-panel-heading{min-height:40px;padding-block:4px}
+  #game-app .career-hub .hub-match .hub-match-details{padding-block:6px;gap:4px}
+}
