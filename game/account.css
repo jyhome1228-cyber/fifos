@@ -26,3 +26,8 @@
 
 #game-app .account-wordmark{display:block;width:clamp(180px,26vw,330px);height:auto;max-width:100%;filter:brightness(0) invert(1);margin:14px 0 8px}
 #game-app .account-secondary:disabled{opacity:.55;cursor:not-allowed}
+
+/* Non-blocking save feedback: show only recovery actions, away from Next. */
+.cloud-save-notice:not([data-kind="error"]){display:none!important}
+.cloud-save-notice[data-kind="error"]{right:auto;left:12px;bottom:12px;max-width:min(320px,calc(100vw - 24px));padding:7px 10px;font-size:11px;line-height:1.45}
+@media(max-width:600px){.cloud-save-notice[data-kind="error"]{left:8px;bottom:8px;max-width:calc(100vw - 16px)}}
