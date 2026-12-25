@@ -1,6 +1,7 @@
 // FORZA ELEVEN career match renderer. Presentation only: never starts a worker,
 // calls a simulator, owns a match clock, or returns a match result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
+import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
 import {matchCamera} from './match-camera.mjs?v=1';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=1';
 import {createGrass} from './grass.mjs?v=1';
@@ -38,7 +39,7 @@ export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  let mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
  let width=0,height=0,resizeFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
- const ray=V(),rollAxis=V(),collect=r=>(resources.add(r),r);
+ const ray=V(),rollAxis=V(),glovePoint=V(),displayBall=V(),collect=r=>(resources.add(r),r);
  function makeLabel(kind){
   const span=document.createElement('span');span.className='pitch-name '+kind;
   span.setAttribute('aria-hidden','true');span.hidden=true;host.append(span);return span;
@@ -181,17 +182,23 @@ function applyConstants(avatar,constants){
   const cleaned=collect(cleanAtlas(sourceMesh.material.map));
   const home=colors?.home||'#b52035',away=colors?.away||'#163469';
   const kits={home:kitTexture(cleaned,home,'#f5f4ed'),away:kitTexture(cleaned,away,'#17243a'),homeGK:kitTexture(cleaned,'#ffc640','#433826'),awayGK:kitTexture(cleaned,'#35cc93','#17402c')};
+  const gloveGeometry=collect(new T.SphereGeometry(1,8,6)),gloveMaterial=collect(new T.MeshLambertMaterial({color:0xfcfcf4}));
   for(let i=0;i<PLAYERS;i++){
    const avatar=cloneSkeleton(gltf.scene),root=new T.Group(),kit=i===0?kits.homeGK:i===11?kits.awayGK:i<11?kits.home:kits.away;
    const jersey=document.createElement('canvas');jersey.width=kit.c.width;jersey.height=kit.c.height;
    const tex=collect(makeTexture(jersey,cleaned)),mat=collect(new T.MeshLambertMaterial({map:tex}));
    let skin;avatar.traverse(o=>{if(o.isSkinnedMesh){skin=o;o.userData.careerAvatar=true;o.material=mat;o.geometry=lods.low;o.frustumCulled=false;}});
-   avatar.scale.multiplyScalar(1.10);
+   const gloves=[];
+   if(i===0||i===11)for(const name of ['hand.R','hand.L']){
+    const glove=new T.Mesh(gloveGeometry,gloveMaterial);
+    glove.scale.set(.085,.13,.068);glove.position.y=.074;
+    avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name)).add(glove);gloves.push(glove);
+   }
    root.add(avatar);root.visible=false;scene.add(root);applyConstants(avatar,gaitData.constants);
    const mixer=new T.AnimationMixer(avatar),gaits=GAITS.map(n=>{const a=mixer.clipAction(clips[n]);a.play();a.paused=true;a.setEffectiveWeight(n==='Idle'?1:0);return a;});
    const skills=Object.values(actions).map(c=>{const a=mixer.clipAction(c);a.play();a.paused=true;a.setEffectiveWeight(0);return a;});
    mixer.update(0);
-   players.push({root,avatar,skin,kit,jersey,number:null,mixer,gaits,skills,id:null,phase:(i*.371)%1,heading:0,x:0,z:0,nextPose:0,weights:new Float32Array(4),action:null});
+   players.push({root,avatar,gloves,skin,kit,jersey,number:null,mixer,gaits,skills,id:null,phase:(i*.371)%1,heading:0,x:0,z:0,nextPose:0,weights:new Float32Array(4),action:null});
   }
   // Hidden players still have the engine's coordinates. Only visible skeletons
   // need animation matrices and a draw call.
@@ -207,7 +214,11 @@ function applyConstants(avatar,constants){
    const physicsDt=lastSampleTime===null?0:Math.max(0,(clock-lastSampleTime)*5);
    const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastClock<=45&&clock>=45&&!sameClock;
    lastWall=now;lastSampleTime=clock;lastClock=clock;lastOwnHome=ownHome;lastModel=snap;
-   updateCamera(snap,mode,dt,cut||force,zoom);
+   updateCamera(snap,mode,dt,cut,zoom);
+   const scale=mode==='wide'?1.34:mode==='broadcast'?1.13:1.04;
+   const b=snap.ball,radius=mode==='wide'?.245:mode==='broadcast'?.174:.145;
+   displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
+   let onGlove=false;
    currentById.clear();
    for(const p of snap.players)currentById.set((p.side==='home'?0:11)+p.index,p);
    let active=0,visible=0;
@@ -218,8 +229,8 @@ function applyConstants(avatar,constants){
     const dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
     const fresh=slot.id!==p.id||cut||dist>Math.max(4,physicsDt*11);
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
-    const keeper=p.position==='GK'&&save?.keeperId===p.id;
-    const face=keeper?p.dir*Math.PI/2:p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
+    const keeper=p.position==='GK'&&save?.event.keeperId===p.id?savePose(save,p,scale):null;
+    const face=keeper?keeper.yaw:p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
     if(fresh||keeper)slot.heading=face;
     else if(!sameClock)slot.heading+=clamp(angleDelta(slot.heading,face),-physicsDt*7,physicsDt*7);
     if(!fresh&&physicsDt>0){
@@ -228,27 +239,27 @@ function applyConstants(avatar,constants){
      slot.phase=(slot.phase+Math.min(dist/stride,dt*3.35,.38))%1;
     }
     slot.id=p.id;slot.x=p.worldX;slot.z=p.worldZ;
-    if(fresh)slot.action=null;
+    if(fresh||keeper)slot.action=null;
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
-    if(!fresh&&!sameClock&&prior&&!carrier&&model.trail)slot.action={kind:0,start:clock-.085};
-    if(!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
-    if(keeper&&slot.action?.event!==save)slot.action={kind:(save.end.y-p.y)*p.dir>0?2:3,start:save.minute-1+save.at-.09,event:save};
+    if(!keeper&&!fresh&&!sameClock&&prior&&!carrier&&model.trail)slot.action={kind:0,start:clock-.085};
+    if(!keeper&&!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
     slot.wasCarrier=carrier;
     ray.set(p.worldX,1,p.worldZ).project(camera);
     slot.root.visible=Math.abs(ray.x)<1.08&&Math.abs(ray.y)<1.18&&Math.abs(ray.z)<1;
     if(!slot.root.visible)continue;
     shirt(slot,p.number??i%11+1);
-    const scale=mode==='wide'?1.34:mode==='broadcast'?1.13:1.04;
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
-    slot.root.position.set(p.worldX,.013,p.worldZ);slot.root.rotation.y=slot.heading;
+    slot.avatar.rotation.z=keeper?.roll||0;
+    slot.root.position.set(p.worldX+(keeper?.offsetX||0),.013+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
+    slot.root.rotation.y=slot.heading;
     const depth=slot.root.position.distanceTo(camera.position);
     const detail=mode!=='wide'&&(highQuality||depth<30||carrier||keeper);
     const geo=detail&&depth<53?lods.medium:lods.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
-    if(force||forceFrame||fresh||slot.action||now>=slot.nextPose){
+    if(force||forceFrame||fresh||keeper||slot.action||now>=slot.nextPose){
      gaitWeights(p.speed,slot.weights);
-     const a=slot.action,elapsed=a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
-     const blend=a&&elapsed>=0&&elapsed<duration?Math.min(a.kind>=2?1:.92,elapsed/.16,(duration-elapsed)/.20):0;
+     const a=keeper||slot.action,elapsed=keeper?keeper.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
+     const blend=keeper?keeper.weight:a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
      if(a&&elapsed>=duration)slot.action=null;
      for(let j=0;j<4;j++){
       const act=slot.gaits[j],len=act.getClip().duration,weight=slot.weights[j]*(1-blend);
@@ -261,19 +272,39 @@ function applyConstants(avatar,constants){
      }
      slot.mixer.update(0);slot.nextPose=now+(mode==='wide'?48:carrier||detail?14:28);
     }
-    tmp.position.set(p.worldX,.014,p.worldZ);tmp.scale.setScalar(scale);tmp.updateMatrix();
+    if(keeper){
+     const w=gloveInfluence(keeper,carrier);
+     if(w>0){
+      const glove=slot.gloves[keeper.kind-2];
+      glove.getWorldPosition(glovePoint);
+      // The saved ball is sampled at the keeper's feet after pick-up. Bridge
+      // that short sample gap at the actual shot impact, then cradle or parry.
+      const {x,y,z}=keeper.point;
+      if(keeper.seconds<=0||keeper.parry||!carrier)glovePoint.set(x,y,z);
+      else glovePoint.lerp(ray.set(x,y,z),1-smooth(0,.10,keeper.seconds));
+      displayBall.lerp(glovePoint,w);displayBall.y=Math.max(radius,displayBall.y);onGlove=true;
+     }
+    }
+    tmp.position.set(slot.root.position.x,.014,slot.root.position.z);tmp.scale.setScalar(scale);
+    if(keeper){tmp.position.x+=Math.sin(-keeper.roll)*Math.cos(keeper.yaw)*.7;tmp.position.z-=Math.sin(-keeper.roll)*Math.sin(keeper.yaw)*.7;}
+    tmp.updateMatrix();
     shadows.setMatrixAt(visible++,tmp.matrix);
    }
    shadows.count=visible;shadows.instanceMatrix.needsUpdate=true;
-   const b=snap.ball,dx=b.worldX-ball.position.x,dz=b.worldZ-ball.position.z,travel=Math.hypot(dx,dz);
-   if(!cut&&travel>.001&&travel<8){rollAxis.set(dz,0,-dx).multiplyScalar(1/travel);ball.rotateOnWorldAxis(rollAxis,travel/BALL_RADIUS);}
-   else if(cut)ball.rotation.set(0,0,0);
-   const radius=mode==='wide'?.25:mode==='broadcast'?.165:.14;
+   const dx=displayBall.x-ball.position.x,dz=displayBall.z-ball.position.z,travel=Math.hypot(dx,dz);
+   if(!cut&&!sameClock&&!onGlove&&travel>.001&&travel<Math.max(8,physicsDt*38)){
+    rollAxis.set(dz,0,-dx).multiplyScalar(1/travel);
+    // Ground contact rolls by the displayed circumference. Airborne balls
+    // retain reduced spin; cap angular steps to avoid frame-rate aliasing.
+    const spin=travel/radius*(displayBall.y>radius+.02?.30:1);
+    ball.rotateOnWorldAxis(rollAxis,Math.min(spin,1.12));
+   }else if(cut)ball.rotation.set(0,0,0);
    ball.scale.setScalar(radius/BALL_RADIUS);
-   ball.position.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
-   ball.userData.shadow.position.set(b.worldX,.023,b.worldZ);
-   ball.userData.shadow.scale.setScalar(radius/.11);
-   ball.userData.shadow.material.opacity=clamp(.76-b.worldY*.085,.28,.76);
+   ball.position.copy(displayBall);
+   const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
+   ground.position.set(displayBall.x+air*.24,.023,displayBall.z+air*.18);
+   ground.scale.setScalar((1+Math.min(.6,air*.25))*radius/BALL_RADIUS);
+   ground.material.opacity=clamp(.86-air*.19,.22,.86);
    const holder=snap.players.find(p=>p.id===b.carrierId);
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;

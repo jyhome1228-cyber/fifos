@@ -54,7 +54,7 @@
   return {takerId:taker?.id,runners:runners.map(p=>p.id),supportId:support?.id,targets};
  }
  function cornerRestart(w,side,point,minute,index,decisions){
-  const plan=cornerPlan(w,side,point),taker=w.players.find(p=>p.id===plan.takerId),decisionId=side+"-"+minute+"-"+index+"-corner";
+  const plan=cornerPlan(w,side,point),taker=w.players.find(p=>p.id===plan.takerId),decisionId=side+"-"+minute+(w.addedMinute?"+ "+w.addedMinute:"")+"-"+index+"-corner";
   decisions.push({minute,at:index/STEPS,side,type:"corner",decisionId,playerId:taker?.id,playerName:taker?.name,location:{x:point.x/W,y:point.y/H}});
   restart(w,side,point,"corner",2.2,{...plan,decisionId});
  }
@@ -206,7 +206,7 @@
   incidents.push(event);w.lastFoul=w.time;w.foulMinute=minute;const team=w.players.filter(q=>q.active&&q.side===side&&q.row>0),
    direct=!inBox&&distance(point,goal(ad))<31&&Math.abs(point.y-34)<22,
    taker=inBox?team.slice().sort((a,b)=>b.shoot-a.shoot)[0]:direct?team.slice().sort((a,b)=>(b.shoot-distance(b,point)*1.5)-(a.shoot-distance(a,point)*1.5))[0]:nearest(team,point),
-   id=side+"-"+minute+"-"+index+"-set",common={minute,at,side,decisionId:id,playerId:taker?.id||p.id,playerName:taker?.name||p.name,offenderId:o.id,location:base.location};
+   id=side+"-"+minute+(w.addedMinute?"+ "+w.addedMinute:"")+"-"+index+"-set",common={minute,at,side,decisionId:id,playerId:taker?.id||p.id,playerName:taker?.name||p.name,offenderId:o.id,location:base.location};
   const review=Math.abs(boxDepth-88.5)<1.6&&Math.abs(point.y-34)<20.2&&rng()<.65||inBox&&rng()<.24;
   if(review)decisions.push({...common,type:"var",subject:"penalty",result:inBox?"confirmed":"overturned"});
   const kind=inBox?"penalty":"freekick",spot=inBox?{x:fx(94,ad),y:34}:point,wall=direct?w.players.filter(q=>q.active&&q.side===opside&&q.row>0).sort((a,b)=>distance(a,point)-distance(b,point)).slice(0,2).map(q=>q.id):[];
@@ -315,6 +315,9 @@
     // A diving parry or a block is not a clean catch. Keep the ball physically
     // in play, with defender last touch; only a crossed byline awards a corner.
     const fromGoal=distance(b,goal(f.dir)),parry=f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?.43:.44);
+    // Preserve the actual impact before pickUp snaps the ball to its owner,
+    // or a parry starts a new flight. No change to physics or the RNG stream.
+    if(intercept.row===0)events.at(-1).contact={x:intercept.x/W,y:intercept.y/H,height:lerp(old.z,b.z,interceptT),parry};
     if(parry){const sign=b.y===34?(rng()<.5?-1:1):Math.sign(b.y-34),point={x:f.dir>0?W:0,y:clamp(b.y+sign*(7+rng()*10),2,H-2)},dx=point.x-b.x,dy=point.y-b.y,len=Math.max(1,Math.hypot(dx,dy)),speed=11+rng()*5;
      Object.assign(b,{owner:null,side:intercept.side,flight:{kind:"clearance",side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},point,age:0,deflected:true},vx:dx/len*speed,vy:dy/len*speed,z:.55,vz:2.6});w.lastPass=null;w.phase=intercept.row===0?"골키퍼 쳐내기":"수비 굴절";return;}
    }
@@ -347,14 +350,15 @@
   if(!b.flight&&Math.hypot(b.vx,b.vy)<1){const p=nearest(players,b);if(p&&distance(p,b)<2)pickUp(w,p);}
  }
  function run(home,away,opts){
-  const {afterMinute:after=0,endMinute:end=90,seed,homeFitness,awayFitness,homeTactic,awayTactic,homeDetails,awayDetails,incidents:scheduled=[],previous,captureFrames=false,refereePolicy}=opts;
+  const {afterMinute:after=0,endMinute:end=90,seed,homeFitness,awayFitness,homeTactic,awayTactic,homeDetails,awayDetails,incidents:scheduled=[],previous,captureFrames=false,refereePolicy,addedMinute=0}=opts;
   const players=[...roles(home,"home",after+1,previous?.players,homeFitness,homeTactic,homeDetails),...roles(away,"away",after+1,previous?.players,awayFitness,awayTactic,awayDetails)];
   let w=previous?{...previous,players,ball:{...previous.ball,flight:previous.ball.flight?{...previous.ball.flight}:null},restart:previous.restart?{...previous.restart}:null}:startWorld(players),timeline=[],possessions=[],frames=[],teamMetrics=[],incidents=scheduled.slice(),decisions=[];
   // Shared shooting conditions stay stable on tactical resimulation.
   const dispersion=.78+.44*root.FIFOSMatch.rng(seed+"|dispersion")();
   for(let minute=after+1;minute<=end;minute++){
+   w.addedMinute=addedMinute;if(addedMinute)w.foulMinute=null;
    const rng=root.FIFOSMatch.rng(seed+"|spatial|"+minute),samples=[],events=[];
-   for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&e.minute<minute);p.fatigue=clamp(p.fatigue-p.drain,35,100);}
+   for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&(addedMinute?e.minute<=minute:e.minute<minute));if(!addedMinute||p.active)p.fatigue=clamp(p.fatigue-p.drain,35,100);}
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
    w.dispersion=dispersion;w.metrics=metrics();w.sampleStep=0;
    if(captureFrames)samples.push(capture(w,minute));let homeTicks=0;

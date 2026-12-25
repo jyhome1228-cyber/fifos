@@ -6,6 +6,22 @@
  let modulePromise=null;
  function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=stadium3",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(){return rendererModule().then(m=>m.preload());}
+ // All timestamps are in the simulation's five-second units. The packets
+ // at 45' and 90' can contain several extra minutes of actual movement.
+ function viewClock(s,minute,progress){
+  const span=m=>(s.frames?.[m-1]?.at(-1)?.step||root.FIFOSSpatial.STEPS)/root.FIFOSSpatial.STEPS;
+  return minute-1+(minute>45?span(45)-1:0)+progress*(minute===45||minute===90?span(minute):1);
+ }
+ function keeperContact(s,minute,clock){
+  let best=null;
+  for(const e of s.fixture.report.timeline){
+   if(e.type!=="save"||!e.keeperId||!e.end||!Number.isFinite(e.at)||Math.abs(e.minute-minute)>1||(minute>45)!==(e.minute>45))continue;
+   const seconds=5*(clock-viewClock(s,e.minute,e.at));
+   if(seconds<-.76||seconds>=1.58||best&&Math.abs(best.seconds)<=Math.abs(seconds))continue;
+   best={event:e,seconds};
+  }
+  return best;
+ }
  function mount(canvas,host,onSelect,onStatus,loadRenderer=rendererModule){
   const flat=root.FIFOSPitch.mount(canvas,onSelect);
   let disposed=false,selected="2d",status="2d",camera="broadcast",zoom=1,view=null,request=0,last=null,appearance=null;
@@ -18,7 +34,7 @@
    const {s,model,clock}=last;
    if(status==="3d"&&view){
     try{
-     const save=s.fixture.report.timeline.find(e=>e.type==="save"&&e.keeperId&&e.end&&Number.isFinite(e.at)&&clock>=e.minute-1+e.at-.09&&clock<e.minute-1+e.at+.13);
+     const save=keeperContact(s,model.minute,clock);
      view.draw(model,{ownHome:s.ownHome,clock,save,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
    }else flat?.drawModel?.(s,model);
@@ -45,7 +61,7 @@
    spatial(s,minute,progress,force=false){
     if(disposed)return;const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);
     appearance??={colors:model.colors,venue:model.venue};
-    const clock=Math.max(0,minute-1+progress),refresh=force||!last||last.frames!==s.frames||last.model.minute!==minute&&last.clock===clock;
+    const clock=Math.max(0,viewClock(s,minute,progress)),refresh=force||!last||last.frames!==s.frames||last.model.minute!==minute&&last.clock===clock;
     last={s,model,clock,frames:s.frames};drawCurrent(refresh);
    },
    show(s){if(selected!=="2d")setMode("2d");flat?.show(s);},
@@ -55,5 +71,5 @@
    destroy(){disposed=true;request++;flat?.destroy?.();view?.destroy?.();view=null;last=null;host.hidden=true;}
   };
  }
- root.FIFOSMatchDisplay={mount,preload};
+ root.FIFOSMatchDisplay={mount,preload,viewClock,keeperContact};
 })(globalThis);

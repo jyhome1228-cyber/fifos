@@ -87,15 +87,61 @@ export function buildShadows(scene){
  shadows.frustumCulled=false;scene.add(shadows);return shadows;
 }
 export function makeFootball(scene){
+ // Truncate each icosahedron edge at one third. The old vertices become
+ // pentagons and the old triangles become hexagons. All panels use one draw.
+ const phi=(1+Math.sqrt(5))/2,vertices=[];
+ for(const a of [-1,1])for(const b of [-phi,phi])vertices.push(vec(0,a,b),vec(a,b,0),vec(b,0,a));
+ const adjacent=(i,j)=>i!==j&&vertices[i].distanceToSquared(vertices[j])<4.01;
+ const corner=(i,j)=>vertices[i].clone().multiplyScalar(2).add(vertices[j]).normalize();
+ const positions=[],normals=[],uv=[];
+ function panel(rim){
+  const center=rim.reduce((c,p)=>c.add(p),vec()).normalize();
+  const orient=vec().crossVectors(rim[0],rim[1]).dot(center);
+  if(orient<0)rim.reverse();
+  const base=rim.length===5?0:128;
+  function v(p,x,y){
+   positions.push(p.x*.11,p.y*.11,p.z*.11);normals.push(p.x,p.y,p.z);
+   uv.push((base+x)/256,1-y/128);
+  }
+  for(let i=0;i<rim.length;i++){
+   const a=rim[i],b=rim[(i+1)%rim.length],m=a.clone().add(b).normalize();
+   v(center,64,118);v(a,10,10);v(m,64,10);
+   v(center,64,118);v(m,64,10);v(b,118,10);
+  }
+ }
+ for(let i=0;i<vertices.length;i++){
+  const neighbors=vertices.map((_,j)=>j).filter(j=>adjacent(i,j));
+  const axis=vertices[i].clone().normalize();
+  const u=vec().crossVectors(axis,vec(0,1,0)).normalize(),v=vec().crossVectors(axis,u);
+  const angle=p=>Math.atan2(v.dot(p),u.dot(p));
+  panel(neighbors.map(j=>corner(i,j)).sort((a,b)=>angle(a)-angle(b)));
+  for(const j of neighbors)if(j>i)for(const k of neighbors)if(k>j&&adjacent(j,k)){
+   panel([corner(i,j),corner(j,i),corner(j,k),corner(k,j),corner(k,i),corner(i,k)]);
+  }
+ }
+ const geo=new T.BufferGeometry();
+ for(const [name,values,n] of [['position',positions,3],['normal',normals,3],['uv',uv,2]])geo.setAttribute(name,new T.Float32BufferAttribute(values,n));
+ // Two padded sectors share the same raised edge and recessed stitch.
  const tex=atlas(256,128,c=>{
-  c.fillStyle='#fff';c.fillRect(0,0,256,128);c.fillStyle='#172038';
-  for(let j=0;j<4;j++)for(let i=-1;i<6;i++){
-   const x=51.2*(i+(j%2)*.5),y=9+36*j;
-   c.beginPath();for(let k=0;k<5;k++){const a=2*Math.PI*k/5;c.lineTo(x+9*Math.cos(a),y+8*Math.sin(a));}c.fill();
+  for(const x of [0,128]){
+   const white=x===128,gradient=c.createLinearGradient(0,0,0,128);
+   gradient.addColorStop(0,'#162439');gradient.addColorStop(.085,'#223047');
+   gradient.addColorStop(.105,white?'#a9b6bf':'#415169');
+   gradient.addColorStop(.13,white?'#ffffff':'#283b56');
+   gradient.addColorStop(.32,white?'#f6faff':'#142339');
+   gradient.addColorStop(1,white?'#ffffff':'#0c1a2e');
+   c.fillStyle=gradient;c.fillRect(x,0,128,128);
   }
  });
- const ball=new T.Mesh(new T.SphereGeometry(.11,14,10),new T.MeshLambertMaterial({map:tex,emissive:0x515151}));
- const ground=new T.CircleGeometry(.16,12);ground.rotateX(-Math.PI/2);
- const shadow=new T.Mesh(ground,new T.MeshBasicMaterial({color:0x102013,transparent:true,opacity:.68,depthWrite:false}));
+ const ball=new T.Mesh(geo,new T.MeshLambertMaterial({map:tex,emissive:0x1a2030,toneMapped:false}));
+ const shade=atlas(64,64,c=>{
+  const g=c.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(6,14,8,1)');g.addColorStop(.34,'rgba(8,15,8,.84)');
+  g.addColorStop(.65,'rgba(10,20,13,.36)');g.addColorStop(1,'rgba(12,23,14,0)');
+  c.fillStyle=g;c.fillRect(0,0,64,64);
+ });
+ // Live display scales this plane with the ball and fades it with altitude.
+ const plane=new T.PlaneGeometry(.42,.36);plane.rotateX(-Math.PI/2);plane.translate(.04,0,.024);
+ const shadow=new T.Mesh(plane,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.76,toneMapped:false}));
  scene.add(ball,shadow);ball.userData.shadow=shadow;return ball;
 }

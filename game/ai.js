@@ -29,6 +29,19 @@
   if(made){state.plan=L.validate(state.team,{...state.plan,ids,bench});if(m!==45&&!state.windows.includes(m))state.windows.push(m);}
   return changes;
  }
+ // Announce a minimum allowance from completed regulation play only.
+ // Minutes are deterministic for a fixture and reflect actual football interruptions.
+ function addedTimeFor(boundary,events=[],incidents=[],decisions=[],changes=[]){
+  const start=boundary-45,inHalf=e=>e.minute>start&&e.minute<=boundary&&!e.stoppageMinute;
+  const reasons={base:35,goals:events.filter(e=>inHalf(e)&&e.type==="goal").length*25,
+   injuries:incidents.filter(e=>inHalf(e)&&e.type==="injury").length*90,
+   redCards:incidents.filter(e=>inHalf(e)&&e.type==="red").length*35,
+   fouls:incidents.filter(e=>inHalf(e)&&(e.type==="foul"||e.foul)).length*6,
+   varReviews:decisions.filter(e=>inHalf(e)&&e.type==="var").length*65,
+   substitutions:changes.filter(e=>inHalf(e)&&e.minute!==45&&e.type==="sub").length*30};
+  const seconds=Object.values(reasons).reduce((a,b)=>a+b,0);
+  return {minutes:Math.min(boundary===45?8:10,Math.max(1,Math.ceil(seconds/60))),seconds,reasons};
+ }
  function run(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false){
   if(root.FIFOSMindset){
    home=root.FIFOSMindset.matchTeam(career,home);
@@ -36,7 +49,7 @@
   }
   const L=root.FIFOSLineup,F=root.FIFOSFitness,M=root.FIFOSMatch,homeState=home.id===career.clubId?user(home,userPlan,tactic,detail):prepare(home,career),awayState=away.id===career.clubId?user(away,userPlan,tactic,detail):prepare(away,career),seed=career.id+"|"+career.season+"|"+fixture.round+"|"+fixture.home+"|"+fixture.away;
   const refereePolicy=root.FIFOSReferees?.policy(career,fixture)||null;
-  let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[];
+  let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[],addedTime={};
   const spatial=!!root.FIFOSSpatial&&[home.id,away.id].includes(career.clubId);
   const pending=actions.slice();const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
   function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
@@ -55,10 +68,38 @@
    trace.push({minute,end:next,base,homeModel:hm,awayModel:am,homeTactic:homeState.tactic,awayTactic:awayState.tactic});
    homeRecords=F.merge(homeRecords,hm,elapsed,incidents,minute);awayRecords=F.merge(awayRecords,am,elapsed,incidents,minute);
    base={...base,...F.at(hm,elapsed,incidents,minute),...F.at(am,elapsed,incidents,minute)};minute=next;
+   if(spatial&&(minute===45||minute===90)){
+    const info=addedTimeFor(minute,timeline,incidents,decisions,changes),span=1+info.minutes,idx=minute-1;
+    addedTime[minute===45?"first":"second"]=info;
+    // Keep the public event minute at 45/90 for legacy saves. Each packet
+    // holds the regulation minute plus independently simulated added minutes.
+    const normalize=(e,n)=>({...e,at:(n+(e.at??0))/span,...(n?{stoppageMinute:n}:{})});
+    timeline=timeline.map(e=>e.minute===minute?normalize(e,0):e);
+    decisions=decisions.map(e=>e.minute===minute?normalize(e,0):e);
+    incidents=incidents.map(e=>e.minute===minute?normalize(e,0):e);
+    let posSum=possessions[idx];info.possessionSamples=[possessions[idx]];info.metricSamples=[{home:{...spatialMetrics[idx].home},away:{...spatialMetrics[idx].away}}];
+    for(let n=1;n<=info.minutes;n++){
+     const prior=new Set(incidents),extra=root.FIFOSSpatial.run(h,a,{seed:seed+"|added|"+minute+"|"+n,afterMinute:minute-1,endMinute:minute,
+      homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,
+      incidents,previous:spatialState,captureFrames,refereePolicy,addedMinute:n});
+     spatialState=extra.world;
+     timeline.push(...extra.timeline.map(e=>normalize(e,n)));
+     decisions.push(...extra.decisions.map(e=>normalize(e,n)));
+     incidents.push(...extra.incidents.filter(e=>!prior.has(e)).map(e=>normalize(e,n)));
+     posSum+=extra.possessions[0];info.possessionSamples.push(extra.possessions[0]);
+     const metrics=extra.teamMetrics[0];info.metricSamples.push(metrics);for(const side of ["home","away"])for(const key of Object.keys(metrics[side]))spatialMetrics[idx][side][key]=(spatialMetrics[idx][side][key]||0)+metrics[side][key];
+     if(captureFrames)frames[idx].push(...extra.frames[0].slice(1).map(frame=>({...frame,step:n*root.FIFOSSpatial.STEPS+frame.step})));
+     // Additional live movement consumes stamina, but official appearance
+     // minutes remain the conventional maximum of 90.
+     for(const player of spatialState.players){if(!Number.isFinite(player.fatigue))continue;base[player.id]=player.fatigue;const record=(player.side==="home"?homeRecords:awayRecords).find(p=>p.id===player.id);if(record)record.end=round(player.fatigue);}
+    }
+    possessions[idx]=Math.round(posSum/span);trace.at(-1).endBase={...base};
+   }
   }
-  const pos=Math.round(possessions.reduce((s,v)=>s+v,0)/90),summary=side=>{const t=timeline.filter(e=>e.side===side);return {shots:t.length,onTarget:t.filter(e=>e.type!=="miss").length,xg:round(t.reduce((s,e)=>s+e.xg,0)),possession:side==="home"?pos:100-pos,penalties:t.filter(e=>e.restart==="penalty").length,varReviews:decisions.filter(e=>e.side===side&&e.type==="var").length,...root.FIFOSDiscipline.counts(incidents,side)};},goals=score();
-  const report={...initial,home:summary("home"),away:summary("away"),timeline,decisions,possessions,incidents,events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),fitness:{home:homeRecords,away:awayRecords},changes,finalHomeXI:final.homeXI,finalAwayXI:final.awayXI,finalHomeTactic:final.homeTactic,finalAwayTactic:final.awayTactic,finalHomeDetails:final.homeDetails,finalAwayDetails:final.awayDetails,homeCoach:homeState.coach||"사용자 감독",awayCoach:awayState.coach||"사용자 감독"};if(spatial){report.spatialMetrics=spatialMetrics;for(const side of ["home","away"]){report[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;report[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}for(const side of ["home","away"])for(const key of ["passes","completedPasses","interceptions","tackles"])report[side][key]=spatialMetrics.reduce((sum,m)=>sum+(m[side]?.[key]||0),0);}report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
+  const weight=i=>1+(i===44?(addedTime.first?.minutes||0):i===89?(addedTime.second?.minutes||0):0),pos=Math.round(possessions.reduce((s,v,i)=>s+v*weight(i),0)/(90+(addedTime.first?.minutes||0)+(addedTime.second?.minutes||0))),summary=side=>{const t=timeline.filter(e=>e.side===side);return {shots:t.length,onTarget:t.filter(e=>e.type!=="miss").length,xg:round(t.reduce((s,e)=>s+e.xg,0)),possession:side==="home"?pos:100-pos,penalties:t.filter(e=>e.restart==="penalty").length,varReviews:decisions.filter(e=>e.side===side&&e.type==="var").length,...root.FIFOSDiscipline.counts(incidents,side)};},goals=score();
+  const report={...initial,home:summary("home"),away:summary("away"),timeline,decisions,possessions,incidents,events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),fitness:{home:homeRecords,away:awayRecords},changes,finalHomeXI:final.homeXI,finalAwayXI:final.awayXI,finalHomeTactic:final.homeTactic,finalAwayTactic:final.awayTactic,finalHomeDetails:final.homeDetails,finalAwayDetails:final.awayDetails,homeCoach:homeState.coach||"사용자 감독",awayCoach:awayState.coach||"사용자 감독"};if(spatial){report.addedTime=addedTime;report.spatialMetrics=spatialMetrics;for(const side of ["home","away"]){report[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;report[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}for(const side of ["home","away"])for(const key of ["passes","completedPasses","interceptions","tackles"])report[side][key]=spatialMetrics.reduce((sum,m)=>sum+(m[side]?.[key]||0),0);}report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
- function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={style,prepare,run,at};
+ function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
+ root.FIFOSAI={style,prepare,run,at,addedTimeFor};
 })(globalThis);
+

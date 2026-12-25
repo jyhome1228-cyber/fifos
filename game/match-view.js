@@ -346,11 +346,11 @@
  // synchronized team easing, or event-specific animation delay in live play.
  function spatialFrame(s,minute,progress=0,appearance=null){
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
-  const q=clamp(progress,0,1),steps=root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],b=samples[i+1]||a,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1),old=new Map(a.players.map(p=>[p.id,p]));
+  const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],b=samples[i+1]||a,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1),old=new Map(a.players.map(p=>[p.id,p]));
   const players=b.players.map(p=>{const from=old.get(p.id)||p;return {...p,own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,t),y:lerp(from.y,p.y,t),active:false};});
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
-  const e=s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14);
+  const e=s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   return {minute,players,ball,phase:t<.5?a.phase:b.phase,event:e||null,eventProgress:q,goal:!!e,trail:t<.5?a.trail:b.trail,restart:t<.5?a.restart:b.restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
  }
  function mount(canvas,onSelect){

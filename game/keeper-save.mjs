@@ -1,0 +1,45 @@
+// The reach in Player 03's clips peaks one third of a second in.
+// Drive the whole pose from the event clock, including paused / skipped frames.
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);};
+const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+
+export function savePose(save,p,scale){
+ const {event:e,seconds:t}=save,hit=e.contact||p;
+ const dx=(e.end.x-hit.x)*105,dz=(e.end.y-hit.y)*68;
+ const side=dz*p.dir>0?-1:1;
+ const reach=ease(-.55,0,t),land=ease(.07,.45,t),recover=ease(.44,1.45,t);
+ const power=reach*(1-recover),weight=ease(-.76,-.38,t)*(1-ease(1.03,1.58,t));
+ const height=clamp(hit.height??.42,.21,2.7);
+ // Local X is lateral. Choose the reaching glove and turn the torso towards
+ // the shot, including low blocks in front of the keeper.
+ const pitch=p.dir*Math.PI/2;
+ const aim=Math.atan2(dx,dz)-Math.atan2(side*1.72,.27);
+ const yaw=pitch+turn(pitch,aim)*ease(-.68,-.04,t)*(1-recover);
+ const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53,.05,1.0);
+ const roll=-side*power*(angle+(.96-angle)*land);
+ const clearance=.46*Math.abs(Math.sin(roll));
+ const jump=Math.max(0,height/scale-1.23*Math.cos(angle)+.72*Math.sin(angle));
+ const lift=scale*(clearance+jump*reach*(1-land)+.16*Math.sin(Math.PI*reach));
+ const time=t<=0?.333*ease(-.76,0,t):.333+.179*land+.58*ease(.42,1.58,t);
+ // Move the body by the remainder beyond the outstretched arm. Keep the
+ // glove aligned on the exact frame of impact even between coarse samples.
+ const x=(e.end.x-.5)*105,z=(e.end.y-.5)*68;
+ const extension=side*scale*(1.18*Math.cos(angle)+1.23*Math.sin(angle));
+ const forward=.27*scale;
+ const offsetX=x-p.worldX-extension*Math.cos(aim)-forward*Math.sin(aim);
+ const offsetZ=z-p.worldZ+extension*Math.sin(aim)-forward*Math.cos(aim);
+ const close=1-ease(.05,.36,t);
+ const tx=offsetX*close+(dx-extension*Math.cos(aim)-forward*Math.sin(aim))*(1-close);
+ const tz=offsetZ*close+(dz+extension*Math.sin(aim)-forward*Math.cos(aim))*(1-close);
+ const travel=power*Math.min(1,2.7/Math.max(.001,Math.hypot(tx,tz)));
+ return {kind:side<0?2:3,roll,lift,yaw,weight,time,offsetX:tx*travel,offsetZ:tz*travel,
+         point:{x,y:height,z},parry:hit.parry,seconds:t};
+}
+
+export function gloveInfluence(pose,carrying){
+ const t=pose.seconds;
+ if(t<0)return ease(-.18,0,t);
+ if(pose.parry||!carrying)return 1-ease(0,.15,t);
+ return 1-ease(.68,1.23,t);
+}
