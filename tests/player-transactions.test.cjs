@@ -1,0 +1,48 @@
+"use strict";
+const assert=require("node:assert/strict"),{test}=require("node:test"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
+let current,paint="";
+const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(q){return q==="#player-transaction"?current:null},insertAdjacentHTML(where,html){
+ paint=html;const listeners={},error={hidden:true,textContent:""};
+ current={open:false,listeners,error,querySelector(q){return q===".tx-error"?error:{focus(){}}},addEventListener(k,fn){listeners[k]=fn},showModal(){this.open=true},close(){this.open=false},remove(){if(current===this)current=null}};
+}};
+const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
+const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/game/game.js"}},window:null,setTimeout(){},clearTimeout(){},scrollTo(){}});ctx.window=ctx;
+for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
+vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
+ render=()=>{};
+ window.__tx={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="news"},set(s){state.career=s},show:showPlayerTransaction,markup:playerTransactionMarkup};
+`,ctx);
+const C=ctx.FIFOSCore,R=ctx.FIFOSRoster,E=ctx.FIFOSEnhancement,P=ctx.FIFOSPlayerPacks;
+const league=C.world([ctx.FORZAPlayerProfiles.enrichLeague(require("../data/england-division-1.json"))])[0],team=league.teams[0];
+const career=C.createCareer("거래 검수",league,team.id,"tx-ui-test");
+function click(dialog,attr){const button={disabled:false,hasAttribute:k=>k===attr};dialog.listeners.click({target:{closest:()=>button},stopPropagation(){}});return button;}
+test("transfer modal shows player and club; only confirmation commits once and produces receipt",()=>{
+ const p=team.players.find(q=>q.position!=="GK"),listed=R.trade(career,league,p.id,"list"),offer=R.offerRound(listed,league,"league1"),o=offer.market.offers[p.id];
+ const buyer=league.teams.find(t=>t.id===o.buyer),balance=E.ledger(offer).balance;
+ ctx.__tx.setup(offer,league);let count=0,saved=offer;
+ const data={player:p,team,destination:buyer,title:"선수 이적 승인",successTitle:"선수 이적 완료",action:"이적 승인",amount:o.fee,balance:balance+o.fee,copy:"선수와 카드는 떠납니다.",successCopy:"이적료 지급"};
+ const commit=()=>{count++;saved=R.trade(offer,league,p.id,"accept");ctx.__tx.set(saved);return saved};
+ ctx.__tx.show(data,commit);
+ assert.match(paint,/class="card-art fe-card"/);assert.ok(paint.includes(p.nameKo));assert.ok(paint.includes(buyer.nameKo));assert.match(paint,/처리 후 잔액/);
+ click(current,"data-tx-close");assert.equal(count,0);assert.equal(current,null);assert.equal(saved,offer);
+ ctx.__tx.show(data,commit);const pending=current,b=click(pending,"data-tx-confirm");
+ assert.equal(count,1);assert.equal(b.disabled,true);assert.equal(E.ledger(saved).balance,balance+o.fee);assert(!R.withTeam(saved,team).players.some(x=>x.id===p.id));assert.match(paint,/선수 이적 완료/);assert.match(paint,/현재 잔액/);
+ click(current,"data-tx-close");assert.equal(count,1);
+});
+test("stored-card sale preview preserves roster; confirmation sells one copy and credits EP",()=>{
+ const players=P.validate(require("../data/special-players.json")),draw=P.open(career,players,"standard",()=>0),c=draw.next,result=P.sell(c,players,draw.record.cardId);
+ ctx.__tx.setup(c,league);let saved=c;
+ ctx.__tx.show({player:result.player,team,title:"선수카드 판매",successTitle:"카드 판매 완료",action:"카드 판매",amount:result.record.ep,balance:E.ledger(result.next).balance,copy:"등록 선수 유지",successCopy:"판매 완료"},()=>{saved=P.sell(c,players,draw.record.cardId).next;ctx.__tx.set(saved);return saved;});
+ assert.ok(paint.includes(result.player.nameKo));assert.match(paint,/card-face-custom/);
+ assert.equal(saved,c);click(current,"data-tx-confirm");assert.equal(saved.cardSales.length,1);assert.equal(E.ledger(saved).balance,E.ledger(c).balance+result.record.ep);assert.deepEqual(saved.lineup,c.lineup);assert.match(paint,/카드 판매 완료/);
+ click(current,"data-tx-close");
+});
+test("failed or stale confirmation stays open without committing",()=>{
+ ctx.__tx.setup(career,league);let count=0;
+ ctx.__tx.show({player:team.players[0],team,title:"확인",successTitle:"완료",action:"확정",copy:"테스트"},()=>{count++;throw Error("보유 EP가 부족합니다.");});
+ const d=current,button=click(d,"data-tx-confirm");assert.equal(count,1);assert.equal(button.disabled,false);assert.equal(d.error.textContent,"보유 EP가 부족합니다.");assert.equal(d.open,true);
+ ctx.__tx.set({...career});click(d,"data-tx-confirm");assert.equal(count,1);assert.match(d.error.textContent,/변경되었습니다/);
+ d.listeners.cancel({preventDefault(){}});assert.equal(current,null);
+});
