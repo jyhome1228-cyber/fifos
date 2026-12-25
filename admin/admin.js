@@ -1,11 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, collectionGroup, doc, getDoc, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, collectionGroup, doc, getDocFromServer, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 // Firebase Web configuration is a public client identifier, not an admin credential.
 // Keep privileged Admin SDK keys and service-account files out of this repository.
 const firebaseConfig = {
-  apiKey: "AIzaSyCM7L3S125FLqyj7DObh7F1biHRTjO72U",
+  apiKey: "AIzaSyCM7l3S125FLqyj7DObh7F1biIHRTjO72U",
   authDomain: "fifos-59497.firebaseapp.com",
   projectId: "fifos-59497",
   storageBucket: "fifos-59497.firebasestorage.app",
@@ -39,7 +39,8 @@ function friendlyError(error) {
     "auth/network-request-failed": "네트워크 연결을 확인해 주세요.",
     "auth/operation-not-allowed": "Firebase Authentication에서 이메일/비밀번호 로그인 제공업체를 활성화해 주세요.",
     "auth/unauthorized-domain": "Firebase Authentication > Settings > Authorized domains에 현재 사이트 도메인을 추가해 주세요.",
-    "auth/invalid-api-key": "Firebase 웹 앱의 apiKey 설정을 확인해 주세요.",
+    "auth/invalid-api-key": "Firebase 웹 앱의 연결 정보가 올바르지 않습니다.",
+    "auth/api-key-not-valid": "Firebase 웹 앱의 연결 정보가 올바르지 않습니다.",
     "auth/app-not-authorized": "Firebase 프로젝트에서 현재 웹 앱 또는 도메인의 인증 설정을 확인해 주세요."
   };
   const message = messages[code] || "Firebase 인증 오류가 발생했습니다.";
@@ -49,7 +50,7 @@ async function verifyAdmin(user) {
   // Admin access is based on the protected admins/{uid} record.
   // Firestore rules allow a signed-in user to read only their own admin record.
   if (!user || user.isAnonymous) return false;
-  const adminSnap = await getDoc(doc(db, "admins", user.uid));
+  const adminSnap = await getDocFromServer(doc(db, "admins", user.uid));
   if (!adminSnap.exists()) return false;
   const adminData = adminSnap.data();
   return adminData.role === "super_admin" && adminData.status === "active";
@@ -88,6 +89,8 @@ function renderView(view) {
   const [title, subtitle] = viewMeta[view] || viewMeta.overview;
   $("page-title").textContent = title;
   document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+  $("overview-view").hidden = view !== "overview";
+  $("module-view").hidden = view === "overview";
   if (view === "overview") return;
   const descriptions = {
     members: "회원 검색, 계정 상태, 가입 유형, 가입일을 관리합니다. 실제 목록은 관리자 전용 Firestore 읽기 권한을 확인한 뒤 연결됩니다.",
@@ -96,7 +99,7 @@ function renderView(view) {
     operations: "경기 보상, 선수팩 확률, 강화 확률, 이벤트 및 점검 공지를 관리합니다. 확률 변경은 서버 측 검증과 변경 이력을 함께 적용합니다.",
     logs: "관리자 권한 변경, 회원 조치, 커리어 삭제·복구, 재화 지급 등 주요 운영 이력을 기록합니다."
   };
-  $("view-content").innerHTML = '<div class="welcome-row"><div><p class="eyebrow">FIFOS / '+view.toUpperCase()+'</p><h2>'+title+'</h2><p>'+subtitle+'</p></div></div><section class="panel"><p class="eyebrow">MODULE PREPARATION</p><h3>'+title+' 모듈</h3><p style="color:#91a5bb;line-height:1.9">'+descriptions[view]+'</p><div style="margin-top:20px;padding:14px;border:1px solid #344c64;background:#10243a;color:#a9c0d4;font-size:12px">보안 우선 단계: 관리자 Custom Claims와 서버 측 작업 권한을 확인한 뒤 실제 데이터 작업을 활성화합니다.</div></section>';
+  $("module-view").innerHTML = '<div class="welcome-row"><div><p class="eyebrow">FIFOS / '+view.toUpperCase()+'</p><h2>'+title+'</h2><p>'+subtitle+'</p></div></div><section class="panel"><p class="eyebrow">MODULE PREPARATION</p><h3>'+title+' 모듈</h3><p style="color:#91a5bb;line-height:1.9">'+descriptions[view]+'</p><div style="margin-top:20px;padding:14px;border:1px solid #344c64;background:#10243a;color:#a9c0d4;font-size:12px">보안 우선 단계: 관리자 권한 및 Firestore 규칙에 따라 실제 데이터 작업을 활성화합니다.</div></section>';
 }
 document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => renderView(button.dataset.view)));
 $("login-form").addEventListener("submit", async event => {
@@ -107,7 +110,7 @@ $("login-form").addEventListener("submit", async event => {
   button.textContent = "확인 중…";
   try {
     await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
-    // onAuthStateChanged performs the authoritative custom-claim check.
+    // onAuthStateChanged checks the protected Firestore admin record.
   } catch (error) {
     message.textContent = friendlyError(error);
   } finally {
@@ -122,6 +125,7 @@ onAuthStateChanged(auth, async user => {
   if (!user) { showScreen("login"); return; }
   try {
     if (!(await verifyAdmin(user))) {
+      $("denied-message").textContent = "이 계정에는 FIFOS 관리자 권한이 부여되어 있지 않습니다.";
       showScreen("denied");
       return;
     }
@@ -131,6 +135,9 @@ onAuthStateChanged(auth, async user => {
     await loadOverview();
   } catch (error) {
     console.error("Admin access verification failed:", error);
+    $("denied-message").textContent = error.code === "permission-denied"
+      ? "로그인은 성공했지만 Firestore 관리자 문서를 읽지 못했습니다. 권한 규칙을 확인해 주세요."
+      : "로그인은 성공했지만 관리자 권한 확인에 실패했습니다. 네트워크를 확인하고 다시 로그인해 주세요.";
     showScreen("denied");
   }
 });
