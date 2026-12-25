@@ -22,7 +22,7 @@ for(const l of base){
  for(let s=0;s<4;s++){
   const prior=c,cnext=resolveExtra(finish(c,s%2===0));C.update(mem,prior,cnext);c=cnext;
   const summary=W.complete(c,base);assert.equal(summary.moves.length,38);assert.equal(new Set(summary.moves.map(m=>m.id)).size,38);
-  assert.equal(summary.europe.CEC.length,12);assert.equal(summary.europe.CONF.length,8);
+  assert.equal(summary.europe.CEC.length,16);assert.equal(summary.europe.CONF.length,16);assert.equal(new Set([...summary.europe.CEC,...summary.europe.CONF]).size,32);
   for(const q of base){assert.equal(summary.tables[q.id].length,counts[q.id]);assert(summary.tables[q.id].every(r=>r.p===2*(counts[q.id]-1)));}
   const beforeEP=E.ledger(c).balance,beforeTickets=P.earned(c).total,beforeLevel=P.managerProgress(c).level;
   const next=C.advanceSeason(mem,c,base);checkMembership(next);assert.equal(next.round,1);assert(!next.completedSeason);assert.equal(next.seasonHistory.length,s+1);assert.equal(next.fixtures.length,counts[next.leagueId]*(counts[next.leagueId]-1));assert(next.fixtures.every(f=>!M.played(f)));
