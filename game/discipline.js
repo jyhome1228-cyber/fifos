@@ -4,9 +4,48 @@
  const status=(state,id)=>state?.[id]||{}, blocked=(state,id)=>(status(state,id).injury||0)>0||(status(state,id).ban||0)>0;
  function label(state,id){const s=status(state,id);return [s.injury>0?"부상 "+s.injury+"경기":"",s.ban>0?"정지 "+s.ban+"경기":"",s.yellows>0?"경고 "+s.yellows+"/"+YELLOW_LIMIT:""].filter(Boolean).join(" · ")||"출전 가능";}
  function eligible(team,state){return {...team,players:team.players.filter(p=>!blocked(state,p.id))};}
- function plan(team,previous,state,fitness){const L=root.FIFOSLineup,t=eligible(team,state);if(previous&&!previous.ids.some(id=>blocked(state,id))){const bench=previous.bench.filter(id=>!blocked(state,id));for(const p of t.players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id)))if(bench.length<previous.bench.length&&!previous.ids.includes(p.id)&&!bench.includes(p.id))bench.push(p.id);return L.validate(t,{...previous,bench});}
-  if(!previous&&!team.startingXI.some(id=>blocked(state,id)))return L.defaultPlan(t);
-  const formation=previous?.formation||team.formation||"4-3-3";return L.auto(t,Object.hasOwn(L.F,formation)?formation:"4-3-3",null,false,fitness);
+ function plan(team,previous,state,fitness){
+  const L=root.FIFOSLineup,t=eligible(team,state),by=new Map(t.players.map(p=>[p.id,p]));
+  if(!previous){if(!team.startingXI.some(id=>blocked(state,id)))return L.defaultPlan(t);previous=L.defaultPlan(team);}
+  const formation=Object.hasOwn(L.F,previous.formation)?previous.formation:"4-3-3",slots=L.slots(formation),ids=Array(11).fill(null),used=new Set();
+  for(let i=0;i<slots.length;i++){const id=previous.ids?.[i];if(!used.has(id)&&L.fit(by.get(id),slots[i].position)){ids[i]=id;used.add(id);}}
+  // Preserve all eligible starters; pick a fit replacement only for vacant positions.
+  const vacant=slots.map((slot,i)=>({slot,i})).filter(x=>!ids[x.i]).sort((a,b)=>Number(b.slot.position==="GK")-Number(a.slot.position==="GK"));
+  for(const {slot,i} of vacant){
+   const candidates=t.players.filter(p=>!used.has(p.id)&&L.fit(p,slot.position)).sort((a,b)=>{
+    const strength=p=>p.overall*L.fit(p,slot.position)*(fitness&&root.FIFOSFitness?root.FIFOSFitness.factor(root.FIFOSFitness.value(fitness,p.id)):1);
+    return strength(b)-strength(a)||a.id.localeCompare(b.id);
+   });
+   if(!candidates.length)return L.auto(t,formation,null,false,fitness);
+   ids[i]=candidates[0].id;used.add(ids[i]);
+  }
+  const targetBench=Math.min(L.BENCH,previous.bench?.length??L.BENCH);
+  const bench=(previous.bench||[]).filter(id=>by.has(id)&&!used.has(id)).slice(0,targetBench);
+  for(const p of t.players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id)))if(bench.length<targetBench&&!used.has(p.id)&&!bench.includes(p.id))bench.push(p.id);
+  try{return L.validate(t,{formation,ids,bench,...(previous.roles&&previous.formation===formation?{roles:[...previous.roles]}:{})});}catch{return L.auto(t,formation,null,false,fitness);}
+ }
+ function restoreAfterMatch(team,before,after){
+  const L=root.FIFOSLineup,pending={...(before.injuryReturns||{})},roster=new Map(team.players.map(p=>[p.id,p]));
+  let previous;
+  try{previous=plan(team,before.lineup,before.discipline,before.fitness);}catch{return after;}
+  const slots=L.slots(previous.formation);
+  // Record the position of a newly injured starting player, not an injured substitute.
+  for(let i=0;i<previous.ids.length;i++){
+   const id=previous.ids[i],old=status(before.discipline,id),now=status(after.discipline,id);
+   if(!old.injury&&now.injury>0&&!pending[id])pending[id]={formation:previous.formation,index:i,position:slots[i].position};
+  }
+  let next;
+  try{next=plan(team,after.lineup||previous,after.discipline,after.fitness);}catch{return {...after,injuryReturns:pending};}
+  const available=eligible(team,after.discipline),positions=L.slots(next.formation);
+  for(const [id,spot] of Object.entries(pending)){
+   if(!roster.has(id)){delete pending[id];continue;}
+   if(blocked(after.discipline,id))continue;
+   if(next.ids.includes(id)){delete pending[id];continue;}
+   const p=roster.get(id),index=spot.formation===next.formation&&positions[spot.index]?.position===spot.position?spot.index:positions.findIndex(s=>s.position===spot.position);
+   if(index<0||!L.fit(p,positions[index].position)){delete pending[id];continue;}
+   try{next=L.assign(available,next,index,id);delete pending[id];}catch{/* keep pending until a legal line-up is available */}
+  }
+  return {...after,lineup:next,injuryReturns:pending};
  }
  function removed(events,id,minute){return (events||[]).some(e=>e.playerId===id&&e.minute<=minute&&(e.type==="red"||e.type==="injury"));}
  function activeMinutes(events,id,after,minutes){const e=(events||[]).find(e=>e.playerId===id&&(e.type==="red"||e.type==="injury"));return e?Math.max(0,Math.min(minutes,e.minute-after)):minutes;}
@@ -69,5 +108,5 @@
   }
   if(n.returned||n.injury||n.ban||n.yellows)next[p.id]=n;}
  for(const f of fixtures.filter(f=>f.round===round))for(const e of f.report?.incidents||[]){if(e.type==="foul")continue;const n=next[e.playerId]||{injury:0,ban:0,yellows:0};if(e.type==="injury"&&e.games>=n.injury)Object.assign(n,{injury:e.games,duration:e.games,diagnosis:diagnosis(e),returned:false});if(e.type==="red")n.ban=Math.max(n.ban,e.games);if(e.type==="yellow"){n.yellows++;if(n.yellows>=YELLOW_LIMIT){n.yellows=0;n.ban=Math.max(n.ban,1);}}next[e.playerId]=n;}return next;}
- root.FIFOSDiscipline={YELLOW_LIMIT,MAX_REMOVALS,blocked,label,eligible,plan,removed,activeMinutes,incidents,counts,tendencies,diagnosis,medical,cupRecovery,recover};
+ root.FIFOSDiscipline={YELLOW_LIMIT,MAX_REMOVALS,blocked,label,eligible,plan,restoreAfterMatch,removed,activeMinutes,incidents,counts,tendencies,diagnosis,medical,cupRecovery,recover};
 })(globalThis);
