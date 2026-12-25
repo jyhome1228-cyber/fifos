@@ -18,13 +18,13 @@ try {
  await page.locator('[data-action="new"]').click({timeout:45000});
  await page.locator('#manager').fill('입체경기 QA');
  await text('프로필 선택');
- await page.getByRole('checkbox',{name:/마커스 휘트필드/}).click();
+ await page.getByRole('button',{name:/마커스 휘트필드/}).click();
  await text('감독 선택 완료');
- await page.getByRole('checkbox',{name:/잉글랜드 4개 리그/}).click();
+ await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();
  await text('국가 선택 완료');
- await page.getByRole('checkbox',{name:/잉글랜드 1부 리그/}).click();
+ await page.getByRole('button',{name:/잉글랜드 1부 리그/}).click();
  await text('리그 선택 완료');
- await page.getByRole('checkbox',{name:/앨더윅 FC/}).click();
+ await page.getByRole('button',{name:/앨더윅 FC/}).click();
  await text('이 구단 선택');
  await text('커리어 시작');
  await click('[data-action="simulate"]');

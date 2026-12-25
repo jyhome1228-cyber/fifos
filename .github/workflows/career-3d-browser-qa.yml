@@ -30,5 +30,7 @@ jobs:
         if: always()
         with:
           name: career-3d-qa
-          path: career-3d-qa*.{png,json}
+          path: |
+            career-3d-qa*.png
+            career-3d-qa.json
           if-no-files-found: warn
