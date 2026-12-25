@@ -56,7 +56,7 @@ const gameCtx={...ctx,window:{requestAnimationFrame:fn=>{gameCtx.raf=fn;return 1
 vm.createContext(gameCtx);
 vm.runInContext(source.slice(source.indexOf("function addedMinutes("),source.indexOf("function broadcastScore(")),gameCtx);
 vm.runInContext(source.slice(source.indexOf("function spatialNextMinute("),source.indexOf("function spatialRevealOfficials(")),gameCtx);
-vm.runInContext(source.slice(source.indexOf("function spatialLoop("),source.indexOf("function renderSpatialLive(")),gameCtx);
+vm.runInContext(source.slice(source.indexOf("const GOAL_HOLD_MS="),source.indexOf("function renderSpatialLive(")),gameCtx);
 const running={fixture:lastFixture,frames:lastFrames,minute:0,spatialProgress:1,speed:4,paused:false,finished:false};
 gameCtx.liveSession=running;gameCtx.spatialLoop(running);
 let time=0;
