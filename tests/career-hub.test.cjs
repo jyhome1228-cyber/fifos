@@ -2,11 +2,20 @@
 // Run: node tests/career-hub.test.cjs
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const listeners=new Map(),node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}},dialog={innerHTML:"",open:false,showModal(){this.open=true},close(){this.open=false}};
-let scrolls=0;
+const listeners=new Map(),node={setAttribute(){},innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}},dialog={innerHTML:"",open:false,showModal(){this.open=true},close(){this.open=false}};
+let scrolls=0,current;
+node.querySelector=q=>q==="#player-transaction"?current:null;
+node.insertAdjacentHTML=()=>{
+ const handlers={};
+ current={handlers,querySelector(){return null},addEventListener(k,fn){handlers[k]=fn},showModal(){},close(){},remove(){current=null}};
+};
+function confirmTx(){
+ assert(current);
+ current.handlers.click({target:{closest:()=>({hasAttribute:k=>k==="data-tx-confirm"})},stopPropagation(){}});
+}
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(id){return id==="squad-player-dialog"?dialog:node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){scrolls++}});ctx.window=ctx;
-for(const n of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","growth","mindset","office"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["referees","engine","competitions","world-season","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","growth","mindset","office"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const file of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(file),ctx);
 const league=ctx.FIFOSCore.world([require("../data/england-division-1.json")])[0],team=league.teams[0],coach=ctx.FORZACoaches.profiles[0],career={...ctx.FIFOSCore.createCareer(coach.nameKo,league,team.id,"hub-test"),managerProfileId:coach.id},players=ctx.FIFOSPlayerPacks.validate(require("../data/special-players.json"));
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__hub={setup(s,l,p){state.page="dashboard";state.career=s;state.tab="overview";leagues=[l,...["GER","FRA","ITA","ESP"].map(code=>({id:code+"1",ready:false,teams:[{id:code+"-A",nameKo:code+" A"},{id:code+"-B",nameKo:code+" B"}]}))];packPlayers=p;core.write(localStorage,s);render();},rerender:()=>render(),dirty(){state.lineupDirty=true;render();},clean(){state.lineupDirty=false;render();},career(){return state.career},round(s){state.career=s;state.tab="overview";render();}};',ctx);
@@ -54,8 +63,8 @@ click({tab:"club"});assert.match(node.innerHTML,/구단 역사/);assert.match(no
 click({tab:"packs"});assert.match(node.innerHTML,/data-pack-open/);assert.doesNotMatch(node.innerHTML,/class="pack-collection-grid"/);
 click({packOpen:"standard"});click({packSkip:"1"});click({packClose:"1"});const got=ctx.__hub.career().specialPacks.owned[0];assert.ok(got);
 click({tab:"cards"});assert.match(node.innerHTML,/class="pack-collection-grid"/);assert.doesNotMatch(node.innerHTML,/data-pack-open=/);
-click({tab:"upgrade"});assert.match(node.innerHTML,/강화 단계 및 성공 확률/);assert.match(node.innerHTML,/100%/);assert.match(node.innerHTML,/10%/);click({upgradePlayer:id});click({upgradeAttempt:id});assert.match(node.innerHTML,/강화 진행 중/);assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).balance,900);click({upgradeAttempt:id});assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).history.length,1);click({upgradeSkip:"1"});assert.match(node.innerHTML,/강화 성공/);click({upgradeClose:"1"});assert.ok(node.innerHTML.includes("강화 +1"));
-click({tab:"squad"});click({player:id});assert.ok(dialog.innerHTML.includes("강화 +1"));click({upgradeGo:id});assert.match(node.innerHTML,/강화 비용/);click({upgradeFilter:"cards"});assert.match(node.innerHTML,/획득 카드/);click({upgradePlayer:got});click({upgradeAttempt:got});click({upgradeSkip:"1"});click({upgradeClose:"1"});click({tab:"cards"});assert.ok(node.innerHTML.includes("강화 +1"));
+click({tab:"upgrade"});assert.match(node.innerHTML,/강화 단계 및 성공 확률/);assert.match(node.innerHTML,/100%/);assert.match(node.innerHTML,/10%/);click({upgradePlayer:id});click({upgradeAttempt:id});confirmTx();assert.match(node.innerHTML,/강화 진행 중/);assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).balance,900);click({upgradeAttempt:id});assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).history.length,1);click({upgradeSkip:"1"});assert.match(node.innerHTML,/강화 성공/);click({upgradeClose:"1"});assert.ok(node.innerHTML.includes("강화 +1"));
+click({tab:"squad"});click({player:id});assert.ok(dialog.innerHTML.includes("강화 +1"));click({upgradeGo:id});assert.match(node.innerHTML,/강화 비용/);click({upgradeFilter:"cards"});assert.match(node.innerHTML,/획득 카드/);click({upgradePlayer:got});click({upgradeAttempt:got});confirmTx();click({upgradeSkip:"1"});click({upgradeClose:"1"});click({tab:"cards"});assert.ok(node.innerHTML.includes("강화 +1"));
 click({tab:"training"});assert.match(node.innerHTML,/성장/);assert.match(node.innerHTML,/선수 컨디션/);assert.match(node.innerHTML,/선수단 평균 체력/);click({player:id});assert.match(dialog.innerHTML,/선수 상세정보/);
 click({tab:"cards"});click({packPlayer:got});click({packRegister:got});click({packRegisterConfirm:got});assert.equal(ctx.__hub.career().recruits.length,1);click({packClose:"1"});
 click({tab:"upgrade"});click({upgradeFilter:"cards"});assert.ok(!node.innerHTML.includes("data-upgrade-attempt="));

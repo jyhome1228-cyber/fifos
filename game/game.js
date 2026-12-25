@@ -356,25 +356,52 @@ function homeSeasonSummary(s,l,t,own,fixtures,total,sharedRank=false){
  const photo=stadiumPhoto(t,"hub-season-stadium",true),v=s.completedSeason&&s.fixtures?.length?seasonVerdict(s):{title:"정규 리그 종료",target:"모든 리그 경기를 완료했습니다."};
  return '<div class="hub-season-complete"><div class="hub-season-finish-hero">'+photo+'<div class="hub-season-finish-copy">'+logo(t,"hub-season-finish-crest",true)+'<div><span>'+esc(s.season)+' · '+esc(l.nameKo)+'</span><h3>'+v.title+'</h3><p>'+v.target+(v.detail?" · "+v.detail:"")+'</p></div></div></div><div class="hub-season-finish-body"><dl class="hub-season-finish-stats"><div><dt>최종 순위</dt><dd>'+(sharedRank?'공동 ':'')+number(own?.rank,"위")+' <small>/ '+total+'팀</small></dd></div><div><dt>승점</dt><dd>'+number(own?.points,"점")+'</dd></div><div><dt>완료 경기</dt><dd>'+number(own?.p)+' <small>/ '+fixtures.length+'경기</small></dd></div></dl><div class="ops-actions"><button class="ops-next" data-action="next-season">'+FIFOSWorldSeason.yearAfter(s.season)+' 시즌 시작</button><button class="button secondary" data-tab="world" type="button">시즌 결산 보기</button><button class="button secondary" data-tab="contracts">계약 관리</button></div></div></div>';
 }
+function campaignLabel(id){
+ return core.NAMES[id]||comp.EU[id]?.nameKo||comp.NATIONS[id.slice(0,3)]?.nameKo||id;
+}
+function campaignSummary(record){
+ if(!record)return "";
+ const {row,league,next,cups,ticket,season}=record;
+ const stats=[["최종 순위",row.rank+"위"],["승점",row.points+"점"],["승·무·패",[row.w,row.d,row.l].join(" · ")],["득점·실점",row.gf+" · "+row.ga]];
+ return '<section class="campaign"><header>'+leagueLogo(league,"campaign-mark")+'<div><small>'+esc(season)+' · '+esc(campaignLabel(league))+'</small><h2>'+esc(record.title)+'</h2></div></header><dl>'+stats.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>'+
+ cups.map(x=>'<div class="campaign-line">'+cupLogo(x.key,"campaign-icon")+'<span>'+esc(campaignLabel(x.key))+'</span><b>'+esc(x.stage)+'</b>'+(x.final?'<button type="button" data-final-season="'+esc(season)+'" data-final-cup="'+esc(x.key)+'">결승 결과</button>':'')+'</div>').join("")+
+ '<footer>다음 시즌 · '+esc(campaignLabel(next))+(ticket?'<strong>'+esc(campaignLabel(ticket))+' 진출</strong>':'')+'</footer></section>';
+}
+function clubHistory(s){
+ const records=(s.seasonHistory||[]).slice().reverse().map(h=>FIFOSWorldSeason.seasonRecord(h,s.clubId)).filter(Boolean);
+ if(!records.length)return "";
+ const wins=records.reduce((n,r)=>n+r.trophies.length,0);
+ return '<details class="career-history"><summary>구단 시즌 기록 <span>'+records.length+'시즌 · 우승 '+wins+'회 · 승격 '+records.filter(r=>r.up).length+'회</span></summary>'+
+ records.map(r=>'<button type="button" data-archive-season="'+esc(r.season)+'"><span>'+esc(r.season)+' · '+esc(campaignLabel(r.league))+'</span><b>'+r.row.rank+'위 · '+r.row.points+'점</b><span>'+esc(r.title)+'</span><span>'+esc(r.cups.map(x=>campaignLabel(x.key)+" "+x.stage).join(" · "))+'</span></button>').join("")+'</details>';
+}
 function worldSeasonPanel(s){
  const W=window.FIFOSWorldSeason,world=seasonLeagues(s),history=s.seasonHistory||[],selected=state.worldSeason&&state.worldSeason!==s.season?history.find(h=>h.season===state.worldSeason):null;
  let result=selected||null,err="";const pending=!selected&&s.completedSeason?extraDue(s):null;
  if(!selected&&s.completedSeason&&!pending){try{result=W.complete(s,leagues)}catch(e){err=e.message}}
- const tables=result?.tables||Object.fromEntries(world.map(l=>[l.id,W.table(s,l)])),id=world.some(l=>l.id===state.worldLeague)?state.worldLeague:s.leagueId,l=world.find(x=>x.id===id),rows=tables[id]||[],rules=comp.leagueRules(id),moves=result?.moves||[],ownMove=moves.find(m=>m.id===s.clubId),final=!!result;
+ const tables=result?.tables||Object.fromEntries(world.map(l=>[l.id,W.table(s,l)])),id=world.some(l=>l.id===state.worldLeague)?state.worldLeague:s.leagueId,l=world.find(x=>x.id===id),rows=tables[id]||[],rules=comp.leagueRules(id),moves=result?.moves||[],final=!!result;
  const name=id=>esc(byClub(id)?.nameKo||id);
  const pick=(v,label,attr,active)=>'<button type="button" '+attr+'="'+esc(v)+'" class="'+(active?"active":"")+'" aria-pressed="'+active+'">'+label+'</button>';
  const seasonTabs='<nav class="world-season-tabs" aria-label="시즌 선택">'+pick(s.season,s.season+" · 현재","data-world-season",!selected)+history.slice().reverse().map(h=>pick(h.season,h.season,"data-world-season",selected===h)).join("")+'</nav>';
  const cards='<div class="world-leagues">'+world.map(q=>{const r=tables[q.id]||[],top=r[0],played=top?.p||0;return pick(q.id,leagueLogo(q.id,"world-league-logo")+'<span><b>'+esc(q.nameKo)+'</b><small>'+r.length+'팀 · '+played+' / '+(2*(r.length-1))+'경기</small></span><span class="world-leader">'+(played&&top?logo(byClub(top.id),"tiny-crest")+name(top.id):"개막 전")+'</span>',"data-world-league",q.id===id)}).join("")+'</div>';
- const status=(r,i)=>{const m=moves.find(m=>m.id===r.id);if(final)return m?(Number(m.to.slice(3))<Number(m.from.slice(3))?["승격","up"]:["강등","down"]):i===0?["우승","champ"]:["잔류",""];return r.p?(rules.automatic&&i<rules.automatic?["자동 승격권","up"]:rules.playoff.includes(i+1)?["플레이오프권","po"]:rules.relegation&&i>=rows.length-rules.relegation?["강등권","down"]:rules.relegation&&i>=rows.length-4?["잔류 PO","po"]:["—",""]):["—",""];};
+ const status=(r,i)=>{
+  const m=moves.find(m=>m.id===r.id),eu=id.endsWith("1")&&i<8?(i<4?"CEC":"컨퍼런스 컵"):"";
+  if(final){
+   if(m)return Number(m.to.slice(3))<Number(m.from.slice(3))?[i===0?"우승 · 승격":"승격","up"]:["강등","down"];
+   const ticket=Object.keys(result.europe||{}).find(k=>result.europe[k].includes(r.id));
+   return [([i===0?"우승":"",ticket==="CONF"?"컨퍼런스 컵":ticket].filter(Boolean).join(" · ")||"잔류"),i===0?"champ":ticket?"up":""];
+  }
+  return r.p?(eu?[eu+" 진출권","up"]:rules.automatic&&i<rules.automatic?["자동 승격권","up"]:rules.playoff.includes(i+1)?["플레이오프권","po"]:rules.relegation&&i>=rows.length-rules.relegation?["강등권","down"]:rules.relegation&&i>=rows.length-4?["잔류 PO","po"]:["—",""]):["—",""];
+ };
  const standings='<section class="dash-card world-table"><div class="competition-head"><h2 class="competition-label">'+leagueLogo(id,"competition-mark")+'<span>'+esc(l.nameKo)+'</span></h2><span>'+ (final?"최종 순위":"진행 순위")+'</span></div><div class="table-scroll"><table class="standing-table"><thead><tr><th>순위</th><th>구단</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득점</th><th>실점</th><th>득실</th><th>승점</th><th>구분</th></tr></thead><tbody>'+rows.map((r,i)=>{const [label,cls]=status(r,i);return '<tr class="'+(r.id===s.clubId?"my-club":"")+'"><td>'+(r.p?r.rank:"—")+'</td><td>'+bookLabel(r.id)+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td>'+(r.gd>0?"+":"")+r.gd+'</td><td><strong>'+r.points+'</strong></td><td><span class="world-status '+cls+'">'+label+'</span></td></tr>'}).join("")+'</tbody></table></div><p class="comp-note">승점 → 골득실 → 득점 → 승리 → 상대 전적 → 동률 시 추첨</p></section>';
  const movement=final?worldMovementSummary(s,result):"";
  const poState=!selected&&s.completedSeason&&id===s.leagueId?W.promotion(s,leagues):null;const poRows=final?Object.values(result.playoffs).flat().filter(f=>f.upper===id||f.lower===id||(!f.upper&&result.playoffs[id]?.includes(f))):poState?.matches;const po=poRows?.length?'<section class="dash-card world-po"><h2>승강 플레이오프 결과</h2>'+poRows.map((f,i)=>'<div><span>'+(f.cup||(i===2?"결승":"준결승"))+'</span>'+bookLabel(f.home)+'<b>'+cupScore(f)+'</b>'+bookLabel(f.away)+'<small>'+(f.winner?name(f.winner)+' '+(f.penalties?"승부차기 승":"승"):"경기 예정")+'</small></div>').join("")+'</section>':"";
- const hero=final?'<div class="world-final"><div><small>'+esc(result.season)+' 시즌 결산</small><h1>SEASON COMPLETE</h1><p>'+name(s.clubId)+' · '+(result.tables[result.ownLeague]?.find(r=>r.id===s.clubId)?.rank||'—')+'위 · '+(ownMove?(Number(ownMove.to.slice(3))<Number(ownMove.from.slice(3))?"승격 확정":"강등 확정"):(Object.values(result.playoffs||{}).flat().some(f=>f.away===s.clubId&&f.lower===result.ownLeague)?"승격 실패 · 잔류":"잔류 확정"))+' · '+esc(core.NAMES[result.newLeague])+'</p></div>'+(!selected?'<button type="button" class="ops-next" data-action="next-season">'+W.yearAfter(s.season)+' 시즌 시작</button>':'<button type="button" class="button secondary" data-tab="overview">현재 시즌 홈</button>')+'</div>':'<header class="world-head"><div><h1>전체 리그 · 승강제</h1><p>'+esc(s.season)+' 시즌 · '+world.length+'개 리그 · '+world.reduce((n,q)=>n+q.teams.length,0)+'개 구단</p></div><span>'+(pending?"대회 경기 진행 중":"시즌 진행 중")+'</span></header>';
+ const record=final?W.seasonRecord(result,s.clubId):null;
+ const hero=final?'<div class="world-final"><div><small>'+esc(result.season)+' 시즌 결산</small><h1>'+name(s.clubId)+'</h1></div>'+(!selected?'<button type="button" class="ops-next" data-action="next-season">'+W.yearAfter(s.season)+' 시즌 시작</button>':'<button type="button" class="button secondary" data-tab="overview">현재 시즌 홈</button>')+'</div>'+campaignSummary(record)+'<dialog id="crown-show" aria-label="결승 결과"></dialog>':'<header class="world-head"><div><h1>전체 리그 · 승강제</h1><p>'+esc(s.season)+' 시즌 · '+world.length+'개 리그 · '+world.reduce((n,q)=>n+q.teams.length,0)+'개 구단</p></div><span>'+(pending?"대회 경기 진행 중":"시즌 진행 중")+'</span></header>';
  const eu=final?worldEuropeanSummary(s,result):"";
  const awards=selected&&selected.awards?.length?'<section class="dash-card"><h2>내 리그 시즌 시상식</h2>'+selected.awards.map(a=>'<p><strong>'+esc(a.label)+'</strong> · '+a.players.map(p=>esc(p.name)).join(", ")+'</p>').join("")+'</section>':"";
- return '<div class="world-season">'+hero+(pending?'<section class="dash-card competition-next"><h2>'+esc(cupLabel(pending))+'</h2><p>'+clubLabel(pending.home)+' VS '+clubLabel(pending.away)+'</p>'+button("경기 시작","simulate","button primary")+'</section>':"")+(err||state.error?'<p class="error" role="alert">'+esc(err||state.error)+'</p>':"")+seasonTabs+cards+standings+po+movement+eu+awards+'</div>';
+ return '<div class="world-season">'+hero+(pending?'<section class="dash-card competition-next"><h2>'+esc(cupLabel(pending))+'</h2><p>'+clubLabel(pending.home)+' VS '+clubLabel(pending.away)+'</p>'+button("경기 시작","simulate","button primary")+'</section>':"")+(err||state.error?'<p class="error" role="alert">'+esc(err||state.error)+'</p>':"")+seasonTabs+clubHistory(s)+cards+standings+po+movement+eu+awards+'</div>';
 }
-function rankPanel(s,l){const rows=comp.standings(l.teams.map(t=>t.id),s.fixtures),started=rows.some(r=>r.p>0),rules=comp.leagueRules(l.id);return '<section class="dash-card"><h1 class="competition-label" data-motion-text="title">'+leagueLogo(l.id,"competition-mark")+'<span>'+esc(l.nameKo)+' 순위표</span></h1><p class="comp-note">'+(started?"승점, 골득실, 득점, 승리 순으로 집계합니다. 최종 동률은 상대 전적 및 추첨으로 결정합니다.":"시즌 시작 전 · 첫 경기 후 순위 집계")+'</p><div class="table-scroll"><table class="standing-table"><thead><tr><th>순위</th><th>구단</th><th>승점</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득점</th><th>실점</th><th>득실</th><th>최근 5경기</th></tr></thead><tbody>'+rows.map((r,i)=>{const p=i+1;let group="";if(started){if(rules.automatic&&p<=rules.automatic)group="promote";else if(rules.playoff.includes(p))group="playoff";else if(rules.relegation&&p>rows.length-rules.relegation)group="relegate";else if(rules.relegation&&p>rows.length-4)group="playoff";else if(l.id.endsWith("1")&&p<=3)group="champion";else if(l.id.endsWith("1")&&p<=5)group="conference";}return '<tr data-book="'+esc(r.id)+'" class="'+group+(r.id===s.clubId?' my-club':'')+'"><td>'+(started?r.rank:"—")+'</td><td><button type="button" class="cb-link" data-book="'+esc(r.id)+'">'+clubLabel(r.id)+'</button></td><td><strong>'+r.points+'</strong></td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td>'+(r.gd>0?"+":"")+r.gd+'</td><td><div class="table-form">'+(prematchForm({previous:s,fixture:{round:Infinity}},r.id).reverse().map(x=>'<span class="prep-form-token '+x.result+'" title="'+x.round+'R · '+esc(byClub(x.opponent)?.nameKo)+' '+x.gf+'–'+x.ga+'">'+({win:"승",draw:"무",loss:"패"}[x.result])+'</span>').join("")||"—")+'</div></td></tr>'}).join("")+'</tbody></table></div><div class="comp-key">'+(l.id.endsWith("1")?'<span><i class="champion"></i>1~3위 CEC</span><span><i class="conference"></i>4~5위 컨퍼런스 컵</span>':'')+(rules.automatic?'<span><i class="promote"></i>1~'+rules.automatic+'위 자동 승격</span>':'')+(rules.playoff.length?'<span><i class="playoff"></i>'+rules.playoff[0]+'~'+rules.playoff.at(-1)+'위 승격 PO</span>':'')+(rules.relegation?'<span><i class="playoff"></i>하위 3·4위 잔류 PO</span><span><i class="relegate"></i>하위 '+rules.relegation+'팀 강등</span>':'<span>현재 최하위 리그 · 강등 없음</span>')+'</div></section>';}
+function rankPanel(s,l){const rows=s.completedSeason?FIFOSWorldSeason.table(s,l,true):comp.standings(l.teams.map(t=>t.id),s.fixtures),started=rows.some(r=>r.p>0),rules=comp.leagueRules(l.id);return '<section class="dash-card"><h1 class="competition-label" data-motion-text="title">'+leagueLogo(l.id,"competition-mark")+'<span>'+esc(l.nameKo)+' 순위표</span></h1><p class="comp-note">'+(started?"승점, 골득실, 득점, 승리 순으로 집계합니다. 최종 동률은 상대 전적 및 추첨으로 결정합니다.":"시즌 시작 전 · 첫 경기 후 순위 집계")+'</p><div class="table-scroll"><table class="standing-table"><thead><tr><th>순위</th><th>구단</th><th>승점</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득점</th><th>실점</th><th>득실</th><th>최근 5경기</th></tr></thead><tbody>'+rows.map((r,i)=>{const p=i+1;let group="";if(started){if(rules.automatic&&p<=rules.automatic)group="promote";else if(rules.playoff.includes(p))group="playoff";else if(rules.relegation&&p>rows.length-rules.relegation)group="relegate";else if(rules.relegation&&p>rows.length-4)group="playoff";else if(l.id.endsWith("1")&&p<=4)group="champion";else if(l.id.endsWith("1")&&p<=8)group="conference";}return '<tr data-book="'+esc(r.id)+'" class="'+group+(r.id===s.clubId?' my-club':'')+'"><td>'+(started?r.rank:"—")+'</td><td><button type="button" class="cb-link" data-book="'+esc(r.id)+'">'+clubLabel(r.id)+'</button></td><td><strong>'+r.points+'</strong></td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td>'+(r.gd>0?"+":"")+r.gd+'</td><td><div class="table-form">'+(prematchForm({previous:s,fixture:{round:Infinity}},r.id).reverse().map(x=>'<span class="prep-form-token '+x.result+'" title="'+x.round+'R · '+esc(byClub(x.opponent)?.nameKo)+' '+x.gf+'–'+x.ga+'">'+({win:"승",draw:"무",loss:"패"}[x.result])+'</span>').join("")||"—")+'</div></td></tr>'}).join("")+'</tbody></table></div><div class="comp-key">'+(l.id.endsWith("1")?'<span><i class="champion"></i>1~4위 CEC</span><span><i class="conference"></i>5~8위 컨퍼런스 컵</span>':'')+(rules.automatic?'<span><i class="promote"></i>1~'+rules.automatic+'위 자동 승격</span>':'')+(rules.playoff.length?'<span><i class="playoff"></i>'+rules.playoff[0]+'~'+rules.playoff.at(-1)+'위 승격 PO</span>':'')+(rules.relegation?'<span><i class="playoff"></i>하위 3·4위 잔류 PO</span><span><i class="relegate"></i>하위 '+rules.relegation+'팀 강등</span>':'<span>현재 최하위 리그 · 강등 없음</span>')+'</div></section>';}
 // Crown Cup dates are shared across divisions. League rounds remain independent.
 function diaryDates(s){
  const year=Number(s.season.slice(0,4)),n=Math.max(...s.fixtures.map(f=>f.round)),day=86400000;
@@ -423,7 +450,7 @@ function crown(s,played=null){
  result.champion=draw.champion;
  return result;
 }
-function cupSave(s,c){return c?{...s,crownCup:{season:s.season,rounds:c.rounds}}:s}
+function cupSave(s,c){return c?{...s,crownCup:{season:s.season,rounds:c.rounds,champion:c.champion}}:s}
 function playableCup(f){return [f.home,f.away].every(id=>rawClub(id)?.startingXI?.length===11&&rawClub(id).players?.length>=11)}
 function extraDue(s){return window.FIFOSWorldSeason.extraDue(s,leagues)}
 function nextExtra(s){return crown(s)?.due||extraDue(s)}
@@ -465,7 +492,7 @@ function cupCommit(base,fixture,starters){
   const W=window.FIFOSWorldSeason,stored=W.storeExtra(base,leagues,fixture),game=stored.extraMatches[fixture.id];
   const fit=liveSession?.next?.fitness;
   const next=payMatch({...stored,fitness:fit?{...base.fitness,...fit}:base.fitness},game,true,base,starters);next.quickLeft=2;core.update(careerStorage(),base,next);
-  showPostmatch(game,next);if(game.kicks||game.knockout&&game.cup.startsWith("결승"))crownShow(game,!game.kicks);return;
+  showPostmatch(game,next);if(game.kicks||game.knockout&&game.leg!==1&&game.cup.startsWith("결승"))crownShow(game,!game.kicks);return;
  }
  const c=crown(base,fixture),last=c.rounds.at(-1),game=last.fixtures.find(g=>[g.home,g.away].includes(base.clubId));
  if(!game)throw Error("컵 경기 결과를 찾을 수 없습니다.");
@@ -476,7 +503,7 @@ function cupCommit(base,fixture,starters){
 function cupScore(f){return match.played(f)?f.homeGoals+" : "+f.awayGoals+(f.aggregate?" · 합계 "+f.aggregate.join("–"):"")+(f.shootout?" · PK "+f.shootout:""):"VS"}
 function cupWinner(f){
  if(!f||!match.played(f))return "";
- return f.tieWinner||f.penaltyWinner||(f.homeGoals>f.awayGoals?f.home:f.away);
+ return f.tieWinner||f.penaltyWinner||(f.homeGoals===f.awayGoals?"":f.homeGoals>f.awayGoals?f.home:f.away);
 }
 function playPens(game,rand){
  let h=0,a=0;game.kicks=[];
@@ -496,16 +523,21 @@ function bracket(s,c,stage){
  const mine=f=>f&&[f.home,f.away].includes(s.clubId);
  // Follow the actual draw. The qualifying round includes teams with byes.
  const top=rounds[index+1]||stage,prior=rounds[rounds.indexOf(top)-1];
+ const returnLeg=top.leg===2&&prior?.leg===1;
  const quarters=top.label==="결승"?rounds[rounds.indexOf(top)-2]:null;
  function node(f,r){
-  const won=cupWinner(f);
+  const won=f.leg===1?"":cupWinner(f);
   return '<div class="rise-game"><div class="rise-round">'+esc(r.label)+'</div><div class="knock-node '+(mine(f)?"knock-own":"")+'">'+["home","away"].map(side=>{
    const id=f[side],score=f[side+"Goals"];
    return '<div class="'+(won===id?"advanced":"")+'">'+logo(rawClub(id),"ko-mark")+'<span>'+team(id)+(id===s.clubId?'<em>내 팀</em>':'')+'</span><b>'+(score??"–")+'</b></div>';
-  }).join("")+(f.shootout?(f.kicks?.length?'<button type="button" data-pens="'+r.round+':'+f.id+'">▶ 승부차기 '+esc(f.shootout)+'</button>':'<small>PK '+esc(f.shootout)+'</small>'):"")+'</div></div>';
+  }).join("")+(f.aggregate?'<small>합계 '+f.aggregate.join(" – ")+'</small>':"")+(f.shootout?(f.kicks?.length?'<button type="button" data-pens="'+r.round+':'+f.id+'">▶ 승부차기 '+esc(f.shootout)+'</button>':'<small>PK '+esc(f.shootout)+'</small>'):"")+'</div></div>';
  }
  function branch(f,r,prev,older){
   if(!prev)return {html:node(f,r),own:mine(f)};
+  if(r.leg===2&&prev.leg===1){
+   const first=prev.fixtures.find(g=>g.home===f.away&&g.away===f.home);
+   return {own:mine(f),html:node(f,r)+(first?node(first,prev):"")};
+  }
   const sources=[f.home,f.away].map(id=>{
    const g=prev.fixtures.find(game=>cupWinner(game)===id);
    if(g)return branch(g,prev,older);
@@ -513,23 +545,24 @@ function bracket(s,c,stage){
   });
   return {own:mine(f)||sources.some(x=>x.own),html:'<div class="rise-fork">'+node(f,r)+'<div class="rise-sources">'+sources.map(x=>'<div>'+x.html+'</div>').join("")+'</div></div>'};
  }
- const groups=top.fixtures.filter(f=>top.round===stage.round||mine(f)||stage.fixtures.some(g=>[f.home,f.away].includes(cupWinner(g)))).map(f=>branch(f,top,prior,quarters));
+ const groups=top.fixtures.filter(f=>returnLeg||top.round===stage.round||mine(f)||stage.fixtures.some(g=>[f.home,f.away].includes(cupWinner(g)))).map(f=>branch(f,top,prior,quarters));
  groups.sort((a,b)=>Number(b.own)-Number(a.own));
  const size=prior?4:8,pages=Math.ceil(groups.length/size),page=Math.max(0,Math.min(state.koPage||0,pages-1));
  const path=rounds.map(r=>{
   const f=r.fixtures.find(mine);
   if(!f&&!r.byes.includes(s.clubId))return "";
-  const score=!f?"부전승":!match.played(f)?"예정":cupWinner(f)===s.clubId?"승리":"패배";
+  const score=!f?"부전승":!match.played(f)?"예정":f.leg===1?cupScore(f):cupWinner(f)===s.clubId?(f.leg===2?"합계 승리":"승리"):(f.leg===2?"합계 패배":"패배");
   return '<button data-cup-stage="'+r.round+'" aria-pressed="'+(r===stage)+'">'+r.label+' · '+score+'</button>';
  }).join("");
- const heading=prior?esc(prior.label)+" 승자가 위쪽 "+esc(top.label)+"에서 만납니다.":"예선이 끝나면 다음 대진이 정해집니다.";
- return '<section class="ko-tree"><div class="ko-toolbar"><b>내 구단 여정</b>'+path+'</div><div class="rise-guide">'+heading+'</div><div class="rise-board '+(quarters?"rise-final":prior?"":"rise-start")+'">'+groups.slice(page*size,(page+1)*size).map(g=>'<article>'+(top.label==="결승"&&c.champion?'<div class="rise-cup">우승 · '+team(c.champion)+'</div>':"")+g.html+'</article>').join("")+'</div>'+(quarters?'<button class="rise-earlier" data-cup-stage="'+quarters.round+'">'+esc(quarters.label)+' 대진 보기</button>':"")+(pages>1?'<div class="five-tools">'+Array.from({length:pages},(_,i)=>'<button data-ko-page="'+i+'" aria-pressed="'+(i===page)+'">'+(i+1)+'</button>').join("")+'</div>':"")+'</section>';
+ const heading=returnLeg?"1·2차전 합계로 승부를 결정합니다. 합계가 같으면 승부차기를 합니다.":prior?esc(prior.label)+" 승자가 위쪽 "+esc(top.label)+"에서 만납니다.":"예선이 끝나면 다음 대진이 정해집니다.";
+ return '<section class="ko-tree"><div class="ko-toolbar"><b>내 구단 여정</b>'+path+'</div><div class="rise-guide">'+heading+'</div><div class="rise-board '+(quarters?"rise-final":prior?"":"rise-start")+'">'+groups.slice(page*size,(page+1)*size).map(g=>'<article>'+(top.label.startsWith("결승")&&top.leg!==1&&c.champion?'<div class="rise-cup">우승 · '+team(c.champion)+'</div>':"")+g.html+'</article>').join("")+'</div>'+(quarters?'<button class="rise-earlier" data-cup-stage="'+quarters.round+'">'+esc(quarters.label)+' 대진 보기</button>':"")+(pages>1?'<div class="five-tools">'+Array.from({length:pages},(_,i)=>'<button data-ko-page="'+i+'" aria-pressed="'+(i===page)+'">'+(i+1)+'</button>').join("")+'</div>':"")+'</section>';
 
 }
-function crownShow(f,champion=false){
+function crownShow(f,champion=false,replaySeason=""){
  const dialog=el.querySelector?.("#crown-show");if(!dialog?.showModal||!f)return;
  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement.dataset?.forzaReduceMotion==="true";
  const team=id=>esc(rawClub(id)?.nameKo||id);
+ if(champion&&f.leg===1)return;
  const title=cupWinner(f),kicks=f.kicks||[],brand=fixtureLogo(f,state.career.leagueId,"competition-mark night-mark"),name=f.competition==="PO"?"승강 플레이오프":comp.EU[f.competition]?.nameKo||comp.NATIONS[f.domestic]?.nameKo||"크라운 컵",victory=f.competition==="PO"?"승격 확정":name+" 우승";
  let n=reduced?kicks.length:0,timer;
  const crest=id=>logo(rawClub(id),"cup-night-mark");
@@ -537,7 +570,7 @@ function crownShow(f,champion=false){
   clearTimeout(timer);
   if(champion){
    const ribbon=Array.from({length:28},(_,i)=>'<i style="left:'+((i*37)%99)+'%;animation-delay:'+((i%9)*.12)+'s"></i>').join("");
-   dialog.innerHTML='<div class="fe-show fe-win"><div class="cup-ribbons" aria-hidden="true">'+ribbon+'</div><div>'+brand+'</div><small>'+esc(state.career.season)+' · '+esc(victory)+'</small><strong>CHAMPIONS</strong>'+logo(rawClub(title),"fe-emblem",true)+'<h2>'+team(title)+'</h2><div class="fe-score"><span>'+team(f.home)+'</span><b>'+(f.aggregate?f.aggregate.join(" : "):f.homeGoals+" : "+f.awayGoals)+'</b><span>'+team(f.away)+'</span></div><div class="fe-leg">'+(f.aggregate?'두 경기 합계 · 2차전 '+f.homeGoals+' : '+f.awayGoals:'결승전')+(f.shootout?' · 승부차기 '+f.shootout:'')+'</div><button class="button" data-end-show>'+(state.page==="postmatch"?"경기 결과 보기":"대진표 보기")+'</button></div>';return;
+   dialog.innerHTML='<div class="fe-show fe-win"><div class="cup-ribbons" aria-hidden="true">'+ribbon+'</div><div>'+brand+'</div><small>'+esc(replaySeason||state.career.season)+' · '+esc(victory)+'</small><strong>CHAMPIONS</strong>'+logo(rawClub(title),"fe-emblem",true)+'<h2>'+team(title)+'</h2><div class="fe-score"><span>'+team(f.home)+'</span><b>'+(f.aggregate?f.aggregate.join(" : "):f.homeGoals+" : "+f.awayGoals)+'</b><span>'+team(f.away)+'</span></div><div class="fe-leg">'+(f.aggregate?'두 경기 합계 · 2차전 '+f.homeGoals+' : '+f.awayGoals:'결승전')+(f.shootout?' · 승부차기 '+f.shootout:'')+'</div><button class="button" data-end-show>'+(replaySeason?"결산으로 돌아가기":state.page==="postmatch"?"경기 결과 보기":"대진표 보기")+'</button></div>';return;
   }
   const ended=n===kicks.length;
   const side=i=>{const id=i?f.away:f.home,list=kicks.filter((_,j)=>j%2===i);
@@ -552,7 +585,7 @@ function crownShow(f,champion=false){
   else if(!champion&&f.cup?.startsWith("결승")&&f.leg!==1){champion=true;paint()}
   else {
    dialog.close();
-   if(champion&&state.page!=="postmatch"){
+   if(champion&&!replaySeason&&state.page!=="postmatch"){
     state.tab="cups";state.cupCode=state.career.leagueId.slice(0,3);state.koPage=0;state.cupStage=0;
     render();el.querySelector?.(".ko-tree")?.scrollIntoView?.({block:"start"});
    }
@@ -1197,11 +1230,12 @@ function seasonVerdict(s){
  else if(r.rank>rows.length-rules.relegation){title="자동 강등 확정";next++}
  else if(r.rank===1)title="리그 우승";
  else if(rules.automatic)title="승격 실패 · 리그 잔류";
- return {title,detail,rank:tier+"부 "+r.rank+"위 · 승점 "+r.points,target:f&&!f.winner?"단판 승부 · 무승부 시 승부차기":"다음 시즌 "+next+"부 리그"};
+ const ticket=tier===1&&r.rank<=8?(r.rank<=4?"CEC":"CONF"):null;
+ return {champion:r.rank===1,ticket,title,detail,rank:tier+"부 "+r.rank+"위 · 승점 "+r.points,target:f&&!f.winner?"단판 승부 · 무승부 시 승부차기":"다음 시즌 "+next+"부 리그"+(ticket?" · "+comp.EU[ticket].nameKo+" 진출":"")};
 }
 function seasonPanel(s){
  const v=seasonVerdict(s);
- return '<div class="fe-verdict"><small>'+esc(s.season)+' · '+v.rank+'</small><h2>'+v.title+'</h2><div>'+v.detail+'</div><b>'+v.target+'</b></div>';
+ return (v.champion?'<strong class="league-winner">CHAMPIONS</strong>':'')+'<div class="fe-verdict"><small>'+esc(s.season)+' · '+v.rank+'</small><h2>'+v.title+'</h2><div>'+v.detail+'</div><b>'+v.target+'</b></div>';
 }
 function careerNotice(s,finished){
  const f=nextExtra(s),end=s.completedSeason&&(!finished?.cup||finished.competition==="PO"||!f);
@@ -1209,7 +1243,9 @@ function careerNotice(s,finished){
  const d=document.createElement("dialog");
  d.className="fe-notice";d.setAttribute("aria-label","경기 및 시즌 안내");
  const side=team=>'<div>'+logo(rawClub(team),"fe-emblem",true)+'<small>'+(team===s.clubId?"내 구단":"상대 구단")+'</small><b>'+esc(rawClub(team)?.nameKo||team)+'</b><span>'+divisionInfo(s,team)+'</span></div>';
- d.innerHTML='<div class="fe-show">'+(f?'':logo(rawClub(s.clubId),"fe-emblem",true))+(end?seasonPanel(s):"")+(f?'<small>'+esc(cupLabel(f))+'</small><div class="fe-duel">'+side(f.home)+'<em>VS</em>'+side(f.away)+'</div>':"")+'<button class="button">'+(f?"경기 준비로":"시즌 결산 보기")+'</button></div>';
+ const won=end&&!f&&seasonVerdict(s).champion;
+ const ribbons=won?'<div class="cup-ribbons" aria-hidden="true">'+Array.from({length:24},(_,i)=>'<i style="left:'+((i*37)%99)+'%;animation-delay:'+((i%9)*.12)+'s"></i>').join("")+'</div>':"";
+ d.innerHTML='<div class="fe-show'+(won?' fe-win':'')+'">'+ribbons+(f?'':logo(rawClub(s.clubId),"fe-emblem",true))+(end?seasonPanel(s):"")+(f?'<small>'+esc(cupLabel(f))+'</small><div class="fe-duel">'+side(f.home)+'<em>VS</em>'+side(f.away)+'</div>':"")+'<button class="button">'+(f?"경기 준비로":"시즌 결산 보기")+'</button></div>';
  el.append(d);d.onclose=()=>d.remove();d.querySelector("button").onclick=()=>{d.close();state.tab=f?"match":"world";render()};d.showModal();
 }
 function careerHome(s,l,t,fixtures,next,current){
@@ -1422,7 +1458,7 @@ function plannedCareerPanel(tab,s,t,plan){
 function clubPanel(s,t,l,plan,preview=false){
  const book=clubChronicle(t,s),own=t.id===s.clubId;
  const history=t.history||{},stadium=t.stadium||{},coach=own&&coaches.byId(s.managerProfileId),photo=stadiumPhoto(t,"menu-club-photo",true),stars=starPlayers(t).map(p=>'<button type="button" class="hub-player" data-player="'+esc(p.id)+'" aria-label="'+esc((p.nameKo||p.name)+" 선수 상세 보기")+'">'+framedPlayer(p,t)+'</button>').join("");
- return (preview?"":'<div class="five-banner"><div><small>'+esc(l.nameKo)+' · '+s.season+'</small><h1 data-motion-text="title">구단 관리</h1></div><div class="five-tools"><button data-tab="schedule">경기 일정</button><button data-tab="lineup">전술 관리</button></div></div>')+(own&&!preview?marketPanel(s,t,true):"")+'<div class="menu-club-grid"><section class="dash-card menu-club-profile"><div class="menu-club-name">'+logo(t,"menu-club-crest")+'<div><h2>'+esc(t.nameKo)+'</h2><p>'+esc(t.name||"")+'</p><span>'+esc(t.city||"도시 미정")+' · '+esc(t.foundedYear||"미정")+'년 창단</span></div>'+(coach?coachAvatar(coach.id,"coach-avatar menu-coach"):"")+'</div><dl class="hub-facts"><div><dt>'+(own?'감독':'연고지')+'</dt><dd>'+esc(own?s.manager:t.city)+'</dd></div><div><dt>등록 선수</dt><dd>'+t.players.length+'명</dd></div><div><dt>포메이션</dt><dd>'+esc(plan.formation)+'</dd></div><div><dt>홈 경기장</dt><dd>'+esc(stadium.nameKo||stadium.name||"미정")+'</dd></div></dl>'+book.season+(preview?"":'<button class="button secondary" type="button" data-tab="squad">선수단 보기</button>')+'</section><section class="dash-card menu-club-venue"><h2>홈 경기장</h2>'+(photo?'<div class="menu-venue-photo">'+photo+'</div>':"")+'<div class="menu-venue-caption"><strong>'+esc(stadium.nameKo||stadium.name||"미정")+'</strong><span>'+(Number.isFinite(stadium.capacity)?num(stadium.capacity)+"석":"수용 인원 미정")+'</span></div></section><section class="dash-card menu-club-history"><h2>구단 역사</h2>'+book.history+'</section><section class="dash-card"><h2>대표 선수</h2><div class="hub-star-grid">'+stars+'</div><h2>라이벌 구단</h2>'+clubRivals(t)+'</section></div>'+(preview?'<details><summary>등록 선수 '+t.players.length+'명</summary><div class="cb-roster">'+t.players.map(p=>'<button type="button" data-player="'+esc(p.id)+'">'+esc(p.position)+' · '+esc(p.nameKo||p.name)+' · '+esc(p.overall)+'</button>').join("")+'</div></details>':'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog>');
+ return (preview?"":'<div class="five-banner"><div><small>'+esc(l.nameKo)+' · '+s.season+'</small><h1 data-motion-text="title">구단 관리</h1></div><div class="five-tools"><button data-tab="schedule">경기 일정</button><button data-tab="lineup">전술 관리</button></div></div>')+(own&&!preview?clubHistory(s)+marketPanel(s,t,true):"")+'<div class="menu-club-grid"><section class="dash-card menu-club-profile"><div class="menu-club-name">'+logo(t,"menu-club-crest")+'<div><h2>'+esc(t.nameKo)+'</h2><p>'+esc(t.name||"")+'</p><span>'+esc(t.city||"도시 미정")+' · '+esc(t.foundedYear||"미정")+'년 창단</span></div>'+(coach?coachAvatar(coach.id,"coach-avatar menu-coach"):"")+'</div><dl class="hub-facts"><div><dt>'+(own?'감독':'연고지')+'</dt><dd>'+esc(own?s.manager:t.city)+'</dd></div><div><dt>등록 선수</dt><dd>'+t.players.length+'명</dd></div><div><dt>포메이션</dt><dd>'+esc(plan.formation)+'</dd></div><div><dt>홈 경기장</dt><dd>'+esc(stadium.nameKo||stadium.name||"미정")+'</dd></div></dl>'+book.season+(preview?"":'<button class="button secondary" type="button" data-tab="squad">선수단 보기</button>')+'</section><section class="dash-card menu-club-venue"><h2>홈 경기장</h2>'+(photo?'<div class="menu-venue-photo">'+photo+'</div>':"")+'<div class="menu-venue-caption"><strong>'+esc(stadium.nameKo||stadium.name||"미정")+'</strong><span>'+(Number.isFinite(stadium.capacity)?num(stadium.capacity)+"석":"수용 인원 미정")+'</span></div></section><section class="dash-card menu-club-history"><h2>구단 역사</h2>'+book.history+'</section><section class="dash-card"><h2>대표 선수</h2><div class="hub-star-grid">'+stars+'</div><h2>라이벌 구단</h2>'+clubRivals(t)+'</section></div>'+(preview?'<details><summary>등록 선수 '+t.players.length+'명</summary><div class="cb-roster">'+t.players.map(p=>'<button type="button" data-player="'+esc(p.id)+'">'+esc(p.position)+' · '+esc(p.nameKo||p.name)+' · '+esc(p.overall)+'</button>').join("")+'</div></details>':'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog>');
 }
 const SQUAD_FILTERS=[["all","전체"],["GK","골키퍼"],["DEF","수비수"],["MID","미드필더"],["ATT","공격수"]];
 const PLAYER_STATS={pace:"스피드",shooting:"슈팅",passing:"패스",dribbling:"드리블",defending:"수비",physical:"피지컬",diving:"다이빙",handling:"볼 처리",kicking:"킥",reflexes:"반사 신경",positioning:"위치 선정",stamina:"지구력",leadership:"리더십"};
@@ -2506,9 +2542,10 @@ function opsDialog(title,body,action="확인",manage=false){
 }
 function opsNote(msg){return opsDialog("구단 안내",esc(msg),null)}
 function opsSeason(c,advance){
+ const verdict=advance?seasonVerdict(c):null;
  const players=byClub(c.clubId).players.filter(p=>{const x=ClubDesk.terms(c,p);return !c.settledContracts&&x.years===1&&!x.renewed});
  return opsDialog(advance?FIFOSWorldSeason.yearAfter(c.season)+" 시즌 시작":"시즌 계약 정산",
- '<strong>'+esc(byClub(c.clubId).nameKo)+' · '+esc(c.season)+'</strong><p>'+(c.settledContracts?'계약 정산 완료':'계약 만료 예정 '+players.length+'명')+'</p>'+
+ '<strong>'+esc(byClub(c.clubId).nameKo)+' · '+esc(c.season)+'</strong>'+(advance?'<p>'+esc(verdict.title)+' · '+esc(verdict.target)+'</p>':'')+'<p>'+(c.settledContracts?'계약 정산 완료':'계약 만료 예정 '+players.length+'명')+'</p>'+
  players.map(p=>'<div class="ops-person">'+squadPortrait(p)+esc(p.nameKo)+'<small>'+(p.specialOrigin==="pack"?"보관함 복귀":"FA 전환")+'</small></div>').join("")+
  (players.length?'<p>최소 인원과 선발 구성에 필요한 선수는 보호됩니다.</p>':'')+(advance?'<p>새 시즌을 시작하면 이번 시즌의 경기와 순위가 기록됩니다.</p>':''),advance?"다음 시즌 시작":"정산 확정",!!players.length);
 }
@@ -2781,10 +2818,20 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   }catch(err){state.error=err.message}
   return render();
  }
+ if(b.dataset.archiveSeason){
+  const entry=state.career.seasonHistory?.find(x=>x.season===b.dataset.archiveSeason);if(!entry)return;
+  state.worldSeason=entry.season;state.worldLeague=entry.ownLeague;state.tab="world";render();
+  el.querySelector(".world-final")?.scrollIntoView({block:"start"});return;
+ }
+ if(b.dataset.finalCup&&state.tab==="world"){
+  const c=state.career,w=window.FIFOSWorldSeason,h=c.season===b.dataset.finalSeason?w.complete(c,leagues):c.seasonHistory?.find(x=>x.season===b.dataset.finalSeason);
+  const f=h&&w.seasonRecord(h,c.clubId)?.cups.find(x=>x.key===b.dataset.finalCup)?.final;
+  if(f)crownShow(f,true,h.season);return;
+ }
  if(b.dataset.europeSeason){state.europeSeason=b.dataset.europeSeason;return render()}
  if(b.dataset.worldLeague){state.worldLeague=b.dataset.worldLeague;return render()}
  if(b.dataset.worldSeason){state.worldSeason=b.dataset.worldSeason;state.worldLeague=(state.career.seasonHistory||[]).find(h=>h.season===state.worldSeason)?.ownLeague||state.career.leagueId;return render()}
- if(b.dataset.action==="next-season"){if(state.page!=="dashboard"||!["world","overview","schedule","match"].includes(state.tab))return;try{const c=state.career;if(state.lineupDirty)throw Error("선발 명단 변경을 먼저 저장하세요.");if(nextExtra(c))throw Error("남은 대회 경기를 먼저 완료하세요.");if(!await opsSeason(c,true)||state.career!==c)return;const l=careerLeague(c),award=seasonStats.awards(seasonStats.summarize(c,l)),extra={awards:award.final?award.categories.map(a=>({label:a.label,players:a.players.map(p=>({id:p.id,name:p.name,teamId:p.teamId}))})):[]};const next=core.advanceSeason(careerStorage(),c,leagues,extra);state.career=next;state.tab="overview";state.worldSeason=null;state.worldLeague=next.leagueId;state.reportRound=null;state.diaryMonth=null;state.statRound=null;state.statMode="rank";state.statClub="all";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadUndo=null;state.squadNotice="";state.error="";readSaves();return render()}catch(err){state.error=err.message;return render()}}
+ if(b.dataset.action==="next-season"){if(state.page!=="dashboard"||!["world","overview","schedule","match"].includes(state.tab))return;try{const c=state.career;if(state.lineupDirty)throw Error("선발 명단 변경을 먼저 저장하세요.");if(nextExtra(c))throw Error("남은 대회 경기를 먼저 완료하세요.");if(!await opsSeason(c,true)||state.career!==c)return;const l=careerLeague(c),award=seasonStats.awards(seasonStats.summarize(c,l)),extra={awards:award.final?award.categories.map(a=>({label:a.label,players:a.players.map(p=>({id:p.id,name:p.name,teamId:p.teamId}))})):[]};const next=core.advanceSeason(careerStorage(),c,leagues,extra);state.career=next;state.tab="overview";state.europeSeason=null;state.cupCode=null;state.cupStage=0;state.worldSeason=null;state.worldLeague=next.leagueId;state.reportRound=null;state.diaryMonth=null;state.statRound=null;state.statMode="rank";state.statClub="all";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadUndo=null;state.squadNotice="";state.error="";readSaves();return render()}catch(err){state.error=err.message;return render()}}
  if(b.dataset.tab){if(!CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))return;if(state.tab==="upgrade"&&b.dataset.tab!=="upgrade")resetUpgradeUI();state.tab=b.dataset.tab;if(state.tab!=="squad"){state.squadNotice="";state.squadReady=false;}if(state.tab!=="training"){state.growthMessage="";state.growthError=false;state.growthLastStat="";}if(state.tab!=="cards")packUI.notice="";if(state.tab==="schedule")state.diaryMonth=null;if(state.tab==="cups"){state.cupCode=null;state.cupStage=0;state.koPage=0}if(state.tab==="match")state.reportRound=null;if(!["packs","cards"].includes(state.tab)){clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";}return render()}
  if(b.dataset.statMode){if(["rank","round","awards"].includes(b.dataset.statMode)){state.statMode=b.dataset.statMode;state.statAll=false;}return render()}
  if(b.dataset.statMetric){if(Object.hasOwn(seasonStats.METRICS,b.dataset.statMetric)){state.statMetric=b.dataset.statMetric;state.statAll=false;}return render()}
@@ -2808,7 +2855,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  if(b.dataset.cupStage){state.koPage=0;state.cupStage=Number(b.dataset.cupStage);state.cupCode=state.career.leagueId.slice(0,3);state.tab="cups";return render()}
  if(b.dataset.drill){state.drill=b.dataset.drill;return render()}
  if(b.dataset.cup){state.cupCode=b.dataset.cup;return render()}
- if(b.dataset.save){const saved=saves.find(s=>s.id===b.dataset.save),l=seasonLeagues(saved).find(x=>x.id===saved?.leagueId);if(!saved||!l?.ready||!l.teams.some(t=>t.id===saved.clubId)){state.error="현재 구단 데이터로 불러올 수 없습니다.";return render()}state.career=saved;state.worldSeason=null;state.worldLeague=null;state.squadNotice="";resetPackUI();resetUpgradeUI();state.squadFilter="all";state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic=match.TACTICS[saved.tactic]?saved.tactic:"balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";return render()}
+ if(b.dataset.save){const saved=saves.find(s=>s.id===b.dataset.save),l=seasonLeagues(saved).find(x=>x.id===saved?.leagueId);if(!saved||!l?.ready||!l.teams.some(t=>t.id===saved.clubId)){state.error="현재 구단 데이터로 불러올 수 없습니다.";return render()}state.career=saved;state.europeSeason=null;state.worldSeason=null;state.worldLeague=null;state.squadNotice="";resetPackUI();resetUpgradeUI();state.squadFilter="all";state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic=match.TACTICS[saved.tactic]?saved.tactic:"balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";return render()}
  switch(b.dataset.action){
  case "launch":if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";break}state.page="launch";readSaves();break;
  case "lineup-tab":state.tab="lineup";break;

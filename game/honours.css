@@ -35,3 +35,10 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
 .fe-show.fe-win .cup-ribbons i:nth-child(3n){animation-duration:3s}
 .fe-show .fe-duel small{font-size:13px}
 @media(max-height:740px){.fe-show{gap:10px;padding-block:18px}.fe-show>strong{font-size:clamp(30px,7vw,55px)}.fe-show .fe-emblem{height:85px}}
+#game-app .fe-show .button{background:#fff;color:#102b47}
+#game-app .fe-show .fe-verdict b,#game-app .fe-show small,.fe-show .fe-duel em{color:#cce1f5}
+#game-app .fe-show.fe-win{border-color:#cbfa4c}
+#game-app .fe-show.fe-win>strong,#game-app .fe-verdict .league-winner{font:italic 900 clamp(26px,7vw,58px)/1 Arial,sans-serif;letter-spacing:-.045em;color:#cdfa54;animation:feLift .65s both}
+#game-app .fe-show>.cup-ribbons i:nth-child(odd){background:#c3d9f3}
+#game-app .fe-verdict{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){#game-app .fe-show.fe-win>strong,#game-app .fe-verdict .league-winner{animation:none}}

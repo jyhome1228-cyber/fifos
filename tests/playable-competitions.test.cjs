@@ -22,10 +22,17 @@ for(const id of ["ENG2","ENG3","ENG4","FRA2","GER2","ITA2"]){
  let c=completeLeague(C.createCareer("플레이오프",l,club,"PO-"+id),order),f=W.extraDue(c,base);
  assert(f&&f.competition==="PO");assert.throws(()=>W.advance(c,base));
  c=play(c,f,{homeGoals:f.home===club?2:0,awayGoals:f.away===club?2:0});
- f=W.extraDue(c,base);assert.equal(f.cup,"결승");c=play(c,f,{homeGoals:f.home===club?2:0,awayGoals:f.away===club?2:0});
+ assert.equal(f.cup,"단판 결정전");
+ const record=W.seasonRecord(W.complete(c,base),club);
+ assert.equal(record.playoff.winner,club);assert(record.up);
+ const lost=W.storeExtra({...c,extraMatches:{}},base,{...f,homeGoals:1,awayGoals:0});
+ assert.equal(W.advance(lost,base).leagueId,id);
+ const tied=W.storeExtra({...c,extraMatches:{}},base,{...f,homeGoals:1,awayGoals:1});
+ const decision=W.seasonRecord(W.complete(tied,base),club);
+ assert.equal(decision.up,tied.extraMatches[f.id].penaltyWinner===club);
  assert.equal(W.extraDue(c,base),null);assert.equal(W.advance(c,base).leagueId,id.slice(0,3)+(Number(id[3])-1));
 }
-for(const [type,rank] of [["CEC",0],["CONF",3]]){
+for(const [type,rank] of [["CEC",3],["CONF",4]]){
  const l=base.find(l=>l.id==="FRA1"),club=l.teams[rank].id;
  let c=C.createCareer("유럽대회",l,club,"EU-"+type);
  for(let season=0;season<4;season++){
@@ -41,4 +48,4 @@ for(const [type,rank] of [["CEC",0],["CONF",3]]){
   c=JSON.parse(C.decode(C.encode([next])))[0];
  }
 }
-console.log("6 promotion divisions (semifinal/final), CEC and CONF across 3 active seasons each; "+games+" actual live engine matches; reload, rewards, archive and promotion verified.");
+console.log("6 promotion divisions (one-leg playoffs), CEC and CONF across 3 active seasons each; "+games+" actual live engine matches; reload, rewards, archive and promotion verified.");
