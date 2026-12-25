@@ -74,7 +74,7 @@ async function startAccounts(){
    const info=accountInfo();accountFeedback="";accountBusy=false;
    // A delayed Firebase response must never interrupt local play.
    if(accountMode==="local")return;
-   if(info.phase==="cloud"){accountMode="cloud";state.page="launch";state.career=null;readSaves();}
+   if(info.phase==="cloud"){accountSignup=false;accountMode="cloud";state.page="launch";state.career=null;readSaves();}
    else{accountMode="gate";state.page="account";state.career=null;}
    render();
   });
@@ -84,7 +84,7 @@ function renderAccount(){
  const info=accountInfo(),local=legacySaves(),loading=info.phase==="loading",signed=info.signedIn;
  const title=accountSignup?"회원가입":"로그인";
  const localButton='<button type="button" class="account-secondary" data-account-action="local" '+(accountBusy?'disabled':'')+'>로컬로 로그인하기 (자동저장)</button>';
- const controls=loading?'<p class="account-help" role="status">Firebase 연결 확인 중…</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
+ const controls=loading?'<p class="account-help account-progress" role="status">'+(signed?"클라우드 커리어를 불러오고 있습니다.":"로그인 상태를 확인하고 있습니다.")+'</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
  '<form id="fifos-account-form" class="account-form"><label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" required placeholder="이메일 주소"><label for="account-password">비밀번호</label><input id="account-password" type="password" autocomplete="'+(accountSignup?'new-password':'current-password')+'" required minlength="6" placeholder="비밀번호">'+(accountSignup?'<label for="account-confirm">비밀번호 확인</label><input id="account-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="비밀번호 다시 입력"><p class="account-help">첫 클라우드 커리어에 티켓 50장, 선수팩 7종 각 2개, 1,000 EP가 지급됩니다.</p>':'')+'<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+(accountSignup?'회원가입':'로그인')+'</button></form><div class="account-links"><button type="button" data-account-action="toggle">'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>'+(!accountSignup?'<button type="button" data-account-action="reset">비밀번호 찾기</button>':'')+'</div>';
  el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
 }
@@ -1127,11 +1127,15 @@ function homeInbox(s,t){
  return '<details class="hub-inbox"'+open+'><summary><strong>주요 이슈</strong><span>'+notes.map(n=>'<span>'+esc(n)+'</span>').join("")+'</span></summary>'+
   market+((person||s.office?.history?.length)?officePanel(s,t):"")+'<div class="news-health">'+medical.html+unrest+'</div></details>';
 }
+el.addEventListener("click",event=>{
+ const info=event.target.closest(".fe-quick-info");
+ if(info)info.focus({preventScroll:true});
+});
 function quickLeft(s){return [1,2].includes(s.quickLeft)?s.quickLeft:0}
 function quickButton(s,f){
  if(f.cup||f.competition)return '<span class="fe-direct">직접 경기 전용</span>';
  const n=quickLeft(s);
- return '<div class="fe-quick"><button type="button" class="button secondary" data-action="quick-sim" aria-describedby="quick-rule" '+(state.lineupDirty||!n?'disabled':'')+'>퀵매치 <span>(빠른 결과 확인)</span><b>'+n+'/2</b></button><button type="button" class="fe-quick-info" aria-label="퀵매치 이용 안내" aria-describedby="quick-rule">?</button><span role="tooltip" id="quick-rule">직접 한 경기를 마치면 퀵매치가 2회로 충전됩니다. 정규 리그에서만 사용할 수 있습니다.</span></div>';
+ return '<div class="fe-quick"><button type="button" class="button secondary" data-action="quick-sim" aria-describedby="quick-rule" '+(state.lineupDirty||!n?'disabled':'')+'>퀵매치 <span>(빠른 결과 확인)</span><b>'+n+'/2</b></button><button type="button" class="fe-quick-info" aria-label="퀵매치 이용 안내" aria-describedby="quick-rule">?</button><span role="tooltip" id="quick-rule"><strong>빠른 결과 확인 · 남은 횟수 '+n+'회</strong>정규 리그에서만 사용할 수 있습니다. 한 경기를 직접 마치면 남은 횟수가 2회로 채워집니다.</span></div>';
 }
 function divisionInfo(s,id){
  const l=seasonLeagues(s).find(x=>x.teams.some(t=>t.id===id));

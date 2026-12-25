@@ -10,3 +10,29 @@
 .fe-quick [role=tooltip]{visibility:hidden;opacity:0;position:absolute;z-index:20;right:0;bottom:calc(100% + 9px);width:min(285px,75vw);box-sizing:border-box;padding:12px 15px;color:white;background:#081b30;border:1px solid #7695b1;box-shadow:0 6px 18px #0003;text-align:left;font-size:14px;font-weight:500;line-height:1.55;word-break:keep-all;pointer-events:none;transition:opacity .16s}
 .fe-quick [role=tooltip]:after{content:"";position:absolute;right:13px;bottom:-6px;width:10px;height:10px;transform:rotate(45deg);background:#081b30;border:solid #7695b1;border-width:0 1px 1px 0}
 .fe-quick:hover [role=tooltip],.fe-quick:focus-within [role=tooltip]{visibility:visible;opacity:1}
+.menu-match-actions .fe-quick [role=tooltip]{left:0;right:auto}
+.menu-match-actions .fe-quick [role=tooltip]:after{right:auto;left:min(245px,calc(100% - 24px))}
+.fe-quick .button[data-action=quick-sim] b{white-space:nowrap;letter-spacing:.03em;font-size:13px}
+.fe-quick .button[data-action=quick-sim] span{white-space:nowrap}
+.fe-quick .fe-quick-info:focus-visible{outline:2px solid #3dabda;outline-offset:-3px}
+.fe-quick .fe-quick-info{cursor:pointer}
+.fe-quick [role=tooltip] strong{display:block;color:#99dcff;margin-bottom:4px}
+.menu-match-actions,.hub-match-actions{container-type:inline-size}
+@container (max-width:540px){
+ .fe-quick .button[data-action=quick-sim] span{display:none}
+ .fe-quick .button[data-action=quick-sim]{font-size:14px;padding-inline:2px;gap:3px}
+ .fe-quick .button[data-action=quick-sim] b{margin-left:2px}
+ .fe-quick [role=tooltip]{width:min(285px,98cqw)}
+}
+@media(max-width:600px){
+ .game .menu-match-actions,.game .hub-match-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px}
+ .game .menu-match-actions>.button.primary{grid-row:1}
+ .game .fe-quick .button[data-action=quick-sim] span{display:inline}
+ .game .fe-quick [role=tooltip]{right:0;left:auto;width:min(285px,98cqw)}
+ .game .fe-quick [role=tooltip]:after{right:13px;left:auto}
+}
+.account-shell .account-progress{display:flex;align-items:center;gap:10px;padding-block:16px}
+.account-progress:before{content:"";width:14px;height:14px;border:2px solid #94b8cf;border-top-color:#16304d;border-radius:50%;animation:feCheck .85s linear infinite}
+@keyframes feCheck{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.account-progress:before{animation:none}}
+@media(min-width:601px){.menu-match-actions .fe-quick [role=tooltip]{width:clamp(230px,100%,285px)}}
