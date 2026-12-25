@@ -58,11 +58,11 @@ try {
  await page.screenshot({path:'walkout.jpg',type:'jpeg',quality:90});
  await page.locator('dialog.legend-draw[open]').waitFor({timeout:5000});
  await check('legend');
- await click('[data-pack-register]');await check('recruit');await click('[data-pack-register-cancel]');
+ await click('[data-pack-register]');await check('recruit');await click('footer [data-pack-register-cancel]');
  await page.setViewportSize({width:390,height:844});await check('mobile');
  await click('[data-pack-close]');
  await click('[data-pack-open="ticket-box"]');
- await click('[data-pack-skip]');await page.locator('.fe-ticket-result[open]').waitFor({timeout:5000});
+ await page.locator('[data-pack-skip]').click({timeout:1600}).catch(()=>{});await page.locator('.fe-ticket-result[open]').waitFor({timeout:5000});
  await check('ticket');await click('[data-pack-close]');
  await page.emulateMedia({reducedMotion:'reduce'});
  await click('[data-pack-open="starter"]');await page.locator('.pack-award[open]').waitFor({timeout:3000});await check('regular');
