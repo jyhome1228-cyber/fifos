@@ -10,7 +10,7 @@ function clock(){
  clearInterval(timer);
  $('.pause').textContent=paused?'▶':'Ⅱ';
  $('.pause').setAttribute('aria-label',paused?'자동 전환 재생':'자동 전환 일시정지');
- if(!paused&&!document.hidden&&!$('dialog').open)timer=setInterval(()=>show((current+1)%slides.length),8500);
+ if(!paused&&!document.hidden)timer=setInterval(()=>show((current+1)%slides.length),8500);
 }
 function show(i){
  current=i;
@@ -25,28 +25,11 @@ function show(i){
 all('.bars button').forEach((b,i)=>b.onclick=()=>{show(i);clock()});
 $('.pause').onclick=()=>{paused=!paused;clock()};
 document.addEventListener('visibilitychange',clock);clock();
-const menu=$('.menu');
-function toggle(open){menu.setAttribute('aria-expanded',open);$('#nav').classList.toggle('open',open);menu.textContent=open?'×':'☰'}
-menu.onclick=()=>toggle(!$('#nav').classList.contains('open'));
-document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
-const guides=[
- [['감독 부임','새 커리어에서 감독명과 프로필을 정하고 구단을 선택하세요. 처음에는 대표 선수와 팀 전력, 소속 리그를 함께 살펴보세요.'],['선수단 보강','선수팩에서 얻은 카드는 카드 관리에서 선수단에 등록하세요. 등록한 선수는 전술 및 선발 명단에서 원하는 자리에 배치할 수 있습니다.']],
- [['킥오프 전','18개 포메이션 중 하나를 고르고 자동 최적 배치로 선발을 구성하세요. 측면 공격수와 측면 미드필더는 좌우를 바꿔도 능력치 손실이 작습니다.'],['경기 중','감독 지시에서 공격과 수비의 균형을 조절하세요. 상대가 측면을 자주 돌파한다면 체력이 떨어진 풀백부터 교체해 보세요.']],
- [['승격 경쟁','리그 순위에서 자동 승격과 플레이오프 진출권을 확인하세요. 플레이오프에 진출하면 직접 경기를 지휘해 다음 시즌의 소속 리그를 결정합니다.'],['유럽 대항전','각국 최상위 리그의 상위권에 들면 다음 시즌 유럽 대항전에 출전할 수 있습니다. 리그와 컵 일정을 함께 보고 주전 선수의 체력을 관리하세요.']]
-];
-const dialog=$('dialog');
-all('.guides button').forEach((button,i)=>button.onclick=()=>{
- $('#topic').textContent=button.textContent;
- $('dialog img').src=button.querySelector('img').src;
- $('article div').innerHTML=guides[i].map(([title,body])=>'<h3>'+title+'</h3><p>'+body+'</p>').join('');
- dialog.showModal();clock();
-});
-dialog.onclose=clock;
-dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 let country=0;const select=$('select');
 function clubs(){
- $('.clubs').replaceChildren(...divisions[country][select.selectedIndex].map(([id,name,path])=>{
+ const division=divisions[country][select.selectedIndex];
+ const link=$('#division-directory');if(division?.length)link.href='./database/#clubs/'+division[0][0].split('-')[0];
+ $('.clubs').replaceChildren(...divisions[country][select.selectedIndex].slice(0,10).map(([id,name,path])=>{
  const a=document.createElement('a'),img=new Image();
  a.href='./database/#club/'+id;img.alt='';img.loading='lazy';img.src='./'+path;
  a.append(img,document.createTextNode(name));return a;

@@ -11,16 +11,13 @@
 <script defer src="../data/stadium-assets.js?v=1"></script>
 <script defer src="../data/player-profiles.js?v=4-country-labels-eng4-country5"></script>
 <link rel="icon" href="../favicon.png">
-<link rel="stylesheet" href="../directory.css?v=navy-notes1">
-<script defer src="../app.js?v=directory2"></script>
-</head>
-<body class="database-page">
-<header class="site-header">
- <a href="../" class="brand forza-brand" aria-label="FORZA ELEVEN 홈"><img src="../game/forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55"></a>
- <nav aria-label="주 메뉴"><a href="#clubs" data-nav="clubs">구단 도감</a><a href="#players" data-nav="players">선수 도감</a><a href="#leagues" data-nav="leagues">리그</a><a href="#rivals" data-nav="rivals">라이벌</a><a href="../updates/">업데이트 노트</a></nav>
- <a class="launch-game" href="../game/">게임 시작</a>
-</header>
+<link rel="stylesheet" href="../directory.css?v=site-refresh2">
+<script defer src="../app.js?v=directory3"></script>
+<link rel="stylesheet" href="../site-shell.css?v=2"><script defer src="../site-shell.js?v=2"></script></head>
+<body id="top" class="database-page">
+<header class="fe-site-header"><a href="../" class="fe-site-brand" aria-label="FORZA ELEVEN 홈"><img src="../game/forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55"></a><nav class="fe-site-nav" id="site-nav" aria-label="주 메뉴"><a href="../guide/">게임 방법</a><a href="../database/" aria-current="page">도감</a><a href="../updates/">업데이트 노트</a><a href="../guide/#faq">이용 안내</a></nav><a class="fe-site-start" href="../game/">게임 시작</a><button class="fe-site-menu" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="메뉴 열기"><span aria-hidden="true"></span></button></header>
+<div class="directory-subnav" aria-label="도감"><nav aria-label="도감 메뉴"><a href="#clubs" data-nav="clubs">구단 도감</a><a href="#players" data-nav="players">선수 도감</a><a href="#leagues" data-nav="leagues">리그</a><a href="#rivals" data-nav="rivals">라이벌</a></nav></div>
 <main id="app" aria-live="polite"><p class="message boot">리그 데이터 불러오는 중…</p></main>
-<footer class="site-footer"><strong>FORZA ELEVEN</strong><span>독립 가상 축구 리그 · 2026/27</span><a href="../updates/">업데이트 노트</a></footer>
+<footer class="fe-footer"><div class="fe-footer-grid"><div class="fe-footer-brand"><a href="../" aria-label="FORZA ELEVEN 홈"><img src="../game/forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55"></a><p>나만의 축구 구단을 이끌고<br>유럽의 정상에 도전하세요.</p><a href="../game/" class="fe-footer-play">게임 시작</a></div><div><h2>게임</h2><a href="../guide/">게임 방법</a><a href="../guide/#match">경기 진행</a><a href="../guide/#growth">선수 성장</a><a href="../guide/#season">시즌과 대회</a></div><div><h2>도감</h2><a href="../database/#clubs">구단 도감</a><a href="../database/#players">선수 도감</a><a href="../database/#leagues">리그</a><a href="../database/#rivals">라이벌</a></div><div><h2>안내</h2><a href="../updates/">업데이트 노트</a><a href="../guide/#account">계정 및 저장</a><a href="../guide/#faq">자주 묻는 질문</a></div></div><div class="fe-footer-bottom"><div><span>© 2026 FORZA ELEVEN.</span><span>가상 리그·구단·선수를 기반으로 한 독립 축구 시뮬레이션</span></div><a href="#top" class="fe-top-link">맨 위로 <span aria-hidden="true">↑</span></a></div></footer>
 <dialog id="player-dialog"><div class="dialog-head"><strong>선수 정보</strong><button id="close-player" type="button" aria-label="닫기">닫기 ×</button></div><div id="player-content"></div></dialog>
 </body></html>

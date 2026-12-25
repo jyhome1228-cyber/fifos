@@ -1,9 +1,4 @@
 (() => {
- const nav=document.getElementById('nav'),menu=document.querySelector('.menu');
- const toggleMenu=open=>{nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'×':'☰'};
- menu.addEventListener('click',()=>toggleMenu(!nav.classList.contains('open')));
- document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))toggleMenu(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggleMenu(false);menu.focus()}});
  const notes=[...document.querySelectorAll('.board-list .note')],filters=[...document.querySelectorAll('[data-filter]')],search=document.querySelector('.note-search input');
  let category='전체';
  const normalize=value=>value.normalize('NFKC').toLocaleLowerCase('ko-KR').trim();

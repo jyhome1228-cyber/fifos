@@ -35,3 +35,73 @@
 
 .database-page .site-footer strong{color:white}
 @media(min-width:851px) and (max-width:1100px){.database-page .site-header nav{gap:clamp(10px,1.5vw,17px)}.database-page .site-header nav a{font-size:13px}.database-page .forza-brand{width:155px}.launch-game{padding-inline:17px;white-space:nowrap}}
+
+/* Directory workspace */
+.database-page{--ink:#11243b;--muted:#50637a;--line:#d5dfe8;--wash:#edf1f5;--pad:5vw;background:#edf1f5}
+.directory-subnav{background:#fff;border-bottom:1px solid #d5dfe8;padding:0 var(--pad);position:sticky;top:var(--site-bar,70px);z-index:20}
+.directory-subnav nav{display:flex;align-items:stretch;gap:30px;min-height:49px;overflow:auto;scrollbar-width:none}
+.directory-subnav nav::-webkit-scrollbar{display:none}
+.directory-subnav a{position:relative;display:flex;align-items:center;justify-content:center;flex:none;padding:0 4px;font-size:14px;font-weight:700;color:#50637a;white-space:nowrap}
+.directory-subnav a.active{color:#11243b;font-weight:800;box-shadow:inset 0 -3px #11243b}
+.database-page html{scroll-padding-top:135px}
+.database-page #app{padding:30px var(--pad) 48px;min-height:calc(100vh - 300px)}
+.database-page .page-top{margin-bottom:20px}
+.database-page .page-top h1{font-size:clamp(25px,2.6vw,37px);line-height:1.22}
+.database-page .page-top p{font-size:14px;margin-top:6px;line-height:1.55}
+.directory-filter{display:grid;gap:0;background:white;border:1px solid #d5dfe8;margin-bottom:14px;min-width:0}
+.country-tabs,.division-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.country-tabs{border-bottom:1px solid #d5dfe8}
+.country-tabs button,.division-tabs button{font:inherit;letter-spacing:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:45px;border:none;background:white;color:#50637a;font-weight:700;white-space:nowrap;padding:0 18px}
+.country-tabs button{min-width:110px;font-size:14px}
+.country-tabs button[aria-pressed=true]{background:#11243b;color:white}
+.division-tabs{padding:8px;gap:5px}
+.division-tabs button{font-size:13px;min-height:37px;padding:0 11px;background:#edf1f5;border:1px solid transparent}
+.division-tabs button[aria-pressed=true]{color:#11243b;border-color:#11243b;background:#fff;box-shadow:inset 0 -2px #11243b}
+.division-tabs button span{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums}
+.country-tabs button:hover:not([aria-pressed=true]),.division-tabs button:hover:not([aria-pressed=true]){background:#e0e9f2;color:#11243b}
+.database-page .metrics{margin-bottom:19px}
+.database-page .metrics .metric{padding:14px 16px}
+.database-page .toolbar{position:relative;padding:0;margin:0 0 14px;gap:8px}
+.database-page .toolbar .field{height:42px;max-width:100%;font-size:14px}
+.database-page .toolbar .result{font-size:15px;white-space:nowrap}
+.database-page .toolbar .result small{font-size:13px}
+.database-page #club-grid{border:0;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.database-page #club-grid .club-card{border:1px solid #d5dfe8;min-width:0;background:white}
+.database-page .crest-stage{height:clamp(126px,12vw,174px);padding:24px 13px 10px;background:linear-gradient(145deg,color-mix(in srgb,var(--club-accent) 7%,white),white 75%)}
+.database-page .crest-stage img{width:min(100%,115px);height:min(100%,115px);object-fit:contain}
+.database-page .club-name{font-size:16px;font-weight:800;line-height:1.35}
+.database-page .club-ko{font-size:12px;color:#50637a;margin:4px 0 8px}
+.database-page .club-body{min-height:98px}
+.database-page .club-bottom{min-height:25px;align-items:end}
+.database-page .pagination:empty{display:none}
+.database-page .plain-button{min-height:40px;min-width:72px;background:white;color:#11243b;border:1px solid #abbccb;font-weight:700;padding:7px 14px}
+.database-page .plain-button:disabled{opacity:.4;cursor:default}
+.database-page .pagination .num{font-size:14px;font-weight:700;color:#11243b}
+#club-grid,#player-results,.rival-grid,#club-history,#club-stadium,#club-roster{scroll-margin-top:65px}
+.database-page .detail-hero{background:white;gap:24px;min-height:142px;padding:22px;margin-top:8px;margin-bottom:0}
+.database-page .detail-hero .hero-crest{width:120px;height:120px;padding:10px}
+.database-page .detail-hero .hero-power{margin-left:auto}
+.club-detail-jumps{display:flex;flex-wrap:wrap;gap:1px;background:#d5dfe8;border:1px solid #d5dfe8;margin:12px 0 15px}
+.club-detail-jumps button{flex:1;background:white;color:#11243b;font-size:14px;font-weight:750;min-height:43px;padding:6px;border:none;white-space:nowrap}
+.club-detail-jumps button:hover{background:#11243b;color:white}
+.database-page .power-grid{margin-bottom:15px}
+.database-page .power-grid .metric{background:white}
+.database-page .detail-layout{gap:14px}
+.database-page .detail-layout .panel,.database-page .pitch-panel{background:white}
+.database-page .detail-layout .panel h2{font-size:19px;line-height:1.3}
+.database-page .forza-stadium-photo{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin-top:12px}
+.database-page .player-card .card-meta{display:grid;grid-template-columns:1fr auto;gap:4px 6px;font-size:12px;min-width:0}
+.database-page .card-meta .card-club-name{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#50637a;font-weight:650}
+.database-page .card-squad .card-club-name{display:none}
+.database-page #player-dialog{width:min(580px,94vw);max-height:90dvh;overflow:auto}
+.database-page #player-dialog .dialog-head{position:sticky;top:0;background:#11243b;color:#fff;z-index:5}
+.database-page #player-dialog .dialog-head button{color:white;border:1px solid #ffffff60;background:#203b59;padding:8px}
+.database-page .rival-grid{gap:12px}
+.database-page .table-wrap{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+@media(max-width:1120px){.database-page #club-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.directory-subnav nav{gap:0;justify-content:space-between;min-height:44px}.directory-subnav a{flex:1;min-width:0;font-size:13px;padding:0 2px}.database-page #app{padding-top:22px}.country-tabs button{flex:1;min-width:0;padding:0 8px;font-size:13px}.division-tabs{padding:7px;gap:5px}.division-tabs button{font-size:12px;min-height:35px;padding-inline:8px}.database-page .metrics .metric{padding:9px 4px;flex-direction:column;align-items:center;gap:3px}.database-page .toolbar .field{font-size:13px}.database-page #club-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.database-page .club-name{font-size:14px}.database-page .club-ko{font-size:11px}.database-page .detail-hero{padding:15px;gap:12px}.database-page .page-top{margin-bottom:14px}.database-page .page-top p{font-size:13px}.database-page .detail-hero .hero-crest{width:88px;height:88px}.database-page .detail-hero .hero-meta{gap:6px}}
+@media(max-width:620px){.database-page #app{padding-top:17px;padding-bottom:30px}.database-page #club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.database-page .crest-stage{height:128px}.database-page .crest-stage img{width:84px;height:84px}.database-page .club-body{padding:11px;min-height:99px}.database-page .club-bottom{align-items:end;gap:4px}.database-page .club-power{display:grid;gap:1px;text-align:right}.database-page .club-power b{font-size:16px}.database-page .metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.database-page .metrics .metric b{font-size:clamp(15px,4.5vw,20px)}.database-page .metrics .metric small{font-size:10px;white-space:nowrap}.database-page .toolbar .result{width:100%;flex:0 0 100%;font-size:14px;margin-bottom:2px}.database-page .toolbar .field[type=search]{flex-basis:100%;width:100%}.database-page .toolbar select{flex:1;min-width:0}.database-page .toolbar .view-controls{margin-left:auto}.database-page .toolbar .view-controls button{min-height:40px;padding:6px 10px}.database-page .detail-hero{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;min-height:auto}.database-page .detail-hero .hero-crest{width:72px;height:72px;padding:3px}.database-page .detail-hero .hero-power{grid-column:1/-1;margin:0;padding:12px 0 0;border-top:1px solid var(--line);justify-content:space-between;display:flex;flex-wrap:wrap;gap:6px}.database-page .detail-hero .hero-power strong{font-size:26px}.database-page .detail-hero h1{font-size:21px;margin:4px 0}.database-page .detail-hero .hero-meta>span:last-child{display:none}.database-page .detail-hero .en{font-size:12px}.database-page .club-detail-jumps button{font-size:12px;min-height:40px}.database-page .detail-layout .panel{padding:14px}.database-page .power-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.database-page .power-grid .metric{padding:10px}.database-page .section-head{flex-wrap:wrap;gap:8px}.database-page .section-head h2{font-size:18px}.database-page .section-head>span{font-size:11px}.database-page .card-squad{grid-template-columns:minmax(0,1fr)}.database-page .pitch{height:330px}.database-page .pitch-node{width:68px}.database-page .pitch-node .node-label{font-size:9px}.database-page .pitch-panel{padding:10px}.database-page .player-detail-top{align-items:start;gap:12px}.database-page .player-detail-top h2{font-size:19px}.database-page .player-card .card-meta{font-size:11px}.database-page .player-card-grid{gap:10px 8px}.database-page .pagination{margin-top:16px}}
+@media(max-width:350px){.country-tabs button{font-size:12px;padding:0 5px}.division-tabs button{font-size:11px}.database-page .club-name{font-size:13px}.database-page .club-detail-jumps button{font-size:11px}}
+
+.directory-filter:not(:has(.division-tabs)) .country-tabs{border-bottom:0}
+.database-page:has(.directory-subnav) #player-dialog .dialog-head strong{color:white}
