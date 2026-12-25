@@ -29,3 +29,83 @@
 .pr-interview .press-response strong{margin-right:8px;color:#12624a}
 .pr-interview .press-response .pr-effects{margin-top:10px}
 @media(max-width:620px){#game-app .pr-interview{padding:14px}#game-app .pr-interview h3{font-size:16px;margin:14px 0}.pr-interview header b{width:100%}#game-app .pr-interview .press-choices button{gap:8px;padding:12px;font-size:14px}}
+
+
+/* Club newsroom */
+#game-app .news-editorial{gap:16px;min-width:0}
+#game-app .news-editorial .news-top{gap:12px}
+#game-app .news-top small{display:block;margin-top:6px;color:#52697b;font-size:12px;font-weight:600}
+#game-app .news-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);gap:16px;align-items:start}
+#game-app .news-main,#game-app .news-rail{display:grid;min-width:0;gap:14px}
+#game-app .news-match-card{min-width:0;overflow:hidden}
+#game-app .news-match-head{background:#15334d;color:white;padding:22px 26px 18px}
+.news-match-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#c2d5e7}
+.news-outcome{display:inline-block;padding:5px 9px;font-size:12px;line-height:1.1;font-weight:750;white-space:nowrap}
+.news-outcome.win{background:#e2f3e9;color:#126148}.news-outcome.loss{background:#f6e5e7;color:#993d48}.news-outcome.draw{background:#edf1f5;color:#4c6075}
+#game-app .news-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,.7fr) minmax(0,1fr);align-items:center;gap:14px;padding:22px 0}
+#game-app .news-score-team{display:grid;justify-items:center;gap:10px;text-align:center;min-width:0}
+#game-app .news-score-team strong{color:#fff;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+#game-app .news-score-crest{width:62px;height:62px;object-fit:contain;display:block}
+#game-app .news-score{text-align:center;min-width:0}
+#game-app .news-score strong{display:block;font-size:clamp(30px,3vw,48px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-2px;white-space:nowrap;color:white}
+#game-app .news-score i{font-style:normal;color:#91b4cf;font-weight:500}
+#game-app .news-score span{display:block;font-size:11px;color:#b0c3d5;margin-top:10px}
+#game-app .news-match-head p{margin:0;border-top:1px solid #ffffff28;padding-top:14px;font-size:13px;line-height:1.6;color:#dce8f1}
+#game-app .news-editorial .pr-interview{padding:20px 24px}
+#game-app .news-editorial .pr-interview header{gap:8px;font-size:12px}
+#game-app .news-editorial .pr-interview header strong{font-size:14px}
+#game-app .news-interview-state{margin-left:auto;font-style:normal;font-size:11px;font-weight:750;padding:4px 7px;white-space:nowrap}
+#game-app .news-interview-state.done{background:#e7f3ec;color:#216341}
+#game-app .news-interview-state.pending{background:#fff0d6;color:#845719}
+#game-app .news-editorial .press-choices{grid-template-columns:1fr;gap:8px}
+#game-app .news-editorial .pr-interview .press-choices button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 12px;min-height:58px;font-size:13px}
+#game-app .news-reply-index{display:grid;place-items:center;width:25px;height:25px;background:#e9f0f6;color:#34546d;font-size:12px;font-weight:800}
+#game-app .news-editorial .pr-effects{border-top:0;padding:0;gap:9px;font-size:11px;width:auto}
+#game-app .news-editorial .pr-effects b{font-size:12px}.news-editorial .pr-neutral{color:#617180}
+#game-app .news-editorial .press-response{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;padding:14px}
+#game-app .news-editorial .press-response p{margin:6px 0 0;font-size:14px;color:#16354c}
+#game-app .news-editorial .press-response .pr-effects{margin:0}
+#game-app .news-side-card,#game-app .news-empty{background:#fff;border:1px solid #d2dce5;color:#16354c;padding:18px 20px;min-width:0}
+#game-app .news-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#game-app .news-card-heading h2,#game-app .news-empty h2{margin:0;font-size:16px;font-weight:750;color:#17334c}
+#game-app .news-card-heading>span{font-size:12px;font-weight:700;color:#536d82;white-space:nowrap}
+#game-app .news-side-card p,#game-app .news-empty p{font-size:13px;line-height:1.65;margin:10px 0 5px;color:#345268}
+#game-app .news-side-card small{font-size:11px;color:#5c7386;line-height:1.5}
+#game-app .news-support-value{font-size:36px;letter-spacing:-1.5px;font-weight:800;color:#15334d;line-height:1.2}
+#game-app .news-support-value span{font-size:21px;margin-left:2px}
+#game-app .news-support-track{height:7px;background:#e1e8ef;margin:12px 0;overflow:hidden}
+#game-app .news-support-track span{display:block;height:100%;background:#2a6a9b;transition:width .25s ease}
+#game-app .news-archive-row{padding:0;border-top:1px solid #e0e7ed}
+#game-app .news-archive-row summary{display:grid;grid-template-columns:23px 28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px 0;cursor:pointer;list-style:none}
+#game-app .news-archive-row summary::-webkit-details-marker{display:none}
+#game-app .news-archive-row summary:hover{background:#f5f8fa}
+#game-app .news-result-dot{width:22px;height:22px;display:grid;place-items:center;font-size:11px;font-weight:800}
+.news-result-dot.win{background:#def1e5;color:#136744}.news-result-dot.loss{background:#f8e2e5;color:#a33545}.news-result-dot.draw{background:#e7edf2;color:#53697e}
+#game-app .news-archive-crest{width:28px;height:28px;object-fit:contain}
+#game-app .news-archive-name{display:grid;gap:2px;min-width:0}
+#game-app .news-archive-name b{font-size:12px;overflow-wrap:anywhere;color:#15334d;line-height:1.4}
+#game-app .news-archive-row summary>strong{font-size:13px;color:#15334d;white-space:nowrap;font-variant-numeric:tabular-nums}
+#game-app .news-archive-body{padding:0 0 12px 31px}
+#game-app .news-archive-body p{font-size:12px;margin:4px 0}
+#game-app .news-archive-more{border-top:1px solid #e0e7ed;padding-top:8px}
+#game-app .news-archive-more>summary{cursor:pointer;font-size:12px;padding:7px 0;font-weight:700;color:#285e86}
+#game-app .news-contract-alert .button{margin-top:8px}
+#game-app .news-transfers .news-card-heading{margin-bottom:4px}
+#game-app .news-transfer-list{display:grid;min-width:0}
+#game-app .news-transfer-row{display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,1.5fr) minmax(110px,.6fr);gap:16px;align-items:center;padding:12px 0;border-top:1px solid #e1e7ed}
+#game-app .news-transfer-player{display:flex;align-items:center;gap:10px;min-width:0}
+#game-app .news-transfer-player .identity-portrait{width:42px;height:48px;flex:0 0 42px}
+#game-app .news-transfer-player strong,#game-app .news-transfer-player small{display:block}
+#game-app .news-transfer-player strong{font-size:13px;overflow-wrap:anywhere}
+#game-app .news-transfer-route{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:8px;align-items:center;color:#658095}
+#game-app .news-transfer-route .cb-link{min-width:0;padding:0;text-align:left;white-space:normal}
+#game-app .news-transfer-route .comp-club{display:flex;gap:6px;align-items:center;min-width:0;font-size:12px}
+#game-app .news-transfer-route .tiny-crest{width:23px;height:23px;flex:0 0 23px;object-fit:contain}
+#game-app .news-transfer-fee{display:grid;justify-items:end;gap:4px;text-align:right}
+#game-app .news-transfer-fee strong{font-size:15px;color:#173a57}
+#game-app .news-own-transfer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border-top:1px solid #e1e7ed;padding:10px 0}
+#game-app .news-empty .button{margin-top:10px}
+#game-app .news-editorial .news-issues .office-panel{margin-top:10px}
+@media(max-width:1050px){#game-app .news-layout{grid-template-columns:minmax(0,1fr)}#game-app .news-rail{grid-template-columns:repeat(2,minmax(0,1fr))}#game-app .news-archive{grid-column:auto}}
+@media(max-width:680px){#game-app .news-rail{grid-template-columns:1fr}#game-app .news-match-head{padding:16px 14px}#game-app .news-scoreboard{gap:8px;padding:16px 0}#game-app .news-score-crest{width:42px;height:42px}#game-app .news-score-team strong{font-size:12px}#game-app .news-editorial .pr-interview{padding:14px}#game-app .news-editorial .pr-interview .press-choices button{grid-template-columns:24px minmax(0,1fr);gap:8px}#game-app .news-editorial .press-choices .pr-effects{grid-column:2}#game-app .news-side-card{padding:14px}#game-app .news-transfer-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}#game-app .news-transfer-route{grid-column:1/-1;grid-row:2}#game-app .news-transfer-fee{grid-column:2;grid-row:1}#game-app .news-transfer-player .identity-portrait{width:37px;height:42px;flex-basis:37px}#game-app .news-interview-state{margin-left:0}}
+@media(prefers-reduced-motion:reduce){#game-app .news-support-track span{transition:none}}
