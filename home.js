@@ -18,20 +18,20 @@ function show(i){
  all('.bars button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
  const story=$('.story');
  story.querySelector('strong').textContent=slides[i][0];
- story.querySelector('p').textContent=slides[i][1];
+ story.querySelector('.hero-desc').textContent=slides[i][1];
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) story.animate([{opacity:.2,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'});
 
 }
 all('.bars button').forEach((b,i)=>b.onclick=()=>{show(i);clock()});
 $('.pause').onclick=()=>{paused=!paused;clock()};
 document.addEventListener('visibilitychange',clock);clock();
-let country=0;const select=$('select');
+let country=0;const select=$('.filters select');
 function clubs(){
  const division=divisions[country][select.selectedIndex];
  const link=$('#division-directory');if(division?.length)link.href='./database/#clubs/'+division[0][0].split('-')[0];
  $('.clubs').replaceChildren(...divisions[country][select.selectedIndex].slice(0,10).map(([id,name,path])=>{
  const a=document.createElement('a'),img=new Image();
- a.href='./database/#club/'+id;img.alt='';img.loading='lazy';img.src='./'+path;
+ a.href='./database/#club/'+id;img.alt='';img.loading='lazy';img.decoding='async';img.width=48;img.height=48;img.src='./'+path;
  a.append(img,document.createTextNode(name));return a;
  }));
 }
@@ -62,7 +62,7 @@ $('.hero').addEventListener('touchend',e=>{
    const id=note.id,category=note.querySelector('.note-category'),title=note.querySelector('.note-title strong'),time=note.querySelector('time');
    if(!/^[a-z0-9-]+$/.test(id)||!category||!title||!time)return null;
    const a=document.createElement('a'),c=document.createElement('span'),s=document.createElement('strong'),t=document.createElement('time');
-   a.className='update-preview';a.href='./updates/#'+id;c.className='note-category';c.textContent=category.textContent;s.textContent=title.textContent;t.dateTime=time.dateTime;t.textContent=time.textContent;a.append(c,s,t);return a;
+   a.className='update-preview';a.href='./updates/#'+id;c.className='note-category';c.textContent=category.textContent;s.textContent=title.textContent;t.dateTime=time.dateTime;t.textContent=time.textContent.slice(-5);a.append(c,s,t);return a;
   }).filter(Boolean);
   if(rows.length)target.replaceChildren(...rows);
  }catch{/* Keep the built-in links when the network is unavailable. */}

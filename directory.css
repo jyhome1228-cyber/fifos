@@ -105,3 +105,5 @@
 
 .directory-filter:not(:has(.division-tabs)) .country-tabs{border-bottom:0}
 .database-page:has(.directory-subnav) #player-dialog .dialog-head strong{color:white}
+
+.database-page .page-top h1{font-size:clamp(24px,2vw,29px)}.database-page .forza-stadium-photo{aspect-ratio:3/2;object-fit:contain;background:#13243a}.database-page .card-crest.fe-image-failed{display:none}.database-page .card-meta{min-width:0}.database-page .card-club-name{min-width:0}.database-page .directory-subnav{top:var(--site-bar)}
