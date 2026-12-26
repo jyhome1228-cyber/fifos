@@ -135,7 +135,21 @@
  function earned(career){const played=(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
   const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?50:START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
  }
- const CLASSES=[LEGEND,...PACKS.map(k=>({id:"base"+k.name,name:"일반 "+k.name,color:k.color,range:k.range}))];
+ // Display tiers follow the original collection, never a trained player's current OVR.
+ const GRADES=[
+  {id:"normal",name:"노멀",range:"50–69",color:"#647890",light:"#d7e6f5",ms:2150,particles:10},
+  {id:"special",name:"스페셜",range:"70–79",color:"#146eb2",light:"#65ddff",ms:2750,particles:25},
+  {id:"elite",name:"엘리트",range:"80–89",color:"#af392a",light:"#ff9574",ms:3400,particles:40},
+  {...LEGEND,light:"#ffda84",ms:4100,particles:54}
+ ];
+ function grade(p){
+  if(isLegend(p))return GRADES[3];
+  return GRADES[p.collection==="base80"?2:p.collection==="base70"?1:0];
+ }
+ const CLASSES=[LEGEND,...PACKS.map(k=>({id:"base"+k.name,name:grade({collection:"base"+k.name}).name+" "+k.name,color:k.color,range:k.range}))];
+ function gradeOdds(rows){
+  return GRADES.map(g=>({...g,probability:rows.filter(r=>grade({collection:r.id})===g).reduce((sum,r)=>sum+r.probability,0)}));
+ }
  // Weights are conditional on drawing a regular card within an OVR tier.
  // Restricted packs normalize across the roles they actually allow.
  const roles=[
@@ -218,7 +232,7 @@
   const products=[...PACKS,...EP_PACKS.filter(k=>!k.box)];
   const maps=products.map(k=>new Map(cardOdds(players,owned,k.id).map(p=>[p.id,p.probability])));
   const sorted=players.slice().sort((a,b)=>b.overall-a.overall||String(a.nameKo).localeCompare(String(b.nameKo),"ko")||a.id.localeCompare(b.id));
-  const rows=sorted.map(p=>'<tr data-odds-row data-search="'+esc([p.nameKo,p.name,p.position,meta(p.collection)?.name,p.overall].join(" ").toLowerCase())+'"><td><strong>'+esc(p.nameKo)+'</strong><small>'+esc(p.position)+' · '+p.overall+'</small></td><td class="'+(isLegend(p)?'odds-legend':'')+'">'+esc(meta(p.collection)?.name)+'</td>'+maps.map(m=>{const chance=m.get(p.id)||0;return '<td class="'+(chance?'':'odds-zero')+'">'+pct(chance)+'</td>'}).join("")+'</tr>').join("");
+  const rows=sorted.map(p=>'<tr data-odds-row data-search="'+esc([p.nameKo,p.name,p.position,grade(p).name,p.overall].join(" ").toLowerCase())+'"><td><strong>'+esc(p.nameKo)+'</strong><small>'+esc(p.position)+' · '+p.overall+'</small></td><td class="'+(isLegend(p)?'odds-legend':'')+'">'+esc(grade(p).name)+'</td>'+maps.map(m=>{const chance=m.get(p.id)||0;return '<td class="'+(chance?'':'odds-zero')+'">'+pct(chance)+'</td>'}).join("")+'</tr>').join("");
   return '<details class="pack-all-odds"><summary><span><strong>선수별 획득 확률</strong><small>전체 '+players.length+'명 · 중복 획득 가능</small></span><span>확률표 보기</span></summary><div class="pack-odds-panel"><p>보유 여부와 무관하게 동일한 확률로 추첨합니다. 해당 팩에서 나오지 않는 카드는 0%입니다.</p><div class="pack-odds-search"><label for="pack-odds-search">선수 검색</label><input type="search" id="pack-odds-search" data-pack-odds-search placeholder="선수 이름, 포지션, 등급, OVR" autocomplete="off"><span data-odds-count aria-live="polite">'+players.length+'명</span></div><div class="pack-odds-scroll" tabindex="0" aria-label="선수별 획득 확률 표"><table><thead><tr><th scope="col">선수</th><th scope="col">등급</th>'+products.map(k=>'<th scope="col">'+k.label+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div></div></details>';
  }
  root.document?.addEventListener?.("input",event=>{
@@ -306,8 +320,8 @@
   return '<span class="pack-face" aria-hidden="true">'+(valid?'<img loading="'+(eager?'eager':'lazy')+'" decoding="async" '+(eager?'fetchpriority="high" ':"")+'alt="" draggable="false" src="'+esc(url)+'" style="width:'+f.cols*100+'%;height:'+f.rows*100+'%;left:-'+x+'%;top:-'+y+'%">':'')+'</span>';
  }
  function playerCard(p,base,withStats=false,eager=false){
-  const c=meta(p.collection);if(!c)return "";
-  if(root.FIFOSPlayerCards)return '<article class="pack-player-card unified-pack-card" style="--rarity:'+c.color+'">'+root.FIFOSPlayerCards.art(p,null,base,{portraitHtml:face(p,base,eager),caption:c.name})+(withStats?'<div class="pack-attributes">'+Object.entries(p.stats).map(([key,value])=>'<span>'+esc(statNames[key]||key)+'<b>'+value+'</b></span>').join("")+'</div>':'')+'</article>';
+  if(!meta(p.collection))return "";const c=grade(p);
+  if(root.FIFOSPlayerCards)return '<article class="pack-player-card unified-pack-card" data-grade="'+c.id+'" style="--rarity:'+c.color+'">'+root.FIFOSPlayerCards.art(p,null,base,{portraitHtml:face(p,base,eager),caption:c.name})+(withStats?'<div class="pack-attributes">'+Object.entries(p.stats).map(([key,value])=>'<span>'+esc(statNames[key]||key)+'<b>'+value+'</b></span>').join("")+'</div>':'')+'</article>';
   return '<article class="pack-player-card" style="--rarity:'+c.color+'"><div class="pack-card-top"><div><b>'+p.overall+'</b><span>'+esc(p.position)+'</span></div><span class="pack-card-emblem" aria-hidden="true">FE</span></div>'+face(p,base,eager)+'<div class="pack-card-signature"><small>'+esc(c.name)+'</small><strong>'+esc(p.nameKo)+'</strong><span>'+esc(p.nationality)+'</span></div>'+(withStats?'<div class="pack-attributes">'+Object.entries(p.stats).map(([key,value])=>'<span>'+esc(statNames[key]||key)+'<b>'+value+'</b></span>').join("")+'</div>':'')+'</article>';
  }
  function foil(k,base){
@@ -349,7 +363,7 @@
    '</div><small>모션 줄이기 적용 중 · 즉시 공개</small></div>';
  }
  function view(career,players,base,ui={}){
-  const s=ledger(career,players),e=earned(career),left=e.total-s.spent,copies=cardCopies(career,s),active=copies.filter(c=>c.state!=="sold"),stored=copies.filter(c=>c.state==="storage"),counts=new Map(),storageCounts=new Map(),owned=new Set(active.map(c=>c.playerId)),registered=new Set((career.recruits||[]).map(p=>p.id)),lookup=new Map(players.map(p=>[p.id,p])),filter=meta(ui.filter)?.id||"all",mode=["all","duplicates"].includes(ui.collectionMode)?ui.collectionMode:"owned";
+  const s=ledger(career,players),e=earned(career),left=e.total-s.spent,copies=cardCopies(career,s),active=copies.filter(c=>c.state!=="sold"),stored=copies.filter(c=>c.state==="storage"),counts=new Map(),storageCounts=new Map(),owned=new Set(active.map(c=>c.playerId)),registered=new Set((career.recruits||[]).map(p=>p.id)),lookup=new Map(players.map(p=>[p.id,p])),filter=GRADES.find(g=>g.id===ui.filter)?.id||meta(ui.filter)?.id||"all",mode=["all","duplicates"].includes(ui.collectionMode)?ui.collectionMode:"owned";
   for(const c of active)counts.set(c.playerId,(counts.get(c.playerId)||0)+1);
   for(const c of stored)storageCounts.set(c.playerId,(storageCounts.get(c.playerId)||0)+1);
   const enhance=root.FIFOSEnhancement,upgradeLog=enhance?.ledger(career),effective=p=>{const trained=root.FIFOSGrowth?.hasAllocations(career)?root.FIFOSGrowth.apply(career,p):p;return upgradeLog?enhance.player(career,trained,upgradeLog):trained;},availableOwned=new Set(stored.map(c=>c.playerId));
@@ -357,11 +371,11 @@
   const poolIds=mode==="duplicates"?duplicates:availableOwned;
   const byPrice=ui.cardSort==="price"&&mode!=="all";
   const price=p=>salePrice(lookup.get(p.id));
-  const candidates=players.filter(p=>(mode==="all"||poolIds.has(p.id))&&(filter==="all"||meta(p.collection)?.id===filter)).map(effective).sort((a,b)=>(byPrice?price(b)-price(a):0)||b.overall-a.overall||a.id.localeCompare(b.id));
+  const candidates=players.filter(p=>(mode==="all"||poolIds.has(p.id))&&(filter==="all"||grade(p).id===filter||p.collection===filter)).map(effective).sort((a,b)=>(byPrice?price(b)-price(a):0)||b.overall-a.overall||a.id.localeCompare(b.id));
   const last=active.at(-1),lastPlayer=last&&lookup.get(last.playerId);
   const money=upgradeLog?.balance??0,number=n=>n.toLocaleString("ko-KR");
   const offer=k=>{
-   const pool=k.box?[]:eligible(players,s.owned,k.id),probabilities=k.box?BOX_ODDS.map((probability,i)=>({name:"티켓 "+(i+1)+"장",probability})):odds(players,s.owned,k.id),legendChance=probabilities.find(c=>c.id==="legend")?.probability||0,available=k.box||pool.length>0,count=inventory(career,s,k.id).length,disabled=!available||(!count&&(k.ep?money<k.ep:left<k.cost));
+   const pool=k.box?[]:eligible(players,s.owned,k.id),probabilities=k.box?BOX_ODDS.map((probability,i)=>({name:"티켓 "+(i+1)+"장",probability})):gradeOdds(odds(players,s.owned,k.id)),legendChance=probabilities.find(c=>c.id==="legend")?.probability||0,available=k.box||pool.length>0,count=inventory(career,s,k.id).length,disabled=!available||(!count&&(k.ep?money<k.ep:left<k.cost));
    const label=!available?"획득 가능 선수 없음":count?"1개 개봉":k.ep?(money<k.ep?number(k.ep-money)+" EP 부족":k.box?"박스 개봉":"EP로 개봉"):left<k.cost?"티켓 "+(k.cost-left)+"장 부족":"팩 개봉";
    return '<article class="pack-offer" data-inventory="'+count+'" style="--finish:'+k.color+';--alloy:'+k.metal+'"><div class="pack-display"><svg class="fe-stage-lines" viewBox="0 0 400 240" aria-hidden="true" fill="none" stroke="currentColor" preserveAspectRatio="xMidYMid slice"><path d="M-40 178L200 222L440 178 M-40 154L200 198L440 154 M-40 166L200 210L440 166 M-20 88L200 14L420 88"/><path stroke-width="2" d="M-40 172L200 216L440 172"/></svg>'+foil(k,base)+'</div><div class="pack-info"><div class="pack-offer-meta"><div><h3>'+esc(k.label)+'</h3><span>'+(k.box?"티켓 1–5장":'OVR '+k.range+' · 1명')+'</span></div><b>'+(count?'보유 '+count+'개':k.ep?number(k.ep)+' <small>EP</small>':'<small>티켓</small> '+k.cost+'장')+'</b></div><details class="pack-odds"><summary><span><svg aria-hidden="true" class="fe-prize-icon" viewBox="0 0 18 18" fill="currentColor"><path d="M9 1L11 6L17 7L12.5 11L14 17L9 14L4 17L5.5 11L1 7L7 6Z"/></svg>'+(k.box?'랜덤 지급':'레전드 <strong>'+Number(legendChance.toFixed(2))+'%</strong>')+'</span><span>상세 확률</span></summary><div>'+probabilities.filter(c=>c.probability).map(c=>'<span>'+esc(c.name)+' <b>'+c.probability.toFixed(2)+'%</b></span>').join("")+'</div>'+(k.box?'':'<div class="pack-role-odds"><strong>포지션별 확률 · 레전드 포함</strong>'+positionOdds(pool).filter(r=>r.probability>0).map(r=>'<span>'+r.name+'<b>'+r.probability.toFixed(2)+'%</b></span>').join("")+'</div>')+'<small>'+(k.box?'지급된 티켓은 즉시 사용 가능합니다.':'이미 보유한 선수도 같은 확률로 획득할 수 있습니다.')+'</small></details>'+btn(label,'data-pack-open="'+k.id+'"',"primary",disabled)+'</div></article>';
   };
@@ -371,21 +385,21 @@
   return '<section class="pack-workspace'+(shop?' fe-catalog':'')+'"><header class="pack-head"><div><h2 data-motion-text="title">'+(shop?"선수팩":"카드관리")+'</h2><p data-motion-text="body">'+(shop?remaining?"가입 선물 "+remaining+"개 남음 · 보유 팩부터 무료로 개봉합니다.":"경기마다 티켓 1장 · 감독 레벨업 시 4~10장 · 중복 획득 가능":"보관 카드는 선수단에 등록하거나 EP로 판매할 수 있습니다.")+'</p></div><div class="pack-balance"><span class="desk-ticket">보유 티켓</span><strong>'+left+'</strong>'+(shop?'<span class="fe-ep-balance">보유 EP</span><strong>'+number(money)+'</strong>':'<small>경기당 1장 · 레벨업 4~10장</small>')+'</div>'+
    (shop?packOpeningMode(ui.fast)+weekendSummary(career):'')+'</header>'+
    (ui.error?'<p class="pack-error" role="alert">'+esc(ui.error)+'</p>':'')+
-   (shop?'<div class="shop-section-heading"><h3>티켓 선수팩</h3></div><div class="pack-offers ticket-shop">'+cards+'</div><div class="shop-section-heading"><h3>EP 상점</h3><strong>'+number(money)+' <small>EP</small></strong></div><div class="pack-offers ep-shop">'+epCards+'</div>'+oddsTable(players,s.owned)+(ui.surface==="shop"?'<div class="pack-collection-link"><span>카드 '+active.length+'장 · 등록 '+registered.size+'명</span>'+btn("보유 카드 보기",'data-tab="cards"',"primary")+(lastPlayer?btn("최근 획득 선수",'data-pack-last="1"'):"")+'</div>':""):"")+(collection?'<section class="pack-collection"><header><div><h3>선수 보관함</h3><span>'+stored.length+'장 보관 · '+registered.size+'명 등록 · 도감 '+owned.size+' / '+players.length+'명</span></div><div class="pack-filter-group">'+btn("보유 카드",'data-pack-mode="owned"',mode==="owned"?"active":"")+btn("중복 "+duplicates.size+"명",'data-pack-mode="duplicates"',mode==="duplicates"?"active":"")+btn("전체 도감",'data-pack-mode="all"',mode==="all"?"active":"")+(lastPlayer?btn("최근 획득",'data-pack-last="1"'):"")+'</div></header><div class="pack-sale-summary"><span>카드 판매 수익 <b>+'+number(saleIncome(career))+' EP</b></span>'+(mode==="all"?"":'<div class="vault-order">'+["ovr","price"].map((key,i)=>'<button type="button" data-card-sort="'+key+'" aria-pressed="'+(byPrice===!!i)+'">'+(i?"판매가순":"OVR순")+'</button>').join("")+'</div>')+'</div><div class="pack-progress"><i style="width:'+owned.size/players.length*100+'%"></i></div><div class="pack-filter-group pack-class-filters">'+btn("전체",'data-pack-filter="all"',filter==="all"?"active":"")+CLASSES.map(c=>btn(c.name+' '+players.filter(p=>meta(p.collection)?.id===c.id&&(mode==="all"?owned:poolIds).has(p.id)).length+'/'+players.filter(p=>meta(p.collection)?.id===c.id).length,'data-pack-filter="'+c.id+'"',filter===c.id?"active":"")).join("")+'</div><div class="pack-collection-grid">'+(candidates.length?candidates.map(p=>'<button type="button" class="pack-owned-item '+(owned.has(p.id)?"":"unowned")+'" data-pack-player="'+esc(p.id)+'" data-search="'+esc([p.nameKo,p.name,p.position,p.overall].join(" "))+'" aria-label="'+esc(p.nameKo)+' 상세 보기">'+playerCard(p,base)+(counts.get(p.id)>1?'<b class="pack-copy-count" aria-label="보유 '+counts.get(p.id)+'장">×'+counts.get(p.id)+'</b>':"")+'<span class="pack-owned-label '+(registered.has(p.id)?"registered":"")+'">'+(registered.has(p.id)?(storageCounts.get(p.id)?'등록 · 보관 '+storageCounts.get(p.id)+'장':"선수단 등록 완료"):owned.has(p.id)?'영입 후보'+(storageCounts.get(p.id)>1?' · '+storageCounts.get(p.id)+'장':""):"미획득")+'</span>'+(storageCounts.get(p.id)?'<span class="pack-sale-value">장당 '+number(salePrice(lookup.get(p.id)))+' EP</span>':'')+'</button>').join(""):(mode==="duplicates"&&filter==="all"?'<div class="pack-empty"><p>중복 보관 중인 선수가 없습니다.</p>'+btn("보유 카드 보기",'data-pack-mode="owned"')+'</div>':mode==="owned"&&owned.size>0&&availableOwned.size===0?'<div class="pack-empty"><div><h3>보관 중인 선수 카드가 없습니다</h3><p>획득한 선수는 모두 선수단에 등록되어 있습니다.</p>'+btn("선수단 보기",'data-tab="squad"',"primary")+'</div></div>':emptyCollection(players,base,filter)))+'</div></section>'+(ui.surface==="collection"&&candidates.length?'<div class="pack-collection-link">'+btn("선수팩 개봉하기",'data-tab="packs"',"primary")+'</div>':""):"")+'<p class="pack-note">'+(shop?"게임 내 티켓 및 EP 사용 · 시작 티켓 "+START+"개 · 중복 획득 가능":"동일 선수는 1명만 등록할 수 있으며 보관 카드는 판매할 수 있습니다.")+'</p>'+(ui.reveal?revealDialog(ui.reveal,lookup,base,owned,registered,ui.error,career,ui.rosterIds||[],left):"")+'</section>';
+   (shop?'<div class="grade-guide" aria-label="카드 등급별 기본 OVR">'+GRADES.map(g=>'<span data-grade="'+g.id+'" style="--tier:'+g.color+'"><b>'+g.name+'</b> '+g.range+'</span>').join("")+'</div><div class="shop-section-heading"><h3>티켓 선수팩</h3></div><div class="pack-offers ticket-shop">'+cards+'</div><div class="shop-section-heading"><h3>EP 상점</h3><strong>'+number(money)+' <small>EP</small></strong></div><div class="pack-offers ep-shop">'+epCards+'</div>'+oddsTable(players,s.owned)+(ui.surface==="shop"?'<div class="pack-collection-link"><span>카드 '+active.length+'장 · 등록 '+registered.size+'명</span>'+btn("보유 카드 보기",'data-tab="cards"',"primary")+(lastPlayer?btn("최근 획득 선수",'data-pack-last="1"'):"")+'</div>':""):"")+(collection?'<section class="pack-collection"><header><div><h3>선수 보관함</h3><span>'+stored.length+'장 보관 · '+registered.size+'명 등록 · 도감 '+owned.size+' / '+players.length+'명</span></div><div class="pack-filter-group">'+btn("보유 카드",'data-pack-mode="owned"',mode==="owned"?"active":"")+btn("중복 "+duplicates.size+"명",'data-pack-mode="duplicates"',mode==="duplicates"?"active":"")+btn("전체 도감",'data-pack-mode="all"',mode==="all"?"active":"")+(lastPlayer?btn("최근 획득",'data-pack-last="1"'):"")+'</div></header><div class="pack-sale-summary"><span>카드 판매 수익 <b>+'+number(saleIncome(career))+' EP</b></span>'+(mode==="all"?"":'<div class="vault-order">'+["ovr","price"].map((key,i)=>'<button type="button" data-card-sort="'+key+'" aria-pressed="'+(byPrice===!!i)+'">'+(i?"판매가순":"OVR순")+'</button>').join("")+'</div>')+'</div><div class="pack-progress"><i style="width:'+owned.size/players.length*100+'%"></i></div><div class="pack-filter-group pack-class-filters">'+btn("전체",'data-pack-filter="all"',filter==="all"?"active":"")+GRADES.map(c=>btn(c.name+' '+players.filter(p=>grade(p).id===c.id&&(mode==="all"?owned:poolIds).has(p.id)).length+'/'+players.filter(p=>grade(p).id===c.id).length,'data-pack-filter="'+c.id+'"',filter===c.id?"active":"")).join("")+'</div><div class="pack-collection-grid">'+(candidates.length?candidates.map(p=>'<button type="button" class="pack-owned-item '+(owned.has(p.id)?"":"unowned")+'" data-pack-player="'+esc(p.id)+'" data-search="'+esc([p.nameKo,p.name,p.position,p.overall].join(" "))+'" aria-label="'+esc(p.nameKo)+' 상세 보기">'+playerCard(p,base)+(counts.get(p.id)>1?'<b class="pack-copy-count" aria-label="보유 '+counts.get(p.id)+'장">×'+counts.get(p.id)+'</b>':"")+'<span class="pack-owned-label '+(registered.has(p.id)?"registered":"")+'">'+(registered.has(p.id)?(storageCounts.get(p.id)?'등록 · 보관 '+storageCounts.get(p.id)+'장':"선수단 등록 완료"):owned.has(p.id)?'영입 후보'+(storageCounts.get(p.id)>1?' · '+storageCounts.get(p.id)+'장':""):"미획득")+'</span>'+(storageCounts.get(p.id)?'<span class="pack-sale-value">장당 '+number(salePrice(lookup.get(p.id)))+' EP</span>':'')+'</button>').join(""):(mode==="duplicates"&&filter==="all"?'<div class="pack-empty"><p>중복 보관 중인 선수가 없습니다.</p>'+btn("보유 카드 보기",'data-pack-mode="owned"')+'</div>':mode==="owned"&&owned.size>0&&availableOwned.size===0?'<div class="pack-empty"><div><h3>보관 중인 선수 카드가 없습니다</h3><p>획득한 선수는 모두 선수단에 등록되어 있습니다.</p>'+btn("선수단 보기",'data-tab="squad"',"primary")+'</div></div>':emptyCollection(players,base,filter)))+'</div></section>'+(ui.surface==="collection"&&candidates.length?'<div class="pack-collection-link">'+btn("선수팩 개봉하기",'data-tab="packs"',"primary")+'</div>':""):"")+'<p class="pack-note">'+(shop?"게임 내 티켓 및 EP 사용 · 시작 티켓 "+START+"개 · 중복 획득 가능":"동일 선수는 1명만 등록할 수 있으며 보관 카드는 판매할 수 있습니다.")+'</p>'+(ui.reveal?revealDialog(ui.reveal,lookup,base,owned,registered,ui.error,career,ui.rosterIds||[],left):"")+'</section>';
  }
  function playerProfile(p,base,career,sale=""){
   const profiles=root.FORZAPlayerProfiles,date=profiles?.profileDate(career),facts=profiles?.facts(p,date)||[],note=profiles?.profileNote(p)||"";
   const marks=isLegend(p)
    ? '<svg viewBox="0 0 84 26" width="84" height="26" aria-hidden="true"><path fill="currentColor" d="M42 1l3.9 7.9 8.7 1.3-6.3 6.1 1.5 8.7-7.8-4.1-7.8 4.1 1.5-8.7-6.3-6.1 8.7-1.3Z"/><g stroke="currentColor" fill="none" stroke-width="1.3"><path d="M29 23Q15 22 9 8m46 15Q69 22 75 8M22 21l-11-2m5-3L6 11m8 2 1-9m6 16 1-9m40 10 11-2m-5-3 10-5m-8 2-1-9m-6 16-1-9"/></g></svg>'
    : '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3h18v10c0 4-6 8-9 9-3-1-9-5-9-9Z M3 11h18M12 3v18" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
-  const identity='<div class="pack-profile-name"><div class="pack-profile-class">'+marks+'<span>'+esc(meta(p.collection)?.name||p.collectionName)+'</span>'+(p.title?'<span class="pack-profile-title">'+esc(p.title)+'</span>':"")+'</div><h3>'+esc(p.nameKo)+'</h3><p class="pack-profile-roman">'+esc(p.name)+'</p><div class="pack-profile-ovr"><span>OVR</span><b>'+esc(p.overall)+'</b></div></div>';
+  const identity='<div class="pack-profile-name"><div class="pack-profile-class">'+marks+'<span>'+esc(grade(p).name)+'</span>'+(p.title?'<span class="pack-profile-title">'+esc(p.title)+'</span>':"")+'</div><h3>'+esc(p.nameKo)+'</h3><p class="pack-profile-roman">'+esc(p.name)+'</p><div class="pack-profile-ovr"><span>OVR</span><b>'+esc(p.overall)+'</b></div></div>';
   const bio='<dl class="pack-profile-facts">'+facts.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl>';
   const stats='<section class="pack-profile-stats"><h4>능력치</h4>'+Object.entries(p.stats).map(([key,value],i)=>'<div><span>'+esc(statNames[key]||key)+'</span><span class="pack-profile-track" aria-hidden="true"><i style="width:'+Math.min(100,value)+'%;--stat-index:'+i+'"></i></span><b>'+esc(value)+'</b></div>').join("")+'</section>';
   return '<div class="pack-profile-layout" tabindex="0" role="region" aria-label="선수 정보 및 능력치"><div class="pack-showcase"><div class="pack-result-card">'+playerCard(p,base,false,true)+'</div></div><div class="pack-profile-main">'+identity+bio+stats+(note?'<p class="pack-profile-note">'+esc(note)+'</p>':"")+sale+'</div></div>';
  }
  function isLegend(p){return SPECIAL.some(c=>c.id===p?.collection);}
  // The opening duration is shared with the controller and the progress animation.
- function revealMs(player,box){return box?1850:isLegend(player)?4100:2350;}
+ function revealMs(player,box){return box?1850:grade(player).ms;}
  function ticketAward(tickets,preview=false){
   const leaves=Array.from({length:tickets},(_,i)=>'<div class="fe-admit" style="--foil-turn:'+((i-Math.floor(tickets/2))*(tickets===2?10:6))+'deg;--foil-order:'+i+'"></div>');
   // Keep the printed ticket on top, even in a full five-ticket fan.
@@ -403,13 +417,18 @@
  }
  function openingDialog(k,base,p,tickets){
   const legend=isLegend(p),duration=revealMs(p,k.box),prize=k.box?ticketAward(tickets,true):playerCard(p,base,false,true);
-  const wrapper=foil(k,base);
+  const wrapper=foil(k,base),g=k.box?null:grade(p);
   // Use fixed offsets so the animation never touches the draw's random source.
-  const flakes=Array.from({length:legend?54:16},(_,i)=>{
+  const flakes=Array.from({length:g?.particles||16},(_,i)=>{
    const x=(i%2?1:-1)*(12+i*17%43),y=44-i*37%96;
    return '<i style="--flight-x:'+x+'cqw;--flight-y:'+y+'cqh;--lag:'+(i*119%480)+'ms;--turn:'+(i*47%280+120)+'deg"></i>';
   }).join("");
   let ceremony="";
+  if(g&&!legend){
+   const clue=g.id==="normal"?"":'<div class="grade-clue"><b>'+esc(p.position)+'</b>'+(g.id==="elite"?'<span>'+esc(p.overall)+'</span>':'')+'</div>';
+   ceremony=clue+'<div class="grade-stamp">'+g.id.toUpperCase()+'</div>';
+   if(g.id==="elite")ceremony+='<div class="grade-wings"><i></i><i></i></div>';
+  }
   if(legend){
    const leaves=Array.from({length:14},(_,i)=>'<path transform="rotate('+(20+i*9)+' 180 180)" d="M180 342q-8-15-26-17 6 13 26 17m0 0q2-13-11-28-1 18 11 28"/>').join("");
    const sprig='<path d="M174 342C48 338-25 193 53 78" fill="none" stroke="currentColor" stroke-width="1.4"/>'+leaves;
@@ -418,7 +437,7 @@
     '<div class="pack-legend-stamp">LEGEND</div>';
   }
   return '<dialog class="pack-dialog pack-cinematic fe-walkout'+(k.box?' box-reveal':'')+'" id="pack-reveal" aria-labelledby="pack-dialog-title">'+
-   '<div class="pack-reveal opening'+(legend?' legend-prize':'')+'" style="--draw-metal:'+k.metal+';--sequence-ms:'+duration+'ms">'+
+   '<div class="pack-reveal opening'+(legend?' legend-prize':'')+'" '+(g?'data-grade="'+g.id+'" ':'')+'style="--draw-metal:'+(g?.light||k.metal)+';--sequence-ms:'+duration+'ms">'+
     '<header class="walk-status"><h2 id="pack-dialog-title">'+esc(k.label)+' 개봉 중</h2>'+btn("건너뛰기",'data-pack-skip="1"',"skip")+'</header>'+
     '<div class="walk-stage" aria-hidden="true">'+
      '<div class="walk-stands"></div><div class="walk-pitch"></div>'+
@@ -438,7 +457,7 @@
   }
   const legend=isLegend(p),copies=cardCopies(career).filter(x=>x.playerId===p.id&&x.state!=="sold"),stored=copies.filter(x=>x.state==="storage").length,sold=career.sales?.some(x=>x.player.id===p.id);
   if(concealed)return openingDialog(k,base,p);
-  const heading=r.detail?"선수 상세정보":(legend?"레전드 · ":"")+(copies.length>1?"추가 카드 획득":"새로운 선수 획득");
+  const heading=r.detail?"선수 상세정보":grade(p).name+" · "+(copies.length>1?"추가 카드 획득":"새로운 선수 획득");
   const registeredRole=career.lineup?.ids.includes(p.id)?"선발":career.lineup?.bench.includes(p.id)?"후보":"예비";
   const message=registered.has(p.id)?"선수단 "+registeredRole+" 명단에 등록되어 있습니다."+(stored?" 추가 카드 "+stored+"장이 보관함에 있습니다.":" 전술에서 직접 배치할 수 있습니다."):owned.has(p.id)?'보관함에 카드 '+stored+'장이 저장되었습니다.'+(sold?" 이미 이적한 선수입니다.":originalInSquad?"":" 등록 후 전술에서 배치하세요."):"아직 획득하지 않은 선수입니다.";
   const saleCard=copies.slice().reverse().find(x=>x.state==="storage"),duplicate=copies.length>1&&saleCard;
@@ -453,7 +472,7 @@
    "티켓 "+record.cost+"장 사용 · "+balance+"장 남음";
   const repeat=left?btn("보유 팩 한 번 더",'data-pack-repeat="'+esc(k.id)+'" data-draw-id="'+esc(r.cardId)+'"',"repeat-free"):"";
   const actions=(registered.has(p.id)?btn("전술에서 배치",'data-pack-tactics="'+esc(p.id)+'"',"primary"):owned.has(p.id)&&!sold&&!originalInSquad?btn("선수단 등록",'data-pack-register="'+esc(p.id)+'"',"primary"):"")+btn("확인",'data-pack-close="1"',owned.has(p.id)?"":"primary");
-  return '<dialog class="pack-dialog'+(legend?" legend-draw":"")+(!r.detail?" pack-award":"")+' pack-profile-dialog" id="pack-reveal" aria-labelledby="pack-dialog-title"><div class="pack-reveal revealed pack-profile-reveal" style="--rarity:'+c.color+';--draw-metal:'+(legend?"#ffce69":k.metal)+'"><div class="pack-reveal-inner"><h2 id="pack-dialog-title">'+heading+(!r.detail?'<span class="pack-award-source">'+esc(k.label)+(receipt?'<small class="draw-receipt">'+esc(receipt)+'</small>':"")+'</span>':"")+'</h2>'+playerProfile(p,base,career,duplicate?"":sale)+'<div class="pack-profile-footer">'+(extra||'<p>'+message+(originalInSquad?' 동일 선수가 이미 등록되어 있습니다.':'')+'</p>')+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+repeat+actions+'</div></div></div></div></dialog>';
+  return '<dialog class="pack-dialog'+(legend?" legend-draw":"")+(!r.detail?" pack-award":"")+' pack-profile-dialog" id="pack-reveal" aria-labelledby="pack-dialog-title"><div class="pack-reveal revealed pack-profile-reveal" data-grade="'+grade(p).id+'" style="--rarity:'+grade(p).color+';--draw-metal:'+grade(p).light+'"><div class="pack-reveal-inner"><h2 id="pack-dialog-title">'+heading+(!r.detail?'<span class="pack-award-source">'+esc(k.label)+(receipt?'<small class="draw-receipt">'+esc(receipt)+'</small>':"")+'</span>':"")+'</h2>'+playerProfile(p,base,career,duplicate?"":sale)+'<div class="pack-profile-footer">'+(extra||'<p>'+message+(originalInSquad?' 동일 선수가 이미 등록되어 있습니다.':'')+'</p>')+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+repeat+actions+'</div></div></div></div></dialog>';
  }
- root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,VERSION,START,CLASSES,PACKS,EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,freeCount,open,reward,weekendSummary,face,playerCard,view};
+ root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,VERSION,START,CLASSES,PACKS,EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,freeCount,open,reward,weekendSummary,face,playerCard,view};
 })(globalThis);

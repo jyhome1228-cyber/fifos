@@ -82,3 +82,24 @@ for(const id of ["starter","all-ep"]){
  assert.doesNotMatch(album(sold),/data-pack-player=/);
 }
 console.log("PASS: repeat guard, duplicate storage, sales and ticket/EP receipts");
+
+require("node:test")("four display grades keep the original draw pools and reflect exact pack odds",()=>{
+ const all=P.catalog(legends,[1,2,3,4].map(n=>require("../data/england-division-"+n+".json")));
+ const samples=["base50","base60","base70","base80","legend"].map(id=>all.find(p=>p.collection===id));
+ assert.deepEqual(samples.map(p=>P.grade({...p,overall:109}).id),["normal","normal","special","elite","legend"]);
+ for(const k of [...P.PACKS,...P.EP_PACKS].filter(k=>!k.box)){
+  const odds=P.gradeOdds(P.odds(all,[],k.id));
+  assert.equal(odds.length,4);
+  assert.ok(Math.abs(odds.reduce((sum,g)=>sum+g.probability,0)-100)<1e-7);
+  assert.ok(Math.abs(odds[3].probability-k.chance)<1e-7);
+ }
+ for(const p of samples){
+  const reveal={packId:"all-ep",playerId:p.id,phase:"opening"};
+  const g=P.grade(p);
+  for(const phase of ["opening","revealed"]){
+   const dialog=P.view(career,all,base,{surface:"shop",reveal:{...reveal,phase}}).split('<dialog class="pack-dialog').at(-1);
+   assert.ok(dialog.includes('data-grade="'+g.id+'"'));
+   assert.ok(dialog.includes(phase==="opening"?g.id.toUpperCase():g.name));
+  }
+ }
+});

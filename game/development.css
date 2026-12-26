@@ -1,0 +1,72 @@
+/* The same grade follows a draw from the foil to the album. */
+#game-app .grade-guide{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid #d3dfeb;margin:10px 0;font:550 12px var(--frame-font);color:#445d73}
+#game-app .grade-guide span{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 0;border-top:3px solid var(--tier)}
+#game-app .grade-guide b{font-size:13px;color:var(--tier)}
+#game-app .grade-guide [data-grade=legend] b{color:#865613}
+#game-app .pack-player-card[data-grade] .fe-card{--card-accent:var(--rarity)!important}
+#game-app .pack-player-card[data-grade] .fe-card::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--rarity);pointer-events:none}
+#game-app #pack-reveal .opening[data-grade]{--light:var(--draw-metal)}
+#game-app #pack-reveal .opening[data-grade=special]{--entry:1.29s;--glint:1.66s;--settle:.64s}
+#game-app #pack-reveal .opening[data-grade=elite]{--entry:1.65s;--glint:2.12s;--settle:.72s}
+#pack-reveal .opening[data-grade=elite] .walk-stage{background:radial-gradient(ellipse at 50% 64%,#cb6042,#582437 47%,#0e162b 86%)}
+#pack-reveal .opening[data-grade=special] .walk-stage{background:radial-gradient(ellipse at 50% 64%,#137eab,#092f59 52%,#020e21)}
+#pack-reveal .grade-stamp{top:calc(50% - var(--card)*.99);color:var(--light);font:italic 950 calc(var(--card)*.15)/1 var(--frame-font);letter-spacing:.12em;filter:drop-shadow(0 3px 10px #061a2c);animation:walk-mark .36s calc(var(--entry) + .16s) both}
+#pack-reveal .grade-clue{display:grid;gap:6px;justify-items:center;color:white;font:italic 950 min(15cqh,22cqw)/1 var(--frame-font);text-shadow:0 4px 25px #071425;animation:walk-clue calc(var(--entry) - .82s) .9s both}
+#pack-reveal .grade-clue span{color:var(--light);font-size:1.35em;animation:walk-mark .2s 1.07s both}
+#pack-reveal .grade-wings{display:flex;justify-content:space-between;width:calc(var(--card)*1.74);height:calc(var(--card)*1.24);animation:walk-crown .55s 1.7s both}
+#pack-reveal .grade-wings i{width:28%;background:linear-gradient(155deg,#fff6dd,#ff7c5b 40%,#af383a 70%,#ffbd85);clip-path:polygon(0 0,100% 20%,100% 100%,34% 75%,21% 55%,72% 78%,13% 44%,7% 25%,71% 58%,4% 16%)}
+#pack-reveal .grade-wings i+i{transform:scaleX(-1)}
+#game-app #pack-reveal .pack-profile-reveal[data-grade] .pack-profile-class{color:var(--draw-metal)}
+#game-app #pack-reveal .pack-profile-reveal[data-grade] .pack-profile-track i{background:linear-gradient(to right,#ffffff45,var(--draw-metal))}
+#game-app #pack-reveal.pack-award .pack-profile-reveal[data-grade]{border-top:3px solid var(--draw-metal);background:radial-gradient(ellipse at 15% 28%,color-mix(in srgb,var(--rarity) 40%,#10223a),#0c2035 65%)}
+@media(max-width:600px){
+ #game-app .grade-guide span{flex-direction:column;gap:3px;padding:7px 0}
+}
+/* Player development */
+#game-app .menu-training .growth-header{padding:13px 16px;gap:10px}
+#game-app .menu-training .growth-header h2{font-size:17px;margin:0 0 3px}
+#game-app .menu-training .growth-total strong{font-size:18px;color:#b0e4ff}
+#game-app .menu-training .growth-player-hero{background:linear-gradient(115deg,#10253f,#204865);color:white;border:0;gap:16px;padding:14px}
+#game-app .menu-training .growth-identity>strong{font-size:17px;color:white}
+#game-app .menu-training .growth-identity>span,#game-app .menu-training .growth-level span,#game-app .menu-training .growth-progress-label small{color:#cbdced}
+#game-app .menu-training .growth-level b,#game-app .menu-training .growth-progress-label b,#game-app .menu-training .growth-balance>b{color:#a2e2ff}
+#game-app .menu-training .growth-balance{padding:7px 0 0;border-top:1px solid #ffffff36;background:none}
+#game-app .menu-training .growth-meter{display:flex;gap:3px;background:none;height:7px}
+#game-app .menu-training .growth-meter i{flex:1;background:#ffffff30}
+#game-app .menu-training .growth-meter i.earned{background:#8ddcff}
+#game-app .menu-training .growth-player.active{background:#e3f2fb;box-shadow:inset 3px 0 #2178ad}
+#game-app .menu-training .growth-stat-grid[data-points="0"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#game-app .menu-training .growth-stat-grid[data-points="0"] .growth-stat{grid-template-columns:minmax(0,1fr) auto;min-height:60px;padding:9px}
+#game-app .menu-training .growth-stat-grid[data-points="0"] .growth-stat-values{display:block;min-width:0}
+#game-app .menu-training .growth-stat-grid[data-points="0"] :is([data-growth-stat],.growth-preview,.growth-stat-values>span,.growth-stat-values small){display:none}
+#game-app .menu-training .growth-stat-grid .growth-stat:has(.growth-receipt){grid-column:1/-1}
+#game-app .menu-training .growth-stat-label{min-width:0}
+#game-app .menu-training .pt-guide{margin-top:12px;background:#eef4fa;color:#26415a;font:600 12px var(--frame-font);padding:12px}
+#game-app .menu-training .pt-guide summary{cursor:pointer}
+@media(max-width:800px){
+ #game-app .menu-training .growth-roster,#game-app .menu-training .growth-detail{padding:8px}
+ #game-app .menu-training .growth-roster :is(.growth-panel-title,.growth-table-heading){display:none}
+ #game-app .menu-training .growth-roster-list{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:6px;padding-bottom:4px}
+ #game-app .menu-training .growth-player{flex:0 0 158px;scroll-snap-align:start;display:grid;grid-template-columns:40px 1fr;gap:4px;padding:6px;background:#f3f7fa;border:1px solid #d7e3ed;text-align:left}
+ #game-app .menu-training .growth-player.active{border-color:#2874a6;background:#e3f2fb}
+ #game-app .menu-training .growth-player-name strong{white-space:normal;line-height:1.22;font-size:12px}
+ #game-app .menu-training .growth-player-level{grid-area:2/1/3/3;display:flex;gap:5px;align-items:center;justify-content:start}
+ #game-app .menu-training .growth-player-level small{font-size:11px}
+ #game-app .menu-training .growth-player-points{grid-area:2/2;justify-self:end;font-size:12px}
+ #game-app .menu-training .growth-row-meter{display:none}
+ #game-app .menu-training .growth-filters{margin:0 0 7px}
+ #game-app .menu-training .growth-player-hero{grid-template-columns:84px minmax(0,1fr);gap:10px;padding:10px}
+ #game-app .menu-training .growth-identity>strong{font-size:15px}
+ #game-app .menu-training .growth-progress-label{flex-wrap:wrap;gap:3px}
+ #game-app .menu-training .growth-total>div{display:flex;align-items:center;gap:6px}
+ #game-app .menu-training .growth-total{display:flex;justify-content:space-between;gap:6px}
+ #game-app .menu-training .growth-header{padding:10px}
+ #game-app .menu-training .growth-player-hero .growth-level b{font-size:17px}
+ #game-app .menu-training .growth-stat-label small{white-space:normal}
+}
+@media(max-width:800px){
+ #game-app .menu-training .growth-player{height:auto;min-height:84px;grid-template-rows:minmax(44px,1fr) 22px}
+ #game-app .menu-training .growth-player-level{justify-content:flex-start}
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions:has(> :nth-child(3)){display:grid;grid-template-columns:1.25fr 1.1fr .65fr;gap:4px}
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions .pack-btn{min-width:0;width:100%;padding:6px 2px;word-break:keep-all;font-size:12px}
+}
