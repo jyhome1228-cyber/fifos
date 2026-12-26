@@ -37,10 +37,20 @@
    else {x=Math.max(base,bd-8);y=34+lane*12;}
   }
   const offside=w.players.filter(q=>q.active&&q.side!==p.side).map(q=>depth(q,d)).sort((a,b)=>b-a)[1]??W;
-  // Time the last run on the defender's shoulder. A moving line and an
-  // early sprint can put the striker narrowly beyond it before the pass.
-  const burst=front(p)?1.8*Math.max(0,cycle):0;
-  return {x:Math.min(x,Math.max(bd-.3,offside-.8+burst)),y};
+  // Stagger the near and far runs. Check the shoulder while the passer
+  // settles, then accelerate into the gap as the passing lane opens.
+  if(w.ball.owner===owner.id&&(isCenter||wide)&&bd>42&&bd<85){
+   const delay=(far?.58:.32)+hash(p.id+"break")*.25;
+   const ready=owner.hold>=delay&&owner.vx*d>-.5;
+   const cushion=clamp(1.4+Math.max(0,p.vx*d)*.24,.9,3);
+   if(!ready)return {x:Math.min(x,Math.max(bd-1,offside-cushion)),y};
+   const gap=offside-depth(p,d);
+   if(gap>0&&gap<14&&depth(p,d)>bd-3){
+    x=Math.max(x,Math.min(94,offside+1.2));
+    y=lerp(y,clamp(p.y+lane*3,8,H-8),.38);
+   }
+  }
+  return {x:Math.min(x,Math.max(bd-.3,offside-.8+1.8*Math.max(0,cycle))),y};
  }
  function cornerPlan(w,side,point){
   const active=w.players.filter(p=>p.active),d=active.find(p=>p.side===side)?.dir||1,own=active.filter(p=>p.side===side&&p.row>0),opp=active.filter(p=>p.side!==side&&p.row>0),sign=point.y<34?-1:1;
@@ -87,7 +97,7 @@
   return {x:clamp(lerp(normal.x,p.x+touch.dx,weight),.12,W-.12),
    y:clamp(lerp(normal.y,p.y+touch.dy,weight),.12,H-.12)};
  }
- function runningFoot(p){const speed=Math.hypot(p.vx,p.vy);return {x:clamp(p.x+(speed>1?p.vx/speed:p.dir)*.75,.12,W-.12),y:clamp(p.y+(speed>1?p.vy/speed:0)*.75,.12,H-.12)}}
+ function runningFoot(p){const speed=Math.hypot(p.vx,p.vy);const reach=.75-.18*Math.min(1,Math.abs(p.cutOffset||0)/5);return {x:clamp(p.x+(speed>1?p.vx/speed:p.dir)*reach,.12,W-.12),y:clamp(p.y+(speed>1?p.vy/speed:0)*reach,.12,H-.12)}}
  // Form up from the CURRENT XI. Keep substitutions, dismissals, tactical
  // slots, fatigue and the match clock. Never chase the centre spot from a goal.
  function placeTeams(players,side){
@@ -342,7 +352,7 @@
   let risk=0,away=0,left=0,right=0;
   for(const q of players){
    if(!q.active||q.side===p.side||!q.row)continue;
-   const ahead=(q.x-p.x)*p.dir,dy=q.y-p.y;
+   const ahead=(q.x-p.x)*p.dir,dy=q.y-p.y+clamp((q.vy-p.vy)*.22,-1,1);
    if(ahead<-.7||ahead>7||Math.abs(dy)>5)continue;
    const weight=(1-Math.max(0,ahead)/7)*(1-Math.abs(dy)/5);
    if(dy<0)left+=weight;else right+=weight;
@@ -357,6 +367,9 @@
   if(!risk||!p.evade||p.evade===away||p.y<5||p.y>H-5||Math.abs(left-right)>.4)p.evade=away;
   const goal=(p.evade||0)*risk*(4.5+3*control);
   p.cutOffset=lerp(p.cutOffset||0,goal,.32+.18*control);
+  // Shorten the forward stride while planting for a change of direction.
+  const cut=Math.min(1,Math.abs(p.cutOffset)/5);
+  target.x-=p.dir*Math.min(5*cut,Math.max(0,(target.x-p.x)*p.dir-2));
   target.y=clamp(target.y+p.cutOffset,1,H-1);
   return target;
  }
@@ -424,7 +437,29 @@
     tx=Math.min(tx,Math.max(bd+1,offside-1));
    }
    if(row===2&&owner&&(!middle(p)||bd<57)&&!wing(p)){tx=lerp(tx,bd+(p.position==="CDM"?-12:5),.32);ty=lerp(ty,b.y+(p.ay>34?10:-10),.19);}
-  }else if(row===1){tx=Math.min(tx,Math.max(14,bd-7));ty=lerp(ty,34,.10);}
+  }else if(row===1){
+   tx=Math.min(tx,Math.max(14,bd-7));ty=lerp(ty,34,.10);
+   if(!w.restart&&bd<63&&(owner||b.flight?.kind==="pass")){
+    // Retreat together against a forward-facing carrier. The weak side
+    // tucks in while the closest marker covers the runner in his channel.
+    const retreat=clamp(-(owner?.vx??b.vx)*d*.5,-1.5,3);
+    const weak=(p.ay-34)*(b.y-34)<0;
+    tx-=retreat*(weak?.8:1);
+    ty=lerp(ty,34,weak?.17:.04);
+    let threat=null,score=0;
+    for(const q of w.players){
+     if(!q.active||q.side===p.side||q===owner||!front(q))continue;
+     const run=-q.vx*d,gap=depth(q,d)-depth(p,d),lateral=Math.abs(q.y-p.y);
+     if(run<1.4||gap< -7||gap>10||lateral>9)continue;
+     const value=run-lateral*.45-Math.abs(gap)*.18;
+     if(value>score){threat=q;score=value;}
+    }
+    if(threat){
+     tx=lerp(tx,Math.min(tx,depth(threat,d)-1.6),.48);
+     ty=lerp(ty,threat.y+threat.vy*.25,.37);
+    }
+   }
+  }
   if(own){
    // Keep an outlet up front when protecting a lead. Commit the ball-side
    // fullback progressively, leaving space behind him if possession changes.
@@ -595,7 +630,8 @@
    if(p.think<=0||urgent){const target=targetFor(p,w,owner,press,p===cover&&p.detail.pressing!=="low"?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
    // A side protecting a lead slows the carry; a chasing side drives
    // forward, still subject to the player's pace, close control and fatigue.
-   const sprint=owner===p?1+.03*mentality(p.tactic):1;
+   const cut=owner===p?Math.min(1,Math.abs(p.cutOffset||0)/5):0;
+   const sprint=owner===p?(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):1;
    const max=sprint*(6.875+skillDelta(p.pace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(p.dribble)*.003:urgent?1:.84);
    const throwing=w.restart?.kind==="throw"&&p.id===w.restart.takerId;
    const returning=w.lastStrike?.restart==="throw"&&p.id===w.lastStrike.playerId;
@@ -703,7 +739,7 @@
    }if(owner.hold>.48&&w.phase!=="킥오프")w.phase="볼 운반";return;
   }
   const f=b.flight,old={x:b.x,y:b.y,z:b.z};b.x+=b.vx*DT;b.y+=b.vy*DT;b.z=Math.max(0,b.z+b.vz*DT-4.9*DT*DT);b.vz=b.z>0?b.vz-9.8*DT:0;
-  const friction=f?.second&&b.z===0?.88:f?.rolling?rollDecay:Math.pow(b.z>0?.992:.977,DT/.20);b.vx*=friction;b.vy*=friction;if(f)f.age+=DT;
+  const friction=f?.rebound&&b.z===0?.94:f?.second&&b.z===0?.88:f?.rolling?rollDecay:Math.pow(b.z>0?.992:.977,DT/.20);b.vx*=friction;b.vy*=friction;if(f)f.age+=DT;
   // A cross drops into the six-yard / penalty-spot area, not a long lateral
   // ball that keeps sailing after its intended target. Preserve actual
   // interception and landing; reduce horizontal speed only past the target.
@@ -735,8 +771,20 @@
     // Preserve the actual impact before pickUp snaps the ball to its owner,
     // or a parry starts a new flight. No change to physics or the RNG stream.
     if(intercept.row===0)events.at(-1).contact={x:intercept.x/W,y:intercept.y/H,height:lerp(old.z,b.z,interceptT),parry};
-    if(parry){const sign=b.y===34?(rng()<.5?-1:1):Math.sign(b.y-34),point={x:f.dir>0?W:0,y:clamp(b.y+sign*(7+rng()*10),2,H-2)},dx=point.x-b.x,dy=point.y-b.y,len=Math.max(1,Math.hypot(dx,dy)),speed=11+rng()*5;
-     Object.assign(b,{owner:null,side:intercept.side,flight:{kind:"clearance",passLine:f.passLine,side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},point,age:0,deflected:true},vx:dx/len*speed,vy:dy/len*speed,z:.55,vz:2.6});w.lastPass=null;w.phase=intercept.row===0?"골키퍼 쳐내기":"수비 굴절";return;}
+    if(parry){
+     const sign=b.y===34?(rng()<.5?-1:1):Math.sign(b.y-34);
+     const reach=distance(intercept,b),pace=Math.hypot(b.vx,b.vy);
+     // A fingertip touch usually continues behind. A firmer palm sends
+     // the ball across the box, where both teams can contest the rebound.
+     const rebound=intercept.row===0&&rng()<clamp(.83-reach*.105-(pace-28)*.012,.26,.78);
+     const spread=7+rng()*10;
+     const point={x:rebound?b.x-f.dir*(4+rng()*7):f.dir>0?W:0,y:clamp(b.y+sign*spread,2,H-2)};
+     const dx=point.x-b.x,dy=point.y-b.y,len=Math.max(1,Math.hypot(dx,dy));
+     const speed=rebound?clamp(pace*.31+rng()*2,6,13):11+rng()*5;
+     const height=intercept.row===0?Math.max(.15,events.at(-1).contact.height):.55;
+     Object.assign(b,{owner:null,side:intercept.side,flight:{kind:"clearance",passLine:f.passLine,side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},point,age:0,deflected:true,rebound},vx:dx/len*speed,vy:dy/len*speed,z:height,vz:rebound?1.2+reach*.35:2.6});
+     w.lastPass=null;w.phase=intercept.row===0?"골키퍼 쳐내기":"수비 굴절";return;
+    }
    }
    if(f?.kind==="pass"||f?.kind==="clearance"||f?.kind==="loose"){
     const call=involvement(f.passLine,intercept,b);

@@ -383,6 +383,7 @@ function applyConstants(avatar,constants){
     const throwing=release?.restart==="throw";
     const keeper=!scorer&&p.position==='GK'&&save?.event.keeperId===p.id?savePose(save,p,scale):null;
     const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):0):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
+    const priorYaw=slot.heading;
     advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper);
     // Sample once from locomotion so repeated frames don't accumulate kick yaw.
     // Open the body towards an approaching pass without reversing the run.
@@ -393,7 +394,13 @@ function applyConstants(avatar,constants){
     const easePose=fresh?1:1-Math.exp(-physicsDt*10);
     slot.open=(slot.open||0)+(turn-(slot.open||0))*easePose;
     const poseHeading=release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
-    let brace=0;
+    // Bank into the turn and bring the next touch closer to the planted foot.
+    // Derive angular speed from match time so replay speed has no effect.
+    const driving=p.id===b.carrierId&&!release&&!keeper&&!scorer&&!model.restart;
+    const yawRate=!fresh&&driving&&physicsDt>0?angleDelta(priorYaw,slot.heading)/physicsDt:0;
+    const bank=clamp(yawRate*.065,-.105,.105)*smooth(1.1,4.2,p.speed);
+    slot.bank=(slot.bank||0)+(bank-(slot.bank||0))*easePose;
+    let brace=-slot.bank;
     if(!scorer&&!keeper&&!model.restart&&range<3&&b.worldY<2.5&&p.row){
      for(const q of snap.players){
       if(q.side===p.side||!q.row)continue;
@@ -458,7 +465,9 @@ function applyConstants(avatar,constants){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
      // Push early in each step, then let the runner catch up.
-     const {forward,side,sin,cos}=carryTouch(p,snap.players,poseHeading,slot.phase,slot.runSpeed);
+     const touch=carryTouch(p,snap.players,poseHeading,slot.phase,slot.runSpeed);
+     const {sin,cos}=touch;
+     const forward=touch.forward*(1-1.75*Math.abs(slot.bank)),side=touch.side+slot.bank*.62;
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
