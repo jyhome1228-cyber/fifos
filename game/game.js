@@ -1430,10 +1430,12 @@ function refereePanel(s,f,mode="full",storedOnly=false,compactAssistants=false){
  return '<section class="referee-panel referee-'+mode+'" aria-label="배정 심판"><h3>배정 심판</h3><div class="referee-crew">'+cards+'</div>'+(mode==="full"&&policy?'<div class="referee-policy"><strong>이번 경기 판정 성향</strong><span>'+traitRows.map(([k,label])=>label+' '+policy[k]+' · '+R.label(policy[k])).join(' / ')+'</span><small>주심의 판정을 중심으로 부심의 의견을 반영합니다. 수치는 100점 기준입니다.</small></div>':'')+'</section>';
 }
 function refereeDecisionText(e){
+ if(e.challengeKind==="handball"&&(e.type==="penalty"||e.type==="freekick"))
+  return (e.type==="penalty"?"페널티킥":"프리킥")+" · "+e.offenderName+" 핸드볼";
  const actor=e.playerName?" · "+e.playerName:"";
  if(e.type==="offside")return "오프사이드"+actor;
  if((e.type==="penalty"||e.type==="freekick")&&e.offenderName&&e.victimName){
-  const cause=e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
+  const cause=e.challengeKind==="handball"?"핸드볼":e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
   return (e.type==="penalty"?"페널티킥":e.direct?"직접 프리킥":"프리킥")+" · "+e.offenderName+" "+cause+" · "+e.victimName+" 피파울";
  }
  if(e.type==="var"){
@@ -3711,7 +3713,7 @@ function broadcastAlert(e,visible=null){
    const number=person?.shirtNumber,position=person?.position,playerDetail=[Number.isFinite(number)?"NO. "+number:"",position||""].filter(Boolean).join(" · ");
    const eventScore=e.type==="goal"&&visible?'<div class="event-score-block"><small>득점 직후</small><b>'+visible.home.goals+'<i>:</i>'+visible.away.goals+'</b></div>':"";
    const eventLabel=({miss:"MISS",goal:"GOAL",red:"RED CARD",yellow:"YELLOW CARD",save:"SAVE",injury:"INJURY",freekick:"FREE KICK",penalty:"PENALTY KICK",corner:"CORNER KICK",foul:"FOUL"})[e.type];
-   const cause=e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
+   const cause=e.challengeKind==="handball"?"핸드볼":e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
    const detail=contact?cause+" · "+e.offenderName:[playerDetail,e.type==="goal"&&assist?((e.restart==="corner"?(e.header?"코너킥 헤더 · ":"코너킥 · "):e.header||e.chance==="header"?(e.cross?"크로스 헤더 · ":"헤더 · "):e.chance==="one-on-one"?"1대1 · ":"")+"도움 "+(assist.nameKo||assist.name)):subtitle].filter(Boolean).join(" · ");
    node.innerHTML= '<article class="player-event-strip '+(own?"is-own":"is-rival")+'" data-kind="'+esc(e.type)+'" data-side="'+esc(info.side)+'" '+clubTint(t)+'><div class="player-event-portrait">'+(Number.isFinite(number)?'<span class="event-photo-number" aria-hidden="true">'+esc(number)+'</span>':'')+portrait+'</div><div class="player-event-info"><div class="player-event-meta"><b class="event-minute">'+esc(eventMinute(e))+'</b>'+matchSideBadge(f,info.side,liveSession.previous.clubId)+'<span class="event-club-name">'+esc(t?.nameKo||"")+'</span></div><div class="event-headline"><b class="player-event-title">'+title+'</b><span class="event-type-label">'+eventLabel+'</span></div><strong>'+esc(contact?'피파울 · '+info.name:info.name)+'</strong><small class="event-player-detail">'+esc(detail)+'</small></div>'+eventScore+'</article>';
    const sprite=node.querySelector(".squad-sprite");
@@ -4649,8 +4651,14 @@ async function handleLive(b){
  }
  if(!s.finished&&order){
   
+  // Re-selecting the active instruction does not need a timer restart.
+  if(!counter&&!restore&&(b.dataset.liveDetail?s.detail?.[b.dataset.liveDetail]===b.dataset.liveValue:b.dataset.liveTactic===s.tactic))return;
   const wasRunning=!s.paused,oldTactic=s.tactic,oldDetail=details.normalize(s.detail),key=b.dataset.liveDetail;
-  stopLiveTimer();s.paused=true;
+  // A live order can use the existing animation clock. Preserve the
+  // pending frame instead of cancelling it and rendering a zero-delta tick.
+  const keepClock=wasRunning&&spatialRAF!==null&&s.frames?.length&&s.minute>0&&s.minute!==45&&s.minute<90&&s.spatialProgress<1;
+  if(!keepClock)stopLiveTimer();
+  s.paused=true;
   try{
    if(key&&!Object.hasOwn(details.GROUPS,key))throw Error("전술 설정 오류");
    const preset=counter?details.counterPreset():null;
@@ -4668,7 +4676,7 @@ async function handleLive(b){
      }
      if(wasRunning&&s.frames?.length&&s.minute>0&&s.minute!==45&&s.minute<90&&s.spatialProgress<1){
       s.paused=false;
-      spatialLoop(s);
+      if(!keepClock)spatialLoop(s);
      }
      await pending;
     }finally{s.orderPending=false;}

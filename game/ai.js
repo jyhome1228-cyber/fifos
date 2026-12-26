@@ -51,6 +51,8 @@
  }
  async function runAsync(...args){
   const iter=runSteps(...args);
+  // Let the button feedback paint before starting the first live segment.
+  if(args[9]&&root.scheduler?.yield)await root.scheduler.yield();
   // Keep computation independent of vsync. Message tasks also avoid
   // nested timer clamping on browsers without scheduler.yield.
   const port=!root.scheduler?.yield&&root.MessageChannel?new root.MessageChannel():null;

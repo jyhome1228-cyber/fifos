@@ -60,7 +60,8 @@ export function aerialPose(slot,release,scale,ball,rival){
  const load=(tuck+land)*(1-stoop)+.68*stoop*smooth(-.28,-.05,t)*(1-smooth(.06,.3,t));
  side(bones,3,-1,!rival,load,lift,w);
  side(bones,8,1,rival,load,lift,w);
- const pitch=.23*load-.11*lift+((rival?.085:.24)+.28*stoop)*snap;
+ const drive=release.header&&!rival?1:0;
+ const pitch=.23*load-(.11+.055*drive)*lift+((rival?.085:.24)+.28*stoop+.08*drive)*snap;
  bones[0].rotateX(w*pitch*.55);bones[1].rotateX(w*pitch*.45);
  bones[2].rotateX(w*(.2*snap-.18*load-.12*lift));
  if(rival&&release.impact){

@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -125,7 +125,7 @@
    if(status==="3d"&&view){
     try{
      const save=keeperContact(s,model.minute,clock,model.ball?.scoop,model.ball?.claim);
-     view.draw(model,{ownHome:s.ownHome,clock,save,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
+     view.draw(model,{orderPending:!!s.orderPending,ownHome:s.ownHome,clock,save,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
    }else if(!canvas.hidden){
     // A slow or skipped intro may need a temporary 2D frame. Do not
@@ -209,14 +209,21 @@
       if(s.orderPending){
        const now=performance.now();
        if(last.progress===progress||now<nextPendingDraw)return;
-       nextPendingDraw=now+50;
+       // Under load avoid issuing another batch faster than the GPU
+       // can present it. The simulation keeps its own continuous clock.
+       const gap=view?.metrics?.()?.p95||0;
+       nextPendingDraw=now+Math.min(160,Math.max(50,gap));
       }
       if(progress>0&&progress<1&&view?.busy?.())return;
      }
     }
     const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);
     appearance??={colors:model.colors,venue:model.venue};
-    const clock=Math.max(0,viewClock(s,minute,progress)),refresh=force||!last||last.frames!==s.frames||last.model.minute!==minute&&last.clock===clock;
+    // A tactical edit reuses every completed packet. Do not force an
+    // extra GPU submission for the exact same live packet.
+    const changed=last&&last.frames!==s.frames&&
+     !(last.s===s&&last.model.minute===minute&&last.frames?.[minute-1]===s.frames?.[minute-1]&&s.frames?.[minute-1]);
+    const clock=Math.max(0,viewClock(s,minute,progress)),refresh=force||!last||changed||last.model.minute!==minute&&last.clock===clock;
     const opening3d=!last&&s.matchView==="3d";
     last={s,model,clock,frames:s.frames,report:s.fixture.report,held,stage,progress};drawCurrent(refresh,opening3d);
    },

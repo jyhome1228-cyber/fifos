@@ -62,11 +62,14 @@
   const dir=e.runnerX>e.lineX?1:-1;
   const line=67-dir*Math.min(36,9+e.marginM*9),runner=134-line;
   const limit=Math.abs(e.ballX-e.lineX)<1e-7?"공":"수비";
+  const mark=limit==="공"?"#fff":"#89d7ff";
   const delta=e.marginM>=1?e.marginM.toFixed(2)+"m":Math.round(e.marginM*100)?Math.round(e.marginM*100)+"cm":"1cm 미만";
   return '<div class="fe-line-check"><svg viewBox="0 0 134 64" aria-hidden="true">'+
    '<path fill="#174f47" d="M0 0H134V64H0Z"/><path fill="#001a2880" d="M'+line+' 0H'+(dir>0?134:0)+'V64H'+line+'Z"/>'+
    '<path stroke="#89d7ff" stroke-width="2" d="M'+line+' 0v64"/><path stroke="#ffbc63" stroke-width="2" stroke-dasharray="4 3" d="M'+runner+' 0v64"/>'+
-   '<circle cx="'+line+'" cy="18" r="5" fill="#89d7ff"/><circle cx="'+runner+'" cy="44" r="5" fill="#ffbc63"/>'+
+   '<text x="'+(dir>0?6:128)+'" y="14" font-size="10" text-anchor="'+(dir>0?'start':'end')+'" fill="#89d7ff">'+limit+'</text>'+
+   '<text x="'+(dir>0?128:6)+'" y="57" font-size="10" text-anchor="'+(dir>0?'end':'start')+'" fill="#ffbc63">공격</text>'+
+   '<circle cx="'+line+'" cy="18" r="5" fill="'+mark+'"/><circle cx="'+runner+'" cy="44" r="5" fill="#ffbc63"/>'+
    '<path stroke="#fff" fill="none" d="M'+line+' 31H'+runner+'l'+(-5*dir)+' -4m0 8 '+(5*dir)+' -4"/></svg>'+
    '<span>패스 순간 · 확대<b><i>'+limit+' 기준선</i>보다 공격수가</b><strong>'+delta+' 앞섬</strong></span></div>';
  }
