@@ -204,7 +204,7 @@
  }
  function pickUp(w,p){const b=w.ball,old=b.flight;if(old?.kind==="pass"&&p.side===old.side&&p.id!==old.playerId&&!(w.receipt?.marginM>1e-8)){w.lastPass={from:old.playerId,to:p.id,side:p.side,time:w.time,restart:old.restart,decisionId:old.decisionId};count(w,p.side,"completedPasses");}else if(p.side!==b.side){if(old?.kind==="pass")count(w,p.side,"interceptions");w.lastPass=null;}
   if(w.receipt?.playerId!==p.id)w.receipt=null;
-  b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.hold=0;p.think=.15+hash(p.id+"control")*.22;Object.assign(b,foot(p));}
+  b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.hold=0;p.evade=p.cutOffset=0;p.think=.15+hash(p.id+"control")*.22;Object.assign(b,foot(p));}
  function kick(w,p,point,kind,rng,extra={}){
   const b=w.ball,origin=extra.origin||foot(p),dx=point.x-origin.x,dy=point.y-origin.y,d=Math.max(.01,Math.hypot(dx,dy)),speed=extra.cross?clamp(13+d*.21,17,23):kind==="shot"?24.5+p.shoot*.10:clamp(10+d*.34,12,24);
   Object.assign(b,{...origin,z:extra.header?clamp(extra.startHeight??1.4,.2,2.5):.12,vx:dx/d*speed,vy:dy/d*speed,vz:extra.cross?clamp(d/speed*4.9+1.1,4.8,10):kind==="shot"?(extra.restart==="freekick"?4.8:extra.header?.7:2.6):kind==="clearance"?6.4:extra.loft?4.4:.8,owner:null,side:p.side,flight:{kind,side:p.side,playerId:p.id,playerName:p.name,origin,point,age:0,dir:p.dir,...extra}});
@@ -268,6 +268,29 @@
  function steer(p,target,max,dt=DT,line=.65){let dx=target.x-p.x,dy=target.y-p.y,dist=Math.hypot(dx,dy),speed=Math.min(max,dist*1.8),vx=dist>.01?dx/dist*speed:0,vy=dist>.01?dy/dist*speed:0;
   const dvx=vx-p.vx,dvy=vy-p.vy,a=Math.hypot(dvx,dvy),k=a>p.burst*dt?p.burst*dt/a:1;p.vx+=dvx*k;p.vy+=dvy*k;p.x=clamp(p.x+p.vx*dt,.65,W-.65);p.y=clamp(p.y+p.vy*dt,line,H-line);
  }
+ function carryLane(p,players,target){
+  // Look along the running lane, not at the far end of the run.
+  let risk=0,away=0,left=0,right=0;
+  for(const q of players){
+   if(!q.active||q.side===p.side||!q.row)continue;
+   const ahead=(q.x-p.x)*p.dir,dy=q.y-p.y;
+   if(ahead<-.7||ahead>7||Math.abs(dy)>5)continue;
+   const weight=(1-Math.max(0,ahead)/7)*(1-Math.abs(dy)/5);
+   if(dy<0)left+=weight;else right+=weight;
+   risk=Math.max(risk,weight);
+  }
+  const control=clamp((p.dribble-50)/49,0,1);
+  if(risk>.01){
+   away=Math.abs(left-right)<.055?(p.evade||Math.sign(34-p.y)||p.dir):left>right?1:-1;
+   if(p.y<5||p.y>H-5)away=Math.sign(34-p.y);
+  }
+  // Keep the chosen side through a close duel to prevent zigzagging.
+  if(!risk||!p.evade||p.evade===away||p.y<5||p.y>H-5||Math.abs(left-right)>.4)p.evade=away;
+  const goal=(p.evade||0)*risk*(4.5+3*control);
+  p.cutOffset=lerp(p.cutOffset||0,goal,.32+.18*control);
+  target.y=clamp(target.y+p.cutOffset,1,H-1);
+  return target;
+ }
  function targetFor(p,w,owner,press,cover,chasers,minute){
   const b=w.ball,d=p.dir,own=b.side===p.side,bd=depth(b,d),row=p.row,base=depth({x:p.ax},d),ment=mentality(p.tactic),width=p.detail.width==="wide"?1.13:p.detail.width==="narrow"?.82:1;
   if(w.restart){const r=w.restart;if(r.kind==="goalkick"){
@@ -289,9 +312,7 @@
   if(owner===p){
    const wide=wing(p),toward=wide&&bd<72?34+(p.ay<34?-1:1)*15:34;
    const target={x:fx(clamp(bd+13,5,97),d),y:lerp(p.y,toward,bd>76?.30:.19)};
-   const blocker=nearest(w.players.filter(q=>q.active&&q.side!==p.side&&q.row>0&&depth(q,d)>bd-.6),target);
-   if(blocker&&distance(blocker,p)<7&&depth(blocker,d)>bd)target.y=clamp(p.y+(blocker.y>p.y?-5.5:5.5),5,H-5);
-   return target;
+   return p.row?carryLane(p,w.players,target):target;
   }
   if(!b.owner&&p===chasers[p.side]&&!w.restart){const f=b.flight;if(f?.kind==="pass"&&f.side===p.side&&f.receiver===p.id&&f.age<(f.travelTime??1.5)+.25&&((f.point.x-b.x)*b.vx+(f.point.y-b.y)*b.vy)>0)return f.point;return{x:clamp(b.x+b.vx*.20,.8,W-.8),y:clamp(b.y+b.vy*.20,.8,H-.8)};}
   if(!w.restart&&!own&&p===press){return{x:clamp(b.x+(owner?.vx||0)*.20,.8,W-.8),y:clamp(b.y+(owner?.vy||0)*.20,.8,H-.8)};}
