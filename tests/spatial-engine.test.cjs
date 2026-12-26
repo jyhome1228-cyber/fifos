@@ -62,7 +62,7 @@ for(let i=0;i<12;i++){
    if(sample.ball.carrierId){const p=sample.players.find(p=>p.id===sample.ball.carrierId);if(p)assert.ok(Math.hypot((p.x-sample.ball.x)*105,(p.y-sample.ball.y)*68)<1.1);}
    if(sample.trail&&!sample.ball.carrierId)flightObserved=true;
    if(sample.restart?.kind==="corner"){assert.equal(sample.ball.carrierId,null);assert.ok(Math.abs(sample.ball.x-sample.restart.x)<1e-9&&Math.abs(sample.ball.y-sample.restart.y)<1e-9);if(sample.restart.y<.5)topCorner++;else bottomCorner++;}
-   if(sample.trail?.cross){cornerCrosses++;assert.ok(sample.trail.restart==="corner");assert.ok(!sample.ball.carrierId);const d=sample.players.find(p=>p.side===sample.ball.side)?.dir;if(d)assert.ok((d===1?sample.ball.x:1-sample.ball.x)*105>=83.5,"corner delivery must stay near the penalty area");}
+   if(sample.trail?.cross&&sample.trail.restart){cornerCrosses++;assert.ok(sample.trail.restart==="corner");assert.ok(!sample.ball.carrierId);const d=sample.players.find(p=>p.side===sample.ball.side)?.dir;if(d)assert.ok((d===1?sample.ball.x:1-sample.ball.x)*105>=83.5,"corner delivery must stay near the penalty area");}
    if(sample.restart?.kind==="throw"){assert.equal(sample.ball.carrierId,null);assert.ok(sample.ball.y===0||Math.abs(sample.ball.y-1)<1e-9);assert.ok(Math.abs(sample.restart.y-sample.ball.y)<.02,"throw-in must use the sideline crossed by the actual ball");if(sample.restart.y<.5)topThrows++;else bottomThrows++;}
   }
   const a=samples[3],b=samples[4],deltas=b.players.map(p=>{const q=a.players.find(q=>q.id===p.id);return q?Math.round(Math.hypot(p.x-q.x,p.y-q.y)*10000):0;});

@@ -80,6 +80,38 @@ export function strikeHeading(heading,release){
  const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;
 }
+// Drive the leap, trunk and neck from the recorded impact, including paused frames.
+function headerPose(slot,release,scale,ball){
+ const t=release.age;
+ if(t<-.4||t>.48)return;
+ const bones=slot.headingBones??=['spine','chest','head'].map(name=>{
+  const joint=slot.avatar.getObjectByName(name);
+  return joint&&{joint,saved:joint.quaternion.clone()};
+ });
+ const load=smooth(-.4,-.17,t)*(1-smooth(-.17,0,t));
+ const snap=smooth(-.16,.05,t)*(1-smooth(.05,.38,t));
+ const lift=Math.max(0,1-Math.pow(t/(t<0?.28:.33),2));
+ const contact=smooth(-.28,-.02,t)*(1-smooth(.02,.32,t));
+ for(const [i,bone] of bones.entries()){
+  if(!bone)continue;
+  bone.saved.copy(bone.joint.quaternion);
+  bone.joint.rotateX((snap*.16-load*.10)*(i===2?1.3:.72));
+ }
+ slot.headingActive=true;
+ const root=slot.root.position;
+ const x=(release.x-.5)*105,z=(release.y-.5)*68;
+ const height=release.height??1.8;
+ root.y+=clamp(height-1.66*scale+.08,.03,.68)*lift;
+ root.x+=contact*clamp(x-root.x-Math.sin(release.yaw)*.32,-.65,.65);
+ root.z+=contact*clamp(z-root.z-Math.cos(release.yaw)*.32,-.65,.65);
+ // The shot can already be in flight at the next simulation sample.
+ if(bones[2]&&Math.abs(t)<.12){
+  const head=bones[2].joint.getWorldPosition(V());
+  head.y+=.14*scale;
+  head.x+=Math.sin(release.yaw)*.18;head.z+=Math.cos(release.yaw)*.18;
+  ball.lerp(head,1-smooth(0,.12,Math.abs(t)));
+ }
+}
 function carryTouch(p,players,heading,phase,speed){
  const sin=Math.sin(heading),cos=Math.cos(heading);
  const skill=clamp(((p.profile?.stats?.dribbling??p.profile?.overall??65)-50)/49,0,1);
@@ -371,6 +403,10 @@ function applyConstants(avatar,constants){
    let active=0,visible=0;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById.get(i);
+    if(slot.headingActive){
+     for(const bone of slot.headingBones)if(bone)bone.joint.quaternion.copy(bone.saved);
+     slot.headingActive=false;
+    }
     resetThrow(slot);resetCelebration(slot);
     if(!p){slot.root.visible=false;slot.id=null;continue;}
     active++;
@@ -433,7 +469,7 @@ function applyConstants(avatar,constants){
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
-    const featured=carrier||keeper||throwing||p.cheer;
+    const featured=carrier||keeper||throwing||release?.header||p.cheer;
     const detail=mode!=='wide'&&(highQuality||pixels>32||featured);
     const close=mode!=='wide'&&pixels>(featured?58:highQuality?72:96);
     const geo=close?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
@@ -459,6 +495,7 @@ function applyConstants(avatar,constants){
      }
      slot.mixer.update(0);slot.nextPose=now+(slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
+    if(release?.header&&!keeper)headerPose(slot,release,scale,displayBall);
     if(p.cheer){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
     if(carrier&&(!release||release.age<0&&!release.header)&&!scorer&&b.worldY<=radius+.015&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
