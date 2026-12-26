@@ -8,7 +8,7 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel17';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20-rebound21';
+import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20-rebound21-balance22';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1';
 import {createGrass} from './grass.mjs?v=1-ready16';
@@ -43,6 +43,18 @@ function cleanAtlas(original){
 }
 let assetsPromise=null;
 let previousSlow=false;
+// Never retry a large backing store on the next match after a lost context.
+let graphicsFault=false;
+export function constrainedStart(device,discarded=false){
+ return discarded||graphicsFault||previousSlow||
+  (device?.deviceMemory>0&&device.deviceMemory<=4)||
+  (device?.hardwareConcurrency>0&&device.hardwareConcurrency<=4);
+}
+export function renderBudget(width,slow){
+ // Keep enough pixels for the ball on narrow screens. Large monitors
+ // need an absolute cap as well as a device-pixel-ratio limit.
+ return Math.min(slow?.82:1.25,(slow?548:1152)/Math.max(width,1));
+}
 const get=async (name,binary=false)=>{const r=await fetch(files(name));if(!r.ok)throw Error(name+' '+r.status);return binary?r.arrayBuffer():r.json();};
 export function warmPortraits(players){
  warmPalettes(players);
@@ -52,7 +64,7 @@ export function preload(quality="auto"){
  // Prepare the pitch atlas before the live clock starts, when possible.
  if(typeof document!=='undefined'&&!preload.scheduled){
   preload.scheduled=true;
-  const compact=quality==='auto'&&(previousSlow||window.innerWidth<640||!kickoffQuality(0,window.navigator,quality).antialias);
+  const compact=quality==='auto'&&(constrainedStart(window.navigator,document.wasDiscarded)||window.innerWidth<640||!kickoffQuality(0,window.navigator,quality).antialias);
   const idle=fn=>window.requestIdleCallback?window.requestIdleCallback(fn,{timeout:320}):window.setTimeout(fn,0);
   idle(()=>createGrass(compact));
   assetsPromise.then(([gltf])=>idle(()=>gltf.scene.traverse(o=>{
@@ -175,18 +187,24 @@ function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset){
  const distance=Math.hypot(dx,dz),actual=Math.min(10,distance/seconds);
  const prev=slot.runSpeed;
  // The reported velocity is the next sample's. Follow the displayed segment.
- const target=actual>.12?actual:0;
+ // A planted foot must not keep jogging in place when the body
+ // brakes. Suppress sub-centimetre corrections around a stationary pose.
+ const target=actual*smooth(.10,.55,actual);
  slot.runSpeed=prev+(target-prev)*(1-Math.exp(-seconds*(target>prev?9:13)));
  const running=actual>.36;
+ // Don't spin towards a distant ball every time lateral speed crosses
+ // the idle threshold. Follow the short arc into the waiting stance.
+ if(!running&&speed<.5)face=slot.heading+angleDelta(slot.heading,face)*.46;
  const yaw=running?Math.atan2(dx,dz):face;
  const delta=angleDelta(slot.heading,yaw);
  const pivot=smooth(1.1,2.6,Math.abs(delta));
  const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+3*pivot:3.8);
  slot.heading+=clamp(delta*(1-Math.exp(-(running?16:7)*seconds)),-limit,limit);
+ if(target===0&&slot.runSpeed<.08)slot.runSpeed=0;
  const pace=(prev+slot.runSpeed)*.5;
  const stride=scale*(1.45+.95*smooth(1.55,2.8,pace)+.72*smooth(3.2,5.25,pace));
  // Limit only undersampled steps to avoid a backwards-looking cycle.
- slot.phase=(slot.phase+Math.min(distance/stride,.45))%1;
+ slot.phase=(slot.phase+Math.min(distance*smooth(.08,.4,actual)/stride,.45))%1;
 }
 function gaitWeights(speed,out){
  const locomotion=smooth(.10,.85,speed),jog=smooth(1.55,2.8,speed),sprint=smooth(3.2,5.25,speed);
@@ -205,9 +223,11 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  if(cancelled())return null;
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
- let stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
+ let sharedGrass,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
  const resources=new Set(),players=[],currentById=new Map();
- const compact=quality==='auto'&&(previousSlow||host.clientWidth<640||!initial.antialias);
+ const auto=quality==='auto';
+ const guarded=auto&&constrainedStart(window.navigator,document.wasDiscarded);
+ let compact=auto&&(guarded||host.clientWidth<640||!initial.antialias);
  let stableWindows=0,slowWindows=0;
  let lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
@@ -308,7 +328,8 @@ function applyConstants(avatar,constants){
   const img=ctx.getImageData(0,0,c.width,c.height);
   const kit=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   finishKit(img,hex,shortHex);
-  return {pixels:img.data,regions,width:c.width,height:c.height,ink:(kit[0]*.3+kit[1]*.59+kit[2]*.11)>159?'#101c31':'#fcfaf1'};
+  c.width=0;
+  return {pixels:img.data,regions,width:img.width,height:img.height,ink:(kit[0]*.3+kit[1]*.59+kit[2]*.11)>159?'#101c31':'#fcfaf1'};
  }
  // Paint into one reusable buffer. Canvas readback per player can stall
  // rendering until all earlier draws on the GPU have completed.
@@ -354,7 +375,7 @@ function applyConstants(avatar,constants){
  }
  function click(e){const p=pick(e,true);if(p)onSelect?.(p.id);}
  function hover(e){const p=e.type==='pointerleave'?null:pick(e,false);hoverId=p?.id;label(hoverName,p?.id===lastPasser?.id?null:p);}
- function lost(e){e.preventDefault();if(!disposed)onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));}
+ function lost(e){e.preventDefault();if(!disposed)graphicsFault=true;if(!disposed)onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));}
  function dispose(){
   if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
@@ -366,23 +387,47 @@ function applyConstants(avatar,constants){
   }
   scene?.traverse(o=>{if(o.geometry&&!o.userData.careerAvatar)resources.add(o.geometry);const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)if(m){resources.add(m);if(m.map)resources.add(m.map);}});
   // All rendered avatar materials and LOD geometry belong to this mount.
-  for(const r of resources)r?.dispose?.();
-  if(renderer){
-   renderer.dispose();renderer.forceContextLoss?.();renderer.domElement.remove();
-   renderer.domElement.width=renderer.domElement.height=1;
+  for(const r of resources){
+   // Drop the CPU copies of private stadium canvases as well as the
+   // GPU textures. Grass belongs to the shared pitch atlas cache.
+   if(r?.isCanvasTexture&&r.image&&r.image!==sharedGrass)r.image.width=0;
+   r?.dispose?.();
   }
-  shirtPixels=lastInput=lastModel=lastPasser=null;
+  if(renderer){
+   const surface=renderer.domElement;
+   renderer.dispose();renderer.forceContextLoss?.();surface.remove();
+   surface.width=surface.height=1;
+   renderer=null;
+  }
+  sharedGrass=stands=shadows=ball=shirtPixels=lastInput=lastModel=lastPasser=null;
   players.length=0;currentById.clear();resources.clear();scene?.clear();
  }
  try{
   // Allocate the backing store before requesting WebGL. Resizing a live
   // context here can wait on every previously queued upload and paint.
   const surface=document.createElement('canvas');
-  pixelRatio=Math.min(window.devicePixelRatio||1,previousSlow&&compact?clamp(630/Math.max(1,host.clientWidth),.54,1):initial.pixelRatio);
+  pixelRatio=Math.min(window.devicePixelRatio||1,auto?Math.min(initial.pixelRatio,renderBudget(host.clientWidth,guarded)):initial.pixelRatio);
   width=host.clientWidth||1;height=host.clientHeight||1;
   surface.width=Math.max(1,Math.floor(width*pixelRatio));
   surface.height=Math.max(1,Math.floor(height*pixelRatio));
-  renderer=new T.WebGLRenderer({canvas:surface,antialias:initial.antialias&&!compact,powerPreference:'high-performance',alpha:false});
+  // Request a hardware context first. A denied request has allocated
+  // no drawing buffer, so the same canvas can retry without MSAA.
+  const attrs={alpha:false,antialias:initial.antialias&&!compact,powerPreference:'high-performance'};
+  let context=surface.getContext('webgl2',{...attrs,failIfMajorPerformanceCaveat:auto});
+  if(!context&&auto){
+   compact=true;
+   context=surface.getContext('webgl2',{...attrs,antialias:false});
+  }
+  if(!context)throw Error('WebGL 2 unavailable');
+  const info=auto&&context.getExtension('WEBGL_debug_renderer_info');
+  const software=info&&/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  if(software){
+   compact=true;previousSlow=true;
+   pixelRatio=Math.min(pixelRatio,renderBudget(width,true));
+   surface.width=Math.max(1,Math.floor(width*pixelRatio));
+   surface.height=Math.max(1,Math.floor(height*pixelRatio));
+  }
+  renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // Three checks both extensions on the first texture upload. Query while
   // the GL queue is empty, before uploads or material compilation can make
   // a synchronous capability check stall the loading animation.
@@ -392,6 +437,7 @@ function applyConstants(avatar,constants){
   await yieldTask();
   if(stopped()){dispose();return null;}
   scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.3,400);updateCamera=matchCamera(camera);
+  sharedGrass=createGrass(compact);
   stands=buildGround(scene,renderer,colors,compact);ball=makeFootball(scene);shadows=buildShadows(scene);
   // The pitch and stands never move. Shadow projection updates each visible
   // avatar's complete rig after posing. Avoid a second traversal of all 25
@@ -608,6 +654,7 @@ function applyConstants(avatar,constants){
     const scale=cameraScale*slot.shape.scale;
     const dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
     const fresh=slot.id!==p.id||cut||dist>Math.max(4,physicsDt*11);
+    if(fresh){slot.lean=slot.bank=slot.open=0;slot.wasCarrier=false;}
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
     const finishing=scorer===p&&model.release?.kind==="shot"&&!model.release.header&&model.release.age+cheer/1000<.43;
     const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
@@ -643,11 +690,14 @@ function applyConstants(avatar,constants){
     }
     let poseHeading=assistant?slot.lineYaw:signal?slot.heading+angleDelta(slot.heading,spotYaw)*p.point:release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
     // A keeper retreating to the line shuffles while watching the ball.
-    if(!keeper&&!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
+    if(!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
      const facing=p.dir*Math.PI/2;
      const watch=facing+clamp(angleDelta(facing,Math.atan2(bx,bz)),-1.08,1.08);
      const mix=(1-smooth(16,26,range))*(1-smooth(3.5,6.5,vx*p.dir));
-     poseHeading+=angleDelta(poseHeading,watch)*mix;
+     // Watch the loose ball as the keeper regains his feet.
+     // Never change the calibrated wrist direction on the save itself.
+     const free=keeper?(keeper.parry?smooth(.48,1.36,keeper.seconds):0):1;
+     poseHeading+=angleDelta(poseHeading,watch)*mix*free;
     }
     if(tackling||falling){
      const yaw=tackling?challenge.yaw:challenge.victimYaw;
@@ -717,7 +767,10 @@ function applyConstants(avatar,constants){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
      const dx=(strike.x-.5)*105-p.worldX-(.56*sx-.12*sz)*scale;
      const dz=(strike.y-.5)*68-p.worldZ-(.56*sz+.12*sx)*scale;
-     const lock=plant*Math.min(1,.38/Math.max(.001,Math.hypot(dx,dz)));
+     // Release the support foot promptly after impact. Holding the
+     // root at the old contact while the runner advances creates a hitch.
+     const unlock=smooth(.01,placed?.13:.19,age);
+     const lock=plant*(1-unlock)*Math.min(1,.38/Math.max(.001,Math.hypot(dx,dz)));
      slot.root.position.x+=dx*lock;slot.root.position.z+=dz*lock;
     }
     slot.root.rotation.y=poseHeading;
@@ -726,7 +779,7 @@ function applyConstants(avatar,constants){
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
     const featured=carrier||keeper||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
-    const close=mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96);
+    const close=!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96);
     const geo=close?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
@@ -796,7 +849,9 @@ function applyConstants(avatar,constants){
       catchBall(slot,keeper);
       slot.gathered=true;
      }
-     const w=gloveInfluence(keeper,carrier);
+     // The match view already interpolates through the measured impact.
+     // Do not pull an incoming or deflected ball back to the gloves.
+     const w=keeper.seconds>=0&&!keeper.parry?gloveInfluence(keeper,carrier):0;
      if(w>0){
       // The saved ball is sampled at the keeper's feet after pick-up. Bridge
       // that short sample gap at the actual shot impact, then cradle or parry.
@@ -875,7 +930,7 @@ function applyConstants(avatar,constants){
    else if(lastDraw>-Infinity&&now>lastDraw)frameTimes.push(now-lastDraw);
    lastDraw=now;force=false;
    host.dataset.players=String(active);host.dataset.visible=String(visible);host.dataset.clock=clock.toFixed(4);host.dataset.draws=String(metrics.draws);host.dataset.triangles=String(metrics.triangles);
-   if(now-metricAt>=1200){
+   if(now-metricAt>=1200||auto&&frameTimes.length>=4&&now-metricAt>420){
     if(frameTimes.length){
      const times=frameTimes.slice().sort((a,b)=>a-b);
      metrics.fps=1000/(times.reduce((a,b)=>a+b,0)/times.length);metrics.p95=times[Math.ceil(times.length*.95)-1];
@@ -890,15 +945,15 @@ function applyConstants(avatar,constants){
       stableWindows=healthy?stableWindows+1:0;
       slowWindows=metrics.fps<20?slowWindows+1:0;
       if(slowWindows>=2)previousSlow=true;
-      if(stableWindows>=3)previousSlow=false;
+      if(stableWindows>=3&&!software)previousSlow=false;
       if(metrics.fps<14){
        highQuality=false;
-       next=Math.min(pixelRatio,clamp(620/width,.50,.85));
+       next=Math.min(pixelRatio,renderBudget(width,true));
       }else if(metrics.fps<24||metrics.p95>78){
        highQuality=false;
        next=Math.min(pixelRatio,Math.max(.82,pixelRatio-.125));
       }
-      else if(stableWindows>=3){highQuality=true;next=Math.min(compact?1.25:1.5,pixelRatio+.125);stableWindows=0;}
+      else if(stableWindows>=3&&!software&&!graphicsFault){highQuality=true;next=Math.min(renderBudget(width,false),pixelRatio+.125);stableWindows=0;}
       if(pixelRatio!==Math.min(window.devicePixelRatio||1,next))pendingRatio=next;
      }
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);

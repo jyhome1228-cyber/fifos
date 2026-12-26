@@ -39,3 +39,14 @@ test("shadows update the entire visible rig before a manual-matrix scene is rend
   assert.deepEqual(new T.Vector3().setFromMatrixPosition(hand.matrixWorld).toArray(),[5*sign+.5,1+sign,3.75]);
  }
 });
+
+test("automatic buffer limits apply before allocation and after a discarded tab",async()=>{
+ const {constrainedStart,renderBudget}=await import("../game/match-3d.mjs");
+ assert.equal(constrainedStart({deviceMemory:8,hardwareConcurrency:8}),false);
+ assert.equal(constrainedStart({deviceMemory:8,hardwareConcurrency:8},true),true);
+ assert.equal(constrainedStart({deviceMemory:4,hardwareConcurrency:8}),true);
+ for(const width of [360,920,1440,2560]){
+  assert.ok(width*renderBudget(width,true)<=548.001);
+  assert.ok(width*renderBudget(width,false)<=1152.001);
+ }
+});

@@ -8,12 +8,15 @@ const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export function attemptPose(save,p,scale,elapsed=0){
  const {side,lead,reach,elapsed:past}=save.event.attempt;
  const t=save.seconds+past+elapsed;
- const launch=ease(-lead,.08,t),land=ease(.08,.48,t),recover=ease(.5,1.42,t);
+ // Load the outside leg, drive across the face of goal and let
+ // the shoulder land before the body starts pushing back up.
+ const launch=ease(-lead,.08,t),land=ease(.08,.48,t),recover=ease(.54,1.42,t);
+ const plant=Math.sin(Math.PI*ease(-lead,-lead*.28,t))*reach;
  const power=launch*(1-recover)*reach;
  const roll=p.dir*side*power*(.64+.26*land);
  return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2,roll,
   weight:ease(-lead,0,t)*(1-recover)*reach,
-  lift:scale*(.46*Math.abs(Math.sin(roll))+.14*power*(1-land)),
+  lift:scale*(.46*Math.abs(Math.sin(roll))+.14*power*(1-land)-.045*plant),
   offsetX:0,offsetZ:side*power*(.55+.24*land),
   time:.333*launch+.179*land+.58*recover,seconds:t};
 }
@@ -28,7 +31,7 @@ export function savePose(save,p,scale){
  // Recover onto the feet sooner after pushing a live ball away.
  // A full extension needs longer on the ground than a short lateral block.
  const regain=hit.parry?1.04+.30*ease(.8,3,Math.hypot(dx,dz)):1.48;
- const reach=ease(-.55,0,t),land=ease(.07,.51,t),recover=ease(.51,regain,t);
+ const reach=ease(-.62,0,t),land=ease(.07,.51,t),recover=ease(.51,regain,t);
  const power=reach*(1-recover),weight=ease(-.76,-.38,t)*(1-ease(regain-.45,regain+.1,t));
  const height=clamp(hit.height??.42,.21,2.7);
  // Local X is lateral. Choose the reaching glove and turn the torso towards
@@ -48,9 +51,12 @@ export function savePose(save,p,scale){
  const yaw=pitch+turn(pitch,aim)*ease(-.68,-.04,t)*(1-recover);
  const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53,.05,1.0);
  const roll=-side*power*(angle+(.96-angle)*land);
- const clearance=.46*Math.abs(Math.sin(roll));
+ // The legs compress slightly before takeoff. Zero at impact,
+ // preserving both the glove target and the real ball trajectory.
+ const load=Math.sin(Math.PI*ease(-.76,-.37,t));
+ const clearance=.46*Math.abs(Math.sin(roll))-.045*load;
  const jump=Math.max(0,height/scale-1.23*Math.cos(angle)+.72*Math.sin(angle));
- const lift=scale*(clearance+jump*reach*(1-land)+.16*Math.sin(Math.PI*reach)-.055*ease(.23,.45,t)*(1-ease(.45,.68,t)))+(t<0?.12*weight*(1-weight):0);
+ const lift=scale*(clearance+jump*reach*(1-land)+.16*Math.sin(Math.PI*reach)-.055*ease(.23,.45,t)*(1-ease(.45,.68,t)));
  const time=t<=0?.333*ease(-.76,0,t):.333+.179*land+.58*ease(.42,regain+.1,t);
  // Move the body by the remainder beyond the outstretched arm. Keep the
  // glove aligned on the exact frame of impact even between coarse samples.

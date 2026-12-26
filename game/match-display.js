@@ -4,7 +4,27 @@
  // engine's fixed-step samples). Both presentations receive that same object.
  const script=root.document?.currentScript?.src;
  let modulePromise=null;
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ // A replacement pitch can arrive while the previous controller is
+ // inside compileAsync. Its GPU allocations live until mount unwinds.
+ let mountingPitch=null;
+ async function mountOne(renderer,host,options){
+  while(mountingPitch){
+   await mountingPitch;
+   if(options.cancelled())return null;
+  }
+  if(options.cancelled())return null;
+  let done;
+  mountingPitch=new Promise(resolve=>{done=resolve;});
+  try{
+   const candidate=await renderer.mount(host,options);
+   if(!options.cancelled())return candidate;
+   candidate?.destroy?.();
+   return null;
+  }finally{
+   mountingPitch=null;done();
+  }
+ }
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -46,7 +66,17 @@
   let mounting=false,generation=0,releaseTimer=null;
   const report=(mode,message="")=>{status=mode;onStatus?.(mode,message);};
   function flatVisible(){canvas.style.visibility="visible";host.hidden=true;host.dataset.active="false";}
-  function loadedVisible(){host.hidden=false;host.dataset.active="true";canvas.style.visibility="hidden";}
+  function releaseFlat(){
+   if(!flat)return;
+   flat.destroy?.();flat=null;
+   // The wrapper has its own aspect ratio. Mount restores the full
+   // drawing buffer before the next 2D paint, including context loss.
+   canvas.width=canvas.height=1;
+  }
+  function loadedVisible(){
+   host.hidden=false;host.dataset.active="true";canvas.style.visibility="hidden";
+   releaseFlat();
+  }
   flatVisible();
   function drawCurrent(force=false){
    if(disposed||!last)return;
@@ -88,7 +118,7 @@
     if(!view){
      const renderer=await loadRenderer();
      if(cancelled())return;
-     const result=await renderer.mount(host,{onSelect,colors:last?.model.colors,model:last?.model,cancelled,
+     const result=await mountOne(renderer,host,{onSelect,colors:last?.model.colors,model:last?.model,cancelled,
       onError:error=>{if(!disposed&&serial===generation&&!aborted)fallback(error);}
      });
      if(cancelled()){result?.destroy?.();return;}
@@ -126,7 +156,7 @@
    play(...args){return !disposed&&flatView()?.play(...args)||0;},
    replay(...args){return !disposed&&flatView()?.replay(...args)||0;},
    metrics(){return view?.metrics()||null;},
-   destroy(){if(disposed)return;disposed=true;releaseView();flat?.destroy?.();last=null;host.hidden=true;host.dataset.active="false";}
+   destroy(){if(disposed)return;disposed=true;releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
   };
  }
  root.FIFOSMatchDisplay={mount,preload,viewClock,keeperContact};

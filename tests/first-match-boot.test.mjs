@@ -50,3 +50,27 @@ test('the portrait worker receives one group per local sheet, reuses crops and r
  assert.equal(scope.getPalette(players[2]).skin[0],40);
  assert.equal(events.at(-1),'closed');
 });
+
+test('a cancelled warm-up releases its renderer before a new pitch allocates one',async()=>{
+ const scope={FIFOSPitch:{spatialFrame:()=>({minute:1})},FIFOSSpatial:{STEPS:50}};
+ vm.runInNewContext(readFileSync(new URL('../game/match-display.js',import.meta.url),'utf8'),scope);
+ const steps=[],settle=()=>new Promise(resolve=>setImmediate(resolve));
+ let finish;
+ function open(id){
+  const api=scope.FIFOSMatchDisplay.mount({hidden:true,style:{}},{dataset:{}},null,null,async()=>({
+   async mount(){
+    steps.push('start '+id);
+    if(id===1)await new Promise(resolve=>{finish=resolve;});
+    return {destroy(){steps.push('free '+id);},setCamera(){},draw(){steps.push('draw '+id);}};
+   }
+  }));
+  api.spatial({frames:[],fixture:{report:{timeline:[]}}},1,0);
+  api.setMode('3d');
+  return api;
+ }
+ const first=open(1);await settle();first.destroy();
+ const second=open(2);await settle();
+ assert.deepEqual(steps,['start 1']);
+ finish();await settle();second.destroy();
+ assert.deepEqual(steps,['start 1','free 1','start 2','draw 2','free 2']);
+});
