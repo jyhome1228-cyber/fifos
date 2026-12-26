@@ -21,6 +21,11 @@
  }
  function watchMatch(){
   const ticket={};running.add(ticket);mark();
+  // Overlap module and model fetch with fixture simulation. No GPU context
+  // until mount, and no speculative work during crash recovery or quick play.
+  try{
+   if(!interrupted&&!modulePromise&&root.localStorage?.getItem("forza.matchView")==="3d")rendererModule().then(m=>m.fetchModel()).catch(()=>{});
+  }catch{}
   return ()=>{if(running.delete(ticket))mark();};
  }
  root.addEventListener?.("pagehide",()=>{try{root.sessionStorage?.removeItem(key);}catch{}});
@@ -51,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();

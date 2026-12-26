@@ -102,3 +102,20 @@ test('interrupted preparation or 3D playback triggers one safe start, not a save
  disabled.FIFOSMatchDisplay.watchMatch()();
  assert.equal(disabled.FIFOSMatchDisplay.initialView({},'3d'),'3d');
 });
+
+test('only an uninterrupted 3D start warms assets during simulation and reuses the module',async()=>{
+ const source=readFileSync(new URL('../game/match-display.js',import.meta.url),'utf8')
+  .replace(/import\(new URL\("match-3d[^;]+?\.href\)/,'loadRenderer()');
+ for(const [mode,interrupted,expected] of [['2d',false,0],['3d',true,0],['3d',false,1]]){
+  let imports=0,loads=0;
+  const scope={localStorage:{getItem:()=>mode},sessionStorage:{getItem:()=>interrupted?Date.now():null,removeItem(){}},
+   loadRenderer:async()=>{imports++;return {fetchModel(){loads++;},preload(){}}}};
+  vm.runInNewContext(source,scope);
+  const api=scope.FIFOSMatchDisplay;
+  const done=api.watchMatch();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(imports,expected);assert.equal(loads,expected);
+  if(expected){await api.preload();assert.equal(imports,1);}
+  done();
+ }
+});

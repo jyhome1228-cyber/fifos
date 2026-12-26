@@ -69,8 +69,20 @@ export function warmStadium(colors,quality='auto'){
  const compact=quality==='auto'&&(constrainedStart(window.navigator,document.wasDiscarded)||window.innerWidth<640||!kickoffQuality(0,window.navigator,quality).antialias);
  return prepareStadium(colors,compact);
 }
+// Fetch only the self-contained GLB during simulation. Starting the loader
+// here would overlap image decode and atlas scratch space with match AI.
+let modelBytes=null;
+export function fetchModel(){
+ if(assetsPromise)return Promise.resolve();
+ return modelBytes??=get('player-03.glb',true).catch(error=>{modelBytes=null;throw error;});
+}
+async function decodeModel(){
+ const bytes=await fetchModel();
+ modelBytes=null;
+ return new GLTFLoader().parseAsync(bytes,files(''));
+}
 export function preload(quality="auto"){
- if(!assetsPromise)assetsPromise=Promise.all([new GLTFLoader().loadAsync(files('player-03.glb')),get('player-03-lod.json'),get('player-03-lod.bin',true),get('player-03-gaits.json'),get('player-03-actions.json')]).catch(error=>{assetsPromise=null;throw error;});
+ if(!assetsPromise)assetsPromise=Promise.all([decodeModel(),get('player-03-lod.json'),get('player-03-lod.bin',true),get('player-03-gaits.json'),get('player-03-actions.json')]).catch(error=>{assetsPromise=null;throw error;});
  // Prepare the jersey atlas before the live clock starts, when possible.
  if(typeof document!=='undefined'&&!preload.scheduled){
   preload.scheduled=true;
@@ -541,7 +553,9 @@ function applyConstants(avatar,constants){
    }
    const avatar=cloneSkeleton(gltf.scene),root=new T.Group(),kit=i>=PLAYERS?refereeKit:i===0?kits.homeGK:i===11?kits.awayGK:i<11?kits.home:kits.away;
    const jersey=document.createElement('canvas');jersey.width=kit.width;jersey.height=kit.height;
-   const tex=collect(makeTexture(jersey,sourceMesh.material.map)),mat=collect(new T.MeshLambertMaterial({map:tex}));
+   const tex=collect(makeTexture(jersey,sourceMesh.material.map));
+   const KitMaterial=software?T.MeshBasicMaterial:T.MeshLambertMaterial;
+   const mat=collect(new KitMaterial({map:tex}));
    let skin;avatar.traverse(o=>{
     if(!o.isSkinnedMesh)return;
     skin=o;o.userData.careerAvatar=true;o.material=mat;o.geometry=lods.low;o.frustumCulled=false;
@@ -598,10 +612,15 @@ function applyConstants(avatar,constants){
    }
    meshes.push(mesh);materials.add(mesh.material);
   });
-  for(const mesh of meshes){
+  // Batch shader readiness polls, keeping texture uploads and cancellation
+  // bounded even on drivers without parallel compilation.
+  const batchSize=compact?3:5;
+  for(let i=0;i<meshes.length;i+=batchSize){
    if(stopped()){dispose();return null;}
-   await renderer.compileAsync(mesh,camera,scene);
-   if(!mesh.isSkinnedMesh&&mesh.material.map)renderer.initTexture(mesh.material.map);
+   const batch=meshes.slice(i,i+batchSize);
+   await Promise.all(batch.map(mesh=>renderer.compileAsync(mesh,camera,scene)));
+   if(stopped()){dispose();return null;}
+   for(const mesh of batch)if(!mesh.isSkinnedMesh&&mesh.material.map)renderer.initTexture(mesh.material.map);
    await yieldTask();
   }
   if(stopped()){dispose();return null;}
@@ -861,7 +880,9 @@ function applyConstants(avatar,constants){
     const featured=carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     const close=!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96);
-    const geo=close?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
+    // Avoid medium meshes on tiny subjects even when they have possession.
+    const medium=detail&&(!(software||auto&&severe)||pixels>=(featured?23:42));
+    const geo=close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
      gaitWeights(slot.runSpeed,slot.weights);
