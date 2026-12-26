@@ -5,7 +5,7 @@
     "nameKo": "리가 레알 2",
     "country": "Spain",
     "fictional": true,
-    "teamCount": 22,
+    "teamCount": 18,
     "playersPerTeam": 27,
     "ratingScale": {
       "min": 1,
@@ -141,11 +141,11 @@
       "max": 100,
       "description": "Narrative rivalry intensity, not a gameplay stat or historical result."
     },
-    "plannedPlayerCount": 594,
-    "plannedPortraitSheets": 66,
+    "plannedPlayerCount": 486,
+    "plannedPortraitSheets": 54,
     "competitionPlan": {
-      "rounds": 42,
-      "fixturesPerSeason": 462,
+      "rounds": 34,
+      "fixturesPerSeason": 306,
       "homeAway": true,
       "promotion": {
         "automaticPlaces": 2,
@@ -164,13 +164,13 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 0,
-      "playersRegistered": 0,
-      "portraitSheets": 0
+      "clubsWithPlayers": 1,
+      "playersRegistered": 27,
+      "portraitSheets": 3
     },
     "crestProgress": {
-      "clubsWithCrests": 0,
-      "plannedClubs": 22
+      "clubsWithCrests": 1,
+      "plannedClubs": 18
     },
     "releaseStatus": "IN_DEVELOPMENT",
     "releasePolicy": "Keep both Spanish divisions excluded from the live career, database and competitions until all clubs have complete, validated rosters, portraits, crests and league QA."
@@ -222,20 +222,1121 @@
       "kitPlan": {
         "primaryColor": "#2D5E94",
         "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "portraitStyle": "3x3 chest-up dynamic figures, royal blue shirt with thin white chest band and white trim; coral orange GK; no logos or sponsors; transparent background",
+        "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
         "motifKo": "참나무와 기어",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "ESP2-A-01",
+          "name": "Jorge Encinarro",
+          "nameKo": "호르헤 엔시나로",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 30,
+          "birthDate": "1996-04-02",
+          "shirtNumber": 1,
+          "overall": 73,
+          "stats": {
+            "diving": 71,
+            "handling": 79,
+            "kicking": 75,
+            "reflexes": 72,
+            "positioning": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-02",
+          "name": "Raúl Fuenteduerna",
+          "nameKo": "라울 푸엔테두에르나",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 28,
+          "birthDate": "1998-09-09",
+          "shirtNumber": 4,
+          "overall": 74,
+          "stats": {
+            "pace": 76,
+            "shooting": 48,
+            "passing": 73,
+            "dribbling": 61,
+            "defending": 75,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-03",
+          "name": "Youssef Al Mernissi",
+          "nameKo": "유세프 알 메르니시",
+          "nationality": "Morocco",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "birthDate": "2000-02-16",
+          "shirtNumber": 5,
+          "overall": 73,
+          "stats": {
+            "pace": 77,
+            "shooting": 49,
+            "passing": 69,
+            "dribbling": 62,
+            "defending": 71,
+            "physical": 80
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-04",
+          "name": "Ángel Pradoalba",
+          "nameKo": "앙헬 프라도알바",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "birthDate": "2002-07-23",
+          "shirtNumber": 3,
+          "overall": 72,
+          "stats": {
+            "pace": 77,
+            "shooting": 61,
+            "passing": 76,
+            "dribbling": 66,
+            "defending": 69,
+            "physical": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-05",
+          "name": "Luciano Valdesur",
+          "nameKo": "루시아노 발데수르",
+          "nationality": "Uruguay",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 25,
+          "birthDate": "2001-12-07",
+          "shirtNumber": 2,
+          "overall": 72,
+          "stats": {
+            "pace": 81,
+            "shooting": 50,
+            "passing": 75,
+            "dribbling": 75,
+            "defending": 63,
+            "physical": 77
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-06",
+          "name": "Iván Retamariego",
+          "nameKo": "이반 레타마리에고",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 28,
+          "birthDate": "1998-05-14",
+          "shirtNumber": 6,
+          "overall": 74,
+          "stats": {
+            "pace": 75,
+            "shooting": 60,
+            "passing": 71,
+            "dribbling": 79,
+            "defending": 76,
+            "physical": 74
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-07",
+          "name": "Malik Courvillon",
+          "nameKo": "말리크 쿠르비용",
+          "nationality": "France",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 25,
+          "birthDate": "2001-10-21",
+          "shirtNumber": 8,
+          "overall": 74,
+          "stats": {
+            "pace": 76,
+            "shooting": 67,
+            "passing": 82,
+            "dribbling": 72,
+            "defending": 66,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-08",
+          "name": "Nico Arroyoclaro",
+          "nameKo": "니코 아로요클라로",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 23,
+          "birthDate": "2003-03-05",
+          "shirtNumber": 7,
+          "overall": 75,
+          "stats": {
+            "pace": 72,
+            "shooting": 72,
+            "passing": 76,
+            "dribbling": 86,
+            "defending": 46,
+            "physical": 60
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-09",
+          "name": "Benjamín Lomasverdes",
+          "nameKo": "벤하민 로마스베르데스",
+          "nationality": "Argentina",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 27,
+          "birthDate": "1999-08-12",
+          "shirtNumber": 9,
+          "overall": 76,
+          "stats": {
+            "pace": 79,
+            "shooting": 78,
+            "passing": 67,
+            "dribbling": 76,
+            "defending": 50,
+            "physical": 76
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "f41c8cb04b2e"
+          }
+        },
+        {
+          "id": "ESP2-A-10",
+          "name": "Sergio Ventosares",
+          "nameKo": "세르히오 벤토사레스",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "birthDate": "2001-01-19",
+          "shirtNumber": 12,
+          "overall": 69,
+          "stats": {
+            "diving": 70,
+            "handling": 73,
+            "kicking": 74,
+            "reflexes": 66,
+            "positioning": 63
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-11",
+          "name": "Rui Montealves",
+          "nameKo": "후이 몬테알베스",
+          "nationality": "Portugal",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "birthDate": "2000-06-03",
+          "shirtNumber": 15,
+          "overall": 71,
+          "stats": {
+            "pace": 71,
+            "shooting": 48,
+            "passing": 68,
+            "dribbling": 61,
+            "defending": 72,
+            "physical": 74
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-12",
+          "name": "Abdou N'Diouré",
+          "nameKo": "압두 은디우레",
+          "nationality": "Senegal",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 23,
+          "birthDate": "2003-11-10",
+          "shirtNumber": 16,
+          "overall": 70,
+          "stats": {
+            "pace": 72,
+            "shooting": 44,
+            "passing": 69,
+            "dribbling": 57,
+            "defending": 71,
+            "physical": 75
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-13",
+          "name": "Adrián Serracorta",
+          "nameKo": "아드리안 세라코르타",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "birthDate": "2004-04-17",
+          "shirtNumber": 17,
+          "overall": 70,
+          "stats": {
+            "pace": 80,
+            "shooting": 49,
+            "passing": 69,
+            "dribbling": 74,
+            "defending": 62,
+            "physical": 76
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-14",
+          "name": "Diego Arbolalto",
+          "nameKo": "디에고 아르볼알토",
+          "nationality": "Colombia",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 24,
+          "birthDate": "2002-09-01",
+          "shirtNumber": 14,
+          "overall": 70,
+          "stats": {
+            "pace": 75,
+            "shooting": 59,
+            "passing": 74,
+            "dribbling": 64,
+            "defending": 67,
+            "physical": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-15",
+          "name": "Daniel Robledanza",
+          "nameKo": "다니엘 로블레단사",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 26,
+          "birthDate": "2000-02-08",
+          "shirtNumber": 10,
+          "overall": 73,
+          "stats": {
+            "pace": 76,
+            "shooting": 67,
+            "passing": 82,
+            "dribbling": 72,
+            "defending": 61,
+            "physical": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-16",
+          "name": "Pablo Valdecanto",
+          "nameKo": "파블로 발데칸토",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "LW"
+          ],
+          "age": 24,
+          "birthDate": "2002-07-15",
+          "shirtNumber": 18,
+          "overall": 74,
+          "stats": {
+            "pace": 72,
+            "shooting": 76,
+            "passing": 76,
+            "dribbling": 77,
+            "defending": 50,
+            "physical": 57
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-17",
+          "name": "João Maravento",
+          "nameKo": "주앙 마라벤투",
+          "nationality": "Brazil",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "age": 23,
+          "birthDate": "2003-12-22",
+          "shirtNumber": 11,
+          "overall": 75,
+          "stats": {
+            "pace": 75,
+            "shooting": 67,
+            "passing": 81,
+            "dribbling": 81,
+            "defending": 41,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-18",
+          "name": "Hugo Peñafuente",
+          "nameKo": "우고 페냐푸엔테",
+          "nationality": "Mexico",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 25,
+          "birthDate": "2001-05-06",
+          "shirtNumber": 19,
+          "overall": 72,
+          "stats": {
+            "pace": 78,
+            "shooting": 70,
+            "passing": 61,
+            "dribbling": 75,
+            "defending": 44,
+            "physical": 75
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "2b7860638e08"
+          }
+        },
+        {
+          "id": "ESP2-A-19",
+          "name": "Álvaro Tresolmos",
+          "nameKo": "알바로 트레솔모스",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 21,
+          "birthDate": "2005-10-13",
+          "shirtNumber": 25,
+          "overall": 66,
+          "stats": {
+            "diving": 65,
+            "handling": 73,
+            "kicking": 69,
+            "reflexes": 61,
+            "positioning": 63
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        },
+        {
+          "id": "ESP2-A-20",
+          "name": "Marcos Casalverde",
+          "nameKo": "마르코스 카살베르데",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 22,
+          "birthDate": "2004-03-20",
+          "shirtNumber": 23,
+          "overall": 68,
+          "stats": {
+            "pace": 71,
+            "shooting": 43,
+            "passing": 68,
+            "dribbling": 56,
+            "defending": 66,
+            "physical": 74
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        },
+        {
+          "id": "ESP2-A-21",
+          "name": "Ivan Dravanić",
+          "nameKo": "이반 드라바니치",
+          "nationality": "Croatia",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 24,
+          "birthDate": "2002-08-04",
+          "shirtNumber": 24,
+          "overall": 70,
+          "stats": {
+            "pace": 70,
+            "shooting": 47,
+            "passing": 67,
+            "dribbling": 60,
+            "defending": 71,
+            "physical": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        },
+        {
+          "id": "ESP2-A-22",
+          "name": "Álex Villahierro",
+          "nameKo": "알렉스 비야이에로",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 20,
+          "birthDate": "2006-01-11",
+          "shirtNumber": 26,
+          "overall": 67,
+          "stats": {
+            "pace": 75,
+            "shooting": 44,
+            "passing": 69,
+            "dribbling": 69,
+            "defending": 61,
+            "physical": 71
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        },
+        {
+          "id": "ESP2-A-23",
+          "name": "Kwaku Nsenkyire",
+          "nameKo": "콰쿠 은센치레",
+          "nationality": "Ghana",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 23,
+          "birthDate": "2003-06-18",
+          "shirtNumber": 21,
+          "overall": 71,
+          "stats": {
+            "pace": 76,
+            "shooting": 56,
+            "passing": 65,
+            "dribbling": 75,
+            "defending": 72,
+            "physical": 75
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        },
+        {
+          "id": "ESP2-A-24",
+          "name": "Jesús Moracampo",
+          "nameKo": "헤수스 모라캄포",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 22,
+          "birthDate": "2004-11-02",
+          "shirtNumber": 20,
+          "overall": 70,
+          "stats": {
+            "pace": 71,
+            "shooting": 67,
+            "passing": 77,
+            "dribbling": 67,
+            "defending": 61,
+            "physical": 62
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        },
+        {
+          "id": "ESP2-A-25",
+          "name": "Emanuel Costaclara",
+          "nameKo": "에마누엘 코스타클라라",
+          "nationality": "Venezuela",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "age": 22,
+          "birthDate": "2004-04-09",
+          "shirtNumber": 27,
+          "overall": 71,
+          "stats": {
+            "pace": 71,
+            "shooting": 64,
+            "passing": 78,
+            "dribbling": 78,
+            "defending": 35,
+            "physical": 69
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        },
+        {
+          "id": "ESP2-A-26",
+          "name": "Óscar Soldevina",
+          "nameKo": "오스카르 솔데비나",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 21,
+          "birthDate": "2005-09-16",
+          "shirtNumber": 22,
+          "overall": 70,
+          "stats": {
+            "pace": 64,
+            "shooting": 68,
+            "passing": 72,
+            "dribbling": 82,
+            "defending": 42,
+            "physical": 51
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        },
+        {
+          "id": "ESP2-A-27",
+          "name": "Emeka Onwuliri",
+          "nameKo": "에메카 온울리리",
+          "nationality": "Nigeria",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 23,
+          "birthDate": "2003-02-23",
+          "shirtNumber": 29,
+          "overall": 71,
+          "stats": {
+            "pace": 75,
+            "shooting": 70,
+            "passing": 63,
+            "dribbling": 72,
+            "defending": 46,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/esp2/A-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "55893132c2a5"
+          }
+        }
+      ],
+      "startingXI": [
+        "ESP2-A-01",
+        "ESP2-A-04",
+        "ESP2-A-02",
+        "ESP2-A-03",
+        "ESP2-A-05",
+        "ESP2-A-06",
+        "ESP2-A-07",
+        "ESP2-A-15",
+        "ESP2-A-17",
+        "ESP2-A-08",
+        "ESP2-A-09"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "PROMOTION_CONTENDER",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ESP2-RIV-ESP2-A-ESP2-B",
@@ -246,6 +1347,52 @@
           "rivalryId": "ESP2-RIV-ESP2-A-ESP1-B",
           "opponentTeamId": "ESP1-B",
           "priority": "SECONDARY"
+        }
+      ],
+      "crest": {
+        "shape": "COG_MEDALLION",
+        "motif": "Holm oak and gear",
+        "motifKo": "참나무와 기어",
+        "primaryColor": "#2D5E94",
+        "primaryPath": "public/assets/crests/ESP2-A.svg",
+        "reversePath": "public/assets/crests/ESP2-A-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      },
+      "strength": {
+        "rating": 73,
+        "startingXI": 73.7,
+        "bench": 70,
+        "attack": 75.3,
+        "midfield": 73.7,
+        "defence": 72.8,
+        "goalkeeper": 73,
+        "tier": "PROMOTION_CONTENDER",
+        "rank": 1,
+        "rankStatus": "PROVISIONAL"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/esp2/A-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "f41c8cb04b2ecb9caede95e48946a60eb1e55feea90f750cd0ee82db9f46368e",
+          "bytes": 457090
+        },
+        {
+          "path": "public/assets/players/esp2/A-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "2b7860638e08f4a1d7915c63bd96f9a03b0ecf15a7bc22824df799c9bc2eed14",
+          "bytes": 421704
+        },
+        {
+          "path": "public/assets/players/esp2/A-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "55893132c2a54d09b4d9e986fac81b9f214e1539ec80d6ee807385ea2b12dce2",
+          "bytes": 434018
         }
       ]
     },
@@ -1489,298 +2636,6 @@
           "priority": "SECONDARY"
         }
       ]
-    },
-    {
-      "id": "ESP2-S",
-      "code": "S",
-      "name": "Viña del Iregua Logroño",
-      "nameKo": "비냐 델 이레과 로그로뇨",
-      "shortName": "VIL",
-      "city": "Logroño",
-      "country": "Spain",
-      "primaryColor": "#A63047",
-      "secondaryColor": "#FFFFFF",
-      "foundedYear": 1911,
-      "history": {
-        "summary": "포도밭 관리인과 지역 운송 노동자들이 설립했다. 지역 선수의 체계적인 기량 발전과 전술 교육을 중시한다.",
-        "timeline": [
-          {
-            "year": 1911,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1933,
-            "event": "에스타디오 델 바예 로호 개장"
-          },
-          {
-            "year": 1991,
-            "event": "전국 2부 리그 승격"
-          },
-          {
-            "year": 2017,
-            "event": "연고지 공방과 선수 육성 및 지역사회 협약"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ESP2-S-STADIUM",
-        "name": "Estadio del Valle Rojo",
-        "nameKo": "에스타디오 델 바예 로호",
-        "city": "Logroño",
-        "openedYear": 1933,
-        "capacity": 12300,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#A63047",
-        "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "포도나무와 붉은 계곡",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ESP2-RIV-ESP2-S-ESP2-T",
-          "opponentTeamId": "ESP2-T",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ESP2-RIV-ESP2-S-ESP1-P",
-          "opponentTeamId": "ESP1-P",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ESP2-T",
-      "code": "T",
-      "name": "Sutegi Deba Eibar",
-      "nameKo": "수테기 데바 에이바르",
-      "shortName": "SDE",
-      "city": "Eibar",
-      "country": "Spain",
-      "primaryColor": "#8C3446",
-      "secondaryColor": "#315D94",
-      "foundedYear": 1909,
-      "history": {
-        "summary": "데바강 계곡의 금속공방 장인들이 만든 소규모 클럽이다. 효율적인 선수 영입과 강한 전방 압박을 발전시켰다.",
-        "timeline": [
-          {
-            "year": 1909,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1931,
-            "event": "데바 수테기아 에스타디오아 개장"
-          },
-          {
-            "year": 1994,
-            "event": "전국 2부 리그 승격"
-          },
-          {
-            "year": 2007,
-            "event": "팬 운영위원회와 구단 역사 자료실 개관"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ESP2-T-STADIUM",
-        "name": "Deba Sutegia Estadioa",
-        "nameKo": "데바 수테기아 에스타디오아",
-        "city": "Eibar",
-        "openedYear": 1931,
-        "capacity": 10800,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#8C3446",
-        "secondaryColor": "#315D94",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "대장간과 계곡",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ESP2-RIV-ESP2-S-ESP2-T",
-          "opponentTeamId": "ESP2-S",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ESP2-RIV-ESP2-T-ESP1-I",
-          "opponentTeamId": "ESP1-I",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ESP2-U",
-      "code": "U",
-      "name": "Teide Naciente Tenerife",
-      "nameKo": "테이데 나시엔테 테네리페",
-      "shortName": "TNT",
-      "city": "Santa Cruz de Tenerife",
-      "country": "Spain",
-      "primaryColor": "#365E9E",
-      "secondaryColor": "#FFFFFF",
-      "foundedYear": 1912,
-      "history": {
-        "summary": "화산 기슭 농업 공동체와 항구 직원들이 결성한 팀이다. 섬 내 지역 리그의 선수 육성과 팬 참여를 발전시켰다.",
-        "timeline": [
-          {
-            "year": 1912,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1934,
-            "event": "에스타디오 데 라 쿰브레 개장"
-          },
-          {
-            "year": 1988,
-            "event": "전국 2부 리그 승격"
-          },
-          {
-            "year": 2014,
-            "event": "지역 학교 연계 유소년 훈련 프로그램 개설"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ESP2-U-STADIUM",
-        "name": "Estadio de la Cumbre",
-        "nameKo": "에스타디오 데 라 쿰브레",
-        "city": "Santa Cruz de Tenerife",
-        "openedYear": 1934,
-        "capacity": 23300,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#365E9E",
-        "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "화산 정상과 태양",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ESP2-RIV-ESP2-U-ESP2-V",
-          "opponentTeamId": "ESP2-V",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ESP2-RIV-ESP2-U-ESP1-Q",
-          "opponentTeamId": "ESP1-Q",
-          "priority": "SECONDARY"
-        }
-      ]
-    },
-    {
-      "id": "ESP2-V",
-      "code": "V",
-      "name": "Molino de la Llanura Albacete",
-      "nameKo": "몰리노 데 라 야누라 알바세테",
-      "shortName": "MLA",
-      "city": "Albacete",
-      "country": "Spain",
-      "primaryColor": "#F3F3F3",
-      "secondaryColor": "#243B59",
-      "foundedYear": 1913,
-      "history": {
-        "summary": "평야의 제분업자와 농업 기계 정비공의 모임에서 출발했다. 실용적인 전술과 지역 유소년 육성을 중시한다.",
-        "timeline": [
-          {
-            "year": 1913,
-            "event": "구단 창단"
-          },
-          {
-            "year": 1935,
-            "event": "에스타디오 델 몰리노 블랑코 개장"
-          },
-          {
-            "year": 1992,
-            "event": "전국 2부 리그 승격"
-          },
-          {
-            "year": 2021,
-            "event": "홈 경기장 관중석 및 접근성 개선"
-          }
-        ],
-        "status": "WORLD_BUILDING_V1",
-        "fictional": true
-      },
-      "stadium": {
-        "id": "ESP2-V-STADIUM",
-        "name": "Estadio del Molino Blanco",
-        "nameKo": "에스타디오 델 몰리노 블랑코",
-        "city": "Albacete",
-        "openedYear": 1935,
-        "capacity": 14900,
-        "fictional": true
-      },
-      "kitPlan": {
-        "primaryColor": "#F3F3F3",
-        "secondaryColor": "#243B59",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
-      },
-      "crestPlan": {
-        "motifKo": "흰 풍차와 평야",
-        "status": "PLANNED"
-      },
-      "players": [],
-      "startingXI": [],
-      "formation": "4-3-3",
-      "strengthPlan": {
-        "status": "PENDING_ROSTER"
-      },
-      "assetStatus": "PLANNED",
-      "rivalries": [
-        {
-          "rivalryId": "ESP2-RIV-ESP2-U-ESP2-V",
-          "opponentTeamId": "ESP2-U",
-          "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ESP2-RIV-ESP2-V-ESP1-E",
-          "opponentTeamId": "ESP1-E",
-          "priority": "SECONDARY"
-        }
-      ]
     }
   ],
   "rivalries": [
@@ -1917,36 +2772,6 @@
       "sinceYear": 1921,
       "intensity": 94,
       "historyKo": "레온과 살라망카의 석조 장인 및 교육 공동체가 서부 지역 대회에서 경쟁했다.",
-      "fictional": true
-    },
-    {
-      "id": "ESP2-RIV-ESP2-S-ESP2-T",
-      "teamIds": [
-        "ESP2-S",
-        "ESP2-T"
-      ],
-      "name": "Derbi de la Viña y la Forja",
-      "nameKo": "포도밭·대장간 더비",
-      "type": "SPORTING_RIVALRY",
-      "priority": "PRIMARY",
-      "sinceYear": 1926,
-      "intensity": 81,
-      "historyKo": "로그로뇨 농업 공동체와 에이바르 금속공방 구단의 북부 산업 초청 컵 라이벌이다.",
-      "fictional": true
-    },
-    {
-      "id": "ESP2-RIV-ESP2-U-ESP2-V",
-      "teamIds": [
-        "ESP2-U",
-        "ESP2-V"
-      ],
-      "name": "Copa del Teide y los Molinos",
-      "nameKo": "테이데·풍차 컵 라이벌",
-      "type": "SPORTING_RIVALRY",
-      "priority": "PRIMARY",
-      "sinceYear": 1932,
-      "intensity": 74,
-      "historyKo": "테네리페와 알바세테가 전국 하부 리그 초청 컵에서 연이어 맞붙으며 스포츠 라이벌이 되었다.",
       "fictional": true
     },
     {
@@ -2217,66 +3042,6 @@
       "sinceYear": 1935,
       "intensity": 94,
       "historyKo": "살라망카 대학 체육팀과 바야돌리드 공업학교 구단이 지역 대항전에서 경쟁했다.",
-      "fictional": true
-    },
-    {
-      "id": "ESP2-RIV-ESP2-S-ESP1-P",
-      "teamIds": [
-        "ESP2-S",
-        "ESP1-P"
-      ],
-      "name": "Derbi del Iregua y la Muralla",
-      "nameKo": "이레과·성벽 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1922,
-      "intensity": 92,
-      "historyKo": "로그로뇨 농업 공동체와 팜플로나 시장 상인들의 인접 지역 대결이다.",
-      "fictional": true
-    },
-    {
-      "id": "ESP2-RIV-ESP2-T-ESP1-I",
-      "teamIds": [
-        "ESP2-T",
-        "ESP1-I"
-      ],
-      "name": "Derbi de Deba y Ulia",
-      "nameKo": "데바·울리아 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1932,
-      "intensity": 97,
-      "historyKo": "에이바르 금속공방 팀과 도노스티아 해안 체육 공동체의 바스크 근교 라이벌이다.",
-      "fictional": true
-    },
-    {
-      "id": "ESP2-RIV-ESP2-U-ESP1-Q",
-      "teamIds": [
-        "ESP2-U",
-        "ESP1-Q"
-      ],
-      "name": "Derbi del Sol y el Teide",
-      "nameKo": "태양·테이데 더비",
-      "type": "REGIONAL_DERBY",
-      "priority": "SECONDARY",
-      "sinceYear": 1926,
-      "intensity": 99,
-      "historyKo": "테네리페와 그란카나리아의 섬 지역 구단이 카나리아 제도 대표권을 두고 경쟁한다.",
-      "fictional": true
-    },
-    {
-      "id": "ESP2-RIV-ESP2-V-ESP1-E",
-      "teamIds": [
-        "ESP2-V",
-        "ESP1-E"
-      ],
-      "name": "Copa de los Molinos y Torres",
-      "nameKo": "풍차·탑 컵 라이벌",
-      "type": "SPORTING_RIVALRY",
-      "priority": "SECONDARY",
-      "sinceYear": 1934,
-      "intensity": 84,
-      "historyKo": "알바세테 평야 제분업과 발렌시아 시장 공동체의 동부 교역 도시 대회 경쟁이다.",
       "fictional": true
     }
   ]

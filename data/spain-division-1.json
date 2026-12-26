@@ -6223,11 +6223,6 @@
           "rivalryId": "ESP2-RIV-ESP2-E-ESP1-E",
           "opponentTeamId": "ESP2-E",
           "priority": "SECONDARY"
-        },
-        {
-          "rivalryId": "ESP2-RIV-ESP2-V-ESP1-E",
-          "opponentTeamId": "ESP2-V",
-          "priority": "SECONDARY"
         }
       ],
       "strength": {
@@ -11120,11 +11115,6 @@
         {
           "rivalryId": "ESP2-RIV-ESP2-N-ESP1-I",
           "opponentTeamId": "ESP2-N",
-          "priority": "SECONDARY"
-        },
-        {
-          "rivalryId": "ESP2-RIV-ESP2-T-ESP1-I",
-          "opponentTeamId": "ESP2-T",
           "priority": "SECONDARY"
         }
       ],
@@ -19668,11 +19658,6 @@
           "rivalryId": "ESP1-RIV-ESP1-O-ESP1-P",
           "opponentTeamId": "ESP1-O",
           "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ESP2-RIV-ESP2-S-ESP1-P",
-          "opponentTeamId": "ESP2-S",
-          "priority": "SECONDARY"
         }
       ],
       "strength": {
@@ -20889,11 +20874,6 @@
           "rivalryId": "ESP1-RIV-ESP1-Q-ESP1-T",
           "opponentTeamId": "ESP1-T",
           "priority": "PRIMARY"
-        },
-        {
-          "rivalryId": "ESP2-RIV-ESP2-U-ESP1-Q",
-          "opponentTeamId": "ESP2-U",
-          "priority": "SECONDARY"
         }
       ],
       "strength": {
