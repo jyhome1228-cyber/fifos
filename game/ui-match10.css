@@ -14,7 +14,7 @@
 #game-app .match-prep .prep-versus b,
 #game-app .pm-fixture-hero .pm-vs,
 #game-app .pm-fixture-label .matchday-label{
- font-family:inherit;font-weight:850;font-style:italic;letter-spacing:-.045em;
+ font-family:inherit;font-weight:850;font-style:italic;letter-spacing:.035em;
 }
 #game-app .match-prep .prep-versus{justify-items:center;gap:5px}
 #game-app .match-prep .prep-versus b{color:#1f496a}
@@ -147,4 +147,21 @@ body.game:has(#game-app[data-scene="prematch"]) .game-utility-bar::before{
 }
 @media(min-width:851px){
  #game-app .match-prep .fe-quick [role=tooltip]{width:285px}
+}
+
+/* Broadcast typography: clean tracking for Korean names and English match titles. */
+#game-app .pm-fixture-label .matchday-label{letter-spacing:.12em;line-height:1.35;padding:5px 9px;font-weight:800}
+#game-app :is(.pm-shell,.match-prep,.broadcast-shell,.postmatch-shell,.match-loading){letter-spacing:0}
+#game-app .pm-shell :is(.pm-top h1,.pm-team-hero h2,.pm-panel-head h3,.pm-lineup-header h3,.pm-venue-caption h2,.pm-venue-header h3){letter-spacing:-.008em;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .pm-shell :is(.pm-steps li,.pm-fixture-label span,.pm-fixture-label b,.pm-side-label,.pm-team-hero p,.pm-formation b){letter-spacing:0;line-height:1.4}
+#game-app :is(.hub-match-team strong,.match-prep .prep-team strong,.broadcast-shell .broadcast-team strong,.postmatch-shell .ft-team strong){letter-spacing:-.008em;line-height:1.35}
+#game-app :is(.match-loading-brand,.pm-kickoff-title>strong,.broadcast-phase-copy>b){letter-spacing:.035em;line-height:1.1}
+#game-app .match-loading-team h2,#game-app .match-loading-status h1{letter-spacing:0;line-height:1.3}
+#game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash,.pitch-end-alert)>strong{letter-spacing:.045em;line-height:1.1}
+#game-app :is(.broadcast-topbar h1,.broadcast-panel-head h2,.broadcast-pitch-heading,.broadcast-event-status){letter-spacing:0}
+@media(max-width:640px){
+ #game-app .pm-shell .pm-fixture-label{column-gap:8px;row-gap:5px}
+ #game-app .pm-shell .pm-fixture-label b{white-space:normal;overflow-wrap:anywhere}
+ #game-app .pm-shell .pm-team-hero h2{font-size:clamp(14px,3.8vw,17px);line-height:1.35}
+ #game-app .broadcast-pitch-wrap :is(.pitch-kickoff-alert,.pitch-goal-flash,.pitch-end-alert)>strong{letter-spacing:.025em;font-size:clamp(27px,7vw,46px)}
 }

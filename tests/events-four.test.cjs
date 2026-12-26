@@ -65,3 +65,16 @@ test("all four daily checkpoints pay at most once, with a daily reset",()=>{
  const next=D.load(c,sunday);D.advance(next,sunday,D.step,()=>.5);
  assert.equal(D.claim(c,next).giftTickets,30);
 });
+
+test("attendance UI separates earned checkpoints, unclaimed gifts and saved receipts",()=>{
+ data.clear();let c=career(),r=D.load(c,saturday);
+ D.advance(r,saturday+D.step,D.step,()=>.5);
+ let a=D.attendance(c,r);
+ assert.equal(a.reached,1);assert.equal(a.received,0);assert.equal(a.pending.length,1);assert.equal(a.total,6);
+ c=D.claim(c,r);r=D.load(c,saturday+D.step);
+ a=D.attendance(c,r);assert.equal(a.reached,1);assert.equal(a.received,1);assert.equal(a.pending.length,0);assert.equal(a.complete,false);
+ for(let i=2;i<=4;i++){D.advance(r,saturday+i*D.step,D.step,()=>.5);c=D.claim(c,r);r=D.load(c,saturday+i*D.step);}
+ assert.equal(D.attendance(c,r).received,4);assert.equal(D.attendance(c,r).complete,true);
+ const tomorrow=D.load(c,sunday);D.advance(tomorrow,sunday,0);
+ assert.equal(D.attendance(c,tomorrow).received,0);assert.equal(D.attendance(c,tomorrow).complete,false);
+});

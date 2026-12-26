@@ -36,6 +36,13 @@
   for(const x of pending)paid[x.day]=Math.max(paid[x.day]||0,x.index);
   return {...c,giftTaken:pending.at(-1).id,giftDays:paid,giftTickets:(c.giftTickets||0)+pending.reduce((v,x)=>v+x.value,0)};
  }
+ function attendance(c,r){
+  const elapsed=Math.min(4*step,Math.max(0,r.ms||0)),reached=Math.floor(elapsed/step);
+  const pending=r.items.filter(x=>x.day===r.day),older=r.items.filter(x=>x.day<r.day);
+  const legacy=c.giftDays===undefined&&c.giftTaken>0?Math.max(0,reached-pending.length):0;
+  const received=Math.min(4,Math.max(0,c.giftDays?.[r.day]||legacy));
+  return {elapsed,reached,received,pending,older,total:r.items.reduce((sum,x)=>sum+x.value,0),complete:received===4};
+ }
  const hash=id=>Array.from(id).reduce((h,x)=>(h*31+x.charCodeAt(0))>>>0,17);
  function terms(c,p){
 
@@ -110,5 +117,5 @@
   const p=c.freeAgents?.find(x=>x.id===id);if(!p)throw Error("계약할 수 없는 선수입니다.");
   return {...charge(c,id,2,terms(c,p).demand),freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand,renewedSeason:c.season}}};
  }
- root.ClubDesk={settlementPreview,estimate,renewMany,fee,settle,sign,step,date,load,key,advance,claim,terms,renew};
+ root.ClubDesk={settlementPreview,estimate,renewMany,fee,settle,sign,step,date,load,key,advance,claim,attendance,terms,renew};
 })(globalThis);
