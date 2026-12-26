@@ -43,3 +43,25 @@ test("daily login checkpoints survive a second device and cannot be claimed twic
  D.advance(another,saturday+D.step,D.step,()=>0);
  assert.equal(another.items[0].index,2);assert.equal(D.claim(c,another).giftTickets,8);
 });
+
+test("welcome reward grants 50 tickets and 14 packs only to first marked career",()=>{
+ const first={...career(),weekendTickets:0,welcomeBundle:1};
+ const other={...career(),id:"second",weekendTickets:0};
+ for(const c of [first,JSON.parse(JSON.stringify(first))]){
+  assert.equal(P.earned(c).total,50);
+  assert.equal([...P.PACKS,...P.EP_PACKS].reduce((sum,k)=>sum+P.freeCount(c,k.id),0),14);
+ }
+ assert.equal(P.earned(other).total,3);
+ assert.equal([...P.PACKS,...P.EP_PACKS].reduce((sum,k)=>sum+P.freeCount(other,k.id),0),0);
+});
+test("all four daily checkpoints pay at most once, with a daily reset",()=>{
+ data.clear();let c=career(),r=D.load(c,saturday);
+ for(let i=1;i<=4;i++){
+  D.advance(r,saturday+i*D.step,D.step,()=>.5);
+  const paid=D.claim(c,r);assert.equal(paid.giftTickets,6*i);
+  assert.equal(D.claim(paid,r),paid);c=JSON.parse(JSON.stringify(paid));
+ }
+ D.advance(r,saturday+5*D.step,D.step,()=>.5);assert.equal(D.claim(c,r),c);
+ const next=D.load(c,sunday);D.advance(next,sunday,D.step,()=>.5);
+ assert.equal(D.claim(c,next).giftTickets,30);
+});

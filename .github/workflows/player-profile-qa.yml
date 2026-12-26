@@ -17,6 +17,7 @@ on:
       - 'tests/pack-edition.test.cjs'
       - 'tests/pack-shop.test.cjs'
       - 'tests/manager-level.test.cjs'
+      - 'tests/events-four.test.cjs'
       - 'tests/card-transfer.test.cjs'
       - 'tests/world-season.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
@@ -37,6 +38,7 @@ on:
       - 'tests/pack-edition.test.cjs'
       - 'tests/pack-shop.test.cjs'
       - 'tests/manager-level.test.cjs'
+      - 'tests/events-four.test.cjs'
       - 'tests/card-transfer.test.cjs'
       - 'tests/world-season.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
@@ -59,6 +61,8 @@ jobs:
       - run: node tests/pack-edition.test.cjs
       - run: node tests/pack-shop.test.cjs
       - run: node tests/manager-level.test.cjs
+      - run: node --test tests/events-four.test.cjs
+      - run: node tests/weekend.test.cjs
       - run: node tests/card-transfer.test.cjs
       - run: node tests/world-season.test.cjs
 

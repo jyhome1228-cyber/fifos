@@ -16,7 +16,7 @@ for(let i=1;i<=110;i++){
  assert.equal(now.played,i);
  assert.ok(now.required>=7&&now.required<=10);
  assert.ok(now.progress>=0&&now.progress<now.required);
- assert.equal(P.earned(s).total,P.START+i+now.tickets);
+ assert.equal(P.earned(s).total,P.START+i+now.tickets+(s.eventCampaigns?.burningTickets||0));
  assert.deepEqual(P.managerProgress(JSON.parse(JSON.stringify(s))),now);
  assert.equal(P.reward(s,[],f,key,()=>0),s);
  if(now.level>previous.level){

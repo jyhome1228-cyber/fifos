@@ -20,7 +20,7 @@ for(let i=1;i<=required;i++){
  C.update(storage,c,saved);c=C.read(storage)[0];
  const p=P.managerProgress(c);
  assert.equal(p.played,i);assert.equal(p.level,i===required?2:1);
- assert.equal(P.earned(c).total,P.START+i+p.tickets);
+ assert.equal(P.earned(c).total,P.START+i+p.tickets+(c.eventCampaigns?.burningTickets||0));
  if(i===required){assert.equal(c.matchRewards[key].managerTickets,p.tickets);assert.ok(p.tickets>=4&&p.tickets<=10);}
  console.log("Round",i,f.homeGoals+":"+f.awayGoals,"LV",p.level,"next",p.progress+"/"+p.required,"tickets",P.earned(c).total);
 }
