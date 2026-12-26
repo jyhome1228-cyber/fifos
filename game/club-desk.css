@@ -300,3 +300,34 @@
 #gift-box [data-claim][data-state=complete]:disabled{color:#28563b;background:#e5efe8;opacity:1}
 #gift-box [data-claim][data-state=waiting]:disabled{color:#465970;opacity:1}
 @media(max-width:520px){#gift-box .gift-progress-caption{font-size:11px}#gift-box .gift-steps .done small{font-size:10px}#gift-box .gift-footer-summary{font-size:11px;padding:7px}}
+
+/* Readable receipt states, including the next checkpoint, on narrow screens. */
+#gift-box .gift-body{scrollbar-gutter:stable}
+#gift-box .gift-time{font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums}
+#gift-box .gift-count{font-size:23px;letter-spacing:.015em}
+#gift-box .gift-count-block small{font-size:12px}
+#gift-box .gift-progress-caption{font-size:13px;gap:6px;flex-wrap:wrap}
+#gift-box .gift-progress-caption .gift-percent{margin-left:auto}
+#gift-box .gift-attendance progress{height:9px}
+#gift-box .gift-steps>div{min-height:76px;align-content:center}
+#gift-box .gift-steps>div>b{font-size:13px}
+#gift-box .gift-steps small{font-size:12px}
+#gift-box .gift-steps .next{background:#e8f3fb;border-color:#7ea9cc;box-shadow:inset 0 3px #326b98}
+#gift-box .gift-steps .next small{color:#1d507a;font-weight:750}
+#gift-box .gift-event-status{font-size:12px;line-height:1.4}
+#gift-box .gift-event-status[data-done=true]{padding:2px 5px;background:#e7f0e9;color:#28563b}
+#gift-box .gift-campaigns article>small{font-size:12px}
+#gift-box .gift-milestone small{font-size:12px}
+#gift-box .gift-footer-summary{font-size:13px}
+#gift-box [data-claim]{font-size:14px;letter-spacing:0}
+@media(max-width:520px){
+ #gift-box .gift-body{scrollbar-gutter:auto}
+ #gift-box .gift-time{font-size:16px}
+ #gift-box .gift-count{font-size:20px}
+ #gift-box .gift-count-block small,#gift-box .gift-progress-caption{font-size:12px}
+ #gift-box .gift-steps>div{padding:8px 3px;min-height:72px}
+ #gift-box .gift-steps>div>b{font-size:12px}
+ #gift-box .gift-steps small,#gift-box .gift-steps .done small{font-size:11px}
+ #gift-box .gift-event-status,#gift-box .gift-footer-summary{font-size:12px}
+ #gift-box .gift-steps .next small{line-height:1.3}
+}

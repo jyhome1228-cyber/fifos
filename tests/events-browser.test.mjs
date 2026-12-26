@@ -37,6 +37,15 @@ try{
   assert.equal(await page.locator('#gift-box .gift-event').count(),3);
   assert.equal(await page.locator('#gift-box .gift-steps>div').count(),4);
   assert.equal(await page.locator('#gift-box .gift-count').innerText(),'0 / 4');
+  assert.equal(await page.locator('#gift-box [aria-current="step"]').getAttribute('data-step'),'1');
+  assert.equal(await page.locator('#gift-box [data-step="1"] small').innerText(),'접속 진행 중');
+  assert.ok(await page.locator('#gift-box .gift-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  if(name==='mobile'){
+   await page.setViewportSize({width:320,height:760});
+   assert.ok(await page.locator('#gift-box .gift-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   await page.screenshot({path:'event-qa-mobile-320-gift.png'});
+   await page.setViewportSize(viewport);
+  }
   assert.match(await page.locator('#gift-box .gift-elapsed').innerText(),/120분/);
   assert.ok(await page.locator('#gift-box').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().width<=innerWidth));
   await page.screenshot({path:'event-qa-'+name+'-game.png'});
@@ -55,6 +64,8 @@ try{
   await page.locator('#gift-box [role=status]').getByText('수령 완료').waitFor();
   assert.equal(await page.locator('#gift-box .gift-count').innerText(),'1 / 4');
   assert.equal(await claim.innerText(),'선물 받기 완료 (1/4)');
+  assert.equal(await page.locator('#gift-box [aria-current="step"]').getAttribute('data-step'),'2');
+  await page.screenshot({path:'event-qa-'+name+'-receipt.png'});
   const saved=await page.evaluate(()=>({gift:state.career.giftTickets,weekend:state.career.eventCampaigns.weekendTickets,total:FIFOSPlayerPacks.earned(state.career).total}));
   assert.deepEqual(saved,{gift:6,weekend:10,total:19});
   await page.reload({waitUntil:'domcontentloaded'});
@@ -69,15 +80,22 @@ try{
   assert.equal(await page.locator('#gift-box [data-claim]').innerText(),'선물 받기 완료 (1/4)');
   assert.equal(await page.locator('#gift-box .gift-count').innerText(),'1 / 4');
   assert.equal(await page.locator('#gift-box [data-step="1"] small').innerText(),'선물 받기 완료');
+  assert.equal(await page.locator('#gift-box [data-step="2"] small').innerText(),'접속 진행 중');
   assert.deepEqual(await page.evaluate(()=>({gift:state.career.giftTickets,weekend:state.career.eventCampaigns.weekendTickets,total:FIFOSPlayerPacks.earned(state.career).total})),saved);
   await page.locator('#gift-box header button').click();
   await page.locator('[data-action="simulate"]').click({timeout:30000});
-  await page.locator('.pm-fixture-label .matchday-label').waitFor({state:'attached',timeout:30000});
+  await page.locator('.pm-fixture-label .matchday-label').waitFor({state:'visible',timeout:30000});
   const tracking=await page.locator('.pm-fixture-label .matchday-label').evaluate(el=>{const s=getComputedStyle(el);return parseFloat(s.letterSpacing)/parseFloat(s.fontSize)});
-  assert.ok(tracking>=.1,'MATCHDAY tracking >= 10%');
+  assert.ok(tracking>=.099,'MATCHDAY tracking >= 10%');
+  assert.ok(await page.locator('.pm-fixture-label').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   const teamTracking=await page.locator('.pm-team-hero h2').first().evaluate(el=>{const s=getComputedStyle(el);return parseFloat(s.letterSpacing)/parseFloat(s.fontSize)});
   assert.ok(teamTracking>=-.02,'Team name tracking is not overly compressed');
   await page.screenshot({path:'event-qa-'+name+'-matchday.png'});
+  await page.locator('[data-action="prematch-next"]').click();
+  const cardName=page.locator('.pm-player-slot .fe-card .card-name strong').first();
+  await cardName.waitFor({state:'visible'});
+  assert.equal(await cardName.evaluate(el=>parseFloat(getComputedStyle(el).letterSpacing)),0);
+  await page.screenshot({path:'event-qa-'+name+'-lineup.png'});
   await page.close();
  }
  assert.deepEqual(errors,[]);

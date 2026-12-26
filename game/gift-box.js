@@ -44,8 +44,8 @@ function giftButton(c){
   box.querySelector(".gift-campaigns").innerHTML='<article class="gift-event gift-welcome"><div class="gift-event-head"><b>신규 감독 웰컴 리워드</b><span class="gift-event-status" data-done="'+welcomePaid+'">'+welcome+'</span></div><div class="gift-event-value"><strong>50<span>장</span></strong><small>경기 티켓</small></div><small>선수팩 14개 · 시작 EP 1,000</small><div class="gift-single-progress"><span>첫 커리어 보상</span><b>'+(welcomePaid?'1 / 1':'0 / 1')+'</b></div></article><article class="gift-event gift-weekend"><div class="gift-event-head"><b>주말 접속 보상</b><span class="gift-event-status" data-done="'+(status.weekend&&status.weekendPaid)+'">'+weekendLabel+'</span></div><div class="gift-event-value"><strong>10<span>장</span></strong><small>토·일 각각 자동 지급</small></div><div class="gift-weekend-progress"><span>'+(status.weekend?(status.weekendPaid?'오늘 1 / 1회':'오늘 0 / 1회'):'토·일 접속 시 시작')+'</span>'+(status.weekend?'<progress aria-label="오늘 주말 보상" max="1" value="'+Number(status.weekendPaid)+'"></progress>':'')+'</div><small>커리어별 하루 1회 · 주말 최대 20장</small></article><article class="gift-event gift-burning"><div class="gift-event-head"><b>플레이 버닝!</b><span class="gift-event-status" data-done="'+(status.games>=20)+'">'+status.games+' / 20경기</span></div><progress aria-label="이번 주 경기 수" max="20" value="'+status.games+'"></progress><div class="gift-milestones">'+milestone(10,10)+milestone(20,20)+'</div><small>리그 · 컵 · 퀵매치 완료 경기 · 월요일 초기화</small></article>';
   const older=a.older;
   box.querySelector(".gift-steps").innerHTML=[1,2,3,4].map(index=>{
-   const item=a.pending.find(x=>x.index===index),done=index<=a.received;
-   return '<div class="'+(item?"ready":done?"done":"")+'" data-step="'+index+'"><b>'+index*30+'분</b><strong>'+(item?item.value+"장":done?"✓ 완료":"2~10장")+'</strong><small>'+(item?"받기 가능":done?"선물 받기 완료":index<=n?"확인 중":"대기 중")+'</small></div>';
+   const item=a.pending.find(x=>x.index===index),done=index<=a.received,next=!item&&!done&&index===n+1;
+   return '<div class="'+(item?"ready":done?"done":next?"next":"")+'" data-step="'+index+'"'+(next?' aria-current="step"':'')+'><b>'+index*30+'분</b><strong>'+(item?item.value+"장":done?"✓ 완료":"2~10장")+'</strong><small>'+(item?"받기 가능":done?"선물 받기 완료":next?"접속 진행 중":index<=n?"확인 중":"대기 중")+'</small></div>';
   }).join("");
   const btn=box.querySelector("[data-claim]");
   if(r.items.length&&box.classList.contains("prize-collected")){
@@ -55,7 +55,7 @@ function giftButton(c){
   btn.disabled=!r.items.length;
   btn.textContent=r.items.length?"티켓 "+a.total+"장 모두 받기":a.received?"선물 받기 완료 ("+a.received+"/4)":"다음 선물 대기 중";
   btn.dataset.state=r.items.length?"ready":a.received?"complete":"waiting";
-  box.querySelector(".gift-footer-summary").textContent="오늘 "+a.received+"/4 수령 완료 · "+r.items.length+"개 수령 가능";
+  box.querySelector(".gift-footer-summary").textContent="오늘 "+a.received+"/4 수령"+(a.received===4?" 완료":"")+" · "+(r.items.length?r.items.length+"개 받기 가능":"받을 선물 없음");
   box.querySelector(".gift-old").textContent=older.length?"이전 미수령 선물 "+older.length+"개 포함":"";
  }
  function open(){
