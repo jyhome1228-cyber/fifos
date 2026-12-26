@@ -6,6 +6,29 @@ const primary=['/','/notices/','/events/','/updates/','/guide/','/database/#club
 const articles=['ashbourne-fc','callum-westerdale','formation-433','building-the-world','first-season','reading-the-match','five-card-trade','world-of-rivalries'].map(s=>'/magazine/'+s+'/');
 const errors=[];
 const widths=[1440,1024,768,390,320];
+async function assertMenuGeometry(page,width){
+ const toggle=page.locator('.fe-site-menu'),menu=page.locator('.fe-mega');
+ if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+ await menu.waitFor({state:'visible'});
+ const m=await page.evaluate(()=>{
+  const rect=e=>e.getBoundingClientRect(),get=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+  const item=e=>({x:rect(e).x,width:rect(e).width,contentX:rect(e).x+parseFloat(getComputedStyle(e).borderLeftWidth)+parseFloat(getComputedStyle(e).paddingLeft),overflow:e.scrollWidth-e.clientWidth});
+  return {menu:item(get('.fe-mega')),nav:item(get('.fe-site-nav')),top:all('.fe-nav-top>a').map(item),cols:all('.fe-nav-column').map(item),links:all('.fe-nav-column a').map(e=>({...item(e),height:rect(e).height})),headings:all('.fe-nav-column h2').map(e=>rect(e).width),viewport:innerWidth};
+ });
+ assert.ok(m.menu.x>=0&&m.menu.x+m.menu.width<=m.viewport+1&&m.menu.overflow<=1&&m.cols.length===5,JSON.stringify({width,...m}));
+ assert.ok(m.links.every(e=>e.overflow<=1&&e.height>=(width<=910?43.5:37.5)),JSON.stringify({width,...m}));
+ if(width>=911){
+  assert.ok(m.menu.width<=880.5&&Math.abs(m.menu.width-m.nav.width)<1&&Math.abs(m.menu.x-m.nav.x)<1,JSON.stringify({width,...m}));
+  assert.ok(m.top.every((e,i)=>Math.abs(e.x-m.cols[i].x)<1&&Math.abs(e.width-m.cols[i].width)<1&&Math.abs(e.contentX-m.cols[i].contentX)<=1.1&&e.overflow<=1),JSON.stringify({width,...m}));
+  assert.ok(m.headings.every(w=>w===1));
+ }else{
+  assert.ok(m.menu.width<=560.5&&m.top.every(e=>e.width===0)&&m.headings.every(w=>w>10));
+  assert.ok(m.cols[4].width>m.cols[0].width*1.9,'support takes full final row');
+ }
+ await page.keyboard.press('Escape');
+ assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+}
+
 try{
  for(const width of widths){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',isMobile:width<=390,hasTouch:width<=390});
@@ -48,6 +71,7 @@ try{
     assert.ok(await page.locator('.fe-mega').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await page.keyboard.press('Escape');assert.equal(await page.locator('.fe-site-menu').getAttribute('aria-expanded'),'false');
    }
+   if(path==='/'||path==='/notices/'||path==='/magazine/')await assertMenuGeometry(page,width);
    if((width===1440||width===390)&&['/','/events/','/updates/','/guide/','/database/#clubs/ENG3','/magazine/','/magazine/callum-westerdale/'].includes(path)){
     await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:'portal-design-qa-'+width+'-'+(path==='/'?'home':path.split('/').filter(Boolean).join('-').replace(/[^a-zA-Z0-9-]/g,'-'))+'.png'});
    }
@@ -59,5 +83,27 @@ try{
   console.log('Shared design:',width,paths.length,'pages, self-hosted font, geometry, focus, tap targets and reduced motion passed.');
   await context.close();
  }
+
+ // Verify the precise breakpoint and the user's ultrawide layout, including hover continuity.
+ for(const width of [911,910,1280,2048,2560]){
+  const context=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+  const page=await context.newPage();
+  await page.goto(base+'/notices/',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>document.fonts.ready);
+  await assertMenuGeometry(page,width);
+  if(width>=911){
+   await page.locator('.fe-nav-top>a').first().hover();
+   await page.locator('.fe-mega').waitFor({state:'visible'});
+   await page.locator('.fe-nav-column a').first().hover();
+   assert.equal(await page.locator('.fe-site-menu').getAttribute('aria-expanded'),'true');
+   await page.mouse.move(5,700);
+   await page.locator('.fe-mega').waitFor({state:'hidden'});
+  }
+  await page.locator('.fe-site-menu').click();
+  await page.locator('.fe-mega').waitFor({state:'visible'});
+  await page.screenshot({path:'portal-design-qa-menu-'+width+'.png'});
+  await context.close();
+ }
+ console.log('Navigation geometry: aligned desktop columns, capped 880px dropdown, compact mobile columns and hover/keyboard dismissal passed.');
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}

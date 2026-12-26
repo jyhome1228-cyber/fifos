@@ -209,3 +209,66 @@ body.portal-design{
  html{scroll-behavior:auto!important}
  .portal-design *,.portal-design *::before,.portal-design *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Header refinement: one shared five-column geometry for the top bar and its dropdown.
+   The navigation is its own containing block, not the full viewport. */
+@media(min-width:911px){
+ .portal-design .fe-site-header{gap:clamp(12px,1.3vw,20px)}
+ .portal-design .fe-site-nav{
+  --nav-cell-pad:clamp(10px,1.15vw,18px);
+  position:relative!important;flex:1 1 880px;max-width:880px;margin-inline:auto!important;
+  justify-content:stretch;align-self:stretch;
+ }
+ .portal-design .fe-nav-top,
+ .portal-design .fe-mega-grid{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:0;
+  max-width:none;padding-inline:0;
+ }
+ .portal-design .fe-nav-top>a{
+  justify-content:flex-start;padding-inline:var(--nav-cell-pad)!important;
+  font-size:15px;min-width:0;line-height:1.3;
+ }
+ .portal-design .fe-nav-top>a.is-current:after{inset-inline:var(--nav-cell-pad)}
+ .portal-design .fe-nav-top>a:hover,
+ .portal-design .fe-nav-top>a:focus-visible{background:#ffffff0b}
+ .portal-design .fe-mega{
+  inset-inline:0;top:100%;width:100%;max-height:calc(100dvh - var(--site-bar));
+  border-top:1px solid #dce3eb;box-shadow:0 12px 30px #10243b29;
+ }
+ .portal-design .fe-mega-grid{padding-block:12px 16px}
+ .portal-design .fe-nav-column{position:relative;padding-inline:var(--nav-cell-pad)}
+ /* The top row already provides the visible group headings. Keep h2 for assistive technology. */
+ .portal-design .fe-nav-column h2{
+  position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;
+ }
+ .portal-design .fe-nav-column a{
+  min-height:38px;padding-block:7px;overflow-wrap:anywhere;
+  font-size:14px;line-height:1.4;text-decoration:none;
+ }
+ .portal-design .fe-nav-column a:hover{color:var(--portal-text);text-decoration:underline;text-underline-offset:3px}
+ .portal-design .fe-mega a:focus-visible{outline:2px solid var(--portal-focus);outline-offset:1px}
+}
+@media(min-width:911px) and (max-width:1100px){
+ .portal-design .fe-site-header{padding-inline:24px}
+ .portal-design .fe-site-nav{--nav-cell-pad:10px}
+ .portal-design .fe-nav-top>a,.portal-design .fe-nav-column a{font-size:13px}
+ .portal-design .fe-site-start{padding-inline:13px}
+}
+@media(max-width:910px){
+ .portal-design .fe-mega{
+  left:auto;right:var(--site-pad);width:min(560px,calc(100% - 2 * var(--site-pad)));
+  max-height:calc(100dvh - var(--site-bar) - 12px);
+  border:1px solid var(--site-line);border-top:0;
+ }
+ .portal-design .fe-mega-grid{padding:14px;gap:14px 12px}
+ .portal-design .fe-nav-column{padding-inline:8px}
+ .portal-design .fe-nav-column h2{margin-bottom:3px}
+ /* The fifth (support) group uses the full final row rather than leaving half empty. */
+ .portal-design .fe-nav-column:last-child{
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;
+ }
+ .portal-design .fe-nav-column:last-child h2{grid-column:1/-1}
+ .portal-design .fe-nav-column a{overflow-wrap:anywhere}
+ .portal-design .fe-mega a:focus-visible{outline:2px solid var(--portal-focus);outline-offset:1px}
+}
