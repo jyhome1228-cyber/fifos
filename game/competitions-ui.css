@@ -1,0 +1,94 @@
+/* Fixtures, standings and season records */
+#game-app :is(.menu-schedule,.menu-standings,.menu-records,.menu-cups){
+ --score-ink:#102c49;--score-line:#dae4ec;font-variant-numeric:tabular-nums
+}
+#game-app :is(.diary-next,.league-focus,.record-leader){
+ display:flex;width:100%;align-items:center;gap:16px;padding:14px 18px;margin:0 0 12px;
+ background:linear-gradient(110deg,#0b223d,#1f4868);color:#fff;border:0;border-left:3px solid #81d4fa;text-align:left
+}
+#game-app :is(.diary-next,.league-focus){justify-content:space-between}
+#game-app .diary-next small,#game-app .record-leader small{display:block;color:#c4e2f5;font-size:12px;line-height:1.45}
+#game-app .diary-next .cb-link{color:white;margin-top:5px;padding:0}
+#game-app :is(.diary-next,.league-focus) .comp-club{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700}
+#game-app :is(.diary-next,.league-focus) .tiny-crest{width:34px;height:34px;object-fit:contain;background:#fff;padding:3px;flex:none}
+#game-app .diary-next [data-tab]{padding:0 18px;height:42px;white-space:nowrap;background:#dff4ff;border:0;color:#103554;font-size:13px;font-weight:750;cursor:pointer}
+#game-app .diary-next [data-tab]:hover{background:white}
+#game-app .menu-schedule .diary>.five-banner{padding:12px 16px;margin-bottom:6px}
+#game-app .menu-schedule .diary>.five-banner .competition-label{display:none}
+#game-app .menu-schedule .diary h2{font-size:17px;margin:0}
+#game-app .menu-schedule .diary .five-tools button{font-size:12px;min-height:38px}
+#game-app .menu-schedule .diary>.five-tools [data-month][aria-pressed=true]{background:var(--score-ink);color:white;box-shadow:inset 0 -3px #8bd9ff}
+#game-app .league-focus>div{display:flex;align-items:center;gap:18px;font-size:13px}
+#game-app .league-focus strong,#game-app .record-leader strong{font-size:22px;color:#a9e7ff}
+#game-app .league-focus b{font-size:16px;margin-left:4px}
+#game-app .menu-standings .competition-label,#game-app .menu-records .season-header h1{font-size:17px;margin:0 0 10px}
+#game-app :is(.menu-standings,.menu-records) .comp-note{font-size:12px;line-height:1.55;word-break:keep-all}
+#game-app :is(.menu-standings,.menu-records) :is(.standing-table,.season-table) :is(th,td){padding-block:8px;font-size:13px}
+#game-app .season-ranking .season-table td:last-child strong{font-size:15px;color:#155683}
+#game-app .stats-columns{display:none}
+#game-app .record-leader{cursor:pointer;gap:12px;padding:9px 14px}
+#game-app .record-leader:hover{background:#18456a}
+#game-app .record-leader .squad-portrait{width:64px;height:64px;flex:none;background:linear-gradient(125deg,#e9f1f9,#91afc6)}
+#game-app .record-leader b{display:block;font-size:16px;margin:3px 0}
+#game-app .record-leader strong{margin-left:auto}
+#game-app .menu-records :is(.season-tabs,.season-filter) button{font-size:13px;min-height:38px;padding:7px}
+#game-app .menu-records :is(.season-tabs,.season-filter) button.active{background:var(--score-ink);color:white;border-color:var(--score-ink);box-shadow:inset 0 -3px #94dafa}
+#game-app .menu-cups .cup-selector{margin-bottom:10px}
+#game-app .menu-cups .cup-selector button{padding:10px 14px;min-height:76px}
+#game-app .menu-cups .cup-selector-mark{height:31px}
+#game-app .menu-cups .crown>.five-banner{margin-bottom:0;padding:14px 16px;font-size:12px}
+#game-app .menu-cups .crown>.five-banner :is(h2,strong){font-size:16px}
+#game-app .cup-duel{background:white;text-align:center;padding:13px;margin-bottom:10px;border:1px solid var(--score-line)}
+#game-app .cup-duel>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+#game-app .cup-duel .cb-link{justify-self:start;color:var(--score-ink);font-size:14px}
+#game-app .cup-duel .cb-link:first-child{justify-self:end}
+#game-app .cup-duel .comp-club{display:flex;align-items:center;gap:8px;white-space:normal}
+#game-app .cup-duel .tiny-crest{width:34px;height:34px;object-fit:contain}
+#game-app .cup-duel strong{font-size:18px;background:var(--score-ink);color:white;padding:6px 12px}
+#game-app .cup-duel small{display:block;margin-top:6px;font-size:12px;font-weight:650;color:#355879}
+#game-app .menu-cups .rise-board{gap:10px}
+#game-app .menu-cups .rise-board article{padding:10px}
+#game-app .menu-cups .rise-board article:has(.knock-own){border-color:#337aa6;background:#e5f4ff}
+#game-app .cup-report summary{padding:14px;background:white;cursor:pointer;font-weight:700}
+@media(max-width:800px){
+ #game-app .menu-standings>.dash-card,#game-app .menu-records :is(.season-header,.season-ranking){padding:10px}
+ #game-app .league-focus{display:grid;gap:10px;padding:12px}
+ #game-app .league-focus>div{justify-content:space-between;gap:6px}
+ #game-app .league-focus strong{white-space:nowrap;font-size:18px}
+ #game-app .diary-next{padding:12px;gap:6px}
+ #game-app .diary-next [data-tab]{padding:0 12px}
+ #game-app :is(.diary-next,.league-focus) .comp-club{font-size:14px;white-space:normal}
+ #game-app .menu-schedule .diary>.five-banner{padding:10px;gap:6px}
+ #game-app .menu-schedule .diary>.five-tools{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+ #game-app .menu-schedule .diary>.five-tools button{grid-column:auto;min-width:0;padding:0}
+ #game-app .career-shell .menu-schedule .diary>.five-tools button[data-cup-stage]{grid-column:1/-1}
+ #game-app .stats-columns{display:block;width:100%;padding:9px;background:#edf4fa;color:#194d73;font-size:12px;font-weight:700;border:1px solid #d5e4ef;cursor:pointer}
+ #game-app .stats-columns[aria-expanded=false]+.table-scroll table{width:100%;min-width:0;table-layout:fixed}
+ #game-app .stats-columns[aria-expanded=false]+.table-scroll :is(th,td){width:auto;padding:8px 2px;white-space:normal;font-size:12px;text-align:center;position:static}
+ #game-app .stats-columns[aria-expanded=false]+.table-scroll :is(th,td):nth-child(2){text-align:left;width:42%;overflow-wrap:anywhere}
+ #game-app .stats-columns[aria-expanded=false]+.table-scroll :is(th,td):first-child:not([colspan]){width:33px}
+ #game-app .stats-columns[aria-expanded=false]+.table-scroll .standing-table :is(th,td):is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(8),:nth-child(9),:nth-child(11)){display:none}
+ #game-app .stats-columns[aria-expanded=false]+.table-scroll .season-table :is(th,td):nth-child(n+3):not(:last-child,:nth-child(5)){display:none}
+ #game-app .stats-columns[aria-expanded=false]+.table-scroll .comp-club{width:auto;display:flex;white-space:normal;gap:4px}
+ #game-app .stats-columns[aria-expanded=false]+.table-scroll .cb-link{font-size:12px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+ #game-app .menu-records .season-header .competition-head,#game-app .menu-records .season-ranking .competition-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ #game-app .menu-records .season-header .competition-status{font-size:11px;padding:4px}
+ #game-app .menu-records .season-header h1{font-size:15px;margin-bottom:3px}
+ #game-app .menu-records :is(.season-tabs,.season-filter) button{font-size:12px;padding:4px}
+ #game-app .menu-records .season-ranking h2{font-size:15px}
+ #game-app .record-leader{padding:8px;gap:8px}
+ #game-app .record-leader .squad-portrait{width:50px;height:50px}
+ #game-app .record-leader b{font-size:14px}
+ #game-app .menu-cups .cup-selector button{min-height:54px;padding:8px}
+ #game-app .menu-cups .cup-selector-mark{height:24px}
+ #game-app .menu-cups .cup-selector small{display:none}
+ #game-app .menu-cups .cup-selector strong{font-size:12px}
+ #game-app .cup-duel>div{gap:5px}
+ #game-app .cup-duel .comp-club{flex-direction:column;font-size:12px;gap:4px;word-break:keep-all;text-align:center}
+ #game-app .cup-duel>div .cb-link{justify-self:center}
+ #game-app .cup-duel strong{padding:6px 9px;font-size:15px}
+}
+@media(min-width:801px){
+ #game-app .menu-cups .cup-selector{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+#game-app .career-shell .menu-records .dash-card :is(.season-tabs,.season-filter) button.active{background:#102c49;color:white;border-color:#102c49}
