@@ -1585,7 +1585,7 @@
    else if(gap<backup){second=p;backup=gap;}
   }
   // Low pressure holds shape outside the defensive third until the ball comes close.
-  const hold=owner&&first?.detail.pressing==="low"&&depth(b,first.dir)>35&&distance(first,b)>10;
+  const hold=owner&&first?.detail.pressing==="low"&&depth(b,first.dir)>35&&distance(first,b)>6;
   const beaten=first&&w.missed?.id===first.id&&w.time-w.missed.time<.44;
   const press=hold?null:beaten?second:first,cover=beaten?null:second;
   const doubleCover=owner&&cover&&dangerousCarrier(owner)&&depth(b,cover.dir)<38&&backup<17;
