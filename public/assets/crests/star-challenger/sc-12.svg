@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Stockholm Skärgård FC emblem">
+ <path d="M200 15 371 96 345 272 200 385 55 272 29 96Z" fill="#132847" stroke="#132847" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M200 35 351 107 328 262 200 362 72 262 49 107Z" fill="none" stroke="#E8BB32" stroke-width="5" stroke-linejoin="round"/>
+ <text x="200" y="115" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" fill="#F5F5F7" letter-spacing="2">STOCKHOLM</text>
+ <circle cx="200" cy="180" r="47" fill="#E8BB32"/>
+ <path d="M78 231Q104 188 142 205L162 231Z M168 231Q193 176 231 204L250 231Z M253 231Q282 194 309 212L322 231Z" fill="#F5F5F7"/>
+ <path d="M83 243H317 M98 260H302 M125 277H275" stroke="#E8BB32" stroke-width="7" stroke-linecap="round"/>
+ <text x="200" y="306" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="700" fill="#F5F5F7" letter-spacing="0.7">SKÄRGÅRD FC</text>
+ <text x="200" y="326" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#E8BB32" letter-spacing="2">1925</text>
+ </svg>
