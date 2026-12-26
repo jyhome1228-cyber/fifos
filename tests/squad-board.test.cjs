@@ -50,6 +50,26 @@ const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dat
 assert.match(node.innerHTML,/data-board-group="start"/);assert.match(node.innerHTML,/data-board-group="bench"/);assert.match(node.innerHTML,/data-board-group="reserve"/);
 const before=ctx.__board.plan(),reserve=club.players.find(p=>!before.ids.includes(p.id)&&!before.bench.includes(p.id)&&p.position!=="GK"),opts=ctx.FIFOSLineup.groupOptions(club,before,reserve.id,"start");
 assert.ok(opts.length);
+// Touch drop on the tab must preview only. The source moves after an explicit choice.
+click({squadSelect:reserve.id});
+assert.ok(node.innerHTML.includes('data-squad-profile="'+reserve.id+'"'));
+assert.ok(node.innerHTML.includes('data-upgrade-go="'+reserve.id+'"'));
+ctx.__board.drop(reserve.id,null,"start");
+assert.ok(modal?.open);
+assert.match(modalHTML,/slot-comparison/);
+assert.equal(role(ctx.__board.plan(),reserve.id),"reserve");
+click({squadPlacementClose:"1"});
+ctx.__board.drop(reserve.id,null,"bench");
+assert.ok(modal?.open);
+assert.match(modalHTML,/data-target="bench:/);
+assert.equal(role(ctx.__board.plan(),reserve.id),"reserve");
+click({squadPlacementClose:"1"});
+click({squadReady:"1"});
+assert.match(node.innerHTML,/data-squad-reset=/);
+assert.doesNotMatch(node.innerHTML,/data-squad-select=/);
+click({squadReset:"1"});
+assert.ok(node.innerHTML.includes('data-squad-profile="'+reserve.id+'"'));
+assert.equal((node.innerHTML.match(/data-squad-select=/g)||[]).length,club.players.length);
 ctx.__board.drop(reserve.id,opts[0].player.id,"start");
 assert.equal(role(ctx.__board.career().lineup,reserve.id),"start");
 click({squadUndo:"1"});

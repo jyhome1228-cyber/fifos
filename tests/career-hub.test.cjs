@@ -91,7 +91,15 @@ click({tab:"club"});assert.match(node.innerHTML,/구단 역사/);assert.match(no
 click({tab:"packs"});assert.match(node.innerHTML,/data-pack-open/);assert.doesNotMatch(node.innerHTML,/class="pack-collection-grid"/);
 click({packOpen:"standard"});click({packSkip:"1"});click({packClose:"1"});const got=ctx.__hub.career().specialPacks.owned[0];assert.ok(got);
 click({tab:"cards"});assert.match(node.innerHTML,/class="pack-collection-grid"/);assert.doesNotMatch(node.innerHTML,/data-pack-open=/);
-click({tab:"upgrade"});assert.match(node.innerHTML,/강화 단계 및 성공 확률/);assert.match(node.innerHTML,/100%/);assert.match(node.innerHTML,/10%/);click({upgradePlayer:id});click({upgradeAttempt:id});confirmTx();assert.match(node.innerHTML,/강화 진행 중/);assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).balance,900);click({upgradeAttempt:id});assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).history.length,1);click({upgradeSkip:"1"});assert.match(node.innerHTML,/강화 성공/);click({upgradeClose:"1"});assert.ok(node.innerHTML.includes("강화 +1"));
+click({tab:"upgrade"});
+assert.match(node.innerHTML,/data-upgrade-cycle="-1"/);
+assert.match(node.innerHTML,/data-upgrade-cycle="1"/);
+assert.match(node.innerHTML,/시도 후 잔액/);
+assert.match(node.innerHTML,/성공 시 능력치/);
+click({upgradePlayer:id});
+click({upgradeFilter:"squad"});
+assert.ok(node.innerHTML.includes('data-upgrade-attempt="'+id+'"'));
+assert.match(node.innerHTML,/강화 단계 및 성공 확률/);assert.match(node.innerHTML,/100%/);assert.match(node.innerHTML,/10%/);click({upgradePlayer:id});click({upgradeAttempt:id});confirmTx();assert.match(node.innerHTML,/강화 진행 중/);assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).balance,900);click({upgradeAttempt:id});assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).history.length,1);click({upgradeSkip:"1"});assert.match(node.innerHTML,/강화 성공/);click({upgradeClose:"1"});assert.ok(node.innerHTML.includes("강화 +1"));
 click({tab:"squad"});click({player:id});assert.ok(dialog.innerHTML.includes("강화 +1"));click({upgradeGo:id});assert.match(node.innerHTML,/강화 비용/);click({upgradeFilter:"cards"});assert.match(node.innerHTML,/획득 카드/);click({upgradePlayer:got});click({upgradeAttempt:got});confirmTx();click({upgradeSkip:"1"});click({upgradeClose:"1"});click({tab:"cards"});assert.ok(node.innerHTML.includes("강화 +1"));
 click({tab:"training"});assert.match(node.innerHTML,/성장/);assert.match(node.innerHTML,/선수 컨디션/);assert.match(node.innerHTML,/선수단 평균 체력/);click({player:id});assert.match(dialog.innerHTML,/선수 상세정보/);
 click({tab:"cards"});click({packPlayer:got});click({packRegister:got});click({packRegisterConfirm:got});assert.equal(ctx.__hub.career().recruits.length,1);click({packClose:"1"});

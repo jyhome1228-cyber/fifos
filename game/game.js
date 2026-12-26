@@ -1012,8 +1012,10 @@ function openSquadPlacement(id,group,explicit=false){
   const position=target==="start"?d.position:vacated;
   const incoming=target==="start"?p:q,leaving=target==="start"?q:p;
   const delta=position?slotRating(incoming,position)-slotRating(leaving,position):0;
-  const comparison=position?'<small class="slot-comparison">'+(preferred===d.value?"선택 위치 · ":"")+esc(position)+' 적용 OVR <span>'+slotRating(leaving,position)+' → '+slotRating(incoming,position)+(delta?' ('+(delta>0?'+':'')+delta+')':'')+'</span> · '+esc(lineup.fitLabel(lineup.fit(incoming,position)))+'</small>':"";
-  return '<button type="button" class="squad-swap-target" '+(preferred===d.value?'data-preferred="true" ':'')+'data-squad-move="'+esc(id)+'" data-target="'+esc(d.value)+'"><span class="squad-swap-portrait">'+squadPortrait(q)+'</span><span class="squad-swap-name"><strong>'+esc(q.nameKo||q.name)+'</strong><small>'+esc(q.position)+' · '+SQUAD_ROLES[targetRole]+' · 체력 '+Math.round(fitness.value(s.fitness,q.id))+'</small>'+comparison+'</span><span class="squad-swap-rating"><small>OVR</small><b>'+q.overall+'</b></span><span class="squad-swap-cta">'+(d.kind==="replace"?"투입":"교체")+'</span></button>';
+  const comparison=position?'<small class="slot-comparison"><span>'+esc(position)+' OVR '+slotRating(leaving,position)+' → '+slotRating(incoming,position)+'</span>'+
+   (delta?'<b class="'+(delta>0?'gain':'loss')+'">'+(delta>0?'+':'')+delta+'</b>':'')+
+   '<em>'+esc(lineup.fitLabel(lineup.fit(incoming,position)))+'</em></small>':"";
+  return '<button type="button" class="squad-swap-target'+(position?' with-fit':'')+'" '+(preferred===d.value?'data-preferred="true" ':'')+'data-squad-move="'+esc(id)+'" data-target="'+esc(d.value)+'"><span class="squad-swap-portrait">'+squadPortrait(q)+'</span><span class="squad-swap-name"><strong>'+esc(q.nameKo||q.name)+'</strong><small>'+esc(q.position)+' · '+SQUAD_ROLES[targetRole]+' · 체력 '+Math.round(fitness.value(s.fitness,q.id))+'</small>'+comparison+'</span><span class="squad-swap-rating"><small>OVR</small><b>'+q.overall+'</b></span><span class="squad-swap-cta">'+(preferred===d.value?"선택 위치":d.kind==="replace"?"투입":"교체")+'</span></button>';
  }).join("");
  el.insertAdjacentHTML("beforeend",'<dialog id="squad-placement-dialog" class="squad-placement-dialog" aria-labelledby="squad-placement-title"><header><div><small>'+esc(SQUAD_ROLES[current])+' → '+SQUAD_ROLES[target]+'</small><h2 id="squad-placement-title">'+esc(name)+'</h2><small class="swap-source">'+esc(p.position)+' · OVR '+p.overall+' · 체력 '+Math.round(fitness.value(s.fitness,p.id))+'</small></div><button type="button" class="squad-swap-close" data-squad-placement-close="1" aria-label="닫기">×</button></header><div class="squad-swap-groups" role="group" aria-label="이동할 명단">'+groupLabel+'</div><p class="squad-swap-guide">'+description+'<span class="swap-save-hint">'+(state.lineupDirty?"변경 후 명단 저장이 필요합니다.":"선택하면 바로 저장됩니다.")+'</span>'+'</p><div class="squad-swap-options">'+choices+'</div><footer><button type="button" class="button secondary" data-squad-placement-close="1">취소</button></footer></dialog>');
  const dialog=el.querySelector?.("#squad-placement-dialog");dialog?.showModal?.();dialog?.querySelector?.("[data-squad-move]")?.focus?.({preventScroll:true});
@@ -1932,29 +1934,53 @@ function upgradePanel(s,t){
  const stages=api.STEPS.map(x=>'<div class="upgrade-stage '+(x.level<=level?"complete":x.level===level+1?"next":"")+'">'+badge(x.level)+'<strong>'+x.probability+'%</strong><small>'+num(x.cost)+' EP</small></div>').join("");
  const filters=[["all","전체"],["squad","선수단"],["cards","획득 카드"]].map(([k,label])=>'<button type="button" data-upgrade-filter="'+k+'" class="'+(upgradeUI.filter===k?"active":"")+'" aria-pressed="'+(upgradeUI.filter===k)+'">'+label+'</button>').join("");
  const roster=filtered.map(q=>'<button type="button" class="upgrade-roster-item '+(q.id===p?.id?"active":"")+'" aria-pressed="'+(q.id===p?.id)+'" data-upgrade-player="'+esc(q.id)+'">'+framedPlayer(q,t,true)+'<span><strong>'+esc(q.nameKo||q.name)+'</strong><small>'+esc(q.position)+' · '+(registered.has(q.id)?"선수단":"미등록 카드")+'</small></span><b>'+q.overall+'</b><span class="upgrade-level-text">+'+(q.enhancementLevel||0)+'</span></button>').join("");
- const stats=p&&target?Object.entries(p.stats||{}).filter(([k,v])=>Number.isFinite(v)&&PLAYER_STATS[k]).map(([k,v])=>'<div><span>'+PLAYER_STATS[k]+'</span><b>'+v+'</b><span class="upgrade-stat-next">'+(target.stats[k]>v?'→ '+target.stats[k]:v>=api.CAP?"최대":"—")+'</span></div>').join(""):"";
- const chance=p&&step?'<div class="upgrade-chance"><div><span>성공 확률</span><strong>'+step.probability+'<small>%</small></strong></div><div class="upgrade-chance-track"><i style="width:'+step.probability+'%"></i></div><p>'+(step.probability===100?"첫 단계는 반드시 성공합니다.":"실패 시 단계 유지 · 비용 차감")+'</p></div><div class="upgrade-cost"><span>강화 비용</span><strong>'+num(step.cost)+' EP</strong></div><div class="ep-after"><span>'+(log.balance>=step.cost?"시도 후 잔액":"부족한 EP")+'</span><b>'+num(Math.abs(log.balance-step.cost))+' EP</b></div><button class="button primary upgrade-attempt"  type="button" data-upgrade-attempt="'+esc(p.id)+'" '+(log.balance<step.cost||upgradeUI.result?"disabled":"")+'>'+(log.balance<step.cost?"EP 부족":"+"+step.level+" 강화 시도")+'</button>':'<div class="upgrade-max"><strong>최대 강화 달성</strong><p>이 선수는 +10 단계까지 강화되었습니다.</p></div>';
+ const stats=p&&target?Object.entries(p.stats||{}).filter(([k,v])=>Number.isFinite(v)&&PLAYER_STATS[k]).map(([k,v])=>
+  '<div><span>'+PLAYER_STATS[k]+'</span><b>'+v+'</b><span class="us-gain">'+(target.stats[k]>v?'→ '+target.stats[k]:v>=api.CAP?"최대":"")+'</span><i aria-hidden="true" style="--value:'+Math.min(100,v/api.CAP*100)+'%"></i></div>').join(""):"";
+ const short=step&&step.cost>log.balance;
+ const chance=p&&step?'<div class="us-odds"><div><span>성공 확률</span><strong>'+step.probability+'%</strong></div><div class="us-meter" aria-hidden="true"><i style="width:'+step.probability+'%"></i></div></div>':"";
+ const action=p&&step?'<div class="us-payment">'+
+  '<div><span>강화 비용</span><strong>'+num(step.cost)+' EP</strong></div>'+
+  '<div class="'+(short?"us-short":"")+'"><span>'+(short?"부족한 EP":"시도 후 잔액")+'</span><strong>'+num(Math.abs(log.balance-step.cost))+' EP</strong></div>'+
+  '<p>'+(step.probability===100?"첫 강화는 반드시 성공합니다.":"실패해도 단계는 유지되고 비용은 차감됩니다.")+'</p>'+
+  '<button type="button" data-upgrade-attempt="'+esc(p.id)+'" '+(short||upgradeUI.result?"disabled":"")+'>'+(short?"EP 부족":"+"+step.level+" 강화 시도")+'</button></div>':
+  '<div class="us-payment"><strong>최대 강화 달성</strong><p>이 선수는 +10 단계까지 강화되었습니다.</p></div>';
  const rail=api.STEPS.map(x=>'<i class="'+(x.level<=level?"done":x.level===level+1?"next":"")+'"></i>').join("");
  const attempts=log.history.filter(r=>r.id===p?.id);
- const costs='<div class="upgrade-personal"><span>이 선수 · '+attempts.length+'회 시도 · 성공 '+attempts.filter(x=>x.success).length+'회</span><b>누적 '+num(attempts.reduce((n,x)=>n+x.cost,0))+' EP</b></div>';
- const content=p?'<section class="dash-card upgrade-preview"><div class="competition-head"><div><h2>'+esc(p.nameKo||p.name)+'</h2><p class="comp-note">'+esc(p.position)+' · '+(registered.has(p.id)?"선수단 등록":"획득 카드")+'</p></div><div class="ovr-shift" aria-live="polite"><small>OVR</small><b>'+p.overall+'</b>'+(step?'<span>→</span><strong>'+target.overall+'</strong>':'')+'</div><div class="rank-display"><span>강화 단계 <b>+'+level+'</b></span><div aria-hidden="true">'+rail+'</div></div></div><div class="upgrade-card-compare"><div><span>현재 · +'+level+'</span>'+upgradeCard(p,t)+'</div>'+(step?'<span class="upgrade-arrow" aria-hidden="true"><svg width="24" height="28" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="3"><path opacity=".45" d="M2 5l8 9-8 9"/><path d="M12 5l8 9-8 9"/></svg></span><div><span>성공 시 · +'+step.level+'</span>'+upgradeCard(target,t)+'</div>':'')+'</div><div class="frame-upgrade-info"><div class="upgrade-stat-grid">'+stats+'</div>'+costs+chance+'</div></section>':'<section class="dash-card"><h2>강화할 선수가 없습니다.</h2><p class="comp-note">선수팩을 개봉하거나 다른 선수 분류를 선택하세요.</p><button class="button secondary" data-tab="packs" type="button">선수팩 보기</button></section>';
+ const costs='<div class="us-personal"><span>시도 '+attempts.length+'회 · 성공 '+attempts.filter(x=>x.success).length+'회</span><span>누적 사용 <b>'+num(attempts.reduce((n,x)=>n+x.cost,0))+' EP</b></span></div>';
+ const content=p?'<section class="upgrade-preview us-preview" aria-label="선택 선수">'+
+  '<div class="us-card">'+upgradeCard(p,t)+'</div>'+
+  '<div class="us-summary"><p>'+esc(p.position)+' · '+(registered.has(p.id)?"선수단":"획득 카드")+'</p><h2>'+esc(p.nameKo||p.name)+'</h2>'+
+  '<div class="us-level"><span>강화 단계</span><b>+'+level+'</b>'+(step?'<span aria-hidden="true">→</span>'+badge(step.level):'')+'</div>'+
+  '<div class="us-rail" aria-hidden="true">'+rail+'</div>'+
+  '<div class="us-overall"><span>'+(step?"성공 시 OVR":"OVR")+'</span><b>'+p.overall+'</b>'+(step?'<span aria-hidden="true">→</span><strong>'+target.overall+'</strong>':'')+'</div>'+chance+'</div>'+
+  action+'<div class="us-breakdown"><h3>'+(step?"성공 시 능력치":"현재 능력치")+'</h3><div class="us-stats">'+stats+'</div>'+costs+'</div></section>':
+  '<section class="us-empty"><h2>강화할 선수가 없습니다.</h2><p>선수팩을 개봉하거나 다른 선수 분류를 선택하세요.</p><button class="button secondary" data-tab="packs" type="button">선수팩 보기</button></section>';
  const last=log.history.slice(-5).reverse().map(r=>{const q=all.find(p=>p.id===r.id);return '<tr><td>'+esc(q?.nameKo||q?.name||r.id)+'</td><td>+'+r.from+' → +'+(r.success?r.from+1:r.from)+'</td><td><span class="upgrade-history-'+(r.success?"success":"fail")+'">'+(r.success?"성공":"실패")+'</span></td><td>'+num(r.cost)+' EP</td></tr>'}).join("");
- return '<header class="menu-intro upgrade-intro"><div><h1 data-motion-text="title">선수 강화</h1><p data-motion-text="body">강화 성공 시 OVR과 세부 능력치가 1씩 오릅니다. 최대 수치는 109입니다.</p></div><div class="upgrade-balance"><span>보유 EP</span><strong>'+num(log.balance)+' <small>EP</small></strong><span>경기 완료 +300 · 승리 +150</span></div></header><details class="dash-card upgrade-stages-panel"><summary>강화 단계 및 성공 확률</summary><span class="comp-note">브론즈 +1~4 · 실버 +5~7 · 골드 +8~10</span><div class="upgrade-stages">'+stages+'</div></details>'+(upgradeUI.error?'<p class="error" role="alert">'+esc(upgradeUI.error)+'</p>':'')+'<div class="upgrade-layout" data-motion-panel="2"><section class="dash-card upgrade-roster"><div class="competition-head"><h2>강화 대상</h2><span>'+filtered.length+'명</span></div><div class="upgrade-filters" role="group" aria-label="선수 분류">'+filters+'</div>'+(packLoadError&&owned.some(id=>!registered.has(id))?'<p class="comp-note">'+esc(packLoadError)+'</p><button class="button secondary" type="button" data-upgrade-retry="1">다시 불러오기</button>':packRequest?'<p class="comp-note">획득 카드를 불러오는 중…</p>':'')+'<div class="upgrade-roster-list">'+roster+'</div></section>'+content+'</div><section class="dash-card"><h2>최근 강화 기록</h2>'+(last?'<div class="table-scroll"><table><thead><tr><th>선수</th><th>강화 전후</th><th>결과</th><th>비용</th></tr></thead><tbody>'+last+'</tbody></table></div>':'<p class="comp-note">아직 강화 기록이 없습니다.</p>')+'<p class="comp-note">강화에는 구단 재정과 같은 EP를 사용합니다. 실패해도 현재 강화 단계는 유지됩니다.</p></section>'+upgradeDialog(t);
+ const cycle=(dir,name)=>filtered.length>1?'<button type="button" data-upgrade-cycle="'+dir+'" aria-label="'+name+' 선수"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="'+(dir>0?'M7 4l6 6-6 6':'M13 4l-6 6 6 6')+'"/></svg></button>':"";
+ return '<header class="us-header"><h1 data-motion-text="title">선수 강화</h1><p>성공 시 OVR과 세부 능력치 +1 · 최대 '+api.CAP+'</p><div>보유 EP <strong>'+num(log.balance)+' EP</strong></div></header>'+
+  (upgradeUI.error?'<p class="error" role="alert">'+esc(upgradeUI.error)+'</p>':'')+
+  '<div class="upgrade-layout" data-motion-panel="2"><section class="upgrade-roster" aria-label="강화 대상"><div class="competition-head"><h2>강화 대상</h2><span>'+filtered.length+'명</span></div><div class="upgrade-filters" role="group" aria-label="선수 분류">'+filters+'</div>'+
+  (packLoadError&&owned.some(id=>!registered.has(id))?'<p class="comp-note">'+esc(packLoadError)+'</p><button class="button secondary" type="button" data-upgrade-retry="1">다시 불러오기</button>':packRequest?'<p class="comp-note">획득 카드를 불러오는 중…</p>':'')+
+  '<div class="us-picker">'+cycle(-1,"이전")+'<div class="upgrade-roster-list">'+roster+'</div>'+cycle(1,"다음")+'</div></section>'+content+'</div>'+
+  '<details class="us-rates"><summary>강화 단계 및 성공 확률</summary><p>브론즈 +1~4 · 실버 +5~7 · 골드 +8~10</p><div class="upgrade-stages">'+stages+'</div></details>'+
+  '<section class="us-history"><h2>최근 강화 기록</h2>'+(last?'<table><thead><tr><th>선수</th><th>강화 전후</th><th>결과</th><th>비용</th></tr></thead><tbody>'+last+'</tbody></table>':'<p>아직 강화 기록이 없습니다.</p>')+
+  '<p>강화에는 구단 EP를 사용합니다. 경기 완료 시 300 EP, 승리 시 추가로 150 EP를 받습니다.</p></section>'+upgradeDialog(t);
 }
 function upgradeDialog(t){const r=upgradeUI.result;if(!r)return "";const opening=r.phase==="opening",success=r.record.success,p=opening?r.before:r.after,stage=opening?"tx-progress":success?"tx-done":"tx-fail",money=FIFOSEnhancement.ledger(state.career).balance,title=opening?"강화 진행 중":success?"강화 성공":"강화 실패",level=opening?r.step.level:(p.enhancementLevel||0);
  const nextStep=FIFOSEnhancement.STEPS[level];
  const nextInfo=opening?"":!nextStep?"최대 강화 달성":(success?"다음 단계 ":"재도전 ")+"+"+nextStep.level+" · "+nextStep.probability+"% · "+num(nextStep.cost)+" EP"+(money<nextStep.cost?" ("+num(nextStep.cost-money)+" EP 부족)":"");
  const continueButton=!opening&&nextStep&&nextStep.cost<=money?'<button type="button" data-upgrade-next="1">'+(success?"다음 강화":"재도전")+' · '+num(nextStep.cost)+' EP</button>':"";
- const check=opening?"":'<span class="tx-check" aria-hidden="true">'+(success?'✓':'×')+'</span>';
- return '<dialog id="upgrade-dialog" class="player-transaction upgrade-tx '+stage+'" aria-labelledby="upgrade-dialog-title"><div class="tx-shell"><header class="tx-header"><div><span>PLAYER ENHANCEMENT</span><h2 id="upgrade-dialog-title">'+title+'</h2></div>'+check+'</header><div class="tx-body"><div class="tx-card">'+upgradeCard(p,t)+'</div><div class="tx-info"><h3>'+esc(p.nameKo||p.name)+'</h3><p class="tx-meta">'+esc(p.position)+' · OVR '+p.overall+'</p><div class="upgrade-tx-level"><span>+'+r.record.from+'</span><span aria-hidden="true">→</span><strong>'+(opening?"?":success?"+"+level:"+"+level+" 유지")+'</strong></div>'+txFacts([["종합 능력치",r.before.overall+" → "+(opening?"?":r.after.overall)],["성공 확률",r.step.probability+"%"]])+'<div class="tx-money"><small>강화 비용</small><strong>−'+num(r.record.cost)+' <span>EP</span></strong></div><div class="tx-balances"><div class="tx-balance"><span>기존 잔액</span><b>'+num(money+r.record.cost)+' EP</b></div><div class="tx-balance"><span>현재 잔액</span><b>'+num(money)+' EP</b></div></div><p class="tx-copy">'+(opening?"강화 진행 중입니다.":success?(t.players.some(q=>q.id===p.id)?"강화된 능력치가 선수단과 경기에 반영됩니다.":"선수단에 등록하면 강화된 능력치가 경기에 반영됩니다."):"기존 능력치와 강화 단계는 유지됩니다. 강화 비용만 차감됐습니다.")+'</p>'+(nextInfo?'<p class="enhance-next">'+esc(nextInfo)+'</p>':"")+(opening?'<div class="upgrade-tx-progress" role="progressbar" aria-label="강화 연출 진행 중"><i></i></div>':'')+'</div></div><footer class="tx-actions">'+continueButton+'<button type="button" class="tx-primary" '+(opening?'data-upgrade-skip="1"':'data-upgrade-close="1"')+'>'+(opening?"건너뛰기":"확인")+'</button></footer></div></dialog>';
+ const check=opening?"":'<span class="tx-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="'+(success?"M5 12l5 5 9-10":"M6 6l12 12M6 18 18 6")+'"/></svg></span>';
+ return '<dialog id="upgrade-dialog" class="player-transaction upgrade-tx '+stage+'" aria-labelledby="upgrade-dialog-title"><div class="tx-shell"><header class="tx-header"><div><span>PLAYER ENHANCEMENT</span><h2 id="upgrade-dialog-title">'+title+'</h2></div>'+check+'</header><div class="tx-body"><div class="tx-card">'+upgradeCard(p,t)+'</div><div class="tx-info"><h3>'+esc(p.nameKo||p.name)+'</h3><p class="tx-meta">'+esc(p.position)+' · OVR '+p.overall+'</p><div class="upgrade-tx-level"><span>+'+r.record.from+'</span><span aria-hidden="true">→</span><strong>'+(opening?"?":success?window.FIFOSPlayerCards.enhancementBadge(level):"+"+level+" 유지")+'</strong></div>'+txFacts([["종합 능력치",r.before.overall+" → "+(opening?"?":r.after.overall)],["성공 확률",r.step.probability+"%"]])+'<div class="tx-money"><small>강화 비용</small><strong>−'+num(r.record.cost)+' <span>EP</span></strong></div><div class="tx-balances"><div class="tx-balance"><span>기존 잔액</span><b>'+num(money+r.record.cost)+' EP</b></div><div class="tx-balance"><span>현재 잔액</span><b>'+num(money)+' EP</b></div></div><p class="tx-copy">'+(opening?"강화 결과를 확인하고 있습니다.":success?(t.players.some(q=>q.id===p.id)?"강화된 능력치가 선수단과 경기에 반영됩니다.":"선수단에 등록하면 강화된 능력치가 경기에 반영됩니다."):"기존 능력치와 강화 단계는 유지됩니다. 강화 비용만 차감됐습니다.")+'</p>'+(nextInfo?'<p class="enhance-next">'+esc(nextInfo)+'</p>':"")+(opening?'<div class="upgrade-tx-progress" role="progressbar" aria-label="강화 연출 진행 중"><i></i></div>':'')+'</div></div><footer class="tx-actions">'+continueButton+'<button type="button" class="tx-primary" '+(opening?'data-upgrade-skip="1"':'data-upgrade-close="1"')+'>'+(opening?"건너뛰기":"확인")+'</button></footer></div></dialog>';
 }
 function confirmUpgradeAttempt(id){
  const prev=state.career,api=window.FIFOSEnhancement,raw=rawClub(prev.clubId),t=byClub(prev.clubId),log=api.ledger(prev),rawPlayer=api.pool(prev,raw,packPlayers||[]).find(p=>p.id===id),p=rawPlayer&&window.FIFOSRoster.effective(prev,rawPlayer),level=log.levels.get(id)||0,step=api.STEPS[level];
  if(!p||!step||log.balance<step.cost)throw Error("강화 대상 및 보유 EP를 확인하세요.");
  const target=api.apply(p,step.level);
- showPlayerTransaction({player:p,team:t,kicker:"PLAYER ENHANCEMENT",moneyLabel:"강화 비용",title:"선수 강화 확인",amount:-step.cost,balance:log.balance-step.cost,facts:[["강화 단계","+"+level+" → +"+step.level],["성공 시 OVR",p.overall+" → "+target.overall],["성공 확률",step.probability+"%"]],copy:step.probability===100?"첫 강화는 100% 성공하며 비용은 한 번 차감됩니다.":"실패해도 현재 능력치는 유지되며 강화 비용은 반환되지 않습니다.",action:"강화 시작",afterCommit(){render();const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true";upgradeTimer=setTimeout(finishUpgrade,reduced?0:1100);}},()=>{
+ showPlayerTransaction({player:p,team:t,kicker:"PLAYER ENHANCEMENT",moneyLabel:"강화 비용",title:"선수 강화 확인",amount:-step.cost,balance:log.balance-step.cost,facts:[["강화 단계","+"+level+" → +"+step.level],["성공 시 OVR",p.overall+" → "+target.overall],["성공 확률",step.probability+"%"]],copy:step.probability===100?"첫 강화는 반드시 성공합니다.":"실패해도 현재 단계는 유지되고 비용은 차감됩니다.",action:"강화 시작",afterCommit(){render();const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true";upgradeTimer=setTimeout(finishUpgrade,reduced?0:1100);}},()=>{
   const result=api.attempt(prev,raw,packPlayers||[],id);core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();upgradeUI.error="";upgradeUI.result={...result,phase:"opening"};return result.next;
  });
+ el.querySelector?.("#player-transaction")?.classList?.add("upgrade-tx");
 }
 function finishUpgrade(){clearTimeout(upgradeTimer);upgradeTimer=null;if(upgradeUI.result?.phase!=="opening")return;upgradeUI.result.phase="revealed";if(state.page==="dashboard"&&state.tab==="upgrade")render();}
 function closeUpgradeResult(){
@@ -1970,6 +1996,7 @@ function handleUpgradeAction(b){const d=b.dataset;if(state.page!=="dashboard")re
   if(upgradeUI.result?.phase!=="revealed")return true;
   const id=upgradeUI.result.record.id;
   upgradeUI.result=null;render();
+  el.querySelector?.("[data-upgrade-attempt]:enabled")?.focus?.({preventScroll:true});
   try{confirmUpgradeAttempt(id)}catch(e){upgradeUI.error=e.message;render()}
   return true;
  }
@@ -1977,7 +2004,18 @@ function handleUpgradeAction(b){const d=b.dataset;if(state.page!=="dashboard")re
  if(d.upgradeClose){if(upgradeUI.result?.phase==="opening")return true;closeUpgradeResult();return true;}
  if(upgradeUI.result)return true;
  if(d.upgradeRetry){packLoadError="";loadSpecialPacks();render();return true;}
- if(d.upgradeFilter){if(["all","squad","cards"].includes(d.upgradeFilter)){upgradeUI.filter=d.upgradeFilter;upgradeUI.id="";upgradeUI.error="";render();}return true;}
+ if(d.upgradeFilter){
+  if(["all","squad","cards"].includes(d.upgradeFilter)){
+   upgradeUI.filter=d.upgradeFilter;upgradeUI.error="";render();
+   el.querySelector?.("[data-upgrade-filter="+d.upgradeFilter+"]")?.focus?.({preventScroll:true});
+  }
+  return true;
+ }
+ if(d.upgradeCycle){
+  const rows=[...el.querySelectorAll("[data-upgrade-player]")],i=rows.findIndex(row=>row.dataset.upgradePlayer===upgradeUI.id);
+  if(i>=0)rows[(i+Number(d.upgradeCycle)+rows.length)%rows.length]?.click();
+  return true;
+ }
  if(d.upgradePlayer){
   if(upgradeUI.id===d.upgradePlayer&&!upgradeUI.error)return true;
   upgradeUI.id=d.upgradePlayer;
@@ -1995,7 +2033,7 @@ function handleUpgradeAction(b){const d=b.dataset;if(state.page!=="dashboard")re
   });
   const stages=el.querySelector(".upgrade-stages"),updated=fragment.content.querySelector(".upgrade-stages");
   if(stages&&updated)stages.replaceWith(updated);
-  preview.replaceWith(next);growthFocus(".upgrade-preview");
+  preview.replaceWith(next);
   return true;
  }
  if(d.upgradeAttempt){if(d.upgradeAttempt!==upgradeUI.id)return true;try{confirmUpgradeAttempt(d.upgradeAttempt);}catch(e){upgradeUI.error=e.message||"강화에 실패했습니다.";render();}return true;}
@@ -2199,24 +2237,96 @@ function mindsetView(s,p){
  const meters=[["사기",m.morale],["감독 신뢰도",m.trust],["출전 만족도",m.satisfaction]];
  return '<section class="player-mind"><header><b>'+m.name+'</b><strong>경기력 '+(m.effect>0?"+":"")+m.effect+'</strong></header><p>'+m.trait+(m.issue?' · '+window.FIFOSOffice.stages[m.issue].slice(0,2).join(' · '):'')+'</p><div>'+meters.map(([label,v])=>'<span>'+label+'<b>'+v+'</b><i style="--level:'+v+'%;--ink:'+(v<40?"#ae3428":v>=75?"#14735a":"#27547b")+'"></i></span>').join("")+'</div><small>'+m.reason+' · 경기 중 기술 능력치에만 반영</small></section>';
 }
+function squadGlyph(key){
+ const paths={
+  pitch:"M2 5h20v14H2z M12 5v14 M2 9h3v6H2 M22 9h-3v6h3 M15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0",
+  swap:"M3 8h17l-4-4 M21 16H4l4 4",
+  detail:"M4 3h16v18H4z M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M7 17a5 4 0 1 1 10 0",
+  upgrade:"m4 13 8-7 8 7m-16 6 8-7 8 7",
+  train:"M2 9v6m4-9v12m12-12v12m4-9v6M2 12h20",
+  archive:"M3 4h18v5H3z M5 9v11h14V9m-10 4h6",
+  undo:"M8 4 3 9l5 5M4 9h10a6 6 0 1 1 0 12h-3"
+ };
+ return '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
+}
 function squadSelection(s,t,p,plan,growthLog){
- if(!p)return '<div class="squad-command-empty">이동할 선수를 선택하세요.</div>';
- const f=Math.round(fitness.value(s.fitness,p.id)),g=window.FIFOSGrowth.info(s,p.id,growthLog),status=squadStatus(p,plan);
- return '<section class="squad-command" aria-label="선택 선수"><div class="squad-command-player"><div class="squad-command-photo">'+squadPortrait(p)+'</div><div><span>'+esc(p.position)+' · '+esc(status)+' · LV '+g.level+'</span><h3>'+esc(p.nameKo||p.name)+'</h3><small>OVR '+p.overall+' · 체력 '+f+'</small><small>다음 레벨까지 '+(g.need-g.played)+'경기 · '+g.points+' PT</small>'+(discipline.blocked(s.discipline,p.id)?'<small class="squad-block-reason">배치 불가 · '+esc(discipline.label(s.discipline,p.id))+'</small>':"")+'</div></div>'+placementActions(s,t,p,plan)+'<div class="squad-command-tools"><button type="button" class="button secondary" data-growth-go="'+esc(p.id)+'">훈련'+(g.points?' · '+g.points+' PT':'')+'</button><button type="button" class="button secondary" data-upgrade-go="'+esc(p.id)+'">강화'+(p.enhancementLevel?' +'+p.enhancementLevel:'')+'</button><button type="button" class="button secondary" data-player="'+esc(p.id)+'">상세정보</button><button type="button" class="button secondary" data-card-return="'+esc(p.id)+'">카드 반환</button></div></section>';
+ if(!p)return "";
+ const f=Math.round(fitness.value(s.fitness,p.id)),g=window.FIFOSGrowth.info(s,p.id,growthLog),status=squadStatus(p,plan),blocked=discipline.blocked(s.discipline,p.id);
+ const id=esc(p.id),name=esc(p.nameKo||p.name),slot=plan.ids.indexOf(p.id);
+ const position=slot<0?p.position:lineup.slots(plan.formation)[slot].position;
+ const fit=position===p.position?"":' · '+esc(position)+' 배치 '+slotRating(p,position);
+ const best=Object.entries(p.stats||{}).filter(([k,v])=>PLAYER_STATS[k]&&Number.isFinite(v)).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const tool=(icon,action,title)=>'<button type="button" data-'+action+'="'+id+'">'+squadGlyph(icon)+title+'</button>';
+ return '<section class="squad-command" aria-label="선택 선수">'+
+  '<div class="sq-spotlight">'+stadiumPhoto(t,"sq-backdrop",true)+
+   '<button type="button" class="sq-hero-card" data-squad-profile="'+id+'" aria-label="'+name+' 상세정보">'+framedPlayer(p,t)+'</button>'+
+   '<div class="sq-profile"><div class="sq-meta"><b>'+status+'</b> '+esc(p.position)+' · OVR '+p.overall+fit+'</div>'+
+    '<h3>'+name+'</h3>'+
+    (blocked?'<strong class="sq-unavailable">'+esc(discipline.label(s.discipline,p.id))+'</strong>':'')+
+    '<div class="sq-vitals"><div><span>체력 <b>'+f+'</b></span><span>Lv. '+g.level+' · '+g.points+' PT</span></div>'+
+    '<div class="sq-level '+squadLevel(f)+'"><i style="width:'+f+'%"></i></div>'+
+    '<small>다음 레벨까지 '+(g.need-g.played)+'경기</small></div></div></div>'+
+  '<div class="sq-attributes">'+best.map(([k,v])=>'<div><span>'+PLAYER_STATS[k]+'</span><b>'+v+'</b></div>').join("")+'</div>'+
+  '<div class="sq-actions">'+placementActions(s,t,p,plan)+
+   '<div class="squad-command-tools">'+tool("detail","player","상세정보")+tool("train","growth-go","훈련")+tool("upgrade","upgrade-go","강화")+tool("archive","card-return","카드 반환")+'</div></div></section>';
 }
 function squadBoardRow(s,p,t,plan,selected,points){
- const status=squadRole(plan,p.id),blocked=discipline.blocked(s.discipline,p.id),f=Math.round(fitness.value(s.fitness,p.id)),i=plan.ids.indexOf(p.id),position=i>=0?lineup.slots(plan.formation)[i].position:p.position;
- return '<div class="squad-board-row '+(selected?'selected':'')+(blocked?' unavailable':'')+'"><button type="button" class="squad-board-select" data-squad-select="'+esc(p.id)+'" aria-pressed="'+selected+'"><span class="squad-board-photo">'+squadPortrait(p)+'</span><span class="squad-board-name"><strong>'+esc(p.nameKo||p.name)+'</strong><small><b class="squad-board-position pos-'+ratings.group(position).toLowerCase()+'">'+esc(position)+'</b> '+(blocked?esc(discipline.label(s.discipline,p.id)):'체력 '+f)+(points?'<b class="board-pt">'+points+' PT</b>':'')+'</small></span><strong class="squad-board-ovr">'+p.overall+'</strong></button><button type="button" class="squad-board-move" data-squad-choose="'+esc(p.id)+'" aria-label="'+esc(p.nameKo||p.name)+' 명단 이동" '+(blocked?'disabled':'')+'>교체</button></div>';
+ const blocked=discipline.blocked(s.discipline,p.id),f=Math.round(fitness.value(s.fitness,p.id)),i=plan.ids.indexOf(p.id),position=i>=0?lineup.slots(plan.formation)[i].position:p.position;
+ const id=esc(p.id),name=esc(p.nameKo||p.name),level=p.enhancementLevel||0;
+ const condition=blocked?esc(discipline.label(s.discipline,p.id)):'<span class="sq-energy '+squadLevel(f)+'"><i style="width:'+f+'%"></i></span>체력 '+f;
+ return '<div class="squad-board-row '+(selected?'selected':'')+(blocked?' unavailable':'')+'">'+
+  '<button type="button" class="squad-board-select" data-squad-select="'+id+'" aria-pressed="'+selected+'">'+
+  '<span class="squad-board-photo">'+squadPortrait(p)+'</span><span class="squad-board-name"><strong>'+name+'</strong>'+
+  '<small><b class="squad-board-position pos-'+ratings.group(position).toLowerCase()+'">'+esc(position)+'</b> '+condition+(points?'<b class="board-pt">'+points+' PT</b>':'')+'</small></span>'+
+  '<span class="sq-rating"><strong class="squad-board-ovr">'+p.overall+'</strong>'+(level?window.FIFOSPlayerCards.enhancementBadge(level):'')+'</span></button>'+
+  '<button type="button" class="squad-board-move" data-squad-choose="'+id+'" aria-label="'+name+' 명단 이동" '+(blocked?'disabled':'')+'>'+squadGlyph("swap")+'<span>교체</span></button></div>';
 }
 function squadPanel(s,l,t,saved){
- const growthLog=window.FIFOSGrowth.ledger(s),plan=editorPlan(s,t),filter=SQUAD_FILTERS.some(([k])=>k===state.squadFilter)?state.squadFilter:"all",groups=squadGroups(t,plan),players=t.players,ready=p=>window.FIFOSGrowth.info(s,p.id,growthLog).points>0,eligible=p=>(filter==="all"||ratings.group(p.position)===filter)&&(!state.squadReady||ready(p)),visible=groups.flatMap(([,list])=>list.filter(eligible)),selected=visible.find(p=>p.id===state.squadSelected)||visible[0],unavailable=players.filter(p=>discipline.blocked(s.discipline,p.id)).length;
- state.squadSelected=selected?.id||"";state.squadGroup="all";
- const readyCount=players.filter(ready).length;
- const readyButton='<button class="squad-ready" type="button" data-squad-ready="1" aria-pressed="'+!!state.squadReady+'">PT 보유 '+readyCount+'명</button>';
+ const growthLog=window.FIFOSGrowth.ledger(s),plan=editorPlan(s,t),filter=SQUAD_FILTERS.some(([k])=>k===state.squadFilter)?state.squadFilter:"all",groups=squadGroups(t,plan),players=t.players;
+ const points=p=>window.FIFOSGrowth.info(s,p.id,growthLog).points;
+ const eligible=p=>(filter==="all"||ratings.group(p.position)===filter)&&(!state.squadReady||points(p)>0);
+ const visible=groups.flatMap(([,list])=>list.filter(eligible)),selected=visible.find(p=>p.id===state.squadSelected)||visible[0],unavailable=players.filter(p=>discipline.blocked(s.discipline,p.id)).length;
+ if(selected)state.squadSelected=selected.id;
+ state.squadGroup="all";
+ const readyCount=players.filter(p=>points(p)>0).length;
+ const readyButton='<button class="squad-ready" type="button" data-squad-ready="1" aria-pressed="'+!!state.squadReady+'">PT 보유 <small>'+readyCount+'</small></button>';
  const filters=SQUAD_FILTERS.map(([k,label])=>'<button type="button" data-squad-filter="'+k+'" class="'+(filter===k?"active":"")+'" aria-pressed="'+(filter===k)+'">'+label+' <small>'+players.filter(p=>k==="all"||ratings.group(p.position)===k).length+'</small></button>').join("");
- const board=groups.map(([label,all],i)=>{const list=all.filter(eligible),kind=["start","bench","reserve"][i];return '<section class="squad-board-column '+kind+'"><header><div><h3>'+label+'</h3><small>'+(i===0?'경기 시작 명단':i===1?'교체 출전 명단':'출전 대기 명단')+'</small></div><strong>'+all.length+(i===0?' / 11':i===1?' / '+lineup.BENCH:'명')+'</strong></header><div class="squad-board-list" data-board-group="'+kind+'">'+(list.length?list.map(p=>squadBoardRow(s,p,t,plan,p.id===selected?.id,window.FIFOSGrowth.info(s,p.id,growthLog).points)).join(""):'<p class="squad-board-empty">해당 선수가 없습니다.</p>')+'</div></section>';}).join("");
+ const board=groups.map(([label,all],i)=>{
+  const list=all.filter(eligible),kind=["start","bench","reserve"][i],count=filter!=="all"||state.squadReady?list.length+"명":all.length+(i===0?' / 11':i===1?' / '+lineup.BENCH:'명');
+  return '<section class="squad-board-column '+kind+'"><header><h3>'+label+'</h3><strong>'+count+'</strong></header><div class="squad-board-list" data-board-group="'+kind+'">'+
+   (list.length?list.map(p=>squadBoardRow(s,p,t,plan,p.id===selected?.id,points(p))).join(""):'<p class="squad-board-empty">해당 선수가 없습니다.</p>')+'</div></section>';
+ }).join("");
  const undo=!state.lineupDirty&&lineupHistory.get(s)?.length;
- return '<section class="squad-workspace squad-list-workspace squad-board-workspace" '+clubTint(t)+'><header class="squad-header"><div class="squad-heading">'+logo(t,"squad-header-crest")+'<div><span>'+esc(t.nameKo)+' · '+esc(s.season)+'</span><h1 data-motion-text="title">등록 명단</h1></div></div><div class="squad-header-stats"><div><span>등록 선수</span><strong>'+players.length+'<small>명</small></strong></div><div><span>출전 불가</span><strong class="'+(unavailable?"squad-unavailable":"")+'">'+unavailable+'<small>명</small></strong></div><button class="button secondary" type="button" data-tab="lineup">전술 · 선발 명단</button></div></header><div class="squad-editor-toolbar"><span class="tac-save-status '+(state.lineupDirty?"dirty":"")+'" role="status">'+(state.lineupDirty?"변경 사항 저장 필요":"선수 선택 또는 드래그로 교체 · 자동 저장")+'</span><div>'+(undo?'<button class="button secondary" type="button" data-squad-undo="1">이전 배치 복원 ('+undo+')</button>':"")+(state.lineupDirty?button("변경 취소","reset-lineup","button secondary")+button("명단 저장","save-lineup","button primary"):"")+'</div></div>'+(state.error?'<p class="tac-error" role="alert">'+esc(state.error)+'</p>':"")+(state.squadNotice?'<p class="card-transfer-notice" role="status">'+esc(state.squadNotice)+'</p>':"")+squadSelection(s,t,selected,plan,growthLog)+'<div class="squad-board-toolbar"><div class="squad-filters" role="group" aria-label="포지션 필터">'+filters+'</div>'+readyButton+'<span class="squad-count">'+visible.length+'명 표시</span></div><div class="squad-board-grid">'+board+'</div><dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></section>';
+ const metrics=lineup.metrics(discipline.eligible(t,s.discipline),plan);
+ const notice=state.error?'<p class="tac-error" role="alert">'+esc(state.error)+'</p>':state.squadNotice?'<p class="card-transfer-notice" role="status">'+esc(state.squadNotice)+'</p>':"";
+ const changes=state.lineupDirty?'<span class="tac-save-status dirty">변경 사항 저장 필요</span>'+button("변경 취소","reset-lineup","button secondary")+button("명단 저장","save-lineup","button primary"):
+  undo?'<button class="sq-undo" type="button" data-squad-undo="1" title="이전 배치 복원 ('+undo+')">'+squadGlyph("undo")+'되돌리기</button>':"";
+ return '<section class="squad-workspace squad-list-workspace squad-board-workspace" '+clubTint(t)+'>'+
+ '<header class="sq-banner"><div class="sq-club">'+logo(t,"sq-crest")+'<div><h1>선수단 관리</h1><span>'+esc(t.nameKo)+' · '+esc(s.season)+'</span></div></div>'+
+ '<div class="sq-summary"><span>등록 선수 <b>'+players.length+'명</b></span><span>출전 불가 <b'+(unavailable?' class="sq-unavailable"':'')+'>'+unavailable+'명</b></span><span title="포지션 적합도를 반영한 선발 평균">선발 OVR <b>'+metrics.effective.toFixed(1)+'</b></span></div>'+
+ '<button type="button" data-tab="lineup">'+squadGlyph("pitch")+'<b>'+esc(plan.formation)+'</b> 전술</button></header>'+
+ '<div class="sq-desk'+(visible.length?'':' is-empty')+'">'+squadSelection(s,t,selected,plan,growthLog)+
+ '<div class="sq-rosters"><div class="squad-board-toolbar"><div class="squad-filters" role="group" aria-label="포지션 필터">'+filters+readyButton+'</div>'+
+ '<span class="sq-hint" role="status">'+visible.length+'명 표시'+(state.lineupDirty?'':' · 드래그로 교체 · 자동 저장')+'</span></div>'+
+ ((notice||changes)?'<div class="sq-updates">'+notice+changes+'</div>':'')+
+ (visible.length?'<div class="squad-board-grid">'+board+'</div>':'<div class="sq-no-results"><p class="squad-board-empty">'+(state.squadReady&&!readyCount?'훈련 PT를 보유한 선수가 없습니다.':'선택한 조건에 맞는 선수가 없습니다.')+'</p><button type="button" data-squad-reset="1">전체 선수 보기</button></div>')+
+ '</div></div><dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog></section>';
+}
+// Keep the roster DOM and scroll position intact when previewing another player.
+function previewSquadMember(id){
+ const s=state.career,t=byClub(s.clubId),plan=editorPlan(s,t),p=t.players.find(x=>x.id===id);
+ if(!p)return;
+ state.squadSelected=id;selectLineupPlayer(s,t,plan,id);
+ const panel=el.querySelector?.(".squad-command");
+ if(!panel)return refreshSquadList();
+ const row=[...el.querySelectorAll("[data-squad-select]")].find(b=>b.dataset.squadSelect===id);
+ const current=el.querySelector(".squad-board-select[aria-pressed=true]");
+ if(!row||row===current)return;
+ current?.setAttribute("aria-pressed","false");
+ current?.closest(".squad-board-row").classList.remove("selected");
+ row.setAttribute("aria-pressed","true");
+ row.closest(".squad-board-row").classList.add("selected");
+ panel.outerHTML=squadSelection(s,t,p,plan,window.FIFOSGrowth.ledger(s));
 }
 function refreshSquadList(){const scrolls=Array.from(el.querySelectorAll?.("[data-board-group]")||[]).map(n=>[n.dataset.boardGroup,n.scrollTop]);render();for(const [key,scroll] of scrolls){const list=el.querySelector?.("[data-board-group="+key+"]");if(list)list.scrollTop=scroll;}}
 function squadDetail(s,l,t,p,plan,reading=false){
@@ -3460,9 +3570,15 @@ async function renewGroup(button){
 function squadDrop(id,target,group){
  const s=state.career,t=byClub(s.clubId),plan=editorPlan(s,t);
  if(id===target||[id,target].some(x=>x&&discipline.blocked(s.discipline,x)))return;
+ const player=t.players.find(p=>p.id===id);if(!player)return;
  const from=squadRole(plan,id);
- if(target&&group==="reserve"&&from==="bench")return lineupEdit("squad-move",{id:target,target:"bench:"+id});
- const dest=group==="start"&&target?"start:"+plan.ids.indexOf(target):group==="bench"&&target?"bench:"+target:group==="reserve"&&from==="start"&&target?"reserve:replace:"+target:group==="bench"&&from==="reserve"?"bench:add":group==="reserve"&&from==="bench"?"reserve":null;
+ // Dropping on a group header asks for a valid replacement, even if the bench is full.
+ if(!target){
+  if(from!==group&&placementOptions(s,t,player,plan,group).length)openSquadPlacement(id,group);
+  return;
+ }
+ if(group==="reserve"&&from==="bench")return lineupEdit("squad-move",{id:target,target:"bench:"+id});
+ const dest=group==="start"?"start:"+plan.ids.indexOf(target):group==="bench"?"bench:"+target:group==="reserve"&&from==="start"?"reserve:replace:"+target:null;
  if(dest)lineupEdit("squad-move",{id,target:dest});
  else if(from!==group)openSquadPlacement(id,group,true);
 }
@@ -3485,12 +3601,12 @@ el.addEventListener("pointermove",e=>{
   d.row.setPointerCapture(d.p);d.row.classList.add("ops-source");d.ghost=document.createElement("div");d.ghost.className="ops-ghost";d.ghost.textContent=d.row.querySelector(".squad-board-name strong").textContent;document.body.append(d.ghost);
  }
  d.ghost.style.transform='translate('+(e.clientX+10)+'px,'+(e.clientY+8)+'px)';
- d.hit?.classList.remove("ops-target");d.hit=document.elementFromPoint(e.clientX,e.clientY)?.closest(".squad-board-row,.squad-board-column");d.hit?.classList.add("ops-target");
+ d.hit?.classList.remove("ops-target");d.hit=document.elementFromPoint(e.clientX,e.clientY)?.closest(".squad-board-row,.squad-board-column,[data-board-drop]");d.hit?.classList.add("ops-target");
 });
 el.addEventListener("pointerup",e=>{
  const d=boardDrag;if(!d||d.p!==e.pointerId)return;
- const col=d.hit?.closest(".squad-board-column"),target=d.hit?.matches(".squad-board-row")?d.hit.querySelector("[data-squad-select]").dataset.squadSelect:null;
- clearBoardDrag();if(d.ghost&&col)squadDrop(d.id,target,col.querySelector("[data-board-group]").dataset.boardGroup);
+ const group=d.hit?.dataset.boardDrop||d.hit?.closest(".squad-board-column")?.querySelector("[data-board-group]")?.dataset.boardGroup,target=d.hit?.matches(".squad-board-row")?d.hit.querySelector("[data-squad-select]").dataset.squadSelect:null;
+ clearBoardDrag();if(d.ghost&&group)squadDrop(d.id,target,group);
 });
 el.addEventListener("pointercancel",clearBoardDrag);
 el.addEventListener("dragstart",e=>{if(e.target.closest(".squad-board-row"))e.preventDefault()});
@@ -3673,18 +3789,19 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   }catch(err){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:err.message});return;}
  }
  if(b.dataset.action==="close-player"){document.getElementById("squad-player-dialog")?.close();return;}
- if(b.dataset.player){return openSquadPlayer(b.dataset.player,b.closest?.(".cb-dialog")||null);}
+ if(b.dataset.player||b.dataset.squadProfile){return openSquadPlayer(b.dataset.player||b.dataset.squadProfile,b.closest?.(".cb-dialog")||null);}
  if(state.page==="dashboard"&&["lineup","squad"].includes(state.tab)){
   if(b.dataset.squadPlacementClose){closeSquadPlacement();return;}
   if(b.dataset.squadDestination&&b.dataset.squadSource){openSquadPlacement(b.dataset.squadSource,b.dataset.squadDestination,true);return;}
-  if(b.dataset.squadChoose){state.squadSelected=b.dataset.squadChoose;refreshSquadList();openSquadPlacement(b.dataset.squadChoose);return;}
+  if(b.dataset.squadChoose){previewSquadMember(b.dataset.squadChoose);openSquadPlacement(b.dataset.squadChoose);return;}
   if(b.dataset.squadMove&&b.dataset.target){closeSquadPlacement();lineupEdit("squad-move",{id:b.dataset.squadMove,target:b.dataset.target});return;}
   if(b.dataset.squadUndo&&state.tab==="squad")return restoreFormation();
  }
  if(state.page==="dashboard"&&state.tab==="squad"){
-  if(b.dataset.squadSelect){state.squadNotice="";state.squadSelected=b.dataset.squadSelect;const t=byClub(state.career.clubId);selectLineupPlayer(state.career,t,editorPlan(state.career,t),state.squadSelected);refreshSquadList();return;}
+  if(b.dataset.squadSelect){previewSquadMember(b.dataset.squadSelect);return;}
   if(b.dataset.squadGroup){if(LINEUP_FILTERS.some(([k])=>k===b.dataset.squadGroup)){state.squadGroup=b.dataset.squadGroup;render();}return;}
-  if(b.dataset.squadReady){state.squadReady=!state.squadReady;render();return;}
+  if(b.dataset.squadReset){state.squadFilter="all";state.squadReady=false;render();el.querySelector?.("[data-squad-filter=all]")?.focus?.({preventScroll:true});return;}
+  if(b.dataset.squadReady){state.squadReady=!state.squadReady;render();el.querySelector?.("[data-squad-ready]")?.focus?.({preventScroll:true});return;}
   if(b.dataset.squadFilter){const k=b.dataset.squadFilter;if(SQUAD_FILTERS.some(([v])=>v===k)){state.squadFilter=k;render();el.querySelector?.('[data-squad-filter="'+k+'"]')?.focus?.({preventScroll:true});}return;}
  }
  if(b.dataset.coachMove){const move=Number(b.dataset.coachMove);if(move===1||move===-1)selectCoachAt(coachIndex()+move);return;}

@@ -90,13 +90,27 @@
     const labels = columns.map((c,i) => c.querySelector("h3").textContent + " " + rows[i].length);
     const nav = controls(grid, "선수 명단", labels, selected, i => {
       if (selected === i) return;
-      // Use the editor's selection logic to keep the command panel in sync.
+      selected = i;
+      columns.forEach((column, index) => show(column, index === selected));
       rows[i][0]?.click();
-      app.querySelector(".squad-board-grid")?.previousElementSibling?.children[i]?.focus({preventScroll:true});
+      nav.children[i].focus({preventScroll:true});
     });
     columns.forEach((c,i) => {
       show(c, selected === i);
+      nav.children[i].dataset.boardDrop = c.querySelector("[data-board-group]").dataset.boardGroup;
       nav.children[i].disabled = !rows[i].length;
+    });
+    // A desktop selection must remain visible when the device rotates.
+    grid.addEventListener("click", event => {
+      const item=event.target.closest("[data-squad-select],[data-squad-choose]");
+      if(!item)return;
+      const index=columns.indexOf(item.closest(".squad-board-column"));
+      if(index<0||index===selected)return;
+      selected=index;
+      columns.forEach((column,i)=>{
+        show(column, i === selected);
+        nav.children[i].setAttribute("aria-pressed",String(i===selected));
+      });
     });
   }
 

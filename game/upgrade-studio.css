@@ -1,0 +1,188 @@
+/* Keep the card, next level, price and action visible together. */
+#game-app .career-shell .menu-upgrade{
+ --us-line:#d5e0ea;--us-navy:#142f4b;--us-blue:#16689e;
+ display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
+ color:var(--us-navy);font:500 13px/1.45 var(--frame-font);letter-spacing:-.03em;font-variant-numeric:tabular-nums
+}
+#game-app .menu-upgrade .us-header{
+ display:flex;align-items:center;gap:16px;padding:15px 18px;color:white;
+ background:linear-gradient(110deg,#0e223a,#204463)
+}
+#game-app .menu-upgrade .us-header h1{font-size:18px;color:white;line-height:1.3;margin:0}
+#game-app .menu-upgrade .us-header p{font-size:12px;color:#d5e5f3}
+.us-header>div{margin-left:auto;display:flex;align-items:baseline;gap:10px;font-size:12px;white-space:nowrap}
+.us-header strong{font-size:18px}
+#game-app .career-shell .menu-upgrade .upgrade-layout{display:grid;grid-template-columns:clamp(275px,25%,395px) minmax(0,1fr);gap:12px;align-items:stretch}
+.menu-upgrade :is(.upgrade-roster,.us-history,.us-rates,.us-empty,.us-preview){border:1px solid var(--us-line);background:white;min-width:0}
+#game-app .menu-upgrade .upgrade-layout .upgrade-roster{display:flex;flex-direction:column;padding:12px;gap:10px}
+#game-app .menu-upgrade .upgrade-roster .competition-head{min-height:22px;padding:0;margin:0}
+#game-app .menu-upgrade .upgrade-filters{margin:0;gap:0}
+#game-app .menu-upgrade .upgrade-filters button{font-size:12px;border:1px solid var(--us-line)}
+#game-app .menu-upgrade .upgrade-filters button+button{margin-left:-1px}
+#game-app .menu-upgrade .upgrade-filters .active{background:var(--us-navy);box-shadow:inset 0 -2px #88dcff;border-color:var(--us-navy)}
+.us-picker{flex:1;position:relative;min-width:0}
+.us-picker button[data-upgrade-cycle]{display:none}
+#game-app .menu-upgrade .upgrade-layout .us-picker .upgrade-roster-list{position:absolute;inset:0;display:flex;flex-direction:column;max-height:none;gap:0;overflow:auto;padding:0;scroll-snap-type:none}
+#game-app .menu-upgrade .upgrade-layout .upgrade-roster-item{flex:none;grid-template-columns:36px minmax(0,1fr) 26px 24px;gap:6px;min-height:56px;padding:6px 8px}
+#game-app .menu-upgrade .upgrade-layout .upgrade-roster-item.active{background:#e0f3ff;box-shadow:inset 3px 0 #299ed3}
+#game-app .menu-upgrade .upgrade-roster-item .fe-card{width:36px}
+#game-app .menu-upgrade .upgrade-roster-item strong{font-size:13px}
+#game-app .menu-upgrade .upgrade-roster-item small{font-size:11px}
+#game-app .menu-upgrade .upgrade-layout .us-preview{
+ display:grid;grid-template-columns:42% minmax(0,1fr);align-content:stretch;
+ gap:0;padding:0;background:white;color:var(--us-navy);overflow:hidden
+}
+.us-card{
+ display:grid;place-items:center;grid-row:1/3;padding:22px 10px;isolation:isolate;position:relative;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 43%,#436583,#142f4c 69%,#0d223b)
+}
+.us-card::before{
+ content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+ background:linear-gradient(118deg,transparent 28%,#accfff1f 28%,transparent 50%),linear-gradient(118deg,transparent 72%,#accfff14 72%,transparent)
+}
+#game-app .us-card>:is(.fe-card,.pack-player-card){width:min(90%,clamp(160px,14vw,224px));background-color:white;box-shadow:0 11px 20px #07192975;padding:0;margin:0}
+.us-preview :is(.us-summary,.us-payment){padding:18px clamp(16px,2vw,32px);display:grid;align-content:center;gap:10px}
+.us-preview .us-summary{padding-bottom:0}
+#game-app .us-preview .us-summary h2{margin:-5px 0 2px;font-size:18px;color:var(--us-navy);word-break:keep-all;overflow-wrap:anywhere;line-height:1.28}
+#game-app .us-preview :is(.us-summary,.us-payment) p{font-size:12px;color:#48627a;line-height:1.4;word-break:keep-all}
+.us-level,.us-overall,.us-odds>div:first-child,.us-payment>div,.us-personal{display:flex;align-items:center;gap:8px}
+.us-preview :is(.us-level,.us-overall,.us-odds>div,.us-payment>div)>span:first-child{margin-right:auto}
+.us-summary .us-level>b,.us-overall b,.us-payment strong{font-size:15px;line-height:1.2}
+.us-overall strong,.us-odds strong{font-size:18px;line-height:1.2;color:var(--us-blue)}
+.us-level .fe-enhance-badge{padding:5px 10px}
+.us-rail{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.us-rail i,.us-meter,.us-stats i{background:#e3ebf2;height:5px}
+.us-rail .done{background:#24668f}
+.us-rail .next{background:#62c8fa}
+.us-meter{height:6px;margin-top:8px}
+.us-meter i{display:block;height:100%;background:linear-gradient(90deg,#21577e,#2b9ad2)}
+.us-preview .us-payment{padding-top:14px}
+.us-short{color:#a13237}
+#game-app .us-payment button{border:0;min-height:45px;background:var(--us-navy);box-shadow:inset 0 -3px #89dafa;color:white;font-size:14px;font-weight:750}
+#game-app .us-payment button:enabled:hover{background:#24587d}
+#game-app .us-payment button:disabled{background:#e5ebf0;color:#405469;box-shadow:none;opacity:1}
+.us-breakdown{grid-column:1/-1;border-top:1px solid var(--us-line);padding:14px 18px}
+#game-app .menu-upgrade :is(.us-breakdown h3,.us-history h2,.us-empty h2){font-size:14px;margin:0;color:var(--us-navy)}
+.us-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:12px 18px;margin:10px 0 14px}
+.us-stats>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px;font-size:12px}
+.us-stats i{grid-column:1/-1;height:3px;background:linear-gradient(to right,#6089a8 var(--value),#e4ebf3 var(--value))}
+.us-gain{font-weight:750;color:var(--us-blue);white-space:nowrap}
+.us-personal{border-top:1px solid #e2eaf1;justify-content:space-between;padding-top:10px;color:#435d75;font-size:12px}
+.us-history,.us-empty{padding:14px 16px}
+.us-rates summary{cursor:pointer;padding:12px 16px;font-size:13px;font-weight:700}
+.us-rates[open]{padding:0 14px 14px}
+.us-rates[open] summary{padding-inline:2px}
+#game-app .menu-upgrade :is(.us-history,.us-empty,.us-rates) p{font-size:12px;color:#455f74;line-height:1.5;margin:7px 0;word-break:keep-all}
+.us-rates .upgrade-stage.next{box-shadow:inset 0 -2px #73c8ef;border-color:#477c9b;background:#eef9ff}
+#game-app .us-history table{width:100%;min-width:0;border-collapse:collapse;margin-top:10px}
+#game-app .us-history :is(th,td){font-size:12px;border-bottom:1px solid #e0e7ee;padding:8px;text-align:right;white-space:nowrap}
+#game-app .us-history :is(th,td):first-child{width:37%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#game-app .us-history th{background:#f2f6fa}
+@media(max-width:940px){
+ #game-app .menu-upgrade .upgrade-layout .us-preview{grid-template-columns:39% minmax(0,1fr)}
+ .us-preview :is(.us-summary,.us-payment){padding-inline:12px}
+ .us-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ #game-app .career-shell .menu-upgrade,#game-app .career-shell .menu-upgrade .upgrade-layout{grid-template-columns:minmax(0,1fr);gap:9px}
+ #game-app .menu-upgrade .us-header{padding:11px 13px}
+ #game-app .menu-upgrade .us-header p{display:none}
+ #game-app .menu-upgrade .upgrade-layout .upgrade-roster{padding:8px;gap:6px}
+ .us-picker{display:flex;gap:5px}
+ #game-app .us-picker:has(.us-choose) button[data-upgrade-cycle]{display:grid;place-items:center;flex:0 0 42px;border:1px solid #c5d6e4;color:#183c59;background:#f1f7fc}
+ #game-app .menu-upgrade .upgrade-layout .us-picker .upgrade-roster-list{position:static;max-height:150px;width:100%}
+ .us-preview .us-summary{gap:8px}
+ #game-app .us-preview .us-summary h2{font-size:16px}
+ .us-breakdown{padding:11px 12px}
+ .us-stats{column-gap:10px}
+ #game-app .us-history{padding:10px}
+ #game-app .us-history :is(th,td){padding:7px 4px}
+}
+@media(max-width:560px){
+ .us-card{grid-row:1;padding:10px}
+ #game-app .us-card>:is(.fe-card,.pack-player-card){width:min(100%,119px)}
+ .us-preview .us-summary{gap:7px;padding:12px 10px}
+ .us-preview .us-summary :is(.us-level,.us-overall,.us-odds>div:first-child){gap:4px;font-size:12px}
+ .us-overall strong,.us-odds strong{font-size:16px}
+ .us-preview .us-payment{grid-column:1/-1;border-top:1px solid var(--us-line);padding:12px;gap:8px}
+ .us-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .us-preview .us-summary{padding-inline:7px}
+ .us-level .fe-enhance-badge{padding:4px 7px}
+ .us-personal{flex-wrap:wrap}
+}
+@media(max-width:560px) and (max-height:650px){
+ #game-app .menu-upgrade .upgrade-layout .upgrade-roster{padding-block:4px;gap:2px}
+ #game-app .menu-upgrade .upgrade-layout .upgrade-filters{margin:0}
+ #game-app .menu-upgrade .us-header{padding-block:6px}
+ #game-app .us-card>:is(.fe-card,.pack-player-card){width:min(100%,95px)}
+ .us-preview .us-payment{padding-block:8px;gap:5px}
+}
+/* Enhancement confirmation and result share the transaction dialog lifecycle. */
+#game-app .player-transaction.upgrade-tx{
+ --edge:#80c7ef;--result:#1c547e;--plate:#edf6fc;
+ width:min(548px,calc(100% - 20px));max-height:calc(100dvh - 20px)
+}
+#game-app .upgrade-tx.tx-done{--edge:#83ddc4;--result:#0d6657;--plate:#e6f6f2}
+#game-app .upgrade-tx.tx-fail{--edge:#ec928e;--result:#983539;--plate:#fdf0f0}
+#game-app .upgrade-tx .tx-header{padding:12px 16px;border-top-color:var(--edge)}
+#game-app .upgrade-tx .tx-header h2{font-size:18px}
+#game-app .upgrade-tx .tx-header>div>span{color:var(--edge);font-size:10px}
+#game-app .upgrade-tx .tx-header .tx-check{background:none;border:none;color:var(--edge)}
+#game-app .upgrade-tx .tx-body{gap:16px;padding:16px;grid-template-columns:34% minmax(0,1fr)}
+#game-app .upgrade-tx .tx-card{padding:12px 10px;background:radial-gradient(ellipse,#4e7394,#102844)}
+#game-app .upgrade-tx .tx-info{gap:7px}
+#game-app .upgrade-tx .tx-info h3{font-size:17px}
+#game-app .upgrade-tx .tx-meta{font-size:12px}
+#game-app .upgrade-tx .tx-facts>div{padding:6px 0}
+#game-app .upgrade-tx .tx-facts dd,#game-app .upgrade-tx .tx-balance b{font-size:13px}
+#game-app .upgrade-tx .tx-balance:last-child b{font-size:14px}
+#game-app .upgrade-tx .tx-money{display:flex;align-items:center;justify-content:space-between;padding:8px;gap:6px;background:#f1f5f9;border-color:#527697}
+#game-app .upgrade-tx .tx-money strong{font-size:16px;color:#183c5c}
+#game-app .upgrade-tx .tx-money strong span{font-size:12px}
+#game-app .upgrade-tx .tx-copy,#game-app .upgrade-tx .enhance-next{font-size:12px;line-height:1.45}
+#game-app #upgrade-dialog.upgrade-tx .upgrade-tx-level{background:var(--plate);color:#294761;font-size:16px;padding:8px 4px}
+#game-app #upgrade-dialog.upgrade-tx .upgrade-tx-level strong{color:var(--result);font-size:17px}
+#game-app #upgrade-dialog.upgrade-tx .tx-header{border-color:var(--edge)}
+#game-app #upgrade-dialog.upgrade-tx .tx-check{background:none;border:none;color:var(--edge)}
+#game-app #upgrade-dialog.tx-progress::backdrop{background:#071b30ee;backdrop-filter:blur(12px)}
+#game-app #upgrade-dialog.upgrade-tx .enhance-next{background:var(--plate);color:var(--result);padding:7px 9px;word-break:keep-all;font-weight:700}
+#game-app .upgrade-tx .tx-actions{padding:10px 16px}
+#game-app .upgrade-tx .tx-actions button{font-size:13px;min-height:44px;min-width:0;flex:1}
+@media(max-width:520px){
+ #game-app .upgrade-tx .tx-body{gap:10px;padding:10px;grid-template-columns:32% minmax(0,1fr)}
+ #game-app .upgrade-tx .tx-card{padding:6px}
+ #game-app .upgrade-tx .tx-header,#game-app .upgrade-tx .tx-actions{padding:10px}
+ #game-app .upgrade-tx .tx-info h3{font-size:15px}
+ #game-app .upgrade-tx .tx-money strong{font-size:14px}
+ #game-app .upgrade-tx .tx-money{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) .us-card>*{animation:studio-in .2s ease-out both}
+}
+@keyframes studio-in{from{opacity:.8;transform:translateY(4px)}}
+
+/* Desktop list search and the mobile team sheet use the original player buttons. */
+#game-app .menu-upgrade .upgrade-roster .competition-head{display:flex;gap:6px;align-items:center;justify-content:flex-start}
+#game-app .menu-upgrade .upgrade-roster .competition-head h2{font-size:14px;white-space:nowrap}
+#game-app .menu-upgrade .us-search{display:block;width:48%;min-width:0;flex:1;margin-left:auto;border:1px solid #c8d6e4;background:white;color:#12324e;font:500 12px var(--frame-font);padding:7px;letter-spacing:-.03em;border-radius:0}
+#game-app .menu-upgrade .us-choose,#game-app .menu-upgrade .us-select-dialog:not([open]),#game-app .menu-upgrade .us-no-match[hidden]{display:none}
+#game-app .menu-upgrade .us-no-match{margin:8px;text-align:center;color:#395472;font-size:13px;padding:14px}
+#game-app .menu-upgrade .us-select-dialog[open]{
+ display:flex;flex-direction:column;gap:10px;width:min(460px,calc(100vw - 24px));height:min(76dvh,620px);
+ max-height:calc(100dvh - 24px);padding:0 10px 10px;overflow:hidden;border:0;border-radius:0;
+ background:#fff;color:#15324d;box-shadow:0 10px 45px #06182b50
+}
+#game-app .us-select-dialog::backdrop{background:#041526b8}
+#game-app .us-select-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#132f4a;color:#fff;font-size:15px;padding:6px 10px 6px 15px;margin:0 -10px}
+#game-app .us-select-dialog header button{font:650 13px var(--frame-font);min-height:40px;min-width:48px;background:#fff1;border:1px solid #fff6;color:white;padding:3px 10px;border-radius:0}
+#game-app .menu-upgrade .us-select-dialog .us-search{margin:0;width:100%;padding:9px 11px;font-size:16px;flex:none}
+#game-app .menu-upgrade .upgrade-layout .us-picker .us-select-dialog .upgrade-roster-list{position:static;max-height:none;width:100%;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+@media(max-width:760px){
+ #game-app .menu-upgrade .upgrade-layout .upgrade-roster:has(.us-choose)>.competition-head,
+ #game-app .menu-upgrade .upgrade-layout .us-picker:has(.us-choose)>.upgrade-roster-list{display:none}
+ #game-app .menu-upgrade .us-picker .us-choose{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:0;flex:1;padding:5px 2px;border:1px solid #b9cbdb;border-radius:0;background:#fff;color:#163551;font:680 13px var(--frame-font);letter-spacing:-.03em}
+ #game-app .menu-upgrade .us-choose b{font-weight:620;color:#486984;font-size:12px;white-space:nowrap}
+ #game-app .menu-upgrade .us-choose:after{content:"";width:6px;height:6px;transform:translateY(-2px) rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0}
+}

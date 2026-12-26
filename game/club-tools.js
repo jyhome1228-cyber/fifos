@@ -94,17 +94,76 @@
     const list = root.querySelector(".upgrade-roster-list");
     if (!list) return;
     const items = [...list.querySelectorAll("[data-upgrade-player]")];
-    picker(list,items,"강화 대상 선택",row=>[
-      row.querySelector("strong").textContent,
-      row.querySelector("small").textContent.split(" · ")[0],
-      "OVR "+row.querySelector(":scope > b").textContent,
-      row.querySelector(".upgrade-level-text").textContent
-    ].join("  "));
-    const select = root.querySelector(".ct-picker");
-    if (select) list.addEventListener("click",e=>{
-      const i = items.indexOf(e.target.closest("[data-upgrade-player]"));
-      if (i>=0) select.selectedIndex=i;
+    if (!items.length) return;
+    const picker = list.parentElement;
+    const heading = root.querySelector(".upgrade-roster .competition-head");
+    const dialog = element("dialog","us-select-dialog");
+    dialog.setAttribute("aria-label","강화 대상 선택");
+    const header = element("header","");
+    const title = element("strong","","강화 대상 선택");
+    const close = button("닫기","",()=>dialog.close());
+    header.append(title,close);
+    const search = element("input","us-search");
+    search.type = "search";
+    search.placeholder = "선수명 또는 포지션";
+    search.setAttribute("aria-label","강화 대상 검색");
+    search.autocomplete = "off";
+    const empty = element("p","us-no-match","일치하는 선수가 없습니다.");
+    empty.hidden = true;
+    const keywords = items.map(row=>[row.querySelector("strong").textContent,row.querySelector("small").textContent.split(" · ")[0]].join(" ").toLowerCase());
+    function filter(){
+      const terms = search.value.toLowerCase().trim().split(/\s+/);
+      let total=0;
+      items.forEach((row,i)=>{
+        const match=terms.every(t=>keywords[i].includes(t));
+        if(match)total++;
+        row.toggleAttribute("data-ct-hide",!match);
+      });
+      empty.hidden = !!total;
+      list.scrollTop=0;
+    }
+    function center(){
+      const active=list.querySelector(".active");
+      if(!active||!list.clientHeight)return;
+      const rowHeight=active.offsetHeight;
+      const before=Math.floor((list.clientHeight/rowHeight-1)/2);
+      list.scrollTop+=active.getBoundingClientRect().top-list.getBoundingClientRect().top-Math.max(0,before)*rowHeight;
+    }
+    search.oninput=filter;
+    const open = button("","us-choose",()=>{
+      // Move the existing rows so that player IDs, selection and handlers stay in sync.
+      dialog.append(search,list,empty);
+      dialog.showModal();
+      close.focus({preventScroll:true});
+      center();
     });
+    open.setAttribute("aria-haspopup","dialog");
+    open.append(element("span","","선수 선택"));
+    const count=element("b","");
+    open.append(count);
+    function sync(item){
+      count.textContent=(items.indexOf(item)+1)+" / "+items.length;
+    }
+    sync(list.querySelector(".active"));
+    dialog.append(header);
+    heading.append(search);
+    list.after(empty);
+    list.before(open);
+    picker.append(dialog);
+    dialog.onclose=()=>{
+      search.value="";
+      filter();
+      heading.append(search);
+      open.after(list,empty);
+      center();
+    };
+    list.addEventListener("click",e=>{
+      const item=e.target.closest("[data-upgrade-player]");
+      if(!item)return;
+      sync(item);
+      if(dialog.open)dialog.close();
+    });
+    center();
   }
   function collection(root) {
     const filters = root.querySelector(".pack-class-filters");
