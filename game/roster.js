@@ -149,6 +149,34 @@
   }
   return {...c,market:m};
  }
+ const LEGEND_MARKET="LEGEND-MARKET";
+ function marketHash(value){
+  let h=2166136261;
+  for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}
+  h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);return (h^(h>>>16))>>>0;
+ }
+ function marketLegend(c,players,team){
+  if(!c||!team||team.id!==c.clubId||!Array.isArray(players))return null;
+  const week=c.market?.week||0,key=c.id+"|"+c.season+"|"+week;
+  // One roll per market week. Opening, filtering, reloading, and new device
+  // sessions do not reroll it. A purchase consumes this week's listing.
+  if(marketHash(key+"|appearance")%100!==0||(c.signings||[]).some(x=>x.marketKey===key))return null;
+  const blocked=new Set([...(c.specialPacks?.owned||[]),...team.players.map(p=>p.id),...(c.signings||[]).map(x=>x.player.id),...(c.sales||[]).map(x=>x.player.id),...(c.recruits||[]).map(p=>p.id),...archived(c).map(p=>p.id),...(c.freeAgents||[]).map(p=>p.id)]);
+  const pool=players.filter(p=>root.FIFOSPlayerPacks.isLegend(p)&&!blocked.has(p.id)).sort((a,b)=>a.id.localeCompare(b.id));
+  if(!pool.length)return null;
+  return {key,week,player:pool[marketHash(key+"|player")%pool.length],fee:20000+100*(marketHash(key+"|price")%101)};
+ }
+ function signMarketLegend(c,players,team,id,key,fee){
+  const offer=marketLegend(c,players,team);
+  if(!offer||offer.player.id!==id||offer.key!==key||offer.fee!==fee)throw Error("레전드 영입 기회가 종료되었습니다.");
+  if(root.FIFOSEnhancement.ledger(c).balance<offer.fee)throw Error("보유 EP가 부족합니다.");
+  const roster=withTeam(c,team),used=new Set([...team.players,...roster.players,...archived(c),...(c.freeAgents||[])].map(p=>p.shirtNumber));
+  const shirtNumber=Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n));
+  if(!shirtNumber||roster.players.some(p=>p.id===id))throw Error("선수단에 등록할 수 없습니다.");
+  const raw=offer.player,player={...raw,stats:{...raw.stats},face:{...raw.face},secondaryPositions:[...(raw.secondaryPositions||[])],clubId:c.clubId,shirtNumber,specialOrigin:"market",registeredRound:c.round};
+  return {...c,lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years:3,wage:root.ClubDesk.terms(c,player).wage,renewedSeason:null}}}:{}),
+   signings:[...(c.signings||[]),{seller:LEGEND_MARKET,fee:offer.fee,player,week:offer.week,marketKey:offer.key,season:c.season}]};
+ }
  function quote(c,t,p){
   if(!p||!t||t.id===c.clubId||c.sales?.some(x=>x.player.id===p.id)||c.signings?.some(x=>x.player.id===p.id))return null;
   const starter=t.startingXI.includes(p.id);
@@ -189,5 +217,5 @@
   return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years:3,wage:root.ClubDesk.terms(c,player).wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
    signings:[...(c.signings||[]),{seller,fee:old.fee,player,week}]};
  }
- root.FIFOSRoster={bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
+ root.FIFOSRoster={LEGEND_MARKET,marketLegend,signMarketLegend,bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);

@@ -105,7 +105,7 @@
  }
  function cardCopies(career,log=career.specialPacks){
   const sold=new Map(),disposed=new Set((career.cardSales||[]).map(x=>x.cardId)),traded=new Set((log?.history||[]).flatMap(h=>h.packId==="trade"?(h.tradeInputs||[]).map(x=>x.cardId):[])),registered=new Set((career.recruits||[]).map(p=>p.id));
-  for(const sale of career.sales||[]){const id=sale.player?.id;if(id)sold.set(id,(sold.get(id)||0)+1);}
+  for(const sale of career.sales||[]){const id=sale.player?.id;if(id&&sale.player.specialOrigin!=="market")sold.set(id,(sold.get(id)||0)+1);}
   return (log?.history||[]).map((record,index)=>{
    const id=record.playerId,cardId=record.cardId||"card-"+(index+1);
    let state="storage";
@@ -117,13 +117,17 @@
   });
  }
  // Sale records preserve pack history and ticket spend. Only storage copies may be sold.
- function salePrice(p){const n=p.overall;return n>=90?1000+(n-90)*100:n>=80?400+(n-80)*20:n>=70?220+(n-70)*10:n>=60?120+(n-60)*5:60+Math.max(0,n-50)*5;}
+ function legacySalePrice(p){const n=p.overall;return n>=90?1000+(n-90)*100:n>=80?400+(n-80)*20:n>=70?220+(n-70)*10:n>=60?120+(n-60)*5:60+Math.max(0,n-50)*5;}
+ function salePrice(p){
+  const n=p.overall;
+  return n>=90?5000+(n-90)*500:n>=80?1250+(n-80)*125:n>=70?550+(n-70)*50:n>=60?220+(n-60)*20:n>=50?100+(n-50)*8:60;
+ }
  function saleIncome(c){
   const list=c.cardSales||[],ids=new Set(),history=c.specialPacks?.history||[],traded=new Set(history.flatMap(h=>h.packId==="trade"?(h.tradeInputs||[]).map(x=>x.cardId):[]));
   if(!Array.isArray(list))throw Error("카드 판매 기록 오류");
   return list.reduce((sum,r)=>{
    const idx=Number(String(r.cardId).slice(5))-1,h=history[idx];
-   if(!h||r.cardId!=="card-"+(idx+1)||h.playerId!==r.playerId||ids.has(r.cardId)||traded.has(r.cardId)||!Number.isInteger(r.overall)||r.overall<1||r.overall>99||r.ep!==salePrice({overall:r.overall}))throw Error("카드 판매 기록 오류");
+   if(!h||r.cardId!=="card-"+(idx+1)||h.playerId!==r.playerId||ids.has(r.cardId)||traded.has(r.cardId)||!Number.isInteger(r.overall)||r.overall<1||r.overall>99||r.ep!==(r.priceVersion===undefined?legacySalePrice({overall:r.overall}):r.priceVersion===2?salePrice({overall:r.overall}):NaN))throw Error("카드 판매 기록 오류");
    ids.add(r.cardId);return sum+r.ep;
   },0);
  }
@@ -131,9 +135,9 @@
   const log=ledger(c,players),card=cardCopies(c,log).find(x=>x.cardId===cardId);
   if(!card||card.state!=="storage")throw Error("보관 중인 카드만 판매할 수 있습니다.");
   const p=players.find(p=>p.id===card.playerId);
-  const record={cardId,playerId:p.id,overall:p.overall,ep:salePrice(p)};
+  const record={cardId,playerId:p.id,overall:p.overall,ep:salePrice(p),priceVersion:2};
   const next={...c,cardSales:[...(c.cardSales||[]),record]};
-  if(!cardCopies(next,log).some(x=>x.playerId===p.id&&["storage","registered"].includes(x.state)))next.cardArchive=(c.cardArchive||[]).filter(x=>x.id!==p.id);
+  if(!cardCopies(next,log).some(x=>x.playerId===p.id&&["storage","registered"].includes(x.state)))next.cardArchive=(c.cardArchive||[]).filter(x=>x.id!==p.id||x.specialOrigin!=="pack");
   return {next,record,player:p};
  }
  // A trade consumes five individual storage copies, never a registered player.

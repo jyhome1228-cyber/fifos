@@ -186,3 +186,7 @@
 .bulk-card-check{position:absolute;top:7px;right:7px;z-index:3;width:24px;height:24px;display:grid;place-items:center;border:2px solid #8ca4b5;background:#fff;color:#23465f;font-size:17px;font-weight:900;box-shadow:0 1px 4px #10253740;pointer-events:none}
 .bulk-card-picked .bulk-card-check{background:#1779ae;color:#fff;border-color:#fff}.bulk-card-unavailable .bulk-card-check{background:#e6edf1}
 @media(max-width:600px){.bulk-card-tools{padding:10px;align-items:stretch;flex-direction:column;gap:8px}.bulk-card-tools>div{justify-content:space-between;gap:6px}.bulk-card-tools button{flex:1;min-width:0;font-size:12px}.bulk-card-check{width:20px;height:20px;top:5px;right:5px;font-size:14px}}
+
+#game-app .menu-market .scout button.scout-legend{background:#fff9ec;border-left:3px solid #bc8e38}
+#game-app .menu-market .scout button.scout-legend .tm-name small,#game-app .menu-market .scout button.scout-legend :is(.tm-ovr,.tm-fee){color:#8a5e14}
+#game-app .menu-market .scout button.scout-legend:is(:hover,:focus-visible){background:#fff2d4;box-shadow:inset 3px 0 #a77b2b}
