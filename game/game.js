@@ -518,8 +518,8 @@ function managerRewards(c,awards,records=saves){
  const P=FIFOSPlayerPacks;
  const paid=new Set([...records.flatMap(P.prizeIds),...P.prizeIds(c),...(accountMode==="cloud"?accountInfo().managerPrizes||[]:[])]);
  return awards.map(a=>{
-  const [tickets,pack]=P.AWARD_PRIZES[a.id],label=P.PACKS.find(p=>p.id===pack).label;
-  return {...a,paid:paid.has(a.id),prize:"티켓 "+tickets+"장 · "+label+" 1개"};
+  const reward=P.awardReward(a.id);
+  return {...a,paid:paid.has(a.id),reward,prize:P.rewardLabel(reward)};
  });
 }
 function availableAwards(c){
@@ -549,10 +549,10 @@ function showManagerRewards(manual=false){
  const rows=availableAwards(c);
  const prefix=(titleKey()||"local")+"/";
  if(!rows.length||(!manual&&rows.every(a=>announcedPrizes.has(prefix+a.id))))return;
- const tickets=rows.reduce((sum,a)=>sum+FIFOSPlayerPacks.AWARD_PRIZES[a.id][0],0);
+ const tickets=rows.reduce((sum,a)=>sum+a.reward.tickets,0),packs=rows.reduce((sum,a)=>sum+FIFOSPlayerPacks.packQuantity(a.reward),0);
  const d=document.createElement("dialog"),team=rawClub(c.clubId)?.nameKo||c.clubId;
  d.className="manager-prize";d.setAttribute("aria-labelledby","prize-heading");
- d.innerHTML='<header><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M17 8h30l-3 21q-2 8-12 12-10-4-12-12zM18 13H6q0 17 15 18m25-18h12q0 17-15 18M32 41v9m-10 0h20l4 6H18zM25 15h14"/></svg><h2 id="prize-heading">감독 업적 달성</h2><p>'+esc(team)+' · '+esc(c.manager)+'</p><p><strong class="fe-ticket-label"><span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span>티켓 '+tickets+'장 · 선수팩 '+rows.length+'개</strong></p></header><section>'+rows.map(a=>'<div><b>'+a.name+'</b><span>'+a.prize+'</span></div>').join("")+'</section><p role="status">'+(accountMode==="cloud"?"계정":"이 브라우저의 로컬 커리어")+' 전체에서 업적당 한 번만 받습니다. 다른 구단에서 받으려면 해당 커리어의 명예의 전당을 열어 주세요.</p><footer><button type="button" data-later>나중에</button><button type="button" data-redeem>모두 받기</button></footer>';
+ d.innerHTML='<header><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M17 8h30l-3 21q-2 8-12 12-10-4-12-12zM18 13H6q0 17 15 18m25-18h12q0 17-15 18M32 41v9m-10 0h20l4 6H18zM25 15h14"/></svg><h2 id="prize-heading">감독 업적 달성</h2><p>'+esc(team)+' · '+esc(c.manager)+'</p><p><strong class="fe-ticket-label"><span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span>티켓 '+num(tickets)+'장 · 선수팩 '+num(packs)+'개</strong></p></header><section>'+rows.map(a=>'<div><b>'+a.name+'</b><span>'+a.prize+'</span></div>').join("")+'</section><p role="status">'+(accountMode==="cloud"?"계정":"이 브라우저의 로컬 커리어")+' 전체에서 업적당 한 번만 받습니다. 다른 구단에서 받으려면 해당 커리어의 명예의 전당을 열어 주세요.</p><footer><button type="button" data-later>나중에</button><button type="button" data-redeem>모두 받기</button></footer>';
  const later=d.querySelector("[data-later]"),take=d.querySelector("[data-redeem]"),status=d.querySelector('[role="status"]');
  let busy=false;
  d.oncancel=e=>{if(busy)e.preventDefault()};
@@ -685,7 +685,7 @@ function worldSeasonPanel(s){
  const movement=final?worldMovementSummary(s,result):"";
  const poState=!selected&&s.completedSeason&&id===s.leagueId?W.promotion(s,leagues):null;const poRows=final?Object.values(result.playoffs).flat().filter(f=>f.upper===id||f.lower===id||(!f.upper&&result.playoffs[id]?.includes(f))):poState?.matches;const po=poRows?.length?'<section class="dash-card world-po"><h2>승강 플레이오프 결과</h2>'+poRows.map((f,i)=>'<div><span>'+(f.cup||(i===2?"결승":"준결승"))+'</span>'+bookLabel(f.home)+'<b>'+cupScore(f)+'</b>'+bookLabel(f.away)+'<small>'+(f.winner?name(f.winner)+' '+(f.penalties?"승부차기 승":"승"):"경기 예정")+'</small></div>').join("")+'</section>':"";
  const record=final?W.seasonRecord(result,s.clubId):null;
- const hero=final?'<div class="world-final"><div><small>'+esc(result.season)+' 시즌 결산</small><h1>'+name(s.clubId)+'</h1></div>'+(!selected?'<button type="button" class="ops-next" data-action="next-season">'+W.yearAfter(s.season)+' 시즌 시작</button>':'<div class="archive-actions"><button type="button" data-history-back>구단 역사로</button><button type="button" data-tab="overview">현재 시즌 홈</button></div>')+'</div>'+campaignSummary(record)+'<dialog id="crown-show" aria-label="결승 결과"></dialog>':'<header class="world-head"><div><h1>전체 리그 · 승강제</h1><p>'+esc(s.season)+' 시즌 · '+world.length+'개 리그 · '+world.reduce((n,q)=>n+q.teams.length,0)+'개 구단</p></div><span>'+(pending?"대회 경기 진행 중":"시즌 진행 중")+'</span></header>';
+ const hero=final?'<div class="world-final"><div><small>'+esc(result.season)+' 시즌 결산</small><h1>'+name(s.clubId)+'</h1></div>'+(!selected?'<button type="button" class="ops-next" data-action="next-season">'+W.yearAfter(s.season)+' 시즌 시작</button>':'<div class="archive-actions"><button type="button" data-history-back>구단 역사로</button><button type="button" data-tab="overview">현재 시즌 홈</button></div>')+'</div>'+campaignSummary(record)+seasonRewardReceipt(s,result.season)+'<dialog id="crown-show" aria-label="결승 결과"></dialog>':'<header class="world-head"><div><h1>전체 리그 · 승강제</h1><p>'+esc(s.season)+' 시즌 · '+world.length+'개 리그 · '+world.reduce((n,q)=>n+q.teams.length,0)+'개 구단</p></div><span>'+(pending?"대회 경기 진행 중":"시즌 진행 중")+'</span></header>';
  const eu=final?worldEuropeanSummary(s,result):"";
  const replay=selected||final?'<button type="button" class="stage-replay" data-ceremony="'+esc(selected?.season||s.season)+'">'+esc(campaignLabel(selected?.ownLeague||s.leagueId))+' · 시즌 시상식 보기</button>':"";
  const awards=selected&&selected.awards?.length?'<section class="dash-card"><h2>내 리그 시즌 시상식</h2>'+selected.awards.map(a=>'<p><strong>'+esc(a.label)+'</strong> · '+a.players.map(p=>esc(p.name)).join(", ")+'</p>').join("")+'</section>':"";
@@ -2102,6 +2102,11 @@ function seasonPanel(s,v=seasonVerdict(s)){
  const label=v.champion?"CHAMPIONS":v.promoted?"PROMOTED":"";
  return (label?'<strong class="league-winner">'+label+'</strong>':'')+'<div class="fe-verdict"><small>'+esc(s.season)+' · '+v.rank+'</small><h2>'+v.title+'</h2><div class="season-record"><span>'+r.w+'승 '+r.d+'무 '+r.l+'패</span><span>'+r.gf+'득점 '+r.ga+'실점</span></div>'+(v.detail?'<div>'+v.detail+'</div>':'')+'<b>'+v.target+'</b></div>';
 }
+function seasonRewardReceipt(s,season=s.season,stage=false){
+ const P=window.FIFOSPlayerPacks,reward=P?.seasonRewards(s).find(r=>r.season===season);
+ if(!reward)return "";
+ return '<section class="fe-season-reward'+(stage?" stage-reward":"")+'" aria-label="시즌 보상"><header><div><strong>시즌 보상 지급 완료</strong><small>시즌당 1회 자동 지급</small></div><strong class="fe-ticket-label"><span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span>티켓 '+num(reward.tickets)+'장 · 선수팩 '+num(P.packQuantity(reward))+'개</strong></header>'+reward.parts.map(part=>'<div class="fe-season-reward-row"><b>'+esc(part.label)+'</b><span>'+esc(P.rewardLabel(part))+'</span></div>').join("")+'</section>';
+}
 function seasonPodium(league,own,verdict,record){
  if(!own)return '<p class="stage-empty">이 시즌의 구단 순위 기록이 없습니다.</p>';
  const club=rawClub(own.id),won=own.rank===1;
@@ -2138,7 +2143,9 @@ function seasonCeremony(s,past=null,afterMatch=false){
  const name=id=>esc(rawClub(id)?.nameKo||id);
 
  const verdict=!past&&own?seasonVerdict(s):null;
- const final=seasonPodium(league,own,verdict,past||s);
+ const final=seasonPodium(league,own,verdict,past||s)+seasonRewardReceipt(s,season,true);
+ const seasonReward=FIFOSPlayerPacks.seasonRewards(s).find(r=>r.season===season);
+ const rewardTotal=seasonReward?'<span class="stage-prize-total"><span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span><b>티켓 '+num(seasonReward.tickets)+'장 · 팩 '+num(FIFOSPlayerPacks.packQuantity(seasonReward))+'개</b></span>':"";
  const units={"득점왕":"골","도움왕":"도움","골든 글러브":"경기 무실점","최다 MOM":"회"};
  const prizes=(snapshot.awards||[]).map(a=>{
   const mvp=a.label==="올해의 선수";
@@ -2154,7 +2161,7 @@ function seasonCeremony(s,past=null,afterMatch=false){
  else if(prizes)pages[1][1]+='<p class="stage-note">이 시즌에는 베스트 11 기록이 저장되지 않았습니다.</p>';
  const d=document.createElement("dialog");
  d.className="season-stage";d.setAttribute("aria-labelledby","season-stage-title");
- d.innerHTML='<header>'+leagueLogo(league,"podium-league")+'<div><h2 id="season-stage-title">시즌 시상식</h2><small>'+esc(season)+' · '+esc(campaignLabel(league))+'</small></div><button type="button" aria-label="시상식 닫기" data-exit>×</button></header><nav aria-label="시상 순서">'+pages.map(([label],i)=>'<button type="button" data-step="'+i+'">'+label+'</button>').join("")+'</nav><div class="stage-body" tabindex="0"></div><footer><button type="button" data-back>이전</button><button type="button" data-forward></button></footer>';
+ d.innerHTML='<header>'+leagueLogo(league,"podium-league")+'<div><h2 id="season-stage-title">시즌 시상식</h2><small>'+esc(season)+' · '+esc(campaignLabel(league))+'</small></div>'+rewardTotal+'<button type="button" aria-label="시상식 닫기" data-exit>×</button></header><nav aria-label="시상 순서">'+pages.map(([label],i)=>'<button type="button" data-step="'+i+'">'+label+'</button>').join("")+'</nav><div class="stage-body" tabindex="0"></div><footer><button type="button" data-back>이전</button><button type="button" data-forward></button></footer>';
  const body=d.querySelector(".stage-body"),back=d.querySelector("[data-back]"),forward=d.querySelector("[data-forward]");
  let page=0;
  function show(i){
@@ -2857,7 +2864,7 @@ function handleBulkCard(b){
 }
 function resetPackUI(){clearTimeout(packTimer);packTimer=null;packUI={fast:!!packUI.fast,collectionMode:"owned",filter:"all",error:"",reveal:null};}
 function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);if(packRequest)return packRequest;packLoadError="";packRequest=fetch(new URL("data/special-players.json?v=historical-legend1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues);window.FIFOSRoster?.setCatalog(packPlayers);}).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards"].includes(state.tab))render()});return packRequest;}
-function packPanel(s,dialogOnly=false,reveal=packUI.reveal){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpecialPacks();return '<section class="pack-workspace"><header class="pack-head"><div><h2>'+(state.tab==="cards"?"카드관리":"선수팩")+'</h2><p>'+(packLoadError?esc(packLoadError):"선수팩 데이터를 불러오는 중…")+'</p></div>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</header></section>';}try{return window.FIFOSPlayerPacks.view(s,packPlayers,base,{...packUI,reveal,dialogOnly,lazyOdds:true,rosterIds:byClub(s.clubId)?.players?.map(p=>p.id)||[],surface:state.tab==="cards"?"collection":"shop"});}catch(e){return '<section class="pack-workspace"><p role="alert" class="pack-error">'+esc(e.message)+'</p></section>'}}
+function packPanel(s,dialogOnly=false,reveal=packUI.reveal){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpecialPacks();return '<section class="pack-workspace"><header class="pack-head"><div><h2>'+(state.tab==="cards"?"카드관리":"선수팩")+'</h2><p>'+(packLoadError?esc(packLoadError):"선수팩 데이터를 불러오는 중…")+'</p></div>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</header></section>';}try{return window.FIFOSPlayerPacks.view(s,packPlayers,base,{...packUI,reveal,dialogOnly,lazyOdds:true,rosterIds:dialogOnly&&reveal&&!reveal.detail&&(reveal.phase==="opening"||reveal.quote||reveal.boxTickets)?[]:byClub(s.clubId)?.players?.map(p=>p.id)||[],surface:state.tab==="cards"?"collection":"shop"});}catch(e){return '<section class="pack-workspace"><p role="alert" class="pack-error">'+esc(e.message)+'</p></section>'}}
 el.addEventListener("change",e=>{
  if(e.target.matches?.('input[name="pack-reveal-mode"]')&&state.tab==="packs")packUI.fast=e.target.value==="fast";
 });
@@ -2883,7 +2890,7 @@ function renderPackDialog(){
  const fresh=template.content.firstElementChild;
  if(fresh?.id!=="pack-reveal")return render();
  // Keep the main flip and grade cues even on phones with tight GPU budgets.
- if(packUI.reveal.quote&&(window.navigator?.deviceMemory<=4||window.navigator?.hardwareConcurrency<=4)){
+ if(window.navigator?.deviceMemory<=4||window.navigator?.hardwareConcurrency<=4||window.matchMedia?.("(max-width: 760px)")?.matches){
   fresh.querySelector(".opening")?.classList.add("walk-compact");
   fresh.querySelector(".ten-grid")?.classList.add("ten-compact");
  }
@@ -2950,6 +2957,12 @@ function playPackReveal(player,reveal){
   packTimer=setTimeout(()=>{if(packUI.reveal===reveal)finishPackReveal();},api.revealMs(player,!!reveal.boxTickets));
  }
  window.ForzaPackSound?.play(grade?.id||"box",reveal.instant,grade?.hit);
+}
+// Draws change only their receipt ledger. Reuse the validated save/update path without
+// a second encode/decode of the full career, while keeping synchronous stale-save checks.
+function savePackDraw(previous,next){
+ const records=core.updateGrowth(careerStorage(),previous,next);
+ state.career=next;saves=records.filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError="";
 }
 function presentDraw(result,extra={}){
  packUI.error="";packUI.collectionMode="owned";packUI.filter="all";
@@ -3247,7 +3260,7 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
     const q=api.batchQuote(c,r.packId);
     if(q.free!==r.quote.free||q.balance!==r.quote.balance){r.quote=q;packUI.error="잔액이 변경되었습니다. 비용을 다시 확인하세요.";renderPackDialog();return true;}
     const result=api.openTen(c,packPlayers,r.packId);
-    core.update(careerStorage(),c,result.next);state.career=result.next;readSaves();
+    savePackDraw(c,result.next);
     presentDraw(result,{items:result.items,quote:result.quote,boxAmounts:result.boxAmounts});
    }else if(d.tenIndex!==undefined&&r?.phase==="revealed"&&!r.detail&&r.items?.[d.tenIndex]){
     packUI.reveal={...r,detail:true,scroll:b.closest("dialog")?.scrollTop,index:d.tenIndex,playerId:r.items[d.tenIndex].playerId};renderPackDialog();
@@ -3272,7 +3285,7 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
   if(d.packRepeat){
    if(!r||r.detail||r.confirmRegister||r.phase!=="revealed"||r.cardId!==d.drawId||r.packId!==d.packRepeat||!api.freeCount(state.career,d.packRepeat))return true;
   }else if(r)return true;
-  try{const prev=state.career,result=api.open(prev,packPlayers,d.packRepeat||d.packOpen);core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();presentDraw(result);}catch(e){packUI.error=e.message||"선수팩 개봉에 실패했습니다.";render()}return true;}
+  try{const prev=state.career,result=api.open(prev,packPlayers,d.packRepeat||d.packOpen);savePackDraw(prev,result.next);presentDraw(result);}catch(e){packUI.error=e.message||"선수팩 개봉에 실패했습니다.";render()}return true;}
  return false;
 }
 function dashboard(){

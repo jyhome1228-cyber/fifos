@@ -37,13 +37,67 @@
   const k=TICKET_BOXES.find(k=>k.id===(r?.packId??"ticket-box"));
   return !k||r.ep!==k.ep||!Number.isInteger(r.tickets)||!k.payouts.some(x=>x.tickets===r.tickets);
  }))throw Error("티켓 구매 기록 오류");return rows;}
- // Receipt IDs and their values remain stable across seasons and pack purchases.
+ // Preserve the original pack receipt key and add permanent, separately numbered bonus packs.
+ // Existing claims receive only the increased ticket entitlement and the new pack keys.
  const AWARD_PRIZES={
-  first:[5,"standard"],invincible:[15,"premium"],rise:[20,"legendary"],
-  treble:[25,"legendary"],europe:[30,"legendary"],world:[50,"legendary"]
+  first:[35,"standard",{legendary:2}],invincible:[80,"premium",{elite85:2}],rise:[120,"legendary",{special85:3}],
+  treble:[150,"legendary",{special85:4}],europe:[200,"legendary",{special85:5}],world:[350,"legendary",{special85:10}]
  };
  function prizeIds(c){return [...new Set(Array.isArray(c.managerPrizes)?c.managerPrizes:[])].filter(id=>Object.hasOwn(AWARD_PRIZES,id));}
- function prizeKeys(c,pack){return prizeIds(c).filter(id=>AWARD_PRIZES[id][1]===pack).map(id=>"achievement/"+id);}
+ function awardReward(id){
+  const [tickets,original,extra]=AWARD_PRIZES[id];
+  return {tickets,packs:{[original]:1,...extra}};
+ }
+ function rewardLabel(reward){
+  return ["티켓 "+reward.tickets+"장",...Object.entries(reward.packs).map(([id,n])=>pack(id).label+" "+n+"개")].join(" · ");
+ }
+ function packQuantity(reward){return Object.values(reward.packs).reduce((sum,n)=>sum+n,0);}
+ function seasonReward({season,league,rank,promoted}){
+  const tier=Number(league?.slice(3)),valid=Object.hasOwn(root.FIFOSCore?.NAMES||{},league)&&Number.isInteger(rank)&&rank>0;
+  if(!valid||!/^\d{4}\/\d{2}$/.test(season))return null;
+  const champion=[null,{tickets:100,packs:{special85:2}},{tickets:75,packs:{elite85:2}},{tickets:60,packs:{legendary:2}},{tickets:45,packs:{legendary:1}}][tier];
+  const standing=rank===1?champion:rank<=4?{tickets:30,packs:{legendary:1}}:rank<=8?{tickets:20,packs:{premium:1}}:{tickets:10,packs:{standard:1}};
+  if(!standing)return null;
+  const parts=[{id:"rank",label:rank===1?"리그 우승":rank+"위 시즌 보상",...standing}];
+  if(promoted&&tier>1)parts.push({id:"promotion",label:"승격 보너스",tickets:20,packs:{legendary:1}});
+  const packs={};
+  for(const part of parts)for(const [id,n] of Object.entries(part.packs))packs[id]=(packs[id]||0)+n;
+  return {season,league,rank,promoted,parts,tickets:parts.reduce((n,p)=>n+p.tickets,0),packs};
+ }
+ // Immutable career snapshots: re-use the season entitlements during the multiple ledger/UI reads.
+ // Cache the expensive live league ranking by fixture array, not the entire career.
+ const rankCache=new WeakMap();
+ function seasonRewards(c){
+  if(c.qaScenario)return [];
+  const rows=new Map();
+  const add=input=>{const r=seasonReward(input);if(r&&!rows.has(r.season))rows.set(r.season,r);};
+  for(const h of c.seasonHistory||[]){
+   const row=h.tables?.[h.ownLeague]?.find(r=>r.id===c.clubId);
+   if(row)add({season:h.season,league:h.ownLeague,rank:row.rank,promoted:Number(h.newLeague?.slice(3))<Number(h.ownLeague?.slice(3))});
+  }
+  if(c.completedSeason&&c.fixtures?.length&&root.FIFOSWorldSeason?.leagueRewardResult){
+   const cached=rankCache.get(c.fixtures);
+   let result;
+   if(cached?.season===c.season&&cached.clubId===c.clubId&&cached.extraMatches===c.extraMatches)result=cached.result;
+   else{
+    result=root.FIFOSWorldSeason.leagueRewardResult(c);
+    rankCache.set(c.fixtures,{season:c.season,clubId:c.clubId,extraMatches:c.extraMatches,result});
+   }
+   if(result)add(result);
+  }
+  return [...rows.values()];
+ }
+ function prizeKeys(c,packId){
+  const keys=[];
+  for(const id of prizeIds(c)){
+   const [,original,bonus]=AWARD_PRIZES[id];
+   if(original===packId)keys.push("achievement/"+id);
+   for(let i=1;i<=(bonus[packId]||0);i++)keys.push("achievement/"+id+"/bonus/"+packId+"/"+i);
+  }
+  for(const season of seasonRewards(c))for(const part of season.parts)
+   for(let i=1;i<=(part.packs[packId]||0);i++)keys.push("season-prize/"+season.season+"/"+season.league+"/"+part.id+"/"+packId+"/"+i);
+  return keys;
+ }
  function welcomeKeys(c,id){
   return c.welcomeBundle===1&&[...PACKS,...EP_PACKS].some(k=>k.id===id&&!k.box)?["welcome/"+id+"/1","welcome/"+id+"/2"]:[];
  }
@@ -76,7 +130,8 @@
   if(s===undefined)return {version:VERSION,spent:0,owned:[],history:[]};
   if(!s||s.version!==VERSION||!Number.isSafeInteger(s.spent)||s.spent<0||!Array.isArray(s.owned)||!Array.isArray(s.history)||new Set(s.owned).size!==s.owned.length)throw Error("선수팩 저장 데이터 오류");
   const known=new Set(players.map(p=>p.id)),ids=new Set(),traded=new Set(),soldCards=new Set((career.cardSales||[]).map(s=>s.cardId));
-  const redeemed=new Set();
+  const redeemed=new Set(),prizeKeyCache=new Map();
+  const hasPrize=(packId,key)=>{if(!prizeKeyCache.has(packId))prizeKeyCache.set(packId,new Set(prizeKeys(career,packId)));return prizeKeyCache.get(packId).has(key);};
   const history=[];let spent=0;for(const [index,h] of s.history.entries()){
    const cardId='card-'+(index+1);if(h.cardId!==undefined&&h.cardId!==cardId)throw Error('카드 고유번호 오류');
    if(h.packId==="trade"){
@@ -96,7 +151,7 @@
    }
    const free=h.packId!=="reward"&&h.matchKey!==undefined;
    if(free){
-    if(redeemed.has(h.matchKey)||(!welcomePack(career,h)&&!prizeKeys(career,h.packId).includes(h.matchKey)&&career.matchRewards?.[h.matchKey]?.packId!==h.packId))throw Error("보상 팩 개봉 기록 오류");
+    if(redeemed.has(h.matchKey)||(!welcomePack(career,h)&&!hasPrize(h.packId,h.matchKey)&&career.matchRewards?.[h.matchKey]?.packId!==h.packId))throw Error("보상 팩 개봉 기록 오류");
     redeemed.add(h.matchKey);
    }
    const k=h.packId==="reward"&&career.matchRewards?.[h.matchKey]?.playerId===h.playerId?{cost:0}:pack(h.packId);if(!k||k.box||(k.ep&&h.epCost!==(welcomePack(career,h)?0:k.ep))||(!k.ep&&h.epCost!==undefined)||!known.has(h.playerId)||h.cost!==(free||k.ep?0:k.cost)&&!(h.priceVersion===undefined&&!free&&h.cost===({standard:1,premium:3,legendary:6})[h.packId]))throw Error("선수팩 개봉 기록 오류");ids.add(h.playerId);spent+=h.cost;history.push({...h,cardId});}
@@ -226,7 +281,7 @@
   return {level,played,progress,required,tickets,...(includeXP?{xp}: {})};
  }
  function earned(career){const played=(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
-  const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?(career.welcomeLate?START+50:50):START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.eventCampaigns?.weekendTickets||0)+(career.eventCampaigns?.burningTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets+(root.FIFOSSpecialCompetitionRewards?.totals(career).ticket||0)};
+  const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?(career.welcomeLate?START+50:50):START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+seasonRewards(career).reduce((sum,r)=>sum+r.tickets,0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.eventCampaigns?.weekendTickets||0)+(career.eventCampaigns?.burningTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets+(root.FIFOSSpecialCompetitionRewards?.totals(career).ticket||0)};
  }
  // Display tiers follow the original collection, never a trained player's current OVR.
  const GRADES=[
@@ -256,6 +311,7 @@
   if(positionGroup(p)==="defence")return "DF";
   return ["CM","CDM","CAM","RM","LM","DM","AM","MF"].includes(p.position)?"MF":"FW";
  }
+ const catalogGroups=new WeakMap();
  function catalog(legends,leagues){
   const cards=new Map(),extra=[];
   function add(p,k){
@@ -283,7 +339,7 @@
    }
   }
   for(const [p,k] of extra)add(p,k);
-  return legends.concat([...cards.values()]);
+  const result=legends.concat([...cards.values()]);catalogGroups.set(result,new Map());return result;
  }
  function positionGroups(tier){
   const buckets=new Map(roles.map(r=>[r.id,[]]));
@@ -293,6 +349,13 @@
   return active.map(r=>({id:tier.id,position:r.id,weight:tier.weight*r.weight/total,players:buckets.get(r.id)}));
  }
  function eligible(players,owned,packId){
+  const cache=catalogGroups.get(players);
+  if(cache?.has(packId))return cache.get(packId);
+  const groups=buildEligible(players,packId);
+  if(cache)cache.set(packId,groups);
+  return groups;
+ }
+ function buildEligible(players,packId){
   const k=pack(packId);if(!k||k.box)throw Error("알 수 없는 팩입니다.");
   const fits=p=>(!k.group||positionGroup(p)===k.group)&&(!k.minOverall||p.overall>=k.minOverall);
   const rare=SPECIAL.map((c,i)=>({id:c.id,weight:k.weights[i],players:players.filter(p=>p.collection===c.id&&fits(p))})).filter(c=>c.weight>0&&c.players.length>0);
@@ -574,6 +637,7 @@
   // Payment was already validated and committed. The animation and batch
   // summary only need the drawn cards, never the entire collection or history.
   const r=ui.reveal;
+  if(ui.dialogOnly&&r?.boxTickets)return r.phase==="opening"?openingDialog(pack(r.packId)||TICKET_BOXES[0],base,null,r.boxTickets,{boxAmounts:r.boxAmounts}):ticketResult(r.boxTickets,earned(career).total-(career.specialPacks?.spent||0),r);
   if(ui.dialogOnly&&r&&!r.detail&&!r.boxTickets&&(r.phase==="opening"||r.quote)){
    const lookup=new Map(players.map(p=>[p.id,p]));
    if(r.phase!=="opening")return batchDialog(r,lookup,base,ui.error);
@@ -725,5 +789,5 @@
    '<div class="pack-reveal-inner">'+header+playerProfile(p,base,career,duplicate?"":sale)+
    '<div class="pack-profile-footer">'+(extra||'<p>'+message+(originalInSquad?' 동일 선수가 이미 등록되어 있습니다.':'')+'</p>')+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+repeat+actions+'</div></div></div></div></dialog>';
  }
- root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,marketInSquad,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
+ root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,awardReward,rewardLabel,packQuantity,seasonRewards,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,marketInSquad,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
 })(globalThis);

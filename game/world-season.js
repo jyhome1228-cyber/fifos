@@ -82,6 +82,19 @@
   return rows.map((r,i)=>({...r,rank:i+1}));
  }
  function table(c,l,full=false){return rank(l.teams.map(t=>t.id),fixtures(c,l,full),c.id+"|"+c.season+"|"+l.id);}
+ // Derive the finished league reward from exactly the same final tie-breaker as the table.
+ function leagueRewardResult(c){
+  if(!c.completedSeason||!c.fixtures?.length||!c.fixtures.every(scored))return null;
+  const ids=[...new Set(c.fixtures.flatMap(f=>[f.home,f.away]))];
+  if(!ids.includes(c.clubId))return null;
+  const row=rank(ids,c.fixtures,c.id+"|"+c.season+"|"+c.leagueId).find(r=>r.id===c.clubId);
+  if(!row)return null;
+  const rules=comp.leagueRules(c.leagueId);
+  const playoff=Object.values(c.extraMatches||{}).find(f=>f.competition==="PO"&&f.lower===c.leagueId&&f.away===c.clubId&&scored(f));
+  const winner=playoff&&(playoff.tieWinner||playoff.penaltyWinner||(playoff.homeGoals>playoff.awayGoals?playoff.home:playoff.awayGoals>playoff.homeGoals?playoff.away:null));
+  return {season:c.season,league:c.leagueId,rank:row.rank,promoted:row.rank<=rules.automatic||winner===c.clubId};
+ }
+
  // All extra fixtures have stable season-scoped IDs and use the same stored results
  // as the live match engine. AI-only games are reproducible on reload.
  function penalties(c,f){if(f.leg===1)return f;
@@ -258,5 +271,5 @@
   if(root.FIFOSReferees)out.fixtures=out.fixtures.map(f=>root.FIFOSReferees.attach(out,f));
   return out;
  }
- root.FIFOSWorldSeason={seasonOutlook,setSeasonGoal,seasonRecord,backgroundTime,penalties,membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
+ root.FIFOSWorldSeason={leagueRewardResult,seasonOutlook,setSeasonGoal,seasonRecord,backgroundTime,penalties,membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
 })(globalThis);

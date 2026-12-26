@@ -124,25 +124,31 @@ console.log("PASS six manager achievements, separate career and season limits");
 context.saves=[];
 assert.deepEqual(Array.from(context.availableAwards(treble),a=>a.id),["first","invincible","treble"]);
 const received={...treble,managerPrizes:["first","treble","invincible"]};
-assert.equal(P.earned(received).total-P.earned(treble).total,45);
-assert.equal(P.freeCount(received,"legendary"),1);
+assert.equal(P.earned(received).total-P.earned(treble).total,265);
+assert.equal(P.freeCount(received,"legendary"),4);
 context.saves=[received];
 assert.equal(context.availableAwards(fresh).length,0);
 const carried=W.advance({...c,managerPrizes:["first"]},base);
 assert.equal(P.freeCount(carried,"standard"),1);
-assert.equal(P.earned(carried).total-P.earned({...carried,managerPrizes:[]}).total,5);
+assert.equal(P.earned(carried).total-P.earned({...carried,managerPrizes:[]}).total,35);
+const liveSeasonReward=P.seasonRewards(c)[0],archivedSeasonReward=P.seasonRewards(carried)[0];
+assert.deepEqual(liveSeasonReward,archivedSeasonReward);
+assert.equal(liveSeasonReward.tickets,95);
+assert.deepEqual(liveSeasonReward.packs,{elite85:2,legendary:1});
 console.log("PASS achievement rewards across careers and season rollover");
 const prizePlayers=[55,65,75,85].map(overall=>({id:"prize"+overall,position:"ST",overall,collection:"base"+Math.floor(overall/10)*10}));
 let inventoryTest={...fresh,managerPrizes:["first","first","invincible","treble"]};
-for(const type of ["standard","premium","legendary"]){
- assert.equal(P.freeCount(inventoryTest,type),1);
- const opened=P.open(inventoryTest,prizePlayers,type,()=>0);
- assert.equal(opened.record.cost,0);
- assert.equal(P.freeCount(opened.next,type),0);
- inventoryTest=opened.next;
+for(const [type,count] of [["standard",1],["premium",1],["legendary",3],["elite85",2],["special85",4]]){
+ assert.equal(P.freeCount(inventoryTest,type),count);
+ for(let i=0;i<count;i++){
+  const opened=P.open(inventoryTest,prizePlayers,type,()=>0);
+  assert.equal(opened.record.cost,0);
+  assert.equal(P.freeCount(opened.next,type),count-i-1);
+  inventoryTest=opened.next;
+ }
 }
 assert.equal(P.ledger(inventoryTest,prizePlayers).spent,0);
-assert.equal(P.earned(inventoryTest).total-P.earned(fresh).total,45);
+assert.equal(P.earned(inventoryTest).total-P.earned(fresh).total,265);
 console.log("PASS achievement pack opening, deduplicated receipts and zero ticket cost");
 const seasonXI=finish(first,0);
 const startingRows=(id,goals)=>["GK","LB","CB","CB","RB","CM","DM","CM","RW","LW","ST"].map((pos,i)=>[raw(id).players[i].id,pos,90,7+i/10,i===10?goals:0,i===7?goals:0]);
