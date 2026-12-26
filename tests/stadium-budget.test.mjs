@@ -2,8 +2,13 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {adaptiveRatio,frameBudget} from '../game/match-3d.mjs';
+import {adaptiveRatio,frameBudget,sustainedBudget} from '../game/match-3d.mjs';
 
+test('sustained overload caps large buffers without reducing narrow screens further',()=>{
+ assert.equal(sustainedBudget(1440,true),460/1440);
+ assert.equal(sustainedBudget(390,true),1);
+ assert.equal(sustainedBudget(1440,false),Infinity);
+});
 test('resolution ignores a single hitch and protects phone text and player detail',()=>{
  assert.equal(adaptiveRatio(900,.78,1,0,true,1),.78);
  assert.equal(adaptiveRatio(900,.78,2,0,true,1),620/900);
@@ -32,7 +37,9 @@ test('stadium worker shares a warmup, replaces stale club colours and falls back
  calls[1].worker.onmessage({data:{grass:map('grass'),lower:map('lower'),visitors:map('away')}});
  assert.equal((await scope.takeStadium(two)).lower.width,64);
  assert.deepEqual(released,['grass','lower','away']);assert.ok(calls[1].worker.done);
- const retry=scope.prepareStadium(colors,false);
+ // Re-entering the same stadium must not return the previous mount's canvases.
+ const retry=scope.prepareStadium({...colors,away:'#987654'},true);
+ assert.notEqual(retry,two);
  calls[2].worker.onerror({preventDefault(){}});
  assert.equal(await retry,undefined);assert.ok(calls[2].worker.done);
 });

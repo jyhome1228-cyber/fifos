@@ -46,5 +46,10 @@ export async function takeStadium(pending){
  if(!pending)return;
  let timer;
  try{return await Promise.race([pending,new Promise(done=>{timer=setTimeout(done,360);})]);}
- finally{clearTimeout(timer);}
+ finally{
+  clearTimeout(timer);
+  // Transfer ownership to this mount. Cancel a late worker on timeout,
+  // but never evict a newer warmup for a different fixture.
+  if(job?.ready===pending){job.cancel();job=undefined;}
+ }
 }

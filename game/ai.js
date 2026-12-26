@@ -103,7 +103,12 @@
      incidents.push(...extra.incidents.filter(e=>!prior.has(e)).map(e=>normalize(e,n)));
      posSum+=extra.possessions[0];info.possessionSamples.push(extra.possessions[0]);
      const metrics=extra.teamMetrics[0];info.metricSamples.push(metrics);for(const side of ["home","away"])for(const key of Object.keys(metrics[side]))spatialMetrics[idx][side][key]=(spatialMetrics[idx][side][key]||0)+metrics[side][key];
-     if(captureFrames)frames[idx].push(...extra.frames[0].slice(1).map(frame=>({...frame,step:n*root.FIFOSSpatial.STEPS+frame.step})));
+     // Transfer the extra minute's private samples without invoking the lazy players getter.
+     if(captureFrames)for(let j=1;j<extra.frames[0].length;j++){
+      const sample=extra.frames[0][j];
+      sample.step+=n*root.FIFOSSpatial.STEPS;
+      frames[idx].push(sample);
+     }
      // Additional live movement consumes stamina, but official appearance
      // minutes remain the conventional maximum of 90.
      for(const player of spatialState.players){if(!Number.isFinite(player.fatigue))continue;base[player.id]=player.fatigue;const record=(player.side==="home"?homeRecords:awayRecords).find(p=>p.id===player.id);if(record)record.end=round(player.fatigue);}

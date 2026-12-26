@@ -4476,7 +4476,10 @@ function handleLive(b){
 }
 
 function showPostmatch(fixture,saved){
- const celebrate=!liveSession?.fulltimeShown;postMatch={fixture};state.career=saved;state.error="";state.reportRound=null;state.tab="match";state.page="postmatch";liveSession=null;readSaves();render();
+ const celebrate=!liveSession?.fulltimeShown;
+ // Saving has succeeded. Pending UI callbacks need no replay buffers.
+ if(liveSession){liveSession.frames=[];liveSession.trace=[];}
+ postMatch={fixture};state.career=saved;state.error="";state.reportRound=null;state.tab="match";state.page="postmatch";liveSession=null;readSaves();render();
  if(celebrate&&!fixture.kicks&&!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
   el.insertAdjacentHTML?.("beforeend",finalScene(fixture));
   const scene=el.querySelector(".final-scene");

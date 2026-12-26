@@ -12,7 +12,7 @@ import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8'
 import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18';
-import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18';
+import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {finishKit} from './kit-finish.mjs?v=1';
 const PLAYERS=22,BALL_RADIUS=.11;
@@ -40,10 +40,15 @@ function cleanAtlas(original){
   atlas.width=512;atlas.height=Math.round(h*atlas.width/w);
   atlas.getContext('2d',{willReadFrequently:true}).drawImage(canvas,0,0,atlas.width,atlas.height);
   canvas.width=0;
+  original.image=atlas;
+  im.close?.();
   return neutralAtlas=atlas;
 }
 let assetsPromise=null;
-let previousSlow=false;
+let previousSlow=false,severe=false;
+export function sustainedBudget(width,limited){
+ return limited?Math.min(1,460/Math.max(width,1)):Infinity;
+}
 // Never retry a large backing store on the next match after a lost context.
 let graphicsFault=false;
 export function constrainedStart(device,discarded=false){
@@ -459,6 +464,7 @@ function applyConstants(avatar,constants){
    surface.width=surface.height=1;
    renderer=null;
   }
+  if(sharedPaint)for(const canvas of Object.values(sharedPaint))canvas.width=0;
   sharedPaint=stands=shadows=ball=shirtPixels=lastInput=lastModel=lastPasser=null;
   players.length=0;currentById.clear();resources.clear();scene?.clear();
  }
@@ -466,7 +472,7 @@ function applyConstants(avatar,constants){
   // Allocate the backing store before requesting WebGL. Resizing a live
   // context here can wait on every previously queued upload and paint.
   const surface=document.createElement('canvas');
-  pixelRatio=Math.min(window.devicePixelRatio||1,auto?Math.min(initial.pixelRatio,renderBudget(host.clientWidth,guarded)):initial.pixelRatio);
+  pixelRatio=Math.min(window.devicePixelRatio||1,auto?Math.min(initial.pixelRatio,renderBudget(host.clientWidth,guarded),sustainedBudget(host.clientWidth,severe)):initial.pixelRatio);
   width=host.clientWidth||1;height=host.clientHeight||1;
   surface.width=Math.max(1,Math.floor(width*pixelRatio));
   surface.height=Math.max(1,Math.floor(height*pixelRatio));
@@ -1025,7 +1031,9 @@ function applyConstants(avatar,constants){
       if(stableWindows>=3&&!software)previousSlow=false;
       if(strained)highQuality=false;
       else if(stableWindows>=3&&!software&&!graphicsFault)highQuality=true;
-      const next=Math.min(renderBudget(width,software||graphicsFault||slowWindows>=2),
+      if(slowWindows>=3&&metrics.fps<14)severe=true;
+      if(stableWindows>=4)severe=false;
+      const next=Math.min(sustainedBudget(width,severe),renderBudget(width,software||graphicsFault||slowWindows>=2),
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
       if(pixelRatio!==next){pendingRatio=next;stableWindows=pressure=0;}
      }
