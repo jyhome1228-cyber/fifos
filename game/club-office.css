@@ -1,0 +1,111 @@
+/* Club office */
+#game-app :is(.office-club,.fin,.desk-contract){
+  --ink:#112f4b;--line:#d9e4ed;--ice:#eaf4fb;
+  font-variant-numeric:tabular-nums;letter-spacing:-.025em;
+}
+#game-app .office-club{margin-bottom:16px;gap:12px}
+#game-app .office-club .menu-club-venue{position:relative;isolation:isolate;min-height:220px;background:#102942;overflow:hidden}
+#game-app .office-club .menu-venue-photo{aspect-ratio:auto;width:100%;position:absolute;inset:0;height:100%;margin:0;z-index:-2}
+#game-app .office-club .menu-venue-photo img{width:100%;height:100%;object-fit:cover}
+#game-app .office-club .menu-club-venue:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#03182cdc,transparent 40%,#04172be8)}
+#game-app .office-club .menu-club-venue h2{color:white;font-size:13px}
+#game-app .office-club .menu-venue-caption{position:absolute;inset:auto 16px 16px;display:flex;align-items:center;justify-content:space-between;color:white;padding:0;background:none;border:0}
+#game-app .office-club .menu-venue-caption :is(span,strong){color:white}
+#game-app .office-club .menu-venue-caption span{color:#b3e8ff;font-size:13px}
+#game-app .office-club .menu-club-name h2{font-size:clamp(16px,1.5vw,20px)}
+#game-app .fin{gap:10px}
+#game-app :is(.fin>h1,.desk-contract>h2){font-size:18px;margin:0 0 4px}
+#game-app .fin h2{font-size:15px;margin-top:6px}
+#game-app :is(.fin,.desk-contract)>p{margin:0 0 4px;font-size:12px;line-height:1.6;word-break:keep-all}
+#game-app :is(.fin-summary,.contract-stats){background:linear-gradient(115deg,#0b223b,#21486a);border-left:3px solid #87d7ff;padding:15px;gap:12px;margin:0}
+#game-app :is(.fin-summary,.contract-stats) span{font-size:12px;color:#cee0f0}
+#game-app :is(.fin-summary,.contract-stats) b{font-size:17px;color:white;margin-top:4px}
+#game-app :is(.fin-summary div,.contract-stats span):first-child b{color:#99e1ff}
+#game-app .fin details{padding:13px}
+#game-app .fin summary{font-size:13px;justify-content:start}
+#game-app .fin summary b{margin-left:auto;color:#245576}
+#game-app .fin summary:after{content:"";width:6px;height:6px;border:solid #427495;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 3px auto}
+#game-app .fin summary:has(b):after{margin-left:6px}
+#game-app .fin details[open]>summary:after{transform:rotate(225deg)}
+#game-app .office-book .fin-grid{grid-template-columns:1fr}
+#game-app .office-book section{padding:8px 0 0;border:0}
+#game-app .fin-filter{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+#game-app .fin .fin-filter button.button{white-space:nowrap;padding:0!important;min-width:0;font-size:13px;min-height:40px;letter-spacing:-.03em}
+#game-app .fin-filter [aria-pressed=true]{background:var(--ink);color:white;box-shadow:inset 0 -3px #88dcff}
+#game-app .fin-options{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+#game-app .fin article{display:flex;flex-direction:column;padding:14px;box-shadow:0 3px 9px #10294308}
+#game-app .fin article img{height:54px;margin-bottom:6px;padding:6px 10%}
+#game-app .fin article h3{font-size:14px;overflow-wrap:anywhere}
+#game-app .fin article h3 small{white-space:nowrap}
+#game-app .fin article div{font-size:12px;padding:7px 0}
+#game-app .fin article p{min-height:0;font-size:12px}
+#game-app .fin article p:empty{margin:5px 0}
+#game-app .fin article :is(button,strong){margin-top:auto;font-size:13px;min-height:39px}
+#game-app .fin .office-signed strong{background:var(--ice);color:#145376;line-height:39px}
+#game-app .office-signed h2{margin-bottom:10px}
+#game-app .desk-contract{padding:14px}
+#game-app .desk-contract>p{margin:10px 0}
+#game-app .desk-contract :is(.contract-tools,.ops-bulk){display:flex;gap:6px;align-items:center;margin:0;padding:8px;background:#edf3f8;flex-wrap:wrap}
+#game-app .desk-contract .contract-tools{padding-bottom:0}
+#game-app .desk-contract :is(.ops-bulk,.contract-tools) :is(button,select,input[type=search]){font-size:13px;padding:0 10px;min-width:0;height:40px;min-height:40px;width:auto}
+#game-app .desk-contract .contract-tools input[type=search]{flex:1}
+#game-app .desk-contract .office-toggle{position:relative;margin:0;cursor:pointer}
+#game-app .office-toggle input{position:absolute;opacity:0;inset:0;cursor:pointer}
+#game-app .office-toggle span{display:flex;align-items:center;background:white;border:1px solid #bdcedd;padding:0 10px;font-size:12px;height:40px}
+#game-app .office-toggle input:checked+span{background:var(--ink);color:white;border-color:var(--ink)}
+#game-app .office-toggle input:focus-visible+span{outline:2px solid #2486cf}
+#game-app .contract-tools .contract-count{width:auto;flex:none;font-size:12px}
+#game-app .ops-bulk .ops-years{margin-left:auto}
+#game-app .desk-contract .bulk-quote{flex-basis:100%;font-size:12px;line-height:1.55;word-break:keep-all}
+#game-app .desk-contract .ops-contract{align-items:start;padding:0 8px;gap:8px;grid-template-columns:24px minmax(0,1fr)}
+#game-app .desk-contract .ops-contract input[type=checkbox]{appearance:none;width:22px;height:22px;background:#fff;border:1px solid #9fb7cb;cursor:pointer;margin:16px 0 0;display:grid;place-content:center;align-self:start;border-radius:0;padding:0}
+#game-app .desk-contract .ops-contract input:checked{background:#164a70;border-color:#164a70}
+#game-app .ops-contract input:checked:after{content:"";width:5px;height:10px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#game-app .desk-contract .ops-contract:has(>input:checked){background:#edf7ff;box-shadow:inset 3px 0 #338dc1}
+#game-app .desk-contract .ops-contract summary{display:grid;grid-template-columns:2fr 1fr 1fr 90px;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+#game-app .ops-contract summary[aria-disabled]{pointer-events:none}
+#game-app .desk-contract .ops-contract summary>span:last-child{justify-self:end;background:var(--ice);padding:5px 8px;font-size:12px;color:#18577d}
+#game-app .desk-contract .ops-contract:has([data-due=true]) summary>span:last-child{background:#fff0ec;color:#a53528}
+#game-app .desk-contract .ops-contract summary[aria-disabled]>span:last-child{color:#476175;background:#f1f4f7}
+#game-app .desk-contract .renew-row output{font-size:12px;line-height:1.55;word-break:keep-all}
+dialog.fe-decision .fe-decision-shell>header,#game-app #player-transaction .tx-header{background:linear-gradient(110deg,#0b2139,#204b69);padding:14px 16px}
+dialog.fe-decision .fe-decision-shell h2,#game-app #player-transaction .tx-header h2{font-size:18px}
+dialog.fe-decision .fe-decision-body{padding:16px;gap:12px}
+dialog.fe-decision footer,#game-app #player-transaction .tx-actions{position:sticky;bottom:0;background:white;padding:12px 16px;border-top:1px solid #dae4ec;z-index:2}
+dialog.fe-decision footer button,#game-app #player-transaction .tx-actions button{font-size:14px;min-height:44px}
+@media(max-width:800px){
+ #game-app .office-club .menu-club-venue{min-height:170px}
+ #game-app .fin .fin-filter button.button{font-size:12px!important}
+ #game-app .fin-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #game-app .fin-options article{padding:9px}
+ #game-app .fin-options article img{height:44px;padding:4px}
+ #game-app .fin-options article h3{font-size:13px;justify-content:center;margin-bottom:4px}
+ #game-app .fin-options article small{display:none}
+ #game-app .fin article div{letter-spacing:-.04em;font-size:11.5px}
+ #game-app .desk-contract{padding:8px}
+ #game-app :is(.fin-summary,.contract-stats){padding:12px 9px;gap:10px 4px}
+ #game-app .contract-stats span{font-size:11px}
+ #game-app .contract-stats b{font-size:14px}
+ #game-app .desk-contract .ops-bulk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #game-app .desk-contract .ops-bulk :is(button,select){width:100%;font-size:12px;padding:0 2px!important;letter-spacing:-.04em}
+ #game-app .desk-contract .ops-bulk [data-bulk=renew]{grid-column:2/-1}
+ #game-app .desk-contract .bulk-quote{grid-column:1/-1}
+ #game-app .desk-contract .ops-contract{padding:0 4px;gap:5px}
+ #game-app .desk-contract .ops-contract summary{position:relative;padding-left:40px;grid-template-columns:minmax(0,1fr) auto;gap:4px 2px;font-size:12px;min-height:43px}
+ #game-app .desk-contract .ops-contract summary strong{grid-area:1/1;font-size:13px;overflow-wrap:anywhere}
+ #game-app .desk-contract .ops-contract summary strong .squad-portrait{grid-area:auto;position:absolute;left:0;top:50%;transform:translateY(-50%);width:36px;height:36px}
+ #game-app .desk-contract .ops-contract summary>span:nth-child(2){grid-area:2/1}
+ #game-app .desk-contract .ops-contract summary>b{grid-area:2/2;text-align:right}
+ #game-app .desk-contract .ops-contract summary>span:last-child{grid-area:1/2;padding:3px 5px;font-size:11px}
+ #game-app .desk-contract .renew-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;margin:8px 0 0 -29px}
+ #game-app .desk-contract .renew-row>*{grid-column:1/-1}
+ #game-app .desk-contract .renew-row label{display:grid;grid-column:auto;gap:4px}
+ #game-app .desk-contract .renew-row :is(input,select){width:100%;min-width:0}
+}
+@media(min-width:801px){
+ #game-app .office-signed article{display:grid;grid-template-columns:1fr 1.3fr repeat(3,1fr) 1.2fr;align-items:center;gap:10px}
+ #game-app .office-signed article :is(img,strong){margin:0}
+ #game-app .office-signed article :is(h3,div){display:grid;gap:4px;justify-content:center;text-align:center;border:none}
+ #game-app .office-signed article p{grid-area:2/1/3/-1;margin:0;text-align:center}
+ #game-app .office-signed article p:empty{display:none}
+}
