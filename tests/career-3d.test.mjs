@@ -19,7 +19,8 @@ const kicks=new Set();
 for(const [index,packet] of s.frames.entries())for(const sample of packet){
  const r=sample.release;
  if(!r||r.restart||Math.abs(r.age-.1)>1e-6||kicks.has(r.kind))continue;
- const at=(sample.step-1)/packet.at(-1).step;
+ // Corner headers can meet the incoming ball between physics ticks.
+ const at=(sample.step-1-(r.early||0)/FIFOSSpatial.DT)/packet.at(-1).step;
  const {ball}=P.spatialFrame(s,index+1,at);
  assert.ok(Math.hypot(ball.x-r.x,ball.y-r.y)<1e-6,r.kind+' at contact');
  kicks.add(r.kind);

@@ -50,6 +50,10 @@
    if(run){x=Math.max(base,Math.min(89,bd+(cycle>-.4?3:-4)));y=34+lane*(9+3*cycle);}
    else {x=Math.max(base,bd-8);y=34+lane*12;}
   }
+  // Attack the channel opened by extra attention on the central forward.
+  if(wide&&bd>55&&dangerousCarrier(owner)&&!wing(owner)&&p!==owner){
+   x=Math.max(x,Math.min(93,bd+7));y=lerp(y,34+lane*6,.5);
+  }
   const offside=secondDefender(w.players,p.side,d);
   // Stagger the near and far runs. Check the shoulder while the passer
   // settles, then accelerate into the gap as the passing lane opens.
@@ -69,7 +73,7 @@
    const gap=offside-depth(p,d);
    if(gap>0&&gap<14&&depth(p,d)>bd-3){
     const runway=clamp(gap*.21+Math.max(0,owner.vx*d)*.16,.6,2.6);
-    x=Math.max(x,Math.min(94,offside+runway));
+    x=Math.max(x,Math.min(94,offside+runway*(far?1.15:1)));
     y=lerp(y,clamp(p.y+lane*3,8,H-8),.38);
    }
   }
@@ -1055,20 +1059,21 @@
      if(run<1.1||gap< -8||gap>11||lateral>10)continue;
      // Give the interception to the defender best aligned with the
      // runner's next stride. The other defender protects the central lane.
-     const nextY=q.y+q.vy*.32;
+     const anticipation=clamp(.32+skillDelta(p.def)*.005,.20,.43);
+     const nextY=q.y+q.vy*anticipation;
      const cost=Math.abs(nextY-p.y)+Math.abs(gap)*.3;
      let covered=false;
      for(const mate of w.players){
       if(mate===p||!mate.active||mate.side!==p.side||mate.row!==1||mate===press)continue;
       if(Math.abs(nextY-mate.y)+Math.abs(q.x-mate.x)*.3+.75<cost){covered=true;break;}
      }
-     if(covered)continue;
+     if(covered&&!dangerousCarrier(q))continue;
      const value=run-lateral*.42-Math.abs(gap)*.16;
      if(value>score){threat=q;score=value;}
     }
     if(threat){
      tx=lerp(tx,Math.min(tx,depth(threat,d)-1.6),.48);
-     ty=lerp(ty,lerp(threat.y+threat.vy*.35,34,.08),.55);
+     ty=lerp(ty,lerp(threat.y+threat.vy*.35,34,.08),clamp(.53+skillDelta(p.def)*.006,.40,.66));
     }
     if(marked){
      // Once an elite runner repeatedly breaks through, track his
@@ -1930,7 +1935,8 @@
     const keeper=sides[other(f.side)].find(p=>p.row===0);resolveShot(w,f,intercept.row===0?"save":"miss",keeper,minute,events,intercept.row===0?index-1+interceptT:index,b);
     // A diving parry or a block is not a clean catch. Keep the ball physically
     // in play, with defender last touch; only a crossed byline awards a corner.
-    const fromGoal=distance(b,goal(f.dir)),parry=f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?.43-skillDelta(intercept.handling)*.003:.44);
+    const offBalance=w.missed?.id===intercept.id&&w.time-w.missed.time<.22;
+    const fromGoal=distance(b,goal(f.dir)),parry=offBalance||f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?.43-skillDelta(intercept.handling)*.003:.44);
     // Preserve the actual impact before pickUp snaps the ball to its owner,
     // or a parry starts a new flight.
     if(intercept.row===0){
