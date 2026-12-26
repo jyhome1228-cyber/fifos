@@ -262,3 +262,11 @@ html[data-forza-reduce-motion="true"] .pack-opening-mode small {display:block}
 html[data-forza-reduce-motion="true"] #game-app .fe-catalog .fe-wrapper,
 html[data-forza-reduce-motion="true"] #game-app .fe-catalog .fe-wrapper::after {transition:none;animation:none}
 #game-app .career-shell .fe-catalog.pack-workspace .pack-head .pack-balance .desk-ticket {color:#472d06}
+
+#game-app .fe-catalog .weekend-summary{
+ grid-column:1/-1;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;
+ font-size:12px;line-height:1.5;letter-spacing:-.025em;
+ padding-top:9px;border-top:1px solid #879bb54d;word-break:keep-all
+}
+#game-app .fe-catalog .weekend-summary b{white-space:nowrap}
+#game-app .fe-catalog .weekend-summary span{flex:1 1 160px}
