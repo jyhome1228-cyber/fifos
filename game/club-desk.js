@@ -4,9 +4,13 @@
  const date=now=>Math.floor((now+offset)/day);
  const key=c=>"fe.rewards.1."+c.id;
  function load(c,now=Date.now()){
-  const r=JSON.parse(localStorage.getItem(key(c))||"null")||{day:date(now),ms:0,last:0,items:[],seq:c.giftTaken||0};
+  let r;try{r=JSON.parse(localStorage.getItem(key(c))||"null")}catch{}
+  if(!r||!Array.isArray(r.items))r={day:date(now),ms:0,last:0,items:[],seq:c.giftTaken||0};
   r.seq=Math.max(r.seq,c.giftTaken||0);
-  r.items=r.items.filter(x=>x.id>(c.giftTaken||0));
+  const paid=c.giftDays||{};
+  r.items=r.items.filter(x=>x.id>(c.giftTaken||0)&&x.index>(paid[x.day]||0));
+  // Restore completed checkpoints from the cloud career on a different device.
+  if(r.day===date(now))r.ms=Math.max(r.ms,Math.min(4,paid[r.day]||0)*step);
   return r;
  }
  function advance(r,now,elapsed,roll=Math.random){
@@ -27,9 +31,10 @@
   add(now-Math.max(start,from));r.last=now;
  }
  function claim(c,r){
-  const pending=r.items.filter(x=>x.id>(c.giftTaken||0));
+  const paid={...c.giftDays},pending=r.items.filter(x=>x.id>(c.giftTaken||0)&&x.index>(paid[x.day]||0));
   if(!pending.length)return c;
-  return {...c,giftTaken:pending.at(-1).id,giftTickets:(c.giftTickets||0)+pending.reduce((v,x)=>v+x.value,0)};
+  for(const x of pending)paid[x.day]=Math.max(paid[x.day]||0,x.index);
+  return {...c,giftTaken:pending.at(-1).id,giftDays:paid,giftTickets:(c.giftTickets||0)+pending.reduce((v,x)=>v+x.value,0)};
  }
  const hash=id=>Array.from(id).reduce((h,x)=>(h*31+x.charCodeAt(0))>>>0,17);
  function terms(c,p){

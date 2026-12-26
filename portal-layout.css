@@ -37,3 +37,10 @@ body .portal-main,body .updates-board,body .info-container,body .guide-layout,bo
  .updates-hero p:last-child{font-size:13px}
  .reader .support-grid{grid-template-columns:1fr}
 }
+
+/* Four active event destinations on the home landing page. */
+.portal-event-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #dbe3eb;background:#fff;margin:12px 0}
+.portal-event-links a{display:flex;flex-direction:column;gap:5px;min-width:0;padding:16px 18px;text-decoration:none;color:#17334f;border-right:1px solid #dbe3eb}
+.portal-event-links a:last-child{border-right:0}.portal-event-links a:hover,.portal-event-links a:focus-visible{background:#edf3f9}
+.portal-event-links span{font-size:12px;color:#53677b}.portal-event-links strong{font-size:16px;line-height:1.35;letter-spacing:-.03em}
+@media(max-width:760px){.portal-event-links{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-event-links a{padding:12px}.portal-event-links a:nth-child(2){border-right:0}.portal-event-links a:nth-child(-n+2){border-bottom:1px solid #dbe3eb}.portal-event-links strong{font-size:14px}}

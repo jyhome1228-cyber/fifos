@@ -228,3 +228,14 @@
  #game-app .desk-contract .renew-row label{display:grid;grid-template-columns:1fr;font-size:12px}
  #game-app .desk-contract .renew-row label :is(input,select){width:100%;min-width:0;padding:6px;font-size:16px}
 }
+
+/* Event hub: four compact rewards in the existing gift dialog. */
+#gift-box{max-height:90dvh;overflow:auto}
+#gift-box .gift-campaigns{display:grid;gap:0;margin-top:14px;border:1px solid #dbe3ed}
+#gift-box .gift-campaigns article{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #dbe3ed}
+#gift-box .gift-campaigns article:last-child{border-bottom:0}
+#gift-box .gift-campaigns article>div{flex:1;min-width:0;display:grid;gap:4px}
+#gift-box .gift-campaigns b{font-size:14px;font-weight:800;color:#142d46}
+#gift-box .gift-campaigns article>strong{font-size:12px;color:#274b70;text-align:right;max-width:105px;word-break:keep-all}
+#gift-box .gift-burning progress{margin:5px 0 2px}
+@media(max-width:420px){#gift-box .gift-campaigns article{padding:10px;gap:8px}#gift-box .gift-campaigns article>strong{max-width:85px}#gift-box .gift-campaigns small{font-size:11px}}

@@ -1,0 +1,45 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
+const data=new Map();
+const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+const ctx=vm.createContext({localStorage:storage});
+for(const f of ["player-packs.js","club-desk.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"..","game",f),"utf8"),ctx);
+const P=ctx.FIFOSPlayerPacks,D=ctx.ClubDesk;
+const saturday=Date.parse("2026-12-26T01:00:00Z"),sunday=saturday+86400000,monday=sunday+86400000;
+const career=()=>({id:"events",clubId:"A",season:"2026/27",fixtures:[],weekendTickets:10});
+test("weekend attendance is once daily in KST and retains old rewards",()=>{
+ let c=P.weekendAccess(career(),saturday);
+ assert.equal(c.eventCampaigns.weekendTickets,10);
+ assert.equal(P.weekendAccess(c,saturday),c);
+ c=P.weekendAccess(JSON.parse(JSON.stringify(c)),sunday);
+ assert.equal(c.eventCampaigns.weekendTickets,20);
+ assert.equal(P.weekendAccess(c,monday),c);
+ assert.equal(P.weekendAccess(c,saturday),c);
+ assert.equal(c.weekendTickets,10);
+ assert.equal(P.earned(c).total,P.earned(career()).total+20);
+});
+test("burning reaches 10/20 once, includes league and cups, and resets weekly",()=>{
+ let c=career();
+ const f={home:"A",away:"B",homeGoals:1,awayGoals:0};
+ for(let i=1;i<=21;i++){
+  const key="2026/27|"+(i%2?"league":"cup")+"|"+i+"|A|B";
+  c=P.reward(c,[],f,key,()=>.5,saturday);
+  assert.equal(P.reward(c,[],f,key,()=>.5,saturday),c);
+  if(i===9)assert.equal(c.eventCampaigns.burningTickets,0);
+  if(i===10)assert.equal(c.matchRewards[key].burning.tickets,10);
+  if(i===20)assert.equal(c.matchRewards[key].burning.tickets,20);
+ }
+ assert.equal(c.eventCampaigns.burningGames,20);
+ assert.equal(c.eventCampaigns.burningTickets,30);
+ c=P.reward(c,[],f,"2026/27|league|22|A|B",()=>.5,monday);
+ assert.equal(c.eventCampaigns.burningGames,1);
+ assert.equal(c.eventCampaigns.burningTickets,30);
+});
+test("daily login checkpoints survive a second device and cannot be claimed twice",()=>{
+ data.clear();let c=career(),r=D.load(c,saturday);
+ D.advance(r,saturday,D.step,()=>.5);
+ c=D.claim(c,r);assert.equal(c.giftTickets,6);assert.equal(D.claim(c,r),c);
+ const another=D.load(c,saturday);assert.equal(another.ms,D.step);assert.equal(another.items.length,0);
+ D.advance(another,saturday+D.step,D.step,()=>0);
+ assert.equal(another.items[0].index,2);assert.equal(D.claim(c,another).giftTickets,8);
+});

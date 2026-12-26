@@ -133,7 +133,7 @@
   return {level,played,progress,required,tickets,...(includeXP?{xp}: {})};
  }
  function earned(career){const played=(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
-  const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?50:START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
+  const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?50:START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.eventCampaigns?.weekendTickets||0)+(career.eventCampaigns?.burningTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
  }
  // Display tiers follow the original collection, never a trained player's current OVR.
  const GRADES=[
@@ -325,44 +325,37 @@
   const next={...career,specialPacks:{version:VERSION,spent:s.spent+record.cost,owned:[...new Set([...s.owned,player.id])],history:[...s.history,record]}};
   return {next,player,pack:k,record};
  }
- // The Saturday date identifies both days across month and year boundaries.
- function weekendKey(now){
-  const date=new Date(now+9*3600000),day=date.getUTCDay();
-  if(day!==6&&day!==0)return null;
-  if(day===0)date.setUTCDate(date.getUTCDate()-1);
-  return date.toISOString().slice(0,10);
+ // Calendar events use Korean dates, including week/year rollover.
+ function eventCalendar(now=Date.now()){
+  const kst=new Date(now+9*3600000),day=kst.toISOString().slice(0,10),dow=kst.getUTCDay();
+  kst.setUTCDate(kst.getUTCDate()-(dow+6)%7);
+  return {day,week:kst.toISOString().slice(0,10),weekend:dow===0||dow===6};
+ }
+ function campaignStatus(career,now=Date.now()){
+  const cal=eventCalendar(now),e=career.eventCampaigns||{};
+  return {...cal,weekendPaid:!!e.weekendDay&&e.weekendDay>=cal.day,games:e.burningWeek===cal.week?Math.min(20,e.burningGames||0):0};
+ }
+ function weekendAccess(career,now=Date.now()){
+  const c=campaignStatus(career,now);if(!c.weekend||c.weekendPaid)return career;
+  const e=career.eventCampaigns||{};
+  return {...career,eventCampaigns:{...e,weekendDay:c.day,weekendTickets:(e.weekendTickets||0)+10}};
+ }
+ function burningResult(career,now){
+  const {week,games}=campaignStatus(career,now),e=career.eventCampaigns||{};
+  if(e.burningWeek>week||games>=20)return null;
+  const count=games+1,gained=count===10?10:count===20?20:0;
+  return {state:{...e,burningWeek:week,burningGames:count,burningTickets:(e.burningTickets||0)+gained},record:{week,games:count,tickets:gained}};
  }
  function weekendSummary(career,now=Date.now()){
-  const week=weekendKey(now);
-  if(!week)return "";
-  const w=career.weekendChallenge;
-  const status=w?.week!==week?"첫 리그 3경기에서 승점 6점 달성 시 티켓 10장":
-   w.paid?"승점 "+w.points+"점 달성 · 티켓 10장 지급 완료":
-   w.games>=3?"3경기 종료 · 승점 "+w.points+"점":
-   w.games+"/3경기 · 승점 "+w.points+"/6점 · 보상 티켓 10장";
-  return '<div class="weekend-summary"><b>주말 챌린지</b><span>'+esc(status)+'</span></div>';
- }
- function weekendResult(career,f,key,now){
-  if(key.split("|")[1]!=="league"||f.cup)return null;
-  const week=weekendKey(now);
-  if(!week)return null;
-  const prior=career.weekendChallenge;
-  if(prior?.week>week)return null;
-  const last=prior?.week===week?prior:{week,games:0,points:0};
-  if(last.games>=3||last.paid)return null;
-  const diff=(f.homeGoals-f.awayGoals)*(f.home===career.clubId?1:-1);
-  const points=last.points+(diff>0?3:diff===0?1:0);
-  return {week,games:last.games+1,points,paid:points>=6};
+  const c=campaignStatus(career,now);
+  return '<div class="weekend-summary"><b>플레이 버닝!</b><span>'+c.games+'/20경기 · 10경기 10장 · 20경기 추가 20장</span></div>'+(c.weekend?'<div class="weekend-summary"><b>주말 접속 보상</b><span>'+(c.weekendPaid?'오늘 티켓 10장 지급 완료':'오늘 접속 티켓 10장')+'</span></div>':'');
  }
  function reward(career,players,f,key,rng=random,now=Date.now()){
   if(!f||!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals)||![f.home,f.away].includes(career.clubId)||career.matchRewards?.[key])return career;
   const win=f.penaltyWinner?f.penaltyWinner===career.clubId:(f.homeGoals-f.awayGoals)*(f.home===career.clubId?1:-1)>0;
   const record={ticket:1,ep:win?450:300},out={...career,matchRewards:{...career.matchRewards,[key]:record}};
-  const progress=weekendResult(career,f,key,now);
-  if(progress){
-   record.weekend=out.weekendChallenge=progress;
-   if(progress.paid)out.weekendTickets=(career.weekendTickets||0)+10;
-  }
+  const progress=burningResult(career,now);
+  if(progress){record.burning=progress.record;out.eventCampaigns=progress.state;}
   const before=managerProgress(career,key),after=managerProgress(out);
   if(after.level>before.level){
    record.managerLevel=after.level;
@@ -580,5 +573,5 @@
    '<div class="pack-reveal-inner">'+header+playerProfile(p,base,career,duplicate?"":sale)+
    '<div class="pack-profile-footer">'+(extra||'<p>'+message+(originalInSquad?' 동일 선수가 이미 등록되어 있습니다.':'')+'</p>')+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+repeat+actions+'</div></div></div></div></dialog>';
  }
- root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,VERSION,START,CLASSES,PACKS,EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,freeCount,batchQuote,openTen,open,reward,weekendSummary,face,playerCard,view};
+ root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,VERSION,START,CLASSES,PACKS,EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
 })(globalThis);
