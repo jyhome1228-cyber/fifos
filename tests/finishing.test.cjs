@@ -15,6 +15,7 @@ for(let i=0;i<12;i++){
   }
   if(e.chance==="one-on-one"){
    duels++;
+   if(e.type==="miss"&&!e.blocked)assert.ok(Math.abs(e.end.y-.5)*68<4.66,"miss within one metre of post");
    if(!e.blocked&&Math.abs(e.end.y-.5)*68>7)wayward++;
   }
   if(e.chance==="open-play"&&Math.hypot(Math.min(e.origin.x,1-e.origin.x)*105,(e.origin.y-.5)*68)>=20){

@@ -8,7 +8,7 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel17';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20';
+import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20-rebound21';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1';
 import {createGrass} from './grass.mjs?v=1-ready16';
@@ -112,7 +112,9 @@ export function strikeHeading(heading,release){
  if(release.kind==="shot"&&!release.header){
   // Commit the hips through the follow-through. Blending back to a
   // stationary pre-shot heading makes the striker turn around on contact.
-  return release.yaw+angleDelta(release.yaw,heading)*(1-smooth(-.6,-.12,release.age));
+  const windup=1-smooth(-.48,-.12,release.age);
+  const recover=smooth(release.placed?.22:.31,.56,release.age);
+  return release.yaw+angleDelta(release.yaw,heading)*(windup+recover);
  }
  const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;
@@ -630,7 +632,7 @@ function applyConstants(avatar,constants){
       (1-smooth(3,11,range))*(1-.68*smooth(2,6,p.speed)):0;
     const easePose=fresh?1:1-Math.exp(-physicsDt*10);
     slot.open=(slot.open||0)+(turn-(slot.open||0))*easePose;
-    if(release?.kind==="shot"&&!release.header&&release.age>=-.12)slot.heading=release.yaw;
+    if(release?.kind==="shot"&&!release.header&&release.age>=-.12&&release.age<(release.placed?.22:.31))slot.heading=release.yaw;
     // Shuffle facing the pitch, opening into a sprint only on a fast break.
     const inward=p.dir>0?Math.PI:0;
     if(assistant){

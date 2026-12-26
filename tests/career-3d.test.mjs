@@ -149,6 +149,13 @@ for(const packet of s.frames){
  for(const sample of packet)if(sample.release){
   const kick=sample.release,heading=strikeHeading(kick.yaw+Math.PI,{...kick,age:0});
   assert.ok(Math.cos(heading-kick.yaw)>.999);
+  if(kick.kind==="shot"&&!kick.header){
+   const stride=kick.yaw+.85;
+   const facing=age=>strikeHeading(stride,{...kick,age});
+   assert.ok(Math.abs(facing(.16)-kick.yaw)<1e-6);
+   assert.ok(Math.abs(facing(.56)-stride)<1e-6);
+   assert.ok(facing(.45)>facing(.35));
+  }
   strikes.add(kick.kind);
  }
 }

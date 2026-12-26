@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,league=C.world([require("../data/france-division-1.json")])[0],home=league.teams[0],away=league.teams[1],plan=L.defaultPlan(home),fixture={round:1,home:home.id,away:away.id};
-const stats={parries:0,forward:0,byline:0,attacker:0,defender:0,turns:0,runs:0,cover:0,goals:0};
+const stats={parries:0,second:0,forward:0,byline:0,attacker:0,defender:0,turns:0,runs:0,cover:0,goals:0};
 for(let i=0;i<10;i++){
  const c=C.createCareer("전환 QA",league,home.id,"phase3-"+i);
  const {frames,result}=A.run(home,away,c,fixture,plan,"balanced",{},[],true);
@@ -15,6 +15,7 @@ for(let i=0;i<10;i++){
    stats.parries++;
    rebound={x:b.x,side:b.side,dir:b.x<.5?1:-1,age:0};
   }
+  if(f.phase==="세컨드볼 확보"&&prev?.phase!==f.phase&&p)stats.second++;
   if(rebound){
    if((b.x-rebound.x)*rebound.dir>.012&&!rebound.out){stats.forward++;rebound.out=true;}
    if(f.restart||p){
@@ -35,6 +36,7 @@ for(let i=0;i<10;i++){
  }
 }
 assert.ok(stats.parries>10&&stats.byline>0&&stats.forward>0,"parries should allow both corners and live rebounds");
+assert.ok(stats.second>0,"live parry recovered in play");
 assert.ok(stats.attacker>0&&stats.defender>0,"both teams can recover parries");
 assert.ok(stats.runs>0&&stats.turns>0&&stats.cover>0,"exercise breaks, changes of direction and defensive cover");
 console.log(stats);
