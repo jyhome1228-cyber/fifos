@@ -158,6 +158,14 @@ function gaitWeights(speed,out){
  const locomotion=smooth(.10,.85,speed),jog=smooth(1.55,2.8,speed),sprint=smooth(3.2,5.25,speed);
  out[0]=1-locomotion;out[1]=locomotion*(1-jog);out[2]=locomotion*jog*(1-sprint);out[3]=locomotion*jog*sprint;
 }
+// MSAA must be chosen when creating the context, before the first FPS
+// sample. On constrained hardware start near the adaptive width target,
+// retaining the full initial pixel ratio on narrow, high-DPI screens.
+export function kickoffQuality(width,device,quality='auto'){
+ const limited=value=>Number.isFinite(value)&&value>0&&value<=2;
+ const compact=quality==='auto'&&(limited(device?.hardwareConcurrency)||limited(device?.deviceMemory));
+ return {antialias:!compact,pixelRatio:compact?clamp(690/Math.max(1,width),.63,1.25):1.25};
+}
 export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload();
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
@@ -170,6 +178,7 @@ export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  // A parry leaves the free arm out for balance. On a catch the second
  // glove closes around the ball and the leading arm comes in to the chest.
  const handStart=V(),handEnd=V(),aimDelta=new T.Quaternion(),identity=new T.Quaternion();
+ const up=V(0,1,0),signalAim=V(),parentRotation=new T.Quaternion();
  function aimArm(glove,target,weight){
   if(weight<=0)return;
   const arm=glove.parent.parent.parent;
@@ -198,14 +207,14 @@ export async function mount(host,{onSelect,onError,colors,quality='auto'}={}){
  }
  const ownerName=makeLabel('ball-owner'),hoverName=makeLabel('hover-player');
  function label(el,p,top=2.28){
-  if(!p){el.hidden=true;return;}
+  if(!p){if(!el.hidden)el.hidden=true;return;}
   ray.set(p.worldX,top,p.worldZ).project(camera);
   const x=(ray.x+1)*width*.5,y=(1-ray.y)*height*.5;
-  if(x<8||x>width-8||y<19||y>height-2||Math.abs(ray.z)>1){el.hidden=true;return;}
+  if(x<8||x>width-8||y<19||y>height-2||Math.abs(ray.z)>1){if(!el.hidden)el.hidden=true;return;}
   const text=p.name||String(p.number);
   if(el.textContent!==text)el.textContent=text;
   el.style.transform='translate('+Math.round(clamp(x,55,width-55))+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
-  el.hidden=false;
+  if(el.hidden)el.hidden=false;
  }
  function makeTexture(canvas,original){
   const tex=new T.CanvasTexture(canvas);tex.flipY=original.flipY;tex.colorSpace=original.colorSpace;tex.wrapS=original.wrapS;tex.wrapT=original.wrapT;tex.magFilter=original.magFilter;tex.minFilter=original.minFilter;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;
@@ -271,19 +280,24 @@ function applyConstants(avatar,constants){
  }
  function shirt(slot,n){
   if(slot.number===n)return;slot.number=n;
-  const {c,ink}=slot.kit,ctx=slot.jersey.getContext('2d');
+  const {c,ink}=slot.kit,ctx=slot.jersey.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(c,0,0);applyLook(ctx,slot.look);ctx.fillStyle=ink;ctx.font='900 55px Arial, sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),384,133,74);
   slot.skin.material.map.needsUpdate=true;
  }
  function refreshSize(){
   if(disposed||!renderer)return;
-  const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;width=w;height=h;
-  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();force=true;
+  const w=host.clientWidth,h=host.clientHeight;
+  if(!w||!h||w===width&&h===height&&renderer.getPixelRatio()===pixelRatio)return;
+  // setPixelRatio() resizes the canvas internally. Set both dimensions
+  // and resolution in one pass to avoid clearing the WebGL buffer twice.
+  width=w;height=h;renderer.setDrawingBufferSize(w,h,pixelRatio);
+  camera.aspect=w/h;camera.updateProjectionMatrix();force=true;
+  return true;
  }
  function resolution(r){
   const value=Math.min(window.devicePixelRatio||1,r);
-  if(value===pixelRatio)return;pixelRatio=value;renderer.setPixelRatio(value);refreshSize();
+  if(value===pixelRatio)return;pixelRatio=value;refreshSize();
  }
  function pick(e,ownOnly){
   if(!lastModel)return null;const r=renderer.domElement.getBoundingClientRect();
@@ -308,14 +322,18 @@ function applyConstants(avatar,constants){
   renderer?.dispose();renderer?.forceContextLoss?.();renderer?.domElement.remove();
  }
  try{
-  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
+  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
+  renderer=new T.WebGLRenderer({antialias:initial.antialias,powerPreference:'high-performance',alpha:false});
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.domElement.setAttribute('aria-label','실시간 3D 경기장');renderer.domElement.setAttribute('role','img');host.append(renderer.domElement);
   scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.3,400);updateCamera=matchCamera(camera);
   stands=buildGround(scene,renderer,colors);ball=makeFootball(scene);shadows=buildShadows(scene);
-  resolution(1.25);refreshSize();
+  // The pitch and stands never move. Shadow projection updates each visible
+  // avatar's complete rig after posing. Avoid a second traversal of all 25
+  // rigs in WebGLRenderer.render(), including the ones outside the camera.
+  scene.updateMatrixWorld(true);scene.matrixWorldAutoUpdate=false;
+  resolution(initial.pixelRatio);
   observer=new ResizeObserver(()=>{
-   if(disposed||host.hidden||!host.clientWidth||!host.clientHeight)return;
-   refreshSize();refreshPaused();
+   if(!disposed&&!host.hidden&&refreshSize())refreshPaused();
   });observer.observe(host);
   renderer.domElement.addEventListener('pointermove',hover);renderer.domElement.addEventListener('pointerleave',hover);
   renderer.domElement.addEventListener('click',click);renderer.domElement.addEventListener('webglcontextlost',lost);
@@ -331,7 +349,14 @@ function applyConstants(avatar,constants){
    const avatar=cloneSkeleton(gltf.scene),root=new T.Group(),kit=i>=PLAYERS?refereeKit:i===0?kits.homeGK:i===11?kits.awayGK:i<11?kits.home:kits.away;
    const jersey=document.createElement('canvas');jersey.width=kit.c.width;jersey.height=kit.c.height;
    const tex=collect(makeTexture(jersey,cleaned)),mat=collect(new T.MeshLambertMaterial({map:tex}));
-   let skin;avatar.traverse(o=>{if(o.isSkinnedMesh){skin=o;o.userData.careerAvatar=true;o.material=mat;o.geometry=lods.low;o.frustumCulled=false;}});
+   let skin;avatar.traverse(o=>{
+    if(!o.isSkinnedMesh)return;
+    skin=o;o.userData.careerAvatar=true;o.material=mat;o.geometry=lods.low;o.frustumCulled=false;
+    // We cull from the projected player position. Three still needs a
+    // sort centre for opaque draws. Reuse the bind-space sphere to avoid
+    // CPU skinning every vertex the first time each player enters view.
+    o.boundingSphere=lods.high.boundingSphere.clone();
+   });
    const gloves=[];
    if(i===0||i===11)for(const name of ['hand.R','hand.L']){
     const glove=new T.Mesh(gloveGeometry,gloveMaterial);
@@ -373,15 +398,20 @@ function applyConstants(avatar,constants){
   if(slot.look?.id===p.id)return;
   const profile=p.profile||p;
   slot.shape=buildFor(profile);
-  const update=(look,redraw=true)=>{
-   if(disposed||slot.look?.id!==look.id)return;
-   slot.look=look;slot.number=null;
+  const reshape=look=>{
    sculpt(sourceMesh.geometry.attributes.position,slot.positions,slot.shape,look);
    slot.shapes.high.computeVertexNormals();
-   if(redraw&&lastInput?.options.paused)refreshPaused();
   };
-  slot.look=getPalette(profile,update);
-  update(slot.look,false);
+  slot.look=getPalette(profile,look=>{
+   if(disposed||slot.look?.id!==look.id)return;
+   // Portrait colours change the texture. Only the scalp profile can
+   // change the mesh after fitting this player on the first frame.
+   if(!!slot.look.bald!==!!look.bald)reshape(look);
+   slot.look=look;slot.number=null;
+   if(lastInput?.options.paused)refreshPaused();
+  });
+  slot.number=null;
+  reshape(slot.look);
  }
  function refreshPaused(){
   // Coalesce portrait loads and resize notifications into one paused draw.
@@ -605,23 +635,26 @@ function applyConstants(avatar,constants){
     if(signal||card||assistant){
      // Point the right arm at the spot in avatar space, restoring the gait
      // before the next mixer evaluation (including paused camera redraws).
-     const bones=["upper_arm.R","forearm.R"].map(n=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)));
-     slot.pointing=bones.map(j=>[j,j.quaternion.clone()]);
-     for(const j of bones){
-      const target=new T.Vector3();
-      const parent=j.parent.getWorldQuaternion(new T.Quaternion());
-      if(signal)target.set(Math.sin(poseHeading),-.22,Math.cos(poseHeading));
+     // The two assistants carry their flags throughout the match.
+     // Cache their joints, but save the current gait on each frame.
+     slot.pointing=slot.signalBones??=["upper_arm.R","forearm.R"].map(n=>[
+      slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)),new T.Quaternion()
+     ]);
+     for(const [j,base] of slot.pointing){
+      base.copy(j.quaternion);
+      j.parent.getWorldQuaternion(parentRotation);
+      if(signal)signalAim.set(Math.sin(poseHeading),-.22,Math.cos(poseHeading));
       else if(assistant){
        const angle=2.75*(1-smooth(0,1,slot.lift));
-       target.set(p.dir*Math.sin(angle),Math.cos(angle),-.14*p.dir);
-      }else target.set(.12,1,.08);
-      target.normalize().applyQuaternion(parent.invert());
-      j.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),target);
+       signalAim.set(p.dir*Math.sin(angle),Math.cos(angle),-.14*p.dir);
+      }else signalAim.set(.12,1,.08);
+      signalAim.normalize().applyQuaternion(parentRotation.invert());
+      j.quaternion.setFromUnitVectors(up,signalAim);
      }
     }
     if(card||assistant){
      const prop=slot.root.userData.prop;
-     const hand=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName("hand.R"));
+     const hand=slot.signalHand??=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName("hand.R"));
      slot.root.worldToLocal(hand.getWorldPosition(prop.position));
      prop.rotation.set(0,-poseHeading,assistant?-p.dir*2.57*(1-smooth(0,1,slot.lift)):0);
      prop.scale.setScalar(scale);
@@ -647,6 +680,7 @@ function applyConstants(avatar,constants){
    ground.position.set(displayBall.x+air*.24,.023,displayBall.z+air*.18);
    ground.scale.setScalar((1+Math.min(.6,air*.25))*radius/BALL_RADIUS);
    ground.material.opacity=visibility*clamp(.72-air*.25,.12,.72);
+   ball.updateMatrixWorld(true);ground.updateMatrixWorld(true);
    const holder=snap.players.find(p=>p.id===b.carrierId);
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;

@@ -384,7 +384,7 @@
      const badge=top?'<span class="ten-best"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 1l3.1 6.7 7.4 1.1-5.4 5.1 1.3 7.4L12 18l-6.4 3.3 1.3-7.4-5.4-5.1 7.4-1.1z"/></svg>최고 OVR</span>':'';
      const label=(top?"최고 OVR · ":"")+esc(p.nameKo)+" OVR "+p.overall+" · "+g.name+" · "+status+" · 상세 보기";
      return '<button type="button" data-ten-index="'+index+'" aria-label="'+label+'" style="--n:'+index+';--tier:'+g.light+';--ink:'+g.color+'">'+
-      badge+(top?playerCard(p,base,false,true):batchTile(p,base,cards[0].p))+'<span class="ten-status"><b>'+g.name+'</b>'+status+'</span>'+
+      badge+batchTile(p,base,cards[0].p)+'<span class="ten-status"><b>'+g.name+'</b>'+status+'</span>'+
       (top?'<span class="ten-stats">'+bestStats(p)+'</span>':'')+'</button>';
     }).join("")+'</div><footer><div><small>'+spent+' 사용</small><b>잔액 '+currency(q,q.after)+'</b></div>'+btn("확인",'data-pack-close="1"',"primary")+'</footer>';
   }
@@ -467,7 +467,7 @@
   const fallback=thumb?' data-pack-full="'+esc(url)+'" data-full-style="'+style+'"':"";
   return '<span class="pack-face" aria-hidden="true">'+(url?'<img loading="'+(eager?'eager':'lazy')+'" decoding="async" '+(eager&&!thumb?'fetchpriority="high" ':"")+'alt="" draggable="false" src="'+esc(thumb?.url||url)+'" style="'+(thumb?.style||style)+'"'+fallback+'>':'')+'</span>';
  }
- // The small result cards use the same grade rails, without a second
+ // All receipt cards use the same grade rails, without a second
  // vector frame, hidden collection line or full-size profile controls.
  function batchTile(p,base,lead){
   const thumb=preview(p,base,lead),g=grade(p);

@@ -58,8 +58,9 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
 #crown-show .victory7 header img{width:120px;height:clamp(28px,5vh,56px);object-fit:contain}
 #crown-show .victory7>strong{font-family:inherit;font-weight:900;font-style:italic;font-size:min(11.8vw,10dvh,110px);line-height:1.14;letter-spacing:.015em;padding:0 .16em;color:transparent;background:linear-gradient(172deg,#fff 8%,#fff4bf 40%,#e4a345 55%,#fff6c5 78%,#c8872d);background-clip:text;filter:drop-shadow(0 6px 12px #020818ab)}
 .final-trophy{position:relative;width:min(63vw,36dvh,400px);aspect-ratio:1;filter:drop-shadow(0 0 28px #ffca5d55)}
-.final-trophy svg{width:100%;height:100%}
-#crown-show .final-trophy .cup-shield{position:absolute;top:33%;left:50%;transform:translate(-50%,-50%);width:18%;height:18%;object-fit:contain}
+#crown-show .final-trophy :is(.final-cup,.playoff-shield){width:100%;height:100%;object-fit:contain}
+#crown-show .victory7 h2{display:flex;align-items:center;justify-content:center;gap:.42em}
+#crown-show .winning-shield{width:1.44em;height:1.5em;object-fit:contain;flex:none}
 #crown-show .victory7 h2{margin:0;font-size:clamp(24px,min(7vw,5dvh),52px);line-height:1.2;word-break:keep-all}
 .final-board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3%;width:min(92vw,720px);border-top:1px solid #ffdc8659;padding-top:1.5dvh;font-weight:650;font-size:clamp(13px,1.9dvh,21px);word-break:keep-all}
 .final-board b{color:#ffde94;font-family:inherit;font-weight:900;font-size:clamp(24px,4dvh,46px);line-height:1}
@@ -93,4 +94,17 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
  #crown-show .pen-club{gap:4px}
  #crown-show .pen-club img{width:46px;height:46px}
  #crown-show .pen-net{height:54px;margin:24px auto 32px}
+}
+@media(max-height:540px) and (min-width:520px){
+ #game-app #crown-show .victory7{
+  display:grid;grid-template-columns:35% minmax(0,1fr);align-content:center;justify-items:center;
+  padding:10px 4vw;gap:clamp(4px,1.8vh,10px) 2vw
+ }
+ #crown-show .victory7 .final-trophy{grid-column:1;grid-row:1/7;width:min(32vw,65dvh)}
+ #crown-show .victory7 header{display:flex;align-items:center;gap:10px}
+ #crown-show .victory7 header img{width:76px;height:28px}
+ #crown-show .victory7>strong{font-size:min(6vw,10dvh)}
+ #crown-show .victory7 h2{font-size:clamp(17px,4.9dvh,24px)}
+ #crown-show .final-board{width:100%;font-size:12px}
+ #game-app #crown-show .victory7 button{margin-top:0;min-height:40px}
 }

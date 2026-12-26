@@ -39,12 +39,18 @@ for(const label of ["준결승","8강 2차전"]){
 }
 assert.deepEqual(W.seasonRecord({...archive,continental},id).trophies,["ENG2","ENG-CUP","CEC"]);
 const source=fs.readFileSync(path.join(root,"game/game.js"),"utf8");
-const context={FIFOSPlayerPacks:P,FIFOSWorldSeason:W,esc:String,campaignLabel:String};
+const context={FIFOSPlayerPacks:P,FIFOSWorldSeason:W,esc:String,campaignLabel:String,URL,base:"https://game.test/"};
+require("node:vm").runInNewContext(
+ source.slice(source.indexOf("const LEAGUE_COLORS="),source.indexOf("function leagueLogo("))+
+ source.slice(source.indexOf("function competitionTrophy("),source.indexOf("function victoryStage(")),context);
 require("node:vm").runInNewContext(source.slice(source.indexOf("function clubHistory("),source.indexOf("function worldSeasonPanel(")),context);
 const history=[archive,{...archive,season:"2027/28",continental}];
 const html=context.clubHistory({clubId:id,seasonHistory:history});
 assert.match(html,/2시즌 · 우승 5회 · 승격 2회/);
 assert.match(html,/3관왕/);
+assert.equal((html.match(/class="honour-cup"/g)||[]).length,3);
+assert.match(html,/trophies\/CEC\.svg/);
+assert.match(html,/trophies\/ENG-CUP\.svg/);
 assert.equal((html.match(/data-results="all up won"/g)||[]).length,2);
 assert.equal((html.match(/<article>/g)||[]).length,3);
 assert.ok(html.indexOf("2027/28")<html.indexOf("2026/27"));
@@ -78,6 +84,9 @@ console.log("PASS archived titles isolated by cloud account and excluded from lo
 context.cupLogo=()=>"";context.saves=[next];
 const treble={...next,seasonHistory:[{...archive,continental}]};
 assert.match(context.honourHall(treble),/통산 3회 우승/);
+assert.equal((context.honourHall(treble).match(/class="hall-cup"/g)||[]).length,3);
+assert.match(context.honourHall(treble),/trophies\/CEC\.svg/);
+assert.doesNotMatch(context.honourHall({...fresh,id:next.id}),/class="hall-cup"/);
 assert.match(context.honourHall(treble),/2 \/ 6대회 · 통산 2회/);
 assert.equal(context.cupTitles({...c,crownCup:{season:c.season,rounds,champion:id}}).length,1);
 assert.equal(context.cupTitles({...c,crownCup:{season:c.season,rounds,champion:opp}}).length,0);

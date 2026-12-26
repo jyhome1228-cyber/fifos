@@ -15,7 +15,15 @@ vm.runInContext(fs.readFileSync(path.join(root,'player-cards.js'),'utf8'),contex
 vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context);
 setTimeout(()=>{
   const get=id=>document.getElementById(id),count=(id,needle)=>(get(id).innerHTML.match(new RegExp(needle,'g'))||[]).length;
-  const clubTotal=data.reduce((n,d)=>n+d.teams.length,0),rivalTotal=data.reduce((n,d)=>n+d.rivalries.length,0);assert.equal(run('teams.length'),clubTotal);const rosterTotal=data.flatMap(d=>d.teams).reduce((n,t)=>n+t.players.length,0);assert.equal(run('players.length'),rosterTotal);assert.equal(Object.keys(audit.clips).length,rosterTotal);assert.equal(Object.keys(audit.offsetY).length,25);assert.equal(run('rivalries.length'),rivalTotal);
+  const clubTotal=data.reduce((n,d)=>n+d.teams.length,0),rivalTotal=data.reduce((n,d)=>n+d.rivalries.length,0);assert.equal(run('teams.length'),clubTotal);const rosterTotal=data.flatMap(d=>d.teams).reduce((n,t)=>n+t.players.length,0);assert.equal(run('players.length'),rosterTotal);
+  // Staged teams already have portrait clips before their leagues go live.
+  // Check the complete asset index independently of the playable roster.
+  const portraitIds=fs.readdirSync(path.join(root,'data'))
+    .filter(file=>/-division-\d+\.json$/.test(file))
+    .flatMap(file=>JSON.parse(fs.readFileSync(path.join(root,'data',file),'utf8')).teams)
+    .flatMap(team=>(team.players||[]).map(player=>player.id));
+  assert.deepEqual(Object.keys(audit.clips).sort(),portraitIds.sort());
+  assert.equal(Object.keys(audit.offsetY).length,25);assert.equal(run('rivalries.length'),rivalTotal);
   for(const row of [0,1,2])for(const col of [0,1,2]){
     const style=run('portraitStyle('+JSON.stringify({row,column:col,path:'public/assets/players/J-01.webp'})+')');
     assert.ok(style.includes('background-position:'+col*50+'% '+row*50+'%'));
