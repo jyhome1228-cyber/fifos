@@ -149,11 +149,16 @@ function makeSession(uid,loaded,user){
  }};
  return s;
 }
+async function activeAdmin(user){
+ if(!user)return false;
+ try{const snap=await getDocFromServer(doc(db,"admins",user.uid));const admin=snap.data();return snap.exists()&&admin.role==="super_admin"&&admin.status==="active";}
+ catch{return false;}
+}
 async function useAccount(user,epoch){
  phase="loading";lastError="";listener();
  try{
   const {welcomePending,managerPrizes}=await profile(user);
-  const loaded=await Promise.all(SLOT_IDS.map(slot=>loadSlot(user.uid,slot)));
+  const [loaded,isAdmin]=await Promise.all([Promise.all(SLOT_IDS.map(slot=>loadSlot(user.uid,slot))),activeAdmin(user)]);
   if(epoch!==authEpoch||auth.currentUser?.uid!==user.uid)return;
   const s=makeSession(user.uid,loaded,user);
   let saved=[];try{saved=await readBackup(user.uid);}catch{s.backupFailed=true;}
@@ -164,7 +169,7 @@ async function useAccount(user,epoch){
    if(slot.revision!==entry.expected){s.pending.set(entry.slot,{record:entry.record,expected:entry.expected});s.error="다른 기기 저장과 충돌한 복구 백업이 있습니다.";continue;}
    slot.record=entry.record;s.pending.set(entry.slot,{record:entry.record,expected:entry.expected});
   }
-  s.managerPrizes=managerPrizes;
+  s.managerPrizes=managerPrizes;s.isAdmin=isAdmin;
   s.welcomePending=welcomePending&&!s.slots.some(x=>x.record?.welcomeBundle===1);
   session=s;phase="cloud";listener();publish(s);if(s.pending.size&&!s.error)schedule(s);
  }catch(error){if(epoch!==authEpoch)return;phase="error";lastError=accountError(error);listener();}
@@ -179,7 +184,7 @@ export function connect(onChange){
   useAccount(user,epoch);
  },error=>{phase="error";lastError=accountError(error);listener();});
 }
-export function view(){return {managerPrizes:session?.managerPrizes||[],welcomePending:!!session?.welcomePending,phase,error:lastError,uid:session?.uid,email:session?.user.email||"",signedIn:!!auth.currentUser&&!auth.currentUser.isAnonymous,saveError:session?.error||"",count:session?.slots.filter(x=>x.record).length||0,pending:session?.pending.size||0};}
+export function view(){return {isAdmin:!!session?.isAdmin,managerPrizes:session?.managerPrizes||[],welcomePending:!!session?.welcomePending,phase,error:lastError,uid:session?.uid,email:session?.user.email||"",signedIn:!!auth.currentUser&&!auth.currentUser.isAnonymous,saveError:session?.error||"",count:session?.slots.filter(x=>x.record).length||0,pending:session?.pending.size||0};}
 export const storage=()=>session?.storage;
 export async function login(email,password,signup){return signup?createUserWithEmailAndPassword(auth,email,password):signInWithEmailAndPassword(auth,email,password);}
 export async function reset(email){return sendPasswordResetEmail(auth,email);}
@@ -189,6 +194,7 @@ export function retry(){const s=session;if(!s)return;s.error="";flush(s);}
 export function downloadBackup(){const s=session;if(!s||!s.pending.size)throw Error("다운로드할 미저장 데이터가 없습니다.");const url=URL.createObjectURL(new Blob([JSON.stringify([...s.pending.values()].map(v=>v.record))],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="FORZA-ELEVEN-Cloud-Recovery.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 // Commit the account receipt and career inventory in the same transaction.
 export async function claimManagerPrizes(before,next,claims){
+ if(before?.qaScenario||next?.qaScenario)throw Error("테스트 커리어는 계정 업적 보상을 지급하지 않습니다.");
  const s=session;
  if(!s||!current(s)||s.error||s.deleting||s.claiming||s.busy)throw Error("클라우드 저장이 끝난 뒤 다시 시도해 주세요.");
  if(s.pending.size)await flush(s);
@@ -207,6 +213,25 @@ export async function deleteCareer(id){
  const s=session;if(!s||!current(s)||s.pending.size||s.busy||s.deleting)throw Error("클라우드 저장이 끝난 후 삭제할 수 있습니다.");
  const entry=s.slots.find(x=>x.record?.id===id);if(!entry)throw Error("저장된 커리어를 찾을 수 없습니다.");
  s.deleting=true;try{await removeSlot(s.uid,entry.slot,entry.revision,id);if(!current(s))return;entry.record=null;entry.revision=0;publish(s);}finally{s.deleting=false;}
+}
+// Only the authenticated active administrator can create a QA snapshot in their own vacant slot.
+export async function createAdminTestCareer(record){
+ const s=session;
+ if(!s||!current(s)||!s.isAdmin||!await activeAdmin(auth.currentUser)||!current(s))throw Error("활성 관리자 계정으로 로그인해 주세요.");
+ if(record?.qaScenario!=="cec-final-v1"||!core.validSave(record)||record.welcomeBundle||record.managerPrizes?.length)throw Error("테스트 커리어 데이터 오류");
+ if(s.pending.size)await flush(s);
+ if(!current(s)||s.error||s.pending.size||s.busy||s.deleting||s.claiming)throw Error("클라우드 저장 상태를 확인해 주세요.");
+ const existing=s.slots.find(x=>x.record?.qaScenario===record.qaScenario);
+ if(existing)return existing.record;
+ const entry=s.slots.find(x=>!x.record);
+ if(!entry)throw Error("빈 클라우드 슬롯이 없습니다. 기존 커리어는 변경하지 않았습니다.");
+ s.busy=true;
+ try{
+  const revision=await writeSlot(s.uid,entry.slot,entry.revision,record);
+  if(!current(s))throw Error("계정이 바뀌었습니다. 다시 로그인해 저장 상태를 확인하세요.");
+  entry.revision=revision;entry.record=record;
+  return record;
+ }finally{s.busy=false;publish(s);}
 }
 window.addEventListener("beforeunload",event=>{if(session?.pending.size||session?.busy){event.preventDefault();event.returnValue="";}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&session?.pending.size&&!session.error)flush(session);});
