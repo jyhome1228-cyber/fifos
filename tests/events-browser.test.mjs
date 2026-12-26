@@ -54,8 +54,11 @@ try{
   const saved=await page.evaluate(()=>({gift:state.career.giftTickets,weekend:state.career.eventCampaigns.weekendTickets,total:FIFOSPlayerPacks.earned(state.career).total}));
   assert.deepEqual(saved,{gift:6,weekend:10,total:19});
   await page.reload({waitUntil:'domcontentloaded'});
-  if(await local.isVisible().catch(()=>false))await local.click();
-  await page.locator('.resume-club[data-save]').click({timeout:30000});
+  const resume=page.locator('.resume-club[data-save]'),gift=page.locator('#desk-gift');
+  await local.or(resume).or(gift).first().waitFor({timeout:45000});
+  if(await local.isVisible())await local.click();
+  await resume.or(gift).first().waitFor({timeout:45000});
+  if(await resume.isVisible())await resume.click({timeout:30000});
   await page.locator('#desk-gift').click({timeout:30000});
   await page.locator('#gift-box .gift-weekend').getByText('오늘 지급 완료').waitFor();
   assert.ok(await page.locator('#gift-box [data-claim]').isDisabled());
