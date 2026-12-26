@@ -137,3 +137,38 @@ body.game #game-app .manager-level-reward .match-ticket-copy b{font-size:15px}
   html:not([data-forza-reduce-motion=true]) body.game dialog:is(#game-settings,#gift-box,.manager-prize)[open]{animation:dialog-surface-in .16s ease-out}
 }
 @keyframes dialog-surface-in{from{opacity:.1;transform:translateY(6px)}}
+
+/* Player dossier: keep the active close target visible even when general
+   career buttons override foreground/background or the dossier scrolls. */
+body.game #game-app dialog.squad-dialog:has(.squad-player-profile){
+ max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top{
+ position:sticky;top:0;z-index:8;min-height:52px;padding:4px 8px 4px 16px;gap:8px
+}
+body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top>button.squad-close{
+ display:grid;place-items:center;flex:0 0 44px;position:relative;
+ width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;
+ border:1px solid #ffffff50;border-radius:0;background:#173750;color:#fff;
+ font-size:0;line-height:1;cursor:pointer;box-shadow:none
+}
+body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top>button.squad-close::before,
+body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top>button.squad-close::after{
+ content:"";position:absolute;top:50%;left:50%;width:18px;height:2px;
+ margin:-1px 0 0 -9px;background:#fff;transform:rotate(45deg);pointer-events:none
+}
+body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top>button.squad-close::after{transform:rotate(-45deg)}
+body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top>button.squad-close:is(:hover,:focus-visible){
+ background:#285272;border-color:#b9ddf0;color:#fff
+}
+body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top>button.squad-close:focus-visible{
+ outline:2px solid #a6ddff;outline-offset:-3px
+}
+@media(max-width:760px){
+ body.game #game-app dialog.squad-dialog:has(.squad-player-profile){
+  width:calc(100% - 12px);max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))
+ }
+ body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top{padding-left:10px;gap:6px}
+ body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top .profile-level{white-space:nowrap}
+}

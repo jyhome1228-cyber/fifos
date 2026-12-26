@@ -2584,20 +2584,25 @@ function squadDetail(s,l,t,p,plan,reading=false){
  return '<div class="squad-detail-frame squad-player-profile" '+clubTint(t)+'><header class="squad-detail-top profile-top"><span>선수 상세정보</span><span class="profile-level">'+esc(p.position)+' · OVR '+esc(p.overall??"—")+'</span><button type="button" class="squad-close" data-action="close-player" aria-label="선수 상세정보 닫기" autofocus>×</button></header><div class="profile-layout" data-view="skills"><div class="profile-switch" role="group" aria-label="선수 정보 보기"><button type="button" data-profile-view="skills" aria-pressed="true">능력치</button><button type="button" data-profile-view="bio" aria-pressed="false">프로필</button>'+(l.teams.some(x=>x.id===t.id)||t.id===s.clubId?'<button type="button" data-profile-view="season" aria-pressed="false">상태·기록</button>':'')+'</div>'+profile+'<div class="profile-data">'+bidView(s,t,p)+abilities+(t.id===s.clubId?mindsetView(s,p)+condition:"")+(l.teams.some(x=>x.id===t.id)?season:"")+'</div></div></div>';
 }
 
+let playerDialogSerial=0;
+function showPlayerProfileDialog(dialog,markup){
+ dialog.innerHTML=markup;
+ const title=dialog.querySelector("#squad-player-name");
+ if(title&&dialog.id!=="squad-player-dialog"){title.id=dialog.id+"-name";dialog.setAttribute("aria-labelledby",title.id);}
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+}
 function openSquadPlayer(id,book){
  if(book&&state.page==="dashboard"){
   const s=state.career,l=careerLeague(s),t=byClub(book.dataset.club),p=t?.players.find(x=>x.id===id);
-  const dialog=book.querySelector("#squad-player-dialog");if(!p||!dialog)return;
+  const dialog=book.querySelector("dialog[data-club-player-detail]");if(!p||!dialog)return;
   const plan=t.id===s.clubId?savedLineup(s,t):lineup.defaultPlan(t);
-  dialog.innerHTML=squadDetail(s,l,t,p,plan,true);
-  dialog.showModal();dialog.scrollTop=0;return;
+  showPlayerProfileDialog(dialog,squadDetail(s,l,t,p,plan,true));return;
  }
  if(state.page!=="dashboard"||!["overview","squad","lineup","club","training"].includes(state.tab))return;
  const s=state.career,l=careerLeague(s),t=l?.teams.find(x=>x.id===s.clubId),p=t?.players.find(x=>x.id===id),dialog=document.getElementById("squad-player-dialog");if(!p||!dialog)return;
  let plan;try{plan=["lineup","squad"].includes(state.tab)?editorPlan(s,t):savedLineup(s,t)}catch{plan=lineup.defaultPlan(t)}
- dialog.innerHTML=squadDetail(s,l,t,p,plan);
- if(!dialog.open)dialog.showModal();
- dialog.scrollTop=0;
+ showPlayerProfileDialog(dialog,squadDetail(s,l,t,p,plan));
 }
 
 // Game-native player transaction dialog. Nothing is persisted until confirmation.
@@ -4591,7 +4596,7 @@ el.addEventListener("pointerup",e=>finishCarouselDrag(e));
 el.addEventListener("pointercancel",e=>finishCarouselDrag(e,true));
 el.addEventListener("lostpointercapture",e=>finishCarouselDrag(e,true));
 el.addEventListener("pointerleave",e=>{if(coachSwipe?.id===e.pointerId&&!coachSwipe.dragging)resetCarouselDrag();});
-el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&["schedule","match","standings","records","world","cups","news"].includes(state.tab))return openClubBook(book);
+el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"||e.target.matches?.("dialog.squad-dialog")){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&["schedule","match","standings","records","world","cups","news"].includes(state.tab))return openClubBook(book);
  const columns=e.target.closest(".stats-columns");
  if(columns?.dataset?.statsColumns){
   const open=columns.getAttribute("aria-expanded")!=="true";
@@ -4696,7 +4701,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   layout.querySelectorAll("[data-profile-view]").forEach(tab=>tab.setAttribute("aria-pressed",String(tab===b)));
   b.closest("dialog").scrollTop=0;return;
  }
- if(b.dataset.action==="close-player"){document.getElementById("squad-player-dialog")?.close();return;}
+ if(b.dataset.action==="close-player"){b.closest("dialog.squad-dialog")?.close();return;}
  if(b.dataset.player||b.dataset.squadProfile){return openSquadPlayer(b.dataset.player||b.dataset.squadProfile,b.closest?.(".cb-dialog")||null);}
  if(state.page==="dashboard"&&["lineup","squad"].includes(state.tab)){
   if(b.dataset.squadPlacementClose){closeSquadPlacement();return;}
@@ -5135,18 +5140,16 @@ function clubChronicle(t,s){
 function openRecord(team,id){
  const s=state.career,l=careerLeague(s),t=byClub(team),p=t?.players.find(x=>x.id===id);
  if(!p)return;
- const dialog=document.createElement("dialog");dialog.id="squad-player-dialog";dialog.className="squad-dialog";
- dialog.setAttribute("aria-labelledby","squad-player-name");
- dialog.innerHTML=squadDetail(s,l,t,p,team===s.clubId?savedLineup(s,t):lineup.defaultPlan(t),true);
+ const dialog=document.createElement("dialog");dialog.id="record-player-dialog-"+(++playerDialogSerial);dialog.className="squad-dialog";
  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
- el.appendChild(dialog);dialog.showModal();
+ el.appendChild(dialog);showPlayerProfileDialog(dialog,squadDetail(s,l,t,p,team===s.clubId?savedLineup(s,t):lineup.defaultPlan(t),true));
 }
 function openClubBook(id){
  const s=state.career,t=byClub(id),l=seasonLeagues(s).find(x=>x.teams.some(c=>c.id===id));if(!t||!l)return;
  const dialog=document.createElement("dialog");dialog.className="cb-dialog";dialog.dataset.club=id;dialog.setAttribute("aria-label",t.nameKo+" 구단 정보");
  const own=id===s.clubId,plan=own?savedLineup(s,t):{formation:t.formation||"—"};
  dialog.innerHTML='<form method="dialog"><strong>'+esc(l.nameKo)+' · '+(own?"내 구단":"구단 정보")+'</strong><button autofocus aria-label="구단 정보 닫기">닫기</button></form>'+clubPanel(s,t,l,plan,true);
- dialog.insertAdjacentHTML("beforeend",'<dialog id="squad-player-dialog" class="squad-dialog" aria-labelledby="squad-player-name"></dialog>');
+ dialog.insertAdjacentHTML("beforeend",'<dialog id="club-player-dialog-'+(++playerDialogSerial)+'" class="squad-dialog" data-club-player-detail></dialog>');
  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
  el.appendChild(dialog);dialog.showModal();
 }
