@@ -339,6 +339,13 @@
   }
   const [bx,by]=xy(model.ball),lift=model.ball.height||0;
   if(model.trail){const [sx,sy]=xy(model.trail);ctx.save();ctx.strokeStyle=model.trail.cross?"#fff6bcbb":model.trail.shot?"#ffffffb0":"#ffffff60";ctx.lineWidth=model.trail.shot?3:1.8;ctx.beginPath();const k=model.trail.cross?.25:.63;ctx.moveTo(lerp(sx,bx,k),lerp(sy,by,k));if(model.trail.cross)ctx.quadraticCurveTo(lerp(sx,bx,.67),lerp(sy,by,.67)-lift*1.35,bx,by-lift);else ctx.lineTo(bx,by-lift);ctx.stroke();ctx.restore();}
+  for(const q of model.assistants||[]){
+   const [x,y]=xy(q);
+   ctx.save();ctx.translate(x,y);ctx.fillStyle="#dbff09";ctx.strokeStyle="#101725";ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.rotate(q.raised?0:1.9);ctx.fillStyle="#ff7821";ctx.fillRect(6,-16,11,8);
+   ctx.fillStyle="#ffea00";ctx.fillRect(6,-16,5,4);ctx.fillRect(11,-12,6,4);ctx.restore();
+  }
   if(model.official){
    const [x,y]=xy(model.official);
    ctx.save();ctx.fillStyle="#daff14";ctx.strokeStyle="#121a25";ctx.lineWidth=2;
@@ -463,8 +470,18 @@
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
   const e=s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   const official=a.official&&b.official?Object.fromEntries(["x","y","vx","vy"].map(k=>[k,lerp(a.official[k],b.official[k],t)])):null;
-  const challenge=(t<.5?a:b).challenge;
-  return {minute,official,challenge,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  const sample=t<.5?a:b,challenge=sample.challenge&&{...sample.challenge,age:sample.challenge.age+(at-sample.step)*.1};
+  // Track the live line, leaving the actual decision frozen at pass release.
+  const assistants=[-1,1].map(dir=>{
+   const depth=x=>dir===1?x:1-x;
+   let last=0,second=0;
+   for(const p of players)if(p.dir===-dir){
+    const x=depth(p.x);
+    if(x>last){second=last;last=x;}else if(x>second)second=x;
+   }
+   return {dir,x:depth(Math.max(.5,second,depth(ball.x))),y:dir===1?1.012:-.012,raised:sample.flag===dir};
+  });
+  return {minute,official,assistants,challenge,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
 
  }
  function mount(canvas,onSelect){

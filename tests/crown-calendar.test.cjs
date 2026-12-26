@@ -32,7 +32,7 @@ for(const l of ctx.world5)for(const t of l.teams){
  }
  s.crownCup={season:s.season,rounds:a.rounds};
  }
- const z=ctx.crown(s);assert.ok(z.champion);assert.equal(z.rounds.flatMap(x=>x.fixtures).length,86);assert.equal(z.rounds.filter(r=>r.leg===2).length,3);stats5.pk+=z.rounds.flatMap(x=>x.fixtures).filter(f=>f.penaltyWinner).length;
+ const z=ctx.crown(s);assert.ok(z.champion);assert.equal(z.rounds.flatMap(x=>x.fixtures).length,85);assert.equal(z.rounds.filter(r=>r.leg===2).length,2);assert.equal(z.rounds.at(-1).label,"결승");stats5.pk+=z.rounds.flatMap(x=>x.fixtures).filter(f=>f.penaltyWinner).length;
 }
 console.log(stats5)
 const start=ctx.crown(career).current.fixtures.find(f=>f.home.startsWith('ENG1')&&ctx.playableCup(f))||ctx.crown(career).current.fixtures.find(f=>ctx.playableCup(f)&&f.away.startsWith('ENG1'));

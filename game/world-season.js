@@ -152,7 +152,12 @@
     }
     for(let idx=3;idx<dates.length;idx++){
      const label=ko.fixtures.length===1?"결승":ko.fixtures.length*2+"강";
-     if(ids.length===16){
+     // Keep completed two-leg finals in old careers. An outstanding return
+     // fixture becomes the single final, without importing the prior score.
+     const final=ko.fixtures.length===1,baseFinal=final&&wrap(ko.fixtures[0],label,idx,true);
+     const oldFirst=final&&c.extraMatches?.[baseFinal.id]?.leg===1;
+     const last=oldFirst&&c.extraMatches?.[baseFinal.id+"-L2"];
+     if(ids.length===16&&(!final||last?.leg===2)){
       const legs=[];
       for(const f of ko.fixtures)pair(c,wrap(f,label,idx,true),rating,c.round>=dates[idx],dates[idx]+2,legs);
       for(const n of [1,2]){
@@ -165,7 +170,10 @@
       if(ko.champion){champion=ko.champion;break;}
       continue;
      }
-     const fixtures=ko.fixtures.map(f=>resolve(c,wrap(f,label,idx,true),rating,true,c.round>=dates[idx]));
+     const fixtures=ko.fixtures.map(f=>{
+      const single=oldFirst?{...baseFinal,id:baseFinal.id+"-L2",home:f.away,away:f.home,round:baseFinal.round+10}:wrap(f,label,idx,true);
+      return resolve(c,single,rating,true,c.round>=dates[idx]);
+     });
      rounds.push({label,fixtures});due.push(...fixtures.filter(f=>own(c,f)&&!scored(f)&&c.round>=f.leagueRound));
      if(!fixtures.every(scored))break;
      ko=comp.advanceCup({...ko,fixtures},c.season+"|"+type);if(ko.champion){champion=ko.champion;break;}

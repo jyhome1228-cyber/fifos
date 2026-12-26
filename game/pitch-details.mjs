@@ -74,9 +74,9 @@ export function buildGround(scene,renderer,colors){
  return stands;
 }
 // The player's projected joints cast one soft shadow, including the parts of
-// a diving keeper clear of the ground. Keep all 22 players and the referee in one draw call.
+// a diving keeper clear of the ground. Keep all 22 players and three officials in one draw call.
 export function buildShadows(scene){
- const count=23*18,indices=[],geo=new T.BufferGeometry();
+ const count=25*18,indices=[],geo=new T.BufferGeometry();
  const pos=new T.BufferAttribute(new Float32Array(12*count),3).setUsage(T.DynamicDrawUsage);
  const shape=new T.BufferAttribute(new Float32Array(16*count),4).setUsage(T.DynamicDrawUsage);
  for(let i=0;i<count*4;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3);

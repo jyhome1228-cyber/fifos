@@ -11,7 +11,7 @@ export function savePose(save,p,scale){
  const t=seconds<0&&hit.reaction?seconds*.76/hit.reaction:seconds;
  const dx=(e.end.x-hit.x)*105,dz=(e.end.y-hit.y)*68;
  const side=dz*p.dir>0?-1:1;
- const reach=ease(-.55,0,t),land=ease(.07,.45,t),recover=ease(.44,1.45,t);
+ const reach=ease(-.55,0,t),land=ease(.07,.51,t),recover=ease(.51,1.48,t);
  const power=reach*(1-recover),weight=ease(-.76,-.38,t)*(1-ease(1.03,1.58,t));
  const height=clamp(hit.height??.42,.21,2.7);
  // Local X is lateral. Choose the reaching glove and turn the torso towards
@@ -23,7 +23,7 @@ export function savePose(save,p,scale){
  const roll=-side*power*(angle+(.96-angle)*land);
  const clearance=.46*Math.abs(Math.sin(roll));
  const jump=Math.max(0,height/scale-1.23*Math.cos(angle)+.72*Math.sin(angle));
- const lift=scale*(clearance+jump*reach*(1-land)+.16*Math.sin(Math.PI*reach))+(t<0?.12*weight*(1-weight):0);
+ const lift=scale*(clearance+jump*reach*(1-land)+.16*Math.sin(Math.PI*reach)-.055*ease(.23,.45,t)*(1-ease(.45,.68,t)))+(t<0?.12*weight*(1-weight):0);
  const time=t<=0?.333*ease(-.76,0,t):.333+.179*land+.58*ease(.42,1.58,t);
  // Move the body by the remainder beyond the outstretched arm. Keep the
  // glove aligned on the exact frame of impact even between coarse samples.

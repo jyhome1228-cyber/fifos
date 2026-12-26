@@ -20,9 +20,15 @@ for(let i=0;i<4;i++){
  const [retained,saved]=C.read(mem);
  assert.deepEqual(retained,normal);
  const f=W.extraDue(saved,world);
- assert.equal(f.competition,'CEC');assert.equal(f.cup,'결승 2차전');
- assert.equal(f.firstHome,1);assert.equal(f.firstAway,1);assert.equal(f.homeGoals,undefined);
- assert.equal(Object.keys(saved.extraMatches).length,10);
+ const old={...saved,extraMatches:{...saved.extraMatches,[f.id]:{...f,leg:1,knockout:false,cup:"결승 1차전",homeGoals:4,awayGoals:0}}};
+ const decider=W.extraDue(old,world);
+ assert.equal(decider.home,f.away);
+ assert.equal(decider.firstHome,undefined);
+ const result=W.storeExtra(old,world,{...decider,homeGoals:1,awayGoals:0});
+ assert.equal(W.europe(result,world).CEC.champion,decider.home);
+ assert.equal(f.competition,'CEC');assert.equal(f.cup,'결승');
+ assert.ok(!f.leg&&f.knockout);assert.equal(f.firstHome,undefined);assert.equal(f.homeGoals,undefined);
+ assert.equal(Object.keys(saved.extraMatches).length,9);
  const won=W.storeExtra(saved,world,{...f,homeGoals:f.home===c.clubId?2:0,awayGoals:f.away===c.clubId?2:0});
  assert.equal(W.europe(won,world).CEC.champion,c.clubId);
  const lost=W.storeExtra(saved,world,{...f,homeGoals:f.home===c.clubId?0:2,awayGoals:f.away===c.clubId?0:2});

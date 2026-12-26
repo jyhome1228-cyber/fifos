@@ -85,7 +85,7 @@ V.finish(s);assert.equal(V.snapshot(s.fixture,90).home.goals,s.fixture.homeGoals
 for(const dir of [1,-1]){
  const striker={row:3,x:dir===1?88:17,y:33,dir,hold:.26,lastShot:99.9,shotCount:9};
  const keeper={row:0,x:dir===1?103:2,y:34,dir:-dir},trailing={row:1,x:dir===1?82:23,y:38,dir:-dir};
- const c=FIFOSSpatial.chanceFor(striker,[keeper,trailing]);assert.ok(c.one);assert.equal(FIFOSSpatial.shouldShoot(striker,c,100,()=>.99),true);
+ const c=FIFOSSpatial.chanceFor(striker,[keeper,trailing]);assert.ok(c.one);assert.equal(FIFOSSpatial.shouldShoot({...striker,vx:-dir*3},c,100,()=>0),false);assert.equal(FIFOSSpatial.shouldShoot(striker,c,100,()=>.99),true);
  const blocking={row:1,x:dir===1?94:11,y:34,dir:-dir};const blocked=FIFOSSpatial.chanceFor(striker,[keeper,blocking]);assert.equal(blocked.one,false);assert.equal(FIFOSSpatial.shouldShoot(striker,blocked,100,()=>.99),false);
  const remote={...striker,x:dir===1?70:35,y:34,hold:3,lastShot:0,shoot:99};assert.equal(FIFOSSpatial.shouldShoot(remote,FIFOSSpatial.chanceFor(remote,[keeper]),100,()=>0),false);
 }

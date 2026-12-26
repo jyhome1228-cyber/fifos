@@ -42,9 +42,9 @@ for(const l of world.filter(x=>x.id.endsWith('2'))){
   for(let f;(f=W.extraDue(c,world));){playoffs++;c=W.storeExtra(c,world,{...f,homeGoals:f.home===own?3:0,awayGoals:f.away===own?3:0})}
   C.update(mem,old,c);c=C.read(mem)[0];const next=C.advanceSeason(mem,c,world);c=C.read(mem)[0];assert.equal(JSON.stringify(c),JSON.stringify(next));
   const h=c.seasonHistory.at(-1);assert.equal(h.moves.length,24+2*Object.values(h.playoffs).flat().filter(f=>f.away===f.winner).length);assert.equal(c.leagueId,l.id.slice(0,3)+'1');
-  assert.equal(h.domestic.at(-1).fixtures[0].tieWinner,own);assert.equal(h.domestic.filter(r=>r.leg).length,6);if(y===2)assert.equal(h.continental.CEC.champion,own);
+  assert.equal(h.domestic.at(-1).fixtures[0].tieWinner,own);assert.equal(h.domestic.filter(r=>r.leg).length,4);if(y===2)assert.equal(h.continental.CEC.champion,own);
   for(const t of Object.values(h.playoffs)){assert.equal(t.length,2);for(const f of t){assert(!f.leg);assert.equal(h.tables[f.lower].find(r=>r.id===f.away).rank+h.tables[f.upper].find(r=>r.id===f.home).rank,h.tables[f.upper].length+2-(f.away===t[1].away?2:0));}}verify(h.domestic.flatMap(r=>r.fixtures));
-  for(const t of Object.values(h.continental)){assert.equal(t.rounds.length,8);verify(t.rounds.flatMap(r=>r.fixtures))}
+  for(const t of Object.values(h.continental)){assert.equal(t.rounds.length,7);assert.equal(t.rounds.at(-1).label,"결승");verify(t.rounds.flatMap(r=>r.fixtures))}
   assert.equal(h.transfers.length,2);assert(h.transfers.every(t=>t.amount>0));transfers+=2;
   for(const key of [id,sell])assert.equal(world.flatMap(l=>l.teams).filter(t=>R.withTeam(c,t).players.some(p=>p.id===key)).length,1);
   for(const q of world)assert.equal(h.leagueResults[q.id].length,q.teams.length*(q.teams.length-1));
@@ -54,8 +54,8 @@ console.log({pairs,pk,transfers,playoffs});
 // Reproduce fourth place and both possible results from the same save.
 Object.assign(ctx,{leagues:world,esc:String,button:(label,k,css,disabled)=>({label,disabled}),state:{lineupDirty:false}});
 vm.runInNewContext(src.slice(src.indexOf("function quickLeft("),src.indexOf("function careerHome("))+src.slice(src.indexOf("function cupScore("),src.indexOf("function cupWinner(")),ctx);
-assert(ctx.quickButton({},{}).disabled);
-assert(!ctx.quickButton({quickLeft:2},{}).disabled);
+assert.match(ctx.quickButton({},{}),/disabled/);
+assert.doesNotMatch(ctx.quickButton({quickLeft:2},{}),/disabled/);
 assert.equal(typeof ctx.quickButton({quickLeft:2},{cup:"결승"}),"string");
 for(const [league,idx] of [[world[3],3],[world[0],17]]){
  const club=league.teams[idx],save=C.createCareer("검증감독",league,club.id,"check-"+league.id);

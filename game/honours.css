@@ -42,3 +42,41 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
 #game-app .fe-show>.cup-ribbons i:nth-child(odd){background:#c3d9f3}
 #game-app .fe-verdict{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){#game-app .fe-show.fe-win>strong,#game-app .fe-verdict .league-winner{animation:none}}
+
+/* Cup final broadcast */
+#game-app #crown-show:has(.victory7){width:100vw;height:100dvh;max-width:none;max-height:none;overflow:auto;margin:0;background:#040d1e;border:0;padding:0}
+#crown-show .victory7{isolation:isolate;position:relative;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.25dvh,16px);text-align:center;padding:max(20px,env(safe-area-inset-top)) 4vw max(18px,env(safe-area-inset-bottom));overflow:hidden;color:white;background:#051125}
+#crown-show .victory-ground,.victory-lights,.gold-rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;object-fit:cover}
+#crown-show .victory-ground{opacity:.54;filter:saturate(.64)}
+.victory-lights{overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#ffdc8833,transparent 36%),linear-gradient(#010919e8,#0a193873 38%,#020c1ef0 75%,#040d1e)}
+.victory-lights:before,.victory-lights:after{content:"";position:absolute;inset:-22% -16% 4%;background:conic-gradient(from 142deg at 86% 0%,transparent 0deg,#fff7ce33 7deg,transparent 17deg,#ffe8aa22 22deg,transparent 34deg);transform-origin:86% 0;mask-image:linear-gradient(black 40%,transparent 96%)}
+.victory-lights:after{scale:-1 1;transform-origin:50% 0;background:conic-gradient(from 138deg at 86% 0%,transparent,#fff6d63d 9deg,transparent 19deg,#ffeba61a 24deg,transparent 35deg)}
+.gold-rain i{position:absolute;top:-3%;width:clamp(4px,.5vw,9px);height:14px;background:#ffce60;opacity:0}
+.gold-rain i:nth-child(3n){background:#fff6d9}.gold-rain i:nth-child(4n){background:var(--silk);border:1px solid #fff6}
+.gold-burst{position:absolute;width:min(34vw,420px);aspect-ratio:1;translate:-50% -50%;opacity:0;background:repeating-conic-gradient(#fff5ce 0deg,#ffbe52 1deg,transparent 1.5deg 9deg);mask-image:radial-gradient(closest-side,transparent 44%,#000 68%,transparent 100%)}
+#crown-show .victory7 header{display:grid;justify-items:center;gap:7px;color:#ffe1a1;font-size:clamp(12px,1.6dvh,18px);font-weight:700}
+#crown-show .victory7 header img{width:120px;height:clamp(28px,5vh,56px);object-fit:contain}
+#crown-show .victory7>strong{font-family:inherit;font-weight:900;font-style:italic;font-size:min(11.8vw,10dvh,110px);line-height:1.14;letter-spacing:.015em;padding:0 .16em;color:transparent;background:linear-gradient(172deg,#fff 8%,#fff4bf 40%,#e4a345 55%,#fff6c5 78%,#c8872d);background-clip:text;filter:drop-shadow(0 6px 12px #020818ab)}
+.final-trophy{position:relative;width:min(63vw,36dvh,400px);aspect-ratio:1;filter:drop-shadow(0 0 28px #ffca5d55)}
+.final-trophy svg{width:100%;height:100%}
+#crown-show .final-trophy .cup-shield{position:absolute;top:33%;left:50%;transform:translate(-50%,-50%);width:18%;height:18%;object-fit:contain}
+#crown-show .victory7 h2{margin:0;font-size:clamp(24px,min(7vw,5dvh),52px);line-height:1.2;word-break:keep-all}
+.final-board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3%;width:min(92vw,720px);border-top:1px solid #ffdc8659;padding-top:1.5dvh;font-weight:650;font-size:clamp(13px,1.9dvh,21px);word-break:keep-all}
+.final-board b{color:#ffde94;font-family:inherit;font-weight:900;font-size:clamp(24px,4dvh,46px);line-height:1}
+.final-note{color:#eecc89;font-size:clamp(13px,1.65dvh,18px);font-weight:700}
+#game-app #crown-show .victory7 button{margin-top:1.4dvh;background:linear-gradient(110deg,#eabb6d,#fff3c8,#e7b667);color:#101d30;padding:0 32px;min-height:46px;font-size:15px;font-weight:800}
+@keyframes lift7{0%{transform:translateY(15vh) scale(.4);opacity:0}70%{transform:translateY(-1.5vh) scale(1.04)}100%{transform:none;opacity:1}}
+@keyframes beam7{from{transform:rotate(-8deg)}to{transform:rotate(14deg)}}
+@keyframes burst7{0%{transform:scale(.04);opacity:0}25%{opacity:.95}100%{transform:scale(1.15);opacity:0}}
+@keyframes rain7{0%{opacity:0}9%,82%{opacity:1}100%{opacity:0;transform:translate(calc(var(--drift)*12vw),110dvh) rotate(500deg) rotateY(760deg)}}
+@keyframes board7{from{opacity:0;transform:translateY(20px)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) .victory7{
+  & .final-trophy{animation:lift7 1s cubic-bezier(.23,.81,.32,1) both}
+  & .victory-lights:before,& .victory-lights:after{animation:beam7 3.2s ease-in-out infinite alternate}
+  & .gold-burst{animation:burst7 1.65s ease-out 2}
+  & .gold-rain i{animation:rain7 var(--speed) var(--delay) linear 2}
+  &>strong{animation:board7 .55s .22s both}
+  & h2,& .final-board,& .final-note{animation:board7 .55s .78s both}
+ }
+}

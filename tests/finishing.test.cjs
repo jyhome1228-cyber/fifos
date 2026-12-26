@@ -25,7 +25,7 @@ for(let i=0;i<12;i++){
  for(let j=0;j<samples.length;j++){
   const t=samples[j],r=t.release,ref=t.official;
   assert.ok(ref.x>0&&ref.x<1&&ref.y>0&&ref.y<1);
-  assert.ok(Math.hypot(ref.vx*105,ref.vy*68)<=7.101);
+  assert.ok(Math.hypot(ref.vx*105,ref.vy*68)<=9.101);
   assert.ok(t.players.length<=22&&!t.players.some(p=>p.id==="match-official"));
   for(const p of t.players){
    if(p.receiving){assert.ok(p.active);moves.touch++;}

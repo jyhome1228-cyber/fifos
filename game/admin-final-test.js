@@ -25,8 +25,7 @@
    const fixture=W.extraDue(c,world);
    if(!fixture||fixture.competition!=="CEC")break;
    if(/^결승(?: |$)/.test(fixture.cup)){
-    if(fixture.leg===1){c=W.storeExtra(c,world,{...fixture,homeGoals:1,awayGoals:1});continue;}
-    if(fixture.leg!==2||fixture.firstHome!==1||fixture.firstAway!==1||hasScore(fixture)||!C.validSave(c))throw Error("결승 시작 상태 오류");
+    if(fixture.leg||!fixture.knockout||hasScore(fixture)||!C.validSave(c))throw Error("결승 시작 상태 오류");
     return c;
    }
    c=W.storeExtra(c,world,{...fixture,homeGoals:fixture.home===CLUB?3:0,awayGoals:fixture.away===CLUB?3:0});

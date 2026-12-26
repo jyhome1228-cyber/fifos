@@ -11,6 +11,13 @@ assert.equal(s.frames.length,90);
 const report=JSON.stringify(s.fixture),frames=s.frames;let samples=0,maxStep=0,previous=null;
 for(let n=1;n<=90;n++)for(const q of [0,.25,.5,.75,1]){
  const frame=P.spatialFrame(s,n,q),view=worldFrame(frame);
+ assert.equal(frame.assistants.length,2);
+ for(const ar of frame.assistants){
+  const depth=x=>ar.dir>0?x:1-x;
+  const defenders=frame.players.filter(p=>p.dir===-ar.dir).map(p=>depth(p.x)).sort((a,b)=>b-a);
+  assert.ok(Math.abs(depth(ar.x)-Math.max(.5,depth(frame.ball.x),defenders[1]))<1e-8);
+  assert.ok(ar.y<0||ar.y>1);
+ }
  assert.equal(view.players.length,frame.players.length);
  assert.equal(new Set(view.players.map(p=>p.id)).size,frame.players.length);
  for(let i=0;i<view.players.length;i++){const a=frame.players[i],b=view.players[i];assert.equal(b.worldX,(a.x-.5)*105);assert.equal(b.worldZ,(a.y-.5)*68);assert.ok(Number.isFinite(b.speed));if(previous){const p=previous.players.find(p=>p.id===b.id);if(p)maxStep=Math.max(maxStep,Math.hypot(b.worldX-p.worldX,b.worldZ-p.worldZ));}}
