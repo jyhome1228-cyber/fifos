@@ -103,6 +103,12 @@
   if(spent!==s.spent||s.owned.length!==ids.size||s.owned.some(id=>!ids.has(id)))throw Error("선수팩 보유 기록 오류");
   return {...s,history};
  }
+ // Market acquisitions are squad members, not consumed pack copies. Later
+ // duplicate cards remain available to sell or trade without removing the player.
+ function marketInSquad(career,id){
+  return (career.signings||[]).some(x=>x.player?.id===id&&x.player.specialOrigin==="market")&&
+   !(career.sales||[]).some(x=>x.player?.id===id)&&!(career.cardArchive||[]).some(p=>p.id===id)&&!(career.freeAgents||[]).some(p=>p.id===id);
+ }
  function cardCopies(career,log=career.specialPacks){
   const sold=new Map(),disposed=new Set((career.cardSales||[]).map(x=>x.cardId)),traded=new Set((log?.history||[]).flatMap(h=>h.packId==="trade"?(h.tradeInputs||[]).map(x=>x.cardId):[])),registered=new Set((career.recruits||[]).map(p=>p.id));
   for(const sale of career.sales||[]){const id=sale.player?.id;if(id&&sale.player.specialOrigin!=="market")sold.set(id,(sold.get(id)||0)+1);}
@@ -573,7 +579,7 @@
    const raw=lookup.get(r.playerId);
    return raw?openingDialog(pack(r.packId),base,r.quote?raw:effectivePlayer(career,raw),null,r,lookup):"";
   }
-  const s=ledger(career,players),e=earned(career),left=e.total-s.spent,copies=cardCopies(career,s),active=copies.filter(c=>["storage","registered"].includes(c.state)),stored=copies.filter(c=>c.state==="storage"),counts=new Map(),storageCounts=new Map(),owned=new Set(active.map(c=>c.playerId)),registered=new Set((career.recruits||[]).map(p=>p.id)),lookup=new Map(players.map(p=>[p.id,p])),filter=GRADES.find(g=>g.id===ui.filter)?.id||meta(ui.filter)?.id||"all",mode=["all","duplicates"].includes(ui.collectionMode)?ui.collectionMode:"owned";
+  const s=ledger(career,players),e=earned(career),left=e.total-s.spent,copies=cardCopies(career,s),active=copies.filter(c=>["storage","registered"].includes(c.state)),stored=copies.filter(c=>c.state==="storage"),counts=new Map(),storageCounts=new Map(),owned=new Set(active.map(c=>c.playerId)),registered=new Set([...(career.recruits||[]).map(p=>p.id),...[...owned].filter(id=>marketInSquad(career,id))]),lookup=new Map(players.map(p=>[p.id,p])),filter=GRADES.find(g=>g.id===ui.filter)?.id||meta(ui.filter)?.id||"all",mode=["all","duplicates"].includes(ui.collectionMode)?ui.collectionMode:"owned";
   // The dialog does not need the shop, probability tables, or collection grid.
   if(ui.dialogOnly)return ui.reveal?revealDialog(ui.reveal,lookup,base,owned,registered,ui.error,career,ui.rosterIds||[],left):"";
   for(const c of active)counts.set(c.playerId,(counts.get(c.playerId)||0)+1);
@@ -687,8 +693,8 @@
   const tier=grade(p);
   const registeredRole=career.lineup?.ids.includes(p.id)?"선발":career.lineup?.bench.includes(p.id)?"후보":"예비";
   const message=registered.has(p.id)?"선수단 "+registeredRole+" 명단에 등록되어 있습니다."+(stored?" 추가 카드 "+stored+"장이 보관함에 있습니다.":" 전술에서 직접 배치할 수 있습니다."):owned.has(p.id)?'보관함에 카드 '+stored+'장이 저장되었습니다.'+(sold?" 이미 이적한 선수입니다.":originalInSquad||!r.detail?"":" 등록 후 전술에서 배치하세요."):"아직 획득하지 않은 선수입니다.";
-  const saleCard=copies.slice().reverse().find(x=>x.state==="storage"),duplicate=copies.length>1&&saleCard;
-  const extra=duplicate?'<div class="copy-strip"><div><strong>동일 카드 '+copies.length+'장</strong><small>선수단 '+(copies.length-stored)+'장 · 보관함 '+stored+'장</small></div>'+btn("1장 판매 · "+salePrice(raw).toLocaleString("ko-KR")+" EP",'data-pack-sell="'+esc(saleCard.cardId)+'"')+'</div>':"";
+  const saleCard=copies.slice().reverse().find(x=>x.state==="storage"),duplicate=copies.length>1&&saleCard,marketRegistered=marketInSquad(career,p.id);
+  const extra=duplicate?'<div class="copy-strip"><div><strong>동일 카드 '+copies.length+'장</strong><small>'+(marketRegistered?'이적 영입 선수 등록':'선수단 '+(copies.length-stored)+'장')+' · 보관함 '+stored+'장</small></div>'+btn("1장 판매 · "+salePrice(raw).toLocaleString("ko-KR")+" EP",'data-pack-sell="'+esc(saleCard.cardId)+'"')+'</div>':"";
   const sale= saleCard?'<div class="pack-sale-note"><span>판매 가능 '+stored+'장 · 1장당 <b>'+salePrice(raw).toLocaleString("ko-KR")+' EP</b></span><small>등록한 선수는 판매되지 않습니다.</small>'+btn("카드 1장 판매",'data-pack-sell="'+esc(saleCard.cardId)+'"')+'</div>':"";
   // The result belongs to this draw only. Opening a profile never offers another draw.
   const record=career.specialPacks?.history?.at(-1);
@@ -718,5 +724,5 @@
    '<div class="pack-reveal-inner">'+header+playerProfile(p,base,career,duplicate?"":sale)+
    '<div class="pack-profile-footer">'+(extra||'<p>'+message+(originalInSquad?' 동일 선수가 이미 등록되어 있습니다.':'')+'</p>')+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+repeat+actions+'</div></div></div></div></dialog>';
  }
- root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
+ root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,marketInSquad,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
 })(globalThis);

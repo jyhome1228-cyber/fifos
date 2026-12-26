@@ -51,3 +51,30 @@ for(const k of P.EP_PACKS.filter(k=>!k.box)){
  assert(weighted<k.ep);
 }
 console.log("Legend market:",count,"/ 10000; prices, saved careers, budgets, non-duplicate purchases and resale passed");
+
+// A market signing and later independent pack acquisition of the same
+// player must not look like a second signable player or consume that copy.
+const packId="legendary",groups=P.eligible(players,[],packId),total=groups.reduce((n,g)=>n+g.weight,0);
+let offset=0,rolls;
+for(const g of groups){
+ const i=g.players.findIndex(p=>p.id===id);
+ if(i>=0){rolls=[(offset+g.weight/2)/total,(i+0.5)/g.players.length];break;}
+ offset+=g.weight;
+}
+assert(rolls,"same legend available in pack");
+const duplicate=P.open({...signed,welcomeBundle:1},players,packId,()=>rolls.shift());
+assert.equal(duplicate.player.id,id);
+assert(P.marketInSquad(duplicate.next,id));
+assert.equal(P.cardCopies(duplicate.next).find(x=>x.cardId===duplicate.record.cardId).state,"storage");
+assert.throws(()=>R.register(duplicate.next,players,team,id));
+const url=new URL("https://example.test/");
+const view=P.view(duplicate.next,players,url,{surface:"collection",collectionMode:"owned",reveal:{playerId:id,cardId:duplicate.record.cardId,detail:true,phase:"revealed"}});
+assert(view.includes("등록 · 보관 1장"));
+assert(view.includes('data-pack-tactics="'+id+'"'));
+assert(!view.includes('data-pack-register="'+id+'"'));
+const resale=P.sell(duplicate.next,players,duplicate.record.cardId);
+assert(R.withTeam(resale.next,team).players.some(p=>p.id===id));
+assert.equal(E.ledger(resale.next).balance,E.ledger(duplicate.next).balance+P.salePrice(duplicate.player));
+assert(P.marketInSquad(resale.next,id));
+assert(!P.marketInSquad(R.returnToCards(resale.next,team,id),id));
+console.log("Market signing + pack duplicate: labels, tactics link, registration block, sale and squad preservation PASS");
