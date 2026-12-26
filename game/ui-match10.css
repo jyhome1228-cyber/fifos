@@ -1,0 +1,150 @@
+/* Match preparation, preview, broadcast and final whistle share control sizes.
+   Keep the pitch and the timing of the event animations independent. */
+#game-app :is(.match-prep,.pm-shell,.broadcast-shell,.postmatch-shell){
+ --match-control:40px;
+ --match-accent:#8ad8ff;
+ --match-ink:#102c49;
+}
+#game-app :is(.match-prep,.pm-shell,.broadcast-shell,.postmatch-shell) button:focus-visible{
+ outline:2px solid #308cd2;outline-offset:2px;
+}
+#game-app :is(.broadcast-topbar,.broadcast-pitch-card,.pm-top) button:focus-visible{
+ outline-color:#b4e9ff;
+}
+#game-app .match-prep .prep-versus b,
+#game-app .pm-fixture-hero .pm-vs,
+#game-app .pm-fixture-label .matchday-label{
+ font-family:inherit;font-weight:850;font-style:italic;letter-spacing:-.045em;
+}
+#game-app .match-prep .prep-versus{justify-items:center;gap:5px}
+#game-app .match-prep .prep-versus b{color:#1f496a}
+#game-app .pm-fixture-hero .pm-vs{color:#b1e8ff;font-size:clamp(18px,2.3vw,33px)}
+#game-app .pm-fixture-hero .pm-vs::before{background:#0c2543e6;border-color:#a4d7ff78}
+#game-app .match-prep .prep-book strong,
+#game-app .pm-team-hero h2,
+#game-app .broadcast-shell .broadcast-team strong,
+#game-app .result-fulltime .ft-stage .ft-team strong{
+ word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;
+}
+#game-app .match-prep .prep-book{min-width:0;max-width:100%}
+#game-app .match-prep .prep-match-card .menu-match-actions{align-items:stretch}
+#game-app .match-prep .menu-match-actions button.button,
+#game-app .match-prep>.competition-head .button,
+#game-app .pm-shell .pm-cancel{
+ min-height:var(--match-control);padding-block:7px;font-size:13px;
+}
+#game-app .match-prep .menu-match-actions .fe-quick{min-height:var(--match-control);background:white}
+#game-app .match-prep .menu-match-actions .fe-quick button{
+ min-height:calc(var(--match-control) - 2px);border:0;padding-inline:4px;
+}
+#game-app .match-prep .menu-match-actions .fe-quick button.button{width:auto;min-width:0;gap:6px}
+#game-app .match-prep .menu-match-actions .fe-quick .button b{margin:0;font-size:12px;letter-spacing:0}
+#game-app .match-prep .menu-match-actions .fe-quick .fe-quick-info{
+ flex:0 0 var(--match-control);border-left:1px solid #c8d7e5;cursor:pointer;
+}
+#game-app .match-prep .menu-match-actions [data-action=simulate]{gap:7px}
+#game-app .match-prep .menu-match-actions [data-action=simulate]::before{
+ content:"";width:8px;height:10px;flex:none;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);
+}
+#game-app .match-prep .prep-bottom .tactic-choices button[aria-pressed=true]{background:#ecf6ff;border-color:#28628d;box-shadow:inset 3px 0 #28628d}
+#game-app .match-prep .prep-bottom .tactic-choices button strong{font-size:14px}
+#game-app .match-prep .prep-bottom .tactic-choices button small{line-height:1.45;overflow-wrap:anywhere}
+#game-app .pm-actions .match-view-picker button,
+#game-app .broadcast-shell .broadcast-pitch-card :is(.match-view-picker,.match-camera-picker) button,
+#game-app .broadcast-shell .broadcast-topbar .live-controls :is(.button,.live-speeds button){
+ min-height:var(--match-control);min-width:var(--match-control);font-weight:700;
+}
+#game-app .pm-actions .match-view-picker button[aria-pressed=true]{background:var(--match-ink);border-color:var(--match-ink);box-shadow:inset 0 -3px var(--match-accent)}
+#game-app .broadcast-shell .broadcast-topbar .live-controls .live-speeds button[aria-pressed=true],
+#game-app .broadcast-shell .broadcast-pitch-card :is(.match-view-picker,.match-camera-picker) button[aria-pressed=true]{
+ color:#0a233c;background:var(--match-accent);border-color:var(--match-accent)
+}
+#game-app .broadcast-shell .broadcast-topbar .live-controls .button:enabled{
+ background:#fff;color:var(--match-ink);border:1px solid #fff;box-shadow:none;
+}
+#game-app .broadcast-shell .broadcast-score-center,
+#game-app .pm-shell .pm-scout-row,
+#game-app .postmatch-shell .result-receipt{font-variant-numeric:tabular-nums}
+#game-app .pm-top,#game-app .broadcast-shell .broadcast-topbar,#game-app .postmatch-shell .postmatch-header{
+ background:linear-gradient(110deg,#0c243e,#1f496a);color:white;
+}
+#game-app .postmatch-body .mobile-play-nav button[aria-pressed=true]{box-shadow:inset 0 -3px var(--match-accent)}
+@media(hover:hover){
+ #game-app .match-prep .menu-match-actions .fe-quick button:enabled:hover,
+ #game-app .broadcast-shell .broadcast-topbar .live-controls .button:enabled:hover{background:#dff3ff;color:#123b5b}
+ #game-app .match-prep .prep-bottom .tactic-choices button:hover{border-color:#3473a6}
+}
+@media(max-width:850px){
+ #game-app :is(.match-prep,.pm-shell,.broadcast-shell,.postmatch-shell){--match-control:44px}
+ #game-app .match-prep .prep-bottom :is(h2,h3){font-size:15px}
+ #game-app .match-prep .prep-match-card .prep-opponent{font-size:12px}
+ #game-app .pm-shell .pm-cancel{font-size:12px;padding-inline:9px}
+ #game-app .pm-shell .pm-lineup-switch button{min-height:44px}
+ #game-app .broadcast-shell .broadcast-topbar .live-controls{max-width:none}
+ #game-app .broadcast-shell .broadcast-topbar .live-controls .live-speeds button{padding:4px;font-size:12px}
+ #game-app .broadcast-shell .broadcast-stadium .broadcast-team strong{line-height:1.3}
+ #game-app .broadcast-shell .match-camera-picker button{padding-inline:7px}
+ #game-app .broadcast-shell .match-camera-picker .match-camera-zoom{margin-left:0}
+}
+@media(max-width:480px){
+ #game-app .match-prep .prep-bottom .tactic-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-app .match-prep .prep-bottom .tactic-choices button{
+  grid-template-columns:auto 1fr;gap:7px 8px;align-items:center;padding:10px;
+ }
+ #game-app .match-prep .prep-bottom .tactic-choices button:last-child:nth-child(odd){grid-column:1/-1}
+ #game-app .match-prep .prep-bottom .tactic-choices .strategy-map{width:42px;height:27px}
+ #game-app .match-prep .prep-bottom .tactic-choices button small{grid-column:1/-1;font-size:12px}
+ #game-app .match-prep .prep-bottom .tactic-choices button strong{font-size:13px}
+ #game-app .pm-team-hero .pm-side-label{font-size:10px;line-height:1.45}
+ #game-app .broadcast-shell .broadcast-topbar{padding:6px 7px}
+ #game-app .broadcast-shell .broadcast-topbar .live-controls .button{font-size:12px;padding-inline:7px}
+ #game-app .broadcast-shell .broadcast-topbar .competition-label{line-height:1.35}
+ #game-app .broadcast-shell .broadcast-pitch-heading .broadcast-legend>span{min-height:36px}
+ #game-app .broadcast-shell .broadcast-pitch-card .match-camera-picker{gap:3px}
+}
+@media(max-width:365px){
+ #game-app .pm-shell .pm-actions .match-view-picker>span{display:none}
+ #game-app .broadcast-shell .broadcast-topbar .live-controls .live-speeds button{min-width:35px}
+ #game-app .broadcast-shell .broadcast-topbar .live-controls .button{font-size:11px;padding-inline:5px}
+ #game-app .broadcast-shell .broadcast-pitch-card .match-camera-picker .match-camera-zoom{width:100%;justify-content:center}
+ #game-app .match-prep .prep-match-card .prep-opponent{font-size:11px}
+ #game-app .match-prep .prep-bottom .tactic-choices button{padding-inline:7px;gap:6px}
+ #game-app .career-shell .match-prep .prep-team strong{font-size:13px}
+ #game-app .match-prep .competition-head .button{font-size:12px;padding-inline:7px}
+}
+/* The idle panel keeps the same footprint as each live incident card. */
+#game-app .broadcast-shell .broadcast-event-status{
+ position:relative;isolation:isolate;overflow:hidden;
+ border-left:3px solid #3275a4;background:linear-gradient(110deg,#fff 32%,#e4f1fa);
+}
+#game-app .broadcast-shell .broadcast-event-status::after{
+ content:"";position:absolute;right:4%;top:50%;transform:translateY(-50%);z-index:-1;
+ width:min(28%,120px);aspect-ratio:1.65;border:1px solid currentColor;color:#296291;opacity:.17;pointer-events:none;
+ background:
+  radial-gradient(circle at center,currentColor 1px,transparent 1.5px),
+  radial-gradient(circle at center,transparent 16%,currentColor 16% 17.5%,transparent 18%),
+  linear-gradient(currentColor,currentColor) center/1px 100%,
+  linear-gradient(currentColor,currentColor) left 27%/16% 1px,
+  linear-gradient(currentColor,currentColor) left 73%/16% 1px,
+  linear-gradient(currentColor,currentColor) 16% center/1px 46%,
+  linear-gradient(currentColor,currentColor) right 27%/16% 1px,
+  linear-gradient(currentColor,currentColor) right 73%/16% 1px,
+  linear-gradient(currentColor,currentColor) 84% center/1px 46%;
+ background-repeat:no-repeat;
+}
+#game-app .broadcast-shell .broadcast-event-status>strong{font-size:clamp(16px,1.26vw,18px);color:#143958}
+#game-app .broadcast-shell .broadcast-event-status>small{word-break:keep-all;overflow-wrap:anywhere}
+body.game:has(#game-app[data-scene="prematch"]) .game-utility-bar::before{
+ content:"";width:125px;height:18px;background:url("./forza-eleven-wordmark.svg") left center/contain no-repeat;
+}
+@media(min-width:601px){
+ #game-app .match-prep .fe-quick [role=tooltip]{
+  left:auto;right:0;width:min(285px,100%);
+ }
+ #game-app .match-prep .fe-quick [role=tooltip]::after{
+  left:auto;right:calc(var(--match-control) / 2 - 6px);
+ }
+}
+@media(min-width:851px){
+ #game-app .match-prep .fe-quick [role=tooltip]{width:285px}
+}

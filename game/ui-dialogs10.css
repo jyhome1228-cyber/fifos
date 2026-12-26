@@ -1,0 +1,139 @@
+/* Game dialogs only. Player and pack showcases retain their own layout. */
+body.game:has(dialog.manager-prize[open]){overflow:hidden}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize){
+  --dialog-head:linear-gradient(106deg,#102c49,#1f496a);
+  --dialog-ink:#102c49;
+  --dialog-primary:#1f496a;
+  --dialog-space:clamp(12px,3vw,18px);
+  --dialog-tap:40px;
+  --room:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height:var(--room);overscroll-behavior:contain;scrollbar-width:thin;
+  color:var(--dialog-ink);font-variant-numeric:tabular-nums;letter-spacing:-.025em;
+  box-shadow:0 18px 58px #071a3160;
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize)::backdrop{
+  background:#07192fb5;backdrop-filter:blur(3px)
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head){
+  background:var(--dialog-head)!important;min-height:52px;padding:6px var(--dialog-space);gap:8px;border:0
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head) h2{
+  font-size:17px;line-height:1.35;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere
+}
+/* Draw the close mark rather than depending on a multiplication-sign glyph. */
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head)>button{
+  display:grid;place-items:center;flex:none;position:relative;color:white;
+  width:var(--dialog-tap);height:var(--dialog-tap);min-width:var(--dialog-tap);
+  padding:0;border:0;background:transparent;margin:0 -7px 0 0;font-size:0;cursor:pointer
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head)>button::before,
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head)>button::after{
+  content:"";position:absolute;top:50%;left:50%;margin:-1px 0 0 -9px;width:18px;height:2px;background:currentColor;transform:rotate(45deg)
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head)>button::after{transform:rotate(-45deg)}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) footer{
+  display:flex;gap:8px;background:#f5f8fb;padding:11px var(--dialog-space);
+  border-top:1px solid #dbe5ed
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) footer button{
+  min-height:var(--dialog-tap);border-radius:0;font-size:13px;font-weight:700;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4;min-width:0;padding:7px 8px
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) footer :is(.fe-decision-primary,.tx-primary,[type=submit],[data-claim],[data-redeem]):enabled{
+  color:white;background:var(--dialog-primary);border:1px solid var(--dialog-primary)
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) :is(button,input,a):focus-visible{
+  outline:2px solid #267abb;outline-offset:-3px
+}
+body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) :is(.fe-decision-primary,.tx-primary,[data-redeem],[data-claim],header>button,.game-settings-head>button,footer>[type=submit]):focus-visible{
+  outline:2px solid #8ad8ff;outline-offset:-4px
+}
+body.game #game-settings form{display:flex;flex-direction:column;max-height:var(--room)}
+body.game #game-settings nav{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+body.game #game-settings :is(.game-settings-row,nav a,nav .first-match-replay:not([hidden])){
+  min-height:48px;box-sizing:border-box;padding:10px var(--dialog-space);gap:10px;
+  color:var(--dialog-ink);font-size:13px;font-weight:650;line-height:1.4
+}
+body.game #game-settings .game-settings-row{flex:none;background:#edf5fb}
+body.game #game-settings nav small{margin-left:auto;font-size:12px;white-space:nowrap}
+body.game #game-settings input{margin-left:auto;flex:none;box-sizing:border-box;background:#66798c}
+body.game #game-settings input:checked{background:#185584}
+body.game #game-settings input:focus-visible{outline-offset:3px}
+body.game #game-settings :is(.game-settings-row,nav a,nav .first-match-replay)::before{
+  content:"";flex:none;width:18px;height:18px;background:#285e88;
+  mask:var(--dialog-icon) center/contain no-repeat
+}
+#game-settings .game-settings-row{--dialog-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M11 5v14l10-7zM1 8h6M3 12h4M1 16h6'/%3E%3C/svg%3E")}
+#game-settings .first-match-replay{--dialog-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 4v6h6M3.5 10a9 9 0 1 1 1 7M12 7v5l4 2'/%3E%3C/svg%3E")}
+#game-settings nav a{--dialog-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15'/%3E%3C/svg%3E")}
+#game-settings nav a[href*='#account']{--dialog-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-2c0-6 16-6 16 0v2'/%3E%3C/svg%3E")}
+
+body.game dialog.fe-decision .fe-decision-body{padding:var(--dialog-space);gap:12px;overflow-wrap:anywhere}
+body.game dialog.fe-decision .fe-decision-brand{gap:12px}
+body.game dialog.fe-decision .fe-decision-brand img{width:clamp(76px,24vw,104px);height:56px;padding:7px}
+body.game dialog.fe-decision .fe-decision-brand strong{font-size:17px}
+body.game dialog.fe-decision .fe-decision-money{padding:12px;gap:6px}
+body.game dialog.fe-decision .fe-decision-money strong{font-size:22px}
+body.game dialog.fe-decision .fe-decision-facts>div{padding:9px 6px 9px 0;gap:3px}
+body.game dialog.fe-decision .fe-decision-facts dd{font-size:13px;line-height:1.4;word-break:keep-all}
+body.game dialog.fe-decision #fe-decision-copy{font-size:13px;word-break:keep-all;line-height:1.55}
+body.game dialog.fe-decision #fe-decision-copy:empty{display:none}
+#game-app #player-transaction .tx-header{padding:6px var(--dialog-space)}
+#game-app #player-transaction .tx-actions{padding:11px var(--dialog-space)}
+#game-app #player-transaction .tx-actions button{min-height:var(--dialog-tap);font-size:13px}
+#game-app #player-transaction .tx-header h2{font-size:17px}
+body.game #player-transaction .tx-info h3{font-size:17px}
+body.game #player-transaction .tx-money strong{font-size:22px}
+body.game #player-transaction .tx-facts dd{font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+body.game #player-transaction .tx-error:not([hidden]){max-height:20dvh;overflow:auto}
+body.game #player-transaction .tx-info .tx-meta{font-size:12px}
+body.game #player-transaction .tx-info{gap:7px}
+
+body.game dialog.manager-prize{scroll-padding-bottom:72px}
+body.game dialog.manager-prize header{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;align-items:center;
+  padding:16px var(--dialog-space);background:var(--dialog-head);text-align:left
+}
+body.game dialog.manager-prize header svg{width:48px;height:48px;grid-row:1/4}
+body.game dialog.manager-prize header h2{font-size:17px;margin:0}
+body.game dialog.manager-prize header p{font-size:12px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+body.game dialog.manager-prize header strong{font-size:14px;color:#ffe09b}
+body.game dialog.manager-prize section{padding-inline:var(--dialog-space)}
+body.game dialog.manager-prize section>div{padding:10px 0;font-size:13px}
+body.game dialog.manager-prize>p{font-size:12px;margin:12px var(--dialog-space)}
+body.game dialog.manager-prize footer{position:sticky;bottom:0;z-index:1}
+body.game #game-app .manager-level-reward{border-left-color:#3973a0;gap:8px;padding:12px 16px}
+body.game #game-app .manager-level-reward strong{font-size:18px}
+body.game #game-app .manager-level-reward .match-ticket-copy b{font-size:15px}
+@media(hover:hover){
+  body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head)>button:hover{background:#ffffff16}
+}
+@media(max-width:700px),(pointer:coarse){
+  body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize){--dialog-tap:44px}
+}
+@media(max-width:420px){
+  body.game #player-transaction .tx-info h3{font-size:16px}
+  body.game #player-transaction .tx-info .tx-copy{font-size:12px}
+  body.game dialog.fe-decision .fe-decision-facts{grid-template-columns:1fr}
+  body.game dialog.fe-decision .fe-decision-facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0}
+  body.game dialog.fe-decision .fe-decision-facts dt{flex:none}
+  body.game dialog.fe-decision .fe-decision-facts dd{text-align:right}
+  body.game #game-app .manager-level-reward{padding:10px 12px}
+  body.game #game-app .manager-level-reward>div{display:grid;gap:3px;min-width:0}
+  body.game #game-app .manager-level-reward strong{font-size:15px;word-break:keep-all}
+  body.game #game-app .manager-level-reward .match-ticket{flex:none}
+}
+@media(max-height:500px){
+  body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize){--dialog-space:12px}
+  body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head){min-height:44px;padding-block:2px}
+  body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) footer{padding-block:7px}
+  body.game #game-settings :is(.game-settings-row,nav a,nav .first-match-replay:not([hidden])){min-height:44px;padding-block:8px}
+  #game-app #player-transaction .tx-header{padding-block:2px}
+  #game-app #player-transaction .tx-actions{padding-block:7px}
+  body.game dialog.manager-prize header{padding-block:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-forza-reduce-motion=true]) #game-settings input::before{transition:transform .14s ease}
+  html:not([data-forza-reduce-motion=true]) body.game dialog:is(#game-settings,#gift-box,.manager-prize)[open]{animation:dialog-surface-in .16s ease-out}
+}
+@keyframes dialog-surface-in{from{opacity:.1;transform:translateY(6px)}}

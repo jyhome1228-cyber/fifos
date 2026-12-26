@@ -1,0 +1,259 @@
+/* Shared dashboard chrome. Keep competition and player art on their own scales. */
+body.game:has(#game-app[data-scene="dashboard"]){
+ --frame-base:#102c49;--frame-raised:#1f496a;--frame-bg:#edf2f6;--frame-line:#d4e0e9;
+ --fe-accent:#8ad8ff;--fe-paper:#f1f7fb;--fe-nav:46px;--fe-target:40px;
+}
+.game #game-app .career-shell{font:500 13px/1.45 var(--frame-font);letter-spacing:-.025em;font-variant-numeric:tabular-nums;min-width:0}
+#game-app .career-shell :is(.career-content,.career-menu-view,.career-bar,.hub-nav,.hub-subnav){min-width:0}
+#game-app .career-shell :is(.dash-card,.career-menu-view) :is(h1,h2,h3){text-wrap:balance;overflow-wrap:anywhere}
+#game-app .career-shell .career-menu-view :is(.five-banner,.competition-head,.world-head,.menu-intro,.growth-header,.squad-heading) h1{font-size:18px;line-height:1.33;letter-spacing:-.035em}
+#game-app .career-shell .career-menu-view :is(.five-tools,.season-tabs,.world-season-tabs,.ct-tabs,.season-filter) button,
+#game-app .career-shell :is(.dash-card,.fin,.desk-contract,.season-opening,.hub-readiness) button.button{
+ font-family:var(--frame-font);font-size:13px;font-weight:700;letter-spacing:-.025em;min-height:var(--fe-target);border-radius:0
+}
+#game-app .career-shell :is(.dashboard,.dash-card,.hub-panel,.world-head,.world-final) :is(.comp-note,.hub-empty p){font-size:12px;line-height:1.55;word-break:keep-all}
+.game #game-app .career-shell :is(button,a,summary,select,input):focus-visible,.game #game-app .career-map button:focus-visible,
+.game .game-utility-bar :is(a,button):focus-visible{outline:2px solid #2689c5;outline-offset:-2px;box-shadow:inset 0 0 0 3px white}
+#game-app .career-shell :is(button,input,summary,select){scroll-margin-block-start:calc(var(--utility-height) + var(--fe-nav) + 10px)}
+.game .game-utility-bar:has(#career-status:not([hidden])){gap:12px}
+.game #career-status:not([hidden]){gap:16px}
+.game #career-status .frame-team strong{min-width:0;flex-shrink:1;word-break:keep-all;line-height:1.25}
+.game #career-status .frame-team>span{flex:none;max-width:45%}
+.game #career-status .frame-manager-level{font-variant-numeric:tabular-nums}
+.game #career-status .frame-ep{padding-inline:16px;gap:5px}
+.game #career-status .frame-tickets{display:flex;align-items:center;gap:5px;color:#34546e;font-size:12px;font-weight:650;white-space:nowrap;border-right:1px solid #d4e0e9;padding-right:16px}
+.game .frame-tickets svg{width:19px;height:19px;color:#886321}
+.game #career-status .frame-tickets b{color:#132e4a;font-size:16px}
+.game #career-status #desk-gift{justify-content:center}
+.game #career-status #desk-gift .desk-dot{top:4px;right:2px}
+.game #career-status #desk-gift,.game .game-utility-bar:has(#career-status:not([hidden])) .game-icon-btn{min-width:40px;min-height:40px;padding:0 6px}
+.game .game-utility-actions .game-icon-btn svg,.game #career-status #desk-gift svg{width:19px;height:19px;flex:none}
+.game #career-status #desk-gift:hover{background:#edf4fb}
+#game-app .career-shell .career-bar{
+ display:flex;align-items:stretch;position:sticky;top:var(--utility-height);z-index:22;
+ padding:0 var(--frame-pad);background:linear-gradient(107deg,#0b2038,#1b3e60);box-shadow:0 2px 5px #0d2a4614
+}
+#game-app[data-club-theme] .career-shell .career-bar .hub-nav{
+ position:static;display:flex;flex:1;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;
+ padding:0;gap:0;scrollbar-width:none;scroll-snap-type:none;background:transparent;border:0;box-shadow:none
+}
+#game-app .career-bar .hub-nav::-webkit-scrollbar,#game-app .hub-subnav::-webkit-scrollbar{display:none}
+#game-app[data-club-theme] .career-shell .career-bar .hub-nav button,
+#game-app .career-bar .career-all{
+ display:flex;align-items:center;justify-content:center;position:relative;flex:1 0 0;gap:7px;
+ padding:0 4px;min-height:var(--fe-nav);font-size:13px;line-height:1.25;font-weight:650;color:#dce9f5;
+ border:0;background:transparent;box-shadow:none;cursor:pointer
+}
+#game-app .career-bar .career-all{flex:0 0 48px;border-left:1px solid #ffffff26;color:white}
+#game-app .career-bar :is(.hub-nav button,.career-all) svg{pointer-events:none;width:18px;height:18px;flex:none}
+#game-app[data-club-theme] .career-shell .career-bar .hub-nav button.active{
+ background:linear-gradient(0deg,#8ad8ff29,#8ad8ff0b);color:#fff;font-weight:750;box-shadow:inset 0 -3px var(--fe-accent)
+}
+#game-app[data-club-theme] .career-bar .hub-nav button.active svg{color:var(--fe-accent)}
+#game-app .career-shell .career-bar .desk-dot{width:6px;height:6px;top:7px;right:8%;box-shadow:0 0 7px #daf54385}
+#game-app .career-shell .hub-subnav{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin:0;border-bottom:1px solid var(--frame-line)}
+#game-app .career-shell .hub-subnav button{font-size:13px;min-height:var(--fe-target);color:#42617d;white-space:nowrap;padding:6px 16px}
+#game-app .career-shell .hub-subnav button.active{background:#e8f3fc;color:#103657;box-shadow:inset 0 -3px #21597f}
+#game-app .career-bar :is(.hub-nav button,.career-all):focus-visible{outline-color:#a3e7ff;outline-offset:-4px}
+@media(hover:hover){
+ #game-app[data-club-theme] .career-shell .career-bar .hub-nav button:not(.active):hover,
+ #game-app .career-bar .career-all:hover{background:#fff1;color:white}
+ #game-app .career-shell .hub-subnav button:not(.active):hover{background:#f0f5f9;color:#1a4265}
+}
+/* The same destinations as the tab bar, reachable even when the strip scrolls. */
+body.game:has(.career-map[open]){overflow:hidden}
+#game-app .career-map{
+ padding:0;max-width:none;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 28px);
+ overflow:auto;overscroll-behavior:contain;margin:auto;border:0;border-radius:0;
+ color:#102c49;background:#fff;font:600 13px/1.35 var(--frame-font);box-shadow:0 20px 65px #06152870
+}
+#game-app .career-map::backdrop{background:#021328ac;backdrop-filter:blur(3px)}
+#game-app .career-map header,#game-app .career-map h3,#game-app .career-map header span,#game-app .career-map button{
+ display:flex;align-items:center;gap:8px
+}
+#game-app .career-map header{position:sticky;top:0;z-index:1;min-height:54px;padding:4px 8px 4px 18px;color:white;background:linear-gradient(108deg,#0b223b,#1f496a)}
+#game-app .career-map h2{font-size:17px;color:inherit;margin:0}
+#game-app .career-map header span{margin-left:auto;font-size:12px;color:#ffe6a6}
+#game-app .career-map svg{width:18px;height:18px;flex:none}
+#game-app .career-map button{justify-content:center;padding:4px 6px;min-height:44px;background:white;border:1px solid #cfdde7;color:#173750;font:inherit;word-break:keep-all;cursor:pointer}
+#game-app .career-map header button{width:44px;background:none;color:white;border:0}
+#game-app .career-map .map-body{display:grid;gap:15px;padding:16px}
+#game-app .career-map h3{font-size:13px;margin:0 0 7px;color:#285374}
+#game-app .career-map .map-body :is(.map-quick,section>div){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#game-app .career-map .map-body section:last-child>div{grid-template-columns:1fr 1fr}
+#game-app .career-map .map-body section:first-of-type>div{grid-template-columns:repeat(6,minmax(0,1fr))}
+#game-app .career-map .map-body section:first-of-type button{grid-column:span 2}
+#game-app .career-map .map-body section:first-of-type button:nth-child(n+4){grid-column:span 3}
+#game-app .career-map header small{color:#c8e4fc;font-size:11px;margin-left:4px}
+#game-app .career-map button{scroll-margin-top:56px}
+#game-app .career-map .map-body section:nth-of-type(2)>div{grid-template-columns:1fr 1.32fr 1.12fr}
+#game-app .career-map .map-quick button{background:#eff5fa;border-color:#e2ebf3}
+#game-app .career-map .map-body button:hover{background:#e0f2ff;border-color:#36729f}
+#game-app .career-map .map-body button[aria-current]{background:#143754;border-color:#143754;color:#fff;box-shadow:inset 0 -3px #8ad8ff}
+#game-app .career-map button[aria-current] svg{color:#98dfff}
+/* Home */
+#game-app .career-hub .ct-shortcuts button{display:flex;gap:7px;justify-content:center;align-items:center;min-height:var(--fe-target);font-size:13px;font-family:var(--frame-font)}
+#game-app .career-hub .ct-shortcuts svg{width:17px;height:17px;color:#376282;flex:none;pointer-events:none}
+#game-app .career-hub .hub-match .hub-versus{font-family:var(--frame-font);color:#acf0ff;letter-spacing:-.04em}
+#game-app .career-hub .hub-match-team strong{word-break:keep-all;text-wrap:balance;overflow-wrap:anywhere;line-height:1.32}
+#game-app .career-hub .hub-match .hub-match-details{background:linear-gradient(180deg,#041d3a33,transparent 58%,#051d37a6)}
+#game-app .career-hub .hub-match-actions .button,#game-app .career-hub .hub-match-actions .fe-quick-info{min-height:44px}
+#game-app .career-hub .hub-match-actions .fe-quick-info{flex-basis:44px}
+#game-app .career-hub .hub-match-actions .fe-quick button b{font-variant-numeric:tabular-nums}
+#game-app .career-hub .hub-greeting-copy p{word-break:keep-all;overflow-wrap:anywhere}
+#game-app .career-hub .hub-starter-name{font-variant-numeric:tabular-nums}
+#game-app .career-hub .hub-panel-heading h2{font-size:15px}
+#game-app .career-shell .hub-insight-grid .hub-empty{font-size:13px}
+/* Competition pages */
+#game-app .menu-world .world-season{gap:12px}
+#game-app .menu-world :is(.world-head,.world-final){padding:15px 18px;gap:8px;background:linear-gradient(108deg,#0b223b,#1f496a);color:white;border-left:3px solid #8ad8ff;flex-direction:row;align-items:center}
+#game-app .menu-world .world-head h1{margin:0 0 3px;color:inherit;font-size:18px}
+#game-app .menu-world .world-head p,#game-app .menu-world .world-head>span{font-size:12px;color:#d1e6f7}
+#game-app .menu-world .world-head>span{white-space:nowrap}
+#game-app .menu-world .world-leagues button.active{background:#e1f3ff;border-color:#286a9b;box-shadow:inset 3px 0 #236393}
+#game-app .menu-world .world-table{scroll-margin-top:calc(var(--utility-height) + var(--fe-nav) + 8px)}
+#game-app .menu-world .world-table .competition-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#game-app .menu-world .world-table .competition-head h2{font-size:16px}
+#game-app .menu-world .world-table .competition-head>span{font-size:12px;color:#35556b}
+#game-app .menu-world .world-table .standing-table :is(th,td){padding-block:8px;font-size:13px}
+#game-app .career-shell .career-menu-view .world-season-tabs button{font-size:12px;padding:6px 12px}
+#game-app .menu-europe .competition-head h2{font-size:15px}
+@media(max-width:1040px){
+ .game #career-status .frame-season{display:none}
+ .game #career-status:not([hidden]){gap:10px}
+ .game #career-status .frame-tickets,.game #career-status .frame-ep{padding-inline:8px}
+ #game-app[data-club-theme] .career-shell .career-bar .hub-nav button{gap:4px;font-size:12px}
+ #game-app .career-shell .career-bar{padding:0}
+ #game-app .career-shell .hub-subnav button{padding-inline:10px}
+}
+@media(max-width:900px){
+ .game #career-status .frame-tickets{display:none}
+ #game-app[data-club-theme] .career-shell .career-bar .hub-nav button{flex:1 0 14.2857%;border:0}
+ #game-app .career-bar .career-all{flex-basis:44px;box-shadow:-5px 0 9px -5px #00172e}
+}
+@media(max-width:800px){
+ body.game:has(#game-app[data-scene="dashboard"]){--fe-target:44px}
+ .game #career-status .frame-team>span{display:none}
+ #game-app .career-shell .career-menu-view :is(.five-banner,.competition-head,.world-head,.menu-intro,.growth-header,.squad-heading) h1{font-size:16px}
+ #game-app .career-shell .hub-subnav button{font-size:12px;padding-inline:10px;min-height:44px}
+ #game-app .career-shell .hub-subnav:not(:has(button:nth-child(5))) button{flex:1;min-width:0;padding-inline:2px}
+ #game-app .career-shell .hub-subnav:has(button:nth-child(6)){justify-content:flex-start}
+ #game-app .career-shell .hub-subnav:has(button:nth-child(6)) button{min-height:44px}
+ #game-app .career-shell .stats-columns{min-height:44px}
+ #game-app .menu-world .world-table{padding:10px}
+ #game-app .menu-world .world-table .stats-columns[aria-expanded=false]+.table-scroll .standing-table :is(th,td):not(:nth-child(-n+3),:nth-child(10),:nth-child(11)){display:none}
+ #game-app .menu-world .world-table .stats-columns[aria-expanded=false]+.table-scroll .standing-table :is(th,td):is(:nth-child(10),:nth-child(3),:first-child){width:33px}
+ #game-app .menu-world .world-table .stats-columns[aria-expanded=false]+.table-scroll .standing-table :is(th,td):last-child{display:table-cell}
+ #game-app .menu-world .world-table .stats-columns[aria-expanded=false]+.table-scroll .standing-table :is(th,td):nth-child(2){width:39%}
+ #game-app .menu-world .world-table .world-status{white-space:normal;word-break:keep-all;line-height:1.32;padding:4px}
+ #game-app .menu-world :is(.world-head,.world-final){padding:12px;flex-wrap:wrap}
+ #game-app .menu-world .world-leagues{gap:5px}
+ #game-app .menu-world .world-leagues button{padding:8px;min-height:58px;align-content:center;gap:5px}
+ #game-app .menu-world .world-leagues button b{font-size:12px}
+ #game-app .menu-world .world-leagues button small{font-size:11px}
+ #game-app .menu-world .world-leagues .world-leader:not(:has(img)){display:none}
+}
+@media(max-width:760px){
+ .game .game-utility-bar:has(#career-status:not([hidden])),.game #career-status:not([hidden]){gap:5px}
+ .game .game-utility-bar:has(#career-status:not([hidden])){padding-inline:10px 4px}
+ .game .game-utility-bar:has(#career-status:not([hidden])) .game-utility-actions{gap:0}
+ .game #career-status .frame-team{min-width:0;gap:5px}
+ .game #career-status .frame-team strong{font-size:12px}
+ .game #career-status .frame-ep{padding-inline:4px;gap:3px;font-size:11px}
+ .game #career-status .frame-ep b{font-size:14px}
+ .game #career-status #desk-gift,.game .game-utility-bar:has(#career-status:not([hidden])) .game-icon-btn{padding:0;min-width:40px;width:40px;min-height:44px}
+ #game-app[data-club-theme] .career-shell .career-bar .hub-nav button{flex-basis:20%;gap:5px}
+ #game-app .career-bar .hub-nav button svg{width:16px;height:16px}
+ #game-app .career-shell .career-bar .desk-dot{top:6px;right:5px}
+ #game-app .career-bar .hub-nav .active{scroll-margin:0}
+ #game-app .career-hub .ct-shortcuts button{font-size:12px;padding:4px 2px;gap:4px}
+ #game-app .career-hub .ct-shortcuts svg{width:15px;height:15px}
+ #game-app .career-hub .hub-match-team strong{font-size:14px}
+ #game-app .career-hub .hub-match .hub-match-teams{gap:4px;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}
+ #game-app .career-hub .hub-match .hub-versus{font-size:20px}
+ #game-app .career-shell .career-content .hub-greeting h1{font-size:16px}
+ #game-app .career-hub .hub-match-actions .fe-quick-info{flex-basis:44px}
+}
+@media(min-width:615px) and (max-width:760px){
+ #game-app[data-club-theme] .career-shell .career-bar .hub-nav button{flex-basis:16.6667%}
+}
+@media(max-width:530px){
+ .game #career-status .frame-manager-level{display:none}
+ #game-app[data-club-theme] .career-shell .career-bar .hub-nav button{flex-basis:25%;padding-inline:1px;gap:4px}
+ #game-app .career-map .map-body{gap:12px;padding:12px}
+ #game-app .career-map button{font-size:12px;padding-inline:3px}
+ #game-app .career-map .map-quick button{gap:5px}
+ #game-app .career-map svg{width:16px;height:16px}
+}
+@media(max-width:369px){
+ .game #career-status .frame-team strong{font-size:11px}
+ .game #career-status .frame-mark{width:22px;height:22px}
+ .game #career-status .frame-ep{padding:0 2px}
+ .game #career-status .frame-ep b{font-size:13px}
+ .game .game-utility-bar:has(#career-status:not([hidden])),.game #career-status:not([hidden]){gap:2px}
+ #game-app[data-club-theme] .career-shell .career-bar .hub-nav button{flex-basis:33.3333%}
+ #game-app .career-hub .hub-match-team strong{font-size:13px;min-height:2.64em;display:flex;align-items:center}
+ #game-app .career-hub .ct-shortcuts button{gap:2px}
+ #game-app .career-hub .ct-shortcuts svg{width:13px;height:13px}
+ #game-app .career-map .map-quick button{flex-direction:column;gap:3px;padding-block:6px}
+}
+@media(max-height:500px){
+ #game-app .career-shell .career-bar{position:relative;top:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app .career-shell :is(.hub-nav,.hub-subnav,.ct-shortcuts,.hub-match-actions,.five-tools) button{
+  transition:background-color .13s ease,color .13s ease,box-shadow .16s ease
+ }
+ html:not([data-forza-reduce-motion=true]) #game-app[data-screen-enter=true] .career-shell .career-content{
+  animation:career-arrive .18s cubic-bezier(.18,.74,.26,1)
+ }
+ html:not([data-forza-reduce-motion=true]) #game-app[data-screen-enter=true] .career-shell .career-content :is([data-motion-text],.hub-overview-grid,.hub-season-metrics,.hub-insight-grid,.competition-head h2,.menu-intro+.dash-card,.season-header+.dash-card,[data-motion-panel]){
+  animation:none
+ }
+ html:not([data-forza-reduce-motion=true]) #game-app .career-map[open]{animation:career-arrive .16s ease-out}
+ @keyframes career-arrive{from{opacity:.66;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+/* Account, career selection and setup */
+body.game:has(#game-app :is(.career-launch-scene,.career-setup)){--utility-height:48px}
+.game .game-utility-bar .game-icon-btn[hidden]{display:none}
+body.game:has(#game-app :is(.career-launch-scene,.career-setup)) .game-utility-bar :is(.entry-home,.game-icon-btn){font-size:13px;min-height:44px}
+body.game:has(#game-app :is(.career-launch-scene,.career-setup)):not(:has(.account-shell)) .game-utility-bar::before{
+ content:"";background:url("./forza-eleven-wordmark.svg") left center/contain no-repeat;filter:brightness(0) invert(1);width:132px;height:20px
+}
+#game-app .career-launch-scene .welcome-menu-heading h1{font-size:clamp(23px,2vw,30px);line-height:1.24;font-weight:750}
+#game-app .career-launch-scene .welcome-menu-panel{gap:16px}
+#game-app .career-launch-scene .welcome-menu-heading{gap:8px}
+#game-app .career-launch-scene .account-wordmark{width:min(224px,85%);margin:8px 0}
+#game-app .career-launch-scene .account-shell{padding:18px;gap:10px;background:#081d32ed;border-color:#547087}
+#game-app .career-launch-scene .account-form{gap:6px}
+#game-app .career-launch-scene .account-shell :is(.account-primary,.account-secondary){height:44px;font-size:13px}
+#game-app .career-launch-scene .account-form input{height:44px;font-size:16px}
+#game-app .career-launch-scene .account-form .account-primary:enabled,#game-app .career-launch-scene .welcome-actions .welcome-primary:enabled{
+ background:linear-gradient(105deg,#c1ecff,#8ed8ff);color:#0e2944;border:1px solid #afebff
+}
+#game-app .career-launch-scene .welcome-actions .welcome-primary:enabled :is(strong,small){color:#102f4c}
+#game-app .career-launch-scene .welcome-actions .button strong{font-size:15px}
+#game-app .career-launch-scene .welcome-actions .button small{font-size:12px}
+#game-app .career-setup .onboarding-intro .onboarding-prompt h1{font-size:clamp(19px,1.7vw,24px);line-height:1.3}
+#game-app .career-setup .onboarding-prompt p{font-size:13px}
+#game-app .career-setup .manager-name-entry input{font-size:clamp(20px,1.9vw,28px)}
+#game-app .career-setup .onboarding-actions .button{min-height:44px;font-size:13px}
+#game-app .career-setup .onboarding-actions .button:enabled:active{box-shadow:inset 0 0 0 2px #72bffa}
+@media(max-width:700px){
+ #game-app .career-launch-scene .welcome-menu-panel{gap:13px}
+ #game-app .career-launch-scene:has(.account-shell){grid-template-rows:clamp(130px,23dvh,215px) auto}
+ #game-app .career-launch-scene .welcome-image::after{background:linear-gradient(transparent 35%,#122740 100%)}
+ #game-app .career-launch-scene:has(.account-shell) .welcome-layout{margin-top:-35px;padding:0 14px 18px}
+ #game-app .career-launch-scene .account-shell{padding:14px;gap:8px}
+ #game-app .career-launch-scene .account-wordmark{width:172px;margin:6px 0}
+ #game-app .career-launch-scene .account-links button{min-height:38px}
+ #game-app .career-launch-scene .welcome-actions .button strong{font-size:14px}
+ #game-app .career-launch-scene .welcome-actions .button small{font-size:11px}
+ #game-app .career-launch-scene .welcome-menu-heading h1{font-size:22px}
+ #game-app .career-setup .onboarding-intro .onboarding-prompt h1{font-size:19px}
+}
+html[data-forza-reduce-motion=true] #game-app :is(.career-launch-scene .account-shell,.career-launch-scene .account-shell button,.career-shell .hub-nav button){
+ animation:none;transition:none
+}
+#game-app dialog.cb-dialog>form{min-height:52px;padding:6px 12px 6px 16px;gap:12px;font-size:14px;background:linear-gradient(108deg,#102c49,#1f496a)}
+#game-app dialog.cb-dialog>form button{font:650 13px var(--frame-font);min-height:var(--fe-target,44px);white-space:nowrap}

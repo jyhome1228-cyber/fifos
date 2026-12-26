@@ -23,6 +23,29 @@ ctx.__hub.setup(career,league,players);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
 const nav=node.innerHTML.match(/<nav class="career-nav hub-nav"[^>]*>(.*?)<\/nav>/s)[1];
 assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]),["overview","news","match","club","squad","packs","market","cards","training"]);
+// Every destination should be reachable without horizontally scrolling the tab bar.
+{
+ const before=mem.value;
+ let menu;
+ ctx.document.querySelector=()=>null;
+ ctx.document.createElement=tag=>{
+  assert.equal(tag,"dialog");
+  return {setAttribute(){},addEventListener(){},showModal(){this.open=true}};
+ };
+ node.appendChild=d=>{menu=d};
+ assert.match(node.innerHTML,/data-open-menu="1"/);
+ click({openMenu:"1"});
+ assert.ok(menu.open);
+ const entries=[...menu.innerHTML.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]);
+ const expected=vm.runInContext("CAREER_NAV.flatMap(n=>n.tabs)",ctx);
+ assert.deepEqual(entries.sort(),Array.from(expected).sort());
+ assert.equal(new Set(entries).size,entries.length);
+ assert.match(menu.innerHTML,/data-tab="overview" aria-current="page"/);
+ assert.equal(mem.value,before);
+ delete node.appendChild;
+ delete ctx.document.createElement;
+ delete ctx.document.querySelector;
+}
 assert.match(node.innerHTML,/첫 시즌 준비/);assert.ok(node.innerHTML.indexOf("hub-greeting-copy")<node.innerHTML.indexOf("hub-my-rank"));assert.match(node.innerHTML,/득점 · 실점/);assert.match(node.innerHTML,/득실 차/);assert.match(node.innerHTML,/첫 경기입니다/);assert.match(node.innerHTML,/경기 시작/);assert.match(node.innerHTML,/시즌 시작 전/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);
 assert.equal(node.dataset.screenEnter,"true");const old=scrolls;ctx.__hub.rerender();assert.equal(node.dataset.screenEnter,"false");assert.equal(scrolls,old);
 // A busy match day keeps the fixture visible and the original actions reachable.

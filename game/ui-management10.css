@@ -1,0 +1,82 @@
+/* Keep roster, tactics and collection controls consistent without resizing kit art. */
+#game-app :is(.menu-squad,.menu-lineup,.menu-training,.menu-market,.menu-cards,.menu-packs){
+  --control-height:40px;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:800px),(pointer:coarse){
+  #game-app :is(.menu-squad,.menu-lineup,.menu-training,.menu-market,.menu-cards,.menu-packs){--control-height:44px}
+}
+#game-app .menu-squad :is(.sq-banner,.sq-actions,.mobile-play-nav,.squad-filters) button,
+#game-app .menu-squad .squad-board-row .squad-board-move,
+#game-app .menu-lineup :is(.plan-focus,.role-options,.tac-roster-filters) button,
+#game-app .menu-lineup :is(.plan-picker summary,.squad-role-action,.tac-detail-button),
+#game-app .menu-training .growth-filters button,
+#game-app .menu-market .market :is(.scout-query input,.scout-query select,.scout-query button,.scout-list nav button,.market-budget button),
+#game-app .menu-cards .pack-collection :is(.pack-filter-group,.vault-order) button,
+#game-app .menu-packs .fe-catalog :is(.draw-actions .pack-btn,[data-pack-sound]){
+  min-height:var(--control-height);
+}
+#game-app .career-shell .menu-squad .squad-board-toolbar .squad-filters button[aria-pressed=true],
+#game-app .career-shell .menu-lineup .tac-roster-filters button.active,#game-app .career-shell .menu-lineup .role-options button.active,
+#game-app .menu-training .growth-filters button.active,
+#game-app .menu-cards :is(.pack-filter-group button.active,.vault-order button[aria-pressed=true]){
+  background:#102c49;color:#fff;border-color:#102c49;box-shadow:inset 0 -3px #8ad8ff;
+}
+#game-app .career-shell .menu-squad .squad-board-toolbar .squad-filters button[aria-pressed=true] small{color:#d8edfa}
+#game-app .menu-market .market .scout{margin:0}
+#game-app .menu-market .scout-list nav button{min-width:44px}
+#game-app .menu-market .scout-query :is(input,select):focus-visible,
+#game-app .menu-cards .ct-search input:focus-visible{outline:2px solid #2277ad;outline-offset:1px}
+#game-app .menu-market .scout-result .tm-name{word-break:keep-all}
+#game-app .menu-market .scout-result .tm-name small{line-height:1.35}
+#game-app .menu-training .pt-guide{padding:0 12px}
+#game-app .menu-training .pt-guide[open]{padding-bottom:10px}
+#game-app .menu-training .pt-guide summary{display:flex;align-items:center;justify-content:space-between;min-height:var(--control-height)}
+#game-app .menu-training .pt-guide summary::-webkit-details-marker{display:none}
+#game-app .menu-training .pt-guide summary:after{content:"";border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);width:6px;height:6px;margin:0 3px 4px 8px}
+#game-app .menu-training .pt-guide[open] summary:after{transform:rotate(225deg);margin-block:4px 0}
+#game-app .menu-cards .pack-collection .pack-class-filters button[data-pack-filter]{border-top:3px solid var(--grade-color,#bacbd9)}
+#game-app .menu-cards [data-pack-filter=normal]{--grade-color:#647890}
+#game-app .menu-cards [data-pack-filter=special]{--grade-color:#146eb2}
+#game-app .menu-cards [data-pack-filter=elite]{--grade-color:#af392a}
+#game-app .menu-cards [data-pack-filter=legend]{--grade-color:#c59537}
+@media(max-width:800px){
+  /* Fit whole athlete tiles between the two edges of the scrolling list. */
+  #game-app .menu-training .growth-roster-list{--visible:2;scrollbar-gutter:auto}
+  #game-app .menu-training .growth-roster-list .growth-player{
+    flex:0 0 calc((100% + 6px)/var(--visible) - 6px);
+    grid-template-columns:34px minmax(0,1fr);padding:5px;gap:4px;
+    scroll-snap-align:start;
+  }
+  #game-app .menu-training .growth-player .growth-face{width:34px;height:34px}
+  #game-app .menu-training .growth-player .growth-player-name strong{word-break:keep-all;overflow-wrap:anywhere}
+  #game-app .menu-training .growth-header .growth-total>div{flex-direction:row;justify-content:space-between;align-items:baseline}
+  #game-app .menu-training .growth-total strong{font-size:16px}
+  #game-app .menu-training .growth-total span{font-size:12px}
+  #game-app .menu-lineup .plan-focus button{min-width:44px}
+  #game-app .menu-training .training-condition .menu-metrics>div{padding:12px 4px;gap:5px;justify-items:center;text-align:center}
+  #game-app .menu-training .training-condition .menu-metrics strong{font-size:16px;white-space:nowrap}
+  #game-app .menu-training .training-condition .menu-metrics span{font-size:12px;word-break:keep-all}
+  #game-app .menu-finance .fin details{padding-block:0}
+  #game-app .menu-finance .fin details[open]{padding-bottom:12px}
+  #game-app .menu-finance .fin details>summary{min-height:44px}
+}
+@media(min-width:510px) and (max-width:679px){
+  #game-app .menu-training .growth-roster-list{--visible:3}
+}
+@media(min-width:680px) and (max-width:800px){
+  #game-app .menu-training .growth-roster-list{--visible:4}
+}
+@media(max-width:760px){
+  /* Reuse the keyboard-accessible grade buttons, including each owned/total count. */
+  #game-app .menu-cards .pack-collection .ct-picker:has(+.pack-class-filters){display:none!important}
+  #game-app#game-app .menu-cards .pack-collection .pack-class-filters[data-small-hide]{
+    display:grid!important;grid-template-columns:.72fr repeat(4,minmax(0,1fr));gap:3px;margin:7px 0;padding:0;
+  }
+  #game-app .menu-cards .pack-collection .pack-class-filters .pack-btn{
+    grid-column:auto;padding:4px 1px;white-space:normal;font-size:12px;line-height:1.4;
+    word-break:keep-all;text-align:center;text-wrap:balance;min-width:0;
+  }
+  #game-app .menu-cards .pack-collection .ct-search{margin:8px 0 10px}
+  #game-app .menu-cards .pack-collection .pack-sale-summary{padding:0;margin:8px 0}
+}

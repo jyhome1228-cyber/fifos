@@ -36,6 +36,7 @@
       const link = element("button","",name);
       link.type = "button";
       link.dataset.tab = tab;
+      link.insertAdjacentHTML("afterbegin",careerIcon(tab));
       shortcuts.append(link);
     }
     game.after(shortcuts);
