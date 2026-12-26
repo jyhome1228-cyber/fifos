@@ -422,8 +422,8 @@ function applyConstants(avatar,constants){
    const ref=model.official;
    if(ref)currentById.set(PLAYERS,{...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)});
    for(const q of model.assistants||[]){
-    const index=PLAYERS+(q.dir>0?1:2),worldX=(q.x-.5)*105;
-    const vx=physicsDt>0&&!cut?clamp((worldX-players[index].x)/physicsDt,-8,8):0;
+    const index=PLAYERS+(q.dir>0?1:2),worldX=((q.trackX??q.x)-.5)*105;
+    const vx=q.speed??0;
     currentById.set(index,{...q,id:"assistant-"+index,number:"",vx:vx/105,vy:0,worldX,worldZ:(q.y-.5)*68,speed:Math.abs(vx)});
    }
    let active=0,visible=0;
@@ -468,7 +468,15 @@ function applyConstants(avatar,constants){
     const easePose=fresh?1:1-Math.exp(-physicsDt*10);
     slot.open=(slot.open||0)+(turn-(slot.open||0))*easePose;
     if(release?.kind==="shot"&&!release.header&&release.age>=-.12)slot.heading=release.yaw;
-    const poseHeading=assistant&&p.speed<.5?(p.dir>0?Math.PI:0):signal?Math.atan2(bx,bz):release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
+    // Shuffle facing the pitch, opening into a sprint only on a fast break.
+    const inward=p.dir>0?Math.PI:0;
+    if(assistant){
+     const desired=inward+angleDelta(inward,Math.sign(vx)*Math.PI/2)*smooth(.35,5.5,p.speed);
+     slot.lineYaw=fresh?desired:slot.lineYaw+clamp(angleDelta(slot.lineYaw,desired),-physicsDt*6,physicsDt*6);
+     const raised=p.raised?1:0;
+     slot.lift=fresh?raised:slot.lift+clamp(raised-slot.lift,-physicsDt*3.6,physicsDt*4.5);
+    }
+    const poseHeading=assistant?slot.lineYaw:signal?Math.atan2(bx,bz):release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
     // Bank into the turn and bring the next touch closer to the planted foot.
     // Derive angular speed from match time so replay speed has no effect.
     const driving=p.id===b.carrierId&&!release&&!keeper&&!scorer&&!model.restart;
@@ -505,13 +513,18 @@ function applyConstants(avatar,constants){
     if(!slot.root.visible)continue;
     shirt(slot,p.number??i%11+1);
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
-    slot.avatar.rotation.z=keeper?.roll??slot.lean;
+    // Transfer weight to the standing leg before the right-foot strike,
+    // then unwind the torso as the kicking leg completes the swing.
+    const strike=release?.kind==="shot"&&!release.header&&!keeper?release:null;
+    const plant=strike?smooth(-.34,-.08,strike.age)*(1-smooth(.03,.38,strike.age)):0;
+    slot.avatar.rotation.x=.09*plant;
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean+.085*plant);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     slot.root.rotation.y=poseHeading;
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
-    const featured=carrier||keeper||throwing||release?.header||p.cheer;
+    const featured=carrier||keeper||throwing||release||p.cheer;
     const detail=mode!=='wide'&&(highQuality||pixels>32||featured);
     const close=mode!=='wide'&&pixels>(featured?58:highQuality?72:96);
     const geo=close?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
@@ -598,7 +611,10 @@ function applyConstants(avatar,constants){
       const target=new T.Vector3();
       const parent=j.parent.getWorldQuaternion(new T.Quaternion());
       if(signal)target.set(Math.sin(poseHeading),-.22,Math.cos(poseHeading));
-      else target.set(.12,card||p.raised?1:-1,.08);
+      else if(assistant){
+       const angle=2.75*(1-smooth(0,1,slot.lift));
+       target.set(p.dir*Math.sin(angle),Math.cos(angle),-.14*p.dir);
+      }else target.set(.12,1,.08);
       target.normalize().applyQuaternion(parent.invert());
       j.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),target);
      }
@@ -607,7 +623,7 @@ function applyConstants(avatar,constants){
      const prop=slot.root.userData.prop;
      const hand=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName("hand.R"));
      slot.root.worldToLocal(hand.getWorldPosition(prop.position));
-     prop.rotation.set(0,-poseHeading,assistant&&!p.raised?(p.dir>0?2.57:-2.57):0);
+     prop.rotation.set(0,-poseHeading,assistant?-p.dir*2.57*(1-smooth(0,1,slot.lift)):0);
      prop.scale.setScalar(scale);
      if(card)prop.children[0].material.color.setHex(card==="red"?0xff1821:0xffe500);
     }

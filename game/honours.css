@@ -80,3 +80,17 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
   & h2,& .final-board,& .final-note{animation:board7 .55s .78s both}
  }
 }
+
+/* Keep both score lines level when a club name wraps on a phone. */
+#crown-show .pen-club{grid-template-columns:minmax(0,1fr);padding:0 4px}
+#crown-show .pen-club b{display:grid;align-content:center;min-height:2.5em;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+#crown-show .pen-club>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,140px);gap:3px}
+#crown-show .pen-club i{width:100%;height:auto;aspect-ratio:1;margin:0;font-size:clamp(12px,3.7vw,16px)}
+#crown-show .pen-night p{min-height:2.5em;line-height:1.25;display:grid;align-content:center;margin:8px auto 12px}
+@media(max-height:740px){
+ #crown-show .pen-night{padding-block:12px}
+ #crown-show .pen-night h2{margin:4px auto 8px}
+ #crown-show .pen-club{gap:4px}
+ #crown-show .pen-club img{width:46px;height:46px}
+ #crown-show .pen-net{height:54px;margin:24px auto 32px}
+}

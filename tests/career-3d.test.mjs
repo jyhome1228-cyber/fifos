@@ -17,6 +17,8 @@ for(let n=1;n<=90;n++)for(const q of [0,.25,.5,.75,1]){
   const defenders=frame.players.filter(p=>p.dir===-ar.dir).map(p=>depth(p.x)).sort((a,b)=>b-a);
   assert.ok(Math.abs(depth(ar.x)-Math.max(.5,depth(frame.ball.x),defenders[1]))<1e-8);
   assert.ok(ar.y<0||ar.y>1);
+  assert.ok(depth(ar.trackX)>=.5&&depth(ar.trackX)<=1);
+  assert.ok(Math.abs(ar.speed)<=9.001);
  }
  assert.equal(view.players.length,frame.players.length);
  assert.equal(new Set(view.players.map(p=>p.id)).size,frame.players.length);
