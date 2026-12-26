@@ -8,7 +8,7 @@ import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
 import {matchCamera} from './match-camera.mjs?v=athlete8';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-white2';
 import {createGrass} from './grass.mjs?v=1';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {finishKit} from './kit-finish.mjs?v=1';
@@ -325,7 +325,7 @@ function applyConstants(avatar,constants){
    }else updateCamera(snap,mode,dt,cut,zoom);
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
-   const b=snap.ball,radius=mode==='wide'?.245:mode==='broadcast'?.174:.145;
+   const b=snap.ball,radius=mode==='wide'?.26:mode==='broadcast'?.198:.15;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
    let onGlove=false;
    currentById.clear();
@@ -443,7 +443,7 @@ function applyConstants(avatar,constants){
    const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
    ground.position.set(displayBall.x+air*.24,.023,displayBall.z+air*.18);
    ground.scale.setScalar((1+Math.min(.6,air*.25))*radius/BALL_RADIUS);
-   ground.material.opacity=visibility*clamp(.86-air*.19,.22,.86);
+   ground.material.opacity=visibility*clamp(.55-air*.15,.12,.55);
    const holder=snap.players.find(p=>p.id===b.carrierId);
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;

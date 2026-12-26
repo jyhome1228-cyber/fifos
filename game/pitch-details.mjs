@@ -162,19 +162,13 @@ export function makeFootball(scene){
  }
  const geo=new T.BufferGeometry();
  for(const [name,values,n] of [['position',positions,3],['normal',normals,3],['uv',uv,2]])geo.setAttribute(name,new T.Float32BufferAttribute(values,n));
- // Two padded sectors share the same raised edge and recessed stitch.
+ // Keep the base white when a panel occupies less than one screen pixel.
  const tex=atlas(256,128,c=>{
-  for(const x of [0,128]){
-   const white=x===128,gradient=c.createLinearGradient(0,0,0,128);
-   gradient.addColorStop(0,'#162439');gradient.addColorStop(.085,'#223047');
-   gradient.addColorStop(.105,white?'#a9b6bf':'#415169');
-   gradient.addColorStop(.13,white?'#ffffff':'#283b56');
-   gradient.addColorStop(.32,white?'#f6faff':'#142339');
-   gradient.addColorStop(1,white?'#ffffff':'#0c1a2e');
-   c.fillStyle=gradient;c.fillRect(x,0,128,128);
-  }
+  c.fillStyle='#ffffff';c.fillRect(0,0,256,128);
+  c.fillStyle='#cbd6e1';c.fillRect(0,9,256,2);
+  c.fillStyle='#37669a';c.fillRect(0,49,128,79);
  });
- const ball=new T.Mesh(geo,new T.MeshLambertMaterial({map:tex,emissive:0x1a2030,toneMapped:false}));
+ const ball=new T.Mesh(geo,new T.MeshLambertMaterial({map:tex,emissive:0x838b96,toneMapped:false}));
  const shade=atlas(64,64,c=>{
   const g=c.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,'rgba(6,14,8,1)');g.addColorStop(.34,'rgba(8,15,8,.84)');
@@ -182,7 +176,7 @@ export function makeFootball(scene){
   c.fillStyle=g;c.fillRect(0,0,64,64);
  });
  // Live display scales this plane with the ball and fades it with altitude.
- const plane=new T.PlaneGeometry(.42,.36);plane.rotateX(-Math.PI/2);plane.translate(.04,0,.024);
+ const plane=new T.PlaneGeometry(.35,.30);plane.rotateX(-Math.PI/2);plane.translate(.04,0,.024);
  const shadow=new T.Mesh(plane,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.76,toneMapped:false}));
  scene.add(ball,shadow);ball.userData.shadow=shadow;return ball;
 }
