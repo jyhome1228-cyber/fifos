@@ -1,3 +1,11 @@
+/* One original ticket item asset for every reward and balance surface. */
+:root{--fe-ticket-asset:url("./pack-ticket.svg")}
+.fe-ticket-art{display:inline-block;flex:none;width:var(--fe-ticket-width,36px);aspect-ratio:336/142;background:var(--fe-ticket-asset) center/contain no-repeat;vertical-align:middle}
+.fe-ticket-icon{--fe-ticket-width:32px}
+.fe-ticket-label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#game-app .career-map header .fe-ticket-icon{margin:0;display:inline-block}
+#game-app .pack-balance .fe-ticket-label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#game-app .pack-info .pack-offer-meta .fe-ticket-icon{--fe-ticket-width:27px;margin-right:4px}
 /* A die-cut match ticket shared by the box opening and its receipt. */
 #game-app #pack-reveal.fe-ticket-result{
  padding:0;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);width:458px;
@@ -33,16 +41,16 @@
 .fe-fan{position:relative;width:min(84%,248px,52vw,39dvh);aspect-ratio:336/142;margin:33px 0 25px;
  filter:drop-shadow(0 11px 10px #04091880)}
 .fe-winnings.is-preview .fe-fan{width:min(88%,252px,55vw,43dvh);margin-block:22px}
-.fe-admit{position:absolute;inset:0;transform-origin:50% 80%;transform:rotate(var(--foil-turn));background:center/contain no-repeat url(./pack-ticket.svg);
+.fe-admit{position:absolute;inset:0;transform-origin:50% 80%;transform:rotate(var(--foil-turn));background:center/contain no-repeat var(--fe-ticket-asset);
  filter:drop-shadow(0 1px 2px #19090088);animation:fe-deal .52s cubic-bezier(.16,.88,.3,1.1) both}
 .fe-admit:not(:last-child){filter:brightness(.74) drop-shadow(0 1px 2px #191301)}
-.fe-admit:last-child:after{content:"";position:absolute;inset:0;mask:center/contain no-repeat url(./pack-ticket.svg);
+.fe-admit:last-child:after{content:"";position:absolute;inset:0;mask:center/contain no-repeat var(--fe-ticket-asset);
  background:linear-gradient(115deg,transparent 32%,#ffe8a62e 41%,#fffbd391 47%,#ffe8a62e 53%,transparent 59%) 145% 0/320% 100% no-repeat;
  animation:fe-specular 1s .2s ease-out both}
 .fe-winnings .fe-prize-count{display:flex;gap:5px;align-items:baseline;color:#ffda8b;
  animation:fe-payout .38s .08s cubic-bezier(.16,.88,.3,1.15) both}
-.fe-winnings .fe-prize-count strong{font:900 clamp(39px,7dvh,54px)/1 Arial,sans-serif;letter-spacing:-.055em;
- background:linear-gradient(#fff5d2,#ffce76);background-clip:text;color:transparent}
+.fe-winnings .fe-prize-count .fe-prize-value{font:800 clamp(39px,7dvh,54px)/1 var(--frame-font,Pretendard,sans-serif);letter-spacing:-.055em;
+ background:none;color:#ffda8b;-webkit-text-fill-color:#ffda8b}
 .fe-prize-count span{font-size:19px;font-weight:800}
 #fe-credit{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
 #game-app #pack-reveal.fe-ticket-result footer{display:grid;gap:16px;padding:19px 23px 21px;margin:0;background:#fff;border:0}
@@ -73,3 +81,24 @@
  #pack-reveal :is(.fe-admit,.fe-ticket-lights,.fe-prize-count,.fe-ticket-balance strong),#pack-reveal .fe-admit:after{animation:none}
 }
 html[data-forza-reduce-motion="true"] #pack-reveal :is(.fe-admit,.fe-ticket-lights,.fe-prize-count,.fe-ticket-balance strong),html[data-forza-reduce-motion="true"] #pack-reveal .fe-admit:after{animation:none}
+
+/* Ten independent box results; the original artwork is reused for each box. */
+.fe-box-breakdown{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.fe-box-breakdown>div{display:grid;justify-items:center;gap:4px;min-width:0;padding:7px 2px;border:1px solid #dce5ed;background:#f4f7fa;color:#17344f;font-size:12px}
+.fe-box-breakdown .fe-ticket-art{--fe-ticket-width:48px;max-width:100%}
+.fe-ticket-balance small{font-size:11px;color:#567086;white-space:nowrap}
+@media(max-width:360px){.fe-box-breakdown .fe-ticket-art{--fe-ticket-width:36px}.fe-box-breakdown>div{padding:5px 1px}.fe-ticket-balance{gap:5px}.fe-ticket-balance div{gap:5px}.fe-ticket-balance small{font-size:10px}}
+
+#game-app #pack-reveal .fe-prize-count .fe-prize-value{display:inline-block;font:800 clamp(39px,7dvh,54px)/1 var(--frame-font,Pretendard,sans-serif);color:#ffda8b;-webkit-text-fill-color:#ffda8b;background:none;visibility:visible}
+
+/* Shared ticket print, tier-specific foil colors, and readable range labels. */
+#game-app .fe-wrapper .fe-stubs i.fe-ticket-art{display:block;width:100%;height:auto;aspect-ratio:336/142;inset:0 auto auto 0;background:var(--fe-ticket-asset) center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 2cqw 2cqw #06101d99)}
+#game-app .fe-wrapper.box-foil .shop-series{font-size:25cqw;bottom:20%}
+#game-app .fe-wrapper.box-foil.long-box-range .shop-series{font-size:22cqw}
+#game-app .fe-wrapper.box-foil .shop-type{font-size:4.9cqw;letter-spacing:.09em}
+#game-app .fe-wrapper[data-finish="special85"] .shop-series{font-size:34cqw}
+#game-app .pack-offer:has(.box-foil) .pack-odds>div{max-height:190px;overflow:auto;scrollbar-width:thin}
+
+@media(min-width:1280px){#game-app .pack-workspace .pack-offers.ticket-box-shop{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+#game-app #pack-reveal .fe-prize-count .fe-prize-value{flex:none;min-width:2ch;text-align:center;white-space:nowrap}

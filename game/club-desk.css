@@ -19,11 +19,6 @@
 .gift-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0}
 .gift-steps>div{background:#f1f5f9;color:#425366;padding:12px 2px;text-align:center;font-size:14px}
 .gift-steps .ready{background:#f0f6e4;color:#11243b;box-shadow:inset 0 3px #ceff39,inset 0 0 0 1px #b9c9a2}
-.gift-steps .done .desk-ticket{background:#d7e2ec;color:#344e69}
-#gift-box .desk-ticket,#game-app .pack-balance .desk-ticket{display:inline-flex;position:relative;align-items:center;justify-content:center;gap:6px;padding:6px 11px;color:#342306;background:linear-gradient(115deg,#efb942,#ffe9aa 48%,#edb941);font-size:13px;font-weight:850;white-space:nowrap;mask:radial-gradient(5px at 0 50%,transparent 95%,black) left/51% 100% no-repeat,radial-gradient(5px at 100% 50%,transparent 95%,black) right/51% 100% no-repeat}
-.desk-ticket:before{content:"★";padding-right:5px;border-right:1px dashed currentColor}
-#gift-box .gift-hero .desk-ticket{transform:rotate(-9deg);font:italic 900 13px Arial;padding:13px 16px}
-#gift-box .gift-steps .desk-ticket{display:flex;margin:9px auto 0;width:fit-content}
 #gift-box p{font-size:14px;font-weight:700;margin:14px 0 6px}
 #gift-box small{color:#475e72;line-height:1.6;word-break:keep-all}
 #gift-box [data-claim]{width:100%;background:#143754;color:white;padding:13px;font-weight:800}
@@ -45,11 +40,8 @@
 }
 @media(max-width:520px){
 #gift-box section{padding:12px}
-#gift-box .gift-hero .desk-ticket{font-size:10px;padding:10px}
 .gift-hero{padding:14px 10px}
 .gift-time{font-size:15px}
-#gift-box .gift-steps .desk-ticket{font-size:12px;padding:6px 9px}
-.gift-steps .desk-ticket:before{display:none}
 #career-status .frame-season{display:none}
 }
 .desk-dot{background:#ceff39;box-shadow:0 0 0 2px #11243b,0 0 6px #ceff3955;animation:newsLight 2s ease-in-out infinite}
@@ -332,28 +324,47 @@
  #gift-box .gift-steps .next small{line-height:1.3}
 }
 
-/* Reward inbox: remove claimed items instead of keeping completed tiles. */
-body.game #gift-box.gift-inbox-dialog{width:min(500px,calc(100vw - 24px));background:#fff;max-height: min(84dvh,720px)}
-body.game #gift-box.gift-inbox-dialog .gift-body{padding:16px;display:grid;gap:18px;overflow:auto;background:#fff}
-#gift-box.gift-inbox-dialog h3{margin:0 0 9px;font-size:14px;font-weight:800;color:#17344f}
-#gift-box.gift-inbox-dialog h3>b{color:#b48023;margin-left:4px}
-#gift-box.gift-inbox-dialog .gift-inbox,#gift-box.gift-inbox-dialog .gift-active{display:grid;gap:0;min-width:0}
+/* The inbox uses the original ticket box artwork; quantities stay separate. */
+body.game #gift-box.gift-inbox-dialog{width:min(500px,calc(100vw - 24px));background:#fff;max-height:min(84dvh,720px)}
+body.game #gift-box.gift-inbox-dialog>header{padding:10px 18px;min-height:54px}
+#gift-box.gift-inbox-dialog>header button{min-width:44px;min-height:44px}
+body.game #gift-box.gift-inbox-dialog .gift-body{padding:18px;display:grid;gap:20px;overflow:auto;background:#fff}
+#gift-box.gift-inbox-dialog h3{margin:0 0 10px;font-size:14px;font-weight:800;color:#17344f}
+#gift-box.gift-inbox-dialog h3>b{font-variant-numeric:tabular-nums;color:#ad7927;margin-left:5px}
+#gift-box.gift-inbox-dialog .gift-inbox,#gift-box.gift-inbox-dialog .gift-active{display:grid;gap:8px;min-width:0}
 #gift-box.gift-inbox-dialog .gift-active[hidden]{display:none}
-#gift-box.gift-inbox-dialog .inbox-row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #e0e7ee}
-#gift-box.gift-inbox-dialog .inbox-row>div{display:grid;gap:2px;min-width:0}
-#gift-box.gift-inbox-dialog .inbox-row strong,#gift-box.gift-inbox-dialog .inbox-event strong{font-size:14px;line-height:1.35;color:#17344f}
-#gift-box.gift-inbox-dialog .inbox-row small,#gift-box.gift-inbox-dialog .inbox-event small{display:block;font-size:12px;line-height:1.45;color:#567086}
-#gift-box.gift-inbox-dialog .inbox-row button{background:#1c405d;color:white;border:0;border-radius:0;padding:10px 13px;width:auto;min-width:64px;min-height:40px;font-size:13px;font-weight:800;white-space:nowrap}
+#gift-box.gift-inbox-dialog .inbox-row{display:grid;grid-template-columns:100px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;background:#f5f8fb;border:1px solid #dce5ed;min-height:70px}
+#gift-box.gift-inbox-dialog .inbox-row>div{display:grid;gap:5px;min-width:0}
+#gift-box.gift-inbox-dialog .inbox-row strong,#gift-box.gift-inbox-dialog .inbox-event strong{font-size:14px;line-height:1.35;color:#17344f;word-break:keep-all}
+#gift-box.gift-inbox-dialog .inbox-row small,#gift-box.gift-inbox-dialog .inbox-event small{display:block;font-size:12px;line-height:1.45;color:#526b80;word-break:keep-all}
+#gift-box.gift-inbox-dialog .gift-quantity{font-size:13px;color:#986419;font-weight:800;font-variant-numeric:tabular-nums}
+#gift-box.gift-inbox-dialog .inbox-row button{background:#183b58;color:white;border:0;border-radius:0;padding:10px 12px;min-width:64px;min-height:44px;font-size:13px;font-weight:800;white-space:nowrap}
+#gift-box.gift-inbox-dialog .inbox-row button:hover{background:#265577}
 #gift-box.gift-inbox-dialog .inbox-row button:disabled{opacity:.5}
-#gift-box.gift-inbox-dialog .gift-ticket-art{width:56px;height:36px;display:grid;place-items:center;position:relative;color:#eac274;filter:drop-shadow(0 2px 2px #102a4822)}
-#gift-box.gift-inbox-dialog .gift-ticket-art svg{position:absolute;inset:0}
-#gift-box.gift-inbox-dialog .gift-ticket-art b{z-index:1;font-size:12px;margin-left:24px;color:#694a1d}
-#gift-box.gift-inbox-dialog .gift-empty{display:flex;align-items:center;gap:10px;background:#f2f6f9;padding:16px;color:#49647a;font-size:13px}
+#gift-box.gift-inbox-dialog .gift-ticket-art{--fe-ticket-width:100px}
+#gift-box.gift-inbox-dialog .gift-empty{display:flex;align-items:center;gap:10px;background:#f2f6f9;padding:14px;color:#49647a;font-size:13px}
 #gift-box.gift-inbox-dialog .gift-empty span{font-size:17px;color:#52748e}
-#gift-box.gift-inbox-dialog .inbox-event{padding:12px 0;border-top:1px solid #dce5ec;display:grid;gap:10px}
-#gift-box.gift-inbox-dialog .inbox-event-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#gift-box.gift-inbox-dialog .inbox-event{padding:10px 0 4px;border-top:1px solid #dce5ec;display:grid;gap:10px}
+#gift-box.gift-inbox-dialog .inbox-event-head{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:10px}
+#gift-box.gift-inbox-dialog .inbox-event .gift-ticket-art{--fe-ticket-width:60px}
 #gift-box.gift-inbox-dialog .inbox-event-head>b{color:#254e73;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#gift-box.gift-inbox-dialog progress{height:5px;border:0;accent-color:#3c729f}
+#gift-box.gift-inbox-dialog progress{height:5px;border:0;accent-color:#426f93}
+#gift-box.gift-inbox-dialog progress::-webkit-progress-value{background:#426f93}
+#gift-box.gift-inbox-dialog progress::-moz-progress-bar{background:#426f93}
 #gift-box.gift-inbox-dialog .gift-toast:empty{display:none}
-#gift-box.gift-inbox-dialog .gift-toast:not(:empty){padding:10px 12px;background:#133650;color:#fff;font-size:13px;font-weight:700}
-@media(max-width:380px){body.game #gift-box.gift-inbox-dialog .gift-body{padding:12px;gap:14px}#gift-box.gift-inbox-dialog .inbox-row{grid-template-columns:50px minmax(0,1fr) auto;gap:6px}#gift-box.gift-inbox-dialog .gift-ticket-art{transform:scale(.85);transform-origin:left center}#gift-box.gift-inbox-dialog .inbox-row button{min-width:50px;padding:8px;font-size:12px}}
+#gift-box.gift-inbox-dialog .gift-toast:not(:empty){display:flex;align-items:center;gap:10px;padding:10px 12px;background:#133650;color:#fff;font-size:13px;font-weight:700;line-height:1.4}
+#gift-box.gift-inbox-dialog .gift-toast .gift-ticket-art{--fe-ticket-width:70px}
+@media(max-width:420px){
+ body.game #gift-box.gift-inbox-dialog .gift-body{padding:13px;gap:16px}
+ #gift-box.gift-inbox-dialog .inbox-row{grid-template-columns:74px minmax(0,1fr) auto;padding:9px;gap:8px}
+ #gift-box.gift-inbox-dialog .gift-ticket-art{--fe-ticket-width:74px}
+ #gift-box.gift-inbox-dialog .inbox-row button{min-width:55px;padding:8px;font-size:12px}
+ #gift-box.gift-inbox-dialog .inbox-event-head{grid-template-columns:46px minmax(0,1fr) auto;gap:8px}
+ #gift-box.gift-inbox-dialog .inbox-event .gift-ticket-art{--fe-ticket-width:46px}
+}
+@media(max-width:350px){
+ #gift-box.gift-inbox-dialog .inbox-row{grid-template-columns:62px minmax(0,1fr) auto;gap:6px;padding:8px}
+ #gift-box.gift-inbox-dialog .gift-ticket-art{--fe-ticket-width:62px}
+ #gift-box.gift-inbox-dialog .inbox-row strong,#gift-box.gift-inbox-dialog .inbox-event strong{font-size:13px}
+ #gift-box.gift-inbox-dialog .inbox-event-head>b{font-size:15px}
+}

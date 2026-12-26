@@ -60,7 +60,7 @@ function giftWelcomeAvailable(c){
   since=now;prior=c?.id;visible=!document.hidden;
  }
  const clock=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0");
- const ticket=(amount)=>'<span class="gift-ticket-art" aria-hidden="true"><svg viewBox="0 0 56 36" width="56" height="36"><path fill="currentColor" d="M0 0h56v11a7 7 0 0 0 0 14v11H0V25a7 7 0 0 0 0-14Z"/><path d="M39 4v28" stroke="#745420" stroke-dasharray="2 3"/><path d="m19 7 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="#815b24"/></svg><b>'+amount+'</b></span>';
+ const ticket=()=>'<span class="fe-ticket-art gift-ticket-art" aria-hidden="true"></span>';
  function update(box,c,r){
   const status=FIFOSPlayerPacks.campaignStatus(c),view=D.giftView(c,r,status,giftWelcomeAvailable(c)),a=view.attendance;
   const countdown=box.querySelector(".gift-clock");
@@ -70,13 +70,13 @@ function giftWelcomeAvailable(c){
   if(box.dataset.signature===signature)return;
   box.dataset.signature=signature;
   const ready=[];
-  if(view.welcome)ready.push('<article class="inbox-row inbox-welcome">'+ticket("50")+'<div><strong>신규 감독 웰컴 리워드</strong><small>티켓 50장 · 선수팩 14개</small></div><button type="button" data-welcome-claim>받기</button></article>');
-  if(view.ready)ready.push('<article class="inbox-row">'+ticket("+"+a.total)+'<div><strong>접속 선물 '+view.ready+'개</strong><small>'+a.total+'장'+(a.older.length?' · 이전 미수령 포함':'')+'</small></div><button type="button" data-claim>모두 받기</button></article>');
+  if(view.welcome)ready.push('<article class="inbox-row inbox-welcome">'+ticket()+'<div><strong>신규 감독 웰컴 리워드</strong><small><b class="gift-quantity">티켓 50장</b> · 선수팩 14개</small></div><button type="button" data-welcome-claim>받기</button></article>');
+  if(view.ready)ready.push('<article class="inbox-row">'+ticket()+'<div><strong>접속 선물 '+view.ready+'개</strong><small><b class="gift-quantity">티켓 +'+a.total+'장</b>'+(a.older.length?' · 이전 미수령 포함':'')+'</small></div><button type="button" data-claim>모두 받기</button></article>');
   box.querySelector(".gift-inbox").innerHTML=ready.length?'<h3>받을 선물 <b>'+((view.welcome?1:0)+view.ready)+'</b></h3>'+ready.join(""):'<div class="gift-empty"><span aria-hidden="true">✓</span><strong>받을 선물이 없어요</strong></div>';
   const events=[];
-  if(view.next)events.push('<article class="inbox-event"><div class="inbox-event-head"><div><strong>'+view.next*30+'분 접속 선물</strong><small>티켓 2~10장 · 하루 최대 4회</small></div><b class="gift-clock">'+clock(Math.ceil((D.step-a.elapsed%D.step)/1000)*1000)+'</b></div><progress class="gift-time-progress" aria-label="다음 접속 선물까지" max="'+D.step+'" value="'+a.elapsed%D.step+'"></progress></article>');
-  if(view.showBurning){const goal=view.burningGoal;events.push('<article class="inbox-event"><div class="inbox-event-head"><div><strong>플레이 버닝 · '+goal+'경기</strong><small>달성 시 티켓 '+goal+'장 자동 지급</small></div><b>'+status.games+' / '+goal+'</b></div><progress aria-label="이번 주 경기 수" max="'+goal+'" value="'+status.games+'"></progress></article>');}
-  if(view.showWeekend)events.push('<article class="inbox-event"><div class="inbox-event-head"><div><strong>주말 접속 보상</strong><small>접속 시 자동 지급</small></div><b>+10장</b></div></article>');
+  if(view.next)events.push('<article class="inbox-event"><div class="inbox-event-head">'+ticket()+'<div><strong>'+view.next*30+'분 접속 선물</strong><small>티켓 2~10장 · 하루 최대 4회</small></div><b class="gift-clock">'+clock(Math.ceil((D.step-a.elapsed%D.step)/1000)*1000)+'</b></div><progress class="gift-time-progress" aria-label="다음 접속 선물까지" max="'+D.step+'" value="'+a.elapsed%D.step+'"></progress></article>');
+  if(view.showBurning){const goal=view.burningGoal;events.push('<article class="inbox-event"><div class="inbox-event-head">'+ticket()+'<div><strong>플레이 버닝 · '+goal+'경기</strong><small>달성 시 티켓 '+goal+'장 자동 지급</small></div><b>'+status.games+' / '+goal+'</b></div><progress aria-label="이번 주 경기 수" max="'+goal+'" value="'+status.games+'"></progress></article>');}
+  if(view.showWeekend)events.push('<article class="inbox-event"><div class="inbox-event-head">'+ticket()+'<div><strong>주말 접속 보상</strong><small>접속 시 자동 지급</small></div><b>+10장</b></div></article>');
   box.querySelector(".gift-active").innerHTML=events.length?'<h3>진행 중인 이벤트</h3>'+events.join(""):'';
   box.querySelector(".gift-active").hidden=!events.length;
   if(box.dataset.busy==="true")box.querySelectorAll(".gift-inbox button").forEach(b=>b.disabled=true);
@@ -86,7 +86,7 @@ function giftWelcomeAvailable(c){
   const box=document.createElement("dialog");box.id="gift-box";box.className="gift-inbox-dialog";box.setAttribute("aria-label","이벤트 및 선물함");
   box.innerHTML='<header><h2>이벤트 및 선물함</h2><button type="button" aria-label="닫기">×</button></header><section class="gift-body"><div class="gift-inbox"></div><div class="gift-active"></div><div class="gift-toast" role="status" aria-live="polite"></div></section>';
   let toastTimer;
-  function notify(message){const target=box.querySelector(".gift-toast");target.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{target.textContent=""},3000);}
+  function notify(message,reward=false){const target=box.querySelector(".gift-toast");target.replaceChildren();if(reward)target.insertAdjacentHTML("beforeend",ticket());const copy=document.createElement("span");copy.textContent=message;target.append(copy);clearTimeout(toastTimer);toastTimer=setTimeout(()=>{target.textContent=""},3000);}
   box.querySelector("header button").onclick=()=>{if(box.dataset.busy!=="true")box.close()};
   box.addEventListener("cancel",e=>{if(box.dataset.busy==="true")e.preventDefault()});
   box.onclose=()=>{clearTimeout(toastTimer);box.remove()};
@@ -110,7 +110,7 @@ function giftWelcomeAvailable(c){
     if(current()?.id!==before.id)return;
     state.career=next;readSaves();
     if(state.tab==="packs"&&state.page==="dashboard"&&!packUI.reveal)render();else frameStatus();
-    notify(gained);
+    notify(gained,true);
    }catch(err){notify(err.message);}
    finally{box.dataset.busy="false";box.dataset.signature="";if(current())update(box,current(),D.load(current()));}
   });

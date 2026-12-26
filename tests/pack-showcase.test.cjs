@@ -115,7 +115,7 @@ require("node:test")("ten draws use inventory first, preserve single odds, and c
  assert.equal(group.items.filter(i=>i.duplicate).length,9);
  assert.equal(new Set(group.items.map(i=>i.cardId)).size,10);
  assert.throws(()=>P.openTen(saved,players,"legendary"),/부족/);
- assert.throws(()=>P.openTen(saved,players,"ticket-box"),/선수팩/);
+ assert.throws(()=>P.openTen(saved,players,"ticket-box"),/부족/);
  const rich={...saved,seasonCarry:{ep:9000}};
  const paid=P.openTen(rich,players,"all-ep",()=>.42);
  assert.equal(P.purchaseSpent(paid.next),5600);

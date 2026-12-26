@@ -548,7 +548,7 @@ function showManagerRewards(manual=false){
  const tickets=rows.reduce((sum,a)=>sum+FIFOSPlayerPacks.AWARD_PRIZES[a.id][0],0);
  const d=document.createElement("dialog"),team=rawClub(c.clubId)?.nameKo||c.clubId;
  d.className="manager-prize";d.setAttribute("aria-labelledby","prize-heading");
- d.innerHTML='<header><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M17 8h30l-3 21q-2 8-12 12-10-4-12-12zM18 13H6q0 17 15 18m25-18h12q0 17-15 18M32 41v9m-10 0h20l4 6H18zM25 15h14"/></svg><h2 id="prize-heading">감독 업적 달성</h2><p>'+esc(team)+' · '+esc(c.manager)+'</p><p><strong>티켓 '+tickets+'장 · 선수팩 '+rows.length+'개</strong></p></header><section>'+rows.map(a=>'<div><b>'+a.name+'</b><span>'+a.prize+'</span></div>').join("")+'</section><p role="status">'+(accountMode==="cloud"?"계정":"이 브라우저의 로컬 커리어")+' 전체에서 업적당 한 번만 받습니다. 다른 구단에서 받으려면 해당 커리어의 명예의 전당을 열어 주세요.</p><footer><button type="button" data-later>나중에</button><button type="button" data-redeem>모두 받기</button></footer>';
+ d.innerHTML='<header><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M17 8h30l-3 21q-2 8-12 12-10-4-12-12zM18 13H6q0 17 15 18m25-18h12q0 17-15 18M32 41v9m-10 0h20l4 6H18zM25 15h14"/></svg><h2 id="prize-heading">감독 업적 달성</h2><p>'+esc(team)+' · '+esc(c.manager)+'</p><p><strong class="fe-ticket-label"><span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span>티켓 '+tickets+'장 · 선수팩 '+rows.length+'개</strong></p></header><section>'+rows.map(a=>'<div><b>'+a.name+'</b><span>'+a.prize+'</span></div>').join("")+'</section><p role="status">'+(accountMode==="cloud"?"계정":"이 브라우저의 로컬 커리어")+' 전체에서 업적당 한 번만 받습니다. 다른 구단에서 받으려면 해당 커리어의 명예의 전당을 열어 주세요.</p><footer><button type="button" data-later>나중에</button><button type="button" data-redeem>모두 받기</button></footer>';
  const later=d.querySelector("[data-later]"),take=d.querySelector("[data-redeem]"),status=d.querySelector('[role="status"]');
  let busy=false;
  d.oncancel=e=>{if(busy)e.preventDefault()};
@@ -775,7 +775,7 @@ function payMatch(career,f,cup=false,before=state.career,starters){
  return window.LeaguePress&&paid!==career?LeaguePress.settle(paid,seasonLeagues(career).find(x=>x.id===career.leagueId),f,key,cup):paid;
 }
 function matchTicket(count){
- return '<span class="match-ticket" aria-label="선수팩 티켓 '+num(count)+'장 획득"><span class="match-ticket-art" aria-hidden="true"><span>★</span><i></i></span><span class="match-ticket-copy"><small>선수팩 티켓</small><b>+'+num(count)+'장</b></span></span>';
+ return '<span class="match-ticket" aria-label="선수팩 티켓 '+num(count)+'장 획득"><span class="fe-ticket-art match-ticket-art" aria-hidden="true"></span><span class="match-ticket-copy"><small>선수팩 티켓</small><b>+'+num(count)+'장</b></span></span>';
 }
 function resultSettlement(row,reward){
  const parts=[["경기 보상",reward.ep],["중계권",row.tv],["입장료",row.gate],["스폰서",row.sponsor],["선수 급여",-row.wages]];
@@ -786,7 +786,7 @@ function resultBalance(s,row){
  const packs=window.FIFOSPlayerPacks;
  if(state.page!=="postmatch"||!packs?.earned||!window.FIFOSEnhancement?.ledger)return "";
  const ep=FIFOSEnhancement.ledger(s).balance,tickets=packs.earned(s).total-(s.specialPacks?.spent||0);
- return '<div class="ft-balance"><span>정산 후 보유</span><strong>'+num(ep)+' EP</strong><strong>티켓 '+num(tickets)+'장</strong><span>감독 XP +'+(1+(row?.xp||0))+'</span></div>';
+ return '<div class="ft-balance"><span>정산 후 보유</span><strong>'+num(ep)+' EP</strong><strong class="fe-ticket-label"><span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span>티켓 '+num(tickets)+'장</strong><span>감독 XP +'+(1+(row?.xp||0))+'</span></div>';
 }
 function matchPrize(f,s){
  const key=s.season+"|"+(f.cup||/^R\d+-/.test(f.id)?"cup":"league")+"|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
@@ -2127,6 +2127,7 @@ const menuPaths={
  ticket:"M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6z M15 5v2m0 4v2m0 4v2"
 };
 function careerIcon(id){
+ if(id==="ticket")return '<span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span>';
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+menuPaths[id]+'"/></svg>';
 }
 function ticketBalance(s){
@@ -2654,7 +2655,7 @@ function renderPackDialog(){
  }
  // On single draws, sync the delayed prize to the first frame of the wrapper.
  const prize=fresh.querySelector(".walk-prize");
- if(!packUI.reveal.quote&&prize?.getAnimations&&window.requestAnimationFrame){
+ if((!packUI.reveal.quote||packUI.reveal.boxTickets)&&prize?.getAnimations&&window.requestAnimationFrame){
   prize.hidden=true;
   window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
    if(!prize.isConnected)return;
@@ -2867,7 +2868,7 @@ function mountPackDialog(reuse=false){
  // The portrait on stage has priority. The other atlases have no src
  // until a slot is free. A skip detaches the queue and results load normally.
  if(packUI.reveal?.phase==="opening"){
-  if(packUI.reveal.quote&&window.requestAnimationFrame)prepareBatchResult(dialog,packUI.reveal);
+  if(packUI.reveal.quote&&!packUI.reveal.boxTickets&&window.requestAnimationFrame)prepareBatchResult(dialog,packUI.reveal);
   const hero=dialog.querySelector?.(".walk-face .pack-face img");
   hero?.decode?.().catch(()=>{});
   const queue=Array.from(dialog.querySelectorAll?.("[data-pack-sheet]")||[]);
@@ -3013,7 +3014,7 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
     if(q.free!==r.quote.free||q.balance!==r.quote.balance){r.quote=q;packUI.error="잔액이 변경되었습니다. 비용을 다시 확인하세요.";renderPackDialog();return true;}
     const result=api.openTen(c,packPlayers,r.packId);
     core.update(careerStorage(),c,result.next);state.career=result.next;readSaves();
-    presentDraw(result,{items:result.items,quote:result.quote});
+    presentDraw(result,{items:result.items,quote:result.quote,boxAmounts:result.boxAmounts});
    }else if(d.tenIndex!==undefined&&r?.phase==="revealed"&&!r.detail&&r.items?.[d.tenIndex]){
     packUI.reveal={...r,detail:true,scroll:b.closest("dialog")?.scrollTop,index:d.tenIndex,playerId:r.items[d.tenIndex].playerId};renderPackDialog();
    }

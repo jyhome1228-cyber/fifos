@@ -155,11 +155,9 @@
  #game-app .result-stat-crest{width:29px;height:29px}
 }
 
-/* A small foil admission-ticket icon with perforation and actual reward count. */
+/* The same ticket artwork as the random ticket box. */
 #game-app .match-ticket{display:inline-flex;align-items:center;gap:10px;flex:none;white-space:nowrap;text-align:left}
-#game-app .match-ticket-art{display:grid;grid-template-columns:1fr 10px;place-items:center;position:relative;box-sizing:border-box;width:55px;height:36px;color:#684407;background:linear-gradient(120deg,#c99736 0,#ffe6a0 25%,#ffefbd 48%,#dab04e 72%,#f8d779 100%);mask:radial-gradient(5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;box-shadow:inset 0 0 0 1px #e4b755}
-#game-app .match-ticket-art>span{font-size:20px;line-height:1;text-shadow:0 1px #fff0b0}
-#game-app .match-ticket-art>i{height:23px;border-left:1px dashed #967028;width:100%;grid-column:2}
+#game-app .match-ticket-art{--fe-ticket-width:70px}
 #game-app .match-ticket-copy{display:grid;gap:2px}
 #game-app .match-ticket-copy small{font-size:12px;color:#dbe8f3;font-weight:600}
 #game-app .match-ticket-copy b{font-size:22px;color:#ffe098;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -178,15 +176,13 @@
 #game-app .result-receipt>.match-ticket{gap:8px;margin:0;padding-left:16px;border-left:1px solid #ffffff35}
 #game-app .result-receipt .match-ticket-copy{display:flex;align-items:center;gap:10px}
 #game-app .result-receipt .match-ticket-copy b{font-size:17px}
-#game-app .result-receipt .match-ticket-art{width:36px;height:24px;grid-template-columns:1fr 7px}
-#game-app .result-receipt .match-ticket-art>span{font-size:13px}
-#game-app .result-receipt .match-ticket-art>i{height:15px}
+#game-app .result-receipt .match-ticket-art{--fe-ticket-width:52px}
 #game-app .result-receipt .ft-balance{display:flex;align-items:center;flex:1 1 auto;justify-content:flex-end;gap:6px 12px;flex-wrap:wrap;color:#d4e4f5;font-size:12px}
 #game-app .result-receipt .ft-balance strong{color:white;font-size:13px;font-variant-numeric:tabular-nums}
 #game-app .result-fulltime>.ft-ledger{grid-column:1/-1;order:2;margin-top:-8px}
 #game-app .result-fulltime>.manager-level-reward{grid-column:1/-1;order:3}
 #game-app .result-fulltime>.manager-level-reward .match-ticket-copy b{font-size:17px}
-#game-app .result-fulltime>.manager-level-reward .match-ticket-art{width:42px;height:29px}
+#game-app .result-fulltime>.manager-level-reward .match-ticket-art{--fe-ticket-width:60px}
 #game-app .ft-ledger{background:#f7fafc;border:1px solid #d3deea;color:#163451;font-size:12px}
 #game-app .ft-ledger summary{cursor:pointer;padding:8px 14px;font-weight:700;min-height:38px;display:flex;align-items:center;justify-content:space-between;list-style:none}
 #game-app .ft-ledger summary::-webkit-details-marker{display:none}

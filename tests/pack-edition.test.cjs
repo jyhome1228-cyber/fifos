@@ -54,7 +54,7 @@ const shop=P.view(s,players,base,{surface:"shop"});
 assert.match(shop,/선수별 획득 확률/);
 assert.match(shop,/data-pack-odds-search/);
 assert.equal((shop.match(/data-odds-row/g)||[]).length,players.length);
-assert.equal((shop.match(/class="pack-foil kit-foil shop-foil/g)||[]).length,8);
+assert.equal((shop.match(/class="pack-foil kit-foil shop-foil/g)||[]).length,P.SHOP_PACKS.length+P.SHOP_EP_PACKS.length);
 assert.match(shop,/0.5%/);assert.match(shop,/선수별 획득 확률/);
 const detail=P.view(s,players,base,{surface:"shop",reveal:{playerId:legends[0].id,packId:"standard",detail:true,phase:"revealed"}});
 assert.match(detail,/pack-showcase/);assert.match(detail,/선수 상세정보/);
