@@ -26,7 +26,7 @@
    return {...copy(t),players:t.players.map(p=>({...copy(p),id:id(p.id),sourcePlayerId:p.id,aiOnly:true})),startingXI:t.startingXI.map(id),bench:t.bench.map(id),captainId:id(t.captainId)};
   });
  }
- // Not connected to current pack store. Turning it on requires 15 completed clubs.
+ // Once enabled, the pack store receives source IDs rather than AI instances.
  function cardPool(data){
   validate(data);
   return data.competition.cardPackEnabled?data.teams.flatMap(t=>t.players.map(p=>({...copy(p),sourceClubId:t.id,sourceClubName:t.nameKo}))):[];

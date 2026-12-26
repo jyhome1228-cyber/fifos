@@ -5,7 +5,7 @@ require("../data/player-profiles.js");require("../game/player-packs.js");require
 const P=globalThis.FIFOSPlayerPacks,C=globalThis.FIFOSCore,raw=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/special-players.json"),"utf8")),players=P.validate(raw);
 const basic={legacyWinTickets:0,version:1,id:"test",manager:"테스트",season:"2026/27",leagueId:"ENG1",clubId:"A",round:1,fixtures:[]};
 assert.equal(players.length,148);
-assert.deepEqual(P.CLASSES.map(c=>c.id),["legend","base50","base60","base70","base80"]);
+assert.deepEqual(P.CLASSES.map(c=>c.id),["legend","star-challenger","base50","base60","base70","base80"]);
 assert.ok(players.every(p=>p.collectionName==="레전드"));
 const Profiles=FORZAPlayerProfiles,archive=new Map(require("../data/elevos-legends.json").players.map(p=>[p.id,p])),slots=new Set();
 for(const p of players){

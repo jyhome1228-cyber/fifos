@@ -7,11 +7,11 @@
   {stage:"준결승",participation:[10,3000],win:[5,1500]},
   {stage:"결승",participation:[12,4000],win:[20,8000]}
  ].map(x=>Object.freeze({...x,participation:Object.freeze(x.participation),win:Object.freeze(x.win)})));
- const challenger=Object.freeze({participation:Object.freeze([2,500]),win:Object.freeze([1,250]),draw:Object.freeze([0,100]),milestones:Object.freeze([[5,5,1000],[10,6,1500],[15,8,2000],[20,10,2500],[25,12,3000],[30,15,5000]].map(Object.freeze)),placement:Object.freeze([[1,20,7000],[4,12,4000],[8,8,2500],[16,4,1200]].map(Object.freeze))});
+ const challenger=Object.freeze({participation:Object.freeze([2,500]),win:Object.freeze([1,250]),draw:Object.freeze([0,100]),milestones:Object.freeze([[1,0,0,1],[5,5,1000,1],[10,6,1500,2],[15,8,2000,2],[20,10,2500,3],[25,12,3000,3],[30,15,5000,4]].map(Object.freeze)),placement:Object.freeze([[1,20,7000,5],[4,12,4000,3],[8,8,2500,2],[16,4,1200,1]].map(Object.freeze))});
  const scored=f=>Number.isInteger(f?.homeGoals)&&f.homeGoals>=0&&Number.isInteger(f?.awayGoals)&&f.awayGoals>=0;
  const own=(c,f)=>f&&[f.home,f.away].includes(c.clubId);
  const same=(a,b)=>a&&b&&["id","round","home","away","competition","homeGoals","awayGoals"].every(k=>a[k]===b[k]);
- const item=(label,pair)=>({label,ticket:pair[0],ep:pair[1]});
+ const item=(label,pair)=>({label,ticket:pair[0],ep:pair[1],...(pair[2]?{packs:pair[2]}:{})});
  function total(items){return items.reduce((a,r)=>({ticket:a.ticket+r.ticket,ep:a.ep+r.ep}),{ticket:0,ep:0});}
  function quoteLegendary(stage,won){
   const r=legendary[stage];if(!r)throw Error("레전더리 리그 라운드 보상 오류");
@@ -24,7 +24,7 @@
   if(result!=="loss")items.push(item(result==="win"?"승리 보너스":"무승부 보너스",challenger[result]));
   const m=challenger.milestones.find(x=>x[0]===played);if(m)items.push(item(played+"경기 달성 보너스",m.slice(1)));
   if(rank!==null){const r=challenger.placement.find(x=>rank<=x[0]);items.push(item(rank===1?"우승 보너스":"최종 "+rank+"위 보너스",r.slice(1)));}
-  return {competition:STAR,stage:played+" / 30 경기",items,...total(items)};
+  return {competition:STAR,stage:played+" / 30 경기",items,...total(items),packs:items.reduce((n,x)=>n+(x.packs||0),0)};
  }
  // A reward is generated only after the authorised fixture has been committed to the
  // isolated competition snapshot. The ordinary reward record remains one match/one ticket.
@@ -36,7 +36,7 @@
    const win=found.homeGoals===found.awayGoals?found.penaltyWinner===c.clubId:(found.homeGoals>found.awayGoals?found.home:found.away)===c.clubId;
    return quoteLegendary(found.stage,win);
   }
-  // Kept inactive until the full double-round-robin competition is connected.
+  // The isolated double-round-robin competition has already committed this fixture.
   // The contract requires a persisted, unique 16-team / 240-fixture schedule.
   if(f.competition===STAR){
    const t=c.starChallengerLeague,all=t?.fixtures,entrants=t?.entrants;
@@ -44,6 +44,7 @@
    const ownGames=all.filter(g=>own(c,g));if(ownGames.length!==30||new Set(ownGames.map(g=>g.round)).size!==30)return null;
    const played=ownGames.filter(scored).length,d=(f.homeGoals-f.awayGoals)*(f.home===c.clubId?1:-1);
    if(f.round!==played)return null;
+   if(root.FIFOSStarChallengerLeague){try{root.FIFOSStarChallengerLeague.validate(t);}catch{return null;}}
    let rank=null;
    if(played===30&&all.every(scored)){
     const table=entrants.map(id=>{let points=0,gf=0,ga=0;for(const g of all.filter(x=>[x.home,x.away].includes(id))){const h=g.home===id,a=h?g.homeGoals:g.awayGoals,b=h?g.awayGoals:g.homeGoals;gf+=a;ga+=b;points+=a>b?3:a===b?1:0;}return {id,points,gf,gd:gf-ga};}).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||a.id.localeCompare(b.id));rank=table.findIndex(x=>x.id===c.clubId)+1;
@@ -61,7 +62,19 @@
   }
   return total(items);
  }
+ // Earned pack keys are stable across seasons; only recorded special rewards qualify.
+ function packKeys(c){
+  const keys=[];
+  for(const [key,r] of Object.entries(c.matchRewards||{})){
+   const b=r?.specialBonus,parts=key.split("|");
+   if(r?.ticket!==1||b?.competition!==STAR||parts.length!==5||parts[1]!=="cup"||!/^SCL-\d{3}$/.test(parts[2])||!parts.slice(3).includes(c.clubId)||!Array.isArray(b.items))continue;
+   const n=b.items.reduce((sum,x)=>sum+(Number.isInteger(x.packs)&&x.packs>=1&&x.packs<=5?x.packs:0),0);
+   if(!Number.isInteger(b.packs)||b.packs!==n||n>9)continue;
+   for(let i=1;i<=n;i++)keys.push("challenger-prize/"+key+"/"+i);
+  }
+  return keys;
+ }
  function legendaryRows(){return legendary.map((r,i)=>({label:r.stage,participation:{ticket:r.participation[0]+1,ep:r.participation[1]+300},victory:{ticket:r.participation[0]+r.win[0]+1,ep:r.participation[1]+r.win[1]+450},isFinal:i===3}));}
- const api=Object.freeze({LEG,STAR,legendary,challenger,quoteLegendary,quoteChallenger,forMatch,totals,legendaryRows});
+ const api=Object.freeze({LEG,STAR,legendary,challenger,quoteLegendary,quoteChallenger,forMatch,totals,packKeys,legendaryRows});
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FIFOSSpecialCompetitionRewards=api;
 })(globalThis);

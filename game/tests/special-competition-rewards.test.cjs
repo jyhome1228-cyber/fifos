@@ -24,10 +24,10 @@ test("ordinary league and cups stay unchanged; unsupported result cannot claim s
  const t={...f,competition:"LEGENDARY"};assert.equal(R.forMatch(c,t,k),null);
 });
 test("challenger participation and 5-match milestones pay regardless of results; rank bonus adds at 30",()=>{
- assert.deepEqual(R.quoteChallenger(1,"loss").items,[{label:"경기 참가 보상",ticket:2,ep:500}]);
+ assert.equal(R.quoteChallenger(1,"loss").packs,1);assert.equal(R.quoteChallenger(1,"loss").ticket,2);
  const five=R.quoteChallenger(5,"loss");assert.equal(five.ticket,7);assert.equal(five.ep,1500);
- const final=R.quoteChallenger(30,"loss",16);assert.equal(final.ticket,21);assert.equal(final.ep,6700);
- const win=R.quoteChallenger(30,"win",1);assert.equal(win.ticket,38);assert.equal(win.ep,12750);
+ const final=R.quoteChallenger(30,"loss",16);assert.equal(final.ticket,21);assert.equal(final.ep,6700);assert.equal(final.packs,5);
+ const win=R.quoteChallenger(30,"win",1);assert.equal(win.ticket,38);assert.equal(win.ep,12750);assert.equal(win.packs,9);
  assert.throws(()=>R.quoteChallenger(4,"win",1));assert.equal(R.forMatch(career(),{id:"SC-1",round:1,competition:"STAR-CHALLENGER",home:"USER",away:"AI",homeGoals:1,awayGoals:0},"2026/27|cup|SC-1|USER|AI"),null);
 });
 test("challenger future committed double-round-robin fixture pays with accurate final placement",()=>{

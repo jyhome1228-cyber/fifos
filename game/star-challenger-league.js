@@ -1,0 +1,71 @@
+"use strict";
+(function(root){
+ const ID="STAR-CHALLENGER",SIZE=16,ROUNDS=30,copy=x=>JSON.parse(JSON.stringify(x));
+ const scored=f=>Number.isInteger(f?.homeGoals)&&f.homeGoals>=0&&Number.isInteger(f?.awayGoals)&&f.awayGoals>=0;
+ const own=(c,f)=>f.home===c.clubId||f.away===c.clubId;
+ const current=c=>c?.starChallengerLeague&&c.starChallengerLeague.season===c.season&&c.starChallengerLeague.clubId===c.clubId?c.starChallengerLeague:null;
+ function rng(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}let x=h>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
+ function shuffled(ids,seed){const a=ids.slice().sort(),r=rng(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ function schedule(entrants){return root.FIFOSCore.schedule(entrants).map((f,i)=>({...f,id:"SCL-"+String(i+1).padStart(3,"0"),competition:ID,cup:f.round+"라운드",knockout:false}));}
+ function validate(t){
+  if(!t||t.version!==1||typeof t.id!=="string"||!Array.isArray(t.entrants)||t.entrants.length!==SIZE||new Set(t.entrants).size!==SIZE||!t.entrants.includes(t.clubId)||t.entrants.filter(id=>id!==t.clubId).some(id=>!/^SC-(0[1-9]|1[0-5])$/.test(id))||!Array.isArray(t.fixtures)||t.fixtures.length!==240||!Number.isInteger(t.played)||t.played<0||t.played>ROUNDS||t.status!==(t.played===ROUNDS?"completed":"active"))throw Error("스타 챌린저 리그 저장 정보 오류");
+  const expected=schedule(t.entrants);
+  t.fixtures.forEach((f,i)=>{
+   const e=expected[i],done=e.round<=t.played;
+   if(["id","round","competition","cup","home","away","knockout"].some(k=>f[k]!==e[k])||done&&!scored(f)||!done&&(f.homeGoals!=null||f.awayGoals!=null))throw Error("스타 챌린저 경기 진행 정보 오류");
+  });
+  if(t.status==="completed"&&(t.rank!==table(t).find(x=>x.id===t.clubId)?.rank||t.champion!==table(t)[0].id))throw Error("스타 챌린저 최종 순위 오류");
+  return t;
+ }
+ function table(t){
+  const rows=new Map((t?.entrants||[]).map(id=>[id,{id,played:0,w:0,d:0,l:0,gf:0,ga:0,gd:0,points:0}]));
+  for(const f of t?.fixtures||[]){if(!scored(f))continue;const h=rows.get(f.home),a=rows.get(f.away);if(!h||!a)throw Error("참가 구단 오류");
+   for(const [x,y,z] of [[h,f.homeGoals,f.awayGoals],[a,f.awayGoals,f.homeGoals]]){x.played++;x.gf+=y;x.ga+=z;x.gd+=y-z;if(y>z){x.w++;x.points+=3;}else if(y===z){x.d++;x.points++;}else x.l++;}
+  }
+  return [...rows.values()].sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||a.id.localeCompare(b.id)).map((r,i)=>({...r,rank:i+1}));
+ }
+ function start(c,teams){
+  if(!c?.id||!c.clubId||!c.season||current(c)||c.starChallengerHistory?.some(h=>h.season===c.season))throw Error("이번 시즌 스타 챌린저 리그에 이미 참가했습니다.");
+  const ai=teams.filter(t=>t.id!==c.clubId);
+  if(ai.length!==15||new Set(ai.map(x=>x.id)).size!==15||ai.some(t=>!/^SC-(0[1-9]|1[0-5])$/.test(t.id)||t.players?.length!==18))throw Error("스타 챌린저 선수단을 불러올 수 없습니다.");
+  const id=c.id+"|"+c.season+"|"+ID,entrants=shuffled([c.clubId,...ai.map(t=>t.id)],id);
+  return {...c,starChallengerLeague:validate({version:1,id,season:c.season,clubId:c.clubId,entrants,fixtures:schedule(entrants),played:0,status:"active",fitness:{},discipline:{}})};
+ }
+ function due(c){const t=current(c);if(!t||t.status!=="active")return null;validate(t);return t.fixtures.find(f=>f.round===t.played+1&&own(c,f))||null;}
+ function aiScore(f,t,teams){
+  const rating=id=>teams.find(x=>x.id===id)?.strength?.startingXI??95,r=rng(t.id+"|"+f.id);
+  const pois=m=>{let p=1,k=0,n=Math.exp(-m);do{p*=r();k++;}while(p>n&&k<10);return k-1;};
+  const d=(rating(f.home)-rating(f.away))*.05,clamp=v=>Math.max(.6,Math.min(2.5,v));
+  return {...f,homeGoals:pois(clamp(1.48+d)),awayGoals:pois(clamp(1.25-d))};
+ }
+ function settle(c,played,teams,condition={}){
+  const f=due(c),prev=current(c);if(!f||!scored(played)||["id","round","home","away","competition"].some(k=>f[k]!==played[k]))throw Error("현재 스타 챌린저 경기와 일치하지 않습니다.");
+  const full={...f,homeGoals:played.homeGoals,awayGoals:played.awayGoals,report:played.report,referees:played.referees};
+  const compact={...f,homeGoals:full.homeGoals,awayGoals:full.awayGoals};
+  const t=copy(prev);t.fitness=copy(condition.fitness||prev.fitness||{});t.discipline=copy(condition.discipline||prev.discipline||{});
+  t.fixtures=t.fixtures.map(g=>g.round!==f.round?g:g.id===f.id?compact:aiScore(g,t,teams));t.played++;
+  let next={...c,starChallengerLeague:t};
+  if(t.played===ROUNDS){t.status="completed";const rows=table(t);t.rank=rows.find(r=>r.id===c.clubId).rank;t.champion=rows[0].id;
+   if((c.starChallengerHistory||[]).some(h=>h.id===t.id||h.season===t.season))throw Error("이미 완료된 대회입니다.");
+   next.starChallengerHistory=[...(c.starChallengerHistory||[]),{season:t.season,id:t.id,clubId:t.clubId,rank:t.rank,champion:t.champion,table:rows}];
+  }
+  validate(t);return {next,fixture:full};
+ }
+ function render(c,teams,{esc,logo,asset}){
+  const t=current(c),f=t&&due(c),by=new Map(teams.map(x=>[x.id,x])),name=id=>esc(by.get(id)?.nameKo||id),mark=(id,cls)=>logo(by.get(id),cls,true),reward=root.FIFOSSpecialCompetitionRewards,rows=t?table(validate(t)):teams.map((x,i)=>({id:x.id,rank:i+1,played:0,w:0,d:0,l:0,gf:0,ga:0,gd:0,points:0}));
+  const progress=t?.played||0,my=rows.find(r=>r.id===c.clubId),fmt=n=>Number(n).toLocaleString("ko-KR"),pack=n=>n?" · 전용팩 "+n+"개":"",future=reward.challenger.milestones.find(x=>x[0]>progress);
+  const action=!t?'<button class="button primary" data-challenger="enter">리그 참가</button>':f?'<button class="button primary" data-challenger="play">'+f.round+'라운드 경기 시작</button>':'<button class="button secondary" data-tab="packs">보상 카드팩 열기</button>';
+  const stats='<div class="sc-stats"><div><span>진행 경기</span><strong>'+progress+' / 30</strong></div><div><span>현재 순위</span><strong>'+(progress?my.rank+"위":"–")+'</strong></div><div><span>승점</span><strong>'+my.points+'</strong></div><div><span>다음 달성 보상</span><strong>'+(future?future[0]+"경기":"완료")+'</strong></div></div>';
+  const row=r=>'<tr class="'+(r.id===c.clubId?"sc-own":"")+'"><td>'+r.rank+'</td><td><span class="sc-team">'+mark(r.id,"sc-crest")+'<b>'+name(r.id)+(r.id===c.clubId?' <small>MY</small>':'')+'</b></span></td>'+[r.played,r.w,r.d,r.l,r.gf,r.ga,r.gd,r.points].map(n=>'<td>'+n+'</td>').join("")+'</tr>';
+  const fixtures=t?.fixtures.filter(g=>own(c,g))||[],scheduleRows=fixtures.map(g=>'<div class="sc-fixture'+(g.id===f?.id?" sc-due":"")+'"><span>'+g.round+'R</span><span>'+mark(g.home,"sc-crest")+name(g.home)+'</span><b>'+(scored(g)?g.homeGoals+" : "+g.awayGoals:"VS")+'</b><span>'+mark(g.away,"sc-crest")+name(g.away)+'</span></div>').join("");
+  const items=reward.challenger, milestones=items.milestones.map(([n,ticket,ep,packs])=>'<div class="sc-reward '+(progress>=n?"sc-claimed":"")+'"><b>'+n+'경기 달성'+(progress>=n?" ✓":"")+'</b><span>'+(ticket?'티켓 '+ticket+'장 · '+fmt(ep)+' EP'+pack(packs):'전용팩 '+packs+'개')+'</span></div>').join("");
+  const placements=items.placement.map(([rank,ticket,ep,packs],i)=>'<div class="sc-reward"><b>'+(!i?"우승":(items.placement[i-1][0]+1)+"–"+rank+"위")+'</b><span>'+(ticket?'티켓 '+ticket+'장 · '+fmt(ep)+' EP'+pack(packs):'전용팩 '+packs+'개')+'</span></div>').join("");
+  const history=(c.starChallengerHistory||[]).slice().reverse().map(h=>'<div class="sc-reward"><b>'+esc(h.season)+' 시즌 · '+h.rank+'위</b><span>우승 '+name(h.champion)+'</span></div>').join("")||'<p>완료한 시즌이 없습니다.</p>';
+  return '<section class="sc-page"><header class="sc-hero"><div><img src="'+asset("public/assets/brand/cups/STAR-CHALLENGER.svg")+'" alt="STAR CHALLENGER LEAGUE"><h1>스타 챌린저 리그</h1><p>15개 스타 구단에 도전하세요. 홈·원정 각 15경기, 시즌당 1회 무료 참가.</p>'+(!f?action:"")+'</div><img class="sc-trophy" src="'+asset("public/assets/brand/trophies/STAR-CHALLENGER.svg")+'" alt="스타 챌린저 우승 트로피"></header>'+stats+'<div class="sc-progress" aria-label="시즌 진행"><i style="width:'+progress/30*100+'%"></i></div>'+
+  (f?'<section class="sc-next"><div><small>다음 경기 · '+f.round+'라운드</small><div class="sc-versus"><span>'+mark(f.home,"sc-match-mark")+name(f.home)+'</span><b>VS</b><span>'+mark(f.away,"sc-match-mark")+name(f.away)+'</span></div></div><div class="sc-actions"><button class="button secondary" data-challenger="lineup">선발 명단</button>'+action+'</div></section>':t?.status==="completed"?'<section class="sc-next"><h2>시즌 종료 · 최종 '+t.rank+'위</h2><span>우승 '+name(t.champion)+' · 순위 보상 지급 완료</span></section>':"")+
+  '<section class="sc-panel"><header><h2>리그 순위표</h2><span>승점 · 골득실 · 다득점 순</span></header><div class="sc-table-scroll" tabindex="0"><table><thead><tr>'+["순위","구단","경기","승","무","패","득점","실점","득실","승점"].map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row).join("")+'</tbody></table></div></section>'+
+  '<section class="sc-panel"><header><h2>참여 및 시즌 보상</h2><span>경기 종료 후 자동 지급 · 중복 지급 없음</span></header><div class="sc-reward-grid"><div><h3>매 경기 (기본 포함)</h3><div class="sc-reward"><b>패배</b><span>티켓 3장 · 800 EP</span></div><div class="sc-reward"><b>무승부</b><span>티켓 3장 · 900 EP</span></div><div class="sc-reward"><b>승리</b><span>티켓 4장 · 1,200 EP</span></div><h3>최종 순위 추가 보상</h3>'+placements+'</div><div><h3>누적 경기 추가 보상</h3>'+milestones+'</div></div><p>감독 레벨 및 이벤트 보상 별도 · 전용 팩은 선수팩 메뉴에서 개봉 · OVR 88–98 스타 270명 중 1명 획득</p><button class="button secondary" data-tab="packs">선수팩 보러가기</button></section>'+
+  '<section class="sc-panel"><header><h2>내 경기 일정</h2><span>'+progress+' / 30경기</span></header>'+(scheduleRows||'<p>리그에 참가하면 30경기 일정이 생성됩니다.</p>')+'</section><section class="sc-panel"><header><h2>시즌 이력</h2></header>'+history+'</section><p class="ll-rules">정규 리그 일정·체력·징계와 별도 · 새 시즌으로 넘어가면 미완료 대회 종료, 이미 획득한 보상 유지</p></section>';
+ }
+ const api={ID,current,scored,validate,table,start,due,settle,render};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FIFOSStarChallengerLeague=api;
+})(globalThis);
