@@ -62,6 +62,9 @@
    }
   }
  }
+ // Key by the live replay, never by a club or score. Only completed
+ // segments are reusable. Keep snapshots isolated from added-time mutations.
+ const replaySegments=new WeakMap();
  function* runSteps(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false,playedFrames=null){
   if(root.FIFOSMindset){
    home=root.FIFOSMindset.matchTeam(career,home);
@@ -78,6 +81,13 @@
   // stoppage time must rebuild its whole 45/90 packet, including added time.
   const last=actions.at(-1);
   const played=captureFrames&&playedFrames&&last?Math.min(playedFrames.length,last.minute-(last.step?1:0)):0;
+  const prior=replaySegments.get(playedFrames);
+  const reusable=prior&&prior.seed===seed&&prior.career===career&&prior.tactic===tactic&&
+   prior.plan===userPlan&&prior.detail===detail&&prior.actions.length===actions.length-1&&
+   prior.actions.every((a,i)=>a===actions[i]);
+  const segments=new Map();
+  if(spatial&&captureFrames&&typeof structuredClone==="function")
+   replaySegments.set(frames,{seed,career,tactic,plan:userPlan,detail,actions:actions.slice(),segments});
   while(minute<90){
    if(minute>0){changes.push(...decide(homeState,minute,score(),base,incidents,"home"),...decide(awayState,minute,score(),base,incidents,"away"));}
    applyUser(minute);
@@ -85,7 +95,12 @@
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
    options={seed,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
-   const r=spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
+   const cached=reuse&&reusable&&prior.segments.get(minute);
+   const hit=cached&&cached.until===endMinute;
+   const r=hit?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
+   if(endMinute<90&&segments.size<12&&replaySegments.has(frames)){
+    segments.set(minute,hit?cached:{until:endMinute,data:structuredClone({...r,frames:[]})});
+   }
    if(!initial)initial=r.report;final=r.report;
    const next=r.endMinute??Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));
    if(next<=minute)throw Error("AI 경기 구간 오류");

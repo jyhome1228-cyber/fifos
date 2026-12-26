@@ -56,12 +56,20 @@
   if(w.ball.owner===owner.id&&(isCenter||wide)&&bd>42&&bd<85){
    const delay=(far?.58:.32)+hash(p.id+"break")*.25+
     (owner.detail.tempo==="fast"?-.12:owner.detail.tempo==="slow"?.18:0);
-   const ready=owner.hold>=delay&&owner.vx*d>-.5;
+   // Bend the run along the line while the passer controls the ball.
+   // A pressured back-facing player needs an outlet, not a blind sprint.
+   const settling=owner.firstTouch&&owner.hold<owner.firstTouch.duration;
+   const ready=!settling&&owner.hold>=delay&&owner.vx*d>-.5;
+   if(!ready&&offside-depth(p,d)<6){
+    y=lerp(y,clamp(p.y+lane*(far?2.6:1.7),5,H-5),.45);
+    x=Math.min(x,offside-(owner.vx*d<-.5?3.1:1.6));
+   }
    const cushion=clamp(1.4+Math.max(0,p.vx*d)*.24,.9,3);
    if(!ready)return {x:Math.min(x,Math.max(bd-1,offside-cushion)),y};
    const gap=offside-depth(p,d);
    if(gap>0&&gap<14&&depth(p,d)>bd-3){
-    x=Math.max(x,Math.min(94,offside+1.2));
+    const runway=clamp(gap*.21+Math.max(0,owner.vx*d)*.16,.6,2.6);
+    x=Math.max(x,Math.min(94,offside+runway));
     y=lerp(y,clamp(p.y+lane*3,8,H-8),.38);
    }
   }
@@ -974,7 +982,13 @@
     // Check towards a ground pass only when it is coming to feet.
     const len=distance(f.point,b);
     if(f.rolling&&len>1&&distance(p,f.point)<4&&p.vx*d<3){
-     const step=Math.min(.32,1.65/len)*clamp(len-1,0,1);
+     // Meet a pass early with a marker behind, or let it run across
+     // the body when there is space to turn. Stay on the pass line.
+     let nearest=6;
+     for(const q of w.players)if(q.active&&q.side!==p.side&&q.row)
+      nearest=Math.min(nearest,distance(q,p));
+     const check=clamp((5-nearest)/3,0,1);
+     const step=Math.min(.35,(1.05+check*.95)/len)*clamp(len-1,0,1);
      return {x:lerp(f.point.x,b.x,step),y:lerp(f.point.y,b.y,step)};
     }
     return f.point;
@@ -1034,12 +1048,22 @@
       if(v>markScore){marked=q;markScore=v;}
      }
      if(run<1.1||gap< -8||gap>11||lateral>10)continue;
-     const value=run-lateral*.45-Math.abs(gap)*.18;
+     // Give the interception to the defender best aligned with the
+     // runner's next stride. The other defender protects the central lane.
+     const nextY=q.y+q.vy*.32;
+     const cost=Math.abs(nextY-p.y)+Math.abs(gap)*.3;
+     let covered=false;
+     for(const mate of w.players){
+      if(mate===p||!mate.active||mate.side!==p.side||mate.row!==1||mate===press)continue;
+      if(Math.abs(nextY-mate.y)+Math.abs(q.x-mate.x)*.3+.75<cost){covered=true;break;}
+     }
+     if(covered)continue;
+     const value=run-lateral*.42-Math.abs(gap)*.16;
      if(value>score){threat=q;score=value;}
     }
     if(threat){
      tx=lerp(tx,Math.min(tx,depth(threat,d)-1.6),.48);
-     ty=lerp(ty,threat.y+threat.vy*.30,.47);
+     ty=lerp(ty,lerp(threat.y+threat.vy*.35,34,.08),.55);
     }
     if(marked){
      // Once an elite runner repeatedly breaks through, track his

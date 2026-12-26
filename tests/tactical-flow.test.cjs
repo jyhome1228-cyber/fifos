@@ -37,3 +37,26 @@ test("a missed standing tackle lets play continue and prevents an instant second
  }
  assert.ok(attempts>0);
 });
+
+test("consecutive orders reuse completed segments without changing the second half or added time",()=>{
+ const c=C.createCareer("재계산 검수",league,home.id,"resume-check");
+ const initial=FIFOSTactics.normalize({}),args=[home,away,c,fixture,plan,"balanced",initial];
+ const orders=[];
+ let prior=A.run(...args,orders,true);
+ for(const minute of [14,53,78]){
+  const detail=FIFOSTactics.normalize({tempo:minute===53?"fast":"normal",pressing:minute===14?"high":"low"});
+  orders.push({step:0,minute,plan,tactic:"balanced",detail,change:{minute,type:"tactics",tactic:"balanced",detail}});
+  const full=A.run(...args,orders,true);
+  const simulate=FIFOSMatch.spatialSteps,starts=[];
+  FIFOSMatch.spatialSteps=function*(h,a,opts){starts.push(opts.afterMinute);return yield* simulate(h,a,opts);};
+  let resumed;
+  try{resumed=A.run(...args,orders,true,prior.frames);}
+  finally{FIFOSMatch.spatialSteps=simulate;}
+  if(minute>45)assert.ok(starts[0]>=45);
+  assert.deepEqual(resumed.result,full.result);
+  assert.deepEqual(resumed.trace,full.trace);
+  assert.equal(resumed.frames[minute-1],prior.frames[minute-1]);
+  for(let m=minute;m<90;m++)assert.deepEqual(resumed.frames[m],full.frames[m]);
+  prior=resumed;
+ }
+});

@@ -1015,7 +1015,9 @@ function applyConstants(avatar,constants){
       for(const arm of slot.arms)arm.joint.quaternion.copy(arm.base);
       slot.gathered=false;
      }
-     slot.mixer.update(0);slot.nextPose=now+((software||auto&&severe)&&!featured&&pixels<20?65:slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
+     slot.mixer.update(0);// Stagger distant rigs so they do not all refresh on one frame.
+     const distant=(software||guarded||auto&&severe)&&!featured&&pixels<27;
+     slot.nextPose=now+(distant?48+(i%5)*6:slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
     if(lookAtBall){
      // Restore these joints before the next mix, including paused redraws.

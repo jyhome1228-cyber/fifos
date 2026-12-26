@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -191,11 +191,16 @@
     if(disposed)return;
     // A pending GPU fence would discard this interpolated frame. Keep
     // the match clock running and sample the latest state when ready.
-    if(!force&&!s.paused&&!s.finished&&!s.goalScene&&status==="3d"&&last?.frames===s.frames&&last?.model.minute===minute&&view?.busy?.())return;
+    if(!force&&!s.paused&&!s.finished&&!s.goalScene&&status==="3d"&&last?.frames===s.frames){
+     // Holding at a command boundary or a ruling: the prior sample is
+     // already on screen. Rebuild on resume, a new replay or a forced draw.
+     if(last.model.minute===minute&&last.progress===progress&&s.orderPending)return;
+     if(view?.busy?.()&&progress>0&&progress<1)return;
+    }
     const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);
     appearance??={colors:model.colors,venue:model.venue};
     const clock=Math.max(0,viewClock(s,minute,progress)),refresh=force||!last||last.frames!==s.frames||last.model.minute!==minute&&last.clock===clock;
-    last={s,model,clock,frames:s.frames};drawCurrent(refresh);
+    last={s,model,clock,progress,frames:s.frames};drawCurrent(refresh);
    },
    show(s){if(selected!=="2d")setMode("2d");if(!disposed)flatView()?.show(s);},
    play(...args){return !disposed&&flatView()?.play(...args)||0;},

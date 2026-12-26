@@ -4566,7 +4566,12 @@ async function handleLive(b){
    }
   }catch(err){s.actionError=err.message||"감독 지시 실패";}
   if(s!==liveSession||state.page!=="live")return;
-  s.paused=!wasRunning;renderLive();
+  s.paused=!wasRunning;
+  // Keep the running pitch and its frame clock. Refresh only the controls
+  // and the revealed prefix, without forcing a second WebGL draw.
+  if(wasRunning&&spatialRAF!==null&&s.frames?.length&&!document.hidden){
+   spatialRefresh(s,true);refreshEventDock(s);
+  }else renderLive();
   const selected=counter?'[data-action="live-counter"]':key?'[data-live-detail="'+key+'"].active':'.broadcast-quick-tactic .active';
   el.querySelector(selected)?.focus?.({preventScroll:true});return;
  }
