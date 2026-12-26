@@ -53,12 +53,18 @@
   return "";
  }
  function canSub(s){return !subReason(s);}
- function recalculate(s,plan,tactic,detail,change){
-  const step=commandStep(s);if(step)change={...change,at:s.spatialProgress,stoppageMinute:Math.ceil(step/root.FIFOSSpatial.STEPS)};const m=s.minute,old=s.fixture,F=root.FIFOSFitness,home=s.ownHome?s.team:s.opponent,away=s.ownHome?s.opponent:s.team,actions=[...s.actions,{step,minute:m,plan,tactic,detail,change}],run=root.FIFOSAI.run(home,away,s.previous,old,s.initialPlan,s.initialTactic,s.initialDetail,actions,true,s.frames),fixture={...old,...run.result};
+ function recalculate(s,plan,tactic,detail,change,cooperative=false){
+  const step=commandStep(s);if(step)change={...change,at:s.spatialProgress,stoppageMinute:Math.ceil(step/root.FIFOSSpatial.STEPS)};const m=s.minute,old=s.fixture,F=root.FIFOSFitness,home=s.ownHome?s.team:s.opponent,away=s.ownHome?s.opponent:s.team,actions=[...s.actions,{step,minute:m,plan,tactic,detail,change}],result=root.FIFOSAI[cooperative?"runAsync":"run"](home,away,s.previous,old,s.initialPlan,s.initialTactic,s.initialDetail,actions,true,s.frames);
+  return cooperative?result.then(commit):commit(result);
+  function commit(run){
+  if(s.fixture!==old||s.minute!==m||s.finished)throw Error("경기 상태가 변경되었습니다.");
+  const fixture={...old,...run.result};
   const before=snapshot(old,step?m-1:m),after=snapshot(fixture,step?m-1:m);if(JSON.stringify(before)!==JSON.stringify(after))throw Error("지난 경기 기록 변경 감지");
   snapshot(fixture,DURATION);
   const fixtures=s.next.fixtures.map(f=>f.round===old.round&&f.home===old.home&&f.away===old.away?fixture:f),next={...s.next,fixtures,fitness:F.recover(s.previous.fitness,s.league.teams,fixtures,old.round),discipline:root.FIFOSDiscipline.recover(s.previous.discipline,s.league.teams,fixtures,old.round)};
   Object.assign(s,{plan,tactic,detail,fixture,next,actions,changes:actions.map(e=>e.change),trace:run.trace,frames:run.frames});
+  return s;
+  }
  }
  function forStorage(s){if(!s.finished)throw Error("경기 종료 후 저장할 수 있습니다.");return {...s.next,fixtures:s.next.fixtures.map(f=>{if(f.round!==s.previous.round||f.home===s.previous.clubId||f.away===s.previous.clubId||!f.report)return f;const {timeline,possessions,spatialMetrics,...report}=f.report;if(report.addedTime)report.addedTime=Object.fromEntries(Object.entries(report.addedTime).map(([k,{metricSamples,possessionSamples,...info}])=>[k,info]));return {...f,report:{...report,incidents:(report.incidents||[]).filter(e=>e.type!=="foul")}};})};}
  function substitute(s,index,id){editable(s);if(!canSub(s))throw Error("교체 가능 횟수 또는 후보 명단을 확인하세요.");const L=root.FIFOSLineup,ss=L.slots(s.plan.formation),p=s.team.players.find(p=>p.id===id);if(!Number.isInteger(index)||!ss[index]||!s.plan.bench.includes(id)||!L.fit(p,ss[index].position))throw Error("해당 위치에 교체할 수 없습니다.");
@@ -66,7 +72,7 @@
   recalculate(s,plan,s.tactic,s.detail,{minute:s.minute,type:"sub",out,in:id,outName:outPlayer.nameKo||outPlayer.name,inName:p.nameKo||p.name,position:ss[index].position});
   s.subCount++;if(subWindowCost(s))s.windows.push(windowKey(s));s.selectedOut=null;s.selectedIn=null;return s;
  }
- function setTactics(s,tactic,detail){editable(s);if(!Object.hasOwn(root.FIFOSMatch.TACTICS,tactic))throw Error("팀 전술 오류");const d=root.FIFOSTactics.normalize(detail);if(s.tactic===tactic&&JSON.stringify(s.detail)===JSON.stringify(d))return s;recalculate(s,s.plan,tactic,d,{minute:s.minute,type:"tactics",tactic,detail:d});return s;}
+ function setTactics(s,tactic,detail,cooperative=false){editable(s);if(!Object.hasOwn(root.FIFOSMatch.TACTICS,tactic))throw Error("팀 전술 오류");const d=root.FIFOSTactics.normalize(detail);if(s.tactic===tactic&&JSON.stringify(s.detail)===JSON.stringify(d))return s;return recalculate(s,s.plan,tactic,d,{minute:s.minute,type:"tactics",tactic,detail:d},cooperative);}
  function tick(session){if(session.paused||session.finished)return session;session.minute=Math.min(DURATION,session.minute+1);if(session.minute===45&&!session.halftime){session.halftime=true;if(!session.frames?.length)session.paused=true;}if(!session.frames?.length&&(session.fixture.report.incidents||[]).some(e=>e.minute===session.minute&&e.side===(session.ownHome?"home":"away")&&(e.type==="injury"||e.type==="red")))session.paused=true;if(session.minute===DURATION){session.finished=true;session.paused=true;}return session;}
  function finish(session){session.minute=DURATION;session.finished=true;session.paused=true;return session;}
  root.FIFOSLive={SPEEDS,DURATION,MAX_SUBS,MAX_WINDOWS,snapshot,create,tick,finish,fitnessAt,forStorage,subWindowCost,subReason,canSub,substitute,setTactics};

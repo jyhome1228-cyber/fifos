@@ -3745,7 +3745,7 @@ function wakeBackgroundMatch(){
 }
 function suspendMatchRendering(){
  if(backgroundMatch)return;
- const s=liveSession;if(!s)return;
+ const s=liveSession;if(!s||s.orderPending)return;
  const clock=backgroundClock(s,Date.now(),window.performance?.now?.()??Date.now(),state.page);
  if(!clock)return; // previews and explicit user pauses must not advance
  clearGoalScene(s);s.ruling=null;
@@ -4054,6 +4054,9 @@ function spatialLoop(s){
     if(budget<left){s.goalScene.elapsedMs+=budget;break;}
     budget-=left;clearGoalScene(s);clearSpatialPopup(s);refresh=true;
    }else{
+    // Only the already committed minute may play while the new plan is
+    // calculated. Never reveal an event from the superseded next minute.
+    if(s.orderPending&&s.spatialProgress>=1)break;
     if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);refresh=true;}
     const span=minuteSpan(s),beforeAdded=addedClockMinute(s),remaining=(1-(s.spatialProgress||0))*span;
     const events=current().events;
@@ -4512,8 +4515,8 @@ function refreshSubSelection(s,focus){
  const target=el.querySelector(focus==="done"?'.broadcast-sub-actions [data-action="live-toggle"]':'[data-live-'+focus+'].active');
  target?.focus?.({preventScroll:true});
 }
-function handleLive(b){
- const s=liveSession;if(!s)return;
+async function handleLive(b){
+ const s=liveSession;if(!s||s.orderPending)return;
  if(b.dataset.matchView)return chooseMatchView(s,b.dataset.matchView);
  if(b.dataset.matchCamera||b.dataset.matchZoom){
   const picker=el.querySelector("#match-camera-picker"),group=picker.querySelector(".match-camera-zoom");
@@ -4543,13 +4546,26 @@ function handleLive(b){
    if(key&&!Object.hasOwn(details.GROUPS,key))throw Error("전술 설정 오류");
    const preset=counter?details.counterPreset():null;
    const tactic=restore?s.priorOrder.tactic:preset?.tactic||b.dataset.liveTactic||s.tactic,d=restore?s.priorOrder.detail:preset?.detail||(key?{...oldDetail,[key]:b.dataset.liveValue}:oldDetail);
-   live.setTactics(s,tactic,d);
+   if(typeof window.requestAnimationFrame==="function"&&typeof window.performance?.now==="function"){
+    s.orderPending=true;
+    const feedback=el.querySelector(".live-command-feedback");
+    if(feedback)feedback.textContent="전술 적용 중…";
+    try{
+     const pending=live.setTactics(s,tactic,d,true);
+     if(wasRunning&&s.frames?.length&&s.minute>0&&s.minute!==45&&s.minute<90&&s.spatialProgress<1){
+      s.paused=false;
+      spatialLoop(s);
+     }
+     await pending;
+    }finally{s.orderPending=false;}
+   }else live.setTactics(s,tactic,d);
    if(oldTactic!==s.tactic||JSON.stringify(oldDetail)!==JSON.stringify(s.detail)){
     s.priorOrder=restore?null:{tactic:oldTactic,detail:oldDetail};
     const label=counter?"역습 전술":key?details.GROUPS[key].label+" "+details.GROUPS[key].options[s.detail[key]][0]:match.TACTICS[s.tactic].name;
     s.commandNotice=formatLiveClock(s)+" · "+(restore?"이전 전술 다시 적용 · "+label:label+" 적용");
    }
   }catch(err){s.actionError=err.message||"감독 지시 실패";}
+  if(s!==liveSession||state.page!=="live")return;
   s.paused=!wasRunning;renderLive();
   const selected=counter?'[data-action="live-counter"]':key?'[data-live-detail="'+key+'"].active':'.broadcast-quick-tactic .active';
   el.querySelector(selected)?.focus?.({preventScroll:true});return;

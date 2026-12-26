@@ -42,7 +42,27 @@
   const seconds=Object.values(reasons).reduce((a,b)=>a+b,0);
   return {minutes:Math.min(boundary===45?8:10,Math.max(1,Math.ceil(seconds/60))),seconds,reasons};
  }
- function run(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false,playedFrames=null){
+ // Both entry points drain the same seeded simulation. Yield between
+ // simulated minutes, never in the middle of a ball contact.
+ function run(...args){
+  const iter=runSteps(...args);let r;
+  do{r=iter.next();}while(!r.done);
+  return r.value;
+ }
+ async function runAsync(...args){
+  const iter=runSteps(...args);
+  let start=performance.now();
+  for(;;){
+   const r=iter.next();
+   if(r.done)return r.value;
+   if(performance.now()-start>=9){
+    if(root.scheduler?.yield)await root.scheduler.yield();
+    else await new Promise(resolve=>setTimeout(resolve,0));
+    start=performance.now();
+   }
+  }
+ }
+ function* runSteps(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false,playedFrames=null){
   if(root.FIFOSMindset){
    home=root.FIFOSMindset.matchTeam(career,home);
    away=root.FIFOSMindset.matchTeam(career,away);
@@ -64,7 +84,8 @@
    const h=L.apply(home,homeState.plan),a=L.apply(away,awayState.plan),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
-   r=M.simulate(h,a,{seed,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")});
+   options={seed,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
+   const r=spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
    if(!initial)initial=r.report;final=r.report;
    const next=r.endMinute??Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));
    if(next<=minute)throw Error("AI 경기 구간 오류");
@@ -84,7 +105,7 @@
     incidents=incidents.map(e=>e.minute===minute?normalize(e,0):e);
     let posSum=possessions[idx];info.possessionSamples=[possessions[idx]];info.metricSamples=[{home:{...spatialMetrics[idx].home},away:{...spatialMetrics[idx].away}}];
     for(let n=1;n<=info.minutes;n++){
-     const prior=new Set(incidents),extra=root.FIFOSSpatial.run(L.apply(home,homeState.plan),L.apply(away,awayState.plan),{
+     const prior=new Set(incidents),extra=yield* root.FIFOSSpatial.runSteps(L.apply(home,homeState.plan),L.apply(away,awayState.plan),{
       commandAt(i){
        const batch=actions.filter(e=>e.minute===minute&&e.step===(n-1)*root.FIFOSSpatial.STEPS+i);
        if(!batch.length)return;
@@ -125,6 +146,6 @@
   const report={...initial,home:summary("home"),away:summary("away"),timeline,decisions,possessions,incidents,events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),fitness:{home:homeRecords,away:awayRecords},changes,finalHomeXI:final.homeXI,finalAwayXI:final.awayXI,finalHomeTactic:final.homeTactic,finalAwayTactic:final.awayTactic,finalHomeDetails:final.homeDetails,finalAwayDetails:final.awayDetails,homeCoach:homeState.coach||"사용자 감독",awayCoach:awayState.coach||"사용자 감독"};if(spatial){report.addedTime=addedTime;report.spatialMetrics=spatialMetrics;for(const side of ["home","away"]){report[side].offsides=M.offsideCount(decisions,side);report[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;report[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}for(const side of ["home","away"])for(const key of ["passes","completedPasses","interceptions","tackles"])report[side][key]=spatialMetrics.reduce((sum,m)=>sum+(m[side]?.[key]||0),0);}report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={style,prepare,run,at,addedTimeFor};
+ root.FIFOSAI={style,prepare,run,runAsync,at,addedTimeFor};
 })(globalThis);
 

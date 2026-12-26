@@ -819,7 +819,8 @@ function applyConstants(avatar,constants){
     const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
     const tackling=challenge?.id===p.id,sliding=tackling&&challenge.slide;
     const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
-    const reaching=tackling&&!sliding&&(challenge.foul||challenge.kind==="tackle"&&challenge.age<.55);
+    const missed=tackling&&challenge.kind==="missed-tackle";
+    const reaching=tackling&&!sliding&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
     const throwing=release?.restart==="throw";
     let keeper=null;
     if(p.position==='GK'&&save?.event.keeperId===p.id){
@@ -909,7 +910,7 @@ function applyConstants(avatar,constants){
     }
     if(tackling||falling){
      const yaw=tackling?challenge.yaw:challenge.victimYaw;
-     const clean=challenge.kind==="tackle"&&!challenge.foul;
+     const clean=(missed||challenge.kind==="tackle")&&!challenge.foul;
      if(Number.isFinite(yaw)){
       const delta=angleDelta(poseHeading,yaw);
       poseHeading+=clean?clamp(delta,-.85,.85)*smooth(-.09,.10,challenge.age)*(1-smooth(.16,.50,challenge.age)):
@@ -970,7 +971,8 @@ function applyConstants(avatar,constants){
     const through=strike?smooth(-.06,.14,strike.age)*(1-smooth(.14,.43,strike.age)):0;
     slot.avatar.rotation.x=.065*plant+(placed?.035:.09)*through;
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55):0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant);
+    const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant+regain);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -1013,7 +1015,7 @@ function applyConstants(avatar,constants){
       for(const arm of slot.arms)arm.joint.quaternion.copy(arm.base);
       slot.gathered=false;
      }
-     slot.mixer.update(0);slot.nextPose=now+(slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
+     slot.mixer.update(0);slot.nextPose=now+((software||auto&&severe)&&!featured&&pixels<20?65:slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
     if(lookAtBall){
      // Restore these joints before the next mix, including paused redraws.
