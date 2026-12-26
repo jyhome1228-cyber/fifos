@@ -56,9 +56,16 @@ test("real 90-minute spatial league matches: appearances, substitution, level up
   if(step==null)continue;
   const b=other.find(e=>e.minute===a.minute&&e.chance===a.chance&&e.origin.x===a.origin.x&&
    e.origin.y===a.origin.y&&releaseStep(after,e)===step);
-  if(b){pair=[a,b];break;}
+  if(!b)continue;
+  // Header quality uses physical strength. Training shooting must leave
+  // that contact unchanged. Compare a finish with the foot for the gain.
+  if(a.chance==="header"){
+   assert.equal(b.xg,a.xg,"shooting alone must not change the same header");
+   continue;
+  }
+  pair=[a,b];break;
  }
- assert(pair,"expected the same shot release in the paired fixtures");
+ assert(pair,"expected the same non-header release in the paired fixtures");
  assert.ok(pair[1].xg>pair[0].xg,"training should increase xG on the same attempt");
  t.diagnostic("same shot, minute "+pair[0].minute+": xG "+pair[0].xg.toFixed(6)+" -> "+pair[1].xg.toFixed(6)+"; shooting "+old.stats.shooting+" -> "+(old.stats.shooting+1));
  t.diagnostic("paired match score: "+before.fixture.homeGoals+":"+before.fixture.awayGoals+" -> "+after.fixture.homeGoals+":"+after.fixture.awayGoals+" (not a guaranteed win)");
