@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -188,7 +188,11 @@
   return {
    setMode,setZoom(value){zoom=value;view?.setZoom?.(value);drawCurrent(true);},setCamera(value){camera=value;view?.setCamera(value);drawCurrent(true);},
    spatial(s,minute,progress,force=false){
-    if(disposed)return;const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);
+    if(disposed)return;
+    // A pending GPU fence would discard this interpolated frame. Keep
+    // the match clock running and sample the latest state when ready.
+    if(!force&&!s.paused&&!s.finished&&!s.goalScene&&status==="3d"&&last?.frames===s.frames&&last?.model.minute===minute&&view?.busy?.())return;
+    const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);
     appearance??={colors:model.colors,venue:model.venue};
     const clock=Math.max(0,viewClock(s,minute,progress)),refresh=force||!last||last.frames!==s.frames||last.model.minute!==minute&&last.clock===clock;
     last={s,model,clock,frames:s.frames};drawCurrent(refresh);

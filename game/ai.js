@@ -42,7 +42,7 @@
   const seconds=Object.values(reasons).reduce((a,b)=>a+b,0);
   return {minutes:Math.min(boundary===45?8:10,Math.max(1,Math.ceil(seconds/60))),seconds,reasons};
  }
- function run(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false){
+ function run(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false,playedFrames=null){
   if(root.FIFOSMindset){
    home=root.FIFOSMindset.matchTeam(career,home);
    away=root.FIFOSMindset.matchTeam(career,away);
@@ -54,16 +54,21 @@
   const pending=actions.filter(e=>!e.step);const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
   function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
   // Kickoff changes affect future only, while retaining the original chosen formation in report.
+  // Retain complete packets from the same live session. A command in
+  // stoppage time must rebuild its whole 45/90 packet, including added time.
+  const last=actions.at(-1);
+  const played=captureFrames&&playedFrames&&last?Math.min(playedFrames.length,last.minute-(last.step?1:0)):0;
   while(minute<90){
    if(minute>0){changes.push(...decide(homeState,minute,score(),base,incidents,"home"),...decide(awayState,minute,score(),base,incidents,"away"));}
    applyUser(minute);
    const h=L.apply(home,homeState.plan),a=L.apply(away,awayState.plan),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
-   r=M.simulate(h,a,{seed,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")});
+   reuse=endMinute<=played,
+   r=M.simulate(h,a,{seed,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")});
    if(!initial)initial=r.report;final=r.report;
    const next=r.endMinute??Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[]),...r.report.incidents.filter(e=>e.minute>minute&&e.type==="injury"&&(e.side==="home"?homeState.ai:awayState.ai)).map(e=>e.minute));
    if(next<=minute)throw Error("AI 경기 구간 오류");
-   if(spatial){spatialState=r.spatialState;spatialMetrics.push(...(r.report.spatialMetrics||[]));if(captureFrames)frames.push(...r.frames);}
+   if(spatial){spatialState=r.spatialState;spatialMetrics.push(...(r.report.spatialMetrics||[]));if(captureFrames)frames.push(...(reuse?playedFrames.slice(minute,next):r.frames));}
    const elapsed=next-minute,prefix=r.report.incidents.filter(e=>e.minute<=next);timeline.push(...r.report.timeline.filter(e=>e.minute<=next));decisions.push(...(r.report.decisions||[]).filter(e=>e.minute<=next));possessions.push(...r.report.possessions.slice(0,elapsed));incidents=prefix;
    trace.push({minute,end:next,base,homeModel:hm,awayModel:am,homeTactic:homeState.tactic,awayTactic:awayState.tactic});
    homeRecords=F.merge(homeRecords,hm,elapsed,incidents,minute);awayRecords=F.merge(awayRecords,am,elapsed,incidents,minute);
@@ -96,7 +101,7 @@
        return {team,side,base,tactic:state.tactic,detail:state.detail};
       },seed:seed+"|added|"+minute+"|"+n,afterMinute:minute-1,endMinute:minute,
       homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,
-      incidents,previous:spatialState,captureFrames,refereePolicy,addedMinute:n});
+      incidents,previous:spatialState,captureFrames:captureFrames&&!reuse,refereePolicy,addedMinute:n});
      spatialState=extra.world;
      timeline.push(...extra.timeline.map(e=>normalize(e,n)));
      decisions.push(...extra.decisions.map(e=>normalize(e,n)));
@@ -104,7 +109,7 @@
      posSum+=extra.possessions[0];info.possessionSamples.push(extra.possessions[0]);
      const metrics=extra.teamMetrics[0];info.metricSamples.push(metrics);for(const side of ["home","away"])for(const key of Object.keys(metrics[side]))spatialMetrics[idx][side][key]=(spatialMetrics[idx][side][key]||0)+metrics[side][key];
      // Transfer the extra minute's private samples without invoking the lazy players getter.
-     if(captureFrames)for(let j=1;j<extra.frames[0].length;j++){
+     if(captureFrames&&!reuse)for(let j=1;j<extra.frames[0].length;j++){
       const sample=extra.frames[0][j];
       sample.step+=n*root.FIFOSSpatial.STEPS;
       frames[idx].push(sample);

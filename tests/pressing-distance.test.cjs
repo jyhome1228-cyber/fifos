@@ -21,5 +21,5 @@ function measure(pressing){
 }
 const results=["low","normal","high"].map(measure);console.table(results);
 const [low,normal,high]=results;
-assert(high.near>low.near,"High press should put more players within 6 m of the carrier");
-assert(high.pairs>normal.pairs&&normal.pairs>low.pairs,"Two-player pressure should increase with intensity");
+assert(high.near>normal.near&&normal.near>low.near,"High press should put more players within 6 m of the carrier");
+assert(high.pairs>normal.pairs*1.15&&normal.pairs>low.pairs,"Two-player pressure should increase with intensity");

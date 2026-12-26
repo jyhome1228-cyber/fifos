@@ -18,6 +18,7 @@ V.setTactics(s,"ultraAttacking",newDetail);
 assert.equal(JSON.stringify(V.snapshot(s.fixture,30)),prefix);assert.equal(s.changes.length,1);assert.equal(s.changes[0].tactic,"ultraAttacking");assert.equal(s.detail.direction,"left");
 assert.notDeepEqual(JSON.parse(JSON.stringify(s.frames.slice(30,40))),JSON.parse(JSON.stringify(base.frames.slice(30,40))));
 assert.ok(s.trace.find(t=>t.minute===30)[s.ownHome?"homeModel":"awayModel"].some(p=>p.rate>base.trace.find(t=>t.minute<=30&&t.end>=30)[s.ownHome?"homeModel":"awayModel"].find(q=>q.id===p.id)?.rate));
+assert.equal(s.frames[29],base.frames[29],"reuse the played minute without rebuilding positions");
 const before45=JSON.stringify(V.snapshot(s.fixture,45));s.minute=45;V.setTactics(s,"ultraDefensive",{...defaults,fullbacks:"stay"});
 assert.equal(JSON.stringify(V.snapshot(s.fixture,45)),before45);assert.equal(s.changes.length,2);V.finish(s);V.snapshot(s.fixture,90);
 console.log("PASS: spatial 90-minute match, minute 30 attack and minute 45 defense, old scores/events retained, changed future frames, changed fitness, full-time consistency",s.fixture.homeGoals,s.fixture.awayGoals);

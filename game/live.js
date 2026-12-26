@@ -54,7 +54,7 @@
  }
  function canSub(s){return !subReason(s);}
  function recalculate(s,plan,tactic,detail,change){
-  const step=commandStep(s);if(step)change={...change,at:s.spatialProgress,stoppageMinute:Math.ceil(step/root.FIFOSSpatial.STEPS)};const m=s.minute,old=s.fixture,F=root.FIFOSFitness,home=s.ownHome?s.team:s.opponent,away=s.ownHome?s.opponent:s.team,actions=[...s.actions,{step,minute:m,plan,tactic,detail,change}],run=root.FIFOSAI.run(home,away,s.previous,old,s.initialPlan,s.initialTactic,s.initialDetail,actions,true),fixture={...old,...run.result};
+  const step=commandStep(s);if(step)change={...change,at:s.spatialProgress,stoppageMinute:Math.ceil(step/root.FIFOSSpatial.STEPS)};const m=s.minute,old=s.fixture,F=root.FIFOSFitness,home=s.ownHome?s.team:s.opponent,away=s.ownHome?s.opponent:s.team,actions=[...s.actions,{step,minute:m,plan,tactic,detail,change}],run=root.FIFOSAI.run(home,away,s.previous,old,s.initialPlan,s.initialTactic,s.initialDetail,actions,true,s.frames),fixture={...old,...run.result};
   const before=snapshot(old,step?m-1:m),after=snapshot(fixture,step?m-1:m);if(JSON.stringify(before)!==JSON.stringify(after))throw Error("지난 경기 기록 변경 감지");
   snapshot(fixture,DURATION);
   const fixtures=s.next.fixtures.map(f=>f.round===old.round&&f.home===old.home&&f.away===old.away?fixture:f),next={...s.next,fixtures,fitness:F.recover(s.previous.fitness,s.league.teams,fixtures,old.round),discipline:root.FIFOSDiscipline.recover(s.previous.discipline,s.league.teams,fixtures,old.round)};

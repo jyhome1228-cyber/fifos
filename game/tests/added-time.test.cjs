@@ -59,6 +59,12 @@ const gameCtx={
  clearSpatialPopup(){},pitchController:{spatial(){}},syncSpatialPopup(){},refreshEventDock(){},
  spatialPopup(s,e){if(s.fixture.report.timeline.includes(e))gameCtx.revealed.push(e)},
  broadcastAlert(e){
+  // A saved or missed PK is shown through the result alert instead of
+  // spatialPopup. Compare the actual alert payload with the recorded shot.
+  if(e?.stage==="result"&&e.restart==="penalty"&&["miss","save"].includes(e.type)){
+   const {stage,...shot}=e;
+   gameCtx.revealed.push(shot);
+  }
   // A VAR-confirmed goal appears with the ruling and must not trigger a second shot popup.
   if(e?.stage==="result"&&e.subject==="goal"&&e.result==="confirmed"){
    const goal=lastFixture.report.timeline.find(g=>g.type==="goal"&&g.decisionId===e.decisionId);

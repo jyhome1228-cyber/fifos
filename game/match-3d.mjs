@@ -4,7 +4,7 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19';
 import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
-import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17';
+import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19';
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18';
@@ -767,7 +767,7 @@ function applyConstants(avatar,constants){
     const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
     const tackling=challenge?.id===p.id,sliding=tackling&&challenge.slide;
     const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
-    const reaching=tackling&&challenge.foul&&!sliding;
+    const reaching=tackling&&!sliding&&(challenge.foul||challenge.kind==="tackle"&&challenge.age<.55);
     const throwing=release?.restart==="throw";
     let keeper=null;
     if(p.position==='GK'&&save?.event.keeperId===p.id){
@@ -853,7 +853,12 @@ function applyConstants(avatar,constants){
     }
     if(tackling||falling){
      const yaw=tackling?challenge.yaw:challenge.victimYaw;
-     if(Number.isFinite(yaw))poseHeading+=angleDelta(poseHeading,yaw)*smooth(-.05,.2,challenge.age)*(1-smooth(.76,1.3,challenge.age));
+     const clean=challenge.kind==="tackle"&&!challenge.foul;
+     if(Number.isFinite(yaw)){
+      const delta=angleDelta(poseHeading,yaw);
+      poseHeading+=clean?clamp(delta,-.85,.85)*smooth(-.09,.10,challenge.age)*(1-smooth(.16,.50,challenge.age)):
+       delta*smooth(-.05,.2,challenge.age)*(1-smooth(.76,1.3,challenge.age));
+     }
     }
     // Bank into the turn and bring the next touch closer to the planted foot.
     // Derive angular speed from match time so replay speed has no effect.
@@ -889,7 +894,7 @@ function applyConstants(avatar,constants){
      const age=release.placed?release.age*(release.age<0?1.55:1.28):release.age;
      if(age>=-.45&&age<.45)slot.action={kind:0,start:clock-(age+.45)/5};
     }
-    if(challenge?.id===p.id&&challenge.age<.44&&!sliding&&!keeper)slot.action={kind:0,start:clock-(.35+model.challenge.age)/5};
+    // Standing tackles use the contact rig, never a full shooting backswing.
     if(inWall||scorer&&!finishing||throwing||leaping||sliding||falling||reaching)slot.action=null;
     if(fresh||!carrier)slot.receivedAt=null;
     else if(!prior)slot.receivedAt=clock;
@@ -1126,6 +1131,7 @@ function applyConstants(avatar,constants){
    host.dataset.renderMs=(after-before).toFixed(1);
   }
   return {draw,destroy:dispose,
+   busy:()=>!disposed&&!force&&!!budget?.busy(performance.now()),
    setCamera(value){if(['wide','broadcast','follow','goal'].includes(value)){mode=value;force=true;}},
    setZoom(value){zoom=clamp(value,.85,1.30);force=true;},
    metrics:()=>({...metrics}),canvas:renderer.domElement};

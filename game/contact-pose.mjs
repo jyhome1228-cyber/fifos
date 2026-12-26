@@ -86,11 +86,12 @@ function poseSide(chain,k,a,b,t,pitch,w,spread){
 }
 export function contactPose(slot,challenge,sliding,falling,scale){
  const keeper=!falling&&challenge.kind==='keeper';
+ const clean=challenge.kind==="tackle"&&!challenge.foul;
  const keys=falling?trip:sliding?slide:keeper?dive:reach;
  const force=T.MathUtils.clamp((falling?challenge.victimFall:challenge.offenderFall)??1,0,1);
  const age=challenge.age;
- const t=age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
- const w=smooth(falling?.015:0,keys===reach?.14:.18,t)*
+ const t=clean?age*1.16+.055:age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
+ const w=(clean?.84:1)*smooth(falling?.015:0,keys===reach?.14:.18,t)*
   (1-(keys===reach?smooth(.28,.59,t):smooth(1.035,1.27,t)));
  resetContact(slot);
  if(!w)return;
