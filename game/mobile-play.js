@@ -114,23 +114,6 @@
     });
   }
 
-  function formation(list) {
-    const buttons = [...list.querySelectorAll("button[data-formation]")];
-    if (!buttons.length) return;
-    const label = document.createElement("label");
-    label.className = "mobile-play-formation";
-    label.textContent = "포메이션";
-    const select = document.createElement("select");
-    buttons.forEach(b => select.add(new Option(b.dataset.formation, b.dataset.formation, false, b.classList.contains("active"))));
-    select.onchange = () => {
-      buttons[select.selectedIndex].click();
-      app.querySelector(".mobile-play-formation select")?.focus({preventScroll:true});
-    };
-    label.append(select);
-    list.before(label);
-    show(list, false);
-  }
-
   function live(layout) {
     const side = layout.querySelector(".broadcast-right");
     const analysis = layout.querySelector(".broadcast-analysis");
@@ -150,7 +133,6 @@
     for (const [selector, setup] of [
       [".menu-match, .postmatch-body", reports],
       [".squad-board-grid", squad],
-      [".tac-formations", formation],
       [".broadcast-layout", live]
     ]) {
       const node = app.querySelector(selector);
