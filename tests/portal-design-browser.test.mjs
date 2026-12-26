@@ -14,14 +14,14 @@ try{
   for(const path of paths){
    const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.ok(response?.ok(),path);
    if(path.startsWith('/database/'))await page.locator('.club-card').first().waitFor();
-   await page.evaluate(async()=>{await document.fonts.load('400 15px "Pretendard Variable"','포르자일레븐');await document.fonts.ready;});
+   await page.evaluate(async()=>{await document.fonts.load('400 15px "Forza Portal Sans"','포르자일레븐');await document.fonts.ready;});
    const m=await page.evaluate(()=>{
     const head=document.querySelector('.fe-site-header'),css=getComputedStyle(document.body);
     const controls=[...document.querySelectorAll('.fe-site-start,.fe-site-menu,.fe-footer-play,.mag-filters button,.note-filters button,.note-search input,.mag-search-wrap input,.country-tabs button,.division-tabs button,.directory-field .field,.guide-sidebar nav a,.event-help>a')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
     const tap=controls.map(e=>({selector:e.className||e.tagName,height:e.getBoundingClientRect().height})).filter(e=>e.height<43.5);
     return {
      hasTheme:document.body.classList.contains('portal-design'),styles:[...document.querySelectorAll('link[rel=stylesheet]')].filter(x=>x.href.includes('portal-design.css')).length,
-     font:css.fontFamily,fontLoaded:[...document.fonts].some(f=>f.family.includes('Pretendard Variable')&&f.status==='loaded'),
+     font:css.fontFamily,fontLoaded:[...document.fonts].some(f=>f.family.includes('Forza Portal Sans')&&f.status==='loaded'),
      tracking:css.letterSpacing,leading:parseFloat(css.lineHeight)/parseFloat(css.fontSize),
      canvas:getComputedStyle(document.documentElement).getPropertyValue('--site-bg').trim(),
      overflow:document.documentElement.scrollWidth-innerWidth,headerOverflow:head.scrollWidth-head.clientWidth,
@@ -32,7 +32,7 @@ try{
      scroll:getComputedStyle(document.documentElement).scrollBehavior
     };
    });
-   assert.ok(m.hasTheme&&m.styles===1&&m.font.includes('Pretendard Variable')&&m.fontLoaded&&m.leading>=1.5,JSON.stringify({width,path,...m}));
+   assert.ok(m.hasTheme&&m.styles===1&&m.font.includes('Forza Portal Sans')&&m.fontLoaded&&m.leading>=1.5,JSON.stringify({width,path,...m}));
    assert.ok(m.overflow<=1&&m.headerOverflow<=1&&m.menuWidth>=44&&m.startHeight>=44&&!m.tap.length,JSON.stringify({width,path,...m}));
    assert.equal(m.skip,'#'+m.mainID);assert.equal(m.scroll,'auto');
    // The skip link must move focus without replacing a deep database route.
@@ -52,7 +52,7 @@ try{
     await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:'portal-design-qa-'+width+'-'+(path==='/'?'home':path.split('/').filter(Boolean).join('-').replace(/[^a-zA-Z0-9-]/g,'-'))+'.png'});
    }
   }
-  const font=await page.request.get(base+'/public/assets/fonts/PretendardVariable.woff2');
+  const font=await page.request.get(base+'/public/assets/fonts/ForzaPortalSans-core.woff2');
   assert.ok(font.ok()&&(await font.body()).subarray(0,4).toString()==='wOF2');
   const home=await (await page.request.get(base+'/home.css')).text();assert.ok(!home.includes('cdn.jsdelivr.net/gh/orioncactus/pretendard'));
   const game=await (await page.request.get(base+'/game/')).text();assert.ok(!game.includes('portal-design.css'));

@@ -36,6 +36,14 @@ function crest(t,cls=""){
 }
 const playerName=p=>p.nameKo||p.name;
 let portraitAudit={clips:{},offsetY:{}};
+let portraitAuditReady=false,portraitAuditPromise;
+function ensurePortraitAudit(){
+ if(!portraitAuditPromise)portraitAuditPromise=fetch(databaseRoot+"data/portrait-clips.json?v=eng4-local-clips-1",{cache:"no-cache"})
+  .then(r=>r.ok?r.json():null).then(audit=>{if(audit&&audit.clips&&audit.offsetY)portraitAudit=audit;})
+  .catch(()=>{/* Base portrait framing remains available. */}).finally(()=>{portraitAuditReady=true;});
+ return portraitAuditPromise;
+}
+
 function playerCard(p,interactive=true){
  const t=teamById.get(p.teamId),title=playerName(p);
  return (interactive?'<button class="player-card" data-player="'+esc(p.id)+'" type="button" aria-label="'+esc(title+' '+p.position+' '+p.overall+' 선수 정보')+'">':'<div class="player-card">')+window.FIFOSPlayerCards.art(p,t,databaseRoot,{audit:portraitAudit})+'<div class="card-meta"><span>'+esc(p.position)+' · '+p.age+'세</span><span>NO. '+p.shirtNumber+'</span><span class="card-nationality">'+esc(nationalityLabel(p))+'</span><span class="card-club-name">'+esc(t?.nameKo||t?.name||"")+'</span></div>'+(interactive?"</button>":"</div>");
@@ -163,6 +171,12 @@ function openPlayer(id,updateHash=true){
 }
 function render(scroll=false){
  const r=route();
+ if(!portraitAuditReady&&["player","players","club"].includes(r.view)){
+  const hash=location.hash;
+  app.innerHTML='<p class="message boot" role="status">선수 이미지를 준비하는 중…</p>';
+  ensurePortraitAudit().then(()=>{if(location.hash===hash)render(scroll);});
+  return;
+ }
  if(r.view==="player"){
   const p=playerById.get(r.id);
   if(!p){history.replaceState(null,"","#players");lastRouteHash=null;render(scroll);return;}
@@ -202,10 +216,11 @@ $("player-dialog").addEventListener("close",()=>{
  dialogRouting=false;dialogReturnHash=null;returnFocus=null;
 });
 window.addEventListener("hashchange",()=>{if(teams.length)render(true)});
-async function init(){try{const leagueFiles=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","france-division-1","france-division-2","italy-division-1","italy-division-2"];const [raw,audit]=await Promise.all([Promise.all(leagueFiles.map(async n=>{const res=await fetch(databaseRoot+"data/"+n+".json?v=world-eng4-c03-12-leagues",{cache:"no-cache"});if(!res.ok)throw Error("HTTP "+res.status);return res.json()})),fetch(databaseRoot+"data/portrait-clips.json?v=eng4-local-clips-1",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(audit&&audit.clips&&audit.offsetY)portraitAudit=audit;leagues=raw.map(normalize);teams=leagues.flatMap(l=>l.teams);rivalries=leagues.flatMap(l=>l.rivalries);players=teams.flatMap(t=>t.players);teamById=new Map(teams.map(t=>[t.id,t]));playerById=new Map(players.map(p=>[p.id,p]));
+async function init(){try{const leagueFiles=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","france-division-1","france-division-2","italy-division-1","italy-division-2"];const raw=await Promise.all(leagueFiles.map(async n=>{const res=await fetch(databaseRoot+"data/"+n+".json?v=world-eng4-c03-12-leagues",{cache:"no-cache"});if(!res.ok)throw Error("HTTP "+res.status);return res.json()}));leagues=raw.map(normalize);teams=leagues.flatMap(l=>l.teams);rivalries=leagues.flatMap(l=>l.rivalries);players=teams.flatMap(t=>t.players);teamById=new Map(teams.map(t=>[t.id,t]));playerById=new Map(players.map(p=>[p.id,p]));
  clubSearchIndex=new Map(teams.map(t=>[t.id,normalizeSearch([t.id,t.code,t.name,t.nameKo,t.shortName,t.city,t.cityKo,t.stadium?.name,t.stadium?.nameKo].join(" "))]));
  playerSearchIndex=new Map(players.map(p=>{const t=teamById.get(p.teamId);return [p.id,normalizeSearch([p.id,p.name,p.nameKo,t.name,t.nameKo,p.position,p.nationality,nationalityLabel(p),p.shirtNumber].join(" "))]}));
  rivalSearchIndex=new Map(rivalries.map(r=>[r,normalizeSearch([r.name,r.nameKo,...r.teamIds.flatMap(id=>{const t=teamById.get(id);return [t?.name,t?.nameKo]})].join(" "))]));
  render()}catch(e){console.error(e);app.innerHTML='<p class="message">구단 데이터를 불러올 수 없습니다. 새로고침 후 다시 시도해 주세요.</p>'}}
 init();
+
 

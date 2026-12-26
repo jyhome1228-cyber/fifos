@@ -20,7 +20,14 @@ async function show(i,manual=false){
  const index=desired,id=++transitionId,img=heroImages[index];
  clearTimeout(timer);
  // Keep the current artwork visible while the next image finishes decoding.
- if(!img.complete){img.loading='eager';try{await img.decode()}catch{/* Text and navy fallback remain usable. */}}
+ if(img.dataset.src){
+  img.loading='eager';img.fetchPriority=manual?'high':'auto';
+  if(img.dataset.srcset)img.srcset=img.dataset.srcset;
+  img.src=img.dataset.src;delete img.dataset.src;delete img.dataset.srcset;
+ }
+ if(!img.complete||!img.naturalWidth){try{await img.decode()}catch{
+  if(id===transitionId){desired=current;clock()}return;
+ }}
  if(id!==transitionId)return;
  current=index;
  hero.dataset.slide=String(index);
@@ -102,4 +109,8 @@ async function latestBoard(dir,targetId){
   target.replaceChildren(...rows);
  }catch{/* Static board previews stay usable even without a network. */}
 }
-latestBoard('notices','latest-notices');latestBoard('updates','latest-updates');
+// Keep the pre-rendered news usable and prioritize the first visual paint.
+const refreshBoards=()=>{latestBoard('notices','latest-notices');latestBoard('updates','latest-updates')};
+const queueBoards=()=>{'requestIdleCallback' in window?requestIdleCallback(refreshBoards,{timeout:1500}):setTimeout(refreshBoards,50)};
+if(document.readyState==='complete')queueBoards();else window.addEventListener('load',queueBoards,{once:true});
+

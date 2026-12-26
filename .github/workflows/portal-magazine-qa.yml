@@ -11,6 +11,9 @@ on:
       - 'portal-layout.css'
       - 'portal-design.css'
       - 'public/assets/fonts/**'
+      - 'public/assets/portal-optimized/**'
+      - 'tests/portal-performance-browser.test.mjs'
+      - 'scripts/optimize-portal-*.py'
       - 'tests/portal-design-browser.test.mjs'
       - 'magazine/**'
       - 'notices/**'
@@ -51,6 +54,7 @@ jobs:
           node tests/guide-browser.test.mjs
           node tests/directory-browser.test.mjs
           node tests/portal-design-browser.test.mjs
+          node tests/portal-performance-browser.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
