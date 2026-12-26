@@ -7,7 +7,7 @@ import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
-import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8';
+import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3';
 import {createGrass} from './grass.mjs?v=1';
 import {refineGaits} from './gait-pose.mjs?v=1';
@@ -385,7 +385,25 @@ function applyConstants(avatar,constants){
     const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):0):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
     advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper);
     // Sample once from locomotion so repeated frames don't accumulate kick yaw.
-    const poseHeading=release&&!keeper?strikeHeading(slot.heading,release):slot.heading;
+    // Open the body towards an approaching pass without reversing the run.
+    const bx=b.worldX-p.worldX,bz=b.worldZ-p.worldZ,range=Math.hypot(bx,bz);
+    const checking=!scorer&&!keeper&&model.trail?.receiver===p.id&&!release;
+    const turn=checking?clamp(angleDelta(slot.heading,Math.atan2(bx,bz)),-1.15,1.15)*
+      (1-smooth(3,11,range))*(1-.68*smooth(2,6,p.speed)):0;
+    const easePose=fresh?1:1-Math.exp(-physicsDt*10);
+    slot.open=(slot.open||0)+(turn-(slot.open||0))*easePose;
+    const poseHeading=release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
+    let brace=0;
+    if(!scorer&&!keeper&&!model.restart&&range<3&&b.worldY<2.5&&p.row){
+     for(const q of snap.players){
+      if(q.side===p.side||!q.row)continue;
+      const sx=q.worldX-p.worldX,sz=q.worldZ-p.worldZ,gap=Math.hypot(sx,sz);
+      if(gap>=1.95)continue;
+      const lateral=sx*Math.cos(poseHeading)-sz*Math.sin(poseHeading);
+      brace-=.095*clamp(lateral,-1,1)*(1-smooth(1.1,1.95,gap));
+     }
+    }
+    slot.lean=(slot.lean||0)+(clamp(brace,-.11,.11)-(slot.lean||0))*easePose;
     slot.id=p.id;slot.x=p.worldX;slot.z=p.worldZ;
     if(fresh||keeper)slot.action=null;
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
@@ -402,7 +420,7 @@ function applyConstants(avatar,constants){
     if(!slot.root.visible)continue;
     shirt(slot,p.number??i%11+1);
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
-    slot.avatar.rotation.z=keeper?.roll||0;
+    slot.avatar.rotation.z=keeper?.roll??slot.lean;
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     slot.root.rotation.y=poseHeading;
     const depth=slot.root.position.distanceTo(camera.position);
@@ -477,7 +495,10 @@ function applyConstants(avatar,constants){
     const spin=travel/radius*(displayBall.y>radius+.02?.30:1);
     ball.rotateOnWorldAxis(rollAxis,Math.min(spin,1.12));
    }else if(cut)ball.rotation.set(0,0,0);
-   const visibility=b.visibility??1;ball.visible=visibility>0;ball.scale.setScalar(visibility*radius/BALL_RADIUS);
+   const visibility=b.visibility??1;ball.visible=visibility>0;
+   // Keep the distant airborne ball legible against the stands on a narrow pitch.
+   const airSize=smooth(1.8,5,displayBall.y)*(.18+.25*compact);
+   ball.scale.setScalar(visibility*radius*(1+airSize)/BALL_RADIUS);
    ball.position.copy(displayBall);
    const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
    ground.position.set(displayBall.x+air*.24,.023,displayBall.z+air*.18);

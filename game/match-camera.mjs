@@ -44,7 +44,7 @@ export function matchCamera(camera) {
   // Give aerial passes headroom without losing sight of the landing area.
   if(!wide){
    const lift=Math.max(0,ball.y-2);
-   eye.y+=lift*.70;
+   eye.y+=lift*(mode==='broadcast'?1.48:.70);
    target.y+=lift*.52;
   }
   if(celebrate&&!behind&&!wide){
