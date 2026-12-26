@@ -1,7 +1,7 @@
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=1-ready16';
-import {buildGrandstand} from './grandstand.mjs?v=1-goal11-ready16';
+import {buildGrandstand} from './grandstand.mjs?v=1-goal11-ready16-bench1';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));

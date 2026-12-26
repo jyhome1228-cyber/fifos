@@ -73,6 +73,11 @@
   if(career.contracts?.[id]?.expired)return root.ClubDesk.renew(next,{players:[player]},id,3,terms.demand);
   return career.contracts?.[id]?next:{...next,contracts:{...career.contracts,[id]:{years:3,wage:terms.wage,renewedSeason:null}}};
  }
+ function registerMany(career,players,team,ids){
+  if(!Array.isArray(ids)||ids.length<1||ids.length>10||ids.some(id=>typeof id!=="string"||!id)||new Set(ids.map(id=>id.replace(/^PACK-/,""))).size!==ids.length)throw Error("서로 다른 선수 1~10명을 선택하세요.");
+  // Build the full new career first; callers commit once, or not at all.
+  return ids.reduce((next,id)=>register(next,players,team,id),career);
+ }
  function returnToCards(career,team,id){
   if(!team||team.id!==career.clubId)throw Error("현재 구단을 찾을 수 없습니다.");
   const roster=withTeam(career,team),list=recruits(career),archive=archived(career),raw=list.find(p=>p.id===id)||career.signings?.find(x=>x.player.id===id)?.player||team.players.find(p=>p.id===id);
@@ -184,5 +189,5 @@
   return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years:3,wage:root.ClubDesk.terms(c,player).wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
    signings:[...(c.signings||[]),{seller,fee:old.fee,player,week}]};
  }
- root.FIFOSRoster={bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,returnToCards,archived,clubCards,effective,setCatalog};
+ root.FIFOSRoster={bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);

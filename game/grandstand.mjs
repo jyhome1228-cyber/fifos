@@ -182,6 +182,46 @@ export function buildGrandstand(T,scene,colors={},compact=false) {
     flat(l-1,r+1,-35.21,-35.11,.042,'#d9e4d3');
     for(const x of [l-1,r+1])flat(x,x+.1,-37.7,-35.13,.042,'#d9e4d3');
   }
+  // Fill both technical areas with seated substitutes and staff. These
+  // distant figures share four instanced meshes, not 22 extra skinned rigs.
+  const figures={body:[],limb:[],head:[],hair:[]};
+  const skins=['#d6a781','#9b684c','#e3b18b','#82573f','#bd8d68'];
+  const add=(kind,x,y,z,sx,sy,sz,color,rx=0,rz=0)=>figures[kind].push({x,y,z,sx,sy,sz,color,rx,rz});
+  for(const side of [-1,1]){
+    const center=10.1*side,l=center-5.45,kit=side<0?home:away,shorts=side<0?'#e7e9e6':'#1c2b40';
+    for(let j=0;j<12;j++){
+      const x=l+.535+j*.70,z=-39.13,skin=skins[(j+(side>0?2:0))%skins.length],staff=j===0||j===10||j===11,top=staff?'#253341':kit,legs=staff?'#303945':shorts,offset=(j%3-1)*.025;
+      // Seat is .40 m high; horizontal thighs and vertical shins sit
+      // in front of the seat back, with heads below the canopy.
+      add('body',x,.83,z,.38,.58,.26,top,-.08);
+      add('head',x,1.29+offset,z+.025,.23,.30,.235,skin);
+      add('hair',x,1.39+offset,z+.01,.235,.125,.24,j%3===0?'#47372e':'#24201f');
+      for(const a of [-1,1]){
+        add('limb',x+a*.117,.49,z+.23,.17,.175,.48,legs);
+        add('limb',x+a*.12,.26,z+.46,.13,.43,.13,staff?legs:skin);
+        add('limb',x+a*.12,.055,z+.53,.18,.12,.29,'#242a30');
+        add('limb',x+a*.233,.82,z+.13,.125,.34,.135,top,.42,a*.10);
+        add('limb',x+a*.22,.61,z+.26,.115,.25,.12,skin,-.87);
+      }
+    }
+    // Standing coach at each team's technical area, facing the pitch.
+    const x=center+side*2.9,z=-36.45,skin=skins[side<0?0:3],coat='#26313b';
+    add('body',x,1.13,z,.47,.68,.27,coat);
+    add('head',x,1.64,z,.24,.31,.24,skin);add('hair',x,1.755,z,.24,.12,.24,'#33302d');
+    for(const a of [-1,1]){
+      add('limb',x+a*.128,.43,z,.175,.83,.18,'#303944');
+      add('limb',x+a*.128,.065,z+.065,.19,.13,.31,'#25282d');
+      add('limb',x+a*.29,1.10,z,.14,.52,.145,coat,0,a*.13);
+      add('limb',x+a*.32,.81,z+.035,.12,.20,.12,skin);
+    }
+  }
+  const dummy=new T.Object3D(),personMaterial=new T.MeshBasicMaterial({toneMapped:false});
+  for(const [kind,items] of Object.entries(figures)){
+    const geometry=kind==='head'||kind==='hair'?new T.SphereGeometry(.5,8,6):new T.BoxGeometry(1,1,1);
+    const mesh=new T.InstancedMesh(geometry,personMaterial,items.length);mesh.name='Technical area '+kind;
+    for(let i=0;i<items.length;i++){const f=items[i];dummy.position.set(f.x,f.y,f.z);dummy.rotation.set(f.rx,0,f.rz);dummy.scale.set(f.sx,f.sy,f.sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,new T.Color(f.color));}
+    mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);
+  }
   const sections={home:lower.commit(),away:visitors.commit()};
   for(const b of [leds,concrete,details])b.commit();
   let active=null;
