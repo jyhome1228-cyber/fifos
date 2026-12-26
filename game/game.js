@@ -2472,10 +2472,10 @@ function renderPackDialog(){
  template.innerHTML=packPanel(state.career,true);
  const fresh=template.content.firstElementChild;
  if(fresh?.id!=="pack-reveal")return render();
- // The first frame only needs the foil and stadium. Load the portrait with
- // the foil, but lay out the hidden clues and prize after that frame paints.
+ // Defer hidden clues on a single draw. A batch reuses an open dialog:
+ // lay it out once, before the background portraits begin loading.
  const prize=fresh.querySelector(".walk-prize");
- if(prize?.getAnimations&&window.requestAnimationFrame){
+ if(!packUI.reveal.quote&&prize?.getAnimations&&window.requestAnimationFrame){
   prize.hidden=true;
   window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
    if(!prize.isConnected)return;
@@ -2604,12 +2604,33 @@ function mountPackDialog(reuse=false){
   hero?.decode?.().catch(()=>{});
   const queue=Array.from(dialog.querySelectorAll?.("[data-pack-sheet]")||[]);
   if(queue.length&&!packUI.reveal.replay){
+   // Let the browser fetch the small compressed files first. Decode them
+   // in sequence on idle frames so a hot cache cannot monopolize the reveal.
+   const ready=[];
+   let busy=false;
+   const schedule=()=>{
+    if(busy||!ready[0]?.isConnected)return;
+    busy=true;
+    const decodeNext=async()=>{
+     const image=ready.shift();
+     if(!image.isConnected)return;
+     try{await image.decode();}catch{} // Results retry a failed preview normally.
+     busy=false;
+     schedule();
+    };
+    if(window.requestIdleCallback)window.requestIdleCallback(decodeNext,{timeout:125});
+    else window.requestAnimationFrame(decodeNext);
+   };
    const warm=()=>{
     const image=queue.shift();
     if(!image?.isConnected)return;
+    image.onload=()=>{
+     if(!image.isConnected)return;
+     if(image.decode){ready.push(image);schedule();}
+     warm();
+    };
+    image.onerror=warm;
     image.src=image.dataset.src;
-    if(image.decode)image.decode().then(warm,warm);
-    else image.onload=image.onerror=warm;
    };
    window.requestAnimationFrame?.(()=>{warm();warm();});
   }
