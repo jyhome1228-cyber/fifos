@@ -145,8 +145,19 @@ function makeSession(uid,loaded,user){
    if(same(entry.record,record))continue;
    if(record.welcomeBundle===1)s.welcomePending=false;entry.record=record;const old=s.pending.get(entry.slot);s.pending.set(entry.slot,{record,expected:old?.expected??entry.revision});
   }
-  schedule(s);
- }};
+   schedule(s);
+  },
+  updateCareer(previous,next){
+   if(!current(s)||phase!=="cloud")throw Error("계정 저장소가 연결되지 않았습니다.");
+   if(s.claiming)throw Error("업적 보상 저장 중입니다.");
+   if(s.deleting)throw Error("클라우드 커리어 삭제가 끝날 때까지 기다려 주세요.");
+   if(s.error)throw Error(s.error+" · 클라우드 저장을 다시 확인하세요.");
+   const entry=s.slots.find(x=>x.record?.id===previous.id);
+   if(!entry||!same(entry.record,previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");
+   if(!core.validSave(next)||next.id!==previous.id)throw Error("커리어 저장 상태가 일치하지 않습니다.");
+   entry.record=next;const old=s.pending.get(entry.slot);s.pending.set(entry.slot,{record:next,expected:old?.expected??entry.revision});
+   schedule(s);return s.slots.flatMap(x=>x.record?[x.record]:[]).sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||"")));
+  }};
  return s;
 }
 async function activeAdmin(user){
@@ -232,7 +243,8 @@ export async function claimWelcome(before,next){
   entry.revision=revision;entry.record=next;s.welcomePending=false;
  }finally{s.claiming=false;s.busy=false;publish(s);}
 }
-export async function deleteCareer(id){
+export async function deleteCareer(id,confirmation){
+ if(confirmation!=="삭제에 동의합니다.")throw Error("삭제 동의 문구를 정확히 입력하세요.");
  const s=session;if(!s||!current(s)||s.pending.size||s.busy||s.deleting)throw Error("클라우드 저장이 끝난 후 삭제할 수 있습니다.");
  const entry=s.slots.find(x=>x.record?.id===id);if(!entry)throw Error("저장된 커리어를 찾을 수 없습니다.");
  s.deleting=true;try{await removeSlot(s.uid,entry.slot,entry.revision,id);if(!current(s))return;entry.record=null;entry.revision=0;publish(s);}finally{s.deleting=false;}

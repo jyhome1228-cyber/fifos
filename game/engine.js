@@ -43,6 +43,24 @@
  function write(storage,career){if(!validSave(career))throw Error("저장할 수 없는 커리어입니다.");const nameError=managerNameError(career.manager);if(nameError)throw Error(nameError);const existing=read(storage);if(existing.some(s=>s.id===career.id))throw Error("이미 존재하는 커리어입니다.");storage.setItem(SAVE_KEY,encode([...existing,career]));}
  function persist(storage,previous,next,transition=false){if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||previous.clubId!==next.clubId||(!transition&&(previous.leagueId!==next.leagueId||previous.season!==next.season)))throw Error("커리어 저장 상태가 일치하지 않습니다.");const records=read(storage),idx=records.findIndex(s=>s.id===previous.id);if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");records[idx]=next;storage.setItem(SAVE_KEY,encode(records));}
  function update(storage,previous,next){return persist(storage,previous,next);}
+ // Training changes only a small ledger. Reuse the saved compression dictionary,
+ // or update the cloud slot directly, without repeatedly encoding the full season.
+ function updateGrowth(storage,previous,next){
+  if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||previous.clubId!==next.clubId||previous.leagueId!==next.leagueId||previous.season!==next.season)throw Error("커리어 저장 상태가 일치하지 않습니다.");
+  if(typeof storage.updateCareer==="function")return storage.updateCareer(previous,next);
+  const raw=storage.getItem(SAVE_KEY),records=read({getItem:()=>raw}),idx=records.findIndex(s=>s.id===previous.id);
+  if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");
+  records[idx]=next;
+  let packed;
+  if(raw.startsWith(PREFIX)){
+   const split=raw.indexOf("\n",PREFIX.length),dictionary=JSON.parse(raw.slice(PREFIX.length,split));
+   const map=new Map(dictionary.map((v,i)=>[v,MARK+String.fromCharCode(256+i)]));
+   const json=JSON.stringify(records),candidate=raw.slice(0,split+1)+json.replace(TOKEN,v=>map.get(v)||v);
+   packed=candidate.length<json.length?candidate:json;
+  }else packed=encode(records);
+  storage.setItem(SAVE_KEY,packed);
+  return records;
+ }
  function advanceSeason(storage,previous,base,extra){const next=root.FIFOSWorldSeason.advance(previous,base,extra);persist(storage,previous,next,true);return next;}
- root.FIFOSCore={advanceSeason,VERSION,SAVE_KEY,FILES,NAMES,COUNTRIES,world,schedule,managerNameError,createCareer,validSave,read,write,update,encode,decode};
+ root.FIFOSCore={advanceSeason,VERSION,SAVE_KEY,FILES,NAMES,COUNTRIES,world,schedule,managerNameError,createCareer,validSave,read,write,update,updateGrowth,encode,decode};
 })(globalThis);

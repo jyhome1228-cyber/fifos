@@ -112,17 +112,11 @@
 #game-app .growth-stat-label>span{font-size:13px;font-weight:700;color:#233b51;overflow-wrap:anywhere}
 #game-app .growth-stat-label>small{font-size:10px;color:#176248;line-height:1.1}
 #game-app .growth-stat-meter{height:4px;background:#e5ebf0}
-#game-app .growth-stat-values{display:flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#game-app .growth-stat-values strong{font-size:17px;font-weight:700}
-#game-app .growth-stat-values span{font-size:13px;color:#658299}
-#game-app .growth-stat-values b{font-size:17px;color:#176248}
 #game-app .growth-stat button{background:var(--training-navy);color:white;font-size:12px;font-weight:700;min-height:36px;min-width:66px;padding:7px 8px;white-space:nowrap}
 #game-app .growth-stat button:not(:disabled):hover{background:#2e5877}
 #game-app .growth-stat button:disabled{background:#e9eef2;color:#53677a}
 #game-app .growth-message{background:#e7f3ed;border-left:3px solid #248363;margin:0 0 10px;padding:9px 12px;line-height:1.4}
 #game-app .growth-message.is-error{color:#943441;border-color:#b63f4e;background:#f9edef}
-#game-app .growth-stat.growth-applied{border-color:#7594b4;background:#f1f6fb;animation:training-applied .4s ease-out}
-@keyframes training-applied{from{box-shadow:inset 0 0 0 2px #70b994}to{box-shadow:inset 0 0 0 0 transparent}}
 #game-app .growth-empty{display:grid;align-content:center;justify-items:start;gap:12px;padding:20px;color:#536a80;font-size:13px;line-height:1.5}
 #game-app .growth-note{font-size:12px;line-height:1.5;margin-top:12px}
 #game-app .training-condition{margin:18px 0 0;display:grid;gap:12px}
@@ -138,7 +132,6 @@
 @media(max-width:1170px){#game-app .growth-stat-grid{grid-template-columns:1fr}#game-app .growth-layout{grid-template-columns:minmax(280px,.9fr) minmax(0,1.3fr)}}
 @media(max-width:800px){#game-app .growth-layout{grid-template-columns:1fr}#game-app .growth-roster-list{max-height:300px}#game-app .growth-header{padding:15px}#game-app .growth-total{gap:10px}#game-app .growth-total>div{padding-left:10px}#game-app .growth-total strong{font-size:22px}#game-app .growth-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#game-app .growth-roster,#game-app .growth-detail{padding:12px}}
 @media(max-width:580px){#game-app .growth-header{flex-direction:column;align-items:stretch}#game-app .growth-total{border-top:1px solid #ffffff35;padding-top:10px;justify-content:space-between}#game-app .growth-total>div{border-left:0;padding:0}#game-app .growth-stat-grid{grid-template-columns:1fr}#game-app .growth-player-hero{grid-template-columns:90px minmax(0,1fr);gap:10px;padding:10px}#game-app .growth-identity>strong{font-size:17px}#game-app .growth-balance{padding:8px}#game-app .growth-balance>b{font-size:20px}#game-app .growth-player{grid-template-columns:36px minmax(0,1fr) 72px 54px;gap:5px;padding:7px 5px}#game-app .growth-table-heading{grid-template-columns:minmax(0,1fr) 72px 54px;gap:5px;padding:7px 5px}#game-app .growth-face{width:36px;height:40px}}
-@media(prefers-reduced-motion:reduce){#game-app .growth-stat.growth-applied{animation:none}}
 
 /* Follow-up from deployed UI: tighter player header, larger figures, steady allocation grid. */
 #game-app .growth-header{padding:16px 22px}
@@ -155,24 +148,13 @@
 #game-app .growth-player{height:62px;min-height:62px;box-sizing:border-box}
 #game-app .growth-stat{grid-template-columns:minmax(0,1fr) minmax(96px,auto) auto;min-height:72px}
 #game-app .growth-stat-label>span{font-size:14px}
-#game-app .growth-stat-values{display:grid;grid-template-columns:minmax(32px,auto) 12px minmax(38px,auto);gap:4px;align-items:end;text-align:center}
-#game-app .growth-stat-values>div{display:grid;justify-items:center;gap:2px}
-#game-app .growth-stat-values>div small{font-size:10px;line-height:1.2;color:#52677d;white-space:nowrap}
-#game-app .growth-stat-values strong,#game-app .growth-stat-values b{font-size:20px;line-height:1.2}
-#game-app .growth-stat-values>span{align-self:end;padding-bottom:2px}
-#game-app .growth-stat-values .unavailable b{color:#778796}
 #game-app .growth-message{min-height:36px;box-sizing:border-box;padding:8px 12px;margin-bottom:8px}
 #game-app .growth-message.is-idle{background:#f1f5f8;color:#486077;border-left-color:#a4b9ca;font-weight:500}
-#game-app .growth-next-player{display:block;width:100%;padding:12px;margin-top:10px;border:1px solid #bed0df;background:#edf4f9;color:#17344f;font-weight:700;text-align:center;border-radius:0}
-#game-app .growth-next-player:hover{background:#e2eef7}
 @media(max-width:1170px){#game-app .growth-stat-grid{grid-template-columns:1fr}}
 @media(max-width:800px){#game-app .growth-header{padding:14px}#game-app .growth-roster-list{max-height:248px}#game-app .growth-stat-grid{grid-template-columns:1fr}}
-@media(max-width:580px){#game-app .growth-player-hero{grid-template-columns:86px minmax(0,1fr);gap:10px;padding:10px}#game-app .growth-identity>strong{font-size:17px}#game-app .growth-identity>span{font-size:11px}#game-app .growth-stat{gap:6px;padding:8px;grid-template-columns:minmax(0,1fr) 94px auto}#game-app .growth-stat-values strong,#game-app .growth-stat-values b{font-size:18px}#game-app .growth-balance>b{font-size:22px}}
 
 #game-app .growth-detail{scroll-margin-top:125px}
 #game-app .growth-stat-label small.growth-priority{color:#295a86;font-weight:700;white-space:nowrap}
-#game-app .growth-undo{display:block;margin:0 0 10px auto;background:white;color:#1d4467;border:1px solid #bacdde;padding:10px 14px;font-size:13px;font-weight:700;min-height:42px;cursor:pointer;border-radius:0}
-#game-app .growth-undo:hover{background:#edf4fa}
 #game-app .growth-page .growth-balance{background:#142f4c;border:0;color:#fff}
 #game-app .growth-page .growth-balance>div>span{color:#fff}
 #game-app .growth-page .growth-balance>div>small{color:#c7d9eb}
@@ -182,22 +164,14 @@
 
 #game-app .growth-stat{scroll-margin-block:135px 24px;align-content:center}
 #game-app .growth-stat-grid{align-items:start}
-#game-app .growth-stat .growth-receipt{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding-top:8px;border-top:1px solid #c5d6e6;color:#183957;font-size:13px}
-#game-app .growth-receipt strong{font-size:13px;color:#183957}
-#game-app .growth-stat .growth-receipt button:enabled{word-break:keep-all;overflow-wrap:anywhere;width:auto;margin:0 0 0 auto;min-height:44px;padding:8px 12px;font:inherit;font-weight:700;background:#fff;border:1px solid #a3b9cf;color:#163753;border-radius:0;white-space:normal}
-#game-app .growth-stat .growth-receipt .growth-next-player:enabled{width:100%;background:#173653;color:white;border-color:#173653}
 #game-app .growth-stat button:focus-visible{outline:2px solid #3871ac;outline-offset:2px}
 #game-app .growth-stat button[data-growth-stat]{min-height:44px}
 @media(max-width:480px){
- #game-app .growth-stat .growth-receipt button:enabled{width:100%}
  #game-app .growth-page .growth-stat{grid-template-columns:minmax(0,1fr) 90px 68px;gap:5px;padding:8px}
  #game-app .growth-stat button[data-growth-stat]{min-width:0;width:100%;padding:4px;font-size:12px}
  #game-app .growth-stat-label>span{font-size:13px}
  #game-app .growth-stat-label small{font-size:10px;line-height:1.4}
 }
-#game-app .growth-page .growth-stat .growth-receipt button:enabled:hover{border-color:#366690;box-shadow:inset 0 0 0 1px #366690}
-#game-app .growth-page .growth-receipt button.growth-undo:enabled{color:#163753;background:#fff}
-#game-app .growth-page .growth-receipt button.growth-undo:enabled:hover{background:#e6eff8}
 #game-app .growth-page .pt-open,#game-app #pt-plan button{font:inherit;font-weight:700;font-size:14px;min-height:44px;border:1px solid #c2d2df;border-radius:0;background:white;color:#173753;cursor:pointer;padding:6px}
 #game-app .growth-page .pt-open,#game-app #pt-plan button[data-plan=save]{background:#163651;color:white;border-color:#163651}
 #game-app .growth-page .pt-open{width:100%;margin-top:12px}
@@ -219,3 +193,23 @@
 #game-app #pt-plan button:enabled:hover{box-shadow:inset 0 0 0 2px #56799b}
 #pt-plan .pt-note{font-size:13px;line-height:1.5;word-break:keep-all;padding:10px 15px 0;border-top:1px solid #d6e1ec}
 @media(max-height:480px){#game-app #pt-plan[open]{overflow:auto}#pt-plan .pt-rows{overflow:visible;flex:none}}
+
+/* Instant growth: keep identical card geometry as the final point is spent. */
+#game-app .growth-total strong>span{font:inherit;color:inherit}
+#game-app .growth-player-ovr{display:flex;justify-content:center;align-items:center;gap:4px}
+#game-app .growth-player-ovr b{font-size:15px}
+#game-app .growth-sort{font:inherit;font-weight:700;background:transparent;color:#17344f;border:0;cursor:pointer;padding:4px 2px;text-align:center;border-radius:0}
+#game-app .growth-sort:focus-visible{outline:2px solid #3176ac}
+#game-app .growth-page .growth-stat{grid-template-columns:minmax(0,1fr) auto 54px;min-height:66px;align-items:center;gap:10px}
+#game-app .growth-stat-value{font-size:20px;text-align:right;min-width:28px}
+#game-app .growth-stat button[data-growth-stat]{width:54px;min-width:0;min-height:44px;touch-action:manipulation}
+#game-app .growth-message[hidden]{display:none}
+#game-app .growth-page .pt-open:disabled{background:#e9eef2;color:#607185;border-color:#d8e1e8;cursor:default}
+@media(max-width:800px){
+ #game-app .menu-training .growth-roster .growth-table-heading{display:flex;justify-content:flex-end;background:transparent;padding:0 0 6px;border:0}
+ #game-app .menu-training .growth-table-heading>span{display:none}
+ #game-app .menu-training .growth-roster .growth-sort{min-height:32px;padding:4px 9px;background:#f3f6f9;border:1px solid #dce4eb}
+ #game-app .menu-training .growth-player .growth-player-ovr{grid-area:2/1/3/3;justify-content:flex-start}
+ #game-app .growth-page .growth-stat-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){#game-app .growth-page .growth-stat{grid-template-columns:minmax(0,1fr) auto 50px;gap:6px;padding:8px}#game-app .growth-stat button[data-growth-stat]{width:50px}}
