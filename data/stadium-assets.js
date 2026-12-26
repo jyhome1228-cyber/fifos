@@ -260,6 +260,6 @@
  };
  const assignments=Object.freeze(Object.assign({},...Object.values(byClub)));
  Object.values(catalog).forEach(Object.freeze);Object.freeze(catalog);
- function resolve(club){const id=club?.id;return typeof id==="string"&&Object.hasOwn(assignments,id)?catalog[assignments[id]]:null;}
+ function resolve(club){const id=club?.id;if(typeof id==="string"&&Object.hasOwn(assignments,id))return catalog[assignments[id]];return /^LEG-\d{2}$/.test(id||"")&&Object.hasOwn(catalog,club?.stadium?.assetId)?catalog[club.stadium.assetId]:null;}
  root.FORZAStadiums=Object.freeze({catalog,assignments,resolve});
 })(globalThis);

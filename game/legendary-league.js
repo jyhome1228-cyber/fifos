@@ -1,0 +1,117 @@
+"use strict";
+(function(root){
+ const ID="LEGENDARY", LABELS=["16강","8강","준결승","결승"], SIZES=[8,4,2,1];
+ const own=(c,f)=>[f.home,f.away].includes(c.clubId);
+ const scored=f=>Number.isInteger(f?.homeGoals)&&f.homeGoals>=0&&Number.isInteger(f?.awayGoals)&&f.awayGoals>=0;
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ function rng(seed){let h=2166136261;for(const c of String(seed)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}let x=h>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
+ function shuffle(ids,seed){const a=ids.slice().sort(),r=rng(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ function winner(f){if(!scored(f))return null;if(f.homeGoals!==f.awayGoals)return f.homeGoals>f.awayGoals?f.home:f.away;return [f.home,f.away].includes(f.penaltyWinner)?f.penaltyWinner:null;}
+ function fixture(stage,i,home,away){return {id:"LL-"+(stage+1)+"-"+(i+1),round:201+stage,stage,slot:i,competition:ID,cup:LABELS[stage],knockout:true,home,away};}
+ function round(stage,ids){if(ids.length!==SIZES[stage]*2||new Set(ids).size!==ids.length)throw Error("레전더리 리그 대진 오류");return {stage,label:LABELS[stage],fixtures:Array.from({length:SIZES[stage]},(_,i)=>fixture(stage,i,ids[i*2],ids[i*2+1]))};}
+ function current(c){const t=c?.legendaryLeague;return t?.season===c.season&&t?.clubId===c.clubId?t:null;}
+ function allFixtures(t){return t?.rounds?.flatMap(r=>r.fixtures)||[];}
+ function validate(t){
+  if(!t||t.version!==1||!Array.isArray(t.entrants)||t.entrants.length!==16||new Set(t.entrants).size!==16||!t.entrants.includes(t.clubId)||!Array.isArray(t.rounds)||!t.rounds.length||t.rounds.length>4||!["active","completed"].includes(t.status))throw Error("레전더리 리그 저장 정보 오류");
+  let pool=t.entrants;
+  t.rounds.forEach((r,stage)=>{
+   const expected=round(stage,pool);
+   if(r.stage!==stage||r.label!==expected.label||!Array.isArray(r.fixtures)||r.fixtures.length!==expected.fixtures.length)throw Error("레전더리 리그 라운드 오류");
+   r.fixtures.forEach((f,i)=>{const e=expected.fixtures[i];if(["id","round","stage","slot","competition","cup","home","away"].some(k=>f[k]!==e[k])||f.knockout!==true)throw Error("레전더리 리그 경기 오류");});
+   const done=r.fixtures.every(f=>winner(f));
+   const mustBeDone=stage<t.rounds.length-1||t.status==="completed";
+   if(mustBeDone&&!done||!mustBeDone&&r.fixtures.some(f=>scored(f)||f.homeGoals!=null||f.awayGoals!=null))throw Error("레전더리 리그 경기 진행 순서 오류");
+   pool=r.fixtures.map(winner);
+  });
+  if(t.status==="completed"&&(t.rounds.length!==4||pool[0]!==t.champion))throw Error("레전더리 리그 우승 정보 오류");
+  if(t.status==="active"&&(!t.rounds.at(-1).fixtures.some(f=>[f.home,f.away].includes(t.clubId))||t.champion))throw Error("레전더리 리그 참가 정보 오류");
+  return t;
+ }
+ function start(c,teams){
+  if(!c?.id||!c.clubId||!c.season||current(c)||c.legendaryHistory?.some(h=>h.season===c.season))throw Error("이번 시즌 레전더리 리그에 이미 참가했습니다.");
+  const ai=teams.filter(t=>t.id!==c.clubId);
+  if(ai.length!==15||ai.some(t=>!/^LEG-\d{2}$/.test(t.id)||t.players?.length!==18)||new Set(ai.map(t=>t.id)).size!==15)throw Error("레전드 구단 선수단을 불러올 수 없습니다.");
+  const seed=c.id+"|"+c.season+"|"+ID,entrants=shuffle([c.clubId,...ai.map(t=>t.id)],seed);
+  const t=validate({version:1,id:seed,season:c.season,clubId:c.clubId,seed,entrants,rounds:[round(0,entrants)],status:"active",champion:null,fitness:{},discipline:{}});
+  return {...c,legendaryLeague:t};
+ }
+ function due(c){const t=current(c);if(!t||t.status!=="active")return null;validate(t);return t.rounds.at(-1).fixtures.find(f=>own(c,f))||null;}
+ function penalties(f,seed){
+  if(!scored(f))throw Error("경기 점수를 확인하세요.");
+  if(f.homeGoals!==f.awayGoals)return {...f,tieWinner:winner(f)};
+  const r=rng(seed+"|PK|"+f.id+"|"+f.home+"|"+f.away), kicks=[];let h=0,a=0,hn=0,an=0;
+  const kick=side=>{const goal=r()<.76;kicks.push(goal);if(side==="home"){hn++;h+=+goal;}else{an++;a+=+goal;}};
+  for(let i=0;i<5;i++){
+   kick("home");if(h>a+5-an||a>h+5-hn)break;
+   kick("away");if(h>a+5-an||a>h+5-hn)break;
+  }
+  while(h===a){kick("home");kick("away");}
+  const win=h>a?f.home:f.away;
+  return {...f,kicks,shootout:h+"–"+a,penaltyWinner:win,tieWinner:win};
+ }
+ function aiScore(f,t,teams){
+  const rating=id=>teams.find(x=>x.id===id)?.strength?.startingXI??93;
+  const r=rng(t.seed+"|AI|"+f.id+"|"+f.home+"|"+f.away);
+  const pois=m=>{let p=1,k=0,n=Math.exp(-m);do{p*=r();k++;}while(p>n&&k<10);return k-1;};
+  const d=(rating(f.home)-rating(f.away))*.035;
+  return penalties({...f,homeGoals:pois(Math.max(.65,Math.min(2.4,1.45+d))),awayGoals:pois(Math.max(.65,Math.min(2.4,1.3-d)))},t.seed);
+ }
+ function compact(f){
+  const keep=["id","round","stage","slot","competition","cup","knockout","home","away","homeGoals","awayGoals","tieWinner","penaltyWinner","kicks","shootout","referees"];
+  return Object.fromEntries(keep.filter(k=>f[k]!==undefined).map(k=>[k,f[k]]));
+ }
+ function settle(c,played,teams,condition={}){
+  const expected=due(c),prev=current(c);
+  if(!expected||!scored(played)||["id","home","away","round","competition"].some(k=>played[k]!==expected[k]))throw Error("레전더리 리그의 현재 경기와 결과가 일치하지 않습니다.");
+  // Recompute shootout deterministically; never trust caller-supplied winners.
+  const full=penalties({...expected,homeGoals:played.homeGoals,awayGoals:played.awayGoals,report:played.report,referees:played.referees},prev.seed);
+  const t=copy(prev);t.fitness=copy(condition.fitness||prev.fitness||{});t.discipline=copy(condition.discipline||prev.discipline||{});
+  let r=t.rounds.at(-1);
+  r.fixtures=r.fixtures.map(f=>f.id===expected.id?compact(full):compact(aiScore(f,t,teams)));
+  const userWon=winner(full)===c.clubId;
+  if(!userWon)t.eliminatedAt=r.label;
+  while(true){
+   const pool=r.fixtures.map(winner);
+   if(pool.length===1){t.champion=pool[0];t.status="completed";break;}
+   r=round(r.stage+1,pool);t.rounds.push(r);
+   if(userWon)break;
+   r.fixtures=r.fixtures.map(f=>compact(aiScore(f,t,teams)));
+  }
+  validate(t);
+  let next={...c,legendaryLeague:t};
+  if(t.status==="completed"){
+   const final=t.rounds.at(-1).fixtures[0];
+   const history={season:c.season,clubId:c.clubId,id:t.id,champion:t.champion,stage:t.champion===c.clubId?"우승":t.eliminatedAt+" 탈락",final:compact(final)};
+   if((c.legendaryHistory||[]).some(h=>h.id===history.id||h.season===history.season))throw Error("레전더리 리그 결과가 이미 저장되었습니다.");
+   next={...next,legendaryHistory:[...(c.legendaryHistory||[]),history]};
+  }
+  return {next,fixture:full};
+ }
+ function render(c,teams,markup){
+  const {esc,logo,asset}=markup, t=current(c), f=t&&due(c), ai=teams.filter(x=>x.id!==c.clubId), by=new Map(teams.map(x=>[x.id,x]));
+  const name=id=>esc(by.get(id)?.nameKo||id||"미정");
+  const crest=id=>id?logo(by.get(id),"ll-team-mark",true):'<span class="ll-team-mark ll-pending-mark" aria-hidden="true">—</span>';
+  const won=t?.status==="completed"&&t.champion===c.clubId;
+  const history=(c.legendaryHistory||[]).slice().reverse();
+  const teamRow=(id,score,w,pending)=>'<div class="ll-side'+(id===c.clubId?' is-own':'')+(w===id&&id?' is-winner':'')+'">'+crest(id)+'<span>'+ (id?name(id)+(id===c.clubId?'<em>내 팀</em>':''):esc(pending))+'</span><b>'+(score??"–")+'</b></div>';
+  const columns=LABELS.map((label,i)=>{
+   const actual=t?.rounds[i]?.fixtures;
+   const rows=Array.from({length:SIZES[i]},(_,n)=>{
+    const g=actual?.[n],w=g&&winner(g),ownGame=g&&own(c,g);
+    return '<div class="ll-node'+(ownGame?' ll-own-node':'')+(g&&g.id===f?.id?' ll-next-node':'')+'"><small>'+esc(label)+' '+(n+1)+'</small>'+teamRow(g?.home,g?.homeGoals,w,i?LABELS[i-1]+" "+(n*2+1)+" 승자":"추첨 전")+teamRow(g?.away,g?.awayGoals,w,i?LABELS[i-1]+" "+(n*2+2)+" 승자":"추첨 전")+(g?.shootout?'<span class="ll-pk">PK '+esc(g.shootout)+'</span>':"")+'</div>';
+   }).join("");
+   return '<section class="ll-round ll-round-'+i+'"><h3>'+esc(label)+'</h3><div class="ll-round-games">'+rows+'</div></section>';
+  }).join("");
+  const action=!t?'<button class="button primary ll-primary" data-legendary="enter">대회 참가 · 대진 추첨</button>':f?'<button class="button primary ll-primary" data-legendary="play">'+esc(f.cup)+' 경기 시작</button>':'<span class="ll-status">'+(won?"우승 완료":esc(t.eliminatedAt||"대회 종료")+(t.eliminatedAt?" 탈락":""))+'</span>';
+  const matchup=f?'<section class="ll-match"><div><span>다음 경기 · '+esc(f.cup)+'</span><h2>대회 경기 준비</h2><small>직접 경기 · 90분 동점 시 승부차기</small></div><div class="ll-versus">'+[f.home,f.away].map((id,i)=>'<div>'+ (i?'<span class="ll-vs">VS</span>':'')+logo(by.get(id),"ll-match-mark",true)+'<b>'+name(id)+'</b><small>'+(id===c.clubId?"내 구단":"레전더리 구단")+'</small></div>').join("")+'</div><div class="ll-match-actions"><button class="button secondary" data-legendary="lineup">선발 명단</button>'+action+'</div></section>':"";
+  const clubcards=ai.map(team=>'<article class="ll-club">'+logo(team,"ll-roster-mark",true)+'<div><strong>'+esc(team.nameKo)+'</strong><small>'+esc(team.formation)+' · OVR '+Number(team.strength.startingXI).toFixed(1)+'</small><span>'+esc(team.players.find(p=>p.id===team.captainId)?.nameKo||"")+'</span></div></article>').join("");
+  const historyRows=history.map(h=>'<div class="ll-history-row"><span>'+esc(h.season)+'</span><b>'+esc(h.stage)+'</b><span>우승 · '+name(h.champion)+'</span></div>').join("")||'<p>아직 완료한 대회가 없습니다.</p>';
+  return '<section class="ll-page"><header class="ll-hero"><div class="ll-hero-text"><img class="ll-brand" src="'+asset("public/assets/brand/cups/LEGENDARY.svg")+'" alt="LEGENDARY LEAGUE"><h1>레전더리 리그</h1><p>전설의 구단 15팀에 도전하세요. 정규 리그와 별도로 참가하는 16팀 단판 토너먼트입니다.</p><div class="ll-hero-meta"><span>'+esc(c.season)+' 시즌</span><span>16팀</span><span>4라운드</span><span>'+(t?won?"CHAMPION":t.status==="completed"?"대회 종료":"참가 중":"참가 가능")+'</span></div>'+(!f?action:"")+'</div><img class="ll-trophy" src="'+asset("public/assets/brand/trophies/LEGENDARY.svg")+'" alt="레전더리 리그 우승 트로피"></header>'+
+  (t?.champion?'<div class="ll-complete">'+logo(by.get(t.champion),"ll-result-mark",true)+'<div><span>LEGENDARY LEAGUE CHAMPION</span><h2>'+name(t.champion)+'</h2><small>'+(won?"축하합니다! 우승 트로피를 획득했습니다.":"내 구단 · "+esc(t.eliminatedAt||"대회 종료")+(t.eliminatedAt?" 탈락":""))+'</small></div></div>':"")+
+  matchup+'<section class="ll-bracket"><header><h2>토너먼트 대진표</h2><span>'+(t?allFixtures(t).filter(scored).length:0)+' / 15경기 완료</span></header><div class="ll-bracket-grid">'+columns+'</div></section>'+
+  '<section class="ll-roster"><header><h2>참가 레전드 구단</h2><span>15팀 · 18명씩</span></header><div class="ll-roster-grid">'+clubcards+'</div></section>'+
+  '<section class="ll-history"><header><h2>대회 이력</h2><span>'+history.filter(h=>h.champion===c.clubId).length+'회 우승</span></header>'+historyRows+'</section><p class="ll-rules">시즌당 1회 참가 · 참가비 없음 · 직접 경기 · 정규리그 일정 및 체력·징계와 별도 진행 · 새 시즌 시작 시 미완료 대회 종료</p></section>';
+ }
+ const api=Object.freeze({ID,LABELS,SIZES,current,due,start,settle,winner,scored,allFixtures,validate,penalties,render});
+ if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FIFOSLegendaryLeague=api;
+})(globalThis);

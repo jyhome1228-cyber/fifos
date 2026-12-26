@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 264" role="img" aria-label="Legendary League trophy">
+ <title>Legendary League · Crown of Legends trophy</title>
+ <defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#805018"/><stop offset=".13" stop-color="#d7a74f"/><stop offset=".24" stop-color="#f8e7ac"/><stop offset=".35" stop-color="#c3984d"/><stop offset=".52" stop-color="#ffe7a0"/><stop offset=".72" stop-color="#a87327"/><stop offset=".86" stop-color="#f5d585"/><stop offset="1" stop-color="#82521f"/></linearGradient>
+  <linearGradient id="darkGold" x1="0" x2=".9" y1="0" y2="1"><stop stop-color="#fff0bd"/><stop offset=".33" stop-color="#e2bb66"/><stop offset=".7" stop-color="#966124"/><stop offset="1" stop-color="#4a3016"/></linearGradient>
+  <linearGradient id="base" x1="0" x2="1" y1="0" y2=".55"><stop stop-color="#0a1427"/><stop offset=".24" stop-color="#344962"/><stop offset=".52" stop-color="#101e35"/><stop offset=".78" stop-color="#243b57"/><stop offset="1" stop-color="#080e1b"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#fff6d3"/><stop offset="1" stop-color="#9c6b29"/></radialGradient>
+ </defs>
+ <!-- Faceted crown: four knockout stages are evoked by the four upright golden facets. -->
+ <path d="M45 34 72 25 95 43 120 13 145 43 168 25 195 34 184 93 163 124 139 147 128 191H112L101 147 77 124 56 93Z" fill="url(#gold)" stroke="#cfac64" stroke-width="1.5"/>
+ <path d="m45 34 19 48 29-26-21-31Z" fill="#f6d88c"/><path d="m195 34-19 48-29-26 21-31Z" fill="#9f6928"/>
+ <path d="m95 43 25-30 25 30-25 48Z" fill="#fff2c2"/><path d="m64 82 29-26 27 35-18 55-25-22Z" fill="url(#darkGold)"/><path d="m176 82-29-26-27 35 18 55 25-22Z" fill="#9b6827"/>
+ <path d="m120 91-18 55 10 45h16l10-45Z" fill="url(#gold)"/>
+ <path d="M56 93 Q20 81 25 49L45 34 51 54 37 59Q34 71 61 79Z" fill="url(#gold)" stroke="#d7b572" stroke-width="1"/>
+ <path d="M184 93Q220 81 215 49L195 34 189 54 203 59Q206 71 179 79Z" fill="url(#gold)" stroke="#d7b572" stroke-width="1"/>
+ <path d="M120 46 127 67 150 71 133 85 137 109 120 97 103 109 107 85 90 71 113 67Z" fill="url(#glow)" stroke="#fff3ca" stroke-width="1.1"/>
+ <path d="M109 170H131L144 199H96Z" fill="url(#gold)" stroke="#d5b36e" stroke-width="1"/>
+ <ellipse cx="120" cy="200" rx="49" ry="8" fill="url(#gold)"/><path d="M71 199H169L180 222H60Z" fill="url(#base)" stroke="#c4a05c" stroke-width="1.6"/>
+ <path d="M53 222H187L198 247H42Z" fill="url(#base)" stroke="#ddb76b" stroke-width="1.6"/>
+ <path d="M42 247H198V254Q120 260 42 254Z" fill="url(#gold)" stroke="#8b5b29" stroke-width=".7"/>
+ <rect x="83" y="226" width="74" height="17" fill="url(#gold)" stroke="#f7dda0" stroke-width=".8"/>
+ <path d="M93 231H147M101 237H139" stroke="#614016" stroke-width="1.5" stroke-linecap="round"/>
+ <path d="M67 38 93 57 120 15 147 57 173 38" fill="none" stroke="#fff3c1" stroke-width="1.4" stroke-linejoin="round" opacity=".75"/>
+</svg>

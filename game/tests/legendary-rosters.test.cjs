@@ -4,9 +4,9 @@ const {materialize}=require("../legendary-roster.js");
 const data=require("../../data/legendary-league.json"),catalog=require("../../data/special-players.json");
 require("../lineup.js");
 const sourceIds=new Set(catalog.players.map(p=>p.id));
-test("staged single-elimination competition stays inactive, 15 AI teams and one user",()=>{
+test("active single-elimination competition, 15 AI teams and one user",()=>{
  const c=data.competition;
- assert.equal(c.enabled,false);assert.equal(c.aiTeamCount+c.userTeamCount,16);assert.equal(c.format,"single-elimination");
+ assert.equal(c.enabled,true);assert.equal(c.aiTeamCount+c.userTeamCount,16);assert.equal(c.format,"single-elimination");
  assert.equal(data.teams.length,15);
 });
 test("270 roster instances cover the full 148-player catalog with no intra-team repeats",()=>{
