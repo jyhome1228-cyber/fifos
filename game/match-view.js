@@ -339,6 +339,16 @@
   }
   const [bx,by]=xy(model.ball),lift=model.ball.height||0;
   if(model.trail){const [sx,sy]=xy(model.trail);ctx.save();ctx.strokeStyle=model.trail.cross?"#fff6bcbb":model.trail.shot?"#ffffffb0":"#ffffff60";ctx.lineWidth=model.trail.shot?3:1.8;ctx.beginPath();const k=model.trail.cross?.25:.63;ctx.moveTo(lerp(sx,bx,k),lerp(sy,by,k));if(model.trail.cross)ctx.quadraticCurveTo(lerp(sx,bx,.67),lerp(sy,by,.67)-lift*1.35,bx,by-lift);else ctx.lineTo(bx,by-lift);ctx.stroke();ctx.restore();}
+  if(model.official){
+   const [x,y]=xy(model.official);
+   ctx.save();ctx.fillStyle="#daff14";ctx.strokeStyle="#121a25";ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.stroke();
+   if(model.restart?.kind==="penalty"){
+    const angle=Math.atan2(by-y,bx-x);
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+17*Math.cos(angle),y+17*Math.sin(angle));ctx.stroke();
+   }
+   ctx.restore();
+  }
   if(model.restart?.kind==="corner"){const [x,y]=xy(model.restart);ctx.save();ctx.strokeStyle="#ffe8a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffffff30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
   for(const p of model.players){const [x,y]=xy(p),c=model.colors[p.side];ctx.fillStyle="#071d1770";ctx.beginPath();ctx.ellipse(x+2,y+5,12,8,0,0,Math.PI*2);ctx.fill();if(p.active){if(model.goal){ctx.strokeStyle="#ffffff70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#cefb58";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
@@ -452,7 +462,9 @@
   if(restart?.kind==="kickoff"&&release?.restart!=="kickoff")release=null;
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
   const e=s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
-  return {minute,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  const official=a.official&&b.official?Object.fromEntries(["x","y","vx","vy"].map(k=>[k,lerp(a.official[k],b.official[k],t)])):null;
+  const challenge=(t<.5?a:b).challenge;
+  return {minute,official,challenge,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
 
  }
  function mount(canvas,onSelect){
