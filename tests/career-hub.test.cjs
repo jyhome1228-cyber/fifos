@@ -112,7 +112,27 @@ for(const ref of assigned)assert.ok(node.innerHTML.includes('data-referee-id="'+
 for(const [tab,label] of [["schedule","다음 경기 준비"],["standings","순위표"],["records","아직 집계된 선수 기록"],["cups","크라운 컵"],["europe","출전권 확정 대기"]]){click({tab});assert.match(node.innerHTML,new RegExp(label));assert.match(node.innerHTML,/data-motion-text="title"/);assert.equal(node.dataset.screenEnter,"true");}
 click({tab:"club"});assert.match(node.innerHTML,/구단 역사/);assert.match(node.innerHTML,/홈 경기장/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);click({player:id});assert.equal(dialog.open,true);
 click({tab:"packs"});assert.match(node.innerHTML,/data-pack-open/);assert.doesNotMatch(node.innerHTML,/class="pack-collection-grid"/);
-click({packOpen:"standard"});click({packSkip:"1"});click({packClose:"1"});const got=ctx.__hub.career().specialPacks.owned[0];assert.ok(got);
+click({packOpen:"standard"});click({packSkip:"1"});
+{
+ const saved=mem.value,afterDraw=JSON.stringify(ctx.__hub.career());
+ assert.match(node.innerHTML,/data-pack-replay="1"/);
+ assert.match(node.innerHTML,/data-instant="true"/);
+ click({packReplay:"1"});
+ assert.match(node.innerHTML,/pack-cinematic/);
+ assert.match(node.innerHTML,/다시 보기/);
+ const firstReplay=vm.runInContext("packUI.reveal",ctx);
+ click({packReplay:"1"});
+ assert.equal(vm.runInContext("packUI.reveal",ctx),firstReplay);
+ click({packSkip:"1"});
+ assert.match(node.innerHTML,/data-pack-replay="1"/);
+ ctx.matchMedia=()=>({matches:true});
+ click({packReplay:"1"});
+ assert.doesNotMatch(node.innerHTML,/pack-cinematic/);
+ delete ctx.matchMedia;
+ assert.equal(mem.value,saved);
+ assert.equal(JSON.stringify(ctx.__hub.career()),afterDraw);
+}
+click({packClose:"1"});const got=ctx.__hub.career().specialPacks.owned[0];assert.ok(got);
 click({tab:"cards"});assert.match(node.innerHTML,/class="pack-collection-grid"/);assert.doesNotMatch(node.innerHTML,/data-pack-open=/);
 assert.doesNotMatch(node.innerHTML,/data-upgrade/);
 click({tab:"market"});assert.match(node.innerHTML,/scout-query/);assert.match(node.innerHTML,/이적시장/);

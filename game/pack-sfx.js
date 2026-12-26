@@ -12,7 +12,7 @@
   if(!enabled)stop();
   return enabled;
  }
- function play(id,instant=false){
+ function play(id,instant=false,turnMs){
   if(!enabled||!root.AudioContext)return;
   try{
    stop();
@@ -38,17 +38,28 @@
     pitch.setValueAtTime(freq,t);pitch.exponentialRampToValueAtTime(end,t+length);
     src.start(t);src.stop(t+length);
    }
-   const [impact,power]=({special:[1.29,1],elite:[1.65,2],legend:[1.82,3],box:[.83,0]})[id]||[.83,0];
-   const hit=instant?0:impact;
+   const power=({special:1,elite:2,legend:3})[id]||0;
+   const turn=turnMs??root.FIFOSPlayerPacks?.GRADES.find(g=>g.id===id)?.hit??830;
+   const hit=instant?0:turn/1000;
    if(!instant){
     layer(.46,.35,7700,1100,.68,true);
     layer(.65,.16,3300,8600,.46,true);
-    if(power)layer(hit-.25,.36,550,4600,.52,true);
+    // Mechanical latches as each part of the reverse card lights up.
+    const locks=power===3?[.89,1.13,1.41]:power===2?[.89,1.19]:power?[.89]:[];
+    for(const time of locks){
+     layer(time,.085,4200,900,.34,true);
+     layer(time,.064,165,83,.19);
+    }
+    if(power)layer(hit-.23,.36,550,4600,.52,true);
+    if(power===3)layer(hit-.5,.53,92,35,.23);
    }
    layer(hit,.22+power*.09,175,46,.45);
    layer(hit,.17,5200,620,.45,true);
    for(let i=0;i<power;i++)layer(hit+.04+i*.046,.34+i*.13,2540+i*637,2370+i*627,.072);
-   if(power===3)layer(hit+.16,.89,1280,260,.32,true);
+   if(!instant&&power===3){
+    layer(hit+.16,.89,1280,260,.32,true);
+    layer(hit+.21,1.1,5400,1600,.23,true);
+   }
   }catch{/* A blocked audio device must not affect purchases or animation. */}
  }
  root.ForzaPackSound={play,stop,toggle,get enabled(){return enabled;}};

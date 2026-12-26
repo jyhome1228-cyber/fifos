@@ -5,103 +5,129 @@
  margin:auto;padding:0;overflow:hidden;background:#061223;box-shadow:none
 }
 #pack-reveal.fe-walkout::backdrop {background:#061223;backdrop-filter:none}
+/* A single neutral stadium until the seal breaks. The right-hand stand of
+   the existing kickoff photograph is mirrored so the ball stays out of frame. */
 #game-app #pack-reveal.fe-walkout .opening {
- --entry:.83s;--settle:.61s;--glint:1.24s;--light:#a1d3ff;
- width:100%;height:100%;background:#071326;color:#fff
+ --light:var(--draw-metal);--glint:calc(var(--entry) + .31s);
+ width:100%;height:100%;min-height:0;background:#071326;color:#fff
 }
-#game-app #pack-reveal.fe-walkout .opening.legend-prize {
- --entry:1.82s;--settle:.88s;--glint:2.4s;--light:#f8d48a
-}
-#game-app #pack-reveal.fe-walkout.box-reveal .opening {--light:#f8d48a}
+#pack-reveal .opening{--haze:#6d93b9;--settle:.56s}
+#pack-reveal .opening[data-grade=special]{--haze:#008ae9;--settle:.61s}
+#pack-reveal .opening[data-grade=elite]{--haze:#da341c;--settle:.67s}
+#pack-reveal .opening[data-grade=legend]{--haze:#d49228;--settle:.72s}
 .walk-status {
- position:absolute;inset:0 0 auto;z-index:6;padding:clamp(10px,3dvh,32px) clamp(16px,3vw,56px);
+ position:absolute;inset:0 0 auto;z-index:6;
+ padding:max(env(safe-area-inset-top),clamp(10px,3dvh,30px)) max(env(safe-area-inset-right),clamp(14px,3vw,56px)) 0 max(env(safe-area-inset-left),clamp(14px,3vw,56px));
  display:flex;gap:12px;justify-content:space-between;align-items:center
 }
 #game-app #pack-reveal.fe-walkout .opening #pack-dialog-title {
- min-width:0;padding:0 0 0 12px;margin:0;line-height:1.2;
- border:0;border-left:3px solid var(--draw-metal);background:none;
- color:#f0f6ff;text-align:left;font-size:clamp(13px,1.2vw,19px);font-weight:700;
- letter-spacing:-.03em;animation:none
+ min-width:0;padding:0 0 0 12px;margin:0;line-height:1.35;
+ border:0;border-left:2px solid #a3c6ea;background:none;
+ color:#f0f6ff;text-align:left;font-size:clamp(13px,1.1vw,16px);font-weight:680;
+ letter-spacing:-.025em;word-break:keep-all;animation:none
 }
 #game-app #pack-reveal.fe-walkout .opening .walk-status .pack-btn.skip {
- position:static;width:auto;min-height:40px;transform:none;
- padding:8px 15px;border:1px solid #c2dffa63;background:#09192db0;
- color:#f2f7ff;white-space:nowrap;font-size:13px;font-weight:700
+ position:static;width:auto;min-height:42px;transform:none;display:inline-flex;align-items:center;gap:9px;
+ padding:8px 14px;border:1px solid #c2dffa63;background:#09192db0;
+ color:#f2f7ff;white-space:nowrap;font-size:13px;font-weight:650
+}
+.walk-status .skip::after {
+ content:"";width:12px;height:11px;background:currentColor;
+ clip-path:polygon(0 0,79% 50%,0 100%,0 0,86% 0,86% 100%,100% 100%,100% 0)
 }
 #game-app #pack-reveal.fe-walkout .opening .walk-status .pack-btn.skip:hover {background:#274665}
 #game-app #pack-reveal.fe-walkout .walk-status .pack-btn.skip:focus-visible {outline:2px solid white;outline-offset:3px}
 #pack-reveal.fe-walkout .pack-opening-progress {
  position:absolute;bottom:0;left:0;width:100%;height:3px;background:#9cc3ef26;z-index:5
 }
-#pack-reveal.fe-walkout .pack-opening-progress i {background:var(--light)}
+#pack-reveal.fe-walkout .pack-opening-progress i {background:#d4e9ff}
 .walk-stage {
- --card:min(39cqh,52cqw);--foil:min(42cqh,55cqw);
+ --card:min(36cqh,51cqw,420px);--foil:calc(var(--card)*1.075);
  position:absolute;inset:0;isolation:isolate;display:grid;place-items:center;
  overflow:hidden;container-type:size;pointer-events:none;
- background:radial-gradient(ellipse 73% 65% at 50% 62%,#40648a,#132942 60%,#051125)
+ background:radial-gradient(ellipse 70% 86% at 50% 46%,#35526f 2%,#112942 46%,#030b18)
 }
 .walk-stage>* {position:absolute}
 .walk-stands {
- inset:33% -15% 23%;border-radius:0 0 50% 50%;
- background:
-  linear-gradient(transparent,#071428 24%,transparent 52%,#091c34 54%,transparent 57%,#031021 93%),
-  radial-gradient(ellipse at 20% 20%,#cedfee 0 4%,transparent 12%) 0 0/39px 29px,
-  radial-gradient(ellipse at 50% 80%,#d4eafdd9 0 5%,transparent 10%) 0 0/28px 33px,
-  radial-gradient(#8cb7df86 1px,transparent 2px) 0 0/11px 9px,
-  repeating-linear-gradient(-9deg,#173253 0 3px,#142741 4px 8px);
- mask-image:linear-gradient(transparent,#000 32%,#000 90%,transparent);
- animation:walk-pan var(--sequence-ms) ease-out both
+ inset:0;display:flex;opacity:.82;
+ mask-image:linear-gradient(#0001,#000 23%,#000 57%,transparent 76%);
+ animation:walk-pan var(--sequence-ms) cubic-bezier(.16,.63,.39,.97) both
 }
-.walk-stands::before,.walk-stands::after {
- content:"";position:absolute;inset:0 0 5%;border-radius:inherit;
- border-bottom:3px solid var(--light);opacity:.52;
- box-shadow:0 4px 0 #091429,0 5px 0 #d0eaff91,0 9px 18px -5px var(--light)
+.walk-stands::before,.walk-stands::after{
+ content:"";width:50%;background:
+  linear-gradient(0deg,#051121 26%,#11274231 45%,#0d203542 77%,#000619a1),
+  #142c45 url("../public/assets/match-scenes/kickoff-ball.webp") right 36%/max(225%,138cqh) auto no-repeat;
+ background-blend-mode:normal,luminosity
 }
-.walk-stands::after {bottom:39%;opacity:.3}
+.walk-stands::before{transform:scaleX(-1)}
 .walk-pitch {
- inset:70% 0 0;
- background:linear-gradient(0deg,#040f20 6%,#061124a6 64%,transparent),
- radial-gradient(ellipse 58% 47% at 50% 26%,color-mix(in srgb,var(--light) 64%,#2d4861),transparent),
- repeating-conic-gradient(from 80deg at 50% -17%,#7793b81a 0 12deg,transparent 12deg 24deg),#0b1b36;
- mask-image:linear-gradient(transparent,#000 14%)
+ inset:66% 0 0;
+ background:linear-gradient(transparent 4%,#041123a8 39%,#030a16 93%),
+ radial-gradient(ellipse 49% 90% at 50% 31%,#d4ebf940,#08233d4a 50%,transparent),
+ repeating-conic-gradient(from 83deg at 50% -17%,#badeff0a 0 12deg,transparent 12deg 24deg);
+ mask-image:linear-gradient(transparent,#000 12%)
 }
-.walk-pitch::before,.walk-pitch::after {
- content:"";position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);
- width:min(115vw,132dvh);height:37%;border-radius:50%;border:1px solid var(--light);
- box-shadow:0 0 22px #b2e0ff5c;opacity:.35
-}
-.walk-pitch::after {width:calc(var(--card)*1.7);height:15%;background:radial-gradient(ellipse closest-side,#071428,transparent);border:0;box-shadow:none;opacity:.86}
 .walk-lights {
- top:21%;left:13%;width:18%;height:3%;transform:rotate(13deg);color:#b3dbff;
+ top:14%;left:10%;width:17%;height:3%;color:#b3dbff;
  animation:walk-power .72s ease-out both
 }
-.walk-lights.away {left:auto;right:13%;transform:scaleX(-1) rotate(13deg)}
-.walk-lights::before,.walk-lights::after,.walk-lights i {
- content:"";position:absolute;inset:0;
-}
+.walk-lights.away {left:auto;right:13%;transform:scaleX(-1)}
+.walk-lights::before,.walk-lights::after,.walk-lights i {content:"";position:absolute;inset:0}
 .walk-lights::before {
- background:radial-gradient(ellipse,#fff 0 30%,#e8f7ffbe 38%,transparent 60%) 0 0/5% 33.333%;
- box-shadow:0 0 8px currentColor,0 0 55px 9px currentColor;
- mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent)
+ inset:-180% -42%;background:radial-gradient(ellipse,#ffffff5c,transparent 66%)
 }
-.walk-lights::after {inset:-430% -38%;background:radial-gradient(ellipse,#fff8,transparent 68%)}
+.walk-lights::after {
+ background:radial-gradient(ellipse,#fff 6%,#ebf6ffce 30%,transparent 60%) center/6.25% 50%;
+ transform:rotate(10deg);mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)
+}
 .walk-lights i {
- inset:25% -190% auto -130%;height:60cqh;
- background:conic-gradient(from 120deg at 37% -22%,transparent,#b6ddff29 24deg,#cdeeff4d 44deg,#cce7ff26 59deg,transparent 80deg);
- mask-image:linear-gradient(transparent,#000 3%,transparent 96%);
- transform-origin:37% 0;
+ inset:25% -190% auto -130%;height:69cqh;
+ background:conic-gradient(from 120deg at 40% -22%,transparent,#b6ddff19 24deg,#cdeeff58 44deg,#cce7ff16 59deg,transparent 80deg);
+ mask-image:linear-gradient(transparent,#000 6%,transparent 94%);transform-origin:40% 0;
  animation:walk-sweep var(--sequence-ms) cubic-bezier(.25,.66,.18,1) both
 }
 .walk-radiance {
- width:min(150cqh,150cqw);height:110cqh;
- background:radial-gradient(ellipse closest-side,var(--light),transparent 94%);
- animation:walk-rise .88s .54s both
+ width:min(150cqh,168cqw);height:min(110cqh,168cqw);
+ background:radial-gradient(ellipse closest-side,var(--light),var(--haze) 38%,transparent 92%);
+ animation:walk-rise 1.35s .48s ease both
 }
 .walk-radiance::after {
  content:"";position:absolute;inset:0;
- background:repeating-conic-gradient(#fff4 0deg,transparent 4deg 13deg,#fff2 17deg,transparent 21deg 31deg);
- mask-image:radial-gradient(closest-side,#0007 35%,transparent);
+ background:repeating-conic-gradient(#fff5 0deg,transparent 4deg 13deg,#fff2 17deg,transparent 21deg 31deg);
+ mask-image:radial-gradient(closest-side,#000a 32%,transparent);
  animation:walk-halo var(--sequence-ms) ease-out both
+}
+.walk-radiance::before{
+ content:"";position:absolute;inset:2%;background:radial-gradient(ellipse closest-side,#fff 16%,var(--light) 40%,transparent 77%);
+ animation:walk-bloom .68s var(--entry) both
+}
+@keyframes walk-bloom {
+ from{opacity:0;transform:scale(.64)}28%{opacity:1}to{opacity:0;transform:scale(1.12)}
+}
+/* The dais is sized from the card, not the viewport, to keep its perspective
+   and the caption consistent on tall phones, monitors and short landscape. */
+.walk-podium {
+ top:calc(50% + var(--card)*.72);width:calc(var(--card)*2.36);height:calc(var(--card)*.36);
+ border-radius:50%;background:radial-gradient(ellipse closest-side,#193654 52%,#051023 83%,#354c60 95%,#071324);
+ border:1px solid #cde2ff99;
+ box-shadow:0 3px 0 #1b3652,0 6px 0 #061423,0 7px 0 #7294b4,0 14px 4px #010916ae;
+ animation:walk-podium-in .6s both
+}
+.walk-podium::before,.walk-podium::after,.walk-podium i {
+ content:"";position:absolute;inset:0;border-radius:inherit
+}
+.walk-podium::before {
+ inset:-1px;color:var(--light);border:2px solid;
+ background:radial-gradient(ellipse closest-side,var(--haze),transparent 75%);
+ box-shadow:inset 0 0 10px var(--haze),0 4px 14px var(--haze);
+ animation:walk-power .58s .63s both
+}
+.walk-podium::after {
+ inset:10% 6%;box-shadow:inset 0 0 0 1px #fff5;
+ background:radial-gradient(ellipse closest-side,#010b1beb,transparent 73%)
+}
+.walk-podium i{
+ inset:-38% -33%;border:1px solid #bbd5f84a;box-shadow:0 2px 6px #b3d8ff19
 }
 /* The physical crimp tears just below its sealed edge. */
 .walk-wrapper {
@@ -118,7 +144,7 @@
 }
 .walk-wrapper>i {
  position:absolute;top:9%;left:-16%;width:132%;height:2px;background:#fffcf2;
- transform-origin:left;box-shadow:0 0 12px 5px var(--draw-metal),0 0 24px 4px #fff;
+ transform-origin:left;box-shadow:0 0 12px 5px var(--light),0 0 24px 4px #fff;
  animation:walk-slit .42s .47s both
 }
 .walk-wrapper::after,.walk-face::after {
@@ -138,38 +164,123 @@
 #pack-reveal.fe-walkout.box-reveal .walk-face {width:min(53cqh,75cqw,420px)}
 #pack-reveal.fe-walkout.box-reveal .walk-face::after {content:none}
 .walk-face::after {animation-delay:var(--glint)}
-/* The gold rating and position lead the actual reveal for legends. */
-.walk-hint {
- display:grid;justify-items:center;gap:1cqh;
- color:#fff0c4;text-shadow:0 3px 22px #40271088;
- animation:walk-clue 1.15s .84s both
+/* Before the face turns, show just the position on blue, the rating on
+   red, and a third clue on gold. No name or portrait is on this side. */
+.walk-reverse {
+ width:var(--card);aspect-ratio:300/455;display:grid;place-items:center;
+ background:linear-gradient(132deg,#fff3,transparent 22% 35%,#fff1 35% 56%,transparent 56%),
+  radial-gradient(ellipse at 70% 28%,color-mix(in srgb,var(--haze) 43%,#0b1829),#071426 76%);
+ color:var(--light);border:2px solid;box-shadow:0 9px 18px #01061580,0 0 16px var(--haze);
+ animation:walk-reverse-in .29s .78s both,walk-reverse-out .22s calc(var(--entry) - .216s) forwards
 }
-.walk-hint strong,.walk-hint span,#pack-reveal.fe-walkout .pack-legend-stamp {
- color:#ffe6a8;font-family:inherit;font-style:italic;font-weight:950;line-height:1.05;
- background:linear-gradient(157deg,#fff8db 18%,#f8d48a 47%,#ffefbd 58%,#eaa941);
- background-clip:text;-webkit-text-fill-color:transparent;
- filter:drop-shadow(0 4px 11px #57370975);text-shadow:none
+.walk-reverse::before,.walk-reverse::after{
+ content:"";position:absolute;inset:3%;border:1px solid;opacity:.62
 }
-.walk-hint strong {font-size:min(28cqh,40cqw);letter-spacing:-.012em;padding:0 .17em 0 .10em}
-.walk-hint span {font-size:min(8cqh,14cqw);letter-spacing:.02em;padding:0 .12em;animation:walk-mark .28s 1.04s both}
-.walk-hint small {font-size:min(3cqh,6cqw);font-weight:750;animation:walk-mark .28s 1.18s both}
+.walk-reverse::after {
+ inset:12%;border:0;background:
+  repeating-linear-gradient(125deg,currentColor 0 1px,transparent 1px 4px) center/100% 100%;
+ opacity:.18;clip-path:polygon(0 0,70% 0,30% 18%,0 22%,0 100%,30% 100%,70% 82%,100% 78%,100% 100%,0 100%)
+}
+.walk-reverse-seal {
+ display:grid;place-items:center;position:absolute;inset:12% 9%;grid-template-rows:1fr 5fr 1fr
+}
+.walk-reverse-seal i:first-child {
+ width:76%;aspect-ratio:7.89;background:currentColor;
+ mask:url("./forza-eleven-wordmark.svg") center/contain no-repeat
+}
+.walk-reverse-seal i:last-child {
+ width:43%;height:calc(var(--card)*.038);
+ background:linear-gradient(90deg,transparent,currentColor 40% 60%,transparent) center/100% 1px no-repeat
+}
+.walk-reverse-seal i:last-child::before {
+ content:"";display:block;margin:auto;height:100%;aspect-ratio:1;transform:rotate(45deg);background:currentColor
+}
+.walk-reverse-seal div {
+ display:grid;justify-items:center;gap:calc(var(--card)*.044);font:850 calc(var(--card)*.18)/1 var(--frame-font)
+}
+.walk-reverse-seal span,.walk-reverse-seal b {animation:walk-mark .2s .89s both}
+.walk-reverse-seal .walk-overall {
+ color:white;font-weight:930;font-size:2.28em;font-variant-numeric:tabular-nums;letter-spacing:-.05em;
+ animation-delay:1.19s
+}
+.walk-country {font-size:.43em;font-weight:700;color:#fff2d9}
+.legend-prize .walk-position{animation-delay:1.13s}
+.legend-prize .walk-overall{animation-delay:1.41s}
+@keyframes walk-reverse-in {
+ 0%{opacity:0;transform:perspective(1200px) translateY(13%) rotateY(29deg) scale(.76)}
+ 100%{opacity:1;transform:perspective(1200px) translateY(0) rotateY(0deg) scale(1)}
+}
+@keyframes walk-reverse-out {
+ 0%{transform:perspective(1200px) rotateY(0)}
+ 98%{opacity:1}
+ 100%{opacity:0;transform:perspective(1200px) rotateY(90deg)}
+}
+#pack-reveal .walk-badge {
+ top:auto;bottom:calc(50% + var(--card)*.82);z-index:3;
+ display:grid;justify-items:center;gap:calc(var(--card)*.026);color:var(--light);
+ font:italic 950 calc(var(--card)*.142)/1 var(--frame-font);
+ letter-spacing:.13em;text-indent:.13em;text-shadow:none;
+ filter:drop-shadow(0 3px 8px #02101d91);
+ animation:walk-mark .38s calc(var(--entry) + .06s) cubic-bezier(.17,.73,.29,1) both
+}
+.walk-badge b {
+ color:var(--light);font-weight:950;padding-right:.07em;
+ background:linear-gradient(168deg,white 10%,var(--light) 49%,white 54%,var(--light) 80%);
+ background-clip:text;-webkit-text-fill-color:transparent
+}
+.walk-badge svg {width:calc(var(--card)*.22);height:auto}
+.walk-badge b::before,.walk-badge b::after {
+ content:"";position:absolute;bottom:.45em;width:calc(var(--card)*.26);height:2px;right:108%;
+ background:linear-gradient(90deg,transparent,var(--light))
+}
+.walk-badge b::after {left:108%;right:auto;transform:scaleX(-1)}
+.walk-caption {
+ z-index:3;top:calc(50% + var(--card)*.86);font-size:clamp(12px,calc(var(--card)*.063),20px);font-weight:670;
+ text-shadow:0 2px 5px #010b18;color:#f3faff;
+ animation:walk-mark .34s calc(var(--entry) + .24s) both
+}
+.legend-prize .walk-caption {color:#fff3cd}
+.walk-caption span {display:flex;align-items:center;gap:.9em}
+.walk-caption span::before,.walk-caption span::after{
+ content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--light)
+}
 .walk-laurels {
- width:calc(var(--card)*2.1);color:#ffe19b;opacity:.85;filter:drop-shadow(0 1px 8px #ad691c70);
- animation:walk-crown .9s 1.87s cubic-bezier(.14,.73,.24,1) both
+ width:calc(var(--card)*2.06);margin-top:calc(var(--card)*-.24);color:#ffde8a;filter:drop-shadow(0 2px 5px #462a0f);
+ animation:walk-crown .73s calc(var(--entry) - .08s) cubic-bezier(.14,.73,.24,1) both
 }
-#pack-reveal.fe-walkout .pack-legend-stamp {
- top:calc(50% - var(--card)*.99);bottom:auto;font-size:calc(var(--card)*.178);
- letter-spacing:.14em;text-indent:.14em;z-index:3;
- animation:walk-mark .64s 2.06s cubic-bezier(.15,.7,.24,1) both
+.walk-fins {
+ display:flex;justify-content:space-between;width:calc(var(--card)*1.78);height:calc(var(--card)*1.33);
+ animation:walk-crown .5s var(--entry) cubic-bezier(.16,.7,.26,1) both
 }
+.walk-fins i {
+ width:28%;background:linear-gradient(131deg,#d8fbff 5%,#0b75bd 32%,#71ecff 54%,#105ea1 73%,#f2ffff);
+ clip-path:polygon(100% 3%,100% 98%,30% 75%,0 28%,74% 8%,13% 31%,20% 42%,80% 16%,36% 51%,89% 28%)
+}
+.opening[data-grade=elite] .walk-fins i {
+ background:linear-gradient(152deg,#fff2cd,#ff845f 33%,#ab2628 58%,#ffbc74);
+ clip-path:polygon(0 0,100% 21%,100% 100%,35% 74%,21% 56%,79% 82%,14% 46%,7% 26%,74% 61%,4% 15%)
+}
+.walk-fins i+i {transform:scaleX(-1)}
 .walk-sparks {inset:0;z-index:1;display:grid;place-items:center}
 .walk-sparks i {
  position:absolute;background:var(--light);width:2px;height:5px;
  animation:walk-flake 1.37s calc(var(--entry) + var(--lag) - .18s) cubic-bezier(.2,.54,.22,1) both
 }
 .legend-prize .walk-sparks i {animation-duration:2.48s}
-.walk-sparks i:nth-child(3n) {width:5px;height:9px;background:linear-gradient(144deg,#fffee9,var(--light) 55%,#f1a84e)}
+.walk-sparks i:nth-child(3n) {width:5px;height:9px;background:linear-gradient(144deg,#fffee9,var(--light) 55%,var(--haze))}
 .walk-sparks i:nth-child(3n+1) {background:#ffffea;box-shadow:0 0 8px 2px var(--light)}
+.walk-sparks i.walk-jet {
+ top:calc(50% + var(--card)*.865);left:calc(50% + var(--side)*var(--card)*1.04);
+ width:2px;height:calc(var(--card)*.22);transform-origin:50% 100%;box-shadow:none;
+ background:linear-gradient(#fffbd5,#ffe285 18%,#ffbb5899 49%,transparent);
+ animation:walk-jet .96s calc(var(--entry) + var(--lag)) cubic-bezier(.17,.49,.32,.99) both
+}
+@keyframes walk-jet{
+ from{opacity:0;transform:rotate(calc(var(--side)*var(--angle))) translateY(0) scaleY(.05)}
+ 16%{opacity:1}
+ 64%{opacity:.95}
+ to{opacity:0;transform:rotate(calc(var(--side)*var(--angle))) translateY(calc(var(--card)*var(--lift)*-.01)) scaleY(.14)}
+}
 @keyframes walk-arrive {
  from {opacity:0;transform:perspective(950px) translateY(18%) scale(.65) rotateY(-54deg) rotateZ(-6deg)}
  70% {opacity:1;transform:perspective(950px) translateY(-1%) scale(1.02) rotateY(5deg)}
@@ -177,19 +288,18 @@
 }
 @keyframes walk-power {from{opacity:0}60%{opacity:1}to{opacity:.8}}
 @keyframes walk-sweep {from{transform:rotate(-44deg)}to{transform:rotate(-17deg)}}
-@keyframes walk-pan {from{transform:scale(1.22)}to{transform:scale(1.04)}}
+@keyframes walk-pan {from{transform:scale(1.10)}to{transform:scale(1)}}
 @keyframes walk-gloss {from{opacity:0;background-position:100% 50%}15%,75%{opacity:1}to{opacity:0;background-position:0% 50%}}
 @keyframes walk-slit {from{opacity:0;transform:scaleX(0)}50%{opacity:1;transform:scaleX(1)}to{opacity:0;transform:scaleX(1.1)}}
 @keyframes walk-break {to{opacity:0;transform:translate(29%,-53%) rotate(21deg)}}
 @keyframes walk-drop {to{opacity:0;transform:translate(-7%,85%) rotate(-11deg) scale(1.19)}}
-@keyframes walk-rise {from{opacity:0;transform:scale(.65)}40%{opacity:.94}to{opacity:.6;transform:scale(1)}}
-@keyframes walk-halo {from{transform:rotate(-32deg)}to{transform:rotate(11deg)}}
-@keyframes walk-clue {
- 0%{opacity:0;transform:scale(.63)}24%{opacity:1;transform:scale(.94)}77%{opacity:1;transform:scale(1)}
- 100%{opacity:0;transform:scale(1.25)}
+@keyframes walk-rise {
+ 0%,14%{opacity:0;transform:scale(.75)}34%{opacity:.72}to{opacity:.54;transform:scale(1)}
 }
+@keyframes walk-podium-in {from{transform:translateY(8%) scale(.84);opacity:0}}
+@keyframes walk-halo {from{transform:rotate(-32deg)}to{transform:rotate(11deg)}}
 @keyframes walk-flip {
- 0%{opacity:0;transform:translateY(-14%) rotateY(-88deg) rotateZ(7deg) scale(.68)}
+ 0%{opacity:0;transform:rotateY(-90deg)}
  35%{opacity:1}74%{transform:translateY(-1%) rotateY(5deg) scale(1.025)}
  100%{transform:none}
 }
@@ -201,17 +311,29 @@
  70%{opacity:.94;transform:translate(var(--flight-x),var(--flight-y)) rotate(var(--turn))}
  100%{opacity:0;transform:translate(var(--flight-x),calc(var(--flight-y) + 14cqh)) rotate(calc(var(--turn)*1.4)) rotateY(88deg)}
 }
-@media(max-aspect-ratio: 4/5) {
- .walk-lights {width:32%;left:-6%}
- .walk-lights.away {right:-6%}
- .walk-laurels {width:calc(var(--card)*1.92)}
+@media(max-aspect-ratio:4/5) {
+ .walk-lights {width:37%;left:-5%;top:21%}
+ .walk-lights.away {right:-5%}
+ .walk-stands::before,.walk-stands::after {background-size:auto,226% 100%}
+ .walk-stands {inset:16% 0 11%;mask-image:linear-gradient(transparent,#000 25% 52%,transparent 78%)}
+ .walk-laurels {width:calc(var(--card)*1.91)}
+ .walk-sparks i.walk-jet {left:calc(50% + var(--side)*var(--card)*.85)}
+ .walk-podium {width:calc(var(--card)*1.87)}
 }
-@media(max-height:450px) {
- .walk-status {padding:6px 10px}
- #game-app #pack-reveal.fe-walkout .opening #pack-dialog-title {max-width:30vw;font-size:11px}
+@media(max-height:480px) {
+ .walk-status {padding:6px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+ #game-app #pack-reveal.fe-walkout .opening #pack-dialog-title {max-width:27vw;font-size:11px;padding-left:6px}
+ .walk-caption{font-size:11px}
+}
+@media(max-height:480px) and (max-aspect-ratio:5/4) {
+ .walk-stage{--card:30cqh}
+ #game-app #pack-reveal.fe-walkout .opening .walk-status .pack-btn.skip{padding:5px 8px;font-size:12px;gap:4px}
+}
+@media(pointer:coarse) {
+ #game-app #pack-reveal.fe-walkout .opening .walk-status .pack-btn.skip{min-height:44px}
 }
 html[data-forza-reduce-motion=true] #pack-reveal.fe-walkout * {animation:none!important}
-html[data-forza-reduce-motion=true] #pack-reveal.fe-walkout :is(.walk-wrapper,.walk-sparks,.walk-hint,.walk-laurels,.pack-legend-stamp) {display:none}
+html[data-forza-reduce-motion=true] #pack-reveal.fe-walkout :is(.walk-wrapper,.walk-sparks,.walk-reverse,.walk-laurels,.walk-badge) {display:none}
 @media(prefers-reduced-motion:reduce) {
- #pack-reveal.fe-walkout :is(.walk-wrapper,.walk-sparks,.walk-hint,.walk-laurels,.pack-legend-stamp) {display:none}
+ #pack-reveal.fe-walkout :is(.walk-wrapper,.walk-sparks,.walk-reverse,.walk-laurels,.walk-badge) {display:none}
 }

@@ -9,12 +9,21 @@
 #game-app .fe-catalog .draw-actions .ten-open:hover{background:#cbe6fb}
 #game-app #pack-reveal.ten-dialog{box-sizing:border-box;width:min(930px,96vw);max-width:none;max-height:94dvh;height:auto;padding:0;overflow:auto;background:#0b2036;color:white;border:1px solid #567593;box-shadow:0 20px 65px #07142680;font:550 13px var(--frame-font);letter-spacing:-.02em;overscroll-behavior:contain;margin:auto}
 #game-app #pack-reveal.ten-dialog::backdrop{background:#021124c9;backdrop-filter:blur(5px)}
+body:has(.ten-dialog[open]){overflow:hidden}
 #game-app #pack-reveal.ten-review{width:min(480px,94vw)}
 .ten-dialog>header,.ten-dialog>footer,.ten-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px}
 .ten-dialog>header,.ten-dialog>footer{position:sticky;z-index:8;background:#112d49}
 .ten-dialog>header{top:0;border-bottom:1px solid #ffffff25;padding-block:6px}
-#game-app .ten-dialog>header h2{font:750 16px var(--frame-font);color:white;margin:0}
-#game-app .ten-dialog>header button{font-size:22px;min-width:40px;min-height:40px;border:0;background:none;color:white}
+#game-app .ten-dialog>header h2{font:750 15px/1.3 var(--frame-font);word-break:keep-all;text-wrap:balance;color:white;margin:0 auto 0 0}
+#game-app .ten-dialog>header h2 span{font:inherit;color:inherit;white-space:nowrap}
+#game-app .ten-dialog>header button{display:grid;place-items:center;font-size:22px;width:44px;height:44px;flex:none;padding:0;border:0;background:none;color:white}
+#game-app .ten-dialog>header{gap:2px;padding-block:3px;padding-right:6px}
+#game-app .ten-dialog>header button:is(:hover,:focus-visible){background:#2c5171}
+#game-app .ten-dialog>header [data-pack-replay]{color:#ace3ff}
+html[data-forza-reduce-motion=true] #game-app .ten-dialog>header [data-pack-replay]{display:none}
+@media(prefers-reduced-motion:reduce){
+ #game-app .ten-dialog>header [data-pack-replay]{display:none}
+}
 .ten-dialog>footer{bottom:0;border-top:1px solid #ffffff25}
 #game-app .ten-dialog>footer .pack-btn{min-height:44px;margin:0;padding:6px 14px;background:#193956;color:white;border:1px solid #6383a1;font:700 14px var(--frame-font);min-width:110px}
 #game-app .ten-dialog>footer .primary{background:#b8e6ff;color:#0b2942;border-color:transparent}
@@ -27,30 +36,109 @@
 .ten-cost dl div{display:flex;align-items:center;justify-content:space-between;padding:9px 0;gap:4px;color:#c1d6e7}
 .ten-cost dd{margin:0;color:white;font-weight:750}
 .ten-cost dl div:nth-child(3){border-block:1px solid #ffffff30;padding:12px 0}
-.ten-cost dl div:nth-child(3) dd,.ten-cost dl div:last-child dd,.ten-summary b{color:#ace3ff}
+.ten-cost dl div:nth-child(3) dd,.ten-cost dl div:last-child dd,.ten-summary>b{color:#ace3ff}
 #game-app .ten-dialog>p{color:#c9d7e4;font-size:12px;padding:14px 18px;margin:0;line-height:1.5;word-break:keep-all}
-.ten-summary{flex-wrap:wrap;color:#cfdeeb;font-size:13px}
-.ten-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0 18px 16px}
-#game-app .ten-grid button{position:relative;background:#173653;border:1px solid #3a5673;padding:5px;color:white;min-width:0;border-radius:0;font:600 12px var(--frame-font)}
-#game-app .ten-grid button:first-child{background:linear-gradient(135deg,#8d713e,#382b17);border-color:#ffdb8f}
-#game-app .ten-grid button:is(:focus-visible,:hover){outline:2px solid #91dcff;outline-offset:1px}
-#game-app .ten-grid button>span{display:block;padding-top:5px}
-#game-app .ten-grid b{color:#ffe2a3}
-#game-app .ten-grid .pack-player-card{width:100%;margin:0}
-@keyframes ten-face{from{opacity:.05;transform:perspective(460px) rotateY(70deg) translateY(8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:no-preference){
- html:not([data-forza-reduce-motion=true]) #game-app .ten-grid[data-instant=false] button{animation:ten-face .26s calc(var(--n)*48ms) both}
+#game-app #pack-reveal.ten-results{width:min(96vw,clamp(590px,calc(108dvh - 190px),824px));scrollbar-width:thin;scrollbar-color:#486987 #0b2036;scroll-padding-block:56px 72px}
+.ten-summary{color:#cfdeeb;font-size:13px}
+.ten-grades{display:flex;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.ten-grades span{padding-inline:12px;color:var(--tier);border-left:1px solid #38506a}
+.ten-grades span:first-child{border:0;padding-left:0}
+.ten-grades span:last-child{padding-right:0}
+.ten-grades [data-count="0"]{color:#9db1c7}
+.ten-grades b{margin-left:3px}
+.ten-grid{display:grid;grid-template-columns:2.55fr repeat(3,minmax(0,1fr));gap:8px;padding:0 18px 15px}
+#game-app .ten-grid button{
+ position:relative;display:grid;align-content:center;background:#142e48;color:white;min-width:0;
+ border:1px solid #345169;padding:4px;border-radius:0;font:600 12px/1.2 var(--frame-font)
 }
-@media(max-width:700px){
+#game-app .ten-grid button:is(:focus-visible,:hover){outline:2px solid var(--tier);outline-offset:1px}
+#game-app .ten-grid .pack-player-card{width:100%;margin:0}
+#game-app .ten-grid .fe-card .card-name>span{display:none}
+#game-app .ten-grid .fe-card .card-name{padding:1% 6% 4%;height:24.5%}
+#game-app .ten-grid .fe-card .card-portrait{bottom:24.5%}
+#game-app .ten-grid .fe-card .card-name>strong{font-size:clamp(10px,8.4cqw,17px);text-wrap:balance;line-height:1.1}
+.ten-status{display:flex;align-items:center;justify-content:space-between;gap:3px;color:#d4e4f3;padding:5px 3px 1px;font-size:11px}
+.ten-status b{color:var(--tier);font-weight:750}
+/* The same ten buttons stay in OVR order as the leading card moves above the grid. */
+#game-app .ten-grid button:first-child{
+ grid-row:span 3;justify-items:center;align-content:space-evenly;padding:12px;gap:10px;border-color:var(--tier);
+ background:radial-gradient(ellipse at 50% 39%,color-mix(in srgb,var(--ink) 62%,transparent),transparent 62%),
+ linear-gradient(135deg,#203b54,#0e2137 75%)
+}
+#game-app .ten-grid button:first-child .pack-player-card{width:83%;filter:drop-shadow(0 8px 14px #03142f62)}
+.ten-best{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:14px;color:var(--tier)}
+.ten-grid button:first-child .ten-status{justify-content:center;gap:10px;font-size:13px;padding:0}
+.ten-stats{display:grid;width:90%;gap:8px;padding-block:12px 3px;border-top:1px solid #ffffff24;font-variant-numeric:tabular-nums}
+.ten-stats>span{display:grid;grid-template-columns:4.3em 1fr 2em;align-items:center;text-align:left;color:#d4e4f3}
+.ten-stats b{color:white;text-align:right;font-size:14px}
+.ten-stats i{height:4px;background:linear-gradient(to right,var(--tier) var(--value),#ffffff26 var(--value))}
+.ten-results>footer>div{display:grid;gap:2px}
+.ten-results>footer small{font-size:12px;color:#bed3e6}
+.ten-results>footer b{font-size:14px}
+@keyframes ten-face{from{opacity:0;transform:perspective(460px) rotateY(58deg) translateY(7px)}to{opacity:1;transform:none}}
+@keyframes ten-best-in{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app .ten-grid[data-instant=false] button{animation:ten-face .23s calc(var(--n)*36ms) ease-out backwards}
+ html:not([data-forza-reduce-motion=true]) #game-app .ten-grid[data-instant=false] button:first-child{animation:ten-best-in .3s ease-out backwards}
+}
+@media(max-width:660px){
+ #game-app #pack-reveal.ten-results{width:min(96vw,438px)}
  .ten-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 9px 12px}
+ #game-app .ten-grid button:first-child{
+  grid-row:span 1;grid-column:1/-1;grid-template-columns:34% 1fr;grid-template-rows:auto auto auto;
+  padding:9px;gap:7px 12px;align-content:center;align-items:center;
+  background:radial-gradient(ellipse at 14% 45%,color-mix(in srgb,var(--ink) 60%,transparent),transparent 60%),linear-gradient(135deg,#203b54,#0e2137)
+ }
+ #game-app .ten-grid button:first-child .pack-player-card{width:100%;grid-row:1/-1}
+ .ten-best{align-self:end}
+ .ten-stats{align-self:start;gap:6px;width:100%;padding-top:8px}
+ .ten-stats>span{grid-template-columns:4em 1fr 1.8em;font-size:11px}
+ .ten-stats b{font-size:13px}
  .ten-dialog>header,.ten-dialog>footer,.ten-summary{padding-inline:11px}
- .ten-summary{gap:4px;font-size:12px}
+ #game-app .ten-dialog>header h2{font-size:14px}
+ .ten-dialog>footer{padding-block:8px}
+ .ten-summary{display:grid;grid-template-columns:1fr;gap:8px;font-size:12px;padding-block:9px}
+ .ten-grades{justify-content:space-between}
+ .ten-grades span{padding-inline:0;border:0}
+ .ten-grades b{margin-left:0}
  .ten-cost{padding:12px 12px 0;gap:12px;grid-template-columns:30% 1fr;font-size:12px}
  #game-app .ten-dialog>footer .pack-btn{min-width:0;padding:6px 10px;font-size:13px}
  #game-app .ten-results>footer .pack-btn{width:40%}
  #game-app .ten-grid button{padding:3px}
+ .ten-status{padding-inline:1px}
 }
-@media(max-width:420px){.ten-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Rotate the phone without cutting the leading portrait behind the actions. */
+@media(max-height:540px) and (min-width:540px){
+ #game-app #pack-reveal.ten-results{width:min(97vw,890px);max-height:98dvh}
+ #game-app .ten-dialog>header,#game-app .ten-dialog>footer{padding-block:1px}
+ #game-app .ten-results>footer .pack-btn{width:120px}
+ .ten-summary{display:flex;font-size:12px;padding-block:5px}
+ .ten-grades span{padding-inline:5px}
+ .ten-grid{grid-template-columns:1.06fr repeat(3,minmax(0,1fr));gap:5px;padding:0 8px 7px}
+ #game-app .ten-grid button:first-child{
+  grid-column:auto;grid-row:span 3;grid-template-columns:1fr;grid-template-rows:auto auto auto;
+  padding:4px;gap:3px;align-content:space-evenly
+ }
+ #game-app .ten-grid button:first-child .pack-player-card{grid-row:auto;width:min(100%,clamp(85px,calc(60dvh - 106px),156px))}
+ .ten-grid button:first-child .ten-status,.ten-best{font-size:12px}
+ .ten-stats{display:none}
+ #game-app .ten-grid button:not(:first-child){grid-template-columns:30% minmax(0,1fr);align-items:center;gap:2px 4px;border-left:2px solid var(--tier)}
+ #game-app .ten-grid button:not(:first-child) :is(.pack-player-card,.fe-card){display:contents}
+ #game-app .ten-grid button:not(:first-child) .fe-card:before,
+ #game-app .ten-grid button:not(:first-child) .fe-card:after,
+ #game-app .ten-grid button:not(:first-child) :is(.card-crest,.card-frame){display:none}
+ #game-app .ten-grid button:not(:first-child) .card-portrait{grid-row:1/4;width:100%;position:static}
+ #game-app .ten-grid button:not(:first-child) .card-rating{position:static;flex-direction:row;gap:4px;align-items:center;color:white}
+ #game-app .ten-grid button:not(:first-child) .card-rating strong{font-size:13px}
+ #game-app .ten-grid button:not(:first-child) .card-position{margin:0;font-size:10px}
+ #game-app .ten-grid button:not(:first-child) .card-name{position:static;padding:0;text-align:left;align-items:start;height:auto;background:none;border:0}
+ #game-app .ten-grid button:not(:first-child) .card-name strong{font-size:11px;text-wrap:wrap;word-break:normal}
+ .ten-grid button:not(:first-child) .ten-status{justify-content:start;gap:5px;padding:0;font-size:10px}
+}
+@media(max-height:344px) and (min-width:540px){
+ .ten-grid{gap:4px;padding-inline:5px;padding-bottom:4px}
+ #game-app .ten-grid button:not(:first-child){padding-block:2px}
+}
 @media(max-width:400px){
  #game-app .fe-catalog .draw-actions .pack-btn{font-size:11px}
  #game-app .pack-opening-mode [data-pack-sound]{padding:0 6px}

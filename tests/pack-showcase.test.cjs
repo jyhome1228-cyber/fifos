@@ -123,3 +123,45 @@ require("node:test")("ten draws use inventory first, preserve single odds, and c
  let n=0;assert.throws(()=>P.openTen(saved,players,"premium",()=>++n===13?NaN:.3),/난수/);
  assert.equal(JSON.stringify(saved),snapshot);
 });
+
+require("node:test")("each reverse reveals only the clues for its grade before the turn",()=>{
+ const all=P.catalog(legends,[1,2,3,4].map(n=>require("../data/england-division-"+n+".json")));
+ for(const [index,g] of P.GRADES.entries()){
+  const p=all.find(p=>P.grade(p)===g);
+  const reveal={packId:"all-ep",phase:"opening",playerId:p.id};
+  const movie=P.view(career,all,base,{surface:"shop",reveal}).split('<dialog class="pack-dialog').at(-1);
+  assert.ok(movie.includes("--entry:"+g.hit+"ms"));
+  assert.ok(g.hit+1000<g.ms);
+  assert.equal(movie.includes('class="walk-reverse"'),index>0);
+  assert.equal(movie.includes('class="walk-position"'),index>0);
+  assert.equal(movie.includes('class="walk-overall"'),index>1);
+  assert.equal(movie.includes('class="walk-country"'),index===3);
+  assert.equal(movie.includes('class="walk-jet"'),index===3);
+  assert.doesNotMatch(movie,/data-pack-replay|data-pack-repeat|data-pack-sheet/);
+ }
+});
+
+require("node:test")("a ten-card replay presents the top card and loads each extra portrait sheet once",()=>{
+ const original={...career,welcomeBundle:1};
+ let seed=157;
+ const group=P.openTen(original,players,"premium",()=>((seed=seed*16807%2147483647)/2147483647));
+ const {items,quote,next,player}=group,snapshot=JSON.stringify(next);
+ const reveal={packId:quote.id,items,quote,playerId:player.id};
+ const replay=render(next,{...reveal,phase:"opening",replay:true});
+ assert.match(replay,/10장 중 최고 OVR · 다시 보기/);
+ assert.ok(replay.includes(player.nameKo));
+ const urls=[...replay.matchAll(/data-pack-sheet[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+ const face=id=>P.face(players.find(p=>p.id===id),base).match(/src="([^"]+)"/)?.[1];
+ const sheets=new Set(items.map(i=>face(i.playerId)).filter(Boolean));
+ sheets.delete(face(player.id));
+ assert.ok(sheets.size>0);
+ assert.deepEqual(urls,[...sheets]);
+ const receipt=render(next,{...reveal,phase:"revealed",instant:true});
+ assert.equal((receipt.match(/data-ten-index=/g)||[]).length,10);
+ assert.equal((receipt.match(/data-pack-replay=/g)||[]).length,1);
+ assert.equal((receipt.match(/data-count="/g)||[]).length,4);
+ assert.match(receipt,/data-instant="true"/);
+ assert.doesNotMatch(render(next,{...reveal,phase:"revealed",detail:true}),/data-pack-replay=/);
+ assert.doesNotMatch(render(next,{...reveal,phase:"review"}),/data-pack-replay=/);
+ assert.equal(JSON.stringify(next),snapshot);
+});

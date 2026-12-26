@@ -2416,17 +2416,51 @@ function packPanel(s){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpeci
 el.addEventListener("change",e=>{
  if(e.target.matches?.('input[name="pack-reveal-mode"]')&&state.tab==="packs")packUI.fast=e.target.value==="fast";
 });
-function presentDraw(result,extra={}){
- const api=window.FIFOSPlayerPacks;
- packUI.error="";packUI.collectionMode="owned";packUI.filter="all";
- packUI.reveal={...extra,playerId:result.player?.id,cardId:result.record?.cardId,boxTickets:result.boxTickets,packId:result.pack.id,phase:"opening"};
- const instant=packUI.fast||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true";
- packUI.reveal.instant=!!instant;
- window.ForzaPackSound?.play(result.boxTickets?"box":api.grade(result.player).id,instant);
- if(instant)finishPackReveal();
- else{render();packTimer=setTimeout(finishPackReveal,api.revealMs(result.player,!!result.boxTickets));}
+function packMotionReduced(){
+ return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true";
 }
-function finishPackReveal(){clearTimeout(packTimer);packTimer=null;if(!packUI.reveal)return;packUI.reveal={...packUI.reveal,phase:"revealed"};if(state.page==="dashboard"&&["packs","cards"].includes(state.tab))render();}
+// Playback only reads a committed draw. Replays never run a shop action.
+function playPackReveal(player,reveal){
+ const api=window.FIFOSPlayerPacks,grade=reveal.boxTickets?null:api.grade(player);
+ clearTimeout(packTimer);
+ packUI.reveal=reveal;
+ if(reveal.instant)finishPackReveal();
+ else{
+  render();
+  packTimer=setTimeout(()=>{if(packUI.reveal===reveal)finishPackReveal();},api.revealMs(player,!!reveal.boxTickets));
+ }
+ window.ForzaPackSound?.play(grade?.id||"box",reveal.instant,grade?.hit);
+}
+function presentDraw(result,extra={}){
+ packUI.error="";packUI.collectionMode="owned";packUI.filter="all";
+ playPackReveal(result.player,{...extra,playerId:result.player?.id,cardId:result.record?.cardId,boxTickets:result.boxTickets,
+  packId:result.pack.id,phase:"opening",instant:!!(packUI.fast||packMotionReduced())});
+}
+function replayPackReveal(){
+ const r=packUI.reveal;
+ if(!r||r.phase!=="revealed"||r.detail||r.confirmRegister||r.boxTickets||packMotionReduced())return;
+ const player=packPlayers.find(p=>p.id===(r.items?.[0]?.playerId||r.playerId));
+ if(!player)return;
+ playPackReveal(player,{...r,playerId:player.id,phase:"opening",replay:true,instant:false,
+  replayScroll:el.querySelector(r.quote?"#pack-reveal":"#pack-reveal .pack-profile-layout")?.scrollTop||0});
+}
+function finishPackReveal(skip=false){
+ const r=packUI.reveal;
+ if(r?.phase!=="opening")return;
+ clearTimeout(packTimer);packTimer=null;
+ if(skip)window.ForzaPackSound?.stop();
+ packUI.reveal={...r,phase:"revealed",replay:false,instant:!!(r.instant||skip||r.replay)};
+ if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return;
+ render();
+ if(r.replay){
+  const dialog=el.querySelector("#pack-reveal");
+  if(dialog){
+   const pane=dialog.querySelector(".pack-profile-layout")||dialog;
+   pane.scrollTop=r.replayScroll;
+   dialog.querySelector("[data-pack-replay]")?.focus({preventScroll:true});
+  }
+ }
+}
 function closePackReveal(){
  const reveal=packUI.reveal;
  if(reveal?.quote&&reveal.detail){
@@ -2449,7 +2483,21 @@ function closePackReveal(){
  });
 }
 function cancelRecruitConfirmation(){if(packUI.reveal){packUI.reveal={...packUI.reveal,confirmRegister:false};packUI.error="";render();}}
-function mountPackDialog(){const dialog=el.querySelector?.("#pack-reveal");if(!dialog)return;try{dialog.showModal?.()}catch{}dialog.addEventListener?.("cancel",event=>{event.preventDefault();if(packUI.reveal?.confirmRegister)cancelRecruitConfirmation();else if(packUI.reveal?.phase==="opening"){window.ForzaPackSound?.stop();finishPackReveal();}else closePackReveal()});dialog.querySelector?.(packUI.reveal?.confirmRegister?"[data-pack-register-cancel]":packUI.reveal?.phase==="opening"?"[data-pack-skip]":"[data-pack-close]")?.focus?.();}
+function mountPackDialog(){
+ const dialog=el.querySelector?.("#pack-reveal");if(!dialog)return;
+ try{dialog.showModal?.()}catch{}
+ // Decode only the distinct sheets from the committed batch. A slow image
+ // must never delay the reveal timer, skipping, or an instant result.
+ for(const image of dialog.querySelectorAll?.("[data-pack-sheet]")||[])image.decode?.().catch(()=>{});
+ dialog.addEventListener?.("cancel",event=>{
+  event.preventDefault();
+  if(packUI.reveal?.confirmRegister)cancelRecruitConfirmation();
+  else if(packUI.reveal?.phase==="opening")finishPackReveal(true);
+  else closePackReveal();
+ });
+ const target=packUI.reveal?.confirmRegister?"[data-pack-register-cancel]":packUI.reveal?.phase==="opening"?"[data-pack-skip]":"[data-pack-close]";
+ dialog.querySelector?.(target)?.focus?.({preventScroll:true});
+}
 function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
  if(d.packSell){
   try{
@@ -2485,7 +2533,9 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
   }catch(e){packUI.error=e.message;render();}
   return true;
  }
- if(d.packSkip){window.ForzaPackSound?.stop();finishPackReveal();return true;}if(d.packClose){closePackReveal();return true;}
+ if(d.packReplay){replayPackReveal();return true;}
+ if(d.packSkip){finishPackReveal(true);return true;}
+ if(d.packClose){closePackReveal();return true;}
  if(d.packRegisterCancel){cancelRecruitConfirmation();return true;}
  if(d.packRegister){if(packUI.reveal?.phase!=="revealed"||packUI.reveal.playerId!==d.packRegister)return true;try{if(!api.ledger(state.career,packPlayers).owned.includes(d.packRegister)||window.FIFOSRoster.recruits(state.career).some(p=>p.id===d.packRegister))throw Error("등록 가능한 선수가 아닙니다.");packUI.reveal={...packUI.reveal,confirmRegister:true};packUI.error="";}catch(e){packUI.error=e.message;}render();return true;}
  if(d.packRegisterConfirm){if(!packUI.reveal?.confirmRegister||packUI.reveal.phase!=="revealed"||packUI.reveal.playerId!==d.packRegisterConfirm)return true;try{if(state.lineupDirty)throw Error("선발 명단의 변경 사항을 먼저 저장하거나 취소하세요.");const prev=state.career,id=d.packRegisterConfirm,p=packPlayers.find(x=>x.id===id),next=window.FIFOSRoster.register(prev,packPlayers,rawClub(prev.clubId),id);core.update(careerStorage(),prev,next);transferToSquad(next,id,p.nameKo||p.name);render();return true;}catch(e){packUI.error=e.message||"선수 등록에 실패했습니다.";}render();return true;}

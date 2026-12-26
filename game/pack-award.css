@@ -1,0 +1,157 @@
+/* Single draw receipt. Only the middle row scrolls, keeping the title,
+   replay and inventory actions in reach on short displays. */
+#game-app #pack-reveal.pack-award{
+ --room:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ --award-height:var(--room);overflow:hidden;border:0;
+}
+#game-app #pack-reveal.pack-award .pack-profile-reveal[data-grade]{
+ --award-metal:var(--draw-metal);--award-key:color-mix(in srgb,var(--draw-metal) 76%,white);
+ --award-tint:177 205 231;border-top:0;box-shadow:inset 0 0 0 1px rgb(var(--award-tint)/.48);padding:1px;
+}
+#game-app #pack-reveal.pack-award .pack-profile-reveal[data-grade=special]{--award-tint:44 185 250}
+#game-app #pack-reveal.pack-award .pack-profile-reveal[data-grade=elite]{--award-tint:254 113 79}
+#game-app #pack-reveal.pack-award .pack-profile-reveal[data-grade=legend]{--award-tint:255 200 101}
+#game-app #pack-reveal.pack-award .award-banner{
+ display:flex;align-items:center;gap:12px;position:relative;color:var(--award-key);
+ padding:10px 16px 9px 22px;border-bottom:1px solid rgb(var(--award-tint)/.21);
+ background:linear-gradient(113deg,rgb(var(--award-tint)/.17),transparent 44%),#09192b;
+}
+#pack-reveal .award-banner:before{
+ content:"";position:absolute;inset:0 0 auto;height:2px;
+ background:linear-gradient(96deg,var(--award-metal),white 17%,var(--award-metal) 29%,transparent 88%)
+}
+#game-app #pack-reveal.pack-award .award-emblem{
+ width:37px;height:37px;flex:none;color:var(--award-metal);filter:drop-shadow(0 0 9px rgb(var(--award-tint)/.4))
+}
+#game-app #pack-reveal.pack-award #award-title{
+ display:flex;align-items:center;gap:15px;font:740 15px/1.26 var(--frame-font);
+ color:white;white-space:nowrap;letter-spacing:-.03em;margin:0;padding:0;outline:none
+}
+#game-app #pack-reveal.pack-award #award-title b{
+ color:var(--award-metal);font-size:21px;font-weight:920;font-style:italic;letter-spacing:.02em;
+ padding-right:16px;border-right:1px solid rgb(var(--award-tint)/.32)
+}
+#game-app #pack-reveal.pack-award .pack-award-source{
+ display:grid;gap:2px;max-width:none;margin-left:auto;text-align:right;
+ line-height:1.3;letter-spacing:-.02em;color:var(--award-key);font-size:12px;word-break:keep-all
+}
+#game-app #pack-reveal.pack-award .draw-receipt{font-size:12px;color:#e1e9f3;font-weight:550}
+#game-app #pack-reveal.pack-award [data-pack-replay]{
+ display:grid;place-items:center;flex:none;width:44px;height:44px;
+ border:1px solid rgb(var(--award-tint)/.35);background:rgb(var(--award-tint)/.06);
+ padding:0;cursor:pointer;color:var(--award-key);border-radius:0
+}
+#game-app #pack-reveal.pack-award [data-pack-replay]:is(:hover,:focus-visible){background:rgb(var(--award-tint)/.19);border-color:var(--award-metal)}
+#game-app #pack-reveal.pack-award button:focus-visible{box-shadow:none;outline:2px solid var(--award-key);outline-offset:1px}
+#game-app #pack-reveal.pack-award [data-pack-replay]:focus-visible{outline-offset:-2px}
+#game-app #pack-reveal.pack-award .pack-profile-layout{
+ background:linear-gradient(126deg,rgb(var(--award-tint)/.1),transparent 65%),#0e2136
+}
+/* Light fan, plinth and colored spill sit underneath the actual player art. */
+#game-app #pack-reveal.pack-award .pack-showcase{
+ --beam:rgb(var(--award-tint)/.14);--beam-light:rgb(var(--award-tint)/.36);
+ padding:25px 17%;border-right:1px solid rgb(var(--award-tint)/.22);
+ background:radial-gradient(ellipse 82% 60% at 50% 68%,var(--beam-light),transparent 80%),
+ linear-gradient(180deg,#08172b 5%,#172c43 61%,#061325 93%);
+}
+#game-app #pack-reveal.pack-award .pack-showcase:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;mask-image:none;
+ background:
+  radial-gradient(ellipse 53% 2% at 50% 87%,var(--beam-light),transparent),
+  conic-gradient(from -35deg at 50% 89%,transparent 1deg,var(--beam) 1.2deg,transparent 10deg,var(--beam-light) 10.3deg,transparent 23deg,var(--beam) 35deg,transparent 47deg,var(--beam-light) 59.7deg,transparent 60deg,var(--beam) 68.8deg,transparent 69deg);
+}
+#game-app #pack-reveal.pack-award .pack-showcase .pack-result-card{
+ overflow:visible;filter:none;box-shadow:0 13px 26px #021127ab,0 0 32px rgb(var(--award-tint)/.25)
+}
+#game-app #pack-reveal.pack-award .pack-result-card:before{
+ content:"";position:absolute;z-index:-1;inset:auto -14% -6%;height:8%;
+ border:1px solid var(--award-metal);border-radius:50%;
+ background:radial-gradient(ellipse,#04101c 33%,rgb(var(--award-tint)/.51) 66%,transparent 68%);
+ box-shadow:0 3px #061326,0 5px rgb(var(--award-tint)/.42),0 7px 14px #0006,inset 0 0 11px rgb(var(--award-tint)/.32)
+}
+#game-app #pack-reveal.pack-award .pack-result-card:after{content:none}
+#game-app #pack-reveal.pack-award .pack-profile-main{gap:12px;padding:21px 24px}
+#game-app #pack-reveal.pack-award .pack-profile-name h3{font-size:clamp(21px,2vw,26px)}
+#game-app #pack-reveal.pack-award .pack-profile-ovr b{font-size:42px}
+#game-app #pack-reveal.pack-award .pack-profile-track i{background:linear-gradient(90deg,rgb(var(--award-tint)/.38),var(--award-metal))}
+#game-app #pack-reveal.pack-award .pack-profile-footer .pack-recruit-actions button.pack-btn{
+ padding:8px 16px;min-width:72px;min-height:44px;font-size:13px;white-space:nowrap
+}
+#game-app #pack-reveal.pack-award .pack-profile-footer .pack-recruit-actions button.pack-btn.primary{background:var(--award-key);border-color:var(--award-metal);color:#081728}
+#game-app #pack-reveal.pack-award .pack-profile-footer .copy-strip button{min-width:0;min-height:44px}
+@media(min-width:681px){
+ #game-app #pack-reveal.pack-award .pack-profile-reveal .pack-profile-footer:has(.copy-strip){
+  grid-template-columns:minmax(0,1fr) auto;column-gap:18px
+ }
+}
+@media(max-width:800px){
+ #game-app #pack-reveal.pack-award .pack-profile-main{padding:15px;gap:10px}
+ #game-app #pack-reveal.pack-award .pack-profile-footer .pack-recruit-actions button.pack-btn{padding:6px 8px;width:auto;min-width:44px}
+}
+@media(max-width:680px){
+ #game-app #pack-reveal.pack-award .award-banner{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;
+ }
+ #game-app #pack-reveal.pack-award .award-emblem{width:31px;height:31px;grid-row:1/3}
+ #game-app #pack-reveal.pack-award #award-title{font-size:13px;gap:8px}
+ #game-app #pack-reveal.pack-award #award-title b{font-size:15px;padding-right:9px}
+ #game-app #pack-reveal.pack-award .pack-award-source:has(.draw-receipt),
+ #game-app #pack-reveal.pack-award .pack-award-source{
+  grid-area:2/2;display:flex;align-items:baseline;gap:1px 7px;flex-wrap:wrap;max-width:none;text-align:left;margin:0;font-size:11px;
+ }
+ #game-app #pack-reveal.pack-award .draw-receipt{font-size:11px}
+ #game-app #pack-reveal.pack-award [data-pack-replay]{grid-area:1/3/3/4}
+ #game-app #pack-reveal.pack-award .pack-profile-layout{
+  background:radial-gradient(ellipse 50% 180px at 20% 60px,rgb(var(--award-tint)/.22),transparent),#102339;
+  gap:12px 18px;
+ }
+ #game-app #pack-reveal.pack-award .pack-profile-name{gap:4px}
+ #game-app #pack-reveal.pack-award .pack-profile-name h3{font-size:clamp(17px,4.9vw,21px)}
+ #game-app #pack-reveal.pack-award .pack-profile-ovr b{font-size:27px}
+ #game-app #pack-reveal.pack-award .pack-showcase{border:0;background:none;padding:0 4% 13%}
+ #game-app #pack-reveal.pack-award .pack-showcase:before{inset:-15px -14% 0;mask-image:linear-gradient(0deg,black 44%,transparent)}
+ #game-app #pack-reveal.pack-award .pack-result-card:before{left:-9%;right:-9%}
+ #game-app #pack-reveal.pack-award .pack-profile-footer .pack-recruit-actions button.pack-btn{padding:6px 2px;font-size:13px;width:100%}
+}
+@media(max-width:359px){
+ #game-app #pack-reveal.pack-award .award-banner{gap:2px 7px;padding:9px}
+ #game-app #pack-reveal.pack-award .award-emblem{width:25px;height:25px}
+ #game-app #pack-reveal.pack-award #award-title b{font-size:14px}
+ #game-app #pack-reveal.pack-award .pack-profile-footer .pack-recruit-actions button.pack-btn{font-size:12px}
+}
+@media(max-height:590px){
+ #game-app #pack-reveal.pack-award{--room:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #game-app #pack-reveal.pack-award .award-banner{padding-block:4px}
+ #game-app #pack-reveal.pack-award .pack-profile-reveal .pack-profile-footer{padding-block:6px}
+ #game-app #pack-reveal.pack-award .pack-profile-footer .pack-recruit-actions{position:static;padding:0}
+ #game-app #pack-reveal.pack-award .pack-profile-main{padding:12px 16px}
+}
+@media(max-height:590px) and (min-width:681px){
+ #game-app #pack-reveal.pack-award .pack-profile-reveal .pack-reveal-inner{height:calc(var(--room) - 2px)}
+ #game-app #pack-reveal.pack-award .pack-profile-layout{container-type:size;grid-template-columns:32% minmax(0,1fr)}
+ #game-app #pack-reveal.pack-award .pack-showcase{position:sticky;top:0;height:100cqh;box-sizing:border-box;padding:0 0 4cqh;align-self:start}
+ #game-app #pack-reveal.pack-award .pack-showcase .pack-result-card{max-width:min(68%,53cqh)}
+}
+@media(max-height:490px) and (max-width:680px){
+ #game-app #pack-reveal.pack-award{width:100%}
+ #game-app #pack-reveal.pack-award .pack-profile-layout{grid-template-columns:min(26dvh,32%) minmax(0,1fr);padding:10px 16px}
+ #game-app #pack-reveal.pack-award .pack-profile-name{grid-template-columns:minmax(0,1fr) auto}
+ #game-app #pack-reveal.pack-award .pack-profile-ovr{grid-column:2;grid-row:1/4}
+ #game-app #pack-reveal.pack-award .pack-profile-class .pack-profile-title{flex-basis:auto}
+}
+@keyframes award-land{
+ from{transform:translateY(-9px) scale(1.05)}
+ 78%{transform:translateY(2px) scale(.991)}
+ to{transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app #pack-reveal.pack-award .pack-showcase .pack-result-card{animation:award-land .39s cubic-bezier(.2,.68,.25,1) both}
+}
+#game-app #pack-reveal.pack-award [data-instant=true] .pack-showcase:after,
+#game-app #pack-reveal.pack-award [data-instant=true] *,
+html[data-forza-reduce-motion=true] #game-app #pack-reveal.pack-award *{animation:none!important}
+html[data-forza-reduce-motion=true] #game-app #pack-reveal.pack-award [data-pack-replay]{display:none}
+@media(prefers-reduced-motion:reduce){
+ #game-app #pack-reveal.pack-award *{animation:none!important}
+ #game-app #pack-reveal.pack-award [data-pack-replay]{display:none}
+}

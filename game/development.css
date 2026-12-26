@@ -5,17 +5,6 @@
 #game-app .grade-guide [data-grade=legend] b{color:#865613}
 #game-app .pack-player-card[data-grade] .fe-card{--card-accent:var(--rarity)!important}
 #game-app .pack-player-card[data-grade] .fe-card::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--rarity);pointer-events:none}
-#game-app #pack-reveal .opening[data-grade]{--light:var(--draw-metal)}
-#game-app #pack-reveal .opening[data-grade=special]{--entry:1.29s;--glint:1.66s;--settle:.64s}
-#game-app #pack-reveal .opening[data-grade=elite]{--entry:1.65s;--glint:2.12s;--settle:.72s}
-#pack-reveal .opening[data-grade=elite] .walk-stage{background:radial-gradient(ellipse at 50% 64%,#cb6042,#582437 47%,#0e162b 86%)}
-#pack-reveal .opening[data-grade=special] .walk-stage{background:radial-gradient(ellipse at 50% 64%,#137eab,#092f59 52%,#020e21)}
-#pack-reveal .grade-stamp{top:calc(50% - var(--card)*.99);color:var(--light);font:italic 950 calc(var(--card)*.15)/1 var(--frame-font);letter-spacing:.12em;filter:drop-shadow(0 3px 10px #061a2c);animation:walk-mark .36s calc(var(--entry) + .16s) both}
-#pack-reveal .grade-clue{display:grid;gap:6px;justify-items:center;color:white;font:italic 950 min(15cqh,22cqw)/1 var(--frame-font);text-shadow:0 4px 25px #071425;animation:walk-clue calc(var(--entry) - .82s) .9s both}
-#pack-reveal .grade-clue span{color:var(--light);font-size:1.35em;animation:walk-mark .2s 1.07s both}
-#pack-reveal .grade-wings{display:flex;justify-content:space-between;width:calc(var(--card)*1.74);height:calc(var(--card)*1.24);animation:walk-crown .55s 1.7s both}
-#pack-reveal .grade-wings i{width:28%;background:linear-gradient(155deg,#fff6dd,#ff7c5b 40%,#af383a 70%,#ffbd85);clip-path:polygon(0 0,100% 20%,100% 100%,34% 75%,21% 55%,72% 78%,13% 44%,7% 25%,71% 58%,4% 16%)}
-#pack-reveal .grade-wings i+i{transform:scaleX(-1)}
 #game-app #pack-reveal .pack-profile-reveal[data-grade] .pack-profile-class{color:var(--draw-metal)}
 #game-app #pack-reveal .pack-profile-reveal[data-grade] .pack-profile-track i{background:linear-gradient(to right,#ffffff45,var(--draw-metal))}
 #game-app #pack-reveal.pack-award .pack-profile-reveal[data-grade]{border-top:3px solid var(--draw-metal);background:radial-gradient(ellipse at 15% 28%,color-mix(in srgb,var(--rarity) 40%,#10223a),#0c2035 65%)}
