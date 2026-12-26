@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Copenhagen Nordstjerne FC emblem">
+ <path d="M200 15C304 15 380 92 380 188C380 283 299 337 200 385C101 337 20 283 20 188C20 92 96 15 200 15Z" fill="#C51F36" stroke="#C51F36" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M200 32C293 32 363 101 363 188C363 271 289 324 200 365C111 324 37 271 37 188C37 101 107 32 200 32Z" fill="none" stroke="#F5F5F7" stroke-width="4"/>
+ <text x="200" y="86" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" fill="#F5F5F7" letter-spacing="2">COPENHAGEN</text>
+ <circle cx="200" cy="201" r="100" fill="#F5F5F7"/>
+ <circle cx="200" cy="201" r="87" fill="#C51F36"/>
+ <path d="M200 117 217 183 283 201 217 219 200 285 183 219 117 201 183 183Z" fill="#F5F5F7"/>
+ <path d="M154 155 189 183 200 201 182 190Z M246 155 211 183 200 201 218 190Z M154 247 189 219 200 201 182 212Z M246 247 211 219 200 201 218 212Z" fill="#F5F5F7"/>
+ <text x="200" y="320" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14.5" font-weight="700" fill="#F5F5F7" letter-spacing="0.6">NORDSTJERNE FC</text>
+ <text x="200" y="342" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#F5F5F7" letter-spacing="2">1923</text>
+ </svg>
