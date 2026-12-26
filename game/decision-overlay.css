@@ -196,3 +196,9 @@ html[data-forza-reduce-motion=true] #game-app :is(.fe-ref,.fe-pitch-notice),
 html[data-forza-reduce-motion=true] #game-app :is(.fe-ref,.fe-pitch-notice) *,
 html[data-forza-reduce-motion=true] #game-app .fe-ref:after,
 html[data-forza-reduce-motion=true] #game-app .fe-ref *:after {animation:none!important}
+#game-app #broadcast-ruling:has(.fe-line-check){align-content:end;gap:4px}
+#game-app .fe-line-check{display:flex;align-items:center;background:#091f35f5;color:white;font-size:11px;line-height:1.35;text-align:left;padding-right:14px;gap:12px}
+#game-app .fe-line-check svg{width:min(34cqw,134px)}
+#game-app .fe-line-check b,#game-app .fe-line-check strong{display:block}
+#game-app .fe-line-check i{font-style:normal;color:#89d7ff}
+#game-app .fe-line-check strong{color:#ffbc63;font-size:14px}

@@ -843,7 +843,8 @@ function applyConstants(avatar,constants){
     const tackling=challenge?.id===p.id,sliding=tackling&&challenge.slide;
     const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
     const missed=tackling&&challenge.kind==="missed-tackle";
-    const reaching=tackling&&!sliding&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
+    // A ball under the defender's planted foot needs a trap, not a lunge.
+    const reaching=tackling&&!sliding&&(challenge.foul||challenge.reach==null||challenge.reach>.68)&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
     const throwing=release?.restart==="throw";
     let keeper=null;
     if(p.position==='GK'&&save?.event.keeperId===p.id){
@@ -936,7 +937,7 @@ function applyConstants(avatar,constants){
      const clean=(missed||challenge.kind==="tackle")&&!challenge.foul;
      if(Number.isFinite(yaw)){
       const delta=angleDelta(poseHeading,yaw);
-      poseHeading+=clean?clamp(delta,-.85,.85)*smooth(-.09,.10,challenge.age)*(1-smooth(.16,.50,challenge.age)):
+      poseHeading+=clean?clamp(delta,-1.38,1.38)*smooth(-.14,.055,challenge.age)*(1-smooth(.16,.50,challenge.age)):
        delta*smooth(-.05,.2,challenge.age)*(1-smooth(.76,1.3,challenge.age));
      }
     }
@@ -992,10 +993,12 @@ function applyConstants(avatar,constants){
     // Kick_R reaches the ball at 0.45s. Shift towards the left support
     // foot and keep the right instep lined up with the recorded contact.
     const through=strike?smooth(-.06,.14,strike.age)*(1-smooth(.14,.43,strike.age)):0;
-    slot.avatar.rotation.x=.065*plant+(placed?.035:.09)*through;
-    slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55):0;
+    const highBoot=strike?.volley?clamp(strike.height-.18,0,.86)*plant:0;
+    const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
+    slot.avatar.rotation.x=.065*plant+(placed?.035:.09)*through-.26*highBoot+.16*nod;
+    slot.avatar.rotation.y=strike?(strike.curl?.32:placed?.09:.16)*(through-plant*.55):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant+regain);
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant+regain-.22*highBoot);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -1015,7 +1018,7 @@ function applyConstants(avatar,constants){
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     const close=!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96);
     // Avoid medium meshes on tiny subjects even when they have possession.
-    const medium=detail&&(!(software||auto&&severe)||pixels>=(featured?23:42));
+    const medium=detail&&(!software||featured)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
     const geo=close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&!detail&&!featured&&!slot.action;
@@ -1052,6 +1055,19 @@ function applyConstants(avatar,constants){
      for(const [bone,base] of joints)base.copy(bone.quaternion);
      slot.groundPose=joints;
      joints[0][0].rotateY(.32*lookAtBall);joints[1][0].rotateY(.54*lookAtBall);
+    }
+    // Lift the striking boot relative to the planted leg, then restore the
+    // original pose before the next mixer update, including paused redraws.
+    if(highBoot>0&&!slot.groundPose&&!inWall&&!leaping&&!tackling&&!falling){
+     const joints=slot.volleyBones??=["thigh.R","shin.R","foot.R"].map(name=>{
+      const bone=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
+      return [bone,bone.quaternion.clone()];
+     });
+     for(const [bone,base] of joints)base.copy(bone.quaternion);
+     slot.groundPose=joints;
+     joints[0][0].rotateX(-.76*highBoot);
+     joints[1][0].rotateX(.20*highBoot);
+     joints[2][0].rotateX(-.16*highBoot);
     }
     if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
     if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
@@ -1118,7 +1134,14 @@ function applyConstants(avatar,constants){
       displayBall.lerp(glovePoint,w);displayBall.y=Math.max(radius,displayBall.y);onGlove=true;
      }
     }
-    if((sliding||falling||reaching)&&!keeper&&!scorer)contactPose(slot,challenge,sliding,falling,scale);
+    if((sliding||falling||reaching)&&!keeper&&!scorer){
+     if(reaching&&!challenge.foul&&Number.isFinite(challenge.reach)){
+      const step=clamp(challenge.reach-.68,0,1)*.33*smooth(-.06,.13,challenge.age)*(1-smooth(.14,.48,challenge.age));
+      slot.root.position.x+=Math.sin(challenge.yaw)*step;
+      slot.root.position.z+=Math.cos(challenge.yaw)*step;
+     }
+     contactPose(slot,challenge,sliding,falling,scale);
+    }
     if(official)slot.root.userData.prop.visible=!!(assistant||card);
     if(signal||card||assistant){
      // Point the right arm at the spot in avatar space, restoring the gait

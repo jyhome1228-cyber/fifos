@@ -54,13 +54,29 @@
    '<strong>'+r.title+'</strong>'+(actor?'<span>'+esc(actor)+'</span>':'')+
    '<small>'+(e.type==="var"&&r.tone!=="review"?'VAR · ':'')+esc(r.note)+'</small></div></article>';
  }
+ // A magnified side view uses the frozen line at release, never the
+ // runner's position at reception. Keep the actual direction after halftime.
+ function freeze(e,r){
+  if(r.tone==="review"||e.subject==="penalty"||!(e.marginM>0)||
+     ![e.runnerX,e.lineX,e.ballX,e.marginM].every(Number.isFinite))return "";
+  const dir=e.runnerX>e.lineX?1:-1;
+  const line=67-dir*Math.min(36,9+e.marginM*9),runner=134-line;
+  const limit=Math.abs(e.ballX-e.lineX)<1e-7?"공":"수비";
+  const delta=e.marginM>=1?e.marginM.toFixed(2)+"m":Math.round(e.marginM*100)?Math.round(e.marginM*100)+"cm":"1cm 미만";
+  return '<div class="fe-line-check"><svg viewBox="0 0 134 64" aria-hidden="true">'+
+   '<path fill="#174f47" d="M0 0H134V64H0Z"/><path fill="#001a2880" d="M'+line+' 0H'+(dir>0?134:0)+'V64H'+line+'Z"/>'+
+   '<path stroke="#89d7ff" stroke-width="2" d="M'+line+' 0v64"/><path stroke="#ffbc63" stroke-width="2" stroke-dasharray="4 3" d="M'+runner+' 0v64"/>'+
+   '<circle cx="'+line+'" cy="18" r="5" fill="#89d7ff"/><circle cx="'+runner+'" cy="44" r="5" fill="#ffbc63"/>'+
+   '<path stroke="#fff" fill="none" d="M'+line+' 31H'+runner+'l'+(-5*dir)+' -4m0 8 '+(5*dir)+' -4"/></svg>'+
+   '<span>패스 순간 · 확대<b><i>'+limit+' 기준선</i>보다 공격수가</b><strong>'+delta+' 앞섬</strong></span></div>';
+ }
  function ribbon(e,info={}){
   const r=ruling(e);if(!r)return "";
   const minute=info.minute||(e.minute?e.minute+"′":"");
   const actor=[minute,info.actor||e.playerName].filter(Boolean).join(" ");
   const note=e.type!=="var"?r.note:r.tone==="review"?(e.subject==="goal"?"오프사이드 확인":"파울 위치 확인"):"VAR · "+r.note;
   const goal=e.type==="var"&&e.subject==="goal"&&r.tone==="allow"&&info.moment;
-  return '<div class="fe-ref fe-ref-ribbon fe-pitch-notice" data-ruling="'+r.tone+'">'+
+  return freeze(e,r)+'<div class="fe-ref fe-ref-ribbon fe-pitch-notice" data-ruling="'+r.tone+'">'+
    '<div class="fe-pitch-label"><span class="fe-ref-symbol">'+symbol(e,r.tone)+'</span>'+
    '<strong>'+r.title+'</strong><small>'+esc(note)+'</small></div>'+
    (info.crest||"")+'<div class="fe-pitch-player"><b>'+esc(actor)+'</b><small>'+esc(info.team)+'</small></div>'+

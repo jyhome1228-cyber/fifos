@@ -1389,6 +1389,8 @@ function highlightEvents(f,observed=null){
  return events.map(e=>({e,index:list.indexOf(e)})).filter(({e,index})=>index>=0&&(e.type==="goal"||e.type==="save"||e.type==="on-target"||(e.type==="miss"&&e.xg>=.14)));
 }
 function shotContext(e){
+ if(e.volley)return "발리 슈팅";
+ if(e.curl&&!e.restart)return "감아차기";
  if(e.restart==="corner")return e.header?"코너킥 헤더":"코너킥";
  if(e.restart==="penalty"||e.chance==="penalty")return "페널티킥";
  if(e.restart==="freekick"||e.chance==="free-kick")return "직접 프리킥";
@@ -3869,7 +3871,7 @@ function clearSpatialPopup(s){
 }
 function syncSpatialPopup(s){
  const item=s.spatialAlertItem;if(!item)return;
- const age=Math.max(0,popupClock(s)-item.startedAt),span=item.e.type==="offside"?Math.max(1.15,s.speed*.78):popupSpan(item.priority,s.speed);
+ const age=Math.max(0,popupClock(s)-item.startedAt),span=item.e.type==="offside"?Math.max(2.3,s.speed*2.1):popupSpan(item.priority,s.speed);
  if(age>=span){clearSpatialPopup(s);return;}
  const node=el.querySelector("#broadcast-pitch-alert");
  if(!node)return;
@@ -4101,6 +4103,9 @@ function spatialLoop(s){
   const dt=spatialLast===null?0:Math.max(0,ts-spatialLast);spatialLast=ts;
   const cinematic=!document.hidden,priorMinute=s.minute;
   let budget=elapsed(dt,cinematic&&s.matchViewStatus==="3d"&&!s.goalScene&&!s.ruling),refresh=false;
+  // Ease towards the last confirmed sample while a tactical change runs.
+  // Never advance into an unconfirmed minute or stop abruptly at its edge.
+  if(s.orderPending&&!s.ruling&&!s.goalScene)budget*=Math.min(1,Math.max(.02,(1-s.spatialProgress)*.45));
   // Keep the budget in wall milliseconds across minute and rate boundaries.
   do{
    if(s.ruling){

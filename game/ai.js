@@ -51,16 +51,22 @@
  }
  async function runAsync(...args){
   const iter=runSteps(...args);
+  // Keep computation independent of vsync. Message tasks also avoid
+  // nested timer clamping on browsers without scheduler.yield.
+  const port=!root.scheduler?.yield&&root.MessageChannel?new root.MessageChannel():null;
+  try{
   let start=performance.now();
   for(;;){
    const r=iter.next();
    if(r.done)return r.value;
-   if(performance.now()-start>=9){
+   if(performance.now()-start>=7){
     if(root.scheduler?.yield)await root.scheduler.yield();
+    else if(port)await new Promise(resolve=>{port.port1.onmessage=()=>resolve();port.port2.postMessage(0);});
     else await new Promise(resolve=>setTimeout(resolve,0));
     start=performance.now();
    }
   }
+  }finally{port?.port1.close();port?.port2.close();}
  }
  // Key by the live replay, never by a club or score. Only completed
  // segments are reusable. Keep snapshots isolated from added-time mutations.

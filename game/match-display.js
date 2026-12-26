@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -118,6 +118,7 @@
    releaseFlat();
   }
   flatVisible();
+  let nextPendingDraw=0;
   function drawCurrent(force=false,opening3d=false){
    if(disposed||!last)return;
    const {s,model,clock}=last;
@@ -205,7 +206,11 @@
       return;
      }
      if(!held&&!last.held){
-      if(s.orderPending&&last.progress===progress)return;
+      if(s.orderPending){
+       const now=performance.now();
+       if(last.progress===progress||now<nextPendingDraw)return;
+       nextPendingDraw=now+50;
+      }
       if(progress>0&&progress<1&&view?.busy?.())return;
      }
     }

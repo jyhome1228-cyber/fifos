@@ -509,7 +509,7 @@
   let release=releaseMotion(s,minute,at,i);
   // A header can land between the two recorded ball samples. Split the
   // trajectory at forehead height instead of cutting the corner at knee level.
-  if((release?.header||release?.aerial)&&Number.isFinite(release.height)&&!setup){
+  if((release?.header||release?.volley||release?.aerial)&&Number.isFinite(release.height)&&!setup){
    const impact=at-release.age*10;
    if(impact>=fromStep-1e-6&&impact<=toStep+1e-6){
     const before=release.age<0,other=before?from:to;
@@ -566,7 +566,7 @@
   // A kick can occur halfway between recorded frames. Pass through the
   // recorded contact point rather than starting the ball before the swing.
   const hit=release?at-release.age*10:-1;
-  const split=release&&(!release.restart||release.header)&&hit>fromStep+1e-6&&hit<toStep-1e-6;
+  const split=release&&(!release.restart||release.header||release.volley)&&hit>fromStep+1e-6&&hit<toStep-1e-6;
   if(split&&(!discontinuous||before)){
    const beforeKick=at<hit,u=beforeKick?(at-fromStep)/(hit-fromStep):(at-hit)/(toStep-hit);
    const point={x:release.x,y:release.y,height:release.height*4};
@@ -669,6 +669,7 @@
   const shoulder=body&&!restart&&!e&&bodyAge>=0&&bodyAge<.4?{...body,age:bodyAge}:null;
   const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-sample.step)*.1}:null;
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
+  else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase="발리 슈팅";
   else if(release?.aerial&&!restart&&!e&&release.age>=-.34&&release.age<.4)
    phase=release.age<0&&release.aerial.rivalId?"공중볼 경합":release.kind==="clearance"?"헤더 클리어링":"경합 · 세컨드볼";
   // Track the live line, leaving the actual decision frozen at pass release.
