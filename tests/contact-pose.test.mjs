@@ -1,0 +1,92 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
+import {contactPose,resetContact} from '../game/contact-pose.mjs';
+import {refineGaits} from '../game/gait-pose.mjs';
+
+// Keep the production geometry and skeleton. Skip image decoding in Node.
+const glb=readFileSync(new URL('../game/3d-test/assets/player-03.glb',import.meta.url));
+const end=20+glb.readUInt32LE(12),data=JSON.parse(glb.toString('utf8',20,end));
+for(const mesh of data.meshes)for(const primitive of mesh.primitives)delete primitive.material;
+const json=JSON.stringify(data);
+assert.ok(Buffer.byteLength(json)<=end-20);
+glb.fill(32,20,end).write(json,20);
+const {scene:avatar}=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.length),'');
+function skinOf(root){let skin;root.traverse(node=>{if(node.isSkinnedMesh)skin=node;});return skin;}
+const skin=skinOf(avatar),root=new T.Group(),slot={avatar,root};root.add(avatar);
+const gait=refineGaits(JSON.parse(readFileSync(new URL('../game/3d-test/assets/player-03-gaits.json',import.meta.url))));
+const joint=n=>avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
+function set(name,type,values){
+ const key=type==='rotation'?'quaternion':type==='translation'?'position':'scale';
+ joint(name)[key].fromArray(values);
+}
+for(const row of gait.constants)set(...row);
+function stride(clip,step=0){
+ for(const [name,type,times,values] of gait.clips[clip].tracks){
+  set(name,type,values.slice(step%times.length*(type==='rotation'?4:3)));
+  if(type==='rotation')joint(name).quaternion.normalize();
+ }
+}
+const p=new T.Vector3();
+function floorHeight(skip=1){
+ let floor=Infinity;
+ for(let i=0;i<skin.geometry.attributes.position.count;i+=skip){
+  skin.getVertexPosition(i,p).applyMatrix4(skin.matrixWorld);
+  floor=Math.min(floor,p.y);
+ }
+ return floor;
+}
+const snapshot=()=>[root.position.y,...skin.skeleton.bones.flatMap(b=>b.quaternion.toArray())];
+const height=name=>joint(name).matrixWorld.elements[13]/avatar.scale.x;
+for(const kind of ['fall','slide','keeper','trip']){
+ test('Player 03 contact, recovery and replay: '+kind,()=>{
+  const slide=kind==='slide',victim=kind==='fall';
+  function sample(age,force=1){
+   contactPose(slot,{kind,age,offenderFall:force,victimFall:force},slide,victim,avatar.scale.x);
+   root.updateMatrixWorld(true);
+  }
+  root.position.set(17,.004,-23);root.rotation.y=-2.5;
+  avatar.rotation.z=0;avatar.scale.setScalar(1.16);
+  stride('Idle');
+  const base=snapshot();
+  sample(.48);const paused=snapshot();
+  sample(.48);assert.deepEqual(snapshot(),paused);
+  if(victim||kind==='keeper'){
+   assert.ok(height('hand.R')<.16&&height('hand.L')<.16,'both hands brace the fall');
+   assert.ok(height('head')<.61);
+   sample(.75);assert.ok(height('shin.L')<.10,'trailing knee on the grass');
+   sample(.88);assert.ok(height('foot.L')<.19&&height('shin.R')<.13,'boot plants before lifting the knee');
+   sample(1.05);assert.ok(height('shin.R')>.27&&height('head')>1.08);
+  }else if(slide){
+   assert.ok(height('pelvis')<.22&&height('shin.R')+.16<height('shin.L'),'one leg leads the slide');
+  }else{
+   sample(.2);assert.ok(height('pelvis')>.6,'standing challenge stays up');
+  }
+  sample(kind==='trip'?.6:1.28);assert.deepEqual(snapshot(),base);
+  // Check the skinned mesh, not only the ankle pivots. Sample an angled
+  // running gait at another scale as well as the stopped replay.
+  for(const [gait,scale,lean,force] of [['Idle',1.06,0,1],['Sprint',1.36,.09,.5]]){
+   avatar.scale.setScalar(scale);avatar.rotation.z=lean;
+   stride(gait,9);
+   const initial=snapshot();
+   let lastHead,previous;
+   for(let i=0;i<=65;i++){
+    const t=i/50;
+    sample(t,force);
+    const head=height('head'),rot=joint('pelvis').quaternion;
+    if(previous){
+     assert.ok(Math.abs(head-lastHead)<.155,'no vertical snap at '+t);
+     assert.ok(rot.angleTo(previous)<.23,'no hip flip at '+t);
+    }
+    previous=rot.clone();lastHead=head;
+    if(t>=.12&&t<=(kind==='trip'?.44:1.10)&&i%2===0){
+     const floor=floorHeight()/scale;
+     assert.ok(floor>-.012&&floor<.075,'mesh contact '+floor+' at '+t);
+    }
+    resetContact(slot);
+    assert.deepEqual(snapshot(),initial,'all joints reset before resampling the gait');
+   }
+  }
+ });
+}

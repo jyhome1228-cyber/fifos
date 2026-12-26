@@ -45,11 +45,10 @@ function tone(pixels,low,high) {
   return [0,1,2].map(i=>Math.round(mid.reduce((s,p)=>s+p[i],0)/mid.length));
 }
 
-function sample(img,[,x,y,w,h]) {
-  const canvas = document.createElement('canvas');
+export function sample(img,[,x,y,w,h],canvas=document.createElement('canvas')) {
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d',{willReadFrequently:true});
-  const width=img.naturalWidth,height=img.naturalHeight;
+  const width=img.naturalWidth||img.width,height=img.naturalHeight||img.height;
   ctx.drawImage(img,x*width,y*height,w*width,h*height,0,0,64,64);
   const data=ctx.getImageData(0,0,64,64).data;
   const head=[],cheeks=[],crown=[];
@@ -82,18 +81,57 @@ function sample(img,[,x,y,w,h]) {
   return {skin,hair,...(bald?{bald:true}:{})};
 }
 
+function storeSample(crop,promise){
+  const entry={};
+  entry.ready=promise.catch(()=>({skin:null,hair:null})).then(result=>entry.result=result);
+  if(samples.size>=512)samples.delete(samples.keys().next().value);
+  samples.set(crop.join('|'),entry);
+}
+const fromImage=crop=>loadSheet(crop[0]).then(img=>sample(img,crop));
+
+// A match can request all 22 portraits together. Avoid a synchronous
+// canvas readback for each player while the starting XI is animated.
+export function warmPalettes(players){
+  if(!players?.length||typeof document==='undefined'||base.origin!==globalThis.location?.origin)return;
+  const crops=[];
+  for(const p of players){
+    const crop=portrait(p.profile||p);
+    if(crop&&!samples.has(crop.join('|')))crops.push(crop);
+  }
+  if(!crops.length)return;
+  let worker;
+  if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function'){
+    try{worker=new Worker(new URL('./portrait-worker.mjs?v=boot17',import.meta.url),{type:'module'});}catch{}
+  }
+  if(!worker){for(const p of players)getPalette(p.profile||p);return;}
+  const groups=new Map();
+  for(const crop of crops){
+    if(samples.has(crop.join('|')))continue;
+    if(!groups.has(crop[0]))groups.set(crop[0],[]);
+    storeSample(crop,new Promise(resolve=>groups.get(crop[0]).push({crop,resolve})));
+  }
+  const finish=(path,results)=>{
+    const jobs=groups.get(path);if(!jobs)return;
+    groups.delete(path);
+    jobs.forEach(({resolve,crop},i)=>resolve(results?.[i]||fromImage(crop)));
+    if(!groups.size){clearTimeout(timer);worker.terminate();}
+  };
+  const fallback=()=>{for(const path of groups.keys())finish(path);};
+  const timer=setTimeout(fallback,10000);
+  worker.onmessage=({data})=>finish(data.path,data.results);
+  worker.onerror=e=>{e.preventDefault();fallback();};
+  worker.onmessageerror=fallback;
+  try{worker.postMessage([...groups.values()].map(list=>list.map(job=>job.crop)));}
+  catch{fallback();}
+}
+
 export function getPalette(player,callback) {
   const id=String(player?.id??''), fallback={id,skin:null,hair:null};
   if (typeof Image==='undefined' || typeof document==='undefined' || base.origin!==globalThis.location?.origin) return fallback;
   const crop=portrait(player);
   if(!crop) return fallback;
   const key=crop.join('|');
-  if(!samples.has(key)) {
-    const entry={};
-    entry.ready=loadSheet(crop[0]).then(img=>sample(img,crop)).catch(()=>({skin:null,hair:null})).then(result=>entry.result=result);
-    if(samples.size>=512) samples.delete(samples.keys().next().value);
-    samples.set(key,entry);
-  }
+  if(!samples.has(key))storeSample(crop,fromImage(crop));
   const entry=samples.get(key);
   if(entry.result) return {id,...entry.result};
   if(typeof callback==='function') entry.ready.then(result=>callback({id,...result}));

@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),leagueFiles=['england-division-1','engla
 const audit=JSON.parse(fs.readFileSync(path.join(root,'data','portrait-clips.json'),'utf8'));
 const elements=new Map(),listeners=new Map();
 const document={currentScript:{src:'https://example.test/fifos/app.js'},getElementById(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',open:false,addEventListener(type,fn){listeners.set(id+':'+type,fn)},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)},querySelectorAll(){return []}};
-const context=vm.createContext({URL,document,window:{addEventListener(){},scrollTo(){}},location:{hash:'#clubs'},console,fetch:async url=>({ok:true,json:async()=>url.includes('portrait-clips')?audit:data[leagueFiles.findIndex(n=>url.includes(n+'.json'))]})});
+const context=vm.createContext({URL,document,history:{replaceState(_state,_title,hash){context.location.hash=hash}},window:{addEventListener(){},scrollTo(){}},location:{hash:'#clubs'},console,fetch:async url=>({ok:true,json:async()=>url.includes('portrait-clips')?audit:data[leagueFiles.findIndex(n=>url.includes(n+'.json'))]})});
 const run=code=>vm.runInContext(code,context);
 // Mirror database/index.html. The league guide shares the game's promotion rules.
 const html=fs.readFileSync(path.join(root,'database/index.html'),'utf8');
@@ -25,11 +25,11 @@ setTimeout(()=>{
   assert.deepEqual(Object.keys(audit.clips).sort(),portraitIds.sort());
   assert.equal(Object.keys(audit.offsetY).length,25);assert.equal(run('rivalries.length'),rivalTotal);
   for(const row of [0,1,2])for(const col of [0,1,2]){
-    const style=run('portraitStyle('+JSON.stringify({row,column:col,path:'public/assets/players/J-01.webp'})+')');
+    const style=run('portrait({portrait:'+JSON.stringify({row,column:col,path:'public/assets/players/J-01.webp'})+'})');
     assert.ok(style.includes('background-position:'+col*50+'% '+row*50+'%'));
-    assert.ok(style.includes('--seam-top:'+(row>0?'2.8%':'0%')));
-    assert.ok(style.includes('--seam-left:'+(col>0?'4%':'0%')));
-    assert.ok(style.includes('--seam-right:'+(col<2?'4%':'0%')));
+    assert.ok(style.includes('--seam-top:'+(row>0?'3%':'0%')));
+    assert.ok(style.includes('--seam-left:'+(col>0?'7%':'0%')));
+    assert.ok(style.includes('--seam-right:'+(col<2?'7%':'0%')));
     assert.ok(style.includes('--seam-bottom:'+(row<2?'3%':'0%')));
   }
   // Guard the restored I-03 asset against truncated or corrupted WebP uploads.
@@ -40,7 +40,7 @@ setTimeout(()=>{
   assert.equal(restored.toString('ascii',12,16),'VP8X'); assert.ok(restored[20]&0x10,'I-03 must have real alpha transparency');
   for(let i=19;i<=27;i++)assert.deepEqual(audit.clips['ENG1-I-'+i],[0,0,418,0,418,418,0,418],'Use full-cell placement, not a hand-cut silhouette');
   assert.equal(require('node:crypto').createHash('sha256').update(restored).digest('hex'),'d0f36708a3224209cfd1ab0f2c29646511e526fd33dc5513f7226bfd23ab3045');
-  assert.ok(run('portraitStyle(playerById.get("ENG1-I-27").portrait,"ENG1-I-27")').includes('I-03.webp?v=abb0eb2b'));
+  assert.ok(run('portrait(playerById.get("ENG1-I-27"))').includes('I-03.webp?v=abb0eb2b'));
   const jSheet=fs.readFileSync(path.join(root,'public/assets/players/J-03.webp'));
   assert.equal(jSheet.toString('ascii',0,4),'RIFF');assert.equal(jSheet.toString('ascii',8,12),'WEBP');assert.equal(jSheet.readUInt32LE(4)+8,jSheet.length);assert.ok(jSheet[20]&0x10);
   assert.equal(require('node:crypto').createHash('sha256').update(jSheet).digest('hex'),'d44625b2250ad8456632b3004222453066922e397132be02a328b91a565ad6d6');
@@ -137,7 +137,7 @@ setTimeout(()=>{
     assert.equal(p.portrait.sheet,Math.floor(i/9)+1);assert.equal(p.portrait.index,i%9);
     assert.equal(p.portrait.column,i%3);assert.equal(p.portrait.row,Math.floor(i%9/3));
     assert.equal(p.portrait.assetVersion,franceB.portraitSheets[p.portrait.sheet-1].sha256.slice(0,12));
-    assert.ok(run('portraitStyle(playerById.get('+JSON.stringify(p.id)+').portrait,'+JSON.stringify(p.id)+')').includes('?v='+p.portrait.assetVersion));
+    assert.ok(run('portrait(playerById.get('+JSON.stringify(p.id)+'))').includes('?v='+p.portrait.assetVersion));
     assert.deepEqual(audit.clips[p.id],[0,0,418,0,418,418,0,418]);
   }
   const eng2gSheet=fs.readFileSync(path.join(root,'public/assets/players/eng2/G-03.webp'));
@@ -1049,9 +1049,9 @@ setTimeout(()=>{
     run('renderClub('+JSON.stringify(t.id)+')');
     assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),t.players.length,t.id);assert.equal(count('app','--seam-top:'),t.players.length+11,t.id);
     assert.ok(t.players.every(p=>/[가-힣]/.test(p.nameKo)),t.id);
-    // The lineup uses the atlas polygons. Cards use seam guards for whole-cell placeholders.
+    // Lineup and cards share the same atlas masks and whole-cell seam guards.
     const traced=t.players.filter(p=>audit.clips[p.id].join(',')!=='0,0,418,0,418,418,0,418');
-    assert.equal(count('app','clip-path:polygon'),traced.length+11,t.id);
+    assert.equal(count('app','clip-path:polygon'),traced.length+traced.filter(p=>t.startingXI.includes(p.id)).length,t.id);
     for(const p of t.players){const pts=audit.clips[p.id];assert.ok(pts.length>=6&&pts.length%2===0&&pts.every(x=>x>=0&&x<=418),p.id);if(audit.offsetY[p.id])assert.ok(p.portrait.row>0,p.id);}
     for(const p of t.players)assert.ok(get('app').innerHTML.includes(p.nameKo),p.id);
     run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),t.players.length+1,t.id);run('state.rosterView="cards"');
@@ -1081,8 +1081,8 @@ setTimeout(()=>{
     for(let page=1;page<=pages;page++){
       run('state.rivalPriority="'+priority+'";state.rivalPage='+page+';renderRivals()');
       assert.ok(get('rival-pagination').innerHTML.includes(page+' / '+pages));
-      assert.equal(count('app','class="rival-card"'),Math.min(24,expected.length-(page-1)*24));
-      for(const [,card] of get('app').innerHTML.matchAll(/<article class="rival-card">(.*?)<\/article>/gs)){
+      assert.equal(count('rival-results','class="rival-card"'),Math.min(24,expected.length-(page-1)*24));
+      for(const [,card] of get('rival-results').innerHTML.matchAll(/<article class="rival-card">(.*?)<\/article>/gs)){
         pairs.push([...card.matchAll(/href="#club\/([^"]+)"/g)].map(m=>m[1]).join('|'));
       }
     }

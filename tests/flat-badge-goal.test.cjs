@@ -22,6 +22,11 @@ ctx.showPitchGoal(s,{side:'away',minute:90,stoppageMinute:3,playerName:'홍길�
 assert.match(node.innerHTML,/90\+3′ 홍길동/);
 assert.match(node.innerHTML,/data-team="own"/);
 assert.match(node.innerHTML,/pitch-goal-ribbon/);
-assert.match(game,/s.spatialRevealed\+\+\];refresh=true;[\s\S]{0,210}?spatialPopup\(s,e\)/);
+// The result block also handles missed penalties. Check the goal branch
+// through its handoff, independently of the length of the miss handling.
+const reveal=game.indexOf("const e=events[s.spatialRevealed++];");
+const hold=game.indexOf("if(s.goalScene)break;",reveal);
+assert.ok(reveal>=0&&hold>reveal);
+assert.match(game.slice(reveal,hold),/if\(cinematic&&e.type==="goal"\)\{[^\n]+\}\s*spatialPopup\(s,e\);/);
 assert.match(css,/pointer-events:none;z-index:4/);
 console.log('PASS: 6 enhancement levels, inline and mini cards, kickoff both halves, goal flashes for both teams at shot outcome.');

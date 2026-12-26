@@ -1,10 +1,12 @@
 // FORZA ELEVEN career match renderer. Presentation only: never starts a worker,
 // calls a simulator, owns a match clock, or returns a match result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
-import {getPalette} from './portrait-palette.mjs?v=1-ready16';
+import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16';
 import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
+import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
+import {duelPose,resetDuel} from './duel-pose.mjs?v=duel17';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=3';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9';
@@ -43,14 +45,14 @@ let assetsPromise=null;
 let previousSlow=false;
 const get=async (name,binary=false)=>{const r=await fetch(files(name));if(!r.ok)throw Error(name+' '+r.status);return binary?r.arrayBuffer():r.json();};
 export function warmPortraits(players){
- for(const player of players||[])getPalette(player.profile||player);
+ warmPalettes(players);
 }
 export function preload(quality="auto"){
  if(!assetsPromise)assetsPromise=Promise.all([new GLTFLoader().loadAsync(files('player-03.glb')),get('player-03-lod.json'),get('player-03-lod.bin',true),get('player-03-gaits.json'),get('player-03-actions.json')]).catch(error=>{assetsPromise=null;throw error;});
  // Prepare the pitch atlas before the live clock starts, when possible.
  if(typeof document!=='undefined'&&!preload.scheduled){
   preload.scheduled=true;
-  const compact=!kickoffQuality(0,window.navigator,quality).antialias;
+  const compact=quality==='auto'&&(previousSlow||window.innerWidth<640||!kickoffQuality(0,window.navigator,quality).antialias);
   const idle=fn=>window.requestIdleCallback?window.requestIdleCallback(fn,{timeout:320}):window.setTimeout(fn,0);
   idle(()=>createGrass(compact));
   assetsPromise.then(([gltf])=>idle(()=>gltf.scene.traverse(o=>{
@@ -325,10 +327,13 @@ function applyConstants(avatar,constants){
  function refreshSize(){
   if(disposed||!renderer)return;
   const w=host.clientWidth,h=host.clientHeight;
-  if(!w||!h||w===width&&h===height&&renderer.getPixelRatio()===pixelRatio)return;
+  if(!w||!h)return;
+  const canvas=renderer.domElement;
+  const resize=canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio);
+  if(!resize&&w===width&&h===height)return;
   // setPixelRatio() resizes the canvas internally. Set both dimensions
   // and resolution in one pass to avoid clearing the WebGL buffer twice.
-  width=w;height=h;renderer.setDrawingBufferSize(w,h,pixelRatio);
+  width=w;height=h;if(resize)renderer.setDrawingBufferSize(w,h,pixelRatio);
   camera.aspect=w/h;camera.updateProjectionMatrix();force=true;
   return true;
  }
@@ -369,7 +374,19 @@ function applyConstants(avatar,constants){
   players.length=0;currentById.clear();resources.clear();scene?.clear();
  }
  try{
-  renderer=new T.WebGLRenderer({antialias:initial.antialias&&!compact,powerPreference:'high-performance',alpha:false});
+  // Allocate the backing store before requesting WebGL. Resizing a live
+  // context here can wait on every previously queued upload and paint.
+  const surface=document.createElement('canvas');
+  pixelRatio=Math.min(window.devicePixelRatio||1,previousSlow&&compact?clamp(630/Math.max(1,host.clientWidth),.54,1):initial.pixelRatio);
+  width=host.clientWidth||1;height=host.clientHeight||1;
+  surface.width=Math.max(1,Math.floor(width*pixelRatio));
+  surface.height=Math.max(1,Math.floor(height*pixelRatio));
+  renderer=new T.WebGLRenderer({canvas:surface,antialias:initial.antialias&&!compact,powerPreference:'high-performance',alpha:false});
+  // Three checks both extensions on the first texture upload. Query while
+  // the GL queue is empty, before uploads or material compilation can make
+  // a synchronous capability check stall the loading animation.
+  renderer.extensions.has('OES_texture_float_linear');
+  renderer.extensions.has('EXT_texture_filter_anisotropic');
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.domElement.setAttribute('aria-label','실시간 3D 경기장');renderer.domElement.setAttribute('role','img');host.append(renderer.domElement);
   await yieldTask();
   if(stopped()){dispose();return null;}
@@ -379,7 +396,7 @@ function applyConstants(avatar,constants){
   // avatar's complete rig after posing. Avoid a second traversal of all 25
   // rigs in WebGLRenderer.render(), including the ones outside the camera.
   scene.updateMatrixWorld(true);scene.matrixWorldAutoUpdate=false;
-  resolution(previousSlow&&compact?clamp(630/Math.max(1,host.clientWidth),.54,1):initial.pixelRatio);
+  camera.aspect=width/height;camera.updateProjectionMatrix();
   observer=new ResizeObserver(()=>{
    if(!disposed&&!host.hidden&&refreshSize())refreshPaused();
   });observer.observe(host);
@@ -558,6 +575,10 @@ function applyConstants(avatar,constants){
     const vx=q.speed??0;
     currentById.set(index,{...q,id:"assistant-"+index,number:"",vx:vx/105,vy:0,worldX,worldZ:(q.y-.5)*68,speed:Math.abs(vx)});
    }
+   // A tackle or a fall takes precedence for both sides of a shoulder clash.
+   let contact=!scorer&&!model.restart&&model.contact;
+   const tackle=model.challenge;
+   if(contact&&tackle&&(tackle.id===contact.id||tackle.id===contact.otherId||tackle.victim===contact.id||tackle.victim===contact.otherId))contact=null;
    let active=0,visible=0;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById.get(i);
@@ -569,10 +590,8 @@ function applyConstants(avatar,constants){
      for(const [bone,q] of slot.pointing)bone.quaternion.copy(q);
      slot.pointing=null;
     }
-    if(slot.groundPose){
-     for(const [joint,q] of slot.groundPose)joint.quaternion.copy(q);
-     slot.groundPose=null;
-    }
+    resetContact(slot);
+    if(slot.duelRig?.active)resetDuel(slot);
     resetThrow(slot);resetCelebration(slot);
     if(!p){slot.root.visible=false;slot.id=null;continue;}
     const official=i>=PLAYERS,assistant=i>PLAYERS,challenge=model.challenge;
@@ -624,9 +643,13 @@ function applyConstants(avatar,constants){
     slot.bank=(slot.bank||0)+(bank-(slot.bank||0))*easePose;
     // Sell the step with the shoulders, or brace over the protected foot.
     const duel=driving&&p.duel;
+    // Keep the passing stride under pressure. Shots and set pieces have
+    // dedicated upper-body tracks which must take priority.
+    const bracing=contact&&!official&&!keeper&&(contact.id===p.id||contact.otherId===p.id)&&
+     (!release||release.kind==="pass"&&!release.header&&!release.restart);
     // Blend the animated touches back in after a trap or shoulder challenge.
     // Reset on cuts and possession changes so a new player never inherits a lean.
-    const cushion=driving&&(p.receiving||duel)?1:0;
+    const cushion=driving&&(p.receiving||duel||bracing)?1:0;
     slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
     let brace=-slot.bank-(duel?duel.lean*.31:0);
     if(!scorer&&!keeper&&!model.restart&&range<3&&b.worldY<2.5&&p.row){
@@ -706,6 +729,7 @@ function applyConstants(avatar,constants){
     if(release?.header&&!keeper)headerPose(slot,release,scale,displayBall);
     if(p.cheer){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
+    if(bracing)duelPose(slot,contact,p,snap.players,poseHeading);
     if(carrier&&(!release||release.age<0&&!release.header)&&!scorer&&b.worldY<=radius+.015&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
@@ -738,40 +762,7 @@ function applyConstants(avatar,constants){
       displayBall.lerp(glovePoint,w);displayBall.y=Math.max(radius,displayBall.y);onGlove=true;
      }
     }
-    if((sliding||falling||reaching)&&!keeper&&!scorer){
-     // Pose the two bodies on the recorded contact axes. Restore the
-     // animated joints above on every redraw, including a paused replay.
-     const age=challenge.age,dive=reaching&&challenge.kind==="keeper";
-     const down=smooth(falling?.055:-.045,falling?.46:.26,age)*(1-smooth(reaching&&!dive?.36:.7,challenge.foul?1.28:1.46,age));
-     const joint=n=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
-     const pose=slot.contactBones??=["pelvis","spine","thigh.R","thigh.L","shin.L","upper_arm.R","upper_arm.L","shin.R"].map(n=>{
-      const j=joint(n);return [j,j.quaternion.clone()];
-     });
-     for(const [bone,q] of pose)q.copy(bone.quaternion);
-     slot.groundPose=pose;
-     const [[hip],[spine],[right],[left],[knee],[arm],[other],[shin]]=pose;
-     if(reaching&&!dive){
-      // A standing trip extends one boot and bends the supporting knee.
-      hip.rotateX(.24*down);hip.rotateZ(.17*down);right.rotateX(-1.19*down);shin.rotateX(.18*down);
-      left.rotateX(-.56*down);knee.rotateX(.53*down);
-      arm.rotateZ(.5*down);other.rotateZ(-.64*down);
-     }else{
-      hip.rotateX((sliding?-1.21:dive?1.24:1.4)*down);
-      spine.rotateX((sliding?.69:dive?.02:-.15)*down);
-      hip.rotateZ((sliding?.26:dive?.56:-.42)*down);
-      right.rotateX((sliding?-.32:.24)*down);left.rotateX((sliding?-.91:.53)*down);
-      knee.rotateX(.87*down);arm.rotateZ(.7*down);other.rotateZ(-.7*down);
-      if(!sliding){
-       arm.rotateX((dive?-1.85:-1.15)*down);other.rotateX((dive?-1.85:-1.05)*down);
-       shin.rotateX(.5*down);
-      }
-     }
-     slot.root.updateMatrixWorld(true);
-     const feet=slot.floorBones??=["foot.L","foot.R","pelvis","chest","head","hand.L","hand.R"].map(joint);
-     let floor=Infinity;
-     for(const bone of feet)floor=Math.min(floor,bone.getWorldPosition(ray).y);
-     slot.root.position.y+=(.095*scale-floor)*down;
-    }
+    if((sliding||falling||reaching)&&!keeper&&!scorer)contactPose(slot,challenge,sliding,falling,scale);
     if(official)slot.root.userData.prop.visible=!!(assistant||card);
     if(signal||card||assistant){
      // Point the right arm at the spot in avatar space, restoring the gait
@@ -828,7 +819,7 @@ function applyConstants(avatar,constants){
    const holder=snap.players.find(p=>p.id===b.carrierId);
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;
-   const hit=model.challenge,duel=hit?.foul&&hit.fall&&hit.age>=.1&&hit.age<1.3&&!scorer;
+   const hit=model.challenge,duel=hit?.foul&&(hit.fall||hit.offenderFall||hit.penalty)&&hit.age>=.1&&hit.age<1.3&&!scorer;
    const offender=duel&&snap.players.find(p=>p.id===hit.id);
    const shown=duel?snap.players.find(p=>p.id===hit.victim):scorer||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
    const labelHeight=p=>p?cameraScale*(players[(p.side==='home'?0:11)+p.index]?.shape?.scale??1)*1.87+.08:0;

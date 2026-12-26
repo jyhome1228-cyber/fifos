@@ -30,7 +30,7 @@ function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=1
 }
 for(const speed of [1,2,4]){
  const goal={minute:13,side:"home",at:.5,type:"goal",xg:.3};
- const {frame,s,visible}=setup({speed,view:"2d",timeline:[goal]});
+ const {frame,s,visible,alerts}=setup({speed,view:"2d",timeline:[goal]});
  frame(1500/speed*.51);
  assert.equal(s.spatialProgress,.5);
  assert.equal(visible().home.goals,1);
@@ -39,6 +39,7 @@ for(const speed of [1,2,4]){
  assert.equal(s.spatialProgress,.5);
  frame(5);
  assert.ok(!s.goalScene&&s.spatialProgress>.5);
+ assert.deepEqual(alerts,[goal]);
  assert.equal(visible().home.goals,1);
 }
 for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["confirmed","overturned"])for(const at of [.5,1]){
@@ -163,6 +164,7 @@ for(const type of ["goal","save","miss"])for(const speed of [1,4]){
  assert.equal(visible().events.length,0);
  for(let n=0;n<28&&!s.ruling&&!s.goalScene;n++)frame(100);
  assert.equal(alerts.at(-1).type,type);
+ assert.deepEqual(alerts.map(e=>e.type),["penalty",type]);
  assert.equal(visible().home.goals,Number(type==="goal"));
  assert.equal(s.spatialProgress,kick.at);
  frame(950);

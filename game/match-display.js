@@ -4,7 +4,7 @@
  // engine's fixed-step samples). Both presentations receive that same object.
  const script=root.document?.currentScript?.src;
  let modulePromise=null;
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -32,7 +32,11 @@
   return best;
  }
  function mount(canvas,host,onSelect,onStatus,loadRenderer=rendererModule){
-  const flat=root.FIFOSPitch.mount(canvas,onSelect);
+  // When the intro owns the hidden canvas the live controller only needs
+  // the frame for WebGL. Build the 2D stadium on demand for a visible
+  // fallback or a deliberate mode switch.
+  let flat;
+  const flatView=()=>flat??=root.FIFOSPitch.mount(canvas,onSelect);
   let disposed=false,selected="2d",status="2d",camera="broadcast",zoom=1,view=null,last=null,appearance=null;
   let mounting=false,generation=0,releaseTimer=null;
   const report=(mode,message="")=>{status=mode;onStatus?.(mode,message);};
@@ -47,7 +51,7 @@
      const save=keeperContact(s,model.minute,clock);
      view.draw(model,{ownHome:s.ownHome,clock,save,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
-   }else flat?.drawModel?.(s,model);
+   }else if(!canvas.hidden)flatView()?.drawModel?.(s,model);
   }
   function cancelRelease(){
    if(releaseTimer!==null){root.clearTimeout(releaseTimer);releaseTimer=null;}
@@ -113,9 +117,9 @@
     const clock=Math.max(0,viewClock(s,minute,progress)),refresh=force||!last||last.frames!==s.frames||last.model.minute!==minute&&last.clock===clock;
     last={s,model,clock,frames:s.frames};drawCurrent(refresh);
    },
-   show(s){if(selected!=="2d")setMode("2d");flat?.show(s);},
-   play(...args){return flat?.play(...args)||0;},
-   replay(...args){return flat?.replay(...args)||0;},
+   show(s){if(selected!=="2d")setMode("2d");if(!disposed)flatView()?.show(s);},
+   play(...args){return !disposed&&flatView()?.play(...args)||0;},
+   replay(...args){return !disposed&&flatView()?.replay(...args)||0;},
    metrics(){return view?.metrics()||null;},
    destroy(){if(disposed)return;disposed=true;releaseView();flat?.destroy?.();last=null;host.hidden=true;host.dataset.active="false";}
   };

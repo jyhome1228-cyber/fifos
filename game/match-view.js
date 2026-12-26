@@ -396,7 +396,7 @@
   }
   if(model.restart?.kind==="corner"){const [x,y]=xy(model.restart);ctx.save();ctx.strokeStyle="#ffe8a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffffff30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
-  const hit=model.challenge,duel=hit?.foul&&hit.age>=.1&&hit.age<1.3&&hit.fall;
+  const hit=model.challenge,duel=hit?.foul&&hit.age>=.1&&hit.age<1.3&&(hit.fall||hit.offenderFall||hit.penalty);
   markers?.prepare(model);
   ctx.textAlign="center";
   for(let i=0;i<model.players.length;i++){
@@ -497,7 +497,7 @@
   const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],next=samples[i+1]||a;
   // The whistle is at the collision. The PK setup is a separate camera cut,
   // never an interpolated run of the fouled player, taker, keeper and ball.
-  const setup=a.challenge?.penalty&&!a.restart&&next.restart?.kind==="penalty"&&at<next.step;
+  const setup=a.challenge?.foul&&!a.restart&&next.restart&&(next.restart.kind==="penalty"||next.restart.kind==="freekick")&&at<next.step;
   const b=setup?a:next,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1);
 
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
@@ -591,6 +591,9 @@
    if(age>=1.04)official.card=ref.card;
   }
   const sample=t<.5?a:b,tackle=sample.challenge;
+  const body=b.contact||a.contact;
+  const bodyAge=body&&body.age+(at-(b.contact?b:a).step)*.1;
+  const shoulder=body&&!restart&&!e&&bodyAge>=0&&bodyAge<.4?{...body,age:bodyAge}:null;
   const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-sample.step)*.1}:null;
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   // Track the live line, leaving the actual decision frozen at pass release.
@@ -605,7 +608,7 @@
    const trackX=end?lerp(start?.x??end.x,end.x,t)/105:x;
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
   });
-  return {minute,official,assistants,challenge,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  return {minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
 
  }
  function mount(canvas,onSelect){

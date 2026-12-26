@@ -4133,7 +4133,8 @@ function renderMatchLoading(){
  const badge=t=>logo(t,"md-badge",true);
  const entry=(t,label)=>`<div><small>${label}</small>${badge(t)}<strong>${name(t)}</strong></div>`;
  const reduced=s.matchDuration===MATCH_LOADING_MS/3;
- el.innerHTML=`<dialog id="match-loading" class="md-air" aria-labelledby="match-loading-title" style="--club:${clubColor(own)};--home:${clubColor(home)};--away:${clubColor(away)};--offset:-${elapsed}ms;--length:${s.matchDuration}ms">
+ const compact=window.navigator?.hardwareConcurrency<=4||window.navigator?.deviceMemory<=4;
+ el.innerHTML=`<dialog id="match-loading" class="md-air" data-compact="${!!compact}" aria-labelledby="match-loading-title" style="--club:${clubColor(own)};--home:${clubColor(home)};--away:${clubColor(away)};--offset:-${elapsed}ms;--length:${s.matchDuration}ms">
  <style>
  #match-loading.md-air{position:fixed;inset:0;margin:auto;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#061329;color:white;text-align:center;--md-font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",Arial,sans-serif;font-family:var(--md-font);isolation:isolate}
  .md-air::backdrop{background:#061329}
@@ -4160,6 +4161,15 @@ function renderMatchLoading(){
  @keyframes mdType{0%,19%{opacity:0;clip-path:inset(100% 0 0);transform:scale(.76)}25%,43%{opacity:1;clip-path:inset(0);transform:scale(1)}50%,100%{opacity:0;transform:scale(1.06)}}
  @keyframes mdCut{0%,40%{transform:translateX(-135%) skewX(-15deg)}50%{transform:translateX(0) skewX(-15deg)}60%,100%{transform:translateX(135%) skewX(-15deg)}}
  @keyframes mdScene{0%,47%{opacity:0;transform:translateY(4%)}56%,100%{opacity:1;transform:none}}
+ .md-air[data-compact="true"] .md-badge{filter:none}
+ .md-air[data-compact="true"] .md-open .md-badge{animation-name:mdRise}
+ .md-air[data-compact="true"] .md-light{background:linear-gradient(180deg,#061329bf,transparent 50%,#041023)}
+ .md-air[data-compact="true"] .md-type{inset:40% 0;width:100%;height:20%;animation-name:mdFade;text-shadow:none}
+ .md-air[data-compact="true"] .md-cut{display:none}
+ .md-air[data-compact="true"] .md-final{animation-name:mdReveal}
+ @keyframes mdRise{from{transform:scale(1.16)}to{transform:scale(.93)}}
+ @keyframes mdFade{0%,19%{opacity:0;transform:translateY(10%)}26%,41%{opacity:1;transform:none}49%,100%{opacity:0}}
+ @keyframes mdReveal{0%,43%{opacity:0}54%,100%{opacity:1}}
  @media(prefers-reduced-motion:reduce){.md-air *{animation:none!important}.md-air .md-final{opacity:1}.md-air .md-cut,.md-air .md-track{display:none}}
  </style>
  ${stadiumPhoto(home,"md-bg",true).replace('loading="lazy"','loading="eager"')}<div class="md-light"></div>

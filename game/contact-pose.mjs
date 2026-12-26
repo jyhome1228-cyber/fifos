@@ -1,0 +1,118 @@
+// Player 03: the limb chains extend along +Y. Pitch angles below are
+// measured against the pitch, not the rotating hips or the sampled stride.
+import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
+const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
+const x=new T.Vector3(1,0,0),z=new T.Vector3(0,0,1),rotation=new T.Quaternion(),turn=new T.Quaternion();
+const rigs=new WeakMap();
+function bind(slot){
+ const joint=name=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
+ const pelvis=joint('pelvis'),spine=joint('spine'),chest=joint('chest'),head=joint('head');
+ const limb=side=>['thigh','shin','foot','upper_arm','forearm','hand'].map(name=>joint(name+'.'+side));
+ const right=limb('R'),left=limb('L');
+ const joints=[pelvis,spine,chest,head,...right,...left];
+ const saved=joints.map(b=>b.quaternion.clone());
+ // Local support points on the boot, knee, elbow and palm. A wrist or
+ // ankle alone is not the lowest point when a player is on the turf.
+ const support=[[pelvis,0,.112],[spine,0,.13],[chest,.11,.127],[head,.105,.115]];
+ for(const [,knee,foot,,elbow,hand] of [right,left]){
+  // Three studs and the toe, sampled from the Player 03 boot in its
+  // own local space. The toe points down when the back knee folds.
+  support.push([knee,0,.033],[foot,-.022,.013,.025],[foot,.068,.005,.139],
+   [foot,.10,.007,.131],[foot,.225,.008,.012],[foot,.233,.008,-.015],
+   [elbow,0,.056],[hand,0,.035],[hand,.103,.015,-.023]);
+ }
+ const rig={pelvis,spine,chest,head,right,left,joints,saved,support,y:0,active:false};
+ rigs.set(slot,rig);
+ return rig;
+}
+export function resetContact(slot){
+ const rig=rigs.get(slot);
+ if(!rig?.active)return;
+ for(let i=0;i<rig.joints.length;i++)rig.joints[i].quaternion.copy(rig.saved[i]);
+ slot.root.position.y=rig.y;
+ rig.active=false;
+}
+// Time, hip pitch, neck pitch, then for each side:
+// hip flexion, knee bend, boot angle, arm reach, elbow bend and spread.
+// The front foot takes the load before the rear knee leaves the grass.
+const tuck=[.754,1.10,-.44, -.51,1.49,2.83, -.38,1.06,.37, .06,2.18,2.86, -.32,.98,-.48];
+const kneel=[.875,.88,-.38, -.23,1.75,2.76, -.38,.75,.24, 1.40,2.42,2.18, -.12,.81,-.33];
+const plant=[1.065,.56,-.27, .35,1.41,2.13, -.43,.95,.20, 1.03,1.47,2.18, .02,.78,-.26];
+const stand=[1.27,.14,-.06, .12,.43,1.76, -.09,.47,.20, .34,.50,1.61, .02,.44,-.20];
+// A forward trip: break the fall with both hands, tuck a knee under
+// the hips, then plant the other foot to stand.
+const trip=[
+ [.12,.39,-.16, -.36,.78,2.2, .46,.36,.40, .54,.72,2.15, .52,.42,-.39],
+ [.276,1.03,-.39, -.75,.71,2.67, .37,.29,.35, .30,1.55,2.40, .35,.38,-.32],
+ [.48,1.33,-.49, -1.31,.52,2.83, -.41,1.52,.52, -1.22,.53,2.83, -.53,1.54,-.53],
+ [.63,1.28,-.50, -.90,1.08,2.86, -.38,1.31,.45, -.89,1.00,2.86, -.47,1.28,-.51],
+ tuck,kneel,plant,stand
+];
+const dive=[
+ [.12,.75,-.31, -.52,.39,2.29, .80,.46,.34, .48,1.19,1.92, .87,.36,-.28],
+ [.37,1.34,-.46, -1.28,.49,2.91, .89,.25,.33, -1.18,.65,2.96, .88,.20,-.28],
+ [.59,1.29,-.5, -.96,1.04,2.94, .17,.99,.30, -.93,1.01,2.94, .12,1.04,-.26],
+ tuck,kneel,plant,stand
+];
+// The tackler leads with one leg. His trailing arm braces behind the
+// body as the opposite foot folds underneath for the push off.
+const slide=[
+ [.14,-.35,.12, .96,.28,.88, -.79,.23,.36, 1.20,1.46,1.68, .30,.49,-.49],
+ [.35,-.82,.35, 1.49,.12,.92, -.70,.26,.35, 2.29,1.52,1.96, .51,.47,-.57],
+ [.59,-.71,.31, 1.48,.08,.98, -.65,.26,.36, 2.34,1.69,2.04, .44,.41,-.48],
+ [.856,.59,-.27, 1.62,1.83,2.16, -.35,.64,.49, 1.61,2.20,2.15, .41,.56,-.39],
+ [1.04,.58,-.31, .89,1.82,1.94, -.28,.53,.27, 1.18,1.76,2.15, .14,.50,-.29],
+ stand
+];
+const reach=[[.19,.27,-.12,1.10,.18,1.31,-.43,.56,.41,.41,.89,2.18,.24,.53,-.48]];
+function bend(joint,pitch,weight,spread=0){
+ rotation.setFromAxisAngle(x,pitch);
+ if(spread)rotation.premultiply(turn.setFromAxisAngle(z,spread));
+ joint.quaternion.slerp(rotation,weight);
+}
+function poseSide(chain,k,a,b,t,pitch,w,spread){
+ const [upper,knee,boot,arm,elbow,hand]=chain;
+ const thigh=a[k]+(b[k]-a[k])*t,shin=a[k+1]+(b[k+1]-a[k+1])*t;
+ const shoe=a[k+2]+(b[k+2]-a[k+2])*t;
+ const swing=a[k+3]+(b[k+3]-a[k+3])*t;
+ const flex=a[k+4]+(b[k+4]-a[k+4])*t;
+ const out=a[k+5]+(b[k+5]-a[k+5])*t;
+ bend(upper,Math.PI-thigh-pitch,w,spread);
+ bend(knee,shin,w);
+ bend(boot,shoe-(Math.PI-thigh+shin),w);
+ bend(arm,Math.PI-swing-pitch,w,out);
+ bend(elbow,-flex,w);
+ bend(hand,-.12,w);
+}
+export function contactPose(slot,challenge,sliding,falling,scale){
+ const keeper=!falling&&challenge.kind==='keeper';
+ const keys=falling?trip:sliding?slide:keeper?dive:reach;
+ const force=T.MathUtils.clamp((falling?challenge.victimFall:challenge.offenderFall)??1,0,1);
+ const age=challenge.age;
+ const t=age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
+ const w=smooth(falling?.015:0,keys===reach?.14:.18,t)*
+  (1-(keys===reach?smooth(.28,.59,t):smooth(1.035,1.27,t)));
+ resetContact(slot);
+ if(!w)return;
+ const rig=rigs.get(slot)||bind(slot);
+ rig.y=slot.root.position.y;
+ for(let i=0;i<rig.joints.length;i++)rig.saved[i].copy(rig.joints[i].quaternion);
+ rig.active=true;
+ let i=0;
+ while(i<keys.length-1&&keys[i][0]<t)i++;
+ const a=keys[Math.max(0,i-1)],b=keys[i],u=i?smooth(a[0],b[0],t):0;
+ const pitch=a[1]+(b[1]-a[1])*u;
+ bend(rig.pelvis,pitch,w);
+ bend(rig.spine,0,w);
+ bend(rig.chest,0,w);
+ bend(rig.head,a[2]+(b[2]-a[2])*u,w);
+ poseSide(rig.right,3,a,b,u,pitch,w,-.08);
+ poseSide(rig.left,9,a,b,u,pitch,w,.13);
+ slot.root.updateMatrixWorld(true);
+ let floor=Infinity;
+ for(const [joint,along,radius,offset=0] of rig.support){
+  const m=joint.matrixWorld.elements;
+  floor=Math.min(floor,m[13]+m[5]*along+m[9]*offset-radius*scale);
+ }
+ slot.root.position.y+=(.008*scale-floor)*(floor<0?1:w);
+}

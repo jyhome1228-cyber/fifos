@@ -233,8 +233,11 @@
  function capture(w,minute){const b=w.ball,r=w.official,packet=recordPositions(w.players,b.owner);
   const official=r?{x:r.x/W,y:r.y/H,vx:r.vx/W,vy:r.vy/H,...(w.restart?.kind==="penalty"?{pointAge:w.time-w.restart.whistle,spotX:w.restart.point.x/W,card:w.challenge?.card}:{})}:null;
   const flag=w.flag&&w.time-w.flag.time<flagDuration?w.flag.dir:0;
-  return {minute,official,lines:w.lines,flag,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",receiver:b.flight.receiver,restart:b.flight.restart,cross:!!b.flight.cross}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H}:null};}
+  // One transient contact per frame; no per-player animation allocations.
+  const hit=w.shoulder,contact=hit&&!w.restart&&w.time-hit.time<.4?{...hit,age:w.time-hit.time}:null;
+  return {minute,official,lines:w.lines,flag,contact,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",receiver:b.flight.receiver,restart:b.flight.restart,cross:!!b.flight.cross}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
+  w.shoulder=null;
   const b=w.ball;const taker=nearest(w.players.filter(p=>p.active&&p.side===side&&(kind==="goalkick"?p.row===0:p.row>0)),point);w.restart={side,point,kind,left:delay,takerId:taker?.id||null,...extra};w.counter=null;w.lastPass=null;w.receipt=null;delete b.visibility;Object.assign(b,point,{z:0,side,owner:null,flight:null,vx:0,vy:0,vz:0});w.phase=kind==="kickoff"?"킥오프 준비":kind==="throw"?"스로인 준비":kind==="corner"?"코너킥 준비":kind==="freekick"?"프리킥 준비":kind==="penalty"?"페널티킥 준비":"골킥 준비";
  }
  // Keep a dead ball separate from live GK possession. The last shot runs
@@ -795,27 +798,48 @@
   }
   return chase;
  }
- function separate(players,ball,live,contact){
+ // The normal points from the first runner towards the second. Contest
+ // strength reflects the change of momentum borne by each shoulder.
+ function shoulderContact(w,a,b,ux,uy,closing,weight){
+  if(w.shoulder&&w.time-w.shoulder.time<.58)return;
+  const aSide=Math.abs(a.vx*uy-a.vy*ux),bSide=Math.abs(b.vx*uy-b.vy*ux);
+  if(aSide+bSide<2||closing<.35)return;
+  const impact=clamp(.22+closing*.09+Math.min(aSide,bSide)*.03,.24,.88);
+  w.shoulder={id:a.id,otherId:b.id,time:w.time,yaw:Math.atan2(ux,uy),otherYaw:Math.atan2(-ux,-uy),
+   strength:clamp(2*impact*weight,.18,1),otherStrength:clamp(2*impact*(1-weight),.18,1)};
+ }
+ function separate(players,w){
+  const ball=w.ball,live=!w.restart&&ball.z<2.5,hit=w.restart?.foulHold?w.challenge:null;
   for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
    const a=players[i],b=players[j],dx=b.x-a.x,dy=b.y-a.y;
    if(Math.abs(dx)>2.15||Math.abs(dy)>2.15)continue;
-   // A dead-ball separation would immediately push this pair 2.15 m
-   // apart, before the clipped leg or the keeper's contact can be seen.
-   if(contact&&(a.id===contact.id&&b.id===contact.victim||b.id===contact.id&&a.id===contact.victim))continue;
-   // Ease out of close contact as the ball leaves the duel.
-   // A sweeping keeper also needs to reach the dribbler. Treating every
-   // keeper as off-ball forced a 2.15 m gap, outside the 1.65 m foul radius.
+   const fixedA=hit&&(a.id===hit.id||a.id===hit.victim),fixedB=hit&&(b.id===hit.id||b.id===hit.victim);
+   const pair=fixedA&&fixedB;
    const contest=a.row&&b.row||!a.row&&b.id===ball.owner||!b.row&&a.id===ball.owner;
    const proximity=live&&a.side!==b.side&&contest?Math.max(distance(a,ball),distance(b,ball)):5;
-   const duel=proximity<3,gap=lerp(1.12,2.15,clamp((proximity-3)/1.6,0,1)),len=Math.hypot(dx,dy);
-   if(len>=gap)continue;
-   const ux=len>.001?dx/len:1,uy=len>.001?dy/len:0;
-   const weight=duel?clamp(.5+(b.physical-a.physical)*.005,.33,.67):.5;
-   const shift=(gap-len)*.96;
+   const duel=proximity<3,gap=pair?.82:lerp(1.12,2.15,clamp((proximity-3)/1.6,0,1)),len=Math.hypot(dx,dy);
+   if(len>=gap&&!(duel&&len<1.24))continue;
+   // A full-speed pair can cross centres in a single tick. Resolve the
+   // collision on its incoming axis so the players never swap through it.
+   const vx=a.vx-b.vx,vy=a.vy-b.vy;
+   let ux=len>.001?dx/len:1,uy=len>.001?dy/len:0,space=len;
+   if(len<.72&&(duel||pair)){
+    const x=dx+vx*DT,y=dy+vy*DT,prev=Math.hypot(x,y);
+    if(prev>.01&&dx*x+dy*y<=.18*prev){
+     ux=x/prev;uy=y/prev;space=dx*ux+dy*uy;
+    }
+   }
+   const weight=duel?clamp(.5+(b.physical-a.physical)*.005,.33,.67):pair?.5:fixedA?0:fixedB?1:.5;
+   const normal=vx*ux+vy*uy;
+   if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight);
+   if(space>=gap)continue;
+   // Body clearance is firm. Give tactical spacing several steps to
+   // return after a pass or whistle, keeping grounded players anchored.
+   const shift=pair?gap-space:Math.min((gap-space)*.96,Math.max(1.08-space,.26));
    a.x=clamp(a.x-ux*shift*weight,.65,W-.65);a.y=clamp(a.y-uy*shift*weight,.65,H-.65);
    b.x=clamp(b.x+ux*shift*(1-weight),.65,W-.65);b.y=clamp(b.y+uy*shift*(1-weight),.65,H-.65);
    if(duel){
-    const closing=Math.max(0,(a.vx-b.vx)*ux+(a.vy-b.vy)*uy)*.72;
+    const closing=Math.max(0,normal)*.72;
     a.vx-=ux*closing*weight;a.vy-=uy*closing*weight;
     b.vx+=ux*closing*(1-weight);b.vy+=uy*closing*(1-weight);
    }
@@ -980,12 +1004,22 @@
   const kind=inBox?"penalty":"freekick",spot=inBox?{x:fx(94,ad),y:34}:point,wall=direct?w.players.filter(q=>q.active&&(event.type!=="red"||q!==o)&&q.side===opside&&q.row>0).sort((a,b)=>distance(a,point)-distance(b,point)).slice(0,Math.abs(point.y-34)<10?4:3).map(q=>q.id):[];
   decisions.push({...common,type:kind,direct});
   const card=event.type==="yellow"||event.type==="red"?event.type:null;
-  const fall=inBox||slide||direct||!!card;
+  // A brush can draw a whistle without toppling either runner. Use the
+  // incoming speed across the contact and the victim's balance, not a
+  // second random roll, to decide who has to get back up.
+  const gap=Math.max(.1,distance(p,o)),closing=((o.vx-p.vx)*(p.x-o.x)+(o.vy-p.vy)*(p.y-o.y))/gap;
+  const impact=Math.max(0,closing)+.26*Math.hypot(p.vx,p.vy)+.22*Math.hypot(o.vx-p.vx,o.vy-p.vy)+.025*(o.physical-p.physical);
+  // A sliding leg at full stretch often glances off the runner. The
+  // tackler can go to ground while the runner stays on their feet.
+  const threshold=slide?1.4+Math.max(0,gap-1.2)*2.7:1.1;
+  const fall=(inBox||slide||direct||!!card)&&impact>threshold;
+  const victimFall=fall?clamp(.45+impact*.08,.5,1):0,offenderFall=slide||!o.row?clamp(.46+Math.hypot(o.vx,o.vy)*.08,.5,1):0;
+  const grounded=fall||offenderFall>0;
   const ballAtFoot={x:w.ball.x,y:w.ball.y};
-  w.challenge={...challengePose(w,p,o),slide,fall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
+  w.challenge={...challengePose(w,p,o),slide,fall,victimFall,offenderFall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
    location:base.location,decisionId:id,carry:Math.min(2.4,Math.hypot(p.vx,p.vy)*.52),
    lunge:clamp((distance(p,o)-.85)*7.1,1.2,9)};
-  restart(w,side,spot,kind,inBox?2.3:direct?2.6:fall?1.6:.7,{whistle:w.time+whistleSteps*DT,takerId:taker?.id||p.id,direct,wall,decisionId:id,offenderId:o.id,foulHold:fall?1.3:.6});
+  restart(w,side,spot,kind,inBox?2.3:direct?2.6:grounded?1.6:.7,{whistle:w.time+whistleSteps*DT,takerId:taker?.id||p.id,direct,wall,decisionId:id,offenderId:o.id,foulHold:grounded?1.3:.6});
   Object.assign(w.ball,ballAtFoot);
   w.phase=slide?"슬라이딩 태클":o.row===0?"골키퍼 경합":"태클 경합";
  }
@@ -1044,7 +1078,7 @@
     steer(p,{x:p.x+Math.sin(yaw)*1.1,y:p.y+Math.cos(yaw)*1.1},max,DT,line);
    }else steer(p,{x:p.tx,y:p.ty},max,DT,line);
   }
-  separate(players,b,!w.restart&&b.z<2.5,w.restart?.foulHold?w.challenge:null);
+  separate(players,w);
   if(w.restart){
    const r=w.restart;r.left-=DT;
    if(r.foulHold){finishContact(w,players,r);return;}
