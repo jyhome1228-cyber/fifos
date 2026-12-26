@@ -1,0 +1,77 @@
+#game-app .pack-opening-mode{display:flex;align-items:center;gap:7px}
+#game-app .pack-opening-mode [role=radiogroup]{flex:1}
+#game-app .pack-opening-mode [data-pack-sound]{background:#0c2138;color:#abc3d8;border:1px solid #7192ac;min-height:42px;padding:0 11px;font:650 12px var(--frame-font);white-space:nowrap;margin-left:auto}
+#game-app .pack-opening-mode [data-pack-sound][aria-pressed=true]{background:#214567;color:#fff;border-color:#9ac4e2}
+#game-app .draw-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto}
+#game-app .fe-catalog .draw-actions .pack-btn{width:100%;min-width:0;padding:6px 2px;min-height:42px;line-height:1.3;word-break:keep-all;margin:0}
+#game-app .draw-actions .pack-btn:only-child{grid-column:1/-1}
+#game-app .fe-catalog .draw-actions .ten-open{background:#e3f2fe;border:1px solid #93bcd9;color:#103b60}
+#game-app .fe-catalog .draw-actions .ten-open:hover{background:#cbe6fb}
+#game-app #pack-reveal.ten-dialog{box-sizing:border-box;width:min(930px,96vw);max-width:none;max-height:94dvh;height:auto;padding:0;overflow:auto;background:#0b2036;color:white;border:1px solid #567593;box-shadow:0 20px 65px #07142680;font:550 13px var(--frame-font);letter-spacing:-.02em;overscroll-behavior:contain;margin:auto}
+#game-app #pack-reveal.ten-dialog::backdrop{background:#021124c9;backdrop-filter:blur(5px)}
+#game-app #pack-reveal.ten-review{width:min(480px,94vw)}
+.ten-dialog>header,.ten-dialog>footer,.ten-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px}
+.ten-dialog>header,.ten-dialog>footer{position:sticky;z-index:8;background:#112d49}
+.ten-dialog>header{top:0;border-bottom:1px solid #ffffff25;padding-block:6px}
+#game-app .ten-dialog>header h2{font:750 16px var(--frame-font);color:white;margin:0}
+#game-app .ten-dialog>header button{font-size:22px;min-width:40px;min-height:40px;border:0;background:none;color:white}
+.ten-dialog>footer{bottom:0;border-top:1px solid #ffffff25}
+#game-app .ten-dialog>footer .pack-btn{min-height:44px;margin:0;padding:6px 14px;background:#193956;color:white;border:1px solid #6383a1;font:700 14px var(--frame-font);min-width:110px}
+#game-app .ten-dialog>footer .primary{background:#b8e6ff;color:#0b2942;border-color:transparent}
+#game-app .ten-dialog>footer .primary:disabled{background:#455a70;color:#d6e1ea}
+.ten-review>footer .pack-btn{flex:1}
+.ten-cost{display:grid;grid-template-columns:34% 1fr;gap:20px;align-items:center;padding:20px 18px 0;background:radial-gradient(ellipse at left,#284866,transparent 68%)}
+.ten-foil{display:grid;place-items:center}
+#game-app .ten-foil .fe-wrapper{width:92%;transform:rotate(-5deg);margin:0}
+.ten-cost dl{margin:0;min-width:0}
+.ten-cost dl div{display:flex;align-items:center;justify-content:space-between;padding:9px 0;gap:4px;color:#c1d6e7}
+.ten-cost dd{margin:0;color:white;font-weight:750}
+.ten-cost dl div:nth-child(3){border-block:1px solid #ffffff30;padding:12px 0}
+.ten-cost dl div:nth-child(3) dd,.ten-cost dl div:last-child dd,.ten-summary b{color:#ace3ff}
+#game-app .ten-dialog>p{color:#c9d7e4;font-size:12px;padding:14px 18px;margin:0;line-height:1.5;word-break:keep-all}
+.ten-summary{flex-wrap:wrap;color:#cfdeeb;font-size:13px}
+.ten-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0 18px 16px}
+#game-app .ten-grid button{position:relative;background:#173653;border:1px solid #3a5673;padding:5px;color:white;min-width:0;border-radius:0;font:600 12px var(--frame-font)}
+#game-app .ten-grid button:first-child{background:linear-gradient(135deg,#8d713e,#382b17);border-color:#ffdb8f}
+#game-app .ten-grid button:is(:focus-visible,:hover){outline:2px solid #91dcff;outline-offset:1px}
+#game-app .ten-grid button>span{display:block;padding-top:5px}
+#game-app .ten-grid b{color:#ffe2a3}
+#game-app .ten-grid .pack-player-card{width:100%;margin:0}
+@keyframes ten-face{from{opacity:.05;transform:perspective(460px) rotateY(70deg) translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app .ten-grid[data-instant=false] button{animation:ten-face .26s calc(var(--n)*48ms) both}
+}
+@media(max-width:700px){
+ .ten-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 9px 12px}
+ .ten-dialog>header,.ten-dialog>footer,.ten-summary{padding-inline:11px}
+ .ten-summary{gap:4px;font-size:12px}
+ .ten-cost{padding:12px 12px 0;gap:12px;grid-template-columns:30% 1fr;font-size:12px}
+ #game-app .ten-dialog>footer .pack-btn{min-width:0;padding:6px 10px;font-size:13px}
+ #game-app .ten-results>footer .pack-btn{width:40%}
+ #game-app .ten-grid button{padding:3px}
+}
+@media(max-width:420px){.ten-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){
+ #game-app .fe-catalog .draw-actions .pack-btn{font-size:11px}
+ #game-app .pack-opening-mode [data-pack-sound]{padding:0 6px}
+}
+/* Metal rails and cut corners stay clear of the portrait, name and rating. */
+#game-app .pack-player-card[data-grade] .fe-card::after{
+ --rail:linear-gradient(150deg,#c8d4dc,#63788f 42%,#e4eaf0 73%,#728496);
+ background:var(--rail);padding:2.2%;z-index:5;box-shadow:none;
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude
+}
+#game-app .pack-player-card[data-grade=special] .fe-card::after{--rail:linear-gradient(135deg,#0e5b9a 8%,#abf6ff 15%,#1f91da 24% 50%,#83e9ff 57%,#08508c 67% 86%,#b2f3ff 94%);padding:2.7%}
+#game-app .pack-player-card[data-grade=elite] .fe-card::after{--rail:repeating-linear-gradient(125deg,#611b19,#ff7950 12%,#ffdfac 14%,#a42a21 17%,#812321 28%);padding:3%}
+#game-app .pack-player-card[data-grade=legend] .fe-card::after{--rail:linear-gradient(135deg,#9c621e 3%,#ffed9e 15%,#fffbe0 22%,#b47824 34%,#ffe5a0 47%,#a76512 59%,#ffe59c 79%,#ffffdc 84%,#975714);padding:3.3%}
+#game-app .pack-player-card:is([data-grade=special],[data-grade=elite],[data-grade=legend]) .fe-card::before{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:
+ linear-gradient(135deg,var(--rarity) 47%,transparent 49%) top left,
+ linear-gradient(-135deg,var(--rarity) 47%,transparent 49%) top right,
+ linear-gradient(45deg,var(--rarity) 47%,transparent 49%) bottom left,
+ linear-gradient(-45deg,var(--rarity) 47%,transparent 49%) bottom right;
+ background-repeat:no-repeat;background-size:13% 8%}
+#game-app #pack-reveal.ten-dialog{height:fit-content;min-height:0}
+#game-app #pack-reveal.ten-dialog .ten-cost dt{color:#c9dcec;font-size:13px}
+#game-app #pack-reveal.ten-dialog .ten-cost dl>div{border-color:#ffffff2b}
+#game-app #pack-reveal.ten-dialog footer button.pack-btn.primary:enabled{background:#b8e6ff!important;color:#0e2d47!important}
+#game-app #pack-reveal.ten-dialog footer button.pack-btn.primary:disabled{background:#455a70!important;color:#d6e1ea!important}

@@ -2335,14 +2335,31 @@ function packPanel(s){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpeci
 el.addEventListener("change",e=>{
  if(e.target.matches?.('input[name="pack-reveal-mode"]')&&state.tab==="packs")packUI.fast=e.target.value==="fast";
 });
+function presentDraw(result,extra={}){
+ const api=window.FIFOSPlayerPacks;
+ packUI.error="";packUI.collectionMode="owned";packUI.filter="all";
+ packUI.reveal={...extra,playerId:result.player?.id,cardId:result.record?.cardId,boxTickets:result.boxTickets,packId:result.pack.id,phase:"opening"};
+ const instant=packUI.fast||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true";
+ packUI.reveal.instant=!!instant;
+ window.ForzaPackSound?.play(result.boxTickets?"box":api.grade(result.player).id,instant);
+ if(instant)finishPackReveal();
+ else{render();packTimer=setTimeout(finishPackReveal,api.revealMs(result.player,!!result.boxTickets));}
+}
 function finishPackReveal(){clearTimeout(packTimer);packTimer=null;if(!packUI.reveal)return;packUI.reveal={...packUI.reveal,phase:"revealed"};if(state.page==="dashboard"&&["packs","cards"].includes(state.tab))render();}
 function closePackReveal(){
  const reveal=packUI.reveal;
+ if(reveal?.quote&&reveal.detail){
+  packUI.reveal={...reveal,detail:false,confirmRegister:false,instant:true};packUI.error="";render();
+  const dialog=el.querySelector(".ten-results");
+  if(dialog)dialog.scrollTop=reveal.scroll||0;
+  el.querySelector('[data-ten-index="'+reveal.index+'"]')?.focus({preventScroll:true});return;
+ }
+ if(reveal?.quote)packUI.error="";
  clearTimeout(packTimer);packTimer=null;packUI.reveal=null;render();
  // Wait for the shop tabs and collection search to restore their visible rows.
  window.requestAnimationFrame?.(()=>{
   if(packUI.reveal||state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return;
-  const target=reveal?.origin==="grid"?Array.from(el.querySelectorAll("[data-pack-player]")).find(b=>b.dataset.packPlayer===reveal.playerId):reveal?.detail?el.querySelector("[data-pack-last]"):el.querySelector('[data-pack-open="'+reveal?.packId+'"]');
+  const target=reveal?.quote?el.querySelector('[data-ten-review="'+reveal.packId+'"]'):reveal?.origin==="grid"?Array.from(el.querySelectorAll("[data-pack-player]")).find(b=>b.dataset.packPlayer===reveal.playerId):reveal?.detail?el.querySelector("[data-pack-last]"):el.querySelector('[data-pack-open="'+reveal?.packId+'"]');
   const visible=target&&!target.disabled&&target.getClientRects().length;
   const fallback=el.querySelector('.menu-packs .ct-tabs [aria-pressed="true"],.menu-cards .pack-filter-group .active');
   const button=visible?target:fallback||el.querySelector(".pack-collection-link button");
@@ -2351,7 +2368,7 @@ function closePackReveal(){
  });
 }
 function cancelRecruitConfirmation(){if(packUI.reveal){packUI.reveal={...packUI.reveal,confirmRegister:false};packUI.error="";render();}}
-function mountPackDialog(){const dialog=el.querySelector?.("#pack-reveal");if(!dialog)return;try{dialog.showModal?.()}catch{}dialog.addEventListener?.("cancel",event=>{event.preventDefault();if(packUI.reveal?.confirmRegister)cancelRecruitConfirmation();else if(packUI.reveal?.phase==="opening")finishPackReveal();else closePackReveal()});dialog.querySelector?.(packUI.reveal?.confirmRegister?"[data-pack-register-cancel]":packUI.reveal?.phase==="opening"?"[data-pack-skip]":"[data-pack-close]")?.focus?.();}
+function mountPackDialog(){const dialog=el.querySelector?.("#pack-reveal");if(!dialog)return;try{dialog.showModal?.()}catch{}dialog.addEventListener?.("cancel",event=>{event.preventDefault();if(packUI.reveal?.confirmRegister)cancelRecruitConfirmation();else if(packUI.reveal?.phase==="opening"){window.ForzaPackSound?.stop();finishPackReveal();}else closePackReveal()});dialog.querySelector?.(packUI.reveal?.confirmRegister?"[data-pack-register-cancel]":packUI.reveal?.phase==="opening"?"[data-pack-skip]":"[data-pack-close]")?.focus?.();}
 function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
  if(d.packSell){
   try{
@@ -2366,7 +2383,28 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
  }
  if(d.packRetry){packLoadError="";loadSpecialPacks();render();return true;}
  if(!packPlayers)return false;
- if(d.packSkip){finishPackReveal();return true;}if(d.packClose){closePackReveal();return true;}
+ if(d.packSound){
+  const on=window.ForzaPackSound?.toggle();b.setAttribute("aria-pressed",String(!!on));b.textContent=on?"효과음 켬":"효과음 끔";return true;
+ }
+ if(d.tenReview||d.tenConfirm||d.tenIndex!==undefined){
+  if(state.tab!=="packs")return true;
+  const r=packUI.reveal,c=state.career;
+  try{
+   if(d.tenReview&&!r){
+    packUI.error="";packUI.reveal={phase:"review",packId:d.tenReview,quote:api.batchQuote(c,d.tenReview)};render();
+   }else if(d.tenConfirm&&r?.phase==="review"&&r.packId===d.tenConfirm){
+    const q=api.batchQuote(c,r.packId);
+    if(q.free!==r.quote.free||q.balance!==r.quote.balance){r.quote=q;packUI.error="잔액이 변경되었습니다. 비용을 다시 확인하세요.";render();return true;}
+    const result=api.openTen(c,packPlayers,r.packId);
+    core.update(careerStorage(),c,result.next);state.career=result.next;readSaves();
+    presentDraw(result,{items:result.items,quote:result.quote});
+   }else if(d.tenIndex!==undefined&&r?.phase==="revealed"&&!r.detail&&r.items?.[d.tenIndex]){
+    packUI.reveal={...r,detail:true,scroll:b.closest("dialog")?.scrollTop,index:d.tenIndex,playerId:r.items[d.tenIndex].playerId};render();
+   }
+  }catch(e){packUI.error=e.message;render();}
+  return true;
+ }
+ if(d.packSkip){window.ForzaPackSound?.stop();finishPackReveal();return true;}if(d.packClose){closePackReveal();return true;}
  if(d.packRegisterCancel){cancelRecruitConfirmation();return true;}
  if(d.packRegister){if(packUI.reveal?.phase!=="revealed"||packUI.reveal.playerId!==d.packRegister)return true;try{if(!api.ledger(state.career,packPlayers).owned.includes(d.packRegister)||window.FIFOSRoster.recruits(state.career).some(p=>p.id===d.packRegister))throw Error("등록 가능한 선수가 아닙니다.");packUI.reveal={...packUI.reveal,confirmRegister:true};packUI.error="";}catch(e){packUI.error=e.message;}render();return true;}
  if(d.packRegisterConfirm){if(!packUI.reveal?.confirmRegister||packUI.reveal.phase!=="revealed"||packUI.reveal.playerId!==d.packRegisterConfirm)return true;try{if(state.lineupDirty)throw Error("선발 명단의 변경 사항을 먼저 저장하거나 취소하세요.");const prev=state.career,id=d.packRegisterConfirm,p=packPlayers.find(x=>x.id===id),next=window.FIFOSRoster.register(prev,packPlayers,rawClub(prev.clubId),id);core.update(careerStorage(),prev,next);transferToSquad(next,id,p.nameKo||p.name);render();return true;}catch(e){packUI.error=e.message||"선수 등록에 실패했습니다.";}render();return true;}
@@ -2381,9 +2419,7 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
   if(d.packRepeat){
    if(!r||r.detail||r.confirmRegister||r.phase!=="revealed"||r.cardId!==d.drawId||r.packId!==d.packRepeat||!api.freeCount(state.career,d.packRepeat))return true;
   }else if(r)return true;
-  try{const prev=state.career,result=api.open(prev,packPlayers,d.packRepeat||d.packOpen);core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();packUI.error="";packUI.collectionMode="owned";packUI.filter="all";packUI.reveal={playerId:result.player?.id,cardId:result.record?.cardId,boxTickets:result.boxTickets,packId:result.pack.id,phase:"opening"};
-   if(packUI.fast||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true")finishPackReveal();
-   else{render();packTimer=setTimeout(finishPackReveal,api.revealMs(result.player,!!result.boxTickets));}}catch(e){packUI.error=e.message||"선수팩 개봉에 실패했습니다.";render()}return true;}
+  try{const prev=state.career,result=api.open(prev,packPlayers,d.packRepeat||d.packOpen);core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();presentDraw(result);}catch(e){packUI.error=e.message||"선수팩 개봉에 실패했습니다.";render()}return true;}
  return false;
 }
 function dashboard(){

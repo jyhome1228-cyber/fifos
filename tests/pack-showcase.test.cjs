@@ -103,3 +103,23 @@ require("node:test")("four display grades keep the original draw pools and refle
   }
  }
 });
+
+require("node:test")("ten draws use inventory first, preserve single odds, and commit no partial charges",()=>{
+ const saved={...career,giftTickets:0,welcomeBundle:1},snapshot=JSON.stringify(saved);
+ const quote=P.batchQuote(saved,"premium");
+ assert.deepEqual([quote.free,quote.cost,quote.after],[2,40,10]);
+ const group=P.openTen(saved,players,"premium",()=>.3,()=>"2026-12-26T00:00:00Z");
+ let single=saved;
+ for(let i=0;i<10;i++)single=P.open(single,players,"premium",()=>.3,()=>"2026-12-26T00:00:00Z").next;
+ assert.deepEqual(group.next,single);
+ assert.equal(group.items.filter(i=>i.duplicate).length,9);
+ assert.equal(new Set(group.items.map(i=>i.cardId)).size,10);
+ assert.throws(()=>P.openTen(saved,players,"legendary"),/부족/);
+ assert.throws(()=>P.openTen(saved,players,"ticket-box"),/선수팩/);
+ const rich={...saved,seasonCarry:{ep:9000}};
+ const paid=P.openTen(rich,players,"all-ep",()=>.42);
+ assert.equal(P.purchaseSpent(paid.next),5600);
+ assert.equal(paid.quote.after,4400);
+ let n=0;assert.throws(()=>P.openTen(saved,players,"premium",()=>++n===13?NaN:.3),/난수/);
+ assert.equal(JSON.stringify(saved),snapshot);
+});
