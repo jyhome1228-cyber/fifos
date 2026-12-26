@@ -8,6 +8,13 @@ const C=globalThis.FIFOSCore,L=globalThis.FIFOSLive,P=globalThis.FIFOSPitch,D=gl
 const league=C.world([require('../data/england-division-1.json')])[0],team=league.teams[0],career=C.createCareer('3D 회귀 검수',league,team.id,'career-3d-regression');
 const s=L.create(career,league,'balanced');
 assert.equal(s.frames.length,90);
+// Quick results skip the playback buffers without changing scores, stats or fitness.
+const fast=L.create(career,league,'balanced',true);
+assert.equal(fast.frames.length,0);
+assert.deepEqual(fast.next,s.next);
+const opening=structuredClone(s.frames[0][0].players);
+for(const packet of s.frames)assert.ok(packet.at(-1).players.length);
+assert.deepEqual(s.frames[0][0].players,opening);
 const report=JSON.stringify(s.fixture),frames=s.frames;let samples=0,maxStep=0,previous=null;
 for(let n=1;n<=90;n++)for(const q of [0,.25,.5,.75,1]){
  const frame=P.spatialFrame(s,n,q),view=worldFrame(frame);

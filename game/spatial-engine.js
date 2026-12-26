@@ -80,7 +80,7 @@
    x=fx(geometry.depth,d),lane=geometry.lane,y=d>0?lane:H-lane;
    return {id,side,index:i,row,role:p.tacticalRole||"normal",position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
     leadership:Number.isFinite(p.stats?.leadership)?stat(p,"leadership"):75,pace:stat(p,"pace"),burst:5.8+skillDelta(stat(p,"pace"))*.045,pass:row===0?stat(p,"kicking"):stat(p,"passing"),shoot:stat(p,"shooting"),dribble:stat(p,"dribbling"),def:stat(p,"defending"),physical:stat(p,"physical"),reflexes:stat(p,"reflexes"),handling:stat(p,"handling"),keeper:stat(p,"diving")*.28+stat(p,"handling")*.20+stat(p,"reflexes")*.32+stat(p,"positioning")*.20,
-    drain:root.FIFOSFitness.drain(p,detail,tactic),fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,duel:prev?.id===id&&prev.duel?{...prev.duel}:null,firstTouch:prev?.id===id?prev.firstTouch:null,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
+    drain:root.FIFOSFitness.drain(p,detail,tactic),fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,cutOffset:prev?.id===id?prev.cutOffset:0,evade:prev?.id===id?prev.evade:0,duel:prev?.id===id&&prev.duel?{...prev.duel}:null,firstTouch:prev?.id===id?prev.firstTouch:null,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
   });
  }
  // Integrate the same decay used for receiver timing at fixed simulation steps.
@@ -93,8 +93,8 @@
  function foot(p){
   const normal=runningFoot(p),touch=p.firstTouch;
   if(!touch||p.hold>=touch.duration)return normal;
-  const t=clamp(p.hold/touch.duration,0,1),weight=(1-t)**2;
-  const pulse=Math.sin(Math.PI*t);
+  const t=clamp(p.hold/touch.duration,0,1),weight=1-t*t*(3-2*t);
+  const pulse=4*t*(1-t);
   return {x:clamp(lerp(normal.x,p.x+touch.dx,weight)+pulse*(touch.push||0),.12,W-.12),
    y:clamp(lerp(normal.y,p.y+touch.dy,weight)+pulse*(touch.open||0),.12,H-.12)};
  }
@@ -179,10 +179,50 @@
    return {x:pos,vx:(pos-old.x)/DT,target};
   });
  }
- function capture(w,minute){const b=w.ball,r=w.official;
+ // Record positions without keeping 22 full player objects for each of
+ // ~2,500 samples. A packet owns no references to mutable simulation state.
+ const lineups=new WeakMap(),recentPositions=new Map();
+ function recordPositions(players,owner){
+  let lineup=lineups.get(players);
+  const motion=new Float64Array(players.length*4);
+  let active=-1,duel,receiving=false,count=0;
+  for(const p of players){
+   if(!p.active)continue;
+   const prev=lineup?.[count];
+   if(!prev||prev.id!==p.id||prev.dir!==p.dir||prev.position!==p.position||prev.row!==p.row||prev.index!==p.index||prev.number!==p.number||prev.name!==p.name||prev.side!==p.side){
+    lineup=players.filter(q=>q.active).map(({id,side,index,row,position,number,name,dir})=>({id,side,index,row,position,number,name,dir}));
+    lineups.set(players,lineup);
+   }
+   const j=count*4;
+   motion[j]=p.x/W;motion[j+1]=p.y/H;motion[j+2]=p.vx/W;motion[j+3]=p.vy/H;
+   if(p.id===owner){
+    active=count;
+    if(p.duel)duel={kind:p.duel.kind,lean:p.duel.dy*p.duel.weight*p.dir};
+    receiving=!!p.firstTouch&&p.hold<p.firstTouch.duration;
+   }
+   count++;
+  }
+  return {lineup,motion,count,active,duel,receiving};
+ }
+ function readPositions(packet){
+  if(recentPositions.has(packet))return recentPositions.get(packet);
+  const {lineup,motion,count,active,duel,receiving}=packet,rows=[];
+  for(let i=0;i<count;i++){
+   const j=i*4,p=lineup[i];
+   const row={id:p.id,side:p.side,index:p.index,row:p.row,position:p.position,number:p.number,name:p.name,dir:p.dir,
+    x:motion[j],y:motion[j+1],vx:motion[j+2],vy:motion[j+3],active:i===active};
+   if(row.active&&duel)row.duel=duel;
+   if(row.active&&receiving)row.receiving=true;
+   rows.push(row);
+  }
+  if(recentPositions.size>=4)recentPositions.delete(recentPositions.keys().next().value);
+  recentPositions.set(packet,rows);
+  return rows;
+ }
+ function capture(w,minute){const b=w.ball,r=w.official,packet=recordPositions(w.players,b.owner);
   const official=r?{x:r.x/W,y:r.y/H,vx:r.vx/W,vy:r.vy/H}:null;
   const flag=w.flag&&w.time-w.flag.time<1.55?w.flag.dir:0;
-  return {minute,official,lines:w.lines,flag,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,players:w.players.filter(p=>p.active).map(p=>({id:p.id,side:p.side,index:p.index,row:p.row,position:p.position,number:p.number,name:p.name,dir:p.dir,x:p.x/W,y:p.y/H,vx:p.vx/W,vy:p.vy/H,...(p.id===b.owner&&p.duel?{duel:{kind:p.duel.kind,lean:p.duel.dy*p.duel.weight*p.dir}}:{}),...(p.id===b.owner&&p.firstTouch&&p.hold<p.firstTouch.duration?{receiving:true}:{}),active:p.id===b.owner})),ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",receiver:b.flight.receiver,restart:b.flight.restart,cross:!!b.flight.cross}:null,restart:w.restart?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H}:null};}
+  return {minute,official,lines:w.lines,flag,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",receiver:b.flight.receiver,restart:b.flight.restart,cross:!!b.flight.cross}:null,restart:w.restart?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
   const b=w.ball;const taker=nearest(w.players.filter(p=>p.active&&p.side===side&&(kind==="goalkick"?p.row===0:p.row>0)),point);w.restart={side,point,kind,left:delay,takerId:taker?.id||null,...extra};w.counter=null;w.lastPass=null;w.receipt=null;delete b.visibility;Object.assign(b,point,{z:0,side,owner:null,flight:null,vx:0,vy:0,vz:0});w.phase=kind==="kickoff"?"킥오프 준비":kind==="throw"?"스로인 준비":kind==="corner"?"코너킥 준비":kind==="freekick"?"프리킥 준비":kind==="penalty"?"페널티킥 준비":"골킥 준비";
  }
@@ -324,11 +364,13 @@
    // Cushion a quick pass across the body. A clean touch opens toward
    // space while a heavier touch keeps some of the incoming momentum.
    const marker=nearest(w.players.filter(q=>q.active&&q.side!==p.side&&q.row),p);
-   const side=marker&&distance(p,marker)<4?Math.sign(p.y-marker.y):0;
+   const space=marker?clamp((4-distance(p,marker))/2,0,1):0;
+   const side=space?clamp((p.y-marker.y)*1.6,-1,1)*space:0;
    const control=clamp((p.dribble-48)/50,0,1);
    const carry=(1-control)*.024;
    p.firstTouch={dx:dx*scale,dy:dy*scale,duration,
-    push:clamp(b.vx*carry,-.35,.35),open:clamp(b.vy*carry+side*control*.36,-.42,.42)};
+    push:clamp(b.vx*carry+p.vx*.036*control*(1-space),-.35,.35),
+    open:clamp(b.vy*carry+side*control*.36+p.vy*.035*(1-space),-.42,.42)};
   }
   b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.hold=0;p.evade=p.cutOffset=0;p.think=.15+hash(p.id+"control")*.22;Object.assign(b,foot(p));}
  function kick(w,p,point,kind,rng,extra={}){
@@ -482,6 +524,7 @@
   // Sell the wrong side first, then take the ball across the defender.
   // Keep one plan for this encounter, even as the defender changes sides.
   const ahead=marker?(marker.x-p.x)*p.dir:0;
+  const shield=p.duel?.kind==="shield"?p.duel:null;
   let move=p.duel;
   if(move?.kind==="shield"||move&&p.hold-move.start>=.7)move=null;
   if(!move&&p.hold>=.2&&gap<4.8&&gap>1.55&&ahead>.8&&p.evade&&p.row>=2&&
@@ -490,16 +533,21 @@
   }
   if(!move&&gap<2.2&&ahead<.65&&p.hold>.2){
    const strength=clamp(.56+skillDelta(p.physical,marker.physical)*.009,.32,.79);
-   move={kind:"shield",start:p.hold,weight:strength,dx:(p.x-marker.x)*.68/Math.max(.6,gap),dy:(p.y-marker.y)*.68/Math.max(.6,gap)};
+   const reach=.68/Math.max(.6,gap);
+   move={kind:"shield",start:shield?.start??p.hold,weight:lerp(shield?.weight||0,strength,.6),
+    dx:lerp(shield?.dx??0,(p.x-marker.x)*reach,.68),dy:lerp(shield?.dy??0,(p.y-marker.y)*reach,.68)};
+  }else if(!move&&shield&&shield.weight>.16){
+   move={...shield,weight:shield.weight*.45};
   }
   let goal=(p.evade||0)*risk*(4.5+3*control);
   if(move&&move.kind!=="shield"){
    const u=(p.hold-move.start)/.7;
-   const fake=move.kind==="feint"&&u<.32;
+   const plant=move.kind==="feint"?clamp((u-.18)/.30,0,1):1;
+   const transfer=plant*plant*(3-2*plant);
    move.weight=clamp(Math.min(.45+u*3,(1-u)*3),0,1);
-   move.dx=p.dir*(fake?.27:.5);
-   move.dy=move.side*(fake?-.34:.52);
-   goal=lerp(goal,move.side*(fake?-2:6),move.weight);
+   move.dx=p.dir*lerp(.27,.5,transfer);
+   move.dy=move.side*lerp(-.34,.52,transfer);
+   goal=lerp(goal,move.side*lerp(-2,6,transfer),move.weight);
   }
   p.duel=move;
   p.cutOffset=lerp(p.cutOffset||0,goal,.32+.18*control);
@@ -680,8 +728,9 @@
   for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
    const a=players[i],b=players[j],dx=b.x-a.x,dy=b.y-a.y;
    if(Math.abs(dx)>2.15||Math.abs(dy)>2.15)continue;
-   const duel=live&&a.side!==b.side&&a.row&&b.row&&distance(a,ball)<3&&distance(b,ball)<3;
-   const gap=duel?1.12:2.15,len=Math.hypot(dx,dy);
+   // Ease out of close contact as the ball leaves the duel.
+   const proximity=live&&a.side!==b.side&&a.row&&b.row?Math.max(distance(a,ball),distance(b,ball)):5;
+   const duel=proximity<3,gap=lerp(1.12,2.15,clamp((proximity-3)/1.6,0,1)),len=Math.hypot(dx,dy);
    if(len>=gap)continue;
    const ux=len>.001?dx/len:1,uy=len>.001?dy/len:0;
    const weight=duel?clamp(.5+(b.physical-a.physical)*.005,.33,.67):.5;
@@ -759,8 +808,13 @@
    // A settled runner can place the ball inside the far post. Preserve
    // the original scatter under pressure and from narrow angles.
    const settled=clamp((c.pressure-2)/3,0,1)*clamp((10-dy)/5,0,1);
-   const inside=clamp(2.42+Math.abs(projected)*.16,2.42,2.94);
-   point.y=lerp(point.y,34+sign*inside+error*spread*w.dispersion*.76,settled);
+   // Allow for the keeper committing laterally. Once rounded, play
+   // towards the middle instead of aiming at a post in an empty net.
+   const rounded=!g||depth(g,g.dir)>c.forward+.2;
+   const inside=rounded?.8:clamp(2.55-Math.abs(projected)*.15,1.65,2.55);
+   const placed=sign*inside+error*spread*w.dispersion*.76;
+   const finish=rounded?clamp(placed,-2,2):placed;
+   point.y=lerp(point.y,34+finish,rounded?1:settled);
   }
   if(sitter){
    const open=!g||depth(g,g.dir)>c.forward+.2||Math.abs(projected)>3.4;

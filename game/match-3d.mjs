@@ -315,11 +315,21 @@ function applyConstants(avatar,constants){
  function dispose(){
   if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
-  for(const p of players){p.mixer.stopAllAction();p.mixer.uncacheRoot(p.avatar);}
+  for(const p of players){
+   p.mixer.stopAllAction();p.mixer.uncacheRoot(p.avatar);
+   p.skin.skeleton?.dispose?.();
+   p.jersey.width=0;
+   if(p.kit.c.width)p.kit.c.width=0;
+  }
   scene?.traverse(o=>{if(o.geometry&&!o.userData.careerAvatar)resources.add(o.geometry);const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats)if(m){resources.add(m);if(m.map)resources.add(m.map);}});
   // All rendered avatar materials and LOD geometry belong to this mount.
   for(const r of resources)r?.dispose?.();
-  renderer?.dispose();renderer?.forceContextLoss?.();renderer?.domElement.remove();
+  if(renderer){
+   renderer.dispose();renderer.forceContextLoss?.();renderer.domElement.remove();
+   renderer.domElement.width=renderer.domElement.height=1;
+  }
+  lastInput=lastModel=lastPasser=null;
+  players.length=0;currentById.clear();resources.clear();scene?.clear();
  }
  try{
   const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
@@ -345,6 +355,7 @@ function applyConstants(avatar,constants){
   const kits={home:kitTexture(cleaned,home,'#f5f4ed'),away:kitTexture(cleaned,away,'#17243a'),homeGK:kitTexture(cleaned,'#ffc640','#433826'),awayGK:kitTexture(cleaned,'#35cc93','#17402c')};
   const gloveGeometry=collect(new T.SphereGeometry(1,8,6)),gloveMaterial=collect(new T.MeshLambertMaterial({color:0xfcfcf4}));
   const refereeKit=kitTexture(cleaned,'#d5ff05','#101722');
+  cleaned.image.width=0; // The five kits now own their pixels.
   for(let i=0;i<PLAYERS+3;i++){
    const avatar=cloneSkeleton(gltf.scene),root=new T.Group(),kit=i>=PLAYERS?refereeKit:i===0?kits.homeGK:i===11?kits.awayGK:i<11?kits.home:kits.away;
    const jersey=document.createElement('canvas');jersey.width=kit.c.width;jersey.height=kit.c.height;
@@ -515,6 +526,10 @@ function applyConstants(avatar,constants){
     slot.bank=(slot.bank||0)+(bank-(slot.bank||0))*easePose;
     // Sell the step with the shoulders, or brace over the protected foot.
     const duel=driving&&p.duel;
+    // Blend the animated touches back in after a trap or shoulder challenge.
+    // Reset on cuts and possession changes so a new player never inherits a lean.
+    const cushion=driving&&(p.receiving||duel)?1:0;
+    slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
     let brace=-slot.bank-(duel?duel.lean*.31:0);
     if(!scorer&&!keeper&&!model.restart&&range<3&&b.worldY<2.5&&p.row){
      for(const q of snap.players){
@@ -594,7 +609,7 @@ function applyConstants(avatar,constants){
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
      const approach=release?1-smooth(-.55,-.04,release.age):1;
-     const blend=(p.receiving||duel?0:receive)*approach*smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
+     const blend=(1-slot.cushion)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
 
      displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);

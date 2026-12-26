@@ -16,12 +16,12 @@
   if(minute===DURATION){for(const [s,final,goals] of [[home,fixture.report.home,fixture.homeGoals],[away,fixture.report.away,fixture.awayGoals]]){if(s.goals!==goals||s.shots!==final.shots||s.onTarget!==final.onTarget||Math.abs(s.xg-final.xg)>.011)throw Error("경기 기록 불일치");s.xg=final.xg;if(Number.isInteger(final.penalties)&&(s.penalties!==final.penalties||s.varReviews!==final.varReviews))throw Error("페널티킥 판정 기록 불일치");if(Number.isInteger(final.freeKicks)&&s.freeKicks!==final.freeKicks)throw Error("프리킥 기록 불일치");if(Number.isInteger(final.corners)&&s.corners!==final.corners)throw Error("코너킥 기록 불일치");if(Number.isInteger(final.fouls)&&["fouls","yellow","red"].some(k=>s[k]!==final[k]))throw Error("심판 판정 기록 불일치");}}
   return {minute,home,away,events,incidents,decisions,latest:events.at(-1)||null};
  }
- function create(previous,league,tactic){
+ function create(previous,league,tactic,quick=false){
   if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(previous,league);
-  let captured=null;const next=root.FIFOSMatch.advanceRound(previous,league,tactic,run=>{captured=run;}),fixture=next.fixtures.find(f=>f.round===previous.round&&(f.home===previous.clubId||f.away===previous.clubId));
+  let captured=null;const next=root.FIFOSMatch.advanceRound(previous,league,tactic,quick?null:run=>{captured=run;}),fixture=next.fixtures.find(f=>f.round===previous.round&&(f.home===previous.clubId||f.away===previous.clubId));
   if(!fixture)throw Error("중계할 경기가 없습니다.");snapshot(fixture,DURATION);
   const ownHome=fixture.home===previous.clubId,team=league.teams.find(t=>t.id===previous.clubId),opponent=league.teams.find(t=>t.id===(ownHome?fixture.away:fixture.home)),plan=next.lineup,detail=next.detailTactics,home=ownHome?team:opponent,away=ownHome?opponent:team;
-  const initial=captured||root.FIFOSAI.run(home,away,previous,fixture,plan,tactic,detail,[],true);
+  const initial=quick?{trace:[],frames:[]}:captured||root.FIFOSAI.run(home,away,previous,fixture,plan,tactic,detail,[],true);
   return {previous,next,fixture,league,trace:initial.trace,frames:initial.frames,initialPlan:plan,initialTactic:tactic,initialDetail:detail,actions:[],minute:0,speed:1,paused:false,halftime:false,finished:false,saveError:"",team,opponent,ownHome,plan,tactic,detail,changes:[],windows:[],subCount:0,selectedOut:null,selectedIn:null,actionError:""};
  }
  function fitnessAt(s){return root.FIFOSAI.at(s.trace,s.fixture.report.incidents,s.minute);}
