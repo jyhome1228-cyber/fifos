@@ -70,10 +70,24 @@
    x=fx(geometry.depth,d),lane=geometry.lane,y=d>0?lane:H-lane;
    return {id,side,index:i,row,role:p.tacticalRole||"normal",position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
     leadership:Number.isFinite(p.stats?.leadership)?stat(p,"leadership"):75,pace:stat(p,"pace"),burst:5.8+skillDelta(stat(p,"pace"))*.045,pass:row===0?stat(p,"kicking"):stat(p,"passing"),shoot:stat(p,"shooting"),dribble:stat(p,"dribbling"),def:stat(p,"defending"),physical:stat(p,"physical"),keeper:stat(p,"diving")*.28+stat(p,"handling")*.20+stat(p,"reflexes")*.32+stat(p,"positioning")*.20,
-    drain:root.FIFOSFitness.drain(p,detail,tactic),fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
+    drain:root.FIFOSFitness.drain(p,detail,tactic),fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,firstTouch:prev?.id===id?prev.firstTouch:null,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
   });
  }
- function foot(p){const speed=Math.hypot(p.vx,p.vy);return {x:clamp(p.x+(speed>1?p.vx/speed:p.dir)*.75,.12,W-.12),y:clamp(p.y+(speed>1?p.vy/speed:0)*.75,.12,H-.12)}}
+ // Integrate the same decay used for receiver timing at fixed simulation steps.
+ const rollDecay=Math.exp(-.205*DT);
+ function rollSpeed(d){return clamp(8.6+.415*d,10,25);}
+ function arrival(d){
+  const loss=clamp(d*(1-rollDecay)/(DT*rollSpeed(d)),0,.98);
+  return DT*Math.log1p(-loss)/Math.log(rollDecay);
+ }
+ function foot(p){
+  const normal=runningFoot(p),touch=p.firstTouch;
+  if(!touch||p.hold>=touch.duration)return normal;
+  const t=clamp(p.hold/touch.duration,0,1),weight=(1-t)**2;
+  return {x:clamp(lerp(normal.x,p.x+touch.dx,weight),.12,W-.12),
+   y:clamp(lerp(normal.y,p.y+touch.dy,weight),.12,H-.12)};
+ }
+ function runningFoot(p){const speed=Math.hypot(p.vx,p.vy);return {x:clamp(p.x+(speed>1?p.vx/speed:p.dir)*.75,.12,W-.12),y:clamp(p.y+(speed>1?p.vy/speed:0)*.75,.12,H-.12)}}
  // Form up from the CURRENT XI. Keep substitutions, dismissals, tactical
  // slots, fatigue and the match clock. Never chase the centre spot from a goal.
  function placeTeams(players,side){
@@ -85,7 +99,7 @@
    const x=Math.min(W/2-gap,base*.64+2,49);
    p.x=p.tx=p===taker?W/2-d*.75:fx(x,d);
    p.y=p.ty=p===taker?H/2:y;
-   p.vx=p.vy=p.hold=p.think=0;
+   p.firstTouch=null;p.vx=p.vy=p.hold=p.think=0;
   }
   return taker;
  }
@@ -204,10 +218,21 @@
  }
  function pickUp(w,p){const b=w.ball,old=b.flight;if(old?.kind==="pass"&&p.side===old.side&&p.id!==old.playerId&&!(w.receipt?.marginM>1e-8)){w.lastPass={from:old.playerId,to:p.id,side:p.side,time:w.time,restart:old.restart,decisionId:old.decisionId};count(w,p.side,"completedPasses");}else if(p.side!==b.side){if(old?.kind==="pass")count(w,p.side,"interceptions");w.lastPass=null;}
   if(w.receipt?.playerId!==p.id)w.receipt=null;
+  p.firstTouch=null;
+  if(old?.rolling&&p.row>0){
+   const dx=b.x-p.x,dy=b.y-p.y,scale=Math.min(1,.89/Math.max(.01,Math.hypot(dx,dy)));
+   const duration=clamp(.28+.009*Math.hypot(b.vx,b.vy)-.003*(p.dribble-70),.22,.48);
+   p.firstTouch={dx:dx*scale,dy:dy*scale,duration};
+  }
   b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.hold=0;p.evade=p.cutOffset=0;p.think=.15+hash(p.id+"control")*.22;Object.assign(b,foot(p));}
  function kick(w,p,point,kind,rng,extra={}){
   const b=w.ball,origin=extra.origin||foot(p),dx=point.x-origin.x,dy=point.y-origin.y,d=Math.max(.01,Math.hypot(dx,dy)),speed=extra.cross?clamp(13+d*.21,17,23):kind==="shot"?24.5+p.shoot*.10:clamp(10+d*.34,12,24);
   Object.assign(b,{...origin,z:extra.header?clamp(extra.startHeight??1.4,.2,2.5):.12,vx:dx/d*speed,vy:dy/d*speed,vz:extra.cross?clamp(d/speed*4.9+1.1,4.8,10):kind==="shot"?(extra.restart==="freekick"?4.8:extra.header?.7:2.6):kind==="clearance"?6.4:extra.loft?4.4:.8,owner:null,side:p.side,flight:{kind,side:p.side,playerId:p.id,playerName:p.name,origin,point,age:0,dir:p.dir,...extra}});
+  if(kind==="pass"&&extra.receiver&&!extra.restart&&!extra.loft&&!extra.cross&&!extra.origin){
+   const pace=rollSpeed(d);
+   b.vx=dx/d*pace;b.vy=dy/d*pace;b.vz=b.z=0;
+   b.flight.rolling=true;b.flight.travelTime=arrival(d);
+  }
   b.flight.passLine=passLine(w.players,p,origin,extra.restart);
   if(kind==="shot"&&!extra.restart&&w.receipt?.playerId===p.id&&w.time-w.receipt.time<=5)b.flight.review=w.receipt.call;
   w.receipt=null;
@@ -216,13 +241,17 @@
    b.z=2.05;b.vx=dx/d*velocity;b.vy=dy/d*velocity;b.vz=4.9*t-1.4/t;
   }
   w.lastStrike={restart:extra.restart,time:w.time,playerId:p.id,kind,header:!!extra.header,yaw:Math.atan2(dx,dy),x:origin.x/W,y:origin.y/H};
-  if(kind==="pass")count(w,p.side,"passes");p.think=.7;p.hold=0;w.phase=kind==="shot"?"슈팅":kind==="clearance"?"클리어링":extra.cross?"코너킥 크로스":extra.restart==="corner"?"짧은 코너킥":extra.loft?"측면 전환":depth(point,p.dir)-depth(p,p.dir)>10?"전진 패스":"패스 연결";
+  if(kind==="pass")count(w,p.side,"passes");p.think=.7;p.firstTouch=null;p.hold=0;w.phase=kind==="shot"?"슈팅":kind==="clearance"?"클리어링":extra.cross?"코너킥 크로스":extra.restart==="corner"?"짧은 코너킥":extra.loft?"측면 전환":depth(point,p.dir)-depth(p,p.dir)>10?"전진 패스":"패스 연결";
  }
  function passChoice(p,mates,opps,rng,w=null,accept=null){
   let best=null,value=-Infinity;
   const d=p.dir,facing=depth(p,d),direct=p.detail.passing==="direct",short=p.detail.passing==="short";
   for(const q of mates){if(q.id===p.id)continue;const len=distance(p,q);if(len<4||len>(direct?51:short?27:40))continue;
-   const lead=clamp(len/clamp(10+len*.34,12,24)*(q.row>=2?.76:.50),.15,1.45),point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
+   const breaking=q.row>=2&&q.vx*d>2&&depth(q,d)>facing+2;
+   const anticipation=breaking?clamp(.92+(p.pass-75)*.004,.8,1.04):q.row>=2?.72:.50;
+   const horizon=clamp(arrival(len)*anticipation,.15,breaking?1.75:1.35);
+   const projected=Math.hypot(q.x-p.x+q.vx*horizon,q.y-p.y+q.vy*horizon);
+   const lead=clamp(arrival(projected)*anticipation,.15,breaking?1.85:1.35),point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
    // A passer avoids obviously premature runs, but cannot judge a moving
    // back line perfectly. The actual referee decision uses the ball at release.
    const line=opps.map(o=>depth(o,d)).sort((a,b)=>b-a)[1]??W;
@@ -515,7 +544,7 @@
    return;
   }
   if(owner){
-   Object.assign(b,foot(owner));b.z=0;owner.hold+=DT;
+   owner.hold+=DT;Object.assign(b,foot(owner));b.z=0;
    const opp=sides[other(owner.side)],mates=sides[owner.side],threat=nearest(opp,owner),pressure=threat?distance(threat,owner):20,d=owner.dir,distToGoal=distance(owner,goal(d)),shotDist=depth(owner,d);
    // Keep a close flag down only for the first clear finish. A foul,
    // turnover, second pass or extended dribble may not erase the offence.
@@ -564,7 +593,7 @@
    }if(owner.hold>.48&&w.phase!=="킥오프")w.phase=owner.row===0?"골키퍼 볼 소유":"볼 운반";return;
   }
   const f=b.flight,old={x:b.x,y:b.y,z:b.z};b.x+=b.vx*DT;b.y+=b.vy*DT;b.z=Math.max(0,b.z+b.vz*DT-4.9*DT*DT);b.vz=b.z>0?b.vz-9.8*DT:0;
-  const friction=Math.pow(b.z>0?.992:.977,DT/.20);b.vx*=friction;b.vy*=friction;if(f)f.age+=DT;
+  const friction=f?.rolling?rollDecay:Math.pow(b.z>0?.992:.977,DT/.20);b.vx*=friction;b.vy*=friction;if(f)f.age+=DT;
   // A cross drops into the six-yard / penalty-spot area, not a long lateral
   // ball that keeps sailing after its intended target. Preserve actual
   // interception and landing; reduce horizontal speed only past the target.
