@@ -13,16 +13,23 @@ function claimPose(save,p,scale){
  const drop=(c.hold??1.4)-.34;
  if(t<-.55||t>=(punch?.68:drop+.12))return null;
  const height=c.height/scale,high=ease(1.5,1.92,height);
- const peak=clamp(Math.max(high*.19,c.height-1.835*scale),0,.80);
- const flight=Math.sqrt(2*peak/9.81);
- const up=peak?Math.max(0,1-(t/flight)**2):0;
+ // Keep take-off and landing on the same physics ticks in every camera.
+ // Only the lift needed for the scaled gloves to meet the cross varies.
+ const peak=clamp(Math.max(high*.19,c.height-1.835*scale,2.35*(c.hang||0)**2),0,.80);
+ const flight=c.hang??Math.sqrt(2*peak/9.81);
+ const up=flight?Math.max(0,1-(t/flight)**2):0;
+ const impact=c.impact,force=impact?.strength||0;
+ const lateral=impact?impact.nx*Math.cos(c.yaw)-impact.ny*Math.sin(c.yaw):0;
+ const frontal=impact?impact.nx*Math.sin(c.yaw)+impact.ny*Math.cos(c.yaw):0;
+ const recoil=force*ease(0,.13,t)*(1-ease(.15,flight+.24,t));
  // Compress the plant leg and land with flexed knees. The other knee
  // leads the jump and the trailing boot is first back on the ground.
  const preload=ease(-flight-.17,-flight-.06,t)*(1-ease(-flight-.06,-flight+.015,t));
- const landing=ease(flight-.02,flight+.075,t)*(1-ease(flight+.075,flight+.23,t));
- const bend=high*(.31*preload+.29*landing)+clamp(1.27-height,0,.34)*ease(-.25,-.04,t)*(1-ease(.04,.42,t));
+ const landing=ease(flight-.02,flight+.075,t)*(1-ease(flight+.075,flight+.25+.046*force,t));
+ const load=ease(0,.18,flight);
+ const bend=load*(.31*preload+(.185+flight*.36+force*.078)*landing)+clamp(1.27-height,0,.34)*ease(-.25,-.04,t)*(1-ease(.04,.42,t));
  const release=punch?0:ease(drop-.11,drop+.05,t);
- const weight=ease(-.55,-.25,t)*(1-(punch?ease(.35,.68,t):ease(drop-.02,drop+.12,t)));
+ const weight=ease(-.55,-.25,t)*(1-(punch?ease(Math.max(.35,flight+.09),.68,t):ease(drop-.02,drop+.12,t)));
  const yaw=c.yaw+turn(c.yaw,p.dir*Math.PI/2)*ease(.35,.9,t);
  const x=(end.x-.5)*105,z=(end.y-.5)*68;
  const pull=ease(-.37,0,t)*(1-ease(.02,.43,t));
@@ -34,7 +41,9 @@ function claimPose(save,p,scale){
  const dz=z-Math.cos(c.yaw)*reach-((c.y-.5)*68*(1-correction)+p.worldZ*correction);
  const shift=pull*Math.min(1,.58/Math.max(.001,Math.hypot(dx,dz)));
  return {claim:true,parry:punch,kind:2,gather:true,time:0,weight,roll:0,yaw,seconds:t,
-  high,up:up*ease(0,.17,peak),bend,release,offsetX:dx*shift,offsetZ:dz*shift,lift:peak*up,point:{x,y:c.height,z}};
+  high,up:up*load,bend,release,offsetX:dx*shift,offsetZ:dz*shift,lift:peak*up,point:{x,y:c.height,z},
+  lead:lateral>.25?0:1,sway:recoil*lateral,rock:recoil*frontal,
+  step:load*ease(flight-.11,flight,t)*(1-ease(flight,flight+.11+.05*force,t))};
 }
 
 // The renderer restores these joints before the next gait sample, so
@@ -57,7 +66,11 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  const scale=avatar.scale.x;
  for(let i=0;i<2;i++){
   const [hip,knee,boot]=legs[i];
-  const drive=up*(i?.62:-.13),fold=up*(i?.42:.54);
+  // Keep the raised boot clear for one more fraction of a stride while
+  // the trailing leg accepts the weight, then settle onto both feet.
+  const lead=i===pose.lead;
+  const drive=lead?.62*up+.20*pose.step:-.13*up;
+  const fold=lead?.42*up+.24*pose.step:.54*up;
   hip.rotateX(-bend-drive);
   knee.rotateX(2*bend+fold);
   boot.rotateX(-bend+drive-fold+.32*up);
@@ -65,7 +78,9 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  // Compensate knee flexion using Player 03's combined thigh/shin length.
  root.position.y+=.768*scale*(Math.cos(.27+bend)-Math.cos(.27));
  const snap=parry?ease(0,.09,t)*(1-ease(.09,.32,t)):0;
- spine.rotateX(.45*bend+.14*snap+.055*up);
+ spine.rotateX(.45*bend+.14*snap+.055*up-.23*pose.rock);
+ spine.rotateZ(.24*pose.sway);
+ head.rotateZ(-.12*pose.sway);
  head.rotateX(-.46*bend-.34*w*pose.high*(1-ease(.01,.32,t)));
  const point=pose.point;
  avatar.worldToLocal(target.set(point.x,point.y,point.z));

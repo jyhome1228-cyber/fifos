@@ -3,7 +3,7 @@ const {test}=require("node:test"),assert=require("node:assert/strict");
 for(const mod of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view","match-display"])require("../game/"+mod+".js");
 const S=FIFOSSpatial,[home,away]=FIFOSCore.world([require("../data/england-division-1.json")])[0].teams;
 const detail=FIFOSTactics.normalize(),options={seed:"high19",homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced"};
-function highCross({side="home",flank=1,depth=4.4,pressure=false,captureFrames=true,flight=1.85}={}){
+function highCross({side="home",flank=1,depth=4.4,pressure=false,running=false,captureFrames=true,flight=1.85}={}){
  const w=S.run(home,away,{...options,endMinute:0}).world;
  w.restart=null;w.phase="코너킥 크로스";
  const d=side==="home"?1:-1,fx=x=>d>0?x:105-x,fy=y=>flank>0?y:68-y;
@@ -13,7 +13,8 @@ function highCross({side="home",flank=1,depth=4.4,pressure=false,captureFrames=t
  const origin={x:fx(104.8),y:fy(.2)},point={x:fx(105-depth),y:fy(35)};
  Object.assign(c,origin);
  const receiver=w.players.find(p=>p.row>0&&p.side===side&&p!==c);
- if(pressure)Object.assign(receiver,{x:fx(98.8),y:fy(35)});
+ if(running)Object.assign(receiver,{x:fx(94),y:fy(28)});
+ else if(pressure)Object.assign(receiver,{x:fx(98.8),y:fy(35)});
  const decay=.992**.5,scale=(1-decay)/(.1*(1-decay**(flight/.1)));
  w.ball={...origin,z:.12,vx:(point.x-origin.x)*scale,vy:(point.y-origin.y)*scale,vz:4.9*flight+1.48/flight,owner:null,side,
   flight:{kind:"pass",loft:true,cross:true,restart:"corner",side,playerId:c.id,origin,point,age:0,travelTime:flight,receiver:receiver.id,curl:-d*1.65}};
@@ -52,6 +53,7 @@ for(const side of ["home","away"]){
    const session={team:home,opponent:away,ownHome:true,frames:r.frames,fixture:{report:r}};
    const at=t=>FIFOSPitch.spatialFrame(session,1,(event.time+t)/5,{});
    assert.ok(c.punch&&gap(c,end)<.75);
+   assert.equal(c.impact,undefined,"nearby pressure alone is not body contact");
    assert.ok(gap(at(0).ball,end)<1e-5);
    const clear=at(.28).ball;
    assert.equal(clear.carrierId,null);assert.ok(clear.height>c.height*4);
@@ -64,6 +66,27 @@ for(const side of ["home","away"]){
   }
  });
 }
+test("keeper and runner carry their momentum through a contested punch and land on separate feet",()=>{
+ for(const side of ["home","away"])for(const flank of [1,-1]){
+  const r=highCross({side,flank,running:true}),frames=r.frames[0];
+  const first=frames.findIndex(f=>f.claim);
+  const {event}=frames[first].claim,{keeperId,contact:c}=event;
+  assert.ok(c.punch&&c.hang>.2&&c.hang<.4&&c.impact);
+  const {nx,ny,rivalId,strength}=c.impact;
+  assert.ok(Math.abs(Math.hypot(nx,ny)-1)<1e-6&&strength>.5&&strength<=1);
+  const pair=i=>[keeperId,rivalId].map(id=>frames[first+i].players.find(p=>p.id===id));
+  const normalSpeed=([k,q])=>nx*(q.vx-k.vx)*105+ny*(q.vy-k.vy)*68;
+  assert.ok(normalSpeed(pair(-1))<0&&normalSpeed(pair(0))>0);
+  const [k,q]=pair(0),[nextK,nextQ]=pair(1);
+  assert.ok(k.side!==q.side&&gap(k,q)>=.77&&gap(k,q)<.97);
+  assert.ok(gap(nextK,nextQ)>gap(k,q));
+  assert.ok(gap(nextK,k)>.1&&gap(nextK,k)<.45);
+  assert.ok(gap(nextK,pair(2)[0])<gap(k,nextK),"the landing absorbs drift");
+  assert.equal(frames[first+1].ball.carrierId,null);
+  assert.equal(r.timeline.length,0);
+  assert.deepEqual(r.teamMetrics,highCross({side,flank,running:true,captureFrames:false}).teamMetrics);
+ }
+});
 test("the keeper holds the line for a penalty spot cross and cannot claim a pass three metres away",()=>{
  for(const side of ["home","away"]){
   const r=highCross({side,depth:10}),frames=r.frames[0];

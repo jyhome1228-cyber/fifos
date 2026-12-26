@@ -118,3 +118,28 @@ test('aerial challengers cushion landing, restore their stride and redirect the 
   }
  }
 });
+
+test('corner headers preserve incoming and outgoing speed through the visible forehead',async()=>{
+ const {aerialPose,resetAerial}=await import('../game/aerial-pose.mjs');
+ for(const scale of [1.06,1.16,1.36]){
+  avatar.scale.setScalar(scale);avatar.rotation.z=0;
+  root.position.set(-.32,.004,0);root.rotation.y=Math.PI/2;
+  stride('Jog',3);
+  const sample=(age,h=2.25)=>{
+   // A cross from +Z redirected towards +X.
+   const ball=new T.Vector3(Math.max(0,age)*19,h-Math.min(0,age)*6,-Math.min(0,age)*17);
+   aerialPose(slot,{age,x:.5,y:.5,height:h,yaw:Math.PI/2,incomingYaw:0},scale,ball,false);
+   root.updateMatrixWorld(true);
+   return ball;
+  };
+  const into=sample(-.035),contact=sample(0);
+  assert.ok(Math.abs(contact.y-(height('head')+.135)*scale)<1e-5);
+  assert.ok(floorHeight(9)>.12);
+  const out=sample(.035);
+  assert.ok(into.z-contact.z>.45&&out.x-contact.x>.50);
+  assert.deepEqual(sample(0).toArray(),contact.toArray());
+  sample(0,1.5);
+  assert.ok(floorHeight(9)<.07,'a dipping cross calls for a grounded nod');
+  resetAerial(slot);
+ }
+});

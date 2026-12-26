@@ -94,3 +94,24 @@ test("short options stay on the turf, contested headers can finish or clear at t
  }
  assert.deepEqual(seen,new Set(["header","clearance","short"]));
 });
+test("a corner meeting the head early between samples does not stop or get played from the feet",()=>{
+ const kinds=new Set();
+ for(let i=0;i<32;i++){
+  const r=cornerScene(home,away,"home",false,"corner19-"+i);
+  const packet=r.frames[0].find(f=>f.release?.early>.02&&f.release.age>.09&&f.release.age<.11);
+  if(!packet)continue;
+  const hit=packet.release;
+  const session={frames:r.frames,fixture:{report:r},ownHome:true,team:home,opponent:away};
+  const view=dt=>FIFOSPitch.spatialFrame(session,1,(hit.time-hit.early+dt)/5,{});
+  const before=view(-.04),at=view(0),after=view(.04);
+  assert.ok(Math.abs(at.release.age)<1e-6);
+  assert.ok(distance(at.ball,hit)<.001&&Math.abs(at.ball.height/4-hit.height)<.001);
+  assert.ok(distance(before.ball,at.ball)>.4&&distance(at.ball,after.ball)>.25);
+  assert.ok((before.ball.x-hit.x)*105*Math.sin(hit.incomingYaw)+(before.ball.y-hit.y)*68*Math.cos(hit.incomingYaw)>.35);
+  assert.equal(at.ball.carrierId,null);
+  assert.ok(hit.height>1.6&&hit.height<=2.5);
+  kinds.add(hit.kind);
+  if(kinds.has("shot")&&kinds.has("clearance"))break;
+ }
+ assert.ok(kinds.has("shot")&&kinds.has("clearance"));
+});

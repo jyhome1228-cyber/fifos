@@ -16,6 +16,7 @@ for(const [name,prop,...rest] of [...constants,...clips.Idle.tracks]){
  else b[prop==='translation'?'position':'scale'].fromArray(values);
 }
 import {claimGloves,savePose} from '../game/keeper-save.mjs';
+import {aerialPose,resetAerial} from '../game/aerial-pose.mjs';
 
 function rig(scale){
  const root=new T.Group(),avatar=cloneSkeleton(scene);
@@ -113,4 +114,40 @@ test('a two-fist punch strikes from behind and follows through without pulling t
  const idle=sample(slot,event,.71,ball);
  assert.ok(idle.hands.every(g=>g.y<1.1));
  assert.deepEqual(ball,loose);
+});
+
+test('a shoulder collision deflects both bodies, not the live ball, and each camera retains the landing clock',()=>{
+ const hang=.33,yaw=-1.28;
+ for(const scale of [1,1.16,1.36]){
+  const keeper=rig(scale),runner=rig(scale);
+  const event=scenario(2.51,true,.42,yaw),c=event.contact;
+  const impact={nx:Math.cos(yaw),ny:-Math.sin(yaw),strength:.85};
+  const lateral=slot=>{
+   const p=slot.avatar.getObjectByName('head').getWorldPosition(new T.Vector3());
+   return p.x*impact.nx+p.z*impact.ny;
+  };
+  c.hang=hang;
+  sample(keeper,event,.15);
+  const square=lateral(keeper);
+  c.impact=impact;
+  const hit=sample(keeper,event,0);
+  const recoil=sample(keeper,event,.15);
+  assert.ok(lateral(keeper)<square-.04);
+  const before=sample(keeper,event,hang-.045),plant=sample(keeper,event,hang);
+  const absorb=sample(keeper,event,hang+.08),rest=sample(keeper,event,.7);
+  assert.ok(hit.lo>recoil.lo&&recoil.lo>before.lo&&before.lo>.04);
+  assert.ok(Math.abs(plant.lo)<.02&&Math.abs(absorb.lo)<.02&&absorb.head<rest.head-.09);
+  assert.ok(Math.abs(plant.feet[0]-plant.feet[1])>.02);
+  assert.deepEqual(sample(keeper,event,.15),recoil,'skipped frames and scrubbing must not accumulate a jolt');
+  const ball=new T.Vector3(34.6,2.71,-1.83),loose=ball.clone();
+  runner.root.rotation.y=yaw;
+  const release={age:.15,height:c.height,hang};
+  aerialPose(runner,release,scale,ball,true);
+  const upright=lateral(runner);
+  aerialPose(runner,{...release,impact},scale,ball,true);
+  assert.ok(lateral(runner)>upright+.04);
+  assert.deepEqual(ball,loose);
+  resetAerial(runner);
+  assert.equal(runner.root.position.y,0);
+ }
 });

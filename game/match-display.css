@@ -9,9 +9,11 @@
 #game-app .match-view-picker button:disabled{opacity:.45;cursor:default}
 #game-app .match-camera-picker[hidden],#game-app .broadcast-pitch3d[hidden]{display:none!important}
 #game-app .broadcast-pitch-wrap{position:relative;isolation:isolate}
-#game-app .broadcast-pitch3d{position:absolute;inset:0;z-index:1;background:#254c33;visibility:hidden;overflow:hidden}
+#game-app .broadcast-pitch3d{position:absolute;inset:0;z-index:1;background:#254c33;visibility:hidden;overflow:hidden;contain:strict}
 #game-app .broadcast-pitch3d[data-active="true"]{visibility:visible}
 #game-app .broadcast-pitch3d canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+/* Keep the clock sweep out of the live grid layout. */
+#game-app .broadcast-progress i{transform-origin:left center;transition-property:transform}
 #game-app #broadcast-goal-flash,#game-app #broadcast-phase-scene{z-index:3}
 #game-app .broadcast-pitch-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #game-app #match-view-status{font-weight:650;color:#785b19}
@@ -20,7 +22,7 @@
 @media(max-width:600px){#game-app .broadcast-pitch-heading{flex-wrap:wrap;gap:8px}#game-app .pm-actions{flex-wrap:wrap}#game-app .pm-actions .match-view-picker{margin:0}#game-app .match-view-picker button,#game-app .match-camera-picker button{padding:8px 10px}}
 
 #game-app .broadcast-pitch3d .pitch-name{
- position:absolute;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;line-height:1.4;
+ will-change:transform;position:absolute;left:0;top:0;z-index:2;pointer-events:none;white-space:nowrap;line-height:1.4;
  font-size:clamp(11px,.85vw,15px);font-weight:700;color:#fff;letter-spacing:-.025em;
  text-shadow:0 1px 2px #000,0 0 4px #13250a,0 0 6px #101b0a;
  max-width:min(150px,36%);overflow:hidden;text-overflow:ellipsis;padding:1px 4px;

@@ -403,10 +403,18 @@
    const p=model.players[i],[x,y]=xy(p);
    if(p.active){if(model.goal){ctx.strokeStyle="#ffffff70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#cefb58";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
    const air=model.release?.aerial;
-   const claim=model.ball.claim;
-   const jump=claim?.event.keeperId===p.id?
-    clamp((claim.event.contact.height-2)*8,0,6)*Math.max(0,1-(claim.seconds/.32)**2):air&&(p.id===air.rivalId||p.id===model.release.playerId)?
-    (p.id===air.rivalId?4:6)*Math.max(0,1-(model.release.age/.26)**2):0;
+   const claim=model.ball.claim,hit=claim?.event.contact;
+   const rival=hit?.impact?.rivalId===p.id;
+   let jump=0;
+   if(claim&&(claim.event.keeperId===p.id||rival)){
+    const hang=hit.hang??.32,t=rival?claim.seconds+.043:claim.seconds;
+    const peak=hit.hang==null?clamp((hit.height-2)*8,0,6):Math.min(6,49*hang*hang);
+    if(hang>0)jump=peak*(rival?.72:1)*Math.max(0,1-(t/hang)**2);
+   }else if((air||model.release?.header)&&(p.id===air?.rivalId||p.id===model.release.playerId)){
+    const rival=p.id===air?.rivalId,t=model.release.age+(rival?.043:0);
+    const peak=clamp((model.release.height-1.55)*9,0,6)*(rival?.78:1);
+    jump=Math.max(0,peak-49*t*t);
+   }
    if(!markers?.blit(ctx,i,x,y-jump))paintMarker(ctx,p,model.colors[p.side],x,y-jump);
    if(!duel&&p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }
@@ -465,7 +473,10 @@
     frame=s.frames[minute]?.[k-frames.length+1];step=frames.at(-1).step+(frame?.step||0);
    }
    const release=frame?.release||frame?.goalContact?.release;if(!release)continue;
-   const age=release.age+(at-step)*.10;
+   // A corner can meet the forehead at the start of an unsampled step.
+   // Use the swept contact there, keeping an exact recorded sample fixed.
+   const early=release.early&&Math.round(release.age*10)%stride?release.early:0;
+   const age=release.age+(at-step)*.10+early;
    const throwing=release.restart==="throw";
    if(age<(throwing?-1.6:-.60)||age>.56)continue;
    if(nearest&&nearest.restart==="throw"&&nearest.age<=.12)continue;
@@ -555,7 +566,7 @@
   // A kick can occur halfway between recorded frames. Pass through the
   // recorded contact point rather than starting the ball before the swing.
   const hit=release?at-release.age*10:-1;
-  const split=release&&!release.restart&&hit>fromStep+1e-6&&hit<toStep-1e-6;
+  const split=release&&(!release.restart||release.header)&&hit>fromStep+1e-6&&hit<toStep-1e-6;
   if(split&&(!discontinuous||before)){
    const beforeKick=at<hit,u=beforeKick?(at-fromStep)/(hit-fromStep):(at-hit)/(toStep-hit);
    const point={x:release.x,y:release.y,height:release.height*4};

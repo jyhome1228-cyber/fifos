@@ -114,19 +114,33 @@
     });
   }
 
+  const narrow=window.matchMedia("(max-width:760px)");
+  function syncLivePanel(layout,index,refresh) {
+    const key=narrow.matches?["command","feed","highlights","stats"][index]:"";
+    if (layout.dataset.livePanel===key) return;
+    layout.dataset.livePanel=key;
+    if (refresh) layout.dispatchEvent(new Event("forza-live-panel",{bubbles:true}));
+  }
+  narrow.addEventListener?.("change",()=>{
+    const layout=app.querySelector(".broadcast-layout");
+    if (!layout) return;
+    const selected=layout.querySelector(".mobile-play-nav [aria-pressed=true]");
+    if (selected) syncLivePanel(layout,[...selected.parentElement.children].indexOf(selected),true);
+  });
   function live(layout) {
     const side = layout.querySelector(".broadcast-right");
     const analysis = layout.querySelector(".broadcast-analysis");
     if (!side || !analysis) return;
     const panels = ["command","feed","highlights","stats"].map(id => layout.querySelector("#broadcast-" + id));
     if (panels.some(p => !p)) return;
-    const update = i => {
+    const update = (i,refresh=true) => {
       show(side, i < 2);
       show(analysis, i >= 2);
       panels.forEach((p,j) => show(p, i === j));
+      syncLivePanel(layout,i,refresh);
     };
     controls(side, "경기 중계", ["감독 지시", "문자 중계", "주요 장면", "통계"], 0, update);
-    update(0);
+    update(0,false);
   }
 
   function mount() {

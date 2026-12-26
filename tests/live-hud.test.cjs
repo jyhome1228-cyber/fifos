@@ -45,3 +45,35 @@ test("live minutes retain both panels, update progress and bars, and reveal only
  assert.equal(rows[1].lastElementChild.firstElementChild.style.width,"100.00%");
  assert.equal(rows[3].firstElementChild.firstElementChild.textContent,"0.25");
 });
+
+test("live labels update the same text node without invalidating ancestor :has selectors",()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(section("function setBroadcastText(","function broadcastStatBar("),ctx);
+ const leaf={nodeType:3,data:"선수 이름"};
+ const node={firstChild:leaf,set textContent(value){assert.fail("replaced the text node");}};
+ ctx.setBroadcastText(node,"새 선수");
+ assert.equal(leaf.data,"새 선수");
+});
+
+test("visible 3D playback absorbs an isolated hitch without losing time or accumulating drift",()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(section("function presentationStep(","function spatialLoop("),ctx);
+ const advance=ctx.presentationStep();
+ let real=0,played=0;
+ function step(ms,visible=true){
+  const out=advance(ms,visible);
+  real+=ms;played+=out;
+  assert.ok(real-played>=0&&real-played<=180);
+  return out;
+ }
+ for(let n=0;n<5;n++)assert.equal(step(16),16);
+ assert.equal(step(230),55);
+ for(let n=0;n<44;n++)assert.ok(step(16)<=20);
+ assert.equal(played,real);
+ for(let n=0;n<25;n++)step(140);
+ assert.equal(played,real);
+ for(let n=0;n<3;n++)step(32);
+ step(180);step(16,false);
+ assert.equal(played,real);
+ assert.equal(step(500),500);
+});

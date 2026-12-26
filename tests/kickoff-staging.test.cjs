@@ -10,7 +10,7 @@ function harness(){
   getAttribute(){return "경기장";},replaceWith(child){nodes[id]=child;}
  });
  for(const id of ["match-loading","broadcast-pitch","broadcast-pitch3d"])nodes[id]=node(id);
- const calls=[],raf=[],s={matchView:"3d",frames:[[]],minute:0,paused:true};
+ const calls=[],raf=[],s={matchView:"3d",frames:[[]],fixture:{report:{timeline:[]}},minute:0,paused:true};
  const root={el:{querySelector:key=>nodes[key.slice(1)]},document:{createElement:node},
   liveSession:s,state:{page:"match-loading"},pitchController:null,selectPitchPlayer:noop,
   window:{requestAnimationFrame:fn=>raf.push(fn),FIFOSPitch:{},FIFOSMatchDisplay:{
@@ -20,10 +20,12 @@ function harness(){
    }
   }},
   clearMatchLoading:noop,clearBackgroundMatch:noop,closeFulltime:noop,clearBroadcastIncidents:noop,
-  stopLiveTimer:noop,spatialVisible:()=>({events:[]}),shownHighlights:[],liveFrame:()=>"",syncSpatialPopup:noop,
+  stopLiveTimer:noop,spatialVisible:()=>({events:[],home:{goals:0},away:{goals:0}}),shownHighlights:[],liveFrame:()=>"",syncSpatialPopup:noop,
   refreshEventDock:noop,scheduleFirstKickoff:noop,broadcastPhaseScene:noop,syncMatchView:noop
  };
  vm.runInNewContext(part("let stagedPitch=","function liveFrame(")+
+  part("function livePhase(","function broadcastProgress(")+part("function broadcastDismissals(","function broadcastRedCards(")+
+  part("function broadcastScoreKey(","function broadcastPhaseMarkup(")+
   part("function stopLivePitch(","\n")+part("function renderSpatialLive(","function renderLive("),root);
  function enter(){root.state.page="live";s.firstKickoffDeadline=true;root.renderSpatialLive(s);}
  return {root,nodes,calls,raf,s,enter};
@@ -40,6 +42,10 @@ test("kickoff reuses a single staged view and never advances the match during th
  for(let n=wrap;n&&n.className;n=n.parentElement)layout.push(n.className);
  assert.deepEqual(layout,["broadcast-pitch-wrap","broadcast-pitch-card","broadcast-left","broadcast-layout","workspace live-workspace broadcast-shell"]);
  enter();
+ assert.equal(s.spatialHTML.scoreKey,"0|0|0|0");
+ assert.equal(s.spatialHTML.phase,"전반 킥오프|false");
+ assert.equal(s.spatialHighlightFixture,s.fixture);
+ assert.equal(s.spatialHighlightKey,"0|0");
  assert.equal(calls.length,1);
  assert.equal(nodes["broadcast-pitch3d"],calls[0].host);
  assert.equal(nodes["broadcast-pitch"],calls[0].canvas);

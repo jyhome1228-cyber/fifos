@@ -151,9 +151,13 @@
  function takeCorner(w,r,taker,rng){
   const len=distance(r.point,r.aim);
   const travelTime=r.short?arrival(len):clamp(len/18,1.27,2.18);
+  // Drive the near-post ball at forehead level and float a longer
+  // delivery a little higher for the runner attacking the far post.
+  const receiver=w.players.find(p=>p.id===r.receiver);
+  const targetHeight=clamp(receiver.heightCm*.01+.08+(len-30)*.019,1.78,2.14);
   w.restart=null;
   kick(w,taker,r.aim,"pass",rng,{origin:r.point,receiver:r.receiver,travelTime,restart:"corner",
-   cross:!r.short,loft:!r.short,decisionId:r.decisionId,corner:r.corner});
+   cross:!r.short,loft:!r.short,targetHeight,decisionId:r.decisionId,corner:r.corner});
   if(r.short){
    const pace=rollSpeed(len)/len;
    Object.assign(w.ball,{vx:(r.aim.x-r.point.x)*pace,vy:(r.aim.y-r.point.y)*pace,z:0,vz:0});
@@ -504,7 +508,7 @@
    // Arrive at heading height on the descending part of the arc.
    const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
    const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
-   b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*t+1.48/t;
+   b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*t+((extra.targetHeight??1.60)-b.z)/t;
   }else if(extra.keeperBall&&extra.loft){
    // Match the discrete air drag and gravity so the ball drops at the receiver.
    const t=clamp(d/20,1.85,3.1),decay=Math.pow(.992,DT/.20);
@@ -822,14 +826,42 @@
   b.y=lerp(lerp(hit.end.y*H,p.y+Math.cos(face)*.4,gather),to.y,release);
   b.z=lerp(c.height,1.34,gather)*(1-release);
  }
+ // A crowded area may force a punch without any body contact. Only the
+ // runner actually inside the keeper's shoulder line at the drop recoils.
+ function claimImpact(p,opponents,b,height){
+  if(height<1.76)return;
+  let rival,space=.96;
+  for(const q of opponents){
+   if(!q.row||distance(q,b)>1.23||height>q.heightCm*.01+.81)continue;
+   const gap=distance(q,p);
+   if(gap<space){rival=q;space=gap;}
+  }
+  if(!rival||space<.01)return;
+  const nx=(rival.x-p.x)/space,ny=(rival.y-p.y)/space;
+  const closing=(p.vx-rival.vx)*nx+(p.vy-rival.vy)*ny;
+  if(closing<-.65)return;
+  // Exchange only normal momentum so both players continue across goal.
+  // The keeper usually has the better plant, but can be knocked off line.
+  const share=clamp(.40+(rival.physical-p.physical)*.004,.27,.56);
+  const impulse=clamp(.48+closing*1.13,.18,8);
+  p.vx-=nx*impulse*share;p.vy-=ny*impulse*share;
+  rival.vx+=nx*impulse*(1-share);rival.vy+=ny*impulse*(1-share);
+  const yaw=Math.atan2(b.x-rival.x,b.y-rival.y);
+  return {rivalId:rival.id,yaw,nx,ny,strength:clamp(.30+impulse*.12,.3,1)};
+ }
  function claimDelivery(w,p,f,height,u,opponents){
   const b=w.ball,end={x:b.x/W,y:b.y/H},offset=(1-u)*DT;
   const speed=Math.hypot(b.vx,b.vy),gap=distance(p,b);
   const pressure=opponents.some(q=>q.row&&distance(q,b)<1.80-skillDelta(p.handling)*.007);
   const punch=pressure||gap>.63||height>p.heightCm*.01+.68||speed>21+skillDelta(p.handling)*.12;
   const yaw=gap>.18?Math.atan2(b.x-p.x,b.y-p.y):Math.atan2(-b.vx,-b.vy);
+  // The contact clock also determines when the boots can steer again.
+  // This time is independent of the renderer's camera / character scale.
+  const lift=ease((height-1.58)/.44)*clamp(height-p.heightCm*.01-.02,.14,.66);
+  const hang=Math.sqrt(2*lift/9.81);
+  const impact=claimImpact(p,opponents,b,height);
   w.claim={keeperId:p.id,time:w.time-offset,end,
-   contact:{x:p.x/W,y:p.y/H,height,yaw,punch,claim:true,hold:punch?0:1.4+offset}};
+   contact:{x:p.x/W,y:p.y/H,height,yaw,punch,claim:true,hang,...(impact?{impact}:{}),hold:punch?0:1.4+offset}};
   w.parry=w.scoop=w.lastPass=w.receipt=w.counter=null;
   if(!punch){
    pickUp(w,p);carryClaim(w,p);
@@ -1132,6 +1164,8 @@
  }
  function separate(players,w){
   const ball=w.ball,live=!w.restart&&ball.z<2.5,hit=w.restart?.foulHold?w.challenge:null;
+  const dropping=ball.flight?.loft&&ball.vz<0&&ball.z>=1.76&&ball.z<4.1&&(ball.flight.cross||ball.flight.keeperBall);
+  const landing=w.claim&&w.time-w.claim.time<.45?w.claim:null;
   // Markers and runners share the same lane in the box. The usual
   // two-metre tactical spacing would pull them apart before the jump.
   const packed=w.restart?.kind==="corner"||!!ball.flight?.corner;
@@ -1148,14 +1182,17 @@
    const pair=fixedA&&fixedB;
    const contest=a.row&&b.row||!a.row&&b.id===ball.owner||!b.row&&a.id===ball.owner;
    const proximity=live&&a.side!==b.side&&contest?Math.max(distance(a,ball),distance(b,ball)):5;
-   const contesting=(!a.row||!b.row)&&(ball.flight?.meet||w.claim&&w.time-w.claim.time<.45);
-   const duel=proximity<3,gap=pair?.82:packed||contesting?1.05:lerp(1.12,2.15,clamp((proximity-3)/1.6,0,1)),len=Math.hypot(dx,dy);
+   const contesting=(!a.row||!b.row)&&(ball.flight?.meet||landing);
+   const shoulder=(!a.row||!b.row)&&a.side!==b.side&&(
+    dropping&&distance(a.row?b:a,ball)<4.8||
+    landing?.contact.impact?.rivalId===(a.row?a:b).id);
+   const duel=proximity<3,gap=shoulder?.78:pair?.82:packed||contesting?1.05:lerp(1.12,2.15,clamp((proximity-3)/1.6,0,1)),len=Math.hypot(dx,dy);
    if(len>=gap&&!(duel&&len<1.24))continue;
    // A full-speed pair can cross centres in a single tick. Resolve the
    // collision on its incoming axis so the players never swap through it.
    const vx=a.vx-b.vx,vy=a.vy-b.vy;
    let ux=len>.001?dx/len:1,uy=len>.001?dy/len:0,space=len;
-   if(len<.72&&(duel||pair)){
+   if(len<.72&&(duel||pair||shoulder)){
     const x=dx+vx*DT,y=dy+vy*DT,prev=Math.hypot(x,y);
     if(prev>.01&&dx*x+dy*y<=.18*prev){
      ux=x/prev;uy=y/prev;space=dx*ux+dy*uy;
@@ -1167,7 +1204,7 @@
    if(space>=gap)continue;
    // Body clearance is firm. Give tactical spacing several steps to
    // return after a pass or whistle, keeping grounded players anchored.
-   const shift=pair?gap-space:Math.min((gap-space)*.96,Math.max(1.08-space,.26));
+   const shift=pair||shoulder?gap-space:Math.min((gap-space)*.96,Math.max(1.08-space,.26));
    a.x=clamp(a.x-ux*shift*weight,.65,W-.65);a.y=clamp(a.y-uy*shift*weight,.65,H-.65);
    b.x=clamp(b.x+ux*shift*(1-weight),.65,W-.65);b.y=clamp(b.y+uy*shift*(1-weight),.65,H-.65);
    if(duel){
@@ -1178,6 +1215,14 @@
   }
  }
 
+ function headCeiling(p){
+  return clamp(.01*p.heightCm+.56+skillDelta(p.physical)*.004-(100-p.fatigue)*.0015,2,2.5);
+ }
+ const headReach=p=>clamp(.0058*p.heightCm,.94,1.14);
+ function headerContact(w,f,dx,dy,u){
+  w.lastStrike.incomingYaw=Math.atan2(-dx,-dy);
+  if(f.corner)w.lastStrike.early=(1-u)*DT;
+ }
  // Intersect both players' reach with the SAME point on a descending
  // flight. A marker behind the play cannot take part just by being
  // close to the eventual receiver. Leave low balls to the feet.
@@ -1192,10 +1237,10 @@
    const px=p.x-old.x,py=p.y-old.y,u=(px*dx+py*dy)/l2;
    // Horizontal reach comes from the lean of the body. Strength already
    // contributes to jump height and balance at contact.
-   const reach=clamp(.58*.01*p.heightCm,.94,1.14);
+   const reach=headReach(p);
    const margin=reach*reach-(px-dx*u)**2-(py-dy*u)**2;
    if(margin<0)continue;
-   const span=Math.sqrt(margin/l2),ceiling=clamp(.01*p.heightCm+.56+skillDelta(p.physical)*.004-(100-p.fatigue)*.0015,2,2.5);
+   const span=Math.sqrt(margin/l2),ceiling=headCeiling(p);
    const start=Math.max(lo,u-span,(old.z-ceiling)/drop),end=Math.min(hi,u+span);
    if(start>end)continue;
    if(!nearby)nearby=[];
@@ -1481,9 +1526,25 @@
   }
   const jumping=!w.restart&&w.lastStrike?.wall&&w.time-w.lastStrike.time<.5?w.lastStrike.wall:null;
   const check=w.shoulder&&w.time-w.shoulder.time<.56?w.shoulder:null;
+  const claim=w.claim,elapsed=claim?w.time-claim.time:0;
   for(const p of players){p.think-=DT;const urgent=p===owner||p.row===0&&depth(b,p.dir)<27||p.id===w.restart?.takerId||!w.restart&&(p===press||p===support||p===chasers.support[p.side]||p===chasers[p.side]&&!b.owner);
    if(corner&&p.id===corner.takerId)continue;
    if(jumping&&jumping.includes(p.id)){p.vx=p.vy=0;continue;}
+   // Unopposed claims already follow the keeper's normal braking curve.
+   // Only lock steering when two players have exchanged momentum.
+   if(claim?.contact.impact&&(p.id===claim.keeperId||p.id===claim.contact.impact.rivalId)){
+    const land=claim.contact.hang-(p.row?.043:0);
+    if(land>0&&elapsed<land+.14){
+     // Keep moving through the descent. The first planted step absorbs
+     // the remaining speed before either runner can chase the loose ball.
+     const limit=p.row?2.8:2.1;
+     const coast=Math.min(1,limit/Math.max(.01,Math.hypot(p.vx,p.vy)));
+     const retain=coast*(1-.77*ease((elapsed-land+.04)/.14));
+     p.vx*=retain;p.vy*=retain;p.think=0;
+     p.x=clamp(p.x+p.vx*DT,.65,W-.65);p.y=clamp(p.y+p.vy*DT,.65,H-.65);
+     continue;
+    }
+   }
    if(!(scheme&&scheme.starts[p.id]&&(corner||p.row))&&(set||p.think<=0||urgent)){const target=targetFor(p,w,owner,press,p===cover&&(doubleCover||p.detail.pressing!=="low"||depth(b,p.dir)<28)?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
    // A side protecting a lead slows the carry; a chasing side drives
    // forward, still subject to the player's pace, close control and fatigue.
@@ -1691,7 +1752,14 @@
   if(f?.kind==="shot"||f?.age>.12||!f)for(const p of players){
    const reclaim=f?.rebound&&p.id===f.playerId&&!p.row;
    if(f?.playerId===p.id&&!reclaim&&(f.keeperBall||f.age<(f.deflected?1.35:.65)))continue;
-   const u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1),px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u),dist=Math.hypot(p.x-px,p.y-py),keeper=p.row===0&&depth(p,p.dir)<17;
+   let u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1);
+   // The nearest point in the horizontal plane can still be above a
+   // runner. Test where the descending ball enters his vertical reach.
+   if(f?.corner&&f.cross&&p.row&&old.z>b.z&&old.z>1.05&&b.z<=2.5){
+    u=Math.max(u,(old.z-headCeiling(p))/(old.z-b.z));
+    if(u>1)continue;
+   }
+   const px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u),dist=Math.hypot(p.x-px,p.y-py),keeper=p.row===0&&depth(p,p.dir)<17;
    if(!p.row&&highBall){
     if(p.side!==f.side&&keeper&&!(w.parry?.id===p.id&&w.time<w.parry.rise)){
      const contact=highTouch(p,f,old,b,dx,dy,l2,edgeT);
@@ -1703,6 +1771,9 @@
    const radius=keeper?(f?.kind==="shot"?(f.restart==="penalty"?.95+p.keeper*.011:f.header?2.45+p.keeper*.014:f.chance==="one-on-one"?2.46+p.keeper*.014:2.7+p.keeper*.016):2.7+p.keeper*.016):f?.kind==="shot"?1.05+skillDelta(p.def)*.007:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.50:1.30)+skillDelta(p.dribble)*.016:1.83+skillDelta(p.def)*.022):1.35+p.def*.005;
    const aerial=f?.cross===true&&height>1.05,reach=f?.deflected?radius*.78:
     aerial&&!keeper?clamp(1.12+skillDelta(p.physical)*.009,.86,1.34):radius;
+   // A free header has the same reach as a contested one. Let the ball
+   // clear an undersized runner rather than snapping it down to his feet.
+   if(aerial&&f.corner&&p.row&&(b.z>=old.z||b.z>2.5||dist>headReach(p)))continue;
    if(reclaim){
     // Recover the ball only as it comes within two gloved hands. A full
     // dive radius here would teleport the loose ball across the box.
@@ -1842,19 +1913,24 @@
     if(chance.d<18&&(header||volley)&&shoot(w,intercept,sides[other(f.side)],rng,
        {kind:f.restart,header,height,point:{x:b.x,y:b.y},assistId:f.playerId,decisionId:f.decisionId})){
      if(aerial)w.lastStrike.aerial=aerial;
+     if(header)headerContact(w,f,dx,dy,interceptT);
      count(w,f.side,"completedPasses");return;
     }
    }
    if(aerial){
     // An immediate head-on pass cannot inherit a delayed offside review.
     if(w.receipt?.marginM>1e-8){flag(w,w.receipt.call,minute,index/STEPS,decisions);return;}
-    glance(w,f,intercept,aerial,lerp(old.z,b.z,interceptT));return;
+    glance(w,f,intercept,aerial,lerp(old.z,b.z,interceptT));
+    headerContact(w,f,dx,dy,interceptT);return;
    }
    if(f?.corner&&f.cross&&intercept.side!==f.side&&intercept.row&&b.vz<0){
     // A free defensive header is a head contact too. Never teleport a
     // dropping delivery down to a defender's feet to kick it clear.
     const height=lerp(old.z,b.z,interceptT);
-    if(height>=1.42){glance(w,f,intercept,{rivalId:null,yaw:Math.atan2(b.x-intercept.x,b.y-intercept.y)},height);return;}
+    if(height>=1.42){
+     glance(w,f,intercept,{rivalId:null,yaw:Math.atan2(b.x-intercept.x,b.y-intercept.y)},height);
+     headerContact(w,f,dx,dy,interceptT);return;
+    }
    }
    if(f?.cross&&intercept.side!==f.side&&intercept.row>0&&depth(intercept,intercept.dir)<22&&rng()<.58){
     pickUp(w,intercept);clearUpfield(w,intercept,rng);w.phase=f.restart==="corner"?"코너킥 수비 · 걷어내기":"크로스 차단";return;

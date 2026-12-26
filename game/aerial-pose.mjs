@@ -41,46 +41,67 @@ function studs(foot){
 export function aerialPose(slot,release,scale,ball,rival){
  resetAerial(slot);
  const t=release.age+(rival?.043:0);
- const w=smooth(-.44,-.23,t)*(1-smooth(.32,.54,t));
+ const w=smooth(-.52,-.28,t)*(1-smooth(.33,.55,t));
  if(!w)return;
  const rig=slot.aerialRig??=bind(slot),root=slot.root.position;
  const bones=rig.bones;
  rig.start.copy(root);rig.active=true;
  for(let i=0;i<bones.length;i++)rig.base[i].copy(bones[i].quaternion);
  const height=release.height??1.8;
- const peak=clamp(height-1.58*scale,.20,.59)*(rival?.78:1);
- const flight=Math.sqrt(2*peak/9.8);
- const lift=Math.max(0,1-(t/flight)**2);
+ // A dipping delivery calls for a bent-knee nod, not a full jump.
+ // Use the player's build for the decision, independent of camera zoom.
+ const stoop=1-smooth(1.46,1.98,height/(slot.shape?.scale||1));
+ const peak=clamp(height-1.56*scale,.17,.70)*(1-.94*stoop)*(rival?.78:1);
+ const flight=release.hang||Math.sqrt(2*peak/9.8);
+ const lift=Math.max(0,1-(t/flight)**2)*(1-stoop);
  const tuck=smooth(-flight-.18,-flight-.07,t)*(1-smooth(-flight-.07,-flight+.025,t));
  const land=smooth(flight-.04,flight+.08,t)*(1-smooth(flight+.08,flight+.23,t));
  const snap=smooth(-.14,.07,t)*(1-smooth(.07,.31,t));
- const load=tuck+land;
+ const load=(tuck+land)*(1-stoop)+.68*stoop*smooth(-.28,-.05,t)*(1-smooth(.06,.3,t));
  side(bones,3,-1,!rival,load,lift,w);
  side(bones,8,1,rival,load,lift,w);
- const pitch=.23*load-.11*lift+(rival?.085:.24)*snap;
+ const pitch=.23*load-.11*lift+((rival?.085:.24)+.28*stoop)*snap;
  bones[0].rotateX(w*pitch*.55);bones[1].rotateX(w*pitch*.45);
  bones[2].rotateX(w*(.2*snap-.18*load-.12*lift));
- const contact=smooth(-.28,-.02,t)*(1-smooth(.02,.32,t));
- if(!rival){
-  const dx=(release.x-.5)*105-root.x-Math.sin(release.yaw)*.32;
-  const dz=(release.y-.5)*68-root.z-Math.cos(release.yaw)*.32;
-  const pull=contact*Math.min(1,.49/Math.max(.001,Math.hypot(dx,dz)));
-  root.x+=dx*pull;root.z+=dz*pull;
-  // Keep a half shoulder of clearance from the opposing head.
-  if(release.aerial?.rivalId){
-   const yaw=release.aerial.yaw;
-   const gap=(root.x-(release.x-.5)*105)*Math.sin(yaw)+(root.z-(release.y-.5)*68)*Math.cos(yaw);
-   const shift=contact*clamp(.09-gap,0,.33);
-   root.x+=shift*Math.sin(yaw);root.z+=shift*Math.cos(yaw);
-  }
+ if(rival&&release.impact){
+  const {nx,ny,strength}=release.impact,yaw=slot.root.rotation.y;
+  const jolt=w*strength*smooth(0,.12,release.age)*(1-smooth(.16,.46,release.age));
+  bones[0].rotateX(.30*jolt*(nx*Math.sin(yaw)+ny*Math.cos(yaw)));
+  bones[0].rotateZ(-.27*jolt*(nx*Math.cos(yaw)-ny*Math.sin(yaw)));
  }
+ // Track the cross, then turn the shoulders and neck through the header.
+ const angle=release.incomingYaw-(rival?release.aerial?.yaw:release.yaw);
+ const turn=Number.isFinite(angle)?clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-1.34,1.34)*w*(1-smooth(-.13,.12,t)):0;
+ bones[1].rotateY(.36*turn);bones[2].rotateY(.64*turn);
  slot.root.updateMatrixWorld(true);
  const floor=Math.min(studs(bones[5]),studs(bones[10]));
- root.y+=peak*lift+(.009*scale-floor)*(floor<0?1:w);
- if(!rival&&Math.abs(t)<.105){
-  bones[2].getWorldPosition(point);
-  point.y+=.135*scale;
-  point.x+=Math.sin(release.yaw)*.18;point.z+=Math.cos(release.yaw)*.18;
-  ball.lerp(point,1-smooth(0,.105,Math.abs(t)));
+ const rise=peak*lift+(.009*scale-floor)*(floor<0?1:w);
+ root.y+=rise;
+ if(rival||Math.abs(t)>.34)return;
+ const x=(release.x-.5)*105,z=(release.y-.5)*68;
+ const yaw=release.yaw+turn,reach=.11+.10*scale;
+ point.setFromMatrixPosition(bones[2].matrixWorld);
+ point.y+=rise+.135*scale;
+ point.x+=Math.sin(yaw)*reach;point.z+=Math.cos(yaw)*reach;
+ const contact=smooth(-.34,-.04,t)*(1-smooth(.02,.32,t));
+ const dx=x-point.x,dz=z-point.z;
+ const pull=contact*Math.min(1,.64/Math.max(.001,Math.hypot(dx,dz)));
+ let sx=dx*pull,sz=dz*pull;
+ if(release.aerial?.rivalId){
+  // Keep a half shoulder of clearance from the opposing head.
+  const axis=release.aerial.yaw,ux=Math.sin(axis),uz=Math.cos(axis);
+  const gap=(root.x+sx-x)*ux+(root.z+sz-z)*uz;
+  const shift=contact*clamp(.09-gap,0,.33);
+  sx+=shift*ux;sz+=shift*uz;
+ }
+ root.x+=sx;root.z+=sz;
+ if(Math.abs(t)<.16){
+  // Translate the flight by the residual between the recorded impact and
+  // the visible forehead. Pulling the ball to the head itself would stop
+  // the cross, then accelerate the header from rest on both sides of t=0.
+  if(Math.abs(t)<1e-6){ball.set(point.x+sx,point.y,point.z+sz);return;}
+  const weight=1-smooth(.012,.16,Math.abs(t));
+  ball.x+=(sx-dx)*weight;ball.z+=(sz-dz)*weight;
+  ball.y+=(point.y-height)*weight;
  }
 }

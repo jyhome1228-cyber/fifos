@@ -6,10 +6,10 @@ import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19';
 import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
-import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19';
+import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20';
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18-high19';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18-high19-aerial20';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
@@ -21,19 +21,45 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b
 const angleDelta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const files=name=>new URL('./3d-test/assets/'+name,import.meta.url).href;
-// Keep the cleaned team-neutral pixels across matches, never a GPU texture.
+// scheduler.yield() can run multiple expensive continuations before a
+// paint. Give the intro a frame, with a fallback for backgrounded tabs.
+function loadingFrame(){
+ return new Promise(resolve=>{
+  if(document.hidden||!globalThis.requestAnimationFrame)return setTimeout(resolve,0);
+  const frame=requestAnimationFrame(()=>{clearTimeout(timer);setTimeout(resolve,0);});
+  const timer=setTimeout(()=>{cancelAnimationFrame(frame);resolve();},48);
+ });
+}
+// Idle preloading and the first mount share one job, even when the user
+// skips the intro. The source bitmap is released only after the final copy.
 let neutralAtlas;
 function cleanAtlas(original){
-  if(neutralAtlas)return neutralAtlas;
+ return neutralAtlas??=prepareAtlas(original).catch(error=>{neutralAtlas=null;throw error;});
+}
+async function prepareAtlas(original){
+  const sliced=constrainedStart(window.navigator,document.wasDiscarded);
   // Player 03's photographic atlas uses a magenta key background. Extend nearest
   // foreground texels into that key region so UV edges and mipmaps never turn pink.
   const im=original.image,canvas=document.createElement('canvas');canvas.width=im.width;canvas.height=im.height;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
   const w=canvas.width,h=canvas.height,img=ctx.getImageData(0,0,w,h),d=img.data,count=w*h;
   const marked=new Uint8Array(count),queue=new Int32Array(count);let tail=0,head=0;
-  for(let k=0;k<count;k++){const i=k*4,r=d[i],g=d[i+1],b=d[i+2];if(r>160&&b>150&&r-g>90&&b-g>90)marked[k]=1;else queue[tail++]=k;}
+  // Maintain the original full-resolution scan and breadth-first order.
+  // Check the deadline per block, not once for every pixel.
+  const block=sliced?65536:count;
+  if(sliced)await loadingFrame();
+  let start=performance.now();
+  for(let first=0;first<count;first+=block){
+   const end=Math.min(first+block,count);
+   for(let k=first;k<end;k++){const i=k*4,r=d[i],g=d[i+1],b=d[i+2];if(r>160&&b>150&&r-g>90&&b-g>90)marked[k]=1;else queue[tail++]=k;}
+   if(sliced&&performance.now()-start>12){await loadingFrame();start=performance.now();}
+  }
   const fill=(j,q)=>{if(!marked[j])return;marked[j]=0;const i=j*4;d[i]=d[q];d[i+1]=d[q+1];d[i+2]=d[q+2];d[i+3]=255;queue[tail++]=j;};
-  while(head<tail){const k=queue[head++],x=k%w,q=k*4;if(x>0)fill(k-1,q);if(x<w-1)fill(k+1,q);if(k>=w)fill(k-w,q);if(k<count-w)fill(k+w,q);}
+  while(head<tail){
+   const end=head+block;
+   while(head<tail&&head<end){const k=queue[head++],x=k%w,q=k*4;if(x>0)fill(k-1,q);if(x<w-1)fill(k+1,q);if(k>=w)fill(k-w,q);if(k<count-w)fill(k+w,q);}
+   if(sliced&&performance.now()-start>12){await loadingFrame();start=performance.now();}
+  }
   ctx.putImageData(img,0,0);
   // No jersey uses the full-resolution atlas after colour-key cleanup.
   const atlas=document.createElement('canvas');
@@ -42,7 +68,7 @@ function cleanAtlas(original){
   canvas.width=0;
   original.image=atlas;
   im.close?.();
-  return neutralAtlas=atlas;
+  return atlas;
 }
 let assetsPromise=null;
 let previousSlow=false,severe=false;
@@ -88,7 +114,7 @@ export function preload(quality="auto"){
   preload.scheduled=true;
   const idle=fn=>window.requestIdleCallback?window.requestIdleCallback(fn,{timeout:320}):window.setTimeout(fn,0);
   assetsPromise.then(([gltf])=>idle(()=>gltf.scene.traverse(o=>{
-   if(o.isSkinnedMesh&&o.material.map)cleanAtlas(o.material.map);
+   if(o.isSkinnedMesh&&o.material.map)cleanAtlas(o.material.map).catch(()=>{preload.scheduled=false;});
   })),()=>{preload.scheduled=false;});
  }
  return assetsPromise;
@@ -295,6 +321,25 @@ export function frameBudget(gl){
  };
 }
 
+// The shaft and four panels move as one rigid object. Both assistants
+// share the buffers and material, with one submission per visible flag.
+function assistantFlag(){
+ const points=[],colors=[],unit=new T.BoxGeometry(1,1,1),box=unit.attributes.position;
+ function block(x,y,w,h,hex){
+  const tint=new T.Color(hex);
+  for(const i of unit.index.array){
+   points.push(x+w*box.getX(i),y+h*box.getY(i),.025*box.getZ(i));
+   colors.push(tint.r,tint.g,tint.b);
+  }
+ }
+ block(0,.32,.03,.69,0x181920);
+ for(let j=0;j<4;j++)block(.11+.21*(j%2),.42+.16*(j>>1),.211,.161,j===1||j===2?0xff6000:0xffee00);
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ return new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true}));
+}
+
 export async function mount(host,{onSelect,onError,colors,model:opening,quality='auto',cancelled=()=>false}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload(quality);
  if(cancelled())return null;
@@ -338,22 +383,29 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  }
  function makeLabel(kind){
   const span=document.createElement('span');span.className='pitch-name '+kind;
-  span.setAttribute('aria-hidden','true');span.hidden=true;host.append(span);return span;
+  span.setAttribute('aria-hidden','true');span.style.visibility='hidden';
+  span.append(document.createTextNode(''));host.append(span);return span;
  }
  // Give the browser opportunities to paint skip controls and process a
  // camera change or teardown between heavy stages, including on WebKit.
- const yieldTask=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+ let sliceStart=performance.now();
+ const yieldTask=async()=>{
+  if(guarded&&performance.now()-sliceStart>12){
+   await loadingFrame();
+   sliceStart=performance.now();
+  }else await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)));
+ };
  const stopped=()=>disposed||!host.isConnected||cancelled();
  const ownerName=makeLabel('ball-owner'),hoverName=makeLabel('hover-player');
  function label(el,p,top=2.28){
-  if(!p){if(!el.hidden)el.hidden=true;return;}
+  if(!p){if(el.style.visibility!=='hidden')el.style.visibility='hidden';return;}
   ray.set(p.worldX,top,p.worldZ).project(camera);
   const x=(ray.x+1)*width*.5,y=(1-ray.y)*height*.5;
-  if(x<8||x>width-8||y<19||y>height-2||Math.abs(ray.z)>1){if(!el.hidden)el.hidden=true;return;}
+  if(x<8||x>width-8||y<19||y>height-2||Math.abs(ray.z)>1){if(el.style.visibility!=='hidden')el.style.visibility='hidden';return;}
   const text=p.name||String(p.number);
-  if(el.textContent!==text)el.textContent=text;
+  if(el.firstChild.data!==text)el.firstChild.data=text;
   el.style.transform='translate('+Math.round(clamp(x,55,width-55))+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
-  if(el.hidden)el.hidden=false;
+  if(el.style.visibility)el.style.visibility='';
  }
  function makeTexture(canvas,original){
   const tex=new T.CanvasTexture(canvas);tex.flipY=original.flipY;tex.colorSpace=original.colorSpace;tex.wrapS=original.wrapS;tex.wrapT=original.wrapT;tex.magFilter=original.magFilter;tex.minFilter=original.minFilter;tex.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
@@ -542,7 +594,9 @@ function applyConstants(avatar,constants){
   let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
-  const cleaned=kitSource(cleanAtlas(sourceMesh.material.map));
+  const atlas=await cleanAtlas(sourceMesh.material.map);
+  if(stopped()){dispose();return null;}
+  const cleaned=kitSource(atlas);
   const home=colors?.home||'#b52035',away=colors?.away||'#163469';
   const kits={};
   for(const [key,shirt,shorts] of [['home',home,'#f5f4ed'],['away',away,'#17243a'],['homeGK','#ffc640','#433826'],['awayGK','#35cc93','#17402c'],['referee','#d5ff05','#101722']]){
@@ -551,7 +605,7 @@ function applyConstants(avatar,constants){
    kits[key]=kitTexture(cleaned,shirt,shorts);
   }
   const gloveGeometry=collect(new T.SphereGeometry(1,8,6)),gloveMaterial=collect(new T.MeshLambertMaterial({color:0xfcfcf4}));
-  const refereeKit=kits.referee;
+  const refereeKit=kits.referee,flag=assistantFlag();
   for(let i=0;i<PLAYERS+3;i++){
    if(i%3===0){
     await yieldTask();
@@ -577,16 +631,7 @@ function applyConstants(avatar,constants){
     avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name)).add(glove);gloves.push(glove);
    }
    if(i>=PLAYERS){
-    const prop=new T.Group();
-    function block(x,y,w,h,color){
-     const mesh=new T.Mesh(new T.BoxGeometry(w,h,.025),new T.MeshBasicMaterial({color}));
-     mesh.position.set(x,y,0);prop.add(mesh);
-    }
-    if(i===PLAYERS)block(0,.105,.145,.215,0xffe500);
-    else{
-     block(0,.32,.03,.69,0x181920);
-     for(let j=0;j<4;j++)block(.11+.21*(j%2),.42+.16*(j>>1),.211,.161,j===1||j===2?0xff6000:0xffee00);
-    }
+    const prop=i===PLAYERS?new T.Mesh(new T.BoxGeometry(.145,.215,.025).translate(0,.105,0),new T.MeshBasicMaterial({color:0xffe500})):flag.clone();
     root.add(prop);root.userData.prop=prop;
    }
    root.add(avatar);root.visible=false;scene.add(root);applyConstants(avatar,gaitData.constants);
@@ -642,6 +687,12 @@ function applyConstants(avatar,constants){
    if(stopped())break;
   }
   if(stopped()){dispose();return null;}
+  // The first draw also initializes GL buffers. Don't combine it with
+  // the last batch of shirt uploads on a low-CPU device.
+  if(guarded){
+   await loadingFrame();
+   if(stopped()){dispose();return null;}
+  }
   // Hidden players still have the engine's coordinates. Only visible skeletons
   // need animation matrices and a draw call.
  function fitPlayer(slot,p){
@@ -729,6 +780,7 @@ function applyConstants(avatar,constants){
    let contact=!scorer&&!model.restart&&model.contact;
    const tackle=model.challenge;
    if(contact&&tackle&&(tackle.id===contact.id||tackle.id===contact.otherId||tackle.victim===contact.id||tackle.victim===contact.otherId))contact=null;
+   const claim=model.ball.claim,impact=claim?.event.contact.impact;
    let active=0,visible=0,queued=false;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById.get(i);
@@ -778,7 +830,11 @@ function applyConstants(avatar,constants){
     // Start the distribution backswing while both gloves still support
     // the ball. The claim only controls the arms during this overlap.
     const distributing=keeper?.claim&&!keeper.parry&&release?.kind==="pass"&&release.age<0;
-    const contest=model.release?.aerial;
+    // A punch is not a headed release. Only the runner identified by
+    // the physical contact shares its clock, never the ball correction.
+    const collision=impact&&impact.rivalId===p.id&&!release&&!model.release?.aerial;
+    const airCue=collision?{age:claim.seconds,height:claim.event.contact.height,hang:claim.event.contact.hang,impact}:model.release;
+    const contest=collision?impact:model.release?.aerial;
     const rival=contest&&contest.rivalId===p.id;
     const leaping=(rival||release?.aerial||release?.header)&&!keeper&&!scorer&&!tackling&&!falling;
     const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):0):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
@@ -838,7 +894,7 @@ function applyConstants(avatar,constants){
      }
     }
     if(leaping&&rival){
-     const t=model.release.age;
+     const t=airCue.age;
      poseHeading+=angleDelta(poseHeading,contest.yaw)*smooth(-.55,-.08,t)*(1-smooth(.10,.5,t));
     }
     // A keeper retreating to the line shuffles while watching the ball.
@@ -969,7 +1025,7 @@ function applyConstants(avatar,constants){
      joints[0][0].rotateY(.32*lookAtBall);joints[1][0].rotateY(.54*lookAtBall);
     }
     if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
-    if(leaping)aerialPose(slot,model.release,scale,displayBall,rival);
+    if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
     if(p.cheer&&!finishing){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
     if(bracing){
@@ -1064,7 +1120,7 @@ function applyConstants(avatar,constants){
      slot.root.worldToLocal(hand.getWorldPosition(prop.position));
      prop.rotation.set(0,-poseHeading,assistant?-p.dir*2.57*(1-smooth(0,1,slot.lift)):0);
      prop.scale.setScalar(scale);
-     if(card)prop.children[0].material.color.setHex(card==="red"?0xff1821:0xffe500);
+     if(card)prop.material.color.setHex(card==="red"?0xff1821:0xffe500);
     }
     shadows.add(slot,scale,(guarded||software||slowWindows>=2)&&!featured&&pixels<32);
     if(!official)visible++;

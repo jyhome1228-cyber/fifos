@@ -3336,11 +3336,17 @@ function aggregateScoreMarkup(f,home=0,away=0){
  return '<div class="fe-aggregate-score" aria-label="'+a.leg+'차전 합산 스코어 '+a.home+' 대 '+a.away+'"><span>'+a.leg+'차전 · 합산</span><em>'+a.home+' : '+a.away+'</em></div>';
 }
 function broadcastScoreKey(s,v){
- return [livePhase(s),v.home.goals,v.away.goals,broadcastDismissals(v,"home"),broadcastDismissals(v,"away"),s.minute===45||s.minute===90].join("|");
+ return [v.home.goals,v.away.goals,broadcastDismissals(v,"home"),broadcastDismissals(v,"away")].join("|");
+}
+// Kickoff, pause and stoppage time only change the centre label. Keeping
+// the score shell mounted avoids decoding both SVG crests at the whistle.
+function broadcastPhaseKey(s){return livePhase(s)+"|"+(s.minute===45||s.minute===90);}
+function broadcastPhaseMarkup(s){
+ return '<em class="air-tag">'+(s.finished?"FT":s.paused?"PAUSE":"LIVE")+'</em> '+esc(livePhase(s))+' <b>'+formatLiveClock(s)+'</b>'+((s.minute===45&&!s.secondKickoffDeadline&&(!s.halftimeShown||s.halftimeBreak)||s.minute===90)&&minuteSpan(s)>1?'<small class="broadcast-added-time" title="심판이 선언한 추가시간"> 추가 '+(minuteSpan(s)-1)+'분 </small>':"")+'';
 }
 function broadcastScore(s,visible=null){
  const f=s.fixture,v=visible||live.snapshot(f,s.minute),h=byClub(f.home),a=byClub(f.away),goals=v.events.filter(e=>e.type==="goal"),goalList=side=>goals.filter(e=>e.side===side).map(e=>'<span>'+esc(e.playerName)+' '+eventMinute(e)+'</span>').join("")||'<span class="broadcast-no-goal">—</span>';
- return '<div class="broadcast-score-main"><div class="broadcast-team home">'+logo(h,"broadcast-team-crest")+'<div><small>홈</small><span class="broadcast-team-title"><strong>'+esc(h?.nameKo||f.home)+'</strong>'+broadcastRedCards(v,"home")+'</span></div></div><div class="broadcast-score-center"><span class="broadcast-phase"><em class="air-tag">'+(s.finished?"FT":s.paused?"PAUSE":"LIVE")+'</em> '+esc(livePhase(s))+' <b>'+formatLiveClock(s)+'</b>'+((s.minute===45&&!s.secondKickoffDeadline&&(!s.halftimeShown||s.halftimeBreak)||s.minute===90)&&minuteSpan(s)>1?'<small class="broadcast-added-time" title="심판이 선언한 추가시간"> 추가 '+(minuteSpan(s)-1)+'분 </small>':"")+'</span><strong>'+v.home.goals+'<i>:</i>'+v.away.goals+'</strong>'+aggregateScoreMarkup(f,v.home.goals,v.away.goals)+'</div><div class="broadcast-team away"><div><small>원정</small><span class="broadcast-team-title"><strong>'+esc(a?.nameKo||f.away)+'</strong>'+broadcastRedCards(v,"away")+'</span></div>'+logo(a,"broadcast-team-crest")+'</div></div><div class="broadcast-goals"><div>'+goalList("home")+'</div><div>'+goalList("away")+'</div></div><div class="broadcast-progress" role="progressbar" aria-label="경기 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.floor(broadcastProgress(s))+'"><i style="width:'+broadcastProgress(s)+'%"></i><span></span></div>';
+ return '<div class="broadcast-score-main"><div class="broadcast-team home">'+logo(h,"broadcast-team-crest")+'<div><small>홈</small><span class="broadcast-team-title"><strong>'+esc(h?.nameKo||f.home)+'</strong>'+broadcastRedCards(v,"home")+'</span></div></div><div class="broadcast-score-center"><span class="broadcast-phase">'+broadcastPhaseMarkup(s)+'</span><strong>'+v.home.goals+'<i>:</i>'+v.away.goals+'</strong>'+aggregateScoreMarkup(f,v.home.goals,v.away.goals)+'</div><div class="broadcast-team away"><div><small>원정</small><span class="broadcast-team-title"><strong>'+esc(a?.nameKo||f.away)+'</strong>'+broadcastRedCards(v,"away")+'</span></div>'+logo(a,"broadcast-team-crest")+'</div></div><div class="broadcast-goals"><div>'+goalList("home")+'</div><div>'+goalList("away")+'</div></div><div class="broadcast-progress" role="progressbar" aria-label="경기 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.floor(broadcastProgress(s))+'"><i style="transform:scaleX('+broadcastProgress(s)/100+')"></i><span></span></div>';
 }
 function broadcastCommands(s){
  const disabled=s.finished||!!s.firstKickoffDeadline||!!s.secondKickoffDeadline,d=details.normalize(s.detail),t=match.TACTICS[s.tactic]||match.TACTICS.balanced;
@@ -3348,7 +3354,14 @@ function broadcastCommands(s){
  const instructions=Object.entries(details.GROUPS).map(([key,g])=>'<div class="live-instruction"><h4>'+esc(g.label)+'</h4><div class="live-tactic-options" role="group" aria-label="'+esc(g.label)+'">'+Object.entries(g.options).map(([v,opt])=>'<button type="button" data-live-detail="'+key+'" data-live-value="'+v+'" class="'+(d[key]===v?"active":"")+'" aria-pressed="'+(d[key]===v)+'" title="'+esc(opt[1])+'" '+(disabled?"disabled":"")+'>'+esc(opt[0])+'</button>').join("")+'</div></div>').join("");
  return '<section class="broadcast-command live-command-expanded"><div class="broadcast-panel-head"><h2>감독 지시</h2><span>'+esc(t.name+(d.approach==="counter"?" · 역습":""))+'</span></div><div class="broadcast-quick-tactic" role="group" aria-label="공수 성향">'+Object.entries(match.TACTICS).map(([id,t])=>'<button type="button" data-live-tactic="'+id+'" class="'+(s.tactic===id?"active":"")+'" aria-pressed="'+(s.tactic===id)+'" title="'+esc(t.description)+'" '+(disabled?"disabled":"")+'>'+esc(t.name)+'</button>').join("")+'</div><p class="live-mentality-note">'+esc(t.description)+'</p>'+counterTacticButton(s.tactic,d,true,disabled)+feedback+'<div class="live-command-instructions">'+instructions+'</div><div class="broadcast-command-actions">'+button("선수 교체 · "+s.subCount+"/"+live.MAX_SUBS,"live-manage","button primary",disabled)+ '</div></section>';
 }
-function setBroadcastText(node,text){if(node.textContent!==text)node.textContent=text;}
+// Replacing a text child makes :has() selectors on the app and body run
+// again, including the off-screen tactical controls. Keep plain text nodes.
+function setBroadcastText(node,text){
+ const child=node.firstChild;
+ if(child?.nodeType===3&&!child.nextSibling){
+  if(child.data!==text)child.data=text;
+ }else if(node.textContent!==text)node.textContent=text;
+}
 function broadcastStatBar(label,home,away,decimals=0,row=null){
  const known=Number.isFinite(home)&&Number.isFinite(away),total=known?home+away:0,share=total>0?home/total*100:0,fmt=n=>Number.isFinite(n)?(decimals?n.toFixed(decimals):String(n)):"—";
  const left=share.toFixed(2)+"%",right=(total>0?100-share:0).toFixed(2)+"%";
@@ -3513,7 +3526,7 @@ function mountMatchPitch(s,entry=null){
 }
 
 function liveFrame(visible=null){
- const s=liveSession,f=s.fixture,h=byClub(f.home),a=byClub(f.away),l=careerLeague(s.previous),colors=resultComparisonColors(h,a),v=visible||live.snapshot(f,s.minute);
+ const s=liveSession,f=s.fixture,h=byClub(f.home),a=byClub(f.away),l=s.league||careerLeague(s.previous),colors=resultComparisonColors(h,a),v=visible||live.snapshot(f,s.minute);
  return '<section class="workspace live-workspace broadcast-shell" id="live-broadcast" '+clubTint(s.team).slice(0,-1)+';--broadcast-home:'+colors.home+';--broadcast-away:'+colors.away+'" ><div class="broadcast-topbar"><div><h1>경기 중계</h1><span class="competition-label">'+fixtureLogo(f,l?.id,"competition-mark")+'<span>'+(f.cup?cupLabel(f):esc(l?.nameKo||"")+' · '+cupLabel(f))+'</span></span></div><div id="broadcast-controls" class="live-controls">'+broadcastControls(s)+'</div></div><div id="broadcast-error">'+(s.saveError?'<p class="error" role="alert">'+esc(s.saveError)+'</p>':'')+'</div><header class="broadcast-stadium">'+stadiumPhoto(h,"broadcast-stadium-image",true)+'<div class="broadcast-stadium-shade"></div><div class="broadcast-stadium-name">'+esc(h?.stadium?.nameKo||h?.stadium?.name||"홈 경기장")+'</div><div id="broadcast-score">'+broadcastScore(s,v)+'</div></header><div class="broadcast-layout"><section class="broadcast-event-dock" aria-label="경기 이벤트"><div id="broadcast-event-status" class="broadcast-event-status"><span>경기 흐름</span><strong>킥오프 준비</strong><small>전반전 · 경기 시작</small></div><div id="broadcast-pitch-alert" class="broadcast-pitch-alert" aria-live="polite"></div></section><div class="broadcast-left"><section class="broadcast-pitch-card"><div class="broadcast-pitch-heading"><div class="broadcast-legend">'+["home","away"].map(side=>'<span class="'+side+' '+(f[side]===s.previous.clubId?"own":"rival")+'"><i></i><b>'+matchSideName(f,side,s.previous.clubId)+'</b><small>'+esc(byClub(f[side])?.nameKo||f[side])+'</small></span>').join("")+'</div>'+matchViewButtons(s)+'</div><div class="broadcast-pitch-wrap" data-view="2d"><canvas id="broadcast-pitch" width="1040" height="620" aria-label="실시간 2D 전술 경기장">2D 경기장</canvas><div id="broadcast-pitch3d" class="broadcast-pitch3d" hidden></div><div id="broadcast-goal-flash"></div><div id="broadcast-ruling" aria-hidden="true"></div><div id="broadcast-phase-scene">'+(s.firstKickoffDeadline?kickoffAlertMarkup(false):s.secondKickoffDeadline?kickoffAlertMarkup(true):"")+'</div></div><div class="broadcast-pitch-caption"><span id="match-view-label">실시간 2D 경기</span>'+matchCameraButtons(s)+'<span id="match-view-status" role="status"></span><span>내 구단 선수 클릭 · 교체 선택</span></div></section><div id="broadcast-manager">'+liveManagerPanel(s)+'</div><div class="broadcast-analysis"><div id="broadcast-highlights">'+highlightPanel(f,v.events,true)+'</div><div id="broadcast-stats">'+broadcastStats(s,v)+'</div></div><details class="broadcast-officials"><summary>배정 심판 보기</summary>'+refereePanel(s.previous,f,"compact",true)+'</details></div><aside class="broadcast-right"><div id="broadcast-feed">'+broadcastTimeline(s,v)+'</div><div id="broadcast-command">'+broadcastCommands(s)+'</div></aside></div></section>';
 }
 let spatialRAF=null,spatialLast=null,halftimeTimer=null,fulltimeTimer=null;
@@ -3761,18 +3774,24 @@ function refreshEventDock(s){
 function spatialRefresh(s,controls=false){
  const v=spatialVisible(s),cache=s.spatialHTML??={},update=(id,html)=>{const n=el.querySelector("#"+id);if(n&&cache[id]!==html){n.innerHTML=html;cache[id]=html;}};
  shownHighlights=v.events;
- const reset=controls||s.spatialHighlightFixture!==s.fixture;
- const score=el.querySelector("#broadcast-score"),stats=el.querySelector("#broadcast-stats");
+ const reset=s.spatialHighlightFixture!==s.fixture;
+ // Mobile mounts every panel once. Subsequent updates only touch the
+ // selected tab. A tactical change still invalidates all cached content.
+ const panel=el.querySelector(".broadcast-layout")?.dataset?.livePanel;
+ const score=el.querySelector("#broadcast-score"),stats=reset||!panel||panel==="stats"?el.querySelector("#broadcast-stats"):null;
  if(score){
-  const key=broadcastScoreKey(s,v);
+  const key=broadcastScoreKey(s,v),phase=broadcastPhaseKey(s);
   if(reset||key!==cache.scoreKey){
    score.innerHTML=broadcastScore(s,v);cache.scoreKey=key;
   }else{
-   setBroadcastText(score.querySelector(".broadcast-phase b"),formatLiveClock(s));
+   if(cache.phase!==phase){
+    score.querySelector(".broadcast-phase").innerHTML=broadcastPhaseMarkup(s);
+   }else setBroadcastText(score.querySelector(".broadcast-phase b"),formatLiveClock(s));
    const progress=score.querySelector(".broadcast-progress"),value=broadcastProgress(s);
    progress.setAttribute("aria-valuenow",String(Math.floor(value)));
-   progress.firstElementChild.style.width=value+"%";
+   progress.firstElementChild.style.transform="scaleX("+value/100+")";
   }
+  cache.phase=phase;
  }
  if(stats){
   const markup=broadcastStats(s,v,reset?null:stats);
@@ -3781,9 +3800,9 @@ function spatialRefresh(s,controls=false){
  // The displayed feed changes only when the visible event prefix or phase
  // changes. Commands can replace the fixture without changing event counts.
  const feedKey=[livePhase(s),v.events.length,v.incidents.length,v.decisions.length,(s.fixture.report.changes||[]).filter(c=>c.minute<=s.minute).length].join("|");
- if(reset||cache.feedKey!==feedKey){update("broadcast-feed",broadcastTimeline(s,v));cache.feedKey=feedKey;}
+ if(reset||((!panel||panel==="feed")&&cache.feedKey!==feedKey)){update("broadcast-feed",broadcastTimeline(s,v));cache.feedKey=feedKey;}
  const highlightKey=v.events.length+"|"+s.fixture.report.timeline.length;
- if(controls||s.spatialHighlightKey!==highlightKey||s.spatialHighlightFixture!==s.fixture){
+ if(reset||((!panel||panel==="highlights")&&s.spatialHighlightKey!==highlightKey)){
   update("broadcast-highlights",highlightPanel(s.fixture,shownHighlights,true));s.spatialHighlightKey=highlightKey;s.spatialHighlightFixture=s.fixture;
  }
  if(controls){update("broadcast-controls",broadcastControls(s));update("broadcast-manager",liveManagerPanel(s));update("broadcast-command",broadcastCommands(s));update("broadcast-error",s.saveError?'<p class="error" role="alert">'+esc(s.saveError)+'</p>':"");}
@@ -3982,10 +4001,32 @@ function goalDistance(s,events,span){
  const e=events.find((event,index)=>index>=s.spatialRevealed&&event.type==="goal");
  return e?Math.max(0,((e.at??.82)-s.spatialProgress)*span):Infinity;
 }
+// A missed vsync should not skip the whole jump or landing. After a run
+// of normal frames, spread one hitch over the next few visible frames.
+// Keep at most 180ms outstanding, never accrue drift at sustained low FPS.
+function presentationStep(){
+ let carried=0,steady=0;
+ return (dt,visible)=>{
+  if(!visible||dt>=400){
+   const total=dt+carried;steady=carried=0;return total;
+  }
+  const hitch=steady>=3&&dt>=90;
+  steady=dt>0&&dt<55?Math.min(3,steady+1):0;
+  if(hitch){
+   const hold=Math.min(180-carried,dt-55);
+   carried+=hold;
+   return dt-hold;
+  }
+  const repay=Math.min(carried,dt*.25,10);
+  carried-=repay;
+  return dt+repay;
+ };
+}
 function spatialLoop(s){
  if(s.paused||s.finished||!window.requestAnimationFrame)return;
  // A new loop starts after a command, pause or resume. Within a minute
  // every frame shares the same ordered event lists, including stoppage time.
+ const elapsed=presentationStep();
  let packet;
  const current=()=>{
   const report=s.fixture.report,minute=s.minute;
@@ -3998,8 +4039,8 @@ function spatialLoop(s){
  const step=ts=>{
   spatialRAF=null;if(liveSession!==s||state.page!=="live"||s.paused||s.finished)return;
   const dt=spatialLast===null?0:Math.max(0,ts-spatialLast);spatialLast=ts;
-  let budget=dt,refresh=false;const priorMinute=s.minute;
-  const cinematic=!document.hidden;
+  const cinematic=!document.hidden,priorMinute=s.minute;
+  let budget=elapsed(dt,cinematic&&s.matchViewStatus==="3d"&&!s.goalScene&&!s.ruling),refresh=false;
   // Keep the budget in wall milliseconds across minute and rate boundaries.
   do{
    if(s.ruling){
@@ -4065,11 +4106,14 @@ function renderSpatialLive(s){
  if(s.spatialProgress===undefined){s.spatialProgress=1;s.spatialRevealed=0;s.spatialDecisions=0;}
  if(initial){
   const entry=stagedPitch;stagedPitch=null;
-  stopLivePitch();window.FORZAHighlights?.warm(base);
+  stopLivePitch();
   // Populate the shell once with the revealed prefix. Rebuilding every
   // panel after mounting the pitch costs a second layout at kickoff.
   const visible=spatialVisible(s);shownHighlights=visible.events;
-  el.innerHTML=liveFrame(visible);s.spatialHTML={};s.eventDockKey=null;s.spatialAlertItem=null;
+  el.innerHTML=liveFrame(visible);
+  s.spatialHTML={scoreKey:broadcastScoreKey(s,visible),phase:broadcastPhaseKey(s)};
+  s.spatialHighlightFixture=s.fixture;s.spatialHighlightKey=visible.events.length+"|"+s.fixture.report.timeline.length;
+  s.eventDockKey=null;s.spatialAlertItem=null;
   mountMatchPitch(s,entry);
   if(s.recoveryView)syncMatchView(s,"2d");
  }
@@ -4657,6 +4701,10 @@ document.getElementById("game-logout")?.addEventListener("click",async()=>{
  if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";render();return;}
  if(state.page==="wizard"&&!await FIFOSDialogs.ask({title:"커리어 설정 종료",copy:"현재 구단 선택을 종료하고 시작 화면으로 돌아갑니다.",action:"종료하기",kind:"warning"}))return;
  postMatch=null;state.page="launch";state.error="";state.career=null;readSaves();render();window.scrollTo(0,0);
+});
+// Refresh immediately on tab selection or a wider viewport, even paused.
+el.addEventListener("forza-live-panel",()=>{
+ if(state.page==="live"&&liveSession?.frames?.length)spatialRefresh(liveSession);
 });
 el.addEventListener("input",e=>{if(state.page==="wizard"&&state.step===0&&e.target.id==="manager"){state.manager=e.target.value;const b=el.querySelector('[data-action="next"]');if(b)b.disabled=!validManagerName(state.manager);const count=el.querySelector('.manager-name-count');if(count)count.textContent=state.manager.length+' / 24';updateManagerNameFeedback(e.target)}});
 el.addEventListener("change",e=>{
