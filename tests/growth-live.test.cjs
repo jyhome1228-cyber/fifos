@@ -30,9 +30,11 @@ test("real 90-minute spatial league matches: appearances, substitution, level up
   assert.equal(G.info(c,striker.id).level,counts.get(striker.id)===need?2:1);assert.equal(G.info(c,striker.id).points,counts.get(striker.id)===need?1:0);
  }
  const old=player(R.withTeam(c,club),striker.id);assert.equal(old.stats.shooting,striker.stats.shooting);
- const before=L.create(c,league,"balanced");const trained=G.spend(c,club,striker.id,"shooting");
+ // Replay the same fixed finishing scenario either side of training.
+ const scenario=career=>L.create({...career,id:career.id+"-shot-1"},league,"balanced");
+ const before=scenario(c);const trained=G.spend(c,club,striker.id,"shooting");
  assert.equal(G.info(trained,striker.id).points,0);assert.equal(G.info(trained,striker.id).level,2);
- C.update(disk,c,trained);const reload=C.read(disk)[0];const after=L.create(reload,league,"balanced");
+ C.update(disk,c,trained);const reload=C.read(disk)[0];const after=scenario(reload);
  assert.deepEqual(player(after.team,striker.id).stats,{...old.stats,shooting:old.stats.shooting+1});
  assert.equal(player(after.team,striker.id).overall,old.overall);
  assert.deepEqual(before.plan,after.plan);assert.equal(before.fixture.home,after.fixture.home);assert.equal(before.fixture.away,after.fixture.away);

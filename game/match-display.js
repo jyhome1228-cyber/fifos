@@ -4,7 +4,7 @@
  // engine's fixed-step samples). Both presentations receive that same object.
  const script=root.document?.currentScript?.src;
  let modulePromise=null;
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(){return rendererModule().then(m=>m.preload());}
  // All timestamps are in the simulation's five-second units. The packets
  // at 45' and 90' can contain several extra minutes of actual movement.
@@ -17,7 +17,7 @@
   for(const e of s.fixture.report.timeline){
    if(e.type!=="save"||!e.keeperId||!e.end||!Number.isFinite(e.at)||Math.abs(e.minute-minute)>1||(minute>45)!==(e.minute>45))continue;
    const seconds=5*(clock-viewClock(s,e.minute,e.at));
-   if(seconds<-.76||seconds>=1.58||best&&Math.abs(best.seconds)<=Math.abs(seconds))continue;
+   if(seconds<-(e.contact?.reaction??.76)||seconds>=1.58||best&&Math.abs(best.seconds)<=Math.abs(seconds))continue;
    best={event:e,seconds};
   }
   return best;

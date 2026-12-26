@@ -410,15 +410,25 @@
  function passChoice(p,mates,opps,rng,w=null,accept=null){
   let best=null,value=-Infinity;
   const d=p.dir,facing=depth(p,d),direct=p.detail.passing==="direct",short=p.detail.passing==="short";
+  // The offside line is shared by all possible receivers at this instant.
+  let first=-Infinity,second=-Infinity;
+  for(const o of opps){
+   const x=depth(o,d);
+   if(x>first){second=first;first=x;}else if(x>second)second=x;
+  }
+  const line=Number.isFinite(second)?second:W;
   for(const q of mates){if(q.id===p.id)continue;const len=distance(p,q);if(len<4||len>(direct?51:short?27:40))continue;
    const breaking=q.row>=2&&q.vx*d>2&&depth(q,d)>facing+2;
-   const anticipation=breaking?clamp(.92+(p.pass-75)*.004,.8,1.04):q.row>=2?.72:.50;
+   // Lead a runner into space, but shorten the lead if the player is
+   // already braking or turning to check back towards the passer.
+   const changing=(q.tx-q.x)*q.vx+(q.ty-q.y)*q.vy<0;
+   const anticipation=changing?.55:breaking?clamp(.92+(p.pass-75)*.004,.8,1.04):q.row>=2?.72:.50;
    const horizon=clamp(arrival(len)*anticipation,.15,breaking?1.75:1.35);
    const projected=Math.hypot(q.x-p.x+q.vx*horizon,q.y-p.y+q.vy*horizon);
    const lead=clamp(arrival(projected)*anticipation,.15,breaking?1.85:1.35),point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
    // A passer avoids obviously premature runs, but cannot judge a moving
    // back line perfectly. The actual referee decision uses the ball at release.
-   const line=opps.map(o=>depth(o,d)).sort((a,b)=>b-a)[1]??W;
+
    const tolerance=clamp(1.8+(80-p.pass)*.025+Math.max(0,q.vx*d)*.16,1,2.9);
    if(depth(q,d)>W/2&&depth(q,d)>Math.max(line,facing)+tolerance)continue;
    let clearance=20,space=20;
@@ -608,7 +618,7 @@
     // Check towards a ground pass only when it is coming to feet.
     const len=distance(f.point,b);
     if(f.rolling&&len>1&&distance(p,f.point)<4&&p.vx*d<3){
-     const step=Math.min(.32,1.65/len);
+     const step=Math.min(.32,1.65/len)*clamp(len-1,0,1);
      return {x:lerp(f.point.x,b.x,step),y:lerp(f.point.y,b.y,step)};
     }
     return f.point;
@@ -866,10 +876,16 @@
    flag(w,w.receipt.call,minute,index/STEPS,decisions);return;
   }
   const chasers=pursuit(sides,b);
-  const defend=other(b.side),defenders=sides[defend].filter(p=>p.row>0).sort((a,q)=>distance(a,b)-distance(q,b)),first=defenders[0];
+  const defend=other(b.side);
+  let first,second,closest=Infinity,backup=Infinity;
+  for(const p of sides[defend])if(p.row>0){
+   const gap=distance(p,b);
+   if(gap<closest){second=first;backup=closest;first=p;closest=gap;}
+   else if(gap<backup){second=p;backup=gap;}
+  }
   // Low pressure holds shape outside the defensive third until the ball comes close.
   const hold=owner&&first?.detail.pressing==="low"&&depth(b,first.dir)>35&&distance(first,b)>10;
-  const press=hold?null:first,cover=defenders[1];
+  const press=hold?null:first,cover=second;
   const support=owner&&cover?.detail.pressing==="high"&&cover.row>1&&distance(cover,b)<19?cover:null;
   for(const p of players){p.think-=DT;const urgent=p===owner||p.row===0&&depth(b,p.dir)<27||p.id===w.restart?.takerId||!w.restart&&(p===press||p===support||p===chasers.support[p.side]||p===chasers[p.side]&&!b.owner);
    if(p.think<=0||urgent){const target=targetFor(p,w,owner,press,p===cover&&(p.detail.pressing!=="low"||depth(b,p.dir)<28)?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
@@ -1063,7 +1079,7 @@
     const fromGoal=distance(b,goal(f.dir)),parry=f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?.43-skillDelta(intercept.handling)*.003:.44);
     // Preserve the actual impact before pickUp snaps the ball to its owner,
     // or a parry starts a new flight. No change to physics or the RNG stream.
-    if(intercept.row===0)events.at(-1).contact={...(f.chance==="one-on-one"?{reaction:Math.min(f.age,clamp(f.age-.12+skillDelta(intercept.reflexes)*.003,.2,.56))}:{}),x:intercept.x/W,y:intercept.y/H,height:lerp(old.z,b.z,interceptT),parry};
+    if(intercept.row===0)events.at(-1).contact={reaction:Math.min(f.age,clamp(f.age-.12+skillDelta(intercept.reflexes)*.003,.10,.56)),x:intercept.x/W,y:intercept.y/H,height:lerp(old.z,b.z,interceptT),parry};
     if(parry){
      const sign=b.y===34?(rng()<.5?-1:1):Math.sign(b.y-34);
      const reach=distance(intercept,b),pace=Math.hypot(b.vx,b.vy);

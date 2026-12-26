@@ -467,6 +467,14 @@
   }
   return nearest;
  }
+ // Preserve velocity through a normal stride. Limit tangents at a stop
+ // or reversal so the display cannot overshoot either simulation sample.
+ function stridePosition(a,b,v0,v1,t,seconds){
+  const delta=b-a;
+  if(!seconds||Math.abs(delta)<1e-8||!Number.isFinite(v0+v1))return lerp(a,b,t);
+  const m0=clamp(v0*seconds/delta,0,2),m1=clamp(v1*seconds/delta,0,2);
+  return a+delta*(t+t*(1-t)*((1-t)*(m0-1)+t*(1-m1)));
+ }
  function spatialFrame(s,minute,progress=0,appearance=null){
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
   const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],b=samples[i+1]||a,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1),old=new Map(a.players.map(p=>[p.id,p]));
@@ -492,10 +500,31 @@
   const contact=before&&(b.goalContact||a.goalContact);
   const target=contact?.players||b.players;
   const movement=atNet?(before&&fromStep<crossing.at*steps-1e-6?clamp((at-fromStep)/(crossing.at*steps-fromStep),0,1):1):t;
-  const players=target.map(p=>{const from=old.get(p.id)||p;return {...p,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,x:lerp(from.x,p.x,movement),y:lerp(from.y,p.y,movement),active:false};});
+  const seconds=atNet||a.restart||b.restart?0:(toStep-fromStep)*.1;
+  const players=target.map(p=>{
+   const from=old.get(p.id)||p;
+   return {...p,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
+    x:stridePosition(from.x,p.x,from.vx,p.vx,movement,seconds),
+    y:stridePosition(from.y,p.y,from.vy,p.vy,movement,seconds),
+    vx:lerp(from.vx??0,p.vx??0,movement),vy:lerp(from.vy??0,p.vy??0,movement),active:false};
+  });
+  // A kick can occur halfway between recorded frames. Pass through the
+  // recorded contact point rather than starting the ball before the swing.
+  const hit=release?at-release.age*10:-1;
+  const split=release&&!release.restart&&hit>fromStep+1e-6&&hit<toStep-1e-6;
+  if(split&&(!discontinuous||before)){
+   const beforeKick=at<hit,u=beforeKick?(at-fromStep)/(hit-fromStep):(at-hit)/(toStep-hit);
+   const point={x:release.x,y:release.y,height:release.height*4};
+   const l=beforeKick?from:point,r=beforeKick?point:to;
+   ball.x=lerp(l.x,r.x,u);ball.y=lerp(l.y,r.y,u);ball.height=lerp(l.height,r.height,u);
+   ball.carrierId=beforeKick?from.carrierId:null;
+   trail=beforeKick?a.trail:b.trail;
+  }
   if(crossing&&q<=crossing.at+1e-7){
-   const end=crossing.end,progress=clamp((at-fromStep)/Math.max(.0001,crossing.at*steps-fromStep),0,1);
-   const start=fromStep>=crossing.at*steps-1e-6?end:from;
+   const struck=split&&release.kind==="shot"&&hit<crossing.at*steps;
+   const originStep=struck?hit:fromStep;
+   const end=crossing.end,progress=clamp((at-originStep)/Math.max(.0001,crossing.at*steps-originStep),0,1);
+   const start=fromStep>=crossing.at*steps-1e-6?end:struck?(at<hit?ball:{x:release.x,y:release.y,height:release.height*4}):from;
    ball.x=lerp(start.x,end.x,progress);ball.y=lerp(start.y,end.y,progress);
    ball.height=lerp(start.height||0,end.height||0,progress);ball.side=crossing.side;
    ball.carrierId=null;phase=q>=crossing.at-1e-7?(s.ruling?.stage==="checking"?"VAR 판독":crossing.type==="var"?"득점 취소":crossing.type==="goal"?"골":"골라인 아웃"):"슈팅";restart=null;

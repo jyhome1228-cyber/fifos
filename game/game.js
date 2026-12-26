@@ -3936,22 +3936,24 @@ function requestMatch(quick=false){
  overlay.innerHTML='<strong id="preparing-title">'+(quick?"퀵매치 진행 중":"경기 준비 중")+'</strong><p role="status">'+(quick?"경기 결과와 선수 평점을 계산하고 있습니다.":"두 구단의 선발 명단과 전술을 확인하고 있습니다.")+'</p><div aria-hidden="true"></div>';
  overlay.addEventListener("cancel",e=>e.preventDefault());
  document.body.append(overlay);preparingMatch=true;
- const run=()=>{
+ const run=async()=>{
   try{
-   if(state.page==="dashboard"&&state.career===career&&state.tab===tab)beginLive(quick);
+   if(state.page==="dashboard"&&state.career===career&&state.tab===tab)await beginLive(quick);
   }finally{
    preparingMatch=false;overlay.close();overlay.remove();
    el.querySelector("#pm-stage-title, #postmatch-heading")?.focus?.({preventScroll:true});
   }
  };
- // Let the browser paint the modal before synchronous match computation.
+ // Let the browser paint the modal before match computation.
  try{overlay.showModal();requestAnimationFrame(()=>requestAnimationFrame(run));}
  catch{run();}
 }
-function beginLive(quick=false){if(state.lineupDirty){state.tab="lineup";state.error="전술과 명단을 저장한 후 경기 진행을 선택하세요.";return render();}try{const prev=state.career,l=careerLeague(prev);const due=nextExtra(prev);
+async function beginLive(quick=false){if(state.lineupDirty){state.tab="lineup";state.error="전술과 명단을 저장한 후 경기 진행을 선택하세요.";return render();}try{const prev=state.career,l=careerLeague(prev);const due=nextExtra(prev);
  if(quick&&(due||!quickLeft(prev)))throw Error(due?"컵과 플레이오프는 직접 진행하세요.":"직접 한 경기를 마치면 빠른 진행 2회가 충전됩니다.");
  if(due&&!playableCup(due))throw Error("대회 상대 선수단을 불러올 수 없습니다.");
- liveSession=due?cupMatch(prev,due):live.create(prev,l,state.tactic,quick);liveSession.quick=quick;liveSession.uiManager="sub";liveSession.matchView=liveSession.frames?.length?preferredMatchView():"2d";if(!quick&&liveSession.matchView==="3d")window.FIFOSMatchDisplay?.preload().catch(()=>{});if(quick){state.page="live";live.finish(liveSession);return commitLive();}liveSession.paused=true;prematchStep=0;prematchSide=liveSession.ownHome?"home":"away";prematchReturn=null;state.page="prematch";render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.error=err.message||"경기 시작 실패";render();}}
+ const session=due?cupMatch(prev,due):await live.create(prev,l,state.tactic,quick,true);
+ if(state.career!==prev)return;
+ liveSession=session;liveSession.quick=quick;liveSession.uiManager="sub";liveSession.matchView=liveSession.frames?.length?preferredMatchView():"2d";if(!quick&&liveSession.matchView==="3d")window.FIFOSMatchDisplay?.preload().catch(()=>{});if(quick){state.page="live";live.finish(liveSession);return commitLive();}liveSession.paused=true;prematchStep=0;prematchSide=liveSession.ownHome?"home":"away";prematchReturn=null;state.page="prematch";render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.error=err.message||"경기 시작 실패";render();}}
 function closeFulltime(){
  if(fulltimeTimer!==null){clearTimeout(fulltimeTimer);fulltimeTimer=null;}
  el.querySelector("#match-fulltime")?.remove();

@@ -12,6 +12,19 @@ assert.equal(s.frames.length,90);
 const fast=L.create(career,league,'balanced',true);
 assert.equal(fast.frames.length,0);
 assert.deepEqual(fast.next,s.next);
+const interactive=await L.create(career,league,'balanced',false,true);
+assert.deepEqual(interactive.next,s.next);
+assert.equal(interactive.frames.length,90);
+const kicks=new Set();
+for(const [index,packet] of s.frames.entries())for(const sample of packet){
+ const r=sample.release;
+ if(!r||r.restart||Math.abs(r.age-.1)>1e-6||kicks.has(r.kind))continue;
+ const at=(sample.step-1)/packet.at(-1).step;
+ const {ball}=P.spatialFrame(s,index+1,at);
+ assert.ok(Math.hypot(ball.x-r.x,ball.y-r.y)<1e-6,r.kind+' at contact');
+ kicks.add(r.kind);
+}
+assert.ok(kicks.has('pass')&&kicks.has('shot'),[...kicks].join(','));
 const opening=structuredClone(s.frames[0][0].players);
 for(const packet of s.frames)assert.ok(packet.at(-1).players.length);
 assert.deepEqual(s.frames[0][0].players,opening);
@@ -41,6 +54,8 @@ const sides=new Set();
 for(const e of saves){
  assert.ok(Number.isFinite(e.contact?.height));
  const t=D.viewClock(s,e.minute,e.at),hit=D.keeperContact(s,e.minute,t);
+ assert.ok(e.contact.reaction>0&&e.contact.reaction<=.56);
+ assert.notEqual(D.keeperContact(s,e.minute,t-(e.contact.reaction+.01)/5)?.event,e);
  assert.equal(hit.event,e);assert.equal(hit.seconds,0);
  const frame=worldFrame(P.spatialFrame(s,e.minute,e.at));
  const p=frame.players.find(p=>p.id===e.keeperId);
