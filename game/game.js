@@ -890,113 +890,34 @@ function competitionTrophy(id,cls){
  if(!["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","CEC","CONF","LEGENDARY"].includes(key))return "";
  return '<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/trophies/"+key+".svg?v=1",base).href)+'" alt="" draggable="false">';
 }
-// Keep the cup and bearer in the same coordinate system. The two grips
-// overlap the plinth near y=170, regardless of the silhouette of the cup.
-function cupLift(f,title,club,id){
- // A closed cup replay may stay mounted behind the season awards.
- const key=Object.hasOwn(LEAGUE_COLORS,id)?"league-lift":"cup-lift";
- const side=title===f.home?"home":"away",xi=f.report?.[side+"XI"];
- const roster=byClub(title)?.players||club?.players||[];
- const numbers=new Map(roster.map(p=>[p.id,p.shirtNumber]));
- const starters=xi?.length?xi.map(p=>p.id):club?.startingXI||[];
- // A scorer takes centre stage when the final has a match report. Older
- // saves only carry club data, so use a starting forward for those replays.
- const goal=(f.report?.timeline||f.report?.events||[]).find(e=>e.side===side&&e.type==="goal");
- const lead=goal?.playerId||starters.at(-1);
- const shirts=[...new Set([lead,...starters].map(key=>numbers.get(key)).filter(n=>Number.isInteger(n)&&n>0&&n<100))];
- const player=(index,x,y,rotation,scale,hair,arms)=>{
-  const number=shirts[index];
-  return `<g transform="translate(${x} ${y}) rotate(${rotation}) scale(${scale})">
-   ${arms}<use href="#${key}-kit"/><use href="#${key}-head"/><use href="#${key}-${hair}"/>
-   ${number?'<text class="lift-number" y="82" text-anchor="middle">'+number+'</text>':""}
-  </g>`;
- };
- const arm=(name,side=1)=>`<use href="#${key}-${name}" transform="scale(${side} 1)"/>`;
- // Back-lit, rear-view players. Shared shapes keep the celebration independent
- // of the 3D renderer and avoid a fresh download of every player's atlas.
- return `<div class="cup-lift" aria-hidden="true">
-  <svg class="lift-team" viewBox="0 0 900 400" fill="#071327">
-   <defs>
-    <linearGradient id="${key}-rim" x2="0" y2="1">
-     <stop stop-color="#fff2c1"/><stop offset=".28" stop-color="#d89852"/><stop offset=".78" stop-color="#16253b"/>
-    </linearGradient>
-    <linearGradient id="${key}-fabric" x2=".25" y2="1">
-     <stop stop-color="#fff6c9"/><stop offset=".04" stop-color="var(--silk)"/><stop offset=".68" stop-color="#0c1c34"/><stop offset="1" stop-color="#041021"/>
-    </linearGradient>
-    <linearGradient id="${key}-skin" x2="1" y2=".2">
-     <stop stop-color="#e5b16e"/><stop offset=".14" stop-color="#533528"/><stop offset=".4" stop-color="#152033"/><stop offset="1" stop-color="#050f20"/>
-    </linearGradient>
-    <g id="${key}-head">
-     <path d="M-19 -42L-18 -22 -24 -13Q-3 6 24 -13L18 -25 19 -43Z" fill="url(#${key}-skin)"/>
-     <path d="M-27 -51Q-31 -79 -3 -81Q29 -83 27 -51Q34 -55 29 -40L25 -37Q19 -23 13 -20L-13 -20Q-23 -27 -25 -38Q-33 -42 -30 -51Z" stroke="url(#${key}-rim)" stroke-width="2"/>
-     <path d="M-26 -55L-22 -33 -29 -49M18 -24L24 -45 25 -36" fill="#bc7551"/>
-    </g>
-    <path id="${key}-fade" d="M-28 -56L-31 -68 -25 -80 -13 -83 -8 -88 5 -85 16 -87 28 -77 30 -63 27 -58Q10 -67 -28 -56" stroke="url(#${key}-rim)" stroke-width="2"/>
-    <path id="${key}-crop" d="M-27 -57Q-31 -89 3 -85Q29 -83 27 -58Q-4 -67 -27 -57" stroke="url(#${key}-rim)" stroke-width="2"/>
-    <path id="${key}-curls" d="M-28 -49Q-39 -50 -35 -61Q-44 -67 -35 -74Q-35 -85 -23 -84Q-22 -95 -11 -91Q-6 -100 4 -92Q14 -98 22 -87Q36 -89 35 -76Q43 -66 35 -60Q39 -49 26 -47L16 -39 -20 -41Z" stroke="url(#${key}-rim)" stroke-width="2"/>
-    <g id="${key}-kit">
-     <path d="M-24 -15L-66 -2 -82 37 -50 57 -43 169 50 176 48 52 81 33 62 -3 23 -15Q-1 2 -24 -15Z" fill="url(#${key}-fabric)" stroke="url(#${key}-rim)" stroke-width="2.5"/>
-     <path d="M-62 -2L-24 -15Q2 1 23 -15L60 -2 29 -6Q2 14 -29 -6Z" fill="#fff1bb"/>
-     <path d="M-66 11L-43 33 -36 75 -48 59M-50 86L-9 109 -48 98M50 15L43 77 22 95 45 86 46 112 56 36M-26 27L6 35 -20 36" fill="#031124" opacity=".54"/>
-     <path d="M-56 8L-34 21 -50 17M50 5L27 15 52 10M-42 117L-20 119 -45 113" fill="#fff" opacity=".27"/>
-    </g>
-    <path id="${key}-up" d="M46 3L78 -49 86 -66Q85 -86 100 -124L103 -146 128 -142 119 -120Q119 -96 110 -63L104 -43 73 24Z" fill="url(#${key}-skin)" stroke="url(#${key}-rim)" stroke-width="2"/>
-    <path id="${key}-fist" d="M101 -135L94 -149 94 -158 98 -162 105 -159 102 -164 106 -173 111 -175 117 -173 122 -173 127 -170 132 -169 136 -163 132 -148 121 -135Z" fill="url(#${key}-skin)" stroke="url(#${key}-rim)" stroke-width="2"/>
-    <path id="${key}-point" d="M102 -138L99 -146 88 -162 88 -166 93 -166 101 -157 102 -164 101 -181 104 -183 108 -181 111 -165 117 -193 121 -194 123 -191 119 -163 130 -188 134 -188 135 -184 127 -159 138 -173 142 -173 143 -169 131 -148 119 -134Z" fill="url(#${key}-skin)" stroke="url(#${key}-rim)" stroke-width="2"/>
-    <g id="${key}-sleeve">
-     <path d="M23 -15L57 -29 64 -34 95 -8 68 36 45 44Z" fill="url(#${key}-fabric)" stroke="url(#${key}-rim)" stroke-width="2"/>
-     <path d="M60 -27L90 -2 86 4 56 -22Z" fill="#ffe6ae"/>
-    </g>
-    <g id="${key}-cheer"><use href="#${key}-up"/><use href="#${key}-fist"/><path d="M103 -158L113 -155 110 -150M116 -172L113 -165M125 -168L122 -162M100 -136L122 -131" fill="none" stroke="#e0b279" stroke-width="2"/><use href="#${key}-sleeve"/></g>
-    <g id="${key}-salute"><use href="#${key}-up"/><use href="#${key}-point"/><path d="M102 -137L121 -132" fill="none" stroke="#e0b279" stroke-width="2"/><use href="#${key}-sleeve"/></g>
-    <g id="${key}-grip">
-     <path d="M41 9L65 -29 70 -48Q56 -74 48 -105L39 -112 37 -129 43 -131 49 -123 54 -130 62 -127 68 -116 65 -101Q95 -68 99 -47L97 -36 75 27Z" fill="url(#${key}-skin)" stroke="url(#${key}-rim)" stroke-width="2.5"/>
-     <path d="M47 -104L64 -108 68 -100 53 -96Z" fill="#fff4c9"/>
-     <path d="M52 -121L61 -115M47 -117L56 -111" stroke="#b4815d" stroke-width="2"/>
-     <use href="#${key}-sleeve"/>
-    </g>
-   </defs>
-   <g opacity=".66">
-    ${player(7,247,266,-6,.86,"crop",arm("cheer"))}
-    ${player(8,655,245,7,.91,"curls",arm("salute",-1))}
-   </g>
-   <g class="lift-left">
-    ${player(5,69,311,-4,1.07,"curls",arm("cheer",-1))}
-    ${player(3,193,291,-7,1.07,"fade",arm("salute",-1))}
-    ${player(1,313,301,8,1.01,"curls",arm("cheer",-1))}
-   </g>
-   <g class="lift-right">
-    ${player(6,835,313,3,1.05,"crop",arm("cheer"))}
-    ${player(4,695,284,1,1.1,"fade",arm("cheer"))}
-    ${player(2,579,308,-9,1.05,"crop",arm("salute"))}
-   </g>
-  </svg>
-  <div class="lift-captain">
-   <div class="final-trophy">${competitionTrophy(id,"final-cup")}</div>
-   <svg viewBox="0 0 900 400" fill="#071327">
-    ${player(0,450,287,0,1,"fade",arm("grip")+arm("grip",-1))}
-    <path d="M394 271L370 292 362 281 388 260Z" fill="#e9b455"/>
-   </svg>
-  </div>
- </div>`;
+// A neutral editorial photograph sets the mood; tournament and club art
+// remain independent, so the celebration never shows an invented kit/crest.
+function honourPhoto(cls){
+ return '<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/match-scenes/championship-night.webp?v=1",base).href)+'" alt="" decoding="async" loading="eager" fetchpriority="high" draggable="false">';
+}
+function honourTrophy(id,club,cls){
+ return (id==="PO"?"":competitionTrophy(id,cls))||logo(club,cls,true);
 }
 function victoryStage(f,title,brand,victory,season,team,back){
- const club=rawClub(title),silk=clubColor(club);
- const id=f.competition||((f.domestic||state.career.leagueId.slice(0,3))+"-CUP");
- const compact=window.navigator?.hardwareConcurrency<=4||window.navigator?.deviceMemory<=4;
- const confetti=Array.from({length:compact?16:36},(_,i)=>`<i style="left:${(i*43)%101}%;--delay:${(i%13)*.11}s;--speed:${3.1+(i%7)*.47}s;--drift:${i%2?1:-1}"></i>`).join("");
- const bursts=(compact?[16,84]:[16,84,28,72]).map((x,i)=>`<div class="gold-burst" style="left:${x}%;top:${i<2?36:54}%;animation-delay:${.55+i*.36}s"></div>`).join("");
+ const club=rawClub(title),id=f.competition||((f.domestic||state.career.leagueId.slice(0,3))+"-CUP");
  const score=f.aggregate?f.aggregate.join(" : "):f.homeGoals+" : "+f.awayGoals;
- return `<section class="victory7" data-compact="${compact}" style="--silk:${esc(silk)}">
- ${stadiumPhoto(club,"victory-ground",true).replace('loading="lazy"','loading="eager"')}
- <div class="victory-lights" aria-hidden="true">${bursts}<div class="gold-rain">${confetti}</div></div>
- <header>${brand}<div>${esc(season)} · ${esc(victory)}</div></header>
- <strong>${id==="PO"?"PLAYOFFS":"CHAMPIONS"}</strong>
- ${id==="PO"?'<div class="final-trophy">'+logo(club,"playoff-shield",true)+'</div>':cupLift(f,title,club,id)}
- <h2>${id==="PO"?"":logo(club,"winning-shield",true)}${team(title)}</h2>
- <div class="final-board"><span>${team(f.home)}</span><b>${score}</b><span>${team(f.away)}</span></div>
- <div class="final-note">${f.aggregate?'두 경기 합계 · 2차전 '+f.homeGoals+' : '+f.awayGoals:'단판 결승'}${f.shootout?' · 승부차기 '+esc(f.shootout):''}</div>
- <button class="button" data-end-show>${back}</button></section>`;
+ const side=clubId=>'<div class="victory-side">'+logo(rawClub(clubId),"victory-score-crest",true)+'<span>'+team(clubId)+'</span></div>';
+ return `<section class="victory-cinema" aria-label="${esc(victory)}">
+  ${honourPhoto("victory-photo")}
+  <div class="victory-content">
+   <div class="victory-header">
+    <div class="victory-event">${brand}<div>${esc(season)} · ${esc(victory)}</div></div>
+    ${honourTrophy(id,club,"victory-trophy")}
+   </div>
+   <h1 class="victory-title" lang="en">${id==="PO"?"PROMOTED":"CHAMPIONS"}</h1>
+   <h2 class="victory-club">${logo(club,"victory-winning-crest",true)}<span>${team(title)}</span></h2>
+   <div class="victory-result">
+    <div class="victory-score">${side(f.home)}<b>${score}</b>${side(f.away)}</div>
+    <div class="victory-note">${f.aggregate?'두 경기 합계 · 2차전 '+f.homeGoals+' : '+f.awayGoals:'단판 결승'}${f.shootout?' · 승부차기 '+esc(f.shootout):''}</div>
+   </div>
+   <button class="button victory-continue" data-end-show>${back}</button>
+  </div>
+ </section>`;
 }
 function crownShow(f,champion=false,replaySeason=""){
  const clubId=state.career?.clubId;
@@ -2110,16 +2031,16 @@ function seasonRewardReceipt(s,season=s.season,stage=false){
 function seasonPodium(league,own,verdict,record){
  if(!own)return '<p class="stage-empty">이 시즌의 구단 순위 기록이 없습니다.</p>';
  const club=rawClub(own.id),won=own.rank===1;
- const picture=stadiumPhoto(club,"champion-ground",true).replace('loading="lazy"','loading="eager"');
+ const picture=won?honourPhoto("champion-ground"):stadiumPhoto(club,"champion-ground",true).replace('loading="lazy"','loading="eager"');
  const stats=[["승점",own.points],["승",own.w],["무",own.d],["패",own.l]].filter(([,v])=>Number.isFinite(v));
  const goals=[own.gf,own.ga].every(Number.isFinite)?own.gf+"득점　"+own.ga+"실점":"";
  const title=verdict?.title||(won?"리그 우승":"시즌 종료");
  const target=verdict?.target||(record.newLeague?"다음 시즌 "+campaignLabel(record.newLeague):"");
  return `<div class="season-podium" data-won="${won}">
-  <div class="champion-scene" style="--silk:${esc(clubColor(club))}">
+  <div class="champion-scene${won?" champion-cinema":""}" style="--silk:${esc(clubColor(club))}">
    ${picture}
    <div class="champion-plinth" aria-hidden="true">
-    ${won?'<span class="plinth-halo"></span>'+cupLift({},own.id,club,league):logo(club,"season-emblem",true)}
+    ${won?honourTrophy(league,club,"champion-trophy"):logo(club,"season-emblem",true)}
    </div>
    <div class="champion-copy">
     ${won?'<div class="champion-label" lang="en">CHAMPIONS</div>'+logo(club,"champion-emblem",true):'<div class="season-rank">리그 '+esc(own.rank)+'위</div>'}

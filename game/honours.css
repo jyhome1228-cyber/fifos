@@ -164,3 +164,77 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
  html:not([data-forza-reduce-motion=true]) #crown-show .pen-night p:has(.pen-result){animation:pen-outcome .18s .35s both}
 }
 @keyframes pen-outcome{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Championship / promotion: photographic editorial composition.
+   One compressed still, no synthetic player art or particle loops. */
+#game-app #crown-show:has(.victory-cinema){
+ position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+ margin:0;border:0;padding:0;overflow:auto;background:#071322;color:#fff
+}
+#crown-show .victory-cinema{
+ isolation:isolate;position:relative;box-sizing:border-box;min-height:100dvh;
+ display:flex;align-items:center;overflow:hidden;background:#071322;color:#fff;
+ padding:max(28px,env(safe-area-inset-top)) clamp(26px,7.5vw,144px) max(28px,env(safe-area-inset-bottom));
+}
+#crown-show .victory-photo{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:67% center;
+ z-index:-3;pointer-events:none
+}
+#crown-show .victory-cinema::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;
+ background:linear-gradient(90deg,#071322 0%,#071322f5 19%,#071322d9 37%,#07132278 57%,#07132212 81%),
+ linear-gradient(0deg,#071322bd,transparent 34%,transparent 76%,#07132233)
+}
+#crown-show .victory-content{position:relative;display:grid;gap:clamp(16px,2.5dvh,27px);width:min(100%,600px);text-align:left}
+#crown-show .victory-header{display:flex;align-items:center;justify-content:space-between;gap:24px;min-width:0;border-bottom:1px solid #e4e9ef35;padding-bottom:16px}
+#crown-show .victory-event{display:grid;justify-items:start;gap:12px;color:#dce6ef;font-size:clamp(13px,1.3vw,16px);font-weight:650}
+#crown-show .victory-event img{width:132px;height:44px;object-fit:contain;object-position:left center;max-width:100%}
+#crown-show .victory-trophy{width:clamp(68px,8.3vw,132px);height:clamp(75px,10vw,150px);object-fit:contain;flex:none;filter:drop-shadow(0 6px 18px #0006)}
+#crown-show .victory-title{font-family:inherit;font-size:clamp(38px,4.9vw,78px);font-weight:850;line-height:1;letter-spacing:-.035em;font-style:italic;color:#fff;margin:0;white-space:nowrap;text-shadow:0 2px 18px #0004}
+#crown-show .victory-club{display:flex;align-items:center;gap:14px;color:#fff;font-weight:750;font-size:clamp(20px,2.2vw,32px);line-height:1.2;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+#crown-show .victory-winning-crest{width:50px;height:54px;object-fit:contain;flex:none}
+#crown-show .victory-result{border-block:1px solid #e4e9ef35;padding:15px 0 13px;display:grid;gap:10px}
+#crown-show .victory-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(8px,1.6vw,22px);text-align:center}
+#crown-show .victory-score b{font-size:clamp(30px,3.5vw,46px);line-height:1.1;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ead1a0}
+#crown-show .victory-side{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;font-size:clamp(13px,1.2vw,17px);font-weight:650;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+#crown-show .victory-score-crest{width:35px;height:38px;object-fit:contain}
+#crown-show .victory-note{text-align:center;font-size:12px;color:#ced8e3;font-weight:550}
+#game-app #crown-show .victory-continue{justify-self:start;min-height:48px;width:min(100%,260px);border:0;background:#fff;color:#10243a;font-size:15px;font-weight:750}
+#game-app #crown-show .victory-continue:hover{background:#e9d3a5}
+#game-app #crown-show .victory-continue:focus-visible{outline:2px solid #e9d3a5;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #crown-show .victory-content{animation:honour-enter .55s cubic-bezier(.2,.7,.3,1) both}
+ @keyframes honour-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #crown-show .victory-cinema{align-items:flex-start;padding:max(26dvh,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+ #crown-show .victory-photo{height:48dvh;object-position:76% 42%}
+ #crown-show .victory-cinema::before{background:linear-gradient(0deg,#071322 52%,#071322c9 60%,#07132212 83%,#07132222)}
+ #crown-show .victory-content{width:100%;gap:15px}
+ #crown-show .victory-header{padding-bottom:12px;gap:12px}
+ #crown-show .victory-event{gap:8px}
+ #crown-show .victory-event img{height:34px;width:110px}
+ #crown-show .victory-trophy{width:78px;height:94px}
+ #crown-show .victory-title{font-size:clamp(40px,10.8vw,62px)}
+ #crown-show .victory-club{font-size:clamp(19px,5vw,25px);gap:10px}
+ #crown-show .victory-winning-crest{width:38px;height:42px}
+ #crown-show .victory-score-crest{width:30px;height:32px}
+ #crown-show .victory-result{padding-block:12px;gap:8px}
+ #game-app #crown-show .victory-continue{width:100%;min-height:46px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #crown-show .victory-cinema{padding:14px 5vw}
+ #crown-show .victory-content{width:min(55vw,520px);gap:9px}
+ #crown-show .victory-header{padding-bottom:7px}
+ #crown-show .victory-event{gap:5px;font-size:12px}
+ #crown-show .victory-event img{width:100px;height:30px}
+ #crown-show .victory-trophy{width:55px;height:68px}
+ #crown-show .victory-title{font-size:clamp(31px,5vw,48px)}
+ #crown-show .victory-club{font-size:18px;gap:9px}
+ #crown-show .victory-winning-crest{width:31px;height:34px}
+ #crown-show .victory-result{padding-block:7px;gap:5px}
+ #crown-show .victory-score-crest{width:24px;height:26px}
+ #crown-show .victory-side{gap:3px;font-size:12px}
+ #crown-show .victory-score b{font-size:30px}
+ #game-app #crown-show .victory-continue{min-height:36px;font-size:13px}
+}

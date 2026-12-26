@@ -510,3 +510,25 @@ dialog.season-stage>header:has(.stage-prize-total) button{margin-left:0}
  dialog.season-stage>header .stage-prize-total{order:1;flex:1 0 100%;margin-left:0;padding:5px 0 0;border-top:1px solid #ffffff25}
  dialog.season-stage>header:has(.stage-prize-total) button{margin-left:auto}
 }
+
+/* Same photographic language for season winners; the existing ranking and
+   promotion/relegation panels remain unchanged for non-champions. */
+.season-stage .champion-cinema{grid-template-columns:40fr 60fr;background:#071322;padding:24px 5%;gap:12px}
+.season-stage .champion-cinema .champion-ground{opacity:1;object-position:78% 48%}
+.season-stage .champion-cinema::before{background:linear-gradient(90deg,#071322a8,#071322d9 53%,#071322e6),linear-gradient(0deg,#071322d9,transparent 78%)}
+.season-stage .champion-cinema::after{display:none}
+.season-stage .champion-trophy{width:min(78%,220px);height:clamp(96px,30dvh,230px);object-fit:contain;filter:drop-shadow(0 5px 18px #0009)}
+.season-stage .champion-cinema .champion-label{background:none;-webkit-text-fill-color:#fff;color:#fff;letter-spacing:-.035em;font-size:clamp(26px,4.6vw,48px);font-weight:850;padding:0}
+.season-stage .champion-cinema .champion-copy dl{border-top-color:#ffffff38}
+@media(max-width:760px) and (orientation:portrait){
+ .season-stage .champion-cinema{grid-template-columns:1fr;padding:14px 16px;gap:6px}
+ .season-stage .champion-cinema .champion-ground{object-position:76% 35%}
+ .season-stage .champion-cinema::before{background:linear-gradient(0deg,#071322f5 35%,#071322ba 61%,#07132242)}
+ .season-stage .champion-trophy{height:clamp(66px,16dvh,138px);width:min(40%,130px)}
+ .season-stage .champion-cinema .champion-label{font-size:clamp(23px,7.7vw,34px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .season-stage .champion-cinema{grid-template-columns:37fr 63fr;gap:4px;padding:6px 12px}
+ .season-stage .champion-trophy{height:clamp(65px,35dvh,146px);width:min(70%,138px)}
+ .season-stage .champion-cinema .champion-label{font-size:24px}
+}
