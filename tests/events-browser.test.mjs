@@ -125,6 +125,54 @@ try{
   assert.equal(traded.record.packId,'trade');assert.ok(traded.record.tradeOVR>=lo&&traded.record.tradeOVR<=hi);
   assert.equal(traded.counts.traded,5);assert.equal(traded.counts.storage,1);assert.equal(traded.spent,5);
   await page.locator('#pack-reveal [data-pack-close]').click();
+  // Render the real European and player-record panels with isolated historical data.
+  // Do not replace the user's saved career or write artificial match results.
+  await page.evaluate(()=>{
+   const c=state.career,l=careerLeague(c),ids=l.teams.slice().sort((a,b)=>b.nameKo.length-a.nameKo.length).slice(0,4).map(t=>t.id);
+   const group={id:'A',teamIds:ids,fixtures:[{home:ids[0],away:ids[1],homeGoals:2,awayGoals:1,cup:'조별리그 1차전'}]};
+   const continental=Object.fromEntries(Object.keys(comp.EU).map(k=>[k,{champion:ids[0],groups:[group],rounds:[]}]));
+   const previous=state.europeSeason;state.europeSeason='QA-HIST';
+   const content=europePanel({...c,seasonHistory:[{season:'QA-HIST',continental}]});
+   state.europeSeason=previous;
+   document.querySelector('.career-content').innerHTML='<div class="career-menu-view menu-europe">'+content+'</div>';
+  });
+  const euro=page.locator('.europe-group table').first();
+  await euro.waitFor();
+  async function groupLayout(){
+   return euro.evaluate(t=>{
+    const row=t.tBodies[0].rows[0],cell=row.cells[0],name=cell.querySelector('.comp-club>span:last-child');
+    return {ratio:cell.clientWidth/t.clientWidth,nameWidth:cell.querySelector('.comp-club').clientWidth-cell.querySelector('.tiny-crest').getBoundingClientRect().width-8,rowHeight:row.getBoundingClientRect().height,overflow:t.parentElement.scrollWidth>t.parentElement.clientWidth+1};
+   });
+  }
+  for(const size of name==='mobile'?[390,320]:[1440,1024]){
+   await page.setViewportSize({width:size,height:viewport.height});
+   const layout=await groupLayout();
+   assert.ok(layout.ratio>=.5 && layout.nameWidth>=75 && layout.rowHeight<=94 && !layout.overflow,JSON.stringify(layout));
+  }
+  await page.setViewportSize(viewport);
+  await page.screenshot({path:'event-qa-'+name+'-europe.png'});
+  await page.evaluate(()=>{
+   const c=state.career,l=careerLeague(c),f=c.fixtures.find(x=>x.home===c.clubId||x.away===c.clubId);
+   const pick=id=>byClub(id).players.find(p=>p.portrait&&p.position!=='GK')||byClub(id).players[0];
+   const h=pick(f.home),a=pick(f.away);
+   const row=(p,goals)=>FIFOSRatings.fields.map(k=>({id:p.id,position:p.position,minutes:90,rating:8.2,goals,assists:1,shots:3,onTarget:2}[k]??0));
+   const fixture={...f,homeGoals:2,awayGoals:1,report:{ratings:{version:1,home:[row(h,2)],away:[row(a,1)]}}};
+   const oldMode=state.statMode,oldMetric=state.statMetric,oldClub=state.statClub;
+   state.statMode='rank';state.statMetric='goals';state.statClub='all';
+   const content=statsPanel({...c,fixtures:[fixture]},l);
+   Object.assign(state,{statMode:oldMode,statMetric:oldMetric,statClub:oldClub});
+   document.querySelector('.career-content').innerHTML='<div class="career-menu-view menu-records">'+content+'</div>';
+  });
+  const portrait=page.locator('.record-leader .squad-portrait');
+  await portrait.waitFor();
+  await page.waitForFunction(()=>document.querySelector('.record-leader .squad-portrait img')?.naturalWidth>0);
+  const portraitLayout=await portrait.evaluate(p=>{
+   const s=getComputedStyle(p),r=p.getBoundingClientRect(),card=p.parentElement.getBoundingClientRect(),ratio=parseFloat(s.aspectRatio.split('/')[0])/parseFloat(s.aspectRatio.split('/')[1]||'1');
+   return {width:r.width,height:r.height,ratio,top:r.top-card.top,bottom:card.bottom-r.bottom,radius:s.borderTopLeftRadius,overflow:p.parentElement.scrollWidth>p.parentElement.clientWidth+1};
+  });
+  assert.ok(portraitLayout.width>=68&&Math.abs(portraitLayout.width/portraitLayout.height-portraitLayout.ratio)<.06&&portraitLayout.top>=8&&portraitLayout.bottom>=8&&portraitLayout.radius==='0px'&&!portraitLayout.overflow,JSON.stringify(portraitLayout));
+  await page.screenshot({path:'event-qa-'+name+'-records.png'});
+  await page.evaluate(()=>render());
   await page.locator('.career-all').click();
   await page.locator('.career-map [data-tab=overview]').click();
   await page.locator('[data-action="simulate"]').click({timeout:30000});

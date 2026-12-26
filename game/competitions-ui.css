@@ -92,3 +92,33 @@
  #game-app .menu-cups .cup-selector{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 #game-app .career-shell .menu-records .dash-card :is(.season-tabs,.season-filter) button.active{background:#102c49;color:white;border-color:#102c49}
+
+/* European group tables have a club in column one, not a rank number. */
+#game-app .europe-live .europe-group .table-scroll{width:100%;min-width:0}
+#game-app .europe-live .europe-group table{width:100%;min-width:0;table-layout:fixed}
+#game-app .europe-live .europe-group table :is(th,td){width:14%;padding:10px 8px;text-align:center;vertical-align:middle;white-space:normal;line-height:1.45}
+#game-app .europe-live .europe-group table :is(th,td):first-child{width:58%;text-align:left}
+#game-app .europe-live .europe-group td:first-child .comp-club{display:flex;align-items:center;width:100%;min-width:0;gap:8px;white-space:normal}
+#game-app .europe-live .europe-group td:first-child .comp-club .tiny-crest{flex:0 0 24px;width:24px;height:24px;object-fit:contain}
+#game-app .europe-live .europe-group td:first-child .comp-club>span:last-child{min-width:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:wrap}
+#game-app .europe-grid:has(.europe-live){grid-template-columns:repeat(2,minmax(0,1fr))}
+#game-app .europe-winner .comp-club{min-width:0;white-space:normal;word-break:keep-all}
+#game-app .europe-winner .tiny-crest{flex:none}
+#game-app .record-leader{padding:10px 16px;gap:14px;align-items:center;min-height:104px}
+#game-app .record-leader .squad-portrait{width:86px;height:auto;aspect-ratio:1;flex:0 0 auto;align-self:center;margin:4px 0;border-radius:0;background:transparent}
+#game-app .record-leader .squad-portrait.recruit-portrait .pack-face{width:100%;height:100%;border-radius:0}
+#game-app .record-leader>span:not(.squad-portrait){flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .record-leader>strong{flex:none;margin-left:auto;white-space:nowrap}
+#game-app .record-leader b{letter-spacing:-.015em;line-height:1.35}
+@media(max-width:1050px){
+ #game-app .europe-grid:has(.europe-live){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:800px){
+ #game-app .europe-live{padding:12px}
+ #game-app .europe-live .europe-group table :is(th,td){padding:8px 4px;font-size:12px}
+ #game-app .europe-live .europe-group td:first-child .comp-club{gap:6px}
+ #game-app .europe-live .europe-group td:first-child .comp-club .tiny-crest{width:20px;height:20px;flex-basis:20px}
+ #game-app .record-leader{padding:8px 10px;gap:10px;min-height:84px}
+ #game-app .record-leader .squad-portrait{width:68px;margin:3px 0}
+ #game-app .record-leader>strong{font-size:19px}
+}
