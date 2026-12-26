@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Milano Vettore FC emblem">
+ <path d="M200 19 362 104V280L200 381 38 280V104Z" fill="#0B625A" stroke="#182C2D" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M200 39 345 116V269L200 359 55 269V116Z" fill="#19272A" stroke="#D8E1DC" stroke-width="4"/>
+ <path d="M79 137h242v91H79Z" fill="#0B625A"/>
+ <path d="M121 146 200 226 279 146H248L200 193 152 146Z" fill="#D8E1DC"/>
+ <path d="M152 235h96l-48 49Z" fill="#0B625A" stroke="#D8E1DC" stroke-width="3"/>
+ <text x="200" y="119" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="4" fill="#D8E1DC">MILANO</text>
+ <text x="200" y="305" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="1.5" fill="#D8E1DC">VETTORE FC</text>
+ <text x="200" y="326" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="#D8E1DC">1928</text>
+</svg>
