@@ -40,22 +40,26 @@ test("real 90-minute spatial league matches: appearances, substitution, level up
  assert.equal(player(after.team,striker.id).overall,old.overall);
  assert.deepEqual(before.plan,after.plan);assert.equal(before.fixture.home,after.fixture.home);assert.equal(before.fixture.away,after.fixture.away);
  const shots=s=>s.fixture.report.timeline.filter(e=>e.side===side(s)&&e.playerId===striker.id&&e.restart!=="penalty");
- // A striker can finish a match without a non-PK attempt. Pair only
- // identical chances, trying the same tactic on both sides of training.
- function sharedShot(a,b){
-  for(const first of shots(a)){
-   const second=shots(b).find(e=>e.minute===first.minute&&e.at===first.at&&
-    e.origin?.x===first.origin?.x&&e.origin?.y===first.origin?.y&&e.chance===first.chance);
-   if(second)return [first,second];
+ // e.at is the arrival time. Increased shooting can change ball speed,
+ // so compare the actual release step, position and chance instead.
+ function releaseStep(session,event){
+  for(const frame of session.frames[event.minute-1]){
+   const kick=frame.release||frame.goalContact?.release;
+   if(kick?.kind==="shot"&&kick.playerId===striker.id&&kick.x===event.origin.x&&kick.y===event.origin.y)
+    return frame.step-Math.round(kick.age*10);
   }
  }
- let pair=sharedShot(before,after);
- for(const tactic of ["attacking","defensive"]){
-  if(pair)break;
-  pair=sharedShot(L.create(c,league,tactic),L.create(reload,league,tactic));
+ const other=shots(after);
+ let pair;
+ for(const a of shots(before)){
+  const step=releaseStep(before,a);
+  if(step==null)continue;
+  const b=other.find(e=>e.minute===a.minute&&e.chance===a.chance&&e.origin.x===a.origin.x&&
+   e.origin.y===a.origin.y&&releaseStep(after,e)===step);
+  if(b){pair=[a,b];break;}
  }
- if(pair)assert.ok(pair[1].xg>pair[0].xg,"training should increase xG on the same attempt");
- assert(pair,"expected a same-position shot in the paired fixtures");
+ assert(pair,"expected the same shot release in the paired fixtures");
+ assert.ok(pair[1].xg>pair[0].xg,"training should increase xG on the same attempt");
  t.diagnostic("same shot, minute "+pair[0].minute+": xG "+pair[0].xg.toFixed(6)+" -> "+pair[1].xg.toFixed(6)+"; shooting "+old.stats.shooting+" -> "+(old.stats.shooting+1));
  t.diagnostic("paired match score: "+before.fixture.homeGoals+":"+before.fixture.awayGoals+" -> "+after.fixture.homeGoals+":"+after.fixture.awayGoals+" (not a guaranteed win)");
  // Check every standard selectable stat against the actual spatial players for this fixture.
