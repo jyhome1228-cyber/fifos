@@ -8,7 +8,7 @@ import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
 import {matchCamera} from './match-camera.mjs?v=athlete8';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-white2';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3';
 import {createGrass} from './grass.mjs?v=1';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {finishKit} from './kit-finish.mjs?v=1';
@@ -325,7 +325,7 @@ function applyConstants(avatar,constants){
    }else updateCamera(snap,mode,dt,cut,zoom);
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
-   const b=snap.ball,radius=mode==='wide'?.26:mode==='broadcast'?.198:.15;
+   const b=snap.ball,radius=mode==='wide'?.18:mode==='broadcast'?.14:.12;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
    let onGlove=false;
    currentById.clear();
@@ -346,7 +346,10 @@ function applyConstants(avatar,constants){
     const keeper=!scorer&&p.position==='GK'&&save?.event.keeperId===p.id?savePose(save,p,scale):null;
     const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):0):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
     if(fresh||keeper)slot.heading=face;
-    else if(!sameClock)slot.heading+=clamp(angleDelta(slot.heading,face),-physicsDt*7,physicsDt*7);
+    else if(!sameClock){
+     const turn=angleDelta(slot.heading,face),limit=physicsDt*(7-2*smooth(3,7,p.speed));
+     slot.heading+=clamp(turn*(1-Math.exp(-14*physicsDt)),-limit,limit);
+    }
     if(release&&!keeper)slot.heading=strikeHeading(slot.heading,release);
     if(!fresh&&physicsDt>0){
      // Match the running cycle to metres travelled. Blend the stride with
@@ -403,13 +406,19 @@ function applyConstants(avatar,constants){
     }
     if(p.cheer){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
-    if(carrier&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
+    if(carrier&&!release&&!scorer&&b.worldY<=radius+.015&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
-     const stride=slot.phase*Math.PI*2,amount=smooth(.6,3.8,p.speed);
-     const side=Math.sin(stride)*.11*amount,forward=-Math.cos(2*stride)*.10*amount;
-     displayBall.x=clamp(displayBall.x+side*Math.cos(slot.heading)+forward*Math.sin(slot.heading),-52.44,52.44);
-     displayBall.z=clamp(displayBall.z-side*Math.sin(slot.heading)+forward*Math.cos(slot.heading),-33.94,33.94);
+     // Push early in each step, then let the runner catch up.
+     const stride=slot.phase*Math.PI*2,run=smooth(.6,6,p.speed);
+     const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
+     const blend=smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
+     const beat=(slot.phase*2)%1;
+     const push=smooth(0,.28,beat)*(1-smooth(.28,1,beat));
+     const side=Math.sin(stride)*(.035+.035*run),forward=.31+.09*run+(.07+.18*run)*push;
+     const sin=Math.sin(slot.heading),cos=Math.cos(slot.heading);
+     displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
+     displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);
     }
     if(keeper){
      if(!keeper.parry){
@@ -443,7 +452,7 @@ function applyConstants(avatar,constants){
    const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
    ground.position.set(displayBall.x+air*.24,.023,displayBall.z+air*.18);
    ground.scale.setScalar((1+Math.min(.6,air*.25))*radius/BALL_RADIUS);
-   ground.material.opacity=visibility*clamp(.55-air*.15,.12,.55);
+   ground.material.opacity=visibility*clamp(.72-air*.25,.12,.72);
    const holder=snap.players.find(p=>p.id===b.carrierId);
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;
