@@ -325,7 +325,8 @@ function applyConstants(avatar,constants){
    }else updateCamera(snap,mode,dt,cut,zoom);
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
-   const b=snap.ball,radius=mode==='wide'?.18:mode==='broadcast'?.14:.12;
+   const b=snap.ball,compact=1-smooth(360,680,width);
+   const radius=mode==='wide'?.18+.028*compact:mode==='broadcast'?.14+.032*compact:.12;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
    let onGlove=false;
    currentById.clear();
@@ -350,7 +351,8 @@ function applyConstants(avatar,constants){
      const turn=angleDelta(slot.heading,face),limit=physicsDt*(7-2*smooth(3,7,p.speed));
      slot.heading+=clamp(turn*(1-Math.exp(-14*physicsDt)),-limit,limit);
     }
-    if(release&&!keeper)slot.heading=strikeHeading(slot.heading,release);
+    // Sample once from locomotion so repeated frames don't accumulate kick yaw.
+    const poseHeading=release&&!keeper?strikeHeading(slot.heading,release):slot.heading;
     if(!fresh&&physicsDt>0){
      // Match the running cycle to metres travelled. Blend the stride with
      // the same speed bands as the pose and account for actual leg length.
@@ -366,6 +368,8 @@ function applyConstants(avatar,constants){
     if(release&&!keeper&&!release.header&&release.age>=-.35&&release.age<.53)
      slot.action={kind:0,start:clock-(release.age+.37)/5};
     if(scorer||throwing||release?.header)slot.action=null;
+    if(fresh||!carrier)slot.receivedAt=null;
+    else if(!prior)slot.receivedAt=clock;
     slot.wasCarrier=carrier;
     ray.set(p.worldX,1,p.worldZ).project(camera);
     slot.root.visible=Math.abs(ray.x)<1.08&&Math.abs(ray.y)<1.18&&Math.abs(ray.z)<1;
@@ -374,7 +378,7 @@ function applyConstants(avatar,constants){
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
     slot.avatar.rotation.z=keeper?.roll||0;
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
-    slot.root.rotation.y=slot.heading;
+    slot.root.rotation.y=poseHeading;
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
@@ -406,17 +410,20 @@ function applyConstants(avatar,constants){
     }
     if(p.cheer){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
-    if(carrier&&!release&&!scorer&&b.worldY<=radius+.015&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
+    if(carrier&&(!release||release.age<0&&!release.header)&&!scorer&&b.worldY<=radius+.015&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
      // Push early in each step, then let the runner catch up.
      const stride=slot.phase*Math.PI*2,run=smooth(.6,6,p.speed);
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
-     const blend=smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
+     // Ease from the incoming path and return to the recorded contact point before impact.
+     const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
+     const approach=release?1-smooth(-.55,-.04,release.age):1;
+     const blend=receive*approach*smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
      const beat=(slot.phase*2)%1;
      const push=smooth(0,.28,beat)*(1-smooth(.28,1,beat));
      const side=Math.sin(stride)*(.035+.035*run),forward=.31+.09*run+(.07+.18*run)*push;
-     const sin=Math.sin(slot.heading),cos=Math.cos(slot.heading);
+     const sin=Math.sin(poseHeading),cos=Math.cos(poseHeading);
      displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);
     }
