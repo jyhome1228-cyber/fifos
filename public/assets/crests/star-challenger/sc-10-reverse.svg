@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Zurich Seewart FC emblem">
+ <path d="M112 16H288L383 111V244L287 337 200 385 113 337 17 244V111Z" fill="#202A35" stroke="#B8E3F2" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M119 34H281L365 118V237L277 323 200 365 123 323 35 237V118Z" fill="none" stroke="#B8E3F2" stroke-width="4"/>
+ <text x="200" y="83" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" font-weight="700" fill="#F4F7FA" letter-spacing="4">ZURICH</text>
+ <path d="M65 214 139 131 171 166 215 104 335 214Z" fill="#B8E3F2"/>
+ <path d="M171 166 215 104 260 145 227 137 215 150 199 137Z" fill="#F4F7FA"/>
+ <path d="M65 226H335L308 246H92Z M110 257H290L263 276H137Z M154 287H246L200 305Z" fill="#B8E3F2"/>
+ <text x="200" y="324" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#F4F7FA" letter-spacing="1">SEEWART FC</text>
+ <text x="200" y="342" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#B8E3F2" letter-spacing="2">1928</text>
+ </svg>
