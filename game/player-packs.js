@@ -133,7 +133,7 @@
   return {level,played,progress,required,tickets,...(includeXP?{xp}: {})};
  }
  function earned(career){const played=(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
-  const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?50:START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
+  const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?50:START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets};
  }
  const CLASSES=[LEGEND,...PACKS.map(k=>({id:"base"+k.name,name:"일반 "+k.name,color:k.color,range:k.range}))];
  // Weights are conditional on drawing a regular card within an OVR tier.
@@ -250,10 +250,30 @@
   const next={...career,specialPacks:{version:VERSION,spent:s.spent+record.cost,owned:[...new Set([...s.owned,player.id])],history:[...s.history,record]}};
   return {next,player,pack:k,record};
  }
- function reward(career,players,f,key,rng=random){
+ // The Saturday date identifies both days across month and year boundaries.
+ function weekendResult(career,f,key,now){
+  if(key.split("|")[1]!=="league"||f.cup)return null;
+  const date=new Date(now+9*3600000),day=date.getUTCDay();
+  if(day!==6&&day!==0)return null;
+  if(day===0)date.setUTCDate(date.getUTCDate()-1);
+  const week=date.toISOString().slice(0,10);
+  const prior=career.weekendChallenge;
+  if(prior?.week>week)return null;
+  const last=prior?.week===week?prior:{week,games:0,points:0};
+  if(last.games>=3||last.paid)return null;
+  const diff=(f.homeGoals-f.awayGoals)*(f.home===career.clubId?1:-1);
+  const points=last.points+(diff>0?3:diff===0?1:0);
+  return {week,games:last.games+1,points,paid:points>=6};
+ }
+ function reward(career,players,f,key,rng=random,now=Date.now()){
   if(!f||!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals)||![f.home,f.away].includes(career.clubId)||career.matchRewards?.[key])return career;
   const win=f.penaltyWinner?f.penaltyWinner===career.clubId:(f.homeGoals-f.awayGoals)*(f.home===career.clubId?1:-1)>0;
   const record={ticket:1,ep:win?450:300},out={...career,matchRewards:{...career.matchRewards,[key]:record}};
+  const progress=weekendResult(career,f,key,now);
+  if(progress){
+   record.weekend=out.weekendChallenge=progress;
+   if(progress.paid)out.weekendTickets=(career.weekendTickets||0)+10;
+  }
   const before=managerProgress(career,key),after=managerProgress(out);
   if(after.level>before.level){
    record.managerLevel=after.level;

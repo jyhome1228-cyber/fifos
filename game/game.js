@@ -756,10 +756,12 @@ function resultBalance(s,row){
 function matchPrize(f,s){
  const key=s.season+"|"+(f.cup||/^R\d+-/.test(f.id)?"cup":"league")+"|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
  const reward=s.matchRewards?.[key];
+ const w=reward?.weekend;
+ const weekend=w?'<div class="manager-level-reward" role="status"><div><span>주말 챌린지 · '+num(w.games)+'/3경기</span><strong>승점 '+num(w.points)+'점 · '+(w.paid?'달성':w.games===3?'도전 종료':'목표 6점')+'</strong></div>'+(w.paid?matchTicket(10):'')+'</div>':'';
  if(!reward)return "";
  const levelReward=reward.managerLevel?'<div class="manager-level-reward" role="status"><div><span>감독 레벨업</span><strong>LV. '+reward.managerLevel+'</strong></div>'+matchTicket(reward.managerTickets)+'</div>':"";
  const row=s.finances?.[key],net=reward.ep+(row?row.tv+row.gate+row.sponsor-row.wages:0);
- return '<div class="match-prize result-receipt"><div class="receipt-net"><small>'+(row?'경기 순수입':'경기 보상')+'</small><strong>'+(net>0?'+':'')+num(net)+' <span>EP</span></strong></div>' +(reward.ticket?matchTicket(reward.ticket):'')+resultBalance(s,row)+'</div>'+levelReward+(row?resultSettlement(row,reward):"");
+ return '<div class="match-prize result-receipt"><div class="receipt-net"><small>'+(row?'경기 순수입':'경기 보상')+'</small><strong>'+(net>0?'+':'')+num(net)+' <span>EP</span></strong></div>' +(reward.ticket?matchTicket(reward.ticket):'')+resultBalance(s,row)+'</div>'+weekend+levelReward+(row?resultSettlement(row,reward):"");
 }
 function cupCommit(base,fixture,starters){
  if(fixture.competition){
