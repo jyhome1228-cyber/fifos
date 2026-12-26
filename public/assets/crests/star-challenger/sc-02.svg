@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="London Argent FC emblem">
+ <circle cx="200" cy="200" r="181" fill="#601C31" stroke="#601C31" stroke-width="10"/>
+ <circle cx="200" cy="200" r="165" fill="none" stroke="#DDE4EA" stroke-width="3"/>
+ <circle cx="200" cy="203" r="116" fill="#232936" stroke="#DDE4EA" stroke-width="4"/>
+ <path d="M108 218h184M136 218v-83l16-16 16 16v83M232 218v-83l16-16 16 16v83M168 155Q200 184 232 155" fill="none" stroke="#DDE4EA" stroke-width="12" stroke-linecap="square" stroke-linejoin="miter"/>
+ <path d="M125 243Q163 231 200 243T275 243M139 263Q169 252 200 263T261 263" stroke="#DDE4EA" stroke-width="6" fill="none"/>
+ <path d="M200 97l8 16 18 2-13 13 3 18-16-8-16 8 3-18-13-13 18-2z" fill="#DDE4EA"/>
+ <text x="200" y="74" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="4" fill="#DDE4EA">LONDON</text>
+ <text x="200" y="329" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="2" fill="#DDE4EA">ARGENT FC</text>
+ <text x="200" y="352" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="3" fill="#DDE4EA">1908</text>
+</svg>

@@ -800,8 +800,9 @@ function matchPrize(f,s){
  if(!reward)return "";
  const burning=burn?'<div class="manager-level-reward" role="status"><div><span>플레이 버닝!</span><strong>'+num(burn.games)+'/20경기'+(burn.tickets?' · 달성 보상':'')+'</strong></div>'+(burn.tickets?matchTicket(burn.tickets):'')+'</div>':"";
  const levelReward=reward.managerLevel?'<div class="manager-level-reward" role="status"><div><span>감독 레벨업</span><strong>LV. '+reward.managerLevel+'</strong></div>'+matchTicket(reward.managerTickets)+'</div>':"";
- const row=s.finances?.[key],net=reward.ep+(row?row.tv+row.gate+row.sponsor-row.wages:0);
- return '<div class="match-prize result-receipt"><div class="receipt-net"><small>'+(row?'경기 순수입':'경기 보상')+'</small><strong>'+(net>0?'+':'')+num(net)+' <span>EP</span></strong></div>' +(reward.ticket?matchTicket(reward.ticket):'')+resultBalance(s,row)+'</div>'+weekend+burning+levelReward+(row?resultSettlement(row,reward):"");
+ const bonus=reward.specialBonus,row=s.finances?.[key],net=reward.ep+(bonus?.ep||0)+(row?row.tv+row.gate+row.sponsor-row.wages:0);
+ const special=bonus?'<section class="ll-reward-receipt"><h3>특별 대회 추가 보상</h3>'+bonus.items.map(x=>'<div><span>'+esc(x.label)+'</span><b>+'+num(x.ticket)+' 티켓 · +'+num(x.ep)+' EP</b></div>').join("")+'</section>':"";
+ return '<div class="match-prize result-receipt"><div class="receipt-net"><small>'+(row?'경기 순수입':'경기 보상')+'</small><strong>'+(net>0?'+':'')+num(net)+' <span>EP</span></strong></div>' +(reward.ticket?matchTicket(reward.ticket+(bonus?.ticket||0)):'')+resultBalance(s,row)+'</div>'+special+weekend+burning+levelReward+(row?resultSettlement(row,reward):"");
 }
 function cupCommit(base,fixture,starters){
  if(fixture.competition){
