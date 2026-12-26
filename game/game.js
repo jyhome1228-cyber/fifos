@@ -3124,7 +3124,7 @@ function prematchVenue(s){
  const h=prematchTeam(s,"home"),a=prematchTeam(s,"away"),venue=h.stadium||{};
  return '<div class="pm-venue"><div class="pm-venue-picture">'+stadiumPhoto(h,"pm-venue-photo")+'<div class="pm-venue-caption"><span>HOME STADIUM</span><h2>'+esc(venue.nameKo||venue.name||"홈 경기장")+'</h2></div></div><section class="pm-venue-details"><div class="pm-venue-header"><h3>경기장 정보</h3><p>'+esc(venue.name||"")+'</p></div><dl><div><dt>연고지</dt><dd>'+esc(venue.city||h.city||"—")+'</dd></div><div><dt>수용 인원</dt><dd>'+(Number.isFinite(venue.capacity)?num(venue.capacity)+"명":"—")+'</dd></div><div><dt>개장</dt><dd>'+esc(venue.openedYear?venue.openedYear+"년":"—")+'</dd></div></dl><div class="pm-venue-teams"><div>'+prematchCrest(h,"pm-lineup-crest")+'<span><small>HOME · 홈 · '+(s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(h.nameKo)+'</b></span></div><div>'+prematchCrest(a,"pm-lineup-crest")+'<span><small>AWAY · 원정 · '+(!s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(a.nameKo)+'</b></span></div></div></section></div><section class="pm-officials">'+(refereePanel(s.previous,s.fixture,"full",true)||'<p class="pm-empty">심판 배정 정보를 불러올 수 없습니다.</p>')+'</section>';
 }
-const MATCH_LOADING_MS=1600;
+const MATCH_LOADING_MS=6000;
 let matchLoadingTimer=null;
 const matchLoadingNow=()=>window.performance?.now?.()??Date.now();
 function clearMatchLoading(){
@@ -3133,28 +3133,85 @@ function clearMatchLoading(){
 function renderMatchLoading(){
  const s=liveSession;if(!s||el.querySelector("#match-loading"))return;
  const home=prematchTeam(s,"home"),away=prematchTeam(s,"away");
- const elapsed=Math.max(0,Math.min(MATCH_LOADING_MS,matchLoadingNow()-s.matchLoadingStarted));
- const team=(t,side)=>'<div class="match-loading-team">'+logo(t,"match-loading-crest",true)+'<span class="match-loading-side">'+(side==="home"?"홈":"원정")+' · '+((side==="home")===s.ownHome?"내 구단":"상대 구단")+'</span><h2>'+esc(t.nameKo||t.name)+'</h2></div>';
- el.innerHTML='<dialog id="match-loading" class="match-loading" aria-labelledby="match-loading-title" style="--loading-duration:'+MATCH_LOADING_MS+'ms;--loading-elapsed:-'+elapsed+'ms">'+stadiumPhoto(home,"match-loading-photo",true).replace('loading="lazy"','loading="eager" fetchpriority="high"')+'<div class="match-loading-shade" aria-hidden="true"></div><div class="match-loading-brand">FORZA ELEVEN</div><section class="match-loading-center"><div class="match-loading-competition">'+fixtureLogo(s.fixture,s.league.id,"match-loading-mark night-mark")+'<span>'+esc(s.fixture.cup?cupLabel(s.fixture):(s.league.nameKo||s.league.name)+" · "+cupLabel(s.fixture))+'</span></div><div class="match-loading-matchup">'+team(home,"home")+'<span class="match-loading-vs">VS</span>'+team(away,"away")+'</div><p class="match-loading-venue">'+esc(home.stadium?.nameKo||home.stadium?.name||"홈 경기장")+'</p></section><footer class="match-loading-footer"><div class="match-loading-status" role="status"><h1 id="match-loading-title" tabindex="-1">'+(s.matchView==="3d"?"3D 경기 중계 준비 중":"경기 중계 준비 중")+'</h1><span>잠시 후 킥오프</span></div><div class="match-loading-track" aria-hidden="true"><i></i></div></footer></dialog>';
+ const elapsed=Math.max(0,Math.min(s.matchDuration,matchLoadingNow()-s.matchLoadingStarted));
+ const side=s.ownHome?"home":"away",own=prematchTeam(s,side);
+ const stars=(s.fixture.report[side+"XI"]||[]).map(x=>own.players.find(p=>p.id===x.id))
+  .filter(p=>p&&(p.portrait||p.face)).sort((a,b)=>b.overall-a.overall).slice(0,3);
+ const star=stars[Math.max(0,(Number(s.fixture.round)||1)-1)%Math.max(1,stars.length)];
+ const name=t=>esc(t.nameKo||t.name||"");
+ const badge=t=>logo(t,"md-badge",true);
+ const entry=(t,label)=>`<div><small>${label}</small>${badge(t)}<strong>${name(t)}</strong></div>`;
+ const reduced=s.matchDuration===MATCH_LOADING_MS/3;
+ const player=star?squadPortrait(star).replace('loading="lazy"','loading="eager" fetchpriority="high"'):"";
+ const featured=player.includes("portrait-missing")?"":player;
+ el.innerHTML=`<dialog id="match-loading" class="md-air" aria-labelledby="match-loading-title" style="--club:${clubColor(own)};--home:${clubColor(home)};--away:${clubColor(away)};--offset:-${elapsed}ms;--length:${s.matchDuration}ms">
+ <style>
+ #match-loading.md-air{position:fixed;inset:0;margin:auto;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#061329;color:white;text-align:center;font-family:Pretendard,sans-serif;isolation:isolate}
+ .md-air::backdrop{background:#061329}
+ .md-air .md-bg,.md-air .md-cut,.md-air .md-scene,.md-air .md-light{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+ .md-air .md-bg{opacity:.42}
+ .md-light{background:linear-gradient(0deg,#041023 1%,transparent 55%,#061329dd),radial-gradient(ellipse at 50% 45%,var(--club),transparent 72%);opacity:.86}
+ .md-air .md-scene{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2vmin;opacity:0;animation:mdScene var(--length) var(--offset) linear both}
+ .md-air .md-badge{display:grid;place-items:center;width:19vmin;height:19vmin;object-fit:contain;filter:drop-shadow(0 6px 16px #00102b70)}
+ .md-air .md-open .md-badge{width:33vmin;height:33vmin;animation:mdZoom 1s var(--offset) cubic-bezier(.15,.8,.25,1) both}
+ .md-air .md-open{animation-name:mdOpen}
+ .md-air .md-type{animation-name:mdType;font:italic 1000 min(14vw,24vh)/1 Arial,sans-serif;letter-spacing:-.08em;text-shadow:0 8px 40px #0005}
+ .md-air .md-feature{animation-name:mdFeature;background:linear-gradient(110deg,#061329 18%,transparent 65%);overflow:hidden}
+ .md-air .md-number{position:absolute;right:5%;font:italic 1000 78vmin/.9 Arial;color:transparent;-webkit-text-stroke:2px #ffffff55;letter-spacing:-.09em}
+ .md-air .md-photo{position:absolute;width:min(65vw,89vh);right:7%;bottom:0;mask-image:linear-gradient(to top,transparent,#000 24%)}
+ .md-air .md-photo .squad-portrait{position:relative;display:block;width:100%;height:auto;aspect-ratio:1;overflow:hidden;border-radius:0;background:transparent}
+ .md-photo .squad-sprite{position:absolute;max-width:none}
+ .md-air .md-caption{position:absolute;left:9%;width:53%;text-align:left;text-shadow:0 3px 18px #001226;word-break:keep-all}
+ .md-caption b{display:block;font-size:min(6vw,10vh);letter-spacing:-.055em;line-height:1.1;margin:.22em 0}
+ .md-air small,.md-air .md-brand{font:italic 900 clamp(10px,1.6vmin,16px) Arial;letter-spacing:.17em}
+ .md-air .md-pair{display:grid;grid-template-columns:1fr auto 1fr;width:min(96vw,1120px);align-items:center;font-size:clamp(14px,3vmin,35px);letter-spacing:-.04em}
+ .md-pair>div{display:grid;justify-items:center;gap:1.6vmin;grid-template-rows:auto 19vmin 2.5em;line-height:1.15;word-break:keep-all;padding:0 3%}
+ .md-pair i{font:italic 900 6vmin Arial}
+ .md-air .md-final{background:linear-gradient(110deg,var(--home),transparent 38% 62%,var(--away)),#04122bd9;font-size:clamp(12px,2.3vmin,25px);font-weight:700;gap:4vmin}
+ .md-air .md-cut{background:var(--club);animation:mdCut var(--length) var(--offset) ease-in-out both}
+ .md-air .md-brand,.md-air button{position:absolute;top:max(4vh,env(safe-area-inset-top));left:5%;line-height:44px}
+ .md-air button{min-height:44px;min-width:88px;left:auto;right:5%;background:#06132985;border:1px solid #ffffff65;padding:0 16px;color:white;font-size:12px;cursor:pointer;border-radius:0}
+ .md-air .md-track{position:absolute;bottom:0;left:0;width:100%;height:3px;background:white;transform-origin:left;animation:mdProgress var(--length) var(--offset) linear both}
+ @keyframes mdProgress{from{transform:scaleX(0)}}
+ @keyframes mdZoom{from{transform:scale(2.4)}to{transform:scale(.93)}}
+ @keyframes mdOpen{0%,14%{opacity:1}17%,100%{opacity:0}}
+ @keyframes mdType{0%,13%{opacity:0;clip-path:inset(100% 0 0);transform:scale(.76)}18%,29%{opacity:1;clip-path:inset(0);transform:scale(1)}35%,100%{opacity:0;transform:scale(1.35)}}
+ @keyframes mdCut{0%,27%,60%{transform:translateX(-130%) skewX(-16deg)}35%,68%{transform:translateX(0) skewX(-16deg)}43%,59%,76%,100%{transform:translateX(130%) skewX(-16deg);opacity:1}59.1%{opacity:0;transform:translateX(130%)}59.9%{opacity:0;transform:translateX(-130%)}}
+ @keyframes mdFeature{0%,32%{opacity:0;transform:translateX(-6%)}39%{opacity:1;transform:none}65%{opacity:1;transform:scale(1.05)}69%,100%{opacity:0}}
+ @keyframes mdScene{0%,65%{opacity:0;transform:translateY(4%)}74%,100%{opacity:1;transform:none}}
+ @media(orientation:portrait){.md-air .md-photo{width:100vw;right:0;bottom:17%}.md-air .md-caption{top:68%;width:86%;left:7%}.md-caption b{font-size:9vw}.md-air .md-number{top:17%}}
+ @media(prefers-reduced-motion:reduce){.md-air *{animation:none!important}.md-air .md-final{opacity:1}.md-air .md-cut,.md-air .md-track{display:none}}
+ </style>
+ ${stadiumPhoto(home,"md-bg",true).replace('loading="lazy"','loading="eager"')}<div class="md-light"></div>
+ ${reduced?"":`<div aria-hidden="true" class="md-scene md-open">${badge(own)}</div>
+ <div aria-hidden="true" class="md-scene md-type">MATCHDAY</div>
+ <div aria-hidden="true" class="md-scene md-feature">${featured?`<span class="md-number">${esc(star.shirtNumber??"")}</span><div class="md-photo">${featured}</div><div class="md-caption"><small>KEY PLAYER · ${esc(star.position||"")}</small><b>${name(star)}</b>${name(own)}</div>`:`${badge(own)}<strong>${name(own)}</strong>`}</div>`}
+ <div class="md-scene md-final" ${reduced?'style="opacity:1;animation:none"':""}><div id="match-loading-title">${esc(s.fixture.cup?cupLabel(s.fixture):(s.league.nameKo||s.league.name)+" · "+cupLabel(s.fixture))}</div>
+ <div class="md-pair">${entry(home,"HOME")}<i>VS</i>${entry(away,"AWAY")}</div><div>${esc(home.stadium?.nameKo||home.stadium?.name||"홈 경기장")}</div></div>
+ ${reduced?"":'<div class="md-cut"></div>'}<div class="md-brand">FORZA ELEVEN</div><button type="button">건너뛰기</button><div class="md-track"></div></dialog>`;
  const dialog=el.querySelector("#match-loading");
- dialog.addEventListener("cancel",e=>e.preventDefault());
+ const skip=()=>{if(liveSession===s&&state.page==="match-loading")s.skipIntro?.();};
+ dialog.addEventListener("cancel",e=>{e.preventDefault();skip();});
+ dialog.querySelector("button").addEventListener("click",e=>{e.stopPropagation();skip();});
  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
- dialog.querySelector("#match-loading-title")?.focus?.({preventScroll:true});
+ dialog.querySelector("button").focus({preventScroll:true});
+
 }
 function startPrematchKickoff(s){
  if(liveSession!==s||state.page!=="prematch"||prematchStep!==2||s.minute!==0||s.finished)return;
- clearMatchLoading();s.paused=true;s.matchLoadingStarted=matchLoadingNow();
+ clearMatchLoading();s.paused=true;s.matchDuration=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?MATCH_LOADING_MS/3:MATCH_LOADING_MS;s.matchLoadingStarted=matchLoadingNow();
  state.page="match-loading";render();
  const finish=()=>{
   matchLoadingTimer=null;
   if(liveSession!==s||state.page!=="match-loading"||s.finished)return;
-  const remaining=MATCH_LOADING_MS-(matchLoadingNow()-s.matchLoadingStarted);
+  const remaining=s.matchDuration-(matchLoadingNow()-s.matchLoadingStarted);
   if(remaining>0){matchLoadingTimer=setTimeout(finish,remaining);return;}
-  delete s.matchLoadingStarted;
+  delete s.matchLoadingStarted;delete s.matchDuration;delete s.skipIntro;
   // Keep the existing kickoff cue and start the live engine at 0'.
   s.firstKickoffDeadline=true;state.page="live";render();
  };
- matchLoadingTimer=setTimeout(finish,MATCH_LOADING_MS);
+ s.skipIntro=()=>{clearMatchLoading();s.matchLoadingStarted=matchLoadingNow()-s.matchDuration;finish();};
+ matchLoadingTimer=setTimeout(finish,s.matchDuration);
 }
 function renderPrematch(){
  const s=liveSession;if(!s)return;
