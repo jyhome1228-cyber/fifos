@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Vienna Kronentakt FC emblem">
+ <circle cx="200" cy="200" r="189" fill="#552C91" stroke="#552C91" stroke-width="8"/>
+ <circle cx="200" cy="200" r="174" fill="none" stroke="#C5A76C" stroke-width="4"/>
+ <circle cx="200" cy="200" r="124" fill="#F6F5F8" stroke="#C5A76C" stroke-width="3"/>
+ <text x="200" y="61" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" font-weight="700" fill="#F6F5F8" letter-spacing="4">VIENNA</text>
+ <path d="M130 152 141 119 173 140 200 106 227 140 259 119 270 152 258 165H142Z" fill="#552C91"/>
+ <path d="M137 173H263V182H137Z M145 191H167V250H145Z M189 191H211V250H189Z M233 191H255V250H233Z M135 257H265V266H135Z" fill="#552C91"/>
+ <path d="M172 191H181V238H172Z M219 191H228V238H219Z" fill="#C5A76C"/>
+ <path d="M184 283 200 275 216 283 200 291Z" fill="#C5A76C"/>
+ <text x="200" y="340" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="19" font-weight="700" fill="#F6F5F8" letter-spacing="0.7">KRONENTAKT FC</text>
+ <text x="200" y="360" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#C5A76C" letter-spacing="3">1921</text>
+ </svg>
