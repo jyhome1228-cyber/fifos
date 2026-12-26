@@ -460,3 +460,31 @@ dialog.league-launch button[data-save-goal]{flex:2;color:white;background:#183d6
 #game-app .launch-strip .launch-actions button{margin:0}
 #game-app .launch-strip .launch-actions [data-tab]{background:white;color:#193c60;border:1px solid #b3c7dc}
 @media(max-width:560px){#game-app .launch-strip .launch-actions{margin:0}#game-app .launch-strip .launch-actions button{padding:8px;font-size:13px}}
+
+/* Season handover shares the opening-day dialog and its fixed action row. */
+.season-review header .launch-crest{display:block;width:68px;height:68px;object-fit:contain;margin:14px auto 10px}
+dialog.season-review header strong{display:block;color:#a8dcff;font-size:15px;margin:10px auto 3px}
+.season-review .review-body{padding:18px 20px 0;font-size:14px;min-width:0}
+.season-review .review-row{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
+.season-review .review-row b{color:#1b4773;font-variant-numeric:tabular-nums}
+.season-review .review-body h3{font-size:14px;color:inherit;margin:17px 0 9px}
+.season-review .review-assets{display:grid;grid-template-columns:1.2fr 1fr 1fr;margin:0 0 16px;padding:14px 0;background:#eef4fa;text-align:center;color:#486581;font-size:12px}
+.season-review .review-assets>div+div{border-left:1px solid #cfdeec}
+.season-review .review-assets b{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:5px;color:#132f50;font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}
+.season-review .review-assets .fe-ticket-icon{--fe-ticket-width:26px}
+dialog.season-review .review-body p{margin:9px 0 0;color:#496178;line-height:1.6}
+dialog.season-review p.review-note{border-top:1px solid #dce6ef;margin-top:15px;padding-top:12px}
+.season-review details{margin-top:10px}
+.season-review summary{cursor:pointer;color:#1e517e;font-weight:700;padding-block:5px}
+.season-review .ops-person small{white-space:nowrap}
+dialog.season-review .ops-ok{background:#183d64;border-color:#183d64;color:white;flex:2}
+dialog.season-review footer button{padding:6px 4px;word-break:keep-all}
+dialog.season-review footer button:focus-visible{outline:2px solid #548bbd;outline-offset:1px}
+@media(max-width:380px),(max-height:650px){
+ .season-review .review-body{padding:14px 12px 0;font-size:13px}
+ .season-review header .launch-crest{width:52px;height:52px;margin:8px auto}
+ .season-review .review-assets b{font-size:14px}
+ .season-review .review-assets .fe-ticket-icon{--fe-ticket-width:21px}
+ dialog.season-review footer:has([value=manage]){display:grid;grid-template-columns:1fr 1fr}
+ dialog.season-review footer:has([value=manage]) .ops-ok{grid-column:1/-1}
+}

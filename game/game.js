@@ -4325,11 +4325,12 @@ function render(){
   if(state.worldSeason){state.worldSeason=null;state.worldLeague=null}
  }
  const key=[state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed)window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="match-loading")return renderMatchLoading();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="account")renderAccount();else if(state.page==="account-import")renderAccountImport();else if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);}else launch();}
-function opsDialog(title,body,action="확인",manage=false,onAccept=null,confirmation=""){
+function opsDialog(title,body,action="확인",manage=false,onAccept=null,confirmation="",seasonHeader=""){
  return new Promise(resolve=>{
   const d=document.createElement("dialog");
-  d.className="ops-dialog";d.setAttribute("aria-label",title);
-  d.innerHTML='<header>'+esc(title)+'</header><main>'+body+(confirmation?'<label class="ops-confirm-label" for="ops-confirm-text">삭제하려면 <strong>'+esc(confirmation)+'</strong>를 정확히 입력하세요.</label><input id="ops-confirm-text" type="text" autocomplete="off" spellcheck="false" placeholder="삭제에 동의합니다.">':"")+'</main><footer>'+(manage?'<button value="manage">계약 관리</button>':'')+(action?'<button autofocus value="cancel">취소</button>':'')+'<button class="ops-ok" value="ok">'+esc(action||"확인")+'</button></footer>';
+  d.className=seasonHeader?"league-launch season-review":"ops-dialog";d.setAttribute("aria-label",title);
+  const content=seasonHeader?'<section>'+seasonHeader+body+'</section>':'<header>'+esc(title)+'</header><main>'+body+(confirmation?'<label class="ops-confirm-label" for="ops-confirm-text">삭제하려면 <strong>'+esc(confirmation)+'</strong>를 정확히 입력하세요.</label><input id="ops-confirm-text" type="text" autocomplete="off" spellcheck="false" placeholder="삭제에 동의합니다.">':"")+'</main>';
+  d.innerHTML=content+'<footer>'+(manage?'<button value="manage">계약 관리</button>':'')+(action?'<button autofocus value="cancel">취소</button>':'')+'<button class="ops-ok" value="ok">'+esc(action||"확인")+'</button></footer>';
   const input=confirmation?d.querySelector("#ops-confirm-text"):null,okButton=d.querySelector(".ops-ok");
   if(input){const syncConsent=()=>{okButton.disabled=input.value!==confirmation;};syncConsent();for(const event of ["input","change","keyup","compositionend"])input.addEventListener(event,syncConsent);}
   d.addEventListener("click",e=>{const b=e.target.closest("footer button");if(!b||b.disabled||(b.value==="ok"&&input&&input.value!==confirmation))return;d.close(b.value);});
@@ -4343,12 +4344,21 @@ function opsSeason(c,advance){
  const raw=rawClub(c.clubId),{changes,total}=ClubDesk.settlementPreview(c,raw,advance);
  const labels={protected:"보호 잔류",card:"보관함 복귀",fa:"FA 전환"};
  const counts=Object.entries(labels).map(([key,label])=>[label,changes.filter(x=>x.status===key).length]).filter(([,n])=>n);
- const packs=window.FIFOSPlayerPacks,carry=advance?'<div class="season-carry"><small>다음 시즌 이월</small><strong>'+num(FIFOSEnhancement.ledger(c).balance)+' EP</strong><strong>티켓 '+num(packs.earned(c).total-(c.specialPacks?.spent||0))+'장</strong><strong>감독 LV. '+packs.managerProgress(c).level+'</strong></div>':'';
  const roster='<div class="season-roster"><strong>'+(c.settledContracts?"정산 완료":"정산 후")+' · 등록 '+total+'명</strong><span>'+counts.map(([label,n])=>label+' '+n+'명').join(" · ")+'</span></div>';
  const list=changes.map(({player:p,status})=>'<div class="ops-person" data-outcome="'+status+'">'+squadPortrait(p)+'<span>'+esc(p.nameKo||p.name)+'</span><small>'+labels[status]+'</small></div>').join("");
- return opsDialog(advance?FIFOSWorldSeason.yearAfter(c.season)+" 시즌 시작":"시즌 계약 정산",
- '<section class="season-check"><strong>'+esc(raw.nameKo)+' · '+esc(c.season)+'</strong>'+(advance?'<p>'+esc(verdict.title)+' · '+esc(verdict.target)+'</p>':'')+carry+roster+list+
- (changes.some(x=>x.status==="protected")?'<p>선수 18명과 골키퍼 2명, 선발 구성에 필요한 선수는 1시즌 더 잔류합니다.</p>':'')+(advance?'<p>이번 시즌 기록은 구단 역사에 남습니다. 진행 중인 이적 협상과 퀵매치 잔여 횟수는 초기화됩니다.</p>':'')+'</section>',advance?"다음 시즌 시작":"정산 확정",changes.length>0);
+ const protection=changes.some(x=>x.status==="protected")?'<p>선수 18명과 골키퍼 2명, 선발 구성에 필요한 선수는 1시즌 더 잔류합니다.</p>':'';
+ if(!advance)return opsDialog("시즌 계약 정산",'<section class="season-check"><strong>'+esc(raw.nameKo)+' · '+esc(c.season)+'</strong>'+roster+list+protection+'</section>',"정산 확정",changes.length>0);
+ const title=FIFOSWorldSeason.yearAfter(c.season)+" 시즌 시작";
+ const header='<header><small>'+esc(title)+'</small>'+logo(raw,"launch-crest",true)+
+  '<h2>'+esc(raw.nameKo)+'</h2><strong>'+esc(verdict.title)+'</strong><p>'+esc(verdict.target)+'</p></header>';
+ const assets='<div class="review-assets"><div>보유 EP<b>'+num(FIFOSEnhancement.ledger(c).balance)+'</b></div>'+
+  '<div>티켓<b class="fe-ticket-label"><span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span>'+num(ticketBalance(c))+'장</b></div>'+
+  '<div>감독 레벨<b>LV. '+window.FIFOSPlayerPacks.managerProgress(c).level+'</b></div></div>';
+ const contracts=changes.length?'<details><summary>계약 변동 '+changes.length+'명</summary><p>'+counts.map(([label,n])=>label+' '+n+'명').join(" · ")+'</p>'+list+protection+'</details>':'';
+ const body='<div class="review-body"><div class="review-row"><strong>'+esc(c.season)+' 최종 성적</strong><b>'+esc(verdict.rank)+'</b></div>'+
+  '<h3>다음 시즌 이월</h3>'+assets+'<div class="review-row"><strong>정산 후 등록 선수</strong><b>'+num(total)+'명</b></div>'+contracts+
+  '<p class="review-note">시즌 기록은 구단 역사에 남습니다.<br>진행 중인 이적 협상과 남은 퀵매치 횟수는 초기화됩니다.</p></div>';
+ return opsDialog(title,body,"다음 시즌 시작",changes.length>0,null,"",header);
 }
 async function renewGroup(button){
  const c=state.career,t=byClub(c.clubId),panel=button.closest(".desk-contract"),years=Number(panel.querySelector(".ops-years").value);
