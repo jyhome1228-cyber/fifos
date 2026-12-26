@@ -75,7 +75,7 @@ assert.match(veteranDetail,/class="profile-data"/);
 assert.match(veteranDetail,/class="profile-abilities"/);
 assert.match(veteranDetail,/class="profile-condition"/);
 assert.match(veteranDetail,/class="profile-season"/);
-assert.match(veteranDetail,/data-upgrade-go="ENG1-N-18"/);
+assert.doesNotMatch(veteranDetail,/data-upgrade-go="ENG1-N-18"/);
 assert.match(veteranDetail,/aria-valuenow="100"/);
 assert.equal((veteranDetail.match(/class="squad-detail-stat(?: |")/g)||[]).length,8);
 assert.doesNotMatch(veteranDetail,/squad-detail-watermark/);

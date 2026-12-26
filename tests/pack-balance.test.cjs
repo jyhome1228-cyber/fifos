@@ -87,7 +87,7 @@ const selected=old.find(p=>p.position==="GK"&&p.collection==="base70"&&!team.pla
 const record={playerId:selected.id,cardId:"card-1",packId:"premium",matchKey:"welcome/premium/1",cost:0,priceVersion:2,openedAt:"2026-12-25T00:00:00Z"};
 const saved={...career,specialPacks:{version:1,spent:0,owned:[selected.id],history:[record]}};
 const registered=R.register(saved,old,team,selected.id);
-const enhanced=E.attempt(registered,team,old,selected.id,()=>0).next;
+const enhanced={...registered,enhancement:{history:[{id:selected.id,from:0,cost:100,success:true}]}};
 const storage={getItem(){return this.data},setItem(k,v){this.data=v}};
 C.write(storage,enhanced);
 const [loaded]=C.read(storage);

@@ -33,9 +33,9 @@ test("spending one point changes only selected stat; persistence and independent
  assert.throws(()=>G.spend(next,team,p.id,"pace"),/포인트/);
  assert.throws(()=>G.spend(c,team,"other","pace"),/등록/);
  assert.throws(()=>G.spend(c,team,p.id,"reflexes"),/없는 능력치/);
- const upgraded=E.attempt(next,team,[],p.id,()=>0);
+ const upgraded={next:{...next,enhancement:{history:[{id:p.id,from:0,cost:100,success:true}]}}};
  const boosted=R.withTeam(upgraded.next,team);assert.equal(boosted.players[0].stats.shooting,82);assert.equal(boosted.players[0].stats.pace,77);
- assert.equal(upgraded.before.stats.shooting,81);assert.equal(upgraded.after.stats.shooting,82);
+ assert.equal(R.withTeam(next,team).players[0].stats.shooting,81);
  assert.equal(R.withTeam(upgraded.next,boosted).players[0].stats.shooting,82);
  assert.throws(()=>G.spend(c,{...team,players:[{...p,stats:{...p.stats,shooting:109}},q]},p.id,"shooting"),/최대/);
 });

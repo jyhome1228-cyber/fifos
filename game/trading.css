@@ -1,0 +1,91 @@
+/* Transfer desk */
+#game-app .menu-market .market{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:white;padding:0 14px 14px;gap:10px 0;font:550 13px var(--frame-font);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+#game-app .menu-market .market>*{grid-column:1/-1;min-width:0}
+#game-app .menu-market .market>h2:first-child,#game-app .menu-market .market-budget{grid-column:auto;display:flex;align-items:center;height:58px;padding:0 14px;color:white;background:#112c47;margin:0;border:none}
+#game-app .menu-market .market>h2:first-child{margin-left:-14px;font-size:17px}
+#game-app .menu-market .market-budget{margin-right:-14px;gap:14px;font-size:12px}
+#game-app .menu-market .market-budget b{color:#ace2ff;font-size:16px}
+#game-app .menu-market .market-budget button{color:white;background:#ffffff0f;border-color:#ffffff55}
+#game-app .menu-market .market button{font:650 13px var(--frame-font);border-radius:0;justify-content:center;min-height:39px}
+#game-app .menu-market summary{background:#edf3f8;padding:13px;font-size:14px}
+#game-app .menu-market .scout-query{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 0}
+#game-app .menu-market .scout-query label{min-width:0}
+#game-app .menu-market .scout-query :is(input,select){font:550 13px var(--frame-font);color:#1c3750}
+#game-app .menu-market .scout-query [data-scout-budget]{background:#1d4669;color:white}
+#game-app .menu-market .scout-list nav{padding:6px 10px;gap:10px;font-size:13px}
+#game-app .menu-market .scout-list nav button{min-height:34px;padding:0 12px;color:white;background:#ffffff12;border-color:#ffffff50}
+#game-app .menu-market .tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+#game-app .menu-market .tm-grid>p{grid-column:1/-1;text-align:center;padding:22px}
+#game-app .menu-market .scout button.scout-result{display:grid;grid-template-columns:54px minmax(0,1fr) 80px 65px 96px;gap:10px;align-items:center;background:white;color:#112c47;padding:8px;line-height:1.35;transition:background .14s}
+#game-app .menu-market .scout button.scout-result:is(:hover,:focus-visible){background:#edf7ff;box-shadow:inset 3px 0 #227bb1}
+#game-app .scout-result .squad-portrait{grid-area:1/1;width:54px;height:54px;background:linear-gradient(145deg,#eff3f7,#d5e1eb);overflow:hidden;position:relative}
+#game-app .scout-result .squad-portrait img{max-width:none;object-fit:fill}
+#game-app .scout-result .tm-name{grid-area:1/2;font-size:14px;overflow-wrap:anywhere}
+#game-app .scout-result small{display:block;font:550 12px var(--frame-font);color:#536b80;margin-top:3px}
+#game-app .scout-result .tm-ovr{display:flex;gap:5px;align-items:baseline;font-size:18px;color:#155888}
+#game-app .scout-result .tm-fee{grid-area:1/5;text-align:right;white-space:nowrap;font-size:14px}
+#game-app .menu-market .market h2:not(:first-child){font-size:15px;margin:4px 0}
+#game-app .menu-market .deal-line{margin:0;padding:8px;gap:8px}
+#game-app .menu-cards .five-banner{min-height:58px;padding:12px 16px}
+#game-app .menu-cards .five-banner h2{font-size:17px;margin:0}
+#game-app .menu-cards .five-banner small,#game-app .menu-cards .pack-workspace:has(.pack-collection) .pack-head{display:none}
+#game-app .menu-cards .five-banner>strong{font-size:15px;color:#ace2ff}
+#game-app .menu-cards .pack-collection{padding:14px}
+#game-app .menu-cards .pack-collection header h3{font-size:15px}
+#game-app .menu-cards .pack-sale-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 0;background:white;color:#243c55;font-size:13px}
+#game-app .vault-order{display:flex}
+#game-app .vault-order button{background:white;color:#243c55;font:650 12px var(--frame-font);border:1px solid #c5d3df;border-radius:0;min-height:38px;padding:0 12px}
+#game-app .vault-order button[aria-pressed=true]{background:#193d5c;color:white;border-color:#193d5c}
+#game-app .menu-cards .pack-collection .pack-collection-grid{padding:12px;gap:10px;background:#e5edf4;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#game-app .menu-cards .pack-owned-item{padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid #cfdae5}
+#game-app .menu-cards .pack-owned-item:is(:hover,:focus-visible){border-color:#2477ad;box-shadow:0 3px 10px #14365622}
+#game-app .menu-cards .pack-owned-label{font-size:12px;font-weight:600;margin:0}
+#game-app .menu-cards .pack-sale-value{display:block;margin:auto 0 0;background:#163753;color:#fff;width:100%;text-align:center;padding:8px 0;font:700 13px var(--frame-font)}
+#game-app .menu-cards .pack-collection .pack-class-filters{margin:8px 0}
+#game-app .menu-cards [data-ct-hide]{display:none!important}
+@media(max-width:1140px){
+ #game-app .menu-market .tm-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ #game-app .menu-market .market,#game-app .menu-cards .pack-collection{padding:0 8px 8px}
+ #game-app .menu-cards .pack-collection{padding-top:10px}
+ #game-app .menu-market .market>h2:first-child{margin-left:-8px;font-size:15px;padding:0 8px}
+ #game-app .menu-market .market-budget{margin-right:-8px;gap:7px;padding:0 8px}
+ #game-app .menu-market .market-budget b{font-size:13px}
+ #game-app .menu-market .market-budget button{font-size:12px;padding:0 7px}
+ #game-app .menu-market .scout-query{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #game-app .menu-market .scout-query fieldset{grid-column:auto}
+ #game-app .menu-market .scout-query fieldset input{padding:0 4px;width:calc(50% - 9px)}
+ #game-app .menu-market .scout-query label:nth-last-of-type(1){grid-column:1/-1}
+ #game-app .menu-market .scout-list nav{gap:6px;padding:6px;font-size:12px}
+ #game-app .menu-market .scout-list nav button{padding:0 8px;min-height:38px}
+ #game-app .menu-market .scout button.scout-result{grid-template-columns:44px minmax(0,1fr) auto;gap:3px 7px;padding:10px 2px}
+ #game-app .scout-result .squad-portrait{grid-area:1/1/3/2;width:44px;height:44px}
+ #game-app .scout-result .tm-name{font-size:13px}
+ #game-app .scout-result .tm-pos{grid-area:2/2;font-size:12px}
+ #game-app .scout-result .tm-fee{grid-area:2/3;font-size:13px}
+ #game-app .scout-result .tm-ovr{grid-area:1/3;justify-content:end;font-size:16px}
+ #game-app .menu-cards .pack-collection .pack-collection-grid{grid-template-columns:repeat(auto-fill,minmax(min(47%,140px),1fr));gap:6px;padding:6px}
+ #game-app .menu-cards .pack-owned-item{padding:5px}
+ #game-app .menu-cards .pack-collection header .pack-btn{padding:6px;font-size:12px}
+ #game-app .menu-cards .vault-order button{padding:0 8px}
+}
+#game-app .squad-command-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#game-app .menu-cards .pack-owned-item>.pack-player-card{width:100%;flex:none}
+#game-app .menu-cards .pack-owned-item .pack-owned-label{background:transparent;color:#294460;padding:3px;text-align:center}
+#game-app .menu-market .tm-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:6px}
+#game-app .menu-market .tm-actions button{padding:4px}
+@media(max-width:760px){
+ #game-app .menu-market .tm-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}
+}
+#game-app .bid-box .tm-peer{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px;padding:9px 0;border-top:1px solid #ccddea;font:600 12px var(--frame-font);color:#163753}
+#game-app .tm-peer strong{margin-left:auto;font-size:15px}
+#game-app .tm-peer strong small{display:inline-block;margin-left:6px;color:#17547f;font:650 12px var(--frame-font)}
+#game-app .menu-cards .ct-picker,#game-app .menu-cards .ct-search input{border:1px solid #bfcede;color:#153450;background:#fff;font:550 14px var(--frame-font);padding-inline:10px}
+#game-app .menu-cards .ct-search input::placeholder{color:#53677b;opacity:1}
+@media(min-width:900px){
+ #game-app .menu-cards .pack-collection:not(.club-card-storage){display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,28%);column-gap:14px;align-items:center}
+ #game-app .menu-cards .pack-collection>*{grid-column:1/-1}
+ #game-app .menu-cards .pack-collection .pack-class-filters{grid-column:1}
+ #game-app .menu-cards .pack-collection .ct-search{grid-column:2}
+}

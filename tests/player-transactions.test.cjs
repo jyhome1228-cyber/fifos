@@ -12,7 +12,7 @@ for(const n of ["referees","engine","competitions","discipline","fitness","lineu
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
  render=()=>{};
- window.__tx={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="news"},set(s){state.career=s},show:showPlayerTransaction,markup:playerTransactionMarkup,upgrade:confirmUpgradeAttempt,upgradeDialog,upgradeResult:()=>upgradeUI.result,setUpgrade:r=>{upgradeUI.result=r;state.career=r.next}};
+ window.__tx={setup(s,l){leagues=[l];state.career=s;state.page="dashboard";state.tab="news"},set(s){state.career=s},show:showPlayerTransaction,markup:playerTransactionMarkup};
 `,ctx);
 const C=ctx.FIFOSCore,R=ctx.FIFOSRoster,E=ctx.FIFOSEnhancement,P=ctx.FIFOSPlayerPacks;
 const league=C.world([ctx.FORZAPlayerProfiles.enrichLeague(require("../data/england-division-1.json"))])[0],team=league.teams[0];
@@ -60,14 +60,8 @@ test("renewal keeps term and annual wages separate from fee",()=>{
  const markup=ctx.__tx.markup({player:team.players[0],team,title:"재계약",facts:[["계약 기간","3시즌"],["계약 연봉","980 EP / 시즌"]],amount:-980,balance:20,copy:"계약금 즉시 차감",action:"계약 제안"});
  assert.match(markup,/3시즌/);assert.match(markup,/980 EP \/ 시즌/);assert.match(markup,/기존 잔액/);
 });
-test("enhancement confirmation cancels without EP or history changes, then shows actual result",()=>{
- ctx.__tx.setup(career,league);C.write(mem,career);
- const p=team.players[0],before=E.ledger(career).balance;
- ctx.__tx.upgrade(p.id);assert.match(paint,/선수 강화 확인/);assert.match(paint,/100%/);assert.equal(E.ledger(C.read(mem)[0]).balance,before);
- click(current,"data-tx-close");assert.equal(E.ledger(C.read(mem)[0]).history.length,0);
- ctx.__tx.upgrade(p.id);click(current,"data-tx-confirm");
- const r=ctx.__tx.upgradeResult();assert.equal(r.record.success,true);assert.equal(r.record.cost,100);assert.equal(E.ledger(C.read(mem)[0]).balance,before-100);
- const opening=ctx.__tx.upgradeDialog(team);assert.match(opening,/강화 진행 중/);assert.match(opening,/강화 비용/);assert.match(opening,/900 EP/);
- r.phase="revealed";assert.match(ctx.__tx.upgradeDialog(team),/강화 성공/);
- const failed=E.attempt(r.next,team,[],p.id,()=>.99);ctx.__tx.setUpgrade({...failed,phase:"revealed"});assert.equal(failed.record.success,false);assert.match(ctx.__tx.upgradeDialog(team),/강화 실패/);assert.match(ctx.__tx.upgradeDialog(team),/기존 능력치와 강화 단계는 유지/);
+test("legacy expenses are retained without a new spending action",()=>{
+ const old={...career,enhancement:{history:[{id:team.players[0].id,from:0,cost:100,success:true}]}};
+ assert.equal(E.ledger(old).balance,E.ledger(career).balance-100);
+ assert.equal(E.attempt,undefined);
 });

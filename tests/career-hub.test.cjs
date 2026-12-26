@@ -22,7 +22,7 @@ vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__h
 ctx.__hub.setup(career,league,players);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
 const nav=node.innerHTML.match(/<nav class="career-nav hub-nav"[^>]*>(.*?)<\/nav>/s)[1];
-assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]),["overview","news","match","club","squad","packs","upgrade","cards","training"]);
+assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]),["overview","news","match","club","squad","packs","market","cards","training"]);
 assert.match(node.innerHTML,/첫 시즌 준비/);assert.ok(node.innerHTML.indexOf("hub-greeting-copy")<node.innerHTML.indexOf("hub-my-rank"));assert.match(node.innerHTML,/득점 · 실점/);assert.match(node.innerHTML,/득실 차/);assert.match(node.innerHTML,/첫 경기입니다/);assert.match(node.innerHTML,/경기 시작/);assert.match(node.innerHTML,/시즌 시작 전/);assert.equal((node.innerHTML.match(/class="hub-player"/g)||[]).length,3);
 assert.equal(node.dataset.screenEnter,"true");const old=scrolls;ctx.__hub.rerender();assert.equal(node.dataset.screenEnter,"false");assert.equal(scrolls,old);
 // A busy match day keeps the fixture visible and the original actions reachable.
@@ -91,19 +91,13 @@ click({tab:"club"});assert.match(node.innerHTML,/구단 역사/);assert.match(no
 click({tab:"packs"});assert.match(node.innerHTML,/data-pack-open/);assert.doesNotMatch(node.innerHTML,/class="pack-collection-grid"/);
 click({packOpen:"standard"});click({packSkip:"1"});click({packClose:"1"});const got=ctx.__hub.career().specialPacks.owned[0];assert.ok(got);
 click({tab:"cards"});assert.match(node.innerHTML,/class="pack-collection-grid"/);assert.doesNotMatch(node.innerHTML,/data-pack-open=/);
-click({tab:"upgrade"});
-assert.match(node.innerHTML,/data-upgrade-cycle="-1"/);
-assert.match(node.innerHTML,/data-upgrade-cycle="1"/);
-assert.match(node.innerHTML,/시도 후 잔액/);
-assert.match(node.innerHTML,/성공 시 능력치/);
-click({upgradePlayer:id});
-click({upgradeFilter:"squad"});
-assert.ok(node.innerHTML.includes('data-upgrade-attempt="'+id+'"'));
-assert.match(node.innerHTML,/강화 단계 및 성공 확률/);assert.match(node.innerHTML,/100%/);assert.match(node.innerHTML,/10%/);click({upgradePlayer:id});click({upgradeAttempt:id});confirmTx();assert.match(node.innerHTML,/강화 진행 중/);assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).balance,900);click({upgradeAttempt:id});assert.equal(ctx.FIFOSEnhancement.ledger(ctx.__hub.career()).history.length,1);click({upgradeSkip:"1"});assert.match(node.innerHTML,/강화 성공/);click({upgradeClose:"1"});assert.ok(node.innerHTML.includes("강화 +1"));
-click({tab:"squad"});click({player:id});assert.ok(dialog.innerHTML.includes("강화 +1"));click({upgradeGo:id});assert.match(node.innerHTML,/강화 비용/);click({upgradeFilter:"cards"});assert.match(node.innerHTML,/획득 카드/);click({upgradePlayer:got});click({upgradeAttempt:got});confirmTx();click({upgradeSkip:"1"});click({upgradeClose:"1"});click({tab:"cards"});assert.ok(node.innerHTML.includes("강화 +1"));
+assert.doesNotMatch(node.innerHTML,/data-upgrade/);
+click({tab:"market"});assert.match(node.innerHTML,/scout-query/);assert.match(node.innerHTML,/이적시장/);
+click({tab:"upgrade"});assert.match(node.innerHTML,/scout-query/);
+click({tab:"squad"});click({player:id});assert.doesNotMatch(dialog.innerHTML,/data-upgrade/);
 click({tab:"training"});assert.match(node.innerHTML,/성장/);assert.match(node.innerHTML,/선수 컨디션/);assert.match(node.innerHTML,/선수단 평균 체력/);click({player:id});assert.match(dialog.innerHTML,/선수 상세정보/);
 click({tab:"cards"});click({packPlayer:got});click({packRegister:got});click({packRegisterConfirm:got});assert.equal(ctx.__hub.career().recruits.length,1);click({packClose:"1"});
-click({tab:"upgrade"});click({upgradeFilter:"cards"});assert.ok(!node.innerHTML.includes("data-upgrade-attempt="));
+assert.doesNotMatch(node.innerHTML,/data-upgrade/);
 click({tab:"overview"});assert.match(node.innerHTML,/첫 경기입니다/);
 assert.equal((node.innerHTML.match(/class="hub-starter"/g)||[]).length,11);
 assert.doesNotMatch(node.innerHTML,/class="hub-form"/);

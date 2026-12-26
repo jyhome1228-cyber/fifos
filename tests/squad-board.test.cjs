@@ -53,7 +53,7 @@ assert.ok(opts.length);
 // Touch drop on the tab must preview only. The source moves after an explicit choice.
 click({squadSelect:reserve.id});
 assert.ok(node.innerHTML.includes('data-squad-profile="'+reserve.id+'"'));
-assert.ok(node.innerHTML.includes('data-upgrade-go="'+reserve.id+'"'));
+assert.doesNotMatch(node.innerHTML,/data-upgrade-go/);
 ctx.__board.drop(reserve.id,null,"start");
 assert.ok(modal?.open);
 assert.match(modalHTML,/slot-comparison/);

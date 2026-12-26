@@ -10,7 +10,7 @@ const registered=R.register(draw.next,players,team,id);
 assert.deepEqual(registered.lineup,L.defaultPlan(team));
 assert.ok(!view(registered).includes('data-pack-player="'+id+'"'));
 assert.ok(P.view(registered,players,base,{surface:"collection",collectionMode:"all"}).includes('data-pack-player="'+id+'"'));
-const enhanced=E.attempt(registered,team,players,id,()=>0).next;
+const enhanced={...registered,enhancement:{history:[{id:id,from:0,cost:100,success:true}]}};
 const returned=R.returnToCards(enhanced,team,id);
 assert.ok(!R.withTeam(returned,team).players.some(p=>p.id===id));
 assert.deepEqual(returned.specialPacks,enhanced.specialPacks);

@@ -32,7 +32,7 @@
     if (!game) return;
     const shortcuts = element("nav","ct-shortcuts");
     shortcuts.setAttribute("aria-label","구단 바로가기");
-    for (const [tab,name] of [["lineup","선발·전술"],["packs","선수팩"],["cards","카드관리"],["upgrade","강화"]]) {
+    for (const [tab,name] of [["lineup","선발·전술"],["packs","선수팩"],["cards","카드관리"],["market","이적시장"]]) {
       const link = element("button","",name);
       link.type = "button";
       link.dataset.tab = tab;
@@ -90,86 +90,11 @@
     list.before(select);
     list.setAttribute("data-small-hide","");
   }
-  function upgrade(root) {
-    const list = root.querySelector(".upgrade-roster-list");
-    if (!list) return;
-    const items = [...list.querySelectorAll("[data-upgrade-player]")];
-    if (!items.length) return;
-    const picker = list.parentElement;
-    const heading = root.querySelector(".upgrade-roster .competition-head");
-    const dialog = element("dialog","us-select-dialog");
-    dialog.setAttribute("aria-label","강화 대상 선택");
-    const header = element("header","");
-    const title = element("strong","","강화 대상 선택");
-    const close = button("닫기","",()=>dialog.close());
-    header.append(title,close);
-    const search = element("input","us-search");
-    search.type = "search";
-    search.placeholder = "선수명 또는 포지션";
-    search.setAttribute("aria-label","강화 대상 검색");
-    search.autocomplete = "off";
-    const empty = element("p","us-no-match","일치하는 선수가 없습니다.");
-    empty.hidden = true;
-    const keywords = items.map(row=>[row.querySelector("strong").textContent,row.querySelector("small").textContent.split(" · ")[0]].join(" ").toLowerCase());
-    function filter(){
-      const terms = search.value.toLowerCase().trim().split(/\s+/);
-      let total=0;
-      items.forEach((row,i)=>{
-        const match=terms.every(t=>keywords[i].includes(t));
-        if(match)total++;
-        row.toggleAttribute("data-ct-hide",!match);
-      });
-      empty.hidden = !!total;
-      list.scrollTop=0;
-    }
-    function center(){
-      const active=list.querySelector(".active");
-      if(!active||!list.clientHeight)return;
-      const rowHeight=active.offsetHeight;
-      const before=Math.floor((list.clientHeight/rowHeight-1)/2);
-      list.scrollTop+=active.getBoundingClientRect().top-list.getBoundingClientRect().top-Math.max(0,before)*rowHeight;
-    }
-    search.oninput=filter;
-    const open = button("","us-choose",()=>{
-      // Move the existing rows so that player IDs, selection and handlers stay in sync.
-      dialog.append(search,list,empty);
-      dialog.showModal();
-      close.focus({preventScroll:true});
-      center();
-    });
-    open.setAttribute("aria-haspopup","dialog");
-    open.append(element("span","","선수 선택"));
-    const count=element("b","");
-    open.append(count);
-    function sync(item){
-      count.textContent=(items.indexOf(item)+1)+" / "+items.length;
-    }
-    sync(list.querySelector(".active"));
-    dialog.append(header);
-    heading.append(search);
-    list.after(empty);
-    list.before(open);
-    picker.append(dialog);
-    dialog.onclose=()=>{
-      search.value="";
-      filter();
-      heading.append(search);
-      open.after(list,empty);
-      center();
-    };
-    list.addEventListener("click",e=>{
-      const item=e.target.closest("[data-upgrade-player]");
-      if(!item)return;
-      sync(item);
-      if(dialog.open)dialog.close();
-    });
-    center();
-  }
   function collection(root) {
     const filters = root.querySelector(".pack-class-filters");
     const grid = root.querySelector(".pack-collection-grid");
     if (!filters || !grid) return;
-    picker(filters,[...filters.querySelectorAll("[data-pack-filter]")],"카드 등급",b=>b.textContent);
+    picker(filters,[...filters.querySelectorAll("[data-pack-filter]")],"카드 등급",b=>b.dataset.packFilter==="all"?"모든 등급":b.textContent);
     const rows = [...grid.querySelectorAll("[data-search]")];
     if (!rows.length) return;
     const panel = element("div","ct-search");
@@ -210,14 +135,14 @@
     filter();
   }
   function mount() {
-    const root = app.querySelector(".career-hub,.menu-packs,.menu-upgrade,.menu-cards");
+    const root = app.querySelector(".career-hub,.menu-packs,.menu-cards");
     if (!root) {current=null;page=null;return;}
     if (root===current) return;
     current=root;
     const next = root.className;
     if (page!==next) {shopTab=null;selection=null;query="";limit=24;page=next;}
     if (root.matches(".career-hub")) home(root);
-    if (root.matches(".menu-upgrade")) upgrade(root);
+
     if (root.matches(".menu-packs")) shop(root);
     if (root.matches(".menu-cards")) {
       const box = root.querySelector(".pack-workspace .pack-collection");

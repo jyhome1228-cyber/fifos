@@ -231,7 +231,7 @@ function renderView(view, uid = "") {
     return;
   }
   const descriptions = {
-    operations: "경기 보상, 선수팩 확률, 강화 확률, 이벤트 및 점검 공지를 관리합니다. 확률 변경은 서버 측 검증과 변경 이력을 함께 적용합니다.",
+    operations: "경기 보상, 선수팩 확률, 이벤트 및 점검 공지를 관리합니다. 확률 변경은 서버 측 검증과 변경 이력을 함께 적용합니다.",
     logs: "관리자 권한 변경, 회원 조치, 커리어 삭제·복구, 재화 지급 등 주요 운영 이력을 기록합니다."
   };
   $("module-view").innerHTML = '<div class="welcome-row"><div><p class="eyebrow">FORZA ELEVEN / '+view.toUpperCase()+'</p><h2>'+title+'</h2><p>'+subtitle+'</p></div></div><section class="panel"><p class="eyebrow">MODULE PREPARATION</p><h3>'+title+' 모듈</h3><p style="color:#91a5bb;line-height:1.9">'+descriptions[view]+'</p><div style="margin-top:20px;padding:14px;border:1px solid #344c64;background:#10243a;color:#a9c0d4;font-size:12px">보안 우선 단계: 관리자 권한 및 Firestore 규칙에 따라 실제 데이터 작업을 활성화합니다.</div></section>';
