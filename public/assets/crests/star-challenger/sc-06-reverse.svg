@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Amsterdam IJhaven FC emblem">
+ <path d="M200 15 365 100 365 278 200 385 35 278 35 100Z" fill="#102440" stroke="#F2F5FA" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M200 34 348 111 348 269 200 365 52 269 52 111Z" fill="none" stroke="#E85A20" stroke-width="5"/>
+ <path d="M75 111 200 47 325 111Z" fill="#E85A20"/>
+ <text x="200" y="102" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700" fill="#102440" letter-spacing="1">1919</text>
+ <text x="200" y="143" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="700" fill="#F2F5FA" letter-spacing="2">AMSTERDAM</text>
+ <path d="M195 154V226H122Z M207 166 270 225H207Z" fill="#F2F5FA"/>
+ <path d="M104 233H296L277 250H123Z" fill="#E85A20"/>
+ <path d="M82 263H318M91 263V278M309 263V278M112 263Q140 218 168 263M172 263Q200 218 228 263M232 263Q260 218 288 263" fill="none" stroke="#E85A20" stroke-width="7" stroke-linecap="square"/>
+ <text x="200" y="302" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" font-weight="700" fill="#F2F5FA" letter-spacing="1.5">IJHAVEN FC</text>
+ <path d="M175 324h50" stroke="#E85A20" stroke-width="5"/>
+ </svg>

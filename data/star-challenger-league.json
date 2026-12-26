@@ -19,8 +19,8 @@
       98
     ],
     "profileReferenceDate": "2026-12-27",
-    "teamCountPrepared": 5,
-    "playerCountPrepared": 90,
+    "teamCountPrepared": 6,
+    "playerCountPrepared": 108,
     "targetPlayerCount": 270,
     "idPolicy": "Stable source player IDs for future cards; AI match instances must use separately scoped IDs. No changes to existing legend catalog.",
     "rewardPolicy": {
@@ -4437,6 +4437,893 @@
           },
           "face": {
             "path": "public/assets/players/star-challenger/sc-05-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-06",
+      "name": "Amsterdam IJhaven FC",
+      "nameKo": "암스테르담 에이하번 FC",
+      "shortName": "AIH",
+      "country": "NED",
+      "countryKo": "네덜란드",
+      "city": "Amsterdam",
+      "cityKo": "암스테르담",
+      "founded": 1919,
+      "formation": "4-2-3-1",
+      "primaryColor": "#E85A20",
+      "secondaryColor": "#102440",
+      "accentColor": "#F2F5FA",
+      "motifKo": "에이강의 항구, 운하 위 돛과 아치교",
+      "styleKo": "짧은 패스와 삼각 연계, 유동적인 위치 교환, 창의적인 중앙 침투",
+      "historyKo": "암스테르담 에이강의 항구와 운하를 모티프로 창작한 가상 스타 챌린저 구단. 기술적인 점유 축구와 창의적인 공격을 추구한다.",
+      "stadium": {
+        "id": "SC-06-STADIUM",
+        "name": "IJhaven Arena",
+        "nameKo": "에이하번 아레나",
+        "capacity": 62500,
+        "assetId": "STAD-36",
+        "city": "Amsterdam"
+      },
+      "crest": {
+        "shape": "hexagonal-diamond",
+        "motifKo": "돛과 운하 아치교",
+        "primaryPath": "public/assets/crests/star-challenger/sc-06.svg",
+        "reversePath": "public/assets/crests/star-challenger/sc-06-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400"
+      },
+      "captainId": "SC-06-P09",
+      "startingXI": [
+        "SC-06-P01",
+        "SC-06-P05",
+        "SC-06-P03",
+        "SC-06-P04",
+        "SC-06-P02",
+        "SC-06-P07",
+        "SC-06-P06",
+        "SC-06-P11",
+        "SC-06-P09",
+        "SC-06-P08",
+        "SC-06-P10"
+      ],
+      "bench": [
+        "SC-06-P12",
+        "SC-06-P13",
+        "SC-06-P14",
+        "SC-06-P15",
+        "SC-06-P16",
+        "SC-06-P17",
+        "SC-06-P18"
+      ],
+      "strength": {
+        "startingXI": 95.45,
+        "bench": 90.29,
+        "rating": 93.44
+      },
+      "players": [
+        {
+          "id": "SC-06-P01",
+          "name": "Joris van Breek",
+          "nameKo": "요리스 판 브레크",
+          "nationality": "네덜란드",
+          "age": 28,
+          "birthDate": "1998-03-08",
+          "heightCm": 192,
+          "weightKg": 86,
+          "preferredFoot": "R",
+          "position": "GK",
+          "secondaryPositions": [],
+          "role": "GK",
+          "overall": 95,
+          "stats": {
+            "diving": 95,
+            "handling": 95,
+            "kicking": 96,
+            "reflexes": 97,
+            "positioning": 96,
+            "stamina": 91,
+            "leadership": 90
+          },
+          "shirtNumber": 1,
+          "squad": 1,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-06-P02",
+          "name": "Samir El Voss",
+          "nameKo": "사미르 엘 포스",
+          "nationality": "벨기에",
+          "age": 24,
+          "birthDate": "2002-10-13",
+          "heightCm": 179,
+          "weightKg": 73,
+          "preferredFoot": "R",
+          "position": "RB",
+          "secondaryPositions": [
+            "RWB"
+          ],
+          "role": "OUTFIELD",
+          "overall": 93,
+          "stats": {
+            "pace": 97,
+            "shooting": 71,
+            "passing": 92,
+            "dribbling": 94,
+            "defending": 91,
+            "physical": 84,
+            "stamina": 96,
+            "leadership": 78
+          },
+          "shirtNumber": 2,
+          "squad": 2,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-06-P03",
+          "name": "Hendrik van Daalen",
+          "nameKo": "헨드릭 판 달런",
+          "nationality": "네덜란드",
+          "age": 27,
+          "birthDate": "1999-05-18",
+          "heightCm": 190,
+          "weightKg": 87,
+          "preferredFoot": "R",
+          "position": "CB",
+          "secondaryPositions": [],
+          "role": "OUTFIELD",
+          "overall": 96,
+          "stats": {
+            "pace": 88,
+            "shooting": 66,
+            "passing": 95,
+            "dribbling": 86,
+            "defending": 98,
+            "physical": 96,
+            "stamina": 94,
+            "leadership": 97
+          },
+          "shirtNumber": 4,
+          "squad": 4,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-06-P04",
+          "name": "Mamadou N'Diaro",
+          "nameKo": "마마두 은디아로",
+          "nationality": "세네갈",
+          "age": 25,
+          "birthDate": "2001-12-23",
+          "heightCm": 193,
+          "weightKg": 90,
+          "preferredFoot": "L",
+          "position": "CB",
+          "secondaryPositions": [],
+          "role": "OUTFIELD",
+          "overall": 94,
+          "stats": {
+            "pace": 89,
+            "shooting": 61,
+            "passing": 88,
+            "dribbling": 82,
+            "defending": 97,
+            "physical": 98,
+            "stamina": 95,
+            "leadership": 86
+          },
+          "shirtNumber": 5,
+          "squad": 5,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-06-P05",
+          "name": "Tiago Valeiro",
+          "nameKo": "티아구 발레이루",
+          "nationality": "포르투갈",
+          "age": 25,
+          "birthDate": "2001-07-02",
+          "heightCm": 177,
+          "weightKg": 72,
+          "preferredFoot": "L",
+          "position": "LB",
+          "secondaryPositions": [
+            "LWB"
+          ],
+          "role": "OUTFIELD",
+          "overall": 94,
+          "stats": {
+            "pace": 96,
+            "shooting": 78,
+            "passing": 95,
+            "dribbling": 94,
+            "defending": 91,
+            "physical": 82,
+            "stamina": 96,
+            "leadership": 81
+          },
+          "shirtNumber": 3,
+          "squad": 3,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-06-P06",
+          "name": "Sander Nieuwdam",
+          "nameKo": "산더 니우담",
+          "nationality": "네덜란드",
+          "age": 28,
+          "birthDate": "1998-02-07",
+          "heightCm": 185,
+          "weightKg": 81,
+          "preferredFoot": "R",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 96,
+          "stats": {
+            "pace": 88,
+            "shooting": 84,
+            "passing": 98,
+            "dribbling": 94,
+            "defending": 96,
+            "physical": 93,
+            "stamina": 97,
+            "leadership": 95
+          },
+          "shirtNumber": 6,
+          "squad": 6,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-06-P07",
+          "name": "Mads Ravnsholt",
+          "nameKo": "마스 라운스홀트",
+          "nationality": "덴마크",
+          "age": 24,
+          "birthDate": "2002-09-12",
+          "heightCm": 181,
+          "weightKg": 77,
+          "preferredFoot": "B",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 95,
+          "stats": {
+            "pace": 92,
+            "shooting": 90,
+            "passing": 97,
+            "dribbling": 95,
+            "defending": 91,
+            "physical": 87,
+            "stamina": 98,
+            "leadership": 87
+          },
+          "shirtNumber": 8,
+          "squad": 8,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-06-P08",
+          "name": "Caio Venturo",
+          "nameKo": "카이우 벤투루",
+          "nationality": "브라질",
+          "age": 23,
+          "birthDate": "2003-04-17",
+          "heightCm": 178,
+          "weightKg": 73,
+          "preferredFoot": "L",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 97,
+          "stats": {
+            "pace": 98,
+            "shooting": 95,
+            "passing": 96,
+            "dribbling": 99,
+            "defending": 57,
+            "physical": 84,
+            "stamina": 96,
+            "leadership": 82
+          },
+          "shirtNumber": 7,
+          "squad": 7,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-06-P09",
+          "name": "Dario van Krevel",
+          "nameKo": "다리오 판 크레벌",
+          "nationality": "네덜란드",
+          "age": 25,
+          "birthDate": "2001-11-22",
+          "heightCm": 180,
+          "weightKg": 74,
+          "preferredFoot": "B",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "CF"
+          ],
+          "role": "OUTFIELD",
+          "overall": 98,
+          "stats": {
+            "pace": 96,
+            "shooting": 97,
+            "passing": 99,
+            "dribbling": 99,
+            "defending": 75,
+            "physical": 86,
+            "stamina": 97,
+            "leadership": 95
+          },
+          "shirtNumber": 10,
+          "squad": 10,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-06-P10",
+          "name": "Luka Vranic",
+          "nameKo": "루카 브라니치",
+          "nationality": "크로아티아",
+          "age": 26,
+          "birthDate": "2000-06-01",
+          "heightCm": 187,
+          "weightKg": 84,
+          "preferredFoot": "R",
+          "position": "ST",
+          "secondaryPositions": [
+            "CF"
+          ],
+          "role": "OUTFIELD",
+          "overall": 96,
+          "stats": {
+            "pace": 95,
+            "shooting": 98,
+            "passing": 92,
+            "dribbling": 96,
+            "defending": 53,
+            "physical": 96,
+            "stamina": 95,
+            "leadership": 91
+          },
+          "shirtNumber": 9,
+          "squad": 9,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-06-P11",
+          "name": "Jaden Westerveld",
+          "nameKo": "제이든 베스터펠트",
+          "nationality": "네덜란드",
+          "age": 23,
+          "birthDate": "2003-01-06",
+          "heightCm": 180,
+          "weightKg": 75,
+          "preferredFoot": "R",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 96,
+          "stats": {
+            "pace": 99,
+            "shooting": 95,
+            "passing": 94,
+            "dribbling": 98,
+            "defending": 56,
+            "physical": 86,
+            "stamina": 97,
+            "leadership": 82
+          },
+          "shirtNumber": 11,
+          "squad": 11,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-06-P12",
+          "name": "Albin Norberg",
+          "nameKo": "알빈 노르베리",
+          "nationality": "스웨덴",
+          "age": 24,
+          "birthDate": "2002-08-11",
+          "heightCm": 193,
+          "weightKg": 86,
+          "preferredFoot": "R",
+          "position": "GK",
+          "secondaryPositions": [],
+          "role": "GK",
+          "overall": 88,
+          "stats": {
+            "diving": 89,
+            "handling": 88,
+            "kicking": 90,
+            "reflexes": 91,
+            "positioning": 90,
+            "stamina": 85,
+            "leadership": 78
+          },
+          "shirtNumber": 12,
+          "squad": 12,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-06-P13",
+          "name": "Lukas Felsenauer",
+          "nameKo": "루카스 펠제나우어",
+          "nationality": "오스트리아",
+          "age": 25,
+          "birthDate": "2001-03-16",
+          "heightCm": 191,
+          "weightKg": 87,
+          "preferredFoot": "R",
+          "position": "CB",
+          "secondaryPositions": [],
+          "role": "OUTFIELD",
+          "overall": 90,
+          "stats": {
+            "pace": 86,
+            "shooting": 62,
+            "passing": 87,
+            "dribbling": 81,
+            "defending": 94,
+            "physical": 95,
+            "stamina": 90,
+            "leadership": 84
+          },
+          "shirtNumber": 14,
+          "squad": 14,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-06-P14",
+          "name": "Kwame Agyensu",
+          "nameKo": "콰메 아기엔수",
+          "nationality": "가나",
+          "age": 22,
+          "birthDate": "2004-10-21",
+          "heightCm": 177,
+          "weightKg": 73,
+          "preferredFoot": "L",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LWB"
+          ],
+          "role": "OUTFIELD",
+          "overall": 90,
+          "stats": {
+            "pace": 96,
+            "shooting": 72,
+            "passing": 87,
+            "dribbling": 91,
+            "defending": 90,
+            "physical": 84,
+            "stamina": 95,
+            "leadership": 74
+          },
+          "shirtNumber": 15,
+          "squad": 15,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-06-P15",
+          "name": "Hugo Altamira",
+          "nameKo": "우고 알타미라",
+          "nationality": "스페인",
+          "age": 24,
+          "birthDate": "2002-05-26",
+          "heightCm": 179,
+          "weightKg": 75,
+          "preferredFoot": "R",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 92,
+          "stats": {
+            "pace": 89,
+            "shooting": 87,
+            "passing": 97,
+            "dribbling": 94,
+            "defending": 87,
+            "physical": 84,
+            "stamina": 94,
+            "leadership": 84
+          },
+          "shirtNumber": 16,
+          "squad": 16,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-06-P16",
+          "name": "Mees Vanhout",
+          "nameKo": "메이스 판하우트",
+          "nationality": "네덜란드",
+          "age": 22,
+          "birthDate": "2004-12-05",
+          "heightCm": 180,
+          "weightKg": 73,
+          "preferredFoot": "L",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "CF"
+          ],
+          "role": "OUTFIELD",
+          "overall": 91,
+          "stats": {
+            "pace": 93,
+            "shooting": 91,
+            "passing": 96,
+            "dribbling": 94,
+            "defending": 70,
+            "physical": 78,
+            "stamina": 93,
+            "leadership": 77
+          },
+          "shirtNumber": 18,
+          "squad": 18,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-06-P17",
+          "name": "Nabil Dervaux",
+          "nameKo": "나빌 데르보",
+          "nationality": "프랑스",
+          "age": 23,
+          "birthDate": "2003-07-10",
+          "heightCm": 176,
+          "weightKg": 71,
+          "preferredFoot": "R",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 89,
+          "stats": {
+            "pace": 95,
+            "shooting": 86,
+            "passing": 89,
+            "dribbling": 94,
+            "defending": 53,
+            "physical": 79,
+            "stamina": 91,
+            "leadership": 73
+          },
+          "shirtNumber": 19,
+          "squad": 19,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-06-P18",
+          "name": "Sindre Hovland",
+          "nameKo": "신드레 호블란",
+          "nationality": "노르웨이",
+          "age": 22,
+          "birthDate": "2004-02-15",
+          "heightCm": 190,
+          "weightKg": 87,
+          "preferredFoot": "R",
+          "position": "ST",
+          "secondaryPositions": [
+            "CF"
+          ],
+          "role": "OUTFIELD",
+          "overall": 92,
+          "stats": {
+            "pace": 93,
+            "shooting": 95,
+            "passing": 85,
+            "dribbling": 91,
+            "defending": 50,
+            "physical": 95,
+            "stamina": 94,
+            "leadership": 79
+          },
+          "shirtNumber": 21,
+          "squad": 21,
+          "clubId": "SC-06",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-06-02.webp",
             "cols": 3,
             "rows": 3,
             "x": 100,
