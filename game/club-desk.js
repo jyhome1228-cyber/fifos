@@ -5,6 +5,7 @@
  const key=c=>"fe.rewards.1."+c.id;
  function load(c,now=Date.now()){
   const r=JSON.parse(localStorage.getItem(key(c))||"null")||{day:date(now),ms:0,last:0,items:[],seq:c.giftTaken||0};
+  r.seq=Math.max(r.seq,c.giftTaken||0);
   r.items=r.items.filter(x=>x.id>(c.giftTaken||0));
   return r;
  }

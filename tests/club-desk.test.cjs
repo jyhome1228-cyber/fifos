@@ -13,6 +13,16 @@ assert.equal(r.ms,D.step);
 const claimed=D.claim(c,r);
 assert.equal(claimed.giftTickets,34);
 assert.equal(D.claim(claimed,r),claimed);
+// This device may have an older gift counter than the saved career.
+global.localStorage={getItem:()=>JSON.stringify({...r,ms:0,seq:1,items:r.items.slice(0,1)})};
+const resumed=D.load(claimed,start+24*3600000);
+delete global.localStorage;
+assert.equal(resumed.items.length,0);
+D.advance(resumed,start+24*3600000+D.step,D.step,()=>0);
+assert.equal(resumed.items[0].id,claimed.giftTaken+1);
+const collected=D.claim(claimed,resumed);
+assert.equal(collected.giftTickets,36);
+assert.equal(D.claim(collected,resumed),collected);
 const p=t.players.find(x=>D.terms(c,x)?.years===1);
 assert.equal(D.terms(c,{...p,specialOrigin:"pack"}).years,3);
 const pair=t.players.slice(0,2),ids=pair.map(p=>p.id),batch=D.renewMany(c,t,ids,3);

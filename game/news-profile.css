@@ -1,0 +1,84 @@
+/* Club news and interviews */
+#game-app .news-editorial .news-top h1{font-size:18px}
+#game-app .news-editorial .news-top button{min-height:40px;font-size:13px}
+#game-app .news-editorial .news-match-head{padding:16px 20px;background:linear-gradient(112deg,#0c213a,#204966)}
+#game-app .news-editorial .news-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;margin:12px 0}
+#game-app .news-editorial .news-score-team strong{font-size:14px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .news-editorial .news-score-crest{background:white;width:48px;height:48px;object-fit:contain;padding:5px;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)}
+#game-app .news-editorial .news-score strong{font-size:32px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#game-app .news-editorial .news-match-head>p{font-size:13px;line-height:1.55;text-align:center;word-break:keep-all}
+#game-app .news-editorial .pr-interview{padding:18px 20px}
+#game-app .news-editorial .pr-interview header b{width:auto;font-size:12px}
+#game-app .news-editorial .pr-interview h3{font-size:16px;line-height:1.45;margin:12px 0;word-break:keep-all}
+#game-app .news-editorial .pr-interview .press-choices button{padding:10px;min-height:54px;line-height:1.45}
+#game-app .news-editorial .pr-interview .press-choices button[aria-pressed=true]{background:#ebf6ff;border-color:#215e90;box-shadow:inset 3px 0 #226d9d}
+#game-app .news-editorial [aria-pressed=true] .news-reply-index{background:#164567;color:white}
+#game-app .press-submit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px;font-weight:650;color:#294967;word-break:keep-all}
+#game-app .press-submit button{min-height:42px;min-width:116px;border:0;font:inherit;font-size:13px;color:white;background:#133c5f;cursor:pointer}
+#game-app .press-submit button:disabled{color:#486178;background:#e4ebf2;cursor:default}
+#game-app .press-submit button:enabled:hover{background:#205d8c}
+#game-app .news-editorial .press-response{border-left:3px solid #2279af;background:#f0f7fd;padding:14px}
+#game-app .news-editorial .news-side-card{padding:16px}
+#game-app .news-editorial .news-card-heading h2{font-size:15px}
+#game-app .news-editorial .news-support-value{font-size:26px}
+#game-app .news-editorial .news-issues{margin:12px 0 0}
+/* Player dialog */
+#game-app .squad-player-profile .profile-top{display:flex;align-items:center;gap:12px;background:linear-gradient(105deg,#0b223c,#204a69);color:white}
+#game-app .squad-player-profile .profile-top .profile-level{margin-left:auto;color:#ade4ff;font-size:12px;font-weight:750}
+#game-app .squad-player-profile .profile-top .squad-close{margin:0;min-width:38px;min-height:38px}
+#game-app .squad-player-profile .profile-growth progress{grid-column:1/-1;grid-row:2;display:block;width:100%;height:5px;accent-color:#236590;appearance:none;border:0}
+#game-app .profile-growth progress::-webkit-progress-bar{background:#dbe6ef}
+#game-app .profile-growth progress::-webkit-progress-value{background:#24668e}
+#game-app .squad-player-profile .profile-growth>span{grid-row:1;grid-column:2}
+#game-app .squad-player-profile .profile-growth>b{font-size:15px}
+#game-app .squad-player-profile .profile-stat-list .squad-detail-stat.is-key{border-color:#c6deef;background:#eef7ff}
+#game-app .squad-player-profile .profile-stat-list .squad-detail-stat.is-key .squad-detail-track i{background:#1979b4}
+#game-app .squad-player-profile .profile-card-stage{background:linear-gradient(125deg,#d7e3ed,#f6f9fb)}
+#game-app .squad-player-profile .profile-best>span{font-size:12px}
+#game-app .squad-player-profile .profile-switch button[aria-pressed=true]{background:#143e60;color:white;box-shadow:inset 0 -3px #8edcff}
+/* Daily and achievement rewards */
+dialog#gift-box{font-variant-numeric:tabular-nums;max-height:calc(100dvh - 24px);overflow:auto}
+dialog#gift-box header{padding:10px 16px;background:linear-gradient(110deg,#0c233c,#214a69);color:white}
+dialog#gift-box header button{color:white;background:transparent;width:40px;height:40px}
+dialog#gift-box header h2{font-size:17px}
+dialog#gift-box .gift-hero{padding:12px 14px;font-size:12px;background:#102d49;color:#d1e5f4}
+dialog#gift-box .gift-time{font-size:16px;color:white;margin-top:5px}
+dialog#gift-box .gift-count{font-size:18px;color:#ffe1a2;font-weight:800;white-space:nowrap}
+dialog#gift-box .gift-steps{gap:6px;margin-top:12px}
+dialog#gift-box .gift-steps>div{border:1px solid #e0e7ef;background:#f5f8fb;padding:12px 2px;color:#304b62;font-size:13px}
+dialog#gift-box .gift-steps .ready{background:#fff6dc;border-color:#d3a245;color:#775112;box-shadow:inset 0 3px #e4ae41}
+dialog#gift-box .gift-steps .done{background:#eaf4fd;border-color:#ccdfed;color:#173e60}
+dialog#gift-box .gift-steps .done .desk-ticket{background:none;mask:none;clip-path:none;color:#205d89;padding:5px 0;font-size:12px;white-space:nowrap}
+dialog#gift-box .gift-steps .desk-ticket{font-size:12px;padding:5px 8px}
+dialog#gift-box section>p{font-size:13px}
+dialog#gift-box section>small{display:block;font-size:12px}
+dialog#gift-box footer{padding:12px 16px}
+dialog#gift-box [data-claim]{min-height:44px;font-size:14px}
+dialog#gift-box [role=status]:empty,dialog#gift-box .gift-old:empty,dialog#gift-box.prize-collected [data-claim]:disabled{display:none}
+dialog#gift-box.prize-collected [role=status]{display:flex;align-items:center;gap:10px;padding:13px;background:linear-gradient(110deg,#0b203b,#1e4663);color:white;font-size:14px}
+dialog#gift-box.prize-collected [role=status]>span:last-child{margin-left:auto;font-size:12px;color:#d6eaf8}
+@media(prefers-reduced-motion:no-preference){
+ .prize-collected [role=status],.manager-prize.prize-collected header svg,#game-app .press-response{animation:reward-in .32s ease-out both}
+ #gift-box.prize-collected [role=status] .desk-ticket{animation:ticket-in .45s ease-out both}
+ @keyframes reward-in{from{opacity:0;transform:translateY(7px)}}
+ @keyframes ticket-in{0%{opacity:0;transform:translateX(-10px) rotate(-12deg)}65%{transform:scale(1.12) rotate(4deg)}}
+}
+@media(max-width:600px){
+ #game-app .news-editorial .news-top{gap:6px}
+ #game-app .news-editorial .news-top button{font-size:12px;padding:0 10px;white-space:nowrap}
+ #game-app .news-editorial .news-top small{font-size:11px}
+ #game-app .news-editorial .news-match-head,#game-app .news-editorial .pr-interview{padding:12px}
+ #game-app .news-editorial .news-scoreboard{gap:5px;margin:8px 0;align-items:start}
+ #game-app .news-editorial .news-score-team strong{font-size:12px}
+ #game-app .news-editorial .news-score-crest{width:39px;height:39px;padding:4px}
+ #game-app .news-editorial .news-score strong{font-size:25px}
+ #game-app .news-editorial .pr-interview header{gap:5px}
+ #game-app .news-editorial .pr-interview header strong{font-size:13px}
+ #game-app .news-editorial .pr-interview header b{order:4;flex-basis:100%}
+ #game-app .news-editorial .pr-interview h3{font-size:15px;margin:9px 0}
+ #game-app .news-editorial .pr-interview .press-choices button{gap:5px 8px;font-size:13px}
+ #game-app .press-submit button{min-width:90px}
+ dialog#gift-box .gift-steps .desk-ticket{font-size:11px;padding:5px 6px}
+ dialog#gift-box .gift-time{font-size:14px}
+ dialog#gift-box.prize-collected [role=status]{font-size:12px;gap:5px;padding:10px 7px}
+}
