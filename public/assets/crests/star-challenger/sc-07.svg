@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Lisbon Maré Alta FC emblem">
+ <path d="M45 103Q45 31 200 18Q355 31 355 103V241Q355 314 200 383Q45 314 45 241Z" fill="#731D37" stroke="#731D37" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M61 104Q61 48 200 36Q339 48 339 104V239Q339 300 200 363Q61 300 61 239Z" fill="none" stroke="#D7B879" stroke-width="5"/>
+ <path d="M88 96Q200 48 312 96" fill="none" stroke="#D7B879" stroke-width="2"/>
+ <text x="200" y="120" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" font-weight="700" fill="#F9F5EA" letter-spacing="4">LISBON</text>
+ <circle cx="200" cy="196" r="42" fill="#D7B879"/>
+ <path d="M200 142 204 151 196 151ZM146 199 154 195 154 203ZM254 199 246 195 246 203ZM162 158 173 162 166 169ZM238 158 227 162 234 169Z" fill="#D7B879"/>
+ <path d="M93 224Q137 199 181 224T269 224Q288 214 307 213M100 247Q139 225 181 247T269 247Q285 238 300 238M115 269Q145 253 181 269T269 269Q279 264 286 260" fill="none" stroke="#D7B879" stroke-width="9" stroke-linecap="round"/>
+ <text x="200" y="303" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="700" fill="#F9F5EA" letter-spacing="1">MARÉ ALTA FC</text>
+ <text x="200" y="329" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="700" fill="#D7B879" letter-spacing="3">1924</text>
+ </svg>
