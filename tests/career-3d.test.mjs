@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {savePose,gloveInfluence} from '../game/keeper-save.mjs';
+import {savePose,attemptPose,gloveInfluence} from '../game/keeper-save.mjs';
 import {worldFrame,goalRun,strikeHeading} from '../game/match-3d.mjs';
 const require=createRequire(import.meta.url);
 for(const name of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','spatial-engine','match','live','enhancement','growth','roster','match-view','match-display'])require('../game/'+name+'.js');
@@ -49,7 +49,7 @@ for(let n=1;n<=90;n++)for(const q of [0,.25,.5,.75,1]){
 // Check the actual career saves, including the collision sample before
 // a catch snaps the ball to its owner or a parry starts another flight.
 const saves=s.fixture.report.timeline.filter(e=>e.type==='save');
-let catches=0,parries=0;
+let catches=0,parries=0,gathers=0;
 const sides=new Set();
 for(const e of saves){
  assert.ok(Number.isFinite(e.contact?.height));
@@ -60,6 +60,8 @@ for(const e of saves){
  const frame=worldFrame(P.spatialFrame(s,e.minute,e.at));
  const p=frame.players.find(p=>p.id===e.keeperId);
  assert.equal(p.position,'GK');
+ assert.ok(Math.hypot(frame.ball.worldX-(e.end.x-.5)*105,frame.ball.worldZ-(e.end.y-.5)*68)<1e-5);
+ if(e.contact.gather)gathers++;
  if(e.contact.parry)parries++;else catches++;
  for(const scale of [1.10,1.20,1.44]){
   if(e.contact.reaction){
@@ -67,19 +69,27 @@ for(const e of saves){
    assert.equal(ready.weight,0);
    assert.equal(Math.hypot(ready.offsetX,ready.offsetZ),0);
   }
-  const at=savePose(hit,p,scale);sides.add(at.kind);
+  const at=savePose(hit,p,scale);if(!at.gather)sides.add(at.kind);
   assert.ok(at.kind===2||at.kind===3);
   assert.equal(at.time,.333);assert.equal(at.weight,1);
   assert.equal(gloveInfluence(at,true),1);
   assert.equal(gloveInfluence({...at,seconds:.3},true),e.contact.parry?0:1);
   assert.equal(gloveInfluence({...at,seconds:.3},false),0);
-  const side=at.kind===2?-1:1;
-  // Wrist location measured in the player's local frame at peak extension.
-  const across=scale*(side*1.18*Math.cos(at.roll)-1.23*Math.sin(at.roll)),forward=.27*scale;
-  const x=p.worldX+at.offsetX+across*Math.cos(at.yaw)+forward*Math.sin(at.yaw);
-  const z=p.worldZ+at.offsetZ-across*Math.sin(at.yaw)+forward*Math.cos(at.yaw);
-  const y=at.lift+scale*(side*1.18*Math.sin(at.roll)+1.23*Math.cos(at.roll));
-  assert.ok(Math.hypot(x-at.point.x,y-at.point.y,z-at.point.z)<.16);
+  if(e.contact.gather){
+   assert.ok(at.gather&&at.crouch>0&&at.crouch<=1);
+   assert.equal(at.roll,0);assert.equal(at.lift,0);
+   assert.ok(Math.abs(at.yaw-p.dir*Math.PI/2)<=.521);
+   assert.ok(Math.abs(at.offsetZ)<.27);
+   assert.equal(savePose({...hit,seconds:1.13},p,scale).crouch,0);
+  }else{
+   const side=at.kind===2?-1:1;
+   // Wrist location measured in the player's local frame at peak extension.
+   const across=scale*(side*1.18*Math.cos(at.roll)-1.23*Math.sin(at.roll)),forward=.27*scale;
+   const x=p.worldX+at.offsetX+across*Math.cos(at.yaw)+forward*Math.sin(at.yaw);
+   const z=p.worldZ+at.offsetZ-across*Math.sin(at.yaw)+forward*Math.cos(at.yaw);
+   const y=at.lift+scale*(side*1.18*Math.sin(at.roll)+1.23*Math.cos(at.roll));
+   assert.ok(Math.hypot(x-at.point.x,y-at.point.y,z-at.point.z)<.16);
+  }
   for(const seconds of [-.76,1.58]){
    const a=savePose({...hit,seconds},p,scale);
    assert.equal(a.weight,0);assert.ok(Math.abs(a.roll)+Math.abs(a.offsetX)+Math.abs(a.offsetZ)+a.lift<1e-8);
@@ -87,7 +97,19 @@ for(const e of saves){
  }
 }
 assert.ok(catches>0&&parries>0&&sides.size===2);
-console.log('Keeper contacts verified:',catches,'catches,',parries,'parries on both sides.');
+console.log('Keeper contacts verified:',gathers,'central saves',catches,'catches,',parries,'parries on both sides.');
+for(const dir of [-1,1])for(const side of [-1,1]){
+ const event={type:"goal",minute:4,at:.7,keeperId:9,end:{x:0,y:.54},attempt:{lead:.27,elapsed:.06,reach:.83,side}};
+ const mock={fixture:{report:{timeline:[event]}},frames:s.frames};
+ const clock=D.viewClock(mock,4,.7);
+ assert.equal(D.keeperContact(mock,4,clock-.34/5),null);
+ const action=D.keeperContact(mock,4,clock);
+ assert.equal(action.event,event);
+ const pose=attemptPose(action,{dir},1);
+ assert.ok(pose.attempt&&pose.weight>0&&pose.offsetZ*side>0&&!pose.point);
+ assert.equal(attemptPose(action,{dir},1,1.5).weight,0);
+ assert.equal(D.keeperContact(mock,4,clock+.01),null);
+}
 const goals=s.fixture.report.timeline.filter(e=>e.type==='goal');
 for(const e of goals){
  const m=P.spatialFrame(s,e.minute,e.at),display=worldFrame(m);

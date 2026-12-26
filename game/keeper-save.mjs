@@ -4,6 +4,20 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);};
 const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
+// Follow a failed dive into the goal scene. The ball remains independent.
+export function attemptPose(save,p,scale,elapsed=0){
+ const {side,lead,reach,elapsed:past}=save.event.attempt;
+ const t=save.seconds+past+elapsed;
+ const launch=ease(-lead,.08,t),land=ease(.08,.48,t),recover=ease(.5,1.42,t);
+ const power=launch*(1-recover)*reach;
+ const roll=p.dir*side*power*(.64+.26*land);
+ return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2,roll,
+  weight:ease(-lead,0,t)*(1-recover)*reach,
+  lift:scale*(.46*Math.abs(Math.sin(roll))+.14*power*(1-land)),
+  offsetX:0,offsetZ:side*power*(.55+.24*land),
+  time:.333*launch+.179*land+.58*recover,seconds:t};
+}
+
 export function savePose(save,p,scale){
  const {event:e,seconds}=save,hit=e.contact||p;
  // Compress only the wind-up for breakaways. Never start the dive before
@@ -17,6 +31,16 @@ export function savePose(save,p,scale){
  // Local X is lateral. Choose the reaching glove and turn the torso towards
  // the shot, including low blocks in front of the keeper.
  const pitch=p.dir*Math.PI/2;
+ if(hit.gather){
+  // Stay square for body-line shots. The two-glove catch has no lateral
+  // dive or roll, and a parry releases the hands sooner than a catch.
+  const held=1-ease(hit.parry?.16:.55,hit.parry?.64:1.12,t);
+  const bend=ease(-.72,0,t)*held;
+  const yaw=pitch+clamp(turn(pitch,Math.atan2(dx,dz)),-.52,.52)*bend;
+  return {gather:true,kind:side<0?2:3,roll:0,lift:0,yaw,weight:weight*held,time:.333,
+   crouch:bend*clamp(1.25-height/scale,.08,1),offsetX:0,offsetZ:dz*.34*bend,
+   point:{x:(e.end.x-.5)*105,y:height,z:(e.end.y-.5)*68},parry:hit.parry,seconds:t};
+ }
  const aim=Math.atan2(dx,dz)-Math.atan2(side*1.72,.27);
  const yaw=pitch+turn(pitch,aim)*ease(-.68,-.04,t)*(1-recover);
  const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53,.05,1.0);

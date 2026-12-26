@@ -172,10 +172,26 @@
   const ease=pk?1:1-Math.exp(-DT*2.25);
   ref.tx=lerp(ref.tx??ref.x,x,ease);
   ref.ty=lerp(ref.ty??ref.y,y,ease);
-  const gap=distance(ref,{x:ref.tx,y:ref.ty});
+  // Anticipate the nearest crossing run, stepping aside without changing
+  // the ball or any player. Fade the sidestep once the lane has cleared.
+  let avoidX=0,avoidY=0,nearestGap=2.85;
+  if(!w.restart)for(const q of w.players){
+   if(!q.active)continue;
+   const dx=ref.x-q.x+(ref.vx-q.vx)*.30,dy=ref.y-q.y+(ref.vy-q.vy)*.30;
+   if(Math.abs(dx)>nearestGap||Math.abs(dy)>nearestGap)continue;
+   const gap=Math.hypot(dx,dy);
+   if(gap>=nearestGap)continue;
+   nearestGap=gap;
+   const push=(2.85-gap)*2.2/Math.max(.15,gap);
+   avoidX=dx*push;avoidY=dy*push;
+  }
+  ref.avoidX=lerp(ref.avoidX||0,avoidX,.46);
+  ref.avoidY=lerp(ref.avoidY||0,avoidY,.46);
+  const target={x:clamp(ref.tx+ref.avoidX,20,85),y:ref.ty+ref.avoidY};
+  const gap=distance(ref,target);
   ref.burst=pk?12:7.8;
-  const pace=pk?8.6:clamp((gap-1.8)*.68,0,6.9);
-  steer(ref,{x:ref.tx,y:ref.ty},pace,DT);
+  const pace=pk?8.6:clamp((gap-1.8)*.68+(2.85-nearestGap)*1.75,0,6.9);
+  steer(ref,target,pace,DT);
   // Assistant motion is visual only. Never use the runner's position to rule offside.
   w.lines=[-1,1].map((dir,i)=>{
    let first=0,second=0;
@@ -189,7 +205,8 @@
    const pace=clamp((target-old.target)/DT,-7,7);
    // Brake at the whistle instead of chasing the relocated free kick.
    const stopped=w.flag?.dir===dir&&w.time-w.flag.time<flagDuration+.28;
-   const desired=stopped?0:clamp(delta*4+pace*clamp(Math.abs(delta)/2,0,.7),-9,9);
+   const settled=Math.abs(delta)<.14&&Math.abs(pace)<.55;
+   const desired=stopped||settled?0:clamp(delta*4+pace*clamp(Math.abs(delta)/2,0,.7),-9,9);
    const vx=old.vx+clamp(desired-old.vx,-1.35,1.35);
    const pos=clamp(old.x+vx*DT,dir>0?W/2:0,dir>0?W:W/2);
    return {x:pos,vx:(pos-old.x)/DT,target};
@@ -949,8 +966,12 @@
    // towards the middle instead of aiming at a post in an empty net.
    const rounded=!g||depth(g,g.dir)>c.forward+.2;
    const inside=rounded?.8:clamp(2.55-Math.abs(projected)*.15,1.65,2.55);
-   const placed=sign*inside+error*spread*w.dispersion*.76;
-   const finish=rounded?clamp(placed,-2,2):placed;
+   const placed=sign*inside+error*spread*w.dispersion*.61;
+   // Keep composed finishes on the exposed side when the keeper commits.
+   // Lateral error can still beat the post from tight or pressured angles.
+   const margin=clamp((Math.abs(projected)-.35)/1.5,0,1);
+   const placedSide=sign*clamp(sign*placed,.85,3.24);
+   const finish=rounded?clamp(placed,-2,2):lerp(placed,placedSide,margin*settled);
    point.y=lerp(point.y,34+finish,rounded?1:settled);
   }
   if(sitter){
@@ -961,6 +982,13 @@
    p.tx=goal(p.dir).x;p.ty=34;w.phase="슈팅 준비";return false;
   }
   p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
+  if(one||sitter){
+   // Guide close chances with the instep. Shorter backswing, lower flight.
+   w.lastStrike.placed=true;
+   const ball=w.ball,pace=clamp(18.5+d*.57+(accuracy-75)*.055,19,29);
+   const factor=pace/Math.max(1,Math.hypot(ball.vx,ball.vy));
+   ball.vx*=factor;ball.vy*=factor;ball.vz=clamp(d*.21,1.1,2.65);
+  }
   if(header){
    // Aim a nod down or across the goal. Flight still has to beat the
    // defence, goalkeeper and bar, including any offside review.
@@ -1255,7 +1283,12 @@
     aerial&&!keeper?clamp(1.12+skillDelta(p.physical)*.009,.86,1.34):radius;
    if(dist>reach||height>(keeper?2.7:aerial?2.55:1.15)||u>=interceptT||u>edgeT)continue;
    if(aerial&&!keeper&&rng()>clamp(.45+p.physical*.004-dist*.08,.25,.83))continue;
-   if(f?.kind==="shot"){if(p.side===f.side||f.restart==="penalty"&&!keeper||f.attempted?.includes(p.id))continue;(f.attempted??=[]).push(p.id);
+   if(f?.kind==="shot"){
+    if(p.side===f.side||f.restart==="penalty"&&!keeper||f.attempted?.includes(p.id))continue;
+    // The dive radius is lateral reach. Do not spend the keeper's attempt
+    // while the ball is still several metres short of the save plane.
+    if(keeper&&u>=1&&(p.x-px)*dx+(p.y-py)*dy>.75*Math.sqrt(l2))continue;
+    (f.attempted??=[]).push(p.id);
     // A keeper already rounded cannot reach back through the striker.
     if(keeper&&f.restart!=="penalty"&&!f.header&&depth(p,f.dir)<depth(f.origin,f.dir)-.45)continue;
     if(keeper&&f.chance==="one-on-one"){
@@ -1264,20 +1297,33 @@
      const time=Math.max(0,f.age-DT+u*DT);
      const extension=Math.max(0,time-.14+skillDelta(p.reflexes)*.0015);
      const lateral=Math.abs(py-p.y);
-     if(lateral>1.85+extension*6.5)continue;
+     if(lateral>1.02+extension*5.6)continue;
     }
-    if(!keeper&&rng()>clamp(.53+(p.def-75)*.005,.32,.74)||keeper&&rng()>clamp((f.restart==="penalty"?.22:f.restart==="freekick"?.70:f.header?.64:f.chance==="one-on-one"?.61+skillDelta(p.reflexes)*.0025:.705)+p.keeper*.0038-dist*.045+(f.restart==="penalty"?0:.008+skillDelta(p.keeper,f.finish??75)*.004),.22,.97))continue;}
+    if(keeper){
+     const penalty=f.restart==="penalty";
+     const base=penalty ? .22 : f.restart==="freekick" ? .70 : f.header ? .64 :
+      f.chance==="one-on-one" ? .61-.125*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
+     const matchup=penalty ? 0 : .008+skillDelta(p.keeper,f.finish??75)*.004;
+     if(rng()>clamp(base+p.keeper*.0038-dist*.045+matchup,.22,.97))continue;
+    }else if(rng()>clamp(.53+(p.def-75)*.005,.32,.74))continue;
+   }
    intercept=p;interceptT=u;}
   if(intercept){b.x=old.x+dx*interceptT;b.y=old.y+dy*interceptT;
    if(f?.kind==="shot"){
     if(f.review?.marginM>1e-8){flag(w,f.review,minute,index/STEPS,decisions);return;}
-    const keeper=sides[other(f.side)].find(p=>p.row===0);resolveShot(w,f,intercept.row===0?"save":"miss",keeper,minute,events,index,b);
+    const keeper=sides[other(f.side)].find(p=>p.row===0);resolveShot(w,f,intercept.row===0?"save":"miss",keeper,minute,events,intercept.row===0?index-1+interceptT:index,b);
     // A diving parry or a block is not a clean catch. Keep the ball physically
     // in play, with defender last touch; only a crossed byline awards a corner.
     const fromGoal=distance(b,goal(f.dir)),parry=f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?.43-skillDelta(intercept.handling)*.003:.44);
     // Preserve the actual impact before pickUp snaps the ball to its owner,
     // or a parry starts a new flight. No change to physics or the RNG stream.
-    if(intercept.row===0)events.at(-1).contact={reaction:Math.min(f.age,clamp(f.age-.12+skillDelta(intercept.reflexes)*.003,.10,.56)),x:intercept.x/W,y:intercept.y/H,height:lerp(old.z,b.z,interceptT),parry};
+    if(intercept.row===0){
+     const flight=Math.max(.001,f.age-DT+interceptT*DT);
+     const reaction=clamp(flight-.145+skillDelta(intercept.reflexes)*.002,.045,.56);
+     const height=lerp(old.z,b.z,interceptT);
+     const gather=Math.abs(b.y-intercept.y)<.78&&Math.abs(b.x-intercept.x)<1.15&&height<1.65;
+     events.at(-1).contact={reaction:Math.min(flight,reaction),x:intercept.x/W,y:intercept.y/H,height,parry,gather};
+    }
     if(parry){
      const sign=b.y===34?(rng()<.5?-1:1):Math.sign(b.y-34);
      const reach=distance(intercept,b),pace=Math.hypot(b.vx,b.vy);
@@ -1349,6 +1395,19 @@
     }
     resolveShot(w,f,type,keeper,minute,events,index-1+u,{x:overGoal?edge:b.x,y:atY});
     events.at(-1).end.height=atZ*4;
+    if(type==="goal"&&keeper&&keeper.keeper!=null){
+     // Find the keeper's plane on the shot path. A beaten keeper may
+     // reach, but never after being rounded or before the ball is struck.
+     const length=edge-f.origin.x;
+     const fraction=Math.abs(length)>.1?(keeper.x-f.origin.x)/length:0;
+     const flight=Math.max(0,f.age-(1-u)*DT);
+     const available=flight*fraction-clamp(.16-skillDelta(keeper.reflexes)*.002,.11,.21);
+     const lateral=lerp(f.origin.y,atY,fraction)-keeper.y;
+     if(fraction>0&&fraction<=1&&available>.05&&Math.abs(lateral)>.6){
+      events.at(-1).attempt={side:Math.sign(lateral),lead:Math.min(.52,available),
+       elapsed:flight*(1-fraction),reach:clamp(available*3.6,.24,1)};
+     }
+    }
     if(reviewed)events.at(-1).decisionId=reviewed;
     if(type==="goal"){afterGoal(w,other(f.side),minute);return;}
    }

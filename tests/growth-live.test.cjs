@@ -12,7 +12,7 @@ function storage(){const map=new Map();return {getItem:k=>map.get(k)??null,setIt
 function spatialPlayers(c,s){const own=LU.apply(R.withTeam(c,club),s.plan),opp=LU.apply(s.opponent,A.prepare(s.opponent,c).plan),home=s.ownHome?own:opp,away=s.ownHome?opp:own;
  return M.simulate(home,away,{spatial:true,seed:"growth-attribute-check",endMinute:1,homeFitness:c.fitness,awayFitness:c.fitness}).spatialState.players;}
 test("real 90-minute spatial league matches: appearances, substitution, level up, spend, reload, and improved shot quality",t=>{
- const disk=storage(),counts=new Map(),matches=[];let c=C.createCareer("Coach Kim",league,club.id,"growth-live-qa");C.write(disk,c);
+ const disk=storage(),counts=new Map(),matches=[];let c=C.createCareer("Coach Kim",league,club.id,"growth-live-qa-2");C.write(disk,c);
  const save=s=>{const next=complete(s),rows=RA.rows(s.fixture.report,side(s));for(const r of rows)if(r.minutes>0)counts.set(r.id,(counts.get(r.id)||0)+1);
   C.update(disk,c,next);c=C.read(disk)[0];for(const p of club.players){const n=counts.get(p.id)||0,g=G.info(c,p.id),expected=G.progress(p.id,n);assert.equal(g.appearances,n,p.id);assert.equal(g.level,expected.level,p.id);assert.equal(g.points,expected.earned-g.spent,p.id);}
   matches.push({round:s.previous.round,result:s.fixture.homeGoals+":"+s.fixture.awayGoals,side:side(s),strikerApps:G.info(c,striker.id).appearances,level:G.info(c,striker.id).level});

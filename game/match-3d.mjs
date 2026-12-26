@@ -8,7 +8,7 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel17';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,gloveInfluence} from './keeper-save.mjs?v=3';
+import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1';
 import {createGrass} from './grass.mjs?v=1-ready16';
@@ -96,7 +96,7 @@ export function goalRun(snap,celebration){
   const dx=tx+(primary?0:(i-1)*1.9)-p.worldX,dz=tz-lane*(primary?0:i===1?2.5:1.5)-p.worldZ;
   const distance=Math.hypot(dx,dz)||.01,speed=primary?4.1:5.5;
   // Integrate constant speed then a short linear deceleration.
-  const dt=Math.max(0,t-(primary?0:.19+.1*i)),ease=Math.min(.42,distance/speed);
+  const dt=Math.max(0,t-(primary?.14:.19+.1*i)),ease=Math.min(.42,distance/speed);
   const cruise=distance/speed-ease/2,tail=clamp(dt-cruise,0,ease);
   const amount=clamp(speed*(Math.min(dt,cruise)+tail*(1-.5*tail/ease))/distance,0,1);
   p.worldX+=dx*amount;p.worldZ+=dz*amount;
@@ -245,14 +245,13 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // camera change or teardown between heavy stages, including on WebKit.
  const yieldTask=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
  const stopped=()=>disposed||!host.isConnected||cancelled();
- const ownerName=makeLabel('ball-owner'),hoverName=makeLabel('hover-player'),foulName=makeLabel('foul-player');
- foulName.style.background='#311913e8';foulName.style.color='#ffc7a7';
- function label(el,p,top=2.28,prefix="",offset=0){
+ const ownerName=makeLabel('ball-owner'),hoverName=makeLabel('hover-player');
+ function label(el,p,top=2.28){
   if(!p){if(!el.hidden)el.hidden=true;return;}
   ray.set(p.worldX,top,p.worldZ).project(camera);
-  const x=(ray.x+1)*width*.5,y=(1-ray.y)*height*.5+offset;
+  const x=(ray.x+1)*width*.5,y=(1-ray.y)*height*.5;
   if(x<8||x>width-8||y<19||y>height-2||Math.abs(ray.z)>1){if(!el.hidden)el.hidden=true;return;}
-  const text=prefix+(p.name||String(p.number));
+  const text=p.name||String(p.number);
   if(el.textContent!==text)el.textContent=text;
   el.style.transform='translate('+Math.round(clamp(x,55,width-55))+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
   if(el.hidden)el.hidden=false;
@@ -355,7 +354,7 @@ function applyConstants(avatar,constants){
  function hover(e){const p=e.type==='pointerleave'?null:pick(e,false);hoverId=p?.id;label(hoverName,p?.id===lastPasser?.id?null:p);}
  function lost(e){e.preventDefault();if(!disposed)onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));}
  function dispose(){
-  if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();foulName.remove();
+  if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){
    p.mixer.stopAllAction();p.mixer.uncacheRoot(p.avatar);
@@ -532,7 +531,7 @@ function applyConstants(avatar,constants){
    if(!force&&!forceFrame&&(paused&&sameClock||now-lastDraw<15))return;
    if(pendingRatio){resolution(pendingRatio);pendingRatio=0;}
    lastInput={model,options};
-   const reduce=(celebration||model.challenge?.penalty)&&(document.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+   const reduce=(celebration||model.challenge?.penalty||model.official?.point)&&(document.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
    stands?.userData.react(reduce?null:celebration);
    const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration):null;
    const dt=lastWall===null||sameClock?0:clamp((now-lastWall)/1000,0,.25);
@@ -547,13 +546,13 @@ function applyConstants(avatar,constants){
     const x=snap.ball.worldX+(scorer.worldX-snap.ball.worldX)*focus;
     const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
     updateCamera({ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom,focus);
-   }else if(model.challenge?.penalty&&!reduce&&mode==='broadcast'){
+   }else if((model.challenge?.penalty||model.official?.point)&&!reduce&&mode==='broadcast'){
     // Follow the contact while both bodies are still moving. Keep the
     // selected angle/zoom and ease back out in time for the run-up.
-    const age=model.challenge.age;
+    const age=model.challenge?.age??1.3;
     const focus=smooth(-.07,.34,age)*(1-smooth(.82,1.26,age));
     // Start tight on the tackle, then include the referee's pointing arm.
-    const share=(model.official?.point||0)*.24;
+    const share=(model.official?.point||0)*(width<600?.45:.36);
     const view=share?{ball:{...snap.ball,
      worldX:snap.ball.worldX*(1-share)+(model.official.x-.5)*105*share,
      worldZ:snap.ball.worldZ*(1-share)+(model.official.y-.5)*68*share
@@ -590,6 +589,10 @@ function applyConstants(avatar,constants){
      for(const [bone,q] of slot.pointing)bone.quaternion.copy(q);
      slot.pointing=null;
     }
+    if(slot.groundPose){
+     for(const [joint,q] of slot.groundPose)joint.quaternion.copy(q);
+     slot.groundPose=null;
+    }
     resetContact(slot);
     if(slot.duelRig?.active)resetDuel(slot);
     resetThrow(slot);resetCelebration(slot);
@@ -604,12 +607,18 @@ function applyConstants(avatar,constants){
     const dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
     const fresh=slot.id!==p.id||cut||dist>Math.max(4,physicsDt*11);
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
-    const release=!scorer&&model.release?.playerId===p.id?model.release:null;
+    const finishing=scorer===p&&model.release?.kind==="shot"&&!model.release.header&&model.release.age+cheer/1000<.43;
+    const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
     const tackling=challenge?.id===p.id,sliding=tackling&&challenge.slide;
     const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
     const reaching=tackling&&challenge.foul&&!sliding;
     const throwing=release?.restart==="throw";
-    const keeper=!scorer&&p.position==='GK'&&save?.event.keeperId===p.id?savePose(save,p,scale):null;
+    let keeper=null;
+    if(p.position==='GK'&&save?.event.keeperId===p.id){
+     if(save.event.attempt&&(!scorer||celebration.event===save.event)&&!reduce)
+      keeper=attemptPose(save,p,scale,cheer/1000);
+     else if(!scorer&&!save.event.attempt)keeper=savePose(save,p,scale);
+    }
     const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):0):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
     const priorYaw=slot.heading;
     advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper);
@@ -631,6 +640,13 @@ function applyConstants(avatar,constants){
      slot.lift=fresh?raised:slot.lift+clamp(raised-slot.lift,-physicsDt*3.6,physicsDt*4.5);
     }
     let poseHeading=assistant?slot.lineYaw:signal?slot.heading+angleDelta(slot.heading,spotYaw)*p.point:release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
+    // A keeper retreating to the line shuffles while watching the ball.
+    if(!keeper&&!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
+     const facing=p.dir*Math.PI/2;
+     const watch=facing+clamp(angleDelta(facing,Math.atan2(bx,bz)),-1.08,1.08);
+     const mix=(1-smooth(16,26,range))*(1-smooth(3.5,6.5,vx*p.dir));
+     poseHeading+=angleDelta(poseHeading,watch)*mix;
+    }
     if(tackling||falling){
      const yaw=tackling?challenge.yaw:challenge.victimYaw;
      if(Number.isFinite(yaw))poseHeading+=angleDelta(poseHeading,yaw)*smooth(-.05,.2,challenge.age)*(1-smooth(.76,1.3,challenge.age));
@@ -667,10 +683,14 @@ function applyConstants(avatar,constants){
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
     if(!keeper&&!fresh&&!sameClock&&prior&&!carrier&&model.trail)slot.action={kind:0,start:clock-.085};
     if(!keeper&&!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
-    if(release&&!keeper&&!release.header&&release.age>=-.45&&release.age<.45)
-     slot.action={kind:0,start:clock-(release.age+.45)/5};
+    // For a side-foot finish shorten the backswing, keeping contact at
+    // the measured 0.45 s frame and easing back into the running stride.
+    if(release&&!keeper&&!release.header){
+     const age=release.placed?release.age*(release.age<0?1.55:1.28):release.age;
+     if(age>=-.45&&age<.45)slot.action={kind:0,start:clock-(age+.45)/5};
+    }
     if(challenge?.id===p.id&&challenge.age<.44&&!sliding&&!keeper)slot.action={kind:0,start:clock-(.35+model.challenge.age)/5};
-    if(scorer||throwing||release?.header||sliding||falling||reaching)slot.action=null;
+    if(scorer&&!finishing||throwing||release?.header||sliding||falling||reaching)slot.action=null;
     if(fresh||!carrier)slot.receivedAt=null;
     else if(!prior)slot.receivedAt=clock;
     slot.wasCarrier=carrier;
@@ -682,11 +702,13 @@ function applyConstants(avatar,constants){
     // Transfer weight to the standing leg before the right-foot strike,
     // then unwind the torso as the kicking leg completes the swing.
     const strike=release?.kind==="shot"&&!release.header&&!keeper?release:null;
-    const plant=strike?smooth(-.34,-.08,strike.age)*(1-smooth(.03,.38,strike.age)):0;
+    const age=strike?.age??0,placed=strike?.placed;
+    const plant=strike?smooth(placed?-.24:-.34,-.07,age)*(1-smooth(.03,placed?.26:.38,age)):0;
     // Kick_R reaches the ball at 0.45s. Shift towards the left support
     // foot and keep the right instep lined up with the recorded contact.
     const through=strike?smooth(-.06,.14,strike.age)*(1-smooth(.14,.43,strike.age)):0;
-    slot.avatar.rotation.x=.065*plant+.09*through;
+    slot.avatar.rotation.x=.065*plant+(placed?.035:.09)*through;
+    slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55):0;
     slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
@@ -708,7 +730,7 @@ function applyConstants(avatar,constants){
     if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
      gaitWeights(slot.runSpeed,slot.weights);
      const a=keeper||slot.action,elapsed=keeper?keeper.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
-     const blend=keeper?keeper.weight:a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
+     const blend=keeper?(keeper.gather?0:keeper.weight):a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
      if(a&&elapsed>=duration)slot.action=null;
      for(let j=0;j<4;j++){
       const act=slot.gaits[j],len=act.getClip().duration,weight=slot.weights[j]*(1-blend);
@@ -727,7 +749,7 @@ function applyConstants(avatar,constants){
      slot.mixer.update(0);slot.nextPose=now+(slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
     if(release?.header&&!keeper)headerPose(slot,release,scale,displayBall);
-    if(p.cheer){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
+    if(p.cheer&&!finishing){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
     if(bracing)duelPose(slot,contact,p,snap.players,poseHeading);
     if(carrier&&(!release||release.age<0&&!release.header)&&!scorer&&b.worldY<=radius+.015&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
@@ -746,8 +768,28 @@ function applyConstants(avatar,constants){
      displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);
     }
-    if(keeper){
-     if(!keeper.parry){
+    if(keeper&&!keeper.attempt){
+     if(keeper.gather){
+      // Bend at the hips and knees, with the feet supporting the catch.
+      const joints=slot.gatherBones??=["thigh.R","thigh.L","shin.R","shin.L","spine","foot.R","foot.L"].map(n=>{
+       const j=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
+       return [j,j.quaternion.clone()];
+      });
+      for(const [bone,base] of joints)base.copy(bone.quaternion);
+      slot.groundPose=joints;
+      const bend=keeper.crouch;
+      for(let k=0;k<5;k++)joints[k][0].rotateX(bend*(k<2?-.86:k<4?1.47:.65));
+      slot.root.updateMatrixWorld(true);
+      const floor=Math.min(joints[5][0].getWorldPosition(ray).y,joints[6][0].getWorldPosition(ray).y);
+      slot.root.position.y+=(.17*scale-floor)*bend;
+      glovePoint.set(keeper.point.x,keeper.point.y,keeper.point.z);
+      slot.chest.getWorldPosition(ray);
+      ray.add(handEnd.set(0,.02,.44).multiplyScalar(scale).applyQuaternion(slot.root.quaternion));
+      glovePoint.lerp(ray,smooth(.04,.42,keeper.seconds));
+      for(const arm of slot.arms)arm.base.copy(arm.joint.quaternion);
+      for(const glove of slot.gloves)aimArm(glove,glovePoint,keeper.weight);
+      slot.gathered=true;
+     }else if(!keeper.parry){
       for(const arm of slot.arms)arm.base.copy(arm.joint.quaternion);
       catchBall(slot,keeper);
       slot.gathered=true;
@@ -820,11 +862,9 @@ function applyConstants(avatar,constants){
    if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;
    const hit=model.challenge,duel=hit?.foul&&(hit.fall||hit.offenderFall||hit.penalty)&&hit.age>=.1&&hit.age<1.3&&!scorer;
-   const offender=duel&&snap.players.find(p=>p.id===hit.id);
-   const shown=duel?snap.players.find(p=>p.id===hit.victim):scorer||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
+   const shown=duel?null:scorer||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
    const labelHeight=p=>p?cameraScale*(players[(p.side==='home'?0:11)+p.index]?.shape?.scale??1)*1.87+.08:0;
-   label(ownerName,shown,labelHeight(shown)+(scorer ? .58 : 0),duel?"피파울 · ":"");
-   label(foulName,offender,labelHeight(offender),"파울 · ",-30);
+   label(ownerName,shown,labelHeight(shown)+(scorer ? .58 : 0));
    const hovered=!duel&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
    const before=performance.now();renderer.render(scene,camera);const after=performance.now();

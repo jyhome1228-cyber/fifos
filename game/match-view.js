@@ -403,22 +403,7 @@
    const p=model.players[i],[x,y]=xy(p);
    if(p.active){if(model.goal){ctx.strokeStyle="#ffffff70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#cefb58";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
    if(!markers?.blit(ctx,i,x,y))paintMarker(ctx,p,model.colors[p.side],x,y);
-   if(duel&&(p.id===hit.id||p.id===hit.victim)){
-    const offender=p.id===hit.id;
-    ctx.save();ctx.strokeStyle=offender?"#ff966b":"#9de5ff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();ctx.restore();
-   }else if(p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
-  }
-  if(duel){
-   // Put the two names on opposite sides of the pair, even at the same x.
-   const pair=model.players.filter(p=>p.id===hit.id||p.id===hit.victim);
-   ctx.save();ctx.font="bold 15px Pretendard,sans-serif";ctx.textBaseline="middle";
-   for(const p of pair){
-    const offender=p.id===hit.id,[x]=xy(p),edges=pair.map(q=>xy(q)[1]);
-    const y=offender?Math.min(...edges)-34:Math.max(...edges)+34;
-    const name=(offender?"파울  ":"피파울  ")+(p.name||p.number),w=Math.min(210,ctx.measureText(name).width+16),cx=clamp(x,w/2,W-w/2);
-    ctx.fillStyle="#0b192bea";ctx.fillRect(cx-w/2,y-12,w,24);ctx.fillStyle=offender?"#ffb58c":"#b2edff";ctx.fillText(name,cx,y,w-12);
-   }
-   ctx.restore();
+   if(!duel&&p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }
   ctx.save();ctx.globalAlpha=model.ball.visibility??1;ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();ctx.restore();
   const phase=model.phase||"경기 진행";ctx.textAlign="left";const labelW=Math.min(230,ctx.measureText(phase).width+20);ctx.fillStyle="#142439df";ctx.fillRect(G.left+7,H-25,labelW,19);ctx.fillStyle="#f4f7f8";ctx.fillText(phase,G.left+17,H-15.5,labelW-16);
@@ -559,6 +544,21 @@
    ball.x=lerp(l.x,r.x,u);ball.y=lerp(l.y,r.y,u);ball.height=lerp(l.height,r.height,u);
    ball.carrierId=beforeKick?from.carrierId:null;
    trail=beforeKick?a.trail:b.trail;
+  }
+  // A catch records possession on the next sample. Pass through the actual
+  // save point first, including quick rebounds between consecutive samples.
+  const save=!crossing&&s.fixture.report.timeline.find(e=>e.type==="save"&&e.contact&&inSegment(e));
+  if(save){
+   const impact=save.at*steps,beforeSave=at<=impact+1e-6;
+   const struck=split&&release.kind==="shot"&&hit<impact;
+   const start=struck?hit:fromStep;
+   if(!beforeSave||at>=start-1e-6){
+    const u=beforeSave?clamp((impact-at)/Math.max(.0001,impact-start),0,1):clamp((at-impact)/Math.max(.0001,toStep-impact),0,1);
+    const other=beforeSave?(struck?{x:release.x,y:release.y,height:release.height*4}:from):to;
+    ball.x=lerp(save.end.x,other.x,u);ball.y=lerp(save.end.y,other.y,u);
+    ball.height=lerp(save.contact.height*4,other.height||0,u);
+    ball.carrierId=beforeSave?null:to.carrierId;
+   }
   }
   if(crossing&&q<=crossing.at+1e-7){
    const struck=split&&release.kind==="shot"&&hit<crossing.at*steps;
