@@ -3386,10 +3386,18 @@ function stageMatchPitch(s){
   if(liveSession!==s||state.page!=="match-loading"||!intro.isConnected||stagedPitch)return;
   const stage=document.createElement("div"),canvas=document.createElement("canvas"),host=document.createElement("div");
   stage.setAttribute("aria-hidden","true");
-  stage.style.cssText="position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;contain:strict;width:min(94vw,1040px);aspect-ratio:1040/620";
+  // Size the WebGL buffer in the live layout before its first upload.
+  // The pitch shares the screen with the event column on wide displays.
+  stage.style.cssText="position:fixed;inset:0;visibility:hidden;pointer-events:none;contain:strict";
+  let pitch=stage;
+  for(const name of ["workspace live-workspace broadcast-shell","broadcast-layout","broadcast-left","broadcast-pitch-card","broadcast-pitch-wrap"]){
+   const box=document.createElement("div");box.className=name;
+   pitch.append(box);pitch=box;
+  }
+  pitch.style.aspectRatio="1040/620";
   host.style.cssText="position:absolute;inset:0";
   canvas.hidden=true;
-  stage.append(canvas,host);intro.append(stage);
+  pitch.append(canvas,host);intro.append(stage);
   const entry={session:s,canvas,host,status:"loading",message:""};
   try{
    entry.controller=createMatchPitch(s,canvas,host,entry);

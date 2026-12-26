@@ -6,7 +6,7 @@ const source=fs.readFileSync(require.resolve("../game/game.js"),"utf8");
 const part=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
 function harness(){
  const noop=()=>{},nodes={},node=id=>({
-  id,isConnected:true,style:{},append(){},remove(){},removeAttribute(){},setAttribute(){},
+  id,isConnected:true,style:{},append(...children){for(const child of children)child.parentElement=this;},remove(){},removeAttribute(){},setAttribute(){},
   getAttribute(){return "경기장";},replaceWith(child){nodes[id]=child;}
  });
  for(const id of ["match-loading","broadcast-pitch","broadcast-pitch3d"])nodes[id]=node(id);
@@ -34,6 +34,11 @@ test("kickoff reuses a single staged view and never advances the match during th
  assert.equal(calls.length,1);
  assert.deepEqual(calls[0].draw,[[1,0]]);
  assert.equal(s.minute,0);assert.equal(s.paused,true);
+ const wrap=calls[0].host.parentElement;
+ assert.equal(wrap.style.aspectRatio,"1040/620");
+ const layout=[];
+ for(let n=wrap;n&&n.className;n=n.parentElement)layout.push(n.className);
+ assert.deepEqual(layout,["broadcast-pitch-wrap","broadcast-pitch-card","broadcast-left","broadcast-layout","workspace live-workspace broadcast-shell"]);
  enter();
  assert.equal(calls.length,1);
  assert.equal(nodes["broadcast-pitch3d"],calls[0].host);
