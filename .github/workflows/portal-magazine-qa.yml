@@ -15,6 +15,10 @@ on:
       - 'updates/**'
       - 'guide/**'
       - 'database/index.html'
+      - 'app.js'
+      - 'directory.css'
+      - 'player-cards.*'
+      - 'tests/directory-browser.test.mjs'
       - 'support/**'
       - 'tests/magazine-browser.test.mjs'
       - 'tests/home-hero-browser.test.mjs'
@@ -42,6 +46,7 @@ jobs:
           node tests/home-hero-browser.test.mjs
           node tests/home-content-browser.test.mjs
           node tests/guide-browser.test.mjs
+          node tests/directory-browser.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,5 +56,7 @@ jobs:
             home-hero-qa-*.png
             home-content-qa-*.png
             guide-qa-*.png
+            directory-qa-*.png
           if-no-files-found: warn
+
 

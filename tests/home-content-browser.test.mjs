@@ -68,15 +68,17 @@ try{
    await page.locator('.home-world .countries button').first().click();
    await page.evaluate(()=>window.scrollTo(0,0));
    await page.screenshot({path:'home-content-qa-'+w+'.png',fullPage:true});
+   const expectedUpdate=(await actualBoard(page,'updates'))[0];
    await page.locator('#latest-updates .home-note').first().click();
    await page.waitForURL('**/updates/?post=*');
    await page.locator('.reader h2').waitFor({state:'attached'});
-   assert.match(await page.locator('.reader h2').textContent(),/홈페이지 주요 콘텐츠와 매거진 개편/);
+   assert.equal((await page.locator('.reader h2').textContent()).trim(),expectedUpdate.title);
    await page.goBack({waitUntil:'domcontentloaded'});
+   const expectedNotice=(await actualBoard(page,'notices'))[0];
    await page.locator('#latest-notices .home-note').first().click();
    await page.waitForURL('**/notices/?post=*');
    await page.locator('.reader h2').waitFor({state:'attached'});
-   assert.match(await page.locator('.reader h2').textContent(),/공식 홈페이지 이용 안내/);
+   assert.equal((await page.locator('.reader h2').textContent()).trim(),expectedNotice.title);
   }
   await page.close();
  }
@@ -85,8 +87,9 @@ try{
  await open(fallback);
  assert.equal(await fallback.locator('#latest-notices .home-note').count(),3);
  assert.equal(await fallback.locator('#latest-updates .home-note').count(),3);
- assert.ok((await fallback.locator('#latest-updates .home-note').first().getAttribute('href')).endsWith('?post=homepage-renewal-4'));
+ assert.ok((await fallback.locator('#latest-updates .home-note').first().getAttribute('href')).endsWith('?post='+(await actualBoard(fallback,'updates'))[0].id));
  await fallback.close();
  assert.deepEqual(errors,[]);
  console.log('Home content: 320–1440px, live board previews and offline fallbacks, all four magazine stories, 10 league filters, links and layout passed.');
 }finally{await browser.close()}
+
