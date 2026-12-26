@@ -145,3 +145,21 @@ assert.deepEqual(saved32.bestXI,result32.bestXI);
 assert.equal(saved32.bestXI.flatMap(x=>x.players).filter(Boolean).length,11);
 assert.deepEqual(saved32.awards,result32.awards);
 console.log("PASS full league awards and best XI across season rollover and reload");
+for(const l of base){
+ const start=C.createCareer("검수",l,l.teams[0].id,"open"+l.id);
+ const o=W.seasonOutlook(start,l);
+ assert.ok(o.editable&&o.opener&&o.goals.includes(o.recommended));
+ assert.ok(o.prediction>=1&&o.prediction<=l.teams.length);
+ assert.throws(()=>W.setSeasonGoal(start,l,0));
+ const set=W.setSeasonGoal(start,l,1);
+ assert.equal(W.setSeasonGoal(set,l,o.recommended).seasonGoal.target,o.recommended);
+ const mid={...set,fixtures:set.fixtures.map(f=>f===o.opener?{...f,homeGoals:1,awayGoals:0}:f)};
+ assert.throws(()=>W.setSeasonGoal(mid,l,1));
+}
+const goalStart=W.setSeasonGoal(C.createCareer("검수",lower,id,"goalstart"),lower,2);
+const goalNext=W.advance(completeLeague(goalStart,lower.teams.map(t=>t.id)),base);
+assert.equal(goalNext.leagueId,"ENG1");
+assert.equal(goalNext.seasonGoal,null);
+assert.deepEqual(goalNext.seasonHistory.at(-1).seasonGoal,goalStart.seasonGoal);
+assert.equal(W.seasonOutlook(goalNext,W.leagues(goalNext,base)[0]).editable,true);
+console.log("PASS season targets in all divisions, first fixture lock, promotion, reset and archive");

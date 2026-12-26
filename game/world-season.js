@@ -19,6 +19,24 @@
   return out;
  }
  function strength(t){const by=new Map(t.players.map(p=>[p.id,p.overall]));const ovrs=t.startingXI.map(id=>by.get(id)).filter(Number.isFinite);return ovrs.length?ovrs.reduce((a,b)=>a+b,0)/ovrs.length:65;}
+ function seasonOutlook(c,l){
+  if(!l||l.id!==c.leagueId)throw Error("개막 리그가 일치하지 않습니다.");
+  const teams=l.teams,n=teams.length;
+  const ratings=teams.map(t=>c.worldStrengths?.[t.id]??strength(t));
+  const own=teams.findIndex(t=>t.id===c.clubId);
+  if(own<0)throw Error("소속 구단을 찾을 수 없습니다.");
+  const prediction=1+ratings.filter(x=>x>ratings[own]).length;
+  const goals=[...new Set([1,comp.leagueRules(l.id).automatic||4,Math.floor(n/2),Math.floor(n*.75)])].filter(x=>x>0&&x<=n).sort((a,b)=>a-b);
+  const recommended=goals.find(x=>x>=prediction)??goals.at(-1);
+  const opener=c.fixtures.find(f=>f.round===1&&(f.home===c.clubId||f.away===c.clubId));
+  const editable=!!opener&&!c.completedSeason&&c.round===1&&!c.fixtures.some(f=>scored(f)&&(f.home===c.clubId||f.away===c.clubId));
+  return {prediction,goals,recommended,opener,editable};
+ }
+ function setSeasonGoal(c,l,target){
+  const {prediction,goals,editable}=seasonOutlook(c,l);
+  if(!editable||!goals.includes(target))throw Error("목표는 리그 개막전 전에만 선택할 수 있습니다.");
+  return {...c,seasonGoal:{season:c.season,league:c.leagueId,target,prediction}};
+ }
  function goals(lambda,rand){let p=1,k=0;const stop=Math.exp(-lambda);do{k++;p*=rand();}while(p>stop&&k<11);return k-1;}
  function score(seed,f,rating){
   const rand=rng(seed+"|"+f.home+"|"+f.away+"|"+f.round),delta=(rating.get(f.home)-rating.get(f.away))*.057;
@@ -226,11 +244,11 @@
   let settled={...c,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);
   const {next,...history}=result;
-  const out={...settled,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
+  const out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
   // Keep contracts, EP, cards, training, registered squad and transfer history.
   out.worldStrengths=Object.fromEntries(base.flatMap(l=>l.teams.map(t=>[t.id,strength(root.FIFOSRoster?.withTeam(out,t)||t)])));
   if(root.FIFOSReferees)out.fixtures=out.fixtures.map(f=>root.FIFOSReferees.attach(out,f));
   return out;
  }
- root.FIFOSWorldSeason={seasonRecord,backgroundTime,penalties,membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
+ root.FIFOSWorldSeason={seasonOutlook,setSeasonGoal,seasonRecord,backgroundTime,penalties,membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
 })(globalThis);
