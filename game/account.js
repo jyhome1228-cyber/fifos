@@ -63,17 +63,17 @@ async function loadSlot(uid,slot){
  }
  throw Error("다른 기기에서 저장 중입니다. 다시 불러와 주세요.");
 }
-async function writeSlot(uid,slot,expected,record,claims=[]){
+async function writeSlot(uid,slot,expected,record,claims=[],existingWelcome=false){
  const packed=await packCareer(record);
  return runTransaction(db,async tx=>{
   const r=ref(uid,slot),old=await tx.get(r),m=old.exists()?old.data():null;
   if(m)checkHeader(m);
   if((m?.revision||0)!==expected||(m&&m.careerId!==record.id))throw Error("다른 기기에서 커리어가 변경되었습니다. 기존 클라우드 저장을 덮어쓰지 않았습니다.");
-  const welcome=!m&&record.welcomeBundle===1;
+  const welcome=record.welcomeBundle===1&&(!m||existingWelcome);
   if(claims.length||welcome){
    const owner=doc(db,"users",uid),profile=await tx.get(owner),paid=profile.data()?.managerPrizes||[];
    if(claims.some(id=>paid.includes(id)))throw Error("이미 다른 커리어에서 받은 업적 보상입니다. 다시 로그인해 주세요.");
-   if(welcome&&profile.data()?.welcomePending!==true)throw Error("이미 가입 보상을 받은 계정입니다. 다시 로그인해 주세요.");
+   if(welcome&&(profile.data()?.welcomePending===false||profile.data()?.welcomeCareer||!profile.exists()))throw Error("이미 가입 보상을 받은 계정입니다. 다시 로그인해 주세요.");
    tx.update(owner,{...(claims.length?{managerPrizes:[...new Set([...paid,...claims])]}:{}),...(welcome?{welcomePending:false,welcomeCareer:record.id}:{})});
   }
   const revision=expected+1;
@@ -94,7 +94,7 @@ async function profile(user){
  return runTransaction(db,async tx=>{
   const old=await tx.get(r);
   tx.set(r,{email:user.email||"",displayName:user.displayName||"",providerId:"password",isAnonymous:false,updatedAt:serverTimestamp(),...(!old.exists()?{createdAt:serverTimestamp(),welcomePending:true}:{})},{merge:true});
-  return {welcomePending:!old.exists()||old.data().welcomePending===true,managerPrizes:old.data()?.managerPrizes||[]};
+  return {welcomePending:!old.exists()||(old.data().welcomePending!==false&&!old.data().welcomeCareer),managerPrizes:old.data()?.managerPrizes||[]};
  });
 }
 // Pending account snapshots are stored in IndexedDB, never in the shared legacy save key.
@@ -169,6 +169,14 @@ async function useAccount(user,epoch){
    if(slot.revision!==entry.expected){s.pending.set(entry.slot,{record:entry.record,expected:entry.expected});s.error="다른 기기 저장과 충돌한 복구 백업이 있습니다.";continue;}
    slot.record=entry.record;s.pending.set(entry.slot,{record:entry.record,expected:entry.expected});
   }
+  if(isAdmin){
+   for(const entry of s.slots.filter(x=>x.record?.id==="admin-cec-final-v1"&&x.record?.qaScenario==="cec-final-v1"&&!s.pending.has(x.slot))){
+    if(epoch!==authEpoch||auth.currentUser?.uid!==user.uid)return;
+    try{await removeSlot(user.uid,entry.slot,entry.revision,entry.record.id);entry.record=null;entry.revision=0;}
+    catch(error){console.warn("종료된 관리자 테스트 저장 정리 대기",error);}
+   }
+  }
+  if(epoch!==authEpoch||auth.currentUser?.uid!==user.uid)return;
   s.managerPrizes=managerPrizes;s.isAdmin=isAdmin;
   s.welcomePending=welcomePending&&!s.slots.some(x=>x.record?.welcomeBundle===1);
   session=s;phase="cloud";listener();publish(s);if(s.pending.size&&!s.error)schedule(s);
@@ -209,29 +217,25 @@ export async function claimManagerPrizes(before,next,claims){
   entry.revision=revision;entry.record=next;if(next.welcomeBundle===1)s.welcomePending=false;s.managerPrizes=[...new Set([...s.managerPrizes,...claims])];
  }finally{s.claiming=false;s.busy=false;publish(s);}
 }
+export async function claimWelcome(before,next){
+ const s=session;
+ if(!s||!current(s)||!s.welcomePending||before?.qaScenario||before?.welcomeBundle===1||next?.welcomeBundle!==1||before?.id!==next?.id)throw Error("이미 받은 보상이거나 수령할 수 없습니다.");
+ if(s.error||s.deleting||s.claiming||s.busy)throw Error("클라우드 저장이 끝난 뒤 다시 시도해 주세요.");
+ if(s.pending.size)await flush(s);
+ if(!current(s)||s.error||s.pending.size||s.busy||s.deleting||s.claiming||!s.welcomePending)throw Error("클라우드 저장 상태를 확인해 주세요.");
+ const entry=s.slots.find(x=>x.record?.id===before.id);
+ if(!entry||!same(entry.record,before)||s.slots.some(x=>x.record?.welcomeBundle===1))throw Error("수령 기록이 변경되었습니다. 다시 로그인해 주세요.");
+ s.claiming=true;s.busy=true;
+ try{
+  const revision=await writeSlot(s.uid,entry.slot,entry.revision,next,[],true);
+  if(!current(s))throw Error("계정이 변경되었습니다. 다시 로그인해 주세요.");
+  entry.revision=revision;entry.record=next;s.welcomePending=false;
+ }finally{s.claiming=false;s.busy=false;publish(s);}
+}
 export async function deleteCareer(id){
  const s=session;if(!s||!current(s)||s.pending.size||s.busy||s.deleting)throw Error("클라우드 저장이 끝난 후 삭제할 수 있습니다.");
  const entry=s.slots.find(x=>x.record?.id===id);if(!entry)throw Error("저장된 커리어를 찾을 수 없습니다.");
  s.deleting=true;try{await removeSlot(s.uid,entry.slot,entry.revision,id);if(!current(s))return;entry.record=null;entry.revision=0;publish(s);}finally{s.deleting=false;}
-}
-// Only the authenticated active administrator can create a QA snapshot in their own vacant slot.
-export async function createAdminTestCareer(record){
- const s=session;
- if(!s||!current(s)||!s.isAdmin||!await activeAdmin(auth.currentUser)||!current(s))throw Error("활성 관리자 계정으로 로그인해 주세요.");
- if(record?.qaScenario!=="cec-final-v1"||!core.validSave(record)||record.welcomeBundle||record.managerPrizes?.length)throw Error("테스트 커리어 데이터 오류");
- if(s.pending.size)await flush(s);
- if(!current(s)||s.error||s.pending.size||s.busy||s.deleting||s.claiming)throw Error("클라우드 저장 상태를 확인해 주세요.");
- const existing=s.slots.find(x=>x.record?.qaScenario===record.qaScenario);
- if(existing)return existing.record;
- const entry=s.slots.find(x=>!x.record);
- if(!entry)throw Error("빈 클라우드 슬롯이 없습니다. 기존 커리어는 변경하지 않았습니다.");
- s.busy=true;
- try{
-  const revision=await writeSlot(s.uid,entry.slot,entry.revision,record);
-  if(!current(s))throw Error("계정이 바뀌었습니다. 다시 로그인해 저장 상태를 확인하세요.");
-  entry.revision=revision;entry.record=record;
-  return record;
- }finally{s.busy=false;publish(s);}
 }
 window.addEventListener("beforeunload",event=>{if(session?.pending.size||session?.busy){event.preventDefault();event.returnValue="";}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&session?.pending.size&&!session.error)flush(session);});

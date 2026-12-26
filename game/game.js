@@ -79,7 +79,7 @@ function accountStatusBar(){
 async function startAccounts(){
  accountMode="gate";state.page="account";accountStatusBar();render();
  try{
-  accountApi=await import("./account.js?v=20261225-cloud2-welcome1-forza-quietsave1-prizes31-finalqa1");
+  accountApi=await import("./account.js?v=20261225-cloud2-welcome1-forza-quietsave1-prizes31-finalqa1-inbox2");
   accountApi.connect(()=>{
    const info=accountInfo();accountFeedback="";accountBusy=false;
    // A delayed Firebase response must never interrupt local play.
@@ -95,7 +95,7 @@ function renderAccount(){
  const title=accountSignup?"회원가입":"로그인";
  const localButton='<button type="button" class="account-secondary" data-account-action="local" '+(accountBusy?'disabled':'')+'>로컬로 로그인하기 (자동저장)</button>';
  const controls=loading?'<p class="account-help account-progress" role="status">'+(signed?"클라우드 커리어를 불러오고 있습니다.":"로그인 상태를 확인하고 있습니다.")+'</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
- '<form id="fifos-account-form" class="account-form"><label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" required placeholder="이메일 주소"><label for="account-password">비밀번호</label><input id="account-password" type="password" autocomplete="'+(accountSignup?'new-password':'current-password')+'" required minlength="6" placeholder="비밀번호">'+(accountSignup?'<label for="account-confirm">비밀번호 확인</label><input id="account-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="비밀번호 다시 입력"><p class="account-help">첫 클라우드 커리어는 티켓 50장과 선수팩 7종 각 2개로 시작합니다. 가입 혜택은 계정당 1회이며, 모든 커리어는 기본 1,000 EP로 시작합니다.</p>':'')+'<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+(accountSignup?'회원가입':'로그인')+'</button></form><div class="account-links"><button type="button" data-account-action="toggle">'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>'+(!accountSignup?'<button type="button" data-account-action="reset">비밀번호 찾기</button>':'')+'</div>';
+ '<form id="fifos-account-form" class="account-form"><label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" required placeholder="이메일 주소"><label for="account-password">비밀번호</label><input id="account-password" type="password" autocomplete="'+(accountSignup?'new-password':'current-password')+'" required minlength="6" placeholder="비밀번호">'+(accountSignup?'<label for="account-confirm">비밀번호 확인</label><input id="account-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="비밀번호 다시 입력"><p class="account-help">신규 감독은 티켓 50장과 선수팩 7종 각 2개로 시작합니다. 계정당 1회이며 모든 커리어는 기본 1,000 EP로 시작합니다.</p>':'')+'<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+(accountSignup?'회원가입':'로그인')+'</button></form><div class="account-links"><button type="button" data-account-action="toggle">'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>'+(!accountSignup?'<button type="button" data-account-action="reset">비밀번호 찾기</button>':'')+'</div>';
  el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
 }
 function renderAccountImport(){
@@ -114,28 +114,6 @@ async function accountAction(b){
   if(action==="gate"){return openAccountGate();}
   if(action==="launch"){state.page="launch";readSaves();return render();}
   if(action==="import"){state.page="account-import";readSaves();return render();}
-  if(action==="admin-final-test"){
-   if(accountMode!=="cloud"||!accountInfo().isAdmin||state.page!=="launch"||accountBusy)return;
-   const owner=accountInfo().uid;
-   try{
-    accountBusy=true;render();
-    let saved=saves.find(c=>c.qaScenario===FIFOSAdminFinalTest.SCENARIO);
-    if(!saved){
-     if(state.storageError||saves.length>=3)throw Error("빈 클라우드 저장 슬롯이 필요합니다. 기존 데이터는 변경하지 않았습니다.");
-     const id="admin-cec-final-v1";
-     saved=await accountApi.createAdminTestCareer(FIFOSAdminFinalTest.create(leagues,id));
-    }
-    if(accountMode!=="cloud"||state.page!=="launch"||accountInfo().uid!==owner)return;
-    readSaves();accountBusy=false;render();
-    // The latest save is available from launch; older QA careers are in the save list.
-    // Reuse the standard saved-career entry, so match selection and live play are unchanged.
-    const entry=Array.from(el.querySelectorAll("[data-save]")).find(b=>b.dataset.save===saved.id);
-    if(entry)entry.click();
-    else{state.page="saves";render();Array.from(el.querySelectorAll("[data-save]")).find(b=>b.dataset.save===saved.id)?.click();}
-    if(state.page==="dashboard"){state.tab="match";render();}
-   }finally{accountBusy=false;if(state.page==="launch")render();}
-   return;
-  }
   if(action==="import-one"){
    if(accountMode!=="cloud"||saves.length>=3)throw Error("클라우드 슬롯이 모두 사용 중입니다.");
    const c=legacySaves().find(v=>v.id===b.dataset.careerId);if(!c)throw Error("로컬 커리어를 찾을 수 없습니다.");
@@ -145,15 +123,17 @@ async function accountAction(b){
    readSaves();accountFeedback="복사 요청 완료. 클라우드 저장 상태를 확인해 주세요.";return render();
   }
   if(action==="delete"){
-   const saved=saves.find(c=>c.id===b.dataset.careerId);if(!saved||accountMode!=="cloud")return;
+   const saved=saves.find(c=>c.id===b.dataset.careerId);if(!saved||!["cloud","local"].includes(accountMode))return;
+   const isCloud=accountMode==="cloud";
    const key=saved.qaScenario?null:titleKey(),ls=leagueTitles(saved),cs=cupTitles(saved),wins=[...ls,...cs],feats=careerFeats(saved,ls,cs);
    if(wins.length)wins[0].feats=feats;
    else if(feats.length)wins.push({feats,onlyFeats:true});
    let keep=false;
    const option=key&&wins.length?'<label class="retain-titles"><input type="checkbox" checked>이 브라우저에 우승 기록과 감독 업적 남기기</label><p>대회·시즌·구단·리그 승점과 달성 업적만 남습니다. 다른 기기에는 동기화되지 않습니다.</p>':"";
-   const ok=await opsDialog("클라우드 저장 삭제",esc(saved.manager)+" 감독의 클라우드 커리어를 삭제할까요? 다른 기기에서도 삭제되며 기존 로컬 저장은 유지됩니다."+(FIFOSPlayerPacks.prizeIds(saved).length?"<p>이 커리어에서 받은 업적 티켓과 선수팩은 삭제되며 다른 구단에서 다시 받을 수 없습니다.</p>":"")+option,"삭제",false,d=>{keep=!!d.querySelector(".retain-titles input")?.checked});
-   if(!ok||key!==titleKey())return;
-   await accountApi.deleteCareer(saved.id);
+   const ok=await opsDialog(isCloud?"클라우드 저장 삭제":"로컬 저장 삭제",esc(saved.manager)+" 감독의 커리어를 삭제할까요? "+(isCloud?"다른 기기에서도 삭제되며 기존 로컬 저장은 유지됩니다.":"이 브라우저에서 삭제되며 복구할 수 없습니다.")+(FIFOSPlayerPacks.prizeIds(saved).length?"<p>이 커리어에서 받은 업적 티켓과 선수팩은 삭제되며 다른 구단에서 다시 받을 수 없습니다.</p>":"")+option,"삭제",false,d=>{keep=!!d.querySelector(".retain-titles input")?.checked});
+   if(!ok||(key&&key!==titleKey())||(isCloud!==(accountMode==="cloud")))return;
+   if(isCloud)await accountApi.deleteCareer(saved.id);
+   else{const records=core.read(localStorage);if(!records.some(c=>c.id===saved.id&&JSON.stringify(c)===JSON.stringify(saved)))throw Error("커리어가 변경되었습니다. 다시 불러와 주세요.");if(saved.welcomeBundle===1)localStorage.setItem("fe.welcome.received.v1","1");localStorage.setItem(core.SAVE_KEY,core.encode(records.filter(c=>c.id!==saved.id)));}
    if(keep&&key)try{localStorage.setItem(key,JSON.stringify([...archivedTitles(key),...wins]))}catch{accountFeedback="커리어를 삭제했지만 이 브라우저에 우승 이력을 남기지 못했습니다.";opsNote(accountFeedback)}
    readSaves();return render();
   }
@@ -187,17 +167,15 @@ function welcomeScene(panel,mode="menu"){
  return '<section class="career-welcome career-launch-scene" data-welcome-mode="'+mode+'" aria-labelledby="welcome-title"><div class="welcome-image'+(photo?'':' welcome-image-fallback')+'" aria-hidden="true">'+(photo||'<img src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" alt="">')+'</div><div class="welcome-layout"><div class="welcome-copy welcome-menu-panel">'+panel+'</div></div></section>';
 }
 function launch(){
- const cloud=accountMode==="cloud",info=accountInfo(),full=cloud&&saves.length>=3;
- const accountTop='<div class="account-mini"><span>'+esc(cloud?(info.email+" · 클라우드 "+saves.length+"/3"):"로컬 모드 · 자동저장")+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 커리어 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
- const latest=saves[saves.length-1],club=latest&&rawClub(latest.clubId),status=state.storageError?"저장소 확인 필요":saves.length?saves.length+"개의 저장된 커리어":"저장된 커리어 없음";
- const recent=latest?'<button type="button" class="resume-club" data-save="'+esc(latest.id)+'"><span class="resume-head">바로 이어하기</span><span class="resume-team">'+logo(club,"resume-mark")+'<span><strong>'+esc(club?.nameKo||latest.clubId)+'</strong><small>'+esc(latest.manager)+' · '+esc(latest.season)+' · '+esc(latest.round)+'라운드</small></span></span><span class="resume-note">최근 생성 커리어</span></button>':"";
- const create='<button type="button" class="button welcome-primary" data-action="new" '+(full?'disabled':'')+'><strong>새 커리어 시작</strong><small>'+(full?'클라우드 슬롯 3개 사용 중':cloud&&info.welcomePending?'첫 커리어 · 티켓 50장 · 선수팩 14개':cloud&&saves.some(s=>s.welcomeBundle===1)?'가입 혜택 지급 완료 · 기본 티켓 '+window.FIFOSPlayerPacks.START+'장':'감독 등록 및 구단 선택')+'</small></button>';
- const qa=saves.some(s=>s.qaScenario===window.FIFOSAdminFinalTest?.SCENARIO);
- const finalTest=cloud&&info.isAdmin&&window.FIFOSAdminFinalTest?'<button type="button" class="button welcome-secondary" data-account-action="admin-final-test" '+(accountBusy||(!qa&&(full||!!state.storageError))?'disabled':'')+'><strong>유러피언 결승 테스트</strong><small>'+(accountBusy?'클라우드 저장 확인 중…':qa?'기존 QA 커리어 이어하기':full?'빈 클라우드 슬롯 필요':'그레이브리지 시티 · 단판 결승 · 무승부 시 승부차기')+'</small></button>':"";
- const browse='<button type="button" class="button welcome-secondary" data-action="saves" '+(!saves.length?'disabled':'')+'><strong>저장 목록</strong><small>'+esc(status)+'</small></button>';
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions">'+accountTop+recent+create+finalTest+browse+'</div>'+(state.storageError?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':''));
-
+ const cloud=accountMode==="cloud",info=accountInfo(),full=saves.length>=3,blocked=!!state.storageError;
+ const active=saves.filter(c=>!c.qaScenario);
+ const accountTop='<div class="account-mini"><span>'+esc(cloud?(info.email+" · "+saves.length+"/3"):"로컬 · "+saves.length+"/3")+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
+ const slots=active.slice().reverse().map(c=>{const t=rawClub(c.clubId);return '<div class="career-slot"><button class="career-slot-open" type="button" data-save="'+esc(c.id)+'">'+logo(t,"career-slot-mark")+'<span><strong>'+esc(t?.nameKo||c.clubId)+'</strong><small>'+esc(c.manager)+' · '+esc(c.season)+' · '+esc(c.round)+'라운드</small></span><span class="career-slot-play">이어하기</span></button><button class="career-slot-delete" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'" aria-label="'+esc(t?.nameKo||c.clubId)+' 커리어 삭제">삭제</button></div>';}).join("");
+ const empty=Array.from({length:Math.min(1,Math.max(0,3-saves.length))},(_,i)=>'<button class="career-slot-empty" type="button" data-action="new" '+(blocked?'disabled':'')+'><span class="career-slot-plus">+</span><span><strong>새 커리어 시작</strong><small>감독 등록 및 구단 선택</small></span></button>').join("");
+ const cleanup=saves.filter(c=>c.qaScenario).map(c=>'<button class="career-slot-empty" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'">임시 테스트 저장 정리</button>').join("");
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions">'+accountTop+'<div class="career-slots" aria-label="커리어 슬롯">'+slots+empty+cleanup+'</div></div>'+(blocked?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':''));
 }
+
 function saveList(){
  const list=saves.length?saves.slice().reverse().map(s=>{const t=rawClub(s.clubId);return (accountMode==="cloud"?'<div class="account-save-wrap">':'')+'<button type="button" class="save-card" data-save="'+esc(s.id)+'"><div class="coach-save-icons">'+logo(t)+coachAvatar(s.managerProfileId,"coach-avatar coach-save-avatar")+'</div><span class="welcome-save-identity"><strong>'+esc(t?.nameKo||s.clubId)+'</strong><small>'+esc(s.manager)+' · '+esc(s.season)+' · '+esc(s.round)+'라운드</small></span><span class="welcome-save-action">이어하기</span></button>'+(accountMode==="cloud"?'<button type="button" class="account-save-delete" data-account-action="delete" data-career-id="'+esc(s.id)+'">삭제</button></div>':'')}).join(""):'<p class="welcome-no-saves">저장된 커리어가 없습니다.</p>';
  el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">'+saves.length+'개의 저장된 커리어</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">저장된 커리어</h1></header><div class="save-list welcome-save-list">'+list+'</div>'+(state.error?'<p class="error" role="alert">'+esc(state.error)+'</p>':'')+'<div class="welcome-save-footer">'+button("돌아가기","launch","button secondary")+'</div>',"saves");
@@ -2835,7 +2813,7 @@ function mountPackDialog(reuse=false){
  }
  else focus();
 }
-let cardTradeIds=[];
+let cardTradeIds=[],cardTradeAnimating=false;
 function cardTradeDialog(error=""){
  const api=window.FIFOSPlayerPacks,c=state.career;
  let dialog=el.querySelector("#card-trade-dialog");
@@ -2844,16 +2822,44 @@ function cardTradeDialog(error=""){
   dialog=document.createElement("dialog");dialog.id="card-trade-dialog";dialog.className="pack-dialog card-trade-dialog";dialog.setAttribute("aria-labelledby","card-trade-title");
   dialog.addEventListener("close",()=>{dialog.remove();cardTradeIds=[];});el.appendChild(dialog);
  }
- dialog.innerHTML=api.tradeMarkup(c,packPlayers,cardTradeIds,error);
+ const markup=api.tradeMarkup(c,packPlayers,cardTradeIds,error,base);
+ if(dialog.open&&dialog.querySelector(".card-trade-list")){
+  // Keep the existing image nodes and scroll position; selection only changes controls.
+  const t=document.createElement("template");t.innerHTML=markup;
+  for(const selector of [".card-trade-summary",".card-trade-selection","footer"])dialog.querySelector(selector).replaceWith(t.content.querySelector(selector));
+  for(const b of dialog.querySelectorAll(".card-trade-list [data-card-trade-pick]")){
+   const picked=cardTradeIds.includes(b.dataset.cardTradePick);b.setAttribute("aria-pressed",String(picked));b.disabled=cardTradeIds.length===5&&!picked;
+  }
+ }else dialog.innerHTML=markup;
  if(!dialog.open)dialog.showModal();
  dialog.querySelector(".card-trade-pool").scrollTop=scroll;
 }
 function closeCardTrade(){
  const d=el.querySelector("#card-trade-dialog");if(d){d.close();d.remove();}cardTradeIds=[];
 }
+function animateCardTrade(result,dialog){
+ const cards=Array.from(dialog.querySelectorAll(".card-trade-selection .trade-player-card"),node=>node.cloneNode(true));
+ const grade=FIFOSPlayerPacks.grade(result.player),careerId=state.career.id;
+ cardTradeAnimating=true;
+ dialog.classList.add("trade-reveal-stage");dialog.style.setProperty("--trade-accent",grade.id==="legend"?"#f0c260":"#83c6f6");
+ dialog.innerHTML='<header class="card-trade-head"><h2 id="card-trade-title">트레이드 진행 중</h2></header><div class="trade-merge"><div class="trade-merge-cards"></div><div class="trade-merge-core" aria-hidden="true"><span>FE</span></div><div class="trade-merge-light"></div><div class="trade-merge-label"><strong>카드 교환 중</strong><small>새 선수를 찾고 있습니다.</small></div><div class="trade-load"><i></i></div></div><footer><button class="pack-btn" type="button" data-trade-skip>결과 바로 보기</button></footer>';
+ const holder=dialog.querySelector(".trade-merge-cards");cards.forEach((node,i)=>{node.style.setProperty("--i",i);holder.append(node)});
+ const finish=()=>{
+  if(!cardTradeAnimating)return;cardTradeAnimating=false;clearTimeout(timer);
+  closeCardTrade();
+  if(state.career?.id!==careerId||state.page!=="dashboard"||state.tab!=="cards")return;
+  packUI.error="";packUI.notice=result.player.nameKo+" · OVR "+result.player.overall+" 트레이드 획득 완료";packUI.collectionMode="owned";packUI.filter="all";
+  packUI.reveal={playerId:result.player.id,cardId:result.record.cardId,packId:"trade",phase:"revealed",detail:true,origin:"trade"};
+  window.ForzaPackSound?.play(grade.id,packMotionReduced(),grade.hit);
+  render();
+ };
+ dialog.querySelector("[data-trade-skip]").onclick=finish;
+ dialog.addEventListener("cancel",event=>{event.preventDefault();finish()},{once:true});
+ const timer=setTimeout(finish,packMotionReduced()?120:grade.id==="legend"?2550:1950);
+}
 function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
  if(d.cardTradeOpen!==undefined||d.cardTradePick!==undefined||d.cardTradeClose!==undefined||d.cardTradeConfirm!==undefined){
-  if(state.tab!=="cards"||!packPlayers)return true;
+  if(state.tab!=="cards"||!packPlayers||cardTradeAnimating)return true;
   if(d.cardTradeClose!==undefined){closeCardTrade();return true;}
   try{
    if(d.cardTradeOpen!==undefined){cardTradeIds=[];cardTradeDialog();return true;}
@@ -2863,10 +2869,8 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
     cardTradeDialog();return true;
    }
    const prev=state.career,result=api.tradeCards(prev,packPlayers,cardTradeIds);
-   core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();closeCardTrade();
-   packUI.error="";packUI.notice=result.player.nameKo+" · OVR "+result.player.overall+" 트레이드 획득 완료";packUI.collectionMode="owned";packUI.filter="all";
-   packUI.reveal={playerId:result.player.id,cardId:result.record.cardId,packId:"trade",phase:"revealed",detail:true,origin:"trade"};
-   render();return true;
+   core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();frameStatus();
+   animateCardTrade(result,el.querySelector("#card-trade-dialog"));return true;
   }catch(e){if(el.querySelector("#card-trade-dialog[open]"))cardTradeDialog(e.message);else{packUI.error=e.message;render();}return true;}
  }
  if(d.packSell){
@@ -4478,11 +4482,11 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  case "match-tab":state.tab="match";state.reportRound=null;break;
  case "simulate":return requestMatch();
  case "quick-sim":return requestMatch(true);
- case "new":if(accountMode==="cloud"&&saves.length>=3){state.error="계정별 커리어는 최대 3개입니다.";return render();}Object.keys(draftOrbitViews).forEach(k=>draftOrbitViews[k]="grid");lastWizardPreviewKey="";resetCarouselDrag();coachSwipeAt=0;state.page="wizard";state.step=0;state.manager="";state.coachId="";state.coachSet=1;state.country="";state.league="";state.club="";break;
+ case "new":if(saves.length>=3){state.error="커리어는 최대 3개입니다.";return render();}Object.keys(draftOrbitViews).forEach(k=>draftOrbitViews[k]="grid");lastWizardPreviewKey="";resetCarouselDrag();coachSwipeAt=0;state.page="wizard";state.step=0;state.manager="";state.coachId="";state.coachSet=1;state.country="";state.league="";state.club="";break;
  case "saves":readSaves();state.page="saves";break;
  case "back":state.step=Math.max(0,state.step-1);break;
  case "next":if(state.step===0&&!validManagerName(state.manager)||state.step===1&&(!coaches.byId(state.coachId)||!validManagerName(state.manager))||state.step===2&&(!state.country||!leagues.some(l=>l.id.startsWith(state.country)&&canStartLeague(l)))||state.step===3&&!canStartLeague(currentLeague())||state.step===4&&(!canStartLeague(currentLeague())||!byClub(state.club)))return;if(state.step===0)state.manager=state.manager.trim();state.step=Math.min(5,state.step+1);break;
- case "start":if(state.page!=="wizard"||state.step!==5)return;try{if(accountMode==="cloud"&&saves.length>=3)throw Error("계정별 커리어는 최대 3개입니다.");if(!canStartLeague(currentLeague()))throw Error("신규 커리어는 잉글랜드 3부 또는 그 외 국가 2부에서 시작할 수 있습니다.");if(!currentLeague()?.teams.some(t=>t.id===state.club))throw Error("부임할 구단을 선택하세요.");if(!validManagerName(state.manager))throw Error(core.managerNameError(state.manager));if(!coaches.byId(state.coachId))throw Error("감독 프로필을 선택하세요.");const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),s={...core.createCareer(state.manager,currentLeague(),state.club,id),managerProfileId:state.coachId,...(accountMode==="cloud"&&accountInfo().welcomePending?{welcomeBundle:1}:{})};core.write(careerStorage(),s);state.career=s;resetPackUI();state.squadFilter="all";state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic="balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";pendingAppointmentEntry={clubId:s.clubId,careerId:s.id};readSaves()}catch(err){state.error=err.message||"저장 실패"}break;
+ case "start":if(state.page!=="wizard"||state.step!==5)return;try{if(saves.length>=3)throw Error("커리어는 최대 3개입니다.");if(!canStartLeague(currentLeague()))throw Error("신규 커리어는 잉글랜드 3부 또는 그 외 국가 2부에서 시작할 수 있습니다.");if(!currentLeague()?.teams.some(t=>t.id===state.club))throw Error("부임할 구단을 선택하세요.");if(!validManagerName(state.manager))throw Error(core.managerNameError(state.manager));if(!coaches.byId(state.coachId))throw Error("감독 프로필을 선택하세요.");const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),s={...core.createCareer(state.manager,currentLeague(),state.club,id),managerProfileId:state.coachId,...(ClubDesk.welcomeAvailable(null,accountMode,saves,accountInfo())?{welcomeBundle:1}:{})};core.write(careerStorage(),s);if(accountMode==="local"&&s.welcomeBundle===1)try{localStorage.setItem("fe.welcome.received.v1","1")}catch{}state.career=s;resetPackUI();state.squadFilter="all";state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic="balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";pendingAppointmentEntry={clubId:s.clubId,careerId:s.id};readSaves()}catch(err){state.error=err.message||"저장 실패"}break;
  default:return;
  }render();
  if(["new","back","next","launch","start"].includes(b.dataset.action)){window.scrollTo?.({top:0,behavior:"instant"});const heading=el.querySelector?.(state.page==="dashboard"?".hub-greeting h1, .club-hero h2":state.page==="wizard"&&state.step===0?"#manager":"#onboarding-title");if(heading){if(state.page==="dashboard")heading.setAttribute("tabindex","-1");heading.focus?.({preventScroll:true});}}

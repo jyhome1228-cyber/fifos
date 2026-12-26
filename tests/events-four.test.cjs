@@ -78,3 +78,18 @@ test("attendance UI separates earned checkpoints, unclaimed gifts and saved rece
  const tomorrow=D.load(c,sunday);D.advance(tomorrow,sunday,0);
  assert.equal(D.attendance(c,tomorrow).received,0);assert.equal(D.attendance(c,tomorrow).complete,false);
 });
+
+test("inbox removes all completed rewards and offers unclaimed local/legacy welcome",()=>{
+ data.clear();let c=career(),r=D.load(c,saturday);
+ assert.equal(D.welcomeAvailable(c,"local",[c],{}),true);
+ assert.equal(D.welcomeAvailable(c,"cloud",[c],{welcomePending:true}),true);
+ assert.equal(D.welcomeAvailable({...c,qaScenario:"cec-final-v1"},"cloud",[],{welcomePending:true}),false);
+ data.set("fe.welcome.received.v1","1");
+ assert.equal(D.welcomeAvailable(c,"local",[c],{}),false);
+ assert.equal(D.welcomeAvailable(c,"cloud",[{welcomeBundle:1}],{welcomePending:true}),false);
+ for(let i=1;i<=4;i++){D.advance(r,saturday+i*D.step,D.step,()=>.5);c=D.claim(c,r);r=D.load(c,saturday+i*D.step);}
+ let v=D.giftView(c,r,{weekend:true,weekendPaid:true,games:20},false);
+ assert.equal(v.showAttendance,false);assert.equal(v.showWeekend,false);assert.equal(v.showBurning,false);assert.equal(v.ready,0);
+ v=D.giftView(c,r,{weekend:true,weekendPaid:false,games:15},false);
+ assert.equal(v.showWeekend,true);assert.equal(v.burningGoal,20);
+});

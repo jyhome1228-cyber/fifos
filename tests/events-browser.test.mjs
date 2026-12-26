@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:["--no-sandbox"]});
 const base=process.env.EVENT_QA_URL||'http://127.0.0.1:8765';
 const errors=[];
 try{
@@ -17,7 +17,7 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.screenshot({path:'event-qa-'+name+'-portal.png',fullPage:true});
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
-  const local=page.locator('[data-account-action="local"]'),newCareer=page.locator('[data-action="new"]');
+  const local=page.locator('[data-account-action="local"]'),newCareer=page.locator('[data-action="new"]').first();
   await local.or(newCareer).first().waitFor({timeout:45000});
   if(await local.isVisible())await local.click();
   await newCareer.click({timeout:45000});
@@ -33,12 +33,10 @@ try{
   await page.getByRole('button',{name:/애슈본 FC/}).click();
   await button('이 구단 선택');await button('커리어 시작');
   await page.locator('#desk-gift').click({timeout:30000});
-  await page.locator('#gift-box .gift-weekend').getByText('오늘 지급 완료').waitFor({timeout:30000});
-  assert.equal(await page.locator('#gift-box .gift-event').count(),3);
-  assert.equal(await page.locator('#gift-box .gift-steps>div').count(),4);
-  assert.equal(await page.locator('#gift-box .gift-count').innerText(),'0 / 4');
-  assert.equal(await page.locator('#gift-box [aria-current="step"]').getAttribute('data-step'),'1');
-  assert.equal(await page.locator('#gift-box [data-step="1"] small').innerText(),'접속 진행 중');
+  await page.locator('#gift-box .gift-empty').waitFor({timeout:30000});
+  assert.equal(await page.locator('#gift-box .inbox-event').count(),2);
+  assert.equal(await page.locator('#gift-box [data-welcome-claim]').count(),0);
+  assert.match(await page.locator('#gift-box .inbox-event').first().innerText(),/30분 접속 선물/);
   assert.ok(await page.locator('#gift-box .gift-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   if(name==='mobile'){
    await page.setViewportSize({width:320,height:760});
@@ -46,7 +44,7 @@ try{
    await page.screenshot({path:'event-qa-mobile-320-gift.png'});
    await page.setViewportSize(viewport);
   }
-  assert.match(await page.locator('#gift-box .gift-elapsed').innerText(),/120분/);
+  assert.match(await page.locator('#gift-box .gift-clock').innerText(),/\d+:\d{2}/);
   assert.ok(await page.locator('#gift-box').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().width<=innerWidth));
   await page.screenshot({path:'event-qa-'+name+'-game.png'});
   await page.getByRole('button',{name:'닫기',exact:true}).click();
@@ -59,45 +57,41 @@ try{
   });
   await page.locator('#desk-gift').click();
   const claim=page.locator('#gift-box [data-claim]');
-  await page.getByRole('button',{name:'티켓 6장 모두 받기',exact:true}).waitFor();
+  await page.getByRole('button',{name:'모두 받기',exact:true}).waitFor();
   await claim.click();
-  await page.locator('#gift-box [role=status]').getByText('수령 완료').waitFor();
-  assert.equal(await page.locator('#gift-box .gift-count').innerText(),'1 / 4');
-  assert.equal(await claim.innerText(),'선물 받기 완료 (1/4)');
-  assert.equal(await page.locator('#gift-box [aria-current="step"]').getAttribute('data-step'),'2');
+  await page.locator('#gift-box [role=status]').getByText('티켓 6장 지급').waitFor();
+  assert.equal(await claim.count(),0);
+  assert.match(await page.locator('#gift-box .inbox-event').first().innerText(),/60분 접속 선물/);
   await page.screenshot({path:'event-qa-'+name+'-receipt.png'});
   const saved=await page.evaluate(()=>({gift:state.career.giftTickets,weekend:state.career.eventCampaigns.weekendTickets,total:FIFOSPlayerPacks.earned(state.career).total}));
-  assert.deepEqual(saved,{gift:6,weekend:10,total:19});
+  assert.deepEqual(saved,{gift:6,weekend:10,total:66});
   await page.reload({waitUntil:'domcontentloaded'});
-  const resume=page.locator('.resume-club[data-save]').filter({hasText:'이벤트 QA'}),gift=page.locator('#desk-gift');
+  const resume=page.locator('.career-slot-open[data-save]').filter({hasText:'이벤트 QA'}),gift=page.locator('#desk-gift');
   await local.or(resume).or(gift).first().waitFor({timeout:45000});
   if(await local.isVisible())await local.click();
   await resume.or(gift).first().waitFor({timeout:45000});
   if(await resume.isVisible())await resume.click({timeout:30000});
   await page.locator('#desk-gift').click({timeout:30000});
-  await page.locator('#gift-box .gift-weekend').getByText('오늘 지급 완료').waitFor();
-  assert.ok(await page.locator('#gift-box [data-claim]').isDisabled());
-  assert.equal(await page.locator('#gift-box [data-claim]').innerText(),'선물 받기 완료 (1/4)');
-  assert.equal(await page.locator('#gift-box .gift-count').innerText(),'1 / 4');
-  assert.equal(await page.locator('#gift-box [data-step="1"] small').innerText(),'선물 받기 완료');
-  assert.equal(await page.locator('#gift-box [data-step="2"] small').innerText(),'접속 진행 중');
+  await page.locator('#gift-box .gift-empty').waitFor();
+  assert.equal(await page.locator('#gift-box [data-claim]').count(),0);
+  assert.match(await page.locator('#gift-box .inbox-event').first().innerText(),/60분 접속 선물/);
   assert.deepEqual(await page.evaluate(()=>({gift:state.career.giftTickets,weekend:state.career.eventCampaigns.weekendTickets,total:FIFOSPlayerPacks.earned(state.career).total})),saved);
   await page.locator('#gift-box header button').click();
   await page.locator('.career-all').click();
   await page.locator('.career-map [data-tab=packs]').click();
   const balance=page.locator('.pack-balance strong').first();
   await balance.waitFor();
-  assert.equal(await balance.innerText(),'19');
+  assert.equal(await balance.innerText(),'66');
   // Sunday begins at 15:00 UTC. A shop already on screen must get the new balance.
   await page.clock.setFixedTime(new Date('2026-12-26T15:00:00Z'));
-  await page.waitForFunction(()=>document.querySelector('.pack-balance strong')?.textContent==='29');
-  assert.equal(await page.locator('.frame-tickets b').innerText(),'29');
+  await page.waitForFunction(()=>document.querySelector('.pack-balance strong')?.textContent==='76');
+  assert.equal(await page.locator('.frame-tickets b').innerText(),'76');
   await page.locator('#desk-gift').click();
-  await page.locator('#gift-box .gift-weekend').getByText('오늘 지급 완료').waitFor();
+  await page.locator('#gift-box .gift-empty').waitFor();
   assert.deepEqual(await page.evaluate(()=>{
    const c=core.read(careerStorage()).find(row=>row.id===state.career.id);
    return [c.eventCampaigns.weekendTickets,c.giftTickets,FIFOSPlayerPacks.earned(c).total];
-  }),[20,6,29]);
+  }),[20,6,76]);
   await page.locator('#gift-box header button').click();
   // Use actual pack opening and exchange logic in an isolated local QA career.
   await page.waitForFunction(()=>Array.isArray(packPlayers)&&packPlayers.length>0);
@@ -110,7 +104,7 @@ try{
   await page.locator('.career-map [data-tab=cards]').click();
   await page.locator('[data-card-trade-open]').click();
   const trade=page.locator('#card-trade-dialog[open]');
-  await trade.waitFor();assert.ok(await trade.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await trade.waitFor();assert.ok(await trade.evaluate(el=>el.scrollWidth<=el.clientWidth+1));assert.ok(await trade.locator('.card-trade-list .trade-player-visual img').count()>=5);
   for(let i=0;i<5;i++)await trade.locator('.card-trade-list [aria-pressed=false]:enabled').first().click();
   const bounds=await trade.locator('.card-trade-summary strong').last().innerText();
   assert.match(bounds,/^\d+–\d+$/);
@@ -122,8 +116,8 @@ try{
    return {record:c.specialPacks.history.at(-1),counts:FIFOSPlayerPacks.cardCopies(c).reduce((a,x)=>(a[x.state]=(a[x.state]||0)+1,a),{}),spent:c.specialPacks.spent};
   });
   const [lo,hi]=bounds.split('–').map(Number);
-  assert.equal(traded.record.packId,'trade');assert.ok(traded.record.tradeOVR>=lo&&traded.record.tradeOVR<=hi);
-  assert.equal(traded.counts.traded,5);assert.equal(traded.counts.storage,1);assert.equal(traded.spent,5);
+  assert.equal(traded.record.packId,'trade');assert.ok(traded.record.tradeLegend||traded.record.tradeOVR>=lo&&traded.record.tradeOVR<=hi);
+  assert.equal(traded.counts.traded,5);assert.equal(traded.counts.storage,1);assert.equal(traded.spent,3);
   await page.locator('#pack-reveal [data-pack-close]').click();
   // Render the real European and player-record panels with isolated historical data.
   // Do not replace the user's saved career or write artificial match results.

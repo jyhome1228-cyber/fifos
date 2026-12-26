@@ -87,3 +87,20 @@ body.game #game-app .career-setup .draft-orbit-flow .draft-orbit[data-orbit-view
 body.game #game-app .career-setup #manager:focus{border-color:#72dcff}
 body.game #game-app .career-setup #manager[aria-invalid=true]{color:#ffd6d0;border-color:#ff8876}
 body.game #game-app .career-setup .select-club-hero{background:#102944}
+
+/* All three career slots are available directly from the launch screen. */
+#game-app .career-launch-scene .career-slots{display:grid;gap:8px}
+#game-app .career-launch-scene .career-slot{display:grid;grid-template-columns:minmax(0,1fr) auto;background:#0d2843e6;border:1px solid #91afc665;min-width:0}
+#game-app .career-launch-scene .career-slot-open{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;text-align:left;gap:12px;padding:12px 10px 12px 14px;background:transparent;border:0;color:white;cursor:pointer;min-width:0}
+#game-app .career-launch-scene .career-slot-open:hover{background:#255273}
+#game-app .career-launch-scene .career-slot-mark{width:54px;height:54px;object-fit:contain}
+#game-app .career-launch-scene .career-slot-open>span:nth-child(2),#game-app .career-launch-scene .career-slot-empty>span:last-child{display:grid;gap:4px;min-width:0}
+#game-app .career-launch-scene .career-slot strong,#game-app .career-launch-scene .career-slot-empty strong{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+#game-app .career-launch-scene .career-slot small,#game-app .career-launch-scene .career-slot-empty small{font-size:12px;line-height:1.3;color:#ccdeee;overflow-wrap:anywhere}
+#game-app .career-launch-scene .career-slot-play{font-size:11px;white-space:nowrap;color:#cce7ff}
+#game-app .career-launch-scene .career-slot-delete{padding:0 12px;background:transparent;border:0;border-left:1px solid #ffffff24;color:#c4d4e1;font-size:11px;cursor:pointer}
+#game-app .career-launch-scene .career-slot-delete:hover{color:#fff;background:#823f42}
+#game-app .career-launch-scene .career-slot-empty{display:flex;align-items:center;gap:12px;min-height:62px;text-align:left;background:#102b45a8;color:#fff;border:1px dashed #9ebdd190;padding:12px 14px;cursor:pointer}
+#game-app .career-launch-scene .career-slot-empty:hover{background:#214762}
+#game-app .career-launch-scene .career-slot-plus{font-size:25px;width:30px;text-align:center;color:#a8d9f7}
+@media(max-width:380px){#game-app .career-launch-scene .career-slot-open{gap:7px;padding:10px 7px;grid-template-columns:40px minmax(0,1fr) auto}#game-app .career-launch-scene .career-slot-mark{width:40px;height:40px}#game-app .career-launch-scene .career-slot-play{font-size:10px}#game-app .career-launch-scene .career-slot-delete{padding-inline:8px}}

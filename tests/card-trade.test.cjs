@@ -35,3 +35,15 @@ assert.throws(()=>P.tradeCards(sold,players,ids,()=>0),/이미 사용/);
 const dup={...career,specialPacks:{...career.specialPacks,owned:["p60"],history:records.map(r=>({...r,playerId:"p60"}))}};
 assert.equal(P.tradeCards(dup,players,ids,()=>0).next.specialPacks.history.length,6);
 console.log("5-copy exchange, exact OVR limits, no ticket/EP charge, registered/sold exclusion, duplicate-card use, receipt persistence PASS");
+
+// Exact 5% independent legend roll, old receipt readability, and no double consumption.
+const legend={id:"legend-test",nameKo:"검수 레전드",overall:97,position:"ST",collection:"legend",stats:{shooting:97}};
+const withLegend=[...players,legend];
+for(const [roll,expected] of [[0,true],[.049999,true],[.05,false],[.99999,false]]){
+ let first=true;const result=P.tradeCards(career,withLegend,ids,()=>{if(first){first=false;return roll}return .5});
+ assert.equal(result.record.tradeLegend,expected);
+ assert.equal(result.player.id==="legend-test",expected);
+ assert.equal(P.ledger(result.next,withLegend).spent,10);
+ assert.equal(P.cardCopies(result.next).filter(c=>c.state==="traded").length,5);
+}
+console.log("Legend probability boundary 5% PASS");

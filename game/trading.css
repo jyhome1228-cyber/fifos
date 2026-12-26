@@ -127,3 +127,47 @@
 #game-app #card-trade-dialog footer p{font-size:12px;line-height:1.5;margin:0 0 8px;word-break:keep-all}
 #game-app #card-trade-dialog footer button{width:100%;min-height:44px}
 @media(max-width:540px){#game-app .card-trade-entry{padding:10px;gap:5px}#game-app .card-trade-entry h3{font-size:14px}#game-app .card-trade-list{grid-template-columns:1fr}#game-app .card-trade-summary strong{font-size:16px}#game-app .card-trade-selection{padding:7px;gap:3px}#game-app .card-trade-slot{min-height:74px;font-size:10px}#game-app .card-trade-slot button{padding:3px}#game-app .card-trade-slot b{font-size:15px}#game-app .card-trade-slot small{font-size:9px}}
+
+/* Portrait cards, visible materials and a lightweight exchange sequence. */
+#game-app #card-trade-dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+#game-app .card-trade-selection{gap:6px;padding:10px;background:#eaf0f6}
+#game-app .card-trade-slot{aspect-ratio: .83;min-height:0;position:relative}
+#game-app .card-trade-slot button,#game-app .card-trade-list button{position:relative;display:block;padding:0;border:0;background:transparent;min-height:0;text-align:center}
+#game-app .card-trade-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#game-app .card-trade-list button{min-width:0;outline:1px solid transparent}
+#game-app .card-trade-list button[aria-pressed=true]{outline:3px solid #3b78a2;outline-offset:1px;background:#fff}
+#game-app .card-trade-list button:disabled{opacity:.5}
+#game-app .trade-player-card{display:flex;flex-direction:column;position:relative;min-width:0;border:3px solid var(--trade-tier,#8aa2b7);background:#fff;box-sizing:border-box;height:100%;overflow:hidden}
+#game-app .trade-player-visual{width:100%;aspect-ratio:1.05;position:relative;display:block;overflow:hidden;background:linear-gradient(145deg,#f9fafc,#dbe5ed)}
+#game-app .trade-player-visual .pack-face{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#game-app .trade-player-visual .pack-face img{position:absolute;max-width:none;max-height:none;object-fit:fill}
+#game-app .trade-player-rating{position:absolute;top:5px;left:5px;display:grid;text-align:left;gap:0;color:#12263d;text-shadow:0 0 3px #fff,0 0 5px #fff}
+#game-app .trade-player-rating b{font-size:clamp(16px,3vw,24px);font-weight:900;line-height:1}
+#game-app .trade-player-rating small{font-size:11px;font-weight:850;color:#142c44}
+#game-app .trade-player-name{flex:1;display:grid;align-content:center;gap:2px;min-height:35px;padding:5px 3px;background:#122d47;color:#fff;line-height:1.2;text-align:center}
+#game-app .trade-player-name strong{font-size:11px;overflow-wrap:anywhere;color:#fff}
+#game-app .trade-player-name small{font-size:10px;color:#c4d6e7}
+#game-app .trade-check,#game-app .trade-remove{display:none}
+#game-app .card-trade-list button[aria-pressed=true] .trade-check,#game-app .trade-remove{display:grid;place-items:center;position:absolute;right:3px;top:3px;width:23px;height:23px;background:#1c4b70;color:white;font-size:14px;font-weight:800}
+#game-app .trade-slot-placeholder{display:grid;gap:4px;justify-items:center;color:#728ca0}
+#game-app .trade-slot-placeholder b{font-size:23px}
+#game-app .trade-odds{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;color:#587086}
+#game-app .trade-odds b{color:#92651c}
+#game-app #card-trade-dialog.trade-reveal-stage[open]{display:grid;grid-template-rows:auto minmax(220px,1fr) auto;background:#0d2037;border-color:#6989a4;color:white}
+#game-app .trade-merge{position:relative;min-height:340px;overflow:hidden;display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse at center,#204e76,#0d2037 65%)}
+#game-app .trade-merge-cards{position:absolute;inset:30px 0 70px;display:flex;align-items:center;justify-content:center;gap:5px;z-index:2}
+#game-app .trade-merge-cards .trade-player-card{height:auto;width:clamp(45px,15%,110px);animation:trade-consume 1.4s cubic-bezier(.3,.1,.4,1) both;transform:translateX(0);will-change:transform,opacity}
+#game-app .trade-merge-core{width:90px;aspect-ratio:.75;border:2px solid var(--trade-accent);background:#15334c;display:grid;place-items:center;color:var(--trade-accent);font-weight:900;font-size:29px;box-shadow:0 0 38px var(--trade-accent);opacity:0;animation:trade-core 1.75s ease-out forwards}
+#game-app .trade-merge-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,var(--trade-accent),transparent 48%);opacity:0;animation:trade-light 1.75s ease-out both}
+#game-app .trade-merge-label{position:absolute;bottom:27px;text-align:center;display:grid;gap:4px;z-index:3}
+#game-app .trade-merge-label strong{font-size:17px}
+#game-app .trade-merge-label small{font-size:12px;color:#b4cae0}
+#game-app .trade-load{position:absolute;bottom:13px;width:min(180px,52%);height:3px;background:#ffffff24}
+#game-app .trade-load i{display:block;height:100%;background:var(--trade-accent);animation:trade-load 1.8s linear both;transform-origin:left}
+#game-app .trade-reveal-stage footer{background:#122a42;color:white}
+@keyframes trade-consume{0%,20%{opacity:1;transform:translateX(0) scale(1)}75%{opacity:1;transform:translateX(calc((2 - var(--i))*105%)) scale(.7)}100%{opacity:0;transform:translateX(calc((2 - var(--i))*105%)) scale(.08)}}
+@keyframes trade-core{0%,50%{opacity:0;transform:scale(.65)}78%,100%{opacity:1;transform:scale(1)}}
+@keyframes trade-light{0%,60%{opacity:0}78%{opacity:.7}100%{opacity:.12}}
+@keyframes trade-load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:540px){#game-app .card-trade-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#game-app .card-trade-selection{gap:3px;padding:6px}#game-app .card-trade-selection .trade-player-card{border-width:2px}#game-app .card-trade-selection .trade-player-rating{top:3px;left:2px}#game-app .card-trade-selection .trade-player-rating b{font-size:15px}#game-app .card-trade-selection .trade-player-rating small{font-size:8px}#game-app .card-trade-selection .trade-player-name{min-height:24px;padding:3px 1px}#game-app .card-trade-selection .trade-player-name strong{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#game-app .card-trade-selection .trade-player-name small{display:none}#game-app .trade-remove{width:18px;height:18px;top:2px;right:2px}#game-app .trade-merge{min-height:260px}#game-app .trade-odds{gap:6px;font-size:11px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){#game-app .trade-merge *{animation:none!important}#game-app .trade-merge-core{opacity:1}}

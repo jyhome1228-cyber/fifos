@@ -43,6 +43,17 @@
   const received=Math.min(4,Math.max(0,c.giftDays?.[r.day]||legacy));
   return {elapsed,reached,received,pending,older,total:r.items.reduce((sum,x)=>sum+x.value,0),complete:received===4};
  }
+ // Welcome entitlement is independent of the selected career; QA never receives it.
+ function welcomeAvailable(c,mode,records=[],info={}){
+  if(c?.qaScenario||c?.welcomeBundle===1||records.some(x=>x.welcomeBundle===1))return false;
+  if(mode==="cloud")return info.welcomePending===true;
+  if(mode!=="local")return false;
+  try{return localStorage.getItem("fe.welcome.received.v1")!=="1"}catch{return false}
+ }
+ function giftView(c,r,status,welcome){
+  const a=attendance(c,r),next=a.reached<4?a.reached+1:0;
+  return {attendance:a,welcome:!!welcome,ready:r.items.length,showAttendance:!!next||r.items.length>0,next,showWeekend:status.weekend&&!status.weekendPaid,showBurning:status.games<20,burningGoal:status.games<10?10:20};
+ }
  const hash=id=>Array.from(id).reduce((h,x)=>(h*31+x.charCodeAt(0))>>>0,17);
  function terms(c,p){
 
@@ -117,5 +128,5 @@
   const p=c.freeAgents?.find(x=>x.id===id);if(!p)throw Error("계약할 수 없는 선수입니다.");
   return {...charge(c,id,2,terms(c,p).demand),freeAgents:c.freeAgents.filter(x=>x.id!==id),contracts:{...c.contracts,[id]:{years:2,wage:terms(c,p).demand,renewedSeason:c.season}}};
  }
- root.ClubDesk={settlementPreview,estimate,renewMany,fee,settle,sign,step,date,load,key,advance,claim,attendance,terms,renew};
+ root.ClubDesk={giftView,welcomeAvailable,settlementPreview,estimate,renewMany,fee,settle,sign,step,date,load,key,advance,claim,attendance,terms,renew};
 })(globalThis);

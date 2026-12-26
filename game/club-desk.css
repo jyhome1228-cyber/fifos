@@ -331,3 +331,29 @@
  #gift-box .gift-event-status,#gift-box .gift-footer-summary{font-size:12px}
  #gift-box .gift-steps .next small{line-height:1.3}
 }
+
+/* Reward inbox: remove claimed items instead of keeping completed tiles. */
+body.game #gift-box.gift-inbox-dialog{width:min(500px,calc(100vw - 24px));background:#fff;max-height: min(84dvh,720px)}
+body.game #gift-box.gift-inbox-dialog .gift-body{padding:16px;display:grid;gap:18px;overflow:auto;background:#fff}
+#gift-box.gift-inbox-dialog h3{margin:0 0 9px;font-size:14px;font-weight:800;color:#17344f}
+#gift-box.gift-inbox-dialog h3>b{color:#b48023;margin-left:4px}
+#gift-box.gift-inbox-dialog .gift-inbox,#gift-box.gift-inbox-dialog .gift-active{display:grid;gap:0;min-width:0}
+#gift-box.gift-inbox-dialog .gift-active[hidden]{display:none}
+#gift-box.gift-inbox-dialog .inbox-row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #e0e7ee}
+#gift-box.gift-inbox-dialog .inbox-row>div{display:grid;gap:2px;min-width:0}
+#gift-box.gift-inbox-dialog .inbox-row strong,#gift-box.gift-inbox-dialog .inbox-event strong{font-size:14px;line-height:1.35;color:#17344f}
+#gift-box.gift-inbox-dialog .inbox-row small,#gift-box.gift-inbox-dialog .inbox-event small{display:block;font-size:12px;line-height:1.45;color:#567086}
+#gift-box.gift-inbox-dialog .inbox-row button{background:#1c405d;color:white;border:0;border-radius:0;padding:10px 13px;width:auto;min-width:64px;min-height:40px;font-size:13px;font-weight:800;white-space:nowrap}
+#gift-box.gift-inbox-dialog .inbox-row button:disabled{opacity:.5}
+#gift-box.gift-inbox-dialog .gift-ticket-art{width:56px;height:36px;display:grid;place-items:center;position:relative;color:#eac274;filter:drop-shadow(0 2px 2px #102a4822)}
+#gift-box.gift-inbox-dialog .gift-ticket-art svg{position:absolute;inset:0}
+#gift-box.gift-inbox-dialog .gift-ticket-art b{z-index:1;font-size:12px;margin-left:24px;color:#694a1d}
+#gift-box.gift-inbox-dialog .gift-empty{display:flex;align-items:center;gap:10px;background:#f2f6f9;padding:16px;color:#49647a;font-size:13px}
+#gift-box.gift-inbox-dialog .gift-empty span{font-size:17px;color:#52748e}
+#gift-box.gift-inbox-dialog .inbox-event{padding:12px 0;border-top:1px solid #dce5ec;display:grid;gap:10px}
+#gift-box.gift-inbox-dialog .inbox-event-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#gift-box.gift-inbox-dialog .inbox-event-head>b{color:#254e73;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#gift-box.gift-inbox-dialog progress{height:5px;border:0;accent-color:#3c729f}
+#gift-box.gift-inbox-dialog .gift-toast:empty{display:none}
+#gift-box.gift-inbox-dialog .gift-toast:not(:empty){padding:10px 12px;background:#133650;color:#fff;font-size:13px;font-weight:700}
+@media(max-width:380px){body.game #gift-box.gift-inbox-dialog .gift-body{padding:12px;gap:14px}#gift-box.gift-inbox-dialog .inbox-row{grid-template-columns:50px minmax(0,1fr) auto;gap:6px}#gift-box.gift-inbox-dialog .gift-ticket-art{transform:scale(.85);transform-origin:left center}#gift-box.gift-inbox-dialog .inbox-row button{min-width:50px;padding:8px;font-size:12px}}

@@ -17,7 +17,7 @@ async function runTransaction(db,fn){
 }
 const ctx={db:{},doc:(_, ...p)=>p.join("/"),serverTimestamp:()=>0,runTransaction,MAX_PARTS:40,
  current:s=>ctx.session===s,publish(){},packCareer:async c=>({codec:"utf8",parts:[JSON.stringify(c)]})};
-vm.runInNewContext(slice("const ref=","// Routine saves")+slice("function checkHeader","async function loadSlot")+slice("async function writeSlot","async function removeSlot")+slice("export async function claimManagerPrizes","export async function deleteCareer").replace("export ",""),ctx);
+vm.runInNewContext(slice("const ref=","// Routine saves")+slice("function checkHeader","async function loadSlot")+slice("async function writeSlot","async function removeSlot")+slice("export async function claimManagerPrizes","export async function claimWelcome").replace("export ",""),ctx);
 function device(slot){
  const record={id:slot,season:"2026/27",round:1};
  const state={uid:"a",pending:new Map(),slots:[{slot,record,revision:1}],managerPrizes:[]};
