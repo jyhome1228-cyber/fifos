@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Paris Meridian FC emblem">
+ <path d="M200 17 331 64 377 191 331 312 200 383 69 312 23 191 69 64Z" fill="#101D35" stroke="#E3E8EC" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M200 33 319 76 360 191 319 302 200 364 81 302 40 191 81 76Z" fill="none" stroke="#DBE3E9" stroke-width="3"/>
+ <path d="M200 61 287 145 200 239 113 145Z" fill="none" stroke="#DBE3E9" stroke-width="5"/>
+ <path d="M200 61 223 133 287 145 223 163 200 239 177 163 113 145 177 133Z" fill="#DBE3E9"/>
+ <path d="M200 79 207 139 266 145 207 153 200 221 193 153 134 145 193 139Z" fill="#101D35"/>
+ <path d="M200 61 223 133 207 139 200 79Z M200 239 177 163 193 153 200 221Z" fill="#D54A44"/>
+ <path d="M88 184h45m134 0h45" stroke="#D54A44" stroke-width="7"/>
+ <text x="200" y="280" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="35" font-weight="700" letter-spacing="5" fill="#DBE3E9">PARIS</text>
+ <text x="200" y="306" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="1.4" fill="#DBE3E9">MERIDIAN FC</text>
+ <path d="M165 328h70" stroke="#D54A44" stroke-width="4"/>
+ <text x="200" y="347" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#DBE3E9">1919</text>
+</svg>
