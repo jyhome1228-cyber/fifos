@@ -1,0 +1,59 @@
+/* Read-only legend encyclopedia uses the shared FE player card and navy UI. */
+.legend-catalog{color:#16334c;background:#fff;border:1px solid #cad7df;min-width:0}
+.legend-catalog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(105deg,#112a42,#1a435e);color:white;padding:15px 20px;min-height:52px}
+.legend-catalog-head h2{margin:0;font-size:18px;font-weight:750}
+.legend-catalog-head>div{font-size:13px;color:#d6e5ef;font-weight:600;white-space:nowrap}
+.legend-catalog-head strong{color:#ffdc98;font-size:17px;font-variant-numeric:tabular-nums}
+.legend-catalog-tools{display:grid;gap:12px;padding:16px 20px;border-bottom:1px solid #d6e1e7}
+.legend-catalog-series{display:flex;flex-wrap:wrap;gap:5px}
+#game-app .legend-catalog-series button{flex:0 0 auto;padding:9px 11px;min-height:39px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #cad7df;border-top:2px solid #b28b46;border-radius:0;background:#fff;color:#17364d;font-size:12px;font-weight:700;white-space:nowrap}
+#game-app .legend-catalog-series button:first-child{border-top-color:#8fa6b7}
+#game-app .legend-catalog-series button[aria-pressed=true]{background:#173951;color:#fff;border-color:#173951;box-shadow:inset 0 -3px #8fd1ef}
+.legend-catalog-series button span{font-size:11px;opacity:.78;font-variant-numeric:tabular-nums}
+.legend-catalog-filters{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}
+#game-app .legend-catalog-search{width:min(100%,420px);min-width:0;min-height:40px;border:1px solid #c4d3dd;border-radius:0;padding:8px 10px;background:#fff;color:#17364d;font:inherit;font-size:13px}
+.legend-catalog-filters label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650;white-space:nowrap;min-height:38px;cursor:pointer}
+.legend-catalog-filters input[type=checkbox]{accent-color:#1d4a68;width:17px;height:17px}
+.legend-catalog-results{scroll-margin:96px;padding:14px 20px 20px}
+.legend-catalog-result{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:650;color:#516b7d;margin-bottom:10px}
+.legend-catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px;align-items:start;background:#e8eff4;padding:10px}
+#game-app .legend-catalog-card{min-width:0;width:100%;padding:6px;border:1px solid #c9d6df;background:#fff;border-radius:0;color:#243c50;display:grid;gap:6px;align-content:start;text-align:center}
+#game-app .legend-catalog-card:hover,#game-app .legend-catalog-card:focus-visible{outline:2px solid #5495be;outline-offset:-2px;background:#f5f9fc}
+.legend-catalog-card .pack-player-card{width:100%;max-width:100%;min-width:0;display:block}
+.legend-card-status{display:block;font-size:11px;font-weight:650;color:#657c8b;line-height:1.2;padding:4px 0;text-align:center;border-top:1px solid #e2e9ee}
+.legend-card-status[data-owned=true]{color:#206448;background:#ecf5ef}
+.legend-catalog-empty{padding:50px 14px;text-align:center;color:#587082;font-size:14px;background:#f2f6f9}
+.legend-catalog-pages{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:16px;color:#1d3a50;font-size:13px;font-weight:750;font-variant-numeric:tabular-nums}
+#game-app .legend-catalog-pages button{min-height:38px;min-width:70px;background:#15364f;color:#fff;border:1px solid #15364f;border-radius:0;padding:8px 14px;font-size:13px;font-weight:700}
+#game-app .legend-catalog-pages button:disabled{background:#edf2f5;border-color:#d2dde5;color:#81929f;cursor:default}
+.legend-catalog-loading{padding:26px;background:#fff;color:#28465d;border:1px solid #cad7df}
+.legend-catalog-loading h2{font-size:17px;margin:0 0 12px}
+.legend-catalog-loading p{font-size:13px;margin:0 0 10px}
+#game-app dialog.legend-profile-dialog{width:min(820px,94vw);max-width:94vw;max-height:92dvh;border:1px solid #52758c;padding:0;margin:auto;background:#fff;color:#17334a;overflow:auto;text-align:left}
+.legend-profile-dialog::backdrop{background:#031321c9;backdrop-filter:blur(3px)}
+.legend-profile-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#13334d;color:#fff;padding:12px 18px}
+.legend-profile-header h2{margin:0;font-size:16px;font-weight:750}
+#game-app .legend-profile-header button{display:grid;place-items:center;color:#fff;background:transparent;border:1px solid #ffffff55;border-radius:0;width:34px;height:34px;font-size:25px;line-height:1;padding:0}
+.legend-profile-body{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:24px;padding:22px}
+.legend-profile-card{align-self:start;min-width:0}
+.legend-profile-card .pack-player-card{width:100%;max-width:none}
+.legend-profile-data{min-width:0;display:grid;gap:12px}
+.legend-profile-series{color:#866125;font-size:13px;font-weight:750}
+.legend-profile-name{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.legend-profile-name h3{font-size:24px;font-weight:800;line-height:1.2;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.legend-profile-name p{font-size:12px;color:#536d7f;margin:4px 0 0}
+.legend-profile-name>div:last-child{display:grid;justify-items:end;flex:none;line-height:1.1}
+.legend-profile-name small{font-weight:700;font-size:11px;letter-spacing:.05em;color:#667f90}
+.legend-profile-name strong{font-size:35px;font-weight:850;color:#154a69}
+.legend-profile-title{font-size:13px;margin:0;color:#516e81}
+.legend-profile-meta{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.legend-profile-meta div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #dce5eb;padding:8px 0;font-size:12px;min-width:0}
+.legend-profile-meta dt{color:#5c7587;white-space:nowrap}
+.legend-profile-meta dd{margin:0;word-break:keep-all;overflow-wrap:anywhere;text-align:right;font-weight:700}
+.legend-profile-data h4{margin:3px 0 0;font-size:14px;font-weight:750}
+.legend-profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.legend-profile-stats>div{display:grid;grid-template-columns:1fr auto;gap:5px;padding:8px;background:#f0f4f7;color:#233c50;font-size:12px;min-width:0}
+.legend-profile-stats b{font-variant-numeric:tabular-nums}
+.legend-profile-stats i{grid-column:1/-1;height:4px;background:linear-gradient(90deg,#346485 var(--stat),#d2dde5 var(--stat))}
+@media(max-width:800px){.legend-catalog-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:8px}.legend-catalog-results,.legend-catalog-tools{padding:12px}.legend-catalog-head{padding:12px}.legend-catalog-series{gap:5px}}
+@media(max-width:480px){.legend-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:7px}.legend-catalog-filters{flex-wrap:wrap;gap:4px}.legend-catalog-filters label{min-height:30px}.legend-catalog-search{flex:1 0 100%;width:100%}.legend-catalog-series button{flex:1 1 auto!important;min-height:38px!important;padding:7px 8px!important}.legend-catalog-head h2{font-size:16px}.legend-catalog-head strong{font-size:15px}.legend-profile-body{grid-template-columns:1fr;padding:14px;gap:15px}.legend-profile-card{width:min(160px,60%);margin:auto}.legend-profile-data{gap:10px}.legend-profile-name h3{font-size:20px}}

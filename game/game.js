@@ -2207,7 +2207,7 @@ const CAREER_NAV=[
  {id:"news",label:"구단 소식",target:"news",tabs:["news"]},
  {id:"matches",label:"경기",target:"match",tabs:["match","schedule","standings","world","records","cups","europe","legendary"],sub:[["match","경기 준비"],["schedule","일정"],["standings","리그 순위"],["world","전체 리그 · 승강제"],["records","선수 기록"],["cups","국내 컵"],["europe","유럽 대항전"],["legendary","레전더리 리그"]]},
  {id:"club",label:"구단관리",target:"club",tabs:["club","finance","contracts"],sub:[["club","구단 정보"],["finance","구단 재정 · 스폰서"],["contracts","선수 계약 · FA"]]},
- {id:"players",label:"선수관리",target:"squad",tabs:["squad","lineup"],sub:[["squad","선수단"],["lineup","전술 · 선발 명단"]]},
+ {id:"players",label:"선수관리",target:"squad",tabs:["squad","lineup","legend-catalog"],sub:[["squad","선수단"],["lineup","전술 · 선발 명단"],["legend-catalog","선수 도감"]]},
  {id:"packs",label:"선수팩",target:"packs",tabs:["packs"]},
  {id:"market",label:"이적시장",target:"market",tabs:["market"]},
  {id:"cards",label:"카드관리",target:"cards",tabs:["cards"]},
@@ -2784,7 +2784,20 @@ function handleBulkCard(b){
  syncBulkCards();b.focus({preventScroll:true});return true;
 }
 function resetPackUI(){clearTimeout(packTimer);packTimer=null;packUI={fast:!!packUI.fast,collectionMode:"owned",filter:"all",error:"",reveal:null};}
-function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);if(packRequest)return packRequest;packLoadError="";packRequest=fetch(new URL("data/special-players.json?v=historical-legend1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues);window.FIFOSRoster?.setCatalog(packPlayers);}).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards"].includes(state.tab))render()});return packRequest;}
+function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);if(packRequest)return packRequest;packLoadError="";packRequest=fetch(new URL("data/special-players.json?v=historical-legend1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues);window.FIFOSRoster?.setCatalog(packPlayers);}).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards","legend-catalog"].includes(state.tab))render()});return packRequest;}
+let legendCatalogUI={};
+function legendCatalogContext(s,t){
+ if(legendCatalogUI.careerId!==s.id)legendCatalogUI={careerId:s.id,series:"all",query:"",ownedOnly:false,page:0};
+ return {ui:legendCatalogUI,status:FIFOSLegendCatalog.ownership(FIFOSPlayerPacks.cardCopies(s),t.players,window.FIFOSRoster?.clubCards(s)||[])};
+}
+function legendCatalogPanel(s,t){
+ if(!packPlayers){
+  if(!packRequest&&!packLoadError)loadSpecialPacks();
+  return '<section class="legend-catalog-loading"><h2>선수 도감</h2><p role="status">'+(packLoadError?esc(packLoadError):"레전드 선수 데이터를 불러오는 중…")+'</p>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</section>';
+ }
+ const {ui,status}=legendCatalogContext(s,t);
+ return FIFOSLegendCatalog.view(packPlayers,status,base,ui);
+}
 function packPanel(s,dialogOnly=false,reveal=packUI.reveal){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpecialPacks();return '<section class="pack-workspace"><header class="pack-head"><div><h2>'+(state.tab==="cards"?"카드관리":"선수팩")+'</h2><p>'+(packLoadError?esc(packLoadError):"선수팩 데이터를 불러오는 중…")+'</p></div>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</header></section>';}try{return window.FIFOSPlayerPacks.view(s,packPlayers,base,{...packUI,reveal,dialogOnly,lazyOdds:true,rosterIds:dialogOnly&&reveal&&!reveal.detail&&(reveal.phase==="opening"||reveal.quote||reveal.boxTickets)?[]:byClub(s.clubId)?.players?.map(p=>p.id)||[],surface:state.tab==="cards"?"collection":"shop"});}catch(e){return '<section class="pack-workspace"><p role="alert" class="pack-error">'+esc(e.message)+'</p></section>'}}
 el.addEventListener("change",e=>{
  if(e.target.matches?.('input[name="pack-reveal-mode"]')&&state.tab==="packs")packUI.fast=e.target.value==="fast";
@@ -3139,7 +3152,7 @@ function animateCardTrade(result,dialog){
  dialog.addEventListener("cancel",event=>{event.preventDefault();finish()},{once:true});
  const timer=setTimeout(finish,packMotionReduced()?120:grade.id==="legend"?2550:1950);
 }
-function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
+function handlePackAction(b){if(state.page!=="dashboard"||(!["packs","cards"].includes(state.tab)&&!(state.tab==="legend-catalog"&&b.dataset.packRetry)))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
  if(d.cardTradeOpen!==undefined||d.cardTradePick!==undefined||d.cardTradeClose!==undefined||d.cardTradeConfirm!==undefined){
   if(state.tab!=="cards"||!packPlayers||cardTradeAnimating)return true;
   if(d.cardTradeClose!==undefined){closeCardTrade();return true;}
@@ -3215,12 +3228,13 @@ function dashboard(){
 
  let body="";
  if(state.tab==="finance")body=financePage(s,t,l);if(state.tab==="news")body=newsPage(s,t);if(state.tab==="contracts")body=contractPanel(s,t);if(state.tab==="overview")body=careerHome(s,l,t,fixtures,next,current);if(state.tab==="club")body=clubPanel(s,t,l,current);
- if(state.tab==="squad")body=squadPanel(s,l,t,current);if(state.tab==="packs"||state.tab==="cards")body=packPanel(s);if(state.tab==="cards"){const count=window.FIFOSPlayerPacks.cardCopies(s).filter(c=>c.state==="storage").length+window.FIFOSRoster.clubCards(s).length;body='<div class="five-banner"><div><small>COLLECTION · '+s.season+'</small><h2>카드 관리</h2></div><strong>'+count+'장 보관</strong></div>'+(packUI.notice?'<p class="card-transfer-notice" role="status">'+esc(packUI.notice)+'</p>':"")+bulkCardToolbar()+clubCardPanel(s)+body}if(state.tab==="market")body=marketPanel(s,t,true);if(state.tab==="training")body=plannedCareerPanel(state.tab,s,t,current);
+ if(state.tab==="squad")body=squadPanel(s,l,t,current);if(state.tab==="legend-catalog")body=legendCatalogPanel(s,t);if(state.tab==="packs"||state.tab==="cards")body=packPanel(s);if(state.tab==="cards"){const count=window.FIFOSPlayerPacks.cardCopies(s).filter(c=>c.state==="storage").length+window.FIFOSRoster.clubCards(s).length;body='<div class="five-banner"><div><small>COLLECTION · '+s.season+'</small><h2>카드 관리</h2></div><strong>'+count+'장 보관</strong></div>'+(packUI.notice?'<p class="card-transfer-notice" role="status">'+esc(packUI.notice)+'</p>':"")+bulkCardToolbar()+clubCardPanel(s)+body}if(state.tab==="market")body=marketPanel(s,t,true);if(state.tab==="training")body=plannedCareerPanel(state.tab,s,t,current);
  if(state.tab==="schedule")body=seasonCalendar(s,fixtures);
  if(state.tab==='lineup')body=lineupPanel(s,t);if(state.tab==='match')body=matchPanel(s,l,t,current);if(state.tab==='standings')body=rankPanel(s,l);if(state.tab==='world')body=worldSeasonPanel(s);if(state.tab==='records')body=statsPanel(s,l);if(state.tab==='cups')body=cupsPanel(s);if(state.tab==='europe')body=europePanel(s);if(state.tab==='legendary')body=legendaryPanel(s,t);
  el.innerHTML='<section class="workspace dashboard career-shell brand-shell" '+clubTint(t)+'>'+careerNav(state.tab,t)+'<div class="career-content">'+(state.tab==="overview"?body:'<div class="career-menu-view menu-'+esc(state.tab)+'">'+menuIntro(state.tab,s,l,fixtures)+body+'</div>')+'</div></section>';
  alignCareerNav();
  if(state.tab==="cards")syncBulkCards();
+ if(state.tab==="legend-catalog"&&packPlayers){const {ui,status}=legendCatalogContext(s,t);FIFOSLegendCatalog.mount(el.querySelector(".legend-catalog"),packPlayers,status,base,ui);}
  if(state.tab==="training"){
   const list=el.querySelector(".growth-roster-list"),active=list?.querySelector?.(".growth-player.active");
   if(active&&list.scrollWidth>list.clientWidth)list.scrollLeft=active.offsetLeft-(list.clientWidth-active.offsetWidth)/2;
