@@ -4,8 +4,17 @@
  // engine's fixed-step samples). Both presentations receive that same object.
  const script=root.document?.currentScript?.src;
  let modulePromise=null;
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
- function preload(){return rendererModule().then(m=>m.preload());}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function preload(s){
+  return rendererModule().then(m=>{
+   const assets=m.preload();
+   if(s?.matchView==="3d"&&s.frames?.length){
+    const model=root.FIFOSPitch.spatialFrame(s,1,0);
+    m.warmPortraits(model.players);
+   }
+   return assets;
+  });
+ }
  // All timestamps are in the simulation's five-second units. The packets
  // at 45' and 90' can contain several extra minutes of actual movement.
  function viewClock(s,minute,progress){
@@ -24,7 +33,8 @@
  }
  function mount(canvas,host,onSelect,onStatus,loadRenderer=rendererModule){
   const flat=root.FIFOSPitch.mount(canvas,onSelect);
-  let disposed=false,selected="2d",status="2d",camera="broadcast",zoom=1,view=null,request=0,last=null,appearance=null;
+  let disposed=false,selected="2d",status="2d",camera="broadcast",zoom=1,view=null,last=null,appearance=null;
+  let mounting=false,generation=0,releaseTimer=null;
   const report=(mode,message="")=>{status=mode;onStatus?.(mode,message);};
   function flatVisible(){canvas.style.visibility="visible";host.hidden=true;host.dataset.active="false";}
   function loadedVisible(){host.hidden=false;host.dataset.active="true";canvas.style.visibility="hidden";}
@@ -39,22 +49,61 @@
     catch(e){fallback(e);}
    }else flat?.drawModel?.(s,model);
   }
+  function cancelRelease(){
+   if(releaseTimer!==null){root.clearTimeout(releaseTimer);releaseTimer=null;}
+  }
+  function releaseView(){
+   cancelRelease();
+   generation++;
+   const old=view;view=null;
+   old?.destroy?.();
+  }
   function fallback(error){
-   request++;view?.destroy?.();view=null;selected="2d";flatVisible();
+   if(disposed)return;
+   releaseView();
+   if(selected!=="3d")return;
+   selected="2d";flatVisible();
    report("2d","3D 환경을 사용할 수 없어 2D로 전환했습니다.");
    if(root.console)console.warn("Career 3D renderer",error);drawCurrent(true);
   }
+  // A rapid 3D → 2D → 3D switch may happen while the model is decoding.
+  // Keep at most one mount in flight. If it acknowledged cancellation,
+  // finish releasing that context before starting a replacement.
+  async function activate(){
+   if(mounting)return;
+   mounting=true;
+   const serial=view?generation:++generation;
+   let aborted=false;
+   const cancelled=()=>aborted||=disposed||serial!==generation||selected!=="3d";
+   try{
+    if(!view){
+     const renderer=await loadRenderer();
+     if(cancelled())return;
+     const result=await renderer.mount(host,{onSelect,colors:last?.model.colors,model:last?.model,cancelled,
+      onError:error=>{if(!disposed&&serial===generation&&!aborted)fallback(error);}
+     });
+     if(cancelled()){result?.destroy?.();return;}
+     if(!result)throw Error("3D 경기장을 준비할 수 없습니다.");
+     view=result;
+    }
+    view.setCamera(camera);view.setZoom?.(zoom);loadedVisible();report("3d");drawCurrent(true);
+   }catch(error){if(!cancelled())fallback(error);}
+   finally{
+    mounting=false;
+    if(aborted&&!disposed&&selected==="3d"&&!view)activate();
+   }
+  }
   function setMode(mode){
    if(disposed||!["2d","3d"].includes(mode)||selected===mode)return;
-   selected=mode;const serial=++request;
-   if(mode==="2d"){flatVisible();report("2d");drawCurrent(true);return;}
-   // Never pause the match while the model or WebGL context is loading.
+   selected=mode;cancelRelease();
+   if(mode==="2d"){
+    // Keep a brief return path for camera comparisons, then release the
+    // hidden WebGL canvas, textures, rigs and listeners for a long 2D stay.
+    if(view)releaseTimer=root.setTimeout(releaseView,8000);
+    flatVisible();report("2d");drawCurrent(true);return;
+   }
    host.hidden=false;host.dataset.active="false";report("loading","3D 경기장 준비 중 · 경기는 계속 진행됩니다.");
-   const ready=view?Promise.resolve(view):loadRenderer().then(m=>{if(disposed||serial!==request)return null;return m.mount(host,{onSelect,onError:fallback,colors:last?.model.colors});});
-   ready.then(result=>{
-    if(!result)return;if(disposed||serial!==request){if(result!==view)result.destroy();return;}
-    view=result;view.setCamera(camera);view.setZoom?.(zoom);loadedVisible();report("3d");drawCurrent(true);
-   }).catch(e=>{if(!disposed&&serial===request)fallback(e);});
+   activate();
   }
   return {
    setMode,setZoom(value){zoom=value;view?.setZoom?.(value);drawCurrent(true);},setCamera(value){camera=value;view?.setCamera(value);drawCurrent(true);},
@@ -68,7 +117,7 @@
    play(...args){return flat?.play(...args)||0;},
    replay(...args){return flat?.replay(...args)||0;},
    metrics(){return view?.metrics()||null;},
-   destroy(){disposed=true;request++;flat?.destroy?.();view?.destroy?.();view=null;last=null;host.hidden=true;}
+   destroy(){if(disposed)return;disposed=true;releaseView();flat?.destroy?.();last=null;host.hidden=true;host.dataset.active="false";}
   };
  }
  root.FIFOSMatchDisplay={mount,preload,viewClock,keeperContact};

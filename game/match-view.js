@@ -395,13 +395,29 @@
   }
   if(model.restart?.kind==="corner"){const [x,y]=xy(model.restart);ctx.save();ctx.strokeStyle="#ffe8a3";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.restore();}
   if(model.goal){const dir=eventPath({},model.event).dir,gx=dir>0?G.right:G.left,depth=(G.right-G.left)/105*2.2,half=(G.bottom-G.top)/68*7.32/2;ctx.fillStyle="#ffffff30";ctx.fillRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.strokeRect(dir>0?gx:gx-depth,H/2-half,depth,half*2);}
+  const hit=model.challenge,duel=hit?.foul&&hit.age>=.1&&hit.age<1.3&&hit.fall;
   markers?.prepare(model);
   ctx.textAlign="center";
   for(let i=0;i<model.players.length;i++){
    const p=model.players[i],[x,y]=xy(p);
    if(p.active){if(model.goal){ctx.strokeStyle="#ffffff70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#cefb58";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
    if(!markers?.blit(ctx,i,x,y))paintMarker(ctx,p,model.colors[p.side],x,y);
-   if(p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
+   if(duel&&(p.id===hit.id||p.id===hit.victim)){
+    const offender=p.id===hit.id;
+    ctx.save();ctx.strokeStyle=offender?"#ff966b":"#9de5ff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();ctx.restore();
+   }else if(p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
+  }
+  if(duel){
+   // Put the two names on opposite sides of the pair, even at the same x.
+   const pair=model.players.filter(p=>p.id===hit.id||p.id===hit.victim);
+   ctx.save();ctx.font="bold 15px Pretendard,sans-serif";ctx.textBaseline="middle";
+   for(const p of pair){
+    const offender=p.id===hit.id,[x]=xy(p),edges=pair.map(q=>xy(q)[1]);
+    const y=offender?Math.min(...edges)-34:Math.max(...edges)+34;
+    const name=(offender?"파울  ":"피파울  ")+(p.name||p.number),w=Math.min(210,ctx.measureText(name).width+16),cx=clamp(x,w/2,W-w/2);
+    ctx.fillStyle="#0b192bea";ctx.fillRect(cx-w/2,y-12,w,24);ctx.fillStyle=offender?"#ffb58c":"#b2edff";ctx.fillText(name,cx,y,w-12);
+   }
+   ctx.restore();
   }
   ctx.save();ctx.globalAlpha=model.ball.visibility??1;ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();ctx.restore();
   const phase=model.phase||"경기 진행";ctx.textAlign="left";const labelW=Math.min(230,ctx.measureText(phase).width+20);ctx.fillStyle="#142439df";ctx.fillRect(G.left+7,H-25,labelW,19);ctx.fillStyle="#f4f7f8";ctx.fillText(phase,G.left+17,H-15.5,labelW-16);
@@ -477,11 +493,26 @@
  }
  function spatialFrame(s,minute,progress=0,appearance=null){
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
-  const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],b=samples[i+1]||a,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1),old=new Map(a.players.map(p=>[p.id,p]));
+  const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],next=samples[i+1]||a;
+  // The whistle is at the collision. The PK setup is a separate camera cut,
+  // never an interpolated run of the fouled player, taker, keeper and ball.
+  const setup=a.challenge?.penalty&&!a.restart&&next.restart?.kind==="penalty"&&at<next.step;
+  const b=setup?a:next,fromStep=a.step??i*stride,toStep=b.step??Math.min(steps,(i+1)*stride),t=clamp((at-fromStep)/Math.max(1,toStep-fromStep),0,1);
 
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
   ball.visibility=lerp(from.visibility??1,to.visibility??1,t);
   let release=releaseMotion(s,minute,at,i);
+  // A header can land between the two recorded ball samples. Split the
+  // trajectory at forehead height instead of cutting the corner at knee level.
+  if(release?.header&&Number.isFinite(release.height)&&!setup){
+   const impact=at-release.age*10;
+   if(impact>=fromStep-1e-6&&impact<=toStep+1e-6){
+    const before=release.age<0,other=before?from:to;
+    const blend=clamp(Math.abs(at-impact)/Math.max(1e-6,before?impact-fromStep:toStep-impact),0,1);
+    ball.x=lerp(release.x,other.x,blend);ball.y=lerp(release.y,other.y,blend);
+    ball.height=lerp(release.height*4,other.height||0,blend);ball.carrierId=null;
+   }
+  }
   if(release&&(release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20){
    const u=release.age/Math.max(.001,release.age+(toStep-at)*.1);
    ball.x=lerp(release.x,to.x,u);ball.y=lerp(release.y,to.y,u);
@@ -501,8 +532,16 @@
   const target=contact?.players||b.players;
   const movement=atNet?(before&&fromStep<crossing.at*steps-1e-6?clamp((at-fromStep)/(crossing.at*steps-fromStep),0,1):1):t;
   const seconds=atNet||a.restart||b.restart?0:(toStep-fromStep)*.1;
-  const players=target.map(p=>{
-   const from=old.get(p.id)||p;
+  // Adjacent engine samples usually keep the same 22 slots. Skip a Map
+  // and 22 temporary entries per frame, but still handle a reshuffled XI,
+  // a dismissal and a substitute with no previous position by player ID.
+  let previousById;
+  const players=target.map((p,index)=>{
+   let from=a.players[index];
+   if(from?.id!==p.id){
+    previousById??=new Map(a.players.map(row=>[row.id,row]));
+    from=previousById.get(p.id)||p;
+   }
    return {...p,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
     x:stridePosition(from.x,p.x,from.vx,p.vx,movement,seconds),
     y:stridePosition(from.y,p.y,from.vy,p.vy,movement,seconds),
@@ -539,8 +578,14 @@
   if(restart?.kind==="kickoff"&&release?.restart!=="kickoff")release=null;
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
   const e=s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
-  const official=a.official&&b.official?Object.fromEntries(["x","y","vx","vy"].map(k=>[k,lerp(a.official[k],b.official[k],t)])):null;
-  const sample=t<.5?a:b,challenge=sample.challenge&&{...sample.challenge,age:sample.challenge.age+(at-sample.step)*.1};
+  const ref=a.official,nextRef=b.official;
+  const official=ref&&nextRef?{
+   x:lerp(ref.x,nextRef.x,t),y:lerp(ref.y,nextRef.y,t),
+   vx:lerp(ref.vx,nextRef.vx,t),vy:lerp(ref.vy,nextRef.vy,t)
+  }:null;
+  const sample=t<.5?a:b,tackle=sample.challenge;
+  const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-sample.step)*.1}:null;
+  if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   // Track the live line, leaving the actual decision frozen at pass release.
   const assistants=[-1,1].map((dir,index)=>{
    const depth=x=>dir===1?x:1-x;

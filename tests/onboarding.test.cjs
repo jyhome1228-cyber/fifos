@@ -2,16 +2,17 @@
 // Run: node tests/onboarding.test.cjs
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const listeners=new Map(),node={setAttribute(k,v){this[k]=v},innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}};
-const storage={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
+// The local welcome receipt and the career payload are separate keys.
+const keys=new Map(),storage={getItem(k){return keys.get(k)??null},setItem(k,v){keys.set(k,String(v))}};
 const ctx=vm.createContext({URL,console,localStorage:storage,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){}});ctx.window=ctx;
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-for(const file of ["engine","competitions","world-season","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches"])vm.runInContext(read("game/"+file+".js"),ctx);
+for(const file of ["engine","competitions","world-season","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches","club-desk"])vm.runInContext(read("game/"+file+".js"),ctx);
 for(const file of ["player-cards.js","data/stadium-assets.js"])vm.runInContext(read(file),ctx);
 const core=ctx.FIFOSCore,world=core.world(core.FILES.map(file=>require("../data/"+file+".json")));
 const league=world.find(l=>l.id==="ENG3");
 // A country with only its top division ready must not offer a new career.
 const partial=world.map(l=>l.id==="GER2"?{...l,ready:false,teams:[]}:l);
-vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__test={setup(l){leagues=l;dashboard=()=>{el.innerHTML="dashboard";};render();},page:()=>state.page,step:()=>state.step,career:()=>state.career,coach:()=>coaches.profiles[0],selection:()=>({manager:state.manager,coach:state.coachId,country:state.country,league:state.league,club:state.club}),rerender:()=>render()};',ctx);
+vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__test={setup(l){accountMode="local";leagues=l;dashboard=()=>{el.innerHTML="dashboard";};render();},page:()=>state.page,step:()=>state.step,error:()=>state.error,career:()=>state.career,coach:()=>coaches.profiles[0],selection:()=>({manager:state.manager,coach:state.coachId,country:state.country,league:state.league,club:state.club}),rerender:()=>render()};',ctx);
 ctx.__test.setup(partial);
 const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
 const html=read("game/index.html"),bar=html.match(/<div class="game-utility-bar".*?<main/s)[0];
@@ -20,7 +21,7 @@ assert.ok(bar.indexOf('id="career-status"')<bar.indexOf("game-utility-actions"))
 assert.match(html,/class="forza-intro-mark"><img src="\.\/forza-eleven-wordmark\.svg"/);
 assert.match(read("game/frame.css"),/\.game \.game-utility-actions\{[^}]*margin-left:auto/);
 assert.match(bar,/id="game-logout" aria-label="로그아웃"/);assert.match(bar,/id="game-settings-open" aria-label="설정"/);assert.equal((bar.match(/<svg /g)||[]).length,2);
-assert.match(node.innerHTML,/career-launch-scene/);assert.match(node.innerHTML,/감독 커리어/);assert.match(node.innerHTML,/새 커리어 시작/);assert.match(node.innerHTML,/data-action="saves" disabled/);assert.match(node.innerHTML,/저장된 커리어 없음/);assert.match(node.innerHTML,/fetchpriority="high"/);assert.doesNotMatch(node.innerHTML,/안녕하세요, 감독님/);
+assert.match(node.innerHTML,/career-launch-scene/);assert.match(node.innerHTML,/감독 커리어/);assert.match(node.innerHTML,/새 커리어 시작/);assert.match(node.innerHTML,/class="career-slot-empty" type="button" data-action="new"/);assert.doesNotMatch(node.innerHTML,/data-save=|career-slot-delete/);assert.match(node.innerHTML,/fetchpriority="high"/);assert.doesNotMatch(node.innerHTML,/안녕하세요, 감독님/);
 click({action:"new"});assert.equal(ctx.__test.step(),0);assert.match(node.innerHTML,/감독 이름 입력/);assert.match(node.innerHTML,/id="manager"/);assert.match(node.innerHTML,/placeholder="예: 포르자일레븐"/);assert.match(node.innerHTML,/spellcheck="false"/);assert.match(node.innerHTML,/manager-name-visual/);assert.match(node.innerHTML,/manager-name-count" aria-hidden="true">0 \/ 24/);assert.equal((node.innerHTML.match(/data-action="next"/g)||[]).length,1);assert.match(node.innerHTML,/manager-name-next" data-action="next" disabled/);assert.doesNotMatch(node.innerHTML,/박재영/);click({action:"next"});assert.equal(ctx.__test.step(),0);
 listeners.get("input")({target:{id:"manager",value:"   "}});click({action:"next"});assert.equal(ctx.__test.step(),0);
 listeners.get("input")({target:{id:"manager",value:"a".repeat(25)}});click({action:"next"});assert.equal(ctx.__test.step(),0);
@@ -113,11 +114,14 @@ const overlay={remove(){removed=true},addEventListener(type,fn){assert.equal(typ
 node.insertAdjacentHTML=(position,markup)=>{assert.equal(position,"beforeend");assert.match(markup,/appointment-handoff-crest/);assert.ok(markup.includes(team.nameKo));assert.ok(markup.includes(manager.trim()+"님, 부임"));assert.doesNotMatch(markup,/감독 감독님/);handoffs++};
 node.querySelector=s=>s===".appointment-handoff"?overlay:null;
 click({action:"start"});
+assert.equal(ctx.__test.error(),"");
+assert.equal(storage.getItem("fe.welcome.received.v1"),"1");
+assert.equal(ctx.__test.career().welcomeBundle,1);
 assert.equal(handoffs,1);animationEnd({target:overlay});assert.ok(removed);click({action:"start"});ctx.__test.rerender();assert.equal(handoffs,1);
 assert.equal(ctx.__test.page(),"dashboard");assert.equal(ctx.__test.career().clubId,team.id);assert.equal(ctx.__test.career().managerProfileId,coach.id);assert.equal(ctx.__test.career().manager,manager.trim());assert.equal(ctx.FIFOSCore.read(storage).length,1);
 // Launch after creating a career retains a working continue path and shows the saved club.
 const savedId=ctx.__test.career().id;
-click({action:"launch"});assert.equal(ctx.__test.page(),"launch");assert.match(node.innerHTML,/최근 생성 커리어/);assert.ok(node.innerHTML.includes(team.nameKo));assert.match(node.innerHTML,/1개의 저장된 커리어/);assert.doesNotMatch(node.innerHTML,/data-action="saves" disabled/);
+click({action:"launch"});assert.equal(ctx.__test.page(),"launch");assert.ok(node.innerHTML.includes('data-save="'+savedId+'">'));assert.ok(node.innerHTML.includes(team.nameKo));assert.equal((node.innerHTML.match(/class="career-slot-open"/g)||[]).length,1);assert.match(node.innerHTML,/이어하기/);assert.ok(node.innerHTML.includes('data-career-id="'+savedId+'"'));
 click({action:"saves"});assert.equal(ctx.__test.page(),"saves");assert.match(node.innerHTML,/data-welcome-mode="saves"/);assert.match(node.innerHTML,/저장된 커리어/);assert.ok(node.innerHTML.includes('data-save="'+savedId+'"'));click({save:savedId});assert.equal(ctx.__test.page(),"dashboard");assert.equal(ctx.__test.career().id,savedId);
 // Startup restrictions must not hide a career already playing in another division.
 const top=world.find(l=>l.id==="ENG1");

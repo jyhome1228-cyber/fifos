@@ -18,7 +18,7 @@ function seed(id){
 
 export function prepareLook(ctx){
  const {width,height}=ctx.canvas;
- if(mask?.width===width&&mask.height===height)return;
+ if(mask?.width===width&&mask.height===height)return mask;
  const image=ctx.getImageData(0,0,width,height).data;
  const skin=[],hair=[],boot=[];
  for(let j=0;j<height;j++){
@@ -55,14 +55,13 @@ export function prepareLook(ctx){
    }
   }
  }
- mask={width,height,skin:new Float32Array(skin),hair:new Float32Array(hair),boot:new Float32Array(boot)};
+ return mask={width,height,skin:new Float32Array(skin),hair:new Float32Array(hair),boot:new Float32Array(boot)};
 }
 
 const rgb=c=>c?.length===3&&c.every(v=>Number.isFinite(v)&&v>=0&&v<=255);
-export function applyLook(ctx,look={}){
- prepareLook(ctx);
- const {width,height,skin,hair,boot}=mask;
- const image=ctx.getImageData(0,0,width,height),pixels=image.data;
+export function applyLook(ctx,look={},source=null,regions=null){
+ const {width,height,skin,hair,boot}=regions||prepareLook(ctx);
+ const image=source||ctx.getImageData(0,0,width,height),pixels=image.data;
  const h=seed(look.id),face=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7],shoe=cleats[(h>>>16)&7];
  const shaved=look.bald===true,fade=(h>>>25&3)*.13;

@@ -56,12 +56,12 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
 .gold-burst{position:absolute;width:min(34vw,420px);aspect-ratio:1;translate:-50% -50%;opacity:0;background:repeating-conic-gradient(#fff5ce 0deg,#ffbe52 1deg,transparent 1.5deg 9deg);mask-image:radial-gradient(closest-side,transparent 44%,#000 68%,transparent 100%)}
 #crown-show .victory7 header{display:grid;justify-items:center;gap:7px;color:#ffe1a1;font-size:clamp(12px,1.6dvh,18px);font-weight:700}
 #crown-show .victory7 header img{width:120px;height:clamp(28px,5vh,56px);object-fit:contain}
-#crown-show .victory7>strong{font-family:inherit;font-weight:900;font-style:italic;font-size:min(11.8vw,10dvh,110px);line-height:1.14;letter-spacing:.015em;padding:0 .16em;color:transparent;background:linear-gradient(172deg,#fff 8%,#fff4bf 40%,#e4a345 55%,#fff6c5 78%,#c8872d);background-clip:text;filter:drop-shadow(0 6px 12px #020818ab)}
+#crown-show .victory7>strong{font-family:inherit;font-weight:900;font-style:italic;font-size:min(11.1vw,7.6dvh,86px);line-height:1.14;letter-spacing:.015em;padding:0 .16em;color:transparent;background:linear-gradient(172deg,#fff 8%,#fff4bf 40%,#e4a345 55%,#fff6c5 78%,#c8872d);background-clip:text;filter:drop-shadow(0 6px 12px #020818ab)}
 .final-trophy{position:relative;width:min(63vw,36dvh,400px);aspect-ratio:1;filter:drop-shadow(0 0 28px #ffca5d55)}
-#crown-show .final-trophy :is(.final-cup,.playoff-shield){width:100%;height:100%;object-fit:contain}
+:where(#crown-show,.season-stage) .final-trophy :is(.final-cup,.playoff-shield){width:100%;height:100%;object-fit:contain}
 #crown-show .victory7 h2{display:flex;align-items:center;justify-content:center;gap:.42em}
 #crown-show .winning-shield{width:1.44em;height:1.5em;object-fit:contain;flex:none}
-#crown-show .victory7 h2{margin:0;font-size:clamp(24px,min(7vw,5dvh),52px);line-height:1.2;word-break:keep-all}
+#crown-show .victory7 h2{margin:0;font-size:clamp(18px,min(5.5vw,3.6dvh),36px);line-height:1.2;word-break:keep-all}
 .final-board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3%;width:min(92vw,720px);border-top:1px solid #ffdc8659;padding-top:1.5dvh;font-weight:650;font-size:clamp(13px,1.9dvh,21px);word-break:keep-all}
 .final-board b{color:#ffde94;font-family:inherit;font-weight:900;font-size:clamp(24px,4dvh,46px);line-height:1}
 .final-note{color:#eecc89;font-size:clamp(13px,1.65dvh,18px);font-weight:700}
@@ -73,13 +73,57 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
 @keyframes board7{from{opacity:0;transform:translateY(20px)}}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-forza-reduce-motion=true]) .victory7{
-  & .final-trophy{animation:lift7 1s cubic-bezier(.23,.81,.32,1) both}
-  & .victory-lights:before,& .victory-lights:after{animation:beam7 3.2s ease-in-out infinite alternate}
+  &>.final-trophy{animation:lift7 1s cubic-bezier(.23,.81,.32,1) both}
+  &[data-compact=false] .victory-lights:before,&[data-compact=false] .victory-lights:after{animation:beam7 3.2s ease-in-out 2 alternate}
   & .gold-burst{animation:burst7 1.65s ease-out 2}
-  & .gold-rain i{animation:rain7 var(--speed) var(--delay) linear 2}
+  & .gold-rain i{animation:rain7 var(--speed) calc(.56s + var(--delay)) linear 2}
   &>strong{animation:board7 .55s .22s both}
   & h2,& .final-board,& .final-note{animation:board7 .55s .78s both}
  }
+}
+
+/* The artwork shares one 900 x 400 artboard. Both hands stay on the
+   original cup even when a narrow viewport crops the outside players. */
+:where(#crown-show,.season-stage) .cup-lift{
+ position:relative;isolation:isolate;pointer-events:none;flex:none;
+ width:min(170vw,97dvh,1080px);aspect-ratio:9/4;
+ background:radial-gradient(ellipse 34% 52% at 50% 55%,#fff2b69e,#f7c66642 50%,transparent);
+ --lift-edges:linear-gradient(90deg,transparent,#000 13% 87%,transparent);
+ mask-image:var(--lift-edges),linear-gradient(#000 94%,transparent);mask-composite:intersect
+}
+.cup-lift::after{content:"";position:absolute;inset:90% 0 0;background:linear-gradient(transparent,#051125 98%)}
+.cup-lift::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 14% 36% at 50% 39%,#ffd27755,transparent)}
+.cup-lift svg,.lift-captain{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+:where(#crown-show,.season-stage) .lift-captain .final-trophy{
+ position:absolute;top:0;left:40.5%;width:19%;aspect-ratio:240/264;
+ filter:drop-shadow(0 3px 9px #ffca5d5c)
+}
+.cup-lift .lift-number{font-family:inherit;font-weight:850;fill:#fff0c5;font-size:62px;letter-spacing:-.05em}
+.cup-lift .lift-team .lift-number{opacity:.8}
+@keyframes raise-cup{
+ 0%{transform:translateY(20%)}
+ 30%{transform:translateY(26%)}
+ 62%{transform:translateY(0)}
+ 80%{transform:translateY(2%)}
+ 100%{transform:none}
+}
+@keyframes final-cheer{
+ 0%{transform:translateY(12%)}
+ 45%{transform:translateY(-4%)}
+ 68%{transform:translateY(2%)}
+ 100%{transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) .lift-captain{animation:raise-cup 1.34s cubic-bezier(.35,0,.27,1) both}
+ html:not([data-forza-reduce-motion=true]) .victory7[data-compact=false] .lift-left{animation:final-cheer 1.05s .36s both}
+ html:not([data-forza-reduce-motion=true]) .victory7[data-compact=false] .lift-right{animation:final-cheer .95s .51s both}
+}
+@media(max-height:700px) and (max-width:519px){
+ #game-app #crown-show .victory7{gap:6px;padding-block:9px}
+ #crown-show .victory7 header{gap:4px;font-size:12px}
+ #crown-show .victory7>strong{font-size:min(10vw,6dvh)}
+ #crown-show .cup-lift{width:min(165vw,95dvh)}
+ #game-app #crown-show .victory7 button{min-height:42px;margin-top:4px}
 }
 
 /* Keep both score lines level when a club name wraps on a phone. */
@@ -100,7 +144,10 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
   display:grid;grid-template-columns:35% minmax(0,1fr);align-content:center;justify-items:center;
   padding:10px 4vw;gap:clamp(4px,1.8vh,10px) 2vw
  }
- #crown-show .victory7 .final-trophy{grid-column:1;grid-row:1/7;width:min(32vw,65dvh)}
+ #game-app #crown-show .victory7:has(.cup-lift){grid-template-columns:minmax(0,42fr) minmax(0,58fr);column-gap:0;padding-inline:2vw 3vw}
+ #crown-show .victory7 .cup-lift{grid-column:1;grid-row:1/7;width:min(65vw,163dvh);justify-self:center;--lift-edges:linear-gradient(90deg,transparent,#000 19% 62%,transparent 81%)}
+ #crown-show .victory7 .cup-lift~*{position:relative}
+ #crown-show .victory7>.final-trophy{grid-column:1;grid-row:1/7;width:min(32vw,65dvh)}
  #crown-show .victory7 header{display:flex;align-items:center;gap:10px}
  #crown-show .victory7 header img{width:76px;height:28px}
  #crown-show .victory7>strong{font-size:min(6vw,10dvh)}

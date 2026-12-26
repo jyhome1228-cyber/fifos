@@ -73,7 +73,7 @@
     addedTime[minute===45?"first":"second"]=info;
     // Keep the public event minute at 45/90 for legacy saves. Each packet
     // holds the regulation minute plus independently simulated added minutes.
-    const normalize=(e,n)=>({...e,at:(n+(e.at??0))/span,...(n?{stoppageMinute:n}:{})});
+    const normalize=(e,n)=>({...e,at:(n+(e.at??0))/span,...(e.contactAt!=null?{contactAt:(n+e.contactAt)/span}:{}),...(n?{stoppageMinute:n}:{})});
     timeline=timeline.map(e=>e.minute===minute?normalize(e,0):e);
     decisions=decisions.map(e=>e.minute===minute?normalize(e,0):e);
     incidents=incidents.map(e=>e.minute===minute?normalize(e,0):e);

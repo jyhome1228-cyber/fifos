@@ -65,16 +65,18 @@ function paintLED(ctx) {
   ctx.fillStyle='rgba(4,12,23,.18)';for(let y=5;y<60;y+=3)ctx.fillRect(0,y,1920,1);
 }
 
-export function buildGrandstand(T,scene,colors={}) {
+export function buildGrandstand(T,scene,colors={},compact=false) {
   const group=new T.Group();
   group.name='Stadium bowl';
   const ink=(key,def)=>/^#[\da-f]{6}$/i.test(colors?.[key]||'')?colors[key]:def;
   const home=ink('home','#ab3344'),away=ink('away','#2d7097');
   const texture=(w,h,paint)=>{
-    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-    paint(canvas.getContext('2d'));
+    const scale=compact?.5:1,canvas=document.createElement('canvas');
+    canvas.width=w*scale;canvas.height=h*scale;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.scale(scale,scale);paint(ctx);
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
-    map.wrapS=T.RepeatWrapping;map.anisotropy=2;
+    map.wrapS=T.RepeatWrapping;map.anisotropy=compact?1:2;
     return map;
   };
   // One geometry per atlas. Flat surfaces use per-face vertex colours.

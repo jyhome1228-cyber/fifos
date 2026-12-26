@@ -28,7 +28,16 @@ const loadMatch=()=>{
  clock+=1;timers.get(timerCount)();
 };
 const finishKickoff=()=>{clock+=3000;timers.get(timerCount)();};
-click("simulate");
+// Match creation now yields between fixtures. Leave the fake match clock
+// untouched while the pending microtasks finish preparing the round.
+require("node:test")("prematch navigation and the full match lifecycle",async()=>{
+ ctx.scheduler={yield:async()=>{}};
+ async function simulate(action="simulate"){
+  click(action);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ctx.__pm.state().error||"","");
+ }
+await simulate();
 assert.equal(ctx.__pm.state().page,"prematch");assert.equal(ctx.__pm.stage(),0);
 const session=ctx.__pm.session(),f=session.fixture;
 assert.match(node.innerHTML,/선발 평균/);
@@ -62,7 +71,7 @@ assert.equal((node.innerHTML.match(/data-referee-id=/g)||[]).length,3);
 assert.equal(ctx.__pm.session(),session);assert.equal(session.minute,0);assert.equal(timerCount,startingTimers);assert.equal(mem.value,saved);
 click("prematch-back");assert.equal(ctx.__pm.stage(),1);click("prematch-next");assert.equal(ctx.__pm.stage(),2);
 click("prematch-cancel");assert.equal(ctx.__pm.state().page,"dashboard");assert.equal(ctx.__pm.session(),null);assert.equal(mem.value,saved);assert.equal(timerCount,startingTimers);
-click("simulate");click("prematch-next");click("prematch-next");const started=ctx.__pm.session();loadMatch();
+await simulate();click("prematch-next");click("prematch-next");const started=ctx.__pm.session();loadMatch();
 assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);assert.equal(started.minute,0);assert.equal(mem.value,saved);assert.match(node.innerHTML,/id="broadcast-pitch".*data-phase-alert="kickoff".*KICK OFF!/);assert.doesNotMatch(node.innerHTML,/class="pm-kickoff"/);
 const curtain=timers.get(timerCount);assert.equal(typeof curtain,"function");click("prematch-kickoff");assert.equal(timers.get(timerCount),curtain);click("prematch-start-now");assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);clock+=2999;curtain();assert.equal(ctx.__pm.state().page,"live");assert.equal(started.paused,true);clock+=1;timers.get(timerCount)();
 assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session(),started);assert.equal(started.paused,false);assert.equal(started.firstKickoffDeadline,null);assert.equal(started.minute,0);assert.ok(timerCount>startingTimers);assert.match(node.innerHTML,/id="broadcast-pitch"/);assert.match(node.innerHTML,/배정 심판 보기/);
@@ -126,13 +135,13 @@ assert.equal(restart.label,"킥오프 준비");assert.equal(restart.ball.x,.5);a
 assert.ok(restart.players.every(p=>p.dir>0?p.x<.5:p.x>.5));
 
 ctx.__pm.finish();assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);assert.equal(ctx.__pm.state().page,"postmatch");click("postmatch-next");
-click("simulate");assert.equal(ctx.__pm.stage(),0);assert.equal(ctx.__pm.session().minute,0);
+await simulate();assert.equal(ctx.__pm.stage(),0);assert.equal(ctx.__pm.session().minute,0);
 const form=ctx.__pm.form(ctx.__pm.session().fixture.home);assert.equal(form.length,1);assert.equal(form[0].round,1);assert.equal((node.innerHTML.match(/class="pm-round"/g)||[]).length,2);assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);
 click("prematch-next");assert.equal(ctx.__pm.side(),ctx.__pm.session().ownHome?"home":"away");click("prematch-edit");assert.match(node.innerHTML,/경기 프리뷰로 돌아가기/);assert.equal(ctx.__pm.state().tab,"lineup");assert.equal(ctx.__pm.session(),null);assert.equal(ctx.FIFOSCore.read(mem)[0].round,2);
-click("simulate");click("prematch-next");click("prematch-next");loadMatch();
+await simulate();click("prematch-next");click("prematch-next");loadMatch();
 finishKickoff();assert.equal(ctx.__pm.state().page,"live");assert.equal(ctx.__pm.session().minute,0);
 ctx.__pm.finish();assert.equal(ctx.FIFOSCore.read(mem)[0].round,3);assert.equal(ctx.__pm.state().page,"postmatch");click("postmatch-next");
-click("quick-sim");assert.equal(ctx.FIFOSCore.read(mem)[0].round,4);assert.equal(ctx.__pm.state().page,"postmatch");assert.match(node.innerHTML,/다음으로/);click("postmatch-next");assert.equal(ctx.__pm.state().page,"dashboard");assert.equal(ctx.__pm.state().tab,"overview");
+await simulate("quick-sim");assert.equal(ctx.FIFOSCore.read(mem)[0].round,4);assert.equal(ctx.__pm.state().page,"postmatch");assert.match(node.innerHTML,/다음으로/);click("postmatch-next");assert.equal(ctx.__pm.state().page,"dashboard");assert.equal(ctx.__pm.state().tab,"overview");
 assert.match(read("game/index.html"),/prematch\.css\?v=2-kickoff-polish2/);
 assert.match(read("game/prematch.css"),/\.broadcast-crest\{filter:none/);
 console.log("PASS: 3-stage journey, actual 22 starter cards, home/away, history, exact officials, no ticking or saves before kickoff, edit/cancel, kickoff, quick results and crest color.");
@@ -144,8 +153,8 @@ const phase={querySelector:()=>null,set innerHTML(html){
  endingHTML=html;dialog=html.includes('id="match-fulltime"')?{open:true,remove(){dialog=null}}:null;
 }};
 node.querySelector=sel=>sel==="#match-fulltime"?dialog:sel==="#broadcast-phase-scene"?phase:query(sel);
-function startEnding(){
- click("simulate");click("prematch-next");click("prematch-next");loadMatch();finishKickoff();
+async function startEnding(){
+ await simulate();click("prematch-next");click("prematch-next");loadMatch();finishKickoff();
  const ss=ctx.__pm.session(),prior=ctx.FIFOSCore.read(mem)[0].round;
  assert.equal(ctx.__pm.state().page,"live");ctx.__pm.finish();
  assert.ok(dialog?.open);assert.match(endingHTML,/FULL TIME/);assert.match(endingHTML,/경기 종료/);assert.match(endingHTML,/경기 결과로 이동/);
@@ -155,18 +164,19 @@ function startEnding(){
  const callback=timers.get(timerCount);assert.equal(typeof callback,"function");
  return {prior,callback};
 }
-const autoEnd=startEnding();autoEnd.callback();assert.equal(ctx.__pm.state().page,"postmatch");assert.equal(dialog,null);
+const autoEnd=await startEnding();autoEnd.callback();assert.equal(ctx.__pm.state().page,"postmatch");assert.equal(dialog,null);
 assert.equal(ctx.FIFOSCore.read(mem)[0].round,autoEnd.prior+1);
 autoEnd.callback();assert.equal(ctx.FIFOSCore.read(mem)[0].round,autoEnd.prior+1);click("postmatch-next");assert.equal(ctx.__pm.state().tab,"overview");
-const manualEnd=startEnding();click("live-save");assert.ok(dialog?.open);assert.equal(ctx.FIFOSCore.read(mem)[0].round,manualEnd.prior);
+const manualEnd=await startEnding();click("live-save");assert.ok(dialog?.open);assert.equal(ctx.FIFOSCore.read(mem)[0].round,manualEnd.prior);
 manualEnd.callback();assert.equal(ctx.FIFOSCore.read(mem)[0].round,manualEnd.prior+1);assert.equal(ctx.__pm.state().page,"postmatch");click("postmatch-next");
 console.log("PASS: full-time score and stats, automatic result handoff, non-skippable phase and one save per match.");
 
 // A critical event on the final whistle must be readable before the ending.
-click("simulate");click("prematch-next");click("prematch-next");loadMatch();finishKickoff();
+await simulate();click("prematch-next");click("prematch-next");loadMatch();finishKickoff();
 const finalSession=ctx.__pm.session(),finalRound=ctx.FIFOSCore.read(mem)[0].round;
 finalSession.minute=90;finalSession.spatialAlertItem={startedAt:ctx.playedClock(finalSession),priority:4,e:{type:"red",side:"home",minute:89,playerId:finalSession.fixture.report.homeXI[1].id}};
 ctx.__pm.finish();assert.equal(dialog,null);assert.equal(finalSession.fulltimePending,true);assert.equal(ctx.FIFOSCore.read(mem)[0].round,finalRound);
 timers.get(timerCount)();assert.ok(dialog?.open);assert.equal(finalSession.fulltimeShown,true);
 timers.get(timerCount)();assert.equal(dialog,null);assert.equal(ctx.FIFOSCore.read(mem)[0].round,finalRound+1);
 console.log("PASS: a visible late red card gets its own reading time before full time.");
+});

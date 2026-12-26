@@ -13,7 +13,7 @@ function section(start,end){
  return src.slice(a,b);
 }
 const ctx={base:"https://game.test/",URL,esc:String,logo:()=>"<img>",rawClub:()=>({nameKo:"그레이브리지 시티"}),
- clubColor:()=>"#172943",goalVerdict:()=>"",stadiumPhoto:()=>""};
+ byClub:()=>({players:[]}),clubColor:()=>"#172943",goalVerdict:()=>"",stadiumPhoto:()=>""};
 vm.runInNewContext(section("const LEAGUE_COLORS=","function leagueLogo(")+
  section("function competitionTrophy(","function victoryStage(")+
  section("function seasonPodium(","function seasonCeremony("),ctx);
@@ -39,10 +39,11 @@ test("league podium uses its national cup only when the managed team wins",()=>{
   const html=ctx.seasonPodium(league,own,null,{});
   assert.ok(html.includes("/trophies/"+league.slice(0,3)+"-CUP.svg"));
   assert.match(html,/CHAMPIONS/);
+  assert.match(html,/class="lift-captain"/);
   assert.equal(html.match(/승점/g)?.length,1);
   assert.match(html,/63득점.*37실점/);
   const runnerUp=ctx.seasonPodium(league,{...own,rank:2},null,{});
-  assert.doesNotMatch(runnerUp,/CHAMPIONS|trophies|리그 우승/);
+  assert.doesNotMatch(runnerUp,/CHAMPIONS|trophies|리그 우승|lift-captain/);
   assert.match(runnerUp,/리그 2위/);
  }
  assert.doesNotMatch(ctx.seasonPodium("ENG1",null,null,{}),/trophies|undefined/);

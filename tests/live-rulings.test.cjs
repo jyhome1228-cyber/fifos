@@ -136,3 +136,18 @@ for(const [reason,label] of [["direct","직접 퇴장"],["second-yellow","경고
  assert.equal(ui.render(red).includes("<i></i>"),reason==="second-yellow");
 }
 console.log("Decision graphics passed: hidden verdict, flagged margin and two dismissal types.");
+// Contact must be visible before the referee's call, even at 4x. The
+// decision should not keep the ball or players frozen after the whistle.
+for(const view of ["2d","3d"])for(const speed of [1,4]){
+ const pk={type:"penalty",side:"home",minute:13,contactAt:.4,at:.5,offenderId:"CB",victimId:"ST",playerId:"RW"};
+ const {frame,s,alerts}=setup({decisions:[pk],speed,view});
+ frame(.36*1500/speed+204+250);
+ assert.ok(s.spatialProgress>.4&&s.spatialProgress<.5);
+ assert.equal(alerts.length,0);
+ frame(265);
+ assert.equal(alerts[0],pk);
+ assert.ok(s.spatialProgress>=.5&&s.spatialProgress<.51);
+ frame(150);
+ assert.ok(s.spatialProgress>.52&&!s.ruling);
+ assert.equal(alerts.length,1);
+}

@@ -38,27 +38,25 @@ for(let i=0;i<4;i++){
  assert.equal(W.europe(tied,world).CEC.champion,tied.extraMatches[f.id].penaltyWinner);
 }
 console.log('QA final: real data, distinct slot snapshot, decided winner/runner-up/penalties and no domestic cup blocker');
-// Test the actual account method with a Firestore transaction double.
+// The one-off cloud scenario is retired. Verify its replacement against
+// local doubles only, including a pending restore and a changed session.
 const source=fs.readFileSync(__dirname+'/../account.js','utf8');
-const method=source.slice(source.indexOf('export async function createAdminTestCareer'),source.indexOf('window.addEventListener("beforeunload"')).replace('export ','');
-let writes=0,allowed=true;
-const accountCtx={auth:{currentUser:{uid:'admin'}},core:C,current:s=>s===accountCtx.session,activeAdmin:async()=>allowed,
- flush:async()=>{},publish(){},writeSlot:async(uid,slot,revision,c)=>{assert.equal(uid,'admin');assert.equal(slot,'slot2');assert.equal(revision,0);writes++;return 1}};
-vm.runInNewContext(method,accountCtx);
-(async()=>{
- const existing=C.createCareer('기존 감독',world[0],world[0].teams[0].id,'normal');
- const record=F.create(world,'admin-cec-final-v1');
- const s={uid:'admin',isAdmin:false,slots:[{slot:'slot1',record:existing,revision:2},{slot:'slot2',record:null,revision:0}],pending:new Map()};
- accountCtx.session=s;
- await assert.rejects(()=>accountCtx.createAdminTestCareer(record),/관리자/);
- s.isAdmin=true;allowed=false;
- await assert.rejects(()=>accountCtx.createAdminTestCareer(record),/관리자/);
- allowed=true;
- assert.equal(await accountCtx.createAdminTestCareer(record),record);
- assert.equal(await accountCtx.createAdminTestCareer(record),record);
- assert.equal(writes,1);assert.equal(s.slots[0].record,existing);
- s.slots[1].record={...existing,id:'another'};
- await assert.rejects(()=>accountCtx.createAdminTestCareer(record),/빈 클라우드 슬롯/);
- assert.equal(writes,1);
- console.log('QA account: authenticated role, one empty slot, duplicate prevention, original slot preserved');
-})().catch(e=>{console.error(e);process.exitCode=1});
+assert.doesNotMatch(source,/export async function createAdminTestCareer/);
+const start=source.indexOf('if(isAdmin){',source.indexOf('for(const entry of saved)'));
+const end=source.indexOf('s.managerPrizes=managerPrizes',start);
+assert.ok(start>=0&&end>start);
+const cleanup=vm.runInNewContext('(async function({s,isAdmin,epoch,authEpoch,user,auth,removeSlot}){'+source.slice(start,end)+'})');
+require('node:test')('retired final scenario cleanup only targets the unmodified admin test slot',async()=>{
+ for(const mode of ['regular','pending','expired','other-device','other-scenario','admin']){
+  const existing={id:'normal'},testRecord={id:'admin-cec-final-v1',qaScenario:mode==='other-scenario'?'new-scenario':'cec-final-v1'};
+  const s={slots:[{slot:'slot1',record:existing,revision:2},{slot:'slot2',record:testRecord,revision:4}],pending:new Map()};
+  if(mode==='pending')s.pending.set('slot2',testRecord);
+  const calls=[];
+  await cleanup({s,isAdmin:mode!=='regular',epoch:1,authEpoch:mode==='expired'?2:1,user:{uid:'admin'},auth:{currentUser:{uid:mode==='other-device'?'different':'admin'}},
+   removeSlot:async(...args)=>calls.push(args)});
+  assert.equal(s.slots[0].record,existing);
+  assert.deepEqual(calls,mode==='admin'?[['admin','slot2',4,testRecord.id]]:[]);
+  assert.equal(s.slots[1].record,mode==='admin'?null:testRecord);
+  assert.equal(s.slots[1].revision,mode==='admin'?0:4);
+ }
+});

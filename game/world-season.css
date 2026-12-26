@@ -309,9 +309,14 @@ dialog.season-stage button[data-forward]:hover{background:#ffedc4}
  background:linear-gradient(117deg,transparent 10%,#fff8d614 18%,transparent 18.2% 26%,#fff6cf18 32%,transparent 32.2%),
  radial-gradient(ellipse at 93% 12%,color-mix(in srgb,var(--silk) 35%,transparent),transparent 48%)
 }
-.champion-plinth{position:relative;display:grid;justify-items:center;align-items:end;align-self:stretch;align-content:center;isolation:isolate}
-.champion-plinth::after{content:"";width:89%;height:11%;margin-top:-3%;background:radial-gradient(ellipse,#030508 14%,#060b15a6 40%,transparent 71%);position:absolute;bottom:3%;z-index:-1}
-.champion-cup{display:block;width:100%;height:clamp(180px,32dvh,270px);object-fit:contain;filter:drop-shadow(0 10px 9px #110b0370)}
+.champion-plinth{position:relative;display:grid;justify-items:center;align-items:end;align-self:stretch;align-content:center;isolation:isolate;min-width:0}
+.season-stage .champion-plinth .cup-lift{
+ width:min(168%,542px);grid-area:1/1;justify-self:center;clip-path:inset(-6% 0 0);
+ mask-image:linear-gradient(90deg,#000 67%,transparent 89%),linear-gradient(#000 80%,transparent);mask-composite:intersect;
+}
+.season-podium[data-won=true] .champion-plinth{grid-template-columns:100%}
+.season-stage .cup-lift::after{background:linear-gradient(transparent,#08182b)}
+.season-stage .champion-copy{position:relative}
 .plinth-halo{position:absolute;inset:-3%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 31%,#ffe39f42,transparent 57%)}
 .champion-copy{display:grid;justify-items:center;align-content:center;gap:9px;min-width:0}
 .champion-label{
@@ -328,7 +333,6 @@ dialog.season-stage button[data-forward]:hover{background:#ffedc4}
 .season-emblem{width:75%;height:clamp(88px,23dvh,184px);object-fit:contain}
 .season-rank{font-size:22px;font-weight:740;color:#c9e5ff}
 .season-podium[data-won=false] .champion-scene::before{background:linear-gradient(110deg,#0d234e73,#071930ee)}
-.season-podium[data-won=false] .champion-plinth::after{display:none}
 .champion-copy dl div+div{border-left:1px solid #ffffff2e}
 .champion-copy dt{color:#cedeec;font-size:12px;font-weight:620}
 .champion-copy dd{font-weight:780;line-height:1.18;font-size:23px}
@@ -340,10 +344,8 @@ dialog.season-stage button[data-forward]:hover{background:#ffedc4}
 .podium-outcome span,.season-stage .podium-outcome .launch-verdict{color:#dae7f6;font-size:13px;line-height:1.5}
 .season-stage .podium-outcome .launch-verdict{flex:none;padding-left:16px;border-left:1px solid #ffffff2e;text-align:right}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-forza-reduce-motion=true]) .season-stage .champion-cup{animation:podium-lift .66s cubic-bezier(.17,.78,.24,1) both}
  html:not([data-forza-reduce-motion=true]) .season-stage .champion-copy{animation:podium-copy .4s .16s ease-out both}
 }
-@keyframes podium-lift{from{opacity:0;transform:translateY(26px) scale(.91)}to{opacity:1;transform:none}}
 @keyframes podium-copy{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .season-stage .stage-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;align-items:start}
 .season-stage .stage-list article{background:white;border:1px solid #dce6f1}
@@ -366,7 +368,7 @@ dialog.season-stage .stage-note{padding-bottom:0}
  .champion-scene{grid-template-columns:1fr;align-content:center;gap:10px;padding:16px}
  .champion-scene::before{background:radial-gradient(ellipse at 50% 27%,#ffdf9259,transparent 44%),linear-gradient(#07193296,#091a32d4 58%,#061527)}
  .champion-plinth{grid-row:1;align-self:center}
- .champion-cup{height:clamp(112px,calc(48dvh - 184px),218px)}
+ .season-stage .champion-plinth .cup-lift{width:min(153%,clamp(252px,calc(108dvh - 414px),490px));mask-image:linear-gradient(#000 86%,transparent)}
  .champion-copy{gap:7px}
  .champion-label{font-size:clamp(26px,8.2vw,34px)}
  .champion-emblem{width:50px;height:53px}
@@ -387,7 +389,7 @@ dialog.season-stage .stage-note{padding-bottom:0}
  .champion-copy{gap:4px}
  .champion-copy dl{padding-top:5px}
  .champion-emblem{height:36px;width:36px}
- .champion-cup{height:clamp(85px,calc(58dvh - 230px),170px)}
+ .season-stage .champion-plinth .cup-lift{width:clamp(192px,calc(130dvh - 518px),382px);mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(#000 83%,transparent)}
  .champion-label{font-size:23px}
  .podium-outcome{padding:6px 10px;gap:1px}
  .podium-outcome strong{font-size:13px}
@@ -402,7 +404,7 @@ dialog.season-stage .stage-note{padding-bottom:0}
  dialog.season-stage :is(nav,footer) button{min-height:36px;font-size:13px}
  dialog.season-stage footer{padding:5px 12px}
  .champion-scene{grid-template-columns:38fr 62fr;padding:4px 10px;gap:0}
- .champion-cup{height:clamp(105px,39dvh,194px)}
+ .season-stage .champion-plinth .cup-lift{width:min(145%,clamp(236px,86dvh,430px));mask-image:linear-gradient(90deg,#000 65%,transparent 86%),linear-gradient(#000 80%,transparent)}
  .champion-copy{gap:3px;grid-template-columns:minmax(36px,1fr) minmax(0,max-content) minmax(36px,1fr);align-items:center;column-gap:10px;max-width:360px;width:100%;justify-self:center}
  .champion-emblem{grid-row:1/3;width:min(100%,44px);height:48px;grid-column:1;justify-self:end}
  .champion-label{font-size:24px}

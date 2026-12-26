@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const source=fs.readFileSync(path.join(__dirname,"../game.js"),"utf8");
-const code=source.slice(source.indexOf("const MATCH_LOADING_MS="),source.indexOf("function renderPrematch(){"));
+const code=source.slice(source.indexOf("function stageMatchPitch("),source.indexOf("function createMatchPitch("))+source.slice(source.indexOf("const MATCH_LOADING_MS="),source.indexOf("function renderPrematch(){"));
 let now=0,id=0,markup="",opened=false,focused=false,reduced=false,click,cancel;
 const scheduled=new Map(),routes=[],scrolls=[];
 const button={

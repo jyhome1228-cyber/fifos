@@ -31,7 +31,8 @@ test("real 90-minute spatial league matches: appearances, substitution, level up
  }
  const old=player(R.withTeam(c,club),striker.id);assert.equal(old.stats.shooting,striker.stats.shooting);
  // Replay the same fixed finishing scenario either side of training.
- const scenario=career=>L.create({...career,id:career.id+"-shot-1"},league,"balanced");
+ // Keep the persisted career ID for both replays, since the trained match is saved below.
+ const scenario=career=>L.create(career,league,"balanced");
  const before=scenario(c);const trained=G.spend(c,club,striker.id,"shooting");
  assert.equal(G.info(trained,striker.id).points,0);assert.equal(G.info(trained,striker.id).level,2);
  C.update(disk,c,trained);const reload=C.read(disk)[0];const after=scenario(reload);

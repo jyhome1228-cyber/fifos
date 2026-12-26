@@ -26,7 +26,9 @@ function loadSheet(path) {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.decoding = 'async';
-      img.onload = ()=>resolve(img);
+      // Loading a compressed sheet does not guarantee decoded pixels. Avoid
+      // doing that work synchronously in the first getImageData() call.
+      img.onload = ()=>img.decode?img.decode().then(()=>resolve(img),reject):resolve(img);
       img.onerror = reject;
       img.src = new URL(path,base).href;
     }).finally(()=>pendingSheets.delete(path));

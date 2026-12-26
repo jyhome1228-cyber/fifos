@@ -1,0 +1,93 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const source=file=>fs.readFileSync(require.resolve("../game/"+file+".js"),"utf8");
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+
+function setup(){
+ const host={dataset:{}},canvas={style:{}},timers=new Map(),mounts=[],changes=[],draws=[];
+ const s={fixture:{report:{timeline:[]}},frames:[],paused:true};
+ const scope={
+  setTimeout(fn,delay){timers.set(fn,delay);return fn;},
+  clearTimeout(fn){timers.delete(fn);},
+  FIFOSSpatial:{STEPS:50},
+  FIFOSPitch:{mount:()=>({drawModel(){},destroy(){}}),spatialFrame:(session,minute,q)=>({minute,q})}
+ };
+ vm.runInNewContext(source("match-display"),scope);
+ function mount(_host,options){
+  const view={destroyed:0,destroy(){this.destroyed++;},setCamera(){},draw(frame){draws.push(frame.q);}};
+  return new Promise(resolve=>mounts.push({view,options,finish:()=>resolve(view),cancel:()=>resolve(null)}));
+ }
+ const display=scope.FIFOSMatchDisplay.mount(canvas,host,()=>{},status=>changes.push(status),async()=>({mount}));
+ display.spatial(s,9,.25);
+ return {display,mounts,changes,host,timers,draws,s};
+}
+
+test("rapid switches share one pending mount, use the latest model and release idle WebGL",async()=>{
+ const {display,mounts,changes,host,timers,draws,s}=setup();
+ display.setMode("3d");await settle();
+ for(let i=0;i<8;i++){display.setMode("2d");display.setMode("3d");await settle();}
+ assert.equal(mounts.length,1);
+ display.spatial(s,9,.75);
+ mounts[0].finish();await settle();
+ assert.deepEqual(draws,[.75]);
+ display.setMode("2d");
+ assert.equal(timers.size,1);
+ display.setMode("3d");await settle();
+ assert.equal(timers.size,0);
+ assert.equal(mounts.length,1);
+ assert.equal(mounts[0].view.destroyed,0);
+ display.setMode("2d");
+ const [[expire,delay]]=timers;
+ assert.equal(delay,8000);expire();
+ assert.equal(mounts[0].view.destroyed,1);
+ display.setMode("3d");await settle();mounts[1].finish();await settle();
+ mounts[0].options.onError(Error("late lost context"));
+ assert.equal(changes.at(-1),"3d");
+ assert.equal(host.dataset.active,"true");
+ display.setMode("2d");display.destroy();display.destroy();
+ assert.equal(timers.size,0);
+ assert.equal(mounts[1].view.destroyed,1);
+});
+
+test("acknowledged cancellation is retried only after the first mount settles",async()=>{
+ const {display,mounts,host}=setup();
+ display.setMode("3d");await settle();
+ display.setMode("2d");
+ assert.equal(mounts[0].options.cancelled(),true);
+ display.setMode("3d");await settle();
+ assert.equal(mounts.length,1);
+ mounts[0].cancel();await settle();
+ assert.equal(mounts.length,2);
+ mounts[1].finish();await settle();
+ assert.equal(host.dataset.active,"true");
+ display.destroy();
+});
+
+test("teardown ignores late errors and discards a renderer that completed after exit",async()=>{
+ const {display,mounts,changes,draws,host}=setup();
+ display.setMode("3d");await settle();
+ display.destroy();
+ assert.equal(mounts[0].options.cancelled(),true);
+ mounts[0].finish();await settle();
+ mounts[0].options.onError(Error("late error"));
+ assert.equal(host.dataset.active,"false");
+ assert.deepEqual(changes,["loading"]);
+ assert.equal(mounts[0].view.destroyed,1);
+ assert.deepEqual(draws,[]);
+});
+
+test("stable slots avoid per-frame indexes and changed slots interpolate by player identity",()=>{
+ let allocations=0;
+ const scope={FIFOSSpatial:{STRIDE:2,STEPS:2},Map:class extends Map{constructor(entries){super(entries);allocations++;}}};
+ vm.runInNewContext(source("match-view"),scope);
+ const player=(id,x)=>({id,x,y:.5,side:"home"});
+ const sample=(step,players)=>({step,players,ball:{x:.5,y:.5},official:{x:step,y:1,vx:3,vy:1}});
+ const pair=[sample(0,[player("p",0),player("q",1)]),sample(2,[player("p",.6),player("q",.4)])];
+ const s={frames:[pair],fixture:{report:{timeline:[]}},ownHome:true};
+ const frame=()=>scope.FIFOSPitch.spatialFrame(s,1,.5,{});
+ for(let i=0;i<20;i++)assert.equal(frame().official.x,1);
+ assert.equal(allocations,0);
+ pair[1]=sample(2,[player("q",.4),player("p",.6),player("sub",.95)]);
+ assert.deepEqual(Array.from(frame().players,p=>p.x),[.7,.3,.95]);
+});
