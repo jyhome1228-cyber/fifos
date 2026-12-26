@@ -18,6 +18,14 @@
  }
  function create(previous,league,tactic,quick=false,interactive=false){
   if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(previous,league);
+  // Second-tier league fixtures only. Keep the catalog and saved roster intact.
+  if(/^(ENG|GER|FRA|ITA)2$/.test(previous.leagueId)&&league.teams.length>2){
+   const f=previous.fixtures.find(x=>x.round===previous.round&&[x.home,x.away].includes(previous.clubId));
+   if(f&&!f.competition&&!f.cup){
+    const opponent=f.home===previous.clubId?f.away:f.home;
+    league={...league,teams:league.teams.map(t=>t.id!==opponent?t:{...t,players:t.players.map(p=>({...p,stats:Object.fromEntries(Object.entries(p.stats||{}).map(([key,v])=>[key,Number.isFinite(v)?Math.min(99,v+({defending:4,physical:3,positioning:4,reflexes:3,handling:3,passing:2,stamina:2}[key]||0)):v]))}))})};
+   }
+  }
   let captured=null;
   const advance=interactive?root.FIFOSMatch.advanceRoundAsync:root.FIFOSMatch.advanceRound;
   const result=advance(previous,league,tactic,quick?null:run=>{captured=run;});

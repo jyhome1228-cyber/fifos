@@ -2226,7 +2226,7 @@ const CAREER_NAV=[
  {id:"news",label:"구단 소식",target:"news",tabs:["news"]},
  {id:"matches",label:"경기",target:"match",tabs:["match","schedule","standings","world","records","cups","europe","legendary","challenger"],sub:[["match","경기 준비"],["schedule","일정"],["standings","리그 순위"],["world","전체 리그 · 승강제"],["records","선수 기록"],["cups","국내 컵"],["europe","유럽 대항전"],["legendary","레전더리 리그"],["challenger","스타 챌린저 리그"]]},
  {id:"club",label:"구단관리",target:"club",tabs:["club","finance","contracts"],sub:[["club","구단 정보"],["finance","구단 재정 · 스폰서"],["contracts","선수 계약 · FA"]]},
- {id:"players",label:"선수관리",target:"squad",tabs:["squad","lineup","legend-catalog"],sub:[["squad","선수단"],["lineup","전술 · 선발 명단"],["legend-catalog","선수 도감"]]},
+ {id:"players",label:"선수관리",target:"squad",tabs:["squad","lineup","legend-catalog","star-up"],sub:[["squad","선수단"],["lineup","전술 · 선발 명단"],["legend-catalog","선수 도감"],["star-up","스타 강화"]]},
  {id:"packs",label:"선수팩",target:"packs",tabs:["packs"]},
  {id:"market",label:"이적시장",target:"market",tabs:["market"]},
  {id:"cards",label:"카드관리",target:"cards",tabs:["cards"]},
@@ -2819,7 +2819,7 @@ function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);i
  packRequest=Promise.all([fetch(new URL("data/special-players.json?v=historical-legend1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}),loadStarChallenger()]).then(([data,challenger])=>{
   if(!challenger)throw Error("스타 챌린저 카드 데이터 오류");
   packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues,window.FIFOSStarChallengerRoster.cardPool(challenger));window.FIFOSRoster?.setCatalog(packPlayers);
- }).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards","legend-catalog"].includes(state.tab))render()});return packRequest;}
+ }).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards","legend-catalog","star-up"].includes(state.tab))render()});return packRequest;}
 
 let legendCatalogUI={};
 function legendCatalogContext(s,t){
@@ -3188,7 +3188,7 @@ function animateCardTrade(result,dialog){
  dialog.addEventListener("cancel",event=>{event.preventDefault();finish()},{once:true});
  const timer=setTimeout(finish,packMotionReduced()?120:grade.id==="legend"?2550:1950);
 }
-function handlePackAction(b){if(state.page!=="dashboard"||(!["packs","cards"].includes(state.tab)&&!(state.tab==="legend-catalog"&&b.dataset.packRetry)))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
+function handlePackAction(b){if(state.page!=="dashboard"||(!["packs","cards"].includes(state.tab)&&!(["legend-catalog","star-up"].includes(state.tab)&&b.dataset.packRetry)))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
  if(d.cardTradeOpen!==undefined||d.cardTradePick!==undefined||d.cardTradeClose!==undefined||d.cardTradeConfirm!==undefined){
   if(state.tab!=="cards"||!packPlayers||cardTradeAnimating)return true;
   if(d.cardTradeClose!==undefined){closeCardTrade();return true;}
@@ -3264,13 +3264,14 @@ function dashboard(){
 
  let body="";
  if(state.tab==="finance")body=financePage(s,t,l);if(state.tab==="news")body=newsPage(s,t);if(state.tab==="contracts")body=contractPanel(s,t);if(state.tab==="overview")body=careerHome(s,l,t,fixtures,next,current);if(state.tab==="club")body=clubPanel(s,t,l,current);
- if(state.tab==="squad")body=squadPanel(s,l,t,current);if(state.tab==="legend-catalog")body=legendCatalogPanel(s,t);if(state.tab==="packs"||state.tab==="cards")body=packPanel(s);if(state.tab==="cards"){const count=window.FIFOSPlayerPacks.cardCopies(s).filter(c=>c.state==="storage").length+window.FIFOSRoster.clubCards(s).length;body='<div class="five-banner"><div><small>COLLECTION · '+s.season+'</small><h2>카드 관리</h2></div><strong>'+count+'장 보관</strong></div>'+(packUI.notice?'<p class="card-transfer-notice" role="status">'+esc(packUI.notice)+'</p>':"")+bulkCardToolbar()+clubCardPanel(s)+body}if(state.tab==="market")body=marketPanel(s,t,true);if(state.tab==="training")body=plannedCareerPanel(state.tab,s,t,current);
+ if(state.tab==="squad")body=squadPanel(s,l,t,current);if(state.tab==="star-up")body=packPlayers?FEStars.view(s,t,packPlayers,base):legendCatalogPanel(s,t);if(state.tab==="legend-catalog")body=legendCatalogPanel(s,t);if(state.tab==="packs"||state.tab==="cards")body=packPanel(s);if(state.tab==="cards"){const count=window.FIFOSPlayerPacks.cardCopies(s).filter(c=>c.state==="storage").length+window.FIFOSRoster.clubCards(s).length;body='<div class="five-banner"><div><small>COLLECTION · '+s.season+'</small><h2>카드 관리</h2></div><strong>'+count+'장 보관</strong></div>'+(packUI.notice?'<p class="card-transfer-notice" role="status">'+esc(packUI.notice)+'</p>':"")+bulkCardToolbar()+clubCardPanel(s)+body}if(state.tab==="market")body=marketPanel(s,t,true);if(state.tab==="training")body=plannedCareerPanel(state.tab,s,t,current);
  if(state.tab==="schedule")body=seasonCalendar(s,fixtures);
  if(state.tab==='lineup')body=lineupPanel(s,t);if(state.tab==='match')body=matchPanel(s,l,t,current);if(state.tab==='standings')body=rankPanel(s,l);if(state.tab==='world')body=worldSeasonPanel(s);if(state.tab==='records')body=statsPanel(s,l);if(state.tab==='cups')body=cupsPanel(s);if(state.tab==='europe')body=europePanel(s);if(state.tab==='legendary')body=legendaryPanel(s,t);if(state.tab==='challenger')body=challengerPanel(s,t);
  if(['overview','match','news'].includes(state.tab))body=contractReviewBanner(s,t)+body;
  el.innerHTML='<section class="workspace dashboard career-shell brand-shell" '+clubTint(t)+'>'+careerNav(state.tab,t)+'<div class="career-content">'+(state.tab==="overview"?body:'<div class="career-menu-view menu-'+esc(state.tab)+'">'+menuIntro(state.tab,s,l,fixtures)+body+'</div>')+'</div></section>';
  alignCareerNav();
  if(state.tab==="cards")syncBulkCards();
+ if(state.tab==="star-up"&&packPlayers)FEStars.mount(el,state,s,t,packPlayers,base,next=>{core.update(careerStorage(),s,next);state.career=next;readSaves();render()});
  if(state.tab==="legend-catalog"&&packPlayers){const {ui,status}=legendCatalogContext(s,t);FIFOSLegendCatalog.mount(el.querySelector(".legend-catalog"),packPlayers,status,base,ui);}
  if(state.tab==="training"){
   const list=el.querySelector(".growth-roster-list"),active=list?.querySelector?.(".growth-player.active");

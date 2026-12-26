@@ -1,0 +1,18 @@
+#game-app .fe-card .card-name:has(.fe-stars){padding:1% 3%;gap:0;height:21.6%}
+#game-app .fe-card .card-name:has(.fe-stars)>strong{font-size:7.3cqw;line-height:1.06;max-height:2.12em;overflow:hidden}
+#game-app .fe-card .card-name .fe-stars{display:flex;justify-content:center;gap:1.3cqw;font-size:6.6cqw;line-height:1.1;color:#a5afba}
+.fe-stars i{font-style:normal}.fe-stars .lit{color:#e6a323;text-shadow:0 0 1px #754811}
+#game-app .sc-form{display:grid;grid-template-columns:minmax(130px,215px) minmax(0,530px);justify-content:center;gap:30px;background:#fff;padding:24px;color:#163852;font-size:14px}
+.sc-form label{display:grid;gap:8px;font-weight:700}.sc-form select{width:100%;min-width:0;padding:10px;background:white;color:#173752;border:1px solid #b8cbd8;font:inherit}
+.sc-form h3,.sc-form p{margin:15px 0;line-height:1.5}.sc-target .pack-player-card{width:100%}
+#game-app .sc-form button{background:#133c60;color:white;border:0;padding:13px;width:100%;font-weight:750}
+#game-app .sc-form button:disabled{opacity:.48}.sc-form [role=status]{font-weight:750;color:#145e93}
+#game-app .pack-offer:has([data-finish^="sc"]) .pack-display{background:linear-gradient(125deg,#071d45,#1666ab 65%,#0c355d)}
+#game-app .pack-offer:has([data-finish^="sc"]) .pack-info{border-top:3px solid #298dd7}
+#game-app .unified-pack-card[data-grade="star-challenger"] .fe-card{outline:2px solid #207dcc;outline-offset:-2px}
+#game-app .legend-catalog-series{flex-wrap:wrap}
+@media(max-width:620px){#game-app .sc-form{grid-template-columns:minmax(0,1fr);padding:14px;gap:12px}.sc-target{width:125px;margin:auto}.sc-form select{font-size:14px}}
+#game-app .fe-card .card-name .fe-stars i:not(.lit){color:#98a2ac!important}
+#game-app .fe-card .card-name .fe-stars i.lit{color:#ffba35!important}
+#game-app .legend-catalog-series button[data-legend-series=star-challenger]{border-top-color:#297ac1}
+@media(max-width:480px){#game-app .legend-catalog-series{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#game-app .legend-catalog-series button{min-width:0}}

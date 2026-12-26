@@ -8,13 +8,22 @@
   for(const payment of c.contractPayments||[])spent+=payment.cost;
   for(const deal of c.signings||[])spent+=deal.fee;
   spent+=root.FIFOSPlayerPacks?.purchaseSpent(c)||0;
-  const total=earned(c);if(spent>total)throw Error("강화 포인트 기록 오류");spent+=Object.values(c.finances||{}).reduce((n,r)=>n+r.wages,0);return {history,levels,spent,total,balance:total-spent};
+  const stars=new Map(),used=new Set([...(c.cardSales||[]).map(x=>x.cardId),...(c.specialPacks?.history||[]).flatMap(x=>(x.tradeInputs||[]).map(v=>v.cardId))]);
+  for(const a of c.starAttempts||[]){
+   const n=stars.get(a.id)||0,idx=Number(String(a.cardId).slice(5))-1;
+   if(!a.id||a.from!==n||n>=5||typeof a.success!=="boolean"||used.has(a.cardId)||a.cardId!=="card-"+(idx+1)||!a.material||c.specialPacks?.history?.[idx]?.playerId!==a.material)throw Error("스타 강화 기록 오류");
+   used.add(a.cardId);spent+=2000;if(a.success)stars.set(a.id,n+1);
+  }
+  const total=earned(c);if(spent>total)throw Error("강화 포인트 기록 오류");spent+=Object.values(c.finances||{}).reduce((n,r)=>n+r.wages,0);return {history,levels,stars,spent,total,balance:total-spent};
  }
  function apply(p,level){if(!Number.isInteger(level)||level<0||level>MAX)throw Error("강화 단계 오류");if(!level&&!p.enhancementLevel)return p;const overall=p.baseOverall??p.overall,stats=p.baseStats??p.stats??{};if(p.enhancementLevel===level)return p;
   const boost=v=>Number.isFinite(v)?Math.min(CAP,v+level):v;
   return {...p,baseOverall:overall,baseStats:stats,enhancementLevel:level,overall:boost(overall),stats:Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,boost(v)]))};
  }
- function player(c,p,log=ledger(c)){return apply(p,log.levels.get(p.id)||0);}
+ function player(c,p,log=ledger(c)){const n=log.stars?.get(p.id)||0,q=apply(p,log.levels.get(p.id)||0);
+  if(!n||q.starLevel===n)return q;
+  const add=v=>Number.isFinite(v)?v+n-(q.starLevel||0):v;
+  return {...q,starLevel:n,overall:add(q.overall),stats:Object.fromEntries(Object.entries(q.stats||{}).map(([k,v])=>[k,add(v)]))};}
  function pool(c,rawTeam,catalog=[]){if(!rawTeam||rawTeam.id!==c.clubId)throw Error("현재 구단을 찾을 수 없습니다.");const owned=new Set(c.cardSales?.length?root.FIFOSPlayerPacks.cardCopies(c).filter(x=>x.state!=="sold").map(x=>x.playerId):c.specialPacks?.owned||[]),base=new Map(rawTeam.players.map(p=>[p.id,p]));
   for(const deal of c.signings||[])base.set(deal.player.id,deal.player);
   for(const p of c.recruits||[])if(owned.has(p.id))base.set(p.id,p);

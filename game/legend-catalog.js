@@ -1,6 +1,7 @@
 "use strict";
 (function(root){
  const SERIES=Object.freeze([
+  {id:"star-challenger",name:"스타 챌린저"},
   {id:"ballon",name:"발롱도르"},
   {id:"moment",name:"원 모먼트"},
   {id:"pioneers",name:"파이오니어"},
@@ -23,7 +24,7 @@
  }
  function model(players,status,ui={}){
   const legends=players.filter(p=>SERIES.some(s=>s.id===p.collection));
-  const counts=Object.fromEntries(SERIES.map(s=>[s.id,0]));
+  const counts=Object.fromEntries(SERIES.filter(s=>legends.some(p=>p.collection===s.id)).map(s=>[s.id,0]));
   for(const p of legends)counts[p.collection]++;
   const category=SERIES.some(s=>s.id===ui.series)?ui.series:"all",query=normalize(ui.query);
   const results=legends.filter(p=>(category==="all"||p.collection===category)&&(!ui.ownedOnly||status.has(p.id))&&(!query||[p.nameKo,p.name,p.nationality,p.position,p.overall,seriesName(p.collection)].some(x=>normalize(x).includes(query))))
@@ -33,8 +34,8 @@
  }
  const statusText=status=>status==="squad"?"선수단 등록":status==="storage"?"보유 중":"미보유";
  function card(p,base,owned){
-  const art=root.FIFOSPlayerCards.art(p,null,base,{portraitHtml:root.FIFOSPlayerPacks.face(p,base,false),caption:"레전드"});
-  return '<button type="button" class="legend-catalog-card" data-legend-profile="'+esc(p.id)+'" aria-label="'+esc(p.nameKo||p.name)+' · OVR '+esc(p.overall)+' · '+statusText(owned)+' 상세정보"><span class="pack-player-card unified-pack-card" data-grade="legend" style="--rarity:#ae7b20">'+art+'</span><span class="legend-card-status" data-owned="'+Boolean(owned)+'">'+statusText(owned)+'</span></button>';
+  const art=root.FIFOSPlayerCards.art(p,null,base,{portraitHtml:root.FIFOSPlayerPacks.face(p,base,false),caption:p.collectionName});
+  return '<button type="button" class="legend-catalog-card" data-legend-profile="'+esc(p.id)+'" aria-label="'+esc(p.nameKo||p.name)+' · OVR '+esc(p.overall)+' · '+statusText(owned)+' 상세정보"><span class="pack-player-card unified-pack-card" data-grade="'+esc(root.FIFOSPlayerPacks.grade(p).id)+'" style="--rarity:'+root.FIFOSPlayerPacks.grade(p).color+'">'+art+'</span><span class="legend-card-status" data-owned="'+Boolean(owned)+'">'+statusText(owned)+'</span></button>';
  }
  function resultMarkup(m,status,base){
   return '<div class="legend-catalog-result"><span role="status" aria-live="polite">'+m.totalResults+'명</span><span>OVR 높은 순</span></div>'+
@@ -43,8 +44,8 @@
  }
  function view(players,status,base,ui={}){
   const m=model(players,status,ui);
-  return '<section class="legend-catalog"><header class="legend-catalog-head"><h2>선수 도감</h2><div>레전드 <strong>'+m.owned+' / '+m.total+'</strong>명 보유</div></header>'+
-   '<div class="legend-catalog-tools"><div class="legend-catalog-series" role="group" aria-label="레전드 시리즈">'+[{id:"all",name:"전체"},...SERIES].map(s=>'<button type="button" data-legend-series="'+s.id+'" aria-pressed="'+(m.category===s.id)+'">'+s.name+' <span>'+(s.id==="all"?m.total:m.counts[s.id])+'</span></button>').join("")+'</div>'+
+  return '<section class="legend-catalog"><header class="legend-catalog-head"><h2>선수 도감</h2><div>보유 <strong>'+m.owned+' / '+m.total+'</strong>명</div></header>'+
+   '<div class="legend-catalog-tools"><div class="legend-catalog-series" role="group" aria-label="레전드 시리즈">'+[{id:"all",name:"전체"},...SERIES.filter(s=>m.counts[s.id])].map(s=>'<button type="button" data-legend-series="'+s.id+'" aria-pressed="'+(m.category===s.id)+'">'+s.name+' <span>'+(s.id==="all"?m.total:m.counts[s.id])+'</span></button>').join("")+'</div>'+
    '<div class="legend-catalog-filters"><input type="search" class="legend-catalog-search" data-legend-query aria-label="선수 검색" placeholder="선수명, 국적, 포지션, OVR 검색" value="'+esc(ui.query||"")+'"><label><input type="checkbox" data-legend-owned '+(ui.ownedOnly?"checked":"")+'> 보유 선수만</label></div></div>'+
    '<div class="legend-catalog-results">'+resultMarkup(m,status,base)+'</div></section>';
  }
@@ -53,7 +54,7 @@
   const rows=[["국적",p.nationality],["포지션",p.position],["신장",p.heightCm&&p.heightCm+" cm"],["체중",p.weightKg&&p.weightKg+" kg"],["주발",({R:"오른발",L:"왼발",B:"양발"})[p.preferredFoot]],["전성기",p.profileEra?.primeYear&&p.profileEra.primeYear+"년"]].filter(([,v])=>v);
   return '<header class="legend-profile-header"><h2 id="legend-profile-title">선수 상세정보</h2><button type="button" data-legend-close aria-label="닫기" autofocus>×</button></header>'+
    '<div class="legend-profile-body"><div class="legend-profile-card">'+root.FIFOSPlayerPacks.playerCard(p,base,false,true)+'<span class="legend-card-status" data-owned="'+Boolean(status)+'">'+statusText(status)+'</span></div>'+
-   '<div class="legend-profile-data"><span class="legend-profile-series">'+esc(seriesName(p.collection))+' · 레전드</span><div class="legend-profile-name"><div><h3>'+esc(p.nameKo||p.name)+'</h3><p>'+esc(p.name)+'</p></div><div><small>OVR</small><strong>'+esc(p.overall)+'</strong></div></div>'+
+   '<div class="legend-profile-data"><span class="legend-profile-series">'+esc(seriesName(p.collection))+(p.collection==='star-challenger'?'':' · 레전드')+'</span><div class="legend-profile-name"><div><h3>'+esc(p.nameKo||p.name)+'</h3><p>'+esc(p.name)+'</p></div><div><small>OVR</small><strong>'+esc(p.overall)+'</strong></div></div>'+
    (p.title?'<p class="legend-profile-title">'+esc(p.title)+'</p>':"")+'<dl class="legend-profile-meta">'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>'+
    '<h4>기본 능력치</h4><div class="legend-profile-stats">'+stats.map(([k,v])=>'<div><span>'+STAT_NAMES[k]+'</span><b>'+v+'</b><i aria-hidden="true" style="--stat:'+Math.max(0,Math.min(v,100))+'%"></i></div>').join("")+'</div></div></div>';
  }
