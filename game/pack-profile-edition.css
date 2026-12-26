@@ -302,8 +302,6 @@ html[data-forza-reduce-motion=true] #game-app #pack-reveal.pack-award .pack-show
  #game-app #pack-reveal.pack-profile-dialog .pack-profile-reveal{overflow:visible}
  #game-app #pack-reveal.pack-profile-dialog .pack-profile-footer .pack-recruit-actions{position:sticky;bottom:0;padding-block:6px;background:#09192b}
 }
-#game-app .fe-catalog .pack-fast{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:13px;font-weight:650;color:#183753;cursor:pointer}
-#game-app .pack-fast input{accent-color:#183753;width:18px;height:18px;margin:0}
 #game-app #pack-reveal .copy-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;line-height:1.45}
 #game-app #pack-reveal .copy-strip strong{display:block;font-size:14px}
 #game-app #pack-reveal .copy-strip small{color:#b8cee2;font-size:12px;display:block}

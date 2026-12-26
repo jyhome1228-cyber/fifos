@@ -97,6 +97,11 @@ click({tab:"training"});assert.match(node.innerHTML,/성장/);assert.match(node.
 click({tab:"cards"});click({packPlayer:got});click({packRegister:got});click({packRegisterConfirm:got});assert.equal(ctx.__hub.career().recruits.length,1);click({packClose:"1"});
 click({tab:"upgrade"});click({upgradeFilter:"cards"});assert.ok(!node.innerHTML.includes("data-upgrade-attempt="));
 click({tab:"overview"});assert.match(node.innerHTML,/첫 경기입니다/);
-const next=ctx.FIFOSMatch.advanceRound(ctx.__hub.career(),league,"balanced");ctx.__hub.round(next);assert.match(node.innerHTML,/다음 경기 준비/);assert.match(node.innerHTML,/직전 경기/);assert.match(node.innerHTML,/hub-result-row/);
+assert.equal((node.innerHTML.match(/class="hub-starter"/g)||[]).length,11);
+assert.doesNotMatch(node.innerHTML,/class="hub-form"/);
+const next=ctx.FIFOSMatch.advanceRound(ctx.__hub.career(),league,"balanced");ctx.__hub.round(next);
+assert.equal((node.innerHTML.match(/class="hub-form"/g)||[]).length,2);
+assert.equal((node.innerHTML.match(/class="prep-form-token /g)||[]).length,2);
+assert.match(node.innerHTML,/다음 경기 준비/);assert.match(node.innerHTML,/직전 경기/);assert.match(node.innerHTML,/hub-result-row/);
 assert.match(read("game/career-ui.css"),/repeat\(8,minmax\(0,1fr\)\)/);assert.match(read("game/career-ui.css"),/prefers-reduced-motion:reduce/);
 console.log("PASS: nine tabs, personalized first and later round copy, navigation scroll and motion gating, clickable cards, dirty lineup, separated pack/card management, honest planned screens");

@@ -8,7 +8,7 @@
   if(e.type!=="var")return null;
   if(check)return {tone:"review",title:"VAR 판독 중",note:goal?"득점 전 오프사이드 확인":"파울 위치 확인"};
   if(goal)return {tone:yes?"allow":"deny",title:yes?"골 승인":"골 취소",note:yes?"온사이드":"오프사이드"};
-  return {tone:yes?"allow":"deny",title:yes?"페널티킥 인정":"페널티킥 취소",note:yes?"페널티 지역 안쪽 파울":"프리킥으로 변경"};
+  return {tone:yes?"allow":"deny",title:yes?"페널티킥 인정":"페널티킥 취소",note:yes?"박스 안 파울":"프리킥으로 변경"};
  }
  function card(e){
   return '<span class="fe-ref-cards">'+(e.reason==="second-yellow"?'<i></i>':'')+'<b></b></span>';
@@ -17,7 +17,7 @@
   if(tone==="sent")return card(e);
   const graphic=tone==="flag"
    ?'<path d="M7 32V4m0 1h22l-3 8 3 8H7" stroke="currentColor" stroke-width="2"/><path d="M7 5h10v8H7zm10 8h9l3 8H17z" fill="currentColor"/>'
-   :tone==="review"?'<path d="M12 6H5v7m19-7h7v7M12 30H5v-7m19 7h7v-7" stroke="currentColor" stroke-width="2.3"/><circle cx="18" cy="18" r="7" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="3" fill="currentColor"/>'
+   :tone==="review"?'<path d="M3 6H33V26H3ZM18 26v5m-8 0h16" stroke="currentColor" stroke-width="2.5"/><path d="M10 10v12l9-6zM21 10h2.5v12H21zm5 0h2.5v12H26z" fill="currentColor"/>'
    :'<path class="fe-ref-mark" stroke="currentColor" stroke-width="4" stroke-linecap="square" pathLength="1" d="'+(tone==="allow"?'m6 18 8 8L30 10':'M8 8l20 20M8 28 28 8')+'"/>';
   return '<svg viewBox="0 0 36 36" fill="none" aria-hidden="true">'+graphic+'</svg>';
  }
@@ -56,10 +56,15 @@
  }
  function ribbon(e,info={}){
   const r=ruling(e);if(!r)return "";
-  const actor=info.actor||e.playerName||"";
-  return '<div class="fe-ref fe-ref-ribbon" data-ruling="'+r.tone+'"><div class="fe-ref-symbol">'+symbol(e,r.tone)+'</div>'+
-   '<strong>'+(e.type==="var"&&r.tone!=="review"?'<b>VAR</b>':'')+r.title+'</strong>'+
-   (actor?'<span>'+esc(actor)+'</span>':'')+'</div>';
+  const minute=info.minute||(e.minute?e.minute+"′":"");
+  const actor=[minute,info.actor||e.playerName].filter(Boolean).join(" ");
+  const note=e.type!=="var"?r.note:r.tone==="review"?(e.subject==="goal"?"오프사이드 확인":"파울 위치 확인"):"VAR · "+r.note;
+  const goal=e.type==="var"&&e.subject==="goal"&&r.tone==="allow"&&info.moment;
+  return '<div class="fe-ref fe-ref-ribbon fe-pitch-notice" data-ruling="'+r.tone+'">'+
+   '<div class="fe-pitch-label"><span class="fe-ref-symbol">'+symbol(e,r.tone)+'</span>'+
+   '<strong>'+r.title+'</strong><small>'+esc(note)+'</small></div>'+
+   (info.crest||"")+'<div class="fe-pitch-player"><b>'+esc(actor)+'</b><small>'+esc(info.team)+'</small></div>'+
+   (goal?'<em class="fe-pitch-score"><b>'+esc(goal.score)+'</b><small>'+esc(goal.label)+'</small></em>':'')+'</div>';
  }
  root.ForzaDecisionOverlay={render,ribbon};
 })(globalThis);

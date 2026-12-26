@@ -52,10 +52,27 @@ for(const [physical,m,p,label] of [[45.2,45,.4,"45′ + 1′"],[46.9,45,2.9/3,"4
  const x=ctx.clockFromPlayed(session,physical);assert.equal(x.minute,m);assert(Math.abs(x.progress-p)<1e-8);assert.equal(ctx.formatLiveClock({...session,minute:m,spatialProgress:x.progress}),label);assert(Math.abs(ctx.playedClock({...session,minute:m,spatialProgress:x.progress})-physical)<1e-8);
 }
 // Exercise the actual RAF match loop at 4x (one synthetic wall-clock increment per RAF).
-const gameCtx={...ctx,window:{requestAnimationFrame:fn=>{gameCtx.raf=fn;return 1}},live:Live,liveSession:null,state:{page:"live"},spatialRAF:null,spatialLast:null,SPATIAL_MINUTE_MS:1500,clearSpatialPopup(){},pitchController:{spatial(){}},spatialRevealOfficials(){return false},spatialPopup(s,e){gameCtx.revealed.push(e)},syncSpatialPopup(){},refreshEventDock(){},spatialRefresh(s){gameCtx.labels.add(gameCtx.formatLiveClock(s))},beginHalftime(s){gameCtx.halfAt=gameCtx.playedClock(s);s.halftimeShown=true;s.halftimeBreak=true;s.paused=true},beginFulltime(s){gameCtx.fullAt=gameCtx.playedClock(s)},revealed:[],labels:new Set()};
+const gameCtx={
+ ...ctx,document:{hidden:false},el:{querySelector(){return null}},
+ window:{requestAnimationFrame:fn=>{gameCtx.raf=fn;return 1}},
+ live:Live,liveSession:null,state:{page:"live"},spatialRAF:null,spatialLast:null,SPATIAL_MINUTE_MS:1500,
+ clearSpatialPopup(){},pitchController:{spatial(){}},syncSpatialPopup(){},refreshEventDock(){},
+ spatialPopup(s,e){if(s.fixture.report.timeline.includes(e))gameCtx.revealed.push(e)},
+ broadcastAlert(e){
+  // A VAR-confirmed goal appears with the ruling and must not trigger a second shot popup.
+  if(e?.stage==="result"&&e.subject==="goal"&&e.result==="confirmed"){
+   const goal=lastFixture.report.timeline.find(g=>g.type==="goal"&&g.decisionId===e.decisionId);
+   assert.ok(goal);gameCtx.revealed.push(goal);
+  }
+ },
+ spatialRefresh(s){gameCtx.labels.add(gameCtx.formatLiveClock(s))},
+ beginHalftime(s){gameCtx.halfAt=gameCtx.playedClock(s);s.halftimeShown=true;s.halftimeBreak=true;s.paused=true},
+ beginFulltime(s){gameCtx.fullAt=gameCtx.playedClock(s)},
+ revealed:[],labels:new Set()
+};
 vm.createContext(gameCtx);
 vm.runInContext(source.slice(source.indexOf("function addedMinutes("),source.indexOf("function broadcastScore(")),gameCtx);
-vm.runInContext(source.slice(source.indexOf("function spatialNextMinute("),source.indexOf("function spatialRevealOfficials(")),gameCtx);
+vm.runInContext(source.slice(source.indexOf("function spatialNextMinute("),source.indexOf("function scheduleHalftime(")),gameCtx);
 vm.runInContext(source.slice(source.indexOf("const GOAL_HOLD_MS="),source.indexOf("function renderSpatialLive(")),gameCtx);
 const running={fixture:lastFixture,frames:lastFrames,minute:0,spatialProgress:1,speed:4,paused:false,finished:false};
 gameCtx.liveSession=running;gameCtx.spatialLoop(running);
@@ -66,7 +83,7 @@ for(let i=0;i<25000&&!running.finished;i++){
 }
 assert(running.finished);assert.equal(gameCtx.halfAt,45+lastFixture.report.addedTime.first.minutes);
 assert.equal(gameCtx.fullAt,90+lastFixture.report.addedTime.first.minutes+lastFixture.report.addedTime.second.minutes);
-assert.equal(gameCtx.revealed.length,lastFixture.report.timeline.length);
+assert.deepEqual(gameCtx.revealed,lastFixture.report.timeline);
 assert([...gameCtx.labels].some(x=>x.includes("+")));
 // Renderer must traverse all appended frames, rather than looping the first minute.
 const renderSession={fixture:lastFixture,frames:lastFrames,ownHome:true};

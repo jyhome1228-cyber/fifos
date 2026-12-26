@@ -85,7 +85,7 @@
   width:100%;
   transform:skew(-9deg);
   padding-right:.035em;
-  font:1000 42cqw/1 "Arial Black",Pretendard,Arial,sans-serif;
+  font:1000 42cqw/1 "Arial Black",var(--frame-font,Pretendard),Arial,sans-serif;
   text-shadow:none;
   letter-spacing:-.05em;
   background:linear-gradient(173deg,#fffcf4 30%,var(--metal) 54%,color-mix(in srgb,var(--metal) 68%,var(--foil)) 57%,var(--metal) 69%,white 88%);
@@ -99,13 +99,13 @@
 #game-app .fe-wrapper .shop-type {
   position:absolute;bottom:12%;left:0;width:100%;
   color:white;
-  font:800 5.7cqw/1.2 Arial,sans-serif;letter-spacing:.13em;
+  font:800 5.7cqw/1.2 var(--frame-font);letter-spacing:.13em;
 }
 #game-app .fe-wrapper.shop-foil .pack-foil-bottom {
   position:absolute;inset:auto 8% 1.6%;
   height:7%;padding:0 .4cqw;
   background:none;border-top:1px solid #fff6;
-  font-size:4.1cqw;letter-spacing:.08em;
+  font:700 4.1cqw/1 var(--frame-font);letter-spacing:.08em;
   color:var(--metal);
 }
 .fe-stubs {
@@ -123,17 +123,56 @@
 .fe-stubs svg {width:95%;height:95%}
 
 /* Product stage. The light beams and contact shadow stay behind each pack. */
-#game-app .fe-catalog.pack-workspace {gap:14px}
+#game-app .fe-catalog.pack-workspace {gap:12px;letter-spacing:-.03em}
+#game-app .fe-catalog.pack-workspace .pack-head {
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+  padding:14px 18px;gap:18px;align-items:center;
+}
+#game-app .fe-catalog.pack-workspace .pack-head h2 {font-size:18px;letter-spacing:-.03em;margin:0 0 4px}
+#game-app .fe-catalog.pack-workspace .pack-head p {font-size:12px;line-height:1.45}
 #game-app .fe-catalog .pack-head .pack-balance {
   grid-template-columns:repeat(4,auto);align-items:center;
-  gap:10px;
+  gap:8px;
   border:0;
   min-width:0;padding:0;
 }
-#game-app .fe-catalog .pack-head .pack-balance strong {font-size:26px}
-#game-app .fe-catalog .fe-ep-balance {border-left:1px solid #ffffff47;padding-left:18px;margin-left:8px}
+#game-app .fe-catalog .pack-head .pack-balance strong {font-size:19px;letter-spacing:-.02em}
+#game-app .fe-catalog .fe-ep-balance {border-left:1px solid #ffffff47;padding-left:12px;margin-left:4px}
+#game-app .fe-catalog .pack-head .desk-ticket {font-size:11px;padding:4px 10px}
+
+/* One native radio group keeps the selected opening mode keyboard accessible. */
+.pack-opening-mode {border-left:1px solid #ffffff47;padding-left:18px}
+.pack-opening-mode [role="radiogroup"] {
+  display:grid;grid-template-columns:1fr 1fr;padding:2px;
+  border:1px solid #7392ae;background:#091d32;
+}
+.pack-opening-mode label {display:block;position:relative;cursor:pointer}
+#game-app .pack-opening-mode input {
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;
+  margin:0;padding:0;min-height:0;
+}
+#game-app .fe-catalog.pack-workspace .pack-head .pack-opening-mode label span {
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  color:#cde0f0;min-height:34px;padding:4px 12px;
+  font-size:12px;line-height:1.4;font-weight:700;white-space:nowrap;
+}
+#game-app .fe-catalog.pack-workspace .pack-head .pack-opening-mode label:hover span {background:#203e5b}
+#game-app .fe-catalog.pack-workspace .pack-head .pack-opening-mode input:checked+span {
+  color:#0d2843;background:#f1f8fd;box-shadow:inset 0 -2px #7ed3f3;
+}
+.pack-opening-mode input:focus-visible+span {outline:2px solid #90e2ff;outline-offset:2px}
+.pack-opening-mode small {display:none;font-size:12px}
+html[data-forza-reduce-motion="true"] .pack-opening-mode [role="radiogroup"] {display:none}
+html[data-forza-reduce-motion="true"] .pack-opening-mode small {display:block}
+@media(prefers-reduced-motion:reduce) {
+  .pack-opening-mode [role="radiogroup"] {display:none}
+  .pack-opening-mode small {display:block}
+}
+#game-app .fe-catalog .ct-tabs button:disabled {opacity:1;color:#526880}
+#game-app .fe-catalog .ct-tabs button {font-family:inherit;font-size:13px;min-height:40px}
+#game-app .menu-packs .fe-catalog.pack-workspace .ct-tabs button[aria-pressed=true]:not(:disabled) {box-shadow:inset 0 -2px #7ed3f3}
 #game-app .fe-catalog.pack-workspace .shop-section-heading {border-bottom:0;margin:6px 0 -3px;padding:0}
-#game-app .fe-catalog.pack-workspace .shop-section-heading h3 {color:#132b44;font-size:18px}
+#game-app .fe-catalog.pack-workspace .shop-section-heading :is(h3,strong) {color:#132b44;font-size:15px}
 #game-app .fe-catalog.pack-workspace .pack-offers .pack-offer {
   border:0;box-shadow:0 1px 1px #0618270d,0 5px 16px -7px #0d203626;
   align-self:start;
@@ -141,7 +180,7 @@
 #game-app .fe-catalog.pack-workspace .pack-offer .pack-display {
   --spot:color-mix(in srgb,var(--finish) 67%,#344f69);
   border:0;
-  padding:clamp(18px,1.7vw,29px) 0;
+  padding:clamp(16px,1.5vw,23px) 0;
   background:
     radial-gradient(ellipse at 50% 81%,var(--spot),transparent 65%),
     linear-gradient(165deg,#ffffff12,transparent 48%),
@@ -155,13 +194,18 @@
 }
 .fe-stage-lines {position:absolute;inset:0;width:100%;height:100%;opacity:.28;color:var(--alloy);pointer-events:none}
 #game-app .fe-catalog.pack-workspace .pack-offer .pack-display .fe-wrapper {
-  width:min(58%,clamp(138px,11.4vw,183px));
+  width:min(58%,clamp(130px,11vw,166px));
   transform:perspective(900px) rotateY(-8deg) rotate(3deg);
 }
 #game-app .fe-catalog.pack-workspace .pack-offer .pack-info {
-  padding:14px 16px 16px;gap:10px;
+  padding:12px 14px 14px;gap:9px;
 }
-#game-app .fe-catalog.pack-workspace .pack-info .pack-offer-meta h3 {font-size:clamp(15px,1.25vw,20px);letter-spacing:-.045em;margin:0 0 3px}
+#game-app .fe-catalog.pack-workspace .pack-info .pack-offer-meta h3 {font-size:15px;letter-spacing:-.03em;margin:0 0 3px}
+#game-app .fe-catalog.pack-workspace .pack-info .pack-offer-meta>b {font-size:16px;letter-spacing:-.02em;color:#132b44}
+#game-app .fe-catalog .pack-odds small {font-size:11px}
+#game-app .fe-catalog .pack-all-odds {margin-top:0}
+#game-app .fe-catalog .pack-all-odds summary {padding:12px 14px}
+#game-app .fe-catalog .pack-all-odds summary strong {font-size:14px}
 #game-app .fe-catalog .pack-offer-meta>div {line-height:1.25}
 #game-app .fe-catalog .pack-odds summary span:first-child {display:inline-flex;align-items:center;gap:3px}
 #game-app .fe-catalog .pack-odds summary strong {color:#8a530f}
@@ -178,15 +222,29 @@
 @media(max-width:1060px) {
   #game-app .fe-catalog.pack-workspace .pack-offers:is(.ticket-shop,.ep-shop) {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:920px) {
+  #game-app .fe-catalog.pack-workspace .pack-head {grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 14px}
+  #game-app .fe-catalog.pack-workspace .pack-head>div:first-child {display:contents}
+  #game-app .fe-catalog.pack-workspace .pack-head h2 {margin:0}
+  #game-app .fe-catalog.pack-workspace .pack-head p {grid-row:2}
+  #game-app .fe-catalog .pack-head .pack-balance {justify-self:end;grid-row:1;grid-column:2}
+  #game-app .fe-catalog .pack-head .pack-balance strong {font-size:16px}
+  .pack-opening-mode {border:0;padding:0;justify-self:end}
+}
 @media(max-width:720px) {
-  #game-app .fe-catalog .pack-head {display:grid;gap:10px;grid-template-columns:1fr}
-  #game-app .fe-catalog .pack-head .pack-balance {padding:0;justify-content:start;font-variant-numeric:tabular-nums}
-  #game-app .fe-catalog .pack-head .pack-balance strong {font-size:20px}
+  #game-app .fe-catalog.pack-workspace {gap:9px}
+  #game-app .fe-catalog .ct-tabs button {min-height:44px;font-size:12px}
+  #game-app .fe-catalog.pack-workspace .pack-head .pack-opening-mode label span {min-height:40px}
   #game-app .fe-catalog .pack-head p {max-width:none}
   #game-app .fe-catalog.pack-workspace .pack-offer .pack-info {padding:10px;gap:8px}
   #game-app .fe-catalog.pack-workspace .pack-info .pack-odds summary {flex-wrap:nowrap}
 }
 @media(max-width:540px) {
+  #game-app .fe-catalog.pack-workspace .pack-head {grid-template-columns:auto minmax(0,1fr);padding:12px;gap:8px}
+  #game-app .fe-catalog.pack-workspace .pack-head h2 {font-size:16px;white-space:nowrap}
+  #game-app .fe-catalog.pack-workspace .pack-head p {grid-column:1/-1}
+  .pack-opening-mode {grid-column:1/-1;justify-self:stretch}
+  .pack-opening-mode small {text-align:center;padding:6px;background:#0a1e3280}
   #game-app .fe-catalog.pack-workspace .pack-offers:is(.ticket-shop,.ep-shop) {grid-template-columns:1fr}
   #game-app .fe-catalog.pack-workspace .pack-offers:is(.ticket-shop,.ep-shop) .pack-offer {display:grid;grid-template-columns:37% minmax(0,1fr)}
   #game-app .fe-catalog.pack-workspace .pack-offer .pack-display .fe-wrapper {width:min(71%,120px)}

@@ -9,6 +9,15 @@ const legends = P.validate(require("../data/special-players.json"));
 const players = P.catalog(legends, [require("../data/england-division-1.json")]);
 const career = {id:"showcase",season:"2026/27",fixtures:[],giftTickets:30,clubId:"A"};
 const render = (c, reveal) => P.view(c,players,base,{surface:"shop",reveal}).split('<dialog class="pack-dialog').at(-1);
+for(const fast of [false,true]){
+ const shop=P.view(career,players,base,{surface:"shop", fast});
+ const modes=[...shop.matchAll(/<input type="radio" name="pack-reveal-mode" value="(movie|fast)"([^>]*)>/g)];
+ assert.equal(modes.length,2);
+ assert.deepEqual(modes.filter(m=>m[2].includes("checked")).map(m=>m[1]),[fast?"fast":"movie"]);
+ assert.match(shop,/role="radiogroup" aria-label="개봉 방식"/);
+ assert.doesNotMatch(shop,/type="checkbox"|결과 바로 보기/);
+}
+assert.doesNotMatch(P.view(career,players,base,{surface:"collection"}),/pack-reveal-mode/);
 const draw = P.open(career,players,"legendary",()=>.9999999);
 assert.ok(P.isLegend(draw.player));
 const state = {playerId:draw.player.id,packId:draw.pack.id,phase:"opening"};

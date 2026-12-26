@@ -96,6 +96,40 @@ assert.match(verdict,/골 취소/);
 assert.match(verdict,/79cm/);
 assert.ok(verdict.includes("&lt;선수&gt;"));
 assert.match(ui.ribbon({...event,stage:"result",result:"confirmed",marginM:-.1}),/골 승인/);
+const context={minute:"90+3′",team:"A&B",moment:{score:"2 : 1",label:"역전골"}};
+for(const stage of ["checking","check"]){
+ const review=ui.ribbon({...event,stage,result:"confirmed"},context);
+ assert.match(review,/VAR 판독 중/);
+ assert.match(review,/90\+3′ &lt;선수&gt;/);
+ assert.match(review,/A&amp;B/);
+ assert.doesNotMatch(review,/골 취소|골 승인|79cm|2 : 1|역전골/);
+}
+const allowed=ui.ribbon({...event,stage:"result",result:"confirmed",marginM:-.2},context);
+assert.match(allowed,/골 승인.*VAR · 온사이드.*2 : 1.*역전골/);
+const denied=ui.ribbon({...event,stage:"result"},context);
+assert.match(denied,/골 취소.*VAR · 오프사이드/);
+assert.doesNotMatch(denied,/2 : 1|역전골/);
+for(const result of ["confirmed","overturned"]){
+ const penalty=ui.ribbon({...event,subject:"penalty",stage:"result",result},context);
+ assert.match(penalty,result==="confirmed"?/페널티킥 인정/:/페널티킥 취소/);
+ assert.doesNotMatch(penalty,/2 : 1|역전골/);
+}
+// A later goal in the completed report must never affect the live ribbon.
+{
+ const timeline=[{type:"goal",side:"home"},{type:"goal",side:"away",decisionId:"v1"},{type:"goal",side:"home"}];
+ const ribbon={},dock={dataset:{}};
+ const ctx={el:{querySelector:id=>id==="#broadcast-ruling"?ribbon:dock},window:{ForzaDecisionOverlay:ui},
+  liveSession:{fixture:{report:{timeline}}},eventActor:()=>({name:"선수"}),eventMinute:()=>"87′"};
+ vm.runInNewContext(extract("function goalMoment(","function showPitchGoal(")+extract("function broadcastAlert(","function selectPitchPlayer("),ctx);
+ const call={...event,subject:"goal",result:"confirmed",decisionId:"v1"};
+ ctx.broadcastAlert({...call,stage:"checking"});
+ assert.doesNotMatch(ribbon.innerHTML,/fe-pitch-score/);
+ ctx.broadcastAlert({...call,stage:"result"});
+ assert.match(ribbon.innerHTML,/1 : 1.*동점골/);
+ assert.doesNotMatch(ribbon.innerHTML,/2 : 1/);
+ ctx.broadcastAlert({...call,stage:"result",decisionId:"unknown"});
+ assert.doesNotMatch(ribbon.innerHTML,/fe-pitch-score/);
+}
 for(const [reason,label] of [["direct","직접 퇴장"],["second-yellow","경고 누적 퇴장"]]){
  const red={type:"red",reason};
  assert.ok(ui.render(red).includes(label)&&ui.ribbon(red).includes(label));

@@ -2,10 +2,13 @@
 // Run: node --test tests/prematch.test.cjs
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
-const listeners=new Map(),node={setAttribute(){},innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(k,fn){listeners.set(k,fn)},querySelector(q){return q==="#match-loading"?{addEventListener(){},showModal(){},querySelector(){return null}}:null}};
+const listeners=new Map(),node={setAttribute(){},innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(k,fn){listeners.set(k,fn)},querySelector(q){
+ if(q!=="#match-loading"||!this.innerHTML.includes('id="match-loading"'))return null;
+ return {addEventListener(){},showModal(){},querySelector(sel){return sel==="button"?{addEventListener(){},focus(){}}:null}};
+}};
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 let clock=0,timerCount=0;const timers=new Map();
-const ctx=vm.createContext({performance:{now:()=>clock},URL,console,localStorage:mem,document:{getElementById(id){return id==="match-replay-dialog"?null:node},currentScript:{src:"https://example.test/game/game.js"}},window:null,setTimeout(fn){timers.set(++timerCount,fn);return timerCount},clearTimeout(id){timers.delete(id)},scrollTo(){}});ctx.window=ctx;
+const ctx=vm.createContext({performance:{now:()=>clock},URL,console,localStorage:mem,document:{getElementById(id){return id==="match-replay-dialog"?null:node},currentScript:{src:"https://example.test/game/game.js"}},window:null,requestAnimationFrame(fn){fn(clock)},setTimeout(fn){timers.set(++timerCount,fn);return timerCount},clearTimeout(id){timers.delete(id)},scrollTo(){}});ctx.window=ctx;
 for(const n of ["referees","engine","competitions","world-season","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","coaches","match-view","match-scenes","match-highlights"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const n of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(n),ctx);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+`
@@ -19,7 +22,10 @@ const saved=mem.value,startingTimers=timerCount;
 const loadMatch=()=>{
  click("prematch-kickoff");
  assert.equal(ctx.__pm.state().page,"match-loading");
- clock+=1600;timers.get(timerCount)();
+ assert.match(node.innerHTML,/id="match-loading".*--length:3600ms/);
+ clock+=3599;timers.get(timerCount)();
+ assert.equal(ctx.__pm.state().page,"match-loading");
+ clock+=1;timers.get(timerCount)();
 };
 const finishKickoff=()=>{clock+=3000;timers.get(timerCount)();};
 click("simulate");
@@ -133,7 +139,7 @@ console.log("PASS: 3-stage journey, actual 22 starter cards, home/away, history,
 
 // Full-time animation must precede saving, and explicit result handoff must save exactly once.
 let dialog=null,endingHTML="";
-const query=node.querySelector;
+const query=node.querySelector.bind(node);
 const phase={querySelector:()=>null,set innerHTML(html){
  endingHTML=html;dialog=html.includes('id="match-fulltime"')?{open:true,remove(){dialog=null}}:null;
 }};

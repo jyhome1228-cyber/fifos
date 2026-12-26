@@ -7,6 +7,8 @@ const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(
 let c=C.createCareer("Manager QA",league,club.id,"manager-live-qa");
 C.write(storage,c);
 const required=P.managerProgress(c).required;
+// Keep the manager reward check independent of weekend challenge payouts.
+const weekday=Date.parse("2026-12-23T03:00:00Z");
 for(let i=1;i<=required;i++){
  const live=L.create(c,league,"balanced");
  L.finish(live);
@@ -14,7 +16,7 @@ for(let i=1;i<=required;i++){
  assert.equal(f.report.engine,"spatial-v1");
  L.snapshot(f,90);
  const key=c.season+"|league|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
- const saved=P.reward(L.forStorage(live),[],f,key,()=>.9);
+ const saved=P.reward(L.forStorage(live),[],f,key,()=>.9,weekday);
  C.update(storage,c,saved);c=C.read(storage)[0];
  const p=P.managerProgress(c);
  assert.equal(p.played,i);assert.equal(p.level,i===required?2:1);

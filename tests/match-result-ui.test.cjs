@@ -70,3 +70,23 @@ test("live and completed match highlights are non-interactive event records, not
  }
  assert.doesNotMatch(read("game/game.js"),/function openReplay\(|data-replay-index|match-replay-dialog/);
 });
+
+test("full-time score groups goals by player, keeps stoppage time and uses the shootout winner",()=>{
+ ctx.__result.setup(career,league);
+ const session=ctx.FIFOSLive.create(career,league,"balanced");
+ ctx.FIFOSLive.finish(session);
+ const f=session.fixture,home={side:"home",type:"goal",playerName:"같은 이름",playerId:"a"};
+ const timeline=[
+  {...home,minute:12},
+  {...home,playerId:"b",minute:62},
+  {...home,minute:90,stoppageMinute:4}
+ ];
+ const fixture={...f,homeGoals:3,awayGoals:3,shootout:"5–4",penaltyWinner:f.home,report:{...f.report,timeline}};
+ const render=clubId=>ctx.__result.render(fixture,{...career,clubId});
+ const html=render(f.home);
+ const goals=html.split('<div class="ft-scorers">')[1].split("</div>")[0];
+ assert.equal((goals.match(/같은 이름/g)||[]).length,2);
+ assert.match(goals,/12′<\/i>, <i class="ft-minute">90\+4′/);
+ assert.match(html,/class="ft-outcome win">PK 5–4 승리/);
+ assert.match(render(f.away),/class="ft-outcome loss">PK 5–4 패배/);
+});
