@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Madrid Centella FC emblem">
+ <path d="M43 38H357V222L200 382 43 222Z" fill="#21242D" stroke="#21242D" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M58 54H342V216L200 360 58 216Z" fill="none" stroke="#D59732" stroke-width="5"/>
+ <path d="M63 59H337V126H63Z" fill="#D59732"/>
+ <text x="200" y="88" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="4" fill="#21242D">MADRID</text>
+ <path d="M112 207a88 88 0 1 1 176 0" fill="none" stroke="#D59732" stroke-width="8"/>
+ <path d="M225 132 137 220h58l-22 75 88-107h-57Z" fill="#E6B451" stroke="#21242D" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M87 241h40m146 0h40" stroke="#D59732" stroke-width="5"/>
+ <text x="200" y="116" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="1.5" fill="#21242D">CENTELLA FC</text>
+ <text x="200" y="320" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#E6B451">1926</text>
+</svg>
