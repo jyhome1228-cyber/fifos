@@ -302,10 +302,18 @@ body.game:has(#game-app[data-scene=live]) .game-utility-bar::before{
 /* Keep the whole portrait below the rating area, with extra headroom. */
 #game-app .pm-player-slot .fe-card:not(.fe-card-mini) .card-portrait{width:88%;left:6%;bottom:21.8%;border-radius:0}
 
-/* Broadcast scoreboard: one red card for each player actually sent off. */
+/* Broadcast scoreboard: one red card for each player actually sent off.
+   Keep the card immediately beside the team name; on narrow screens the whole
+   cluster can wrap below the name without squeezing the score or crest. */
+#game-app .broadcast-stadium .broadcast-team-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;min-width:0;max-width:100%}
+#game-app .broadcast-stadium .broadcast-team-title>strong{min-width:0}
+#game-app .broadcast-stadium .broadcast-team.away .broadcast-team-title{justify-content:flex-end}
+#game-app .broadcast-stadium .broadcast-team.away .broadcast-team-title>.broadcast-red-cards{order:-1}
 #game-app .broadcast-stadium .broadcast-red-cards{display:inline-flex;align-items:center;gap:3px;flex:none;vertical-align:middle}
-#game-app .broadcast-stadium .broadcast-red-card{display:block;flex:none;width:10px;height:14px;background:#f02d42;border:1px solid #ff8a91;box-shadow:0 1px 3px #07162799;border-radius:1px;box-sizing:border-box}
+#game-app .broadcast-stadium .broadcast-red-card{display:block;flex:none;width:11px;height:15px;background:#f02d42;border:1px solid #ff8a91;box-shadow:0 1px 3px #07162799;border-radius:1px;box-sizing:border-box}
 @media(max-width:520px){
  #game-app .broadcast-stadium .broadcast-red-cards{gap:2px}
- #game-app .broadcast-stadium .broadcast-red-card{width:8px;height:11px}
+ #game-app .broadcast-stadium .broadcast-red-card{width:9px;height:12px}
+ #game-app .broadcast-stadium .broadcast-team-title,#game-app .broadcast-stadium .broadcast-team.away .broadcast-team-title{justify-content:center;gap:3px 4px}
+ #game-app .broadcast-stadium .broadcast-team.away .broadcast-team-title>.broadcast-red-cards{order:0}
 }

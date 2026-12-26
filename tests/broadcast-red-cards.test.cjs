@@ -24,8 +24,8 @@ test("a direct red and second-yellow dismissal display two cards for the correct
  assert.match(broadcastRedCards(v,"home"),/aria-label="퇴장 2명"/);
  const markup=broadcastScore(s,v);
  assert.equal(count(markup),3);
- assert.match(markup,/홈<span class="broadcast-red-cards"[^>]*퇴장 2명/);
- assert.match(markup,/퇴장 1명[^]*?<\/span>원정/);
+ assert.match(markup,/<strong>HOME<\/strong><span class="broadcast-red-cards"[^>]*퇴장 2명/);
+ assert.match(markup,/<strong>AWAY<\/strong><span class="broadcast-red-cards"[^>]*퇴장 1명/);
 });
 test("score cache changes even if no goal was scored; duplicate record does not add a player",()=>{
  const before=snapshot([]),after=snapshot([red("away","a")]),two=snapshot([red("away","a"),red("away","b")]);
