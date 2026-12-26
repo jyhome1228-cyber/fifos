@@ -11,6 +11,10 @@
  fullbacks:{label:"풀백 가담",options:{stay:["수비 유지","풀백을 후방에 유지"],normal:["균형","상황에 따라 가담"],overlap:["오버래핑","측면 지원, 뒷공간과 체력 부담"]}}
  };
  const DEFAULT={pressing:"normal",line:"normal",passing:"mixed",width:"normal",tempo:"normal",direction:"free",approach:"mixed",fullbacks:"normal"};
+ // Keep mentality separate from approach so existing saves and AI tactics remain compatible.
+ const COUNTER_TACTIC="defensive",COUNTER_DETAIL=Object.freeze({...DEFAULT,line:"deep",passing:"direct",tempo:"fast",approach:"counter",fullbacks:"stay"});
+ function counterPreset(){return {tactic:COUNTER_TACTIC,detail:{...COUNTER_DETAIL}};}
+ function isCounterPreset(tactic,detail){const d=normalize(detail);return tactic===COUNTER_TACTIC&&Object.keys(COUNTER_DETAIL).every(k=>d[k]===COUNTER_DETAIL[k]);}
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  function normalize(value){if(value===undefined||value===null)return {...DEFAULT};if(typeof value!=="object"||Array.isArray(value))throw Error("세부 전술 설정 오류");const result={};for(const [k,g] of Object.entries(GROUPS)){const v=value[k]??DEFAULT[k];if(!Object.hasOwn(g.options,v))throw Error(g.label+" 설정 오류");result[k]=v;}return result;}
  function effects(own,opp,tactic,other){const d=normalize(tactic),o=normalize(other),a={attack:0,guard:0,control:0,quality:0,lateRisk:0};
@@ -33,5 +37,5 @@
  if(d.pressing==="high"&&d.tempo==="fast")a.lateRisk+=.045;
  return {...a,lateRisk:clamp(a.lateRisk,-.05,.38),quality:clamp(a.quality,-.2,.2)};}
  function summary(d){const t=normalize(d);return Object.entries(GROUPS).map(([k,g])=>g.label+" "+g.options[t[k]][0]).join(" · ");}
- root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary};
+ root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset};
 })(globalThis);

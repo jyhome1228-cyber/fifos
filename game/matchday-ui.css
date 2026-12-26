@@ -317,3 +317,23 @@ body.game:has(#game-app[data-scene=live]) .game-utility-bar::before{
  #game-app .broadcast-stadium .broadcast-team-title,#game-app .broadcast-stadium .broadcast-team.away .broadcast-team-title{justify-content:center;gap:3px 4px}
  #game-app .broadcast-stadium .broadcast-team.away .broadcast-team-title>.broadcast-red-cards{order:0}
 }
+
+/* Two-leg ties: the current score remains primary; aggregate never includes shootout kicks. */
+#game-app .fe-aggregate-score{display:flex;align-items:center;justify-content:center;justify-self:center;gap:7px;width:max-content;max-width:100%;padding:4px 9px;border:1px solid #c5d5e3;background:#eef3f8;color:#17344c;font-size:11px;font-weight:650;line-height:1.25;white-space:nowrap}
+#game-app .fe-aggregate-score span{font-size:inherit;line-height:inherit;color:inherit}
+#game-app .fe-aggregate-score em{font-size:13px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;font-style:normal;letter-spacing:.015em;color:inherit}
+#game-app :is(.broadcast-score-center,.pm-fixture-hero,.ft-stage,.pitch-end-alert) .fe-aggregate-score{background:#0e2941d9;border-color:#96b4d069;color:#e8d4a1}
+#game-app .prep-match-card>.fe-aggregate-score{margin:6px auto 12px}
+#game-app .pm-fixture-hero>.fe-aggregate-score{margin:-12px auto 0}
+@media(max-width:560px){
+ #game-app .broadcast-score-center .fe-aggregate-score,#game-app .ft-stage .fe-aggregate-score{flex-direction:column;gap:2px;padding:3px 6px;font-size:10px}
+ #game-app .fe-aggregate-score em{font-size:12px}
+}
+/* Counterattack preset is an explicit, one-click order, not a sixth mentality. */
+#game-app .fe-counter-choice{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;padding:6px;background:#f0f5f9;border:1px solid #d5e1ea;color:#28475d}
+#game-app .fe-counter-choice .fe-counter-button{min-height:34px;padding:5px 10px;background:#fff;border:1px solid #8da8bd;color:#173b56;font-size:12px;font-weight:750;white-space:normal;word-break:keep-all}
+#game-app .fe-counter-choice .fe-counter-button.active{background:#183b57;color:white;border-color:#183b57;box-shadow:inset 0 -2px #8bc9e9}
+#game-app .fe-counter-choice .fe-counter-button:focus-visible{outline:2px solid #3694c5;outline-offset:2px}
+#game-app .fe-counter-choice span{font-size:11px;line-height:1.4;word-break:keep-all}
+#game-app :is(.match-tactics,.detail-tactics) .fe-counter-choice{margin:8px 0}
+@media(max-width:360px){#game-app .fe-counter-choice{grid-template-columns:1fr;gap:4px;text-align:center}}
