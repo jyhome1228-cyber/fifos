@@ -53,3 +53,10 @@ assert.equal(flagged.frames[0][1].restart.kind,'freekick');
 assert.equal(flagged.frames[0][1].ball.side,'away');
 assert.equal(flagged.teamMetrics[0].home.completedPasses,0);
 console.log('PASS offside snapshots in both directions, restart exemptions, interceptions, delayed flag, VAR outcomes and scoring');
+// The assistant must finish lowering the flag before following the new line.
+for(const play of [flagged,fixture(.4,true)]){
+ const raised=play.frames[0].filter(t=>t.flag);
+ assert.ok(raised.length>=6&&raised.every(t=>t.flag===1));
+ assert.ok(raised.slice(4).every(t=>Math.abs(t.lines[1].vx)<.01));
+ assert.ok(play.frames[0].some(t=>t.step>raised.at(-1).step&&!t.flag&&Math.abs(t.lines[1].vx)>.1));
+}

@@ -152,6 +152,7 @@
  function nearest(list,point){let best=null,bd=Infinity;for(const p of list){const d=distance(p,point);if(d<bd){bd=d;best=p;}}return best;}
  // The referee follows a diagonal behind play, outside the passing lane.
  // Separate state keeps the official out of selection, possession and offside.
+ const flagDuration=1.55;
  function followPlay(w){
   const b=w.ball,d=w.players.find(p=>p.side===b.side)?.dir||1;
   const ref=w.official??={x:48,y:42,vx:0,vy:0,burst:6};
@@ -182,7 +183,7 @@
    const delta=target-old.x;
    const pace=clamp((target-old.target)/DT,-7,7);
    // Brake at the whistle instead of chasing the relocated free kick.
-   const stopped=w.flag?.dir===dir&&w.time-w.flag.time<1.3;
+   const stopped=w.flag?.dir===dir&&w.time-w.flag.time<flagDuration+.28;
    const desired=stopped?0:clamp(delta*4+pace*clamp(Math.abs(delta)/2,0,.7),-9,9);
    const vx=old.vx+clamp(desired-old.vx,-1.35,1.35);
    const pos=clamp(old.x+vx*DT,dir>0?W/2:0,dir>0?W:W/2);
@@ -231,7 +232,7 @@
  }
  function capture(w,minute){const b=w.ball,r=w.official,packet=recordPositions(w.players,b.owner);
   const official=r?{x:r.x/W,y:r.y/H,vx:r.vx/W,vy:r.vy/H,...(w.restart?.kind==="penalty"?{pointAge:w.time-w.restart.whistle,spotX:w.restart.point.x/W,card:w.challenge?.card}:{})}:null;
-  const flag=w.flag&&w.time-w.flag.time<1.55?w.flag.dir:0;
+  const flag=w.flag&&w.time-w.flag.time<flagDuration?w.flag.dir:0;
   return {minute,official,lines:w.lines,flag,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",receiver:b.flight.receiver,restart:b.flight.restart,cross:!!b.flight.cross}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
   const b=w.ball;const taker=nearest(w.players.filter(p=>p.active&&p.side===side&&(kind==="goalkick"?p.row===0:p.row>0)),point);w.restart={side,point,kind,left:delay,takerId:taker?.id||null,...extra};w.counter=null;w.lastPass=null;w.receipt=null;delete b.visibility;Object.assign(b,point,{z:0,side,owner:null,flight:null,vx:0,vy:0,vz:0});w.phase=kind==="kickoff"?"킥오프 준비":kind==="throw"?"스로인 준비":kind==="corner"?"코너킥 준비":kind==="freekick"?"프리킥 준비":kind==="penalty"?"페널티킥 준비":"골킥 준비";
