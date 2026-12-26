@@ -1149,7 +1149,11 @@
    const breaking=w.counter?.side===p.side&&w.time<w.counter.until&&front(p);
    const plant=p.duel?.kind==="feint"&&p.hold-p.duel.start<.22?.8:p.duel?.kind==="shield"?.87:1;
    const sprint=owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:1);
-   const max=sprint*(6.875+skillDelta(p.pace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(eliteSkill(p.dribble))*.003:urgent||breaking?1:.84);
+   // Raw pace still applies to off-ball runs. When carrying the ball,
+   // the exceptional pace bonus tapers alongside close control rather
+   // than stacking both elite attributes at full speed.
+   const runningPace=owner===p?eliteSkill(p.pace):p.pace;
+   const max=sprint*(6.875+skillDelta(runningPace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(eliteSkill(p.dribble))*.003:urgent||breaking?1:.84);
    const throwing=w.restart?.kind==="throw"&&p.id===w.restart.takerId;
    const returning=w.lastStrike?.restart==="throw"&&p.id===w.lastStrike.playerId;
    const line=throwing?0:returning?Math.min(.65,Math.max(0,w.time-w.lastStrike.time-.42)*2):.65;
@@ -1324,7 +1328,6 @@
     // The dive radius is lateral reach. Do not spend the keeper's attempt
     // while the ball is still several metres short of the save plane.
     if(keeper&&u>=1&&(p.x-px)*dx+(p.y-py)*dy>.75*Math.sqrt(l2))continue;
-    (f.attempted??=[]).push(p.id);
     // A keeper already rounded cannot reach back through the striker.
     if(keeper&&f.restart!=="penalty"&&!f.header&&depth(p,f.dir)<depth(f.origin,f.dir)-.45)continue;
     if(keeper&&f.chance==="one-on-one"){
@@ -1333,8 +1336,17 @@
      const time=Math.max(0,f.age-DT+u*DT);
      const extension=Math.max(0,time-.14+skillDelta(p.reflexes)*.0015);
      const lateral=Math.abs(py-p.y);
-     if(lateral>1.02+extension*5.6)continue;
+     // The keeper can spread their arms/leg before the full dive. Reach
+     // grows with actual keeper skill and available reaction time, keeping
+     // a powerful placed finish dangerous without making it unstoppable.
+     const block=1.27+skillDelta(p.keeper)*.008;
+     const diveSpeed=6.1+skillDelta(p.reflexes)*.014;
+     if(lateral>block+extension*diveSpeed)continue;
     }
+    // Record the attempt only on a physically reachable contact. A ball
+    // that is outside the keeper's early blocking range may enter the
+    // dive envelope a fraction of a second later; still roll only once.
+    (f.attempted??=[]).push(p.id);
     if(keeper){
      const penalty=f.restart==="penalty";
      const base=penalty ? .22 : f.restart==="freekick" ? .70 : f.header ? .64 :
