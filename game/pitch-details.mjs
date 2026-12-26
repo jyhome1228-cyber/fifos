@@ -1,7 +1,7 @@
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=turf18';
-import {buildGrandstand} from './grandstand.mjs?v=stands18';
+import {buildGrandstand} from './grandstand.mjs?v=stands18-corner19';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));
@@ -90,6 +90,7 @@ export function buildShadows(scene){
  mat.forceSinglePass=true;
  const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;scene.add(mesh);
  const pts=Array.from({length:17},()=>vec()),head=vec(),toe=vec(),heel=vec();
+ const distantJoints=[2,4,5,8,11,13,14,16];
  let n=0;
  function cast(a,b,r,alpha,project=true){
   const ah=project?Math.max(0,a.y):0,bh=project?Math.max(0,b.y):0;
@@ -104,9 +105,18 @@ export function buildShadows(scene){
   n++;
  }
  return {
-  add(slot,s){
+  add(slot,s,distant=false){
    slot.root.updateMatrixWorld(true);
    const bones=slot.skin.skeleton.bones;
+   if(distant){
+    // Below 32 pixels, separate elbow, shin and boot penumbras overlap.
+    // Keep the moving silhouette and two independent planted feet.
+    for(const i of distantJoints)pts[i].setFromMatrixPosition(bones[i].matrixWorld);
+    cast(pts[2],pts[4],.33*s,.31);cast(pts[11],pts[14],.22*s,.25);
+    cast(pts[5],pts[8],.19*s,.23);
+    cast(pts[11],pts[13],.13*s,.26);cast(pts[14],pts[16],.13*s,.26);
+    return;
+   }
    for(let i=2;i<17;i++)pts[i].setFromMatrixPosition(bones[i].matrixWorld);
    cast(pts[2],pts[4],.25*s,.254);cast(pts[11],pts[14],.18*s,.208);
    cast(pts[5],pts[8],.14*s,.18);
@@ -123,7 +133,12 @@ export function buildShadows(scene){
    }
   },
   finish(){
-   geo.setDrawRange(0,n*6);pos.needsUpdate=true;shape.needsUpdate=true;n=0;
+   geo.setDrawRange(0,n*6);
+   if(!n)return;
+   // Only the visible part of this dynamic buffer is consumed this frame.
+   pos.clearUpdateRanges();shape.clearUpdateRanges();
+   pos.addUpdateRange(0,n*12);shape.addUpdateRange(0,n*16);
+   pos.needsUpdate=true;shape.needsUpdate=true;n=0;
   }
  };
 }

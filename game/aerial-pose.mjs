@@ -67,7 +67,7 @@ export function aerialPose(slot,release,scale,ball,rival){
   const pull=contact*Math.min(1,.49/Math.max(.001,Math.hypot(dx,dz)));
   root.x+=dx*pull;root.z+=dz*pull;
   // Keep a half shoulder of clearance from the opposing head.
-  if(release.aerial){
+  if(release.aerial?.rivalId){
    const yaw=release.aerial.yaw;
    const gap=(root.x-(release.x-.5)*105)*Math.sin(yaw)+(root.z-(release.y-.5)*68)*Math.cos(yaw);
    const shift=contact*clamp(.09-gap,0,.33);

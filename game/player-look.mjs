@@ -16,10 +16,10 @@ function seed(id){
  return (x^(x>>>15))>>>0;
 }
 
-export function prepareLook(ctx){
+export function prepareLook(ctx,source=null){
  const {width,height}=ctx.canvas;
  if(mask?.width===width&&mask.height===height)return mask;
- const image=ctx.getImageData(0,0,width,height).data;
+ const image=(source||ctx.getImageData(0,0,width,height)).data;
  const skin=[],hair=[],boot=[];
  for(let j=0;j<height;j++){
   const y=(j+.5)*1199/height;

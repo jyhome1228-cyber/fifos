@@ -1,8 +1,96 @@
+import {reachGloves} from './throw-in.mjs?v=gloves19';
+
 // The reach in Player 03's clips peaks one third of a second in.
 // Drive the whole pose from the event clock, including paused / skipped frames.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);};
 const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+
+// A cross is timed to its real interception, independently of the shot
+// clips. Let a low ball come to the keeper. Only jump for a high delivery.
+function claimPose(save,p,scale){
+ const {event:{contact:c,end},seconds:t}=save,punch=c.punch;
+ const drop=(c.hold??1.4)-.34;
+ if(t<-.55||t>=(punch?.68:drop+.12))return null;
+ const height=c.height/scale,high=ease(1.5,1.92,height);
+ const peak=clamp(Math.max(high*.19,c.height-1.835*scale),0,.80);
+ const flight=Math.sqrt(2*peak/9.81);
+ const up=peak?Math.max(0,1-(t/flight)**2):0;
+ // Compress the plant leg and land with flexed knees. The other knee
+ // leads the jump and the trailing boot is first back on the ground.
+ const preload=ease(-flight-.17,-flight-.06,t)*(1-ease(-flight-.06,-flight+.015,t));
+ const landing=ease(flight-.02,flight+.075,t)*(1-ease(flight+.075,flight+.23,t));
+ const bend=high*(.31*preload+.29*landing)+clamp(1.27-height,0,.34)*ease(-.25,-.04,t)*(1-ease(.04,.42,t));
+ const release=punch?0:ease(drop-.11,drop+.05,t);
+ const weight=ease(-.55,-.25,t)*(1-(punch?ease(.35,.68,t):ease(drop-.02,drop+.12,t)));
+ const yaw=c.yaw+turn(c.yaw,p.dir*Math.PI/2)*ease(.35,.9,t);
+ const x=(end.x-.5)*105,z=(end.y-.5)*68;
+ const pull=ease(-.37,0,t)*(1-ease(.02,.43,t));
+ const reach=scale*(.445-.11*high);
+ // Keep the shoulders inside the reach of both arms. Remove the small
+ // sampling error only around impact so the landing follows the runner.
+ const correction=1-ease(0,.16,Math.abs(t));
+ const dx=x-Math.sin(c.yaw)*reach-((c.x-.5)*105*(1-correction)+p.worldX*correction);
+ const dz=z-Math.cos(c.yaw)*reach-((c.y-.5)*68*(1-correction)+p.worldZ*correction);
+ const shift=pull*Math.min(1,.58/Math.max(.001,Math.hypot(dx,dz)));
+ return {claim:true,parry:punch,kind:2,gather:true,time:0,weight,roll:0,yaw,seconds:t,
+  high,up:up*ease(0,.17,peak),bend,release,offsetX:dx*shift,offsetZ:dz*shift,lift:peak*up,point:{x,y:c.height,z}};
+}
+
+// The renderer restores these joints before the next gait sample, so
+// scrubbing, pausing and changing camera cannot accumulate rotations.
+function bindClaim(avatar){
+ const joint=name=>avatar.getObjectByName(name);
+ const arm=s=>['upper_arm','forearm','hand'].map(n=>joint(n+s));
+ const leg=s=>['thigh','shin','foot'].map(n=>joint(n+s));
+ const arms=[arm('R'),arm('L')],legs=[leg('R'),leg('L')];
+ const spine=joint('spine'),head=joint('head');
+ const joints=[spine,head,...arms.flat(),...legs.flat()].map(b=>[b,b.quaternion.clone()]);
+ return {arms,legs,spine,head,joints,target:avatar.position.clone()};
+}
+
+export function claimGloves(slot,pose,ball,radius,carrier){
+ const {avatar,root}=slot,{seconds:t,weight:w,up,bend,parry}=pose;
+ const {arms,legs,spine,head,joints,target}=slot.claimRig??=bindClaim(avatar);
+ for(const [bone,base] of joints)base.copy(bone.quaternion);
+ slot.groundPose=joints;
+ const scale=avatar.scale.x;
+ for(let i=0;i<2;i++){
+  const [hip,knee,boot]=legs[i];
+  const drive=up*(i?.62:-.13),fold=up*(i?.42:.54);
+  hip.rotateX(-bend-drive);
+  knee.rotateX(2*bend+fold);
+  boot.rotateX(-bend+drive-fold+.32*up);
+ }
+ // Compensate knee flexion using Player 03's combined thigh/shin length.
+ root.position.y+=.768*scale*(Math.cos(.27+bend)-Math.cos(.27));
+ const snap=parry?ease(0,.09,t)*(1-ease(.09,.32,t)):0;
+ spine.rotateX(.45*bend+.14*snap+.055*up);
+ head.rotateX(-.46*bend-.34*w*pose.high*(1-ease(.01,.32,t)));
+ const point=pose.point;
+ avatar.worldToLocal(target.set(point.x,point.y,point.z));
+ const ready=1-ease(-.36,-.025,t),follow=ease(.015,parry?.29:.47,t);
+ // Start with open hands at chest level. Punches continue through the
+ // ball, catches draw it into the chest while the keeper comes down.
+ const reset=ready+follow;
+ target.x*=1-reset;
+ target.y+=(1.27-target.y)*reset;
+ target.z+=(.327-target.z)*reset;
+ if(parry){
+  target.y+=.14*snap;
+  target.z+=.20*snap-.115;
+ }else if(pose.release){
+  avatar.localToWorld(target);
+  avatar.worldToLocal(target.lerp(ball,pose.release));
+ }
+ const gap=(parry?.078:radius/scale+.035)+.115*ready+.07*pose.release;
+ reachGloves(avatar,arms,target,gap,w);
+ if(parry||t<0||!carrier)return false;
+ // At impact the world-space match point is exact. Once secured the
+ // ball follows the chest at any camera scale until the keeper releases.
+ ball.lerp(avatar.localToWorld(target),w);
+ return true;
+}
 
 // Follow a failed dive into the goal scene. The ball remains independent.
 export function attemptPose(save,p,scale,elapsed=0){
@@ -23,6 +111,7 @@ export function attemptPose(save,p,scale,elapsed=0){
 
 export function savePose(save,p,scale){
  const {event:e,seconds}=save,hit=e.contact||p;
+ if(hit.claim)return claimPose(save,p,scale);
  // Compress the wind-up for breakaways without moving the glove contact.
  // A parry frees the hands earlier than a catch. The keeper can plant
  // and face the second shot before a full catch animation would finish.

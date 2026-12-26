@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -74,9 +74,9 @@
   const span=m=>(s.frames?.[m-1]?.at(-1)?.step||root.FIFOSSpatial.STEPS)/root.FIFOSSpatial.STEPS;
   return minute-1+(minute>45?span(45)-1:0)+progress*(minute===45||minute===90?span(minute):1);
  }
- function keeperContact(s,minute,clock,scoop=null){
+ function keeperContact(s,minute,clock,scoop=null,claim=null){
   if(scoop?.seconds>=0)return scoop.seconds<.87?scoop:null;
-  let last=null,next=scoop;
+  let last=claim?.seconds>=0?claim:null,next=scoop||(claim?.seconds<0?claim:null);
   for(const e of s.fixture.report.timeline){
    if(e.type!=="save"&&!(e.type==="goal"&&e.attempt)||!e.keeperId||!e.end||!Number.isFinite(e.at)||Math.abs(e.minute-minute)>1||(minute>45)!==(e.minute>45))continue;
    const seconds=5*(clock-viewClock(s,e.minute,e.at));
@@ -123,7 +123,7 @@
    const {s,model,clock}=last;
    if(status==="3d"&&view){
     try{
-     const save=keeperContact(s,model.minute,clock,model.ball?.scoop);
+     const save=keeperContact(s,model.minute,clock,model.ball?.scoop,model.ball?.claim);
      view.draw(model,{ownHome:s.ownHome,clock,save,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
    }else if(!canvas.hidden)flatView()?.drawModel?.(s,model);

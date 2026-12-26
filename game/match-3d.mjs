@@ -2,16 +2,16 @@
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
-import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16';
+import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19';
 import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17';
-import {resetThrow,throwPose} from './throw-in.mjs?v=1';
-import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18';
+import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
+import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19';
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18';
-import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18-high19';
+import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {finishKit} from './kit-finish.mjs?v=1';
@@ -189,8 +189,9 @@ export function freeKickWallPose(slot,age){
  slot.root.position.y+=.24*lift+slot.avatar.scale.x*.768*(Math.cos(.27+bend)-Math.cos(.27));
 }
 
+const cornerDelivery=release=>release?.kind==="pass"&&release.restart==="corner";
 export function strikeHeading(heading,release){
- if(release.kind==="shot"&&!release.header){
+ if(release.kind==="shot"&&!release.header||cornerDelivery(release)){
   // Commit the hips through the follow-through. Blending back to a
   // stationary pre-shot heading makes the striker turn around on contact.
   const windup=1-smooth(-.48,-.12,release.age);
@@ -397,14 +398,19 @@ function applyConstants(avatar,constants){
 
  // Recolour the shirt, shorts and socks separately. The source atlas contains
  // front/back UV islands, with a navy shirt at about 49/255 luminance.
- function kitTexture(source,hex,shortHex){
+ function kitSource(source){
   const im=source,c=document.createElement('canvas');c.width=compact?256:512;c.height=Math.round(im.height*c.width/im.width);
   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);
-  const regions=prepareLook(ctx);
+  // Read the pristine atlas once. Share the mask across all five strips.
   const img=ctx.getImageData(0,0,c.width,c.height);
+  const regions=prepareLook(ctx,img);
+  c.width=0;
+  return {regions,img};
+ }
+ function kitTexture({regions,img:base},hex,shortHex){
+  const img={width:base.width,height:base.height,data:base.data.slice()};
   const kit=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   finishKit(img,hex,shortHex);
-  c.width=0;
   return {pixels:img.data,regions,width:img.width,height:img.height,ink:(kit[0]*.3+kit[1]*.59+kit[2]*.11)>159?'#101c31':'#fcfaf1'};
  }
  // Paint into one reusable buffer. Canvas readback per player can stall
@@ -536,7 +542,7 @@ function applyConstants(avatar,constants){
   let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
-  const cleaned=cleanAtlas(sourceMesh.material.map);
+  const cleaned=kitSource(cleanAtlas(sourceMesh.material.map));
   const home=colors?.home||'#b52035',away=colors?.away||'#163469';
   const kits={};
   for(const [key,shirt,shorts] of [['home',home,'#f5f4ed'],['away',away,'#17243a'],['homeGK','#ffc640','#433826'],['awayGK','#35cc93','#17402c'],['referee','#d5ff05','#101722']]){
@@ -676,6 +682,9 @@ function applyConstants(avatar,constants){
    const direct=!scorer&&(model.release?.restart==="freekick"&&model.release.kind==="shot"?model.release:
     model.restart?.kind==="freekick"&&model.restart.direct?model.restart:null);
    if(direct&&mode==="broadcast")snap.freeKick=direct;
+   const corner=!scorer&&(model.restart?.kind==="corner"?model.restart:
+    model.trail?.restart==="corner"?model.trail:cornerDelivery(model.release)?model.release:null);
+   if(corner&&mode==="broadcast")snap.corner=corner;
    const dt=lastWall===null||sameClock?0:clamp((now-lastWall)/1000,0,.25);
    const physicsDt=scorer?Math.max(0,(cheer-lastCheer)/1000):lastSampleTime===null?0:Math.max(0,(clock-lastSampleTime)*5);
    const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastMinute===45||lastCheer>0&&!scorer;
@@ -720,7 +729,7 @@ function applyConstants(avatar,constants){
    let contact=!scorer&&!model.restart&&model.contact;
    const tackle=model.challenge;
    if(contact&&tackle&&(tackle.id===contact.id||tackle.id===contact.otherId||tackle.victim===contact.id||tackle.victim===contact.otherId))contact=null;
-   let active=0,visible=0;
+   let active=0,visible=0,queued=false;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById.get(i);
     if(slot.aerialRig?.active)resetAerial(slot);
@@ -740,7 +749,14 @@ function applyConstants(avatar,constants){
     const signal=i===PLAYERS&&p.point>0;
     const card=i===PLAYERS&&!signal&&(p.card||!challenge?.penalty&&challenge?.age>.22&&challenge.card);
     const spotYaw=signal?Math.atan2((p.spotX-.5)*105-p.worldX,-p.worldZ):0;
-    if(!official)active++;
+    if(!official){
+     active++;
+     if(!queued&&slot.look?.id!==p.id){
+      // Substitutes can enter together. Queue all unseen crops on the
+      // worker before fitPlayer asks for any of the new palettes.
+      warmPortraits(snap.players);queued=true;
+     }
+    }
     fitPlayer(slot,p);
     const scale=cameraScale*slot.shape.scale;
     const dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
@@ -759,6 +775,9 @@ function applyConstants(avatar,constants){
       keeper=attemptPose(save,p,scale,cheer/1000);
      else if(!scorer&&!save.event.attempt)keeper=savePose(save,p,scale);
     }
+    // Start the distribution backswing while both gloves still support
+    // the ball. The claim only controls the arms during this overlap.
+    const distributing=keeper?.claim&&!keeper.parry&&release?.kind==="pass"&&release.age<0;
     const contest=model.release?.aerial;
     const rival=contest&&contest.rivalId===p.id;
     const leaping=(rival||release?.aerial||release?.header)&&!keeper&&!scorer&&!tackling&&!falling;
@@ -769,7 +788,11 @@ function applyConstants(avatar,constants){
      (!release||release.kind==="pass"&&!release.header&&!release.restart);
     const load=bracing?(contact.id===p.id?contact.strength:contact.otherStrength)*(1-smooth(.12,.4,contact.age)):0;
     const priorYaw=slot.heading;
-    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper,load);
+    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper&&!keeper.claim,load);
+    if(keeper?.claim){
+     if(keeper.seconds>=-.27)slot.heading=keeper.yaw;
+     slot.open=0;
+    }
     // Sample once from locomotion so repeated frames don't accumulate kick yaw.
     // Open the body towards an approaching pass without reversing the run.
     const bx=b.worldX-p.worldX,bz=b.worldZ-p.worldZ,range=Math.hypot(bx,bz);
@@ -779,7 +802,12 @@ function applyConstants(avatar,constants){
     const easePose=fresh?1:1-Math.exp(-physicsDt*10);
     slot.open=(slot.open||0)+(turn-(slot.open||0))*easePose;
     const inWall=direct&&!official&&!keeper&&!tackling&&!falling&&freeKickFacing(slot,p.id,direct);
-    if(release?.kind==="shot"&&!release.header&&release.age>=-.12&&release.age<(release.placed?.22:.31))slot.heading=release.yaw;
+    const delivery=cornerDelivery(release);
+    if(corner?.takerId===p.id&&Number.isFinite(corner.yaw)){
+     slot.heading=corner.yaw;slot.open=0;
+     if(!corner.run){slot.runSpeed=0;slot.action=null;}
+    }
+    if((release?.kind==="shot"&&!release.header||delivery)&&release.age>=-.12&&release.age<(release.placed?.22:.31))slot.heading=release.yaw;
     // Shuffle facing the pitch, opening into a sprint only on a fast break.
     const inward=p.dir>0?Math.PI:0;
     if(assistant){
@@ -788,7 +816,27 @@ function applyConstants(avatar,constants){
      const raised=p.raised?1:0;
      slot.lift=fresh?raised:slot.lift+clamp(raised-slot.lift,-physicsDt*3.6,physicsDt*4.5);
     }
-    let poseHeading=assistant?slot.lineYaw:signal?slot.heading+angleDelta(slot.heading,spotYaw)*p.point:release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
+    let poseHeading=assistant?slot.lineYaw:signal?slot.heading+angleDelta(slot.heading,spotYaw)*p.point:release&&(!keeper||distributing)?strikeHeading(slot.heading,release):slot.heading+slot.open;
+    // Face the cross over the last strides. Do not accumulate the
+    // wind-up rotation when a paused frame is redrawn.
+    if(keeper?.claim&&keeper.seconds<-.27)
+     poseHeading+=angleDelta(poseHeading,keeper.yaw)*smooth(-.55,-.27,keeper.seconds);
+    // A marking defender opens his hips between the runner and the
+    // corner flag. Let the feet follow the run as speed picks up.
+    let lookAtBall=0;
+    if(corner?.pairs&&p.row&&!release&&!leaping&&!bracing&&!tackling&&!falling){
+     const pair=corner.pairs.find(pair=>pair.markerId===p.id||pair.runnerId===p.id);
+     if(pair){
+      const yaw=Math.atan2(bx,bz);
+      const runner=p.id===pair.markerId&&snap.players.find(q=>q.id===pair.runnerId);
+      if(runner){
+       const mark=Math.atan2(runner.worldX-p.worldX,runner.worldZ-p.worldZ);
+       const open=mark+angleDelta(mark,yaw)*.44;
+       poseHeading+=angleDelta(poseHeading,open)*(1-smooth(.5,3.2,p.speed));
+      }
+      lookAtBall=clamp(angleDelta(poseHeading,yaw),-1.05,1.05)*smooth(1.2,4,range);
+     }
+    }
     if(leaping&&rival){
      const t=model.release.age;
      poseHeading+=angleDelta(poseHeading,contest.yaw)*smooth(-.55,-.08,t)*(1-smooth(.10,.5,t));
@@ -837,7 +885,7 @@ function applyConstants(avatar,constants){
     if(!keeper&&!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
     // For a side-foot finish shorten the backswing, keeping contact at
     // the measured 0.45 s frame and easing back into the running stride.
-    if(release&&!keeper&&!release.header&&!leaping){
+    if(release&&(!keeper||distributing)&&!release.header&&!leaping){
      const age=release.placed?release.age*(release.age<0?1.55:1.28):release.age;
      if(age>=-.45&&age<.45)slot.action={kind:0,start:clock-(age+.45)/5};
     }
@@ -853,7 +901,7 @@ function applyConstants(avatar,constants){
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
     // Transfer weight to the standing leg before the right-foot strike,
     // then unwind the torso as the kicking leg completes the swing.
-    const strike=release?.kind==="shot"&&!release.header&&!keeper?release:null;
+    const strike=(delivery||release?.kind==="shot"&&!release.header)&&!keeper?release:null;
     const age=strike?.age??0,placed=strike?.placed;
     const plant=strike?smooth(placed?-.24:-.34,-.07,age)*(1-smooth(.03,placed?.26:.38,age)):0;
     // Kick_R reaches the ball at 0.45s. Shift towards the left support
@@ -885,9 +933,10 @@ function applyConstants(avatar,constants){
     const geo=close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
-     gaitWeights(slot.runSpeed,slot.weights);
-     const a=keeper||slot.action,elapsed=keeper?keeper.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
-     const blend=keeper?(keeper.gather?0:keeper.weight):a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
+     gaitWeights(keeper?.claim?slot.runSpeed*(1-keeper.weight):slot.runSpeed,slot.weights);
+     const block=distributing?null:keeper;
+     const a=block||slot.action,elapsed=block?block.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
+     const blend=block?(block.gather?0:block.weight):a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
      if(a&&elapsed>=duration)slot.action=null;
      for(let j=0;j<4;j++){
       const act=slot.gaits[j],len=act.getClip().duration,weight=slot.weights[j]*(1-blend);
@@ -904,6 +953,15 @@ function applyConstants(avatar,constants){
       slot.gathered=false;
      }
      slot.mixer.update(0);slot.nextPose=now+(slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
+    }
+    if(lookAtBall){
+     // Restore these joints before the next mix, including paused redraws.
+     const joints=slot.markBones??=["chest","head"].map(name=>{
+      const bone=slot.avatar.getObjectByName(name);return [bone,bone.quaternion.clone()];
+     });
+     for(const [bone,base] of joints)base.copy(bone.quaternion);
+     slot.groundPose=joints;
+     joints[0][0].rotateY(.32*lookAtBall);joints[1][0].rotateY(.54*lookAtBall);
     }
     if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
     if(leaping)aerialPose(slot,model.release,scale,displayBall,rival);
@@ -930,7 +988,9 @@ function applyConstants(avatar,constants){
      displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);
     }
-    if(keeper&&!keeper.attempt){
+    if(keeper?.claim){
+     onGlove=claimGloves(slot,keeper,displayBall,radius,carrier)||onGlove;
+    }else if(keeper&&!keeper.attempt){
      if(keeper.gather){
       // Bend at the hips and knees, with the feet supporting the catch.
       const joints=slot.gatherBones??=["thigh.R","thigh.L","shin.R","shin.L","spine","foot.R","foot.L"].map(n=>{
@@ -1001,7 +1061,8 @@ function applyConstants(avatar,constants){
      prop.scale.setScalar(scale);
      if(card)prop.children[0].material.color.setHex(card==="red"?0xff1821:0xffe500);
     }
-    shadows.add(slot,scale);if(!official)visible++;
+    shadows.add(slot,scale,(guarded||software||slowWindows>=2)&&!featured&&pixels<32);
+    if(!official)visible++;
    }
    shadows.finish();
    const dx=displayBall.x-ball.position.x,dz=displayBall.z-ball.position.z,travel=Math.hypot(dx,dz);

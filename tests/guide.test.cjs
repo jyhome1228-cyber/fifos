@@ -13,7 +13,7 @@ vm.runInContext(fs.readFileSync(path.join(root,'game/competitions.js'),'utf8'),c
 vm.runInContext(fs.readFileSync(path.join(root,'data/player-profiles.js'),'utf8'),context);context.window.FORZAPlayerProfiles=context.FORZAPlayerProfiles;
 vm.runInContext(fs.readFileSync(path.join(root,'player-cards.js'),'utf8'),context);context.window.FIFOSPlayerCards=context.FIFOSPlayerCards;
 vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context);
-setTimeout(()=>{
+setTimeout(async()=>{
   const get=id=>document.getElementById(id),count=(id,needle)=>(get(id).innerHTML.match(new RegExp(needle,'g'))||[]).length;
   const clubTotal=data.reduce((n,d)=>n+d.teams.length,0),rivalTotal=data.reduce((n,d)=>n+d.rivalries.length,0);assert.equal(run('teams.length'),clubTotal);const rosterTotal=data.flatMap(d=>d.teams).reduce((n,t)=>n+t.players.length,0);assert.equal(run('players.length'),rosterTotal);
   // Staged teams already have portrait clips before their leagues go live.
@@ -1041,6 +1041,8 @@ setTimeout(()=>{
   assert.deepEqual(seenClubs.sort(),data.flatMap(d=>d.teams.map(t=>t.id+':'+t.primaryColor)).sort());
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
   run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
+  // Direct detail renders bypass the route that normally awaits the atlas masks.
+  await run('ensurePortraitAudit()');
   for(const d of data)for(const t of d.teams){
     if(!t.players.length){run('renderClub('+JSON.stringify(t.id)+')');assert.ok(get('app').innerHTML.includes('선수단 제작 예정'),t.id);assert.equal(count('app','class="player-card"'),0,t.id);continue;}
     assert.equal(t.players.length,27,t.id);

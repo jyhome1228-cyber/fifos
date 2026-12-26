@@ -10,8 +10,10 @@ export function matchCamera(camera) {
   const b=frame.ball,x=b.worldX,z=b.worldZ,aspect=camera.aspect;
   ball.set(x,b.worldY,z);
   const kick=mode==='broadcast'&&frame.freeKick;
-  if(kick&&!inSet)reset=true;
-  inSet=!!kick;
+  const corner=mode==='broadcast'&&frame.corner;
+  const set=corner?'corner':kick?'free':'';
+  if(set&&set!==inSet)reset=true;
+  inSet=set;
   const changed=currentMode!==mode||oldAspect!==aspect||oldZoom!==zoom;
   if(mode==='goal'&&(currentMode!=='goal'||x*end < -19)) {
    end=x<0?-1:1;reset=true;
@@ -28,6 +30,19 @@ export function matchCamera(camera) {
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
   if(wide){
    eye.set(0,78*fit,50*fit);target.set(0,0,0);
+  }else if(corner){
+   // Start above the touchline with both posts and the run-up in frame.
+   // Swing in the same direction as the cross, without flipping ends when
+   // the kick is taken at the far flag.
+   const side=corner.x>.5?1:-1,near=corner.y>.5;
+   const travel=clamp(Math.abs(z-(corner.y-.5)*68)/32,0,1);
+   const u=travel*travel*(3-2*travel);
+   // Cap close-ups only until the ball leaves the flag. Restore the
+   // selected zoom continuously as the cross travels into the area.
+   const spread=fit*(1-.19*u)*(1+Math.max(0,zoom/(near?1.025:1.1)-1)*(1-u));
+   target.set(side*(44-2*u),1,(near?17:-11)*(1-u)+z*.28*u);
+   eye.set(target.x-side*((near?41:42)-20*u)*spread,22*spread,
+    target.z+((near?31:18)*(1-u)+42*u)*spread);
   }else if(kick){
    // Keep the run-up, the wall and both posts in the same shot. Track
    // the original spot through impact instead of panning with the strike.
@@ -56,7 +71,7 @@ export function matchCamera(camera) {
   // Give aerial passes headroom without losing sight of the landing area.
   if(!wide){
    const lift=Math.max(0,ball.y-2);
-   eye.y+=lift*(mode==='broadcast'?1.48:.70);
+   eye.y+=lift*(corner?.46:mode==='broadcast'?1.48:.70);
    target.y+=lift*.52;
   }
   if(celebrate&&!behind&&!wide){

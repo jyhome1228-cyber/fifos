@@ -44,11 +44,11 @@ function align(from,to,result){
 
 // Solve the elbow/knee by intersecting the two link lengths. Lock the boots
 // while bending down. For the hands the last link includes the palm centre.
-function reach(avatar,chain,point,weight,side=0){
+function reach(avatar,chain,point,weight,side=0,palm=.055){
  const [a,b,c]=chain;
  if(!side)c.getWorldQuaternion(boot);
  avatar.worldToLocal(a.getWorldPosition(start));
- const first=b.position.length(),second=c.position.length()+(side?.055:0);
+ const first=b.position.length(),second=c.position.length()+(side?palm:0);
  axis.subVectors(point,start);
  const d=T.MathUtils.clamp(axis.length(),Math.abs(first-second)+.001,first+second-.0001);
  axis.normalize();
@@ -70,6 +70,18 @@ function reach(avatar,chain,point,weight,side=0){
   local.premultiply(lower);
  }
  c.quaternion.slerp(local,weight);
+}
+
+// Keeper gloves sit slightly beyond the palms. Use the same two-link
+// solver as a throw-in, but tuck the elbows down into the catch.
+export function reachGloves(avatar,arms,point,gap,weight){
+ world.copy(avatar.getWorldQuaternion(local)).invert();
+ for(let i=0;i<2;i++){
+  const side=i?1:-1;
+  target.copy(point);target.x+=side*gap;
+  pole.set(side*.76,-.72,-.26);
+  reach(avatar,arms[i],target,weight,side,.074);
+ }
 }
 
 export function throwPose(slot,release,ball,radius){

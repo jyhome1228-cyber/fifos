@@ -125,7 +125,10 @@ export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
       const x=[48,48,-48,-48][side],z=[-29.5,29.5,29.5,-29.5][side];
       for(let step=0;step<=4;step++){
         const a=(side-1+step/4)*Math.PI/2;
-        points.push([x+Math.cos(a)*r,y,z+Math.sin(a)*r]);
+        // Leave room behind the arc for the taker's angled run-up.
+        // Keep both straight LED runs aligned with the technical areas.
+        const radius=r<10&&step>0&&step<4?r+1.18:r;
+        points.push([x+Math.cos(a)*radius,y,z+Math.sin(a)*radius]);
       }
     }
     return points;
