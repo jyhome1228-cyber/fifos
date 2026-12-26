@@ -251,12 +251,38 @@ export function adaptiveRatio(width,ratio,slow,stable,compact,dpr){
  return ratio;
 }
 
+// On a slow GPU, resubmitting all player textures while the previous
+// frame is still executing can stall input. Poll only on a later tick,
+// never wait, and always allow a camera change or the final paused pose.
+export function frameBudget(gl){
+ if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
+ let fence=null,submitted=0;
+ function release(){
+  if(fence)gl.deleteSync(fence);
+  fence=null;
+ }
+ return {
+  busy(now){
+   if(!fence)return false;
+   if(now-submitted<250&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return true;
+   release();
+   return false;
+  },
+  mark(now){
+   release();
+   fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+   submitted=now;
+  },
+  release
+ };
+}
+
 export async function mount(host,{onSelect,onError,colors,model:opening,quality='auto',cancelled=()=>false}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload(quality);
  if(cancelled())return null;
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
- let sharedPaint,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
+ let budget,sharedPaint,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
  const resources=new Set(),players=[],currentById=new Map();
  const auto=quality==='auto';
  const guarded=auto&&constrainedStart(window.navigator,document.wasDiscarded);
@@ -411,6 +437,7 @@ function applyConstants(avatar,constants){
  function lost(e){e.preventDefault();if(!disposed)graphicsFault=true;if(!disposed)onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));}
  function dispose(){
   if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();
+  budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){
    p.mixer.stopAllAction();p.mixer.uncacheRoot(p.avatar);
@@ -460,6 +487,7 @@ function applyConstants(avatar,constants){
    surface.width=Math.max(1,Math.floor(width*pixelRatio));
    surface.height=Math.max(1,Math.floor(height*pixelRatio));
   }
+  if(guarded||software)budget=frameBudget(context);
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // Three checks both extensions on the first texture upload. Query while
   // the GL queue is empty, before uploads or material compilation can make
@@ -576,6 +604,9 @@ function applyConstants(avatar,constants){
    if(!slot)continue;
    fitPlayer(slot,player);
    shirt(slot,player.number??player.index+1);
+   // Upload the small kits in the same batches as fitting. This avoids
+   // a burst of first-use canvas uploads when the camera starts moving.
+   if(guarded||software)renderer.initTexture(slot.skin.material.map);
    if(player.index%3===2)await yieldTask();
    if(stopped())break;
   }
@@ -611,6 +642,7 @@ function applyConstants(avatar,constants){
    if(disposed||!model||document.hidden||host.hidden)return;
    const cheer=celebration?.elapsedMs||0,sameClock=lastClock===clock&&lastCheer===cheer;
    if(!force&&!forceFrame&&(paused&&sameClock||now-lastDraw<15))return;
+   if(!force&&!forceFrame&&!paused&&budget?.busy(now))return;
    if(pendingRatio){resolution(pendingRatio);pendingRatio=0;}
    lastInput={model,options};
    const reduce=(celebration||model.challenge?.penalty||model.official?.point)&&(document.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
@@ -973,6 +1005,7 @@ function applyConstants(avatar,constants){
    const hovered=!duel&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
    const before=performance.now();renderer.render(scene,camera);const after=performance.now();
+   budget?.mark(now);
    rendered++;metrics.players=active;metrics.rendered=rendered;metrics.draws=renderer.info.render.calls;metrics.triangles=renderer.info.render.triangles;metrics.clock=clock;
    if(paused||!metricAt||forceFrame){metricAt=now;frameTimes.length=0;}
    else if(lastDraw>-Infinity&&now>lastDraw)frameTimes.push(now-lastDraw);

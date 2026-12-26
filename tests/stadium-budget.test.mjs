@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {adaptiveRatio} from '../game/match-3d.mjs';
+import {adaptiveRatio,frameBudget} from '../game/match-3d.mjs';
 
 test('resolution ignores a single hitch and protects phone text and player detail',()=>{
  assert.equal(adaptiveRatio(900,.78,1,0,true,1),.78);
@@ -35,4 +35,31 @@ test('stadium worker shares a warmup, replaces stale club colours and falls back
  const retry=scope.prepareStadium(colors,false);
  calls[2].worker.onerror({preventDefault(){}});
  assert.equal(await retry,undefined);assert.ok(calls[2].worker.done);
+});
+
+test('a slow GPU never blocks input, retains one fence and recovers from a stale fence',()=>{
+ assert.equal(frameBudget({}),null);
+ let id=0,ready=false;
+ const released=[],gl={
+  SYNC_GPU_COMMANDS_COMPLETE:1,TIMEOUT_EXPIRED:2,
+  fenceSync(type,flags){assert.equal(type,1);assert.equal(flags,0);return ++id;},
+  clientWaitSync(sync,flags,timeout){
+   assert.equal(sync,id);assert.equal(flags,0);assert.equal(timeout,0);
+   return ready?3:2;
+  },
+  deleteSync(sync){released.push(sync);}
+ };
+ const budget=frameBudget(gl);
+ assert.equal(budget.busy(1),false);
+ budget.mark(10);
+ assert.equal(budget.busy(30),true);
+ assert.equal(budget.busy(60),true);
+ ready=true;
+ assert.equal(budget.busy(80),false);
+ budget.mark(80);ready=false;
+ budget.mark(90); // explicit redraw while busy
+ assert.equal(budget.busy(110),true);
+ assert.equal(budget.busy(341),false);
+ budget.mark(342);budget.release();budget.release();
+ assert.deepEqual(released,[1,2,3,4]);
 });

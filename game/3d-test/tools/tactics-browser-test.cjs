@@ -13,7 +13,14 @@ const assert=require('node:assert/strict');
   const read=()=>page.evaluate(()=>({...window.__FORZA_3D_TEST__,at:performance.now()}));
   await page.waitForFunction(()=>window.__FORZA_3D_TEST__.stats?.steals.reduce((a,b)=>a+b,0)>0,{},{timeout:25000});
   await page.waitForFunction(()=>document.getElementById('steals').textContent!=='0 : 0',{},{timeout:12000});
-  const a=await read();assert.equal(a.loadedCount,22);assert.equal(loads,1);assert.equal(a.tactics.roles.length,11);assert.equal(a.tactics.intentions.length,22);
+  const a=await read();assert.equal(a.loadedCount,22);assert.equal(loads,1);assert.equal(a.tactics.intentions.length,22);
+  // The match snapshot flattens the home XI followed by the away XI.
+  assert.equal(a.tactics.roles.length,22);
+  for(const offset of [0,11]){
+   const roles=a.tactics.roles.slice(offset,offset+11);
+   assert.ok(roles.every(role=>typeof role==="string"&&role));
+   assert.equal(roles.filter(role=>role==="GK").length,1);
+  }
   assert.ok(a.tactics.transitions.reduce((x,y)=>x+y)>0);assert.ok(a.tactics.replans<a.simTicks*.5);
   assert.ok((await page.locator('#phase-0').textContent()).length>0);assert.ok((await page.locator('#intent-1').textContent()).length>0);
   await page.waitForTimeout(3500);const b=await read();assert.ok(b.simTicks>a.simTicks);assert.notDeepEqual(b.positions,a.positions);
