@@ -12,8 +12,8 @@ function section(start,end){
  assert.ok(a>=0&&b>a,start);
  return src.slice(a,b);
 }
-const ctx={base:"https://game.test/",URL,esc:String,logo:()=>"<img>",rawClub:()=>({nameKo:"그레이브리지 시티"}),
- byClub:()=>({players:[]}),clubColor:()=>"#172943",goalVerdict:()=>"",stadiumPhoto:()=>""};
+const ctx={base:"https://game.test/",URL,esc:String,logo:(_,cls)=>'<img class="'+cls+'">',rawClub:()=>({nameKo:"그레이브리지 시티"}),
+ byClub:()=>({players:[]}),clubColor:()=>"#172943",goalVerdict:()=>"",stadiumPhoto:()=>'<img src="club-stadium.webp" loading="lazy">'};
 vm.runInNewContext(section("const LEAGUE_COLORS=","function leagueLogo(")+
  section("function competitionTrophy(","function victoryStage(")+
  section("function seasonPodium(","function seasonCeremony("),ctx);
@@ -39,11 +39,24 @@ test("league podium uses its national cup only when the managed team wins",()=>{
   const html=ctx.seasonPodium(league,own,null,{});
   assert.ok(html.includes("/trophies/"+league.slice(0,3)+"-CUP.svg"));
   assert.match(html,/CHAMPIONS/);
-  assert.match(html,/class="lift-captain"/);
+  assert.match(html,/data-won="true"/);
+  assert.match(html,/class="champion-scene champion-cinema"/);
+  assert.match(html,/class="champion-ground"[^>]+championship-night\.webp[^>]+loading="eager"/);
+  assert.match(html,/class="champion-emblem"/);
+  assert.match(html,/<h3>그레이브리지 시티<\/h3>/);
+  assert.match(html,/<strong>리그 우승<\/strong>/);
+  assert.equal((html.match(/class="champion-trophy"/g)||[]).length,1);
+  assert.doesNotMatch(html,/club-stadium|undefined/);
+  for(const [label,value] of [["승점",64],["승",18],["무",10],["패",10]]){
+   assert.ok(html.includes('<dt>'+label+'</dt><dd>'+value+'</dd>'));
+  }
   assert.equal(html.match(/승점/g)?.length,1);
   assert.match(html,/63득점.*37실점/);
   const runnerUp=ctx.seasonPodium(league,{...own,rank:2},null,{});
-  assert.doesNotMatch(runnerUp,/CHAMPIONS|trophies|리그 우승|lift-captain/);
+  assert.doesNotMatch(runnerUp,/CHAMPIONS|trophies|리그 우승|champion-cinema|championship-night/);
+  assert.match(runnerUp,/data-won="false"/);
+  assert.match(runnerUp,/class="season-emblem"/);
+  assert.match(runnerUp,/club-stadium\.webp" loading="eager"/);
   assert.match(runnerUp,/리그 2위/);
  }
  assert.doesNotMatch(ctx.seasonPodium("ENG1",null,null,{}),/trophies|undefined/);

@@ -689,14 +689,16 @@
  function mount(canvas,onSelect){
   const ctx=canvas?.getContext?.("2d");if(!ctx)return null;canvas.width=W;canvas.height=H;const stadium=root.FORZAStadium2D?.createPainter(W,H,G);let raf=null,last=null,stopped=false,current=null,appearance=null,markers;
   const reduce=()=>root.document?.documentElement?.dataset?.forzaReduceMotion==="true"||root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,now=()=>root.performance?.now?.()??Date.now(),request=fn=>root.requestAnimationFrame(fn),cancel=id=>root.cancelAnimationFrame(id);
-  function paint(){
+  function paint(preview=false){
    if(markers===undefined){
     markers=markerSheet();
     ctx.font=playerFont;ctx.textBaseline="middle";
    }
-   draw(ctx,current,stadium,markers);
+   // Keep lines, players, ball and hit targets in the temporary preview.
+   // The full grass, crowd and sponsor cache belongs to actual 2D play.
+   draw(ctx,current,preview?null:stadium,markers);
   }
-  function render(s,model){current=s?.goalScene?goalFrame(model,s.goalScene,reduce()):model;last=s;paint();}
+  function render(s,model,preview=false){current=s?.goalScene?goalFrame(model,s.goalScene,reduce()):model;last=s;paint(preview);}
   function stop(){if(raf!==null){cancel(raf);raf=null;}}
   function play(s,events=[],speed=1,onEvent=()=>{}){
    stop();if(stopped)return 0;let prev=current;const scenes=(events.length?events:[null]).map(e=>{const scene=createScene(s,s.minute,e,prev);prev=sample(scene,1);return scene;});
@@ -724,7 +726,7 @@
   }
   function select(e){if(!current||!last||!onSelect)return;const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,own=last.ownHome?"home":"away",target=current.players.filter(p=>p.side===own).map(p=>({p,d:Math.hypot(x-xy(p)[0],y-xy(p)[1])})).sort((a,b)=>a.d-b.d)[0];if(target&&target.d<26)onSelect(target.p.id);}
   canvas.addEventListener("click",select);
-  return {play,replay,drawModel(s,model){if(!stopped)render(s,model);},spatial(s,minute,progress){if(stopped)return;appearance??={colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)};render(s,spatialFrame(s,minute,progress,appearance));},show(s){stop();if(s.minute===0){render(s,kickoffFrame(s));return;}const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;markers=current=last=appearance=null;stadium?.destroy();canvas.removeEventListener("click",select);}};
+  return {play,replay,drawModel(s,model,preview=false){if(!stopped)render(s,model,preview);},spatial(s,minute,progress){if(stopped)return;appearance??={colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)};render(s,spatialFrame(s,minute,progress,appearance));},show(s){stop();if(s.minute===0){render(s,kickoffFrame(s));return;}const scene=createScene(s,s.minute,null,current),sameRoster=current?.players.length===scene.stages[0].players.length&&scene.stages[0].players.every(p=>current.players.some(q=>q.id===p.id));render(s,sample(scene,current?.minute===s.minute&&sameRoster?0:1));},destroy(){stop();stopped=true;markers=current=last=appearance=null;stadium?.destroy();canvas.removeEventListener("click",select);}};
  }
  root.FIFOSPitch={goalFrame,frame,spatialFrame,kickoffFrame,spreadPlayers,mount,colors,eventPath,createScene,sample,replaySession,replayScene,canReplay};
 })(globalThis);

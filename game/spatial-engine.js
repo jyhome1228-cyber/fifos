@@ -504,7 +504,12 @@
   if(old?.kind==="pass"&&p.side===old.side&&p.id!==old.playerId&&!(w.receipt?.marginM>1e-8)){w.lastPass={from:old.playerId,to:p.id,wall:old.wall,side:p.side,time:w.time,restart:old.restart,decisionId:old.decisionId};count(w,p.side,"completedPasses");}else if(p.side!==b.side){if(old?.kind==="pass")count(w,p.side,"interceptions");w.lastPass=null;}
   if(w.receipt?.playerId!==p.id)w.receipt=null;
   p.duel=null;p.firstTouch=null;
-  if(old?.rolling&&p.row>0){
+  // Meet a deflection on the side it arrives from before rolling it
+  // onto the next stride. Do not move a spill through the runner's body.
+  if(old?.deflected&&p.row>0){
+   const dx=b.x-p.x,dy=b.y-p.y,scale=Math.min(1,1.02/Math.max(.01,Math.hypot(dx,dy)));
+   p.firstTouch={dx:dx*scale,dy:dy*scale,duration:.26};
+  }else if(old?.rolling&&p.row>0){
    const dx=b.x-p.x,dy=b.y-p.y,scale=Math.min(1,.89/Math.max(.01,Math.hypot(dx,dy)));
    const duration=clamp(.28+.009*Math.hypot(b.vx,b.vy)-.003*(p.dribble-70),.22,.48);
    // Cushion a quick pass across the body. A clean touch opens toward
@@ -1263,6 +1268,23 @@
     b.vx+=ux*closing*(1-weight);b.vy+=uy*closing*(1-weight);
    }
   }
+  // In a goalmouth scramble, moving a third player can compress a pair
+  // already resolved earlier this step. Correct only the local overlap,
+  // without adding another impulse, moving a grounded keeper or whistling.
+  if(live&&(ball.flight?.deflected||w.parry&&w.time-w.parry.time<1.2)&&
+     Math.min(ball.x,W-ball.x)<16.5&&Math.abs(ball.y-34)<20.15){
+   const crowd=players.filter(p=>Math.abs(p.x-ball.x)<3.5&&Math.abs(p.y-ball.y)<3.5);
+   if(crowd.length<3)return;
+   for(let i=crowd.length-1;i>0;i--)for(let j=i-1;j>=0;j--){
+    const a=crowd[i],b=crowd[j],dx=b.x-a.x,dy=b.y-a.y;
+    if(dx*dx+dy*dy>=.9*.9)continue;
+    const len=Math.hypot(dx,dy),amount=.9-len;
+    const ux=len>.001?dx/len:0,uy=len>.001?dy/len:1;
+    const share=grounded===a.id?0:grounded===b.id?1:.5;
+    a.x=clamp(a.x-ux*amount*share,.65,W-.65);a.y=clamp(a.y-uy*amount*share,.65,H-.65);
+    b.x=clamp(b.x+ux*amount*(1-share),.65,W-.65);b.y=clamp(b.y+uy*amount*(1-share),.65,H-.65);
+   }
+  }
  }
 
  function headCeiling(p){
@@ -1810,7 +1832,7 @@
   // Segment/point intersection prevents tunnelling at high ball speed.
   const dx=b.x-old.x,dy=b.y-old.y,l2=dx*dx+dy*dy;
   const highBall=f?.cross||f?.loft&&(f.keeperBall||f.kind==="clearance");
-  let intercept=null,interceptT=2,edgeT=1;
+  let intercept=null,interceptT=2,edgeT=1,interceptDistance=Infinity;
   if(b.x<0||b.x>W)edgeT=Math.min(edgeT,clamp(((b.x<0?0:W)-old.x)/(dx||1),0,1));
   if(b.y<0||b.y>H)edgeT=Math.min(edgeT,clamp(((b.y<0?0:H)-old.y)/(dy||1),0,1));
   // Close-range shots may reach the line within the first time step.
@@ -1818,6 +1840,10 @@
    const reclaim=f?.rebound&&p.id===f.playerId&&!p.row;
    if(f?.playerId===p.id&&!reclaim&&(f.keeperBall||f.age<(f.deflected?1.35:.65)))continue;
    let u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1);
+   // A deflection already at a player's feet can be played immediately.
+   // Otherwise a runner behind the ball wins at u=0 even as the ball
+   // rolls away from him towards an opponent standing over it.
+   if(f?.deflected&&p.row&&old.z<=1.15&&(p.x-old.x)**2+(p.y-old.y)**2<=1)u=0;
    // The nearest point in the horizontal plane can still be above a
    // runner. Test where the descending ball enters his vertical reach.
    if(f?.corner&&f.cross&&p.row&&old.z>b.z&&old.z>1.05&&b.z<=2.5){
@@ -1839,14 +1865,18 @@
    // A free header has the same reach as a contested one. Let the ball
    // clear an undersized runner rather than snapping it down to his feet.
    if(aerial&&f.corner&&p.row&&(b.z>=old.z||b.z>2.5||dist>headReach(p)))continue;
+   // A loose block is not another shot. The full diving radius cannot
+   // collect one through a defender, or while the keeper is grounded.
+   if(f?.deflected&&!p.row&&(dist>1.04||height>1.24||
+      w.parry?.id===p.id&&w.time-(1-u)*DT<w.parry.rise+.16))continue;
    if(reclaim){
     // Recover the ball only as it comes within two gloved hands. A full
     // dive radius here would teleport the loose ball across the box.
-    if(!keeper||w.parry?.id!==p.id||w.time<w.parry.rise+.16||f.age<.49||
-       dist>1.04||height>1.24||depth({x:px},p.dir)>16.5||Math.abs(py-34)>20.15)continue;
+    if(!keeper||w.parry?.id!==p.id||f.age<.49||depth({x:px},p.dir)>16.5||Math.abs(py-34)>20.15)continue;
    }
    const wall=f?.wallIds&&f.age<=.5&&f.wallIds.includes(p.id);
-   if(dist>(wall?.47:reach)||height>(keeper?2.7:wall?p.heightCm*.01+.26:aerial?2.55:1.15)||u>=interceptT||u>edgeT)continue;
+   if(dist>(wall?.47:reach)||height>(keeper?2.7:wall?p.heightCm*.01+.26:aerial?2.55:1.15)||u>interceptT||u>edgeT)continue;
+   if(u===interceptT&&(!f?.deflected||dist>=interceptDistance))continue;
    if(aerial&&!keeper&&rng()>clamp(.45+p.physical*.004-dist*.08,.25,.83))continue;
    if(f?.kind==="shot"){
     if(p.side===f.side||f.restart==="penalty"&&!keeper||f.attempted?.includes(p.id))continue;
@@ -1888,7 +1918,7 @@
      if(rng()>clamp(base+p.keeper*.0038-dist*.045+matchup,.22,.97))continue;
     }else if(!wall&&rng()>clamp(.53+(p.def-75)*.005,.32,.74))continue;
    }
-   intercept=p;interceptT=u;}
+   intercept=p;interceptT=u;interceptDistance=dist;}
   const drop=f?.loft&&contestDrop(players,f,old,b,dx,dy,l2,edgeT);
   let aerial;
   if(drop&&(!intercept||drop.t<interceptT||intercept===drop.winner||intercept.id===drop.duel.rivalId)){
@@ -2051,7 +2081,9 @@
   if(f?.kind==="shot"&&(f.age>3||Math.hypot(b.vx,b.vy)<2)){if(f.review?.marginM>1e-8){flag(w,f.review,minute,index/STEPS,decisions);return;}resolveShot(w,f,"miss",sides[other(f.side)].find(p=>p.row===0),minute,events,index,b);b.flight=null;}
   if((f?.kind==="pass"||f?.kind==="clearance")&&(f.age>4.4||Math.hypot(b.vx,b.vy)<1.25)){
    // A slowing pass is still the same touch, including after a deflection.
-   b.flight=f.passLine?{...f,kind:"loose",receiver:null}:null;w.phase="루즈볼";
+   // Preserve the keeper's recovery and the live race even when no
+   // attacker was near enough to create an offside snapshot.
+   b.flight=f.passLine||f.deflected?{...f,kind:"loose",receiver:null}:null;w.phase="루즈볼";
   }
   if(!b.flight&&Math.hypot(b.vx,b.vy)<1){const p=nearest(players,b);if(p&&distance(p,b)<2)pickUp(w,p);}
  }

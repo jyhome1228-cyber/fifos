@@ -62,3 +62,14 @@ test("skip before first paint, cancelling during loading, and 2D never leave a s
  other.root.stageMatchPitch(other.s);other.raf.shift()();
  other.root.stopLivePitch();other.root.stopLivePitch();assert.equal(other.calls[0].destroyed,1);
 });
+
+test("skipping after the small-device paint cannot create a second WebGL view",()=>{
+ const {root,nodes,raf,s,enter,calls}=harness(),jobs=[];
+ nodes["match-loading"].dataset={compact:"true"};
+ root.setTimeout=fn=>jobs.push(fn);
+ root.stageMatchPitch(s);raf.shift()();
+ assert.equal(jobs.length,1);assert.equal(calls.length,0);
+ enter();jobs.shift()();
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].host,nodes["broadcast-pitch3d"]);
+});

@@ -44,3 +44,22 @@ test("kickoff, animated scenes and replay retain home stadium and 22-player posi
  const replay=P.replayScene(P.replaySession(fixture,home,away),event);
  assert.ok(replay);assert.equal(P.sample(replay,.85).venue.key,kickoff.venue.key);
 });
+test("a 3D loading preview keeps markers and the ball, but reserves full stadium paint for 2D",()=>{
+ const homeXI=home.startingXI.map(id=>({id})),awayXI=away.startingXI.map(id=>({id}));
+ const fixture={home:home.id,away:away.id,report:{homeFormation:home.formation,awayFormation:away.formation,incidents:[],homeXI,awayXI,timeline:[]}};
+ const live={fixture,team:away,opponent:home,ownHome:false,minute:0,trace:[{minute:0,homeModel:homeXI,awayModel:awayXI}]};
+ const model=P.kickoffFrame(live),canvas={...layer(),addEventListener(){},removeEventListener(){}};
+ canvas.getContext().measureText=text=>({width:String(text).length*8});
+ let paints=0;
+ const create=S.createPainter;
+ S.createPainter=()=>({draw(){paints++;},destroy(){}});
+ try{
+  const renderer=P.mount(canvas);
+  renderer.drawModel(live,model,true);
+  assert.equal(paints,0);
+  assert.ok(canvas.getContext().counts.arc>=23);
+  renderer.drawModel(live,model,false);
+  assert.equal(paints,1);
+  renderer.destroy();
+ }finally{S.createPainter=create;}
+});

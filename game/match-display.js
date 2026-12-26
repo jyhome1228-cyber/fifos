@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -118,7 +118,7 @@
    releaseFlat();
   }
   flatVisible();
-  function drawCurrent(force=false){
+  function drawCurrent(force=false,opening3d=false){
    if(disposed||!last)return;
    const {s,model,clock}=last;
    if(status==="3d"&&view){
@@ -126,7 +126,11 @@
      const save=keeperContact(s,model.minute,clock,model.ball?.scoop,model.ball?.claim);
      view.draw(model,{ownHome:s.ownHome,clock,save,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
-   }else if(!canvas.hidden)flatView()?.drawModel?.(s,model);
+   }else if(!canvas.hidden){
+    // A slow or skipped intro may need a temporary 2D frame. Do not
+    // build a second full stadium while the 3D pitch is still loading.
+    flatView()?.drawModel?.(s,model,opening3d||status==="loading");
+   }
   }
   function cancelRelease(){
    if(releaseTimer!==null){root.clearTimeout(releaseTimer);releaseTimer=null;}
@@ -191,16 +195,25 @@
     if(disposed)return;
     // A pending GPU fence would discard this interpolated frame. Keep
     // the match clock running and sample the latest state when ready.
-    if(!force&&!s.paused&&!s.finished&&!s.goalScene&&status==="3d"&&last?.frames===s.frames){
-     // Holding at a command boundary or a ruling: the prior sample is
-     // already on screen. Rebuild on resume, a new replay or a forced draw.
-     if(last.model.minute===minute&&last.progress===progress&&s.orderPending)return;
-     if(view?.busy?.()&&progress>0&&progress<1)return;
+    const stage=s.ruling?.stage,held=s.goalScene||s.ruling;
+    if(!force&&!s.paused&&!s.finished&&status==="3d"&&last?.s===s&&last.frames===s.frames&&last.model.minute===minute&&last.report===s.fixture.report){
+     // A celebration changes elapsed time only. Hold the exact shot sample
+     // while the display animates its own copy. VAR stage changes still
+     // resample, as do a replacement report, tactics and a new minute.
+     if(held&&last.held===held&&last.stage===stage&&last.progress===progress){
+      if(!view?.busy?.())drawCurrent();
+      return;
+     }
+     if(!held&&!last.held){
+      if(s.orderPending&&last.progress===progress)return;
+      if(progress>0&&progress<1&&view?.busy?.())return;
+     }
     }
     const model=root.FIFOSPitch.spatialFrame(s,minute,progress,appearance);
     appearance??={colors:model.colors,venue:model.venue};
     const clock=Math.max(0,viewClock(s,minute,progress)),refresh=force||!last||last.frames!==s.frames||last.model.minute!==minute&&last.clock===clock;
-    last={s,model,clock,progress,frames:s.frames};drawCurrent(refresh);
+    const opening3d=!last&&s.matchView==="3d";
+    last={s,model,clock,frames:s.frames,report:s.fixture.report,held,stage,progress};drawCurrent(refresh,opening3d);
    },
    show(s){if(selected!=="2d")setMode("2d");if(!disposed)flatView()?.show(s);},
    play(...args){return !disposed&&flatView()?.play(...args)||0;},

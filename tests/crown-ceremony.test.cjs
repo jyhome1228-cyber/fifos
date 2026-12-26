@@ -68,7 +68,16 @@ for(const t of league.teams){
  }
  assert.match(ctx.bracket(s,c,final),/우승 · /);
  const ceremony=ctx.victoryStage(game,c.champion,"","크라운 컵 우승",s.season,id=>id,"대진표 보기");
- assert.match(ceremony,/class="final-trophy"/);
+ assert.match(ceremony,/class="victory-cinema"/);
+ assert.match(ceremony,/class="victory-photo"[^>]+championship-night\.webp/);
+ assert.match(ceremony,/class="victory-trophy"[^>]+trophies\/ENG-CUP\.svg/);
+ assert.equal((ceremony.match(/class="victory-score-crest/g)||[]).length,2);
+ assert.ok(ceremony.includes('<span>'+c.champion+'</span></h2>'));
+ assert.ok(ceremony.includes('<b>'+game.homeGoals+' : '+game.awayGoals+'</b>'));
+ assert.equal(ctx.ownCupVictory(game,c.champion),true);
+ assert.equal(ctx.ownCupVictory(game,game.home===c.champion?game.away:game.home),false);
+ assert.match(ceremony,/data-end-show>대진표 보기</);
+ if(game.kicks)assert.ok(ceremony.includes("승부차기 "+game.shootout));
  assert.match(ceremony,/단판 결승/);
  assert.doesNotMatch(ceremony,/두 경기 합계/);
  assert.equal(ceremony.includes("승부차기"),!!game.kicks);

@@ -10,10 +10,11 @@ const base=C.createCareer("Coach Kim",league,club.id,"mindset-test");
 // A round also simulates the other clubs' fixtures. Inspect our own kickoff
 // exactly once, so a missing starter still fails even when other games run.
 function play(career){
- const actual=M.simulate;
+ // The live and cooperative tactical paths now share this generator.
+ const actual=M.spatialSteps;
  let stats;
- M.simulate=(home,away,opts)=>{
-  const result=actual(home,away,opts);
+ M.spatialSteps=function*(home,away,opts){
+  const result=yield* actual(home,away,opts);
   if(opts.spatial&&!opts.afterMinute&&[home.id,away.id].includes(career.clubId)){
    assert.equal(stats,undefined,"duplicate kickoff");
    const p=result.spatialState.players.find(x=>x.id===striker.id);
@@ -26,7 +27,7 @@ function play(career){
   const session=L.finish(L.create(career,league,"balanced"));
   assert.ok(stats,"missing managed fixture");
   return {session,stats};
- }finally{M.simulate=actual}
+ }finally{M.spatialSteps=actual}
 }
 test("same striker, same fixture, changing psychological state affects actual live match inputs",()=>{
  const values=[],raw=JSON.stringify(striker);

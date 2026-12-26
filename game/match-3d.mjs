@@ -14,6 +14,7 @@ import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-c
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1';
+import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
 import {finishKit} from './kit-finish.mjs?v=1';
 const PLAYERS=22,BALL_RADIUS=.11;
 const GAITS=['Idle','Walk','Jog','Sprint'];
@@ -38,26 +39,19 @@ function cleanAtlas(original){
 }
 async function prepareAtlas(original){
   const sliced=constrainedStart(window.navigator,document.wasDiscarded);
-  // Player 03's photographic atlas uses a magenta key background. Extend nearest
-  // foreground texels into that key region so UV edges and mipmaps never turn pink.
-  const im=original.image,canvas=document.createElement('canvas');canvas.width=im.width;canvas.height=im.height;
+  const im=original.image;
+  if(sliced){
+   const ready=await workerAtlas(im);
+   if(ready){original.image=ready;im.close?.();return ready;}
+  }
+  // The same key and first-seen pixel order on browsers without worker
+  // canvases. Limit the size of each main-thread job on slow devices.
+  const canvas=document.createElement('canvas');canvas.width=im.width;canvas.height=im.height;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);
-  const w=canvas.width,h=canvas.height,img=ctx.getImageData(0,0,w,h),d=img.data,count=w*h;
-  const marked=new Uint8Array(count),queue=new Int32Array(count);let tail=0,head=0;
-  // Maintain the original full-resolution scan and breadth-first order.
-  // Check the deadline per block, not once for every pixel.
-  const block=sliced?65536:count;
+  const w=canvas.width,h=canvas.height,img=ctx.getImageData(0,0,w,h);
   if(sliced)await loadingFrame();
   let start=performance.now();
-  for(let first=0;first<count;first+=block){
-   const end=Math.min(first+block,count);
-   for(let k=first;k<end;k++){const i=k*4,r=d[i],g=d[i+1],b=d[i+2];if(r>160&&b>150&&r-g>90&&b-g>90)marked[k]=1;else queue[tail++]=k;}
-   if(sliced&&performance.now()-start>12){await loadingFrame();start=performance.now();}
-  }
-  const fill=(j,q)=>{if(!marked[j])return;marked[j]=0;const i=j*4;d[i]=d[q];d[i+1]=d[q+1];d[i+2]=d[q+2];d[i+3]=255;queue[tail++]=j;};
-  while(head<tail){
-   const end=head+block;
-   while(head<tail&&head<end){const k=queue[head++],x=k%w,q=k*4;if(x>0)fill(k-1,q);if(x<w-1)fill(k+1,q);if(k>=w)fill(k-w,q);if(k<count-w)fill(k+w,q);}
+  for(const _ of extendKitEdges(img.data,w,h,sliced?65536:w*h)){
    if(sliced&&performance.now()-start>12){await loadingFrame();start=performance.now();}
   }
   ctx.putImageData(img,0,0);
@@ -295,6 +289,15 @@ export function adaptiveRatio(width,ratio,slow,stable,compact,dpr){
  return ratio;
 }
 
+// Far-away players share a 25 or 42 ms mixer deadline. After a camera
+// cut they would all become due on the same frame. Pull just one group
+// forward on cheaper frames. Never postpone a pose past its old deadline.
+export function backgroundGaitDue(now,deadline,frame,index,wide){
+ if(now>=deadline)return true;
+ const groups=wide?3:2;
+ return deadline-now<=(wide?28:11)&&index%groups===frame%groups;
+}
+
 // On a slow GPU, resubmitting all player textures while the previous
 // frame is still executing can stall input. Poll only on a later tick,
 // never wait, and always allow a camera change or the final paused pose.
@@ -346,7 +349,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
  let budget,sharedPaint,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
- const resources=new Set(),players=[],currentById=new Map();
+ const resources=new Set(),players=[],currentById=new Array(PLAYERS+3);
  const auto=quality==='auto';
  const guarded=auto&&constrainedStart(window.navigator,document.wasDiscarded);
  let compact=auto&&(guarded||host.clientWidth<640||!initial.antialias);
@@ -389,8 +392,9 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // Give the browser opportunities to paint skip controls and process a
  // camera change or teardown between heavy stages, including on WebKit.
  let sliceStart=performance.now();
+ const sliceExpired=()=>guarded&&performance.now()-sliceStart>12;
  const yieldTask=async()=>{
-  if(guarded&&performance.now()-sliceStart>12){
+  if(sliceExpired()){
    await loadingFrame();
    sliceStart=performance.now();
   }else await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)));
@@ -536,7 +540,7 @@ function applyConstants(avatar,constants){
   }
   if(sharedPaint)for(const canvas of Object.values(sharedPaint))canvas.width=0;
   sharedPaint=stands=shadows=ball=shirtPixels=lastInput=lastModel=lastPasser=null;
-  players.length=0;currentById.clear();resources.clear();scene?.clear();
+  players.length=currentById.length=0;resources.clear();scene?.clear();
  }
  try{
   // Allocate the backing store before requesting WebGL. Resizing a live
@@ -606,8 +610,10 @@ function applyConstants(avatar,constants){
   }
   const gloveGeometry=collect(new T.SphereGeometry(1,8,6)),gloveMaterial=collect(new T.MeshLambertMaterial({color:0xfcfcf4}));
   const refereeKit=kits.referee,flag=assistantFlag();
+  // Cloning a rig or fitting a jersey can consume a full frame on its own.
+  // Keep the three-player cap but let expensive players end a batch early.
   for(let i=0;i<PLAYERS+3;i++){
-   if(i%3===0){
+   if(i%3===0||sliceExpired()){
     await yieldTask();
     if(stopped()){dispose();return null;}
    }
@@ -642,7 +648,10 @@ function applyConstants(avatar,constants){
     const joint=glove.parent.parent.parent;
     return {joint,base:joint.quaternion.clone()};
    });
-   const positions=sourceMesh.geometry.attributes.position.clone(),normals=sourceMesh.geometry.attributes.normal.clone(),shapes={};
+   // Unlit software kits have no light or environment map. They can
+   // share the source normals instead of rebuilding 25 unused buffers.
+   const positions=sourceMesh.geometry.attributes.position.clone(),normal=sourceMesh.geometry.attributes.normal;
+   const normals=software?normal:normal.clone(),shapes={};
    for(const name of ['high','medium','low']){
     const source=lods[name],g=collect(new T.BufferGeometry());
     for(const [key,attr] of Object.entries(source.attributes))g.setAttribute(key,key==='position'?positions:key==='normal'?normals:attr);
@@ -683,10 +692,22 @@ function applyConstants(avatar,constants){
    // Upload the small kits in the same batches as fitting. This avoids
    // a burst of first-use canvas uploads when the camera starts moving.
    if(guarded||software)renderer.initTexture(slot.skin.material.map);
-   if(player.index%3===2)await yieldTask();
+   if(player.index%3===2||sliceExpired())await yieldTask();
    if(stopped())break;
   }
   if(stopped()){dispose();return null;}
+  // The officials are outside opening.players. Fit their kits now too
+  // so a camera pan to the touchline cannot trigger a first-time upload.
+  if(guarded||software){
+   for(let i=PLAYERS;i<players.length;i++){
+    if(sliceExpired())await yieldTask();
+    if(stopped()){dispose();return null;}
+    const slot=players[i];
+    fitPlayer(slot,{id:i===PLAYERS?'match-official':'assistant-'+i});
+    shirt(slot,'');
+    renderer.initTexture(slot.skin.material.map);
+   }
+  }
   // The first draw also initializes GL buffers. Don't combine it with
   // the last batch of shirt uploads on a low-CPU device.
   if(guarded){
@@ -701,7 +722,7 @@ function applyConstants(avatar,constants){
   slot.shape=buildFor(profile);
   const reshape=look=>{
    sculpt(sourceMesh.geometry.attributes.position,slot.positions,slot.shape,look);
-   slot.shapes.high.computeVertexNormals();
+   if(!software)slot.shapes.high.computeVertexNormals();
   };
   slot.look=getPalette(profile,look=>{
    if(disposed||slot.look?.id!==look.id)return;
@@ -723,7 +744,7 @@ function applyConstants(avatar,constants){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
    const cheer=celebration?.elapsedMs||0,sameClock=lastClock===clock&&lastCheer===cheer;
-   if(!force&&!forceFrame&&(paused&&sameClock||now-lastDraw<15))return;
+   if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock||now-lastDraw<15))return;
    if(!force&&!forceFrame&&!paused&&budget?.busy(now))return;
    if(pendingRatio){resolution(pendingRatio);pendingRatio=0;}
    lastInput={model,options};
@@ -767,14 +788,16 @@ function applyConstants(avatar,constants){
    const radius=mode==='wide'?.18+.028*narrow:mode==='broadcast'?.14+.032*narrow:.12;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
    let onGlove=false;
-   currentById.clear();
-   for(const p of snap.players)currentById.set((p.side==='home'?0:11)+p.index,p);
+   // Slot numbers are dense and fixed, including the three officials.
+   // Clear empty slots too, so a dismissal cannot leave an old runner.
+   currentById.fill(null);
+   for(const p of snap.players)currentById[(p.side==='home'?0:11)+p.index]=p;
    const ref=model.official;
-   if(ref)currentById.set(PLAYERS,{...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)});
+   if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
    for(const q of model.assistants||[]){
     const index=PLAYERS+(q.dir>0?1:2),worldX=((q.trackX??q.x)-.5)*105;
     const vx=q.speed??0;
-    currentById.set(index,{...q,id:"assistant-"+index,number:"",vx:vx/105,vy:0,worldX,worldZ:(q.y-.5)*68,speed:Math.abs(vx)});
+    currentById[index]={...q,id:"assistant-"+index,number:"",vx:vx/105,vy:0,worldX,worldZ:(q.y-.5)*68,speed:Math.abs(vx)};
    }
    // A tackle or a fall takes precedence for both sides of a shoulder clash.
    let contact=!scorer&&!model.restart&&model.contact;
@@ -783,7 +806,7 @@ function applyConstants(avatar,constants){
    const claim=model.ball.claim,impact=claim?.event.contact.impact;
    let active=0,visible=0,queued=false;
    for(let i=0;i<players.length;i++){
-    const slot=players[i],p=currentById.get(i);
+    const slot=players[i],p=currentById[i];
     if(slot.aerialRig?.active)resetAerial(slot);
     if(slot.pointing){
      for(const [bone,q] of slot.pointing)bone.quaternion.copy(q);
@@ -995,7 +1018,9 @@ function applyConstants(avatar,constants){
     const medium=detail&&(!(software||auto&&severe)||pixels>=(featured?23:42));
     const geo=close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
-    if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
+    const stagger=budget&&!detail&&!featured&&!slot.action;
+    if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||
+       (stagger?backgroundGaitDue(now,slot.nextPose,rendered,i,mode==='wide'):now>=slot.nextPose)){
      gaitWeights(keeper?.claim?slot.runSpeed*(1-keeper.weight):slot.runSpeed,slot.weights);
      const block=distributing?null:keeper;
      const a=block||slot.action,elapsed=block?block.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
@@ -1158,12 +1183,21 @@ function applyConstants(avatar,constants){
    const hovered=!duel&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
    const before=performance.now();renderer.render(scene,camera);const after=performance.now();
-   budget?.mark(now);
-   rendered++;metrics.players=active;metrics.rendered=rendered;metrics.draws=renderer.info.render.calls;metrics.triangles=renderer.info.render.triangles;metrics.clock=clock;
+   // Start the fence timeout at submission, after the CPU has prepared
+   // the frame. A slow draw must not count as time spent waiting for it.
+   budget?.mark(after);
+   // A dataset assignment produces an attribute mutation even if the value
+   // is unchanged. Keep the live clock exact and avoid redundant UI work.
+   const {calls,triangles}=renderer.info.render;
+   if(!rendered||metrics.players!==active)host.dataset.players=String(active);
+   if(!rendered||metrics.visible!==visible)host.dataset.visible=String(visible);
+   if(!rendered||metrics.draws!==calls)host.dataset.draws=String(calls);
+   if(!rendered||metrics.triangles!==triangles)host.dataset.triangles=String(triangles);
+   if(!rendered||metrics.clock!==clock)host.dataset.clock=clock.toFixed(4);
+   rendered++;metrics.players=active;metrics.visible=visible;metrics.rendered=rendered;metrics.draws=calls;metrics.triangles=triangles;metrics.clock=clock;
    if(paused||!metricAt||forceFrame){metricAt=now;frameTimes.length=0;}
    else if(lastDraw>-Infinity&&now>lastDraw)frameTimes.push(now-lastDraw);
    lastDraw=now;force=false;
-   host.dataset.players=String(active);host.dataset.visible=String(visible);host.dataset.clock=clock.toFixed(4);host.dataset.draws=String(metrics.draws);host.dataset.triangles=String(metrics.triangles);
    if(now-metricAt>=1200||auto&&frameTimes.length>=4&&now-metricAt>420){
     if(frameTimes.length){
      const times=frameTimes.slice().sort((a,b)=>a-b);
@@ -1191,7 +1225,9 @@ function applyConstants(avatar,constants){
    host.dataset.renderMs=(after-before).toFixed(1);
   }
   return {draw,destroy:dispose,
-   busy:()=>!disposed&&!force&&!!budget?.busy(performance.now()),
+   // Reject a high-refresh tick before building a 22-player sample that
+   // draw() would immediately discard. Forced transitions bypass this.
+   busy:()=>{const now=performance.now();return !disposed&&!force&&(now-lastDraw<15||!!budget?.busy(now));},
    setCamera(value){if(['wide','broadcast','follow','goal'].includes(value)){mode=value;force=true;}},
    setZoom(value){zoom=clamp(value,.85,1.30);force=true;},
    metrics:()=>({...metrics}),canvas:renderer.domElement};

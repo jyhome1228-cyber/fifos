@@ -3,6 +3,24 @@ const {test}=require("node:test"),assert=require("node:assert/strict"),vm=requir
 const source=fs.readFileSync(require.resolve("../game/game.js"),"utf8");
 const section=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
 
+test("selecting the current tactic leaves cached feedback intact and a pending change invalidates it",async()=>{
+ const feedback={textContent:"ready"},session={tactic:"balanced",detail:{},paused:true,spatialHTML:{"broadcast-command":"cached"}};
+ const ctx=vm.createContext({liveSession:session,state:{page:"live"},window:{requestAnimationFrame(){},performance:{now(){}}},
+  el:{querySelector:s=>s===".live-command-feedback"?feedback:null},stopLiveTimer(){},renderLive(){},
+  details:{normalize:d=>d},live:{setTactics:()=>session}});
+ vm.runInContext(section("async function handleLive(","function showPostmatch("),ctx);
+ await ctx.handleLive({dataset:{liveTactic:"balanced"}});
+ assert.equal(feedback.textContent,"ready");
+ assert.equal(session.spatialHTML["broadcast-command"],"cached");
+ let finish;
+ ctx.live.setTactics=()=>new Promise(resolve=>{finish=resolve;});
+ const job=ctx.handleLive({dataset:{liveTactic:"attacking"}});
+ assert.equal(feedback.textContent,"전술 적용 중…");
+ assert.equal(session.spatialHTML["broadcast-command"],undefined);
+ finish(session);await job;
+ assert.equal(session.orderPending,false);
+});
+
 test("live minutes retain both panels, update progress and bars, and reveal only confirmed goals",()=>{
  const row=()=>({dataset:{},firstElementChild:{firstElementChild:{},lastElementChild:{}},lastElementChild:{firstElementChild:{style:{}},lastElementChild:{style:{}}}});
  const rows=Array.from({length:4},row),clock={},progress={firstElementChild:{style:{}},setAttribute(k,v){this[k]=v;}};
@@ -76,4 +94,26 @@ test("visible 3D playback absorbs an isolated hitch without losing time or accum
  step(180);step(16,false);
  assert.equal(played,real);
  assert.equal(step(500),500);
+});
+
+test("match time only updates the event rule and resets it on a new card",()=>{
+ let created=0,writes=0;
+ const strip=()=>({matches:()=>true,append(child){this.lastElementChild=child;}});
+ const node={dataset:{},firstElementChild:strip(),style:{setProperty(){assert.fail("style invalidation across entire event card");}}};
+ const ctx=vm.createContext({el:{querySelector:()=>node},popupClock:s=>s.clock,popupSpan:()=>2,
+  document:{createElement(){
+   created++;
+   let value;
+   return {setAttribute(){},classList:{contains:key=>key==="event-clock-rule"},
+    style:{get transform(){return value;},set transform(v){value=v;writes++;}}};
+  }}});
+ vm.runInContext(section("function syncSpatialPopup(","function spatialPopup("),ctx);
+ const s={spatialAlertItem:{startedAt:0,e:{type:"corner"}},clock:.5};
+ ctx.syncSpatialPopup(s);ctx.syncSpatialPopup(s);
+ assert.equal(created,1);assert.equal(writes,1);
+ assert.equal(node.firstElementChild.lastElementChild.style.transform,"scaleX(0.75)");
+ s.goalScene={elapsedMs:200,durationMs:1000};node.firstElementChild=strip();
+ ctx.syncSpatialPopup(s);
+ assert.equal(created,2);
+ assert.equal(node.firstElementChild.lastElementChild.style.transform,"scaleX(0.8)");
 });

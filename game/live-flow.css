@@ -121,7 +121,11 @@ html[data-forza-reduce-motion=true] #game-app .broadcast-pitch-alert :is(.player
  #game-app .broadcast-event-dock .broadcast-art-highlight .broadcast-art-image-wrap{min-height:88px}
 }
 
-/* Match-clock progress pauses and accelerates with the actual simulation. */
-#game-app .broadcast-pitch-alert[data-duration="match"] :is(.player-event-strip,.broadcast-art-highlight)::after{
- animation:none;transform:scaleX(var(--event-progress,1));
+/* Keep the command grid intact across a kickoff. */
+#game-app fieldset#broadcast-command{border:0;margin:0;padding:0;min-width:0}
+#game-app .broadcast-pitch-alert[data-duration="match"] :is(.player-event-strip,.broadcast-art-highlight,.fe-ref-dock)::after{content:none}
+#game-app .broadcast-pitch-alert .event-clock-rule{
+ position:absolute;inset:auto 0 0;height:3px;z-index:3;pointer-events:none;transform-origin:left;
+ background:var(--timeline-color,var(--event-accent,#8bc4ed))
 }
+#game-app .broadcast-pitch-alert .fe-ref-dock>.event-clock-rule{background:var(--signal)}
