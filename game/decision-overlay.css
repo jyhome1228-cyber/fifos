@@ -202,3 +202,13 @@ html[data-forza-reduce-motion=true] #game-app .fe-ref *:after {animation:none!im
 #game-app .fe-line-check b,#game-app .fe-line-check strong{display:block}
 #game-app .fe-line-check i{font-style:normal;color:#89d7ff}
 #game-app .fe-line-check strong{color:#ffbc63;font-size:14px}
+
+/* A small in-frame cue stays above the pitch without veiling the kick. */
+#game-app #broadcast-penalty:not([hidden]){
+ position:absolute;top:clamp(7px,1vw,14px);left:clamp(7px,1vw,14px);z-index:2;pointer-events:none;
+ display:flex;align-items:stretch;background:#0b2038;color:#fff;font-size:clamp(11px,.96vw,13px);
+ font-weight:700;line-height:1.3;letter-spacing:-.025em;box-shadow:0 2px 6px #07162630;
+}
+#broadcast-penalty b{padding:.48em .64em;color:#081e34;background:#91e6ff;font-weight:900;font-style:italic}
+#broadcast-penalty span{padding:.48em .85em}
+#broadcast-penalty[data-phase="signal"] b{background:#ffda83}

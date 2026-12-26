@@ -2,7 +2,34 @@
 // the same scale. A deadband allows short touches without constant re-framing.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+const ease=t=>t*t*(3-2*t);
 const vec=()=>new T.Vector3();
+function penaltyView(p,ball,aspect,zoom,eye,target,tmp){
+ // Keep the touchline side of the action at either end. Follow the hands
+ // without bobbing with the ball, then pull back as the taker steps away.
+ const {phase,phaseT,dir,spotY=.5,refY=spotY}=p;
+ const sx=(p.spotX-.5)*105,sz=(spotY-.5)*68;
+ const run=phase==='run'?ease(phaseT):phase==='shot'?1:0;
+ const opening=phase==='approach'||phase==='pickup'||phase==='carry'||phase==='place';
+ const step=opening?0:phase==='retreat'?ease(phaseT):1;
+ const framing=Math.max(1,1.6/aspect);
+ if(step<1){
+  const dx=(p.x-.5)*105-ball.x,dz=(p.y-.5)*68-ball.z;
+  const depth=Math.max(1,1.15/aspect)/zoom+Math.hypot(dx,dz)*.23*framing;
+  target.set(ball.x+dx*.5,.94,ball.z+dz*.5);
+  eye.set(target.x-dir*3.5*depth,1+2.3*depth,target.z+6*depth);
+  if(!step)return;
+ }
+ // Frame the referee and both posts through the signal. Cap the zoom
+ // here so a near-side referee remains visible even on narrow screens.
+ const spread=framing/Math.min(1,zoom);
+ const pan=clamp((refY-spotY)*68,-8,8)*.42*(1-run);
+ const tx=sx+dir*(-.6+3.2*run),tz=sz+pan;
+ tmp.set(tx,.9,tz);
+ if(step===1)target.copy(tmp);else target.lerp(tmp,step);
+ tmp.set(tx-dir*(21-5*run)*spread,.9+(5.1-2*run)*spread,tz+(10.8-run-pan)*spread);
+ if(step===1)eye.copy(tmp);else eye.lerp(tmp,step);
+}
 export function matchCamera(camera) {
  const aim=vec(), eye=vec(), target=vec(), ball=vec(), projected=vec(), safe=vec(), prev=vec();
  let currentMode='',inSet=false,end=1,focusX=0,focusZ=0,oldAspect=0,oldZoom=0;
@@ -11,6 +38,7 @@ export function matchCamera(camera) {
   ball.set(x,b.worldY,z);
   const kick=mode==='broadcast'&&frame.freeKick;
   const corner=mode==='broadcast'&&frame.corner;
+  const penalty=mode==='broadcast'&&frame.penalty;
   const set=corner?'corner':kick?'free':'';
   if(set&&set!==inSet)reset=true;
   inSet=set;
@@ -30,6 +58,16 @@ export function matchCamera(camera) {
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
   if(wide){
    eye.set(0,78*fit,50*fit);target.set(0,0,0);
+  }else if(penalty){
+   penaltyView(penalty,ball,aspect,zoom,eye,target,safe);
+  }else if(mode==="broadcast"&&frame.chip){
+   // Keep the runner, keeper and crossbar in one low sideline shot.
+   // Anchor on the release so the camera doesn't chase the rising ball.
+   const sx=(frame.chip.x-.5)*105,sz=(frame.chip.y-.5)*68;
+   const end=sx>0?52.5:-52.5,scale=Math.max(1,1.6/aspect)/Math.min(1,zoom);
+   const depth=Math.max(22,Math.abs(end-sx)*1.34)*scale;
+   target.set((sx+end)*.5,1.3,sz*.45);
+   eye.set(target.x-Math.sign(end)*depth*.36,1.3+depth*.29,target.z+depth);
   }else if(corner){
    // Start above the touchline with both posts and the run-up in frame.
    // Swing in the same direction as the cross, without flipping ends when

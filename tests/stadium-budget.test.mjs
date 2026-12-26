@@ -87,6 +87,30 @@ test('a slow GPU never blocks input, retains one fence and recovers from a stale
  assert.deepEqual(released,[1,2,3,4]);
 });
 
+test('review waits do not cause a post-VAR resolution drop, real slow frames still do',async()=>{
+ const {restartRatio,renderBudget}=await import('../game/match-3d.mjs');
+ assert.equal(restartRatio(1193,1,true)*1193,864);
+ assert.equal(restartRatio(352,1,true),1);
+ const source=readFileSync(new URL('../game/match-3d.mjs',import.meta.url),'utf8');
+ const start=source.indexOf('if(paused||!metricAt||forceFrame'),end=source.indexOf('host.dataset.renderMs=',start);
+ assert.ok(start>0&&end>start);
+ const ctx={adaptiveRatio,sustainedBudget,renderBudget,auto:true,window:{devicePixelRatio:1},host:{dataset:{}},
+  paused:false,forceFrame:false,sameClock:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
+  width:1193,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
+  stableWindows:0,pressure:0,slowWindows:0,metrics:{},now:1};
+ const step=(ms,reviewBreak=false)=>{
+  ctx.now+=ms;ctx.reviewBreak=reviewBreak;
+  vm.runInNewContext(source.slice(start,end),ctx);
+ };
+ for(let i=0;i<50;i++)step(16);
+ step(16,true);step(1650,true);step(1850,true);
+ for(let i=0;i<30;i++)step(16);
+ assert.equal(ctx.pressure,0);
+ assert.equal(ctx.pendingRatio,0);
+ for(let i=0;i<14;i++)step(105);
+ assert.ok(ctx.pendingRatio>0&&ctx.pendingRatio<ctx.pixelRatio);
+});
+
 test("slow software renderers do not submit a second frame over a pending fence",()=>{
  const gl={fenceSync:()=>1,clientWaitSync:()=>2,TIMEOUT_EXPIRED:2,deleteSync(){}};
  const budget=frameBudget(gl,1200);

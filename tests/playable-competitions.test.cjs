@@ -52,6 +52,10 @@ for(const [type,rank] of [["CEC",3],["CONF",4]]){
  for(let season=0;season<4;season++){
   const league=W.leagues(c,base).find(l=>l.id===c.leagueId),order=league.teams.map(t=>t.id).filter(id=>id!==club);order.splice(rank,0,club);
   if(season){
+   // This fixture skips the league schedule and the normal contract screen.
+   // Renew expired players before the next season's European fixtures.
+   const roster=raw(club),expired=ClubDesk.contractReview(c,roster).expired.map(r=>r.player.id);
+   if(expired.length)c=ClubDesk.renewMany(c,roster,expired,3);
    const begin=W.europe(c,base);assert(begin[type].qualified);assert(!begin[type==="CEC"?"CONF":"CEC"].qualified);
    for(let r=1;r<=28;r++){c={...c,round:r};let f;while((f=W.extraDue(c,base))){assert.equal(f.competition,type);c=play(c,f);}}
    assert(Object.values(W.europe(c,base)).every(t=>t.champion));

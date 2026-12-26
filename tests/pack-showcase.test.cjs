@@ -83,13 +83,14 @@ for(const id of ["starter","all-ep"]){
 }
 console.log("PASS: repeat guard, duplicate storage, sales and ticket/EP receipts");
 
-require("node:test")("four display grades keep the original draw pools and reflect exact pack odds",()=>{
+require("node:test")("the four regular grades retain their odds alongside the exclusive challenger grade",()=>{
  const all=P.catalog(legends,[1,2,3,4].map(n=>require("../data/england-division-"+n+".json")));
  const samples=["base50","base60","base70","base80","legend"].map(id=>all.find(p=>p.collection===id));
  assert.deepEqual(samples.map(p=>P.grade({...p,overall:109}).id),["normal","normal","special","elite","legend"]);
  for(const k of [...P.PACKS,...P.EP_PACKS].filter(k=>!k.box)){
   const odds=P.gradeOdds(P.odds(all,[],k.id));
-  assert.equal(odds.length,4);
+  assert.deepEqual(odds.map(g=>g.id),["normal","special","elite","legend","star-challenger"]);
+  assert.equal(odds[4].probability,0);
   assert.ok(Math.abs(odds.reduce((sum,g)=>sum+g.probability,0)-100)<1e-7);
   assert.ok(Math.abs(odds[3].probability-k.chance)<1e-7);
  }
@@ -125,16 +126,17 @@ require("node:test")("ten draws use inventory first, preserve single odds, and c
 });
 
 require("node:test")("each reverse reveals only the clues for its grade before the turn",()=>{
- const all=P.catalog(legends,[1,2,3,4].map(n=>require("../data/england-division-"+n+".json")));
+ const pool=require("../game/star-challenger-roster.js").cardPool(require("../data/star-challenger-league.json"));
+ const all=P.catalog(legends,[1,2,3,4].map(n=>require("../data/england-division-"+n+".json")),pool);
  for(const [index,g] of P.GRADES.entries()){
   const p=all.find(p=>P.grade(p)===g);
-  const reveal={packId:"all-ep",phase:"opening",playerId:p.id};
+  const reveal={packId:g.id==="star-challenger"?g.id:"all-ep",phase:"opening",playerId:p.id};
   const movie=P.view(career,all,base,{surface:"shop",reveal}).split('<dialog class="pack-dialog').at(-1);
   assert.ok(movie.includes("--entry:"+g.hit+"ms"));
   assert.ok(g.hit+1000<g.ms);
   assert.equal(movie.includes('class="walk-reverse"'),index>0);
   assert.equal(movie.includes('class="walk-position"'),index>0);
-  assert.equal(movie.includes('class="walk-overall"'),index>1);
+  assert.equal(movie.includes('class="walk-overall"'),g.id==="elite"||g.id==="legend");
   assert.equal(movie.includes('class="walk-country"'),index===3);
   assert.equal(movie.includes('class="walk-dust"'),index===3);
   assert.match(movie,/class="walk-rim"/);
@@ -164,7 +166,7 @@ require("node:test")("a ten-card replay presents the top card and loads each ext
  const receipt=render(next,{...reveal,phase:"revealed",instant:true});
  assert.equal((receipt.match(/data-ten-index=/g)||[]).length,10);
  assert.equal((receipt.match(/data-pack-replay=/g)||[]).length,1);
- assert.equal((receipt.match(/data-count="/g)||[]).length,4);
+ assert.equal((receipt.match(/data-count="/g)||[]).length,5);
  assert.match(receipt,/data-instant="true"/);
  assert.doesNotMatch(render(next,{...reveal,phase:"revealed",detail:true}),/data-pack-replay=/);
  assert.doesNotMatch(render(next,{...reveal,phase:"review"}),/data-pack-replay=/);

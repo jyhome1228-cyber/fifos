@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -124,8 +124,8 @@
    const {s,model,clock}=last;
    if(status==="3d"&&view){
     try{
-     const save=keeperContact(s,model.minute,clock,model.ball?.scoop,model.ball?.claim);
-     view.draw(model,{orderPending:!!s.orderPending,ownHome:s.ownHome,clock,save,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
+     const save=model.penalty?.staging?null:keeperContact(s,model.minute,clock,model.ball?.scoop,model.ball?.claim);
+     view.draw(model,{orderPending:!!s.orderPending,ownHome:s.ownHome,clock,save,ruling:!!s.ruling,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
    }else if(!canvas.hidden){
     // A slow or skipped intro may need a temporary 2D frame. Do not
@@ -206,7 +206,7 @@
       return;
      }
      if(!held&&!last.held){
-      if(s.orderPending){
+      if(s.orderPending&&!s.penaltyScene&&!last.model.penalty){
        const now=performance.now();
        if(last.progress===progress||now<nextPendingDraw)return;
        // Under load avoid issuing another batch faster than the GPU

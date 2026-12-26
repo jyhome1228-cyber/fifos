@@ -494,6 +494,7 @@
   return a+delta*(t+t*(1-t)*((1-t)*(m0-1)+t*(1-m1)));
  }
  function spatialFrame(s,minute,progress=0,appearance=null){
+  if(s.penaltyScene?.minute===minute)return root.FIFOSPenalty.sample(s.penaltyScene);
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
   const q=clamp(progress,0,1),steps=samples.at(-1)?.step||root.FIFOSSpatial.STEPS,stride=root.FIFOSSpatial.STRIDE||2,at=q*steps,i=Math.min(samples.length-2,Math.floor(at/stride)),a=samples[i],next=samples[i+1]||a;
   // The whistle is at the collision. The PK setup is a separate camera cut,
@@ -641,7 +642,7 @@
    ball.x=lerp(start.x,end.x,progress);ball.y=lerp(start.y,end.y,progress);
    ball.height=lerp(start.height||0,end.height||0,progress);ball.side=crossing.side;
    ball.carrierId=null;phase=q>=crossing.at-1e-7?(s.ruling?.stage==="checking"?"VAR 판독":crossing.type==="var"?"득점 취소":crossing.type==="goal"?"골":"골라인 아웃"):"슈팅";restart=null;
-   trail={...crossing.origin,shot:true};
+   trail={...crossing.origin,shot:true,...(crossing.chip?{chip:true}:{})};
   }else if(crossing?.type==="miss"&&q>crossing.at){
    const u=clamp((at-crossing.at*steps)/Math.max(.0001,toStep-crossing.at*steps),0,1);
    ball.x=lerp(crossing.end.x,to.x,u);ball.y=lerp(crossing.end.y,to.y,u);
@@ -669,6 +670,7 @@
   const shoulder=body&&!restart&&!e&&bodyAge>=0&&bodyAge<.4?{...body,age:bodyAge}:null;
   const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-sample.step)*.1}:null;
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
+  else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";
   else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase="발리 슈팅";
   else if(release?.aerial&&!restart&&!e&&release.age>=-.34&&release.age<.4)
    phase=release.age<0&&release.aerial.rivalId?"공중볼 경합":release.kind==="clearance"?"헤더 클리어링":"경합 · 세컨드볼";
@@ -684,7 +686,8 @@
    const trackX=end?lerp(start?.x??end.x,end.x,t)/105:x;
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
   });
-  return {minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  const model={minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  return s.penaltyRun?root.FIFOSPenalty.run(s.penaltyRun,model,q,steps):model;
 
  }
  function mount(canvas,onSelect){
