@@ -138,6 +138,7 @@ require("node:test")("each reverse reveals only the clues for its grade before t
   assert.equal(movie.includes('class="walk-country"'),index===3);
   assert.equal(movie.includes('class="walk-dust"'),index===3);
   assert.match(movie,/class="walk-rim"/);
+  assert.equal((movie.match(/shop-foil fe-wrapper/g)||[]).length,1,"render the cover only once");
   assert.doesNotMatch(movie,/walk-fins|walk-laurels|walk-jet|walk-sparks/);
   assert.doesNotMatch(movie,/data-pack-replay|data-pack-repeat|data-pack-sheet/);
  }
@@ -152,7 +153,9 @@ require("node:test")("a ten-card replay presents the top card and loads each ext
  const replay=render(next,{...reveal,phase:"opening",replay:true});
  assert.match(replay,/10장 중 최고 OVR · 다시 보기/);
  assert.ok(replay.includes(player.nameKo));
- const urls=[...replay.matchAll(/data-pack-sheet[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+ const deferred=[...replay.matchAll(/<img [^>]*data-pack-sheet[^>]*>/g)].map(m=>m[0]);
+ for(const img of deferred)assert.doesNotMatch(img,/\ssrc=/,"deferred atlases must not start loading before a slot is free");
+ const urls=deferred.map(tag=>tag.match(/data-src="([^"]+)"/)[1]);
  const face=id=>P.face(players.find(p=>p.id===id),base).match(/src="([^"]+)"/)?.[1];
  const sheets=new Set(items.map(i=>face(i.playerId)).filter(Boolean));
  sheets.delete(face(player.id));
@@ -185,4 +188,28 @@ require("node:test")("dialog updates skip the shop and deferred odds remain iden
   assert.doesNotMatch(modal,/pack-workspace|pack-offer|data-odds-row/);
   assert.ok(P.view(c,players,base,opts).includes(modal));
  }
+});
+
+require("node:test")("all ticket and EP batches match ten individual draws on a growing save",()=>{
+ const data=P.catalog(legends,[1,2,3,4].map(n=>require("../data/england-division-"+n+".json")));
+ let saved={...career,welcomeBundle:1,giftTickets:500,seasonCarry:{ep:60000}};
+ const rolls=()=>{let seed=478;return ()=>((seed=seed*16807%2147483647)/2147483647)};
+ const clock=()=>{let t=0;return ()=>new Date(1780000000000+t++).toISOString()};
+ for(const k of [...P.PACKS,...P.EP_PACKS].filter(k=>!k.box)){
+  const snapshot=JSON.stringify(saved),group=P.openTen(saved,data,k.id,rolls(),clock());
+  const roll=rolls(),now=clock();
+  let single=saved;
+  for(let i=0;i<10;i++)single=P.open(single,data,k.id,roll,now).next;
+  assert.equal(JSON.stringify(saved),snapshot);
+  assert.deepEqual(group.next,single,k.id);
+  assert.equal(group.player.id,group.items[0].playerId);
+  assert.equal(P.ledger(group.next,data).history.length,group.next.specialPacks.history.length);
+  assert.equal(group.quote.free,2);
+  assert.equal(P.batchQuote(group.next,k.id).balance,group.quote.after);
+  saved=group.next;
+ }
+ const invalid={...saved,specialPacks:{...saved.specialPacks,spent:0}};
+ let attempts=0;
+ assert.throws(()=>P.openTen(invalid,data,"starter",()=>{attempts++;return .1}),/기록 오류/);
+ assert.equal(attempts,0);
 });

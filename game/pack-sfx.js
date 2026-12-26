@@ -12,6 +12,11 @@
   if(!enabled)stop();
   return enabled;
  }
+ // Prepare only on an explicit press. No audio or purchases happen until click.
+ function prepare(){
+  if(!enabled||!root.AudioContext||ctx)return;
+  try{ctx=new root.AudioContext();}catch{}
+ }
  function play(id,instant=false,turnMs){
   if(!enabled||!root.AudioContext)return;
   try{
@@ -67,5 +72,5 @@
    }
   }catch{/* A blocked audio device must not affect purchases or animation. */}
  }
- root.ForzaPackSound={play,stop,toggle,get enabled(){return enabled;}};
+ root.ForzaPackSound={prepare,play,stop,toggle,get enabled(){return enabled;}};
 })(window);

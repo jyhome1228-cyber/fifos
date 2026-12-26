@@ -255,26 +255,47 @@
   return inventory(career,{history:career.specialPacks?.history||[]},id).length;
  }
  function batchQuote(career,id){
+  return quoteFor(career,id,freeCount(career,id));
+ }
+ function quoteFor(career,id,available){
   const k=pack(id);
   if(!k||k.box)throw Error("선수팩만 10개씩 개봉할 수 있습니다.");
-  const free=Math.min(10,freeCount(career,id)),paid=10-free;
+  const free=Math.min(10,available),paid=10-free;
   const balance=k.ep?root.FIFOSEnhancement.ledger(career).balance:earned(career).total-(career.specialPacks?.spent||0);
   const cost=paid*(k.ep||k.cost);
   return {id,free,paid,balance,cost,after:balance-cost,unit:k.ep?"EP":"티켓",allowed:!cost||balance>=cost};
  }
- function openTen(career,players,id,rng=random,now){
-  const quote=batchQuote(career,id);
+ // Ownership affects duplicate labels, never the draw weights. Validate the
+ // snapshot and build the pool once, then append records to a private copy.
+ function drawCards(career,players,k,keys,count,rng,now){
+  const log=ledger(career,players),groups=eligible(players,log.owned,k.id);
+  if(!groups.length)throw Error("이 팩에서 획득할 수 있는 선수가 없습니다.");
+  const total=groups.reduce((sum,g)=>sum+g.weight,0),owned=new Set(log.owned);
+  const history=log.history.slice(),draws=[];
+  let spent=log.spent;
+  for(let i=0;i<count;i++){
+   const n=Number(rng());if(!Number.isFinite(n)||n<0||n>=1)throw Error("난수 오류");
+   let v=n*total,selected=groups.at(-1);
+   for(const g of groups){v-=g.weight;if(v<0){selected=g;break;}}
+   const player=pick(selected.players,rng()),matchKey=keys[i];
+   const record={cardId:"card-"+(history.length+1),priceVersion:2,playerId:player.id,packId:k.id,
+    ...(matchKey?{matchKey,cost:0,...(k.ep?{epCost:0}:{})}:k.ep?{cost:0,epCost:k.ep}:{cost:k.cost}),openedAt:now()};
+   spent+=record.cost;history.push(record);owned.add(player.id);draws.push({player,record});
+  }
+  return {next:{...career,specialPacks:{version:VERSION,spent,owned:[...owned],history}},draws};
+ }
+ function openTen(career,players,id,rng=random,now=()=>new Date().toISOString()){
+  const k=pack(id),keys=inventory(career,career.specialPacks||{history:[]},id);
+  const quote=quoteFor(career,id,keys.length);
   if(!quote.allowed)throw Error(quote.unit+" 잔액이 부족합니다.");
-  // Stage ten normal draws. Only the controller commits the final snapshot.
-  let next=career;
+  const {next,draws}=drawCards(career,players,k,keys,10,rng,now);
   const seen=new Set(cardCopies(career).filter(c=>c.state!=="sold").map(c=>c.playerId)),items=[];
-  for(let i=0;i<10;i++){
-   const result=open(next,players,id,rng,now),p=result.player;
-   items.push({playerId:p.id,cardId:result.record.cardId,overall:p.overall,duplicate:seen.has(p.id)});
-   seen.add(p.id);next=result.next;
+  for(const {player:p,record} of draws){
+   items.push({playerId:p.id,cardId:record.cardId,overall:p.overall,duplicate:seen.has(p.id)});
+   seen.add(p.id);
   }
   items.sort((a,b)=>b.overall-a.overall);
-  return {next,quote,items,player:players.find(p=>p.id===items[0].playerId),pack:pack(id)};
+  return {next,quote,items,player:draws.find(d=>d.record.cardId===items[0].cardId).player,pack:k};
  }
  function currency(q,n){return q.unit==="EP"?n.toLocaleString("ko-KR")+" EP":"티켓 "+n.toLocaleString("ko-KR")+"장";}
  function replayButton(){
@@ -322,12 +343,9 @@
    if(!root.FIFOSEnhancement||root.FIFOSEnhancement.ledger(career).balance<k.ep)throw Error("EP가 부족합니다.");
    if(k.box){const n=Number(rng());if(!Number.isFinite(n)||n<0||n>=1)throw Error("난수 오류");let v=n*100,i=0;for(;i<BOX_ODDS.length-1;i++){v-=BOX_ODDS[i];if(v<0)break;}const record={ep:k.ep,tickets:i+1,openedAt:now()};return {next:{...career,packBoxes:[...boxRecords(career),record]},pack:k,boxTickets:record.tickets,record};}
   }
-  const s=ledger(career,players),e=eligible(players,s.owned,k.id),tickets=earned(career).total-s.spent;if(!k.ep&&!matchKey&&tickets<k.cost)throw Error("선수팩 티켓이 부족합니다.");if(!e.length)throw Error("이 팩에서 획득할 수 있는 선수가 없습니다.");
-  const n=Number(rng());if(!Number.isFinite(n)||n<0||n>=1)throw Error("난수 오류");
-  let v=n*e.reduce((a,c)=>a+c.weight,0),selected=e.at(-1);for(const c of e){v-=c.weight;if(v<0){selected=c;break;}}
-  const player=pick(selected.players,rng()),record={cardId:"card-"+(s.history.length+1),priceVersion:2,playerId:player.id,packId:k.id,...(matchKey?{matchKey,cost:0,...(k.ep?{epCost:0}:{})}:k.ep?{cost:0,epCost:k.ep}:{cost:k.cost}),openedAt:now()};
-  const next={...career,specialPacks:{version:VERSION,spent:s.spent+record.cost,owned:[...new Set([...s.owned,player.id])],history:[...s.history,record]}};
-  return {next,player,pack:k,record};
+  if(!k.ep&&!matchKey&&earned(career).total-(career.specialPacks?.spent||0)<k.cost)throw Error("선수팩 티켓이 부족합니다.");
+  const {next,draws}=drawCards(career,players,k,[matchKey],1,rng,now);
+  return {next,pack:k,...draws[0]};
  }
  // Calendar events use Korean dates, including week/year rollover.
  function eventCalendar(now=Date.now()){
@@ -426,6 +444,15 @@
    '</div><small>모션 줄이기 적용 중 · 즉시 공개</small><button type="button" data-pack-sound="1" aria-pressed="'+sound+'">효과음 '+(sound?'켬':'끔')+'</button></div>';
  }
  function view(career,players,base,ui={}){
+  // Payment was already validated and committed. The animation and batch
+  // summary only need the drawn cards, never the entire collection or history.
+  const r=ui.reveal;
+  if(ui.dialogOnly&&r&&!r.detail&&!r.boxTickets&&(r.phase==="opening"||r.quote)){
+   const lookup=new Map(players.map(p=>[p.id,p]));
+   if(r.phase!=="opening")return batchDialog(r,lookup,base,ui.error);
+   const raw=lookup.get(r.playerId);
+   return raw?openingDialog(pack(r.packId),base,r.quote?raw:effectivePlayer(career,raw),null,r,lookup):"";
+  }
   const s=ledger(career,players),e=earned(career),left=e.total-s.spent,copies=cardCopies(career,s),active=copies.filter(c=>c.state!=="sold"),stored=copies.filter(c=>c.state==="storage"),counts=new Map(),storageCounts=new Map(),owned=new Set(active.map(c=>c.playerId)),registered=new Set((career.recruits||[]).map(p=>p.id)),lookup=new Map(players.map(p=>[p.id,p])),filter=GRADES.find(g=>g.id===ui.filter)?.id||meta(ui.filter)?.id||"all",mode=["all","duplicates"].includes(ui.collectionMode)?ui.collectionMode:"owned";
   // The dialog does not need the shop, probability tables, or collection grid.
   if(ui.dialogOnly)return ui.reveal?revealDialog(ui.reveal,lookup,base,owned,registered,ui.error,career,ui.rosterIds||[],left):"";
@@ -505,23 +532,26 @@
   // Multiple cards may share an atlas. The hero is already requested at high priority.
   const sheets=new Set(r.items?.map(i=>faceSource(lookup.get(i.playerId),base)));
   if(p)sheets.delete(faceSource(p,base));
-  const warm=[...sheets].filter(Boolean).map(src=>'<img hidden data-pack-sheet alt="" decoding="async" fetchpriority="low" src="'+esc(src)+'">').join("");
+  const warm=[...sheets].filter(Boolean).map(src=>'<img hidden data-pack-sheet alt="" decoding="async" fetchpriority="low" data-src="'+esc(src)+'">').join("");
   return '<dialog class="pack-dialog pack-cinematic fe-walkout'+(k.box?' box-reveal':'')+'" id="pack-reveal" aria-labelledby="pack-dialog-title">'+
    '<div class="pack-reveal opening'+(legend?' legend-prize':'')+'" '+(g?'data-grade="'+g.id+'" ':'')+'style="--draw-metal:'+(g?.light||k.metal)+';--entry:'+(g?.hit||830)+'ms;--sequence-ms:'+duration+'ms">'+
     '<header class="walk-status"><h2 id="pack-dialog-title">'+esc(k.label)+status+'</h2>'+btn("건너뛰기",'data-pack-skip="1"',"skip")+'</header>'+
     '<div class="walk-stage" aria-hidden="true">'+
      '<div class="walk-stands"></div><div class="walk-pitch"></div>'+
      '<div class="walk-lights"><i></i></div><div class="walk-lights away"><i></i></div>'+
-     '<div class="walk-radiance"></div><div class="walk-rim"></div>'+dust+
-     '<div class="walk-wrapper"><div class="pack-scene-film film-cap">'+wrapper+'</div><div class="pack-scene-film film-body">'+wrapper+'</div><i></i></div>'+
-     (g?walkoutArt(p,g):"")+'<div class="pack-opening-prize"><div class="walk-face">'+prize+'</div></div>'+
+     '<div class="walk-wrapper"><div class="pack-scene-film film-cap" style="--foil:'+k.color+';--metal:'+k.metal+'"></div><div class="pack-scene-film film-body">'+wrapper+'</div><i></i></div>'+
+     '<div class="walk-prize"><div class="walk-radiance"></div><div class="walk-rim"></div>'+dust+
+     (g?walkoutArt(p,g):"")+'<div class="pack-opening-prize"><div class="walk-face">'+prize+'</div></div></div>'+
     '</div><div class="pack-opening-progress" aria-hidden="true"><i></i></div>'+warm+
    '</div></dialog>';
+ }
+ function effectivePlayer(career,raw){
+  return root.FIFOSRoster?.effective(career,raw)||(root.FIFOSEnhancement?root.FIFOSEnhancement.player(career,raw):raw);
  }
  function revealDialog(r,lookup,base,owned,registered,error,career,rosterIds=[],balance){
   if(r.quote&&(r.phase==="review"||r.phase==="revealed")&&!r.detail)return batchDialog(r,lookup,base,error);
   if(r.boxTickets)return r.phase==="opening"?openingDialog(pack("ticket-box"),base,null,r.boxTickets):ticketResult(r.boxTickets,balance);
-  const raw=lookup.get(r.playerId);if(!raw)return "";const p=root.FIFOSRoster?.effective(career,raw)||(root.FIFOSEnhancement?root.FIFOSEnhancement.player(career,raw):raw),c=meta(p.collection),k=pack(r.packId)||PACKS[0],concealed=r.phase==="opening";
+  const raw=lookup.get(r.playerId);if(!raw)return "";const p=effectivePlayer(career,raw),c=meta(p.collection),k=pack(r.packId)||PACKS[0],concealed=r.phase==="opening";
   const originalInSquad=p.id.startsWith("PACK-")&&rosterIds.includes(p.id.slice(5));
   if(r.confirmRegister&&!concealed&&owned.has(p.id)&&!registered.has(p.id)&&!originalInSquad){
    return '<dialog class="pack-dialog recruit-confirm-dialog'+(isLegend(p)?" recruit-legend":"")+'" id="pack-reveal" aria-labelledby="pack-dialog-title"><div class="recruit-confirm"><header><h2 id="pack-dialog-title">선수단에 등록할까요?</h2><button type="button" data-pack-register-cancel="1" class="recruit-confirm-close" aria-label="취소">×</button></header><div class="recruit-confirm-body"><div class="recruit-confirm-card">'+playerCard(p,base,false,true)+'</div><div><strong>'+esc(p.nameKo||p.name)+'</strong><p>'+esc(p.position)+' · OVR '+p.overall+'</p>'+(root.ClubDesk?'<p>'+((career.contracts?.[p.id]?.expired)?'만료 후 재계약 · 3시즌 · 계약금과 연봉 각 '+root.ClubDesk.terms(career,p).demand:(career.contracts?.[p.id]?.years||3)+'시즌 · 연봉 '+root.ClubDesk.terms(career,p).wage)+' EP</p>':'')+'<p><b>예비 명단</b>에 추가됩니다. 기존 선발과 후보 명단은 유지됩니다.</p></div></div>'+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':'')+'<footer>'+btn("취소",'data-pack-register-cancel="1"')+btn("예비 명단에 등록",'data-pack-register-confirm="'+esc(p.id)+'"',"primary")+'</footer></div></dialog>';

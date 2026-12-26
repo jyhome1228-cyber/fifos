@@ -195,7 +195,8 @@ html[data-forza-reduce-motion="true"] .pack-opening-mode small {display:block}
 .fe-stage-lines {position:absolute;inset:0;width:100%;height:100%;opacity:.28;color:var(--alloy);pointer-events:none}
 #game-app .fe-catalog.pack-workspace .pack-offer .pack-display .fe-wrapper {
   width:min(58%,clamp(130px,11vw,166px));
-  transform:perspective(900px) rotateY(-8deg) rotate(3deg);
+  transform:rotate(3deg);
+  transition:none;
 }
 #game-app .fe-catalog.pack-workspace .pack-offer .pack-info {
   padding:12px 14px 14px;gap:9px;
@@ -215,7 +216,8 @@ html[data-forza-reduce-motion="true"] .pack-opening-mode small {display:block}
 #game-app .fe-catalog .pack-info .pack-btn:focus-visible {outline:3px solid #398abc;outline-offset:2px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
   html:not([data-forza-reduce-motion="true"]) #game-app .fe-catalog.pack-workspace .pack-offer:is(:hover,:focus-within) .pack-display .fe-wrapper {
-    transform:perspective(900px) rotateY(0deg) rotate(0) translateY(-4px) scale(1.045);
+    transition:transform .18s ease-out;
+    transform:translateY(-4px) scale(1.045);
     box-shadow:0 19px 24px -10px #000c,0 0 26px color-mix(in srgb,var(--metal) 35%,transparent);
   }
 }
@@ -270,3 +272,7 @@ html[data-forza-reduce-motion="true"] #game-app .fe-catalog .fe-wrapper::after {
 }
 #game-app .fe-catalog .weekend-summary b{white-space:nowrap}
 #game-app .fe-catalog .weekend-summary span{flex:1 1 160px}
+
+@media(prefers-reduced-motion:reduce) {
+ #game-app .fe-catalog.pack-workspace .pack-offer .pack-display .fe-wrapper {transition:none}
+}

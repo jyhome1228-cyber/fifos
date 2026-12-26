@@ -5,18 +5,46 @@ function giftButton(c){
 }
 (function(){
  const D=ClubDesk;
- let prior=null,since=Date.now(),visible=!document.hidden,lastWeekendAttempt=0,lastWeekendKey="";
+ let prior=null,since=Date.now(),visible=!document.hidden,weekendRetry=null;
  const current=()=>["dashboard","live","prematch","postmatch"].includes(state.page)?state.career:null;
- function tick(){
-  const now=Date.now();let c=current();const elapsed=Math.max(0,Math.min(10000,now-since));
-  // Automatic attendance award only while on the dashboard, never during match settlement.
-  if(c&&state.page==="dashboard"&&!document.hidden&&window.FIFOSPlayerPacks?.weekendAccess){
-   const next=FIFOSPlayerPacks.weekendAccess(c,now),k=c.id+"/"+FIFOSPlayerPacks.campaignStatus(c,now).day;
-   if(next!==c&&(lastWeekendKey!==k||now-lastWeekendAttempt>=30000)){
-    lastWeekendAttempt=now;lastWeekendKey=k;
-    try{core.update(careerStorage(),c,next);state.career=c=next;readSaves();frameStatus();}catch(error){console.warn("주말 접속 보상 저장 대기",error);}
+ // Credit the first visible dashboard before its balances and shop controls are built.
+ // The timer also handles midnight in Korea and returning from a hidden tab.
+ D.syncWeekend=function(now=Date.now()){
+  const c=state.career,api=window.FIFOSPlayerPacks;
+  if(!c||state.page!=="dashboard"||document.hidden||!api?.weekendAccess)return false;
+  const next=api.weekendAccess(c,now);
+  if(next===c)return false;
+  const day=next.eventCampaigns.weekendDay;
+  if(weekendRetry?.career===c&&weekendRetry.day===day&&now<weekendRetry.after)return false;
+  try{core.update(careerStorage(),c,next);}
+  catch(error){
+   // Another tab may have committed this exact attendance receipt first.
+   // Any other difference is a real conflict and must not be overwritten.
+   let saved;
+   try{saved=core.read(careerStorage()).find(row=>row.id===c.id);}catch{}
+   if(!saved||JSON.stringify(saved)!==JSON.stringify(next)){
+    weekendRetry={career:c,day,after:now+30000};
+    console.warn("주말 접속 보상 저장 대기",error);
+    return false;
    }
   }
+  weekendRetry=null;
+  state.career=next;readSaves();
+  return true;
+ };
+ function tick(){
+  const now=Date.now(),elapsed=Math.max(0,Math.min(10000,now-since));
+  if(D.syncWeekend(now)){
+   if(state.tab==="packs"&&!packUI.reveal)render();
+   else{
+    frameStatus();
+    if(state.tab==="packs"&&packUI.reveal?.phase==="review"){
+     packUI.reveal.quote=FIFOSPlayerPacks.batchQuote(state.career,packUI.reveal.packId);
+     renderPackDialog();
+    }
+   }
+  }
+  const c=current();
   if(c){
    const r=D.load(c,now),day=r.day,count=r.seq;
    D.advance(r,now,prior===c.id&&visible?elapsed:0);

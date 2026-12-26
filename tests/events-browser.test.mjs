@@ -69,7 +69,7 @@ try{
   const saved=await page.evaluate(()=>({gift:state.career.giftTickets,weekend:state.career.eventCampaigns.weekendTickets,total:FIFOSPlayerPacks.earned(state.career).total}));
   assert.deepEqual(saved,{gift:6,weekend:10,total:19});
   await page.reload({waitUntil:'domcontentloaded'});
-  const resume=page.locator('.resume-club[data-save]'),gift=page.locator('#desk-gift');
+  const resume=page.locator('.resume-club[data-save]').filter({hasText:'이벤트 QA'}),gift=page.locator('#desk-gift');
   await local.or(resume).or(gift).first().waitFor({timeout:45000});
   if(await local.isVisible())await local.click();
   await resume.or(gift).first().waitFor({timeout:45000});
@@ -83,6 +83,24 @@ try{
   assert.equal(await page.locator('#gift-box [data-step="2"] small').innerText(),'접속 진행 중');
   assert.deepEqual(await page.evaluate(()=>({gift:state.career.giftTickets,weekend:state.career.eventCampaigns.weekendTickets,total:FIFOSPlayerPacks.earned(state.career).total})),saved);
   await page.locator('#gift-box header button').click();
+  await page.locator('.career-all').click();
+  await page.locator('.career-map [data-tab=packs]').click();
+  const balance=page.locator('.pack-balance strong').first();
+  await balance.waitFor();
+  assert.equal(await balance.innerText(),'19');
+  // Sunday begins at 15:00 UTC. A shop already on screen must get the new balance.
+  await page.clock.setFixedTime(new Date('2026-12-26T15:00:00Z'));
+  await page.waitForFunction(()=>document.querySelector('.pack-balance strong')?.textContent==='29');
+  assert.equal(await page.locator('.frame-tickets b').innerText(),'29');
+  await page.locator('#desk-gift').click();
+  await page.locator('#gift-box .gift-weekend').getByText('오늘 지급 완료').waitFor();
+  assert.deepEqual(await page.evaluate(()=>{
+   const c=core.read(careerStorage()).find(row=>row.id===state.career.id);
+   return [c.eventCampaigns.weekendTickets,c.giftTickets,FIFOSPlayerPacks.earned(c).total];
+  }),[20,6,29]);
+  await page.locator('#gift-box header button').click();
+  await page.locator('.career-all').click();
+  await page.locator('.career-map [data-tab=overview]').click();
   await page.locator('[data-action="simulate"]').click({timeout:30000});
   await page.locator('.pm-fixture-label .matchday-label').waitFor({state:'visible',timeout:30000});
   const tracking=await page.locator('.pm-fixture-label .matchday-label').evaluate(el=>{const s=getComputedStyle(el);return parseFloat(s.letterSpacing)/parseFloat(s.fontSize)});

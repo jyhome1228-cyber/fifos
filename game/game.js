@@ -248,7 +248,14 @@ function draftRegionHero(leagueList,code,title,selected,leagueId,reveal=false){
 const ORBIT_LABELS={country:"국가",league:"리그",club:"구단"};
 function draftOrbitItems(kind){
  if(kind==="country")return Object.entries(core.COUNTRIES).map(([id,name])=>{const list=leagues.filter(l=>l.id.startsWith(id));return {id,name,ready:list.some(canStartLeague),meta:list.length+"개 리그 · "+list.reduce((n,l)=>n+l.teams.length,0)+"구단",color:GAME_UI_NAVY.brand,mark:countryFlag(id)};});
- if(kind==="league")return leagues.filter(l=>l.id.startsWith(state.country)).map(l=>({id:l.id,name:l.nameKo,ready:canStartLeague(l),unavailable:l.ready?"신규 시작 제한":"준비 중",meta:l.teams.length+"개 구단",color:GAME_UI_NAVY.brand,mark:leagueLogo(l.id,"draft-orbit-mark")}));
+ if(kind==="league")return leagues.filter(l=>l.id.startsWith(state.country)).map(l=>{
+  const tier=l.id.slice(3)+"부",division=core.COUNTRIES[state.country]+" "+tier+" 리그",clubs=l.teams.length+"개 구단";
+  const ready=canStartLeague(l),unavailable=ready?"":l.ready?"신규 시작 제한":"준비 중";
+  const named=l.nameKo!==division;
+  return {id:l.id,name:l.nameKo,ready,unavailable,meta:(named?tier+" · ":"")+clubs,
+   ariaLabel:[l.nameKo,named&&division,clubs,unavailable].filter(Boolean).join(" · "),
+   color:GAME_UI_NAVY.brand,mark:leagueLogo(l.id,"draft-orbit-mark")};
+ });
  return (currentLeague()?.teams||[]).map(t=>({id:t.id,name:t.nameKo,ready:true,meta:t.city||"",rating:Number.isFinite(t.strength?.rating)?Math.round(t.strength.rating):"—",color:GAME_UI_NAVY.brand,mark:logo(t,"draft-orbit-mark").replace("<img ","<img draggable=\"false\" ")}));
 }
 function draftOrbitActive(items,selected){const i=items.findIndex(p=>p.id===selected);return i>=0?i:Math.max(0,items.findIndex(p=>p.ready));}
@@ -264,7 +271,7 @@ function draftOrbitPreview(kind,id,selected,reveal){
 function draftOrbitScreen(kind,selected,reveal=false){
  const items=draftOrbitItems(kind);if(!items.length)return '<p class="small-note">선택할 수 있는 '+ORBIT_LABELS[kind]+'이 없습니다.</p>';
  const n=items.length,active=draftOrbitActive(items,selected),featured=items[active],chosen=featured.id===selected,label=ORBIT_LABELS[kind],view=draftOrbitViews[kind],grid=view==="grid";
- const cards=items.map((p,i)=>{const pos=draftOrbitPosition(i,active,n);return '<button type="button" class="draft-orbit-card" data-'+kind+'="'+esc(p.id)+'" data-orbit-id="'+esc(p.id)+'" data-distance="'+pos.distance+'" data-visible="'+pos.visible+'" style="--orbit-offset:'+pos.offset+';--orbit-color:'+p.color+'" aria-hidden="'+(!grid&&!pos.visible)+'" aria-pressed="'+(p.id===selected)+'" tabindex="'+(p.ready&&(grid||i===active)?0:-1)+'" '+(!p.ready?'disabled':'')+'><span class="draft-orbit-logo">'+p.mark+'<span class="draft-orbit-check" aria-hidden="true">✓</span></span><span class="draft-orbit-caption"><strong>'+esc(p.name)+'</strong><small>'+esc(p.meta)+'</small>'+(kind==="club"?'<b class="draft-club-rating">'+esc(p.rating)+'</b>':(!p.ready?'<small class="draft-orbit-availability">'+esc(p.unavailable||"준비 중")+'</small>':''))+'</span></button>';}).join("");
+ const cards=items.map((p,i)=>{const pos=draftOrbitPosition(i,active,n);return '<button type="button" class="draft-orbit-card" '+(p.ariaLabel?'aria-label="'+esc(p.ariaLabel)+'" ':'')+'data-'+kind+'="'+esc(p.id)+'" data-orbit-id="'+esc(p.id)+'" data-distance="'+pos.distance+'" data-visible="'+pos.visible+'" style="--orbit-offset:'+pos.offset+';--orbit-color:'+p.color+'" aria-hidden="'+(!grid&&!pos.visible)+'" aria-pressed="'+(p.id===selected)+'" tabindex="'+(p.ready&&(grid||i===active)?0:-1)+'" '+(!p.ready?'disabled':'')+'><span class="draft-orbit-logo">'+p.mark+'<span class="draft-orbit-check" aria-hidden="true">✓</span></span><span class="draft-orbit-caption"><strong>'+esc(p.name)+'</strong><small>'+esc(p.meta)+'</small>'+(kind==="club"?'<b class="draft-club-rating">'+esc(p.rating)+'</b>':(!p.ready?'<small class="draft-orbit-availability">'+esc(p.unavailable||"준비 중")+'</small>':''))+'</span></button>';}).join("");
  return '<div class="draft-orbit-flow draft-orbit-'+kind+'" data-orbit-layout="'+view+'"><section class="draft-orbit" data-orbit-kind="'+kind+'" data-orbit-view="'+view+'" data-count="'+n+'" aria-label="'+label+' 선택"><div class="setup-picker-heading"><div><strong>'+label+' '+n+'개</strong><span class="draft-orbit-status">'+(chosen?'선택한 '+label:label+(kind==="club"?'을':'를')+' 선택하세요')+'</span></div><div class="setup-view-switch" aria-label="선택지 보기 방식"><button type="button" data-orbit-view="grid" aria-pressed="'+grid+'">전체</button><button type="button" data-orbit-view="rail" aria-pressed="'+!grid+'">카드</button></div></div><div class="draft-orbit-stage" role="group" aria-label="'+label+' 카드. '+(grid?'카드를 선택하세요':'드래그 또는 좌우 방향키로 탐색')+'"><div class="draft-orbit-track">'+cards+'</div><button type="button" class="draft-orbit-arrow draft-orbit-prev" data-orbit-move="-1" aria-label="이전 '+label+'" '+(items.filter(p=>p.ready).length<2?'disabled':'')+'><i aria-hidden="true"></i></button><button type="button" class="draft-orbit-arrow draft-orbit-next" data-orbit-move="1" aria-label="다음 '+label+'" '+(items.filter(p=>p.ready).length<2?'disabled':'')+'><i aria-hidden="true"></i></button></div><div class="draft-orbit-heading"><span class="draft-orbit-count"><b>'+String(active+1).padStart(2,"0")+'</b> / '+n+'</span></div><span class="coach-carousel-announcement" role="status" aria-live="polite">'+esc(chosen?featured.name+' 선택됨':label+(kind==="club"?'을':'를')+' 선택하세요.')+'</span></section><aside '+(kind==="club"?'id="club-preview"':'')+' class="draft-orbit-preview">'+draftOrbitPreview(kind,featured.id,chosen,reveal)+'</aside></div>';
 }
 function countryOptions(){return draftOrbitScreen("country",state.country,pendingRegionReveal===state.country&&!!state.country);}
@@ -274,7 +281,7 @@ function selectDraftOrbit(kind,id,focusCard=false){
  if(kind!==draftOrbitKind())return;
  const items=draftOrbitItems(kind),index=items.findIndex(p=>p.id===id&&p.ready);if(index<0)return;
  const p=items[index],previousIndex=draftOrbitActive(items,state[kind]),changed=state[kind]!==id;
- if(changed){state[kind]=id;if(kind==="country"){state.league="";state.club="";}else if(kind==="league")state.club="";}
+ if(changed){state[kind]=id;if(kind==="country"){state.league=STARTER_LEAGUES[id];state.club="";}else if(kind==="league")state.club="";}
  const orbit=el.querySelector?.(".draft-orbit");
  if(!orbit?.querySelectorAll){if(changed){if(kind==="club")pendingClubReveal=id;else pendingRegionReveal=id;}render();return;}
  if(!changed){if(focusCard)orbit.querySelector('[data-orbit-id="'+id+'"]')?.focus?.({preventScroll:true});return;}
@@ -333,7 +340,7 @@ function wizard(){
  pendingClubReveal="";pendingRegionReveal="";
  if(step===5&&club)content=draftAppointment(club,league);
  const blocked=step===0?!validManagerName(state.manager):step===1?!coaches.byId(state.coachId):step===2?!leagues.some(l=>l.id.startsWith(state.country)&&canStartLeague(l))||!state.country:step===3?!canStartLeague(league):step===4?!canStartLeague(league)||!club:!club||!canStartLeague(league);
- const selectedCoach=coaches.byId(state.coachId),titles=["감독 이름 입력","감독 프로필 선택","국가 선택","리그 선택","구단 선택","부임 준비"],descriptions=["커리어에서 사용할 이름을 입력하세요.",managerSalutation(state.manager)+", 자신을 대표할 프로필을 선택하세요.",managerSalutation(state.manager)+", 첫 시즌을 시작할 국가를 선택하세요.","잉글랜드는 3부, 그 외 국가는 2부 리그에서 첫 시즌을 시작합니다.","구단의 전력과 선수단을 비교하고 지휘할 팀을 선택하세요.","선택한 구단과 함께 첫 시즌을 시작합니다."],selection=step===0?"":step===1?selectedCoach?.nameKo:step===2?core.COUNTRIES[state.country]:step===3?league?.nameKo:club?.nameKo;
+ const selectedCoach=coaches.byId(state.coachId),titles=["감독 이름 입력","감독 프로필 선택","국가 선택","리그 선택","구단 선택","부임 준비"],descriptions=["커리어에서 사용할 이름을 입력하세요.",managerSalutation(state.manager)+", 자신을 대표할 프로필을 선택하세요.",managerSalutation(state.manager)+", 첫 시즌을 시작할 국가를 선택하세요.","첫 시즌을 시작할 "+core.COUNTRIES[state.country]+" "+state.league.slice(3)+"부 리그를 확인하세요.","구단의 전력과 선수단을 비교하고 지휘할 팀을 선택하세요.","선택한 구단과 함께 첫 시즌을 시작합니다."],selection=step===0?"":step===1?selectedCoach?.nameKo:step===2?core.COUNTRIES[state.country]:step===3?league?.nameKo:club?.nameKo;
  const action=["프로필 선택","감독 선택 완료","국가 선택 완료","리그 선택 완료","이 구단 선택","커리어 시작"][step];
  const values=[state.manager,selectedCoach?.nameKo,core.COUNTRIES[state.country],league?.nameKo,club?.nameKo,""],previewKey=[step,state.coachSet,state.coachId,state.country,state.league,state.club].join(":");const previewEnter=lastWizardPreviewKey!==previewKey;lastWizardPreviewKey=previewKey;
  const steps=names.map((name,i)=>'<li class="'+(step===i?"current":step>i?"complete":"")+'" '+(step===i?'aria-current="step"':'')+'><span>'+name+'</span>'+(i<step&&values[i]?'<small title="'+esc(values[i])+'">'+esc(values[i])+'</small>':'')+'</li>').join("");
@@ -2419,6 +2426,11 @@ function packPanel(s,dialogOnly=false){if(!packPlayers){if(!packRequest&&!packLo
 el.addEventListener("change",e=>{
  if(e.target.matches?.('input[name="pack-reveal-mode"]')&&state.tab==="packs")packUI.fast=e.target.value==="fast";
 });
+function primePackSound(e){
+ if(state.tab==="packs"&&e.target.closest?.("button:is([data-pack-open],[data-pack-repeat],[data-ten-review],[data-pack-replay]):enabled"))window.ForzaPackSound?.prepare?.();
+}
+el.addEventListener("pointerdown",primePackSound,{passive:true});
+el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")primePackSound(e);});
 // The roster-wide odds are only needed if the manager expands the table.
 el.addEventListener("toggle",e=>{
  const panel=e.target;
@@ -2435,18 +2447,44 @@ function renderPackDialog(){
  template.innerHTML=packPanel(state.career,true);
  const fresh=template.content.firstElementChild;
  if(fresh?.id!=="pack-reveal")return render();
+ // The first frame only needs the foil and stadium. Load the portrait with
+ // the foil, but lay out the hidden clues and prize after that frame paints.
+ const prize=fresh.querySelector(".walk-prize");
+ if(prize?.getAnimations&&window.requestAnimationFrame){
+  prize.hidden=true;
+  window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
+   if(!prize.isConnected)return;
+   prize.hidden=false;
+   // Read the compositor's clock after layout. On slow devices the foil may
+   // still be pending, so wall time since the click is not its playback time.
+   window.requestAnimationFrame(()=>{
+    if(!prize.isConnected)return;
+    const stage=prize.closest(".walk-stage");
+    const animations=stage.getAnimations({subtree:true});
+    const foil=animations.find(a=>a.animationName==="walk-arrive");
+    if(!foil)return;
+    const cues=animations.filter(a=>a.animationName?.startsWith("walk-")&&prize.contains(a.effect?.target));
+    Promise.all([foil,...cues].map(a=>a.ready)).then(()=>{
+     if(!prize.isConnected||foil.startTime==null)return;
+     for(const cue of cues)if(cue.startTime!=null)cue.startTime=foil.startTime;
+    }).catch(()=>{}); // Skipping cancels any pending animations.
+   });
+  }));
+ }
  const dialog=root.querySelector("#pack-reveal");
  if(!dialog){
   root.append(fresh);
   mountPackDialog();
   return;
  }
+ // Remove the focused control before changing the dialog geometry. Doing
+ // it afterwards forces layout of the old children under the new styles.
+ dialog.replaceChildren(...fresh.childNodes);
  dialog.className=fresh.className;
  for(const attr of ["aria-labelledby","aria-describedby"]){
   if(fresh.hasAttribute(attr))dialog.setAttribute(attr,fresh.getAttribute(attr));
   else dialog.removeAttribute(attr);
  }
- dialog.replaceChildren(...fresh.childNodes);
  mountPackDialog(true);
  if(dialog.classList.contains("ten-results"))dialog.scrollTop=0;
 }
@@ -2534,16 +2572,22 @@ function cancelRecruitConfirmation(){if(packUI.reveal){packUI.reveal={...packUI.
 function mountPackDialog(reuse=false){
  const dialog=el.querySelector?.("#pack-reveal");if(!dialog)return;
  if(!reuse)try{dialog.showModal?.()}catch{}
- // Decode only the distinct sheets from the committed batch. A slow image
- // must never delay the reveal timer, skipping, or an instant result.
- if(!packUI.reveal?.replay){
+ // The portrait on stage has priority. The other atlases have no src
+ // until a slot is free. A skip detaches the queue and results load normally.
+ if(packUI.reveal?.phase==="opening"){
+  const hero=dialog.querySelector?.(".walk-face .pack-face img");
+  hero?.decode?.().catch(()=>{});
   const queue=Array.from(dialog.querySelectorAll?.("[data-pack-sheet]")||[]);
-  const warm=()=>{
-   const image=queue.shift();
-   if(image?.isConnected&&image.decode)image.decode().then(warm,warm);
-  };
-  // At most two additional atlas decodes in flight on the opening stage.
-  warm();warm();
+  if(queue.length&&!packUI.reveal.replay){
+   const warm=()=>{
+    const image=queue.shift();
+    if(!image?.isConnected)return;
+    image.src=image.dataset.src;
+    if(image.decode)image.decode().then(warm,warm);
+    else image.onload=image.onerror=warm;
+   };
+   window.requestAnimationFrame?.(()=>{warm();warm();});
+  }
  }
  if(!reuse)dialog.addEventListener?.("cancel",event=>{
   event.preventDefault();
@@ -2552,7 +2596,8 @@ function mountPackDialog(reuse=false){
   else closePackReveal();
  });
  const target=packUI.reveal?.confirmRegister?"[data-pack-register-cancel]":packUI.reveal?.phase==="opening"?"[data-pack-skip]":dialog.classList?.contains("pack-award")?"#award-title":"[data-pack-close]";
- dialog.querySelector?.(target)?.focus?.({preventScroll:true});
+ const control=dialog.querySelector?.(target);
+ if(control&&control!==document.activeElement)control.focus?.({preventScroll:true});
 }
 function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
  if(d.packSell){
@@ -3643,6 +3688,7 @@ function finishPostmatch(tab="overview"){
 }
 let lastScreenKey="";
 function render(){
+ if(state.page==="dashboard")window.ClubDesk?.syncWeekend?.();
  if(state.page!=="dashboard"||state.tab!=="world"){
   state.historyReturn=null;
   if(state.worldSeason){state.worldSeason=null;state.worldLeague=null}
