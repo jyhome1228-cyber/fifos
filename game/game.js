@@ -4145,7 +4145,7 @@ function renderMatchLoading(){
  .md-air .md-badge{display:grid;place-items:center;width:19vmin;height:19vmin;object-fit:contain;filter:drop-shadow(0 6px 16px #00102b70)}
  .md-air .md-open .md-badge{width:33vmin;height:33vmin;animation:mdZoom 1s var(--offset) cubic-bezier(.15,.8,.25,1) both}
  .md-air .md-open{animation-name:mdOpen}
- .md-air .md-type{animation-name:mdType;font:italic 900 min(8.4vw,11vh,78px)/1.15 var(--md-font);letter-spacing:.065em;font-kerning:none;white-space:nowrap;text-shadow:0 8px 40px #0005}
+ .md-air .md-type{animation-name:mdType;font:italic 900 min(8.4vw,11vh,78px)/1.15 var(--md-font);letter-spacing:.02em;font-kerning:normal;white-space:nowrap;text-shadow:0 8px 40px #0005}
  .md-air small,.md-air .md-brand{font:italic 900 clamp(10px,1.6vmin,16px) var(--md-font);letter-spacing:.17em}
  .md-air .md-pair{display:grid;grid-template-columns:1fr auto 1fr;width:min(96vw,1120px);align-items:center;font-size:clamp(14px,3vmin,35px);letter-spacing:-.04em}
  .md-pair>div{display:grid;justify-items:center;gap:1.6vmin;grid-template-rows:auto 19vmin 2.5em;line-height:1.15;word-break:keep-all;padding:0 3%}
