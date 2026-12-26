@@ -14,3 +14,22 @@ img.fe-image-failed{object-fit:contain;background:#e5ebf1;color:transparent}.vis
 /* Popup-block notice is shared by every public game launch entry. */
 .fe-launch-dialog{box-sizing:border-box;width:min(460px,calc(100% - 32px));max-width:none;border:1px solid #dce3eb;padding:22px;background:#fff;color:#13243a;box-shadow:0 18px 70px #09162450;position:fixed;inset:0;margin:auto;font-family:inherit;z-index:1000}
 .fe-launch-dialog::backdrop{background:#0c192dbb}.fe-launch-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.fe-launch-dialog h2{font-size:19px;margin:0;line-height:1.4}.fe-launch-dialog p{font-size:14px;line-height:1.7;margin:0;color:#465b72}.fe-launch-dialog .fe-launch-close{border:0;background:#edf2f5;font:inherit;font-size:23px;color:#13243a;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}.fe-launch-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}.fe-launch-dialog-actions button,.fe-launch-dialog-actions a{min-height:42px;display:grid;place-items:center;text-align:center;padding:9px 10px;border:1px solid #bdccd9;text-decoration:none;border-radius:0;color:#13243a;font-size:13px;font-weight:750;background:white;cursor:pointer}.fe-launch-dialog-actions .fe-launch-retry{background:#13243a;color:white;border-color:#13243a}.fe-launch-dialog-actions a:focus-visible,.fe-launch-dialog-actions button:focus-visible,.fe-launch-close:focus-visible{outline:2px solid #168ddb;outline-offset:2px}
+
+/* Five public destinations, including Magazine, with a shared responsive menu. */
+@media(min-width:911px){
+ .fe-nav-top{gap:clamp(14px,2.4vw,42px)}
+ .fe-mega-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none}
+ .fe-nav-column{padding-inline:18px}
+ .fe-footer-grid{grid-template-columns:minmax(150px,1.2fr) repeat(5,minmax(0,1fr));gap:clamp(12px,2vw,30px)}
+}
+@media(min-width:911px) and (max-width:1100px){
+ .fe-site-header{gap:12px;padding-inline:24px}
+ .fe-site-brand{flex-basis:145px}
+ .fe-nav-top>a{font-size:14px}
+ .fe-site-start{padding-inline:13px}
+ .fe-nav-top{gap:18px}
+}
+@media(max-width:910px){
+ .fe-nav-column a{min-height:40px;display:flex;align-items:center}
+ .fe-nav-column{padding-inline:8px}
+}

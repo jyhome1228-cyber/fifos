@@ -12,6 +12,7 @@ Official website: https://forzaeleven.com/
 - [이벤트](https://forzaeleven.com/events/)
 - [업데이트](https://forzaeleven.com/updates/)
 - [이용 안내](https://forzaeleven.com/support/)
+- [공식 매거진](https://forzaeleven.com/magazine/) — 감독 커리어, 전술, 선수단, 가상 리그·구단 기사
 
 ## Questions and source-based answers
 - Q: 게임 설치가 필요한가요?

@@ -1,0 +1,84 @@
+/* FORZA ELEVEN editorial pages and compact homepage entry. */
+.magazine-page{margin:0;background:#f0f3f6;color:#13243a}
+.mag-main{width:100%;min-width:0;padding:32px var(--site-pad) 64px;display:grid;gap:26px}
+.mag-masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:0 0 20px;border-bottom:2px solid #17324e}
+.mag-masthead h1{font-size:clamp(27px,2.5vw,38px);font-weight:800;line-height:1.2;letter-spacing:-.035em;margin:0 0 8px}
+.mag-masthead p{font-size:15px;color:#425770;line-height:1.65;word-break:keep-all}
+
+.mag-lead{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);color:inherit;background:#fff;border:1px solid #dce3eb;min-width:0;overflow:hidden;text-decoration:none}
+.mag-lead-image{position:relative;min-width:0;min-height:260px;aspect-ratio:16/9;background:#183049;overflow:hidden}
+.mag-lead-image img{width:100%;height:100%;object-fit:cover;display:block}
+.mag-lead-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;padding:clamp(22px,3.5vw,58px);gap:16px}
+.mag-category{display:inline-block;color:#365c7a;font-size:13px;font-weight:750;line-height:1.45;letter-spacing:0;overflow-wrap:anywhere}
+.mag-lead h2{font-size:clamp(24px,2.45vw,37px);font-weight:800;line-height:1.26;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+.mag-lead p{font-size:15px;color:#445a70;line-height:1.75;word-break:keep-all}
+.mag-lead-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;margin-top:8px;padding-top:16px;border-top:1px solid #dce3eb}
+.mag-lead-meta time,.mag-card time,.mag-byline time{font-size:12px;color:#586d81;letter-spacing:0;font-variant-numeric:tabular-nums}
+.mag-read{display:flex;gap:8px;align-items:center;color:#17324e;font-size:14px;font-weight:750}
+.mag-lead:hover h2,.mag-card:hover h2,.portal-magazine-list a:hover strong{text-decoration:underline;text-underline-offset:3px}
+.mag-latest{min-width:0}
+.mag-section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 14px;padding:0 0 11px;border-bottom:1px solid #b9c7d4}
+.mag-section-head h2{font-size:20px;font-weight:790;line-height:1.3}
+.mag-section-head>a{font-size:13px;font-weight:650;color:#3a5773;white-space:nowrap}
+.mag-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-width:0}
+.mag-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #dce3eb;text-decoration:none;color:inherit}
+.mag-card-image{aspect-ratio:16/9;overflow:hidden;background:#183049;min-width:0}
+.mag-card-image img{width:100%;height:100%;object-fit:cover;display:block}
+.mag-card-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 20px 20px;min-width:0}
+.mag-card h2{font-size:19px;font-weight:780;line-height:1.4;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+.mag-card p{font-size:14px;color:#445a70;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.mag-card time{margin-top:auto;padding-top:9px}
+.mag-card:hover,.mag-lead:hover{border-color:#8fa4b7}
+.mag-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;line-height:1.5;color:#536b82}
+.mag-breadcrumb a{font-weight:700;color:#233f5e}
+.mag-article{background:#fff;border:1px solid #dce3eb;min-width:0;padding:clamp(20px,4vw,56px)}
+.mag-article-head{display:grid;gap:12px;width:min(100%,840px);margin:0 auto 24px}
+.mag-article-head h1{font-size:clamp(28px,3.2vw,42px);font-weight:800;letter-spacing:-.035em;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.mag-article-head>p{font-size:17px;line-height:1.65;color:#455d75;word-break:keep-all}
+.mag-byline{display:flex;align-items:center;flex-wrap:wrap;gap:14px;border-top:1px solid #dce3eb;padding-top:12px;font-size:12px;font-weight:750;color:#24415d}
+.mag-article-image{width:min(100%,1120px);margin:0 auto 32px;aspect-ratio:16/9;background:#183049;overflow:hidden}
+.mag-article-image img{width:100%;height:100%;object-fit:contain;display:block}
+.mag-article-body{width:min(100%,840px);margin:auto;display:grid;gap:30px}
+.mag-article-body section{display:grid;gap:10px}
+.mag-article-body h2{font-size:22px;line-height:1.4;font-weight:780;word-break:keep-all}
+.mag-article-body p{font-size:16px;line-height:1.85;color:#263f58;word-break:keep-all;overflow-wrap:anywhere}
+.mag-article-links{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid #dce3eb;padding-top:24px}
+.mag-primary,.mag-secondary{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:10px 18px;border:1px solid #17324e;font-size:14px;font-weight:750;text-align:center;line-height:1.4}
+.mag-primary{color:white;background:#17324e}.mag-secondary{color:#17324e;background:white}.mag-primary:hover{background:#264d70}.mag-secondary:hover{background:#edf3f8}
+.magazine-page .fe-footer,.magazine-page .fe-site-header{letter-spacing:-.03em}
+.portal-magazine-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.portal-magazine-list>a{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);align-items:stretch;min-width:0;border:1px solid #dce3eb;color:#13243a;background:#fff;overflow:hidden}
+.portal-magazine-list img{width:100%;height:100%;min-height:98px;aspect-ratio:1.5;object-fit:cover;display:block;background:#17324e}
+.portal-magazine-list a>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:12px;gap:6px;min-width:0}
+.portal-magazine-list a>div>span{font-size:12px;font-weight:700;color:#365c7a}
+.portal-magazine-list strong{font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.portal-magazine-list a:hover{border-color:#8fa4b7}
+@media(min-width:761px) and (max-width:1050px){
+ .mag-lead{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .mag-lead-copy{padding:24px;gap:12px}
+ .portal-magazine-list>a{grid-template-columns:1fr}
+ .portal-magazine-list img{aspect-ratio:16/9;height:auto;min-height:0}
+ .mag-card-copy{padding:16px}
+}
+@media(max-width:760px){
+ .mag-main{padding:22px 14px 36px;gap:22px}
+ .mag-masthead{align-items:flex-start;gap:12px;padding-bottom:14px}
+ .mag-masthead h1{font-size:27px}.mag-masthead p{font-size:13px}
+ 
+ .mag-lead{grid-template-columns:1fr}.mag-lead-image{min-height:0}
+ .mag-lead-copy{padding:20px;gap:11px}.mag-lead h2{font-size:25px}.mag-lead p{font-size:14px}
+ .mag-lead-meta{margin-top:5px;padding-top:12px}
+ .mag-section-head h2{font-size:18px}
+ .mag-card-grid{grid-template-columns:1fr;gap:12px}
+ .mag-card{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);align-items:start}
+ .mag-card-image{height:auto;aspect-ratio:1.2}
+ .mag-card-copy{padding:12px;gap:5px}.mag-card h2{font-size:17px}.mag-card p{font-size:13px;line-height:1.55}.mag-card time{padding-top:4px}
+ .mag-category{font-size:12px}
+ .mag-article{padding:18px 14px 24px}.mag-article-head{gap:10px;margin-bottom:18px}
+ .mag-article-head h1{font-size:27px}.mag-article-head>p{font-size:15px}.mag-article-image{margin-bottom:24px}
+ .mag-article-body{gap:24px}.mag-article-body h2{font-size:19px}.mag-article-body p{font-size:15px;line-height:1.8}
+ .mag-article-links{display:grid;grid-template-columns:1fr}
+ .portal-magazine-list{grid-template-columns:1fr;gap:8px}.portal-magazine-list>a{grid-template-columns:minmax(0,32%) minmax(0,1fr)}
+ .portal-magazine-list img{min-height:74px;height:100%;aspect-ratio:1.6}.portal-magazine-list a>div{padding:10px}.portal-magazine-list strong{font-size:14px}
+}
+@media(max-width:360px){.mag-main{padding-inline:12px}.mag-card{grid-template-columns:1fr}.mag-card-image{aspect-ratio:16/9}.mag-article-head h1{font-size:25px}}
