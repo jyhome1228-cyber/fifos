@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Munich Falkenwerk FC emblem">
+ <path d="M42 38H358V227Q334 309 200 381Q66 309 42 227Z" fill="#2452BA" stroke="#192C56" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M59 55H341V224Q318 295 200 360Q82 295 59 224Z" fill="#192C56" stroke="#F2F5FA" stroke-width="3"/>
+ <path d="M77 75h246v55H77Z" fill="#2452BA"/>
+ <text x="200" y="113" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="4" fill="#F2F5FA">MUNICH</text>
+ <path d="M85 146 171 176 200 153 229 176 315 146 271 213 228 229 200 275 172 229 129 213Z" fill="#F2F5FA"/>
+ <path d="M100 170 169 196 200 171 231 196 300 170 257 207 220 217 200 251 180 217 143 207Z" fill="#2452BA"/>
+ <path d="M171 184 200 161 229 184 212 198 200 220 188 198Z" fill="#F2F5FA"/>
+ <path d="M193 190h14l-7 12z" fill="#192C56"/>
+ <text x="200" y="300" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="1" fill="#F2F5FA">FALKENWERK FC</text>
+ <text x="200" y="323" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="3" fill="#F2F5FA">1929</text>
+</svg>
