@@ -301,7 +301,7 @@ export function backgroundGaitDue(now,deadline,frame,index,wide){
 // On a slow GPU, resubmitting all player textures while the previous
 // frame is still executing can stall input. Poll only on a later tick,
 // never wait, and always allow a camera change or the final paused pose.
-export function frameBudget(gl){
+export function frameBudget(gl,timeout=250){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let fence=null,submitted=0;
  function release(){
@@ -311,7 +311,9 @@ export function frameBudget(gl){
  return {
   busy(now){
    if(!fence)return false;
-   if(now-submitted<250&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return true;
+   // A delayed callback does not mean the previous GPU frame finished.
+   // Poll even on a late tick, but bound the lifetime of a lost fence.
+   if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED&&now-submitted<timeout)return true;
    release();
    return false;
   },
@@ -567,7 +569,7 @@ function applyConstants(avatar,constants){
    surface.width=Math.max(1,Math.floor(width*pixelRatio));
    surface.height=Math.max(1,Math.floor(height*pixelRatio));
   }
-  if(guarded||software)budget=frameBudget(context);
+  if(guarded||software)budget=frameBudget(context,software?1200:500);
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // Three checks both extensions on the first texture upload. Query while
   // the GL queue is empty, before uploads or material compilation can make
@@ -1019,7 +1021,7 @@ function applyConstants(avatar,constants){
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     const close=!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96);
     // Avoid medium meshes on tiny subjects even when they have possession.
-    const medium=detail&&(!options.orderPending||featured||highQuality)&&(!software||featured)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
+    const medium=detail&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
     const geo=close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;

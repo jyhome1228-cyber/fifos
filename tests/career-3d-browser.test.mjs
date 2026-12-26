@@ -67,6 +67,23 @@ try {
  await text('경기 계속');
  await page.waitForFunction(clock=>Number(document.querySelector('#broadcast-pitch3d')?.dataset.clock)>clock,Number(paused.clock),{timeout:30000});
  await click('[data-speed="4"]');
+ // Exercise a running order with the production controls. Record both
+ // the time to apply and the longest gap between browser frames.
+ const command=await page.evaluate(async()=>{
+  const s=liveSession,prev=s.frames[0],key="pressing",val=s.detail[key]==="high"?"normal":"high";
+  const button=document.querySelector('[data-live-detail="pressing"][data-live-value="'+val+'"]');
+  if(!button||s.paused)throw Error("Live control unavailable");
+  const start=performance.now();
+  button.click();
+  let last=start,gap=0,frames=0;
+  do{
+   await new Promise(r=>requestAnimationFrame(r));
+   const now=performance.now();gap=Math.max(gap,now-last);last=now;frames++;
+   if(now-start>30000)throw Error("Live command timeout");
+  }while(s.orderPending);
+  if(s.detail[key]!==val||s.actionError||s.minute>1&&s.frames[0]!==prev)throw Error("Order changed prior play or failed");
+  return {elapsedMs:Math.round(last-start),maxGapMs:Math.round(gap),frames};
+ });
  const start=Date.now(),samples=[first];
  while(Date.now()-start<180000){
    if(await page.locator('#live-broadcast').count()===0)break;
@@ -87,7 +104,7 @@ try {
  assert.ok(valid.length>0);
  assert.ok(samples.some(s=>Number(s.clock)>Number(first.clock)+10),'3D clock advanced');
  const fps=valid.map(s=>Number(s.fps)).sort((a,b)=>a-b);
- result={samples:valid.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxP95:Math.max(...valid.map(s=>Number(s.p95))),maxDraws:Math.max(...valid.map(s=>Number(s.draws))),maxTriangles:Math.max(...valid.map(s=>Number(s.triangles))),displaySwitch:'same paused score',completed:true,errors};
+ result={command,samples:valid.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxP95:Math.max(...valid.map(s=>Number(s.p95))),maxDraws:Math.max(...valid.map(s=>Number(s.draws))),maxTriangles:Math.max(...valid.map(s=>Number(s.triangles))),displaySwitch:'same paused score',completed:true,errors};
  assert.deepEqual(errors,[]);
  console.log('Career 3D software WebGL QA',JSON.stringify(result));
 }finally{

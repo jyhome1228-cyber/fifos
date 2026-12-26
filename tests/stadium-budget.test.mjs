@@ -86,3 +86,11 @@ test('a slow GPU never blocks input, retains one fence and recovers from a stale
  budget.mark(342);budget.release();budget.release();
  assert.deepEqual(released,[1,2,3,4]);
 });
+
+test("slow software renderers do not submit a second frame over a pending fence",()=>{
+ const gl={fenceSync:()=>1,clientWaitSync:()=>2,TIMEOUT_EXPIRED:2,deleteSync(){}};
+ const budget=frameBudget(gl,1200);
+ budget.mark(1);
+ assert.equal(budget.busy(400),true);
+ assert.equal(budget.busy(1202),false);
+});
