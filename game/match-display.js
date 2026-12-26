@@ -3,6 +3,33 @@
  // The only source of a match frame is FIFOSPitch.spatialFrame (the career
  // engine's fixed-step samples). Both presentations receive that same object.
  const script=root.document?.currentScript?.src;
+ // sessionStorage survives a renderer restart. Only record a timestamp,
+ // never a fixture, user ID or score. A normal navigation clears it.
+ const key="forza.match.active.v1";
+ let interrupted=false;
+ try{
+  const stamp=Number(root.sessionStorage?.getItem(key)),age=Date.now()-stamp;
+  interrupted=stamp>0&&age>=0&&age<3*60*60*1000;
+  if(stamp)root.sessionStorage.removeItem(key);
+ }catch{}
+ const running=new Set();
+ function mark(){
+  try{
+   if(running.size)root.sessionStorage?.setItem(key,String(Date.now()));
+   else root.sessionStorage?.removeItem(key);
+  }catch{}
+ }
+ function watchMatch(){
+  const ticket={};running.add(ticket);mark();
+  return ()=>{if(running.delete(ticket))mark();};
+ }
+ root.addEventListener?.("pagehide",()=>{try{root.sessionStorage?.removeItem(key);}catch{}});
+ root.addEventListener?.("pageshow",e=>{if(e.persisted)mark();});
+ function initialView(session,preferred){
+  if(!interrupted||preferred!=="3d")return preferred;
+  interrupted=false;session.recoveryView=true;
+  return "2d";
+ }
  let modulePromise=null;
  // A replacement pitch can arrive while the previous controller is
  // inside compileAsync. Its GPU allocations live until mount unwinds.
@@ -60,7 +87,7 @@
   // When the intro owns the hidden canvas the live controller only needs
   // the frame for WebGL. Build the 2D stadium on demand for a visible
   // fallback or a deliberate mode switch.
-  let flat;
+  let flat,stopWatching;
   const flatView=()=>flat??=root.FIFOSPitch.mount(canvas,onSelect);
   let disposed=false,selected="2d",status="2d",camera="broadcast",zoom=1,view=null,last=null,appearance=null;
   let mounting=false,generation=0,releaseTimer=null;
@@ -101,7 +128,7 @@
    if(disposed)return;
    releaseView();
    if(selected!=="3d")return;
-   selected="2d";flatVisible();
+   stopWatching?.();stopWatching=null;selected="2d";flatVisible();
    report("2d","3D 환경을 사용할 수 없어 2D로 전환했습니다.");
    if(root.console)console.warn("Career 3D renderer",error);drawCurrent(true);
   }
@@ -135,6 +162,7 @@
   function setMode(mode){
    if(disposed||!["2d","3d"].includes(mode)||selected===mode)return;
    selected=mode;cancelRelease();
+   stopWatching?.();stopWatching=mode==="3d"?watchMatch():null;
    if(mode==="2d"){
     // Keep a brief return path for camera comparisons, then release the
     // hidden WebGL canvas, textures, rigs and listeners for a long 2D stay.
@@ -156,8 +184,8 @@
    play(...args){return !disposed&&flatView()?.play(...args)||0;},
    replay(...args){return !disposed&&flatView()?.replay(...args)||0;},
    metrics(){return view?.metrics()||null;},
-   destroy(){if(disposed)return;disposed=true;releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
+   destroy(){if(disposed)return;disposed=true;stopWatching?.();releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
   };
  }
- root.FIFOSMatchDisplay={mount,preload,viewClock,keeperContact};
+ root.FIFOSMatchDisplay={mount,preload,viewClock,keeperContact,watchMatch,initialView};
 })(globalThis);

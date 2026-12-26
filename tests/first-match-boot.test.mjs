@@ -74,3 +74,31 @@ test('a cancelled warm-up releases its renderer before a new pitch allocates one
  finish();await settle();second.destroy();
  assert.deepEqual(steps,['start 1','free 1','start 2','draw 2','free 2']);
 });
+
+test('interrupted preparation or 3D playback triggers one safe start, not a saved preference change',()=>{
+ const source=readFileSync(new URL('../game/match-display.js',import.meta.url),'utf8');
+ const data=new Map();
+ function boot(){
+  const scope={sessionStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},
+   addEventListener:(name,cb)=>{scope[name]=cb;}};
+  vm.runInNewContext(source,scope);
+  return scope;
+ }
+ const normal=boot();
+ const stop=normal.FIFOSMatchDisplay.watchMatch();stop();
+ assert.equal(data.size,0);
+ normal.FIFOSMatchDisplay.watchMatch();
+ normal.pagehide();
+ assert.equal(data.size,0);
+ normal.pageshow({persisted:true});
+ assert.equal(data.size,1);
+ const recovered=boot().FIFOSMatchDisplay,session={};
+ assert.equal(recovered.initialView(session,'3d'),'2d');
+ assert.equal(session.recoveryView,true);
+ assert.equal(recovered.initialView({},'3d'),'3d');
+ assert.equal(data.size,0);
+ const disabled={get sessionStorage(){throw Error('disabled');}};
+ vm.runInNewContext(source,disabled);
+ disabled.FIFOSMatchDisplay.watchMatch()();
+ assert.equal(disabled.FIFOSMatchDisplay.initialView({},'3d'),'3d');
+});
