@@ -155,12 +155,12 @@
       "status": "PROPOSED"
     },
     "rosterProgress": {
-      "clubsWithPlayers": 18,
-      "playersRegistered": 486,
-      "portraitSheets": 54
+      "clubsWithPlayers": 19,
+      "playersRegistered": 513,
+      "portraitSheets": 57
     },
     "crestProgress": {
-      "clubsWithCrests": 18,
+      "clubsWithCrests": 19,
       "plannedClubs": 20
     },
     "releaseStatus": "IN_DEVELOPMENT",
@@ -16001,7 +16001,7 @@
         "defence": 78.5,
         "goalkeeper": 79,
         "tier": "MID_TABLE",
-        "rank": 13,
+        "rank": 14,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -17232,7 +17232,7 @@
         "defence": 77.5,
         "goalkeeper": 78,
         "tier": "MID_TABLE",
-        "rank": 17,
+        "rank": 18,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -18463,7 +18463,7 @@
         "defence": 77,
         "goalkeeper": 78,
         "tier": "MID_TABLE",
-        "rank": 18,
+        "rank": 19,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -19684,7 +19684,7 @@
         "defence": 78.5,
         "goalkeeper": 79,
         "tier": "MID_TABLE",
-        "rank": 14,
+        "rank": 15,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -20905,7 +20905,7 @@
         "defence": 77.8,
         "goalkeeper": 78,
         "tier": "MID_TABLE",
-        "rank": 15,
+        "rank": 16,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -22136,7 +22136,7 @@
         "defence": 78.5,
         "goalkeeper": 78,
         "tier": "MID_TABLE",
-        "rank": 16,
+        "rank": 17,
         "rankStatus": "PROVISIONAL"
       },
       "portraitSheets": [
@@ -22209,25 +22209,1172 @@
       "kitPlan": {
         "primaryColor": "#BC4048",
         "secondaryColor": "#FFFFFF",
-        "portraitStyle": "3x3 upper body, three sheets, 3 goalkeepers + 24 outfield",
-        "status": "PLANNED"
+        "portraitStyle": "3x3 chest-up dynamic figures, white jersey with broad brick red central stripe, forest green GK; no logos or sponsors; transparent background",
+        "status": "PORTRAITS_COMPLETE"
       },
       "crestPlan": {
         "motifKo": "교량과 붉은 탑",
-        "status": "PLANNED"
+        "status": "DESIGN_V1"
       },
-      "players": [],
-      "startingXI": [],
+      "players": [
+        {
+          "id": "ESP1-S-01",
+          "name": "Marc Bellriu",
+          "nameKo": "마르크 벨리우",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 31,
+          "birthDate": "1995-04-02",
+          "shirtNumber": 1,
+          "overall": 79,
+          "stats": {
+            "diving": 79,
+            "handling": 79,
+            "kicking": 79,
+            "reflexes": 81,
+            "positioning": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-02",
+          "name": "Pol Castellvern",
+          "nameKo": "폴 카스테이베른",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 29,
+          "birthDate": "1997-09-09",
+          "shirtNumber": 4,
+          "overall": 80,
+          "stats": {
+            "pace": 79,
+            "shooting": 50,
+            "passing": 74,
+            "dribbling": 73,
+            "defending": 86,
+            "physical": 82
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-03",
+          "name": "Daan Vermeerhout",
+          "nameKo": "단 베르메이르하우트",
+          "nationality": "Netherlands",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 27,
+          "birthDate": "1999-02-16",
+          "shirtNumber": 5,
+          "overall": 79,
+          "stats": {
+            "pace": 78,
+            "shooting": 54,
+            "passing": 68,
+            "dribbling": 72,
+            "defending": 85,
+            "physical": 81
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-04",
+          "name": "Oriol Puigclar",
+          "nameKo": "오리올 푸이클라르",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 25,
+          "birthDate": "2001-07-23",
+          "shirtNumber": 3,
+          "overall": 79,
+          "stats": {
+            "pace": 86,
+            "shooting": 64,
+            "passing": 83,
+            "dribbling": 77,
+            "defending": 74,
+            "physical": 82
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-05",
+          "name": "Darío Monteloma",
+          "nameKo": "다리오 몬텔로마",
+          "nationality": "Ecuador",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 24,
+          "birthDate": "2002-12-04",
+          "shirtNumber": 2,
+          "overall": 78,
+          "stats": {
+            "pace": 85,
+            "shooting": 63,
+            "passing": 82,
+            "dribbling": 81,
+            "defending": 68,
+            "physical": 81
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-06",
+          "name": "Gerard Fontviva",
+          "nameKo": "제라르 폰트비바",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 28,
+          "birthDate": "1998-05-11",
+          "shirtNumber": 6,
+          "overall": 81,
+          "stats": {
+            "pace": 73,
+            "shooting": 69,
+            "passing": 82,
+            "dribbling": 79,
+            "defending": 87,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-07",
+          "name": "Amadou Rochette",
+          "nameKo": "아마두 로셰트",
+          "nationality": "France",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 26,
+          "birthDate": "2000-10-18",
+          "shirtNumber": 8,
+          "overall": 81,
+          "stats": {
+            "pace": 87,
+            "shooting": 72,
+            "passing": 86,
+            "dribbling": 83,
+            "defending": 73,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-08",
+          "name": "Biel Rovellat",
+          "nameKo": "비엘 로베야트",
+          "nationality": "Spain",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 23,
+          "birthDate": "2003-03-25",
+          "shirtNumber": 7,
+          "overall": 82,
+          "stats": {
+            "pace": 83,
+            "shooting": 80,
+            "passing": 76,
+            "dribbling": 92,
+            "defending": 56,
+            "physical": 74
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-09",
+          "name": "Lautaro Vistalba",
+          "nameKo": "라우타로 비스탈바",
+          "nationality": "Argentina",
+          "squad": 1,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 27,
+          "birthDate": "1999-08-06",
+          "shirtNumber": 9,
+          "overall": 83,
+          "stats": {
+            "pace": 89,
+            "shooting": 85,
+            "passing": 73,
+            "dribbling": 83,
+            "defending": 54,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-01.webp",
+            "sheet": 1,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "133163372ab8"
+          }
+        },
+        {
+          "id": "ESP1-S-10",
+          "name": "Arnau Campfred",
+          "nameKo": "아르나우 캄프프레드",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 25,
+          "birthDate": "2001-01-13",
+          "shirtNumber": 12,
+          "overall": 75,
+          "stats": {
+            "diving": 78,
+            "handling": 73,
+            "kicking": 80,
+            "reflexes": 79,
+            "positioning": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-11",
+          "name": "Mathis Van Roosveld",
+          "nameKo": "마티스 판 로스펠트",
+          "nationality": "Belgium",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 26,
+          "birthDate": "2000-06-20",
+          "shirtNumber": 15,
+          "overall": 77,
+          "stats": {
+            "pace": 70,
+            "shooting": 51,
+            "passing": 77,
+            "dribbling": 69,
+            "defending": 82,
+            "physical": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-12",
+          "name": "Sékou Diakité-Boro",
+          "nameKo": "세쿠 디아키테 보로",
+          "nationality": "Mali",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 24,
+          "birthDate": "2002-11-01",
+          "shirtNumber": 16,
+          "overall": 76,
+          "stats": {
+            "pace": 72,
+            "shooting": 48,
+            "passing": 74,
+            "dribbling": 71,
+            "defending": 79,
+            "physical": 75
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-13",
+          "name": "Pau Solivera",
+          "nameKo": "파우 솔리베라",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 22,
+          "birthDate": "2004-04-08",
+          "shirtNumber": 17,
+          "overall": 76,
+          "stats": {
+            "pace": 82,
+            "shooting": 60,
+            "passing": 74,
+            "dribbling": 78,
+            "defending": 74,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-14",
+          "name": "Rubén Aranduvá",
+          "nameKo": "루벤 아란두바",
+          "nationality": "Paraguay",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LB",
+          "secondaryPositions": [
+            "RB",
+            "LM"
+          ],
+          "age": 25,
+          "birthDate": "2001-09-15",
+          "shirtNumber": 14,
+          "overall": 76,
+          "stats": {
+            "pace": 83,
+            "shooting": 61,
+            "passing": 80,
+            "dribbling": 74,
+            "defending": 71,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-15",
+          "name": "Nil Montclarós",
+          "nameKo": "닐 몬클라로스",
+          "nationality": "Spain",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 26,
+          "birthDate": "2000-02-22",
+          "shirtNumber": 10,
+          "overall": 80,
+          "stats": {
+            "pace": 85,
+            "shooting": 75,
+            "passing": 84,
+            "dribbling": 81,
+            "defending": 71,
+            "physical": 76
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-16",
+          "name": "Diogo Salgueiral",
+          "nameKo": "디오구 살게이랄",
+          "nationality": "Portugal",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "LW"
+          ],
+          "age": 24,
+          "birthDate": "2002-07-03",
+          "shirtNumber": 18,
+          "overall": 81,
+          "stats": {
+            "pace": 83,
+            "shooting": 81,
+            "passing": 85,
+            "dribbling": 81,
+            "defending": 57,
+            "physical": 68
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-17",
+          "name": "Caíque Miraflor",
+          "nameKo": "카이키 미라플로르",
+          "nationality": "Brazil",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "age": 23,
+          "birthDate": "2003-12-10",
+          "shirtNumber": 11,
+          "overall": 82,
+          "stats": {
+            "pace": 85,
+            "shooting": 74,
+            "passing": 80,
+            "dribbling": 91,
+            "defending": 55,
+            "physical": 73
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-18",
+          "name": "Santiago Peñalirio",
+          "nameKo": "산티아고 페냐리리오",
+          "nationality": "Mexico",
+          "squad": 2,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 25,
+          "birthDate": "2001-05-17",
+          "shirtNumber": 19,
+          "overall": 79,
+          "stats": {
+            "pace": 81,
+            "shooting": 84,
+            "passing": 67,
+            "dribbling": 80,
+            "defending": 53,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-02.webp",
+            "sheet": 2,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "a22598c3cba4"
+          }
+        },
+        {
+          "id": "ESP1-S-19",
+          "name": "Jan Vallferrer",
+          "nameKo": "얀 발페레르",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "GK",
+          "position": "GK",
+          "secondaryPositions": [],
+          "age": 21,
+          "birthDate": "2005-10-24",
+          "shirtNumber": 25,
+          "overall": 72,
+          "stats": {
+            "diving": 73,
+            "handling": 75,
+            "kicking": 75,
+            "reflexes": 70,
+            "positioning": 67
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 0,
+            "column": 0,
+            "row": 0,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        },
+        {
+          "id": "ESP1-S-20",
+          "name": "Quim Bosquetell",
+          "nameKo": "킴 보스케텔",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 22,
+          "birthDate": "2004-03-05",
+          "shirtNumber": 23,
+          "overall": 74,
+          "stats": {
+            "pace": 75,
+            "shooting": 51,
+            "passing": 70,
+            "dribbling": 62,
+            "defending": 74,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 1,
+            "column": 1,
+            "row": 0,
+            "crop": {
+              "x": 418,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        },
+        {
+          "id": "ESP1-S-21",
+          "name": "Stefan Belanović",
+          "nameKo": "스테판 벨라노비치",
+          "nationality": "Serbia",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CB",
+          "secondaryPositions": [
+            "CDM"
+          ],
+          "age": 24,
+          "birthDate": "2002-08-12",
+          "shirtNumber": 24,
+          "overall": 76,
+          "stats": {
+            "pace": 69,
+            "shooting": 50,
+            "passing": 76,
+            "dribbling": 68,
+            "defending": 81,
+            "physical": 72
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 2,
+            "column": 2,
+            "row": 0,
+            "crop": {
+              "x": 836,
+              "y": 0,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        },
+        {
+          "id": "ESP1-S-22",
+          "name": "Ferran Rocafiga",
+          "nameKo": "페란 로카피가",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RB",
+          "secondaryPositions": [
+            "LB",
+            "RM"
+          ],
+          "age": 21,
+          "birthDate": "2005-01-19",
+          "shirtNumber": 26,
+          "overall": 74,
+          "stats": {
+            "pace": 82,
+            "shooting": 55,
+            "passing": 74,
+            "dribbling": 78,
+            "defending": 69,
+            "physical": 78
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 3,
+            "column": 0,
+            "row": 1,
+            "crop": {
+              "x": 0,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        },
+        {
+          "id": "ESP1-S-23",
+          "name": "Koffi N'Gorané",
+          "nameKo": "코피 응고라네",
+          "nationality": "Ivory Coast",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM",
+            "CB"
+          ],
+          "age": 23,
+          "birthDate": "2003-06-26",
+          "shirtNumber": 21,
+          "overall": 77,
+          "stats": {
+            "pace": 78,
+            "shooting": 62,
+            "passing": 75,
+            "dribbling": 79,
+            "defending": 80,
+            "physical": 77
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 4,
+            "column": 1,
+            "row": 1,
+            "crop": {
+              "x": 418,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        },
+        {
+          "id": "ESP1-S-24",
+          "name": "Martí Vernalba",
+          "nameKo": "마르티 베르날바",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "age": 22,
+          "birthDate": "2004-11-07",
+          "shirtNumber": 20,
+          "overall": 76,
+          "stats": {
+            "pace": 79,
+            "shooting": 69,
+            "passing": 83,
+            "dribbling": 77,
+            "defending": 65,
+            "physical": 70
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 5,
+            "column": 2,
+            "row": 1,
+            "crop": {
+              "x": 836,
+              "y": 418,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        },
+        {
+          "id": "ESP1-S-25",
+          "name": "Elías Ríofirme",
+          "nameKo": "엘리아스 리오피르메",
+          "nationality": "Panama",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "age": 22,
+          "birthDate": "2004-04-14",
+          "shirtNumber": 27,
+          "overall": 78,
+          "stats": {
+            "pace": 81,
+            "shooting": 73,
+            "passing": 81,
+            "dribbling": 85,
+            "defending": 44,
+            "physical": 74
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 6,
+            "column": 0,
+            "row": 2,
+            "crop": {
+              "x": 0,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        },
+        {
+          "id": "ESP1-S-26",
+          "name": "Dídac Terravell",
+          "nameKo": "디다크 테라벨",
+          "nationality": "Spain",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "age": 20,
+          "birthDate": "2006-09-21",
+          "shirtNumber": 22,
+          "overall": 77,
+          "stats": {
+            "pace": 74,
+            "shooting": 73,
+            "passing": 81,
+            "dribbling": 85,
+            "defending": 49,
+            "physical": 62
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 7,
+            "column": 1,
+            "row": 2,
+            "crop": {
+              "x": 418,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        },
+        {
+          "id": "ESP1-S-27",
+          "name": "Loïc Mbendala",
+          "nameKo": "로이크 음벤달라",
+          "nationality": "Cameroon",
+          "squad": 3,
+          "role": "OUTFIELD",
+          "position": "ST",
+          "secondaryPositions": [
+            "RW"
+          ],
+          "age": 23,
+          "birthDate": "2003-02-02",
+          "shirtNumber": 29,
+          "overall": 78,
+          "stats": {
+            "pace": 82,
+            "shooting": 80,
+            "passing": 68,
+            "dribbling": 81,
+            "defending": 49,
+            "physical": 79
+          },
+          "portrait": {
+            "path": "public/assets/players/esp1/S-03.webp",
+            "sheet": 3,
+            "index": 8,
+            "column": 2,
+            "row": 2,
+            "crop": {
+              "x": 836,
+              "y": 836,
+              "width": 418,
+              "height": 418
+            },
+            "sheetWidth": 1254,
+            "sheetHeight": 1254,
+            "assetVersion": "50e074f9f8e6"
+          }
+        }
+      ],
+      "startingXI": [
+        "ESP1-S-01",
+        "ESP1-S-04",
+        "ESP1-S-02",
+        "ESP1-S-03",
+        "ESP1-S-05",
+        "ESP1-S-06",
+        "ESP1-S-07",
+        "ESP1-S-15",
+        "ESP1-S-17",
+        "ESP1-S-08",
+        "ESP1-S-09"
+      ],
       "formation": "4-3-3",
       "strengthPlan": {
-        "status": "PENDING_ROSTER"
+        "status": "ROSTER_REGISTERED",
+        "targetTier": "MID_TABLE",
+        "rankStatus": "PROVISIONAL"
       },
-      "assetStatus": "PLANNED",
+      "assetStatus": "PORTRAITS_COMPLETE_CREST_COMPLETE",
       "rivalries": [
         {
           "rivalryId": "ESP1-RIV-ESP1-L-ESP1-S",
           "opponentTeamId": "ESP1-L",
           "priority": "PRIMARY"
+        }
+      ],
+      "crest": {
+        "shape": "ARCHED_BRIDGE_MEDALLION",
+        "motif": "Red tower and Onyar bridge",
+        "motifKo": "붉은 탑과 오냐르강 교량",
+        "primaryColor": "#BC4048",
+        "primaryPath": "public/assets/crests/ESP1-S.svg",
+        "reversePath": "public/assets/crests/ESP1-S-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400",
+        "status": "DESIGN_V1"
+      },
+      "strength": {
+        "rating": 79.6,
+        "startingXI": 80.4,
+        "bench": 76.4,
+        "attack": 82.3,
+        "midfield": 80.7,
+        "defence": 79,
+        "goalkeeper": 79,
+        "tier": "MID_TABLE",
+        "rank": 13,
+        "rankStatus": "PROVISIONAL"
+      },
+      "portraitSheets": [
+        {
+          "path": "public/assets/players/esp1/S-01.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "133163372ab88f4ab1b13f5d64aa1c4094c6137e313dc79d1514dd88f2582f74",
+          "bytes": 421576
+        },
+        {
+          "path": "public/assets/players/esp1/S-02.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "a22598c3cba4f3518d2e0427147026ac66a894f1fe136db225330ecc2f46582c",
+          "bytes": 417466
+        },
+        {
+          "path": "public/assets/players/esp1/S-03.webp",
+          "width": 1254,
+          "height": 1254,
+          "sha256": "50e074f9f8e69ec40d10fd421a9e095f8a36a1e3c7d36a6dc446079c348f9e54",
+          "bytes": 458956
         }
       ]
     },
