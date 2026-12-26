@@ -63,6 +63,7 @@ let country=0;const select=$('.filters select');
 function clubs(){
  const division=divisions[country][select.selectedIndex];
  const link=$('#division-directory');if(division?.length)link.href='./database/#clubs/'+division[0][0].split('-')[0];
+ const label=$('#club-preview-label');if(label)label.textContent='구단 미리보기 · '+Math.min(10,division.length)+' / '+division.length+'개 구단';
  $('.clubs').replaceChildren(...divisions[country][select.selectedIndex].slice(0,10).map(([id,name,path])=>{
  const a=document.createElement('a'),img=new Image();
  a.href='./database/#club/'+id;img.alt='';img.loading='lazy';img.decoding='async';img.width=48;img.height=48;img.src='./'+path;
@@ -75,22 +76,30 @@ function choose(i){
 }
 all('.countries button').forEach((b,i)=>b.onclick=()=>choose(i));select.onchange=clubs;choose(0);
 
-// The board is the source of truth: the homepage follows its latest three published posts.
-(async function latestNotes(){
- const target=document.getElementById('latest-updates');
+// Show the first three most recent posts from each actual board. Preserve static links on failure.
+async function latestBoard(dir,targetId){
+ const target=document.getElementById(targetId);
  if(!target)return;
  try{
-  const response=await fetch('./updates/',{cache:'no-cache'});
+  const response=await fetch('./'+dir+'/',{cache:'no-cache'});
   if(!response.ok)return;
   const doc=new DOMParser().parseFromString(await response.text(),'text/html');
-  const notes=[...doc.querySelectorAll('.board-list .note')].slice(0,3);
+  const notes=[...doc.querySelectorAll('.board-list .note')].map(note=>{
+   const id=note.id,category=note.querySelector('.note-category'),title=note.querySelector('.note-title strong'),summary=note.querySelector('.note-title > span'),time=note.querySelector('time');
+   if(!/^[a-z0-9-]+$/.test(id)||!category||!title||!time||!/^\d{4}-\d{2}-\d{2}$/.test(time.dateTime))return null;
+   return {id,category:category.textContent.trim(),title:title.textContent.trim(),summary:summary?.textContent.trim()||'',date:time.dateTime};
+  }).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
   if(!notes.length)return;
-  const rows=notes.map(note=>{
-   const id=note.id,category=note.querySelector('.note-category'),title=note.querySelector('.note-title strong'),time=note.querySelector('time');
-   if(!/^[a-z0-9-]+$/.test(id)||!category||!title||!time)return null;
-   const a=document.createElement('a'),c=document.createElement('span'),s=document.createElement('strong'),t=document.createElement('time');
-   a.className='update-preview';a.href='./updates/#'+id;c.className='note-category';c.textContent=category.textContent;s.textContent=title.textContent;t.dateTime=time.dateTime;t.textContent=time.textContent.slice(-5);a.append(c,s,t);return a;
-  }).filter(Boolean);
-  if(rows.length)target.replaceChildren(...rows);
- }catch{/* Keep the built-in links when the network is unavailable. */}
-})();
+  const rows=notes.map((note,index)=>{
+   const a=document.createElement('a'),category=document.createElement('span'),copy=document.createElement('div'),title=document.createElement('strong'),time=document.createElement('time');
+   a.className='home-note'+(index===0?' home-note-lead':'');a.href='./'+dir+'/?post='+note.id;
+   category.className='note-category';category.textContent=note.category;
+   copy.className='home-note-copy';title.textContent=note.title;copy.append(title);
+   if(index===0&&note.summary){const p=document.createElement('p');p.textContent=note.summary;copy.append(p);}
+   time.dateTime=note.date;time.textContent=note.date.slice(5).replace('-','.');
+   a.append(category,copy,time);return a;
+  });
+  target.replaceChildren(...rows);
+ }catch{/* Static board previews stay usable even without a network. */}
+}
+latestBoard('notices','latest-notices');latestBoard('updates','latest-updates');

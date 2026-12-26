@@ -7,6 +7,7 @@ on:
       - 'site-shell.*'
       - 'home.*'
       - 'home-hero.css'
+      - 'home-content.css'
       - 'portal-layout.css'
       - 'magazine/**'
       - 'notices/**'
@@ -17,6 +18,7 @@ on:
       - 'support/**'
       - 'tests/magazine-browser.test.mjs'
       - 'tests/home-hero-browser.test.mjs'
+      - 'tests/home-content-browser.test.mjs'
       - '.github/workflows/portal-magazine-qa.yml'
   workflow_dispatch:
 permissions:
@@ -24,7 +26,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +39,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/magazine-http.log 2>&1 &
           node tests/magazine-browser.test.mjs
           node tests/home-hero-browser.test.mjs
+          node tests/home-content-browser.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -44,4 +47,5 @@ jobs:
           path: |
             magazine-qa-*.png
             home-hero-qa-*.png
+            home-content-qa-*.png
           if-no-files-found: warn
