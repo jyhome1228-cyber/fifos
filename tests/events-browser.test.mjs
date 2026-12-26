@@ -28,7 +28,7 @@ try{
   await button('감독 선택 완료');
   await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();
   await button('국가 선택 완료');
-  await page.getByRole('button',{name:/잉글랜드 3부 리그/}).click();
+  await page.locator('[data-league="ENG3"]').click();
   await button('리그 선택 완료');
   await page.getByRole('button',{name:/애슈본 FC/}).click();
   await button('이 구단 선택');await button('커리어 시작');
@@ -55,8 +55,7 @@ try{
   assert.deepEqual(saved,{gift:6,weekend:10,total:19});
   await page.reload({waitUntil:'domcontentloaded'});
   if(await local.isVisible().catch(()=>false))await local.click();
-  await page.getByText('이벤트 QA',{exact:false}).first().waitFor({timeout:30000});
-  if(!await page.locator('#desk-gift').isVisible())await page.getByText('이벤트 QA',{exact:false}).first().click();
+  await page.locator('.resume-club[data-save]').click({timeout:30000});
   await page.locator('#desk-gift').click({timeout:30000});
   await page.locator('#gift-box .gift-weekend').getByText('오늘 지급 완료').waitFor();
   assert.ok(await page.locator('#gift-box [data-claim]').isDisabled());

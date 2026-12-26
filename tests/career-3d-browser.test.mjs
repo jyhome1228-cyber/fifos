@@ -27,8 +27,8 @@ try {
  await text('감독 선택 완료');
  await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();
  await text('국가 선택 완료');
- assert.ok(await page.getByRole('button',{name:/잉글랜드 1부 리그/}).isDisabled());
- await page.getByRole('button',{name:/잉글랜드 3부 리그/}).click();
+ assert.ok(await page.locator('[data-league="ENG1"]').isDisabled());
+ await page.locator('[data-league="ENG3"]').click();
  await text('리그 선택 완료');
  await page.getByRole('button',{name:/애슈본 FC/}).click();
  await text('이 구단 선택');
