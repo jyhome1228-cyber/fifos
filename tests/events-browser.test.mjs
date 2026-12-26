@@ -99,6 +99,32 @@ try{
    return [c.eventCampaigns.weekendTickets,c.giftTickets,FIFOSPlayerPacks.earned(c).total];
   }),[20,6,29]);
   await page.locator('#gift-box header button').click();
+  // Use actual pack opening and exchange logic in an isolated local QA career.
+  await page.waitForFunction(()=>Array.isArray(packPlayers)&&packPlayers.length>0);
+  await page.evaluate(()=>{
+   const prev=state.career;let c=prev;
+   for(let i=0;i<5;i++)c=FIFOSPlayerPacks.open(c,packPlayers,"starter",()=>.5).next;
+   core.update(careerStorage(),prev,c);state.career=c;readSaves();render();
+  });
+  await page.locator('.career-all').click();
+  await page.locator('.career-map [data-tab=cards]').click();
+  await page.locator('[data-card-trade-open]').click();
+  const trade=page.locator('#card-trade-dialog[open]');
+  await trade.waitFor();assert.ok(await trade.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  for(let i=0;i<5;i++)await trade.locator('.card-trade-list [aria-pressed=false]:enabled').first().click();
+  const bounds=await trade.locator('.card-trade-summary strong').last().innerText();
+  assert.match(bounds,/^\d+–\d+$/);
+  await page.screenshot({path:'event-qa-'+name+'-card-trade.png'});
+  await trade.locator('[data-card-trade-confirm]').click();
+  await page.getByRole('heading',{name:'트레이드 획득 선수'}).waitFor({timeout:30000});
+  const traded=await page.evaluate(()=>{
+   const c=core.read(careerStorage()).find(row=>row.id===state.career.id);
+   return {record:c.specialPacks.history.at(-1),counts:FIFOSPlayerPacks.cardCopies(c).reduce((a,x)=>(a[x.state]=(a[x.state]||0)+1,a),{}),spent:c.specialPacks.spent};
+  });
+  const [lo,hi]=bounds.split('–').map(Number);
+  assert.equal(traded.record.packId,'trade');assert.ok(traded.record.tradeOVR>=lo&&traded.record.tradeOVR<=hi);
+  assert.equal(traded.counts.traded,5);assert.equal(traded.counts.storage,1);assert.equal(traded.spent,5);
+  await page.locator('#pack-reveal [data-pack-close]').click();
   await page.locator('.career-all').click();
   await page.locator('.career-map [data-tab=overview]').click();
   await page.locator('[data-action="simulate"]').click({timeout:30000});

@@ -2645,11 +2645,44 @@ function mountPackDialog(reuse=false){
  const control=dialog.querySelector?.(target);
  if(control&&control!==document.activeElement)control.focus?.({preventScroll:true});
 }
+let cardTradeIds=[];
+function cardTradeDialog(error=""){
+ const api=window.FIFOSPlayerPacks,c=state.career;
+ let dialog=el.querySelector("#card-trade-dialog");
+ const scroll=dialog?.querySelector(".card-trade-pool")?.scrollTop||0;
+ if(!dialog){
+  dialog=document.createElement("dialog");dialog.id="card-trade-dialog";dialog.className="pack-dialog card-trade-dialog";dialog.setAttribute("aria-labelledby","card-trade-title");
+  dialog.addEventListener("close",()=>{dialog.remove();cardTradeIds=[];});el.appendChild(dialog);
+ }
+ dialog.innerHTML=api.tradeMarkup(c,packPlayers,cardTradeIds,error);
+ if(!dialog.open)dialog.showModal();
+ dialog.querySelector(".card-trade-pool").scrollTop=scroll;
+}
+function closeCardTrade(){
+ const d=el.querySelector("#card-trade-dialog");if(d){d.close();d.remove();}cardTradeIds=[];
+}
 function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
+ if(d.cardTradeOpen!==undefined||d.cardTradePick!==undefined||d.cardTradeClose!==undefined||d.cardTradeConfirm!==undefined){
+  if(state.tab!=="cards"||!packPlayers)return true;
+  if(d.cardTradeClose!==undefined){closeCardTrade();return true;}
+  try{
+   if(d.cardTradeOpen!==undefined){cardTradeIds=[];cardTradeDialog();return true;}
+   if(!el.querySelector("#card-trade-dialog[open]"))return true;
+   if(d.cardTradePick!==undefined){
+    const id=d.cardTradePick;cardTradeIds=cardTradeIds.includes(id)?cardTradeIds.filter(x=>x!==id):cardTradeIds.length<5?[...cardTradeIds,id]:cardTradeIds;
+    cardTradeDialog();return true;
+   }
+   const prev=state.career,result=api.tradeCards(prev,packPlayers,cardTradeIds);
+   core.update(careerStorage(),prev,result.next);state.career=result.next;readSaves();closeCardTrade();
+   packUI.error="";packUI.notice=result.player.nameKo+" · OVR "+result.player.overall+" 트레이드 획득 완료";packUI.collectionMode="owned";packUI.filter="all";
+   packUI.reveal={playerId:result.player.id,cardId:result.record.cardId,packId:"trade",phase:"revealed",detail:true,origin:"trade"};
+   render();return true;
+  }catch(e){if(el.querySelector("#card-trade-dialog[open]"))cardTradeDialog(e.message);else{packUI.error=e.message;render();}return true;}
+ }
  if(d.packSell){
   try{
    const c=state.career,result=api.sell(c,packPlayers,d.packSell),name=result.player.nameKo,ep=result.record.ep;
-   const active=api.cardCopies(c).filter(x=>x.playerId===result.player.id&&x.state!=="sold");
+   const active=api.cardCopies(c).filter(x=>x.playerId===result.player.id&&["storage","registered"].includes(x.state));
    const stored=active.filter(x=>x.state==="storage").length,registered=active.length-stored;
    showPlayerTransaction({player:result.player,team:byClub(c.clubId),facts:[["보관함",stored+"장 → "+(stored-1)+"장"],["판매 후 총 보유",(active.length-1)+"장"]],kicker:"CARD SALE",moneyLabel:"카드 판매 수익",title:"선수카드 판매",successTitle:"카드 판매 완료",amount:ep,balance:FIFOSEnhancement.ledger(result.next).balance,copy:registered?"보관함 카드 1장만 판매합니다. 선수단에 등록한 선수는 유지됩니다.":active.length===1?"마지막 보유 카드입니다. 판매하면 보관함에서 사라집니다.":"가장 최근에 획득한 보관함 카드 1장을 판매합니다.",successCopy:"보관함에서 카드 1장이 제거되고 EP가 지급되었습니다.",action:"카드 판매"},()=>{
     const fresh=api.sell(c,packPlayers,d.packSell);core.update(careerStorage(),c,fresh.next);state.career=fresh.next;readSaves();
@@ -2690,7 +2723,7 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
  if(d.cardSort){packUI.cardSort=d.cardSort;render();return true;}
  if(d.packMode){packUI.collectionMode=["all","duplicates"].includes(d.packMode)?d.packMode:"owned";packUI.filter="all";render();return true;}
  if(d.packFilter){if(d.packFilter==="all"||[...api.GRADES,...api.CLASSES].some(c=>c.id===d.packFilter))packUI.filter=d.packFilter;render();return true;}
- if(d.packLast||d.packPlayer){packUI.error="";try{const log=api.ledger(state.career,packPlayers),last=api.cardCopies(state.career,log).filter(x=>x.state!=="sold").at(-1),id=d.packPlayer||last?.playerId;if(packPlayers.some(p=>p.id===id)){packUI.reveal={playerId:id,packId:last?.packId,phase:"revealed",detail:true,origin:d.packPlayer?"grid":"last"};renderPackDialog();}}catch(e){packUI.error=e.message;render()}return true;}
+ if(d.packLast||d.packPlayer){packUI.error="";try{const log=api.ledger(state.career,packPlayers),last=api.cardCopies(state.career,log).filter(x=>["storage","registered"].includes(x.state)).at(-1),id=d.packPlayer||last?.playerId;if(packPlayers.some(p=>p.id===id)){packUI.reveal={playerId:id,packId:last?.packId,phase:"revealed",detail:true,origin:d.packPlayer?"grid":"last"};renderPackDialog();}}catch(e){packUI.error=e.message;render()}return true;}
  if(d.packOpen||d.packRepeat){
   if(state.tab!=="packs")return true;
   const r=packUI.reveal;

@@ -89,3 +89,41 @@
  #game-app .menu-cards .pack-collection .pack-class-filters{grid-column:1}
  #game-app .menu-cards .pack-collection .ct-search{grid-column:2}
 }
+
+/* Five-card exchange, scoped to the management and exchange dialog. */
+#game-app .card-trade-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:14px 16px;margin:0 0 12px;border:1px solid #d0dce7;border-left:4px solid #173d5e;background:#fff}
+#game-app .card-trade-entry h3{margin:0 0 4px;font-size:16px}
+#game-app .card-trade-entry p,#game-app .card-trade-entry small{margin:0;font-size:12px;color:#48637a;line-height:1.5}
+#game-app .card-trade-entry small{grid-column:2;text-align:right}
+#game-app #card-trade-dialog{width:min(680px,94vw);max-height:90dvh;padding:0;border:1px solid #d1dde7;background:#fff;color:#132d46;overflow:hidden;letter-spacing:0}
+#game-app #card-trade-dialog[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto}
+#game-app #card-trade-dialog::backdrop{background:#07182cc9}
+#game-app .card-trade-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;color:white;background:#17344f}
+#game-app .card-trade-head h2{margin:0;font-size:18px}
+#game-app .card-trade-head p{margin:4px 0 0;color:#dce9f5;font-size:12px}
+#game-app .card-trade-head button{min-width:44px;min-height:44px}
+#game-app .card-trade-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#cddbe7;border-bottom:1px solid #cddbe7}
+#game-app .card-trade-summary>div{padding:10px 8px;background:#eef4fa;display:grid;gap:4px;text-align:center}
+#game-app .card-trade-summary small{font-size:11px;color:#3e5a72}
+#game-app .card-trade-summary strong{font-size:19px;font-variant-numeric:tabular-nums}
+#game-app .card-trade-selection{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px}
+#game-app .card-trade-slot{min-height:78px;display:grid;place-items:center;border:1px dashed #aabed0;background:#f4f7fa;text-align:center;min-width:0;color:#526b81;font-size:11px}
+#game-app .card-trade-slot button{width:100%;height:100%;border:1px solid #416a89;background:#e7f1f9;display:grid;align-content:center;gap:3px;padding:5px;color:#17344f;cursor:pointer;min-width:0}
+#game-app .card-trade-slot b{font-size:17px}
+#game-app .card-trade-slot span{overflow-wrap:anywhere;line-height:1.25}
+#game-app .card-trade-slot small{font-size:10px}
+#game-app .card-trade-pool{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding:0 10px 10px}
+#game-app .card-trade-pool-head{position:sticky;top:0;display:flex;justify-content:space-between;gap:6px;background:#fff;padding:9px 0;z-index:1;font-size:12px}
+#game-app .card-trade-pool-head small{font-size:11px;color:#526b81}
+#game-app .card-trade-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#game-app .card-trade-list button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;text-align:left;gap:6px;min-height:54px;border:1px solid #d3dee8;background:#fff;padding:6px 8px;color:#183550;cursor:pointer}
+#game-app .card-trade-list button>b{font-size:18px}
+#game-app .card-trade-list button strong{font-size:12px;display:block;overflow-wrap:anywhere}
+#game-app .card-trade-list button small{display:block;font-size:11px;color:#526b81}
+#game-app .card-trade-list button>span{font-size:11px;white-space:nowrap}
+#game-app .card-trade-list button[aria-pressed=true]{border-color:#326993;background:#e8f2fa}
+#game-app .card-trade-list button:disabled{opacity:.55;cursor:default}
+#game-app #card-trade-dialog footer{padding:10px 14px;background:#fff;border-top:1px solid #d8e2ed}
+#game-app #card-trade-dialog footer p{font-size:12px;line-height:1.5;margin:0 0 8px;word-break:keep-all}
+#game-app #card-trade-dialog footer button{width:100%;min-height:44px}
+@media(max-width:540px){#game-app .card-trade-entry{padding:10px;gap:5px}#game-app .card-trade-entry h3{font-size:14px}#game-app .card-trade-list{grid-template-columns:1fr}#game-app .card-trade-summary strong{font-size:16px}#game-app .card-trade-selection{padding:7px;gap:3px}#game-app .card-trade-slot{min-height:74px;font-size:10px}#game-app .card-trade-slot button{padding:3px}#game-app .card-trade-slot b{font-size:15px}#game-app .card-trade-slot small{font-size:9px}}

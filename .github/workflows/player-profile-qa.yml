@@ -19,6 +19,7 @@ on:
       - 'tests/manager-level.test.cjs'
       - 'tests/events-four.test.cjs'
       - 'tests/card-transfer.test.cjs'
+      - 'tests/card-trade.test.cjs'
       - 'tests/world-season.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
   pull_request:
@@ -40,6 +41,7 @@ on:
       - 'tests/manager-level.test.cjs'
       - 'tests/events-four.test.cjs'
       - 'tests/card-transfer.test.cjs'
+      - 'tests/card-trade.test.cjs'
       - 'tests/world-season.test.cjs'
       - '.github/workflows/player-profile-qa.yml'
 permissions:
@@ -64,6 +66,7 @@ jobs:
       - run: node --test tests/events-four.test.cjs
       - run: node tests/weekend.test.cjs
       - run: node tests/card-transfer.test.cjs
+      - run: node tests/card-trade.test.cjs
       - run: node tests/world-season.test.cjs
 
       - run: node tests/career-3d.test.mjs
