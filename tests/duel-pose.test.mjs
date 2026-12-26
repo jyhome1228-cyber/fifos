@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader,cloneSkeleton} from '../game/3d-test/vendor/three-runtime.mjs';
 import {duelPose,resetDuel} from '../game/duel-pose.mjs';
+import {advanceRun} from "../game/match-3d.mjs";
 import {refineGaits} from '../game/gait-pose.mjs';
 
 // Load the production skeleton and mesh without a browser image decoder.
@@ -21,7 +22,8 @@ function gait(avatar,clip,frame){
   else b[key==='translation'?'position':'scale'].fromArray(values,i*3);
  }
  for(const [n,k,v] of constants)apply(n,k,v,0);
- for(const [n,k,,v] of clips[clip].tracks)apply(n,k,v,frame);
+ // Constant rotations have only the two identical endpoint keys.
+ for(const [n,k,t,v] of clips[clip].tracks)apply(n,k,v,t.length===2?0:frame);
 }
 function sleeve(avatar,side){
  avatar.updateMatrixWorld(true);
@@ -69,7 +71,7 @@ for(const scale of [1.06,1.16,1.36]){
 }
 const slot=slots[0],p=players[0];
 gait(slot.avatar,'Sprint',4);
-const base=rotations(slot.avatar);
+const base=rotations(slot.avatar);assert.ok(base.every(Number.isFinite));
 duelPose(slot,hit,p,players,Math.PI);
 const yielding=slot.avatar.rotation.z;
 assert(yielding>0,'reversing the run switches the loaded shoulder');
@@ -77,4 +79,29 @@ duelPose(slot,{...hit,strength:.35,otherStrength:.8},p,players,Math.PI);
 assert(slot.avatar.rotation.z>yielding,'player receiving less impulse holds the line');
 duelPose(slot,hit,p,[p,{...players[1],worldX:2}],Math.PI);
 assert.deepEqual(rotations(slot.avatar),base,'players moving apart resume the sprint');
-console.log('PASS: two GLB shoulders, free arms, stride, replay restoration, and three camera scales');
+
+// Separation can move the whole body further than a stride on one axis.
+// Keep the supporting foot in phase and turn the head before the torso.
+const run={phase:.1,heading:0,runSpeed:2};
+advanceRun(run,.54,.1,.05,1,2,0,false,.8);
+assert.equal(run.heading,0);
+assert.ok(run.runSpeed<2.2&&run.phase<.19);
+const planted={...run};
+advanceRun(run,-.7,.1,0,1,3,Math.PI/2,false,.8);
+assert.deepEqual(run,planted,"a paused camera change must not turn the runner");
+advanceRun(run,0,.1,.05,1,2,Math.PI/2,false,.8);
+assert.ok(run.heading>0&&run.heading<.36,"limit the turn while bearing a load");
+const split=[p,{...players[1],worldX:2.1}];
+const bone=name=>slot.avatar.getObjectByName(name);
+const oldHead=bone("head").quaternion.clone(),oldChest=bone("chest").quaternion.clone();
+const foot=bone("footL").getWorldPosition(new T.Vector3());
+duelPose(slot,{...hit,age:.25},p,split,0,.9);
+assert.ok(bone("head").quaternion.angleTo(oldHead)>.2);
+assert.ok(bone("chest").quaternion.angleTo(oldChest)>.12);
+assert.ok(foot.distanceTo(bone("footL").getWorldPosition(new T.Vector3()))<1e-5);
+const exit=rotations(slot.avatar);
+duelPose(slot,{...hit,age:.25},p,split,0,.9);
+assert.deepEqual(rotations(slot.avatar),exit);
+resetDuel(slot);
+assert.deepEqual(rotations(slot.avatar),base);
+console.log('PASS: GLB shoulder contact, turn recovery, stride and replay restoration at three camera scales');

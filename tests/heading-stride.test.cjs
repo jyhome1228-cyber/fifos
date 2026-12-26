@@ -54,15 +54,15 @@ test('a cross must reach a different player in the box before a header can score
   console.log({dir,crosses,headers,goals});
  }
 });
-test('a striker has to finish turning and take two aligned steps before a moving finish',()=>{
+test('a striker has to finish turning and take four aligned steps before a moving finish',()=>{
  for(const dir of [1,-1]){
-  const p={row:3,dir,x:dir>0?94:11,y:34,vx:dir*3,vy:0,hold:.6,lastShot:0,shotCount:1,runIn:2};
+  const p={row:3,dir,x:dir>0?94:11,y:34,vx:dir*3,vy:0,hold:.6,lastShot:0,shotCount:1,runIn:4};
   const chance=S.chanceFor(p,[]);
   const ready=overrides=>S.shouldShoot({...p,...overrides},chance,60,()=>0);
   assert.equal(ready({vx:0}),false);
   assert.equal(ready({vx:-3*dir}),false);
   assert.equal(ready({vx:.8*dir,vy:4}),false);
-  assert.equal(ready({runIn:1}),false);
+  for(const runIn of [0,1,2,3])assert.equal(ready({runIn}),false);
   assert.equal(ready({}),true);
  }
 });

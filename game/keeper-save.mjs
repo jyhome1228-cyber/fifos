@@ -23,14 +23,21 @@ export function attemptPose(save,p,scale,elapsed=0){
 
 export function savePose(save,p,scale){
  const {event:e,seconds}=save,hit=e.contact||p;
- // Compress only the wind-up for breakaways. Never start the dive before
- // the strike, and keep the original glove contact and recovery timings.
- const t=seconds<0&&hit.reaction?seconds*.76/hit.reaction:seconds;
+ // Compress the wind-up for breakaways without moving the glove contact.
+ // A parry frees the hands earlier than a catch. The keeper can plant
+ // and face the second shot before a full catch animation would finish.
  const dx=(e.end.x-hit.x)*105,dz=(e.end.y-hit.y)*68;
  const side=dz*p.dir>0?-1:1;
  // Recover onto the feet sooner after pushing a live ball away.
  // A full extension needs longer on the ground than a short lateral block.
  const regain=hit.parry?1.04+.30*ease(.8,3,Math.hypot(dx,dz)):1.48;
+ let t=seconds;
+ if(t<0&&hit.reaction)t*=.76/hit.reaction;
+ else if(t>0&&hit.parry){
+  const duration=hit.gather ? .64 : regain+.10;
+  const end=clamp(save.recoverBy??duration,.01,duration);
+  t*=duration/end;
+ }else if(t>0&&hit.scoop)t*=1.23/.87;
  const reach=ease(-.62,0,t),land=ease(.07,.51,t),recover=ease(.51,regain,t);
  const power=reach*(1-recover),weight=ease(-.76,-.38,t)*(1-ease(regain-.45,regain+.1,t));
  const height=clamp(hit.height??.42,.21,2.7);

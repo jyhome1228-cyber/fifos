@@ -1,11 +1,12 @@
 // One static sRGB atlas. Coordinates are metres on the same 105 × 68 pitch as the
 // match model. The 5 m apron lets cameras see turf beyond the touchlines.
 let turf;
+const newSurface=()=>typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas');
 export function createGrass(compact=false) {
   const ppm = compact?14:26;
   if (turf?.width===115*ppm) return turf;
   const W = 115 * ppm, H = 78 * ppm;
-  const canvas = document.createElement('canvas');
+  const canvas = newSurface();
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d', {alpha:false,willReadFrequently:true});
   let seed = 0x863fc127;
@@ -16,7 +17,7 @@ export function createGrass(compact=false) {
 
   // Larger patches of mixed grass species and moisture, then short tufts and
   // clippings. Use scaled pixel grids so the grain is stable under camera motion.
-  const layer = document.createElement('canvas');
+  const layer = newSurface();
   function grassNoise(width, height, brightness, warmth, opacity, tile=false) {
     layer.width = width; layer.height = height;
     const brush = layer.getContext('2d');

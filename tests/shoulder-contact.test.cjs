@@ -72,3 +72,27 @@ test("a reaching slide can ground just the defender; the restart waits for recov
  assert.ok(closing.challenge.age>=1.28&&Math.hypot(o.vx,o.vy)<1e-6);
  assert.equal(s.at(14).restart.kind,"penalty");
 });
+test("a runner checking back after contact plants away from the defender before accelerating",()=>{
+ function turn(side,load){
+  const w=S.run(home,away,{...options,endMinute:0}).world;
+  w.restart=null;
+  for(const p of w.players)Object.assign(p,{x:(p.side==="home"?5:55)+p.index*4,y:p.side==="home"?7:61,vx:0,vy:0,think:0});
+  const runner=w.players[6],marker=w.players[17],owner=w.players[8];
+  Object.assign(runner,{x:45,y:34,vx:1.4,vy:0,tx:35,ty:34,think:1.5});
+  Object.assign(marker,{x:45,y:34+side*2.4,vx:2,vy:0,tx:55,ty:34+side*3,think:1.5});
+  Object.assign(w.ball,{x:owner.x+.75,y:owner.y,owner:owner.id,side:owner.side});
+  w.shoulder={id:runner.id,otherId:marker.id,time:w.time,yaw:side>0?0:Math.PI,otherYaw:side<0?0:Math.PI,strength:load,otherStrength:.55};
+  const {frames}=S.run(home,away,{...options,endMinute:1,captureFrames:true,previous:w});
+  const path=frames[0].slice(0,6).map(f=>f.players.find(q=>q.id===runner.id));
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i];
+   assert.ok(Math.hypot((a.vx-b.vx)*S.W,(a.vy-b.vy)*S.H)<=runner.burst*S.DT*S.STRIDE+1e-6);
+   assert.ok(Math.hypot(b.vx*S.W,b.vy*S.H)>.33,"never have to stop to reverse");
+  }
+  assert.ok((path[1].y*S.H-34)*side<-.04&&path[1].vx>0,"outside plant before turning back");
+  assert.ok(path[2].vx<0&&path[2].vy*side<0,"exit in the same arc");
+  assert.ok(path[5].vx*S.W<-4&&Math.abs(path[5].vy*S.H)<.2,"rejoin the run");
+  return Math.abs(path[1].vy);
+ }
+ for(const side of [-1,1])assert.ok(turn(side,.9)>turn(side,.3));
+});

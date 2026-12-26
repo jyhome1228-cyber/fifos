@@ -6,7 +6,7 @@ const listeners=new Map(),node={setAttribute(k,v){this[k]=v},innerHTML:"",datase
 let scrolls=0;
 const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 const ctx=vm.createContext({URL,console,localStorage:mem,document:{addEventListener(){},getElementById(id){return id==="squad-player-dialog"?dialog:node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){scrolls++}});ctx.window=ctx;
-for(const n of ["referees","engine","competitions","world-season","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","growth","coaches","mindset","club-desk","finance"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["referees","engine","competitions","world-season","legendary-league","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","enhancement","roster","growth","coaches","mindset","club-desk","finance"])vm.runInContext(read("game/"+n+".js"),ctx);
 for(const file of ["player-cards.js","data/player-profiles.js","data/stadium-assets.js"])vm.runInContext(read(file),ctx);
 const world=ctx.FIFOSCore.world([1,2,3,4].map(n=>require('../data/england-division-'+n+'.json')));
 const league=world[0],coach=ctx.FORZACoaches.profiles[0],career={...ctx.FIFOSCore.createCareer(coach.nameKo,league,league.teams[0].id,"hub-test"),managerProfileId:coach.id};

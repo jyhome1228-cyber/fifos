@@ -87,7 +87,7 @@ assert.match(context.honourHall(treble),/통산 3회 우승/);
 assert.equal((context.honourHall(treble).match(/class="hall-cup"/g)||[]).length,3);
 assert.match(context.honourHall(treble),/trophies\/CEC\.svg/);
 assert.doesNotMatch(context.honourHall({...fresh,id:next.id}),/class="hall-cup"/);
-assert.match(context.honourHall(treble),/2 \/ 6대회 · 통산 2회/);
+assert.match(context.honourHall(treble),/2 \/ 7대회 · 통산 2회/);
 assert.equal(context.cupTitles({...c,crownCup:{season:c.season,rounds,champion:id}}).length,1);
 assert.equal(context.cupTitles({...c,crownCup:{season:c.season,rounds,champion:opp}}).length,0);
 const liveCup=f=>context.cupTitles({...c,extraMatches:{last:{...final,competition:"CONF",...f}}});

@@ -5,10 +5,13 @@ const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
 const vec=()=>new T.Vector3();
 export function matchCamera(camera) {
  const aim=vec(), eye=vec(), target=vec(), ball=vec(), projected=vec(), safe=vec(), prev=vec();
- let currentMode='',end=1,focusX=0,focusZ=0,oldAspect=0,oldZoom=0;
+ let currentMode='',inSet=false,end=1,focusX=0,focusZ=0,oldAspect=0,oldZoom=0;
  return function update(frame,mode,dt,reset,zoom=1,celebrate=0) {
   const b=frame.ball,x=b.worldX,z=b.worldZ,aspect=camera.aspect;
   ball.set(x,b.worldY,z);
+  const kick=mode==='broadcast'&&frame.freeKick;
+  if(kick&&!inSet)reset=true;
+  inSet=!!kick;
   const changed=currentMode!==mode||oldAspect!==aspect||oldZoom!==zoom;
   if(mode==='goal'&&(currentMode!=='goal'||x*end < -19)) {
    end=x<0?-1:1;reset=true;
@@ -25,6 +28,15 @@ export function matchCamera(camera) {
   if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
   if(wide){
    eye.set(0,78*fit,50*fit);target.set(0,0,0);
+  }else if(kick){
+   // Keep the run-up, the wall and both posts in the same shot. Track
+   // the original spot through impact instead of panning with the strike.
+   const sx=(kick.x-.5)*105,sz=(kick.y-.5)*68;
+   const goalX=sx>0?52.5:-52.5,dist=Math.hypot(goalX-sx,sz);
+   const dx=(goalX-sx)/dist,dz=-sz/dist,side=Math.sign(dx);
+   const depth=fit*(26+Math.max(0,dist-20)*.42),offset=side*depth*.62;
+   target.set(sx+dx*dist*.39,.85,sz+dz*dist*.39);
+   eye.set(target.x-dx*depth-dz*offset,9.5*fit,target.z-dz*depth+dx*offset);
   }else if(behind){
    // Stay behind one end through turnovers around halfway. Cut to the other
    // goal only after the build-up has crossed firmly into its final third.

@@ -1,7 +1,7 @@
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
-import {createGrass} from './grass.mjs?v=1-ready16';
-import {buildGrandstand} from './grandstand.mjs?v=1-goal11-ready16-bench1';
+import {createGrass} from './grass.mjs?v=turf18';
+import {buildGrandstand} from './grandstand.mjs?v=stands18';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));
@@ -29,18 +29,18 @@ function addNetting(scene){
  const mat=new T.MeshBasicMaterial({map:net,side:T.DoubleSide,transparent:true,opacity:.69,depthWrite:false,toneMapped:false});
  mat.forceSinglePass=true;scene.add(new T.Mesh(g,mat));
 }
-export function buildGround(scene,renderer,colors,compact=false){
+export function buildGround(scene,renderer,colors,compact=false,surfaces){
  scene.background=new T.Color(0x394b53);
  scene.add(new T.HemisphereLight(0xfffefa,0x959775,2.08));
  const sun=new T.DirectionalLight(0xfff5e5,2.75);sun.position.set(-44,73,-34);scene.add(sun);
  const fill=new T.DirectionalLight(0xe1eeff,.64);fill.position.set(14,29,44);scene.add(fill);
- const grass=new T.CanvasTexture(createGrass(compact));grass.colorSpace=T.SRGBColorSpace;grass.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ const grass=new T.CanvasTexture(surfaces?.grass||createGrass(compact));grass.colorSpace=T.SRGBColorSpace;grass.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
  function surface(w,h,material,y){
   const g=new T.PlaneGeometry(w,h);g.rotateX(-Math.PI/2);
   const m=new T.Mesh(g,new T.MeshBasicMaterial({...material,toneMapped:false}));m.position.y=y;scene.add(m);
  }
  surface(132,96,{color:0x3b5334},-.018);surface(115,78,{map:grass},0);
- const stands=buildGrandstand(T,scene,colors,compact);
+ const stands=buildGrandstand(T,scene,colors,compact,surfaces);
  const positions=[],normals=[],colorsArray=[];
  function triangle(a,b,c,tint){
   const n=vec().crossVectors(vec().subVectors(b,a),vec().subVectors(c,a)).normalize();

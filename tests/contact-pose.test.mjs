@@ -90,3 +90,31 @@ for(const kind of ['fall','slide','keeper','trip']){
   }
  });
 }
+
+test('aerial challengers cushion landing, restore their stride and redirect the ball only once',async()=>{
+ const {aerialPose,resetAerial}=await import('../game/aerial-pose.mjs');
+ for(const scale of [1.06,1.16,1.36]){
+  avatar.scale.setScalar(scale);avatar.rotation.z=0;
+  for(const rival of [false,true]){
+   stride('Jog',3);root.position.set(0,.004,0);root.rotation.y=0;
+   const before=snapshot(),ball=new T.Vector3(0,2,0);
+   const pose=age=>{
+    aerialPose(slot,{age,x:.5,y:.5,height:2,yaw:0,aerial:{yaw:0}},scale,ball,rival);
+    root.updateMatrixWorld(true);
+    return floorHeight(9);
+   };
+   assert.ok(pose(-.33)<.12);
+   const peak=pose(0),paused=snapshot();
+   assert.ok(peak>.13&&peak<.45);
+   assert.equal(pose(0),peak);assert.deepEqual(snapshot(),paused);
+   if(rival)assert.deepEqual(ball.toArray(),[0,2,0]);
+   else assert.ok(Math.abs(ball.y-(height('head')+.135)*scale)<1e-5);
+   for(const t of [.24,.29,.34,.41,.47]){
+    const floor=pose(t);
+    assert.ok(floor>-.025&&floor<.13,'landing at '+t+': '+floor);
+   }
+   resetAerial(slot);
+   assert.deepEqual(snapshot(),before);
+  }
+ }
+});

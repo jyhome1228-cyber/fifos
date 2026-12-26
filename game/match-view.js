@@ -402,7 +402,10 @@
   for(let i=0;i<model.players.length;i++){
    const p=model.players[i],[x,y]=xy(p);
    if(p.active){if(model.goal){ctx.strokeStyle="#ffffff70";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24+5*Math.sin(model.eventProgress*40),0,Math.PI*2);ctx.stroke();}ctx.strokeStyle="#cefb58";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();}
-   if(!markers?.blit(ctx,i,x,y))paintMarker(ctx,p,model.colors[p.side],x,y);
+   const air=model.release?.aerial;
+   const jump=air&&(p.id===air.rivalId||p.id===model.release.playerId)?
+    (p.id===air.rivalId?4:6)*Math.max(0,1-(model.release.age/.26)**2):0;
+   if(!markers?.blit(ctx,i,x,y-jump))paintMarker(ctx,p,model.colors[p.side],x,y-jump);
    if(!duel&&p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }
   ctx.save();ctx.globalAlpha=model.ball.visibility??1;ctx.fillStyle="#071d1766";ctx.beginPath();ctx.ellipse(bx+2,by+4,6,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.strokeStyle="#243449";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by-lift,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#243449";ctx.beginPath();ctx.arc(bx,by-lift,2.1,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -490,7 +493,7 @@
   let release=releaseMotion(s,minute,at,i);
   // A header can land between the two recorded ball samples. Split the
   // trajectory at forehead height instead of cutting the corner at knee level.
-  if(release?.header&&Number.isFinite(release.height)&&!setup){
+  if((release?.header||release?.aerial)&&Number.isFinite(release.height)&&!setup){
    const impact=at-release.age*10;
    if(impact>=fromStep-1e-6&&impact<=toStep+1e-6){
     const before=release.age<0,other=before?from:to;
@@ -499,18 +502,22 @@
     ball.height=lerp(release.height*4,other.height||0,blend);ball.carrierId=null;
    }
   }
-  if(release&&(release.restart==="penalty"||release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20){
+  if(release&&(release.restart==="penalty"||release.restart==="freekick"||release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20){
    const u=release.age/Math.max(.001,release.age+(toStep-at)*.1);
    ball.x=lerp(release.x,to.x,u);ball.y=lerp(release.y,to.y,u);
    ball.height=lerp(release.restart==="throw"?8.2:.48,to.height||0,u);
   }
-  if(release?.age<0&&["kickoff","goalkick","penalty"].includes(a.restart?.kind)&&!b.restart)Object.assign(ball,from);
+  if(release?.age<0&&["kickoff","goalkick","penalty","freekick"].includes(a.restart?.kind)&&!b.restart)Object.assign(ball,from);
   // At a scored shot the engine resets the ball to the centre spot in
   // the same step. Preserve its final segment through the goal plane.
   const inSegment=e=>e.minute===minute&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6;
   const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&inSegment(e))||
    s.fixture.report.decisions?.find(e=>e.type==="var"&&e.subject==="goal"&&e.result==="overturned"&&inSegment(e));
   let phase=t<.5?a.phase:b.phase,trail=t<.5?a.trail:b.trail,restart=t<.5?a.restart:b.restart;
+  if(a.restart?.direct&&release?.restart==="freekick"){
+   restart=release.age<0?a.restart:null;
+   if(restart){phase=a.phase;trail=null;}
+  }
   // Retain the goalmouth line-up through the exact contact and celebration.
   // Cut to the restart formation on the next instant, never interpolate across it.
   const atNet=crossing?.type==="goal"||crossing?.type==="var",before=atNet&&q<=crossing.at+1e-7;
@@ -560,6 +567,21 @@
     ball.carrierId=beforeSave?null:to.carrierId;
    }
   }
+  // A second touch is a change of possession, not a second save event.
+  // Route both views through the actual point where the gloves close.
+  const cue=b.scoop?b:a.scoop?a:samples[i+2];
+  if(cue?.scoop&&!restart){
+   const scoop=cue.scoop,age=scoop.seconds+(at-cue.step)*.1;
+   const event=scoop.event,impact=at-age*10;
+   if(impact>=fromStep-1e-6&&impact<=toStep+1e-6){
+    const other=age<0?from:to;
+    const mix=clamp(Math.abs(at-impact)/Math.max(.0001,age<0?impact-fromStep:toStep-impact),0,1);
+    ball.x=lerp(event.end.x,other.x,mix);ball.y=lerp(event.end.y,other.y,mix);
+    ball.height=lerp(event.contact.height*4,other.height||0,mix);
+    ball.carrierId=age< -1e-6?null:event.keeperId;
+   }
+   if(age>=-.4&&(age<0||ball.carrierId===event.keeperId))ball.scoop={event,seconds:Math.abs(age)<1e-6?0:age};
+  }
   if(crossing&&q<=crossing.at+1e-7){
    const struck=split&&release.kind==="shot"&&hit<crossing.at*steps;
    const originStep=struck?hit:fromStep;
@@ -596,6 +618,8 @@
   const shoulder=body&&!restart&&!e&&bodyAge>=0&&bodyAge<.4?{...body,age:bodyAge}:null;
   const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-sample.step)*.1}:null;
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
+  else if(release?.aerial&&!restart&&!e&&release.age>=-.34&&release.age<.4)
+   phase=release.age<0?"공중볼 경합":release.kind==="clearance"?"헤더 클리어링":"경합 · 세컨드볼";
   // Track the live line, leaving the actual decision frozen at pass release.
   const assistants=[-1,1].map((dir,index)=>{
    const depth=x=>dir===1?x:1-x;

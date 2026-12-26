@@ -65,16 +65,24 @@ function paintLED(ctx) {
   ctx.fillStyle='rgba(4,12,23,.18)';for(let y=5;y<60;y+=3)ctx.fillRect(0,y,1920,1);
 }
 
-export function buildGrandstand(T,scene,colors={},compact=false) {
+export function paintCrowd(ctx,team,seed){
+  paintTerrace(ctx,team,seed);
+  ctx.translate(0,384);
+  paintTerrace(ctx,team,seed,true);
+}
+export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
   const group=new T.Group();
   group.name='Stadium bowl';
   const ink=(key,def)=>/^#[\da-f]{6}$/i.test(colors?.[key]||'')?colors[key]:def;
   const home=ink('home','#ab3344'),away=ink('away','#2d7097');
-  const texture=(w,h,paint)=>{
-    const scale=compact?.5:1,canvas=document.createElement('canvas');
-    canvas.width=w*scale;canvas.height=h*scale;
-    const ctx=canvas.getContext('2d',{willReadFrequently:true});
-    ctx.scale(scale,scale);paint(ctx);
+  const texture=(w,h,paint,canvas)=>{
+    if(!canvas){
+      const scale=compact?.5:1;
+      canvas=document.createElement('canvas');
+      canvas.width=w*scale;canvas.height=h*scale;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.scale(scale,scale);paint(ctx);
+    }
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
     map.wrapS=T.RepeatWrapping;map.anisotropy=compact?1:2;
     return map;
@@ -100,16 +108,12 @@ export function buildGrandstand(T,scene,colors={},compact=false) {
     return {quad,commit};
   }
   // Two poses in one atlas keep aisles fixed and avoid uploads during goals.
-  function terrace(team,seed){
-    const map=texture(1536,768,ctx=>{
-      paintTerrace(ctx,team,seed);
-      ctx.translate(0,384);
-      paintTerrace(ctx,team,seed,true);
-    });
+  function terrace(team,seed,canvas){
+    const map=texture(1536,768,ctx=>paintCrowd(ctx,team,seed),canvas);
     map.repeat.y=.5;map.offset.y=.5;
     return batch(map);
   }
-  const lower=terrace(home,971),visitors=terrace(away,441);
+  const lower=terrace(home,971,surfaces?.lower),visitors=terrace(away,441,surfaces?.visitors);
   const leds=batch(texture(1920,64,paintLED));
   const concrete=batch(null),details=batch(null,T.DoubleSide);
   // Four radius corners with aligned joints from the pitch barrier up to

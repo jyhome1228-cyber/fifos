@@ -32,7 +32,7 @@ function arm(upper,lower,side,lateral,load,weight){
  aim(lower,weight);
 }
 
-export function duelPose(slot,contact,p,players,heading){
+export function duelPose(slot,contact,p,players,heading,turn=0){
  const first=p.id===contact.id;
  if(!first&&p.id!==contact.otherId)return;
  resetDuel(slot);
@@ -46,11 +46,19 @@ export function duelPose(slot,contact,p,players,heading){
  // Stop pushing if the opponent has run past or pulled away.
  const alignment=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(gap||1);
  const weight=smooth(0,.095,t)*(1-smooth(.21,.4,t))*(1-smooth(1.22,1.55,gap))*smooth(.1,.75,alignment);
- if(!(weight>0))return;
+ // Continue looking into the exit even after the two shoulders separate.
+ const exit=turn*smooth(.075,.23,t)*(1-smooth(.27,.4,t));
+ if(!(weight>0)&&!exit)return;
  const rig=slot.duelRig??=bind(slot.avatar);
  const [avatar,spine,chest,head,left,elbowL,right,elbowR]=rig.bones;
  for(let i=0;i<rig.bones.length;i++)rig.base[i].copy(rig.bones[i].quaternion);
  rig.active=true;
+ if(exit){
+  head.rotateY(.26*exit);
+  chest.rotateY(.17*exit);
+  spine.rotateZ(-.078*exit);
+ }
+ if(!(weight>0))return;
  const load=first?contact.strength:contact.otherStrength;
  // A larger packet impulse means this player was displaced more.
  const edge=(first?1:-1)*(contact.otherStrength-contact.strength);

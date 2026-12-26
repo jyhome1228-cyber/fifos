@@ -1,17 +1,18 @@
-// FORZA ELEVEN career match renderer. Presentation only: never starts a worker,
-// calls a simulator, owns a match clock, or returns a match result.
+// FORZA ELEVEN career match renderer. Workers prepare only static artwork.
+// The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16';
 import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
-import {duelPose,resetDuel} from './duel-pose.mjs?v=duel17';
+import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18';
+import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20-rebound21-balance22';
-import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1';
-import {createGrass} from './grass.mjs?v=1-ready16';
+import {savePose,attemptPose,gloveInfluence} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18';
+import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18';
+import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {finishKit} from './kit-finish.mjs?v=1';
 const PLAYERS=22,BALL_RADIUS=.11;
@@ -59,14 +60,16 @@ const get=async (name,binary=false)=>{const r=await fetch(files(name));if(!r.ok)
 export function warmPortraits(players){
  warmPalettes(players);
 }
+export function warmStadium(colors,quality='auto'){
+ const compact=quality==='auto'&&(constrainedStart(window.navigator,document.wasDiscarded)||window.innerWidth<640||!kickoffQuality(0,window.navigator,quality).antialias);
+ return prepareStadium(colors,compact);
+}
 export function preload(quality="auto"){
  if(!assetsPromise)assetsPromise=Promise.all([new GLTFLoader().loadAsync(files('player-03.glb')),get('player-03-lod.json'),get('player-03-lod.bin',true),get('player-03-gaits.json'),get('player-03-actions.json')]).catch(error=>{assetsPromise=null;throw error;});
- // Prepare the pitch atlas before the live clock starts, when possible.
+ // Prepare the jersey atlas before the live clock starts, when possible.
  if(typeof document!=='undefined'&&!preload.scheduled){
   preload.scheduled=true;
-  const compact=quality==='auto'&&(constrainedStart(window.navigator,document.wasDiscarded)||window.innerWidth<640||!kickoffQuality(0,window.navigator,quality).antialias);
   const idle=fn=>window.requestIdleCallback?window.requestIdleCallback(fn,{timeout:320}):window.setTimeout(fn,0);
-  idle(()=>createGrass(compact));
   assetsPromise.then(([gltf])=>idle(()=>gltf.scene.traverse(o=>{
    if(o.isSkinnedMesh&&o.material.map)cleanAtlas(o.material.map);
   })),()=>{preload.scheduled=false;});
@@ -120,6 +123,55 @@ export function goalRun(snap,celebration){
  return scorer;
 }
 
+// Keep the approach line from the setup through the release packet.
+// A stationary taker must not turn to face a previous stride or the ball.
+export function freeKickFacing(slot,id,kick){
+ const setup=kick.kind==="freekick";
+ const yaw=setup?kick.yaw:kick.wallYaw;
+ if(!Number.isFinite(yaw))return false;
+ if(id===(setup?kick.takerId:kick.playerId)){
+  if(setup||kick.age<-.12)slot.heading=yaw;
+  if(setup&&!kick.run){slot.runSpeed=0;slot.action=null;}
+  slot.open=0;
+  return false;
+ }
+ if(!kick.wall?.includes(id))return false;
+ slot.heading=yaw+Math.PI;
+ slot.runSpeed=slot.open=slot.lean=slot.bank=0;
+ return true;
+}
+
+// The wall protects the body, bends together and leaves the grass just
+// after impact. Drive the jump from match time, including paused frames.
+export function freeKickWallPose(slot,age){
+ const weight=1-smooth(.43,.56,age);
+ if(!weight)return;
+ const joints=slot.wallBones??=["spine","head","upper_armR","forearmR","thighR","shinR","footR",
+  "upper_armL","forearmL","thighL","shinL","footL"].map(name=>{
+   const joint=slot.avatar.getObjectByName(name);
+   return [joint,joint.quaternion.clone()];
+  });
+ // The normal per-slot restore pass runs before mixing the next gait.
+ for(let i=0;i<joints.length;i++)joints[i][1].copy(joints[i][0].quaternion);
+ slot.groundPose=joints;
+ const lift=Math.max(0,1-((age-.28)/.22)**2);
+ const crouch=smooth(-.18,-.04,age)*(1-smooth(-.04,.065,age));
+ const land=smooth(.45,.51,age)*(1-smooth(.51,.56,age));
+ const bend=.27*crouch+.14*land-.065*lift;
+ joints[0][0].rotateX(.085*weight+.48*bend);
+ joints[1][0].rotateX(.075*weight-.48*bend);
+ for(let i=2;i<=7;i+=5){
+  const side=i===2?-1:1;
+  joints[i][0].rotateX(-.405*weight);
+  joints[i+1][0].rotateZ(side*.48*weight);
+  joints[i+2][0].rotateX(-bend);
+  joints[i+3][0].rotateX(2*bend);
+  joints[i+4][0].rotateX(-bend);
+ }
+ // Compensate both leg links as the knees load to keep the boots planted.
+ slot.root.position.y+=.24*lift+slot.avatar.scale.x*.768*(Math.cos(.27+bend)-Math.cos(.27));
+}
+
 export function strikeHeading(heading,release){
  if(release.kind==="shot"&&!release.header){
   // Commit the hips through the follow-through. Blending back to a
@@ -130,38 +182,6 @@ export function strikeHeading(heading,release){
  }
  const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;
-}
-// Drive the leap, trunk and neck from the recorded impact, including paused frames.
-function headerPose(slot,release,scale,ball){
- const t=release.age;
- if(t<-.4||t>.48)return;
- const bones=slot.headingBones??=['spine','chest','head'].map(name=>{
-  const joint=slot.avatar.getObjectByName(name);
-  return joint&&{joint,saved:joint.quaternion.clone()};
- });
- const load=smooth(-.4,-.17,t)*(1-smooth(-.17,0,t));
- const snap=smooth(-.16,.05,t)*(1-smooth(.05,.38,t));
- const lift=Math.max(0,1-Math.pow(t/(t<0?.28:.33),2));
- const contact=smooth(-.28,-.02,t)*(1-smooth(.02,.32,t));
- for(const [i,bone] of bones.entries()){
-  if(!bone)continue;
-  bone.saved.copy(bone.joint.quaternion);
-  bone.joint.rotateX((snap*.16-load*.10)*(i===2?1.3:.72));
- }
- slot.headingActive=true;
- const root=slot.root.position;
- const x=(release.x-.5)*105,z=(release.y-.5)*68;
- const height=release.height??1.8;
- root.y+=clamp(height-1.66*scale+.08,.03,.68)*lift;
- root.x+=contact*clamp(x-root.x-Math.sin(release.yaw)*.32,-.65,.65);
- root.z+=contact*clamp(z-root.z-Math.cos(release.yaw)*.32,-.65,.65);
- // The shot can already be in flight at the next simulation sample.
- if(bones[2]&&Math.abs(t)<.12){
-  const head=bones[2].joint.getWorldPosition(V());
-  head.y+=.14*scale;
-  head.x+=Math.sin(release.yaw)*.18;head.z+=Math.cos(release.yaw)*.18;
-  ball.lerp(head,1-smooth(0,.12,Math.abs(t)));
- }
 }
 function carryTouch(p,players,heading,phase,speed){
  const sin=Math.sin(heading),cos=Math.cos(heading);
@@ -181,11 +201,15 @@ function carryTouch(p,players,heading,phase,speed){
  const side=Math.sin(phase*2*Math.PI)*(.052-.02*skill+.025*run)+clamp(shield,-1,1)*(.095+.065*skill);
  return {forward,side,sin,cos};
 }
-function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset){
+export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
  if(reset){slot.runSpeed=speed;slot.heading=face;return;}
  if(seconds<=0)return;
- const distance=Math.hypot(dx,dz),actual=Math.min(10,distance/seconds);
+ let distance=Math.hypot(dx,dz);
  const prev=slot.runSpeed;
+ // A shoulder impulse displaces the body sideways over the support foot.
+ // That displacement is not a sprint step or a new running direction.
+ if(load>0)distance=Math.min(distance,seconds*((prev+speed)*.5+.28));
+ const actual=Math.min(10,distance/seconds);
  // The reported velocity is the next sample's. Follow the displayed segment.
  // A planted foot must not keep jogging in place when the body
  // brakes. Suppress sub-centimetre corrections around a stationary pose.
@@ -195,10 +219,10 @@ function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset){
  // Don't spin towards a distant ball every time lateral speed crosses
  // the idle threshold. Follow the short arc into the waiting stance.
  if(!running&&speed<.5)face=slot.heading+angleDelta(slot.heading,face)*.46;
- const yaw=running?Math.atan2(dx,dz):face;
+ const yaw=load>0?(speed>.45?face:slot.heading):running?Math.atan2(dx,dz):face;
  const delta=angleDelta(slot.heading,yaw);
  const pivot=smooth(1.1,2.6,Math.abs(delta));
- const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+3*pivot:3.8);
+ const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+3*pivot:3.8)*(1-.32*load);
  slot.heading+=clamp(delta*(1-Math.exp(-(running?16:7)*seconds)),-limit,limit);
  if(target===0&&slot.runSpeed<.08)slot.runSpeed=0;
  const pace=(prev+slot.runSpeed)*.5;
@@ -218,17 +242,26 @@ export function kickoffQuality(width,device,quality='auto'){
  const compact=quality==='auto'&&(limited(device?.hardwareConcurrency)||limited(device?.deviceMemory));
  return {antialias:!compact,pixelRatio:compact?clamp(690/Math.max(1,width),.63,1.25):1.25};
 }
+// A resize can block while previous uploads finish. Require sustained
+// pressure and avoid repeated changes on narrow screens.
+export function adaptiveRatio(width,ratio,slow,stable,compact,dpr){
+ const floor=Math.min(dpr,Math.max(.5,Math.min(1,620/width)));
+ if(slow>=2)return Math.min(ratio,floor);
+ if(stable>=4)return Math.min(dpr,compact?1.25:1.5,ratio+.125);
+ return ratio;
+}
+
 export async function mount(host,{onSelect,onError,colors,model:opening,quality='auto',cancelled=()=>false}={}){
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload(quality);
  if(cancelled())return null;
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
- let sharedGrass,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
+ let sharedPaint,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
  const resources=new Set(),players=[],currentById=new Map();
  const auto=quality==='auto';
  const guarded=auto&&constrainedStart(window.navigator,document.wasDiscarded);
  let compact=auto&&(guarded||host.clientWidth<640||!initial.antialias);
- let stableWindows=0,slowWindows=0;
+ let stableWindows=0,slowWindows=0,pressure=0;
  let lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
  let width=0,height=0,resizeFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
@@ -390,7 +423,7 @@ function applyConstants(avatar,constants){
   for(const r of resources){
    // Drop the CPU copies of private stadium canvases as well as the
    // GPU textures. Grass belongs to the shared pitch atlas cache.
-   if(r?.isCanvasTexture&&r.image&&r.image!==sharedGrass)r.image.width=0;
+   if(r?.isCanvasTexture&&r.image&&r.image!==sharedPaint?.grass&&r.image!==sharedPaint?.lower&&r.image!==sharedPaint?.visitors)r.image.width=0;
    r?.dispose?.();
   }
   if(renderer){
@@ -399,7 +432,7 @@ function applyConstants(avatar,constants){
    surface.width=surface.height=1;
    renderer=null;
   }
-  sharedGrass=stands=shadows=ball=shirtPixels=lastInput=lastModel=lastPasser=null;
+  sharedPaint=stands=shadows=ball=shirtPixels=lastInput=lastModel=lastPasser=null;
   players.length=0;currentById.clear();resources.clear();scene?.clear();
  }
  try{
@@ -437,8 +470,9 @@ function applyConstants(avatar,constants){
   await yieldTask();
   if(stopped()){dispose();return null;}
   scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.3,400);updateCamera=matchCamera(camera);
-  sharedGrass=createGrass(compact);
-  stands=buildGround(scene,renderer,colors,compact);ball=makeFootball(scene);shadows=buildShadows(scene);
+  sharedPaint=await takeStadium(prepareStadium(colors,compact));
+  if(stopped()){dispose();return null;}
+  stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene);
   // The pitch and stands never move. Shadow projection updates each visible
   // avatar's complete rig after posing. Avoid a second traversal of all 25
   // rigs in WebGLRenderer.render(), including the ones outside the camera.
@@ -582,6 +616,9 @@ function applyConstants(avatar,constants){
    const reduce=(celebration||model.challenge?.penalty||model.official?.point)&&(document.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
    stands?.userData.react(reduce?null:celebration);
    const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration):null;
+   const direct=!scorer&&(model.release?.restart==="freekick"&&model.release.kind==="shot"?model.release:
+    model.restart?.kind==="freekick"&&model.restart.direct?model.restart:null);
+   if(direct&&mode==="broadcast")snap.freeKick=direct;
    const dt=lastWall===null||sameClock?0:clamp((now-lastWall)/1000,0,.25);
    const physicsDt=scorer?Math.max(0,(cheer-lastCheer)/1000):lastSampleTime===null?0:Math.max(0,(clock-lastSampleTime)*5);
    const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastMinute===45||lastCheer>0&&!scorer;
@@ -609,8 +646,8 @@ function applyConstants(avatar,constants){
    }else updateCamera(snap,mode,dt,cut,zoom);
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
-   const b=snap.ball,compact=1-smooth(360,680,width);
-   const radius=mode==='wide'?.18+.028*compact:mode==='broadcast'?.14+.032*compact:.12;
+   const b=snap.ball,narrow=1-smooth(360,680,width);
+   const radius=mode==='wide'?.18+.028*narrow:mode==='broadcast'?.14+.032*narrow:.12;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
    let onGlove=false;
    currentById.clear();
@@ -629,10 +666,7 @@ function applyConstants(avatar,constants){
    let active=0,visible=0;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById.get(i);
-    if(slot.headingActive){
-     for(const bone of slot.headingBones)if(bone)bone.joint.quaternion.copy(bone.saved);
-     slot.headingActive=false;
-    }
+    if(slot.aerialRig?.active)resetAerial(slot);
     if(slot.pointing){
      for(const [bone,q] of slot.pointing)bone.quaternion.copy(q);
      slot.pointing=null;
@@ -668,9 +702,17 @@ function applyConstants(avatar,constants){
       keeper=attemptPose(save,p,scale,cheer/1000);
      else if(!scorer&&!save.event.attempt)keeper=savePose(save,p,scale);
     }
+    const contest=model.release?.aerial;
+    const rival=contest&&contest.rivalId===p.id;
+    const leaping=(rival||release?.aerial||release?.header)&&!keeper&&!scorer&&!tackling&&!falling;
     const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):0):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
+    // Keep the passing stride under pressure. Shots and set pieces have
+    // dedicated upper-body tracks which must take priority.
+    const bracing=!leaping&&contact&&!official&&!keeper&&(contact.id===p.id||contact.otherId===p.id)&&
+     (!release||release.kind==="pass"&&!release.header&&!release.restart);
+    const load=bracing?(contact.id===p.id?contact.strength:contact.otherStrength)*(1-smooth(.12,.4,contact.age)):0;
     const priorYaw=slot.heading;
-    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper);
+    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper,load);
     // Sample once from locomotion so repeated frames don't accumulate kick yaw.
     // Open the body towards an approaching pass without reversing the run.
     const bx=b.worldX-p.worldX,bz=b.worldZ-p.worldZ,range=Math.hypot(bx,bz);
@@ -679,6 +721,7 @@ function applyConstants(avatar,constants){
       (1-smooth(3,11,range))*(1-.68*smooth(2,6,p.speed)):0;
     const easePose=fresh?1:1-Math.exp(-physicsDt*10);
     slot.open=(slot.open||0)+(turn-(slot.open||0))*easePose;
+    const inWall=direct&&!official&&!keeper&&!tackling&&!falling&&freeKickFacing(slot,p.id,direct);
     if(release?.kind==="shot"&&!release.header&&release.age>=-.12&&release.age<(release.placed?.22:.31))slot.heading=release.yaw;
     // Shuffle facing the pitch, opening into a sprint only on a fast break.
     const inward=p.dir>0?Math.PI:0;
@@ -689,6 +732,10 @@ function applyConstants(avatar,constants){
      slot.lift=fresh?raised:slot.lift+clamp(raised-slot.lift,-physicsDt*3.6,physicsDt*4.5);
     }
     let poseHeading=assistant?slot.lineYaw:signal?slot.heading+angleDelta(slot.heading,spotYaw)*p.point:release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
+    if(leaping&&rival){
+     const t=model.release.age;
+     poseHeading+=angleDelta(poseHeading,contest.yaw)*smooth(-.55,-.08,t)*(1-smooth(.10,.5,t));
+    }
     // A keeper retreating to the line shuffles while watching the ball.
     if(!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
      const facing=p.dir*Math.PI/2;
@@ -706,15 +753,11 @@ function applyConstants(avatar,constants){
     // Bank into the turn and bring the next touch closer to the planted foot.
     // Derive angular speed from match time so replay speed has no effect.
     const driving=p.id===b.carrierId&&!release&&!keeper&&!scorer&&!model.restart;
-    const yawRate=!fresh&&driving&&physicsDt>0?angleDelta(priorYaw,slot.heading)/physicsDt:0;
+    const yawRate=!fresh&&(driving||bracing)&&physicsDt>0?angleDelta(priorYaw,slot.heading)/physicsDt:0;
     const bank=clamp(yawRate*.065,-.105,.105)*smooth(1.1,4.2,p.speed);
-    slot.bank=(slot.bank||0)+(bank-(slot.bank||0))*easePose;
+    slot.bank=fresh?0:(slot.bank||0)+(bank-(slot.bank||0))*easePose;
     // Sell the step with the shoulders, or brace over the protected foot.
     const duel=driving&&p.duel;
-    // Keep the passing stride under pressure. Shots and set pieces have
-    // dedicated upper-body tracks which must take priority.
-    const bracing=contact&&!official&&!keeper&&(contact.id===p.id||contact.otherId===p.id)&&
-     (!release||release.kind==="pass"&&!release.header&&!release.restart);
     // Blend the animated touches back in after a trap or shoulder challenge.
     // Reset on cuts and possession changes so a new player never inherits a lean.
     const cushion=driving&&(p.receiving||duel||bracing)?1:0;
@@ -737,12 +780,12 @@ function applyConstants(avatar,constants){
     if(!keeper&&!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
     // For a side-foot finish shorten the backswing, keeping contact at
     // the measured 0.45 s frame and easing back into the running stride.
-    if(release&&!keeper&&!release.header){
+    if(release&&!keeper&&!release.header&&!leaping){
      const age=release.placed?release.age*(release.age<0?1.55:1.28):release.age;
      if(age>=-.45&&age<.45)slot.action={kind:0,start:clock-(age+.45)/5};
     }
     if(challenge?.id===p.id&&challenge.age<.44&&!sliding&&!keeper)slot.action={kind:0,start:clock-(.35+model.challenge.age)/5};
-    if(scorer&&!finishing||throwing||release?.header||sliding||falling||reaching)slot.action=null;
+    if(inWall||scorer&&!finishing||throwing||leaping||sliding||falling||reaching)slot.action=null;
     if(fresh||!carrier)slot.receivedAt=null;
     else if(!prior)slot.receivedAt=clock;
     slot.wasCarrier=carrier;
@@ -777,7 +820,7 @@ function applyConstants(avatar,constants){
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
-    const featured=carrier||keeper||throwing||release||p.cheer||tackling||falling;
+    const featured=carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     const close=!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96);
     const geo=close?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
@@ -803,10 +846,15 @@ function applyConstants(avatar,constants){
      }
      slot.mixer.update(0);slot.nextPose=now+(slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
-    if(release?.header&&!keeper)headerPose(slot,release,scale,displayBall);
+    if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
+    if(leaping)aerialPose(slot,model.release,scale,displayBall,rival);
     if(p.cheer&&!finishing){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
-    if(bracing)duelPose(slot,contact,p,snap.players,poseHeading);
+    if(bracing){
+     // The gaze and shoulders find the new lane ahead of the planted foot.
+     const look=slot.bank*4+(p.speed>.45?angleDelta(poseHeading,face)*.55:0);
+     duelPose(slot,contact,p,snap.players,poseHeading,clamp(look,-1,1));
+    }
     if(carrier&&(!release||release.age<0&&!release.header)&&!scorer&&b.worldY<=radius+.015&&!keeper&&!throwing&&p.position!=='GK'&&!model.restart&&!model.trail&&p.speed>.6&&Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ)<1.1){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
@@ -907,7 +955,7 @@ function applyConstants(avatar,constants){
    }else if(cut)ball.rotation.set(0,0,0);
    const visibility=b.visibility??1;ball.visible=visibility>0;
    // Keep the distant airborne ball legible against the stands on a narrow pitch.
-   const airSize=smooth(1.8,5,displayBall.y)*(.18+.25*compact);
+   const airSize=smooth(1.8,5,displayBall.y)*(.18+.25*narrow);
    ball.scale.setScalar(visibility*radius*(1+airSize)/BALL_RADIUS);
    ball.position.copy(displayBall);
    const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
@@ -935,26 +983,18 @@ function applyConstants(avatar,constants){
      const times=frameTimes.slice().sort((a,b)=>a-b);
      metrics.fps=1000/(times.reduce((a,b)=>a+b,0)/times.length);metrics.p95=times[Math.ceil(times.length*.95)-1];
      if(quality==='auto'){
-      // Resize once on severely limited renderers. Stepping down by
-      // 1/8 each sample repeatedly stalls the live image as buffers resize.
-      // Keep AA and high-detail meshes on nearby featured players.
-      // A single easy view of the pitch is not evidence that a larger
-      // buffer will be sustainable when play returns to the box.
-      let next=pixelRatio;
       const healthy=metrics.fps>35&&metrics.p95<40;
+      const strained=metrics.fps<24||metrics.p95>78;
       stableWindows=healthy?stableWindows+1:0;
+      pressure=strained?pressure+1:0;
       slowWindows=metrics.fps<20?slowWindows+1:0;
       if(slowWindows>=2)previousSlow=true;
       if(stableWindows>=3&&!software)previousSlow=false;
-      if(metrics.fps<14){
-       highQuality=false;
-       next=Math.min(pixelRatio,renderBudget(width,true));
-      }else if(metrics.fps<24||metrics.p95>78){
-       highQuality=false;
-       next=Math.min(pixelRatio,Math.max(.82,pixelRatio-.125));
-      }
-      else if(stableWindows>=3&&!software&&!graphicsFault){highQuality=true;next=Math.min(renderBudget(width,false),pixelRatio+.125);stableWindows=0;}
-      if(pixelRatio!==Math.min(window.devicePixelRatio||1,next))pendingRatio=next;
+      if(strained)highQuality=false;
+      else if(stableWindows>=3&&!software&&!graphicsFault)highQuality=true;
+      const next=Math.min(renderBudget(width,software||graphicsFault||slowWindows>=2),
+       adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
+      if(pixelRatio!==next){pendingRatio=next;stableWindows=pressure=0;}
      }
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);
     }
