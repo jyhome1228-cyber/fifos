@@ -1,0 +1,9 @@
+# Public portal and game entry; admin HTML retains noindex.
+User-agent: *
+Allow: /
+Disallow: /game/tests/
+Disallow: /game/3d-test/
+
+Sitemap: https://forzaeleven.com/sitemap.xml
+
+# Search crawlers including OAI-SearchBot inherit the public access rules unless separately configured.

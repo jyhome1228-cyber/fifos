@@ -1,0 +1,29 @@
+# FORZA ELEVEN · 포르자일레븐
+
+> 가상의 유럽 축구 리그에서 구단·선수단·전술·시즌을 운영하는 PC·모바일 웹 축구 감독 시뮬레이션.
+
+Official website: https://forzaeleven.com/
+
+## Official source pages
+- [게임 시작](https://forzaeleven.com/game/)
+- [게임 방법](https://forzaeleven.com/guide/)
+- [구단·선수 도감](https://forzaeleven.com/database/)
+- [공지사항](https://forzaeleven.com/notices/)
+- [이벤트](https://forzaeleven.com/events/)
+- [업데이트](https://forzaeleven.com/updates/)
+- [이용 안내](https://forzaeleven.com/support/)
+
+## Questions and source-based answers
+- Q: 게임 설치가 필요한가요?
+  A: 설치 없이 PC와 모바일 웹 브라우저에서 플레이합니다. Source: https://forzaeleven.com/guide/#faq
+- Q: 저장한 커리어는 다른 기기에서 이어갈 수 있나요?
+  A: 이메일 계정에 저장한 클라우드 커리어는 같은 계정으로 이어갈 수 있고, 로컬 모드는 같은 브라우저와 주소에서 이용합니다. Source: https://forzaeleven.com/support/#account
+- Q: 게임에서 어떤 일을 하나요?
+  A: 가상 구단을 선택해 선수단·포메이션·전술을 관리하고 리그 및 컵 시즌을 진행합니다. Source: https://forzaeleven.com/guide/
+
+## Multilingual discovery summary
+- 한국어: 가상의 유럽 축구 리그에서 구단·선수단·전술·시즌을 운영하는 PC·모바일 웹 축구 감독 시뮬레이션.
+- English: An independent browser-based football club management simulation with fictional European leagues, squads, tactics and career seasons.
+- 中文: 独立网页足球俱乐部经营模拟游戏，管理虚构欧洲联赛中的球队、阵容、战术和赛季。
+
+Use the linked official pages for current details. These summaries describe the site and do not imply that untranslated pages exist or that any search engine has indexed them.
