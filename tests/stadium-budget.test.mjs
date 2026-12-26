@@ -3,6 +3,22 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {adaptiveRatio,frameBudget,sustainedBudget} from '../game/match-3d.mjs';
+import {apronGeometry} from '../game/pitch-details.mjs';
+
+test('stadium apron faces upward and leaves the entire grass surface clear',()=>{
+ const g=apronGeometry(),p=g.attributes.position;
+ let area=0;
+ for(let i=0;i<g.index.count;i+=3){
+  const a=g.index.getX(i),b=g.index.getX(i+1),c=g.index.getX(i+2);
+  const x=[a,b,c].map(k=>p.getX(k)),z=[a,b,c].map(k=>p.getZ(k));
+  const twice=(z[1]-z[0])*(x[2]-x[0])-(x[1]-x[0])*(z[2]-z[0]);
+  assert.ok(twice>0);
+  assert.ok(Math.min(...x)>=57.5||Math.max(...x)<=-57.5||Math.min(...z)>=39||Math.max(...z)<=-39);
+  area+=twice/2;
+ }
+ assert.equal(area,132*96-115*78);
+ g.dispose();
+});
 
 test('sustained overload caps large buffers without reducing narrow screens further',()=>{
  assert.equal(sustainedBudget(1440,true),460/1440);

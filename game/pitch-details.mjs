@@ -29,17 +29,28 @@ function addNetting(scene){
  const mat=new T.MeshBasicMaterial({map:net,side:T.DoubleSide,transparent:true,opacity:.69,depthWrite:false,toneMapped:false});
  mat.forceSinglePass=true;scene.add(new T.Mesh(g,mat));
 }
+// A full second plane 18 mm below the turf can win the depth test on
+// distant pixels. Keep just the apron, with a shared edge and one draw.
+export function apronGeometry(){
+ const g=new T.BufferGeometry(),points=[],indices=[];
+ for(const [x,z] of [[66,48],[57.5,39]])points.push(-x,0,-z, -x,0,z, x,0,z, x,0,-z);
+ for(let i=0;i<4;i++){
+  const next=(i+1)%4;
+  indices.push(i,next,i+4, next,next+4,i+4);
+ }
+ g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ g.setIndex(indices);
+ return g;
+}
 export function buildGround(scene,renderer,colors,compact=false,surfaces){
  scene.background=new T.Color(0x394b53);
  scene.add(new T.HemisphereLight(0xfffefa,0x959775,2.08));
  const sun=new T.DirectionalLight(0xfff5e5,2.75);sun.position.set(-44,73,-34);scene.add(sun);
  const fill=new T.DirectionalLight(0xe1eeff,.64);fill.position.set(14,29,44);scene.add(fill);
  const grass=new T.CanvasTexture(surfaces?.grass||createGrass(compact));grass.colorSpace=T.SRGBColorSpace;grass.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
- function surface(w,h,material,y){
-  const g=new T.PlaneGeometry(w,h);g.rotateX(-Math.PI/2);
-  const m=new T.Mesh(g,new T.MeshBasicMaterial({...material,toneMapped:false}));m.position.y=y;scene.add(m);
- }
- surface(132,96,{color:0x3b5334},-.018);surface(115,78,{map:grass},0);
+ const pitch=new T.PlaneGeometry(115,78).rotateX(-Math.PI/2);
+ scene.add(new T.Mesh(apronGeometry(),new T.MeshBasicMaterial({color:0x3b5334,toneMapped:false})));
+ scene.add(new T.Mesh(pitch,new T.MeshBasicMaterial({map:grass,toneMapped:false})));
  const stands=buildGrandstand(T,scene,colors,compact,surfaces);
  const positions=[],normals=[],colorsArray=[];
  function triangle(a,b,c,tint){
