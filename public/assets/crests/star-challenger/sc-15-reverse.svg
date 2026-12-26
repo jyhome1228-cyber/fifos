@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Warsaw Vistula Forge FC emblem">
+ <path d="M54 22H346L370 49V229L343 296 200 382 57 296 30 229V49Z" fill="#37454F" stroke="#CDD4D8" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M62 37H338L354 55V225L330 286 200 365 70 286 46 225V55Z" fill="none" stroke="#CDD4D8" stroke-width="3"/>
+ <path d="M62 96H338V221L313 269 200 336 87 269 62 221Z" fill="#A51F34"/>
+ <text x="200" y="79" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" font-weight="700" fill="#CDD4D8" letter-spacing="5">WARSAW</text>
+ <path d="M85 127H300L316 149 267 169H232L252 203 282 220V235H118V220L151 203 169 169H132Z" fill="#CDD4D8"/>
+ <path d="M85 127H300L316 149H115Z" fill="#FFFFFF"/>
+ <path d="M112 259L158 245 199 259 240 245 287 259" fill="none" stroke="#CDD4D8" stroke-width="8" stroke-linecap="square"/>
+ <path d="M145 280L174 269 200 280 226 269 255 280" fill="none" stroke="#CDD4D8" stroke-width="5"/>
+ <text x="200" y="308" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" letter-spacing="1">VISTULA FORGE</text>
+ <text x="200" y="337" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="700" fill="#CDD4D8" letter-spacing="2">1928</text>
+ </svg>

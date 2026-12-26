@@ -13,10 +13,20 @@ test("AI instance IDs isolated from original card IDs; staged pack remains empty
  const ai=R.materialize(data)[0],source=data.teams[0],known=new Set(source.players.map(p=>p.id));
  assert(ai.players.every(p=>!known.has(p.id)&&known.has(p.sourcePlayerId)&&p.aiOnly));
  assert.deepEqual(R.cardPool(data),[]);assert.equal(FIFOSLineup.defaultPlan(ai).ids.length,11);
- const bad=JSON.parse(JSON.stringify(data));bad.competition.enabled=true;bad.competition.status="ACTIVE";assert.throws(()=>R.validate(bad));
+ const bad=JSON.parse(JSON.stringify(data));bad.teams.pop();bad.competition.teamCountPrepared=bad.teams.length;bad.competition.playerCountPrepared=bad.teams.length*18;bad.competition.enabled=true;bad.competition.status="ACTIVE";assert.throws(()=>R.validate(bad));
 });
 test("16-team double round robin has 240 fixtures, 30 home/away matches for every participant",()=>{
  const ids=["USER",...Array.from({length:15},(_,i)=>"SC-"+String(i+1).padStart(2,"0"))],f=FIFOSCore.schedule(ids);
  assert.equal(f.length,240);assert.equal(new Set(f.map(x=>x.round)).size,30);
  for(const id of ids){assert.equal(f.filter(x=>x.home===id).length,15);assert.equal(f.filter(x=>x.away===id).length,15);}
+});
+
+test("all 15 clubs and 270 cards are prepared; activation is tested only on a copy",()=>{
+ assert.equal(data.teams.length,15);assert.equal(data.competition.playerCountPrepared,270);
+ const players=data.teams.flatMap(t=>t.players);
+ assert.equal(new Set(players.map(p=>p.id)).size,270);assert.equal(new Set(players.map(p=>p.name)).size,270);
+ const active=JSON.parse(JSON.stringify(data));active.competition.enabled=true;active.competition.status="ACTIVE";active.competition.cardPackEnabled=true;
+ R.validate(active);assert.equal(R.materialize(active).length,15);const cards=R.cardPool(active);assert.equal(cards.length,270);assert.equal(new Set(cards.map(p=>p.id)).size,270);
+ const aiIds=new Set(R.materialize(active).flatMap(t=>t.players.map(p=>p.id)));assert(cards.every(p=>!aiIds.has(p.id)));
+ assert.equal(data.competition.enabled,false);assert.deepEqual(R.cardPool(data),[]);
 });
