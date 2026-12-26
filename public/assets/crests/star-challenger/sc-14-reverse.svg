@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Athens Aegeon FC emblem">
+ <circle cx="200" cy="200" r="189" fill="#087895" stroke="#F5F5F7" stroke-width="8"/>
+ <circle cx="200" cy="200" r="173" fill="none" stroke="#F5F5F7" stroke-width="4"/>
+ <text x="200" y="81" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" font-weight="700" fill="#F5F5F7" letter-spacing="4">ATHENS</text>
+ <path d="M89 119 146 143 200 128 254 143 311 119 300 217Q300 258 200 286Q100 258 100 217Z" fill="#F5F5F7"/>
+ <path d="M112 150 181 167 200 196 219 167 288 150 281 213Q275 242 200 264Q125 242 119 213Z" fill="#103F57"/>
+ <circle cx="157" cy="199" r="28" fill="#087895" stroke="#F5F5F7" stroke-width="5"/>
+ <circle cx="243" cy="199" r="28" fill="#087895" stroke="#F5F5F7" stroke-width="5"/>
+ <circle cx="157" cy="199" r="9" fill="#F5F5F7"/>
+ <circle cx="243" cy="199" r="9" fill="#F5F5F7"/>
+ <path d="M188 224H212L200 245Z" fill="#F5F5F7"/>
+ <path d="M132 279Q166 267 200 279T268 279" stroke="#F5F5F7" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <text x="200" y="323" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" font-weight="700" fill="#F5F5F7" letter-spacing="2">AEGEON FC</text>
+ <text x="200" y="346" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="700" fill="#F5F5F7" letter-spacing="2">1930</text>
+ </svg>
