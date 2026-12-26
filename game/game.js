@@ -3024,9 +3024,26 @@ function formatLiveClock(s){
 }
 function livePhase(s){return s.finished?"경기 종료":s.firstKickoffDeadline?"전반 킥오프":s.secondKickoffDeadline?"후반 킥오프":s.halftimeBreak?"전반 종료":s.paused?"일시정지":s.minute===0?"킥오프":livePeriod(s)===1?"전반전":"후반전";}
 function broadcastProgress(s){return playedClock(s)/(90+addedMinutes(s,"first")+addedMinutes(s,"second"))*100;}
+// Use only revealed match incidents, never the engine's future full-time record.
+function broadcastDismissals(v,side){
+ const players=new Set();
+ let anonymous=0;
+ for(const e of v.incidents||[]){
+  if(e.type!=="red"||e.side!==side)continue;
+  if(e.playerId!=null&&e.playerId!=="")players.add(e.playerId);else anonymous++;
+ }
+ return players.size+anonymous;
+}
+function broadcastRedCards(v,side){
+ const count=broadcastDismissals(v,side);
+ return count?'<span class="broadcast-red-cards" role="img" aria-label="퇴장 '+count+'명" title="퇴장 '+count+'명">'+Array.from({length:count},()=>'<i class="broadcast-red-card" aria-hidden="true"></i>').join("")+'</span>':"";
+}
+function broadcastScoreKey(s,v){
+ return [livePhase(s),v.home.goals,v.away.goals,broadcastDismissals(v,"home"),broadcastDismissals(v,"away"),s.minute===45||s.minute===90].join("|");
+}
 function broadcastScore(s,visible=null){
  const f=s.fixture,v=visible||live.snapshot(f,s.minute),h=byClub(f.home),a=byClub(f.away),goals=v.events.filter(e=>e.type==="goal"),goalList=side=>goals.filter(e=>e.side===side).map(e=>'<span>'+esc(e.playerName)+' '+eventMinute(e)+'</span>').join("")||'<span class="broadcast-no-goal">—</span>';
- return '<div class="broadcast-score-main"><div class="broadcast-team home">'+logo(h,"broadcast-team-crest")+'<div><small>홈</small><strong>'+esc(h?.nameKo||f.home)+'</strong></div></div><div class="broadcast-score-center"><span class="broadcast-phase"><em class="air-tag">'+(s.finished?"FT":s.paused?"PAUSE":"LIVE")+'</em> '+esc(livePhase(s))+' <b>'+formatLiveClock(s)+'</b>'+((s.minute===45&&!s.secondKickoffDeadline&&(!s.halftimeShown||s.halftimeBreak)||s.minute===90)&&minuteSpan(s)>1?'<small class="broadcast-added-time" title="심판이 선언한 추가시간"> 추가 '+(minuteSpan(s)-1)+'분 </small>':"")+'</span><strong>'+v.home.goals+'<i>:</i>'+v.away.goals+'</strong></div><div class="broadcast-team away"><div><small>원정</small><strong>'+esc(a?.nameKo||f.away)+'</strong></div>'+logo(a,"broadcast-team-crest")+'</div></div><div class="broadcast-goals"><div>'+goalList("home")+'</div><div>'+goalList("away")+'</div></div><div class="broadcast-progress" role="progressbar" aria-label="경기 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.floor(broadcastProgress(s))+'"><i style="width:'+broadcastProgress(s)+'%"></i><span></span></div>';
+ return '<div class="broadcast-score-main"><div class="broadcast-team home">'+logo(h,"broadcast-team-crest")+'<div><small>홈'+broadcastRedCards(v,"home")+'</small><strong>'+esc(h?.nameKo||f.home)+'</strong></div></div><div class="broadcast-score-center"><span class="broadcast-phase"><em class="air-tag">'+(s.finished?"FT":s.paused?"PAUSE":"LIVE")+'</em> '+esc(livePhase(s))+' <b>'+formatLiveClock(s)+'</b>'+((s.minute===45&&!s.secondKickoffDeadline&&(!s.halftimeShown||s.halftimeBreak)||s.minute===90)&&minuteSpan(s)>1?'<small class="broadcast-added-time" title="심판이 선언한 추가시간"> 추가 '+(minuteSpan(s)-1)+'분 </small>':"")+'</span><strong>'+v.home.goals+'<i>:</i>'+v.away.goals+'</strong></div><div class="broadcast-team away"><div><small>'+broadcastRedCards(v,"away")+'원정</small><strong>'+esc(a?.nameKo||f.away)+'</strong></div>'+logo(a,"broadcast-team-crest")+'</div></div><div class="broadcast-goals"><div>'+goalList("home")+'</div><div>'+goalList("away")+'</div></div><div class="broadcast-progress" role="progressbar" aria-label="경기 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.floor(broadcastProgress(s))+'"><i style="width:'+broadcastProgress(s)+'%"></i><span></span></div>';
 }
 function broadcastCommands(s){
  const disabled=s.finished||!!s.firstKickoffDeadline||!!s.secondKickoffDeadline,d=details.normalize(s.detail),t=match.TACTICS[s.tactic]||match.TACTICS.balanced;
@@ -3387,7 +3404,7 @@ function spatialRefresh(s,controls=false){
  const reset=controls||s.spatialHighlightFixture!==s.fixture;
  const score=el.querySelector("#broadcast-score"),stats=el.querySelector("#broadcast-stats");
  if(score){
-  const key=[livePhase(s),v.home.goals,v.away.goals,s.minute===45||s.minute===90].join("|");
+  const key=broadcastScoreKey(s,v);
   if(reset||key!==cache.scoreKey){
    score.innerHTML=broadcastScore(s,v);cache.scoreKey=key;
   }else{

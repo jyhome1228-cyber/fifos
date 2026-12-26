@@ -301,3 +301,11 @@ body.game:has(#game-app[data-scene=live]) .game-utility-bar::before{
 
 /* Keep the whole portrait below the rating area, with extra headroom. */
 #game-app .pm-player-slot .fe-card:not(.fe-card-mini) .card-portrait{width:88%;left:6%;bottom:21.8%;border-radius:0}
+
+/* Broadcast scoreboard: one red card for each player actually sent off. */
+#game-app .broadcast-stadium .broadcast-red-cards{display:inline-flex;align-items:center;gap:3px;flex:none;vertical-align:middle}
+#game-app .broadcast-stadium .broadcast-red-card{display:block;flex:none;width:10px;height:14px;background:#f02d42;border:1px solid #ff8a91;box-shadow:0 1px 3px #07162799;border-radius:1px;box-sizing:border-box}
+@media(max-width:520px){
+ #game-app .broadcast-stadium .broadcast-red-cards{gap:2px}
+ #game-app .broadcast-stadium .broadcast-red-card{width:8px;height:11px}
+}
