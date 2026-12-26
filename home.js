@@ -5,33 +5,60 @@ const slides=[
  {title:["하부 리그에서","유럽의 정상까지."],desc:"승격을 넘어 리그 제패와 대항전 우승에 도전하세요.",url:"./guide/#season",link:"대회 안내"},
  {title:["첫 시즌,","어느 구단을 맡을까요?"],desc:"4개국 10개 리그, 188개 구단 중 나만의 팀을 선택하세요.",url:"./database/#clubs",link:"구단 도감"}
 ];
-let current=0,timer,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,interacting=false;
-const hero=$('.hero');
+const hero=$('.hero'),heroImages=all('.hero .visual img'),heroButtons=all('.hero .bars button'),pauseButton=$('.hero .pause'),motion=matchMedia('(prefers-reduced-motion: reduce)'),hoverCapable=matchMedia('(hover:hover)');
+let current=0,desired=0,timer,paused=motion.matches,userChosePlayback=false,inView=true,transitionId=0,copyAnimation=null,swipe=null;
+const keyboardFocus=()=>hero.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
+const interacting=()=>hoverCapable.matches&&hero.matches(':hover')||keyboardFocus()||swipe!==null;
 function clock(){
  clearTimeout(timer);
- $('.pause').textContent=paused?'▶':'Ⅱ';
- $('.pause').setAttribute('aria-label',paused?'자동 전환 재생':'자동 전환 일시정지');
- if(!paused&&!document.hidden&&!interacting)timer=setTimeout(()=>{show((current+1)%slides.length);clock()},8000);
+ pauseButton.textContent=paused?'▶':'Ⅱ';
+ pauseButton.setAttribute('aria-label',paused?'자동 전환 재생':'자동 전환 일시정지');
+ if(!paused&&!document.hidden&&inView&&!interacting())timer=setTimeout(()=>{show((desired+1)%slides.length)},8000);
 }
-function show(i){
- current=i;
- hero.dataset.slide=String(i);
- all('.visual img').forEach((img,j)=>img.classList.toggle('on',j===i));
- all('.bars button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
- const story=$('.story'),title=story.querySelector('strong'),slide=slides[i];
+async function show(i,manual=false){
+ desired=(i+slides.length)%slides.length;
+ const index=desired,id=++transitionId,img=heroImages[index];
+ clearTimeout(timer);
+ // Keep the current artwork visible while the next image finishes decoding.
+ if(!img.complete){img.loading='eager';try{await img.decode()}catch{/* Text and navy fallback remain usable. */}}
+ if(id!==transitionId)return;
+ current=index;
+ hero.dataset.slide=String(index);
+ heroImages.forEach((item,j)=>item.classList.toggle('on',j===index));
+ heroButtons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===index)));
+ const slide=slides[index],title=$('.hero .story strong'),desc=$('.hero .hero-desc'),secondary=$('#hero-secondary');
  title.replaceChildren(document.createTextNode(slide.title[0]),document.createElement('br'),document.createTextNode(slide.title[1]));
- story.querySelector('.hero-desc').textContent=slide.desc;
- const secondary=$('#hero-secondary');if(secondary){secondary.href=slide.url;secondary.textContent=slide.link}
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches) story.animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
+ desc.textContent=slide.desc;
+ secondary.href=slide.url;secondary.textContent=slide.link;
+ if(manual)$('.hero-status').textContent=(index+1)+' / '+slides.length+' · '+heroButtons[index].textContent.trim();
+ copyAnimation?.cancel();
+ if(!motion.matches&&typeof $('.hero-message').animate==='function')copyAnimation=$('.hero-message').animate([{opacity:.65,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+ clock();
 }
-all('.bars button').forEach((b,i)=>b.onclick=()=>{show(i);clock()});
-$('.pause').onclick=()=>{paused=!paused;interacting=false;clock()};
-// A tapped slide stays focused on mobile. Pause for keyboard navigation only.
-const keyboardFocus=()=>hero.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
-const interaction=()=>{interacting=hero.matches(':hover')&&matchMedia('(hover:hover)').matches||keyboardFocus();clock()};
-hero.addEventListener('pointerenter',interaction);hero.addEventListener('pointerleave',()=>{interacting=keyboardFocus();clock()});
-hero.addEventListener('focusin',interaction);hero.addEventListener('focusout',()=>setTimeout(interaction,0));
-document.addEventListener('visibilitychange',clock);clock();
+heroButtons.forEach((button,i)=>{
+ button.addEventListener('click',()=>show(i,true));
+ button.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();
+  const next=event.key==='Home'?0:event.key==='End'?slides.length-1:(i+(event.key==='ArrowRight'?1:slides.length-1))%slides.length;
+  heroButtons[next].focus();show(next,true);
+ });
+});
+pauseButton.addEventListener('click',()=>{paused=!paused;userChosePlayback=true;clock()});
+hero.addEventListener('pointerenter',clock);hero.addEventListener('pointerleave',clock);
+hero.addEventListener('focusin',clock);hero.addEventListener('focusout',()=>setTimeout(clock,0));
+document.addEventListener('visibilitychange',clock);
+motion.addEventListener?.('change',()=>{if(!userChosePlayback)paused=motion.matches;if(motion.matches)copyAnimation?.cancel();clock()});
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;clock()},{threshold:0.1}).observe(hero);
+hero.addEventListener('touchstart',event=>{if(event.touches.length!==1||event.target.closest('a,button'))return;swipe={x:event.touches[0].clientX,y:event.touches[0].clientY};clock()},{passive:true});
+hero.addEventListener('touchend',event=>{
+ if(!swipe)return;
+ const dx=event.changedTouches[0].clientX-swipe.x,dy=event.changedTouches[0].clientY-swipe.y;
+ swipe=null;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.7)show(desired+(dx<0?1:-1),true);else clock();
+},{passive:true});
+hero.addEventListener('touchcancel',()=>{swipe=null;clock()},{passive:true});
+clock();
 let country=0;const select=$('.filters select');
 function clubs(){
  const division=divisions[country][select.selectedIndex];
@@ -47,13 +74,6 @@ function choose(i){
  select.replaceChildren(...divisions[i].map((teams,j)=>new Option((j+1)+'부 · '+teams.length+'개 구단',j)));clubs();
 }
 all('.countries button').forEach((b,i)=>b.onclick=()=>choose(i));select.onchange=clubs;choose(0);
-
-let startX,startY;
-$('.hero').addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true});
-$('.hero').addEventListener('touchend',e=>{
- const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
- if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.7){show((current+(dx<0?1:2))%3);clock()}
-},{passive:true});
 
 // The board is the source of truth: the homepage follows its latest three published posts.
 (async function latestNotes(){

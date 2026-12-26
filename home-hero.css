@@ -1,0 +1,84 @@
+/* Homepage campaign, phase 2. Scoped so guide, magazine and in-game UI remain unchanged. */
+.home-page .portal-hero-grid{grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.home-page .portal-hero-grid .hero{display:flex;align-items:center;position:relative;isolation:isolate;height:clamp(410px,31vw,610px);min-height:0;aspect-ratio:auto;padding:clamp(28px,3.2vw,62px) clamp(26px,3.1vw,60px) 88px;background:#0c1b2e;overflow:hidden}
+.home-page .hero .visual{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden}
+.home-page .hero .visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .58s ease;object-position:center}
+.home-page .hero .visual img.on{opacity:1}
+.home-page .hero .visual img:nth-child(1){object-position:64% 27%}
+.home-page .hero .visual img:nth-child(2){object-position:61% 34%}
+.home-page .hero .visual img:nth-child(3){object-position:58% 48%}
+.home-page .hero[data-slide] .visual:after{background:linear-gradient(90deg,#08172bed 0%,#0b192bde 23%,#0b192b92 47%,#0a182b08 75%),linear-gradient(0deg,#0a172dc2 0%,transparent 27%);content:""}
+.home-page .hero .copy{position:relative;max-width:min(54%,490px);width:100%;padding:0;min-width:0}
+.home-page .hero .season{display:block;margin:0 0 12px;color:#dbe7f2;font-size:13px;line-height:1.4;font-weight:750;letter-spacing:.02em}
+.home-page .hero .story{font-size:clamp(31px,2.85vw,46px);line-height:1.2;letter-spacing:-.035em;font-weight:800;color:#fff;word-break:keep-all;overflow-wrap:anywhere;margin:0;min-height:2.4em}
+.home-page .hero .story strong{font-weight:800;max-width:none}
+.home-page .hero .hero-desc{font-size:clamp(14px,1.1vw,17px);line-height:1.65;letter-spacing:-.015em;max-width:100%;margin:13px 0 0;min-height:3.3em;color:#e5edf6;text-wrap:wrap}
+.home-page .hero .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.home-page .hero .actions>a{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:10px 17px;font-size:14px;line-height:1.25;font-weight:750;white-space:nowrap;border-radius:0;text-decoration:none}
+.home-page .hero .actions .play{background:#ceff39;color:#13243a;border-color:#ceff39}
+.home-page .hero .actions .play:hover{background:#e2ff8a;border-color:#e2ff8a;color:#13243a}
+.home-page .hero .actions #hero-secondary{background:#0d213b87;border-color:#c4d3e09c;color:#fff}
+.home-page .hero .actions #hero-secondary:hover{background:#fff;color:#13243a}
+.home-page .hero .actions .hero-events{padding-inline:8px;background:transparent;border-color:transparent;color:#e7eef6;text-decoration:underline;text-underline-offset:4px}
+.home-page .hero .actions .hero-events:hover{color:#fff;background:transparent}
+.home-page .hero .actions a:focus-visible,.home-page .hero .controls button:focus-visible,.home-page .portal-aside .event-teaser:focus-visible{outline:2px solid white;outline-offset:-3px}
+.home-page .hero .controls{position:absolute;left:clamp(26px,3.1vw,60px);right:clamp(26px,3.1vw,60px);bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.home-page .hero .bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;flex:1;max-width:430px;min-width:0}
+.home-page .hero .bars button,.home-page .hero .pause{display:grid;place-items:center;min-height:44px;height:44px;min-width:0;width:auto;padding:0 8px;font-size:13px;font-weight:700;line-height:1.25;color:#e7edf4;border:1px solid #ffffff48;border-bottom:3px solid transparent;background:#0d1f35ba;white-space:nowrap}
+.home-page .hero .bars button[aria-pressed=true]{color:#fff;background:#1c3855;border-color:#7893ab;border-bottom-color:#ceff39}
+.home-page .hero .bars button:hover:not([aria-pressed=true]){background:#213b54}
+.home-page .hero .pause{flex:0 0 44px;width:44px;border-bottom:1px solid #ffffff48;font-size:16px}
+.home-page .hero .pause:hover{background:#213b54}
+.home-page .hero .hero-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.home-page .portal-aside{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.home-page .portal-aside .event-teaser{display:flex;align-items:flex-end;padding:clamp(17px,1.6vw,30px);min-width:0;min-height:0;background:#13243a;transition:box-shadow .2s ease;isolation:isolate}
+.home-page .portal-aside .event-teaser img{object-fit:cover;object-position:center 42%;transition:transform .6s ease}
+.home-page .portal-aside .event-teaser.weekend-card img{object-position:center 38%}
+.home-page .portal-aside .event-teaser:not(.weekend-card) img{object-position:65% center}
+.home-page .portal-aside .event-teaser::after{background:linear-gradient(0deg,#071426f5 0%,#071426be 28%,#07142632 67%,#07142612 100%),linear-gradient(90deg,#09192b38,transparent)}
+.home-page .portal-aside .event-teaser div{max-width:100%;gap:5px;position:relative;min-width:0}
+.home-page .portal-aside .event-teaser div>span{color:#e0f2ba;font-size:12px;line-height:1.3;font-weight:700}
+.home-page .portal-aside .event-teaser strong{font-size:clamp(20px,1.55vw,27px);line-height:1.2;font-weight:800;letter-spacing:-.025em;word-break:keep-all}
+.home-page .portal-aside .event-teaser small{max-width:100%;font-size:13px;color:#e8eff7;line-height:1.5;word-break:keep-all}
+@media(hover:hover){.home-page .portal-aside .event-teaser:hover img{transform:scale(1.035)}.home-page .portal-aside .event-teaser:hover strong{text-decoration:underline;text-underline-offset:4px}}
+@media(min-width:761px) and (max-width:1100px){
+ .home-page .portal-hero-grid{grid-template-columns:minmax(0,1fr)}
+ .home-page .portal-hero-grid .hero{height:clamp(360px,43vw,480px)}
+ .home-page .hero .copy{max-width:min(58%,460px)}
+ .home-page .hero .story{font-size:clamp(32px,4vw,41px)}
+ .home-page .portal-aside{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
+ .home-page .portal-aside .event-teaser{width:100%;min-height:150px;aspect-ratio:2.35}
+}
+@media(max-width:760px){
+ .home-page .portal-hero-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .home-page .portal-hero-grid .hero{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-items:start;height:auto;min-height:0;padding:0;aspect-ratio:auto;max-width:none}
+ .home-page .hero .visual{position:relative;inset:auto;height:auto;aspect-ratio:16/9;z-index:0;background:#0d2036}
+ .home-page .hero .visual img:nth-child(n){object-fit:contain;object-position:center}
+ .home-page .hero[data-slide] .visual:after{background:linear-gradient(0deg,#0c1b2e44,transparent 30%)}
+ .home-page .hero .copy{max-width:none;padding:18px 16px 14px}
+ .home-page .hero .season{font-size:12px;margin-bottom:8px}
+ .home-page .hero .story{font-size:clamp(24px,5.8vw,33px);min-height:2.4em;line-height:1.2;letter-spacing:-.025em}
+ .home-page .hero .hero-desc{font-size:14px;line-height:1.55;margin-top:9px;min-height:3.1em}
+ .home-page .hero .actions{margin-top:12px;gap:6px}
+ .home-page .hero .actions>a{padding:9px 12px;min-height:44px;font-size:13px}
+ .home-page .hero .actions .hero-events{padding-inline:4px}
+ .home-page .hero .controls{position:relative;inset:auto;padding:0 16px 16px;gap:6px;justify-content:space-between}
+ .home-page .hero .bars{max-width:none}
+ .home-page .hero .bars button,.home-page .hero .pause{height:44px;min-height:44px;font-size:12px;padding:0 4px}
+ .home-page .hero .pause{width:44px;flex-basis:44px;font-size:16px}
+ .home-page .portal-aside{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:10px}
+ .home-page .portal-aside .event-teaser{min-height:136px;padding:11px}
+ .home-page .portal-aside .event-teaser strong{font-size:17px}
+ .home-page .portal-aside .event-teaser div>span{font-size:11px}
+ .home-page .portal-aside .event-teaser small{font-size:11px}
+}
+@media(max-width:360px){
+ .home-page .hero .copy{padding-inline:12px}
+ .home-page .hero .controls{padding-inline:12px}
+ .home-page .hero .story{font-size:23px}
+ .home-page .hero .actions>a{padding-inline:9px;font-size:12px}
+ .home-page .hero .actions .hero-events{padding-inline:3px}
+ .home-page .portal-aside .event-teaser{min-height:132px;padding:10px}
+ .home-page .portal-aside .event-teaser strong{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.home-page .hero .visual img,.home-page .portal-aside .event-teaser img{transition:none!important}.home-page .portal-aside .event-teaser:hover img{transform:none}}
