@@ -10,6 +10,11 @@
  // Small changes in control, acceleration and anticipation matter on short
  // runs where almost nobody reaches top speed. Bound extremes for poor fits.
  const skillDelta=(skill,center=75)=>clamp(skill-center,-28,26);
+ // Exceptional ratings remain better, but their marginal gains in a single
+ // duel or shot diminish; pace, control and strength must not compound into
+ // an almost guaranteed dribble or finish.
+ const eliteSkill=skill=>skill<=82?skill:82+(skill-82)*.52;
+ const dangerousCarrier=p=>p&&p.row>0&&(p.shoot*.60+p.dribble*.40>=86||p.shotCount>=4&&p.shoot>=80);
  const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
  const mentality=t=>({ultraDefensive:-2,defensive:-1,balanced:0,attacking:1,ultraAttacking:2}[t]||0);
  const flankPreference=(detail,y,d)=>detail.direction==="left"?clamp((34-y)*d/20,-1,1):detail.direction==="right"?clamp((y-34)*d/20,-1,1):detail.direction==="center"?1-Math.abs(y-34)/17:0;
@@ -460,7 +465,8 @@
    const distanceCost=Math.abs(len-range)*.21+extraDistance*(direct?0.20:short?0.46:0.36);
    const ambition=mentality(p.tactic);
    const forwardBias=ambition>0?ambition*clamp(gain,-10,18)*.04:ambition<0?(-ambition)*(.15*Math.min(clearance,8)+(facing<48&&space>5?.14*Math.max(0,gain):0)):0;
-   const score=forwardBias+receiving+cutback+switchLane+outlet-recycle+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
+   const markedOutlet=dangerousCarrier(q)&&ahead>64?clamp((6-space)*.85,0,3.8):0;
+   const score=forwardBias+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
    const candidate={q,point,len,clearance,value:score,space,gain};if((!accept||accept(candidate))&&score>value){value=score;best=candidate;}
   }return best;
  }
@@ -657,6 +663,12 @@
   }
   if(!w.restart&&!own&&p===press){return{x:clamp(b.x+(owner?.vx||0)*.20,.8,W-.8),y:clamp(b.y+(owner?.vy||0)*.20,.8,H-.8)};}
   if(!w.restart&&!own&&p===cover){
+   if(owner&&dangerousCarrier(owner)&&bd<38&&distance(p,b)<17){
+    // A second marker protects the goal-side lane without both players
+    // rushing the ball or weakening the entire defensive line.
+    const behind=clamp(bd*.17,2.4,4.4);
+    return {x:fx(Math.max(2,bd-behind),d),y:clamp(lerp(b.y,34,.23)+Math.sign(b.y-(press?.y??p.y))*1.1,3,H-3)};
+   }
    if(owner&&p.detail.pressing==="high"&&row>1&&distance(p,b)<19){
     return {x:clamp(b.x-d*2.4,2,W-2),y:clamp(b.y+(b.y<34?2.6:-2.6),3,H-3)};
    }
@@ -687,10 +699,17 @@
     const weak=(p.ay-34)*(b.y-34)<0;
     tx-=retreat*(weak?.8:1);
     ty=lerp(ty,34,weak?.17:.04);
-    let threat=null,score=0;
+    let threat=null,score=0,marked=null,markScore=0;
     for(const q of w.players){
      if(!q.active||q.side===p.side||q===owner||!front(q))continue;
      const run=-q.vx*d,gap=depth(q,d)-depth(p,d),lateral=Math.abs(q.y-p.y);
+     // Track a dangerous striker before the pass arrives. The centre back
+     // in their channel shades the receiver, while the other holds shape.
+     if(dangerousCarrier(q)&&p.position==="CB"&&bd<48&&gap> -5&&gap<14&&lateral<12&&
+        (q.y<34)===(p.ay<34)){
+      const v=14-lateral-Math.abs(gap)*.35;
+      if(v>markScore){marked=q;markScore=v;}
+     }
      if(run<1.4||gap< -7||gap>10||lateral>9)continue;
      const value=run-lateral*.45-Math.abs(gap)*.18;
      if(value>score){threat=q;score=value;}
@@ -698,6 +717,11 @@
     if(threat){
      tx=lerp(tx,Math.min(tx,depth(threat,d)-1.6),.48);
      ty=lerp(ty,threat.y+threat.vy*.25,.37);
+    }
+    if(marked){
+     const follow=clamp(.46+skillDelta(p.def)*.005,.34,.58);
+     tx=lerp(tx,Math.min(tx,depth(marked,d)-1.8),follow);
+     ty=lerp(ty,marked.y+marked.vy*.18,follow);
     }
    }
   }
@@ -908,12 +932,13 @@
   // Finish toward the larger exposed side of goal; skill and pressure control
   // dispersion. The keeper must still intercept the actual moving ball.
   const long=!set&&!one&&d>=20;
+  const accuracy=pk?p.shoot:eliteSkill(p.shoot),airAccuracy=eliteSkill(p.physical);
   const projected=g?(g.y-34)+(g.vy||0)*.12-(origin.y-34)*depth(g,g.dir)/Math.max(2,c.forward):0;
   const sign=Math.abs(projected)>.32?-Math.sign(projected):c.dy>2?-Math.sign(origin.y-34):rng()<.5?-1:1,
    aim=34+sign*(pk?2.3+rng()*.55:one?1.85+rng()*.85:1.45+rng()*1.35),
-   error=(rng()+rng()-1)*(pk?2.35+(80-p.shoot)*.035:one?7.0+(82-p.shoot)*.10+d*.10:fk?6.6+(80-p.shoot)*.10+d*.08:header?10.6+(85-p.physical)*.12+d*.14:9.5+(85-p.shoot)*.13+d*.14+(c.pressure<3?2.0:0)),
-   spread=one?clamp(.43+(80-p.shoot)*.003+(c.pressure<3?.06:0),.29,.55):long?.61:fk?.63:!set&&c.clear?.75:0,
-   point={x:p.dir>0?W:0,y:aim+error*(spread?spread*w.dispersion:pk?1:w.dispersion*(header?1.38-(p.physical-75)*.008:(1.43-(p.shoot-75)*.006)))};
+   error=(rng()+rng()-1)*(pk?2.35+(80-p.shoot)*.035:one?7.0+(82-accuracy)*.10+d*.10:fk?6.6+(80-accuracy)*.10+d*.08:header?10.6+(85-airAccuracy)*.12+d*.14:9.5+(85-accuracy)*.13+d*.14+(c.pressure<3?2.0:0)),
+   spread=one?clamp(.43+(80-accuracy)*.003+(c.pressure<3?.06:0),.29,.55):long?.61:fk?.63:!set&&c.clear?.75:0,
+   point={x:p.dir>0?W:0,y:aim+error*(spread?spread*w.dispersion:pk?1:w.dispersion*(header?1.38-(airAccuracy-75)*.008:(1.43-(accuracy-75)*.006)))};
   // An unguarded tap-in needs a compact push, not a full-power drive.
   const sitter=!pk&&!fk&&!header&&c.clear&&c.forward<8&&dy<5&&c.pressure>1.6;
   if(one&&!sitter){
@@ -935,7 +960,7 @@
   if(!pk&&!fk&&!header&&(needsTurn(p)||!strideAligned(p,point.x-origin.x,point.y-origin.y))){
    p.tx=goal(p.dir).x;p.ty=34;w.phase="슈팅 준비";return false;
   }
-  p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,xg:quality,keeperId:g?.id,finish:header?p.physical:p.shoot,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
+  p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
   if(header){
    // Aim a nod down or across the goal. Flight still has to beat the
    // defence, goalkeeper and bar, including any offside review.
@@ -1050,16 +1075,17 @@
   // Low pressure holds shape outside the defensive third until the ball comes close.
   const hold=owner&&first?.detail.pressing==="low"&&depth(b,first.dir)>35&&distance(first,b)>10;
   const press=hold?null:first,cover=second;
-  const support=owner&&cover?.detail.pressing==="high"&&cover.row>1&&distance(cover,b)<19?cover:null;
+  const doubleCover=owner&&cover&&dangerousCarrier(owner)&&depth(b,cover.dir)<38&&backup<17;
+  const support=owner&&cover&&(doubleCover||cover.detail.pressing==="high"&&cover.row>1&&backup<19)?cover:null;
   for(const p of players){p.think-=DT;const urgent=p===owner||p.row===0&&depth(b,p.dir)<27||p.id===w.restart?.takerId||!w.restart&&(p===press||p===support||p===chasers.support[p.side]||p===chasers[p.side]&&!b.owner);
-   if(p.think<=0||urgent){const target=targetFor(p,w,owner,press,p===cover&&(p.detail.pressing!=="low"||depth(b,p.dir)<28)?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
+   if(p.think<=0||urgent){const target=targetFor(p,w,owner,press,p===cover&&(doubleCover||p.detail.pressing!=="low"||depth(b,p.dir)<28)?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
    // A side protecting a lead slows the carry; a chasing side drives
    // forward, still subject to the player's pace, close control and fatigue.
    const cut=owner===p?Math.min(1,Math.abs(p.cutOffset||0)/5):0;
    const breaking=w.counter?.side===p.side&&w.time<w.counter.until&&front(p);
    const plant=p.duel?.kind==="feint"&&p.hold-p.duel.start<.22?.8:p.duel?.kind==="shield"?.87:1;
    const sprint=owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:1);
-   const max=sprint*(6.875+skillDelta(p.pace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(p.dribble)*.003:urgent||breaking?1:.84);
+   const max=sprint*(6.875+skillDelta(p.pace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(eliteSkill(p.dribble))*.003:urgent||breaking?1:.84);
    const throwing=w.restart?.kind==="throw"&&p.id===w.restart.takerId;
    const returning=w.lastStrike?.restart==="throw"&&p.id===w.lastStrike.playerId;
    const line=throwing?0:returning?Math.min(.65,Math.max(0,w.time-w.lastStrike.time-.42)*2):.65;
@@ -1150,12 +1176,13 @@
    const inArea=shotDist>=88.5&&Math.abs(owner.y-34)<=20.15;
    const trait=root.FIFOSDiscipline.tendencies(policy),foulChance=clamp((threat?.row===0?.075:.290)*(0.72+trait.foul*.0065)*(0.78+trait.strictness*.0048)*(threat?.detail.pressing==="high"?1.25:threat?.detail.pressing==="low"?.80:1)*(owner.dribble>threat?.def?1.14:1)*(inArea?.30:1)*(incidents.some(e=>e.playerId===threat?.id&&e.type==="yellow")?.72:1),.02,.62);
    const gap=threat?distance(threat,b):99,behind=threat&&(owner.x-threat.x)*d>.6;
-   const reach=threat?clamp(1.85+skillDelta(threat.def,owner.dribble)*.011-(owner.duel?.kind==="shield"?owner.duel.weight*.32:0),1.44,2.16):0;
+   const control=eliteSkill(owner.dribble),strength=eliteSkill(owner.physical);
+   const reach=threat?clamp(1.85+skillDelta(threat.def,control)*.011-(owner.duel?.kind==="shield"?owner.duel.weight*.32:0),1.44,2.16):0;
    if(threat&&pressure<(threat.row===0?1.65:inArea?1.4:2.65)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<rate(foulChance*(behind?1.23:1))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
    }
-   if(threat&&gap<reach&&threat.row!==0&&owner.hold>.26&&rng()<rate(clamp((behind?.09:.245)+(threat.def-owner.dribble)*.005+(threat.physical-owner.physical)*.0025,.055,.35))){w.challenge={...challengePose(w,owner,threat),kind:"tackle",foul:false};count(w,threat.side,"tackles");pickUp(w,threat);w.phase="볼 탈취 · 역습";return;}
+   if(threat&&gap<reach&&threat.row!==0&&owner.hold>.26&&rng()<rate(clamp((behind?.09:.245)+(threat.def-control)*.005+(threat.physical-strength)*.0025,.055,.35))){w.challenge={...challengePose(w,owner,threat),kind:"tackle",foul:false};count(w,threat.side,"tackles");pickUp(w,threat);w.phase="볼 탈취 · 역습";return;}
    const chance=chanceFor(owner,opp);
    if(chance.d<19&&needsTurn(owner)&&chance.dy<14){
     owner.tx=goal(d).x;owner.ty=34;w.phase="슈팅 준비";return;
