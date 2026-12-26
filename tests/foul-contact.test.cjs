@@ -57,7 +57,14 @@ for(const [kind,options] of [["trip",{}],["slide",{fast:true}],["keeper",{keeper
    assert.equal(placed.challenge,null);
    assert.ok(dist(at.ball,setup.ball)>5);
    assert.equal(setup.ball.x,94/S.W);assert.equal(setup.ball.y,.5);
-   assert.ok(dist(setup.ball,find(setup,d.playerId))<1);
+   const runner=find(setup,d.playerId);
+   assert.ok(dist(setup.ball,runner)>2.5&&dist(setup.ball,runner)<4);
+   assert.ok(frames.some(t=>t.restart?.kind==="penalty"&&dist(t.ball,find(t,d.playerId))<1.45));
+   const signal=FIFOSPitch.spatialFrame(session,1,d.at+.08,{});
+   assert.ok(signal.official.point>.95);
+   assert.equal(signal.official.spotX,94/S.W);
+   assert.ok(Math.hypot(signal.official.vx*S.W,signal.official.vy*S.H)>0);
+   assert.ok(!FIFOSPitch.spatialFrame(session,1,d.at-.02,{}).official.point);
    assert.ok(r.timeline.some(e=>e.restart==="penalty"&&e.decisionId===d.decisionId&&e.at>setup.step/S.STEPS));
   }
  });

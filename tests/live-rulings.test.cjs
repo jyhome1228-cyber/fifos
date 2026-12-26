@@ -151,3 +151,22 @@ for(const view of ["2d","3d"])for(const speed of [1,4]){
  assert.ok(s.spatialProgress>.52&&!s.ruling);
  assert.equal(alerts.length,1);
 }
+
+// The penalty whistle precedes the kick. Save and wide attempts must
+// interrupt the award just like a goal, without incrementing the score.
+for(const type of ["goal","save","miss"])for(const speed of [1,4]){
+ const call={type:"penalty",minute:13,side:"home",at:.12,decisionId:"spot"};
+ const kick={...call,type,restart:"penalty",xg:.78,at:.69};
+ const {s,alerts,frame,visible}=setup({speed,timeline:[kick],decisions:[call]});
+ frame(190);
+ assert.equal(alerts.at(-1).type,"penalty");
+ assert.equal(visible().events.length,0);
+ for(let n=0;n<28&&!s.ruling&&!s.goalScene;n++)frame(100);
+ assert.equal(alerts.at(-1).type,type);
+ assert.equal(visible().home.goals,Number(type==="goal"));
+ assert.equal(s.spatialProgress,kick.at);
+ frame(950);
+ assert.ok(s.ruling||s.goalScene);
+ frame(950);
+ assert.ok(!s.ruling&&!s.goalScene);
+}

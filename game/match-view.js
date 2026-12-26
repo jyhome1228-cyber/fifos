@@ -387,9 +387,10 @@
    const [x,y]=xy(model.official);
    ctx.save();ctx.fillStyle="#daff14";ctx.strokeStyle="#121a25";ctx.lineWidth=2;
    ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.stroke();
-   if(model.restart?.kind==="penalty"){
-    const angle=Math.atan2(by-y,bx-x);
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+17*Math.cos(angle),y+17*Math.sin(angle));ctx.stroke();
+   if(model.official.point>0){
+    const [px,py]=xy({x:model.official.spotX,y:.5});
+    const angle=Math.atan2(py-y,px-x);
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+21*model.official.point*Math.cos(angle),y+21*model.official.point*Math.sin(angle));ctx.stroke();
    }
    ctx.restore();
   }
@@ -513,12 +514,12 @@
     ball.height=lerp(release.height*4,other.height||0,blend);ball.carrierId=null;
    }
   }
-  if(release&&(release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20){
+  if(release&&(release.restart==="penalty"||release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20){
    const u=release.age/Math.max(.001,release.age+(toStep-at)*.1);
    ball.x=lerp(release.x,to.x,u);ball.y=lerp(release.y,to.y,u);
    ball.height=lerp(release.restart==="throw"?8.2:.48,to.height||0,u);
   }
-  if(release?.age<0&&["kickoff","goalkick"].includes(a.restart?.kind)&&!b.restart)Object.assign(ball,from);
+  if(release?.age<0&&["kickoff","goalkick","penalty"].includes(a.restart?.kind)&&!b.restart)Object.assign(ball,from);
   // At a scored shot the engine resets the ball to the centre spot in
   // the same step. Preserve its final segment through the goal plane.
   const inSegment=e=>e.minute===minute&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6;
@@ -583,6 +584,12 @@
    x:lerp(ref.x,nextRef.x,t),y:lerp(ref.y,nextRef.y,t),
    vx:lerp(ref.vx,nextRef.vx,t),vy:lerp(ref.vy,nextRef.vy,t)
   }:null;
+  if(official&&ref.pointAge!=null&&!s.ruling){
+   const age=ref.pointAge+(at-fromStep)*.1;
+   official.point=clamp((age-.04)/.26,0,1)*clamp((1.04-age)/.24,0,1);
+   official.spotX=ref.spotX;
+   if(age>=1.04)official.card=ref.card;
+  }
   const sample=t<.5?a:b,tackle=sample.challenge;
   const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-sample.step)*.1}:null;
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";

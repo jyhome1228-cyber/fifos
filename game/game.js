@@ -1015,9 +1015,9 @@ function crownShow(f,champion=false,replaySeason=""){
   const aim=[24,81,64,17,46,73,28,49,83,21,62,35][(n+11)%12]+"%";
   const side=i=>{const id=i?f.away:f.home,list=kicks.filter((_,j)=>j%2===i);
    return '<div class="pen-club">'+crest(id)+'<b>'+team(id)+'</b><strong>'+list.filter((g,j)=>2*j+i<n&&g).length+'</strong><div>'+Array.from({length:Math.max(5,Math.ceil(n/2))},(_,j)=>{const played=2*j+i<n;return '<i class="'+(played?list[j]?"in":"out":"")+'">'+(played?list[j]?"✓":"×":"·")+'</i>'}).join("")+'</div></div>'};
-  const turn=n?team(n%2?f.home:f.away)+" · "+(kicks[n-1]?"성공":"실패"):"첫 번째 키커 준비";
-  dialog.innerHTML='<div class="pen-night"><div class="cup-ceremony-brand">'+brand+'</div><small>'+esc(name)+' · '+f.homeGoals+' : '+f.awayGoals+'</small><h2>승부차기</h2><div class="pen-line">'+side(0)+side(1)+'</div><div class="pen-net" aria-hidden="true"><i class="'+(n?kicks[n-1]?"hit":"miss":"")+'" style="--aim:'+aim+'"></i></div><p aria-live="polite">'+(ended?team(title)+" 승리":(n>10?"서든데스 · ":"")+turn)+'</p><button class="button" data-end-show>'+(ended?celebrateAfterPens?"우승 연출":"결과 확인":"건너뛰기")+'</button></div>';
-  if(!ended)timer=setTimeout(paintNext,950);
+  const turn=n?'<strong class="pen-result '+(kicks[n-1]?'in':'out')+'">'+(kicks[n-1]?"골!":"실축!")+'</strong> '+team(n%2?f.home:f.away):"첫 번째 키커 준비";
+  dialog.innerHTML='<div class="pen-night"><div class="cup-ceremony-brand">'+brand+'</div><small>'+esc(name)+' · '+f.homeGoals+' : '+f.awayGoals+'</small><h2>승부차기</h2><div class="pen-line">'+side(0)+side(1)+'</div><div class="pen-net" aria-hidden="true"><i class="'+(n?kicks[n-1]?"hit":"miss":"")+'" style="--aim:'+aim+'"></i></div><p aria-live="polite">'+(ended?turn+" · "+team(title)+" 승리":(n>10?"서든데스 · ":"")+turn)+'</p><button class="button" data-end-show>'+(ended?celebrateAfterPens?"우승 연출":"결과 확인":"건너뛰기")+'</button></div>';
+  if(!ended)timer=setTimeout(paintNext,1450);
  }
  function paintNext(){if(dialog.open){const focused=dialog.contains(document.activeElement);n++;paint();if(focused)dialog.querySelector("[data-end-show]")?.focus({preventScroll:true})}}
  dialog.onclick=e=>{if(!e.target.closest("[data-end-show]"))return;
@@ -3366,14 +3366,15 @@ function showPitchGoal(s,e){
  const scorer=e.playerName||team?.players?.find(p=>p.id===e.playerId)?.nameKo||team?.nameKo||"득점";
  const minute=e.minute?eventMinute(e)+" ":"";
  const timeline=s.fixture.report?.timeline||[],index=timeline.indexOf(e);
- const moment=index<0?null:goalMoment(timeline.slice(0,index+1).filter(g=>g.type==="goal"));
+ const missed=e.restart==="penalty"&&e.type!=="goal";
+ const moment=missed||index<0?null:goalMoment(timeline.slice(0,index+1).filter(g=>g.type==="goal"));
  const own=s.fixture[e.side]===s.previous.clubId;
  const crest=team?.crest?logo(team,"fe-pitch-crest",true):"";
  const score=moment?'<em class="fe-pitch-score"><b>'+moment.score+'</b><small>'+(own?"득점":"실점")+'</small></em>':"";
- node.innerHTML='<div class="pitch-goal-ribbon fe-pitch-notice" role="status" data-team="'+(own?"own":"rival")+'">'+
-  '<div class="fe-pitch-label"><strong>GOAL!</strong>'+(moment?'<small>'+esc(moment.label)+'</small>':'')+'</div>'+
+ node.innerHTML='<div class="pitch-goal-ribbon fe-pitch-notice" role="status" data-result="'+(missed?'miss':'goal')+'" data-team="'+(own?"own":"rival")+'">'+
+  '<div class="fe-pitch-label"><strong>'+(e.restart==="penalty"?(missed?"실축!":"골!"):"GOAL!")+'</strong>'+(e.restart==="penalty"?'<small>'+(missed?(e.type==="save"?"PK · 선방":"PK · 골문 밖"):"페널티킥")+'</small>':moment?'<small>'+esc(moment.label)+'</small>':'')+'</div>'+
   crest+'<div class="fe-pitch-player"><b>'+esc(minute+scorer)+'</b><small>'+esc([side,team?.nameKo].filter(Boolean).join(" · "))+'</small></div>'+score+'</div>';
- if(s.goalScene)return;
+ if(s.goalScene||missed&&s.ruling)return;
  const flash=node.firstElementChild;
  setTimeout(()=>{if(node.firstElementChild===flash)node.innerHTML="";},1600);
 }
@@ -3396,6 +3397,8 @@ function broadcastPhaseScene(type,s){
 function broadcastAlert(e,visible=null){
  const node=el.querySelector("#broadcast-pitch-alert");if(!node)return;
  delete node.dataset.art;
+ const pkMiss=e?.restart==="penalty"&&(e.type==="save"||e.type==="miss");
+ if(pkMiss&&liveSession)showPitchGoal(liveSession,e);
  if(e?.type==="goal"&&liveSession&&!liveSession.frames?.length)showPitchGoal(liveSession,e);
  const ribbon=el.querySelector("#broadcast-ruling");
  if(ribbon)ribbon.innerHTML="";
@@ -3415,7 +3418,7 @@ function broadcastAlert(e,visible=null){
   if(ribbon)ribbon.innerHTML=window.ForzaDecisionOverlay.ribbon(e,context);
   return;
  }
- const art=window.FORZAHighlights?.artwork(e.type)||(e.type==="injury"?{label:"INJURY",description:"부상 · 상태 확인"}:e.type==="freekick"?{label:"FREE KICK",description:e.direct?"직접 프리킥":"프리킥 선언"}:e.type==="corner"?{label:"CORNER KICK",description:"코너킥 · 크로스 준비"}:null);
+ const art=pkMiss&&e.type==="miss"?{label:"MISS",description:"골문 밖"}:window.FORZAHighlights?.artwork(e.type)||(e.type==="injury"?{label:"INJURY",description:"부상 · 상태 확인"}:e.type==="freekick"?{label:"FREE KICK",description:e.direct?"직접 프리킥":"프리킥 선언"}:e.type==="corner"?{label:"CORNER KICK",description:"코너킥 · 크로스 준비"}:null);
  if(art&&liveSession){
   const f=liveSession.fixture,side=e.type==="save"?(e.side==="home"?"away":"home"):e.side,t=byClub(side==="home"?f.home:f.away),keeper=t?.players?.find(p=>p.id===e.keeperId);
   const actor=e.type==="save"?(keeper?.nameKo||keeper?.name||"골키퍼"):e.playerName||art.description;
@@ -3423,14 +3426,14 @@ function broadcastAlert(e,visible=null){
   const label=e.type==="var"&&e.stage==="result"?"VAR DECISION":art.label,actorText=e.type==="var"?"주심 판정":actor,photo=window.FORZAScenes?.event(e);
   const score=e.type==="goal"&&visible?'<span class="broadcast-art-score">'+visible.home.goals+' : '+visible.away.goals+'</span>':"";
   node.dataset.art="true";
-  if(["goal","red","yellow","save","injury","freekick","penalty","corner","foul"].includes(e.type)){
+  if(pkMiss||["goal","red","yellow","save","injury","freekick","penalty","corner","foul"].includes(e.type)){
    const contact=e.type==="penalty"&&e.victimId&&e.offenderName;
    const info=eventActor(f,contact?{...e,playerId:e.victimId,playerName:e.victimName}:e),person=info.p,own=f[info.side]===liveSession.previous.clubId,assist=t?.players?.find(p=>p.id===e.assistId);
-   const title=e.type==="goal"?(own?"내 구단 득점!":"상대 구단 득점!"):e.type==="red"?"퇴장":e.type==="yellow"?"경고":e.type==="injury"?"부상":e.type==="freekick"?(own?"내 구단 프리킥":"상대 프리킥"):e.type==="penalty"?(own?"내 구단 PK":"상대 PK"):e.type==="corner"?(own?"내 구단 코너킥":"상대 코너킥"):e.type==="foul"?"파울":"선방";
+   const title=pkMiss?(e.type==="save"?"PK 선방!":"PK 실축!"):e.restart==="penalty"?"PK 골!":e.type==="goal"?(own?"내 구단 득점!":"상대 구단 득점!"):e.type==="red"?"퇴장":e.type==="yellow"?"경고":e.type==="injury"?"부상":e.type==="freekick"?(own?"내 구단 프리킥":"상대 프리킥"):e.type==="penalty"?(own?"내 구단 PK":"상대 PK"):e.type==="corner"?(own?"내 구단 코너킥":"상대 코너킥"):e.type==="foul"?"파울":"선방";
    const portrait=person?squadPortrait(person).replace('loading="lazy"','loading="eager"'):logo(t,"player-event-crest event-fallback-crest");
    const number=person?.shirtNumber,position=person?.position,playerDetail=[Number.isFinite(number)?"NO. "+number:"",position||""].filter(Boolean).join(" · ");
    const eventScore=e.type==="goal"&&visible?'<div class="event-score-block"><small>득점 직후</small><b>'+visible.home.goals+'<i>:</i>'+visible.away.goals+'</b></div>':"";
-   const eventLabel=({goal:"GOAL",red:"RED CARD",yellow:"YELLOW CARD",save:"SAVE",injury:"INJURY",freekick:"FREE KICK",penalty:"PENALTY KICK",corner:"CORNER KICK",foul:"FOUL"})[e.type];
+   const eventLabel=({miss:"MISS",goal:"GOAL",red:"RED CARD",yellow:"YELLOW CARD",save:"SAVE",injury:"INJURY",freekick:"FREE KICK",penalty:"PENALTY KICK",corner:"CORNER KICK",foul:"FOUL"})[e.type];
    const cause=e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
    const detail=contact?cause+" · "+e.offenderName:[playerDetail,e.type==="goal"&&assist?((e.restart==="corner"?(e.header?"코너킥 헤더 · ":"코너킥 · "):e.header||e.chance==="header"?(e.cross?"크로스 헤더 · ":"헤더 · "):e.chance==="one-on-one"?"1대1 · ":"")+"도움 "+(assist.nameKo||assist.name)):subtitle].filter(Boolean).join(" · ");
    node.innerHTML= '<article class="player-event-strip '+(own?"is-own":"is-rival")+'" data-kind="'+esc(e.type)+'" data-side="'+esc(info.side)+'" '+clubTint(t)+'><div class="player-event-portrait">'+(Number.isFinite(number)?'<span class="event-photo-number" aria-hidden="true">'+esc(number)+'</span>':'')+portrait+'</div><div class="player-event-info"><div class="player-event-meta"><b class="event-minute">'+esc(eventMinute(e))+'</b>'+matchSideBadge(f,info.side,liveSession.previous.clubId)+'<span class="event-club-name">'+esc(t?.nameKo||"")+'</span></div><div class="event-headline"><b class="player-event-title">'+title+'</b><span class="event-type-label">'+eventLabel+'</span></div><strong>'+esc(contact?'피파울 · '+info.name:info.name)+'</strong><small class="event-player-detail">'+esc(detail)+'</small></div>'+eventScore+'</article>';
@@ -3551,7 +3554,7 @@ function spatialVisible(s){
 function refreshEventDock(s){
  const n=el.querySelector("#broadcast-event-status");if(!n)return;
  const samples=s.frames?.[Math.max(0,s.minute-1)],sample=samples?.[Math.min(samples.length-1,Math.floor((s.spatialProgress||0)*(samples.length-1)))],carrier=sample?.players.find(p=>p.id===sample.ball.carrierId),f=s.fixture,side=sample?.ball.side,t=side?byClub(f[side]):null;
- const phase=s.ruling?(s.ruling.stage==="checking"?"VAR 판독 중":s.ruling.event.type==="red"?"퇴장":refereeDecisionText(s.ruling.event)):s.finished?"경기 종료":s.firstKickoffDeadline?"전반 킥오프":s.secondKickoffDeadline?"후반 킥오프":s.halftimeBreak?"전반 종료":s.paused?"일시정지":s.goalScene?"득점":sample?.phase||"킥오프 준비",detail=s.goalScene?(s.goalScene.event.playerName||"")+" · "+(byClub(f[s.goalScene.event.side])?.nameKo||""):carrier&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"&&phase!=="경기 종료"?carrier.name+" · "+(t?.nameKo||""):side&&t&&phase!=="경기 종료"&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"?(t.nameKo||t.name):livePhase(s);
+ const phase=s.ruling?(s.ruling.stage==="checking"?"VAR 판독 중":s.ruling.event.type==="red"?"퇴장":s.ruling.event.restart==="penalty"?"PK 실축!":refereeDecisionText(s.ruling.event)):s.finished?"경기 종료":s.firstKickoffDeadline?"전반 킥오프":s.secondKickoffDeadline?"후반 킥오프":s.halftimeBreak?"전반 종료":s.paused?"일시정지":s.goalScene?"득점":sample?.phase||"킥오프 준비",detail=s.goalScene?(s.goalScene.event.playerName||"")+" · "+(byClub(f[s.goalScene.event.side])?.nameKo||""):carrier&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"&&phase!=="경기 종료"?carrier.name+" · "+(t?.nameKo||""):side&&t&&phase!=="경기 종료"&&phase!=="전반 종료"&&phase!=="전반 킥오프"&&phase!=="후반 킥오프"?(t.nameKo||t.name):livePhase(s);
  const key=phase+"|"+detail;if(s.eventDockKey===key)return;s.eventDockKey=key;
  setBroadcastText(n.querySelector("strong"),phase);
  setBroadcastText(n.querySelector("small"),detail);
@@ -3631,7 +3634,7 @@ function spatialNextMinute(s){
 function rulingDistance(s,span,{decisions,incidents}){
  let at=Infinity;
  for(let i=s.spatialDecisions||0;i<decisions.length;i++){
-  if(decisions[i].type==="var"){at=decisions[i].at??0;break;}
+  if(decisions[i].type==="var"||decisions[i].type==="penalty"){at=decisions[i].at??0;break;}
  }
  for(let i=s.spatialIncidents||0;i<incidents.length;i++){
   if(incidents[i].type==="red"){at=Math.min(at,incidents[i].at??0);break;}
@@ -3692,6 +3695,9 @@ function advanceRuling(s,dt,cinematic){
   }
   return false;
  }
+ if(r.event.restart==="penalty"){
+  const flash=el.querySelector("#broadcast-goal-flash");if(flash)flash.innerHTML="";
+ }
  s.ruling=null;
  clearGoalScene(s);clearSpatialPopup(s);
  return true;
@@ -3708,6 +3714,7 @@ function spatialRevealOfficials(s,{incidents,decisions}){
   const e=decisions[s.spatialDecisions||0];
   if(e.type==="var"){showRuling(s,e,"checking");return true;}
   s.spatialDecisions=(s.spatialDecisions||0)+1;changed=true;
+  if(e.type==="penalty")s.penaltyUntil=playedClock(s)+.85;
   spatialPopup(s,e);
  }
  return changed;
@@ -3813,8 +3820,12 @@ function spatialLoop(s){
     let distance=Math.min(rulingDistance(s,span,packet),cinematic?goalDistance(s,events,span):Infinity);
     let rate=SPATIAL_MINUTE_MS/s.speed;
     if(cinematic&&(events.length||packet.decisions.length||packet.incidents.length))({rate,distance}=contactStep(s.spatialProgress,span,packet,rate,distance));
+    // Preserve the run-up across minute boundaries, even at 4x.
+    const fromSpot=cinematic&&s.penaltyUntil!=null&&playedClock(s)<s.penaltyUntil;
+    if(fromSpot)rate=Math.max(3400,rate);
     const advance=Math.min(remaining,distance,budget/rate);
     s.spatialProgress=Math.min(1,(s.spatialProgress||0)+advance/span);budget=Math.max(0,budget-advance*rate);
+    if(fromSpot&&advance>0)budget=0;
     if(beforeAdded!==addedClockMinute(s))refresh=true;
     if(spatialRevealOfficials(s,packet))refresh=true;
     if(s.ruling){
@@ -3824,11 +3835,18 @@ function spatialLoop(s){
     }
     while(s.spatialRevealed<events.length&&(events[s.spatialRevealed].at??.82)<=s.spatialProgress+1e-6){
      const e=events[s.spatialRevealed++];refresh=true;
-     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0,durationMs:goalHoldMs(s.speed,s)};}
+     if(e.restart==="penalty"){
+      delete s.penaltyUntil;
+      if(cinematic&&e.type!=="goal"){
+       s.spatialProgress=e.at??s.spatialProgress;
+       showRuling(s,e,"result");break;
+      }
+     }
+     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0,durationMs:e.restart==="penalty"?1750:goalHoldMs(s.speed,s)};}
      spatialPopup(s,e);
      if(s.goalScene)break;
     }
-    if(s.goalScene)break;
+    if(s.goalScene||s.ruling)break;
    }
    if(s.spatialProgress>=1-1e-8){s.spatialProgress=1;refresh=true;
     if(s.minute===45&&!s.halftimeShown){pitchController?.spatial?.(s,45,1);beginHalftime(s);return;}

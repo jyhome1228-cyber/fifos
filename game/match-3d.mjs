@@ -535,7 +535,13 @@ function applyConstants(avatar,constants){
     // selected angle/zoom and ease back out in time for the run-up.
     const age=model.challenge.age;
     const focus=smooth(-.07,.34,age)*(1-smooth(.82,1.26,age));
-    updateCamera(snap,mode,dt,cut,zoom,focus*(width<600?.88:.7));
+    // Start tight on the tackle, then include the referee's pointing arm.
+    const share=(model.official?.point||0)*.24;
+    const view=share?{ball:{...snap.ball,
+     worldX:snap.ball.worldX*(1-share)+(model.official.x-.5)*105*share,
+     worldZ:snap.ball.worldZ*(1-share)+(model.official.y-.5)*68*share
+    }}:snap;
+    updateCamera(view,mode,dt,cut,zoom,focus*(width<600?.88:.7)*(1-share));
    }else updateCamera(snap,mode,dt,cut,zoom);
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
@@ -570,8 +576,9 @@ function applyConstants(avatar,constants){
     resetThrow(slot);resetCelebration(slot);
     if(!p){slot.root.visible=false;slot.id=null;continue;}
     const official=i>=PLAYERS,assistant=i>PLAYERS,challenge=model.challenge;
-    const card=i===PLAYERS&&challenge?.age>.22&&challenge.card;
-    const signal=i===PLAYERS&&!card&&model.restart?.kind==="penalty";
+    const signal=i===PLAYERS&&p.point>0;
+    const card=i===PLAYERS&&!signal&&(p.card||!challenge?.penalty&&challenge?.age>.22&&challenge.card);
+    const spotYaw=signal?Math.atan2((p.spotX-.5)*105-p.worldX,-p.worldZ):0;
     if(!official)active++;
     fitPlayer(slot,p);
     const scale=cameraScale*slot.shape.scale;
@@ -599,12 +606,12 @@ function applyConstants(avatar,constants){
     // Shuffle facing the pitch, opening into a sprint only on a fast break.
     const inward=p.dir>0?Math.PI:0;
     if(assistant){
-     const desired=inward+angleDelta(inward,Math.sign(vx)*Math.PI/2)*smooth(.35,5.5,p.speed);
+     const desired=p.raised?inward:inward+angleDelta(inward,Math.sign(vx)*Math.PI/2)*smooth(.35,5.5,p.speed);
      slot.lineYaw=fresh?desired:slot.lineYaw+clamp(angleDelta(slot.lineYaw,desired),-physicsDt*6,physicsDt*6);
      const raised=p.raised?1:0;
      slot.lift=fresh?raised:slot.lift+clamp(raised-slot.lift,-physicsDt*3.6,physicsDt*4.5);
     }
-    let poseHeading=assistant?slot.lineYaw:signal?Math.atan2(bx,bz):release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
+    let poseHeading=assistant?slot.lineYaw:signal?slot.heading+angleDelta(slot.heading,spotYaw)*p.point:release&&!keeper?strikeHeading(slot.heading,release):slot.heading+slot.open;
     if(tackling||falling){
      const yaw=tackling?challenge.yaw:challenge.victimYaw;
      if(Number.isFinite(yaw))poseHeading+=angleDelta(poseHeading,yaw)*smooth(-.05,.2,challenge.age)*(1-smooth(.76,1.3,challenge.age));
@@ -637,8 +644,8 @@ function applyConstants(avatar,constants){
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
     if(!keeper&&!fresh&&!sameClock&&prior&&!carrier&&model.trail)slot.action={kind:0,start:clock-.085};
     if(!keeper&&!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
-    if(release&&!keeper&&!release.header&&release.age>=-.35&&release.age<.53)
-     slot.action={kind:0,start:clock-(release.age+.37)/5};
+    if(release&&!keeper&&!release.header&&release.age>=-.45&&release.age<.45)
+     slot.action={kind:0,start:clock-(release.age+.45)/5};
     if(challenge?.id===p.id&&challenge.age<.44&&!sliding&&!keeper)slot.action={kind:0,start:clock-(.35+model.challenge.age)/5};
     if(scorer||throwing||release?.header||sliding||falling||reaching)slot.action=null;
     if(fresh||!carrier)slot.receivedAt=null;
@@ -653,9 +660,19 @@ function applyConstants(avatar,constants){
     // then unwind the torso as the kicking leg completes the swing.
     const strike=release?.kind==="shot"&&!release.header&&!keeper?release:null;
     const plant=strike?smooth(-.34,-.08,strike.age)*(1-smooth(.03,.38,strike.age)):0;
-    slot.avatar.rotation.x=.09*plant;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean+.085*plant);
+    // Kick_R reaches the ball at 0.45s. Shift towards the left support
+    // foot and keep the right instep lined up with the recorded contact.
+    const through=strike?smooth(-.06,.14,strike.age)*(1-smooth(.14,.43,strike.age)):0;
+    slot.avatar.rotation.x=.065*plant+.09*through;
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
+    if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
+     const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
+     const dx=(strike.x-.5)*105-p.worldX-(.56*sx-.12*sz)*scale;
+     const dz=(strike.y-.5)*68-p.worldZ-(.56*sz+.12*sx)*scale;
+     const lock=plant*Math.min(1,.38/Math.max(.001,Math.hypot(dx,dz)));
+     slot.root.position.x+=dx*lock;slot.root.position.z+=dz*lock;
+    }
     slot.root.rotation.y=poseHeading;
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
@@ -767,7 +784,10 @@ function applyConstants(avatar,constants){
      for(const [j,base] of slot.pointing){
       base.copy(j.quaternion);
       j.parent.getWorldQuaternion(parentRotation);
-      if(signal)signalAim.set(Math.sin(poseHeading),-.22,Math.cos(poseHeading));
+      if(signal){
+       const aim=spotYaw;
+       signalAim.set(Math.sin(aim)*p.point,-1+.76*p.point,Math.cos(aim)*p.point);
+      }
       else if(assistant){
        const angle=2.75*(1-smooth(0,1,slot.lift));
        signalAim.set(p.dir*Math.sin(angle),Math.cos(angle),-.14*p.dir);

@@ -156,17 +156,20 @@
   const b=w.ball,d=w.players.find(p=>p.side===b.side)?.dir||1;
   const ref=w.official??={x:48,y:42,vx:0,vy:0,burst:6};
   const pk=w.restart?.kind==="penalty",corner=w.restart?.kind==="corner";
+  // Hold a central diagonal. A clearance or a one-touch turnover should
+  // not send the referee sprinting to the far corner and straight back.
   const runner=w.players.find(p=>p.id===b.owner);
-  const live=!w.restart,flight=live&&b.flight;
-  // Stay on the diagonal during turnovers. Anticipate a long pass in both axes,
-  // then shorten the stride as the play slows down.
-  const lead=live?clamp((runner?.vx??b.vx)*(flight?.76:.56),-15,15):0;
-  const cross=live?clamp((runner?.vy??b.vy)*.42,-6,6):0;
-  const x=clamp(b.x+lead-d*(pk?7:corner?16:6.5),9,96);
-  const y=pk?43:corner?(b.y<34?26:42):clamp(34+(b.y+cross-34)*.78+6*Math.tanh((x-52)/15),10,58);
-  const gap=distance(ref,{x,y});
-  ref.burst=gap>10?13:10.5;
-  steer(ref,{x,y},6.2+2.9*clamp((gap-4)/7,0,1),DT);
+  const lead=w.restart?0:clamp((runner?.vx??b.vx)*.38,-5,5);
+  const x=pk?fx(85,d):clamp(52.5+(b.x+lead-52.5)*.79-d*(corner?9:4),21,84);
+  const y=pk?(ref.y<34?26:42):corner?(b.y<34?26:42):
+   34+(b.y-34)*.49+5*Math.tanh((x-52.5)/16);
+  const ease=pk?1:1-Math.exp(-DT*2.25);
+  ref.tx=lerp(ref.tx??ref.x,x,ease);
+  ref.ty=lerp(ref.ty??ref.y,y,ease);
+  const gap=distance(ref,{x:ref.tx,y:ref.ty});
+  ref.burst=pk?12:7.8;
+  const pace=pk?8.6:clamp((gap-1.8)*.68,0,6.9);
+  steer(ref,{x:ref.tx,y:ref.ty},pace,DT);
   // Assistant motion is visual only. Never use the runner's position to rule offside.
   w.lines=[-1,1].map((dir,i)=>{
    let first=0,second=0;
@@ -178,7 +181,9 @@
    if(!old)return {x:target,vx:0,target};
    const delta=target-old.x;
    const pace=clamp((target-old.target)/DT,-7,7);
-   const desired=clamp(pace+delta*3,-9,9);
+   // Brake at the whistle instead of chasing the relocated free kick.
+   const stopped=w.flag?.dir===dir&&w.time-w.flag.time<1.3;
+   const desired=stopped?0:clamp(delta*4+pace*clamp(Math.abs(delta)/2,0,.7),-9,9);
    const vx=old.vx+clamp(desired-old.vx,-1.35,1.35);
    const pos=clamp(old.x+vx*DT,dir>0?W/2:0,dir>0?W:W/2);
    return {x:pos,vx:(pos-old.x)/DT,target};
@@ -225,7 +230,7 @@
   return rows;
  }
  function capture(w,minute){const b=w.ball,r=w.official,packet=recordPositions(w.players,b.owner);
-  const official=r?{x:r.x/W,y:r.y/H,vx:r.vx/W,vy:r.vy/H}:null;
+  const official=r?{x:r.x/W,y:r.y/H,vx:r.vx/W,vy:r.vy/H,...(w.restart?.kind==="penalty"?{pointAge:w.time-w.restart.whistle,spotX:w.restart.point.x/W,card:w.challenge?.card}:{})}:null;
   const flag=w.flag&&w.time-w.flag.time<1.55?w.flag.dir:0;
   return {minute,official,lines:w.lines,flag,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",receiver:b.flight.receiver,restart:b.flight.restart,cross:!!b.flight.cross}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
@@ -597,6 +602,11 @@
     if(p.id===r.supportId)return {x:clamp(r.point.x+d*6,3,W-3),y:r.point.y===0?7:H-7};
     if(!own&&distance(p,r.point)<3)return {x:p.x,y:clamp(p.y,4,H-4)};
    }
+   if(r.kind==="penalty"&&p.id===r.takerId){
+    // Set, approach on a slight angle, then put the standing foot by the ball.
+    const run=!r.foulHold;
+    return {x:r.point.x-p.dir*(run?-.32:3.55),y:r.point.y+p.dir*(run?0:.8)};
+   }
    if(p.id===r.takerId)return{x:clamp(r.point.x-p.dir*.75,.65,W-.65),y:clamp(r.point.y,.65,H-.65)};
    if(r.kind==="corner"&&r.targets?.[p.id])return r.targets[p.id];
    if(r.kind==="penalty"){if(row===0&&p.side!==r.side)return{x:fx(.65,d),y:34};if(row>0){const ad=dir(r.side,minute);return{x:fx(Math.min(depth(p,ad),81),ad),y:clamp(p.ay,5,63)};}}
@@ -946,7 +956,7 @@
   w.phase=hit.penalty?"페널티킥 준비":"프리킥 준비";
   if(!hit.penalty)return;
   const taker=players.find(q=>q.id===r.takerId),keeper=players.find(q=>q.side!==r.side&&q.row===0);
-  if(taker){taker.x=r.point.x-taker.dir*.75;taker.y=34;taker.vx=taker.vy=0;}
+  if(taker){taker.x=r.point.x-taker.dir*3.55;taker.y=34+taker.dir*.8;taker.vx=taker.vy=0;}
   if(keeper){keeper.x=fx(.65,keeper.dir);keeper.y=34;keeper.vx=keeper.vy=0;}
  }
  function whistle(w,p,o,minute,index,rng,incidents,decisions,policy){
@@ -974,7 +984,7 @@
   w.challenge={...challengePose(w,p,o),slide,fall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
    location:base.location,decisionId:id,carry:Math.min(2.4,Math.hypot(p.vx,p.vy)*.52),
    lunge:clamp((distance(p,o)-.85)*7.1,1.2,9)};
-  restart(w,side,spot,kind,inBox?2.3:direct?2.6:fall?1.6:.7,{takerId:taker?.id||p.id,direct,wall,decisionId:id,offenderId:o.id,foulHold:fall?1.3:.6});
+  restart(w,side,spot,kind,inBox?2.3:direct?2.6:fall?1.6:.7,{whistle:w.time+whistleSteps*DT,takerId:taker?.id||p.id,direct,wall,decisionId:id,offenderId:o.id,foulHold:fall?1.3:.6});
   Object.assign(w.ball,ballAtFoot);
   w.phase=slide?"슬라이딩 태클":o.row===0?"골키퍼 경합":"태클 경합";
  }
@@ -1060,7 +1070,7 @@
     restartPass(w,r,p,candidates,sides[other(r.side)],rng);return;
    }
    if(r.left<=0){let taker=sides[r.side].find(p=>p.id===r.takerId);if(!taker){taker=nearest(sides[r.side].filter(p=>r.kind==="goalkick"?p.row===0:p.row>0),r.point)||sides[r.side][0];r.takerId=taker?.id||null;}
-    if(taker){if(distance(taker,r.point)>1.8)return;if(r.kind==="corner"&&r.left> -5.8&&sides[r.side].filter(p=>r.runners?.includes(p.id)&&depth(p,p.dir)>=87&&Math.abs(p.y-34)<17&&distance(p,r.targets[p.id])<8).length<Math.min(3,r.runners?.length||0))return;Object.assign(b,r.point,{z:0});pickUp(w,taker);w.restart=null;
+    if(taker){if(distance(taker,r.point)>(r.kind==="penalty"?.92:1.8))return;if(r.kind==="corner"&&r.left> -5.8&&sides[r.side].filter(p=>r.runners?.includes(p.id)&&depth(p,p.dir)>=87&&Math.abs(p.y-34)<17&&distance(p,r.targets[p.id])<8).length<Math.min(3,r.runners?.length||0))return;Object.assign(b,r.point,{z:0});pickUp(w,taker);w.restart=null;
      if(r.kind==="penalty"||r.kind==="freekick"&&r.direct){shoot(w,taker,sides[other(r.side)],rng,r);return;}
      if(r.kind==="corner"){
       const runners=sides[r.side].filter(p=>r.runners?.includes(p.id)),support=sides[r.side].find(p=>p.id===r.supportId),opponents=sides[other(r.side)];

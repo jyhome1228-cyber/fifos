@@ -155,3 +155,12 @@ html[data-forza-reduce-motion=true] .fe-show *,html[data-forza-reduce-motion=tru
  #crown-show .final-board{width:100%;font-size:12px}
  #game-app #crown-show .victory7 button{margin-top:0;min-height:40px}
 }
+
+#crown-show .pen-night p:has(.pen-result){display:block;line-height:1.45}
+#crown-show .pen-result{display:inline-block;margin-right:.25em;font-size:1.4em;font-weight:950;color:#9ce9ff}
+#crown-show .pen-result.out{color:#ffab91}
+#game-app .pitch-goal-ribbon[data-result="miss"]{--signal:#ffb699;--contrast:#42160c}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #crown-show .pen-night p:has(.pen-result){animation:pen-outcome .18s .35s both}
+}
+@keyframes pen-outcome{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
