@@ -19,8 +19,8 @@
       98
     ],
     "profileReferenceDate": "2026-12-27",
-    "teamCountPrepared": 8,
-    "playerCountPrepared": 144,
+    "teamCountPrepared": 9,
+    "playerCountPrepared": 162,
     "targetPlayerCount": 270,
     "idPolicy": "Stable source player IDs for future cards; AI match instances must use separately scoped IDs. No changes to existing legend catalog.",
     "rewardPolicy": {
@@ -7095,6 +7095,894 @@
           },
           "face": {
             "path": "public/assets/players/star-challenger/sc-08-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "SC-09",
+      "name": "Prague Vltava Bastion FC",
+      "nameKo": "프라하 블타바 바스티온 FC",
+      "shortName": "PVB",
+      "country": "CZE",
+      "countryKo": "체코",
+      "city": "Prague",
+      "cityKo": "프라하",
+      "founded": 1926,
+      "formation": "5-2-3",
+      "primaryColor": "#164833",
+      "secondaryColor": "#F4F0DA",
+      "accentColor": "#B7A05D",
+      "motifKo": "블타바강을 지키는 성곽과 다리",
+      "styleKo": "견고한 3센터백, 활동량이 높은 윙백, 볼 탈취 뒤 좌우 측면으로 빠른 역습",
+      "historyKo": "프라하의 블타바강과 성곽 건축에서 영감을 받아 창작한 가상 스타 챌린저 구단. 조직적인 수비와 폭발적인 역습의 팀이다.",
+      "stadium": {
+        "id": "SC-09-STADIUM",
+        "name": "Vltava Bastion Arena",
+        "nameKo": "블타바 바스티온 아레나",
+        "capacity": 64000,
+        "assetId": "STAD-12",
+        "city": "Prague"
+      },
+      "crest": {
+        "shape": "fortress-shield",
+        "motifKo": "성곽 탑, 아치형 다리와 블타바강",
+        "primaryPath": "public/assets/crests/star-challenger/sc-09.svg",
+        "reversePath": "public/assets/crests/star-challenger/sc-09-reverse.svg",
+        "format": "svg",
+        "viewBox": "0 0 400 400"
+      },
+      "captainId": "SC-09-P10",
+      "startingXI": [
+        "SC-09-P01",
+        "SC-09-P06",
+        "SC-09-P05",
+        "SC-09-P03",
+        "SC-09-P04",
+        "SC-09-P02",
+        "SC-09-P07",
+        "SC-09-P08",
+        "SC-09-P11",
+        "SC-09-P10",
+        "SC-09-P09"
+      ],
+      "bench": [
+        "SC-09-P12",
+        "SC-09-P13",
+        "SC-09-P14",
+        "SC-09-P15",
+        "SC-09-P16",
+        "SC-09-P17",
+        "SC-09-P18"
+      ],
+      "strength": {
+        "startingXI": 95.82,
+        "bench": 90.57,
+        "rating": 93.78
+      },
+      "players": [
+        {
+          "id": "SC-09-P01",
+          "name": "Ondřej Vltavský",
+          "nameKo": "온드르제이 블타프스키",
+          "nationality": "체코",
+          "age": 29,
+          "birthDate": "1997-10-09",
+          "heightCm": 193,
+          "weightKg": 87,
+          "preferredFoot": "R",
+          "position": "GK",
+          "secondaryPositions": [],
+          "role": "GK",
+          "overall": 96,
+          "stats": {
+            "diving": 97,
+            "handling": 95,
+            "kicking": 93,
+            "reflexes": 98,
+            "positioning": 97,
+            "stamina": 91,
+            "leadership": 94
+          },
+          "shirtNumber": 1,
+          "squad": 1,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-09-P02",
+          "name": "Miroslav Zelenik",
+          "nameKo": "미로슬라프 젤레니크",
+          "nationality": "슬로바키아",
+          "age": 24,
+          "birthDate": "2002-03-16",
+          "heightCm": 180,
+          "weightKg": 75,
+          "preferredFoot": "R",
+          "position": "RWB",
+          "secondaryPositions": [
+            "RB",
+            "RM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 94,
+          "stats": {
+            "pace": 97,
+            "shooting": 74,
+            "passing": 93,
+            "dribbling": 94,
+            "defending": 94,
+            "physical": 87,
+            "stamina": 98,
+            "leadership": 82
+          },
+          "shirtNumber": 2,
+          "squad": 2,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-09-P03",
+          "name": "Václav Hradek",
+          "nameKo": "바츨라프 흐라데크",
+          "nationality": "체코",
+          "age": 28,
+          "birthDate": "1998-08-23",
+          "heightCm": 193,
+          "weightKg": 89,
+          "preferredFoot": "R",
+          "position": "CB",
+          "secondaryPositions": [],
+          "role": "OUTFIELD",
+          "overall": 97,
+          "stats": {
+            "pace": 89,
+            "shooting": 66,
+            "passing": 94,
+            "dribbling": 84,
+            "defending": 99,
+            "physical": 98,
+            "stamina": 97,
+            "leadership": 96
+          },
+          "shirtNumber": 4,
+          "squad": 4,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-09-P04",
+          "name": "Emmanuel Ndombe",
+          "nameKo": "에마뉘엘 은돔베",
+          "nationality": "카메룬",
+          "age": 26,
+          "birthDate": "2000-01-04",
+          "heightCm": 192,
+          "weightKg": 90,
+          "preferredFoot": "L",
+          "position": "CB",
+          "secondaryPositions": [],
+          "role": "OUTFIELD",
+          "overall": 96,
+          "stats": {
+            "pace": 91,
+            "shooting": 62,
+            "passing": 90,
+            "dribbling": 83,
+            "defending": 98,
+            "physical": 99,
+            "stamina": 96,
+            "leadership": 88
+          },
+          "shirtNumber": 5,
+          "squad": 5,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-09-P05",
+          "name": "Petr Kamenář",
+          "nameKo": "페트르 카메나르시",
+          "nationality": "체코",
+          "age": 25,
+          "birthDate": "2001-06-11",
+          "heightCm": 190,
+          "weightKg": 86,
+          "preferredFoot": "R",
+          "position": "CB",
+          "secondaryPositions": [],
+          "role": "OUTFIELD",
+          "overall": 95,
+          "stats": {
+            "pace": 89,
+            "shooting": 65,
+            "passing": 94,
+            "dribbling": 85,
+            "defending": 97,
+            "physical": 96,
+            "stamina": 96,
+            "leadership": 91
+          },
+          "shirtNumber": 3,
+          "squad": 3,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-09-P06",
+          "name": "Jakub Ostrowik",
+          "nameKo": "야쿠프 오스트로비크",
+          "nationality": "폴란드",
+          "age": 24,
+          "birthDate": "2002-11-18",
+          "heightCm": 179,
+          "weightKg": 74,
+          "preferredFoot": "L",
+          "position": "LWB",
+          "secondaryPositions": [
+            "LB",
+            "LM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 94,
+          "stats": {
+            "pace": 97,
+            "shooting": 76,
+            "passing": 94,
+            "dribbling": 94,
+            "defending": 93,
+            "physical": 85,
+            "stamina": 98,
+            "leadership": 81
+          },
+          "shirtNumber": 6,
+          "squad": 6,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-09-P07",
+          "name": "David Vranovsky",
+          "nameKo": "다비트 브라노프스키",
+          "nationality": "체코",
+          "age": 27,
+          "birthDate": "1999-04-25",
+          "heightCm": 185,
+          "weightKg": 82,
+          "preferredFoot": "R",
+          "position": "CDM",
+          "secondaryPositions": [
+            "CM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 96,
+          "stats": {
+            "pace": 90,
+            "shooting": 87,
+            "passing": 98,
+            "dribbling": 93,
+            "defending": 97,
+            "physical": 95,
+            "stamina": 98,
+            "leadership": 94
+          },
+          "shirtNumber": 8,
+          "squad": 8,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-09-P08",
+          "name": "Ante Kovarin",
+          "nameKo": "안테 코바린",
+          "nationality": "크로아티아",
+          "age": 25,
+          "birthDate": "2001-09-06",
+          "heightCm": 181,
+          "weightKg": 77,
+          "preferredFoot": "B",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 95,
+          "stats": {
+            "pace": 94,
+            "shooting": 91,
+            "passing": 98,
+            "dribbling": 96,
+            "defending": 90,
+            "physical": 87,
+            "stamina": 97,
+            "leadership": 88
+          },
+          "shirtNumber": 10,
+          "squad": 10,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-09-P09",
+          "name": "Mathis El Kader",
+          "nameKo": "마티스 엘 카데르",
+          "nationality": "프랑스",
+          "age": 23,
+          "birthDate": "2003-02-13",
+          "heightCm": 178,
+          "weightKg": 73,
+          "preferredFoot": "L",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 96,
+          "stats": {
+            "pace": 99,
+            "shooting": 95,
+            "passing": 94,
+            "dribbling": 98,
+            "defending": 57,
+            "physical": 85,
+            "stamina": 98,
+            "leadership": 81
+          },
+          "shirtNumber": 7,
+          "squad": 7,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-01.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-09-P10",
+          "name": "Tomáš Zlatohor",
+          "nameKo": "토마시 즐라토호르",
+          "nationality": "체코",
+          "age": 26,
+          "birthDate": "2000-07-20",
+          "heightCm": 189,
+          "weightKg": 86,
+          "preferredFoot": "R",
+          "position": "ST",
+          "secondaryPositions": [
+            "CF"
+          ],
+          "role": "OUTFIELD",
+          "overall": 98,
+          "stats": {
+            "pace": 98,
+            "shooting": 99,
+            "passing": 94,
+            "dribbling": 98,
+            "defending": 55,
+            "physical": 98,
+            "stamina": 98,
+            "leadership": 96
+          },
+          "shirtNumber": 9,
+          "squad": 9,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-09-P11",
+          "name": "Kwaku Boaden",
+          "nameKo": "콰쿠 보아덴",
+          "nationality": "가나",
+          "age": 23,
+          "birthDate": "2003-12-01",
+          "heightCm": 179,
+          "weightKg": 75,
+          "preferredFoot": "R",
+          "position": "LW",
+          "secondaryPositions": [
+            "RW",
+            "LM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 97,
+          "stats": {
+            "pace": 99,
+            "shooting": 96,
+            "passing": 95,
+            "dribbling": 99,
+            "defending": 57,
+            "physical": 87,
+            "stamina": 98,
+            "leadership": 85
+          },
+          "shirtNumber": 11,
+          "squad": 11,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-09-P12",
+          "name": "Martin Horský",
+          "nameKo": "마르틴 호르스키",
+          "nationality": "슬로바키아",
+          "age": 24,
+          "birthDate": "2002-05-08",
+          "heightCm": 192,
+          "weightKg": 85,
+          "preferredFoot": "R",
+          "position": "GK",
+          "secondaryPositions": [],
+          "role": "GK",
+          "overall": 89,
+          "stats": {
+            "diving": 90,
+            "handling": 89,
+            "kicking": 87,
+            "reflexes": 93,
+            "positioning": 91,
+            "stamina": 85,
+            "leadership": 78
+          },
+          "shirtNumber": 12,
+          "squad": 12,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 0
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 0
+          }
+        },
+        {
+          "id": "SC-09-P13",
+          "name": "Michal Hrubánek",
+          "nameKo": "미할 흐루바네크",
+          "nationality": "체코",
+          "age": 24,
+          "birthDate": "2002-10-15",
+          "heightCm": 191,
+          "weightKg": 87,
+          "preferredFoot": "R",
+          "position": "CB",
+          "secondaryPositions": [],
+          "role": "OUTFIELD",
+          "overall": 92,
+          "stats": {
+            "pace": 87,
+            "shooting": 62,
+            "passing": 88,
+            "dribbling": 81,
+            "defending": 95,
+            "physical": 96,
+            "stamina": 94,
+            "leadership": 84
+          },
+          "shirtNumber": 14,
+          "squad": 14,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-09-P14",
+          "name": "Amadou Diambel",
+          "nameKo": "아마두 디암벨",
+          "nationality": "세네갈",
+          "age": 22,
+          "birthDate": "2004-03-22",
+          "heightCm": 179,
+          "weightKg": 73,
+          "preferredFoot": "L",
+          "position": "LB",
+          "secondaryPositions": [
+            "LWB",
+            "RB",
+            "RWB"
+          ],
+          "role": "OUTFIELD",
+          "overall": 90,
+          "stats": {
+            "pace": 97,
+            "shooting": 71,
+            "passing": 87,
+            "dribbling": 92,
+            "defending": 90,
+            "physical": 86,
+            "stamina": 97,
+            "leadership": 75
+          },
+          "shirtNumber": 15,
+          "squad": 15,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-09-P15",
+          "name": "Adnan Kresovic",
+          "nameKo": "아드난 크레소비치",
+          "nationality": "보스니아 헤르체고비나",
+          "age": 25,
+          "birthDate": "2001-08-03",
+          "heightCm": 182,
+          "weightKg": 77,
+          "preferredFoot": "R",
+          "position": "CM",
+          "secondaryPositions": [
+            "CDM",
+            "CAM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 92,
+          "stats": {
+            "pace": 90,
+            "shooting": 88,
+            "passing": 96,
+            "dribbling": 94,
+            "defending": 89,
+            "physical": 87,
+            "stamina": 95,
+            "leadership": 82
+          },
+          "shirtNumber": 16,
+          "squad": 16,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 1
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 100,
+            "y": 50
+          }
+        },
+        {
+          "id": "SC-09-P16",
+          "name": "Filip Javorik",
+          "nameKo": "필리프 야보리크",
+          "nationality": "체코",
+          "age": 22,
+          "birthDate": "2004-01-10",
+          "heightCm": 179,
+          "weightKg": 73,
+          "preferredFoot": "B",
+          "position": "CAM",
+          "secondaryPositions": [
+            "CM",
+            "CF"
+          ],
+          "role": "OUTFIELD",
+          "overall": 91,
+          "stats": {
+            "pace": 94,
+            "shooting": 91,
+            "passing": 96,
+            "dribbling": 95,
+            "defending": 70,
+            "physical": 80,
+            "stamina": 94,
+            "leadership": 79
+          },
+          "shirtNumber": 18,
+          "squad": 18,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 0,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 0,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-09-P17",
+          "name": "Nuno Castrelo",
+          "nameKo": "누누 카스트렐루",
+          "nationality": "포르투갈",
+          "age": 23,
+          "birthDate": "2003-06-17",
+          "heightCm": 176,
+          "weightKg": 71,
+          "preferredFoot": "L",
+          "position": "RW",
+          "secondaryPositions": [
+            "LW",
+            "RM"
+          ],
+          "role": "OUTFIELD",
+          "overall": 88,
+          "stats": {
+            "pace": 96,
+            "shooting": 87,
+            "passing": 89,
+            "dribbling": 94,
+            "defending": 52,
+            "physical": 80,
+            "stamina": 93,
+            "leadership": 74
+          },
+          "shirtNumber": 19,
+          "squad": 19,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 1,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "x": 50,
+            "y": 100
+          }
+        },
+        {
+          "id": "SC-09-P18",
+          "name": "Axel Björkman",
+          "nameKo": "악셀 비에르크만",
+          "nationality": "스웨덴",
+          "age": 23,
+          "birthDate": "2003-11-24",
+          "heightCm": 190,
+          "weightKg": 85,
+          "preferredFoot": "R",
+          "position": "ST",
+          "secondaryPositions": [
+            "CF"
+          ],
+          "role": "OUTFIELD",
+          "overall": 92,
+          "stats": {
+            "pace": 93,
+            "shooting": 96,
+            "passing": 85,
+            "dribbling": 92,
+            "defending": 50,
+            "physical": 96,
+            "stamina": 94,
+            "leadership": 80
+          },
+          "shirtNumber": 21,
+          "squad": 21,
+          "clubId": "SC-09",
+          "collection": "star-challenger",
+          "collectionName": "스타 챌린저",
+          "portrait": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
+            "cols": 3,
+            "rows": 3,
+            "column": 2,
+            "row": 2
+          },
+          "face": {
+            "path": "public/assets/players/star-challenger/sc-09-02.webp",
             "cols": 3,
             "rows": 3,
             "x": 100,

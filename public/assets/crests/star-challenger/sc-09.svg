@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Prague Vltava Bastion FC emblem">
+ <path d="M47 40H353V237Q353 310 200 383Q47 310 47 237Z" fill="#164833" stroke="#164833" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M63 56H337V235Q337 298 200 362Q63 298 63 235Z" fill="none" stroke="#B7A05D" stroke-width="4"/>
+ <text x="200" y="100" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" font-weight="700" fill="#F4F0DA" letter-spacing="4">PRAGUE</text>
+ <path d="M99 214V158H109V147H121V158H132V147H144V158H154V214H168V137H179V124H191V137H209V124H221V137H232V214H246V158H256V147H268V158H279V147H291V158H301V214Z" fill="#F4F0DA"/>
+ <path d="M187 170Q200 148 213 170V214H187Z M118 183H135V214H118Z M265 183H282V214H265Z" fill="#164833"/>
+ <path d="M89 224H311M95 224V249M305 224V249M113 249Q137 218 161 249M176 249Q200 218 224 249M239 249Q263 218 287 249" fill="none" stroke="#B7A05D" stroke-width="7" stroke-linecap="square"/>
+ <path d="M114 262Q136 253 158 262T202 262T246 262T290 262" fill="none" stroke="#F4F0DA" stroke-width="5" stroke-linecap="round"/>
+ <text x="200" y="293" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#F4F0DA" letter-spacing="0.6">VLTAVA BASTION</text>
+ <text x="200" y="314" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="700" fill="#B7A05D" letter-spacing="2">FC · 1926</text>
+ </svg>
