@@ -94,7 +94,7 @@ try{
   await page.locator('[data-action="prematch-next"]').click();
   const cardName=page.locator('.pm-player-slot .fe-card .card-name strong').first();
   await cardName.waitFor({state:'visible'});
-  assert.equal(await cardName.evaluate(el=>parseFloat(getComputedStyle(el).letterSpacing)),0);
+  assert.ok(await cardName.evaluate(el=>{const spacing=getComputedStyle(el).letterSpacing;return spacing==='normal'||parseFloat(spacing)===0;}),'Player name tracking is natural');
   await page.screenshot({path:'event-qa-'+name+'-lineup.png'});
   await page.close();
  }
