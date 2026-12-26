@@ -5,6 +5,7 @@ Original font remains unchanged for glyphs outside the curated range.
 """
 from pathlib import Path
 import re
+from hashlib import sha256
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
@@ -49,6 +50,7 @@ for n in font["name"].names:
         n.string = val.encode(n.getEncoding())
 font.flavor = "woff2"
 font.save(output)
+revision = sha256(output.read_bytes()).hexdigest()[:12]
 actual = set(TTFont(output).getBestCmap())
 assert actual == core, (len(actual), len(core))
 
@@ -66,6 +68,8 @@ def ranges(cps):
     return ",".join(result)
 
 def face(path, cps):
+    if path == output.name:
+        path += '?v=' + revision
     return ('@font-face{font-family:"Forza Portal Sans";src:url("./public/assets/fonts/' + path
             + '") format("woff2");font-weight:45 930;font-style:normal;font-display:swap;unicode-range:'
             + ranges(cps) + ';}\n')
@@ -82,4 +86,11 @@ else:
     s = re.sub(r"@font-face\{.*?\}", lambda _: block, s, count=1, flags=re.S)
 s = s.replace('--portal-font:"Pretendard Variable",Pretendard,', '--portal-font:"Forza Portal Sans",Pretendard,')
 css.write_text(s, encoding="utf-8")
+# Match each public preload URL to the exact current subset for coherent caching.
+for p in paths:
+    if p.suffix == ".html":
+        text = p.read_text(encoding="utf-8")
+        updated = re.sub(r"ForzaPortalSans-core\.woff2(?:\?v=[a-zA-Z0-9_-]+)?", output.name + "?v=" + revision, text)
+        if updated != text:
+            p.write_text(updated, encoding="utf-8")
 print(f"{len(actual)} / {len(original)} glyph mappings; core={output.stat().st_size:,}B original={source.stat().st_size:,}B")

@@ -3,6 +3,9 @@ User-agent: *
 Allow: /
 Disallow: /game/tests/
 Disallow: /game/3d-test/
+Disallow: /tests/
+Disallow: /docs/
+Disallow: /scripts/
 
 Sitemap: https://forzaeleven.com/sitemap.xml
 

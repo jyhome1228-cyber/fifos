@@ -18,9 +18,29 @@ Official website: https://forzaeleven.com/
 - Q: 게임 설치가 필요한가요?
   A: 설치 없이 PC와 모바일 웹 브라우저에서 플레이합니다. Source: https://forzaeleven.com/guide/#faq
 - Q: 저장한 커리어는 다른 기기에서 이어갈 수 있나요?
-  A: 이메일 계정에 저장한 클라우드 커리어는 같은 계정으로 이어갈 수 있고, 로컬 모드는 같은 브라우저와 주소에서 이용합니다. Source: https://forzaeleven.com/support/#account
+  A: 이메일 계정에 저장한 클라우드 커리어는 같은 계정으로 이어갈 수 있고, 로컬 모드는 같은 브라우저와 주소에서 이용합니다. Source: https://forzaeleven.com/support/?post=account
 - Q: 게임에서 어떤 일을 하나요?
   A: 가상 구단을 선택해 선수단·포메이션·전술을 관리하고 리그 및 컵 시즌을 진행합니다. Source: https://forzaeleven.com/guide/
+
+## Game rules and official references
+- Current published world: fictional leagues in 4 European countries, 10 divisions, 188 clubs and 5,076 season-start players. The in-career game may differ as transfers and growth occur. Source: https://forzaeleven.com/database/
+- 신규 감독 시작 리그: 잉글랜드 3부, 독일·프랑스·이탈리아 2부. 1부는 신규 커리어에서 선택할 수 없습니다. Source: https://forzaeleven.com/guide/#start
+- 보관 선수 카드 5장 트레이드: 평균 OVR -3 ~ +10 범위 내 후보 선수 1명. Source: https://forzaeleven.com/guide/#growth
+- 웰컴 리워드: 첫 클라우드 커리어에 계정당 1회 경기 티켓 50장과 선수팩 14개, 기본 시작 금액 1,000 EP. Source: https://forzaeleven.com/events/#welcome-reward
+- 접속 보상: 30분마다 티켓 2~10장, 매일 120분까지 4회, 선물함에서 수령. Source: https://forzaeleven.com/events/#daily-login
+- 주말 접속 보상: 토·일 각각 티켓 10장. Source: https://forzaeleven.com/events/#weekend
+- 플레이 버닝: 주간 10경기 +10장, 20경기 +20장, 주간 최대 30장. Source: https://forzaeleven.com/events/#play-burning
+- 보상 진행 및 수령은 실제 게임 선물함에서 확인합니다. 홈페이지는 공식 이벤트 안내입니다.
+
+## Magazine articles
+- [철공소에서 시작된 구단, 애슈본 FC](https://forzaeleven.com/magazine/ashbourne-fc/)
+- [게임 속 축구 세계는 어떻게 구성될까](https://forzaeleven.com/magazine/building-the-world/)
+- [골문을 지키는 1번, 캘럼 웨스터데일](https://forzaeleven.com/magazine/callum-westerdale/)
+- [하부 리그에서 시작하는 감독의 첫 시즌](https://forzaeleven.com/magazine/first-season/)
+- [보관 카드 5장, 새로운 선수로 트레이드](https://forzaeleven.com/magazine/five-card-trade/)
+- [4-3-3의 균형을 만드는 세 가지 역할](https://forzaeleven.com/magazine/formation-433/)
+- [경기 흐름을 읽는 감독의 세 가지 선택](https://forzaeleven.com/magazine/reading-the-match/)
+- [나만의 구단, 나만의 라이벌을 찾아서](https://forzaeleven.com/magazine/world-of-rivalries/)
 
 ## Multilingual discovery summary
 - 한국어: 가상의 유럽 축구 리그에서 구단·선수단·전술·시즌을 운영하는 PC·모바일 웹 축구 감독 시뮬레이션.
