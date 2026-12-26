@@ -135,3 +135,13 @@ for(const type of ["standard","premium","legendary"]){
 assert.equal(P.ledger(inventoryTest,prizePlayers).spent,0);
 assert.equal(P.earned(inventoryTest).total-P.earned(fresh).total,45);
 console.log("PASS achievement pack opening, deduplicated receipts and zero ticket cost");
+const seasonXI=finish(first,0);
+const startingRows=(id,goals)=>["GK","LB","CB","CB","RB","CM","DM","CM","RW","LW","ST"].map((pos,i)=>[raw(id).players[i].id,pos,90,7+i/10,i===10?goals:0,i===7?goals:0]);
+for(const f of seasonXI.fixtures)f.report={ratings:{version:1,home:startingRows(f.home,f.homeGoals),away:startingRows(f.away,f.awayGoals)}};
+const result32=FIFOSSeasonStats.archive(seasonXI,first);
+const promoted32=W.advance(seasonXI,base,result32);
+const saved32=C.read({getItem:()=>C.encode([promoted32])})[0].seasonHistory.at(-1);
+assert.deepEqual(saved32.bestXI,result32.bestXI);
+assert.equal(saved32.bestXI.flatMap(x=>x.players).filter(Boolean).length,11);
+assert.deepEqual(saved32.awards,result32.awards);
+console.log("PASS full league awards and best XI across season rollover and reload");

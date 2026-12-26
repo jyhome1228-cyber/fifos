@@ -40,9 +40,16 @@
   return {played:own.played,rated:own.rated,players:own.players.map(({id,name,position,appearances,minutes,goals,assists,mom,cleanSheets,ratingTotal})=>
    ({id,name,position,appearances,minutes,goals,assists,mom,cleanSheets,ratingTotal}))};
  }
- function archive(c,l,summary=summarize(c,l)){
+ function podium(summary){
   const a=awards(summary);
-  return {clubStats:clubSeason(c,l),awards:a.final?a.categories.map(x=>({label:x.label,players:x.players.map(p=>({id:p.id,name:p.name,teamId:p.teamId,value:p[x.key]}))})):[]};
+  if(!a.final)return {awards:[],bestXI:[]};
+  return {
+   awards:a.categories.map(x=>({label:x.label,players:x.players.map(p=>({id:p.id,name:p.name,teamId:p.teamId,value:p[x.key]}))})),
+   bestXI:a.xi.map(({group,players})=>({group,players:players.map(p=>p&&({id:p.id,name:p.name,teamId:p.teamId,position:p.position,rating:p.rating}))}))
+  };
+ }
+ function archive(c,l,summary=summarize(c,l)){
+  return {clubStats:clubSeason(c,l),...podium(summary)};
  }
  function careerBook(c,l,summary=summarize(c,l)){
   const now={season:c.season,ownLeague:l.id,...(summary.complete?archive(c,l,summary):{clubStats:clubSeason(c,l)})};
@@ -63,5 +70,5 @@
   }
   return {players:[...players.values()],boots,missing,unrated};
  }
- root.FIFOSSeasonStats={archive,careerBook,METRICS,isRated,summarize,leaderboard,bestXI,awards};
+ root.FIFOSSeasonStats={podium,archive,careerBook,METRICS,isRated,summarize,leaderboard,bestXI,awards};
 })(globalThis);

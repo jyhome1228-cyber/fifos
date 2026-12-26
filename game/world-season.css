@@ -263,3 +263,44 @@ dialog.manager-prize::backdrop{background:#07162ec4;backdrop-filter:blur(5px)}
 .manager-prize button:disabled{opacity:.6}
 @media(prefers-reduced-motion:no-preference){html:not([data-forza-reduce-motion=true]) .manager-prize[open] header svg{animation:manager-prize-rise .55s ease-out both}}
 @keyframes manager-prize-rise{from{opacity:0;transform:translateY(10px) scale(.72)}65%{transform:scale(1.08)}to{opacity:1;transform:none}}
+
+#game-app .world-season button.stage-replay{display:block;width:100%;background:#214568;color:white;font-size:14px;font-weight:700;min-height:46px;padding:10px;border:0;cursor:pointer;white-space:normal}
+dialog.season-stage[open]{width:min(610px,calc(100vw - 24px));max-width:none;max-height:none;height:min(660px,92vh);height:min(660px,92dvh);background:#f2f6fb;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;border:0;margin:auto;padding:0;color:#102d4b;box-shadow:0 20px 72px #020a1c80;letter-spacing:-.03em;border-radius:0;line-height:1.4}
+dialog.season-stage::backdrop{background:#04132bcc;backdrop-filter:blur(5px)}
+dialog.season-stage *{box-sizing:border-box}
+dialog.season-stage :is(p,h2,h3){margin:0}
+dialog.season-stage header{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 16px 22px;background:#112c49;color:white}
+dialog.season-stage h2{font-size:20px;color:white}
+dialog.season-stage header small{font-size:13px;color:#c9ddf2}
+dialog.season-stage :is(nav,footer){display:flex;gap:0;background:white}
+dialog.season-stage button{flex:1;min-height:46px;border:0;border-radius:0;font-size:14px;font-weight:700;color:#395674;background:#fff;cursor:pointer;padding:4px}
+dialog.season-stage header button{flex:none;width:46px;color:white;background:transparent;font-size:24px}
+dialog.season-stage button[aria-pressed=true]{background:#edf4fc;box-shadow:inset 0 -3px #336994;color:#112c49}
+dialog.season-stage footer{gap:10px;padding:12px 16px;border-top:1px solid #d6e1ef}
+dialog.season-stage footer button{border:1px solid #c6d3df}
+dialog.season-stage button[data-forward]{flex:2;background:#183e64;color:white;border-color:#183e64}
+dialog.season-stage button:disabled{color:#8595a8;background:#f1f4f7;cursor:default}
+.season-stage .stage-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+.season-stage .stage-result{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 14px;text-align:center;font-size:14px;color:#d8e8f9;background:radial-gradient(ellipse at 50% 15%,#335a82,#112e50 65%,#0b2340)}
+.season-stage .stage-cup{width:96px;height:96px;stroke:#ffdf99;stroke-width:3;fill:#ffcd7633;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 5px 11px #00122980)}
+.season-stage .stage-champion{display:flex;gap:12px;align-items:center;justify-content:center;color:white;font-size:22px;word-break:keep-all}
+.season-stage .stage-champion .stage-mark{width:50px;height:50px;object-fit:contain}
+dialog.season-stage .fe-verdict{padding:14px 0 0;width:100%;border-top:1px solid #ffffff36;display:grid;gap:5px;font-size:13px;line-height:1.55;color:#d0e3fa;word-break:keep-all}
+dialog.season-stage .fe-verdict small{color:#d0e3fa;font-size:13px}
+dialog.season-stage .season-record{display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+.season-stage .league-winner{font-size:15px;font-style:italic;letter-spacing:.06em;color:#ffdf99}
+.season-stage .stage-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;align-items:start}
+.season-stage .stage-list article{background:white;border:1px solid #dce6f1}
+dialog.season-stage .stage-list h3{padding:10px 12px;font-size:14px;color:#1b4065;background:#e3ecf6}
+.season-stage .stage-list article>div{padding:10px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;border-top:1px solid #e9eef4;font-size:14px;overflow-wrap:anywhere}
+.season-stage .stage-list :is(.stage-mark,em){width:32px;max-height:34px;object-fit:contain;font-size:12px;font-style:normal;color:#325b85;font-weight:800}
+.season-stage .stage-list small{display:block;color:#4c6885;font-size:12px}
+.season-stage .stage-list b{font-variant-numeric:tabular-nums;color:#20496e;font-size:13px}
+.season-stage .stage-own{box-shadow:inset 3px 0 #3c76ae;background:#f6faff}
+dialog.season-stage :is(.stage-note,.stage-empty,article p){padding:14px;color:#405e7a;font-size:13px}
+dialog.season-stage .stage-note{padding-bottom:0}
+@media(max-width:540px){.season-stage .stage-list{grid-template-columns:minmax(0,1fr);padding:10px}.season-stage .stage-champion{font-size:19px}.season-stage .stage-cup{width:74px;height:74px}}
+@media(max-height:580px){dialog.season-stage header{padding:4px 12px}dialog.season-stage footer{padding:6px 12px}.season-stage .stage-cup{height:48px}}
+@media(prefers-reduced-motion:no-preference){html:not([data-forza-reduce-motion=true]) .season-stage .stage-cup{animation:stage-lift .65s ease-out both}}
+@keyframes stage-lift{from{opacity:0;transform:translateY(16px) scale(.8)}65%{transform:translateY(-4px) scale(1.04)}to{opacity:1;transform:none}}
+dialog.season-stage .fe-verdict b{color:#d6eaff;font-size:14px}
