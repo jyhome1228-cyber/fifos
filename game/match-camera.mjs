@@ -41,6 +41,12 @@ export function matchCamera(camera) {
    target.set(tx,.7,tz);
    eye.set(tx*.78,19.8*fit,37.8*fit+tz*.90);
   }
+  // Give aerial passes headroom without losing sight of the landing area.
+  if(!wide){
+   const lift=Math.max(0,ball.y-2);
+   eye.y+=lift*.70;
+   target.y+=lift*.52;
+  }
   if(celebrate&&!behind&&!wide){
    eye.lerp(safe.set(x,3.85*fit,z+12.2*fit),celebrate);
    target.lerp(safe.set(x,1.03,z),celebrate);
@@ -53,7 +59,14 @@ export function matchCamera(camera) {
   // Project then lift the outer safe region back into pitch space, translating
   // both eye and target. The simulation and ball position are never adjusted.
   projected.copy(ball).project(camera);
-  if(Math.abs(projected.x)>.76||Math.abs(projected.y)>.7){
+  if(ball.y>2&&(Math.abs(projected.x)>.76||Math.abs(projected.y)>.7)){
+   // A high ball can rise above the eye. Correct in the image plane at
+   // positive depth, avoiding a ray intersection behind the camera.
+   const depth=Math.max(12,-safe.copy(ball).applyMatrix4(camera.matrixWorldInverse).z);
+   const halfHeight=depth*Math.tan(camera.fov*Math.PI/360);
+   safe.set(clamp(projected.x,-.76,.76)*halfHeight*aspect,clamp(projected.y,-.7,.7)*halfHeight,-depth).applyMatrix4(camera.matrixWorld);
+   safe.subVectors(ball,safe);aim.add(safe);camera.position.add(safe);camera.updateMatrixWorld();
+  }else if(Math.abs(projected.x)>.76||Math.abs(projected.y)>.7){
    safe.set(clamp(projected.x,-.76,.76),clamp(projected.y,-.7,.7),projected.z).unproject(camera);
    safe.sub(camera.position);
    if(safe.y<-.0001){
