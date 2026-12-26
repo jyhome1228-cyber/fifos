@@ -166,9 +166,9 @@ export function makeFootball(scene){
  const tex=atlas(256,128,c=>{
   c.fillStyle='#ffffff';c.fillRect(0,0,256,128);
   c.fillStyle='#cbd6e1';c.fillRect(0,9,256,2);
-  c.fillStyle='#37669a';c.fillRect(0,49,128,79);
+  c.fillStyle='#203958';c.fillRect(0,33,128,95);
  });
- const ball=new T.Mesh(geo,new T.MeshLambertMaterial({map:tex,emissive:0x838b96,toneMapped:false}));
+ const ball=new T.Mesh(geo,new T.MeshLambertMaterial({map:tex,emissive:0x484e57,toneMapped:false}));
  const shade=atlas(64,64,c=>{
   const g=c.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,'rgba(6,14,8,1)');g.addColorStop(.34,'rgba(8,15,8,.84)');
@@ -176,7 +176,7 @@ export function makeFootball(scene){
   c.fillStyle=g;c.fillRect(0,0,64,64);
  });
  // Live display scales this plane with the ball and fades it with altitude.
- const plane=new T.PlaneGeometry(.35,.30);plane.rotateX(-Math.PI/2);plane.translate(.04,0,.024);
+ const plane=new T.PlaneGeometry(.35,.30);plane.rotateX(-Math.PI/2);plane.translate(.014,0,.009);
  const shadow=new T.Mesh(plane,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.76,toneMapped:false}));
  scene.add(ball,shadow);ball.userData.shadow=shadow;return ball;
 }
