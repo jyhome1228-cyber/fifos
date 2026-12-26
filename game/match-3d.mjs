@@ -80,6 +80,25 @@ export function strikeHeading(heading,release){
  const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;
 }
+function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset){
+ if(reset){slot.runSpeed=speed;slot.heading=face;return;}
+ if(seconds<=0)return;
+ const distance=Math.hypot(dx,dz),actual=Math.min(10,distance/seconds);
+ const prev=slot.runSpeed;
+ // The reported velocity is the next sample's. Follow the displayed segment.
+ const target=actual>.12?actual:0;
+ slot.runSpeed=prev+(target-prev)*(1-Math.exp(-seconds*(target>prev?9:13)));
+ const running=actual>.36;
+ const yaw=running?Math.atan2(dx,dz):face;
+ const delta=angleDelta(slot.heading,yaw);
+ const pivot=smooth(1.1,2.6,Math.abs(delta));
+ const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+3*pivot:3.8);
+ slot.heading+=clamp(delta*(1-Math.exp(-(running?16:7)*seconds)),-limit,limit);
+ const pace=(prev+slot.runSpeed)*.5;
+ const stride=scale*(1.45+.95*smooth(1.55,2.8,pace)+.72*smooth(3.2,5.25,pace));
+ // Limit only undersampled steps to avoid a backwards-looking cycle.
+ slot.phase=(slot.phase+Math.min(distance/stride,.45))%1;
+}
 function gaitWeights(speed,out){
  const locomotion=smooth(.10,.85,speed),jog=smooth(1.55,2.8,speed),sprint=smooth(3.2,5.25,speed);
  out[0]=1-locomotion;out[1]=locomotion*(1-jog);out[2]=locomotion*jog*(1-sprint);out[3]=locomotion*jog*sprint;
@@ -346,20 +365,9 @@ function applyConstants(avatar,constants){
     const throwing=release?.restart==="throw";
     const keeper=!scorer&&p.position==='GK'&&save?.event.keeperId===p.id?savePose(save,p,scale):null;
     const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):0):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
-    if(fresh||keeper)slot.heading=face;
-    else if(!sameClock){
-     const turn=angleDelta(slot.heading,face),limit=physicsDt*(7-2*smooth(3,7,p.speed));
-     slot.heading+=clamp(turn*(1-Math.exp(-14*physicsDt)),-limit,limit);
-    }
+    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper);
     // Sample once from locomotion so repeated frames don't accumulate kick yaw.
     const poseHeading=release&&!keeper?strikeHeading(slot.heading,release):slot.heading;
-    if(!fresh&&physicsDt>0){
-     // Match the running cycle to metres travelled. Blend the stride with
-     // the same speed bands as the pose and account for actual leg length.
-     const stride=scale*(1.45+.95*smooth(1.55,2.8,p.speed)+.72*smooth(3.2,5.25,p.speed));
-     // At accelerated playback avoid aliasing the gait into a backwards step.
-     slot.phase=(slot.phase+Math.min(dist/stride,dt*3.35,.38))%1;
-    }
     slot.id=p.id;slot.x=p.worldX;slot.z=p.worldZ;
     if(fresh||keeper)slot.action=null;
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
@@ -388,7 +396,7 @@ function applyConstants(avatar,constants){
     const geo=close?slot.shapes.high:detail?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     if(force||forceFrame||fresh||scorer||keeper||throwing||slot.action||now>=slot.nextPose){
-     gaitWeights(p.speed,slot.weights);
+     gaitWeights(slot.runSpeed,slot.weights);
      const a=keeper||slot.action,elapsed=keeper?keeper.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
      const blend=keeper?keeper.weight:a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
      if(a&&elapsed>=duration)slot.action=null;
@@ -406,7 +414,7 @@ function applyConstants(avatar,constants){
       for(const arm of slot.arms)arm.joint.quaternion.copy(arm.base);
       slot.gathered=false;
      }
-     slot.mixer.update(0);slot.nextPose=now+(mode==='wide'?42:carrier||detail?14:25);
+     slot.mixer.update(0);slot.nextPose=now+(slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
     if(p.cheer){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
