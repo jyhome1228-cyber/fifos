@@ -213,3 +213,44 @@ require("node:test")("all ticket and EP batches match ten individual draws on a 
  assert.throws(()=>P.openTen(invalid,data,"starter",()=>{attempts++;return .1}),/기록 오류/);
  assert.equal(attempts,0);
 });
+
+require("node:test")("all preview slots map to the catalog and only small batch cards use them",()=>{
+ const fs=require("node:fs"),crypto=require("node:crypto");
+ require("../game/engine.js");
+ require("../game/pack-thumbs.js");
+ const {side,size,files,slots}=globalThis.ForzaPackThumbs;
+ const all=P.catalog(legends,globalThis.FIFOSCore.FILES.map(file=>require("../data/"+file+".json")));
+ const sorted=all.slice().sort((a,b)=>a.collection.localeCompare(b.collection,"en")||a.id.localeCompare(b.id,"en"));
+ assert.deepEqual(sorted.map(p=>slots[p.id]),sorted.map((_,i)=>i));
+ assert.equal(files.length,Math.ceil(sorted.length/(side*side)));
+ for(const file of files){
+  const [path,hash]=file.split("?v=");
+  const data=fs.readFileSync(require.resolve("../public/assets/pack-previews/"+path));
+  assert.equal(crypto.createHash("sha256").update(data).digest("hex").slice(0,12),hash);
+  assert.equal(data.toString("ascii",8,16),"WEBPVP8X");
+  assert.equal(data.readUIntLE(24,3)+1,side*size);
+  assert.equal(data.readUIntLE(27,3)+1,side*size);
+ }
+ let seed=157;
+ const group=P.openTen({...career,welcomeBundle:1,giftTickets:60},all,"premium",()=>((seed=seed*16807%2147483647)/2147483647));
+ const reveal={packId:group.quote.id,items:group.items,quote:group.quote,playerId:group.player.id};
+ const modal=phase=>P.view(group.next,all,base,{dialogOnly:true,reveal:{...reveal,phase}});
+ const movie=modal("opening"),result=modal("revealed");
+ const urls=[...movie.matchAll(/data-src="([^"]+)"/g)].map(m=>m[1]);
+ const images=[...result.matchAll(/<img [^>]*src="([^"]+)"[^>]*>/g)];
+ assert.equal(images.length,10);
+ const main=new URL(group.player.face.path,base).href;
+ assert.equal(images[0][1],main);
+ assert.deepEqual(urls,[...new Set(images.map(m=>m[1]).filter(u=>u!==main))]);
+ assert.ok(urls.length);
+ for(const [i,[tag,src]] of images.entries()){
+  const p=all.find(p=>p.id===group.items[i].playerId);
+  const original=new URL(p.face.path,base).href;
+  if(original===main){assert.equal(src,main);continue;}
+  const slot=slots[p.id];
+  assert.equal(src,new URL("public/assets/pack-previews/"+files[Math.floor(slot/(side*side))],base).href);
+  assert.ok(tag.includes('left:-'+(slot%side)*100+'%;top:-'+(Math.floor(slot/side)%side)*100+'%'));
+  assert.ok(tag.includes('data-pack-full="'+original+'"'));
+  assert.ok(P.face(p,base).includes('src="'+original+'"'));
+ }
+});

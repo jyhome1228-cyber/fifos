@@ -1,12 +1,15 @@
 // Dependency-free data and rendering regression tests. Run: node tests/guide.test.cjs
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),leagueFiles=['england-division-1','england-division-2','england-division-3','england-division-4','germany-division-1','germany-division-2','france-division-1','france-division-2','italy-division-1','italy-division-2','spain-division-1','spain-division-2'],data=leagueFiles.map(n=>JSON.parse(fs.readFileSync(path.join(root,'data',n+'.json'),'utf8')));
+const root=path.resolve(__dirname,'..'),leagueFiles=['england-division-1','england-division-2','england-division-3','england-division-4','germany-division-1','germany-division-2','france-division-1','france-division-2','italy-division-1','italy-division-2'],data=leagueFiles.map(n=>JSON.parse(fs.readFileSync(path.join(root,'data',n+'.json'),'utf8')));
 const audit=JSON.parse(fs.readFileSync(path.join(root,'data','portrait-clips.json'),'utf8'));
 const elements=new Map(),listeners=new Map();
 const document={currentScript:{src:'https://example.test/fifos/app.js'},getElementById(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',open:false,addEventListener(type,fn){listeners.set(id+':'+type,fn)},showModal(){this.open=true},close(){this.open=false}});return elements.get(id)},querySelectorAll(){return []}};
 const context=vm.createContext({URL,document,window:{addEventListener(){},scrollTo(){}},location:{hash:'#clubs'},console,fetch:async url=>({ok:true,json:async()=>url.includes('portrait-clips')?audit:data[leagueFiles.findIndex(n=>url.includes(n+'.json'))]})});
 const run=code=>vm.runInContext(code,context);
-// Mirror database/index.html: load shared player profiles before the guide app.
+// Mirror database/index.html. The league guide shares the game's promotion rules.
+const html=fs.readFileSync(path.join(root,'database/index.html'),'utf8');
+assert.match(html,/defer src="\.\.\/game\/competitions\.js[^"]*"[\s\S]*defer src="\.\.\/app\.js/);
+vm.runInContext(fs.readFileSync(path.join(root,'game/competitions.js'),'utf8'),context);context.window.FIFOSCompetitions=context.FIFOSCompetitions;
 vm.runInContext(fs.readFileSync(path.join(root,'data/player-profiles.js'),'utf8'),context);context.window.FORZAPlayerProfiles=context.FORZAPlayerProfiles;
 vm.runInContext(fs.readFileSync(path.join(root,'player-cards.js'),'utf8'),context);context.window.FIFOSPlayerCards=context.FIFOSPlayerCards;
 vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),context);
@@ -1017,30 +1020,65 @@ setTimeout(()=>{
     assert.equal(p.portrait.sheet,Math.floor(i/9)+1);assert.equal(p.portrait.index,i%9);assert.equal(p.portrait.column,i%3);assert.equal(p.portrait.row,Math.floor(i%9/3));assert.equal(p.portrait.assetVersion,cedarbrook.portraitSheets[p.portrait.sheet-1].sha256.slice(0,12));assert.ok(p.nationality && p.nationality !== 'South Korea');assert.ok(Number.isInteger(p.age)&&p.age>=19&&p.age<=32);assert.deepEqual(audit.clips[p.id],cedarbrookClips[p.id]||[0,0,418,0,418,418,0,418]);assert.equal(audit.offsetY[p.id]||0,cedarbrookOffsets[p.id]||0);assert.equal(context.FORZAPlayerProfiles.ageAt(p.birthDate,'2026-12-23'),p.age);
   }
   assert.ok(fs.readFileSync(path.join(root,'styles.css'),'utf8').includes('mask-composite:intersect'));
-  assert.equal(count('club-grid','class="club-card"'),clubTotal);
+  // Verify all pages, including the short last page and each club's actual accent.
+  const clubPages=Math.ceil(clubTotal/36),seenClubs=[];
+  for(let page=1;page<=clubPages;page++){
+    run('state.clubPage='+page+';clubResults()');
+    assert.ok(get('club-pagination').innerHTML.includes(page+' / '+clubPages));
+    const grid=get('club-grid').innerHTML;
+    const cards=[...grid.matchAll(/class="club-card" href="#club\/([^"]+)" style="--club-accent:([^"]+)"/g)];
+    assert.equal(cards.length,Math.min(36,clubTotal-(page-1)*36));
+    for(const [,id,accent] of cards)seenClubs.push(id+':'+accent);
+  }
+  assert.deepEqual(seenClubs.sort(),data.flatMap(d=>d.teams.map(t=>t.id+':'+t.primaryColor)).sort());
   run('state.league="ENG2";renderClubs()');assert.equal(count('club-grid','class="club-card"'),24);
   run('state.clubSearch="Wearhaven";clubResults()');assert.equal(count('club-grid','class="club-card"'),1);
   for(const d of data)for(const t of d.teams){
     if(!t.players.length){run('renderClub('+JSON.stringify(t.id)+')');assert.ok(get('app').innerHTML.includes('선수단 제작 예정'),t.id);assert.equal(count('app','class="player-card"'),0,t.id);continue;}
-    assert.ok([18,27].includes(t.players.length));assert.equal(t.players.length,['ENG1-A','ENG1-B','ENG1-C','ENG1-D','ENG1-E','ENG1-F','ENG1-G','ENG1-H','ENG1-I','ENG1-J','ENG1-K','ENG1-L','ENG1-M','ENG1-N','ENG1-O','ENG1-P','ENG1-Q','ENG1-R','ENG1-S','ENG1-T','ENG2-A','ENG2-B','ENG2-C','ENG2-D','ENG2-E','ENG2-F','ENG2-G','ENG2-H','ENG2-I','ENG2-J','ENG2-K','ENG2-L','ENG2-M','ENG2-N','ENG2-O','ENG2-P','ENG2-Q','ENG2-R','ENG2-S','ENG2-T','ENG2-U','ENG2-V','ENG2-W','ENG2-X','ENG3-A','ENG3-B','FRA1-A','FRA1-B','FRA1-C','FRA1-D','FRA1-E','FRA1-F','FRA1-G','FRA1-H','FRA1-I','FRA1-J','FRA1-K','FRA1-L','FRA1-M','FRA1-N','FRA1-O','FRA1-P','FRA1-Q','FRA1-R','GER1-A','GER1-B','GER1-C','GER1-D','GER1-E','GER1-F','FRA2-A','FRA2-B','FRA2-C','FRA2-D','ENG3-C','FRA2-E','FRA2-F','GER1-G','ENG3-D','GER1-H','FRA2-G','GER1-I','FRA2-H','ENG3-E','GER1-J','ENG3-F','GER1-K','FRA2-I','ENG3-G','FRA2-J','GER1-L','ENG3-H','GER1-M','GER1-N','ENG3-I','FRA2-K','ENG3-J','FRA2-L','ENG3-K','GER1-O','FRA2-M','FRA2-N','GER1-P','GER1-Q','ENG3-L','ENG3-M','GER1-R','FRA2-O','GER2-A','GER2-B','ENG3-N','FRA2-P','GER2-C','ENG3-O','FRA2-Q','FRA2-R','GER2-D','GER2-E','ENG3-P','GER2-F','GER2-G','ENG3-Q','GER2-H','ENG3-R','GER2-I','GER2-J','GER2-K','ENG4-A','ENG4-B','GER2-L','ENG4-C','GER2-M'].includes(t.id)?27:18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
+    assert.equal(t.players.length,27,t.id);
+    assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,t.players.length);assert.equal(t.startingXI.length,11);assert.equal(new Set(t.startingXI).size,11);
     for(const a of [t.crest.primaryPath,t.crest.reversePath,...t.players.map(p=>p.portrait.path)])assert.match(a,/^public\/assets\//);
     run('renderClub('+JSON.stringify(t.id)+')');
     assert.equal(count('app','class="pitch-node"'),11,t.id);assert.equal(count('app','class="player-card"'),t.players.length,t.id);assert.equal(count('app','--seam-top:'),t.players.length+11,t.id);
     assert.ok(t.players.every(p=>/[가-힣]/.test(p.nameKo)),t.id);
-    assert.equal(count('app','clip-path:polygon'),t.players.length+11,t.id);
+    // The lineup uses the atlas polygons. Cards use seam guards for whole-cell placeholders.
+    const traced=t.players.filter(p=>audit.clips[p.id].join(',')!=='0,0,418,0,418,418,0,418');
+    assert.equal(count('app','clip-path:polygon'),traced.length+11,t.id);
     for(const p of t.players){const pts=audit.clips[p.id];assert.ok(pts.length>=6&&pts.length%2===0&&pts.every(x=>x>=0&&x<=418),p.id);if(audit.offsetY[p.id])assert.ok(p.portrait.row>0,p.id);}
     for(const p of t.players)assert.ok(get('app').innerHTML.includes(p.nameKo),p.id);
     run('state.rosterView="table";renderClub('+JSON.stringify(t.id)+')');assert.equal(count('app','<tr>'),t.players.length+1,t.id);run('state.rosterView="cards"');
     for(const p of t.players){run('openPlayer('+JSON.stringify(p.id)+')');const enriched=context.FORZAPlayerProfiles.enrich(p,d.league.id);assert.equal(count('player-content','class="stat-row"'),Object.keys(enriched.stats).length,p.id);assert.ok(get('player-content').innerHTML.includes('지구력')&&get('player-content').innerHTML.includes('리더십'),p.id)}
   }
   run('state.league="all";renderLeagues()');assert.equal(count('app','<tr>'),clubTotal+data.length);for(const d of data)assert.ok(get('app').innerHTML.includes('<b>'+d.teams.reduce((n,t)=>n+t.players.length,0)+'</b><span>선수</span>'));
+  const rules=[...get('app').innerHTML.matchAll(/<div class="rules">(.*?)<\/div>/g)].map(m=>[...m[1].matchAll(/<span[^>]*>(.*?)<\/span>/g)].map(part=>part[1]));
+  assert.equal(rules.length,data.length);
+  for(const [index,{league,teams}] of data.entries()){
+    const expected=[];
+    if(!league.id.endsWith('1'))expected.push('1–2위 자동 승격 · 3–4위 승격 플레이오프');
+    if(!['ENG4','GER2','FRA2','ITA2'].includes(league.id)){
+      const n=teams.length;
+      expected.push((n-3)+'–'+(n-2)+'위 잔류 플레이오프 · '+(n-1)+'–'+n+'위 자동 강등');
+    }
+    assert.deepEqual(rules[index],expected,league.id);
+  }
   run('renderPlayers()');assert.equal(get('player-count').textContent,rosterTotal.toLocaleString('ko-KR')+'명');assert.equal(count('player-results','class="player-card"'),36);
   run('state.playerView="table";playerResults()');assert.equal(count('player-results','<tr>'),37);
   run('state.playerView="cards";state.playerSearch="김준서";state.playerPage=1;playerResults()');assert.equal(get('player-count').textContent,'1명');assert.ok(get('player-results').innerHTML.includes('김준서'));assert.equal(run('playerById.get("ENG1-A-09").name'), 'Junseo Kim');
   run('state.playerSearch="";playerResults()');
   run('state.position="GK";playerResults()');assert.equal(get('player-count').textContent,data.flatMap(d=>d.teams).flatMap(t=>t.players).filter(p=>p.position==='GK').length+'명');
   run('state.playerPage=2;playerResults()');assert.ok(get('pagination').innerHTML.includes('2 / '+Math.ceil(data.flatMap(d=>d.teams).flatMap(t=>t.players).filter(p=>p.position==='GK').length/36)));
-  run('renderRivals()');assert.equal(count('app','class="rival-card"'),rivalTotal);
-  run('state.rivalPriority="PRIMARY";renderRivals()');assert.equal(count('app','class="rival-card"'),data.flatMap(d=>d.rivalries).filter(r=>r.priority==='PRIMARY'||r.type==='PRIMARY').length);
+  for(const priority of ['all','PRIMARY']){
+    const expected=data.flatMap(d=>d.rivalries).filter(r=>priority==='all'||r.priority===priority||r.type===priority);
+    const pages=Math.ceil(expected.length/24),pairs=[];
+    for(let page=1;page<=pages;page++){
+      run('state.rivalPriority="'+priority+'";state.rivalPage='+page+';renderRivals()');
+      assert.ok(get('rival-pagination').innerHTML.includes(page+' / '+pages));
+      assert.equal(count('app','class="rival-card"'),Math.min(24,expected.length-(page-1)*24));
+      for(const [,card] of get('app').innerHTML.matchAll(/<article class="rival-card">(.*?)<\/article>/gs)){
+        pairs.push([...card.matchAll(/href="#club\/([^"]+)"/g)].map(m=>m[1]).join('|'));
+      }
+    }
+    assert.deepEqual(pairs.sort(),expected.map(r=>r.teamIds.join('|')).sort(),priority);
+  }
   console.log(`PASS: ${clubTotal} club cards and colors, ${rosterTotal} Korean player names and details, league filters, Korean search, card/list and goalkeeper pagination, ${rivalTotal} rivalries`);
 },0);

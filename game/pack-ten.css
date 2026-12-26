@@ -38,7 +38,7 @@ html[data-forza-reduce-motion=true] #game-app .ten-dialog>header [data-pack-repl
 .ten-cost dl div:nth-child(3){border-block:1px solid #ffffff30;padding:12px 0}
 .ten-cost dl div:nth-child(3) dd,.ten-cost dl div:last-child dd,.ten-summary>b{color:#ace3ff}
 #game-app .ten-dialog>p{color:#c9d7e4;font-size:12px;padding:14px 18px;margin:0;line-height:1.5;word-break:keep-all}
-#game-app #pack-reveal.ten-results{width:min(96vw,clamp(590px,calc(108dvh - 190px),824px));scrollbar-width:thin;scrollbar-color:#486987 #0b2036;scroll-padding-block:56px 72px}
+#game-app #pack-reveal:is(.ten-staging,.ten-results){width:min(96vw,clamp(590px,calc(108dvh - 190px),824px));scrollbar-width:thin;scrollbar-color:#486987 #0b2036;scroll-padding-block:56px 72px}
 .ten-summary{color:#cfdeeb;font-size:13px}
 .ten-grades{display:flex;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
 .ten-grades span{padding-inline:12px;color:var(--tier);border-left:1px solid #38506a}
@@ -46,7 +46,7 @@ html[data-forza-reduce-motion=true] #game-app .ten-dialog>header [data-pack-repl
 .ten-grades span:last-child{padding-right:0}
 .ten-grades [data-count="0"]{color:#9db1c7}
 .ten-grades b{margin-left:3px}
-.ten-grid{display:grid;grid-template-columns:2.55fr repeat(3,minmax(0,1fr));gap:8px;padding:0 18px 15px}
+.ten-grid{display:grid;grid-template-columns:minmax(0,2.55fr) repeat(3,minmax(0,1fr));gap:8px;padding:0 18px 15px}
 #game-app .ten-grid button{
  position:relative;display:grid;align-content:center;background:#142e48;color:white;min-width:0;
  border:1px solid #345169;padding:4px;border-radius:0;font:600 12px/1.2 var(--frame-font)
@@ -56,7 +56,7 @@ html[data-forza-reduce-motion=true] #game-app .ten-dialog>header [data-pack-repl
 #game-app .ten-grid .fe-card .card-name>span{display:none}
 #game-app .ten-grid .fe-card .card-name{padding:1% 6% 4%;height:24.5%}
 #game-app .ten-grid .fe-card .card-portrait{bottom:24.5%}
-#game-app .ten-grid .fe-card .card-name>strong{font-size:clamp(10px,8.4cqw,17px);text-wrap:balance;line-height:1.1}
+#game-app .ten-grid .fe-card .card-name>strong{font-size:clamp(10px,8.4cqw,17px);text-wrap:wrap;line-height:1.1}
 .ten-status{display:flex;align-items:center;justify-content:space-between;gap:3px;color:#d4e4f3;padding:5px 3px 1px;font-size:11px}
 .ten-status b{color:var(--tier);font-weight:750}
 /* The same ten buttons stay in OVR order as the leading card moves above the grid. */
@@ -72,17 +72,17 @@ html[data-forza-reduce-motion=true] #game-app .ten-dialog>header [data-pack-repl
 .ten-stats>span{display:grid;grid-template-columns:4.3em 1fr 2em;align-items:center;text-align:left;color:#d4e4f3}
 .ten-stats b{color:white;text-align:right;font-size:14px}
 .ten-stats i{height:4px;background:linear-gradient(to right,var(--tier) var(--value),#ffffff26 var(--value))}
-.ten-results>footer>div{display:grid;gap:2px}
-.ten-results>footer small{font-size:12px;color:#bed3e6}
-.ten-results>footer b{font-size:14px}
-@keyframes ten-face{from{opacity:0;transform:perspective(460px) rotateY(58deg) translateY(7px)}to{opacity:1;transform:none}}
+.ten-dialog:not(.ten-review)>footer>div{display:grid;gap:2px}
+.ten-dialog:not(.ten-review)>footer small{font-size:12px;color:#bed3e6}
+.ten-dialog:not(.ten-review)>footer b{font-size:14px}
+@keyframes ten-face{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes ten-best-in{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-forza-reduce-motion=true]) #game-app .ten-grid[data-instant=false] button{animation:ten-face .23s calc(var(--n)*36ms) ease-out backwards}
  html:not([data-forza-reduce-motion=true]) #game-app .ten-grid[data-instant=false] button:first-child{animation:ten-best-in .3s ease-out backwards}
 }
 @media(max-width:660px){
- #game-app #pack-reveal.ten-results{width:min(96vw,438px)}
+ #game-app #pack-reveal:is(.ten-staging,.ten-results){width:min(96vw,438px)}
  .ten-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 9px 12px}
  #game-app .ten-grid button:first-child{
   grid-row:span 1;grid-column:1/-1;grid-template-columns:34% 1fr;grid-template-rows:auto auto auto;
@@ -103,15 +103,15 @@ html[data-forza-reduce-motion=true] #game-app .ten-dialog>header [data-pack-repl
  .ten-grades b{margin-left:0}
  .ten-cost{padding:12px 12px 0;gap:12px;grid-template-columns:30% 1fr;font-size:12px}
  #game-app .ten-dialog>footer .pack-btn{min-width:0;padding:6px 10px;font-size:13px}
- #game-app .ten-results>footer .pack-btn{width:40%}
+ #game-app .ten-dialog:not(.ten-review)>footer .pack-btn{width:40%}
  #game-app .ten-grid button{padding:3px}
  .ten-status{padding-inline:1px}
 }
 /* Rotate the phone without cutting the leading portrait behind the actions. */
 @media(max-height:540px) and (min-width:540px){
- #game-app #pack-reveal.ten-results{width:min(97vw,890px);max-height:98dvh}
+ #game-app #pack-reveal:is(.ten-staging,.ten-results){width:min(97vw,890px);max-height:98dvh}
  #game-app .ten-dialog>header,#game-app .ten-dialog>footer{padding-block:1px}
- #game-app .ten-results>footer .pack-btn{width:120px}
+ #game-app .ten-dialog:not(.ten-review)>footer .pack-btn{width:120px}
  .ten-summary{display:flex;font-size:12px;padding-block:5px}
  .ten-grades span{padding-inline:5px}
  .ten-grid{grid-template-columns:1.06fr repeat(3,minmax(0,1fr));gap:5px;padding:0 8px 7px}
@@ -163,3 +163,39 @@ html[data-forza-reduce-motion=true] #game-app .ten-dialog>header [data-pack-repl
 #game-app #pack-reveal.ten-dialog .ten-cost dl>div{border-color:#ffffff2b}
 #game-app #pack-reveal.ten-dialog footer button.pack-btn.primary:enabled{background:#b8e6ff!important;color:#0e2d47!important}
 #game-app #pack-reveal.ten-dialog footer button.pack-btn.primary:disabled{background:#455a70!important;color:#d6e1ea!important}
+
+/* The film remains viewport-sized while the inert receipt takes its final
+   responsive dimensions in the same native dialog. */
+#game-app #pack-reveal.ten-staging {overflow:hidden;height:94dvh}
+#game-app #pack-reveal.ten-staging>.opening {
+ position:fixed;inset:0;width:100vw;height:100dvh;z-index:10;
+ padding:0;display:block;isolation:isolate;border:0;touch-action:none
+}
+#game-app #pack-reveal.ten-staging>[inert]{opacity:0}
+/* Keep all ten faces in view on common portrait phones. Short screens
+   scroll inside the dialog and retain the sticky actions. */
+@media(max-width:539px) {
+ #game-app #pack-reveal:is(.ten-staging,.ten-results){max-height:97dvh}
+ #game-app .ten-grid button:first-child{grid-template-columns:min(29%,94px) minmax(0,1fr);padding:6px 10px;gap:4px 10px}
+ #game-app .ten-grid button:not(:first-child) .pack-player-card{
+  width:min(100%,clamp(80px,calc(20dvh - 86px),108px));justify-self:center
+ }
+ .ten-grid{padding-bottom:6px;gap:4px}
+ .ten-summary{padding-block:7px;gap:6px}
+ .ten-status{padding-block:3px 0}
+ #game-app .ten-grid button:not(:first-child) .card-position{font-size:max(8px,7.4cqw)}
+ #game-app .ten-grid .card-name>strong{line-height:1.08}
+}
+#game-app .ten-grid .card-name strong{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:normal
+}
+/* Preserve the foil, clues and turn. Use one composited entrance instead of
+   ten simultaneous card layers on devices with fewer cores or little RAM. */
+#pack-reveal .walk-compact .walk-radiance{width:calc(var(--card)*2);height:calc(var(--card)*2)}
+#pack-reveal .walk-compact :is(.walk-dust,.walk-lights i),
+#pack-reveal .walk-compact .walk-radiance::before,
+#pack-reveal .walk-compact .film-body::after{display:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app .ten-grid.ten-compact[data-instant=false] button{animation:none}
+ html:not([data-forza-reduce-motion=true]) #game-app .ten-grid.ten-compact[data-instant=false]{animation:ten-face .2s ease-out both}
+}

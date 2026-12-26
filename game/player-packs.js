@@ -384,7 +384,7 @@
      const badge=top?'<span class="ten-best"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 1l3.1 6.7 7.4 1.1-5.4 5.1 1.3 7.4L12 18l-6.4 3.3 1.3-7.4-5.4-5.1 7.4-1.1z"/></svg>최고 OVR</span>':'';
      const label=(top?"최고 OVR · ":"")+esc(p.nameKo)+" OVR "+p.overall+" · "+g.name+" · "+status+" · 상세 보기";
      return '<button type="button" data-ten-index="'+index+'" aria-label="'+label+'" style="--n:'+index+';--tier:'+g.light+';--ink:'+g.color+'">'+
-      badge+playerCard(p,base,false,true)+'<span class="ten-status"><b>'+g.name+'</b>'+status+'</span>'+
+      badge+(top?playerCard(p,base,false,true):batchTile(p,base,cards[0].p))+'<span class="ten-status"><b>'+g.name+'</b>'+status+'</span>'+
       (top?'<span class="ten-stats">'+bestStats(p)+'</span>':'')+'</button>';
     }).join("")+'</div><footer><div><small>'+spent+' 사용</small><b>잔액 '+currency(q,q.after)+'</b></div>'+btn("확인",'data-pack-close="1"',"primary")+'</footer>';
   }
@@ -448,10 +448,33 @@
   const valid=url&&Number.isInteger(f.cols)&&f.cols>=1&&f.cols<=8&&Number.isInteger(f.rows)&&f.rows>=1&&f.rows<=8&&[f.x,f.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100);
   return valid?url:"";
  }
- function face(p,base,eager=false){
+ // Keep the lead portrait at full resolution. The other nine slots are
+ // small on every layout. Reuse the lead sheet when it already has this face.
+ function preview(p,base,lead){
+  const atlas=root.ForzaPackThumbs,slot=atlas?.slots[p.id];
+  if(!Number.isInteger(slot)||faceSource(p,base)===faceSource(lead,base))return null;
+  const n=atlas.side,file=atlas.files[Math.floor(slot/(n*n))];
+  if(!file)return null;
+  return {url:new URL("public/assets/pack-previews/"+file,base).href,
+   style:faceStyle(n,n,slot%n,Math.floor(slot/n)%n)};
+ }
+ function faceStyle(cols,rows,x,y){
+  return "width:"+cols*100+"%;height:"+rows*100+"%;left:-"+x*100+"%;top:-"+y*100+"%";
+ }
+ function face(p,base,eager=false,thumb=null){
   const f=p.face||{},url=faceSource(p,base);
-  const x=f.cols===1?0:(Math.round(f.x*(f.cols-1)/100)*100),y=f.rows===1?0:(Math.round(f.y*(f.rows-1)/100)*100);
-  return '<span class="pack-face" aria-hidden="true">'+(url?'<img loading="'+(eager?'eager':'lazy')+'" decoding="async" '+(eager?'fetchpriority="high" ':"")+'alt="" draggable="false" src="'+esc(url)+'" style="width:'+f.cols*100+'%;height:'+f.rows*100+'%;left:-'+x+'%;top:-'+y+'%">':'')+'</span>';
+  const style=faceStyle(f.cols,f.rows,Math.round(f.x*(f.cols-1)/100),Math.round(f.y*(f.rows-1)/100));
+  const fallback=thumb?' data-pack-full="'+esc(url)+'" data-full-style="'+style+'"':"";
+  return '<span class="pack-face" aria-hidden="true">'+(url?'<img loading="'+(eager?'eager':'lazy')+'" decoding="async" '+(eager&&!thumb?'fetchpriority="high" ':"")+'alt="" draggable="false" src="'+esc(thumb?.url||url)+'" style="'+(thumb?.style||style)+'"'+fallback+'>':'')+'</span>';
+ }
+ // The small result cards use the same grade rails, without a second
+ // vector frame, hidden collection line or full-size profile controls.
+ function batchTile(p,base,lead){
+  const thumb=preview(p,base,lead),g=grade(p);
+  return '<span class="pack-player-card unified-pack-card" data-grade="'+g.id+'" style="--rarity:'+g.color+'">'+
+   '<span class="card-art fe-card"><span class="card-portrait card-face-custom">'+face(p,base,true,thumb)+'</span>'+
+   '<span class="card-rating"><strong>'+esc(p.overall)+'</strong><span class="card-position">'+esc(p.position)+'</span></span>'+
+   '<span class="card-crest card-crest-fallback">FE</span><span class="card-name"><strong>'+esc(p.nameKo||p.name)+'</strong></span></span></span>';
  }
  function playerCard(p,base,withStats=false,eager=false){
   if(!meta(p.collection))return "";const c=grade(p);
@@ -584,10 +607,13 @@
   const dust=legend?'<div class="walk-dust"><i></i><i></i></div>':"";
   const status=(r.quote?" · 10장 중 최고 OVR":"")+(r.replay?" · 다시 보기":r.quote?"":" 개봉 중");
   // Multiple cards may share an atlas. The hero is already requested at high priority.
-  const sheets=new Set(r.items?.map(i=>faceSource(lookup.get(i.playerId),base)));
+  const sheets=new Set(r.items?.slice(1).map(i=>{
+   const card=lookup.get(i.playerId);
+   return preview(card,base,p)?.url||faceSource(card,base);
+  }));
   if(p)sheets.delete(faceSource(p,base));
   const warm=[...sheets].filter(Boolean).map(src=>'<img hidden data-pack-sheet alt="" decoding="async" fetchpriority="low" data-src="'+esc(src)+'">').join("");
-  return '<dialog class="pack-dialog pack-cinematic fe-walkout'+(k.box?' box-reveal':'')+'" id="pack-reveal" aria-labelledby="pack-dialog-title">'+
+  return '<dialog class="'+(r.quote?'ten-dialog ten-staging':'pack-dialog pack-cinematic')+' fe-walkout'+(k.box?' box-reveal':'')+'" id="pack-reveal" aria-labelledby="pack-dialog-title">'+
    '<div class="pack-reveal opening'+(legend?' legend-prize':'')+'" '+(g?'data-grade="'+g.id+'" ':'')+'style="--draw-metal:'+(g?.light||k.metal)+';--entry:'+(g?.hit||830)+'ms;--sequence-ms:'+duration+'ms">'+
     '<header class="walk-status"><h2 id="pack-dialog-title">'+esc(k.label)+status+'</h2>'+btn("건너뛰기",'data-pack-skip="1"',"skip")+'</header>'+
     '<div class="walk-stage" aria-hidden="true">'+

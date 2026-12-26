@@ -7,28 +7,38 @@ const striker=club.players.find(p=>p.position==="ST"&&club.startingXI.includes(p
 require("../game/mindset.js");
 const mind=globalThis.FIFOSMindset;
 const base=C.createCareer("Coach Kim",league,club.id,"mindset-test");
-test("same striker, same fixture, changing psychological state affects actual live match inputs",()=>{
- const actual=M.simulate,values=[],raw=JSON.stringify(striker);
- M.simulate=(h,a,opts)=>{
-  const result=actual(h,a,opts);
-  if(opts.spatial&&!opts.afterMinute){
+// A round also simulates the other clubs' fixtures. Inspect our own kickoff
+// exactly once, so a missing starter still fails even when other games run.
+function play(career){
+ const actual=M.simulate;
+ let stats;
+ M.simulate=(home,away,opts)=>{
+  const result=actual(home,away,opts);
+  if(opts.spatial&&!opts.afterMinute&&[home.id,away.id].includes(career.clubId)){
+   assert.equal(stats,undefined,"duplicate kickoff");
    const p=result.spatialState.players.find(x=>x.id===striker.id);
-   values.push([p.shoot,p.pass]);
+   assert.ok(p,"starting striker missing from the managed fixture");
+   stats=[p.shoot,p.pass];
   }
   return result;
  };
  try{
-  for(const value of [20,100]){
-   const career={...base,mindset:{[striker.id]:{morale:value,trust:value,satisfaction:value}}};
-   const session=L.create(career,league,"balanced");L.finish(session);
-   const after=mind.settle(career,L.forStorage(session),session.fixture,club,"game1");
-   assert.ok(after.mindset[striker.id].reason.includes("출전"));
-   assert.equal(mind.settle(after,after,session.fixture,club,"game1"),after);
-   assert.equal(JSON.stringify(striker),raw);
-  }
+  const session=L.finish(L.create(career,league,"balanced"));
+  assert.ok(stats,"missing managed fixture");
+  return {session,stats};
  }finally{M.simulate=actual}
- console.log(values);
- assert.equal(values.length,2);
+}
+test("same striker, same fixture, changing psychological state affects actual live match inputs",()=>{
+ const values=[],raw=JSON.stringify(striker);
+ for(const value of [20,100]){
+  const career={...base,mindset:{[striker.id]:{morale:value,trust:value,satisfaction:value}}};
+  const {session,stats}=play(career);
+  values.push(stats);
+  const after=mind.settle(career,L.forStorage(session),session.fixture,club,"game1");
+  assert.match(after.mindset[striker.id].reason,/\d+분 출전/);
+  assert.equal(mind.settle(after,after,session.fixture,club,"game1"),after);
+  assert.equal(JSON.stringify(striker),raw);
+ }
  assert.ok(values[1][0]>values[0][0]&&values[1][1]>values[0][1]);
 });
 test("availability, minutes, result, stable traits and bounds",()=>{
@@ -43,20 +53,6 @@ test("availability, minutes, result, stable traits and bounds",()=>{
  assert.ok(mind.info(next,bench).satisfaction<mind.info(c,bench).satisfaction);
 });
 test("transfer request reduces live passing and shooting independently of morale",()=>{
- const actual=M.simulate,values=[];
- M.simulate=(h,a,opts)=>{
-  const r=actual(h,a,opts);
-  if(opts.spatial&&!opts.afterMinute){
-   const player=r.spatialState.players.find(p=>p.id===striker.id);
-   values.push([player.shoot,player.pass]);
-  }
-  return r;
- };
- try{
-  for(const level of [0,4]){
-   const c={...base,unrest:{[striker.id]:{level}}};
-   L.finish(L.create(c,league,"balanced"));
-  }
- }finally{M.simulate=actual}
+ const values=[0,4].map(level=>play({...base,unrest:{[striker.id]:{level}}}).stats);
  assert.deepEqual(values[1],values[0].map(x=>x-3));
 });

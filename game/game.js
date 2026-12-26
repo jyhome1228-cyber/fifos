@@ -2498,7 +2498,7 @@ function handleCardTransfer(b){
 }
 function resetPackUI(){clearTimeout(packTimer);packTimer=null;packUI={fast:!!packUI.fast,collectionMode:"owned",filter:"all",error:"",reveal:null};}
 function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);if(packRequest)return packRequest;packLoadError="";packRequest=fetch(new URL("data/special-players.json?v=historical-legend1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues);window.FIFOSRoster?.setCatalog(packPlayers);}).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards"].includes(state.tab))render()});return packRequest;}
-function packPanel(s,dialogOnly=false){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpecialPacks();return '<section class="pack-workspace"><header class="pack-head"><div><h2>'+(state.tab==="cards"?"카드관리":"선수팩")+'</h2><p>'+(packLoadError?esc(packLoadError):"선수팩 데이터를 불러오는 중…")+'</p></div>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</header></section>';}try{return window.FIFOSPlayerPacks.view(s,packPlayers,base,{...packUI,dialogOnly,lazyOdds:true,rosterIds:byClub(s.clubId)?.players?.map(p=>p.id)||[],surface:state.tab==="cards"?"collection":"shop"});}catch(e){return '<section class="pack-workspace"><p role="alert" class="pack-error">'+esc(e.message)+'</p></section>'}}
+function packPanel(s,dialogOnly=false,reveal=packUI.reveal){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpecialPacks();return '<section class="pack-workspace"><header class="pack-head"><div><h2>'+(state.tab==="cards"?"카드관리":"선수팩")+'</h2><p>'+(packLoadError?esc(packLoadError):"선수팩 데이터를 불러오는 중…")+'</p></div>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</header></section>';}try{return window.FIFOSPlayerPacks.view(s,packPlayers,base,{...packUI,reveal,dialogOnly,lazyOdds:true,rosterIds:byClub(s.clubId)?.players?.map(p=>p.id)||[],surface:state.tab==="cards"?"collection":"shop"});}catch(e){return '<section class="pack-workspace"><p role="alert" class="pack-error">'+esc(e.message)+'</p></section>'}}
 el.addEventListener("change",e=>{
  if(e.target.matches?.('input[name="pack-reveal-mode"]')&&state.tab==="packs")packUI.fast=e.target.value==="fast";
 });
@@ -2523,8 +2523,12 @@ function renderPackDialog(){
  template.innerHTML=packPanel(state.career,true);
  const fresh=template.content.firstElementChild;
  if(fresh?.id!=="pack-reveal")return render();
- // Defer hidden clues on a single draw. A batch reuses an open dialog:
- // lay it out once, before the background portraits begin loading.
+ // Keep the main flip and grade cues even on phones with tight GPU budgets.
+ if(packUI.reveal.quote&&(window.navigator?.deviceMemory<=4||window.navigator?.hardwareConcurrency<=4)){
+  fresh.querySelector(".opening")?.classList.add("walk-compact");
+  fresh.querySelector(".ten-grid")?.classList.add("ten-compact");
+ }
+ // On single draws, sync the delayed prize to the first frame of the wrapper.
  const prize=fresh.querySelector(".walk-prize");
  if(!packUI.reveal.quote&&prize?.getAnimations&&window.requestAnimationFrame){
   prize.hidden=true;
@@ -2613,7 +2617,7 @@ function finishPackReveal(skip=false){
  if(skip)window.ForzaPackSound?.stop();
  packUI.reveal={...r,phase:"revealed",replay:false,instant:!!(r.instant||skip||r.replay)};
  if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return;
- renderPackDialog();
+ if(!showPreparedBatch(r))renderPackDialog();
  if(r.replay){
   const dialog=el.querySelector("#pack-reveal");
   if(dialog){
@@ -2645,12 +2649,100 @@ function closePackReveal(){
  });
 }
 function cancelRecruitConfirmation(){if(packUI.reveal){packUI.reveal={...packUI.reveal,confirmRegister:false};packUI.error="";renderPackDialog();}}
+// Use the same modal throughout. Prepare the receipt under
+// the opaque opening. Only the already committed draw can populate it.
+const batchReceipts=new WeakMap();
+// A stale CDN cache must never leave a thumbnail blank. Restore both the
+// full-size URL and its crop before retrying, only once per image.
+el.addEventListener("error",event=>{
+ const image=event.target;
+ if(!image.matches?.("#pack-reveal .ten-grid img[data-pack-full]"))return;
+ const {packFull,fullStyle}=image.dataset;
+ delete image.dataset.packFull;
+ image.style.cssText=fullStyle;
+ image.src=packFull;
+},true);
+function prepareBatchResult(dialog,reveal){
+ const opening=dialog.querySelector(".opening");
+ const face=opening.querySelector(".walk-face");
+ // Lay out the receipt only after the flip settles, in small groups
+ // while the hero holds. Skip and replay can still complete immediately.
+ const active=()=>opening.isConnected&&packUI.reveal===reveal;
+ const afterPaint=fn=>window.requestAnimationFrame(()=>{
+  if(!active())return;
+  if(window.requestIdleCallback)window.requestIdleCallback(fn,{timeout:42});
+  else window.requestAnimationFrame(fn);
+ });
+ const prepare=()=>{
+  if(!active())return;
+  const template=document.createElement("template");
+  template.innerHTML=packPanel(state.career,true,{...reveal,phase:"revealed"});
+  const receipt=template.content.querySelector(".ten-results");
+  if(!receipt)return;
+  const title=receipt.querySelector("h2"),grid=receipt.querySelector(".ten-grid");
+  title.removeAttribute("id");
+  grid.dataset.instant="pending";
+  if(opening.classList.contains("walk-compact"))grid.classList.add("ten-compact");
+  const cards=Array.from(grid.children);
+  grid.replaceChildren();
+  const parts=Array.from(receipt.children);
+  for(const part of parts)part.inert=true;
+  dialog.append(...parts);
+  // Defer unscheduled requests on slow connections. The hidden preloader
+  // initiates two at a time. A skip releases any remaining URLs immediately.
+  const sources=new Map(Array.from(opening.querySelectorAll("[data-pack-sheet]"),i=>[i.dataset.src,i]));
+  const waiting=new Map();
+  const mount=card=>{
+   const image=card.querySelector("img"),src=image?.getAttribute("src");
+   const sheet=sources.get(src);
+   if(sheet&&!reveal.replay&&!sheet.hasAttribute("src")){
+    image.removeAttribute("src");
+    waiting.set(image,src);
+    const ready=()=>{if(waiting.delete(image)&&active())image.src=src;};
+    sheet.addEventListener("load",ready,{once:true});
+    sheet.addEventListener("error",ready,{once:true});
+   }
+   grid.append(card);
+  };
+  const mountNext=()=>{
+   if(!active())return;
+   // The leading card includes its own attributes. Mount it separately.
+   const count=grid.childElementCount?2:1;
+   cards.splice(0,count).forEach(mount);
+   if(cards.length)afterPaint(mountNext);
+  };
+  afterPaint(mountNext);
+  batchReceipts.set(reveal,()=>{
+   if(!opening.isConnected)return false;
+   for(const [image,src] of waiting)image.src=src;
+   waiting.clear();
+   if(cards.length)grid.append(...cards);
+   opening.remove();
+   title.id="pack-dialog-title";
+   for(const part of parts)part.inert=false;
+   grid.dataset.instant=String(!!packUI.reveal.instant);
+   dialog.className="ten-dialog ten-results";
+   dialog.scrollTop=0;
+   mountPackDialog(true);
+   return true;
+  });
+ };
+ face?.addEventListener("animationend",event=>{
+  if(event.animationName==="walk-flip"&&event.target===face)afterPaint(prepare);
+ });
+}
+function showPreparedBatch(reveal){
+ const show=batchReceipts.get(reveal);
+ batchReceipts.delete(reveal);
+ return show?.();
+}
 function mountPackDialog(reuse=false){
  const dialog=el.querySelector?.("#pack-reveal");if(!dialog)return;
  if(!reuse)try{dialog.showModal?.()}catch{}
  // The portrait on stage has priority. The other atlases have no src
  // until a slot is free. A skip detaches the queue and results load normally.
  if(packUI.reveal?.phase==="opening"){
+  if(packUI.reveal.quote&&window.requestAnimationFrame)prepareBatchResult(dialog,packUI.reveal);
   const hero=dialog.querySelector?.(".walk-face .pack-face img");
   hero?.decode?.().catch(()=>{});
   const queue=Array.from(dialog.querySelectorAll?.("[data-pack-sheet]")||[]);
@@ -2683,7 +2775,10 @@ function mountPackDialog(reuse=false){
     image.onerror=warm;
     image.src=image.dataset.src;
    };
-   window.requestAnimationFrame?.(()=>{warm();warm();});
+   // Leave the first frames to the foreground art.
+   const begin=()=>{warm();warm();};
+   if(window.requestIdleCallback)window.requestIdleCallback(begin,{timeout:200});
+   else window.requestAnimationFrame?.(begin);
   }
  }
  if(!reuse)dialog.addEventListener?.("cancel",event=>{
@@ -2694,7 +2789,12 @@ function mountPackDialog(reuse=false){
  });
  const target=packUI.reveal?.confirmRegister?"[data-pack-register-cancel]":packUI.reveal?.phase==="opening"?"[data-pack-skip]":dialog.classList?.contains("pack-award")?"#award-title":"[data-pack-close]";
  const control=dialog.querySelector?.(target);
- if(control&&control!==document.activeElement)control.focus?.({preventScroll:true});
+ // Focus after painting so the click handler does not force a layout.
+ const focus=()=>{if(control&&control.isConnected!==false&&control!==document.activeElement)control.focus?.({preventScroll:true});};
+ if(reuse&&packUI.reveal?.quote&&packUI.reveal.phase==="opening"&&window.requestAnimationFrame){
+  window.requestAnimationFrame(()=>window.requestAnimationFrame(focus));
+ }
+ else focus();
 }
 let cardTradeIds=[];
 function cardTradeDialog(error=""){

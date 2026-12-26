@@ -78,16 +78,25 @@ function renderClubs(){
  $("club-sort").addEventListener("change",e=>{state.clubSort=e.target.value;state.clubPage=1;clubResults()});clubResults();
 }
 function leagueRules(l){
- const plan=l.competitionPlan;if(!plan)return "홈·원정 리그 · 승강 및 경기 일정 확정 예정";
- const parts=[],p=plan.promotion,r=plan.relegation;if(p){parts.push("1–"+p.automaticPlaces+"위 자동 승격");if(p.playoffPlaces?.length)parts.push(p.playoffPlaces[0]+"–"+p.playoffPlaces.at(-1)+"위 플레이오프 "+p.playoffWinners+"팀 승격")}
- if(r?.places>0)parts.push("하위 "+r.places+"팀 강등 계획");else if(r?.status?.startsWith("PENDING"))parts.push("하위 디비전 확장 후 강등 규정 확정");
- return "시즌 규정 계획: "+parts.join(" · ");
+ // Published league files still contain the original draft promotion plans.
+ const rules=window.FIFOSCompetitions?.leagueRules(l.id);
+ if(!rules)return "승강 규정을 불러오지 못했습니다.";
+ const parts=[],groups=[],{automatic,playoff,relegation}=rules;
+ if(automatic)parts.push("1–"+automatic+"위 자동 승격");
+ if(playoff.length)parts.push(playoff[0]+"–"+playoff.at(-1)+"위 승격 플레이오프");
+ if(parts.length)groups.push(parts.join(" · "));
+ if(relegation){
+  const last=l.teams.length,cut=last-relegation;
+  groups.push((cut-1)+"–"+cut+"위 잔류 플레이오프 · "+(cut+1)+"–"+last+"위 자동 강등");
+ }
+ // Wrap between the promotion and relegation groups on narrow screens.
+ return groups.map(group=>'<span style="display:inline-block">'+esc(group)+'</span>').join('&emsp;');
 }
 function leaguePanel(l){
  const ts=[...l.teams].sort((a,b)=>(b.strength?.rating??-1)-(a.strength?.rating??-1));
  const count=ts.length,rounds=l.competitionPlan?.rounds??(count-1)*2,fixtures=l.competitionPlan?.fixturesPerSeason??count*(count-1);
  const body=ts.map((t,i)=>!t.strength?'<tr><td class="rank">—</td><td><a class="club-link" href="#club/'+esc(t.id)+'">'+crest(t,"mini-crest",true)+'<span>'+esc(t.nameKo)+'<br><small class="muted">'+esc(t.name)+'</small></span></a></td><td colspan="6" class="muted">선수단·전력 미확정</td></tr>':'<tr><td class="rank">'+(t.rank??i+1)+'</td><td><a class="club-link" href="#club/'+esc(t.id)+'">'+crest(t,"mini-crest",true)+'<span>'+esc(t.nameKo)+'<br><small class="muted">'+esc(t.name)+'</small></span></a></td><td class="power">'+t.strength.rating.toFixed(1)+'</td><td class="tier '+(["TITLE_CONTENDER","PROMOTION_CONTENDER"].includes(t.strength.tier)?"top":t.strength.tier==="RELEGATION_BATTLE"?"low":"")+'">'+esc(tiers[t.strength.tier]||t.strength.tier)+'</td><td>'+t.strength.attack+'</td><td>'+t.strength.midfield+'</td><td>'+t.strength.defence+'</td><td>'+t.strength.goalkeeper+'</td></tr>').join("");
- return '<section class="league-panel"><div class="panel"><h2>'+esc(l.name)+'</h2><p class="muted small">'+esc(l.nameKo)+' · '+esc(l.season)+'</p><div class="panel-info"><div><b>'+count+'</b><span>구단</span></div><div><b>'+ts.reduce((total,t)=>total+t.players.length,0)+'</b><span>선수</span></div><div><b>'+rounds+'</b><span>예정 라운드</span></div><div><b>'+fmt(fixtures)+'</b><span>예정 경기</span></div></div><span class="small muted">초기 전력 순위 · 경기 결과 미반영</span></div><div class="table-wrap"><table><thead><tr><th>순위</th><th>구단</th><th>전력</th><th>전력 분류</th><th>공격</th><th>중원</th><th>수비</th><th>GK</th></tr></thead><tbody>'+body+'</tbody></table></div><div class="rules">'+esc(leagueRules(l))+'</div></section>';
+ return '<section class="league-panel"><div class="panel"><h2>'+esc(l.name)+'</h2><p class="muted small">'+esc(l.nameKo)+' · '+esc(l.season)+'</p><div class="panel-info"><div><b>'+count+'</b><span>구단</span></div><div><b>'+ts.reduce((total,t)=>total+t.players.length,0)+'</b><span>선수</span></div><div><b>'+rounds+'</b><span>예정 라운드</span></div><div><b>'+fmt(fixtures)+'</b><span>예정 경기</span></div></div><span class="small muted">초기 전력 순위 · 경기 결과 미반영</span></div><div class="table-wrap"><table><thead><tr><th>순위</th><th>구단</th><th>전력</th><th>전력 분류</th><th>공격</th><th>중원</th><th>수비</th><th>GK</th></tr></thead><tbody>'+body+'</tbody></table></div><div class="rules">'+leagueRules(l)+'</div></section>';
 }
 function renderLeagues(){app.innerHTML=pageTop("유럽 리그","2026/27 · "+[...new Set(leagues.map(l=>l.id.slice(0,3)))].map(prefix=>leagueNation(prefix)+" 1~"+Math.max(...leagues.filter(l=>l.id.startsWith(prefix)).map(l=>Number(l.id.slice(3))))+"부").join(" · "))+leagueTabs()+metrics(activeLeague(teams))+'<div class="league-grid">'+leagues.filter(l=>matchesLeague(l.id)).map(leaguePanel).join("")+'</div><p class="caption">시즌 시뮬레이션이 시작되기 전의 전력 데이터입니다. 승점 및 실제 경기 결과는 생성하지 않았습니다.</p>'}
 function playerRows(list,clubContext=false){return list.map(p=>{const t=teamById.get(p.teamId);return '<tr><td class="num">'+p.shirtNumber+'</td><td><button type="button" class="player-link" data-player="'+esc(p.id)+'">'+portrait(p)+'<span>'+esc(playerName(p))+'</span></button></td>'+(clubContext?'':'<td><a class="club-link" href="#club/'+esc(t.id)+'">'+crest(t,"mini-crest",true)+esc(t.nameKo)+'</a></td>')+'<td><b>'+esc(p.position)+'</b>'+(p.secondaryPositions?.length?'<br><small class="muted">'+esc(p.secondaryPositions.join(" / "))+'</small>':'')+'</td><td>'+p.age+'</td><td class="power">'+p.overall+'</td><td class="'+(p.starter?"starter":"bench")+'">'+(p.starter?"선발":"후보")+'</td>'+(clubContext?'<td class="stats-text">'+Object.entries(p.stats).map(([k,v])=>esc(statNames[k]||k)+' '+v).join(" · ")+'</td>':'')+'</tr>'}).join("")}
