@@ -2415,10 +2415,50 @@ function handleCardTransfer(b){
 }
 function resetPackUI(){clearTimeout(packTimer);packTimer=null;packUI={fast:!!packUI.fast,collectionMode:"owned",filter:"all",error:"",reveal:null};}
 function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);if(packRequest)return packRequest;packLoadError="";packRequest=fetch(new URL("data/special-players.json?v=historical-legend1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues);window.FIFOSRoster?.setCatalog(packPlayers);}).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards"].includes(state.tab))render()});return packRequest;}
-function packPanel(s){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpecialPacks();return '<section class="pack-workspace"><header class="pack-head"><div><h2>'+(state.tab==="cards"?"카드관리":"선수팩")+'</h2><p>'+(packLoadError?esc(packLoadError):"선수팩 데이터를 불러오는 중…")+'</p></div>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</header></section>';}try{return window.FIFOSPlayerPacks.view(s,packPlayers,base,{...packUI,rosterIds:byClub(s.clubId)?.players?.map(p=>p.id)||[],surface:state.tab==="cards"?"collection":"shop"});}catch(e){return '<section class="pack-workspace"><p role="alert" class="pack-error">'+esc(e.message)+'</p></section>'}}
+function packPanel(s,dialogOnly=false){if(!packPlayers){if(!packRequest&&!packLoadError)loadSpecialPacks();return '<section class="pack-workspace"><header class="pack-head"><div><h2>'+(state.tab==="cards"?"카드관리":"선수팩")+'</h2><p>'+(packLoadError?esc(packLoadError):"선수팩 데이터를 불러오는 중…")+'</p></div>'+(packLoadError?'<button type="button" class="pack-btn" data-pack-retry="1">다시 시도</button>':"")+'</header></section>';}try{return window.FIFOSPlayerPacks.view(s,packPlayers,base,{...packUI,dialogOnly,lazyOdds:true,rosterIds:byClub(s.clubId)?.players?.map(p=>p.id)||[],surface:state.tab==="cards"?"collection":"shop"});}catch(e){return '<section class="pack-workspace"><p role="alert" class="pack-error">'+esc(e.message)+'</p></section>'}}
 el.addEventListener("change",e=>{
  if(e.target.matches?.('input[name="pack-reveal-mode"]')&&state.tab==="packs")packUI.fast=e.target.value==="fast";
 });
+// The roster-wide odds are only needed if the manager expands the table.
+el.addEventListener("toggle",e=>{
+ const panel=e.target;
+ if(!panel?.open||!panel.matches?.(".pack-all-odds[data-load-odds]")||!packPlayers)return;
+ panel.querySelector("tbody").innerHTML=window.FIFOSPlayerPacks.oddsRows(packPlayers,state.career.specialPacks?.owned||[]);
+ panel.removeAttribute("data-load-odds");
+},true);
+// Keep the shop mounted through the whole reveal. Reuse the native modal so
+// that switching phases doesn't briefly restore focus to the purchase button.
+function renderPackDialog(){
+ const root=el.querySelector(".pack-workspace");
+ if(!root||!packUI.reveal)return render();
+ const template=document.createElement("template");
+ template.innerHTML=packPanel(state.career,true);
+ const fresh=template.content.firstElementChild;
+ if(fresh?.id!=="pack-reveal")return render();
+ const dialog=root.querySelector("#pack-reveal");
+ if(!dialog){
+  root.append(fresh);
+  mountPackDialog();
+  return;
+ }
+ dialog.className=fresh.className;
+ for(const attr of ["aria-labelledby","aria-describedby"]){
+  if(fresh.hasAttribute(attr))dialog.setAttribute(attr,fresh.getAttribute(attr));
+  else dialog.removeAttribute(attr);
+ }
+ dialog.replaceChildren(...fresh.childNodes);
+ mountPackDialog(true);
+ if(dialog.classList.contains("ten-results"))dialog.scrollTop=0;
+}
+let walkoutStadium;
+function preparePackStadium(){
+ if(walkoutStadium||packUI.fast||packMotionReduced()||!window.Image)return;
+ walkoutStadium=new Image();
+ walkoutStadium.fetchPriority="low";
+ walkoutStadium.decoding="async";
+ walkoutStadium.src=new URL("public/assets/match-scenes/kickoff-ball.webp",base).href;
+ walkoutStadium.decode?.().catch(()=>{walkoutStadium=null;});
+}
 function packMotionReduced(){
  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||document.documentElement?.dataset?.forzaReduceMotion==="true";
 }
@@ -2429,13 +2469,18 @@ function playPackReveal(player,reveal){
  packUI.reveal=reveal;
  if(reveal.instant)finishPackReveal();
  else{
-  render();
+  renderPackDialog();
   packTimer=setTimeout(()=>{if(packUI.reveal===reveal)finishPackReveal();},api.revealMs(player,!!reveal.boxTickets));
  }
  window.ForzaPackSound?.play(grade?.id||"box",reveal.instant,grade?.hit);
 }
 function presentDraw(result,extra={}){
  packUI.error="";packUI.collectionMode="owned";packUI.filter="all";
+ // Keep visible balances current even while the inventory behind the modal is inert.
+ const tickets=ticketBalance(state.career),ep=window.FIFOSEnhancement?.ledger(state.career)?.balance;
+ const setBalance=(selector,value)=>{const node=document.querySelector?.(selector);if(node&&node.textContent!==num(value))node.textContent=num(value);};
+ setBalance(".frame-tickets b",tickets);setBalance(".pack-balance strong",tickets);
+ if(Number.isFinite(ep)){setBalance(".frame-ep b",ep);setBalance(".fe-ep-balance + strong",ep);}
  playPackReveal(result.player,{...extra,playerId:result.player?.id,cardId:result.record?.cardId,boxTickets:result.boxTickets,
   packId:result.pack.id,phase:"opening",instant:!!(packUI.fast||packMotionReduced())});
 }
@@ -2454,7 +2499,7 @@ function finishPackReveal(skip=false){
  if(skip)window.ForzaPackSound?.stop();
  packUI.reveal={...r,phase:"revealed",replay:false,instant:!!(r.instant||skip||r.replay)};
  if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return;
- render();
+ renderPackDialog();
  if(r.replay){
   const dialog=el.querySelector("#pack-reveal");
   if(dialog){
@@ -2467,7 +2512,7 @@ function finishPackReveal(skip=false){
 function closePackReveal(){
  const reveal=packUI.reveal;
  if(reveal?.quote&&reveal.detail){
-  packUI.reveal={...reveal,detail:false,confirmRegister:false,instant:true};packUI.error="";render();
+  packUI.reveal={...reveal,detail:false,confirmRegister:false,instant:true};packUI.error="";renderPackDialog();
   const dialog=el.querySelector(".ten-results");
   if(dialog)dialog.scrollTop=reveal.scroll||0;
   el.querySelector('[data-ten-index="'+reveal.index+'"]')?.focus({preventScroll:true});return;
@@ -2485,20 +2530,28 @@ function closePackReveal(){
   if(button&&!visible)button.scrollIntoView({block:"nearest"});
  });
 }
-function cancelRecruitConfirmation(){if(packUI.reveal){packUI.reveal={...packUI.reveal,confirmRegister:false};packUI.error="";render();}}
-function mountPackDialog(){
+function cancelRecruitConfirmation(){if(packUI.reveal){packUI.reveal={...packUI.reveal,confirmRegister:false};packUI.error="";renderPackDialog();}}
+function mountPackDialog(reuse=false){
  const dialog=el.querySelector?.("#pack-reveal");if(!dialog)return;
- try{dialog.showModal?.()}catch{}
+ if(!reuse)try{dialog.showModal?.()}catch{}
  // Decode only the distinct sheets from the committed batch. A slow image
  // must never delay the reveal timer, skipping, or an instant result.
- for(const image of dialog.querySelectorAll?.("[data-pack-sheet]")||[])image.decode?.().catch(()=>{});
- dialog.addEventListener?.("cancel",event=>{
+ if(!packUI.reveal?.replay){
+  const queue=Array.from(dialog.querySelectorAll?.("[data-pack-sheet]")||[]);
+  const warm=()=>{
+   const image=queue.shift();
+   if(image?.isConnected&&image.decode)image.decode().then(warm,warm);
+  };
+  // At most two additional atlas decodes in flight on the opening stage.
+  warm();warm();
+ }
+ if(!reuse)dialog.addEventListener?.("cancel",event=>{
   event.preventDefault();
   if(packUI.reveal?.confirmRegister)cancelRecruitConfirmation();
   else if(packUI.reveal?.phase==="opening")finishPackReveal(true);
   else closePackReveal();
  });
- const target=packUI.reveal?.confirmRegister?"[data-pack-register-cancel]":packUI.reveal?.phase==="opening"?"[data-pack-skip]":"[data-pack-close]";
+ const target=packUI.reveal?.confirmRegister?"[data-pack-register-cancel]":packUI.reveal?.phase==="opening"?"[data-pack-skip]":dialog.classList?.contains("pack-award")?"#award-title":"[data-pack-close]";
  dialog.querySelector?.(target)?.focus?.({preventScroll:true});
 }
 function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].includes(state.tab))return false;const d=b.dataset,api=window.FIFOSPlayerPacks;
@@ -2523,15 +2576,15 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
   const r=packUI.reveal,c=state.career;
   try{
    if(d.tenReview&&!r){
-    packUI.error="";packUI.reveal={phase:"review",packId:d.tenReview,quote:api.batchQuote(c,d.tenReview)};render();
+    packUI.error="";packUI.reveal={phase:"review",packId:d.tenReview,quote:api.batchQuote(c,d.tenReview)};renderPackDialog();
    }else if(d.tenConfirm&&r?.phase==="review"&&r.packId===d.tenConfirm){
     const q=api.batchQuote(c,r.packId);
-    if(q.free!==r.quote.free||q.balance!==r.quote.balance){r.quote=q;packUI.error="잔액이 변경되었습니다. 비용을 다시 확인하세요.";render();return true;}
+    if(q.free!==r.quote.free||q.balance!==r.quote.balance){r.quote=q;packUI.error="잔액이 변경되었습니다. 비용을 다시 확인하세요.";renderPackDialog();return true;}
     const result=api.openTen(c,packPlayers,r.packId);
     core.update(careerStorage(),c,result.next);state.career=result.next;readSaves();
     presentDraw(result,{items:result.items,quote:result.quote});
    }else if(d.tenIndex!==undefined&&r?.phase==="revealed"&&!r.detail&&r.items?.[d.tenIndex]){
-    packUI.reveal={...r,detail:true,scroll:b.closest("dialog")?.scrollTop,index:d.tenIndex,playerId:r.items[d.tenIndex].playerId};render();
+    packUI.reveal={...r,detail:true,scroll:b.closest("dialog")?.scrollTop,index:d.tenIndex,playerId:r.items[d.tenIndex].playerId};renderPackDialog();
    }
   }catch(e){packUI.error=e.message;render();}
   return true;
@@ -2540,13 +2593,13 @@ function handlePackAction(b){if(state.page!=="dashboard"||!["packs","cards"].inc
  if(d.packSkip){finishPackReveal(true);return true;}
  if(d.packClose){closePackReveal();return true;}
  if(d.packRegisterCancel){cancelRecruitConfirmation();return true;}
- if(d.packRegister){if(packUI.reveal?.phase!=="revealed"||packUI.reveal.playerId!==d.packRegister)return true;try{if(!api.ledger(state.career,packPlayers).owned.includes(d.packRegister)||window.FIFOSRoster.recruits(state.career).some(p=>p.id===d.packRegister))throw Error("등록 가능한 선수가 아닙니다.");packUI.reveal={...packUI.reveal,confirmRegister:true};packUI.error="";}catch(e){packUI.error=e.message;}render();return true;}
+ if(d.packRegister){if(packUI.reveal?.phase!=="revealed"||packUI.reveal.playerId!==d.packRegister)return true;try{if(!api.ledger(state.career,packPlayers).owned.includes(d.packRegister)||window.FIFOSRoster.recruits(state.career).some(p=>p.id===d.packRegister))throw Error("등록 가능한 선수가 아닙니다.");packUI.reveal={...packUI.reveal,confirmRegister:true};packUI.error="";}catch(e){packUI.error=e.message;}renderPackDialog();return true;}
  if(d.packRegisterConfirm){if(!packUI.reveal?.confirmRegister||packUI.reveal.phase!=="revealed"||packUI.reveal.playerId!==d.packRegisterConfirm)return true;try{if(state.lineupDirty)throw Error("선발 명단의 변경 사항을 먼저 저장하거나 취소하세요.");const prev=state.career,id=d.packRegisterConfirm,p=packPlayers.find(x=>x.id===id),next=window.FIFOSRoster.register(prev,packPlayers,rawClub(prev.clubId),id);core.update(careerStorage(),prev,next);transferToSquad(next,id,p.nameKo||p.name);render();return true;}catch(e){packUI.error=e.message||"선수 등록에 실패했습니다.";}render();return true;}
  if(d.packTactics){if(!window.FIFOSRoster.recruits(state.career).some(p=>p.id===d.packTactics))return true;const t=byClub(state.career.clubId),p=t.players.find(x=>x.id===d.packTactics),plan=editorPlan(state.career,t);clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";state.tab="lineup";state.lineupFilter=plan.ids.includes(p.id)?"start":plan.bench.includes(p.id)?"bench":"reserve";selectLineupPlayer(state.career,t,plan,p.id);state.error="";render();return true;}
  if(d.cardSort){packUI.cardSort=d.cardSort;render();return true;}
  if(d.packMode){packUI.collectionMode=["all","duplicates"].includes(d.packMode)?d.packMode:"owned";packUI.filter="all";render();return true;}
  if(d.packFilter){if(d.packFilter==="all"||[...api.GRADES,...api.CLASSES].some(c=>c.id===d.packFilter))packUI.filter=d.packFilter;render();return true;}
- if(d.packLast||d.packPlayer){packUI.error="";try{const log=api.ledger(state.career,packPlayers),last=api.cardCopies(state.career,log).filter(x=>x.state!=="sold").at(-1),id=d.packPlayer||last?.playerId;if(packPlayers.some(p=>p.id===id)){packUI.reveal={playerId:id,packId:last?.packId,phase:"revealed",detail:true,origin:d.packPlayer?"grid":"last"};render();}}catch(e){packUI.error=e.message;render()}return true;}
+ if(d.packLast||d.packPlayer){packUI.error="";try{const log=api.ledger(state.career,packPlayers),last=api.cardCopies(state.career,log).filter(x=>x.state!=="sold").at(-1),id=d.packPlayer||last?.playerId;if(packPlayers.some(p=>p.id===id)){packUI.reveal={playerId:id,packId:last?.packId,phase:"revealed",detail:true,origin:d.packPlayer?"grid":"last"};renderPackDialog();}}catch(e){packUI.error=e.message;render()}return true;}
  if(d.packOpen||d.packRepeat){
   if(state.tab!=="packs")return true;
   const r=packUI.reveal;
@@ -2571,6 +2624,7 @@ function dashboard(){
   const list=el.querySelector(".growth-roster-list"),active=list?.querySelector?.(".growth-player.active");
   if(active&&list.scrollWidth>list.clientWidth)list.scrollLeft=active.offsetLeft-(list.clientWidth-active.offsetWidth)/2;
  }
+ if(state.tab==="packs")preparePackStadium();
  if(["packs","cards"].includes(state.tab))mountPackDialog();
 }
 

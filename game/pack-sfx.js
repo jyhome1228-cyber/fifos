@@ -1,6 +1,6 @@
 // Short non-musical effects. Keep audio independent from draws and the game RNG.
 (function(root){
- let ctx,bus,enabled=true;
+ let ctx,bus,noiseBuffer,enabled=true;
  try{enabled=localStorage.getItem("fe-pack-sfx")!=="off";}catch{}
  function stop(){
   if(!bus)return;
@@ -28,10 +28,15 @@
     env.connect(bus);
     let src,pitch;
     if(noise){
-     const buf=ctx.createBuffer(1,Math.ceil(length*ctx.sampleRate),ctx.sampleRate),samples=buf.getChannelData(0);
-     let seed=3297;
-     for(let i=0;i<samples.length;i++){seed=seed*16807%2147483647;samples[i]=seed/1073741824-1;}
-     src=ctx.createBufferSource();src.buffer=buf;
+     // All noise layers previously regenerated the same samples. Each source
+     // stops at its own envelope length, so one immutable buffer suffices.
+     if(!noiseBuffer){
+      noiseBuffer=ctx.createBuffer(1,Math.ceil(1.1*ctx.sampleRate),ctx.sampleRate);
+      const samples=noiseBuffer.getChannelData(0);
+      let seed=3297;
+      for(let i=0;i<samples.length;i++){seed=seed*16807%2147483647;samples[i]=seed/1073741824-1;}
+     }
+     src=ctx.createBufferSource();src.buffer=noiseBuffer;
      const band=ctx.createBiquadFilter();band.type="bandpass";pitch=band.frequency;
      src.connect(band);band.connect(env);
     }else{src=ctx.createOscillator();pitch=src.frequency;src.connect(env);}

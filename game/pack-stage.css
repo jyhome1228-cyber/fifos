@@ -4,7 +4,8 @@
  width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;
  margin:auto;padding:0;overflow:hidden;background:#061223;box-shadow:none
 }
-#pack-reveal.fe-walkout::backdrop {background:#061223;backdrop-filter:none}
+#game-app #pack-reveal[open]::backdrop {background:#061529db;backdrop-filter:none}
+#game-app #pack-reveal.fe-walkout[open]::backdrop {background:#061223}
 /* A single neutral stadium until the seal breaks. The right-hand stand of
    the existing kickoff photograph is mirrored so the ball stays out of frame. */
 #game-app #pack-reveal.fe-walkout .opening {
@@ -41,94 +42,89 @@
  position:absolute;bottom:0;left:0;width:100%;height:3px;background:#9cc3ef26;z-index:5
 }
 #pack-reveal.fe-walkout .pack-opening-progress i {background:#d4e9ff}
+/* Keep stadium photography static. Only the card and small lighting layers
+   change when the foil opens. There's no full-screen pan or spinning mask. */
 .walk-stage {
- --card:min(36cqh,51cqw,420px);--foil:calc(var(--card)*1.075);
+ --card:min(37cqh,53cqw,400px);--foil:calc(var(--card)*1.04);
  position:absolute;inset:0;isolation:isolate;display:grid;place-items:center;
  overflow:hidden;container-type:size;pointer-events:none;
- background:radial-gradient(ellipse 70% 86% at 50% 46%,#35526f 2%,#112942 46%,#030b18)
+ background:#071427
 }
 .walk-stage>* {position:absolute}
 .walk-stands {
- inset:0;display:flex;opacity:.82;
- mask-image:linear-gradient(#0001,#000 23%,#000 57%,transparent 76%);
- animation:walk-pan var(--sequence-ms) cubic-bezier(.16,.63,.39,.97) both
+ inset:0;display:flex;background:#071427
 }
-.walk-stands::before,.walk-stands::after{
+.walk-stands::before,.walk-stands::after {
  content:"";width:50%;background:
-  linear-gradient(0deg,#051121 26%,#11274231 45%,#0d203542 77%,#000619a1),
-  #142c45 url("../public/assets/match-scenes/kickoff-ball.webp") right 36%/max(225%,138cqh) auto no-repeat;
- background-blend-mode:normal,luminosity
+  linear-gradient(0deg,#08182a 29%,#091b32aa 45%,#0a1c316e 78%,#071427 100%),
+  #142c45 url("../public/assets/match-scenes/kickoff-ball.webp") right center/226% 100% no-repeat
 }
 .walk-stands::before{transform:scaleX(-1)}
 .walk-pitch {
- inset:66% 0 0;
- background:linear-gradient(transparent 4%,#041123a8 39%,#030a16 93%),
- radial-gradient(ellipse 49% 90% at 50% 31%,#d4ebf940,#08233d4a 50%,transparent),
- repeating-conic-gradient(from 83deg at 50% -17%,#badeff0a 0 12deg,transparent 12deg 24deg);
- mask-image:linear-gradient(transparent,#000 12%)
+ inset:0;
+ background:linear-gradient(transparent 56%,#08182a 72%,#030914 100%),
+ radial-gradient(ellipse 72% 75% at center,transparent 32%,#020c1b88 85%,#020b19d9)
+}
+.walk-pitch::before{
+ content:"";position:absolute;left:0;right:0;top:63%;height:2px;
+ background:linear-gradient(90deg,transparent,#e6f6ff60 28%,#d8eaff94 50%,#e6f6ff60 72%,transparent);
+ box-shadow:0 1px 9px #e0f4ff55
 }
 .walk-lights {
- top:14%;left:10%;width:17%;height:3%;color:#b3dbff;
- animation:walk-power .72s ease-out both
+ top:13%;left:14%;width:14%;transform:rotate(12deg);
+ background:radial-gradient(ellipse,#fff 6%,#d1eaffba 30%,transparent 64%) center/6.25% 100%;
+ height:clamp(3px,.75cqh,9px);
 }
-.walk-lights.away {left:auto;right:13%;transform:scaleX(-1)}
-.walk-lights::before,.walk-lights::after,.walk-lights i {content:"";position:absolute;inset:0}
-.walk-lights::before {
- inset:-180% -42%;background:radial-gradient(ellipse,#ffffff5c,transparent 66%)
-}
-.walk-lights::after {
- background:radial-gradient(ellipse,#fff 6%,#ebf6ffce 30%,transparent 60%) center/6.25% 50%;
- transform:rotate(10deg);mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)
+.walk-lights.away {left:auto;right:14%;transform:rotate(-12deg)}
+.walk-lights::after,.walk-lights i {
+ content:"";position:absolute;inset:-5cqh -35%;
+ background:radial-gradient(ellipse closest-side,#ffffffaa,#b7dfff3d 31%,transparent)
 }
 .walk-lights i {
- inset:25% -190% auto -130%;height:69cqh;
- background:conic-gradient(from 120deg at 40% -22%,transparent,#b6ddff19 24deg,#cdeeff58 44deg,#cce7ff16 59deg,transparent 80deg);
- mask-image:linear-gradient(transparent,#000 6%,transparent 94%);transform-origin:40% 0;
- animation:walk-sweep var(--sequence-ms) cubic-bezier(.25,.66,.18,1) both
+ inset:0 -23% auto -12%;height:48cqh;
+ background:linear-gradient(#bddfff34,transparent 96%);transform:skewX(28deg);transform-origin:50% 0;
+ mask-image:linear-gradient(90deg,transparent,#000 38% 58%,transparent)
 }
+.walk-lights.away i {transform:skewX(-28deg)}
 .walk-radiance {
- width:min(150cqh,168cqw);height:min(110cqh,168cqw);
- background:radial-gradient(ellipse closest-side,var(--light),var(--haze) 38%,transparent 92%);
- animation:walk-rise 1.35s .48s ease both
-}
-.walk-radiance::after {
- content:"";position:absolute;inset:0;
- background:repeating-conic-gradient(#fff5 0deg,transparent 4deg 13deg,#fff2 17deg,transparent 21deg 31deg);
- mask-image:radial-gradient(closest-side,#000a 32%,transparent);
- animation:walk-halo var(--sequence-ms) ease-out both
+ width:calc(var(--card)*2.8);height:calc(var(--card)*2.5);
+ background:radial-gradient(ellipse closest-side,var(--light),var(--haze) 35%,transparent 93%);
+ animation:walk-rise .52s .6s ease-out both
 }
 .walk-radiance::before{
- content:"";position:absolute;inset:2%;background:radial-gradient(ellipse closest-side,#fff 16%,var(--light) 40%,transparent 77%);
- animation:walk-bloom .68s var(--entry) both
+ content:"";position:absolute;inset:16% 6%;
+ background:radial-gradient(ellipse closest-side,#fff,var(--light) 32%,transparent 86%);
+ animation:walk-bloom .54s var(--entry) both
 }
-@keyframes walk-bloom {
- from{opacity:0;transform:scale(.64)}28%{opacity:1}to{opacity:0;transform:scale(1.12)}
+/* Light reflected on the touchline and the floor below the card. */
+.walk-rim {
+ top:calc(50% + var(--card)*.77);width:calc(var(--card)*2.25);height:calc(var(--card)*.24);
+ background:radial-gradient(ellipse closest-side at center top,var(--haze),transparent);
+ animation:walk-rim .46s var(--entry) cubic-bezier(.17,.73,.29,1) both
 }
-/* The dais is sized from the card, not the viewport, to keep its perspective
-   and the caption consistent on tall phones, monitors and short landscape. */
-.walk-podium {
- top:calc(50% + var(--card)*.72);width:calc(var(--card)*2.36);height:calc(var(--card)*.36);
- border-radius:50%;background:radial-gradient(ellipse closest-side,#193654 52%,#051023 83%,#354c60 95%,#071324);
- border:1px solid #cde2ff99;
- box-shadow:0 3px 0 #1b3652,0 6px 0 #061423,0 7px 0 #7294b4,0 14px 4px #010916ae;
- animation:walk-podium-in .6s both
+.walk-rim::before,.walk-rim::after {
+ content:"";position:absolute;inset:0 0 auto;height:1px;
+ background:linear-gradient(90deg,transparent,var(--light) 37%,#fff 50%,var(--light) 63%,transparent)
 }
-.walk-podium::before,.walk-podium::after,.walk-podium i {
- content:"";position:absolute;inset:0;border-radius:inherit
+.walk-rim::after{
+ top:calc(var(--card)*-.05);height:calc(var(--card)*.1);
+ background:radial-gradient(ellipse closest-side,var(--light),transparent);opacity:.77
 }
-.walk-podium::before {
- inset:-1px;color:var(--light);border:2px solid;
- background:radial-gradient(ellipse closest-side,var(--haze),transparent 75%);
- box-shadow:inset 0 0 10px var(--haze),0 4px 14px var(--haze);
- animation:walk-power .58s .63s both
+.walk-dust {width:calc(var(--card)*2.2);height:calc(var(--card)*1.7)}
+.walk-dust i {
+ position:absolute;left:3%;top:22%;width:2px;height:2px;background:#fff8c9;
+ box-shadow:9cqw 4cqh #ffdc92,32cqw 0 #ffca77,4cqw 24cqh #fff3a1,12cqw 6cqh 2px 1px #efb955,
+  -3cqw 8cqh #fff0ac,11cqw 15cqh #ffe7bf,34cqw 19cqh #ffcb66,2cqw 32cqh 1px #ffe6b4,
+  5cqw 12cqh 1px 1px #ffd597,8cqw 26cqh #fff7da,-2cqw 29cqh #ffe7a7;
+ animation:walk-drift 1.75s var(--entry) ease-out both
 }
-.walk-podium::after {
- inset:10% 6%;box-shadow:inset 0 0 0 1px #fff5;
- background:radial-gradient(ellipse closest-side,#010b1beb,transparent 73%)
+.walk-dust i+i {left:88%;top:57%;animation-delay:calc(var(--entry) + .1s);rotate:180deg}
+@keyframes walk-drift {
+ from{opacity:0;transform:translateY(3cqh)}25%,65%{opacity:.93}to{opacity:0;transform:translateY(-14cqh)}
 }
-.walk-podium i{
- inset:-38% -33%;border:1px solid #bbd5f84a;box-shadow:0 2px 6px #b3d8ff19
-}
+@keyframes walk-rise {from{opacity:0}to{opacity:.43}}
+@keyframes walk-bloom {from{opacity:0}30%{opacity:.85}to{opacity:0}}
+@keyframes walk-rim {from{opacity:0;transform:scaleX(.2)}to{opacity:.89;transform:none}}
 /* The physical crimp tears just below its sealed edge. */
 .walk-wrapper {
  width:var(--foil);aspect-ratio:.7;z-index:4;
@@ -138,6 +134,8 @@
  clip-path:polygon(0 0,100% 0,100% 9%,83% 8.6%,66% 9.2%,52% 8.9%,34% 9.3%,18% 8.6%,0 9%);
  transform-origin:80% 9%;animation:walk-break .44s .67s ease-in both
 }
+/* The tear-off strip only includes the seal, not a second filtered portrait. */
+#game-app #pack-reveal .film-cap .pack-foil-content>* {display:none}
 #pack-reveal.fe-walkout .film-body {
  clip-path:polygon(0 8.9%,18% 8.5%,34% 9.2%,52% 8.8%,66% 9.1%,83% 8.5%,100% 8.9%,100% 100%,0 100%);
  animation:walk-drop .48s .7s cubic-bezier(.66,0,.64,.74) both
@@ -147,9 +145,10 @@
  transform-origin:left;box-shadow:0 0 12px 5px var(--light),0 0 24px 4px #fff;
  animation:walk-slit .42s .47s both
 }
-.walk-wrapper::after,.walk-face::after {
+.opening[data-grade] .walk-face {overflow:clip}
+.walk-wrapper .film-body::after,.walk-face::after {
  content:"";position:absolute;inset:0;z-index:8;
- background:linear-gradient(112deg,transparent 35%,#fffa 47%,transparent 52%,#fff5 56%,transparent 65%) 100% 50%/350% 100%;
+ background:linear-gradient(112deg,transparent 33%,#ffffff38 45%,#ffffff8c 47%,transparent 53%,#ffffff3d 55%,transparent 64%);
  animation:walk-gloss .61s .08s ease-out both
 }
 #game-app #pack-reveal.fe-walkout .pack-opening-prize {perspective:1200px;display:grid;z-index:3}
@@ -216,11 +215,11 @@
  100%{opacity:0;transform:perspective(1200px) rotateY(90deg)}
 }
 #pack-reveal .walk-badge {
- top:auto;bottom:calc(50% + var(--card)*.82);z-index:3;
+ top:auto;bottom:calc(50% + var(--card)*.85);z-index:3;
  display:grid;justify-items:center;gap:calc(var(--card)*.026);color:var(--light);
- font:italic 950 calc(var(--card)*.142)/1 var(--frame-font);
+ font:italic 950 calc(var(--card)*.132)/1 var(--frame-font);
  letter-spacing:.13em;text-indent:.13em;text-shadow:none;
- filter:drop-shadow(0 3px 8px #02101d91);
+
  animation:walk-mark .38s calc(var(--entry) + .06s) cubic-bezier(.17,.73,.29,1) both
 }
 .walk-badge b {
@@ -228,97 +227,39 @@
  background:linear-gradient(168deg,white 10%,var(--light) 49%,white 54%,var(--light) 80%);
  background-clip:text;-webkit-text-fill-color:transparent
 }
-.walk-badge svg {width:calc(var(--card)*.22);height:auto}
 .walk-badge b::before,.walk-badge b::after {
  content:"";position:absolute;bottom:.45em;width:calc(var(--card)*.26);height:2px;right:108%;
  background:linear-gradient(90deg,transparent,var(--light))
 }
 .walk-badge b::after {left:108%;right:auto;transform:scaleX(-1)}
 .walk-caption {
- z-index:3;top:calc(50% + var(--card)*.86);font-size:clamp(12px,calc(var(--card)*.063),20px);font-weight:670;
+ z-index:3;top:calc(50% + var(--card)*.88);font-size:clamp(12px,calc(var(--card)*.063),20px);font-weight:670;
  text-shadow:0 2px 5px #010b18;color:#f3faff;
  animation:walk-mark .34s calc(var(--entry) + .24s) both
 }
 .legend-prize .walk-caption {color:#fff3cd}
-.walk-caption span {display:flex;align-items:center;gap:.9em}
-.walk-caption span::before,.walk-caption span::after{
- content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--light)
-}
-.walk-laurels {
- width:calc(var(--card)*2.06);margin-top:calc(var(--card)*-.24);color:#ffde8a;filter:drop-shadow(0 2px 5px #462a0f);
- animation:walk-crown .73s calc(var(--entry) - .08s) cubic-bezier(.14,.73,.24,1) both
-}
-.walk-fins {
- display:flex;justify-content:space-between;width:calc(var(--card)*1.78);height:calc(var(--card)*1.33);
- animation:walk-crown .5s var(--entry) cubic-bezier(.16,.7,.26,1) both
-}
-.walk-fins i {
- width:28%;background:linear-gradient(131deg,#d8fbff 5%,#0b75bd 32%,#71ecff 54%,#105ea1 73%,#f2ffff);
- clip-path:polygon(100% 3%,100% 98%,30% 75%,0 28%,74% 8%,13% 31%,20% 42%,80% 16%,36% 51%,89% 28%)
-}
-.opening[data-grade=elite] .walk-fins i {
- background:linear-gradient(152deg,#fff2cd,#ff845f 33%,#ab2628 58%,#ffbc74);
- clip-path:polygon(0 0,100% 21%,100% 100%,35% 74%,21% 56%,79% 82%,14% 46%,7% 26%,74% 61%,4% 15%)
-}
-.walk-fins i+i {transform:scaleX(-1)}
-.walk-sparks {inset:0;z-index:1;display:grid;place-items:center}
-.walk-sparks i {
- position:absolute;background:var(--light);width:2px;height:5px;
- animation:walk-flake 1.37s calc(var(--entry) + var(--lag) - .18s) cubic-bezier(.2,.54,.22,1) both
-}
-.legend-prize .walk-sparks i {animation-duration:2.48s}
-.walk-sparks i:nth-child(3n) {width:5px;height:9px;background:linear-gradient(144deg,#fffee9,var(--light) 55%,var(--haze))}
-.walk-sparks i:nth-child(3n+1) {background:#ffffea;box-shadow:0 0 8px 2px var(--light)}
-.walk-sparks i.walk-jet {
- top:calc(50% + var(--card)*.865);left:calc(50% + var(--side)*var(--card)*1.04);
- width:2px;height:calc(var(--card)*.22);transform-origin:50% 100%;box-shadow:none;
- background:linear-gradient(#fffbd5,#ffe285 18%,#ffbb5899 49%,transparent);
- animation:walk-jet .96s calc(var(--entry) + var(--lag)) cubic-bezier(.17,.49,.32,.99) both
-}
-@keyframes walk-jet{
- from{opacity:0;transform:rotate(calc(var(--side)*var(--angle))) translateY(0) scaleY(.05)}
- 16%{opacity:1}
- 64%{opacity:.95}
- to{opacity:0;transform:rotate(calc(var(--side)*var(--angle))) translateY(calc(var(--card)*var(--lift)*-.01)) scaleY(.14)}
-}
 @keyframes walk-arrive {
  from {opacity:0;transform:perspective(950px) translateY(18%) scale(.65) rotateY(-54deg) rotateZ(-6deg)}
  70% {opacity:1;transform:perspective(950px) translateY(-1%) scale(1.02) rotateY(5deg)}
  to {transform:perspective(950px) translateY(0) scale(1) rotateY(0)}
 }
-@keyframes walk-power {from{opacity:0}60%{opacity:1}to{opacity:.8}}
-@keyframes walk-sweep {from{transform:rotate(-44deg)}to{transform:rotate(-17deg)}}
-@keyframes walk-pan {from{transform:scale(1.10)}to{transform:scale(1)}}
-@keyframes walk-gloss {from{opacity:0;background-position:100% 50%}15%,75%{opacity:1}to{opacity:0;background-position:0% 50%}}
+@keyframes walk-gloss {
+ from{opacity:0;transform:translateX(-86%)}25%,65%{opacity:1}to{opacity:0;transform:translateX(86%)}
+}
 @keyframes walk-slit {from{opacity:0;transform:scaleX(0)}50%{opacity:1;transform:scaleX(1)}to{opacity:0;transform:scaleX(1.1)}}
 @keyframes walk-break {to{opacity:0;transform:translate(29%,-53%) rotate(21deg)}}
 @keyframes walk-drop {to{opacity:0;transform:translate(-7%,85%) rotate(-11deg) scale(1.19)}}
-@keyframes walk-rise {
- 0%,14%{opacity:0;transform:scale(.75)}34%{opacity:.72}to{opacity:.54;transform:scale(1)}
-}
-@keyframes walk-podium-in {from{transform:translateY(8%) scale(.84);opacity:0}}
-@keyframes walk-halo {from{transform:rotate(-32deg)}to{transform:rotate(11deg)}}
 @keyframes walk-flip {
  0%{opacity:0;transform:rotateY(-90deg)}
  35%{opacity:1}74%{transform:translateY(-1%) rotateY(5deg) scale(1.025)}
  100%{transform:none}
 }
-@keyframes walk-crown {from{opacity:0;transform:translateY(9%) scale(.62)}to{opacity:.85;transform:none}}
 @keyframes walk-mark {from{opacity:0;transform:translateY(32%)}to{opacity:1;transform:none}}
-@keyframes walk-flake {
- 0%{opacity:0;transform:translate(0) scale(.38)}
- 22%{opacity:1}
- 70%{opacity:.94;transform:translate(var(--flight-x),var(--flight-y)) rotate(var(--turn))}
- 100%{opacity:0;transform:translate(var(--flight-x),calc(var(--flight-y) + 14cqh)) rotate(calc(var(--turn)*1.4)) rotateY(88deg)}
-}
 @media(max-aspect-ratio:4/5) {
- .walk-lights {width:37%;left:-5%;top:21%}
- .walk-lights.away {right:-5%}
- .walk-stands::before,.walk-stands::after {background-size:auto,226% 100%}
- .walk-stands {inset:16% 0 11%;mask-image:linear-gradient(transparent,#000 25% 52%,transparent 78%)}
- .walk-laurels {width:calc(var(--card)*1.91)}
- .walk-sparks i.walk-jet {left:calc(50% + var(--side)*var(--card)*.85)}
- .walk-podium {width:calc(var(--card)*1.87)}
+ .walk-lights {width:33%;left:-3%;top:20%}
+ .walk-lights.away {right:-3%}
+ .walk-stands {inset:12% 0 9%}
+ .walk-pitch::before {top:61%}
 }
 @media(max-height:480px) {
  .walk-status {padding:6px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
@@ -333,7 +274,7 @@
  #game-app #pack-reveal.fe-walkout .opening .walk-status .pack-btn.skip{min-height:44px}
 }
 html[data-forza-reduce-motion=true] #pack-reveal.fe-walkout * {animation:none!important}
-html[data-forza-reduce-motion=true] #pack-reveal.fe-walkout :is(.walk-wrapper,.walk-sparks,.walk-reverse,.walk-laurels,.walk-badge) {display:none}
+html[data-forza-reduce-motion=true] #pack-reveal.fe-walkout :is(.walk-wrapper,.walk-dust,.walk-reverse,.walk-badge) {display:none}
 @media(prefers-reduced-motion:reduce) {
- #pack-reveal.fe-walkout :is(.walk-wrapper,.walk-sparks,.walk-reverse,.walk-laurels,.walk-badge) {display:none}
+ #pack-reveal.fe-walkout :is(.walk-wrapper,.walk-dust,.walk-reverse,.walk-badge) {display:none}
 }

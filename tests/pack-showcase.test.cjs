@@ -22,14 +22,14 @@ const draw = P.open(career,players,"legendary",()=>.9999999);
 assert.ok(P.isLegend(draw.player));
 const state = {playerId:draw.player.id,packId:draw.pack.id,phase:"opening"};
 const movie = render(draw.next,state);
-assert.ok(movie.includes("walk-laurels") && movie.includes("pack-legend-stamp"));
+assert.ok(movie.includes("walk-dust") && movie.includes("pack-legend-stamp"));
 assert.ok(movie.includes('data-pack-skip="1"') && movie.includes("fe-wrapper"));
 assert.ok(movie.includes(draw.player.nameKo));
 assert.ok(movie.includes("--sequence-ms:"+P.revealMs(draw.player,false)+"ms"));
 const receipt = render(draw.next,{...state,phase:"revealed"});
 assert.match(receipt,/data-pack-register=/);
 assert.match(receipt,/data-pack-sell=/);
-assert.doesNotMatch(receipt,/walk-laurels|data-pack-open=/);
+assert.doesNotMatch(receipt,/walk-dust|data-pack-open=/);
 const before = P.earned(draw.next).total - draw.next.specialPacks.spent;
 for(const [i,x] of [.1,.6,.81,.97,.999].entries()){
  const award = P.open(draw.next,players,"ticket-box",()=>x);
@@ -42,7 +42,7 @@ for(const [i,x] of [.1,.6,.81,.97,.999].entries()){
  assert.doesNotMatch(result,/data-pack-skip|data-pack-open/);
  assert.equal(P.earned(award.next).total-P.ledger(award.next,players).spent,before+tickets);
  const tearing = render(award.next,{...reveal,phase:"opening"});
- assert.doesNotMatch(tearing,/walk-laurels|pack-legend-stamp/);
+ assert.doesNotMatch(tearing,/walk-dust|pack-legend-stamp/);
  assert.equal((tearing.match(/class="fe-admit"/g)||[]).length,tickets);
 }
 console.log("PASS: legend walkout, registration, sale, five ticket amounts and post-spend receipts.");
@@ -136,7 +136,9 @@ require("node:test")("each reverse reveals only the clues for its grade before t
   assert.equal(movie.includes('class="walk-position"'),index>0);
   assert.equal(movie.includes('class="walk-overall"'),index>1);
   assert.equal(movie.includes('class="walk-country"'),index===3);
-  assert.equal(movie.includes('class="walk-jet"'),index===3);
+  assert.equal(movie.includes('class="walk-dust"'),index===3);
+  assert.match(movie,/class="walk-rim"/);
+  assert.doesNotMatch(movie,/walk-fins|walk-laurels|walk-jet|walk-sparks/);
   assert.doesNotMatch(movie,/data-pack-replay|data-pack-repeat|data-pack-sheet/);
  }
 });
@@ -164,4 +166,23 @@ require("node:test")("a ten-card replay presents the top card and loads each ext
  assert.doesNotMatch(render(next,{...reveal,phase:"revealed",detail:true}),/data-pack-replay=/);
  assert.doesNotMatch(render(next,{...reveal,phase:"review"}),/data-pack-replay=/);
  assert.equal(JSON.stringify(next),snapshot);
+});
+
+require("node:test")("dialog updates skip the shop and deferred odds remain identical to the full table",()=>{
+ const c=draw.next;
+ const shop=P.view(c,players,base,{surface:"shop",lazyOdds:true});
+ assert.match(shop,/data-load-odds/);
+ assert.doesNotMatch(shop,/data-odds-row/);
+ const rows=P.oddsRows(players,c.specialPacks.owned);
+ const full=P.view(c,players,base,{surface:"shop"});
+ assert.ok(full.includes("<tbody>"+rows+"</tbody>"));
+ assert.equal((rows.match(/data-odds-row/g)||[]).length,players.length);
+ const reveal={...draw.record,phase:"opening"};
+ for(const phase of ["opening","revealed"]){
+  const opts={surface:"shop",reveal:{...reveal,phase}};
+  const modal=P.view(c,players,base,{...opts,dialogOnly:true});
+  assert.ok(modal.startsWith("<dialog") && modal.endsWith("</dialog>"));
+  assert.doesNotMatch(modal,/pack-workspace|pack-offer|data-odds-row/);
+  assert.ok(P.view(c,players,base,opts).includes(modal));
+ }
 });
