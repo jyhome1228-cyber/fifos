@@ -17,7 +17,7 @@ try{
   // Seed only this isolated browser context using the same card opening and
   // registration APIs as the game. No changes to public or user-owned saves.
   const club=league.teams[0];
-  let career={...C.createCareer("득점 분포 QA",league,club.id,"scorer-ui-"+league.id),welcomeBundle:1};
+  let career={...C.createCareer("득점 분포 QA",league,club.id,"scorer-ui-"+league.id),welcomeBundle:1,quickLeft:2};
   const groups=P.eligible(catalog,[],"legendary"),idx=groups.findIndex(g=>g.players.some(p=>p.id===legend.id)),group=groups[idx];
   const sum=groups.reduce((n,g)=>n+g.weight,0),rolls=[(groups.slice(0,idx).reduce((n,g)=>n+g.weight,0)+group.weight/2)/sum,(group.players.findIndex(p=>p.id===legend.id)+.5)/group.players.length];
   const draw=P.open(career,catalog,"legendary",()=>rolls.shift());assert.equal(draw.player.id,legend.id);
@@ -42,6 +42,7 @@ try{
   await resume.click({timeout:30000});
   await page.getByRole("button",{name:new RegExp(legend.nameKo||legend.name)}).first().waitFor({timeout:30000});
   for(let i=0;i<2;i++){
+   assert.ok(await page.locator('[data-action="quick-sim"]').isEnabled(),"isolated fixture has available quick matches");
    await page.locator('[data-action="quick-sim"]').click({timeout:30000});
    await page.locator("#postmatch-heading").waitFor({timeout:90000});
    const raw=await page.evaluate(key=>localStorage.getItem(key),C.SAVE_KEY);
