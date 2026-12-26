@@ -2825,6 +2825,21 @@
       "path": "public/assets/players/ita2/P-03.webp",
       "sha256": "f984f9dcb4144f5ddb429421fad9a03a15ca766d711f08627f2a6c0449290c49",
       "bytes": 418640
+    },
+    {
+      "path": "public/assets/players/esp1/A-01.webp",
+      "sha256": "ea965954d8850518ee343f7bef0f222e7dd889c9dab7f14efcef41a1725572c9",
+      "bytes": 470352
+    },
+    {
+      "path": "public/assets/players/esp1/A-02.webp",
+      "sha256": "9b56ba96ec2a846aca827e8c7a2fd521ebf59a6314761c42b0927bb5a28d75e9",
+      "bytes": 405816
+    },
+    {
+      "path": "public/assets/players/esp1/A-03.webp",
+      "sha256": "249cd3f774d39cf0c682e6433f91f8a2e46224f4f8b94d83c58536f09a0011cb",
+      "bytes": 397346
     }
   ]
 }

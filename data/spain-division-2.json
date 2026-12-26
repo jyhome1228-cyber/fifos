@@ -171,7 +171,9 @@
     "crestProgress": {
       "clubsWithCrests": 0,
       "plannedClubs": 22
-    }
+    },
+    "releaseStatus": "IN_DEVELOPMENT",
+    "releasePolicy": "Keep both Spanish divisions excluded from the live career, database and competitions until all clubs have complete, validated rosters, portraits, crests and league QA."
   },
   "teams": [
     {
