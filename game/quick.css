@@ -39,3 +39,11 @@
 @keyframes feCheck{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.account-progress:before{animation:none}}
 @media(min-width:601px){.menu-match-actions .fe-quick [role=tooltip]{width:clamp(230px,100%,285px)}}
+
+/* Non-league fixtures retain the same action slot. Restriction is visible, not conveyed by colour alone. */
+#game-app .fe-quick[data-restricted="true"] .button[data-action="quick-sim"]:disabled{cursor:not-allowed;opacity:1;color:#53697e;gap:4px;min-width:0}
+#game-app .fe-quick[data-restricted="true"] .button[data-action="quick-sim"] b{color:#53697e;font-size:12px;font-weight:650;letter-spacing:0;white-space:nowrap;margin-left:2px}
+#game-app .career-hub .hub-match-actions .fe-quick[data-restricted="true"]{background:#152a42cf;border-color:#9cb1c580}
+#game-app .career-hub .hub-match-actions .fe-quick[data-restricted="true"] .button[data-action="quick-sim"]:disabled{color:#d5e1eb}
+#game-app .career-hub .hub-match-actions .fe-quick[data-restricted="true"] .button[data-action="quick-sim"] b{color:#b1c4d6}
+#game-app .fe-quick[data-restricted="true"] .fe-quick-info{flex-shrink:0}

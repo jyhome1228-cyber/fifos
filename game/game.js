@@ -2068,9 +2068,11 @@ document.addEventListener?.("keydown",e=>{
 });
 function quickLeft(s){return [1,2].includes(s.quickLeft)?s.quickLeft:0}
 function quickButton(s,f){
- if(f.cup||f.competition)return '<span class="fe-direct">직접 경기 전용</span>';
- const n=quickLeft(s);
- return '<div class="fe-quick"><button type="button" class="button secondary" data-action="quick-sim" aria-describedby="quick-rule" '+(state.lineupDirty||!n?'disabled':'')+'>퀵매치<b>'+n+'/2</b></button><button type="button" class="fe-quick-info" aria-expanded="false" aria-label="퀵매치 이용 안내" aria-describedby="quick-rule"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 14V9M10 7V5.5"/></svg></button><span role="tooltip" id="quick-rule"><strong>빠른 결과 확인 · 남은 횟수 '+n+'회</strong>정규 리그에서만 사용할 수 있습니다. 한 경기를 직접 마치면 남은 횟수가 2회로 채워집니다.</span></div>';
+ const restricted=Boolean(f.cup||f.competition),n=quickLeft(s);
+ const label=restricted?"사용 불가":n+"/2";
+ const title=restricted?"퀵매치 사용 불가":"빠른 결과 확인 · 남은 횟수 "+n+"회";
+ const description=restricted?"컵·플레이오프 등 대회 경기는 직접 진행해야 합니다. 퀵매치 횟수는 차감되지 않습니다.":"정규 리그에서만 사용할 수 있습니다. 한 경기를 직접 마치면 남은 횟수가 2회로 채워집니다.";
+ return '<div class="fe-quick"'+(restricted?' data-restricted="true"':'')+'><button type="button" class="button secondary" data-action="quick-sim" aria-describedby="quick-rule" '+(restricted?'aria-label="퀵매치 사용 불가 · 직접 경기 전용" ':'')+(restricted||state.lineupDirty||!n?'disabled':'')+'>퀵매치<b>'+label+'</b></button><button type="button" class="fe-quick-info" aria-expanded="false" aria-label="퀵매치 이용 안내" aria-describedby="quick-rule"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 14V9M10 7V5.5"/></svg></button><span role="tooltip" id="quick-rule"><strong>'+title+'</strong>'+description+'</span></div>';
 }
 function divisionInfo(s,id){
  if(id?.startsWith("LEG-"))return "레전더리 구단";

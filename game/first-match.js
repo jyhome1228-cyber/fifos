@@ -134,7 +134,7 @@
       const quick = fixture.querySelector('[data-action="quick-sim"]');
       fixture.after(panel(c,3,"‘경기 시작’을 누르고 킥오프까지 진행하세요",
         "중계 중 ‘감독 지시’에서 전술을 바꾸거나 선수를 교체할 수 있습니다." +
-        (!quick ? "" : quick.disabled ? " 직접 경기를 마치면 퀵매치가 2회 충전됩니다." : " 결과만 보려면 퀵매치를 선택하세요.")));
+        (!quick ? "" : quick.closest(".fe-quick")?.dataset.restricted === "true" ? " 이 대회는 퀵매치를 사용할 수 없어 직접 경기해야 합니다." : quick.disabled ? " 직접 경기를 마치면 퀵매치가 2회 충전됩니다." : " 결과만 보려면 퀵매치를 선택하세요.")));
     }
   }
   new MutationObserver(update).observe(app,{childList:true});
