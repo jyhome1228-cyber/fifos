@@ -25,9 +25,11 @@ function show(i){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) story.animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:280,easing:'ease-out'});
 }
 all('.bars button').forEach((b,i)=>b.onclick=()=>{show(i);clock()});
-$('.pause').onclick=()=>{paused=!paused;clock()};
-const interaction=()=>{interacting=hero.matches(':hover')&&matchMedia('(hover:hover)').matches||hero.contains(document.activeElement);clock()};
-hero.addEventListener('pointerenter',interaction);hero.addEventListener('pointerleave',()=>{interacting=hero.contains(document.activeElement);clock()});
+$('.pause').onclick=()=>{paused=!paused;interacting=false;clock()};
+// A tapped slide stays focused on mobile. Pause for keyboard navigation only.
+const keyboardFocus=()=>hero.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
+const interaction=()=>{interacting=hero.matches(':hover')&&matchMedia('(hover:hover)').matches||keyboardFocus();clock()};
+hero.addEventListener('pointerenter',interaction);hero.addEventListener('pointerleave',()=>{interacting=keyboardFocus();clock()});
 hero.addEventListener('focusin',interaction);hero.addEventListener('focusout',()=>setTimeout(interaction,0));
 document.addEventListener('visibilitychange',clock);clock();
 let country=0;const select=$('.filters select');

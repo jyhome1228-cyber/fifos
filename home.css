@@ -28,3 +28,22 @@ a,button,select{font:inherit;color:inherit;letter-spacing:inherit;border-radius:
 @media(max-width:760px){.hero{aspect-ratio:1.60;min-height:222px;padding-bottom:42px}.hero .copy{max-width:68%;padding-bottom:0}.hero .story{font-size:clamp(20px,5vw,29px);line-height:1.22}.hero .hero-desc{font-size:12px;max-width:100%;line-height:1.4}.hero .visual img{object-position:59% center}.hero[data-slide="0"] .visual img{object-position:68% center}.hero[data-slide="0"] .visual:after{background:linear-gradient(90deg,#0c192caa,#0b172655 50%,transparent 90%),linear-gradient(0deg,#09142390,transparent 40%)}.hero .actions{margin-top:11px}.hero .actions a{min-height:33px;padding:6px 11px;font-size:12px}.hero .controls{right:9px;bottom:7px;gap:4px}.hero .bars button,.hero .pause{height:27px;min-height:27px}.hero .bars button{font-size:10px;padding-inline:8px}.launch-hint{font-size:10px;margin-top:0}.event-teaser{align-items:flex-end}.event-teaser div{max-width:100%}.event-teaser strong{font-size:17px}.event-teaser small{max-width:130px}}
 @media(max-width:380px){.hero{min-height:235px;aspect-ratio:auto}.hero .copy{max-width:72%}.hero .story{font-size:21px}.event-teaser div{max-width:65%}.event-teaser small{max-width:none}}
 @media(prefers-reduced-motion:reduce){.hero .visual img{transition:none}}
+
+/* Keep the controls clear of the banner copy at compact widths. */
+.home-page .hero .hero-desc{word-break:keep-all;text-wrap:balance}
+.home-page .hero .controls button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(min-width:1100px){
+ .home-page .hero .story{font-size:clamp(28px,2.45vw,36px)}
+ .home-page .event-teaser:after{background:linear-gradient(90deg,#061426ec,rgba(6,20,38,.48) 58%,transparent),linear-gradient(0deg,#0614267a,transparent)}
+}
+@media(max-width:760px){
+ .home-page .hero{padding-bottom:56px;min-height:250px;width:100%;max-width:100%;aspect-ratio:auto;height:clamp(250px,58vw,360px)}
+ .home-page .hero[data-slide] .visual:after{background:linear-gradient(90deg,#071427df,#07142780 55%,transparent),linear-gradient(0deg,#0714279c,transparent 55%)}
+ .home-page .hero .controls{left:12px;right:12px;bottom:10px;gap:5px}
+ .home-page .bars{display:grid;grid-template-columns:1.15fr 1fr 1fr;flex:1}
+ .home-page .hero .bars button,.home-page .hero .pause{height:36px;min-height:36px;font-size:12px;padding:0 4px}
+ .home-page .hero .pause{width:36px}
+ .home-page .hero .actions a{min-height:36px}
+ .home-page .portal-aside .event-teaser div{max-width:100%}
+ .home-page .portal-aside .event-teaser:after{background:linear-gradient(0deg,#071529fa,#071529a3 50%,transparent)}
+}
