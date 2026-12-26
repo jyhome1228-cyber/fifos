@@ -1,0 +1,47 @@
+/* One original formation presentation for season ceremonies and statistics. */
+.award-xi-wrap{padding:10px 14px 14px;color:#17344f;min-width:0}
+.award-xi-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;color:#526e83}
+.award-xi-heading b{font-size:17px;color:#17344f;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.award-xi-pitch{--xi-portrait:46px;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:repeat(4,auto);gap:6px;padding:11px 12px;min-width:0;max-width:860px;margin:auto;background:repeating-linear-gradient(0deg,#ffffff06 0 12.5%,transparent 12.5% 25%),linear-gradient(150deg,#274d5c,#133c4a 85%);border:1px solid #6f8e9b;color:#fff}
+.award-xi-lines{position:absolute;inset:8px;border:1px solid #b4d4d05c;z-index:-1;pointer-events:none;background:linear-gradient(0deg,transparent calc(50% - .5px),#b4d4d05c calc(50% - .5px),#b4d4d05c calc(50% + .5px),transparent calc(50% + .5px)),radial-gradient(circle at center,transparent 42px,#b4d4d05c 42px,#b4d4d05c 43px,transparent 43px)}
+.award-xi-lines::before,.award-xi-lines::after{content:"";position:absolute;left:33%;right:33%;height:14%;border:1px solid #b4d4d05c}
+.award-xi-lines::before{top:-1px;border-top:0}
+.award-xi-lines::after{bottom:-1px;border-bottom:0}
+.award-xi-row{display:flex;align-items:stretch;justify-content:center;gap:clamp(6px,3vw,30px);min-width:0}
+.award-xi-player,dialog.season-stage .award-xi-player{display:grid;justify-items:center;align-content:start;gap:2px;flex:0 1 140px;min-width:0;max-width:140px;padding:5px 5px 6px;color:#f7fbfe;background:#102e40e6;border:1px solid #7897a680;text-align:center;font-family:inherit;line-height:1.2;box-shadow:0 2px 6px #071c2833}
+.award-xi-player.award-xi-own{border-color:#e1c788;box-shadow:inset 0 2px #e1c788}
+.award-xi-player .award-xi-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0;padding-inline:2px}
+.award-xi-position{font-size:10px;color:#b5d5e7;font-weight:750}
+.award-xi-rating{font-size:12px;color:#f7dc9c;font-weight:800;font-variant-numeric:tabular-nums}
+.award-xi-photo{position:relative;display:block;width:var(--xi-portrait);height:var(--xi-portrait);background:#f0f5f820;box-shadow:inset 0 0 0 1px #d9e6ef2b}
+.award-xi-photo .squad-portrait{width:100%;height:100%;aspect-ratio:1}
+.award-xi-photo .squad-initials{font-size:15px;color:#e5f0f8}
+.award-xi-crest{position:absolute;right:-5px;bottom:-2px;width:16px;height:18px;object-fit:contain;filter:drop-shadow(0 1px 2px #001827);font-size:8px;color:white}
+.award-xi-player>strong{max-width:100%;font-size:12px;font-weight:750;line-height:1.25;overflow-wrap:anywhere;word-break:keep-all;color:#fff}
+.award-xi-player>small{font-size:10px;line-height:1.2;max-width:100%;overflow-wrap:anywhere;word-break:keep-all;color:#bcd2de}
+.award-xi-player.vacant{min-height:84px;justify-content:space-evenly;opacity:.65}
+.award-xi-empty{font-size:24px;color:#c2d8e2}
+#game-app .season-xi button.award-xi-player{cursor:pointer}
+#game-app .season-xi button.award-xi-player:hover,#game-app .season-xi button.award-xi-player:focus-visible{outline:2px solid #b8e1ff;outline-offset:-2px;background:#1e4359}
+#game-app .season-xi .award-xi-wrap{padding:12px 0 0}
+#game-app .season-xi .award-xi-heading{max-width:860px;margin:0 auto 8px}
+@media(min-width:601px){dialog.season-stage.stage-xi-view[open]{height:min(712px,94dvh)}dialog.season-stage .award-xi-pitch{--xi-portrait:46px;gap:6px;padding:10px 12px}dialog.season-stage .award-xi-player{padding:4px 5px 5px}}
+@media(max-width:600px){
+ .award-xi-wrap{padding:9px 7px 10px}
+ .award-xi-pitch{--xi-portrait:43px;padding:8px 6px;gap:8px}
+ .award-xi-row{gap:5px}
+ .award-xi-player,dialog.season-stage .award-xi-player{flex:0 1 25%;padding:5px 2px 6px;max-width:115px}
+ .award-xi-row[data-xi-group="ATT"] .award-xi-player,.award-xi-row[data-xi-group="MID"] .award-xi-player{flex-basis:31%}
+ .award-xi-row[data-xi-group="GK"] .award-xi-player{flex-basis:30%}
+ .award-xi-player>strong{font-size:11px}
+ .award-xi-player>small{font-size:9px}
+ .award-xi-position{font-size:9px}
+ .award-xi-rating{font-size:11px}
+ .award-xi-heading b{font-size:15px}
+}
+@media(max-width:350px){
+ .award-xi-pitch{--xi-portrait:37px;padding:8px 4px}
+ .award-xi-row{gap:3px}
+ .award-xi-player>strong{font-size:10px}
+ .award-xi-player>small{font-size:9px}
+}

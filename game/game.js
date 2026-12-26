@@ -1465,9 +1465,57 @@ function matchPanel(s,l,t,current){const own=s.fixtures.filter(f=>f.home===s.clu
  return out;
 }
 function recordAttrs(p){return ' data-record-id="'+esc(p.id)+'" data-record-team="'+esc(p.teamId)+'"';}
+// Reuse the actual selected players in a positional 4-3-3 layout. The
+// selection and archived ratings are unchanged; only the visual slots change.
+function awardXIFormation(groups,ownId,interactive=false,career=state.career){
+ const rows=[
+  {group:"ATT",label:"공격수",slots:[["LW","LM","LF","CF"],["ST","CF","SS"],["RW","RM","RF","CF"]]},
+  {group:"MID",label:"미드필더",slots:[["LM","CM","CAM","CDM"],["CDM","DM","CM","CAM"],["RM","CM","CAM","CDM"]]},
+  {group:"DEF",label:"수비수",slots:[["LB","LWB","CB"],["CB","LB","RB"],["CB","RB","LB"],["RB","RWB","CB"]]},
+  {group:"GK",label:"골키퍼",slots:[["GK"]]}
+ ];
+ const clubs=new Map(),resolved=new Map();
+ const club=id=>{if(!clubs.has(id))clubs.set(id,rawClub(id)||byClub(id));return clubs.get(id);};
+ const portrait=p=>{
+  if(!resolved.has(p.id)){
+   // Historical award records only contain the player ID. Resolve the exact
+   // player, never substitute another club member if a portrait is unavailable.
+   const player=club(p.teamId)?.players?.find(x=>x.id===p.id)||byClub(p.teamId)?.players?.find(x=>x.id===p.id)||
+    career?.cardArchive?.find(x=>x.id===p.id)||career?.recruits?.find(x=>x.id===p.id)||
+    leagues.flatMap(l=>l.teams).flatMap(t=>t.players||[]).find(x=>x.id===p.id);
+   const packPlayer=!player&&packPlayers?.find(x=>x.id===p.id);
+   resolved.set(p.id,player||(packPlayer?{...packPlayer,specialOrigin:"pack"}:{id:p.id,nameKo:p.name,name:p.name}));
+  }
+  return squadPortrait(resolved.get(p.id));
+ };
+ const assign=(players,slots)=>{
+  const candidates=Array.from({length:slots.length},(_,i)=>players[i]||null);
+  let best=[],bestScore=-1;
+  const walk=(remaining,ordered,score)=>{
+   if(!remaining.length){if(score>bestScore){best=ordered;bestScore=score;}return;}
+   remaining.forEach((p,i)=>{
+    const match=p?slots[ordered.length].indexOf(p.position):-1;
+    walk(remaining.filter((_,j)=>j!==i),[...ordered,p],score+(match<0?0:10-match));
+   });
+  };
+  walk(candidates,[],0);return best;
+ };
+ const tile=(p,slot)=>{
+  if(!p)return '<div class="award-xi-player vacant" aria-label="'+esc(slot[0])+' 선정 선수 없음"><b class="award-xi-position">'+esc(slot[0])+'</b><span class="award-xi-empty">—</span><small>선정 없음</small></div>';
+  const team=club(p.teamId),teamName=team?.nameKo||p.teamId,rating=Number.isFinite(p.rating)?p.rating.toFixed(2):"—";
+  const name=esc(p.name),tag=interactive?"button":"div";
+  return '<'+tag+(interactive?' type="button"'+recordAttrs(p):'')+' class="award-xi-player'+(p.teamId===ownId?' award-xi-own':'')+'" title="'+name+' · '+esc(teamName)+' · 평점 '+rating+'">'+
+   '<span class="award-xi-meta"><b class="award-xi-position">'+esc(p.position)+'</b><b class="award-xi-rating">'+rating+'</b></span>'+
+   '<span class="award-xi-photo">'+portrait(p)+logo(team,"award-xi-crest",true)+'</span>'+
+   '<strong>'+name+'</strong><small>'+esc(teamName)+'</small></'+tag+'>';
+ };
+ const pitch=rows.map(row=>'<div class="award-xi-row" data-xi-group="'+row.group+'" aria-label="'+row.label+'">'+
+  assign(groups.find(g=>g.group===row.group)?.players||[],row.slots).map((p,i)=>tile(p,row.slots[i])).join("")+'</div>').join("");
+ return '<div class="award-xi-wrap"><div class="award-xi-heading"><b>4-3-3</b><span>포지션별 평균 평점 기준</span></div>'+
+  '<div class="award-xi-pitch" role="group" aria-label="베스트 11 4-3-3 포메이션"><span class="award-xi-lines" aria-hidden="true"></span>'+pitch+'</div></div>';
+}
 function xiPanel(groups,title){
- const labels={ATT:"공격수",MID:"미드필더",DEF:"수비수",GK:"골키퍼"};
- return '<section class="dash-card season-xi"><h2>'+esc(title)+'</h2><div class="season-pitch">'+groups.slice().reverse().map(g=>'<div class="season-xi-row" aria-label="'+labels[g.group]+'">'+g.players.map(p=>p?'<button type="button" class="season-xi-player"'+recordAttrs(p)+'>'+logo(byClub(p.teamId),"season-xi-crest")+'<small>'+esc(p.position)+'</small><strong>'+esc(p.name)+'</strong><span>'+p.rating.toFixed(2)+'</span></button>':'<div class="season-xi-player vacant"><small>'+esc(labels[g.group])+'</small><span>기록 없음</span></div>').join("")+'</div>').join("")+'</div><p class="comp-note">4-3-3 포지션 그룹별 평점 기준 · 동일 선수 중복 선정 없음</p></section>';
+ return '<section class="dash-card season-xi"><h2>'+esc(title)+'</h2>'+awardXIFormation(groups,state.career?.clubId,true)+'</section>';
 }
 function careerBookPanel(s,l,summary){
  const {players,boots,missing,unrated}=seasonStats.careerBook(s,l,summary);
@@ -1981,10 +2029,9 @@ function seasonCeremony(s,past=null,afterMatch=false){
   }).join("");
   return '<article><h3>'+(mvp?"시즌 MVP":esc(a.label))+(a.players.length>1?' · 공동 '+a.players.length+'명':'')+'</h3>'+(winners||'<p>선정 기준을 충족한 선수가 없습니다.</p>')+'</article>';
  }).join("");
- const groupNames={GK:"골키퍼",DEF:"수비수",MID:"미드필더",ATT:"공격수"};
- const xi=(snapshot.bestXI||[]).map(g=>'<article><h3>'+groupNames[g.group]+'</h3>'+g.players.map(p=>p?'<div'+(p.teamId===s.clubId?' class="stage-own"':'')+'><em>'+esc(p.position)+'</em><span><strong>'+esc(p.name)+'</strong><small>'+name(p.teamId)+'</small></span><b>'+p.rating.toFixed(2)+'</b></div>':'<p>선정 선수 없음</p>').join("")+'</article>').join("");
+ const xi=snapshot.bestXI?.length?awardXIFormation(snapshot.bestXI,s.clubId,false,s):"";
  const pages=[[champion?"우승 구단":"시즌 결과",final],["개인상",prizes?'<div class="stage-list">'+prizes+'</div>':'<p class="stage-empty">정규 리그 평점 기록이 부족해 수상자를 확정할 수 없습니다.</p>']];
- if(xi)pages.push(["베스트 11",'<p class="stage-note">4-3-3 · 포지션별 시즌 평균 평점 기준</p><div class="stage-list">'+xi+'</div>']);
+ if(xi)pages.push(["베스트 11",xi]);
  else if(prizes)pages[1][1]+='<p class="stage-note">이 시즌에는 베스트 11 기록이 저장되지 않았습니다.</p>';
  const d=document.createElement("dialog");
  d.className="season-stage";d.setAttribute("aria-labelledby","season-stage-title");
@@ -1992,7 +2039,7 @@ function seasonCeremony(s,past=null,afterMatch=false){
  const body=d.querySelector(".stage-body"),back=d.querySelector("[data-back]"),forward=d.querySelector("[data-forward]");
  let page=0;
  function show(i){
-  page=i;body.innerHTML=pages[i][1];body.scrollTop=0;
+  page=i;d.classList.toggle("stage-xi-view",pages[i][0]==="베스트 11");body.innerHTML=pages[i][1];body.scrollTop=0;
   d.querySelectorAll("[data-step]").forEach((btn,n)=>btn.setAttribute("aria-pressed",String(n===i)));
   back.hidden=i===0;back.disabled=i===0;
   forward.textContent=pages[i+1]?pages[i+1][0]+" 보기":afterMatch?"시즌 결산 보기":"닫기";
@@ -2005,6 +2052,13 @@ function seasonCeremony(s,past=null,afterMatch=false){
   d.close();
   if(afterMatch&&state.career===s){state.tab="world";state.worldSeason=null;render()}
  };
+ // This modal is outside #game-app; keep the usual portrait fallback here too.
+ d.addEventListener("error",e=>{
+  const img=e.target;
+  if(img.classList?.contains("squad-sprite")||img.closest?.(".pack-face")){
+   img.hidden=true;img.closest(".squad-portrait")?.classList.add("portrait-missing");
+  }else if(img.classList?.contains("award-xi-crest"))img.hidden=true;
+ },true);
  d.onclose=()=>d.remove();show(0);document.body.append(d);d.showModal();
 }
 function careerNotice(s,finished){
