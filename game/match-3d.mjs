@@ -80,6 +80,24 @@ export function strikeHeading(heading,release){
  const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;
 }
+function carryTouch(p,players,heading,phase,speed){
+ const sin=Math.sin(heading),cos=Math.cos(heading);
+ const skill=clamp(((p.profile?.stats?.dribbling??p.profile?.overall??65)-50)/49,0,1);
+ let pressure=0,shield=0;
+ for(const q of players){
+  if(q.side===p.side)continue;
+  const dx=q.worldX-p.worldX,dz=q.worldZ-p.worldZ;
+  const near=1-smooth(.85,3.4,Math.hypot(dx,dz));
+  pressure=Math.max(pressure,near);
+  shield-=near*clamp((dx*cos-dz*sin)/1.1,-1,1);
+ }
+ const run=smooth(.6,6,speed),beat=(phase*2)%1;
+ const push=smooth(0,.24,beat)*(1-smooth(.24,1,beat));
+ const reach=(.10+.39*run)*(1.15-.36*skill)*(1-.72*pressure);
+ const forward=.30+.095*run+reach*push;
+ const side=Math.sin(phase*2*Math.PI)*(.052-.02*skill+.025*run)+clamp(shield,-1,1)*(.095+.065*skill);
+ return {forward,side,sin,cos};
+}
 function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset){
  if(reset){slot.runSpeed=speed;slot.heading=face;return;}
  if(seconds<=0)return;
@@ -422,16 +440,13 @@ function applyConstants(avatar,constants){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
      // Push early in each step, then let the runner catch up.
-     const stride=slot.phase*Math.PI*2,run=smooth(.6,6,p.speed);
+     const {forward,side,sin,cos}=carryTouch(p,snap.players,poseHeading,slot.phase,slot.runSpeed);
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
      const approach=release?1-smooth(-.55,-.04,release.age):1;
      const blend=receive*approach*smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
-     const beat=(slot.phase*2)%1;
-     const push=smooth(0,.28,beat)*(1-smooth(.28,1,beat));
-     const side=Math.sin(stride)*(.035+.035*run),forward=.31+.09*run+(.07+.18*run)*push;
-     const sin=Math.sin(poseHeading),cos=Math.cos(poseHeading);
+
      displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);
     }
