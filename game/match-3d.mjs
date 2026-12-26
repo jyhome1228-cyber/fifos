@@ -6,7 +6,7 @@ import {prepareLook,applyLook} from './player-look.mjs?v=1';
 import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
 import {resetThrow,throwPose} from './throw-in.mjs?v=1';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,gloveInfluence} from './keeper-save.mjs?v=1';
+import {savePose,gloveInfluence} from './keeper-save.mjs?v=2';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12';
 import {createGrass} from './grass.mjs?v=1';
@@ -444,7 +444,9 @@ function applyConstants(avatar,constants){
     const yawRate=!fresh&&driving&&physicsDt>0?angleDelta(priorYaw,slot.heading)/physicsDt:0;
     const bank=clamp(yawRate*.065,-.105,.105)*smooth(1.1,4.2,p.speed);
     slot.bank=(slot.bank||0)+(bank-(slot.bank||0))*easePose;
-    let brace=-slot.bank;
+    // Sell the step with the shoulders, or brace over the protected foot.
+    const duel=driving&&p.duel;
+    let brace=-slot.bank-(duel?duel.lean*.31:0);
     if(!scorer&&!keeper&&!model.restart&&range<3&&b.worldY<2.5&&p.row){
      for(const q of snap.players){
       if(q.side===p.side||!q.row)continue;
@@ -454,7 +456,7 @@ function applyConstants(avatar,constants){
       brace-=.095*clamp(lateral,-1,1)*(1-smooth(1.1,1.95,gap));
      }
     }
-    slot.lean=(slot.lean||0)+(clamp(brace,-.11,.11)-(slot.lean||0))*easePose;
+    slot.lean=(slot.lean||0)+(clamp(brace,-.16,.16)-(slot.lean||0))*easePose;
     slot.id=p.id;slot.x=p.worldX;slot.z=p.worldZ;
     if(fresh||keeper)slot.action=null;
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
@@ -518,7 +520,7 @@ function applyConstants(avatar,constants){
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
      const approach=release?1-smooth(-.55,-.04,release.age):1;
-     const blend=receive*approach*smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
+     const blend=(p.receiving||duel?0:receive)*approach*smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
 
      displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);

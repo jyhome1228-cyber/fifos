@@ -5,7 +5,10 @@ const ease=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);};
 const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
 export function savePose(save,p,scale){
- const {event:e,seconds:t}=save,hit=e.contact||p;
+ const {event:e,seconds}=save,hit=e.contact||p;
+ // Compress only the wind-up for breakaways. Never start the dive before
+ // the strike, and keep the original glove contact and recovery timings.
+ const t=seconds<0&&hit.reaction?seconds*.76/hit.reaction:seconds;
  const dx=(e.end.x-hit.x)*105,dz=(e.end.y-hit.y)*68;
  const side=dz*p.dir>0?-1:1;
  const reach=ease(-.55,0,t),land=ease(.07,.45,t),recover=ease(.44,1.45,t);

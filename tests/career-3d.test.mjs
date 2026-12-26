@@ -31,6 +31,11 @@ for(const e of saves){
  assert.equal(p.position,'GK');
  if(e.contact.parry)parries++;else catches++;
  for(const scale of [1.10,1.20,1.44]){
+  if(e.contact.reaction){
+   const ready=savePose({...hit,seconds:-e.contact.reaction-.001},p,scale);
+   assert.equal(ready.weight,0);
+   assert.equal(Math.hypot(ready.offsetX,ready.offsetZ),0);
+  }
   const at=savePose(hit,p,scale);sides.add(at.kind);
   assert.ok(at.kind===2||at.kind===3);
   assert.equal(at.time,.333);assert.equal(at.weight,1);
