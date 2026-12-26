@@ -133,13 +133,15 @@ body.game:has(#game-app[data-scene="dashboard"],#game-app[data-scene="postmatch"
 }
 #game-app .career-hub .home-pitch button{padding:1px 0;gap:3px;align-items:center}
 #game-app .career-hub .home-pitch button .hub-starter{display:flex;align-items:center;justify-content:center;width:auto;gap:4px}
-#game-app .career-hub .home-pitch .hub-starter .squad-portrait{display:block;width:32px;height:auto;overflow:hidden;border-radius:50%;background:#e2edf5}
+#game-app .career-hub .home-pitch .hub-starter .hub-starter-photo{display:grid;place-items:end center;flex:0 0 auto;width:38px;aspect-ratio:1;overflow:hidden;border-radius:0;background:#e2edf5}
+#game-app .career-hub .home-pitch .hub-starter .squad-portrait{display:block;width:calc(100% - 6px);height:auto;overflow:hidden;border-radius:0;background:transparent}
+#game-app .career-hub .home-pitch .hub-starter .pack-face{border-radius:0;clip-path:none}
 #game-app .career-hub .home-pitch .hub-starter .squad-initials{font-size:11px;color:#183550}
 #game-app .career-hub .home-pitch .hub-starter b{
  color:#bfe7fc;background:none;font-size:11px;min-width:24px;line-height:1.35;padding:0;letter-spacing:0;
 }
 #game-app .career-hub .home-pitch button .hub-starter-name{font-size:12px;line-height:1.25;color:#fff;font-weight:550}
-#game-app .career-hub .home-pitch button:is(:hover,:focus-visible) .squad-portrait{box-shadow:0 0 0 2px #96ddff}
+#game-app .career-hub .home-pitch button:is(:hover,:focus-visible) .hub-starter-photo{box-shadow:0 0 0 2px #96ddff}
 #game-app .career-hub .home-pitch button:is(:hover,:focus-visible) .hub-starter-name{color:#a5e7ff}
 #game-app .career-hub .hub-readiness .hub-tactics{font-size:13px;min-height:38px;padding:7px}
 #game-app .career-hub .ct-shortcuts button{font-size:13px;min-height:38px}
@@ -220,7 +222,7 @@ body.game:has(#game-app[data-scene="dashboard"],#game-app[data-scene="postmatch"
  #game-app .career-hub .hub-greeting .hub-my-rank{gap:3px 6px}
  #game-app .career-hub .hub-match-team strong{font-size:13px}
  #game-app .career-hub .hub-form{gap:2px}
- #game-app .career-hub .home-pitch .hub-starter .squad-portrait{width:26px}
+ #game-app .career-hub .home-pitch .hub-starter .hub-starter-photo{width:28px}
  #game-app .career-hub .home-pitch .hub-starter b{min-width:0}
  #game-app .career-hub .home-pitch button .hub-starter{gap:2px}
  #game-app[data-club-theme] .career-shell .hub-nav button{gap:3px}
@@ -296,3 +298,6 @@ body.game:has(#game-app[data-scene=live]) .game-utility-bar::before{
  #game-app .broadcast-shell .broadcast-topbar .live-controls :is(.button,.live-speeds button){font-size:11px;min-width:33px;padding-inline:5px}
  #game-app .broadcast-shell .broadcast-pitch-heading .broadcast-legend>span{font-size:11px;padding:7px 5px}
 }
+
+/* Keep the whole portrait below the rating area, with extra headroom. */
+#game-app .pm-player-slot .fe-card:not(.fe-card-mini) .card-portrait{width:88%;left:6%;bottom:21.8%;border-radius:0}

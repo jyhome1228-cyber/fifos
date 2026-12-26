@@ -24,9 +24,12 @@
   // ENG4-O-17's verified alpha crop starts with three transparent rows, then hair.
   // The standard 4.5% seam fade removes the top of his head; retain other guards.
   const clearTop=id==="ENG4-O-17"&&q.path==="public/assets/players/eng4/O-02.webp"&&q.assetVersion==="fa5e4a4b1873"&&cropX===418&&cropY===836&&width===418&&height===418;
+  // Verified B/G England 4 sheets place hair directly against the row boundary.
+  // Keep a minimal seam guard rather than fading away the first 19 pixels of hair.
+  const closeHair=grid&&/^ENG4-[BG]-\d{2}$/.test(id)&&/^public\/assets\/players\/eng4\/(?:B-0[12]|G-0[123])\.webp$/.test(q.path);
   const top=!traced&&cropY>0&&!clearTop,left=!traced&&cropX>0,right=!traced&&cropX+width<sheetW,bottom=!traced&&cropY+height<sheetH;
   const version=/^[a-f0-9]{12}$/.test(q.assetVersion||"")?"?v="+q.assetVersion:q.path==="public/assets/players/I-03.webp"?"?v=abb0eb2b":"";
-  const guard=polygon+'--seam-top:'+(top?"3%":"0%")+';--seam-top-fade:'+(top?"4.5%":"0%")+';--seam-left:'+(left?"7%":"0%")+';--seam-left-fade:'+(left?"9%":"0%")+';--seam-right:'+(right?"7%":"0%")+';--seam-right-fade:'+(right?"9%":"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4.5%":"0%");
+  const guard=polygon+'--seam-top:'+(top?(closeHair?"0.5%":"3%"):"0%")+';--seam-top-fade:'+(top?(closeHair?"1.25%":"4.5%"):"0%")+';--seam-left:'+(left?"7%":"0%")+';--seam-left-fade:'+(left?"9%":"0%")+';--seam-right:'+(right?"7%":"0%")+';--seam-right-fade:'+(right?"9%":"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4.5%":"0%");
   return {url:url+version,guard,width,height,sheetW,sheetH,cropX,cropY,x,y};
  }
  function portraitCss(q,id,base,audit={}){
