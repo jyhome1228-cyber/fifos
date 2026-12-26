@@ -578,7 +578,8 @@
   const f=p.face||{},url=faceSource(p,base);
   const style=faceStyle(f.cols,f.rows,Math.round(f.x*(f.cols-1)/100),Math.round(f.y*(f.rows-1)/100));
   const fallback=thumb?' data-pack-full="'+esc(url)+'" data-full-style="'+style+'"':"";
-  return '<span class="pack-face" aria-hidden="true">'+(url?'<img loading="'+(eager?'eager':'lazy')+'" decoding="async" '+(eager&&!thumb?'fetchpriority="high" ':"")+'alt="" draggable="false" src="'+esc(thumb?.url||url)+'" style="'+(thumb?.style||style)+'"'+fallback+'>':'')+'</span>';
+  const guard=f.path==="public/assets/players/R-01.webp"&&f.cols===3&&f.rows===3&&f.x===50&&f.y===50?' style="clip-path:inset(4.5% 0 0);"' :"";
+  return '<span class="pack-face"'+guard+' aria-hidden="true">'+(url?'<img loading="'+(eager?'eager':'lazy')+'" decoding="async" '+(eager&&!thumb?'fetchpriority="high" ':"")+'alt="" draggable="false" src="'+esc(thumb?.url||url)+'" style="'+(thumb?.style||style)+'"'+fallback+'>':'')+'</span>';
  }
  // All receipt cards use the same grade rails, without a second
  // vector frame, hidden collection line or full-size profile controls.

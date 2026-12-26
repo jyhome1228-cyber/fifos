@@ -182,3 +182,35 @@ body.game:has(#game-app[data-scene="prematch"]) .game-utility-bar::before{
  #game-app .pm-shell .pm-fixture-label span{min-width:0;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
  #game-app .pm-shell .pm-player-slot .fe-card .card-name strong{line-height:1.08}
 }
+
+/* Season close and new-contract review: equal action heights, no raised buttons. */
+#game-app .career-shell .match-season-end{padding:18px 22px;margin-bottom:14px}
+#game-app .season-end-layout{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+#game-app .season-end-title{min-width:160px;flex:1}
+#game-app .season-end-title small{display:block;font-size:12px;color:#53697a;font-weight:600;margin-bottom:5px}
+#game-app .season-end-title h2{font-size:19px;line-height:1.25;margin:0;color:#142d45}
+#game-app .season-end-record{display:flex;align-items:center;gap:0;margin:0;flex:none}
+#game-app .season-end-record>div{display:grid;gap:3px;min-width:74px;padding:0 16px;border-left:1px solid #dce3e8}
+#game-app .season-end-record dt{font-size:12px;color:#53697a}
+#game-app .season-end-record dd{margin:0;font-size:17px;font-weight:800;color:#132c44}
+#game-app .career-shell .season-end-actions{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:0}
+#game-app .career-shell .season-end-actions button.button{height:42px;min-height:42px;padding:0 16px;border-radius:0;box-shadow:none;line-height:1.15;font-size:13px;white-space:nowrap}
+#game-app .career-shell .season-end-actions button.season-start{background:#16354f;color:white;border:1px solid #16354f;font-weight:800}
+#game-app .career-shell .season-end-actions button.season-start:hover{background:#234b68}
+#game-app .contract-review-banner,#game-app .sponsor-terms{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #cfdbe5;border-left:3px solid #a78136;padding:12px 16px;margin:0 0 14px;color:#18334a}
+#game-app .contract-review-banner strong{font-size:14px}
+#game-app .contract-review-banner p{margin:3px 0 0;font-size:12px;color:#465f72}
+#game-app .contract-review-banner button{flex:none;min-height:40px}
+#game-app .sponsor-terms{border-left-color:#2b5771;background:#eaf1f6;font-size:13px;flex-wrap:wrap}
+#game-app .sponsor-terms b{color:#153851}
+@media(max-width:700px){
+ #game-app .career-shell .match-season-end{padding:14px}
+ #game-app .season-end-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+ #game-app .season-end-record{width:100%}
+ #game-app .season-end-record>div{flex:1;min-width:0;padding:0 10px}
+ #game-app .season-end-record>div:first-child{padding-left:0;border-left:0}
+ #game-app .career-shell .season-end-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ #game-app .career-shell .season-end-actions button.button{height:44px;min-height:44px;padding:0 8px;width:100%}
+ #game-app .career-shell .season-end-actions button.season-start{grid-column:1/-1}
+ #game-app .contract-review-banner{padding:10px;gap:8px}
+}
