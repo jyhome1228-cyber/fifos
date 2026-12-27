@@ -234,3 +234,93 @@ for(let outline=0;outline<12;outline++){
  assert.ok(geom.attributes.position.array.every(Number.isFinite));
 }
 console.log('PASS: 12 head profiles, atlas-aligned orbital/nasal/lip/chin relief, matching body and rig, same four shared portrait buffers');
+
+// Surface pass: decode the original RGB atlas in Node, no browser or new
+// asset dependency. Run the actual close-up painter on its native crop.
+import {inflateSync} from 'node:zlib';
+import {faceDetail,hairlineAt} from '../game/player-look.mjs';
+import {celebratePose,resetCelebration} from '../game/celebration-pose.mjs';
+const imageView=data.bufferViews[data.images[0].bufferView];
+const pngStart=end+8+(imageView.byteOffset||0),png=glb.subarray(pngStart,pngStart+imageView.byteLength);
+assert.equal(png.subarray(1,4).toString(),'PNG');
+const iw=png.readUInt32BE(16),ih=png.readUInt32BE(20);
+assert.equal(iw,1312);assert.equal(ih,1199);
+assert.equal(png[24],8);assert.equal(png[25],2);
+const idat=[];
+for(let k=8;k<png.length;){
+ const n=png.readUInt32BE(k),name=png.toString('ascii',k+4,k+8);
+ if(name==='IDAT')idat.push(png.subarray(k+8,k+8+n));
+ k+=12+n;
+}
+const packed=inflateSync(Buffer.concat(idat)),stride=iw*3,pixels=new Uint8Array(stride*ih);
+function paeth(a,b,c){
+ const p=a+b-c,da=Math.abs(p-a),db=Math.abs(p-b),dc=Math.abs(p-c);
+ return da<=db&&da<=dc?a:db<=dc?b:c;
+}
+for(let y=0;y<ih;y++){
+ const off=y*(stride+1),filter=packed[off];
+ for(let x=0;x<stride;x++){
+  const k=y*stride+x,a=x>=3?pixels[k-3]:0,b=y?pixels[k-stride]:0,c=y&&x>=3?pixels[k-stride-3]:0;
+  pixels[k]=packed[off+1+x]+[0,a,b,(a+b)>>1,paeth(a,b,c)][filter];
+ }
+}
+const raw=new Uint8ClampedArray(88*156*4);
+for(let y=0;y<156;y++)for(let x=0;x<88;x++){
+ const i=((y+8)*iw+283+x)*3,k=(y*88+x)*4;
+ raw.set([pixels[i],pixels[i+1],pixels[i+2],255],k);
+}
+function paint(look,mood){
+ // Match the native crop layout and let the painter modify only that crop.
+ const rgba=raw.slice();
+ for(let i=0;i<rgba.length;i+=4){
+  if(raw[i]>raw[i+1]+75&&raw[i+2]>raw[i+1]+75)continue;
+  for(let c=0;c<3;c++)rgba[i+c]=raw[i+c]*look.skin[c]/[205,152,117][c];
+ }
+ const before=rgba.slice();
+ const ctx={getImageData:(x,y,w,h)=>{assert.deepEqual([x,y,w,h],[283,8,88,156]);return {data:rgba};},
+  putImageData:(p,x,y)=>{assert.deepEqual([x,y],[283,8]);assert.equal(p.data,rgba);}};
+ faceDetail(ctx,raw,look,mood);
+ for(let y=0;y<156;y++)for(let x=0;x<88;x++){
+  const i=(y*88+x)*4;
+  assert.equal(rgba[i+3],255);
+  if(y<7||y>=146||x<4||x>84)assert.deepEqual(rgba.slice(i,i+4),before.slice(i,i+4),'outer crop untouched');
+ }
+ return rgba;
+}
+const light={id:'skin-qa',skin:[225,177,140],hair:[40,29,22],cut:2};
+const dark={...light,skin:[104,71,52]},bald={...dark,bald:true};
+const a=paint(light,0),b=paint(dark,0),c=paint(bald,0);
+assert.deepEqual(a,paint(light,0),'face surface is deterministic');
+const samples=(im,x,y)=>im[( (y-8)*88+x+44)*4];
+assert.ok(samples(a,0,103)>samples(b,0,103)+35,'preserves light/dark complexion');
+assert.ok(samples(c,0,35)>samples(b,0,35)+20,'no artificial fringe on bald head');
+assert.notDeepEqual(a,paint(light,.875),'expression continues to repaint native features');
+for(let cut=0;cut<20;cut++)for(const x of [-35,0,35])assert.ok(Number.isFinite(hairlineAt(x,cut,1234)));
+assert.ok(hairlineAt(-20,2,1234)!==hairlineAt(20,2,1234),'part is directional');
+assert.ok(slot.ears.geometry.attributes.color.array.every(n=>n>=.45&&n<=1.1),'bounded ear shading');
+for(const g of geometries)assert.ok(g.attributes.color.array.every(n=>n>=.29&&n<=1.31),'bounded hair glints');
+
+// Exercise the real arm rig in each celebration, keeping bone lengths
+// and position invariants. Verify quaternion continuity and pose reset.
+const posed=cloneSkeleton(avatar),root=new T.Group();root.add(posed);
+const armSlot={avatar:posed,root,number:9};
+const arms=['upper_armR','forearmR','handR','upper_armL','forearmL','handL'].map(n=>posed.getObjectByName(n));
+assert.ok(arms.every(Boolean));
+const positions=arms.map(n=>n.position.clone()),rest=arms.map(n=>n.quaternion.clone());
+for(const primary of [true,false])for(let variant=0;variant<3;variant++){
+ let prev=rest.map(q=>q.clone());
+ for(let j=0;j<110;j++){
+  const t=j/30,join=t<1.4?0:Math.min(1,(t-1.4)/.6);
+  celebratePose(armSlot,t,primary,{cheerVariant:variant,join,leftHug:join,rightHug:join});
+  for(let i=0;i<arms.length;i++){
+   assert.ok(Math.abs(arms[i].quaternion.length()-1)<1e-5,'normalised arm quaternion');
+   assert.ok(arms[i].quaternion.toArray().every(Number.isFinite));
+   assert.ok(arms[i].position.equals(positions[i]),'unchanged limb length');
+   assert.ok(arms[i].quaternion.angleTo(prev[i])<1.35,'no one-frame extreme arm roll');
+   prev[i].copy(arms[i].quaternion);
+  }
+ }
+ resetCelebration(armSlot);
+ for(let i=0;i<arms.length;i++)assert.ok(arms[i].quaternion.equals(rest[i]),'pose reset restores exact bind quaternion');
+}
+console.log('PASS: native atlas complexion, hairline and bald scalp, bounded ear/hair colour, continuous celebration arm rig with unchanged bone lengths');
