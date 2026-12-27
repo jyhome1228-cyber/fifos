@@ -13,7 +13,7 @@ test("portal displays the same welcome pack count, ticket count and base EP as t
  const count=[...P.PACKS,...P.EP_PACKS].reduce((n,p)=>n+P.freeCount(career,p.id),0);
  assert.deepEqual(values("welcome-reward"),[String(P.earned(career).total),String(count),E.ledger(career).balance.toLocaleString("en-US")]);
  assert.match(card("welcome-reward"),/기본 시작 금액/);
- assert.match(card("welcome-reward"),/계정당 1회/);
+ assert.match(card("welcome-reward"),/커리어별 1회/);
 });
 test("attendance and weekly reward amounts mirror game logic",()=>{
  const saturday=Date.parse("2026-12-26T03:00:00Z"),sunday=saturday+86400000;

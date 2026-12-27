@@ -1,0 +1,35 @@
+/* Star Challenger — faceted silver foil */
+#game-app #pack-reveal .pack-profile-reveal[data-grade="star-challenger"]{
+ --draw-metal:#9eeaff;--rarity:#40caff;
+ background:linear-gradient(115deg,#041129,#0b2040 50%,#06152c)!important;
+ .award-banner{background:linear-gradient(109deg,#0b4caa,#08285b 38%,#05152f 75%)!important;border-bottom:1px solid #66beff70}
+ .award-emblem{background:url(../public/assets/brand/competitions/star-challenger-mark.svg) center/contain no-repeat;color:transparent;filter:drop-shadow(0 0 8px #56c6ff)}
+ #award-title b,.pack-profile-name strong{background:linear-gradient(#fff 22%,#88d9ff 62%,#fff 90%);background-clip:text;color:transparent!important}
+ .pack-showcase{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 74%,#70ecff 0,#096fea 32%,transparent 63%),linear-gradient(120deg,#010e2f,#053489 50%,#010c28)!important}
+ .pack-showcase:before{content:"";position:absolute;inset:0;width:100%;height:100%;transform:none;opacity:1;clip-path:none;animation:none;pointer-events:none;background:url(./challenger-prism.svg) center/cover no-repeat!important;z-index:0}
+ .pack-result-card{filter:drop-shadow(0 13px 12px #001547aa) drop-shadow(0 0 12px #91faff80)}
+ .pack-profile-track i{background:linear-gradient(90deg,#1166d7,#4ecaff 75%,#e6ffff)!important}
+ .pack-profile-footer{background:#06142b!important}
+ .pack-profile-class{color:#89dfff}
+}
+body #game-app #pack-reveal .pack-showcase .fe-card[data-edition="challenger"]{
+ --cut:polygon(0 6%,9% 0,91% 0,100% 6%,100% 94%,91% 100%,9% 100%,0 94%);
+ clip-path:var(--cut);background:linear-gradient(125deg,#fff,#63b4ff 14%,#eaffff 20%,#1445aa 36%,#5bfbff 44%,#fff 52%,#2873ed 65%,#13295b 78%,#fff 91%,#3ad4ff)!important;
+ border:0!important;
+ &::before{inset:1.1% 1.7%;clip-path:var(--cut);opacity:1!important;background:radial-gradient(ellipse at 50% 51%,white 30%,#def7ff 52%,transparent 68%),url(./challenger-prism.svg) center/cover,#0b4cbb!important}
+ &::after{inset:2% 3%;clip-path:var(--cut);border:0;box-shadow:none;background:linear-gradient(110deg,transparent 40%,#efffffab 49%,transparent 58%) 100% 0/320% 100% no-repeat;opacity:0}
+ .card-frame{display:none}
+ .card-portrait{mix-blend-mode:multiply!important;mask-image:radial-gradient(ellipse 58% 68% at 50% 55%,black 61%,transparent 94%)!important}
+ .card-rating{top:7%!important;left:8%!important;color:#fff!important;text-shadow:0 2px 5px #002b72!important}
+ .card-rating strong{color:white!important;font-style:italic;font-size:21cqw!important}
+ .card-position{color:#fff!important;background:#073a87;padding:1cqw 2cqw;font-size:6cqw!important;align-self:flex-start;transform:skew(-7deg)}
+ .card-edition-mark{width:23%;height:16%;top:5%;filter:drop-shadow(0 2px 4px #003477)}
+ .card-name{inset:auto 2% 1.3%;width:96%;height:24%;box-sizing:border-box;clip-path:polygon(0 0,24% 9%,76% 9%,100% 0,100% 78%,91% 100%,9% 100%,0 78%);background:linear-gradient(105deg,#2d97ff,#091a4f 21%,#082960 50%,#041744 79%,#278aff)!important;padding:5% 5% 2%;border:0}
+ .card-name:before{content:"";position:absolute;top:8%;left:14%;width:72%;height:1px;background:linear-gradient(90deg,transparent,#99faff,#fff,#99faff,transparent);box-shadow:0 0 7px #49eaff}
+ .card-name strong{color:white!important;letter-spacing:-.04em}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app #pack-reveal .pack-profile-reveal[data-instant=false] .pack-showcase .fe-card[data-edition="challenger"]::after{animation:sc-glint 1.25s .45s ease-in-out both}
+}
+@keyframes sc-glint{0%{opacity:0;background-position:100% 0}45%{opacity:.7}100%{opacity:0;background-position:0 0}}
+#game-app .pack-foil:is([data-finish="star-challenger"],[data-finish^="sc"]){background:url(./challenger-prism.svg) center/cover,linear-gradient(140deg,var(--foil),#011440)!important;border-color:#7eceff;box-shadow:0 6px 15px #001f5955,inset 0 0 0 2px #9adbff}

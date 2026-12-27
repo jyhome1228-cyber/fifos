@@ -2239,6 +2239,8 @@
       events.at(-1).contact.height<1.55&&pace>12&&rng()<clamp(.64-skillDelta(intercept.handling)*.009,.36,.78);
      const spread=frontSpill?.6+rng()*2.3:square?2+rng()*4:7+rng()*10;
      const point={x:rebound?b.x-f.dir*(4+rng()*7):f.dir>0?W:0,y:clamp(b.y+away*spread,2,H-2)};
+     // Retain a fraction of incoming lateral momentum after glove contact.
+     if(rebound)point.y=clamp(point.y+clamp(b.vy/Math.max(1,pace),-.5,.5)*(frontSpill?1.1:2.2),2,H-2);
      const dx=point.x-b.x,dy=point.y-b.y,len=Math.max(1,Math.hypot(dx,dy));
      // Close body blocks can spill at the keeper's feet. A stretched
      // palm still sends the ball across the box for both teams to chase.
@@ -2246,10 +2248,11 @@
      const speed=frontSpill?clamp(pace*.24,4.2,7.4):rebound?clamp(pace*(square?.20:.31)+rng()*2,square?4:6,13)*
       (square?.35:spill?.24:1):11+rng()*5;
      const height=intercept.row===0?Math.max(.15,events.at(-1).contact.height):.55;
-     Object.assign(b,{owner:null,side:intercept.side,flight:{kind:"clearance",passLine:f.passLine,side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},point,age:0,deflected:true,rebound,square},vx:dx/len*speed,vy:dy/len*speed,z:height,vz:rebound?(square?.65:spill?.45:1.2+reach*.35):2.6});
+     Object.assign(b,{owner:null,side:intercept.side,flight:{kind:"clearance",passLine:f.passLine,side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},point,age:0,deflected:true,rebound,square},vx:dx/len*speed,vy:dy/len*speed,z:height,vz:rebound?(frontSpill||spill?.32+height*.16:square?.65:clamp(.72+height*.45+reach*.32,.85,2.65)):2.6});
      if(!intercept.row){
       const time=w.time-(1-interceptT)*DT;
       const delay=frontSpill ? .63 : events.at(-1).contact.gather ? .18 : clamp(.74-skillDelta(intercept.reflexes)*.004,.6,.86);
+      if(rebound)events.at(-1).contact.reboundAngle=Math.atan2(b.vy,Math.abs(b.vx));
       w.parry={id:intercept.id,time,rise:time+delay,side:Math.sign(b.y-intercept.y)};
      }
      w.lastPass=null;w.phase=intercept.row===0?"골키퍼 쳐내기":"수비 굴절";return;

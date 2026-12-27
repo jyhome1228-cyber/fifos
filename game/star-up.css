@@ -75,3 +75,19 @@
 #game-app .su-none button{font:inherit;font-weight:700;color:#174f78;background:white;border:1px solid #b7cfdf;padding:8px 18px;margin-top:12px;cursor:pointer}
 #game-app .su-fuel:has(.su-none) .su-bill{margin-top:14px}
 #game-app .su-fuel:has(.su-none) .su-none{flex:1;align-content:center}
+#game-app .su-row em{font:700 11px Pretendard,sans-serif;color:#116ba3;margin-left:6px}
+#game-app .su-head{background:linear-gradient(110deg,#0d263e,#204865);border-left:3px solid #76bfe9;padding:11px 18px}
+.su-pitch{background:radial-gradient(ellipse 34% 4% at 50% 81%,#90d9ff42,transparent),conic-gradient(from 155deg at 50% -20%,transparent, #88caff20 12deg, transparent 18deg,#88caff18 36deg,transparent 50deg),radial-gradient(ellipse at 50% 49%,#376a97,#102d48 64%,#0a1e32);box-shadow:inset 0 -1px #5688ad}
+.su-stars{align-items:center;gap:8px}
+.su-stars:before,.su-stars:after{content:"";height:1px;width:14%;background:linear-gradient(90deg,transparent,#c2daec80)}
+.su-stars:after{transform:rotate(180deg)}
+.su-steps [aria-current]{box-shadow:inset 0 -3px #f4c168}
+@media(max-width:640px){
+.su-pitch{display:grid;grid-template-columns:36% 1fr;grid-template-rows:1fr auto 1fr;align-items:center;gap:6px 10px;padding:12px 18px}
+.su-hero{grid-column:1;grid-row:1/4;width:min(100%,104px);margin:0 auto}
+.su-stars{align-self:end;gap:4px;font-size:19px}
+.su-pitch>span{align-self:start}
+.su-roster .su-list{max-height:132px}
+#game-app .sc-up input{font-size:16px;margin:8px 0}
+#game-app .su-stage p{margin:6px 0}
+}

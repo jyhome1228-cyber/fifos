@@ -61,8 +61,11 @@ export function aerialPose(slot,release,scale,ball,rival){
  const snap=smooth(-.155,.025,t)*(1-smooth(.05,.31,t));
  const nod=smooth(-.085,.055,t)*(1-smooth(.07,.27,t));
  const load=(tuck+land)*(1-stoop)+.68*stoop*smooth(-.28,-.05,t)*(1-smooth(.06,.3,t));
- side(bones,3,-1,!rival,load,lift,w);
- side(bones,8,1,rival,load,lift,w);
+ // Transfer weight from the trailing boot to the leading knee.
+ const settle=(1-stoop)*(.19*land-.22*smooth(flight+.04,flight+.14,t)*(1-smooth(flight+.14,flight+.25,t)));
+ const bias=rival?settle:-settle;
+ side(bones,3,-1,!rival,Math.max(0,load+bias),lift,w);
+ side(bones,8,1,rival,Math.max(0,load-bias),lift,w);
  const drive=release.header&&!rival?1:0;
  const pitch=.23*load-.085*drive*wind-(.11+.055*drive)*lift+((rival?.085:.24)+.28*stoop+.08*drive)*snap;
  bones[0].rotateX(w*pitch*.55);bones[1].rotateX(w*pitch*.45);

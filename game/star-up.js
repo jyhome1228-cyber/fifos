@@ -33,14 +33,18 @@
   const level=q=>log.stars.get(q.id)||0,n=level(p),max=n===5;
   const eligible=max?[]:options(c,p,players);
   const art=(q,mini=false)=>root.FIFOSPlayerCards.art(q,q.collection?null:t,base,{mini,portraitHtml:q.collection?root.FIFOSPlayerPacks.face(q,base):""});
-  const row=(q,cardId)=>'<button type="button" class="su-row" '+(cardId?'data-sc-mat="'+esc(cardId)+'"':'data-sc-target="'+esc(q.id)+'"')+' aria-pressed="'+(!cardId&&q.id===p.id)+'" data-key="'+esc([name(q),q.name,q.position,q.overall].join(" ").toLowerCase())+'"><span class="su-face">'+art(q,true)+'</span><span><b>'+esc(name(q))+'</b><small>'+esc(q.position)+' · '+(cardId?'보관 카드 #'+esc(cardId.slice(5)):level(q)+'성')+'</small></span><strong>'+q.overall+'</strong></button>';
+  const stored=root.FIFOSPlayerPacks.cardCopies(c).filter(x=>x.state==="storage");
+  const ratings=new Map(players.map(x=>[x.id,x.overall]));
+  const available=new Set(stored.map(x=>ratings.get(x.playerId)));
+  const hasMaterial=q=>level(q)<5&&Array.from(available).some(v=>Math.abs(v-q.overall)<=3);
+  const row=(q,cardId)=>'<button type="button" class="su-row" '+(cardId?'data-sc-mat="'+esc(cardId)+'"':'data-sc-target="'+esc(q.id)+'"')+' aria-pressed="'+(!cardId&&q.id===p.id)+'" data-key="'+esc([name(q),q.name,q.position,q.overall].join(" ").toLowerCase())+'"><span class="su-face">'+art(q,true)+'</span><span><b>'+esc(name(q))+'</b><small>'+esc(q.position)+' · '+(cardId?'보관 카드 #'+esc(cardId.slice(5)):level(q)+'성'+(hasMaterial(q)?' <em>재료 보유</em>':''))+'</small></span><strong>'+q.overall+'</strong></button>';
   const history=(c.starAttempts||[]).slice(-5).reverse().map(a=>{
    const who=t.players.find(v=>v.id===a.id)||players.find(v=>v.id===a.id);
    return '<li><b>'+esc(who?name(who):"이전 소속 선수")+'</b><span>'+a.from+'성 → '+(a.from+Number(a.success))+'성</span><strong>'+(a.success?'성공':'실패')+'</strong></li>';
   }).join("");
   const notice=result&&result.id===p.id?'<div role="status" class="su-result '+(result.success?'won':'')+'">'+(result.success?'강화 성공 · '+n+'성 · OVR '+result.old+' → '+(result.old+1):'강화 실패 · '+n+'성 유지')+'<small>재료 1장과 '+ep(fee)+'를 사용했습니다.</small></div>':'';
   return `<section class="sc-up">
-   <header class="su-head"><h2>스타 강화</h2><span>보유 잔액 <b>${ep(balance)}</b></span></header>
+   <header class="su-head"><h2>스타 강화</h2><span>보유 EP <b>${balance.toLocaleString("ko-KR")}</b></span></header>
    <div class="su-board">
     <section class="su-roster"><h3>강화할 선수 <small>${list.length}명</small></h3>
      <input type="search" placeholder="선수명, 포지션, OVR 검색" aria-label="강화할 선수 검색">
@@ -59,7 +63,7 @@
     <section class="su-fuel"><h3>재료 카드 <small>${eligible.length}장</small></h3>
      ${max?'<p>최고 단계에 도달해 추가 재료가 필요하지 않습니다.</p>':`
      <p>기본 OVR ${p.overall-3}~${p.overall+3} · 낮은 OVR순</p>
-     ${eligible.length?'<div class="su-list">'+eligible.map(x=>row(x.p,x.cardId)).join("")+'</div>':'<div class="su-none">조건에 맞는 보관 카드가 없습니다.<br>다른 선수를 선택하거나 선수팩에서 카드를 확보하세요.<br><button type="button" data-tab="packs">선수팩 보기</button></div>'}
+     ${eligible.length?'<div class="su-list">'+eligible.map(x=>row(x.p,x.cardId)).join("")+'</div>':'<div class="su-none">조건에 맞는 보관 카드가 없습니다.<br>재료 보유 표시가 있는 선수를 고르거나 선수팩을 열어 보세요.<br><button type="button" data-tab="packs">선수팩 보기</button></div>'}
      <div class="su-bill"><div data-material ${eligible.length?"":"hidden"}>재료 카드 1장을 선택하세요.</div>
       <span>강화 비용<b>${ep(fee)}</b></span><span>${balance<fee?'부족한 EP':'강화 후 잔액'}<b>${ep(Math.abs(balance-fee))}</b></span>
       <p>실패해도 재료 1장과 강화 비용이 소모됩니다.</p>

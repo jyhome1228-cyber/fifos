@@ -148,20 +148,22 @@ export function savePose(save,p,scale){
  // Local X is lateral. Choose the reaching glove and turn the torso towards
  // the shot, including low blocks in front of the keeper.
  const pitch=p.dir*Math.PI/2;
+ // Follow the loose ball only after the gloves have released it.
+ const track=-p.dir*(hit.reboundAngle||0)*.27*ease(.04,.32,t)*(1-ease(.36,hit.gather?.64:regain,t));
  if(hit.gather){
   // Stay square for body-line shots. The two-glove catch has no lateral
   // dive or roll, and a parry releases the hands sooner than a catch.
   const held=1-ease(hit.parry?.16:.55,hit.parry?.64:1.12,t);
   const bend=ease(-.72,0,t)*held;
-  const yaw=pitch+clamp(turn(pitch,Math.atan2(dx,dz)),-.52,.52)*bend;
+  const yaw=pitch+track+clamp(turn(pitch,Math.atan2(dx,dz)),-.52,.52)*bend;
   return {gather:true,kind:side<0?2:3,roll:0,lift:0,yaw,weight:weight*held,time:.333,
    crouch:bend*clamp(1.25-height/scale,.08,1),offsetX:0,offsetZ:dz*.34*bend,
    point:{x:(e.end.x-.5)*105,y:height,z:(e.end.y-.5)*68},parry:hit.parry,seconds:t};
  }
  const aim=Math.atan2(dx,dz)-Math.atan2(side*1.72,.27);
- const yaw=pitch+turn(pitch,aim)*ease(-.68,-.04,t)*(1-recover);
+ const yaw=pitch+track+turn(pitch,aim)*ease(-.68,-.04,t)*(1-recover);
  const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53,.05,1.0);
- const roll=-side*power*(angle+(.96-angle)*land);
+ const roll=-side*power*(angle+(.96-angle)*land+(hit.parry?.085:0)*ease(0,.12,t)*(1-ease(.12,.38,t)));
  // The legs compress slightly before takeoff. Zero at impact,
  // preserving both the glove target and the real ball trajectory.
  const load=Math.sin(Math.PI*ease(-.76,-.37,t));

@@ -1,0 +1,31 @@
+"use strict";
+const assert=require("node:assert/strict");
+require("../game/player-packs.js");
+const P=globalThis.FIFOSPlayerPacks,id="star-challenger";
+const players=[{id:"a",collection:id,overall:88},{id:"b",collection:id,overall:98},{id:"c",collection:"base80",overall:88}];
+function career(balance,owned=0){
+ const c={fixtures:[],season:1,matchRewards:{}};
+ c.giftTickets=balance-P.earned(c).total;
+ for(let i=0;i<owned;i++)c.matchRewards["earned-"+i]={packId:id};
+ return c;
+}
+assert.throws(()=>P.open(career(199),players,id),/부족/);
+const single=P.open(career(200),players,id);
+assert.equal(single.player.collection,id);
+assert.equal(P.ledger(single.next,players).spent,200);
+assert.equal(P.open(career(200,1),players,id).record.cost,0);
+assert.equal(P.batchQuote(career(2000),id).cost,2000);
+const mixed=career(1400,3);
+assert.throws(()=>P.openTen(career(1399,3),players,id),/부족/);
+const batch=P.openTen(mixed,players,id);
+assert.equal(batch.quote.after,0);
+const log=P.ledger(JSON.parse(JSON.stringify(batch.next)),players);
+assert.equal(log.spent,1400);
+assert.deepEqual(log.history.map(h=>h.cost),[0,0,0,200,200,200,200,200,200,200]);
+assert.ok(log.history.every(h=>["a","b"].includes(h.playerId)));
+const old=structuredClone(single.next);
+old.specialPacks.spent=25;
+Object.assign(old.specialPacks.history[0],{priceVersion:2,cost:25});
+assert.equal(P.ledger(old,players).spent,25);
+old.specialPacks.history[0].priceVersion=3;
+assert.throws(()=>P.ledger(old,players),/오류/);
