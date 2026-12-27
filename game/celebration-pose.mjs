@@ -54,8 +54,8 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
 // leading foot plant before the trailing knee leaves the turf.
 const pitchAxis=new T.Vector3(1,0,0),pitchTarget=Q();
 function kneeSlide(slot,bones,t,w){
- const plant=smooth(1.36,1.86,t);
- const arch=-.24+.39*plant;
+ const plant=smooth(1.32,1.95,t);
+ const arch=-.20+.39*plant+.075*Math.sin(Math.PI*smooth(.56,.95,t));
  const pitch=(i,a)=>bones[i].quaternion.slerp(pitchTarget.setFromAxisAngle(pitchAxis,a),w);
  pitch(9,arch);
  for(const i of [10,13]){
@@ -120,10 +120,10 @@ export function celebratePose(slot,seconds,primary,p={}){
   if(join){
    // The scorer hooks over the shoulders. The teammate faces inward
    // and wraps lower, at rib height, so the forearms do not coincide.
-   const squeeze=smooth(2.04,2.38,seconds);
+   const squeeze=smooth(2.04,2.38,seconds)*join;
    const pat=.033*Math.sin(13*seconds);
-   if(primary)arm(bones,i,side,w*join,.38-.12*squeeze,.06+pat,-.19-.055*squeeze,1.2);
-   else arm(bones,i,side,w*join,.10-.07*squeeze,-.105+pat,.57+.04*squeeze,1.05);
+   if(primary)arm(bones,i,side,w*join,.395-.075*squeeze,.073+pat,-.17-.049*squeeze,1.2);
+   else arm(bones,i,side,w*join,.125-.045*squeeze,-.12+pat,.54+.04*squeeze,1.05);
    if(join>.99)continue;
   }
   const free=w*(1-join);
@@ -155,7 +155,7 @@ export function celebratePose(slot,seconds,primary,p={}){
   }
  }
  if(primary&&p.knees&&bones.slice(9).every(Boolean))kneeSlide(slot,bones,t,p.knees);
- if(!primary&&p.join)bones[7]?.rotateX(.105*p.join);
+ if(!primary&&p.join)bones[7]?.rotateX(.074*p.join);
  if(primary&&variant===1){
   const u=T.MathUtils.clamp((t-1.35)/.42,0,1);
   slot.root.position.y+= .62*u*(1-u);

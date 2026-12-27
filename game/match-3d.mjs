@@ -11,7 +11,7 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-t
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
-import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64';
+import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -145,8 +145,10 @@ export function goalRun(snap,celebration,reduce=false){
  const down=slide?smooth(.48,.86,t)*(1-smooth(1.54,2.17,t)):0;
  // Approach the scorer from the near shoulder first, leaving the
  // camera-facing side open for the final salute.
- const flank=Math.sign((mates[0]?.worldX??sx)-tx)||side;
- const targets=[[tx,tz],[tx+flank*.455,tz-.115],[tx-flank*.49,tz-.145],[tx+flank*1.52,tz-.68]];
+ // Assign opposite shoulders by approach order, avoiding crossed paths.
+ const flank=Math.sign((mates[0]?.worldX??sx)-(mates[1]?.worldX??tx))||side;
+ const outer=Math.sign((mates[2]?.worldX??sx)-tx)||flank;
+ const targets=[[tx,tz],[tx+flank*.51,tz-.125],[tx-flank*.53,tz-.14],[tx+outer*1.54,tz-.72]];
  for(const p of snap.players){
   const i=group.indexOf(p);
   if(i<0){
@@ -171,7 +173,7 @@ export function goalRun(snap,celebration,reduce=false){
   // falls to zero at arrival even for a teammate already beside the scorer.
   const a=clamp(u/ramp,0,1),b=clamp((stop-u)/brake,0,1);
   const f=clamp(u<ramp?.5*v*ramp*a*a/d:u>stop-brake?1-.5*v*brake*b*b/d:v*(u-ramp*.5)/d,0,1);
-  const bend=(primary?(slide?-.23:-.73)*side:i===3?0:Math.sign(x-tx)*.48)*Math.min(1,d/4);
+  const bend=(primary?(slide?-.23:-.73)*side:i===3?0:Math.sign(x-tx)*(slide?.92:.56))*Math.min(1,d/4);
   p.worldX+=dx*f+bend*Math.sin(Math.PI*f);p.worldZ+=dz*f;
   p.vx=(dx+bend*Math.PI*Math.cos(Math.PI*f))*v*a*b/d/105;
   p.vy=dz*v*a*b/d/68;p.speed=Math.hypot(p.vx*105,p.vy*68);
@@ -182,26 +184,36 @@ export function goalRun(snap,celebration,reduce=false){
   p.cheer=primary?2:1;p.cheerVariant=primary?(slide?0:(e.minute+Number(p.number||0))%3):i-1;
  }
  // Resolve shoulder space on the disposable frame, never the recorded XI.
- for(let pass=0;pass<3;pass++)for(const p of group){
+ for(let pass=0;pass<5;pass++)for(const p of group){
   for(const q of snap.players){
    if(q===p)continue;
-   const d=distance(p,q.worldX,q.worldZ);
+   // The folded boots extend behind the sliding hips. Project the runner
+   // against that whole segment, not just the scorer's centre point.
+   if(q===scorer)continue;
+   let cx=p.worldX,cz=p.worldZ;
+   if(p===scorer&&down>0){
+    const ax=Math.sin(p.slideYaw),az=Math.cos(p.slideYaw);
+    const along=clamp((q.worldX-cx)*ax+(q.worldZ-cz)*az,-.63*down,.24*down);
+    cx+=along*ax;cz+=along*az;
+   }
+   const d=distance(q,cx,cz);
    // Close shoulder space only for the two embracing players once the
    // scorer has a foot under him. Keep runners clear during the slide.
    const pair=(q===scorer||p===scorer)&&q!==mates[2]&&p!==mates[2];
-   const space=p.cheer&&q.cheer?.94-(pair?.48:.29)*smooth(slide?1.55:1.28,slide?2.12:1.92,t):.94;
+   const space=p.cheer&&q.cheer?.94-(pair?.425:.24)*smooth(slide?1.68:1.28,slide?2.17:1.92,t):.94;
    if(d>=space)continue;
    const delta=(space-d)*smooth(0,.46,t)/(d||1);
-   const x=(p.worldX-q.worldX||(!d?1:0))*delta,z=(p.worldZ-q.worldZ)*delta;
-   if(p===scorer&&q.cheer){q.worldX-=x;q.worldZ-=z;}
+   const x=(cx-q.worldX||(!d?1:0))*delta,z=(cz-q.worldZ)*delta;
+   if(p===scorer&&q.position!=='GK'){q.worldX-=x;q.worldZ-=z;}
    else if(q!==scorer&&q.position!=='GK'){p.worldX+=x*.5;p.worldZ+=z*.5;q.worldX-=x*.5;q.worldZ-=z*.5;}
    else {p.worldX+=x;p.worldZ+=z;}
   }
  }
  for(const p of mates){
   const d=distance(p,scorer.worldX,scorer.worldZ);
-  p.join=p===mates[2]?0:(1-smooth(.54,.99,d))*smooth(slide?1.78:1.34,slide?2.26:1.95,t);
-  p.inside=Math.sign(p.worldX-scorer.worldX)||flank;
+  p.inside=p===mates[0]?flank:-flank;
+  const aligned=smooth(.12,.43,(p.worldX-scorer.worldX)*p.inside);
+  p.join=p===mates[2]?0:aligned*(1-smooth(.56,.96,d))*smooth(slide?1.82:1.34,slide?2.29:1.95,t);
   if(p.join)scorer[p.inside>0?'rightHug':'leftHug']=p.join;
   if(p===mates[2])p.cheerVariant=1;
   if(p.join>(scorer.join||0)){scorer.join=p.join;scorer.flank=p.inside;}
@@ -307,7 +319,7 @@ function carryTouch(p,players,heading,phase,speed){
  const reach=(.10+.39*run)*(1.15-.36*skill)*(1-.72*pressure);
  const forward=.30+.09*run+reach*(push*(1-stride*.85)+longPush*stride*1.17);
  const side=Math.sin(phase*2*Math.PI)*(.083-.021*skill+.02*run)+clamp(shield,-1,1)*(.095+.065*skill);
- return {forward,side,sin,cos};
+ return {forward,side,sin,cos,pressure};
 }
 export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
  if(reset){slot.runSpeed=speed;slot.heading=face;slot.drive=slot.cutLoad=0;return;}
@@ -1120,6 +1132,23 @@ function applyConstants(avatar,constants){
    const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration,reduce):null;
    stands?.userData.netFrame(celebration?.event,snap.netHit,cheer/1000,reduce);
    if(pk&&!reduce&&mode==="broadcast")snap.penalty=pk;
+   // Select one outfield runner per side on a live spill. The replay owns
+   // the ball path and first touch; only anticipation and posture blend here.
+   if(!scorer&&!model.restart&&!snap.ball.carrierId&&/쳐내기|펀칭|굴절|경합 · 세컨드볼/.test(model.phase)){
+    const closest={};
+    for(const runner of snap.players){
+     if(runner.position==='GK'||runner.speed<.6)continue;
+     const dx=snap.ball.worldX-runner.worldX,dz=snap.ball.worldZ-runner.worldZ;
+     const gap=Math.hypot(dx,dz),closing=(dx*runner.vx*105+dz*runner.vy*68)/Math.max(.01,gap);
+     if(gap>8||closing<-.35)continue;
+     const cost=gap-.29*closing;
+     if(!closest[runner.side]||cost<closest[runner.side].cost)closest[runner.side]={runner,gap,cost,dx,dz};
+    }
+    for(const {runner,gap,dx,dz} of Object.values(closest)){
+     runner.spill=(1-smooth(3,8,gap))*smooth(.24,.9,gap);
+     runner.spillYaw=Math.atan2(dx,dz);
+    }
+   }
    if(chip&&!reduce&&mode==="broadcast")snap.chip=chip;
    const direct=!scorer&&(model.release?.restart==="freekick"&&model.release.kind==="shot"?model.release:
     model.restart?.kind==="freekick"&&model.restart.direct?model.restart:null);
@@ -1476,6 +1505,16 @@ function applyConstants(avatar,constants){
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
      .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
+    const tracking=freeRun&&!bracing&&!carrier&&!official&&p.position!=="GK";
+    const chase=tracking?(p.spill||0):0;
+    const blendSpill=1-Math.exp(-physicsDt*14);
+    slot.spill=fresh||!tracking?0:(slot.spill||0)+(chase-(slot.spill||0))*blendSpill;
+    if(slot.spill>.001){
+     if(slot.spill>.32&&!host.dataset.spillChase)host.dataset.spillChase="1";
+     const aim=clamp(angleDelta(poseHeading,p.spillYaw??poseHeading),-.82,.82);
+     slot.avatar.rotation.y+=.29*aim*slot.spill;
+     slot.avatar.rotation.x+=.064*slot.spill;
+    }
     if(volleyTurn){
      slot.avatar.rotation.y+=volleyTurn*(.18*coil-.13*through);
     }
@@ -1668,8 +1707,11 @@ function applyConstants(avatar,constants){
      // exit touch only as the runner opens the lane and accelerates.
      const check=clamp(slot.cutLoad||0,0,1);
      const releaseStep=smooth(.04,.58,slot.drive||0)*(1-check)*(1-setUp);
-     const forward=touch.forward*(1-1.75*Math.abs(slot.bank))*(1-.19*check)
-      +(.52-.17*setUp)*rush*(1-.32*check)+.048*releaseStep;
+     if(!host.dataset.carryTouch)host.dataset.carryTouch="1";
+     const brake=smooth(.05,.7,-slot.drive)*smooth(.8,3,slot.runSpeed);
+     const outside=(1-touch.pressure*.7)*(1-.32*check);
+     const forward=Math.max(.24,touch.forward*(1-1.75*Math.abs(slot.bank))*(1-.19*check-.14*brake)
+      +((.52-.17*setUp)*rush+.048*releaseStep)*outside);
      const side=touch.side*(1-.17*check)+slot.bank*(.62+.14*check)+.075*rush*(duel?.exit||0)-.065*setUp*bendSide;
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
@@ -1678,8 +1720,9 @@ function applyConstants(avatar,constants){
      const releaseBlend=runIn?1-slot.cushion*carryWeight:1-slot.cushion;
      const blend=Math.max(releaseBlend,.84*rush)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.97,1.1,gap));
 
-     displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
-     displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);
+     const reach=Math.min(1,(1.02-.22*touch.pressure-.10*check)/Math.max(.001,Math.hypot(side,forward)));
+     displayBall.x+=blend*(clamp(p.worldX+reach*(side*cos+forward*sin),-52.44,52.44)-displayBall.x);
+     displayBall.z+=blend*(clamp(p.worldZ+reach*(forward*cos-side*sin),-33.94,33.94)-displayBall.z);
     }
     if((setFeet>.001||keeper?.push>0)&&!slot.groundPose&&!keeper?.gather){
      const joints=slot.setBones??=["thigh.R","thigh.L","shin.R","shin.L","spine","upper_armL","upper_armR","foot.R","foot.L"].map(name=>{

@@ -136,11 +136,11 @@ try {
  });
  await host.evaluate(el=>{
   const observer=new MutationObserver(()=>{
-   for(const pose of ['kneeSlide','teamHug'])if(el.dataset[pose]&&!observer[pose]){
+   for(const pose of ['kneeSlide','teamHug','carryTouch','spillChase'])if(el.dataset[pose]&&!observer[pose]){
     observer[pose]=true;window.recordCelebration(pose);
    }
   });
-  observer.observe(el,{attributes:true,attributeFilter:['data-knee-slide','data-team-hug']});
+  observer.observe(el,{attributes:true,attributeFilter:['data-knee-slide','data-team-hug','data-carry-touch','data-spill-chase']});
  });
  await click('[data-speed="4"]');
  await page.waitForFunction(v=>+document.querySelector('#broadcast-pitch3d')?.dataset.clock>v+4,Number(first.clock)||0,{timeout:80000});
@@ -160,6 +160,8 @@ try {
   await click('[data-action="postmatch-next"]');
   await page.waitForTimeout(850);await dismiss();
   await claim('match',1,5);
+  await claim('lineup',1,2);
+  if(await page.locator('[data-onboard-claim="win"]').count())await claim('win',2,1);
   await page.locator('.om-daily').screenshot({path:'weather-'+kind+'-daily.jpg'});
   await claim('day1',2,1);
   const saved=await wallet();
@@ -169,7 +171,7 @@ try {
   const reloaded=await page.evaluate(id=>{
    const c=core.read(localStorage).find(c=>c.id===id);
    const M=FIFOSOnboardingMissions;
-   for(const key of ['appointment','match','day1']){
+   for(const key of ['appointment','lineup','match','day1']){
     try{(key==='day1'?M.claimDaily:M.claim)(c,key);return null}catch{}
    }
    return [FIFOSEnhancement.ledger(c).balance,ticketBalance(c),FIFOSPlayerPacks.freeCount(c,'premium')];

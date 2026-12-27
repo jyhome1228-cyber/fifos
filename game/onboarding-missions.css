@@ -85,6 +85,29 @@
  #game-app .om-daily .om-head-actions{grid-area:1/2}
 }
 
+/* Keep earned, claimable and locked states distinct even on the narrow hub. */
+#game-app #om-body-debut .om-row{border-radius:0;background:#f6f8fb;border-color:#d4dfeb;align-items:center}
+#game-app #om-body-debut .om-row .om-copy strong{color:#142c47;font-size:14px}
+#game-app #om-body-debut .om-row .om-copy small{color:#52677e;font-size:12px}
+#game-app #om-body-debut .om-row .om-reward{color:#805b13;font-size:12px}
+#game-app #om-body-debut .om-row.is-done .om-check{background:#193953;color:white;border-color:#193953}
+#game-app #om-body-debut .om-row.is-next{background:#fff;border-color:#b79a59;box-shadow:inset 3px 0 #b79a59}
+#game-app #om-body-debut .om-row .om-claimed{color:#31556e;font-weight:700}
+#game-app #om-body-debut .om-row .om-go{border-color:#c4d2df;color:#163754;background:#fff}
+#game-app .onboarding-missions :is(.om-go,.om-claim,.om-final){border-radius:0}
+#game-app .onboarding-missions :is(.om-go,.om-claim){font-size:12px;font-weight:700;word-break:keep-all}
+#game-app .onboarding-missions .om-claim:enabled{background:#eed18b;color:#18283a;border-color:#d9b769}
+#game-app .onboarding-missions .om-day-ready{color:#325575}
+#game-app .onboarding-missions .om-day-detail .om-claimed{color:#ffdf99}
+#game-app .onboarding-missions .om-track{border-radius:0;background:#e1e8ef;height:4px}
+@media(max-width:600px){
+ #game-app .onboarding-missions :is(.om-go,.om-claim){min-height:44px}
+ #game-app #om-body-debut .om-row{grid-template-columns:17px minmax(0,1fr) 82px}
+ #game-app .onboarding-missions .om-header{display:grid;grid-template-columns:1fr auto;gap:3px 5px}
+ #game-app .onboarding-missions .om-header>div:first-child{display:contents}
+ #game-app .onboarding-missions .om-header p{grid-area:2/1/3/-1;margin:0}
+ #game-app .onboarding-missions .om-head-actions{grid-area:1/2}
+}
 /* Season challenges and the new manager's welcome tour. */
 #game-app .om-welcome{display:flex;align-items:center;gap:16px;margin:0 0 16px;padding:18px 20px;background:#fff;border:1px solid #cbd8e5;border-left:4px solid #b28a3c;color:#163857}
 #game-app .om-welcome>div{flex:1;min-width:0}
