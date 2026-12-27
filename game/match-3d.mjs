@@ -413,6 +413,21 @@ export function backgroundGaitDue(now,deadline,frame,index,wide){
 // On a slow GPU, resubmitting all player textures while the previous
 // frame is still executing can stall input. Poll only on a later tick,
 // never wait, and always allow a camera change or the final paused pose.
+// Only specialize rigs whose last two influence channels are identically
+// zero. Retain Three's stock position, normal and tangent transforms.
+export function twoJointRig(weights){
+ if(!weights||weights.itemSize!==4||!weights.count)return false;
+ for(let i=0;i<weights.count;i++){
+  if(weights.getZ(i)!==0||weights.getW(i)!==0)return false;
+ }
+ return true;
+}
+export function bindTwoJoints(shader){
+ const base=T.ShaderChunk.skinbase_vertex;
+ if(!base.includes('skinIndex.z')||!base.includes('skinIndex.w'))return;
+ const slim=base.replace(/getBoneMatrix\(\s*skinIndex\.[zw]\s*\)/g,'mat4( 0.0 )');
+ shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',slim);
+}
 export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
@@ -816,6 +831,7 @@ function applyConstants(avatar,constants){
   // Sample our own club portraits ahead of fitting the skeletons.
   warmPortraits(opening?.players);
   fitHeadUV(sourceMesh.geometry);
+  const slimRig=twoJointRig(sourceMesh.geometry.attributes.skinWeight);
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
 
@@ -915,6 +931,7 @@ function applyConstants(avatar,constants){
    const tex=collect(makeTexture(jersey,sourceMesh.material.map));
    const KitMaterial=software?T.MeshBasicMaterial:T.MeshLambertMaterial;
    const mat=collect(new KitMaterial({map:tex}));
+   if(slimRig)mat.onBeforeCompile=bindTwoJoints;
    let skin;avatar.traverse(o=>{
     if(!o.isSkinnedMesh)return;
     skin=o;o.userData.careerAvatar=true;o.material=mat;o.geometry=lods.low;o.frustumCulled=false;
