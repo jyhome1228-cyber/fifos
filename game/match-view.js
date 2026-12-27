@@ -420,11 +420,11 @@
    const title=badge&&root.ForzaHidden?.skills[badge.key]?.[0];
    if(title){
     ctx.save();ctx.font="bold 16px sans-serif";ctx.textAlign="center";
-    const width=ctx.measureText(title).width+16,left=clamp(x-width/2,2,W-width-2),top=Math.max(2,y-jump-47);
+    const width=ctx.measureText(title).width+38,left=clamp(x-width/2,2,W-width-2),top=Math.max(2,y-jump-47);
     if(!badgeBoxes.some(box=>left<box.right&&left+width>box.left&&Math.abs(box.top-top)<24)){
     badgeBoxes.push({left,right:left+width,top});
     ctx.fillStyle="#08213a";ctx.fillRect(left,top,width,23);
-    ctx.fillStyle="#84eaff";ctx.fillText(title,left+width/2,top+12);}ctx.restore();
+    ctx.fillStyle="#84eaff";root.ForzaHidden.drawIcon(ctx,badge.key,left+6,top+2);ctx.fillText(title,left+width/2+10,top+12);}ctx.restore();
    }
    if(!duel&&p.active){const label=String(model.goal&&model.event?.playerName||p.name||p.profile?.nameKo||p.number).slice(0,18),width=Math.min(150,ctx.measureText(label).width+12);ctx.fillStyle="#142439de";ctx.fillRect(x-width/2,y+21,width,19);ctx.fillStyle="#fff";ctx.fillText(label,x,y+30);}
   }

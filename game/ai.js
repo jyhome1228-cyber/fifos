@@ -235,7 +235,9 @@
      decisions.push(...extra.decisions.map(e=>normalize(e,n)));
      incidents.push(...extra.incidents.filter(e=>!prior.has(e)).map(e=>normalize(e,n)));
      posSum+=extra.possessions[0];info.possessionSamples.push(extra.possessions[0]);
-     const metrics=extra.teamMetrics[0];info.metricSamples.push(metrics);for(const side of ["home","away"])for(const key of Object.keys(metrics[side]))spatialMetrics[idx][side][key]=(spatialMetrics[idx][side][key]||0)+metrics[side][key];
+     const metrics=extra.teamMetrics[0];
+     if(metrics.activations)spatialMetrics[idx].activations=[...(spatialMetrics[idx].activations||[]),...metrics.activations];
+     info.metricSamples.push({home:metrics.home,away:metrics.away});for(const side of ["home","away"])for(const key of Object.keys(metrics[side]))spatialMetrics[idx][side][key]=(spatialMetrics[idx][side][key]||0)+metrics[side][key];
      // Transfer the extra minute's private samples without invoking the lazy players getter.
      if(captureFrames&&!reuse)for(let j=1;j<extra.frames[0].length;j++){
       const sample=extra.frames[0][j];

@@ -479,15 +479,25 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    let el=badges[used];
    if(!el){
     el=makeLabel("skill-badge");
-    el.style.cssText+=";background:#08213af5;color:#90eaff;border:1px solid #58cce4;padding:3px 6px;font-size:clamp(10px,1vw,13px);max-width:135px;white-space:nowrap;pointer-events:none;z-index:6";
+    el.style.cssText+=";background:#08213af5;color:#90eaff;border:1px solid #58cce4;padding:3px 7px 3px 25px;background-size:16px;background-position:5px center;background-repeat:no-repeat;font-size:clamp(10px,1vw,12px);max-width:146px;white-space:nowrap;pointer-events:none;z-index:6";
     badges.push(el);
    }
    label(el,p,labelHeight(p)+.18);
    if(el.style.visibility==="hidden")continue;
    el.firstChild.data=title;
-   const x=clamp((ray.x+1)*width*.5,55,width-55),y=(1-ray.y)*height*.5;
+   if(el.skillKey!==e.key){
+    el.skillKey=e.key;
+    const svg=globalThis.ForzaHidden.icon(e.key,"#90eaff").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+    el.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+   }
+   const x=clamp((ray.x+1)*width*.5,76,width-76),y=(1-ray.y)*height*.5;
+   el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
    if(y<30)el.style.transform="translate("+Math.round(x)+"px,2px) translateX(-50%)";
-   if(badges.slice(0,used).some(other=>Math.abs(other.skillX-x)<108&&Math.abs(other.skillY-y)<26)){label(el,null);continue;}
+   if(badges.slice(0,used).some(other=>Math.abs(other.skillX-x)<146&&Math.abs(other.skillY-y)<26)){label(el,null);continue;}
+   if(el.activation!==e.id+":"+e.key+":"+e.time){
+    el.activation=e.id+":"+e.key+":"+e.time;
+    if(!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches)el.animate?.([{opacity:.45,translate:"0 4px"},{opacity:1,translate:"0 0"}],{duration:130,easing:"ease-out"});
+   }
    el.skillX=x;el.skillY=y;used++;
   }
   for(let i=used;i<badges.length;i++)label(badges[i],null);

@@ -194,6 +194,8 @@
  function proc(w,p,key,points){
   if(!p.skills?.includes(key))return 0;
   if(p.lastSkill!==key||w.time-(p.skillAt??-10)>3){
+   // Record at the start of each activation, independently of display sampling.
+   (w.metrics.activations??=[]).push([p.id,key,w.addedMinute||0]);
    p.lastSkill=key;
    p.skillAt=w.time;
    w.skillEvents=[...(w.skillEvents||[]).filter(e=>e.id!==p.id&&w.time-e.time<2.4),{id:p.id,key,time:w.time}];
@@ -2066,7 +2068,7 @@
    const ballFirst=gap<1.05&&gap+.24<pressure&&!behind;
    const shoulder=!behind&&pressure<1.35&&Math.abs(owner.x-threat?.x)<.65&&Math.abs(approach)<1.35;
    const contactRisk=ballFirst?.34:shoulder?.55:pressure>1.65&&approach<1.25?.22:approach>3.8&&gap>pressure+.25?1.25:1;
-   if(balanced&&threat&&(threat.row?pressure<(inArea?1.4:2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*contactRisk*(behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
+   if(balanced&&threat&&(threat.row?pressure<(inArea?1.4:2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*(behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
    }
@@ -2504,7 +2506,7 @@
    for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&(addedMinute?e.minute<=minute:e.minute<minute));if(!addedMinute||p.active)p.fatigue=clamp(p.fatigue-p.drain,35,100);}
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
    if(ground){w.ball.decay=Math.exp(-ground[0]*DT);w.ball.restitution=ground[2];w.ball.gripLoss=ground[1];}
-   w.dispersion=dispersion;w.metrics=metrics();w.sampleStep=0;
+   w.dispersion=dispersion;w.metrics=metrics();if(minute===1&&!addedMinute)w.metrics.activations=[];w.sampleStep=0;
    // A minute owns one backing store. Separate views keep every replay
    // sample immutable, including past minutes shared by a tactical change.
    const stride=players.length*4;

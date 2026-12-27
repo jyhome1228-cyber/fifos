@@ -67,3 +67,18 @@ test("legend signatures follow the card even outside its natural position",()=>{
    assert.equal(ForzaHidden.signature({...p,naturalPosition:p.position,position}),expected);
  }
 });
+test("unique vectors, team totals, injury time and old reports",()=>{
+ const {paths,skills,report}=ForzaHidden;
+ assert.deepEqual(Object.keys(paths).sort(),Object.keys(skills).sort());
+ assert.equal(new Set(Object.values(paths)).size,30);
+ const rows=[{id:"a",minutes:90,rating:7,goals:1},{id:"b",minutes:45,rating:6}];
+ assert.equal(report({},"home",rows,String),"");
+ const m=Array.from({length:45},()=>({}));
+ m[44].activations=[["a","header",0],["a","header",2],["away","dive",2]];
+ const html=report({spatialMetrics:m},"home",rows,String);
+ assert.match(html,/data-total="2"/);
+ assert.match(html,/45′ · 45\+2′/);
+ assert.match(html,/파워 헤더 × 2/);
+ assert.match(html,/0회/);
+ assert.doesNotMatch(html,/다이빙 마스터/);
+});

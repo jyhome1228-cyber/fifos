@@ -1,5 +1,65 @@
 "use strict";
 (function(root){
+ // One vector source for the scouting panel, pitch and match report.
+ const paths={
+  tackle:"M3 5l7 8 9 1 2 4H7l-5-6M8 18v2m6-2v2M14 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+  aerial:"M3 15l9-9 9 9M6 20l6-6 6 6M12 6v5",
+  read:"M2 12Q12-2 22 12 12 26 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+  escape:"M2 6l5 6-5 6M22 6l-5 6 5 6M12 21V3m-3 3 3-3 3 3",
+  through:"M6 3v6m0 6v6M18 3v6m0 6v6M2 12h20l-3-3m3 3-3 3",
+  sprint:"M3 6l6 6-6 6m7-12 6 6-6 6m7-12 5 6-5 6",
+  finish:"M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 2v6m0 8v6M2 12h6m8 0h6m-10 0h.1",
+  volley:"M3 19l8-9 5 3 5-2-2 5-9 1-3 4M3 6h5m-3-3 3 3-3 3M13 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+  rebound:"M2 5l8 13L21 4m-7 1 7-1v7M3 21h18",
+  reflex:"M14 2 4 14h7l-1 8 10-13h-7Z",
+  catch:"M7 20l-4-7q-1-4 2-2l3 2V5q1-3 3 0v5-7q2-2 3 0v7-6q2-2 3 1v6-4q2-2 3 1v7l-3 5Z",
+  rush:"M3 4v16M7 12h10m-5-5 5 5-5 5M19 3l3 9-3 9",
+  kick:"M2 18Q8-3 22 9l-6 1m6-1-2-6M7 20h14",
+  dive:"M3 15l8-6 6 2 5-6M2 20l9-6 5 1 6-5M11 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  penaltySave:"M2 16V5h20v11M7 10l5-2 5 2v5l-5 6-5-6Z",
+  short:"M2 12h19l-5-5m5 5-5 5M3 7v10",
+  long:"M2 17 21 5l-7-1m7 1-2 7M3 11l5-3M9 19l5-3",
+  switchPlay:"M2 8h19l-5-5M22 16H3l5 5",
+  cross:"M3 20V3l7 3-7 3M7 20Q8 9 21 11l-4-4m4 4-4 4",
+  wall:"M3 20 16 12 3 4m0 7V4h6M21 3v18",
+  shield:"M12 2 3 6v6q1 7 9 10 8-3 9-10V6ZM12 7v10m-4-5h8",
+  feint:"M7 21C22 14 0 11 17 3m-7 0h7v7M3 14l2-2 2 2m10 4 2-2 2 2",
+  touch:"M3 18q9 6 18 0M12 3v12l-4-4m4 4 4-4M4 6l2 3m14-3-2 3",
+  recover:"M10 3 3 9l7 6M3 9h11a6 6 0 0 1 0 12H8",
+  block:"M4 3v18M9 3v18M22 12H13l4-4m-4 4 4 4",
+  distance:"M3 20 19 4m-9 0h9v9M2 13l4-4m5 13 4-4M3 4h2",
+  header:"M6 21v-5q-6-8 4-9l4 3v3l2 3h-3v4H9M15 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+  freeKick:"M2 19Q9-4 22 6l-5-4m5 4-5 3M11 14v6m5-6v6m5-6v6",
+  penalty:"M2 13V4h20v9M12 15l6-8h-5m5 0v5M9 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
+  tight:"M3 3v17h18ZM3 11q9 0 9 9"
+ };
+ const icon=(key,color="currentColor")=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:middle;margin-right:5px"><path d="'+paths[key]+'"/></svg>';
+ const icons=new Map();
+ function drawIcon(ctx,key,x,y){
+  if(!icons.has(key))icons.set(key,new Path2D(paths[key]));
+  ctx.save();ctx.translate(x,y);ctx.scale(.75,.75);ctx.lineWidth=2.4;ctx.lineCap=ctx.lineJoin="round";ctx.strokeStyle="#89eaff";ctx.stroke(icons.get(key));ctx.restore();
+ }
+ function report(r,side,rows,name){
+  if(!r?.spatialMetrics?.some(m=>m.activations))return "";
+  const players=new Map(rows.map(row=>[row.id,{...row,events:new Map(),total:0}]));
+  let total=0;
+  r.spatialMetrics.forEach((m,i)=>{
+   for(const [id,key,extra] of m.activations||[]){
+    const p=players.get(id);if(!p||!skills[key])continue;
+    if(!p.events.has(key))p.events.set(key,[]);
+    p.events.get(key).push((i+1)+(extra?"+"+extra:"")+"′");
+    p.total++;total++;
+   }
+  });
+  if(!players.size)return "";
+  const ordered=[...players.values()].sort((a,b)=>b.total-a.total||b.rating-a.rating);
+  return '<section class="hs-log" data-total="'+total+'"><header><b>우리 팀 히든 스킬</b><span>'+ordered.filter(p=>p.total).length+'명 발동 · 총 '+total+'회</span></header>'+
+   ordered.map((p,i)=>{
+    const stats=[p.minutes+"분","평점 "+Number(p.rating).toFixed(1),p.goals&&p.goals+"골",p.assists&&p.assists+"도움",p.shots&&"슈팅 "+p.shots,p.saves&&"선방 "+p.saves].filter(Boolean).join(" · ");
+    return '<details '+(!i&&total?"open":"")+'><summary><b>'+esc(name(p.id)||p.id)+'</b><small>'+esc(stats)+'</small><strong>'+p.total+'회</strong></summary>'+
+     ([...p.events].map(([k,t])=>'<div>'+icon(k)+'<b>'+skills[k][0]+' × '+t.length+'</b><span>'+[...new Set(t)].map(min=>{const n=t.filter(v=>v===min).length;return n>1?min+" ×"+n:min}).join(" · ")+'</span></div>').join("")||'<div>기록된 발동이 없습니다.</div>')+'</details>';
+   }).join("")+'</section>';
+ }
  const skills={
   tackle:["태클 마스터","정면 태클","수비 +4"], aerial:["공중 지배","크로스 경합","피지컬 +4"],
   read:["예측 차단","패스 길목 차단","수비 +3"], escape:["압박 탈출","두 명 이상 압박 시 첫 터치","드리블 +4"],
@@ -68,14 +128,14 @@
  }
  const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  function trigger(c,p){
-  const s=inspect(c,p),names=s.slots.filter(Boolean).map(k=>skills[k][0]);
+  const s=inspect(c,p),names=s.slots.filter(Boolean).map(k=>icon(k)+skills[k][0]);
   return '<button type="button" class="hs-open" data-hidden-player="'+esc(p.id)+'"><b>히든 스킬</b><span>'+ (s.pending?"후보 선택 중":names.join(" · ")||"첫 장착 무료")+'</span><strong>'+names.length+' / '+s.slots.length+' ›</strong></button>';
  }
  function open(p,get,save){
   const dialog=document.createElement("dialog"),careerId=get().id;
   dialog.className="hs-dialog";dialog.setAttribute("aria-labelledby","hs-title");document.body.append(dialog);
   dialog.onclose=()=>dialog.remove();
-  const desc=k=>'<strong>'+skills[k][0]+'</strong><small>'+skills[k][1]+' · '+skills[k][2]+'</small>';
+  const desc=k=>'<strong>'+icon(k)+skills[k][0]+'</strong><small>'+skills[k][1]+' · '+skills[k][2]+'</small>';
   function paint(note=""){
    const s=inspect(get(),p),q=s.pending;
    dialog.innerHTML='<header><div><small>'+esc(p.position)+' · OVR '+Number(p.overall)+'</small><h2 id="hs-title">'+esc(p.nameKo||p.name)+' · 히든 스킬</h2></div><button aria-label="닫기" data-close>×</button></header>'+
@@ -104,5 +164,5 @@
   };
   paint();dialog.showModal();
  }
- root.ForzaHidden={skills,pool,signature,inspect,change,trigger,open};
+ root.ForzaHidden={icon,drawIcon,paths,report,skills,pool,signature,inspect,change,trigger,open};
 })(globalThis);
