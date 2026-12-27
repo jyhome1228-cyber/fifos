@@ -6,13 +6,13 @@ import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62-care71-s
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3';
-import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3';
+import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface5';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {contactPose,resetContact} from './contact-pose.mjs?v=book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
-import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface4';
+import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface5';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -905,8 +905,8 @@ function applyConstants(avatar,constants){
   function paintFace(slot,index,mood,jersey,repaint=false,attach=true){
    if(!portraitSource)return;
    const entry=faces[index]??={};
-   if(entry.owner!==slot||entry.look!==slot.look||entry.jersey!==jersey){
-    entry.owner=slot;entry.look=slot.look;entry.jersey=jersey;
+   if(entry.owner!==slot||entry.look!==slot.look||entry.jersey!==jersey||entry.number!==slot.number){
+    entry.owner=slot;entry.look=slot.look;entry.jersey=jersey;entry.number=slot.number;
     repaint=true;
    }
    if(!entry.detail){
@@ -925,8 +925,16 @@ function applyConstants(avatar,constants){
    if(repaint||entry.mood!==mood&&facePaintBudget>0){
     if(!repaint)facePaintBudget--;
     const start=performance.now();
-    entry.ctx.drawImage(jersey,-crop.left,0,1312,1199);
-    faceDetail(entry.ctx,portraitSource,slot.look,mood,283-crop.left);
+    // A face's neutral source is invariant until identity or jersey
+    // changes. Reuse CPU pixels rather than forcing a GPU/canvas readback
+    // on each quantised smile. Always begin with the neutral source.
+    if(repaint||!entry.basePatch){
+     entry.ctx.drawImage(jersey,-crop.left,0,1312,1199);
+     entry.basePatch=entry.ctx.getImageData(283-crop.left,8,88,156);
+     entry.workPatch??=entry.ctx.createImageData(88,156);
+    }
+    entry.workPatch.data.set(entry.basePatch.data);
+    faceDetail(entry.ctx,portraitSource,slot.look,mood,283-crop.left,entry.workPatch);
     entry.detail.needsUpdate=true;
     entry.mood=mood;
     portraitPaints++;portraitPaintMax=Math.max(portraitPaintMax,performance.now()-start);
@@ -1427,6 +1435,7 @@ function applyConstants(avatar,constants){
    let active=0,visible=0,queued=false;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById[i];
+    resetFieldBalance(slot);
     if(slot.stancePose){
      for(const [joint,q] of slot.stancePose)joint.quaternion.copy(q);
      slot.stancePose=null;
@@ -1790,7 +1799,7 @@ function applyConstants(avatar,constants){
      // settles. No prewarm canvas is attached to a distant player.
      if(mainFace&&(portraits[0]?.owner!==slot||portraits[0]?.look!==slot.look||portraits[0]?.number!==slot.number)){
       prepareCloseTexture(slot,0);headWarmBudget--;
-     }else if(portraitSource&&(faces[i]?.owner!==slot||faces[i]?.look!==slot.look||
+     }else if(portraitSource&&(faces[i]?.owner!==slot||faces[i]?.look!==slot.look||faces[i]?.number!==slot.number||
        faces[i]?.jersey!==(mainFace?portraits[0]?.jersey:slot.jersey))){
       const source=mainFace?portraits[0]?.jersey:slot.jersey;
       if(source){
@@ -1803,11 +1812,11 @@ function applyConstants(avatar,constants){
      }
     }
     if(mate){
-     const mood=celebrationSmile(cheer,celebration.durationMs,p.cheerSlot,p.number,reduce);
+     const mood=celebrationSmile(cheer,celebration.durationMs,p.cheerSlot,p.number,reduce,p.id);
      paintFace(slot,p.cheerSlot,mood,slot.jersey);
      slot.fullKit=false;
     }else if(portraitShot||(!options.medical&&!mainFace&&close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&portraitCount<1)){
-     closeTexture(slot,mainFace?0:1,scorer?.id===p.id?celebrationSmile(cheer,celebration.durationMs,0,p.number,reduce):0);
+     closeTexture(slot,mainFace?0:1,scorer?.id===p.id?celebrationSmile(cheer,celebration.durationMs,0,p.number,reduce,p.id):0);
      if(!mainFace)portraitCount++;
      slot.fullKit=true;
     }else slot.fullKit=false;
@@ -2131,6 +2140,21 @@ function applyConstants(avatar,constants){
      prop.rotation.set(0,-poseHeading,assistant?-p.dir*2.57*(1-smooth(0,1,slot.lift)):0);
      prop.scale.setScalar(scale);
      if(card)prop.material.color.setHex(card==="red"?0xff1821:0xffe500);
+    }
+    // Balance the upper body without changing the simulation, support-foot
+    // lock or existing special-action rigs. Only one or two nearby active
+    // players need the extra arm layer, even in a crowded goal area.
+    if(!official&&!keeper&&!scorer&&!p.cheer&&!visibleRegret&&!bracing&&!leaping&&!throwing&&!tackling&&!falling&&!sliding&&!preparing&&!inWall&&!appealing&&!model.restart&&!options.medical){
+     let balance=null,actionAge=0;
+     if(strike&&!strike.restart&&!strike.header&&!strike.volley&&age>=-.40&&age<=.43){
+      balance=strike.kind==='shot'?'shot':'pass';actionAge=age;
+     }else if(slot.action?.kind===1&&carrier){
+      balance='receive';actionAge=(clock-slot.action.start)*5;
+     }else if(driving&&freeRun&&!release)balance='dribble';
+     if(balance&&fieldBalancePose(slot,balance,{age:actionAge,speed:slot.runSpeed,phase:slot.phase,drive:slot.drive,cut:slot.cutLoad,bank:slot.bank,quick:!!strike?.quick,placed:!!placed,weight:balance==='dribble'?carryWeight:1})){
+      const key='field'+balance[0].toUpperCase()+balance.slice(1);
+      if(!host.dataset[key])host.dataset[key]='1';
+     }
     }
     // Anchor a stud in pitch space, then release as the foot rolls up.
     const support=freeRun&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&

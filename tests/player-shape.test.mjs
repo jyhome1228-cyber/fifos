@@ -404,3 +404,85 @@ console.log('PASS: real walk/jog/sprint wrist motion, original clip timing');
 const native={id:'ENG4-A-08',heightCm:184,weightKg:79},registered={...native,id:'PACK-'+native.id};
 assert.deepEqual(buildFor(registered),buildFor(native));
 assert.deepEqual(paint({...light,id:native.id},.625),paint({...light,id:registered.id},.625));
+
+// Verify the new balance layer against actual action/locomotion tracks,
+// including ordinary pass, placed and powerful shots, receiving and turns.
+const {fieldBalancePose,resetFieldBalance}=await import('../game/celebration-pose.mjs');
+const actData=JSON.parse(readFileSync(new URL('../game/3d-test/assets/player-03-actions.json',import.meta.url)));
+const fieldModel=cloneSkeleton(avatar),fieldRoot=new T.Group();fieldRoot.add(fieldModel);
+const fieldSlot={avatar:fieldModel,root:fieldRoot},fieldBones=arms.map(a=>fieldModel.getObjectByName(a.name));
+const allField=[];fieldModel.traverse(n=>{if(n.isBone)allField.push(n);});
+function sampleClip(clip,t){
+ for(const [name,prop,times,values] of clip.tracks){
+  const bone=fieldModel.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
+  if(!bone)continue;
+  const n=prop==='rotation'?4:3,index=times.findIndex(x=>x>=t),b=index<0?times.length-1:index,a=Math.max(0,b-1);
+  const w=a===b?0:T.MathUtils.clamp((t-times[a])/(times[b]-times[a]),0,1);
+  if(prop==='rotation')bone.quaternion.fromArray(values,a*n).slerp(new T.Quaternion().fromArray(values,b*n),w).normalize();
+  else bone[prop==='translation'?'position':'scale'].fromArray(values,a*n).lerp(new T.Vector3().fromArray(values,b*n),w);
+ }
+}
+let fieldFrames=0;
+for(const [mode,opts] of [['shot',{}],['shot',{placed:true}],['pass',{quick:true}],['pass',{}],['receive',{}],['dribble',{cut:.1,bank:0}],['dribble',{cut:.9,bank:.15}],['dribble',{cut:.9,bank:-.15}]]){
+ const clip=mode==='dribble'?gait.clips.Jog:actData.clips[mode==='receive'?'Trap':'Kick_R'];
+ let last=null;
+ for(let i=0;i<=90;i++){
+  resetFieldBalance(fieldSlot);
+  const t=clip.duration*i/90;
+  sampleClip(clip,t);
+  const original=allField.map(b=>[b.position.clone(),b.quaternion.clone(),b.scale.clone()]);
+  const age=mode==='receive'?t:t-.45;
+  const applied=fieldBalancePose(fieldSlot,mode,{...opts,age,phase:i/90,speed:4.3,drive:.42});
+  if(applied){
+   fieldFrames++;
+   fieldRoot.updateMatrixWorld(true);
+   for(let j=0;j<6;j+=3){
+    const [a,b,c]=fieldBones.slice(j,j+3).map(n=>n.getWorldPosition(new T.Vector3()));
+    const flex=b.clone().sub(a).angleTo(c.clone().sub(b));
+    assert.ok(flex<2.95&&Number.isFinite(flex),'no overfolded arm '+mode+' '+flex);
+    assert.ok(fieldBones[j+2].quaternion.angleTo(new T.Quaternion())<2.8,'bounded wrist: '+mode);
+    assert.ok(c.distanceTo(a)<.67,'unchanged reach');
+   }
+  }
+  const current=fieldBones.map(b=>b.quaternion.clone());
+  current.forEach((q,k)=>{
+   assert.ok(Math.abs(q.length()-1)<1e-5);
+   if(last)assert.ok(q.angleTo(last[k])<.55,'continuous '+mode+' '+i+' '+k+' '+q.angleTo(last[k]));
+  });
+  last=current;
+  allField.forEach((bone,k)=>{
+   const [pos,q,scale]=original[k];
+   assert.ok(bone.position.equals(pos)&&bone.scale.equals(scale),'no skeletal length or scale changes');
+   if(!fieldBones.includes(bone))assert.ok(bone.quaternion.equals(q),'all non-arm joints stay untouched');
+  });
+  resetFieldBalance(fieldSlot);
+  allField.forEach((bone,k)=>assert.ok(bone.quaternion.equals(original[k][1]),'reset on paused redraw or action change'));
+ }
+}
+assert.ok(fieldFrames>300);
+console.log('PASS: '+fieldFrames+' real-clip active balance frames; shot/pass/receive/dribble turn, normalised joints, no geometry or foot/ball timing changes');
+
+// A cached face buffer must render exactly the same as a fresh readback.
+// Reuse it repeatedly without accumulating any expression or changing the
+// player identity. This verifies the optimisation without relying on FPS.
+const prepared={data:new Uint8ClampedArray(raw.length)};
+const cachedNeutral=raw.slice();
+let reads=0;
+const ctx={getImageData(){reads++;return {data:cachedNeutral.slice()};},putImageData(p){this.painted=p.data.slice();}};
+for(const mood of [0,.25,.625,.875,.125,0,-.5,0]){
+ const look={...light,id:'ENG3-A-04'};
+ faceDetail(ctx,raw,look,mood);
+ const expected=ctx.painted;
+ prepared.data.set(cachedNeutral);
+ faceDetail(ctx,raw,look,mood,283,prepared);
+ assert.deepEqual(ctx.painted,expected);
+}
+assert.equal(reads,8,'cached path does not read canvas');
+const expressionIds=new Set();
+for(let i=0;i<20;i++){
+ const id='identity-qa-'+i,series=Array.from({length:355},(_,t)=>celebrationSmile(t*10,3550,1,9,false,id));
+ assert.deepEqual(series,Array.from({length:355},(_,t)=>celebrationSmile(t*10,3550,1,9,false,'PACK-'+id)));
+ expressionIds.add(series.join(','));
+}
+assert.ok(expressionIds.size>5,'player-specific reaction timing');
+console.log('PASS: repeated cached face paint bit-equivalent, no extra pixel reads, stable individual celebration expressions');
