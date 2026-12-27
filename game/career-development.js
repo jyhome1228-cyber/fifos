@@ -19,7 +19,8 @@
   return {...p,age:nextAge,overall:clamp(p.overall+shift,1,109),stats:adjust(p.stats),...(p.growthBaseStats?{growthBaseStats:adjust(p.growthBaseStats),growthBaseOverall:clamp(p.growthBaseOverall+shift,1,109)}:{}),...(p.baseStats?{baseStats:adjust(p.baseStats),baseOverall:clamp(p.baseOverall+shift,1,109)}:{}),lifecycleYear:y};
  }
  function curve(c,p){const [first,last]=peak(p),age=p.age,ageState=age<first?"성장기":age<=last?"전성기":"노쇠기",target=root.FIFOSDevelopment?.potential(p)??p.overall;
-  return {first,last,ageState,target,series:Array.from({length:7},(_,i)=>({age:age+i,overall:clamp(p.overall+Math.round(ageOffset(p,age+i)-ageOffset(p,age))+Math.min(Math.max(0,target-p.overall),Math.max(0,Math.min(i,first-age))),1,109)}))};}
+  const journey=root.FIFOSJourney?.prospects(c,p),pace=age<=23&&journey?clamp(journey.minutes>=450?Math.round(journey.gain*2200/Math.max(1,journey.minutes)):3,1,7):1;
+  return {first,last,ageState,target,series:Array.from({length:7},(_,i)=>({age:age+i,overall:clamp(p.overall+Math.round(ageOffset(p,age+i)-ageOffset(p,age))+Math.min(Math.max(0,target-p.overall),Math.max(0,Math.min(i,first-age))*pace),1,109)}))};}
  const names=[["Elliot","엘리엇"],["Noah","노아"],["Luca","루카"],["Felix","펠릭스"],["Milan","밀란"],["Jules","쥘"],["Theo","테오"],["Adam","아담"],["Oscar","오스카"],["Leon","레온"],["Rafael","라파엘"],["Nico","니코"]];
  const surnames=[["Hale","헤일"],["Dawson","도슨"],["Voss","포스"],["Reed","리드"],["Meyer","마이어"],["Bennett","베넷"],["Moreau","모로"],["Fischer","피셔"],["Lind","린드"],["Costa","코스타"],["Berg","베르크"],["Lane","레인"]];
  function intake(c,t){const d=read(c);if(d.intakes[c.season])return d.intakes[c.season];
