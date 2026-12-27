@@ -123,6 +123,12 @@ export function matchCamera(camera) {
   // Guard rails handle fast switches of play, deep corners and 4x playback.
   // Project then lift the outer safe region back into pitch space, translating
   // both eye and target. The simulation and ball position are never adjusted.
+  // A sudden restart can put the ball behind the interpolated camera.
+  // Cut to the current rig before projecting so the pitch ray faces forward.
+  if(safe.copy(ball).applyMatrix4(camera.matrixWorldInverse).z>=-camera.near){
+   camera.position.copy(eye);aim.copy(target);
+   camera.lookAt(aim);camera.updateMatrixWorld();
+  }
   projected.copy(ball).project(camera);
   if(ball.y>2&&(Math.abs(projected.x)>.76||Math.abs(projected.y)>.7)){
    // A high ball can rise above the eye. Correct in the image plane at
