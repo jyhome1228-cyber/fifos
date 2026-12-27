@@ -199,3 +199,26 @@
  #game-app .sp-page .sp-trophy{height:190px}
  #game-app .sp-page.sp-entered .sp-trophy{height:122px}
 }
+
+/* Match and competition entry surfaces */
+#game-app .pm-fixture-label .pm-league-logo.night-mark[src*="/leagues/"]{
+ filter:brightness(0) invert(1)!important;opacity:1;mix-blend-mode:normal
+}
+#game-app .sp-hub-card .sp-hub-brand{width:min(186px,58%);height:50px;margin:0 0 10px}
+#game-app .sp-hub-card .sp-hub-description{margin-top:4px;color:#e0e8f3;font-weight:500}
+#game-app .sp-hub-card .sp-hub-cta{
+ display:inline-flex;align-items:center;justify-content:center;margin-top:14px;
+ padding:0 16px;height:31px;color:#0b2034;background:var(--sp-accent);font-size:12px;line-height:1;font-weight:800
+}
+#game-app .sp-hub-card:hover .sp-hub-cta,#game-app .sp-hub-card:focus-visible .sp-hub-cta{background:white}
+#game-app .sp-hub-card .sp-hub-state{top:auto;right:auto;left:112px;bottom:23px;border:0;background:none;padding:0}
+#game-app .sp-hub-card{justify-content:flex-start}
+#game-app .sp-hub-card .sp-hub-actions{display:flex;align-items:center;gap:12px;margin-top:auto;z-index:2}
+#game-app .sp-hub-card .sp-hub-actions .sp-hub-state{position:static;white-space:normal;line-height:1.2}
+#game-app .sp-hub-card .sp-hub-actions .sp-hub-cta{margin:0;max-width:none;white-space:nowrap}
+@media(max-width:900px){
+ #game-app .sp-hub-card .sp-hub-brand{height:41px;width:min(155px,57%);margin-bottom:7px}
+ #game-app .sp-hub-card .sp-hub-actions{gap:7px;max-width:62%}
+ #game-app .sp-hub-card .sp-hub-actions .sp-hub-cta{height:27px;padding:0 11px;font-size:11px}
+ #game-app .sp-hub-card .sp-hub-actions .sp-hub-state{font-size:10px}
+}

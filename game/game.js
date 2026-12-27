@@ -2633,7 +2633,7 @@ function squadBoardRow(s,p,t,plan,selected,points){
  const condition=blocked?esc(discipline.label(s.discipline,p.id)):'<span class="sq-energy '+squadLevel(f)+'"><i style="width:'+f+'%"></i></span>체력 '+f;
  return '<div class="squad-board-row '+(selected?'selected':'')+(blocked?' unavailable':'')+'">'+
   '<button type="button" class="squad-board-select" data-squad-select="'+id+'" aria-pressed="'+selected+'">'+
-  '<span class="squad-board-photo">'+squadPortrait(p)+'</span><span class="squad-board-name"><strong>'+window.FIFOSGrowth.badge(p.id,s)+name+'</strong>'+
+  '<span class="squad-board-photo">'+squadPortrait(p)+'</span><span class="squad-board-name"><strong><span class="sq-player-label">'+name+'</span>'+window.FIFOSGrowth.badge(p.id,s)+'</strong>'+
   '<small><b class="squad-board-position pos-'+ratings.group(position).toLowerCase()+'">'+esc(position)+'</b> '+condition+(points?'<b class="board-pt">'+points+' PT</b>':'')+'</small></span>'+
   '<span class="sq-rating">'+(p.starLevel?'<span class="sq-stars" aria-label="스타 강화 '+p.starLevel+'성">★ '+p.starLevel+'</span>':'')+'<strong class="squad-board-ovr">'+p.overall+'</strong>'+(level?window.FIFOSPlayerCards.enhancementBadge(level):'')+'</span></button>'+
   '<button type="button" class="squad-board-move" data-squad-choose="'+id+'" aria-label="'+name+' 명단 이동" '+(blocked?'disabled':'')+'>'+squadGlyph("swap")+'<span>교체</span></button></div>';
@@ -4750,7 +4750,7 @@ function specialCompetitionHub(s){
  const values=[
   ["legendary","LEGENDARY","레전더리 리그","16팀 · 단판 토너먼트",ll,ll?.status==="completed"?ll.champion===s.clubId?"우승 완료":"대회 종료":ll?.status==="active"?ll.rounds.at(-1).label+" 진행 중":"참가 가능"],
   ["challenger","STAR-CHALLENGER","스타 챌린저 리그","16팀 · 홈·원정 30경기",sc,sc?.status==="completed"?"최종 "+sc.rank+"위":sc?sc.played+" / 30경기":"참가 가능"]];
- return '<section class="sp-hub" aria-label="스페셜 대회"><header><h2>스페셜 대회</h2><span>'+esc(s.season)+' 시즌</span></header><div class="sp-hub-grid">'+values.filter(([tab])=>tab==="legendary"?window.FIFOSLegendaryLeague:window.FIFOSStarChallengerLeague).map(([tab,id,title,mode,t,status])=>'<button type="button" class="sp-hub-card sp-'+tab+'" data-tab="'+tab+'"><span class="sp-hub-state">'+esc(status)+'</span>'+competitionTrophy(id,"sp-hub-trophy")+cupLogo(id,"sp-hub-brand")+'<span class="sp-hub-title">'+title+'</span><span class="sp-hub-description">'+mode+'</span><span class="sp-hub-cta">'+(t?t.status==="completed"?"결과 보기":"이어하기":"참가하기")+' <i aria-hidden="true">›</i></span></button>').join("")+'</div></section>';
+ return '<section class="sp-hub" aria-label="스페셜 대회"><header><h2>스페셜 대회</h2><span>'+esc(s.season)+' 시즌</span></header><div class="sp-hub-grid">'+values.filter(([tab])=>tab==="legendary"?window.FIFOSLegendaryLeague:window.FIFOSStarChallengerLeague).map(([tab,id,title,mode,t,status])=>'<button type="button" class="sp-hub-card sp-'+tab+'" data-tab="'+tab+'">'+competitionTrophy(id,"sp-hub-trophy")+cupLogo(id,"sp-hub-brand")+'<span class="sp-hub-title">'+title+'</span><span class="sp-hub-description">'+mode+'</span><span class="sp-hub-actions"><span class="sp-hub-cta">'+(t?t.status==="completed"?"결과 보기":"이어하기":"참가하기")+'</span>'+(t?'<span class="sp-hub-state">'+esc(status)+'</span>':'')+'</span></button>').join("")+'</div></section>';
 }
 function selectSpecialView(b){
  const page=b.closest(".sp-page"),id=b.dataset.specialView;if(!page||!id)return;

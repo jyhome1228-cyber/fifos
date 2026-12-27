@@ -28,9 +28,10 @@ try{
   await button('감독 선택 완료');
   await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();
   await button('국가 선택 완료');
-  await page.locator('[data-league="ENG3"]').click();
+  if(!await page.locator('[data-league="ENG3"]').isDisabled())throw Error("ENG3 must be locked for a new career");
+  await page.locator('[data-league="ENG4"]').click();
   await button('리그 선택 완료');
-  await page.getByRole('button',{name:/애슈본 FC/}).click();
+  await page.getByRole('button',{name:/앰버리 FC/}).click();
   await button('이 구단 선택');await button('커리어 시작');
   await page.locator('#desk-gift').click({timeout:30000});
   await page.locator('#gift-box .gift-empty').waitFor({timeout:30000});
