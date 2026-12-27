@@ -106,7 +106,7 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // The leading boot is extended at ball contact. Get back over the
  // planted knee sooner when the tackler wins the ball.
  // Blend through the palm plant rather than pausing at each key.
- const t=clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32):clean?age*(1.04+.16*speed)+.105:missed?age*.91+.075:
+ const t=clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?age*(1.04+.16*speed)+.105:missed?age*.91+.075:
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
  const reachLoad=clean&&sliding?1:clean?.64+.23*smooth(.62,1.68,challenge.reach??1.4):missed?(sliding?1:.91):1;
  const w=reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
@@ -149,7 +149,12 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   // defender looks back towards play as the shoulders unwind.
   braceArm[4].rotateX(-.26*load+.16*rise);
   braceArm[3].rotateZ(side*.16*load);
-  rig.spine.rotateX(.09*load-.07*rise);
+  // Bring the trailing foot underneath the hips before the first stride.
+  const step=smooth(.79,.98,t)*(1-smooth(.98,1.23,t))*w;
+  braceArm[0].rotateX(-.16*step);
+  braceArm[1].rotateX(.21*step);
+  rig.spine.rotateX(.12*load-.055*rise+.065*step);
+  rig.chest.rotateZ(-side*.09*step);
   rig.chest.rotateY(side*(.15*load-.12*rise));
   rig.head.rotateY(side*(missed?.25:.11)*rise);
   rig.head.rotateX(-.11*rise);
