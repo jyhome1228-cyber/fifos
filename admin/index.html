@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#0b1728">
   <title>FORZA ELEVEN ADMIN</title>
-  <link rel="stylesheet" href="./admin.css?v=20261225-4-forza">
+  <link rel="stylesheet" href="./admin.css?v=20261227-members2">
 </head>
 <body>
   <div class="admin-shell">
@@ -67,16 +67,19 @@
           <div id="overview-view">
           <div class="welcome-row"><div><p class="eyebrow">OVERVIEW · 2026/27</p><h2>운영 현황</h2><p>FORZA ELEVEN 서비스의 주요 지표와 시스템 상태를 확인합니다.</p></div><span class="date-chip" id="today-label">2026/27 SEASON</span></div>
           <div class="metric-grid">
-            <article class="metric-card"><span>등록 회원</span><strong id="metric-members">—</strong><small>Firestore 회원 프로필 수</small></article>
+            <article class="metric-card"><span>일반 회원</span><strong id="metric-members">—</strong><small>QA 계정 제외</small></article>
             <article class="metric-card"><span>저장 커리어</span><strong id="metric-careers">—</strong><small>저장된 감독 커리어</small></article>
-            <article class="metric-card"><span>오늘 가입</span><strong id="metric-today">—</strong><small>가입일 데이터 미집계</small></article>
+            <article class="metric-card"><span>QA 테스트 계정</span><strong id="metric-tests">—</strong><small>알려진 테스트 이메일</small></article>
+            <article class="metric-card"><span>로컬 이용자</span><strong id="metric-local">—</strong><small>익명 브라우저 수</small></article>
+            <article class="metric-card"><span>로컬 접속 세션</span><strong id="metric-sessions">—</strong><small>30분 활동 간격</small></article>
+            <article class="metric-card"><span>로컬 완료 경기</span><strong id="metric-matches">—</strong><small>저장 성공한 경기</small></article>
             <article class="metric-card"><span>시스템 상태</span><strong class="status-text" id="metric-system">확인 중</strong><small>인증 및 데이터베이스 확인</small></article>
           </div>
           <div class="dashboard-grid">
             <section class="panel"><div class="panel-heading"><div><p class="eyebrow">SERVICE</p><h3>서비스 구성</h3></div><span class="live-dot">● 연결 확인</span></div><div class="service-list"><div><span class="service-mark">ID</span><div><b>Authentication</b><small>관리자 인증 및 권한 확인</small></div><em id="auth-state">확인 중</em></div><div><span class="service-mark">DB</span><div><b>Cloud Firestore</b><small>회원 및 커리어 데이터베이스</small></div><em id="db-state">확인 중</em></div></div></section>
             <section class="panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACCESS</p><h3>빠른 메뉴</h3></div></div><div class="quick-grid"><button data-view="members"><b>회원 관리</b><small>계정 및 이용 상태 확인</small><span>→</span></button><button data-view="careers"><b>커리어 관리</b><small>감독 및 구단 저장 데이터</small><span>→</span></button><button data-view="operations"><b>게임 운영</b><small>보상과 이벤트 운영 설정</small><span>→</span></button><button data-view="logs"><b>운영 로그</b><small>관리 작업 이력 확인</small><span>→</span></button></div></section>
           </div>
-          <section class="panel notice-panel"><div><h3>데이터 조회 범위</h3><p>회원과 커리어는 Firestore에 저장된 실제 문서만 표시합니다. 브라우저에만 저장된 게임 데이터는 집계되지 않습니다.</p></div><div class="checklist"><span class="done">Firebase 로그인 확인</span><span class="done">관리자 UID 확인</span><span>회원·커리어 조회 전용</span></div></section>
+          <section class="panel notice-panel"><div><h3>데이터 조회 범위</h3><p id="overview-activity-note">로컬 통계 확인 중…</p><p>기존 회원과 커리어는 읽기 전용이며 로컬 저장 내용은 수집하지 않습니다.</p></div><div class="checklist"><span class="done">Firebase 로그인 확인</span><span class="done">관리자 UID 확인</span><span>회원·커리어 조회 전용</span></div></section>
           <p class="footer-note">FORZA ELEVEN ADMIN · PRIVATE OPERATIONS CONSOLE</p>
           </div>
           <div id="module-view" hidden></div>
@@ -84,6 +87,6 @@
       </main>
     </div>
   </div>
-  <script type="module" src="./admin.js?v=20261225-4-cloud1-forza-trade4"></script>
+  <script type="module" src="./admin.js?v=20261227-members2"></script>
 </body>
 </html>

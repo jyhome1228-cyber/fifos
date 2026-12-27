@@ -1,3 +1,4 @@
+import { memberKind, countValue, summarize } from "./member-model.mjs?v=1";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, collection, collectionGroup, doc, getDocFromServer, getCountFromServer, getDocsFromServer, query, orderBy, documentId, startAfter, limit } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -55,6 +56,18 @@ async function verifyAdmin(user) {
   const adminData = adminSnap.data();
   return adminData.role === "super_admin" && adminData.status === "active";
 }
+async function scanCollection(source, current = () => true) {
+  const rows = []; let cursor;
+  while (current()) {
+    const page = await getDocsFromServer(query(source, orderBy(documentId()), ...(cursor ? [startAfter(cursor)] : []), limit(250)));
+    if (!current()) return [];
+    rows.push(...page.docs);
+    if (page.docs.length < 250) return rows;
+    cursor = page.docs.at(-1);
+  }
+  return [];
+}
+function metric(id, value) { $(id).textContent = value == null ? "—" : value.toLocaleString("ko-KR"); }
 async function loadOverview() {
   const uid = verifiedUid;
   const current = () => !!uid && verifiedUid === uid && auth.currentUser?.uid === uid;
@@ -62,29 +75,27 @@ async function loadOverview() {
   $("auth-state").textContent = "인증 연결됨";
   $("db-state").textContent = "조회 대기";
   const systemMetric = $("metric-system");
-  if (systemMetric) { systemMetric.textContent = "확인 중"; systemMetric.classList.remove("warn"); }
-  try {
-    const usersCount = await getCountFromServer(collection(db, "users"));
-    if (!current()) return;
-    $("metric-members").textContent = usersCount.data().count.toLocaleString("ko-KR");
-    $("db-state").textContent = "연결됨";
-    if (systemMetric) systemMetric.textContent = "연결됨";
-    $("metric-careers").textContent = "—";
-    // Career count is intentionally queried separately; it may require a collection-group index.
-    try {
-      const careersCount = await getCountFromServer(collectionGroup(db, "careers"));
-      if (!current()) return;
-      $("metric-careers").textContent = careersCount.data().count.toLocaleString("ko-KR");
-    } catch (error) {
-      console.info("Career aggregate is not available yet:", error.code || error.message);
-    }
-  } catch (error) {
-    if (!current()) return;
-    $("db-state").textContent = error.code === "permission-denied" ? "조회 권한 없음" : "조회 실패";
-    $("metric-members").textContent = "—";
-    if (systemMetric) { systemMetric.textContent = "조회 확인 필요"; systemMetric.classList.add("warn"); }
-    console.warn("Admin overview read blocked:", error);
-  }
+  systemMetric.textContent = "확인 중"; systemMetric.classList.remove("warn");
+  const [users, locals, careers] = await Promise.allSettled([
+    scanCollection(collection(db, "users"), current),
+    scanCollection(collection(db, "localActivity"), current),
+    getCountFromServer(collectionGroup(db, "careers"))
+  ]);
+  if (!current()) return;
+  const userData = users.status === "fulfilled" ? users.value.map(x => x.data()) : [];
+  const localData = locals.status === "fulfilled" ? locals.value.map(x => x.data()) : [];
+  const counts = summarize(userData, localData);
+  metric("metric-members", users.status === "fulfilled" ? counts.member : null);
+  metric("metric-tests", users.status === "fulfilled" ? counts.test : null);
+  metric("metric-local", locals.status === "fulfilled" ? counts.local : null);
+  metric("metric-sessions", locals.status === "fulfilled" ? counts.sessions : null);
+  metric("metric-matches", locals.status === "fulfilled" ? counts.matches : null);
+  metric("metric-careers", careers.status === "fulfilled" ? careers.value.data().count : null);
+  const ok = users.status === "fulfilled" && locals.status === "fulfilled";
+  $("db-state").textContent = ok ? "연결됨" : "일부 조회 실패";
+  systemMetric.textContent = ok ? "연결됨" : "조회 확인 필요";
+  systemMetric.classList.toggle("warn", !ok);
+  $("overview-activity-note").textContent = locals.status === "fulfilled" ? "로컬 통계는 집계 기능 적용 이후의 브라우저별 기록입니다." : "로컬 통계 조회 실패 · Firebase 익명 인증 및 Firestore 규칙 게시 상태를 확인하세요.";
 }
 
 const PAGE_SIZE = 50;
@@ -101,9 +112,12 @@ function formatDate(value) {
   } catch { return "—"; }
 }
 function memberRow(snap) {
+  const d = snap.data() || {}, kind = memberKind(d);
+  return { uid: snap.id, kind, label: scalar(d.displayName, d.nickname, d.username, d.name), email: scalar(d.email), status: scalar(d.status, d.disabled === true ? "비활성" : ""), created: formatDate(d.createdAt || d.created), lastSeen: formatDate(d.lastSeenAt || d.lastLoginAt || d.updatedAt) };
+}
+function localRow(snap) {
   const d = snap.data() || {};
-  const type = d.isAnonymous === true || d.providerId === "anonymous" ? "게스트" : scalar(d.providerId, d.provider, d.authType, d.email ? "이메일" : "");
-  return { uid: snap.id, label: scalar(d.displayName, d.nickname, d.username, d.name), email: scalar(d.email), type, status: scalar(d.status, d.disabled === true ? "비활성" : ""), created: formatDate(d.createdAt || d.created), lastSeen: formatDate(d.lastSeenAt || d.lastLoginAt || d.updatedAt) };
+  return { uid: snap.id, kind: "local", label: "로컬 " + snap.id.slice(0, 8), email: "", created: formatDate(d.firstSeenAt), lastSeen: formatDate(d.lastSeenAt), sessions: countValue(d.sessions), matches: countValue(d.matches) };
 }
 function careerRow(snap) {
   const d = snap.data() || {};
@@ -191,6 +205,72 @@ function openList(view, uid = "") {
   fetchList(state);
 }
 
+const memberLabels = { member: "일반 회원", test: "QA 테스트", local: "로컬 이용자", "legacy-local": "기존 게스트" };
+function openMembers() {
+  const version = viewVersion, uid = verifiedUid;
+  const current = () => version === viewVersion && uid === verifiedUid && auth.currentUser?.uid === uid;
+  const root = $("module-view");
+  root.insertAdjacentHTML("beforeend", `<section class="panel member-panel">
+    <div class="panel-heading"><div><h3>이용자 현황</h3><p class="list-caption">일반 회원과 QA 계정을 구분해 조회합니다. 로컬은 브라우저별 익명 기록입니다. 기존 게스트 계정도 로컬 탭에서 별도 유형으로 표시합니다.</p></div><button type="button" id="member-refresh" class="table-button">새로고침</button></div>
+    <div class="member-tabs" role="group" aria-label="이용자 유형">
+      <button type="button" class="member-tab" data-kind="member" aria-pressed="true">일반 회원 <strong id="count-member">—</strong></button>
+      <button type="button" class="member-tab" data-kind="test" aria-pressed="false">QA 테스트 <strong id="count-test">—</strong></button>
+      <button type="button" class="member-tab" data-kind="local" aria-pressed="false">로컬 이용자 <strong id="count-local">—</strong></button>
+      <button type="button" class="member-tab" data-kind="all" aria-pressed="false">전체 <strong id="count-all">—</strong></button>
+    </div>
+    <div class="local-summary" id="local-summary" hidden><div><span>누적 접속 세션</span><strong id="local-sessions">—</strong></div><div><span>완료 경기</span><strong id="local-matches">—</strong></div></div>
+    <div class="list-tools"><label class="list-search"><span class="sr-only">이용자 검색</span><input id="member-search" type="search" placeholder="이름, 이메일, 이용 ID 검색" autocomplete="off"></label><span class="list-caption" id="member-total" aria-live="polite">조회 중…</span></div>
+    <p id="member-status" class="list-status" role="status" hidden></p><div class="table-scroll member-scroll"><table class="admin-table member-table"><thead><tr><th>이용자</th><th>유형</th><th>커리어 / 구단</th><th>접속</th><th>완료 경기</th><th>최근 활동</th><th>상세</th></tr></thead><tbody id="member-body"></tbody></table></div>
+    <div class="list-footer"><span class="list-caption">UID는 상세에서 확인할 수 있습니다.</span><button type="button" id="member-more" class="table-button" hidden>50명 더 보기</button></div>
+    <p class="list-caption">QA는 알려진 테스트 이메일 형식으로 분류됩니다. 일반 회원은 등록 프로필 기준이며, 로컬 접속은 30분 활동 간격 기준입니다. 이전 로컬 기록은 소급 집계되지 않습니다.</p></section>`);
+  let rows = [], selected = "member", visible = PAGE_SIZE, loading = true, usersOk = false, localsOk = false, summary = null;
+  const details = new Map();
+  const count = v => v == null ? "—" : v.toLocaleString("ko-KR");
+  const cell = (label, content) => `<td data-label="${label}">${content}</td>`;
+  function render() {
+    if (!current()) return;
+    const term = $("member-search").value.trim().toLowerCase();
+    const filtered = rows.filter(r => (selected === "all" || r.kind === selected || (selected === "local" && r.kind === "legacy-local")) && (!term || [r.label,r.email,r.uid,details.get(r.uid)?.text].some(v => String(v||"").toLowerCase().includes(term))));
+    $("local-summary").hidden = !["local","all"].includes(selected);
+    $("member-total").textContent = loading ? "조회 중…" : `검색 ${filtered.length.toLocaleString("ko-KR")}명 · 표시 ${Math.min(filtered.length,visible).toLocaleString("ko-KR")}명`;
+    $("member-more").hidden = filtered.length <= visible;
+    const expanded = new Set([...$("member-body").querySelectorAll("details[open]")].map(d=>d.dataset.uid));
+    $("member-body").innerHTML = filtered.slice(0,visible).map(r => {
+      const local = r.kind === "local", detail = details.get(r.uid), label = escapeHtml(r.label || r.email || "이름 미등록");
+      const career = local ? "이 브라우저에만 저장" : detail?.text ? escapeHtml(detail.text) : detail?.error ? "조회 실패" : detail?.text === "" ? "저장 없음" : "조회 중…";
+      return `<tr>${cell("이용자",`<strong>${label}</strong>${r.email && r.label && r.email !== r.label ? `<small>${escapeHtml(r.email)}</small>` : ""}`)}${cell("유형",`<span class="member-kind kind-${r.kind}">${memberLabels[r.kind]}</span>`)}${cell("커리어 / 구단",career)}${cell("접속",count(r.sessions))}${cell("완료 경기",count(r.matches))}${cell("최근 활동",escapeHtml(r.lastSeen))}${cell("상세",`<details class="member-detail" data-uid="${escapeHtml(r.uid)}"${expanded.has(r.uid)?" open":""}><summary>보기</summary><div><small>이용 ID</small><code>${escapeHtml(r.uid)}</code><small>${local ? "최초 집계" : "가입일"}</small><span>${escapeHtml(r.created)}</span>${r.status ? `<small>상태</small>${escapeHtml(r.status)}` : ""}${local ? "" : `<button type="button" class="table-button row-button" data-career-uid="${escapeHtml(r.uid)}">커리어 보기</button>`}</div></details>`)}</tr>`;
+    }).join("") || `<tr><td colspan="7" class="empty-row">${loading ? "불러오는 중…" : !usersOk && selected !== "local" || !localsOk && selected === "local" ? "조회 상태를 확인해 주세요." : "표시할 이용자가 없습니다."}</td></tr>`;
+    // Only the visible page's cloud manifests are read, never saved career parts.
+    for (const r of filtered.slice(0,visible)) if (r.kind !== "local" && !details.has(r.uid)) {
+      details.set(r.uid, { pending: true });
+      getDocsFromServer(collection(db,"users",r.uid,"careers")).then(result => {
+        if (!current()) return;
+        const text = result.docs.map(s=>{const d=s.data();return [d.manager,d.clubId].filter(Boolean).join(" · ")}).filter(Boolean).join(" / ");
+        details.set(r.uid,{text}); render();
+      }).catch(()=>{if(current()){details.set(r.uid,{error:true});render()}});
+    }
+  }
+  root.querySelectorAll("[data-kind]").forEach(button=>button.addEventListener("click",()=>{selected=button.dataset.kind;visible=PAGE_SIZE;root.querySelectorAll("[data-kind]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));render()}));
+  $("member-search").addEventListener("input",()=>{visible=PAGE_SIZE;render()});
+  $("member-more").addEventListener("click",()=>{visible+=PAGE_SIZE;render()});
+  $("member-refresh").addEventListener("click",()=>renderView("members"));
+  $("member-body").addEventListener("click",event=>{const button=event.target.closest("[data-career-uid]");if(button&&current())renderView("careers",button.dataset.careerUid)});
+  render();
+  Promise.allSettled([scanCollection(collection(db,"users"),current),scanCollection(collection(db,"localActivity"),current)]).then(([users,locals])=>{
+    if(!current())return;
+    usersOk=users.status==="fulfilled"; localsOk=locals.status==="fulfilled";
+    const userDocs=usersOk?users.value:[],localDocs=localsOk?locals.value:[];
+    rows=[...userDocs.map(memberRow),...localDocs.map(localRow)];
+    summary=summarize(userDocs.map(s=>s.data()),localDocs.map(s=>s.data()));
+    metric("count-member",usersOk?summary.member:null);metric("count-test",usersOk?summary.test:null);
+    metric("count-local",usersOk&&localsOk?summary.local+summary.legacy:null);metric("count-all",usersOk&&localsOk?rows.length:null);
+    metric("local-sessions",localsOk?summary.sessions:null);metric("local-matches",localsOk?summary.matches:null);
+    const errors=[!usersOk&&"회원 조회 실패",!localsOk&&"로컬 통계 조회 실패 · 익명 인증과 Firestore 규칙 게시 여부를 확인하세요."].filter(Boolean);
+    $("member-status").hidden=!errors.length;$("member-status").textContent=errors.join(" / ");
+    loading=false;render();
+  });
+}
+
 const viewMeta = {
   overview: ["대시보드", "운영 현황"],
   members: ["회원 관리", "회원 계정과 이용 상태"],
@@ -211,7 +291,7 @@ function renderView(view, uid = "") {
   if (view === "overview") return;
   if (view === "members" || view === "careers") {
     $("module-view").innerHTML = '<div class="welcome-row"><div><h2>' + title + '</h2><p>' + subtitle + '</p></div></div>';
-    openList(view, uid);
+    if(view === "members") openMembers(); else openList(view, uid);
     return;
   }
   if (view === "data") {
@@ -264,8 +344,7 @@ onAuthStateChanged(auth, async user => {
   listState = null;
   viewVersion++;
   $("module-view").replaceChildren();
-  $("metric-members").textContent = "—";
-  $("metric-careers").textContent = "—";
+  for(const id of ["metric-members","metric-tests","metric-local","metric-sessions","metric-matches","metric-careers"]) metric(id,null);
   showScreen("login");
   if (!user) return;
   try {
