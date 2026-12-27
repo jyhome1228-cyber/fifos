@@ -122,3 +122,11 @@
  #game-app .record-leader .squad-portrait{width:68px;margin:3px 0}
  #game-app .record-leader>strong{font-size:19px}
 }
+
+/* Keep five national cups aligned when the next country is released. */
+@media(min-width:801px){
+ #game-app .menu-cups .cup-selector:has(>button:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ #game-app .menu-cups .cup-selector:has(>button:nth-child(5)):not(:has(>button:nth-child(6)))>button:last-child{grid-column:1/-1}
+}

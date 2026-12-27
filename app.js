@@ -38,7 +38,7 @@ const playerName=p=>p.nameKo||p.name;
 let portraitAudit={clips:{},offsetY:{}};
 let portraitAuditReady=false,portraitAuditPromise;
 function ensurePortraitAudit(){
- if(!portraitAuditPromise)portraitAuditPromise=fetch(databaseRoot+"data/portrait-clips.json?v=eng4-local-clips-1",{cache:"no-cache"})
+ if(!portraitAuditPromise)portraitAuditPromise=fetch(databaseRoot+"data/portrait-clips.json?v=esp-preflight2",{cache:"no-cache"})
   .then(r=>r.ok?r.json():null).then(audit=>{if(audit&&audit.clips&&audit.offsetY)portraitAudit=audit;})
   .catch(()=>{/* Base portrait framing remains available. */}).finally(()=>{portraitAuditReady=true;});
  return portraitAuditPromise;

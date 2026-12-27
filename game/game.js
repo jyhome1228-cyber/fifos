@@ -7,7 +7,7 @@ let legendaryTeams=null,legendaryRequest=null,legendaryError="";
 let challengerData=null,challengerTeams=null,challengerRequest=null,challengerError="";
 let leagues=[],saves=[],liveSession=null,liveTimer=null,pitchController=null,tacticDrag=null,tacticDropTarget=null;
 let packPlayers=null,packRequest=null,packLoadError="",packTimer=null,packUI={collectionMode:"owned",filter:"all",error:"",reveal:null};
-const STARTER_LEAGUES=Object.freeze({ENG:"ENG3",GER:"GER2",FRA:"FRA2",ITA:"ITA2"});
+const STARTER_LEAGUES=Object.freeze({ENG:"ENG3",GER:"GER2",FRA:"FRA2",ITA:"ITA2",...(core.COUNTRIES.ESP?{ESP:"ESP2"}:{})});
 const canStartLeague=l=>!!l?.ready&&STARTER_LEAGUES[l.id.slice(0,3)]===l.id;
 const currentLeague=()=>leagues.find(l=>l.id===state.league), rawClub=id=>leagues.flatMap(l=>l.teams).find(t=>t.id===id)||legendaryTeams?.find(t=>t.id===id)||challengerTeams?.find(t=>t.id===id);
 const seasonLeagues=s=>window.FIFOSWorldSeason.leagues(s,leagues);
@@ -243,7 +243,7 @@ function clubSelectPreview(t,l,selected,reveal=false){
 }
 function clubPicker(l,t,reveal=false){return draftOrbitScreen("club",state.club,reveal);}
 const LEAGUE_COLORS=Object.freeze({"ENG1":"#6400b7","ENG2":"#930a2b","ENG3":"#0445b7","ENG4":"#041f4e","FRA1":"#061e47","FRA2":"#c10416","ITA1":"#0a48b5","ITA2":"#064426","GER1":"#0e0f0f","GER2":"#a90918"});
-function leagueLogo(id,cls="league-card-logo"){return Object.hasOwn(LEAGUE_COLORS,id)?'<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/leagues/"+id+".svg",base).href)+'" alt="" decoding="async" draggable="false">':""}
+function leagueLogo(id,cls="league-card-logo"){return Object.hasOwn(core.NAMES,id)?'<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/leagues/"+id+".svg",base).href)+'" alt="" decoding="async" draggable="false">':""}
 function cupLogo(id,cls="competition-mark"){
  const known=["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","ESP-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"];
  const compact=cls!=="sp-hub-brand"?({"LEGENDARY":"legendary-mark","STAR-CHALLENGER":"star-challenger-mark"})[id]:null;
@@ -892,8 +892,8 @@ function bracket(s,c,stage){
 }
 // Every active league and cup has its own original physical trophy artwork.
 function competitionTrophy(id,cls){
- const league=Object.hasOwn(LEAGUE_COLORS,id);
- if(!league&&!["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"].includes(id))return "";
+ const league=Object.hasOwn(core.NAMES,id);
+ if(!league&&!["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","ESP-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"].includes(id))return "";
  const version=league?"league3d1":["LEGENDARY","STAR-CHALLENGER"].includes(id)?"trophy2":"cup3d1";
  return '<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/trophies/"+id+"-3D.webp?v="+version,base).href)+'" alt="" draggable="false">';
 }
@@ -1053,7 +1053,7 @@ function europePanel(s=state.career){
  const due=nextExtra(s);
  return opts+'<div class="europe-grid">'+Object.values(comp.EU).map(meta=>{
   const t=draw[meta.id],start='<article class="dash-card europe-live"><header class="competition-head cup-art-banner"><h2 class="competition-label cup-art-copy">'+cupLogo(meta.id,"competition-mark")+'<span>'+esc(meta.nameKo)+'</span></h2><span class="competition-status">'+(t?.champion?"우승 확정":t?.qualified?"내 구단 출전":t?"대회 진행":"출전권 확정 대기")+'</span>'+competitionTrophy(meta.id,"cup-display-trophy")+'</header>';
-  if(!t)return start+'<p>각 국가 1부 '+(meta.id==="CEC"?1:5)+'~'+(meta.id==="CEC"?4:8)+'위가 다음 시즌 출전합니다.</p><p class="comp-note">조별리그 팀당 3경기 · 16강~4강 홈·원정 · 결승 단판 · 동점 시 승부차기</p></article>';
+  if(!t)return start+'<p>각 국가 1부 '+(meta.id==="CEC"?1:5)+'~'+(meta.id==="CEC"?4:8)+'위가 다음 시즌 출전합니다.</p><p class="comp-note">조별리그 팀당 '+(Object.keys(core.COUNTRIES).length-1)+'경기 · 16강~4강 홈·원정 · 결승 단판 · 동점 시 승부차기</p></article>';
   return start+(t.champion?'<div class="europe-winner"><small>CHAMPIONS</small>'+clubLabel(t.champion)+'</div>':"")+
    (!picked&&due?.competition===meta.id?'<div class="competition-next">'+row(due)+button("경기 시작","simulate","button primary")+'</div>':"")+
    t.groups.map(g=>'<section class="europe-group"><h3>'+g.id+'조</h3><div class="table-scroll"><table><thead><tr><th>구단</th><th>경기</th><th>득실</th><th>승점</th></tr></thead><tbody>'+comp.standings(g.teamIds,g.fixtures).map(r=>'<tr class="'+(r.id===s.clubId?"my-club":"")+'"><td>'+clubLabel(r.id)+'</td><td>'+r.p+'</td><td>'+r.gd+'</td><td><strong>'+r.points+'</strong></td></tr>').join("")+'</tbody></table></div><details '+(g.teamIds.includes(s.clubId)?"open":"")+'><summary>조별 경기 일정 · 결과</summary>'+g.fixtures.map(row).join("")+'</details></section>').join("")+
@@ -5578,6 +5578,6 @@ function openClubBook(id){
  el.appendChild(dialog);dialog.showModal();
 }
 
-async function init(){try{const [raw,audit]=await Promise.all([Promise.all(core.FILES.map(n=>fetch(new URL("data/"+n+".json?v=career-v2",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}))),fetch(new URL("data/portrait-clips.json?v=eng4-local-clips-1",base),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>새로고침 후 다시 시도하세요.</p><a class="button secondary" href="../">홈으로</a></section>';console.error(e)}}
+async function init(){try{const [raw,audit]=await Promise.all([Promise.all(core.FILES.map(n=>fetch(new URL("data/"+n+".json?v=career-v2",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}))),fetch(new URL("data/portrait-clips.json?v=esp-preflight2",base),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>새로고침 후 다시 시도하세요.</p><a class="button secondary" href="../">홈으로</a></section>';console.error(e)}}
 init();
 

@@ -10,7 +10,8 @@
   if(!c?.worldMembership)return base;
   const by=new Map(base.flatMap(l=>l.teams.map(t=>[t.id,t]))),seen=new Set();
   const out=base.map(l=>{
-   const ids=c.worldMembership[l.id];
+   const nation=l.id.slice(0,3),newNation=nation==="ESP"&&!Object.keys(c.worldMembership).some(id=>id.startsWith(nation));
+   const ids=c.worldMembership[l.id]??(newNation?l.teams.map(t=>t.id):undefined);
    if(!Array.isArray(ids)||ids.length!==l.teams.length)throw Error("시즌 리그 구단 수 오류: "+l.id);
    const teams=ids.map(id=>{const t=by.get(id);if(!t||seen.has(id)||!l.id.startsWith(id.slice(0,3)))throw Error("시즌 구단 배정 오류: "+id);seen.add(id);return t;});
    return {...l,teams,ready:teams.every(t=>t.players?.length>=11&&t.startingXI?.length===11)};
@@ -148,29 +149,29 @@
   for(const [type,meta] of Object.entries(comp.EU)){
    const ids=prior.europe[type]||[];if(!ids.length)continue;
    const entries=ids.map(id=>({clubId:id,country:id.slice(0,3),place:prior.tables[id.slice(0,3)+"1"].find(r=>r.id===id).rank}));
-   const draw=comp.europeanDraw(type,entries,c.season),dates=ids.length===16?[4,8,12,14,18,22,26]:stages[type],due=[],rounds=[];
+   const draw=comp.europeanDraw(type,entries,c.season),expanded=draw.knockout===16,groupDays=draw.groups[0].teamIds.length===5?5:3,dates=groupDays===5?[3,6,9,12,15,18,22,26,30]:expanded?[4,8,12,14,18,22,26]:stages[type],due=[],rounds=[];
    const wrap=(f,label,idx,ko)=>({...f,id:type+"-"+(ko?"K"+idx+"-":"G-")+f.id,round:300+(type==="CONF"?20:0)+idx,cup:label,competition:type,knockout:ko,leagueRound:dates[idx]});
    for(const g of draw.groups)g.fixtures=g.fixtures.map(f=>resolve(c,wrap(f,"조별리그 "+f.round+"차전",f.round-1,false),rating,false,c.round>=dates[f.round-1]));
    const groupFixtures=draw.groups.flatMap(g=>g.fixtures);due.push(...groupFixtures.filter(f=>own(c,f)&&!scored(f)&&c.round>=f.leagueRound));
    let champion=null;
    if(groupFixtures.every(scored)){
     const ranked=draw.groups.map(g=>rank(g.teamIds,g.fixtures,c.season+"|"+type+"|"+g.id));
-    const qualify=ranked.flatMap(r=>r.slice(0,ids.length===16?4:2));
-    if(ids.length!==16&&type==="CEC")qualify.push(...ranked.map(r=>r[2]).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.w-a.w||fingerprint(c.season+"|"+a.id)-fingerprint(c.season+"|"+b.id)).slice(0,2));
+    const qualify=ranked.flatMap(r=>r.slice(0,expanded?4:2));
+    if(!expanded&&type==="CEC")qualify.push(...ranked.map(r=>r[2]).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||b.w-a.w||fingerprint(c.season+"|"+a.id)-fingerprint(c.season+"|"+b.id)).slice(0,2));
     let ko=comp.cupDraw(qualify.map(r=>r.id),c.season+"|"+type);
-    if(ids.length===16){
+    if(expanded){
       const fixtures=[];
       for(let k=0;k<4;k++)for(let j=0;j<2;j++)fixtures.push({id:"R1-"+(fixtures.length+1),home:ranked[k][j].id,away:ranked[(k+1)%4][3-j].id});
       ko={...ko,fixtures};
     }
-    for(let idx=3;idx<dates.length;idx++){
+    for(let idx=groupDays;idx<dates.length;idx++){
      const label=ko.fixtures.length===1?"결승":ko.fixtures.length*2+"강";
      // Keep completed two-leg finals in old careers. An outstanding return
      // fixture becomes the single final, without importing the prior score.
      const final=ko.fixtures.length===1,baseFinal=final&&wrap(ko.fixtures[0],label,idx,true);
      const oldFirst=final&&c.extraMatches?.[baseFinal.id]?.leg===1;
      const last=oldFirst&&c.extraMatches?.[baseFinal.id+"-L2"];
-     if(ids.length===16&&(!final||last?.leg===2)){
+     if(expanded&&(!final||last?.leg===2)){
       const legs=[];
       for(const f of ko.fixtures)pair(c,wrap(f,label,idx,true),rating,c.round>=dates[idx],dates[idx]+2,legs);
       for(const n of [1,2]){

@@ -532,3 +532,7 @@ dialog.season-stage>header:has(.stage-prize-total) button{margin-left:0}
  .season-stage .champion-trophy{height:clamp(65px,35dvh,146px);width:min(70%,138px)}
  .season-stage .champion-cinema .champion-label{font-size:24px}
 }
+
+@media(min-width:1051px){
+ .world-leagues:has(>button:nth-child(12)):not(:has(>button:nth-child(13))){grid-template-columns:repeat(6,minmax(0,1fr))}
+}

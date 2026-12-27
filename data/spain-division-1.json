@@ -149,7 +149,11 @@
       "homeAway": true,
       "promotion": null,
       "relegation": {
-        "places": 3,
+        "places": 2,
+        "playoffPlaces": [
+          17,
+          18
+        ],
         "status": "PROPOSED"
       },
       "status": "PROPOSED"
@@ -5013,7 +5017,7 @@
         "defence": 80.5,
         "goalkeeper": 80,
         "tier": "UPPER_TABLE",
-        "rank": 12,
+        "rank": 13,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -8310,7 +8314,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         },
         {
@@ -8350,7 +8354,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         },
         {
@@ -8390,7 +8394,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         },
         {
@@ -8431,7 +8435,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         },
         {
@@ -8472,7 +8476,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         },
         {
@@ -8513,7 +8517,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         },
         {
@@ -8554,7 +8558,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         },
         {
@@ -8595,7 +8599,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         },
         {
@@ -8635,7 +8639,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "0999c6f0e9ff"
+            "assetVersion": "560d089dbd6e"
           }
         }
       ],
@@ -8713,8 +8717,8 @@
           "path": "public/assets/players/esp1/G-03.webp",
           "width": 1254,
           "height": 1254,
-          "sha256": "0999c6f0e9ff5f3c16e92a132b74ec883d48f9ef99a927f6c620d99ab6c9e3b3",
-          "bytes": 401890
+          "sha256": "560d089dbd6e595da44295671f9c3091acca6ccf203bd09f62d8835ee5139660",
+          "bytes": 467768
         }
       ]
     },
@@ -10032,7 +10036,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10072,7 +10076,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10112,7 +10116,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10153,7 +10157,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10194,7 +10198,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10235,7 +10239,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10276,7 +10280,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10317,7 +10321,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10357,7 +10361,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "698b34de181c"
+            "assetVersion": "efd64e8358a7"
           }
         },
         {
@@ -10757,7 +10761,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         },
         {
@@ -10797,7 +10801,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         },
         {
@@ -10837,7 +10841,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         },
         {
@@ -10878,7 +10882,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         },
         {
@@ -10919,7 +10923,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         },
         {
@@ -10960,7 +10964,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         },
         {
@@ -11001,7 +11005,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         },
         {
@@ -11042,7 +11046,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         },
         {
@@ -11082,7 +11086,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "75c271b0af78"
+            "assetVersion": "52715ad96f8f"
           }
         }
       ],
@@ -11146,8 +11150,8 @@
           "path": "public/assets/players/esp1/I-01.webp",
           "width": 1254,
           "height": 1254,
-          "sha256": "698b34de181c284ad917c06860f3b39a884b049b87c141754c8393e8655f2d8a",
-          "bytes": 383448
+          "sha256": "efd64e8358a7664258c1568c1e4a4b31b54662a0e1a62dcad433a30b7159ee2f",
+          "bytes": 471716
         },
         {
           "path": "public/assets/players/esp1/I-02.webp",
@@ -11160,8 +11164,8 @@
           "path": "public/assets/players/esp1/I-03.webp",
           "width": 1254,
           "height": 1254,
-          "sha256": "75c271b0af78390a93fc5ad177e52e29c5c1411de63bdcea3314673e025a68fa",
-          "bytes": 479224
+          "sha256": "52715ad96f8f9f118e1fc8276898792422f809be30346c9bfccab84db3bc9b48",
+          "bytes": 568424
         }
       ]
     },
@@ -15626,7 +15630,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         },
         {
@@ -15666,7 +15670,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         },
         {
@@ -15706,7 +15710,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         },
         {
@@ -15747,7 +15751,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         },
         {
@@ -15788,7 +15792,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         },
         {
@@ -15829,7 +15833,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         },
         {
@@ -15870,7 +15874,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         },
         {
@@ -15911,7 +15915,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         },
         {
@@ -15951,7 +15955,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "96d1f11b0065"
+            "assetVersion": "1a7ebc911e19"
           }
         }
       ],
@@ -16024,8 +16028,8 @@
           "path": "public/assets/players/esp1/M-03.webp",
           "width": 1254,
           "height": 1254,
-          "sha256": "96d1f11b0065d6e6c0c32ae8d9ad997bc9ecb48dda09c77a70b49092f156341f",
-          "bytes": 436476
+          "sha256": "1a7ebc911e198886530bc54ec1c729b47e608a1de3ed54c966e052999c9a0961",
+          "bytes": 543466
         }
       ]
     },
@@ -19669,7 +19673,7 @@
         "defence": 78.5,
         "goalkeeper": 79,
         "tier": "MID_TABLE",
-        "rank": 15,
+        "rank": 16,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -19795,7 +19799,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -19835,7 +19839,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -19875,7 +19879,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -19916,7 +19920,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -19957,7 +19961,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -19998,7 +20002,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -20039,7 +20043,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -20080,7 +20084,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -20120,7 +20124,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "753d1b1c0ac3"
+            "assetVersion": "41501f378915"
           }
         },
         {
@@ -20520,7 +20524,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         },
         {
@@ -20560,7 +20564,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         },
         {
@@ -20600,7 +20604,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         },
         {
@@ -20641,7 +20645,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         },
         {
@@ -20682,7 +20686,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         },
         {
@@ -20723,7 +20727,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         },
         {
@@ -20764,7 +20768,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         },
         {
@@ -20805,7 +20809,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         },
         {
@@ -20845,7 +20849,7 @@
             },
             "sheetWidth": 1254,
             "sheetHeight": 1254,
-            "assetVersion": "608dbc35ef55"
+            "assetVersion": "3c2aa35ad2af"
           }
         }
       ],
@@ -20885,7 +20889,7 @@
         "defence": 77.8,
         "goalkeeper": 78,
         "tier": "MID_TABLE",
-        "rank": 17,
+        "rank": 18,
         "rankStatus": "PROVISIONAL"
       },
       "crest": {
@@ -20904,8 +20908,8 @@
           "path": "public/assets/players/esp1/Q-01.webp",
           "width": 1254,
           "height": 1254,
-          "sha256": "753d1b1c0ac3b99e52e73955a5dccf952d53fe4267a96c064f6864ce87e6db5b",
-          "bytes": 475722
+          "sha256": "41501f3789151c8df43b495750e14a922e36636e4563dcf1d4d6536a3b4a77b2",
+          "bytes": 575062
         },
         {
           "path": "public/assets/players/esp1/Q-02.webp",
@@ -20918,8 +20922,8 @@
           "path": "public/assets/players/esp1/Q-03.webp",
           "width": 1254,
           "height": 1254,
-          "sha256": "608dbc35ef55104d0153652991a860d5882d92a4f4f22afbd05ffc788b8aa551",
-          "bytes": 459194
+          "sha256": "3c2aa35ad2af45a7db45f544527a6af359256a75c1104a620c4f3c05c2c053ad",
+          "bytes": 584132
         }
       ]
     },
@@ -20989,7 +20993,7 @@
           "age": 30,
           "birthDate": "1996-03-05",
           "shirtNumber": 1,
-          "overall": 78,
+          "overall": 79,
           "stats": {
             "diving": 80,
             "handling": 78,
@@ -21028,7 +21032,7 @@
           "age": 29,
           "birthDate": "1997-10-16",
           "shirtNumber": 4,
-          "overall": 80,
+          "overall": 81,
           "stats": {
             "pace": 78,
             "shooting": 52,
@@ -21273,7 +21277,7 @@
           "age": 23,
           "birthDate": "2003-04-04",
           "shirtNumber": 7,
-          "overall": 81,
+          "overall": 82,
           "stats": {
             "pace": 83,
             "shooting": 78,
@@ -21390,7 +21394,7 @@
           "age": 26,
           "birthDate": "2000-01-11",
           "shirtNumber": 15,
-          "overall": 76,
+          "overall": 75,
           "stats": {
             "pace": 71,
             "shooting": 50,
@@ -21430,7 +21434,7 @@
           "age": 23,
           "birthDate": "2003-08-22",
           "shirtNumber": 16,
-          "overall": 75,
+          "overall": 76,
           "stats": {
             "pace": 71,
             "shooting": 45,
@@ -21553,7 +21557,7 @@
           "age": 27,
           "birthDate": "1999-05-03",
           "shirtNumber": 10,
-          "overall": 79,
+          "overall": 80,
           "stats": {
             "pace": 85,
             "shooting": 73,
@@ -21675,7 +21679,7 @@
           "age": 26,
           "birthDate": "2000-02-10",
           "shirtNumber": 19,
-          "overall": 77,
+          "overall": 78,
           "stats": {
             "pace": 80,
             "shooting": 81,
@@ -21792,7 +21796,7 @@
           "age": 25,
           "birthDate": "2001-11-17",
           "shirtNumber": 24,
-          "overall": 75,
+          "overall": 74,
           "stats": {
             "pace": 69,
             "shooting": 48,
@@ -21833,7 +21837,7 @@
           "age": 20,
           "birthDate": "2006-06-02",
           "shirtNumber": 26,
-          "overall": 72,
+          "overall": 73,
           "stats": {
             "pace": 82,
             "shooting": 51,
@@ -21956,7 +21960,7 @@
           "age": 22,
           "birthDate": "2004-03-09",
           "shirtNumber": 27,
-          "overall": 77,
+          "overall": 78,
           "stats": {
             "pace": 80,
             "shooting": 70,
@@ -22108,7 +22112,7 @@
         "status": "DESIGN_V1"
       },
       "strength": {
-        "rating": 78.7,
+        "rating": 79,
         "startingXI": 79.5,
         "bench": 75.4,
         "attack": 81.3,
@@ -22116,7 +22120,7 @@
         "defence": 78.5,
         "goalkeeper": 78,
         "tier": "MID_TABLE",
-        "rank": 18,
+        "rank": 15,
         "rankStatus": "PROVISIONAL"
       },
       "portraitSheets": [
@@ -22248,7 +22252,7 @@
           "age": 29,
           "birthDate": "1997-09-09",
           "shirtNumber": 4,
-          "overall": 80,
+          "overall": 81,
           "stats": {
             "pace": 79,
             "shooting": 50,
@@ -22329,7 +22333,7 @@
           "age": 25,
           "birthDate": "2001-07-23",
           "shirtNumber": 3,
-          "overall": 79,
+          "overall": 80,
           "stats": {
             "pace": 86,
             "shooting": 64,
@@ -22452,7 +22456,7 @@
           "age": 26,
           "birthDate": "2000-10-18",
           "shirtNumber": 8,
-          "overall": 81,
+          "overall": 82,
           "stats": {
             "pace": 87,
             "shooting": 72,
@@ -22493,7 +22497,7 @@
           "age": 23,
           "birthDate": "2003-03-25",
           "shirtNumber": 7,
-          "overall": 82,
+          "overall": 83,
           "stats": {
             "pace": 83,
             "shooting": 80,
@@ -22610,7 +22614,7 @@
           "age": 26,
           "birthDate": "2000-06-20",
           "shirtNumber": 15,
-          "overall": 77,
+          "overall": 76,
           "stats": {
             "pace": 70,
             "shooting": 51,
@@ -22650,7 +22654,7 @@
           "age": 24,
           "birthDate": "2002-11-01",
           "shirtNumber": 16,
-          "overall": 76,
+          "overall": 75,
           "stats": {
             "pace": 72,
             "shooting": 48,
@@ -22732,7 +22736,7 @@
           "age": 25,
           "birthDate": "2001-09-15",
           "shirtNumber": 14,
-          "overall": 76,
+          "overall": 77,
           "stats": {
             "pace": 83,
             "shooting": 61,
@@ -22895,7 +22899,7 @@
           "age": 25,
           "birthDate": "2001-05-17",
           "shirtNumber": 19,
-          "overall": 79,
+          "overall": 80,
           "stats": {
             "pace": 81,
             "shooting": 84,
@@ -22972,7 +22976,7 @@
           "age": 22,
           "birthDate": "2004-03-05",
           "shirtNumber": 23,
-          "overall": 74,
+          "overall": 73,
           "stats": {
             "pace": 75,
             "shooting": 51,
@@ -23012,7 +23016,7 @@
           "age": 24,
           "birthDate": "2002-08-12",
           "shirtNumber": 24,
-          "overall": 76,
+          "overall": 75,
           "stats": {
             "pace": 69,
             "shooting": 50,
@@ -23053,7 +23057,7 @@
           "age": 21,
           "birthDate": "2005-01-19",
           "shirtNumber": 26,
-          "overall": 74,
+          "overall": 75,
           "stats": {
             "pace": 82,
             "shooting": 55,
@@ -23176,7 +23180,7 @@
           "age": 22,
           "birthDate": "2004-04-14",
           "shirtNumber": 27,
-          "overall": 78,
+          "overall": 79,
           "stats": {
             "pace": 81,
             "shooting": 73,
@@ -23257,7 +23261,7 @@
           "age": 23,
           "birthDate": "2003-02-02",
           "shirtNumber": 29,
-          "overall": 78,
+          "overall": 79,
           "stats": {
             "pace": 82,
             "shooting": 80,
@@ -23323,7 +23327,7 @@
         "status": "DESIGN_V1"
       },
       "strength": {
-        "rating": 79.6,
+        "rating": 79.9,
         "startingXI": 80.4,
         "bench": 76.4,
         "attack": 82.3,
@@ -23331,7 +23335,7 @@
         "defence": 79,
         "goalkeeper": 79,
         "tier": "MID_TABLE",
-        "rank": 13,
+        "rank": 12,
         "rankStatus": "PROVISIONAL"
       },
       "portraitSheets": [
@@ -24546,7 +24550,7 @@
         "defence": 78,
         "goalkeeper": 79,
         "tier": "MID_TABLE",
-        "rank": 16,
+        "rank": 17,
         "rankStatus": "PROVISIONAL"
       },
       "portraitSheets": [
