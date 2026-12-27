@@ -7,12 +7,12 @@ const halftime=source.slice(source.indexOf("function scheduleHalftime("),source.
 function harness(){
  let now=0,id=0,timers=new Map(),rendered=[],resume=[],flashes=[],label={textContent:""},node={dataset:{},style:{setProperty(){},removeProperty(){}}};
  const session={speed:4,minute:45,paused:true,halftimeBreak:true,halftimeDeadline:5000};
- const ctx=vm.createContext({console,window:{performance:{now:()=>now}},state:{page:"live"},liveSession:session,
-  KICKOFF_MS:3000,HALFTIME_MS:5000,el:{querySelector:s=>s.includes("count")?label:node},halftimeTimer:null,
+ const ctx=vm.createContext({console,stadiumCaption(){},window:{performance:{now:()=>now}},state:{page:"live"},liveSession:session,
+  el:{querySelector:s=>s.includes("count")?label:node},halftimeTimer:null,
   setTimeout(fn,delay){timers.set(++id,{fn,at:now+delay});return id;},clearTimeout(i){timers.delete(i);},
   showPitchGoal:(s,e)=>flashes.push({minute:e.minute,at:now}),broadcastAlert:(e,visible)=>rendered.push({type:e?.type||"clear",at:now,score:visible?.home?.goals}),spatialVisible:()=>({home:{goals:session.score||0}}),
   renderLive:()=>{resume.push({at:now,paused:session.paused});if(session.firstKickoffDeadline)ctx.director.scheduleFirstKickoff(session);else if(session.secondKickoffDeadline)ctx.director.scheduleSecondKickoff(session);},spatialRefresh(){},broadcastPhaseScene(){}});
- vm.runInContext("const SPATIAL_MINUTE_MS=1500;\n"+flow+"\n"+halftime+"\n globalThis.director={spatialPopup,scheduleHalftime,scheduleFirstKickoff,scheduleSecondKickoff,beginSecondKickoff,popupSpan,syncSpatialPopup};",ctx);
+ vm.runInContext(source.slice(source.indexOf("const SPATIAL_MINUTE_MS="),source.indexOf("// A hidden browser tab"))+flow+"\n"+halftime+"\n globalThis.director={spatialPopup,scheduleHalftime,scheduleFirstKickoff,scheduleSecondKickoff,beginSecondKickoff,popupSpan,syncSpatialPopup};",ctx);
  function advance(ms){const end=now+ms;while(true){const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;timers.delete(next[0]);next[1].fn();}now=end;}
  return {session,advance,rendered,resume,flashes,label,director:ctx.director};
 }
@@ -24,7 +24,7 @@ test("at 4x the latest decisive card interrupts and expires by match time, with 
  assert.deepEqual(rendered.map(e=>e.type),["save","yellow","goal","red"]);
  assert.equal(rendered[2].score,1);
  const span=director.popupSpan(4,4);
- assert.ok(span*1500/4>=800);
+ assert.ok(span*3000/4>=800);
  session.paused=true;advance(3600);director.syncSpatialPopup(session);
  assert.equal(rendered.at(-1).type,"red");
  Object.assign(session,{paused:false,minute:13});

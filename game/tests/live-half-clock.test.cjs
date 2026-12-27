@@ -3,7 +3,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const source=fs.readFileSync(path.join(__dirname,"../game.js"),"utf8");
-const context={esc:String,live:{SPEEDS:[1,2,4],snapshot:()=>({events:[],home:{goals:1},away:{goals:1}})},byClub:id=>({nameKo:id}),logo:()=>"",matchSideBadge:()=>"",button:(label,action)=>'<button data-action="'+action+'">'+label+'</button>'};
+const context={window:{},esc:String,live:{SPEEDS:[1,2,4],snapshot:()=>({events:[],home:{goals:1},away:{goals:1}})},byClub:id=>({nameKo:id}),logo:()=>"",matchSideBadge:()=>"",button:(label,action)=>'<button data-action="'+action+'">'+label+'</button>'};
 vm.createContext(context);
 for(const [a,b] of [["function addedMinutes(","function broadcastCommands("],["function broadcastControls(","function liveFrame("]])vm.runInContext(source.slice(source.indexOf(a),source.indexOf(b)),context);
 const cases=[

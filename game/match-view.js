@@ -796,7 +796,7 @@
   function stop(){if(raf!==null){cancel(raf);raf=null;}}
   function play(s,events=[],speed=1,onEvent=()=>{}){
    stop();if(stopped)return 0;let prev=current;const scenes=(events.length?events:[null]).map(e=>{const scene=createScene(s,s.minute,e,prev);prev=sample(scene,1);return scene;});
-   const durations=scenes.map(scene=>(scene.event?.restart==="penalty"?3800:scene.event?.type==="goal"?4400:scene.event?2600:scene.physics?1650:scene.counter?1450:1180)/Math.max(1,speed)),total=durations.reduce((a,b)=>a+b,0),start=now(),notified=new Set();let index=-1;
+   const durations=scenes.map(scene=>(scene.event?.restart==="penalty"?3800:scene.event?.type==="goal"?4400:scene.event?2600:scene.physics?1650:scene.counter?1450:1180)/Math.max(.5,speed)),total=durations.reduce((a,b)=>a+b,0),start=now(),notified=new Set();let index=-1;
    function notifyOutcome(i){if(!notified.has(i)){notified.add(i);if(scenes[i].event)onEvent(scenes[i].event);}}
    function tick(ts){if(stopped)return;let elapsed=Math.max(0,ts-start),i=0;while(i<scenes.length-1&&elapsed>=durations[i]){notifyOutcome(i);elapsed-=durations[i];i++;}
     if(i!==index){index=i;onEvent(null);}

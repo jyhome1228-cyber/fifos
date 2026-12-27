@@ -53,9 +53,9 @@ for(const [physical,m,p,label] of [[45.2,45,.4,"45′ + 1′"],[46.9,45,2.9/3,"4
 }
 // Exercise the actual RAF match loop at 4x (one synthetic wall-clock increment per RAF).
 const gameCtx={
- ...ctx,document:{hidden:false},el:{querySelector(){return null}},
+ ...ctx,stadiumCaption(){},fatigueSub(){},document:{hidden:false,documentElement:{dataset:{}}},el:{querySelector(){return null}},
  window:{requestAnimationFrame:fn=>{gameCtx.raf=fn;return 1}},
- live:Live,liveSession:null,state:{page:"live"},spatialRAF:null,spatialLast:null,SPATIAL_MINUTE_MS:1500,
+ live:Live,liveSession:null,state:{page:"live"},spatialRAF:null,spatialLast:null,
  clearSpatialPopup(){},pitchController:{spatial(){}},syncSpatialPopup(){},refreshEventDock(){},
  spatialPopup(s,e){if(s.fixture.report.timeline.includes(e))gameCtx.revealed.push(e)},
  broadcastAlert(e){
@@ -77,6 +77,7 @@ const gameCtx={
  revealed:[],labels:new Set()
 };
 vm.createContext(gameCtx);
+vm.runInContext(source.slice(source.indexOf("const SPATIAL_MINUTE_MS="),source.indexOf("// A hidden browser tab")),gameCtx);
 vm.runInContext(source.slice(source.indexOf("function addedMinutes("),source.indexOf("function broadcastScore(")),gameCtx);
 vm.runInContext(source.slice(source.indexOf("function spatialNextMinute("),source.indexOf("function scheduleHalftime(")),gameCtx);
 vm.runInContext(source.slice(source.indexOf("const GOAL_HOLD_MS="),source.indexOf("function renderSpatialLive(")),gameCtx);
@@ -96,12 +97,13 @@ const renderSession={fixture:lastFixture,frames:lastFrames,ownHome:true};
 const endSample=lastFrames[44].at(-1),rendered=FIFOSPitch.spatialFrame(renderSession,45,1,{});
 assert(Math.abs(rendered.ball.x-endSample.ball.x)<1e-8);
 assert(Math.abs(rendered.ball.y-endSample.ball.y)<1e-8);
-const clockContext={...ctx,SPATIAL_MINUTE_MS:1500,HALFTIME_MS:5000,KICKOFF_MS:3000};
+const clockContext={...ctx};
 vm.createContext(clockContext);
+vm.runInContext(source.slice(source.indexOf("const SPATIAL_MINUTE_MS="),source.indexOf("// A hidden browser tab")),clockContext);
 vm.runInContext(source.slice(source.indexOf("function addedMinutes("),source.indexOf("function broadcastScore(")),clockContext);
 vm.runInContext(source.slice(source.indexOf("function backgroundClock("),source.indexOf("function clearBackgroundMatch(")),clockContext);
 const bg=clockContext.backgroundClock({...session,frames:[[]],minute:45,spatialProgress:.5,speed:1},0,0,"live");
-assert.equal(bg.firstLength,47);assert.equal(bg.secondLength,49);
+assert.equal(bg.unit,3000);assert.equal(bg.firstLength,47);assert.equal(bg.secondLength,49);
 const half=clockContext.backgroundPosition(bg,bg.half-bg.position);
 assert.equal(half.phase,"halftime");assert.equal(half.played,47);
 const ft=clockContext.backgroundPosition(bg,bg.end-bg.position);

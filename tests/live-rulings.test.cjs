@@ -8,6 +8,7 @@ function extract(start,end){
  return source.slice(a,b);
 }
 const playback=[
+ extract("const SPATIAL_MINUTE_MS=","// A hidden browser tab"),
  extract("function addedMinutes(","function livePossession("),
  extract("function addedClockMinute(","function livePeriod("),
  extract("function broadcastVisible(","function phaseElapsed("),
@@ -20,7 +21,7 @@ function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=1
  const alerts=[];
  const report={timeline,decisions,incidents,home:{offsides:0},away:{offsides:0}};
  const s={fixture:{report},speed,minute,spatialProgress:0,spatialRevealed:0,spatialDecisions:0,spatialIncidents:0,matchView:view,matchViewStatus:view};
- const ctx={liveSession:s,state:{page:"live"},spatialRAF:null,spatialLast:null,document:{hidden:false},SPATIAL_MINUTE_MS:1500,
+ const ctx={stadiumCaption(){},fatigueSub(){},liveSession:s,state:{page:"live"},spatialRAF:null,spatialLast:null,document:{hidden:false},
   live:FIFOSLive,match:FIFOSMatch,discipline:FIFOSDiscipline,el:{querySelector:()=>null},pitchController:{spatial(){}},
   window:{requestAnimationFrame(callback){step=callback;}},broadcastAlert(e){if(e)alerts.push(e);},refreshEventDock(){},spatialRefresh(){},showPitchGoal(){},beginFulltime(){}};
  vm.runInNewContext(playback+"\nspatialLoop(liveSession)",ctx);
@@ -31,7 +32,7 @@ function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=1
 for(const speed of [1,2,4]){
  const goal={minute:13,side:"home",at:.5,type:"goal",xg:.3};
  const {frame,s,visible,alerts}=setup({speed,view:"2d",timeline:[goal]});
- frame(1500/speed*.51);
+ frame(3000/speed*.51);
  assert.equal(s.spatialProgress,.5);
  assert.equal(visible().home.goals,1);
  assert.ok(s.goalScene.durationMs>=950);
@@ -49,7 +50,7 @@ for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["con
  const miss={type:"miss",side:"away",minute:13,at:.05,xg:.03};
  const goal={...common,type:"goal",xg:.45};
  const {s,alerts,frame,visible}=setup({speed,view,decisions:[call],timeline:approved?[miss,goal]:[miss]});
- frame(1510/speed);
+ frame(3010/speed);
  assert.equal(s.ruling.stage,"checking");
  assert.equal(s.spatialProgress,at);
  assert.equal(visible().away.shots,1);
@@ -65,7 +66,7 @@ for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["con
  assert.equal(visible().home.offsides,+!approved);
  assert.equal(!!s.goalScene,approved);
  frame(s.ruling.durationMs+1);
- frame(1800);
+ frame(3100/speed);
  assert.ok(!s.ruling&&!s.goalScene&&s.minute>13);
  assert.equal(visible().home.goals,+approved);
  assert.deepEqual(alerts.map(a=>a.stage),["checking","result"]);
@@ -73,7 +74,7 @@ for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["con
 {
  const common={minute:13,at:.4,side:"away"};
  const {s,alerts,frame,visible}=setup({incidents:[{...common,type:"red"}],decisions:[{...common,type:"var",subject:"penalty",result:"confirmed"},{...common,type:"penalty"}]});
- frame(640);
+ frame(1240);
  assert.equal(visible().incidents[0].type,"red");
  assert.equal(visible().decisions.length,0);
  frame(s.ruling.durationMs);
@@ -119,7 +120,7 @@ for(const result of ["confirmed","overturned"]){
 {
  const timeline=[{type:"goal",side:"home"},{type:"goal",side:"away",decisionId:"v1"},{type:"goal",side:"home"}];
  const ribbon={},dock={dataset:{}};
- const ctx={el:{querySelector:id=>id==="#broadcast-ruling"?ribbon:dock},window:{ForzaDecisionOverlay:ui},
+ const ctx={stadiumCaption(){},el:{querySelector:id=>id==="#broadcast-ruling"?ribbon:dock},window:{ForzaDecisionOverlay:ui},
   liveSession:{fixture:{report:{timeline}}},eventActor:()=>({name:"선수"}),eventMinute:()=>"87′"};
  vm.runInNewContext(extract("function goalMoment(","function showPitchGoal(")+extract("function broadcastAlert(","function selectPitchPlayer("),ctx);
  const call={...event,subject:"goal",result:"confirmed",decisionId:"v1"};
@@ -142,7 +143,7 @@ console.log("Decision graphics passed: hidden verdict, flagged margin and two di
 for(const view of ["2d","3d"])for(const speed of [1,4]){
  const pk={type:"penalty",side:"home",minute:13,contactAt:.4,at:.5,offenderId:"CB",victimId:"ST",playerId:"RW"};
  const {frame,s,alerts}=setup({decisions:[pk],speed,view});
- frame(.36*1500/speed+204+250);
+ frame(.36*3000/speed+204+250);
  assert.ok(s.spatialProgress>.4&&s.spatialProgress<.5);
  assert.equal(alerts.length,0);
  frame(265);
@@ -159,7 +160,7 @@ for(const type of ["goal","save","miss"])for(const speed of [1,4]){
  const call={type:"penalty",minute:13,side:"home",at:.12,decisionId:"spot"};
  const kick={...call,type,restart:"penalty",xg:.78,at:.69};
  const {s,alerts,frame,visible}=setup({speed,timeline:[kick],decisions:[call]});
- frame(190);
+ frame(.12*3000/speed+10);
  assert.equal(alerts.at(-1).type,"penalty");
  assert.equal(visible().events.length,0);
  for(let n=0;n<28&&!s.ruling&&!s.goalScene;n++)frame(100);
@@ -167,8 +168,10 @@ for(const type of ["goal","save","miss"])for(const speed of [1,4]){
  assert.deepEqual(alerts.map(e=>e.type),["penalty",type]);
  assert.equal(visible().home.goals,Number(type==="goal"));
  assert.equal(s.spatialProgress,kick.at);
- frame(950);
+ const duration=(s.ruling||s.goalScene).durationMs;
+ assert.ok(duration>=950);
+ frame(duration-1);
  assert.ok(s.ruling||s.goalScene);
- frame(950);
+ frame(2);
  assert.ok(!s.ruling&&!s.goalScene);
 }

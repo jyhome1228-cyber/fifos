@@ -3898,11 +3898,16 @@ function selectPitchPlayer(id){
 }
 function scheduleLive(delay){
  stopLiveTimer();if(!liveSession||liveSession.paused||liveSession.finished)return;
- liveTimer=setTimeout(()=>{liveTimer=null;if(!liveSession||state.page!=="live")return;fatigueSub(liveSession);live.tick(liveSession);const events=liveSession.fixture.report.timeline.filter(e=>e.minute===liveSession.minute);renderLive(events,true);},delay??500/liveSession.speed);
+ liveTimer=setTimeout(()=>{liveTimer=null;if(!liveSession||state.page!=="live")return;fatigueSub(liveSession);live.tick(liveSession);const events=liveSession.fixture.report.timeline.filter(e=>e.minute===liveSession.minute);renderLive(events,true);},delay??legacyMinuteMs(liveSession.speed));
 }
 // A single monotonic RAF clock governs the continuous match; overlays have their
 // own match-clock expiration, never extend a football minute or suspend canvas motion.
-const SPATIAL_MINUTE_MS=1500,HALFTIME_MS=5000,KICKOFF_MS=3000,FULLTIME_MS=4200;
+// 2× keeps the original 1500 ms match minute. Cinematics have their own
+// readable timing, so slowing open play never doubles a stoppage.
+const SPATIAL_MINUTE_MS=3000,HALFTIME_MS=5000,KICKOFF_MS=3000,FULLTIME_MS=4200;
+const playbackRate=speed=>speed/2;
+const sceneRate=speed=>Math.max(1,playbackRate(speed));
+const legacyMinuteMs=speed=>500/playbackRate(speed);
 // A hidden browser tab can throttle timers or suspend RAF entirely. Keep a
 // real-time position independently of rendering, including the two kickoffs
 // and halftime; catch up before resuming instead of replaying expired popups.
@@ -4060,7 +4065,7 @@ const popupClock=s=>playedClock(s);
 const popupSpan=(priority,speed=1)=>{
  // Keep a readable minimum even at 4x, but cap the age in match minutes.
  const [minutes,readMs,cap]=priority>=4?[1.6,850,2.3]:priority>=3?[1.25,650,1.8]:priority===2?[1,500,1.4]:[.75,380,1.05];
- return Math.min(cap,Math.max(minutes,readMs*speed/SPATIAL_MINUTE_MS));
+ return Math.min(cap,Math.max(minutes*Math.min(1,playbackRate(speed)),readMs*speed/SPATIAL_MINUTE_MS));
 };
 function clearSpatialPopup(s){
  s.spatialAlertItem=null;
@@ -4070,7 +4075,7 @@ function clearSpatialPopup(s){
 }
 function syncSpatialPopup(s){
  const item=s.spatialAlertItem;if(!item)return;
- const age=Math.max(0,popupClock(s)-item.startedAt),span=item.e.type==="offside"?Math.max(2.3,s.speed*2.1):popupSpan(item.priority,s.speed);
+ const age=Math.max(0,popupClock(s)-item.startedAt),span=item.e.type==="offside"?Math.max(2.3*Math.min(1,playbackRate(s.speed)),playbackRate(s.speed)*2.1):popupSpan(item.priority,s.speed);
  if(age>=span){clearSpatialPopup(s);return;}
  const node=el.querySelector("#broadcast-pitch-alert");
  if(!node)return;
@@ -4154,7 +4159,7 @@ function contactStep(progress,span,packet,rate,distance){
 function showRuling(s,event,stage){
  window.ForzaStadium?.event(event,stage);
  const normal=stage==="checking"?1650:event.type==="red"?2050:1850;
- const durationMs=Math.max(stage==="checking"?1100:1350,Math.round(normal/Math.sqrt(s.speed)));
+ const durationMs=Math.max(stage==="checking"?1100:1350,Math.round(normal/Math.sqrt(sceneRate(s.speed))));
  s.ruling={event,stage,durationMs,elapsedMs:0};
  clearSpatialPopup(s);
  broadcastAlert({...event,stage});
@@ -4264,7 +4269,7 @@ function beginHalftime(s){
 // and the off-screen wall clock always stay on the original match timeline.
 const GOAL_HOLD_MS=3550;
 function goalHoldMs(speed,s){
- const scale=Math.sqrt(Math.max(1,speed));
+ const scale=Math.sqrt(sceneRate(speed));
  if(globalThis.document?.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
   return Math.round(1650/scale);
  return s.matchViewStatus==="3d"?Math.round(GOAL_HOLD_MS/(1+.38*(scale-1))):Math.max(950,Math.round(1450/scale));
@@ -4343,7 +4348,7 @@ function advanceMedical(s,dt,visible){
   if(s.medicalDone?.has(key))continue;
   const c=s.medicalScene??=injuryScene(s,e);
   if(!c.started){c.started=true;clearSpatialPopup(s);stadiumCaption(s,e);window.ForzaStadium?.event(e);}
-  c.ms+=Math.min(110,dt)*(1+.23*(s.speed-1));
+  c.ms+=Math.min(110,dt)*(1+.23*(sceneRate(s.speed)-1));
   const short=s.matchViewStatus!=="3d"||document.documentElement.dataset.forzaReduceMotion==="true"||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const duration=short?2100:c.duration;
   const host=el.querySelector(".broadcast-pitch-wrap");
@@ -4405,7 +4410,7 @@ function spatialLoop(s){
     // The clock and the revealed score stay on the restart. A tab pause or
     // a long frame cannot consume the hand-off and the shot in one step.
     const scene=s.penaltyScene;
-    const stepMs=Math.min(105,budget*(1+Math.min(3,s.speed-1)*.18));
+    const stepMs=Math.min(105,budget*(1+(sceneRate(s.speed)-1)*.18));
     const previousPhase=scene.phase;
     const waiting=cinematic&&!window.FIFOSPenalty.advance(scene,stepMs);
     if(cinematic&&scene.phase==="signal"&&scene.phaseT>=.12&&!scene.signalled){
@@ -4546,7 +4551,7 @@ function renderLive(events=[],tick=false){
   if(s.secondKickoffDeadline){broadcastPhaseScene("second-kickoff",s);scheduleSecondKickoff(s);if(document.hidden)suspendMatchRendering();return;}
   if(s.halftimeBreak){broadcastPhaseScene("halftime",s);scheduleHalftime(s);return;}
   broadcastPhaseScene(null,s);
-  if(s.finished&&!s.saveError)beginFulltime(s);else scheduleLive(500/s.speed);return;
+  if(s.finished&&!s.saveError)beginFulltime(s);else scheduleLive(legacyMinuteMs(s.speed));return;
  }
  broadcastPhaseScene(null,s);
  const minute=s.minute,valid=()=>liveSession===s&&state.page==="live"&&s.minute===minute;
@@ -4558,21 +4563,21 @@ function renderLive(events=[],tick=false){
  }
  function playShots(){
   let duration=0;
-  if(pitchController){duration=pitchController.play(s,events,s.speed,e=>{
+  if(pitchController){duration=pitchController.play(s,events,playbackRate(s.speed),e=>{
    if(!valid())return;if(!e){broadcastAlert(null);return;}const visible=broadcastVisible(s,events,++revealed,decisionCount);broadcastAlert(e,visible);refresh(visible);
   });}else{const visible=broadcastVisible(s,events,events.length,decisionCount);broadcastAlert(events.at(-1)||null,visible);refresh(visible);}
-  if(events.at(-1)&&art?.artwork(events.at(-1).type))duration+=Math.round((events.at(-1).type==="goal"?1300:620)/Math.sqrt(s.speed));
+  if(events.at(-1)&&art?.artwork(events.at(-1).type))duration+=Math.round((events.at(-1).type==="goal"?1300:620)/Math.sqrt(sceneRate(s.speed)));
   for(const incident of art?.remainingIncidents(s.fixture.report,minute)||[]){
-   later(()=>broadcastAlert(incident),duration);duration+=art.hold(incident.type,s.speed);
+   later(()=>broadcastAlert(incident),duration);duration+=art.hold(incident.type,sceneRate(s.speed));
   }
   if(s.minute===45&&s.paused&&!s.finished)later(()=>{broadcastAlert(null);beginHalftime(s);},duration);
-  if(s.finished)later(()=>beginFulltime(s),duration);else scheduleLive(Math.max(500/s.speed,duration));
+  if(s.finished)later(()=>beginFulltime(s),duration);else scheduleLive(Math.max(legacyMinuteMs(s.speed),duration));
  }
  let delay=0;
  if(stages.length)pitchController?.show?.(s);
  for(const stage of stages){
   later(()=>{if(stage.reveal){decisionCount++;refresh(broadcastVisible(s,events,0,decisionCount));}broadcastAlert(stage);},delay);
-  delay+=art.hold(stage.type,s.speed)*(stage.stage==="result"?.82:1);
+  delay+=art.hold(stage.type,sceneRate(s.speed))*(stage.stage==="result"?.82:1);
  }
  later(playShots,delay);
 }
