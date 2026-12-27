@@ -194,6 +194,7 @@
   let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[],addedTime={},roleMinutes={home:new Map(),away:new Map()};
   const spatial=!!root.FIFOSSpatial;
   const ownMatch=home.id===career.clubId||away.id===career.clubId;
+  const eliteLeague=career.leagueId?career.leagueId==="ENG1"&&!fixture.cup&&!fixture.competition:home.id.startsWith("ENG1-")&&away.id.startsWith("ENG1-");
   const applied=(team,state)=>{const t=L.apply(team,state.plan);return state.ai?t:{...t,players:t.players.map(p=>({...p,roleMastery:root.FIFOSTactics.roleLevel(career,p.id,p.position,p.tacticalRole)})),tacticalContext:root.FIFOSTactics.context(career,state.plan,state.tactic,state.detail)};};
   const pending=actions.filter(e=>!e.step);const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
   function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
@@ -215,7 +216,7 @@
    const h=applied(home,homeState),a=applied(away,awayState),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
-   options={seed,weather,refereePolicy,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
+   options={seed,weather,refereePolicy,eliteLeague,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
    const cached=reuse&&reusable&&prior.segments.get(minute);
    const hit=cached&&cached.until===endMinute;
    const r=hit?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
@@ -246,7 +247,7 @@
     let posSum=possessions[idx];info.possessionSamples=[possessions[idx]];info.metricSamples=[{home:{...spatialMetrics[idx].home},away:{...spatialMetrics[idx].away}}];
     for(let n=1;n<=info.minutes;n++){
      const prior=new Set(incidents),extra=yield* root.FIFOSSpatial.runSteps(applied(home,homeState),applied(away,awayState),{
-      trackAnalysis:ownMatch,
+      trackAnalysis:ownMatch,eliteLeague,
       weather,commandAt(i){
        const batch=actions.filter(e=>e.minute===minute&&e.step===(n-1)*root.FIFOSSpatial.STEPS+i);
        if(!batch.length)return;

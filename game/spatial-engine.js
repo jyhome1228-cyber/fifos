@@ -3095,7 +3095,7 @@
    for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&(addedMinute?e.minute<=minute:e.minute<minute));if(!addedMinute||p.active)p.fatigue=clamp(p.fatigue-p.drain,35,100);}
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
    if(ground){w.ball.decay=Math.exp(-ground[0]*DT);w.ball.restitution=ground[2];w.ball.gripLoss=ground[1];}
-   refreshMatchup(w,players);w.dispersion=dispersion;w.eliteLeague=home.id.startsWith("ENG1-")&&away.id.startsWith("ENG1-");w.metrics=metrics();if(opts.trackAnalysis)w.metrics.network={home:Object.create(null),away:Object.create(null)};if(minute===1&&!addedMinute)w.metrics.activations=[];w.sampleStep=0;
+   refreshMatchup(w,players);w.dispersion=dispersion;w.eliteLeague=opts.eliteLeague??(home.id.startsWith("ENG1-")&&away.id.startsWith("ENG1-"));w.metrics=metrics();if(opts.trackAnalysis)w.metrics.network={home:Object.create(null),away:Object.create(null)};if(minute===1&&!addedMinute)w.metrics.activations=[];w.sampleStep=0;
    // A minute owns one backing store. Separate views keep every replay
    // sample immutable, including past minutes shared by a tactical change.
    const stride=players.length*4;
