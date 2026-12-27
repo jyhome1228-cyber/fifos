@@ -739,7 +739,10 @@
    const arrivalBonus=runner?(q.row===2?9:1)+(dangerousCarrier(p)?5:0):0;
    const coveredNine=q.position==="ST"&&dangerousCarrier(q)&&ahead>62&&
     (space<5||clearance<3.5)?6:0;
-   const score=arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
+   // A skilled wide attacker in a clear lane is a genuine scoring outlet,
+   // not merely a supplier to the central striker. Leave marked runs alone.
+   const wingerChance=wing(q)&&q.shoot>=79&&ahead>62&&gain> -6&&space>3.5&&clearance>2.4?clamp((q.shoot-77)*.52,0,6):0;
+   const score=wingerChance+arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
    // A free carrier can advance before choosing again. Re-evaluate the
    // outlet after a few strides, or immediately if the press closes down.
    if(w&&free&&!cutback&&p.hold<2.2&&(gain< -9||bounce&&gain<1))continue;
