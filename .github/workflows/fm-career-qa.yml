@@ -8,6 +8,10 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [pc, mobile]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,4 +25,4 @@ jobs:
             sleep 10
           done
           exit 1
-      - run: node tests/fm-career.test.mjs
+      - run: node tests/fm-career.test.mjs ${{ matrix.device }}

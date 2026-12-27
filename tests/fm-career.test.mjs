@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const browser=await chromium.launch({headless:true});
 try {
- for(const mobile of [false,true]){
+ for(const mobile of process.argv[2]?[process.argv[2]==="mobile"]:[false,true]){
   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(process.env.CAREER_QA_URL||'https://forzaeleven.com/game/',{waitUntil:'domcontentloaded'});
@@ -29,7 +29,7 @@ try {
   await page.locator('.career-nav [data-tab="archive"]').evaluate(b=>b.click());
   await page.getByRole('heading',{name:'특별 대회 기록',exact:true}).waitFor();
   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
-  await page.locator('.squad-roster-row').first().waitFor();
+  await page.locator('.squad-board-row').first().waitFor();
   await page.locator('.career-nav [data-tab="market"]').evaluate(b=>b.click());
   await page.locator('select[name="league"] option[value="NED1"]').waitFor({state:'attached'});
   assert.equal(await page.locator('select[name="league"] option[value="legend-market"]').count(),0);
