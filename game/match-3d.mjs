@@ -220,8 +220,8 @@ export function strikeHeading(heading,release){
   return release.yaw+angleDelta(release.yaw,heading)*(windup+recover);
  }
  if(release.kind==="pass"&&release.quick&&!release.restart){
-  const turn=smooth(-.28,-.035,release.age)*(1-smooth(.06,.32,release.age));
-  return heading+clamp(angleDelta(heading,release.yaw),-1.48,1.48)*turn;
+  const turn=smooth(-.28-.12*Math.abs(angleDelta(heading,release.yaw))/Math.PI,-.035,release.age)*(1-smooth(.06,.32,release.age));
+  return heading+angleDelta(heading,release.yaw)*turn;
  }
  const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;

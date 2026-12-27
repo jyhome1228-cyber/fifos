@@ -55,6 +55,7 @@
   // Attack the channel opened by extra attention on the central forward.
   if(wide&&bd>55&&dangerousCarrier(owner)&&!wing(owner)&&p!==owner){
    x=Math.max(x,Math.min(93,bd+7));y=lerp(y,34+lane*6,.5);
+   if(dangerousCarrier(p)){x=Math.min(94,bd+8);y=34+lane*(far?4:7);}
   }
   const offside=secondDefender(w.players,p.side,d);
   // Stagger the near and far runs. Check the shoulder while the passer
