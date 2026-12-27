@@ -721,7 +721,7 @@
  }
  // Everything on the reverse comes from the awarded card. The sound
  // effects and the turn share the same cue, even when a draw is replayed.
- function walkoutArt(p,g){
+ function walkoutArt(p,g,featured=false){
   const legend=g.id==="legend",elite=g.id==="elite";
   const country=root.FORZAPlayerProfiles?.nationalityLabel?.(p.nationality)||p.nationality||"";
   const rating='<b class="walk-overall">'+esc(p.overall)+'</b>';
@@ -729,7 +729,7 @@
   const reverse=g.id==="normal"?"":'<div class="walk-reverse">'+
    '<div class="walk-reverse-seal"><i></i><div>'+
    (legend?'<span class="walk-country">'+esc(country)+'</span>':'')+position+
-   (elite||legend?rating:"")+'</div><i></i></div></div>';
+   (elite||legend||featured?rating:"")+'</div><i></i></div></div>';
   const title=legend&&p.title?p.title:country;
   return reverse+'<div class="walk-badge'+(legend?' pack-legend-stamp':'')+'">'+
     '<b>'+g.id.toUpperCase()+'</b></div>'+
@@ -737,6 +737,7 @@
  }
  function openingDialog(k,base,p,tickets,r={},lookup){
   const legend=isLegend(p),duration=revealMs(p,k.box),prize=k.box?ticketAward(tickets,true):playerCard(p,base,false,true);
+  const featured=!!r.quote&&(k.blue||k.id===SC_ID);
   const wrapper=foil(k,base),g=k.box?null:grade(p);
   // The turn is lit by the stadium. Only legends get a brief sweep of gold dust.
   const dust=legend?'<div class="walk-dust"><i></i><i></i></div>':"";
@@ -749,14 +750,14 @@
   if(p)sheets.delete(faceSource(p,base));
   const warm=[...sheets].filter(Boolean).map(src=>'<img hidden data-pack-sheet alt="" decoding="async" fetchpriority="low" data-src="'+esc(src)+'">').join("");
   return '<dialog class="'+(r.quote?'ten-dialog ten-staging':'pack-dialog pack-cinematic')+' fe-walkout'+(k.box?' box-reveal':'')+'" id="pack-reveal" aria-labelledby="pack-dialog-title">'+
-   '<div class="pack-reveal opening'+(legend?' legend-prize':'')+'" '+(g?'data-grade="'+g.id+'" ':'')+'style="--draw-metal:'+(g?.light||k.metal)+';--entry:'+(g?.hit||830)+'ms;--sequence-ms:'+duration+'ms">'+
+   '<div class="pack-reveal opening'+(legend?' legend-prize':'')+(featured?' sc-featured':'')+'" '+(g?'data-grade="'+g.id+'" ':'')+'style="--draw-metal:'+(g?.light||k.metal)+';--entry:'+(g?.hit||830)+'ms;--sequence-ms:'+duration+'ms">'+
     '<header class="walk-status"><h2 id="pack-dialog-title">'+esc(k.label)+status+'</h2>'+btn("건너뛰기",'data-pack-skip="1"',"skip")+'</header>'+
     '<div class="walk-stage" aria-hidden="true">'+
      '<div class="walk-stands"></div><div class="walk-pitch"></div>'+
      '<div class="walk-lights"><i></i></div><div class="walk-lights away"><i></i></div>'+
      '<div class="walk-wrapper"><div class="pack-scene-film film-cap" style="--foil:'+k.color+';--metal:'+k.metal+'"></div><div class="pack-scene-film film-body">'+wrapper+'</div><i></i></div>'+
      '<div class="walk-prize"><div class="walk-radiance"></div><div class="walk-rim"></div>'+dust+
-     (g?walkoutArt(p,g):"")+'<div class="pack-opening-prize"><div class="walk-face">'+prize+'</div></div></div>'+
+     (g?walkoutArt(p,g,featured):"")+'<div class="pack-opening-prize"><div class="walk-face">'+prize+'</div></div></div>'+
     '</div><div class="pack-opening-progress" aria-hidden="true"><i></i></div>'+warm+
    '</div></dialog>';
  }

@@ -102,3 +102,48 @@ body #game-app #pack-reveal :is(.pack-showcase,.walk-face,.ten-grid) .fe-card[da
  #game-app #pack-reveal .ten-grid[data-series="challenger"] .card-name{padding:2% 4% 1%!important}
  #game-app #pack-reveal .ten-grid .fe-card[data-edition="challenger"] .card-name{height:23%;padding:4% 4% 1%!important}
 }
+/* Ten-pack hero. Use the same hit time as the sound and receipt timer. */
+#game-app #pack-reveal .opening.sc-featured{
+ .walk-reverse{clip-path:polygon(0 6%,9% 0,91% 0,100% 6%,100% 94%,91% 100%,9% 100%,0 94%)}
+ .walk-reverse-seal{z-index:2;text-shadow:0 3px 14px #001736}
+ .walk-reverse-seal .walk-overall{font-size:2.05em;font-style:italic;line-height:1;padding-right:.1em}
+ .walk-reverse-seal .walk-position{font-size:.77em;letter-spacing:.05em}
+ .walk-reverse-seal div{gap:calc(var(--card)*.03)}
+ .walk-badge{font-size:min(calc(var(--card)*.129),5.6cqw)}
+ .walk-face{backface-visibility:hidden}
+}
+#game-app #pack-reveal .opening.sc-featured[data-grade="star-challenger"] .walk-reverse{
+ background:radial-gradient(ellipse,#001333e6 4%,#00266466 48%,transparent 73%),url(./challenger-prism.svg) center/cover,linear-gradient(145deg,#1976da,#031a44 62%,#348de9);
+ box-shadow:inset 0 0 24px #38bcff;
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app #pack-reveal .opening.sc-featured{
+  .walk-reverse{animation:walk-reverse-in .28s .72s both,sc-turn-back .29s calc(var(--entry) - .29s) forwards}
+  .walk-reverse-seal .walk-overall{animation:sc-number .24s calc(var(--entry) - .57s) ease-out both}
+  .walk-position{animation-delay:.85s}
+  .walk-face{animation:sc-turn-front .64s var(--entry) both}
+  .walk-face:after{animation-delay:calc(var(--entry) + .17s)}
+  .walk-rim{animation-delay:calc(var(--entry) - .09s)}
+ }
+ html:not([data-forza-reduce-motion=true]) #game-app #pack-reveal.ten-results .ten-grid[data-series="challenger"][data-instant=false]{
+  button:first-child .pack-player-card{animation:sc-land .58s ease-out backwards}
+  button:first-child .ten-best svg{animation:sc-number .28s .27s both}
+  .ten-stats i{transform-origin:left;animation:sc-meter .5s .22s ease-out backwards}
+  &:not(.ten-compact) button:not(:first-child){animation:sc-fan .49s calc(.09s + var(--n)*55ms) backwards}
+ }
+}
+@keyframes sc-turn-back{
+ 0%{transform:perspective(1100px) rotateY(0);animation-timing-function:ease-in}
+ 35%{transform:perspective(1100px) rotateY(-6deg) scale(.98);animation-timing-function:cubic-bezier(.5,0,.85,.66)}
+ 99%{opacity:1}
+ 100%{transform:perspective(1100px) rotateY(90deg) scale(1.03);opacity:0}
+}
+@keyframes sc-turn-front{
+ 0%{transform:rotateY(-90deg) scale(1.03);animation-timing-function:cubic-bezier(.18,.6,.27,1)}
+ 52%{transform:rotateY(6deg) translateY(-1%) scale(1.04);animation-timing-function:ease-out}
+ 100%{transform:none}
+}
+@keyframes sc-number{from{opacity:0;transform:translateY(6px) scale(.77)}70%{opacity:1;transform:scale(1.055)}to{transform:none}}
+@keyframes sc-fan{0%{opacity:0;transform:perspective(620px) translateY(10px) rotateY(-84deg)}28%{opacity:1}74%{transform:perspective(620px) rotateY(4deg)}100%{transform:none}}
+@keyframes sc-land{from{transform:scale(1.06)}to{transform:none}}
+@keyframes sc-meter{from{transform:scaleX(0)}to{transform:none}}
