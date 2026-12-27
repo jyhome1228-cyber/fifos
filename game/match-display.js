@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair2",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair2-med55",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -131,7 +131,7 @@
    if(status==="3d"&&view){
     try{
      const save=model.penalty?.staging?null:keeperContact(s,model.minute,clock,model.ball?.scoop,model.ball?.claim);
-     view.draw(model,{orderPending:!!s.orderPending,ownHome:s.ownHome,clock,save,ruling:!!s.ruling,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
+     view.draw(model,{medical:s.medicalScene,orderPending:!!s.orderPending,ownHome:s.ownHome,clock,save,ruling:!!s.ruling,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
    }else if(!canvas.hidden){
     // A slow or skipped intro may need a temporary 2D frame. Do not
@@ -202,7 +202,7 @@
     if(disposed)return;
     // A pending GPU fence would discard this interpolated frame. Keep
     // the match clock running and sample the latest state when ready.
-    const stage=s.ruling?.stage,held=s.goalScene||s.ruling;
+    const stage=s.ruling?.stage,held=s.medicalScene||s.goalScene||s.ruling;
     if(!force&&!s.paused&&!s.finished&&status==="3d"&&last?.s===s&&last.frames===s.frames&&last.model.minute===minute&&last.report===s.fixture.report){
      // A celebration changes elapsed time only. Hold the exact shot sample
      // while the display animates its own copy. VAR stage changes still

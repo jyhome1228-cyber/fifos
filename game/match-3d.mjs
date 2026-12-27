@@ -1,3 +1,4 @@
+import {medicalUnit} from './medical-scene.mjs?v=med55';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
@@ -548,7 +549,9 @@ function applyConstants(avatar,constants){
  function click(e){const p=pick(e,true);if(p)onSelect?.(p.id);}
  function hover(e){const p=e.type==='pointerleave'?null:pick(e,false);hoverId=p?.id;label(hoverName,p?.id===lastPasser?.id?null:p);}
  function lost(e){e.preventDefault();if(!disposed)graphicsFault=true;if(!disposed)onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));}
+ let medics;
  function dispose(){
+  medics?.dispose();
   if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
@@ -893,7 +896,7 @@ function applyConstants(avatar,constants){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
    const pk=model.penalty,staging=pk?.staging?pk.elapsed:null;
-   const cheer=celebration?.elapsedMs||0,sameClock=lastClock===clock&&lastCheer===cheer&&lastStaging===staging;
+   const cheer=options.medical?1+options.medical.ms:celebration?.elapsedMs||0,sameClock=lastClock===clock&&lastCheer===cheer&&lastStaging===staging;
    if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock||now-lastDraw<15))return;
    if(!force&&!forceFrame&&!paused&&budget?.busy(now))return;
    const reviewBreak=options.ruling||lastInput?.options.ruling;
@@ -1592,7 +1595,7 @@ function applyConstants(avatar,constants){
      displayBall.z+=(weight-shift)*ez;
      displayBall.y=Math.max(radius,displayBall.y+weight*(ray.y+.035-strike.height));
     }
-    shadows.add(slot,scale,(guarded||software||slowWindows>=2)&&!featured&&pixels<32);
+    if(!options.medical)shadows.add(slot,scale,(guarded||software||slowWindows>=2)&&!featured&&pixels<32);
     if(!official)visible++;
    }
    shadows.finish();
@@ -1633,7 +1636,21 @@ function applyConstants(avatar,constants){
    const hovered=!duel&&!airborne&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
    weatherFrame?.(now,paused);
-   const before=performance.now();renderer.render(scene,camera);const after=performance.now();
+   const before=performance.now();
+   if(options.medical){
+    label(ownerName,null);label(hoverName,null);
+    if(!medics){
+     const kit=kitTexture(cleaned,'#f55024','#14293b');
+     const jersey=document.createElement('canvas');jersey.width=kit.width;jersey.height=kit.height;
+     const ctx=jersey.getContext('2d'),image=ctx.createImageData(kit.width,kit.height);
+     image.data.set(kit.pixels);ctx.putImageData(image,0,0);
+     const map=collect(makeTexture(jersey,sourceMesh.material.map));
+     const mat=collect(software?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map}));
+     medics=medicalUnit(scene,gltf.scene,lods.high,clips,a=>applyConstants(a,gaitData.constants),mat,collect);
+    }
+   }
+   if(!options.medical||!medics.render(options.medical,players,camera,renderer,ball,ground))renderer.render(scene,camera);
+   const after=performance.now();
    // Start the fence timeout at submission, after the CPU has prepared
    // the frame. A slow draw must not count as time spent waiting for it.
    budget?.mark(after);

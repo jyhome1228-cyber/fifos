@@ -3913,6 +3913,7 @@ function catchUpBackgroundMatch(clock,position){
  const s=clock.session,mono=window.performance?.now?.()??Date.now();
  clearBackgroundMatch();
  if(liveSession!==s||state.page!=="live")return;
+ if(s.medicalScene){s.medicalScene=null;el.querySelector(".medical-caption")?.remove();}
  if(position.phase==="kickoff"){
   s.firstKickoffDeadline=mono+position.remaining;s.paused=true;s.minute=0;render();return;
  }
@@ -4164,6 +4165,7 @@ function spatialRevealOfficials(s,{incidents,decisions}){
  let changed=false;
  while((s.spatialIncidents||0)<incidents.length&&at(incidents[s.spatialIncidents||0])<=s.spatialProgress+1e-6){
   const e=incidents[s.spatialIncidents||0];s.spatialIncidents=(s.spatialIncidents||0)+1;changed=true;
+  if(e.type==="injury")continue;
   if(e.type==="red"){showRuling(s,e,"result");return true;}
   if(e.type!=="foul"||!decisions.some(d=>d.offenderId===e.playerId&&Math.abs(at(d)-at(e))<.005))spatialPopup(s,e);
  }
@@ -4266,6 +4268,74 @@ function presentationStep(){
   return dt+repay;
  };
 }
+// Complete the current simulation packet before making an injury substitution.
+// A cutaway can be paused, but cannot consume playing time or affect the RNG.
+function injuryScene(s,event){
+ let point=null,opponent=null,best=Infinity;
+ for(const frame of s.frames?.[event.minute-1]||[]){
+  const p=frame.players.find(a=>a.id===event.playerId);
+  if(!p)continue;
+  point??=p;
+  if(frame.restart)continue;
+  for(const q of frame.players){
+   if(q.side===p.side)continue;
+   const d=Math.hypot((p.x-q.x)*105,(p.y-q.y)*68);
+   if(d<best){best=d;point=p;opponent=q.id;}
+  }
+ }
+ const severe=event.games>=2;
+ return {event,point:point||{x:.5,y:.5},opponent:best<1.9?opponent:null,severe,ms:0,duration:severe?8050:5750};
+}
+function injuryChange(s,e){
+ if(e.side!==(s.ownHome?"home":"away"))return;
+ const i=s.plan.ids.indexOf(e.playerId);
+ if(i<0||s.minute>=90)return;
+ const wasPaused=s.paused;
+ s.paused=true;
+ try{
+  if(!live.canSub(s))return;
+  const pos=lineup.slots(s.plan.formation)[i].position,energy=live.fitnessAt(s);
+  const available=s.team.players.filter(p=>s.plan.bench.includes(p.id)&&lineup.fit(p,pos)>0&&
+   (pos==="GK")===(p.position==="GK")&&!discipline.removed(s.fixture.report.incidents,p.id,s.minute));
+  const score=p=>p.overall*lineup.fit(p,pos)+fitness.value(energy,p.id)*.15;
+  const sub=available.sort((a,b)=>score(b)-score(a))[0];
+  if(sub){live.substitute(s,i,sub.id);s.autoRefresh=true;}
+ }catch(err){s.actionError=err.message;s.autoRefresh=true;}
+ finally{s.paused=wasPaused;}
+}
+function advanceMedical(s,dt,visible){
+ if(s.orderPending)return true;
+ const events=(s.fixture.report.incidents||[]).filter(e=>e.minute===s.minute&&e.type==="injury");
+ for(const e of events){
+  const key=e.minute+"|"+e.playerId;
+  if(s.medicalDone?.has(key))continue;
+  const c=s.medicalScene??=injuryScene(s,e);
+  if(!c.started){c.started=true;clearSpatialPopup(s);stadiumCaption(s,e);window.ForzaStadium?.event(e);}
+  c.ms+=Math.min(110,dt)*(1+.23*(s.speed-1));
+  const short=s.matchViewStatus!=="3d"||document.documentElement.dataset.forzaReduceMotion==="true"||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const duration=short?2100:c.duration;
+  const host=el.querySelector(".broadcast-pitch-wrap");
+  if(visible&&c.ms<duration){
+   if(host){
+    let tag=host.querySelector(".medical-caption");
+    if(!tag){
+     tag=document.createElement("div");tag.className="medical-caption";tag.setAttribute("role","status");
+     tag.style.cssText="position:absolute;bottom:9%;left:4%;z-index:12;background:#0d233df5;border-left:4px solid #ff8854;color:white;padding:7px 12px;font-size:clamp(11px,1.1vw,15px);font-weight:700;pointer-events:none";
+     host.append(tag);
+    }
+    const phase=short?(c.severe?"들것 이송":"부상 교체"):c.ms<1300?"부상":c.ms<3500?"의료진 진입":c.severe?c.ms<5500?"응급 처치":"들것 이송":"걸어서 퇴장";
+    const text=e.playerName+" · "+phase;
+    if(tag.textContent!==text)tag.textContent=text;
+   }
+   return true;
+  }
+  host?.querySelector(".medical-caption")?.remove();
+  (s.medicalDone??=new Set()).add(key);
+  s.medicalScene=null;
+  injuryChange(s,e);
+ }
+ return false;
+}
 function spatialLoop(s){
  if(s.paused||s.finished||!window.requestAnimationFrame)return;
  // A new loop starts after a command, pause or resume. Within a minute
@@ -4290,7 +4360,10 @@ function spatialLoop(s){
   if(s.orderPending&&!s.ruling&&!s.goalScene)budget*=Math.min(1,Math.max(.02,(1-s.spatialProgress)*.45));
   // Keep the budget in wall milliseconds across minute and rate boundaries.
   do{
-   if(s.ruling){
+   if(s.medicalScene){
+    if(advanceMedical(s,budget,cinematic))break;
+    budget=0;refresh=true;
+   }else if(s.ruling){
     // A VAR result gets a complete readable beat even on a slow frame.
     const shown=s.ruling;
     if(!advanceRuling(s,budget,cinematic)){refresh=refresh||shown!==s.ruling;break;}
@@ -4372,6 +4445,7 @@ function spatialLoop(s){
     }
    }
    if(s.spatialProgress>=1-1e-8){s.spatialProgress=1;refresh=true;
+    if(packet?.incidents.some(e=>e.type==="injury")&&advanceMedical(s,0,cinematic))break;
     if(s.minute===45&&!s.halftimeShown){pitchController?.spatial?.(s,45,1);beginHalftime(s);return;}
     if(s.minute===90){s.finished=true;s.paused=true;break;}
    }
