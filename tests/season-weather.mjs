@@ -53,6 +53,41 @@ try {
  await page.locator('.draft-orbit-card[data-club]:visible').first().click();
  await text('이 구단 선택');
  await text('커리어 시작');
+ const rewardQA=kind==='rain'||kind==='snow';
+ const wallet=()=>page.evaluate(()=>{
+  const c=state.career;
+  return [FIFOSEnhancement.ledger(c).balance,ticketBalance(c),FIFOSPlayerPacks.freeCount(c,'premium')];
+ });
+ const dismiss=async()=>{
+  for(let i=0;i<6;i++){
+   const btn=page.locator('dialog[open] button:visible,[role="dialog"] button:visible').filter({hasText:/^(확인|닫기|다음|계속|나중에|홈으로|건너뛰기|시작하기)$/}).last();
+   if(!await btn.isVisible())break;
+   await btn.click({timeout:4000});await page.waitForTimeout(240);
+  }
+ };
+ const claim=async(id,slot,n)=>{
+  const selector=id==='day1'?'[data-onboard-daily="day1"]':'[data-onboard-claim="'+id+'"]';
+  await dismiss();
+  const before=await wallet();
+  await click(selector);
+  await page.getByText('미션 보상 수령 완료',{exact:true}).first().waitFor({timeout:6000});
+  const after=await wallet();
+  console.log('receipt',kind,id,JSON.stringify(before),JSON.stringify(after));
+  assert.equal(after[slot]-before[slot],n);
+  await page.getByRole('button',{name:'확인',exact:true}).last().click();
+  assert.equal(await page.locator(selector).count(),0);
+ };
+ if(rewardQA){
+  await page.locator('.om-daily').waitFor();
+  await page.waitForTimeout(700);await dismiss();
+  for(const group of ['debut','daily']){
+   const toggle=page.locator('[data-onboard-toggle="'+group+'"]');
+   await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+   await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  }
+  await page.locator('.onboarding-missions').first().screenshot({path:'weather-'+kind+'-debut.jpg'});
+  await claim('appointment',0,500);
+ }
  // Choose a date before the engine starts, keeping scoring, saves and movement untouched.
  await page.evaluate(([kind,period])=>{
   const real=ForzaWeather.forecast;
@@ -122,10 +157,32 @@ try {
   await page.locator('[data-action="live-save"]').click({timeout:2500}).catch(()=>{});
   await page.locator('#postmatch-heading').waitFor({timeout:30000});
   console.log('full time',kind);
+  await click('[data-action="postmatch-next"]');
+  await page.waitForTimeout(850);await dismiss();
+  await claim('match',1,5);
+  await page.locator('.om-daily').screenshot({path:'weather-'+kind+'-daily.jpg'});
+  await claim('day1',2,1);
+  const saved=await wallet();
+  const id=await page.evaluate(()=>state.career.id);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof core!=='undefined'&&!!window.FIFOSPlayerPacks);
+  const reloaded=await page.evaluate(id=>{
+   const c=core.read(localStorage).find(c=>c.id===id);
+   const M=FIFOSOnboardingMissions;
+   for(const key of ['appointment','match','day1']){
+    try{(key==='day1'?M.claimDaily:M.claim)(c,key);return null}catch{}
+   }
+   return [FIFOSEnhancement.ledger(c).balance,ticketBalance(c),FIFOSPlayerPacks.freeCount(c,'premium')];
+  },id);
+  assert.deepEqual(reloaded,saved);
+  console.log('persisted',kind,JSON.stringify(saved));
+
  }
  await Promise.all(shots);
  console.log('network',kind,JSON.stringify(httpErrors));
  assert.deepEqual(errors,[]);
+ }catch(e){
+ console.log('blocked', (await page.locator('body').innerText()).slice(-480));throw e;
 }finally{
  await page.screenshot({path:'weather-'+kind+'-end.jpg'}).catch(()=>{});
  await page.close();
