@@ -20,6 +20,22 @@ const checkWidth=async stage=>{
  assert.ok(data.doc<=data.view+2,stage+' page overflow '+JSON.stringify(data));
 };
 const photo=stage=>page.screenshot({path:prefix+'-'+stage+'.png'});
+const setFinalRank=rank=>page.evaluate(rank=>{
+ const c=state.career;if(accountMode!=="local")throw Error("QA requires local career");
+ const ids=[...new Set(c.fixtures.flatMap(f=>[f.home,f.away]))].filter(id=>id!==c.clubId);
+ ids.splice(rank-1,0,c.clubId);const scores=(a,b)=>ids.indexOf(a)<ids.indexOf(b)?2:0;
+ const next={...c,completedSeason:true,round:Math.max(...c.fixtures.map(f=>f.round))+1,fixtures:c.fixtures.map(f=>({...f,homeGoals:scores(f.home,f.away),awayGoals:scores(f.away,f.home)}))};
+ core.update(careerStorage(),c,next);state.career=next;readSaves();render();
+},rank);
+const reopen=async manager=>{
+ await page.reload({waitUntil:'domcontentloaded'});
+ const local=page.locator('[data-account-action="local"]'),resume=page.locator('.career-slot-open[data-save]').filter({hasText:manager}),hub=page.locator('.sp-hub-grid');
+ await local.or(resume).or(hub).first().waitFor({timeout:45000});
+ if(await local.isVisible())await local.click();
+ await resume.or(hub).first().waitFor({timeout:45000});
+ if(await resume.isVisible())await resume.click();
+ await hub.waitFor({timeout:45000});
+};
 // Read the production reward API and save ledger without mutating any records.
 const snapshot=()=>page.evaluate(comp=>{
  const c=state.career;
@@ -62,11 +78,44 @@ try{
  // Set deterministic final standings only in this disposable LOCAL browser QA career.
  // Do not fast-forward live games or mutate any cloud account. The normal competition
  // start and subsequent match still exercise the production UI and engine.
- await page.evaluate(()=>{
-  const c=state.career;if(accountMode!=="local")throw Error("QA requires local career");
-  const next={...c,completedSeason:true,round:Math.max(...c.fixtures.map(f=>f.round))+1,fixtures:c.fixtures.map(f=>({...f,homeGoals:f.home===c.clubId?3:f.away===c.clubId?0:1,awayGoals:f.away===c.clubId?3:f.home===c.clubId?0:0}))};
-  core.update(careerStorage(),c,next);state.career=next;readSaves();render();
- });
+ const eligibleRank=star?4:1,blockedRank=eligibleRank+1;
+ await setFinalRank(blockedRank);
+ assert.equal(await enter.count(),0);
+ assert.match(await panel.locator('.sp-entry-locked').innerText(),new RegExp('최종 '+blockedRank+'위 · 참가 조건 미달'));
+ await photo('rank-blocked');
+ await setFinalRank(eligibleRank);
+ await enter.waitFor({timeout:45000});
+ const qualifiedSave=await page.evaluate(()=>structuredClone(state.career));
+ // A dedicated local career guarantees withdrawal QA even if a later tournament
+ // match ends in elimination. Keep its persisted withdrawn record intact.
+ await enter.click();
+ await play.waitFor({timeout:30000});
+ await click('[data-'+kind+'="withdraw"]');
+ await page.getByRole('dialog').getByRole('button',{name:'취소',exact:true}).click();
+ await play.waitFor({timeout:10000});
+ await click('[data-'+kind+'="withdraw"]');
+ await page.getByRole('dialog').getByRole('button',{name:'대회 포기',exact:true}).click();
+ await panel.getByText(/중도 포기 · 재참가 불가/).waitFor();
+ assert.equal(await play.count(),0);assert.equal(await enter.count(),0);
+ await checkWidth('withdrawn');await photo('withdrawn');
+ await reopen('스페셜 대회 QA');
+ assert.match(await page.locator('.sp-hub-card[data-tab="'+kind+'"]').innerText(),/중도 포기/);
+ await click('.sp-hub-card[data-tab="'+kind+'"]');
+ await panel.getByText(/중도 포기 · 재참가 불가/).waitFor();
+ assert.equal(await play.count(),0);assert.equal(await enter.count(),0);
+ assert.equal(await page.evaluate(kind=>{
+  const c=state.career,api=kind==='legendary'?FIFOSLegendaryLeague:FIFOSStarChallengerLeague;
+  return api.current(c)?.status==='withdrawn'&&!api.eligibility(c).canEnter&&core.read(careerStorage()).some(x=>x.id===c.id&&api.current(x)?.status==='withdrawn');
+ },kind),true);
+ await photo('withdrawn-reload');
+ console.log(JSON.stringify({url:base,device,kind,test:'final rank cutoff, withdrawal cancellation, confirmed withdrawal, reload, no reentry',eligibleRank,blockedRank,passed:true}));
+ // Separate disposable save for match/reward verification; never restore a
+ // withdrawn career or change a user's existing data.
+ await page.evaluate(qualified=>{
+  if(accountMode!=="local")throw Error("QA requires local career");
+  const next={...qualified,id:crypto.randomUUID(),manager:"스페셜 대회 경기 QA"};
+  core.write(careerStorage(),next);state.career=next;readSaves();render();
+ },qualifiedSave);
  const before=await snapshot();
  await enter.waitFor({timeout:45000});
  assert.equal(await panel.locator('img.sp-brand').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),true);
@@ -143,13 +192,7 @@ try{
  await panel.waitFor({timeout:45000});
  assert.equal(await enter.count(),0);
  await checkWidth('return');
- await page.reload({waitUntil:'domcontentloaded'});
- const resume=page.locator('.career-slot-open[data-save]').filter({hasText:'스페셜 대회 QA'}),hub=page.locator('.sp-hub-grid');
- await local.or(resume).or(hub).first().waitFor({timeout:45000});
- if(await local.isVisible())await local.click();
- await resume.or(hub).first().waitFor({timeout:45000});
- if(await resume.isVisible())await resume.click();
- await hub.waitFor({timeout:45000});
+ await reopen('스페셜 대회 경기 QA');
  const reopened=await snapshot();
  assert.deepEqual(reopened.rewards,after.rewards,'reload must not duplicate reward');
  assert.equal(reopened.free,after.free);

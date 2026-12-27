@@ -100,6 +100,7 @@
   for(const season of seasonRewards(c))for(const part of season.parts)
    for(let i=1;i<=(part.packs[packId]||0);i++)keys.push("season-prize/"+season.season+"/"+season.league+"/"+part.id+"/"+packId+"/"+i);
   if(packId==="star-challenger")keys.push(...(root.FIFOSSpecialCompetitionRewards?.packKeys(c)||[]));
+  keys.push(...(root.FIFOSOnboardingMissions?.packKeys(c,packId)||[]));
   return keys;
  }
  function welcomeKeys(c,id){
@@ -287,7 +288,7 @@
   return {level,played,progress,required,tickets,...(includeXP?{xp}: {})};
  }
  function earned(career){const played=(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
-  const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?(career.welcomeLate?START+50:50):START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+seasonRewards(career).reduce((sum,r)=>sum+r.tickets,0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.eventCampaigns?.weekendTickets||0)+(career.eventCampaigns?.burningTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets+(root.FIFOSSpecialCompetitionRewards?.totals(career).ticket||0)};
+  const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?(career.welcomeLate?START+50:50):START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+seasonRewards(career).reduce((sum,r)=>sum+r.tickets,0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.eventCampaigns?.weekendTickets||0)+(career.eventCampaigns?.burningTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets+(root.FIFOSSpecialCompetitionRewards?.totals(career).ticket||0)+(root.FIFOSOnboardingMissions?.totals(career).tickets||0)};
  }
  // Display tiers follow the original collection, never a trained player's current OVR.
  const CHALLENGER_GRADE={id:"star-challenger",name:"스타 챌린저",range:"88–98",color:"#81b2d5",light:"#cae9ff",ms:3900,hit:2100};

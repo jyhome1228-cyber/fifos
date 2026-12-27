@@ -38,7 +38,7 @@
   let creating = false;
   app.addEventListener("click", e => {
     if (state.page === "wizard" && e.target.closest('[data-action="start"]')) {
-      creating = !saves.length && !state.storageError;
+      creating = !window.FIFOSOnboardingMissions && !saves.length && !state.storageError;
     }
   },true);
 
