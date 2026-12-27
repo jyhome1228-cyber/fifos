@@ -21,7 +21,7 @@ const clubs=[
 ];
 const id=i=>'FRA4-'+String.fromCharCode(65+i);
 export const teams=clubs.map(([city,name,nameKo,shortName,primary,secondary,ground,capacity,targetRating,crestPlan],i)=>({
- ...(i===0?{rosterPath:"staging/fra4/FRA4-A.json"}:{}),
+ ...(i<2?{rosterPath:"staging/fra4/"+id(i)+".json"}:{}),
  id:id(i),code:id(i).slice(-1),country:league.country,city,name,nameKo,shortName,primaryColor:'#'+primary,secondaryColor:'#'+secondary,
  stadium:{id:id(i)+'-STADIUM',name:ground,city,capacity,fictional:true},targetRating,crestPlan,
  portraitPlan:[1,2,3].map(n=>({sheet:n,cols:3,rows:3})),
