@@ -25,7 +25,7 @@ for(const [path,items] of groups){
   const {skin,hair,bald}=colors;
   if(!skin){missing++;console.log('missing',key,player.id);continue}
   if(skin[1]<85)low++;
-  cells[row*cols+col]=hex(skin)+(hair?hex(hair):'')+(bald?'!':'');
+  cells[row*cols+col]=hex(skin)+(hair?hex(hair):'')+haircut(canvas,colors)+(bald?'!':'');
  }
 }
 console.log({missing,low,players:players.length,sheets:groups.size});
@@ -52,4 +52,40 @@ function recover(key,img,crop,canvas){
  levels.sort((a,b)=>a-b);
  const v=levels[Math.floor(levels.length*.65)];
  return {skin:[Math.min(242,Math.round(v*1.23)),Math.round(v*.94),Math.round(v*.79)]};
+}
+
+// Choose the nearest available 3D silhouette from the upper contour and hairline.
+function haircut(canvas,{skin,hair,bald}){
+ if(bald||!hair)return '0';
+ const px=canvas.getContext('2d').getImageData(0,0,64,64).data;
+ const luma=([r,g,b])=>.25*r+.6*g+.15*b;
+ const diff=luma(skin)-luma(hair);
+ const columns=[];
+ for(let x=18;x<46;x++){
+  let top=-1,depth=0;
+  for(let y=0;y<24;y++){
+   const i=(64*y+x)*4,v=luma(px.subarray(i,i+3));
+   if(px[i+3]<190||v>230)continue;
+   if(top<0)top=y;
+   if(y-top>11||v>luma(hair)+Math.max(12,diff*.46))break;
+   depth++;
+  }
+  if(top>=0)columns.push({x,top,depth});
+ }
+ const center=columns.filter(c=>c.x>=25&&c.x<=38);
+ if(center.length<7||diff<14)return '0';
+ const mean=(a,k)=>a.reduce((s,c)=>s+c[k],0)/Math.max(1,a.length);
+ const depth=mean(center,'depth'),top=mean(center,'top');
+ const width=columns.filter(c=>c.top<top+5&&c.depth>=3).length;
+ const l=center.filter(c=>c.x<32),r=center.filter(c=>c.x>=32);
+ const slope=mean(l,'top')-mean(r,'top');
+ const rough=mean(center.map((c,i)=>({d:i?Math.abs(c.top-center[i-1].top):0})),'d');
+ if(depth<2.2)return '0';
+ if(depth<4.2&&width<21)return '1';
+ if(width>=23&&rough>.6)return '4';
+ if(l.length>=4&&r.length>=4&&Math.abs(slope)>1.35)return slope>0?'3':'2';
+ if(rough>.8||width>24)return '4';
+ if(depth>6.3)return '5';
+ if(depth>4.5&&rough<.38)return '6';
+ return '1';
 }

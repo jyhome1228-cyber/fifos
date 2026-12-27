@@ -14,7 +14,7 @@ export function buildFor(p){
   bridge:((h>>>4&15)-7.5)/7.5,brow:((h>>>12&15)-7.5)/7.5,chinLength:((h>>>20&15)-7.5)/7.5,cut:(h>>>24)%7,tilt:((h&255)-127)*.000055};
 }
 export function sculpt(base,positions,shape,look){
- const {width,face,jaw,cut,tilt}=shape;
+ const {width,face,jaw,tilt}=shape,cut=look?.cut??shape.cut;
  const bulk=width-1,volume=look?.bald?-.006:[-.005,.005,.018,.024,.013,.021,.009][cut];
  for(let i=0;i<base.count;i++){
   const x=base.getX(i),y=base.getY(i),z=base.getZ(i),ax=Math.abs(x),side=Math.sign(x);

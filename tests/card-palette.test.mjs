@@ -15,6 +15,9 @@ for(const p of all){
  const face=p.face||{path:d.path,cols:3,rows:3,x:d.column*50,y:d.row*50};
  const signed=getPalette({id:'PACK-'+p.id,face});
  assert.deepEqual(signed.skin,color.skin,p.id);
+ assert.deepEqual(signed.hair,color.hair,p.id);
+ assert.equal(signed.cut,color.cut,p.id);
+ assert(Number.isInteger(color.cut)&&color.cut>=0&&color.cut<=6,p.id);
  ids.add(p.id);
 }
 assert.equal(ids.size,6520);
