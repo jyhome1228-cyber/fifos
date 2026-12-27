@@ -97,7 +97,7 @@
   if(night||dusk){
    const sky=night?0x0a1629:0xe19472;
    scene.background.setHex(sky);
-   scene.fog=new T.FogExp2(night?0x253a58:0xe7aa8c,[.002,.0027,.003,.005,.0038,.0056][i]);
+   scene.fog=new T.FogExp2(night?0x253a58:snow?0xdccecb:0xe7aa8c,[.002,.0027,.003,.005,.0038,.0056][i]);
   }
   for(const o of scene.children){
    if(o.isHemisphereLight){
@@ -108,14 +108,24 @@
     const key=o.position.x<0;
     if(key){
      o.position.set(-44,night?82:dusk?29:73,-34);
-     o.color.setHex(night?0xf2f9ff:dusk?0xffb472:i?0xddeaff:0xfff5df);
+     o.color.setHex(night?0xf2f9ff:dusk?(snow?0xffdac0:0xffb472):i?0xddeaff:0xfff5df);
      o.intensity=night?2.12:dusk?1.25+direct*1.42:1.12+direct*1.63;
     }else{
      o.position.set(42,70,38);o.color.setHex(0xd5e8ff);o.intensity=night?1.75:dusk?1.12:.66;
     }
    }
    if(o.isGroup&&(night||dusk))o.traverse(m=>{
-    if(m.material?.isMeshBasicMaterial&&m.material.map?.image?.width!==1920)m.material.color.setHex(night?0x8094b0:0xe4bcac);
+    // Spill from the floodlights picks out the first rows under the dark upper deck.
+    const {position,color}=m.geometry?.attributes||{};
+    if(night&&color&&position&&m.material?.map&&m.material.map.image.height>128){
+     for(let k=0;k<position.count;k++){
+      const y=position.getY(k),light=Math.max(0,1-y/10);
+      const gain=.72+1.92*light;
+      color.setXYZ(k,color.getX(k)*gain,color.getY(k)*gain,color.getZ(k)*gain);
+     }
+     color.needsUpdate=true;
+    }
+    if(m.material?.isMeshBasicMaterial&&m.material.map?.image?.width!==1920)m.material.color.setHex(night?0x849ab9:snow?0xd6c9c1:0xe4bcac);
    });
    if(o.geometry?.parameters?.width!==115||!o.material?.map)continue;
    // Use the view vector in pitch space. Reflections move with the camera,
@@ -133,9 +143,9 @@
       float pools=.5+.5*cos(turf.x*.135)*cos(turf.y*.12);
       float bank=pow(max(dot(bounce,normalize(vec3(0.,24.,-48.)-turfPoint)),0.),8.)
                 +pow(max(dot(bounce,normalize(vec3(0.,24.,48.)-turfPoint)),0.),8.);
-      diffuseColor.rgb *= ${night?'vec3(.61,.8,.89)*(1.12-.44*falloff+.12*pools)':dusk?'vec3(1.13,.84,.67)*(1.04-.22*falloff+.09*turf.x/-58.)':'vec3(1.-.08*falloff)'};
+      diffuseColor.rgb *= ${night?'vec3(.57,.78,.92)*(1.14-.62*falloff+.25*pools)':dusk&&snow?'vec3(1.02,.98,.95)*(1.02-.17*falloff-.045*turf.x/58.)':dusk?'vec3(1.13,.84,.67)*(1.04-.22*falloff+.09*turf.x/-58.)':'vec3(1.-.08*falloff)'};
       diffuseColor.rgb += grain*(gloss*vec3(1.,.71,.37)*${(night?0:(dusk?.14:.048)*direct).toFixed(4)}
-           +bank*vec3(.65,.83,1.)*${((wet?(i===3?.13:.088):snow?.01:.021)*(power||.32)).toFixed(4)});
+           +bank*vec3(.65,.83,1.)*${((wet?(i===3?.153:.109):snow?.01:.033)*(power||.32)).toFixed(4)});
     `);
    };
   }
@@ -175,6 +185,9 @@
    const c=flake.getContext('2d'),g=c.createRadialGradient(16,16,1,16,16,16);
    g.addColorStop(0,'white');g.addColorStop(.48,'#ffffffda');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,32,32);
    particles=new T.Points(geo,new T.PointsMaterial({...shared,map:new T.CanvasTexture(flake),size:compact?.38:.29}));
+   particles.material.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <logdepthbuf_vertex>','gl_PointSize=min(gl_PointSize,7.);\n#include <logdepthbuf_vertex>');
+   };
   }else particles=new T.LineSegments(geo,new T.LineBasicMaterial(shared));
   particles.frustumCulled=false;scene.add(particles);
   let prev=0,time=0;
