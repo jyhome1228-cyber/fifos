@@ -5741,20 +5741,29 @@ function openClubBook(id){
  el.appendChild(dialog);dialog.showModal();
 }
 
+async function startupJson(url,timeout){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw Object.assign(Error(url.pathname+" HTTP "+response.status),{status:response.status});
+  return await response.json();
+ }finally{clearTimeout(timer)}
+}
 async function loadCareerLeague(name){
  const url=new URL("data/"+name+".json?v=career-v2",base);
  for(let attempt=0;attempt<3;attempt++){
-  let response;
   try{
-   response=await fetch(url,{cache:"no-store"});
-   if(!response.ok)throw Error(name+" HTTP "+response.status);
-   return await response.json();
+   const data=await startupJson(url,12000+attempt*4000);
+   if(!data?.league?.id||!Array.isArray(data.teams)||!data.teams.length)throw Error("Invalid league: "+name);
+   return data;
   }catch(error){
-   if(attempt===2||(response?.status>=400&&response.status<500&&response.status!==408))throw error;
-   await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+   const status=error.status;
+   if(attempt===2||(status>=400&&status<500&&![408,425,429].includes(status)))throw error;
+   await new Promise(resolve=>setTimeout(resolve,(status===429?1600:500)*(attempt+1)));
   }
  }
 }
-async function init(){try{const [raw,audit]=await Promise.all([Promise.all(core.FILES.map(loadCareerLeague)),fetch(new URL("data/portrait-clips.json?v=esp-preflight2",base),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>새로고침 후 다시 시도하세요.</p><a class="button secondary" href="../">홈으로</a></section>';console.error(e)}}
+async function init(){try{const [raw,audit]=await Promise.all([Promise.all(core.FILES.map(loadCareerLeague)),startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
 init();
 
