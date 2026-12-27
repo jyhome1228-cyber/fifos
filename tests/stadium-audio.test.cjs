@@ -6,7 +6,7 @@ test("continuous stadium bed, short kickoff and goals only",async()=>{
   state="running";
   get currentTime(){return clock/1000}
   createGain(){return {gain:gain(),connect(){}}}
-  createBufferSource(){return {playbackRate:{},connect(g){this.level=g.gain;return g},start(t,offset){items.push({id:this.buffer,t,offset,node:this})},stop(){this.stopped=true}}}
+  createBufferSource(){return {playbackRate:gain(),connect(g){this.level=g.gain;return g},start(t,offset){items.push({id:this.buffer,t,offset,node:this})},stop(t){this.stopAt=t;this.stopped=true}}}
   decodeAudioData(id){return id}
  }
  const doc={currentScript:{src:"https://example.org/game/stadium-audio.js"},getElementById(){},querySelectorAll(){return []},addEventListener(k,f){handlers[k]=f}};
@@ -26,16 +26,17 @@ test("continuous stadium bed, short kickoff and goals only",async()=>{
  a.event({type:"penalty",decisionId:"two"});
  for(const type of ["offside","save","miss","post","corner","var"])a.event({type});
  assert.equal(count("pip8"),2);
- clock+=1000;a.halftime();assert.equal(count("pip8"),4);
- assert.ok(Math.abs(items.at(-1).t-items.at(-2).t-.32)<.001);
+ clock+=1000;a.halftime();assert.equal(count("ref-long"),2);
+ assert.ok(Math.abs(items.at(-1).t-items.at(-2).t-.84)<.001);
  clock+=5000;a.kickoff();assert.equal(count("offside"),2);
  assert.equal(count("stands8"),1);
  const goal={type:"goal",side:"home"};a.event(goal);a.event(goal);
  assert.equal(count("goal"),1);
- session.finished=true;session.fulltimeShown=true;a.final();assert.equal(count("pip8"),7);
+ session.finished=true;session.fulltimeShown=true;a.final();assert.equal(count("ref-long"),5);
+ assert.deepEqual(items.filter(x=>x.id==="ref-long").map(x=>Math.round((x.node.stopAt-x.t)*1000)),[590,790,530,620,930]);
  const crowd=items.find(i=>i.id==="stands8").node;
- clock+=800;poll();assert.ok(!crowd.stopped);
+ clock+=2600;poll();assert.ok(!crowd.stopped);
  clock+=400;poll();assert.ok(crowd.stopped);
  handlers.click({target:{closest:()=>true},stopPropagation(){}});
- a.event({type:"foul",decisionId:"three"});assert.equal(count("pip8"),7);
+ a.event({type:"foul",decisionId:"three"});assert.equal(count("pip8"),2);
 });
