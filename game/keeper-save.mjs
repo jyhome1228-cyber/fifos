@@ -163,7 +163,7 @@ export function savePose(save,p,scale){
   const yaw=pitch+track+clamp(turn(pitch,Math.atan2(dx,dz)),-.52,.52)*bend;
   return {gather:true,kind:side<0?2:3,roll:0,lift:0,yaw,weight:weight*held,time:.333,
    crouch:bend*clamp(1.25-height/scale,.08,1),offsetX:clamp(dx-p.dir*.34*scale,-.55,.55)*low*bend,
-   offsetZ:dz*(.34+.32*low)*bend,low,
+   offsetZ:clamp(dz*(.34+.32*low),-.265,.265)*bend,low,
    point:{x:(e.end.x-.5)*105,y:height,z:(e.end.y-.5)*68},parry:hit.parry,seconds:t};
  }
  const aim=Math.atan2(dx,dz)-Math.atan2(side*1.72,.27);
