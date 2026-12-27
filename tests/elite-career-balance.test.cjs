@@ -7,14 +7,21 @@ for(const m of ["referees","engine","competitions","discipline","fitness","lineu
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,P=FIFOSPlayerPacks,R=FIFOSRoster,V=FIFOSLive;
 const leagues=[3,1].map(n=>C.world([require("../data/england-division-"+n+".json")])[0]);
 const club=C.world([require("../data/england-division-4.json")])[0].teams.find(t=>t.id==="ENG4-B");
-// Use the actual pack + registration path, with fixed random rolls solely
-// in this isolated QA career to obtain the same 97 card on every run.
+// New pack sales are closed. Exercise the actual registration path for
+// historical owned cards, using a valid pre-closure ledger in the test only.
 const catalog=P.catalog(P.validate(require("../data/special-players.json")),[...leagues,...C.world([require("../data/germany-division-1.json")])]);
 R.setCatalog(catalog);
 const legend=catalog.find(p=>p.id==="ELEVOS-BALLON-005");
 assert.equal(legend.overall,97);
 const winger=catalog.find(p=>p.id==="PACK-GER1-A-16");
 assert.equal(winger.overall,88);
+function ownedLegacyCard(career,p){
+ const old=career.specialPacks||{version:1,spent:0,owned:[],history:[]};
+ const cost=6,record={cardId:"card-"+(old.history.length+1),packId:"legendary",playerId:p.id,cost,openedAt:"2026-12-25T00:00:00.000Z"};
+ const next={...career,specialPacks:{version:old.version,spent:old.spent+cost,owned:[...new Set([...old.owned,p.id])],history:[...old.history,record]}};
+ assert.ok(P.ledger(next,catalog).owned.includes(p.id));
+ return next;
+}
 function setup(league,i,target,addWinger=false){
  const opponent=league.teams[i%league.teams.length],home=i%2===0?club:opponent,away=i%2===0?opponent:club;
  const staged={...league,teams:[club,opponent]},fixture={round:1,home:home.id,away:away.id};
@@ -22,11 +29,7 @@ function setup(league,i,target,addWinger=false){
  career={...career,fixtures:[FIFOSReferees.attach(career,fixture)]};
  let team=club,plan=L.defaultPlan(club),slot=L.slots(plan.formation).findIndex(s=>s.position==="ST");
  if(target){
-  const groups=P.eligible(catalog,[],"legendary"),index=groups.findIndex(g=>g.players.some(p=>p.id===target.id)),group=groups[index];
-  assert.ok(group);
-  const sum=groups.reduce((s,g)=>s+g.weight,0),rolls=[(groups.slice(0,index).reduce((s,g)=>s+g.weight,0)+group.weight/2)/sum,(group.players.findIndex(p=>p.id===target.id)+.5)/group.players.length];
-  const draw=P.open(career,catalog,"legendary",()=>rolls.shift());assert.equal(draw.player.id,target.id);
-  career=R.register(draw.next,catalog,club,target.id);
+  career=R.register(ownedLegacyCard(career,target),catalog,club,target.id);
   team=R.withTeam(career,club);
   plan=L.assign(team,plan,slot,target.id);
   const registered=team.players.find(p=>p.id===target.id);
@@ -34,11 +37,7 @@ function setup(league,i,target,addWinger=false){
   assert.equal(registered.overall,target.overall);
  }
  if(addWinger){
-  const groups=P.eligible(catalog,[],"legendary"),index=groups.findIndex(g=>g.players.some(p=>p.id===winger.id)),group=groups[index];
-  assert.ok(group,"88 winger in 80 pack");
-  const sum=groups.reduce((n,g)=>n+g.weight,0),rolls=[(groups.slice(0,index).reduce((n,g)=>n+g.weight,0)+group.weight/2)/sum,(group.players.findIndex(p=>p.id===winger.id)+.5)/group.players.length];
-  const draw=P.open(career,catalog,"legendary",()=>rolls.shift());assert.equal(draw.player.id,winger.id);
-  career=R.register(draw.next,catalog,club,winger.id);
+  career=R.register(ownedLegacyCard(career,winger),catalog,club,winger.id);
   team=R.withTeam(career,club);
   const lw=L.slots(plan.formation).findIndex(s=>s.position==="LW");assert.ok(lw>=0);
   plan=L.assign(team,plan,lw,winger.id);

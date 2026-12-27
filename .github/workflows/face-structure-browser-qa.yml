@@ -9,6 +9,9 @@ on:
       - 'game/celebration-pose.mjs'
       - 'game/portrait-mesh.mjs'
       - 'game/player-shape.mjs'
+      - 'game/spatial-engine.js'
+      - 'game/stadium-audio.js'
+      - 'game/match-display.js'
       - 'tests/face-structure-browser.test.mjs'
       - '.github/workflows/face-structure-browser-qa.yml'
   workflow_dispatch:
@@ -40,12 +43,14 @@ jobs:
       - name: Require production revision
         run: |
           for i in $(seq 1 36); do
-            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=flowhuman1" || true)
+            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=flowhuman2" || true)
             display=$(grep -o 'match-display.js?v=[^"]*' <<< "$html" | head -1 || true)
-            if [[ "$display" == *flowhuman1* ]]; then
+            engine=$(grep -o 'spatial-engine.js?v=[^"]*' <<< "$html" | head -1 || true)
+            sound=$(grep -o 'stadium-audio.js?v=[^"]*' <<< "$html" | head -1 || true)
+            if [[ "$display" == *flowhuman2* && "$engine" == *flowhuman2* && "$sound" == *flowhuman2* ]]; then
               js=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/$display" || true)
               if [[ "$js" == *flowhuman1* ]]; then
-                echo 'Verified deployed flowhuman1 renderer; no local fallback.'
+                echo 'Verified deployed flowhuman2 engine, audio and flowhuman1 renderer; no local fallback.'
                 exit 0
               fi
             fi
