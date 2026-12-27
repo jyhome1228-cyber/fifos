@@ -3466,8 +3466,12 @@ function dashboard(){
  try{return paintDashboard();}finally{dashboardTeams=null;}
 }
 function legacySpecialArchive(s){
- const rows=[["레전더리 리그","LEGENDARY",window.FIFOSLegendaryLeague],["스타 챌린저 리그","STAR-CHALLENGER",window.FIFOSStarChallengerLeague]];
- return '<section class="hub-panel"><h2>특별 대회 기록</h2><p>정규 커리어에서 분리되었습니다. 기존 대회 기록은 보존되며 새 참가 및 보상 지급은 종료되었습니다.</p>'+rows.map(([name,id,api])=>{const r=api?.current(s);return '<article class="hub-panel">'+cupLogo(id)+'<h3>'+name+'</h3><p>'+(r?esc(r.season||s.season)+' · '+({active:"진행 중단 · 보존",completed:"대회 완료",withdrawn:"참가 종료"}[r.status]||"참가 기록 보존"):"참가 기록 없음")+'</p>'+(r?'<details><summary>기존 경기 기록</summary>'+[...(r.rounds||[]).flatMap(x=>x.fixtures||[]),...(r.fixtures||[])].filter(f=>[f.home,f.away].includes(s.clubId)&&Number.isInteger(f.homeGoals)).map(f=>'<p>'+esc(f.round||"")+' · '+esc(rawClub(f.home)?.nameKo||f.home)+' '+f.homeGoals+' : '+f.awayGoals+' '+esc(rawClub(f.away)?.nameKo||f.away)+'</p>').join("")+'</details>':"")+'</article>'}).join("")+'</section>';
+ const rows=[["레전더리 리그","LEGENDARY",s.legendaryLeague,s.legendaryHistory||[]],["스타 챌린저 리그","STAR-CHALLENGER",s.starChallengerLeague,s.starChallengerHistory||[]]];
+ return '<section class="hub-panel"><h2>특별 대회 기록</h2><p>정규 커리어에서 분리되었습니다. 기존 대회 기록은 보존되며 새 참가 및 보상 지급은 종료되었습니다.</p>'+rows.map(([name,id,r,history])=>{
+ const records=history.slice().reverse().map(h=>'<div class="ll-history-row"><span>'+esc(h.season)+'</span><b>'+esc(h.stage||(h.rank?h.rank+"위":"참가 종료"))+'</b><span>'+esc(h.played!=null?h.played+"경기":"")+'</span></div>').join("");
+ const matches=r?[...(r.rounds||[]).flatMap(x=>x.fixtures||[]),...(r.fixtures||[])].filter(f=>[f.home,f.away].includes(s.clubId)&&Number.isInteger(f.homeGoals)):[];
+ return '<article class="hub-panel">'+cupLogo(id)+'<h3>'+name+'</h3>'+(r?'<p>'+esc(r.season||s.season)+' · '+({active:"진행 중단 · 보존",completed:"대회 완료",withdrawn:"참가 종료"}[r.status]||"참가 기록 보존")+'</p>':"")+(records||(!r?'<p>참가 기록 없음</p>':""))+(matches.length?'<details><summary>기존 경기 기록 '+matches.length+'건</summary>'+matches.map(f=>'<p>'+esc(f.round||"")+' · '+esc(rawClub(f.home)?.nameKo||f.home)+' '+f.homeGoals+' : '+f.awayGoals+' '+esc(rawClub(f.away)?.nameKo||f.away)+'</p>').join("")+'</details>':"")+'</article>';
+ }).join("")+'</section>';
 }
 function paintDashboard(){
  if(!CAREER_NAV.some(n=>n.tabs.includes(state.tab)))state.tab="overview";
