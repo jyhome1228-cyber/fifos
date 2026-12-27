@@ -41,3 +41,10 @@ test("worker replay yields without exposing partially restored frames",async()=>
  const result=await env.FIFOSAI.runAsync({},{},{},{},{},'balanced',{},[{minute:1}],true,prev);
  assert.equal(result.frames[0],prev[0]);assert.equal(count,6);assert.equal(yields,2);
 });
+test("cooperative substitution commits the bench and window only after a valid replay",async()=>{
+ const env={FIFOSLineup:{slots:()=>[{position:"CM"}],fit:()=>1,validate:(t,p)=>p},FIFOSAI:{runAsync:async()=>{throw Error("cancelled")}}};
+ vm.runInNewContext(source("live.js"),env);
+ const team={players:[{id:"a"},{id:"b"}]},s={minute:55,paused:true,subCount:0,windows:[],team,ownHome:true,plan:{ids:["a"],bench:["b"]},fixture:{report:{incidents:[]}},actions:[],frames:[]};
+ await assert.rejects(env.FIFOSLive.substitute(s,0,"b",true),/cancelled/);
+ assert.equal(s.subCount,0);assert.equal(s.windows.length,0);assert.equal(s.plan.ids[0],"a");
+});

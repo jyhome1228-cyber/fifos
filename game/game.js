@@ -3555,7 +3555,16 @@ function broadcastScore(s,visible=null){
 function fatigueAutoEnabled(){
  try{return localStorage.getItem("forza.autoFatigue")!=="off"}catch{return true}
 }
-function fatigueSub(s){
+// Hold the committed boundary while the replacement is computed.
+function queueReplacement(s,index,id){
+ const result=live.substitute(s,index,id,true);
+ if(!result?.then){s.autoRefresh=true;return;}
+ s.orderPending=true;
+ result.catch(error=>{s.actionError=error.message||"교체 실패";}).finally(()=>{
+  s.orderPending=false;s.autoRefresh=true;
+ });
+}
+function fatigueSub(s,cooperative=false){
  if(!s||s.paused||s.finished||s.orderPending||s.quick||s.minute<5||s.minute%5||s.minute>=90||s.autoChecked===s.minute||s.autoFatigue===false||s.subCount>=live.MAX_SUBS)return;
  s.autoChecked=s.minute;
  const slots=lineup.slots(s.plan.formation),energy=live.fitnessAt(s),level=id=>fitness.value(energy,id);
@@ -3570,6 +3579,7 @@ function fatigueSub(s){
    const rating=p=>lineup.fit(p,slots[i].position)*p.overall+level(p)*.15;
    const fresh=s.plan.bench.map(id=>byId.get(id)).filter(p=>p&&p.position!=="GK"&&!unavailable.has(p.id)&&level(p.id)>=68&&lineup.fit(p,slots[i].position)>0).sort((a,b)=>rating(b)-rating(a));
    if(!fresh.length)continue;
+   if(cooperative)return queueReplacement(s,i,fresh[0].id);
    live.substitute(s,i,fresh[0].id);
    s.autoRefresh=true;
    break;
@@ -4166,7 +4176,7 @@ function spatialPopup(s,e){
  broadcastAlert(e,item.visible);syncSpatialPopup(s);
 }
 function spatialNextMinute(s){
- fatigueSub(s);live.tick(s);if(s.minute===90){s.finished=false;s.paused=false;}
+ fatigueSub(s,true);if(s.orderPending)return;live.tick(s);if(s.minute===90){s.finished=false;s.paused=false;}
  s.spatialProgress=0;s.spatialRevealed=0;s.spatialDecisions=0;s.spatialIncidents=0;
 }
 // Bound the animation step at a consequential whistle, including at 45+ and 90+.
@@ -4390,7 +4400,7 @@ function injuryChange(s,e){
    (pos==="GK")===(p.position==="GK")&&!discipline.removed(s.fixture.report.incidents,p.id,s.minute));
   const score=p=>p.overall*lineup.fit(p,pos)+fitness.value(energy,p.id)*.15;
   const sub=available.sort((a,b)=>score(b)-score(a))[0];
-  if(sub){live.substitute(s,i,sub.id);s.autoRefresh=true;}
+  if(sub)queueReplacement(s,i,sub.id);
  }catch(err){s.actionError=err.message;s.autoRefresh=true;}
  finally{s.paused=wasPaused;}
 }
@@ -4485,7 +4495,7 @@ function spatialLoop(s){
     // Only the already committed minute may play while the new plan is
     // calculated. Never reveal an event from the superseded next minute.
     if(s.orderPending&&s.spatialProgress>=1)break;
-    if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);refresh=true;}
+    if(s.minute===0||s.spatialProgress>=1){if(s.minute>=90)break;spatialNextMinute(s);if(s.orderPending)break;refresh=true;}
     const span=minuteSpan(s),beforeAdded=addedClockMinute(s),remaining=(1-(s.spatialProgress||0))*span;
     const events=current().events;
     let distance=Math.min(rulingDistance(s,span,packet),cinematic?goalDistance(s,events,span):Infinity);
@@ -5113,7 +5123,13 @@ async function handleLive(b){
  if(s.paused&&!s.finished){try{
   if(b.dataset.liveOut!==undefined){const idx=Number(b.dataset.liveOut);if(live.canSub(s)&&Number.isInteger(idx)&&s.plan.ids[idx]){s.selectedOut=idx;s.selectedIn=null;}return refreshSubSelection(s,"out");}
   if(b.dataset.liveIn){if(live.canSub(s)&&Number.isInteger(s.selectedOut)&&s.plan.bench.includes(b.dataset.liveIn))s.selectedIn=b.dataset.liveIn;return refreshSubSelection(s,"in");}
-  if(b.dataset.action==="live-sub"){live.substitute(s,s.selectedOut,s.selectedIn);return refreshSubSelection(s,"done");}
+  if(b.dataset.action==="live-sub"){
+   s.orderPending=true;
+   try{await live.substitute(s,s.selectedOut,s.selectedIn,true);}
+   finally{s.orderPending=false;}
+   if(liveSession===s)return refreshSubSelection(s,"done");
+   return;
+  }
  }catch(err){s.actionError=err.message||"감독 지시 실패";return renderLive();}}
  if(b.dataset.speed){const n=Number(b.dataset.speed);if(live.SPEEDS.includes(n)&&!s.finished){s.speed=n;renderLive();}return;}
  switch(b.dataset.action){
