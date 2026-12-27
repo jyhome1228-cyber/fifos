@@ -59,6 +59,60 @@ export function prepareLook(ctx,source=null){
 }
 
 const rgb=c=>c?.length===3&&c.every(v=>Number.isFinite(v)&&v>=0&&v<=255);
+// Retain the original front island before the shared mobile atlas is reduced.
+export function faceSource(im){
+ const c=document.createElement('canvas');c.width=88;c.height=156;
+ const ctx=c.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(im,283*im.width/1312,8*im.height/1199,88*im.width/1312,156*im.height/1199,0,0,88,156);
+ return ctx.getImageData(0,0,88,156).data;
+}
+export function faceDetail(ctx,raw,look,mood){
+ if(!raw)return;
+ const patch=ctx.getImageData(283,8,88,156),dst=patch.data;
+ const h=seed(look.id),tone=rgb(look.skin)?look.skin:swatches[h&7];
+ const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7];
+ const beard=[0,0,.18,.32,.47,.11,0,.24][h>>>17&7];
+ const smile=mood==='goal',pain=mood==='pain';
+ const iris=[[75,48,32],[48,39,31],[67,56,37],[62,79,76]][h>>>21&3];
+ for(let y=40;y<154;y++)for(let x=-34;x<=34;x++){
+  const k=((y-8)*88+x+44)*4,d=Math.abs(x);
+  const grain=((Math.imul(k^h,0x45d9f3b)>>>24)/255-.5);
+  const edge=ramp(34,24,d)*ramp(154,143,y)*ramp(40,55,y);
+  const eye=ramp(68,78,y)*ramp(104,93,y)*ramp(3,10,d)*ramp(30,23,d);
+  const lip=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
+  const u=44+x+eye*Math.sign(x)*((h&7)-3.5)*.46+lip*x*((h>>>16&15)-7.5)*.014;
+  const tilt=((h>>>24&15)-7.5)*.016;
+  const brow=(pain?-3:smile?1.4:0)*ramp(89,76,y)*ramp(24,8,d);
+  const v=y-8+eye*(tilt*(d-16)+brow+((h>>>12&15)-7.5)*.16+
+   (pain?.70:smile?.32:.02)*(y-87)*ramp(76,84,y))
+   +lip*(ramp(3,18,d)*(smile?7.2:pain?-3.5:0)+((h>>>20&15)-7.5)*.19);
+  const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
+  const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
+  const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
+  const moustache=ramp(112,119,y)*ramp(127,121,y)*ramp(19,12,d)*ramp(0,4,d);
+  const fuzz=beard*Math.max(jaw,moustache*.83)*(.88+.74*grain)*(1-.87*lip);
+  const hairline=ramp(67,52,y+grain*4-d*.15)*(look.bald?0:.55);
+  for(let c=0;c<3;c++){
+   const i=q+c;
+   const src=(1-b)*((1-a)*raw[i]+a*raw[i+4])+b*((1-a)*raw[i+352]+a*raw[i+356]);
+   const factor=tone[c]/(c===0?205:c===1?152:117);
+   let value=src*(1+(factor-1)*ramp(30,104,src));
+   const colour=ramp(4.1,2.7,radius)*ramp(1,2.3,radius);
+   value+=colour*.42*(iris[c]-value);
+   value+=ramp(1.15,.25,Math.hypot(Math.abs(u-43)-19,v+8-86))*42;
+   // Narrow the lid in a wince. Raise the outer lip and relax the
+   // centre on scoring, leaving the neutral skin and hair unchanged.
+   const expression=smile||pain;
+   const mix=edge*(.47+.42*eye+(expression?.50:.32)*lip)*ramp(54,68,y);
+   if(smile)value*=1-.26*ramp(2.5,.35,Math.abs(v+8-129))*ramp(15,7,d);
+   let out=dst[k+c]+mix*(value-dst[k+c])+grain*edge*6;
+   out+=fuzz*(locks[c]*.65-out);
+   out+=hairline*edge*ramp(110,52,src)*(locks[c]*(1+.24*grain)-out);
+   dst[k+c]=out;
+  }
+ }
+ ctx.putImageData(patch,283,8);
+}
 export function applyLook(ctx,look={},source=null,regions=null){
  const {width,height,skin,hair,boot}=regions||prepareLook(ctx);
  const image=source||ctx.getImageData(0,0,width,height),pixels=image.data;
