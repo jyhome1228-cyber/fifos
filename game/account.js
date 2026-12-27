@@ -112,7 +112,14 @@ async function persistBackup(s){
 function backup(s){s.backupTail=s.backupTail.catch(()=>{}).then(()=>persistBackup(s)).catch(()=>{s.backupFailed=true;status("로컬 복구 백업 실패 · 클라우드 저장을 확인하세요.","error");});return s.backupTail;}
 function current(s){return session===s&&auth.currentUser?.uid===s.uid;}
 function publish(s){if(!current(s))return;if(s.error)status(s.error+" · 저장 재시도 또는 백업 다운로드","error");else if(s.pending.size)status("클라우드 저장 중…","pending");else status("클라우드 저장 완료","ok");}
-async function flush(s){
+// Every caller waiting for a save shares the same drain, even during tab switches.
+function flush(s){
+ if(s.inFlight)return s.inFlight;
+ const task=drain(s).finally(()=>{if(s.inFlight===task)s.inFlight=null});
+ s.inFlight=task;
+ return task;
+}
+async function drain(s){
  if(!current(s)||s.busy||s.error||!s.pending.size)return;
  s.busy=true;publish(s);
  try{
@@ -166,11 +173,12 @@ async function activeAdmin(user){
 async function useAccount(user,epoch){
  phase="loading";lastError="";listener();
  try{
+  const recovery=readBackup(user.uid).then(saved=>({saved}),()=>({failed:true,saved:[]}));
   const {managerPrizes}=await profile(user);
   const [loaded,isAdmin]=await Promise.all([Promise.all(SLOT_IDS.map(slot=>loadSlot(user.uid,slot))),activeAdmin(user)]);
   if(epoch!==authEpoch||auth.currentUser?.uid!==user.uid)return;
   const s=makeSession(user.uid,loaded,user);
-  let saved=[];try{saved=await readBackup(user.uid);}catch{s.backupFailed=true;}
+  const {saved,failed}=await recovery;if(failed)s.backupFailed=true;
   if(epoch!==authEpoch||auth.currentUser?.uid!==user.uid)return;
   for(const entry of saved){
    const slot=s.slots.find(x=>x.slot===entry.slot);if(!slot||!core.validSave(entry.record))continue;
