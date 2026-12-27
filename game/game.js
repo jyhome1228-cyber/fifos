@@ -3655,6 +3655,7 @@ function stageMatchPitch(s){
  });
 }
 function createMatchPitch(s,canvas,host,entry){
+ if(host)host._fixtureWeather=fixtureWeather(s);
  const controller=host&&s.frames?.length&&window.FIFOSMatchDisplay?window.FIFOSMatchDisplay.mount(canvas,host,selectPitchPlayer,(status,message)=>{
   if(entry){entry.status=status;entry.message=message;}
   if(status==="2d"&&message)s.matchView="2d";
@@ -4535,9 +4536,23 @@ function prematchLineupTeam(s,side){
 function prematchLineups(s){
  return '<div class="pm-lineup-switch" role="group" aria-label="선발 라인업 구단 선택">'+["home","away"].map(side=>'<button type="button" data-action="prematch-'+side+'" aria-pressed="'+(prematchSide===side)+'">'+esc(prematchTeam(s,side).nameKo)+' · '+(side==="home"?"홈":"원정")+'</button>').join("")+'</div><div class="pm-lineups" data-active-side="'+prematchSide+'">'+prematchLineupTeam(s,"home")+prematchLineupTeam(s,"away")+'</div>';
 }
+function fixtureWeather(s){
+ if(!window.ForzaWeather)return null;
+ if(s.weather)return s.weather;
+ const c=s.cupBase||s.previous,f=s.fixture,h=prematchTeam(s,"home");
+ const {days}=diaryDates(c),day=86400000;
+ let date=days[Math.min(days.length-1,c.round-1)];
+ if(s.cupBase&&!s.challengerBase&&!s.legendaryBase){
+  if(f.domestic)date=crown(c)?.current?.date||date;
+  else if(f.competition==="PO")date=days.at(-1)+((f.cup?.startsWith("결승")?15:5)+(f.leg===2?5:0))*day;
+  else if(days[f.leagueRound-1])date=days[f.leagueRound-1]-2*day;
+ }
+ if(!Number.isFinite(date))date=Date.UTC(parseInt(c.season,10)||2026,7,1);
+ return s.weather=window.ForzaWeather.forecast(date,h,f.away,f.competition||c.leagueId);
+}
 function prematchVenue(s){
  const h=prematchTeam(s,"home"),a=prematchTeam(s,"away"),venue=h.stadium||{};
- return '<div class="pm-venue"><div class="pm-venue-picture">'+stadiumPhoto(h,"pm-venue-photo")+'<div class="pm-venue-caption"><span>HOME STADIUM</span><h2>'+esc(venue.nameKo||venue.name||"홈 경기장")+'</h2></div></div><section class="pm-venue-details"><div class="pm-venue-header"><h3>경기장 정보</h3><p>'+esc(venue.name||"")+'</p></div><dl><div><dt>연고지</dt><dd>'+esc(venue.city||h.city||"—")+'</dd></div><div><dt>수용 인원</dt><dd>'+(Number.isFinite(venue.capacity)?num(venue.capacity)+"명":"—")+'</dd></div><div><dt>개장</dt><dd>'+esc(venue.openedYear?venue.openedYear+"년":"—")+'</dd></div></dl><div class="pm-venue-teams"><div>'+prematchCrest(h,"pm-lineup-crest")+'<span><small>HOME · 홈 · '+(s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(h.nameKo)+'</b></span></div><div>'+prematchCrest(a,"pm-lineup-crest")+'<span><small>AWAY · 원정 · '+(!s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(a.nameKo)+'</b></span></div></div></section></div><section class="pm-officials">'+(refereePanel(s.previous,s.fixture,"full",true)||'<p class="pm-empty">심판 배정 정보를 불러올 수 없습니다.</p>')+'</section>';
+ return '<div class="pm-venue"><div class="pm-venue-picture">'+stadiumPhoto(h,"pm-venue-photo")+'<div class="pm-venue-caption"><span>HOME STADIUM</span><h2>'+esc(venue.nameKo||venue.name||"홈 경기장")+'</h2></div></div><section class="pm-venue-details"><div class="pm-venue-header"><h3>경기장 정보</h3><p>'+esc(venue.name||"")+'</p></div><dl><div><dt>연고지</dt><dd>'+esc(venue.city||h.city||"—")+'</dd></div><div><dt>수용 인원</dt><dd>'+(Number.isFinite(venue.capacity)?num(venue.capacity)+"명":"—")+'</dd></div><div><dt>개장</dt><dd>'+esc(venue.openedYear?venue.openedYear+"년":"—")+'</dd></div></dl>'+(fixtureWeather(s)?window.ForzaWeather.markup(s.weather):'')+'<div class="pm-venue-teams"><div>'+prematchCrest(h,"pm-lineup-crest")+'<span><small>HOME · 홈 · '+(s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(h.nameKo)+'</b></span></div><div>'+prematchCrest(a,"pm-lineup-crest")+'<span><small>AWAY · 원정 · '+(!s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(a.nameKo)+'</b></span></div></div></section></div><section class="pm-officials">'+(refereePanel(s.previous,s.fixture,"full",true)||'<p class="pm-empty">심판 배정 정보를 불러올 수 없습니다.</p>')+'</section>';
 }
 const MATCH_LOADING_MS=3600;
 let matchLoadingTimer=null;

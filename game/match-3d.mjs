@@ -619,6 +619,7 @@ function applyConstants(avatar,constants){
   sharedPaint=await takeStadium(prepareStadium(colors,compact));
   if(stopped()){dispose();return null;}
   stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene);
+  const weatherFrame=globalThis.ForzaWeather?.mount(T,scene,ball,host,compact);
   // The pitch and stands never move. Shadow projection updates each visible
   // avatar's complete rig after posing. Avoid a second traversal of all 25
   // rigs in WebGLRenderer.render(), including the ones outside the camera.
@@ -1609,6 +1610,7 @@ function applyConstants(avatar,constants){
    if(volley&&shown===volley)ownerName.firstChild.data="발리슛 · "+(volley.name||volley.number);
    const hovered=!duel&&!airborne&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
+   weatherFrame?.(now,paused);
    const before=performance.now();renderer.render(scene,camera);const after=performance.now();
    // Start the fence timeout at submission, after the CPU has prepared
    // the frame. A slow draw must not count as time spent waiting for it.
