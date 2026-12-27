@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'player-cards.js'
+      - 'tests/player-cards.test.cjs'
       - 'collector-portrait-matte.js'
       - 'public/assets/brand/competitions/collector-*.svg'
       - 'data/stadium-assets.js'

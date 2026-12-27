@@ -24,7 +24,7 @@ const oldMoment={...P.validate(require("../data/special-players.json")).find(p=>
 assert.doesNotMatch(C.art(oldMoment,t,base,{caption:"ONE MOMENT"}),/ONE MOMENT/);
 assert.match(C.art(oldMoment,t,base),/원 모먼트/);
 const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null}};
-const ctx=vm.createContext({URL,console,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){}});ctx.window=ctx;
+const ctx=vm.createContext({URL,console,document:{addEventListener(){},getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){}});ctx.window=ctx;
 for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches","growth"])vm.runInContext(read("game/"+n+".js"),ctx);
 vm.runInContext(read("player-cards.js"),ctx);vm.runInContext(read("data/player-profiles.js"),ctx);
 const league=ctx.FIFOSCore.world([raw])[0],career=ctx.FIFOSCore.createCareer("테스트",league,t.id,"test-frame"),plan=ctx.FIFOSLineup.defaultPlan(t);
