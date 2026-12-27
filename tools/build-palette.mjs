@@ -14,6 +14,17 @@ for(const player of players){
  groups.get(path).push({player,col,row,cols,rows});
 }
 const canvas=createCanvas(64,64),out={},hex=rgb=>rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+// Reviewed against the cards at match zoom. Backlighting, angled poses
+// and vintage prints can obscure the actual crown contour.
+const reviewed={
+ 'ESP2-M-05':[4,[168,128,78]],'ESP2-M-21':[0],'ESP2-M-11':[4],'ESP2-M-25':[1],
+ 'ESP2-M-06':[0,[32,26,25]],'ESP2-M-17':[4],
+ 'ELEVOS-LEGEND-021':[1],'ELEVOS-PIONEERS-008':[0,[92,78,66]],
+ 'ELEVOS-LOST-NATIONS-003':[4],'ELEVOS-LOST-NATIONS-018':[4,[41,29,26]],
+ 'ELEVOS-MOMENT-018':[4],'ELEVOS-LOST-NATIONS-022':[4,[36,25,21]],
+ 'ELEVOS-BALLON-018':[5],'ELEVOS-LOST-NATIONS-024':[1],
+ 'SC-01-P05':[6],'SC-01-P10':[4],'SC-01-P17':[4],'SC-01-P11':[1]
+};
 let missing=0,low=0;
 for(const [path,items] of groups){
  const image=await loadImage(path),key=path.slice('public/assets/players/'.length);
@@ -22,10 +33,13 @@ for(const [path,items] of groups){
   const crop=[path,col/cols,row/rows,1/cols,1/rows];
   const colors=sample(image,crop,canvas);
   if(!colors.skin)Object.assign(colors,recover(key,image,crop,canvas));
+  const [cut,tint]=reviewed[player.id]||[];
+  if(tint)colors.hair=tint;
+  if(cut>0)colors.bald=false;
   const {skin,hair,bald}=colors;
   if(!skin){missing++;console.log('missing',key,player.id);continue}
   if(skin[1]<85)low++;
-  cells[row*cols+col]=hex(skin)+(hair?hex(hair):'')+haircut(canvas,colors)+(bald?'!':'');
+  cells[row*cols+col]=hex(skin)+(hair?hex(hair):'')+(cut??haircut(canvas,colors))+(bald?'!':'');
  }
 }
 console.log({missing,low,players:players.length,sheets:groups.size});
@@ -75,17 +89,18 @@ function haircut(canvas,{skin,hair,bald}){
  const center=columns.filter(c=>c.x>=25&&c.x<=38);
  if(center.length<7||diff<14)return '0';
  const mean=(a,k)=>a.reduce((s,c)=>s+c[k],0)/Math.max(1,a.length);
- const depth=mean(center,'depth'),top=mean(center,'top');
+ const depths=columns.map(c=>c.depth).sort((a,b)=>b-a);
+ const depth=mean(depths.slice(0,9).map(d=>({d})),'d'),top=mean(center,'top');
  const width=columns.filter(c=>c.top<top+5&&c.depth>=3).length;
  const l=center.filter(c=>c.x<32),r=center.filter(c=>c.x>=32);
  const slope=mean(l,'top')-mean(r,'top');
  const rough=mean(center.map((c,i)=>({d:i?Math.abs(c.top-center[i-1].top):0})),'d');
- if(depth<2.2)return '0';
- if(depth<4.2&&width<21)return '1';
- if(width>=23&&rough>.6)return '4';
+ if(depth<1.75)return '0';
+ if(depth<3.4&&width<21)return '1';
+ if(width>=20&&rough>.6)return '4';
  if(l.length>=4&&r.length>=4&&Math.abs(slope)>1.35)return slope>0?'3':'2';
  if(rough>.8||width>24)return '4';
- if(depth>6.3)return '5';
+ if(depth>6.8)return '5';
  if(depth>4.5&&rough<.38)return '6';
  return '1';
 }
