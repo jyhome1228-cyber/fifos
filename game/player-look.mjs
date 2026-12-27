@@ -64,7 +64,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
  const image=source||ctx.getImageData(0,0,width,height),pixels=image.data;
  const h=seed(look.id),face=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7],shoe=cleats[(h>>>16)&7];
- const shaved=look.bald===true,fade=look.cut==null?(h>>>25&3)*.13:[.48,.28,.18,.18,.08,.12,.22][look.cut];
+ const shaved=look.bald===true,fade=look.cut==null?(h>>>25&3)*.13:[.48,.28,.18,.18,.08,.12,.22][look.cut>=7?1:look.cut];
  const red=face[0]/205,green=face[1]/152,blue=face[2]/117;
  // Preserve local contrast and undertone. Specular highlights stay neutral
  // even for dark complexions. The number and all kit pixels are untouched.
@@ -121,7 +121,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
  }
  // Work on a small immutable crop so the two sides of the face sample
  // the same source. Coordinates refer to the original front UV island.
- const cut=look.cut??((h>>>24)%7),part=cut===2?1:cut===3?-1:0;
+ const cut=look.cut>=7?1:look.cut??((h>>>24)%7),part=cut===2?1:cut===3?-1:0;
  const left=Math.floor(278*sx),top=Math.floor(11*sy),right=Math.ceil(376*sx);
  const stride=(right-left)*4,patch=new Uint8ClampedArray(stride*(Math.ceil(164*sy)-top));
  for(let j=top;j<Math.ceil(164*sy);j++){

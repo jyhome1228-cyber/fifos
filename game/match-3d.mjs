@@ -1,10 +1,11 @@
+import {hairFitter} from './hair-models.mjs?v=hair20';
 import {medicalUnit} from './medical-scene.mjs?v=med55';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
-import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3';
-import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57';
+import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
+import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
@@ -384,6 +385,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
  let width=0,height=0,resizeFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
  const ray=V(),rollAxis=V(),glovePoint=V(),displayBall=V(),collect=r=>(resources.add(r),r);
+ const fitHair=hairFitter(collect);
  // A parry leaves the free arm out for balance. On a catch the second
  // glove closes around the ball and the leading arm comes in to the chest.
  const handStart=V(),handEnd=V(),aimDelta=new T.Quaternion(),identity=new T.Quaternion();
@@ -795,10 +797,12 @@ function applyConstants(avatar,constants){
    // change the mesh after fitting this player on the first frame.
    if(!!slot.look.bald!==!!look.bald)reshape(look);
    slot.look=look;slot.number=null;
+   fitHair(slot,look);
    if(lastInput?.options.paused)refreshPaused();
   });
   slot.number=null;
   reshape(slot.look);
+  fitHair(slot,slot.look);
  }
  function refreshPaused(){
   // Coalesce portrait loads and resize notifications into one paused draw.
@@ -1260,6 +1264,7 @@ function applyConstants(avatar,constants){
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
+    if(slot.hair)slot.hair.visible=slot.hasHairModel&&pixels>=26;
     const featured=appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,

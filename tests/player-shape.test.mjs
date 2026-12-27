@@ -59,3 +59,26 @@ const foot=squad[0].skin.skeleton.bones.find(b=>b.name==='footL');
 foot.rotation.x+=.32;
 assert.notDeepEqual(draw(squad),standing,'the footprint follows the animated foot');
 console.log('PASS: real GLB build proportions, 22 animated shadow casters and batch reset');
+
+// Reuse one actual GLB player slot for every possible incoming card.
+const {hairFitter,styles}=await import('../game/hair-models.mjs');
+const fit=hairFitter(asset=>asset),slot={skin:skinOf(avatar)},geometries=new Set();
+assert.equal(styles.length,20);
+for(let cut=0;cut<20;cut++){
+ const look={cut,hair:[54,41,33]},out=base.clone();
+ sculpt(base,out,buildFor({id:'p'+cut}),look);
+ assert.ok(out.array.every(Number.isFinite));
+ fit(slot,look);
+ if(cut<7)continue;
+ const mesh=slot.hair,g=mesh.geometry;
+ assert.equal(mesh.parent.name,'head');
+ assert.ok(mesh.visible&&g.attributes.position.array.every(Number.isFinite));
+ g.computeBoundingBox();
+ assert.ok(g.boundingBox.max.y>1.77&&g.boundingBox.max.y<1.91);
+ assert.ok(g.boundingBox.min.y>1.49&&g.boundingBox.min.z>-.22);
+ geometries.add(g);
+}
+assert.equal(geometries.size,13);
+fit(slot,{cut:1});assert.equal(slot.hair.visible,false);
+fit(slot,{cut:14});assert.ok(geometries.has(slot.hair.geometry));
+fit(slot,{cut:14,bald:true});assert.equal(slot.hair.visible,false);
