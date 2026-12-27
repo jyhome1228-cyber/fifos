@@ -437,6 +437,28 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  };
  const stopped=()=>disposed||!host.isConnected||cancelled();
  let volleyId=null,volleyAt=-Infinity;
+ const badges=[];
+ function showSkills(model,snap,labelHeight){
+  let used=0;
+  for(const e of (model.badges||[]).slice().reverse()){
+   const p=snap.players.find(p=>p.id===e.id),title=globalThis.ForzaHidden?.skills[e.key]?.[0];
+   if(!p||!title)continue;
+   let el=badges[used];
+   if(!el){
+    el=makeLabel("skill-badge");
+    el.style.cssText+=";background:#08213af5;color:#90eaff;border:1px solid #58cce4;padding:3px 6px;font-size:clamp(10px,1vw,13px);max-width:135px;white-space:nowrap;pointer-events:none;z-index:6";
+    badges.push(el);
+   }
+   label(el,p,labelHeight(p)+.18);
+   if(el.style.visibility==="hidden")continue;
+   el.firstChild.data=title;
+   const x=clamp((ray.x+1)*width*.5,55,width-55),y=(1-ray.y)*height*.5;
+   if(y<30)el.style.transform="translate("+Math.round(x)+"px,2px) translateX(-50%)";
+   if(badges.slice(0,used).some(other=>Math.abs(other.skillX-x)<108&&Math.abs(other.skillY-y)<26)){label(el,null);continue;}
+   el.skillX=x;el.skillY=y;used++;
+  }
+  for(let i=used;i<badges.length;i++)label(badges[i],null);
+ }
  const ownerName=makeLabel('ball-owner'),hoverName=makeLabel('hover-player');
  function label(el,p,top=2.28){
   if(!p){if(el.firstChild.data)el.firstChild.data='';if(el.style.visibility!=='hidden')el.style.visibility='hidden';return;}
@@ -562,7 +584,7 @@ function applyConstants(avatar,constants){
  let medics;
  function dispose(){
   medics?.dispose();
-  if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);ownerName.remove();hoverName.remove();
+  if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>el.remove());ownerName.remove();hoverName.remove();
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){
@@ -1785,11 +1807,14 @@ function applyConstants(avatar,constants){
    if(volley&&shown===volley)ownerName.firstChild.data="발리슛 · "+(volley.name||volley.number);
    const hovered=!duel&&!airborne&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
+   showSkills(model,snap,labelHeight);
+   if(model.badges?.some(e=>e.id===shown?.id))label(ownerName,null);
+   if(model.badges?.some(e=>e.id===hovered?.id))label(hoverName,null);
    turfFX?.end(displayBall,physicsDt,cut);
    weatherFrame?.(now,paused);
    const before=performance.now();
    if(options.medical){
-    label(ownerName,null);label(hoverName,null);
+    label(ownerName,null);label(hoverName,null);badges.forEach(el=>label(el,null));
     if(!medics){
      const kit=kitTexture(cleaned,'#f55024','#14293b');
      const jersey=document.createElement('canvas');jersey.width=kit.width;jersey.height=kit.height;

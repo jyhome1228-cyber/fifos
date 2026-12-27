@@ -41,13 +41,16 @@
   }
   const bought=(career.signings||[]).map(x=>x.player);
   if(bought.length)team={...team,players:[...team.players.filter(p=>!bought.some(q=>q.id===p.id)),...bought]};
-  const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;const stored=new Set([...(career.freeAgents||[]).map(p=>p.id),...clubCards(career).map(p=>p.id),...(career.sales||[]).map(s=>s.player.id)]);if(!list.length&&!log?.stars?.size&&!log?.levels.size&&!growthLog&&!stored.size)return team;
+  const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;const stored=new Set([...(career.freeAgents||[]).map(p=>p.id),...clubCards(career).map(p=>p.id),...(career.sales||[]).map(s=>s.player.id)]);if(!list.length&&!log?.stars?.size&&!log?.levels.size&&!growthLog&&!stored.size&&!career.hiddenSkills)return team;
   const ids=new Set(list.map(p=>p.id)),players=[...team.players.filter(p=>!ids.has(p.id)&&!stored.has(p.id)),...list.map(refreshProfile)];
-  return {...team,...(stored.size?{startingXI:career.lineup?.ids||team.startingXI.filter(id=>!stored.has(id))}:{}),players:players.map(p=>{const trained=growthLog?growth.apply(career,p,growthLog):p;return log?enhance.player(career,trained,log):trained;})};
+  return {...team,...(stored.size?{startingXI:career.lineup?.ids||team.startingXI.filter(id=>!stored.has(id))}:{}),players:players.map(p=>{const trained=growthLog?growth.apply(career,p,growthLog):p;const player=log?enhance.player(career,trained,log):trained;
+   const fixed=root.ForzaHidden?.signature(player),slots=career.hiddenSkills?.players?.[p.id]?.slots;
+   if(!fixed&&!slots)return player;
+   return {...player,matchSkills:fixed?[fixed,slots?.[1]].filter(Boolean):slots.slice(0,2).filter(Boolean)};})};
  }
  function withLeague(career,league){
   if(league&&career&&league.id!==career.leagueId&&(career.signings?.some(x=>league.teams.some(t=>t.id===x.seller))||career.sales?.some(x=>league.teams.some(t=>t.id===x.buyer))||career.leagueDeals?.some(x=>league.teams.some(t=>t.id===x.seller||t.id===x.buyer))))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
-  if(!league||league.id!==career?.leagueId||(!career.leagueDeals?.length&&!career.freeAgents?.length&&!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!career.starAttempts?.length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
+  if(!league||league.id!==career?.leagueId||(!career.hiddenSkills&&!career.leagueDeals?.length&&!career.freeAgents?.length&&!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!career.starAttempts?.length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
   return {...league,teams:league.teams.map(t=>withTeam(career,t))};
  }
  function register(career,players,team,id){

@@ -7,19 +7,36 @@
   finish:["침착한 마무리","골키퍼와 일대일","슈팅 +3"], volley:["발리 스페셜리스트","발리 슈팅","슈팅 +4"],
   rebound:["세컨드 볼","선방 후 2초 내 재슈팅","슈팅 +3"], reflex:["반사 신경","근거리 슈팅 방어","반응 +4"],
   catch:["철벽 캐칭","정면 슈팅 처리","핸들링 +4"], rush:["일대일 수호자","일대일 방어","위치 선정 +3"],
-  kick:["롱킥 배급","역습 시작 킥","킥 +4"], dive:["다이빙 마스터","골문 구석 슈팅 방어","다이빙 +4"]
+  kick:["롱킥 배급","역습 시작 킥","킥 +4"], dive:["다이빙 마스터","골문 구석 슈팅 방어","다이빙 +4"],
+  penaltySave:["승부사","페널티킥 방어","반응 +4"],
+  short:["패스 장인","15m 이내 연결","패스 +2"],long:["롱패스 장인","30m 이상 패스","패스 +3"],
+  switchPlay:["전환의 달인","좌우 22m 이상 전환","패스 +3"],cross:["핀포인트 크로스","오픈 플레이 크로스","패스 +4"],
+  wall:["원투 마스터","원투패스","패스 +4"],shield:["볼 키핑","태클을 등지고 방어","피지컬 +4"],
+  feint:["페인트 마스터","헛다리 동작 중 경합","드리블 +4"],touch:["퍼스트 터치","지상 패스 받기","드리블 +2"],
+  recover:["복귀 본능","수비 진영 복귀 질주","스피드 +2"],block:["육탄 방어","슈팅 차단","수비 +4"],
+  distance:["중거리 포","20m 이상 중거리 슛","슈팅 +3"],header:["파워 헤더","헤더 슈팅","피지컬 +4"],
+  freeKick:["프리킥 스페셜리스트","직접 프리킥","슈팅 +4"],penalty:["강심장","페널티킥","슈팅 +3"],
+  tight:["각도 파괴자","측면 사각 슈팅","슈팅 +3"]
  };
- function pool(p){
+ function legacyPool(p){
   if(p.position==="GK")return ["reflex","catch","rush","kick","dive"];
   const shared=["escape","through","sprint","aerial"];
   if(/^(CB|RB|LB|RWB|LWB|DM|CDM|DF|SW)$/.test(p.position))return [...shared,"tackle","read"];
   const attack=["finish","volley","rebound"];
   return /^(ST|CF|FW|LW|RW|SS)$/.test(p.position)?[...shared,...attack]:[...shared,"read","tackle",...attack];
  }
+ function pool(p){
+  const original=legacyPool(p);
+  if(p.position==="GK")return [...original,"penaltySave"];
+  const extras=["short","long","switchPlay","cross","wall","shield","feint","touch"];
+  if(original.includes("tackle"))extras.push("recover","block");
+  if(original.includes("finish"))extras.push("distance","header","freeKick","penalty","tight");
+  return original.concat(extras);
+ }
  function signature(p){
   if(root.FIFOSPlayerCards.edition(p)!=="legend")return null;
   let n=0;for(const ch of p.id)n=(Math.imul(n,31)+ch.charCodeAt(0))>>>0;
-  const keys=pool(p);return keys[n%keys.length];
+  const keys=legacyPool(p);return keys[n%keys.length];
  }
  function inspect(c,p){
   const book=c.hiddenSkills||{spent:0,players:{}},row=book.players[p.id]||{};
@@ -71,7 +88,7 @@
     (q?'<h3>후보 3개 중 하나를 선택하세요</h3><div class="hs-choices">'+q.ids.map(k=>'<button data-equip="'+k+'">'+desc(k)+'<b>'+(s.slots[q.slot]?'교체하기':'장착하기')+'</b></button>').join("")+'</div>'+
      (s.slots[q.slot]?'<button class="hs-keep" data-keep>기존 유지 · 후보 포기</button>':'')+'<p>닫아도 후보가 저장됩니다. 선택하면 나머지 후보는 사라집니다.</p>':
      '<p>슬롯마다 첫 뽑기는 무료입니다. 교체 후보를 뽑으면 1장이 사용되며 기존 스킬을 유지해도 반환되지 않습니다. 공식 리그·컵 합산 5경기마다 1장을 받습니다.</p>')+
-    '<p>현재는 장착과 교체가 가능합니다. 경기 효과는 다음 업데이트에서 적용됩니다.</p><output role="status">'+esc(note)+'</output></section>';
+    '<p>실시간 경기에서 조건을 만족하면 자동 발동합니다. 같은 판정에는 스킬 하나만 적용됩니다.</p><output role="status">'+esc(note)+'</output></section>';
   }
   dialog.onclick=e=>{
    const b=e.target.closest("button");if(!b||b.disabled||!dialog.contains(b))return;
@@ -87,5 +104,5 @@
   };
   paint();dialog.showModal();
  }
- root.ForzaHidden={inspect,change,trigger,open};
+ root.ForzaHidden={skills,pool,signature,inspect,change,trigger,open};
 })(globalThis);
