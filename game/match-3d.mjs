@@ -8,12 +8,12 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
 import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67';
-import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {contactPose,resetContact} from './contact-pose.mjs?v=flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
@@ -1526,7 +1526,8 @@ function applyConstants(avatar,constants){
     const fake=feint?(duel.exit||0)*carryWeight*smooth(0,.135,duel.age)*(1-smooth(.135,.35,duel.age)):0;
     const arc=Math.sin(Math.PI*circle)*carryWeight;
     const burst=duel?.burstAge??-1;
-    const rush=smooth(.015,.22,burst)*(1-smooth(.26,.66,burst))*carryWeight;
+    const runLoad=smooth(1.2,6.5,p.speed);
+    const rush=smooth(.015,.24-.065*runLoad,burst)*(1-smooth(.26,.66,burst))*carryWeight;
     const shield=duel?.kind==="shield";
     const sway=duel?carryWeight*clamp(duel.lean*(feint?.44:shield?.32:.25),-.18,.18):0;
     let brace=-slot.bank-sway;
@@ -1782,10 +1783,10 @@ function applyConstants(avatar,constants){
      slot.carryPose=joints;
      // Sweep inside to outside over the ball, then drive off the other leg.
      const sign=duel.exit||1,k=sign>0?0:3;
-     const sweep=arc*Math.cos(Math.PI*circle)*1.12;
+     const sweep=arc*Math.cos(Math.PI*circle)*(1.13-.23*runLoad);
      const transfer=carryWeight*smooth(.21,.35,duel.age??-1)*(1-smooth(.35,.53,duel.age??-1));
      const cross=arc*smooth(.24,.66,circle);
-     const driveOff=carryWeight*smooth(0,.10,burst)*(1-smooth(.10,.29,burst));
+     const driveOff=carryWeight*smooth(0,.115,burst)*(1-smooth(.115,.33,burst))*(.76+.24*runLoad);
      joints[k][0].rotateX(-.52*arc-.18*cross-.13*driveOff);
      joints[k][0].rotateZ(sign*.81*sweep);
      joints[k+1][0].rotateX(.53*arc+.35*cross+.15*driveOff);
@@ -2157,6 +2158,8 @@ function applyConstants(avatar,constants){
     }
    }
    if(!options.medical||!medics.render(options.medical,players,camera,renderer,ball,ground))renderer.render(scene,camera);
+   if(save?.event?.secondEffort&&save.event.type==="save"&&Math.abs(save.seconds)<.26&&!host.dataset.returnSave)host.dataset.returnSave="1";
+   if(model.challenge?.kind==="tackle"&&Math.abs(model.challenge.age)<.24&&!host.dataset.tackleSeen)host.dataset.tackleSeen="1";
    if(marker&&nearestGap<3.6&&!host.dataset.markRead)host.dataset.markRead="1";
    if(model.phase==="골키퍼 쳐내기"&&snap.players.some(q=>q.side==="home"&&q.spill>.12)&&
       snap.players.some(q=>q.side==="away"&&q.spill>.12))host.dataset.spillRace=clock.toFixed(4);

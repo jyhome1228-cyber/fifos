@@ -1,0 +1,41 @@
+name: Seasonal five consecutive fixtures
+on:
+  push:
+    branches: [main]
+    paths: ['tests/five-fixtures.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stadium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install chromium --with-deps
+      - run: |
+          unset CAREER_QA_URL
+          for i in {1..90}; do
+          if curl -fsSL "https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i" | grep -F -- 'flow10b-' >/dev/null; then
+            export CAREER_QA_URL="https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i"
+            break
+          fi
+          sleep 5
+          done
+          echo "Weather host ${CAREER_QA_URL:?Waiting for production deployment timed out}"
+          node tests/five-fixtures.mjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: five-${{ matrix.device }}
+          path: five-*.jpg

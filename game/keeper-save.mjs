@@ -151,10 +151,14 @@ export function savePose(save,p,scale){
  const distance=Math.hypot(dx,dz);
  const regain=hit.parry?.95+.36*ease(.8,3,distance):1.48;
  let t=seconds;
- if(t<0&&hit.reaction)t*=.76/(save.windup||hit.reaction);
+ if(t<0&&(save.windup||hit.reaction))t*=.76/(save.windup||hit.reaction);
+ // On a quick return shot, load the supporting leg before reaching again.
+ // Keep both end poses and the instant of glove contact unchanged.
+ if(save.repeat&&t<0&&t>-.76)
+  t-=.045*Math.sin(Math.PI*ease(-.76,0,t));
  else if(t>0&&hit.parry){
   const duration=hit.gather ? .64 : regain+.10;
-  const end=clamp(save.recoverBy??duration,.01,duration);
+  const end=clamp(save.recoverBy??hit.recoverBy??duration,.01,duration);
   t*=duration/end;
  }else if(t>0&&hit.scoop)t*=1.23/.87;
  const reach=ease(-.62,0,t),land=ease(.035,.46,t);
@@ -187,7 +191,7 @@ export function savePose(save,p,scale){
  const roll=-side*power*(angle+(.96-angle)*land+(hit.parry?.085:0)*ease(0,.12,t)*(1-ease(.12,.38,t)));
  // The legs compress slightly before takeoff. Zero at impact,
  // preserving both the glove target and the real ball trajectory.
- const load=Math.sin(Math.PI*ease(-.76,-.37,t));
+ const load=(save.repeat?1.65:1)*Math.sin(Math.PI*ease(-.76,-.37,t));
  const clearance=.46*Math.abs(Math.sin(roll))-.025*load+.035*push;
  const jump=Math.max(0,height/scale-1.23*Math.cos(angle)+.72*Math.sin(angle));
  const lift=scale*(clearance+jump*reach*(1-land)+.16*Math.sin(Math.PI*reach)-.055*ease(.23,.45,t)*(1-ease(.45,.68,t)));
