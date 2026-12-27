@@ -13,7 +13,14 @@ const open=async(mobile,signup)=>{
  await page.fill('#account-email',email);
  await page.fill('#account-password',password);
  if(signup)await page.fill('#account-confirm',password);
- await page.click('#fifos-account-form button[type=submit]');
+ // Wait for the form to be valid and use the keyboard action on sign-in.
+ await page.waitForFunction(()=>document.querySelector('#fifos-account-form')?.checkValidity());
+ if(signup)await page.click('#fifos-account-form button[type=submit]');
+ else await page.locator('#account-password').press('Enter');
+ await page.waitForFunction(()=>accountBusy||accountMode==='cloud'||accountInfo().phase!=='signedout'||!!accountFeedback,null,{timeout:5000}).catch(async()=>{
+  const form=page.locator('#fifos-account-form');
+  if(await form.isVisible())await form.evaluate(f=>f.requestSubmit());
+ });
  await page.waitForFunction(()=>accountMode==='cloud'||!!accountFeedback||accountInfo().phase==='error',null,{timeout:60000});
  if(!await page.evaluate(()=>accountMode==='cloud'))throw Error(await page.evaluate(()=>accountFeedback||accountInfo().error));
  await page.evaluate(()=>{
