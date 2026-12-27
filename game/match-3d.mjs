@@ -1,12 +1,12 @@
 import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b';
-import {medicalUnit} from './medical-scene.mjs?v=med55';
+import {medicalUnit} from './medical-scene.mjs?v=med55-form60';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
@@ -1815,14 +1815,23 @@ function applyConstants(avatar,constants){
    const before=performance.now();
    if(options.medical){
     label(ownerName,null);label(hoverName,null);badges.forEach(el=>label(el,null));
+    const injured=players.find(p=>p.id===options.medical.event.playerId);
+    if(injured){
+     shirt(injured,injured.number??1);
+     if(injured.kit.width<512)closeTexture(injured,0);
+    }
     if(!medics){
-     const kit=kitTexture(cleaned,'#f55024','#14293b');
+     fullSource??=kitSource(atlas,false);
+     const kit=kitTexture(fullSource,'#f55024','#14293b');
      const jersey=document.createElement('canvas');jersey.width=kit.width;jersey.height=kit.height;
      const ctx=jersey.getContext('2d'),image=ctx.createImageData(kit.width,kit.height);
      image.data.set(kit.pixels);ctx.putImageData(image,0,0);
      const map=collect(makeTexture(jersey,sourceMesh.material.map));
      const mat=collect(software?new T.MeshBasicMaterial({map}):new T.MeshLambertMaterial({map}));
-     medics=medicalUnit(scene,gltf.scene,lods.high,clips,a=>applyConstants(a,gaitData.constants),mat,collect);
+     const staffShape=collect(lods.high.clone());
+     sculpt(sourceMesh.geometry.attributes.position,staffShape.attributes.position,buildFor({id:'medical'}));
+     if(!software)staffShape.computeVertexNormals();
+     medics=medicalUnit(scene,gltf.scene,staffShape,clips,a=>applyConstants(a,gaitData.constants),mat,collect,fitHair);
     }
    }
    if(!options.medical||!medics.render(options.medical,players,camera,renderer,ball,ground))renderer.render(scene,camera);
