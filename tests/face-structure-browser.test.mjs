@@ -84,7 +84,14 @@ try{
   while(Date.now()-start<300000){
    if(await page.locator('#postmatch-heading').count())break;
    const save=page.locator('[data-action="live-save"]');
-   if(await save.isVisible()){await save.click();break;}
+   if(await save.isVisible()){
+    // The disabled "경기 결과 준비" button is shown while finalisation is
+    // asynchronous, then the game may navigate automatically. Never wait
+    // for a button that can disappear before it becomes enabled.
+    if(await save.isEnabled())await save.click({timeout:3000}).catch(()=>{});
+    await page.waitForTimeout(180);
+    continue;
+   }
    const frame=await page.evaluate(()=>{
     const h=document.querySelector('#broadcast-pitch3d'),s=typeof liveSession!=='undefined'?liveSession:null;
     return h?{...h.dataset,goal:s?.goalScene?.elapsedMs??null,goalMinute:s?.goalScene?.event?.minute??null,score:document.querySelector('#broadcast-score')?.textContent}:null;
@@ -95,7 +102,7 @@ try{
     // A real goal from the simulation must invoke the close face pool.
     // Take a viewport screenshot while at least the scorer and a teammate
     // are both using the detailed mesh, not a staged or synthetic avatar.
-    if(Number(frame.portraitFaces)>=2&&Number(frame.celebrationMs)>=900&&frame.goalMinute!=null&&captureCount<2&&!captures.some(c=>c.match===match&&c.minute===frame.goalMinute)){
+    if(Number(frame.portraitFaces)>=2&&Number(frame.celebrationMs)>=2100&&frame.goalMinute!=null&&captureCount<2&&!captures.some(c=>c.match===match&&c.minute===frame.goalMinute)){
      const filename=prefix+'-match'+match+'-goal'+frame.goalMinute+'.png';
      await host.screenshot({path:filename});
      captures.push({match,minute:frame.goalMinute,faces:Number(frame.portraitFaces),elapsedMs:Number(frame.celebrationMs),score:frame.score,file:filename});
@@ -110,6 +117,7 @@ try{
   const p95=samples.map(s=>Number(s.p95)).filter(Number.isFinite);
   const fit=samples.map(s=>Number(s.portraitFitMaxMs)).filter(Number.isFinite);
   matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),maxPortraitFitMs:Math.max(0,...fit),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0))});
+  console.log('FACE_QA_MATCH '+JSON.stringify({device,...matches.at(-1),captures:captures.filter(c=>c.match===match)}));
   await page.screenshot({path:prefix+'-result'+match+'.png'});
   const ceremony=page.locator('#crown-show[open] [data-end-show]');
   for(let i=0;i<3&&await ceremony.isVisible();i++)await ceremony.click();
@@ -128,6 +136,8 @@ try{
  assert.deepEqual(serverErrors,[]);
  assert.ok(monitor.maxGap<7000,'no seven-second browser stall');
 }finally{
+ const monitor=await page.evaluate(()=>window.__faceQa).catch(()=>null);
+ writeFileSync(prefix+'-partial.json',JSON.stringify({device,matches,captures,monitor,errors,crashes,serverErrors},null,2));
  await page.screenshot({path:prefix+'-final.png'}).catch(()=>{});
  await browser.close();
 }
