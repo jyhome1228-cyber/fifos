@@ -51,11 +51,33 @@ test("cup artwork is wired into domestic and European competition views and the 
  assert.match(css,/@media\(max-width:680px\)/);
 });
 
-test("league podium uses its national cup only when the managed team wins",()=>{
+test("all ten active divisions have independent transparent championship trophies, not shared cup art",()=>{
+ const ids=["ENG1","ENG2","ENG3","ENG4","GER1","GER2","FRA1","FRA2","ITA1","ITA2"];
+ const hashes=new Set();
+ for(const id of [...ids,"ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"]){
+  const webp=fs.readFileSync(path.join(__dirname,"../public/assets/brand/trophies",id+"-3D.webp"));
+  assert.equal(webp.toString("ascii",12,16),"VP8X");
+  assert.ok(webp[20]&0x10,"alpha channel");
+  assert.ok(webp.length<250000,"optimized artwork");
+  hashes.add(crypto.createHash("sha256").update(webp).digest("hex"));
+  if(ids.includes(id)){
+   assert.equal(webp.readUIntLE(24,3)+1,768);
+   assert.equal(webp.readUIntLE(27,3)+1,960);
+   assert.match(ctx.competitionTrophy(id,"test"),new RegExp("/trophies/"+id+"-3D\\.webp\\?v=league3d1"));
+  }
+ }
+ assert.equal(hashes.size,18);
+ assert.equal(ctx.competitionTrophy("ESP1","test"),"");
+ assert.match(section("function leagueCabinet(","function worldSeasonPanel("),/competitionTrophy\(id,"league-cabinet-art"\)/);
+ assert.match(section("function worldSeasonPanel(","function rankPanel("),/competitionTrophy\(id,"league-display-trophy"\)/);
+ assert.match(section("function rankPanel(","function diaryDates("),/competitionTrophy\(l.id,"league-display-trophy"\)/);
+});
+
+test("league podium uses its division-specific trophy only when the managed team wins",()=>{
  const own={id:"G",rank:1,points:64,w:18,d:10,l:10,gf:63,ga:37};
  for(const league of ["ENG1","ENG2","ENG3","ENG4","FRA1","FRA2","GER1","GER2","ITA1","ITA2"]){
   const html=ctx.seasonPodium(league,own,null,{});
-  assert.ok(html.includes("/trophies/"+league.slice(0,3)+"-CUP-3D.webp"));
+  assert.ok(html.includes("/trophies/"+league+"-3D.webp?v=league3d1"));
   assert.match(html,/CHAMPIONS/);
   assert.match(html,/data-won="true"/);
   assert.match(html,/class="champion-scene champion-cinema"/);

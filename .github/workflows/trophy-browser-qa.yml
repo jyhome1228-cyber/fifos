@@ -1,0 +1,51 @@
+name: Competition trophy browser QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'game/cup-trophy-art.css'
+      - 'public/assets/brand/trophies/*-3D.webp'
+      - 'tests/trophy-art.test.cjs'
+      - 'tests/trophy-browser.test.mjs'
+      - '.github/workflows/trophy-browser-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trophy:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [pc, mobile]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/trophy-art.test.cjs tests/special-trophy-art.test.cjs
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Wait for this production trophy build
+        run: |
+          for i in $(seq 1 40); do
+            html=$(curl -fsSL --max-time 10 'https://forzaeleven.com/game/?trophy-qa=1' || true)
+            if printf '%s' "$html" | grep -qF 'cup-trophy-art.css?v=2-league3d1' && printf '%s' "$html" | grep -qF 'cup3d1-league3d1'; then
+              echo 'Production trophy build confirmed'; exit 0
+            fi
+            sleep 8
+          done
+          echo '::error::Production deployment is not yet confirmed.'; exit 1
+      - name: Verify 18 trophy assets, rank views and cabinet
+        env:
+          TROPHY_QA_DEVICE: ${{ matrix.device }}
+          TROPHY_QA_URL: https://forzaeleven.com
+        run: node tests/trophy-browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trophy-qa-${{ matrix.device }}
+          path: trophy-qa-*.png
+          if-no-files-found: warn

@@ -18,7 +18,7 @@ test("two transparent original WebP trophies are shared by league hub, result an
  const home=ctx.specialCompetitionHub({season:"2026/27",clubId:"HOME"});
  assert.equal((home.match(/class="sp-hub-trophy"/g)||[]).length,2);
  for(const id of files)assert(home.includes(id+"-3D.webp"));
- assert.match(ctx.competitionTrophy("ENG1","honour"),/ENG-CUP-3D\.webp/);
+ assert.match(ctx.competitionTrophy("ENG1","honour"),/ENG1-3D\.webp/);
  assert.match(ctx.competitionTrophy("CEC","honour"),/CEC-3D\.webp/);
  assert.equal(ctx.competitionTrophy("OUTSIDE","honour"),"");
 });

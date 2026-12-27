@@ -21,3 +21,18 @@
  #game-app .cup-art-banner .cup-display-trophy{grid-column:2;grid-row:1 / span 2;height:110px;align-self:center}
  #game-app .cup-cabinet .cup-cabinet-art{width:36px;height:45px}
 }
+
+/* Division-specific championship artwork; keep league logo and title readable. */
+#game-app .league-trophy-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,132px);align-items:center;gap:12px;min-height:112px;padding:8px 12px;margin:0 0 12px;background:linear-gradient(110deg,#edf2f7,#fff);border:1px solid #d8e0e8}
+#game-app .league-trophy-header .league-trophy-copy{min-width:0;overflow-wrap:anywhere}
+#game-app .league-trophy-header .competition-label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+#game-app .league-trophy-header .league-trophy-copy>small,#game-app .league-trophy-header .league-trophy-copy>span{color:#51657b;font-size:12px}
+#game-app .league-trophy-header .league-display-trophy{display:block;width:100%;height:112px;object-fit:contain;justify-self:end;filter:drop-shadow(0 5px 6px #101b2c38);pointer-events:none}
+#game-app .league-cabinet .league-cabinet-art{display:block;width:44px;height:54px;object-fit:contain;flex:none}
+#game-app .league-cabinet .title-empty .league-cabinet-art{filter:grayscale(1);opacity:.48}
+@media(max-width:680px){
+ #game-app .league-trophy-header{grid-template-columns:minmax(0,1fr) 78px;gap:6px;padding:8px;min-height:88px}
+ #game-app .league-trophy-header .league-display-trophy{height:86px}
+ #game-app .league-trophy-header .competition-label{font-size:16px;gap:5px}
+ #game-app .league-cabinet .league-cabinet-art{width:36px;height:45px}
+}
