@@ -101,6 +101,12 @@
 #game-app .negotiation [role=status]{font-size:13px;line-height:1.45;word-break:keep-all}
 #game-app .negotiation .bid-options{grid-auto-columns:minmax(0,1fr)}
 #game-app .negotiation .bid-options button{min-width:0;overflow-wrap:anywhere}
+#game-app .negotiation>div:first-child{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#game-app .negotiation button[data-bid]{border:0;border-radius:0;color:white;background:#173d5c;font-weight:700;cursor:pointer}
+#game-app .negotiation button[data-bid=cancel],#game-app .negotiation button[data-bid]:disabled{background:#e0e8ef;color:#294259}
+#game-app .negotiation button[data-bid]:enabled:hover{background:#265674;color:white}
+#game-app .negotiation button[data-bid]:disabled{cursor:default}
+
 #game-app .negotiation .tm-peer{border-top:1px solid #d4dee8;padding-top:8px;font-size:12px}
 @media(max-width:480px){#game-app .bid-box.negotiation{padding:9px;gap:7px}#game-app .negotiation .bid-options button{font-size:12px}}
 
