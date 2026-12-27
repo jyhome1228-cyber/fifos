@@ -151,3 +151,16 @@
  @keyframes su-ring{from{opacity:.9;transform:scale(.12)}to{opacity:0;transform:scale(1.05)}}
  @keyframes su-trail{0%{transform:rotate(var(--angle)) translateY(0);opacity:0}36%{opacity:1}100%{transform:rotate(var(--angle)) translateY(var(--reach)) scale(.3);opacity:0}}
 }
+
+/* Five-star cards */
+#game-app .fe-card.card-art.fe-apex{border-color:#865421;box-shadow:0 0 0 1px #f2d18b,0 5px 14px #091c3436}
+#game-app .fe-card.fe-apex:not([data-edition]){background:radial-gradient(ellipse at 50% 40%,#fff 10%,#fff9e8 42%,transparent 72%),repeating-conic-gradient(from 20deg at 50% 62%,#e9bd69 0deg,#fff1bf 11deg,#bc853a 12deg,#ffe3a3 22deg)}
+#game-app .fe-apex .fe-apex-trim{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+#game-app .fe-card.fe-apex .card-name:has(.fe-stars){background:linear-gradient(115deg,#112844,#081525 60%,#253957);color:#fff;padding:1% 6% 2%;box-sizing:border-box}
+#game-app .fe-apex .card-name>strong{color:white;text-shadow:none}
+#game-app .fe-apex .card-name>span:not(.fe-stars){color:#ffdf9a}
+#game-app .fe-card.fe-apex .card-name .fe-stars i.lit{color:#ffdb78!important;text-shadow:0 0 3cqw #ffc13c80}
+@media(prefers-reduced-motion:no-preference){
+ #game-app :is(.su-hero,.sq-hero-card,.squad-player-profile) .fe-card.fe-apex:after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:linear-gradient(112deg,transparent 37%,#fff2ba44 45%,#fff9dba6 50%,transparent 58%);animation:fe-apex-sheen 1.35s .45s both}
+ @keyframes fe-apex-sheen{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+}
