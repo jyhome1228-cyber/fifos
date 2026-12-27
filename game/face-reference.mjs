@@ -6,7 +6,7 @@ const registry=Object.freeze({
   // Source reference coordinates (normalised); target is Player 03's
   // 88x156 front-face patch. The front image has no side/rear information.
   eyeLeft:.429,eyeRight:.596,center:.512,
-  rows:Object.freeze([[40,.205],[55,.273],[79,.350],[100,.455],[113,.493],[121,.522],[138,.652],[150,.725]])
+  rows:Object.freeze([[40,.205],[55,.273],[79,.350],[100,.455],[113,.493],[121,.522],[138,.60],[148,.66],[150,.67]])
  })
 });
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -41,7 +41,7 @@ export function loadReference(id){
   const promise=new Promise(resolve=>{
    const img=new Image();img.decoding='async';
    img.onload=()=>{try{resolve(prepareReference(img,ref));}catch{resolve(null);}};
-   img.onerror=()=>resolve(null);img.src=new URL('../'+ref.path+'?v=faceuv1',import.meta.url).href;
+   img.onerror=()=>resolve(null);img.src=new URL('../'+ref.path+'?v=faceuv2',import.meta.url).href;
   });samples.set(id,promise);
  }
  return samples.get(id);

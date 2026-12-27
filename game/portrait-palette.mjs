@@ -1,4 +1,5 @@
-import {faceReference,loadReference} from './face-reference.mjs?v=faceuv1';
+import {faceReference,loadReference} from './face-reference.mjs?v=faceuv2';
+import {loadHeadWrap} from './head-wrap.mjs?v=headwrap1';
 import './portrait-identity.js?v=identity3';
 // Only sample the game's own card artwork. Components are sRGB bytes.
 // Keep tiny per-crop results, not a season's worth of decoded sprite sheets.
@@ -118,7 +119,7 @@ export function warmPalettes(players){
   const crops=[];
   for(const p of players){
     const profile=p.profile||p;
-    if(faceReference(profile.id))loadReference(profile.id);
+    if(faceReference(profile.id)){loadReference(profile.id);loadHeadWrap(profile.id);}
     const crop=portrait(profile);
     if(crop&&!cardColor(crop)&&!samples.has(crop.join('|')))crops.push(crop);
   }
@@ -160,7 +161,7 @@ export function getPalette(player,callback) {
    const identity=Math.abs(w-1/3)<1e-5&&Math.abs(h-1/3)<1e-5?
     globalThis.FEPortraitIdentity?.get(path,Math.round(x*3),Math.round(y*3),player?.portrait?.assetVersion):null;
    const look={id,...ready,...(identity?.confidence?{identity}:{})};
-   if(faceReference(id)&&typeof callback==="function")loadReference(id).then(uvFace=>{if(uvFace)callback({...look,uvFace});});
+   if(faceReference(id)&&typeof callback==="function")Promise.all([loadReference(id),loadHeadWrap(id)]).then(([uvFace,headWrap])=>{if(uvFace||headWrap)callback({...look,uvFace,headWrap});});
    return look;
   }
   if(typeof Image==='undefined'||typeof document==='undefined'||base.origin!==globalThis.location?.origin)return fallback;
