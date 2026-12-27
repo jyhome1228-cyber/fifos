@@ -53,9 +53,14 @@
   // Verified B/G England 4 sheets place hair directly against the row boundary.
   // Keep a minimal seam guard rather than fading away the first 19 pixels of hair.
   const closeHair=grid&&/^ENG4-[BG]-\d{2}$/.test(id)&&/^public\/assets\/players\/eng4\/(?:B-0[12]|G-0[123])\.webp$/.test(q.path);
-  const top=!traced&&cropY>0&&!clearTop,left=!traced&&cropX>0,right=!traced&&cropX+width<sheetW,bottom=!traced&&cropY+height<sheetH;
+  // The offline atlas check allows a narrow crown at the edge only when
+  // no neighboring portrait bleeds into that row. Keep all manual clips,
+  // version mismatches and opaque images on their original conservative guard.
+  const hint=grid&&!traced?root.FEPortraitIdentity?.get(q.path,col,row,q.assetVersion):null;
+  const safeCrown=hint?.headroom===2,nearCrown=hint?.headroom===1;
+  const top=!traced&&cropY>0&&!clearTop&&!safeCrown,left=!traced&&cropX>0,right=!traced&&cropX+width<sheetW,bottom=!traced&&cropY+height<sheetH;
   const version=/\/(legends|legend-elite|red-elite|star-challenger)\//.test(q.path)?"?v=portrait418":/^[a-f0-9]{12}$/.test(q.assetVersion||"")?"?v="+q.assetVersion:q.path==="public/assets/players/I-03.webp"?"?v=abb0eb2b":"";
-  const guard=polygon+'--seam-top:'+(top?(closeHair?"0.5%":"3%"):"0%")+';--seam-top-fade:'+(top?(closeHair?"1.25%":"4.5%"):"0%")+';--seam-left:'+(left?"7%":"0%")+';--seam-left-fade:'+(left?"9%":"0%")+';--seam-right:'+(right?"7%":"0%")+';--seam-right-fade:'+(right?"9%":"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4.5%":"0%");
+  const guard=polygon+'--seam-top:'+(top?(closeHair||nearCrown?"0.5%":"3%"):"0%")+';--seam-top-fade:'+(top?(closeHair||nearCrown?"1.25%":"4.5%"):"0%")+';--seam-left:'+(left?"7%":"0%")+';--seam-left-fade:'+(left?"9%":"0%")+';--seam-right:'+(right?"7%":"0%")+';--seam-right-fade:'+(right?"9%":"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4.5%":"0%");
   return {url:url+version,guard,width,height,sheetW,sheetH,cropX,cropY,x,y};
  }
  function portraitCss(q,id,base,audit={}){

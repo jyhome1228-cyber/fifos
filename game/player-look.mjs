@@ -1,4 +1,4 @@
-import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1';
+import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -95,6 +95,15 @@ function refineHair(dst,raw,look,h,tone,locks){
   }
  }
 }
+// Match the card's estimated jaw shading when the original atlas is
+// confident. Unknown/angled artwork retains a subtle deterministic fallback.
+export function beardFor(look,h){
+ const fallback=[0,0,.18,.32,.47,.11,0,.24][h>>>17&7];
+ const identity=look?.identity;
+ if(!identity)return fallback;
+ const amount=clamp(identity.beard||0),confidence=clamp(identity.confidence||0);
+ return clamp(fallback*(1-confidence)+amount*.72*confidence,0,.68);
+}
 // Retain the original front island before the shared mobile atlas is reduced.
 export function faceSource(im){
  const c=document.createElement('canvas');c.width=88;c.height=156;
@@ -130,8 +139,8 @@ export function faceDetail(ctx,raw,look,mood,left=283){
  const patch=ctx.getImageData(left,8,88,156),dst=patch.data;
  const h=seed(look.id),tone=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7];
- const f=features(h);
- const beard=[0,0,.18,.32,.47,.11,0,.24][h>>>17&7];
+ const f=features(h,look.identity);
+ const beard=beardFor(look,h);
  const level=mood==='goal'?1:mood==='pain'?-1:Number(mood)||0;
  const smile=clamp(level),pain=clamp(-level),expression=smile+pain;
  const bias=((h>>>7&7)-3.5)/3.5;
@@ -147,7 +156,7 @@ export function faceDetail(ctx,raw,look,mood,left=283){
   const nose=ramp(88,101,y)*ramp(126,115,y)*ramp(19,9,d);
   const u=44+x-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
    -nose*x*.16*f.noseWidth+lip*x*((-.092-.092*joy+.024*pain)-.065*f.lipWidth);
-  const tilt=((h>>>24&15)-7.5)*.016;
+  const tilt=f.eyeAngle*.12;
   const brow=(-.45-3.25*pain+1.22*joy)*ramp(89,76,y)*ramp(24,8,d);
   const v=y-8+eye*(tilt*(d-16)+brow+1.95*f.eyeY-.13*f.eyeSize*(y-87)+
    (.02+.54*pain+.27*joy)*(y-87)*ramp(76,84,y))
@@ -165,6 +174,8 @@ export function faceDetail(ctx,raw,look,mood,left=283){
   const hairline=ramp(67,52,y+grain*4-d*.15)*(look.bald?0:.55);
   const cheek=ramp(88,104,y)*ramp(130,111,y)*ramp(6,19,d)*ramp(35,25,d);
   const lid=ramp(2.8,.3,Math.abs(y-93-.11*(d-18)))*eye;
+  const browArch=ramp(77,80,y)*ramp(87,83,y)*ramp(9,16,d)*ramp(28,22,d);
+  const fold=ramp(111,119,y)*ramp(134,127,y)*ramp(2.8,.45,Math.abs(d-(10+(y-111)*.27)));
   const mouthGap=ramp(1.9,.55,Math.abs(v+8-129))*ramp(14,7,d);
   const mix=edge*clamp(.69+.25*eye+(.20+.10*expression)*lip,0,.96)*ramp(54,68,y);
   const skinPixel=ramp(65,145,raw[q])*ramp(6,34,raw[q]-raw[q+2]);
@@ -193,7 +204,7 @@ export function faceDetail(ctx,raw,look,mood,left=283){
    // half-tone under the eye rather than a dark band across the temple.
    value*=1-(.19*smile+.33*pain)*mouthGap;
    let out=dst[k+c]+mix*(value-dst[k+c])+grain*edge*4;
-   out*=1+cheek*(.042+.049*smile)-lid*(.044+.07*pain+.025*smile);
+   out*=1+cheek*(.042+.049*smile)-lid*(.044+.07*pain+.025*smile)-browArch*(.020+.018*f.browWeight)-fold*(.018+.023*smile);
    // A soft face-only bounce light lifts baked temple/jaw shadows
    // relative to the player's own skin tone, not a fixed pale colour.
    // Preserve the dark lids/nostrils/lip seam and the card's complexion.
@@ -221,8 +232,8 @@ export function applyLook(ctx,look={},source=null,regions=null){
  const h=seed(look.id),face=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7],shoe=cleats[(h>>>16)&7];
  const shaved=look.bald===true,fade=look.cut==null?(h>>>25&3)*.13:[.48,.28,.18,.18,.08,.12,.22][lineCut(cutIndex(look,h))];
- const f=features(h);
- const red=face[0]/205,green=face[1]/152,blue=face[2]/117;
+ const f=features(h,look.identity);
+ const red=face[0]/205,green=face[1]/152,blue=face[2]/117,beard=beardFor(look,h);
  // Preserve local contrast and undertone. Specular highlights stay neutral
  // even for dark complexions. The number and all kit pixels are untouched.
  for(let i=0;i<skin.length;i+=6){
@@ -311,7 +322,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const dx=-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
    -nose*x*.16*f.noseWidth+lip*x*(-.11-.07*f.lipWidth);
   // Mirror the canthal tilt around the nose and preserve the iris centre.
-  const slant=((h>>>24&15)-7.5)*.017;
+  const slant=f.eyeAngle*.12;
   const dy=eye*(1.95*f.eyeY+slant*(d-16)-.13*f.eyeSize*(y-87))
    +lip*(1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
   const u=i-left+dx*sx,v=j-top+dy*sy,a=u%1,b=v%1;
@@ -320,7 +331,11 @@ export function applyLook(ctx,look={},source=null,regions=null){
    const n=q+c;
    const value=(1-b)*((1-a)*patch[n]+a*patch[n+4])+b*((1-a)*patch[n+stride]+a*patch[n+stride+4]);
    const mean=(patch[n-4]+patch[n+4]+patch[n-stride]+patch[n+stride])*.25;
-   pixels[k+c]=value+(value-mean)*(.23*eye+.11*nose-.06*lip);
+   const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(30,23,d);
+   const moustache=ramp(112,119,y)*ramp(127,121,y)*ramp(16,11,d)*ramp(0,4,d);
+   const beardMix=beard*Math.max(jaw,moustache*.8)*(1-.85*lip)*.75;
+   const tone=value+(value-mean)*(.23*eye+.11*nose-.06*lip);
+   pixels[k+c]=tone+beardMix*(locks[c]*.72-tone);
   }
  }
  ctx.putImageData(image,0,0);

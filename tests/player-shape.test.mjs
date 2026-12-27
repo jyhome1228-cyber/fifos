@@ -235,6 +235,29 @@ for(let outline=0;outline<12;outline++){
 }
 console.log('PASS: 12 head profiles, atlas-aligned orbital/nasal/lip/chin relief, matching body and rig, same four shared portrait buffers');
 
+// Card-derived head traits stay localized to facial vertices; the
+// same player retains the identical body, neck, scale and skin weights.
+const {getPalette}=await import('../game/portrait-palette.mjs');
+const england=JSON.parse(readFileSync(new URL('../data/england-division-3.json',import.meta.url))).teams[0].players;
+const recognized=england.map(p=>({p,look:getPalette(p)})).filter(x=>x.look.identity);
+assert.ok(recognized.length>=5);
+for(const {p,look} of recognized.slice(0,10)){
+ const old=buildFor(p),next=buildFor(p,look.identity);
+ assert.equal(next.scale,old.scale);assert.equal(next.width,old.width);
+ const a=base.clone(),b=base.clone();
+ sculpt(base,a,old,look);sculpt(base,b,next,look);
+ let changed=0;
+ for(let i=0;i<base.count;i++){
+  if(base.getY(i)<=1.555)for(let k=0;k<3;k++)assert.equal(a.array[3*i+k],b.array[3*i+k],"card identity cannot change body/neck");
+  else if(Math.abs(a.getX(i)-b.getX(i))+Math.abs(a.getY(i)-b.getY(i))+Math.abs(a.getZ(i)-b.getZ(i))>1e-6)changed++;
+ }
+ assert.ok(changed>10&&b.array.every(Number.isFinite));
+ checkProfile(b);
+}
+assert.equal(buildFor({id:'card-alias'},recognized[0].look.identity).outline,buildFor({id:'PACK-card-alias'},recognized[0].look.identity).outline);
+console.log('PASS: photo-informed head traits with bit-identical body/neck coordinates');
+
+
 // Surface pass: decode the original RGB atlas in Node, no browser or new
 // asset dependency. Run the actual close-up painter on its native crop.
 import {inflateSync} from 'node:zlib';
