@@ -82,9 +82,21 @@ try {
   await page.waitForFunction(()=>!document.querySelector('#live-broadcast')||document.querySelector('[data-action="live-save"]'),null,{timeout:420000});
   await page.locator('[data-action="live-save"]').click({timeout:2500}).catch(()=>{});
   await page.locator('#postmatch-heading').waitFor({timeout:40000});
-  const end=await page.evaluate(()=>({career:state.career.id,score:[postMatch.fixture.homeGoals,postMatch.fixture.awayGoals],seen:window.observed}));
-  assert.equal(end.career,career);assert.deepEqual(end.score,info.score);
-  console.log('full time',n,info.score,JSON.stringify(end.seen));
+  // Injury substitutions can resimulate the remaining minutes. Compare
+  // the final ledger with its own events and the committed fixture.
+  const end=await page.evaluate(()=>{
+   const f=postMatch.fixture;
+   const c=core.read(careerStorage()).find(x=>x.id===state.career.id);
+   const saved=[...c.fixtures,...(c.crownCup?.rounds||[]).flatMap(r=>r.fixtures||[]),...Object.values(c.extraMatches||{})].find(x=>x.home===f.home&&x.away===f.away&&x.round===f.round);
+   const goals=f.report.timeline.filter(e=>e.type==='goal');
+   return {career:c.id,teams:[f.home,f.away],round:f.round,score:[f.homeGoals,f.awayGoals],
+    counted:['home','away'].map(side=>goals.filter(e=>e.side===side).length),
+    saved:[saved?.homeGoals,saved?.awayGoals],seen:window.observed};
+  });
+  assert.equal(end.career,career);assert.deepEqual(end.teams,info.teams);
+  if(info.round<100)assert.equal(end.round,info.round);
+  assert.deepEqual(end.score,end.counted);assert.deepEqual(end.score,end.saved);
+  console.log('full time',n,end.score,JSON.stringify(end.seen));
   await page.screenshot({path:'five-'+n+'.jpg'});
   await click('[data-action="postmatch-next"]');
  }
