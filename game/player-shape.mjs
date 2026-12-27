@@ -33,7 +33,11 @@ export function sculpt(base,positions,shape,look){
    v=y-.006*head+raised-.006*chin*front-.103*z*head;
    w=z*(1+.043*head)+.015*head+front*(.014*chin+.014*nose+.009*band(1.68,1.71,1.73,1.78,y))
      -.018*head*(1-fade(-.075,-.023,z));
-   u+=x*(.035*cheek+.045*throat-.042*chin*front);
+   u+=x*(.035*cheek-.065*throat-.055*chin*front);
+   // Align the forehead above the chin and soften the neck-to-jaw transition.
+   const forehead=fade(1.65,1.765,y);
+   w+=.020*forehead+.008*chin*front-.004*nose*front;
+   v-=.006*chin*front;
    w+=front*(.004*cheek-.0035*socket-.003*chin)-.003*throat;
   }else if(y>.62){
    const body=1-fade(.182,.275,ax);
@@ -49,7 +53,8 @@ export function sculpt(base,positions,shape,look){
    const seam=band(.626,.688,.728,.96,y)*fade(.028,.224,ax)*(1-fade(.234,.30,ax));
    u=x*(1+.046*shoulder-.037*waist-.024*hips+bulk*(.72*chest+.6*waist+.45*hips))-.029*side*seam;
    w=z*(1+.105*chest-.033*waist-.025*hips+bulk*(.85*chest+.72*waist+.4*hips));
-   v+=.009*trap-.006*cap;
+   v+=.005*trap+.003*cap;
+   v+=.009*band(.11,.155,.191,.24,ax)*band(1.36,1.42,1.45,1.50,y);
    u+=side*(.004+bulk*.018)*cap;
    w+=z*(.065*cap+.028*trap);
    w+=.009*chest*fade(.01,.086,z);
