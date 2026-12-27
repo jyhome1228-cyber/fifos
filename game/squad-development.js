@@ -39,7 +39,7 @@
   const d=read(c),minutes={...d.minutes},mentors={...d.mentors},loans={...d.loans},league=!String(key).includes("|cup|"),side=f.home===c.clubId?"home":"away";
   for(const p of team.players){if(root.FIFOSDiscipline?.blocked(before.discipline,p.id))continue;const mins=actualMinutes(f,c.clubId,p.id);if(mins===null)continue;minutes[p.id]=[...(minutes[p.id]||[]),{key,minutes:mins,started:starters?.includes(p.id)||false}].slice(-5);}
   // Remove mentors who left the club, without discarding the youth's past records.
-  const ownIds=new Set(team.players.map(p=>p.id));for(const [id,m] of Object.entries(mentors)){if(!ownIds.has(m.id)||!ownIds.has(id)&&!loans[id]){delete mentors[id];continue;}if(league&&ownIds.has(id)&&mentorBoost(before,{id})&&root.FIFOSDevelopment.read(before).focus.includes(id))mentors[id]={...m,sessions:(m.sessions||0)+1};}
+  const ownIds=new Set(team.players.map(p=>p.id));for(const [id,m] of Object.entries(mentors)){if(!ownIds.has(m.id)||!ownIds.has(id)&&!loans[id]){delete mentors[id];continue;}if(league&&ownIds.has(id)&&mentorBoost(before,{id})&&!root.FIFOSDiscipline?.blocked(c.discipline,id)&&(root.FIFOSFitness?.value(c.fitness,id)??100)>=60&&root.FIFOSDevelopment.read(before).focus.includes(id))mentors[id]={...m,sessions:(m.sessions||0)+1};}
   let next=write(c,{...d,games:d.games+1,minutes,mentors,loans,receipts:{...d.receipts,[key]:1}});
   if(!league)return next;
   const D=root.FIFOSDevelopment,dev=D.read(next),points={...dev.points},remainder={...dev.minutes},history={...dev.history};

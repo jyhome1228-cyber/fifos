@@ -11,6 +11,7 @@ const initial=FIFOSMindset.info(c,p),plan=L.defaultPlan(team),starters=plan.ids.
 const fixture=(round,mins)=>({round,home:team.id,away:league.teams[0].id,homeGoals:1,awayGoals:1,report:{ratings:{home:team.players.map(q=>[q.id,q.position,q.id===p.id?mins:90]),away:[]}}});
 for(let i=1;i<=3;i++){const f=fixture(i,0),key='2026/27|league|'+i;const before=c;c=FIFOSMindset.settle(c,c,f,team,key);c=O.settle(before,c,team,key,starters,f);c=S.settle(before,c,f,team,key,starters);assert.equal(S.settle(before,c,f,team,key,starters),c);}
 const competition=S.competition(c,team,p,plan);assert.equal(competition.avg,0);assert.equal(competition.rows.length,3);assert.ok(FIFOSMindset.info(c,p).satisfaction<initial.satisfaction);assert.equal(S.read(c).mentors[p.id].sessions,3);
+const fatigue={...c,fitness:{[p.id]:50}};const fatigued=S.settle(fatigue,fatigue,fixture(99,0),team,"2026/27|league|fatigue",starters);assert.equal(S.read(fatigued).mentors[p.id].sessions,S.read(c).mentors[p.id].sessions);
 if(c.office?.active)c=O.answer(c,team.players.find(p=>p.id===c.office.active.id),'explain');
 const prior=D.bonus(c,p.id),priorMatches=c.fixtures.length;
 c=S.loan(c,team,p.id,league,target.id);assert.ok(!R.withTeam(c,team).players.some(q=>q.id===p.id));assert.ok(R.withTeam(c,league.teams.find(t=>t.id===target.id)).players.some(q=>q.id===p.id));assert.equal(R.quote(c,league.teams.find(t=>t.id===target.id),p),null);assert.ok(!c.lineup.ids.includes(p.id));assert.ok(!D.read(c).focus.includes(p.id));assert.equal(S.mentorBoost(c,p),0);

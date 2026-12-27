@@ -2954,7 +2954,7 @@ function squadPanel(s,l,t,saved){
  const notice=state.error?'<p class="tac-error" role="alert">'+esc(state.error)+'</p>':state.squadNotice?'<p class="card-transfer-notice" role="status">'+esc(state.squadNotice)+'</p>':"";
  const changes=state.lineupDirty?'<span class="tac-save-status dirty">변경 사항 저장 필요</span>'+button("변경 취소","reset-lineup","button secondary")+button("명단 저장","save-lineup","button primary"):
   undo?'<button class="sq-undo" type="button" data-squad-undo="1" title="이전 배치 복원 ('+undo+')">'+squadGlyph("undo")+'되돌리기</button>':"";
- return (Object.keys(FIFOSSquadDevelopment.read(s).loans).length||FIFOSSquadDevelopment.read(s).returns.length?squadLoanPanel(s):"")+'<section class="squad-workspace squad-list-workspace squad-board-workspace" '+clubTint(t)+'>'+
+ return (window.FIFOSSquadDevelopment&&(Object.keys(window.FIFOSSquadDevelopment.read(s).loans).length||window.FIFOSSquadDevelopment.read(s).returns.length)?squadLoanPanel(s):"")+'<section class="squad-workspace squad-list-workspace squad-board-workspace" '+clubTint(t)+'>'+
  '<header class="sq-banner"><div class="sq-club">'+logo(t,"sq-crest")+'<div><h1>선수단 관리</h1><span>'+esc(t.nameKo)+' · '+esc(s.season)+'</span></div></div>'+
  '<div class="sq-summary"><span>등록 선수 <b>'+players.length+'명</b></span><span>출전 불가 <b'+(unavailable?' class="sq-unavailable"':'')+'>'+unavailable+'명</b></span><span title="포지션 적합도를 반영한 선발 평균">선발 OVR <b>'+metrics.effective.toFixed(1)+'</b></span></div>'+
  '<button type="button" data-tab="lineup">'+squadGlyph("pitch")+'<b>'+esc(plan.formation)+'</b> 전술</button></header>'+
