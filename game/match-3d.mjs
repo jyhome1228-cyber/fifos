@@ -7,7 +7,7 @@ import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-ne
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32';
-import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18';
+import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18-dribble39';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18-high19-aerial20';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22';
@@ -234,10 +234,15 @@ function carryTouch(p,players,heading,phase,speed){
   shield-=near*clamp((dx*cos-dz*sin)/1.1,-1,1);
  }
  const run=smooth(.6,6,speed),beat=(phase*2)%1;
- const push=smooth(0,.24,beat)*(1-smooth(.24,1,beat));
+ // A longer push followed by the runner catching up. Under pressure
+ // keep alternating instep touches close to the outside boot.
+ const stride=run*(1-pressure);
+ const push=smooth(0,.18,beat)*(1-smooth(.18,.98,beat));
+ const longBeat=(phase+.04)%1;
+ const longPush=smooth(0,.16,longBeat)*(1-smooth(.16,1,longBeat));
  const reach=(.10+.39*run)*(1.15-.36*skill)*(1-.72*pressure);
- const forward=.30+.095*run+reach*push;
- const side=Math.sin(phase*2*Math.PI)*(.052-.02*skill+.025*run)+clamp(shield,-1,1)*(.095+.065*skill);
+ const forward=.32+.09*run+reach*(push*(1-stride*.7)+longPush*stride*.86);
+ const side=Math.sin(phase*2*Math.PI)*(.083-.021*skill+.02*run)+clamp(shield,-1,1)*(.095+.065*skill);
  return {forward,side,sin,cos};
 }
 export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
@@ -1017,7 +1022,10 @@ function applyConstants(avatar,constants){
     // Reset on cuts and possession changes so a new player never inherits a lean.
     const cushion=driving&&(p.receiving||duel||bracing)?1:0;
     slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
-    let brace=-slot.bank-(duel?duel.lean*.31:0);
+    const feint=duel?.kind==="feint";
+    const shield=duel?.kind==="shield";
+    const sway=duel?clamp(duel.lean*(feint?.44:shield?.32:.25),-.18,.18):0;
+    let brace=-slot.bank-sway;
     if(!scorer&&!keeper&&!model.restart&&range<3&&b.worldY<2.5&&p.row){
      for(const q of snap.players){
       if(q.side===p.side||!q.row)continue;
@@ -1068,8 +1076,9 @@ function applyConstants(avatar,constants){
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
     const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
     const shift=freeRun?slot.drive*smooth(.12,1,slot.runSpeed):0;
-    slot.avatar.rotation.x=.089*shift+.065*plant+(placed?.035:.09)*through-.26*highBoot+.16*nod-.14*scoopBoot;
-    slot.avatar.rotation.y=strike?(strike.curl?.32:placed?.09:.16)*(through-plant*.55):0;
+    slot.avatar.rotation.x=.089*shift+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant+(placed?.035:.09)*through-.26*highBoot+.16*nod-.14*scoopBoot;
+    slot.avatar.rotation.y=strike?(strike.curl?.32:placed?.09:.16)*(through-plant*.55):
+      freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
     slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));

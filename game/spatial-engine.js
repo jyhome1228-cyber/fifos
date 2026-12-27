@@ -218,7 +218,9 @@
  }
  function runningFoot(p){
   const speed=Math.hypot(p.vx,p.vy),move=p.duel;
-  const reach=.75-.18*Math.min(1,Math.abs(p.cutOffset||0)/5);
+  // Keep a short touch while changing feet. Push ahead on the exit stride.
+  const run=clamp((speed-1)/4.8,0,1),cut=Math.min(1,Math.abs(p.cutOffset||0)/5);
+  const reach=.51+.29*run-.14*cut+(p.hold<p.burstUntil?.09:0);
   let dx=(speed>1?p.vx/speed:p.dir)*reach,dy=(speed>1?p.vy/speed:0)*reach;
   if(move){
    dx=lerp(dx,move.dx,move.weight);
@@ -422,7 +424,7 @@
     if(!long||score>long.score)long={q,point,score};
    }
   }
-  const risk=p.detail.passing==="direct"?.63:p.detail.passing==="short"?.13:.33;
+  const risk=p.detail.passing==="direct"?.55:p.detail.passing==="short"?.08:.17;
   const deep=!short||repeated&&!last.deep||!!long&&rng()<risk;
   const target=deep?long:short;
   const point=target?.point||{x:fx(Math.min(83,depth(origin,d)+43),d),y:rng()<.5?14:54};
@@ -758,7 +760,7 @@
   if(Math.max(left,right)<1.8)return null;
   const side=Math.abs(left-right)<.4?(hash(key+"side")<.5?-1:1):left>right?-1:1;
   const closing=Math.max(2,(p.vx-marker.vx)*p.dir);
-  const feint=gap/closing>.58&&hash(key+"move")<control*.8;
+  const feint=gap/closing>.52&&hash(key+"move")<.12+control*.72;
   return {kind:feint?"feint":"cut",side,start:p.hold,duration:clamp(gap/closing+.48,.9,1.28)};
  }
  function carryLane(p,w,target){
@@ -787,35 +789,36 @@
   const shield=p.duel?.kind==="shield"?p.duel:null;
   let move=p.duel;
   if(move?.kind==="shield"||move&&p.hold-move.start>=(move.duration??.7))move=null;
-  if(!move&&p.hold>=.2&&p.hold<1&&gap>1.85&&gap<5.4+control*1.75&&ahead>1.1&&
+  if(!move&&p.hold>=.2&&p.hold<2.4&&gap>1.85&&gap<5.4+control*1.75&&ahead>1.1&&
      Math.abs(marker.y-p.y)<3.15&&p.row>=2&&depth(p,p.dir)>32&&p.vx*p.dir>-.6&&!w.lastPass?.wall)
    move=takeOn(p,marker,ahead,gap,control,w);
   if(!move&&gap<2.2&&ahead<.65&&p.hold>.2){
    const strength=clamp(.56+skillDelta(p.physical,marker.physical)*.009,.32,.79);
    const reach=.68/Math.max(.6,gap);
-   move={kind:"shield",start:shield?.start??p.hold,weight:lerp(shield?.weight||0,strength,.6),
+   move={kind:"shield",start:shield?.start??p.hold,weight:lerp(shield?.weight||0,strength,.42),
     dx:lerp(shield?.dx??0,(p.x-marker.x)*reach,.68),dy:lerp(shield?.dy??0,(p.y-marker.y)*reach,.68)};
   }else if(!move&&shield&&shield.weight>.16){
-   move={...shield,weight:shield.weight*.45};
+   move={...shield,weight:shield.weight*.62};
   }
   let goal=(p.evade||0)*risk*(4.5+3*control);
   if(move&&move.kind!=="shield"){
    const u=(p.hold-move.start)/(move.duration??.7);
-   const transfer=move.kind==="feint"?ease((u-.08)/.24):1;
+   const transfer=move.kind==="feint"?ease((u-.12)/.25):1;
    move.weight=clamp(Math.min(.58+u*4,(1-u)*4),0,1);
    move.dx=p.dir*lerp(.27,.59,transfer);
-   move.dy=move.side*lerp(-.34,.61,transfer);
+   move.dy=move.side*lerp(-.22,.67,transfer);
    // Commit the stride as well as the touch. Rejoin the forward lane
    // once past the defender instead of following the marker sideways.
    const exit=ease((u-.56)/.44);
-   const offset=move.side*lerp(-1.4,6+control*2,transfer);
+   const offset=move.side*lerp(-1.85,5.8+control*2,transfer);
    goal=lerp(offset,goal,exit);
    target.x=lerp(p.x+p.dir*7,target.x,exit);
    target.y=lerp(p.y,target.y,exit);
   }
   // Push off the planted leg and commit to the gap only when the
   // second marker has not closed it. Keep the exit side through the burst.
-  if(move&&move.kind!=="shield"&&p.hold-move.start>=.4&&p.hold-move.start<.5&&p.dribble>=60){
+  if(move&&move.kind!=="shield"&&p.hold-move.start>=.35&&!move.committed&&p.dribble>=60){
+   move.committed=true;
    const x=p.x+4*p.dir,y=p.y+move.side*3;
    if(!w.players.some(q=>q.active&&q.side!==p.side&&(q.x-x)**2+(q.y-y)**2<6)){
     p.burstUntil=p.hold+.65;p.burstSide=move.side;
@@ -1070,7 +1073,7 @@
    return {x:clamp(drop.x-d*4.8,2,W-2),y:clamp(drop.y+(p.y<drop.y?-4:4),2,H-2)};
   }
   if(!b.owner&&p===chasers[p.side]&&!w.restart){
-   if(chasers.aim)return chasers.meet[p.side];
+   if(chasers.aim||chasers.screen===p.side)return chasers.meet[p.side];
    const f=b.flight;
    if(f?.kind==="pass"&&p.id===f.receiver&&f.age<(f.travelTime??1.5)+.25&&
       (f.point.x-b.x)*b.vx+(f.point.y-b.y)*b.vy>0){
@@ -1090,12 +1093,18 @@
    }
    return {x:clamp(b.x+b.vx*.20,.8,W-.8),y:clamp(b.y+b.vy*.20,.8,H-.8)};
   }
-  if(!w.restart&&!own&&p===press){
+  if(!w.restart&&!own&&p===press&&chasers.screen!==p.side){
+   // Recover diagonally towards the next touch instead of following the
+   // attacker's heels. Stop leading once the defender is level.
+   if(owner&&bd<50&&bd>13&&depth(p,d)>bd-.6&&owner.vx*d< -1.2){
+    const horizon=clamp(distance(p,b)*.15,.24,0.95);
+    return {x:fx(Math.max(3,bd+owner.vx*d*horizon-1.1),d),y:clamp(lerp(b.y+owner.vy*horizon,34,.14),1,H-1)};
+   }
    const lead=p.detail.pressing==="high"&&distance(p,b)>4?.38:.18;
    return {x:clamp(b.x+(owner?.vx||0)*lead,.8,W-.8),y:clamp(b.y+(owner?.vy||0)*lead,.8,H-.8)};
   }
-  if(!w.restart&&!own&&p===cover){
-   if(owner&&dangerousCarrier(owner)&&bd<38&&distance(p,b)<17){
+  if(!w.restart&&!own&&p===cover&&chasers.screen!==p.side){
+   if(owner&&(dangerousCarrier(owner)||owner.vx*d< -2)&&bd<38&&distance(p,b)<17){
     // A second marker protects the goal-side lane without both players
     // rushing the ball or weakening the entire defensive line.
     const behind=clamp(bd*.17,2.4,4.4);
@@ -1293,7 +1302,12 @@
   for(const side of ["home","away"]){
    const list=sides[side].filter(p=>p.row>0);
    const receiver=f?.kind==="pass"&&f.age<(f.travelTime??1.5)+.25?list.find(p=>p.id===f.receiver):null;
-   const meet=loose&&!landing?raceForBall(list,b):null;
+   // Read dangerous through passes from their trajectory. Send only the
+   // first interceptor and keep the second defender goal-side.
+   const screen=!landing&&f?.kind==="pass"&&f.side!==side&&!f.cross&&
+    f.dir*b.vx>6&&depth(b,f.dir)>55&&!f.restart&&f.age<1.8;
+   const meet=(loose&&!landing||screen)?raceForBall(list,b):null;
+   if(screen&&meet)chase.screen=side;
    chase[side]=receiver||meet?.player||nearest(list,aim);
    chase.meet[side]=meet||aim;
    if(chase.aim){
@@ -1351,7 +1365,8 @@
      ux=x/prev;uy=y/prev;space=dx*ux+dy*uy;
     }
    }
-   const weight=grounded===a.id?0:grounded===b.id?1:duel?clamp(.5+(b.physical-a.physical)*.005,.33,.67):pair?.5:fixedA?0:fixedB?1:.5;
+   const brace=(a.duel?.kind==="shield"?a.duel.weight:0)-(b.duel?.kind==="shield"?b.duel.weight:0);
+   const weight=grounded===a.id?0:grounded===b.id?1:duel?clamp(.5+(b.physical-a.physical)*.005-brace*.12,.29,.71):pair?.5:fixedA?0:fixedB?1:.5;
    const normal=vx*ux+vy*uy;
    if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight);
    if(space>=gap)continue;
@@ -1750,7 +1765,7 @@
   const hold=owner&&first?.detail.pressing==="low"&&depth(b,first.dir)>32&&distance(first,b)>5.5;
   const beaten=first&&w.missed?.id===first.id&&w.time-w.missed.time<.44;
   const press=hold?null:beaten?second:first,cover=beaten?null:second;
-  const doubleCover=owner&&cover&&dangerousCarrier(owner)&&depth(b,cover.dir)<38&&backup<17;
+  const doubleCover=owner&&cover&&(dangerousCarrier(owner)||owner.vx*cover.dir< -2)&&depth(b,cover.dir)<38&&backup<17;
   const support=owner&&cover&&(doubleCover||cover.detail.pressing==="high"&&(cover.row>1||depth(b,cover.dir)>34)&&backup<21)?cover:null;
   const pendingKick=w.restart;
   if(pendingKick?.kind==="penalty"&&!sides[pendingKick.side].some(p=>p.id===pendingKick.takerId)){
@@ -1773,7 +1788,7 @@
   const jumping=!w.restart&&w.lastStrike?.wall&&w.time-w.lastStrike.time<.5?w.lastStrike.wall:null;
   const check=w.shoulder&&w.time-w.shoulder.time<.56?w.shoulder:null;
   const claim=w.claim,elapsed=claim?w.time-claim.time:0;
-  for(const p of players){p.think-=DT;const urgent=p===owner||p.row===0&&depth(b,p.dir)<27||p.id===w.restart?.takerId||!w.restart&&(p===press||p===support||p===chasers.support[p.side]||p===chasers[p.side]&&!b.owner);
+  for(const p of players){p.think-=DT;const urgent=p===owner||p.row===1&&p.side!==b.side&&!w.restart&&depth(b,p.dir)<45&&distance(p,b)<17||p.row===0&&depth(b,p.dir)<27||p.id===w.restart?.takerId||!w.restart&&(p===press||p===support||p===chasers.support[p.side]||p===chasers[p.side]&&!b.owner);
    if(corner&&p.id===corner.takerId)continue;
    if(jumping&&jumping.includes(p.id)){p.vx=p.vy=0;continue;}
    // Unopposed claims already follow the keeper's normal braking curve.
@@ -1804,7 +1819,8 @@
    // the exceptional pace bonus tapers alongside close control rather
    // than stacking both elite attributes at full speed.
    const runningPace=owner===p?eliteSkill(p.pace):p.pace;
-   const max=sprint*(6.875+skillDelta(runningPace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(eliteSkill(p.dribble))*.003:urgent||breaking?1:.84);
+   const recover=!w.restart&&p.row===1&&p.side!==b.side&&depth(b,p.dir)<49&&depth(p,p.dir)>depth(b,p.dir)-3;
+   const max=sprint*(6.875+skillDelta(runningPace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(eliteSkill(p.dribble))*.003:urgent||breaking||recover?1:.84);
    if(!p.row&&w.parry?.id===p.id&&w.time<w.parry.rise){
     p.vx=p.vy=0;continue;
    }
@@ -1911,7 +1927,7 @@
      }
      w.claim=null;distribute(w,owner,mates,opp,rng);return;
     }
-    const settle=w.scoop?.keeperId===owner.id ? 1.05 : pressure<5 ? .5 : 1.1;
+    const settle=w.scoop?.keeperId===owner.id ? 1.5 : pressure<5 ? 1.1 : 2.15;
     if(owner.hold>=settle)distribute(w,owner,mates,opp,rng);
     else w.phase="골키퍼 볼 소유";
     return;
@@ -1919,7 +1935,7 @@
    // Defenders are less likely to risk a foul inside the area. A foul
    // that does occur there still always results in a penalty.
    const inArea=shotDist>=88.5&&Math.abs(owner.y-34)<=20.15;
-   const trait=root.FIFOSDiscipline.tendencies(policy),foulChance=clamp((threat?.row===0?.075:.290)*(0.72+trait.foul*.0065)*(0.78+trait.strictness*.0048)*(threat?.detail.pressing==="high"?1.25:threat?.detail.pressing==="low"?.80:1)*(owner.dribble>threat?.def?1.14:1)*(inArea?.30:1)*(incidents.some(e=>e.playerId===threat?.id&&e.type==="yellow")?.72:1),.02,.62);
+   const trait=root.FIFOSDiscipline.tendencies(policy),foulChance=clamp((threat?.row===0?.07:.14)*(0.72+trait.foul*.0065)*(0.78+trait.strictness*.0048)*(threat?.detail.pressing==="high"?1.25:threat?.detail.pressing==="low"?.80:1)*(owner.dribble>threat?.def?1.14:1)*(inArea?.30:1)*(incidents.some(e=>e.playerId===threat?.id&&e.type==="yellow")?.72:1),.02,.62);
    const gap=threat?distance(threat,b):99,behind=threat&&(owner.x-threat.x)*d>.6;
    const control=eliteSkill(owner.dribble),strength=eliteSkill(owner.physical);
    const reach=threat?clamp(1.85+skillDelta(threat.def,control)*.011-(owner.duel?.kind==="shield"?owner.duel.weight*.32:0),1.44,2.16):0;
@@ -2116,7 +2132,7 @@
     if(keeper){
      const penalty=f.restart==="penalty";
      const base=penalty ? .22 : f.restart==="freekick" ? .64 : f.header ? .64 :
-      f.chance==="one-on-one" ? .635-.125*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
+      f.chance==="one-on-one" ? .612-.137*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
      // A second effort before the keeper gets set is harder to hold.
      const recovery=w.parry?.id===p.id?clamp((w.parry.rise+.64-w.time)/.9,0,1):0;
      const matchup=penalty ? 0 : .008+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;

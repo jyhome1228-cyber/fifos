@@ -67,7 +67,13 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  // Share the space between shirts. The stronger shoulder drives through
  // while the other yields. Account for the camera's player magnification.
  const shift=T.MathUtils.clamp(gap*.5/avatar.scale.x-.22+edge*.06*smooth(.07,.18,t),0,.33);
+ // Load the inside shoulder first, then recoil as contact releases.
+ const rebound=smooth(.14,.24,t)*(1-smooth(.24,.395,t))*load;
  const roll=-shift*lateral,press=(.045+.055*load)*weight;
+ const yieldAngle=lateral*rebound*.084;
+ spine.rotateZ(yieldAngle);
+ chest.rotateY(yieldAngle*.72);
+ head.rotateZ(-yieldAngle*.56);
  avatar.rotation.z+=(roll*.48-avatar.rotation.z)*weight;
  spine.rotateZ(roll*.70*weight);
  spine.rotateX(press*(.55+.85*forward));
@@ -75,6 +81,7 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  chest.rotateZ(roll*.28*weight);
  head.rotateZ(-roll*1.15*weight);
  head.rotateX(-press*.7);
- arm(left,elbowL,1,lateral,load,weight);
- arm(right,elbowR,-1,lateral,load,weight);
+ const armLoad=weight*(1-.28*rebound);
+ arm(left,elbowL,1,lateral,load,armLoad);
+ arm(right,elbowR,-1,lateral,load,armLoad);
 }
