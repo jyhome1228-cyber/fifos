@@ -145,5 +145,18 @@ export function matchCamera(camera) {
     safe.subVectors(ball,safe);safe.y=0;aim.add(safe);camera.position.add(safe);camera.updateMatrixWorld();
    }
   }
+  // Keep both ends of the sightline in the same coordinate space.
+  // Updating only the eye would introduce a reverse pan on the next tick.
+  if(follow&&b.carrierId){
+   const owner=frame.players?.find(p=>p.id===b.carrierId);
+   if(owner&&Math.hypot(owner.worldX-x,owner.worldZ-z)<4){
+    projected.set(owner.worldX,1.95,owner.worldZ).project(camera);
+    if(Math.abs(projected.x)>.8||Math.abs(projected.y)>.74){
+     safe.set(clamp(projected.x,-.8,.8),clamp(projected.y,-.74,.74),projected.z).unproject(camera);
+     projected.unproject(camera).sub(safe);
+     aim.add(projected);camera.position.add(projected);camera.updateMatrixWorld();
+    }
+   }
+  }
  };
 }
