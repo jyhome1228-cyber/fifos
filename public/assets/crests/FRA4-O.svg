@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Roseaux d’Arles</title>
+<ellipse cx="200" cy="200" rx="167" ry="190" fill="#285747" stroke="#E4CC57" stroke-width="8"/>
+<ellipse cx="200" cy="200" rx="149" ry="172" fill="none" stroke="#E4CC57" stroke-width="3"/>
+<g fill="#E4CC57">
+<!-- A heron's long curved neck, beak and folded wing -->
+<path d="M102 184Q127 165 165 158Q195 154 218 171Q236 179 242 157Q247 139 223 116Q205 100 217 80Q229 60 252 66L318 88L255 88Q239 87 244 98Q280 129 269 166Q262 200 227 217Q190 234 154 211L109 198L79 193Z"/>
+<path d="M174 211 180 269H173L161 215ZM197 215 208 262H231V269H199L183 217Z"/>
+</g>
+<path d="M110 187Q158 170 199 192Q166 202 139 195" fill="none" stroke="#285747" stroke-width="6" stroke-linecap="round"/>
+<g fill="none" stroke="#E4CC57" stroke-width="5" stroke-linecap="round">
+<path d="M97 269 79 154M112 269 106 183M125 269 137 217M278 269 303 152M292 269 323 195"/>
+<path d="M80 202 62 181M93 231 73 211M109 235 129 197M294 201 316 179M305 237 330 220"/>
+</g>
+<g fill="#E4CC57">
+<rect x="73" y="127" width="12" height="40" rx="6" transform="rotate(-9 79 147)"/>
+<rect x="100" y="159" width="12" height="35" rx="6" transform="rotate(-5 106 176)"/>
+<rect x="297" y="124" width="12" height="39" rx="6" transform="rotate(13 303 144)"/>
+</g>
+<path d="M85 277Q115 267 145 277T205 277T265 277T315 277" fill="none" stroke="#E4CC57" stroke-width="6" stroke-linecap="round"/>
+<path fill="#E4CC57" fill-rule="evenodd" d="M111 302h24q24 0 24 18 0 13-13 17l15 18h-17l-13-16h-6v16h-14zm14 12v13h10q10 0 10-7t-10-6zM169 302h20q29 0 29 26t-29 27h-20zm14 12v29h7q15 0 15-15t-15-14zM247 302h14l24 53h-15l-5-12h-23l-5 12h-14zm6 13-7 17h15z"/>
+</svg>
