@@ -9,7 +9,7 @@ const clubs=[
  ['Colmar','Cigognes de Colmar','시고뉴 드 콜마르','CGC','B6242D','FFFFFF','Stade des Pignons',9400,67,'황새와 박공지붕'],
  ['Mulhouse','Rouages de Mulhouse','루아주 드 뮐루즈','RML','222C37','FF802B','Parc des Forges',13100,69,'톱니바퀴와 불꽃'],
  ['Chambéry','Cimes de Chambéry','심 드 샹베리','CCH','124E92','F4DE83','Stade des Quatre Cimes',10900,68,'네 봉우리와 별'],
- ['Annecy','Cristal d’Annecy','크리스탈 다네시','CAN','00A5C1','072940','Parc du Cristal',13700,71,'호수에 비친 설산'],
+ ['Annecy','Cristal d’Annecy','크리스탈 다네시','ANC','00A5C1','072940','Parc du Cristal',13700,71,'호수에 비친 설산'],
  ['Nîmes','Portique de Nîmes','포르티크 드 님','PDN','802334','E9B865','Stade du Portique',17800,72,'석조 기둥과 월계수'],
  ['Béziers','Écluses de Béziers','에클뤼즈 드 베지에','EDB','294CAA','F58270','Stade des Neuf Écluses',10300,66,'아홉 수문과 태양'],
  ['Bayonne','Marée de Bayonne','마레 드 바욘','MDB','0D6956','F7E9D1','Parc des Deux Rives',12800,70,'두 강이 합쳐지는 물결'],

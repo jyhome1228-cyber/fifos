@@ -63,22 +63,22 @@
       "path": "public/assets/players/fra3/D-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 453122,
-      "sha256": "a0a4a10e730a3fd4538fb3191e1a9146c5a7eea7f70e4799d9c541e57bbe8811"
+      "bytes": 491102,
+      "sha256": "418353c57888ccd248d2cef962532ca4486dc9a20586484383c7e74a755a84f3"
     },
     {
       "path": "public/assets/players/fra3/D-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 483072,
-      "sha256": "7e64101b065217f950ddc6bb1f0855be9db35211a581346a73265d3bf0034bde"
+      "bytes": 519254,
+      "sha256": "bdf031a1e79069242cfaacc99bc464a12d1cfbd9655bcb72d5c0aa6adf59de8d"
     },
     {
       "path": "public/assets/players/fra3/D-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 422502,
-      "sha256": "e89415f30d516ca24d30d406fe4f08cede6648c8556f7acabf48e806404a4473"
+      "bytes": 440452,
+      "sha256": "1e41fcbdb943fb05894bd2ef004a01a2d4008c786d513639b9488982ddbeb052"
     }
   ],
   "players": [
@@ -117,7 +117,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -158,7 +158,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -199,7 +199,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -241,7 +241,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -283,7 +283,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -325,7 +325,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -367,7 +367,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -408,7 +408,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -450,7 +450,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "a0a4a10e730a"
+        "assetVersion": "418353c57888"
       }
     },
     {
@@ -488,7 +488,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -530,7 +530,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -571,7 +571,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -613,7 +613,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -655,7 +655,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -697,7 +697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -739,7 +739,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -780,7 +780,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -822,7 +822,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7e64101b0652"
+        "assetVersion": "bdf031a1e790"
       }
     },
     {
@@ -860,7 +860,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     },
     {
@@ -901,7 +901,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     },
     {
@@ -943,7 +943,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     },
     {
@@ -985,7 +985,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     },
     {
@@ -1027,7 +1027,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     },
     {
@@ -1069,7 +1069,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     },
     {
@@ -1111,7 +1111,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     },
     {
@@ -1138,7 +1138,7 @@
         "defending": 34,
         "physical": 66
       },
-      "haircut": 0,
+      "haircut": 7,
       "portrait": {
         "path": "public/assets/players/fra3/D-03.webp",
         "sheet": 3,
@@ -1153,7 +1153,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     },
     {
@@ -1180,7 +1180,7 @@
         "defending": 35,
         "physical": 53
       },
-      "haircut": 14,
+      "haircut": 1,
       "portrait": {
         "path": "public/assets/players/fra3/D-03.webp",
         "sheet": 3,
@@ -1195,7 +1195,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e89415f30d51"
+        "assetVersion": "1e41fcbdb943"
       }
     }
   ],

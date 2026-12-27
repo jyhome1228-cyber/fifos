@@ -63,22 +63,22 @@
       "path": "public/assets/players/fra3/A-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 427094,
-      "sha256": "4efc7bba9f0da7f22a14c7f76b8bbc812763604ceec600b3f880c093062ea788"
+      "bytes": 437742,
+      "sha256": "a4e28900bdfaaf51b8ba7469bfcc65c89f39142efea1eb644824830716b846fb"
     },
     {
       "path": "public/assets/players/fra3/A-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 435534,
-      "sha256": "d546c842d1ac45ec04d189b0325013168d3f253cbf04705793d6faf4333de516"
+      "bytes": 450742,
+      "sha256": "783a479bbbe9b7f8add11bb19db93ba384c8f76560800eac6f7907fcafeffa1f"
     },
     {
       "path": "public/assets/players/fra3/A-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 505052,
-      "sha256": "fb47ae63394c1cd18bdb5ff588ed286ae893a95544816287034d0e21ee17184d"
+      "bytes": 520878,
+      "sha256": "2d482e842df0cb8a7ecac591a5c1216f98e5435c094f1d45f7fee427583bfc3e"
     }
   ],
   "players": [
@@ -117,7 +117,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -158,7 +158,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -199,7 +199,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -241,7 +241,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -283,7 +283,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -325,7 +325,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -367,7 +367,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -408,7 +408,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -450,7 +450,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4efc7bba9f0d"
+        "assetVersion": "a4e28900bdfa"
       }
     },
     {
@@ -488,7 +488,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -530,7 +530,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -571,7 +571,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -613,7 +613,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -655,7 +655,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -697,7 +697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -739,7 +739,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -780,7 +780,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -822,7 +822,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d546c842d1ac"
+        "assetVersion": "783a479bbbe9"
       }
     },
     {
@@ -860,7 +860,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     },
     {
@@ -901,7 +901,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     },
     {
@@ -943,7 +943,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     },
     {
@@ -985,7 +985,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     },
     {
@@ -1027,7 +1027,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     },
     {
@@ -1069,7 +1069,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     },
     {
@@ -1111,7 +1111,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     },
     {
@@ -1153,7 +1153,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     },
     {
@@ -1195,7 +1195,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "fb47ae63394c"
+        "assetVersion": "2d482e842df0"
       }
     }
   ],
