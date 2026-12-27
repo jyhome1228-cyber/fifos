@@ -1,0 +1,25 @@
+/* The stadium control is rebuilt on pause, resume and halftime. */
+#broadcast-controls button[data-stadium-sound]{
+ appearance:none;box-sizing:border-box;align-self:stretch;display:inline-flex;flex:none;
+ justify-content:center;align-items:center;gap:6px;height:auto;min-height:40px;
+ padding:0 11px;margin:0;background:#102d48;color:#fff;border:1px solid #7792a9;
+ border-radius:0;box-shadow:none;font:700 12px/1.15 Pretendard,sans-serif;
+ letter-spacing:-.03em;white-space:nowrap;cursor:pointer;touch-action:manipulation;
+}
+#broadcast-controls [data-stadium-sound]::before{
+ content:"";width:17px;height:17px;flex:none;background:#91dcff;
+ --speaker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z M16 8q3 4 0 8M19 5q6 7 0 14'/%3E%3C/svg%3E");
+ -webkit-mask:var(--speaker) center/contain no-repeat;
+ mask:var(--speaker) center/contain no-repeat;
+}
+#broadcast-controls [data-stadium-sound][aria-pressed="false"]::before{
+ --speaker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5'/%3E%3C/svg%3E");background:#fff;
+}
+#broadcast-controls button[data-stadium-sound]:focus-visible{outline:2px solid #a7e4ff;outline-offset:2px}
+@media(hover:hover){#broadcast-controls button[data-stadium-sound]:hover{background:#214867;border-color:#91dcff}}
+@media(max-width:600px){#broadcast-controls button[data-stadium-sound]{padding:0 8px;gap:4px;font-size:11px}}
+@media(max-width:370px){#broadcast-controls button[data-stadium-sound]{width:44px;font-size:0;gap:0}}
+#broadcast-controls button[data-stadium-sound][aria-pressed="false"]{
+ background:#263c52!important;color:#eef4fa!important;border-color:#8096aa!important
+}
+#broadcast-controls button[data-stadium-sound][aria-pressed="true"]{color:#fff!important;background:#102d48!important}

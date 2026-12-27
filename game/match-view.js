@@ -598,6 +598,13 @@
     const other=beforeSave?(struck?{x:release.x,y:release.y,height:release.height*4}:from):to;
     ball.x=lerp(save.end.x,other.x,u);ball.y=lerp(save.end.y,other.y,u);
     ball.height=lerp(save.contact.height*4,other.height||0,u);
+    // Between glove contact and the first free sample, follow gravity
+    // while preserving both recorded endpoints and any subsequent pick-up.
+    if(!beforeSave&&save.contact.parry&&!other.carrierId&&other.height>0&&
+       save.contact.height>.12&&!restart&&toStep-impact<=2.001){
+     const flight=(toStep-impact)*.1;
+     ball.height+=4*4.9*flight*flight*u*(1-u);
+    }
     ball.carrierId=beforeSave?null:to.carrierId;
    }
   }

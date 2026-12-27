@@ -9,7 +9,7 @@ import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18-dribble39';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper52-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21';
@@ -1090,6 +1090,13 @@ function applyConstants(avatar,constants){
      const t=airCue.age;
      poseHeading+=angleDelta(poseHeading,contest.yaw)*smooth(-.55,-.08,t)*(1-smooth(.10,.5,t));
     }
+    // Shorten the last strides and widen the hands as the runner closes.
+    // Blend back into the sampled dive instead of snapping upright.
+    const guarding=p.position==="GK"&&!scorer&&!model.restart&&!preparing&&!release&&
+     !falling&&!tackling&&!leaping&&!bracing&&!keeper?.claim&&p.id!==b.carrierId&&
+     (b.side!==p.side||keeper?.parry);
+    const setFeet=guarding?(1-smooth(5,16,range))*(1-.58*smooth(2,6,p.speed))*
+     (1-smooth(1.9,3.1,b.worldY))*(1-(keeper?.weight||0)):0;
     // A keeper retreating to the line shuffles while watching the ball.
     if(!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
      const facing=p.dir*Math.PI/2;
@@ -1258,7 +1265,7 @@ function applyConstants(avatar,constants){
     }
     // Track the incoming pass with the eyes and shoulders before the hips
     // open. Special action rigs own the upper body during their clips.
-    const canScan=!official&&!keeper&&!scorer&&!leaping&&!throwing&&!preparing&&!inWall&&
+    const canScan=!official&&!keeper&&setFeet<=.001&&!scorer&&!leaping&&!throwing&&!preparing&&!inWall&&
      !bracing&&!tackling&&!falling&&!release&&!model.restart&&!highBoot&&!scoopBoot&&!p.cheer;
     if(canScan&&!lookAtBall){
      const relative=angleDelta(poseHeading,Math.atan2(bx,bz));
@@ -1363,6 +1370,29 @@ function applyConstants(avatar,constants){
      displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);
     }
+    if((setFeet>.001||keeper?.push>0)&&!slot.groundPose&&!keeper?.gather){
+     const joints=slot.setBones??=["thigh.R","thigh.L","shin.R","shin.L","spine","upper_armL","upper_armR","foot.R","foot.L"].map(name=>{
+      const bone=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
+      return [bone,bone.quaternion.clone()];
+     });
+     for(const [bone,base] of joints)base.copy(bone.quaternion);
+     slot.groundPose=joints;
+     const push=keeper?.push||0,inside=keeper?.side===1?0:1;
+     for(let leg=0;leg<2;leg++){
+      const flex=.29*setFeet+push*(leg===inside?.34:.10);
+      joints[leg][0].rotateX(-flex);
+      joints[leg+2][0].rotateX(1.6*flex);
+      joints[leg][0].rotateZ((leg?1:-1)*.075*setFeet);
+     }
+     joints[4][0].rotateX(.19*setFeet+.13*push);
+     joints[5][0].rotateZ(.38*setFeet);
+     joints[6][0].rotateZ(-.38*setFeet);
+     if(setFeet>.001){
+      slot.root.updateMatrixWorld(true);
+      const floor=Math.min(joints[7][0].getWorldPosition(ray).y,joints[8][0].getWorldPosition(ray).y);
+      slot.root.position.y+=clamp(.17*scale-floor,-.08,.08)*setFeet;
+     }
+    }
     if(keeper?.claim){
      onGlove=claimGloves(slot,keeper,displayBall,radius,carrier)||onGlove;
     }else if(keeper&&!keeper.attempt){
@@ -1374,18 +1404,39 @@ function applyConstants(avatar,constants){
       });
       for(const [bone,base] of joints)base.copy(bone.quaternion);
       slot.groundPose=joints;
-      const bend=keeper.crouch;
+      const bend=keeper.crouch*(1+(.27-.06*smooth(.21,.42,keeper.point.y))*keeper.low)+.29*setFeet;
       for(let k=0;k<5;k++)joints[k][0].rotateX(bend*(k<2?-.86:k<4?1.47:.65));
       slot.root.updateMatrixWorld(true);
       const floor=Math.min(joints[5][0].getWorldPosition(ray).y,joints[6][0].getWorldPosition(ray).y);
-      slot.root.position.y+=(.17*scale-floor)*bend;
+      slot.root.position.y+=(.17*scale-floor)*Math.min(1,bend);
       glovePoint.set(keeper.point.x,keeper.point.y,keeper.point.z);
       slot.chest.getWorldPosition(ray);
       ray.add(handEnd.set(0,.02,.44).multiplyScalar(scale).applyQuaternion(slot.root.quaternion));
-      glovePoint.lerp(ray,smooth(.04,.42,keeper.seconds));
+      if(keeper.parry){
+       const angle=save.event.contact.reboundAngle;
+       if(Number.isFinite(angle)){
+        const push=.31*smooth(0,.15,keeper.seconds);
+        glovePoint.x+=p.dir*Math.cos(angle)*push;
+        glovePoint.z+=Math.sin(angle)*push;
+       }
+      }else glovePoint.lerp(ray,smooth(.04,.42,keeper.seconds));
       for(const arm of slot.arms)arm.base.copy(arm.joint.quaternion);
       for(const glove of slot.gloves)aimArm(glove,glovePoint,keeper.weight);
       slot.gathered=true;
+     }else if(keeper.parry){
+      // Reach with the leading hand, then deflect in the measured spill
+      // direction. The ball remains entirely on the engine trajectory.
+      const t=keeper.seconds;
+      const touch=smooth(-.32,-.02,t)*(1-smooth(.055,.27,t));
+      if(touch>0){
+       for(const arm of slot.arms)arm.base.copy(arm.joint.quaternion);
+       const angle=save.event.contact.reboundAngle;
+       const follow=Number.isFinite(angle)?.32*smooth(0,.17,t):0;
+       const point=keeper.point;
+       glovePoint.set(point.x+p.dir*follow*Math.cos(angle||0),point.y+.06*follow,point.z+follow*Math.sin(angle||0));
+       aimArm(slot.gloves[keeper.kind-2],glovePoint,touch);
+       slot.gathered=true;
+      }
      }else if(!keeper.parry){
       for(const arm of slot.arms)arm.base.copy(arm.joint.quaternion);
       catchBall(slot,keeper);
