@@ -17,18 +17,18 @@
   }catch{}
  }
  let cheer,epoch=0,page;
- async function play(id,level){
+ async function play(id,level,rate=1){
   if(!allowed()||!ctx)return;
   const stamp=epoch,time=performance.now(),buffer=decoded[id]||await load(id);
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
-  const bed=id==="crowd"||id==="lobby";
+  const bed=id==="crowd"||id==="lobby"||id==="matchday";
   if(bed?loop||id!==background():performance.now()-time>(id==="kickoff"?140:800))return;
   const source=ctx.createBufferSource(),gain=ctx.createGain(),t=ctx.currentTime;
-  source.buffer=buffer;source.loop=bed;gain.gain.value=level;
+  source.playbackRate.value=rate;source.buffer=buffer;source.loop=bed;gain.gain.value=level;
   if(bed){
    loop=source;loop.track=id;loop.volume=gain.gain;
    gain.gain.setValueAtTime(0,t);
-   gain.gain.linearRampToValueAtTime(level,t+(id==="crowd"?1.05:.6));
+   gain.gain.linearRampToValueAtTime(level,t+(id==="crowd"?1.05:id==="matchday"?.18:.6));
   }
   if(id==="goal"){
    if(cheer){
@@ -59,18 +59,22 @@
  function background(){
   if(!ctx||!allowed()||ctx.state!=="running")return "";
   if(playing())return "crowd";
-  return page?.()==="dashboard"?"lobby":"";
+  const scene=page?.();
+  if(scene==="prematch"||scene==="match-loading")return "matchday";
+  return scene==="dashboard"?"lobby":"";
  }
  function sync(){
   const id=background();
   if(loop&&loop.track!==id){
-   const t=ctx.currentTime;
+   const t=ctx.currentTime,current=loop.volume.value;
+   const fade=loop.track==="matchday"?.85:.25;
    loop.volume.cancelScheduledValues(t);
-   loop.volume.setValueAtTime(loop.volume.value,t);
-   loop.volume.linearRampToValueAtTime(0,t+.25);
-   loop.stop(t+.26);loop=null;
+   loop.volume.setValueAtTime(current,t);
+   loop.volume.linearRampToValueAtTime(0,t+fade);
+   loop.stop(t+fade+.01);loop=null;
   }
-  if(id&&!loop)play(id,id==="lobby"?.115:.133);
+  if(id==="lobby"&&!buffers.matchday)load("matchday");
+  if(id&&!loop)play(id,id==="lobby"?.115:id==="matchday"?.21:.133);
  }
  function event(e){
   if(e?.type!=="goal"||seen.has(e))return;
@@ -104,8 +108,8 @@
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current)stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
   prepare(){if(on&&ctx)for(const id of ["kickoff","crowd","goal"])load(id)},
-  entry(){stop();this.prepare()},
-  kickoff(){sync();play("kickoff",.205)},
+  entry(){sync();this.prepare()},
+  kickoff(){sync();play("kickoff",.23,.97)},
   final(){sync()},frame(){},event,stop
  };
 })();

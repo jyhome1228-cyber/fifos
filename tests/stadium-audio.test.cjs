@@ -14,7 +14,10 @@ test("continuous stadium bed, short kickoff and goals only",async()=>{
  root.window=root;
  vm.runInNewContext(fs.readFileSync(__dirname+"/../game/stadium-audio.js","utf8"),root);
  const a=root.ForzaStadium,session={frames:[[{step:0},{step:2,release:{time:1,age:.1,kind:"pass"}},{step:4,release:{time:2,age:0,kind:"shot"}}]],minute:1,speed:1};
- a.watch(()=>session,()=>"live");handlers.click({target:{}});a.prepare();await new Promise(setImmediate);assert.equal(items.pop().id,"intro");a.kickoff();
+ let scene="prematch";a.watch(()=>scene==="live"?session:null,()=>scene);handlers.click({target:{}});a.prepare();await new Promise(setImmediate);assert.equal(items.pop().id,"intro");a.entry();await new Promise(setImmediate);
+ const music=items.pop();assert.equal(music.id,"matchday");assert.ok(music.node.loop);
+ scene="match-loading";a.entry();assert.equal(items.length,0);
+ scene="live";a.kickoff();assert.ok(music.node.stopped);
  const count=id=>items.filter(v=>v.id===id).length;
  assert.equal(count("pip8"),1);
  assert.equal(count("stands8"),1);
