@@ -467,6 +467,11 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload(quality);
  if(cancelled())return null;
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
+ // Finish the full-size atlas scratch work before allocating the pitch,
+ // WebGL buffers and player geometry. A cancelled mount needs no context.
+  let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
+ const atlas=await cleanAtlas(sourceMesh.material.map);
+ if(cancelled()||!host.isConnected)return null;
  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
  let budget,sharedPaint,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
  const resources=new Set(),players=[],currentById=new Array(PLAYERS+3);
@@ -789,12 +794,10 @@ function applyConstants(avatar,constants){
   if(stopped()){dispose();return null;}
   // Sample our own club portraits ahead of fitting the skeletons.
   warmPortraits(opening?.players);
-  let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
   fitHeadUV(sourceMesh.geometry);
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
-  const atlas=await cleanAtlas(sourceMesh.material.map);
-  if(stopped()){dispose();return null;}
+
   const cleaned=kitSource(atlas);
   // Limit close-up textures to two visible subjects. Ordinary mobile
   // broadcast frames keep the small atlas, including substitutes.
@@ -923,7 +926,7 @@ function applyConstants(avatar,constants){
   });
   // Batch shader readiness polls, keeping texture uploads and cancellation
   // bounded even on drivers without parallel compilation.
-  const batchSize=compact?3:5;
+  const batchSize=mobile||guarded?1:compact?3:5;
   for(let i=0;i<meshes.length;i+=batchSize){
    if(stopped()){dispose();return null;}
    const batch=meshes.slice(i,i+batchSize);

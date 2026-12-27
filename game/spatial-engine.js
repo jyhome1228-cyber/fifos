@@ -1720,6 +1720,69 @@
   if(p.vx==null&&p.vy==null)return false;
   return (p.runIn??4)<4||!strideAligned(p,goal(p.dir).x-p.x,34-p.y);
  }
+ // Read local numbers once, before either side moves. Count only
+ // runners in support and opponents still able to defend this channel.
+ function readBreak(w,p,mates,opp){
+  const d=p.dir,x=depth(p,d);
+  if(x<60||x>100||!p.row||Math.abs(p.y-34)>26||
+     !(p.vx*d>1.65||w.counter?.side===p.side&&w.time<w.counter.until))return;
+  const backs=opp.filter(o=>o.row&&depth(o,d)>=x-1.2&&Math.abs(o.y-34)<24);
+  if(!backs.length||backs.length>2)return;
+  const line=Math.max(x,secondDefender(w.players,p.side,d));
+  const runs=mates.filter(q=>q!==p&&front(q)&&depth(q,d)>=x-7&&depth(q,d)<=line&&
+    q.vx*d>-.5&&Math.abs(q.y-34)<23&&distance(p,q)<29);
+  if(runs.length!==backs.length)return;
+  const runner=runs.length===1||distance(runs[0],goal(d))<distance(runs[1],goal(d))?runs[0]:runs[1];
+  const stopper=backs.length===1||distance(backs[0],p)<distance(backs[1],p)?backs[0]:backs[1];
+  const cover=backs.find(o=>o!==stopper)||opp.find(o=>o.row&&o!==stopper&&depth(o,d)<x&&
+    depth(o,d)>x-6&&o.vx*d>1.8&&distance(o,runner)<12);
+  // Protect the goal first. The spare defender cuts across the expected
+  // pass; a lone defender delays the carrier without abandoning the goal.
+  const screen=cover||stopper;
+  const u=cover?.65:.28;
+  const laneX=lerp(x,depth(runner,d)+runner.vx*d*.56,u);
+  const laneY=lerp(p.y,runner.y+runner.vy*.48,u);
+  return {runs,screen,size:backs.length+1,
+   x:fx(clamp(Math.max(x+(cover?1.25:2.3),laneX),x,102),d),
+   y:clamp(lerp(laneY,34,cover?.06:.22),4,H-4)};
+ }
+ function finishBreak(w,p,opp,c,plan,rng){
+  if(p.hold<.2||c.d>35||p.duel||needsTurn(p))return false;
+  const d=p.dir,net=goal(d);
+  // Compare the angle between the posts at each possible strike point.
+  const view=q=>Math.atan2(7.32*(W-depth(q,d)),distance(q,net)**2-3.66**2);
+  const clean=c.clear&&c.dy<8&&c.d<17;
+  if(!clean&&c.d>8){
+   let best,value=.065;
+   for(const q of plan.runs){
+    const len=distance(q,p);
+    if(len<5||len>25||depth(q,d)>Math.max(depth(p,d),secondDefender(w.players,p.side,d)))continue;
+    const t=clamp(arrival(len,w.ball.decay),.32,1.55);
+    const point={x:fx(clamp(depth(q,d)+q.vx*d*t*.84,1,101),d),y:clamp(q.y+q.vy*t*.8,3,H-3)};
+    const gain=depth(point,d)-depth(p,d),dx=point.x-p.x,dy=point.y-p.y;
+    if(gain< -4||distance(point,net)>26||Math.abs(point.y-34)>15)continue;
+    let clearance=30,space=30;
+    for(const o of opp){
+     const u=clamp(((o.x-p.x)*dx+(o.y-p.y)*dy)/Math.max(1,dx*dx+dy*dy),.08,1);
+     const lead=Math.min(.68,u*t);
+     clearance=Math.min(clearance,Math.hypot(o.x+o.vx*lead-p.x-u*dx,o.y+o.vy*lead-p.y-u*dy));
+     space=Math.min(space,Math.hypot(o.x+o.vx*Math.min(.72,t)-point.x,o.y+o.vy*Math.min(.72,t)-point.y));
+    }
+    if(clearance<2.15||space<2.7)continue;
+    const merit=view(point)-view(p)+(c.clear?0:.17)+gain*.012-len*.004;
+    if(merit>value){value=merit;best={q,len,point,gain,clearance,space};}
+   }
+   if(best){
+    executePass(w,p,best,rng,"역습 · 공간 패스");
+    w.lastStrike.numbers=plan.size;return true;
+   }
+  }
+  if(clean&&shouldShoot(p,c,w.time,rng)){
+   if(shoot(w,p,opp,rng))w.lastStrike.numbers=plan.size;
+   return true;
+  }
+  return false;
+ }
  function shouldShoot(p,c,time,rng){
   const clearShot=c.one||c.clear&&c.d<19&&c.dy<20;
   if(p.row<=0||c.forward>=28||c.d>28||c.dy>=23)return false;
@@ -1995,6 +2058,7 @@
   const press=hold?null:beaten?second:first,cover=beaten?null:second;
   const doubleCover=owner&&cover&&(dangerousCarrier(owner)||owner.vx*cover.dir< -2)&&depth(b,cover.dir)<38&&backup<17;
   const support=owner&&cover&&(doubleCover||cover.detail.pressing==="high"&&(cover.row>1||depth(b,cover.dir)>34)&&backup<21)?cover:null;
+  const overload=owner&&!w.restart?readBreak(w,owner,sides[owner.side],sides[defend]):null;
   const pendingKick=w.restart;
   if(pendingKick?.kind==="penalty"&&!sides[pendingKick.side].some(p=>p.id===pendingKick.takerId)){
    const eligible=sides[pendingKick.side].filter(p=>p.row>0);
@@ -2034,7 +2098,9 @@
      continue;
     }
    }
-   if(!(scheme&&scheme.starts[p.id]&&(corner||p.row))&&(set||p.think<=0||urgent)){const target=targetFor(p,w,owner,press,p===cover&&(doubleCover||p.detail.pressing!=="low"||depth(b,p.dir)<20)?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
+   if(p===overload?.screen&&distance(p,owner)>2.9){
+    p.tx=overload.x;p.ty=overload.y;p.think=0;
+   }else if(!(scheme&&scheme.starts[p.id]&&(corner||p.row))&&(set||p.think<=0||urgent)){const target=targetFor(p,w,owner,press,p===cover&&(doubleCover||p.detail.pressing!=="low"||depth(b,p.dir)<20)?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
    // A side protecting a lead slows the carry; a chasing side drives
    // forward, still subject to the player's pace, close control and fatigue.
    const cut=owner===p?Math.min(1,Math.abs(p.cutOffset||0)/5):0;
@@ -2254,6 +2320,7 @@
    if(chance.d<19&&needsTurn(owner)&&chance.dy<14){
     owner.tx=goal(d).x;owner.ty=34;w.phase="슈팅 준비";return;
    }
+   if(overload&&finishBreak(w,owner,opp,chance,overload,rng))return;
    if(!chance.one&&!chance.through){
     if(w.lastPass?.wall&&shotDist<87&&combine(w,owner,mates,opp,rng,shotDist,pressure))return;
     if(shotDist>70&&shotDist<102&&chance.dy>13&&owner.hold>=.4&&owner.hold<(wing(owner)&&shotDist>80?2.1:1.2)&&
