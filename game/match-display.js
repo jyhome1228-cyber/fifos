@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx4",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx4-lens59",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -78,7 +78,8 @@
   if(scoop?.seconds>=0)return scoop.seconds<.87?scoop:null;
   let last=claim?.seconds>=0?claim:null,next=scoop||(claim?.seconds<0?claim:null);
   for(const e of s.fixture.report.timeline){
-   if(e.type!=="save"&&!(e.type==="goal"&&e.attempt)||!e.keeperId||!e.end||!Number.isFinite(e.at)||Math.abs(e.minute-minute)>1||(minute>45)!==(e.minute>45))continue;
+   const dive=e.restart==="penalty"&&(e.type==="goal"||e.type==="miss");
+   if(!dive&&e.type!=="save"&&!(e.type==="goal"&&e.attempt)||!e.keeperId||!e.end||!Number.isFinite(e.at)||Math.abs(e.minute-minute)>1||(minute>45)!==(e.minute>45))continue;
    const seconds=5*(clock-viewClock(s,e.minute,e.at));
    if(seconds>=-1e-6){
     if(seconds<1.58&&(!last||seconds<last.seconds))last={event:e,seconds};
@@ -87,7 +88,7 @@
   // Finish the previous landing before the next wind-up. At the instant
   // of contact the current ball always wins, including close double saves.
   if(next){
-   const e=next.event,lead=e.attempt?e.attempt.lead+e.attempt.elapsed:e.contact?.reaction??.76;
+   const e=next.event,lead=e.restart==="penalty"&&e.type!=="save"?.34+(e.attempt?.elapsed||0):e.attempt?e.attempt.lead+e.attempt.elapsed:e.contact?.reaction??.76;
    const repeat=last?.event.contact?.parry&&last.event.keeperId===e.keeperId;
    const gap=repeat?last.seconds-next.seconds:Infinity;
    // Reserve time to regain a neutral stance. Never anticipate the
@@ -98,7 +99,9 @@
     return windup===lead?next:{...next,windup};
    if(repeat)last.recoverBy=gap-Math.min(gap*.45,Math.max(windup,.19));
   }
-  if(last?.event.attempt&&last.seconds>1e-6)return null;
+  if(last?.event.restart==="penalty"&&last.event.type!=="save"){
+   if(last.seconds>=1.42)return null;
+  }else if(last?.event.attempt&&last.seconds>1e-6)return null;
   if(last?.event.contact?.parry&&last.seconds>=(last.event.contact.gather ? .64 : 1.44))return null;
   return last;
  }
