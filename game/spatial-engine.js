@@ -1804,6 +1804,7 @@
  }
  function resolveShot(w,flight,type,keeper,minute,events,substep,point){
   const e={minute,side:flight.side,type,playerId:flight.playerId,playerName:flight.playerName,keeperId:keeper?.id||flight.keeperId,xg:flight.xg,assistId:type==="goal"?flight.assistId||null:null,curl:flight.curl||0,chance:flight.chance||"open-play",origin:{x:flight.origin.x/W,y:flight.origin.y/H},end:{x:point.x/W,y:point.y/H},at:substep/STEPS};
+  if(flight.shotContext)e.shotContext=flight.shotContext;
   if(flight.secondEffort)e.secondEffort=true;
   if(flight.volley){e.volley=true;e.origin.height=flight.startHeight*4;}
   if(flight.chip){
@@ -2056,7 +2057,7 @@
   }
   if(bonus)proc(w,p,shotKey,bonus);
   const cutFinish=w.keeperCut?.id===p.id&&w.time-w.keeperCut.time<1.65;
-  p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
+  p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,shotContext:w.metrics?.network?{distance:Math.round(d*10)/10,pressure:Math.round(c.pressure*10)/10,openLane:!!c.clear,through:!!c.through,keeperDistance:Math.round(out*10)/10,passType:set?.assistId?"delivery":w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?(w.lastPass.wall?"wall":"pass"):null}:undefined,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
   if(p.spillAt!=null&&w.time-p.spillAt<1.5&&!set)
    w.ball.flight.secondEffort=w.lastStrike.secondEffort=true;
   if(cutFinish)w.lastStrike.cutFinish=true;

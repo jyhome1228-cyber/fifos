@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
- const VERSION=1,FOCUS_LIMIT=5,SCOUT_LIMIT=3,REPORT_GAMES=2,SHORTLIST_LIMIT=80;
+ const VERSION=1,FOCUS_LIMIT=5,SCOUT_LIMIT=3,REPORT_GAMES=2,DEEP_GAMES=3,SHORTLIST_LIMIT=80;
  const players=new Map();
  const hash=s=>{let h=2166136261;for(const ch of String(s)){h=Math.imul(h^ch.charCodeAt(0),16777619);}return h>>>0;};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -16,14 +16,37 @@
  }
  function read(c){
   const d=c?.development;
-  return d?.version===VERSION?{...d,points:d.points||{},minutes:d.minutes||{},sessions:d.sessions||{},focus:d.focus||[],shortlist:d.shortlist||[],reports:d.reports||{},receipts:d.receipts||{}}:{version:VERSION,points:{},minutes:{},sessions:{},focus:[],shortlist:[],reports:{},receipts:{}};
+  return d?.version===VERSION?{...d,points:d.points||{},minutes:d.minutes||{},sessions:d.sessions||{},focus:d.focus||[],shortlist:d.shortlist||[],reports:d.reports||{},receipts:d.receipts||{},plans:d.plans||{},practice:d.practice||{},history:d.history||{}}:{version:VERSION,points:{},minutes:{},sessions:{},focus:[],shortlist:[],reports:{},receipts:{},plans:{},practice:{},history:{}};
  }
  function bonus(c,id){const n=read(c).points[id];return Number.isSafeInteger(n)&&n>=0?n:0;}
  function focus(c,team,id){
   if(team?.id!==c.clubId||!team.players?.some(p=>p.id===id))throw Error("등록 선수만 집중 훈련할 수 있습니다.");
   const d=read(c),on=d.focus.includes(id);
   if(!on&&d.focus.length>=FOCUS_LIMIT)throw Error("집중 훈련은 최대 "+FOCUS_LIMIT+"명입니다.");
-  return {...c,development:{...d,focus:on?d.focus.filter(x=>x!==id):[...d.focus,id]}};
+  const plans={...d.plans};if(on)delete plans[id];
+  return {...c,development:{...d,plans,focus:on?d.focus.filter(x=>x!==id):[...d.focus,id]}};
+ }
+ // Explicitly selected attribute plans spend only newly earned training PT,
+ // never previously saved points or match-minute PT. Manual focus is retained.
+ function planOptions(p){return (root.FIFOSGrowth?.KEYS||Object.keys(p.stats||{})).filter(k=>Number.isFinite(p.stats?.[k])&&p.stats[k]<109);}
+ function setPlan(c,team,id,target){
+  const p=team?.players?.find(p=>p.id===id);if(!p||team.id!==c.clubId)throw Error("등록 선수만 훈련 계획을 설정할 수 있습니다.");
+  if(!["manual","off",...planOptions(p)].includes(target))throw Error("훈련할 능력치를 확인하세요.");
+  const d=read(c),plans={...d.plans},focus=d.focus.filter(x=>x!==id);
+  if(target==="off"){delete plans[id];return {...c,development:{...d,plans,focus}};}
+  if(focus.length>=FOCUS_LIMIT)throw Error("집중 훈련은 최대 "+FOCUS_LIMIT+"명입니다.");
+  plans[id]=target;focus.push(id);return {...c,development:{...d,plans,focus}};
+ }
+ function growthRate(c,p){
+  const m=root.FIFOSMindset?.info(c,p)||{type:3,name:"성실형",trait:"",trust:65,morale:65,satisfaction:65,issue:0};
+  const personality=[.035,.055,.025,.105,.07][m.type]??.04;
+  // Trust, morale, satisfaction and personality alter learning speed only.
+  const rate=clamp(1+personality+(m.trust-65)*.004+(m.morale-65)*.002+(m.satisfaction-65)*.0015-(m.issue||0)*.035,.72,1.26);
+  return {...m,rate:Math.round(rate*100)/100};
+ }
+ function growthReport(c,p){
+  const d=read(c),rows=Array.isArray(d.history[p.id])?d.history[p.id]:[],rate=growthRate(c,p),threshold=(Number(p.age)||27)<=23?135:(Number(p.age)||27)<=27?210:300;
+  return {rows,rate,threshold,remainder:Math.round(d.minutes[p.id]||0),practice:Math.round((d.practice[p.id]??(d.sessions[p.id]||0)/2)*100),plan:d.focus.includes(p.id)?d.plans[p.id]||"manual":"off",pt:bonus(c,p.id)};
  }
  function shortlist(c,team,id){
   if(!team||team.id===c.clubId||!team.players?.some(p=>p.id===id))throw Error("다른 구단의 선수만 관심 명단에 추가할 수 있습니다.");
@@ -31,19 +54,29 @@
   if(!on&&d.shortlist.length>=SHORTLIST_LIMIT)throw Error("관심 명단은 최대 "+SHORTLIST_LIMIT+"명입니다.");
   return {...c,development:{...d,shortlist:on?d.shortlist.filter(x=>x!==id):[...d.shortlist,id]}};
  }
+ function reportGoal(r){return r?.stage===2?DEEP_GAMES:REPORT_GAMES;}
  function scout(c,team,id){
   const p=team?.players?.find(p=>p.id===id);
   if(!p||team.id===c.clubId)throw Error("다른 구단의 선수만 스카우팅할 수 있습니다.");
-  const d=read(c);
-  if(d.reports[id])throw Error("이미 관찰 중이거나 완료된 선수입니다.");
+  const d=read(c),old=d.reports[id];
+  if(old?.status==="pending"||old?.status==="complete"&&old.stage===2)throw Error("이미 관찰 중이거나 정밀 보고서를 완료한 선수입니다.");
   if(Object.values(d.reports).filter(r=>r.status==="pending").length>=SCOUT_LIMIT)throw Error("동시 관찰 최대 "+SCOUT_LIMIT+"명입니다.");
-  return {...c,development:{...d,reports:{...d.reports,[id]:{id,clubId:team.id,name:p.nameKo||p.name,position:p.position,progress:0,status:"pending",started:c.season}}}};
+  const stage=old?.status==="complete"?2:1;
+  return {...c,development:{...d,reports:{...d.reports,[id]:{...old,id,clubId:team.id,name:p.nameKo||p.name,position:p.position,progress:0,stage,status:"pending",started:c.season}}}};
+ }
+ function estimate(p,stage,prior){
+  const raw=source(p),target=potential(p),base=Math.min(target,Number(raw.overall)||50),age=Number(raw.age)||27,h=hash("scout7|"+p.id);
+  const radius=stage===2?2+(age<=20?1:0):5+(age<=20?2:0)+(h%2),bias=(h%(2*radius-1))-(radius-1);
+  // More observation narrows the simulated estimate; do not publish the
+  // internal target to the market. Preserve a previous estimate's bounds.
+  const center=target+Math.round(bias*(stage===2?.28:.55)),lo=Math.max(base,center-radius),hi=Math.max(target,Math.min(109,center+radius));
+  const low=stage===2&&Number.isFinite(prior?.low)?Math.max(lo,Math.min(target,prior.low)):lo,high=stage===2&&Number.isFinite(prior?.high)?Math.min(hi,Math.max(target,prior.high)):hi;
+  return {low:Math.min(target,low),high:Math.max(target,high),confidence:clamp((stage===2?96:78)-(high-low)*2,35,96),observations:stage===2?REPORT_GAMES+DEEP_GAMES:REPORT_GAMES};
  }
  function assessment(c,p){
-  const d=read(c),r=d.reports[p.id];
-  if(r?.status==="complete")return {status:"complete",low:r.low,high:r.high,progress:REPORT_GAMES};
-  if(r?.status==="pending")return {status:"pending",progress:r.progress};
-  return {status:"unknown",progress:0};
+  const d=read(c),r=d.reports[p.id];if(!r)return {status:"unknown",progress:0,goal:REPORT_GAMES};
+  const goal=reportGoal(r),known=Number.isFinite(r.low)&&Number.isFinite(r.high);
+  return {status:r.status,stage:r.stage||1,progress:r.status==="complete"?goal:r.progress,goal,low:known?r.low:undefined,high:known?r.high:undefined,confidence:r.confidence,observations:r.observations??(known?REPORT_GAMES:0),refine:r.status==="complete"&&r.stage!==2};
  }
  function trainingRating(c,p){
   const a=c.growth?.allocations?.[p.id]||{};
@@ -57,28 +90,44 @@
   const rated=fixture.report?.ratings?.[side],fit=fixture.report?.fitness?.[side];
   const rows=Array.isArray(rated)&&rated.length?rated:Array.isArray(fit)?fit:[];
   const minutes=new Map();for(const row of rows){const id=Array.isArray(row)?row[0]:row?.id,n=Array.isArray(row)?row[2]:row?.minutes;if(active.has(id)&&Number.isFinite(n)&&n>0)minutes.set(id,Math.max(minutes.get(id)||0,clamp(Math.floor(n),0,120)));}
-  const points={...d.points},remainder={...d.minutes},sessions={...d.sessions},reports={...d.reports};
-  const group=d.focus.filter(id=>active.has(id));
+  const points={...d.points},remainder={...d.minutes},sessions={...d.sessions},reports={...d.reports},plans={...d.plans},practice={...d.practice},history={...d.history};
+  const group=d.focus.filter(id=>active.has(id)),allocations={...(c.growth?.allocations||{})};let allocated=false;
+  const isLeague=!String(key).includes("|cup|"); // Cup appearances still earn minutes, not an extra weekly training session.
   for(const [id,p] of active){
-   if(trainingRating(c,p)>=potential(p))continue; // estimated target: extra acceleration ends, old PT remain usable.
-   const age=Number(p.age)||27,threshold=age<=23?135:age<=27?210:300;
-   const n=(remainder[id]||0)+(minutes.get(id)||0);
-   const on=group.includes(id),s=(sessions[id]||0)+(on?1:0);
-   const add=Math.floor(n/threshold)+Math.floor(s/2);
+   const target=potential(p),rating=trainingRating(c,p);if(rating>=target)continue;
+   const age=Number(p.age)||27,threshold=age<=23?135:age<=27?210:300,actual=minutes.get(id)||0;
+   const mind=growthRate(c,p),n=(remainder[id]||0)+actual*mind.rate;
+   const on=group.includes(id),selected=plans[id]||"manual",condition=root.FIFOSFitness?.value(c.fitness,id)??100;
+   const ready=on&&isLeague&&condition>=60&&!root.FIFOSDiscipline?.blocked(c.discipline,id);
+   const oldPractice=practice[id]??(sessions[id]||0)/2,earnedPractice=ready?Math.round(mind.rate*50)/100:0,credit=oldPractice+earnedPractice;
+   const matchPT=Math.floor((n+1e-7)/threshold),trainingPT=Math.floor(credit+1e-7),add=matchPT+trainingPT;
    if(add)points[id]=(points[id]||0)+add;
-   if(minutes.has(id)||remainder[id])remainder[id]=n%threshold;
-   if(on||sessions[id])sessions[id]=s%2;
+   if(actual||remainder[id])remainder[id]=Math.round((n-matchPT*threshold)*100)/100;
+   if(on||practice[id]||sessions[id]){practice[id]=Math.round((credit-trainingPT)*100)/100;delete sessions[id];}
+   let auto=0;
+   if(on&&selected!=="manual"&&trainingPT>0&&root.FIFOSGrowth?.KEYS.includes(selected)){
+    const prev=allocations[id]||{},stat=root.FIFOSGrowth.overallProgress(p,prev).stats[selected],effective=Number(p.stats?.[selected]);
+    if(Number.isFinite(stat)&&Number.isFinite(effective)){
+     auto=Math.max(0,Math.min(trainingPT,109-stat,109-effective));
+     if(auto){allocations[id]={...prev,[selected]:(prev[selected]||0)+auto};allocated=true;}
+    }
+   }
+   if(actual||on){
+    const rows=Array.isArray(history[id])?history[id]:[],after=root.FIFOSGrowth?.overallProgress(p,allocations[id]||{})?.overall??rating;
+    history[id]=[...rows,{key,season:c.season,round:fixture.round,competition:isLeague?"league":"cup",minutes:actual,matchPT,trainingPT,auto,target:auto?selected:null,rate:mind.rate,trust:mind.trust,personality:mind.name,trained:!!ready,ovr:after,delta:after-rating}].slice(-8);
+   }
   }
   for(const [id,r] of Object.entries(reports)){
    if(r.status!=="pending")continue;
-   const progress=Math.min(REPORT_GAMES,r.progress+1);
-   if(progress<REPORT_GAMES){reports[id]={...r,progress};continue;}
+   const goal=reportGoal(r),progress=Math.min(goal,(r.progress||0)+1);
+   if(progress<goal){reports[id]={...r,progress};continue;}
    const p=players.get(id);
    if(!p){reports[id]={...r,progress,status:"unavailable"};continue;}
-   const target=potential(p),raw=source(p),base=Number(raw.overall)||50;
-   reports[id]={...r,progress,status:"complete",low:Math.max(base,target-2),high:Math.max(target,Math.min(99,target+2)),completed:c.season};
+   reports[id]={...r,...estimate(p,r.stage===2?2:1,r),progress,status:"complete",completed:c.season};
   }
-  return {...c,development:{...d,points,minutes:remainder,sessions,focus:group,reports,receipts:{...d.receipts,[key]:1}}};
+  const out={...c,development:{...d,points,minutes:remainder,sessions,focus:group,plans,practice,history,reports,receipts:{...d.receipts,[key]:1}}};
+  if(allocated)out.growth={version:root.FIFOSGrowth.VERSION,allocations};
+  return out;
  }
- root.FIFOSDevelopment=Object.freeze({configure,potential,withPortrait,read,bonus,focus,shortlist,scout,assessment,settle,trainingRating,FOCUS_LIMIT,SCOUT_LIMIT,REPORT_GAMES});
+ root.FIFOSDevelopment=Object.freeze({configure,potential,withPortrait,read,bonus,focus,shortlist,scout,assessment,settle,trainingRating,setPlan,planOptions,growthRate,growthReport,reportGoal,FOCUS_LIMIT,SCOUT_LIMIT,REPORT_GAMES,DEEP_GAMES});
 })(globalThis);

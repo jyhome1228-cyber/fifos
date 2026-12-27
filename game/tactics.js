@@ -202,6 +202,30 @@
   }
   return {cells,count,cols:HEAT_COLS,rows:HEAT_ROWS};
  }
+ // A shot's observed creation path, not a speculative individual blame.
+ const CAUSES={penalty:"페널티킥",setpiece:"프리킥·코너킥",rebound:"세컨드볼",header:"크로스·헤딩",breakaway:"수비 라인 돌파 · 1:1",long:"중거리 슈팅",combination:"패스 연계",open:"일반 공격"};
+ function shotCause(e){
+  if(e.restart==="penalty"||e.chance==="penalty")return "penalty";
+  if(["freekick","corner","free-kick"].includes(e.restart)||["free-kick","corner"].includes(e.chance))return "setpiece";
+  if(e.secondEffort)return "rebound";
+  if(e.header||e.chance==="header"||e.cross)return "header";
+  if(e.chance==="one-on-one"||e.shotContext?.through&&e.shotContext.distance<18)return "breakaway";
+  if(Number.isFinite(e.shotContext?.distance)&&e.shotContext.distance>=20)return "long";
+  if(e.assistId||e.shotContext?.passType)return "combination";
+  return "open";
+ }
+ function goalAnalysis(report,side,minute=90){
+  const groups=()=>Object.fromEntries(Object.keys(CAUSES).map(k=>[k,{key:k,label:CAUSES[k],goals:0,shots:0,xg:0,saves:0,misses:0,open:0,near:0,observed:0}]));
+  const own=groups(),against=groups(),goals=[];
+  for(const e of report?.timeline||[]){
+   if(e.minute>minute||!["goal","save","miss","on-target","blocked"].includes(e.type)||!["home","away"].includes(e.side))continue;
+   const isOwn=e.side===side,k=shotCause(e),row=(isOwn?own:against)[k];
+   row.shots++;row.xg+=Number(e.xg)||0;if(e.type==="goal"){row.goals++;goals.push({minute:e.minute,added:e.stoppageMinute||0,own:isOwn,playerId:e.playerId,name:e.playerName,cause:k,label:CAUSES[k],context:e.shotContext||null,xg:Number(e.xg)||0});}else if(e.type==="save")row.saves++;else if(e.type==="miss"||e.type==="blocked")row.misses++;
+   if(e.shotContext){row.observed++;row.open+=+!!e.shotContext.openLane;row.near+=+(e.shotContext.pressure<3);}
+  }
+  const rows=x=>Object.values(x).map(v=>({...v,xg:Math.round(v.xg*100)/100})).filter(v=>v.shots).sort((a,b)=>b.goals-a.goals||b.xg-a.xg||b.shots-a.shots||a.key.localeCompare(b.key));
+  return {own:rows(own),against:rows(against),goals};
+ }
  function halftimeAdvice(report,side,detail,condition=82){
   const d=normalize(detail),opp=side==="home"?"away":"home",events=(report?.timeline||[]).filter(e=>e.minute<=45),stats=k=>{const a=events.filter(e=>e.side===k);return {shots:a.length,xg:a.reduce((n,e)=>n+(e.xg||0),0),goals:a.filter(e=>e.type==="goal").length}};
   const own=stats(side),rival=stats(opp),pos=(report?.possessions||[]).slice(0,45),possession=pos.length?Math.round(pos.reduce((n,v)=>n+(side==="home"?v:100-v),0)/pos.length):50;
@@ -214,5 +238,5 @@
   return {own,rival,possession,condition,suggestions:suggestions.slice(0,3)};
  }
  function summary(d){const t=normalize(d);return Object.entries(GROUPS).map(([k,g])=>g.label+" "+g.options[t[k]][0]).join(" · ");}
- root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset,roleFit,styleFit,execution,teamFit,PRESETS,matchup,scout,impact,ORDER_LABELS,opposition,toggleOrder,withOrders,progress,context,settleProgress,heatmap,HEAT_COLS,HEAT_ROWS,HEAT_ALPHABET,halftimeAdvice,TRAINING,trainingStatus,train,roleLevel,settleRoles,passNetwork};
+ root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset,roleFit,styleFit,execution,teamFit,PRESETS,matchup,scout,impact,ORDER_LABELS,opposition,toggleOrder,withOrders,progress,context,settleProgress,heatmap,HEAT_COLS,HEAT_ROWS,HEAT_ALPHABET,halftimeAdvice,TRAINING,trainingStatus,train,roleLevel,settleRoles,passNetwork,goalAnalysis,CAUSES};
 })(globalThis);

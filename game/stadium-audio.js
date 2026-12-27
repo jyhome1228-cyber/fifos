@@ -179,6 +179,8 @@
      s.goalScene||s.medicalScene||!allowed()||ctx?.state!=="running"||!ctx.createBuffer)return;
   if(release.time<=lastRelease)return;
   lastRelease=release.time;
+  // Routine passes, headers passing to teammates and loose touches are silent.
+  if(release.kind!=="shot"&&release.kind!=="clearance")return;
   const now=ctx.currentTime,shot=release.kind==="shot",hard=shot||release.kind==="clearance";
   if(now-lastKick<.27&&!shot)return;
   if(now<pipEnd+.04)return;
