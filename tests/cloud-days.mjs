@@ -26,6 +26,9 @@ const settled=async page=>{
 };
 const dismiss=async page=>{
  for(let i=0;i<8;i++){
+  if(await page.locator('dialog[open]').count()){
+   await page.keyboard.press('Escape');await page.waitForTimeout(180);continue;
+  }
   const btn=page.locator('dialog[open] button:visible,[role="dialog"] button:visible').filter({hasText:/^(확인|닫기|다음|계속|나중에|홈으로|건너뛰기|시작하기|수령하기|모두 받기)$/}).last();
   if(!await btn.isVisible())break;
   await btn.click({timeout:4000});await page.waitForTimeout(220);
