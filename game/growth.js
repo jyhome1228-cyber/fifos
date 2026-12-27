@@ -125,14 +125,35 @@
   const a=log.allocations[id]||{},spent=Object.values(a).reduce((n,v)=>n+v,0),p=earnedProgress(c,id,log.counts[id]);
   return {...p,spent,points:p.earned-spent,allocations:{...a}};
  }
+ // Original OVR is a catalog rating, often weighted by position. Preserve it;
+ // training adds one OVR for each full point gained in the mean of existing,
+ // trainable attributes. Count only actual increases after the stat cap.
+ function trainingBase(p){
+  const star=p.starLevel||0;
+  const raw=p.growthBaseStats??p.baseStats??Object.fromEntries(Object.entries(p.stats||{}).map(([k,v])=>[k,Number.isFinite(v)?v-star:v]));
+  const ovr=p.growthBaseOverall??p.baseOverall??(p.overall-star);
+  return {raw,ovr};
+ }
+ const trainedValue=(v,n)=>Number.isFinite(v)&&Number.isSafeInteger(n)&&n>0?Math.max(v,Math.min(CAP,v+n)):v;
+ function overallProgress(p,a={}){
+  const {raw,ovr}=trainingBase(p),keys=KEYS.filter(k=>Number.isFinite(raw[k]));
+  const stats=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,KEYS.includes(k)?trainedValue(v,a[k]):v]));
+  const count=keys.length,delta=keys.reduce((sum,k)=>sum+stats[k]-raw[k],0);
+  const gain=count&&Number.isFinite(ovr)?Math.min(Math.max(0,CAP-ovr),Math.floor(delta/count)):0;
+  const overall=Number.isFinite(ovr)?ovr+gain:ovr;
+  const remainder=count?delta%count:0,needed=count-remainder;
+  const room=keys.reduce((sum,k)=>sum+Math.max(0,CAP-stats[k]),0);
+  const next=count&&Number.isFinite(overall)&&overall<CAP&&room>=needed?needed:null;
+  return {overall,gain,count,delta,remainder,next,stats};
+ }
  function apply(c,p,log=ledger(c)){
   const a=log.allocations[p.id];if(!a||!Object.keys(a).length)return p;
-  const signature=KEYS.filter(k=>a[k]).map(k=>k+":"+a[k]).join("|");
+  const signature="ovr1|"+KEYS.filter(k=>a[k]).map(k=>k+":"+a[k]).join("|");
   if(p.growthSignature===signature)return p; // repeated roster construction cannot stack points.
-  const raw=p.growthBaseStats??p.baseStats??p.stats??{},ovr=p.growthBaseOverall??p.baseOverall??p.overall;
-  const {baseStats,baseOverall,enhancementLevel,...rest}=p;
-  // Enhancement runs after growth and sees the trained base stats. Never increase OVR automatically.
-  return {...rest,overall:ovr,stats:Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,Number.isFinite(v)&&a[k]?Math.min(CAP,v+a[k]):v])),growthBaseStats:{...raw},growthBaseOverall:ovr,growthSignature:signature};
+  const {raw,ovr}=trainingBase(p),trained=overallProgress(p,a);
+  const {baseStats,baseOverall,enhancementLevel,starLevel,...rest}=p;
+  // Enhancement and star bonuses are applied once, after the trained base.
+  return {...rest,overall:trained.overall,stats:trained.stats,growthBaseStats:{...raw},growthBaseOverall:ovr,growthSignature:signature};
  }
  function spend(c,rawTeam,id,key){
   if(!KEYS.includes(key))throw Error("올바른 선수와 능력치를 선택하세요.");
@@ -154,5 +175,5 @@
   }
   return {...c,growth:{version:VERSION,allocations:{...log.allocations,[id]:allocations}}};
  }
- root.FIFOSGrowth={configureTraits,initialize,trait,badge,spendMany,VERSION,CAP,KEYS,required,appearances,progress,hasAllocations,ledger,info,apply,spend};
+ root.FIFOSGrowth={configureTraits,initialize,trait,badge,spendMany,VERSION,CAP,KEYS,required,appearances,progress,hasAllocations,ledger,info,overallProgress,apply,spend};
 })(globalThis);
