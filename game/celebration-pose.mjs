@@ -130,7 +130,7 @@ export function celebratePose(slot,seconds,primary,p={}){
   if(primary){
    // Open from the elbows into a wing run, then lift toward the stands.
    if(variant===0){
-    const open=smooth(.08,.68,t+.075*side);
+    const open=smooth(.08,1.04,t+.075*side);
     const raise=smooth(1.67,2.31,t);
     const bank=Math.sin(3.1*t)*side;
     arm(bones,i,side,free,.12+open*(.51-.14*raise),-.25+open*(.29+.33*raise+.085*bank),

@@ -20,8 +20,7 @@ export function sculpt(base,positions,shape,look){
   const x=base.getX(i),y=base.getY(i),z=base.getZ(i),ax=Math.abs(x),side=Math.sign(x);
   let u=x,v=y,w=z;
   if(y>1.50){
-   // Bring the chin forward of the throat, shape the brow and nose, and
-   // round the occiput. The atlas was originally projected onto a flat profile.
+   // Keep the width of the jaw independent from its depth in profile.
    const head=fade(1.53,1.632,y),chin=band(1.553,1.60,1.617,1.655,y);
    const front=fade(.002,.051,z),centre=1-fade(.004,.029,ax);
    const nose=band(1.641,1.656,1.665,1.694,y)*centre;
@@ -41,15 +40,15 @@ export function sculpt(base,positions,shape,look){
     if(cut===6)raised+=crown*Math.min(.016,ax*.27);
    }
    u=x*(1+(.937*face-1)*head+(jaw-1)*chin+.048*chin+raised*2)+tilt*crown*.4;
-   v=y-.006*head+raised-.006*chin*front-.103*z*head;
-   w=z*(1+.043*head)+.015*head+front*(.014*chin+.014*nose+.009*band(1.68,1.71,1.73,1.78,y))
+   v=y-.006*head+raised-.103*z*head;
+   w=z*(1+.043*head)+.015*head+front*(.010*nose+.009*band(1.68,1.71,1.73,1.78,y))
      -.018*head*(1-fade(-.075,-.023,z));
    u+=x*((.041-.022*(shape.chinLength||0))*cheek-.084*throat-.034*chin*front);
    // Align the forehead above the chin and soften the neck-to-jaw transition.
    const jawline=band(1.565,1.596,1.618,1.646,y)*fade(.022,.056,ax);
    u+=x*jawline*(jaw-1)*.42;
-   w+=front*(.003*cheek-.002*jawline+.002*chin*(shape.chinLength||0));
-   // Ease the bridge into the brow and soften the crease below the lower lip.
+   w+=front*(.0065*cheek-.002*jawline-.0026*socket);
+   // Ease the bridge into the brow.
    const temple=band(1.665,1.691,1.71,1.74,y)*fade(.042,.069,ax);
    const cheekbone=band(1.63,1.652,1.665,1.679,y)*fade(.025,.055,ax);
    u+=x*front*(.025*cheekbone-.031*temple);
@@ -57,20 +56,32 @@ export function sculpt(base,positions,shape,look){
    const taper=band(1.566,1.583,1.61,1.64,y)*fade(.019,.05,ax);
    u-=x*front*taper*(.027-.18*(jaw-1));
    const ridge=band(1.655,1.675,1.688,1.709,y)*centre;
-   const lower=band(1.585,1.597,1.603,1.614,y)*(1-fade(.01,.03,ax));
-   w+=front*(ridge*(.003+.0015*(shape.bridge||0))-.002*lower);
+   w+=front*ridge*(.003+.0015*(shape.bridge||0));
    u+=x*front*(.019*cheek-.026*socket-.018*jawline);
-   const lips=band(1.596,1.61,1.625,1.642,y)*(1-fade(.012,.036,ax));
-   w+=front*(.005*nose*(shape.bridge||0)+.003*lips+.002*(shape.brow||0)*socket);
-   v+=front*(.004*socket*(shape.brow||0)-.005*chin*(shape.chinLength||0));
+   w+=front*(.005*nose*(shape.bridge||0)+.002*(shape.brow||0)*socket);
+   v+=front*.004*socket*(shape.brow||0);
+   // The scan has only three rings between the nose and throat. Keep
+   // the upper lip behind the nose tip and support the receding chin
+   // separately. Fade across both cheeks without shifting the neck.
+   if(y>1.568&&y<1.661){
+    const mouth=band(1.601,1.627,1.632,1.649,y);
+    const tip=band(1.568,1.589,1.592,1.616,y);
+    const jawFront=band(1.568,1.589,1.612,1.632,y);
+    const nasalBase=band(1.632,1.645,1.647,1.661,y)*centre;
+    const length=shape.chinLength||0;
+    const pad=fade(.008,.038,z)*(1-fade(.008,.054,ax));
+    w-=.005*front*nasalBase;
+    w+=pad*(.021*jawFront+.019*tip+.002*length*jawFront);
+    w+=front*mouth*(.013-.004*(1-fade(0,.013,ax)))*(1-fade(.018,.051,ax));
+    v-=pad*(.009*jawFront+.002*tip+.003*length*jawFront)+.006*mouth*front;
+    u+=x*.055*mouth*fade(.035,.058,ax);
+   }
    if(!look?.bald){
     u-=.006*sweep*crown;
     if(cut===5)w-=.012*crown;
    }
    const forehead=fade(1.65,1.765,y);
-   w+=.020*forehead+.008*chin*front-.004*nose*front;
-   v-=.006*chin*front;
-   w+=front*(.0035*cheek-.0026*socket-.002*chin)-.003*throat;
+   w+=.020*forehead-.003*throat;
   }else if(y>.62){
    const body=1-fade(.182,.275,ax);
    const shoulder=band(1.21,1.347,1.426,1.5,y)*(1-fade(.22,.30,ax));
@@ -129,7 +140,6 @@ export function sculpt(base,positions,shape,look){
    u+=x*.046*band(1.575,1.615,1.632,1.655,y);
    w+=.036*z*sleeve;
    const jawline=band(1.588,1.612,1.634,1.66,y)*fade(.016,.056,z);
-   w+=.004*jawline;
    v-=.003*jawline;
   }
   if(y>1.62&&y<1.70){
@@ -156,7 +166,7 @@ export function sculpt(base,positions,shape,look){
    const jaw=band(1.565,1.597,1.621,1.666,y);
    u-=x*(.046*throat+.033*jaw);
    v+=.005*jaw+.003*band(1.61,1.65,1.68,1.72,y);
-   w+=.004*jaw*fade(.01,.06,z)-.004*throat*fade(0,.05,z);
+   w-=.004*throat*fade(0,.05,z);
   }
   const delt=band(.10,.17,.205,.29,ax)*band(1.28,1.36,1.425,1.51,y);
   u-=side*.006*delt;

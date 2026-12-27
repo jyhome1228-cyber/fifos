@@ -14,6 +14,30 @@ glb.fill(32,20,end).write(json,20);
 const {scene:avatar}=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.length),'');
 function skinOf(root){let skin;root.traverse(node=>{if(node.isSkinnedMesh)skin=node;});return skin;}
 const base=skinOf(avatar).geometry.attributes.position;
+// Locate the centre of each facial ring in bind space, independent of
+// vertex ordering. Distances on Player 03 are expressed in metres.
+const profile=[1.662,1.646,1.631,1.612,1.589,1.568].map(y=>{
+ let centre=-1;
+ for(let j=0;j<base.count;j++){
+  if(Math.abs(base.getY(j)-y)>.0015||Math.abs(base.getX(j))>.002||base.getZ(j)<.02)continue;
+  if(centre<0||base.getZ(j)>base.getZ(centre))centre=j;
+ }
+ assert.ok(centre>=0,'missing facial ring at '+y);
+ return centre;
+});
+function checkProfile(out){
+ const [nose,baseOfNose,upper,lower,chin,neck]=profile.map(i=>out.getZ(i));
+ assert.ok(nose-upper>.010&&nose-upper<.026,'lip stays behind the nose tip');
+ assert.ok(Math.abs(upper-baseOfNose)<.005,'no forward step below the nose');
+ assert.ok(upper>lower&&upper-lower<.011,'relaxed mouth');
+ assert.ok(lower>chin&&lower-chin<.012&&chin-neck>.04,'supported chin above throat');
+ for(let j=1;j<profile.length;j++)assert.ok(out.getY(profile[j-1])>out.getY(profile[j]),'facial rings stay ordered');
+}
+for(const bridge of [-1,1])for(const chinLength of [-1,1]){
+ const out=base.clone();
+ sculpt(base,out,{...buildFor({id:'profile'}),bridge,chinLength});
+ checkProfile(out);
+}
 const builds=[[158,51],[179,74],[191,94],[203,87]].map(([heightCm,weightKg],i)=>{
  const shape=buildFor({id:'player'+i,heightCm,weightKg}),out=base.clone();
  sculpt(base,out,shape,{bald:i===2});
@@ -67,6 +91,7 @@ assert.equal(styles.length,20);
 for(let cut=0;cut<20;cut++){
  const look={cut,hair:[54,41,33]},out=base.clone();
  sculpt(base,out,buildFor({id:'p'+cut}),look);
+ checkProfile(out);
  assert.ok(out.array.every(Number.isFinite));
  fit(slot,look);
  if(cut<7)continue;

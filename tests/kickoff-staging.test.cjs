@@ -11,7 +11,7 @@ function harness(){
  });
  for(const id of ["match-loading","broadcast-pitch","broadcast-pitch3d"])nodes[id]=node(id);
  const calls=[],raf=[],s={matchView:"3d",frames:[[]],fixture:{report:{timeline:[]}},minute:0,paused:true};
- const root={el:{querySelector:key=>nodes[key.slice(1)]},document:{createElement:node},
+ const root={fixtureWeather:()=>null,el:{querySelector:key=>nodes[key.slice(1)]},document:{createElement:node},
   liveSession:s,state:{page:"match-loading"},pitchController:null,selectPitchPlayer:noop,
   window:{requestAnimationFrame:fn=>raf.push(fn),FIFOSPitch:{},FIFOSMatchDisplay:{
    mount(canvas,host,select,report){
