@@ -501,7 +501,7 @@
     '<span><span>'+esc(statNames[key]||key)+'</span><i aria-hidden="true" style="--value:'+Math.min(100,value)+'%"></i><b>'+esc(value)+'</b></span>').join("");
    const spent=[q.free?'보유 팩 '+q.free+'개':'',q.cost?currency(q,q.cost):''].filter(Boolean).join(' + ');
    content='<div class="ten-summary"><b>신규 '+fresh+'장 · 중복 '+(cards.length-fresh)+'장</b><div class="ten-grades" role="group" aria-label="등급별 획득 수량">'+totals+'</div></div>'+
-    '<div class="ten-grid" data-instant="'+!!r.instant+'">'+cards.map(({p,duplicate},index)=>{
+    '<div class="ten-grid" data-series="'+((k.blue||k.id===SC_ID)?"challenger":"standard")+'" data-instant="'+!!r.instant+'">'+cards.map(({p,duplicate},index)=>{
      const g=grade(p),status=duplicate?'중복':'신규',top=index===0;
      const badge=top?'<span class="ten-best"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 1l3.1 6.7 7.4 1.1-5.4 5.1 1.3 7.4L12 18l-6.4 3.3 1.3-7.4-5.4-5.1 7.4-1.1z"/></svg>최고 OVR</span>':'';
      const label=(top?"최고 OVR · ":"")+esc(p.nameKo)+" OVR "+p.overall+" · "+g.name+" · "+status+" · 상세 보기";
