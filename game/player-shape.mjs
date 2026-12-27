@@ -50,7 +50,7 @@ export function sculpt(base,positions,shape,look){
    // Align the forehead above the chin and soften the neck-to-jaw transition.
    const jawline=band(1.565,1.596,1.618,1.646,y)*fade(.022,.056,ax);
    u+=x*jawline*(jaw-1)*.42;
-   w+=front*(.0065*cheek-.002*jawline-.0026*socket);
+   w+=front*(.004*cheek-.001*jawline-.0017*socket);
    // Ease the bridge into the brow.
    const temple=band(1.665,1.691,1.71,1.74,y)*fade(.042,.069,ax);
    const cheekbone=band(1.63,1.652,1.665,1.679,y)*fade(.025,.055,ax);
@@ -74,10 +74,16 @@ export function sculpt(base,positions,shape,look){
     const length=shape.chinLength||0;
     const pad=fade(.008,.038,z)*(1-fade(.008,.054,ax));
     w-=.005*front*nasalBase;
-    w+=pad*(.021*jawFront+.019*tip+.002*length*jawFront);
-    w+=front*mouth*(.013-.004*(1-fade(0,.013,ax)))*(1-fade(.018,.051,ax));
+    w+=pad*(.017*jawFront+.012*tip+.002*length*jawFront);
+    w+=front*mouth*(.009-.003*(1-fade(0,.013,ax)))*(1-fade(.018,.051,ax));
     v-=pad*(.009*jawFront+.002*tip+.003*length*jawFront)+.006*mouth*front;
-    u+=x*.055*mouth*fade(.035,.058,ax);
+    // Round the mandibular arch instead of pinching it into a point.
+    const ramus=band(.014,.033,.049,.068,ax)*front;
+    const lowerFace=band(1.568,1.594,1.619,1.649,y);
+    w+=ramus*lowerFace*(.009+.003*(shape.mandible||0));
+    u+=x*(.012*mouth+.018*lowerFace)*fade(.018,.048,ax);
+    v+=pad*(.005*tip+.003*jawFront);
+    v-=ramus*.004*jawFront;
    }
    if(!look?.bald){
     u-=.006*sweep*crown;
@@ -177,9 +183,21 @@ export function sculpt(base,positions,shape,look){
    const eye=band(1.663,1.681,1.69,1.71,y)*band(.008,.021,.045,.064,ax);
    w-=.004*throat*fade(0,.05,z);
    w+=mask*(1-fade(.004,.023,ax))*(.0006+.0016*(shape.tip||0))*band(1.649,1.66,1.662,1.682,y);
-   w-=mask*eye*.0016;
+   w-=mask*eye*.001;
+   // Continue the orbital rim across the temple and into the brow.
+   const orbital=band(1.657,1.674,1.686,1.72,y)*band(.027,.049,.061,.08,ax);
+   // Soften the ridge from the nose into the upper lip. Leave the
+   // bridge height and the outline of the hair completely untouched.
+   const wing=band(.002,.011,.018,.033,ax);
+   w+=mask*(.0035*orbital+.002*eye+.007*wing*band(1.632,1.645,1.662,1.68,y));
+   w-=mask*.002*band(1.616,1.627,1.634,1.642,y)*(1-fade(.001,.012,ax));
+   const jawAngle=band(1.573,1.592,1.613,1.643,y)*fade(.035,.066,ax);
+   u-=x*.062*jawAngle;
+   v+=.003*jawAngle;
+   u-=x*.027*band(1.63,1.646,1.665,1.694,y)*fade(.043,.07,ax);
+   u-=x*orbital*.025;
    w-=mask*.002*band(1.661,1.675,1.684,1.702,y)*(1-fade(.006,.025,ax));
-   u+=x*(corner*.085*(shape.mandible||0)+mid*(.054*width-.029*length));
+   u+=x*(corner*.085*(shape.mandible||0)+mid*(.035*width-.022*length));
    v-=length*.007*band(1.553,1.588,1.617,1.683,y);
    v+=eye*mask*(shape.eyeAngle||0)*.002*Math.tanh((ax-.029)*90);
   }
@@ -193,6 +211,13 @@ export function sculpt(base,positions,shape,look){
    u+=side*(ax-.114)*(.048*thigh+.026*knee);
    w+=.006*thigh*Math.tanh(21*z)+.005*knee*fade(-.01,.043,z);
    w-=.007*band(.7,.81,.88,1.02,y)*(1-fade(-.09,0,z))*(1-fade(.14,.22,ax));
+   const mass=clamp(1+bulk*3,.74,1.3);
+   const outside=fade(.105,.15,ax);
+   const quads=band(.515,.595,.69,.795,y)*(1-fade(.18,.225,ax));
+   const calfHead=band(.21,.34,.39,.485,y);
+   const back=1-fade(-.065,.008,z);
+   u+=side*mass*(.005*quads*(outside-.38)+.005*calfHead*(fade(.12,.17,ax)-.52));
+   w+=mass*(.006*quads*fade(.018,.08,z)-.006*calfHead*back);
    u-=side*(ax-.17)*.04*band(.18,.213,.24,.30,y);
   }
   positions.setXYZ(i,u,v,w);
@@ -213,9 +238,12 @@ export function fitHeadUV(geometry){
    if(Math.abs(y-1.631)<.002&&z<-.03)uv.setX(i,(983-580*x)/1312);
   }else if(Math.abs(x)>.055){
    // Give the sideburn and ear distinct coordinates along the depth axis.
-   const side=fade(.055,.074,Math.abs(x))*band(1.63,1.646,1.662,1.69,y);
+   const side=fade(.055,.071,Math.abs(x))*band(1.609,1.632,1.681,1.707,y);
+   // Preserve cheek colour until the mesh reaches the ear, then use
+   // depth to spread the ear across its own texels.
+   const earU=32+13*fade(-.051,.004,-z);
    const d=Math.abs(u-327);
-   uv.setX(i,(327+Math.sign(x)*(d+side*(38-260*z-d)))/1312);
+   uv.setX(i,(327+Math.sign(x)*(d+side*(earU-d)))/1312);
   }
  }
  uv.needsUpdate=true;
