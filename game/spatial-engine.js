@@ -410,14 +410,15 @@
     if(p.duel){
      duel={kind:p.duel.kind,lean:p.duel.dy*p.duel.weight*p.dir};
      if(p.duel.kind==="feint"){
-      duel.age=p.hold-p.duel.start;
+      duel.age=(p.hold-p.duel.start)*(.98/p.duel.duration);
       duel.exit=p.duel.side*p.dir;
      }
     }
     // Preserve the actual push-off time even when the marker drops away.
     if(p.burstUntil>p.hold){
      duel??={kind:"burst",lean:0};
-     duel.burstAge=.65-(p.burstUntil-p.hold);
+     duel.burstAge=Math.max(0,p.hold-p.burstStart);
+     duel.exit??=p.burstSide*p.dir;
     }
     receiving=!!p.firstTouch&&p.hold<p.firstTouch.duration;
    }
@@ -1531,7 +1532,21 @@
     if(helper&&distance(helper,chase.meet[side])<18)chase.support[side]=helper;
    }
   }
-  if(f?.rebound)f.racers={home:chase.home?.id,away:chase.away?.id};
+  if(f?.rebound){
+   f.racers={home:chase.home?.id,away:chase.away?.id};
+   const a=chase.home,q=chase.away,h=chase.meet.home,v=chase.meet.away;
+   // Shoulder-to-shoulder arrivals: keep each runner on their side of
+   // the predicted bounce, releasing the offset within tackling range.
+   if(a&&q&&h!==v&&distance(h,v)<1.6){
+    const gap=distance(a,q);
+    const width=.34*ease((gap-.7)/1.6)*ease((6-gap)/2);
+    if(width>0){
+     const dx=(a.x-q.x)*width/gap,dy=(a.y-q.y)*width/gap;
+     h.x=clamp(h.x+dx,.65,W-.65);h.y=clamp(h.y+dy,.65,H-.65);
+     v.x=clamp(v.x-dx,.65,W-.65);v.y=clamp(v.y-dy,.65,H-.65);
+    }
+   }
+  }
   return chase;
  }
  // The normal points from the first runner towards the second. Contest
@@ -1925,7 +1940,16 @@
    c.forward>1&&c.forward<15&&dy<9&&c.pressure>1.25;
   if(followUp){
    const outside=Math.abs(projected)>.15?-Math.sign(projected):sign;
-   const aim=34+outside*clamp(2.55-Math.abs(projected)*.28,1.15,2.55);
+   // Check the shooting lane against the next step of a closing defender.
+   const openSide=side=>!opponents.some(q=>{
+    if(!q.active||!q.row)return false;
+    const ahead=(q.x-origin.x)*p.dir;
+    if(ahead<=0||ahead>=c.forward)return false;
+    const t=Math.min(.38,ahead/24);
+    return Math.abs(q.y+q.vy*t-lerp(origin.y,34+side*2.3,ahead/c.forward))<.72;
+   });
+   const lane=!openSide(outside)&&openSide(-outside)&&Math.abs(projected)<1.35?-outside:outside;
+   const aim=34+lane*clamp(2.55-Math.abs(projected)*.28,1.15,2.55);
    point.y=aim+error*clamp(.24+(78-accuracy)*.003+(c.pressure<2.2?.09:0),.16,.42);
   }
   // Chip only over a keeper who has actually left the line. A runner

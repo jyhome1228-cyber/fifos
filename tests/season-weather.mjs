@@ -23,6 +23,7 @@ if(process.argv[2]==='pc'&&period==='dusk'&&process.argv[3]==='rain'){
  console.log('local recovery OK');
 }
 for(const kind of process.argv[3]==='rain'?['rain','clear','downpour']:['snow','cloud','blizzard']){
+if(process.env.FULL_MATCH_ONLY==='1'&&kind!=='rain'&&kind!=='snow')continue;
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference'});
 const errors=[],httpErrors=[];
 page.on('response',r=>{if([429,503].includes(r.status())){httpErrors.push(r.status());console.log('HTTP failure',r.status(),new URL(r.url()).origin+new URL(r.url()).pathname)}});
@@ -162,7 +163,7 @@ try {
   await page.waitForFunction(()=>!document.querySelector('#live-broadcast')||document.querySelector('[data-action="live-save"]'),null,{timeout:340000});
   await page.locator('[data-action="live-save"]').click({timeout:2500}).catch(()=>{});
   await page.locator('#postmatch-heading').waitFor({timeout:30000});
-  console.log('full time',kind);
+  console.log('full time',kind,JSON.stringify({goals:forecast.goals,dribbles:forecast.breaks,parries:forecast.parries,followUps:forecast.second}));
   await click('[data-action="postmatch-next"]');
   await page.waitForTimeout(850);await dismiss();
   await claim('match',1,5);
