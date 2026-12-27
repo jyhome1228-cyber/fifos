@@ -223,7 +223,7 @@ function stadiumPhoto(t,cls="",decorative=false){
  const fallback=path===blue?"public/assets/stadiums/STAD-08_red-white_elite.webp":blue;
  return '<img class="forza-stadium-photo '+esc(cls)+'" src="'+esc(new URL(path,base).href)+'" alt="'+(decorative?"":esc(t?.stadium?.nameKo||t?.stadium?.name||"홈 경기장"))+'" '+(venue?'loading="eager" fetchpriority="high" data-venue-fallback="'+esc(new URL(fallback,base).href)+'"':'loading="lazy"')+' decoding="async" width="1920" height="1280">';
 }
-document.addEventListener("error",e=>{
+document.addEventListener?.("error",e=>{
  const img=e.target,url=img?.dataset?.venueFallback;
  if(url){delete img.dataset.venueFallback;img.src=url}
 },true);
