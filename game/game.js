@@ -4402,7 +4402,11 @@ function spatialLoop(s){
     const scene=s.penaltyScene;
     const stepMs=Math.min(105,budget*(1+Math.min(3,s.speed-1)*.18));
     const previousPhase=scene.phase;
-    if(cinematic&&!window.FIFOSPenalty.advance(scene,stepMs)){
+    const waiting=cinematic&&!window.FIFOSPenalty.advance(scene,stepMs);
+    if(cinematic&&scene.phase==="signal"&&scene.phaseT>=.12&&!scene.signalled){
+     scene.signalled=true;window.ForzaStadium?.penaltyWhistle?.();
+    }
+    if(waiting){
      if(previousPhase!==scene.phase)s.eventDockAt=null;
      break;
     }
@@ -4449,8 +4453,12 @@ function spatialLoop(s){
       if(s.penaltyRun){
        s.penaltyRun.resultClock=playedClock(s);
        s.penaltyRun.saved=e.type==="save";
+       s.penaltyRun.parried=s.penaltyRun.saved&&!!e.contact?.parry;
       }
-      if(cinematic&&e.type!=="goal"){
+      if(cinematic&&e.type==="save"&&e.contact?.parry){
+       // Keep the ball live. Do not freeze a loose rebound behind the PK result.
+       s.penaltyUntil=playedClock(s)+.32;
+      }else if(cinematic&&e.type!=="goal"){
        s.spatialProgress=e.at??s.spatialProgress;
        showRuling(s,e,"result");break;
       }

@@ -203,7 +203,7 @@
   prepare(){sync();if(on&&ctx)for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)},
   entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;quietUntil=0;this.prepare()},
   kickoff(){sync();if(ctx&&allowed()){quietUntil=ctx.currentTime+.82;play("kickoff",.21,.86)}},
-  halftime(){whistle(2)},
+  penaltyWhistle(){whistle(1)},halftime(){whistle(2)},
   final(){whistle(3);sync()},frame(){},event,netHit,stop(){if(!ctx||ctx.currentTime>=tailUntil)stop()}
  };
 })();

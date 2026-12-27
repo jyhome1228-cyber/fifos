@@ -2314,7 +2314,12 @@
     const offBalance=w.missed?.id===intercept.id&&w.time-w.missed.time<.22;
     // Wet gloves affect retention only after the keeper has made the save.
     const gripRisk=(b.gripLoss||0)*clamp((Math.hypot(b.vx,b.vy)-7)/14,0,1)*clamp(1-skillDelta(intercept.handling)*.014,.6,1.3);
-    const fromGoal=distance(b,goal(f.dir)),parry=offBalance||f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?(f.chance==="one-on-one"?.49:.43)-skillDelta(intercept.handling+(Math.abs(b.y-intercept.y)<1?proc(w,intercept,"catch",4):0))*.003+gripRisk:.44);
+    // A clean body save can stick. Outside the chest line, the glove
+    // angle and handling decide retention after the save has been awarded.
+    const pkSave=f.restart==="penalty"&&!intercept.row;
+    const pkPalm=pkSave&&hash(f.playerId+"|"+minute+"|"+f.point.y+"|glove")<
+     clamp(.16+.41*Math.abs(b.y-intercept.y)+gripRisk-.004*skillDelta(intercept.handling),.10,.88);
+    const fromGoal=distance(b,goal(f.dir)),parry=offBalance||pkPalm||f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?(f.chance==="one-on-one"?.49:.43)-skillDelta(intercept.handling+(Math.abs(b.y-intercept.y)<1?proc(w,intercept,"catch",4):0))*.003+gripRisk:.44);
     // Preserve the actual impact before pickUp snaps the ball to its owner,
     // or a parry starts a new flight.
     if(intercept.row===0){
@@ -2323,7 +2328,7 @@
      const height=lerp(old.z,b.z,interceptT);
      const gather=Math.abs(b.y-intercept.y)<.78&&Math.abs(b.x-intercept.x)<1.15&&height<1.65;
      w.parry=null;
-     events.at(-1).contact={reaction:Math.min(flight,reaction),x:intercept.x/W,y:intercept.y/H,height,parry,gather};
+     events.at(-1).contact={reaction:Math.min(flight,pkSave?Math.max(reaction,flight-.035):reaction),x:intercept.x/W,y:intercept.y/H,height,parry,gather};
     }
     if(parry){
      const sign=b.y===34?(rng()<.5?-1:1):Math.sign(b.y-34);
@@ -2337,7 +2342,7 @@
      const palm=b.y-intercept.y;
      const away=rebound&&Math.abs(palm)>.8?Math.sign(palm):sign;
      // A low reaction block can return into the path of the next runner.
-     const frontSpill=rebound&&f.chance==="one-on-one"&&reach<1.9&&
+     const frontSpill=rebound&&(f.chance==="one-on-one"||pkSave)&&reach<1.9&&
       events.at(-1).contact.height<1.55&&pace>12&&rng()<clamp(.64-skillDelta(intercept.handling)*.009,.36,.78);
      const spread=frontSpill?.6+rng()*2.3:square?2+rng()*4:7+rng()*10;
      const point={x:rebound?b.x-f.dir*(4+rng()*7):f.dir>0?W:0,y:clamp(b.y+away*spread,2,H-2)};
@@ -2346,8 +2351,8 @@
      const dx=point.x-b.x,dy=point.y-b.y,len=Math.max(1,Math.hypot(dx,dy));
      // Close body blocks can spill at the keeper's feet. A stretched
      // palm still sends the ball across the box for both teams to chase.
-     const spill=rebound&&reach<1.25&&spread<11&&events.at(-1).contact.height<1.35;
-     const speed=frontSpill?clamp(pace*.24,4.2,7.4):rebound?clamp(pace*(square?.20:.31)+rng()*2,square?4:6,13)*
+     const spill=!pkSave&&rebound&&reach<1.25&&spread<11&&events.at(-1).contact.height<1.35;
+     const speed=pkSave&&rebound?clamp(pace*(frontSpill?.25:.31),6,10):frontSpill?clamp(pace*.24,4.2,7.4):rebound?clamp(pace*(square?.20:.31)+rng()*2,square?4:6,13)*
       (square?.35:spill?.24:1):11+rng()*5;
      const height=intercept.row===0?Math.max(.15,events.at(-1).contact.height):.55;
      Object.assign(b,{owner:null,side:intercept.side,flight:{kind:"clearance",passLine:f.passLine,side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},point,age:0,deflected:true,rebound,square},vx:dx/len*speed,vy:dy/len*speed,z:height,vz:rebound?(frontSpill||spill?.32+height*.16:square?.65:clamp(.72+height*.45+reach*.32,.85,2.65)):2.6});

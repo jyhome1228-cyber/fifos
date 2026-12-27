@@ -66,10 +66,18 @@ function plant([hip,knee,foot],drop,back){
 
 export function applyPenaltyPose(slot,cue,ball,radius){
  resetPenaltyPose(slot);
- if(!cue||(!cue.grip&&!cue.crouch))return false;
+ if(!cue)return false;
+ const glance=cue.phase==="retreat"?T.MathUtils.smoothstep(cue.phaseT,.42,1):
+  cue.phase==="wait"?1:cue.phase==="signal"?1-T.MathUtils.smoothstep(cue.phaseT,.16,.86):0;
+ if(!cue.grip&&!cue.crouch&&!glance)return false;
  const rig=rigs.get(slot)||bind(slot);
  const {avatar}=slot,{crouch,grip,hold}=cue;
  savePose(rig,rig.bones);
+ if(glance){
+  rig.head.rotateY(.26*glance*cue.dir);
+  rig.head.rotateX(-.12*glance);
+  rig.chest.rotateY(.085*glance*cue.dir);
+ }
  if(crouch){
   const drop=.34*crouch,back=.09*crouch;
   rig.pelvis.position.y-=drop;
@@ -85,7 +93,8 @@ export function applyPenaltyPose(slot,cue,ball,radius){
  avatar.worldToLocal(point.copy(ball));
  if(hold>0){
   avatar.worldToLocal(rig.chest.getWorldPosition(carry));
-  carry.y-=.16;carry.z+=.38;
+  const step=cue.phase==="carry"?Math.sin(2*Math.PI*cue.phaseT):0;
+  carry.y-=.16+.012*step;carry.z+=.36;carry.x+=.022*step;
   point.lerp(carry,hold);
   const arc=Math.sin(Math.PI*hold);
   point.y+=.07*arc;

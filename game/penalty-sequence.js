@@ -9,7 +9,7 @@
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const angle=(a,b,fallback)=>dist(a,b)<.01?fallback:Math.atan2(b.x-a.x,b.y-a.y);
  const offset=(p,yaw,d)=>({x:p.x+d*Math.sin(yaw),y:p.y+d*Math.cos(yaw)});
- const labels={approach:"페널티킥 선언",pickup:"페널티킥 준비",carry:"페널티킥 준비",place:"공 배치",retreat:"도움닫기 준비",wait:"주심 신호 대기",signal:"주심 휘슬"};
+ const labels={approach:"페널티킥 선언",pickup:"공을 집는 중",carry:"페널티 마크로 이동",place:"공 배치",retreat:"도움닫기 준비",wait:"주심 신호 대기",signal:"주심 휘슬"};
  function locate(s,event){
   if(!s.frames||event.type!=="penalty")return null;
   // A whistle can precede the restart in the next packet, even in added time.
@@ -47,8 +47,20 @@
   // his final strides at the foul, keeping the ball where play stopped.
   const approach=dist(start,pickup)>7?offset(pickup,pickupYaw,-7):start;
   const place=offset(spot,forward,-.54),carryYaw=angle(pickup,place,forward);
+  // Read the actual strike, including a release between recorded frames.
+  // Preserve its timestamp when the restart spans two simulation packets.
+  let kickAt=null;
+  for(let m=minute;m<=minute+1&&kickAt===null;m++){
+   if(m===46&&minute===45)break;
+   for(const f of s.frames[m-1]||[]){
+    const r=f.release;
+    if(r?.restart!=="penalty"||r.playerId!==takerId)continue;
+    const sec=((m===minute?0:steps)+f.step-progress*steps)*.1-r.age;
+    if(sec>.1&&sec<5){kickAt=sec;break;}
+   }
+  }
   const timings={approach:Math.max(660,dist(approach,pickup)*200),pickup:1080,
-   carry:Math.max(720,dist(pickup,place)*305),place:1130,retreat:1330,wait:520,signal:820};
+   carry:Math.max(920,dist(pickup,place)*320),place:1340,retreat:1610,wait:650,signal:740};
   const durationMs=Object.values(timings).reduce((n,v)=>n+v,0);
   const ref={x:spot.x-dir*2.6,y:spot.y-5.6};
   const refStart=prior.official?metres(prior.official):{...ref};
@@ -64,10 +76,13 @@
     while(line.some(q=>dist(q,b)<1.55))b.x-=dir*1.6;
     line.push(b);
    }
+   if(!p.row&&p.side!==runner.side){
+    b.x=spot.x+dir*10.87;b.y=34;
+   }
    moves.set(p.id,{a,b,ms:Math.min(durationMs-1350,Math.max(650,dist(a,b)*215))});
   }
   const scene={...pending,takerId,dir,forward,spot,ball,approach,pickup,pickupYaw,carryYaw,place,back,
-   ref,refStart,moves,end,timings,durationMs,elapsedMs:0};
+   ref,refStart,moves,end,kickAt,timings,durationMs,elapsedMs:0};
   advance(scene,0);
   return scene;
  }
@@ -94,6 +109,13 @@
    if(move)walk(q,move.a,move.b,clamp(ms/move.ms),move.ms);
    return q;
   });
+  const keeper=players.find(p=>!p.row&&p.side!==scene.event.side);
+  if(keeper){
+   const ready=clamp((ms-timings.approach-timings.pickup-timings.carry)/1350);
+   const rhythm=(ms-scene.durationMs)*.0047;
+   keeper.y+=.19*ready*Math.sin(rhythm)/H;
+   keeper.vy+=.89*ready*Math.cos(rhythm)/H;
+  }
   const taker=players.find(p=>p.id===takerId);
   let yaw=forward,crouch=0,hold=0,grip=0;
   const ball={...end.ball,carrierId:null,visibility:1,height:0};
@@ -115,12 +137,18 @@
    // Turn slightly towards the keeper as the final backward step settles.
    yaw=turn(forward,angle(back,spot,forward),phase==="place"?0:phase==="retreat"?t:1);
    if(phase==="place"){
-    hold=1-ease(t/.45);grip=1-ease((t-.55)/.35);crouch=1-hold-ease((t-.56)/.44);
+    hold=1-ease(t/.47);grip=1-ease((t-.63)/.24);crouch=1-hold-ease((t-.67)/.33);
    }else if(phase==="wait"){
     official.whistle=ease((t-.42)/.58);
    }else if(phase==="signal"){
-    official.point=ease(t/.28);official.whistle=1-ease((t-.55)/.42);
+    official.point=ease((t-.12)/.35);official.whistle=1-ease((t-.43)/.42);
    }
+  }
+  if(phase==="retreat"){
+   // Three backwards steps with a small outside arc, always facing goal.
+   const arc=Math.sin(Math.PI*t);
+   taker.y+=dir*.29*arc*arc/H;
+   taker.vy+=dir*.29*Math.PI*Math.sin(2*Math.PI*t)*1000/timings.retreat/H;
   }
   if(hold){
    const b=offset(metres(taker),yaw,.54-.12*hold);
@@ -141,16 +169,39 @@
   const shot=scene.resultClock!=null||(model.release?.restart==="penalty"?model.release.age>=-1e-6:model.trail?.shot);
   // Hold the same formation at the goal line. Blend out after a live save
   // so the referee and markers do not snap back on the catch frame.
-  const after=scene.after||0,recover=ease(after/3),base=model.official;
+  const after=scene.after||0,recover=ease(after/2.2),base=model.official;
+  const age=scene.kickAt==null?(shot?0:-1):sec-scene.kickAt;
+  if(scene.kickAt!=null&&age<.26&&!after){
+   const span=Math.min(1.12,scene.kickAt),u=clamp(1+age/span);
+   const f=u*u*(1.54-.54*u),df=(3.08*u-1.62*u*u)/span;
+   const toX=spot.x-dir*.61,toY=spot.y-dir*.13;
+   const blend=ease(age/.26);
+   p.x=mix(mix(scene.back.x,toX,f)/W,p.x,blend);
+   p.y=mix((mix(scene.back.y,toY,f)+dir*.17*Math.sin(Math.PI*f))/H,p.y,blend);
+   p.vx=mix((toX-scene.back.x)*df/W,p.vx,blend);
+   p.vy=mix((toY-scene.back.y+dir*.17*Math.PI*Math.cos(Math.PI*f))*df/H,p.vy,blend);
+  }
   const o=model.official={x:mix(ref.x/W,base?.x??ref.x/W,recover),y:mix(ref.y/H,base?.y??ref.y/H,recover),
    vx:(base?.vx||0)*recover,vy:(base?.vy||0)*recover,point:1-ease(sec/.36),spotX:spot.x/W};
   for(const q of model.players){
    const m=scene.moves.get(q.id);
-   if(!m||!q.row||q.id===model.ball.carrierId||q.id===model.release?.playerId)continue;
-   const f=ease(after/1.95);
+   if(!m||q.id===model.ball.carrierId||q.id===model.release?.playerId)continue;
+   if(!q.row){
+    if(q.side!==scene.event.side){
+     const plant=ease((age+.04)/.25);
+     q.x=mix(m.b.x/W,q.x,plant);
+     q.y=mix((34+.13*Math.sin(sec*5)*(1-ease((age+.32)/.31)))/H,q.y,plant);
+     q.vx*=plant;q.vy*=plant;
+    }
+    continue;
+   }
+   // Runners enter on contact. Join the live second-ball race before
+   // the next touch rather than pinning everyone to the arc after a save.
+   const f=ease(Math.max(0,age)/.82);
    q.x=mix(m.b.x/W,q.x,f);q.y=mix(m.b.y/H,q.y,f);q.vx*=f;q.vy*=f;
   }
-  if(after)return model;
+  // Hold the goalmouth through the first deflection, then follow play.
+  if(after&&(!scene.parried||after>.46))return model;
   model.penalty={takerId,dir,phase:shot?"shot":"run",phaseT:shot?1:clamp((dist(scene.back,spot)-dist(metres(p),spot))/(dist(scene.back,spot)-.8)),
    elapsed:scene.durationMs/1000+sec,spotX:spot.x/W,spotY:spot.y/H,x:p.x,y:p.y,refX:o.x,refY:o.y};
   return model;

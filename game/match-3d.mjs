@@ -14,7 +14,7 @@ import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
-import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22';
+import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1';
@@ -1236,7 +1236,11 @@ function applyConstants(avatar,constants){
      .38*smooth(0,.75,direct.setupAge??1)+.42*smooth(1.1,1.56,direct.setupAge??1):
      (.78+.2*smooth(-.16,.04,direct.age))*(1-smooth(.10,.46,direct.age))):0;
     if(screen)poseHeading+=angleDelta(poseHeading,Math.atan2(bx,bz))*ready;
-    const setFeet=Math.max(ready,guarding?(1-smooth(5,16,range))*(1-.58*smooth(2,6,p.speed))*
+    const penaltySet=pk&&p.position==="GK"&&p.dir===-pk.dir&&!keeper&&!scorer;
+    const poised=penaltySet?(pk.staging?.4+.34*smooth(0,.8,pk.phase==="signal"?pk.phaseT:0):
+     .74+.2*smooth(.12,.82,pk.phaseT)):0;
+    if(penaltySet)poseHeading=p.dir*Math.PI/2;
+    const setFeet=Math.max(ready,poised,guarding?(1-smooth(5,16,range))*(1-.58*smooth(2,6,p.speed))*
      (1-smooth(1.9,3.1,b.worldY))*(1-(keeper?.weight||0)):0);
     // A keeper retreating to the line shuffles while watching the ball.
     if(!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
@@ -1336,7 +1340,7 @@ function applyConstants(avatar,constants){
     const age=strike?.age??0,placed=strike?.placed||passKick&&!release.cross;
     // Anchor the instep at age zero. The support knee loads before
     // contact and the opposite arm steadies the follow-through.
-    const deadStrike=strike?.restart==="freekick";
+    const deadStrike=strike?.restart==="freekick"||strike?.restart==="penalty";
     const shotDrive=strike?.kind==="shot"&&(!strike.restart||deadStrike)&&!strike.volley&&!strike.chip&&
      !tackling&&!falling&&!leaping&&!inWall&&!preparing?(placed?.52:1):0;
     const loadLeg=shotDrive*smooth(-.39,-.17,age)*(1-smooth(-.17,-.015,age));
@@ -1381,7 +1385,7 @@ function applyConstants(avatar,constants){
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
     if(slot.hair)slot.hair.visible=slot.hasHairModel&&pixels>=26;
-    const featured=inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
+    const featured=penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,
     // including software WebGL. Keep the broadcast budget unchanged.
