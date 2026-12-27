@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'game/face-structure.mjs'
+      - 'game/player-look.mjs'
+      - 'game/hair-models.mjs'
+      - 'game/celebration-pose.mjs'
       - 'game/portrait-mesh.mjs'
       - 'game/player-shape.mjs'
       - 'tests/face-structure-browser.test.mjs'
@@ -36,12 +39,12 @@ jobs:
       - name: Require production revision
         run: |
           for i in $(seq 1 36); do
-            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=anatomy73" || true)
+            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=surface74" || true)
             display=$(grep -o 'match-display.js?v=[^"]*' <<< "$html" | head -1 || true)
-            if [[ "$display" == *anatomy73* ]]; then
+            if [[ "$display" == *surface74* ]]; then
               js=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/$display" || true)
-              if [[ "$js" == *anatomy73* ]]; then
-                echo 'Verified deployed anatomy73 renderer; no local fallback.'
+              if [[ "$js" == *surface74* ]]; then
+                echo 'Verified deployed surface74 renderer; no local fallback.'
                 exit 0
               fi
             fi

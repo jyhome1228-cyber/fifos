@@ -2,7 +2,7 @@ import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 
 const rigs=new WeakMap(), smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
-const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V();
+const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V(),pole=V();
 const shoulder=Q(), forearm=Q(), wrist=Q(), frame=new T.Matrix4();
 
 // The running animation continues below the waist. Keep a per-frame snapshot
@@ -25,8 +25,16 @@ export function resetCelebration(slot){rigs.get(slot)?.restore();}
 
 function pointAlong(direction,q){
  up.copy(direction).normalize();
- normal.set(1,0,0).cross(up).normalize();
- across.crossVectors(up,normal);
+ // Use the actual elbow plane for both segments. A fixed global X
+ // reference collapses when a wing-run arm is horizontal and makes the
+ // forearm's roll unrelated to the upper arm. This basis stays continuous
+ // as the two-bone IK elbow bends and gives the wrist a stable local axis.
+ normal.copy(pole).addScaledVector(up,-pole.dot(up)).normalize();
+ if(normal.lengthSq()<.5){
+  normal.set(0,0,1).addScaledVector(up,-up.z).normalize();
+  if(normal.lengthSq()<.5)normal.set(0,1,0).addScaledVector(up,-up.y).normalize();
+ }
+ across.crossVectors(up,normal).normalize();
  return q.setFromRotationMatrix(frame.makeBasis(across,up,normal));
 }
 
@@ -41,13 +49,17 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  reach.normalize();
  const along=(first*first-second*second+distance*distance)/(2*distance);
  outward.set(side*(.62+.53*salute),-.49+.10*salute,-.38+.62*salute);
- outward.addScaledVector(reach,-outward.dot(reach)).normalize();
+ outward.addScaledVector(reach,-outward.dot(reach));
+ if(outward.lengthSq()<1e-6)outward.set(0,-1,0).addScaledVector(reach,reach.y);
+ if(outward.lengthSq()<1e-6)outward.set(0,0,-1).addScaledVector(reach,reach.z);
+ outward.normalize();
+ pole.crossVectors(reach,outward).normalize().multiplyScalar(-side);
  elbow.copy(reach).multiplyScalar(along).addScaledVector(outward,Math.sqrt(Math.max(0,first*first-along*along)));
  pointAlong(elbow,shoulder);
  pointAlong(reach.multiplyScalar(distance).sub(elbow),forearm);
  a.quaternion.slerp(shoulder,weight);
  b.quaternion.slerp(shoulder.invert().multiply(forearm),weight);
- c.quaternion.slerp(wrist.setFromAxisAngle(up.set(0,1,0),side*twist),weight);
+ c.quaternion.slerp(wrist.setFromAxisAngle(up.set(0,1,0),side*T.MathUtils.clamp(twist,-1.2,1.2)),weight);
 }
 
 // Match the rig's +Y limb axes. Fold the shins backwards and let the

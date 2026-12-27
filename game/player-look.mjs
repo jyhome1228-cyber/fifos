@@ -60,6 +60,41 @@ export function prepareLook(ctx,source=null){
 }
 
 const rgb=c=>c?.length===3&&c.every(v=>Number.isFinite(v)&&v>=0&&v<=255);
+const cutIndex=(look,h)=>Number.isInteger(look.cut)&&look.cut>=0&&look.cut<20?look.cut:(h>>>24)%7;
+const lineCut=cut=>cut<7?cut:cut===17?4:1;
+// In atlas units, keep the same soft hair boundary on the regular and
+// close texture. Fine irregularity is stable per player, not per frame.
+export function hairlineAt(x,cut,h){
+ const d=Math.abs(x),style=lineCut(cut),part=style===2?1:style===3?-1:0;
+ return [48,52,55,55,59,48,51][style]+d*.13+.005*d*d+part*x*.21+
+  1.15*Math.sin(.91*x+h%11)+(style===4?1.3*Math.sin(.33*x):0);
+}
+// Recover the native hair/forehead texels from the original crop instead
+// of magnifying the 512px jersey atlas. Do not paint beyond the source
+// silhouette (including its magenta chroma key), over brows, or onto ears.
+function refineHair(dst,raw,look,h,tone,locks){
+ const cut=cutIndex(look,h),shaved=look.bald===true;
+ for(let y=15;y<72;y++)for(let x=-40;x<=40;x++){
+  const k=((y-8)*88+x+44)*4,r=raw[k],g=raw[k+1],b=raw[k+2],d=Math.abs(x);
+  if(r>g+75&&b>g+75)continue;
+  const edge=ramp(41,34,d)*ramp(15,23,y)*ramp(72,66,y);
+  if(!edge)continue;
+  const line=hairlineAt(x,cut,h);
+  const grain=((Math.imul(k^h,0x45d9f3b)>>>24)/255-.5);
+  // Actual dark source strands softly merge with the fitted hairline.
+  const l=.25*r+.60*g+.15*b,originalHair=ramp(125,65,r)*ramp(54,23,r-b);
+  const coverage=shaved?0:Math.max(.90*originalHair,ramp(line+3,line-4,y+grain*2.3)*ramp(38,29,d));
+  const fresh=ramp(38,98,l),strand=clamp(.78+.38*fresh+.06*grain,.70,1.22);
+  const scalp=clamp(.87+.10*ramp(20,65,y)+.04*ramp(40,0,d),.87,1.06);
+  for(let c=0;c<3;c++){
+   const skin=(shaved&&originalHair>.2?tone[c]*scalp:raw[k+c]*tone[c]/(c===0?205:c===1?152:117));
+   // A subdued highlight follows native strands without creating a wet cap.
+   const hair=locks[c]*strand+fresh*6;
+   const target=skin*(1-coverage)+hair*coverage;
+   dst[k+c]+=edge*.72*(target-dst[k+c]);
+  }
+ }
+}
 // Retain the original front island before the shared mobile atlas is reduced.
 export function faceSource(im){
  const c=document.createElement('canvas');c.width=88;c.height=156;
@@ -128,12 +163,22 @@ export function faceDetail(ctx,raw,look,mood,left=283){
   const opening=part*ramp(16,6,d)*ramp(2.8,.95,Math.abs(line));
   const enamel=ramp(1.35,.5,Math.abs(line+.62))*ramp(13,5,d);
   const hairline=ramp(67,52,y+grain*4-d*.15)*(look.bald?0:.55);
+  const cheek=ramp(88,104,y)*ramp(130,111,y)*ramp(6,19,d)*ramp(35,25,d);
+  const lid=ramp(2.8,.3,Math.abs(y-93-.11*(d-18)))*eye;
+  const mouthGap=ramp(1.9,.55,Math.abs(v+8-129))*ramp(14,7,d);
+  const mix=edge*clamp(.69+.25*eye+(.20+.10*expression)*lip,0,.96)*ramp(54,68,y);
+  const skinPixel=ramp(65,145,raw[q])*ramp(6,34,raw[q]-raw[q+2]);
+  const plain=(1-.84*eye)*(1-.68*lip)*(1-.58*nose)*edge*skinPixel;
+  const jawShade=ramp(125,144,y)*ramp(15,31,d);
+  const bounce=(.075+.075*cheek+.055*jawShade)*plain;
+  const forehead=ramp(57,68,y)*ramp(85,76,y)*ramp(30,7,d);
+  const bridge=ramp(84,98,y)*ramp(119,109,y)*ramp(8,1,d);
   for(let c=0;c<3;c++){
    const i=q+c;
    const src=(1-b)*((1-a)*raw[i]+a*raw[i+4])+b*((1-a)*raw[i+352]+a*raw[i+356]);
    // Apply bounded local contrast to brows and lips only. Sample
    // the original patch so repeated smiles cannot accumulate sharpening.
-   const detail=smile*(.50*eye+.24*lip);
+   const detail=.32*eye+.18*nose+smile*(.24*eye+.14*lip);
    const contrast=detail?Math.max(-16,Math.min(16,detail*(src-(raw[i-4]+raw[i+4]+raw[i-352]+raw[i+352])*.25))):0;
    const factor=tone[c]/(c===0?205:c===1?152:117);
    let value=(src+contrast)*(1+(factor-1)*ramp(30,104,src));
@@ -143,17 +188,20 @@ export function faceDetail(ctx,raw,look,mood,left=283){
    // Narrow the lid in a wince. Raise the outer lip and relax the
    // centre on scoring, leaving the neutral skin and hair unchanged.
 
-   const mix=edge*(.47+.42*eye+(.32+.18*expression)*lip)*ramp(54,68,y);
 
    // Lift the cheek and lower lid together in a smile. Keep a warm
    // half-tone under the eye rather than a dark band across the temple.
-   const cheek=ramp(88,104,y)*ramp(130,111,y)*ramp(6,19,d)*ramp(35,25,d);
-   const lid=ramp(2.8,.3,Math.abs(y-93-.11*(d-18)))*eye;
-   const mouthGap=ramp(1.9,.55,Math.abs(v+8-129))*ramp(14,7,d);
    value*=1-(.19*smile+.33*pain)*mouthGap;
    let out=dst[k+c]+mix*(value-dst[k+c])+grain*edge*4;
    out*=1+cheek*(.042+.049*smile)-lid*(.044+.07*pain+.025*smile);
-   out+=cheek*(c===0?4:-1);
+   // A soft face-only bounce light lifts baked temple/jaw shadows
+   // relative to the player's own skin tone, not a fixed pale colour.
+   // Preserve the dark lids/nostrils/lip seam and the card's complexion.
+   out+=bounce*Math.max(0,tone[c]*.94-out);
+   out+=plain*(forehead*.025+bridge*.035+cheek*.021)*tone[c];
+   // Low-amplitude warm/cool variation keeps skin from looking like flat
+   // paint. The deterministic grain remains below the original texture detail.
+   out+=cheek*(c===0?3.0:c===1?.4:-1.4)*skinPixel+plain*grain*2.4;
    if(opening){
     const dark=tone[c]*.20;
     const white=(c===2?166:189)*(.82+.18*tone[0]/205);
@@ -164,6 +212,7 @@ export function faceDetail(ctx,raw,look,mood,left=283){
    dst[k+c]=out;
   }
  }
+ refineHair(dst,raw,look,h,tone,locks);
  ctx.putImageData(patch,left,8);
 }
 export function applyLook(ctx,look={},source=null,regions=null){
@@ -171,7 +220,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
  const image=source||ctx.getImageData(0,0,width,height),pixels=image.data;
  const h=seed(look.id),face=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7],shoe=cleats[(h>>>16)&7];
- const shaved=look.bald===true,fade=look.cut==null?(h>>>25&3)*.13:[.48,.28,.18,.18,.08,.12,.22][look.cut>=7?1:look.cut];
+ const shaved=look.bald===true,fade=look.cut==null?(h>>>25&3)*.13:[.48,.28,.18,.18,.08,.12,.22][lineCut(cutIndex(look,h))];
  const f=features(h);
  const red=face[0]/205,green=face[1]/152,blue=face[2]/117;
  // Preserve local contrast and undertone. Specular highlights stay neutral
@@ -234,7 +283,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
  }
  // Work on a small immutable crop so the two sides of the face sample
  // the same source. Coordinates refer to the original front UV island.
- const cut=look.cut>=7?1:look.cut??((h>>>24)%7),part=cut===2?1:cut===3?-1:0;
+ const cut=lineCut(cutIndex(look,h)),part=cut===2?1:cut===3?-1:0;
  const left=Math.floor(278*sx),top=Math.floor(11*sy),right=Math.ceil(376*sx);
  const stride=(right-left)*4,patch=new Uint8ClampedArray(stride*(Math.ceil(164*sy)-top));
  for(let j=top;j<Math.ceil(164*sy);j++){
@@ -245,7 +294,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const x=(i+.5)/sx-327,d=Math.abs(x),y=(j+.5)/sy,k=(j*width+i)*4;
   if(d>33)continue;
   if(!shaved&&y<72){
-   const line=[48,52,55,55,59,48,51][cut]+d*.13+.005*d*d+part*x*.21+f.eyeY*1.6+1.15*Math.sin(.91*x+h%11)+(cut===4?1.3*Math.sin(.33*x):0);
+   const line=hairlineAt(x,cut,h)+f.eyeY*1.6;
    const m=ramp(line+7,line-6,y)*ramp(35,27,d)*ramp(14,25,y);
    const highlight=part ? .21*ramp(9,1,Math.abs(x-part*16)):0;
    for(let c=0;c<3;c++){

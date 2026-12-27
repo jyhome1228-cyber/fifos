@@ -18,7 +18,8 @@ export function makeHair(cut){
     const a=2*PI*j/sides,v=normal.clone().multiplyScalar(r*cos(a)).addScaledVector(bin,r*flat*sin(a));
     pos.push(x+v.x,y+v.y,z+v.z);
     const light=shade*(.72+.32*cos(a*2)+.16*sin(a)+.16*sin(i*.8)+.13*cos(5*a+i*.3)+4*(y-1.74));
-    const value=Math.max(.23,light);
+    // Limit strong strand glints; no blown-out plastic highlights.
+    const value=Math.max(.30,Math.min(1.30,light));
     rgb.push(value,value,value);
     if(i){
      const m=start+(i-1)*sides+j,n=start+(i-1)*sides+(j+1)%sides;
@@ -91,12 +92,16 @@ function ears(){
     const notch=Math.max(0,f)*Math.exp(-42*(y+.24)**2);
     const fork=Math.exp(-54*(f+.18-.52*y)**2)*Math.max(0,1-Math.abs(y-.42)*3);
     const bend=Math.max(y,0);
+    const attachment=Math.max(0,-y)*Math.max(0,f);
     const x=width-.004*bend**3-.008*lobe*lobe-.002*f+.003*tragus
-     +.0015*ridge*(1-f)+.002*fork-.003*notch;
+     + .0020*ridge*(1-f)+.002*fork-.0035*notch-.0018*attachment;
     pos.push(side*x,1.659+.025*y,.009+z+.002*(1-radius)-.003*notch);
-    const light=(shade+.12*ridge*(y-f)+(.91-shade)*lobe*lobe
-     +.17*fork-.19*notch+.13*tragus)*(.91+.04*y+.055*f-.14*Math.max(0,-f));
-    rgb.push(light,light*.93,light*.89);
+    const light=Math.max(.50,Math.min(1.06,(shade+.11*ridge*(y-f)+(.96-shade)*lobe*lobe
+     +.15*fork-.16*notch+.12*tragus)*(.95+.055*y+.04*f-.10*Math.max(0,-f))));
+    // Concha and antihelix keep a subtle warm bounce. Match the head
+    // complexion through the existing per-player colour, not a pink cap.
+    const warm=.025*(1-radius)+.018*lobe;
+    rgb.push(light+warm,light*(.985-.04*warm),light*(.965-.10*warm));
     const j=pos.length/3-1,k=i+1===segments?j+1-segments:j+1;
     if(j>=start+segments)idx.push(j-segments,j,k,k,k-segments,j-segments);
     else if(i>=2)idx.push(start,j-1,j);
