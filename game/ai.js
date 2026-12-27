@@ -49,7 +49,65 @@
   do{r=iter.next();}while(!r.done);
   return r.value;
  }
+ // One preloaded, idle-expiring simulator per game tab. Never send the live
+ // replay to it: reading 'players' would expand every packed position.
+ const source=root.document?.currentScript?.src;
+ let worker=null,busy=false,idle;
+ function retire(){
+  clearTimeout(idle);worker?.terminate();worker=null;
+ }
+ function warmOrders(){
+  if(worker||!source||!root.Worker||!root.structuredClone)return;
+  try{
+   worker=new Worker(new URL("order-worker.js?v=22",source));
+   worker.onerror=retire;
+   const versions={};
+   for(const script of root.document.scripts)if(script.src){
+    const url=new URL(script.src);
+    versions[url.pathname.split("/").pop()]=url.search;
+   }
+   worker.postMessage({versions});
+   idle=setTimeout(retire,120000);
+  }catch{retire();}
+ }
+ function background(args){
+  const [home,away,career,fixture,plan,tactic,detail,actions,,previous]=args;
+  const prior=replaySegments.get(previous);
+  const last=actions.at(-1),played=last.minute-(last.step?1:0);
+  const segments=prior?.career===career&&prior.plan===plan&&prior.tactic===tactic&&prior.detail===detail&&
+   prior.actions.length===actions.length-1&&prior.actions.every((a,i)=>a===actions[i])?prior.segments:null;
+  busy=true;clearTimeout(idle);
+  return new Promise((resolve,reject)=>{
+   const fail=()=>{clearTimeout(timer);retire();busy=false;reject(Error("Tactical worker unavailable"));};
+   const timer=setTimeout(fail,4500);
+   worker.onerror=worker.onmessageerror=fail;
+   worker.onmessage=({data})=>{
+    try{
+     if(!data.run)return fail();
+     const {run}=data;
+     for(let i=0;i<played;i++)run.frames[i]=previous[i];
+     for(let i=played;i<run.frames.length;i++)for(const sample of run.frames[i])root.FIFOSSpatial.restoreSample(sample);
+     replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments});
+     clearTimeout(timer);worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
+     idle=setTimeout(retire,120000);busy=false;resolve(run);
+    }catch{fail();}
+   };
+   try{
+    worker.postMessage({args:[home,away,career,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,seed:prior?.seed});
+   }catch{fail();}
+  });
+ }
+ function simulateOrder({args,segments,seed}){
+  const [,,career,,plan,tactic,detail,actions,,placeholder]=args;
+  if(segments)replaySegments.set(placeholder,{seed,career,plan,tactic,detail,actions:actions.slice(0,-1),segments});
+  const result=run(...args),cache=replaySegments.get(result.frames);
+  return {run:result,seed:cache.seed,segments:cache.segments};
+ }
  async function runAsync(...args){
+  if(args[8]&&args[9]&&args[7]?.length&&!busy){
+   warmOrders();
+   if(worker)try{return await background(args);}catch{/* Preserve the cooperative path on restricted devices. */}
+  }
   const iter=runSteps(...args);
   // Let the button feedback paint before starting the first live segment.
   if(args[9]&&root.scheduler?.yield)await root.scheduler.yield();
@@ -169,6 +227,6 @@
   const report={...initial,home:summary("home"),away:summary("away"),timeline,decisions,possessions,incidents,events:timeline.filter(e=>e.type==="goal"||e.type==="save").map(e=>({...e,xg:round(e.xg)})),fitness:{home:homeRecords,away:awayRecords},changes,finalHomeXI:final.homeXI,finalAwayXI:final.awayXI,finalHomeTactic:final.homeTactic,finalAwayTactic:final.awayTactic,finalHomeDetails:final.homeDetails,finalAwayDetails:final.awayDetails,homeCoach:homeState.coach||"사용자 감독",awayCoach:awayState.coach||"사용자 감독"};if(spatial){report.addedTime=addedTime;report.spatialMetrics=spatialMetrics;for(const side of ["home","away"]){report[side].offsides=M.offsideCount(decisions,side);report[side].freeKicks=decisions.filter(e=>e.side===side&&e.type==="freekick").length;report[side].corners=decisions.filter(e=>e.side===side&&e.type==="corner").length;}for(const side of ["home","away"])for(const key of ["passes","completedPasses","interceptions","tackles"])report[side][key]=spatialMetrics.reduce((sum,m)=>sum+(m[side]?.[key]||0),0);}report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={style,prepare,run,runAsync,at,addedTimeFor};
+ root.FIFOSAI={warmOrders,simulateOrder,style,prepare,run,runAsync,at,addedTimeFor};
 })(globalThis);
 

@@ -369,7 +369,7 @@
   const hit=w.shoulder,contact=hit&&!w.restart&&w.time-hit.time<.4?{...hit,age:w.time-hit.time}:null;
   return {...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
    ...(w.scoop&&b.owner===w.scoop.keeperId?{scoop:{event:w.scoop,seconds:w.time-w.scoop.time}}:{}),
-   minute,official,lines:w.lines,flag,contact,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",...(b.flight.chip?{chip:true}:{}),receiver:b.flight.receiver,restart:b.flight.kind==="shot"&&b.flight.restart==="corner"?undefined:b.flight.restart,cross:!!b.flight.cross,...(b.flight.corner?{pairs:b.flight.corner.pairs}:{})}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H,
+   minute,official,lines:w.lines,flag,contact,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return root.packedOrderReplay?packet:readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",...(b.flight.chip?{chip:true}:{}),receiver:b.flight.receiver,restart:b.flight.kind==="shot"&&b.flight.restart==="corner"?undefined:b.flight.restart,cross:!!b.flight.cross,...(b.flight.corner?{pairs:b.flight.corner.pairs}:{})}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H,
     ...(w.restart.kind==="corner"&&w.restart.corner?{approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs}:{}),
     ...(w.restart.direct&&w.restart.kind==="freekick"?{direct:true,wall:w.restart.wall,yaw:w.restart.yaw,run:w.restart.run}:{})}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
@@ -685,10 +685,10 @@
    err=(rng()+rng()-1)*(2.25+choice.len*.04+passPressure(pressure,p,choice.q))*clamp(1-skillDelta(p.pass)*.026,.42,1.65),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
   const runner=choice.q;
   if(!wall&&p.row&&len>13&&len<32&&choice.gain>10&&runner.vx*p.dir>2&&
-     pressure>1.5&&choice.clearance<3.8&&choice.space>3&&depth(point,p.dir)<97&&
+     pressure>1.5&&choice.clearance<3.8&&choice.space>3&&depth(point,p.dir)<93&&
      depth(runner,p.dir)<=secondDefender(w.players,p.side,p.dir)){
    const travelTime=clamp(len/17,1.26,1.9);
-   point.x=fx(clamp(depth(point,p.dir)+1.6,1,98),p.dir);
+   point.x=fx(clamp(depth(point,p.dir)+clamp(.8+runner.vx*p.dir*travelTime*.11,1.2,2.1),1,98),p.dir);
    kick(w,p,point,"pass",rng,{through:true,loft:true,receiver:runner.id,travelTime});
    w.phase="로빙 스루패스";return;
   }
@@ -820,7 +820,9 @@
    }
   }
   if(p.hold<p.burstUntil){
-   goal=p.burstSide*3.3;target.x=clamp(p.x+p.dir*7,1,W-1);
+   const push=ease((p.burstUntil-p.hold)/.26);
+   goal=lerp(goal,p.burstSide*3.3,push);
+   target.x=lerp(target.x,clamp(p.x+p.dir*7,1,W-1),push);
   }
   p.duel=move;
   p.cutOffset=lerp(p.cutOffset||0,goal,.32+.18*control);
@@ -1098,7 +1100,7 @@
     return {x:fx(Math.max(2,bd-behind),d),y:clamp(lerp(b.y,34,.23)+Math.sign(b.y-(press?.y??p.y))*1.1,3,H-3)};
    }
    if(owner&&p.detail.pressing==="high"&&(row>1||bd>34)&&distance(p,b)<21){
-    return {x:clamp(b.x-d*2.0+owner.vx*.28,2,W-2),y:clamp(b.y+owner.vy*.28+(b.y<34?2.1:-2.1),3,H-3)};
+    return {x:clamp(b.x-d*1.65+owner.vx*.32,2,W-2),y:clamp(b.y+owner.vy*.32+(b.y<34?1.8:-1.8),3,H-3)};
    }
    const behind=clamp(bd*.24,2.2,6);
    const lane=lerp(b.y,34,clamp(behind/Math.max(bd,1),.22,.65));
@@ -2092,7 +2094,9 @@
       index<=STEPS-whistleSteps&&w.foulMinute!==minute&&!([45,90].includes(minute)&&index>STEPS-20)){
     const height=lerp(old.z,b.z,interceptT),offsetX=b.x-intercept.x,offsetY=b.y-intercept.y;
     const lateral=(dx*offsetY-dy*offsetX)/Math.max(.01,Math.hypot(dx,dy));
-    if(height>.98&&height<1.57&&Math.abs(lateral)>.46&&Math.abs(lateral)<.83&&
+    // Estimate arm reach relative to stature. Ignore point-blank blocks.
+    const stature=intercept.heightCm*.01;
+    if(f.origin&&distance(f.origin,b)>5&&height>stature*.54&&height<stature*.87&&Math.abs(lateral)>.46&&Math.abs(lateral)<.83&&
        Math.hypot(offsetX,offsetY)<.86&&Math.hypot(intercept.vx,intercept.vy)>1.8){
      const passer=players.find(q=>q.id===f.playerId);
      if(passer){
@@ -2186,6 +2190,7 @@
        {kind:f.restart,header,volley:volley&&height>.24,height,point:{x:b.x,y:b.y},assistId:f.playerId,decisionId:f.decisionId})){
      if(aerial)w.lastStrike.aerial=aerial;
      if(header)headerContact(w,f,dx,dy,interceptT);
+     else if(volley&&height>.24)w.lastStrike.early=(1-interceptT)*DT;
      count(w,f.side,"completedPasses");return;
     }
    }
@@ -2304,5 +2309,11 @@
   }
   return {timeline,possessions,teamMetrics,frames,world:w,incidents:incidents.sort((a,b)=>a.minute-b.minute||(a.at??0)-(b.at??0)),decisions};
  }
- root.FIFOSSpatial={run,runSteps,passPressure,passLine,involvement,chanceFor,shouldShoot,DT,STEPS,STRIDE,W,H};
+ function restoreSample(sample){
+  const packet=sample.players;
+  if(!packet?.motion)throw Error("Missing replay positions");
+  Object.defineProperty(sample,"players",{enumerable:true,configurable:true,get:()=>readPositions(packet)});
+  if(sample.goalContact?.players?.motion)restoreSample(sample.goalContact);
+ }
+ root.FIFOSSpatial={restoreSample,run,runSteps,passPressure,passLine,involvement,chanceFor,shouldShoot,DT,STEPS,STRIDE,W,H};
 })(globalThis);

@@ -874,7 +874,7 @@ function applyConstants(avatar,constants){
     const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
     const missed=tackling&&challenge.kind==="missed-tackle";
     // A ball under the defender's planted foot needs a trap, not a lunge.
-    const reaching=tackling&&challenge.kind!=="handball"&&!sliding&&(challenge.foul||challenge.reach==null||challenge.reach>.68)&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
+    const reaching=tackling&&challenge.kind!=="handball"&&!sliding&&(challenge.foul||challenge.reach==null||challenge.reach>.68&&challenge.closing>.55)&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
     const throwing=release?.restart==="throw";
     let keeper=null;
     if(p.position==='GK'&&save?.event.keeperId===p.id){
@@ -1031,7 +1031,7 @@ function applyConstants(avatar,constants){
     // the upper body opening back as the boot leaves the ground.
     const scoopBoot=strike?.chip?smooth(-.13,.025,age)*(1-smooth(.045,.27,age)):0;
     const wrap=strike?.curl?Math.sign(strike.curl)*smooth(-.16,.09,age)*(1-smooth(.11,.41,age)):0;
-    const highBoot=strike?.volley?clamp(strike.height-.18,0,.86)*plant:0;
+    const highBoot=strike?.volley?clamp(strike.height-.18,0,.86)*smooth(-.19,-.01,age)*(1-smooth(.05,.31,age)):0;
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
     slot.avatar.rotation.x=.065*plant+(placed?.035:.09)*through-.26*highBoot+.16*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?(strike.curl?.32:placed?.09:.16)*(through-plant*.55):0;
@@ -1182,7 +1182,7 @@ function applyConstants(avatar,constants){
     }
     if((sliding||falling||reaching)&&!keeper&&!scorer){
      if(reaching&&!challenge.foul&&Number.isFinite(challenge.reach)){
-      const step=clamp(challenge.reach-.68,0,1)*clamp((challenge.closing||0)*.095,0,.42)*smooth(-.06,.13,challenge.age)*(1-smooth(.14,.48,challenge.age));
+      const step=clamp(challenge.reach-.68,0,1)*clamp((challenge.closing||0)*.095,0,.42)*smooth(-.14,.04,challenge.age)*(1-smooth(.09,.48,challenge.age));
       slot.root.position.x+=Math.sin(challenge.yaw)*step;
       slot.root.position.z+=Math.cos(challenge.yaw)*step;
      }
