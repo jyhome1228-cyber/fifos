@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {savePose,attemptPose,gloveInfluence} from '../game/keeper-save.mjs';
-import {worldFrame,goalRun,strikeHeading,huddleExchange} from '../game/match-3d.mjs';
+import {worldFrame,goalRun,strikeHeading,huddleExchange,celebrationBodyWidth} from '../game/match-3d.mjs';
 const require=createRequire(import.meta.url);
 for(const name of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','spatial-engine','match','live','enhancement','growth','roster','match-view','match-display'])require('../game/'+name+'.js');
 const C=globalThis.FIFOSCore,L=globalThis.FIFOSLive,P=globalThis.FIFOSPitch,D=globalThis.FIFOSMatchDisplay;
@@ -134,6 +134,27 @@ for(const e of goals){
  assert.ok(Math.abs(display.ball.worldX)>52.5);
  assert.ok(display.players.filter(p=>p.cheer).length>1);
 }
+// Stress the display-only huddle with unusually dense groups and three
+// different body proportions, without touching the simulated XI.
+for(const profile of [{heightCm:158,weightKg:52},{heightCm:179,weightKg:74},{heightCm:203,weightKg:105}]){
+ const size=celebrationBodyWidth({profile});assert.ok(size>=.84&&size<=1.26);
+ for(let elapsedMs=1600;elapsedMs<=3350;elapsedMs+=50){
+  const players=Array.from({length:22},(_,i)=>({id:'P'+i,side:i<11?'home':'away',position:i===10||i===21?'GK':'ST',number:i+1,profile,worldX:40+(i<4?.05*i:((i%5)-2)*.22),worldZ:i<4?.1*i:(i%7-3)*.27,vx:0,vy:0,speed:0}));
+  const snap={players,ball:{worldX:52.5,worldY:.5,worldZ:0}};
+  const e={type:'goal',minute:13,playerId:'P0',side:'home',end:{x:1,y:.5,height:2}};
+  goalRun(snap,{event:e,elapsedMs});
+  const group=players.filter(p=>p.cheer);
+  assert.equal(group.length,4);
+  for(const p of group){
+   assert.ok(p.huddleObstacles.every(q=>q.id!==p.id));
+   for(const q of group)if(q!==p){
+    const gap=Math.hypot(p.worldX-q.worldX,p.worldZ-q.worldZ)/((p.huddleWidth+q.huddleWidth)*.5);
+    assert.ok(gap>.82,'body-scaled crowd clearance '+gap);
+   }
+  }
+ }
+}
+console.log('PASS: 108 crowded huddle samples across three body proportions');
 function checkRestart(model,side){
  assert.equal(model.restart?.kind,"kickoff");
  assert.equal(model.ball.x,.5);assert.equal(model.ball.y,.5);

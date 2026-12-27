@@ -6,13 +6,13 @@ import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62-care71-s
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3';
-import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface6';
+import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7-motionface7';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {contactPose,resetContact} from './contact-pose.mjs?v=book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
-import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface6';
+import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -140,6 +140,12 @@ export function huddleExchange(seconds,slot){
  return {arriving:1-smooth(2.12+offset,2.40+offset,seconds),
   reply:smooth(2.43+offset,2.68+offset,seconds)*(1-smooth(3.02+offset,3.42+offset,seconds))};
 }
+export function celebrationBodyWidth(p){
+ const profile=p.profile||p,height=clamp(profile.heightCm||p.heightCm||179,150,215),kg=profile.weightKg??p.weightKg;
+ const mass=Number.isFinite(kg)?clamp(kg,45,125):23*(height/100)**2;
+ const width=clamp(1+(mass/(height/100)**2-23)*.018,.91,1.11);
+ return clamp(height/179*width,.84,1.26);
+}
 export function goalRun(snap,celebration,reduce=false){
  const {event:e,elapsedMs}=celebration,t=elapsedMs/1000;
  const scorer=snap.players.find(p=>p.id===e.playerId);
@@ -200,45 +206,47 @@ export function goalRun(snap,celebration,reduce=false){
   p.cheer=primary?2:1;p.cheerVariant=primary?(slide?0:(e.minute+Number(p.number||0))%3):i-1;
  }
  // Resolve shoulder space on the disposable frame, never the recorded XI.
- for(let pass=0;pass<5;pass++)for(const p of group){
-  for(const q of snap.players){
-   if(q===p)continue;
-   // The folded boots extend behind the sliding hips. Project the runner
-   // against that whole segment, not just the scorer's centre point.
-   if(q===scorer)continue;
+ // Cache per-player envelopes and per-frame easing; reject distant pairs
+ // by squared distance before computing a square root.
+ const settle=smooth(slide?1.68:1.28,slide?2.17:1.92,t),separate=smooth(0,.46,t);
+ const ax=slide?Math.sin(scorer.slideYaw||0):0,az=slide?Math.cos(scorer.slideYaw||0):0;
+ for(const p of snap.players)p.huddleWidth=celebrationBodyWidth(p);
+ for(let pass=0;pass<5;pass++){
+  let changed=false;
+  for(const p of group)for(const q of snap.players){
+   if(q===p||q===scorer)continue;
    let cx=p.worldX,cz=p.worldZ;
    if(p===scorer&&down>0){
-    const ax=Math.sin(p.slideYaw),az=Math.cos(p.slideYaw);
     const along=clamp((q.worldX-cx)*ax+(q.worldZ-cz)*az,-.63*down,.24*down);
     cx+=along*ax;cz+=along*az;
    }
-   const d=distance(q,cx,cz);
-   // Close shoulder space only for the two embracing players once the
-   // scorer has a foot under him. Keep runners clear during the slide.
+   const dx=cx-q.worldX,dz=cz-q.worldZ,d2=dx*dx+dz*dz;
    const pair=(q===scorer||p===scorer)&&q!==mates[2]&&p!==mates[2];
-   const stature=p=>clamp((p.profile?.heightCm||p.heightCm||179)/179,.88,1.15);
-   const bodySpace=(stature(p)+stature(q))*.5;
-   const space=(p.cheer&&q.cheer?1.04-(pair?.19:.12)*smooth(slide?1.68:1.28,slide?2.17:1.92,t):1.02)*bodySpace;
-   if(d>=space)continue;
-   const delta=(space-d)*smooth(0,.46,t)/(d||1);
-   const x=(cx-q.worldX||(!d?1:0))*delta,z=(cz-q.worldZ)*delta;
+   const bodySpace=(p.huddleWidth+q.huddleWidth)*.5;
+   const space=(p.cheer&&q.cheer?1.04-(pair?.19:.12)*settle:1.02)*bodySpace;
+   if(d2>=space*space||separate===0)continue;
+   const d=Math.sqrt(d2),delta=(space-d)*separate/(d||1);
+   const x=(d?dx:1)*delta,z=dz*delta;
    if(p===scorer&&q.position!=='GK'){q.worldX-=x;q.worldZ-=z;}
    else if(q!==scorer&&q.position!=='GK'){p.worldX+=x*.5;p.worldZ+=z*.5;q.worldX-=x*.5;q.worldZ-=z*.5;}
    else {p.worldX+=x;p.worldZ+=z;}
+   changed=true;
   }
+  if(!changed)break;
  }
- // The pose pass receives an independent target for each actual
- // shoulder. This is presentation-only data on the disposable frame.
- const target=(p,weight)=>({x:p.worldX,z:p.worldZ,height:p.profile?.heightCm||p.heightCm||179,weight});
- // Relax wide gestures in every crowded shoulder, including the third mate.
+ // Use the actual neighbouring torsos for the hand approach. No contact
+ // animation is allowed to reach through a third player's body.
+ const target=(p,weight)=>({id:p.id,x:p.worldX,z:p.worldZ,height:p.profile?.heightCm||p.heightCm||179,width:p.huddleWidth,weight});
+ const nearby=snap.players.filter(q=>group.some(p=>distance(q,p.worldX,p.worldZ)<2.2)).map(q=>target(q,1));
  for(const p of group){
   let gap=Infinity;
-  for(const q of group)if(q!==p)gap=Math.min(gap,distance(q,p.worldX,p.worldZ));
-  p.crowd=.85*(1-smooth(.86,1.47,gap))*smooth(.84,1.5,t);
+  for(const q of nearby)if(q.id!==p.id)gap=Math.min(gap,Math.hypot(q.x-p.worldX,q.z-p.worldZ)/((q.width+p.huddleWidth)*.5));
+  p.crowd=.92*(1-smooth(.85,1.50,gap))*smooth(.44,1.18,t);
+  p.huddleObstacles=nearby.filter(q=>q.id!==p.id);
  }
  scorer.huddle=[];
  for(const p of mates){
-  const d=distance(p,scorer.worldX,scorer.worldZ);
+  const d=distance(p,scorer.worldX,scorer.worldZ)/((p.huddleWidth+scorer.huddleWidth)*.5);
   p.inside=p===mates[0]?flank:-flank;
   const aligned=smooth(.12,.43,(p.worldX-scorer.worldX)*p.inside);
   p.join=p===mates[2]?0:aligned*(1-smooth(.85,1.28,d))*smooth(slide?1.82:1.34,slide?2.29:1.95,t);
@@ -544,6 +552,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  let lastStaging=null,lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let fallbackGPU=false;
  let ordinaryRatio=0,clearUntil=-1;
+ let peakPrep=0,peakSubmit=0,peakFence=0,peakResize=0;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
  let width=0,height=0,resizeFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
  const ray=V(),rollAxis=V(),glovePoint=V(),displayBall=V(),collect=r=>(resources.add(r),r);
@@ -741,7 +750,9 @@ function applyConstants(avatar,constants){
  }
  function resolution(r){
   const value=Math.min(window.devicePixelRatio||1,mobileCap(width,height),r);
-  if(value===pixelRatio)return;pixelRatio=value;refreshSize();
+  if(value===pixelRatio)return;
+  const start=performance.now();pixelRatio=value;refreshSize();
+  peakResize=Math.max(peakResize,performance.now()-start);
  }
  function pick(e,ownOnly){
   if(!lastModel)return null;const r=renderer.domElement.getBoundingClientRect();
@@ -875,7 +886,7 @@ function applyConstants(avatar,constants){
    await yieldTask();
    if(stopped()){dispose();return null;}
   }
-  let portraitFits=0,portraitFitMax=0,portraitPaints=0,portraitPaintMax=0,facePaintBudget=2,headWarmBudget=1;
+  let portraitFits=0,portraitFitMax=0,portraitPaints=0,portraitPaintMax=0,portraitCacheHits=0,facePaintBudget=2,headWarmBudget=1;
   function portraitGeometry(slot,index=0){
    const head=heads[index];
    if(head.subject!==slot||head.revision!==slot.positions.version){
@@ -898,7 +909,7 @@ function applyConstants(avatar,constants){
    }
    if(entry.look!==slot.look||entry.base!==slot.kit||entry.owner!==slot||entry.dirty){
     const base=slot.kit;
-    entry.kit=base.full??=kitTexture(fullSource,base.hex,base.shortHex);
+    entry.kit=base.width===fullSource.img.width?base:(base.full??=kitTexture(fullSource,base.hex,base.shortHex));
     entry.owner=slot;entry.base=base;entry.look=slot.look;entry.number=null;entry.dirty=false;
    }
    const repaint=entry.number!==slot.number;
@@ -940,9 +951,9 @@ function applyConstants(avatar,constants){
      entry.ctx.drawImage(jersey,-crop.left,0,1312,1199);
      entry.basePatch=entry.ctx.getImageData(283-crop.left,8,88,156);
      entry.workPatch??=entry.ctx.createImageData(88,156);
+     entry.expressionCache??=new Map();entry.expressionCache.clear();
     }
-    entry.workPatch.data.set(entry.basePatch.data);
-    faceDetail(entry.ctx,portraitSource,slot.look,mood,283-crop.left,entry.workPatch);
+    if(paintExpression(entry.ctx,portraitSource,slot.look,mood,283-crop.left,entry.basePatch,entry.workPatch,entry.expressionCache))portraitCacheHits++;
     entry.detail.needsUpdate=true;
     entry.mood=mood;
     portraitPaints++;portraitPaintMax=Math.max(portraitPaintMax,performance.now()-start);
@@ -961,6 +972,18 @@ function applyConstants(avatar,constants){
   }
   const gloveGeometry=collect(new T.SphereGeometry(1,8,6)),gloveMaterial=collect(new T.MeshLambertMaterial({color:0xfcfcf4}));
   const refereeKit=kits.referee,flag=assistantFlag();
+  // Pay the static UV-mask and ordinary home/away full-kit setup cost in
+  // cancellable loading tasks, not when four faces first enter the camera.
+  await yieldTask();
+  if(stopped()){dispose();return null;}
+  prepareFaceMath();
+  await yieldTask();
+  if(stopped()){dispose();return null;}
+  fullSource=compact?kitSource(atlas,false):cleaned;
+  if(compact)for(const key of ['home','away']){
+   await yieldTask();if(stopped()){dispose();return null;}
+   const base=kits[key];base.full=kitTexture(fullSource,base.hex,base.shortHex);
+  }
   // Cloning a rig or fitting a jersey can consume a full frame on its own.
   // Keep the three-player cap but let expensive players end a batch early.
   for(let i=0;i<PLAYERS+3;i++){
@@ -1311,6 +1334,7 @@ function applyConstants(avatar,constants){
    const lensChanged=camera.zoom!==lens;
    if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||now-lastDraw<15))return;
    if(!force&&!forceFrame&&!paused&&waitingGPU(now))return;
+   const drawStarted=performance.now();
    if(pendingLooks.size){
     const deadline=performance.now()+2;
     for(const [slot,apply] of pendingLooks){
@@ -1327,7 +1351,9 @@ function applyConstants(avatar,constants){
    const deadBall=pk||model.challenge?.penalty||model.restart?.kind==="freekick"||
     model.release?.restart==="freekick"||model.trail?.restart==="freekick";
    if(deadBall)clearUntil=clock+.18;
-   const groupShot=celebration&&mode!=='wide'&&mode!=='goal'&&cheer>=450;
+   // Enter the existing close-up resolution before its first texture
+   // or mesh upgrade, rather than combining both GPU costs at 450 ms.
+   const groupShot=celebration&&mode!=='wide'&&mode!=='goal';
    if(auto&&!graphicsFault&&(groupShot||clock<=clearUntil)){
     // Change once on entry. No successive scale changes during the wall,
     // the run-up, or the held VAR/result pictures.
@@ -1464,7 +1490,7 @@ function applyConstants(avatar,constants){
     resetContact(slot);
     if(slot.duelRig?.active)resetDuel(slot);
     resetThrow(slot);resetCelebration(slot);resetPenaltyPose(slot);
-    if(!p){slot.root.visible=false;slot.id=null;continue;}
+    if(!p){if(hasFieldBalance(slot))clearFieldBalance(slot);slot.root.visible=false;slot.id=null;continue;}
     const official=i>=PLAYERS,assistant=i>PLAYERS,challenge=model.challenge;
     const preparing=pk?.staging&&pk.takerId===p.id;
     const signal=i===PLAYERS&&p.point>0;
@@ -2159,11 +2185,11 @@ function applyConstants(avatar,constants){
      }else if(slot.action?.kind===1&&carrier){
       balance='receive';actionAge=(clock-slot.action.start)*5;
      }else if(driving&&freeRun&&!release)balance='dribble';
-     if(fieldBalancePose(slot,balance,{age:actionAge,speed:slot.runSpeed,phase:slot.phase,drive:slot.drive,cut:slot.cutLoad,bank:slot.bank,quick:!!strike?.quick,placed:!!placed,weight:balance==='dribble'?carryWeight:1,dt:physicsDt,fresh})&&balance){
+     if((balance||hasFieldBalance(slot))&&fieldBalancePose(slot,balance,{age:actionAge,speed:slot.runSpeed,phase:slot.phase,drive:slot.drive,cut:slot.cutLoad,bank:slot.bank,quick:!!strike?.quick,placed:!!placed,weight:balance==='dribble'?carryWeight:1,dt:physicsDt,fresh})&&balance){
       const key='field'+balance[0].toUpperCase()+balance.slice(1);
       if(!host.dataset[key])host.dataset[key]='1';
      }
-    }else clearFieldBalance(slot);
+    }else if(hasFieldBalance(slot))clearFieldBalance(slot);
     // Anchor a stud in pitch space, then release as the foot rolls up.
     const support=freeRun&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
      slot.runSpeed>.38&&!fresh&&physicsDt<.14&&(!budget||featured||pixels>19);
@@ -2329,6 +2355,7 @@ function applyConstants(avatar,constants){
      medics=medicalUnit(scene,gltf.scene,staffShape,clips,a=>applyConstants(a,gaitData.constants),mat,collect,fitHair);
     }
    }
+   const submitStarted=performance.now();
    if(!options.medical||!medics.render(options.medical,players,camera,renderer,ball,ground))renderer.render(scene,camera);
    if(save?.event?.secondEffort&&save.event.type==="save"&&Math.abs(save.seconds)<.26&&!host.dataset.returnSave)host.dataset.returnSave="1";
    if(model.challenge?.kind==="tackle"&&Math.abs(model.challenge.age)<.24&&!host.dataset.tackleSeen)host.dataset.tackleSeen="1";
@@ -2341,6 +2368,11 @@ function applyConstants(avatar,constants){
    // Start the fence timeout at submission, after the CPU has prepared
    // the frame. A slow draw must not count as time spent waiting for it.
    budget?.mark(after);
+   // Distinguish pose/texture preparation, draw submission and GPU
+   // fence/flush cost. Maxima are reported with the existing FPS window.
+   peakPrep=Math.max(peakPrep,submitStarted-drawStarted);
+   peakSubmit=Math.max(peakSubmit,after-submitStarted);
+   peakFence=Math.max(peakFence,performance.now()-after);
    // A dataset assignment produces an attribute mutation even if the value
    // is unchanged. Keep the live clock exact and avoid redundant UI work.
    const {calls,triangles}=renderer.info.render;
@@ -2360,6 +2392,7 @@ function applyConstants(avatar,constants){
    if(metrics.portraitPaints!==portraitPaints){
     host.dataset.portraitPaints=String(portraitPaints);
     host.dataset.portraitPaintMaxMs=portraitPaintMax.toFixed(2);
+    host.dataset.portraitCacheHits=String(portraitCacheHits);
     metrics.portraitPaints=portraitPaints;
    }
    if(metrics.currentContactHands!==contactHands){metrics.currentContactHands=contactHands;host.dataset.currentContactHands=String(contactHands);}
@@ -2405,6 +2438,7 @@ function applyConstants(avatar,constants){
       if(pixelRatio!==next){pendingRatio=next;stableWindows=pressure=0;}
      }
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);
+     host.dataset.prepMaxMs=peakPrep.toFixed(1);host.dataset.submitMaxMs=peakSubmit.toFixed(1);host.dataset.fenceMaxMs=peakFence.toFixed(1);host.dataset.resizeMaxMs=peakResize.toFixed(1);
     }
     frameTimes.length=0;metricAt=now;
    }
