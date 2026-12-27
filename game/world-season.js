@@ -98,19 +98,44 @@
 
  // Use the same final league tie-breaker as the season table, and require the
  // full regular-season schedule rather than a temporary first/fourth place.
- function specialEligibility(c,current,history,maxRank){
+ function specialEligibility(c,record,history,maxRank){
   const requirement=maxRank===1?"정규 리그 최종 우승 (1위)":"정규 리그 최종 4위 이내";
-  const used=!!current||(history||[]).some(h=>h.season===c?.season);
+  const events=(history||[]).filter(h=>!h.clubId||h.clubId===c?.clubId);
+  const validRecord=record&&record.clubId===c?.clubId?record:null;
+  const current=validRecord?.season===c?.season?validRecord:null;
+  const used=!!current||events.some(h=>h.season===c?.season);
   if(used)return {canEnter:false,status:current?.status||"used",rank:null,requirement,reason:"이번 시즌 참가 기회를 사용했습니다."};
-  if(!c?.completedSeason)return {canEnter:false,status:"pending",rank:null,requirement,reason:"정규 리그 종료 후 참가 자격이 확정됩니다."};
-  try{
-   const ids=c.worldMembership?.[c.leagueId]||[...new Set((c.fixtures||[]).flatMap(f=>[f.home,f.away]))];
-   if(ids.length<2||!ids.includes(c.clubId))throw Error("invalid league");
-   comp.rankingComplete(ids,c.fixtures);
-   const row=rank(ids,c.fixtures,c.id+"|"+c.season+"|"+c.leagueId).find(r=>r.id===c.clubId);
-   if(!row)throw Error("missing club");
-   return {canEnter:row.rank<=maxRank,status:row.rank<=maxRank?"eligible":"ineligible",rank:row.rank,requirement,reason:row.rank<=maxRank?"최종 "+row.rank+"위 · 참가 자격 획득":"최종 "+row.rank+"위 · 참가 조건 미달"};
-  }catch{return {canEnter:false,status:"pending",rank:null,requirement,reason:"정규 리그 전체 성적이 확정되어야 합니다."};}
+  if(!c?.season)return {canEnter:false,status:"pending",rank:null,requirement,reason:"정규 리그 종료 후 참가 자격이 확정됩니다."};
+  const result=(row,season,league)=>{
+   if(!row||!Number.isInteger(row.rank)||row.rank<1)throw Error("missing club");
+   const prior=season!==c.season,base={rank:row.rank,qualificationSeason:season,qualificationLeague:league,requirement};
+   const prefix=prior?season+" 시즌 최종 ":"최종 ";
+   if(row.rank>maxRank)return {...base,canEnter:false,status:"ineligible",reason:prefix+row.rank+"위 · 참가 조건 미달"};
+   // A ticket belongs to the qualifying regular season, not the season in
+   // which the special tournament happens to be opened. Old records predate
+   // the carry-over rule and therefore used their own season's ticket.
+   if([validRecord,...events].some(h=>h&&(h.qualificationSeason||h.season)===season))
+    return {...base,canEnter:false,status:"previous-used",reason:prefix+row.rank+"위 · 해당 시즌 참가 기회 사용 완료"};
+   return {...base,canEnter:true,status:"eligible",reason:prefix+row.rank+"위 · 참가 자격 획득"};
+  };
+  if(c.completedSeason){
+   try{
+    const ids=c.worldMembership?.[c.leagueId]||[...new Set((c.fixtures||[]).flatMap(f=>[f.home,f.away]))];
+    if(ids.length<2||!ids.includes(c.clubId))throw Error("invalid league");
+    comp.rankingComplete(ids,c.fixtures);
+    return result(rank(ids,c.fixtures,c.id+"|"+c.season+"|"+c.leagueId).find(r=>r.id===c.clubId),c.season,c.leagueId);
+   }catch{return {canEnter:false,status:"pending",rank:null,requirement,reason:"정규 리그 전체 성적이 확정되어야 합니다."};}
+  }
+  // After promotion the current division no longer contains the old table.
+  // Look up the immediately previous completed season in its archived division.
+  const archived=(c.seasonHistory||[]).slice().reverse().find(h=>typeof h.season==="string"&&/^[0-9]{4}[/][0-9]{2}$/.test(h.season)&&yearAfter(h.season)===c.season);
+  if(archived){
+   const league=archived.ownLeague,table=archived.tables?.[league],row=Array.isArray(table)?table.find(r=>r.id===c.clubId):null;
+   if(row&&Number.isInteger(row.rank)&&row.rank>=1&&row.rank<=table.length){
+    return result(row,archived.season,league);
+   }
+  }
+  return {canEnter:false,status:"pending",rank:null,requirement,reason:"정규 리그 종료 후 참가 자격이 확정됩니다."};
  }
 
  // All extra fixtures have stable season-scoped IDs and use the same stored results

@@ -24,19 +24,19 @@
   }
   return [...rows.values()].sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf||a.id.localeCompare(b.id)).map((r,i)=>({...r,rank:i+1}));
  }
- function eligibility(c){return root.FIFOSWorldSeason.specialEligibility(c,current(c),c?.starChallengerHistory,4);}
+ function eligibility(c){return root.FIFOSWorldSeason.specialEligibility(c,c?.starChallengerLeague,c?.starChallengerHistory,4);}
  function start(c,teams){
   if(!c?.id||!c.clubId||!c.season)throw Error("유효한 커리어가 필요합니다.");
   const entry=eligibility(c);if(!entry.canEnter)throw Error(entry.requirement+" · "+entry.reason);
   const ai=teams.filter(t=>t.id!==c.clubId);
   if(ai.length!==15||new Set(ai.map(x=>x.id)).size!==15||ai.some(t=>!/^SC-(0[1-9]|1[0-5])$/.test(t.id)||t.players?.length!==18))throw Error("스타 챌린저 선수단을 불러올 수 없습니다.");
   const id=c.id+"|"+c.season+"|"+ID,entrants=shuffled([c.clubId,...ai.map(t=>t.id)],id);
-  return {...c,starChallengerLeague:validate({version:1,id,season:c.season,clubId:c.clubId,entrants,fixtures:schedule(entrants),played:0,status:"active",fitness:{},discipline:{}})};
+  return {...c,starChallengerLeague:validate({version:1,qualificationSeason:entry.qualificationSeason,qualificationRank:entry.rank,qualificationLeague:entry.qualificationLeague,id,season:c.season,clubId:c.clubId,entrants,fixtures:schedule(entrants),played:0,status:"active",fitness:{},discipline:{}})};
  }
  function withdraw(c,reason="manual"){
   const t=current(c);if(!t||t.status!=="active"||(c.starChallengerHistory||[]).some(h=>h.season===c.season))throw Error("진행 중인 스타 챌린저 리그만 포기할 수 있습니다.");
   const next=validate({...t,status:"withdrawn",withdrawalReason:reason});
-  const history={season:c.season,clubId:c.clubId,id:t.id,status:"withdrawn",reason,played:t.played,champion:null,table:table(t)};
+  const history={season:c.season,qualificationSeason:t.qualificationSeason||t.season,qualificationRank:t.qualificationRank,qualificationLeague:t.qualificationLeague,clubId:c.clubId,id:t.id,status:"withdrawn",reason,played:t.played,champion:null,table:table(t)};
   return {...c,starChallengerLeague:next,starChallengerHistory:[...(c.starChallengerHistory||[]),history]};
  }
  function due(c){const t=current(c);if(!t||t.status!=="active")return null;validate(t);return t.fixtures.find(f=>f.round===t.played+1&&own(c,f))||null;}
@@ -55,7 +55,7 @@
   let next={...c,starChallengerLeague:t};
   if(t.played===ROUNDS){t.status="completed";const rows=table(t);t.rank=rows.find(r=>r.id===c.clubId).rank;t.champion=rows[0].id;
    if((c.starChallengerHistory||[]).some(h=>h.id===t.id||h.season===t.season))throw Error("이미 완료된 대회입니다.");
-   next.starChallengerHistory=[...(c.starChallengerHistory||[]),{season:t.season,id:t.id,clubId:t.clubId,rank:t.rank,champion:t.champion,table:rows}];
+   next.starChallengerHistory=[...(c.starChallengerHistory||[]),{season:t.season,qualificationSeason:t.qualificationSeason||t.season,qualificationRank:t.qualificationRank,qualificationLeague:t.qualificationLeague,id:t.id,clubId:t.clubId,rank:t.rank,champion:t.champion,table:rows}];
   }
   validate(t);return {next,fixture:full};
  }
@@ -76,10 +76,10 @@
   const totalPacks=items.milestones.reduce((n,x)=>n+x[3],0)+items.placement.at(-1)[3];
   const overview='<section class="sp-brief"><div><h2>30경기, 마지막까지 도전</h2><p>15개 스타 구단과 홈·원정에서 각 한 번씩 경기합니다. 모든 구단의 승점으로 최종 순위를 결정합니다.</p><div class="sp-route sp-season-route">'+[1,10,20,30].map((n,i)=>'<div class="sp-step'+(progress>=n?' is-reached':'')+'"><b>'+n+'R</b><span>'+["첫 경기","10경기 달성","20경기 달성","최종 순위"][i]+'</span></div>').join("")+'</div></div><div class="sp-prize"><h2>대회 보상</h2><div><span>첫 경기 참가 보장</span><strong>티켓 3장</strong><b>800 EP · 전용팩 1개</b></div><div><span>30경기 완료 보장</span><strong>전용팩 '+totalPacks+'개 이상</strong><b>최종 순위 보상 포함</b></div><button type="button" class="sp-text-link" data-special-view="rewards">전체 보상 보기 ›</button></div></section>';
   const tabs=[["overview","대회 안내",overview],["standings","순위표",standings],["schedule","내 일정",schedulePanel],["rewards","보상",rewardPanel],["history","대회 이력",historyPanel]],selected=t?"standings":"overview";
-  return '<section class="sc-page sp-page sp-challenger'+(t?' sp-entered':'')+(f?' sp-running':'')+'"><header class="sp-hero"><div class="sp-hero-copy"><img class="sp-brand" src="'+asset("public/assets/brand/cups/STAR-CHALLENGER.svg")+'" alt="STAR CHALLENGER LEAGUE"><h1>스타 챌린저 리그</h1><p>스타들과의 시즌, 당신의 순위를 증명하세요.</p><div class="sp-meta"><span>'+esc(c.season)+' 시즌</span><span>16팀 · 30경기</span><span>무료 참가</span><span>정규 리그 4위 이내 · 시즌당 1회</span></div>'+(!f?action:"")+'</div><div class="sp-trophy-wrap"><img class="sp-trophy" src="'+asset("public/assets/brand/trophies/STAR-CHALLENGER-3D.webp?v=trophy2")+'" alt="스타 챌린저 우승 트로피"></div></header>'+
+  return '<section class="sc-page sp-page sp-challenger'+(t?' sp-entered':'')+(f?' sp-running':'')+'"><header class="sp-hero"><div class="sp-hero-copy"><img class="sp-brand" src="'+asset("public/assets/brand/cups/STAR-CHALLENGER.svg")+'" alt="STAR CHALLENGER LEAGUE"><h1>스타 챌린저 리그</h1><p>스타들과의 시즌, 당신의 순위를 증명하세요.</p><div class="sp-meta"><span>'+esc(c.season)+' 시즌</span><span>16팀 · 30경기</span><span>무료 참가</span><span>정규 리그 4위 이내 · 시즌당 1회</span>'+((t?.qualificationSeason||entry.qualificationSeason)&&Number.isInteger(t?.qualificationRank??entry.rank)?'<span class="sp-qualification">'+esc(t?.qualificationSeason||entry.qualificationSeason)+' 최종 '+(t?.qualificationRank??entry.rank)+'위</span>':'')+'</div>'+(!f?action:"")+'</div><div class="sp-trophy-wrap"><img class="sp-trophy" src="'+asset("public/assets/brand/trophies/STAR-CHALLENGER-3D.webp?v=trophy2")+'" alt="스타 챌린저 우승 트로피"></div></header>'+
   (t?stats+'<div class="sc-progress" aria-label="시즌 진행"><i style="width:'+progress/30*100+'%"></i></div>':"")+
   (f?'<section class="sc-next sp-next-match"><div class="sc-next-head"><small>다음 경기 · '+f.round+'라운드</small><div class="sc-versus"><span>'+mark(f.home,"sc-match-mark")+name(f.home)+'</span><b>VS</b><span>'+mark(f.away,"sc-match-mark")+name(f.away)+'</span></div></div><div class="sc-actions"><button class="button secondary" data-challenger="lineup">선발 명단</button>'+action+'<button type="button" class="button secondary sp-withdraw" data-challenger="withdraw">대회 포기</button></div></section>':t?.status==="completed"?'<section class="sc-next"><h2>시즌 종료 · 최종 '+t.rank+'위</h2><span>우승 '+name(t.champion)+' · 순위 보상 지급 완료</span></section>':"")+
-  '<div class="sp-workspace"><nav class="sp-tabs" role="tablist" aria-label="스타 챌린저 리그 메뉴">'+tabs.map(([id,label])=>'<button type="button" role="tab" id="sc-tab-'+id+'" aria-controls="sc-panel-'+id+'" aria-selected="'+(selected===id)+'" tabindex="'+(selected===id?0:-1)+'" data-special-view="'+id+'">'+label+'</button>').join("")+'</nav>'+tabs.map(([id,label,html])=>'<div role="tabpanel" id="sc-panel-'+id+'" aria-labelledby="sc-tab-'+id+'" data-special-panel="'+id+'"'+(selected===id?"":" hidden")+'>'+html+'</div>').join("")+'</div><p class="ll-rules">정규 리그 최종 4위 이내만 참가 · 시즌당 1회 · 포기 및 새 시즌 시작 시 남은 경기 종료 · 이미 획득한 보상 유지</p></section>';
+  '<div class="sp-workspace"><nav class="sp-tabs" role="tablist" aria-label="스타 챌린저 리그 메뉴">'+tabs.map(([id,label])=>'<button type="button" role="tab" id="sc-tab-'+id+'" aria-controls="sc-panel-'+id+'" aria-selected="'+(selected===id)+'" tabindex="'+(selected===id?0:-1)+'" data-special-view="'+id+'">'+label+'</button>').join("")+'</nav>'+tabs.map(([id,label,html])=>'<div role="tabpanel" id="sc-panel-'+id+'" aria-labelledby="sc-tab-'+id+'" data-special-panel="'+id+'"'+(selected===id?"":" hidden")+'>'+html+'</div>').join("")+'</div><p class="ll-rules">정규 리그 최종 4위 이내만 참가 · 시즌당 1회 · 미사용 자격은 다음 시즌까지 · 포기 및 새 시즌 시작 시 남은 경기 종료 · 이미 획득한 보상 유지</p></section>';
  }
  const api={ID,current,scored,validate,table,eligibility,start,withdraw,due,settle,render};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FIFOSStarChallengerLeague=api;
 })(globalThis);

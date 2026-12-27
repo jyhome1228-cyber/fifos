@@ -27,20 +27,20 @@
   if(["active","withdrawn"].includes(t.status)&&(!t.rounds.at(-1).fixtures.some(f=>[f.home,f.away].includes(t.clubId))||t.champion))throw Error("레전더리 리그 참가 정보 오류");
   return t;
  }
- function eligibility(c){return root.FIFOSWorldSeason.specialEligibility(c,current(c),c?.legendaryHistory,1);}
+ function eligibility(c){return root.FIFOSWorldSeason.specialEligibility(c,c?.legendaryLeague,c?.legendaryHistory,1);}
  function start(c,teams){
   if(!c?.id||!c.clubId||!c.season)throw Error("유효한 커리어가 필요합니다.");
   const entry=eligibility(c);if(!entry.canEnter)throw Error(entry.requirement+" · "+entry.reason);
   const ai=teams.filter(t=>t.id!==c.clubId);
   if(ai.length!==15||ai.some(t=>!/^LEG-\d{2}$/.test(t.id)||t.players?.length!==18)||new Set(ai.map(t=>t.id)).size!==15)throw Error("레전드 구단 선수단을 불러올 수 없습니다.");
   const seed=c.id+"|"+c.season+"|"+ID,entrants=shuffle([c.clubId,...ai.map(t=>t.id)],seed);
-  const t=validate({version:1,id:seed,season:c.season,clubId:c.clubId,seed,entrants,rounds:[round(0,entrants)],status:"active",champion:null,fitness:{},discipline:{}});
+  const t=validate({version:1,qualificationSeason:entry.qualificationSeason,qualificationRank:entry.rank,qualificationLeague:entry.qualificationLeague,id:seed,season:c.season,clubId:c.clubId,seed,entrants,rounds:[round(0,entrants)],status:"active",champion:null,fitness:{},discipline:{}});
   return {...c,legendaryLeague:t};
  }
  function withdraw(c,reason="manual"){
   const t=current(c);if(!t||t.status!=="active"||(c.legendaryHistory||[]).some(h=>h.season===c.season))throw Error("진행 중인 레전더리 리그만 포기할 수 있습니다.");
   const next=validate({...t,status:"withdrawn",withdrawalReason:reason,champion:null});
-  const history={season:c.season,clubId:c.clubId,id:t.id,status:"withdrawn",stage:reason==="season-ended"?"시즌 종료 · 포기":"중도 포기",played:allFixtures(t).filter(f=>own(c,f)&&scored(f)).length,champion:null};
+  const history={season:c.season,qualificationSeason:t.qualificationSeason||t.season,qualificationRank:t.qualificationRank,qualificationLeague:t.qualificationLeague,clubId:c.clubId,id:t.id,status:"withdrawn",stage:reason==="season-ended"?"시즌 종료 · 포기":"중도 포기",played:allFixtures(t).filter(f=>own(c,f)&&scored(f)).length,champion:null};
   return {...c,legendaryLeague:next,legendaryHistory:[...(c.legendaryHistory||[]),history]};
  }
  function due(c){const t=current(c);if(!t||t.status!=="active")return null;validate(t);return t.rounds.at(-1).fixtures.find(f=>own(c,f))||null;}
@@ -89,7 +89,7 @@
   let next={...c,legendaryLeague:t};
   if(t.status==="completed"){
    const final=t.rounds.at(-1).fixtures[0];
-   const history={season:c.season,clubId:c.clubId,id:t.id,champion:t.champion,stage:t.champion===c.clubId?"우승":t.eliminatedAt+" 탈락",final:compact(final)};
+   const history={season:c.season,qualificationSeason:t.qualificationSeason||t.season,qualificationRank:t.qualificationRank,qualificationLeague:t.qualificationLeague,clubId:c.clubId,id:t.id,champion:t.champion,stage:t.champion===c.clubId?"우승":t.eliminatedAt+" 탈락",final:compact(final)};
    if((c.legendaryHistory||[]).some(h=>h.id===history.id||h.season===history.season))throw Error("레전더리 리그 결과가 이미 저장되었습니다.");
    next={...next,legendaryHistory:[...(c.legendaryHistory||[]),history]};
   }
@@ -123,10 +123,10 @@
   const route='<div class="sp-route">'+LABELS.map((label,i)=>'<div class="sp-step'+(t&&t.rounds.some(r=>r.label===label)?' is-reached':'')+'"><b>'+esc(label)+'</b><span>'+[16,8,4,2][i]+'팀</span></div>').join("")+'</div>';
   const overview='<section class="sp-brief"><div><h2>우승까지 4경기</h2><p>전설의 구단 15팀과 단판 승부. 무승부 시 승부차기로 승자를 결정합니다.</p>'+route+'</div><div class="sp-prize"><h2>대회 보상</h2>'+(first?'<div><span>첫 경기 참가 보장</span><strong>티켓 '+first.ticket+'장</strong><b>'+first.ep.toLocaleString("ko-KR")+' EP</b></div><div><span>우승까지 누적</span><strong>티켓 '+last.ticket+'장</strong><b>'+last.ep.toLocaleString("ko-KR")+' EP</b></div>':'')+'<button type="button" class="sp-text-link" data-special-view="rewards">전체 보상 보기 ›</button></div></section>';
   const tabs=[["overview","대회 안내",overview],["bracket","대진표",bracket],["clubs","참가 구단",clubs],["rewards","보상",rewardMarkup],["history","대회 이력",records]],selected=t?"bracket":"overview";
-  return '<section class="ll-page sp-page sp-legend'+(t?' sp-entered':'')+(f?' sp-running':'')+'"><header class="sp-hero"><div class="sp-hero-copy"><img class="sp-brand" src="'+asset("public/assets/brand/cups/LEGENDARY.svg")+'" alt="LEGENDARY LEAGUE"><h1>레전더리 리그</h1><p>전설을 넘어, 단 하나의 챔피언으로.</p><div class="sp-meta"><span>'+esc(c.season)+' 시즌</span><span>16팀 · 단판 토너먼트</span><span>무료 참가</span><span>정규 리그 1위 · 시즌당 1회</span></div>'+(!f?action:"")+'</div><div class="sp-trophy-wrap"><img class="sp-trophy" src="'+asset("public/assets/brand/trophies/LEGENDARY-3D.webp?v=trophy2")+'" alt="레전더리 리그 우승 트로피"></div></header>'+
+  return '<section class="ll-page sp-page sp-legend'+(t?' sp-entered':'')+(f?' sp-running':'')+'"><header class="sp-hero"><div class="sp-hero-copy"><img class="sp-brand" src="'+asset("public/assets/brand/cups/LEGENDARY.svg")+'" alt="LEGENDARY LEAGUE"><h1>레전더리 리그</h1><p>전설을 넘어, 단 하나의 챔피언으로.</p><div class="sp-meta"><span>'+esc(c.season)+' 시즌</span><span>16팀 · 단판 토너먼트</span><span>무료 참가</span><span>정규 리그 1위 · 시즌당 1회</span>'+((t?.qualificationSeason||entry.qualificationSeason)&&Number.isInteger(t?.qualificationRank??entry.rank)?'<span class="sp-qualification">'+esc(t?.qualificationSeason||entry.qualificationSeason)+' 최종 '+(t?.qualificationRank??entry.rank)+'위</span>':'')+'</div>'+(!f?action:"")+'</div><div class="sp-trophy-wrap"><img class="sp-trophy" src="'+asset("public/assets/brand/trophies/LEGENDARY-3D.webp?v=trophy2")+'" alt="레전더리 리그 우승 트로피"></div></header>'+
   (t?'<div class="sp-status-strip"><div><span>내 구단</span><strong>'+name(c.clubId)+'</strong></div><div><span>'+(f?'현재 라운드':'대회 결과')+'</span><strong>'+esc(stage)+'</strong></div><div><span>토너먼트 진행</span><strong>'+completed+' / 15</strong></div><div><span>내 경기</span><strong>'+allFixtures(t).filter(g=>own(c,g)&&scored(g)).length+' / 4</strong></div></div>':"")+
   (t?.champion?'<div class="ll-complete">'+logo(by.get(t.champion),"ll-result-mark",true)+'<div><span>LEGENDARY LEAGUE CHAMPION</span><h2>'+name(t.champion)+'</h2><small>'+(won?"축하합니다! 우승 트로피를 획득했습니다.":"내 구단 · "+esc(stage))+'</small></div></div>':"")+matchup+
-  '<div class="sp-workspace"><nav class="sp-tabs" role="tablist" aria-label="레전더리 리그 메뉴">'+tabs.map(([id,label])=>'<button type="button" role="tab" id="ll-tab-'+id+'" aria-controls="ll-panel-'+id+'" aria-selected="'+(selected===id)+'" tabindex="'+(selected===id?0:-1)+'" data-special-view="'+id+'">'+label+'</button>').join("")+'</nav>'+tabs.map(([id,label,html])=>'<div role="tabpanel" id="ll-panel-'+id+'" aria-labelledby="ll-tab-'+id+'" data-special-panel="'+id+'"'+(selected===id?"":" hidden")+'>'+html+'</div>').join("")+'</div><p class="ll-rules">정규 리그 최종 1위만 참가 · 시즌당 1회 · 직접 경기 · 포기 및 새 시즌 시작 시 남은 경기 종료 · 이미 획득한 보상 유지</p></section>';
+  '<div class="sp-workspace"><nav class="sp-tabs" role="tablist" aria-label="레전더리 리그 메뉴">'+tabs.map(([id,label])=>'<button type="button" role="tab" id="ll-tab-'+id+'" aria-controls="ll-panel-'+id+'" aria-selected="'+(selected===id)+'" tabindex="'+(selected===id?0:-1)+'" data-special-view="'+id+'">'+label+'</button>').join("")+'</nav>'+tabs.map(([id,label,html])=>'<div role="tabpanel" id="ll-panel-'+id+'" aria-labelledby="ll-tab-'+id+'" data-special-panel="'+id+'"'+(selected===id?"":" hidden")+'>'+html+'</div>').join("")+'</div><p class="ll-rules">정규 리그 최종 1위만 참가 · 시즌당 1회 · 직접 경기 · 미사용 자격은 다음 시즌까지 · 포기 및 새 시즌 시작 시 남은 경기 종료 · 이미 획득한 보상 유지</p></section>';
  }
  const api=Object.freeze({ID,LABELS,SIZES,current,due,eligibility,start,withdraw,settle,winner,scored,allFixtures,validate,penalties,render});
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FIFOSLegendaryLeague=api;
