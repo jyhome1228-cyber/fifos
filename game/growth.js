@@ -16,7 +16,12 @@
    // Older reports may carry objects; fitness is the fallback when ratings are missing.
    const rated=f.report.ratings?.[side],fit=f.report.fitness?.[side];
    const rows=Array.isArray(rated)&&rated.length?rated.map(r=>Array.isArray(r)?{id:r[0],minutes:r[2]}:r):Array.isArray(fit)?fit:[];
-   for(const id of new Set(rows.filter(r=>typeof r?.id==="string"&&Number.isFinite(r.minutes)&&r.minutes>0).map(r=>r.id)))counts[id]=(counts[id]||0)+1;
+   const eligible=new Set(rows.filter(r=>typeof r?.id==="string"&&Number.isFinite(r.minutes)&&r.minutes>0).map(r=>r.id));
+   const bench=f.report.growthBench;
+   if(bench?.clubId===c.clubId&&Array.isArray(bench.ids)){
+    for(const id of bench.ids)if(typeof id==="string"&&id)eligible.add(id);
+   }
+   for(const id of eligible)counts[id]=(counts[id]||0)+1;
   };
   for(const f of c.fixtures||[])add(f,"league");
   if(c.crownCup?.season===c.season)for(const r of c.crownCup.rounds||[])for(const f of r.fixtures||[])add(f,"cup:"+r.round);

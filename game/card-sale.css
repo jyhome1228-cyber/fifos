@@ -1,0 +1,36 @@
+dialog#player-transaction.fe-sale{box-sizing:border-box;width:min(490px,calc(100vw - 24px));max-height:calc(100dvh - 28px);margin:auto;padding:0 24px 22px;border:0;border-radius:0;background:#fff;color:#10263e;box-shadow:0 18px 60px #06162940;font:500 13px/1.4 Pretendard,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow:auto}
+.fe-sale::backdrop{background:#071828aa}
+.fe-sale :is(h2,h3,p,dl,dd){margin:0}
+.fe-sale>.sale-head,.fe-sale dl>div,.fe-sale .sale-amount{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.fe-sale>.sale-head{height:56px;border-bottom:1px solid #dae1e9}
+.fe-sale>.sale-head h2{font-size:16px;font-weight:750;letter-spacing:-.04em}
+.fe-sale>.sale-head button{background:none;border:none;color:#203952;font:300 25px Arial;width:40px;height:40px;margin-right:-10px}
+.fe-sale>section{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:24px;padding:22px 0}
+.fe-sale .sale-art .pack-player-card{width:100%;max-width:none;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.fe-sale .sale-details h3{font-size:18px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.fe-sale .sale-details p{font-size:12px;color:#53677c;margin:4px 0 0}
+.fe-sale .sale-amount.sale-ep{margin:16px 0 10px;padding:0 0 10px;border:0;border-bottom:1px solid #dfe5eb;background:none;flex-wrap:wrap;line-height:1.2}
+.fe-sale .sale-amount strong{font-weight:800;font-size:26px;letter-spacing:-.045em;color:#0958bb;white-space:nowrap}
+.fe-sale .sale-amount small{font-size:14px;letter-spacing:-.02em}
+.fe-sale dl>div{line-height:1.9}
+.fe-sale dt{color:#53677c}
+.fe-sale dd{font-weight:700}
+.fe-sale .sale-note,.fe-sale .tx-error{border-top:1px solid #e3e8ef;padding:13px 0 17px;color:#704525;font-size:12px;word-break:keep-all}
+.fe-sale .tx-error{color:#ac2232}
+.fe-sale .sale-actions{display:flex;gap:8px}
+.fe-sale .sale-actions button{flex:1;border:1px solid #bcc8d5;background:white;color:#233953;border-radius:0;font:700 14px Pretendard,sans-serif;min-height:44px}
+.fe-sale .sale-actions .tx-primary{flex:2;color:white;background:#102d4b;border-color:#102d4b}
+.fe-sale .sale-actions .tx-primary:hover{background:#154677}
+.fe-sale button:focus-visible{outline:2px solid #2273cc;outline-offset:2px}
+@media(max-width:480px){
+ dialog#player-transaction.fe-sale{padding:0 16px 16px}
+ .fe-sale>section{grid-template-columns:30% minmax(0,1fr);gap:14px;padding:18px 0}
+ .fe-sale .sale-details h3{font-size:16px}
+ .fe-sale .sale-amount.sale-ep{display:grid;margin:10px 0 7px;gap:3px;padding-bottom:8px}
+ .fe-sale .sale-amount strong{font-size:23px}
+ .fe-sale dl,.fe-sale .sale-amount span{font-size:12px}
+}
+dialog.fe-sale .sale-details dl,dialog.fe-sale .sale-details dl>div{border:0;padding:0;margin:0;background:none}
+dialog.fe-sale .sale-head h2{color:#10263e}
+dialog.fe-sale .sale-actions button{margin:0;padding:0 10px}
+dialog.fe-sale .sale-actions button:disabled{opacity:.6}
