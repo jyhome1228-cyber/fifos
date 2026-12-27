@@ -100,13 +100,13 @@ export function applyLook(ctx,look={},source=null,regions=null){
     const edge=ramp(23,32,d)*ramp(103,125,y)*ramp(182,172,y);
     const nape=back?ramp(105,119,y)*ramp(161,150,y):0;
     const collar=!back?ramp(166,179,y)*ramp(199,184,y)*ramp(39,30,d):0;
-    const m=Math.max(ear*.68,edge,nape,collar*.64);
+    const m=Math.max(ear*.68,edge,nape,collar*.48);
     if(!m)continue;
     const line=136-.010*d*d;
     const radius=Math.hypot((d-40+(y-101)*.055)/6.2,(y-103)/15);
     const pinna=back?0:ramp(1.08,.64,radius);
     const hairMix=(back?ramp(line+10,line-8,y):Math.max(ramp(114,89,y)*ramp(30,40,d),ramp(40,46,d)*ramp(131,111,y)))*(1-pinna);
-    const shade=.72+.19*ramp(133,172,y)+.05*ramp(42,29,d)-.075*collar;
+    const shade=.72+.19*ramp(133,172,y)+.05*ramp(42,29,d)-.046*collar;
     for(let c=0;c<3;c++){
      const strand=shaved?face[c]*.78:locks[c]*.82;
      const fold=pinna*(.23*ramp(.16,.68,radius)-.14*ramp(.6,.2,radius));
@@ -128,12 +128,12 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const x=(i+.5)/sx-327,d=Math.abs(x),y=(j+.5)/sy,k=(j*width+i)*4;
   if(d>33)continue;
   if(!shaved&&y<72){
-   const line=[48,52,55,55,59,48,51][cut]+d*.15+part*x*.28+(cut===4?3*Math.sin(.54*x):0);
-   const m=ramp(line+3,line-2,y)*ramp(35,27,d)*ramp(14,25,y);
+   const line=[48,52,55,55,59,48,51][cut]+d*.15+part*x*.28+(cut===4?1.3*Math.sin(.33*x):0);
+   const m=ramp(line+5,line-4,y)*ramp(35,27,d)*ramp(14,25,y);
    const highlight=part ? .21*ramp(9,1,Math.abs(x-part*16)):0;
    for(let c=0;c<3;c++){
     const strand=locks[c]*(1-highlight+.09*Math.sin(.55*x+part*y*.19));
-    if(y>47&&patch[(j-top)*stride+(i-left)*4]>95)pixels[k+c]+=m*(strand-pixels[k+c]);
+    if(y>44)pixels[k+c]+=m*ramp(44,51,y)*ramp(46,112,patch[(j-top)*stride+(i-left)*4])*(strand-pixels[k+c]);
     else pixels[k+c]*=1-highlight*m;
    }
   }
@@ -150,7 +150,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
    const n=q+c;
    const value=(1-b)*((1-a)*patch[n]+a*patch[n+4])+b*((1-a)*patch[n+stride]+a*patch[n+stride+4]);
    const mean=(patch[n-4]+patch[n+4]+patch[n-stride]+patch[n+stride])*.25;
-   pixels[k+c]=value+(value-mean)*(.32*eye+.17*nose+.24*lip);
+   pixels[k+c]=value+(value-mean)*(.28*eye+.14*nose+.19*lip);
   }
  }
  ctx.putImageData(image,0,0);
