@@ -23,3 +23,21 @@ test("interactive round yields within a fixture without changing results",async(
  try{const result=await FIFOSMatch.advanceRoundAsync(c,league,"balanced",()=>{});
  assert.deepEqual(result,direct);assert.ok(ticks>1)}finally{clearInterval(timer)}
 });
+
+test("worker replay yields without exposing partially restored frames",async()=>{
+ let clock=0,yields=0,count=0;
+ const prev=[[{id:"played"}],[],[],[]];
+ const frames=[null,[1,2],[3,4],[5,6]];
+ class Worker{
+  postMessage(data){
+   if(data.args)queueMicrotask(()=>this.onmessage({data:{run:{frames},segments:new Map()}}));
+  }
+ }
+ const env={Worker,URL,structuredClone,queueMicrotask,document:{currentScript:{src:"https://example.org/game/ai.js"},scripts:[]},
+  performance:{now:()=>clock},setTimeout:()=>1,clearTimeout(){},
+  scheduler:{async yield(){yields++;assert.ok(count<6);assert.equal(prev[1].length,0)}},
+  FIFOSSpatial:{restoreSample(){count++;clock+=2}}};
+ vm.runInNewContext(source("ai.js"),env);
+ const result=await env.FIFOSAI.runAsync({},{},{},{},{},'balanced',{},[{minute:1}],true,prev);
+ assert.equal(result.frames[0],prev[0]);assert.equal(count,6);assert.equal(yields,2);
+});

@@ -81,7 +81,7 @@
    const fail=()=>{clearTimeout(timer);retire();busy=false;reject(Error("Tactical worker unavailable"));};
    const timer=setTimeout(fail,4500);
    worker.onerror=worker.onmessageerror=fail;
-   worker.onmessage=({data})=>{
+   worker.onmessage=async({data})=>{
     try{
      if(!data.run)return fail();
      const {run}=data;
@@ -92,7 +92,19 @@
       if(JSON.stringify(snapshot(fixture,played))!==JSON.stringify(snapshot(run.result,played)))return fail();
      }
      for(let i=0;i<played;i++)run.frames[i]=previous[i];
-     for(let i=played;i<run.frames.length;i++)for(const sample of run.frames[i])root.FIFOSSpatial.restoreSample(sample);
+     // Stop the worker deadline once a valid reply arrives. Rebuild the
+     // packed samples in short slices before publishing the new replay.
+     clearTimeout(timer);
+     worker.onerror=worker.onmessageerror=worker.onmessage=null;
+     let deadline=performance.now()+3;
+     for(let i=played;i<run.frames.length;i++){
+      for(const sample of run.frames[i])root.FIFOSSpatial.restoreSample(sample);
+      if(i+1<run.frames.length&&performance.now()>=deadline){
+       if(root.scheduler?.yield)await root.scheduler.yield();
+       else await new Promise(resolve=>setTimeout(resolve,0));
+       deadline=performance.now()+3;
+      }
+     }
      replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments});
      clearTimeout(timer);worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
      idle=setTimeout(retire,120000);busy=false;resolve(run);

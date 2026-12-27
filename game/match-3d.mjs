@@ -487,6 +487,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  if(cancelled()||!host.isConnected)return null;
  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
  let budget,sharedPaint,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
+ const pendingLooks=new Map();
  const resources=new Set(),players=[],currentById=new Array(PLAYERS+3);
  const auto=quality==='auto';
  const guarded=auto&&constrainedStart(window.navigator,document.wasDiscarded);
@@ -718,6 +719,7 @@ function applyConstants(avatar,constants){
  let medics;
  function dispose(){
   if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
+  pendingLooks.clear();
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){
@@ -775,7 +777,7 @@ function applyConstants(avatar,constants){
    // Synchronize it before Three caches the initial rendering state.
    context.viewport(0,0,surface.width,surface.height);
   }
-  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost,mobile&&!severe);
+  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost,(mobile||software)&&!severe);
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // A loss during stadium decoding must cancel the pending mount too.
   surface.addEventListener('webglcontextlost',lost);
@@ -947,7 +949,7 @@ function applyConstants(avatar,constants){
   });
   // Batch shader readiness polls, keeping texture uploads and cancellation
   // bounded even on drivers without parallel compilation.
-  const batchSize=mobile||guarded?1:compact?3:5;
+  const batchSize=mobile||guarded?1:compact?2:3;
   for(let i=0;i<meshes.length;i+=batchSize){
    if(stopped()){dispose();return null;}
    const batch=meshes.slice(i,i+batchSize);
@@ -964,14 +966,14 @@ function applyConstants(avatar,constants){
    shirt(slot,player.number??player.index+1);
    // Upload the small kits in the same batches as fitting. This avoids
    // a burst of first-use canvas uploads when the camera starts moving.
-   if(guarded||software)renderer.initTexture(slot.skin.material.map);
+   renderer.initTexture(slot.skin.material.map);
    if(player.index%3===2||sliceExpired())await yieldTask();
    if(stopped())break;
   }
   if(stopped()){dispose();return null;}
   // The officials are outside opening.players. Fit their kits now too
   // so a camera pan to the touchline cannot trigger a first-time upload.
-  if(guarded||software){
+  {
    for(let i=PLAYERS;i<players.length;i++){
     if(sliceExpired())await yieldTask();
     if(stopped()){dispose();return null;}
@@ -983,7 +985,7 @@ function applyConstants(avatar,constants){
   }
   // The first draw also initializes GL buffers. Don't combine it with
   // the last batch of shirt uploads on a low-CPU device.
-  if(guarded){
+  if(guarded||mobile||software){
    await loadingFrame();
    if(stopped()){dispose();return null;}
   }
@@ -991,6 +993,7 @@ function applyConstants(avatar,constants){
   // need animation matrices and a draw call.
  function fitPlayer(slot,p){
   if(slot.look?.id===p.id&&(!p.profile||slot.profileReady))return;
+  pendingLooks.delete(slot);
   slot.profileReady=!!p.profile;
   const profile=p.profile||p;
   slot.shape=buildFor(profile);
@@ -1002,9 +1005,13 @@ function applyConstants(avatar,constants){
    if(disposed||slot.look?.id!==look.id)return;
    // Portrait colours change the texture. Only the scalp profile can
    // change the mesh after fitting this player on the first frame.
-   if(!!slot.look.bald!==!!look.bald)reshape(look);
-   slot.look=look;slot.number=null;
-   fitHair(slot,look);
+   // Several teammates may share a portrait sheet. Avoid rebuilding
+   // their meshes and re-uploading every jersey on the same frame.
+   pendingLooks.set(slot,()=>{
+    if(!!slot.look.bald!==!!look.bald)reshape(look);
+    slot.look=look;slot.number=null;
+    fitHair(slot,look);
+   });
    if(lastInput?.options.paused)refreshPaused();
   });
   slot.number=null;
@@ -1180,6 +1187,14 @@ function applyConstants(avatar,constants){
    const cheer=options.medical?1+options.medical.ms:celebration?.elapsedMs||0,sameClock=lastClock===clock&&lastCheer===cheer&&lastStaging===staging;
    if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock||now-lastDraw<15))return;
    if(!force&&!forceFrame&&!paused&&budget?.busy(now))return;
+   if(pendingLooks.size){
+    const deadline=performance.now()+2;
+    for(const [slot,apply] of pendingLooks){
+     pendingLooks.delete(slot);apply();
+     if(performance.now()>=deadline)break;
+    }
+    if(paused&&pendingLooks.size)refreshPaused();
+   }
    const reviewBreak=options.ruling||lastInput?.options.ruling;
    const deadBall=pk||model.challenge?.penalty||model.restart?.kind==="freekick"||
     model.release?.restart==="freekick"||model.trail?.restart==="freekick";
