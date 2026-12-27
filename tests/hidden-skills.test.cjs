@@ -1,0 +1,47 @@
+const assert=require("node:assert/strict"),test=require("node:test");
+require("../player-cards.js");
+require("../game/player-packs.js");
+require("../game/growth.js");
+require("../game/hidden-skills.js");
+const {inspect,change}=global.ForzaHidden;
+const player={id:"A",position:"CM"},career={fixtures:[],season:"2026/27",talents:{players:{A:"local"}}};
+const load=c=>JSON.parse(JSON.stringify(c));
+test("free draws, stored choices, replacement and keep",()=>{
+ let c=career;
+ for(const slot of [0,1]){
+  c=load(change(c,player,slot,"draw"));
+  const s=inspect(c,player);
+  assert.equal(new Set(s.pending.ids).size,3);
+  assert.equal(s.balance,3);
+  assert.throws(()=>change(c,player,slot,"draw"));
+  assert.throws(()=>change(c,player,slot,"equip","bogus"));
+  c=change(c,player,slot,"equip",s.pending.ids[0]);
+  assert.throws(()=>change(c,player,slot,"equip",s.pending.ids[0]));
+ }
+ const old=inspect(c,player).slots;
+ assert.notEqual(old[0],old[1]);
+ c=change(c,player,1,"draw");
+ const s=inspect(c,player);
+ assert.equal(s.balance,2);
+ assert.ok(s.pending.ids.every(k=>!old.includes(k)));
+ c=change(load(c),player,1,"keep");assert.deepEqual(inspect(c,player).slots,old);
+ for(let i=0;i<2;i++){
+  c=change(c,player,0,"draw");c=change(c,player,0,"equip",inspect(c,player).pending.ids[0]);
+ }
+ assert.throws(()=>change(c,player,0,"draw"));
+ assert.equal(inspect({...c,seasonCarry:{matches:5}},player).balance,1);
+ assert.equal(inspect(career,player).balance,3);
+});
+test("capacity and legend lock",()=>{
+ assert.throws(()=>change(career,{...player,id:"B"},1,"draw"));
+ for(const trait of ["prospect","local","hidden"])assert.equal(inspect({...career,talents:{players:{A:trait}}},player).slots.length,2);
+ for(const position of ["GK","CB","CM","ST"]){
+  const p={id:"legend1",collection:"ballon",position};
+  const fixed=inspect(career,p).fixed;assert.ok(fixed);
+  assert.throws(()=>change(career,p,0,"draw"));
+  let c=change(career,p,1,"draw");
+  c=change(c,p,1,"equip",inspect(c,p).pending.ids[0]);
+  const choices=inspect(change(c,p,1,"draw"),p).pending.ids;
+  assert.equal(new Set(choices).size,3);assert.ok(!choices.includes(fixed));
+ }
+});

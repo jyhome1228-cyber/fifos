@@ -1,0 +1,29 @@
+#game-app .hs-open,.hs-dialog button{font:inherit;cursor:pointer;border:0;border-radius:0}
+#game-app .hs-open{width:100%;display:flex;align-items:center;gap:8px;min-height:38px;padding:8px 12px;background:#112f50;color:white;font-size:13px;letter-spacing:-.03em;grid-column:1/-1}
+#game-app .hs-open span{flex:1;text-align:left;font-size:12px;color:#abdeff;overflow-wrap:anywhere}
+#game-app .hs-open:hover{background:#184773}
+.hs-dialog{width:min(600px,94vw);max-width:none;max-height:90dvh;padding:0;border:0;font:14px/1.45 var(--frame-font,sans-serif);letter-spacing:-.03em;color:#10263d;background:white;box-shadow:0 20px 70px #00162d55}
+.hs-dialog::backdrop{background:#031426bc}
+.hs-dialog header,.hs-wallet,.hs-slot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hs-dialog header{background:linear-gradient(115deg,#0b2038,#184778);color:white;padding:18px 20px}
+.hs-dialog h2{font-size:19px;margin:3px 0 0}
+.hs-dialog header small{color:#97daff;font-weight:700}
+.hs-dialog header button{background:transparent;color:white;font-size:26px;width:40px}
+.hs-dialog section{padding:16px 20px}
+.hs-wallet{padding:10px;background:#edf6ff;color:#11518a;font-size:13px}
+.hs-slot{padding:16px 0;border-bottom:1px solid #d7e0ea}
+.hs-slot div{flex:1}
+.hs-slot>b{color:#52799e}
+.hs-dialog small{display:block;font-size:12px;color:#536c80}
+.hs-dialog em{font:inherit;font-size:12px;color:#866017}
+.hs-slot button{background:#113455;color:white;padding:10px 12px;font-size:13px;font-weight:700}
+.hs-slot button:disabled{opacity:.45;cursor:default}
+.hs-dialog h3{font-size:15px;margin:18px 0 10px}
+.hs-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hs-choices button{background:#f4f8fc;color:inherit;padding:14px 10px;border:1px solid #b8cde0;display:flex;gap:8px;flex-direction:column;text-align:left}
+.hs-choices button:hover,.hs-choices button:focus-visible{background:#e1f3ff;border-color:#146db9}
+.hs-choices b{color:#0762a3;font-size:12px;margin-top:auto}
+.hs-dialog p,.hs-keep{font-size:12px;color:#4b6378;margin:12px 0 0}
+.hs-dialog .hs-keep{background:none;text-decoration:underline;font-size:13px}
+.hs-dialog output{display:block;font-size:13px;color:#00669f;margin-top:8px}
+@media(max-width:540px){.hs-choices{grid-template-columns:1fr}.hs-choices button{display:grid;grid-template-columns:1fr auto;padding:10px;gap:3px}.hs-choices b{grid-column:2;grid-row:1/3;align-self:center;margin:0}.hs-dialog section{padding:12px}.hs-wallet{font-size:12px}.hs-slot{padding:12px 0}.hs-slot button{padding:10px 8px}}

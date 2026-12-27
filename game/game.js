@@ -2410,7 +2410,7 @@ function growthPanel(s,t){
   return '<div class="growth-stat"><div class="growth-stat-label"><span>'+esc(label)+'</span>'+(priority.includes(k)?'<small class="growth-priority">'+esc(p.position)+' 추천</small>':'')+'<i class="growth-stat-meter" aria-hidden="true"><i style="width:'+Math.min(100,v/G.CAP*100)+'%"></i></i></div><strong class="growth-stat-value '+(v>=100?"elite":v>=90?"high":"")+'">'+v+'</strong><button type="button" data-growth-stat="'+esc(k)+'" data-growth-id="'+esc(p.id)+'" aria-label="'+esc(label)+' +1" '+(can?"":"disabled")+'>'+(v>=G.CAP?"최대":"+1")+'</button></div>';
  }).join("");
  const message='<p class="growth-message is-error" role="alert"'+(state.growthError?'':' hidden')+'>'+esc(state.growthError?state.growthMessage:"")+'</p>';
- return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail" aria-label="선택 선수 성장"><div class="growth-player-hero" data-points="'+g.points+'"><div class="growth-card">'+framedPlayer(p,t)+'</div><div class="growth-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+' · 누적 '+g.appearances+'회 명단 포함</span>'+(g.label?'<div class="talent-progress">'+g.label+' · 다음 레벨 +'+g.nextPoints+' PT · 보너스 '+(12-g.bonus)+'회 남음</div>':'')+'<div class="growth-level"><b>LV '+g.level+'</b><span>다음 LV '+(g.level+1)+'</span></div><div class="growth-meter" role="progressbar" aria-label="다음 레벨까지 명단 포함 횟수" aria-valuemin="0" aria-valuemax="'+g.need+'" aria-valuenow="'+g.played+'">'+Array.from({length:g.need},(_,i)=>'<i class="'+(i<g.played?'earned':'')+'"></i>').join("")+' </div><div class="growth-progress-label"><small>'+g.played+' / '+g.need+'경기</small><b>'+ (g.need-g.played)+'경기 후 레벨업</b></div><div class="growth-balance"><div><span>배분 가능 포인트</span><small>누적 사용 <span data-growth-spent>'+g.spent+'</span> PT</small></div><b><span data-growth-balance>'+g.points+'</span> <small>PT</small></b></div></div></div><div class="growth-panel-title growth-allocate-title"><div><h3>능력치 배분</h3><p>1 PT당 능력치 +1 · OVR은 그대로 유지 · 자동 저장</p></div><span data-growth-state>'+(g.points?"배분 가능":"포인트 없음")+'</span></div><button type="button" class="pt-open" data-growth-plan="'+esc(p.id)+'" '+(g.points?"":"disabled")+'>추천 및 일괄 배분 · '+g.points+' PT</button>'+message+'<div class="growth-stat-grid" data-points="'+g.points+'">'+stats+'</div><details class="pt-guide"><summary>훈련 효과와 배분 규칙</summary><p class="growth-note">지구력이 높으면 경기 중 체력이 덜 소모됩니다. 리더십은 압박을 받을 때 패스를 주고받는 두 선수의 패스 오차를 줄입니다.</p><p class="growth-note">버튼을 누르면 해당 선수의 포인트가 즉시 차감됩니다. 미사용 PT는 누적됩니다. 다른 선수에게 양도 불가</p></details></section></div></section>';
+ return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail" aria-label="선택 선수 성장"><div class="growth-player-hero" data-points="'+g.points+'"><div class="growth-card">'+framedPlayer(p,t)+'</div><div class="growth-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.position)+' · OVR '+p.overall+' · 누적 '+g.appearances+'회 명단 포함</span>'+(g.label?'<div class="talent-progress">'+g.label+' · 다음 레벨 +'+g.nextPoints+' PT · 보너스 '+(12-g.bonus)+'회 남음</div>':'')+'<div class="growth-level"><b>LV '+g.level+'</b><span>다음 LV '+(g.level+1)+'</span></div><div class="growth-meter" role="progressbar" aria-label="다음 레벨까지 명단 포함 횟수" aria-valuemin="0" aria-valuemax="'+g.need+'" aria-valuenow="'+g.played+'">'+Array.from({length:g.need},(_,i)=>'<i class="'+(i<g.played?'earned':'')+'"></i>').join("")+' </div><div class="growth-progress-label"><small>'+g.played+' / '+g.need+'경기</small><b>'+ (g.need-g.played)+'경기 후 레벨업</b></div><div class="growth-balance"><div><span>배분 가능 포인트</span><small>누적 사용 <span data-growth-spent>'+g.spent+'</span> PT</small></div><b><span data-growth-balance>'+g.points+'</span> <small>PT</small></b></div></div></div>'+(window.ForzaHidden?.trigger(s,p)||"")+'<div class="growth-panel-title growth-allocate-title"><div><h3>능력치 배분</h3><p>1 PT당 능력치 +1 · OVR은 그대로 유지 · 자동 저장</p></div><span data-growth-state>'+(g.points?"배분 가능":"포인트 없음")+'</span></div><button type="button" class="pt-open" data-growth-plan="'+esc(p.id)+'" '+(g.points?"":"disabled")+'>추천 및 일괄 배분 · '+g.points+' PT</button>'+message+'<div class="growth-stat-grid" data-points="'+g.points+'">'+stats+'</div><details class="pt-guide"><summary>훈련 효과와 배분 규칙</summary><p class="growth-note">지구력이 높으면 경기 중 체력이 덜 소모됩니다. 리더십은 압박을 받을 때 패스를 주고받는 두 선수의 패스 오차를 줄입니다.</p><p class="growth-note">버튼을 누르면 해당 선수의 포인트가 즉시 차감됩니다. 미사용 PT는 누적됩니다. 다른 선수에게 양도 불가</p></details></section></div></section>';
 }
 // Keep the current DOM, card, nav and condition table mounted during allocation.
 function paintGrowth(next,t,id){
@@ -2508,6 +2508,17 @@ function openGrowthPlan(c,p){
   }catch(error){dialog.querySelector(".pt-note").textContent=error.message}
  });
  el.appendChild(dialog);paint();dialog.showModal();
+}
+function openHiddenSkills(button){
+ const c=state.career;
+ if(!c||state.page!=="dashboard"||!["squad","training"].includes(state.tab))return;
+ const p=window.FIFOSRoster.withTeam(c,rawClub(c.clubId)).players.find(x=>x.id===button.dataset.hiddenPlayer);
+ if(!p)return;
+ window.ForzaHidden.open(p,()=>state.career,(previous,next)=>{
+  const records=core.updateGrowth(careerStorage(),previous,next);
+  state.career=next;saves=records.filter(s=>Object.hasOwn(core.NAMES,s.leagueId));
+  const template=document.createElement("template");template.innerHTML=window.ForzaHidden.trigger(next,p);button.replaceChildren(...template.content.firstElementChild.childNodes);
+ });
 }
 function handleGrowthAction(b){
  const d=b.dataset;
@@ -2611,6 +2622,7 @@ function squadSelection(s,t,p,plan,growthLog){
     '<div class="sq-vitals"><div><span>체력 <b>'+f+'</b></span><span>Lv. '+g.level+' · '+g.points+' PT</span></div>'+
     '<div class="sq-level '+squadLevel(f)+'"><i style="width:'+f+'%"></i></div>'+
     '<small>다음 레벨까지 '+(g.need-g.played)+'경기</small></div></div></div>'+
+  (window.ForzaHidden?.trigger(s,p)||"")+
   '<div class="sq-attributes">'+best.map(([k,v])=>'<div><span>'+PLAYER_STATS[k]+'</span><b>'+v+'</b></div>').join("")+'</div>'+
   '<div class="sq-actions">'+placementActions(s,t,p,plan)+
    '<div class="squad-command-tools">'+tool("detail","player","상세정보")+tool("train","growth-go","훈련")+tool("archive","card-return","카드 반환")+'</div></div></section>';
@@ -5249,7 +5261,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   const record=e.target.closest("[data-record-id]")?.dataset;
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
- const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(b.dataset.specialView)return selectSpecialView(b);if(b.dataset.legendary)return legendaryAction(b.dataset.legendary);if(b.dataset.challenger)return challengerAction(b.dataset.challenger);if(handleGrowthAction(b))return;if(handleBulkCard(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
+ const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(b.dataset.specialView)return selectSpecialView(b);if(b.dataset.legendary)return legendaryAction(b.dataset.legendary);if(b.dataset.challenger)return challengerAction(b.dataset.challenger);if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(handleGrowthAction(b))return;if(handleBulkCard(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
  if(b.dataset.openMenu)return openCareerMenu();
  if(b.dataset.answerChoice!==undefined){
   const interview=b.closest(".pr-interview"),c=state.career;
