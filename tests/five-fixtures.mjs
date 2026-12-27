@@ -88,6 +88,23 @@ try {
   await page.screenshot({path:'five-'+n+'.jpg'});
   await click('[data-action="postmatch-next"]');
  }
+ await dismiss();
+ await page.locator('[data-tab="achievements"]').first().evaluate(button=>button.click());
+ const book=page.locator('.manager-book');
+ await book.waitFor();
+ await book.locator('.mb-route img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+ const layout=await book.evaluate(el=>({
+  overflow:el.scrollWidth-el.clientWidth,medals:el.querySelectorAll('.mb-medal').length,
+  current:el.querySelectorAll('.mb-route-step.current').length,
+  rows:new Set(Array.from(el.querySelectorAll('.mb-route-step'),r=>r.offsetTop)).size,
+  progress:el.querySelector('.mb-progress')?.innerText
+ }));
+ console.log('activity layout',JSON.stringify(layout));
+ await book.screenshot({path:'five-book.jpg'});
+ assert.ok(layout.overflow<=1);
+ assert.equal(layout.current,1);
+ assert.equal(layout.medals,9);
+ assert.equal(layout.rows,mobile?3:1);
  assert.deepEqual(errors,[]);
 } catch(e){
  console.log('blocked',(await page.locator('body').innerText()).slice(-650));throw e;

@@ -107,7 +107,7 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // planted knee sooner when the tackler wins the ball.
  // Blend through the palm plant rather than pausing at each key.
  const t=clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?.105+age*(age<0?1.02:1.01+.21*speed):
-  missed?.075+age*(age<0?.91:.95-.15*speed):
+  missed?.075+age*(age<0?.91:1-.21*speed+.12*smooth(.18,.46,age)):
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
  // A short poke keeps the support knee loaded. Keep more follow-through
  // when a fast runner misses, without moving the planted boot at impact.

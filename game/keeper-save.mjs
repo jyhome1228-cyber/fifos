@@ -191,7 +191,9 @@ export function savePose(save,p,scale){
  const roll=-side*power*(angle+(.96-angle)*land+(hit.parry?.085:0)*ease(0,.12,t)*(1-ease(.12,.38,t)));
  // The legs compress slightly before takeoff. Zero at impact,
  // preserving both the glove target and the real ball trajectory.
- const load=(save.repeat?1.65:1)*Math.sin(Math.PI*ease(-.76,-.37,t));
+ // A short second reaction leaves less time for a deep knee bend.
+ const preload=save.repeat?1.15+.5*ease(.12,.42,save.windup??.42):1;
+ const load=preload*Math.sin(Math.PI*ease(-.76,-.37,t));
  const clearance=.46*Math.abs(Math.sin(roll))-.025*load+.035*push;
  const jump=Math.max(0,height/scale-1.23*Math.cos(angle)+.72*Math.sin(angle));
  const lift=scale*(clearance+jump*reach*(1-land)+.16*Math.sin(Math.PI*reach)-.055*ease(.23,.45,t)*(1-ease(.45,.68,t)));

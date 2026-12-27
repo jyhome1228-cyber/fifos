@@ -26,7 +26,7 @@ jobs:
       - run: |
           unset CAREER_QA_URL
           for i in {1..90}; do
-          if curl -fsSL "https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i" | grep -F -- 'flow10b-' >/dev/null; then
+          if curl -fsSL "https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i" | grep -F -- 'book11-' >/dev/null; then
             export CAREER_QA_URL="https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i"
             break
           fi

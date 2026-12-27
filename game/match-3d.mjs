@@ -8,12 +8,12 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
 import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73';
-import {contactPose,resetContact} from './contact-pose.mjs?v=flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {contactPose,resetContact} from './contact-pose.mjs?v=book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
@@ -1590,7 +1590,7 @@ function applyConstants(avatar,constants){
     const arc=Math.sin(Math.PI*circle)*carryWeight;
     const burst=duel?.burstAge??-1;
     const runLoad=smooth(1.2,6.5,p.speed);
-    const rush=smooth(.015,.24-.065*runLoad,burst)*(1-smooth(.26,.66,burst))*carryWeight;
+    const rush=smooth(.015,.24-.065*runLoad,burst)*(1-smooth(.26,.65,burst))*carryWeight;
     const shield=duel?.kind==="shield";
     const sway=duel?carryWeight*clamp(duel.lean*(feint?.44:shield?.32:.25),-.18,.18):0;
     let brace=-slot.bank-sway;
@@ -1674,8 +1674,12 @@ function applyConstants(avatar,constants){
     // Read the shoulders first, then open the hips towards the real exit.
     // Ease out on a change of marker without moving either player's feet.
     const read=tracking&&p===marker?(1-smooth(1.55,4.4,nearestGap)):0;
-    const lag=1-Math.exp(-physicsDt*9);
-    const markFace=read?Math.atan2(attacker.worldX-p.worldX,attacker.worldZ-p.worldZ):poseHeading;
+    // A defender plants earlier against a sprint, then turns after the touch.
+    const closingStep=read?smooth(1.8,6.4,attacker.speed):0;
+    const lag=1-Math.exp(-physicsDt*(8+3*closingStep));
+    const lead=.12*closingStep*smooth(.7,2.1,nearestGap);
+    const markFace=read?Math.atan2(attacker.worldX-p.worldX+lead*105*(attacker.vx||0),
+     attacker.worldZ-p.worldZ+lead*68*(attacker.vy||0)):poseHeading;
     const response=read*clamp(angleDelta(poseHeading,markFace),-.88,.88);
     slot.markYaw=fresh||!tracking?0:(slot.markYaw||0)+(response-(slot.markYaw||0))*lag;
     slot.markSet=fresh||!tracking?0:(slot.markSet||0)+(read-(slot.markSet||0))*lag;
@@ -1694,7 +1698,7 @@ function applyConstants(avatar,constants){
      slot.avatar.rotation.y+=volleyTurn*(.18*coil-.13*through);
     }
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+.118*fake-.065*rush*(duel?.exit||0)+.052*swingLeg+regain-.22*highBoot+.115*wrap);
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+(.125-.028*runLoad)*fake-(.05+.034*runLoad)*rush*(duel?.exit||0)+.052*swingLeg+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
