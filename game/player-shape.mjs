@@ -13,13 +13,20 @@ const outlines=[
  [-.026,.024,.009,-.030,.004], [.036,.036,.041,.002,-.003],
  [.006,-.020,.046,.037,.004], [-.012,.048,-.028,.024,.001]
 ];
-export function features(h){
+export function features(h,identity=null){
  const hash=Math.imul(h^(h>>>7),0x85ebca6b)>>>0;
  const t=k=>((hash>>>k&15)-7.5)/7.5;
- return {outline:((hash>>>8)&3)===0?8+((hash>>>18)&3):hash%8,eyeGap:t(3),eyeSize:t(7),eyeY:t(11),noseWidth:t(15),
-  noseY:t(19),lipWidth:t(23),lipY:t(27),lipHeight:((h>>>2&15)-7.5)/7.5};
+ const blend=identity?.confidence??0;
+ const fromCard=(key,value)=>clamp(value*(1-blend)+clamp(Number(identity?.[key])||0,-1,1)*blend,-1,1);
+ const jaw=fromCard('mandible',t(6)),cheek=fromCard('cheekWidth',t(14)),length=fromCard('faceLength',t(22));
+ const nativeOutline=((hash>>>8)&3)===0?8+((hash>>>18)&3):hash%8;
+ // Do not invent biometric landmarks from a small, angled card. Use
+ // the observed silhouette to choose a family, then retain individual variation.
+ const outline=blend>.5?(jaw>.28?(cheek>.12?1:2):jaw<-.28?(cheek>.15?4:5):length>.25?3:cheek>.3?9:nativeOutline):nativeOutline;
+ return {outline,eyeGap:t(3),eyeSize:t(7),eyeY:t(11),noseWidth:t(15),
+  noseY:t(19),lipWidth:t(23),lipY:t(27),lipHeight:((h>>>2&15)-7.5)/7.5,eyeAngle:t(24),browWeight:t(10),cheekWidth:cheek,mandible:jaw,faceLength:length,temple:fromCard("temple",t(18))};
 }
-export function buildFor(p){
+export function buildFor(p,identity=null){
  const height=Number.isFinite(p.heightCm)?clamp(p.heightCm,150,215):179;
  const mass=Number.isFinite(p.weightKg)?clamp(p.weightKg,45,125):23*(height/100)**2;
  const bmi=mass/(height/100)**2;
@@ -29,7 +36,7 @@ export function buildFor(p){
  // Keep face proportions independent of haircut and body build.
  const mix=Math.imul(h^(h>>>13),0x9e3779b1)>>>0;
  const trait=shift=>((mix>>>shift&63)-31.5)/31.5;
- return {...features(h),cheekWidth:trait(0),mandible:trait(6),faceLength:trait(12),tip:trait(18),eyeAngle:trait(24),scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.948+(h>>>16&255)*.00049,
+ return {...features(h,identity),tip:trait(18),scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.948+(h>>>16&255)*.00049,
   bridge:((h>>>4&15)-7.5)/7.5,brow:((h>>>12&15)-7.5)/7.5,chinLength:((h>>>20&15)-7.5)/7.5,cut:(h>>>24)%7,tilt:((h&255)-127)*.000055};
 }
 export function sculpt(base,positions,shape,look){
@@ -119,6 +126,15 @@ export function sculpt(base,positions,shape,look){
    u+=x*(.16*(shape.noseWidth||0)*noseZone+.052*(shape.eyeGap||0)*socket*front);
    v+=.003*(shape.noseY||0)*noseZone+.002*(shape.eyeY||0)*socket*front;
    w+=forward*(.035*angle*lower+.03*cheeks*midFace)*lateral;
+   // Continuous individuality above the neck boundary, in addition to the
+   // twelve silhouettes. Preserve the shoulder, arms, neck and bind rig.
+   const identityMask=fade(1.565,1.595,y)*(1-fade(1.735,1.771,y));
+   const cheekTrait=shape.cheekWidth||0,jawTrait=shape.mandible||0;
+   const chinZone=band(1.568,1.587,1.607,1.641,y);
+   u+=identityMask*x*(.043*cheekTrait*midFace+.056*jawTrait*lower*lateral+.025*(shape.temple||0)*templeZone);
+   v-=identityMask*.0028*(shape.faceLength||0)*chinZone*forward;
+   w+=identityMask*front*(.0016*(shape.tip||0)*noseZone+.0018*cheekTrait*cheekbone+.0014*jawTrait*chinZone*lateral);
+
   }else if(y>.62){
    const body=1-fade(.182,.275,ax);
    const shoulder=band(1.21,1.347,1.426,1.5,y)*(1-fade(.22,.30,ax));

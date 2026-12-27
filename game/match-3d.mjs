@@ -1,13 +1,13 @@
-import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73';
+import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68-surface74';
 import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62-care71-sync28';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
-import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
-import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1';
+import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3';
+import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {contactPose,resetContact} from './contact-pose.mjs?v=book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
@@ -850,7 +850,7 @@ function applyConstants(avatar,constants){
    await yieldTask();
    if(stopped()){dispose();return null;}
   }
-  let portraitFits=0,portraitFitMax=0,portraitPaints=0,portraitPaintMax=0;
+  let portraitFits=0,portraitFitMax=0,portraitPaints=0,portraitPaintMax=0,facePaintBudget=2,headWarmBudget=1;
   function portraitGeometry(slot,index=0){
    const head=heads[index];
    if(head.subject!==slot||head.revision!==slot.positions.version){
@@ -898,7 +898,11 @@ function applyConstants(avatar,constants){
     entry.face.map=map;
     entry.ctx=c.getContext('2d',{willReadFrequently:true});
    }
-   if(repaint||entry.mood!==mood){
+   // Identity swaps always paint immediately; only stagger the tiny
+   // expression steps. Avoid four synchronous atlas reads on a single
+   // frame when the entire celebration group starts to smile.
+   if(repaint||entry.mood!==mood&&facePaintBudget>0){
+    if(!repaint)facePaintBudget--;
     const start=performance.now();
     entry.ctx.drawImage(jersey,-crop.left,0,1312,1199);
     faceDetail(entry.ctx,portraitSource,slot.look,mood,283-crop.left);
@@ -1062,19 +1066,19 @@ function applyConstants(avatar,constants){
   pendingLooks.delete(slot);
   slot.profileReady=!!p.profile;
   const profile=p.profile||p;
-  slot.shape=buildFor(profile);
   const reshape=look=>{
+   slot.shape=buildFor(profile,look?.identity);
    sculpt(sourceMesh.geometry.attributes.position,slot.positions,slot.shape,look);
    if(!software)slot.shapes.high.computeVertexNormals();
   };
   slot.look=getPalette(profile,look=>{
    if(disposed||slot.look?.id!==look.id)return;
-   // Portrait colours change the texture. Only the scalp profile can
-   // change the mesh after fitting this player on the first frame.
+   // A late card identity or hair profile can require a localized head refit.
+   // Keep the same rig and body scale.
    // Several teammates may share a portrait sheet. Avoid rebuilding
    // their meshes and re-uploading every jersey on the same frame.
    pendingLooks.set(slot,()=>{
-    if(!!slot.look.bald!==!!look.bald)reshape(look);
+    if(!!slot.look.bald!==!!look.bald||slot.look.cut!==look.cut||slot.look.identity!==look.identity)reshape(look);
     slot.look=look;slot.number=null;
     fitHair(slot,look);
    });
@@ -1384,7 +1388,8 @@ function applyConstants(avatar,constants){
    for(const p of snap.players)currentById[(p.side==='home'?0:11)+p.index]=p;
    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    playerFrustum.setFromProjectionMatrix(viewProjection);
-   let portraitCount=0,portraitFaces=0;
+   let portraitCount=0,portraitFaces=0,identityFaces=0;
+   facePaintBudget=software||severe?1:2;headWarmBudget=1;
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
    for(const q of model.assistants||[]){
@@ -1751,6 +1756,15 @@ function applyConstants(avatar,constants){
     // Small screens can put the entire huddle below the normal LOD threshold.
     const portraitShot=!options.medical&&mainFace&&
      ((scorer&&mode!=='wide'&&cheer>=450)||(close&&pixels>(slot.fullKit?121:135)));
+    // Fit a single upcoming close head while the scorer and teammates
+    // enter frame. The real close camera reuses that same buffer.
+    if(scorer&&mode!=='wide'&&cheer<450&&headWarmBudget&&
+       (mainFace||p.cheer===1&&p.cheerSlot>0&&p.cheerSlot<4)){
+     const i=mainFace?0:p.cheerSlot,head=heads[i];
+     if(head.subject!==slot||head.revision!==slot.positions.version){
+      portraitGeometry(slot,i);headWarmBudget--;
+     }
+    }
     if(mate){
      const mood=celebrationSmile(cheer,celebration.durationMs,p.cheerSlot,p.number,reduce);
      paintFace(slot,p.cheerSlot,mood,slot.jersey);
@@ -1761,7 +1775,7 @@ function applyConstants(avatar,constants){
      slot.fullKit=true;
     }else slot.fullKit=false;
     const geo=mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
-    if(mate||portraitShot)portraitFaces++;
+    if(mate||portraitShot){portraitFaces++;if(slot.look?.identity)identityFaces++;}
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;
     if(force||forceFrame||fresh||preparing||scorer||keeper||throwing||slot.action||
@@ -2260,6 +2274,7 @@ function applyConstants(avatar,constants){
    // is unchanged. Keep the live clock exact and avoid redundant UI work.
    const {calls,triangles}=renderer.info.render;
    if(metrics.portraitFaces!==portraitFaces)host.dataset.portraitFaces=String(portraitFaces);
+   if(metrics.identityFaces!==identityFaces){host.dataset.identityFaces=String(identityFaces);metrics.identityFaces=identityFaces;}
    if(metrics.portraitFits!==portraitFits){
     host.dataset.portraitFits=String(portraitFits);
     host.dataset.portraitFitMaxMs=portraitFitMax.toFixed(2);

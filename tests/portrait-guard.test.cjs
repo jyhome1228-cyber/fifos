@@ -1,5 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
+require("../game/portrait-identity.js");
 require("../player-cards.js");
 const {portraitFrame,portraitCss,art}=FIFOSPlayerCards;
 const base="https://example.test/fifos/";
@@ -21,3 +22,21 @@ assert.equal(portraitFrame({path:"../outside.webp"},"unknown",base),null);
 const css=portraitCss(q,"ENG4-G-08",base,placeholder);assert(css.includes("background-size:300% 300%"));assert(css.includes("--seam-right:7%"));
 for(const mini of [true,false])assert(art({id:"ENG4-G-08",portrait:q,name:"Amari Winstell",position:"ST",overall:72},null,base,{mini,audit:placeholder}).includes("--seam-right:7%"));
 console.log("PASS: full-cell placeholder guard, known portrait, real silhouette offset, isolated images, mini/full cards");
+
+// Known shared atlas with actual clear alpha crown; do not fade away
+// the hair, and do not reuse a hint when the artwork version changes.
+const source=require("../data/england-division-3.json").teams[0].players;
+let safe=0,compared=0;
+for(const p of source){
+ const q=p.portrait;
+ const hint=FEPortraitIdentity.get(q.path,q.column,q.row,q.assetVersion);
+ if(q.row===0||!hint?.headroom)continue;
+ const frame=portraitFrame(q,p.id,base),old=portraitFrame({...q,assetVersion:"000000000000"},p.id,base);
+ assert.ok(old.guard.includes("--seam-top:3%"));
+ assert.ok(frame.guard.includes(hint.headroom===2?"--seam-top:0%":"--seam-top:0.5%"));
+ assert.equal(frame.cropX,old.cropX);assert.equal(frame.cropY,old.cropY);
+ assert.equal(frame.width,old.width);assert.equal(frame.height,old.height);
+ safe++;compared++;
+}
+assert.ok(safe>0&&compared>0);
+console.log("PASS",safe,"real card crown hints retain original image crops; mismatch falls back");

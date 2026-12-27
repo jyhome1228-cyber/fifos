@@ -14,8 +14,9 @@ export function faceRelief(u,row,shape={}){
  const eyeX=19+1.75*trait(shape,'eyeGap'),eyeY=87-1.95*trait(shape,'eyeY');
  const eyeWidth=8.6+.95*trait(shape,'eyeSize');
  const orbit=gauss(d,row,eyeX,eyeY,eyeWidth+2,7.8);
- const lid=gauss(d,row,eyeX,eyeY-2.8,eyeWidth,2.1);
- const lowerLid=gauss(d,row,eyeX,eyeY+5.1,eyeWidth,2.6);
+ const slant=trait(shape,"eyeAngle")*(d-eyeX)*.075;
+ const lid=gauss(d,row,eyeX,eyeY-2.8+slant,eyeWidth,2.1);
+ const lowerLid=gauss(d,row,eyeX,eyeY+5.1+slant,eyeWidth,2.6);
  const brow=gauss(d,row,eyeX,eyeY-9,eyeWidth+1.9,3.4);
  const outerCheek=gauss(d,row,23,eyeY+15,10,10);
  const noseY=108-2.6*trait(shape,'noseY'),noseWidth=5.9+.8*trait(shape,'noseWidth');
@@ -34,7 +35,7 @@ export function faceRelief(u,row,shape={}){
  // Eyes are recessed in the orbit with rounded lids. Soften the overly
  // pointed nose tip into the wings; keep the mouth's two lips distinct and
  // the chin supported, rather than adding a single hard front-facing bulge.
- const height= -.0030*orbit+.00155*lid+.0012*lowerLid+.00135*brow+.0019*outerCheek
+ const height= -.0030*orbit+.00155*lid+.0012*lowerLid+(.00135+.00045*trait(shape,"browWeight"))*brow+(.0019+.00055*trait(shape,"cheekWidth"))*outerCheek
    +.0008*bridge-.0022*tip+.0029*wings-.00125*nostril-.00105*philtrum
    +(.00175+.0003*trait(shape,'lipHeight'))*cupid
    +(.00205+.0003*trait(shape,'lipHeight'))*lipLower

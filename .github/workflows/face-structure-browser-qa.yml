@@ -12,6 +12,12 @@ on:
       - 'game/spatial-engine.js'
       - 'game/stadium-audio.js'
       - 'game/match-display.js'
+      - 'game/match-3d.mjs'
+      - 'game/portrait-identity.js'
+      - 'game/portrait-palette.mjs'
+      - 'player-cards.js'
+      - 'tests/card-palette.test.mjs'
+      - 'tests/portrait-guard.test.cjs'
       - 'tests/face-structure-browser.test.mjs'
       - 'tests/attack-flow.test.cjs'
       - 'tests/carrier-decisions.test.cjs'
@@ -20,6 +26,18 @@ on:
 permissions:
   contents: read
 jobs:
+  # Report a gameplay regression separately so it cannot mask whether the
+  # real graphics/camera test ran. A failed flow check stays red in CI.
+  flow-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify match rhythm and audio regression
+        run: node --test tests/football-flow.test.cjs tests/football-audio.test.cjs tests/goal-net-sound.test.cjs tests/attack-flow.test.cjs tests/carrier-decisions.test.cjs
   browser:
     strategy:
       fail-fast: false
@@ -35,9 +53,10 @@ jobs:
       - name: Verify real GLB head and unchanged body and rig
         run: |
           node tests/player-shape.test.mjs
+          node tests/card-palette.test.mjs
+          node tests/portrait-guard.test.cjs
           node game/tests/goal-flow.test.cjs
           node tests/career-3d.test.mjs
-          node --test tests/football-flow.test.cjs tests/football-audio.test.cjs tests/goal-net-sound.test.cjs tests/attack-flow.test.cjs tests/carrier-decisions.test.cjs
       - name: Install browser tools
         run: |
           npm install --no-save --package-lock=false playwright@1.55.0
@@ -45,14 +64,14 @@ jobs:
       - name: Require production revision
         run: |
           for i in $(seq 1 36); do
-            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=rhythm2" || true)
+            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=identity3" || true)
             display=$(grep -o 'match-display.js?v=[^"]*' <<< "$html" | head -1 || true)
             engine=$(grep -o 'spatial-engine.js?v=[^"]*' <<< "$html" | head -1 || true)
             sound=$(grep -o 'stadium-audio.js?v=[^"]*' <<< "$html" | head -1 || true)
-            if [[ "$display" == *flowhuman2* && "$engine" == *rhythm2* && "$sound" == *flowhuman2* ]]; then
+            if [[ "$display" == *identity3* && "$engine" == *rhythm2* && "$sound" == *flowhuman2* ]]; then
               js=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/$display" || true)
-              if [[ "$js" == *flowhuman1* ]]; then
-                echo 'Verified deployed rhythm2 engine, flowhuman2 audio and flowhuman1 renderer; no local fallback.'
+              if [[ "$js" == *identity3* && "$html" == *portrait-identity.js?v=identity3* ]]; then
+                echo 'Verified deployed identity3 renderer/card metadata, rhythm2 engine and flowhuman2 audio; no local fallback.'
                 exit 0
               fi
             fi

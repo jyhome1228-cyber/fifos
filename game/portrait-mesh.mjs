@@ -1,4 +1,4 @@
-import {faceRelief} from './face-structure.mjs?v=anatomy73';
+import {faceRelief} from './face-structure.mjs?v=anatomy73-identity3';
 // Shared portrait topology. Player 03's facial vertices are rigidly
 // weighted to the head. Keep the bind positions and UVs of the body intact.
 // Original atlas units. Leave a gutter around the face for bilinear sampling.
