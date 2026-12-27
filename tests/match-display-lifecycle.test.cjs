@@ -226,3 +226,16 @@ test("a second fixture yields the pitch before preparation and resumes after can
  assert.equal(p.changes.at(-1),'3d');
  p.display.destroy();assert.equal(closed,1);
 });
+
+test("recover a running GPU once from the latest sample, then retain the 2D fallback",async()=>{
+ const {display,mounts,changes,draws,timers,s}=setup();
+ display.setMode("3d");await settle();mounts[0].finish();await settle();
+ const loss=Object.assign(Error("lost"),{code:"PITCH_GPU_LOST"});
+ mounts[0].options.onError(loss);
+ assert.equal(changes.at(-1),"waiting");assert.equal(mounts[0].view.destroyed,1);
+ display.spatial(s,68,.57,true);
+ const [[retry,delay]]=timers;timers.clear();assert.equal(delay,1800);retry();await settle();
+ mounts[1].finish();await settle();assert.equal(draws.at(-1),.57);
+ mounts[1].options.onError(loss);
+ assert.equal(changes.at(-1),"2d");assert.equal(timers.size,0);display.destroy();
+});

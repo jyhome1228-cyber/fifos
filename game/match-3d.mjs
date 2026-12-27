@@ -718,7 +718,7 @@ function applyConstants(avatar,constants){
   e?.preventDefault();
   if(disposed||failed)return;
   failed=graphicsFault=true;
-  onError?.(Error(e?'WebGL 그래픽 연결이 종료되었습니다.':'GPU 프레임 완료를 확인하지 못했습니다.'));
+  onError?.(Object.assign(Error(e?'WebGL 그래픽 연결이 종료되었습니다.':'GPU 프레임 완료를 확인하지 못했습니다.'),{code:'PITCH_GPU_LOST'}));
  }
  let medics;
  function dispose(){

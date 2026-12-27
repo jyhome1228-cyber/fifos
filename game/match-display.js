@@ -83,7 +83,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=mark9-perf11-perf10-hs9-hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67-side68-expression69-rush15-group70-care71-sync28-tabs71-fence72",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=perf11c-mark9-perf11-perf10-hs9-hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67-side68-expression69-rush15-group70-care71-sync28-tabs71-fence72",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  async function preload(s){
   if(!await canPreload())return;
   return rendererModule().then(m=>{
@@ -259,11 +259,12 @@
   root.document?.addEventListener?.("visibilitychange",visibility);
   let surface=null,retry=null;
   const peers=pitchChannel();
-  function waitForSurface(delay){
+  let recovered=false;
+  function waitForSurface(delay,recovering=false){
    cancelRetry();
    flatVisible();
    if(status!=="waiting"){
-    report("waiting","다른 경기에서 3D 사용 중 · 자리가 나면 자동으로 3D로 전환합니다.");
+    report("waiting",recovering?"3D 화면을 복구하고 있습니다. 경기는 계속 진행됩니다.":"다른 경기에서 3D 사용 중 · 자리가 나면 자동으로 3D로 전환합니다.");
     drawCurrent(true);
    }
    retry=root.setTimeout(()=>{
@@ -295,8 +296,14 @@
   }
   function fallback(error){
    if(disposed)return;
+   const retryable=view&&!recovered&&error?.code==="PITCH_GPU_LOST"&&!last?.s.finished;
    releaseView();
    if(selected!=="3d")return;
+   if(retryable){
+    recovered=true;
+    waitForSurface(1800,true);
+    return;
+   }
    stopWatching?.();stopWatching=null;selected="2d";flatVisible();
    report("2d","3D 환경을 사용할 수 없어 2D로 전환했습니다.");
    if(root.console)console.warn("Career 3D renderer",error);drawCurrent(true);
