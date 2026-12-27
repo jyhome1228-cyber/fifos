@@ -1,3 +1,4 @@
+import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -71,6 +72,7 @@ export function faceDetail(ctx,raw,look,mood){
  const patch=ctx.getImageData(283,8,88,156),dst=patch.data;
  const h=seed(look.id),tone=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7];
+ const f=features(h);
  const beard=[0,0,.18,.32,.47,.11,0,.24][h>>>17&7];
  const smile=mood==='goal',pain=mood==='pain';
  const iris=[[75,48,32],[48,39,31],[67,56,37],[62,79,76]][h>>>21&3];
@@ -80,12 +82,14 @@ export function faceDetail(ctx,raw,look,mood){
   const edge=ramp(34,24,d)*ramp(154,143,y)*ramp(40,55,y);
   const eye=ramp(68,78,y)*ramp(104,93,y)*ramp(3,10,d)*ramp(30,23,d);
   const lip=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
-  const u=44+x+eye*Math.sign(x)*((h&7)-3.5)*.46+lip*x*((smile?-.035:.076)+((h>>>16&15)-7.5)*.008);
+  const nose=ramp(88,101,y)*ramp(126,115,y)*ramp(19,9,d);
+  const u=44+x-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
+   -nose*x*.16*f.noseWidth+lip*x*((smile?-.035:.076)-.123*f.lipWidth);
   const tilt=((h>>>24&15)-7.5)*.016;
   const brow=(pain?-4:smile?1.8:-.45)*ramp(89,76,y)*ramp(24,8,d);
-  const v=y-8+eye*(tilt*(d-16)+brow+((h>>>12&15)-7.5)*.16+
+  const v=y-8+eye*(tilt*(d-16)+brow+1.95*f.eyeY-.13*f.eyeSize*(y-87)+
    (pain?.70:smile?.32:.02)*(y-87)*ramp(76,84,y))
-   +lip*(ramp(3,18,d)*(smile?5.8:pain?-2.9:0)+((h>>>20&15)-7.5)*.19);
+   +lip*(ramp(3,18,d)*(smile?5.8:pain?-2.9:0)+2.05*f.lipY-.14*f.lipHeight*(y-130))+nose*2.6*f.noseY;
   const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
   const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
   const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
@@ -128,6 +132,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
  const h=seed(look.id),face=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7],shoe=cleats[(h>>>16)&7];
  const shaved=look.bald===true,fade=look.cut==null?(h>>>25&3)*.13:[.48,.28,.18,.18,.08,.12,.22][look.cut>=7?1:look.cut];
+ const f=features(h);
  const red=face[0]/205,green=face[1]/152,blue=face[2]/117;
  // Preserve local contrast and undertone. Specular highlights stay neutral
  // even for dark complexions. The number and all kit pixels are untouched.
@@ -173,10 +178,12 @@ export function applyLook(ctx,look={},source=null,regions=null){
     const collar=!back?ramp(166,179,y)*ramp(199,184,y)*ramp(39,30,d):0;
     const m=Math.max(ear*.68,edge,nape,collar*.48);
     if(!m)continue;
-    const line=136-.010*d*d;
+    const line=135-.012*d*d+2*Math.sin(.31*d);
+    // Fade the temples at the meeting point of the two UV islands.
+    const sideburn=ramp(30,42,d)*ramp(108,78,y+2*Math.sin(d*.67));
     const radius=Math.hypot((d-40+(y-101)*.055)/6.2,(y-103)/15);
     const pinna=ramp(1.1,.7,radius)*(back?.42:1);
-    const hairMix=(back?ramp(line+10,line-8,y):Math.max(ramp(104,79,y)*ramp(35,42,d),ramp(40,46,d)*ramp(131,111,y)))*(1-pinna);
+    const hairMix=(back?ramp(line+10,line-8,y):Math.max(sideburn,ramp(40,46,d)*ramp(131,111,y)))*(1-pinna);
     const shade=.76+.15*ramp(133,172,y)+.05*ramp(42,29,d)-.046*collar;
     for(let c=0;c<3;c++){
      const strand=shaved?face[c]*.78:locks[c]*.82;
@@ -199,8 +206,8 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const x=(i+.5)/sx-327,d=Math.abs(x),y=(j+.5)/sy,k=(j*width+i)*4;
   if(d>33)continue;
   if(!shaved&&y<72){
-   const line=[48,52,55,55,59,48,51][cut]+d*.15+part*x*.28+(cut===4?1.3*Math.sin(.33*x):0);
-   const m=ramp(line+5,line-4,y)*ramp(35,27,d)*ramp(14,25,y);
+   const line=[48,52,55,55,59,48,51][cut]+d*.13+.005*d*d+part*x*.21+f.eyeY*1.6+1.15*Math.sin(.91*x+h%11)+(cut===4?1.3*Math.sin(.33*x):0);
+   const m=ramp(line+7,line-6,y)*ramp(35,27,d)*ramp(14,25,y);
    const highlight=part ? .21*ramp(9,1,Math.abs(x-part*16)):0;
    for(let c=0;c<3;c++){
     const strand=locks[c]*(1-highlight+.09*Math.sin(.55*x+part*y*.19));
@@ -213,11 +220,12 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const nose=ramp(89,103,y)*ramp(127,115,y)*ramp(14,7,d);
   const lip=ramp(118,129,y)*ramp(149,138,y)*ramp(22,15,d);
   if(!(eye+nose+lip))continue;
-  const dx=eye*Math.sign(x)*((h&7)-3.5)*.52+nose*x*((h>>>4&15)-7.5)*.018+lip*x*((h>>>16&15)-7.5)*.018;
+  const dx=-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
+   -nose*x*.16*f.noseWidth+lip*x*(.076-.123*f.lipWidth);
   // Mirror the canthal tilt around the nose and preserve the iris centre.
   const slant=((h>>>24&15)-7.5)*.017;
-  const dy=eye*(((h>>>12&15)-7.5)*.16+slant*(d-16)+(y-90)*((h>>>8&7)-3.5)*.026)
-   +lip*(((h>>>20&15)-7.5)*.20+.09*(y-131));
+  const dy=eye*(1.95*f.eyeY+slant*(d-16)-.13*f.eyeSize*(y-87))
+   +lip*(2.05*f.lipY-.14*f.lipHeight*(y-130))+nose*2.6*f.noseY;
   const u=i-left+dx*sx,v=j-top+dy*sy,a=u%1,b=v%1;
   const q=Math.floor(v)*stride+Math.floor(u)*4;
   for(let c=0;c<3;c++){
