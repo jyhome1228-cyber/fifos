@@ -186,7 +186,10 @@
   const base=Math.max(500,Math.round((p.overall-45)**2*3/50)*50);
   const price=Math.ceil(base*(starter?1.55:1.35)/10)*10;
   const unavailable=t.players.length<=18||(p.position==="GK"&&t.players.filter(q=>q.position==="GK").length<=2);
-  return {price,starter,unavailable};
+  // Starters command a premium. Reserves with cover are easier to release.
+  const cover=t.players.filter(x=>x.position===p.position&&x.id!==p.id).length;
+  const minimum=Math.round(price*(starter?(cover>=2 ? .90:.93):(cover>=2 ? .80:.85)));
+  return {price,starter,unavailable,minimum};
  }
  function bid(c,league,seller,id,action,world=[league]){
   const raw=world.find(l=>l.teams.some(t=>t.id===seller))?.teams.find(t=>t.id===seller),own=league.teams.find(t=>t.id===c.clubId);
@@ -199,15 +202,15 @@
   if(["80","90","100"].includes(action)&&!old){
    const amount=Math.round(q.price*Number(action)/100);
    if(balance<amount)throw Error("보유 EP가 부족합니다.");
-   const floor=Math.round(q.price*(q.starter ? .97:.9));
-   bids[id]={seller,amount,fee:amount>=floor?amount:Math.round(q.price*(q.starter?1:.95)),until:week+3};
+   const floor=q.minimum;
+   bids[id]={seller,amount,fee:amount>=floor?amount:Math.round((q.price+floor)/2),until:week+3};
    return {...c,bids};
   }
   if(!old||old.seller!==seller||old.until<=week)throw Error("협상 기한이 끝났습니다.");
   if(action==="counter"&&old.fee>old.amount&&!old.final){
-   const amount=Math.ceil((old.amount+old.fee)/2);
+   const amount=Math.min(old.fee,Math.max(q.minimum,old.amount));
    if(balance<amount)throw Error("보유 EP가 부족합니다.");
-   bids[id]={...old,amount,fee:Math.max(amount,Math.round(q.price*(q.starter ? .97:.9))),final:true};
+   bids[id]={...old,amount,fee:amount,final:true};
    return {...c,bids};
   }
   if(action!=="sign"||!Number.isSafeInteger(old.fee)||old.fee<1||balance<old.fee)throw Error("계약 금액과 보유 EP를 확인하세요.");
