@@ -18,6 +18,8 @@ test("continuous crowd, protected whistle timing and goal reactions",async()=>{
  const music=items.pop();assert.equal(music.id,"matchday");assert.ok(music.node.loop);
  scene="match-loading";a.entry();assert.equal(items.length,0);
  scene="live";poll();a.kickoff();assert.ok(music.node.stopped);
+ assert.ok(music.node.level.points.some(([,t])=>Math.abs(t-clock/1000-.13)<.001));
+ assert.ok(items.find(i=>i.id==="stands8").node.level.points.some(([v])=>v>0&&v<.1));
  const count=id=>items.filter(v=>v.id===id).length;
  assert.equal(count("offside"),1);
  a.event({type:"foul",decisionId:"kickoff-overlap"});assert.equal(count("pip8"),0);
@@ -36,6 +38,8 @@ test("continuous crowd, protected whistle timing and goal reactions",async()=>{
  assert.equal(count("stands8"),1);
  clock+=1000;const goal={type:"goal",side:"home"};a.event(goal);a.event(goal);
  assert.equal(count("goal"),1);
+ const roar=items.find(i=>i.id==="goal");
+ assert.ok(Math.abs(roar.node.level.points.at(-1)[1]-roar.t-4.65)<.001);
  a.event({type:"foul",decisionId:"last"});
  session.finished=true;session.fulltimeShown=true;a.final();assert.equal(count("ref-long"),5);
  assert.ok(Math.abs(items.at(-3).t-clock/1000-.44)<.001);

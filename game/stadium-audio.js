@@ -28,7 +28,8 @@
   if(bed){
    loop=source;loop.track=id;loop.volume=gain.gain;
    gain.gain.setValueAtTime(0,t);
-   gain.gain.linearRampToValueAtTime(level,t+(id==="crowd"?.92:id==="matchday"?.32:.6));
+   if(id==="crowd")gain.gain.linearRampToValueAtTime(level*.52,t+.28);
+   gain.gain.linearRampToValueAtTime(level,t+(id==="crowd"?1.08:id==="matchday"?.58:.6));
   }
   const at=(anchor??t)+delay;
   if(length){
@@ -44,8 +45,8 @@
   if(id==="kickoff"){
    gain.gain.setValueAtTime(0,t);
    gain.gain.linearRampToValueAtTime(level,t+.025);
-   gain.gain.setValueAtTime(level,t+.44);
-   gain.gain.linearRampToValueAtTime(0,t+.69);
+   gain.gain.setValueAtTime(level*.93,t+.40);
+   gain.gain.linearRampToValueAtTime(0,t+.74);
   }
   if(id==="goal"){
    if(loop?.track==="crowd"){
@@ -53,7 +54,7 @@
     v.cancelScheduledValues(t);
     v.setValueAtTime(current,t);
     v.linearRampToValueAtTime(.099,t+.26);
-    v.linearRampToValueAtTime(.133,t+3.65);
+    v.linearRampToValueAtTime(.133,t+4.05);
    }
    if(cheer){
     const current=cheer.volume.value;
@@ -64,9 +65,10 @@
    }
    cheer=source;source.volume=gain.gain;
    gain.gain.setValueAtTime(0,t);
-   gain.gain.linearRampToValueAtTime(level,t+.42);
-   gain.gain.linearRampToValueAtTime(level*.86,t+1.44);
-   gain.gain.linearRampToValueAtTime(0,t+4.1);
+   gain.gain.linearRampToValueAtTime(level,t+.34);
+   gain.gain.linearRampToValueAtTime(level*.88,t+1.52);
+   gain.gain.linearRampToValueAtTime(level*.42,t+3.05);
+   gain.gain.linearRampToValueAtTime(0,t+4.65);
   }
   source.connect(gain).connect(ctx.destination);
   active.add(source);
@@ -95,11 +97,12 @@
    const fade=loop.track==="matchday"?.72:loop.track==="crowd"?.95:.32;
    loop.volume.cancelScheduledValues(t);
    loop.volume.setValueAtTime(current,t);
+   if(loop.track==="matchday"&&id==="crowd")loop.volume.linearRampToValueAtTime(current*.26,t+.13);
    loop.volume.linearRampToValueAtTime(0,t+fade);
    loop.stop(t+fade+.01);loop=null;
   }
   if(id==="lobby"&&!buffers.matchday)load("matchday");
-  if(id&&!loop)play(id,id==="lobby"?.115:id==="matchday"?.185:.133);
+  if(id&&!loop)play(id,id==="lobby"?.115:id==="matchday"?.157:.133);
  }
  const fouls=new Set();
  let pipEnd=-Infinity,quietUntil=0;
