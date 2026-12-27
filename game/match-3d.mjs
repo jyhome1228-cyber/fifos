@@ -6,7 +6,7 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20';
-import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57';
+import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
@@ -898,6 +898,43 @@ function applyConstants(avatar,constants){
    if(Math.abs(slide)<.003)slide=0;
    if(slide){camera.translateX(slide);camera.updateMatrixWorld();}
   }
+  // A torso target cannot predict a header or the lean over a curling
+  // finish. Fit the animated head after the pose, before labels and draw.
+  const portraitEye=V(),headPoint=V();
+  let portraitAdjusted=false,panX=0,panY=0,portraitId=null;
+  let headRoom=0;
+  function frameHead(id,dt,cut){
+   if(camera.aspect>=1||mode==='wide'||id==null){
+    panX=panY=0;portraitId=null;return;
+   }
+   const slot=players.find(s=>s.id===id&&s.root.visible);
+   if(!slot||slot.root.position.distanceToSquared(camera.position)>196){
+    panX=panY=0;portraitId=null;return;
+   }
+   const head=slot.viewHead??=slot.avatar.getObjectByName('head');
+   if(!head)return;
+   head.getWorldPosition(headPoint).applyMatrix4(camera.matrixWorldInverse);
+   if(headPoint.z>=-.35)return;
+   const tangent=Math.tan(camera.fov*Math.PI/360);
+   // Maintain enough width for both temples even when the lens is centered.
+   const need=Math.max(0,.245*slot.avatar.scale.x/(tangent*camera.aspect)+headPoint.z);
+   headRoom=Math.max(need,followOffset(headRoom,need,4,2,dt,cut||portraitId!==id));
+   if(headRoom<.002)headRoom=0;
+   const half=(headRoom-headPoint.z)*tangent;
+   const scale=slot.avatar.scale.x;
+   const x=headPoint.x,y=headPoint.y+.085*scale;
+   const safeX=Math.max(0,half*camera.aspect*.88-.17*scale);
+   const safeY=Math.max(0,half*.86-.21*scale);
+   const reset=cut||portraitId!==id;
+   portraitId=id;
+   // Keep slack inside the safe rectangle, correcting an edge before
+   // rendering this frame. Decay towards the original camera in clear space.
+   panX=clamp(followOffset(panX,0,4,2,dt,reset),x-safeX,x+safeX);
+   panY=clamp(followOffset(panY,0,4,2,dt,reset),y-safeY,y+safeY);
+   if(Math.abs(panX)+Math.abs(panY)+headRoom<.001)return;
+   portraitEye.copy(camera.position);portraitAdjusted=true;
+   camera.translateZ(headRoom);camera.translateX(panX);camera.translateY(panY);camera.updateMatrixWorld();
+  }
   function draw(model,options={}){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
@@ -936,6 +973,7 @@ function applyConstants(avatar,constants){
    const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastMinute===45||lastCheer>0&&!scorer;
    lastStaging=staging;lastMinute=model.minute;lastCheer=cheer;
    lastWall=now;lastSampleTime=clock;lastClock=clock;lastOwnHome=ownHome;lastModel=snap;
+   if(portraitAdjusted){camera.position.copy(portraitEye);camera.updateMatrixWorld();portraitAdjusted=false;}
    if(clearanceLift||extraDepth||slide){camera.position.copy(rigEye);camera.quaternion.copy(rigRotation);camera.updateMatrixWorld();}
    if(scorer&&mode!=='wide'){
     // Keep the chosen broadcast camera. A gentle post-goal pan follows the
@@ -1030,9 +1068,9 @@ function applyConstants(avatar,constants){
     // Slide through a missed interception only when the defender had
     // momentum. The runner stays upright and keeps possession.
     const chaseSlide=tackling&&challenge.kind==="missed-tackle"&&!challenge.foul&&
-     challenge.closing>3&&challenge.reach>1.15&&challenge.age<.72&&!release&&p.id!==b.carrierId;
+     challenge.closing>3&&challenge.reach>1.15&&challenge.age<.84&&!release&&p.id!==b.carrierId;
     const ballSlide=tackling&&challenge.kind==="tackle"&&!challenge.foul&&
-     challenge.slideWin&&challenge.age<.55&&!model.restart;
+     challenge.slideWin&&challenge.age<.57&&!model.restart;
     const sliding=tackling&&(challenge.slide||chaseSlide||ballSlide);
     const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
     const appealing=challenge?.foul&&challenge.appealId===p.id&&challenge.age>=.5&&
@@ -1169,11 +1207,11 @@ function applyConstants(avatar,constants){
     const cushion=driving&&(p.receiving||duel||bracing)?1:0;
     slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
     const feint=duel?.kind==="feint";
-    const circle=feint&&duel.exit?smooth(0,.40,duel.age):0;
+    const circle=feint&&duel.exit?smooth(0,.42,duel.age):0;
     const fake=feint?(duel.exit||0)*carryWeight*smooth(0,.135,duel.age)*(1-smooth(.135,.35,duel.age)):0;
     const arc=Math.sin(Math.PI*circle)*carryWeight;
     const burst=duel?.burstAge??-1;
-    const rush=smooth(.015,.18,burst)*(1-smooth(.21,.60,burst))*carryWeight;
+    const rush=smooth(.02,.19,burst)*(1-smooth(.22,.61,burst))*carryWeight;
     const shield=duel?.kind==="shield";
     const sway=duel?carryWeight*clamp(duel.lean*(feint?.44:shield?.32:.25),-.18,.18):0;
     let brace=-slot.bank-sway;
@@ -1245,7 +1283,7 @@ function applyConstants(avatar,constants){
     const shift=(freeRun||runIn&&driving)?slot.drive*smooth(.12,1,slot.runSpeed)*carryWeight:0;
     slot.avatar.rotation.x=.089*shift+.095*rush+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
-     .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant):
+     .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
     slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+.092*fake+.052*swingLeg+regain-.22*highBoot+.115*wrap);
@@ -1373,6 +1411,7 @@ function applyConstants(avatar,constants){
      // Sweep inside to outside over the ball, then drive off the other leg.
      const sign=duel.exit||1,k=sign>0?0:3;
      const sweep=arc*Math.cos(Math.PI*circle);
+     const transfer=carryWeight*smooth(.21,.35,duel.age??-1)*(1-smooth(.35,.53,duel.age??-1));
      const cross=arc*smooth(.24,.66,circle);
      const driveOff=carryWeight*smooth(0,.10,burst)*(1-smooth(.10,.29,burst));
      joints[k][0].rotateX(-.52*arc-.18*cross-.13*driveOff);
@@ -1380,7 +1419,8 @@ function applyConstants(avatar,constants){
      joints[k+1][0].rotateX(.53*arc+.35*cross+.15*driveOff);
      joints[k+2][0].rotateY(-sign*.46*arc);
      joints[4-k][0].rotateX(.12*arc+.13*driveOff);
-     joints[3-k][0].rotateX(-.10*driveOff);
+     joints[3-k][0].rotateX(-.10*driveOff-.10*transfer);
+     joints[4-k][0].rotateX(.15*transfer);
      joints[6][0].rotateZ(-.14*arc);
      joints[7][0].rotateZ(.14*arc);
      const pump=.13*fake+.24*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
@@ -1506,7 +1546,7 @@ function applyConstants(avatar,constants){
      if((reaching||chaseSlide||ballSlide)&&!challenge.foul&&Number.isFinite(challenge.reach)){
       const t=challenge.age,reach=smooth(.68,1.62,challenge.reach);
       const speed=smooth(.55,5,challenge.closing||0);
-      const push=ballSlide?smooth(-.12,.02,t)*(1-smooth(.08,.50,t)):chaseSlide?smooth(-.11,.16,t)*(1-smooth(.22,.70,t)):
+      const push=ballSlide?smooth(-.12,.02,t)*(1-smooth(.11,.56,t)):chaseSlide?smooth(-.11,.16,t)*(1-smooth(.25,.83,t)):
        smooth(-.12,.045,t)*(1-smooth(.10,.49,t));
       const step=reach*push*(ballSlide?.09:chaseSlide?.82:.27+.25*speed);
       const side=(challenge.leadLeft?-1:1)*reach*push*(chaseSlide?.21:.115);
@@ -1639,6 +1679,7 @@ function applyConstants(avatar,constants){
     if(!official)visible++;
    }
    shadows.finish();
+   if(!options.medical)frameHead(scorer?.id??focusId,dt,cut);
    const dx=displayBall.x-ball.position.x,dz=displayBall.z-ball.position.z,travel=Math.hypot(dx,dz);
    if(!cut&&!sameClock&&!onGlove&&travel>.001&&travel<Math.max(8,physicsDt*38)){
     rollAxis.set(dz,0,-dx).multiplyScalar(1/travel);
