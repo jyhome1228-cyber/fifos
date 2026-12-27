@@ -131,12 +131,37 @@
  // Key by the live replay, never by a club or score. Only completed
  // segments are reusable. Keep snapshots isolated from added-time mutations.
  const replaySegments=new WeakMap();
+ // Draw once per fixture, independent of the event stream and later substitutions.
+ function matchForm(home,away,hPlan,aPlan,seed){
+  const random=root.FIFOSMatch.rng(seed+"|underdog-v1"),roll=random();
+  if(roll>=.09)return [home,away];
+  const rating=(team,plan)=>{
+   const xi=root.FIFOSMatch.profile(root.FIFOSLineup.apply(team,plan));
+   return .3*xi.attack+.3*xi.control+.3*xi.defense+.1*xi.keeper;
+  };
+  const gap=rating(home,hPlan)-rating(away,aPlan),diff=Math.abs(gap);
+  if(diff<5||roll>=Math.max(.025,.09-Math.max(0,diff-8)*.004))return [home,away];
+  // A cohesive midfield creates openings. Finishing and goalkeeper quality
+  // remain largely dependent on the squad, so a lead is still vulnerable.
+  const lift=Math.min(16,diff+3+random()*3);
+  const improve=team=>({...team,players:team.players.map(p=>{
+   if(p.position==="GK"||p.role==="GK")return p;
+   const stats={...p.stats};
+   for(const [key,weight] of Object.entries({passing:1,dribbling:.95,defending:.85,physical:.7,pace:.45,shooting:.35})){
+    const base=stats[key]??p.overall;
+    if(Number.isFinite(base))stats[key]=Math.min(109,Math.round(base+lift*weight));
+   }
+   return {...p,stats};
+  })});
+  return gap<0?[improve(home),away]:[home,improve(away)];
+ }
  function* runSteps(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false,playedFrames=null){
   if(root.FIFOSMindset){
    home=root.FIFOSMindset.matchTeam(career,home);
    away=root.FIFOSMindset.matchTeam(career,away);
   }
   const L=root.FIFOSLineup,F=root.FIFOSFitness,M=root.FIFOSMatch,homeState=home.id===career.clubId?user(home,userPlan,tactic,detail):prepare(home,career),awayState=away.id===career.clubId?user(away,userPlan,tactic,detail):prepare(away,career),seed=career.id+"|"+career.season+"|"+fixture.round+"|"+fixture.home+"|"+fixture.away;
+  [home,away]=matchForm(home,away,homeState.plan,awayState.plan,seed);
   const refereePolicy=root.FIFOSReferees?.policy(career,fixture)||null;
   let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[],addedTime={};
   const spatial=!!root.FIFOSSpatial;
