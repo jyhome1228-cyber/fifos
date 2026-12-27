@@ -80,13 +80,13 @@ try{
  const results=await page.evaluate(()=>{
   const result={assigned:{},fallback:{}},c=state.career,l=leagues.find(x=>x.id===c.leagueId);
   for(let i=0;i<32;i++){
-   const s=live.create({...c,id:c.id+'-qa'+i},l,state.tactic,false,false);
+   const s=live.create({...c,id:'collector-replay-v2-'+i},l,state.tactic,false,false);
    function check(target,sub){
     for(const row of s.frames.slice(sub?2:0))for(const frame of row){
      const h=frame.release,k=h?.restart;
      if(!['penalty','freekick','corner'].includes(k)||!s.team.players.some(p=>p.id===h.playerId))continue;
-     const chosen=c.setPieceTakers[k];
-     if(sub? h.playerId===chosen : h.playerId!==chosen)continue;
+     const chosen=c.setPieceTakers[k];if(!sub&&s.fixture.report.incidents.some(e=>e.type==='red'&&e.playerId===chosen&&e.minute<=frame.minute))continue;
+     if(sub? h.playerId===chosen : h.playerId!==chosen)throw Error('Wrong release '+JSON.stringify({k,chosen,actual:h.playerId,sub}));
      target[k]??={minute:frame.minute,id:h.playerId,chosen,match:i};
     }
    }

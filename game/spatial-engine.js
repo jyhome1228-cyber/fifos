@@ -561,7 +561,7 @@
    const t=extra.travelTime,velocity=Math.min(15.5,d/t*1.035);
    b.z=2.05;b.vx=dx/d*velocity;b.vy=dy/d*velocity;b.vz=4.9*t-1.4/t;
   }
-  w.lastStrike={restart:extra.restart,time:w.time,playerId:p.id,kind,through:!!extra.through,volley:!!extra.volley,header:!!extra.header,cross:!!(extra.cross||extra.header),height:b.z,yaw:Math.atan2(dx,dy),x:origin.x/W,y:origin.y/H};
+  w.lastStrike={restart:extra.restart??extra.releaseRestart,time:w.time,playerId:p.id,kind,through:!!extra.through,volley:!!extra.volley,header:!!extra.header,cross:!!(extra.cross||extra.header),height:b.z,yaw:Math.atan2(dx,dy),x:origin.x/W,y:origin.y/H};
   if(kind==="pass")count(w,p.side,"passes");p.think=extra.wall?0:.7;p.duel=null;p.firstTouch=null;p.hold=0;w.phase=kind==="shot"?"슈팅":kind==="clearance"?"클리어링":extra.cross?"코너킥 크로스":extra.restart==="corner"?"짧은 코너킥":extra.loft?"측면 전환":depth(point,p.dir)-depth(p,p.dir)>10?"전진 패스":"패스 연결";
  }
  // Displace the ball sideways relative to its straight flight, with zero
@@ -1732,6 +1732,12 @@
   const press=hold?null:beaten?second:first,cover=beaten?null:second;
   const doubleCover=owner&&cover&&dangerousCarrier(owner)&&depth(b,cover.dir)<38&&backup<17;
   const support=owner&&cover&&(doubleCover||cover.detail.pressing==="high"&&(cover.row>1||depth(b,cover.dir)>34)&&backup<21)?cover:null;
+  const pendingKick=w.restart;
+  if(pendingKick?.kind==="penalty"&&!sides[pendingKick.side].some(p=>p.id===pendingKick.takerId)){
+   const eligible=sides[pendingKick.side].filter(p=>p.row>0);
+   const replacement=designated(eligible,"penalty")||eligible.sort((a,b)=>b.shoot-a.shoot)[0];
+   if(replacement)pendingKick.takerId=replacement.id;
+  }
   const set=w.restart?.kind==="freekick"&&w.restart.direct&&!w.restart.foulHold?w.restart:null;
   if(set&&(!set.marks||!players.some(p=>p.id===set.takerId)||set.wall.some(id=>!players.some(p=>p.id===id))))
    setFreeKick(w,set,players);
@@ -1861,7 +1867,7 @@
    if(r.left<=0){let taker=sides[r.side].find(p=>p.id===r.takerId);if(!taker){taker=nearest(sides[r.side].filter(p=>r.kind==="goalkick"?p.row===0:p.row>0),r.point)||sides[r.side][0];r.takerId=taker?.id||null;}
     if(taker){if(distance(taker,r.point)>(r.kind==="penalty"?.92:1.8))return;Object.assign(b,r.point,{z:0});pickUp(w,taker);w.restart=null;
      if(r.kind==="penalty"){shoot(w,taker,sides[other(r.side)],rng,r);return;}
-     if(r.kind==="freekick"){const choice=passChoice(taker,sides[r.side],sides[other(r.side)],rng);if(choice){kick(w,taker,choice.point,"pass",rng,{origin:r.point,receiver:choice.q.id,travelTime:choice.len/clamp(10+choice.len*.34,12,24)});w.phase="프리킥 전개";return;}}
+     if(r.kind==="freekick"){const choice=passChoice(taker,sides[r.side],sides[other(r.side)],rng);if(choice){kick(w,taker,choice.point,"pass",rng,{origin:r.point,releaseRestart:r.indirect?undefined:"freekick",receiver:choice.q.id,travelTime:choice.len/clamp(10+choice.len*.34,12,24)});w.phase="프리킥 전개";return;}}
      w.phase="경기 재개";}w.restart=null;}
    return;
   }
