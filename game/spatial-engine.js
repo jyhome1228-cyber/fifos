@@ -1737,15 +1737,17 @@
  function whistle(w,p,o,minute,index,rng,incidents,decisions,policy,arm=null){
   const at=(index+whistleSteps)/STEPS,side=p.side,opside=o.side,point=arm?{x:arm.x,y:arm.y}:{x:clamp(p.x,1,W-1),y:clamp(p.y,1,H-1)},ad=p.dir,boxDepth=depth(point,ad),inBox=boxDepth>=88.5&&Math.abs(point.y-34)<=20.15,traits=root.FIFOSDiscipline.tendencies(policy),booked=incidents.some(e=>e.playerId===o.id&&e.type==="yellow"),losses=incidents.filter(e=>e.side===opside&&(e.type==="red"||e.type==="injury")&&e.minute<=minute).length,
    severity=arm?1:rng(),warn=clamp(.078+traits.warning*.00090+(inBox?.035:0)+(o.detail.pressing==="high"?.022:0),.065,.24),base={minute,at,side:opside,playerId:o.id,playerName:o.name,foul:true,againstId:p.id,location:{x:point.x/W,y:point.y/H}};
-  const slide=!arm&&o.row>0&&Math.hypot(o.vx,o.vy)>3.4;
+  const gap=Math.max(.1,distance(p,o)),closing=((o.vx-p.vx)*(p.x-o.x)+(o.vy-p.vy)*(p.y-o.y))/gap;
+  const slide=!arm&&o.row>0&&Math.hypot(o.vx,o.vy)>3.4&&(closing>1.4||gap>1.55);
+  const late=!arm&&o.row>0&&distance(o,w.ball)>gap+.36&&closing>1.5;
   const detail={contactAt:index/STEPS,challengeKind:arm?"handball":o.row===0?"keeper":slide?"slide":"trip",
    offenderId:o.id,offenderName:o.name,victimId:p.id,victimName:p.name,againstId:p.id};
   let event={...base,type:"foul"};
   const denied=!arm&&breakawayFoul(w,p,o);
   const canContest=distance(o,w.ball)<1.28&&Math.abs(o.y-p.y)>.52;
   if(denied&&losses<root.FIFOSDiscipline.MAX_REMOVALS&&(!inBox||!canContest))event={...base,type:"red",reason:"direct",deniedBreakaway:true,games:1};
-  else if(o.row>0&&losses<root.FIFOSDiscipline.MAX_REMOVALS&&severity<.0025+traits.strictness*.000035)event={...base,type:"red",reason:"direct",games:2};
-  else if(o.row>0&&(denied||severity<warn)){if(booked&&losses<root.FIFOSDiscipline.MAX_REMOVALS)event={...base,type:"red",reason:"second-yellow",games:1};else if(!booked)event={...base,type:"yellow"};}
+  else if(slide&&closing>3.5&&losses<root.FIFOSDiscipline.MAX_REMOVALS&&severity<.0025+traits.strictness*.000035)event={...base,type:"red",reason:"direct",games:2};
+  else if(o.row>0&&(denied||severity<warn*(late?1.38:slide?1.12:.94))){if(booked&&losses<root.FIFOSDiscipline.MAX_REMOVALS)event={...base,type:"red",reason:"second-yellow",games:1};else if(!booked)event={...base,type:"yellow"};}
 
   incidents.push(event);w.lastFoul=w.time;w.foulMinute=minute;const team=w.players.filter(q=>q.active&&q.side===side&&q.row>0),
    direct=!inBox&&distance(point,goal(ad))<31&&Math.abs(point.y-34)<22,
@@ -1766,7 +1768,6 @@
   // A brush can draw a whistle without toppling either runner. Use the
   // incoming speed across the contact and the victim's balance, not a
   // second random roll, to decide who has to get back up.
-  const gap=Math.max(.1,distance(p,o)),closing=((o.vx-p.vx)*(p.x-o.x)+(o.vy-p.vy)*(p.y-o.y))/gap;
   const impact=Math.max(0,closing)+.26*Math.hypot(p.vx,p.vy)+.22*Math.hypot(o.vx-p.vx,o.vy-p.vy)+.025*(o.physical-p.physical);
   // A sliding leg at full stretch often glances off the runner. The
   // tackler can go to ground while the runner stays on their feet.
@@ -1775,7 +1776,12 @@
   const victimFall=fall?clamp(.45+impact*.08,.5,1):0,offenderFall=slide||!o.row?clamp(.46+Math.hypot(o.vx,o.vy)*.08,.5,1):0;
   const grounded=fall||offenderFall>0;
   const ballAtFoot={x:w.ball.x,y:w.ball.y};
-  w.challenge={...challengePose(w,p,o),slide,fall,victimFall,offenderFall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
+  // Pick once so the appeal does not switch players as the line retreats.
+  const protester=grounded&&(slide||!o.row)?
+   nearest(w.players.filter(q=>q.active&&q.side===o.side&&q.row&&q!==o),o):o;
+  const appealId=grounded&&protester&&distance(protester,o)<12?protester.id:null;
+  w.challenge={...challengePose(w,p,o),appealId,slide,fall,victimFall,offenderFall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
+   crossHit:clamp(Math.sin(Math.atan2(o.x-p.x,o.y-p.y)-(Math.hypot(p.vx,p.vy)>.5?Math.atan2(p.vx,p.vy):p.dir*Math.PI/2)),-1,1),
    location:base.location,decisionId:id,carry:Math.min(2.4,Math.hypot(p.vx,p.vy)*.52),
    lunge:clamp((distance(p,o)-.85)*7.1,1.2,9)};
   restart(w,side,spot,kind,inBox?2.3:direct?2.6:grounded?1.6:.7,{whistle:w.time+whistleSteps*DT,takerId:taker?.id||p.id,direct,decisionId:id,offenderId:o.id,foulHold:grounded?1.3:.6});
@@ -1997,7 +2003,13 @@
    // every tick spent within tackle range. Reward better anticipation.
    // A beaten defender usually pulls out instead of risking a dismissal.
    const lateRisk=lateKeeper&&inArea?clamp(.066+.00025*(trait.strictness-50)-.0004*skillDelta(threat.reflexes),.05,.08):0;
-   if(balanced&&threat&&(threat.row?pressure<(inArea?1.4:2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
+   // Reduce whistles on a reachable ball or a running shoulder contest.
+   // A closing leg through the runner is different from simply being near.
+   const approach=threat?((threat.vx-owner.vx)*(owner.x-threat.x)+(threat.vy-owner.vy)*(owner.y-threat.y))/Math.max(.1,pressure):0;
+   const ballFirst=gap<1.05&&gap+.24<pressure&&!behind;
+   const shoulder=!behind&&pressure<1.35&&Math.abs(owner.x-threat?.x)<.65&&Math.abs(approach)<1.35;
+   const contactRisk=ballFirst?.34:shoulder?.55:pressure>1.65&&approach<1.25?.22:approach>3.8&&gap>pressure+.25?1.25:1;
+   if(balanced&&threat&&(threat.row?pressure<(inArea?1.4:2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*contactRisk*(behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
    }

@@ -98,8 +98,13 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  const keys=falling?trip:sliding?slide:keeper?dive:reach;
  const force=T.MathUtils.clamp((falling?challenge.victimFall:challenge.offenderFall)??1,0,1);
  const age=challenge.age;
- const t=clean?age*1.16+.095:age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
- const w=(clean?.84:1)*smooth(falling?.015:0,keys===reach?.105:.18,t)*
+ // A standing poke peaks on contact, a miss takes longer to pull back.
+ const missed=challenge.kind==="missed-tackle";
+ const speed=T.MathUtils.clamp((challenge.closing||0)/7,0,1);
+ const t=clean?age*(1.04+.16*speed)+.105:missed?age*.91+.075:
+  age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
+ const reachLoad=clean?.64+.23*smooth(.62,1.68,challenge.reach??1.4):missed?.91:1;
+ const w=reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
   (1-(keys===reach?smooth(.22,.48,t):smooth(1.025,1.24,t)));
  resetContact(slot);
  if(!w)return;
@@ -111,15 +116,29 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  while(i<keys.length-1&&keys[i][0]<t)i++;
  const a=keys[Math.max(0,i-1)],b=keys[i],u=i?smooth(a[0],b[0],t):0;
  const pitch=a[1]+(b[1]-a[1])*u;
- const mirror=!falling&&!keeper&&challenge.leadLeft;
+ const lateral=falling?(challenge.crossHit||0):0;
+ const mirror=falling?lateral<0:!keeper&&challenge.leadLeft;
  const side=mirror?-1:1;
- const brace=side*(sliding?.22:keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(sliding?.55:.21,sliding?.99:.41,t));
+ // Roll away from the challenge. The near palm meets the pitch first,
+ // then the opposite knee comes underneath the hips.
+ const roll=lateral*(.12+.17*force)*smooth(.06,.34,t)*(1-smooth(.44,.82,t));
+ const brace=roll+side*(sliding?.31:keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(sliding?.55:.21,sliding?.99:.41,t));
  bend(rig.pelvis,pitch,w,brace);
  bend(rig.spine,0,w,-brace*.5);
- bend(rig.chest,0,w);
+ bend(rig.chest,0,w,-roll*.25);
  bend(rig.head,a[2]+(b[2]-a[2])*u,w);
  poseSide(mirror?rig.left:rig.right,3,a,b,u,pitch,w,-.08*side,side);
  poseSide(mirror?rig.right:rig.left,9,a,b,u,pitch,w,.13*side,side);
+ if(falling){
+  const braceArm=mirror?rig.left:rig.right;
+  const braceLoad=Math.abs(roll)*w;
+  braceArm[3].rotateX(-.62*braceLoad);
+  braceArm[4].rotateX(.45*braceLoad);
+ }else if(keys===reach){
+  const lead=mirror?rig.left:rig.right;
+  lead[2].rotateY(side*.32*w*(1-smooth(.12,.32,t)));
+  rig.chest.rotateY(-side*.15*w);
+ }
  slot.root.updateMatrixWorld(true);
  let floor=Infinity;
  for(const [joint,along,radius,offset=0] of rig.support){

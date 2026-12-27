@@ -681,11 +681,16 @@
    official.spotX=ref.spotX;
    if(age>=1.04)official.card=ref.card;
   }
-  const sample=t<.5?a:b,tackle=sample.challenge;
+  const sample=t<.5?a:b;
+  // A clean tackle can occur on either half of a 200 ms sample.
+  // Recover the approach frame without showing the whistle early.
+  const incoming=b.challenge&&!b.challenge.foul&&b.challenge.age<.2&&
+   b.challenge.age+(at-b.step)*.1>=-.12&&a.challenge?.time!==b.challenge.time;
+  const source=incoming?b:sample,tackle=source.challenge;
   const body=b.contact||a.contact;
   const bodyAge=body&&body.age+(at-(b.contact?b:a).step)*.1;
   const shoulder=body&&!restart&&!e&&bodyAge>=0&&bodyAge<.4?{...body,age:bodyAge}:null;
-  const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-sample.step)*.1}:null;
+  const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-source.step)*.1}:null;
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";
   else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase="발리 슈팅";

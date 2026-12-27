@@ -68,9 +68,12 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  // while the other yields. Account for the camera's player magnification.
  const shift=T.MathUtils.clamp(gap*.5/avatar.scale.x-.22+edge*.06*smooth(.07,.18,t),0,.33);
  // Load the inside shoulder first, then recoil as contact releases.
- const rebound=smooth(.14,.24,t)*(1-smooth(.24,.395,t))*load;
+ const rebound=smooth(.12,.235,t)*(1-smooth(.235,.395,t))*load*alignment*
+  (1-smooth(1.18,1.65,gap));
  const roll=-shift*lateral,press=(.045+.055*load)*weight;
- const yieldAngle=lateral*rebound*.084;
+ const yieldAngle=lateral*rebound*(.12-.055*edge);
+ avatar.rotation.x+=.055*rebound;
+ chest.rotateX(-.07*rebound);
  spine.rotateZ(yieldAngle);
  chest.rotateY(yieldAngle*.72);
  head.rotateZ(-yieldAngle*.56);
@@ -84,4 +87,34 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  const armLoad=weight*(1-.28*rebound);
  arm(left,elbowL,1,lateral,load,armLoad);
  arm(right,elbowR,-1,lateral,load,armLoad);
+}
+
+// The official is tracked in pitch coordinates, not camera space.
+// Restore the same shoulder joints used for a duel before the next frame.
+export function appealPose(slot,cue,heading,referee,p){
+ const t=cue.age,weight=smooth(.5,.73,t)*(1-smooth(.91,1.23,t));
+ if(!weight||!referee)return;
+ const yaw=Math.atan2((referee.x-.5)*105-p.worldX,(referee.y-.5)*68-p.worldZ)-heading;
+ const delta=T.MathUtils.clamp(Math.atan2(Math.sin(yaw),Math.cos(yaw)),-1.26,1.26);
+ const rig=slot.duelRig??=bind(slot.avatar);
+ const [,spine,chest,head,left,elbowL,right,elbowR]=rig.bones;
+ for(let i=0;i<rig.bones.length;i++)rig.base[i].copy(rig.bones[i].quaternion);
+ rig.active=true;
+ spine.rotateY(delta*.23*weight);
+ chest.rotateY(delta*.24*weight);
+ head.rotateY(delta*.51*weight);
+ head.rotateX(-.09*weight);
+ const both=cue.penalty||!!cue.card;
+ const pulse=smooth(.70,.81,t)*(1-smooth(.81,1.05,t));
+ for(const side of [-1,1]){
+  const lead=side===(delta>=0?1:-1);
+  if(!lead&&!both)continue;
+  const upper=side>0?left:right,lower=side>0?elbowL:elbowR;
+  const w=lead?weight:weight*smooth(.57,.82,t)*.85;
+  target.set(side*.86,lead?.06:-.19,.41);
+  aim(upper,w);
+  target.set(side*.22,.46+.30*pulse,.83);
+  target.applyQuaternion(swing.copy(upper.quaternion).invert());
+  aim(lower,w);
+ }
 }

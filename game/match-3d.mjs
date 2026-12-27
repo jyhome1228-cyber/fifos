@@ -4,10 +4,10 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52';
-import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38';
+import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
-import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18-dribble39';
+import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
@@ -1015,6 +1015,8 @@ function applyConstants(avatar,constants){
     const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
     const tackling=challenge?.id===p.id,sliding=tackling&&challenge.slide;
     const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
+    const appealing=challenge?.foul&&challenge.appealId===p.id&&challenge.age>=.5&&
+     challenge.age<1.23&&!model.restart&&!scorer&&!release&&!falling&&!sliding;
     const missed=tackling&&challenge.kind==="missed-tackle";
     // A ball under the defender's planted foot needs a trap, not a lunge.
     const reaching=tackling&&challenge.kind!=="handball"&&!sliding&&(challenge.foul||challenge.reach==null||challenge.reach>.68&&challenge.closing>.55)&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
@@ -1120,6 +1122,10 @@ function applyConstants(avatar,constants){
       poseHeading+=clean?clamp(delta,-1.38,1.38)*smooth(-.14,.055,challenge.age)*(1-smooth(.16,.50,challenge.age)):
        delta*smooth(-.05,.2,challenge.age)*(1-smooth(.76,1.3,challenge.age));
      }
+    }
+    if(appealing&&model.official){
+     const turn=Math.atan2((model.official.x-.5)*105-p.worldX,(model.official.y-.5)*68-p.worldZ);
+     poseHeading+=clamp(angleDelta(poseHeading,turn),-1.2,1.2)*smooth(.51,.83,challenge.age)*(1-smooth(.91,1.23,challenge.age));
     }
     if(preparing){
      poseHeading=slot.heading=pk.yaw;slot.open=0;
@@ -1232,7 +1238,7 @@ function applyConstants(avatar,constants){
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
-    const featured=preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
+    const featured=appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,
     // including software WebGL. Keep the broadcast budget unchanged.
@@ -1270,7 +1276,7 @@ function applyConstants(avatar,constants){
     }
     // Track the incoming pass with the eyes and shoulders before the hips
     // open. Special action rigs own the upper body during their clips.
-    const canScan=!official&&!keeper&&setFeet<=.001&&!scorer&&!leaping&&!throwing&&!preparing&&!inWall&&
+    const canScan=!appealing&&!official&&!keeper&&setFeet<=.001&&!scorer&&!leaping&&!throwing&&!preparing&&!inWall&&
      !bracing&&!tackling&&!falling&&!release&&!model.restart&&!highBoot&&!scoopBoot&&!p.cheer;
     if(canScan&&!lookAtBall){
      const relative=angleDelta(poseHeading,Math.atan2(bx,bz));
@@ -1353,7 +1359,6 @@ function applyConstants(avatar,constants){
      const pump=.21*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
      joints[6][0].rotateX(pump);
      joints[7][0].rotateX(-pump);
-
     }
     if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
     if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
@@ -1473,6 +1478,7 @@ function applyConstants(avatar,constants){
      }
      contactPose(slot,challenge,sliding,falling,scale);
     }
+    if(appealing&&!bracing&&!leaping&&model.official)appealPose(slot,challenge,poseHeading,model.official,p);
     if(official)slot.root.userData.prop.visible=!!(assistant||card);
     if(i===PLAYERS&&p.whistle)applyWhistlePose(slot,p.whistle);
     if(signal||card||assistant){
