@@ -57,20 +57,28 @@ const dive=[
 // The tackler leads with one leg. His trailing arm braces behind the
 // body as the opposite foot folds underneath for the push off.
 const slide=[
+ [.035,.17,-.08, .63,.79,1.67,-.46,.63,.46,.58,1.24,1.99,.45,.58,-.49],
  [.14,-.35,.12, .96,.28,.88, -.79,.23,.36, 1.20,1.46,1.68, .30,.49,-.49],
  [.35,-.82,.35, 1.49,.12,.92, -.70,.26,.35, 2.29,1.52,1.96, .51,.47,-.57],
  [.59,-.71,.31, 1.48,.08,.98, -.65,.26,.36, 2.34,1.69,2.04, .44,.41,-.48],
+ [.72,-.08,.02, 1.66,.91,1.61,-.52,.41,.52,1.97,2.03,2.12,.38,.76,-.52],
  [.856,.59,-.27, 1.62,1.83,2.16, -.35,.64,.49, 1.61,2.20,2.15, .41,.56,-.39],
  [1.04,.58,-.31, .89,1.82,1.94, -.28,.53,.27, 1.18,1.76,2.15, .14,.50,-.29],
  stand
 ];
-const reach=[[.19,.27,-.12,1.10,.18,1.31,-.43,.56,.41,.41,.89,2.18,.24,.53,-.48]];
+// Load the supporting knee, reach the ball and recoil into a running step.
+const reach=[
+ [.015,.19,-.08,.69,.81,1.64,-.34,.71,.33,.29,.68,1.94,.32,.53,-.41],
+ [.105,.31,-.15,1.14,.20,1.36,-.55,.5,.52,.48,.98,2.11,.41,.47,-.57],
+ [.218,.26,-.13,.92,.56,1.54,-.32,.52,.45,.39,.79,1.99,.27,.55,-.43],
+ [.39,.14,-.06,.46,.91,1.98,.26,.65,.31,.13,.41,1.72,-.22,.53,-.36]
+];
 function bend(joint,pitch,weight,spread=0){
  rotation.setFromAxisAngle(x,pitch);
  if(spread)rotation.premultiply(turn.setFromAxisAngle(z,spread));
  joint.quaternion.slerp(rotation,weight);
 }
-function poseSide(chain,k,a,b,t,pitch,w,spread){
+function poseSide(chain,k,a,b,t,pitch,w,spread,side){
  const [upper,knee,boot,arm,elbow,hand]=chain;
  const thigh=a[k]+(b[k]-a[k])*t,shin=a[k+1]+(b[k+1]-a[k+1])*t;
  const shoe=a[k+2]+(b[k+2]-a[k+2])*t;
@@ -80,7 +88,7 @@ function poseSide(chain,k,a,b,t,pitch,w,spread){
  bend(upper,Math.PI-thigh-pitch,w,spread);
  bend(knee,shin,w);
  bend(boot,shoe-(Math.PI-thigh+shin),w);
- bend(arm,Math.PI-swing-pitch,w,out);
+ bend(arm,Math.PI-swing-pitch,w,out*side);
  bend(elbow,-flex,w);
  bend(hand,-.12,w);
 }
@@ -90,9 +98,9 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  const keys=falling?trip:sliding?slide:keeper?dive:reach;
  const force=T.MathUtils.clamp((falling?challenge.victimFall:challenge.offenderFall)??1,0,1);
  const age=challenge.age;
- const t=clean?age*1.16+.055:age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
- const w=(clean?.84:1)*smooth(falling?.015:0,keys===reach?.14:.18,t)*
-  (1-(keys===reach?smooth(.28,.59,t):smooth(1.035,1.27,t)));
+ const t=clean?age*1.16+.095:age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
+ const w=(clean?.84:1)*smooth(falling?.015:0,keys===reach?.105:.18,t)*
+  (1-(keys===reach?smooth(.22,.48,t):smooth(1.025,1.24,t)));
  resetContact(slot);
  if(!w)return;
  const rig=rigs.get(slot)||bind(slot);
@@ -103,12 +111,15 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  while(i<keys.length-1&&keys[i][0]<t)i++;
  const a=keys[Math.max(0,i-1)],b=keys[i],u=i?smooth(a[0],b[0],t):0;
  const pitch=a[1]+(b[1]-a[1])*u;
- bend(rig.pelvis,pitch,w);
- bend(rig.spine,0,w);
+ const mirror=!falling&&!keeper&&challenge.leadLeft;
+ const side=mirror?-1:1;
+ const brace=side*(sliding?.22:keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(sliding?.55:.21,sliding?.99:.41,t));
+ bend(rig.pelvis,pitch,w,brace);
+ bend(rig.spine,0,w,-brace*.5);
  bend(rig.chest,0,w);
  bend(rig.head,a[2]+(b[2]-a[2])*u,w);
- poseSide(rig.right,3,a,b,u,pitch,w,-.08);
- poseSide(rig.left,9,a,b,u,pitch,w,.13);
+ poseSide(mirror?rig.left:rig.right,3,a,b,u,pitch,w,-.08*side,side);
+ poseSide(mirror?rig.right:rig.left,9,a,b,u,pitch,w,.13*side,side);
  slot.root.updateMatrixWorld(true);
  let floor=Infinity;
  for(const [joint,along,radius,offset=0] of rig.support){

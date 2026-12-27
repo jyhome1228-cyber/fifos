@@ -1537,8 +1537,8 @@
    // Allow for the keeper committing laterally. Once rounded, play
    // towards the middle instead of aiming at a post in an empty net.
    const rounded=!g||depth(g,g.dir)>c.forward+.2;
-   const inside=rounded?.8:clamp(2.55-Math.abs(projected)*.15,1.65,2.55);
-   const placed=sign*inside+error*spread*w.dispersion*.61;
+   const inside=rounded?.8:clamp(2.55+.23*settled-Math.abs(projected)*.15,1.65,2.78);
+   const placed=sign*inside+error*spread*w.dispersion*(.61-.09*settled);
    // Keep composed finishes on the exposed side when the keeper commits.
    // Lateral error can still beat the post from tight or pressured angles.
    const margin=clamp((Math.abs(projected)-.35)/1.5,0,1);
@@ -1626,7 +1626,9 @@
  function challengePose(w,p,o){
   const yaw=Math.atan2(p.x-o.x,p.y-o.y);
   const victimYaw=Math.hypot(p.vx,p.vy)>.5?Math.atan2(p.vx,p.vy):p.dir*Math.PI/2;
-  return {id:o.id,victim:p.id,time:w.time,yaw,victimYaw};
+  const speed=Math.hypot(o.vx,o.vy);
+  const side=(w.ball.x-o.x)*o.vy-(w.ball.y-o.y)*o.vx;
+  return {id:o.id,victim:p.id,time:w.time,yaw,victimYaw,leadLeft:speed>.35&&side<0};
  }
  function foulMotion(q,hit,age){
   const victim=q.id===hit.victim;
@@ -1650,6 +1652,21 @@
   if(taker){taker.x=r.point.x-taker.dir*3.55;taker.y=34+taker.dir*.8;taker.vx=taker.vy=0;}
   if(keeper){keeper.x=fx(.65,keeper.dir);keeper.y=34;keeper.vx=keeper.vy=0;}
  }
+ // Judge the lane before a foul stops the carrier. The keeper does not
+ // count as covering outfield help. Mirror the geometry after half-time.
+ function breakawayFoul(w,p,o){
+  const d=p.dir,dx=(p.x-o.x)*d,toGoal=W-depth(p,d),lateral=34-p.y;
+  if(!o.row||dx<.48||dx<.58*distance(p,o)||w.ball.owner!==p.id||
+     distance(p,w.ball)>1.85||toGoal>32||Math.abs(lateral)>Math.min(13,toGoal*.6+4)||
+     p.vx*d<.5||p.vx*d*toGoal+p.vy*lateral<=0)return false;
+  return !w.players.some(q=>{
+   if(!q.active||!q.row||q.side!==o.side||q.id===o.id)return false;
+   const ahead=(q.x-p.x)*d;
+   if(ahead<-.2||ahead>toGoal)return false;
+   const lane=p.y+lateral*clamp(ahead/Math.max(1,toGoal),0,1);
+   return Math.abs(q.y-lane)<2.8+Math.min(3,ahead*.23);
+  });
+ }
  function whistle(w,p,o,minute,index,rng,incidents,decisions,policy,arm=null){
   const at=(index+whistleSteps)/STEPS,side=p.side,opside=o.side,point=arm?{x:arm.x,y:arm.y}:{x:clamp(p.x,1,W-1),y:clamp(p.y,1,H-1)},ad=p.dir,boxDepth=depth(point,ad),inBox=boxDepth>=88.5&&Math.abs(point.y-34)<=20.15,traits=root.FIFOSDiscipline.tendencies(policy),booked=incidents.some(e=>e.playerId===o.id&&e.type==="yellow"),losses=incidents.filter(e=>e.side===opside&&(e.type==="red"||e.type==="injury")&&e.minute<=minute).length,
    severity=arm?1:rng(),warn=clamp(.078+traits.warning*.00090+(inBox?.035:0)+(o.detail.pressing==="high"?.022:0),.065,.24),base={minute,at,side:opside,playerId:o.id,playerName:o.name,foul:true,againstId:p.id,location:{x:point.x/W,y:point.y/H}};
@@ -1657,8 +1674,11 @@
   const detail={contactAt:index/STEPS,challengeKind:arm?"handball":o.row===0?"keeper":slide?"slide":"trip",
    offenderId:o.id,offenderName:o.name,victimId:p.id,victimName:p.name,againstId:p.id};
   let event={...base,type:"foul"};
-  if(o.row>0&&losses<root.FIFOSDiscipline.MAX_REMOVALS&&severity<.0025+traits.strictness*.000035)event={...base,type:"red",reason:"direct",games:2};
-  else if(o.row>0&&severity<warn){if(booked&&losses<root.FIFOSDiscipline.MAX_REMOVALS)event={...base,type:"red",reason:"second-yellow",games:1};else if(!booked)event={...base,type:"yellow"};}
+  const denied=!arm&&breakawayFoul(w,p,o);
+  const canContest=distance(o,w.ball)<1.28&&Math.abs(o.y-p.y)>.52;
+  if(denied&&losses<root.FIFOSDiscipline.MAX_REMOVALS&&(!inBox||!canContest))event={...base,type:"red",reason:"direct",deniedBreakaway:true,games:1};
+  else if(o.row>0&&losses<root.FIFOSDiscipline.MAX_REMOVALS&&severity<.0025+traits.strictness*.000035)event={...base,type:"red",reason:"direct",games:2};
+  else if(o.row>0&&(denied||severity<warn)){if(booked&&losses<root.FIFOSDiscipline.MAX_REMOVALS)event={...base,type:"red",reason:"second-yellow",games:1};else if(!booked)event={...base,type:"yellow"};}
 
   incidents.push(event);w.lastFoul=w.time;w.foulMinute=minute;const team=w.players.filter(q=>q.active&&q.side===side&&q.row>0),
    direct=!inBox&&distance(point,goal(ad))<31&&Math.abs(point.y-34)<22,
@@ -1684,7 +1704,7 @@
   // A sliding leg at full stretch often glances off the runner. The
   // tackler can go to ground while the runner stays on their feet.
   const threshold=slide?1.4+Math.max(0,gap-1.2)*2.7:1.1;
-  const fall=(inBox||slide||direct||!!card)&&impact>threshold;
+  const fall=denied||(inBox||slide||direct||!!card)&&impact>threshold;
   const victimFall=fall?clamp(.45+impact*.08,.5,1):0,offenderFall=slide||!o.row?clamp(.46+Math.hypot(o.vx,o.vy)*.08,.5,1):0;
   const grounded=fall||offenderFall>0;
   const ballAtFoot={x:w.ball.x,y:w.ball.y};
@@ -1907,8 +1927,9 @@
    const lateKeeper=threat&&keeperHit===threat&&pressure<1.3&&gap>.42;
    // The keeper gets one decision on a late impact, not a new roll
    // every tick spent within tackle range. Reward better anticipation.
+   // A beaten defender usually pulls out instead of risking a dismissal.
    const lateRisk=lateKeeper&&inArea?clamp(.066+.00025*(trait.strictness-50)-.0004*skillDelta(threat.reflexes),.05,.08):0;
-   if(balanced&&threat&&(threat.row?pressure<(inArea?1.4:2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(behind?1.23:1)))){
+   if(balanced&&threat&&(threat.row?pressure<(inArea?1.4:2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
    }
