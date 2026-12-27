@@ -11,7 +11,7 @@
  --collector-edge:#83b9e5;--collector-bright:#cfeaff;--collector-ink:#f1fbff;--collector-label:#b8e9ff;
  --collector-rim:#183c61;--collector-gloss:#d4edff65;
  --collector-plate:linear-gradient(118deg,#214963 0%,#102b48 36%,#071729 100%);
- --collector-field:radial-gradient(ellipse at 52% 40%,#547fa8 0%,#2b5078 43%,#142b4a 76%,#0c192d 100%);
+ --collector-field:radial-gradient(ellipse at 74% 35%,#729ec837,transparent 60%),linear-gradient(153deg,#142b4a 0%,#315d86 54%,#0c192d 100%);
  --collector-pattern:linear-gradient(128deg,transparent 0 16%,#d8f4ff34 28%,transparent 49%,#93c8f21b 71%,transparent 90%),repeating-linear-gradient(132deg,#bce8ff0c 0 1px,transparent 1px 7px);
 }
 /* This sheet loads after the pack themes. Scope the reveal as well, so 
@@ -31,7 +31,7 @@
 }
 :is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-frame{display:none} /* No generic white wedge or duplicate metallic outlines. */
 :is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-portrait{
- bottom:22.1%;width:96%;left:2%;mix-blend-mode:normal;
+ bottom:21.5%;width:92%;left:4%;mix-blend-mode:normal;
  --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 92%,transparent 100%);
 }
 :is(.fe-card.card-art[data-edition="legend"],#game-app .fe-card.card-art[data-edition="legend"],#game-app #pack-reveal .fe-card.card-art[data-edition="legend"]) .card-portrait{
@@ -51,7 +51,7 @@
 :is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-rating-value[data-wide="true"] strong{font-size:17cqw}
 :is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-rating>.card-position{font-size:6.9cqw;margin-top:8%;font-weight:800;color:inherit}
 :is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-edition-mark{
- width:18%;height:14%;top:5.9%;right:7.5%;object-fit:contain;filter:drop-shadow(0 1px 1px #0b172b40);
+ width:20%;height:15%;top:5.2%;right:6.7%;object-fit:contain;filter:drop-shadow(0 1.5px 1px #08142166);
 }
 :is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-name{
  height:22%;padding:3% 6% 3%;gap:3%;background:var(--collector-plate);border-top:1px solid var(--collector-edge);color:#fff;z-index:3;
@@ -78,20 +78,29 @@
 .fe-card.card-art[data-series="ballon"]{--series-dark:#614117;--series-light:#efbd51;--collector-label:#fff1ab}
 .fe-card.card-art[data-series][data-edition="legend"]{
  --collector-rim:var(--series-dark);--collector-gloss:#ffffff45;--collector-edge:var(--series-light);--collector-bright:var(--collector-label);--collector-ink:white;
- --collector-field:radial-gradient(ellipse at 57% 57%,white 0%,var(--series-light) 38%,var(--series-dark) 76%);
+ --collector-field:radial-gradient(ellipse at 72% 38%,color-mix(in srgb,var(--series-light) 44%,transparent),transparent 62%),linear-gradient(153deg,var(--series-dark) 0%,color-mix(in srgb,var(--series-dark) 44%,var(--series-light)) 54%,color-mix(in srgb,var(--series-dark) 84%,#101b2b) 100%);
  --collector-plate:linear-gradient(120deg,var(--series-dark),#091224);
- --collector-pattern:linear-gradient(125deg,transparent 42%,#ffffff26 42.3%,transparent 59%);
+ --collector-pattern:linear-gradient(126deg,transparent 0 21%,#ffffff13 33%,transparent 52%),repeating-linear-gradient(132deg,#ffffff08 0 1px,transparent 1px 9px);
 }
 
 .fe-card.card-art[data-series] .card-rating{text-shadow:0 1px 3px #061020!important}
-.fe-card.card-art[data-series] .card-portrait,
-.fe-card.card-art[data-series] .pack-face,
-.fe-card.card-art[data-series] .pack-face img{opacity:1!important;mix-blend-mode:normal!important;filter:none!important}
-.fe-card.card-art[data-series][data-edition="legend"] .card-portrait:not(.card-initials){
- filter:var(--paper-filter,none) saturate(1.09) contrast(1.03)!important;
+/* Do not key out bright pixels across the whole athlete: that damages hair,
+   shirts and historical highlights. The collector matte only removes connected paper. */
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-portrait:not(.card-initials){
+ opacity:1!important; filter:none!important;
+ --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 97%,transparent 100%);
+ --sprite-horizontal:linear-gradient(to right,transparent var(--seam-left,0%),#000 var(--seam-left-fade,0%),#000 calc(100% - var(--seam-right-fade,0%)),transparent calc(100% - var(--seam-right,0%)));
 }
-.fe-card.card-art[data-series="pioneers"] .card-portrait{--sprite-horizontal:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
-.fe-card.card-art[data-series][data-edition="legend"] .card-portrait:not(.card-initials){--sprite-vertical:linear-gradient(transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 97%,transparent)}
-.fe-card.card-art[data-series="pioneers"][data-edition="legend"] .card-portrait:not(.card-initials){--sprite-vertical:linear-gradient(transparent,#000 15%,#000 96%,transparent)}
-
-.fe-card.card-art[data-series="pioneers"][data-edition="legend"] .card-portrait:not(.card-initials){--sprite-horizontal:radial-gradient(ellipse 66% 77% at 50% 65%,#000 59%,transparent 93%)}
+:is(.fe-card.card-art[data-edition="legend"]:not([data-series="pioneers"]),#game-app .fe-card.card-art[data-edition="legend"]:not([data-series="pioneers"]),#game-app #pack-reveal .fe-card.card-art[data-edition="legend"]:not([data-series="pioneers"])) .card-portrait.card-face-custom:not(:has(.collector-matte-ready)){
+ /* Short-lived, safe fallback while an original photo decodes. */
+ mix-blend-mode:multiply;
+}
+.fe-card.card-art[data-edition="legend"] .pack-face{background:transparent}
+.fe-card.card-art[data-edition="legend"] .pack-face.collector-matte-ready>img{visibility:hidden}
+.fe-card.card-art[data-edition="legend"] .collector-matte-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+:is(.fe-card.card-art[data-series="pioneers"],#game-app .fe-card.card-art[data-series="pioneers"],#game-app #pack-reveal .fe-card.card-art[data-series="pioneers"]) .card-portrait:not(.card-initials){
+ /* Sepia archives are not white-paper atlases. Keep the full head,
+    and feather only the narrow top and outer side boundaries. */
+ --sprite-vertical:linear-gradient(to bottom,transparent 0%,#000 3%,#000 97%,transparent 100%);
+ --sprite-horizontal:linear-gradient(to right,transparent,#000 13% 87%,transparent);
+}

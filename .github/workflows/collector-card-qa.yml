@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'player-cards.js'
+      - 'collector-portrait-matte.js'
+      - 'public/assets/brand/competitions/collector-*.svg'
+      - 'data/stadium-assets.js'
       - 'premium-player-cards.css'
       - 'game/legend-catalog.*'
       - 'game/player-packs.js'
@@ -25,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/collector-editions.test.cjs tests/legend-catalog.test.cjs tests/player-cards.test.cjs
+      - run: node --test tests/collector-matte-stadium.test.cjs tests/collector-editions.test.cjs tests/legend-catalog.test.cjs tests/player-cards.test.cjs
       - run: |
           npm install --no-save --package-lock=false playwright@1.55.0
           npx playwright install --with-deps chromium
@@ -34,7 +37,7 @@ jobs:
         run: |
           for i in $(seq 1 30); do
             html=$(curl -fsSL --max-time 10 'https://forzaeleven.com/game/?collector-qa=1' || true)
-            if printf '%s' "$html" | grep -qF 'premium-player-cards.css?v=collector3'; then
+            if printf '%s' "$html" | grep -qF 'premium-player-cards.css?v=collector4-relief'; then
               echo 'url=https://forzaeleven.com' >> "$GITHUB_OUTPUT"
               echo 'Testing production' >> "$GITHUB_STEP_SUMMARY"
               exit 0

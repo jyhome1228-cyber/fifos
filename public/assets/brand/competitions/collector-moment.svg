@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="One Moment">
+ <title>One Moment — cast-metal collector badge</title>
+ <defs>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1faff"/><stop offset=".22" stop-color="#75b9ed"/><stop offset=".40" stop-color="#e1faff"/><stop offset=".57" stop-color="#75b9ed"/><stop offset=".82" stop-color="#274b88"/><stop offset="1" stop-color="#75b9ed"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#75b9ed"/><stop offset=".48" stop-color="#274b88"/><stop offset="1" stop-color="#0a2450"/></linearGradient>
+  <radialGradient id="enamel" cx=".32" cy=".22" r=".95"><stop stop-color="#3971ba"/><stop offset=".58" stop-color="#0a2450"/><stop offset="1" stop-color="#081222"/></radialGradient>
+  <linearGradient id="relief" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#e1faff"/><stop offset=".38" stop-color="#e1faff"/><stop offset=".65" stop-color="#75b9ed"/><stop offset="1" stop-color="#274b88"/></linearGradient>
+  <linearGradient id="facet" x1="0" y1="0" x2="0" y2="1"><stop stop-color="white" stop-opacity=".52"/><stop offset=".5" stop-color="#e1faff" stop-opacity=".19"/><stop offset="1" stop-color="#0a2450" stop-opacity=".13"/></linearGradient>
+  <linearGradient id="glaze" x1="0" y1="0" x2="1" y2="1"><stop stop-color="white" stop-opacity=".24"/><stop offset=".48" stop-color="white" stop-opacity=".02"/><stop offset=".49" stop-color="white" stop-opacity="0"/></linearGradient>
+ </defs>
+ <!-- cast thickness, polished face, inset lip and colored enamel -->
+ <path d="M64 6 121 64 64 120 7 64Z" transform="translate(2 4)" fill="#0a2450" stroke="#0a2450" stroke-width="2.6" stroke-linejoin="round"/>
+ <path d="M64 6 121 64 64 120 7 64Z" transform="translate(1.5 2.5)" fill="url(#edge)" stroke="#274b88" stroke-width="1.8" stroke-linejoin="round"/>
+ <path d="M64 6 121 64 64 120 7 64Z" fill="url(#rim)" stroke="#274b88" stroke-width="1.7" stroke-linejoin="round"/>
+ <path d="M64 6 121 64 64 120 7 64Z" transform="translate(64 64) scale(.85) translate(-64 -64)" fill="url(#enamel)" stroke="#274b88" stroke-width="2.0" stroke-linejoin="round"/>
+ <path d="M64 6 121 64 64 120 7 64Z" transform="translate(64 64) scale(.81) translate(-64 -64)" fill="url(#glaze)" stroke="#e1faff" stroke-opacity=".34" stroke-width="1.1" stroke-linejoin="round"/>
+ <!-- Raised symbol: dark lower edge, thin light bevel, gold/silver relief. -->
+ <g transform="translate(64 64) scale(.78) translate(-64 -64)">
+  <path d="M64 23 72 55 105 64 72 73 64 105 55 73 23 64 55 55Z" transform="translate(1.4 3.2)" fill="#0a2450" stroke="#274b88" stroke-width="2.7" stroke-linejoin="round" fill-rule="evenodd"/>
+  <path d="M64 23 72 55 105 64 72 73 64 105 55 73 23 64 55 55Z" fill="url(#relief)" stroke="#e1faff" stroke-width="1.25" stroke-linejoin="round" fill-rule="evenodd"/>
+  <path d="M64 23 64 64 55 55ZM105 64 64 64 72 55ZM64 105 64 64 72 73ZM23 64 64 64 55 73Z" fill="url(#facet)" fill-rule="evenodd"/>
+ </g>
+ </svg>

@@ -33,8 +33,8 @@ test("all fifteen club filters, name search, ownership and page clamping",()=>{
 });
 test("all premium card faces, grades, OVR, edition marks and compact variants",()=>{
  for(const p of all){
-  const kind=p.collection==="star-challenger"?"challenger":"legend",markup=P.playerCard(p,base),path=kind==="challenger"?"star-challenger-mark.svg":"legendary-mark.svg";
-  assert(markup.includes('data-edition="'+kind+'"'));assert(markup.includes(path));
+  const kind=p.collection==="star-challenger"?"challenger":"legend",markup=P.playerCard(p,base),path="collector-"+p.collection+".svg";
+  assert(markup.includes('data-edition="'+kind+'"'));assert(markup.includes(path));assert(require('node:fs').existsSync(require('node:path').join(__dirname,'../public/assets/brand/competitions/',path)));
   assert(markup.includes(p.face.path));assert(markup.includes(p.nameKo));assert(markup.includes('<strong>'+p.overall+'</strong>'));
   assert.match(markup,/card-rating|card-position/);assert.equal(F.edition(p),kind);
   assert.doesNotMatch(F.art(p,null,base,{mini:true,portraitHtml:P.face(p,base)}),/data-edition|card-edition-mark|card-frame/);

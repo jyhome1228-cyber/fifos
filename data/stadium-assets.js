@@ -258,8 +258,12 @@
   "ESP1": {"ESP1-A":"STAD-20","ESP1-B":"STAD-08","ESP1-C":"STAD-16","ESP1-D":"STAD-31","ESP1-E":"STAD-36","ESP1-F":"STAD-08","ESP1-G":"STAD-11","ESP1-H":"STAD-08","ESP1-I":"STAD-31","ESP1-J":"STAD-31","ESP1-K":"STAD-03","ESP1-L":"STAD-19","ESP1-M":"STAD-31","ESP1-N":"STAD-03","ESP1-O":"STAD-39","ESP1-P":"STAD-07","ESP1-Q":"STAD-27","ESP1-R":"STAD-23","ESP1-S":"STAD-06","ESP1-T":"STAD-07"},
   "ESP2": {"ESP2-A":"STAD-02","ESP2-B":"STAD-06","ESP2-C":"STAD-06","ESP2-D":"STAD-02","ESP2-E":"STAD-18","ESP2-F":"STAD-10","ESP2-G":"STAD-07","ESP2-H":"STAD-18","ESP2-I":"STAD-06","ESP2-J":"STAD-10","ESP2-K":"STAD-26","ESP2-L":"STAD-02","ESP2-M":"STAD-07","ESP2-N":"STAD-02","ESP2-O":"STAD-10","ESP2-P":"STAD-18","ESP2-Q":"STAD-18","ESP2-R":"STAD-18"}
  };
+ // Special competitions use the same shared color/capacity catalogue.
+ // Choose elite venues for every 60k+ club; IDs also work before roster materialization.
+ byClub.LEGENDARY={"LEG-01":"STAD-16","LEG-02":"STAD-24","LEG-03":"STAD-20","LEG-04":"STAD-36","LEG-05":"STAD-12","LEG-06":"STAD-20","LEG-07":"STAD-04","LEG-08":"STAD-24","LEG-09":"STAD-20","LEG-10":"STAD-04","LEG-11":"STAD-08","LEG-12":"STAD-12","LEG-13":"STAD-16","LEG-14":"STAD-08","LEG-15":"STAD-40"};
+ byClub.STAR_CHALLENGER={"SC-01":"STAD-16","SC-02":"STAD-24","SC-03":"STAD-28","SC-04":"STAD-12","SC-05":"STAD-04","SC-06":"STAD-36","SC-07":"STAD-24","SC-08":"STAD-40","SC-09":"STAD-12","SC-10":"STAD-32","SC-11":"STAD-08","SC-12":"STAD-16","SC-13":"STAD-28","SC-14":"STAD-32","SC-15":"STAD-20"};
  const assignments=Object.freeze(Object.assign({},...Object.values(byClub)));
  Object.values(catalog).forEach(Object.freeze);Object.freeze(catalog);
- function resolve(club){const id=club?.id;if(typeof id==="string"&&Object.hasOwn(assignments,id))return catalog[assignments[id]];return /^LEG-\d{2}$/.test(id||"")&&Object.hasOwn(catalog,club?.stadium?.assetId)?catalog[club.stadium.assetId]:null;}
+ function resolve(club){const id=club?.id;if(typeof id==="string"&&Object.hasOwn(assignments,id))return catalog[assignments[id]];return typeof id==="string"&&Object.hasOwn(catalog,club?.stadium?.assetId)?catalog[club.stadium.assetId]:null;}
  root.FORZAStadiums=Object.freeze({catalog,assignments,resolve});
 })(globalThis);

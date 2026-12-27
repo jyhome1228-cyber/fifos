@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'game/legendary-league.js'
+      - 'data/stadium-assets.js'
       - 'game/star-challenger-league.js'
       - 'game/special-competition-rewards.js'
       - 'game/special-competition-ui.css'
@@ -46,9 +47,10 @@ jobs:
           # same revision as the checkout; otherwise exercise the actual checkout.
           css=$(grep -o 'special-competition-ui.css?v=[^"]*' game/index.html | head -1)
           js=$(grep -o 'src="./game.js?v=[^"]*' game/index.html | head -1)
+          venue=$(grep -o 'data/stadium-assets.js?v=[^"]*' game/index.html | head -1)
           for i in $(seq 1 36); do
             html=$(curl -fsSL --max-time 10 'https://forzaeleven.com/game/?special-qa=1' || true)
-            if printf '%s' "$html" | grep -qF "$css" && printf '%s' "$html" | grep -qF "$js"; then
+            if printf '%s' "$html" | grep -qF "$css" && printf '%s' "$html" | grep -qF "$js" && printf '%s' "$html" | grep -qF "$venue"; then
               echo 'url=https://forzaeleven.com' >> "$GITHUB_OUTPUT"
               echo 'Testing deployed revision'
               echo '### Target: deployed production game' >> "$GITHUB_STEP_SUMMARY"

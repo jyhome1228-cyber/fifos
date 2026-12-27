@@ -86,6 +86,14 @@ try{
  await click('[data-match-view="2d"]');
  await click('[data-action="prematch-next"]');
  await click('[data-action="prematch-next"]');
+
+ const stadium=page.locator('.prep-venue img.prep-stadium');
+ await stadium.waitFor({state:'visible',timeout:20000});
+ assert.ok(await stadium.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.getBoundingClientRect().width>0}));
+ const assignments=await page.evaluate(()=>Array.from({length:15},(_,i)=>String(i+1).padStart(2,"0")).flatMap(i=>["LEG-"+i,"SC-"+i]).map(id=>[id,FORZAStadiums.resolve({id})?.image]));
+ assert.equal(assignments.length,30);assert.ok(assignments.every(([,image])=>image?.includes("public/assets/stadiums/")));
+ assert.match(assignments.find(([id])=>id==="SC-02")[1],/burgundy-gold_elite/);
+ await photo('stadium');
  await click('[data-action="prematch-kickoff"]');
  await page.locator('[data-speed="4"]').waitFor({timeout:45000});
  await click('[data-speed="4"]');
