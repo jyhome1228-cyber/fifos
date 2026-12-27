@@ -105,7 +105,8 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // planted palm and folded knee return him to the run.
  // The leading boot is extended at ball contact. Get back over the
  // planted knee sooner when the tackler wins the ball.
- const t=clean&&sliding?(age<0?.29+age*1.4:.29+age*1.75):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.61):clean?age*(1.04+.16*speed)+.105:missed?age*.91+.075:
+ // Blend through the palm plant rather than pausing at each key.
+ const t=clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32):clean?age*(1.04+.16*speed)+.105:missed?age*.91+.075:
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
  const reachLoad=clean&&sliding?1:clean?.64+.23*smooth(.62,1.68,challenge.reach??1.4):missed?(sliding?1:.91):1;
  const w=reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
@@ -118,7 +119,9 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  rig.active=true;
  let i=0;
  while(i<keys.length-1&&keys[i][0]<t)i++;
- const a=keys[Math.max(0,i-1)],b=keys[i],u=i?smooth(a[0],b[0],t):0;
+ const a=keys[Math.max(0,i-1)],b=keys[i];
+ const linear=i?T.MathUtils.clamp((t-a[0])/(b[0]-a[0]),0,1):0;
+ const u=sliding&&!falling&&(clean||missed)?linear*(.68+.32*linear*(3-2*linear)):linear*linear*(3-2*linear);
  const pitch=a[1]+(b[1]-a[1])*u;
  const lateral=falling?(challenge.crossHit||0):0;
  const mirror=falling?lateral<0:!keeper&&challenge.leadLeft;
@@ -138,6 +141,18 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   const braceLoad=Math.abs(roll)*w;
   braceArm[3].rotateX(-.62*braceLoad);
   braceArm[4].rotateX(.45*braceLoad);
+ }else if(sliding&&(clean||missed)){
+  const braceArm=mirror?rig.right:rig.left;
+  const load=smooth(.42,.68,t)*(1-smooth(.68,.93,t))*w;
+  const rise=smooth(.64,.91,t)*(1-smooth(.91,1.22,t))*w;
+  // Load the palm before extending the trailing knee. A beaten
+  // defender looks back towards play as the shoulders unwind.
+  braceArm[4].rotateX(-.26*load+.16*rise);
+  braceArm[3].rotateZ(side*.16*load);
+  rig.spine.rotateX(.09*load-.07*rise);
+  rig.chest.rotateY(side*(.15*load-.12*rise));
+  rig.head.rotateY(side*(missed?.25:.11)*rise);
+  rig.head.rotateX(-.11*rise);
  }else if(keys===reach){
   const lead=mirror?rig.left:rig.right;
   lead[2].rotateY(side*.32*w*(1-smooth(.12,.32,t)));
