@@ -1,0 +1,47 @@
+name: Hidden skills PC and mobile QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'game/hidden-skills.js'
+      - 'game/hidden-skills.css'
+      - 'game/enhancement.js'
+      - 'tests/hidden-skills.test.cjs'
+      - 'tests/hidden-skills-browser.test.mjs'
+      - '.github/workflows/hidden-skills-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hidden-skills:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [checkout, production]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/hidden-skills.test.cjs
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - if: matrix.target == 'checkout'
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/hidden-skills-http.log 2>&1 &
+          node tests/hidden-skills-browser.test.mjs
+      - if: matrix.target == 'production'
+        env:
+          HS_QA_URL: https://forzaeleven.com
+        run: |
+          export HS_QA_VERSION="$(node -e 'const s=require("fs").readFileSync("game/index.html","utf8");console.log(s.match(/hidden-skills\.js\?v=([^"]+)/)[1])')"
+          node tests/hidden-skills-browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hidden-skills-${{ matrix.target }}
+          path: hidden-skills-qa-*.png
+          if-no-files-found: warn

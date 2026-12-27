@@ -139,11 +139,10 @@
   let n=0;for(const ch of p.id)n=(Math.imul(n,31)+ch.charCodeAt(0))>>>0;
   const keys=legacyPool(p.naturalPosition?{...p,position:p.naturalPosition}:p);return keys[n%keys.length];
  }
- function inspect(c,p){
+ function inspect(c,p,matches=root.FIFOSPlayerPacks.earned(c).matches){
   const book=c.hiddenSkills||{spent:0,players:{}},row=book.players[p.id]||{};
   const fixed=signature(p),size=fixed||root.FIFOSGrowth.trait(c,p.id)?2:1;
   const slots=Array.from({length:size},(_,i)=>i===0&&fixed?fixed:row.slots?.[i]||null);
-  const matches=root.FIFOSPlayerPacks.earned(c).matches;
   const balance=3+Math.floor(matches/5)-book.spent;
   return {fixed,slots,balance,remaining:5-matches%5,pending:row.pending,book};
  }
@@ -179,15 +178,15 @@
   return {...c,hiddenSkills:{...book,version:1,spent,rerolls,players:{...book.players,[p.id]:record}}};
  }
  const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
- function trigger(c,p){
-  const s=inspect(c,p),names=s.slots.filter(Boolean).map(k=>icon(k)+skills[k][0]);
-  return '<button type="button" class="hs-open" data-hidden-player="'+esc(p.id)+'"><b>히든 스킬</b><span>'+ (s.pending?"후보 선택 중":names.join(" · ")||"첫 장착 무료")+'</span><strong>'+names.length+' / '+s.slots.length+' ›</strong></button>';
+ function trigger(c,p,matches){
+  const s=inspect(c,p,matches),names=s.slots.filter(Boolean).map(k=>icon(k)+skills[k][0]);
+  return '<button type="button" class="hs-open" data-hidden-player="'+esc(p.id)+'"><b>히든 스킬</b><span class="hs-skill-status"'+(s.pending?' data-pending="true"':'')+'>'+ (s.pending?"후보 선택 중":names.join(" · ")||"첫 장착 무료")+'</span><strong>'+names.length+' / '+s.slots.length+' ›</strong></button>';
  }
  function wallet(c){const matches=root.FIFOSPlayerPacks.earned(c).matches;return {tickets:3+Math.floor(matches/5)-(c.hiddenSkills?.spent||0),ep:root.FIFOSEnhancement.ledger(c).balance};}
  function walletHtml(c){const w=wallet(c);return '<span>히든 스카우트권 <b>'+w.tickets+'장</b></span><span>보유 EP <b>'+w.ep.toLocaleString("ko-KR")+' EP</b></span>';}
  function view(c,players,portrait){
-  const list=players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id));
-  return '<section class="hs-management"><header><div><h1>히든 스킬</h1><p>보유 선수의 스킬을 장착하거나 교체할 수 있습니다.</p></div><div class="hs-page-wallet" data-hs-wallet>'+walletHtml(c)+'</div></header><div class="hs-roster">'+(list.map(p=>'<article class="hs-roster-row"><span class="hs-roster-photo">'+portrait(p)+'</span><div class="hs-roster-name"><strong>'+esc(p.nameKo||p.name)+'</strong><small>'+esc(p.position)+' · OVR '+Number(p.overall)+'</small></div>'+trigger(c,p)+'</article>').join("")||'<p>등록된 선수가 없습니다.</p>')+'</div></section>';
+  const list=players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id)),matches=root.FIFOSPlayerPacks.earned(c).matches;
+  return '<section class="hs-management"><header><div><h1>히든 스킬</h1><p>보유 선수의 스킬을 장착하거나 교체할 수 있습니다.</p></div><div class="hs-page-wallet" data-hs-wallet>'+walletHtml(c)+'</div></header><div class="hs-roster">'+(list.map(p=>'<article class="hs-roster-row"><span class="hs-roster-photo">'+portrait(p)+'</span><div class="hs-roster-name"><strong>'+esc(p.nameKo||p.name)+'</strong><small>'+esc(p.position)+' · OVR '+Number(p.overall)+'</small></div>'+trigger(c,p,matches)+'</article>').join("")||'<p>등록된 선수가 없습니다.</p>')+'</div></section>';
  }
  function open(p,get,save){
   const dialog=document.createElement("dialog"),careerId=get().id;
@@ -205,7 +204,7 @@
       (lock?'<em>레전드 고유</em>':q?'<em>'+(i===q.slot?'선택 중':'')+'</em>':'<button data-draw="'+i+'" '+(k&&s.balance<1?'disabled':'')+'>'+(k?'교체 · 1장':'무료 뽑기')+'</button>')+'</div>';
     }).join("")+
     (q?'<h3>후보 3개 중 하나를 선택하세요</h3><div class="hs-choices">'+q.ids.map(k=>'<button data-equip="'+k+'">'+desc(k)+'<b>'+(s.slots[q.slot]?'교체하기':'장착하기')+'</b></button>').join("")+'</div>'+
-     (confirmReroll?'<div class="hs-reroll-confirm"><span>현재 후보 3개를 교체하고 '+rerollCost()+' EP를 사용합니다.</span><button type="button" data-reroll-confirm>다시 뽑기 확정</button><button type="button" data-reroll-cancel>취소</button></div>':'<div class="hs-reroll"><span>'+(ep<rerollCost()?'EP가 부족합니다.':'현재 후보 대신 새 후보 3개를 받습니다.')+'</span><button type="button" data-reroll '+(ep<rerollCost()?'disabled':'')+'>다시 뽑기 · '+rerollCost()+' EP</button></div>')+
+     (confirmReroll?'<div class="hs-reroll-confirm"><span>현재 후보 3개를 다시 구성하고 '+rerollCost()+' EP를 사용합니다.'+(p.position==="GK"?' 골키퍼는 일부 후보가 다시 등장할 수 있습니다.':'')+'</span><button type="button" data-reroll-confirm>다시 뽑기 확정</button><button type="button" data-reroll-cancel>취소</button></div>':'<div class="hs-reroll"><span>'+(ep<rerollCost()?'EP가 부족합니다.':'후보 3개를 다시 구성합니다.')+'</span><button type="button" data-reroll '+(ep<rerollCost()?'disabled':'')+'>다시 뽑기 · '+rerollCost()+' EP</button></div>')+
      (s.slots[q.slot]?'<button class="hs-keep" data-keep>기존 유지 · 후보 포기</button>':'')+'<p>닫아도 후보가 저장됩니다. 선택하면 나머지 후보는 사라집니다.</p>':
      '<p>슬롯마다 첫 뽑기는 무료입니다. 교체 후보를 뽑으면 1장이 사용되며 기존 스킬을 유지해도 반환되지 않습니다. 공식 리그·컵 합산 5경기마다 1장을 받습니다.</p>')+
     '<p>실시간 경기에서 조건을 만족하면 자동 발동합니다. 같은 판정에는 스킬 하나만 적용됩니다.</p><output role="status">'+esc(note)+'</output></section>';
