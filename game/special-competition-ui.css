@@ -76,3 +76,86 @@
 }
 @media(max-width:340px){.sp-hub-grid{grid-template-columns:1fr}.sp-hub-card{min-height:150px}.sp-hub-brand{width:185px}}
 @media(prefers-reduced-motion:reduce){.sp-hub-card,.sp-tabs button{transition:none}}
+
+/* Live-site QA: scope contrast and action hierarchy above the generic club theme. */
+#game-app .sp-page .button.primary:is([data-legendary="enter"],[data-legendary="play"],[data-challenger="enter"],[data-challenger="play"]):enabled{
+ background:var(--sp-accent)!important;color:#101b2e!important;border-color:var(--sp-accent)!important;box-shadow:none;font-weight:800;border-radius:0;min-height:44px
+}
+#game-app .sp-page .button.primary:is([data-legendary="enter"],[data-legendary="play"],[data-challenger="enter"],[data-challenger="play"]):enabled:hover{
+ background:#fff!important;color:#101b2e!important;border-color:#fff!important
+}
+.sp-page.sp-entered .sp-hero{min-height:142px;padding:15px 26px;grid-template-columns:minmax(0,1fr) minmax(86px,22%)}
+.sp-page.sp-entered .sp-brand{width:min(220px,100%);max-height:64px;margin-bottom:7px}
+.sp-page.sp-entered .sp-hero h1{font-size:clamp(19px,2vw,25px);margin-bottom:6px}
+.sp-page.sp-entered .sp-hero p{display:none}
+.sp-page.sp-entered .sp-meta{margin-bottom:0}
+.sp-page.sp-entered .sp-meta span:last-child{display:none}
+.sp-page.sp-entered .sp-meta span:nth-child(2){border:0}
+.sp-page.sp-entered .sp-trophy{height:112px;max-width:150px}
+.sp-page.sp-entered .ll-status,.sp-page.sp-entered .sp-hero [data-tab="packs"]{margin-top:12px}
+.sp-page.sp-running .sp-hero{order:-4}
+.sp-page.sp-running .sp-next-match{order:-3}
+.sp-page.sp-running :is(.sp-status-strip,.sc-stats){order:-2}
+.sp-page.sp-running .sc-progress{order:-1}
+#game-app .sp-page .sp-next-match{display:grid;grid-template-columns:minmax(135px,.75fr) minmax(220px,1.4fr) minmax(160px,auto);align-items:center;gap:20px;border-left-width:3px;padding:16px 19px}
+#game-app .sp-page .sp-next-match .ll-versus{gap:35px}
+#game-app .sp-page .sp-next-match .sc-versus{justify-content:center;margin:0;gap:14px}
+#game-app .sp-page .sp-next-match .sc-versus>span{flex-direction:column;text-align:center;min-width:0;width:116px;overflow-wrap:anywhere;line-height:1.35;color:#fff}
+#game-app .sp-page .sp-next-match .sc-actions{justify-content:flex-end;gap:8px}
+#game-app .sp-page .sp-next-match .sc-match-mark{width:48px;height:48px}
+#game-app .sp-page .sp-next-match .ll-match-actions .button,#game-app .sp-page .sp-next-match .sc-actions .button{min-height:44px}
+#game-app .sp-page .sp-next-match .sc-next-head{display:contents}
+#game-app .sp-page .sp-next-match .sc-next-head>small{color:var(--sp-accent);font-weight:750;font-size:13px}
+#game-app .sp-page .sp-next-match .ll-versus b{color:#fff}
+#game-app .sp-page .sp-next-match .ll-versus small{color:#b8cada}
+#game-app .sp-page .sc-table-scroll{border:1px solid #37506b;scrollbar-color:#6887a7 #16283e}
+#game-app .sp-page .sc-table-scroll table{background:#172940;border-collapse:separate;border-spacing:0}
+#game-app .sp-page .sc-table-scroll table th{background:#243b57!important;color:#dcdfeb!important;font-weight:750;padding:11px 7px}
+#game-app .sp-page .sc-table-scroll table td{background:#14253a!important;color:#e1ebf5!important;border-color:#334761;padding:10px 7px}
+#game-app .sp-page .sc-table-scroll table tr:nth-child(even):not(.sc-own) td{background:#192c43!important}
+#game-app .sp-page .sc-table-scroll table tr.sc-own td{background:#2b4d6b!important;color:#fff!important}
+#game-app .sp-page .sc-table-scroll table td b{color:inherit!important}
+#game-app .sp-page .sc-table-scroll table td:last-child{color:#aee0ff!important;font-weight:800}
+#game-app .sp-page .sc-table-scroll .sc-team small{color:#c0e8ff;font-weight:700}
+#game-app .sp-page .sp-table-hint{display:none;margin:4px 0 8px;font-size:11px;color:#b8c8db}
+#game-app .sp-page .ll-bracket .ll-node .ll-side{color:#f0f5ff}
+#game-app .sp-page .ll-bracket .ll-node .ll-side.is-winner{color:#ffe2a8}
+#game-app #crown-show:is([data-special-cup="LEGENDARY"],[data-special-cup="STAR-CHALLENGER"]) :is(.night-mark,.cup-night-mark){filter:none!important}
+#game-app .sp-match-receipt{grid-column:1/-1;order:2;display:grid;grid-template-columns:minmax(180px,auto) minmax(0,1fr);gap:14px;align-items:center;margin:0;padding:12px 15px;border:1px solid #c6d2df;border-left:3px solid var(--sp-accent);background:#fff;color:#203047}
+#game-app .sp-match-receipt>header{display:flex;align-items:center;gap:10px}
+#game-app .sp-match-receipt>header h3{font-size:14px;color:#172c43;margin:0}
+#game-app .sp-match-receipt>header small{font-size:11px;color:#52677d}
+#game-app .sp-match-receipt .sp-receipt-mark{width:42px;height:42px;object-fit:contain;flex:none}
+#game-app .sp-match-receipt>.sp-receipt-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:7px;padding:0;min-width:0}
+#game-app .sp-match-receipt .sp-receipt-items article{display:grid;gap:4px;min-width:0;padding:8px 10px;background:#f1f5f9;border:1px solid #dbe3ec}
+#game-app .sp-match-receipt .sp-receipt-items span{font-size:11px;color:#4c6379}
+#game-app .sp-match-receipt .sp-receipt-items b{font-size:13px;line-height:1.4;color:#745018;text-align:left;overflow-wrap:anywhere}
+#game-app .sp-match-receipt.sp-challenger .sp-receipt-items b{color:#18577d}
+@media(max-width:900px){
+ #game-app .sp-page .sp-next-match{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px}
+ #game-app .sp-page .sp-next-match :is(.ll-match-actions,.sc-actions){grid-column:1/-1;display:grid;grid-template-columns:1fr 1.5fr;justify-content:stretch}
+ #game-app .sp-match-receipt{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@media(max-width:520px){
+ .sp-page.sp-entered .sp-hero{min-height:116px;padding:12px;grid-template-columns:minmax(0,1fr) 72px}
+ .sp-page.sp-entered .sp-brand{width:min(180px,100%);max-height:49px;margin-bottom:5px}
+ .sp-page.sp-entered .sp-hero h1{font-size:18px;margin-bottom:4px}
+ .sp-page.sp-entered .sp-trophy{height:84px}
+ #game-app .sp-page .sp-next-match{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
+ #game-app .sp-page .sp-next-match .sc-next-head>small{font-size:12px}
+ #game-app .sp-page .sp-next-match .ll-match-actions,#game-app .sp-page .sp-next-match .sc-actions{gap:7px;grid-template-columns:1fr 1.35fr}
+ #game-app .sp-page .sp-next-match .ll-versus{gap:34px}
+ #game-app .sp-page .sp-next-match :is(.ll-versus,.sc-versus)>*{min-width:0}
+ #game-app .sp-page .sp-next-match :is(.ll-match-mark,.sc-match-mark){width:42px;height:42px}
+ #game-app .sp-page .sp-next-match .button{font-size:12px;padding:9px 7px}
+ #game-app .sp-page .sc-table-scroll table{min-width:620px}
+ #game-app .sp-page .sc-table-scroll table th:last-child,#game-app .sp-page .sc-table-scroll table td:last-child{position:sticky;right:0;border-left:1px solid #55728a;z-index:1;min-width:48px}
+ #game-app .sp-page .sp-table-hint{display:block}
+ #game-app .sp-match-receipt{order:1;padding:10px;gap:9px}
+ #game-app .sp-match-receipt>.sp-receipt-items{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+ #game-app .result-fulltime:has(.sp-match-receipt)>.ft-stage{order:-3}
+ #game-app .result-fulltime:has(.sp-match-receipt)>.match-prize.result-receipt{order:-2}
+ #game-app .result-fulltime>.sp-match-receipt{order:-1}
+}
