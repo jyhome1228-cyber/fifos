@@ -32,8 +32,8 @@ try{
  if(await local.isVisible())await local.click();
  await start.click({timeout:45000});await page.locator('#manager').fill('컬렉터 QA');
  await button('프로필 선택');await page.getByRole('button',{name:/마커스 휘트필드/}).click();
- await button('감독 선택 완료');await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();
- await button('국가 선택 완료');await click('[data-league="ENG3"]');await button('리그 선택 완료');
+ await button('감독 선택 완료');await page.locator('[data-club]').first().waitFor({timeout:30000});
+ assert.equal(await page.evaluate(()=>state.league),'ENG3');
  await page.getByRole('button',{name:/애슈본 FC/}).click();await button('이 구단 선택');await button('커리어 시작');
  await page.locator('.sp-hub-grid').waitFor({timeout:45000});
  await page.locator('.hub-tactics:visible,[data-tab="lineup"]:visible').first().click();

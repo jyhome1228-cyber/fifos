@@ -84,3 +84,16 @@
  #game-app .om-daily .om-header p{grid-area:2/1/3/-1;margin:0}
  #game-app .om-daily .om-head-actions{grid-area:1/2}
 }
+
+/* Season challenges and the new manager's welcome tour. */
+#game-app .om-welcome{display:flex;align-items:center;gap:16px;margin:0 0 16px;padding:18px 20px;background:#fff;border:1px solid #cbd8e5;border-left:4px solid #b28a3c;color:#163857}
+#game-app .om-welcome>div{flex:1;min-width:0}
+#game-app .om-welcome small{font-size:11px;color:#8a6b36;font-weight:700}
+#game-app .om-welcome h2{font-size:19px;line-height:1.4;margin:4px 0 6px;word-break:keep-all;letter-spacing:-.03em;color:#163857}
+#game-app .om-welcome p{font-size:13px;color:#4a6178;margin:0;line-height:1.55;word-break:keep-all}
+#game-app .om-welcome .om-claim{max-width:none;white-space:nowrap;background:#183755;color:white;border:1px solid #183755;border-radius:0;min-height:40px}
+.om-tour-skip{background:none;border:0;font:inherit;font-size:12px;color:#526b82;cursor:pointer;white-space:nowrap;text-decoration:underline;padding:8px}
+.om-season-nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 0}
+.om-season-nav .is-current{background:#183755;color:#fff}
+#game-app .om-season .om-copy strong small{font-weight:500;color:#bfcde0}
+@media(max-width:760px){#game-app .om-welcome{flex-wrap:wrap;gap:8px;padding:13px 12px}#game-app .om-welcome>div{flex-basis:100%}#game-app .om-welcome h2{font-size:16px}#game-app .om-welcome p{font-size:12px}#game-app .om-welcome .om-claim{min-height:44px}#game-app .om-season .om-header{display:grid;grid-template-columns:1fr auto;gap:2px 6px}#game-app .om-season .om-header>div:first-child{display:contents}#game-app .om-season .om-header p{grid-area:2/1/3/-1;margin:0}#game-app .om-season .om-head-actions{grid-area:1/2}}

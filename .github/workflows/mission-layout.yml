@@ -2,7 +2,7 @@ name: Mission receipt layout
 on:
   push:
     branches: [main]
-    paths: ['game/onboarding-missions.css','tests/mission-layout.mjs','.github/workflows/mission-layout.yml']
+    paths: ['game/onboarding-missions.css','game/onboarding-missions.js','tests/season-challenges.test.cjs','tests/onboarding-days.test.cjs','tests/mission-layout.mjs','.github/workflows/mission-layout.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --test tests/season-challenges.test.cjs tests/onboarding-days.test.cjs tests/onboarding-missions.test.cjs
       - run: |
           npm install --no-save --package-lock=false playwright@1.55.0
           npx playwright install chromium --with-deps

@@ -50,51 +50,8 @@ pointer("pointerup",100,53);assert.equal(ctx.__test.selection().coach,"COACH005"
 dragTrack.querySelectorAll=()=>[];
 pointer("pointerdown",100,50);pointer("pointermove",1000,53);pointer("pointerup",1000,53);assert.equal(ctx.__test.selection().coach,coach.id);
 
-click({action:"next"});assert.equal(ctx.__test.step(),2);assert.ok(node.innerHTML.includes(manager.trim()+"님"));assert.equal(ctx.__test.selection().manager,manager.trim());assert.match(node.innerHTML,/draft-region-preview/);assert.match(node.innerHTML,/리그 구성/);assert.match(node.innerHTML,/국가를 선택하세요/);assert.match(node.innerHTML,/career-setup/);assert.match(node.innerHTML,/onboarding-scene/);assert.match(node.innerHTML,/data-orbit-view="grid"/);assert.match(node.innerHTML,/setup-country-flag flag-eng/);assert.doesNotMatch(node.innerHTML,/draft-orbit-jump/);assert.match(node.innerHTML,/data-country="GER"[^>]*disabled/);
-click({country:"GER"});assert.equal(ctx.__test.selection().country,"");click({action:"next"});assert.equal(ctx.__test.step(),2);
-click({orbitView:"rail"});assert.match(node.innerHTML,/data-orbit-layout="rail"/);pointer("pointerdown",300,50);pointer("pointermove",100,53);pointer("pointerup",100,53);assert.equal(ctx.__test.selection().country,"FRA");pointer("pointerdown",100,50);pointer("pointermove",300,53);pointer("pointerup",300,53);assert.equal(ctx.__test.selection().country,"ENG");assert.match(node.innerHTML,/data-orbit-kind="country"/);assert.match(node.innerHTML,/data-region-reveal="true"/);click({orbitView:"grid"});assert.equal(ctx.__test.selection().country,"ENG");click({action:"next"});assert.equal(ctx.__test.step(),3);
-assert.match(node.innerHTML,/draft-league-crests/);
-assert.match(node.innerHTML,/data-orbit-layout="grid"/);
-assert.match(node.innerHTML,/크라운 리그 원 · 잉글랜드 3부 리그 · 18개 구단/);
-assert.match(node.innerHTML,/첫 시즌을 시작할 잉글랜드 3부 리그를 확인하세요/);
-assert.equal(ctx.__test.selection().league,"ENG3");
-click({orbitView:"rail"});
-for(const [from,to] of [[300,100],[100,300]]){
- pointer("pointerdown",from,50);pointer("pointermove",to,53);pointer("pointerup",to,53);
- assert.equal(ctx.__test.selection().league,"ENG3");
-}
-click({orbitView:"grid"});
-click({action:"back"});
-ctx.__test.setup(world);
-for(const [country,starter] of Object.entries({GER:"GER2",FRA:"FRA2",ITA:"ITA2",ENG:"ENG3"})){
- click({country});
- click({action:"next"});
- assert.equal(ctx.__test.step(),3);
- assert.equal(ctx.__test.selection().league,starter);
- assert.equal(ctx.__test.selection().club,"","changing country clears the previous club");
- assert.match(node.innerHTML,/data-orbit-kind="league"/);
- assert.doesNotMatch(node.innerHTML,/data-action="next" disabled/);
- for(const l of world.filter(l=>l.id.startsWith(country))){
-  const tag=node.innerHTML.match(new RegExp('<button [^>]*data-league="'+l.id+'"[^>]*>'))?.[0];
-  assert.ok(tag,l.id);
-  assert.equal(tag.includes('aria-pressed="true"'),l.id===starter,l.id);
-  assert.equal(tag.includes('disabled'),l.id!==starter,l.id);
-  assert.ok(tag.includes(core.COUNTRIES[country]+" "+l.id.slice(3)+"부 리그"),l.id);
-  click({league:l.id});
-  assert.equal(ctx.__test.selection().league,starter);
- }
- click({league:country==="ENG"?"FRA2":"ENG3"});
- assert.equal(ctx.__test.selection().league,starter);
- click({action:"next"});
- assert.equal(ctx.__test.step(),4);
- if(country!=="ENG"){
-  const id=world.find(l=>l.id===starter).teams[0].id;
-  click({club:id});
-  assert.equal(ctx.__test.selection().club,id);
-  click({action:"back"});
-  click({action:"back"});
- }
-}
+click({action:"next"});assert.equal(ctx.__test.step(),4);assert.equal(ctx.__test.selection().country,"ENG");assert.equal(ctx.__test.selection().league,"ENG3");assert.match(node.innerHTML,/첫 커리어는 잉글랜드 3부에서 시작합니다/);
+click({action:"back"});assert.equal(ctx.__test.step(),1);click({action:"next"});assert.equal(ctx.__test.step(),4);
 assert.match(node.innerHTML,/구단을 선택하세요/);assert.match(node.innerHTML,/구단 미리보기/);assert.match(node.innerHTML,/draft-club-rating/);assert.equal((node.innerHTML.match(/data-club="/g)||[]).length,league.teams.length);
 click({action:"next"});assert.equal(ctx.__test.step(),4);
 assert.match(node.innerHTML,/data-club-reveal="false"/);assert.doesNotMatch(node.innerHTML,/class="draft-club-reveal"/);
@@ -115,7 +72,8 @@ node.insertAdjacentHTML=(position,markup)=>{assert.equal(position,"beforeend");a
 node.querySelector=s=>s===".appointment-handoff"?overlay:null;
 click({action:"start"});
 assert.equal(ctx.__test.error(),"");
-assert.equal(storage.getItem("fe.welcome.received.v1"),"1");
+assert.equal(storage.getItem("forza.firstCareerCreated"),"1");
+assert.equal(ctx.__test.career().leagueId,"ENG3");assert.equal(ctx.__test.career().welcomeTour.step,0);
 assert.equal(ctx.__test.career().welcomeBundle,1);
 assert.equal(handoffs,1);animationEnd({target:overlay});assert.ok(removed);click({action:"start"});ctx.__test.rerender();assert.equal(handoffs,1);
 assert.equal(ctx.__test.page(),"dashboard");assert.equal(ctx.__test.career().clubId,team.id);assert.equal(ctx.__test.career().managerProfileId,coach.id);assert.equal(ctx.__test.career().manager,manager.trim());assert.equal(ctx.FIFOSCore.read(storage).length,1);
@@ -123,6 +81,10 @@ assert.equal(ctx.__test.page(),"dashboard");assert.equal(ctx.__test.career().clu
 const savedId=ctx.__test.career().id;
 click({action:"launch"});assert.equal(ctx.__test.page(),"launch");assert.ok(node.innerHTML.includes('data-save="'+savedId+'">'));assert.ok(node.innerHTML.includes(team.nameKo));assert.equal((node.innerHTML.match(/class="career-slot-open"/g)||[]).length,1);assert.match(node.innerHTML,/이어하기/);assert.ok(node.innerHTML.includes('data-career-id="'+savedId+'"'));
 click({action:"saves"});assert.equal(ctx.__test.page(),"saves");assert.match(node.innerHTML,/data-welcome-mode="saves"/);assert.match(node.innerHTML,/저장된 커리어/);assert.ok(node.innerHTML.includes('data-save="'+savedId+'"'));click({save:savedId});assert.equal(ctx.__test.page(),"dashboard");assert.equal(ctx.__test.career().id,savedId);
+// Additional career can choose any ready league.
+click({action:"new"});listeners.get("input")({target:{id:"manager",value:"추가 감독"}});click({action:"next"});click({coach:coach.id});click({action:"next"});assert.equal(ctx.__test.step(),2);
+click({country:"ENG"});click({action:"next"});assert.equal(ctx.__test.step(),3);click({league:"ENG1"});assert.equal(ctx.__test.selection().league,"ENG1");click({action:"back"});click({country:"GER"});click({action:"next"});assert.equal(ctx.__test.selection().league,"GER1");
+click({action:"launch"});
 // Startup restrictions must not hide a career already playing in another division.
 const top=world.find(l=>l.id==="ENG1");
 core.write(storage,core.createCareer("기존 감독",top,top.teams[0].id,"existing"));

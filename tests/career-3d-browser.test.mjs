@@ -25,13 +25,9 @@ try {
  await text('프로필 선택');
  await page.getByRole('button',{name:/마커스 휘트필드/}).click();
  await text('감독 선택 완료');
- await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();
- await text('국가 선택 완료');
- assert.ok(await page.locator('[data-league="ENG1"]').isDisabled());
- if(!await page.locator('[data-league="ENG3"]').isDisabled())throw Error("ENG3 must be locked for a new career");
- await page.locator('[data-league="ENG4"]').click();
- await text('리그 선택 완료');
- await page.getByRole('button',{name:/앰버리 FC/}).click();
+ await page.locator('[data-club]').first().waitFor({timeout:30000});
+ assert.equal(await page.evaluate(()=>state.league),'ENG3');
+ await page.getByRole('button',{name:/애슈본 FC/}).click();
  await text('이 구단 선택');
  await text('커리어 시작');
  await click('[data-action="simulate"]');

@@ -55,10 +55,10 @@
  const folded=new Map(),selected=new Map();
  const prefKey=(c,section)=>"forza.mission.fold."+section+"."+c.id;
  function isFolded(c,section){const key=prefKey(c,section);if(folded.has(key))return folded.get(key);try{return root.localStorage?.getItem(key)==="1"}catch{return false}}
- function toggle(c,section){if(!["debut","daily"].includes(section))return;const key=prefKey(c,section),value=!isFolded(c,section);folded.set(key,value);try{root.localStorage?.setItem(key,value?"1":"0")}catch{}}
+ function toggle(c,section){if(!["debut","daily","season"].includes(section))return;const key=prefKey(c,section),value=!isFolded(c,section);folded.set(key,value);try{root.localStorage?.setItem(key,value?"1":"0")}catch{}}
  function selectDay(c,id){if(DAY_BY_ID.has(id))selected.set(c.id,id);}
  function toggleMarkup(c,section){const open=!isFolded(c,section);return '<button type="button" class="om-fold" data-onboard-toggle="'+section+'" aria-expanded="'+open+'" aria-controls="om-body-'+section+'">'+(open?"접기":"펼치기")+'<span aria-hidden="true">'+(open?"−":"+")+'</span></button>';}
- function reward(c,id){return BY_ID.get(id)||DAY_BY_ID.get(id);}
+ function reward(c,id){return BY_ID.get(id)||DAY_BY_ID.get(id)||SEASON_BY_ID.get(id);}
  function receipts(c){return [...new Set(c.onboardingMissions?.version===1&&Array.isArray(c.onboardingMissions.claimed)?c.onboardingMissions.claimed:[])].filter(id=>BY_ID.has(id));}
  function facts(c){
   const own=f=>[f?.home,f?.away].includes(c.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)&&f.homeGoals>=0&&f.awayGoals>=0;
@@ -83,10 +83,89 @@
  }
  function totals(c){
   const out={tickets:0,ep:0,packs:{}};
-  for(const m of [...receipts(c).map(id=>BY_ID.get(id)),...dailyReceipts(c).map(id=>DAY_BY_ID.get(id))]){out.tickets+=m.tickets||0;out.ep+=m.ep||0;for(const [key,n] of Object.entries(m.packs||{}))out.packs[key]=(out.packs[key]||0)+n;}
+  for(const m of [...receipts(c).map(id=>BY_ID.get(id)),...dailyReceipts(c).map(id=>DAY_BY_ID.get(id)),...seasonReceipts(c).map(x=>x.m)]){out.tickets+=m.tickets||0;out.ep+=m.ep||0;for(const [key,n] of Object.entries(m.packs||{}))out.packs[key]=(out.packs[key]||0)+n;}
   return out;
  }
- function packKeys(c,packId){const keys=[];for(const id of receipts(c))for(let i=1;i<=(BY_ID.get(id).packs?.[packId]||0);i++)keys.push("onboarding/"+id+"/"+packId+"/"+i);for(const id of dailyReceipts(c))for(let i=1;i<=(DAY_BY_ID.get(id).packs?.[packId]||0);i++)keys.push("onboarding-days/"+id+"/"+packId+"/"+i);return keys;}
+ function packKeys(c,packId){const keys=[];for(const id of receipts(c))for(let i=1;i<=(BY_ID.get(id).packs?.[packId]||0);i++)keys.push("onboarding/"+id+"/"+packId+"/"+i);for(const id of dailyReceipts(c))for(let i=1;i<=(DAY_BY_ID.get(id).packs?.[packId]||0);i++)keys.push("onboarding-days/"+id+"/"+packId+"/"+i);for(const {season,id,m} of seasonReceipts(c))for(let i=1;i<=(m.packs?.[packId]||0);i++)keys.push("season-challenge/"+season+"/"+id+"/"+packId+"/"+i);return keys;}
+
+ // Season challenges are independent from debut/daily receipts. Only seasons
+ // visited after this feature was introduced are tracked; pending rewards survive rollover.
+ const SEASON=Object.freeze([
+  {id:"streak3",title:"승리의 흐름",detail:"정규 리그 3연승",target:3,metric:"streak",tickets:10,tab:"match",action:"경기 준비"},
+  {id:"streak5",title:"멈출 수 없는 질주",detail:"정규 리그 5연승",target:5,metric:"streak",packs:{sc60:1},tab:"match",action:"경기 준비"},
+  {id:"youth",title:"미래의 주역",detail:"23세 이하 선수 1명 리그 5경기 출전 및 성장 2 PT 배분",target:1,metric:"youth",packs:{sc70:1},tab:"training",action:"선수 성장"},
+  {id:"wins10",title:"승점의 설계자",detail:"정규 리그 10승",target:10,metric:"wins",ep:2000,tab:"match",action:"경기 준비"},
+  {id:"title",title:"리그 챔피언",detail:"정규 리그 최종 1위",target:1,metric:"title",packs:{special85:1},ep:5000,tab:"standings",action:"리그 순위"},
+  {id:"promotion",title:"더 높은 무대로",detail:"시즌 결산에서 상위 리그 승격",target:1,metric:"promotion",packs:{legendary:1},tickets:20,tab:"world",action:"시즌 결산"},
+  {id:"top4",title:"최고의 무대",detail:"1부 리그 정규 시즌 최종 4위 이내",target:1,metric:"top4",packs:{legendary:1},tickets:20,tab:"standings",action:"리그 순위"}
+ ].map(Object.freeze));
+ const SEASON_BY_ID=new Map(SEASON.map(m=>[m.id,m]));
+ const seasonRecords=c=>c.seasonChallenges?.version===1&&c.seasonChallenges.records?c.seasonChallenges.records:{};
+ const alloc=c=>Object.fromEntries(Object.entries(c.growth?.allocations||{}).map(([id,v])=>[id,Object.values(v||{}).reduce((n,x)=>n+(Number.isInteger(x)&&x>0?x:0),0)]));
+ function leagueProgress(c){
+  let wins=0,streak=0,run=0;const apps={};
+  const fixtures=(c.fixtures||[]).filter(f=>[f.home,f.away].includes(c.clubId)).sort((a,b)=>a.round-b.round);
+  for(const f of fixtures){
+   if(!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals)||f.homeGoals<0||f.awayGoals<0){run=0;continue;}
+   const home=f.home===c.clubId,side=home?"home":"away";
+   if(home?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals){wins++;streak=Math.max(streak,++run);}else run=0;
+   const rated=f.report?.ratings?.[side],fit=f.report?.fitness?.[side],rows=Array.isArray(rated)&&rated.length?rated:Array.isArray(fit)?fit:[];
+   const ids=new Set(rows.filter(r=>Array.isArray(r)?Number(r[2])>0:Number(r?.minutes)>0).map(r=>Array.isArray(r)?r[0]:r.id).filter(Boolean));
+   for(const id of ids)apps[id]=(apps[id]||0)+1;
+  }
+  return {wins,streak,apps};
+ }
+ function syncSeason(c,players=[]){
+  if(!c?.season||!c.leagueId)return c;
+  const records=seasonRecords(c),old=records[c.season],baseline=old?.baseline||alloc(c),a=alloc(c),p=leagueProgress(c);
+  const candidates=players.filter(x=>Number.isFinite(x.age)&&x.age<=23&&x.age>=15&&!x.id?.startsWith("LEG-")).map(x=>({id:x.id,name:x.nameKo||x.name||"",played:p.apps[x.id]||0,pt:Math.max(0,(a[x.id]||0)-(baseline[x.id]||0))}));
+  candidates.sort((x,y)=>(Math.min(5,y.played)/5+Math.min(2,y.pt)/2)-(Math.min(5,x.played)/5+Math.min(2,x.pt)/2));
+  const best=candidates[0]||null,youth=!!old?.youth||candidates.some(x=>x.played>=5&&x.pt>=2);
+  const final=root.FIFOSWorldSeason?.leagueRewardResult?.(c);
+  const next={league:c.leagueId,baseline,wins:p.wins,streak:p.streak,youth,best,title:!!old?.title||final?.rank===1,top4:!!old?.top4||!!(final&&final.rank<=4&&String(c.leagueId).endsWith("1")),claimed:old?.claimed||[]};
+  if(old&&JSON.stringify(old)===JSON.stringify(next))return c;
+  return {...c,seasonChallenges:{version:1,records:{...records,[c.season]:next}}};
+ }
+ function seasonRows(c,season=c.season){
+  const r=seasonRecords(c)[season];if(!r)return [];
+  const history=(c.seasonHistory||[]).find(h=>h.season===season),old=history&&root.FIFOSWorldSeason?.seasonRecord?.(history,c.clubId);
+  const promotion=!!old?.up,rank=old?.row?.rank;
+  const metrics={streak:r.streak,wins:r.wins,youth:r.youth?1:0,title:r.title||rank===1?1:0,promotion:promotion?1:0,top4:r.top4||!!(rank&&rank<=4&&String(r.league).endsWith("1"))?1:0};
+  return SEASON.filter(m=>m.id!==(String(r.league).endsWith("1")?"promotion":"top4")).map(m=>({...m,progress:Math.min(m.target,metrics[m.metric]||0),done:(metrics[m.metric]||0)>=m.target||r.claimed.includes(m.id),claimed:r.claimed.includes(m.id),best:r.best,archived:season!==c.season}));
+ }
+ function seasonReceipts(c){return Object.entries(seasonRecords(c)).flatMap(([season,r])=>[...new Set(r.claimed||[])].filter(id=>SEASON_BY_ID.has(id)).map(id=>({season,id,m:SEASON_BY_ID.get(id)})));}
+ function claimSeason(c,season,id){
+  const records=seasonRecords(c),row=seasonRows(c,season).find(m=>m.id===id);
+  if(!row?.done)throw Error("시즌 미션을 먼저 완료하세요.");
+  if(row.claimed)throw Error("이미 받은 시즌 미션 보상입니다.");
+  return {...c,seasonChallenges:{version:1,records:{...records,[season]:{...records[season],claimed:[...records[season].claimed,id]}}}};
+ }
+ const seasonSelected=new Map();
+ function selectSeason(c,season){if(Object.hasOwn(seasonRecords(c),season))seasonSelected.set(c.id,season);}
+ const safe=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+ function seasonView(c){
+  const records=seasonRecords(c),seasons=Object.keys(records).sort().reverse();if(!seasons.length)return "";
+  const pending=seasons.find(s=>s!==c.season&&seasonRows(c,s).some(m=>m.done&&!m.claimed));
+  const active=seasons.includes(seasonSelected.get(c.id))?seasonSelected.get(c.id):pending||c.season;
+  const rows=seasonRows(c,active),done=rows.filter(m=>m.done).length,ready=rows.filter(m=>m.done&&!m.claimed).length,closed=isFolded(c,"season");
+  const nav=seasons.length>1?'<div class="om-season-nav" aria-label="시즌 선택">'+seasons.map(s=>'<button type="button" class="om-fold '+(s===active?'is-current':'')+'" data-onboard-season-select="'+safe(s)+'" aria-pressed="'+(s===active)+'">'+safe(s)+(seasonRows(c,s).some(m=>m.done&&!m.claimed)?' · 보상':'')+'</button>').join("")+'</div>':"";
+  const list=rows.map(m=>{
+   const detail=m.id==="youth"&&!m.done&&m.best?m.detail+' · '+safe(m.best.name)+' '+Math.min(5,m.best.played)+'/5경기, '+Math.min(2,m.best.pt)+'/2 PT':m.detail;
+   const action=m.claimed?'<span class="om-claimed">수령 완료</span>':m.done?'<button type="button" class="om-claim" data-onboard-season="'+m.id+'" data-mission-season="'+safe(active)+'">보상 받기</button>':m.archived?'<span class="om-claimed">시즌 종료</span>':'<button type="button" class="om-go" data-tab="'+m.tab+'">'+m.action+'</button>';
+   return '<li class="om-row '+(m.done?'is-done':'')+'"><span class="om-check" aria-hidden="true">'+(m.done?'✓':'')+'</span><div class="om-copy"><strong>'+m.title+' <small>('+m.progress+'/'+m.target+')</small></strong><small>'+detail+'</small></div><span class="om-reward">'+label(m)+'</span>'+action+'</li>';
+  }).join("");
+  return '<section class="hub-panel onboarding-missions om-season" aria-label="시즌 도전 미션"><header class="om-header"><div><h2>시즌 도전 미션</h2><p>'+safe(active)+' 시즌 · '+(ready?'받을 수 있는 보상 '+ready+'개':'시즌 성적과 유망주 육성에 도전하세요.')+'</p></div><div class="om-head-actions"><div class="om-count"><b>'+done+'</b> / '+rows.length+'</div>'+toggleMarkup(c,"season")+'</div></header><div id="om-body-season" '+(closed?'hidden':'')+'>'+nav+'<div class="om-track" role="progressbar" aria-label="시즌 도전 진행률" aria-valuemin="0" aria-valuemax="'+rows.length+'" aria-valuenow="'+done+'"><i style="width:'+done/rows.length*100+'%"></i></div><ul class="om-list">'+list+'</ul></div></section>';
+ }
+ function tourView(c,club,tab){
+  const step=c.welcomeTour?.step;if(!Number.isInteger(step)||step>=3)return "";
+  const name=safe(club?.nameKo||club?.name||"우리 구단"),manager=safe(c.manager);
+  const goal=String(c.leagueId).endsWith("1")?"이번 시즌 꼭 리그 우승에 도전해 주시길 바랍니다.":"이번 시즌 꼭 승격하길 바랍니다.";
+  if(tab==="overview")return '<section class="hub-panel om-welcome" aria-label="신임 감독 환영"><div><small>구단의 새로운 시작</small><h2>'+manager+' 감독님, '+name+'에 오신 것을 환영합니다!</h2><p>구단과 선수단을 둘러보고, 감독님의 첫 시즌을 준비해 주세요. '+goal+'</p></div><button type="button" class="om-claim" data-onboard-tour="'+(step===0?'club':step===1?'squad':'done')+'">'+(step===0?'구단 둘러보기':step===1?'선수단 둘러보기':'감독 생활 시작')+'</button><button class="om-tour-skip" type="button" data-onboard-tour="done">건너뛰기</button></section>';
+  if(tab==="club"&&step===1)return '<section class="hub-panel om-welcome"><div><h2>우리 구단을 확인하세요</h2><p>구단의 역사와 홈 경기장, 시즌 목표를 살펴보세요. 다음은 선수단입니다.</p></div><button type="button" class="om-claim" data-onboard-tour="squad">선수단 둘러보기</button></section>';
+  if(tab==="squad"&&step===2)return '<section class="hub-panel om-welcome"><div><h2>감독님의 선수단입니다</h2><p>선수들의 능력치와 포지션을 확인하고 첫 경기를 준비하세요.</p></div><button type="button" class="om-claim" data-onboard-tour="done">홈으로 · 감독 생활 시작</button></section>';
+  return "";
+ }
+
  function label(m){return [m.ep?m.ep.toLocaleString("ko-KR")+" EP":"",m.tickets?"티켓 "+m.tickets+"장":"",...Object.entries(m.packs||{}).map(([id,n])=>({premium:"70+ 선수팩",legendary:"80+ 선수팩",sc60:"스타 챌린저 60+",sc70:"스타 챌린저 70+",special85:"85+ 스페셜팩"}[id]||id)+" "+n+"개")].filter(Boolean).join(" · ");}
  function view(c){
   const s=status(c),closed=isFolded(c,"debut"),ready=s.rows.filter(m=>m.done&&!m.claimed).length+(s.finalReady?1:0),next=s.rows.find(m=>m.done&&!m.claimed)||s.rows.find(m=>!m.done);
@@ -103,5 +182,5 @@
   return '<section class="hub-panel onboarding-missions om-daily" aria-label="신규 감독 7일 미션"><header class="om-header"><div><h2>신규 감독 7일 미션</h2><p>'+(s.claimed===7?'7일 미션 보상 수령 완료':'누적 접속 '+s.day+'일 · 매일 접속하지 않아도 이어집니다.')+'</p></div><div class="om-head-actions"><div class="om-count" aria-label="수령한 보상"><b>'+s.claimed+'</b> / 7</div>'+toggleMarkup(c,"daily")+'</div></header><div id="om-body-daily" '+(closed?"hidden":"")+'><div class="om-track" role="progressbar" aria-label="7일 미션 보상 수령" aria-valuemin="0" aria-valuemax="7" aria-valuenow="'+s.claimed+'"><i style="width:'+s.claimed/7*100+'%"></i></div><div class="om-days" role="group" aria-label="일차별 미션">'+dayButtons+'</div><section class="om-day-detail"><div class="om-day-info"><small>'+active.day+'일차 · '+(active.open?'진행 '+active.progress+' / '+active.target:'다음 접속일 순차 공개')+'</small><strong>'+active.title+'</strong><span>'+active.detail+' · <b>'+label(active)+'</b></span></div>'+available+'</section>'+(ready>1?'<p class="om-day-ready">수령 가능한 보상 '+ready+'개 · 일차를 선택해 받으세요.</p>':'')+'</div></section>';
  }
  function lineupGuide(c,dirty){if(status(c).rows.find(m=>m.id==="lineup").done)return "";return '<section class="om-lineup-guide" aria-label="신규 감독 선발 미션"><div><strong>첫 선발 명단 완성</strong><p>기본 선발 11명을 그대로 사용하거나 전술을 변경하세요.</p></div><button type="button" class="om-go" data-onboard-lineup="1" '+(dirty?'disabled':'')+'>'+(dirty?'명단 저장 후 완료':'현재 명단 확인 완료')+'</button></section>';}
- root.FIFOSOnboardingMissions={MISSIONS,FINAL,DAYS,facts,status,claim,totals,packKeys,label,view,lineupGuide,dayKey,metrics,visit,dailyStatus,claimDaily,dailyView,toggle,selectDay,reward};
+ root.FIFOSOnboardingMissions={MISSIONS,FINAL,DAYS,facts,status,claim,totals,packKeys,label,view,lineupGuide,dayKey,metrics,visit,dailyStatus,claimDaily,dailyView,toggle,selectDay,reward,SEASON,syncSeason,seasonRows,seasonView,claimSeason,selectSeason,tourView};
 })(globalThis);
