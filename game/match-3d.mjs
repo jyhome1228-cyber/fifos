@@ -2,8 +2,8 @@
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
-import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36';
-import {buildFor,sculpt} from './player-shape.mjs?v=athlete8-face35-neck36';
+import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32';
@@ -609,6 +609,7 @@ function applyConstants(avatar,constants){
   // Sample our own club portraits ahead of fitting the skeletons.
   warmPortraits(opening?.players);
   let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
+  fitHeadUV(sourceMesh.geometry);
   const lods=buildLods(sourceMesh.geometry,meta,lodBytes);collect(lods.medium);collect(lods.low);
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
   const atlas=await cleanAtlas(sourceMesh.material.map);
