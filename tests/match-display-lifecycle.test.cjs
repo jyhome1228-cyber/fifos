@@ -4,10 +4,10 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("nod
 const source=file=>fs.readFileSync(require.resolve("../game/"+file+".js"),"utf8");
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 
-function setup(document){
+function setup(document,windowEvents={}){
  const host={dataset:{}},canvas={style:{}},timers=new Map(),mounts=[],changes=[],draws=[];
  const s={fixture:{report:{timeline:[]}},frames:[],paused:true};
- const scope={document,
+ const scope={document,...windowEvents,
   setTimeout(fn,delay){timers.set(fn,delay);return fn;},
   clearTimeout(fn){timers.delete(fn);},
   FIFOSSpatial:{STEPS:50},
@@ -130,4 +130,23 @@ test("2D stadium returns both backing stores on release",()=>{
  assert.equal(layers.length,2);
  painter.destroy();painter.destroy();
  assert.deepEqual(layers.map(x=>x.width),[0,0]);
+});
+
+test("cached page restores one pitch and drops its lifecycle listeners on exit",async()=>{
+ const listeners=new Map(),doc={hidden:false};
+ const {display,mounts,draws,s,timers}=setup(doc,{
+  navigator:{maxTouchPoints:5},
+  addEventListener(type,fn){const set=listeners.get(type)||new Set();set.add(fn);listeners.set(type,set)},
+  removeEventListener(type,fn){listeners.get(type)?.delete(fn)}
+ });
+ function fire(type){for(const fn of listeners.get(type))fn({persisted:true})}
+ display.setMode("3d");await settle();mounts[0].finish();await settle();
+ fire("pagehide");assert.equal(mounts[0].view.destroyed,1);
+ display.spatial(s,17,.67,true);fire("pageshow");fire("pageshow");await settle();
+ assert.equal(mounts.length,2);mounts[1].finish();await settle();
+ assert.equal(draws.at(-1),.67);
+ display.setMode("2d");assert.deepEqual([...timers.values()],[1200]);
+ display.destroy();
+ for(const type of ["pageshow","pagehide"])assert.equal(listeners.get(type).size,1);
+ fire("pageshow");await settle();assert.equal(mounts.length,2);
 });

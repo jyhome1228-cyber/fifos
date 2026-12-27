@@ -423,9 +423,9 @@
     const age=model.badgeClock-badge.time;
     const intro=Number.isFinite(age)?clamp(age/.44,0,1):1;
     const ease=intro*intro*(3-2*intro);
-    if(Number.isFinite(age))ctx.globalAlpha*=(.48+.52*ease)*clamp((2.4-age)/.76,0,1);
+    if(Number.isFinite(age))ctx.globalAlpha*=(.52+.48*ease)*Math.pow(clamp((2.4-age)/.68,0,1),1.5);
     ctx.font="bold 16px sans-serif";ctx.textAlign="center";
-    const width=ctx.measureText(title).width+38,left=clamp(x-width/2,2,W-width-2),baseTop=Math.max(2,y-jump-47+(reduced?0:4*(1-ease)));
+    const width=ctx.measureText(title).width+38,left=clamp(x-width/2,2,W-width-2),baseTop=Math.max(2,y-jump-47+(reduced||!Number.isFinite(age)?0:4*(1-ease)-2*clamp((age-1.72)/.68,0,1)));
     const top=baseTop>28&&badgeBoxes.some(box=>left<box.right&&left+width>box.left&&Math.abs(box.top-baseTop)<24)?baseTop-26:baseTop;
     if(!badgeBoxes.some(box=>left<box.right&&left+width>box.left&&Math.abs(box.top-top)<24)){
     badgeBoxes.push({left,right:left+width,top});

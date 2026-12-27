@@ -231,7 +231,7 @@
   // Hold the bonus for the continuous action, without counting every tick.
   const ongoing=p.lastSkill===key&&w.time-(p.skillTick??-10)<.35;
   // A new ball action can trigger immediately. Continuous running stays one event.
-  const repeatWindow=key==="recover"||key==="sprint"?3:1.15;
+  const repeatWindow=key==="recover"||key==="sprint"?3:key==="read"||key==="touch"?1.65:1.15;
   p.skillTick=w.time;
   if(!ongoing&&(p.lastSkill!==key||w.time-(p.skillAt??-10)>repeatWindow)){
    // Record at the start of each activation, independently of display sampling.
@@ -807,9 +807,9 @@
  function executePass(w,p,choice,rng,phase=null,wall=false){
   const dx=choice.point.x-p.x,dy=choice.point.y-p.y,len=Math.max(1,Math.hypot(dx,dy)),pressure=clearSpace(p,w.players.filter(q=>q.active&&q.side!==p.side)),
    boost=((wall||phase==="원투패스")&&proc(w,p,"wall",4))||
-    (choice.gain>9&&choice.q.vx*p.dir>1.8&&proc(w,p,"through",4))||
+    (choice.gain>9&&choice.q.vx*p.dir>1.8&&proc(w,p,"through",choice.gain>=16&&choice.q.vx*p.dir>3?4:3))||
     (Math.abs(dy)>=22&&proc(w,p,"switchPlay",3))||(len>=30&&proc(w,p,"long",3))||
-    (len<=15&&(len>=6||pressure<3)&&proc(w,p,"short",pressure<2?3:2))||0,
+    (len<=15&&(len>=8||pressure<3)&&proc(w,p,"short",pressure<2?3:2))||0,
    err=(rng()+rng()-1)*(2.25+choice.len*.04+passPressure(pressure,p,choice.q))*clamp(1-skillDelta(p.pass+boost)*.026,.42,1.65),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
   const runner=choice.q;
   const quick=phase==="공격 연결 · 컷백"||phase==="원투패스"||phase==="컷백";
@@ -2210,8 +2210,8 @@
    const ballFirst=gap<1.05&&gap+.24<pressure&&!behind;
    const shoulder=!behind&&pressure<1.35&&Math.abs(owner.x-threat?.x)<.65&&Math.abs(approach)<1.35;
    const lateLeg=inArea&&behind&&!ballFirst&&!shoulder&&gap>1.05&&approach>1.25;
-   const contactRisk=ballFirst?.34:shoulder?.55:pressure>1.65&&approach<1.25?.22:approach>3.8&&gap>pressure+.25?1.25:1;
-   if(balanced&&threat&&(threat.row?pressure<(inArea?(lateLeg?1.78:1.4):2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*(lateLeg ? 2.4 : behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
+   const contactRisk=ballFirst?(inArea?.22:.34):shoulder?(inArea?.4:.55):pressure>1.65&&approach<1.25?.22:approach>3.8&&gap>pressure+.25?1.25:1;
+   if(balanced&&threat&&(threat.row?pressure<(inArea?(lateLeg?1.78:1.4):2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*(lateLeg ? clamp(1.55+(approach-1.25)*.23,1.55,2.55) : behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
    }

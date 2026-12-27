@@ -77,6 +77,9 @@ export function sustainedBudget(width,limited){
 }
 // Never retry a large backing store on the next match after a lost context.
 let graphicsFault=false;
+function touchScreen(){
+ return window.navigator.maxTouchPoints>0&&Math.min(window.innerWidth,window.innerHeight)<760;
+}
 export function constrainedStart(device,discarded=false){
  return discarded||graphicsFault||previousSlow||
   (device?.deviceMemory>0&&device.deviceMemory<=4)||
@@ -92,7 +95,7 @@ export function warmPortraits(players){
  warmPalettes(players);
 }
 export function warmStadium(colors,quality='auto'){
- const compact=quality==='auto'&&(constrainedStart(window.navigator,document.wasDiscarded)||window.innerWidth<640||!kickoffQuality(0,window.navigator,quality).antialias);
+ const compact=quality==='auto'&&(constrainedStart(window.navigator,document.wasDiscarded)||touchScreen()||window.innerWidth<640||!kickoffQuality(0,window.navigator,quality).antialias);
  return prepareStadium(colors,compact);
 }
 // Fetch only the self-contained GLB during simulation. Starting the loader
@@ -458,7 +461,9 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const resources=new Set(),players=[],currentById=new Array(PLAYERS+3);
  const auto=quality==='auto';
  const guarded=auto&&constrainedStart(window.navigator,document.wasDiscarded);
- let compact=auto&&(guarded||host.clientWidth<640||!initial.antialias);
+ const mobile=auto&&touchScreen();
+ const mobileCap=(w,h)=>mobile?Math.min(1.25,Math.sqrt(600000/Math.max(1,w*h))):Infinity;
+ let compact=auto&&(mobile||guarded||host.clientWidth<640||!initial.antialias);
  let stableWindows=0,slowWindows=0,pressure=0;
  let lastStaging=null,lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let fallbackGPU=false;
@@ -545,8 +550,8 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    const intro=Number.isFinite(age)?clamp(age/.44,0,1):1;
    const t=intro*intro*(3-2*intro);
    const reduced=reduceMotion?.matches||document.documentElement.dataset.forzaReduceMotion==="true";
-   if(!reduced)y+=4*(1-t);
-   el.style.opacity=Number.isFinite(age)?String((.48+.52*t)*clamp((2.4-age)/.76,0,1)):"1";
+   if(!reduced&&Number.isFinite(age))y+=4*(1-t)-2*clamp((age-1.72)/.68,0,1);
+   el.style.opacity=Number.isFinite(age)?String((.52+.48*t)*Math.pow(clamp((2.4-age)/.68,0,1),1.5)):"1";
    el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
    el.playerId=e.id;
    el.skillX=x;el.skillY=y;used++;
@@ -647,7 +652,7 @@ function applyConstants(avatar,constants){
    const limited=fallbackGPU||graphicsFault||slowWindows>=2||guarded&&!highQuality;
    const full=host.closest?.(".fe-focus");
    const cap=full&&!limited?Math.min(1.5,1920/w,Math.sqrt(2200000/(w*h))):renderBudget(w,limited);
-   pixelRatio=Math.min(window.devicePixelRatio||1,cap,sustainedBudget(w,severe));
+   pixelRatio=Math.min(window.devicePixelRatio||1,mobileCap(w,h),cap,sustainedBudget(w,severe));
    ordinaryRatio=pendingRatio=0;
   }
   const resize=canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio);
@@ -659,7 +664,7 @@ function applyConstants(avatar,constants){
   return true;
  }
  function resolution(r){
-  const value=Math.min(window.devicePixelRatio||1,r);
+  const value=Math.min(window.devicePixelRatio||1,mobileCap(width,height),r);
   if(value===pixelRatio)return;pixelRatio=value;refreshSize();
  }
  function pick(e,ownOnly){
@@ -709,7 +714,7 @@ function applyConstants(avatar,constants){
   // Allocate the backing store before requesting WebGL. Resizing a live
   // context here can wait on every previously queued upload and paint.
   const surface=document.createElement('canvas');
-  pixelRatio=Math.min(window.devicePixelRatio||1,auto?Math.min(initial.pixelRatio,renderBudget(host.clientWidth,guarded),sustainedBudget(host.clientWidth,severe)):initial.pixelRatio);
+  pixelRatio=Math.min(window.devicePixelRatio||1,mobileCap(host.clientWidth,host.clientHeight),auto?Math.min(initial.pixelRatio,renderBudget(host.clientWidth,guarded),sustainedBudget(host.clientWidth,severe)):initial.pixelRatio);
   width=host.clientWidth||1;height=host.clientHeight||1;
   surface.width=Math.max(1,Math.floor(width*pixelRatio));
   surface.height=Math.max(1,Math.floor(height*pixelRatio));
@@ -2086,7 +2091,7 @@ function applyConstants(avatar,constants){
       if(stableWindows>=4)severe=false;
       const fullHD=host.closest?.(".fe-focus")&&!software&&!graphicsFault&&slowWindows<2&&(!guarded||highQuality);
       const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
-      const next=Math.min(sustainedBudget(width,severe),cap,
+      const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
       if(pixelRatio!==next){pendingRatio=next;stableWindows=pressure=0;}
      }
