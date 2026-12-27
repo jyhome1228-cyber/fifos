@@ -5,6 +5,14 @@
  const W=105,H=68,DT=.10,STEPS=50,STRIDE=2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
  const rate=p=>1-Math.pow(1-clamp(p,0,1),DT/.20);
  const blank=()=>({passes:0,completedPasses:0,interceptions:0,tackles:0}),metrics=()=>({home:blank(),away:blank()}),count=(w,side,key)=>{if(w.metrics?.[side])w.metrics[side][key]++;};
+ function completed(w,f,p){
+  count(w,p.side,"completedPasses");
+  if(!w.metrics?.network||!f?.playerId||f.playerId===p.id||f.side!==p.side||!f.origin)return;
+  const n=w.metrics.network[p.side],key=f.playerId+"|"+p.id,d=f.dir||p.dir,xy=(x,y)=>d>0?[Math.round(clamp(x/W,0,1)*100),Math.round(clamp(y/H,0,1)*100)]:[Math.round(clamp(1-x/W,0,1)*100),Math.round(clamp(1-y/H,0,1)*100)];
+  const a=xy(f.origin.x,f.origin.y),b=xy(p.x,p.y),v=n[key]||[f.playerId,p.id,0,0,0,0,0];
+  v[2]++;v[3]+=a[0];v[4]+=a[1];v[5]+=b[0];v[6]+=b[1];n[key]=v;
+ }
+
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),other=s=>s==="home"?"away":"home",dir=(s,m)=>(s==="home"?1:-1)*(m>45?-1:1),depth=(p,d)=>d>0?p.x:W-p.x,fx=(x,d)=>d>0?x:W-x;
  const stat=(p,k)=>clamp(Number(p.stats?.[k]??p.overall??65),1,109);
  // Small changes in control, acceleration and anticipation matter on short
@@ -639,7 +647,7 @@
     {side:p.side,until:w.time+(p.detail.approach==="counter"?4.5:3)}:null;
   }
   breakFromSet(w,p);
-  if(old?.kind==="pass"&&p.side===old.side&&p.id!==old.playerId&&!(w.receipt?.marginM>1e-8)){w.lastPass={from:old.playerId,to:p.id,wall:old.wall,side:p.side,time:w.time,restart:old.restart,decisionId:old.decisionId};count(w,p.side,"completedPasses");}else if(p.side!==b.side){if(old?.kind==="pass")count(w,p.side,"interceptions");w.lastPass=null;}
+  if(old?.kind==="pass"&&p.side===old.side&&p.id!==old.playerId&&!(w.receipt?.marginM>1e-8)){w.lastPass={from:old.playerId,to:p.id,wall:old.wall,side:p.side,time:w.time,restart:old.restart,decisionId:old.decisionId};completed(w,old,p);}else if(p.side!==b.side){if(old?.kind==="pass")count(w,p.side,"interceptions");w.lastPass=null;}
   if(w.receipt?.playerId!==p.id)w.receipt=null;
   p.duel=null;p.duelRead=null;p.firstTouch=null;p.followPass=null;w.runPlan=null;
   p.spillAt=old?.rebound&&old.side!==p.side?w.time:null;
@@ -1783,7 +1791,7 @@
   const lane=Math.abs(b.y-34)>1?Math.sign(b.y-34):Math.sign(-b.vy)||1;
   const vx=p.dir*(clear?11:6),vy=lane*(clear?8:3.4)+clamp(b.vy*.15,-1.8,1.8);
   const point={x:b.x,y:b.y};
-  if(f.kind==="pass")count(w,p.side,p.side===f.side?"completedPasses":"interceptions");
+  if(f.kind==="pass"){if(p.side===f.side)completed(w,f,p);else count(w,p.side,"interceptions");}
   w.receipt=null;w.lastPass=null;
   b.flight={kind:clear?"clearance":"loose",side:p.side,playerId:p.id,age:0,
    origin:point,passLine:passLine(w.players,p,point),second:!clear};
@@ -2042,6 +2050,7 @@
   // Redirect a falling ball with a planted support foot, even across
   // the run. Do not require the four-step straight sprint of a ground shot.
   if(set?.volley)point.y=34+sign*1.95+error*w.dispersion*clamp(.53+(75-accuracy)*.004+(c.pressure<2?.14:0),.42,.8);
+  if(!pk&&!sitter&&w.eliteLeague){point.y=34+(point.y-34)*1.10;}
   if(!pk&&!fk&&!header&&!set?.volley&&(needsTurn(p)||!strideAligned(p,point.x-origin.x,point.y-origin.y,one?.40:.48))){
    p.tx=goal(p.dir).x;p.ty=34;w.phase="슈팅 준비";return false;
   }
@@ -2925,7 +2934,7 @@
     const rival=nearest(sides[other(intercept.side)].filter(p=>p.row),intercept);
     if(rival&&distance(rival,intercept)<2.7&&rng()<clamp(.52+(rival.physical-intercept.physical)*.007,.25,.75)){
      const d=intercept.dir,vy=(rng()<.5?-1:1)*(3+rng()*3);
-     if(intercept.side===f.side)count(w,f.side,"completedPasses");
+     if(intercept.side===f.side)completed(w,f,intercept);
      else count(w,intercept.side,"interceptions");
      w.lastPass=null;
      b.flight={kind:"loose",side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},
@@ -2952,7 +2961,7 @@
      }
      if(header)headerContact(w,f,dx,dy,interceptT);
      else if(volley&&height>.24)w.lastStrike.early=(1-interceptT)*DT;
-     count(w,f.side,"completedPasses");return;
+     completed(w,f,intercept);return;
     }
    }
    if(aerial){
@@ -3086,7 +3095,7 @@
    for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&(addedMinute?e.minute<=minute:e.minute<minute));if(!addedMinute||p.active)p.fatigue=clamp(p.fatigue-p.drain,35,100);}
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
    if(ground){w.ball.decay=Math.exp(-ground[0]*DT);w.ball.restitution=ground[2];w.ball.gripLoss=ground[1];}
-   refreshMatchup(w,players);w.dispersion=dispersion;w.metrics=metrics();if(minute===1&&!addedMinute)w.metrics.activations=[];w.sampleStep=0;
+   refreshMatchup(w,players);w.dispersion=dispersion;w.eliteLeague=home.id.startsWith("ENG1-")&&away.id.startsWith("ENG1-");w.metrics=metrics();if(opts.trackAnalysis)w.metrics.network={home:Object.create(null),away:Object.create(null)};if(minute===1&&!addedMinute)w.metrics.activations=[];w.sampleStep=0;
    // A minute owns one backing store. Separate views keep every replay
    // sample immutable, including past minutes shared by a tactical change.
    const stride=players.length*4;
@@ -3112,6 +3121,7 @@
      if(heat&&i%10===0)for(const p of players)if(p.active&&p.row>0){const x=clamp(Math.floor(depth(p,p.dir)/W*8),0,7),y=clamp(Math.floor((p.dir>0?p.y:H-p.y)/H*5),0,4);heat[p.side][y*8+x]++;}
     }if(captureFrames&&(i%STRIDE===0||i===STEPS))record();}
    if(heat)w.metrics.heat=Object.fromEntries(["home","away"].map(side=>[side,heat[side].map(n=>root.FIFOSTactics.HEAT_ALPHABET[Math.min(63,n)]).join("")]));
+   if(w.metrics.network)for(const side of ["home","away"])w.metrics.network[side]=Object.values(w.metrics.network[side]);
    possessions.push(liveTicks?Math.round(homeTicks/liveTicks*100):50);teamMetrics.push(w.metrics);timeline.push(...events);if(captureFrames)frames.push(samples);yield minute;
   }
   return {timeline,possessions,teamMetrics,frames,world:w,incidents:incidents.sort((a,b)=>a.minute-b.minute||(a.at??0)-(b.at??0)),decisions};

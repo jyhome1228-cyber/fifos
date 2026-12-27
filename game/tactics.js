@@ -71,7 +71,8 @@
  }
  function execution(p,position,role,detail,tactic){
   const r=roleFit(p,position,role),t=styleFit(p,position,detail,tactic);
-  const stat=k=>clamp(ability(p,k)+(r.keys.includes(k)?r.execution:0)+(t.keys.includes(k)?t.execution:0),1,109);
+  const learned=clamp(((p.roleMastery??45)-45)*.025,-.5,1.375);
+  const stat=k=>clamp(ability(p,k)+(r.keys.includes(k)?r.execution:0)+(t.keys.includes(k)?t.execution:0)+(r.keys.includes(k)&&["passing","defending","dribbling","positioning","handling","kicking"].includes(k)?learned:0),1,109);
   return {role:r,style:t,stat};
  }
  function teamFit(team,detail,tactic,plan){
@@ -156,6 +157,41 @@
   p.cohesion=clamp(p.cohesion+(retained>=9?3:retained>=7?1:-2),25,100);
   p.lastXI=xi;p.receipts.push(receipt);p.receipts=p.receipts.slice(-128);p.styles=Object.fromEntries(Object.entries(p.styles).slice(-16));return {...career,detailTactics:normalize({...career.detailTactics,opposition:{}}),tacticalProgress:p};
  }
+ // Separate career-only training and role practice; never mutate base player attributes.
+ const TRAINING={shape:{label:"팀 조직 훈련",desc:"조직력 +4 · 선발 간 호흡 강화",cost:2},passing:{label:"빌드업 훈련",desc:"현재 전술 숙련도 +4 · 패스 전개",cost:2},press:{label:"압박·수비 훈련",desc:"현재 전술 숙련도 +2 · 조직력 +2",cost:3},roles:{label:"개인 역할 훈련",desc:"현재 선발 역할 숙련도 +4",cost:2},recovery:{label:"회복 훈련",desc:"선수단 체력 최대 +7",cost:-7}};
+ const roleKey=(id,pos,role)=>[id,pos,role||"normal"].join("|");
+ const roleLevel=(career,id,pos,role)=>{const n=career?.rolePractice?.levels?.[roleKey(id,pos,role)];return Number.isFinite(n)?clamp(Math.round(n),0,100):45;};
+ function rolePractice(career){const p=career?.rolePractice||{};return {levels:Object.fromEntries(Object.entries(p.levels||{}).filter(([k,v])=>k.length<170&&Number.isFinite(v)).slice(-600).map(([k,v])=>[k,clamp(Math.round(v),0,100)])),receipts:Array.isArray(p.receipts)?p.receipts.filter(x=>typeof x==="string").slice(-128):[]};}
+ function creditRole(p,id,pos,role,delta){const k=roleKey(id,pos,role),v=p.levels[k]??45;delete p.levels[k];p.levels[k]=clamp(v+delta,0,100);}
+ function weekKey(c){return String(c.season)+"|"+String(c.leagueId)+"|"+String(c.round);}
+ function trainingStatus(c){const last=c?.weeklyTraining?.last||null;return {key:weekKey(c),done:!!last&&last.key===weekKey(c),last};}
+ function train(c,team,plan,tactic,detail,focus){
+  if(!Object.hasOwn(TRAINING,focus)||c.completedSeason||team.id!==c.clubId)throw Error("훈련을 진행할 수 없습니다.");
+  if(trainingStatus(c).done)throw Error("이번 매치위크 훈련은 이미 완료했습니다.");
+  root.FIFOSLineup.validate(team,plan);const p=progress(c),rp=rolePractice(c),k=tacticalKey(plan.formation,tactic,detail),fit={...c.fitness},item=TRAINING[focus];
+  if(focus==="shape"||focus==="press")p.cohesion=clamp(p.cohesion+(focus==="shape"?4:2),25,100);
+  if(focus==="passing"||focus==="press"){const v=p.styles[k]??45;delete p.styles[k];p.styles[k]=clamp(v+(focus==="passing"?4:2),0,100);}
+  if(focus==="roles")root.FIFOSLineup.slots(plan.formation).forEach((slot,i)=>creditRole(rp,plan.ids[i],slot.position,root.FIFOSLineup.roleAt(plan,i),4));
+  for(const player of team.players){if(root.FIFOSDiscipline?.blocked(c.discipline,player.id)&&focus!=="recovery")continue;const v=root.FIFOSFitness.value(fit,player.id);fit[player.id]=clamp(v-item.cost,item.cost>0?35:0,100);}
+  p.styles=Object.fromEntries(Object.entries(p.styles).slice(-16));rp.levels=Object.fromEntries(Object.entries(rp.levels).slice(-600));
+  return {...c,fitness:fit,tacticalProgress:p,rolePractice:rp,weeklyTraining:{last:{key:weekKey(c),focus,season:c.season,round:c.round}}};
+ }
+ function settleRoles(c,fixture,receipt){
+  const side=fixture.home===c.clubId?"home":fixture.away===c.clubId?"away":null,usage=fixture.report?.roleMinutes?.[side];if(!side||!usage||!receipt)return c;
+  const rp=rolePractice(c);if(rp.receipts.includes(receipt))return c;
+  for(const row of usage)if(row.minutes>=10)creditRole(rp,row.id,row.position,row.role,Math.max(1,Math.round(row.minutes/25)));
+  rp.levels=Object.fromEntries(Object.entries(rp.levels).slice(-600));rp.receipts=[...rp.receipts,receipt].slice(-128);return {...c,rolePractice:rp};
+ }
+ // Aggregate only successful, actual player-to-player receptions. Coordinates
+ // are attacking-direction-normalised and rounded to percentage points.
+ function passNetwork(report,side,minute=90){
+  const edges=new Map(),nodes=new Map();let total=0;
+  const add=(id,x,y,n)=>{const p=nodes.get(id)||{id,x:0,y:0,touches:0};p.x+=x;p.y+=y;p.touches+=n;nodes.set(id,p);};
+  for(const m of (report?.spatialMetrics||[]).slice(0,minute))for(const row of m.network?.[side]||[]){
+   const [from,to,n,fx,fy,tx,ty]=row;if(!n||from===to)continue;const key=from+"|"+to,e=edges.get(key)||{from,to,count:0};e.count+=n;edges.set(key,e);add(from,fx,fy,n);add(to,tx,ty,n);total+=n;
+  }
+  return {total,nodes:[...nodes.values()].map(p=>({...p,x:Math.round(p.x/p.touches),y:Math.round(p.y/p.touches)})),edges:[...edges.values()].sort((a,b)=>b.count-a.count||a.from.localeCompare(b.from)||a.to.localeCompare(b.to))};
+ }
  // 8 × 5 positional sampling grid, encoded as one character per cell.
  const HEAT_COLS=8,HEAT_ROWS=5,HEAT_ALPHABET="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+/";
  function heatmap(report,side,minute=90){
@@ -178,5 +214,5 @@
   return {own,rival,possession,condition,suggestions:suggestions.slice(0,3)};
  }
  function summary(d){const t=normalize(d);return Object.entries(GROUPS).map(([k,g])=>g.label+" "+g.options[t[k]][0]).join(" · ");}
- root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset,roleFit,styleFit,execution,teamFit,PRESETS,matchup,scout,impact,ORDER_LABELS,opposition,toggleOrder,withOrders,progress,context,settleProgress,heatmap,HEAT_COLS,HEAT_ROWS,HEAT_ALPHABET,halftimeAdvice};
+ root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset,roleFit,styleFit,execution,teamFit,PRESETS,matchup,scout,impact,ORDER_LABELS,opposition,toggleOrder,withOrders,progress,context,settleProgress,heatmap,HEAT_COLS,HEAT_ROWS,HEAT_ALPHABET,halftimeAdvice,TRAINING,trainingStatus,train,roleLevel,settleRoles,passNetwork};
 })(globalThis);
