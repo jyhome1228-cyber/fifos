@@ -25,7 +25,7 @@ try{
  // Public deployed game, fresh isolated local browser storage. Never use
  // or edit a real member's cloud save. The game generates all match events.
  const version=await page.locator('script[src*="match-display.js?v="]').getAttribute('src');
- assert.match(version,/identity3b-motionface7/,'matching deployed face revision');
+ assert.match(version,/identity3b-motionface7b/,'matching deployed face revision');
  for(const module of ['spatial-engine.js','stadium-audio.js']){
   const loaded=await page.locator('script[src*="'+module+'?v="]').getAttribute('src');
   assert.match(loaded,module==='spatial-engine.js'?/rhythm2/:/flowhuman2/,'matching deployed simulation and audio revision');
