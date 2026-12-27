@@ -35,6 +35,7 @@ export const teams=clubs.map(([city,name,nameKo,shortName,primary,secondary,grou
  ...(i===11?{rosterPath:"staging/fra3/FRA3-L.json"}:{}),
  ...(i===12?{rosterPath:"staging/fra3/FRA3-M.json"}:{}),
  ...(i===13?{rosterPath:"staging/fra3/FRA3-N.json"}:{}),
+ ...(i===14?{rosterPath:"staging/fra3/FRA3-O.json"}:{}),
  id:id(i),code:id(i).slice(-1),country:league.country,city,name,nameKo,shortName,primaryColor:'#'+primary,secondaryColor:'#'+secondary,
  stadium:{id:id(i)+'-STADIUM',name:ground,city,capacity,fictional:true},targetRating,crestPlan,
  portraitPlan:[1,2,3].map(n=>({sheet:n,cols:3,rows:3})),
