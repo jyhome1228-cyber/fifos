@@ -94,10 +94,15 @@ function accountStatusBar(){
  bar.addEventListener("click",event=>{const action=event.target.closest("[data-sync]")?.dataset.sync;try{if(action==="retry")accountApi?.retry();if(action==="backup")accountApi?.downloadBackup();}catch(e){FIFOSDialogs.notice({title:"저장 안내",copy:e.message});}});
  document.body.append(bar);
 }
+// Warm the sign-in SDK alongside league data. Only start auth after the catalog is ready.
+let accountModule;
+function loadAccountModule(){
+ return accountModule??=import("./account.js?v=20261225-cloud2-welcome1-forza-quietsave1-prizes31-finalqa1-inbox2-growthfast-delete1-careergift2-sync28").catch(err=>{accountModule=null;throw err});
+}
 async function startAccounts(){
  accountMode="gate";state.page="account";accountStatusBar();render();
  try{
-  accountApi=await import("./account.js?v=20261225-cloud2-welcome1-forza-quietsave1-prizes31-finalqa1-inbox2-growthfast-delete1-careergift2");
+  accountApi=await loadAccountModule();
   accountApi.connect(()=>{
    const info=accountInfo();accountFeedback="";accountBusy=false;
    // A delayed Firebase response must never interrupt local play.
@@ -108,10 +113,19 @@ async function startAccounts(){
   });
  }catch(error){accountInitError="Firebase 연결을 시작하지 못했습니다. 로컬로 바로 플레이할 수 있습니다.";render();}
 }
+let slowAccountTimer;
 function renderAccount(){
+ clearTimeout(slowAccountTimer);
  const info=accountInfo(),local=info.signedIn||info.phase==="loading"||accountBusy?[]:legacySaves(),loading=info.phase==="loading",signed=info.signedIn;
  const title=accountSignup?"회원가입":"로그인";
  const localButton='<button type="button" class="account-secondary" data-account-action="local" '+(accountBusy?'disabled':'')+'>로컬로 로그인하기 (자동저장)</button>';
+ if(loading&&signed)slowAccountTimer=setTimeout(()=>{
+  if(state.page!=="account"||accountInfo().phase!=="loading"||!accountInfo().signedIn)return;
+  const line=el.querySelector(".account-progress");
+  if(!line)return;
+  line.textContent="클라우드 응답이 늦어지고 있습니다. 계속 기다리거나 다시 연결하세요.";
+  line.insertAdjacentHTML("afterend",'<button type="button" class="account-secondary" data-account-action="reconnect">저장소 다시 연결</button>');
+ },20000);
  const controls=loading?'<p class="account-help account-progress" role="status">'+(signed?"클라우드 커리어를 불러오고 있습니다.":"로그인 상태를 확인하고 있습니다.")+'</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
  '<form id="fifos-account-form" class="account-form"><label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" required placeholder="이메일 주소"><label for="account-password">비밀번호</label><input id="account-password" type="password" autocomplete="'+(accountSignup?'new-password':'current-password')+'" required minlength="6" placeholder="비밀번호">'+(accountSignup?'<label for="account-confirm">비밀번호 확인</label><input id="account-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="비밀번호 다시 입력"><p class="account-help">커리어마다 티켓 50장과 선수팩 7종 각 2개를 한 번씩 받습니다. 시작 자금은 1,000 EP입니다.</p>':'')+'<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+(accountSignup?'회원가입':'로그인')+'</button></form><div class="account-links"><button type="button" data-account-action="toggle">'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>'+(!accountSignup?'<button type="button" data-account-action="reset">비밀번호 찾기</button>':'')+'</div>';
  el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
@@ -156,7 +170,7 @@ async function accountAction(b){
    readSaves();return render();
   }
   if(action==="logout"){await accountApi.logout();return;}
-  if(action==="reconnect"){await accountApi.reconnect();return;}
+  if(action==="reconnect"){if(b.disabled||accountInfo().phase==="cloud")return;b.disabled=true;await accountApi.reconnect();return;}
   if(action==="reset"){
    const email=el.querySelector("#account-email")?.value.trim();if(!email)throw Error("이메일을 입력해 주세요.");
    await accountApi.reset(email);accountFeedback="등록된 이메일이라면 비밀번호 재설정 안내가 발송됩니다.";
@@ -2944,7 +2958,7 @@ function loadStarChallenger(){
  if(challengerData)return Promise.resolve(challengerData);
  if(challengerRequest)return challengerRequest;
  challengerError="";
- challengerRequest=fetch(new URL("data/star-challenger-league.json?v=active1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();}).then(data=>{
+ challengerRequest=startupJson(new URL("data/star-challenger-league.json?v=active1",base),12000).then(data=>{
   window.FIFOSStarChallengerRoster.validate(data);
   if(!data.competition.enabled||!data.competition.cardPackEnabled)throw Error("대회가 준비 중입니다.");
   challengerTeams=window.FIFOSStarChallengerRoster.materialize(data);
@@ -2953,7 +2967,7 @@ function loadStarChallenger(){
  return challengerRequest;
 }
 function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);if(packRequest)return packRequest;packLoadError="";
- packRequest=Promise.all([fetch(new URL("data/special-players.json?v=historical-legend1",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}),loadStarChallenger()]).then(([data,challenger])=>{
+ packRequest=Promise.all([startupJson(new URL("data/special-players.json?v=historical-legend1",base),12000),loadStarChallenger()]).then(([data,challenger])=>{
   if(!challenger)throw Error("스타 챌린저 카드 데이터 오류");
   packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues,window.FIFOSStarChallengerRoster.cardPool(challenger));window.FIFOSRoster?.setCatalog(packPlayers);
  }).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards","legend-catalog","star-up"].includes(state.tab))render()});return packRequest;}
@@ -5961,7 +5975,7 @@ async function startupJson(url,timeout){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),timeout);
  try{
-  const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+  const response=await fetch(url,{cache:"no-cache",signal:controller.signal});
   if(!response.ok){
    const header=response.headers.get("Retry-After");
    const retry=header==null?0:/^\d+$/.test(header)?Number(header)*1000:Math.max(0,Date.parse(header)-Date.now())||0;
@@ -6002,6 +6016,6 @@ async function loadCareerLeague(name,queue){
   }
  }
 }
-async function init(){try{const [raw,audit]=await Promise.all([loadCareerLeagues(),startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
+async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
 init();
 
