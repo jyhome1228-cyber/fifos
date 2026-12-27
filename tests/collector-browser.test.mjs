@@ -57,6 +57,11 @@ try{
  await page.locator('.legend-catalog-card').first().click();await page.locator('.legend-profile-dialog[open] .fe-card[data-edition="legend"]').waitFor();await photo('legend-profile');await click('[data-legend-close]');
  for(const series of ['legend','red','lost-nations','moment']){
   await click('[data-legend-series="'+series+'"]');await checkCard('legend');await width();await photo(series);
+  if(series==='lost-nations'){
+   const cards=page.locator('.legend-catalog-grid .fe-card');
+   for(const card of await cards.all())await card.evaluate(async e=>{for(const img of e.querySelectorAll('img')){img.loading='eager';await img.decode()}});
+   await page.locator('.legend-catalog-grid').screenshot({path:'collector-'+(mobile?'mobile':'pc')+'-headroom.png'});
+  }
  }
  await click('[data-legend-series="pioneers"]');await checkCard('legend','윌리엄 애시퍼드');await photo('pioneers-feathered');
  await click('[data-legend-series="star-challenger"]');await checkCard('challenger');
