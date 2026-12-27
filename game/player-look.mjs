@@ -80,12 +80,12 @@ export function faceDetail(ctx,raw,look,mood){
   const edge=ramp(34,24,d)*ramp(154,143,y)*ramp(40,55,y);
   const eye=ramp(68,78,y)*ramp(104,93,y)*ramp(3,10,d)*ramp(30,23,d);
   const lip=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
-  const u=44+x+eye*Math.sign(x)*((h&7)-3.5)*.46+lip*x*((h>>>16&15)-7.5)*.014;
+  const u=44+x+eye*Math.sign(x)*((h&7)-3.5)*.46+lip*x*((smile?-.035:.076)+((h>>>16&15)-7.5)*.008);
   const tilt=((h>>>24&15)-7.5)*.016;
-  const brow=(pain?-3:smile?1.4:0)*ramp(89,76,y)*ramp(24,8,d);
+  const brow=(pain?-4:smile?1.8:-.45)*ramp(89,76,y)*ramp(24,8,d);
   const v=y-8+eye*(tilt*(d-16)+brow+((h>>>12&15)-7.5)*.16+
    (pain?.70:smile?.32:.02)*(y-87)*ramp(76,84,y))
-   +lip*(ramp(3,18,d)*(smile?7.2:pain?-3.5:0)+((h>>>20&15)-7.5)*.19);
+   +lip*(ramp(3,18,d)*(smile?5.8:pain?-2.9:0)+((h>>>20&15)-7.5)*.19);
   const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
   const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
   const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
@@ -97,15 +97,24 @@ export function faceDetail(ctx,raw,look,mood){
    const src=(1-b)*((1-a)*raw[i]+a*raw[i+4])+b*((1-a)*raw[i+352]+a*raw[i+356]);
    const factor=tone[c]/(c===0?205:c===1?152:117);
    let value=src*(1+(factor-1)*ramp(30,104,src));
-   const colour=ramp(4.1,2.7,radius)*ramp(1,2.3,radius);
-   value+=colour*.42*(iris[c]-value);
+   const colour=ramp(4.1,2.9,radius)*ramp(1,2.3,radius);
+   value+=colour*.57*(iris[c]-value);
    value+=ramp(1.15,.25,Math.hypot(Math.abs(u-43)-19,v+8-86))*42;
    // Narrow the lid in a wince. Raise the outer lip and relax the
    // centre on scoring, leaving the neutral skin and hair unchanged.
    const expression=smile||pain;
    const mix=edge*(.47+.42*eye+(expression?.50:.32)*lip)*ramp(54,68,y);
    if(smile)value*=1-.26*ramp(2.5,.35,Math.abs(v+8-129))*ramp(15,7,d);
-   let out=dst[k+c]+mix*(value-dst[k+c])+grain*edge*6;
+   // Lift the cheek and lower lid together in a smile. Keep a warm
+   // half-tone under the eye rather than a dark band across the temple.
+   const cheek=ramp(88,104,y)*ramp(130,111,y)*ramp(6,19,d)*ramp(35,25,d);
+   const lid=ramp(2.8,.3,Math.abs(y-93-.11*(d-18)))*eye;
+   const mouthGap=ramp(1.9,.55,Math.abs(v+8-129))*ramp(14,7,d);
+   if(smile)value*=1-.23*mouthGap;
+   if(pain)value*=1-.44*mouthGap;
+   let out=dst[k+c]+mix*(value-dst[k+c])+grain*edge*4;
+   out*=1+cheek*(smile?.095:.042)-lid*(pain?.12:.044);
+   out+=cheek*(c===0?4:-1);
    out+=fuzz*(locks[c]*.65-out);
    out+=hairline*edge*ramp(110,52,src)*(locks[c]*(1+.24*grain)-out);
    dst[k+c]=out;
@@ -141,9 +150,13 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const k=boot[i],m=boot[i+1],l=boot[i+2],shade=clamp(l/61,.32,1.32),gloss=Math.max(0,l-61)*.78;
   const x=((k/4)%width+.5)*1312/width,y=(Math.floor(k/4/width)+.5)*1199/height;
   const local=Math.abs(x-(x>656?983:327))-103;
-  const lace=x<656&&Math.abs(local)<13&&y>1100&&y<1131?Math.max(0,Math.cos((y+.24*local)*.76))*.46:0;
+  const instep=x<656?ramp(1097,1106,y)*ramp(1136,1126,y):0;
+  const lace=instep*ramp(15,10,Math.abs(local))*Math.max(0,Math.cos((y+.44*Math.abs(local))*.74))*.64;
+  const welt=ramp(3.6,.9,Math.abs(y-1148+.1*Math.abs(local)));
+  const stitch=ramp(2.9,.4,Math.abs(Math.abs(local)-16+(y-1115)*.09))*instep;
+  const heel=x>656?ramp(1092,1112,y)*ramp(1144,1134,y):0;
   const sole=ramp(1146,1153,y);
-  for(let j=0;j<3;j++)pixels[k+j]+=((shoe[j]*shade+gloss)*(1-.4*sole- lace)+lace*212-pixels[k+j])*m;
+  for(let j=0;j<3;j++)pixels[k+j]+=((shoe[j]*shade+gloss)*(1-.48*sole-.21*heel-lace)+lace*218+welt*47+stitch*27-pixels[k+j])*m;
  }
  // The two projected islands stretch a few edge texels across the ears
  // and neck. Blend only those margins, after recolouring, in atlas units.
@@ -162,12 +175,12 @@ export function applyLook(ctx,look={},source=null,regions=null){
     if(!m)continue;
     const line=136-.010*d*d;
     const radius=Math.hypot((d-40+(y-101)*.055)/6.2,(y-103)/15);
-    const pinna=back?0:ramp(1.08,.64,radius);
-    const hairMix=(back?ramp(line+10,line-8,y):Math.max(ramp(114,89,y)*ramp(30,40,d),ramp(40,46,d)*ramp(131,111,y)))*(1-pinna);
-    const shade=.72+.19*ramp(133,172,y)+.05*ramp(42,29,d)-.046*collar;
+    const pinna=ramp(1.1,.7,radius)*(back?.42:1);
+    const hairMix=(back?ramp(line+10,line-8,y):Math.max(ramp(104,79,y)*ramp(35,42,d),ramp(40,46,d)*ramp(131,111,y)))*(1-pinna);
+    const shade=.76+.15*ramp(133,172,y)+.05*ramp(42,29,d)-.046*collar;
     for(let c=0;c<3;c++){
      const strand=shaved?face[c]*.78:locks[c]*.82;
-     const fold=pinna*(.23*ramp(.16,.68,radius)-.14*ramp(.6,.2,radius));
+     const fold=pinna*(.108*ramp(.16,.77,radius)-.108*ramp(.72,.13,radius)+.052*ramp(1,.2,Math.abs(radius-.5)*7));
      pixels[k+c]+=Math.max(m,pinna,ear)*(face[c]*(shade+fold)*(1-hairMix)+strand*hairMix-pixels[k+c]);
     }
    }
