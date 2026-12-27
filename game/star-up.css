@@ -71,7 +71,7 @@
 #game-app :is(.su-sale,.su-confirm) [role=alert]:not(:empty){color:#ab3427}
 @media(max-width:930px){#game-app .su-board{grid-template-columns:1fr 1fr}#game-app .su-roster{grid-column:1/-1}.su-roster .su-list{max-height:188px}}
 @media(max-width:640px){#game-app .su-board{grid-template-columns:minmax(0,1fr)}#game-app .su-board>section:not(.su-stage){padding:12px}.su-hero{width:116px}.su-pitch{padding:12px}.su-sale footer b{width:100%}#game-app .su-sale{padding:12px}#game-app .su-sale .su-row strong{font-size:13px}#game-app .su-sale .su-row{gap:6px;padding:6px}.su-steps,.su-metrics{margin:10px}.su-bill{padding-top:10px}}
-@media(prefers-reduced-motion:no-preference){.su-result.won,.su-hero{animation:su-show .32s ease-out}@keyframes su-show{from{opacity:.35;transform:translateY(6px)}}}
+@media(prefers-reduced-motion:no-preference){.su-hero{animation:su-show .32s ease-out}@keyframes su-show{from{opacity:.35;transform:translateY(6px)}}}
 #game-app .su-none button{font:inherit;font-weight:700;color:#174f78;background:white;border:1px solid #b7cfdf;padding:8px 18px;margin-top:12px;cursor:pointer}
 #game-app .su-fuel:has(.su-none) .su-bill{margin-top:14px}
 #game-app .su-fuel:has(.su-none) .su-none{flex:1;align-content:center}
@@ -90,4 +90,37 @@
 .su-roster .su-list{max-height:132px}
 #game-app .sc-up input{font-size:16px;margin:8px 0}
 #game-app .su-stage p{margin:6px 0}
+}
+
+/* The moving star lands on its actual slot in either layout. */
+.su-pitch{position:relative;isolation:isolate;overflow:hidden}
+.su-stars{position:relative;z-index:2}
+.su-result{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:3px 12px;background:#e7eef5;color:#173b5a;border-top:2px solid #91abc2;font-variant-numeric:tabular-nums}
+.su-result strong{font-size:17px}
+.su-result small{grid-column:1/-1;font-size:12px}
+.su-result.won{background:linear-gradient(105deg,#f8e2ac,#fff6de 50%,#f7de9f);color:#5e3e09;border-color:#ffc653}
+.su-impact{position:relative;display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+ .su-rise .su-impact{animation:su-flight .95s both}
+ .su-rise .su-impact:before,.su-hold .su-impact:before{content:"";position:absolute;inset:-6px;border:1px solid currentColor;border-radius:50%;animation:su-wave .52s .62s both}
+ .su-rise .su-impact:after{content:"";position:absolute;top:50%;left:50%;width:3px;height:3px;background:transparent;box-shadow:0 -21px #fff,15px -15px #ffd364,21px 0 #fff,15px 15px #ffd364,0 21px #fff,-15px 15px #ffd364,-21px 0 #fff,-15px -15px #ffd364;animation:su-wave .57s .65s both}
+ .su-rise .su-hero{animation:su-lift .95s both}
+ .su-rise .su-pitch:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 36%,#fff2c533 46%,#fff9e570 50%,transparent 58%);animation:su-glint .74s both}
+ .su-hold .su-hero{animation:su-settle .72s both}
+ .su-hold .su-impact{animation:su-dim .84s both}
+ .su-hold .su-impact:before{animation-delay:.24s;color:#c6deef}
+ .su-rise .su-result,.su-hold .su-result{animation:su-show .28s .55s both}
+ .su-hold .su-result{animation-delay:.34s}
+ @keyframes su-flight{
+  0%{opacity:0;transform:translate(var(--su-x),var(--su-y)) scale(.3) rotate(-65deg)}
+  28%{opacity:1;transform:translate(var(--su-x),var(--su-y)) scale(2.2) rotate(-20deg);color:#fff8cb;text-shadow:0 0 12px #ffb923}
+  68%{transform:translate(0,0) scale(1.38);color:white;text-shadow:0 0 12px #ffb923}
+  83%{transform:scale(.88)}
+  100%{transform:scale(1)}
+ }
+ @keyframes su-wave{from{opacity:0;transform:scale(.25)}25%{opacity:1}to{opacity:0;transform:scale(1.55)}}
+ @keyframes su-glint{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+ @keyframes su-lift{0%,100%{transform:none}40%{transform:translateY(-4px) scale(1.035);filter:drop-shadow(0 0 13px #ffcf6899)}}
+ @keyframes su-settle{0%,100%{transform:none}32%{transform:translateY(5px) scale(.965);filter:saturate(.3) brightness(.72)}58%{transform:translateY(-2px)}}
+ @keyframes su-dim{25%{transform:scale(1.35);color:#fff}65%{opacity:.25;transform:scale(.78);text-shadow:none}}
 }

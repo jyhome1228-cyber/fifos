@@ -42,7 +42,10 @@
    const who=t.players.find(v=>v.id===a.id)||players.find(v=>v.id===a.id);
    return '<li><b>'+esc(who?name(who):"이전 소속 선수")+'</b><span>'+a.from+'성 → '+(a.from+Number(a.success))+'성</span><strong>'+(a.success?'성공':'실패')+'</strong></li>';
   }).join("");
-  const notice=result&&result.id===p.id?'<div role="status" class="su-result '+(result.success?'won':'')+'">'+(result.success?'강화 성공 · '+n+'성 · OVR '+result.old+' → '+(result.old+1):'강화 실패 · '+n+'성 유지')+'<small>재료 1장과 '+ep(fee)+'를 사용했습니다.</small></div>':'';
+  const notice=result&&result.id===p.id?`<div role="status" class="su-result ${result.success?'won':'held'}">
+   <strong>${result.success?'강화 성공':'강화 실패'}</strong>
+   <span>${result.success?result.from+'성 → '+n+'성 · OVR '+result.old+' → '+(result.old+1):n+'성 유지 · OVR '+result.old+' 유지'}</span>
+   <small>재료 1장과 ${ep(fee)}를 사용했습니다.</small></div>`:'';
   return `<section class="sc-up">
    <header class="su-head"><h2>스타 강화</h2><span>보유 EP <b>${balance.toLocaleString("ko-KR")}</b></span></header>
    <div class="su-board">
@@ -73,6 +76,19 @@
    ${history?'<section class="su-recent"><h3>최근 강화 기록</h3><ul>'+history+'</ul></section>':''}
    <dialog class="su-confirm" aria-label="스타 강화 확인"><h3>스타 강화 확인</h3><p data-review></p><p>성공 여부와 관계없이 재료 1장과 ${ep(fee)}가 소모됩니다.</p><p role="alert"></p><div><button type="button" data-back>취소</button><button type="button" data-commit>강화 진행</button></div></dialog>
   </section>`;
+ }
+ // Only animate an accepted attempt, never a subsequent panel render.
+ function reveal(el,outcome){
+  const stage=el.querySelector(".su-stage"),pitch=stage?.querySelector(".su-pitch");
+  const star=pitch?.querySelectorAll(".su-stars i")[outcome.from],hero=pitch?.querySelector(".su-hero");
+  if(!star||!hero||!stage.querySelector(".su-result"))return;
+  pitch.scrollIntoView({block:"center",behavior:"instant"});
+  if(root.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+  const anchor=star.getBoundingClientRect(),card=hero.getBoundingClientRect();
+  star.style.setProperty("--su-x",card.left+card.width/2-anchor.left-anchor.width/2+"px");
+  star.style.setProperty("--su-y",card.top+card.height*.62-anchor.top-anchor.height/2+"px");
+  star.classList.add("su-impact");
+  stage.classList.add(outcome.success?"su-rise":"su-hold");
  }
  function mount(el,state,c,t,players,base,save){
   const box=el.querySelector(".sc-up"),find=s=>box.querySelector(s);
@@ -115,7 +131,8 @@
     try{
      const next=attempt(c,t,players,selected,material.cardId);
      result={...next.starAttempts.at(-1),old:p.overall};save(next);
-     el.querySelector(".su-result")?.scrollIntoView({block:"nearest"});
+     const outcome=result;result=null;
+     requestAnimationFrame(()=>reveal(el,outcome));
     }catch(err){result=null;find("[role=alert]").textContent=err.message;commit.disabled=false}
    }
   };
