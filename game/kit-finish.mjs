@@ -5,6 +5,7 @@ const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const value=([r,g,b])=>.30*r+.59*g+.11*b;
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
 const stripe=(dist,half)=>clamp((half+1.4-Math.abs(dist))/2.8);
+const crease=(p,w)=>stripe(p-w*.55,w*.6)-stripe(p+w*.55,w*.72);
 const ivory=[247,248,244],navy=[14,31,55];
 
 export function finishKit({data,width,height},hex,shortHex){
@@ -29,7 +30,15 @@ export function finishKit({data,width,height},hex,shortHex){
     shade*=1-.12*panel-.26*side;
     // Preserve highlights over the rib cage and diagonal tension at the hem.
     const fold=clamp((y-405)/85)*clamp((574-y)/34)*clamp((115-d)/28);
-    shade*=1+fold*(.042*Math.sin(y*.29+d*.14)+.026*Math.cos(y*.47-d*.16));
+    // Alternating light and occlusion along curving tension lines,
+    // kept out of the flat upper-back number panel.
+    const bias=(x>(back?983:327)?1:-1)*(back?-1:1);
+    const seamY=y+.23*d+.002*d*d+bias*7;
+    const pull=clamp((y-268)/48)*clamp((468-y)/75)*clamp((d-42)/38)*clamp((118-d)/24);
+
+    shade*=1+fold*(.11*crease(seamY-514,6)+.105*crease(y-.29*d-488-bias*9,5)
+     +.085*crease(y+.16*d-548,4)+.034*Math.cos(y*.19+d*.09))
+     +pull*(.095*crease(y+.88*d-456,7)+.067*crease(y+.61*d-458,6));
     shade*=1-.065*stripe(d-88-(y-315)*.048,2.5)*clamp((y-320)/45);
     if(y<258){
      const rim=back?181+d*.028:182+34*Math.sqrt(Math.max(0,1-(d/52)**2));
@@ -42,6 +51,8 @@ export function finishKit({data,width,height},hex,shortHex){
     }
    }else if(y>550&&y<750&&d<165&&lum>90&&Math.abs(r-b)<52&&Math.abs(g-r)<24){
     base=pants;edge=shirt;shade=clamp(lum/215,.49,1.16);
+    const line=y-.54*d;
+    shade*=1+clamp((d-17)/33)*clamp((744-y)/25)*(.075*Math.sin(line*.125)+.046*Math.sin((y+.27*d)*.22));
     const seam=d-110-(y-563)*.154;
     weight=clamp((seam+4)/4)*.89*clamp((y-566)/6);
    }else if(y>=840&&y<1086&&blue){
