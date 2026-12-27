@@ -24,14 +24,23 @@ export function sculpt(base,positions,shape,look){
    const head=fade(1.53,1.632,y),chin=band(1.553,1.60,1.617,1.655,y);
    const front=fade(.002,.051,z),centre=1-fade(.004,.029,ax);
    const nose=band(1.641,1.656,1.665,1.694,y)*centre;
+   // Keep the cheek planes separate from the eye sockets in profile.
+   const cheek=band(1.62,1.65,1.666,1.69,y)*band(.012,.033,.053,.078,ax);
+   const socket=band(1.66,1.675,1.683,1.696,y)*band(.008,.023,.04,.06,ax);
+   const throat=band(1.50,1.53,1.555,1.596,y);
    const crown=fade(1.70,1.79,y),raised=volume*crown;
    u=x*(1+(.948*face-1)*head+(jaw-1)*chin+.06*chin+raised*2)+tilt*crown*.4;
    v=y-.006*head+raised-.006*chin*front-.103*z*head;
    w=z*(1+.043*head)+.015*head+front*(.014*chin+.014*nose+.009*band(1.68,1.71,1.73,1.78,y))
      -.018*head*(1-fade(-.075,-.023,z));
+   u+=x*(.035*cheek+.045*throat-.042*chin*front);
+   w+=front*(.004*cheek-.0035*socket-.003*chin)-.003*throat;
   }else if(y>.62){
    const body=1-fade(.182,.275,ax);
    const shoulder=band(1.21,1.347,1.426,1.5,y)*(1-fade(.22,.30,ax));
+   // Blend collar into the top of the sleeve without moving the elbow.
+   const cap=band(.123,.185,.216,.29,ax)*band(1.26,1.355,1.413,1.48,y);
+   const trap=band(.035,.078,.104,.18,ax)*band(1.34,1.415,1.46,1.50,y);
    const chest=band(1.075,1.255,1.396,1.5,y)*body;
    const waist=band(.84,.985,1.13,1.28,y)*body;
    const hips=band(.65,.77,.914,1.056,y)*body;
@@ -40,6 +49,9 @@ export function sculpt(base,positions,shape,look){
    const seam=band(.626,.688,.728,.96,y)*fade(.028,.224,ax)*(1-fade(.234,.30,ax));
    u=x*(1+.046*shoulder-.037*waist-.024*hips+bulk*(.72*chest+.6*waist+.45*hips))-.029*side*seam;
    w=z*(1+.105*chest-.033*waist-.025*hips+bulk*(.85*chest+.72*waist+.4*hips));
+   v+=.009*trap-.006*cap;
+   u+=side*(.004+bulk*.018)*cap;
+   w+=z*(.065*cap+.028*trap);
    w+=.009*chest*fade(.01,.086,z);
   }else if(y>.17){
    // Taper from the calf through the patella around the shin axis.
