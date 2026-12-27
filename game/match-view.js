@@ -421,7 +421,7 @@
    if(title){
     ctx.save();
     const age=model.badgeClock-badge.time;
-    if(Number.isFinite(age))ctx.globalAlpha*=clamp((2.4-age)/.55,0,1);
+    if(Number.isFinite(age))ctx.globalAlpha*=(.7+.3*clamp(age/.48,0,1))*clamp((2.4-age)/.65,0,1);
     ctx.font="bold 16px sans-serif";ctx.textAlign="center";
     const width=ctx.measureText(title).width+38,left=clamp(x-width/2,2,W-width-2),baseTop=Math.max(2,y-jump-47);
     const top=baseTop>28&&badgeBoxes.some(box=>left<box.right&&left+width>box.left&&Math.abs(box.top-baseTop)<24)?baseTop-26:baseTop;

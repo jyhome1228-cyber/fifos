@@ -4,10 +4,10 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("nod
 const source=file=>fs.readFileSync(require.resolve("../game/"+file+".js"),"utf8");
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 
-function setup(){
+function setup(document){
  const host={dataset:{}},canvas={style:{}},timers=new Map(),mounts=[],changes=[],draws=[];
  const s={fixture:{report:{timeline:[]}},frames:[],paused:true};
- const scope={
+ const scope={document,
   setTimeout(fn,delay){timers.set(fn,delay);return fn;},
   clearTimeout(fn){timers.delete(fn);},
   FIFOSSpatial:{STEPS:50},
@@ -90,4 +90,19 @@ test("stable slots avoid per-frame indexes and changed slots interpolate by play
  assert.equal(allocations,0);
  pair[1]=sample(2,[player("q",.4),player("p",.6),player("sub",.95)]);
  assert.deepEqual(Array.from(frame().players,p=>p.x),[.7,.3,.95]);
+});
+
+test("hidden stadium releases once and restores the latest frame on return",async()=>{
+ let change;
+ const doc={hidden:false,addEventListener(k,fn){if(k==="visibilitychange")change=fn},removeEventListener(k,fn){if(k==="visibilitychange"&&fn===change)change=null}};
+ const {display,mounts,timers,s,draws}=setup(doc);
+ display.setMode("3d");await settle();mounts[0].finish();await settle();
+ doc.hidden=true;change();doc.hidden=false;change();assert.equal(timers.size,0);
+ doc.hidden=true;change();
+ const [[expire,delay]]=timers;assert.equal(delay,15000);timers.clear();expire();
+ assert.equal(mounts[0].view.destroyed,1);
+ display.spatial(s,10,.6,true);assert.equal(mounts.length,1);
+ doc.hidden=false;change();await settle();mounts[1].finish();await settle();
+ assert.equal(draws.at(-1),.6);
+ display.destroy();assert.equal(change,null);assert.equal(mounts[1].view.destroyed,1);
 });

@@ -109,7 +109,7 @@ async function startAccounts(){
  }catch(error){accountInitError="Firebase 연결을 시작하지 못했습니다. 로컬로 바로 플레이할 수 있습니다.";render();}
 }
 function renderAccount(){
- const info=accountInfo(),local=legacySaves(),loading=info.phase==="loading",signed=info.signedIn;
+ const info=accountInfo(),local=info.signedIn||info.phase==="loading"||accountBusy?[]:legacySaves(),loading=info.phase==="loading",signed=info.signedIn;
  const title=accountSignup?"회원가입":"로그인";
  const localButton='<button type="button" class="account-secondary" data-account-action="local" '+(accountBusy?'disabled':'')+'>로컬로 로그인하기 (자동저장)</button>';
  const controls=loading?'<p class="account-help account-progress" role="status">'+(signed?"클라우드 커리어를 불러오고 있습니다.":"로그인 상태를 확인하고 있습니다.")+'</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
@@ -4965,11 +4965,16 @@ function beginFulltime(s,afterAlerts=false){
  if(!el.querySelector("#match-fulltime")){commitLive();return;}
  fulltimeTimer=setTimeout(()=>{fulltimeTimer=null;if(liveSession===s&&state.page==="live"&&s.finished)commitLive();},duration);
 }
-function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s||!s.finished)return;try{if(s.challengerBase){stopLivePitch();return challengerCommit(s);}if(s.legendaryBase){stopLivePitch();return legendaryCommit(s);}if(s.cupBase){stopLivePitch();return cupCommit(s.cupBase,s.fixture,s.initialPlan.ids);}
+function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s||!s.finished)return;try{
+ // Retain the final report and trace for a save retry, not the replay buffers.
+ stopLivePitch();s.frames=[];
+ if(s.challengerBase)return challengerCommit(s);
+ if(s.legendaryBase)return legendaryCommit(s);
+ if(s.cupBase)return cupCommit(s.cupBase,s.fixture,s.initialPlan.ids);
  const tournament=crown(s.previous);
  const saved=payMatch(cupSave(live.forStorage(s),tournament),s.fixture,false,s.previous,s.initialPlan.ids);saved.quickLeft=s.quick?Math.max(0,quickLeft(s.previous)-1):2;
  const newFinal=tournament?.champion===s.previous.clubId&&tournament.rounds.length>(s.previous.crownCup?.rounds.length||0)?tournament.rounds.at(-1).fixtures[0]:null;
- s.cupFinal=ownCupVictory(newFinal,s.previous.clubId)?newFinal:null;core.update(careerStorage(),s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}stopLivePitch();const fixture=s.next.fixtures.find(f=>f.round===s.fixture.round&&f.home===s.fixture.home&&f.away===s.fixture.away)||s.fixture;showPostmatch(fixture,s.next);
+ s.cupFinal=ownCupVictory(newFinal,s.previous.clubId)?newFinal:null;core.update(careerStorage(),s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}const fixture=s.next.fixtures.find(f=>f.round===s.fixture.round&&f.home===s.fixture.home&&f.away===s.fixture.away)||s.fixture;showPostmatch(fixture,s.next);
  if(s.cupFinal)crownShow(s.cupFinal,true)
 }
 

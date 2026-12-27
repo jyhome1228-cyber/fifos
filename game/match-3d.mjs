@@ -497,7 +497,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  };
  const stopped=()=>disposed||!host.isConnected||cancelled();
  let volleyId=null,volleyAt=-Infinity;
- const badges=[],skillImages=new Map();
+ const badges=[],skillImages=new Map(),reduceMotion=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
  function showSkills(model,snap,labelHeight){
   let used=0;
   for(let i=(model.badges?.length||0)-1;i>=0&&used<3;i--){
@@ -529,15 +529,12 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    }
    if(y<30){label(el,null);continue;}
    const age=model.badgeClock-e.time;
-   el.style.opacity=Number.isFinite(age)?String(clamp((2.4-age)/.55,0,1)):"1";
+   const t=Number.isFinite(age)?clamp(age/.48,0,1):1;
+   const reduced=reduceMotion?.matches;
+   if(!reduced)y+=3*(1-t)*(1-t);
+   el.style.opacity=Number.isFinite(age)?String((.7+.3*t)*clamp((2.4-age)/.65,0,1)):"1";
    el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
    el.playerId=e.id;
-   if(el.activation!==e.id+":"+e.key+":"+e.time){
-    el.activation=e.id+":"+e.key+":"+e.time;
-    el.entry?.cancel();
-    if(!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
-     el.entry=el.animate?.([{translate:"0 3px"},{translate:"0 0"}],{duration:145,easing:"ease-out"});
-   }
    el.skillX=x;el.skillY=y;used++;
   }
   for(let i=used;i<badges.length;i++){badges[i].playerId=null;label(badges[i],null);}

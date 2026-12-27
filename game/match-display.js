@@ -6,10 +6,10 @@
  // sessionStorage survives a renderer restart. Only record a timestamp,
  // never a fixture, user ID or score. A normal navigation clears it.
  const key="forza.match.active.v1";
- let interrupted=false;
+ let interrupted=!!root.document?.wasDiscarded;
  try{
   const stamp=Number(root.sessionStorage?.getItem(key)),age=Date.now()-stamp;
-  interrupted=stamp>0&&age>=0&&age<3*60*60*1000;
+  interrupted=interrupted||stamp>0&&age>=0&&age<3*60*60*1000;
   if(stamp)root.sessionStorage.removeItem(key);
  }catch{}
  const running=new Set();
@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -129,7 +129,7 @@
   flatVisible();
   let nextPendingDraw=0;
   function drawCurrent(force=false,opening3d=false){
-   if(disposed||!last)return;
+   if(disposed||parked||!last)return;
    const {s,model,clock}=last;
    if(status==="3d"&&view){
     try{
@@ -145,6 +145,26 @@
   function cancelRelease(){
    if(releaseTimer!==null){root.clearTimeout(releaseTimer);releaseTimer=null;}
   }
+  // A background tab may continue simulating without holding a WebGL surface.
+  let parked=false,parkTimer=null;
+  function cancelPark(){
+   if(parkTimer!==null)root.clearTimeout(parkTimer);
+   parkTimer=null;
+  }
+  function visibility(){
+   cancelPark();
+   if(disposed||selected!=="3d")return;
+   if(root.document?.hidden){
+    parkTimer=root.setTimeout(()=>{
+     parkTimer=null;
+     if(disposed||selected!=="3d"||!root.document?.hidden)return;
+     parked=true;releaseView();releaseFlat();host.dataset.active="false";
+    },15000);
+   }else if(parked){
+    parked=false;report("loading","3D 경기장 복귀 중");activate();
+   }
+  }
+  root.document?.addEventListener?.("visibilitychange",visibility);
   function releaseView(){
    cancelRelease();
    generation++;
@@ -163,7 +183,7 @@
   // Keep at most one mount in flight. If it acknowledged cancellation,
   // finish releasing that context before starting a replacement.
   async function activate(){
-   if(mounting)return;
+   if(mounting||parked||disposed)return;
    mounting=true;
    const serial=view?generation:++generation;
    let aborted=false;
@@ -188,7 +208,7 @@
   }
   function setMode(mode){
    if(disposed||!["2d","3d"].includes(mode)||selected===mode)return;
-   selected=mode;cancelRelease();
+   selected=mode;cancelRelease();cancelPark();parked=false;
    stopWatching?.();stopWatching=mode==="3d"?watchMatch():null;
    if(mode==="2d"){
     // Keep a brief return path for camera comparisons, then release the
@@ -197,6 +217,7 @@
     flatVisible();report("2d");drawCurrent(true);return;
    }
    host.hidden=false;host.dataset.active="false";report("loading","3D 경기장 준비 중 · 경기는 계속 진행됩니다.");
+   if(root.document?.hidden){parked=true;return;}
    activate();
   }
   return {
@@ -240,7 +261,7 @@
    play(...args){return !disposed&&flatView()?.play(...args)||0;},
    replay(...args){return !disposed&&flatView()?.replay(...args)||0;},
    metrics(){return view?.metrics()||null;},
-   destroy(){if(disposed)return;disposed=true;stopWatching?.();releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
+   destroy(){if(disposed)return;disposed=true;cancelPark();root.document?.removeEventListener?.("visibilitychange",visibility);stopWatching?.();releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
   };
  }
  root.FIFOSMatchDisplay={mount,preload,viewClock,keeperContact,watchMatch,initialView};

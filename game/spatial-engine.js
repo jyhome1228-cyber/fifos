@@ -230,8 +230,10 @@
   if(!p.skills?.includes(key))return 0;
   // Hold the bonus for the continuous action, without counting every tick.
   const ongoing=p.lastSkill===key&&w.time-(p.skillTick??-10)<.35;
+  // A new ball action can trigger immediately. Continuous running stays one event.
+  const repeatWindow=key==="recover"||key==="sprint"?3:1.15;
   p.skillTick=w.time;
-  if(!ongoing&&(p.lastSkill!==key||w.time-(p.skillAt??-10)>3)){
+  if(!ongoing&&(p.lastSkill!==key||w.time-(p.skillAt??-10)>repeatWindow)){
    // Record at the start of each activation, independently of display sampling.
    (w.metrics.activations??=[]).push([p.id,key,w.addedMinute||0]);
    p.lastSkill=key;
@@ -2048,7 +2050,7 @@
    // than stacking both elite attributes at full speed.
    const runningPace=owner===p?eliteSkill(p.pace):p.pace;
    const recover=!w.restart&&p.row===1&&p.side!==b.side&&depth(b,p.dir)<49&&depth(p,p.dir)>depth(b,p.dir)-3;
-   const speedBonus=owner===p&&p.hold<p.burstUntil?proc(w,p,"sprint",3):recover&&Math.hypot(p.vx,p.vy)>4.6&&p.vx*p.dir< -2.5&&depth(p,p.dir)>depth(b,p.dir)+2?proc(w,p,"recover",2):0;
+   const speedBonus=owner===p&&p.hold<p.burstUntil?proc(w,p,"sprint",3):recover&&Math.hypot(p.vx,p.vy)>4.6&&p.vx*p.dir< -3&&depth(p,p.dir)>depth(b,p.dir)+2?proc(w,p,"recover",2):0;
    const max=sprint*(6.875+skillDelta(runningPace+speedBonus)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(eliteSkill(p.dribble))*.003:urgent||breaking||recover?1:.84);
    if(!p.row&&w.parry?.id===p.id&&w.time<w.parry.rise){
     p.vx=p.vy=0;continue;
@@ -2357,7 +2359,7 @@
     if(height>=1.4||dist>1.03)continue;
    }
    const nearPass=p.row&&f?.kind==="pass"&&dist<=(p.side===f.side?1.85:2.35)&&height<=1.15&&!f.deflected;
-   const receive=nearPass&&!f.loft&&p.side===f.side&&p.id===f.receiver&&f.origin&&distance(f.origin,p)>=12&&dist<=1.50+skillDelta(p.dribble+2)*.016?proc(w,p,"touch",2):0;
+   const receive=nearPass&&!f.loft&&p.side===f.side&&p.id===f.receiver&&f.origin&&(distance(f.origin,p)>=18||distance(f.origin,p)>=12&&Math.hypot(b.vx,b.vy)>13)&&dist<=1.50+skillDelta(p.dribble+2)*.016?proc(w,p,"touch",2):0;
    const read=nearPass&&p.side!==f.side&&dist<=1.83+skillDelta(p.def+3)*.022?proc(w,p,"read",3):0;
    const radius=keeper?(f?.kind==="shot"?(f.restart==="penalty"?.95+p.keeper*.011:f.header?2.45+p.keeper*.014:f.chance==="one-on-one"?2.46+p.keeper*.014:2.7+p.keeper*.016):2.7+p.keeper*.016):f?.kind==="shot"?1.05+skillDelta(p.def)*.007:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.50:1.30)+skillDelta(p.dribble+receive)*.016:1.83+skillDelta(p.def+read)*.022):1.35+p.def*.005;
    const aerial=f?.cross===true&&height>1.05,reach=f?.deflected?radius*.78:
@@ -2438,9 +2440,9 @@
       .065*clamp((distance(f.origin,goal(f.dir))-9)/7,0,1):0;
      const matchup=penalty ? 0 : .008+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
      const saveBoost=penalty?proc(w,p,"penaltySave",5):
-      (f.chance==="one-on-one"&&proc(w,p,"rush",3))||
+      (f.chance==="one-on-one"&&proc(w,p,"rush",4))||
       (Math.abs(py-34)>2&&dist>1.1&&proc(w,p,"dive",4))||
-      (distance(f.origin,goal(f.dir))<15&&proc(w,p,"reflex",4))||0;
+      (distance(f.origin,goal(f.dir))<15&&proc(w,p,"reflex",5))||0;
      if(rng()>clamp(base+(p.keeper+saveBoost)*.0038-dist*.045+matchup,.22,.97))continue;
     }else if(!wall&&rng()>clamp(.53+(p.def+proc(w,p,"block",5)-75)*.005,.32,.74))continue;
    }
