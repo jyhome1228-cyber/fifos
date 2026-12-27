@@ -241,7 +241,7 @@ function carryTouch(p,players,heading,phase,speed){
  return {forward,side,sin,cos};
 }
 export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
- if(reset){slot.runSpeed=speed;slot.heading=face;return;}
+ if(reset){slot.runSpeed=speed;slot.heading=face;slot.drive=slot.cutLoad=0;return;}
  if(seconds<=0)return;
  let distance=Math.hypot(dx,dz);
  const prev=slot.runSpeed;
@@ -253,7 +253,7 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
  // A planted foot must not keep jogging in place when the body
  // brakes. Suppress sub-centimetre corrections around a stationary pose.
  const target=actual*smooth(.10,.55,actual);
- slot.runSpeed=prev+(target-prev)*(1-Math.exp(-seconds*(target>prev?9:13)));
+ slot.runSpeed=prev+(target-prev)*(1-Math.exp(-seconds*(target>prev?12:19)));
  const running=actual>.36;
  // Don't spin towards a distant ball every time lateral speed crosses
  // the idle threshold. Follow the short arc into the waiting stance.
@@ -264,8 +264,13 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
  const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+3*pivot:3.8)*(1-.32*load);
  slot.heading+=clamp(delta*(1-Math.exp(-(running?16:7)*seconds)),-limit,limit);
  if(target===0&&slot.runSpeed<.08)slot.runSpeed=0;
- const pace=(prev+slot.runSpeed)*.5;
- const stride=scale*(1.45+.95*smooth(1.55,2.8,pace)+.72*smooth(3.2,5.25,pace));
+ const acceleration=(slot.runSpeed-prev)/seconds;
+ const response=1-Math.exp(-seconds*12);
+ slot.drive=(slot.drive||0)+(clamp(acceleration/9,-1,1)-(slot.drive||0))*response;
+ const cut=smooth(.42,2.2,Math.abs(delta))*smooth(.5,3,prev);
+ slot.cutLoad=(slot.cutLoad||0)+(cut-(slot.cutLoad||0))*response;
+ const pace=target*.67+(prev+slot.runSpeed)*.165;
+ const stride=scale*(1-.13*slot.cutLoad-.07*Math.abs(slot.drive))*(1.45+.95*smooth(1.55,2.8,pace)+.72*smooth(3.2,5.25,pace));
  // Limit only undersampled steps to avoid a backwards-looking cycle.
  slot.phase=(slot.phase+Math.min(distance*smooth(.08,.4,actual)/stride,.45))%1;
 }
@@ -979,7 +984,7 @@ function applyConstants(avatar,constants){
     // Bank into the turn and bring the next touch closer to the planted foot.
     // Derive angular speed from match time so replay speed has no effect.
     const driving=p.id===b.carrierId&&!release&&!keeper&&!scorer&&!model.restart;
-    const yawRate=!fresh&&(driving||bracing)&&physicsDt>0?angleDelta(priorYaw,slot.heading)/physicsDt:0;
+    const yawRate=!fresh&&!sameClock&&!keeper&&!model.restart&&!scorer&&physicsDt>0?angleDelta(priorYaw,slot.heading)/physicsDt:0;
     const bank=clamp(yawRate*.065,-.105,.105)*smooth(1.1,4.2,p.speed);
     slot.bank=fresh?0:(slot.bank||0)+(bank-(slot.bank||0))*easePose;
     // Sell the step with the shoulders, or brace over the protected foot.
@@ -1034,7 +1039,9 @@ function applyConstants(avatar,constants){
     const wrap=strike?.curl?Math.sign(strike.curl)*smooth(-.16,.09,age)*(1-smooth(.11,.41,age)):0;
     const highBoot=strike?.volley?clamp(strike.height-.18,0,.86)*smooth(-.19,-.01,age)*(1-smooth(.05,.31,age)):0;
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
-    slot.avatar.rotation.x=.065*plant+(placed?.035:.09)*through-.26*highBoot+.16*nod-.14*scoopBoot;
+    const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
+    const shift=freeRun?slot.drive*smooth(.12,1,slot.runSpeed):0;
+    slot.avatar.rotation.x=.089*shift+.065*plant+(placed?.035:.09)*through-.26*highBoot+.16*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?(strike.curl?.32:placed?.09:.16)*(through-plant*.55):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
     slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant+regain-.22*highBoot+.115*wrap);
@@ -1222,6 +1229,28 @@ function applyConstants(avatar,constants){
      prop.scale.setScalar(scale);
      if(card)prop.material.color.setHex(card==="red"?0xff1821:0xffe500);
     }
+    // Compensate only during stance. The anchor is in pitch metres and
+    // never changes simulation positions, strike origins or ball contacts.
+    const support=freeRun&&!official&&!bracing&&!slot.groundPose&&slot.runSpeed>.38&&
+     !fresh&&physicsDt<.14&&(!budget||featured||pixels>32);
+    if(!support){slot.anchor=null;slot.stepX=slot.stepZ=0;}
+    else if(!sameClock){
+     const feet=slot.supportFeet??=["foot.L","foot.R"].map(n=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)));
+     const left=feet[0].getWorldPosition(ray),right=feet[1].getWorldPosition(handEnd);
+     const foot=left.y<=right.y?left:right,side=foot===left?1:2;
+     const planted=foot.y<.2*scale&&Math.abs(left.y-right.y)>.016*scale;
+     const anchor=slot.anchor;
+     let x=0,z=0;
+     if(planted&&anchor&&anchor.side===side&&clock-anchor.clock<.056){
+      const ex=anchor.x-foot.x,ez=anchor.z-foot.z;
+      const weight=Math.min(.83,.085/Math.max(.001,Math.hypot(ex,ez)));
+      x=ex*weight;z=ez*weight;
+     }else slot.anchor=planted?{side,x:foot.x+(slot.stepX||0),z:foot.z+(slot.stepZ||0),clock}:null;
+     const k=1-Math.exp(-24*physicsDt);
+     slot.stepX=(slot.stepX||0)*(1-k)+k*x;
+     slot.stepZ=(slot.stepZ||0)*(1-k)+k*z;
+    }
+    slot.root.position.x+=slot.stepX||0;slot.root.position.z+=slot.stepZ||0;
     shadows.add(slot,scale,(guarded||software||slowWindows>=2)&&!featured&&pixels<32);
     if(!official)visible++;
    }
