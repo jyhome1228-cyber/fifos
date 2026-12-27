@@ -128,8 +128,8 @@
    [at(90,2.1),at(99.6,4.5),-.54],
    [at(86,-1.2),tight?at(100.5,.6):at(94.7,.1),tight?-1.02:-.68],
    [at(89,-8.5),tight?at(98.7,-4.4):at(96.5,-4.6),-.32],
-   [at(82,11),at(88,8),.18],
-   [at(82,-13),at(87,-6),.4]
+   [at(82,11),at(87,6.5),.10],
+   [at(82,-13),at(89,-7),.28]
   ];
   for(const [i,p] of runners.entries()){
    if(i>=routes.length){
@@ -183,14 +183,24 @@
  function cornerTarget(p,w,plan){
   const f=w.ball.flight,t=f?f.age:-w.restart.left;
   const lane=plan.lanes[p.id],id=plan.assign[p.id];
-  if(lane)return t<lane.go?lane.check:lane.end;
+  if(lane){
+   // Show on one shoulder before cutting back across the marker.
+   if(t<lane.go){
+    const start=plan.starts[p.id],sell=ease((t-lane.go+1.25)/.56);
+    return {x:lerp(start.x,lane.check.x,sell),y:lerp(start.y,lane.check.y,sell)};
+   }
+   return lane.end;
+  }
   if(id){
    const runner=w.players.find(q=>q.id===id&&q.active);
    if(!runner)return plan.starts[p.id];
    const d=runner.dir,anticipate=clamp(.34+skillDelta(p.def)*.009,.13,.55);
    // Start goal-side and check the runner's shoulder. Attack the actual
    // dropping ball only late enough that a good run can beat the marker.
-   const x=runner.x+d*1.12+runner.vx*anticipate,y=runner.y+runner.vy*anticipate;
+   const shade=1-ease((t-plan.lanes[id].go+.1)/.55);
+   const inside=Math.sign(34-runner.y);
+   const x=runner.x+d*(1.12-.16*shade)+runner.vx*anticipate;
+   const y=runner.y+runner.vy*anticipate+inside*.42*shade;
    if(f?.cross&&f.receiver===id){
     const close=clamp((.78+anticipate-(f.travelTime-t))/.62,0,1);
     return {x:lerp(x,f.point.x+d*.42,close),y:lerp(y,f.point.y,close)};
@@ -987,7 +997,7 @@
  function readDelivery(p,b,f){
   const top=b.z+Math.max(0,b.vz)**2/19.6;
   if(top<1.4||f.crossLanded)return null;
-  const height=Math.min(top,2.32),fall=b.vz*b.vz+19.6*(b.z-height);
+  const height=Math.min(top,f.corner?clamp(p.heightCm*.01+.49,2.23,2.43):2.32),fall=b.vz*b.vz+19.6*(b.z-height);
   if(fall<0)return null;
   const t=(b.vz+Math.sqrt(fall))/9.8;
   if(t<=0||t>3.5)return null;
@@ -1061,7 +1071,11 @@
   const b=w.ball,end={x:b.x/W,y:b.y/H},offset=(1-u)*DT;
   const speed=Math.hypot(b.vx,b.vy),gap=distance(p,b);
   const pressure=opponents.some(q=>q.row&&distance(q,b)<1.80-skillDelta(p.handling)*.007);
-  const punch=pressure||gap>.63||height>p.heightCm*.01+.68||speed>21+skillDelta(p.handling)*.12;
+  const stretch=clamp((gap-.35)/.4,0,1);
+  const crowded=f.corner&&pressure;
+  const secure=crowded&&!opponents.some(q=>q.row&&distance(q,b)<1.58)&&
+   gap<.43&&height<p.heightCm*.01+.52&&speed<19+skillDelta(p.handling)*.10;
+  const punch=(pressure&&!secure||f.corner&&gap>.52)||gap>.63||height>p.heightCm*.01+.68||speed>21+skillDelta(p.handling)*.12;
   const yaw=gap>.18?Math.atan2(b.x-p.x,b.y-p.y):Math.atan2(-b.vx,-b.vy);
   // The contact clock also determines when the boots can steer again.
   // This time is independent of the renderer's camera / character scale.
@@ -1069,7 +1083,7 @@
   const hang=Math.sqrt(2*lift/9.81);
   const impact=claimImpact(p,opponents,b,height);
   w.claim={keeperId:p.id,time:w.time-offset,end,
-   contact:{x:p.x/W,y:p.y/H,height,yaw,punch,claim:true,hang,...(impact?{impact}:{}),hold:punch?0:1.4+offset}};
+   contact:{x:p.x/W,y:p.y/H,height,yaw,punch,claim:true,corner:!!f.corner,hang,...(impact?{impact}:{}),hold:punch?0:1.4+offset}};
   w.parry=w.scoop=w.lastPass=w.receipt=w.counter=null;
   if(!punch){
    pickUp(w,p);carryClaim(w,p);
@@ -1083,6 +1097,13 @@
   b.flight={kind:"clearance",side:p.side,playerId:p.id,origin,age:0,loft:true,
    passLine:passLine(w.players,p,origin),second:true};
   b.z=height;b.vx=p.dir*(11+skillDelta(p.physical)*.065);b.vy=lane*7.6;b.vz=3.2;
+  if(f.corner){
+   // A reaching fist deflects more of the incoming pace sideways.
+   const drive=1-.24*stretch-(impact?.11:0);
+   b.vx*=drive;b.vy=lane*(6+stretch*3)+clamp(Math.sin(yaw)*p.dir,-1,1);
+   b.vz=2.65+drive*.85;
+   b.flight.cornerReturn=f.side;
+  }
   // Use the remainder of the contact step so the outgoing arc is
   // already moving in the next sample, even at a slow playback speed.
   b.flight.age=offset;b.x+=b.vx*offset;b.y+=b.vy*offset;
@@ -1581,7 +1602,8 @@
      const ax=x-r.x,ay=y-r.y,d=Math.hypot(ax,ay);
      const approach=(ax*r.vx+ay*r.vy)/Math.max(.35,d);
      return eliteSkill(r.physical+proc(w,r,"aerial",4))*.006+(r.heightCm-179)*.009+r.fatigue*.002+
-      clamp(approach,-5,5)*.036-d*.68;
+      clamp(approach,-5,5)*.036-d*.68+
+      (f.corner?clamp(approach,-2,3)*.023-Math.abs(ax*r.vy-ay*r.vx)*.012:0);
     };
     const winner=timing(p)>timing(q.p)?p:q.p,rival=winner===p?q.p:p;
     best={t,winner,duel:{rivalId:rival.id,yaw:Math.atan2(x-rival.x,y-rival.y)}};
@@ -1601,6 +1623,7 @@
   w.receipt=null;w.lastPass=null;
   b.flight={kind:clear?"clearance":"loose",side:p.side,playerId:p.id,age:0,
    origin:point,passLine:passLine(w.players,p,point),second:!clear};
+  if(f.corner&&clear)b.flight.cornerReturn=f.side;
   b.z=height;b.vx=vx;b.vy=vy;b.vz=clear?3.7:1.15;b.side=p.side;
   w.lastStrike={kind:b.flight.kind,time:w.time,playerId:p.id,aerial:duel,
    x:b.x/W,y:b.y/H,height,yaw:Math.atan2(vx,vy)};
@@ -2172,6 +2195,11 @@
     }
    }
    const chance=chanceFor(owner,opp);
+   // Control a low clearance before hitting it with the next stride.
+   if(w.time-owner.cornerTouch<.86&&owner.hold>=.2&&chance.d<22&&chance.dy<12&&
+      chance.pressure>1.9&&chance.clear&&!needsTurn(owner)&&shoot(w,owner,opp,rng)){
+    w.lastStrike.secondCorner=true;w.phase="코너킥 세컨드볼 슈팅";return;
+   }
    if(chance.d<19&&needsTurn(owner)&&chance.dy<14){
     owner.tx=goal(d).x;owner.ty=34;w.phase="슈팅 준비";return;
    }
@@ -2526,6 +2554,22 @@
      contact:{x:intercept.x/W,y:intercept.y/H,height:lerp(old.z,b.z,interceptT),reaction:.2,gather:true,scoop:true}};
     w.parry=null;pickUp(w,intercept);w.phase=f.rebound?"골키퍼 세컨드볼 확보":"골키퍼 패스 차단";return;
    }
+   // First-time return from the edge of the box. No assist for the
+   // original corner after the defender or keeper deliberately cleared it.
+   if(f?.cornerReturn===intercept.side&&intercept.row&&f.age<2&&b.vz<=0&&
+      !w.receipt&&distance(intercept,b)<1.43&&intercept.vx*intercept.dir>-1.2){
+    const height=lerp(old.z,b.z,interceptT),opp=sides[other(intercept.side)];
+    const c=chanceFor(intercept,opp);
+    if(height>.11&&height<1.13&&c.d<23&&c.dy<13&&c.pressure>1.38&&(c.clear||intercept.shoot>=56)&&
+       shoot(w,intercept,opp,rng,{volley:true,height,point:{x:b.x,y:b.y}})){
+     w.lastStrike.secondCorner=true;
+     w.lastStrike.incomingYaw=Math.atan2(-dx,-dy);
+     w.lastStrike.early=(1-interceptT)*DT;
+     w.phase="코너킥 세컨드볼 슈팅";return;
+    }
+   }
+   if(f?.cornerReturn===intercept.side&&intercept.row&&f.age<2.4)
+    intercept.cornerTouch=w.time;
    pickUp(w,intercept);w.phase=f?.rebound?"세컨드볼 확보":f?.kind==="shot"?(intercept.row===0?"골키퍼 선방":"슈팅 차단"):f?.side!==intercept.side?"패스 차단":"패스 연결";return;}
   if(b.x<0||b.x>W||b.y<0||b.y>H){
    const crossedX=b.x<0||b.x>W,edge=b.x<0?0:W,xT=crossedX?clamp((edge-old.x)/(dx||1),0,1):Infinity,

@@ -40,7 +40,7 @@ function claimPose(save,p,scale){
  const dx=x-Math.sin(c.yaw)*reach-((c.x-.5)*105*(1-correction)+p.worldX*correction);
  const dz=z-Math.cos(c.yaw)*reach-((c.y-.5)*68*(1-correction)+p.worldZ*correction);
  const shift=pull*Math.min(1,.58/Math.max(.001,Math.hypot(dx,dz)));
- return {claim:true,parry:punch,kind:2,gather:true,time:0,weight,roll:0,yaw,seconds:t,
+ return {claim:true,corner:c.corner,parry:punch,kind:2,gather:true,time:0,weight,roll:0,yaw,seconds:t,
   high,up:up*load,bend,release,offsetX:dx*shift,offsetZ:dz*shift,lift:peak*up,point:{x,y:c.height,z},
   lead:lateral>.25?0:1,sway:recoil*lateral,rock:recoil*frontal,
   step:load*ease(flight-.11,flight,t)*(1-ease(flight,flight+.11+.05*force,t))};
@@ -78,6 +78,11 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  // Compensate knee flexion using Player 03's combined thigh/shin length.
  root.position.y+=.768*scale*(Math.cos(.27+bend)-Math.cos(.27));
  const snap=parry?ease(0,.09,t)*(1-ease(.09,.32,t)):0;
+ // Wind up for the punch, then pull the elbows in around a catch.
+ const wind=pose.corner&&parry?ease(-.29,-.14,t)*(1-ease(-.14,0,t)):0;
+ const cradle=pose.corner&&!parry?ease(.04,.39,t)*(1-ease(.56,.96,t)):0;
+ spine.rotateX(-.12*wind+.085*cradle);
+ head.rotateX(.07*wind-.04*cradle);
  spine.rotateX(.45*bend+.14*snap+.055*up-.23*pose.rock);
  spine.rotateZ(.24*pose.sway);
  head.rotateZ(-.12*pose.sway);
@@ -93,7 +98,10 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  target.z+=(.327-target.z)*reset;
  if(parry){
   target.y+=.14*snap;
-  target.z+=.20*snap-.115;
+  target.z+=.20*snap-.115-.075*wind;
+  if(pose.corner)target.y+=.065*snap-.12*wind;
+ }else if(cradle){
+  target.z-=.057*cradle;target.y+=.05*cradle;
  }else if(pose.release){
   avatar.localToWorld(target);
   avatar.worldToLocal(target.lerp(ball,pose.release));

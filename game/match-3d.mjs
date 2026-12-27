@@ -12,7 +12,7 @@ import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1';
@@ -1308,12 +1308,18 @@ function applyConstants(avatar,constants){
      poseHeading+=angleDelta(poseHeading,keeper.yaw)*smooth(-.55,-.27,keeper.seconds);
     // A marking defender opens his hips between the runner and the
     // corner flag. Let the feet follow the run as speed picks up.
-    let lookAtBall=0;
+    let lookAtBall=0,markShield=0;
     if(corner?.pairs&&p.row&&!release&&!leaping&&!bracing&&!tackling&&!falling){
      const pair=corner.pairs.find(pair=>pair.markerId===p.id||pair.runnerId===p.id);
      if(pair){
       const yaw=Math.atan2(bx,bz);
       const runner=p.id===pair.markerId&&snap.players.find(q=>q.id===pair.runnerId);
+      const opponent=runner||snap.players.find(q=>q.id===pair.markerId);
+      if(opponent){
+       const dx=opponent.worldX-p.worldX,dz=opponent.worldZ-p.worldZ;
+       const side=Math.sin(Math.atan2(dx,dz)-poseHeading);
+       markShield=side*(1-smooth(.95,1.7,Math.hypot(dx,dz)))*(1-smooth(1,3.5,p.speed));
+      }
       if(runner){
        const mark=Math.atan2(runner.worldX-p.worldX,runner.worldZ-p.worldZ);
        const open=mark+angleDelta(mark,yaw)*.44;
@@ -1555,13 +1561,21 @@ function applyConstants(avatar,constants){
       slot.watchPitch+=(pitch-slot.watchPitch)*blend;
      }
     }else slot.watchYaw=slot.watchPitch=0;
-    if(lookAtBall||canScan&&detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005)){
+    if(markShield||lookAtBall||canScan&&detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005)){
      // Restore these joints before the next mix, including paused redraws.
-     const joints=slot.markBones??=["chest","head"].map(name=>{
+     const joints=slot.markBones??=["chest","head","upper_armR","forearmR","upper_armL","forearmL"].map(name=>{
       const bone=slot.avatar.getObjectByName(name);return [bone,bone.quaternion.clone()];
      });
      for(const [bone,base] of joints)base.copy(bone.quaternion);
      slot.groundPose=joints;
+     if(markShield){
+      // Fold the near elbow and brace through the ribs. Release on separation.
+      const arm=markShield<0?2:4;
+      joints[arm][0].rotateZ(-.46*markShield);
+      joints[arm+1][0].rotateX(-.57*Math.abs(markShield));
+      joints[0][0].rotateZ(-.09*markShield);
+      joints[1][0].rotateZ(.055*markShield);
+     }
      const glance=lookAtBall||slot.watchYaw;
      joints[0][0].rotateY((lookAtBall?.32:.23)*glance);
      joints[1][0].rotateY((lookAtBall?.54:.69)*glance);
