@@ -28,7 +28,7 @@ try{
  assert.match(version,/flowhuman2/,'matching deployed face revision');
  for(const module of ['spatial-engine.js','stadium-audio.js']){
   const loaded=await page.locator('script[src*="'+module+'?v="]').getAttribute('src');
-  assert.match(loaded,/flowhuman2/,'matching deployed simulation and audio revision');
+  assert.match(loaded,module==='spatial-engine.js'?/rhythm2/:/flowhuman2/,'matching deployed simulation and audio revision');
  }
  const local=page.locator('[data-account-action="local"]');
  await local.or(page.locator('[data-action="new"]')).first().waitFor({timeout:60000});
