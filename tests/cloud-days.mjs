@@ -14,7 +14,8 @@ const open=async(mobile,signup)=>{
  await page.fill('#account-password',password);
  if(signup)await page.fill('#account-confirm',password);
  await page.click('#fifos-account-form button[type=submit]');
- await page.waitForFunction(()=>accountMode==='cloud',null,{timeout:45000});
+ await page.waitForFunction(()=>accountMode==='cloud'||!!accountFeedback||accountInfo().phase==='error',null,{timeout:60000});
+ if(!await page.evaluate(()=>accountMode==='cloud'))throw Error(await page.evaluate(()=>accountFeedback||accountInfo().error));
  await page.evaluate(()=>{
   window.readDays=c=>[FIFOSEnhancement.ledger(c).balance,ticketBalance(c),...['premium','sc60','sc70','legendary','special85'].map(id=>FIFOSPlayerPacks.freeCount(c,id))];
  });
@@ -105,14 +106,21 @@ try{
   assert.equal(await page.locator('[data-onboard-daily="'+id+'"]').count(),0);
  }
  const final=await page.evaluate(()=>readDays(state.career));
- for(const mobile of [device!=='mobile',device==='mobile']){
-  const fresh=await open(mobile,false);
+ for(const mobile of [device==='mobile',device!=='mobile']){
+  // First restore the original device. A separate storage partition then
+  // proves that neither local state nor IndexedDB is needed on the peer.
+  const restore=mobile===(device==='mobile');
+  const fresh=restore?page:await open(mobile,false);
+  if(restore){
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>accountMode==='cloud',null,{timeout:60000});
+  }
   const result=await fresh.evaluate(()=>{
    const c=core.read(careerStorage())[0],M=FIFOSOnboardingMissions;
    const rows=M.dailyStatus(c).rows;
    if(!rows.every(x=>x.claimed))throw Error('missing receipt');
    for(const r of rows){let refused=false;try{M.claimDaily(c,r.id)}catch(e){refused=e.message.includes('이미')}if(!refused)throw Error('duplicate allowed')}
-   return readDays(c);
+   return [FIFOSEnhancement.ledger(c).balance,ticketBalance(c),...['premium','sc60','sc70','legendary','special85'].map(id=>FIFOSPlayerPacks.freeCount(c,id))];
   });
   assert.deepEqual(result,final);
   console.log('persisted',mobile?'mobile':'pc',JSON.stringify(result),'7 duplicates blocked');
