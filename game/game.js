@@ -5310,8 +5310,20 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
  const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(b.dataset.specialView)return selectSpecialView(b);if(b.dataset.legendary)return legendaryAction(b.dataset.legendary);if(b.dataset.challenger)return challengerAction(b.dataset.challenger);if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(handleGrowthAction(b))return;if(handleBulkCard(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
+ if(b.matches(".om-toggle")&&state.page==="dashboard"&&state.tab==="overview"){
+  window.FIFOSOnboardingMissions.toggle(state.career,b);return;
+ }
  if(b.dataset.onboardClaim&&state.page==="dashboard"&&state.tab==="overview"){
-  try{const c=state.career,next=window.FIFOSOnboardingMissions.claim(c,b.dataset.onboardClaim);core.update(careerStorage(),c,next);state.career=next;readSaves();render();}catch(err){opsNote(err.message||"미션 보상 저장 실패");}return;
+  const c=state.career,missions=window.FIFOSOnboardingMissions,id=b.dataset.onboardClaim;
+  const reward=id===missions.FINAL.id?missions.FINAL:missions.MISSIONS.find(m=>m.id===id);
+  try{
+   const next=missions.claim(c,id);
+   core.update(careerStorage(),c,next);
+   state.career=next;
+  }catch(err){opsNote(err.message||"미션 보상 저장 실패");return;}
+  readSaves();render();
+  FIFOSDialogs.notice({title:"보상 수령 완료",kind:"success",copy:(reward.title||"모든 미션 완료")+" · "+missions.label(reward)});
+  return;
  }
  if(b.dataset.onboardLineup&&state.page==="dashboard"&&state.tab==="lineup"){
   try{if(state.lineupDirty)throw Error("변경한 선발 명단을 먼저 저장하세요.");const c=state.career,t=byClub(c.clubId),plan=lineup.validate(discipline.eligible(t,c.discipline),savedLineup(c,t)),next={...c,lineup:plan};core.update(careerStorage(),c,next);state.career=next;state.error="";readSaves();render();}catch(err){state.error=err.message;render();}return;

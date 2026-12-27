@@ -28,3 +28,12 @@
 .career-hub .onboarding-missions{background:#fff;color:#17314e;border-color:#cbd8e5;border-radius:0}
 .career-hub .onboarding-missions .om-header h2,.career-hub .onboarding-missions.om-complete h2{color:#142c47}
 .career-hub .onboarding-missions .om-header p,.career-hub .onboarding-missions.om-complete p{color:#465c74}
+
+.onboarding-missions .om-items[hidden]{display:none}
+.om-header .om-count{margin-left:auto}
+.om-header .om-toggle{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 13px;background:white;border:1px solid #b8c8d6;border-radius:0;color:#17314e;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.om-toggle::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(2px) rotate(225deg)}
+.om-toggle[aria-expanded="false"]::after{transform:translateY(-2px) rotate(45deg)}
+.om-toggle:hover{background:#eef6fc}
+.om-final .om-claim:disabled{word-break:keep-all;line-height:1.45;color:#cad8e7}
+@media(max-width:480px){.om-header{gap:6px}.om-header .om-toggle{font-size:12px;padding:0 9px;min-height:44px}.om-count b{font-size:20px}.om-header p{word-break:keep-all}.om-final .om-claim:disabled{max-width:116px;flex-shrink:0}}
