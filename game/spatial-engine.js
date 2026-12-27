@@ -57,6 +57,26 @@
    x=Math.max(x,Math.min(93,bd+7));y=lerp(y,34+lane*6,.5);
    if(dangerousCarrier(p)){x=Math.min(94,bd+8);y=34+lane*(far?4:7);}
   }
+  // A winger can cut across the weak-side fullback when the striker
+  // draws the centre backs. Keep width on the ball side.
+  if(bd>52&&owner!==p&&front(p)&&!w.restart){
+   const draw=dangerousCarrier(owner)&&!wing(owner);
+   if(wide&&draw&&bd>58){
+    x=Math.max(x,Math.min(94,bd+(far?10:6)));
+    y=lerp(y,34+lane*(far?4.5:7),.82);
+   }else if(late&&!isCenter&&(p.position==="CAM"||!far||flank<4&&cycle>.28)){
+    // Arrive behind the first wave, on the inside of the wide runner.
+    x=Math.max(x,Math.min(91,bd+(bd<78?8:flank>12?-3:4)));
+    y=lerp(y,34+lane*(flank>12?3.5:6),.78);
+   }
+  }
+  // Send one central midfielder through the near half-space early
+  // enough to meet a cutback. Keep the pivot behind the ball.
+  if(late&&p.row===2&&owner!==p&&bd>41&&!w.restart&&
+     (p.position==="CAM"||lane===(sideBias>34?1:-1))){
+   x=Math.max(x,Math.min(91,bd+(bd<75?13:flank>12?1:7)));
+   y=34+lane*(bd>70?3.8:7);
+  }
   const offside=secondDefender(w.players,p.side,d);
   // Stagger the near and far runs. Check the shoulder while the passer
   // settles, then accelerate into the gap as the passing lane opens.
@@ -79,6 +99,11 @@
     x=Math.max(x,Math.min(94,offside+runway*(far?1.15:1)));
     y=lerp(y,clamp(p.y+lane*3,8,H-8),.38);
    }
+  }
+  // With a marked No.9 checking short, let a different runner lead.
+  if(isCenter&&dangerousCarrier(p)&&p!==owner&&bd>42&&bd<85&&
+     (p.shotCount>=3||cycle>.15)&&w.players.some(o=>o.active&&o.side!==p.side&&o.row===1&&distance(o,p)<9)){
+   x=Math.min(x,bd+2,offside-4);y=34-lane*3;
   }
   return {x:Math.min(x,Math.max(bd-.3,offside-.8+1.8*Math.max(0,cycle))),y};
  }
@@ -663,7 +688,13 @@
    const insideRun=wing(q)&&front(q)&&ahead>72&&angle<16&&gain>1&&space>3&&clearance>2.5?clamp((q.shoot-72)*.35,0,7):0;
    // A carrier drawing extra cover can release an unmarked forward runner.
    const support=dangerousCarrier(p)&&front(q)&&gain>1&&ahead>60&&space>4&&clearance>2.5?5:0;
-   const score=support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
+   // Value an onside diagonal run only with a clear passing corridor.
+   const runner=front(q)&&(wing(q)||q.row===2)&&ahead>64&&angle<15&&
+    depth(q,d)<=Math.max(facing,line)&&space>2.6&&clearance>2.3&&gain> -5;
+   const arrivalBonus=runner?(q.row===2?9:1)+(dangerousCarrier(p)?5:0):0;
+   const coveredNine=q.position==="ST"&&dangerousCarrier(q)&&ahead>62&&
+    (space<5||clearance<3.5)?6:0;
+   const score=arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
    // A free carrier can advance before choosing again. Re-evaluate the
    // outlet after a few strides, or immediately if the press closes down.
    if(w&&free&&!cutback&&p.hold<2.2&&(gain< -9||bounce&&gain<1))continue;
@@ -735,7 +766,7 @@
     (len<=15&&proc(w,p,"short",2))||0,
    err=(rng()+rng()-1)*(2.25+choice.len*.04+passPressure(pressure,p,choice.q))*clamp(1-skillDelta(p.pass+boost)*.026,.42,1.65),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
   const runner=choice.q;
-  const quick=phase==="원투패스"||phase==="컷백";
+  const quick=phase==="공격 연결 · 컷백"||phase==="원투패스"||phase==="컷백";
   if(quick){
    point.x=lerp(choice.point.x,point.x,.7);
    point.y=lerp(choice.point.y,point.y,.7);
@@ -1253,7 +1284,7 @@
    if(owner&&!w.restart&&row===2&&!wing(p)&&bd<76&&distance(p,b)<22){
     const side=Math.sign(p.ay-34)||d;
     const support=owner.detail.passing==="short"?8:11;
-    const behind=p.position==="CDM"||depth(p,d)<bd-2;
+    const behind=p.position==="CDM"||depth(p,d)<bd-2&&tx<bd+4;
     ty=lerp(ty,clamp(b.y+side*support,5,H-5),.28);
     tx=lerp(tx,bd+(behind?-7:5),.25);
    }
@@ -1902,7 +1933,9 @@
    // A side protecting a lead slows the carry; a chasing side drives
    // forward, still subject to the player's pace, close control and fatigue.
    const cut=owner===p?Math.min(1,Math.abs(p.cutOffset||0)/5):0;
-   const breaking=w.counter?.side===p.side&&w.time<w.counter.until&&front(p);
+   const breaking=front(p)&&(w.counter?.side===p.side&&w.time<w.counter.until||
+    owner!==p&&b.side===p.side&&depth(b,p.dir)>42&&
+    (wing(p)&&dangerousCarrier(owner)||p.row===2)&&(p.tx-p.x)*p.dir>4&&Math.abs(p.ty-34)<14);
    // A feint loads the standing leg before the short acceleration past
    // the marker. The usual agility, fatigue and acceleration limits apply.
    const plant=p.duel?.kind==="feint"&&p.hold-p.duel.start<.22?.8:p.duel?.kind==="shield"?.87:p.hold<p.burstUntil?1.065:1;
@@ -2115,6 +2148,15 @@
        rng()<rate(shotDist>84&&chance.dy>17?.40:.46)&&openCross(w,owner,mates,opp,rng))return;
     if(!w.lastPass?.wall&&shotDist<85&&combine(w,owner,mates,opp,rng,shotDist,pressure))return;
    }
+   // A pressured forward can lay off to a better angle before winding up.
+   // Never delay a clean break, a tap-in or a shot against an exposed keeper.
+   if(!chance.one&&!chance.through&&chance.d>10&&shotDist>68&&owner.hold>=.3&&
+      (dangerousCarrier(owner)||!chance.clear||chance.dy>12)&&owner.row>=2){
+    const lane=passChoice(owner,mates,opp,()=>0,w,c=>front(c.q)&&(wing(c.q)||c.q.row===2)&&
+     c.len<25&&c.clearance>2.55&&c.space>3&&c.gain> -5&&Math.abs(c.point.y-34)<12&&
+     distance(c.point,goal(d))<Math.min(21,chance.d+(chance.clear?-2:2)));
+    if(lane&&lane.value>6){executePass(w,owner,lane,rng,lane.gain<0?"공격 연결 · 컷백":"공격 전개 · 공간 패스");return;}
+   }
    const shotReady=shouldShoot(owner,chance,w.time,rng);
    // Clear one-on-ones remain immediate; difficult wide or crowded looks
    // compare a real teammate's available space before shooting.
@@ -2274,11 +2316,18 @@
     (f.attempted??=[]).push(p.id);
     if(keeper){
      const penalty=f.restart==="penalty";
+     // Only a reachable shot gets here. Reward a keeper who gets square
+     // to the new diagonal runs; keep the old odds at full extension.
+     const square=f.chance==="one-on-one"?clamp((2.65-dist)/1.1,0,1):0;
      const base=penalty ? .22 : f.volley ? .61 : f.restart==="freekick" ? .64 : f.header ? .64 :
-      f.chance==="one-on-one" ? .535-.184*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
+      f.chance==="one-on-one" ? .535+.086*square-.184*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
      // A second effort before the keeper gets set is harder to hold.
      const recovery=w.parry?.id===p.id?clamp((w.parry.rise+.64-w.time)/.9,0,1):0;
-     const matchup=penalty ? 0 : .008+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
+     // A set keeper sees ordinary long shots earlier. Keep the existing
+     // save model for breaks, set pieces, first-time hits and loose balls.
+     const setBonus=f.chance==="open-play"&&!f.volley&&!recovery?
+      .065*clamp((distance(f.origin,goal(f.dir))-9)/7,0,1):0;
+     const matchup=penalty ? 0 : .008+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
      const saveBoost=penalty?proc(w,p,"penaltySave",4):
       (f.chance==="one-on-one"&&proc(w,p,"rush",3))||
       (Math.abs(py-34)>2&&proc(w,p,"dive",4))||
