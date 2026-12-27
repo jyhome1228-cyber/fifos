@@ -25,7 +25,7 @@ try{
  // Public deployed game, fresh isolated local browser storage. Never use
  // or edit a real member's cloud save. The game generates all match events.
  const version=await page.locator('script[src*="match-display.js?v="]').getAttribute('src');
- assert.match(version,/identity3b-motionface6/,'matching deployed face revision');
+ assert.match(version,/identity3b-motionface7/,'matching deployed face revision');
  for(const module of ['spatial-engine.js','stadium-audio.js']){
   const loaded=await page.locator('script[src*="'+module+'?v="]').getAttribute('src');
   assert.match(loaded,module==='spatial-engine.js'?/rhythm2/:/flowhuman2/,'matching deployed simulation and audio revision');
@@ -143,7 +143,7 @@ try{
   const fps=samples.map(s=>Number(s.fps)).filter(n=>n>0).sort((a,b)=>a-b);
   const p95=samples.map(s=>Number(s.p95)).filter(Number.isFinite);
   const fit=samples.map(s=>Number(s.portraitFitMaxMs)).filter(Number.isFinite);
-  matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces,maxContactHands,maxGazePlayers,fieldModes:[...fieldModes]});
+  matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),portraitCacheHits:Math.max(0,...samples.map(s=>Number(s.portraitCacheHits)||0)),prepMaxMs:Math.max(0,...samples.map(s=>Number(s.prepMaxMs)||0)),submitMaxMs:Math.max(0,...samples.map(s=>Number(s.submitMaxMs)||0)),fenceMaxMs:Math.max(0,...samples.map(s=>Number(s.fenceMaxMs)||0)),resizeMaxMs:Math.max(0,...samples.map(s=>Number(s.resizeMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces,maxContactHands,maxGazePlayers,fieldModes:[...fieldModes]});
   console.log('FACE_QA_MATCH '+JSON.stringify({device,...matches.at(-1),captures:captures.filter(c=>c.match===match)}));
   await page.screenshot({path:prefix+'-result'+match+'.png'});
   const ceremony=page.locator('#crown-show[open] [data-end-show]');

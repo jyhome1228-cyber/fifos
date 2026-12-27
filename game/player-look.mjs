@@ -72,14 +72,17 @@ export function hairlineAt(x,cut,h){
 // Recover the native hair/forehead texels from the original crop instead
 // of magnifying the 512px jersey atlas. Do not paint beyond the source
 // silhouette (including its magenta chroma key), over brows, or onto ears.
+const hairLines=new Float64Array(81);
 function refineHair(dst,raw,look,h,tone,locks){
  const cut=cutIndex(look,h),shaved=look.bald===true;
+ // The hairline depends on the player and x, never on the scanline y.
+ for(let x=-40;x<=40;x++)hairLines[x+40]=hairlineAt(x,cut,h);
  for(let y=15;y<72;y++)for(let x=-40;x<=40;x++){
   const k=((y-8)*88+x+44)*4,r=raw[k],g=raw[k+1],b=raw[k+2],d=Math.abs(x);
   if(r>g+75&&b>g+75)continue;
   const edge=ramp(41,34,d)*ramp(15,23,y)*ramp(72,66,y);
   if(!edge)continue;
-  const line=hairlineAt(x,cut,h);
+  const line=hairLines[x+40];
   const grain=((Math.imul(k^h,0x45d9f3b)>>>24)/255-.5);
   // Actual dark source strands softly merge with the fitted hairline.
   const l=.25*r+.60*g+.15*b,originalHair=ramp(125,65,r)*ramp(54,23,r-b);
@@ -134,6 +137,42 @@ export function celebrationSmile(ms,duration=3550,slot=0,number=0,reduced=false,
  const steps=slot?5:8;
  return Math.round(steps*attack*peak*(1-.44*ease))/steps;
 }
+// UV masks are independent of identity, colour and expression. Compute
+// them once during loading and reuse doubles (no precision/quality loss).
+const FACE_STRIDE=22;
+let faceMasks;
+export function prepareFaceMath(){
+ if(faceMasks)return faceMasks;
+ const masks=new Float64Array(114*69*FACE_STRIDE);
+ let j=0;
+ for(let y=40;y<154;y++)for(let x=-34;x<=34;x++){
+  const d=Math.abs(x);
+  masks[j++]=ramp(34,24,d)*ramp(154,143,y)*ramp(40,55,y);
+  masks[j++]=ramp(68,78,y)*ramp(104,93,y)*ramp(3,10,d)*ramp(30,23,d);
+  masks[j++]=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
+  masks[j++]=ramp(88,101,y)*ramp(126,115,y)*ramp(19,9,d);
+  masks[j++]=ramp(89,76,y);
+  masks[j++]=ramp(24,8,d);
+  masks[j++]=ramp(76,84,y);
+  masks[j++]=ramp(3,18,d);
+  masks[j++]=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
+  masks[j++]=ramp(112,119,y)*ramp(127,121,y)*ramp(19,12,d)*ramp(0,4,d);
+  masks[j++]=ramp(16,6,d);
+  masks[j++]=ramp(13,5,d);
+  masks[j++]=ramp(88,104,y)*ramp(130,111,y)*ramp(6,19,d)*ramp(35,25,d);
+  masks[j++]=ramp(2.8,.3,Math.abs(y-93-.11*(d-18)));
+  masks[j++]=ramp(77,80,y)*ramp(87,83,y)*ramp(9,16,d)*ramp(28,22,d);
+  masks[j++]=ramp(111,119,y)*ramp(134,127,y)*ramp(2.8,.45,Math.abs(d-(10+(y-111)*.27)));
+  masks[j++]=ramp(14,7,d);
+  masks[j++]=ramp(54,68,y);
+  masks[j++]=ramp(125,144,y)*ramp(15,31,d);
+  masks[j++]=ramp(57,68,y)*ramp(85,76,y)*ramp(30,7,d);
+  masks[j++]=ramp(84,98,y)*ramp(119,109,y)*ramp(8,1,d);
+  masks[j++]=Math.sign(x);
+ }
+ return faceMasks=masks;
+}
+
 export function faceDetail(ctx,raw,look,mood,left=283,prepared=null){
  if(!raw)return;
  const patch=prepared||ctx.getImageData(left,8,88,156),dst=patch.data;
@@ -148,64 +187,61 @@ export function faceDetail(ctx,raw,look,mood,left=283,prepared=null){
  const asym=((h>>>14&15)-7.5)/7.5;
  const part=ramp(.44,.96,smile)*(.62+.25*bias);
  const iris=[[75,48,32],[48,39,31],[67,56,37],[62,79,76]][h>>>21&3];
- for(let y=40;y<154;y++)for(let x=-34;x<=34;x++){
+ const masks=prepareFaceMath(),factors=[tone[0]/205,tone[1]/152,tone[2]/117];
+ let m=0;
+ for(let y=40;y<154;y++)for(let x=-34;x<=34;x++,m+=FACE_STRIDE){
   const k=((y-8)*88+x+44)*4,d=Math.abs(x);
   const grain=((Math.imul(k^h,0x45d9f3b)>>>24)/255-.5);
-  const edge=ramp(34,24,d)*ramp(154,143,y)*ramp(40,55,y);
-  const eye=ramp(68,78,y)*ramp(104,93,y)*ramp(3,10,d)*ramp(30,23,d);
-  const lip=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
-  const nose=ramp(88,101,y)*ramp(126,115,y)*ramp(19,9,d);
-  const u=44+x-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
+  const edge=masks[m],eye=masks[m+1],lip=masks[m+2],nose=masks[m+3],sign=masks[m+21];
+  const u=44+x-eye*sign*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
    -nose*x*.16*f.noseWidth+lip*x*((-.092-.092*joy+.024*pain)-.065*f.lipWidth);
   const tilt=f.eyeAngle*.12;
-  const brow=(-.45-3.25*pain+1.22*joy)*ramp(89,76,y)*ramp(24,8,d);
+  const brow=(-.45-3.25*pain+1.22*joy)*masks[m+4]*masks[m+5];
   const v=y-8+eye*(tilt*(d-16)+brow+1.95*f.eyeY-.13*f.eyeSize*(y-87)+
-   (.02+.54*pain+(.30+.08*asym*Math.sign(x))*joy)*(y-87)*ramp(76,84,y))
-   +lip*(ramp(3,18,d)*(.8+joy*(4.75+(1.10*asym+.25*bias)*Math.sign(x))-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
+   (.02+.54*pain+(.30+.08*asym*sign)*joy)*(y-87)*masks[m+6])
+   +lip*(masks[m+7]*(.8+joy*(4.75+(1.10*asym+.25*bias)*sign)-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
   const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
   const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
-  const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
-  const moustache=ramp(112,119,y)*ramp(127,121,y)*ramp(19,12,d)*ramp(0,4,d);
+  const jaw=masks[m+8],moustache=masks[m+9];
   const fuzz=beard*Math.max(jaw,moustache*.83)*(.88+.74*grain)*(1-.87*lip);
   // Keep the lower lip intact. A narrow highlight follows the curvature
   // of the lip opening and fades before reaching either corner.
   const line=v+8-129.5;
-  const opening=part*ramp(16,6,d)*ramp(2.8,.95,Math.abs(line));
-  const enamel=ramp(1.35,.5,Math.abs(line+.62))*ramp(13,5,d);
+  const opening=part*masks[m+10]*ramp(2.8,.95,Math.abs(line));
+  const enamel=ramp(1.35,.5,Math.abs(line+.62))*masks[m+11];
   const hairline=ramp(67,52,y+grain*4-d*.15)*(look.bald?0:.55);
-  const cheek=ramp(88,104,y)*ramp(130,111,y)*ramp(6,19,d)*ramp(35,25,d);
-  const lid=ramp(2.8,.3,Math.abs(y-93-.11*(d-18)))*eye;
-  const browArch=ramp(77,80,y)*ramp(87,83,y)*ramp(9,16,d)*ramp(28,22,d);
-  const fold=ramp(111,119,y)*ramp(134,127,y)*ramp(2.8,.45,Math.abs(d-(10+(y-111)*.27)));
-  const mouthGap=ramp(1.9,.55,Math.abs(v+8-129))*ramp(14,7,d);
-  const mix=edge*clamp(.69+.25*eye+(.20+.10*expression)*lip,0,.96)*ramp(54,68,y);
+  const cheek=masks[m+12],lid=masks[m+13]*eye,browArch=masks[m+14],fold=masks[m+15];
+  const mouthGap=ramp(1.9,.55,Math.abs(v+8-129))*masks[m+16];
+  const mix=edge*clamp(.69+.25*eye+(.20+.10*expression)*lip,0,.96)*masks[m+17];
   const skinPixel=ramp(65,145,raw[q])*ramp(6,34,raw[q]-raw[q+2]);
   const plain=(1-.84*eye)*(1-.68*lip)*(1-.58*nose)*edge*skinPixel;
-  const jawShade=ramp(125,144,y)*ramp(15,31,d);
+  const jawShade=masks[m+18];
   const bounce=(.075+.075*cheek+.055*jawShade)*plain;
-  const forehead=ramp(57,68,y)*ramp(85,76,y)*ramp(30,7,d);
-  const bridge=ramp(84,98,y)*ramp(119,109,y)*ramp(8,1,d);
+  const forehead=masks[m+19],bridge=masks[m+20];
+  const detail=.32*eye+.18*nose+smile*(.24*eye+.14*lip);
+  const colour=ramp(4.1,2.9,radius)*ramp(1,2.3,radius);
+  const catchlight=ramp(1.05,.25,Math.hypot(Math.abs(u-43)-19,v+8-86))*30;
+  const expressionShade=1+cheek*(.042+.049*smile)-lid*(.044+.07*pain+.025*smile)-browArch*(.020+.018*f.browWeight)-fold*(.018+.023*smile);
+  const mouthShade=1-(.19*smile+.33*pain)*mouthGap;
   for(let c=0;c<3;c++){
    const i=q+c;
    const src=(1-b)*((1-a)*raw[i]+a*raw[i+4])+b*((1-a)*raw[i+352]+a*raw[i+356]);
    // Apply bounded local contrast to brows and lips only. Sample
    // the original patch so repeated smiles cannot accumulate sharpening.
-   const detail=.32*eye+.18*nose+smile*(.24*eye+.14*lip);
    const contrast=detail?Math.max(-16,Math.min(16,detail*(src-(raw[i-4]+raw[i+4]+raw[i-352]+raw[i+352])*.25))):0;
-   const factor=tone[c]/(c===0?205:c===1?152:117);
+   const factor=factors[c];
    let value=(src+contrast)*(1+(factor-1)*ramp(30,104,src));
-   const colour=ramp(4.1,2.9,radius)*ramp(1,2.3,radius);
    value+=colour*.43*(iris[c]-value);
-   value+=ramp(1.05,.25,Math.hypot(Math.abs(u-43)-19,v+8-86))*30;
+   value+=catchlight;
    // Narrow the lid in a wince. Raise the outer lip and relax the
    // centre on scoring, leaving the neutral skin and hair unchanged.
 
 
    // Lift the cheek and lower lid together in a smile. Keep a warm
    // half-tone under the eye rather than a dark band across the temple.
-   value*=1-(.19*smile+.33*pain)*mouthGap;
+   value*=mouthShade;
    let out=dst[k+c]+mix*(value-dst[k+c])+grain*edge*4;
-   out*=1+cheek*(.042+.049*smile)-lid*(.044+.07*pain+.025*smile)-browArch*(.020+.018*f.browWeight)-fold*(.018+.023*smile);
+   out*=expressionShade;
    // A soft face-only bounce light lifts baked temple/jaw shadows
    // relative to the player's own skin tone, not a fixed pale colour.
    // Preserve the dark lids/nostrils/lip seam and the card's complexion.
@@ -226,6 +262,20 @@ export function faceDetail(ctx,raw,look,mood,left=283,prepared=null){
  }
  refineHair(dst,raw,look,h,tone,locks);
  ctx.putImageData(patch,left,8);
+}
+export function paintExpression(ctx,raw,look,mood,left,base,patch,cache){
+ const pixels=cache.get(mood);
+ if(pixels){
+  patch.data.set(pixels);
+  ctx.putImageData(patch,left,8);
+  return true;
+ }
+ patch.data.set(base.data);
+ faceDetail(ctx,raw,look,mood,left,patch);
+ // Four close-up slots, up to ten 88x156 RGBA patches each (~2.1 MB).
+ if(cache.size>=10)cache.delete(cache.keys().next().value);
+ cache.set(mood,patch.data.slice());
+ return false;
 }
 export function applyLook(ctx,look={},source=null,regions=null){
  const {width,height,skin,hair,boot}=regions||prepareLook(ctx);
@@ -320,7 +370,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const nose=ramp(89,103,y)*ramp(127,115,y)*ramp(14,7,d);
   const lip=ramp(118,129,y)*ramp(149,138,y)*ramp(22,15,d);
   if(!(eye+nose+lip))continue;
-  const dx=-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
+  const dx=-eye*sign*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
    -nose*x*.16*f.noseWidth+lip*x*(-.11-.07*f.lipWidth);
   // Mirror the canthal tilt around the nose and preserve the iris centre.
   const slant=f.eyeAngle*.12;

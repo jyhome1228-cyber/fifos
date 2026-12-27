@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {THREE as T,GLTFLoader,cloneSkeleton} from '../game/3d-test/vendor/three-runtime.mjs';
 import {buildFor,sculpt} from '../game/player-shape.mjs';
 import {buildShadows} from '../game/pitch-details.mjs';
@@ -378,6 +379,22 @@ for(const primary of [true,false])for(const side of [-1,1])for(const yaw of [0,1
  resetCelebration(slot);
 }
 console.log('PASS: 12 mirrored/rotated real shoulder contacts, safe palm distance, elbow bend, partner gaze, no distant stretching');
+const {contactLaneWeight}=await import('../game/celebration-pose.mjs');
+const shoulderTarget={id:'partner',x:.90,z:0,height:179,width:1,weight:1};
+assert.equal(contactLaneWeight(.18,0,.68,0,[shoulderTarget],shoulderTarget),1,'intended shoulder is not an obstacle');
+assert.equal(contactLaneWeight(.18,0,.68,0,[{id:'third',x:.44,z:0,width:1}],shoulderTarget),0,'third torso blocks palm path');
+assert.equal(contactLaneWeight(.18,0,.68,0,[{id:'third',x:.44,z:.8,width:1}],shoulderTarget),1,'clear path still allows contact');
+const tightModel=cloneSkeleton(avatar),tightRoot=new T.Group();tightRoot.add(tightModel);
+const tightSlot={avatar:tightModel,root:tightRoot,number:9};
+const tightPose={cheerVariant:1,join:1,huddle:[shoulderTarget],gaze:shoulderTarget,cheerSlot:0};
+celebratePose(tightSlot,2.4,true,tightPose,1);
+assert.ok(tightSlot.celebrationContacts>0,'near shoulder pat remains');
+resetCelebration(tightSlot);
+celebratePose(tightSlot,2.4,true,{...tightPose,huddleObstacles:[{id:'third',x:.42,z:0,width:1}]},1);
+assert.equal(tightSlot.celebrationContacts,0,'blocked third body suppresses pat on the real rig');
+resetCelebration(tightSlot);
+console.log('PASS: the real rig relaxes rather than reaching through a third torso');
+
 
 // Inspect the actual run clips. Only wrist orientation changes here;
 // the production run/strike contact times, limbs and translated bones remain.
@@ -502,3 +519,27 @@ for(let i=0;i<20;i++){
 }
 assert.ok(expressionIds.size>5,'player-specific reaction timing');
 console.log('PASS: repeated cached face paint bit-equivalent, no extra pixel reads, stable individual celebration expressions');
+
+// Phase 6 reference digest generated from the unoptimised faceDetail.
+// Test 96 deterministic identities, skin tones, hairlines and expressions.
+const {prepareFaceMath,paintExpression}=await import('../game/player-look.mjs');
+const referenceRaw=new Uint8ClampedArray(88*156*4);
+for(let i=0;i<referenceRaw.length;i+=4){referenceRaw[i]=80+(i*13)%160;referenceRaw[i+1]=45+(i*19)%140;referenceRaw[i+2]=20+(i*7)%120;referenceRaw[i+3]=255;}
+assert.strictEqual(prepareFaceMath(),prepareFaceMath(),'share immutable mask buffer');
+const hash=createHash('sha256'),refCtx={putImageData(){}};
+for(let n=0;n<12;n++)for(const mood of [0,.2,.4,.5,.625,.8,1,-.5]){
+ const look={id:'ENG3-A-'+n,skin:[105+n*10,72+n*8,56+n*6],hair:[33+n*2,28,16],cut:n%7,bald:n%4===0,identity:{confidence:.7,beard:.4}};
+ const p={data:referenceRaw.slice()};faceDetail(refCtx,referenceRaw,look,mood,283,p);hash.update(p.data);
+}
+assert.equal(hash.digest('hex'),'b00b8ed39beb1cd5a38d29e4328373cc245085b7aa0933b0ad6f744a106e1da8','phase 6 face pixels unchanged');
+const expressionCache=new Map(),basePatch={data:referenceRaw.slice()},workPatch={data:referenceRaw.slice()};
+for(const mood of [0,.25,.625,.875,.25,0,-.5,0]){
+ const previous=expressionCache.has(mood),look={...light,id:'cache-qa'};
+ assert.equal(paintExpression(ctx,referenceRaw,look,mood,283,basePatch,workPatch,expressionCache),previous);
+ const expected={data:referenceRaw.slice()};faceDetail(refCtx,referenceRaw,look,mood,283,expected);
+ assert.deepEqual(expected.data,workPatch.data,'cached expression pixels');
+}
+expressionCache.clear(); // switching identity invalidates the four-slot cache
+for(let i=0;i<=20;i++)paintExpression(refCtx,referenceRaw,light,i/20,283,basePatch,workPatch,expressionCache);
+assert.ok(expressionCache.size<=10,'bounded per-face expression memory');
+console.log('PASS: 96 exact phase-6 pixel outputs, repeated expression cache and bounded memory');

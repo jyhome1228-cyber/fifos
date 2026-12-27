@@ -5,7 +5,7 @@ const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
 const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V(),pole=V();
 const shoulder=Q(), forearm=Q(), wrist=Q(), frame=new T.Matrix4();
 const wristPitch=Q(),wristAxis=new T.Vector3(1,0,0),wristRoll=new T.Vector3(0,1,0);
-const target=V(),local=V(),gaze=V(),worldToChest=new T.Matrix4();
+const target=V(),local=V(),gaze=V(),shoulderPoint=V(),worldToChest=new T.Matrix4();
 const clamp=T.MathUtils.clamp;
 
 // The running animation continues below the waist. Keep a per-frame snapshot
@@ -85,6 +85,7 @@ export function resetFieldBalance(slot){
   rig.active=false;
  }
 }
+export function hasFieldBalance(slot){return !!fieldRigs.get(slot)?.continuous;}
 export function clearFieldBalance(slot){resetFieldBalance(slot);const rig=fieldRigs.get(slot);if(rig)rig.continuous=false;}
 export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,bank=0,quick=false,placed=false,weight=1,dt,fresh=false}={}){
  resetFieldBalance(slot);
@@ -151,6 +152,24 @@ export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,
  return motion>=.015;
 }
 
+// Reject a pat if the shortest approach to the intended shoulder
+// intersects another player's torso. All coordinates are disposable
+// presentation coordinates; no skeleton or match-player moves here.
+export function contactLaneWeight(ax,az,bx,bz,obstacles,partner,scale=1){
+ if(!obstacles?.length)return 1;
+ const dx=bx-ax,dz=bz-az,length=dx*dx+dz*dz;
+ let weight=1;
+ for(const p of obstacles){
+  if(p===partner||(p.id!=null&&p.id===partner.id)||p.x===partner.x&&p.z===partner.z)continue;
+  const u=clamp(((p.x-ax)*dx+(p.z-az)*dz)/Math.max(.0001,length),0,1);
+  const gap=Math.hypot(p.x-ax-u*dx,p.z-az-u*dz);
+  const radius=.26*clamp(p.width??(p.height||179)/179,.84,1.26)*scale;
+  weight=Math.min(weight,smooth(radius*.88,radius+.14*scale,gap));
+  if(weight<=.001)return 0;
+ }
+ return weight;
+}
+
 // A goal frame supplies the actual partner position, not a scripted
 // left/right pose. Work in the moving chest's space; never move bones,
 // modify the body mesh or depend on which player is rendered first.
@@ -169,7 +188,7 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   // Aim for the near upper arm / shoulder surface, not the spine or face.
   // Stay on the outside of the shirt and avoid two hands reaching for
   // the very same point. The torso's yaw is intentionally not assumed.
-  const radius=.215*scale;
+  const radius=.215*clamp(partner.width??partner.height/179,.84,1.26)*cameraScale;
   const lateral=primary?.035:(p.cheerSlot===2?.065:-.065);
   target.set(partner.x-dx/d*radius+dz/d*lateral,1.36*scale+.012*Math.sin(9*t),
    partner.z-dz/d*radius-dx/d*lateral);
@@ -177,15 +196,17 @@ function contactArms(slot,bones,p,t,w,cameraScale,primary){
   const side=primary?(local.x<0?-1:1):(p.cheerSlot===2?1:-1);
   const index=side<0?0:3,bit=side<0?1:2;
   if(used&bit||!bones[index])continue;
-  const alignment=primary?smooth(.045,.19,side*local.x):1-smooth(.05,.24,-side*local.x);
-  const blend=w*partner.weight*alignment;
+  const alignment=primary?smooth(.045,.19,side*local.x):1-smooth(.06,.19,-side*local.x);
+  shoulderPoint.copy(bones[index].position).applyMatrix4(chest.matrixWorld);
+  const corridor=contactLaneWeight(shoulderPoint.x,shoulderPoint.z,target.x,target.z,p.huddleObstacles,partner,cameraScale);
+  const blend=w*partner.weight*alignment*corridor;
   local.sub(bones[index].position);
   // Reject unreachable targets, rather than letting the hands tunnel
   // through a shirt or stretching the arm to catch a distant player.
   const gap=local.length();
   const reachWeight=(1-smooth(.51,.72,gap))*smooth(.13,.24,gap);
   if(blend*reachWeight<.025)continue;
-  local.x=side*Math.max(-.10,side*local.x);
+  local.x=side*Math.max(-.075,side*local.x);
   local.y=clamp(local.y,-.28,.25);
   local.z=Math.max(-.13,local.z);
   arm(bones,index,side,blend*reachWeight,side*local.x,local.y,local.z,.54);
@@ -325,7 +346,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
   // Settle both hands before applying the actual pat. A free wing-run
   // arm must not swing through the teammate on the opposite shoulder.
   const settle=w*clamp(Math.max(p.join||0,p.crowd||0),0,1);
-  if(settle)for(let i=0;i<=3;i+=3)arm(bones,i,i===0?-1:1,settle*.88,.15,-.34,.15,.32);
+  if(settle)for(let i=0;i<=3;i+=3)arm(bones,i,i===0?-1:1,settle*.94,.115,-.38,.13,.25);
   slot.celebrationContacts=contactArms(slot,bones,p,t,w,cameraScale,primary);
  }
  slot.celebrationGaze=lookAtPartner(slot,bones,p,primary,t,w,cameraScale);
