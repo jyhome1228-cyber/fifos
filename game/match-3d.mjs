@@ -12,13 +12,13 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=book11-flow10b-reco
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
-import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1';
+import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface4';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
-import {refineGaits} from './gait-pose.mjs?v=1';
+import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
 import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65';
 const PLAYERS=22,BALL_RADIUS=.11;
@@ -156,7 +156,7 @@ export function goalRun(snap,celebration,reduce=false){
  // Assign opposite shoulders by approach order, avoiding crossed paths.
  const flank=Math.sign((mates[0]?.worldX??sx)-(mates[1]?.worldX??tx))||side;
  const outer=Math.sign((mates[2]?.worldX??sx)-tx)||flank;
- const targets=[[tx,tz],[tx+flank*.64,tz-.14],[tx-flank*.66,tz-.15],[tx+outer*1.54,tz-.72]];
+ const targets=[[tx,tz],[tx+flank*.86,tz-.13],[tx-flank*.88,tz-.15],[tx+outer*1.72,tz-.86]];
  for(const p of snap.players){
   const i=group.indexOf(p);
   if(i<0){
@@ -209,7 +209,7 @@ export function goalRun(snap,celebration,reduce=false){
    // Close shoulder space only for the two embracing players once the
    // scorer has a foot under him. Keep runners clear during the slide.
    const pair=(q===scorer||p===scorer)&&q!==mates[2]&&p!==mates[2];
-   const space=p.cheer&&q.cheer?.94-(pair?.30:.24)*smooth(slide?1.68:1.28,slide?2.17:1.92,t):.94;
+   const space=p.cheer&&q.cheer?1.04-(pair?.19:.12)*smooth(slide?1.68:1.28,slide?2.17:1.92,t):1.02;
    if(d>=space)continue;
    const delta=(space-d)*smooth(0,.46,t)/(d||1);
    const x=(cx-q.worldX||(!d?1:0))*delta,z=(cz-q.worldZ)*delta;
@@ -218,11 +218,19 @@ export function goalRun(snap,celebration,reduce=false){
    else {p.worldX+=x;p.worldZ+=z;}
   }
  }
+ // The pose pass receives an independent target for each actual
+ // shoulder. This is presentation-only data on the disposable frame.
+ const target=(p,weight)=>({x:p.worldX,z:p.worldZ,height:p.profile?.heightCm||p.heightCm||179,weight});
+ scorer.huddle=[];
  for(const p of mates){
   const d=distance(p,scorer.worldX,scorer.worldZ);
   p.inside=p===mates[0]?flank:-flank;
   const aligned=smooth(.12,.43,(p.worldX-scorer.worldX)*p.inside);
-  p.join=p===mates[2]?0:aligned*(1-smooth(.66,1.06,d))*smooth(slide?1.82:1.34,slide?2.29:1.95,t);
+  p.join=p===mates[2]?0:aligned*(1-smooth(.85,1.28,d))*smooth(slide?1.82:1.34,slide?2.29:1.95,t);
+  p.huddle=p.join>0?[target(scorer,p.join)]:[];
+  p.gaze=target(scorer,1);
+  if(p.join>0)scorer.huddle.push(target(p,p.join));
+  if(p!==mates[2]&&(!scorer.gaze||p.join>(scorer.gaze.weight||0)))scorer.gaze=target(p,p.join);
   if(p.join)scorer[p.inside>0?'rightHug':'leftHug']=p.join;
   if(p===mates[2])p.cheerVariant=1;
   if(p.join>(scorer.join||0)){scorer.join=p.join;scorer.flank=p.inside;}
@@ -501,6 +509,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const [gltf,meta,lodBytes,gaitData,actionData]=await preload(quality);
  if(cancelled())return null;
  if(!host.isConnected)throw Error('경기장 연결이 종료되었습니다.');
+ host.dataset.contactHands="0";host.dataset.gazePlayers="0";
  // Finish the full-size atlas scratch work before allocating the pitch,
  // WebGL buffers and player geometry. A cancelled mount needs no context.
   let sourceMesh;gltf.scene.traverse(o=>{if(o.isSkinnedMesh&&!sourceMesh)sourceMesh=o;});if(!sourceMesh)throw Error('선수 모델을 찾을 수 없습니다.');
@@ -862,7 +871,7 @@ function applyConstants(avatar,constants){
    }
    return head.mesh;
   }
-  function closeTexture(slot,index,mood=0){
+  function prepareCloseTexture(slot,index){
    let entry=portraits[index];
    if(!entry){
     const jersey=document.createElement('canvas');
@@ -878,6 +887,10 @@ function applyConstants(avatar,constants){
    }
    const repaint=entry.number!==slot.number;
    shirt(entry,slot.number);
+   return {entry,repaint};
+  }
+  function closeTexture(slot,index,mood=0){
+   const {entry,repaint}=prepareCloseTexture(slot,index);
    slot.skin.material.map=entry.skin.material.map;
    if(index===0)paintFace(slot,0,mood,entry.jersey,repaint);
   }
@@ -1388,7 +1401,7 @@ function applyConstants(avatar,constants){
    for(const p of snap.players)currentById[(p.side==='home'?0:11)+p.index]=p;
    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    playerFrustum.setFromProjectionMatrix(viewProjection);
-   let portraitCount=0,portraitFaces=0,identityFaces=0,identityPlayers=0;
+   let portraitCount=0,portraitFaces=0,identityFaces=0,identityPlayers=0,contactHands=0,gazePlayers=0;
    facePaintBudget=software||severe?1:2;headWarmBudget=1;
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
@@ -1744,7 +1757,9 @@ function applyConstants(avatar,constants){
      Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<5;
     if(slot.ears)slot.ears.visible=!!mate||!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
     if(slot.hair)slot.hair.visible=slot.hasHairModel&&pixels>=26;
-    const featured=p.regret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
+    const visibleRegret=p.regret&&pixels>=(slot.regretNear?40:52);
+    slot.regretNear=!!visibleRegret;
+    const featured=visibleRegret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,
     // including software WebGL. Keep the broadcast budget unchanged.
@@ -1762,7 +1777,11 @@ function applyConstants(avatar,constants){
     if(scorer&&mode!=='wide'&&cheer<450&&headWarmBudget&&
        (mainFace||p.cheer===1&&p.cheerSlot>0&&p.cheerSlot<4)){
      const i=mainFace?0:p.cheerSlot,head=heads[i];
-     if(head.subject!==slot||head.revision!==slot.positions.version){
+     // Stage only one expensive close asset per frame before the camera
+     // settles. No prewarm canvas is attached to a distant player.
+     if(mainFace&&(portraits[0]?.owner!==slot||portraits[0]?.look!==slot.look||portraits[0]?.number!==slot.number)){
+      prepareCloseTexture(slot,0);headWarmBudget--;
+     }else if(head.subject!==slot||head.revision!==slot.positions.version){
       portraitGeometry(slot,i);headWarmBudget--;
      }
     }
@@ -1779,7 +1798,7 @@ function applyConstants(avatar,constants){
     if(mate||portraitShot){portraitFaces++;if(slot.look?.identity)identityFaces++;}
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;
-    if(force||forceFrame||fresh||preparing||scorer||keeper||throwing||slot.action||
+    if(force||forceFrame||fresh||preparing||p.cheer||visibleRegret||keeper||throwing||slot.action||
        (stagger?backgroundGaitDue(now,slot.nextPose,rendered,i,mode==='wide'):now>=slot.nextPose)){
      gaitWeights(preparing&&pk.crouch>.1?0:keeper?.claim?slot.runSpeed*(1-keeper.weight):slot.runSpeed,slot.weights);
      const block=distributing?null:keeper;
@@ -1905,9 +1924,11 @@ function applyConstants(avatar,constants){
     if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age,
      direct.wall.indexOf(p.id),direct.wallTime,direct.setupAge);
     if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
-    if((p.cheer||p.regret)&&!finishing&&(!keeper||keeper.weight<.08))
+    if((p.cheer||visibleRegret)&&!finishing&&(!keeper||keeper.weight<.08))
     {
-     celebratePose(slot,cheer/1000,p.cheer===2,p);
+     celebratePose(slot,cheer/1000,p.cheer===2,p,cameraScale);
+     contactHands+=slot.celebrationContacts||0;
+     gazePlayers+=Number(!!slot.celebrationGaze);
      if(p.knees>.85&&cheer>=1130)host.dataset.kneeSlide="1";
      if(p.join>.95&&cheer>=2230)host.dataset.teamHug="1";
     }
@@ -2291,6 +2312,10 @@ function applyConstants(avatar,constants){
     host.dataset.portraitPaints=String(portraitPaints);
     host.dataset.portraitPaintMaxMs=portraitPaintMax.toFixed(2);
     metrics.portraitPaints=portraitPaints;
+   }
+   if(scorer){
+    if(contactHands>(metrics.contactHands||0)){metrics.contactHands=contactHands;host.dataset.contactHands=String(contactHands);}
+    if(gazePlayers>(metrics.gazePlayers||0)){metrics.gazePlayers=gazePlayers;host.dataset.gazePlayers=String(gazePlayers);}
    }
    if(scorer&&portraitFaces){
     if(!metrics.celebrationFaces||portraitFaces>metrics.celebrationFaces)host.dataset.celebrationFaces=String(portraitFaces);

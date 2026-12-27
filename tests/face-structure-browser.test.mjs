@@ -25,7 +25,7 @@ try{
  // Public deployed game, fresh isolated local browser storage. Never use
  // or edit a real member's cloud save. The game generates all match events.
  const version=await page.locator('script[src*="match-display.js?v="]').getAttribute('src');
- assert.match(version,/identity3b/,'matching deployed face revision');
+ assert.match(version,/identity3b-motionface4/,'matching deployed face revision');
  for(const module of ['spatial-engine.js','stadium-audio.js']){
   const loaded=await page.locator('script[src*="'+module+'?v="]').getAttribute('src');
   assert.match(loaded,module==='spatial-engine.js'?/rhythm2/:/flowhuman2/,'matching deployed simulation and audio revision');
@@ -99,7 +99,7 @@ try{
    await text('경기 계속');
   }
   await click('[data-speed="4"]');
-  const samples=[],start=Date.now();let captureCount=0,maxIdentityFaces=0;
+  const samples=[],start=Date.now();let captureCount=0,maxIdentityFaces=0,maxContactHands=0,maxGazePlayers=0;
   while(Date.now()-start<300000){
    if(await page.locator('#postmatch-heading').count())break;
    const save=page.locator('[data-action="live-save"]');
@@ -120,6 +120,8 @@ try{
     // Goal scenes can hold the clock steady for seconds. Do not discard
     // face-pool telemetry just because the underlying simulation is paused.
     maxIdentityFaces=Math.max(maxIdentityFaces,Number(frame.identityFaces)||0,Number(frame.celebrationIdentityFaces)||0);
+    maxContactHands=Math.max(maxContactHands,Number(frame.contactHands)||0);
+    maxGazePlayers=Math.max(maxGazePlayers,Number(frame.gazePlayers)||0);
     if(Number(frame.fps)>0&&frame.clock!==samples.at(-1)?.clock)samples.push(frame);
     // A real goal from the simulation must invoke the close face pool.
     // Take a viewport screenshot while at least the scorer and a teammate
@@ -127,7 +129,7 @@ try{
     if(Number(frame.portraitFaces)>=2&&Number(frame.celebrationMs)>=2100&&frame.goalMinute!=null&&captureCount<2&&!captures.some(c=>c.match===match&&c.minute===frame.goalMinute)){
      const filename=prefix+'-match'+match+'-goal'+frame.goalMinute+'.png';
      await host.screenshot({path:filename});
-     captures.push({match,minute:frame.goalMinute,faces:Number(frame.portraitFaces),identityFaces:Number(frame.identityFaces)||0,elapsedMs:Number(frame.celebrationMs),score:frame.score,file:filename});
+     captures.push({match,minute:frame.goalMinute,faces:Number(frame.portraitFaces),identityFaces:Number(frame.identityFaces)||0,contactHands:Number(frame.contactHands)||0,gazePlayers:Number(frame.gazePlayers)||0,elapsedMs:Number(frame.celebrationMs),score:frame.score,file:filename});
      captureCount++;
     }
    }
@@ -138,7 +140,7 @@ try{
   const fps=samples.map(s=>Number(s.fps)).filter(n=>n>0).sort((a,b)=>a-b);
   const p95=samples.map(s=>Number(s.p95)).filter(Number.isFinite);
   const fit=samples.map(s=>Number(s.portraitFitMaxMs)).filter(Number.isFinite);
-  matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces});
+  matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces,maxContactHands,maxGazePlayers});
   console.log('FACE_QA_MATCH '+JSON.stringify({device,...matches.at(-1),captures:captures.filter(c=>c.match===match)}));
   await page.screenshot({path:prefix+'-result'+match+'.png'});
   const ceremony=page.locator('#crown-show[open] [data-end-show]');
@@ -153,6 +155,8 @@ try{
  assert.ok(captures.length>0,'at least one genuine goal celebration with multiple detailed faces across two games');
  assert.equal(matches.length,2);
  assert.ok(matches.some(m=>m.maxIdentityFaces>0),'at least one real 3D close-up uses the card-derived identity');
+ assert.ok(matches.some(m=>m.maxContactHands>0),'actual goal animation reaches towards a teammate shoulder');
+ assert.ok(matches.some(m=>m.maxGazePlayers>0),'actual goal animation tracks a teammate with the head');
  assert.deepEqual(crashes,[]);
  assert.deepEqual(monitor.losses,[]);
  assert.deepEqual(errors,[]);
