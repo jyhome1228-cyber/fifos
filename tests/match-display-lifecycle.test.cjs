@@ -273,3 +273,16 @@ test("a decision moves the broadcast lens without advancing the match sample",as
  assert.equal(view.lastOptions.decisionPhase,0);
  display.destroy();
 });
+
+test("two joint shader keeps both active influences and rejects extra weights",async()=>{
+ const {twoJointRig,bindTwoJoints}=await import("../game/match-3d.mjs");
+ const attr={itemSize:4,count:2,getZ:()=>0,getW:()=>0};
+ assert.equal(twoJointRig(attr),true);
+ assert.equal(twoJointRig({...attr,getZ:i=>i*.00001}),false);
+ assert.equal(twoJointRig({...attr,getW:()=>1}),false);
+ const shader={vertexShader:"#include <skinbase_vertex>"};
+ bindTwoJoints(shader);
+ assert.match(shader.vertexShader,/skinIndex.x/);
+ assert.match(shader.vertexShader,/skinIndex.y/);
+ assert.doesNotMatch(shader.vertexShader,/skinIndex.[zw]/);
+});
