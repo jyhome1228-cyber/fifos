@@ -114,8 +114,11 @@ try {
   console.log('race',s.weather.kind,falls.length,frames.filter(f=>f.phase==='세컨드볼 확보').length,
     s.fixture.report.timeline.filter(e=>e.type==='goal').length);
   const saves=s.fixture.report.timeline.filter(e=>e.type==='save'&&e.contact);
-  return {...s.weather,saves:saves.length,parries:saves.filter(e=>e.contact.parry).length};
+  const phases=frames.map(f=>f.phase);
+  const runs=pattern=>phases.filter((p,i)=>pattern.test(p)&&(!i||!pattern.test(phases[i-1]))).length;
+  return {...s.weather,breaks:runs(/드리블 돌파/),second:runs(/세컨드볼 · 재슈팅/),goals:s.fixture.report.timeline.filter(e=>e.type==="goal").length,saves:saves.length,parries:saves.filter(e=>e.contact.parry).length};
  });
+ console.log('attack',kind,forecast.breaks,forecast.second,forecast.goals);
  console.log('keeper',kind,forecast.saves,forecast.parries);
  await click('[data-action="prematch-next"]');
  assert.equal(await page.locator('[data-match-view="3d"]').getAttribute('aria-pressed'),'true');

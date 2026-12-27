@@ -609,6 +609,7 @@
   if(old?.kind==="pass"&&p.side===old.side&&p.id!==old.playerId&&!(w.receipt?.marginM>1e-8)){w.lastPass={from:old.playerId,to:p.id,wall:old.wall,side:p.side,time:w.time,restart:old.restart,decisionId:old.decisionId};count(w,p.side,"completedPasses");}else if(p.side!==b.side){if(old?.kind==="pass")count(w,p.side,"interceptions");w.lastPass=null;}
   if(w.receipt?.playerId!==p.id)w.receipt=null;
   p.duel=null;p.firstTouch=null;p.followPass=null;
+  p.spillAt=old?.rebound&&old.side!==p.side?w.time:null;
   // Meet a deflection on the side it arrives from before rolling it
   // onto the next stride. Do not move a spill through the runner's body.
   if(old?.deflected&&p.row>0){
@@ -961,14 +962,17 @@
   // second marker has not closed it. Keep the exit side through the burst.
   if(move&&move.kind!=="shield"&&p.hold-move.start>=.35&&!move.committed&&p.dribble>=60){
    move.committed=true;
+   // Read the covering defender's next step before committing to the exit.
    const x=p.x+4*p.dir,y=p.y+move.side*3;
-   if(!w.players.some(q=>q.active&&q.side!==p.side&&(q.x-x)**2+(q.y-y)**2<6)){
-    p.burstUntil=p.hold+.65;p.burstSide=move.side;
+   if(!w.players.some(q=>q.active&&q.side!==p.side&&(q.x+.28*q.vx-x)**2+(q.y+.28*q.vy-y)**2<6)){
+    p.burstUntil=p.hold+.66+.12*control;p.burstSide=move.side;
+    p.burstStart=p.hold;
    }
   }
   if(p.hold<p.burstUntil){
-   const push=ease((p.burstUntil-p.hold)/.26);
-   goal=lerp(goal,p.burstSide*3.3,push);
+   const push=ease((p.burstUntil-p.hold)/.32);
+   const release=ease((p.hold-(p.burstStart??0))/.34);
+   goal=lerp(goal,p.burstSide*(3.65-1.55*release),push);
    target.x=lerp(target.x,clamp(p.x+p.dir*7,1,W-1),push);
   }
   p.duel=move;
@@ -1901,8 +1905,8 @@
   }
   // On a controlled rebound, pass the ball past the recovering body.
   // The shot still has to clear any defender, the keeper and the line.
-  const followUp=!set&&g&&w.parry?.id===g.id&&w.time-w.parry.time<1.85&&
-   c.forward>1&&c.forward<13&&dy<8&&c.pressure>1.25;
+  const followUp=!set&&g&&w.parry?.id===g.id&&w.time-w.parry.time<2.15&&
+   c.forward>1&&c.forward<15&&dy<9&&c.pressure>1.25;
   if(followUp){
    const outside=Math.abs(projected)>.15?-Math.sign(projected):sign;
    const aim=34+outside*clamp(2.55-Math.abs(projected)*.28,1.15,2.55);
@@ -1937,9 +1941,9 @@
   }else if(one||sitter||followUp){
    // Guide close chances with the instep. Shorter backswing, lower flight.
    w.lastStrike.placed=true;
-   const ball=w.ball,pace=clamp(18.5+d*.57+(accuracy-75)*.055,19,29);
+   const ball=w.ball,pace=clamp((followUp?20:18.5)+d*.57+(accuracy-75)*.055,19,29);
    const factor=pace/Math.max(1,Math.hypot(ball.vx,ball.vy));
-   ball.vx*=factor;ball.vy*=factor;ball.vz=clamp(d*.21,1.1,2.65);
+   ball.vx*=factor;ball.vy*=factor;ball.vz=followUp?clamp(d*.18,.85,2.35):clamp(d*.21,1.1,2.65);
   }
   if(header){
    // Aim a nod down or across the goal. Flight still has to beat the
@@ -2358,6 +2362,13 @@
     }
    }
    const chance=chanceFor(owner,opp);
+   // A parry belongs to this touch only. Set the plant foot first; keep
+   // the usual pass decision if the angle closes or a defender arrives.
+   if(owner.spillAt!=null&&w.time-owner.spillAt<.68&&owner.hold>=.2&&
+      chance.forward>1&&chance.d<16&&chance.dy<9&&chance.pressure>1.25&&
+      (chance.clear||chance.pressure>2.6)&&!needsTurn(owner)&&shoot(w,owner,opp,rng)){
+    w.phase="세컨드볼 · 재슈팅";return;
+   }
    // Control a low clearance before hitting it with the next stride.
    if(w.time-owner.cornerTouch<.86&&owner.hold>=.2&&chance.d<25&&chance.dy<14&&
       chance.pressure>1.45&&(chance.clear||chance.pressure>2.35)&&!needsTurn(owner)&&shoot(w,owner,opp,rng)){
@@ -2554,7 +2565,14 @@
      // save model for breaks, set pieces, first-time hits and loose balls.
      const setBonus=f.chance==="open-play"&&!f.volley&&!recovery?
       .065*clamp((distance(f.origin,goal(f.dir))-9)/7,0,1):0;
-     const matchup=penalty ? 0 : .008+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
+     // A keeper at full stretch has less time to close his hands.
+     // Preserve central catches and the separate penalty model.
+     const stretch=clamp((dist-.3)/1.6,0,1);
+     const precision=clamp(((f.finish??65)-77)/11,0,1);
+     const routine=clamp((77-(f.finish??65))/12,0,1);
+     const reactionCost=f.restart||f.header?0:
+      .18*precision*(.46+.54*stretch)-.032*routine*(1-.5*stretch);
+     const matchup=penalty ? 0 : .008-reactionCost+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
      const saveBoost=penalty?proc(w,p,"penaltySave",5):
       (f.chance==="one-on-one"&&proc(w,p,"rush",4))||
       (Math.abs(py-34)>2&&dist>1.1&&proc(w,p,"dive",4))||
