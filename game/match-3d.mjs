@@ -542,10 +542,11 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    }
    if(y<30){label(el,null);continue;}
    const age=model.badgeClock-e.time;
-   const t=Number.isFinite(age)?clamp(age/.48,0,1):1;
-   const reduced=reduceMotion?.matches;
-   if(!reduced)y+=3*(1-t)*(1-t);
-   el.style.opacity=Number.isFinite(age)?String((.7+.3*t)*clamp((2.4-age)/.65,0,1)):"1";
+   const intro=Number.isFinite(age)?clamp(age/.44,0,1):1;
+   const t=intro*intro*(3-2*intro);
+   const reduced=reduceMotion?.matches||document.documentElement.dataset.forzaReduceMotion==="true";
+   if(!reduced)y+=4*(1-t);
+   el.style.opacity=Number.isFinite(age)?String((.48+.52*t)*clamp((2.4-age)/.76,0,1)):"1";
    el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
    el.playerId=e.id;
    el.skillX=x;el.skillY=y;used++;
@@ -676,8 +677,7 @@ function applyConstants(avatar,constants){
  function lost(e){e.preventDefault();if(!disposed)graphicsFault=true;if(!disposed)onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));}
  let medics;
  function dispose(){
-  medics?.dispose();
-  if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
+  if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){

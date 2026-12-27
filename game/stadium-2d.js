@@ -128,11 +128,17 @@
  function createPainter(width,height,g,makeLayer=canvasLayer){
   let key=null,base=null,composite=null,lastRevision=-1;
   const defaultVenue=profile();
+  function releaseLayers(){
+   // Return both private backing stores before WebGL allocates its textures.
+   if(base)base.width=0;
+   if(composite)composite.width=0;
+   base=composite=null;
+  }
   return {draw(ctx,venue=defaultVenue){
    if(!venue?.key)venue=defaultVenue;
    venue.sponsors.forEach(warm);
    if(key!==venue.key||!base||!composite){
-    key=venue.key;base=makeLayer(width,height);composite=makeLayer(width,height);lastRevision=-1;
+    releaseLayers();key=venue.key;base=makeLayer(width,height);composite=makeLayer(width,height);lastRevision=-1;
     const bg=base?.getContext?.("2d");
     if(!bg||!composite?.getContext?.("2d")){paintStatic(ctx,width,height,g,venue);paintBoards(ctx,g,venue);return;}
     paintStatic(bg,width,height,g,venue);
@@ -142,7 +148,7 @@
     cc.setTransform(1,0,0,1,0,0);cc.clearRect(0,0,width,height);cc.drawImage(base,0,0);paintBoards(cc,g,venue);lastRevision=revision;
    }
    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(composite,0,0);
-  },destroy(){base=null;composite=null;key=null;lastRevision=-1;}};
+  },destroy(){releaseLayers();key=null;lastRevision=-1;}};
  }
  root.FORZAStadium2D={profile,stadiumTexture,paintStatic,paintBoards,createPainter};
 })(globalThis);

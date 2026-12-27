@@ -73,7 +73,22 @@ for(let i=0;i<12;i++){
  assert.equal(frames[0][0].players.find(p=>p.side==="home").dir,1);assert.equal(frames[45][0].players.find(p=>p.side==="home").dir,-1);
 }
 assert.ok(placedKicks&&overheadThrows);
-assert.ok(flightObserved&&distinctMovement);assert.ok(corners>=12&&cornerCrosses>0&&cornerShots>0&&topCorner>0&&bottomCorner>0);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>=1.5&&totalGoals/12<4.5);assert.ok(totalFouls/12>=12&&totalFouls/12<45,"a low-contact fixture may have fewer fouls; multi-league calibration below checks overall frequency");assert.ok(totalPK>0&&totalFK>0&&oneShots>0&&oneGoals>0);assert.ok(totalShots/12>12&&totalShots/12<55);
+// A 12-match sample can legitimately have no penalties. Extend only
+// decision coverage, keeping all aggregate balance checks on the original 12.
+let coveredPK=totalPK;
+for(let i=12;!coveredPK&&i<48;i++){
+ const career=C.createCareer("엔진 QA",league,home.id,"spatial"+i);
+ const r=A.run(home,away,career,fixture,plan,"balanced",{},[],true).result.report;
+ const awards=r.decisions.filter(e=>e.type==="penalty");
+ assert.equal(awards.length,r.home.penalties+r.away.penalties);
+ for(const d of awards){
+  assert.ok(r.incidents.some(e=>e.minute===d.minute&&e.playerId===d.offenderId&&e.side!==d.side&&e.foul&&e.at===d.at));
+  const depth=((d.side==="home")===(d.minute<=45)?d.location.x:1-d.location.x)*105;
+  assert.ok(depth>=88.5-1e-8&&Math.abs(d.location.y*68-34)<=20.15+1e-8);
+ }
+ coveredPK+=awards.length;
+}
+assert.ok(flightObserved&&distinctMovement);assert.ok(corners>=12&&cornerCrosses>0&&cornerShots>0&&topCorner>0&&bottomCorner>0);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>=1.5&&totalGoals/12<4.5);assert.ok(totalFouls/12>=12&&totalFouls/12<45,"a low-contact fixture may have fewer fouls; multi-league calibration below checks overall frequency");assert.ok(coveredPK>0&&totalFK>0&&oneShots>0&&oneGoals>0);assert.ok(totalShots/12>12&&totalShots/12<55);
 const career=C.createCareer("엔진 QA",league,home.id,"spatial-live");const s=V.create(career,league,"balanced");
 assert.equal(s.frames.length,90);assert.equal(s.fixture.report.engine,"spatial-v1");const before=V.snapshot(s.fixture,30),prefix=JSON.stringify(s.frames.slice(0,30));
 s.minute=30;s.paused=true;V.setTactics(s,"attacking",{...s.detail,pressing:"high"});assert.deepEqual(V.snapshot(s.fixture,30),before);assert.equal(JSON.stringify(s.frames.slice(0,30)),prefix);

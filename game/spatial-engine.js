@@ -809,7 +809,7 @@
    boost=((wall||phase==="원투패스")&&proc(w,p,"wall",4))||
     (choice.gain>9&&choice.q.vx*p.dir>1.8&&proc(w,p,"through",4))||
     (Math.abs(dy)>=22&&proc(w,p,"switchPlay",3))||(len>=30&&proc(w,p,"long",3))||
-    (len<=15&&proc(w,p,"short",2))||0,
+    (len<=15&&(len>=6||pressure<3)&&proc(w,p,"short",pressure<2?3:2))||0,
    err=(rng()+rng()-1)*(2.25+choice.len*.04+passPressure(pressure,p,choice.q))*clamp(1-skillDelta(p.pass+boost)*.026,.42,1.65),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
   const runner=choice.q;
   const quick=phase==="공격 연결 · 컷백"||phase==="원투패스"||phase==="컷백";
@@ -2194,7 +2194,7 @@
    // Defenders are less likely to risk a foul inside the area. A foul
    // that does occur there still always results in a penalty.
    const inArea=shotDist>=88.5&&Math.abs(owner.y-34)<=20.15;
-   const trait=root.FIFOSDiscipline.tendencies(policy),foulChance=clamp((threat?.row===0?.07:.14)*(0.72+trait.foul*.0065)*(0.78+trait.strictness*.0048)*(threat?.detail.pressing==="high"?1.25:threat?.detail.pressing==="low"?.80:1)*(owner.dribble>threat?.def?1.14:1)*(inArea?.30:1)*(incidents.some(e=>e.playerId===threat?.id&&e.type==="yellow")?.72:1),.02,.62);
+   const trait=root.FIFOSDiscipline.tendencies(policy),foulChance=clamp((threat?.row===0?.07:.14)*(0.72+trait.foul*.0065)*(0.78+trait.strictness*.0048)*(threat?.detail.pressing==="high"?1.25:threat?.detail.pressing==="low"?.80:1)*(owner.dribble>threat?.def?1.14:1)*(inArea?.37:1)*(incidents.some(e=>e.playerId===threat?.id&&e.type==="yellow")?.72:1),.02,.62);
    const gap=threat?distance(threat,b):99,behind=threat&&(owner.x-threat.x)*d>.6;
    const control=eliteSkill(owner.dribble),strength=eliteSkill(owner.physical);
    const reach=threat?clamp(1.85+skillDelta(threat.def,control)*.011-(owner.duel?.kind==="shield"?owner.duel.weight*.32:0),1.44,2.16):0;
@@ -2209,8 +2209,9 @@
    const approach=threat?((threat.vx-owner.vx)*(owner.x-threat.x)+(threat.vy-owner.vy)*(owner.y-threat.y))/Math.max(.1,pressure):0;
    const ballFirst=gap<1.05&&gap+.24<pressure&&!behind;
    const shoulder=!behind&&pressure<1.35&&Math.abs(owner.x-threat?.x)<.65&&Math.abs(approach)<1.35;
+   const lateLeg=inArea&&behind&&!ballFirst&&!shoulder&&gap>1.05&&approach>1.25;
    const contactRisk=ballFirst?.34:shoulder?.55:pressure>1.65&&approach<1.25?.22:approach>3.8&&gap>pressure+.25?1.25:1;
-   if(balanced&&threat&&(threat.row?pressure<(inArea?1.4:2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*(behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
+   if(balanced&&threat&&(threat.row?pressure<(inArea?(lateLeg?1.78:1.4):2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*(lateLeg ? 2.4 : behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
    }
@@ -2359,8 +2360,9 @@
     if(height>=1.4||dist>1.03)continue;
    }
    const nearPass=p.row&&f?.kind==="pass"&&dist<=(p.side===f.side?1.85:2.35)&&height<=1.15&&!f.deflected;
-   const receive=nearPass&&!f.loft&&p.side===f.side&&p.id===f.receiver&&f.origin&&(distance(f.origin,p)>=18||distance(f.origin,p)>=12&&Math.hypot(b.vx,b.vy)>13)&&dist<=1.50+skillDelta(p.dribble+2)*.016?proc(w,p,"touch",2):0;
-   const read=nearPass&&p.side!==f.side&&dist<=1.83+skillDelta(p.def+3)*.022?proc(w,p,"read",3):0;
+   const receive=nearPass&&!f.loft&&!(f.cross&&height>1.05)&&p.side===f.side&&p.id===f.receiver&&f.origin&&(distance(f.origin,p)>=18||distance(f.origin,p)>=12&&Math.hypot(b.vx,b.vy)>13)&&dist<=1.50+skillDelta(p.dribble+2)*.016?proc(w,p,"touch",2):0;
+   const readBoost=nearPass&&f.origin&&distance(f.origin,p)<12?2:3;
+   const read=nearPass&&!keeper&&!(f.cross&&height>1.05)&&p.side!==f.side&&dist<=1.83+skillDelta(p.def+readBoost)*.022?proc(w,p,"read",readBoost):0;
    const radius=keeper?(f?.kind==="shot"?(f.restart==="penalty"?.95+p.keeper*.011:f.header?2.45+p.keeper*.014:f.chance==="one-on-one"?2.46+p.keeper*.014:2.7+p.keeper*.016):2.7+p.keeper*.016):f?.kind==="shot"?1.05+skillDelta(p.def)*.007:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.50:1.30)+skillDelta(p.dribble+receive)*.016:1.83+skillDelta(p.def+read)*.022):1.35+p.def*.005;
    const aerial=f?.cross===true&&height>1.05,reach=f?.deflected?radius*.78:
     keeper&&f?.kind==="pass"&&!f.loft&&f.side!==p.side?1.18:

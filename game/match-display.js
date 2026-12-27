@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();
@@ -151,17 +151,31 @@
    if(parkTimer!==null)root.clearTimeout(parkTimer);
    parkTimer=null;
   }
+  // A frozen tab cannot run the delayed background cleanup.
+  function freezePitch(){
+   cancelPark();
+   if(disposed||parked)return;
+   parked=true;releaseView();releaseFlat();host.dataset.active="false";
+  }
+  function resumePitch(){
+   if(disposed||!parked||root.document?.hidden)return;
+   parked=false;
+   if(selected==="3d"){report("loading","3D 경기장 복귀 중");activate();}
+   else drawCurrent(true);
+  }
+  root.document?.addEventListener?.("freeze",freezePitch);
+  root.document?.addEventListener?.("resume",resumePitch);
   function visibility(){
    cancelPark();
-   if(disposed||selected!=="3d")return;
-   if(root.document?.hidden){
+   if(disposed)return;
+   if(!root.document?.hidden){resumePitch();return;}
+   if(selected==="3d"&&!parked){
     parkTimer=root.setTimeout(()=>{
      parkTimer=null;
      if(disposed||selected!=="3d"||!root.document?.hidden)return;
-     parked=true;releaseView();releaseFlat();host.dataset.active="false";
+     freezePitch();
     },15000);
-   }else if(parked){
-    parked=false;report("loading","3D 경기장 복귀 중");activate();
+
    }
   }
   root.document?.addEventListener?.("visibilitychange",visibility);
@@ -216,6 +230,7 @@
     if(view)releaseTimer=root.setTimeout(releaseView,root.navigator?.deviceMemory<=4||root.document?.wasDiscarded?1200:8000);
     flatVisible();report("2d");drawCurrent(true);return;
    }
+   flat?.dropStadium?.();
    host.hidden=false;host.dataset.active="false";report("loading","3D 경기장 준비 중 · 경기는 계속 진행됩니다.");
    if(root.document?.hidden){parked=true;return;}
    activate();
@@ -261,7 +276,7 @@
    play(...args){return !disposed&&flatView()?.play(...args)||0;},
    replay(...args){return !disposed&&flatView()?.replay(...args)||0;},
    metrics(){return view?.metrics()||null;},
-   destroy(){if(disposed)return;disposed=true;cancelPark();root.document?.removeEventListener?.("visibilitychange",visibility);stopWatching?.();releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
+   destroy(){if(disposed)return;disposed=true;cancelPark();root.document?.removeEventListener?.("freeze",freezePitch);root.document?.removeEventListener?.("resume",resumePitch);root.document?.removeEventListener?.("visibilitychange",visibility);stopWatching?.();releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
   };
  }
  root.FIFOSMatchDisplay={mount,preload,viewClock,keeperContact,watchMatch,initialView};

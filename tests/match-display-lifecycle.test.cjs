@@ -106,3 +106,28 @@ test("hidden stadium releases once and restores the latest frame on return",asyn
  assert.equal(draws.at(-1),.6);
  display.destroy();assert.equal(change,null);assert.equal(mounts[1].view.destroyed,1);
 });
+
+test("freeze releases the pitch before suspended timers, resume waits for visibility",async()=>{
+ const events=new Map();
+ const doc={hidden:false,addEventListener(k,fn){events.set(k,fn)},removeEventListener(k,fn){if(events.get(k)===fn)events.delete(k)}};
+ const {display,mounts,timers,s,draws}=setup(doc);
+ display.setMode("3d");await settle();mounts[0].finish();await settle();
+ doc.hidden=true;events.get("visibilitychange")();events.get("freeze")();events.get("freeze")();
+ assert.equal(timers.size,0);assert.equal(mounts[0].view.destroyed,1);
+ display.spatial(s,11,.73,true);events.get("resume")();await settle();assert.equal(mounts.length,1);
+ doc.hidden=false;events.get("visibilitychange")();await settle();mounts[1].finish();await settle();
+ assert.equal(draws.at(-1),.73);display.destroy();assert.equal(events.size,0);
+});
+
+test("2D stadium returns both backing stores on release",()=>{
+ const scope={},layers=[];
+ vm.runInNewContext(source("stadium-2d"),scope);
+ const painter=scope.FORZAStadium2D.createPainter(1040,620,{},(width,height)=>{
+  const layer={width,height,getContext:()=>{throw new Error("stop after allocation")}};
+  layers.push(layer);return layer;
+ });
+ assert.throws(()=>painter.draw({}, {key:"test",sponsors:[]}),/stop after allocation/);
+ assert.equal(layers.length,2);
+ painter.destroy();painter.destroy();
+ assert.deepEqual(layers.map(x=>x.width),[0,0]);
+});
