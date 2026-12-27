@@ -19,7 +19,7 @@
  function create(previous,league,tactic,quick=false,interactive=false){
   if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(previous,league);
   // Second-tier league fixtures only. Keep the catalog and saved roster intact.
-  if(/^(ENG|GER|FRA|ITA)2$/.test(previous.leagueId)&&league.teams.length>2){
+  if(/^(ENG|GER|FRA|ITA|ESP)2$/.test(previous.leagueId)&&league.teams.length>2){
    const f=previous.fixtures.find(x=>x.round===previous.round&&[x.home,x.away].includes(previous.clubId));
    if(f&&!f.competition&&!f.cup){
     const opponent=f.home===previous.clubId?f.away:f.home;
