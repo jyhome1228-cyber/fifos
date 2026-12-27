@@ -97,7 +97,34 @@ export function sculpt(base,positions,shape,look){
    w+=.004*jawline;
    v-=.003*jawline;
   }
+  if(y>1.62&&y<1.70){
+   const ear=band(.054,.071,.091,.096,ax)*band(1.626,1.646,1.668,1.695,y);
+   const rim=band(-.033,-.022,.002,.021,z);
+   u+=side*ear*(.002*rim-.004*fade(-.004,.021,z));
+   v-=.0015*ear*rim;
+  }
   positions.setXYZ(i,u,v,w);
  }
  positions.needsUpdate=true;
+}
+
+// Repair Player 03's collapsed rear UV row once, before the LODs share it.
+// The surrounding back island projects metres to 580 atlas pixels.
+export function fitHeadUV(geometry){
+ const {position:p,uv}=geometry.attributes;
+ if(!uv||!p)return;
+ for(let i=0;i<p.count;i++){
+  const y=p.getY(i);
+  if(y<1.60||y>1.71)continue;
+  const x=p.getX(i),z=p.getZ(i),u=uv.getX(i)*1312;
+  if(u>656){
+   if(Math.abs(y-1.631)<.002&&z<-.03)uv.setX(i,(983-580*x)/1312);
+  }else if(Math.abs(x)>.055){
+   // Give the sideburn and ear distinct coordinates along the depth axis.
+   const side=fade(.055,.074,Math.abs(x))*band(1.63,1.646,1.662,1.69,y);
+   const d=Math.abs(u-327);
+   uv.setX(i,(327+Math.sign(x)*(d+side*(38-260*z-d)))/1312);
+  }
+ }
+ uv.needsUpdate=true;
 }
