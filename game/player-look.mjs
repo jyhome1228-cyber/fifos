@@ -67,14 +67,25 @@ export function faceSource(im){
  ctx.drawImage(im,283*im.width/1312,8*im.height/1199,88*im.width/1312,156*im.height/1199,0,0,88,156);
  return ctx.getImageData(0,0,88,156).data;
 }
-export function faceDetail(ctx,raw,look,mood){
+// Eight steps bound texture uploads independently of frame rate.
+// Ease into a smile at the start of the celebration, then relax the
+// mouth. The initial injury wince settles as treatment begins.
+export function expressionLevel(ms,duration,injury=false,reduced=false){
+ if(reduced)return injury?-.5:.625;
+ const amount=injury?ramp(170,680,ms)*(1-.54*ramp(1120,2800,ms)):
+  ramp(450,Math.min(1350,.62*(duration||3550)),ms)*(1-.62*ramp(.64,.98,ms/(duration||3550)));
+ return (injury?-1:1)*Math.round(amount*8)/8;
+}
+export function faceDetail(ctx,raw,look,mood,left=283){
  if(!raw)return;
- const patch=ctx.getImageData(283,8,88,156),dst=patch.data;
+ const patch=ctx.getImageData(left,8,88,156),dst=patch.data;
  const h=seed(look.id),tone=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7];
  const f=features(h);
  const beard=[0,0,.18,.32,.47,.11,0,.24][h>>>17&7];
- const smile=mood==='goal',pain=mood==='pain';
+ const level=mood==='goal'?1:mood==='pain'?-1:Number(mood)||0;
+ const smile=clamp(level),pain=clamp(-level),expression=smile+pain;
+ const bias=((h>>>7&7)-3.5)/3.5;
  const iris=[[75,48,32],[48,39,31],[67,56,37],[62,79,76]][h>>>21&3];
  for(let y=40;y<154;y++)for(let x=-34;x<=34;x++){
   const k=((y-8)*88+x+44)*4,d=Math.abs(x);
@@ -84,12 +95,12 @@ export function faceDetail(ctx,raw,look,mood){
   const lip=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
   const nose=ramp(88,101,y)*ramp(126,115,y)*ramp(19,9,d);
   const u=44+x-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
-   -nose*x*.16*f.noseWidth+lip*x*((smile?-.105:pain?-.055:-.092)-.065*f.lipWidth);
+   -nose*x*.16*f.noseWidth+lip*x*((-.092-.036*smile+.024*pain)-.065*f.lipWidth);
   const tilt=((h>>>24&15)-7.5)*.016;
-  const brow=(pain?-4:smile?1.8:-.45)*ramp(89,76,y)*ramp(24,8,d);
+  const brow=(-.45-3.25*pain+1.35*smile)*ramp(89,76,y)*ramp(24,8,d);
   const v=y-8+eye*(tilt*(d-16)+brow+1.95*f.eyeY-.13*f.eyeSize*(y-87)+
-   (pain?.70:smile?.32:.02)*(y-87)*ramp(76,84,y))
-   +lip*(ramp(3,18,d)*(smile?4.6:pain?-2.9:.8)+1.65*f.lipY+(.25-.105*f.lipHeight)*(y-130))+nose*2.6*f.noseY;
+   (.02+.54*pain+.23*smile)*(y-87)*ramp(76,84,y))
+   +lip*(ramp(3,18,d)*(.8+smile*(4.7+.55*bias*Math.sign(x))-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight)*(y-130))+nose*2.6*f.noseY;
   const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
   const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
   const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
@@ -106,25 +117,24 @@ export function faceDetail(ctx,raw,look,mood){
    value+=ramp(1.15,.25,Math.hypot(Math.abs(u-43)-19,v+8-86))*42;
    // Narrow the lid in a wince. Raise the outer lip and relax the
    // centre on scoring, leaving the neutral skin and hair unchanged.
-   const expression=smile||pain;
-   const mix=edge*(.47+.42*eye+(expression?.50:.32)*lip)*ramp(54,68,y);
+
+   const mix=edge*(.47+.42*eye+(.32+.18*expression)*lip)*ramp(54,68,y);
 
    // Lift the cheek and lower lid together in a smile. Keep a warm
    // half-tone under the eye rather than a dark band across the temple.
    const cheek=ramp(88,104,y)*ramp(130,111,y)*ramp(6,19,d)*ramp(35,25,d);
    const lid=ramp(2.8,.3,Math.abs(y-93-.11*(d-18)))*eye;
    const mouthGap=ramp(1.9,.55,Math.abs(v+8-129))*ramp(14,7,d);
-   if(smile)value*=1-.23*mouthGap;
-   if(pain)value*=1-.44*mouthGap;
+   value*=1-(.19*smile+.33*pain)*mouthGap;
    let out=dst[k+c]+mix*(value-dst[k+c])+grain*edge*4;
-   out*=1+cheek*(smile?.095:.042)-lid*(pain?.12:.044);
+   out*=1+cheek*(.042+.049*smile)-lid*(.044+.07*pain+.025*smile);
    out+=cheek*(c===0?4:-1);
    out+=fuzz*(locks[c]*.65-out);
    out+=hairline*edge*ramp(110,52,src)*(locks[c]*(1+.24*grain)-out);
    dst[k+c]=out;
   }
  }
- ctx.putImageData(patch,283,8);
+ ctx.putImageData(patch,left,8);
 }
 export function applyLook(ctx,look={},source=null,regions=null){
  const {width,height,skin,hair,boot}=regions||prepareLook(ctx);

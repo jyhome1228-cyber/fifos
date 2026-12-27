@@ -1,5 +1,7 @@
 // One reusable portrait mesh. Player 03's facial vertices are rigidly
 // weighted to the head. Keep the bind positions and UVs of the body intact.
+// Original atlas units. Leave a gutter around the face for bilinear sampling.
+export const crop={left:247,width:160,height:192};
 export function portraitMesh(T,base){
  const {position:p,skinIndex:j,skinWeight:w}=base.attributes;
  const edges=new Map(),faces=[],rings=new Map(),boundary=new Set();
@@ -27,7 +29,7 @@ export function portraitMesh(T,base){
   else faces.push(a,b,c);
  }
  const mesh=new T.BufferGeometry();
- mesh.setIndex(faces);
+
  for(const [key,src] of Object.entries(base.attributes)){
   const size=src.itemSize,data=new src.array.constructor((p.count+edges.size)*size);
   data.set(src.array);
@@ -35,6 +37,20 @@ export function portraitMesh(T,base){
    data[id*size+k]=(src.array[a*size+k]+src.array[b*size+k])*.5;
   mesh.setAttribute(key,new T.BufferAttribute(data,size,src.normalized));
  }
+ // Only triangles wholly inside the front head island sample the
+ // expression texture. Both groups share the same rig, positions and UVs.
+ const uv=mesh.attributes.uv,body=[],head=[];
+ function inside(i){
+  const x=uv.getX(i)*1312,y=uv.getY(i)*1199;
+  return x>crop.left+3&&x<crop.left+crop.width-3&&y>=0&&y<crop.height-3;
+ }
+ for(let i=0;i<faces.length;i+=3){
+  const a=faces[i],b=faces[i+1],c=faces[i+2];
+  (inside(a)&&inside(b)&&inside(c)?head:body).push(a,b,c);
+ }
+ mesh.setIndex(body.concat(head));
+ mesh.addGroup(0,body.length,0);
+ mesh.addGroup(body.length,head.length,1);
  // Keep open UV seams linear on both islands. Interior edges use the
  // opposite corners of the two original triangles for Loop subdivision.
  for(const {a,b,c,d} of edges.values()){

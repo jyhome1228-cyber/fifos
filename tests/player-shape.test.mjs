@@ -156,3 +156,27 @@ for(const id of ['ENG4-A-08','ENG4-Q-17','ENG4-A-08']){
 }
 assert.ok(widths[1]>widths[0]);
 assert.equal(widths[0],widths[2]);
+
+const {crop}=await import('../game/portrait-mesh.mjs');
+const {expressionLevel}=await import('../game/player-look.mjs');
+const [bodyGroup,faceGroup]=portrait.mesh.groups;
+assert.equal(bodyGroup.count,faceGroup.start);
+assert.equal(faceGroup.start+faceGroup.count,portrait.mesh.index.count);
+assert.ok(faceGroup.count>300);
+assert.ok(crop.width*crop.height<1312*1199*.02);
+for(let k=faceGroup.start;k<portrait.mesh.index.count;k++){
+ const v=portrait.mesh.index.getX(k),uv=portrait.mesh.attributes.uv;
+ const x=uv.getX(v)*1312-crop.left,y=uv.getY(v)*1199;
+ assert.ok(x>0&&x<crop.width&&y>=0&&y<crop.height);
+ assert.ok(portrait.mesh.attributes.position.getY(v)>1.50);
+}
+for(const duration of [1650,3067,3550]){
+ const levels=Array.from({length:duration},(_,i)=>expressionLevel(i,duration));
+ assert.equal(levels[0],0);
+ assert.ok(Math.max(...levels)>.8);
+ assert.ok(levels.at(-1)<.55);
+ assert.ok(new Set(levels).size<=9);
+ assert.ok(levels.every((x,i)=>!i||Math.abs(x-levels[i-1])<=.125));
+}
+assert.ok(expressionLevel(720,0,true)<expressionLevel(3000,0,true));
+assert.equal(expressionLevel(590,3550,false,true),expressionLevel(2300,3550,false,true));

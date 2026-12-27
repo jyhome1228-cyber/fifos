@@ -94,9 +94,9 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  const source=readFileSync(new URL('../game/match-3d.mjs',import.meta.url),'utf8');
  const start=source.indexOf('if(paused||!metricAt||forceFrame'),end=source.indexOf('host.dataset.renderMs=',start);
  assert.ok(start>0&&end>start);
- const ctx={adaptiveRatio,sustainedBudget,renderBudget,auto:true,window:{devicePixelRatio:1},host:{dataset:{}},
+ const ctx={mobileCap:()=>Infinity,adaptiveRatio,sustainedBudget,renderBudget,auto:true,window:{devicePixelRatio:1},host:{dataset:{}},
   paused:false,forceFrame:false,sameClock:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
-  width:1193,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
+  width:1193,height:680,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
   stableWindows:0,pressure:0,slowWindows:0,metrics:{},now:1};
  const step=(ms,reviewBreak=false)=>{
   ctx.now+=ms;ctx.reviewBreak=reviewBreak;
@@ -117,4 +117,23 @@ test("slow software renderers do not submit a second frame over a pending fence"
  budget.mark(1);
  assert.equal(budget.busy(400),true);
  assert.equal(budget.busy(1202),false);
+});
+
+test('three consecutive GPU timeouts stop submissions and signal a single fallback',async()=>{
+ let count=0,signal=2;
+ const gl={fenceSync:()=>1,clientWaitSync:()=>signal,TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){}};
+ const budget=frameBudget(gl,250,()=>count++);
+ for(const result of [2,2,3,2,2]){
+  signal=result;budget.mark(1);assert.equal(budget.busy(260),false);
+ }
+ budget.mark(300);assert.equal(budget.busy(560),true);
+ assert.equal(count,0);
+ await Promise.resolve();
+ assert.equal(count,1);
+ assert.equal(budget.busy(990),true);
+ signal=4;
+ const next=frameBudget(gl,250,()=>count++);
+ next.mark(1);assert.equal(next.busy(10),true);
+ await Promise.resolve();
+ assert.equal(count,2);
 });

@@ -1,4 +1,4 @@
-import {portraitMesh} from './portrait-mesh.mjs?v=relax67';
+import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69';
 import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68';
 import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62';
@@ -6,7 +6,7 @@ import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62';
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
-import {prepareLook,applyLook,faceSource,faceDetail} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68';
+import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
@@ -408,20 +408,31 @@ export function backgroundGaitDue(now,deadline,frame,index,wide){
 // On a slow GPU, resubmitting all player textures while the previous
 // frame is still executing can stall input. Poll only on a later tick,
 // never wait, and always allow a camera change or the final paused pose.
-export function frameBudget(gl,timeout=250){
+export function frameBudget(gl,timeout=250,onFailure){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
- let fence=null,submitted=0;
+ let fence=null,submitted=0,misses=0,failed=false;
  function release(){
   if(fence)gl.deleteSync(fence);
   fence=null;
  }
  return {
   busy(now){
+   if(failed)return true;
    if(!fence)return false;
    // A delayed callback does not mean the previous GPU frame finished.
    // Poll even on a late tick, but bound the lifetime of a lost fence.
-   if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED&&now-submitted<timeout)return true;
+   const status=gl.clientWaitSync(fence,0,0);
+   const late=status===gl.TIMEOUT_EXPIRED;
+   if(late&&now-submitted<timeout)return true;
+   misses=late?misses+1:0;
    release();
+   // Do not keep enqueuing frames on a wedged driver. A single long
+   // frame can recover normally. Tear down only outside the draw stack.
+   if(onFailure&&(status===gl.WAIT_FAILED||misses>=3)){
+    failed=true;
+    queueMicrotask(onFailure);
+    return true;
+   }
    return false;
   },
   mark(now){
@@ -513,7 +524,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    sliceStart=performance.now();
   }else await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)));
  };
- const stopped=()=>disposed||!host.isConnected||cancelled();
+ const stopped=()=>disposed||failed||!host.isConnected||cancelled();
  let volleyId=null,volleyAt=-Infinity;
  const badges=[],skillImages=new Map(),reduceMotion=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
  function showSkills(model,snap,labelHeight){
@@ -679,7 +690,13 @@ function applyConstants(avatar,constants){
  }
  function click(e){const p=pick(e,true);if(p)onSelect?.(p.id);}
  function hover(e){const p=e.type==='pointerleave'?null:pick(e,false);hoverId=p?.id;label(hoverName,p?.id===lastPasser?.id?null:p);}
- function lost(e){e.preventDefault();if(!disposed)graphicsFault=true;if(!disposed)onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));}
+ let failed=false;
+ function lost(e){
+  e?.preventDefault();
+  if(disposed||failed)return;
+  failed=graphicsFault=true;
+  onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));
+ }
  let medics;
  function dispose(){
   if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
@@ -701,7 +718,9 @@ function applyConstants(avatar,constants){
   }
   if(renderer){
    const surface=renderer.domElement;
-   renderer.dispose();renderer.forceContextLoss?.();surface.remove();
+   renderer.dispose();
+   if(!renderer.getContext().isContextLost())renderer.forceContextLoss?.();
+   surface.remove();
    surface.width=surface.height=1;
    renderer=null;
   }
@@ -738,8 +757,10 @@ function applyConstants(avatar,constants){
    // Synchronize it before Three caches the initial rendering state.
    context.viewport(0,0,surface.width,surface.height);
   }
-  if(guarded||software)budget=frameBudget(context,software?1200:500);
+  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost);
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
+  // A loss during stadium decoding must cancel the pending mount too.
+  surface.addEventListener('webglcontextlost',lost);
   // Three checks both extensions on the first texture upload. Query while
   // the GL queue is empty, before uploads or material compilation can make
   // a synchronous capability check stall the loading animation.
@@ -763,7 +784,7 @@ function applyConstants(avatar,constants){
    if(!disposed&&!host.hidden&&refreshSize())refreshPaused();
   });observer.observe(host);
   renderer.domElement.addEventListener('pointermove',hover);renderer.domElement.addEventListener('pointerleave',hover);
-  renderer.domElement.addEventListener('click',click);renderer.domElement.addEventListener('webglcontextlost',lost);
+  renderer.domElement.addEventListener('click',click);
   await yieldTask();
   if(stopped()){dispose();return null;}
   // Sample our own club portraits ahead of fitting the skeletons.
@@ -790,7 +811,7 @@ function applyConstants(avatar,constants){
    }
    return portrait.mesh;
   }
-  function closeTexture(slot,index,mood='neutral'){
+  function closeTexture(slot,index,mood=0){
    let entry=portraits[index];
    if(!entry){
     const jersey=document.createElement('canvas');
@@ -806,22 +827,28 @@ function applyConstants(avatar,constants){
    }
    const repaint=entry.number!==slot.number;
    shirt(entry,slot.number);
-   if(index!==0||!portraitSource){
-    slot.skin.material.map=entry.skin.material.map;return;
-   }
-   // Only one featured player needs native face texels at a time.
+   slot.skin.material.map=entry.skin.material.map;
+   if(index!==0||!portraitSource)return;
+   // A full atlas costs 6 MB per expression change. Keep a single
+   // face-sized canvas and transform the original UVs on its material.
    if(!entry.detail){
-    const c=document.createElement('canvas');c.width=1312;c.height=1199;
-    entry.detail=collect(makeTexture(c,sourceMesh.material.map));
+    const c=document.createElement('canvas');c.width=crop.width;c.height=crop.height;
+    const map=entry.detail=collect(makeTexture(c,sourceMesh.material.map));
+    map.repeat.set(1312/c.width,1199/c.height);
+    map.offset.set(-crop.left/c.width,0);
+    map.wrapS=map.wrapT=T.ClampToEdgeWrapping;
+    entry.face=collect(slot.skin.material.clone());
+    entry.face.map=map;
     entry.ctx=c.getContext('2d',{willReadFrequently:true});
    }
    if(repaint||entry.mood!==mood){
-    entry.ctx.drawImage(entry.jersey,0,0,1312,1199);
-    faceDetail(entry.ctx,portraitSource,slot.look,mood);
+    entry.ctx.drawImage(entry.jersey,-crop.left,0,1312,1199);
+    faceDetail(entry.ctx,portraitSource,slot.look,mood,283-crop.left);
     entry.detail.needsUpdate=true;
     entry.mood=mood;
    }
-   slot.skin.material.map=entry.detail;
+   slot.portraitMaterials??=[slot.standardMaterial,entry.face];
+   slot.skin.material=slot.portraitMaterials;
   }
   const home=colors?.home||'#b52035',away=colors?.away||'#163469';
   const kits={};
@@ -879,7 +906,7 @@ function applyConstants(avatar,constants){
     for(const [key,attr] of Object.entries(source.attributes))g.setAttribute(key,key==='position'?positions:key==='normal'?normals:attr);
     g.setIndex(source.index);shapes[name]=g;
    }
-   players.push({positions,shapes,root,avatar,gloves,arms,chest:gloves.length?avatar.getObjectByName("chest"):null,skin,kit,jersey,number:null,mixer,gaits,skills,id:null,phase:(i*.371)%1,heading:0,x:0,z:0,nextPose:0,weights:new Float32Array(4),action:null});
+   players.push({standardMaterial:mat,positions,shapes,root,avatar,gloves,arms,chest:gloves.length?avatar.getObjectByName("chest"):null,skin,kit,jersey,number:null,mixer,gaits,skills,id:null,phase:(i*.371)%1,heading:0,x:0,z:0,nextPose:0,weights:new Float32Array(4),action:null});
   }
   // A driver can still block on the first program log or uniform lookup
   // inside compileAsync. Separate unique materials, allowing input and paint
@@ -1479,6 +1506,7 @@ function applyConstants(avatar,constants){
     playerBounds.min.set(p.worldX-reach,-.25,p.worldZ-reach);
     playerBounds.max.set(p.worldX+reach,scale*(keeper||leaping?3.45:2.22),p.worldZ+reach);
     slot.root.visible=playerFrustum.intersectsBox(playerBounds);
+    slot.skin.material=slot.standardMaterial;
     if(!slot.root.visible)continue;
     slot.standardMap??=slot.skin.material.map;
     slot.skin.material.map=slot.standardMap;
@@ -1570,7 +1598,7 @@ function applyConstants(avatar,constants){
     const portraitShot=!options.medical&&mainFace&&
      ((scorer&&mode!=='wide'&&cheer>=450)||(close&&pixels>(slot.fullKit?121:135)));
     if(portraitShot||(!options.medical&&!mainFace&&close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&portraitCount<1)){
-     closeTexture(slot,mainFace?0:1,scorer?.id===p.id?'goal':'neutral');
+     closeTexture(slot,mainFace?0:1,scorer?.id===p.id?expressionLevel(cheer,celebration.durationMs,false,reduce):0);
      if(!mainFace)portraitCount++;
      slot.fullKit=true;
     }else slot.fullKit=false;
@@ -2038,9 +2066,10 @@ function applyConstants(avatar,constants){
     label(ownerName,null);label(hoverName,null);badges.forEach(el=>label(el,null));
     const injured=players.find(p=>p.id===options.medical.event.playerId);
     if(injured){
+     injured.skin.material=injured.standardMaterial;
      shirt(injured,injured.number??1);
      injured.skin.geometry=portraitGeometry(injured);
-     closeTexture(injured,0,options.medical.ms>=540?'pain':'neutral');
+     closeTexture(injured,0,expressionLevel(options.medical.ms,0,true,reduce));
     }
     if(!medics){
      fullSource??=kitSource(atlas,false);

@@ -150,3 +150,18 @@ test("cached page restores one pitch and drops its lifecycle listeners on exit",
  for(const type of ["pageshow","pagehide"])assert.equal(listeners.get(type).size,1);
  fire("pageshow");await settle();assert.equal(mounts.length,2);
 });
+
+test("a lost context falls back once, advances the same match and can remount",async()=>{
+ const {display,mounts,s,host,changes,draws}=setup();
+ display.setMode("3d");await settle();mounts[0].finish();await settle();
+ mounts[0].options.onError(Error("context lost"));
+ assert.equal(changes.at(-1),"2d");
+ assert.equal(mounts[0].view.destroyed,1);
+ assert.equal(host.dataset.active,"false");
+ display.spatial(s,10,.52,true);
+ display.setMode("3d");await settle();mounts[1].finish();await settle();
+ assert.equal(draws.at(-1),.52);
+ mounts[0].options.onError(Error("stale loss"));
+ assert.equal(changes.at(-1),"3d");
+ display.destroy();
+});
