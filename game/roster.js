@@ -81,6 +81,22 @@
   // Build the full new career first; callers commit once, or not at all.
   return ids.reduce((next,id)=>register(next,players,team,id),career);
  }
+ // Office state belongs to this spell at the club. Keep the match and
+ // transfer ledgers intact and return the original save if nothing changed.
+ function reconcileOffice(career,players){
+  const o=career.office,u=career.unrest;
+  if(!players?.length||(!o&&!u))return career;
+  const ids=new Set(players.map(p=>p.id));
+  const prune=map=>map&&Object.keys(map).some(id=>!ids.has(id))
+   ?Object.fromEntries(Object.entries(map).filter(([id])=>ids.has(id))):map;
+  const unrest=prune(u),misses=prune(o?.misses);
+  const active=o?.active&&!ids.has(o.active.id)?null:o?.active;
+  const history=o?.history?.filter(h=>ids.has(h.id));
+  const changed=active!==o?.active||history?.length!==o?.history?.length||misses!==o?.misses;
+  if(!changed&&unrest===u)return career;
+  return {...career,...(changed?{office:{...o,active,history:history||[],misses}}:{}),
+   ...(unrest!==u?{unrest}:{})};
+ }
  function returnToCards(career,team,id){
   if(!team||team.id!==career.clubId)throw Error("현재 구단을 찾을 수 없습니다.");
   const roster=withTeam(career,team),list=recruits(career),archive=archived(career),raw=list.find(p=>p.id===id)||career.signings?.find(x=>x.player.id===id)?.player||team.players.find(p=>p.id===id);
@@ -99,7 +115,7 @@
   const adjusted=L.validate(eligible,{...plan,ids,bench});
   const market=career.market?{...career.market,offers:{...career.market.offers},list:{...career.market.list}}:null;
   if(market){delete market.offers[id];delete market.list[id];}
-  return {...career,...(market?{market}:{}),lineup:adjusted,recruits:list.filter(p=>p.id!==id),cardArchive:[...archive,{...raw}]};
+  return {...reconcileOffice(career,remaining.players),...(market?{market}:{}),lineup:adjusted,recruits:list.filter(p=>p.id!==id),cardArchive:[...archive,{...raw}]};
  }
  function offerRound(c,league,key){
   if(!league||c.market?.last===key)return c;
@@ -144,8 +160,6 @@
     const number=Array.from({length:99},(_,i)=>i+1).find(n=>!buyer.players.some(q=>q.shirtNumber===n));
     if(!number)throw Error("상대 구단에 빈 등번호가 없습니다.");
     next.sales=[...(c.sales||[]),{buyer:buyer.id,fee:o.fee,week:m.week,player:{...p,shirtNumber:number,clubId:buyer.id}}];
-    next.unrest={...c.unrest};delete next.unrest[id];
-    if(c.office?.active?.id===id)next.office={...c.office,active:null};
     delete m.offers[id];delete m.list[id];
     return {...next,market:m};
    }else throw Error("이미 협상이 끝난 제안입니다.");
@@ -245,5 +259,5 @@
   return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years,wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
    signings:[...(c.signings||[]),{seller,fee:old.fee,player,week,years,wage}]};
  }
- root.FIFOSRoster={LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
+ root.FIFOSRoster={reconcileOffice,LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);

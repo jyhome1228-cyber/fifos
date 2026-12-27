@@ -5241,7 +5241,11 @@ function render(){
  clearTacticPlayerDrag();if(state.page!=="dashboard"||state.tab!=="lineup")state.lineupSwapSource="";
  if(state.page==="dashboard"){
   const c=state.career,M=window.FIFOSOnboardingMissions;
-  if(c&&M){try{const next=M.syncSeason(M.visit(c),byClub(c.clubId)?.players||[]);if(next!==c){core.update(careerStorage(),c,next);state.career=next;readSaves();}state.missionSaveError="";}catch(err){state.missionSaveError=err.message;}}
+  if(c){try{
+   const players=byClub(c.clubId)?.players||[];
+   const current=window.FIFOSRoster?.reconcileOffice?.(c,players)??c;
+   const next=M?M.syncSeason(M.visit(current),players):current;
+   if(next!==c){core.update(careerStorage(),c,next);state.career=next;readSaves();}state.missionSaveError="";}catch(err){state.missionSaveError=err.message;}}
   window.ClubDesk?.syncWeekend?.();
  }
  if(state.page!=="dashboard"||state.tab!=="world"){
