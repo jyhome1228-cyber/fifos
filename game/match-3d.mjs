@@ -326,6 +326,16 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
  // Limit only undersampled steps to avoid a backwards-looking cycle.
  slot.phase=(slot.phase+Math.min(distance*smooth(.08,.4,actual)/stride,.45))%1;
 }
+// Sample the sole at the laces and at the two front studs. The ankle
+// itself rises before toe-off, particularly in the sprint clip.
+function sole(foot,out,scale){
+ foot.updateWorldMatrix(true,false);
+ const m=foot.matrixWorld.elements;
+ out.set(0,.19,.035).applyMatrix4(foot.matrixWorld);
+ out.y=Math.min(out.y-.01*scale,m[13]+.068*m[5]+.139*m[9]-.005*scale,
+  m[13]+.225*m[5]+.012*m[9]-.008*scale);
+ return out;
+}
 function gaitWeights(speed,out){
  const locomotion=smooth(.10,.85,speed),jog=smooth(1.55,2.8,speed),sprint=smooth(3.2,5.25,speed);
  out[0]=1-locomotion;out[1]=locomotion*(1-jog);out[2]=locomotion*jog*(1-sprint);out[3]=locomotion*jog*sprint;
@@ -1136,6 +1146,10 @@ function applyConstants(avatar,constants){
    let active=0,visible=0,queued=false;
    for(let i=0;i<players.length;i++){
     const slot=players[i],p=currentById[i];
+    if(slot.stancePose){
+     for(const [joint,q] of slot.stancePose)joint.quaternion.copy(q);
+     slot.stancePose=null;
+    }
     if(slot.aerialRig?.active)resetAerial(slot);
     if(slot.pointing){
      for(const [bone,q] of slot.pointing)bone.quaternion.copy(q);
@@ -1738,28 +1752,47 @@ function applyConstants(avatar,constants){
      prop.scale.setScalar(scale);
      if(card)prop.material.color.setHex(card==="red"?0xff1821:0xffe500);
     }
-    // Compensate only during stance. The anchor is in pitch metres and
-    // never changes simulation positions, strike origins or ball contacts.
-    const support=freeRun&&!official&&!bracing&&!slot.groundPose&&slot.runSpeed>.38&&
-     !fresh&&physicsDt<.14&&(!budget||featured||pixels>32);
-    if(!support){slot.anchor=null;slot.stepX=slot.stepZ=0;}
-    else if(!sameClock){
-     const feet=slot.supportFeet??=["foot.L","foot.R"].map(n=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)));
-     const left=feet[0].getWorldPosition(ray),right=feet[1].getWorldPosition(handEnd);
-     const foot=left.y<=right.y?left:right,side=foot===left?1:2;
-     const planted=foot.y<.2*scale&&Math.abs(left.y-right.y)>.016*scale;
+    // Anchor a stud in pitch space, then release as the foot rolls up.
+    const support=freeRun&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
+     slot.runSpeed>.38&&!fresh&&physicsDt<.14&&(!budget||featured||pixels>19);
+    if(!support){slot.anchor=null;slot.stepX=slot.stepZ=slot.stepY=0;}
+    else{
+     const feet=slot.supportFeet??=["footL","footR"].map(n=>slot.avatar.getObjectByName(n));
+     const left=sole(feet[0],ray,scale),right=sole(feet[1],handEnd,scale);
      const anchor=slot.anchor;
-     let x=0,z=0;
-     if(planted&&anchor&&anchor.side===side&&clock-anchor.clock<.056){
-      const ex=anchor.x-foot.x,ez=anchor.z-foot.z;
-      const weight=Math.min(.83,.085/Math.max(.001,Math.hypot(ex,ez)));
-      x=ex*weight;z=ez*weight;
-     }else slot.anchor=planted?{side,x:foot.x+(slot.stepX||0),z:foot.z+(slot.stepZ||0),clock}:null;
-     const k=1-Math.exp(-24*physicsDt);
-     slot.stepX=(slot.stepX||0)*(1-k)+k*x;
-     slot.stepZ=(slot.stepZ||0)*(1-k)+k*z;
+     const side=left.y-right.y<(anchor?.side===0?.009:anchor?-.009:0)*scale?0:1;
+     const point=side===0?left:right;
+     const load=1-smooth(.032,.084,point.y/scale);
+     const turn=Math.max(slot.cutLoad||0,Math.abs(slot.bank||0)*6);
+     if(load>0&&!carrier){
+      // Let the support knee absorb the turn while the boot stays level.
+      const ankle=feet[side],knee=ankle.parent,hip=knee.parent;
+      const joints=slot.stanceBones??=[];
+      const pair=joints[side]??=[hip,knee,ankle].map(j=>[j,j.quaternion.clone()]);
+      for(const [j,q] of pair)q.copy(j.quaternion);
+      slot.stancePose=pair;
+      const flex=load*(.018+.076*turn+.024*Math.max(0,-slot.drive));
+      hip.rotateX(-flex);knee.rotateX(2*flex);
+      ankle.rotateX(-flex+load*clamp(ankle.matrixWorld.elements[5]/scale,-.10,.10)*.42);
+      sole(ankle,point,scale);
+     }
+     if(!sameClock){
+      const lock=load>.12&&anchor?.side===side&&clock-anchor.clock<.055;
+      let x=0,z=0;
+      if(lock){
+       const ex=anchor.x-point.x,ez=anchor.z-point.z;
+       const gain=load*Math.min(.98,(carrier?.075:.128)*scale/Math.max(.001,Math.hypot(ex,ez)));
+       x=ex*gain;z=ez*gain;
+      }else slot.anchor=load>.55?{side,x:point.x+(slot.stepX||0),z:point.z+(slot.stepZ||0),clock}:null;
+      const k=1-Math.exp(-(lock?58:23)*physicsDt);
+      slot.stepX=(slot.stepX||0)*(1-k)+k*x;
+      slot.stepZ=(slot.stepZ||0)*(1-k)+k*z;
+      const height=clamp(.005-point.y,-.041*scale,.055*scale)*load;
+      slot.stepY=(slot.stepY||0)+(height-(slot.stepY||0))*(1-Math.exp(-46*physicsDt));
+     }
     }
     slot.root.position.x+=slot.stepX||0;slot.root.position.z+=slot.stepZ||0;
+    slot.root.position.y+=slot.stepY||0;
     // Check the moving insteps after stance correction. Keep a little
     // clearance at a low touch, but allow the sweeping boot over the ball.
     if((freeRun||runIn)&&carrier&&driving&&!bracing&&!sliding&&!model.trail&&p.row>0&&
