@@ -102,12 +102,15 @@ export function applyLook(ctx,look={},source=null,regions=null){
     const collar=!back?ramp(166,179,y)*ramp(199,184,y)*ramp(39,30,d):0;
     const m=Math.max(ear*.68,edge,nape,collar*.64);
     if(!m)continue;
-    const line=138-.014*d*d;
-    const hairMix=back?ramp(line+10,line-8,y):ramp(111,84,y)*ramp(34,44,d);
+    const line=136-.010*d*d;
+    const radius=Math.hypot((d-40+(y-101)*.055)/6.2,(y-103)/15);
+    const pinna=back?0:ramp(1.08,.64,radius);
+    const hairMix=(back?ramp(line+10,line-8,y):Math.max(ramp(114,89,y)*ramp(30,40,d),ramp(40,46,d)*ramp(131,111,y)))*(1-pinna);
     const shade=.72+.19*ramp(133,172,y)+.05*ramp(42,29,d)-.075*collar;
     for(let c=0;c<3;c++){
      const strand=shaved?face[c]*.78:locks[c]*.82;
-     pixels[k+c]+=m*(face[c]*shade*(1-hairMix)+strand*hairMix-pixels[k+c]);
+     const fold=pinna*(.23*ramp(.16,.68,radius)-.14*ramp(.6,.2,radius));
+     pixels[k+c]+=Math.max(m,pinna,ear)*(face[c]*(shade+fold)*(1-hairMix)+strand*hairMix-pixels[k+c]);
     }
    }
   }
