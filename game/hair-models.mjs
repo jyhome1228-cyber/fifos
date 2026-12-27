@@ -17,8 +17,9 @@ export function makeHair(cut){
    for(let j=0;j<sides;j++){
     const a=2*PI*j/sides,v=normal.clone().multiplyScalar(r*cos(a)).addScaledVector(bin,r*flat*sin(a));
     pos.push(x+v.x,y+v.y,z+v.z);
-    const light=shade*(.78+.28*cos(a*2)+.19*sin(a)+.12*sin(i*.8));
-    rgb.push(light,light,light);
+    const light=shade*(.72+.32*cos(a*2)+.16*sin(a)+.16*sin(i*.8)+.13*cos(5*a+i*.3)+4*(y-1.74));
+    const value=Math.max(.23,light);
+    rgb.push(value,value,value);
     if(i){
      const m=start+(i-1)*sides+j,n=start+(i-1)*sides+(j+1)%sides;
      idx.push(m,n,m+sides,n,n+sides,m+sides);
@@ -28,17 +29,17 @@ export function makeHair(cut){
  }
  const oval=(x,y,z,w,h,d,shade=1)=>strand(7,12,t=>[x,y-h*cos(PI*t),z,w*sin(PI*t),d/w],shade);
  if([7,8,18].includes(cut)){
-  const big=cut===8,high=cut===18,w=big?.102:high?.071:.084,h=big?.097:high?.065:.052;
-  oval(0,1.763,.014,w,h,w*1.12);
-  for(let i=0;i<58;i++){
-   const a=i*2.4,b=(i+.5)/58,f=Math.sqrt(1-b*b),r=(big?.022:.014)*(1+.2*sin(i*12));
+  const big=cut===8,high=cut===18,w=big?.099:high?.073:.079,h=big?.084:high?.058:.044;
+  oval(0,1.763,.014,w,h,w*1.1);
+  for(let i=0;i<90;i++){
+   const a=i*2.4,b=(i+.5)/90*1.32-.32,f=Math.sqrt(1-b*b),r=(big?.019:.012)*(1+.2*sin(i*12));
    const x=w*f*cos(a),z=w*1.1*f*sin(a)+.014;
-   strand(6,5,t=>[x+.006*cos(6*t+i),1.759+h*b+r*(2*t-1),z+.005*sin(6*t+i),r*sin(PI*t)],.91+.19*sin(i));
+   strand(6,5,t=>[x+.006*cos(6*t+i),1.766+h*b+r*(2*t-1),z+.005*sin(6*t+i),r*sin(PI*t)],.91+.19*sin(i));
   }
  }else if(cut===11||cut===12){
   oval(0,1.754,-.068,.061,.055,.048);
   if(cut===11)oval(0,1.797,-.091,.047,.045,.047);
-  else for(let i=-3;i<=3;i++)strand(10,6,t=>[i*.008+.008*sin(6*t+i),1.76-.21*t*t,-.088-.079*sin(t*2),.013*(1-t*t)]);
+  else for(let i=-3;i<=3;i++)strand(10,6,t=>[i*.008+.008*sin(6*t+i),1.76-.21*t*t,-.088-.079*sin(t*2),.013*(1-t**5)]);
  }else if(cut===13||cut===14){
   for(let i=-4;i<=4;i++){
    const f=Math.sqrt(1-(i*.19)**2);
@@ -46,20 +47,20 @@ export function makeHair(cut){
     const a=t*2.85-.96;
     return [i*.016*f**.35+.002*sin(44*t),1.705+.102*f*cos(a),.013-.109*f*sin(a),(.009+.0016*cos(t*52))*Math.min(1,10*t,10-10*t)];
    });
-   if(cut===14)strand(20,6,t=>[i*.016+.003*sin(38*t+i),1.717-.185*t,-.073-.045*t+.002*i*i+.003*cos(t*38),(.009+.002*sin(t*32))*(1-t**6)]);
+   if(cut===14)strand(20,6,t=>[i*.016+.003*sin(38*t+i),1.717-.185*t,-.073-.045*t+.002*i*i+.003*cos(t*38),(.008+.002*sin(t*32))*(1-t**6)]);
   }
  }else{
   const short=cut===9||cut===17,twist=cut===15,locks=cut===16;
-  const count=twist||locks?24:17;
+  const count=twist||locks?26:25;
   for(let i=0;i<count;i++){
-   const a=2*PI*i/count,front=cos(a),length=(cut===10?.235:cut===19?.154:locks?.196:twist?.061:cut===17?.081:.055);
-   const drop=length*(1+.095*sin(i*13))*(front>.42?Math.min(1,.078/length):1);
+   const a=2*PI*i/count,front=cos(a),length=(cut===10?.235:cut===19?.154:locks?.196:twist?.078:cut===17?.081:.055);
+   const drop=length*(1+.095*sin(i*13))*(front>.42?Math.min(1,(cut===10||cut===19?.046:.078)/length):1);
    strand(12,7,t=>{
-    const u=Math.min(1,t*1.85)*PI/2,wave=(twist||locks?.006:.009)*sin(9*t+i)*t;
-    const reach=sin(u)*(.077+wave+(twist?.025*t:0));
-    return [sin(a)*reach+.009*sin(4*t+i)*t,1.798+.016*sin(PI*t)-drop*t**1.65,
-     .012+front*reach*1.2-(short?.022:0)*sin(PI*t)-.035*t*t*(front<0?1:0),
-     (twist||locks?.011:short?.021:.023)*(1-t**4),.85];
+    const u=Math.min(1,t*(short||twist?1.08:1.57))*PI/2,wave=(twist||locks?.006:.009)*sin(9*t+i)*t;
+    const reach=sin(u)*(.078+wave+(twist?.007*t:0));
+    return [sin(a)*reach+(cut===10||cut===19?.018*Math.sign(sin(a))*Math.max(0,front)*t:0)+.009*sin(4*t+i)*t,1.796+.008*sin(PI*t)-drop*t**1.65+.006*sin(i*3.7)*t,
+     .012+front*reach*1.2-(short?.022:0)*sin(PI*t)-.021*t*t*(front<0?1:0),
+     (twist||locks?.009:short?.017:.019)*(1-t**(locks?12:short?6:10)),.91];
    },.95+.2*cos(i*4));
   }
  }

@@ -1,4 +1,4 @@
-import {hairFitter} from './hair-models.mjs?v=hair20';
+import {hairFitter} from './hair-models.mjs?v=hair20b';
 import {medicalUnit} from './medical-scene.mjs?v=med55';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
