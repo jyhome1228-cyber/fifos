@@ -53,6 +53,12 @@ try {
  const forecast=await page.evaluate(()=>{
   const s=liveSession,home=s.ownHome?s.team:s.opponent;
   if(s.weather.kind!==home.surfaceWeather)throw Error('simulation and venue mismatch');
+  const frames=s.frames.flat();
+  const falls=frames.filter(f=>f.challenge?.kind==='slip'&&f.challenge.age<.19999);
+  if(falls.some(f=>f.ball.carrierId===f.challenge.victim))throw Error('skid retained ball');
+  if(['clear','cloud'].includes(s.weather.kind)&&falls.length)throw Error('dry slip');
+  console.log('race',s.weather.kind,falls.length,frames.filter(f=>f.phase==='세컨드볼 확보').length,
+    s.fixture.report.timeline.filter(e=>e.type==='goal').length);
   const saves=s.fixture.report.timeline.filter(e=>e.type==='save'&&e.contact);
   return {...s.weather,saves:saves.length,parries:saves.filter(e=>e.contact.parry).length};
  });

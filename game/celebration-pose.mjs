@@ -71,7 +71,15 @@ export function celebratePose(slot,seconds,primary){
  for(let i=0;i<=3;i+=3){
   const side=i===0?-1:1;
   if(primary){
-   // A fist pump, two arms on the jump, or an open hand at the brow.
+   // Open from the elbows into a wing run, then lift toward the stands.
+   if(variant===0){
+    const open=smooth(.08,.68,t+.075*side);
+    const raise=smooth(1.67,2.31,t);
+    const bank=Math.sin(3.1*t)*side;
+    arm(bones,i,side,w,.12+open*(.51-.14*raise),-.25+open*(.29+.33*raise+.085*bank),
+     .31+open*(-.39+.18*raise),.68+.54*open);
+    continue;
+   }
    const lead=variant===1||side===turn;
    if(variant===2&&lead){
     const salute=smooth(.12,.62,t)*(1-smooth(1.68,2.12,t));
@@ -89,9 +97,9 @@ export function celebratePose(slot,seconds,primary){
    arm(bones,i,side,w,.09+.10*rise+.07*wave,-.22+.70*rise,.30-.085*rise,1.05);
   }
  }
- if(primary&&variant!==2){
+ if(primary&&variant===1){
   const u=T.MathUtils.clamp((t-.71-.06*variant)/.43,0,1);
-  slot.root.position.y+=(variant===1?.91:.64)*u*(1-u);
+  slot.root.position.y+= .91*u*(1-u);
  }
  return rig.restore;
 }

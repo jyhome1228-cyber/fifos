@@ -10,7 +10,7 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-t
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
-import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
+import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22';
@@ -154,10 +154,13 @@ export function goalRun(snap,celebration){
   const dt=Math.max(0,t-(primary?.14:.19+.1*i)),ease=Math.min(.42,distance/speed);
   const cruise=distance/speed-ease/2,tail=clamp(dt-cruise,0,ease);
   const amount=clamp(speed*(Math.min(dt,cruise)+tail*(1-.5*tail/ease))/distance,0,1);
-  p.worldX+=dx*amount;p.worldZ+=dz*amount;
+  // Arc away from the net and follow the tangent with the running hips.
+  const arc=primary?-.86*side:0;
+  p.worldX+=dx*amount+arc*Math.sin(Math.PI*amount);p.worldZ+=dz*amount;
   const running=dt>0?speed*(1-tail/ease):0;
   const blend=smooth(0,.17,t);p.speed=p.speed*(1-blend)+running*blend;
-  p.vx=dx/distance*p.speed/105;p.vy=dz/distance*p.speed/68;
+  const tangent=dx+arc*Math.PI*Math.cos(Math.PI*amount),norm=Math.hypot(tangent,dz)||1;
+  p.vx=tangent/norm*p.speed/105;p.vy=dz/norm*p.speed/68;
   p.cheer=primary?2:1;p.cheerVariant=primary?(e.minute+(p.number||0))%3:i;
  }
  return scorer;

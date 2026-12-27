@@ -225,8 +225,13 @@
   const speed=Math.hypot(p.vx,p.vy),move=p.duel;
   // Keep a short touch while changing feet. Push ahead on the exit stride.
   const run=clamp((speed-1)/4.8,0,1),cut=Math.min(1,Math.abs(p.cutOffset||0)/5);
-  const reach=.51+.29*run-.14*cut+(p.hold<p.burstUntil?.09:0);
+  // Short inside touch, then extend on the exit stride without a hard switch.
+  const stride=Math.sin(p.hold*10.5)*run*(1-cut*.72);
+  const exit=clamp(((p.burstUntil||0)-p.hold)/.22,0,1);
+  const reach=.51+.29*run-.14*cut+.09*exit+.065*stride;
   let dx=(speed>1?p.vx/speed:p.dir)*reach,dy=(speed>1?p.vy/speed:0)*reach;
+  dy+=.046*stride*p.vx/Math.max(1,speed);
+  dx-=.046*stride*p.vy/Math.max(1,speed);
   if(move){
    dx=lerp(dx,move.dx,move.weight);
    dy=lerp(dy,move.dy,move.weight);
@@ -1876,7 +1881,7 @@
    // A feint loads the standing leg before the short acceleration past
    // the marker. The usual agility, fatigue and acceleration limits apply.
    const plant=p.duel?.kind==="feint"&&p.hold-p.duel.start<.22?.8:p.duel?.kind==="shield"?.87:p.hold<p.burstUntil?1.065:1;
-   const sprint=owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:(p===press||p===support)&&p.detail.pressing==="high"&&distance(p,b)>4?1.06:1);
+   const sprint=b.flight?.rebound&&p===chasers[p.side]?1.045:owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:(p===press||p===support)&&p.detail.pressing==="high"&&distance(p,b)>4?1.06:1);
    // Raw pace still applies to off-ball runs. When carrying the ball,
    // the exceptional pace bonus tapers alongside close control rather
    // than stacking both elite attributes at full speed.
@@ -1885,6 +1890,11 @@
    const max=sprint*(6.875+skillDelta(runningPace)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(eliteSkill(p.dribble))*.003:urgent||breaking||recover?1:.84);
    if(!p.row&&w.parry?.id===p.id&&w.time<w.parry.rise){
     p.vx=p.vy=0;continue;
+   }
+   if(!w.restart&&p.slipUntil>w.time){
+    p.vx*=.68;p.vy*=.68;
+    p.x=clamp(p.x+p.vx*DT,.65,W-.65);p.y=clamp(p.y+p.vy*DT,.65,H-.65);
+    p.think=0;continue;
    }
    const throwing=w.restart?.kind==="throw"&&p.id===w.restart.takerId;
    const returning=w.lastStrike?.restart==="throw"&&p.id===w.lastStrike.playerId;
@@ -1997,6 +2007,24 @@
     if(owner.hold>=settle)distribute(w,owner,mates,opp,rng);
     else w.phase="골키퍼 볼 소유";
     return;
+   }
+   // A planted foot under lateral load can skid. Use a separate deterministic
+   // draw so checking the surface never consumes a shooting or foul roll.
+   if(b.gripLoss&&owner.row&&owner.hold>.46&&pressure<5&&shotDist>19&&shotDist<86&&
+      (!w.challenge||w.time-w.challenge.time>1.6)&&w.time>(w.nextSlip||0)){
+    const speed=Math.hypot(owner.vx,owner.vy);
+    const load=Math.min(1,Math.abs(owner.cutOffset||0)/3+(owner.duel?.weight||0)+Math.abs(owner.vy)*.09);
+    const risk=b.gripLoss*load*.32*(1-skillDelta(owner.dribble)*.013+(100-owner.fatigue)*.006);
+    if(speed>3.3&&load>.24&&hash(owner.id+"|skid|"+minute+"|"+index+"|"+owner.x)<risk){
+     const yaw=Math.atan2(owner.vx,owner.vy);
+     owner.slipUntil=w.time+1.1;w.nextSlip=w.time+28;
+     w.challenge={kind:"slip",time:w.time,victim:owner.id,victimYaw:yaw,yaw,fall:true,victimFall:.82,foul:false};
+     const origin={x:b.x,y:b.y};
+     b.owner=null;b.vx=owner.vx*.86;b.vy=owner.vy*.86;b.vz=.54;
+     b.flight={kind:"loose",rolling:true,side:owner.side,playerId:owner.id,origin,
+      point:{x:clamp(b.x+b.vx,0,W),y:clamp(b.y+b.vy,0,H)},age:0};
+     owner.duel=null;w.lastPass=w.receipt=w.counter=null;w.phase="미끄러짐 · 루즈볼";return;
+    }
    }
    // Defenders are less likely to risk a foul inside the area. A foul
    // that does occur there still always results in a penalty.
@@ -2124,6 +2152,7 @@
   if(f?.kind==="shot"||f?.age>.12||!f)for(const p of players){
    // A lunging player can still block a shot but cannot trap a pass until planted.
    if(f?.kind!=="shot"&&w.missed?.id===p.id&&w.time-w.missed.time<.25)continue;
+   if(p.slipUntil>w.time)continue;
    const reclaim=f?.rebound&&p.id===f.playerId&&!p.row;
    if(f?.playerId===p.id&&!reclaim&&(f.keeperBall||f.age<(f.deflected?1.35:.65)))continue;
    let u=clamp(((p.x-old.x)*dx+(p.y-old.y)*dy)/Math.max(.001,l2),0,1);
@@ -2164,7 +2193,13 @@
    }
    const wall=f?.wallIds&&f.age<=.5&&f.wallIds.includes(p.id);
    if(dist>(wall?.47:reach)||height>(keeper?2.7:wall?p.heightCm*.01+.26:aerial?2.55:1.15)||u>interceptT||u>edgeT)continue;
-   if(u===interceptT&&(!f?.deflected||dist>=interceptDistance))continue;
+   if(u===interceptT&&f?.rebound&&p.row&&intercept?.row&&p.side!==intercept.side){
+    // Simultaneous foot contact: a balanced runner stepping into the spill
+    // has a small advantage, but cannot override an earlier arrival.
+    const cost=(q,gap)=>gap-.006*skillDelta(q.physical)
+     -.12*clamp(((px-q.x)*q.vx+(py-q.y)*q.vy)/Math.max(.1,gap*5),-1,1);
+    if(cost(p,dist)>=cost(intercept,interceptDistance))continue;
+   }else if(u===interceptT&&(!f?.deflected||dist>=interceptDistance))continue;
    if(aerial&&!keeper&&rng()>clamp(.45+p.physical*.004-dist*.08,.25,.83))continue;
    if(f?.kind==="shot"){
     if(p.side===f.side||f.restart==="penalty"&&!keeper||f.attempted?.includes(p.id))continue;
