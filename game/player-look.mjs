@@ -82,7 +82,9 @@ export function celebrationSmile(ms,duration=3550,slot=0,number=0,reduced=false)
  if(reduced)return slot?.5:.625;
  const n=(Number(number)||0)%5;
  const delay=slot?170+slot*110+n*39:0;
- const attack=ramp(450+delay,Math.min(1480+delay,.69*duration),ms);
+ // Preserve a readable transition even for short accelerated replays.
+ const start=Math.min(450+delay,.43*duration);
+ const attack=ramp(start,Math.min(1480+delay,.69*duration),ms);
  const ease=ramp(.68,.99,ms/duration);
  const peak=slot?.72+n*.06:1;
  const steps=slot?5:8;
@@ -109,12 +111,12 @@ export function faceDetail(ctx,raw,look,mood,left=283){
   const lip=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
   const nose=ramp(88,101,y)*ramp(126,115,y)*ramp(19,9,d);
   const u=44+x-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
-   -nose*x*.16*f.noseWidth+lip*x*((-.092-.067*joy+.024*pain)-.065*f.lipWidth);
+   -nose*x*.16*f.noseWidth+lip*x*((-.092-.092*joy+.024*pain)-.065*f.lipWidth);
   const tilt=((h>>>24&15)-7.5)*.016;
-  const brow=(-.45-3.25*pain+1.65*joy)*ramp(89,76,y)*ramp(24,8,d);
+  const brow=(-.45-3.25*pain+1.22*joy)*ramp(89,76,y)*ramp(24,8,d);
   const v=y-8+eye*(tilt*(d-16)+brow+1.95*f.eyeY-.13*f.eyeSize*(y-87)+
-   (.02+.54*pain+.32*joy)*(y-87)*ramp(76,84,y))
-   +lip*(ramp(3,18,d)*(.8+joy*(6.1+.76*bias*Math.sign(x))-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
+   (.02+.54*pain+.27*joy)*(y-87)*ramp(76,84,y))
+   +lip*(ramp(3,18,d)*(.8+joy*(5.15+1.02*bias*Math.sign(x))-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
   const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
   const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
   const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
@@ -123,14 +125,18 @@ export function faceDetail(ctx,raw,look,mood,left=283){
   // Keep the lower lip intact. A narrow highlight follows the curvature
   // of the lip opening and fades before reaching either corner.
   const line=v+8-129.5;
-  const opening=part*ramp(14,6,d)*ramp(2.2,.68,Math.abs(line));
-  const enamel=ramp(1.15,.48,Math.abs(line+.45))*ramp(12,6,d);
+  const opening=part*ramp(16,6,d)*ramp(2.8,.95,Math.abs(line));
+  const enamel=ramp(1.35,.5,Math.abs(line+.62))*ramp(13,5,d);
   const hairline=ramp(67,52,y+grain*4-d*.15)*(look.bald?0:.55);
   for(let c=0;c<3;c++){
    const i=q+c;
    const src=(1-b)*((1-a)*raw[i]+a*raw[i+4])+b*((1-a)*raw[i+352]+a*raw[i+356]);
+   // Apply bounded local contrast to brows and lips only. Sample
+   // the original patch so repeated smiles cannot accumulate sharpening.
+   const detail=smile*(.50*eye+.24*lip);
+   const contrast=detail?Math.max(-16,Math.min(16,detail*(src-(raw[i-4]+raw[i+4]+raw[i-352]+raw[i+352])*.25))):0;
    const factor=tone[c]/(c===0?205:c===1?152:117);
-   let value=src*(1+(factor-1)*ramp(30,104,src));
+   let value=(src+contrast)*(1+(factor-1)*ramp(30,104,src));
    const colour=ramp(4.1,2.9,radius)*ramp(1,2.3,radius);
    value+=colour*.57*(iris[c]-value);
    value+=ramp(1.15,.25,Math.hypot(Math.abs(u-43)-19,v+8-86))*42;
@@ -150,7 +156,8 @@ export function faceDetail(ctx,raw,look,mood,left=283){
    out+=cheek*(c===0?4:-1);
    if(opening){
     const dark=tone[c]*.20;
-    out+=opening*(dark+enamel*((c===2?197:218)-dark)-out);
+    const white=(c===2?166:189)*(.82+.18*tone[0]/205);
+    out+=opening*(dark+enamel*(white-dark)-out);
    }
    out+=fuzz*(locks[c]*.65-out);
    out+=hairline*edge*ramp(110,52,src)*(locks[c]*(1+.24*grain)-out);

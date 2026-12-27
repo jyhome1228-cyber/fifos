@@ -19,14 +19,41 @@
    else root.sessionStorage?.removeItem(key);
   }catch{}
  }
- function watchMatch(){
+ const surfaceKey="forza.pitch.0";
+ // Skip speculative model decoding and stadium textures when another
+ // match already owns the GPU. The real mount still claims atomically.
+ async function canPreload(){
+  if(root.document?.hidden)return false;
+  try{
+   const state=await root.navigator?.locks?.query?.();
+   return !state?.held.some(lock=>lock.name===surfaceKey);
+  }catch{return true;}
+ }
+ // Yield before another window starts CPU-heavy fixture preparation,
+ // not just when it eventually requests its own WebGL context.
+ function pitchChannel(){
+  try{if(root.BroadcastChannel&&root.navigator?.locks?.request)return new root.BroadcastChannel(surfaceKey);}catch{}
+ }
+ function watchMatch(preparing=true){
+  let channel;
+  try{
+   if(preparing&&root.localStorage?.getItem("forza.matchView")==="3d"){
+    channel=pitchChannel();
+    channel?.postMessage("prepare");
+   }
+  }catch{}
   const ticket={};running.add(ticket);mark();
   // Overlap module and model fetch with fixture simulation. No GPU context
   // until mount, and no speculative work during crash recovery or quick play.
   try{
-   if(!interrupted&&!modulePromise&&root.localStorage?.getItem("forza.matchView")==="3d")rendererModule().then(m=>m.fetchModel()).catch(()=>{});
+   if(!interrupted&&!modulePromise&&root.localStorage?.getItem("forza.matchView")==="3d")canPreload().then(ready=>{
+    if(ready&&running.has(ticket))return rendererModule().then(m=>m.fetchModel());
+   }).catch(()=>{});
   }catch{}
-  return ()=>{if(running.delete(ticket))mark();};
+  return ()=>{
+   if(!running.delete(ticket))return;
+   mark();channel?.postMessage("ready");channel?.close();
+  };
  }
  root.addEventListener?.("pagehide",()=>{try{root.sessionStorage?.removeItem(key);}catch{}});
  root.addEventListener?.("pageshow",e=>{if(e.persisted)mark();});
@@ -56,8 +83,9 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=perf11-perf10-hs9-hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67-side68-expression69-rush15-group70-care71-sync28",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
- function preload(s){
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=perf11-perf10-hs9-hs8-hs7-hs6-hs5-hs4-skills30-keeper53-athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48-rebound49-shot50-sight51-carry52-touch54-contact54-wx1-stride55-cardtone1-cardhair3-med55-step56-wx2-boot57-hair20b-head58-set56-wx5-lens59-net1-form60b-pk57-goal58-sole61-knees5b-assist62-cross12-profile63-profile64-face64-box13-detail65-huddle6-heads66-relax67-side68-expression69-rush15-group70-care71-sync28-tabs71",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ async function preload(s){
+  if(!await canPreload())return;
   return rendererModule().then(m=>{
    const assets=m.preload();
    if(s?.matchView==="3d"&&s.frames?.length){
@@ -116,6 +144,16 @@
   if(last?.event.contact?.parry&&last.seconds>=(last.event.contact.gather ? .64 : 1.44))return null;
   return last;
  }
+ // Web Locks are scoped to this origin and released by the browser on
+ // tab termination. Never wait in a lock queue while a pitch is hidden.
+ function trySurface(locks){
+  return new Promise((resolve,reject)=>{
+   locks.request(surfaceKey,{ifAvailable:true},lock=>{
+    if(!lock){resolve(null);return;}
+    return new Promise(release=>resolve(release));
+   }).catch(reject);
+  });
+ }
  function mount(canvas,host,onSelect,onStatus,loadRenderer=rendererModule){
   // When the intro owns the hidden canvas the live controller only needs
   // the frame for WebGL. Build the 2D stadium on demand for a visible
@@ -138,9 +176,14 @@
    releaseFlat();
   }
   flatVisible();
-  let nextPendingDraw=0;
+  let nextPendingDraw=0,nextWaitingDraw=0;
   function drawCurrent(force=false,opening3d=false){
    if(disposed||parked||!last)return;
+   if(status==="waiting"&&!force){
+    const now=performance.now();
+    if(now<nextWaitingDraw)return;
+    nextWaitingDraw=now+66;
+   }
    const {s,model,clock}=last;
    if(status==="3d"&&view){
     try{
@@ -150,7 +193,7 @@
    }else if(!canvas.hidden){
     // A slow or skipped intro may need a temporary 2D frame. Do not
     // build a second full stadium while the 3D pitch is still loading.
-    flatView()?.drawModel?.(s,model,opening3d||status==="loading");
+    flatView()?.drawModel?.(s,model,opening3d||status==="loading"||status==="waiting");
    }
   }
   function cancelRelease(){
@@ -186,6 +229,7 @@
    // No reason to keep the hidden return cache alive when leaving 2D.
    if(selected==="2d"&&view)releaseView();
    if(selected==="3d"&&!parked){
+    if(root.navigator?.locks?.request){freezePitch();return;}
     parkTimer=root.setTimeout(()=>{
      parkTimer=null;
      if(disposed||selected!=="3d"||!root.document?.hidden)return;
@@ -195,11 +239,40 @@
    }
   }
   root.document?.addEventListener?.("visibilitychange",visibility);
+  let surface=null,retry=null;
+  const peers=pitchChannel();
+  function waitForSurface(delay){
+   cancelRetry();
+   flatVisible();
+   if(status!=="waiting"){
+    report("waiting","다른 경기에서 3D 사용 중 · 자리가 나면 자동으로 3D로 전환합니다.");
+    drawCurrent(true);
+   }
+   retry=root.setTimeout(()=>{
+    retry=null;
+    if(!disposed&&!parked&&selected==="3d"&&!view)activate();
+   },delay);
+  }
+  if(peers)peers.onmessage=({data})=>{
+   if(disposed||parked||selected!=="3d")return;
+   if(data==="prepare"){
+    releaseView();
+    waitForSurface(30000);
+   }else if(data==="ready"&&status==="waiting")waitForSurface(3600);
+  };
+  function cancelRetry(){
+   if(retry!==null)root.clearTimeout(retry);
+   retry=null;
+  }
+  function dropSurface(){
+   surface?.();surface=null;
+  }
   function releaseView(){
+   cancelRetry();
    cancelRelease();
    generation++;
    const old=view;view=null;
-   old?.destroy?.();
+   try{old?.destroy?.();}finally{if(!mounting)dropSurface();}
   }
   function fallback(error){
    if(disposed)return;
@@ -213,13 +286,19 @@
   // Keep at most one mount in flight. If it acknowledged cancellation,
   // finish releasing that context before starting a replacement.
   async function activate(){
-   if(mounting||parked||disposed)return;
+   if(mounting||parked||disposed||retry!==null)return;
    mounting=true;
    const serial=view?generation:++generation;
    let aborted=false;
    const cancelled=()=>aborted||=disposed||serial!==generation||selected!=="3d";
    try{
     if(!view){
+     if(root.navigator?.locks?.request){
+      // A permissions error is different from a busy surface.
+      surface=await trySurface(root.navigator.locks).catch(()=>()=>{});
+      if(cancelled())return;
+      if(!surface){waitForSurface(1800);return;}
+     }
      const renderer=await loadRenderer();
      if(cancelled())return;
      const result=await mountOne(renderer,host,{onSelect,colors:last?.model.colors,model:last?.model,cancelled,
@@ -233,17 +312,19 @@
    }catch(error){if(!cancelled())fallback(error);}
    finally{
     mounting=false;
+    if(!view)dropSurface();
     if(aborted&&!disposed&&selected==="3d"&&!view)activate();
    }
   }
   function setMode(mode){
    if(disposed||!["2d","3d"].includes(mode)||selected===mode)return;
-   selected=mode;cancelRelease();cancelPark();parked=false;
-   stopWatching?.();stopWatching=mode==="3d"?watchMatch():null;
+   selected=mode;cancelRetry();cancelRelease();cancelPark();parked=false;
+   stopWatching?.();stopWatching=mode==="3d"?watchMatch(false):null;
    if(mode==="2d"){
     // Keep a brief return path for camera comparisons, then release the
     // hidden WebGL canvas, textures, rigs and listeners for a long 2D stay.
-    if(view)releaseTimer=root.setTimeout(releaseView,root.navigator?.maxTouchPoints>0||root.navigator?.deviceMemory<=4||root.document?.wasDiscarded?1200:8000);
+    if(surface&&view)releaseView();
+    else if(view)releaseTimer=root.setTimeout(releaseView,root.navigator?.maxTouchPoints>0||root.navigator?.deviceMemory<=4||root.document?.wasDiscarded?1200:8000);
     flatVisible();report("2d");drawCurrent(true);return;
    }
    flat?.dropStadium?.();
@@ -292,7 +373,7 @@
    play(...args){return !disposed&&flatView()?.play(...args)||0;},
    replay(...args){return !disposed&&flatView()?.replay(...args)||0;},
    metrics(){return view?.metrics()||null;},
-   destroy(){if(disposed)return;disposed=true;cancelPark();root.removeEventListener?.("pagehide",freezePitch);root.removeEventListener?.("pageshow",resumePitch);root.document?.removeEventListener?.("freeze",freezePitch);root.document?.removeEventListener?.("resume",resumePitch);root.document?.removeEventListener?.("visibilitychange",visibility);stopWatching?.();releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
+   destroy(){if(disposed)return;disposed=true;peers?.close();cancelPark();root.removeEventListener?.("pagehide",freezePitch);root.removeEventListener?.("pageshow",resumePitch);root.document?.removeEventListener?.("freeze",freezePitch);root.document?.removeEventListener?.("resume",resumePitch);root.document?.removeEventListener?.("visibilitychange",visibility);stopWatching?.();releaseView();releaseFlat();last=appearance=null;host.hidden=true;host.dataset.active="false";}
   };
  }
  root.FIFOSMatchDisplay={mount,preload,viewClock,keeperContact,watchMatch,initialView};

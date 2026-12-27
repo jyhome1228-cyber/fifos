@@ -203,3 +203,7 @@ for(const [i,head] of group.entries()){
 assert.equal(new Set(group.map(h=>h.mesh.attributes.normal)).size,4);
 for(const [i,head] of group.entries())assert.deepEqual(head.mesh.attributes.position.array,poses[i]);
 assert.ok(celebrationSmile(950,3550,0,9)>celebrationSmile(950,3550,2,10));
+for(let slot=0;slot<=3;slot++){
+ const short=Array.from({length:165},(_,i)=>celebrationSmile(i*10,1650,slot,4));
+ assert.ok(short.every((n,i)=>!i||Math.abs(n-short[i-1])<.21));
+}

@@ -116,8 +116,8 @@ export function matchCamera(camera) {
    // Hold the original tracking shot through the slide. Once the group
    // gathers, move to eye level without changing the wide or goal lens.
    const together=frame.huddle||0;
-   eye.lerp(safe.set(x,3.85*fit+(1.78-3.85*fit)*together,z+(12.2-7.65*together)*fit),celebrate);
-   target.lerp(safe.set(x,1.03+.24*together,z),celebrate);
+   eye.lerp(safe.set(x,3.85*fit+(1.78-3.85*fit)*together,z+(12.2-8.46*together)*fit),celebrate);
+   target.lerp(safe.set(x,1.03+.37*together,z),celebrate);
   }
   const alpha=reset?1:1-Math.exp(-dt*(follow?7.6:5.3));
   camera.position.lerp(eye,alpha);aim.lerp(target,alpha);

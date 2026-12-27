@@ -165,3 +165,64 @@ test("a lost context falls back once, advances the same match and can remount",a
  assert.equal(changes.at(-1),"3d");
  display.destroy();
 });
+
+test("visible matches share a bounded pool and a waiting pitch takes a released surface",async()=>{
+ for(const maxTouchPoints of [0,5]){
+  const limit=1;
+  const held=new Set();
+  const locks={async request(name,options,run){
+   assert.equal(options.ifAvailable,true);
+   if(held.has(name))return run(null);
+   held.add(name);
+   try{await run({name});}finally{held.delete(name);}
+  }};
+  const all=Array.from({length:3},()=>setup({}, {navigator:{locks,maxTouchPoints}}));
+  for(const pitch of all){
+   pitch.display.setMode('3d');await settle();
+   pitch.mounts[0]?.finish();await settle();
+  }
+  assert.equal(held.size,limit);
+  const next=all[limit];
+  assert.equal(next.changes.at(-1),'waiting');
+  assert.equal(next.mounts.length,0);
+  all[0].display.destroy();await settle();
+  const [retry]=next.timers.keys();retry();await settle();
+  next.mounts[0].finish();await settle();
+  assert.equal(next.changes.at(-1),'3d');
+  assert.equal(held.size,limit);
+  all.forEach(p=>p.display.destroy());await settle();
+  assert.equal(held.size,0);
+ }
+});
+test("a pending surface stays reserved until its cancelled WebGL mount is disposed",async()=>{
+ let held=false;
+ const locks={async request(name,opt,run){held=true;await run({name});held=false;}};
+ const p=setup({}, {navigator:{locks}});
+ p.display.setMode('3d');await settle();
+ p.display.destroy();await settle();
+ assert.equal(held,true);
+ p.mounts[0].finish();await settle();
+ assert.equal(p.mounts[0].view.destroyed,1);
+ assert.equal(held,false);
+});
+test("a busy origin skips speculative stadium and GLB decoding",async()=>{
+ const scope={navigator:{locks:{query:async()=>({held:[{name:"forza.pitch.0"}]})}}};
+ vm.runInNewContext(source("match-display"),scope);
+ await scope.FIFOSMatchDisplay.preload({matchView:"3d"});
+});
+test("a second fixture yields the pitch before preparation and resumes after cancellation",async()=>{
+ let peer,closed=0;
+ class BroadcastChannel{constructor(){peer=this;}close(){closed++;}}
+ const locks={async request(name,opt,run){await run({name});}};
+ const p=setup({}, {navigator:{locks},BroadcastChannel});
+ p.display.setMode('3d');await settle();p.mounts[0].finish();await settle();
+ peer.onmessage({data:'prepare'});await settle();
+ assert.equal(p.mounts[0].view.destroyed,1);
+ assert.equal(p.changes.at(-1),'waiting');
+ peer.onmessage({data:'ready'});
+ assert.equal(p.timers.size,1);
+ const [retry]=p.timers.keys();retry();await settle();
+ p.mounts[1].finish();await settle();
+ assert.equal(p.changes.at(-1),'3d');
+ p.display.destroy();assert.equal(closed,1);
+});
