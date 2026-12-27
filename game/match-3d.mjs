@@ -863,7 +863,12 @@ function applyConstants(avatar,constants){
      margin=Math.max(margin,framePoint.z+Math.max((Math.abs(framePoint.x)+.22)/camera.aspect,Math.abs(framePoint.y)+.24)/(.88*half));
     }
    }
+   // Leave a small border so the lens does not pulse on each short touch.
    margin=Math.min(5,margin);
+   if(tight&&ball.carrierId===subject.id&&margin>0){
+    margin=Math.min(5,margin+.28);
+    if(Math.abs(margin-extraDepth)<.26)margin=extraDepth;
+   }
    extraDepth=followOffset(extraDepth,margin,margin>extraDepth?13:3,15,dt,cut);
    let lateral=0;
    if(extraDepth<.005)extraDepth=0;
@@ -1136,7 +1141,7 @@ function applyConstants(avatar,constants){
     const circle=feint&&duel.exit?smooth(0,.41,duel.age):0;
     const arc=Math.sin(Math.PI*circle);
     const burst=duel?.burstAge??-1;
-    const rush=smooth(0,.15,burst)*(1-smooth(.22,.62,burst));
+    const rush=smooth(.015,.205,burst)*(1-smooth(.24,.63,burst));
     const shield=duel?.kind==="shield";
     const sway=duel?clamp(duel.lean*(feint?.44:shield?.32:.25),-.18,.18):0;
     let brace=-slot.bank-sway;
@@ -1318,6 +1323,8 @@ function applyConstants(avatar,constants){
      joints[2][0].rotateY((.28+.14*follow)*wrap);
      joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.19*wrap*through+.18*swingLeg-.12*loadLeg);
      joints[4][0].rotateX(.12*loadLeg-.14*swingLeg-.13*highBoot*follow);
+     joints[3][0].rotateZ(.43*highBoot+.23*coil+.26*Math.abs(wrap)+.25*braceArm);
+     joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)-.14*braceArm);
      // The opposite arm returns after the boot, not at contact.
      joints[3][0].rotateX(-.14*recoil*shotDrive);
      joints[4][0].rotateZ(.10*recoil*shotDrive);
@@ -1333,16 +1340,20 @@ function applyConstants(avatar,constants){
      // Sweep inside to outside over the ball, then drive off the other leg.
      const sign=duel.exit||1,k=sign>0?0:3;
      const sweep=arc*Math.cos(Math.PI*circle);
-     joints[k][0].rotateX(-.52*arc);
-     joints[k][0].rotateZ(sign*.77*sweep);
-     joints[k+1][0].rotateX(.53*arc);
+     const cross=arc*smooth(.24,.66,circle);
+     const driveOff=smooth(0,.10,burst)*(1-smooth(.10,.29,burst));
+     joints[k][0].rotateX(-.52*arc-.18*cross-.13*driveOff);
+     joints[k][0].rotateZ(sign*.66*sweep);
+     joints[k+1][0].rotateX(.53*arc+.35*cross+.15*driveOff);
      joints[k+2][0].rotateY(-sign*.39*arc);
-     joints[4-k][0].rotateX(.12*arc);
+     joints[4-k][0].rotateX(.12*arc+.13*driveOff);
+     joints[3-k][0].rotateX(-.10*driveOff);
+     joints[6][0].rotateZ(-.14*arc);
+     joints[7][0].rotateZ(.14*arc);
      const pump=.21*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
      joints[6][0].rotateX(pump);
      joints[7][0].rotateX(-pump);
-     joints[3][0].rotateZ(.43*highBoot+.23*coil+.26*Math.abs(wrap)+.25*braceArm);
-     joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)-.14*braceArm);
+
     }
     if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
     if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
@@ -1360,7 +1371,7 @@ function applyConstants(avatar,constants){
      // Push early in each step, then let the runner catch up.
      const touch=carryTouch(p,snap.players,poseHeading,slot.phase,slot.runSpeed);
      const {sin,cos}=touch;
-     const forward=touch.forward*(1-1.75*Math.abs(slot.bank))+.68*rush,side=touch.side+slot.bank*.62;
+     const forward=touch.forward*(1-1.75*Math.abs(slot.bank))+.58*rush,side=touch.side+slot.bank*.62;
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
@@ -1517,6 +1528,26 @@ function applyConstants(avatar,constants){
      slot.stepZ=(slot.stepZ||0)*(1-k)+k*z;
     }
     slot.root.position.x+=slot.stepX||0;slot.root.position.z+=slot.stepZ||0;
+    // Check the moving insteps after stance correction. Keep a little
+    // clearance at a low touch, but allow the sweeping boot over the ball.
+    if(freeRun&&carrier&&driving&&!bracing&&!sliding&&!model.trail&&p.row>0&&
+       p.speed>.6&&b.worldY<=radius+.015&&!p.receiving&&range<1.15){
+     const feet=slot.supportFeet??=["foot.L","foot.R"].map(n=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)));
+     const sx=Math.sin(poseHeading),sz=Math.cos(poseHeading);
+     const contact=smooth(.6,2,p.speed)*(1-smooth(.92,1.15,range));
+     for(const foot of feet){
+      foot.updateWorldMatrix(true,false);
+      ray.set(0,.19,.035).applyMatrix4(foot.matrixWorld);
+      const dx=displayBall.x-ray.x,dz=displayBall.z-ray.z;
+      const gap=Math.hypot(dx,dz),vertical=ray.y-displayBall.y;
+      const clearance=Math.sqrt(Math.max(0,(radius+.077*scale)**2-vertical*vertical));
+      if(gap>=clearance)continue;
+      const correction=Math.min(.065,clearance-gap)*contact;
+      const nx=dx+.038*sx,nz=dz+.038*sz,len=Math.max(.001,Math.hypot(nx,nz));
+      displayBall.x=clamp(displayBall.x+correction*nx/len,-52.44,52.44);
+      displayBall.z=clamp(displayBall.z+correction*nz/len,-33.94,33.94);
+     }
+    }
     // Preserve incoming and outgoing velocity: shift by the residual
     // from the recorded strike point, never lerp a moving ball to the foot.
     if(strike?.volley&&slot.volleyBones&&Math.abs(age)<.145&&!scorer&&!model.restart){
