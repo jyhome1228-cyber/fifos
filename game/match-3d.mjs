@@ -2,8 +2,8 @@
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
-import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40';
+import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32';
@@ -787,6 +787,7 @@ function applyConstants(avatar,constants){
    cancelAnimationFrame(resizeFrame);
    resizeFrame=requestAnimationFrame(()=>{if(!disposed&&!host.hidden&&lastInput?.options.paused)draw(lastInput.model,{...lastInput.options,forceFrame:true});});
  }
+  const viewProjection=new T.Matrix4(),playerFrustum=new T.Frustum(),playerBounds=new T.Box3();
   function draw(model,options={}){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
@@ -845,6 +846,20 @@ function applyConstants(avatar,constants){
     }}:snap;
     updateCamera(view,mode,dt,cut,zoom,focus*(width<600?.88:.7)*(1-share));
    }else updateCamera(snap,mode,dt,cut,zoom);
+   // Keep a nearby carrier and the ball inside the follow shot together.
+   // Compute the final view before evaluating any player bounds.
+   if(mode==='follow'&&!scorer&&snap.ball.carrierId){
+    const owner=snap.players.find(p=>p.id===snap.ball.carrierId);
+    if(owner&&Math.hypot(owner.worldX-snap.ball.worldX,owner.worldZ-snap.ball.worldZ)<4){
+     ray.set(owner.worldX,1.95,owner.worldZ).project(camera);
+     if(Math.abs(ray.x)>.8||Math.abs(ray.y)>.74){
+      const x=ray.x,y=ray.y,z=ray.z;
+      ray.unproject(camera);
+      handEnd.set(clamp(x,-.8,.8),clamp(y,-.74,.74),z).unproject(camera);
+      camera.position.add(ray.sub(handEnd));camera.updateMatrixWorld(true);
+     }
+    }
+   }
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
    const b=snap.ball,narrow=1-smooth(360,680,width);
@@ -855,6 +870,8 @@ function applyConstants(avatar,constants){
    // Clear empty slots too, so a dismissal cannot leave an old runner.
    currentById.fill(null);
    for(const p of snap.players)currentById[(p.side==='home'?0:11)+p.index]=p;
+   viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   playerFrustum.setFromProjectionMatrix(viewProjection);
    let portraitCount=0;
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
@@ -1052,8 +1069,11 @@ function applyConstants(avatar,constants){
     if(fresh||!carrier)slot.receivedAt=null;
     else if(!prior)slot.receivedAt=clock;
     slot.wasCarrier=carrier;
-    ray.set(p.worldX,1,p.worldZ).project(camera);
-    slot.root.visible=Math.abs(ray.x)<1.08&&Math.abs(ray.y)<1.18&&Math.abs(ray.z)<1;
+    // Test the full pose, including jumps, diving keepers and extended feet.
+    const reach=(keeper||falling||sliding?2.35:1.04)*scale;
+    playerBounds.min.set(p.worldX-reach,-.25,p.worldZ-reach);
+    playerBounds.max.set(p.worldX+reach,scale*(keeper||leaping?3.45:2.22),p.worldZ+reach);
+    slot.root.visible=playerFrustum.intersectsBox(playerBounds);
     if(!slot.root.visible)continue;
     slot.standardMap??=slot.skin.material.map;
     slot.skin.material.map=slot.standardMap;
