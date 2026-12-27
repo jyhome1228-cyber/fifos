@@ -49,3 +49,38 @@
 .om-day-detail{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:#172740;border:1px solid #354763;color:#f0f4ff}
 .om-day-info{display:flex;flex-direction:column;gap:5px;min-width:0}.om-day-info small,.om-day-wait,.om-day-ready{font-size:11px;color:#aebed5}.om-day-info strong{font-size:15px}.om-day-info span{font-size:12px;line-height:1.5}.om-day-info span b{color:#f3d38a}.om-day-ready{margin:9px 0 0}
 @media(max-width:600px){.om-head-actions{gap:6px}.om-fold{padding:6px}.om-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.om-day{padding:8px 6px}.om-day-detail{align-items:flex-start;flex-wrap:wrap}.om-day-detail .om-go,.om-day-detail .om-claim{min-height:36px}.om-day-wait{white-space:normal}}
+
+/* A receipt occupies one row even when the shared home panel stacks its children. */
+#game-app .career-hub .hub-panel.onboarding-missions{gap:0;padding:16px 20px;letter-spacing:-.03em}
+#game-app .career-hub .hub-panel.om-complete{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:13px;align-items:center;text-align:left;background:linear-gradient(100deg,#fff 55%,#f2f6fa);padding-block:13px}
+.om-complete .om-medal{width:100%;height:auto}
+.om-complete .om-receipt{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#game-app .om-receipt p{margin:0;font-size:13px;color:#51657b}
+#game-app .onboarding-missions :is(.om-receipt,.om-header) h2{font-size:17px;line-height:1.35;margin:0;word-break:keep-all}
+#game-app .onboarding-missions .om-count{display:flex;gap:5px;align-items:baseline;font-size:14px;color:#506780;font-weight:600}
+#game-app .onboarding-missions .om-count b{color:#163857;font-size:21px;line-height:1.2}
+#game-app .om-complete .om-count:before{content:"";background:repeating-linear-gradient(to right,#b28a3c 0 15px,transparent 15px 18px);width:105px;height:5px;margin-right:9px;align-self:center}
+#game-app .om-daily .om-track{border-radius:0;background:#e1e8ef;height:4px}
+#game-app .om-daily .om-track i{background:#b28a3c}
+#game-app .om-daily .om-day{background:#f6f8fb;border:1px solid #d5dfe9;color:#455d74;gap:4px;padding:10px 12px;border-radius:0}
+#game-app .om-daily .om-day span{font-size:12px}
+#game-app .om-daily .om-day.is-paid{background:#edf4f8;color:#225475}
+#game-app .om-daily .om-day.active{background:#183755;color:white;border-color:#183755;box-shadow:inset 0 3px #dfbb6a}
+#game-app .om-daily .om-day:hover{border-color:#426586}
+#game-app .onboarding-missions .om-fold{min-height:36px;border:1px solid #c9d5e1;font-weight:600;border-radius:0}
+@media(max-width:760px){
+ #game-app .career-hub .hub-panel.onboarding-missions{padding:12px;gap:0}
+ #game-app .career-hub .hub-panel.om-complete{grid-template-columns:28px minmax(0,1fr) auto;gap:9px}
+ .om-complete .om-receipt{display:grid;gap:2px}
+ #game-app .om-complete .om-count:before{display:none}
+ #game-app .onboarding-missions :is(.om-receipt,.om-header) h2{font-size:15px}
+ #game-app .om-receipt p{font-size:12px}
+ #game-app .om-daily .om-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #game-app .om-daily .om-day{padding:9px 5px;align-items:center}
+ #game-app .om-daily .om-day span{font-size:11px}
+ #game-app .onboarding-missions .om-fold{min-height:42px}
+ #game-app .om-daily .om-header{display:grid;grid-template-columns:1fr auto;gap:2px 6px}
+ #game-app .om-daily .om-header>div:first-child{display:contents}
+ #game-app .om-daily .om-header p{grid-area:2/1/3/-1;margin:0}
+ #game-app .om-daily .om-head-actions{grid-area:1/2}
+}
