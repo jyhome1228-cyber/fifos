@@ -53,7 +53,7 @@
     v.cancelScheduledValues(t);
     v.setValueAtTime(current,t);
     v.linearRampToValueAtTime(.099,t+.26);
-    v.linearRampToValueAtTime(.133,t+3.1);
+    v.linearRampToValueAtTime(.133,t+3.65);
    }
    if(cheer){
     const current=cheer.volume.value;
@@ -63,8 +63,8 @@
     cheer.stop(t+.22);
    }
    cheer=source;source.volume=gain.gain;
-   gain.gain.setValueAtTime(level*.22,t);
-   gain.gain.linearRampToValueAtTime(level,t+.36);
+   gain.gain.setValueAtTime(0,t);
+   gain.gain.linearRampToValueAtTime(level,t+.42);
    gain.gain.linearRampToValueAtTime(level*.86,t+1.44);
    gain.gain.linearRampToValueAtTime(0,t+4.1);
   }
@@ -75,7 +75,7 @@
   if(length)source.stop(at+length+.01);
  }
  function stop(){
-  epoch++;for(const source of active)source.stop();active.clear();loop=cheer=null;
+  epoch++;tailUntil=0;for(const source of active)source.stop();active.clear();loop=cheer=null;
  }
  function playing(){
   const s=session?.();
@@ -83,7 +83,7 @@
  }
  function background(){
   if(!ctx||!allowed()||ctx.state!=="running")return "";
-  if(playing())return "crowd";
+  if(playing()||ctx.currentTime<tailUntil)return "crowd";
   const scene=page?.();
   if(scene==="prematch"||scene==="match-loading")return "matchday";
   return scene==="dashboard"?"lobby":"";
@@ -92,7 +92,7 @@
   const id=background();
   if(loop&&loop.track!==id){
    const t=ctx.currentTime,current=loop.volume.value;
-   const fade=loop.track==="matchday"?1.2:loop.track==="crowd"?.95:.32;
+   const fade=loop.track==="matchday"?.72:loop.track==="crowd"?.95:.32;
    loop.volume.cancelScheduledValues(t);
    loop.volume.setValueAtTime(current,t);
    loop.volume.linearRampToValueAtTime(0,t+fade);
@@ -102,12 +102,14 @@
   if(id&&!loop)play(id,id==="lobby"?.115:id==="matchday"?.185:.133);
  }
  const fouls=new Set();
- let pipEnd=-Infinity;
+ let pipEnd=-Infinity,quietUntil=0;
  function whistle(count){
   if(!ctx||!allowed())return;
   const now=ctx.currentTime;
   if(count===1){
-   play("pip",.18);
+   // Accelerated playback may deliver separate decisions in the same breath.
+   if(now<quietUntil||now<pipEnd+.26)return;
+   play("pip",.165);
    pipEnd=now+(decoded.pip?.duration||.14);
    return;
   }
@@ -117,6 +119,7 @@
    [[0,.52,1.035,.197],[.75,.61,1.01,.204],[1.65,.92,.98,.214]];
   const end=anchor+(count===3?2.57:1.62);
   for(const [at,length,rate,level] of pattern)play("ref-long",level,rate,at,length,anchor);
+  quietUntil=end+.18;
   if(count===3)tailUntil=end+.28;
   if(loop?.track==="crowd"){
    const v=loop.volume,current=v.value;
@@ -144,7 +147,7 @@
   }
   if(e?.type!=="goal"||seen.has(e))return;
   seen.add(e);
-  play("goal",e.side==="home"?.34:.305);
+  play("goal",e.side==="home"?.315:.285);
  }
  function label(){return "사운드 "+(on?"켬":"끔")}
  const setting=document.getElementById("stadium-enabled");
@@ -170,12 +173,12 @@
  document.addEventListener("visibilitychange",()=>document.hidden?stop():sync());
  window.addEventListener("pagehide",stop);
  window.ForzaStadium={
-  watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current)stop();previous=current;sync()},250)},
+  watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current&&(current||!ctx||ctx.currentTime>=tailUntil))stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
   prepare(){sync();if(on&&ctx)for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)},
-  entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;this.prepare()},
-  kickoff(){sync();play("kickoff",.222,.86)},
+  entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;quietUntil=0;this.prepare()},
+  kickoff(){sync();if(ctx&&allowed()){quietUntil=ctx.currentTime+.82;play("kickoff",.21,.86)}},
   halftime(){whistle(2)},
-  final(){whistle(3);sync()},frame(){},event,stop
+  final(){whistle(3);sync()},frame(){},event,stop(){if(!ctx||ctx.currentTime>=tailUntil)stop()}
  };
 })();

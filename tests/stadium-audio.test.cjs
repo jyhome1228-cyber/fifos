@@ -1,5 +1,5 @@
 const test=require("node:test"),assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-test("continuous stadium bed, short kickoff and goals only",async()=>{
+test("continuous crowd, protected whistle timing and goal reactions",async()=>{
  let poll,clock=1000,items=[],handlers={};
  const gain=()=>({value:0,points:[],cancelScheduledValues(){},setValueAtTime(v){this.value=v},linearRampToValueAtTime(v,t){this.points.push([v,t])},setTargetAtTime(){}});
  class AudioContext{
@@ -17,11 +17,15 @@ test("continuous stadium bed, short kickoff and goals only",async()=>{
  let scene="prematch";a.watch(()=>scene==="live"?session:null,()=>scene);handlers.click({target:{}});a.prepare();await new Promise(setImmediate);assert.equal(items.shift().id,"intro");a.entry();await new Promise(setImmediate);
  const music=items.pop();assert.equal(music.id,"matchday");assert.ok(music.node.loop);
  scene="match-loading";a.entry();assert.equal(items.length,0);
- scene="live";a.kickoff();assert.ok(music.node.stopped);
+ scene="live";poll();a.kickoff();assert.ok(music.node.stopped);
  const count=id=>items.filter(v=>v.id===id).length;
  assert.equal(count("offside"),1);
+ a.event({type:"foul",decisionId:"kickoff-overlap"});assert.equal(count("pip8"),0);
+ clock+=900;
  for(const type of ["foul","yellow","freekick"])a.event({type,decisionId:"one"});
  assert.equal(count("pip8"),1);
+ clock+=90;a.event({type:"foul",decisionId:"rapid"});assert.equal(count("pip8"),1);
+ clock+=400;
  a.event({type:"var",subject:"penalty",decisionId:"two"},"checking");
  a.event({type:"penalty",decisionId:"two"});
  for(const type of ["offside","save","miss","post","corner","var"])a.event({type});
@@ -30,13 +34,14 @@ test("continuous stadium bed, short kickoff and goals only",async()=>{
  assert.ok(Math.abs(items.at(-1).t-items.at(-2).t-.84)<.001);
  clock+=5000;a.kickoff();assert.equal(count("offside"),2);
  assert.equal(count("stands8"),1);
- const goal={type:"goal",side:"home"};a.event(goal);a.event(goal);
+ clock+=1000;const goal={type:"goal",side:"home"};a.event(goal);a.event(goal);
  assert.equal(count("goal"),1);
  a.event({type:"foul",decisionId:"last"});
  session.finished=true;session.fulltimeShown=true;a.final();assert.equal(count("ref-long"),5);
  assert.ok(Math.abs(items.at(-3).t-clock/1000-.44)<.001);
  assert.deepEqual(items.filter(x=>x.id==="ref-long").map(x=>Math.round((x.node.stopAt-x.t)*1000)),[590,790,530,620,930]);
  const crowd=items.find(i=>i.id==="stands8").node;
+ scene="postmatch";a.stop();a.event({type:"foul",decisionId:"late"});assert.equal(count("pip8"),3);
  clock+=2600;poll();assert.ok(!crowd.stopped);
  clock+=800;poll();assert.ok(crowd.stopped);
  handlers.click({target:{closest:()=>true},stopPropagation(){}});
