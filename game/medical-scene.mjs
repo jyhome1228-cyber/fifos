@@ -2,6 +2,12 @@
 import {THREE as T,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 const ease=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
+// Integral of smoothstep velocity. Multiplying distance by ease overshoots
+// walking speed in the middle of the first step.
+function walkDistance(age,ramp,speed){
+ const u=T.MathUtils.clamp(age/ramp,0,1);
+ return speed*(ramp*u*u*u*(1-.5*u)+Math.max(0,age-ramp));
+}
 const turn=new T.Quaternion(),angles=new T.Euler();
 function bend(actor,name,x,w,z=0){
  const bone=actor.bones[name];
@@ -106,7 +112,7 @@ export function medicalUnit(scene,template,geometry,clips,init,uniform,collect,f
   const rival=players.find(a=>a.id===opponent);
   const near=!!rival&&t<2.3;
   const lift=severe?ease(4.8,5.58,t):0,leave=ease(5.6,6.15,t);
-  const travel=severe?Math.max(0,t-5.6)*1.48*leave:0;
+  const travel=severe?walkDistance(t-5.6,.55,1.48):0;
   const assist=severe?0:ease(3.34,4.58,t),walk=severe?0:ease(4.78,5.25,t);
   const step=2*Math.PI*1.12*t,flinch=ease(.46,1.12,t)*(1-ease(2.75,3.6,t));
   const wince=flinch*(.55+.45*Math.cos(7*(t-1.35)));
@@ -119,7 +125,7 @@ export function medicalUnit(scene,template,geometry,clips,init,uniform,collect,f
   const up=severe?0:ease(3.84,4.85,t);
   const arrive=ease(.86,2.95,t),lower=ease(2.65,3.38,t);
   const height=.07+.69*(lift+1-lower)+.017*leave*Math.sin(step*2);
-  const z=travel+1.45*(start-1)+walk*Math.max(0,t-4.78)*.88;
+  const z=travel+1.45*(start-1)+(severe?0:walkDistance(t-4.78,.47,.88));
   dress(patient,player);
   const scale=player.shape.scale;
   patient.avatar.scale.setScalar(scale);
@@ -189,9 +195,9 @@ export function medicalUnit(scene,template,geometry,clips,init,uniform,collect,f
    const run=severe?arrive:ease(.92+i*.19,2.86+i*.19,t),kneel=ease(2.65+i*.13,3.3+i*.13,t)*(1-ease(severe?4.8:3.85,severe?5.58:4.76,t));
    const ready=severe?ease(3.35,4.62,t):0;
    a.root.visible=a.shade.visible=t>.86;
-   const x=severe?bed.position.x:-(1-run)*7-s*(.62-.19*assist),dz=s*(severe?1.29:.40*(1-assist));
+   const x=severe?bed.position.x:-(1-run)*7-s*(.62-.16*assist),dz=s*(severe?1.29:.40*(1-assist));
    const facing=s*(Math.PI/2+.47*s)*(1-assist);
-   stride(a,x,dz+z*assist+travel,severe?(1-ready)*(1.57+s*.82):facing,t,leave+walk,1-run);
+   stride(a,x,dz+z*assist+travel,severe?(1-ready)*(1.57+s*.82):facing,t+s*.045*(leave+walk),leave+walk,1-run);
    a.root.position.y-=.45*kneel;
    bend(a,'pelvis',.04,severe?1:kneel);
    bend(a,'spine',severe?.77:.34,kneel);
