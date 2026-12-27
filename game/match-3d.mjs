@@ -100,9 +100,13 @@ export function warmStadium(colors,quality='auto'){
 }
 // Fetch only the self-contained GLB during simulation. Starting the loader
 // here would overlap image decode and atlas scratch space with match AI.
-let modelBytes=null;
+let modelBytes=null,motionFiles=null;
+function motions(){
+ return motionFiles??=Promise.all([get('player-03-lod.json'),get('player-03-lod.bin',true),get('player-03-gaits.json'),get('player-03-actions.json')]).catch(e=>{motionFiles=null;throw e});
+}
 export function fetchModel(){
  if(assetsPromise)return Promise.resolve();
+ motions().catch(()=>{});
  return modelBytes??=get('player-03.glb',true).catch(error=>{modelBytes=null;throw error;});
 }
 async function decodeModel(){
@@ -111,7 +115,7 @@ async function decodeModel(){
  return new GLTFLoader().parseAsync(bytes,files(''));
 }
 export function preload(quality="auto"){
- if(!assetsPromise)assetsPromise=Promise.all([decodeModel(),get('player-03-lod.json'),get('player-03-lod.bin',true),get('player-03-gaits.json'),get('player-03-actions.json')]).catch(error=>{assetsPromise=null;throw error;});
+ if(!assetsPromise)assetsPromise=Promise.all([decodeModel(),motions()]).then(([model,files])=>[model,...files]).catch(error=>{assetsPromise=null;throw error;});
  // Prepare the jersey atlas before the live clock starts, when possible.
  if(typeof document!=='undefined'&&!preload.scheduled){
   preload.scheduled=true;
@@ -409,10 +413,12 @@ export function backgroundGaitDue(now,deadline,frame,index,wide){
 // On a slow GPU, resubmitting all player textures while the previous
 // frame is still executing can stall input. Poll only on a later tick,
 // never wait, and always allow a camera change or the final paused pose.
-export function frameBudget(gl,timeout=250,onFailure){
+export function frameBudget(gl,timeout=250,onFailure,pipeline=false){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
- let fence=null,submitted=0,misses=0,failed=false;
+ let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
  function release(){
+  if(queued)gl.deleteSync(queued);
+  queued=null;
   if(fence)gl.deleteSync(fence);
   fence=null;
  }
@@ -424,9 +430,9 @@ export function frameBudget(gl,timeout=250,onFailure){
    // Poll even on a late tick, but bound the lifetime of a lost fence.
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
-   if(late&&now-submitted<timeout)return true;
+   if(late&&now-submitted<timeout)return !pipeline||!!queued||now-submitted>40;
    misses=late?misses+1:0;
-   release();
+   gl.deleteSync(fence);fence=queued;submitted=queuedAt;queued=null;
    // Do not keep enqueuing frames on a wedged driver. A single long
    // frame can recover normally. Tear down only outside the draw stack.
    if(onFailure&&(status===gl.WAIT_FAILED||misses>=3)){
@@ -437,6 +443,12 @@ export function frameBudget(gl,timeout=250,onFailure){
    return false;
   },
   mark(now){
+   // One additional frame can overlap GPU execution. Never grow the queue.
+   if(pipeline&&fence){
+    if(queued)gl.deleteSync(queued);
+    queued=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);queuedAt=now;
+    return;
+   }
    release();
    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
    submitted=now;
@@ -523,7 +535,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // Give the browser opportunities to paint skip controls and process a
  // camera change or teardown between heavy stages, including on WebKit.
  let sliceStart=performance.now();
- const sliceExpired=()=>guarded&&performance.now()-sliceStart>12;
+ const sliceExpired=()=>performance.now()-sliceStart>(guarded||mobile?8:12);
  const yieldTask=async()=>{
   if(sliceExpired()){
    await loadingFrame();
@@ -763,7 +775,7 @@ function applyConstants(avatar,constants){
    // Synchronize it before Three caches the initial rendering state.
    context.viewport(0,0,surface.width,surface.height);
   }
-  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost);
+  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost,mobile&&!severe);
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // A loss during stadium decoding must cancel the pending mount too.
   surface.addEventListener('webglcontextlost',lost);

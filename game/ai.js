@@ -85,6 +85,12 @@
     try{
      if(!data.run)return fail();
      const {run}=data;
+     // A worker with stale scripts must never rewrite an already played event.
+     // Reject it and recompute cooperatively before the live commit guard.
+     if(played>0&&root.FIFOSLive?.snapshot&&fixture.report){
+      const snapshot=root.FIFOSLive.snapshot;
+      if(JSON.stringify(snapshot(fixture,played))!==JSON.stringify(snapshot(run.result,played)))return fail();
+     }
      for(let i=0;i<played;i++)run.frames[i]=previous[i];
      for(let i=played;i<run.frames.length;i++)for(const sample of run.frames[i])root.FIFOSSpatial.restoreSample(sample);
      replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments});
@@ -93,7 +99,7 @@
     }catch{fail();}
    };
    try{
-    worker.postMessage({args:[home,away,career,{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,seed:prior?.seed});
+    worker.postMessage({args:[home,away,{...career,fixtures:career.fixtures?.map(f=>f.report?{...f,report:undefined}:f)},{...fixture,report:undefined},plan,tactic,detail,actions,true,new Array(previous.length)],segments,seed:prior?.seed});
    }catch{fail();}
   });
  }
@@ -119,7 +125,7 @@
   for(;;){
    const r=iter.next();
    if(r.done)return r.value;
-   if(performance.now()-start>=7){
+   if(performance.now()-start>=(args[9]?4:7)){
     if(root.scheduler?.yield)await root.scheduler.yield();
     else if(port)await new Promise(resolve=>{port.port1.onmessage=()=>resolve();port.port2.postMessage(0);});
     else await new Promise(resolve=>setTimeout(resolve,0));
@@ -259,6 +265,6 @@
   report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={warmOrders,simulateOrder,style,prepare,run,runAsync,at,addedTimeFor};
+ root.FIFOSAI={warmOrders,simulateOrder,style,prepare,run,runSteps,runAsync,at,addedTimeFor};
 })(globalThis);
 

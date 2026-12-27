@@ -88,9 +88,15 @@
   const index=order.findIndex(i=>fixtures[i].home===career.clubId||fixtures[i].away===career.clubId);
   if(index>=0)order.push(...order.splice(index,1));
  }
+ // Drain the same seeded iterator for sync and async play. Short slices
+ // keep the loading screen responsive even within a single long fixture.
+ function* simulate(...args){
+  if(root.FIFOSAI.runSteps)return yield* root.FIFOSAI.runSteps(...args);
+  return root.FIFOSAI.run(...args);
+ }
  for(const i of order){
   const f=fixtures[i];
-  const assigned=root.FIFOSReferees?.attach(career,f)||f;const own=[f.home,f.away].includes(career.clubId),run=root.FIFOSAI.run(by.get(f.home),by.get(f.away),career,f,lineup,tactic,detailTactics,[],!!captureOwn&&own);if(own&&captureOwn)captureOwn(run);
+  const assigned=root.FIFOSReferees?.attach(career,f)||f;const own=[f.home,f.away].includes(career.clubId),run=yield* simulate(by.get(f.home),by.get(f.away),career,f,lineup,tactic,detailTactics,[],!!captureOwn&&own);if(own&&captureOwn)captureOwn(run);
   fixtures[i]={...assigned,...run.result};
   yield;
  }
@@ -105,9 +111,12 @@
  async function advanceRoundAsync(...args){
   const steps=roundSteps(...args);
   let result;
+  let deadline=performance.now()+8;
   while(!(result=steps.next()).done){
+   if(performance.now()<deadline)continue;
    if(root.scheduler?.yield)await root.scheduler.yield();
    else await new Promise(resolve=>setTimeout(resolve,0));
+   deadline=performance.now()+8;
   }
   return result.value;
  }
