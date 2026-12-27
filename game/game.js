@@ -3747,7 +3747,7 @@ function stadiumCaption(s,e){
  const kind=goal?"goal":e.type;
  const heading=goal?(review?"VAR · 득점 인정":goal.restart==="penalty"?"GOAL · PK":"GOAL"):review?(checking?"VAR CHECK":"VAR 판정"):kind==="red"?"RED CARD":"YELLOW CARD";
  const main=review&&!goal?refereeDecisionText({...e,playerName:""}):name;
- const sub=goal?(assist?"도움  "+(assist.nameKo||assist.name):moment?.label||"득점"):review?(e.playerName||e.offenderName||""):kind==="yellow"?"경고":e.reason==="second-yellow"?"경고 누적 퇴장":"직접 퇴장";
+ const sub=goal?(assist?"도움  "+(assist.nameKo||assist.name):moment?.label||"득점"):review?(checking||e.subject==="goal"?"":e.offenderName||""):kind==="yellow"?"경고":e.reason==="second-yellow"?"경고 누적 퇴장":"직접 퇴장";
  const key=[kind,actor.minute,actor.at,side,actor.playerId,e.stage,e.decisionId].join("/");
  const card=document.createElement("div");
  card.className="fe-call";card.dataset.kind=kind;card.dataset.side=side;
