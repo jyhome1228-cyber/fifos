@@ -1,6 +1,7 @@
 "use strict";
 (function(root){
- const START=1000, MATCH=300, WIN=150, MAX=10, CAP=109;
+ const START=1000, MATCH=300, WIN=150, MAX=10, CAP=109, HIDDEN_REROLL_COST=500;
+ function hiddenRerollSpent(c){const n=c.hiddenSkills?.rerolls??0;if(!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(n*HIDDEN_REROLL_COST))throw Error("히든 스킬 재추첨 기록 오류");return n*HIDDEN_REROLL_COST;}
  const STEPS=Object.freeze([100,90,80,70,60,50,40,30,20,10].map((probability,i)=>Object.freeze({level:i+1,probability,cost:[100,150,200,300,400,500,650,800,1000,1250][i]})));
  function earned(c){const played=(c.fixtures||[]).filter(f=>(f.home===c.clubId||f.away===c.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)),wins=played.filter(f=>f.home===c.clubId?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals).length;const cup=Object.entries(c.matchRewards||{}).reduce((n,[key,r])=>n+(key.startsWith(c.season+"|cup|")&&[MATCH,MATCH+WIN].includes(r.ep)?r.ep:0),0);return START+(c.seasonCarry?.ep||0)+(root.FIFOSPlayerPacks?.saleIncome(c)||0)+(c.sponsorIncome||0)+Object.values(c.finances||{}).reduce((v,r)=>v+r.gate+r.tv+r.sponsor,0)+played.length*MATCH+wins*WIN+cup+(root.FIFOSSpecialCompetitionRewards?.totals(c).ep||0)+(root.FIFOSOnboardingMissions?.totals(c).ep||0)+(c.sales||[]).reduce((v,s)=>v+s.fee,0);}
  function ledger(c){const history=c.enhancement?.history??[];if(!Array.isArray(history))throw Error("강화 기록 오류");const levels=new Map();let spent=0;
@@ -8,6 +9,7 @@
   for(const payment of c.contractPayments||[])spent+=payment.cost;
   for(const deal of c.signings||[])spent+=deal.fee;
   spent+=root.FIFOSPlayerPacks?.purchaseSpent(c)||0;
+  spent+=hiddenRerollSpent(c);
   const stars=new Map(),used=new Set([...(c.cardSales||[]).map(x=>x.cardId),...(c.specialPacks?.history||[]).flatMap(x=>(x.tradeInputs||[]).map(v=>v.cardId))]);
   for(const a of c.starAttempts||[]){
    const n=stars.get(a.id)||0,idx=Number(String(a.cardId).slice(5))-1;
@@ -31,5 +33,5 @@
   return [...base.values()].filter(p=>!c.freeAgents?.some(x=>x.id===p.id)&&!c.sales?.some(s=>s.player.id===p.id));
  }
  // Read historical bonuses and charges only. No new attempts.
- root.FIFOSEnhancement={START,MATCH,WIN,MAX,CAP,STEPS,earned,ledger,apply,player,pool};
+ root.FIFOSEnhancement={START,MATCH,WIN,MAX,CAP,STEPS,HIDDEN_REROLL_COST,hiddenRerollSpent,earned,ledger,apply,player,pool};
 })(globalThis);
