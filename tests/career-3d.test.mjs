@@ -119,6 +119,9 @@ for(const e of goals){
  assert.equal(m.restart,null);
  const scorer=goalRun(display,{event:e,elapsedMs:1350});
  assert.equal(scorer.id,e.playerId);assert.equal(scorer.cheer,2);
+ assert.equal(scorer.cheerSlot,0);
+ const slots=display.players.filter(p=>p.cheer).map(p=>p.cheerSlot).sort();
+ assert.deepEqual(slots,[0,1,2,3].slice(0,slots.length));
  assert.ok(Math.abs(display.ball.worldX)>52.5);
  assert.ok(display.players.filter(p=>p.cheer).length>1);
 }

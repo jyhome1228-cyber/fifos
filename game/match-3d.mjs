@@ -1,4 +1,4 @@
-import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69';
+import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70';
 import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68';
 import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62';
@@ -6,7 +6,7 @@ import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62';
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
-import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69';
+import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
@@ -14,7 +14,7 @@ import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial2
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
-import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
+import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
@@ -185,6 +185,7 @@ export function goalRun(snap,celebration,reduce=false){
    p.knees=down;
    p.slideYaw=Math.atan2(dx+bend*Math.PI*Math.cos(Math.PI*f),dz);
   }
+  p.cheerSlot=i;
   p.cheer=primary?2:1;p.cheerVariant=primary?(slide?0:(e.minute+Number(p.number||0))%3):i-1;
  }
  // Resolve shoulder space on the disposable frame, never the recorded XI.
@@ -799,20 +800,21 @@ function applyConstants(avatar,constants){
   const clips=buildClips(refineGaits(gaitData),GAITS),actions=buildClips(actionData,['Kick_R','Trap','SaveLeft','SaveRight']);
 
   const cleaned=kitSource(atlas);
-  // Limit close-up textures to two visible subjects. Ordinary mobile
-  // broadcast frames keep the small atlas, including substitutes.
-  const portraits=[];
-  let fullSource,portrait,subject,revision;
-  function portraitGeometry(slot){
-   if(!portrait){
-    portrait=portraitMesh(T,sourceMesh.geometry);
-    collect(portrait.mesh);
+  // At most two jersey upgrades and four small face crops. Keep group
+  // assignments fixed across occlusion, camera moves and shirt changes.
+  const portraits=[],faces=[],heads=[];
+  let fullSource,template;
+  function portraitGeometry(slot,index=0){
+   let head=heads[index];
+   if(!head){
+    head=heads[index]=template?template.fork():(template=portraitMesh(T,sourceMesh.geometry));
+    collect(head.mesh);
    }
-   if(subject!==slot||revision!==slot.positions.version){
-    portrait.fit(slot.positions);
-    subject=slot;revision=slot.positions.version;
+   if(head.subject!==slot||head.revision!==slot.positions.version){
+    head.fit(slot.positions);
+    head.subject=slot;head.revision=slot.positions.version;
    }
-   return portrait.mesh;
+   return head.mesh;
   }
   function closeTexture(slot,index,mood=0){
    let entry=portraits[index];
@@ -831,9 +833,15 @@ function applyConstants(avatar,constants){
    const repaint=entry.number!==slot.number;
    shirt(entry,slot.number);
    slot.skin.material.map=entry.skin.material.map;
-   if(index!==0||!portraitSource)return;
-   // A full atlas costs 6 MB per expression change. Keep a single
-   // face-sized canvas and transform the original UVs on its material.
+   if(index===0)paintFace(slot,0,mood,entry.jersey,repaint);
+  }
+  function paintFace(slot,index,mood,jersey,repaint=false){
+   if(!portraitSource)return;
+   const entry=faces[index]??={};
+   if(entry.owner!==slot||entry.look!==slot.look||entry.jersey!==jersey){
+    entry.owner=slot;entry.look=slot.look;entry.jersey=jersey;
+    repaint=true;
+   }
    if(!entry.detail){
     const c=document.createElement('canvas');c.width=crop.width;c.height=crop.height;
     const map=entry.detail=collect(makeTexture(c,sourceMesh.material.map));
@@ -845,12 +853,13 @@ function applyConstants(avatar,constants){
     entry.ctx=c.getContext('2d',{willReadFrequently:true});
    }
    if(repaint||entry.mood!==mood){
-    entry.ctx.drawImage(entry.jersey,-crop.left,0,1312,1199);
+    entry.ctx.drawImage(jersey,-crop.left,0,1312,1199);
     faceDetail(entry.ctx,portraitSource,slot.look,mood,283-crop.left);
     entry.detail.needsUpdate=true;
     entry.mood=mood;
    }
    slot.portraitMaterials??=[slot.standardMaterial,entry.face];
+   slot.portraitMaterials[1]=entry.face;
    slot.skin.material=slot.portraitMaterials;
   }
   const home=colors?.home||'#b52035',away=colors?.away||'#163469';
@@ -1163,7 +1172,8 @@ function applyConstants(avatar,constants){
    const deadBall=pk||model.challenge?.penalty||model.restart?.kind==="freekick"||
     model.release?.restart==="freekick"||model.trail?.restart==="freekick";
    if(deadBall)clearUntil=clock+.18;
-   if(auto&&!graphicsFault&&clock<=clearUntil){
+   const groupShot=celebration&&mode!=='wide'&&mode!=='goal'&&cheer>=450;
+   if(auto&&!graphicsFault&&(groupShot||clock<=clearUntil)){
     // Change once on entry. No successive scale changes during the wall,
     // the run-up, or the held VAR/result pictures.
     ordinaryRatio||=pixelRatio;
@@ -1220,7 +1230,8 @@ function applyConstants(avatar,constants){
     const focus=smooth(snap.penalty ? .46 : scorer.slideYaw!=null?.20:.34,Math.min(scorer.slideYaw!=null?.84:1.13,(celebration.durationMs||1650)*.00074),cheer/1000);
     const x=snap.ball.worldX+(scorer.worldX-snap.ball.worldX)*focus;
     const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
-    updateCamera({penalty:snap.penalty,chip:snap.chip,ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom,focus);
+    const huddle=reduce?0:smooth(1.04,2.32,cheer/1000);
+    updateCamera({huddle,penalty:snap.penalty,chip:snap.chip,ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom,focus);
    }else if(!pk&&(model.challenge?.penalty||model.official?.point)&&!reduce&&mode==='broadcast'){
     // Follow the contact while both bodies are still moving. Keep the
     // selected angle/zoom and ease back out in time for the run-up.
@@ -1584,7 +1595,9 @@ function applyConstants(avatar,constants){
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
-    if(slot.ears)slot.ears.visible=!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
+    const mate=scorer&&p.cheer===1&&mode!=='wide'&&cheer>=450+90*p.cheerSlot&&
+     Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<5;
+    if(slot.ears)slot.ears.visible=!!mate||!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
     if(slot.hair)slot.hair.visible=slot.hasHairModel&&pixels>=26;
     const featured=p.regret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
@@ -1596,16 +1609,19 @@ function applyConstants(avatar,constants){
     // Avoid medium meshes on tiny subjects even when they have possession.
     const medium=detail&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
     const mainFace=p.id===(scorer?.id??focusId);
-    // A goal camera can still fall below the broadcast LOD threshold on
-    // small screens. Reserve the single portrait for its featured player.
+    // Small screens can put the entire huddle below the normal LOD threshold.
     const portraitShot=!options.medical&&mainFace&&
      ((scorer&&mode!=='wide'&&cheer>=450)||(close&&pixels>(slot.fullKit?121:135)));
-    if(portraitShot||(!options.medical&&!mainFace&&close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&portraitCount<1)){
-     closeTexture(slot,mainFace?0:1,scorer?.id===p.id?expressionLevel(cheer,celebration.durationMs,false,reduce):0);
+    if(mate){
+     const mood=celebrationSmile(cheer,celebration.durationMs,p.cheerSlot,p.number,reduce);
+     paintFace(slot,p.cheerSlot,mood,slot.jersey);
+     slot.fullKit=false;
+    }else if(portraitShot||(!options.medical&&!mainFace&&close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&portraitCount<1)){
+     closeTexture(slot,mainFace?0:1,scorer?.id===p.id?celebrationSmile(cheer,celebration.durationMs,0,p.number,reduce):0);
      if(!mainFace)portraitCount++;
      slot.fullKit=true;
     }else slot.fullKit=false;
-    const geo=portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
+    const geo=mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;
     if(force||forceFrame||fresh||preparing||scorer||keeper||throwing||slot.action||

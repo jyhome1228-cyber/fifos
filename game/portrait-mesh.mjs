@@ -1,4 +1,4 @@
-// One reusable portrait mesh. Player 03's facial vertices are rigidly
+// Shared portrait topology. Player 03's facial vertices are rigidly
 // weighted to the head. Keep the bind positions and UVs of the body intact.
 // Original atlas units. Leave a gutter around the face for bilinear sampling.
 export const crop={left:247,width:160,height:192};
@@ -59,8 +59,21 @@ export function portraitMesh(T,base){
   if(!rings.has(b))rings.set(b,[]);
   rings.get(a).push(b);rings.get(b).push(a);
  }
- const position=mesh.attributes.position;
- function fit(source){
+ // Teammates share topology, UVs and skinning. Only their fitted positions
+ // and normals differ. Allocate these buffers once per visible group member.
+ function fork(){
+  const copy=new T.BufferGeometry();
+  copy.setIndex(mesh.index);
+  for(const [key,a] of Object.entries(mesh.attributes))
+   copy.setAttribute(key,key==='position'||key==='normal'?a.clone():a);
+  for(const g of mesh.groups)copy.addGroup(g.start,g.count,g.materialIndex);
+  return instance(copy);
+ }
+ function instance(geometry){
+  return {mesh:geometry,fork,fit:source=>fit(source,geometry)};
+ }
+ function fit(source,geometry){
+  const position=geometry.attributes.position;
   const input=source.array,out=position.array;
   out.set(input);
   for(const [a,neighbors] of rings){
@@ -81,9 +94,9 @@ export function portraitMesh(T,base){
    }
   }
   position.needsUpdate=true;
-  mesh.computeVertexNormals();
-  mesh.boundingSphere=null;
-  return mesh;
+  geometry.computeVertexNormals();
+  geometry.boundingSphere=null;
+  return geometry;
  }
- return {mesh,fit};
+ return instance(mesh);
 }

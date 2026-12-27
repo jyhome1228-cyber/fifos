@@ -76,6 +76,18 @@ export function expressionLevel(ms,duration,injury=false,reduced=false){
   ramp(450,Math.min(1350,.62*(duration||3550)),ms)*(1-.62*ramp(.64,.98,ms/(duration||3550)));
  return (injury?-1:1)*Math.round(amount*8)/8;
 }
+// Stagger reactions by arrival order and shirt number. Teammates
+// settle into their smiles as they reach the scorer, with fewer uploads.
+export function celebrationSmile(ms,duration=3550,slot=0,number=0,reduced=false){
+ if(reduced)return slot?.5:.625;
+ const n=(Number(number)||0)%5;
+ const delay=slot?170+slot*110+n*39:0;
+ const attack=ramp(450+delay,Math.min(1480+delay,.69*duration),ms);
+ const ease=ramp(.68,.99,ms/duration);
+ const peak=slot?.72+n*.06:1;
+ const steps=slot?5:8;
+ return Math.round(steps*attack*peak*(1-.44*ease))/steps;
+}
 export function faceDetail(ctx,raw,look,mood,left=283){
  if(!raw)return;
  const patch=ctx.getImageData(left,8,88,156),dst=patch.data;
@@ -86,6 +98,8 @@ export function faceDetail(ctx,raw,look,mood,left=283){
  const level=mood==='goal'?1:mood==='pain'?-1:Number(mood)||0;
  const smile=clamp(level),pain=clamp(-level),expression=smile+pain;
  const bias=((h>>>7&7)-3.5)/3.5;
+ const joy=smile*(.92+.08*bias);
+ const part=ramp(.38,.95,smile)*(.73+.24*bias);
  const iris=[[75,48,32],[48,39,31],[67,56,37],[62,79,76]][h>>>21&3];
  for(let y=40;y<154;y++)for(let x=-34;x<=34;x++){
   const k=((y-8)*88+x+44)*4,d=Math.abs(x);
@@ -95,17 +109,22 @@ export function faceDetail(ctx,raw,look,mood,left=283){
   const lip=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
   const nose=ramp(88,101,y)*ramp(126,115,y)*ramp(19,9,d);
   const u=44+x-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
-   -nose*x*.16*f.noseWidth+lip*x*((-.092-.036*smile+.024*pain)-.065*f.lipWidth);
+   -nose*x*.16*f.noseWidth+lip*x*((-.092-.067*joy+.024*pain)-.065*f.lipWidth);
   const tilt=((h>>>24&15)-7.5)*.016;
-  const brow=(-.45-3.25*pain+1.35*smile)*ramp(89,76,y)*ramp(24,8,d);
+  const brow=(-.45-3.25*pain+1.65*joy)*ramp(89,76,y)*ramp(24,8,d);
   const v=y-8+eye*(tilt*(d-16)+brow+1.95*f.eyeY-.13*f.eyeSize*(y-87)+
-   (.02+.54*pain+.23*smile)*(y-87)*ramp(76,84,y))
-   +lip*(ramp(3,18,d)*(.8+smile*(4.7+.55*bias*Math.sign(x))-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight)*(y-130))+nose*2.6*f.noseY;
+   (.02+.54*pain+.32*joy)*(y-87)*ramp(76,84,y))
+   +lip*(ramp(3,18,d)*(.8+joy*(6.1+.76*bias*Math.sign(x))-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
   const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
   const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
   const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
   const moustache=ramp(112,119,y)*ramp(127,121,y)*ramp(19,12,d)*ramp(0,4,d);
   const fuzz=beard*Math.max(jaw,moustache*.83)*(.88+.74*grain)*(1-.87*lip);
+  // Keep the lower lip intact. A narrow highlight follows the curvature
+  // of the lip opening and fades before reaching either corner.
+  const line=v+8-129.5;
+  const opening=part*ramp(14,6,d)*ramp(2.2,.68,Math.abs(line));
+  const enamel=ramp(1.15,.48,Math.abs(line+.45))*ramp(12,6,d);
   const hairline=ramp(67,52,y+grain*4-d*.15)*(look.bald?0:.55);
   for(let c=0;c<3;c++){
    const i=q+c;
@@ -129,6 +148,10 @@ export function faceDetail(ctx,raw,look,mood,left=283){
    let out=dst[k+c]+mix*(value-dst[k+c])+grain*edge*4;
    out*=1+cheek*(.042+.049*smile)-lid*(.044+.07*pain+.025*smile);
    out+=cheek*(c===0?4:-1);
+   if(opening){
+    const dark=tone[c]*.20;
+    out+=opening*(dark+enamel*((c===2?197:218)-dark)-out);
+   }
    out+=fuzz*(locks[c]*.65-out);
    out+=hairline*edge*ramp(110,52,src)*(locks[c]*(1+.24*grain)-out);
    dst[k+c]=out;
@@ -234,7 +257,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
   // Mirror the canthal tilt around the nose and preserve the iris centre.
   const slant=((h>>>24&15)-7.5)*.017;
   const dy=eye*(1.95*f.eyeY+slant*(d-16)-.13*f.eyeSize*(y-87))
-   +lip*(1.65*f.lipY+(.25-.105*f.lipHeight)*(y-130))+nose*2.6*f.noseY;
+   +lip*(1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
   const u=i-left+dx*sx,v=j-top+dy*sy,a=u%1,b=v%1;
   const q=Math.floor(v)*stride+Math.floor(u)*4;
   for(let c=0;c<3;c++){

@@ -180,3 +180,26 @@ for(const duration of [1650,3067,3550]){
 }
 assert.ok(expressionLevel(720,0,true)<expressionLevel(3000,0,true));
 assert.equal(expressionLevel(590,3550,false,true),expressionLevel(2300,3550,false,true));
+
+// Four simultaneous faces share the topology but never the mutable shape.
+const group=[portrait,...Array.from({length:3},()=>portrait.fork())];
+const {celebrationSmile}=await import('../game/player-look.mjs');
+const poses=[];
+for(const [i,head] of group.entries()){
+ const fitted=base.clone();
+ sculpt(base,fitted,buildFor({id:'goal-group-'+i}));
+ const fittedMesh=head.fit(fitted);
+ assert.equal(fittedMesh.index,portrait.mesh.index);
+ assert.equal(fittedMesh.attributes.uv,portrait.mesh.attributes.uv);
+ assert.deepEqual(fittedMesh.groups,portrait.mesh.groups);
+ poses.push(fittedMesh.attributes.position.array.slice());
+ const series=Array.from({length:355},(_,t)=>celebrationSmile(t*10,3550,i,9+i));
+ assert.equal(series[0],0);
+ assert.ok(series[210]>.5&&series[210]>series.at(-1));
+ assert.ok(series.every(n=>n>=0&&n<=1));
+ assert.ok(new Set(series).size<=(i?6:9));
+ assert.equal(celebrationSmile(600,3550,i,7,true),celebrationSmile(2400,3550,i,7,true));
+}
+assert.equal(new Set(group.map(h=>h.mesh.attributes.normal)).size,4);
+for(const [i,head] of group.entries())assert.deepEqual(head.mesh.attributes.position.array,poses[i]);
+assert.ok(celebrationSmile(950,3550,0,9)>celebrationSmile(950,3550,2,10));
