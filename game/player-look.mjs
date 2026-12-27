@@ -122,21 +122,21 @@ export function expressionLevel(ms,duration,injury=false,reduced=false){
 }
 // Stagger reactions by arrival order and shirt number. Teammates
 // settle into their smiles as they reach the scorer, with fewer uploads.
-export function celebrationSmile(ms,duration=3550,slot=0,number=0,reduced=false){
+export function celebrationSmile(ms,duration=3550,slot=0,number=0,reduced=false,id=null){
  if(reduced)return slot?.5:.625;
- const n=(Number(number)||0)%5;
- const delay=slot?170+slot*110+n*39:0;
+ const n=(Number(number)||0)%5,person=id==null?0:((seed(id)>>>12&255)/255-.5);
+ const delay=slot?170+slot*110+n*39+person*100:person*90;
  // Preserve a readable transition even for short accelerated replays.
  const start=Math.min(450+delay,.43*duration);
  const attack=ramp(start,Math.min(1480+delay,.69*duration),ms);
  const ease=ramp(.68,.99,ms/duration);
- const peak=slot?.72+n*.06:1;
+ const peak=slot?clamp(.76+n*.055+person*.12,.70,1):clamp(1+person*.17,.91,1);
  const steps=slot?5:8;
  return Math.round(steps*attack*peak*(1-.44*ease))/steps;
 }
-export function faceDetail(ctx,raw,look,mood,left=283){
+export function faceDetail(ctx,raw,look,mood,left=283,prepared=null){
  if(!raw)return;
- const patch=ctx.getImageData(left,8,88,156),dst=patch.data;
+ const patch=prepared||ctx.getImageData(left,8,88,156),dst=patch.data;
  const h=seed(look.id),tone=rgb(look.skin)?look.skin:swatches[h&7];
  const locks=rgb(look.hair)?look.hair:shades[(h>>>8)&7];
  const f=features(h,look.identity);
@@ -144,8 +144,9 @@ export function faceDetail(ctx,raw,look,mood,left=283){
  const level=mood==='goal'?1:mood==='pain'?-1:Number(mood)||0;
  const smile=clamp(level),pain=clamp(-level),expression=smile+pain;
  const bias=((h>>>7&7)-3.5)/3.5;
- const joy=smile*(.92+.08*bias);
- const part=ramp(.38,.95,smile)*(.73+.24*bias);
+ const joy=smile*(.88+.12*bias);
+ const asym=((h>>>14&15)-7.5)/7.5;
+ const part=ramp(.44,.96,smile)*(.62+.25*bias);
  const iris=[[75,48,32],[48,39,31],[67,56,37],[62,79,76]][h>>>21&3];
  for(let y=40;y<154;y++)for(let x=-34;x<=34;x++){
   const k=((y-8)*88+x+44)*4,d=Math.abs(x);
@@ -159,8 +160,8 @@ export function faceDetail(ctx,raw,look,mood,left=283){
   const tilt=f.eyeAngle*.12;
   const brow=(-.45-3.25*pain+1.22*joy)*ramp(89,76,y)*ramp(24,8,d);
   const v=y-8+eye*(tilt*(d-16)+brow+1.95*f.eyeY-.13*f.eyeSize*(y-87)+
-   (.02+.54*pain+.27*joy)*(y-87)*ramp(76,84,y))
-   +lip*(ramp(3,18,d)*(.8+joy*(5.15+1.02*bias*Math.sign(x))-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
+   (.02+.54*pain+(.30+.08*asym*Math.sign(x))*joy)*(y-87)*ramp(76,84,y))
+   +lip*(ramp(3,18,d)*(.8+joy*(4.75+(1.10*asym+.25*bias)*Math.sign(x))-3.1*pain)+1.65*f.lipY+(.25-.105*f.lipHeight-.18*part)*(y-130))+nose*2.6*f.noseY;
   const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
   const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
   const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);

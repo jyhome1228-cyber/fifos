@@ -74,6 +74,65 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  c.quaternion.slerp(wrist,weight);
 }
 
+// Open-play poses are layered after the existing kick/feint/stance rigs.
+// Only the six arm rotations are touched: the ball contact, planted foot,
+// player dimensions, root motion and all specialised event poses stay intact.
+const fieldRigs=new WeakMap();
+export function resetFieldBalance(slot){
+ const rig=fieldRigs.get(slot);
+ if(rig?.active){
+  rig.bones.forEach((bone,i)=>bone.quaternion.copy(rig.saved[i]));
+  rig.active=false;
+ }
+}
+export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,bank=0,quick=false,placed=false,weight=1}={}){
+ resetFieldBalance(slot);
+ const strike=mode==='pass'||mode==='shot',receive=mode==='receive';
+ if(!strike&&!receive&&mode!=='dribble')return false;
+ const power=mode==='shot'?(placed?.67:1):quick?.44:.63;
+ const wind=strike?smooth(-.40,-.12,age):0;
+ const recovery=strike?1-smooth(.10,quick?.28:.43,age):1;
+ const impact=strike?smooth(-.15,.04,age):0;
+ const follow=strike?smooth(-.02,.16,age):0;
+ const trap=receive?smooth(0,.10,age)*(1-smooth(.20,.53,age)):0;
+ const run=smooth(.55,4.8,speed),turn=clamp(Math.max(cut,Math.abs(bank)*5),0,1);
+ const motion=clamp(weight,0,1)*(strike?wind*recovery:receive?trap:run);
+ if(motion<.015)return false;
+ let rig=fieldRigs.get(slot);
+ if(!rig){
+  const bones=['upper_armR','forearmR','handR','upper_armL','forearmL','handL'].map(n=>slot.avatar.getObjectByName(n));
+  if(!bones.every(Boolean))return false;
+  rig={bones,saved:bones.map(Q),active:false};fieldRigs.set(slot,rig);
+ }
+ const {bones,saved}=rig;
+ bones.forEach((b,i)=>saved[i].copy(b.quaternion));rig.active=true;
+ for(let i=0;i<=3;i+=3){
+  const side=i===0?-1:1,opposite=side===1;
+  let x,y,z,twist;
+  if(strike){
+   // The left arm counterbalances the right kicking foot; the right arm
+   // follows through rather than mimicking the left. Quick passes are compact.
+   x=(opposite?.16:.10)+power*(opposite?.30:.13)*(1-.48*follow);
+   y=-(opposite?.34:.40)+power*(opposite?.19:.12)*impact;
+   z=opposite?-.12+power*.31*follow:.19-power*.33*impact;
+   twist=opposite?.42:.30;
+  }else if(receive){
+   x=.12+.10*trap;y=-.39+.05*trap;z=.18-.09*trap;twist=.22;
+  }else{
+   // Running with the ball uses a shorter arm swing with open elbows,
+   // especially on the braking/turning step. No rigid airplane pose.
+   const wave=Math.sin(phase*Math.PI*2)*side;
+   const lean=clamp(side*bank*4,-.6,.6);
+   x=.08+.12*turn+.04*lean;
+   y=-.32-.05*clamp(-drive,0,1)+.035*wave;
+   z=.19+wave*(.10+.09*run)*(1-.40*turn)+.04*clamp(drive,-1,1);
+   twist=.24+.12*turn;
+  }
+  arm(bones,i,side,motion*(strike?.88:receive?.78:.60),x,y,z,twist);
+ }
+ return true;
+}
+
 // A goal frame supplies the actual partner position, not a scripted
 // left/right pose. Work in the moving chest's space; never move bones,
 // modify the body mesh or depend on which player is rendered first.
