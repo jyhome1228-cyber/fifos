@@ -31,7 +31,22 @@ function logo(t,cls="club-mark",forceNight=false){
  return safe(p)?'<img class="'+cls+(night?" crest-on-dark":"")+fallback+'" src="'+esc(new URL(p+(reverse?"?v=white-outline1":""),base).href)+'" alt="">':'<span class="'+cls+' club-initial">'+esc(t?.shortName||"FC")+'</span>';
 }
 const coaches=window.FORZACoaches;
-function coachAvatar(id,cls="coach-avatar"){const p=coaches.byId(id);if(!p)return "";const url=new URL("public/assets/coaches/coach-set-"+String(p.sheet).padStart(2,"0")+".webp",base).href;return '<span aria-hidden="true" class="'+cls+'" style="background-image:url(\''+esc(url)+'\');background-position:'+((p.position%3)*50)+'% '+(Math.floor(p.position/3)*50)+'%"></span>';}
+ const coachSheets=new Set();
+ function watchCoachSheet(sheet,url){
+  if(coachSheets.has(sheet)||typeof Image==="undefined")return;
+  coachSheets.add(sheet);
+  const image=new Image();
+  image.onerror=()=>{
+   image.onerror=null;
+   setTimeout(()=>{
+    const retry=url+"?coachRetry=1";
+    image.onload=()=>document.documentElement.style.setProperty("--coach-sheet-"+sheet,'url("'+retry+'")');
+    image.src=retry;
+   },1300);
+  };
+  image.src=url;
+ }
+ function coachAvatar(id,cls="coach-avatar"){const p=coaches.byId(id);if(!p)return "";const url=new URL("public/assets/coaches/coach-set-"+String(p.sheet).padStart(2,"0")+".webp",base).href;watchCoachSheet(p.sheet,url);return '<span aria-hidden="true" class="'+cls+'" style="background-image:var(--coach-sheet-'+p.sheet+',url(\''+esc(url)+'\'));background-position:'+((p.position%3)*50)+'% '+(Math.floor(p.position/3)*50)+'%"></span>';}
 // Keep all portraits mounted; selection moves the existing cards rather than rebuilding the screen.
 const coachIndex=()=>Math.max(0,coaches.profiles.findIndex(p=>p.id===state.coachId));
 function coachOffset(index,active){const n=coaches.profiles.length;return ((index-active+Math.floor(n/2)+n)%n)-Math.floor(n/2);}

@@ -6,12 +6,28 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 const period=process.argv[4];
 const mobile=process.argv[2]==='mobile';
 try{
+if(process.argv[2]==='pc'&&period==='dusk'&&process.argv[3]==='rain'){
+ const probe=await browser.newPage();
+ const failed=new Set();
+ await probe.route(/\/(legendary-league\.js|pack-award\.css)(\?|$)/,route=>{
+  const file=new URL(route.request().url()).pathname;
+  if(failed.has(file))return route.continue();
+  failed.add(file);
+  return route.fulfill({status:503,body:'temporary'});
+ });
+ await probe.goto('http://127.0.0.1:8765/game/',{waitUntil:'domcontentloaded'});
+ await probe.waitForFunction(()=>performance.getEntriesByType('navigation')[0]?.type==='reload'&&
+  !sessionStorage.getItem('forza:startup-retry')&&document.querySelector('link[href*="pack-award.css"]')?.sheet!=null);
+ assert.equal(failed.size,2);
+ await probe.close();
+ console.log('local recovery OK');
+}
 for(const kind of process.argv[3]==='rain'?['rain','clear','downpour']:['snow','cloud','blizzard']){
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
 const errors=[],httpErrors=[];
 page.on('response',r=>{if([429,503].includes(r.status())){httpErrors.push(r.status());console.log('HTTP failure',r.status(),new URL(r.url()).origin+new URL(r.url()).pathname)}});
 page.on('pageerror',e=>errors.push(String(e)));
-page.on('console',msg=>{if(msg.text().includes('Shader Error'))errors.push(msg.text());if(msg.type()==='error'||msg.text().includes('Career 3D renderer'))console.log(msg.text().slice(0,320));});
+page.on('console',msg=>{if(msg.text().includes('Shader Error'))errors.push(msg.text());if(msg.type()==='error'||msg.text().startsWith('race ')||msg.text().includes('Career 3D renderer'))console.log(msg.text().slice(0,320));});
 const click=async selector=>page.locator(selector).click({timeout:30000});
 const text=async name=>page.getByRole('button',{name,exact:true}).click({timeout:30000});
 const host=page.locator('#broadcast-pitch3d');
