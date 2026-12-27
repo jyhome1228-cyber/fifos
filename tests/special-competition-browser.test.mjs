@@ -87,7 +87,7 @@ try{
  await click('[data-action="prematch-next"]');
  await click('[data-action="prematch-next"]');
 
- const stadium=page.locator('.prep-venue img.prep-stadium');
+ const stadium=page.locator('.pm-venue img.pm-venue-photo');
  await stadium.waitFor({state:'visible',timeout:20000});
  assert.ok(await stadium.evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.getBoundingClientRect().width>0}));
  const assignments=await page.evaluate(()=>Array.from({length:15},(_,i)=>String(i+1).padStart(2,"0")).flatMap(i=>["LEG-"+i,"SC-"+i]).map(id=>[id,FORZAStadiums.resolve({id})?.image]));
