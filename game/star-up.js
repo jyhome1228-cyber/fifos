@@ -43,7 +43,7 @@
    return '<li><b>'+esc(who?name(who):"이전 소속 선수")+'</b><span>'+a.from+'성 → '+(a.from+Number(a.success))+'성</span><strong>'+(a.success?'성공':'실패')+'</strong></li>';
   }).join("");
   const notice=result&&result.id===p.id?`<div role="status" class="su-result ${result.success?'won':'held'}">
-   <strong>${result.success?'강화 성공':'강화 실패'}</strong>
+   <strong>${result.success?(n===5?'5성 달성':n===4?'4성 강화 성공':'강화 성공'):'강화 실패'}</strong>
    <span>${result.success?result.from+'성 → '+n+'성 · OVR '+result.old+' → '+(result.old+1):n+'성 유지 · OVR '+result.old+' 유지'}</span>
    <small>재료 1장과 ${ep(fee)}를 사용했습니다.</small></div>`:'';
   return `<section class="sc-up">
@@ -59,7 +59,7 @@
       <h3>${esc(name(p))}</h3><span>${esc(p.position)} · ${max?'최고 단계 달성':n+'성 → '+(n+1)+'성'}</span>
      </div>
      ${notice}
-     <div class="su-metrics"><div>종합 능력치<b>${p.overall}${max?'':' → '+(p.overall+1)}</b></div><div>성공 확률<b>${max?'완료':rates[n]+'%'}</b></div></div>
+     <div class="su-metrics"><div>${max?"종합 능력치":"성공 시 OVR"}<b>${p.overall}${max?'':' → '+(p.overall+1)}</b></div><div>성공 확률<b>${max?'완료':rates[n]+'%'}</b></div></div>
      <div class="su-steps">${rates.map((r,i)=>'<span '+(i===n?'aria-current="step"':'')+'>'+ (i+1)+'성<b>'+r+'%</b></span>').join("")}</div>
      <p>${max?'5성 강화를 완료했습니다.':'성공하면 OVR과 모든 능력치가 1씩 오릅니다. 실패해도 현재 단계는 유지됩니다.'}</p>
     </section>
@@ -87,6 +87,24 @@
   const anchor=star.getBoundingClientRect(),card=hero.getBoundingClientRect();
   star.style.setProperty("--su-x",card.left+card.width/2-anchor.left-anchor.width/2+"px");
   star.style.setProperty("--su-y",card.top+card.height*.62-anchor.top-anchor.height/2+"px");
+  if(outcome.success&&outcome.from>=3){
+   const tier=outcome.from+1;
+   stage.dataset.tier=tier;
+   const rays=document.createElement("div");
+   rays.className="su-rays";rays.setAttribute("aria-hidden","true");
+   rays.style.left=card.left+card.width/2-pitch.getBoundingClientRect().left+"px";
+   rays.style.top=card.top+card.height/2-pitch.getBoundingClientRect().top+"px";
+   const count=tier===5?32:18;
+   for(let i=0;i<count;i++){
+    const spark=document.createElement("i");
+    spark.style.setProperty("--angle",i*360/count+"deg");
+    spark.style.setProperty("--reach",Math.round(card.height*(.56+.09*(i%4)))+"px");
+    spark.style.setProperty("--lag",(.29+(i%5)*.052)+"s");
+    rays.append(spark);
+   }
+   pitch.prepend(rays);
+   setTimeout(()=>rays.remove(),2100);
+  }
   star.classList.add("su-impact");
   stage.classList.add(outcome.success?"su-rise":"su-hold");
  }

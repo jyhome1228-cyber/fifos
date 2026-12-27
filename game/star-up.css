@@ -124,3 +124,30 @@
  @keyframes su-settle{0%,100%{transform:none}32%{transform:translateY(5px) scale(.965);filter:saturate(.3) brightness(.72)}58%{transform:translateY(-2px)}}
  @keyframes su-dim{25%{transform:scale(1.35);color:#fff}65%{opacity:.25;transform:scale(.78);text-shadow:none}}
 }
+#game-app .sq-stars{font:800 11px/1.25 Pretendard,sans-serif;color:#8b5104;background:#ffedb7;padding:1px 3px;white-space:nowrap}
+#game-app .profile-stars{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;background:#102d48;color:#fff;padding:7px 10px;font-size:12px;font-weight:600;margin:5px 0}
+#game-app .profile-stars b{color:#ffcf68;font-size:15px;letter-spacing:1px}
+.su-rays{position:absolute;z-index:-1;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .su-stage[data-tier]{--aura:#ffbf52}
+ .su-stage[data-tier="5"]{--aura:#fff0ab}
+ .su-stage[data-tier] .su-pitch{background:radial-gradient(ellipse at center,#8e6935,#26364a 55%,#08192d)}
+ .su-stage[data-tier="5"] .su-pitch{background:radial-gradient(ellipse at center,#be9143,#653b12 46%,#101f32 88%)}
+ .su-rays:before,.su-rays:after{content:"";position:absolute;inset:-245px;border-radius:100%;background:repeating-conic-gradient(transparent 0deg 9deg,var(--aura) 14deg,transparent 16deg 24deg);mask-image:radial-gradient(#000,transparent 70%);animation:su-fan 1.65s both}
+ .su-rays:after{background:none;border:4px solid var(--aura);mask-image:none;animation:su-ring 1.1s .22s both}
+ .su-rays i{position:absolute;width:5px;height:18px;background:linear-gradient(transparent,var(--aura),white);transform-origin:center;animation:su-trail .96s var(--lag) both}
+ .su-stage[data-tier="5"] .su-rays i:nth-child(odd){width:14px;height:14px;background:#fff6c2;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 65%,50% 100%,38% 65%,0 50%,38% 35%);animation-duration:1.35s}
+ .su-stage[data-tier] .su-hero{filter:drop-shadow(0 0 12px #ffd67588)}
+ .su-stage[data-tier] .su-impact{animation-duration:1.2s}
+ .su-stage[data-tier] .su-impact:before,.su-stage[data-tier] .su-impact:after{animation-delay:.8s}
+ .su-stage[data-tier] .su-result{animation-delay:.8s}
+ .su-stage[data-tier="5"] .su-stars i.on:not(.su-impact){animation:su-chain .48s .82s both}
+ .su-stage[data-tier="5"] .su-stars i:nth-child(2){animation-delay:.91s}
+ .su-stage[data-tier="5"] .su-stars i:nth-child(3){animation-delay:1s}
+ .su-stage[data-tier="5"] .su-stars i:nth-child(4){animation-delay:1.09s}
+ .su-stage[data-tier="5"] .su-impact{animation:su-flight 1.2s both,su-chain .48s 1.2s forwards}
+ @keyframes su-chain{50%{transform:scale(1.38);color:white;text-shadow:0 0 14px gold}100%{text-shadow:0 0 7px #ffbf5280}}
+ @keyframes su-fan{0%{opacity:0;transform:scale(.2)}30%{opacity:.84}100%{opacity:0;transform:scale(1.6) rotate(32deg)}}
+ @keyframes su-ring{from{opacity:.9;transform:scale(.12)}to{opacity:0;transform:scale(1.05)}}
+ @keyframes su-trail{0%{transform:rotate(var(--angle)) translateY(0);opacity:0}36%{opacity:1}100%{transform:rotate(var(--angle)) translateY(var(--reach)) scale(.3);opacity:0}}
+}
