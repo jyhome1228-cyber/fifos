@@ -2712,7 +2712,7 @@ function paintGrowth(next,t,id){
  const G=window.FIFOSGrowth,rows=growthRows(next,t),selected=rows.find(x=>x.p.id===id);
  if(!selected)return false;
  const {p,g}=selected,available=rows.filter(x=>x.g.points>0),ready=state.growthFilter==="ready";
- const development=page.querySelector(".development-card");if(development)development.outerHTML=developmentCard(next,t,p);
+ const development=page.querySelector(".individual-development");if(development){page.querySelector(".squad-dev-card")?.remove();page.querySelector(".career9-curve")?.closest(".career9-panel")?.remove();development.outerHTML=developmentCard(next,t,p);}
  const set=(selector,value)=>{const node=page.querySelector(selector);if(node)node.textContent=String(value);};
  set("[data-growth-available]",available.length);set("[data-growth-total]",rows.reduce((n,x)=>n+x.g.points,0));
  set('[data-growth-filter="ready"] b',available.length);set("[data-growth-visible]",(ready?available.length:rows.length)+"명");
