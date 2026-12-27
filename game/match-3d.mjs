@@ -3,7 +3,7 @@
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
@@ -240,12 +240,12 @@ function carryTouch(p,players,heading,phase,speed){
  const run=smooth(.6,6,speed),beat=(phase*2)%1;
  // A longer push followed by the runner catching up. Under pressure
  // keep alternating instep touches close to the outside boot.
- const stride=run*(1-pressure);
+ const stride=run*(1-pressure)*smooth(3.6,6.4,speed);
  const push=smooth(0,.18,beat)*(1-smooth(.18,.98,beat));
  const longBeat=(phase+.04)%1;
  const longPush=smooth(0,.16,longBeat)*(1-smooth(.16,1,longBeat));
  const reach=(.10+.39*run)*(1.15-.36*skill)*(1-.72*pressure);
- const forward=.32+.09*run+reach*(push*(1-stride*.7)+longPush*stride*.86);
+ const forward=.30+.09*run+reach*(push*(1-stride*.85)+longPush*stride*1.17);
  const side=Math.sin(phase*2*Math.PI)*(.083-.021*skill+.02*run)+clamp(shield,-1,1)*(.095+.065*skill);
  return {forward,side,sin,cos};
 }
@@ -803,7 +803,14 @@ function applyConstants(avatar,constants){
   const viewProjection=new T.Matrix4(),playerFrustum=new T.Frustum(),playerBounds=new T.Box3();
   const rigEye=new T.Vector3(),rigAim=new T.Vector3(),rigRotation=new T.Quaternion();
   const framePoint=new T.Vector3();
-  let clearanceLift=0,extraDepth=0;
+  let clearanceLift=0,extraDepth=0,slide=0;
+  // Limit framing corrections independently of render cadence. Redrawing
+  // the same paused frame must not take another step towards the target.
+  function followOffset(old,target,rate,limit,dt,cut){
+   if(cut)return target;
+   const step=Math.min(.08,dt);
+   return old+clamp((target-old)*(1-Math.exp(-rate*step)),-limit*step,limit*step);
+  }
   // Estimate the height needed to see over foreground shoulders. A real
   // marking duel stays intact. Only the render camera moves, never the rig.
   function clearSight(frame,subject,dt,cut){
@@ -834,12 +841,11 @@ function applyConstants(avatar,constants){
      wanted*=1-smooth(21,32,distance);
     }
    }
-   clearanceLift=cut||dt===0?wanted:
-    clearanceLift+(wanted-clearanceLift)*(1-Math.exp(-dt*(wanted>clearanceLift?13:4)));
-   if(mode==='wide'){clearanceLift=extraDepth=0;return;}
+   clearanceLift=followOffset(clearanceLift,wanted,wanted>clearanceLift?12:4,11,dt,cut);
+   if(mode==='wide'){clearanceLift=extraDepth=slide=0;return;}
    if(clearanceLift<.005)clearanceLift=0;
    const tight=subject&&Math.hypot(eye.x-subject.worldX,eye.z-subject.worldZ)<13;
-   if(!clearanceLift&&!extraDepth&&!tight)return;
+   if(!clearanceLift&&!extraDepth&&!slide&&!tight)return;
    rigEye.copy(eye);rigRotation.copy(camera.quaternion);
    camera.getWorldDirection(rigAim).multiplyScalar(Math.max(2,Math.hypot(
     eye.x-(subject?.worldX??ball.worldX),eye.y-1,eye.z-(subject?.worldZ??ball.worldZ)))).add(eye);
@@ -858,7 +864,8 @@ function applyConstants(avatar,constants){
     }
    }
    margin=Math.min(5,margin);
-   extraDepth=cut||dt===0?margin:Math.max(margin,extraDepth*Math.exp(-dt*3));
+   extraDepth=followOffset(extraDepth,margin,margin>extraDepth?13:3,15,dt,cut);
+   let lateral=0;
    if(extraDepth<.005)extraDepth=0;
    if(extraDepth){
     camera.translateZ(extraDepth);camera.updateMatrixWorld();
@@ -867,10 +874,12 @@ function applyConstants(avatar,constants){
      framePoint.set(ball.worldX,ball.worldY,ball.worldZ).applyMatrix4(camera.matrixWorldInverse);
      const edge=Math.max(0,-framePoint.z*camera.aspect*Math.tan(camera.fov*Math.PI/360)*.84-.15);
      const shift=framePoint.x-clamp(framePoint.x,-edge,edge);
-     camera.translateX(clamp(shift,-1.2,1.2)*smooth(0,3,extraDepth));
-     camera.updateMatrixWorld();
+     lateral=clamp(shift,-1.2,1.2)*smooth(0,3,extraDepth);
     }
    }
+   slide=followOffset(slide,lateral,14,6,dt,cut);
+   if(Math.abs(slide)<.003)slide=0;
+   if(slide){camera.translateX(slide);camera.updateMatrixWorld();}
   }
   function draw(model,options={}){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
@@ -910,7 +919,7 @@ function applyConstants(avatar,constants){
    const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastMinute===45||lastCheer>0&&!scorer;
    lastStaging=staging;lastMinute=model.minute;lastCheer=cheer;
    lastWall=now;lastSampleTime=clock;lastClock=clock;lastOwnHome=ownHome;lastModel=snap;
-   if(clearanceLift||extraDepth){camera.position.copy(rigEye);camera.quaternion.copy(rigRotation);camera.updateMatrixWorld();}
+   if(clearanceLift||extraDepth||slide){camera.position.copy(rigEye);camera.quaternion.copy(rigRotation);camera.updateMatrixWorld();}
    if(scorer&&mode!=='wide'){
     // Keep the chosen broadcast camera. A gentle post-goal pan follows the
     // scorer without a sudden zoom/camera cut at the instant of scoring.
@@ -965,6 +974,10 @@ function applyConstants(avatar,constants){
     if(slot.pointing){
      for(const [bone,q] of slot.pointing)bone.quaternion.copy(q);
      slot.pointing=null;
+    }
+    if(slot.carryPose){
+     for(const [joint,q] of slot.carryPose)joint.quaternion.copy(q);
+     slot.carryPose=null;
     }
     if(slot.groundPose){
      for(const [joint,q] of slot.groundPose)joint.quaternion.copy(q);
@@ -1113,6 +1126,10 @@ function applyConstants(avatar,constants){
     const cushion=driving&&(p.receiving||duel||bracing)?1:0;
     slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
     const feint=duel?.kind==="feint";
+    const circle=feint&&duel.exit?smooth(0,.41,duel.age):0;
+    const arc=Math.sin(Math.PI*circle);
+    const burst=duel?.burstAge??-1;
+    const rush=smooth(0,.15,burst)*(1-smooth(.22,.62,burst));
     const shield=duel?.kind==="shield";
     const sway=duel?clamp(duel.lean*(feint?.44:shield?.32:.25),-.18,.18):0;
     let brace=-slot.bank-sway;
@@ -1182,12 +1199,12 @@ function applyConstants(avatar,constants){
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
     const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
     const shift=freeRun?slot.drive*smooth(.12,1,slot.runSpeed):0;
-    slot.avatar.rotation.x=.089*shift+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
+    slot.avatar.rotation.x=.089*shift+.095*rush+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
      .28*highBoot*through-.17*coil+.27*wrap*(through-.65*plant):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant-.042*loadLeg+.052*swingLeg+regain-.22*highBoot+.115*wrap);
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant-.042*loadLeg+.11*arc*(duel?.exit||0)+.052*swingLeg+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -1294,6 +1311,29 @@ function applyConstants(avatar,constants){
      joints[2][0].rotateY((.28+.14*follow)*wrap);
      joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.19*wrap*through+.18*swingLeg-.12*loadLeg);
      joints[4][0].rotateX(.12*loadLeg-.14*swingLeg-.13*highBoot*follow);
+     // The opposite arm returns after the boot, not at contact.
+     joints[3][0].rotateX(-.14*recoil*shotDrive);
+     joints[4][0].rotateZ(.10*recoil*shotDrive);
+     joints[2][0].rotateX(.09*recoil*shotDrive);
+    }
+    if(freeRun&&driving&&!bracing&&!sliding&&(arc>.001||rush>0)){
+     const joints=slot.carryBones??=["thighR","shinR","footR","thighL","shinL","footL","upper_armR","upper_armL"].map(name=>{
+      const bone=slot.avatar.getObjectByName(name);
+      return [bone,bone.quaternion.clone()];
+     });
+     for(const [bone,base] of joints)base.copy(bone.quaternion);
+     slot.carryPose=joints;
+     // Sweep inside to outside over the ball, then drive off the other leg.
+     const sign=duel.exit||1,k=sign>0?0:3;
+     const sweep=arc*Math.cos(Math.PI*circle);
+     joints[k][0].rotateX(-.52*arc);
+     joints[k][0].rotateZ(sign*.77*sweep);
+     joints[k+1][0].rotateX(.53*arc);
+     joints[k+2][0].rotateY(-sign*.39*arc);
+     joints[4-k][0].rotateX(.12*arc);
+     const pump=.21*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
+     joints[6][0].rotateX(pump);
+     joints[7][0].rotateX(-pump);
      joints[3][0].rotateZ(.43*highBoot+.23*coil+.26*Math.abs(wrap)+.25*braceArm);
      joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)-.14*braceArm);
     }
@@ -1313,12 +1353,12 @@ function applyConstants(avatar,constants){
      // Push early in each step, then let the runner catch up.
      const touch=carryTouch(p,snap.players,poseHeading,slot.phase,slot.runSpeed);
      const {sin,cos}=touch;
-     const forward=touch.forward*(1-1.75*Math.abs(slot.bank)),side=touch.side+slot.bank*.62;
+     const forward=touch.forward*(1-1.75*Math.abs(slot.bank))+.68*rush,side=touch.side+slot.bank*.62;
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
      const approach=release?1-smooth(-.55,-.04,release.age):1;
-     const blend=(1-slot.cushion)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.72,1.1,gap));
+     const blend=Math.max(1-slot.cushion,.84*rush)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.97,1.1,gap));
 
      displayBall.x+=blend*(clamp(p.worldX+side*cos+forward*sin,-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ-side*sin+forward*cos,-33.94,33.94)-displayBall.z);
