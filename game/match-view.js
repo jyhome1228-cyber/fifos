@@ -685,12 +685,27 @@
   // A clean tackle can occur on either half of a 200 ms sample.
   // Recover the approach frame without showing the whistle early.
   const incoming=b.challenge&&!b.challenge.foul&&b.challenge.age<.2&&
-   b.challenge.age+(at-b.step)*.1>=-.12&&a.challenge?.time!==b.challenge.time;
-  const source=incoming?b:sample,tackle=source.challenge;
+   b.challenge.age+(at-b.step)*.1>=(b.challenge.kind==="tackle"&&b.challenge.closing>3.4&&b.challenge.reach>1.2?-.21:-.12)&&a.challenge?.time!==b.challenge.time;
+  // An interception between samples needs enough lead for the hip
+  // to drop. Never preview a whistle or replace an active challenge.
+  const future=samples[i+2],candidate=future?.challenge;
+  const lead=candidate?.kind==="tackle"&&!candidate.foul&&candidate.closing>3.4&&
+   candidate.reach>1.2&&candidate.age<.2&&candidate.age+(at-future.step)*.1>=-.21;
+  const source=incoming?b:!sample.challenge&&lead?future:sample,tackle=source.challenge;
   const body=b.contact||a.contact;
   const bodyAge=body&&body.age+(at-(b.contact?b:a).step)*.1;
   const shoulder=body&&!restart&&!e&&bodyAge>=0&&bodyAge<.4?{...body,age:bodyAge}:null;
   const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-source.step)*.1}:null;
+  // Decide once from the contact sample, not a changing release preview.
+  // Keep the player upright for an immediate pass or another challenge.
+  if(challenge?.kind==="tackle"&&!challenge.foul&&challenge.closing>3.4&&challenge.reach>1.2){
+   const first=Math.ceil((source.step-tackle.age*10-.0001)/stride);
+   challenge.slideWin=first>=0&&first+3<samples.length;
+   for(let k=first;challenge.slideWin&&k<=first+3;k++){
+    const frame=samples[k];
+    challenge.slideWin=frame.ball.carrierId===challenge.id&&!frame.restart&&frame.challenge?.time===challenge.time;
+   }
+  }
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";
   else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase="발리 슈팅";
