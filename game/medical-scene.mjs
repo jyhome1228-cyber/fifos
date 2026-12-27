@@ -30,6 +30,15 @@ export function medicalUnit(scene,template,geometry,clips,init,uniform,collect,f
    box(bed,0x172838,s*.304,.18,k*1.31,.049,.054,.24);
   }
  }
+ // A material array draws only the indexed groups of its matching mesh.
+ // The standard LOD has no face groups. Never mix the two layouts.
+ function dress(actor,source){
+  const mesh=source.skin.geometry,materials=source.skin.material;
+  const portrait=Array.isArray(materials)&&mesh.groups.length>0&&
+   mesh.groups.every(g=>materials[g.materialIndex]);
+  actor.skin.geometry=portrait?mesh:source.shapes.high;
+  actor.skin.material=portrait?materials:source.standardMaterial;
+ }
  function actor(){
   const root=new T.Group(),avatar=cloneSkeleton(template),bones={};let skin;
   init(avatar);root.add(avatar);unit.add(root);
@@ -111,8 +120,7 @@ export function medicalUnit(scene,template,geometry,clips,init,uniform,collect,f
   const arrive=ease(.86,2.95,t),lower=ease(2.65,3.38,t);
   const height=.07+.69*(lift+1-lower)+.017*leave*Math.sin(step*2);
   const z=travel+1.45*(start-1)+walk*Math.max(0,t-4.78)*.88;
-  patient.skin.material=player.skin.material;
-  patient.skin.geometry=player.shapes.high;
+  dress(patient,player);
   const scale=player.shape.scale;
   patient.avatar.scale.setScalar(scale);
   if(patient.look!==player.look){fitHair(patient,player.look);patient.look=player.look;}
@@ -168,8 +176,7 @@ export function medicalUnit(scene,template,geometry,clips,init,uniform,collect,f
   patient.shade.scale.y=.29+.61*pain*(severe?ease(3.45,4.55,t):0);
   other.root.visible=other.shade.visible=near;
   if(near){
-   other.skin.material=rival.skin.material;
-   other.skin.geometry=rival.shapes.high;
+   dress(other,rival);
    other.avatar.scale.setScalar(rival.shape.scale);
    if(other.look!==rival.look){fitHair(other,rival.look);other.look=rival.look;}
    stride(other,.44+1.5*ease(.38,1.45,t),.14-3.1*t,-2.93,t,0,1);
