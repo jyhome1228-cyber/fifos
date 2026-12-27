@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Rouages de Mulhouse">
+<g fill="#FF802B"><path transform="rotate(0 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(30 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(60 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(90 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(120 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(150 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(180 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(210 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(240 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(270 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(300 200 200)" d="M171 44L178 9H222L229 44Z"/>
+<path transform="rotate(330 200 200)" d="M171 44L178 9H222L229 44Z"/><circle cx="200" cy="200" r="165"/></g><circle cx="200" cy="200" r="155" fill="#222C37"/>
+<circle cx="200" cy="200" r="143" fill="none" stroke="#FF802B" stroke-width="9"/>
+<path fill="#FF802B" d="M193 75C199 126 116 145 139 201Q150 230 186 237Q154 211 181 175Q184 197 198 197Q221 185 218 161Q259 208 217 237Q292 217 255 132Q255 154 239 160Q245 107 193 75Z"/>
+<path fill="#fff" d="M201 207L213 223L201 240L189 223Z"/>
+<g fill="#fff" fill-rule="evenodd">
+<path d="M125 253H161L170 262V277L162 284L173 300H157L146 285H138V300H125ZM138 264V274H157V264Z"/>
+<path d="M181 300V253H195L207 274L219 253H233V300H220V276L207 296L194 276V300Z"/>
+<path d="M245 253H258V288H276V300H245Z"/>
+</g></svg>
