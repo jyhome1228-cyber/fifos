@@ -161,6 +161,31 @@
 #game-app .fe-apex .card-name>span:not(.fe-stars){color:#ffdf9a}
 #game-app .fe-card.fe-apex .card-name .fe-stars i.lit{color:#ffdb78!important;text-shadow:0 0 3cqw #ffc13c80}
 @media(prefers-reduced-motion:no-preference){
- #game-app :is(.su-hero,.sq-hero-card,.squad-player-profile) .fe-card.fe-apex:after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:linear-gradient(112deg,transparent 37%,#fff2ba44 45%,#fff9dba6 50%,transparent 58%);animation:fe-apex-sheen 1.35s .45s both}
+ #game-app :is(.su-hero,.sq-hero-card,.squad-player-profile) .fe-card.fe-apex:not([data-edition]):after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:linear-gradient(112deg,transparent 37%,#fff2ba44 45%,#fff9dba6 50%,transparent 58%);animation:fe-apex-sheen 1.35s .45s both}
  @keyframes fe-apex-sheen{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+}
+
+/* Collector trim keeps the original series background, artwork and nameplate. */
+#game-app .fe-card.card-art.fe-apex[data-edition]{
+ --metal:#d4a047;--shine:#fff2b6;border:1px solid var(--ink);
+ box-shadow:0 0 0 1px var(--metal),0 6px 15px #07182b33
+}
+#game-app .fe-card.card-art.fe-apex[data-edition=challenger]{--metal:#5cbcf5;--shine:#dbfaff}
+#game-app .fe-card.card-art.fe-apex[data-edition] .card-name:has(.fe-stars){
+ background:linear-gradient(108deg,var(--ink),#0a1527 87%);padding:1% 6% 2%;gap:0;
+ border-top:1px solid var(--metal)
+}
+#game-app .fe-card.card-art.fe-apex[data-edition] .card-name .fe-stars{
+ font-size:6.35cqw;gap:2.3cqw;line-height:1.08;overflow:visible
+}
+#game-app .fe-card.card-art.fe-apex[data-edition] .card-name .fe-stars i.lit{
+ color:var(--shine)!important;text-shadow:0 0 2.2cqw var(--metal)
+}
+#game-app .fe-card.fe-apex[data-edition] .card-name>strong{font-size:7cqw;max-width:100%}
+#game-app .fe-card.fe-apex[data-edition] .card-name>span:not(.fe-stars){font-size:4.6cqw;line-height:1.05}
+@media(prefers-reduced-motion:no-preference){
+ #game-app :is(.su-hero,.sq-hero-card,.squad-player-profile) .fe-apex[data-edition] .fe-apex-trim{
+ animation:collector-glow 1.4s ease-out .4s
+ }
+ @keyframes collector-glow{0%,100%{filter:none}45%{filter:brightness(1.3) drop-shadow(0 0 3px var(--shine))}}
 }

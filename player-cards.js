@@ -14,6 +14,17 @@
  }
  function edition(p){return legendClasses.has(p?.collection)?"legend":p?.collection==="star-challenger"?"challenger":"";}
  // Five-star trim is independent of edition, portrait crop and growth badge.
+ function collectorTrim(edition){
+  const blue=edition==="challenger";
+  const side=blue
+   ? '<path fill="var(--ink)" d="M3 50L18 24V106L8 136V211L25 241V306L4 343Z"/><path fill="var(--metal)" d="M4 76L18 46V103L4 133ZM4 195L25 241V257L4 229ZM4 245L25 275V306L4 341Z"/><path fill="var(--shine)" d="M4 247L25 275L4 318ZM4 76L18 46L4 105Z"/><path fill="none" stroke="var(--shine)" stroke-width="3" d="M19 160L11 181L36 228M14 332L42 283"/>'
+   : '<path d="M7 315Q2 242 30 186" stroke="var(--metal)" stroke-width="3" fill="none"/>'+Array.from({length:6},(_,i)=>'<g transform="translate('+(9+i*i*.57)+' '+(306-i*20)+') rotate('+(i*4)+')"><path fill="var(--metal)" d="M0 0Q4 -16 23 -22Q16 -5 0 0M0 0Q-11 -8 -7 -25Q3 -14 0 0"/><path d="M2 -2L16 -16" stroke="var(--shine)" stroke-width="1.6"/></g>').join("");
+  const edge='<path d="M3 2H150V9H34L7 36V349L39 357H8V414L28 444H150V453H3Z" fill="var(--metal)"/><path d="M4 77V4H99M5 375V450H115" fill="none" stroke="var(--shine)" stroke-width="3"/><path fill="var(--ink)" d="M8 9H33L8 35ZM8 414L35 444H8Z"/><path fill="var(--shine)" d="M10 351H150V355H10ZM13 363H68L26 366Z"/>'+side;
+  return '<svg class="fe-apex-trim" viewBox="0 0 300 455" preserveAspectRatio="none" aria-hidden="true">'+edge+'<g transform="translate(300 0) scale(-1 1)">'+edge+'</g>'+
+   '<path fill="var(--ink)" stroke="var(--metal)" stroke-width="3" d="M88 3H212L192 15H172L150 35L128 15H108Z"/>'+
+   (blue?'<path fill="var(--shine)" d="M150 4L154 12L165 13L157 20L159 29L150 24L141 29L143 20L135 13L146 12Z"/><path d="M150 4V24L141 29L143 20L135 13L146 12Z" fill="var(--metal)"/>':'<path fill="var(--shine)" d="M131 7L142 14L150 5L158 14L169 7L161 22H139Z"/>')+
+   '<path fill="var(--metal)" d="M106 451L150 443L194 451Z"/></svg>';
+ }
  function apexFrame(){
   return '<svg class="fe-apex-trim" viewBox="0 0 300 455" preserveAspectRatio="none" aria-hidden="true">'+
    '<path fill="none" stroke="#8c601d" stroke-width="8" d="M1 1H299V454H1Z"/><path fill="none" stroke="#ffedaa" stroke-width="3" d="M4 4H296V451H4Z"/>'+
@@ -57,7 +68,7 @@
   const {kit,accent}=palette(p,t),mini=opts.mini===true,premium=mini?"":edition(p),style=portraitCss(p.portrait,p.id,base,opts.audit),portrait=opts.portraitHtml?'<span class="card-portrait card-face-custom">'+opts.portraitHtml+'</span>':style?'<span class="card-portrait" style="'+style+'" aria-hidden="true"></span>':'<span class="card-portrait card-initials" aria-hidden="true">'+initials(p)+'</span>';
   const c=t?.crest||{},crest=asset(luminance(c.primaryColor||kit)>.58?(c.reversePath||c.primaryPath):c.primaryPath,base),badge=premium?seriesBadge(p.collection,base):crest?'<img class="card-crest" src="'+esc(crest)+'" alt="" loading="lazy" decoding="async">':'<span class="card-crest card-crest-fallback">'+esc(t?.shortName||"FE")+'</span>';
   const apex=p.starLevel===5&&!mini;
-  return '<span class="card-art fe-card'+(apex?' fe-apex':'')+(mini?" fe-card-mini":"")+'"'+(premium?' data-edition="'+premium+'" data-series="'+esc(p.collection)+'"':"")+' style="--kit:'+kit+';--card-accent:'+accent+'">'+(mini?"":apex?apexFrame():cardFrame())+portrait+(mini?"":root.FIFOSGrowth?.badge?.(p.id)||"")+(mini?enhancementText(p.enhancementLevel,true):'<span class="card-rating"><span class="card-rating-value" data-wide="' + (String(opts.overall??p.overall??"").length>=3) + '"><strong>'+esc(opts.overall??p.overall??"—")+'</strong></span><span class="card-position">'+esc(opts.position||p.position)+'</span>'+enhancementText(p.enhancementLevel)+'</span>'+badge+'<span class="card-name"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(premium==="legend"?seriesMarks[p.collection]:opts.caption||p.collectionName||"26/27")+'</span>'+(!premium||p.starLevel>0?'<span class="fe-stars" aria-label="'+(p.starLevel||0)+'성">'+Array.from({length:5},(_,i)=>'<i class="'+(i<(p.starLevel||0)?'lit':'')+'">★</i>').join("")+'</span>':"")+'</span>')+'</span>';
+  return '<span class="card-art fe-card'+(apex?' fe-apex':'')+(mini?" fe-card-mini":"")+'"'+(premium?' data-edition="'+premium+'" data-series="'+esc(p.collection)+'"':"")+' style="--kit:'+kit+';--card-accent:'+accent+'">'+(mini?"":apex?(premium?collectorTrim(premium):apexFrame()):cardFrame())+portrait+(mini?"":root.FIFOSGrowth?.badge?.(p.id)||"")+(mini?enhancementText(p.enhancementLevel,true):'<span class="card-rating"><span class="card-rating-value" data-wide="' + (String(opts.overall??p.overall??"").length>=3) + '"><strong>'+esc(opts.overall??p.overall??"—")+'</strong></span><span class="card-position">'+esc(opts.position||p.position)+'</span>'+enhancementText(p.enhancementLevel)+'</span>'+badge+'<span class="card-name"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(premium==="legend"?seriesMarks[p.collection]:opts.caption||p.collectionName||"26/27")+'</span>'+(!premium||p.starLevel>0?'<span class="fe-stars" aria-label="'+(p.starLevel||0)+'성">'+Array.from({length:5},(_,i)=>'<i class="'+(i<(p.starLevel||0)?'lit':'')+'">★</i>').join("")+'</span>':"")+'</span>')+'</span>';
  }
  root.FIFOSPlayerCards={art,edition,palette,portraitCss,portraitFrame,enhancementBadge};
 })(globalThis);
