@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Tisserands de Castres</title>
+<path d="M200 10 371 100V300L200 390 29 300V100Z" fill="#2C3176" stroke="#DEDAFF" stroke-width="8"/>
+<path d="M200 29 353 110V290L200 371 47 290V110Z" fill="none" stroke="#DEDAFF" stroke-width="3"/>
+<g transform="translate(200 156) rotate(45) scale(.84)" stroke="#DEDAFF" stroke-width="15" fill="none" stroke-linecap="square">
+<path d="M-76-72V72M-25-72V72M25-72V72M76-72V72M-72-76H72M-72-25H72M-72 25H72M-72 76H72"/>
+<g stroke="#2C3176" stroke-width="25">
+<path d="M-76-90V-62M25-90V-62M-25-39V-11M76-39V-11M-76 11V39M25 11V39M-25 62V90M76 62V90"/>
+</g>
+<path d="M-76-90V-62M25-90V-62M-25-39V-11M76-39V-11M-76 11V39M25 11V39M-25 62V90M76 62V90"/>
+</g>
+<g stroke="#DEDAFF" stroke-width="7" stroke-linecap="round" fill="none">
+<path d="M95 263q26-16 52 0t53 0t53 0t52 0M114 280q22-13 43 0t43 0t43 0t43 0"/>
+</g>
+<path transform="translate(20 27) scale(.9)" fill="#DEDAFF" fill-rule="evenodd" d="M121 306h52v11h-19v33h-14v-33h-19zM182 306h19q28 0 28 22t-28 22h-19zm14 11v22h5q14 0 14-11t-14-11zM279 309v12q-10-6-17-6-15 0-15 13t15 13q9 0 17-6v13q-8 4-19 4-28 0-28-24t28-24q12 0 19 5z"/>
+</svg>
