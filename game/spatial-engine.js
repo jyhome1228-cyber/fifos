@@ -2196,8 +2196,8 @@
    }
    const chance=chanceFor(owner,opp);
    // Control a low clearance before hitting it with the next stride.
-   if(w.time-owner.cornerTouch<.86&&owner.hold>=.2&&chance.d<22&&chance.dy<12&&
-      chance.pressure>1.9&&chance.clear&&!needsTurn(owner)&&shoot(w,owner,opp,rng)){
+   if(w.time-owner.cornerTouch<.86&&owner.hold>=.2&&chance.d<25&&chance.dy<14&&
+      chance.pressure>1.45&&(chance.clear||chance.pressure>2.35)&&!needsTurn(owner)&&shoot(w,owner,opp,rng)){
     w.lastStrike.secondCorner=true;w.phase="코너킥 세컨드볼 슈팅";return;
    }
    if(chance.d<19&&needsTurn(owner)&&chance.dy<14){
@@ -2557,10 +2557,10 @@
    // First-time return from the edge of the box. No assist for the
    // original corner after the defender or keeper deliberately cleared it.
    if(f?.cornerReturn===intercept.side&&intercept.row&&f.age<2&&b.vz<=0&&
-      !w.receipt&&distance(intercept,b)<1.43&&intercept.vx*intercept.dir>-1.2){
+      !w.receipt&&distance(intercept,b)<1.48&&intercept.vx*intercept.dir>-1.8){
     const height=lerp(old.z,b.z,interceptT),opp=sides[other(intercept.side)];
     const c=chanceFor(intercept,opp);
-    if(height>.11&&height<1.13&&c.d<23&&c.dy<13&&c.pressure>1.38&&(c.clear||intercept.shoot>=56)&&
+    if(height>.16&&height<1.13&&c.d<24&&c.dy<14&&c.pressure>1.22&&(c.clear||c.pressure>1.8||intercept.shoot>=65)&&
        shoot(w,intercept,opp,rng,{volley:true,height,point:{x:b.x,y:b.y}})){
      w.lastStrike.secondCorner=true;
      w.lastStrike.incomingYaw=Math.atan2(-dx,-dy);
