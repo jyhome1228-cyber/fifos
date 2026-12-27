@@ -53,7 +53,7 @@ try{
  await menu();assert.match(await page.locator('.legend-catalog-head').innerText(),/0 \/ 418/);
  assert.match(await page.locator('.legend-catalog-summary').innerText(),/148명/);
  assert.match(await page.locator('.legend-catalog-summary').innerText(),/270명/);
- const seen=new Set(),slots=new Set();
+ const reference=new Map(),seen=new Set(),slots=new Set();
  for(let i=0;i<18;i++){
   const grid=page.locator('.legend-catalog-grid');
   const rows=await grid.locator('[data-legend-profile]').evaluateAll(async cards=>Promise.all(cards.map(async card=>{
@@ -63,7 +63,7 @@ try{
    if(!img.src.includes('portrait418')||!getComputedStyle(art).backgroundImage.includes('gradient')||getComputedStyle(portrait).backgroundColor!=='rgb(255, 255, 255)'||rect.top-a.top<a.height*.14||rect.width<60)throw Error('portrait '+card.dataset.legendProfile+' '+img.src);
    return [card.dataset.legendProfile,img.src+'|'+img.style.left+'|'+img.style.top];
   })));
-  for(const [id,slot] of rows){seen.add(id);slots.add(slot)}
+  for(const [id,slot] of rows){reference.set(id,slot);seen.add(id);slots.add(slot)}
   await width();
   if(i<17)await click('.legend-catalog-pages button:last-child');
  }
@@ -87,6 +87,61 @@ try{
  assert.match(await page.locator('.legend-profile-meta').innerText(),/소속 구단/);await photo('star-profile');await click('[data-legend-close]');
  await page.locator('[data-legend-owned]').check();assert.equal(await page.locator('.legend-catalog-card').count(),0);await page.locator('[data-legend-owned]').uncheck();
  await page.locator('[data-legend-club]').selectOption('all');
+ // Exercise the shipped renderers with isolated fixtures, without buying 418 packs.
+ const audit=await page.evaluate(async entries=>{
+  const source=new Map(entries),s=state.career,t=byClub(s.clubId),l=careerLeague(s);
+  const plan=editorPlan(s,t),growth=FIFOSGrowth.ledger(s);
+  const host=document.createElement('div');
+  document.querySelector('.legend-catalog-grid').parentElement.before(host);
+  const counts={},errors=[],ids=new Set();
+  const style=document.createElement('style');
+  style.textContent='[data-portrait-audit] *{animation:none!important;transition:none!important}';
+  host.dataset.portraitAudit='';document.head.append(style);
+  try{
+   for(const raw of packPlayers.filter(p=>FIFOSPlayerCards.edition(p))){
+    const p={...raw,specialOrigin:'pack'},id=p.id;
+    ids.add(id);
+    const reveal={playerId:id,packId:p.collection==='star-challenger'?'star-challenger':'legendary'};
+    async function check(label,selector,mini=false){
+     const card=host.querySelector(selector),tile=card?.querySelector('.pack-face'),img=tile?.querySelector('img');
+     if(!img)throw Error(label+' missing '+id+' '+host.innerText.slice(0,80));
+     img.loading='eager';await img.decode();
+     const a=card.getBoundingClientRect(),b=tile.getBoundingClientRect(),c=img.getBoundingClientRect();
+     const key=img.src+'|'+img.style.left+'|'+img.style.top;
+     const valid=source.get(id)===key&&getComputedStyle(tile).overflow==='hidden'&&
+      b.width>15&&Math.abs(b.width-b.height)<1&&b.left>=a.left-1&&b.right<=a.right+1&&
+      b.top>=a.top-1&&b.bottom<=a.bottom+1&&
+      [c.width/b.width,c.height/b.height,(b.left-c.left)/b.width,(b.top-c.top)/b.height].every(n=>Math.abs(n-Math.round(n))<.025)&&
+      Math.abs(c.width/b.width-parseFloat(img.style.width)/100)<.025&&
+      (mini||((b.top-a.top)/a.height>.13&&getComputedStyle(card).backgroundImage.includes('gradient')&&getComputedStyle(tile).backgroundColor==='rgb(255, 255, 255)'));
+     if(!valid&&errors.length<10)errors.push({id,label,key,expected:source.get(id),a:a.toJSON(),b:b.toJSON(),c:c.toJSON()});
+     counts[label]=(counts[label]||0)+Number(valid);
+    }
+    for(const phase of ['opening','revealed']){
+     host.innerHTML=packPanel(s,true,{...reveal,phase});
+     const dialog=host.querySelector('dialog');if(!dialog)throw Error(host.innerText);
+     dialog.showModal();
+     await check(phase,'.fe-card[data-series]');
+     dialog.close();
+    }
+    host.innerHTML='<section class="squad-workspace squad-board-workspace"><div class="sq-desk">'+squadSelection(s,t,p,plan,growth)+
+      '<div class="squad-board-grid">'+squadBoardRow(s,p,t,plan,true,0)+'</div></div><dialog class="squad-dialog" id="squad-player-dialog"></dialog></section>';
+    await check('squad','.sq-hero-card .fe-card');
+    await check('row','.squad-board-photo',true);
+    const detail=host.querySelector('dialog');
+    detail.innerHTML=squadDetail(s,l,t,p,plan);detail.showModal();
+    await check('detail','.profile-card-stage .fe-card');detail.close();
+    host.innerHTML=FEStars.view(s,{...t,players:[p]},packPlayers,base);
+    await check('upgrade','.su-hero .fe-card');
+    await check('upgradeRow','.su-roster .fe-card',true);
+   }
+  }finally{host.remove();style.remove()}
+  return {counts,errors,total:ids.size};
+ },Array.from(reference));
+ console.log('portrait matrix',JSON.stringify(audit));
+ assert.equal(audit.total,418);assert.deepEqual(audit.errors,[]);
+ for(const n of Object.values(audit.counts))assert.equal(n,418);
+ await page.evaluate(()=>{const c=state.career,next={...c,giftTickets:(c.giftTickets||0)+200};core.update(careerStorage(),c,next);state.career=next});
  await button('선수팩');await page.locator('[data-pack-open="star-challenger"]').waitFor({timeout:45000});
  await click('[data-pack-open="star-challenger"]');await page.locator('#pack-reveal[open] .fe-card[data-edition="challenger"]').first().waitFor({timeout:30000});
  await page.locator('#pack-reveal[open] [data-pack-close]').last().waitFor({timeout:30000});await photo('reward');
@@ -119,8 +174,8 @@ try{
  await inspect('detail','.profile-card-stage .fe-card[data-series]');
  await click('.squad-close:visible');
  await button('전체 메뉴');await click('dialog.career-map [data-tab="star-up"]');
- await page.locator('[data-sc-target]').selectOption(id);
- await inspect('upgrade','.sc-target .fe-card[data-series]');
+ await click('[data-sc-target="'+id+'"]');
+ await inspect('upgrade','.su-hero .fe-card[data-series]');
  await menu();await click('[data-legend-series="star-challenger"]');
  if(!await page.locator('[data-legend-owned]').isChecked())await page.locator('[data-legend-owned]').check();
  assert.equal(await page.locator('.legend-catalog-card').count(),1);

@@ -120,18 +120,23 @@
 .fe-card.card-art[data-series="pioneers"] .pack-face{mask-image:linear-gradient(transparent,#000 5% 100%);-webkit-mask-image:linear-gradient(transparent,#000 5% 100%)}
 
 /* Keep atlas tiles square even inside compact squad and award layouts. */
-#game-app :is(.fe-card[data-series] .card-face-custom,.squad-board-photo .recruit-portrait) .pack-face{
+#game-app :is(.fe-card[data-series] .card-face-custom,.squad-board-photo .recruit-portrait,.su-row .fe-card-mini) .pack-face{
  display:block;position:relative;overflow:hidden;contain:paint;isolation:isolate;
  width:100%;height:auto;aspect-ratio:1;margin:0;background:#fff;
 }
-#game-app :is(.fe-card[data-series] .card-face-custom,.squad-board-photo .recruit-portrait) .pack-face img{
+#game-app :is(.fe-card[data-series] .card-face-custom,.squad-board-photo .recruit-portrait,.su-row .fe-card-mini) .pack-face img{
  position:absolute;max-width:none;max-height:none;transform:none;object-fit:fill;filter:none;
 }
-#game-app :is(.sq-hero-card,.profile-card-stage,.sc-target,#pack-reveal) .fe-card[data-series] .card-portrait.card-face-custom{
+#game-app :is(.sq-hero-card,.profile-card-stage,.su-hero,#pack-reveal) .fe-card[data-series] .card-portrait.card-face-custom{
  width:90%;left:5%;bottom:21.5%;height:auto;aspect-ratio:1;overflow:hidden;
  --sprite-vertical:linear-gradient(#000 0 82%,transparent 100%);
  --sprite-horizontal:linear-gradient(90deg,transparent,#000 4% 96%,transparent);
 }
-#game-app :is(.sq-hero-card,.profile-card-stage,.sc-target,#pack-reveal) .fe-card[data-series] .card-name{
+#game-app :is(.sq-hero-card,.profile-card-stage,.su-hero,#pack-reveal) .fe-card[data-series] .card-name{
  background:linear-gradient(110deg,var(--ink),#0b192d 88%);border-top:1px solid var(--collector-label);
+}
+
+/* Exclude the subpixel seam between adjacent portraits at fractional scales. */
+#game-app :is(.fe-card[data-series],.squad-board-photo .recruit-portrait,.su-row .fe-card-mini) .pack-face:not([style]){
+ clip-path:inset(.45% .55%);
 }
