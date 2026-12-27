@@ -3290,6 +3290,21 @@
       "path": "public/assets/players/esp2/K-03.webp",
       "sha256": "2c9ae7495696554ecddf3ac32afd4343a556869486ab91150b744da6e1ae27d1",
       "bytes": 497704
+    },
+    {
+      "path": "public/assets/players/esp2/L-01.webp",
+      "sha256": "eff7ea71f0e18884c0b4819081c9f7479a12e158624b2feb8fcceb3839d1939e",
+      "bytes": 429728
+    },
+    {
+      "path": "public/assets/players/esp2/L-02.webp",
+      "sha256": "60286caa06b944496452a8566e59e7fce3806bb8a46a27d9abc81c4027387ac2",
+      "bytes": 519542
+    },
+    {
+      "path": "public/assets/players/esp2/L-03.webp",
+      "sha256": "cfd69c111b9f8f6f448fbee5223f71b71f9d06d221ee9fec755c7accdde6def7",
+      "bytes": 482054
     }
   ]
 }
