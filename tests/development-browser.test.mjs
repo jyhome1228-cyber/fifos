@@ -36,6 +36,7 @@ try{
  assert.ok(Number((await selected.locator('b').innerText()))>=0);
  await selected.click();chosenRole='target';
  await page.waitForFunction(i=>FIFOSLineup.roleAt(state.career.lineup,i)==='target',roleSlot);
+ if(!await page.locator('[data-detail="pressing"][data-value="high"]').isVisible())await click('[data-action="toggle-tactics"]');
  await click('[data-detail="pressing"][data-value="high"]');
  await page.waitForFunction(()=>state.career.detailTactics?.pressing==='high');
  console.log('role and pressing saved');

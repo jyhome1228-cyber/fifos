@@ -32,7 +32,7 @@
     if (!game) return;
     const shortcuts = element("nav","ct-shortcuts");
     shortcuts.setAttribute("aria-label","구단 바로가기");
-    for (const [tab,name] of [["lineup","선발·전술"],["packs","선수팩"],["cards","카드관리"],["market","이적시장"]]) {
+    for (const [tab,name] of [["lineup","선발·전술"],["squad","선수단"],["training","훈련"],["market","이적시장"]]) {
       const link = element("button","",name);
       link.type = "button";
       link.dataset.tab = tab;
