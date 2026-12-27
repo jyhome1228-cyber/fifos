@@ -25,6 +25,26 @@ test("interpolated ball contact, woodwork, ducking and mute",async()=>{
  const post=miss(37.7,1);a.event(post);a.event(post);
  assert.equal(count("post"),1);assert.ok(Math.abs(items.at(-1).t-1.442)<.001);
  clock+=1000;a.event(miss(34,2.5));assert.equal(count("post"),2);
+ const bar=items.at(-1);
+ assert.ok(bar.node.playbackRate.value<1);
+ assert.ok(items.find(x=>x.id==="post").node.playbackRate.value>1);
+ const challenge={time:7,id:"defender",kind:"tackle",age:.1};
+ clock+=500;
+ session.frames[0]=[{step:0},{step:2,challenge},{step:4,challenge:{...challenge,age:.3}}];
+ frame(.99);assert.equal(count("tackle"),0);
+ frame(1);clock+=350;frame(4);assert.equal(count("tackle"),1);
+ for(const kind of ["missed-tackle","handball","trip","slide"]){
+  clock+=400;
+  session.frames[0]=[{step:0},{step:4,challenge:{...challenge,kind,time:clock,age:0}}];
+  frame(4);
+ }
+ assert.equal(count("tackle"),2);
+ const save={type:"save",contact:{gather:true}};
+ a.event(save);a.event(save);
+ assert.equal(count("save"),1);
+ const catchGain=items.at(-1).node.level.value;
+ a.event({type:"save",contact:{parry:true}});
+ assert.ok(items.at(-1).node.level.value>catchGain);
  a.event({type:"goal",side:"home"});let first=items.at(-1).node;
  assert.equal(items.find(v=>v.id==="crowd").node.level.points.at(-2)[0],.075);
  a.event({type:"goal",side:"away"});assert.ok(first.stopped);
