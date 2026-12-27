@@ -3,7 +3,11 @@
  // FORZA ELEVEN: one base point per level, plus a limited talent bonus; no passive stat increase.
  const VERSION=1,CAP=109,KEYS=["pace","shooting","passing","dribbling","defending","physical","diving","handling","kicking","reflexes","positioning","stamina","leadership"];
  const hash=id=>{let n=2166136261;for(const ch of String(id)){n^=ch.charCodeAt(0);n=Math.imul(n,16777619);}return n>>>0;};
- const required=(id,level)=>5+(hash(id)%3+level-1)%3;
+ const legacyRequired=(id,level)=>5+(hash(id)%3+level-1)%3;
+ const ratings=new Map();
+ const tier=ovr=>ovr>=90?7:ovr>=70?5:3;
+ function rating(c,id){const direct=ratings.get(id)??ratings.get(String(id).replace(/^PACK-/,""));if(Number.isFinite(direct))return direct;const p=[...(c?.recruits||[]),...(c?.cardArchive||[]),...(c?.freeAgents||[]),...(c?.signings||[]).map(x=>x.player),...(c?.sales||[]).map(x=>x.player),...(c?.leagueDeals||[]).map(x=>x.player)].find(x=>x?.id===id);return p?.growthBaseOverall??p?.baseOverall??p?.overall;}
+ const required=(id,level,c)=>Number.isFinite(rating(c,id))?tier(rating(c,id)):legacyRequired(id,level);
  function appearances(c){
   // A temporary cup session replaces league fixtures; retain canonical pre-match counts.
   if(c.growthAppearanceContext)return {...c.growthAppearanceContext};
@@ -28,17 +32,33 @@
   for(const f of Object.values(c.extraMatches||{}))add(f,"extra");
   return counts;
  }
- function progress(id,n){
-  let level=1,remaining=Math.max(0,Math.floor(Number(n)||0)),need=required(id,level);
-  while(remaining>=need){remaining-=need;level++;need=required(id,level);}
+ function progress(id,n,needFor=level=>required(id,level)){
+  let level=1,remaining=Math.max(0,Math.floor(Number(n)||0)),need=needFor(level);
+  while(remaining>=need){remaining-=need;level++;need=needFor(level);}
   return {level,earned:level-1,played:remaining,need,appearances:n||0};
+ }
+ // Existing saves retain earned levels and unfinished appearance credit. On the
+ // first save after upgrade, freeze that checkpoint before applying new matches.
+ function checkpoint(c,id,n){
+  if(!Number.isFinite(rating(c,id)))return null;
+  const old=progress(id,n,level=>legacyRequired(id,level)),need=required(id,1,c);
+  return {at:Math.max(0,Math.floor(Number(n)||0)),earned:old.earned+Math.floor(old.played/need),played:old.played%need};
+ }
+ function baseProgress(c,id,n){
+  const need=required(id,1,c);
+  if(!Number.isFinite(rating(c,id)))return progress(id,n);
+  const saved=c.growthRules?.version===2?c.growthRules.players?.[id]:checkpoint(c,id,n);
+  const elapsed=Math.max(0,Math.floor(Number(n)||0)-(saved?.at||0))+(saved?.played||0);
+  const earned=(saved?.earned||0)+Math.floor(elapsed/need);
+  return {level:earned+1,earned,played:elapsed%need,need,appearances:n||0};
  }
  // Use the original league data, never enhanced OVR or the advancing season age.
  let pool=[],activeCareer=()=>null;
  const previews=new Map();
  const labels={prospect:"유망주",local:"로컬보이",hidden:"히든스타플레이어"};
  function configureTraits(leagues,current){
-  pool=leagues.flatMap(l=>l.teams.flatMap(t=>t.players)).filter(p=>p.overall>=60&&p.overall<80);
+  const all=leagues.flatMap(l=>l.teams.flatMap(t=>t.players));ratings.clear();for(const p of all)ratings.set(p.id,p.overall);
+  pool=all.filter(p=>p.overall>=60&&p.overall<80);
   activeCareer=current;previews.clear();
  }
  function drawTraits(id){
@@ -67,15 +87,19 @@
   if(!pool.length)return;
   const baseline={};
   for(const [id,n] of Object.entries(appearances(c))){
-   if(trait(c,id)&&n>=5)baseline[id]=progress(id,n).earned;
+   if(trait(c,id)&&n>0)baseline[id]=baseProgress(c,id,n).earned;
   }
   return {version:1,players:{...traits(c)},baseline};
  }
  function initialize(c,previous=c){
   if(!c.talents&&pool.length)c.talents=previous.talents||snapshot(previous);
+  if(!c.growthRules&&ratings.size){
+   if(previous.growthRules)c.growthRules=previous.growthRules;
+   else{const players={};for(const [id,n] of Object.entries(appearances(previous))){const p=checkpoint(previous,id,n);if(p)players[id]=p;}c.growthRules={version:2,players};}
+  }
  }
  function earnedProgress(c,id,n){
-  const p=progress(id,n),key=trait(c,id);
+  const p=baseProgress(c,id,n),key=trait(c,id);
   const start=c.talents?(c.talents.baseline[id]??0):p.earned;
   const bonus=key?Math.max(0,Math.min(12,p.earned-start)):0;
   return {...p,trait:key,label:labels[key]||"",bonus,nextPoints:key&&bonus<12?2:1,earned:p.earned+bonus};
