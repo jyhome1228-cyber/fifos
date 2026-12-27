@@ -126,7 +126,7 @@ export function sculpt(base,positions,shape,look){
   }
   // Taper the forearm to the wrist, leaving the grip and joint centres intact.
   if(y>.82&&y<1.31&&ax>.22){
-   const arm=fade(.22,.25,ax),fore=band(1.01,1.073,1.135,1.23,y);
+   const arm=fade(.22,.25,ax),fore=band(1.01,1.073,1.135,1.20,y);
    const wrist=band(.915,.963,.99,1.05,y),palm=band(.83,.88,.905,.964,y);
    const axis=clamp(.394-(y-.97)*.52,.255,.424);
    u+=side*(ax-axis)*arm*(.048*fore-.075*wrist-.042*palm);
