@@ -635,6 +635,7 @@ function applyConstants(avatar,constants){
   sharedPaint=await takeStadium(prepareStadium(colors,compact));
   if(stopped()){dispose();return null;}
   stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene,host._fixtureWeather);
+  const turfFX=globalThis.ForzaWeather?.contacts?.(T,scene,host,compact);
   const weatherFrame=globalThis.ForzaWeather?.mount(T,scene,ball,host,compact);
   // The pitch and stands never move. Shadow projection updates each visible
   // avatar's complete rig after posing. Avoid a second traversal of all 25
@@ -984,6 +985,7 @@ function applyConstants(avatar,constants){
    if(corner&&mode==="broadcast")snap.corner=corner;
    const dt=lastWall===null||sameClock?0:clamp((now-lastWall)/1000,0,.25);
    const physicsDt=staging!==null?Math.max(0,staging-(lastStaging??0)):scorer?Math.max(0,(cheer-lastCheer)/1000):lastSampleTime===null?0:Math.max(0,(clock-lastSampleTime)*5);
+   turfFX?.begin(physicsDt);
    const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastMinute===45||lastCheer>0&&!scorer;
    lastStaging=staging;lastMinute=model.minute;lastCheer=cheer;
    lastWall=now;lastSampleTime=clock;lastClock=clock;lastOwnHome=ownHome;lastModel=snap;
@@ -1322,6 +1324,7 @@ function applyConstants(avatar,constants){
      slot.root.position.x+=dx*lock;slot.root.position.z+=dz*lock;
     }
     slot.root.rotation.y=poseHeading;
+    if(!official)turfFX?.pose(slot,p,physicsDt,yawRate,freeRun&&!carrier&&!duel&&!options.medical,fresh);
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
@@ -1700,6 +1703,7 @@ function applyConstants(avatar,constants){
      displayBall.y=Math.max(radius,displayBall.y+weight*(ray.y+.035-strike.height));
     }
     if(!options.medical)shadows.add(slot,scale,(guarded||software||slowWindows>=2)&&!featured&&pixels<32);
+    if(!official&&!options.medical)turfFX?.step(slot,p,scale,fresh||falling||!!keeper||!!model.restart);
     if(!official)visible++;
    }
    shadows.finish();
@@ -1740,6 +1744,7 @@ function applyConstants(avatar,constants){
    if(volley&&shown===volley)ownerName.firstChild.data="발리슛 · "+(volley.name||volley.number);
    const hovered=!duel&&!airborne&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
+   turfFX?.end(displayBall,physicsDt,cut);
    weatherFrame?.(now,paused);
    const before=performance.now();
    if(options.medical){

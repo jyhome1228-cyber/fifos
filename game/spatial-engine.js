@@ -176,7 +176,7 @@
  }
  function takeCorner(w,r,taker,rng){
   const len=distance(r.point,r.aim);
-  const travelTime=r.short?arrival(len):clamp(len/18,1.27,2.18);
+  const travelTime=r.short?arrival(len,w?.ball.decay):clamp(len/18,1.27,2.18);
   // Drive the near-post ball at forehead level and float a longer
   // delivery a little higher for the runner attacking the far post.
   const receiver=w.players.find(p=>p.id===r.receiver);
@@ -202,7 +202,9 @@
  // Integrate the same decay used for receiver timing at fixed simulation steps.
  const rollDecay=Math.exp(-.205*DT);
  function rollSpeed(d){return clamp(8.6+.415*d,10,25);}
- function arrival(d){
+ // Keep prediction and integration on the same fixed-step surface.
+ const surfaces={rain:[.169,.035,.34],downpour:[.232,.065,.30],snow:[.249,.025,.29],blizzard:[.285,.048,.25]};
+ function arrival(d,rollDecay=Math.exp(-.205*DT)){
   const loss=clamp(d*(1-rollDecay)/(DT*rollSpeed(d)),0,.98);
   return DT*Math.log1p(-loss)/Math.log(rollDecay);
  }
@@ -568,7 +570,7 @@
   }else if(extra.keeperBall||kind==="pass"&&extra.receiver&&!extra.restart&&!extra.loft&&!extra.cross&&!extra.origin){
    const pace=rollSpeed(d);
    b.vx=dx/d*pace;b.vy=dy/d*pace;b.vz=b.z=0;
-   b.flight.rolling=true;b.flight.travelTime=arrival(d);
+   b.flight.rolling=true;b.flight.travelTime=arrival(d,b.decay);
   }
   b.flight.passLine=passLine(w.players,p,origin,extra.restart);
   if(kind==="shot"&&!extra.restart&&w.receipt?.playerId===p.id&&w.time-w.receipt.time<=5)b.flight.review=w.receipt.call;
@@ -604,9 +606,9 @@
    // already braking or turning to check back towards the passer.
    const changing=(q.tx-q.x)*q.vx+(q.ty-q.y)*q.vy<0;
    const anticipation=changing?.55:breaking?clamp(.92+(p.pass-75)*.004,.8,1.04):q.row>=2?.72:.50;
-   const horizon=clamp(arrival(len)*anticipation,.15,breaking?1.75:1.35);
+   const horizon=clamp(arrival(len,w?.ball.decay)*anticipation,.15,breaking?1.75:1.35);
    const projected=Math.hypot(q.x-p.x+q.vx*horizon,q.y-p.y+q.vy*horizon);
-   const lead=clamp(arrival(projected)*anticipation,.15,breaking?1.85:1.35),point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
+   const lead=clamp(arrival(projected,w?.ball.decay)*anticipation,.15,breaking?1.85:1.35),point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
    // A passer avoids obviously premature runs, but cannot judge a moving
    // back line perfectly. The actual referee decision uses the ball at release.
 
@@ -1298,8 +1300,8 @@
  // 20 m/s clearance keeps handing the chase to players it has already passed.
  // Follow the live ball's drag and descent without changing its trajectory.
  // Use the same diminishing first bounce for prediction and contact.
- function bounceSpeed(vz){
-  return vz< -3.2?Math.min(2.35,-vz*.36):0;
+ function bounceSpeed(vz,restitution=.36){
+  return vz< -3.2?Math.min(2.35,-vz*restitution):0;
  }
  function raceForBall(list,b){
   const f=b.flight;
@@ -1307,8 +1309,8 @@
   let best=null,gap=Infinity;
   for(let step=1;step<=20;step++){
    x+=vx*DT;y+=vy*DT;
-   z=Math.max(0,z+vz*DT-4.9*DT*DT);vz=z>0?vz-9.8*DT:f?.rebound?bounceSpeed(vz-9.8*DT):0;
-   const drag=f?.rebound&&z===0?.94:f?.second&&z===0?.88:f?.rolling?rollDecay:Math.pow(z>0?.992:.977,DT/.20);
+   z=Math.max(0,z+vz*DT-4.9*DT*DT);vz=z>0?vz-9.8*DT:f?.rebound?bounceSpeed(vz-9.8*DT,b.restitution):0;
+   const drag=f?.rebound&&z===0?.94:f?.second&&z===0?.88:f?.rolling?(b.decay??rollDecay):Math.pow(z>0?.992:.977,DT/.20);
    vx*=drag;vy*=drag;
    if(x<0||y<0||x>W||y>H)break;
    if(z>1.15||step>2&&step%2)continue;
@@ -2094,8 +2096,8 @@
      executePass(w,owner,choice,rng);return;}
    }if(owner.hold>.48&&w.phase!=="킥오프")w.phase="볼 운반";return;
   }
-  const f=b.flight,old={x:b.x,y:b.y,z:b.z};b.x+=b.vx*DT;b.y+=b.vy*DT;b.z=Math.max(0,b.z+b.vz*DT-4.9*DT*DT);b.vz=b.z>0?b.vz-9.8*DT:f?.rebound?bounceSpeed(b.vz-9.8*DT):0;
-  const friction=f?.rebound&&b.z===0?.94:f?.second&&b.z===0?.88:f?.rolling?rollDecay:Math.pow(b.z>0?.992:.977,DT/.20);b.vx*=friction;b.vy*=friction;if(f)f.age+=DT;
+  const f=b.flight,old={x:b.x,y:b.y,z:b.z};b.x+=b.vx*DT;b.y+=b.vy*DT;b.z=Math.max(0,b.z+b.vz*DT-4.9*DT*DT);b.vz=b.z>0?b.vz-9.8*DT:f?.rebound?bounceSpeed(b.vz-9.8*DT,b.restitution):0;
+  const friction=f?.rebound&&b.z===0?.94:f?.second&&b.z===0?.88:f?.rolling?(b.decay??rollDecay):Math.pow(b.z>0?.992:.977,DT/.20);b.vx*=friction;b.vy*=friction;if(f)f.age+=DT;
   if(f?.curl){
    const cross=f.kind==="pass",axis=cross?"y":"x",lateral=cross?"x":"y";
    const span=f.point[axis]-f.origin[axis];
@@ -2243,7 +2245,9 @@
     // A diving parry or a block is not a clean catch. Keep the ball physically
     // in play, with defender last touch; only a crossed byline awards a corner.
     const offBalance=w.missed?.id===intercept.id&&w.time-w.missed.time<.22;
-    const fromGoal=distance(b,goal(f.dir)),parry=offBalance||f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?(f.chance==="one-on-one"?.49:.43)-skillDelta(intercept.handling)*.003:.44);
+    // Wet gloves affect retention only after the keeper has made the save.
+    const gripRisk=(b.gripLoss||0)*clamp((Math.hypot(b.vx,b.vy)-7)/14,0,1)*clamp(1-skillDelta(intercept.handling)*.014,.6,1.3);
+    const fromGoal=distance(b,goal(f.dir)),parry=offBalance||f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?(f.chance==="one-on-one"?.49:.43)-skillDelta(intercept.handling)*.003+gripRisk:.44);
     // Preserve the actual impact before pickUp snaps the ball to its owner,
     // or a parry starts a new flight.
     if(intercept.row===0){
@@ -2420,12 +2424,14 @@
   let w=previous?{...previous,official:previous.official&&{...previous.official},players,ball:{...previous.ball,flight:previous.ball.flight?{...previous.ball.flight}:null},restart:previous.restart?{...previous.restart}:null}:startWorld(players),timeline=[],possessions=[],frames=[],teamMetrics=[],incidents=scheduled.slice(),decisions=[];
   // Shared shooting conditions stay stable on tactical resimulation.
   const dispersion=.78+.44*root.FIFOSMatch.rng(seed+"|dispersion")();
+  const ground=surfaces[opts.weather];
   const active=[],sides={home:[],away:[]};
   for(let minute=after+1;minute<=end;minute++){
    w.addedMinute=addedMinute;if(addedMinute)w.foulMinute=null;
    const rng=root.FIFOSMatch.rng(seed+"|spatial|"+minute),samples=[],events=[];
    for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&(addedMinute?e.minute<=minute:e.minute<minute));if(!addedMinute||p.active)p.fatigue=clamp(p.fatigue-p.drain,35,100);}
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
+   if(ground){w.ball.decay=Math.exp(-ground[0]*DT);w.ball.restitution=ground[2];w.ball.gripLoss=ground[1];}
    w.dispersion=dispersion;w.metrics=metrics();w.sampleStep=0;
    // A minute owns one backing store. Separate views keep every replay
    // sample immutable, including past minutes shared by a tactical change.

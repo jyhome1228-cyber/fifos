@@ -8,7 +8,8 @@ const mobile=process.argv[2]==='mobile';
 try{
 for(const kind of process.argv[3]==='rain'?['rain','clear','downpour']:['snow','cloud','blizzard']){
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
-const errors=[];
+const errors=[],httpErrors=[];
+page.on('response',r=>{if([429,503].includes(r.status())){httpErrors.push(r.status());console.log('HTTP failure',r.status(),new URL(r.url()).origin+new URL(r.url()).pathname)}});
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('console',msg=>{if(msg.text().includes('Shader Error'))errors.push(msg.text());if(msg.type()==='error'||msg.text().includes('Career 3D renderer'))console.log(msg.text().slice(0,320));});
 const click=async selector=>page.locator(selector).click({timeout:30000});
@@ -36,9 +37,26 @@ try {
  await page.getByRole('button',{name:/애슈본 FC/}).click();
  await text('이 구단 선택');
  await text('커리어 시작');
+ // Choose a date before the engine starts, keeping scoring, saves and movement untouched.
+ await page.evaluate(([kind,period])=>{
+  const real=ForzaWeather.forecast;
+  ForzaWeather.forecast=(_,h,a,c)=>{
+   for(let i=0;i<12000;i++){
+    const w=real(Date.UTC(2027,0,1+i),h,a,c);
+    if(w.kind===kind&&w.period===period)return w;
+   }
+   throw Error(kind);
+  };
+ },[kind,period]);
  await click('[data-action="simulate"]');
  await click('[data-match-view="3d"]');
- const forecast=await page.evaluate(([k,period])=>{const s=liveSession,w=fixtureWeather(s);if(!w)throw Error("weather unavailable");const h=prematchTeam(s,"home");for(let i=0;i<12000;i++){const test=ForzaWeather.forecast(Date.UTC(2027,0,1+i),h,s.fixture.away,"QA");if(test.kind===k&&test.period===period){s.weather=test;return test}}throw Error(k)},[kind,period]);
+ const forecast=await page.evaluate(()=>{
+  const s=liveSession,home=s.ownHome?s.team:s.opponent;
+  if(s.weather.kind!==home.surfaceWeather)throw Error('simulation and venue mismatch');
+  const saves=s.fixture.report.timeline.filter(e=>e.type==='save'&&e.contact);
+  return {...s.weather,saves:saves.length,parries:saves.filter(e=>e.contact.parry).length};
+ });
+ console.log('keeper',kind,forecast.saves,forecast.parries);
  await click('[data-action="prematch-next"]');
  assert.equal(await page.locator('[data-match-view="3d"]').getAttribute('aria-pressed'),'true');
  await click('[data-action="prematch-next"]');
@@ -57,6 +75,10 @@ try {
  await host.screenshot({path:'weather-'+kind+'-a.jpg',timeout:25000});
  await page.waitForTimeout(1500);
  await host.screenshot({path:'weather-'+kind+'-b.jpg',timeout:25000});
+ if(!['clear','cloud'].includes(kind)){
+  await page.waitForFunction(()=>Number(document.querySelector('#broadcast-pitch3d')?.dataset.surfaceContacts)>0,null,{timeout:20000});
+  const fx=await metrics();console.log('surface',kind,fx.surfaceContacts,fx.surfaceSlips||0);
+ }
  console.log('weather sample',kind,JSON.stringify(await metrics()));
  if(kind==='rain'&&period==='night'||kind==='snow'&&period==='dusk'){
   await page.waitForFunction(()=>!document.querySelector('#live-broadcast')||document.querySelector('[data-action="live-save"]'),null,{timeout:340000});
@@ -64,6 +86,7 @@ try {
   await page.locator('#postmatch-heading').waitFor({timeout:30000});
   console.log('full time',kind);
  }
+ console.log('network',kind,JSON.stringify(httpErrors));
  assert.deepEqual(errors,[]);
 }finally{
  await page.screenshot({path:'weather-'+kind+'-end.jpg'}).catch(()=>{});

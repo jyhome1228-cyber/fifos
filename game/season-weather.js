@@ -205,5 +205,98 @@
    pos.needsUpdate=true;
   };
  }
- root.ForzaWeather={forecast,markup,mount};
+ // Fixed ring buffers. Foot poses are read after the existing skeleton update.
+ function contacts(T,scene,host,compact){
+  const kind=host._fixtureWeather?.kind;
+  const grip={rain:.62,downpour:1,snow:.74,blizzard:.92}[kind];
+  if(!grip)return null;
+  const snow=kind==='snow'||kind==='blizzard',limit=snow?(compact?540:900):240;
+  const geo=new T.BufferGeometry(),v=new T.Vector3(),tmp=new T.Object3D();
+  const clock={value:0};
+  let mesh,cursor=0,total=0,slides=0;
+  if(snow){
+   const canvas=document.createElement('canvas');canvas.width=32;canvas.height=64;
+   const c=canvas.getContext('2d');c.fillStyle='#fff';c.shadowBlur=3;c.shadowColor='#fff';
+   for(const [y,r] of [[20,17],[48,11]]){c.beginPath();c.ellipse(16,y,11,r,0,0,Math.PI*2);c.fill()}
+   const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),color:0x294637,opacity:.44,transparent:true,depthWrite:false});
+   mesh=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),mat,limit);
+   mesh.count=0;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  }else{
+   for(const key of ['position','velocity'])geo.setAttribute(key,new T.BufferAttribute(new Float32Array(limit*3),3).setUsage(T.DynamicDrawUsage));
+   const mat=new T.ShaderMaterial({uniforms:{time:clock},transparent:true,depthWrite:false,
+    vertexShader:`uniform float time;attribute vec3 velocity;varying float alpha;
+     void main(){
+      float t=clamp(time-position.y,0.,.55);
+      vec3 p=vec3(position.x,.04,position.z)+velocity*t;
+      p.y-=4.9*t*t;
+      alpha=step(.01,p.y)*smoothstep(0.,.11,velocity.y)*(1.-smoothstep(.12,.48,t));
+      vec4 view=modelViewMatrix*vec4(p,1.);
+      gl_Position=projectionMatrix*view;
+      gl_PointSize=clamp(52./max(1.,-view.z),1.3,5.);
+     }`,
+    fragmentShader:`varying float alpha;void main(){
+      gl_FragColor=vec4(.80,.93,1.,alpha*.76*(1.-smoothstep(.15,.5,length(gl_PointCoord-.5))));
+    }`});
+   mesh=new T.Points(geo,mat);
+  }
+  mesh.frustumCulled=false;scene.add(mesh);
+  function stamp(x,z,yaw,speed,skid){
+   total++;
+   if(snow){
+    tmp.position.set(x,.016,z);tmp.rotation.y=yaw;tmp.scale.set(.18,1,skid?.54:.34);tmp.updateMatrix();
+    mesh.setMatrixAt(cursor,tmp.matrix);cursor=(cursor+1)%limit;mesh.count=Math.min(limit,total);mesh.instanceMatrix.needsUpdate=true;
+   }else{
+    const {position,velocity}=geo.attributes;
+    for(let i=0;i<(skid?11:grip>.8?7:4);i++){
+     const angle=yaw+Math.PI+Math.sin(i*17+total)*1.46,force=Math.min(2.25,.25+speed*.19)*(.62+.05*i);
+     position.setXYZ(cursor,x,clock.value,z);
+     velocity.setXYZ(cursor,Math.sin(angle)*force,(.9+.94*Math.abs(Math.sin(i*31+total)))*grip,Math.cos(angle)*force);
+     cursor=(cursor+1)%limit;
+    }
+    position.needsUpdate=velocity.needsUpdate=true;
+   }
+  }
+  let prior=null;
+  return {
+   begin(dt){clock.value+=Math.min(dt,.15)},
+   pose(slot,p,dt,turn,run,reset){
+    if(reset||!run){slot.skid=0;slot.wetSpeed=0;return}
+    if(dt<=0)return;
+    const last=slot.wetSpeed||0;slot.wetSpeed=p.speed;
+    slot.skidDelay=Math.max(0,(slot.skidDelay||0)-dt);
+    if(!slot.skidDelay&&last>4.4&&(Math.abs(turn)>4.6/grip||last-p.speed>1.65/grip)&&dt<.42){
+     slot.skid=.49;slot.skidSide=turn<0?-1:1;slot.skidDelay=5.5;slides++;
+    }
+    if(slot.skid>0){
+     const u=1-slot.skid/.49,bend=Math.sin(Math.PI*u);
+     slot.avatar.rotation.z+=slot.skidSide*.17*bend;
+     slot.avatar.rotation.x-=.115*bend;
+     const shift=.13*grip*bend*slot.skidSide;
+     slot.root.position.x+=shift*Math.cos(slot.heading);slot.root.position.z-=shift*Math.sin(slot.heading);
+     slot.skid=Math.max(0,slot.skid-Math.min(.11,dt));
+    }
+   },
+   step(slot,p,scale,reset){
+    const bones=slot.skin.skeleton.bones;
+    for(const index of [13,16]){
+     const key=index===13?'leftPlant':'rightPlant';
+     v.set(0,.15,.055).applyMatrix4(bones[index].matrixWorld);
+     if(reset||v.y>.24*scale){slot[key]=false;continue}
+     if(v.y>.17*scale||slot[key]||p.speed<1.1)continue;
+     slot[key]=true;
+     if(snow||p.speed>2.65)stamp(v.x,v.z,slot.heading,p.speed,slot.skid>0);
+    }
+   },
+   end(b,dt,cut){
+    if(!snow&&!cut&&dt>0&&prior&&b.y<.21&&clock.value-prior.at>.105){
+     const d=Math.hypot(b.x-prior.x,b.z-prior.z);
+     if(d>.55&&d<6&&d/dt>6){stamp(b.x,b.z,Math.atan2(b.x-prior.x,b.z-prior.z),4,false);prior.at=clock.value}
+    }
+    prior={x:b.x,z:b.z,at:prior?.at??0};
+    if(total!==Number(host.dataset.surfaceContacts||0))host.dataset.surfaceContacts=String(total);
+    if(slides!==Number(host.dataset.surfaceSlips||0))host.dataset.surfaceSlips=String(slides);
+   }
+  };
+ }
+ root.ForzaWeather={forecast,markup,mount,contacts};
 })(globalThis);

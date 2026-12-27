@@ -162,6 +162,7 @@
   }
   const L=root.FIFOSLineup,F=root.FIFOSFitness,M=root.FIFOSMatch,homeState=home.id===career.clubId?user(home,userPlan,tactic,detail):prepare(home,career),awayState=away.id===career.clubId?user(away,userPlan,tactic,detail):prepare(away,career),seed=career.id+"|"+career.season+"|"+fixture.round+"|"+fixture.home+"|"+fixture.away;
   [home,away]=matchForm(home,away,homeState.plan,awayState.plan,seed);
+  const weather=home.surfaceWeather;
   const refereePolicy=root.FIFOSReferees?.policy(career,fixture)||null;
   let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[],addedTime={};
   const spatial=!!root.FIFOSSpatial;
@@ -185,7 +186,7 @@
    const h=L.apply(home,homeState.plan),a=L.apply(away,awayState.plan),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
-   options={seed,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
+   options={seed,weather,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
    const cached=reuse&&reusable&&prior.segments.get(minute);
    const hit=cached&&cached.until===endMinute;
    const r=hit?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
@@ -212,7 +213,7 @@
     let posSum=possessions[idx];info.possessionSamples=[possessions[idx]];info.metricSamples=[{home:{...spatialMetrics[idx].home},away:{...spatialMetrics[idx].away}}];
     for(let n=1;n<=info.minutes;n++){
      const prior=new Set(incidents),extra=yield* root.FIFOSSpatial.runSteps(L.apply(home,homeState.plan),L.apply(away,awayState.plan),{
-      commandAt(i){
+      weather,commandAt(i){
        const batch=actions.filter(e=>e.minute===minute&&e.step===(n-1)*root.FIFOSSpatial.STEPS+i);
        if(!batch.length)return;
        const side=homeState.ai?"away":"home",state=homeState.ai?awayState:homeState;

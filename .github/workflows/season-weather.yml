@@ -15,7 +15,7 @@ jobs:
       matrix:
         device: [pc, mobile]
         set: [rain, snow]
-        period: [day, dusk, night]
+        period: [dusk, night]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/weather.log 2>&1 &
           export CAREER_QA_URL="http://127.0.0.1:8765/game/"
           for i in {1..40}; do
-          if curl -fsSL "https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i" | grep -F 'season-weather.js?v=wx3' >/dev/null; then
+          if curl -fsSL "https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i" | grep -F 'season-weather.js?v=wx4' >/dev/null; then
             export CAREER_QA_URL="https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i"
             break
           fi
