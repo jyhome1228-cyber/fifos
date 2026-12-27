@@ -115,5 +115,43 @@ export function applyLook(ctx,look={},source=null,regions=null){
    }
   }
  }
+ // Work on a small immutable crop so the two sides of the face sample
+ // the same source. Coordinates refer to the original front UV island.
+ const cut=(h>>>24)%7,part=cut===2?1:cut===3?-1:0;
+ const left=Math.floor(278*sx),top=Math.floor(11*sy),right=Math.ceil(376*sx);
+ const stride=(right-left)*4,patch=new Uint8ClampedArray(stride*(Math.ceil(164*sy)-top));
+ for(let j=top;j<Math.ceil(164*sy);j++){
+  const k=(j*width+left)*4;
+  patch.set(pixels.subarray(k,k+stride),(j-top)*stride);
+ }
+ for(let j=top;j<Math.floor(154*sy);j++)for(let i=left;i<right;i++){
+  const x=(i+.5)/sx-327,d=Math.abs(x),y=(j+.5)/sy,k=(j*width+i)*4;
+  if(d>33)continue;
+  if(!shaved&&y<72){
+   const line=[48,52,55,55,59,48,51][cut]+d*.15+part*x*.28+(cut===4?3*Math.sin(.54*x):0);
+   const m=ramp(line+3,line-2,y)*ramp(35,27,d)*ramp(14,25,y);
+   const highlight=part ? .21*ramp(9,1,Math.abs(x-part*16)):0;
+   for(let c=0;c<3;c++){
+    const strand=locks[c]*(1-highlight+.09*Math.sin(.55*x+part*y*.19));
+    if(y>47&&patch[(j-top)*stride+(i-left)*4]>95)pixels[k+c]+=m*(strand-pixels[k+c]);
+    else pixels[k+c]*=1-highlight*m;
+   }
+  }
+  if(y<69||d>30)continue;
+  const eye=ramp(69,81,y)*ramp(105,94,y)*ramp(3,11,d)*ramp(30,24,d);
+  const nose=ramp(89,103,y)*ramp(127,115,y)*ramp(14,7,d);
+  const lip=ramp(118,129,y)*ramp(149,138,y)*ramp(22,15,d);
+  if(!(eye+nose+lip))continue;
+  const dx=eye*Math.sign(x)*((h&7)-3.5)*.52+nose*x*((h>>>4&15)-7.5)*.018+lip*x*((h>>>16&15)-7.5)*.018;
+  const dy=eye*((h>>>12&15)-7.5)*.21+lip*((h>>>20&15)-7.5)*.28;
+  const u=i-left+dx*sx,v=j-top+dy*sy,a=u%1,b=v%1;
+  const q=Math.floor(v)*stride+Math.floor(u)*4;
+  for(let c=0;c<3;c++){
+   const n=q+c;
+   const value=(1-b)*((1-a)*patch[n]+a*patch[n+4])+b*((1-a)*patch[n+stride]+a*patch[n+stride+4]);
+   const mean=(patch[n-4]+patch[n+4]+patch[n-stride]+patch[n+stride])*.25;
+   pixels[k+c]=value+(value-mean)*(.32*eye+.17*nose+.24*lip);
+  }
+ }
  ctx.putImageData(image,0,0);
 }
