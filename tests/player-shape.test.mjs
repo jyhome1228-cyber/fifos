@@ -348,6 +348,58 @@ for(const primary of [true,false])for(let variant=0;variant<3;variant++){
 }
 console.log('PASS: native atlas complexion, hairline and bald scalp, bounded ear/hair colour, continuous celebration arm rig with unchanged bone lengths');
 
+// Contact follows an actual nearby partner through camera-independent
+// yaw and mirrored shoulders. Measure the palm on the real loaded GLB.
+for(const primary of [true,false])for(const side of [-1,1])for(const yaw of [0,1.2,3.14]){
+ const model=cloneSkeleton(avatar),stage=new T.Group();stage.add(model);
+ const scale=1.16;model.scale.setScalar(scale);stage.rotation.y=yaw;
+ const point=new T.Vector3(primary?side*.87:side*.10,0,primary?.02:.87).applyAxisAngle(new T.Vector3(0,1,0),yaw);
+ const partner={x:point.x,z:point.z,height:179,weight:1};
+ const slot={avatar:model,root:stage,number:9};
+ const pose={cheerVariant:1,cheerSlot:side===1?2:1,join:1,huddle:[partner],gaze:partner};
+ const names=side===1?['upper_armL','forearmL','handL']:['upper_armR','forearmR','handR'];
+ const joints=names.map(n=>model.getObjectByName(n));
+ const bind=joints.map(j=>j.position.clone());
+ celebratePose(slot,2.4,primary,pose,scale);
+ assert.equal(slot.celebrationContacts,1,'actual shoulder target selects the near arm');
+ assert.ok(slot.celebrationGaze,'head turns towards actual teammate');
+ stage.updateMatrixWorld(true);
+ const palm=joints[2].localToWorld(new T.Vector3(0,.052,0));
+ const gap=Math.hypot(palm.x-point.x,palm.z-point.z);
+ assert.ok(gap>.20&&gap<.36,'palm approaches outer shirt, not torso centre: '+gap);
+ assert.ok(palm.y>1.38&&palm.y<1.78,'contact remains around shoulder/chest');
+ const a=joints[0].getWorldPosition(new T.Vector3()),b=joints[1].getWorldPosition(new T.Vector3()),c=joints[2].getWorldPosition(new T.Vector3());
+ const flex=b.clone().sub(a).angleTo(c.clone().sub(b));
+ assert.ok(flex>.18&&flex<2.65,'bounded elbow bend');
+ joints.forEach((j,i)=>assert.ok(j.position.equals(bind[i]),'original arm length preserved'));
+ resetCelebration(slot);
+ celebratePose(slot,2.4,primary,{...pose,huddle:[{...partner,x:point.x*4,z:point.z*4}]},scale);
+ assert.equal(slot.celebrationContacts,0,'distant partner cannot stretch the arm');
+ resetCelebration(slot);
+}
+console.log('PASS: 12 mirrored/rotated real shoulder contacts, safe palm distance, elbow bend, partner gaze, no distant stretching');
+
+// Inspect the actual run clips. Only wrist orientation changes here;
+// the production run/strike contact times, limbs and translated bones remain.
+const {refineGaits}=await import('../game/gait-pose.mjs');
+const gaitRaw=JSON.parse(readFileSync(new URL('../game/3d-test/assets/player-03-gaits.json',import.meta.url)));
+const gait=refineGaits(gaitRaw);
+for(const name of ['Walk','Jog','Sprint']){
+ const clip=gait.clips[name],before=gaitRaw.clips[name];
+ assert.equal(clip.duration,before.duration);
+ for(const n of ['hand.R','hand.L']){
+  const raw=before.tracks.find(t=>t[0]===n),out=clip.tracks.find(t=>t[0]===n);
+  assert.deepEqual(raw[2],out[2],'same frame timing');
+  for(let j=0;j<out[3].length;j+=4){
+   const q=new T.Quaternion().fromArray(out[3],j);
+   assert.ok(Math.abs(q.length()-1)<1e-5);
+   assert.ok(q.angleTo(new T.Quaternion())<.50,'relaxed wrist');
+   if(j)assert.ok(q.angleTo(new T.Quaternion().fromArray(out[3],j-4))<.10,'smooth hand swing');
+  }
+ }
+}
+console.log('PASS: real walk/jog/sprint wrist motion, original clip timing');
+
 // Registering the same card must not generate a different face or body.
 const native={id:'ENG4-A-08',heightCm:184,weightKg:79},registered={...native,id:'PACK-'+native.id};
 assert.deepEqual(buildFor(registered),buildFor(native));

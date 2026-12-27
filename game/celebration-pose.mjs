@@ -4,6 +4,9 @@ const rigs=new WeakMap(), smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const V=()=>new T.Vector3(), Q=()=>new T.Quaternion();
 const reach=V(), elbow=V(), outward=V(), up=V(), across=V(), normal=V(),pole=V();
 const shoulder=Q(), forearm=Q(), wrist=Q(), frame=new T.Matrix4();
+const wristPitch=Q(),wristAxis=new T.Vector3(1,0,0),wristRoll=new T.Vector3(0,1,0);
+const target=V(),local=V(),gaze=V(),worldToChest=new T.Matrix4();
+const clamp=T.MathUtils.clamp;
 
 // The running animation continues below the waist. Keep a per-frame snapshot
 // so changing camera or skipping the final frame never leaves a raised arm.
@@ -43,9 +46,13 @@ function pointAlong(direction,q){
 function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  const a=bones[i],b=bones[i+1],c=bones[i+2];
  if(!a||!b||!c||weight===0)return;
- const first=b.position.length(),second=c.position.length()+.06;
+ const first=b.position.length(),second=c.position.length()+.052;
  reach.set(side*x,y,z);
- const distance=T.MathUtils.clamp(reach.length(),.14,first+second-.006);
+ // Limit the bend to 18–145 degrees instead of locking/unfolding the
+ // elbow. The small virtual palm is beyond the unmodified wrist joint.
+ const long=Math.sqrt(first*first+second*second+2*first*second*Math.cos(.31));
+ const short=Math.sqrt(first*first+second*second+2*first*second*Math.cos(2.53));
+ const distance=clamp(reach.length(),short,long);
  reach.normalize();
  const along=(first*first-second*second+distance*distance)/(2*distance);
  outward.set(side*(.62+.53*salute),-.49+.10*salute,-.38+.62*salute);
@@ -59,7 +66,73 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  pointAlong(reach.multiplyScalar(distance).sub(elbow),forearm);
  a.quaternion.slerp(shoulder,weight);
  b.quaternion.slerp(shoulder.invert().multiply(forearm),weight);
- c.quaternion.slerp(wrist.setFromAxisAngle(up.set(0,1,0),side*T.MathUtils.clamp(twist,-1.2,1.2)),weight);
+ // The hand is a rigid mitten mesh (no individual finger bones).
+ // Keep the palm aligned with the forearm, with only modest natural
+ // flexion. Extreme pronation belongs in the forearm, not the wrist.
+ wrist.setFromAxisAngle(wristRoll,side*clamp(twist*.62,-.82,.82));
+ wrist.multiply(wristPitch.setFromAxisAngle(wristAxis,-.09+.13*salute));
+ c.quaternion.slerp(wrist,weight);
+}
+
+// A goal frame supplies the actual partner position, not a scripted
+// left/right pose. Work in the moving chest's space; never move bones,
+// modify the body mesh or depend on which player is rendered first.
+function contactArms(slot,bones,p,t,w,cameraScale,primary){
+ const partners=p.huddle;
+ if(!partners?.length||!bones[7])return 0;
+ const chest=bones[7];
+ chest.updateWorldMatrix(true,false);
+ worldToChest.copy(chest.matrixWorld).invert();
+ let count=0,used=0;
+ const ownX=slot.root.position.x,ownZ=slot.root.position.z;
+ for(const partner of partners){
+  const dx=partner.x-ownX,dz=partner.z-ownZ,d=Math.hypot(dx,dz);
+  if(d<.36||d>1.6||partner.weight<=0)continue;
+  const scale=clamp(partner.height/179,.84,1.21)*cameraScale;
+  // Aim for the near upper arm / shoulder surface, not the spine or face.
+  // Stay on the outside of the shirt and avoid two hands reaching for
+  // the very same point. The torso's yaw is intentionally not assumed.
+  const radius=.215*scale;
+  const lateral=primary?.035:(p.cheerSlot===2?.065:-.065);
+  target.set(partner.x-dx/d*radius+dz/d*lateral,1.36*scale+.012*Math.sin(9*t),
+   partner.z-dz/d*radius-dx/d*lateral);
+  local.copy(target).applyMatrix4(worldToChest);
+  const side=primary?(local.x<0?-1:1):(p.cheerSlot===2?1:-1);
+  const index=side<0?0:3,bit=side<0?1:2;
+  if(used&bit||!bones[index])continue;
+  const alignment=primary?smooth(.045,.19,side*local.x):1-smooth(.05,.24,-side*local.x);
+  const blend=w*partner.weight*alignment;
+  local.sub(bones[index].position);
+  // Reject unreachable targets, rather than letting the hands tunnel
+  // through a shirt or stretching the arm to catch a distant player.
+  const gap=local.length();
+  const reachWeight=(1-smooth(.51,.72,gap))*smooth(.13,.24,gap);
+  if(blend*reachWeight<.025)continue;
+  local.x=side*Math.max(-.10,side*local.x);
+  local.y=clamp(local.y,-.28,.25);
+  local.z=Math.max(-.13,local.z);
+  arm(bones,index,side,blend*reachWeight,side*local.x,local.y,local.z,.54);
+  used|=bit;count++;
+ }
+ return count;
+}
+
+function lookAtPartner(slot,bones,p,primary,t,w,cameraScale){
+ if(!p.gaze||!bones[6]||!bones[7])return false;
+ const chest=bones[7];
+ chest.updateWorldMatrix(true,false);
+ gaze.set(p.gaze.x,1.64*clamp(p.gaze.height/179,.84,1.21)*cameraScale,p.gaze.z);
+ gaze.applyMatrix4(worldToChest.copy(chest.matrixWorld).invert()).sub(bones[6].position);
+ const yaw=Math.atan2(gaze.x,gaze.z),pitch=Math.atan2(-gaze.y,Math.hypot(gaze.x,gaze.z));
+ // Looking across a shoulder is fine; twisting the head backwards isn't.
+ // A nearer teammate receives a brief glance even if the scorer faces fans.
+ const attention=w*smooth(.40,.92,t)*(1-smooth(2.78,3.45,t))*(1-smooth(1.05,2.12,Math.abs(yaw)));
+ if(attention<=.025)return false;
+ const head=bones[6];
+ const desired=wrist.setFromAxisAngle(wristRoll,clamp(yaw,-.80,.80))
+  .multiply(wristPitch.setFromAxisAngle(wristAxis,clamp(pitch,-.20,.23)));
+ head.quaternion.slerp(desired,attention*(primary?.67:.88));
+ return true;
 }
 
 // Match the rig's +Y limb axes. Fold the shins backwards and let the
@@ -90,9 +163,10 @@ function kneeSlide(slot,bones,t,w){
  slot.root.position.y+=(.008*scale-low)*(low<0?1:w);
 }
 
-export function celebratePose(slot,seconds,primary,p={}){
+export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  const rig=rigs.get(slot)||bind(slot);
  rig.restore();
+ slot.celebrationContacts=0;slot.celebrationGaze=false;
  if(!(seconds>0&&seconds<4))return rig.restore;
  const {bones,saved}=rig;
  const variant=Math.abs(p.cheerVariant??slot.cheerVariant??(Number(slot.number)||0))%3;
@@ -128,7 +202,7 @@ export function celebratePose(slot,seconds,primary,p={}){
  bones[6]?.rotateY(w*(primary&&variant===2?.055*wave:turn*.26+.14*wave));
  for(let i=0;i<=3;i+=3){
   const side=i===0?-1:1;
-  const join=(primary?(side>0?p.rightHug:p.leftHug):p.join)||0;
+  const join=p.huddle?0:(primary?(side>0?p.rightHug:p.leftHug):p.join)||0;
   if(join){
    // Give the huddle shoulder space. One arriving arm pats the scorer,
    // the other relaxes instead of sending both forearms across the waist.
@@ -161,15 +235,23 @@ export function celebratePose(slot,seconds,primary,p={}){
    }else if(variant!==2)arm(bones,i,side,.52*w,.08+.08*lift,-.31+.08*lift-.05*wave,.24+.10*wave,.75);
   }else if(variant===1){
    // Repeated claps forward of the chest, not crossed forearms.
-   const gap=.04+.105*(1+Math.cos(13*t));
-   arm(bones,i,side,free,gap-Math.abs(bones[i]?.position.x??.16),-.02+.05*wave,.415,1.52);
+   const gap=.072+.106*(1+Math.cos(10.8*t));
+   arm(bones,i,side,free,gap-Math.abs(bones[i]?.position.x??.16),-.035+.035*wave,.395,.92);
   }else if(side===turn||variant===2){
    const rise=lift*(.90+.08*Math.sin(t*8+side));
    arm(bones,i,side,free,.09+.10*rise+.07*wave,-.22+.70*rise,.30-.085*rise,1.05);
   }
  }
  if(primary&&p.knees&&bones.slice(9).every(Boolean))kneeSlide(slot,bones,t,p.knees);
- if(!primary&&p.join)bones[7]?.rotateX(.074*p.join);
+ if(!primary&&p.join)bones[7]?.rotateX(.045*p.join);
+ if(p.huddle){
+  // Settle both hands before applying the actual pat. A free wing-run
+  // arm must not swing through the teammate on the opposite shoulder.
+  const settle=w*clamp(p.join||0,0,1);
+  if(settle)for(let i=0;i<=3;i+=3)arm(bones,i,i===0?-1:1,settle*.88,.15,-.34,.15,.32);
+  slot.celebrationContacts=contactArms(slot,bones,p,t,w,cameraScale,primary);
+ }
+ slot.celebrationGaze=lookAtPartner(slot,bones,p,primary,t,w,cameraScale);
  if(primary&&variant===1){
   const u=T.MathUtils.clamp((t-1.35)/.42,0,1);
   slot.root.position.y+= .62*u*(1-u);

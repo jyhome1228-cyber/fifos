@@ -34,6 +34,15 @@ function prepare(clip,walk,sprint){
    bend(forearm,angle+flex);
    save(upper,i,arm);
    save(lower,i,arm.invert().multiply(forearm));
+   // The rebuilt arm swing changes the forearm orientation. Re-centre
+   // the rigid hand on that chain rather than retaining exaggerated
+   // compensating wrist twists from the original run clip.
+   const hand='hand.'+side;
+   if(byName[hand]){
+    const relaxed=new T.Quaternion().setFromAxisAngle(yAxis,(left?1:-1)*(.11+.045*wave))
+     .multiply(new T.Quaternion().setFromAxisAngle(xAxis,-.085+.055*wave));
+    save(hand,i,read(hand,i).slerp(relaxed,walk?.70:.84));
+   }
    // Toe-down recovery after push-off, with unchanged planted soles.
    const phase=(p+(left?0:.5))%1;
    const t=(phase-(walk?.56:sprint?.27:.37))/(walk?.38:sprint?.60:.51);
