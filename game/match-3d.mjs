@@ -1085,6 +1085,13 @@ function applyConstants(avatar,constants){
     const passKick=!keeper&&release?.kind==="pass"&&!release.restart&&!release.header&&!leaping&&!tackling&&!falling;
     const strike=(delivery||passKick||release?.kind==="shot"&&!release.header)&&!keeper?release:null;
     const age=strike?.age??0,placed=strike?.placed||passKick&&!release.cross;
+    // Anchor the instep at age zero. The support knee loads before
+    // contact and the opposite arm steadies the follow-through.
+    const shotDrive=strike?.kind==="shot"&&!strike.restart&&!strike.volley&&!strike.chip&&
+     !tackling&&!falling&&!leaping&&!inWall&&!preparing?(placed?.52:1):0;
+    const loadLeg=shotDrive*smooth(-.39,-.17,age)*(1-smooth(-.17,-.015,age));
+    const swingLeg=shotDrive*smooth(.012,.13,age)*(1-smooth(.13,.42,age));
+    const braceArm=shotDrive*smooth(-.38,-.09,age)*(1-smooth(.035,.41,age));
     const plant=strike?smooth(placed?-.24:-.34,-.07,age)*(1-smooth(.03,placed?.26:.38,age)):0;
     // Kick_R reaches the ball at 0.45s. Shift towards the left support
     // foot and keep the right instep lined up with the recorded contact.
@@ -1101,12 +1108,12 @@ function applyConstants(avatar,constants){
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
     const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
     const shift=freeRun?slot.drive*smooth(.12,1,slot.runSpeed):0;
-    slot.avatar.rotation.x=.089*shift+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
+    slot.avatar.rotation.x=.089*shift+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
      .28*highBoot*through-.17*coil+.27*wrap*(through-.65*plant):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant+regain-.22*highBoot+.115*wrap);
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant-.042*loadLeg+.052*swingLeg+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -1196,7 +1203,7 @@ function applyConstants(avatar,constants){
      const index=challenge.arm>0?0:1;
      joints[index][0].rotateZ(challenge.arm*.80*(1-smooth(.08,.46,challenge.age)));
     }
-    if((highBoot>0||coil>0||wrap||scoopBoot>0)&&!slot.groundPose&&!inWall&&!leaping&&!tackling&&!falling){
+    if((highBoot>0||coil>0||wrap||scoopBoot>0||braceArm>0)&&!slot.groundPose&&!inWall&&!leaping&&!tackling&&!falling){
      const joints=slot.volleyBones??=["thigh.R","shin.R","foot.R","upper_armL","upper_armR"].map(name=>{
       const bone=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
       return [bone,bone.quaternion.clone()];
@@ -1205,14 +1212,14 @@ function applyConstants(avatar,constants){
      slot.groundPose=joints;
      // The shin folds after extension as the ankle turns across the body.
      const follow=smooth(.035,.18,age)*(1-smooth(.18,.4,age));
-     joints[0][0].rotateX(-.78*highBoot-.09*scoopBoot-.18*coil);
+     joints[0][0].rotateX(-.78*highBoot-.09*scoopBoot-.18*coil+.11*loadLeg-.16*swingLeg);
      joints[0][0].rotateZ(.12*wrap*(1-2*through));
-     joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+follow*(.34*highBoot+.15*Math.abs(wrap)));
-     joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot);
+     joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.24*loadLeg+.10*swingLeg+follow*(.34*highBoot+.15*Math.abs(wrap)));
+     joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot+.09*loadLeg-.07*swingLeg);
      joints[2][0].rotateY((.28+.14*follow)*wrap);
      joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.19*wrap*through);
-     joints[3][0].rotateZ(.43*highBoot+.23*coil+.26*Math.abs(wrap));
-     joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap));
+     joints[3][0].rotateZ(.43*highBoot+.23*coil+.26*Math.abs(wrap)+.25*braceArm);
+     joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)-.14*braceArm);
     }
     if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
     if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
