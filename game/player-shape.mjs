@@ -23,7 +23,7 @@ export function buildFor(p){
  const height=Number.isFinite(p.heightCm)?clamp(p.heightCm,150,215):179;
  const mass=Number.isFinite(p.weightKg)?clamp(p.weightKg,45,125):23*(height/100)**2;
  const bmi=mass/(height/100)**2;
- let h=2166136261;for(const c of String(p.id))h=Math.imul(h^c.charCodeAt(0),16777619);
+ let h=2166136261;for(const c of String(p.id).replace(/^PACK-/,""))h=Math.imul(h^c.charCodeAt(0),16777619);
  h=Math.imul(h^(h>>>16),0x7feb352d);h=(h^(h>>>15))>>>0;
  const width=clamp(1+(bmi-23)*.018,.91,1.11);
  // Keep face proportions independent of haircut and body build.

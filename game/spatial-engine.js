@@ -2389,7 +2389,10 @@
    const ballFirst=gap<1.05&&gap+.24<pressure&&!behind;
    const shoulder=!behind&&pressure<1.35&&Math.abs(owner.x-threat?.x)<.65&&Math.abs(approach)<1.35;
    const lateLeg=inArea&&behind&&!ballFirst&&!shoulder&&gap>1.05&&approach>1.25;
-   const contactRisk=ballFirst?(inArea?.22:.34):shoulder?(inArea?.4:.55):pressure>1.65&&approach<1.25?.22:approach>3.8&&gap>pressure+.25?1.25:1;
+   // Allow ordinary shoulder contact and ball-first tackles to stay live.
+   // Heavy contact, a late leg in the box and keeper collisions retain
+   // their separate rules. A sustained press is not a series of fouls.
+   const contactRisk=ballFirst?(inArea?.22:.20):shoulder?(inArea?.4:.25):pressure>1.65&&approach<1.25?.12:approach>3.8&&gap>pressure+.25?1.25:inArea?1:.68;
    if(balanced&&threat&&(threat.row?pressure<(inArea?(lateLeg?1.78:1.4):2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*(lateLeg ? clamp(1.55+(approach-1.25)*.23,1.55,2.55) : behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
@@ -2494,6 +2497,14 @@
     const choice=passChoice(owner,mates,opp,rng,w,wing(owner)&&shotDist>50&&shotDist<80&&pressure>4&&owner.hold<1.85?q=>q.gain>0||q.space>8&&depth(q.point,d)>shotDist-4:null);
     if(choice&&choice.gain< -4&&pressure>4.5&&owner.hold<2.6&&shotDist<75&&owner.row>=2&&owner.detail.approach!=="possession"&&owner.vx*d>1){
      w.phase="드리블 전진";return;
+    }
+    // Take a few strides into genuinely empty space before a harmless
+    // sideways reset. Do not override a forward runner, a shot, a cutback,
+    // a pressed player or a deliberate possession instruction.
+    if(choice&&choice.gain<2&&owner.row>=2&&shotDist>27&&shotDist<75&&
+       pressure>5.6&&owner.hold<1.75&&owner.vx*d>.8&&owner.detail.approach!=="possession"){
+     const ahead={x:owner.x+d*4,y:clamp(owner.y+owner.vy*.55,2,H-2)};
+     if(clearSpace(ahead,opp)>3.6){w.phase="드리블 전진";return;}
     }
     if(choice&&(choice.value>0||pressure<4||owner.hold>2.8)){
      executePass(w,owner,choice,rng);return;}

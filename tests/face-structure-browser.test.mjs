@@ -25,7 +25,7 @@ try{
  // Public deployed game, fresh isolated local browser storage. Never use
  // or edit a real member's cloud save. The game generates all match events.
  const version=await page.locator('script[src*="match-display.js?v="]').getAttribute('src');
- assert.match(version,/surface74/,'matching deployed face revision');
+ assert.match(version,/flowhuman1/,'matching deployed face revision');
  const local=page.locator('[data-account-action="local"]');
  await local.or(page.locator('[data-action="new"]')).first().waitFor({timeout:60000});
  if(await local.isVisible())await local.click();

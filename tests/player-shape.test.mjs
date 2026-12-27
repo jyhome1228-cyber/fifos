@@ -324,3 +324,8 @@ for(const primary of [true,false])for(let variant=0;variant<3;variant++){
  for(let i=0;i<arms.length;i++)assert.ok(arms[i].quaternion.equals(rest[i]),'pose reset restores exact bind quaternion');
 }
 console.log('PASS: native atlas complexion, hairline and bald scalp, bounded ear/hair colour, continuous celebration arm rig with unchanged bone lengths');
+
+// Registering the same card must not generate a different face or body.
+const native={id:'ENG4-A-08',heightCm:184,weightKg:79},registered={...native,id:'PACK-'+native.id};
+assert.deepEqual(buildFor(registered),buildFor(native));
+assert.deepEqual(paint({...light,id:native.id},.625),paint({...light,id:registered.id},.625));
