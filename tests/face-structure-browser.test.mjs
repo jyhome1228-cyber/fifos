@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+import {chromium} from 'playwright';
+
+const device=process.env.FACE_QA_DEVICE||'pc',mobile=device==='mobile';
+assert.ok(mobile||device==='pc');
+const url=process.env.FACE_QA_URL||'https://forzaeleven.com/game/';
+const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'no-preference'});
+const prefix='face-qa-'+device,errors=[],crashes=[],serverErrors=[],matches=[],captures=[];
+page.on('pageerror',e=>errors.push(String(e)));
+page.on('crash',()=>crashes.push('page crash'));
+page.on('response',r=>{if(r.status()>=500&&r.url().startsWith(new URL(url).origin))serverErrors.push({status:r.status(),url:r.url()});});
+const click=async selector=>page.locator(selector).first().click({timeout:30000});
+const text=async name=>page.getByRole('button',{name,exact:true}).click({timeout:30000});
+const host=page.locator('#broadcast-pitch3d');
+const active=()=>page.waitForFunction(()=>document.querySelector('#broadcast-pitch3d')?.dataset.active==='true',null,{timeout:60000});
+async function dismissPrize(){
+ const later=page.locator('dialog.manager-prize[open] [data-later]');
+ await later.waitFor({state:'visible',timeout:1000}).catch(()=>{});
+ if(await later.isVisible())await later.click();
+}
+try{
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ // Public deployed game, fresh isolated local browser storage. Never use
+ // or edit a real member's cloud save. The game generates all match events.
+ const version=await page.locator('script[src*="match-display.js?v="]').getAttribute('src');
+ assert.match(version,/anatomy73/,'matching deployed face revision');
+ const local=page.locator('[data-account-action="local"]');
+ await local.or(page.locator('[data-action="new"]')).first().waitFor({timeout:60000});
+ if(await local.isVisible())await local.click();
+ await click('[data-action="new"]');
+ await page.locator('#manager').fill('얼굴 구조 QA');
+ await text('프로필 선택');
+ await page.getByRole('button',{name:/마커스 휘트필드/}).click();
+ await text('감독 선택 완료');
+ // Some revisions allow country selection; the current first career is ENG3.
+ if(await page.getByRole('button',{name:/잉글랜드 4개 리그/}).isVisible()){
+  await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();await text('국가 선택 완료');
+  await click('[data-league="ENG3"]');await text('리그 선택 완료');
+ }
+ await page.locator('[data-club]').first().waitFor({timeout:45000});
+ await page.locator('[data-club]').first().click();
+ await text('이 구단 선택');await text('커리어 시작');
+ await page.locator('[data-action="simulate"]').first().waitFor({timeout:60000});
+ assert.equal(await page.evaluate(()=>accountMode),'local');
+ // Capture unplanned graphics loss (intentional disposal removes the canvas).
+ await page.evaluate(()=>{
+  const data=window.__faceQa={losses:[],gaps:[],maxGap:0,frames:0};
+  let last=null;
+  document.addEventListener('webglcontextlost',e=>{
+   if(e.target.isConnected&&e.target.closest('#broadcast-pitch3d[data-active="true"]'))data.losses.push(performance.now());
+  },true);
+  function monitor(now){
+   const h=document.querySelector('#broadcast-pitch3d[data-active="true"]');
+   if(h&&!document.hidden){
+    if(last!==null){const gap=now-last;data.frames++;data.maxGap=Math.max(data.maxGap,gap);if(gap>=250)data.gaps.push(Math.round(gap));}
+    last=now;
+   }else last=null;
+   requestAnimationFrame(monitor);
+  }requestAnimationFrame(monitor);
+ });
+ for(let match=1;match<=2;match++){
+  await dismissPrize();
+  await click('[data-action="simulate"]');
+  await click('[data-match-view="3d"]');
+  await click('[data-action="prematch-next"]');
+  await click('[data-action="prematch-next"]');
+  await click('[data-action="prematch-kickoff"]');
+  await active();
+  await page.waitForFunction(()=>Number(document.querySelector('#broadcast-pitch3d')?.dataset.fps)>0,null,{timeout:60000});
+  const first=await host.evaluate(e=>({...e.dataset}));
+  assert.ok(Number(first.draws)>0&&Number(first.triangles)>0);
+  // Reuse the same live score after switching the rendering surface.
+  if(match===1){
+   await page.locator('[data-action="live-toggle"]').filter({hasText:'일시정지'}).click({timeout:30000});
+   const score=await page.locator('#broadcast-score').innerText();
+   await click('[data-match-view="2d"]');assert.equal(await page.locator('#broadcast-score').innerText(),score);
+   await click('[data-match-view="3d"]');await active();assert.equal(await page.locator('#broadcast-score').innerText(),score);
+   await text('경기 계속');
+  }
+  await click('[data-speed="4"]');
+  const samples=[],start=Date.now();let captureCount=0;
+  while(Date.now()-start<300000){
+   if(await page.locator('#postmatch-heading').count())break;
+   const save=page.locator('[data-action="live-save"]');
+   if(await save.isVisible()){await save.click();break;}
+   const frame=await page.evaluate(()=>{
+    const h=document.querySelector('#broadcast-pitch3d'),s=typeof liveSession!=='undefined'?liveSession:null;
+    return h?{...h.dataset,goal:s?.goalScene?.elapsedMs??null,goalMinute:s?.goalScene?.event?.minute??null,score:document.querySelector('#broadcast-score')?.textContent}:null;
+   });
+   if(frame){
+    assert.equal(frame.active,'true','unexpected 3D fallback during actual match');
+    if(Number(frame.fps)>0&&frame.clock!==samples.at(-1)?.clock)samples.push(frame);
+    // A real goal from the simulation must invoke the close face pool.
+    // Take a viewport screenshot while at least the scorer and a teammate
+    // are both using the detailed mesh, not a staged or synthetic avatar.
+    if(Number(frame.portraitFaces)>=2&&Number(frame.celebrationMs)>=900&&frame.goalMinute!=null&&captureCount<2&&!captures.some(c=>c.match===match&&c.minute===frame.goalMinute)){
+     const filename=prefix+'-match'+match+'-goal'+frame.goalMinute+'.png';
+     await host.screenshot({path:filename});
+     captures.push({match,minute:frame.goalMinute,faces:Number(frame.portraitFaces),elapsedMs:Number(frame.celebrationMs),score:frame.score,file:filename});
+     captureCount++;
+    }
+   }
+   await page.waitForTimeout(180);
+  }
+  await page.locator('#postmatch-heading').waitFor({timeout:45000});
+  assert.ok(samples.some(s=>Number(s.clock)>Number(first.clock)+10),'actual 3D clock advanced');
+  const fps=samples.map(s=>Number(s.fps)).filter(n=>n>0).sort((a,b)=>a-b);
+  const p95=samples.map(s=>Number(s.p95)).filter(Number.isFinite);
+  const fit=samples.map(s=>Number(s.portraitFitMaxMs)).filter(Number.isFinite);
+  matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),maxPortraitFitMs:Math.max(0,...fit),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0))});
+  await page.screenshot({path:prefix+'-result'+match+'.png'});
+  const ceremony=page.locator('#crown-show[open] [data-end-show]');
+  for(let i=0;i<3&&await ceremony.isVisible();i++)await ceremony.click();
+  await click('[data-action="postmatch-next"]');
+  await page.locator('[data-action="simulate"]').first().waitFor({timeout:45000});
+ }
+ const monitor=await page.evaluate(()=>window.__faceQa);
+ const result={url,device,version,graphics:'Chromium software WebGL (SwiftShader)',matches,captures,monitor:{...monitor,gaps:monitor.gaps.slice(0,50),longGaps:monitor.gaps.length},errors,crashes,serverErrors};
+ writeFileSync(prefix+'.json',JSON.stringify(result,null,2));
+ console.log('FACE_QA_RESULT '+JSON.stringify(result));
+ assert.ok(captures.length>0,'at least one genuine goal celebration with multiple detailed faces across two games');
+ assert.equal(matches.length,2);
+ assert.deepEqual(crashes,[]);
+ assert.deepEqual(monitor.losses,[]);
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(serverErrors,[]);
+ assert.ok(monitor.maxGap<7000,'no seven-second browser stall');
+}finally{
+ await page.screenshot({path:prefix+'-final.png'}).catch(()=>{});
+ await browser.close();
+}

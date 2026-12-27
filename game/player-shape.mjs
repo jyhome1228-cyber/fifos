@@ -4,17 +4,19 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fade=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
 const band=(a,b,c,d,y)=>fade(a,b,y)*(1-fade(c,d,y));
 // Width at temple, cheek, jaw and chin, followed by lower face length.
-// Keep the scalp and neck attachments common to all eight silhouettes.
+// Keep the scalp and neck attachments common to all twelve silhouettes.
 const outlines=[
  [0,0,-.03,0,.002], [.025,.052,.064,.055,-.005],
  [.016,.012,.115,.085,-.001], [-.016,-.046,-.032,.012,.009],
  [.006,.069,-.07,-.045,.003], [.055,.008,-.083,-.051,.001],
- [-.041,-.014,.089,.069,.002], [.022,.028,.059,.022,.007]
+ [-.041,-.014,.089,.069,.002], [.022,.028,.059,.022,.007],
+ [-.026,.024,.009,-.030,.004], [.036,.036,.041,.002,-.003],
+ [.006,-.020,.046,.037,.004], [-.012,.048,-.028,.024,.001]
 ];
 export function features(h){
  const hash=Math.imul(h^(h>>>7),0x85ebca6b)>>>0;
  const t=k=>((hash>>>k&15)-7.5)/7.5;
- return {outline:hash%8,eyeGap:t(3),eyeSize:t(7),eyeY:t(11),noseWidth:t(15),
+ return {outline:((hash>>>8)&3)===0?8+((hash>>>18)&3):hash%8,eyeGap:t(3),eyeSize:t(7),eyeY:t(11),noseWidth:t(15),
   noseY:t(19),lipWidth:t(23),lipY:t(27),lipHeight:((h>>>2&15)-7.5)/7.5};
 }
 export function buildFor(p){
