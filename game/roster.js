@@ -191,7 +191,24 @@
   const minimum=Math.round(price*(starter?(cover>=2 ? .90:.93):(cover>=2 ? .80:.85)));
   return {price,starter,unavailable,minimum};
  }
- function bid(c,league,seller,id,action,world=[league]){
+ // Stable across re-opening the dialog and saved negotiations.
+ function negotiation(c,own,t,p,teams,years,week=c.market?.week||0){
+  const q=quote(c,t,p);
+  const rating=x=>Math.round(x.strength?.rating||70);
+  const gap=rating(own)-rating(t);
+  let seed=0;
+  for(const ch of p.id+":"+c.season+":"+Math.floor(week/3))seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+  const options=teams.filter(x=>x.id!==own.id&&x.id!==t.id&&Math.abs(rating(x)-p.overall)<=9);
+  const rival=options.length&&seed%100<(p.overall>=80?42:24)?options[seed%options.length]:null;
+  const rivalFee=rival?Math.round(q.price*(.9+(seed%9)/100)):0;
+  const willing=Math.max(10,Math.min(95,55+gap*2+(q.starter?-9:10)+(seed%25)-12));
+  const preferred=p.age>=31?2:p.age<24?4:3;
+  const base=root.ClubDesk.terms(c,p).wage;
+  const rivalWage=rival?Math.ceil(base*(1+(rating(rival)-rating(own))/200+(seed%10)/100)):0;
+  const demand=Math.ceil(base*(1+(55-willing)/220+Math.abs(years-preferred)*.05));
+  return {willing,preferred,rival:rival?.nameKo,rivalFee,rivalWage,minimum:Math.max(q.minimum,rivalFee),wage:Math.max(demand,rivalWage),gap};
+ }
+ function bid(c,league,seller,id,action,world=[league],input={}){
   const raw=world.find(l=>l.teams.some(t=>t.id===seller))?.teams.find(t=>t.id===seller),own=league.teams.find(t=>t.id===c.clubId);
   if(!raw?.players?.length||!own||league.id!==c.leagueId)throw Error("소속 리그를 확인하세요.");
   const t=withTeam(c,raw),p=t.players.find(q=>q.id===id),q=quote(c,t,p);
@@ -199,29 +216,34 @@
   if(action==="cancel"){delete bids[id];return {...c,bids};}
   if(!q||q.unavailable)throw Error("상대 구단에서 판매할 수 없는 선수입니다.");
   const balance=root.FIFOSEnhancement.ledger(c).balance;
-  if(["80","90","100"].includes(action)&&!old){
-   const amount=Math.round(q.price*Number(action)/100);
+  const terms=negotiation(c,own,t,p,league.teams,input.years||3,old?.opened??week);
+  if((["80","90","100"].includes(action)&&!old)||action==="offer"){
+   const amount=action==="offer"?input.fee:Math.round(q.price*Number(action)/100);
+   if(!Number.isSafeInteger(amount)||amount<1)throw Error("이적료를 1 EP 이상 정수로 입력하세요.");
    if(balance<amount)throw Error("보유 EP가 부족합니다.");
-   const floor=q.minimum;
-   bids[id]={seller,amount,fee:amount>=floor?amount:Math.round((q.price+floor)/2),until:week+3};
+   const floor=terms.minimum;
+   bids[id]={seller,amount,fee:amount>=floor?amount:Math.round((q.price+floor)/2),opened:old?.opened??week,until:old?.until??week+3};
    return {...c,bids};
   }
   if(!old||old.seller!==seller||old.until<=week)throw Error("협상 기한이 끝났습니다.");
   if(action==="counter"&&old.fee>old.amount&&!old.final){
-   const amount=Math.min(old.fee,Math.max(q.minimum,old.amount));
+   const amount=Math.min(old.fee,Math.max(terms.minimum,old.amount));
    if(balance<amount)throw Error("보유 EP가 부족합니다.");
    bids[id]={...old,amount,fee:amount,final:true};
    return {...c,bids};
   }
   if(action!=="sign"||!Number.isSafeInteger(old.fee)||old.fee<1||balance<old.fee)throw Error("계약 금액과 보유 EP를 확인하세요.");
+  const {years,wage}=input;
+  if(!Number.isInteger(years)||years<1||years>5||!Number.isSafeInteger(wage)||wage<1||wage>999999)throw Error("계약은 1~5시즌, 연봉은 1~999,999 EP로 입력하세요.");
+  if(wage<terms.wage)throw Error("선수가 "+years+"시즌 계약에 연봉 "+terms.wage.toLocaleString()+" EP를 요청했습니다.");
   const roster=withTeam(c,own);
   const used=new Set([...roster.players,...archived(c),...(c.freeAgents||[])].map(x=>x.shirtNumber));
   const shirtNumber=Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n));
   if(!shirtNumber||roster.players.some(x=>x.id===id))throw Error("선수단에 등록할 수 없습니다.");
   const player={...p,clubId:c.clubId,shirtNumber,registeredRound:c.round};
   delete bids[id];
-  return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years:3,wage:root.ClubDesk.terms(c,player).wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
-   signings:[...(c.signings||[]),{seller,fee:old.fee,player,week}]};
+  return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years,wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
+   signings:[...(c.signings||[]),{seller,fee:old.fee,player,week,years,wage}]};
  }
- root.FIFOSRoster={LEGEND_MARKET,marketLegend,signMarketLegend,bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
+ root.FIFOSRoster={LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);
