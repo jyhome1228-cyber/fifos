@@ -90,11 +90,41 @@ try{
  await button('선수팩');await page.locator('[data-pack-open="star-challenger"]').waitFor({timeout:45000});
  await click('[data-pack-open="star-challenger"]');await page.locator('#pack-reveal[open] .fe-card[data-edition="challenger"]').first().waitFor({timeout:30000});
  await page.locator('#pack-reveal[open] [data-pack-close]').last().waitFor({timeout:30000});await photo('reward');
- await page.locator('#pack-reveal[open] [data-pack-close]').last().click();
+ let source;
+ async function inspect(label,selector){
+  const card=page.locator(selector).first();
+  await card.scrollIntoViewIfNeeded();
+  const frame=await card.evaluate(async el=>{
+   const face=el.querySelector('.pack-face'),img=face.querySelector('img');
+   await img.decode();
+   const a=el.getBoundingClientRect(),b=face.getBoundingClientRect(),c=img.getBoundingClientRect();
+   return {source:[img.currentSrc,img.style.left,img.style.top],square:b.width/b.height,
+    head:(b.top-a.top)/a.height,edge:(b.right-a.right),size:b.width,
+    clipped:getComputedStyle(face).overflow==='hidden',
+    aligned:[(b.left-c.left)/b.width,(b.top-c.top)/b.height].every(n=>Math.abs(n-Math.round(n))<.02)};
+  });
+  console.log(label,frame);await photo(label);await width();
+  assert.ok(frame.source[0].includes('portrait418')&&frame.size>25&&frame.clipped&&frame.aligned&&Math.abs(frame.square-1)<.02&&frame.edge<=1,label);
+  if(label!=='row')assert.ok(frame.head>.13,label+' headroom');
+  source??=frame.source;assert.deepEqual(frame.source,source);
+ }
+ await inspect('award','#pack-reveal[open] .fe-card[data-series]');
+ const id=await page.locator('#pack-reveal [data-pack-register]').first().getAttribute('data-pack-register');
+ await click('#pack-reveal [data-pack-register]');
+ await click('[data-pack-register-confirm]');
+ await inspect('squad','.sq-hero-card .fe-card[data-series]');
+ const row=page.locator('[data-squad-select="'+id+'"] .squad-board-photo');
+ if(await row.isVisible())await inspect('row','[data-squad-select="'+id+'"] .squad-board-photo');
+ await click('.sq-hero-card');
+ await inspect('detail','.profile-card-stage .fe-card[data-series]');
+ await click('.squad-close:visible');
+ await button('전체 메뉴');await click('dialog.career-map [data-tab="star-up"]');
+ await page.locator('[data-sc-target]').selectOption(id);
+ await inspect('upgrade','.sc-target .fe-card[data-series]');
  await menu();await click('[data-legend-series="star-challenger"]');
  if(!await page.locator('[data-legend-owned]').isChecked())await page.locator('[data-legend-owned]').check();
  assert.equal(await page.locator('.legend-catalog-card').count(),1);
- assert.match(await page.locator('.legend-card-status').innerText(),/보유 중/);
+ assert.match(await page.locator('.legend-card-status').innerText(),/선수단 등록/);
  assert.match(await page.locator('.legend-catalog-head').innerText(),/1 \/ 418/);
  await checkCard('challenger');await width();await photo('owned');
  const results=await page.evaluate(()=>{

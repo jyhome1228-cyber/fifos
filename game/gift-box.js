@@ -66,11 +66,11 @@ function giftWelcomeAvailable(c){
   const countdown=box.querySelector(".gift-clock");
   if(countdown)countdown.textContent=clock(Math.ceil((D.step-a.elapsed%D.step)/1000)*1000);
   const fill=box.querySelector(".gift-time-progress");if(fill)fill.value=a.elapsed%D.step;
-  const signature=[r.day,r.seq,a.reached,a.received,a.total,status.day,status.week,status.games,status.weekendPaid,view.welcome,r.items.length].join("/");
+  const signature=[c.id,r.day,r.seq,a.reached,a.received,a.total,status.day,status.week,status.games,status.weekendPaid,view.welcome,r.items.length].join("/");
   if(box.dataset.signature===signature)return;
   box.dataset.signature=signature;
   const ready=[];
-  if(view.welcome)ready.push('<article class="inbox-row inbox-welcome">'+ticket()+'<div><strong>신규 감독 웰컴 리워드</strong><small><b class="gift-quantity">티켓 50장</b> · 선수팩 14개</small></div><button type="button" data-welcome-claim>받기</button></article>');
+  if(view.welcome)ready.push('<article class="inbox-row inbox-welcome">'+ticket()+'<div><strong>커리어 웰컴 리워드</strong><small><b class="gift-quantity">티켓 50장</b> · 선수팩 14개</small></div><button type="button" data-welcome-claim>받기</button></article>');
   if(view.ready)ready.push('<article class="inbox-row">'+ticket()+'<div><strong>접속 선물 '+view.ready+'개</strong><small><b class="gift-quantity">티켓 +'+a.total+'장</b>'+(a.older.length?' · 이전 미수령 포함':'')+'</small></div><button type="button" data-claim>모두 받기</button></article>');
   box.querySelector(".gift-inbox").innerHTML=ready.length?'<h3>받을 선물 <b>'+((view.welcome?1:0)+view.ready)+'</b></h3>'+ready.join(""):'<div class="gift-empty"><span aria-hidden="true">✓</span><strong>받을 선물이 없어요</strong></div>';
   const events=[];
@@ -101,7 +101,7 @@ function giftWelcomeAvailable(c){
      if(!D.welcomeAvailable(before,accountMode,records,accountInfo()))throw Error("이미 받은 웰컴 리워드입니다.");
      next={...before,welcomeBundle:1,welcomeLate:true};
      if(accountMode==="cloud")await accountApi.claimWelcome(before,next);
-     else{core.update(careerStorage(),before,next);try{localStorage.setItem("fe.welcome.received.v1","1")}catch{}}
+     else core.update(careerStorage(),before,next);
      gained="웰컴 리워드 지급 · 티켓 50장 + 선수팩 14개";
     }else{
      next=D.claim(before,D.load(before));if(next===before)return;

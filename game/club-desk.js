@@ -43,12 +43,10 @@
   const received=Math.min(4,Math.max(0,c.giftDays?.[r.day]||legacy));
   return {elapsed,reached,received,pending,older,total:r.items.reduce((sum,x)=>sum+x.value,0),complete:received===4};
  }
- // Welcome entitlement is independent of the selected career; QA never receives it.
- function welcomeAvailable(c,mode,records=[],info={}){
-  if(c?.qaScenario||c?.welcomeBundle===1||records.some(x=>x.welcomeBundle===1))return false;
-  if(mode==="cloud")return info.welcomePending===true;
-  if(mode!=="local")return false;
-  try{return localStorage.getItem("fe.welcome.received.v1")!=="1"}catch{return false}
+ // The welcome receipt travels with this career, even when copied to cloud.
+ function welcomeAvailable(c,mode,records=[]){
+  if(!["local","cloud"].includes(mode)||c?.qaScenario||c?.welcomeBundle===1)return false;
+  return !c||!!c.id&&!records.some(x=>x.id===c.id&&x.welcomeBundle===1);
  }
  function giftView(c,r,status,welcome){
   const a=attendance(c,r),next=a.reached<4?a.reached+1:0;

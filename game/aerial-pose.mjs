@@ -56,14 +56,17 @@ export function aerialPose(slot,release,scale,ball,rival){
  const lift=Math.max(0,1-(t/flight)**2)*(1-stoop);
  const tuck=smooth(-flight-.18,-flight-.07,t)*(1-smooth(-flight-.07,-flight+.025,t));
  const land=smooth(flight-.04,flight+.08,t)*(1-smooth(flight+.08,flight+.23,t));
- const snap=smooth(-.14,.07,t)*(1-smooth(.07,.31,t));
+ // The chest drives first, the neck follows through at contact.
+ const wind=smooth(-.29,-.16,t)*(1-smooth(-.16,-.025,t));
+ const snap=smooth(-.155,.025,t)*(1-smooth(.05,.31,t));
+ const nod=smooth(-.085,.055,t)*(1-smooth(.07,.27,t));
  const load=(tuck+land)*(1-stoop)+.68*stoop*smooth(-.28,-.05,t)*(1-smooth(.06,.3,t));
  side(bones,3,-1,!rival,load,lift,w);
  side(bones,8,1,rival,load,lift,w);
  const drive=release.header&&!rival?1:0;
- const pitch=.23*load-(.11+.055*drive)*lift+((rival?.085:.24)+.28*stoop+.08*drive)*snap;
+ const pitch=.23*load-.085*drive*wind-(.11+.055*drive)*lift+((rival?.085:.24)+.28*stoop+.08*drive)*snap;
  bones[0].rotateX(w*pitch*.55);bones[1].rotateX(w*pitch*.45);
- bones[2].rotateX(w*(.2*snap-.18*load-.12*lift));
+ bones[2].rotateX(w*(.18*nod-.15*load-.09*lift-.065*drive*wind));
  if(rival&&release.impact){
   const {nx,ny,strength}=release.impact,yaw=slot.root.rotation.y;
   const jolt=w*strength*smooth(0,.12,release.age)*(1-smooth(.16,.46,release.age));
@@ -73,7 +76,8 @@ export function aerialPose(slot,release,scale,ball,rival){
  // Track the cross, then turn the shoulders and neck through the header.
  const angle=release.incomingYaw-(rival?release.aerial?.yaw:release.yaw);
  const turn=Number.isFinite(angle)?clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-1.34,1.34)*w*(1-smooth(-.13,.12,t)):0;
- bones[1].rotateY(.36*turn);bones[2].rotateY(.64*turn);
+ bones[1].rotateY(.46*turn);bones[2].rotateY(.54*turn);
+ bones[1].rotateZ(-.085*turn*lift);
  slot.root.updateMatrixWorld(true);
  const floor=Math.min(studs(bones[5]),studs(bones[10]));
  const rise=peak*lift+(.009*scale-floor)*(floor<0?1:w);

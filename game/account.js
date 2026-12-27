@@ -63,18 +63,16 @@ async function loadSlot(uid,slot){
  }
  throw Error("다른 기기에서 저장 중입니다. 다시 불러와 주세요.");
 }
-async function writeSlot(uid,slot,expected,record,claims=[],existingWelcome=false){
+async function writeSlot(uid,slot,expected,record,claims=[]){
  const packed=await packCareer(record);
  return runTransaction(db,async tx=>{
   const r=ref(uid,slot),old=await tx.get(r),m=old.exists()?old.data():null;
   if(m)checkHeader(m);
   if((m?.revision||0)!==expected||(m&&m.careerId!==record.id))throw Error("다른 기기에서 커리어가 변경되었습니다. 기존 클라우드 저장을 덮어쓰지 않았습니다.");
-  const welcome=record.welcomeBundle===1&&(!m||existingWelcome);
-  if(claims.length||welcome){
+  if(claims.length){
    const owner=doc(db,"users",uid),profile=await tx.get(owner),paid=profile.data()?.managerPrizes||[];
    if(claims.some(id=>paid.includes(id)))throw Error("이미 다른 커리어에서 받은 업적 보상입니다. 다시 로그인해 주세요.");
-   if(welcome&&(profile.data()?.welcomePending===false||profile.data()?.welcomeCareer||!profile.exists()))throw Error("이미 가입 보상을 받은 계정입니다. 다시 로그인해 주세요.");
-   tx.update(owner,{...(claims.length?{managerPrizes:[...new Set([...paid,...claims])]}:{}),...(welcome?{welcomePending:false,welcomeCareer:record.id}:{})});
+   tx.update(owner,{managerPrizes:[...new Set([...paid,...claims])]});
   }
   const revision=expected+1;
   for(let i=0;i<packed.parts.length;i++)tx.set(part(uid,slot,i),{revision,data:packed.parts[i]});
@@ -94,7 +92,7 @@ async function profile(user){
  return runTransaction(db,async tx=>{
   const old=await tx.get(r);
   tx.set(r,{email:user.email||"",displayName:user.displayName||"",providerId:"password",isAnonymous:false,updatedAt:serverTimestamp(),...(!old.exists()?{createdAt:serverTimestamp(),welcomePending:true}:{})},{merge:true});
-  return {welcomePending:!old.exists()||(old.data().welcomePending!==false&&!old.data().welcomeCareer),managerPrizes:old.data()?.managerPrizes||[]};
+  return {managerPrizes:old.data()?.managerPrizes||[]};
  });
 }
 // Pending account snapshots are stored in IndexedDB, never in the shared legacy save key.
@@ -143,7 +141,7 @@ function makeSession(uid,loaded,user){
    let entry=s.slots.find(x=>x.record?.id===record.id);if(!entry)entry=s.slots.find(x=>!x.record);
    if(!entry)throw Error("저장 슬롯이 모두 사용 중입니다.");
    if(same(entry.record,record))continue;
-   if(record.welcomeBundle===1)s.welcomePending=false;entry.record=record;const old=s.pending.get(entry.slot);s.pending.set(entry.slot,{record,expected:old?.expected??entry.revision});
+   entry.record=record;const old=s.pending.get(entry.slot);s.pending.set(entry.slot,{record,expected:old?.expected??entry.revision});
   }
    schedule(s);
   },
@@ -168,7 +166,7 @@ async function activeAdmin(user){
 async function useAccount(user,epoch){
  phase="loading";lastError="";listener();
  try{
-  const {welcomePending,managerPrizes}=await profile(user);
+  const {managerPrizes}=await profile(user);
   const [loaded,isAdmin]=await Promise.all([Promise.all(SLOT_IDS.map(slot=>loadSlot(user.uid,slot))),activeAdmin(user)]);
   if(epoch!==authEpoch||auth.currentUser?.uid!==user.uid)return;
   const s=makeSession(user.uid,loaded,user);
@@ -189,7 +187,6 @@ async function useAccount(user,epoch){
   }
   if(epoch!==authEpoch||auth.currentUser?.uid!==user.uid)return;
   s.managerPrizes=managerPrizes;s.isAdmin=isAdmin;
-  s.welcomePending=welcomePending&&!s.slots.some(x=>x.record?.welcomeBundle===1);
   session=s;phase="cloud";listener();publish(s);if(s.pending.size&&!s.error)schedule(s);
  }catch(error){if(epoch!==authEpoch)return;phase="error";lastError=accountError(error);listener();}
 }
@@ -203,7 +200,7 @@ export function connect(onChange){
   useAccount(user,epoch);
  },error=>{phase="error";lastError=accountError(error);listener();});
 }
-export function view(){return {isAdmin:!!session?.isAdmin,managerPrizes:session?.managerPrizes||[],welcomePending:!!session?.welcomePending,phase,error:lastError,uid:session?.uid,email:session?.user.email||"",signedIn:!!auth.currentUser&&!auth.currentUser.isAnonymous,saveError:session?.error||"",count:session?.slots.filter(x=>x.record).length||0,pending:session?.pending.size||0};}
+export function view(){return {isAdmin:!!session?.isAdmin,managerPrizes:session?.managerPrizes||[],phase,error:lastError,uid:session?.uid,email:session?.user.email||"",signedIn:!!auth.currentUser&&!auth.currentUser.isAnonymous,saveError:session?.error||"",count:session?.slots.filter(x=>x.record).length||0,pending:session?.pending.size||0};}
 export const storage=()=>session?.storage;
 export async function login(email,password,signup){return signup?createUserWithEmailAndPassword(auth,email,password):signInWithEmailAndPassword(auth,email,password);}
 export async function reset(email){return sendPasswordResetEmail(auth,email);}
@@ -225,22 +222,22 @@ export async function claimManagerPrizes(before,next,claims){
  try{
   const revision=await writeSlot(s.uid,entry.slot,entry.revision,next,claims);
   if(!current(s))throw Error("계정이 바뀌었습니다. 다시 로그인해 수령 기록을 확인하세요.");
-  entry.revision=revision;entry.record=next;if(next.welcomeBundle===1)s.welcomePending=false;s.managerPrizes=[...new Set([...s.managerPrizes,...claims])];
+  entry.revision=revision;entry.record=next;s.managerPrizes=[...new Set([...s.managerPrizes,...claims])];
  }finally{s.claiming=false;s.busy=false;publish(s);}
 }
 export async function claimWelcome(before,next){
  const s=session;
- if(!s||!current(s)||!s.welcomePending||before?.qaScenario||before?.welcomeBundle===1||next?.welcomeBundle!==1||before?.id!==next?.id)throw Error("이미 받은 보상이거나 수령할 수 없습니다.");
+ if(!s||!current(s)||before?.qaScenario||before?.welcomeBundle===1||next?.welcomeBundle!==1||before?.id!==next?.id)throw Error("이미 받은 보상이거나 수령할 수 없습니다.");
  if(s.error||s.deleting||s.claiming||s.busy)throw Error("클라우드 저장이 끝난 뒤 다시 시도해 주세요.");
  if(s.pending.size)await flush(s);
- if(!current(s)||s.error||s.pending.size||s.busy||s.deleting||s.claiming||!s.welcomePending)throw Error("클라우드 저장 상태를 확인해 주세요.");
+ if(!current(s)||s.error||s.pending.size||s.busy||s.deleting||s.claiming)throw Error("클라우드 저장 상태를 확인해 주세요.");
  const entry=s.slots.find(x=>x.record?.id===before.id);
- if(!entry||!same(entry.record,before)||s.slots.some(x=>x.record?.welcomeBundle===1))throw Error("수령 기록이 변경되었습니다. 다시 로그인해 주세요.");
+ if(!entry||entry.record.welcomeBundle===1||!same(entry.record,before))throw Error("수령 기록이 변경되었습니다. 다시 로그인해 주세요.");
  s.claiming=true;s.busy=true;
  try{
-  const revision=await writeSlot(s.uid,entry.slot,entry.revision,next,[],true);
+  const revision=await writeSlot(s.uid,entry.slot,entry.revision,next);
   if(!current(s))throw Error("계정이 변경되었습니다. 다시 로그인해 주세요.");
-  entry.revision=revision;entry.record=next;s.welcomePending=false;
+  entry.revision=revision;entry.record=next;
  }finally{s.claiming=false;s.busy=false;publish(s);}
 }
 export async function deleteCareer(id,confirmation){
