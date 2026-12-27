@@ -107,12 +107,23 @@ html.fe-watching #game-app #live-broadcast{
 .fe-watching #game-app #live-broadcast :is(#broadcast-command,#broadcast-manager){
  position:absolute!important;inset:auto var(--right) calc(var(--bottom) + 48px) auto!important;display:block!important;
  width:min(395px,100% - var(--left) - var(--right))!important;min-width:0!important;min-height:0!important;
- max-height:calc(100% - var(--bottom) - var(--top) - 48px)!important;overflow:auto!important;overscroll-behavior:contain;
+ max-height:calc(100% - var(--bottom) - var(--top) - 90px)!important;overflow:auto!important;overscroll-behavior:contain;
  box-sizing:border-box;margin:0!important;border:0!important;padding:0!important;background:white;color:#102640;box-shadow:0 6px 25px #00132750;z-index:10!important}
 .fe-watching #game-app #live-broadcast #broadcast-manager{width:min(760px,100% - var(--left) - var(--right))!important}
 .fe-watching #game-app #live-broadcast:not(.fe-orders) #broadcast-command,
 .fe-watching #game-app #live-broadcast #broadcast-manager:empty{display:none!important}
-.fe-tv,.fe-change{position:absolute;left:var(--left,10px);pointer-events:none;z-index:9500;color:#fff;background:#071b34f7;font:700 clamp(12px,1.5vmin,16px)/1.2 Pretendard,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 3px 14px #03112333}
+/* Keep the clock visible over the short landscape substitution drawer. */
+.fe-watching #game-app #live-broadcast #broadcast-manager .broadcast-sub-actions{
+ position:sticky;bottom:0;z-index:3;margin:0;padding:6px 0;background:#fff;border-top:1px solid #dce4ee}
+.fe-watching #game-app #live-broadcast #broadcast-manager .broadcast-player-list{max-height:clamp(106px,31dvh,378px)}
+.fe-watching #game-app #live-broadcast #broadcast-manager .broadcast-sub-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0}
+.fe-watching #game-app #live-broadcast #broadcast-manager .broadcast-sub-grid>div{min-width:0}
+@media(max-height:480px){
+ .fe-watching #game-app #live-broadcast #broadcast-manager-panel{padding:6px 10px}
+ .fe-watching #game-app #live-broadcast #broadcast-manager-panel .broadcast-panel-head{display:none}
+ .fe-watching #game-app #live-broadcast #broadcast-manager-panel .sub-review{margin:3px 0;padding:4px}
+}
+.fe-tv,.fe-change{position:absolute;left:var(--left,10px);pointer-events:none;z-index:9500;color:#fff;background:#071b34f7;font:700 clamp(13px,1.8vmin,17px)/1.2 Pretendard,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 3px 14px #03112333}
 .fe-tv{top:var(--top);display:flex;align-items:stretch;max-width:calc(100% - var(--left) - var(--right))}
 .fe-tv span{display:block;padding:.66em .8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fe-tv span:first-child{border-left:5px solid var(--broadcast-home)}
@@ -120,13 +131,19 @@ html.fe-watching #game-app #live-broadcast{
 .fe-tv span:nth-child(2){background:#fff;color:#06172e;font-weight:900;letter-spacing:.06em}
 .fe-tv span:nth-child(even){flex:none}
 .fe-tv span:last-child{background:#173957}
-.fe-change{bottom:calc(var(--bottom,6px) + 47px);max-width:80%;padding:10px 16px;border-left:4px solid var(--stripe);font-size:13px}
+.fe-change{bottom:calc(var(--bottom,6px) + 47px);width:min(305px,calc(100% - 24px));max-width:92%;box-sizing:border-box;padding:10px 14px;border-left:4px solid var(--stripe);font-size:13px}
 .fe-change span{display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fe-change span:first-child{margin:0;color:#bdd3eb;font-size:11px}
-.fe-change span:nth-child(2){color:#80efbe}
-.fe-change span:last-child{color:#ff9a9a}
+.fe-change span:nth-child(n+2){color:#fff;line-height:1.3}
+.fe-change span:nth-child(n+2)::before{display:inline-block;width:54px;font-size:11px;letter-spacing:.03em}
+.fe-change span:nth-child(2)::before{content:"▲ IN";color:#80efbe}
+.fe-change span:last-child::before{content:"▼ OUT";color:#ff9a9a}
+.fe-tv span[data-red]::after{content:attr(data-red);display:inline-block;margin-left:5px;background:#c52b39;color:white;font-size:10px;padding:1px 3px}
+.fe-tv span:last-child{min-width:5.3em;text-align:center}
+@media(max-width:480px){.fe-change{font-size:12px}.fe-tv{font-size:12px}}
+
 @media(prefers-reduced-motion:no-preference){.fe-change{animation:fe-in .24s ease-out}}
-@keyframes fe-in{from{opacity:0;transform:translateX(-12px)}}
+@keyframes fe-in{from{opacity:0;transform:translateY(7px)}}
 @media(max-width:480px){.fe-tv span{padding:.65em .45em}}
 .fe-watching #game-app #live-broadcast.fe-orders #broadcast-manager{display:none!important}
 #game-app #live-broadcast .broadcast-pitch-wrap{position:relative}
@@ -149,8 +166,13 @@ html.fe-watching #game-app #live-broadcast{
   const phase=find('.broadcast-phase');
   const clock=phase?.querySelector('b')?.textContent||'';
   const added=phase?.querySelector('small')?.textContent.match(/\d+/)?.[0];
-  const half=phase?.textContent.includes('후반')?'후반':phase?.textContent.includes('전반')?'전반':'';
+  const half=phase?.textContent.includes('전반 종료')?'HT':phase?.textContent.includes('후반')?'후반':phase?.textContent.includes('전반')?'전반':'';
   const name=side=>find('.broadcast-team.'+side+' .broadcast-team-title strong')?.textContent||'';
+  for(const [i,side] of [[0,'home'],[2,'away']]){
+   const red=root.querySelectorAll('.broadcast-team.'+side+' .broadcast-red-card').length;
+   if(red)board.children[i].dataset.red=String(red);
+   else board.children[i].removeAttribute('data-red');
+  }
   const score=find('.broadcast-score-center>strong')?.textContent.replace(':',' – ');
   [name('home'),score,name('away'),[half,clock,added&&!clock.includes('+')?'+'+added:''].filter(Boolean).join(' ')].forEach((value,i)=>{
    if(board.children[i].textContent!==value)board.children[i].textContent=value||'';
@@ -224,10 +246,11 @@ html.fe-watching #game-app #live-broadcast{
     const {side,minute,out,incoming}=queue.shift();
     const team=app.querySelector('.broadcast-team.'+side+' .broadcast-team-title strong')?.textContent||'';
     const strip=document.createElement('div');
+    strip.setAttribute('aria-label',team+' '+minute+' 교체 투입 '+incoming+', 교체 아웃 '+out);
     strip.className='fe-change';strip.setAttribute('role','status');
     strip.style.setProperty('--stripe','var(--broadcast-'+side+')');
-    for(const text of [minute+'  ·  '+team+'  선수 교체','▲ IN   '+incoming,'▼ OUT   '+out]){
-     const line=document.createElement('span');line.textContent=text;strip.append(line);
+    for(const text of [minute+'  ·  '+team+'  선수 교체',incoming,out]){
+     const line=document.createElement('span');line.textContent=text;line.title=text;strip.append(line);
     }
     pitch.append(strip);
     timer=setTimeout(()=>{strip.remove();show()},4600);
