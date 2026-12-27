@@ -1,0 +1,63 @@
+/* FORZA ELEVEN — collector editions, shared by the encyclopedia,
+   squad, pack reveal, inventory and transfers. Mini portraits stay unframed. */
+.fe-card.card-art[data-edition]{
+ --collector-edge:#b99855;--collector-bright:#fff2bb;--collector-ink:#3b2a12;--collector-label:#f5d78a;
+ --collector-plate:linear-gradient(118deg,#322919 0%,#171b25 34%,#0b1727 100%);
+ --collector-field:radial-gradient(ellipse at 57% 46%,#fff9e9 0%,#f7e4ae 51%,#c49349 100%);
+ --collector-pattern:linear-gradient(125deg,transparent 0 21%,#ffffffa6 21.3% 21.9%,transparent 22.1% 45%,#754a2b29 45.2% 45.6%,transparent 45.8% 100%),repeating-linear-gradient(132deg,#91642d1b 0 1px,transparent 1px 6px);
+}
+.fe-card.card-art[data-edition="challenger"]{
+ --collector-edge:#8dbfe7;--collector-bright:#e5fbff;--collector-ink:#f1fbff;--collector-label:#b8e9ff;
+ --collector-plate:linear-gradient(118deg,#214963 0%,#102b48 36%,#071729 100%);
+ --collector-field:radial-gradient(ellipse at 58% 45%,#547ea4 0%,#254a71 41%,#101f3c 78%,#070f20 100%);
+ --collector-pattern:linear-gradient(125deg,transparent 0 17%,#d8f4ff77 17.3% 17.7%,transparent 18% 47%,#eefaff30 47.2% 48%,transparent 48.2% 100%),repeating-linear-gradient(132deg,#bce8ff13 0 1px,transparent 1px 6px);
+}
+/* This sheet loads after the pack themes. Scope the reveal as well, so 
+   a generic silver or gold modal cannot replace the collection design. */
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]){
+ border:1px solid var(--collector-edge);background:var(--collector-field);
+ box-shadow:inset 0 0 0 1px var(--collector-bright),0 3px 10px #07152535;
+ color:var(--collector-ink);isolation:isolate;overflow:hidden;
+}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition])::before{
+ content:"";position:absolute;inset:0;z-index:0;opacity:.86;mask-image:none;pointer-events:none;
+ background:var(--collector-pattern);
+}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition])::after{
+ content:"";position:absolute;inset:1.9%;border:1px solid var(--collector-bright);
+ box-shadow:inset 0 0 0 1px #0c1a3355,0 0 0 1px var(--collector-edge);z-index:5;pointer-events:none;
+}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-frame{color:var(--collector-edge);opacity:.85}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-portrait{
+ bottom:22.1%;width:96%;left:2%;mix-blend-mode:normal;
+ --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 92%,transparent 100%);
+}
+:is(.fe-card.card-art[data-edition="legend"],#game-app .fe-card.card-art[data-edition="legend"],#game-app #pack-reveal .fe-card.card-art[data-edition="legend"]) .card-portrait{mix-blend-mode:multiply}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-rating{
+ color:var(--collector-ink);left:8%;top:6.5%;text-shadow:0 1px 2px #ffffff90;z-index:4;
+}
+:is(.fe-card.card-art[data-edition="challenger"],#game-app .fe-card.card-art[data-edition="challenger"],#game-app #pack-reveal .fe-card.card-art[data-edition="challenger"]) .card-rating{text-shadow:0 1px 4px #061426,0 0 1px #061426}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-rating strong{
+ font-size:23cqw;line-height:.95;font-weight:900;letter-spacing:-.065em;color:inherit;
+}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-rating-value[data-wide="true"] strong{font-size:20cqw}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-rating>.card-position{font-size:8cqw;margin-top:7%;color:inherit}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-edition-mark{
+ width:21%;height:16%;top:5.5%;right:6.5%;object-fit:contain;filter:drop-shadow(0 1px 2px #0b172b50);
+}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-name{
+ height:22%;padding:3% 6% 3%;gap:3%;background:var(--collector-plate);border-top:1px solid var(--collector-bright);color:#fff;z-index:3;
+}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-name strong{
+ font-size:8cqw;font-weight:850;line-height:1.12;color:#fff;text-align:center;word-break:keep-all;overflow-wrap:anywhere;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-name>span{
+ font-size:5.1cqw;line-height:1.1;letter-spacing:.025em;font-weight:750;color:var(--collector-label)!important;
+}
+:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-name .fe-stars{font-size:4.8cqw;line-height:1;gap:2px}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) .legend-catalog-card:hover .fe-card[data-edition]{
+  box-shadow:inset 0 0 0 1px var(--collector-bright),0 5px 16px #07152555;
+ }
+}

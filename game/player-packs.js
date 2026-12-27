@@ -598,6 +598,9 @@
  // vector frame, hidden collection line or full-size profile controls.
  function batchTile(p,base,lead){
   const thumb=preview(p,base,lead),g=grade(p);
+  // Premium receipts reuse the full collector frame while keeping the small
+  // atlas thumbnails; standard batch cards keep the lightweight renderer.
+  if(root.FIFOSPlayerCards?.edition(p))return '<span class="pack-player-card unified-pack-card" data-grade="'+g.id+'" style="--rarity:'+g.color+'">'+root.FIFOSPlayerCards.art(p,null,base,{portraitHtml:face(p,base,true,thumb),caption:g.name})+'</span>';
   return '<span class="pack-player-card unified-pack-card" data-grade="'+g.id+'" style="--rarity:'+g.color+'">'+
    '<span class="card-art fe-card"><span class="card-portrait card-face-custom">'+face(p,base,true,thumb)+'</span>'+
    '<span class="card-rating"><strong>'+esc(p.overall)+'</strong><span class="card-position">'+esc(p.position)+'</span></span>'+
@@ -805,3 +808,4 @@
  }
  root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,awardReward,rewardLabel,packQuantity,seasonRewards,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,marketInSquad,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
 })(globalThis);
+

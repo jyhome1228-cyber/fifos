@@ -57,3 +57,22 @@
 .legend-profile-stats i{grid-column:1/-1;height:4px;background:linear-gradient(90deg,#346485 var(--stat),#d2dde5 var(--stat))}
 @media(max-width:800px){.legend-catalog-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:8px}.legend-catalog-results,.legend-catalog-tools{padding:12px}.legend-catalog-head{padding:12px}.legend-catalog-series{gap:5px}}
 @media(max-width:480px){.legend-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:7px}.legend-catalog-filters{flex-wrap:wrap;gap:4px}.legend-catalog-filters label{min-height:30px}.legend-catalog-search{flex:1 0 100%;width:100%}.legend-catalog-series button{flex:1 1 auto!important;min-height:38px!important;padding:7px 8px!important}.legend-catalog-head h2{font-size:16px}.legend-catalog-head strong{font-size:15px}.legend-profile-body{grid-template-columns:1fr;padding:14px;gap:15px}.legend-profile-card{width:min(160px,60%);margin:auto}.legend-profile-data{gap:10px}.legend-profile-name h3{font-size:20px}}
+
+
+/* Special editions: separate collections, larger artwork and club search. */
+.legend-catalog-summary{display:grid;grid-template-columns:1fr 1fr;background:#102439;color:#fff;gap:1px;border-bottom:1px solid #cad7df}
+.legend-catalog-summary>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;background:#182f46;font-size:13px;font-weight:650}
+.legend-catalog-summary strong{font-size:19px;font-weight:850;font-variant-numeric:tabular-nums}
+.legend-catalog-summary .legend-count-gold{border-bottom:2px solid #d9b66e;color:#f6d990}
+.legend-catalog-summary .legend-count-blue{border-bottom:2px solid #86c9ed;color:#c2ebff}
+#game-app .legend-catalog-series [data-legend-series="star-challenger"]{border-top-color:#74b3df}
+#game-app .legend-catalog-series [data-legend-series="star-challenger"][aria-pressed=true]{background:#163d5d;color:#fff;border-color:#163d5d;box-shadow:inset 0 -3px #a9ddfc}
+.legend-catalog-filters{flex-wrap:wrap}
+.legend-catalog-filters .legend-club-filter[hidden]{display:none!important}
+.legend-club-filter select{min-height:38px;min-width:0;max-width:260px;border:1px solid #c4d3dd;border-radius:0;padding:6px 8px;color:#17364d;background:#fff;font:inherit}
+.legend-catalog-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;background:#e5ecf1}
+#game-app .legend-catalog-card{padding:5px;gap:3px;border-color:#d4dfe6}
+.legend-catalog-card[data-collection="star-challenger"] .legend-card-status[data-owned=true]{color:#205777;background:#e4f4ff}
+.legend-profile-dialog:has(.fe-card[data-edition="challenger"]) .legend-profile-series{color:#2b6389}
+@media(max-width:800px){.legend-catalog-grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px}.legend-catalog-summary>div{padding:10px 12px}}
+@media(max-width:480px){.legend-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.legend-catalog-summary strong{font-size:16px}.legend-catalog-summary>div{padding:10px 12px;font-size:12px}.legend-catalog-filters .legend-club-filter{width:100%;justify-content:space-between;gap:8px}.legend-club-filter select{flex:1;max-width:none}.legend-profile-card{width:min(200px,72%)}}

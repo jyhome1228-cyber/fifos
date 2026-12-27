@@ -1,0 +1,58 @@
+name: Collector cards and encyclopedia QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'player-cards.js'
+      - 'premium-player-cards.css'
+      - 'game/legend-catalog.*'
+      - 'game/player-packs.js'
+      - 'tests/collector-*.test.*'
+      - '.github/workflows/collector-card-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [pc, mobile]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/collector-editions.test.cjs tests/legend-catalog.test.cjs tests/player-cards.test.cjs
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Select deployed revision
+        id: target
+        run: |
+          for i in $(seq 1 30); do
+            html=$(curl -fsSL --max-time 10 'https://forzaeleven.com/game/?collector-qa=1' || true)
+            if printf '%s' "$html" | grep -qF 'premium-player-cards.css?v=collector2'; then
+              echo 'url=https://forzaeleven.com' >> "$GITHUB_OUTPUT"
+              echo 'Testing production' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo 'url=http://127.0.0.1:8765' >> "$GITHUB_OUTPUT"
+          echo 'Testing checkout; deployment not confirmed' >> "$GITHUB_STEP_SUMMARY"
+      - name: Test all collections and card ownership in actual game UI
+        env:
+          COLLECTOR_QA_URL: ${{ steps.target.outputs.url }}
+          COLLECTOR_QA_DEVICE: ${{ matrix.device }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/collector-http.log 2>&1 &
+          node tests/collector-browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: collector-${{ matrix.device }}
+          path: collector-*.png
+          if-no-files-found: warn
