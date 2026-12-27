@@ -197,21 +197,16 @@ html.fe-watching #game-app #live-broadcast{
 .fe-focus .fe-call-body>b{font-size:22px}
 .fe-focus .fe-call[data-kind=goal] .fe-call-head b{font-weight:950;color:#0054a0}
 .fe-change,.fe-log{width:min(338px,100% - var(--left,8px) - var(--right,8px));bottom:calc(var(--bottom,6px) + 50px);background:linear-gradient(105deg,#07172dfc,#112f50f5);overflow:hidden}
-.fe-change{border-left:4px solid var(--stripe);padding-bottom:6px;z-index:9502}
-.fe-change header,.fe-log header{padding:5px 11px;gap:9px;background:#eef5fd;color:#081d38;font-size:12px}
 .fe-change header time{margin-left:auto;white-space:nowrap}
-.fe-change header em{font-style:normal;flex:none;color:#426183}
-.fe-change section{display:grid;grid-template-columns:52px 1fr;padding:7px 12px 0;align-items:center}
-#live-broadcast .fe-change img{width:40px;height:40px;object-fit:contain;grid-row:span 2}
-.fe-player{min-width:0;grid-column:2;gap:7px;font-size:15px;line-height:1.7}
-.fe-player i{font:800 11px Arial;letter-spacing:.02em;min-width:28px}
+.fe-change header em{font-style:normal;flex:none}
+.fe-player i{font:800 11px Arial;letter-spacing:.02em}
 .fe-player svg{width:16px;height:16px;flex:none}
 .fe-player.in{color:#66efba}
 .fe-player.out{color:#ff8090}
 .fe-player.in b{color:white}
 .fe-player.out b{color:#d4e1f2}
 .fe-log{width:min(380px,100% - var(--left) - var(--right));max-height:calc(100% - var(--bug) - var(--top) - var(--bottom) - 90px);overflow:auto;overscroll-behavior:contain;pointer-events:auto}
-.fe-log header{display:flex;align-items:center;position:sticky;top:0}
+.fe-log header{padding:5px 11px;gap:9px;background:#eef5fd;color:#081d38;font-size:12px;display:flex;align-items:center;position:sticky;top:0}
 .fe-log-row{gap:9px;padding:9px 11px;font-size:13px;border-top:1px solid #ffffff21}
 .fe-log-row time{min-width:32px;color:#a7c6eb}
 .fe-log-row span{flex:none;color:#d0e5ff;font-size:12px}
@@ -245,11 +240,9 @@ html.fe-watching #game-app #live-broadcast{
  .fe-change section{padding-top:4px}
 }
 @media(prefers-reduced-motion:no-preference){
- .fe-change,.fe-log{animation:fe-in .23s ease-out}
- .fe-tv .fe-tally.fe-scored{animation:fe-score-hit 1s ease-out}
+ .fe-log{animation:fe-in .23s ease-out}
 }
 @keyframes fe-in{from{opacity:0;transform:translateY(7px)}}
-@keyframes fe-score-hit{from{background:#ffdf86}to{background:#eef5ff}}
 /* The 3D renderer recalculates camera aspect on resize. Keep the 2D pitch at its native ratio. */
 @media (orientation:portrait) and (min-height:610px){
  #game-app #live-broadcast .broadcast-pitch-wrap.fe-focus #broadcast-pitch3d{
@@ -264,6 +257,59 @@ html.fe-watching #game-app #live-broadcast{
 }
 @media(max-width:365px){.fe-focus .fe-network{display:none}}
 @media(min-width:1001px){.fe-tv{max-width:calc(100% - var(--left) - var(--right) - 176px)}}
+.fe-tv{background:linear-gradient(105deg,#08172e,#122d51 52%,#09182e);box-shadow:inset 0 1px #ffffff36,0 3px 14px #00132d29}
+.fe-tv .fe-side{padding-inline:16px;--kit:var(--broadcast-home)}
+.fe-tv .fe-away{--kit:var(--broadcast-away)}
+.fe-tv .fe-side::after{background:var(--kit);left:8%;right:8%;height:4px;transform:skewX(-28deg);box-shadow:0 -1px #ffffff36}
+.fe-tv .fe-tally{background:linear-gradient(115deg,#fff,#e3ecfa);gap:.34em;line-height:1;min-width:calc(var(--bug)*1.85);letter-spacing:-.045em}
+.fe-tally i{height:.14em;width:.36em;background:#6c819d}
+.fe-tally b{min-width:.6em;text-align:center;font-weight:900}
+.fe-tv .fe-time{background:#08172f;border-left:1px solid #ffffff30}
+.fe-time time{font-size:1.1em;letter-spacing:.01em}
+.fe-time small{color:#9dc7ee}
+.fe-tv .fe-league{background:linear-gradient(110deg,white,#edf3fa)}
+.fe-change{--face:52px;width:min(368px,100% - var(--left,8px) - var(--right,8px));border:0;padding:0;box-shadow:0 6px 18px #00122640}
+.fe-change header{gap:9px;height:34px;box-sizing:border-box;background:#0a1c37;color:#fff;padding:0 12px;border-left:5px solid var(--stripe);font-size:13px}
+.fe-change header em{color:#b9d3ef;font-size:11px;letter-spacing:.01em}
+#live-broadcast .fe-change header img{width:23px;height:23px;object-fit:contain}
+.fe-change section{display:block;padding:0}
+.fe-change .fe-player{display:flex;position:relative;gap:9px;padding:0 12px 0 0;height:var(--face);line-height:1.15;overflow:hidden}
+.fe-change .fe-player.in{background:linear-gradient(110deg,#174363,#0d2b4d)}
+.fe-change .fe-player.out{background:#0a203bf7;border-top:1px solid #ffffff25}
+.fe-player .fe-face{position:relative;width:var(--face);height:var(--face);flex:none;overflow:hidden;background:linear-gradient(135deg,#fff,#bfd0e4);color:#162846}
+#live-broadcast .fe-face .squad-portrait{display:block;width:100%;height:100%;position:relative}
+.fe-face .squad-initials{font-size:13px}
+.fe-player .fe-number{font-size:21px;font-weight:850;text-align:center;color:white;min-width:1.4em}
+.fe-change .fe-player b{flex:1;font-size:15px;letter-spacing:-.025em}
+.fe-change .fe-player i{min-width:24px;font-size:11px}
+.fe-change .fe-player svg{margin-right:-6px}
+.fe-change::after{content:"";display:block;height:2px;background:#aad5ff;transform-origin:left}
+@media(max-width:760px){
+ .fe-tv .fe-side{padding-inline:5px}
+ .fe-tv .fe-tally{min-width:48px}
+}
+@media(max-width:480px),(max-height:500px){
+ .fe-change{--face:41px;width:min(312px,100% - 20px)}
+ .fe-change header{height:28px;font-size:12px;gap:6px;padding:0 8px}
+ .fe-change .fe-player{gap:7px;padding-right:7px}
+ .fe-player .fe-number{font-size:17px}
+ .fe-change .fe-player b{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .fe-tv{animation:fe-board-in .4s cubic-bezier(.18,.72,.26,1) both}
+ .fe-change{animation:fe-strip-in .34s cubic-bezier(.19,.8,.26,1) backwards}
+ .fe-change .fe-player{animation:fe-row-in .32s .12s ease-out backwards}
+ .fe-change .fe-player.out{animation-delay:.2s}
+ .fe-change::after{animation:fe-expiry 4.5s .35s linear both}
+ .fe-change.fe-leaving{animation:fe-strip-exit .26s ease-in both}
+ .fe-tv .fe-tally .fe-scored{animation:fe-digit .52s cubic-bezier(.2,.65,.25,1)}
+}
+@keyframes fe-board-in{from{opacity:0;transform:translateY(-8px)}}
+@keyframes fe-strip-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes fe-row-in{from{opacity:0;transform:translateX(-15px)}}
+@keyframes fe-strip-exit{to{opacity:0;transform:translateY(8px)}}
+@keyframes fe-expiry{to{transform:scaleX(0)}}
+@keyframes fe-digit{from{opacity:.25;transform:translateY(5px) scale(.85)}40%{color:#0065ba;transform:scale(1.16)}}
 .fe-watching #game-app #live-broadcast.fe-orders #broadcast-manager{display:none!important}
 #game-app #live-broadcast .broadcast-pitch-wrap{position:relative}
 .fe-watching #game-app #live-broadcast .broadcast-layout #broadcast-command[data-mobile-off]{visibility:visible}
@@ -323,10 +369,15 @@ html.fe-watching #game-app #live-broadcast{
    node.title=names[i];
    put(node.querySelector('b'),innerWidth<=1000&&short[0]!==short[1]?short[i]:names[i]);
   }
-  const score=find('.broadcast-score-center>strong')?.textContent.replace(':',' – ')||'';
-  const tally=board.querySelector('.fe-tally');
-  if(tally.textContent&&score!==tally.textContent)tally.classList.add('fe-scored');
-  put(tally,score);
+  const score=find('.broadcast-score-center>strong')?.textContent.split(':');
+  if(score?.length===2){
+   board.querySelectorAll('.fe-tally b').forEach((digit,i)=>{
+    const value=score[i].trim();
+    if(digit.textContent&&digit.textContent!==value)digit.classList.add('fe-scored');
+    put(digit,value);
+   });
+   board.querySelector('.fe-tally').setAttribute('aria-label',score.join(' 대 '));
+  }
   put(board.querySelector('small'),half);
   put(board.querySelector('time'),clock+(added&&!clock.includes('+')?' +'+added:''));
   const agg=find('.fe-aggregate-score')?.textContent||'',line=board.querySelector('.fe-aggregate');
@@ -377,7 +428,7 @@ html.fe-watching #game-app #live-broadcast{
   orders.type='button';orders.className='fe-order-btn';orders.setAttribute('aria-controls','broadcast-command');
   bar.prepend(orders);panel(false);
   board=doc.createElement('div');board.className='fe-tv';
-  board.innerHTML='<div class="fe-league"></div><div class="fe-side fe-home"><b></b></div><div class="fe-tally"></div><div class="fe-side fe-away"><b></b></div><div class="fe-time"><small></small><time></time></div><div class="fe-aggregate" hidden></div>';
+  board.innerHTML='<div class="fe-league"></div><div class="fe-side fe-home"><b></b></div><div class="fe-tally"><b></b><i></i><b></b></div><div class="fe-side fe-away"><b></b></div><div class="fe-time"><small></small><time></time></div><div class="fe-aggregate" hidden></div>';
   board.querySelector('.fe-tally').onanimationend=e=>e.target.classList.remove('fe-scored');
   for(const side of ['home','away']){
    const img=artwork('.broadcast-team.'+side+' img');
@@ -418,37 +469,61 @@ html.fe-watching #game-app #live-broadcast{
    if(!feed)return;
    const pitch=app.querySelector('.broadcast-pitch-wrap');
    const seen=new Set(),queue=[];
-   function show(){
-    if(!queue.length||pitch.querySelector('.fe-change')||app.querySelector('#broadcast-manager-panel'))return;
-    const {side,minute,out,incoming}=queue.shift();
+   let preparing=false;
+   async function show(){
+    if(preparing||!queue.length||pitch.querySelector('.fe-change')||app.querySelector('#broadcast-manager-panel'))return;
+    const change=queue.shift(),{side,outName:out,inName:incoming}=change;
+    const minute=eventMinute(change);
+    const club=byClub(liveSession.fixture[side]);
     const team=app.querySelector('.broadcast-team.'+side+' .broadcast-team-title strong')?.textContent||'';
     const strip=document.createElement('div');
-    strip.setAttribute('aria-label',team+' '+minute+' 교체 투입 '+incoming+', 교체 아웃 '+out);
+    strip.setAttribute("aria-label",team+" "+minute+" 선수 교체");
     strip.className='fe-change';strip.setAttribute('role','status');
     strip.style.setProperty('--stripe','var(--broadcast-'+side+')');
     strip.innerHTML='<header><em>선수 교체</em><b></b><time></time></header><section></section>';
     strip.querySelector('b').textContent=team;strip.querySelector('time').textContent=minute;
     const block=strip.querySelector('section');
     const source=app.querySelector('.broadcast-team.'+side+' img');
-    if(source){const mark=new Image();mark.src=source.src;mark.alt='';block.append(mark)}
+    if(source){const mark=new Image();mark.src=source.src;mark.alt='';strip.querySelector("header").prepend(mark)}
     for(const [direction,name] of [['in',incoming],['out',out]]){
      const line=document.createElement('div');line.className='fe-player '+direction;
      line.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V3M3 10l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" transform="rotate('+(direction==='out'?180:0)+' 10 10)"/></svg><i></i><b></b>';
      line.querySelector('i').textContent=direction.toUpperCase();
-     line.querySelector('b').textContent=name;block.append(line);
+     const player=club?.players?.find(p=>p.id===change[direction]);
+     const face=document.createElement('div');face.className='fe-face';
+     if(player)face.innerHTML=squadPortrait(player).replace('loading="lazy"','loading="eager"');
+     const number=document.createElement('span');number.className='fe-number';
+     number.textContent=player?.shirtNumber??'–';
+     const label=line.querySelector('b');label.textContent=name;label.title=name;
+     line.prepend(face,number,label);block.append(line);
     }
+    // Decode before the timed reveal, even when the original atlas was evicted.
+    preparing=true;
+    const portraits=[...strip.querySelectorAll('.fe-face img')];
+    let deadline;
+    const ready=Promise.all(portraits.map(async img=>{
+     img.loading='eager';
+     try{await img.decode()}catch{img.closest('.squad-portrait')?.classList.add('portrait-missing');img.hidden=true}
+    }));
+    await Promise.race([ready,new Promise(resolve=>{deadline=setTimeout(resolve,1800)})]);
+    clearTimeout(deadline);preparing=false;
+    if(!pitch.isConnected||feed!==next)return;
+    if(app.querySelector('#broadcast-manager-panel')){queue.unshift(change);return}
     pitch.append(strip);
-    timer=setTimeout(()=>{strip.remove();show()},4600);
+    timer=setTimeout(()=>{
+     strip.classList.add('fe-leaving');
+     timer=setTimeout(()=>{strip.remove();show()},270);
+    },4850);
    }
    function scan(initial){
-    for(const item of feed.querySelectorAll('.broadcast-event')){
-     if(item.querySelector('.broadcast-event-kind')?.textContent!=='교체')continue;
-     const [out,incoming]=item.querySelector('strong').textContent.split(' → ');
-     const side=item.dataset.side,minute=item.querySelector('b').textContent;
-     const key=[side,minute,out,incoming].join('|');
-     if(!incoming||seen.has(key))continue;
+    if(!liveSession||!pitch.isConnected)return;
+    // Use the revealed changes and registered IDs, including AI substitutions.
+    for(const change of liveSession.fixture.report.changes||[]){
+     if(change.type!=='sub'||change.minute>liveSession.minute)continue;
+     const key=[change.side,change.minute,change.out,change.in].join('|');
+     if(seen.has(key))continue;
      seen.add(key);
-     if(!initial)queue.push({side,minute,out,incoming});
+     if(!initial)queue.push(change);
     }
     show();
    }
