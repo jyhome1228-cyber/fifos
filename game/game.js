@@ -169,7 +169,7 @@ function welcomeScene(panel,mode="menu"){
  const photo=welcomePhoto();
  return '<section class="career-welcome career-launch-scene" data-welcome-mode="'+mode+'" aria-labelledby="welcome-title"><div class="welcome-image'+(photo?'':' welcome-image-fallback')+'" aria-hidden="true">'+(photo||'<img src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" alt="">')+'</div><div class="welcome-layout"><div class="welcome-copy welcome-menu-panel">'+panel+'</div></div></section>';
 }
-window.ForzaStadium?.watch(()=>state.page==="live"?liveSession:null);
+window.ForzaStadium?.watch(()=>state.page==="live"?liveSession:null,()=>state.page);
 function launch(){
  const cloud=accountMode==="cloud",info=accountInfo(),full=saves.length>=3,blocked=!!state.storageError;
  const active=saves.filter(c=>!c.qaScenario);
@@ -4197,6 +4197,7 @@ function spatialLoop(s){
     }
     const advance=Math.min(remaining,distance,budget/rate);
     s.spatialProgress=Math.min(1,(s.spatialProgress||0)+advance/span);budget=Math.max(0,budget-advance*rate);
+    window.ForzaStadium?.frame(s);
     if(fromSpot&&advance>0)budget=0;
     if(beforeAdded!==addedClockMinute(s))refresh=true;
     if(spatialRevealOfficials(s,packet))refresh=true;
@@ -4475,6 +4476,7 @@ function handlePrematch(b){
   if(b.setAttribute){el.querySelector(".pm-lineups").dataset.activeSide=prematchSide;el.querySelectorAll(".pm-lineup-switch button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.action==="prematch-"+prematchSide)));return;}
   return renderPrematch();
  case "prematch-cancel":case "prematch-edit":
+  window.ForzaStadium?.stop();
   stopLiveTimer();stopLivePitch();liveSession=null;state.page="dashboard";if(s.challengerBase)state.tab="challenger";else if(s.legendaryBase)state.tab="legendary";if(b.dataset.action==="prematch-edit"){state.tab="lineup";const c=state.career;prematchReturn={id:c.id,round:c.round,season:c.season,legendary:!!s.legendaryBase,challenger:!!s.challengerBase};}return render();
  case "prematch-kickoff":
   return startPrematchKickoff(s);
@@ -4562,7 +4564,7 @@ async function beginSpecialMatch(kind){
   if(state.career!==c||state.page!=="dashboard"||state.tab!==tab)return;
   session.cupBase=c;if(challenger)session.challengerBase=c;else session.legendaryBase=c;session.quick=false;session.uiManager="sub";session.matchView=session.frames?.length?preferredMatchView(session):"2d";session.paused=true;
   liveSession=session;if(session.matchView==="3d")window.FIFOSMatchDisplay?.preload(session).catch(()=>{});
-  prematchStep=0;prematchSide=session.ownHome?"home":"away";prematchReturn=null;state.page="prematch";state.tab=kind;render();
+  prematchStep=0;prematchSide=session.ownHome?"home":"away";prematchReturn=null;state.page="prematch";window.ForzaStadium?.entry();state.tab=kind;render();
  }catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.tab=kind;state.error=err.message||"대회 경기 시작 실패";render();}
  finally{preparingMatch=false;if(overlay){if(overlay.open)overlay.close();overlay.remove();}el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}
 }
@@ -4641,7 +4643,7 @@ async function beginLive(quick=false){if(state.lineupDirty){state.tab="lineup";s
  if(due&&!playableCup(due))throw Error("대회 상대 선수단을 불러올 수 없습니다.");
  const session=due?cupMatch(prev,due):await live.create(prev,l,state.tactic,quick,true);
  if(state.career!==prev)return;
- liveSession=session;liveSession.quick=quick;liveSession.uiManager="sub";liveSession.matchView=liveSession.frames?.length?preferredMatchView(liveSession):"2d";if(!quick&&liveSession.matchView==="3d")window.FIFOSMatchDisplay?.preload(liveSession).catch(()=>{});if(quick){state.page="live";live.finish(liveSession);return commitLive();}liveSession.paused=true;prematchStep=0;prematchSide=liveSession.ownHome?"home":"away";prematchReturn=null;state.page="prematch";render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.error=err.message||"경기 시작 실패";render();}}
+ liveSession=session;liveSession.quick=quick;liveSession.uiManager="sub";liveSession.matchView=liveSession.frames?.length?preferredMatchView(liveSession):"2d";if(!quick&&liveSession.matchView==="3d")window.FIFOSMatchDisplay?.preload(liveSession).catch(()=>{});if(quick){state.page="live";live.finish(liveSession);return commitLive();}liveSession.paused=true;prematchStep=0;prematchSide=liveSession.ownHome?"home":"away";prematchReturn=null;state.page="prematch";window.ForzaStadium?.entry();render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.error=err.message||"경기 시작 실패";render();}}
 function closeFulltime(){
  if(fulltimeTimer!==null){clearTimeout(fulltimeTimer);fulltimeTimer=null;}
  el.querySelector("#match-fulltime")?.remove();
@@ -4665,7 +4667,7 @@ function beginFulltime(s,afterAlerts=false){
  }
  s.fulltimePending=false;s.fulltimeShown=true;clearSpatialPopup(s);broadcastPhaseScene(null,s);
  const duration=FULLTIME_MS;
- broadcastPhaseScene("fulltime",s);
+ window.ForzaStadium?.final();broadcastPhaseScene("fulltime",s);
  if(!el.querySelector("#match-fulltime")){commitLive();return;}
  fulltimeTimer=setTimeout(()=>{fulltimeTimer=null;if(liveSession===s&&state.page==="live"&&s.finished)commitLive();},duration);
 }
@@ -4797,7 +4799,7 @@ function finishPostmatch(tab="overview"){
 }
 let lastScreenKey="";
 function render(){
- if(state.page!=="live"&&liveSession)window.ForzaStadium?.stop();
+ if(!["live","prematch","match-loading"].includes(state.page)&&liveSession)window.ForzaStadium?.stop();
  clearTacticPlayerDrag();if(state.page!=="dashboard"||state.tab!=="lineup")state.lineupSwapSource="";
  if(state.page==="dashboard")window.ClubDesk?.syncWeekend?.();
  if(state.page!=="dashboard"||state.tab!=="world"){
