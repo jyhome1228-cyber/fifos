@@ -44,8 +44,11 @@ export function sculpt(base,positions,shape,look){
    v=y-.006*head+raised-.006*chin*front-.103*z*head;
    w=z*(1+.043*head)+.015*head+front*(.014*chin+.014*nose+.009*band(1.68,1.71,1.73,1.78,y))
      -.018*head*(1-fade(-.075,-.023,z));
-   u+=x*(.022*cheek-.084*throat-.034*chin*front);
+   u+=x*((.041-.022*(shape.chinLength||0))*cheek-.084*throat-.034*chin*front);
    // Align the forehead above the chin and soften the neck-to-jaw transition.
+   const jawline=band(1.565,1.596,1.618,1.646,y)*fade(.022,.056,ax);
+   u+=x*jawline*(jaw-1)*.42;
+   w+=front*(.003*cheek-.002*jawline+.002*chin*(shape.chinLength||0));
    const lips=band(1.596,1.61,1.625,1.642,y)*(1-fade(.012,.036,ax));
    w+=front*(.005*nose*(shape.bridge||0)+.003*lips+.003*(shape.brow||0)*socket);
    v+=front*(.004*socket*(shape.brow||0)-.005*chin*(shape.chinLength||0));
