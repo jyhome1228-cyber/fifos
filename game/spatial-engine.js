@@ -452,7 +452,7 @@
     ...(w.restart.kind==="corner"&&w.restart.corner?{approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs}:{}),
     ...(w.restart.direct&&w.restart.kind==="freekick"?{direct:true,wall:w.restart.wall,yaw:w.restart.yaw,run:w.restart.run,setupAge:1.1-w.restart.left}:{})}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
-  w.shoulder=w.parry=w.scoop=w.claim=null;
+  w.delivery=null;w.shoulder=w.parry=w.scoop=w.claim=null;
   const b=w.ball;const taker=nearest(w.players.filter(p=>p.active&&p.side===side&&(kind==="goalkick"?p.row===0:p.row>0)),point);w.restart={side,point,kind,left:delay,takerId:taker?.id||null,...extra};w.counter=null;w.lastPass=null;w.receipt=null;delete b.visibility;Object.assign(b,point,{z:0,side,owner:null,flight:null,vx:0,vy:0,vz:0});w.phase=kind==="kickoff"?"킥오프 준비":kind==="throw"?"스로인 준비":kind==="corner"?"코너킥 준비":kind==="freekick"?"프리킥 준비":kind==="penalty"?"페널티킥 준비":"골킥 준비";
  }
  // Keep a dead ball separate from live GK possession. The last shot runs
@@ -478,11 +478,13 @@
  // Score open ground lanes separately from the landing space beyond the press.
  function distribute(w,p,mates,opponents,rng,spot){
   const origin=spot||foot(p),d=p.dir,last=w.distribution?.[p.side];
+  const transition=!spot&&w.counter?.source&&w.counter.side===p.side&&w.counter.until>w.time;
   const repeated=last&&w.time-last.time<18;
   let short,long;
   for(const q of mates){
    if(q===p||!q.row)continue;
-   const point={x:clamp(q.x+q.vx*.55,3,W-3),y:clamp(q.y+q.vy*.55,5,H-5)};
+   const lead=transition&&front(q)&&q.vx*d>1?1.18:.55;
+   const point={x:clamp(q.x+q.vx*lead,3,W-3),y:clamp(q.y+q.vy*lead,5,H-5)};
    const dx=point.x-origin.x,dy=point.y-origin.y,len=Math.hypot(dx,dy);
    const space=clearSpace(point,opponents),same=last?.receiver===q.id;
    if(dx*d>=5&&len>=10&&len<=27&&space>=5){
@@ -496,17 +498,23 @@
     }
    }
    if(dx*d>=30&&len<=64){
-    const score=Math.min(space,10)+q.physical*.06-Math.abs(len-48)*.42-(same?6:0)+rng()*5;
+    if(transition&&depth(q,d)>Math.max(W/2,secondDefender(w.players,p.side,d)))continue;
+    const score=(transition&&wing(q)&&space>4?5:0)+Math.min(space,10)+q.physical*.06-Math.abs(len-48)*.42-(same?6:0)+rng()*5;
     if(!long||score>long.score)long={q,point,score};
    }
   }
   const risk=p.detail.passing==="direct"?.55:p.detail.passing==="short"?.08:.17;
-  const deep=!short||repeated&&!last.deep||!!long&&rng()<risk;
+  const launch=transition&&long&&front(long.q)&&clearSpace(long.point,opponents)>4.5;
+  const deep=transition?!!launch||!short:!short||repeated&&!last.deep||!!long&&rng()<risk;
   const target=deep?long:short;
   const point=target?.point||{x:fx(Math.min(83,depth(origin,d)+43),d),y:rng()<.5?14:54};
   if(deep)point.y=clamp(point.y+(rng()-rng())*clamp(5-skillDelta(p.pass+(!spot?proc(w,p,"kick",4):0))*.1,2,8),4,H-4);
   (w.distribution??={})[p.side]={time:w.time,receiver:target?.q.id,deep};
   kick(w,p,point,"pass",rng,{origin,receiver:target?.q.id,restart:spot?"goalkick":undefined,loft:deep,keeperBall:true});
+  if(transition){
+   w.lastStrike.breakFrom=w.counter.source;
+   w.phase=launch?"역습 · 골키퍼 전진 킥":"골키퍼 빠른 전개";return;
+  }
   w.phase=deep?(spot?"골킥 · 롱킥":"골키퍼 롱킥"):(spot?"골킥 · 짧은 패스":"골키퍼 빌드업");
  }
  function restartPass(w,r,p,mates,opponents,rng){
@@ -578,12 +586,22 @@
   }
   return decisionId;
  }
+ // Keep the first clearance live. A deflection alone is not possession.
+ function breakFromSet(w,p){
+  const play=w.delivery;
+  if(!play||p.side===play.side||w.time>play.until||depth(p,p.dir)>40)return;
+  w.delivery=null;
+  const flank=p.y<34?-1:1;
+  w.counter={side:p.side,source:play.kind,flank,until:w.time+5.2};
+  for(const q of w.players)if(q.active&&q.row)q.think=Math.min(q.think,.08+hash(q.id+"turn")*.26);
+ }
  function pickUp(w,p){const b=w.ball,old=b.flight;
   if(p.side!==b.side){
    const progress=depth(p,p.dir);
    w.counter=p.row&&progress>15&&progress<68&&old?.kind!=="shot"&&!old?.restart?
     {side:p.side,until:w.time+(p.detail.approach==="counter"?4.5:3)}:null;
   }
+  breakFromSet(w,p);
   if(old?.kind==="pass"&&p.side===old.side&&p.id!==old.playerId&&!(w.receipt?.marginM>1e-8)){w.lastPass={from:old.playerId,to:p.id,wall:old.wall,side:p.side,time:w.time,restart:old.restart,decisionId:old.decisionId};count(w,p.side,"completedPasses");}else if(p.side!==b.side){if(old?.kind==="pass")count(w,p.side,"interceptions");w.lastPass=null;}
   if(w.receipt?.playerId!==p.id)w.receipt=null;
   p.duel=null;p.firstTouch=null;p.followPass=null;
@@ -610,6 +628,10 @@
   }
   b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.hold=0;p.burstUntil=0;p.evade=p.cutOffset=0;p.think=.15+hash(p.id+"control")*.22;Object.assign(b,foot(p));}
  function kick(w,p,point,kind,rng,extra={}){
+  const source=extra.restart||extra.releaseRestart;
+  if(source==="corner"||source==="freekick"&&depth(p,p.dir)>65)
+   w.delivery={side:p.side,kind:source,until:w.time+4.2};
+  if(kind==="clearance")breakFromSet(w,p);
   const b=w.ball,origin=extra.origin||foot(p),dx=point.x-origin.x,dy=point.y-origin.y,d=Math.max(.01,Math.hypot(dx,dy)),speed=extra.cross?clamp(13+d*.21,17,23):extra.header?clamp(14+p.physical*.08,16,23):kind==="shot"?24.5+p.shoot*.10:clamp(10+d*.34,12,24);
   Object.assign(b,{...origin,z:extra.header||extra.volley?clamp(extra.startHeight??1.4,.2,2.5):.12,vx:dx/d*speed,vy:dy/d*speed,vz:extra.cross?clamp(d/speed*4.9+1.1,4.8,10):kind==="shot"?(extra.restart==="freekick"?4.8:extra.header?.7:2.6):kind==="clearance"?6.4:extra.loft?4.4:.8,owner:null,side:p.side,flight:{kind,side:p.side,playerId:p.id,playerName:p.name,origin,point,age:0,dir:p.dir,...extra}});
   if(extra.through){
@@ -768,10 +790,11 @@
    const back=passChoice(p,mates,opponents,rng,w,c=>c.q.id===last.from&&c.len<22&&c.gain>.5&&c.clearance>1.7&&c.space>2.2&&depth(c.q,p.dir)<=Math.max(bd,secondDefender(w.players,p.side,p.dir))+.18);
    if(back){executePass(w,p,back,rng,"원투패스");return true;}
   }
-  if(p.hold<.35||bd>85||p.duel?.duration)return false;
+  const fast=w.counter?.source&&w.counter.side===p.side&&w.time<w.counter.until&&!w.counter.released;
+  if(p.hold<(fast?.25:.35)||bd>85||p.duel?.duration)return false;
   if(w.counter?.side===p.side&&w.time<w.counter.until&&!w.counter.released&&p.hold<.75){
-   const outlet=passChoice(p,mates,opponents,rng,w,c=>front(c.q)&&c.gain>8&&c.len<34&&c.clearance>2.3&&c.space>3.5);
-   if(outlet){w.counter={...w.counter,released:true};executePass(w,p,outlet,rng,"역습 전진 패스");return true;}
+   const outlet=passChoice(p,mates,opponents,rng,w,c=>(front(c.q)||fast&&c.q.row===2)&&c.gain>8&&c.len<(fast?38:34)&&c.clearance>2.3&&c.space>3.5);
+   if(outlet){w.counter={...w.counter,released:true};executePass(w,p,outlet,rng,"역습 전진 패스");if(fast)w.lastStrike.breakFrom=w.counter.source;return true;}
   }
   if(bd>34&&pressure<7.8&&p.hold<1&&p.vx*p.dir>.2&&!last?.wall&&w.time-(w.lastCombination??-10)>3.6){
    const option=passChoice(p,mates,opponents,rng,w,c=>c.q.row>0&&c.len<17&&c.gain> -3&&c.gain<7&&c.clearance>1.9&&c.space>2.8);
@@ -1086,9 +1109,14 @@
    contact:{x:p.x/W,y:p.y/H,height,yaw,punch,claim:true,corner:!!f.corner,hang,...(impact?{impact}:{}),hold:punch?0:1.4+offset}};
   w.parry=w.scoop=w.lastPass=w.receipt=w.counter=null;
   if(!punch){
-   pickUp(w,p);carryClaim(w,p);
+   pickUp(w,p);
+   if(w.counter?.source&&!impact&&w.players.some(q=>q.active&&q.side===p.side&&front(q)&&
+      depth(q,p.dir)>28&&clearSpace(q,opponents)>4))
+    w.claim.contact.hold=1.12+offset;
+   carryClaim(w,p);
    w.phase="골키퍼 공중볼 캐치";return;
   }
+  breakFromSet(w,p);
   // The punch is a defensive touch, not a save or pass to a teammate.
   // Send a new live ball away from the centre with a fresh race for it.
   if(f.kind==="pass")count(w,p.side,"interceptions");
@@ -1390,6 +1418,24 @@
     if(gap<6.5)ty+=Math.sign(p.y-mate.y||p.ay-mate.ay)*(6.5-gap)*.55;
    }
   }
+  // The near winger stretches the outlet. The nine bends into the
+  // opposite channel. The first presser and the ball racers keep priority.
+  const transition=w.counter;
+  if(transition?.source&&transition.until>w.time&&!w.restart){
+   const fade=ease((transition.until-w.time)/1.1);
+   if(own&&front(p)&&bd<73&&(wing(p)||row===3)){
+    const lane=wing(p)?Math.sign(p.ay-34)||transition.flank:-transition.flank;
+    const line=Math.max(W/2,bd,secondDefender(w.players,p.side,d))-.85;
+    const run=Math.min(line,Math.max(depth(p,d)+9,bd+(row===3?25:17)));
+    tx=lerp(tx,run,fade);
+    ty=lerp(ty,34+lane*(wing(p)?(lane===transition.flank?23:16):7),fade*.8);
+   }else if(!own&&row<=2&&bd>32){
+    const weak=(p.ay-34)*(b.y-34)<0;
+    const coverDepth=clamp(bd-(row===1?16:6),12,row===1?44:51);
+    tx=lerp(tx,Math.min(tx,coverDepth),fade);
+    ty=lerp(ty,34+(p.ay-34)*(weak?.48:.72),fade*.67);
+   }
+  }
   // Each player's reaction cadence and lane vary independently, not with a team tween.
   ty+=Math.sin(w.time*.31+hash(p.id+"lane")*6.28)*2.1;
   return {x:fx(clamp(tx,6,98),d),y:clamp(ty,3,H-3)};
@@ -1623,6 +1669,7 @@
   w.receipt=null;w.lastPass=null;
   b.flight={kind:clear?"clearance":"loose",side:p.side,playerId:p.id,age:0,
    origin:point,passLine:passLine(w.players,p,point),second:!clear};
+  if(clear)breakFromSet(w,p);
   if(f.corner&&clear)b.flight.cornerReturn=f.side;
   b.z=height;b.vx=vx;b.vy=vy;b.vz=clear?3.7:1.15;b.side=p.side;
   w.lastStrike={kind:b.flight.kind,time:w.time,playerId:p.id,aerial:duel,
@@ -2118,7 +2165,8 @@
      }
      w.claim=null;distribute(w,owner,mates,opp,rng);return;
     }
-    const settle=w.scoop?.keeperId===owner.id ? 1.5 : pressure<5 ? 1.1 : 2.15;
+    const settle=w.scoop?.keeperId===owner.id ? 1.5 :
+     w.counter?.source&&w.counter.side===owner.side&&w.time<w.counter.until?1.2:pressure<5 ? 1.1 : 2.15;
     if(owner.hold>=settle)distribute(w,owner,mates,opp,rng);
     else w.phase="골키퍼 볼 소유";
     return;
