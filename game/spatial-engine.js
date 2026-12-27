@@ -346,7 +346,18 @@
    motion[j]=p.x/W;motion[j+1]=p.y/H;motion[j+2]=p.vx/W;motion[j+3]=p.vy/H;
    if(p.id===owner){
     active=count;
-    if(p.duel)duel={kind:p.duel.kind,lean:p.duel.dy*p.duel.weight*p.dir};
+    if(p.duel){
+     duel={kind:p.duel.kind,lean:p.duel.dy*p.duel.weight*p.dir};
+     if(p.duel.kind==="feint"){
+      duel.age=p.hold-p.duel.start;
+      duel.exit=p.duel.side*p.dir;
+     }
+    }
+    // Preserve the actual push-off time even when the marker drops away.
+    if(p.burstUntil>p.hold){
+     duel??={kind:"burst",lean:0};
+     duel.burstAge=.65-(p.burstUntil-p.hold);
+    }
     receiving=!!p.firstTouch&&p.hold<p.firstTouch.duration;
    }
    count++;
