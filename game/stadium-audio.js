@@ -3,9 +3,10 @@
  let on=true,ctx,started=false,loop,session;
  try{on=localStorage.getItem("fe-stadium")!=="off"}catch{}
  const decoded={},buffers={},seen=new WeakSet(),active=new Set();
+ const tracks={kickoff:"pip8",crowd:"stands8"};
  const allowed=()=>on&&!document.hidden;
  function load(id){
-  return buffers[id]??=fetch(new URL(id+".mp3",root)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(b=>decoded[id]=b).catch(()=>{delete buffers[id]});
+  return buffers[id]??=fetch(new URL((tracks[id]||id)+".mp3",root)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(b=>decoded[id]=b).catch(()=>{delete buffers[id]});
  }
  function unlock(){
   if(!allowed()||!window.AudioContext)return;
@@ -27,24 +28,26 @@
   if(bed){
    loop=source;loop.track=id;loop.volume=gain.gain;
    gain.gain.setValueAtTime(0,t);
-   gain.gain.linearRampToValueAtTime(level,t+.6);
+   gain.gain.linearRampToValueAtTime(level,t+(id==="crowd"?1.05:.6));
   }
   if(id==="goal"){
    if(cheer){
+    const current=cheer.volume.value;
     cheer.volume.cancelScheduledValues(t);
+    cheer.volume.setValueAtTime(current,t);
     cheer.volume.setTargetAtTime(0,t,.045);
     cheer.stop(t+.22);
    }
    cheer=source;source.volume=gain.gain;
-   gain.gain.setValueAtTime(level*.32,t);
-   gain.gain.linearRampToValueAtTime(level,t+.56);
-   gain.gain.setValueAtTime(level,t+1.55);
-   gain.gain.linearRampToValueAtTime(0,t+4.95);
+   gain.gain.setValueAtTime(level*.16,t);
+   gain.gain.linearRampToValueAtTime(level,t+.42);
+   gain.gain.linearRampToValueAtTime(level*.92,t+1.36);
+   gain.gain.linearRampToValueAtTime(0,t+4.25);
   }
   source.connect(gain).connect(ctx.destination);
   active.add(source);
   source.onended=()=>{active.delete(source);if(source===cheer)cheer=null};
-  source.start(t,id==="goal"?.145:0);
+  source.start(t,id==="goal"?.095:0);
  }
  function stop(){
   epoch++;for(const source of active)source.stop();active.clear();loop=cheer=null;
@@ -67,12 +70,12 @@
    loop.volume.linearRampToValueAtTime(0,t+.25);
    loop.stop(t+.26);loop=null;
   }
-  if(id&&!loop)play(id,id==="lobby"?.115:.14);
+  if(id&&!loop)play(id,id==="lobby"?.115:.133);
  }
  function event(e){
   if(e?.type!=="goal"||seen.has(e))return;
   seen.add(e);
-  play("goal",e.side==="home"?.43:.36);
+  play("goal",e.side==="home"?.37:.32);
  }
  function label(){return "사운드 "+(on?"켬":"끔")}
  const setting=document.getElementById("stadium-enabled");
@@ -102,7 +105,7 @@
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
   prepare(){if(on&&ctx)for(const id of ["kickoff","crowd","goal"])load(id)},
   entry(){stop();this.prepare()},
-  kickoff(){sync();play("kickoff",.24)},
+  kickoff(){sync();play("kickoff",.205)},
   final(){sync()},frame(){},event,stop
  };
 })();
