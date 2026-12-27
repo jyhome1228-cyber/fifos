@@ -1,7 +1,5 @@
 name: Cloud daily mission receipts
 on:
-  push:
-    paths: ["tests/cloud-days.mjs"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [pc]
+        device: [pc,mobile]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
