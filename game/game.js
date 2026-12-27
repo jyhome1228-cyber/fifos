@@ -3991,6 +3991,7 @@ function contactStep(progress,span,packet,rate,distance){
  return {rate,distance};
 }
 function showRuling(s,event,stage){
+ window.ForzaStadium?.event(event,stage);
  const normal=stage==="checking"?1650:event.type==="red"?2050:1850;
  const durationMs=Math.max(stage==="checking"?1100:1350,Math.round(normal/Math.sqrt(s.speed)));
  s.ruling={event,stage,durationMs,elapsedMs:0};
@@ -4012,6 +4013,7 @@ function advanceRuling(s,dt,cinematic){
    const e=s.fixture.report.timeline.filter(e=>e.minute===s.minute)[s.spatialRevealed];
    if(e?.type==="goal"&&e.decisionId===call.decisionId){
     s.spatialRevealed++;
+    window.ForzaStadium?.event(e);
     if(cinematic)s.goalScene={event:e,elapsedMs:0,durationMs:s.ruling.durationMs};
    }
   }

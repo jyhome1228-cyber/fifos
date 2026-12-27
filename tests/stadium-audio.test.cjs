@@ -48,5 +48,15 @@ test("interpolated ball contact, woodwork, ducking and mute",async()=>{
  a.event({type:"goal",side:"home"});let first=items.at(-1).node;
  assert.equal(items.find(v=>v.id==="crowd").node.level.points.at(-2)[0],.075);
  a.event({type:"goal",side:"away"});assert.ok(first.stopped);
+ for(const type of ["foul","yellow","freekick"])a.event({type,decisionId:"fk1"});
+ assert.equal(count("foul"),1);
+ const review={type:"var",subject:"penalty",decisionId:"pk1",result:"confirmed"};
+ a.event(review,"checking");assert.equal(count("var"),0);
+ a.event(review,"result");a.event({...review,stage:"result"});
+ a.event({type:"penalty",decisionId:"pk1"});
+ assert.equal(count("foul"),2);assert.equal(count("var"),1);
+ a.event({type:"offside",decisionId:"os1"});assert.equal(count("offside"),1);
+ a.event({type:"var",subject:"goal",decisionId:"goal1"},"checking");
+ assert.equal(count("var"),1);assert.equal(count("foul"),2);
  handlers.click({target:{closest:()=>true},stopPropagation(){}});a.final();assert.equal(count("final"),0);
 });

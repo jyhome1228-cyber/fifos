@@ -15,6 +15,7 @@
    if(!started){started=true;play("intro",.38);load("entry")}
   }catch{}
  }
+ const calls=new Set();
  let tackleCursor=0,lastChallenge,lastTackle=-Infinity,lastImpact=-Infinity;
  let cheer,epoch=0,page,samples,cursor=0,lastRelease,lastPass=-Infinity;
  async function play(id,level,rate=1){
@@ -36,10 +37,10 @@
     cheer.stop(t+.22);
    }
    cheer=source;source.volume=gain.gain;
-   gain.gain.setValueAtTime(level*.55,t);
-   gain.gain.linearRampToValueAtTime(level,t+.42);
-   gain.gain.setValueAtTime(level,t+1.9);
-   gain.gain.linearRampToValueAtTime(0,t+5.65);
+   gain.gain.setValueAtTime(level*.32,t);
+   gain.gain.linearRampToValueAtTime(level,t+.56);
+   gain.gain.setValueAtTime(level,t+1.55);
+   gain.gain.linearRampToValueAtTime(0,t+4.95);
   }
   // A parry or a shot against the frame gets a brief crowd swell.
   if(loop?.track==="crowd"&&(id==="goal"||!cheer&&(id==="post"||id==="save"))){
@@ -48,16 +49,16 @@
    v.cancelScheduledValues(t);
    v.setValueAtTime(current,t);
    v.linearRampToValueAtTime(id==="goal"?.075:.105,t+.09);
-   if(id!=="goal")v.linearRampToValueAtTime(id==="post"?.205:level>.17?.185:.158,t+.32);
+   if(id!=="goal")v.linearRampToValueAtTime(id==="post"?.205:level>.17?.193:.151,t+.41);
    v.linearRampToValueAtTime(.14,t+(id==="goal"?4.6:1.25));
   }
   source.connect(gain).connect(ctx.destination);
   active.add(source);source.onended=()=>{active.delete(source);if(source===cheer)cheer=null};
   // At fast playback a shot and its impact can land in the same render frame.
   const impact=id==="post"||id==="save";
-  const separation=impact?Math.max(0,(id==="post"?42:32)-(performance.now()-last))/1000:0;
+  const separation=impact?Math.max(0,(id==="post"?42:22)-(performance.now()-last))/1000:0;
   if(impact)lastImpact=performance.now()+separation*1000;
-  source.start(t+separation,({final:.16,goal:.105,kick:.041,pass:.025,post:.027,tackle:.054,save:.048})[id]||0);
+  source.start(t+separation,({final:.16,goal:.105,kick:.041,pass:.025,post:.027,tackle:.059,save:.05,foul:.115,offside:.088,var:.058})[id]||0);
  }
  function stop(){
   epoch++;for(const source of active)source.stop();active.clear();loop=cheer=null;
@@ -97,9 +98,9 @@
    lastChallenge=c;
    if(c.kind!=="tackle"&&c.kind!=="slide"||step-hit>Math.max(3,(s.speed||1)*1.5))continue;
    const now=performance.now();
-   if(now-lastTackle<280||now-lastImpact<105)continue;
+   if(now-lastTackle<235||now-lastImpact<65)continue;
    lastTackle=now;
-   play("tackle",c.kind==="slide"?.16:.115,c.kind==="slide"?.94:1.055);
+   play("tackle",c.kind==="slide"?.15:.102,c.kind==="slide"?.94:1.055);
   }
   // Match the interpolated release used by match-view.js, including swept hits.
   while(cursor<list.length){
@@ -127,13 +128,28 @@
   const y=Math.abs(p.y-.5)*68,z=p.height/4;
   return Math.hypot(Math.max(0,y-3.66),Math.max(0,z-2.44))<=.17&&(y>=3.66||z>=2.44);
  }
- function event(e){
+ // A card, foul and set piece can all describe the same stoppage.
+ function call(e,stage=e.stage){
+  const review=e.type==="var";
+  const foul=["foul","yellow","red","freekick","penalty"].includes(e.type);
+  if(!review&&!foul&&e.type!=="offside")return false;
+  if(review&&stage!=="result"&&e.subject!=="penalty")return true;
+  const id=review&&stage==="result"?"var":e.type==="offside"?"offside":"foul";
+  const key=id+":"+(e.decisionId||[e.minute,e.at,e.side].join(":"));
+  if(calls.has(key))return true;
+  calls.add(key);
+  if(id==="var")play(id,.195,e.result==="confirmed"?1.03:.94);
+  else play(id,id==="foul"?.21:.186,id==="foul"?1.06:.98);
+  return true;
+ }
+ function event(e,stage){
+  if(e&&call(e,stage))return;
   if(!e||seen.has(e)||!["goal","save","shot","miss","wide","post","blocked"].includes(e.type))return;
   seen.add(e);
   if(!session?.()?.frames?.length&&performance.now()-last>240){play("kick",.36);last=performance.now()}
   if(e.type==="save"){
    const c=e.contact;
-   play("save",c?.parry?.205:c?.gather?.135:.165,c?.parry?1.07:c?.gather?.94:1);
+   play("save",c?.parry?.19:c?.gather?.119:.152,c?.parry?1.07:c?.gather?.94:1);
   }
   if(e.type==="goal"){
    const intensity=(e.side==="home"?.43:.36)*(e.minute>=80?1.08:1);
@@ -167,8 +183,8 @@
  window.ForzaStadium={
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current)stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
-  prepare(){if(on&&ctx)for(const id of ["whistle","crowd","kick","goal","pass","post","final","tackle","save"])load(id)},
-  entry(){stop();play("entry",.32);this.prepare()},
+  prepare(){if(on&&ctx)for(const id of ["whistle","crowd","kick","goal","pass","post","final","tackle","save","var","foul","offside"])load(id)},
+  entry(){calls.clear();stop();play("entry",.32);this.prepare()},
   kickoff(){stop();sync();play("whistle",.24)},
   final(){sync();play("final",.27)},frame,event,stop
  };
