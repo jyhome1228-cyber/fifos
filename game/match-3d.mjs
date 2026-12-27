@@ -2,8 +2,8 @@
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
-import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41';
+import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32';
@@ -16,7 +16,7 @@ import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athle
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
-import {finishKit} from './kit-finish.mjs?v=1';
+import {finishKit} from './kit-finish.mjs?v=1-volley43';
 const PLAYERS=22,BALL_RADIUS=.11;
 const GAITS=['Idle','Walk','Jog','Sprint'];
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -425,9 +425,10 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   }else await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)));
  };
  const stopped=()=>disposed||!host.isConnected||cancelled();
+ let volleyId=null,volleyAt=-Infinity;
  const ownerName=makeLabel('ball-owner'),hoverName=makeLabel('hover-player');
  function label(el,p,top=2.28){
-  if(!p){if(el.style.visibility!=='hidden')el.style.visibility='hidden';return;}
+  if(!p){if(el.firstChild.data)el.firstChild.data='';if(el.style.visibility!=='hidden')el.style.visibility='hidden';return;}
   ray.set(p.worldX,top,p.worldZ).project(camera);
   const x=(ray.x+1)*width*.5,y=(1-ray.y)*height*.5;
   if(x<8||x>width-8||y<19||y>height-2||Math.abs(ray.z)>1){if(el.style.visibility!=='hidden')el.style.visibility='hidden';return;}
@@ -1093,12 +1094,12 @@ function applyConstants(avatar,constants){
     const scoopBoot=strike?.chip||passKick&&release.through?
      (strike.chip?1:.68)*smooth(-.13,.025,age)*(1-smooth(.045,.27,age)):0;
     const wrap=strike?.curl?Math.sign(strike.curl)*smooth(-.16,.09,age)*(1-smooth(.11,.41,age)):0;
-    const highBoot=strike?.volley?clamp(strike.height-.18,0,.86)*smooth(-.19,-.01,age)*(1-smooth(.05,.31,age)):0;
+    const highBoot=strike?.volley?clamp((strike.height-.12)*.94,.14,.96)*smooth(-.29,-.015,age)*(1-smooth(.08,.43,age)):0;
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
     const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
     const shift=freeRun?slot.drive*smooth(.12,1,slot.runSpeed):0;
     slot.avatar.rotation.x=.089*shift+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant+(placed?.035:.09)*through-.26*highBoot+.16*nod-.14*scoopBoot;
-    slot.avatar.rotation.y=strike?(strike.curl?.32:placed?.09:.16)*(through-plant*.55):
+    slot.avatar.rotation.y=highBoot?.32*highBoot*(through-plant):strike?(strike.curl?.32:placed?.09:.16)*(through-plant*.55):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
     slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant+regain-.22*highBoot+.115*wrap);
@@ -1192,7 +1193,7 @@ function applyConstants(avatar,constants){
      joints[index][0].rotateZ(challenge.arm*.80*(1-smooth(.08,.46,challenge.age)));
     }
     if((highBoot>0||scoopBoot>0)&&!slot.groundPose&&!inWall&&!leaping&&!tackling&&!falling){
-     const joints=slot.volleyBones??=["thigh.R","shin.R","foot.R"].map(name=>{
+     const joints=slot.volleyBones??=["thigh.R","shin.R","foot.R","upper_armL","upper_armR"].map(name=>{
       const bone=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
       return [bone,bone.quaternion.clone()];
      });
@@ -1201,6 +1202,8 @@ function applyConstants(avatar,constants){
      joints[0][0].rotateX(-.76*highBoot-.09*scoopBoot);
      joints[1][0].rotateX(.20*highBoot+.16*scoopBoot);
      joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot);
+     joints[3][0].rotateZ(.43*highBoot);
+     joints[4][0].rotateZ(-.24*highBoot);
     }
     if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
     if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
@@ -1360,9 +1363,15 @@ function applyConstants(avatar,constants){
    else if(holder){lastPasser=holder;passAt=clock;}
    else if(cut||model.restart||clock-passAt>.19)lastPasser=null;
    const hit=model.challenge,duel=hit?.foul&&(hit.fall||hit.offenderFall||hit.penalty)&&hit.age>=.1&&hit.age<1.3&&!scorer;
-   const shown=duel||airborne?null:scorer||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
+   if(cut||model.restart||scorer||holder||save)volleyId=null;
+   if(!scorer&&!model.restart&&model.release?.volley&&model.release.age>=-.24){
+    volleyId=model.release.playerId;volleyAt=clock-model.release.age/5;
+   }
+   const volley=volleyId&&clock-volleyAt<.52&&!holder?snap.players.find(p=>p.id===volleyId):null;
+   const shown=duel||airborne?null:scorer||volley||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
    const labelHeight=p=>p?cameraScale*(players[(p.side==='home'?0:11)+p.index]?.shape?.scale??1)*1.87+.08:0;
    label(ownerName,shown,labelHeight(shown)+(scorer ? .58 : 0));
+   if(volley&&shown===volley)ownerName.firstChild.data="발리슛 · "+(volley.name||volley.number);
    const hovered=!duel&&!airborne&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
    const before=performance.now();renderer.render(scene,camera);const after=performance.now();
