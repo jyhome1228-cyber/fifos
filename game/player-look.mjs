@@ -1,4 +1,4 @@
-import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73';
+import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -12,7 +12,7 @@ const cleats=[[41,42,51],[58,66,79],[197,195,175],[34,40,55],[175,75,50],[49,48,
 let mask;
 function seed(id){
  let x=2166136261;
- for(const c of String(id))x=Math.imul(x^c.charCodeAt(0),16777619);
+ for(const c of String(id).replace(/^PACK-/,""))x=Math.imul(x^c.charCodeAt(0),16777619);
  x=Math.imul(x^(x>>>16),0x7feb352d);
  return (x^(x>>>15))>>>0;
 }
@@ -183,8 +183,8 @@ export function faceDetail(ctx,raw,look,mood,left=283){
    const factor=tone[c]/(c===0?205:c===1?152:117);
    let value=(src+contrast)*(1+(factor-1)*ramp(30,104,src));
    const colour=ramp(4.1,2.9,radius)*ramp(1,2.3,radius);
-   value+=colour*.57*(iris[c]-value);
-   value+=ramp(1.15,.25,Math.hypot(Math.abs(u-43)-19,v+8-86))*42;
+   value+=colour*.43*(iris[c]-value);
+   value+=ramp(1.05,.25,Math.hypot(Math.abs(u-43)-19,v+8-86))*30;
    // Narrow the lid in a wince. Raise the outer lip and relax the
    // centre on scoring, leaving the neutral skin and hair unchanged.
 
@@ -204,7 +204,7 @@ export function faceDetail(ctx,raw,look,mood,left=283){
    out+=cheek*(c===0?3.0:c===1?.4:-1.4)*skinPixel+plain*grain*2.4;
    if(opening){
     const dark=tone[c]*.20;
-    const white=(c===2?166:189)*(.82+.18*tone[0]/205);
+    const white=(c===2?154:176)*(.82+.18*tone[0]/205);
     out+=opening*(dark+enamel*(white-dark)-out);
    }
    out+=fuzz*(locks[c]*.65-out);

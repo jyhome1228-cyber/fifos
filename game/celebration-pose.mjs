@@ -130,12 +130,14 @@ export function celebratePose(slot,seconds,primary,p={}){
   const side=i===0?-1:1;
   const join=(primary?(side>0?p.rightHug:p.leftHug):p.join)||0;
   if(join){
-   // The scorer hooks over the shoulders. The teammate faces inward
-   // and wraps lower, at rib height, so the forearms do not coincide.
+   // Give the huddle shoulder space. One arriving arm pats the scorer,
+   // the other relaxes instead of sending both forearms across the waist.
    const squeeze=smooth(2.04,2.38,seconds)*join;
-   const pat=.033*Math.sin(13*seconds);
-   if(primary)arm(bones,i,side,w*join,.395-.075*squeeze,.073+pat,-.17-.049*squeeze,1.2);
-   else arm(bones,i,side,w*join,.125-.045*squeeze,-.12+pat,.54+.04*squeeze,1.05);
+   const pat=.018*Math.sin(11*seconds);
+   if(primary)arm(bones,i,side,w*join,.38-.045*squeeze,.06+pat,-.10-.035*squeeze,.88);
+   else if(side===(p.cheerSlot===2?1:-1))
+    arm(bones,i,side,w*join,.14-.035*squeeze,-.03+pat,.46+.025*squeeze,.78);
+   else arm(bones,i,side,w*join,.16,-.34,.17,.43);
    if(join>.99)continue;
   }
   const free=w*(1-join);
