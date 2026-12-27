@@ -27,6 +27,10 @@ export function finishKit({data,width,height},hex,shortHex){
     const panel=clamp((d-58-(y-194)*.57)/11)*clamp((353-y)/34);
     const side=clamp((d-84-Math.abs(y-418)*.16)/12)*clamp((y-290)/45);
     shade*=1-.12*panel-.26*side;
+    // Preserve highlights over the rib cage and diagonal tension at the hem.
+    const fold=clamp((y-405)/85)*clamp((574-y)/34)*clamp((115-d)/28);
+    shade*=1+fold*(.042*Math.sin(y*.29+d*.14)+.026*Math.cos(y*.47-d*.16));
+    shade*=1-.065*stripe(d-88-(y-315)*.048,2.5)*clamp((y-320)/45);
     if(y<258){
      const rim=back?181+d*.028:182+34*Math.sqrt(Math.max(0,1-(d/52)**2));
      if(d<53)weight=.92*stripe(y-rim,5);
