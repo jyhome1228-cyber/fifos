@@ -12,22 +12,22 @@ function storage(){const map=new Map();return {getItem:k=>map.get(k)??null,setIt
 function spatialPlayers(c,s){const own=LU.apply(R.withTeam(c,club),s.plan),opp=LU.apply(s.opponent,A.prepare(s.opponent,c).plan),home=s.ownHome?own:opp,away=s.ownHome?opp:own;
  return M.simulate(home,away,{spatial:true,seed:"growth-attribute-check",endMinute:1,homeFitness:c.fitness,awayFitness:c.fitness}).spatialState.players;}
 test("real 90-minute spatial league matches: appearances, substitution, level up, spend, reload, and improved shot quality",t=>{
- const disk=storage(),counts=new Map(),matches=[];let c=C.createCareer("Coach Kim",league,club.id,"growth-live-qa-2");C.write(disk,c);
- const save=s=>{const next=complete(s),rows=RA.rows(s.fixture.report,side(s));for(const r of rows)if(r.minutes>0)counts.set(r.id,(counts.get(r.id)||0)+1);
-  C.update(disk,c,next);c=C.read(disk)[0];for(const p of club.players){const n=counts.get(p.id)||0,g=G.info(c,p.id),expected=G.progress(p.id,n);assert.equal(g.appearances,n,p.id);assert.equal(g.level,expected.level,p.id);assert.equal(g.points,expected.earned-g.spent,p.id);}
+ const disk=storage(),counts=new Map(),credits=new Map(),matches=[];let c=C.createCareer("Coach Kim",league,club.id,"growth-live-qa-2");C.write(disk,c);
+ const save=s=>{const next=complete(s),rows=RA.rows(s.fixture.report,side(s));const actual=new Set(rows.filter(r=>r.minutes>0).map(r=>r.id)),eligible=new Set([...actual,...(s.fixture.report.growthBench?.ids||[])]);for(const id of actual)counts.set(id,(counts.get(id)||0)+1);for(const id of eligible)credits.set(id,(credits.get(id)||0)+1);
+  C.update(disk,c,next);c=C.read(disk)[0];for(const p of club.players){const n=counts.get(p.id)||0,g=G.info(c,p.id),expected=G.progress(p.id,credits.get(p.id)||0);assert.equal(g.appearances,n,p.id);assert.equal(g.growthMatches,credits.get(p.id)||0,p.id);assert.equal(g.level,expected.level,p.id);assert.equal(g.points,expected.earned-g.spent,p.id);}
   matches.push({round:s.previous.round,result:s.fixture.homeGoals+":"+s.fixture.awayGoals,side:side(s),strikerApps:G.info(c,striker.id).appearances,level:G.info(c,striker.id).level});
  };
  const need=G.required(striker.id,1);assert(need>=5&&need<=7);
- for(let i=0;G.info(c,striker.id).appearances<need;i++){
+ for(let i=0;G.info(c,striker.id).growthMatches<need;i++){
   assert(i<15);
   if(!FIFOSDiscipline.blocked(c.discipline,striker.id)&&c.lineup&&!c.lineup.ids.includes(striker.id)){const n={...c,lineup:LU.defaultPlan(club)};C.update(disk,c,n);c=n;}
   const s=L.create(c,league,"balanced");if(i===0){tickTo(s,60);s.paused=true;
    const index=s.plan.ids.findIndex((id,j)=>id!==striker.id&&id!==keeper.id&&s.plan.bench.some(b=>LU.fit(player(club,b),LU.slots(s.plan.formation)[j].position)>0)&&!s.fixture.report.incidents.some(e=>e.type==="red"&&e.playerId===id&&e.minute<=60));
    assert(index>=0);const pos=LU.slots(s.plan.formation)[index].position,sub=s.plan.bench.find(b=>LU.fit(player(club,b),pos)>0),unused=s.plan.bench.find(id=>id!==sub);
    L.substitute(s,index,sub);save(s);
-   const r=RA.rows(s.fixture.report,side(s)).find(x=>x.id===sub);assert(r.minutes>0&&r.minutes<=30);assert.equal(G.info(c,sub).appearances,1);assert.equal(G.info(c,unused).appearances,0);t.diagnostic("substitution: "+sub+" "+r.minutes+" minutes counted once");
+   const r=RA.rows(s.fixture.report,side(s)).find(x=>x.id===sub);assert(r.minutes>0&&r.minutes<=30);assert.equal(G.info(c,sub).appearances,1);assert.equal(G.info(c,unused).appearances,0);assert.equal(G.info(c,unused).growthMatches,1);t.diagnostic("substitution: "+sub+" "+r.minutes+" minutes counted once");
   }else save(s);
-  assert.equal(G.info(c,striker.id).level,counts.get(striker.id)===need?2:1);assert.equal(G.info(c,striker.id).points,counts.get(striker.id)===need?1:0);
+  assert.equal(G.info(c,striker.id).level,credits.get(striker.id)===need?2:1);assert.equal(G.info(c,striker.id).points,credits.get(striker.id)===need?1:0);
  }
  const old=player(R.withTeam(c,club),striker.id);assert.equal(old.stats.shooting,striker.stats.shooting);
  // Replay the same fixed finishing scenario either side of training.
@@ -100,7 +100,7 @@ test("real 90-minute spatial league matches: appearances, substitution, level up
  // Cup sessions replace the temporary league fixture list. Retain previous credits,
  // then count the actual cup report only in the canonical persisted career.
  const rival=league.teams.find(t=>t.id!==club.id),cup={round:1,home:club.id,away:rival.id},previous=G.info(c,striker.id);
- const temp={...c,round:cup.round,fixtures:[cup],growthAppearanceContext:G.appearances(c)},cupLeague={...league,teams:[club,rival]};
+ const temp={...c,round:cup.round,fixtures:[cup],growthParticipationContext:G.participation(c)},cupLeague={...league,teams:[club,rival]};
  const cupSession=L.create(temp,cupLeague,"balanced");complete(cupSession);
  assert.equal(player(cupSession.team,striker.id).stats.shooting,old.stats.shooting+1);assert.equal(G.info(temp,striker.id).appearances,previous.appearances);
  const cupCareer={...c,crownCup:{season:c.season,rounds:[{round:1,fixtures:[cupSession.fixture]}]}};

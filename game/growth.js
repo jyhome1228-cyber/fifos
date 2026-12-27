@@ -8,30 +8,39 @@
  const tier=ovr=>ovr>=90?7:ovr>=70?5:3;
  function rating(c,id){const direct=ratings.get(id)??ratings.get(String(id).replace(/^PACK-/,""));if(Number.isFinite(direct))return direct;const p=[...(c?.recruits||[]),...(c?.cardArchive||[]),...(c?.freeAgents||[]),...(c?.signings||[]).map(x=>x.player),...(c?.sales||[]).map(x=>x.player),...(c?.leagueDeals||[]).map(x=>x.player)].find(x=>x?.id===id);return p?.growthBaseOverall??p?.baseOverall??p?.overall;}
  const required=(id,level,c)=>Number.isFinite(rating(c,id))?tier(rating(c,id)):legacyRequired(id,level);
- function appearances(c){
-  // A temporary cup session replaces league fixtures; retain canonical pre-match counts.
-  if(c.growthAppearanceContext)return {...c.growthAppearanceContext};
-  const counts=Object.assign(Object.create(null),c.seasonCarry?.appearances||{}),seen=new Set();
+ // Separate real minutes from the matchday-squad growth benefit. The legacy
+ // seasonCarry.appearances field remains the growth-credit total; it must never
+ // be interpreted as actual appearances after a season rollover.
+ function participation(c){
+  if(c.growthParticipationContext){
+   const x=c.growthParticipationContext;
+   return {credits:{...x.credits},played:{...x.played},seasonPlayed:{...x.seasonPlayed},complete:!!x.complete};
+  }
+  const prev=c.seasonCarry||{},credits=Object.assign(Object.create(null),prev.appearances||{}),
+   played=Object.assign(Object.create(null),prev.actualAppearances||{}),seasonPlayed=Object.create(null),seen=new Set();
+  const complete=prev.actualAppearancesComplete!==false&&(!!prev.actualAppearances||!(prev.matches>0||Object.keys(prev.appearances||{}).length));
   const add=(f,scope)=>{
    if(!f||!Number.isInteger(f.homeGoals)||f.homeGoals<0||!Number.isInteger(f.awayGoals)||f.awayGoals<0||!f.report)return;
    const side=f.home===c.clubId?"home":f.away===c.clubId?"away":null;if(!side)return;
    const key=[scope,f.round,f.id||"",f.home,f.away].join("|");if(seen.has(key))return;seen.add(key);
-   // Reports use compact rating arrays [id, position, minutes, ...] in live matches.
-   // Older reports may carry objects; fitness is the fallback when ratings are missing.
    const rated=f.report.ratings?.[side],fit=f.report.fitness?.[side];
    const rows=Array.isArray(rated)&&rated.length?rated.map(r=>Array.isArray(r)?{id:r[0],minutes:r[2]}:r):Array.isArray(fit)?fit:[];
-   const eligible=new Set(rows.filter(r=>typeof r?.id==="string"&&Number.isFinite(r.minutes)&&r.minutes>0).map(r=>r.id));
-   const bench=f.report.growthBench;
+   const actual=new Set(rows.filter(r=>typeof r?.id==="string"&&Number.isFinite(r.minutes)&&r.minutes>0).map(r=>r.id));
+   for(const id of actual){played[id]=(played[id]||0)+1;seasonPlayed[id]=(seasonPlayed[id]||0)+1;}
+   const eligible=new Set(actual),bench=f.report.growthBench;
    if(bench?.clubId===c.clubId&&Array.isArray(bench.ids)){
     for(const id of bench.ids)if(typeof id==="string"&&id)eligible.add(id);
    }
-   for(const id of eligible)counts[id]=(counts[id]||0)+1;
+   for(const id of eligible)credits[id]=(credits[id]||0)+1;
   };
   for(const f of c.fixtures||[])add(f,"league");
   if(c.crownCup?.season===c.season)for(const r of c.crownCup.rounds||[])for(const f of r.fixtures||[])add(f,"cup:"+r.round);
   for(const f of Object.values(c.extraMatches||{}))add(f,"extra");
-  return counts;
+  // Older transient cup contexts contained only the growth credits.
+  return {credits:c.growthAppearanceContext?{...c.growthAppearanceContext}:credits,played,seasonPlayed,complete};
  }
+ function appearances(c){return participation(c).played;}
+ function matchCredits(c){return participation(c).credits;}
  function progress(id,n,needFor=level=>required(id,level)){
   let level=1,remaining=Math.max(0,Math.floor(Number(n)||0)),need=needFor(level);
   while(remaining>=need){remaining-=need;level++;need=needFor(level);}
@@ -86,7 +95,7 @@
  function snapshot(c){
   if(!pool.length)return;
   const baseline={};
-  for(const [id,n] of Object.entries(appearances(c))){
+  for(const [id,n] of Object.entries(matchCredits(c))){
    if(trait(c,id)&&n>0)baseline[id]=baseProgress(c,id,n).earned;
   }
   return {version:1,players:{...traits(c)},baseline};
@@ -95,7 +104,7 @@
   if(!c.talents&&pool.length)c.talents=previous.talents||snapshot(previous);
   if(!c.growthRules&&ratings.size){
    if(previous.growthRules)c.growthRules=previous.growthRules;
-   else{const players={};for(const [id,n] of Object.entries(appearances(previous))){const p=checkpoint(previous,id,n);if(p)players[id]=p;}c.growthRules={version:2,players};}
+   else{const players={};for(const [id,n] of Object.entries(matchCredits(previous))){const p=checkpoint(previous,id,n);if(p)players[id]=p;}c.growthRules={version:2,players};}
   }
  }
  function earnedProgress(c,id,n){
@@ -110,7 +119,7 @@
  }
  function hasAllocations(c){return !!Object.keys(c?.growth?.allocations||{}).length;}
  function ledger(c){
-  const counts=appearances(c),records=c.growth?.allocations??{};
+  const participationLog=participation(c),counts=participationLog.credits,records=c.growth?.allocations??{};
   if(!records||typeof records!=="object"||Array.isArray(records))throw Error("성장 포인트 기록 오류");
   const allocations=Object.create(null);
   for(const [id,stats] of Object.entries(records)){
@@ -119,11 +128,12 @@
    if(entries.reduce((a,[,v])=>a+v,0)>earnedProgress(c,id,counts[id]).earned)throw Error("성장 포인트 초과 사용");
    allocations[id]=Object.fromEntries(entries);
   }
-  return {counts,allocations};
+  return {counts,allocations,participation:participationLog};
  }
  function info(c,id,log=ledger(c)){
   const a=log.allocations[id]||{},spent=Object.values(a).reduce((n,v)=>n+v,0),p=earnedProgress(c,id,log.counts[id]);
-  return {...p,spent,points:p.earned-spent,allocations:{...a}};
+  const records=log.participation||participation(c);
+  return {...p,appearances:records.played[id]||0,seasonAppearances:records.seasonPlayed[id]||0,appearancesComplete:records.complete,growthMatches:p.appearances,spent,points:p.earned-spent,allocations:{...a}};
  }
  // Original OVR is a catalog rating, often weighted by position. Preserve it;
  // training adds one OVR for each full point gained in the mean of existing,
@@ -175,5 +185,5 @@
   }
   return {...c,growth:{version:VERSION,allocations:{...log.allocations,[id]:allocations}}};
  }
- root.FIFOSGrowth={configureTraits,initialize,trait,badge,spendMany,VERSION,CAP,KEYS,required,appearances,progress,hasAllocations,ledger,info,overallProgress,apply,spend};
+ root.FIFOSGrowth={configureTraits,initialize,trait,badge,spendMany,VERSION,CAP,KEYS,required,appearances,matchCredits,participation,progress,hasAllocations,ledger,info,overallProgress,apply,spend};
 })(globalThis);

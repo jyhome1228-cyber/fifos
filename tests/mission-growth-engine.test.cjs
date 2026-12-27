@@ -16,7 +16,7 @@ test("seven completed engine fixtures award 3/5/7-tier growth and enable first a
   C.update(store,c,ready);c=ready;
   const s=V.create(c,league,"balanced",true);V.finish(s);
   const next=V.forStorage(s);C.update(store,c,next);c=C.read(store)[0];
-  for(let j=0;j<3;j++){const g=G.info(c,ids[j]);assert.equal(g.appearances,i);assert.equal(g.need,needs[j]);assert.equal(g.earned,Math.floor(i/needs[j]));}
+  for(let j=0;j<3;j++){const g=G.info(c,ids[j]);assert.equal(g.appearances,i);assert.equal(g.growthMatches,i);assert.equal(g.need,needs[j]);assert.equal(g.earned,Math.floor(i/needs[j]));}
   console.log("round",i,ids.map(id=>{const g=G.info(c,id);return [g.played,g.need,g.earned]}));
  }
  assert.equal(M.facts(c).match,true);assert.equal(M.facts(c).growth,false);

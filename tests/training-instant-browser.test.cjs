@@ -34,7 +34,10 @@ const html='<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="vie
    await page.locator(".growth-stat").first().evaluate(e=>e.dataset.testPreserved="yes");
    const btn=page.locator('[data-growth-stat="pace"]'),stat=btn.locator("..").locator(".growth-stat-value");
    const before=Number(await stat.textContent());const grid=page.locator(".growth-stat-grid");
-   const geometry=await grid.boundingBox(); const hidden=await page.locator(".growth-detail > .hs-open").boundingBox(),heading=await page.locator(".growth-allocate-title").boundingBox();assert.ok(heading.y-hidden.y-hidden.height>=12);
+   const geometry=await grid.boundingBox(),heading=await page.locator(".growth-allocate-title").boundingBox();assert.ok(heading&&geometry&&geometry.y>=heading.y+heading.height);
+   // Hidden skills now live in player management, not the training panel.
+   assert.equal(await page.locator(".growth-detail > .hs-open").count(),0);
+   assert.match(await page.locator(".growth-identity > span").innerText(),/명단 \d+회 · 시즌 출전 0회/);
    const times=await page.evaluate(async n=>{const button=document.querySelector('[data-growth-stat="pace"]'),dur=[];for(let i=0;i<n;i++){const t=performance.now();button.click();dur.push(performance.now()-t);await new Promise(requestAnimationFrame);}return dur;},data.points);
    assert.equal(Number(await stat.textContent()),before+data.points);assert.equal(Number(await page.locator("[data-growth-ovr]").textContent()),data.overall+1);assert.equal(Number(await page.locator(".growth-card .card-rating-value strong").textContent()),data.overall+1);assert.equal(Number(await page.locator(".growth-player.active .growth-player-ovr b").textContent()),data.overall+1);assert.equal(await page.locator("[data-growth-ovr-gain]").textContent(),"+1");assert.match(await page.locator("[data-growth-ovr-next]").textContent(),new RegExp(" "+data.count+" PT"));o=await order();assert.deepEqual(o,[...o].sort((a,b)=>b-a));
    assert.equal(await page.locator("[data-growth-balance]").textContent(),"0");assert.equal(await btn.isDisabled(),true);

@@ -272,11 +272,12 @@
  function carry(c){
   const own=c.fixtures.filter(f=>scored(f)&&[f.home,f.away].includes(c.clubId)),
    cup=Object.entries(c.matchRewards||{}).filter(([k,r])=>k.startsWith(c.season+"|cup|")&&r.ticket===1);
-  const prev=c.seasonCarry||{},mgr=root.FIFOSPlayerPacks?.managerProgress(c,undefined,true);
+  const prev=c.seasonCarry||{},mgr=root.FIFOSPlayerPacks?.managerProgress(c,undefined,true),participation=root.FIFOSGrowth?.participation(c);
   return {matches:(prev.matches||0)+own.length+cup.length,ep:(prev.ep||0)+own.reduce((n,f)=>n+300+(f.home===c.clubId?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals)*150,0)+cup.reduce((n,[,r])=>n+(r.ep||0),0),
    managerMatches:mgr?.played??((prev.managerMatches||0)+own.length+cup.length),
    managerXP:mgr?.xp??((prev.managerXP||0)+own.length+cup.length),
-   appearances:root.FIFOSGrowth?.appearances(c)||prev.appearances||{}};
+   appearances:participation?.credits||prev.appearances||{},
+   actualAppearances:participation?.played||prev.actualAppearances||{},actualAppearancesComplete:participation?.complete??false};
  }
  function advance(c,base,archiveExtra={}){
   const result=complete(c,base),raw=base.flatMap(l=>l.teams).find(t=>t.id===c.clubId);

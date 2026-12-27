@@ -21,7 +21,7 @@ test("cup and league credits, same fixture deduplication and historical validati
  c.crownCup={season:c.season,rounds:[{round:1,fixtures:[cup,cup]}]};
  assert.equal(G.info(c,p.id).appearances,6);
  assert.equal(G.info({...c,crownCup:{...c.crownCup,season:"2025/26"}},p.id).appearances,5);
- const temp={...c,growthAppearanceContext:G.appearances(c),fixtures:[]};
+ const temp={...c,growthParticipationContext:G.participation(c),fixtures:[]};
  assert.deepEqual(G.info(temp,p.id),G.info(c,p.id));
 });
 test("spending one point changes only selected stat; persistence and independent enhancement",()=>{
@@ -51,4 +51,21 @@ test("compact rating rows from the production engine, object history and fitness
  const c=career(0),compact=match(1,[[p.id,"ST",90,7.2],[p.id,"ST",90,7.2],[q.id,"GK",0,6.0]]);
  const legacy=match(2,[fixture(p.id,10)]),fallback={...match(3,[]),report:{fitness:{home:[fixture(p.id,30),fixture(q.id,90)]}}};
  c.fixtures=[compact,legacy,fallback];assert.equal(G.info(c,p.id).appearances,3);assert.equal(G.info(c,q.id).appearances,1);
+});
+
+test("bench growth never becomes a real appearance; actual minutes, cups, season carry and legacy saves stay distinct",()=>{
+ const c=career(0),bench={clubId:"OWN",ids:[p.id,q.id,q.id]},f=match(1,[[p.id,"ST",90,7.2],[p.id,"ST",90,7.2],[q.id,"GK",0,6.0]]);
+ f.report.growthBench=bench;
+ const cup=match(2,[[q.id,"GK",4,6.0]]);
+ cup.report.growthBench=bench;
+ c.fixtures=[f,f];c.crownCup={season:c.season,rounds:[{round:1,fixtures:[cup,cup]}]};
+ assert.equal(G.info(c,p.id).appearances,1);assert.equal(G.info(c,q.id).appearances,1);
+ assert.equal(G.info(c,p.id).growthMatches,2);assert.equal(G.info(c,q.id).growthMatches,2);
+ const x=G.participation(c),next={...c,season:"2027/28",fixtures:[],crownCup:null,seasonCarry:{appearances:x.credits,actualAppearances:x.played,actualAppearancesComplete:x.complete}};
+ assert.equal(G.info(next,p.id).appearances,1);assert.equal(G.info(next,p.id).seasonAppearances,0);
+ assert.equal(G.info(next,p.id).growthMatches,2);assert.equal(G.info(next,p.id).appearancesComplete,true);
+ const legacy={...next,seasonCarry:{matches:2,appearances:x.credits},fixtures:[f]};
+ assert.equal(G.info(legacy,p.id).appearances,1);assert.equal(G.info(legacy,p.id).seasonAppearances,1);
+ assert.equal(G.info(legacy,p.id).growthMatches,3);assert.equal(G.info(legacy,p.id).appearancesComplete,false);
+ assert.equal(G.info(legacy,q.id).appearances,0);
 });
