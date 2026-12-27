@@ -81,6 +81,22 @@ export function sculpt(base,positions,shape,look){
    w+=boot*(heel+(tip-heel)*t-z);
    v-=boot*(.108*(z+.025)+.018*toe*band(.02,.078,.09,.125,y));
   }
+  // Continue across the 1.50 m boundary so the trapezius and collar
+  // share a slope. Keep the central neckline and the jaw independent.
+  if(y>1.32&&y<1.68){
+   const collar=band(1.46,1.51,1.535,1.575,y);
+   const slope=band(.046,.081,.103,.18,ax);
+   const neck=band(1.51,1.556,1.58,1.625,y)*(1-fade(.06,.083,ax));
+   v+=.008*collar*slope-.005*collar*fade(.11,.16,ax);
+   u+=x*(.044*neck-.052*collar*slope);
+   w+=.005*neck+.004*collar*fade(.02,.06,z);
+   const sleeve=band(.153,.192,.217,.262,ax)*band(1.32,1.392,1.433,1.473,y);
+   v+=.007*sleeve;
+   w+=.036*z*sleeve;
+   const jawline=band(1.588,1.612,1.634,1.66,y)*fade(.016,.056,z);
+   w+=.004*jawline;
+   v-=.003*jawline;
+  }
   positions.setXYZ(i,u,v,w);
  }
  positions.needsUpdate=true;
