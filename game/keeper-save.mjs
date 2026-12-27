@@ -109,18 +109,24 @@ export function claimGloves(slot,pose,ball,radius,carrier){
 
 // Follow a failed dive into the goal scene. The ball remains independent.
 export function attemptPose(save,p,scale,elapsed=0){
- const {side,lead,reach,elapsed:past}=save.event.attempt;
+ const pk=save.event.restart==='penalty';
+ const a=save.event.attempt;
+ const side=a?.side||(Math.sign(save.event.end.y-.5)||p.dir);
+ const lead=pk?.34:a.lead,reach=pk?1:a.reach,past=a?.elapsed||0;
  const t=save.seconds+past+elapsed;
  // Load the outside leg, drive across the face of goal and let
  // the shoulder land before the body starts pushing back up.
- const launch=ease(-lead,.08,t),land=ease(.08,.48,t),recover=ease(.54,1.42,t);
+ const launch=ease(-lead,pk?.005:.08,t),land=ease(pk?0:.08,.48,t),recover=ease(.54,1.42,t);
  const plant=Math.sin(Math.PI*ease(-lead,-lead*.28,t))*reach;
  const power=launch*(1-recover)*reach;
- const roll=p.dir*side*power*(.64+.26*land);
+ // PK frames already include lateral movement. Blend towards a landing
+ // point relative to the middle of the goal, not another full stride.
+ const travel=pk?1.24+.26*land-side*(p.worldZ??0):.55+.24*land;
+ const roll=p.dir*side*power*(pk?1.01-.05*land:.64+.26*land);
  return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2,roll,
   weight:ease(-lead,0,t)*(1-recover)*reach,
-  lift:scale*(.46*Math.abs(Math.sin(roll))+.14*power*(1-land)-.045*plant),
-  offsetX:0,offsetZ:side*power*(.55+.24*land),
+  lift:scale*(.46*Math.abs(Math.sin(roll))+(pk?.31:.14)*power*(1-land)-.045*plant),
+  offsetX:pk?p.dir*.22*power:0,offsetZ:side*power*travel,
   time:.333*launch+.179*land+.58*recover,seconds:t};
 }
 
@@ -168,7 +174,8 @@ export function savePose(save,p,scale){
  }
  const aim=Math.atan2(dx,dz)-Math.atan2(side*1.72,.27);
  const yaw=pitch+track+turn(pitch,aim)*ease(-.68,-.04,t)*(1-recover);
- const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53,.05,1.0);
+ const fullStretch=e.restart==='penalty'?.32*ease(.32,1.4,Math.abs(dz)):0;
+ const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53+fullStretch,.05,1.0);
  const roll=-side*power*(angle+(.96-angle)*land+(hit.parry?.085:0)*ease(0,.12,t)*(1-ease(.12,.38,t)));
  // The legs compress slightly before takeoff. Zero at impact,
  // preserving both the glove target and the real ball trajectory.
