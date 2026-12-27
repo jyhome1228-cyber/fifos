@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<title>Verriers de Chartres</title>
+<circle cx="200" cy="200" r="192" fill="#1753AA" stroke="#E94756" stroke-width="8"/>
+<circle cx="200" cy="166" r="119" fill="#E94756"/>
+<circle cx="200" cy="166" r="104" fill="#1753AA"/>
+<g fill="#E94756">
+<path id="petal" d="M200 135Q175 114 184 87L200 65L216 87Q225 114 200 135Z"/>
+<use href="#petal" transform="rotate(45 200 166)"/><use href="#petal" transform="rotate(90 200 166)"/><use href="#petal" transform="rotate(135 200 166)"/><use href="#petal" transform="rotate(180 200 166)"/><use href="#petal" transform="rotate(225 200 166)"/><use href="#petal" transform="rotate(270 200 166)"/><use href="#petal" transform="rotate(315 200 166)"/>
+<circle cx="200" cy="166" r="21"/>
+<path d="M107 296H122L139 333L155 296H171L147 351H131ZM232 304L220 315C189 290 173 343 212 339L220 331L232 342C184 379 148 317 187 298Q210 283 232 304ZM242 296H258V317H281V296H297V351H281V331H258V351H242Z"/>
+</g>
+</svg>
