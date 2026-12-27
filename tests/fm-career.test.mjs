@@ -26,8 +26,7 @@ try {
   await page.waitForFunction(()=>state.page==='dashboard'&&state.career.id==='ned-test');
   await page.waitForTimeout(1200);
   assert.equal(await page.locator('.career-nav [data-tab="packs"],.career-nav [data-tab="star-up"],.frame-tickets,.sp-hub').count(),0);
-  await page.locator('.career-nav [data-tab="archive"]').evaluate(b=>b.click());
-  await page.getByRole('heading',{name:'특별 대회 기록',exact:true}).waitFor();
+  assert.equal(await page.locator('.career-nav [data-tab="archive"]').count(),0);
   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
   await page.locator('.squad-board-row').first().waitFor();
   await page.locator('.career-nav [data-tab="market"]').evaluate(b=>b.click());

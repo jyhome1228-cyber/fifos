@@ -13,10 +13,10 @@ try{
  await click('[data-account-action="local"]');await page.waitForFunction(()=>accountMode==='local'&&state.page==='launch',null,{timeout:60000});
  await page.evaluate(()=>{const l=leagues.find(l=>l.id==='ENG1'),c={...FIFOSCore.createCareer('Career 9 QA',l,'ENG1-P','career9-qa0'),quickLeft:2};core.write(careerStorage(),c);readSaves();render()});
  await click('[data-save="career9-qa0"]');await page.waitForFunction(()=>state.page==='dashboard');
- await tab('training');await click('[data-career9="intake"]');await page.waitForFunction(()=>FIFOSCareerDevelopment.read(state.career).intakes[state.career.season]?.length===6);
+ await tab('training');await click('[data-training-section="youth"]');await click('[data-career9="intake"]');await page.waitForFunction(()=>FIFOSCareerDevelopment.read(state.career).intakes[state.career.season]?.length===6);
  const ids=await page.evaluate(()=>{const c=state.career,t=byClub(c.clubId),A=FIFOSCareerDevelopment,d=A.read(c),captain=A.leadership(c,t).ranked[0],agent=t.players.filter(p=>!ClubDesk.terms(c,p).renewed).sort((a,b)=>ClubDesk.terms(c,a).demand-ClubDesk.terms(c,b).demand)[0];return {captain:captain.id,youth:d.intakes[c.season][1].id,agent:agent.id};});
- await click('[data-career9="captain"][data-career9-id="'+ids.captain+'"]');await page.waitForFunction(id=>FIFOSCareerDevelopment.read(state.career).leaders.captain===id,ids.captain);
- assert.ok(await page.locator('.career9-academy').evaluate(e=>e.scrollWidth<=e.clientWidth+2));await page.locator('.career9-panel[aria-label="유소년 아카데미"]').screenshot({path:'career9-'+device+'-academy.png'});
+ await click('[data-training-section="leadership"]');await click('[data-career9="captain"][data-career9-id="'+ids.captain+'"]');await page.waitForFunction(id=>FIFOSCareerDevelopment.read(state.career).leaders.captain===id,ids.captain);
+ await click('[data-training-section="youth"]');assert.ok(await page.locator('.career9-academy').evaluate(e=>e.scrollWidth<=e.clientWidth+2));await page.locator('.career9-panel[aria-label="유소년 아카데미"]').screenshot({path:'career9-'+device+'-academy.png'});
  await tab('club');await page.locator('.career-subnav [data-tab="contracts"]').evaluate(b=>b.click());const row=page.locator('.career9-agent').filter({has:page.locator('[data-career9="offer"][data-career9-id="'+ids.agent+'"]')});await row.locator('summary').click();await row.locator('[data-agent-wage]').fill('1');
  const before=await page.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance);await click('[data-career9="offer"][data-career9-id="'+ids.agent+'"]');await page.waitForFunction(id=>FIFOSCareerDevelopment.read(state.career).agents[id]?.status==='counter',ids.agent);
  assert.equal(await page.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance),before);await page.locator('.career9-counter').screenshot({path:'career9-'+device+'-agent.png'});await click('[data-career9="accept"][data-career9-id="'+ids.agent+'"]');await page.waitForFunction(id=>FIFOSCareerDevelopment.read(state.career).agents[id]?.status==='signed',ids.agent);
@@ -32,8 +32,8 @@ try{
   await page.locator('#postmatch-heading').waitFor({timeout:300000});
   played.push(await page.evaluate(()=>[postMatch.fixture.homeGoals,postMatch.fixture.awayGoals]));await click('[data-action="postmatch-next"]');await page.waitForFunction(()=>state.page==='dashboard');
   if(i===1){
-   await tab('training');await click('[data-career9="promote"][data-career9-id="'+ids.youth+'"]');await page.waitForFunction(id=>byClub(state.career.clubId).players.some(p=>p.id===id),ids.youth);
-   await click('[data-growth-player="'+ids.youth+'"]');await page.locator('.career9-curve').waitFor();await page.locator('.career9-curve').screenshot({path:'career9-'+device+'-curve.png'});
+   await tab('training');await click('[data-training-section="youth"]');await click('[data-career9="promote"][data-career9-id="'+ids.youth+'"]');await page.waitForFunction(id=>byClub(state.career.clubId).players.some(p=>p.id===id),ids.youth);
+   await click('[data-training-section="stats"]');await click('[data-growth-player="'+ids.youth+'"]');await page.locator('.career9-curve').waitFor();await page.locator('.career9-curve').screenshot({path:'career9-'+device+'-curve.png'});
   }
  }
  const evidence=await page.evaluate(x=>{const c=state.career,A=FIFOSCareerDevelopment,d=A.read(c),p=byClub(c.clubId).players.find(q=>q.id===x.youth);return {youth:p?.id,overall:p?.overall,age:p?.age,leaders:d.leaders,agent:d.agents[x.agent],contract:c.contracts[x.agent],payment:c.contractPayments.find(q=>q.id===x.agent),deals:(c.leagueDeals||[]).map(r=>({id:r.player.id,seller:r.seller,buyer:r.buyer,valid:byClub(r.buyer).players.some(p=>p.id===r.player.id)&&!byClub(r.seller).players.some(p=>p.id===r.player.id)}))}},ids);
