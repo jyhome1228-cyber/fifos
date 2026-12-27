@@ -84,23 +84,25 @@
 }
 
 .fe-card.card-art[data-series] .card-rating{text-shadow:0 1px 3px #061020!important}
-/* Do not key out bright pixels across the whole athlete: that damages hair,
-   shirts and historical highlights. The collector matte only removes connected paper. */
-:is(.fe-card.card-art[data-edition],#game-app .fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-portrait:not(.card-initials){
- opacity:1!important; filter:none!important;
- --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 97%,transparent 100%);
- --sprite-horizontal:linear-gradient(to right,transparent var(--seam-left,0%),#000 var(--seam-left-fade,0%),#000 calc(100% - var(--seam-right-fade,0%)),transparent calc(100% - var(--seam-right,0%)));
+
+/* Original studio paper, tinted shoulders and series foil. */
+.fe-card.card-art[data-edition][data-series]{
+ --ink:var(--series-dark,#163a65);--tint:var(--series-light,#7dbbea);
+ --collector-field:linear-gradient(155deg,var(--ink),var(--tint) 14%,white 28% 65%,var(--ink) 85%);
+ --collector-pattern:linear-gradient(125deg,#ffffff40,transparent 34%);
 }
-:is(.fe-card.card-art[data-edition="legend"]:not([data-series="pioneers"]),#game-app .fe-card.card-art[data-edition="legend"]:not([data-series="pioneers"]),#game-app #pack-reveal .fe-card.card-art[data-edition="legend"]:not([data-series="pioneers"])) .card-portrait.card-face-custom:not(:has(.collector-matte-ready)){
- /* Short-lived, safe fallback while an original photo decodes. */
- mix-blend-mode:multiply;
+:is(.fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-portrait:not(.card-initials){
+ mix-blend-mode:normal!important;filter:none!important;background:white;
+ --sprite-vertical:linear-gradient(#000 0 85%,transparent 100%);
+ --sprite-horizontal:linear-gradient(90deg,transparent,#000 5% 95%,transparent);
 }
-.fe-card.card-art[data-edition="legend"] .pack-face{background:transparent}
-.fe-card.card-art[data-edition="legend"] .pack-face.collector-matte-ready>img{visibility:hidden}
-.fe-card.card-art[data-edition="legend"] .collector-matte-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
-:is(.fe-card.card-art[data-series="pioneers"],#game-app .fe-card.card-art[data-series="pioneers"],#game-app #pack-reveal .fe-card.card-art[data-series="pioneers"]) .card-portrait:not(.card-initials){
- /* Sepia archives are not white-paper atlases. Keep the full head,
-    and feather only the narrow top and outer side boundaries. */
- --sprite-vertical:linear-gradient(to bottom,transparent 0%,#000 3%,#000 97%,transparent 100%);
- --sprite-horizontal:linear-gradient(to right,transparent,#000 13% 87%,transparent);
-}
+.fe-card.card-art[data-series] .card-rating{color:var(--ink)!important;text-shadow:0 1px 3px white,0 0 6px white!important}
+.fe-card.card-art[data-series] .card-name{box-shadow:0 -2px 0 var(--collector-label)}
+.fe-kickers{padding:16px;background:#fff;color:#152c43;border:1px solid #d6dfea;margin:12px 0}
+.fe-kickers h3{font-size:16px;margin:0 0 12px}
+.fe-kickers>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;align-items:start}
+.fe-kickers summary,.fe-kickers button{cursor:pointer;background:#f2f6fa;color:#17334d;padding:12px;border:1px solid #d8e2ea;font:inherit;font-size:13px}
+.fe-kickers summary b{float:right;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fe-kickers details div{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:4px}
+.fe-kickers button[aria-pressed=true]{background:#163a59;color:white}
+.fe-kickers small{display:block;margin-top:10px;color:#536879}

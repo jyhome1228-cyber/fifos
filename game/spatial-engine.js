@@ -81,15 +81,16 @@
  }
  // A corner has a setup cut, then a timed run-up. Store only ids and
  // metre coordinates so a tactical replay can resume halfway through it.
+ function designated(players,key){return players.find(p=>p.active&&p.row>0&&p.setPieceTakers?.[key]===p.id)}
  function setCorner(w,r,rng){
   const {point,side}=r,sign=point.y<34?-1:1;
   const own=w.players.filter(p=>p.active&&p.side===side&&p.row);
   const opp=w.players.filter(p=>p.active&&p.side!==side&&p.row);
   const merit=p=>p.pass*.35+(wing(p)?4:0)-distance(p,point)*.32;
-  const taker=own.sort((a,b)=>merit(b)-merit(a))[0],d=taker.dir;
+  const taker=designated(own,'corner')||own.sort((a,b)=>merit(b)-merit(a))[0],d=taker.dir;
   const at=(x,y)=>({x:fx(x,d),y:34+sign*y});
   const threat=p=>p.physical*.48+p.shoot*.25+p.heightCm*.28+p.row*3;
-  const runners=own.slice(1).sort((a,b)=>threat(b)-threat(a));
+  const runners=own.filter(p=>p!==taker).sort((a,b)=>threat(b)-threat(a));
   const markers=opp.sort((a,b)=>(b.def-a.def)+(b.heightCm-a.heightCm)*.28+(a.row-b.row)*5);
   const starts={},pairs=[],lanes={},assign={};
   // Near post, penalty spot, far post, then two late runners for a clearance.
@@ -190,7 +191,7 @@
   const slots=root.FIFOSLineup.slots(team.formation||"4-3-3"),d=dir(side,m),by=new Map(team.players.map(p=>[p.id,p]));
   return team.startingXI.map((id,i)=>{const p=by.get(id),slot=slots[i],prev=old?.find(q=>q.id===id)||old?.find(q=>q.side===side&&q.index===i),geometry=root.FIFOSLineup.pitchSlot(team.formation||"4-3-3",slot),row=geometry.roleRow,
    x=fx(geometry.depth,d),lane=geometry.lane,y=d>0?lane:H-lane;
-   return {id,side,index:i,row,role:p.tacticalRole||"normal",position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
+   return {id,side,index:i,setPieceTakers:team.setPieceTakers,row,role:p.tacticalRole||"normal",position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
     heightCm:Number.isFinite(p.heightCm)?clamp(p.heightCm,150,215):179,leadership:Number.isFinite(p.stats?.leadership)?stat(p,"leadership"):75,pace:stat(p,"pace"),burst:5.8+skillDelta(stat(p,"pace"))*.045,pass:row===0?stat(p,"kicking"):stat(p,"passing"),shoot:stat(p,"shooting"),dribble:stat(p,"dribbling"),def:stat(p,"defending"),physical:stat(p,"physical"),reflexes:stat(p,"reflexes"),handling:stat(p,"handling"),keeper:stat(p,"diving")*.28+stat(p,"handling")*.20+stat(p,"reflexes")*.32+stat(p,"positioning")*.20,
     drain:root.FIFOSFitness.drain(p,detail,tactic),fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,burstUntil:prev?.id===id?prev.burstUntil:0,burstSide:prev?.id===id?prev.burstSide:0,cutOffset:prev?.id===id?prev.cutOffset:0,evade:prev?.id===id?prev.evade:0,duel:prev?.id===id&&prev.duel?{...prev.duel}:null,firstTouch:prev?.id===id?prev.firstTouch:null,runIn:prev?.id===id?prev.runIn||0:0,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
   });
@@ -1652,7 +1653,7 @@
 
   incidents.push(event);w.lastFoul=w.time;w.foulMinute=minute;const team=w.players.filter(q=>q.active&&q.side===side&&q.row>0),
    direct=!inBox&&distance(point,goal(ad))<31&&Math.abs(point.y-34)<22,
-   taker=inBox?team.slice().sort((a,b)=>b.shoot-a.shoot)[0]:direct?team.slice().sort((a,b)=>(b.shoot-distance(b,point)*1.5)-(a.shoot-distance(a,point)*1.5))[0]:nearest(team,point),
+   taker=designated(team,inBox?"penalty":"freekick")||(inBox?team.slice().sort((a,b)=>b.shoot-a.shoot)[0]:direct?team.slice().sort((a,b)=>(b.shoot-distance(b,point)*1.5)-(a.shoot-distance(a,point)*1.5))[0]:nearest(team,point)),
    id=side+"-"+minute+(w.addedMinute?"+ "+w.addedMinute:"")+"-"+index+"-set",common={minute,at,side,decisionId:id,playerId:taker?.id||p.id,playerName:taker?.name||p.name,...detail,location:base.location};
   Object.assign(event,detail,{decisionId:id});
   const review=Math.abs(boxDepth-88.5)<1.6&&Math.abs(point.y-34)<20.2&&rng()<.65||inBox&&rng()<.24;

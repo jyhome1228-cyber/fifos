@@ -26,6 +26,7 @@
     league={...league,teams:league.teams.map(t=>t.id!==opponent?t:{...t,players:t.players.map(p=>({...p,stats:Object.fromEntries(Object.entries(p.stats||{}).map(([key,v])=>[key,Number.isFinite(v)?Math.min(99,v+({defending:4,physical:3,positioning:4,reflexes:3,handling:3,passing:2,stamina:2}[key]||0)):v]))}))})};
    }
   }
+  if(previous.setPieceTakers)league={...league,teams:league.teams.map(t=>t.id===previous.clubId?{...t,setPieceTakers:{...previous.setPieceTakers}}:t)};
   let captured=null;
   const advance=interactive?root.FIFOSMatch.advanceRoundAsync:root.FIFOSMatch.advanceRound;
   const result=advance(previous,league,tactic,quick?null:run=>{captured=run;});

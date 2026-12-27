@@ -23,8 +23,7 @@ const checkCard=async(kind, name)=>{
  assert.ok(visual.asset.endsWith('/collector-'+visual.series+'.svg'),'each series uses its own cast badge');
  assert.ok(visual.portrait>=.86&&visual.portrait<=.93,'portrait must have room above the head');
  assert.equal(visual.filter,'none','do not erase hair or white shirts with a global luminance filter');
- if(visual.series==='pioneers')assert.ok(visual.mask.includes('3%')&&visual.mask.includes('13%'),'sepia edges only receive narrow feathering');
- else if(kind==='legend')await card.locator('canvas.collector-matte-canvas').waitFor({timeout:20000});
+ assert.equal(await card.locator('canvas.collector-matte-canvas').count(),0);
 };
 try{
  await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
