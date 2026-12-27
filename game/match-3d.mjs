@@ -2,8 +2,8 @@
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
-import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37';
+import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32';
@@ -469,8 +469,8 @@ function applyConstants(avatar,constants){
 
  // Recolour the shirt, shorts and socks separately. The source atlas contains
  // front/back UV islands, with a navy shirt at about 49/255 luminance.
- function kitSource(source){
-  const im=source,c=document.createElement('canvas');c.width=compact?256:512;c.height=Math.round(im.height*c.width/im.width);
+ function kitSource(source,small=compact){
+  const im=source,c=document.createElement('canvas');c.width=small?256:512;c.height=Math.round(im.height*c.width/im.width);
   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,c.width,c.height);
   // Read the pristine atlas once. Share the mask across all five strips.
   const img=ctx.getImageData(0,0,c.width,c.height);
@@ -482,16 +482,17 @@ function applyConstants(avatar,constants){
   const img={width:base.width,height:base.height,data:base.data.slice()};
   const kit=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   finishKit(img,hex,shortHex);
-  return {pixels:img.data,regions,width:img.width,height:img.height,ink:(kit[0]*.3+kit[1]*.59+kit[2]*.11)>159?'#101c31':'#fcfaf1'};
+  return {hex,shortHex,pixels:img.data,regions,width:img.width,height:img.height,ink:(kit[0]*.3+kit[1]*.59+kit[2]*.11)>159?'#101c31':'#fcfaf1'};
  }
  // Paint into one reusable buffer. Canvas readback per player can stall
  // rendering until all earlier draws on the GPU have completed.
- let shirtPixels;
+ const shirtBuffers=new Map();let shirtPixels;
  function shirt(slot,n){
   if(slot.number===n)return;slot.number=n;
   const {pixels,regions,ink,width,height}=slot.kit;
   const ctx=slot.jersey.getContext('2d',{willReadFrequently:true});
-  shirtPixels??=ctx.createImageData(width,height);
+  shirtPixels=shirtBuffers.get(width);
+  if(!shirtPixels){shirtPixels=ctx.createImageData(width,height);shirtBuffers.set(width,shirtPixels);}
   shirtPixels.data.set(pixels);
   applyLook(ctx,slot.look,shirtPixels,regions);
   const scale=width/512;
@@ -554,6 +555,7 @@ function applyConstants(avatar,constants){
    renderer=null;
   }
   if(sharedPaint)for(const canvas of Object.values(sharedPaint))canvas.width=0;
+  shirtBuffers.clear();
   sharedPaint=stands=shadows=ball=shirtPixels=lastInput=lastModel=lastPasser=null;
   players.length=currentById.length=0;resources.clear();scene?.clear();
  }
@@ -620,6 +622,27 @@ function applyConstants(avatar,constants){
   const atlas=await cleanAtlas(sourceMesh.material.map);
   if(stopped()){dispose();return null;}
   const cleaned=kitSource(atlas);
+  // Limit close-up textures to two visible subjects. Ordinary mobile
+  // broadcast frames keep the small atlas, including substitutes.
+  const portraits=[];
+  let fullSource;
+  function closeTexture(slot,index){
+   let entry=portraits[index];
+   if(!entry){
+    const jersey=document.createElement('canvas');
+    fullSource??=kitSource(atlas,false);
+    jersey.width=fullSource.img.width;jersey.height=fullSource.img.height;
+    const map=collect(makeTexture(jersey,sourceMesh.material.map));
+    entry=portraits[index]={jersey,skin:{material:{map}},number:null};
+   }
+   if(entry.look!==slot.look||entry.base!==slot.kit||entry.owner!==slot||entry.dirty){
+    const base=slot.kit;
+    entry.kit=base.full??=kitTexture(fullSource,base.hex,base.shortHex);
+    entry.owner=slot;entry.base=base;entry.look=slot.look;entry.number=null;entry.dirty=false;
+   }
+   shirt(entry,slot.number);
+   slot.skin.material.map=entry.skin.material.map;
+  }
   const home=colors?.home||'#b52035',away=colors?.away||'#163469';
   const kits={};
   for(const [key,shirt,shorts] of [['home',home,'#f5f4ed'],['away',away,'#17243a'],['homeGK','#ffc640','#433826'],['awayGK','#35cc93','#17402c'],['referee','#d5ff05','#101722']]){
@@ -827,6 +850,7 @@ function applyConstants(avatar,constants){
    // Clear empty slots too, so a dismissal cannot leave an old runner.
    currentById.fill(null);
    for(const p of snap.players)currentById[(p.side==='home'?0:11)+p.index]=p;
+   let portraitCount=0;
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
    for(const q of model.assistants||[]){
@@ -1023,6 +1047,9 @@ function applyConstants(avatar,constants){
     ray.set(p.worldX,1,p.worldZ).project(camera);
     slot.root.visible=Math.abs(ray.x)<1.08&&Math.abs(ray.y)<1.18&&Math.abs(ray.z)<1;
     if(!slot.root.visible)continue;
+    slot.standardMap??=slot.skin.material.map;
+    slot.skin.material.map=slot.standardMap;
+    if(slot.number===null)for(const entry of portraits)if(entry.owner===slot)entry.dirty=true;
     shirt(slot,p.number??i%11+1);
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
     // Transfer weight to the standing leg before the right-foot strike,
@@ -1062,9 +1089,12 @@ function applyConstants(avatar,constants){
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
     const featured=preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
-    const close=!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96);
+    // Preserve the face silhouette when a close shot fills the frame,
+    // including software WebGL. Keep the broadcast budget unchanged.
+    const close=pixels>=(software?235:165)||(!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96));
     // Avoid medium meshes on tiny subjects even when they have possession.
     const medium=detail&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
+    if(close&&pixels>135&&slot.kit.width<512&&portraitCount<2)closeTexture(slot,portraitCount++);
     const geo=close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;
