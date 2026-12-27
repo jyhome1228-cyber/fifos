@@ -609,6 +609,71 @@ body.game img.pm-league-logo.night-mark:is([src*="/brand/leagues/"],[src*="/bran
 .broadcast-pitch-wrap>.broadcast-pitch3d canvas{display:block;width:100%;height:100%}
 .broadcast-pitch-wrap:has(.medical-caption) .fe-change{visibility:hidden}
 </style>
+<style id="club-profile-layout">
+/* Club management only. Respond to the actual panel width beside the venue. */
+#game-app .menu-club-grid.office-club > .menu-club-profile {
+  container: club-info / inline-size;
+  min-width:0;
+  padding:clamp(14px,1.5vw,22px);
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+}
+#game-app .office-club .menu-club-profile > .menu-club-name {
+  margin:0; padding:0 0 15px; gap:14px; border-bottom:1px solid #d6e0e9;
+}
+#game-app .office-club .menu-club-name .menu-club-crest {width:62px;height:62px;object-fit:contain;flex:none}
+#game-app .office-club .menu-club-name > div {min-width:0;overflow-wrap:anywhere}
+#game-app .office-club .menu-club-name > div h2 {font-size:19px!important;line-height:1.35}
+#game-app .office-club .menu-club-name > div p {margin:2px 0}
+#game-app .office-club .menu-club-profile > dl.hub-facts {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+  margin:0;padding:16px 0;background:white;border:0;
+}
+#game-app .office-club .menu-club-profile > dl.hub-facts > div {
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;align-content:start;
+  gap:5px;padding:0 12px;border:0;border-left:1px solid #dce5ec;background:none;min-width:0;
+}
+#game-app .office-club .menu-club-profile > dl.hub-facts > div:first-child {padding-left:0;border:0}
+#game-app .office-club .menu-club-profile dl.hub-facts > div > :is(dt,dd) {
+  margin:0;text-align:left!important;justify-self:start;white-space:normal;word-break:keep-all;
+  overflow-wrap:anywhere;max-width:100%;line-height:1.4;font-size:12px;color:#50657a;
+}
+#game-app .office-club .menu-club-profile dl.hub-facts > div > dd {font-size:15px;font-weight:700;color:#122e49}
+#game-app .office-club .menu-club-profile > .cb-stats {
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:13px 0;
+  background:#f1f5f9;border:0;border-top:2px solid #193b59;line-height:1.35;
+}
+#game-app .office-club .cb-stats > div:nth-child(-n+2) b {color:#155b88}
+#game-app .office-club .menu-club-profile > .cb-line {
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  min-height:48px;padding:10px 0;border-bottom:1px solid #e0e7ee;color:#213c56;
+}
+#game-app .office-club .menu-club-profile > .cb-line > strong {margin:0;flex:0 0 80px}
+#game-app .office-club .menu-club-profile > .cb-line > div {flex:0 1 auto;gap:5px}
+#game-app .office-club .menu-club-profile > .cb-line > div span {padding:5px 7px;line-height:1.4;font-weight:600}
+#game-app .office-club .menu-club-profile > button[data-tab="squad"] {
+  display:block;margin:14px 0 0 auto;min-height:40px;padding:8px 18px;
+  background:#173a59;color:white;border:1px solid #173a59;border-radius:0;
+}
+#game-app .office-club .menu-club-profile > button[data-tab="squad"]:hover {background:#24567e}
+@container club-info (max-width:520px) {
+  #game-app .office-club .menu-club-profile > dl.hub-facts {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
+  #game-app .office-club .menu-club-profile > dl.hub-facts > div:nth-child(odd) {padding-left:0;border:0}
+  #game-app .office-club .menu-club-profile > .cb-line > strong {flex-basis:100%}
+  #game-app .office-club .menu-club-profile > .cb-line > div {width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+  #game-app .office-club .menu-club-profile > .cb-line > div span {font-size:11px;padding:6px 0;text-align:center}
+  #game-app .office-club .menu-club-profile > button[data-tab="squad"] {width:100%;min-height:44px}
+  #game-app .office-club .menu-club-name .menu-club-crest {width:46px;height:46px}
+  #game-app .office-club .menu-club-profile > .menu-club-name {gap:9px}
+  #game-app .office-club .menu-club-name > div h2 {font-size:17px!important}
+  #game-app .office-club .menu-club-profile > .cb-stats b {font-size:15px}
+}
+@container club-info (max-width:330px) {
+  #game-app .office-club .menu-club-profile > .cb-stats {grid-template-columns:repeat(12,minmax(0,1fr));row-gap:12px}
+  #game-app .office-club .cb-stats > div {grid-column:span 3}
+  #game-app .office-club .cb-stats > div:nth-child(-n+3) {grid-column:span 4}
+}
+</style>
 </head><body class="game"><div id="forza-intro" role="status" aria-label="FORZA ELEVEN 게임 시작"><div class="forza-intro-mark"><img src="./forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55" fetchpriority="high" draggable="false"></div><section class="forza-intro-partners" aria-label="FORZA ELEVEN 게임 내 공식 스폰서 30개"><h2>OUR PARTNERS</h2><div class="forza-sponsor-grid"><img src="../public/assets/brand/sponsors/SP001.svg" alt="VELTRON" decoding="async"><img src="../public/assets/brand/sponsors/SP002.svg" alt="NORDVANE" decoding="async"><img src="../public/assets/brand/sponsors/SP003.svg" alt="MEROVIA" decoding="async"><img src="../public/assets/brand/sponsors/SP004.svg" alt="AXENOR" decoding="async"><img src="../public/assets/brand/sponsors/SP005.svg" alt="ORBENTIS" decoding="async"><img src="../public/assets/brand/sponsors/SP006.svg" alt="KAVORA" decoding="async"><img src="../public/assets/brand/sponsors/SP007.svg" alt="TERAVOLT" decoding="async"><img src="../public/assets/brand/sponsors/SP008.svg" alt="LUMERIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP009.svg" alt="VELOQ" decoding="async"><img src="../public/assets/brand/sponsors/SP010.svg" alt="ASTREVIA" decoding="async"><img src="../public/assets/brand/sponsors/SP011.svg" alt="SOLVENA" decoding="async"><img src="../public/assets/brand/sponsors/SP012.svg" alt="MIRAVO" decoding="async"><img src="../public/assets/brand/sponsors/SP013.svg" alt="BRENTIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP014.svg" alt="ALDESSA" decoding="async"><img src="../public/assets/brand/sponsors/SP015.svg" alt="VIONEL" decoding="async"><img src="../public/assets/brand/sponsors/SP016.svg" alt="FRESQO" decoding="async"><img src="../public/assets/brand/sponsors/SP017.svg" alt="ORELLAN" decoding="async"><img src="../public/assets/brand/sponsors/SP018.svg" alt="NUVESSA" decoding="async"><img src="../public/assets/brand/sponsors/SP019.svg" alt="TAVIRO" decoding="async"><img src="../public/assets/brand/sponsors/SP020.svg" alt="BELVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP021.svg" alt="KORVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP022.svg" alt="RIVEXA" decoding="async"><img src="../public/assets/brand/sponsors/SP023.svg" alt="MONTIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP024.svg" alt="DREVON" decoding="async"><img src="../public/assets/brand/sponsors/SP025.svg" alt="STELVIC" decoding="async"><img src="../public/assets/brand/sponsors/SP026.svg" alt="AEROVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP027.svg" alt="NOVELTIS" decoding="async"><img src="../public/assets/brand/sponsors/SP028.svg" alt="FERRONEX" decoding="async"><img src="../public/assets/brand/sponsors/SP029.svg" alt="ZENTAVO" decoding="async"><img src="../public/assets/brand/sponsors/SP030.svg" alt="GRAVENOR" decoding="async"></div></section><button type="button" class="intro-skip">건너뛰기</button></div><div class="game-utility-bar" aria-label="게임 공통 메뉴"><a class="entry-home" href="../" aria-label="포르자 일레븐 홈페이지">‹　홈페이지</a><div id="career-status" hidden></div><div class="game-utility-actions"><button type="button" class="game-icon-btn" id="game-logout" aria-label="로그아웃" title="로그아웃"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg></button><button type="button" class="game-icon-btn" id="game-settings-open" aria-label="설정" title="설정" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3h1.5l.55 2.31a7.1 7.1 0 0 1 1.65.95L18 5.55l1.5 2.6-1.73 1.56a7 7 0 0 1 0 1.9L19.5 13.2 18 15.8l-2.3-.72c-.51.4-1.06.72-1.65.95l-.55 2.31h-3l-.55-2.31a7.1 7.1 0 0 1-1.65-.95l-2.3.72-1.5-2.6 1.73-1.59a7 7 0 0 1 0-1.9L4.5 8.15 6 5.55l2.3.72c.51-.4 1.06-.73 1.65-.96L10.5 3Z" transform="translate(0 1.15)"/><circle cx="12" cy="11.85" r="2.6"/></svg></button></div></div><main id="game-app" aria-live="polite"><section class="launch"><h1>감독 커리어</h1><p>리그 데이터를 불러오는 중…</p></section></main><dialog id="game-settings" class="game-settings-dialog" aria-labelledby="game-settings-title"><form method="dialog"><div class="game-settings-head"><h2 id="game-settings-title">설정</h2><button type="submit" aria-label="닫기">×</button></div><label class="game-settings-row"><span>화면 모션 줄이기</span><input type="checkbox" id="game-reduce-motion"></label><label class="game-settings-row"><span>로비 음악 및 경기 효과음</span><input type="checkbox" id="stadium-enabled"></label><nav aria-label="게임 도움말"><a href="../guide/" target="_blank" rel="noopener">게임 방법 <small>새 창에서 보기</small></a><a href="../guide/#account" target="_blank" rel="noopener">계정과 저장 <small>새 창에서 보기</small></a></nav><footer><button type="submit">확인</button></footer></form></dialog><script>
 (function(){
  const splash=document.getElementById("forza-intro"),app=document.getElementById("game-app"),mark=splash.querySelector(".forza-intro-mark img"),partners=[...splash.querySelectorAll(".forza-sponsor-grid img")];
