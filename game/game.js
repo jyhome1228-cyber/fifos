@@ -169,10 +169,11 @@ function welcomeScene(panel,mode="menu"){
  const photo=welcomePhoto();
  return '<section class="career-welcome career-launch-scene" data-welcome-mode="'+mode+'" aria-labelledby="welcome-title"><div class="welcome-image'+(photo?'':' welcome-image-fallback')+'" aria-hidden="true">'+(photo||'<img src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" alt="">')+'</div><div class="welcome-layout"><div class="welcome-copy welcome-menu-panel">'+panel+'</div></div></section>';
 }
+window.ForzaStadium?.watch(()=>state.page==="live"?liveSession:null);
 function launch(){
  const cloud=accountMode==="cloud",info=accountInfo(),full=saves.length>=3,blocked=!!state.storageError;
  const active=saves.filter(c=>!c.qaScenario);
- const accountTop='<div class="account-mini"><span>'+esc(cloud?(info.email+" · "+saves.length+"/3"):"로컬 · "+saves.length+"/3")+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
+ const accountTop='<div class="account-mini">'+(window.ForzaStadium?.button()||"")+'<span>'+esc(cloud?(info.email+" · "+saves.length+"/3"):"로컬 · "+saves.length+"/3")+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
  const slots=active.slice().reverse().map(c=>{const t=rawClub(c.clubId);return '<div class="career-slot"><button class="career-slot-open" type="button" data-save="'+esc(c.id)+'">'+logo(t,"career-slot-mark")+'<span><strong>'+esc(t?.nameKo||c.clubId)+'</strong><small>'+esc(c.manager)+' · '+esc(c.season)+' · '+esc(c.round)+'라운드</small></span><span class="career-slot-play">이어하기</span></button><button class="career-slot-delete" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'" aria-label="'+esc(t?.nameKo||c.clubId)+' 커리어 삭제">삭제</button></div>';}).join("");
  const empty=Array.from({length:Math.min(1,Math.max(0,3-saves.length))},(_,i)=>'<button class="career-slot-empty" type="button" data-action="new" '+(blocked?'disabled':'')+'><span class="career-slot-plus">+</span><span><strong>새 커리어 시작</strong><small>감독 등록 및 구단 선택</small></span></button>').join("");
  const cleanup=saves.filter(c=>c.qaScenario).map(c=>'<button class="career-slot-empty" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'">임시 테스트 저장 정리</button>').join("");
@@ -3480,7 +3481,8 @@ function broadcastTimeline(s,visible=null){
  const f=s.fixture,v=visible||live.snapshot(f,s.minute),events=v.events.map(e=>{const comment=liveEventText(e,f);return {minute:e.minute,at:e.at,stoppageMinute:e.stoppageMinute,side:comment.side,kind:e.type,comment}}),incidents=v.incidents.map(e=>({minute:e.minute,at:e.at,stoppageMinute:e.stoppageMinute,side:e.side,kind:e.type,comment:{team:esc(byClub(e.side==="home"?f.home:f.away)?.nameKo||""),message:esc(e.playerName||"선수")+" · "+({yellow:"경고",red:"퇴장",injury:"부상",foul:"파울"}[e.type]||"경기 상황")}})),changes=(f.report.changes||[]).filter(c=>c.minute<=s.minute).map(c=>({minute:c.minute,side:c.side,kind:c.type,comment:{team:esc(byClub(c.side==="home"?f.home:f.away)?.nameKo||""),message:c.type==="sub"?esc(c.outName)+" → "+esc(c.inName):"전술 변경 · "+esc(match.TACTICS[c.tactic]?.name||"팀 전술")}})),decisions=(v.decisions||[]).map(e=>({minute:e.minute,at:e.at,stoppageMinute:e.stoppageMinute,side:e.side,kind:e.type,comment:{team:esc(byClub(e.side==="home"?f.home:f.away)?.nameKo||""),message:esc(refereeDecisionText(e))}})),all=[...events,...decisions.slice().reverse(),...incidents,...changes].sort((a,b)=>b.minute-a.minute||(b.at??1)-(a.at??1)),labels={goal:"골",save:"선방","on-target":"유효 슈팅",miss:"슈팅",yellow:"경고",red:"퇴장",injury:"부상",foul:"파울",var:"VAR",offside:"OFF",penalty:"PK",freekick:"FK",corner:"CK",sub:"교체",tactics:"전술"};
  return '<section class="broadcast-feed"><div class="broadcast-panel-head"><h2>문자 중계</h2><span>'+esc(livePhase(s))+'</span></div>'+importantEvent(all)+'<div class="broadcast-event-list">'+(all.length?all.slice(0,12).map(e=>'<div class="broadcast-event '+(e.kind==="goal"?"goal-event ":"")+(e.kind==="red"?"red-event ":"")+(f[e.side]===s.previous.clubId?"own-event":"rival-event")+'" data-side="'+esc(e.side)+'"><b>'+eventMinute(e)+'</b><span class="broadcast-event-kind '+(e.side==="away"?"away":"home")+'">'+esc(labels[e.kind]||"경기")+'</span><div><strong>'+e.comment.message+'</strong><small>'+matchSideBadge(f,e.side,s.previous.clubId)+' '+e.comment.team+'</small></div></div>').join(""):'<p class="comp-note">0′ · 킥오프</p>')+'</div></section>';
 }
-function broadcastControls(s){
+function broadcastControls(s){return (window.ForzaStadium?.button()||"")+matchActions(s)}
+function matchActions(s){
  if(s.firstKickoffDeadline||s.secondKickoffDeadline)return button(s.firstKickoffDeadline?"전반 킥오프 준비":"후반 킥오프 준비","live-toggle","button primary",true);
  if(s.finished&&!s.saveError)return button("경기 결과 준비","live-save","button primary",true);
  return s.finished?button(s.saveError?"결과 저장 재시도":"경기 결과 확인","live-save","button primary")+(s.saveError?button("저장 목록으로","live-reload","button secondary"):""):button(s.paused?(s.halftimeBreak?"후반전 시작":"경기 계속"):"일시정지","live-toggle","button primary")+'<div class="live-speeds" role="group" aria-label="경기 배속">'+live.SPEEDS.map(n=>'<button type="button" data-speed="'+n+'" class="'+(s.speed===n?"active":"")+'" aria-pressed="'+(s.speed===n)+'">'+n+'×</button>').join("")+'</div>';
@@ -3676,6 +3678,7 @@ function broadcastPhaseScene(type,s){
  if(type==="halftime"||type==="fulltime")node.innerHTML=pitchEndMarkup(type,s);
 }
 function broadcastAlert(e,visible=null){
+ if(!liveSession?.frames?.length)window.ForzaStadium?.event(e);
  const node=el.querySelector("#broadcast-pitch-alert");if(!node)return;
  delete node.dataset.art;
  const pkMiss=e?.restart==="penalty"&&(e.type==="save"||e.type==="miss");
@@ -3927,6 +3930,7 @@ function syncSpatialPopup(s){
  }else node.style.setProperty("--event-progress",String(remaining));
 }
 function spatialPopup(s,e){
+ window.ForzaStadium?.event(e);
  if(!e||!["goal","red","yellow","var","offside","penalty","injury","save","freekick","corner","foul"].includes(e.type))return;
  if(e.type==="goal")showPitchGoal(s,e);
  syncSpatialPopup(s);
@@ -4069,6 +4073,7 @@ function beginSecondKickoff(s){
  s.paused=true;s.uiManagerOpen=false;s.selectedOut=null;s.selectedIn=null;renderLive();returnToBroadcast(s);
 }
 function scheduleKickoff(s,second){
+ window.ForzaStadium?.prepare();
  const key=second?"secondKickoffDeadline":"firstKickoffDeadline";
  if(!s[key]||!s.paused)return;
  if(s[key]===true)s[key]=(window.performance?.now?.()??Date.now())+KICKOFF_MS;
@@ -4077,7 +4082,7 @@ function scheduleKickoff(s,second){
   halftimeTimer=null;if(liveSession!==s||state.page!=="live"||s.finished||!s[key])return;
   const remaining=Math.max(0,s[key]-(window.performance?.now?.()??Date.now()));
   if(remaining>0){halftimeTimer=setTimeout(update,Math.min(200,remaining));return;}
-  s[key]=null;s.paused=false;renderLive();
+  s[key]=null;s.paused=false;window.ForzaStadium?.kickoff();renderLive();
  };
  update();
 }
@@ -4792,6 +4797,7 @@ function finishPostmatch(tab="overview"){
 }
 let lastScreenKey="";
 function render(){
+ if(state.page!=="live"&&liveSession)window.ForzaStadium?.stop();
  clearTacticPlayerDrag();if(state.page!=="dashboard"||state.tab!=="lineup")state.lineupSwapSource="";
  if(state.page==="dashboard")window.ClubDesk?.syncWeekend?.();
  if(state.page!=="dashboard"||state.tab!=="world"){
