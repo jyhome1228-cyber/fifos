@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Dentelle de Calais">
+<circle cx="200" cy="200" r="194" fill="#9F203D" stroke="#9F203D" stroke-width="8"/>
+<g fill="none" stroke="#FFF4DE" stroke-width="4"><path transform="rotate(0 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(11.25 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(22.5 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(33.75 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(45 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(56.25 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(67.5 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(78.75 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(90 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(101.25 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(112.5 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(123.75 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(135 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(146.25 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(157.5 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(168.75 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(180 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(191.25 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(202.5 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(213.75 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(225 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(236.25 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(247.5 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(258.75 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(270 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(281.25 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(292.5 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(303.75 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(315 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(326.25 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(337.5 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/>
+<path transform="rotate(348.75 200 200)" d="M184 42 Q200 -1 216 42 Q200 58 184 42Z"/><circle cx="200" cy="200" r="146"/></g>
+<g fill="#FFF4DE">
+<path d="M200 67L206 84L233 102H167L194 84ZM175 109H225V136H175ZM160 142H240V152H160ZM179 159H221L238 240H162Z"/>
+<path d="M166 117L79 99L69 141L166 127ZM234 117L321 99L331 141L234 127Z"/>
+<path d="M78 218Q106 185 140 210L154 220L151 237Q108 206 78 218ZM322 218Q294 185 260 210L246 220L249 237Q292 206 322 218Z"/>
+<path d="M78 243Q103 224 144 244T216 245Q249 220 282 238L320 247Q298 266 259 252T196 259Q167 275 123 251Q100 239 78 243Z"/>
+<path fill-rule="evenodd" d="M141 277H165L176 288V307L165 318H141ZM152 287V308H160L165 303V292L160 287ZM221 277H197L186 288V307L197 318H221V307H202L197 302V293L202 288H221ZM231 277H242V307H262V318H231Z"/>
+</g>
+<path fill="#9F203D" d="M194 114H206V131H194ZM174 177L229 197L232 214L171 192ZM193 240V226A7 7 0 0 1 207 226V240Z"/>
+</svg>
