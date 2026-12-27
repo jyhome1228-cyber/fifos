@@ -14,7 +14,7 @@ try{
  await page.evaluate(()=>{const l=leagues.find(l=>l.id==='ENG1'),c={...FIFOSCore.createCareer('Career 11 QA',l,'ENG1-P','career11-qa0'),quickLeft:2};core.write(careerStorage(),c);readSaves();render()});
  await click('[data-save="career11-qa0"]');await page.waitForFunction(()=>state.page==='dashboard');
  await page.locator('.journey-panel').waitFor();
- await tab('training');const initial=await page.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance);
+ await tab('training');await click('[data-training-section="youth"]');const initial=await page.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance);
  await click('[data-legacy-invest="scout"]');await click('dialog.ops-dialog .ops-ok');await page.waitForFunction(()=>FIFOSLegacy.club(state.career).scout===2);
  assert.equal(await page.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance),initial-500);
  await click('[data-career9="intake"]');await page.waitForFunction(()=>FIFOSCareerDevelopment.read(state.career).intakes[state.career.season]?.length===7);
@@ -37,11 +37,11 @@ try{
   await page.locator('#postmatch-heading').waitFor({timeout:300000});
   played.push(await page.evaluate(()=>[postMatch.fixture.homeGoals,postMatch.fixture.awayGoals]));await page.locator('[data-action="postmatch-next"]').first().evaluate(b=>b.click());await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
   if(i===0){
-   await tab('training');await click('[data-career9="promote"][data-career9-id="'+ids.youth+'"]');await page.waitForFunction(id=>byClub(state.career.clubId).players.some(p=>p.id===id),ids.youth);
-   await click('[data-growth-player="'+ids.youth+'"]');await page.locator('.career9-curve').waitFor();await page.locator('.career9-curve').screenshot({path:'career11-'+device+'-curve.png'});
+   await tab('training');await click('[data-training-section="youth"]');await click('[data-career9="promote"][data-career9-id="'+ids.youth+'"]');await page.waitForFunction(id=>byClub(state.career.clubId).players.some(p=>p.id===id),ids.youth);
+   await click('[data-training-section="stats"]');await click('[data-growth-player="'+ids.youth+'"]');await page.locator('.career9-curve').waitFor();await page.locator('.career9-curve').screenshot({path:'career11-'+device+'-curve.png'});
   }
  }
- await tab('training');
+ await tab('training');await click('[data-training-section="youth"]');
  const before=await page.evaluate(()=>FIFOSEnhancement.ledger(state.career).balance);
  assert.ok(before>=700);
  await click('[data-legacy-invest="facility"]');await click('dialog.ops-dialog .ops-ok');await page.waitForFunction(()=>FIFOSLegacy.club(state.career).facility===2);

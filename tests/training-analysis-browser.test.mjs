@@ -17,7 +17,7 @@ try{
   core.write(careerStorage(),c);readSaves();render();
  });
  await click('[data-save="training6-qa"]');await page.waitForFunction(()=>state.page==='dashboard');
- await tab('training');await page.locator('.weekly-training').waitFor();
+ await tab('training');await click('[data-training-section="team"]');await page.locator('.weekly-training').waitFor();
  assert.ok(await page.locator('.weekly-training').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  const trainedBefore=await page.evaluate(()=>{const c=state.career,t=byClub(c.clubId),p=savedLineup(c,t),slot=lineup.slots(p.formation)[3];return {id:p.ids[3],pos:slot.position,role:lineup.roleAt(p,3),level:details.roleLevel(c,p.ids[3],slot.position,lineup.roleAt(p,3)),round:c.round}});
  await click('[data-week-train="roles"]');

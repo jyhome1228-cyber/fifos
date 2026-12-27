@@ -1,0 +1,101 @@
+/* Training is a workspace, not a feed of feature cards. Scope all changes here. */
+#game-app .training-screen{--tr-ink:#17344b;--tr-line:#d6dfe5;--tr-muted:#516575;min-width:0;color:var(--tr-ink)}
+#game-app .training-heading{display:flex;align-items:center;padding:0 0 10px}
+#game-app .training-heading h1{font-size:20px;line-height:1.3;letter-spacing:-.03em;margin:0;font-weight:750}
+#game-app .training-tabs{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:thin;gap:0;background:#fff;border:1px solid var(--tr-line);margin-bottom:12px}
+#game-app .training-tabs button{flex:0 0 auto;min-width:112px;min-height:44px;white-space:nowrap;padding:10px 18px;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--tr-muted);font:inherit;font-size:13px;font-weight:650;border-radius:0;cursor:pointer}
+#game-app .training-tabs button:hover{background:#f1f5f8;color:var(--tr-ink)}
+#game-app .training-tabs button[aria-current=page]{color:#17344b;border-bottom-color:#225776;background:#f4f7f9;font-weight:750}
+#game-app .training-tabs button:focus-visible{outline:2px solid #2172a4;outline-offset:-3px}
+#game-app .training-section{display:grid;gap:12px;min-width:0}
+#game-app .training-section>*{min-width:0;margin:0}
+#game-app .training-section :is(.career9-panel,.weekly-training,.training-summary,.sd-loan-panel,.growth-roster,.growth-detail){box-shadow:none;border:1px solid var(--tr-line);border-radius:0;margin:0;padding:14px;background:#fff}
+#game-app .training-section :is(.career9-panel,.weekly-training,.training-summary,.sd-loan-panel) header{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--tr-line);gap:8px}
+#game-app .training-section :is(.career9-panel,.weekly-training,.training-summary,.sd-loan-panel) header :is(h2,h3){font-size:15px;line-height:1.35;margin:0}
+#game-app .training-section :is(.career9-panel,.weekly-training,.training-summary,.sd-loan-panel) header p{margin:3px 0 0;font-size:12px}
+#game-app .training-section .career9-panel header strong{font-size:15px}
+#game-app .training-screen .growth-page{margin:0}
+#game-app .training-screen .growth-header{background:white;color:var(--tr-ink);padding:10px 14px;border:1px solid var(--tr-line);gap:12px}
+#game-app .training-screen .growth-header h2{font-size:15px;margin:0;color:var(--tr-ink)}
+#game-app .training-screen .growth-header .growth-total{gap:12px}
+#game-app .training-screen .growth-header .growth-total>div{border-left:1px solid var(--tr-line);padding-left:12px;gap:4px;flex-direction:row;align-items:baseline}
+#game-app .training-screen .growth-header .growth-total :is(span,small){color:var(--tr-muted);font-size:11px}
+#game-app .training-screen .growth-header .growth-total strong,#game-app .training-screen .growth-header .growth-total strong span{color:var(--tr-ink);font-size:18px;font-weight:750}
+#game-app .training-screen .growth-layout{grid-template-columns:minmax(280px,.85fr) minmax(0,1.65fr);gap:10px;margin-top:10px;align-items:start}
+#game-app .training-screen .growth-panel-title{margin-bottom:8px}
+#game-app .training-screen .growth-panel-title h3{font-size:14px}
+#game-app .training-screen .growth-roster-list{max-height:610px}
+#game-app .training-screen .growth-player{min-height:49px;padding:5px 7px;gap:6px}
+#game-app .training-screen .growth-face{width:34px;height:36px}
+#game-app .training-screen .growth-player-points.available{background:none;color:#176248}
+#game-app .training-screen .growth-player-hero{grid-template-columns:100px minmax(0,1fr);gap:12px;margin-bottom:12px;padding:12px;background:#17344b;color:#fff}
+#game-app .training-screen .growth-card .fe-card{max-width:100px}
+#game-app .training-screen .growth-identity{gap:4px}
+#game-app .training-screen .growth-identity>strong{font-size:16px}
+#game-app .training-screen .growth-balance{padding:6px 0 0}
+#game-app .training-screen .growth-allocate-title{padding-bottom:8px}
+#game-app .training-screen .growth-ovr-progress{padding:8px 10px;margin-bottom:8px}
+#game-app .training-screen .growth-page .pt-open{width:auto;min-height:36px;padding:7px 14px;margin:0 0 8px;font-size:12px}
+#game-app .training-screen .growth-stat-grid{border-top:1px solid var(--tr-line);gap:0 16px}
+#game-app .training-screen .growth-page .growth-stat{border:0;border-bottom:1px solid var(--tr-line);padding:5px 0;min-height:40px;grid-template-columns:minmax(0,1fr) auto 40px;gap:8px}
+#game-app .training-screen .growth-stat-label{gap:3px}
+#game-app .training-screen .growth-stat-label>span{font-size:12px}
+#game-app .training-screen .growth-stat-value{font-size:16px}
+#game-app .training-screen .growth-stat button[data-growth-stat]{width:40px;min-height:32px;padding:4px}
+#game-app .training-screen .individual-development{margin-top:14px;padding:12px 0 0;border:0;border-top:1px solid var(--tr-line);background:white}
+#game-app .training-screen .career9-curve{background:#f7f9fa;padding:8px 5px}
+#game-app .training-screen .career9-curve i{background:#416a88}
+#game-app .training-screen .week-summary{margin:8px 0;padding:0;background:white;border:1px solid var(--tr-line)}
+#game-app .training-screen .week-summary>div{padding:9px 12px}
+#game-app .training-screen .week-summary b{font-size:18px}
+#game-app .training-screen .week-options{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--tr-line)}
+#game-app .training-screen .week-options button{display:grid;grid-template-columns:minmax(125px,.7fr) minmax(0,1.5fr) minmax(76px,.3fr);gap:8px;align-items:center;min-height:48px;padding:8px 10px;border-width:0 0 1px;border-color:var(--tr-line);border-radius:0}
+#game-app .training-screen .week-options button b{font-size:13px}
+#game-app .training-screen .week-options button small{margin:0;text-align:right}
+#game-app .training-screen .week-options button em{grid-column:1/-1}
+#game-app .training-screen .career9-academy,#game-app .training-screen .career9-leaders{gap:0 16px;border-top:1px solid var(--tr-line)}
+#game-app .training-screen :is(.career9-academy,.career9-leaders) article{padding:8px 0;gap:9px;background:white;border-bottom:1px solid var(--tr-line);min-height:58px}
+#game-app .training-screen .career9-number{background:#f0f4f7;color:var(--tr-ink);min-width:38px;padding:5px 6px}
+#game-app .training-screen .career9-number strong{font-size:17px}
+#game-app .training-screen .career9-number small{color:var(--tr-muted);margin:1px 0 0}
+#game-app .training-screen .career9-panel button{padding:6px 10px;min-height:34px}
+#game-app .training-screen .legacy-grid{gap:0;border:1px solid var(--tr-line)}
+#game-app .training-screen .legacy-grid article{background:white;border:0;padding:12px;gap:5px}
+#game-app .training-screen .legacy-grid article+article{border-left:1px solid var(--tr-line)}
+#game-app .training-screen .legacy-grid article b{font-size:14px}
+#game-app .training-screen .legacy-grid article button{justify-self:start;margin-top:4px}
+#game-app .training-screen .career9-lead{gap:1px;background:var(--tr-line)}
+#game-app .training-screen .career9-lead span{padding:9px 12px;background:#f4f7f9;border-left:0}
+#game-app .training-screen .career9-lead b{font-size:14px}
+#game-app .training-screen .training-condition{margin:0;gap:10px}
+#game-app .training-screen .training-condition-head h2{font-size:15px;margin:0 0 4px}
+#game-app .training-screen .training-condition-head p{font-size:12px;margin:0}
+#game-app .training-screen .training-condition .menu-metrics>div{padding:9px 12px}
+#game-app .training-screen .training-condition .menu-metrics strong{font-size:20px}
+#game-app .training-screen .training-condition .dash-card{padding:12px}
+#game-app .training-screen .training-condition .competition-head{margin-bottom:8px}
+#game-app .training-screen .training-condition table :is(th,td){padding-block:8px}
+@media(max-width:800px){
+ #game-app .training-heading h1{font-size:17px}
+ #game-app .training-tabs{margin-bottom:8px}
+ #game-app .training-tabs button{min-width:0;flex:1 0 auto;padding:9px 12px;font-size:12px}
+ #game-app .training-section{gap:8px}
+ #game-app .training-section :is(.career9-panel,.weekly-training,.training-summary,.sd-loan-panel,.growth-roster,.growth-detail){padding:10px}
+ #game-app .training-screen .growth-layout{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+ #game-app .training-screen .growth-header{padding:8px 10px;gap:6px;flex-wrap:wrap}
+ #game-app .training-screen .growth-header .growth-total{gap:8px;flex-wrap:wrap}
+ #game-app .training-screen .growth-header .growth-total>div{border:0;padding:0}
+ #game-app .training-screen .growth-header .growth-total strong,#game-app .training-screen .growth-header .growth-total strong span{font-size:15px}
+ #game-app .training-screen .growth-player-hero{grid-template-columns:84px minmax(0,1fr);gap:9px;padding:9px}
+ #game-app .training-screen .growth-stat-grid{grid-template-columns:1fr}
+ #game-app .training-screen .growth-page .growth-stat{min-height:47px;grid-template-columns:minmax(0,1fr) auto 44px}
+ #game-app .training-screen .growth-stat button[data-growth-stat]{width:44px;min-height:44px}
+ #game-app .training-screen .week-options button{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;min-height:54px}
+ #game-app .training-screen .week-options button span{grid-row:2;grid-column:1}
+ #game-app .training-screen .week-options button small{grid-column:2;grid-row:1/3}
+ #game-app .training-screen .career9-academy,#game-app .training-screen .career9-leaders,#game-app .training-screen .legacy-grid{grid-template-columns:minmax(0,1fr)}
+ #game-app .training-screen .legacy-grid article+article{border-left:0;border-top:1px solid var(--tr-line)}
+ #game-app .training-screen .career9-panel button{min-height:44px}
+ #game-app .training-screen .training-condition .menu-metrics>div{padding:8px 4px}
+ #game-app .training-screen .training-condition .menu-metrics strong{font-size:16px}
+}

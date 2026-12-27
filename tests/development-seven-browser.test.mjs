@@ -17,7 +17,7 @@ try{
   core.write(careerStorage(),c);readSaves();render();
  });
  await click('[data-save="development7-qa"]');await page.waitForFunction(()=>state.page==='dashboard');
- await tab('training');await page.locator('.weekly-training').waitFor();
+ await tab('training');await page.locator('.growth-page').waitFor();
  const selection=await page.evaluate(()=>{const c=state.career,t=byClub(c.clubId),D=FIFOSDevelopment,ids=savedLineup(c,t).ids;const p=t.players.find(p=>ids.includes(p.id)&&p.age<=26&&D.potential(p)>D.trainingRating(c,p)&&D.planOptions(p).includes('passing'))||t.players.find(p=>p.age<=23&&D.potential(p)>D.trainingRating(c,p)&&D.planOptions(p).includes('passing'));const rival=byClub('ENG1-A'),q=rival.players.find(p=>p.age<=22);return {id:p.id,rival:rival.id,scout:q.id};});
  await click('[data-growth-player="'+selection.id+'"]');
  await click('[data-development-action="plan:passing"]');
@@ -28,7 +28,7 @@ try{
  await click('dialog[open] [data-development-action="scout"]');
  await page.waitForFunction(x=>FIFOSDevelopment.read(state.career).reports[x]?.status==='pending',selection.scout);
  await page.locator('dialog[open]').evaluate(d=>d.close());
- await tab('training');await page.locator('.weekly-training').waitFor();
+ await tab('training');await click('[data-training-section="team"]');await page.locator('.weekly-training').waitFor();
  assert.ok(await page.locator('.weekly-training').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  const trainedBefore=await page.evaluate(()=>{const c=state.career,t=byClub(c.clubId),p=savedLineup(c,t),slot=lineup.slots(p.formation)[3];return {id:p.ids[3],pos:slot.position,role:lineup.roleAt(p,3),level:details.roleLevel(c,p.ids[3],slot.position,lineup.roleAt(p,3)),round:c.round}});
  await click('[data-week-train="roles"]');

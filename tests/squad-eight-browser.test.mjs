@@ -26,7 +26,7 @@ try{
  await page.waitForFunction(x=>FIFOSSquadDevelopment.active(state.career,x.loan)?.clubId===x.destination,ids);
  const loanCheck=await page.evaluate(x=>({own:byClub(state.career.clubId).players.some(p=>p.id===x.loan),other:byClub(x.destination).players.some(p=>p.id===x.loan),lineup:state.career.lineup.ids.includes(x.loan)}),ids);
  assert.deepEqual(loanCheck,{own:false,other:true,lineup:false});
- await page.locator('.sd-loan-panel').screenshot({path:'squad8-'+device+'-loan.png'});
+ await click('[data-training-section="youth"]');await page.locator('.sd-loan-panel').screenshot({path:'squad8-'+device+'-loan.png'});
  for(let i=0;i<3;i++){
   await tab('match');
   if(i===0||await page.evaluate(()=>!!nextExtra(state.career))||!await page.locator('[data-action="quick-sim"]').first().isEnabled()){
@@ -42,12 +42,12 @@ try{
  await tab('training');await click('[data-growth-player="'+ids.mentorYouth+'"]');
  const evidence=await page.evaluate(x=>{const c=state.career,d=FIFOSSquadDevelopment.read(c);return {minutes:d.minutes[x.mentorYouth],loan:d.loans[x.loan],mentor:d.mentors[x.mentorYouth],meeting:c.office.history.find(h=>h.id===x.mentorYouth),bonus:FIFOSDevelopment.bonus(c,x.loan)}},ids);
  assert.equal(evidence.minutes.length,3);assert.equal(evidence.loan.games,3);assert.equal(evidence.loan.remaining,3);assert.ok(evidence.mentor.sessions>0);assert.equal(evidence.meeting.title,'전술 설명');
- assert.ok(await page.locator('.sd-loan-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+ await click('[data-training-section="youth"]');assert.ok(await page.locator('.sd-loan-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  console.log('SQUAD ACTUAL',JSON.stringify({minutes:evidence.minutes,loan:evidence.loan.history,mentor:evidence.mentor,meeting:evidence.meeting,bonus:evidence.bonus}));
  await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>typeof leagues!=='undefined'&&leagues.some(l=>l.id==='ENG1'&&l.ready),null,{timeout:120000});
  await click('[data-account-action="local"]');await click('[data-save="squad8-qa"]');await page.waitForFunction(()=>state.page==='dashboard');
  const saved=await page.evaluate(x=>FIFOSSquadDevelopment.read(state.career).loans[x.loan],ids);assert.deepEqual(saved,evidence.loan);
- await tab('training');await click('[data-sd-action="recall"][data-sd-id="'+ids.loan+'"]');
+ await tab('training');await click('[data-training-section="youth"]');await click('[data-sd-action="recall"][data-sd-id="'+ids.loan+'"]');
  await page.waitForFunction(x=>!FIFOSSquadDevelopment.active(state.career,x.loan),ids);
  const returned=await page.evaluate(x=>({own:byClub(state.career.clubId).players.some(p=>p.id===x.loan),other:byClub(x.destination).players.some(p=>p.id===x.loan),bonus:FIFOSDevelopment.bonus(state.career,x.loan),record:FIFOSSquadDevelopment.read(state.career).returns[0].id}),ids);
  assert.deepEqual(returned,{own:true,other:false,bonus:evidence.bonus,record:ids.loan});

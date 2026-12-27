@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const mobile=process.argv[2]==='mobile',device=mobile?'mobile':'pc';
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+const errors=[],httpErrors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('response',r=>{if(r.status()>=500)httpErrors.push([r.status(),r.url()])});
+const click=async selector=>page.locator(selector).first().click({timeout:60000});
+const tab=async key=>page.locator('.career-nav [data-tab="'+key+'"]').evaluate(b=>b.click());
+const panels={stats:'.growth-page',team:'.weekly-training',condition:'.training-condition',youth:'[aria-label="유소년 아카데미"]',leadership:'[aria-label="팀 리더십"]'};
+const checks=[];
+async function section(key){
+ await click('[data-training-section="'+key+'"]');
+ await page.locator('[data-training-active="'+key+'"]').waitFor();
+ assert.equal(await page.locator('.training-tabs [aria-current="page"]').count(),1);
+ assert.equal(await page.locator('.training-tabs [aria-current="page"]').getAttribute('data-training-section'),key);
+ for(const [k,selector] of Object.entries(panels))assert.equal(await page.locator(selector).count(),k===key?1:0,k);
+ const layout=await page.locator('.training-section').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,documentWidth:document.documentElement.clientWidth,documentScroll:document.documentElement.scrollWidth,panels:e.children.length}));
+ assert.ok(layout.scroll<=layout.width+2,JSON.stringify(layout));
+ assert.ok(layout.documentScroll<=layout.documentWidth+2,JSON.stringify(layout));
+ checks.push({key,...layout});
+ await page.screenshot({path:'training-tabs-'+device+'-'+key+'.png'});
+}
+let passed=false;
+try{
+ await page.goto(process.env.CAREER_QA_URL||'https://forzaeleven.com/game/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>typeof leagues!=='undefined'&&leagues.some(l=>l.id==='ENG1'&&l.ready)&&typeof TRAINING_SECTIONS!=='undefined',null,{timeout:120000});
+ await click('[data-account-action="local"]');
+ await page.waitForFunction(()=>accountMode==='local'&&state.page==='launch',null,{timeout:60000});
+ const seed=await page.evaluate(()=>{
+  const l=leagues.find(l=>l.id==='ENG1'),t=l.teams.find(t=>t.id==='ENG1-P'),p=t.players.find(p=>p.stats?.pace<90),c=FIFOSCore.createCareer('Training UI QA',l,t.id,'training-tabs-qa');
+  c.seasonCarry={...c.seasonCarry,appearances:{[p.id]:28}};
+  c.legendaryHistory=[{season:'2025/26',stage:'16강',played:1}];
+  c.starChallengerHistory=[{season:'2025/26',rank:4,played:30}];
+  core.write(careerStorage(),c);readSaves();render();
+  return {id:p.id,history:c.legendaryHistory,challenger:c.starChallengerHistory};
+ });
+ await click('[data-save="training-tabs-qa"]');await page.waitForFunction(()=>state.page==='dashboard');
+ assert.equal(await page.locator('[data-tab="archive"]').count(),0);
+ await click('[data-open-menu]');assert.equal(await page.locator('dialog.career-map [data-tab="archive"]').count(),0);await click('[data-menu-close]');
+ await tab('training');await page.locator('[data-training-active="stats"]').waitFor();
+ assert.equal(await page.locator('.training-tabs button').count(),5);
+ await section('stats');
+ await click('[data-growth-player="'+seed.id+'"]');
+ const before=await page.evaluate(id=>({pace:byClub(state.career.clubId).players.find(p=>p.id===id).stats.pace,points:FIFOSGrowth.info(state.career,id).points}),seed.id);
+ assert.ok(before.points>0);
+ await click('[data-growth-stat="pace"]');await page.waitForFunction(({id,v})=>byClub(state.career.clubId).players.find(p=>p.id===id).stats.pace===v,{id:seed.id,v:before.pace+1});
+ assert.equal(await page.evaluate(id=>FIFOSGrowth.info(state.career,id).points,seed.id),before.points-1);
+ await section('team');
+ await click('[data-week-train="roles"]');await page.waitForFunction(()=>details.trainingStatus(state.career).done);
+ assert.equal(await page.locator('[data-week-train]:disabled').count(),5);
+ assert.equal(await page.locator('[data-training-active="team"]').count(),1);
+ await section('condition');
+ assert.ok(await page.locator('.training-condition-table tbody tr').count()>10);
+ await section('youth');
+ await click('[data-career9="intake"]');await page.waitForFunction(()=>!!FIFOSCareerDevelopment.read(state.career).intakes[state.career.season]);
+ const youth=await page.evaluate(()=>FIFOSCareerDevelopment.read(state.career).intakes[state.career.season].length);
+ assert.ok(youth>=6);assert.equal(await page.locator('.career9-academy article').count(),youth);
+ await section('leadership');
+ const captain=await page.locator('[data-career9="captain"]:not(:disabled)').first().getAttribute('data-career9-id');
+ await click('[data-career9="captain"][data-career9-id="'+captain+'"]');
+ await page.waitForFunction(id=>FIFOSCareerDevelopment.read(state.career).leaders.captain===id,captain);
+ await section('stats');assert.equal(await page.locator('.growth-player.active').getAttribute('data-growth-player'),seed.id);
+ const read=()=>({career:state.career.id,points:FIFOSGrowth.info(state.career,window.__trainingQaId).points,training:details.trainingStatus(state.career).done,youth:FIFOSCareerDevelopment.read(state.career).intakes[state.career.season].length,captain:FIFOSCareerDevelopment.read(state.career).leaders.captain,history:state.career.legendaryHistory,challenger:state.career.starChallengerHistory});
+ await page.evaluate(id=>window.__trainingQaId=id,seed.id);
+ const saved=await page.evaluate(read);
+ assert.deepEqual(saved.history,seed.history);assert.deepEqual(saved.challenger,seed.challenger);
+ await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>typeof leagues!=='undefined'&&leagues.some(l=>l.id==='ENG1'&&l.ready),null,{timeout:120000});
+ await click('[data-account-action="local"]');await click('[data-save="training-tabs-qa"]');await page.waitForFunction(()=>state.page==='dashboard');
+ await page.evaluate(id=>window.__trainingQaId=id,seed.id);
+ assert.deepEqual(await page.evaluate(read),saved);
+ assert.deepEqual(errors,[]);assert.deepEqual(httpErrors,[]);
+ passed=true;console.log('TRAINING_UI_QA',JSON.stringify({device,checks,saved,errors,httpErrors}));
+}finally{
+ if(!passed)console.log('TRAINING_UI_ERRORS',JSON.stringify({device,checks,errors,httpErrors}));
+ await page.screenshot({path:'training-tabs-'+device+'-last.png'}).catch(()=>{});await browser.close();
+}
