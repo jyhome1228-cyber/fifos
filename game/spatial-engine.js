@@ -795,7 +795,9 @@
   if(Math.max(left,right)<1.8)return null;
   const side=Math.abs(left-right)<.4?(hash(key+"side")<.5?-1:1):left>right?-1:1;
   const closing=Math.max(2,(p.vx-marker.vx)*p.dir);
-  const feint=gap/closing>.52&&hash(key+"move")<.12+control*.72;
+  // A marker leaning across the running lane is easier to wrong-foot.
+  const committed=Math.abs(marker.vy)>.95&&gap>2.55;
+  const feint=gap/closing>(committed?.44:.49)&&hash(key+"move")<clamp(.19+control*.73+(committed?.09:0),.2,.88);
   return {kind:feint?"feint":"cut",side,start:p.hold,duration:clamp(gap/closing+.48,.9,1.28)};
  }
  function carryLane(p,w,target){
@@ -1676,7 +1678,7 @@
   // Bend around the defender, returning to the original aim at the line.
   const shaped=!set&&!followUp&&!chip&&d>9&&dy>3&&c.pressure>1.45;
   const curl=fk||long&&c.pressure>2.4&&rng()<clamp(.49+skillDelta(p.shoot)*.008,.27,.72)||
-   shaped&&rng()<clamp(.30+(p.shoot-70)*.006+(c.clear?.09:0)-(one?.13:0),.17,.64);
+   shaped&&rng()<clamp(.30+(p.shoot-70)*.006+(c.clear?.09:0)-(one?.13:0)+(!one&&dy>6&&d>13?.12:0),.17,.71);
   if(curl) bend(w,(fk||long?sign:dy>3?Math.sign(origin.y-34):sign)*(fk?1.75:long?1.32:clamp(d*.068,.66,1.24)));
   if(long||fk){
    const b=w.ball,t=distance(origin,point)/Math.hypot(b.vx,b.vy)*1.017;
@@ -2094,7 +2096,9 @@
    const cross=f.kind==="pass",axis=cross?"y":"x",lateral=cross?"x":"y";
    const span=f.point[axis]-f.origin[axis];
    const u=clamp((b[axis]-f.origin[axis])/(span||1),0,1);
-   const offset=f.curl*4*u*(1-u);
+   // Delay peak bend slightly for an inside-foot finish. Keep crosses
+   // on the original curve used by the aerial interception forecast.
+   const offset=f.curl*4*u*(1-u)*(cross?1:.82+.36*u);
    b[lateral]+=offset-(f.offset||0);f.offset=offset;
   }
   // A cross drops into the six-yard / penalty-spot area, not a long lateral
