@@ -15,7 +15,7 @@ function setup(document,windowEvents={}){
  };
  vm.runInNewContext(source("match-display"),scope);
  function mount(_host,options){
-  const view={destroyed:0,destroy(){this.destroyed++;},setCamera(){},draw(frame){draws.push(frame.q);}};
+  const view={destroyed:0,destroy(){this.destroyed++;},setCamera(){},draw(frame,options){this.lastOptions=options;draws.push(frame.q);}};
   return new Promise(resolve=>mounts.push({view,options,finish:()=>resolve(view),cancel:()=>resolve(null)}));
  }
  const display=scope.FIFOSMatchDisplay.mount(canvas,host,()=>{},status=>changes.push(status),async()=>({mount}));
@@ -252,5 +252,24 @@ test("a busy GPU does not postpone the first ready tactics frame",async()=>{
  busy=false;now++;
  display.spatial(s,9,.35);
  assert.deepEqual(draws,[.25,.35]);
+ display.destroy();
+});
+
+test("a decision moves the broadcast lens without advancing the match sample",async()=>{
+ const {display,mounts,s}=setup();
+ display.setMode("3d");await settle();
+ mounts[0].finish();await settle();
+ s.paused=false;
+ s.ruling={stage:"checking",elapsedMs:0,durationMs:1400};
+ const view=mounts[0].view;
+ display.spatial(s,9,.25);
+ const clock=view.lastOptions.clock;
+ s.ruling.elapsedMs=700;
+ display.spatial(s,9,.25);
+ assert.equal(view.lastOptions.decisionPhase,.5);
+ assert.equal(view.lastOptions.clock,clock);
+ s.ruling=null;
+ display.spatial(s,9,.25);
+ assert.equal(view.lastOptions.decisionPhase,0);
  display.destroy();
 });

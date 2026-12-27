@@ -450,11 +450,13 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    if(pipeline&&fence){
     if(queued)gl.deleteSync(queued);
     queued=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);queuedAt=now;
+    gl.flush?.();
     return;
    }
    release();
    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
-   if(serial)gl.flush?.();
+   // Submit the fence before a tactical recalculation can delay presentation.
+   gl.flush?.();
    submitted=now;
   },
   release
@@ -1225,13 +1227,29 @@ function applyConstants(avatar,constants){
    portraitEye.copy(camera.position);portraitAdjusted=true;
    camera.translateZ(headRoom);camera.translateX(panX);camera.translateY(panY);camera.updateMatrixWorld();
   }
+  let blockedAt=null;
+  function waitingGPU(now){
+   if(!budget?.busy(now)){
+    blockedAt=null;
+    return false;
+   }
+   blockedAt??=now;
+   metrics.maxBlockedMs=Math.max(metrics.maxBlockedMs||0,Math.round(now-blockedAt));
+   return true;
+  }
   function draw(model,options={}){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
    const pk=model.penalty,staging=pk?.staging?pk.elapsed:null;
    const cheer=options.medical?1+options.medical.ms:celebration?.elapsedMs||0,sameClock=lastClock===clock&&lastCheer===cheer&&lastStaging===staging;
-   if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock||now-lastDraw<15))return;
-   if(!force&&!forceFrame&&!paused&&budget?.busy(now))return;
+   // Referee decisions hold the exact play sample for readability. Give
+   // the broadcast camera its own time without advancing ball or rig physics.
+   const phase=options.decisionPhase||0;
+   const motion=mode==='broadcast'&&!reduceMotion?.matches&&document.documentElement.dataset.forzaReduceMotion!=="true";
+   const lens=motion&&phase>0?1-.038*Math.sin(Math.PI*phase)**2:1;
+   const lensChanged=camera.zoom!==lens;
+   if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||now-lastDraw<15))return;
+   if(!force&&!forceFrame&&!paused&&waitingGPU(now))return;
    if(pendingLooks.size){
     const deadline=performance.now()+2;
     for(const [slot,apply] of pendingLooks){
@@ -1239,6 +1257,10 @@ function applyConstants(avatar,constants){
      if(performance.now()>=deadline)break;
     }
     if(paused&&pendingLooks.size)refreshPaused();
+   }
+   if(lensChanged){
+    camera.zoom=lens;
+    camera.updateProjectionMatrix();
    }
    const reviewBreak=options.ruling||lastInput?.options.ruling;
    const deadBall=pk||model.challenge?.penalty||model.restart?.kind==="freekick"||
@@ -2265,7 +2287,7 @@ function applyConstants(avatar,constants){
   return {draw,destroy:dispose,
    // Reject a high-refresh tick before building a 22-player sample that
    // draw() would immediately discard. Forced transitions bypass this.
-   busy:()=>{const now=performance.now();return !disposed&&!force&&(now-lastDraw<15||!!budget?.busy(now));},
+   busy:()=>{const now=performance.now();return !disposed&&((!force&&now-lastDraw<15)||waitingGPU(now));},
    setCamera(value){if(['wide','broadcast','follow','goal'].includes(value)){mode=value;force=true;}},
    setZoom(value){zoom=clamp(value,.85,1.30);force=true;},
    metrics:()=>({...metrics}),canvas:renderer.domElement};
