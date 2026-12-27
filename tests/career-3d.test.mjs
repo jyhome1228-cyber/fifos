@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {savePose,attemptPose,gloveInfluence} from '../game/keeper-save.mjs';
-import {worldFrame,goalRun,strikeHeading} from '../game/match-3d.mjs';
+import {worldFrame,goalRun,strikeHeading,huddleExchange} from '../game/match-3d.mjs';
 const require=createRequire(import.meta.url);
 for(const name of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','spatial-engine','match','live','enhancement','growth','roster','match-view','match-display'])require('../game/'+name+'.js');
 const C=globalThis.FIFOSCore,L=globalThis.FIFOSLive,P=globalThis.FIFOSPitch,D=globalThis.FIFOSMatchDisplay;
@@ -111,6 +111,15 @@ for(const dir of [-1,1])for(const side of [-1,1]){
  assert.equal(attemptPose(action,{dir},1,1.5).weight,0);
  assert.equal(D.keeperContact(mock,4,clock+.01),null);
 }
+// No reciprocal reach can occur at the same time, even with the
+// offset between left/right huddle partners.
+for(const slot of [1,2])for(let i=0;i<=400;i++){
+ const {arriving,reply}=huddleExchange(i/100,slot);
+ assert.ok(arriving>=0&&arriving<=1&&reply>=0&&reply<=1);
+ assert.equal(arriving*reply,0,'reciprocal hands alternate rather than intersect');
+}
+assert.ok(huddleExchange(2.06,1).arriving>.95);
+assert.ok(huddleExchange(2.82,1).reply>.95);
 const goals=s.fixture.report.timeline.filter(e=>e.type==='goal');
 for(const e of goals){
  const m=P.spatialFrame(s,e.minute,e.at),display=worldFrame(m);

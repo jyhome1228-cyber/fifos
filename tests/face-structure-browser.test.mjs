@@ -25,7 +25,7 @@ try{
  // Public deployed game, fresh isolated local browser storage. Never use
  // or edit a real member's cloud save. The game generates all match events.
  const version=await page.locator('script[src*="match-display.js?v="]').getAttribute('src');
- assert.match(version,/identity3b-motionface4/,'matching deployed face revision');
+ assert.match(version,/identity3b-motionface4b/,'matching deployed face revision');
  for(const module of ['spatial-engine.js','stadium-audio.js']){
   const loaded=await page.locator('script[src*="'+module+'?v="]').getAttribute('src');
   assert.match(loaded,module==='spatial-engine.js'?/rhythm2/:/flowhuman2/,'matching deployed simulation and audio revision');
@@ -126,10 +126,12 @@ try{
     // A real goal from the simulation must invoke the close face pool.
     // Take a viewport screenshot while at least the scorer and a teammate
     // are both using the detailed mesh, not a staged or synthetic avatar.
-    if(Number(frame.portraitFaces)>=2&&Number(frame.celebrationMs)>=2100&&frame.goalMinute!=null&&captureCount<2&&!captures.some(c=>c.match===match&&c.minute===frame.goalMinute)){
-     const filename=prefix+'-match'+match+'-goal'+frame.goalMinute+'.png';
+    const cheerMs=Number(frame.celebrationMs);
+    const phase=cheerMs<2420?'pat':cheerMs>=2680?'reply':null;
+    if(Number(frame.portraitFaces)>=2&&cheerMs>=2100&&phase&&frame.goalMinute!=null&&captureCount<2&&!captures.some(c=>c.match===match&&c.minute===frame.goalMinute&&c.phase===phase)){
+     const filename=prefix+'-match'+match+'-goal'+frame.goalMinute+'-'+phase+'.png';
      await host.screenshot({path:filename});
-     captures.push({match,minute:frame.goalMinute,faces:Number(frame.portraitFaces),identityFaces:Number(frame.identityFaces)||0,contactHands:Number(frame.contactHands)||0,gazePlayers:Number(frame.gazePlayers)||0,elapsedMs:Number(frame.celebrationMs),score:frame.score,file:filename});
+     captures.push({match,minute:frame.goalMinute,phase,faces:Number(frame.portraitFaces),identityFaces:Number(frame.identityFaces)||0,contactHands:Number(frame.currentContactHands)||0,peakContactHands:Number(frame.contactHands)||0,gazePlayers:Number(frame.gazePlayers)||0,elapsedMs:Number(frame.celebrationMs),score:frame.score,file:filename});
      captureCount++;
     }
    }
