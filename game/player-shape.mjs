@@ -50,6 +50,10 @@ export function sculpt(base,positions,shape,look){
    u+=x*jawline*(jaw-1)*.42;
    w+=front*(.003*cheek-.002*jawline+.002*chin*(shape.chinLength||0));
    // Ease the bridge into the brow and soften the crease below the lower lip.
+   const temple=band(1.665,1.691,1.71,1.74,y)*fade(.042,.069,ax);
+   const cheekbone=band(1.63,1.652,1.665,1.679,y)*fade(.025,.055,ax);
+   u+=x*front*(.025*cheekbone-.031*temple);
+   w+=front*(.0018*cheekbone-.0016*temple);
    const ridge=band(1.655,1.675,1.688,1.709,y)*centre;
    const lower=band(1.585,1.597,1.603,1.614,y)*(1-fade(.01,.03,ax));
    w+=front*(ridge*(.003+.0015*(shape.bridge||0))-.002*lower);
