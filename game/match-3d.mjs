@@ -3,7 +3,7 @@
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19';
-import {buildFor,sculpt} from './player-shape.mjs?v=athlete8';
+import {buildFor,sculpt} from './player-shape.mjs?v=athlete8-face35';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32';
