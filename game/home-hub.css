@@ -134,3 +134,11 @@
 @media(prefers-reduced-motion:reduce) {
   #game-app .career-hub * {scroll-behavior:auto}
 }
+
+/* Leave ten pixels beyond the home club's four-pixel marker. */
+#game-app .career-shell .career-hub .hub-standings table tr > :is(th,td):first-child{
+ padding-left:14px!important;
+ min-width:48px;
+ text-align:left;
+ font-variant-numeric:tabular-nums;
+}
