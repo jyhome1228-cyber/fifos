@@ -5820,24 +5820,46 @@ async function startupJson(url,timeout){
  const timer=setTimeout(()=>controller.abort(),timeout);
  try{
   const response=await fetch(url,{cache:"no-store",signal:controller.signal});
-  if(!response.ok)throw Object.assign(Error(url.pathname+" HTTP "+response.status),{status:response.status});
+  if(!response.ok){
+   const header=response.headers.get("Retry-After");
+   const retry=header==null?0:/^\d+$/.test(header)?Number(header)*1000:Math.max(0,Date.parse(header)-Date.now())||0;
+   throw Object.assign(Error(url.pathname+" HTTP "+response.status),{status:response.status,retry});
+  }
   return await response.json();
  }finally{clearTimeout(timer)}
 }
-async function loadCareerLeague(name){
+async function loadCareerLeagues(){
+ // Keep league order stable and share the server's cooldown across workers.
+ const result=[],queue={next:0,until:0,failed:false};
+ async function worker(){
+  while(!queue.failed&&queue.next<core.FILES.length){
+   const i=queue.next++;
+   try{result[i]=await loadCareerLeague(core.FILES[i],queue)}
+   catch(e){queue.failed=true;throw e}
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ return result;
+}
+async function loadCareerLeague(name,queue){
  const url=new URL("data/"+name+".json?v=career-v2",base);
  for(let attempt=0;attempt<3;attempt++){
   try{
+   while(queue.until>Date.now())await new Promise(resolve=>setTimeout(resolve,queue.until-Date.now()+Math.random()*350));
+   if(queue.failed)return;
    const data=await startupJson(url,12000+attempt*4000);
    if(!data?.league?.id||!Array.isArray(data.teams)||!data.teams.length)throw Error("Invalid league: "+name);
    return data;
   }catch(error){
    const status=error.status;
    if(attempt===2||(status>=400&&status<500&&![408,425,429].includes(status)))throw error;
-   await new Promise(resolve=>setTimeout(resolve,(status===429?1600:500)*(attempt+1)));
+   if(status===429||status===503){
+    if(error.retry>30000)throw error;
+    queue.until=Math.max(queue.until,Date.now()+Math.max(error.retry,1600*2**attempt));
+   }else await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
   }
  }
 }
-async function init(){try{const [raw,audit]=await Promise.all([Promise.all(core.FILES.map(loadCareerLeague)),startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
+async function init(){try{const [raw,audit]=await Promise.all([loadCareerLeagues(),startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
 init();
 
