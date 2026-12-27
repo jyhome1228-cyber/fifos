@@ -103,7 +103,26 @@ try {
    throw Error(kind);
   };
  },[kind,period]);
+ // Snow fixtures are a targeted sample. Only vary the isolated career seed.
+ // Do not change the ball, squads, events or results of any simulation.
+ if(kind==='snow'&&process.env.FULL_MATCH_ONLY==='1')await page.evaluate(()=>{
+  const create=live.create;
+  live.create=async function(previous,...args){
+   live.create=create;
+   for(let i=0;i<48;i++){
+    const candidate=await create({...previous,id:previous.id+'-race-'+i},...args);
+    const frames=candidate.frames.flat();
+    if(!frames.some((f,k)=>f.release?.secondEffort&&f.minute>3&&
+     frames.slice(Math.max(0,k-14),k).filter(x=>x.phase==='골키퍼 쳐내기').length>=2))continue;
+    candidate.previous=previous;
+    candidate.next.id=previous.id;
+    return candidate;
+   }
+   throw Error('No second effort in candidate fixtures');
+  };
+ });
  await click('[data-action="simulate"]');
+ await page.locator('[data-match-view="3d"]').waitFor({timeout:240000});
  await click('[data-match-view="3d"]');
  const forecast=await page.evaluate(()=>{
   const s=liveSession,home=s.ownHome?s.team:s.opponent;
@@ -117,8 +136,10 @@ try {
   const saves=s.fixture.report.timeline.filter(e=>e.type==='save'&&e.contact);
   const phases=frames.map(f=>f.phase);
   const runs=pattern=>phases.filter((p,i)=>pattern.test(p)&&(!i||!pattern.test(phases[i-1]))).length;
-  return {...s.weather,breaks:runs(/드리블 돌파/),second:runs(/세컨드볼 · 재슈팅/),goals:s.fixture.report.timeline.filter(e=>e.type==="goal").length,saves:saves.length,parries:saves.filter(e=>e.contact.parry).length};
+  return {...s.weather,breaks:runs(/드리블 돌파/),second:runs(/세컨드볼 · 재슈팅/),retries:frames.filter(f=>f.release?.secondEffort).map(f=>f.minute),score:[s.fixture.homeGoals,s.fixture.awayGoals],goals:s.fixture.report.timeline.filter(e=>e.type==="goal").length,saves:saves.length,parries:saves.filter(e=>e.contact.parry).length};
  });
+ console.log('activity fixture',forecast.score,forecast.retries);
+ assert.equal(forecast.goals,forecast.score[0]+forecast.score[1]);
  console.log('attack',kind,forecast.breaks,forecast.second,forecast.goals);
  console.log('keeper',kind,forecast.saves,forecast.parries);
  await click('[data-action="prematch-next"]');
@@ -141,14 +162,28 @@ try {
   console.log('goal pose',kind,pose);
   shots.push(page.screenshot({path:'weather-'+kind+'-'+pose+'.jpg',timeout:6000}).catch(()=>{}));
  });
- await host.evaluate(el=>{
+ await host.evaluate((el,retries)=>{
+  window.raceQA={};
+  let slow=false;
   const observer=new MutationObserver(()=>{
-   for(const pose of ['kneeSlide','teamHug','carryTouch','spillChase'])if(el.dataset[pose]&&!observer[pose]){
+   const q=window.raceQA,clock=+el.dataset.clock;
+   const near=retries.some(m=>clock>=m-1.5&&clock<=m+.4);
+   if(near!==slow){
+    slow=near;
+    document.querySelector('[data-speed="'+(slow?'1.5':'4')+'"]')?.click();
+   }
+   if(el.dataset.markRead)q.marker=true;
+   if(el.dataset.spillRace)q.race=+el.dataset.spillRace;
+   if(el.dataset.spillShot){
+    q.shot=+el.dataset.spillShot;
+    if(q.shot>q.race&&q.shot-q.race<.9)q.linked=true;
+   }
+   for(const pose of ['spillRace','spillShot','kneeSlide','teamHug','carryTouch','spillChase'])if(el.dataset[pose]&&!observer[pose]){
     observer[pose]=true;window.recordCelebration(pose);
    }
   });
-  observer.observe(el,{attributes:true,attributeFilter:['data-knee-slide','data-team-hug','data-carry-touch','data-spill-chase']});
- });
+  observer.observe(el,{attributes:true,attributeFilter:['data-clock','data-spill-race','data-spill-shot','data-knee-slide','data-team-hug','data-carry-touch','data-spill-chase']});
+ },forecast.retries);
  await click('[data-speed="4"]');
  await page.waitForFunction(v=>+document.querySelector('#broadcast-pitch3d')?.dataset.clock>v+4,Number(first.clock)||0,{timeout:80000});
  await host.screenshot({path:'weather-'+kind+'-a.jpg',timeout:25000});
@@ -163,6 +198,7 @@ try {
   await page.waitForFunction(()=>!document.querySelector('#live-broadcast')||document.querySelector('[data-action="live-save"]'),null,{timeout:340000});
   await page.locator('[data-action="live-save"]').click({timeout:2500}).catch(()=>{});
   await page.locator('#postmatch-heading').waitFor({timeout:30000});
+  console.log('activity rendered',kind,JSON.stringify(await page.evaluate(()=>window.raceQA)));
   console.log('full time',kind,JSON.stringify({goals:forecast.goals,dribbles:forecast.breaks,parries:forecast.parries,followUps:forecast.second}));
   await click('[data-action="postmatch-next"]');
   await page.waitForTimeout(850);await dismiss();

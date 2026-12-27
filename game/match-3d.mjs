@@ -1220,6 +1220,17 @@ function applyConstants(avatar,constants){
    const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration,reduce):null;
    stands?.userData.netFrame(celebration?.event,snap.netHit,cheer/1000,reduce);
    if(pk&&!reduce&&mode==="broadcast")snap.penalty=pk;
+   // One marker mirrors the body feint. The cover defender keeps his line.
+   const attacker=!scorer&&!model.restart&&snap.ball.carrierId&&snap.players.find(q=>q.id===snap.ball.carrierId);
+   let marker=null,nearestGap=4.4;
+   if(attacker?.duel&&attacker.duel.kind!=="shield"){
+    for(const q of snap.players){
+     if(q.side===attacker.side||q.position==="GK"||!q.row)continue;
+     const dx=attacker.worldX-q.worldX,dz=attacker.worldZ-q.worldZ;
+     const gap=Math.hypot(dx,dz);
+     if(gap<nearestGap){marker=q;nearestGap=gap;}
+    }
+   }
    // Select one outfield runner per side on a live spill. The replay owns
    // the ball path and first touch; only anticipation and posture blend here.
    if(!scorer&&!model.restart&&!snap.ball.carrierId&&/쳐내기|펀칭|굴절|경합 · 세컨드볼/.test(model.phase)){
@@ -1515,7 +1526,7 @@ function applyConstants(avatar,constants){
     const fake=feint?(duel.exit||0)*carryWeight*smooth(0,.135,duel.age)*(1-smooth(.135,.35,duel.age)):0;
     const arc=Math.sin(Math.PI*circle)*carryWeight;
     const burst=duel?.burstAge??-1;
-    const rush=smooth(.02,.19,burst)*(1-smooth(.22,.61,burst))*carryWeight;
+    const rush=smooth(.015,.22,burst)*(1-smooth(.26,.66,burst))*carryWeight;
     const shield=duel?.kind==="shield";
     const sway=duel?carryWeight*clamp(duel.lean*(feint?.44:shield?.32:.25),-.18,.18):0;
     let brace=-slot.bank-sway;
@@ -1596,6 +1607,16 @@ function applyConstants(avatar,constants){
      .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     const tracking=freeRun&&!bracing&&!carrier&&!official&&p.position!=="GK";
+    // Read the shoulders first, then open the hips towards the real exit.
+    // Ease out on a change of marker without moving either player's feet.
+    const read=tracking&&p===marker?(1-smooth(1.55,4.4,nearestGap)):0;
+    const lag=1-Math.exp(-physicsDt*9);
+    const markFace=read?Math.atan2(attacker.worldX-p.worldX,attacker.worldZ-p.worldZ):poseHeading;
+    const response=read*clamp(angleDelta(poseHeading,markFace),-.88,.88);
+    slot.markYaw=fresh||!tracking?0:(slot.markYaw||0)+(response-(slot.markYaw||0))*lag;
+    slot.markSet=fresh||!tracking?0:(slot.markSet||0)+(read-(slot.markSet||0))*lag;
+    slot.avatar.rotation.y+=.38*slot.markYaw;
+    slot.avatar.rotation.x+=.077*slot.markSet;
     const chase=tracking?(p.spill||0):0;
     const blendSpill=1-Math.exp(-physicsDt*14);
     slot.spill=fresh||!tracking?0:(slot.spill||0)+(chase-(slot.spill||0))*blendSpill;
@@ -1609,7 +1630,7 @@ function applyConstants(avatar,constants){
      slot.avatar.rotation.y+=volleyTurn*(.18*coil-.13*through);
     }
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+.092*fake+.052*swingLeg+regain-.22*highBoot+.115*wrap);
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+.118*fake-.065*rush*(duel?.exit||0)+.052*swingLeg+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -2136,6 +2157,11 @@ function applyConstants(avatar,constants){
     }
    }
    if(!options.medical||!medics.render(options.medical,players,camera,renderer,ball,ground))renderer.render(scene,camera);
+   if(marker&&nearestGap<3.6&&!host.dataset.markRead)host.dataset.markRead="1";
+   if(model.phase==="골키퍼 쳐내기"&&snap.players.some(q=>q.side==="home"&&q.spill>.12)&&
+      snap.players.some(q=>q.side==="away"&&q.spill>.12))host.dataset.spillRace=clock.toFixed(4);
+   if(model.release?.secondEffort&&model.release.age>=0&&model.release.age<.5&&model.trail?.shot)
+    host.dataset.spillShot=clock.toFixed(4);
    const after=performance.now();
    // Start the fence timeout at submission, after the CPU has prepared
    // the frame. A slow draw must not count as time spent waiting for it.
