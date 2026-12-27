@@ -122,8 +122,8 @@ export function celebratePose(slot,seconds,primary,p={}){
    // and wraps lower, at rib height, so the forearms do not coincide.
    const squeeze=smooth(2.04,2.38,seconds);
    const pat=.033*Math.sin(13*seconds);
-   if(primary)arm(bones,i,side,w*join,.44-.055*squeeze,.056+pat,-.16+.04*squeeze,1.2);
-   else arm(bones,i,side,w*join,.105-.06*squeeze,-.14+pat,.57-.045*squeeze,1.05);
+   if(primary)arm(bones,i,side,w*join,.38-.12*squeeze,.06+pat,-.19-.055*squeeze,1.2);
+   else arm(bones,i,side,w*join,.10-.07*squeeze,-.105+pat,.57+.04*squeeze,1.05);
    if(join>.99)continue;
   }
   const free=w*(1-join);
@@ -155,7 +155,7 @@ export function celebratePose(slot,seconds,primary,p={}){
   }
  }
  if(primary&&p.knees&&bones.slice(9).every(Boolean))kneeSlide(slot,bones,t,p.knees);
- if(!primary&&p.join)bones[7]?.rotateX(.14*p.join);
+ if(!primary&&p.join)bones[7]?.rotateX(.105*p.join);
  if(primary&&variant===1){
   const u=T.MathUtils.clamp((t-1.35)/.42,0,1);
   slot.root.position.y+= .62*u*(1-u);

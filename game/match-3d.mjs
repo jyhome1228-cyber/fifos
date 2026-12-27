@@ -11,7 +11,7 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-t
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
-import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5';
+import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -145,7 +145,7 @@ export function goalRun(snap,celebration,reduce=false){
  // Approach the scorer from the near shoulder first, leaving the
  // camera-facing side open for the final salute.
  const flank=Math.sign((mates[0]?.worldX??sx)-tx)||side;
- const targets=[[tx,tz],[tx+flank*.64,tz-.14],[tx-flank*.69,tz-.19],[tx+flank*1.52,tz-.68]];
+ const targets=[[tx,tz],[tx+flank*.455,tz-.115],[tx-flank*.49,tz-.145],[tx+flank*1.52,tz-.68]];
  for(const p of snap.players){
   const i=group.indexOf(p);
   if(i<0){
@@ -185,7 +185,10 @@ export function goalRun(snap,celebration,reduce=false){
   for(const q of snap.players){
    if(q===p)continue;
    const d=distance(p,q.worldX,q.worldZ);
-   const space=p.cheer&&q.cheer?.94-.31*smooth(1.39,2.02,t):.94;
+   // Close shoulder space only for the two embracing players once the
+   // scorer has a foot under him. Keep runners clear during the slide.
+   const pair=(q===scorer||p===scorer)&&q!==mates[2]&&p!==mates[2];
+   const space=p.cheer&&q.cheer?.94-(pair?.48:.29)*smooth(slide?1.55:1.28,slide?2.12:1.92,t):.94;
    if(d>=space)continue;
    const delta=(space-d)*smooth(0,.46,t)/(d||1);
    const x=(p.worldX-q.worldX||(!d?1:0))*delta,z=(p.worldZ-q.worldZ)*delta;
@@ -196,7 +199,7 @@ export function goalRun(snap,celebration,reduce=false){
  }
  for(const p of mates){
   const d=distance(p,scorer.worldX,scorer.worldZ);
-  p.join=p===mates[2]?0:(1-smooth(.75,1.24,d))*smooth(slide?1.78:1.34,slide?2.26:1.95,t);
+  p.join=p===mates[2]?0:(1-smooth(.54,.99,d))*smooth(slide?1.78:1.34,slide?2.26:1.95,t);
   p.inside=Math.sign(p.worldX-scorer.worldX)||flank;
   if(p.join)scorer[p.inside>0?'rightHug':'leftHug']=p.join;
   if(p===mates[2])p.cheerVariant=1;
@@ -1115,7 +1118,7 @@ function applyConstants(avatar,constants){
    if(scorer&&mode!=='wide'){
     // Keep the chosen broadcast camera. A gentle post-goal pan follows the
     // scorer without a sudden zoom/camera cut at the instant of scoring.
-    const focus=smooth(snap.penalty ? .46 : .34,Math.min(1.13,(celebration.durationMs||1650)*.00074),cheer/1000);
+    const focus=smooth(snap.penalty ? .46 : scorer.slideYaw!=null?.20:.34,Math.min(scorer.slideYaw!=null?.84:1.13,(celebration.durationMs||1650)*.00074),cheer/1000);
     const x=snap.ball.worldX+(scorer.worldX-snap.ball.worldX)*focus;
     const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
     updateCamera({penalty:snap.penalty,chip:snap.chip,ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom,focus);
@@ -1596,8 +1599,8 @@ function applyConstants(avatar,constants){
     if((p.cheer||p.regret)&&!finishing&&(!keeper||keeper.weight<.08))
     {
      celebratePose(slot,cheer/1000,p.cheer===2,p);
-     if(p.knees>.85)host.dataset.kneeSlide="1";
-     if(p.join>.82)host.dataset.teamHug="1";
+     if(p.knees>.85&&cheer>=1130)host.dataset.kneeSlide="1";
+     if(p.join>.95&&cheer>=2230)host.dataset.teamHug="1";
     }
     if(preparing)onGlove=applyPenaltyPose(slot,pk,displayBall,radius)||onGlove;
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
