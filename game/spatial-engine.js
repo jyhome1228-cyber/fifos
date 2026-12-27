@@ -600,7 +600,7 @@
    for(const o of opps){const u=clamp(((o.x-p.x)*dx+(o.y-p.y)*dy)/Math.max(1,l2),0,1),dist=Math.hypot(o.x-(p.x+u*dx),o.y-(p.y+u*dy));if(u>.12&&u<.98)clearance=Math.min(clearance,dist);space=Math.min(space,distance(o,point));}
    const risk=clearance<2?13:clearance<4?6:0;
    const ahead=depth(point,d),angle=Math.abs(point.y-34),receiving=front(q)&&ahead>69?Math.max(0,22-angle)*.26+Math.min(space,10)*.34:0,
-    cutback=facing>81&&Math.abs(p.y-34)>17&&ahead>80&&angle<19&&gain> -13?10:0,
+    cutback=facing>81&&Math.abs(p.y-34)>17&&ahead>80&&angle<19&&gain> -13?(space>3.2&&clearance>2.4&&angle<11?15:clearance<1.6?2:9):0,
     switchLane=facing>42&&Math.abs(p.y-q.y)>9&&space>3&&gain> -6?5.5:0;
    // Empty grass behind the ball used to outscore a viable forward lane.
    // Preserve short layoffs, cutbacks and a safe way out of a tight press.
@@ -647,7 +647,8 @@
    const point={x:fx(x,d),y:lerp(q.y,34+(q.y<34?-1:1)*5,.55)};
    const len=distance(origin,point);
    if(len<11||len>37||distance(q,point)>len*.30+1.8)continue;
-   const score=clearSpace(point,opponents)*.62+q.physical*.065+q.shoot*.04
+   const markerGap=clearSpace(point,opponents);
+   const score=Math.min(8,markerGap)*.84+q.physical*.065+q.shoot*.04
       -distance(q,point)*.32-Math.abs(92-x)*.3+(near*(q.y-34)<0?1:0);
    if(!best||score>best.score)best={q,point,score,len};
   }
@@ -1595,9 +1596,11 @@
    const b=w.ball,t=d/Math.hypot(b.vx,b.vy);
    b.vz=clamp(4.9*t+(1.05-b.z)/Math.max(.16,t),-.8,4.1);
   }
-  const curl=fk||long&&c.pressure>2.8&&rng()<clamp(.45+skillDelta(p.shoot)*.009,.22,.72)||
-   one&&!chip&&d>12&&dy>5&&c.pressure>3&&rng()<.38;
-  if(curl||!set&&!one&&d>13&&d<21&&dy>6&&c.clear&&c.pressure>3&&p.shoot>74) bend(w,sign*(fk?1.75:long?1.32:.65));
+  // Bend around the defender, returning to the original aim at the line.
+  const shaped=!set&&!chip&&d>9&&dy>3&&c.pressure>1.45;
+  const curl=fk||long&&c.pressure>2.4&&rng()<clamp(.49+skillDelta(p.shoot)*.008,.27,.72)||
+   shaped&&rng()<clamp(.30+(p.shoot-70)*.006+(c.clear?.09:0)-(one?.13:0),.17,.64);
+  if(curl) bend(w,(fk||long?sign:dy>3?Math.sign(origin.y-34):sign)*(fk?1.75:long?1.32:clamp(d*.068,.66,1.24)));
   if(long||fk){
    const b=w.ball,t=distance(origin,point)/Math.hypot(b.vx,b.vy)*1.017;
    // Vary launch angle; some efforts clear the bar and others dip low.
@@ -1925,7 +1928,7 @@
    }
    if(!chance.one&&!chance.through){
     if(shotDist>70&&shotDist<102&&chance.dy>13&&owner.hold>=.4&&owner.hold<1.2&&
-       rng()<rate(.46)&&openCross(w,owner,mates,opp,rng))return;
+       rng()<rate(shotDist>84&&chance.dy>17?.40:.46)&&openCross(w,owner,mates,opp,rng))return;
     if(shotDist<85&&combine(w,owner,mates,opp,rng,shotDist,pressure))return;
    }
    const shotReady=shouldShoot(owner,chance,w.time,rng);

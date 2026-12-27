@@ -93,3 +93,5 @@
 .fe-card.card-art[data-series="pioneers"] .card-portrait{--sprite-horizontal:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
 .fe-card.card-art[data-series][data-edition="legend"] .card-portrait:not(.card-initials){--sprite-vertical:linear-gradient(transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 97%,transparent)}
 .fe-card.card-art[data-series="pioneers"][data-edition="legend"] .card-portrait:not(.card-initials){--sprite-vertical:linear-gradient(transparent,#000 15%,#000 96%,transparent)}
+
+.fe-card.card-art[data-series="pioneers"][data-edition="legend"] .card-portrait:not(.card-initials){--sprite-horizontal:radial-gradient(ellipse 66% 77% at 50% 65%,#000 59%,transparent 93%)}
