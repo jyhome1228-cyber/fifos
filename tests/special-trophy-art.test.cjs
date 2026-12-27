@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const src=fs.readFileSync(path.join(__dirname,"../game/game.js"),"utf8");
 function section(a,b){return src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));}
-const ctx={URL,base:"https://test.example/",esc:String,LEAGUE_COLORS:{ENG1:"#000000"},cupLogo:(id,cls)=>'<img class="'+cls+'" src="'+id+'.svg">',window:{FIFOSLegendaryLeague:{current:()=>null},FIFOSStarChallengerLeague:{current:()=>null}}};
+const ctx={URL,base:"https://test.example/",esc:String,core:{NAMES:{ENG1:"England Division 1"}},cupLogo:(id,cls)=>'<img class="'+cls+'" src="'+id+'.svg">',window:{FIFOSLegendaryLeague:{current:()=>null},FIFOSStarChallengerLeague:{current:()=>null}}};
 vm.runInNewContext(section("function competitionTrophy(","function honourPhoto(")+section("function specialCompetitionHub(","function selectSpecialView("),ctx);
 test("two transparent original WebP trophies are shared by league hub, result and history rendering",()=>{
  const files=["LEGENDARY","STAR-CHALLENGER"];
@@ -16,6 +16,8 @@ test("two transparent original WebP trophies are shared by league hub, result an
   assert.match(ctx.competitionTrophy(id,"honour"),new RegExp(id+"-3D\\.webp"));
  }
  const home=ctx.specialCompetitionHub({season:"2026/27",clubId:"HOME"});
+ assert.equal((home.match(/class="sp-hub-cta"/g)||[]).length,2);
+ assert.ok(!home.includes("참가 가능"));
  assert.equal((home.match(/class="sp-hub-trophy"/g)||[]).length,2);
  for(const id of files)assert(home.includes(id+"-3D.webp"));
  assert.match(ctx.competitionTrophy("ENG1","honour"),/ENG1-3D\.webp/);

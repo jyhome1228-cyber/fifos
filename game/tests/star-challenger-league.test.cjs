@@ -5,7 +5,7 @@ const SC=globalThis.FIFOSStarChallengerLeague=require("../star-challenger-league
 const teams=adapter.materialize(dataset),cards=adapter.cardPool(dataset),P=FIFOSPlayerPacks,E=FIFOSEnhancement,core=FIFOSCore;
 const template=teams[0],id="USER-TEST",replace=x=>x.replace("AI-"+template.id,id);
 const user={...template,id,name:"Test Club",nameKo:"테스트 구단",players:template.players.map(p=>({...p,id:replace(p.id),clubId:id,aiOnly:false})),startingXI:template.startingXI.map(replace),bench:template.bench.map(replace)};
-function career(seed="TEST"){return {version:1,id:seed,manager:"Test Coach",legacyWinTickets:0,clubId:id,season:"2026/27",leagueId:"ENG3",round:7,fixtures:[{round:7,home:id,away:"OTHER"}],fitness:{test:81},discipline:{}};}
+function career(seed="TEST"){return {version:1,id:seed,manager:"Test Coach",legacyWinTickets:0,clubId:id,season:"2026/27",leagueId:"ENG4",round:7,fixtures:[{round:7,home:id,away:"OTHER"}],fitness:{test:81},discipline:{}};}
 function pay(c,result){const settled=SC.settle(c,result,teams),f=settled.fixture,key=c.season+"|cup|"+f.id+"|"+f.home+"|"+f.away;const out=P.reward(settled.next,cards,f,key,()=>.5,0);assert(out.matchRewards[key].specialBonus);assert.equal(P.reward(out,cards,f,key,()=>.5,0),out);return {out,key};}
 function result(f,mode){const h=f.home===id;return {...f,homeGoals:mode==="draw"?1:h===(mode==="win")?2:0,awayGoals:mode==="draw"?1:h===(mode==="win")?0:2};}
 test("actual fixture rounds: 240 games, 15 home/away, paired opponents, isolated storage and replay guard",()=>{
@@ -42,7 +42,7 @@ test("30 victories produce a champion, top placement and separate pool; actual p
  let ten=P.openTen(c,catalog,"star-challenger",()=>.35);assert.equal(ten.next.specialPacks.spent,0);assert.equal(P.freeCount(ten.next,"star-challenger"),11);
  const opened=P.open(ten.next,catalog,"star-challenger",()=>.9);assert.equal(opened.player.collection,"star-challenger");assert(!opened.player.aiOnly);assert.equal(P.ledger(opened.next,catalog).history.length,11);
  const registered=FIFOSRoster.register(opened.next,catalog,user,opened.player.id);assert(registered.recruits.some(p=>p.id===opened.player.id));assert(!teams.flatMap(t=>t.players).some(p=>p.id===opened.player.id));
- const paid=P.open({...career("paid"),giftTickets:30},catalog,"star-challenger",()=>.9);assert.equal(paid.record.cost,25);assert.equal(P.ledger(paid.next,catalog).spent,25);
+ const paid=P.open({...career("paid"),giftTickets:200},catalog,"star-challenger",()=>.9);assert.equal(paid.record.cost,200);assert.equal(P.ledger(paid.next,catalog).spent,200);
 });
 test("actual interactive spatial match works with star challenger opponent without advancing ordinary league",async()=>{
  const c=SC.start(career("live"),teams),f=SC.due(c),t=SC.current(c),opp=teams.find(x=>[f.home,f.away].includes(x.id));

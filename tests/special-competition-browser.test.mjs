@@ -42,9 +42,9 @@ try{
  await button('감독 선택 완료');
  await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();
  await button('국가 선택 완료');
- await click('[data-league="ENG3"]');
+ await click('[data-league="ENG4"]');
  await button('리그 선택 완료');
- await page.getByRole('button',{name:/애슈본 FC/}).click();
+ await page.getByRole('button',{name:/앰버리 FC/}).click();
  await button('이 구단 선택');
  await button('커리어 시작');
  await page.locator('.sp-hub-grid .sp-hub-card').first().waitFor({timeout:45000});
