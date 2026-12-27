@@ -10,7 +10,7 @@ import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial2
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18-dribble39';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18-high19-aerial20';
-import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22';
+import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
@@ -858,20 +858,6 @@ function applyConstants(avatar,constants){
     }}:snap;
     updateCamera(view,mode,dt,cut,zoom,focus*(width<600?.88:.7)*(1-share));
    }else updateCamera(snap,mode,dt,cut,zoom);
-   // Keep a nearby carrier and the ball inside the follow shot together.
-   // Compute the final view before evaluating any player bounds.
-   if(mode==='follow'&&!scorer&&snap.ball.carrierId){
-    const owner=snap.players.find(p=>p.id===snap.ball.carrierId);
-    if(owner&&Math.hypot(owner.worldX-snap.ball.worldX,owner.worldZ-snap.ball.worldZ)<4){
-     ray.set(owner.worldX,1.95,owner.worldZ).project(camera);
-     if(Math.abs(ray.x)>.8||Math.abs(ray.y)>.74){
-      const x=ray.x,y=ray.y,z=ray.z;
-      ray.unproject(camera);
-      handEnd.set(clamp(x,-.8,.8),clamp(y,-.74,.74),z).unproject(camera);
-      camera.position.add(ray.sub(handEnd));camera.updateMatrixWorld(true);
-     }
-    }
-   }
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
    const b=snap.ball,narrow=1-smooth(360,680,width);
@@ -1167,14 +1153,34 @@ function applyConstants(avatar,constants){
      const distant=(software||guarded||auto&&severe)&&!featured&&pixels<27;
      slot.nextPose=now+(distant?48+(i%5)*6:slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
-    if(lookAtBall){
+    // Track the incoming pass with the eyes and shoulders before the hips
+    // open. Special action rigs own the upper body during their clips.
+    const canScan=!official&&!keeper&&!scorer&&!leaping&&!throwing&&!preparing&&!inWall&&
+     !bracing&&!tackling&&!falling&&!release&&!model.restart&&!highBoot&&!scoopBoot&&!p.cheer;
+    if(canScan&&!lookAtBall){
+     const relative=angleDelta(poseHeading,Math.atan2(bx,bz));
+     const attention=smooth(.55,1.8,range)*(1-smooth(8,checking?25:16,range))*
+      (1-smooth(1.55,2.65,Math.abs(relative)));
+     const watch=driving?slot.bank*1.7:clamp(relative,-1.15,1.15)*attention*(checking?.78:.44);
+     const pitch=driving?.055:clamp(Math.atan2(1.47-b.worldY,Math.max(3,range)),-.24,.15)*attention;
+     const blend=1-Math.exp(-Math.min(.12,physicsDt)*(checking?10:7));
+     if(fresh||slot.watchYaw==null){slot.watchYaw=watch;slot.watchPitch=pitch;}
+     else if(!sameClock){
+      slot.watchYaw+=clamp((watch-slot.watchYaw)*blend,-3.2*physicsDt,3.2*physicsDt);
+      slot.watchPitch+=(pitch-slot.watchPitch)*blend;
+     }
+    }else slot.watchYaw=slot.watchPitch=0;
+    if(lookAtBall||canScan&&detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005)){
      // Restore these joints before the next mix, including paused redraws.
      const joints=slot.markBones??=["chest","head"].map(name=>{
       const bone=slot.avatar.getObjectByName(name);return [bone,bone.quaternion.clone()];
      });
      for(const [bone,base] of joints)base.copy(bone.quaternion);
      slot.groundPose=joints;
-     joints[0][0].rotateY(.32*lookAtBall);joints[1][0].rotateY(.54*lookAtBall);
+     const glance=lookAtBall||slot.watchYaw;
+     joints[0][0].rotateY((lookAtBall?.32:.23)*glance);
+     joints[1][0].rotateY((lookAtBall?.54:.69)*glance);
+     if(!lookAtBall)joints[1][0].rotateX(slot.watchPitch);
     }
     // Lift the striking boot relative to the planted leg, then restore the
     // original pose before the next mixer update, including paused redraws.
