@@ -1,4 +1,4 @@
-import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70';
+import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73';
 import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68';
 import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62-care71-sync28';
@@ -6,8 +6,8 @@ import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62-care71-s
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
-import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67';
+import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73';
 import {contactPose,resetContact} from './contact-pose.mjs?v=flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
@@ -821,15 +821,25 @@ function applyConstants(avatar,constants){
   // At most two jersey upgrades and four small face crops. Keep group
   // assignments fixed across occlusion, camera moves and shirt changes.
   const portraits=[],faces=[],heads=[];
-  let fullSource,template;
+  let fullSource;
+  // Prepare the shared topology and four small CPU position/normal buffers
+  // across loading tasks, not in the first crowded celebration frame. They
+  // share indices, skin weights and UVs; GPU upload stays demand driven.
+  const template=portraitMesh(T,sourceMesh.geometry);
+  for(let i=0;i<4;i++){
+   heads.push(i?template.fork():template);
+   collect(heads[i].mesh);
+   await yieldTask();
+   if(stopped()){dispose();return null;}
+  }
+  let portraitFits=0,portraitFitMax=0;
   function portraitGeometry(slot,index=0){
-   let head=heads[index];
-   if(!head){
-    head=heads[index]=template?template.fork():(template=portraitMesh(T,sourceMesh.geometry));
-    collect(head.mesh);
-   }
+   const head=heads[index];
    if(head.subject!==slot||head.revision!==slot.positions.version){
-    head.fit(slot.positions);
+    const start=performance.now();
+    head.fit(slot.positions,slot.shape);
+    portraitFits++;
+    portraitFitMax=Math.max(portraitFitMax,performance.now()-start);
     head.subject=slot;head.revision=slot.positions.version;
    }
    return head.mesh;
@@ -1302,7 +1312,7 @@ function applyConstants(avatar,constants){
    for(const p of snap.players)currentById[(p.side==='home'?0:11)+p.index]=p;
    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    playerFrustum.setFromProjectionMatrix(viewProjection);
-   let portraitCount=0;
+   let portraitCount=0,portraitFaces=0;
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
    for(const q of model.assistants||[]){
@@ -1675,6 +1685,7 @@ function applyConstants(avatar,constants){
      slot.fullKit=true;
     }else slot.fullKit=false;
     const geo=mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
+    if(mate||portraitShot)portraitFaces++;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;
     if(force||forceFrame||fresh||preparing||scorer||keeper||throwing||slot.action||
@@ -2172,6 +2183,17 @@ function applyConstants(avatar,constants){
    // A dataset assignment produces an attribute mutation even if the value
    // is unchanged. Keep the live clock exact and avoid redundant UI work.
    const {calls,triangles}=renderer.info.render;
+   if(metrics.portraitFaces!==portraitFaces)host.dataset.portraitFaces=String(portraitFaces);
+   if(metrics.portraitFits!==portraitFits){
+    host.dataset.portraitFits=String(portraitFits);
+    host.dataset.portraitFitMaxMs=portraitFitMax.toFixed(2);
+   }
+   if(scorer&&portraitFaces){
+    if(!metrics.celebrationFaces||portraitFaces>metrics.celebrationFaces)host.dataset.celebrationFaces=String(portraitFaces);
+    host.dataset.celebrationMs=Math.round(cheer).toString();
+    metrics.celebrationFaces=Math.max(metrics.celebrationFaces||0,portraitFaces);
+   }else if(host.dataset.celebrationMs!==undefined)delete host.dataset.celebrationMs;
+   metrics.portraitFaces=portraitFaces;metrics.portraitFits=portraitFits;
    if(!rendered||metrics.players!==active)host.dataset.players=String(active);
    if(!rendered||metrics.visible!==visible)host.dataset.visible=String(visible);
    if(!rendered||metrics.draws!==calls)host.dataset.draws=String(calls);

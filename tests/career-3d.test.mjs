@@ -197,15 +197,22 @@ const mount=P.mount;
 P.mount=()=>({drawModel(s,model){flatDraws.push(model)},destroy(){destroyed++}});
 const host={hidden:false,dataset:{}},canvas={style:{}},fakeRenderer={mount:async (h,opts)=>{failCallback=opts.onError;return {draw(model){threeDraws.push(model)},setCamera(v){camera=v},destroy(){destroyed++},metrics(){return {fps:28}}};}};
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
+// The renderer can reacquire a Web Lock asynchronously after a display
+// switch, particularly on Node releases that implement navigator.locks.
+// Wait for the same ready signal the production UI uses.
+const wait3d=async()=>{
+ for(let n=0;n<600&&host.dataset.active!=='true';n++)await new Promise(r=>setTimeout(r,10));
+ assert.equal(host.dataset.active,'true','3D renderer ready');
+};
 try{
  const display=D.mount(canvas,host,()=>{},(mode,message)=>status.push([mode,message]),async()=>fakeRenderer);
  s.minute=12;s.spatialProgress=.6;s.paused=true;
  display.spatial(s,12,.6);
  const expected=flatDraws.at(-1);
- display.setMode('3d');await settle();assert.equal(host.dataset.active,'true');assert.equal(canvas.style.visibility,'hidden');assert.deepEqual(threeDraws.at(-1),expected);
+ display.setMode('3d');await wait3d();assert.equal(host.dataset.active,'true');assert.equal(canvas.style.visibility,'hidden');assert.deepEqual(threeDraws.at(-1),expected);
  display.setCamera('broadcast');assert.equal(camera,'broadcast');
  display.setMode('2d');assert.equal(host.hidden,true);assert.deepEqual(flatDraws.at(-1),expected);
- display.setMode('3d');await settle();assert.deepEqual(threeDraws.at(-1),expected);
+ display.setMode('3d');await wait3d();assert.deepEqual(threeDraws.at(-1),expected);
  // Same clock, but second-half kickoff is a new engine sample.
  display.spatial(s,45,1,true);display.spatial(s,46,0,true);
  assert.equal(threeDraws.at(-1).minute,46);
@@ -214,7 +221,7 @@ try{
  s.minute=45;s.paused=true;const tactic=Object.keys(FIFOSMatch.TACTICS).find(x=>x!=='balanced');
  L.setTactics(s,tactic,s.detail);assert.equal(s.tactic,tactic);
  display.spatial(s,45,1,true);const changed=threeDraws.at(-1);display.setMode('2d');assert.deepEqual(flatDraws.at(-1),changed);
- display.setMode('3d');await settle();
+ display.setMode('3d');await wait3d();
  failCallback(Error('mock context loss'));assert.equal(host.hidden,true);assert.equal(canvas.style.visibility,'visible');assert.match(status.at(-1)[1],/2D/);
  assert.deepEqual(flatDraws.at(-1),changed);
  display.destroy();assert.ok(destroyed>=2);

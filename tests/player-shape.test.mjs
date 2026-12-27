@@ -207,3 +207,30 @@ for(let slot=0;slot<=3;slot++){
  const short=Array.from({length:165},(_,i)=>celebrationSmile(i*10,1650,slot,4));
  assert.ok(short.every((n,i)=>!i||Math.abs(n-short[i-1])<.21));
 }
+
+// Anatomy pass: distinct eyelid/orbit, nostril/wing, two lips and
+// chin in the atlas-aligned relief. Millimetre-scale deformation only.
+const {faceRelief}=await import('../game/face-structure.mjs');
+assert.ok(faceRelief(19,87)<faceRelief(19,84),'eye sits inside upper eyelid');
+assert.ok(faceRelief(19,87)<faceRelief(19,92),'lower eyelid remains supported');
+assert.ok(faceRelief(6,111.5)>faceRelief(0,108),'round the pointed nose into its wings');
+assert.ok(faceRelief(4,127)>faceRelief(0,129.5),'upper lip has volume');
+assert.ok(faceRelief(0,133)>faceRelief(0,129.5),'lower lip has volume');
+assert.ok(faceRelief(0,144.5)>faceRelief(0,137.5),'chin rises below the lip fold');
+for(const u of [-42,42])for(const row of [68,87,108,130,150])assert.equal(faceRelief(u,row),0);
+for(const row of [0,50,159,180])assert.equal(faceRelief(0,row),0);
+const identity=new Set(Array.from({length:256},(_,i)=>buildFor({id:'outline-'+i}).outline));
+assert.equal(identity.size,12,'twelve deterministic head silhouettes');
+const neutral=buildFor({id:'body-invariant',heightCm:184,weightKg:80}),reference=base.clone();
+sculpt(base,reference,neutral,{cut:3});
+for(let outline=0;outline<12;outline++){
+ const fitted=base.clone();sculpt(base,fitted,{...neutral,outline},{cut:3});
+ for(let i=0;i<base.count;i++)if(base.getY(i)<=1.555)for(let k=0;k<3;k++)
+  assert.equal(fitted.array[3*i+k],reference.array[3*i+k],'outline does not change body or neck');
+ const geom=portrait.fit(fitted,{...neutral,outline});
+ for(let i=0;i<base.count;i++)if(base.getY(i)<=1.56)for(let k=0;k<3;k++)
+  assert.equal(geom.attributes.position.array[3*i+k],fitted.array[3*i+k],'portrait detail does not change body');
+ assert.ok(geom.attributes.normal.array.every(Number.isFinite));
+ assert.ok(geom.attributes.position.array.every(Number.isFinite));
+}
+console.log('PASS: 12 head profiles, atlas-aligned orbital/nasal/lip/chin relief, matching body and rig, same four shared portrait buffers');

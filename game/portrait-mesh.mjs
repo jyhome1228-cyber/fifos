@@ -1,3 +1,4 @@
+import {faceRelief} from './face-structure.mjs?v=anatomy73';
 // Shared portrait topology. Player 03's facial vertices are rigidly
 // weighted to the head. Keep the bind positions and UVs of the body intact.
 // Original atlas units. Leave a gutter around the face for bilinear sampling.
@@ -69,17 +70,26 @@ export function portraitMesh(T,base){
   for(const g of mesh.groups)copy.addGroup(g.start,g.count,g.materialIndex);
   return instance(copy);
  }
- function instance(geometry){
-  return {mesh:geometry,fork,fit:source=>fit(source,geometry)};
+ // Cache the UV coordinates and select only the rigid front-face vertices
+ // once, including the new subdivided points. Leave the original neck,
+ // scalp, body vertices and every body UV/skin weight untouched.
+ const reliefVertices=[];
+ for(let i=0;i<mesh.attributes.position.count;i++){
+  if(i<p.count&&(!selected[i]||boundary.has(i)))continue;
+  const u=uv.getX(i)*1312-327,row=uv.getY(i)*1199;
+  if(Math.abs(u)<39&&row>57&&row<158)reliefVertices.push({i,u,row});
  }
- function fit(source,geometry){
+ function instance(geometry){
+  return {mesh:geometry,fork,fit:(source,shape)=>fit(source,geometry,shape)};
+ }
+ function fit(source,geometry,shape){
   const position=geometry.attributes.position;
   const input=source.array,out=position.array;
   out.set(input);
   for(const [a,neighbors] of rings){
    if(boundary.has(a))continue;
    // Preserve more definition along the bridge and around the eyes.
-   const amount=p.getY(a)<1.636?.36:.18;
+   const amount=p.getY(a)<1.636?.23:.13;
    for(let k=0;k<3;k++){
     let total=0;
     for(const b of neighbors)total+=input[3*b+k];
@@ -87,12 +97,15 @@ export function portraitMesh(T,base){
    }
   }
   for(const {id,a,b,c,d} of edges.values()){
-   const beta=d<0||!selected[c]||!selected[d]?0:p.getY(a)+p.getY(b)<3.272?.12:.06;
+   const beta=d<0||!selected[c]||!selected[d]?0:p.getY(a)+p.getY(b)<3.272?.09:.045;
    for(let k=0;k<3;k++){
     const ends=input[3*a+k]+input[3*b+k];
     out[3*id+k]=ends*.5+(beta?beta*(input[3*c+k]+input[3*d+k]-ends):0);
    }
   }
+  // Sculpt anatomical relief after subdivision, not every frame. Bind
+  // coordinates keep it aligned to the face patch during every head pose.
+  for(const {i,u,row} of reliefVertices)out[i*3+2]+=faceRelief(u,row,shape);
   position.needsUpdate=true;
   geometry.computeVertexNormals();
   geometry.boundingSphere=null;
