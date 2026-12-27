@@ -88,6 +88,22 @@
 #game-app .bid-box .bid-options button{min-height:46px;line-height:1.45;padding:6px 3px;font-size:13px;word-break:keep-all}
 #game-app .bid-box .bid-limit{display:block;font-size:13px}
 #game-app .bid-box .bid-limit strong{font-size:13px}
+#game-app .bid-box.negotiation{min-width:0;border:1px solid #c7d4df;background:#f4f7fa;padding:12px;gap:9px;font-variant-numeric:tabular-nums;grid-template-columns:minmax(0,1fr)}
+#game-app .negotiation>div:first-child{border-bottom:1px solid #c7d4df;padding-bottom:9px;color:#112f4a;font-size:14px}
+#game-app .negotiation .bid-costs{padding:0;background:none;gap:4px}
+#game-app .negotiation .bid-costs dd{white-space:normal;text-align:right;overflow-wrap:anywhere}
+#game-app .negotiation .offer-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px 8px;align-items:end;font-size:13px}
+#game-app .negotiation .fee-entry{grid-template-columns:minmax(0,1fr) auto}
+#game-app .offer-fields :is(input,select){display:block;box-sizing:border-box;width:100%;min-width:0;height:42px;padding:0 8px;margin-top:4px;border:1px solid #a6bacb;border-radius:0;background:#fff;color:#152f46;font:600 16px sans-serif}
+#game-app .offer-fields button{height:42px;padding-inline:15px}
+#game-app .offer-fields span{grid-column:1/-1;line-height:1.35}
+#game-app .negotiation [data-projection]{color:#1a496a;font-weight:700}
+#game-app .negotiation [role=status]{font-size:13px;line-height:1.45;word-break:keep-all}
+#game-app .negotiation .bid-options{grid-auto-columns:minmax(0,1fr)}
+#game-app .negotiation .bid-options button{min-width:0;overflow-wrap:anywhere}
+#game-app .negotiation .tm-peer{border-top:1px solid #d4dee8;padding-top:8px;font-size:12px}
+@media(max-width:480px){#game-app .bid-box.negotiation{padding:9px;gap:7px}#game-app .negotiation .bid-options button{font-size:12px}}
+
 #game-app .desk-contract .ops-contract[hidden]{display:none}
 #game-app .desk-contract .contract-tools{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:14px 0 6px;background:#edf3fa;padding:10px;font-size:13px;color:#183650}
 #game-app .contract-tools input[type=search]{flex:1 1 210px;min-width:0;width:100%;max-width:460px;border:1px solid #b8ccde;border-radius:0;background:white;color:#172f46;padding:8px;font-size:16px;min-height:44px}
