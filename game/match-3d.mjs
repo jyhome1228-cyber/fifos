@@ -3,13 +3,13 @@
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
-import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48';
+import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
 import {duelPose,resetDuel} from './duel-pose.mjs?v=duel18-dribble39';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18-high19-aerial20';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21';
@@ -1102,7 +1102,8 @@ function applyConstants(avatar,constants){
     const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
     const shift=freeRun?slot.drive*smooth(.12,1,slot.runSpeed):0;
     slot.avatar.rotation.x=.089*shift+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
-    slot.avatar.rotation.y=(highBoot||coil) ? .28*highBoot*through-.17*coil:wrap ? .27*wrap*(through-.65*plant):strike?(placed?.09:.16)*(through-plant*.55):
+    slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
+     .28*highBoot*through-.17*coil+.27*wrap*(through-.65*plant):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
     slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant+regain-.22*highBoot+.115*wrap);
@@ -1202,11 +1203,14 @@ function applyConstants(avatar,constants){
      });
      for(const [bone,base] of joints)base.copy(bone.quaternion);
      slot.groundPose=joints;
+     // The shin folds after extension as the ankle turns across the body.
+     const follow=smooth(.035,.18,age)*(1-smooth(.18,.4,age));
      joints[0][0].rotateX(-.78*highBoot-.09*scoopBoot-.18*coil);
      joints[0][0].rotateZ(.12*wrap*(1-2*through));
-     joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil);
+     joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+follow*(.34*highBoot+.15*Math.abs(wrap)));
      joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot);
-     joints[2][0].rotateY(.28*wrap);
+     joints[2][0].rotateY((.28+.14*follow)*wrap);
+     joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.19*wrap*through);
      joints[3][0].rotateZ(.43*highBoot+.23*coil+.26*Math.abs(wrap));
      joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap));
     }
