@@ -3,6 +3,20 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fade=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
 const band=(a,b,c,d,y)=>fade(a,b,y)*(1-fade(c,d,y));
+// Width at temple, cheek, jaw and chin, followed by lower face length.
+// Keep the scalp and neck attachments common to all eight silhouettes.
+const outlines=[
+ [0,0,-.03,0,.002], [.025,.052,.064,.055,-.005],
+ [.016,.012,.115,.085,-.001], [-.016,-.046,-.032,.012,.009],
+ [.006,.069,-.07,-.045,.003], [.055,.008,-.083,-.051,.001],
+ [-.041,-.014,.089,.069,.002], [.022,.028,.059,.022,.007]
+];
+export function features(h){
+ const hash=Math.imul(h^(h>>>7),0x85ebca6b)>>>0;
+ const t=k=>((hash>>>k&15)-7.5)/7.5;
+ return {outline:hash%8,eyeGap:t(3),eyeSize:t(7),eyeY:t(11),noseWidth:t(15),
+  noseY:t(19),lipWidth:t(23),lipY:t(27),lipHeight:((h>>>2&15)-7.5)/7.5};
+}
 export function buildFor(p){
  const height=Number.isFinite(p.heightCm)?clamp(p.heightCm,150,215):179;
  const mass=Number.isFinite(p.weightKg)?clamp(p.weightKg,45,125):23*(height/100)**2;
@@ -13,11 +27,12 @@ export function buildFor(p){
  // Keep face proportions independent of haircut and body build.
  const mix=Math.imul(h^(h>>>13),0x9e3779b1)>>>0;
  const trait=shift=>((mix>>>shift&63)-31.5)/31.5;
- return {cheekWidth:trait(0),mandible:trait(6),faceLength:trait(12),tip:trait(18),eyeAngle:trait(24),scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.948+(h>>>16&255)*.00049,
+ return {...features(h),cheekWidth:trait(0),mandible:trait(6),faceLength:trait(12),tip:trait(18),eyeAngle:trait(24),scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.948+(h>>>16&255)*.00049,
   bridge:((h>>>4&15)-7.5)/7.5,brow:((h>>>12&15)-7.5)/7.5,chinLength:((h>>>20&15)-7.5)/7.5,cut:(h>>>24)%7,tilt:((h&255)-127)*.000055};
 }
 export function sculpt(base,positions,shape,look){
  const {width,face,jaw,tilt}=shape,cut=look?.cut>=7?1:look?.cut??shape.cut;
+ const [temples,cheeks,angle,chinPad,extension]=outlines[shape.outline??0];
  const bulk=width-1,volume=look?.bald?-.006:[-.005,.005,.018,.024,.013,.021,.009][cut];
  for(let i=0;i<base.count;i++){
   const x=base.getX(i),y=base.getY(i),z=base.getZ(i),ax=Math.abs(x),side=Math.sign(x);
@@ -32,6 +47,7 @@ export function sculpt(base,positions,shape,look){
    const socket=band(1.66,1.675,1.683,1.696,y)*band(.008,.023,.04,.06,ax);
    const throat=band(1.50,1.53,1.555,1.596,y);
    const crown=fade(1.70,1.79,y);
+   const noseZone=band(1.629,1.649,1.669,1.694,y)*(1-fade(.012,.035,ax))*front;
    // Cropped, crew, left/right part, textured, swept back and flat top.
    const sweep=cut===2?1:cut===3?-1:0;
    let raised=volume*crown;
@@ -91,6 +107,16 @@ export function sculpt(base,positions,shape,look){
    }
    const forehead=fade(1.65,1.765,y);
    w+=.020*forehead-.003*throat;
+   const lower=band(1.555,1.590,1.617,1.658,y);
+   const lateral=fade(.012,.045,ax);
+   const midFace=band(1.606,1.643,1.657,1.687,y);
+   const templeZone=band(1.653,1.685,1.70,1.743,y);
+   const forward=fade(-.024,.035,z);
+   u+=x*(lower*(angle*lateral+chinPad*(1-lateral))+midFace*cheeks+templeZone*temples)*forward;
+   v-=extension*lower*forward;
+   u+=x*(.16*(shape.noseWidth||0)*noseZone+.052*(shape.eyeGap||0)*socket*front);
+   v+=.003*(shape.noseY||0)*noseZone+.002*(shape.eyeY||0)*socket*front;
+   w+=forward*(.035*angle*lower+.03*cheeks*midFace)*lateral;
   }else if(y>.62){
    const body=1-fade(.182,.275,ax);
    const shoulder=band(1.21,1.347,1.426,1.5,y)*(1-fade(.22,.30,ax));
