@@ -1603,7 +1603,7 @@ function matchHeatmap(r,side,label,minute=90){
 function matchAnalysisReport(r,side,h,a,minute=90){
  const mapHome=matchHeatmap(r,"home",h?.nameKo||"홈",minute),mapAway=matchHeatmap(r,"away",a?.nameKo||"원정",minute);
  if(!mapHome&&!mapAway)return "";
- const own=(r.timeline||[]).filter(e=>e.side===side&&e.minute<=minute),opp=(r.timeline||[]).filter(e=>e.side!==side&&e.minute<=minute),xg=arr=>arr.reduce((n,e)=>n+(e.xg||0),0),metrics=(r.spatialMetrics||[]).slice(0,minute),totals={mark:0,press:0,foot:0};
+ const signed=n=>(n>0?"+":"")+n,own=(r.timeline||[]).filter(e=>e.side===side&&e.minute<=minute),opp=(r.timeline||[]).filter(e=>e.side!==side&&e.minute<=minute),xg=arr=>arr.reduce((n,e)=>n+(e.xg||0),0),metrics=(r.spatialMetrics||[]).slice(0,minute),totals={mark:0,press:0,foot:0};
  for(const m of metrics)for(const k of Object.keys(totals))totals[k]+=m.orders?.[side]?.[k]||0;
  const pass=metrics.reduce((n,m)=>n+(m[side]?.passes||0),0),completed=metrics.reduce((n,m)=>n+(m[side]?.completedPasses||0),0);
  const shots=(arr)=>arr.filter(e=>e.type==="goal"||e.type==="save").length;
