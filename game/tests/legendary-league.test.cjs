@@ -46,5 +46,6 @@ test("actual interactive 2D/3D spatial engine finishes a legendary fixture; play
 });
 test("bracket rendering includes both assets, own team, stages and completed history",()=>{
  const esc=x=>String(x??"").replace(/&/g,"&amp;").replace(/</g,"&lt;"),markup={esc,logo:t=>'<img alt="'+esc(t?.nameKo)+'">',asset:esc};
- let c=career("render"),html=LL.render(c,[user,...teams],markup);assert(html.includes("data-legendary=\"enter\""));assert(html.includes("trophies/LEGENDARY.svg"));c=LL.start(c,teams);html=LL.render(c,[user,...teams],markup);assert(html.includes("data-legendary=\"play\""));assert(html.includes("테스트 구단"));for(const label of LL.LABELS)assert(html.includes(label));c=LL.settle(c,result(LL.due(c),false),teams).next;html=LL.render(c,[user,...teams],markup);assert(html.includes("15 / 15경기 완료"));assert(!html.includes("data-legendary=\"play\""));
+ let c=career("render"),html=LL.render(c,[user,...teams],markup);assert(html.includes("data-legendary=\"enter\""));assert(html.includes("trophies/LEGENDARY-3D.webp"));c=LL.start(c,teams);html=LL.render(c,[user,...teams],markup);assert(html.includes("data-legendary=\"play\""));assert(html.includes("테스트 구단"));for(const label of LL.LABELS)assert(html.includes(label));c=LL.settle(c,result(LL.due(c),false),teams).next;html=LL.render(c,[user,...teams],markup);assert(html.includes("15 / 15경기 완료"));assert(!html.includes("data-legendary=\"play\""));
 });
+

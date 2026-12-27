@@ -895,7 +895,7 @@ function bracket(s,c,stage){
 function competitionTrophy(id,cls){
  const key=Object.hasOwn(LEAGUE_COLORS,id)?id.slice(0,3)+"-CUP":id;
  if(!["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"].includes(key))return "";
- return '<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/trophies/"+key+".svg?v=1",base).href)+'" alt="" draggable="false">';
+ return '<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/trophies/"+key+(["LEGENDARY","STAR-CHALLENGER"].includes(key)?"-3D.webp?v=trophy2":".svg?v=1"),base).href)+'" alt="" draggable="false">';
 }
 // A neutral editorial photograph sets the mood; tournament and club art
 // remain independent, so the celebration never shows an invented kit/crest.
@@ -4502,7 +4502,7 @@ function specialCompetitionHub(s){
  const values=[
   ["legendary","LEGENDARY","레전더리 리그","16팀 · 단판 토너먼트",ll,ll?.status==="completed"?ll.champion===s.clubId?"우승 완료":"대회 종료":ll?.status==="active"?ll.rounds.at(-1).label+" 진행 중":"참가 가능"],
   ["challenger","STAR-CHALLENGER","스타 챌린저 리그","16팀 · 홈·원정 30경기",sc,sc?.status==="completed"?"최종 "+sc.rank+"위":sc?sc.played+" / 30경기":"참가 가능"]];
- return '<section class="sp-hub" aria-label="스페셜 대회"><header><h2>스페셜 대회</h2><span>'+esc(s.season)+' 시즌</span></header><div class="sp-hub-grid">'+values.filter(([tab])=>tab==="legendary"?window.FIFOSLegendaryLeague:window.FIFOSStarChallengerLeague).map(([tab,id,title,mode,t,status])=>'<button type="button" class="sp-hub-card sp-'+tab+'" data-tab="'+tab+'"><span class="sp-hub-state">'+esc(status)+'</span>'+cupLogo(id,"sp-hub-brand")+'<span class="sp-hub-title">'+title+'</span><span class="sp-hub-description">'+mode+'</span><span class="sp-hub-cta">'+(t?t.status==="completed"?"결과 보기":"이어하기":"참가하기")+' <i aria-hidden="true">›</i></span></button>').join("")+'</div></section>';
+ return '<section class="sp-hub" aria-label="스페셜 대회"><header><h2>스페셜 대회</h2><span>'+esc(s.season)+' 시즌</span></header><div class="sp-hub-grid">'+values.filter(([tab])=>tab==="legendary"?window.FIFOSLegendaryLeague:window.FIFOSStarChallengerLeague).map(([tab,id,title,mode,t,status])=>'<button type="button" class="sp-hub-card sp-'+tab+'" data-tab="'+tab+'"><span class="sp-hub-state">'+esc(status)+'</span>'+competitionTrophy(id,"sp-hub-trophy")+cupLogo(id,"sp-hub-brand")+'<span class="sp-hub-title">'+title+'</span><span class="sp-hub-description">'+mode+'</span><span class="sp-hub-cta">'+(t?t.status==="completed"?"결과 보기":"이어하기":"참가하기")+' <i aria-hidden="true">›</i></span></button>').join("")+'</div></section>';
 }
 function selectSpecialView(b){
  const page=b.closest(".sp-page"),id=b.dataset.specialView;if(!page||!id)return;
@@ -5575,3 +5575,4 @@ function openClubBook(id){
 
 async function init(){try{const [raw,audit]=await Promise.all([Promise.all(core.FILES.map(n=>fetch(new URL("data/"+n+".json?v=career-v2",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}))),fetch(new URL("data/portrait-clips.json?v=eng4-local-clips-1",base),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>새로고침 후 다시 시도하세요.</p><a class="button secondary" href="../">홈으로</a></section>';console.error(e)}}
 init();
+

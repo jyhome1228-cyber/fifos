@@ -49,12 +49,17 @@ try{
  await button('커리어 시작');
  await page.locator('.sp-hub-grid .sp-hub-card').first().waitFor({timeout:45000});
  assert.equal(await page.locator('.sp-hub-grid .sp-hub-card').count(),2);
+ const trophies=await page.locator('.sp-hub-trophy').evaluateAll(async images=>Promise.all(images.map(async image=>{await image.decode();const r=image.getBoundingClientRect();return {src:image.src,width:r.width,height:r.height,natural:image.naturalWidth};})));
+ assert.equal(trophies.length,2);
+ assert(trophies.some(t=>t.src.includes("LEGENDARY-3D.webp"))&&trophies.some(t=>t.src.includes("STAR-CHALLENGER-3D.webp")));
+ assert(trophies.every(t=>t.natural>0&&t.width>60&&t.height>70),"both trophies are visible in the home campaign");
  await checkWidth('home');
  await photo('home');
  const before=await snapshot();
  await click('.sp-hub-card[data-tab="'+kind+'"]');
  await enter.waitFor({timeout:45000});
  assert.equal(await panel.locator('img.sp-brand').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),true);
+ assert.equal(await panel.locator('img.sp-trophy').evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.src.includes("-3D.webp")}),true);
  await checkWidth('entry');
  await photo('entry');
  await tab('보상');
@@ -140,3 +145,4 @@ try{
  await page.screenshot({path:prefix+'-final.png'}).catch(()=>{});
  await browser.close();
 }
+

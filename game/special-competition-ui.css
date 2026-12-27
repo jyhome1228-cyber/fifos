@@ -159,3 +159,43 @@
  #game-app .result-fulltime:has(.sp-match-receipt)>.match-prize.result-receipt{order:-2}
  #game-app .result-fulltime>.sp-match-receipt{order:-1}
 }
+
+
+/* Trophy campaign: each trophy is the right-hand focal point on the home card.
+   Keep the active league dashboard compact, and preserve all existing controls. */
+#game-app .sp-hub-card{min-height:196px;padding:18px 20px;justify-content:center}
+#game-app .sp-hub-card::after{background:linear-gradient(90deg,#0a1424a6 0%,#0a14245c 48%,transparent 75%),linear-gradient(0deg,#080f2066,transparent 55%)}
+#game-app .sp-hub-card .sp-hub-trophy{
+ position:absolute;z-index:0;right:5%;bottom:10px;height:calc(100% - 25px);width:40%;
+ max-width:228px;max-height:190px;object-fit:contain;object-position:center bottom;pointer-events:none;
+ filter:drop-shadow(0 10px 9px #0008)
+}
+#game-app .sp-hub-card :is(.sp-hub-brand,.sp-hub-title,.sp-hub-description,.sp-hub-cta){position:relative;z-index:1;max-width:61%}
+#game-app .sp-hub-card .sp-hub-brand{width:min(220px,61%);height:61px}
+#game-app .sp-hub-card .sp-hub-state{z-index:2;top:12px;right:12px}
+#game-app .sp-page .sp-trophy-wrap{isolation:isolate}
+#game-app .sp-page .sp-trophy-wrap::before{inset:-16% -15%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--sp-accent) 22%,transparent),transparent 65%)}
+#game-app .sp-page .sp-trophy{height:242px;max-width:278px;filter:drop-shadow(0 12px 11px #0009)}
+#game-app .sp-page.sp-entered .sp-hero{min-height:154px}
+#game-app .sp-page.sp-entered .sp-trophy{height:126px;max-width:180px}
+/* Single-column mobile banners preserve the trophy silhouette and readable title. */
+@media(max-width:620px){
+ #game-app .sp-hub-grid{grid-template-columns:1fr;gap:8px}
+ #game-app .sp-hub-card{min-height:155px;padding:12px 14px}
+ #game-app .sp-hub-card .sp-hub-trophy{width:36%;right:6%;bottom:6px;height:calc(100% - 36px)}
+ #game-app .sp-hub-card .sp-hub-brand{width:min(185px,63%);height:49px;margin:0 0 7px}
+ #game-app .sp-hub-card .sp-hub-state{top:8px;right:8px}
+ #game-app .sp-hub-card .sp-hub-title{font-size:15px}
+ #game-app .sp-hub-card .sp-hub-description{font-size:11px}
+ #game-app .sp-hub-card .sp-hub-cta{margin-top:8px;font-size:11px}
+ #game-app .sp-page .sp-hero{grid-template-columns:minmax(0,1fr) minmax(84px,31%);min-height:210px}
+ #game-app .sp-page .sp-trophy{height:155px;max-width:100%}
+ #game-app .sp-page.sp-entered .sp-hero{grid-template-columns:minmax(0,1fr) minmax(77px,28%);min-height:123px}
+ #game-app .sp-page.sp-entered .sp-trophy{height:99px;max-width:100%}
+}
+@media(min-width:621px) and (max-width:900px){
+ #game-app .sp-hub-card{min-height:178px;padding:14px}
+ #game-app .sp-hub-card .sp-hub-trophy{width:36%;right:4%;max-height:150px}
+ #game-app .sp-page .sp-trophy{height:190px}
+ #game-app .sp-page.sp-entered .sp-trophy{height:122px}
+}

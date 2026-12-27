@@ -53,8 +53,9 @@ test("actual interactive spatial match works with star challenger opponent witho
 });
 test("league and pack shop render participation, standings, 30 fixtures and free pack inventory",()=>{
  const markup={esc:x=>String(x??""),logo:t=>'<img alt="'+t?.nameKo+'">',asset:p=>p};
- let c=career("render"),html=SC.render(c,[user,...teams],markup);assert(html.includes('data-challenger="enter"'));assert(html.includes("리그 순위표"));assert(html.includes("최종 순위 추가 보상"));
+ let c=career("render"),html=SC.render(c,[user,...teams],markup);assert(html.includes('data-challenger="enter"'));assert(html.includes("trophies/STAR-CHALLENGER-3D.webp"));assert(html.includes("리그 순위표"));assert(html.includes("최종 순위 추가 보상"));
  c=SC.start(c,teams);html=SC.render(c,[user,...teams],markup);assert(html.includes('data-challenger="play"'));assert.equal((html.match(/class="sc-fixture/g)||[]).length,30);
  c=pay(c,result(SC.due(c),"loss")).out;
  const shop=P.view(c,cards,new URL("https://forzaeleven.com/"),{surface:"shop",lazyOdds:true});assert(shop.includes("스타 챌린저 전용팩"));assert(shop.includes('data-pack-open="star-challenger"'));assert(shop.includes("보유 1개"));
 });
+
