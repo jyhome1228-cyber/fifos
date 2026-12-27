@@ -15,6 +15,7 @@ jobs:
       matrix:
         device: [pc, mobile]
         set: [rain, snow]
+        period: [day, dusk, night]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,13 +27,17 @@ jobs:
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/weather.log 2>&1 &
           export CAREER_QA_URL="http://127.0.0.1:8765/game/"
-          if curl -fsSL "https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID" | grep -F 'season-weather.js?v=wx1' >/dev/null; then
-            export CAREER_QA_URL="https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID"
+          for i in {1..20}; do
+          if curl -fsSL "https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i" | grep -F 'season-weather.js?v=wx2' >/dev/null; then
+            export CAREER_QA_URL="https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i"
+            break
           fi
+          sleep 5
+          done
           echo "Weather host $CAREER_QA_URL"
-          node tests/season-weather.mjs ${{ matrix.device }} ${{ matrix.set }}
+          node tests/season-weather.mjs ${{ matrix.device }} ${{ matrix.set }} ${{ matrix.period }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: weather-${{ matrix.device }}-${{ matrix.set }}
+          name: weather-${{ matrix.device }}-${{ matrix.set }}-${{ matrix.period }}
           path: weather-*.jpg

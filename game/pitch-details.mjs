@@ -86,8 +86,12 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
 }
 // The player's projected joints cast one soft shadow, including the parts of
 // a diving keeper clear of the ground. Keep all 22 players and three officials in one draw call.
-export function buildShadows(scene){
- const count=25*18,indices=[],geo=new T.BufferGeometry();
+export function buildShadows(scene,weather){
+ const night=weather?.period==='night',dusk=weather?.period==='dusk';
+ const clarity=({cloud:.5,rain:.38,downpour:.25,snow:.46,blizzard:.26})[weather?.kind]??1;
+ const reach=night?.54:dusk?1.48*(.52+.48*clarity):.60;
+ const strength=night?.56:dusk?.39+.48*clarity:.22+.78*clarity;
+ const count=25*18*(night?2:1),indices=[],geo=new T.BufferGeometry();
  const pos=new T.BufferAttribute(new Float32Array(12*count),3).setUsage(T.DynamicDrawUsage);
  const shape=new T.BufferAttribute(new Float32Array(16*count),4).setUsage(T.DynamicDrawUsage);
  for(let i=0;i<count*4;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3);
@@ -104,9 +108,13 @@ export function buildShadows(scene){
  const distantJoints=[2,4,5,8,11,13,14,16];
  let n=0;
  function cast(a,b,r,alpha,project=true){
+  if(night&&project)projectBone(a,b,r*1.14,alpha*.31,true,-.51,-.46);
+  projectBone(a,b,r,project?alpha*strength:alpha,project,reach,reach*.77);
+ }
+ function projectBone(a,b,r,alpha,project,sx,sz){
   const ah=project?Math.max(0,a.y):0,bh=project?Math.max(0,b.y):0;
-  const x=a.x+ah*44/73,z=a.z+ah*34/73;
-  const dx=b.x+bh*44/73-x,dz=b.z+bh*34/73-z,len=Math.hypot(dx,dz);
+  const x=a.x+ah*sx,z=a.z+ah*sz;
+  const dx=b.x+bh*sx-x,dz=b.z+bh*sz-z,len=Math.hypot(dx,dz);
   const ux=len>1e-5?dx/len:1,uz=len>1e-5?dz/len:0;
   for(let j=0;j<4;j++){
    const along=j&1?len+r:-r,across=j&2?r:-r;
@@ -116,6 +124,7 @@ export function buildShadows(scene){
   n++;
  }
  return {
+  reach,strength,
   add(slot,s,distant=false){
    slot.root.updateMatrixWorld(true);
    const bones=slot.skin.skeleton.bones;

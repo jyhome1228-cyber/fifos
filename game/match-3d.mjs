@@ -13,7 +13,7 @@ import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8'
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
@@ -621,7 +621,7 @@ function applyConstants(avatar,constants){
   scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.3,400);updateCamera=matchCamera(camera);
   sharedPaint=await takeStadium(prepareStadium(colors,compact));
   if(stopped()){dispose();return null;}
-  stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene);
+  stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene,host._fixtureWeather);
   const weatherFrame=globalThis.ForzaWeather?.mount(T,scene,ball,host,compact);
   // The pitch and stands never move. Shadow projection updates each visible
   // avatar's complete rig after posing. Avoid a second traversal of all 25
@@ -1625,9 +1625,9 @@ function applyConstants(avatar,constants){
    ball.scale.setScalar(visibility*radius*(1+airSize)/BALL_RADIUS);
    ball.position.copy(displayBall);
    const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
-   ground.position.set(displayBall.x+air*.24,.023,displayBall.z+air*.18);
+   ground.position.set(displayBall.x+air*shadows.reach*.56,.023,displayBall.z+air*shadows.reach*.43);
    ground.scale.setScalar((1+Math.min(.6,air*.25))*radius/BALL_RADIUS);
-   ground.material.opacity=visibility*clamp(.72-air*.25,.12,.72);
+   ground.material.opacity=visibility*(.68+.32*shadows.strength)*clamp(.72-air*.25,.12,.72);
    ball.updateMatrixWorld(true);ground.updateMatrixWorld(true);
    const holder=snap.players.find(p=>p.id===b.carrierId);
    // A lingering name above the passer can cover a lob at its apex.

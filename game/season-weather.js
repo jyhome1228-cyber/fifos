@@ -17,13 +17,13 @@
   let roll=rng()*100,i=chances.findIndex(x=>(roll-=x)<0);
   if(i>=4&&warm)i=2;
   const temp=i>=4?Math.round(1-rng()*5-(i===5?2:0)):Math.round(climate[m-1]+rng()*6-3+(warm?5:0)-(i>=2?2:0));
-  return {kind:types[i],day,seed,temp,wind:Math.round(3+rng()*12+([3,5].includes(i)?12:0))};
+  return {...schedule(day,seed),kind:types[i],day,seed,temp,wind:Math.round(3+rng()*12+([3,5].includes(i)?12:0))};
  }
  function markup(w){
   const i=types.indexOf(w.kind);
   const icons=['M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0','M6 15a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1A3.6 3.6 0 1 1 18 15H6','M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3'];
   const path=i>=4?icons[2]:i===0?icons[0]:icons[1]+(i===2?'M9 18l-1 3m7-3-1 3':i===3?'M6 17l-2 5m7-5-2 5m7-5-2 5m7-5-2 5':'');
-  return '<div class="pm-forecast" data-weather="'+w.kind+'" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:12px 0;padding:10px 12px;background:#edf4f9;color:#203e59;font-size:13px;letter-spacing:-.03em"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="'+path+'"/></svg><strong>'+labels[i]+'　'+w.temp+'°C</strong><span>풍속 '+w.wind+' km/h</span><time style="margin-left:auto" datetime="'+w.day+'">'+w.day.replaceAll('-','.')+'</time></div>';
+  return '<div class="pm-forecast" data-period="'+w.period+'" data-weather="'+w.kind+'" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:12px 0;padding:10px 12px;background:#edf4f9;color:#203e59;font-size:13px;letter-spacing:-.03em"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="'+path+'"/></svg><strong>'+labels[i]+'　'+w.temp+'°C</strong><span>풍속 '+w.wind+' km/h</span><time style="margin-left:auto" datetime="'+w.day+'">'+w.day.replaceAll('-','.')+' · '+w.kickoff+' '+({day:'주간',dusk:'노을',night:'야간'})[w.period]+'</time></div>';
  }
  // Modify only the mounted texture. The stadium cache is shared across games.
  function surface(texture,snow,heavy,rng){
@@ -50,12 +50,102 @@
   }
   ctx.putImageData(pixels,0,0);texture.image=c;texture.needsUpdate=true;
  }
+ // Local stadium time. Winter fixtures move earlier as daylight shortens.
+ function schedule(day,seed){
+  const m=Number(day.slice(5,7)),slot=random(seed+'|kickoff')();
+  const dusk=[16,17,18,19,20,20,20,19,18,17,16,16][m-1];
+  return slot<.46?{period:'day',kickoff:Math.min(15,dusk-2)+':00'}:
+   slot<.70?{period:'dusk',kickoff:dusk+':15'}:{period:'night',kickoff:Math.max(20,dusk+1)+':45'};
+ }
+ // Paired banks at the upper parapet and the lower tier lip. One draw call.
+ function lamps(T,scene,power){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+  const c=canvas.getContext('2d');
+  if(power){
+   c.save();c.scale(4,1);
+   const halo=c.createRadialGradient(64,64,3,64,64,64);
+   halo.addColorStop(0,'#e8faffbd');halo.addColorStop(.55,'#95d3ff50');halo.addColorStop(1,'#77c8ff00');
+   c.fillStyle=halo;c.fillRect(0,0,128,128);c.restore();
+  }
+  c.fillStyle='#182539';c.fillRect(93,51,326,26);
+  c.shadowBlur=power*14;c.shadowColor='#cbeaff';
+  c.fillStyle=power?'#fcffff':'#81929f';
+  for(let j=0;j<2;j++)for(let k=0;k<32;k++)c.fillRect(97+10*k,54+j*11,8,9);
+  const xyz=[],uv=[];
+  for(const side of [-1,1])for(const end of [true,false])for(const high of [true,false]){
+   const d=(end?48:29.5)+(high?36.8:24.12),y=high?21.9:10.15;
+   const n=end?2:3;
+   for(let j=-n;j<=n;j++){
+    for(const [u,v] of [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]){
+     const along=j*14+(u-.5)*(high?14:8),h=y+(v-.5)*(high?4:2);
+     xyz.push(...(end?[d*side,h,along]:[along,h,d*side]));uv.push(u,v);
+    }
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+  const mat=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,opacity:power||.63,fog:false});
+  mat.forceSinglePass=true;scene.add(new T.Mesh(geo,mat));
+ }
+ function lighting(T,scene,host,w,i){
+  const night=w.period==='night',dusk=w.period==='dusk',wet=i===2||i===3,snow=i>=4;
+  const direct=[1,.38,.24,.1,.33,.12][i];
+  host.dataset.period=w.period;host.dataset.kickoff=w.kickoff;
+  const power=night?1:dusk?.78:i===3||i===5?.58:0;
+  lamps(T,scene,power);
+  if(night||dusk){
+   const sky=night?0x0a1629:0xe19472;
+   scene.background.setHex(sky);
+   scene.fog=new T.FogExp2(night?0x253a58:0xe7aa8c,[.002,.0027,.003,.005,.0038,.0056][i]);
+  }
+  for(const o of scene.children){
+   if(o.isHemisphereLight){
+    o.color.setHex(night?0xc5d9ff:dusk?0xffecdb:0xf3f9ff);
+    o.groundColor.setHex(snow?0xd6e2ea:0x87927b);o.intensity=night?1.37:dusk?1.65:2.18;
+   }
+   if(o.isDirectionalLight){
+    const key=o.position.x<0;
+    if(key){
+     o.position.set(-44,night?82:dusk?29:73,-34);
+     o.color.setHex(night?0xf2f9ff:dusk?0xffb472:i?0xddeaff:0xfff5df);
+     o.intensity=night?2.12:dusk?1.25+direct*1.42:1.12+direct*1.63;
+    }else{
+     o.position.set(42,70,38);o.color.setHex(0xd5e8ff);o.intensity=night?1.75:dusk?1.12:.66;
+    }
+   }
+   if(o.isGroup&&(night||dusk))o.traverse(m=>{
+    if(m.material?.isMeshBasicMaterial&&m.material.map?.image?.width!==1920)m.material.color.setHex(night?0x8094b0:0xe4bcac);
+   });
+   if(o.geometry?.parameters?.width!==115||!o.material?.map)continue;
+   // Use the view vector in pitch space. Reflections move with the camera,
+   // and the existing turf grain breaks up the broad stadium highlights.
+   const mat=o.material;
+   mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 turfPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nturfPoint=position;');
+    shader.fragmentShader='varying vec3 turfPoint;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 turf=turfPoint.xz;
+      vec3 eyeDir=normalize(cameraPosition-turfPoint);
+      vec3 bounce=reflect(-eyeDir,vec3(0.,1.,0.));
+      float falloff=clamp(dot(turf/vec2(61.,43.),turf/vec2(61.,43.))*.55,0.,1.);
+      float grain=clamp(diffuseColor.g*3.5,.15,1.);
+      float gloss=pow(max(dot(bounce,normalize(vec3(-44.,${dusk?'29.':'73.'},-34.))),0.),12.);
+      float pools=.5+.5*cos(turf.x*.135)*cos(turf.y*.12);
+      float bank=pow(max(dot(bounce,normalize(vec3(0.,24.,-48.)-turfPoint)),0.),8.)
+                +pow(max(dot(bounce,normalize(vec3(0.,24.,48.)-turfPoint)),0.),8.);
+      diffuseColor.rgb *= ${night?'vec3(.61,.8,.89)*(1.12-.44*falloff+.12*pools)':dusk?'vec3(1.13,.84,.67)*(1.04-.22*falloff+.09*turf.x/-58.)':'vec3(1.-.08*falloff)'};
+      diffuseColor.rgb += grain*(gloss*vec3(1.,.71,.37)*${(night?0:(dusk?.14:.048)*direct).toFixed(4)}
+           +bank*vec3(.65,.83,1.)*${((wet?(i===3?.13:.088):snow?.01:.021)*(power||.32)).toFixed(4)});
+    `);
+   };
+  }
+ }
  function mount(T,scene,ball,host,compact){
   const w=host._fixtureWeather;
   if(!w)return;
   const i=types.indexOf(w.kind),snow=i>=4,heavy=i===3||i===5,rng=random(w.seed);
   host.dataset.weather=w.kind;
-  if(i<=0)return;
+  if(i===0){lighting(T,scene,host,w,i);return}
   scene.background.setHex(snow?0xb7c4ce:0x738798);
   scene.fog=new T.FogExp2(snow?0xd8e4ec:0x96abba,heavy?.006:snow?.0038:.0025);
   for(const o of scene.children){
@@ -66,6 +156,7 @@
     else surface(o.material.map,snow,heavy,rng);
    }
   }
+  lighting(T,scene,host,w,i);
   if(i===1)return;
   if(snow){ball.material.color.setHex(0xff700d);ball.material.emissive.setHex(0x7e2400)}
   // A single depth-tested draw across the pitch. Wrap each flake/drop at turf level.

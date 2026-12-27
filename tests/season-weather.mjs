@@ -3,13 +3,14 @@ import {chromium} from 'playwright';
 import {writeFileSync} from 'node:fs';
 
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const period=process.argv[4];
 const mobile=process.argv[2]==='mobile';
 try{
 for(const kind of process.argv[3]==='rain'?['rain','clear','downpour']:['snow','cloud','blizzard']){
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
 const errors=[];
 page.on('pageerror',e=>errors.push(String(e)));
-page.on('console',msg=>{if(msg.type()==='error'||msg.text().includes('Career 3D renderer'))console.log(msg.text().slice(0,320));});
+page.on('console',msg=>{if(msg.text().includes('Shader Error'))errors.push(msg.text());if(msg.type()==='error'||msg.text().includes('Career 3D renderer'))console.log(msg.text().slice(0,320));});
 const click=async selector=>page.locator(selector).click({timeout:30000});
 const text=async name=>page.getByRole('button',{name,exact:true}).click({timeout:30000});
 const host=page.locator('#broadcast-pitch3d');
@@ -37,18 +38,19 @@ try {
  await text('커리어 시작');
  await click('[data-action="simulate"]');
  await click('[data-match-view="3d"]');
- const forecast=await page.evaluate(k=>{const s=liveSession,w=fixtureWeather(s);if(!w)throw Error("weather unavailable");const h=prematchTeam(s,"home");for(let i=0;i<800;i++){const test=ForzaWeather.forecast(Date.UTC(2027,0,1+i),h,s.fixture.away,"QA");if(test.kind===k){s.weather=test;return test}}throw Error(k)},kind);
+ const forecast=await page.evaluate(([k,period])=>{const s=liveSession,w=fixtureWeather(s);if(!w)throw Error("weather unavailable");const h=prematchTeam(s,"home");for(let i=0;i<12000;i++){const test=ForzaWeather.forecast(Date.UTC(2027,0,1+i),h,s.fixture.away,"QA");if(test.kind===k&&test.period===period){s.weather=test;return test}}throw Error(k)},[kind,period]);
  await click('[data-action="prematch-next"]');
  assert.equal(await page.locator('[data-match-view="3d"]').getAttribute('aria-pressed'),'true');
  await click('[data-action="prematch-next"]');
  const info=page.locator('.pm-forecast');
  assert.equal(await info.getAttribute('data-weather'),kind);
+ assert.equal(await info.getAttribute('data-period'),period);assert.ok((await info.innerText()).includes(forecast.kickoff));
  assert.ok((await info.innerText()).includes(forecast.temp+'°C'));
  await info.scrollIntoViewIfNeeded();
  await page.screenshot({path:'weather-'+kind+'-venue.jpg'});
  await click('[data-action="prematch-kickoff"]');await active();
  await page.waitForFunction(()=>Number(document.querySelector("#broadcast-pitch3d")?.dataset.players)===22);const first=await metrics();
- assert.equal(first.weather,kind);assert.equal(Number(first.players),22);
+ assert.equal(first.period,period);assert.equal(first.kickoff,forecast.kickoff);assert.equal(first.weather,kind);assert.equal(Number(first.players),22);
  if(!['clear','cloud'].includes(kind))assert.ok(+first.precipitation>0);
  await click('[data-speed="4"]');
  await page.waitForFunction(v=>+document.querySelector('#broadcast-pitch3d')?.dataset.clock>v+4,Number(first.clock)||0,{timeout:80000});
@@ -56,7 +58,7 @@ try {
  await page.waitForTimeout(1500);
  await host.screenshot({path:'weather-'+kind+'-b.jpg',timeout:25000});
  console.log('weather sample',kind,JSON.stringify(await metrics()));
- if(kind==='rain'||kind==='snow'){
+ if(kind==='rain'&&period==='night'||kind==='snow'&&period==='dusk'){
   await page.waitForFunction(()=>!document.querySelector('#live-broadcast')||document.querySelector('[data-action="live-save"]'),null,{timeout:340000});
   await page.locator('[data-action="live-save"]').click({timeout:2500}).catch(()=>{});
   await page.locator('#postmatch-heading').waitFor({timeout:30000});
