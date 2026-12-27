@@ -572,7 +572,7 @@
   const path=local?f.path:legacy?"public/assets/players/legends/"+legacy[1]:"";
   const url=path?new URL(path,base).href:"";
   const valid=url&&Number.isInteger(f.cols)&&f.cols>=1&&f.cols<=8&&Number.isInteger(f.rows)&&f.rows>=1&&f.rows<=8&&[f.x,f.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100);
-  return valid?url:"";
+  return valid?url+(/\/(legends|legend-elite|red-elite|star-challenger)\//.test(path)?"?v=portrait418":""):"";
  }
  // Keep the lead portrait at full resolution. The other nine slots are
  // small on every layout. Reuse the lead sheet when it already has this face.
@@ -597,7 +597,7 @@
  // All receipt cards use the same grade rails, without a second
  // vector frame, hidden collection line or full-size profile controls.
  function batchTile(p,base,lead){
-  const thumb=preview(p,base,lead),g=grade(p);
+  const thumb=root.FIFOSPlayerCards?.edition(p)?null:preview(p,base,lead),g=grade(p);
   // Premium receipts reuse the full collector frame while keeping the small
   // atlas thumbnails; standard batch cards keep the lightweight renderer.
   if(root.FIFOSPlayerCards?.edition(p))return '<span class="pack-player-card unified-pack-card" data-grade="'+g.id+'" style="--rarity:'+g.color+'">'+root.FIFOSPlayerCards.art(p,null,base,{portraitHtml:face(p,base,true,thumb),caption:g.name})+'</span>';

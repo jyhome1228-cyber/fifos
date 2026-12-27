@@ -53,6 +53,21 @@ try{
  await menu();assert.match(await page.locator('.legend-catalog-head').innerText(),/0 \/ 418/);
  assert.match(await page.locator('.legend-catalog-summary').innerText(),/148명/);
  assert.match(await page.locator('.legend-catalog-summary').innerText(),/270명/);
+ const seen=new Set(),slots=new Set();
+ for(let i=0;i<18;i++){
+  const grid=page.locator('.legend-catalog-grid');
+  const rows=await grid.locator('[data-legend-profile]').evaluateAll(async cards=>Promise.all(cards.map(async card=>{
+   const img=card.querySelector('.pack-face img'),art=card.querySelector('.fe-card'),portrait=card.querySelector('.card-portrait');
+   img.loading='eager';await img.decode();
+   const rect=portrait.getBoundingClientRect(),a=art.getBoundingClientRect();
+   if(!img.src.includes('portrait418')||!getComputedStyle(art).backgroundImage.includes('gradient')||getComputedStyle(portrait).backgroundColor!=='rgb(255, 255, 255)'||rect.top-a.top<a.height*.14||rect.width<60)throw Error('portrait '+card.dataset.legendProfile+' '+img.src);
+   return [card.dataset.legendProfile,img.src+'|'+img.style.left+'|'+img.style.top];
+  })));
+  for(const [id,slot] of rows){seen.add(id);slots.add(slot)}
+  await width();
+  if(i<17)await click('.legend-catalog-pages button:last-child');
+ }
+ console.log('studio audit',base,seen.size,slots.size);assert.equal(seen.size,418);assert.equal(slots.size,418);
  await click('[data-legend-series="ballon"]');await checkCard('legend');await width();await photo('legend');
  await page.locator('.legend-catalog-card').first().click();await page.locator('.legend-profile-dialog[open] .fe-card[data-edition="legend"]').waitFor();await photo('legend-profile');await click('[data-legend-close]');
  for(const series of ['legend','red','lost-nations','moment']){

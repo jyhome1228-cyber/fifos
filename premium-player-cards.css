@@ -88,7 +88,7 @@
 /* Original studio paper, tinted shoulders and series foil. */
 .fe-card.card-art[data-edition][data-series]{
  --ink:var(--series-dark,#163a65);--tint:var(--series-light,#7dbbea);
- --collector-field:linear-gradient(180deg,var(--ink) 0%,var(--tint) 4%,#fff 17% 67%,var(--ink) 81%);
+ --collector-field:linear-gradient(180deg,var(--ink) 0%,var(--tint) 5%,#fff 16% 68%,var(--ink) 81%);
  --collector-pattern:linear-gradient(118deg,#ffffff98,transparent 27%);
 }
 :is(.fe-card.card-art[data-edition],#game-app #pack-reveal .fe-card.card-art[data-edition]) .card-portrait:not(.card-initials){
@@ -109,10 +109,12 @@
 
 .fe-card.card-art[data-series] .card-portrait:not(.card-initials)::after{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
- background:linear-gradient(0deg,var(--ink),transparent 14%);opacity:.32
+ background:linear-gradient(0deg,var(--ink),transparent 17%);opacity:.24
 }
 .fe-kickers summary{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .fe-kickers summary::after{content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg);margin-right:4px}
 .fe-kickers details[open] summary::after{transform:rotate(225deg)}
 .fe-kickers summary b{margin-left:auto;min-width:0}
 .fe-kickers button{min-height:44px;overflow-wrap:anywhere}
+
+.fe-card.card-art[data-series="pioneers"] .pack-face{mask-image:linear-gradient(transparent,#000 5% 100%);-webkit-mask-image:linear-gradient(transparent,#000 5% 100%)}
