@@ -44,10 +44,10 @@ test("daily login checkpoints survive a second device and cannot be claimed twic
  assert.equal(another.items[0].index,2);assert.equal(D.claim(c,another).giftTickets,8);
 });
 
-test("welcome reward grants 50 tickets and 14 packs only to first marked career",()=>{
+test("welcome reward grants 50 tickets and 14 packs to each marked career, preserving legacy saves until claimed",()=>{
  const first={...career(),weekendTickets:0,welcomeBundle:1};
  const other={...career(),id:"second",weekendTickets:0};
- for(const c of [first,JSON.parse(JSON.stringify(first))]){
+ for(const c of [first,JSON.parse(JSON.stringify(first)),{...other,welcomeBundle:1}]){
   assert.equal(P.earned(c).total,50);
   assert.equal([...P.PACKS,...P.EP_PACKS].reduce((sum,k)=>sum+P.freeCount(c,k.id),0),14);
  }
@@ -85,8 +85,13 @@ test("inbox removes all completed rewards and offers unclaimed local/legacy welc
  assert.equal(D.welcomeAvailable(c,"cloud",[c],{welcomePending:true}),true);
  assert.equal(D.welcomeAvailable({...c,qaScenario:"cec-final-v1"},"cloud",[],{welcomePending:true}),false);
  data.set("fe.welcome.received.v1","1");
- assert.equal(D.welcomeAvailable(c,"local",[c],{}),false);
- assert.equal(D.welcomeAvailable(c,"cloud",[{welcomeBundle:1}],{welcomePending:true}),false);
+ const paid={id:"another",welcomeBundle:1};
+ for(const mode of ["local","cloud"]){
+  assert.equal(D.welcomeAvailable(c,mode,[c,paid],{welcomePending:false}),true);
+  assert.equal(D.welcomeAvailable(null,mode,[paid],{welcomePending:false}),true);
+  assert.equal(D.welcomeAvailable(paid,mode,[paid],{welcomePending:true}),false);
+  assert.equal(D.welcomeAvailable(c,mode,[{...c,welcomeBundle:1}],{}),false);
+ }
  for(let i=1;i<=4;i++){D.advance(r,saturday+i*D.step,D.step,()=>.5);c=D.claim(c,r);r=D.load(c,saturday+i*D.step);}
  let v=D.giftView(c,r,{weekend:true,weekendPaid:true,games:20},false);
  assert.equal(v.showAttendance,false);assert.equal(v.showWeekend,false);assert.equal(v.showBurning,false);assert.equal(v.ready,0);
