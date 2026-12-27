@@ -154,9 +154,9 @@
           17,
           18
         ],
-        "status": "PROPOSED"
+        "status": "ACTIVE"
       },
-      "status": "PROPOSED"
+      "status": "ACTIVE"
     },
     "rosterProgress": {
       "clubsWithPlayers": 20,
@@ -167,8 +167,8 @@
       "clubsWithCrests": 20,
       "plannedClubs": 20
     },
-    "releaseStatus": "IN_DEVELOPMENT",
-    "releasePolicy": "Keep both Spanish divisions excluded from the live career, database and competitions until all clubs have complete, validated rosters, portraits, crests and league QA."
+    "releaseStatus": "ACTIVE",
+    "releasePolicy": "Active in career, directory and competitions."
   },
   "teams": [
     {

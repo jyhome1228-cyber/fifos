@@ -4,14 +4,14 @@ const root=path.resolve(__dirname,"..");
 for(const n of ["engine","competitions","referees","fitness","discipline","lineup","tactics","ratings","season-stats","mindset","office","growth","player-packs","enhancement","roster","club-desk","finance","press","spatial-engine","match","ai","live","world-season"])require("../game/"+n+".js");
 require("../data/player-profiles.js");require("../data/stadium-assets.js");
 const C=FIFOSCore,W=FIFOSWorldSeason,K=FIFOSCompetitions;
-const raw=C.FILES.map(n=>require("../data/"+n+".json")),spain=[1,2].map(n=>require("../data/spain-division-"+n+".json"));
-const live=C.world(raw);assert.equal(C.world(raw.concat(spain)).length,10);assert(!Object.hasOwn(C.COUNTRIES,"ESP"));assert(!Object.hasOwn(K.NATIONS,"ESP"));
-assert(!fs.readFileSync(path.join(root,"app.js"),"utf8").match(/const leagueFiles=\[[^\]]*spain-division/));
+const raw=C.FILES.filter(n=>!n.startsWith("spain")).map(n=>require("../data/"+n+".json")),spain=[1,2].map(n=>require("../data/spain-division-"+n+".json"));
+const live=C.world(raw);assert.equal(C.world(raw.concat(spain)).length,12);assert(Object.hasOwn(C.COUNTRIES,"ESP"));assert(Object.hasOwn(K.NATIONS,"ESP"));
+assert(fs.readFileSync(path.join(root,"app.js"),"utf8").match(/const leagueFiles=\[[^\]]*spain-division/));
 const manifest=new Map(require("../data/portrait-manifest.json").files.map(m=>[m.path,m])),clips=require("../data/portrait-clips.json").clips;
 const unique=new Map();const add=(k,v)=>{const set=unique.get(k)||new Set();assert(!set.has(v),k+" duplicate: "+v);set.add(v);unique.set(k,set);};
 const norm=s=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
 for(const d of spain){
- const l=d.league;assert.equal(l.releaseStatus,"IN_DEVELOPMENT");assert.equal(d.teams.length,l.teamCount);
+ const l=d.league;assert.equal(l.releaseStatus,"ACTIVE");assert.equal(d.teams.length,l.teamCount);
  for(const t of d.teams){
   assert.equal(t.players.length,27);assert.equal(t.players.filter(p=>p.role==="GK").length,3);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,27);assert.equal(new Set(t.startingXI).size,11);assert(t.startingXI.every(id=>t.players.some(p=>p.id===id)));assert(FORZAStadiums.resolve(t));add("clubs",t.id);
   for(const f of [t.crest.primaryPath,t.crest.reversePath])assert.match(fs.readFileSync(path.join(root,f),"utf8"),/<svg\b/);
@@ -21,9 +21,7 @@ for(const d of spain){
  }
 }
 assert.equal(unique.get("clubs").size,38);assert.equal(unique.get("ids").size,1026);assert.equal(unique.get("images").size,114);
-console.log("PASS: 38 squads, 1026 players, 114 alpha WebP assets, 76 SVG crests, all mappings and rating/age formulas; release remains disabled.");
-// Spain is registered ONLY inside this disposable Node process, never in production.
-C.NAMES.ESP1=spain[0].league.nameKo;C.NAMES.ESP2=spain[1].league.nameKo;C.COUNTRIES.ESP="스페인";K.NATIONS.ESP={id:"ESP-CUP",name:"Copa Real",nameKo:"코파 레알"};
+console.log("PASS: 38 squads, 1026 players, 114 alpha WebP assets, 76 SVG crests, all mappings and rating/age formulas; Spain active.");
 const world=C.world(raw.concat(spain));assert.equal(world.length,12);const esp=world.filter(l=>l.id.startsWith("ESP")),ids=esp.flatMap(l=>l.teams.map(t=>t.id));assert.deepEqual(esp.map(l=>C.schedule(l.teams.map(t=>t.id)).length),[380,306]);assert.deepEqual(K.leagueRules("ESP2"),{automatic:2,playoff:[3,4],relegation:0});assert.equal(K.leagueRules("ESP1").relegation,2);
 const old=Object.fromEntries(live.map(l=>[l.id,l.teams.map(t=>t.id)]));assert.equal(W.leagues({worldMembership:old},world).length,12);
 const cup=K.domesticCups(world,"2026/27").find(c=>c.code==="ESP");assert.equal(cup.draw.entrants,38);assert.equal(cup.draw.fixtures.length,6);assert.equal(cup.draw.byes.length,26);let draw=cup.draw,played=0;while(!draw.champion){played+=draw.fixtures.length;draw=K.advanceCup({...draw,fixtures:draw.fixtures.map(f=>({...f,homeGoals:1,awayGoals:1,penaltyWinner:f.home}))},"esp-test");}assert.equal(played,37);assert(ids.includes(draw.champion));

@@ -5,7 +5,7 @@
  const NAMES={ENG1:"잉글랜드 1부 리그",ENG2:"잉글랜드 2부 리그",ENG3:"크라운 리그 원",ENG4:"크라운 리그 투",GER1:"마이스터리가",GER2:"마이스터리가 2",FRA1:"리그 루아얄",FRA2:"리그 루아얄 2",ITA1:"세리에 프리마",ITA2:"세리에 세콘다"};
  const COUNTRIES={ENG:"잉글랜드",GER:"독일",FRA:"프랑스",ITA:"이탈리아"};
  // Release switch: keep Spain out of career startup until explicitly enabled.
- const SPAIN_ENABLED=false;
+ const SPAIN_ENABLED=true;
  if(SPAIN_ENABLED){
   FILES.push("spain-division-1","spain-division-2");
   Object.assign(NAMES,{ESP1:"리가 레알",ESP2:"리가 레알 2"});

@@ -11,9 +11,6 @@ const run=async device=>{
  const width=async stage=>{const v=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth}));assert(v.doc<=v.w+2,stage+' '+JSON.stringify(v))};
  const shot=async stage=>{if(process.env.SPAIN_QA_SCREENSHOTS)await page.screenshot({path:process.env.SPAIN_QA_SCREENSHOTS+'/'+device+'-'+stage+'.png'});};
  try{
-  // A disposable browser intercepts scripts ONLY on the local QA server.
-  assert.match(base,/^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
-  await page.route('**/game/engine.js?*',r=>r.fulfill({contentType:'application/javascript',body:fs.readFileSync(new URL('../game/engine.js',import.meta.url),'utf8').replace('const SPAIN_ENABLED=false','const SPAIN_ENABLED=true')}));
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
   const local=page.locator('[data-account-action="local"]'),newCareer=page.locator('[data-action="new"]').first();
   await local.or(newCareer).first().waitFor({timeout:40000});if(await local.isVisible())await local.click();

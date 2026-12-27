@@ -160,7 +160,7 @@
         "places": 0,
         "status": "PENDING_DIVISION_3"
       },
-      "status": "PROPOSED"
+      "status": "ACTIVE"
     },
     "rosterProgress": {
       "clubsWithPlayers": 18,
@@ -171,8 +171,8 @@
       "clubsWithCrests": 18,
       "plannedClubs": 18
     },
-    "releaseStatus": "IN_DEVELOPMENT",
-    "releasePolicy": "Keep both Spanish divisions excluded from the live career, database and competitions until all clubs have complete, validated rosters, portraits, crests and league QA."
+    "releaseStatus": "ACTIVE",
+    "releasePolicy": "Active in career, directory and competitions."
   },
   "teams": [
     {
