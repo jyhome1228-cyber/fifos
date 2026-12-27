@@ -52,13 +52,20 @@
    '<div class="legend-catalog-filters"><input type="search" class="legend-catalog-search" data-legend-query aria-label="선수 검색" placeholder="선수명, 구단, 국적, OVR 검색" value="'+esc(ui.query||"")+'"><label><input type="checkbox" data-legend-owned '+(ui.ownedOnly?"checked":"")+'> 보유 선수만</label><label class="legend-club-filter" '+(m.category==="star-challenger"&&m.clubs.length?"":"hidden")+'><span>소속 구단</span><select data-legend-club aria-label="스타 챌린저 소속 구단"><option value="all">전체 구단</option>'+m.clubs.map(([id,name])=>'<option value="'+esc(id)+'" '+(m.club===id?"selected":"")+'>'+esc(name)+'</option>').join("")+'</select></label></div></div>'+
    '<div class="legend-catalog-results">'+resultMarkup(m,status,base)+'</div></section>';
  }
+ function careerLine(p,stats){
+  const year=p.profileEra?.primeYear;
+  if(!year||!stats.length||!p.title)return "";
+  const strengths={pace:"폭발적인 가속으로 뒷공간을 파고들었다",shooting:"짧은 슈팅 기회도 골로 연결했다",passing:"수비 사이로 찔러 넣는 패스로 공격의 길을 열었다",dribbling:"좁은 공간에서 첫 터치로 압박을 벗겨냈다",defending:"상대의 다음 패스를 읽고 한발 먼저 길목을 막았다",physical:"몸싸움에서도 중심을 지키며 공을 지켜냈다",stamina:"경기 막판까지 쉬지 않고 빈 공간을 메웠다",leadership:"동료들의 위치를 조율하며 경기 흐름을 바꿨다",diving:"몸을 길게 뻗어 골문 구석으로 향하는 슛을 걷어냈다",handling:"혼전에서도 공을 잡아내며 두 번째 슛을 허용하지 않았다",kicking:"정확한 킥으로 자기 진영에서 역습을 시작했다",reflexes:"눈앞에서 방향이 바뀐 슛까지 쳐냈다",positioning:"한발 앞선 위치 선정으로 상대의 선택지를 좁혔다"};
+  const best=stats.reduce((a,b)=>b[1]>a[1]?b:a)[0];
+  return year+"년, "+p.nameKo+"의 전성기. "+strengths[best]+".";
+ }
  function profile(p,status,base){
   const stats=Object.entries(p.stats||{}).filter(([k,v])=>STAT_NAMES[k]&&Number.isFinite(v));
   const rows=[["소속 구단",p.sourceClubName],["국적",p.nationality],["포지션",p.position],["신장",p.heightCm&&p.heightCm+" cm"],["체중",p.weightKg&&p.weightKg+" kg"],["주발",({R:"오른발",L:"왼발",B:"양발"})[p.preferredFoot]],["전성기",p.profileEra?.primeYear&&p.profileEra.primeYear+"년"]].filter(([,v])=>v);
   return '<header class="legend-profile-header"><h2 id="legend-profile-title">선수 상세정보</h2><button type="button" data-legend-close aria-label="닫기" autofocus>×</button></header>'+
    '<div class="legend-profile-body"><div class="legend-profile-card">'+root.FIFOSPlayerPacks.playerCard(p,base,false,true)+'<span class="legend-card-status" data-owned="'+Boolean(status)+'">'+statusText(status)+'</span></div>'+
    '<div class="legend-profile-data"><span class="legend-profile-series">'+esc(seriesName(p.collection))+(p.collection==='star-challenger'?'':' · 레전드')+'</span><div class="legend-profile-name"><div><h3>'+esc(p.nameKo||p.name)+'</h3><p>'+esc(p.name)+'</p></div><div><small>OVR</small><strong>'+esc(p.overall)+'</strong></div></div>'+
-   (p.title?'<p class="legend-profile-title">'+esc(p.title)+'</p>':"")+'<dl class="legend-profile-meta">'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>'+
+   (p.title?'<p class="legend-profile-title">'+esc(p.title)+'</p><p style="font-size:13px;line-height:1.55;margin:5px 0 12px">'+esc(careerLine(p,stats))+'</p>':"")+'<dl class="legend-profile-meta">'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl>'+
    '<h4>기본 능력치</h4><div class="legend-profile-stats">'+stats.map(([k,v])=>'<div><span>'+STAT_NAMES[k]+'</span><b>'+v+'</b><i aria-hidden="true" style="--stat:'+Math.max(0,Math.min(v,100))+'%"></i></div>').join("")+'</div></div></div>';
  }
  function mount(panel,players,status,base,ui){

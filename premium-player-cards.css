@@ -35,7 +35,7 @@
  --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 92%,transparent 100%);
 }
 :is(.fe-card.card-art[data-edition="legend"],#game-app .fe-card.card-art[data-edition="legend"],#game-app #pack-reveal .fe-card.card-art[data-edition="legend"]) .card-portrait{
- mix-blend-mode:multiply;
+ mix-blend-mode:normal;
  /* Older sepia atlases have opaque backgrounds: feather their square edges
     while keeping the atlas guard, center of the face and card geometry. */
  --sprite-vertical:linear-gradient(to bottom,transparent var(--seam-top,0%),#000 max(9%,var(--seam-top-fade,0%)),#000 92%,transparent 100%);
@@ -69,3 +69,27 @@
   box-shadow:inset 0 0 0 1px var(--collector-rim),0 5px 15px #07152540;
  }
 }
+
+.fe-card.card-art[data-series="legend"]{--series-dark:#432465;--series-light:#ac88d2;--collector-label:#ffe3ac}
+.fe-card.card-art[data-series="red"]{--series-dark:#870f26;--series-light:#fa795f;--collector-label:#ffdbc0}
+.fe-card.card-art[data-series="lost-nations"]{--series-dark:#154b52;--series-light:#67c4b9;--collector-label:#ffe2a0}
+.fe-card.card-art[data-series="moment"]{--series-dark:#173676;--series-light:#689ef6;--collector-label:#cdfaff}
+.fe-card.card-art[data-series="pioneers"]{--series-dark:#71351e;--series-light:#e19753;--collector-label:#ffedc2}
+.fe-card.card-art[data-series="ballon"]{--series-dark:#614117;--series-light:#efbd51;--collector-label:#fff1ab}
+.fe-card.card-art[data-series][data-edition="legend"]{
+ --collector-rim:var(--series-dark);--collector-gloss:#ffffff45;--collector-edge:var(--series-light);--collector-bright:var(--collector-label);--collector-ink:white;
+ --collector-field:radial-gradient(ellipse at 57% 57%,white 0%,var(--series-light) 38%,var(--series-dark) 76%);
+ --collector-plate:linear-gradient(120deg,var(--series-dark),#091224);
+ --collector-pattern:linear-gradient(125deg,transparent 42%,#ffffff26 42.3%,transparent 59%);
+}
+
+.fe-card.card-art[data-series] .card-rating{text-shadow:0 1px 3px #061020!important}
+.fe-card.card-art[data-series] .card-portrait,
+.fe-card.card-art[data-series] .pack-face,
+.fe-card.card-art[data-series] .pack-face img{opacity:1!important;mix-blend-mode:normal!important;filter:none!important}
+.fe-card.card-art[data-series][data-edition="legend"] .card-portrait:not(.card-initials){
+ filter:var(--paper-filter,none) saturate(1.09) contrast(1.03)!important;
+}
+.fe-card.card-art[data-series="pioneers"] .card-portrait{--sprite-horizontal:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
+.fe-card.card-art[data-series][data-edition="legend"] .card-portrait:not(.card-initials){--sprite-vertical:linear-gradient(transparent var(--seam-top,0%),#000 var(--seam-top-fade,0%),#000 97%,transparent)}
+.fe-card.card-art[data-series="pioneers"][data-edition="legend"] .card-portrait:not(.card-initials){--sprite-vertical:linear-gradient(transparent,#000 15%,#000 96%,transparent)}
