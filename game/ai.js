@@ -143,11 +143,11 @@
   if(diff<5||roll>=Math.max(.025,.09-Math.max(0,diff-8)*.004))return [home,away];
   // A cohesive midfield creates openings. Finishing and goalkeeper quality
   // remain largely dependent on the squad, so a lead is still vulnerable.
-  const lift=Math.min(16,diff+3+random()*3);
+  const lift=Math.min(19,diff+3+random()*3+Math.min(2,Math.max(0,diff-8)*.45));
   const improve=team=>({...team,players:team.players.map(p=>{
    if(p.position==="GK"||p.role==="GK")return p;
    const stats={...p.stats};
-   for(const [key,weight] of Object.entries({passing:1,dribbling:.95,defending:.85,physical:.7,pace:.45,shooting:.35})){
+   for(const [key,weight] of Object.entries({passing:1.08,dribbling:1,defending:.87,physical:.8,pace:.53,shooting:.35})){
     const base=stats[key]??p.overall;
     if(Number.isFinite(base))stats[key]=Math.min(109,Math.round(base+lift*weight));
    }
