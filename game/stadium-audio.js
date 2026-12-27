@@ -140,27 +140,31 @@
    v.linearRampToValueAtTime(0,anchor+1.2);
   }
  }
- // A short fibre snap and softer delayed cord flutter. No sample fetch.
- let snap;
- function netHit(event,power=1){
-  if(!allowed()||ctx?.state!=="running")return;
+ // Layered broadband cord flutter: soft onset, no pitched impact or hard transient.
+ let snap;const heardNet=new WeakSet();
+ function netHit(event,power=1,delay=0){
+  if(!event||typeof event!=="object"||heardNet.has(event)||!allowed()||ctx?.state!=="running"||!ctx.createBuffer)return;
+  heardNet.add(event);
   if(!snap){
    const rate=ctx.sampleRate;
-   snap=ctx.createBuffer(1,Math.ceil(rate*.235),rate);
+   snap=ctx.createBuffer(1,Math.ceil(rate*.46),rate);
    const samples=snap.getChannelData(0);
-   let low=0,prev=0;
+   let fast=0,slow=0,mid=0;
+   const pulses=[[.032,.74],[.086,.55],[.145,.36],[.215,.20]];
    for(let i=0;i<samples.length;i++){
     const t=i/rate,n=2*Math.random()-1;
-    low+=.32*(n-low);
-    const flutter=t>.026?.28*Math.exp(-24*(t-.026)):0;
-    samples[i]=Math.min(1,t*1500)*((low-prev)*2.3*Math.exp(-86*t)+low*(.78*Math.exp(-22*t)+flutter)+.22*Math.sin(6.283*t*(216-315*t))*Math.exp(-48*t));
-    prev=low;
+    fast+=.55*(n-fast);slow+=.065*(fast-slow);mid+=.18*(n-mid);
+    const onset=Math.min(1,t/.018),tail=Math.min(1,(.46-t)/.055);
+    let flutter=.55*Math.exp(-9*t);
+    for(const [at,v] of pulses){const d=t-at;if(d>0)flutter+=v*Math.min(1,d/.012)*Math.exp(-23*d);}
+    samples[i]=Math.tanh(((fast-slow)*1.55+mid*.45)*flutter*onset*tail);
    }
   }
+  power=Math.max(.65,Math.min(1.1,Number(power)||1));
   const source=ctx.createBufferSource(),gain=ctx.createGain();
-  source.buffer=snap;source.playbackRate.value=.89+.19*power;gain.gain.value=.49*power;
+  source.buffer=snap;source.playbackRate.value=.93+.10*power;gain.gain.value=.66*power;
   source.connect(gain).connect(ctx.destination);
-  active.add(source);source.onended=()=>active.delete(source);source.start();
+  active.add(source);source.onended=()=>active.delete(source);source.start(ctx.currentTime+delay);
  }
  function event(e,stage=e?.stage){
   // Cards and restarts share the incident ID. A penalty review can come first.
@@ -173,6 +177,7 @@
   if(e?.type!=="goal"||seen.has(e))return;
   seen.add(e);
   play("goal",e.side==="home"?.315:.285);
+  if(session?.()?.matchViewStatus!=="3d")netHit(e,.82,.10);
  }
  function label(){return "사운드 "+(on?"켬":"끔")}
  const setting=document.getElementById("stadium-enabled");

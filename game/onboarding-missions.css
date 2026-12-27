@@ -37,3 +37,15 @@
 .om-toggle:hover{background:#eef6fc}
 .om-final .om-claim:disabled{word-break:keep-all;line-height:1.45;color:#cad8e7}
 @media(max-width:480px){.om-header{gap:6px}.om-header .om-toggle{font-size:12px;padding:0 9px;min-height:44px}.om-count b{font-size:20px}.om-header p{word-break:keep-all}.om-final .om-claim:disabled{max-width:116px;flex-shrink:0}}
+
+/* Compact, independently collapsible mission groups. */
+.om-head-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.om-fold{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #52627c;background:#fff;color:#17314e;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.om-fold span{font-size:15px;line-height:1}
+.onboarding-missions [hidden]{display:none!important}
+.om-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.om-day{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;text-align:left;padding:9px 8px;border:1px solid #425472;background:#19283f;color:#dce6f7;cursor:pointer}
+.om-day b{font-size:13px}.om-day span{font-size:10px;white-space:nowrap}.om-day.active{background:#e7eef9;color:#18283f;border-color:#e7eef9}.om-day.is-paid{border-color:#658caa}
+.om-day-detail{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:#172740;border:1px solid #354763;color:#f0f4ff}
+.om-day-info{display:flex;flex-direction:column;gap:5px;min-width:0}.om-day-info small,.om-day-wait,.om-day-ready{font-size:11px;color:#aebed5}.om-day-info strong{font-size:15px}.om-day-info span{font-size:12px;line-height:1.5}.om-day-info span b{color:#f3d38a}.om-day-ready{margin:9px 0 0}
+@media(max-width:600px){.om-head-actions{gap:6px}.om-fold{padding:6px}.om-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.om-day{padding:8px 6px}.om-day-detail{align-items:flex-start;flex-wrap:wrap}.om-day-detail .om-go,.om-day-detail .om-claim{min-height:36px}.om-day-wait{white-space:normal}}
