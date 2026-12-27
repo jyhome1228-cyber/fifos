@@ -1,7 +1,7 @@
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70';
 import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68';
-import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62';
+import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62-care71';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
