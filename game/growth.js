@@ -6,7 +6,7 @@
  const legacyRequired=(id,level)=>5+(hash(id)%3+level-1)%3;
  const ratings=new Map();
  const tier=ovr=>ovr>=90?7:ovr>=70?5:3;
- function rating(c,id){const direct=ratings.get(id)??ratings.get(String(id).replace(/^PACK-/,""));if(Number.isFinite(direct))return direct;const p=[...(c?.careerDevelopment?.promoted||[]),...(c?.recruits||[]),...(c?.cardArchive||[]),...(c?.freeAgents||[]),...(c?.signings||[]).map(x=>x.player),...(c?.sales||[]).map(x=>x.player),...(c?.leagueDeals||[]).map(x=>x.player)].find(x=>x?.id===id);return p?.growthBaseOverall??p?.baseOverall??p?.overall;}
+ function rating(c,id){const direct=ratings.get(id)??ratings.get(String(id).replace(/^PACK-/,""));if(Number.isFinite(direct))return direct;const p=[...(c?.careerDevelopment?.promoted||[]),...(c?.recruits||[]),...(c?.cardArchive||[]),...(c?.freeAgents||[]),...(c?.signings||[]).map(x=>x.player),...(c?.sales||[]).map(x=>x.player),...(c?.leagueDeals||[]).map(x=>x.player),...Object.values(c?.journey?.clubs||{}).flatMap(x=>x.players||[]),...(c?.journey?.history||[]).flatMap(h=>[...(h.archive?.freeAgents||[]),...(h.archive?.cardArchive||[]),...(h.archive?.recruits||[]),...(h.archive?.signings||[]).map(x=>x.player),...(h.archive?.careerDevelopment?.promoted||[])])].find(x=>x?.id===id);return p?.growthBaseOverall??p?.baseOverall??p?.overall;}
  const required=(id,level,c)=>Number.isFinite(rating(c,id))?tier(rating(c,id)):legacyRequired(id,level);
  // Separate real minutes from the matchday-squad growth benefit. The legacy
  // seasonCarry.appearances field remains the growth-credit total; it must never
