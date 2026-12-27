@@ -8,10 +8,19 @@ const click=s=>page.locator(s).click({timeout:30000}),button=s=>page.getByRole('
 const photo=s=>page.screenshot({path:'collector-'+(mobile?'mobile':'pc')+'-'+s+'.png'});
 const width=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
 const menu=async()=>{await button('전체 메뉴');await click('dialog.career-map [data-tab="legend-catalog"]');await page.locator('.legend-catalog-grid').waitFor({timeout:45000});};
-const checkCard=async(kind)=>{
- const card=page.locator('.legend-catalog-grid .fe-card[data-edition="'+kind+'"]').first();
+const checkCard=async(kind, name)=>{
+ const cards=page.locator('.legend-catalog-grid .fe-card[data-edition="'+kind+'"]');
+ const card=(name?cards.filter({hasText:name}):cards).first();
  await card.waitFor();
  assert.ok(await card.evaluate(async e=>{const images=[...e.querySelectorAll('img')];for(const i of images)await i.decode();return images.length===2&&images.every(i=>i.naturalWidth>0)&&getComputedStyle(e).getPropertyValue('--collector-edge').trim().length>0&&e.getBoundingClientRect().width>90;}));
+ const visual=await card.evaluate(e=>{
+  const w=e.getBoundingClientRect().width, art=e.querySelector('.card-frame'), rating=e.querySelector('.card-rating strong'), badge=e.querySelector('.card-edition-mark'), portrait=e.querySelector('.card-portrait');
+  return {frame:getComputedStyle(art).display,rating:parseFloat(getComputedStyle(rating).fontSize)/w,badge:badge.getBoundingClientRect().width/w,mask:getComputedStyle(portrait).maskImage};
+ });
+ assert.equal(visual.frame,'none','premium card must not show the duplicate generic frame');
+ assert.ok(visual.rating>=.15&&visual.rating<=.20,'rating should leave the portrait space');
+ assert.ok(visual.badge>=.15&&visual.badge<=.19,'edition badge should remain compact');
+ if(kind==='legend')assert.ok(visual.mask.includes('9%')&&visual.mask.includes('10%'),'opaque legacy photo edges should be feathered');
 };
 try{
  await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
@@ -29,6 +38,7 @@ try{
  assert.match(await page.locator('.legend-catalog-summary').innerText(),/270명/);
  await click('[data-legend-series="ballon"]');await checkCard('legend');await width();await photo('legend');
  await page.locator('.legend-catalog-card').first().click();await page.locator('.legend-profile-dialog[open] .fe-card[data-edition="legend"]').waitFor();await photo('legend-profile');await click('[data-legend-close]');
+ await click('[data-legend-series="pioneers"]');await checkCard('legend','윌리엄 애시퍼드');await photo('pioneers-feathered');
  await click('[data-legend-series="star-challenger"]');await checkCard('challenger');
  assert.match(await page.locator('.legend-catalog-result').innerText(),/270명/);await width();await photo('star');
  assert.equal(await page.locator('[data-legend-club] option').count(),16);

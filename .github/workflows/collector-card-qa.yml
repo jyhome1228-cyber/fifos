@@ -34,7 +34,7 @@ jobs:
         run: |
           for i in $(seq 1 30); do
             html=$(curl -fsSL --max-time 10 'https://forzaeleven.com/game/?collector-qa=1' || true)
-            if printf '%s' "$html" | grep -qF 'premium-player-cards.css?v=collector2'; then
+            if printf '%s' "$html" | grep -qF 'premium-player-cards.css?v=collector3'; then
               echo 'url=https://forzaeleven.com' >> "$GITHUB_OUTPUT"
               echo 'Testing production' >> "$GITHUB_STEP_SUMMARY"
               exit 0
