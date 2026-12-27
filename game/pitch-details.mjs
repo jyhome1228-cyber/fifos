@@ -95,7 +95,7 @@ export function buildShadows(scene,weather){
  const clarity=({cloud:.5,rain:.38,downpour:.25,snow:.46,blizzard:.26})[weather?.kind]??1;
  const reach=night?.54:dusk?1.48*(.52+.48*clarity):.60;
  const strength=night?.56:dusk?.39+.48*clarity:.22+.78*clarity;
- const count=25*18*(night?2:1),indices=[],geo=new T.BufferGeometry();
+ const count=25*(14*(night?2:1)+9),indices=[],geo=new T.BufferGeometry();
  const pos=new T.BufferAttribute(new Float32Array(12*count),3).setUsage(T.DynamicDrawUsage);
  const shape=new T.BufferAttribute(new Float32Array(16*count),4).setUsage(T.DynamicDrawUsage);
  for(let i=0;i<count*4;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3);
@@ -141,6 +141,7 @@ export function buildShadows(scene,weather){
     cast(pts[11],pts[13],.13*s,.26);cast(pts[14],pts[16],.13*s,.26);
     return;
    }
+   const near=h=>1-T.MathUtils.smoothstep(h/s,.014,.215);
    for(let i=2;i<17;i++)pts[i].setFromMatrixPosition(bones[i].matrixWorld);
    cast(pts[2],pts[4],.25*s,.254);cast(pts[11],pts[14],.18*s,.208);
    cast(pts[5],pts[8],.14*s,.18);
@@ -152,9 +153,18 @@ export function buildShadows(scene,weather){
     cast(pts[f-2],pts[f-1],.128*s,.238);cast(pts[f-1],pts[f],.093*s,.234);
     heel.set(0,.08,.124).applyMatrix4(foot);toe.set(0,.238,.007).applyMatrix4(foot);
     cast(heel,toe,.092*s,.245);
-    const contact=1-Math.min(1,Math.max(0,Math.min(heel.y,toe.y))/(.27*s));
-    if(contact>0)cast(heel,toe,.125*s,.40*contact,false);
+    // Separate the sole and toe contact from the long directional shadow.
+
+    const rear=near(heel.y),front=near(toe.y);
+    if(rear+front>.01)cast(heel,toe,.133*s,.19*(rear+front),false);
+    if(front>.01)cast(toe,toe,.094*s,.23*front,false);
+    for(const j of [i+2,f-1]){
+     const w=near(pts[j].y-(j===f-1?.055:.021)*s);
+     if(w>.01)cast(pts[j],pts[j],(j===f-1?.152:.09)*s,.34*w,false);
+    }
    }
+   const hip=1-T.MathUtils.smoothstep(pts[2].y/s,.15,.56);
+   if(hip>0)cast(pts[11],pts[14],.236*s,.38*hip,false);
   },
   finish(){
    geo.setDrawRange(0,n*6);
