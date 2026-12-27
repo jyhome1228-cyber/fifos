@@ -21,21 +21,7 @@ const clubs=[
 ];
 const id=i=>'FRA3-'+String.fromCharCode(65+i);
 export const teams=clubs.map(([city,name,nameKo,shortName,primary,secondary,ground,capacity,targetRating,crestPlan],i)=>({
- ...(i===0?{rosterPath:"staging/fra3/FRA3-A.json"}:{}),
- ...(i===1?{rosterPath:"staging/fra3/FRA3-B.json"}:{}),
- ...(i===2?{rosterPath:"staging/fra3/FRA3-C.json"}:{}),
- ...(i===3?{rosterPath:"staging/fra3/FRA3-D.json"}:{}),
- ...(i===4?{rosterPath:"staging/fra3/FRA3-E.json"}:{}),
- ...(i===5?{rosterPath:"staging/fra3/FRA3-F.json"}:{}),
- ...(i===6?{rosterPath:"staging/fra3/FRA3-G.json"}:{}),
- ...(i===7?{rosterPath:"staging/fra3/FRA3-H.json"}:{}),
- ...(i===8?{rosterPath:"staging/fra3/FRA3-I.json"}:{}),
- ...(i===9?{rosterPath:"staging/fra3/FRA3-J.json"}:{}),
- ...(i===10?{rosterPath:"staging/fra3/FRA3-K.json"}:{}),
- ...(i===11?{rosterPath:"staging/fra3/FRA3-L.json"}:{}),
- ...(i===12?{rosterPath:"staging/fra3/FRA3-M.json"}:{}),
- ...(i===13?{rosterPath:"staging/fra3/FRA3-N.json"}:{}),
- ...(i===14?{rosterPath:"staging/fra3/FRA3-O.json"}:{}),
+ rosterPath:"staging/fra3/"+id(i)+".json",
  id:id(i),code:id(i).slice(-1),country:league.country,city,name,nameKo,shortName,primaryColor:'#'+primary,secondaryColor:'#'+secondary,
  stadium:{id:id(i)+'-STADIUM',name:ground,city,capacity,fictional:true},targetRating,crestPlan,
  portraitPlan:[1,2,3].map(n=>({sheet:n,cols:3,rows:3})),
