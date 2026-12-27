@@ -20,6 +20,11 @@ const checkWidth=async stage=>{
  assert.ok(data.doc<=data.view+2,stage+' page overflow '+JSON.stringify(data));
 };
 const photo=stage=>page.screenshot({path:prefix+'-'+stage+'.png'});
+const dismissManagerPrize=async()=>{
+ const later=page.locator('dialog.manager-prize[open] [data-later]');
+ await later.waitFor({state:'visible',timeout:1500}).catch(()=>{});
+ if(await later.isVisible())await later.click({timeout:10000});
+};
 const setFinalRank=rank=>page.evaluate(rank=>{
  const c=state.career;if(accountMode!=="local")throw Error("QA requires local career");
  const ids=[...new Set(c.fixtures.flatMap(f=>[f.home,f.away]))].filter(id=>id!==c.clubId);
@@ -35,6 +40,7 @@ const reopen=async manager=>{
  await resume.or(hub).first().waitFor({timeout:45000});
  if(await resume.isVisible())await resume.click();
  await hub.waitFor({timeout:45000});
+ await dismissManagerPrize();
 };
 // Read the production reward API and save ledger without mutating any records.
 const snapshot=()=>page.evaluate(comp=>{
@@ -109,6 +115,7 @@ try{
  },kind),true);
  await photo('withdrawn-reload');
  console.log(JSON.stringify({url:base,device,kind,test:'final rank cutoff, withdrawal cancellation, confirmed withdrawal, reload, no reentry',eligibleRank,blockedRank,passed:true}));
+ if(process.env.SPECIAL_QA_ENTRY_ONLY!=='1'){
  // Separate disposable save for match/reward verification; never restore a
  // withdrawn career or change a user's existing data.
  await page.evaluate(qualified=>{
@@ -190,6 +197,7 @@ try{
  await photo('receipt');
  await click('[data-action="postmatch-next"]');
  await panel.waitFor({timeout:45000});
+ await dismissManagerPrize();
  assert.equal(await enter.count(),0);
  await checkWidth('return');
  await reopen('스페셜 대회 경기 QA');
@@ -212,9 +220,10 @@ try{
   assert.deepEqual((await snapshot()).rewards,after.rewards,'withdrawal must not revoke or duplicate payouts');
   await checkWidth('withdrawn');await photo('withdrawn');
  }
+ console.log(JSON.stringify({url:base,device,kind,test:'entry, match, payout, return, reload, no duplicate',result:actual,freePackDelta:after.free-before.free,passed:true}));
+ }
  // Browser errors are checked separately from console warnings (e.g. optional resource loading).
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({url:base,device,kind,test:'entry, match, payout, return, reload, no duplicate',result:actual,freePackDelta:after.free-before.free,passed:true}));
 }finally{
  await page.screenshot({path:prefix+'-final.png'}).catch(()=>{});
  await browser.close();
