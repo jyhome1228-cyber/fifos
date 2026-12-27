@@ -4175,7 +4175,10 @@ function advanceRuling(s,dt,cinematic){
    if(e?.type==="goal"&&e.decisionId===call.decisionId){
     s.spatialRevealed++;
     window.ForzaStadium?.event(e);
-    if(cinematic)s.goalScene={event:e,elapsedMs:0,durationMs:s.ruling.durationMs};
+    if(cinematic){
+     s.ruling.durationMs=Math.max(s.ruling.durationMs,goalHoldMs(s.speed,s));
+     s.goalScene={event:e,elapsedMs:0,durationMs:s.ruling.durationMs};
+    }
    }
   }
   return false;
@@ -4259,10 +4262,12 @@ function beginHalftime(s){
 }
 // Only a visible pitch uses presentation time. The simulation, result
 // and the off-screen wall clock always stay on the original match timeline.
-const GOAL_HOLD_MS=1650;
+const GOAL_HOLD_MS=3550;
 function goalHoldMs(speed,s){
  const scale=Math.sqrt(Math.max(1,speed));
- return s.matchViewStatus==="3d"?Math.round(GOAL_HOLD_MS/scale):Math.max(950,Math.round(1450/scale));
+ if(globalThis.document?.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+  return Math.round(1650/scale);
+ return s.matchViewStatus==="3d"?Math.round(GOAL_HOLD_MS/(1+.38*(scale-1))):Math.max(950,Math.round(1450/scale));
 }
 function clearGoalScene(s){
  if(!s.goalScene)return;
@@ -4463,7 +4468,7 @@ function spatialLoop(s){
        showRuling(s,e,"result");break;
       }
      }
-     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0,durationMs:e.restart==="penalty"?1750:goalHoldMs(s.speed,s)};}
+     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0,durationMs:goalHoldMs(s.speed,s)};}
      spatialPopup(s,e);
      if(s.goalScene)break;
     }

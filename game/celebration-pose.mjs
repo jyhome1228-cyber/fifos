@@ -50,17 +50,35 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  c.quaternion.slerp(wrist.setFromAxisAngle(up.set(0,1,0),side*twist),weight);
 }
 
-export function celebratePose(slot,seconds,primary){
+export function celebratePose(slot,seconds,primary,p={}){
  const rig=rigs.get(slot)||bind(slot);
  rig.restore();
- if(!(seconds>0&&seconds<3))return rig.restore;
+ if(!(seconds>0&&seconds<4))return rig.restore;
  const {bones,saved}=rig;
- const variant=Math.abs(slot.cheerVariant??(Number(slot.number)||0))%3;
+ const variant=Math.abs(p.cheerVariant??slot.cheerVariant??(Number(slot.number)||0))%3;
  const t=seconds-(primary?0:.20+.19*variant);
- const w=smooth(0,.32,t)*(1-smooth(2.60,3,seconds));
+ const w=smooth(0,.32,p.regret?seconds-p.delay:t);
  if(!w)return rig.restore;
  bones.forEach((bone,i)=>{if(bone)saved[i].copy(bone.quaternion);});
  rig.active=true;rig.height=slot.root.position.y;
+ if(p.regret){
+  const k=p.regret,age=seconds-p.delay;
+  const sigh=w*(1-.46*smooth(1.14,2.24,age));
+  const look=Math.sin(age*4.1)*sigh;
+  bones[8]?.rotateX((k===4?.26:k===1?.32:.10)*sigh);
+  bones[7]?.rotateY(.09*look);
+  bones[6]?.rotateX((k===2?-.21:.34)*sigh);
+  bones[6]?.rotateY(k===4?.38*look:.17*look);
+  for(let i=0;i<=3;i+=3){
+   const side=i===0?-1:1;
+   const hold=w*(1-smooth(1.12,1.98,age+.08*side));
+   if(k===2)arm(bones,i,side,hold,-.055,.21,.135,1.4,.9);
+   else if(k===3||k===4&&side===1)
+    arm(bones,i,side,hold,.39,-.18+.065*look,.29,-.84);
+   else arm(bones,i,side, w,.073,-.52,.12,.44);
+  }
+  return rig.restore;
+ }
  const wave=Math.sin(t*6.3),lift=smooth(.22,.82,t)*(1-smooth(2.03,2.59,seconds));
  const pump=smooth(.82,1.10,t)*(1-smooth(1.15,1.47,t))+.8*smooth(1.58,1.82,t)*(1-smooth(1.90,2.22,t));
  const turn=primary?(variant===2?-1:1):variant-1;
@@ -70,36 +88,50 @@ export function celebratePose(slot,seconds,primary){
  bones[6]?.rotateY(w*(primary&&variant===2?.055*wave:turn*.26+.14*wave));
  for(let i=0;i<=3;i+=3){
   const side=i===0?-1:1;
+  const join=p.join||0;
+  if(primary&&join&&side!==p.flank){
+   // One arm stays with the teammate, the other acknowledges the crowd.
+   const fist=smooth(2.15,2.48,t)*(1-smooth(2.60,2.92,t));
+   arm(bones,i,side,w*join,.27,.38-.26*fist,.23+.12*fist,.93);
+   if(join>=.99)continue;
+  }
+  if(join&&(!primary||side===p.flank)){
+   // Ease into the shoulder tap rather than reaching across empty space.
+   const pat=Math.sin(13*t)*.043;
+   arm(bones,i,side,w*join,primary?.45:.16,.05+pat,primary?.29:.59,1.24);
+   if(join>=.99)continue;
+  }
+  const free=w*(1-join);
   if(primary){
    // Open from the elbows into a wing run, then lift toward the stands.
    if(variant===0){
     const open=smooth(.08,.68,t+.075*side);
     const raise=smooth(1.67,2.31,t);
     const bank=Math.sin(3.1*t)*side;
-    arm(bones,i,side,w,.12+open*(.51-.14*raise),-.25+open*(.29+.33*raise+.085*bank),
+    arm(bones,i,side,free,.12+open*(.51-.14*raise),-.25+open*(.29+.33*raise+.085*bank),
      .31+open*(-.39+.18*raise),.68+.54*open);
     continue;
    }
    const lead=variant===1||side===turn;
    if(variant===2&&lead){
     const salute=smooth(.12,.62,t)*(1-smooth(1.68,2.12,t));
-    arm(bones,i,side,w,.12-.177*salute,-.19+.445*salute,.35-.208*salute,.66+.89*salute,salute);
+    arm(bones,i,side,free,.12-.177*salute,-.19+.445*salute,.35-.208*salute,.66+.89*salute,salute);
    }else if(lead){
     const rise=lift*(1-.72*pump),spread=variant===1?.19:.12;
-    arm(bones,i,side,w,.10+rise*spread,-.19+.71*rise+side*.035*wave,.35-.18*rise+.055*pump,.65+.27*rise);
+    arm(bones,i,side,free,.10+rise*spread,-.19+.71*rise+side*.035*wave,.35-.18*rise+.055*pump,.65+.27*rise);
    }else if(variant!==2)arm(bones,i,side,.52*w,.08+.08*lift,-.31+.08*lift-.05*wave,.24+.10*wave,.75);
   }else if(variant===1){
    // Repeated claps forward of the chest, not crossed forearms.
    const gap=.04+.105*(1+Math.cos(13*t));
-   arm(bones,i,side,w,gap-Math.abs(bones[i]?.position.x??.16),-.02+.05*wave,.415,1.52);
+   arm(bones,i,side,free,gap-Math.abs(bones[i]?.position.x??.16),-.02+.05*wave,.415,1.52);
   }else if(side===turn||variant===2){
    const rise=lift*(.90+.08*Math.sin(t*8+side));
-   arm(bones,i,side,w,.09+.10*rise+.07*wave,-.22+.70*rise,.30-.085*rise,1.05);
+   arm(bones,i,side,free,.09+.10*rise+.07*wave,-.22+.70*rise,.30-.085*rise,1.05);
   }
  }
  if(primary&&variant===1){
-  const u=T.MathUtils.clamp((t-.71-.06*variant)/.43,0,1);
-  slot.root.position.y+= .91*u*(1-u);
+  const u=T.MathUtils.clamp((t-1.35)/.42,0,1);
+  slot.root.position.y+= .62*u*(1-u);
  }
  return rig.restore;
 }
