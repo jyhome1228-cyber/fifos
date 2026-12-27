@@ -7,7 +7,7 @@
  function ledger(c){const history=c.enhancement?.history??[];if(!Array.isArray(history))throw Error("강화 기록 오류");const levels=new Map();let spent=0;
   for(const r of history){const level=levels.get(r?.id)||0,step=STEPS[level];if(!r||typeof r.id!=="string"||!r.id||!step||r.from!==level||r.cost!==step.cost||typeof r.success!=="boolean"||(!r.success&&step.probability===100))throw Error("강화 기록 오류");spent+=r.cost;if(r.success)levels.set(r.id,level+1);}
   for(const payment of c.contractPayments||[])spent+=payment.cost;
-  for(const deal of c.signings||[])spent+=deal.fee;
+  for(const deal of (root.FIFOSPlayerPacks?.activeSignings(c)||c.signings||[]))spent+=deal.fee;
   spent+=root.FIFOSPlayerPacks?.purchaseSpent(c)||0;
   spent+=hiddenRerollSpent(c);
   const stars=new Map(),used=new Set([...(c.cardSales||[]).map(x=>x.cardId),...(c.specialPacks?.history||[]).flatMap(x=>(x.tradeInputs||[]).map(v=>v.cardId))]);
@@ -26,8 +26,8 @@
   if(!n||q.starLevel===n)return q;
   const add=v=>Number.isFinite(v)?v+n-(q.starLevel||0):v;
   return {...q,starLevel:n,overall:add(q.overall),stats:Object.fromEntries(Object.entries(q.stats||{}).map(([k,v])=>[k,add(v)]))};}
- function pool(c,rawTeam,catalog=[]){if(!rawTeam||rawTeam.id!==c.clubId)throw Error("현재 구단을 찾을 수 없습니다.");const owned=new Set(c.cardSales?.length?root.FIFOSPlayerPacks.cardCopies(c).filter(x=>x.state!=="sold").map(x=>x.playerId):c.specialPacks?.owned||[]),base=new Map(rawTeam.players.map(p=>[p.id,p]));
-  for(const deal of c.signings||[])base.set(deal.player.id,deal.player);
+ function pool(c,rawTeam,catalog=[]){if(!rawTeam||rawTeam.id!==c.clubId)throw Error("현재 구단을 찾을 수 없습니다.");const owned=new Set((c.legendRecallV1||c.cardSales?.length)?root.FIFOSPlayerPacks.cardCopies(c).filter(x=>c.legendRecallV1?["storage","registered"].includes(x.state):x.state!=="sold").map(x=>x.playerId):c.specialPacks?.owned||[]),base=new Map(rawTeam.players.map(p=>[p.id,p]));
+  for(const deal of (root.FIFOSPlayerPacks?.activeSignings(c)||c.signings||[]))base.set(deal.player.id,deal.player);
   for(const p of c.recruits||[])if(owned.has(p.id))base.set(p.id,p);
   for(const p of catalog||[])if(owned.has(p.id)&&!base.has(p.id))base.set(p.id,p);
   return [...base.values()].filter(p=>!c.freeAgents?.some(x=>x.id===p.id)&&!c.sales?.some(s=>s.player.id===p.id));

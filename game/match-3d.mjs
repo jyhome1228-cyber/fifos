@@ -6,13 +6,13 @@ import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62-care71-s
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3';
-import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface5';
+import {prepareLook,applyLook,faceSource,faceDetail,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface6';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {contactPose,resetContact} from './contact-pose.mjs?v=book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
-import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface5';
+import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface6';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -216,7 +216,9 @@ export function goalRun(snap,celebration,reduce=false){
    // Close shoulder space only for the two embracing players once the
    // scorer has a foot under him. Keep runners clear during the slide.
    const pair=(q===scorer||p===scorer)&&q!==mates[2]&&p!==mates[2];
-   const space=p.cheer&&q.cheer?1.04-(pair?.19:.12)*smooth(slide?1.68:1.28,slide?2.17:1.92,t):1.02;
+   const stature=p=>clamp((p.profile?.heightCm||p.heightCm||179)/179,.88,1.15);
+   const bodySpace=(stature(p)+stature(q))*.5;
+   const space=(p.cheer&&q.cheer?1.04-(pair?.19:.12)*smooth(slide?1.68:1.28,slide?2.17:1.92,t):1.02)*bodySpace;
    if(d>=space)continue;
    const delta=(space-d)*smooth(0,.46,t)/(d||1);
    const x=(cx-q.worldX||(!d?1:0))*delta,z=(cz-q.worldZ)*delta;
@@ -228,6 +230,12 @@ export function goalRun(snap,celebration,reduce=false){
  // The pose pass receives an independent target for each actual
  // shoulder. This is presentation-only data on the disposable frame.
  const target=(p,weight)=>({x:p.worldX,z:p.worldZ,height:p.profile?.heightCm||p.heightCm||179,weight});
+ // Relax wide gestures in every crowded shoulder, including the third mate.
+ for(const p of group){
+  let gap=Infinity;
+  for(const q of group)if(q!==p)gap=Math.min(gap,distance(q,p.worldX,p.worldZ));
+  p.crowd=.85*(1-smooth(.86,1.47,gap))*smooth(.84,1.5,t);
+ }
  scorer.huddle=[];
  for(const p of mates){
   const d=distance(p,scorer.worldX,scorer.worldZ);
@@ -2151,11 +2159,11 @@ function applyConstants(avatar,constants){
      }else if(slot.action?.kind===1&&carrier){
       balance='receive';actionAge=(clock-slot.action.start)*5;
      }else if(driving&&freeRun&&!release)balance='dribble';
-     if(balance&&fieldBalancePose(slot,balance,{age:actionAge,speed:slot.runSpeed,phase:slot.phase,drive:slot.drive,cut:slot.cutLoad,bank:slot.bank,quick:!!strike?.quick,placed:!!placed,weight:balance==='dribble'?carryWeight:1})){
+     if(fieldBalancePose(slot,balance,{age:actionAge,speed:slot.runSpeed,phase:slot.phase,drive:slot.drive,cut:slot.cutLoad,bank:slot.bank,quick:!!strike?.quick,placed:!!placed,weight:balance==='dribble'?carryWeight:1,dt:physicsDt,fresh})&&balance){
       const key='field'+balance[0].toUpperCase()+balance.slice(1);
       if(!host.dataset[key])host.dataset[key]='1';
      }
-    }
+    }else clearFieldBalance(slot);
     // Anchor a stud in pitch space, then release as the foot rolls up.
     const support=freeRun&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
      slot.runSpeed>.38&&!fresh&&physicsDt<.14&&(!budget||featured||pixels>19);

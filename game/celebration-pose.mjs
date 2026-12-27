@@ -69,8 +69,8 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  // The hand is a rigid mitten mesh (no individual finger bones).
  // Keep the palm aligned with the forearm, with only modest natural
  // flexion. Extreme pronation belongs in the forearm, not the wrist.
- wrist.setFromAxisAngle(wristRoll,side*clamp(twist*.62,-.82,.82));
- wrist.multiply(wristPitch.setFromAxisAngle(wristAxis,-.09+.13*salute));
+ wrist.setFromAxisAngle(wristRoll,side*clamp(twist*.43,-.54,.54));
+ wrist.multiply(wristPitch.setFromAxisAngle(wristAxis,-.07+.10*salute));
  c.quaternion.slerp(wrist,weight);
 }
 
@@ -85,10 +85,13 @@ export function resetFieldBalance(slot){
   rig.active=false;
  }
 }
-export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,bank=0,quick=false,placed=false,weight=1}={}){
+export function clearFieldBalance(slot){resetFieldBalance(slot);const rig=fieldRigs.get(slot);if(rig)rig.continuous=false;}
+export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,bank=0,quick=false,placed=false,weight=1,dt,fresh=false}={}){
  resetFieldBalance(slot);
  const strike=mode==='pass'||mode==='shot',receive=mode==='receive';
- if(!strike&&!receive&&mode!=='dribble')return false;
+ const valid=strike||receive||mode==='dribble';
+ if(fresh)clearFieldBalance(slot);
+ if(!valid&&!(dt!==undefined&&fieldRigs.get(slot)?.continuous))return false;
  const power=mode==='shot'?(placed?.67:1):quick?.44:.63;
  const wind=strike?smooth(-.40,-.12,age):0;
  const recovery=strike?1-smooth(.10,quick?.28:.43,age):1;
@@ -96,13 +99,13 @@ export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,
  const follow=strike?smooth(-.02,.16,age):0;
  const trap=receive?smooth(0,.10,age)*(1-smooth(.20,.53,age)):0;
  const run=smooth(.55,4.8,speed),turn=clamp(Math.max(cut,Math.abs(bank)*5),0,1);
- const motion=clamp(weight,0,1)*(strike?wind*recovery:receive?trap:run);
- if(motion<.015)return false;
+ const motion=valid?clamp(weight,0,1)*(strike?wind*recovery:receive?trap:run):0;
+ if(motion<.015&&!(dt!==undefined&&fieldRigs.get(slot)?.continuous))return false;
  let rig=fieldRigs.get(slot);
  if(!rig){
   const bones=['upper_armR','forearmR','handR','upper_armL','forearmL','handL'].map(n=>slot.avatar.getObjectByName(n));
   if(!bones.every(Boolean))return false;
-  rig={bones,saved:bones.map(Q),active:false};fieldRigs.set(slot,rig);
+  rig={bones,saved:bones.map(Q),last:bones.map(Q),active:false,continuous:false};fieldRigs.set(slot,rig);
  }
  const {bones,saved}=rig;
  bones.forEach((b,i)=>saved[i].copy(b.quaternion));rig.active=true;
@@ -128,9 +131,24 @@ export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,
    z=.19+wave*(.10+.09*run)*(1-.40*turn)+.04*clamp(drive,-1,1);
    twist=.24+.12*turn;
   }
-  arm(bones,i,side,motion*(strike?.88:receive?.78:.60),x,y,z,twist);
+  if(motion>=.015)arm(bones,i,side,motion*(strike?.88:receive?.78:.60),x,y,z,twist);
  }
- return true;
+ // Limit per-frame angular velocity during action changes and exits. Only
+ // an active rig keeps state; no per-frame allocations for idle players.
+ if(dt!==undefined){
+  let remaining=false;
+  bones.forEach((b,i)=>{
+   const last=rig.last[i];
+   if(!rig.continuous)last.copy(saved[i]);
+   if(!fresh){
+    const angle=last.angleTo(b.quaternion),step=clamp(dt,0,.10)*(i%3===2?8:11);
+    if(angle>step&&angle>.001){last.slerp(b.quaternion,step/angle);b.quaternion.copy(last);remaining=true;}
+    else last.copy(b.quaternion);
+   }else last.copy(b.quaternion);
+  });
+  rig.continuous=motion>=.015||remaining;
+ }
+ return motion>=.015;
 }
 
 // A goal frame supplies the actual partner position, not a scripted
@@ -306,7 +324,7 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  if(p.huddle){
   // Settle both hands before applying the actual pat. A free wing-run
   // arm must not swing through the teammate on the opposite shoulder.
-  const settle=w*clamp(p.join||0,0,1);
+  const settle=w*clamp(Math.max(p.join||0,p.crowd||0),0,1);
   if(settle)for(let i=0;i<=3;i+=3)arm(bones,i,i===0?-1:1,settle*.88,.15,-.34,.15,.32);
   slot.celebrationContacts=contactArms(slot,bones,p,t,w,cameraScale,primary);
  }
