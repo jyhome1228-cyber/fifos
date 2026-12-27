@@ -36,7 +36,7 @@
  function signature(p){
   if(root.FIFOSPlayerCards.edition(p)!=="legend")return null;
   let n=0;for(const ch of p.id)n=(Math.imul(n,31)+ch.charCodeAt(0))>>>0;
-  const keys=legacyPool(p);return keys[n%keys.length];
+  const keys=legacyPool(p.naturalPosition?{...p,position:p.naturalPosition}:p);return keys[n%keys.length];
  }
  function inspect(c,p){
   const book=c.hiddenSkills||{spent:0,players:{}},row=book.players[p.id]||{};

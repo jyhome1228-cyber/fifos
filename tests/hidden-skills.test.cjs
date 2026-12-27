@@ -58,3 +58,12 @@ test("24 field skills and six keeper-only skills with stable legacy signatures",
   assert.ok(!["penaltySave","header","distance","short","recover"].includes(signature(p)));
  }
 });
+test("legend signatures follow the card even outside its natural position",()=>{
+ const legends=require("../data/special-players.json").players;
+ for(const p of legends){
+  const expected=ForzaHidden.signature(p);
+  assert.ok(expected);
+  for(const position of ["CM","ST","CB","GK"])
+   assert.equal(ForzaHidden.signature({...p,naturalPosition:p.position,position}),expected);
+ }
+});
