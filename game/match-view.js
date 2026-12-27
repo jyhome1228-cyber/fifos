@@ -559,7 +559,17 @@
    // position stays legal for tactics and statistics.
    const start=a.restart?.takerId===p.id&&a.restart.approach||from;
    const end=!cornerCut&&b.restart?.takerId===p.id&&b.restart.approach||p;
-   return {...p,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
+   // Interpolate the recorded move clock, including the first partial sample.
+   let duel=p.duel;
+   if(seconds&&duel){
+    const lead=(1-t)*seconds;
+    duel={...duel};
+    if(Number.isFinite(duel.age))duel.age-=lead;
+    if(Number.isFinite(duel.burstAge))duel.burstAge-=lead;
+    if(from.duel?.kind===duel.kind)duel.lean=lerp(from.duel.lean,duel.lean,t);
+    else if(duel.age<0)duel=from.duel;
+   }
+   return {...p,duel,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
     x:stridePosition(start.x,end.x,from.vx,p.vx,movement,seconds),
     y:stridePosition(start.y,end.y,from.vy,p.vy,movement,seconds),
     vx:lerp(from.vx??0,p.vx??0,movement),vy:lerp(from.vy??0,p.vy??0,movement),active:false};
