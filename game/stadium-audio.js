@@ -20,7 +20,7 @@
  let murmur,cheer,epoch=0,page,samples,cursor=0,lastRelease,lastPass=-Infinity;
  async function play(id,level,rate=1,delay=0){
   if(!allowed()||!ctx)return;
-  const reaction=id==="penalty"||id==="freekick";
+  const reaction=["penalty","freekick","corner","groan"].includes(id);
   const stamp=epoch,time=performance.now(),buffer=decoded[id]||await load(id);
   if(id==="entry"&&page?.()!=="prematch")return;
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
@@ -44,12 +44,16 @@
   }
   if(reaction){
    murmur=source;source.volume=gain.gain;
-   const pk=id==="penalty";
+   source.track=id;
+   const [rise,hold,end]={
+    penalty:[.4,1.48,3.24],freekick:[.28,.66,1.83],
+    corner:[.28,1.05,2.45],groan:[.13,.49,1.68]
+   }[id];
    gain.gain.setValueAtTime(0,t);
    gain.gain.setValueAtTime(0,start);
-   gain.gain.linearRampToValueAtTime(level,start+(pk?.32:.24));
-   gain.gain.linearRampToValueAtTime(level*.72,start+(pk?1.36:.72));
-   gain.gain.linearRampToValueAtTime(0,start+(pk?3.18:1.92));
+   gain.gain.linearRampToValueAtTime(level,start+rise);
+   gain.gain.linearRampToValueAtTime(level*.64,start+hold);
+   gain.gain.linearRampToValueAtTime(0,start+end);
   }
   if(id==="goal"){
    if(cheer){
@@ -134,6 +138,13 @@
    lastRelease=r;
    if(step-hit>Math.max(3,(s.speed||1)*1.5)||r.restart==="throw"||r.header||r.aerial)continue;
    const now=performance.now();
+   if(r.restart==="corner"&&murmur?.track==="corner"){
+    const v=murmur.volume,t=ctx.currentTime,current=v.value;
+    v.cancelScheduledValues(t);
+    v.setValueAtTime(current,t);
+    v.linearRampToValueAtTime(.235,t+.22);
+    v.linearRampToValueAtTime(0,t+1.42);
+   }
    if(r.kind==="shot"){play("kick",.32);last=now}
    else if(r.kind==="pass"&&now-lastPass>Math.min(320,155+35*(s.speed||1))&&now-last>120&&now-lastTackle>85&&now-lastImpact>115){
     const level=r.cross?.157:r.through?.135:.105;
@@ -143,14 +154,22 @@
   }
  }
  // Goal line coordinates are normalized, height is in quarter metres.
- function woodwork(e){
+ function missDistance(e){
   const p=e.end;
-  if(!Number.isFinite(p?.height)||e.type!=="miss"||e.blocked||!(p.x===0||p.x===1))return false;
+  if(!Number.isFinite(p?.height)||e.type!=="miss"||e.blocked||!(p.x===0||p.x===1))return Infinity;
   const y=Math.abs(p.y-.5)*68,z=p.height/4;
-  return Math.hypot(Math.max(0,y-3.66),Math.max(0,z-2.44))<=.17&&(y>=3.66||z>=2.44);
+  return y>=3.66||z>=2.44?Math.hypot(Math.max(0,y-3.66),Math.max(0,z-2.44)):Infinity;
  }
  // A card, foul and set piece can all describe the same stoppage.
  function call(e,stage=e.stage){
+  if(e.type==="corner"){
+   const key="corner:"+(e.decisionId||[e.minute,e.at,e.side].join(":"));
+   if(!calls.has(key)){
+    calls.add(key);
+    play("corner",e.side==="home"?.192:.157,1+.025*Math.sin(e.minute||0),.065);
+   }
+   return true;
+  }
   const review=e.type==="var";
   const foul=["foul","yellow","red","freekick","penalty"].includes(e.type);
   if(!review&&!foul&&e.type!=="offside")return false;
@@ -161,7 +180,7 @@
   if(!calls.has(key)){
    calls.add(key);
    if(id==="var")play(id,.17,e.result==="confirmed"?1.03:.94);
-   else if(id==="offside")play(id,.168,1.01,.045);
+   else if(id==="offside")play(id,.156,1.015,.09/Math.sqrt(Math.max(1,session?.()?.speed||1)));
    else play(id,.183,e.type==="penalty"?1:1.065);
    if(loop?.track==="crowd"&&!cheer){
     const v=loop.volume,t=ctx.currentTime,current=v.value;
@@ -175,7 +194,7 @@
   if((e.type==="penalty"||e.type==="freekick")&&!calls.has("crowd:"+token)){
    calls.add("crowd:"+token);
    const pk=e.type==="penalty";
-   play(e.type,pk?.235:e.direct?.16:.108,pk?1:.98+.035*Math.sin(e.minute||0),pk?.14:.19);
+   play(e.type,pk?.218:e.direct?.158:.087,pk?.98:.98+.035*Math.sin(e.minute||0),pk?.115:e.direct?.14:.165);
   }
   return true;
  }
@@ -192,7 +211,9 @@
    const intensity=(e.side==="home"?.43:.36)*(e.minute>=80?1.08:1);
    play("goal",intensity,1+.018*Math.sin(e.minute||0));
   }
-  if(e.type==="post"||woodwork(e))play("post",e.end?.height>=9.76?.265:.245,e.end?.height>=9.76?.93:1.045);
+  const distance=missDistance(e);
+  if(e.type==="post"||distance<=.17)play("post",e.end?.height>=9.76?.265:.245,e.end?.height>=9.76?.93:1.045);
+  else if(distance<=1)play("groan",.285-.108*distance,e.side==="home"?.98:1.025,.095);
  }
  function label(){return "사운드 "+(on?"켬":"끔")}
  const setting=document.getElementById("stadium-enabled");
@@ -220,7 +241,7 @@
  window.ForzaStadium={
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current)stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
-  prepare(){if(on&&ctx)for(const id of ["whistle","crowd","kick","goal","pass","post","final","tackle","save","var","foul","offside","penalty","freekick"])load(id)},
+  prepare(){if(on&&ctx)for(const id of ["whistle","crowd","kick","goal","pass","post","final","tackle","save","var","foul","offside","penalty","freekick","corner","groan"])load(id)},
   entry(){calls.clear();stop();play("entry",.32);this.prepare()},
   kickoff(){stop();sync();play("whistle",.24)},
   final(){sync();play("final",.27)},frame,event,stop
