@@ -419,8 +419,12 @@
    const badge=model.badges?.find(e=>e.id===p.id);
    const title=badge&&root.ForzaHidden?.skills[badge.key]?.[0];
    if(title){
-    ctx.save();ctx.font="bold 16px sans-serif";ctx.textAlign="center";
-    const width=ctx.measureText(title).width+38,left=clamp(x-width/2,2,W-width-2),top=Math.max(2,y-jump-47);
+    ctx.save();
+    const age=model.badgeClock-badge.time;
+    if(Number.isFinite(age))ctx.globalAlpha*=clamp((2.4-age)/.55,0,1);
+    ctx.font="bold 16px sans-serif";ctx.textAlign="center";
+    const width=ctx.measureText(title).width+38,left=clamp(x-width/2,2,W-width-2),baseTop=Math.max(2,y-jump-47);
+    const top=baseTop>28&&badgeBoxes.some(box=>left<box.right&&left+width>box.left&&Math.abs(box.top-baseTop)<24)?baseTop-26:baseTop;
     if(!badgeBoxes.some(box=>left<box.right&&left+width>box.left&&Math.abs(box.top-top)<24)){
     badgeBoxes.push({left,right:left+width,top});
     ctx.fillStyle="#08213a";ctx.fillRect(left,top,width,23);
@@ -772,7 +776,7 @@
    const trackX=end?lerp(start?.x??end.x,end.x,t)/105:x;
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
   });
-  const model={badges:a.badges,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
   return s.penaltyRun?root.FIFOSPenalty.run(s.penaltyRun,model,q,steps):model;
 
  }

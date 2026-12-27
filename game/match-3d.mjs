@@ -520,17 +520,26 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
     }
     el.style.backgroundImage=skillImages.get(e.key);
    }
-   const x=clamp((ray.x+1)*width*.5,76,width-76),y=(1-ray.y)*height*.5;
+   const x=clamp((ray.x+1)*width*.5,76,width-76);
+   let y=Math.max(30,(1-ray.y)*height*.5);
+   for(let j=0;j<used;j++){
+    const other=badges[j];
+    if(Math.abs(other.skillX-x)<146&&Math.abs(other.skillY-y)<28){y=other.skillY-28;j=-1;}
+   }
+   if(y<30){label(el,null);continue;}
+   const age=model.badgeClock-e.time;
+   el.style.opacity=Number.isFinite(age)?String(clamp((2.4-age)/.55,0,1)):"1";
    el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
-   if(y<30)el.style.transform="translate("+Math.round(x)+"px,2px) translateX(-50%)";
-   if(badges.slice(0,used).some(other=>Math.abs(other.skillX-x)<146&&Math.abs(other.skillY-y)<26)){label(el,null);continue;}
+   el.playerId=e.id;
    if(el.activation!==e.id+":"+e.key+":"+e.time){
     el.activation=e.id+":"+e.key+":"+e.time;
-    if(!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches)el.animate?.([{opacity:.45,translate:"0 4px"},{opacity:1,translate:"0 0"}],{duration:130,easing:"ease-out"});
+    el.entry?.cancel();
+    if(!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+     el.entry=el.animate?.([{translate:"0 3px"},{translate:"0 0"}],{duration:145,easing:"ease-out"});
    }
    el.skillX=x;el.skillY=y;used++;
   }
-  for(let i=used;i<badges.length;i++)label(badges[i],null);
+  for(let i=used;i<badges.length;i++){badges[i].playerId=null;label(badges[i],null);}
  }
  const ownerName=makeLabel('ball-owner'),hoverName=makeLabel('hover-player');
  function label(el,p,top=2.28){
@@ -1927,8 +1936,8 @@ function applyConstants(avatar,constants){
    const hovered=!duel&&!airborne&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
    showSkills(model,snap,labelHeight);
-   if(model.badges?.some(e=>e.id===shown?.id))label(ownerName,null);
-   if(model.badges?.some(e=>e.id===hovered?.id))label(hoverName,null);
+   if(shown&&badges.some(e=>e.playerId===shown.id))label(ownerName,null);
+   if(hovered&&badges.some(e=>e.playerId===hovered.id))label(hoverName,null);
    turfFX?.end(displayBall,physicsDt,cut);
    weatherFrame?.(now,paused);
    const before=performance.now();

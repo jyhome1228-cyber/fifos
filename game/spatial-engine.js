@@ -431,9 +431,12 @@
   const flag=w.flag&&w.time-w.flag.time<flagDuration?w.flag.dir:0;
   // One transient contact per frame; no per-player animation allocations.
   const hit=w.shoulder,contact=hit&&!w.restart&&w.time-hit.time<.4?{...hit,age:w.time-hit.time}:null;
-  const badges=w.skillEvents?.filter(e=>w.time-e.time<2.4);
+  // Retain immutable event lists between changes, without allocating a filtered list per sample.
+  if(w.skillEvents?.length&&w.time-w.skillEvents[0].time>=2.4)
+   w.skillEvents=w.skillEvents.filter(e=>w.time-e.time<2.4);
+  const badges=w.skillEvents;
   if(!badges?.length)w.skillEvents=null;
-  return {...(badges?.length?{badges}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
+  return {...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
    ...(w.scoop&&b.owner===w.scoop.keeperId?{scoop:{event:w.scoop,seconds:w.time-w.scoop.time}}:{}),
    minute,official,lines:w.lines,flag,contact,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return root.packedOrderReplay?packet:readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",...(b.flight.restart==="freekick"&&b.flight.curl?{bend:b.flight.curl,goalX:b.flight.point.x/W}:{}),...(b.flight.chip?{chip:true}:{}),receiver:b.flight.receiver,restart:b.flight.kind==="shot"&&b.flight.restart==="corner"?undefined:b.flight.restart,cross:!!b.flight.cross,...(b.flight.corner?{pairs:b.flight.corner.pairs}:{})}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H,
     ...(w.restart.kind==="corner"&&w.restart.corner?{approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs}:{}),
@@ -2152,8 +2155,8 @@
     const attack=(!behind&&proc(w,threat,"tackle",4))||0;
     const protect=(owner.duel?.kind==="feint"&&proc(w,owner,"feint",5))||
      (owner.skills?.includes("escape")&&owner.hold<1.4&&opp.filter(q=>distance(owner,q)<4.8).length>=2&&proc(w,owner,"escape",4))||0;
-    const shield=behind&&!protect?proc(w,owner,"shield",4):0;
-    const roll=rng(),win=rate(clamp((behind?.09:.245)+(threat.def+attack-control-protect)*.005+(threat.physical-strength-shield)*.0025,.055,.35));
+    const shield=(behind||owner.duel?.kind==="shield")&&!protect?proc(w,owner,"shield",4):0;
+    const roll=rng(),win=rate(clamp((behind?.09:.245)+(threat.def+attack-control-protect)*.005+(threat.physical-strength-shield*1.5)*.0025,.055,.35));
     if(roll<win){
     // Poke the ball from the point of contact and cushion it over a stride.
     const dx=b.x-threat.x,dy=b.y-threat.y,k=Math.min(1,1.03/Math.max(.01,gap));
@@ -2278,8 +2281,8 @@
     if(height>=1.4||dist>1.03)continue;
    }
    const nearPass=p.row&&f?.kind==="pass"&&dist<=(p.side===f.side?1.85:2.35)&&height<=1.15&&!f.deflected;
-   const receive=nearPass&&!f.loft&&p.side===f.side&&p.id===f.receiver&&f.origin&&distance(f.origin,p)>=12?proc(w,p,"touch",2):0;
-   const read=nearPass&&p.side!==f.side?proc(w,p,"read",3):0;
+   const receive=nearPass&&!f.loft&&p.side===f.side&&p.id===f.receiver&&f.origin&&distance(f.origin,p)>=12&&dist<=1.50+skillDelta(p.dribble+2)*.016?proc(w,p,"touch",2):0;
+   const read=nearPass&&p.side!==f.side&&dist<=1.83+skillDelta(p.def+3)*.022?proc(w,p,"read",3):0;
    const radius=keeper?(f?.kind==="shot"?(f.restart==="penalty"?.95+p.keeper*.011:f.header?2.45+p.keeper*.014:f.chance==="one-on-one"?2.46+p.keeper*.014:2.7+p.keeper*.016):2.7+p.keeper*.016):f?.kind==="shot"?1.05+skillDelta(p.def)*.007:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.50:1.30)+skillDelta(p.dribble+receive)*.016:1.83+skillDelta(p.def+read)*.022):1.35+p.def*.005;
    const aerial=f?.cross===true&&height>1.05,reach=f?.deflected?radius*.78:
     keeper&&f?.kind==="pass"&&!f.loft&&f.side!==p.side?1.18:
