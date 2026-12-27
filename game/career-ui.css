@@ -1023,3 +1023,18 @@ html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .caree
 .game .squad-player-profile .profile-layout[data-view="skills"] .profile-data>.development-card{display:block!important;max-width:100%}
 .game .squad-player-profile .profile-data>.development-card .development-actions{flex-wrap:wrap}
 }
+
+/* Tactical analysis: compact white/navy, with explicit advantage and risk signals. */
+.opposition-analysis{background:#fff;border:1px solid #d5dfe6;margin:14px 0;padding:18px;color:#193349;min-width:0}
+.opposition-analysis header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid #dce4ea;padding-bottom:12px;margin-bottom:14px}
+.opposition-analysis h3{font-size:16px;margin:0 0 5px;color:#142e45}.opposition-analysis h4,.live-matchup h4{font-size:13px;margin:0 0 8px}
+.opposition-analysis p,.opposition-analysis small,.live-matchup small{font-size:12px;line-height:1.5;margin:3px 0 8px;color:#53697a}
+.opposition-analysis header>span{font-size:11px;white-space:nowrap;color:#53697a}
+.opposition-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.opposition-legend{display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px}
+.opposition-meter{display:grid;grid-template-columns:26px minmax(0,1fr) 60px minmax(0,1fr) 26px;align-items:center;gap:5px;margin:9px 0;font-variant-numeric:tabular-nums;text-align:center;font-size:13px}
+.opposition-meter small{margin:0;color:#243e53}.opposition-meter>span{display:flex;height:5px;background:#e5ebef}.opposition-meter>span:nth-child(2){justify-content:flex-end}.opposition-meter i{display:block;background:#244968}.opposition-meter>span:nth-child(4) i{background:#a6b4bf}
+.opposition-notes{border-left:1px solid #dce4ea;padding-left:18px;min-width:0}.opposition-notes ul,.live-matchup-signals{list-style:none;padding:0;margin:0 0 12px;font-size:12px}.opposition-notes li,.live-matchup-signals li{margin:5px 0;line-height:1.45}.opposition-notes li b{display:inline-block;margin-right:7px}
+.opposition-notes .advantage b,.live-matchup-signals .advantage{color:#14674f}.opposition-notes .risk b,.live-matchup-signals .risk{color:#a14f20}
+.live-matchup{background:#f2f6f8;border:1px solid #d5dfe6;padding:10px;margin:8px 0;min-width:0}.matchup-impact-empty{font-size:12px;color:#546979;line-height:1.5;margin:5px 0}.matchup-impact-grid{display:grid;grid-template-columns:1fr minmax(75px,1.3fr) 1fr;text-align:center;gap:5px;font-size:12px;font-variant-numeric:tabular-nums}.matchup-impact-grid>b{color:#52697a}.matchup-impact-grid>span{color:#53697a}.matchup-impact-grid strong{color:#193349}.matchup-impact{margin-top:8px}
+@media(max-width:700px){.opposition-analysis{padding:12px;margin:10px 0}.opposition-grid{grid-template-columns:1fr;gap:12px}.opposition-notes{border-left:0;border-top:1px solid #dce4ea;padding:12px 0 0}.opposition-analysis header>span{white-space:normal;text-align:right}}

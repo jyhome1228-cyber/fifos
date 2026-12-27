@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict');
+for(const name of ['lineup','tactics','fitness','discipline','match','spatial-engine','ratings','ai','live'])require('../game/'+name+'.js');
+const T=FIFOSTactics,L=FIFOSLineup,M=FIFOSMatch,A=FIFOSAI;
+const d=require('../data/netherlands-division-1.json'),n=T.normalize(null);
+const a=d.teams[0],b=d.teams[1],plan=L.defaultPlan(a),opp=L.defaultPlan(b),h=L.apply(a,plan),v=L.apply(b,opp),p=M.profile(h),q=M.profile(v);
+const c=T.counterPreset();
+assert.ok(T.matchup(p,q,c.detail,{...n,line:'high'}).vertical>T.matchup(p,q,c.detail,{...n,line:'deep'}).vertical);
+assert.ok(T.matchup(p,q,{...n,width:'wide'},{...n,width:'narrow'}).wide>0);
+assert.ok(T.matchup(p,q,{...n,passing:'short'},{...n,pressing:'high'}).safe<0);
+const scout=T.scout(h,v,n,{...n,line:'high'},'balanced','attacking');assert.equal(scout.rows.length,4);assert.equal(scout.candidates.length,5);assert.ok(scout.recommended.id);
+const career={clubId:a.id,season:'2026/27',fitness:{},discipline:{},fixtures:[]},fixture={home:a.id,away:b.id,round:1};
+const initial=A.run(a,b,career,fixture,plan,'balanced',n,[],true);
+const action={minute:30,plan,tactic:c.tactic,detail:c.detail,change:{minute:30,type:'tactics',tactic:c.tactic,detail:c.detail}};
+const changed=A.run(a,b,career,fixture,plan,'balanced',n,[action],true,initial.frames);
+const f0={...fixture,...initial.result},f1={...fixture,...changed.result};
+assert.deepEqual(FIFOSLive.snapshot(f0,30),FIFOSLive.snapshot(f1,30));
+assert.notDeepEqual(f0.report.spatialMetrics.slice(30),f1.report.spatialMetrics.slice(30));
+assert.ok(f1.report.changes.some(x=>x.type==='tactics'&&x.side==='home'&&!x.ai));
+assert.equal(T.impact(f1.report,'home',31).before,undefined);
+const impact=T.impact(f1.report,'home',40);assert.equal(impact.length,10);assert.ok(Number.isFinite(impact.after.xg));
+assert.deepEqual(T.impact(f1.report,'home',29),null);
+console.log('LIVE TACTICAL QA',JSON.stringify({initial:[f0.homeGoals,f0.awayGoals],changed:[f1.homeGoals,f1.awayGoals],impact}));
+let goals=0,big=0,max=0;
+for(let i=0;i<24;i++){
+ const a=d.teams[i%16],b=d.teams[(i%16+1+Math.floor(i/4))%16],mode=['possession','press','counter'][i%3],preset=mode==='counter'?c:mode==='press'?{tactic:'attacking',detail:{...n,pressing:'high',tempo:'fast',line:'high'}}:{tactic:'balanced',detail:{...n,approach:'possession',passing:'short',tempo:'slow'}};
+ const r=M.simulate(L.apply(a,L.defaultPlan(a)),L.apply(b,L.defaultPlan(b)),{seed:'varied-p3-'+i,spatial:true,homeTactic:preset.tactic,homeDetails:preset.detail,awayTactic:'balanced',awayDetails:n});
+ const g=r.homeGoals+r.awayGoals;goals+=g;big+=Number(g>=8);max=Math.max(max,g);
+ console.log('VARIED',i,mode,r.homeGoals,r.awayGoals);
+}
+assert.ok(goals/24>=1.5&&goals/24<=4);assert.ok(big<=2);
+console.log('VARIED QA',JSON.stringify({matches:24,goals,mean:goals/24,big,max}));

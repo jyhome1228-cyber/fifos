@@ -1,0 +1,45 @@
+name: Tactical matchup production QA
+on:
+  push:
+    paths:
+      - 'tests/tactical-matchup.test.cjs'
+      - 'tests/tactical-matchup-browser.test.mjs'
+  workflow_dispatch:
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/tactical-role.test.cjs
+      - run: node tests/tactical-matchup.test.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Wait for production deployment
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsSL "https://forzaeleven.com/game/?v=$GITHUB_SHA" | grep -q 'matchup4'; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - run: node tests/tactical-matchup-browser.test.mjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matchup-${{ matrix.device }}
+          path: matchup-*.png
+          if-no-files-found: ignore

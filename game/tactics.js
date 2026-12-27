@@ -80,6 +80,45 @@
   const mean=k=>Math.round(rows.reduce((n,p)=>n+p[k],0)/Math.max(1,rows.length));
   return {role:mean("roleFit"),style:mean("styleFit"),rows};
  }
+ // Matchup signals change decisions, not the final score or player ratings.
+ const PRESETS={balanced:{name:"균형 운영",tactic:"balanced",detail:DEFAULT},press:{name:"전진 압박",tactic:"attacking",detail:{...DEFAULT,pressing:"high",line:"high",tempo:"fast"}},counter:{name:"빠른 역습",tactic:COUNTER_TACTIC,detail:COUNTER_DETAIL},possession:{name:"점유율 운영",tactic:"balanced",detail:{...DEFAULT,passing:"short",tempo:"slow",approach:"possession"}},wide:{name:"측면 공략",tactic:"attacking",detail:{...DEFAULT,width:"wide",fullbacks:"overlap"}}};
+ function matchup(own,opp,ownDetail,oppDetail){
+  const d=normalize(ownDetail),o=normalize(oppDetail),signals=[],m={vertical:0,wide:0,safe:0,score:0,signals};
+  const n=(v)=>Number.isFinite(v)?v:70;
+  const pace=clamp((n(own.forwardPace)-n(opp.backPace))/24,-.35,.6);
+  const work=clamp((n(own.workrate)-n(opp.passing))/28,-.4,.6);
+  const add=(key,value,label)=>{m[key]+=value;m.score+=value;signals.push({label,value});};
+  if(o.line==="high"&&(d.passing==="direct"||d.approach==="counter"))add("vertical",1.9+pace,"높은 수비 라인 뒤 공간");
+  if(o.fullbacks==="overlap"&&d.approach==="counter")add("vertical",1.1+pace*.4,"전진한 풀백 뒤 공간");
+  if(o.line==="deep"&&d.passing==="direct")add("vertical",-1.1,"낮은 블록에 직접 패스 제한");
+  if(o.width==="narrow"&&d.width==="wide")add("wide",1.8,"좁은 수비의 측면 공간");
+  if(o.pressing==="high"){
+   if(d.passing==="short")add("safe",-.9+clamp((n(own.passing)-n(opp.workrate))/18,-.5,.5),"짧은 패스에 강한 압박");
+   else if(d.passing==="direct")add("vertical",.65+pace*.3,"압박을 넘어가는 전개");
+  }
+  if(d.pressing==="high"&&o.passing==="short")add("safe",.85+work,"상대 짧은 빌드업 압박");
+  if(d.line==="high"&&(o.passing==="direct"||o.approach==="counter"))add("safe",-1.2-pace*.2,"우리 수비 뒷공간 위험");
+  if(d.fullbacks==="overlap"&&o.approach==="counter")add("safe",-.8,"풀백 복귀 부담");
+  if(d.line==="deep"&&o.passing==="direct")add("safe",.65,"직접 전개 뒷공간 보호");
+  for(const k of ["vertical","wide","safe"])m[k]=clamp(m[k],-2.5,3);
+  return {...m,score:clamp(m.score,-5,5)};
+ }
+ function scout(own,opp,detail,otherDetail,tactic,otherTactic){
+  const a=root.FIFOSMatch.profile(own),b=root.FIFOSMatch.profile(opp),fit=teamFit(own,detail,tactic),current=matchup(a,b,detail,otherDetail);
+  const candidates=Object.entries(PRESETS).map(([id,p])=>{const fit=teamFit(own,p.detail,p.tactic),m=matchup(a,b,p.detail,otherDetail);return {id,...p,fit:fit.style,score:m.score+(fit.style-75)*.065,signals:m.signals};}).sort((x,y)=>y.score-x.score);
+  const rows=[["공격",a.attack,b.attack],["중원",a.control,b.control],["수비",a.defense,b.defense],["골키퍼",a.keeper,b.keeper]].map(([label,h,v])=>({label,own:Math.round(h),opp:Math.round(v)}));
+  return {rows,current,recommended:candidates[0],candidates,fit:fit.style,opponentDetails:normalize(otherDetail)};
+ }
+ // Use only completed minutes. Do not display future simulation or infer causation.
+ function impact(report,side,minute,changes=report?.changes||[]){
+  const orders=changes.filter(c=>c.type==="tactics"&&(!c.side||c.side===side)&&!c.ai&&c.minute<=minute);
+  const last=orders.at(-1);if(!last)return null;
+  const start=last.minute,prior=orders.at(-2)?.minute??0;
+  const length=Math.min(10,start-prior-1,minute-start,(report.possessions||[]).length-start);
+  if(length<3)return {minute:start,length:Math.max(0,length)};
+  const slice=(lo,hi)=>{const shots=(report.timeline||[]).filter(e=>e.side===side&&e.minute>lo&&e.minute<=hi&&!e.stoppageMinute&&["goal","save","miss"].includes(e.type));const pos=report.possessions.slice(lo,hi);const metrics=(report.spatialMetrics||[]).slice(lo,hi);return {shots:shots.length,xg:Math.round(shots.reduce((n,e)=>n+(e.xg||0),0)*100)/100,possession:Math.round(pos.reduce((n,v)=>n+(side==="home"?v:100-v),0)/Math.max(1,pos.length)),passes:metrics.reduce((n,m)=>n+(m[side]?.completedPasses||0),0),tackles:metrics.reduce((n,m)=>n+(m[side]?.tackles||0),0)};};
+  return {minute:start,length,before:slice(start-1-length,start-1),after:slice(start,start+length)};
+ }
  function summary(d){const t=normalize(d);return Object.entries(GROUPS).map(([k,g])=>g.label+" "+g.options[t[k]][0]).join(" · ");}
- root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset,roleFit,styleFit,execution,teamFit};
+ root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset,roleFit,styleFit,execution,teamFit,PRESETS,matchup,scout,impact};
 })(globalThis);

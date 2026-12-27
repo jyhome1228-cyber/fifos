@@ -776,7 +776,8 @@
    // not merely a supplier to the central striker. Leave marked runs alone.
    const wingerChance=wing(q)&&q.shoot>=79&&ahead>62&&gain> -6&&space>3.5&&clearance>2.4?clamp((q.shoot-77)*.52,0,6):0;
    const roleOutlet=(space>3&&clearance>2.2)?(q.role==="play"||q.role==="deep"||q.role==="link"?1.5:q.role==="target"&&gain>0?1.3:0)*clamp(.8+(q.roleExecution||0)*.08,.45,1.1):0;
-   const score=timedRun+roleOutlet+wingerChance+arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
+   const matchup=w?.matchup?.[p.side],advantage=matchup?(space>3&&clearance>2.5?matchup.vertical*clamp(gain/12,-.4,1.4)+matchup.wide*clamp((Math.abs(point.y-34)-9)/14,0,1):0)+Math.abs(matchup.safe)*clamp((clearance-4)/5,-1,1):0;
+   const score=advantage+timedRun+roleOutlet+wingerChance+arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
    // A free carrier can advance before choosing again. Re-evaluate the
    // outlet after a few strides, or immediately if the press closes down.
    if(w&&free&&!cutback&&p.hold<2.2&&(gain< -9||bounce&&gain<1))continue;
@@ -2713,13 +2714,13 @@
      // to the new diagonal runs; keep the old odds at full extension.
      const square=f.chance==="one-on-one"?clamp((2.65-dist)/1.1,0,1):0;
      const base=penalty ? .22 : f.volley ? .61 : f.restart==="freekick" ? .64 : f.header ? .64 :
-      f.chance==="one-on-one" ? .535+.086*square-.184*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
+      f.chance==="one-on-one" ? .535+.086*square-.184*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .645;
      // A second effort before the keeper gets set is harder to hold.
      const recovery=w.parry?.id===p.id?clamp((w.parry.rise+.64-w.time)/.9,0,1):0;
      // A set keeper sees ordinary long shots earlier. Keep the existing
      // save model for breaks, set pieces, first-time hits and loose balls.
      const setBonus=f.chance==="open-play"&&!f.volley&&!recovery?
-      .065*clamp((distance(f.origin,goal(f.dir))-9)/7,0,1):0;
+      .045*clamp((distance(f.origin,goal(f.dir))-9)/7,0,1):0;
      // A keeper at full stretch has less time to close his hands.
      // Preserve central catches and the separate penalty model.
      const stretch=clamp((dist-.3)/1.6,0,1);
@@ -3022,12 +3023,20 @@
   do{r=iter.next();}while(!r.done);
   return r.value;
  }
+ function refreshMatchup(w,players){
+  const read=side=>{const xi=players.filter(p=>p.side===side&&p.row>0&&p.active!==false),mean=(rows,k)=>rows.reduce((n,p)=>n+(p[k]||70),0)/Math.max(1,rows.length);
+   const field=xi.length?xi:players.filter(p=>p.side===side&&p.row>0),backs=field.filter(p=>p.row===1),fronts=field.filter(p=>p.row>=2);
+   return {detail:players.find(p=>p.side===side)?.detail,profile:{passing:mean(field,"pass"),workrate:mean(field,"physical"),backPace:mean(backs.length?backs:field,"pace"),forwardPace:mean(fronts.length?fronts:field,"pace")}};
+  };
+  const h=read("home"),a=read("away"),T=root.FIFOSTactics;
+  w.matchup={home:T.matchup(h.profile,a.profile,h.detail,a.detail),away:T.matchup(a.profile,h.profile,a.detail,h.detail)};
+ }
  function* runSteps(home,away,opts){
   const {afterMinute:after=0,endMinute:end=90,seed,homeFitness,awayFitness,homeTactic,awayTactic,homeDetails,awayDetails,incidents:scheduled=[],previous,captureFrames=false,refereePolicy,addedMinute=0}=opts;
   const players=[...roles(home,"home",after+1,previous?.players,homeFitness,homeTactic,homeDetails),...roles(away,"away",after+1,previous?.players,awayFitness,awayTactic,awayDetails)];
   let w=previous?{...previous,official:previous.official&&{...previous.official},players,ball:{...previous.ball,flight:previous.ball.flight?{...previous.ball.flight}:null},restart:previous.restart?{...previous.restart}:null}:startWorld(players),timeline=[],possessions=[],frames=[],teamMetrics=[],incidents=scheduled.slice(),decisions=[];
   // Shared shooting conditions stay stable on tactical resimulation.
-  const dispersion=.78+.44*root.FIFOSMatch.rng(seed+"|dispersion")();
+  const dispersion=.73+.40*root.FIFOSMatch.rng(seed+"|dispersion")();
   const ground=surfaces[opts.weather];
   const active=[],sides={home:[],away:[]};
   for(let minute=after+1;minute<=end;minute++){
@@ -3036,7 +3045,7 @@
    for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&(addedMinute?e.minute<=minute:e.minute<minute));if(!addedMinute||p.active)p.fatigue=clamp(p.fatigue-p.drain,35,100);}
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const time=w.time;w=startWorld(players,"away");w.time=time;}
    if(ground){w.ball.decay=Math.exp(-ground[0]*DT);w.ball.restitution=ground[2];w.ball.gripLoss=ground[1];}
-   w.dispersion=dispersion;w.metrics=metrics();if(minute===1&&!addedMinute)w.metrics.activations=[];w.sampleStep=0;
+   refreshMatchup(w,players);w.dispersion=dispersion;w.metrics=metrics();if(minute===1&&!addedMinute)w.metrics.activations=[];w.sampleStep=0;
    // A minute owns one backing store. Separate views keep every replay
    // sample immutable, including past minutes shared by a tactical change.
    const stride=players.length*4;
@@ -3056,6 +3065,7 @@
       if(w.ball.owner===old.id)w.ball.owner=p.id;
       Object.assign(old,p);
      }
+     refreshMatchup(w,players);
     }
     step(w,minute,i,rng,events,incidents,decisions,refereePolicy,active,sides);followPlay(w);w.sampleStep=i;if(!w.restart){liveTicks++;if(w.ball.side==="home")homeTicks++;}if(captureFrames&&(i%STRIDE===0||i===STEPS))record();}
    possessions.push(liveTicks?Math.round(homeTicks/liveTicks*100):50);teamMetrics.push(w.metrics);timeline.push(...events);if(captureFrames)frames.push(samples);yield minute;
