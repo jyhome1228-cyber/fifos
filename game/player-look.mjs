@@ -1,3 +1,4 @@
+import {blendReference} from './face-reference.mjs?v=faceuv1';
 import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.
@@ -272,6 +273,7 @@ export function paintExpression(ctx,raw,look,mood,left,base,patch,cache){
  }
  patch.data.set(base.data);
  faceDetail(ctx,raw,look,mood,left,patch);
+ if(look.uvFace){blendReference(patch.data,look.uvFace,mood);ctx.putImageData(patch,left,8);}
  // Four close-up slots, up to ten 88x156 RGBA patches each (~2.1 MB).
  if(cache.size>=10)cache.delete(cache.keys().next().value);
  cache.set(mood,patch.data.slice());

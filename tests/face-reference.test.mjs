@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {faceReference,warpFacePoint,blendReference,loadReference} from '../game/face-reference.mjs';
+const ref=faceReference('ENG1-P-01');
+assert.ok(ref);
+assert.equal(faceReference('ENG1-P-02'),null);
+assert.equal(await loadReference('ENG1-P-02'),null);
+assert.ok(Math.abs(warpFacePoint(ref,25,79)[0]-ref.eyeLeft)<.002);
+assert.ok(Math.abs(warpFacePoint(ref,63,79)[0]-ref.eyeRight)<.002);
+assert.equal(warpFacePoint(ref,44,79)[1],.35);
+assert.equal(warpFacePoint(ref,44,121)[1],.522);
+let dst=new Uint8ClampedArray(88*156*4).fill(100),photo=new Uint8ClampedArray(88*156*4).fill(180);
+for(let i=3;i<photo.length;i+=4)photo[i]=255;
+const neutral=dst.slice(),animated=dst.slice();
+blendReference(neutral,photo,0);blendReference(animated,photo,1);
+assert.ok(neutral[(121*88+44)*4]>animated[(121*88+44)*4]);
+assert.equal(neutral[0],100);assert.equal(neutral[(155*88+44)*4],100);assert.equal(neutral[(80*88+44)*4+3],100);
+assert.ok(neutral[(79*88+25)*4]>100);
+console.log('FACE UV QA: landmark alignment, animated expression blending and stable skin boundary passed');
