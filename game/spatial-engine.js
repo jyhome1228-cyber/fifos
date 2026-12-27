@@ -245,9 +245,9 @@
  function roles(team,side,m,old,base,tactic,detail){
   const slots=root.FIFOSLineup.slots(team.formation||"4-3-3"),d=dir(side,m),by=new Map(team.players.map(p=>[p.id,p]));
   return team.startingXI.map((id,i)=>{const p=by.get(id),slot=slots[i],prev=old?.find(q=>q.id===id)||old?.find(q=>q.side===side&&q.index===i),geometry=root.FIFOSLineup.pitchSlot(team.formation||"4-3-3",slot),row=geometry.roleRow,
-   x=fx(geometry.depth,d),lane=geometry.lane,y=d>0?lane:H-lane;
-   return {id,skills:p.matchSkills||[root.ForzaHidden?.signature(p)].filter(Boolean),side,index:i,setPieceTakers:team.setPieceTakers,row,role:p.tacticalRole||"normal",position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
-    heightCm:Number.isFinite(p.heightCm)?clamp(p.heightCm,150,215):179,leadership:Number.isFinite(p.stats?.leadership)?stat(p,"leadership"):75,pace:stat(p,"pace"),burst:5.8+skillDelta(stat(p,"pace"))*.045,pass:row===0?stat(p,"kicking"):stat(p,"passing"),shoot:stat(p,"shooting"),dribble:stat(p,"dribbling"),def:stat(p,"defending"),physical:stat(p,"physical"),reflexes:stat(p,"reflexes"),handling:stat(p,"handling"),keeper:stat(p,"diving")*.28+stat(p,"handling")*.20+stat(p,"reflexes")*.32+stat(p,"positioning")*.20,
+   x=fx(geometry.depth,d),lane=geometry.lane,y=d>0?lane:H-lane,e=root.FIFOSTactics.execution(p,slot.position,p.tacticalRole||"normal",detail,tactic),ability=e.stat;
+   return {id,skills:p.matchSkills||[root.ForzaHidden?.signature(p)].filter(Boolean),side,index:i,setPieceTakers:team.setPieceTakers,row,role:e.role.role,roleFit:e.role.score,styleFit:e.style.score,roleExecution:e.role.execution,position:slot.position,number:p.shirtNumber??i+1,name:p.nameKo||p.name,dir:d,ax:x,ay:y,x:prev?.x??x,y:prev?.y??y,vx:prev?.vx??0,vy:prev?.vy??0,
+    heightCm:Number.isFinite(p.heightCm)?clamp(p.heightCm,150,215):179,leadership:Number.isFinite(p.stats?.leadership)?ability("leadership"):75,pace:ability("pace"),burst:5.8+skillDelta(ability("pace"))*.045,pass:row===0?ability("kicking"):ability("passing"),shoot:ability("shooting"),dribble:ability("dribbling"),def:ability("defending"),physical:ability("physical"),reflexes:ability("reflexes"),handling:ability("handling"),keeper:ability("diving")*.28+ability("handling")*.20+ability("reflexes")*.32+ability("positioning")*.20,
     drain:root.FIFOSFitness.drain(p,detail,tactic),fatigue:root.FIFOSFitness.value(base,id),tactic,detail,think:prev?.id===id?prev.think:hash(id)*.6,hold:prev?.id===id?prev.hold:0,burstUntil:prev?.id===id?prev.burstUntil:0,burstSide:prev?.id===id?prev.burstSide:0,cutOffset:prev?.id===id?prev.cutOffset:0,evade:prev?.id===id?prev.evade:0,duel:prev?.id===id&&prev.duel?{...prev.duel}:null,firstTouch:prev?.id===id?prev.firstTouch:null,runIn:prev?.id===id?prev.runIn||0:0,shotCount:prev?.id===id?prev.shotCount||0:0,lastShot:prev?.id===id?prev.lastShot??-100:-100,tx:prev?.tx??x,ty:prev?.ty??y,active:true};
   });
  }
@@ -742,7 +742,8 @@
    // A skilled wide attacker in a clear lane is a genuine scoring outlet,
    // not merely a supplier to the central striker. Leave marked runs alone.
    const wingerChance=wing(q)&&q.shoot>=79&&ahead>62&&gain> -6&&space>3.5&&clearance>2.4?clamp((q.shoot-77)*.52,0,6):0;
-   const score=wingerChance+arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
+   const roleOutlet=(space>3&&clearance>2.2)?(q.role==="play"||q.role==="deep"||q.role==="link"?1.5:q.role==="target"&&gain>0?1.3:0)*clamp(.8+(q.roleExecution||0)*.08,.45,1.1):0;
+   const score=roleOutlet+wingerChance+arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
    // A free carrier can advance before choosing again. Re-evaluate the
    // outlet after a few strides, or immediately if the press closes down.
    if(w&&free&&!cutback&&p.hold<2.2&&(gain< -9||bounce&&gain<1))continue;
@@ -1415,6 +1416,14 @@
    if(p.detail.approach==="counter"&&row>=2)tx+=3;else if(p.detail.approach==="possession"&&row>=2)tx-=2;
    if(p.detail.direction!=="free"&&row>=2&&bd<80){const bias=p.detail.direction==="center"?34:p.detail.direction==="left"?34-15*d:34+15*d;ty=lerp(ty,bias,.12);}
    if(/^(LB|RB|LWB|RWB)$/.test(p.position)){if(p.detail.fullbacks==="stay")tx=Math.min(tx,Math.max(16,bd-18));else if(p.detail.fullbacks==="overlap")tx=Math.max(tx,Math.min(84,bd+3));}
+   // Role instructions affect the actual support lane, not just the scorecard.
+   const roleStrength=clamp(.78+(p.roleExecution||0)*.07,.50,1.05);
+   if(p.role==="link"&&bd>32&&bd<75){tx=lerp(tx,bd+1,.33*roleStrength);ty=lerp(ty,34,.12);}
+   if((p.role==="play"||p.role==="deep")&&bd>34){tx=lerp(tx,bd-(p.role==="deep"?13:7),.32*roleStrength);ty=lerp(ty,34+(p.ay-34)*.5,.25);}
+   if(p.role==="target"&&bd>45){tx=lerp(tx,Math.min(91,bd+8),.27*roleStrength);ty=lerp(ty,34,.22);}
+   if(p.role==="inside"&&bd>44){ty=lerp(ty,34+(p.ay<34?-7:7),.30*roleStrength);}
+   if(p.role==="box"&&bd>44&&bd<83){tx=lerp(tx,Math.min(89,bd+6),.24*roleStrength);}
+   if(row===1&&p.role==="overlap"&&p.detail.fullbacks!=="stay"&&bd>45){tx=lerp(tx,Math.min(84,bd+5),.3*roleStrength);ty=lerp(ty,p.ay,.25);}
    if(row>1&&(Math.abs(ment)===2||p.detail.approach!=="mixed"||p.detail.direction!=="free"||p.detail.fullbacks!=="normal")){const offside=secondDefender(w.players,p.side,d);tx=Math.min(tx,Math.max(bd+1,offside-1));}
   }else if(ment<0&&row>0&&bd<55){
    // Protect the central channel while the nearest defender presses.
@@ -2992,7 +3001,10 @@
      const fresh=roles(cmd.team,cmd.side,minute,players,cmd.base,cmd.tactic,cmd.detail);
      for(const p of fresh){
       const old=players.find(x=>x.side===p.side&&x.index===p.index);
-      if(old.id===p.id){old.tactic=p.tactic;old.detail=p.detail;old.drain=p.drain;continue;}
+      if(old.id===p.id){
+       for(const key of ["tactic","detail","drain","row","role","roleFit","styleFit","roleExecution","position","ax","ay","pace","burst","pass","shoot","dribble","def","physical","reflexes","handling","keeper","leadership","setPieceTakers"])old[key]=p[key];
+       old.think=0;continue;
+      }
       if(w.ball.owner===old.id)w.ball.owner=p.id;
       Object.assign(old,p);
      }

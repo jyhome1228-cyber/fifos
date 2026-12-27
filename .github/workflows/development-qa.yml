@@ -1,13 +1,14 @@
-name: FM development and scouting QA
+name: FM development, scouting and tactics QA
 on:
   push:
     paths:
       - 'tests/development-browser.test.mjs'
+      - 'tests/tactical-role.test.cjs'
   workflow_dispatch:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -18,11 +19,12 @@ jobs:
         with:
           node-version: 22
       - run: node tests/development.test.cjs
+      - run: node tests/tactical-role.test.cjs
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - name: Wait for production deployment
         run: |
-          for i in $(seq 1 50); do
-            if curl -fsSL "https://forzaeleven.com/game/?v=$GITHUB_SHA" | grep -q 'development.js?v=dev2'; then exit 0; fi
+          for i in $(seq 1 90); do
+            if curl -fsSL "https://forzaeleven.com/game/?v=$GITHUB_SHA" | grep -q 'rolefit3'; then exit 0; fi
             sleep 10
           done
           exit 1

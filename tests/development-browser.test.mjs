@@ -7,6 +7,7 @@ const errors=[],httpErrors=[];page.on('pageerror',e=>errors.push(String(e)));pag
 const click=async selector=>page.locator(selector).first().click({timeout:45000});
 const tab=async name=>{await page.locator('.career-nav [data-tab="'+name+'"]').evaluate(b=>b.click());};
 const ownId='NED1-P-01';
+let roleSlot=0,chosenRole;
 try{
  await page.goto(process.env.CAREER_QA_URL||'https://forzaeleven.com/game/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>typeof leagues!=='undefined'&&leagues.some(l=>l.id==='NED1'&&l.ready)&&!!window.FIFOSDevelopment,null,{timeout:120000});
@@ -25,6 +26,20 @@ try{
   return imgs.filter(i=>i.src.includes('/ned1/')).length;
  });
  assert.equal(count,18);
+ console.log('18 portraits decoded');
+ await page.locator('[data-tab="lineup"]').first().evaluate(b=>b.click());
+ await page.locator('.team-tactical-fit').waitFor();
+ assert.ok(await page.locator('.team-tactical-fit').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+ roleSlot=await page.evaluate(()=>FIFOSLineup.slots(state.career.lineup?.formation||byClub(state.career.clubId).formation).findIndex(s=>s.position==='ST'));
+ assert.ok(roleSlot>=0);await click('[data-slot="'+roleSlot+'"]');
+ const selected=page.locator('.role-fit-options [data-role="target"]');await selected.waitFor();
+ assert.ok(Number((await selected.locator('b').innerText()))>=0);
+ await selected.click();chosenRole='target';
+ await page.waitForFunction(i=>FIFOSLineup.roleAt(state.career.lineup,i)==='target',roleSlot);
+ await click('[data-detail="pressing"][data-value="high"]');
+ await page.waitForFunction(()=>state.career.detailTactics?.pressing==='high');
+ console.log('role and pressing saved');
+
  await tab('training');await click('[data-growth-player="'+ownId+'"]');
  const pa=await page.locator('.development-target[data-potential]').getAttribute('data-potential');assert.ok(+pa>=84);
  await click('[data-development-action="focus"]');
@@ -32,7 +47,7 @@ try{
  assert.ok(await page.locator('.development-card').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  await tab('market');await page.locator('select[name="league"]').selectOption('NED1');await page.locator('select[name="scope"]').selectOption('youth');
  const row=page.locator('.scout-result[data-pid]').first();await row.waitFor();
- const target=await row.getAttribute('data-pid');assert.ok(target&&target!==ownId);await row.click();
+ const target=await row.getAttribute('data-pid');console.log('Dutch scout results visible',target);assert.ok(target&&target!==ownId);await row.click();
  await click('dialog[open] [data-development-action="shortlist"]');
  await click('dialog[open] [data-development-action="scout"]');
  await page.waitForFunction(id=>FIFOSDevelopment.read(state.career).reports[id]?.status==='pending',target);
@@ -60,6 +75,8 @@ try{
   return {report:d.reports[target],focus:d.focus,shortlist:d.shortlist,bonus:g.developmentBonus,apps:g.seasonAppearances,receipts:Object.keys(d.receipts).length,points:g.points};
  },{target,ownId});
  assert.equal(saved.report.status,'complete');assert.equal(saved.report.progress,2);assert.ok(saved.shortlist.includes(target));assert.ok(saved.focus.includes(ownId));assert.ok(saved.bonus>=1);assert.ok(saved.apps>=1);assert.equal(saved.receipts,2);
+ console.log('2 completed matches and development rewards',JSON.stringify(saved));
+ const fixture=await page.evaluate(()=>state.career.fixtures.find(f=>[f.home,f.away].includes(state.career.clubId)&&f.report?.tacticalFit));assert.ok(fixture?.report?.tacticalFit);const side=fixture.home==='NED1-P'?'home':'away';assert.ok(fixture.report[side+'XI'].some(p=>p.role==='target'&&Number.isFinite(p.roleFit)));
  await tab('training');await click('[data-growth-player="'+ownId+'"]');
  const before=await page.evaluate(id=>FIFOSGrowth.info(state.career,id).points,ownId);
  await page.locator('[data-growth-stat]:enabled').first().click();
@@ -69,6 +86,7 @@ try{
  await click('[data-account-action="local"]');await click('[data-save="development-qa"]');
  await page.waitForFunction(()=>state.page==='dashboard'&&state.career.id==='development-qa');
  assert.equal(await page.evaluate(id=>FIFOSDevelopment.read(state.career).reports[id]?.status,target),'complete');
+ assert.equal(await page.evaluate(i=>FIFOSLineup.roleAt(state.career.lineup,i),roleSlot),chosenRole);
  assert.deepEqual(errors,[]);assert.deepEqual(httpErrors,[]);
  console.log(mobile?'MOBILE PASS':'PC PASS',JSON.stringify(saved));
 } catch(e){console.log('failure context',await page.locator('body').innerText().then(t=>t.slice(-800)).catch(()=>''));throw e;} finally{await page.screenshot({path:'development-'+(mobile?'mobile':'pc')+'.png'}).catch(()=>{});await browser.close()}

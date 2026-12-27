@@ -36,6 +36,50 @@
  if(d.fullbacks==="overlap"){a.attack+=.19;a.guard-=.18;a.lateRisk+=.04;}
  if(d.pressing==="high"&&d.tempo==="fast")a.lateRisk+=.045;
  return {...a,lateRisk:clamp(a.lateRisk,-.05,.38),quality:clamp(a.quality,-.2,.2)};}
+ // Role suitability is evaluated against the player's own ability level, not
+ // against a top-division threshold. Natural position is still a separate constraint.
+ const attributes={pace:"스피드",passing:"패스",shooting:"슈팅",dribbling:"드리블",defending:"수비",physical:"피지컬",stamina:"지구력",leadership:"리더십",diving:"다이빙",handling:"핸들링",reflexes:"반사신경",positioning:"위치선정",kicking:"킥"};
+ const roles={sweep:{kicking:.4,positioning:.35,reflexes:.25},build:{passing:.5,defending:.3,leadership:.2},overlap:{pace:.38,stamina:.32,passing:.3},deep:{passing:.5,defending:.3,leadership:.2},box:{stamina:.4,physical:.25,passing:.2,defending:.15},play:{passing:.55,dribbling:.3,leadership:.15},inside:{shooting:.45,dribbling:.35,pace:.2},target:{physical:.50,shooting:.35,passing:.15},link:{passing:.43,dribbling:.27,shooting:.3}};
+ const normal={GK:{reflexes:.4,handling:.3,positioning:.3},CB:{defending:.6,physical:.25,pace:.15},FB:{defending:.4,pace:.35,stamina:.25},DM:{defending:.45,passing:.3,physical:.25},CM:{passing:.45,dribbling:.3,stamina:.25},W:{pace:.4,dribbling:.4,passing:.2},ST:{shooting:.60,physical:.2,pace:.2}};
+ const group=p=>p==="GK"?"GK":p==="CB"||p==="SW"?"CB":/^(LB|RB|LWB|RWB)$/.test(p)?"FB":/^(CDM|DM)$/.test(p)?"DM":/^(LW|RW|LM|RM)$/.test(p)?"W":/^(ST|CF|LF|RF)$/.test(p)?"ST":"CM";
+ const ability=(p,k)=>Number.isFinite(p.stats?.[k])?clamp(p.stats[k],1,109):clamp(p.overall||65,1,109);
+ const weighted=(p,w)=>Object.entries(w).reduce((n,[k,v])=>n+ability(p,k)*v,0);
+ const label=n=>n>=85?"매우 적합":n>=72?"적합":n>=58?"보통":"부적합";
+ function roleFit(p,position=p.position,role=p.tacticalRole||"normal"){
+  const allowed=root.FIFOSLineup?.roleOptions(position)||{normal:[]};
+  if(!Object.hasOwn(allowed,role))role="normal";
+  const weights=roles[role]||normal[group(position)],fit=Number.isFinite(p.positionFit)?p.positionFit:(root.FIFOSLineup?.fit(p,position)??1);
+  const score=fit<=0?0:Math.round(clamp((75+(weighted(p,weights)-(p.overall||65))*1.45)*fit,0,99));
+  return {score,label:label(score),role,keys:Object.keys(weights),attributes:Object.keys(weights).map(k=>attributes[k]),execution:role==="normal"?0:clamp((score-72)/8,-3.5,3.5)};
+ }
+ function styleFit(p,position,detail,tactic){
+  const d=normalize(detail),g=group(position),req=[];
+  const add=(w,weight=1)=>req.push({w,weight});
+  if(d.pressing==="high"&&g!=="GK")add({stamina:.5,pace:.25,defending:.25});
+  if(d.line==="high"&&["CB","FB","DM"].includes(g))add({pace:.5,defending:.35,physical:.15});
+  if(d.passing==="short"||d.approach==="possession")add(g==="GK"?{kicking:1}:{passing:.7,dribbling:.3});
+  if(d.passing==="direct"||d.approach==="counter")add(g==="GK"?{kicking:1}:["ST","W"].includes(g)?{pace:.55,shooting:.25,dribbling:.2}:{passing:.7,pace:.3});
+  if(d.tempo==="fast"&&g!=="GK")add({stamina:.4,passing:.35,pace:.25});
+  if(d.width==="wide"&&["W","FB"].includes(g))add({pace:.4,dribbling:.3,passing:.3});
+  if(d.fullbacks==="overlap"&&g==="FB")add(roles.overlap);
+  if(tactic==="ultraAttacking"&&g!=="GK")add({stamina:.55,pace:.25,passing:.2});
+  if(!req.length)return {score:75,label:label(75),execution:0,keys:[]};
+  const quality=req.reduce((n,r)=>n+weighted(p,r.w)*r.weight,0)/req.reduce((n,r)=>n+r.weight,0);
+  const fit=Number.isFinite(p.positionFit)?p.positionFit:(root.FIFOSLineup?.fit(p,position)??1);
+  const score=Math.round(clamp((75+(quality-(p.overall||65))*1.5)*fit,0,99));
+  return {score,label:label(score),execution:clamp((score-72)/12,-2.5,2),keys:[...new Set(req.flatMap(r=>Object.keys(r.w)))]};
+ }
+ function execution(p,position,role,detail,tactic){
+  const r=roleFit(p,position,role),t=styleFit(p,position,detail,tactic);
+  const stat=k=>clamp(ability(p,k)+(r.keys.includes(k)?r.execution:0)+(t.keys.includes(k)?t.execution:0),1,109);
+  return {role:r,style:t,stat};
+ }
+ function teamFit(team,detail,tactic,plan){
+  const by=new Map(team.players.map(p=>[p.id,p])),slots=plan&&root.FIFOSLineup.slots(plan.formation);
+  const rows=(plan?plan.ids:team.startingXI).map((id,i)=>{const p=by.get(id);if(!p)return null;const position=slots?slots[i].position:p.position,role=plan?root.FIFOSLineup.roleAt(plan,i):p.tacticalRole||"normal";return {id,position,role,roleFit:roleFit(p,position,role).score,styleFit:styleFit(p,position,detail,tactic).score};}).filter(Boolean);
+  const mean=k=>Math.round(rows.reduce((n,p)=>n+p[k],0)/Math.max(1,rows.length));
+  return {role:mean("roleFit"),style:mean("styleFit"),rows};
+ }
  function summary(d){const t=normalize(d);return Object.entries(GROUPS).map(([k,g])=>g.label+" "+g.options[t[k]][0]).join(" · ");}
- root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset};
+ root.FIFOSTactics={GROUPS,DEFAULT,normalize,effects,summary,counterPreset,isCounterPreset,roleFit,styleFit,execution,teamFit};
 })(globalThis);
