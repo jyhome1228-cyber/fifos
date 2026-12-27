@@ -79,7 +79,7 @@ console.log("PASS: 148-player pool, ticket rules, exact odds, repeat acquisition
  // Exercise the actual game.js delegated click path with a simulated DOM and real career storage.
  const vm=require("node:vm"),listeners=new Map(),node={innerHTML:"",addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}};
  const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
- const ctx=vm.createContext({URL,console,localStorage:mem,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},setTimeout:()=>1,clearTimeout(){},window:null});
+ const ctx=vm.createContext({URL,console,localStorage:mem,document:{addEventListener(){},getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},setTimeout:()=>1,clearTimeout(){},window:null});
  ctx.window=ctx;
  vm.runInContext(fs.readFileSync(path.join(__dirname,"../data/player-profiles.js"),"utf8"),ctx);
  for(const s of ["engine.js","player-packs.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../game",s),"utf8"),ctx);
