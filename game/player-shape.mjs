@@ -90,12 +90,12 @@ export function sculpt(base,positions,shape,look){
    // through the laces instead of leaving a ledge over the toes.
    const boot=1-fade(.105,.162,y),toe=fade(.04,.173,z);
    const axis=.178+.012*toe;
-   u-=side*(ax-axis)*(.092+.048*toe)*boot;
+   u-=side*(ax-axis)*(.074+.049*toe)*boot;
    const instep=fade(.045,.126,y);
    const rear=-.053+.05*fade(.084,.0995,y)-.018*fade(.0995,.115,y);
    const fore=.173-.05*fade(.084,.0995,y)-.018*fade(.0995,.115,y);
    const t=clamp((z-rear)/(fore-rear),0,1);
-   const heel=-.074+.033*instep,tip=.19-.142*instep;
+   const heel=-.074+.033*instep,tip=.185-.137*instep;
    w+=boot*(heel+(tip-heel)*t-z);
    v-=boot*(.108*(z+.025)+.018*toe*band(.02,.078,.09,.125,y));
   }
@@ -123,6 +123,18 @@ export function sculpt(base,positions,shape,look){
    const rim=band(-.033,-.022,.002,.021,z);
    u+=side*ear*(-.002*rim-.006*fade(-.004,.021,z));
    v-=.0015*ear*rim;
+  }
+  // Taper the forearm to the wrist, leaving the grip and joint centres intact.
+  if(y>.82&&y<1.31&&ax>.22){
+   const arm=fade(.22,.25,ax),fore=band(1.01,1.073,1.135,1.23,y);
+   const wrist=band(.915,.963,.99,1.05,y),palm=band(.83,.88,.905,.964,y);
+   const axis=clamp(.394-(y-.97)*.52,.255,.424);
+   u+=side*(ax-axis)*arm*(.048*fore-.075*wrist-.042*palm);
+   w+=(z+.006)*arm*(.085*fore-.055*wrist+.12*palm);
+  }
+  if(y>.17&&y<.62){
+   const calf=band(.21,.33,.39,.49,y);
+   w-=.006*calf*(1-fade(-.054,.01,z));
   }
   positions.setXYZ(i,u,v,w);
  }
