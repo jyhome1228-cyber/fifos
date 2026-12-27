@@ -12,10 +12,10 @@ function harness(speed,reduced=false){
  const tick=t=>callback(t);tick(0);
  const unit=3000/speed;
  tick(unit*.1);assert(Math.abs(s.spatialProgress-.75)<1e-7,"shot approach must retain normal rate");assert.equal(s.goalScene,undefined);
- tick(unit*.2);assert.equal(reveals,1);assert.equal(s.spatialProgress,.82);assert(s.goalScene);assert.equal(s.goalScene.durationMs,reduced?Math.round(1650/Math.sqrt(Math.max(1,speed/2))):({1:3550,2:3550,4:3067})[speed]);
+ tick(unit*.2);assert.equal(reveals,1);assert.equal(s.spatialProgress,.82);assert(s.goalScene);assert.equal(s.goalScene.durationMs,reduced?Math.round(1650/Math.sqrt(Math.max(1,speed/2))):({1:3550,1.5:3550,2:3550,4:3067})[speed]);
  const duration=s.goalScene.durationMs;tick(unit*.2+duration-1);assert(s.goalScene);tick(unit*.2+duration+unit*.06);assert.equal(s.goalScene,null);assert(Math.abs(s.spatialProgress-.88)<1e-7);assert.equal(reveals,1);
 }
-for(const speed of [1,2,4]){harness(speed);harness(speed,true);}
+for(const speed of [1,1.5,2,4]){harness(speed);harness(speed,true);}
 (async()=>{
  const {buildFor,sculpt}=await import("../player-shape.mjs");
  const points=[[.09,.04,.12],[.33,1.2,.05],[.13,1.2,.14],[.14,1,.08],[.07,1.73,.09],[0,1.8,.01]];
@@ -28,5 +28,5 @@ for(const speed of [1,2,4]){harness(speed);harness(speed,true);}
  assert(values[4][0]<points[4][0],"smaller head width");
  assert(values.flat().every(Number.isFinite));assert.equal(out.needsUpdate,true);
  assert(buildFor({id:"lean",heightCm:180,weightKg:60}).width<buildFor({id:"heavy",heightCm:180,weightKg:90}).width);
- console.log("PASS: normal shot rate at 1×/2×/4×, exact goal crossing, group celebration and reduced motion, single event, stable restart, athletic mesh and contact points");
+ console.log("PASS: normal shot rate at 1×/1.5×/2×/4×, exact goal crossing, group celebration and reduced motion, single event, stable restart, athletic mesh and contact points");
 })().catch(e=>{console.error(e);process.exitCode=1});

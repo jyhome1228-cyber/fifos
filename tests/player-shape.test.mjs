@@ -128,3 +128,31 @@ for(const id of ['scorer','substitute','scorer']){
   }
  }
 }
+
+// Both lobes turn inward towards the jaw and the helix stays above them.
+assert.equal(slot.ears.parent.name,'head');
+const earPoints=slot.ears.geometry.attributes.position;
+for(const side of [-1,1]){
+ let lobe=0,rim=0,root=Infinity;
+ for(let i=0;i<earPoints.count;i++){
+  const x=side*earPoints.getX(i),y=earPoints.getY(i);
+  if(x<=0)continue;
+  if(y<1.64)lobe=Math.max(lobe,x);
+  if(y>1.665)rim=Math.max(rim,x);
+  root=Math.min(root,x);
+ }
+ assert.ok(root<.052&&lobe>.06&&lobe<rim-.003&&rim<.085);
+}
+
+// Reuse the same rig for a broad and a narrow face, as on a substitution.
+slot.positions=base.clone();
+const widths=[];
+for(const id of ['ENG4-A-08','ENG4-Q-17','ENG4-A-08']){
+ sculpt(base,slot.positions,buildFor({id}));
+ const before=slot.positions.array.slice();
+ fit(slot,{cut:1});
+ assert.deepEqual(slot.positions.array,before);
+ widths.push(new T.Vector3().setFromMatrixScale(slot.ears.matrix).x);
+}
+assert.ok(widths[1]>widths[0]);
+assert.equal(widths[0],widths[2]);

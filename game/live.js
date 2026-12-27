@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
- const SPEEDS=[1,2,4],DURATION=90,MAX_SUBS=5,MAX_WINDOWS=3;
+ const SPEEDS=[1.5,2,4],DURATION=90,MAX_SUBS=5,MAX_WINDOWS=3;
  const blank=()=>({goals:0,shots:0,onTarget:0,xg:0});
  const round=n=>Math.round(n*100)/100;
  function snapshot(fixture,minute){
@@ -41,7 +41,7 @@
    const ownHome=fixture.home===previous.clubId,team=league.teams.find(t=>t.id===previous.clubId),opponent=league.teams.find(t=>t.id===(ownHome?fixture.away:fixture.home)),plan=next.lineup,detail=next.detailTactics,home=ownHome?team:opponent,away=ownHome?opponent:team;
    if(interactive&&!quick)root.FIFOSAI.warmOrders?.();
    const initial=quick?{trace:[],frames:[]}:captured||root.FIFOSAI.run(home,away,previous,fixture,plan,tactic,detail,[],true);
-   return {previous,next,fixture,league,weather,trace:initial.trace,frames:initial.frames,initialPlan:plan,initialTactic:tactic,initialDetail:detail,actions:[],minute:0,speed:1,paused:false,halftime:false,finished:false,saveError:"",team,opponent,ownHome,plan,tactic,detail,changes:[],windows:[],subCount:0,selectedOut:null,selectedIn:null,actionError:""};
+   return {previous,next,fixture,league,weather,trace:initial.trace,frames:initial.frames,initialPlan:plan,initialTactic:tactic,initialDetail:detail,actions:[],minute:0,speed:2,paused:false,halftime:false,finished:false,saveError:"",team,opponent,ownHome,plan,tactic,detail,changes:[],windows:[],subCount:0,selectedOut:null,selectedIn:null,actionError:""};
   }
  }
  function fitnessAt(s){return root.FIFOSAI.at(s.trace,s.fixture.report.incidents,s.minute);}

@@ -178,17 +178,16 @@ export function applyLook(ctx,look={},source=null,regions=null){
     const collar=!back?ramp(166,179,y)*ramp(199,184,y)*ramp(39,30,d):0;
     const m=Math.max(ear*.68,edge,nape,collar*.48);
     if(!m)continue;
-    const line=135-.012*d*d+2*Math.sin(.31*d);
-    // Fade the temples at the meeting point of the two UV islands.
-    const sideburn=ramp(30,42,d)*ramp(108,78,y+2*Math.sin(d*.67));
-    const radius=Math.hypot((d-40+(y-101)*.055)/6.2,(y-103)/15);
-    const pinna=ramp(1.1,.7,radius)*(back?.42:1);
-    const hairMix=(back?ramp(line+10,line-8,y):Math.max(sideburn,ramp(40,46,d)*ramp(131,111,y)))*(1-pinna);
-    const shade=.76+.15*ramp(133,172,y)+.05*ramp(42,29,d)-.046*collar;
+    // Both UV islands cross the temple near d=44. Match the colour
+    // and slope there, with a softer falloff above the ear and nape.
+    const rim=ramp(29,44,d),grain=Math.sin(.73*d+.41*y+h%13);
+    const hairEdge=back?132-38*ramp(18,44,d):68+26*rim;
+    const sideburn=back?0:ramp(31,36,d)*ramp(42,38,d)*ramp(108,87,y);
+    const hairMix=shaved?0:Math.max(sideburn*.84,ramp(14,-13,y-hairEdge-1.35*grain));
+    const shade=.79+.12*ramp(133,172,y)+.04*ramp(42,29,d)-.046*collar;
     for(let c=0;c<3;c++){
-     const strand=shaved?face[c]*.78:locks[c]*.82;
-     const fold=pinna*(.108*ramp(.16,.77,radius)-.108*ramp(.72,.13,radius)+.052*ramp(1,.2,Math.abs(radius-.5)*7));
-     pixels[k+c]+=Math.max(m,pinna,ear)*(face[c]*(shade+fold)*(1-hairMix)+strand*hairMix-pixels[k+c]);
+     const strand=locks[c]*(.87+.06*grain);
+     pixels[k+c]+=Math.max(m,ear)*(face[c]*shade*(1-hairMix)+strand*hairMix-pixels[k+c]);
     }
    }
   }

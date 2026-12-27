@@ -11,6 +11,7 @@ const required=P.managerProgress(c).required;
 const weekday=Date.parse("2026-12-23T03:00:00Z");
 for(let i=1;i<=required;i++){
  const live=L.create(c,league,"balanced");
+ assert.deepEqual(L.SPEEDS,[1.5,2,4]);assert.equal(live.speed,2);
  L.finish(live);
  const f=live.fixture;
  assert.equal(f.report.engine,"spatial-v1");

@@ -74,18 +74,32 @@ export function makeHair(cut){
 // Paired pinnae in the head bind frame. Concentric rings model the
 // bowl, inner ridge, helix and the edge that tucks into the scalp.
 function ears(){
- const pos=[],rgb=[],idx=[],segments=20;
+ const pos=[],rgb=[],idx=[],segments=24;
  for(const side of [-1,1]){
+  // Recess the concha, roll the helix into the skull and taper the
+  // lobe towards the cheek. The last ring sits beneath the skin.
   const start=pos.length/3;
-  for(const [radius,width,shade] of [[0,.078,.43],[.30,.079,.52],[.49,.082,.79],[.64,.081,.61],[.82,.085,.91],[.96,.082,.78],[1,.070,.51]]){
+  const rings=[[.04,.071,.53],[.27,.072,.61],[.45,.075,.85],[.62,.074,.69],
+   [.78,.078,.95],[.91,.078,.99],[1,.075,.88],[.97,.064,.83],[.78,.049,.76]];
+  for(const [radius,width,shade] of rings){
    for(let i=0;i<segments;i++){
-    const a=i*2*Math.PI/segments,up=Math.cos(a),y=radius*up;
-    const z=radius*Math.sin(a)*(.013+.003*up)-.005*y;
-    pos.push(side*(width-.003-.002*y-.004*Math.sin(a)*radius),1.652+.027*y,.009+z+.003*(1-radius));
-    const light=(.27+.66*shade)*(.94+.13*y+.09*Math.sin(a));
-    rgb.push(light,light*.88,light*.83);
+    const a=i*2*Math.PI/segments,y=radius*Math.cos(a),f=radius*Math.sin(a);
+    const lobe=Math.max(0,-y),tragus=Math.max(0,f)*(1-Math.abs(y));
+    const z=f*(.0125+.0028*y)-.004*y;
+    const ridge=Math.max(0,1-Math.abs(radius-.44)*5);
+    // The forward notch and fork of the antihelix break up an oval rim.
+    const notch=Math.max(0,f)*Math.exp(-42*(y+.24)**2);
+    const fork=Math.exp(-54*(f+.18-.52*y)**2)*Math.max(0,1-Math.abs(y-.42)*3);
+    const bend=Math.max(y,0);
+    const x=width-.004*bend**3-.008*lobe*lobe-.002*f+.003*tragus
+     +.0015*ridge*(1-f)+.002*fork-.003*notch;
+    pos.push(side*x,1.659+.025*y,.009+z+.002*(1-radius)-.003*notch);
+    const light=(shade+.12*ridge*(y-f)+(.91-shade)*lobe*lobe
+     +.17*fork-.19*notch+.13*tragus)*(.91+.04*y+.055*f-.14*Math.max(0,-f));
+    rgb.push(light,light*.93,light*.89);
     const j=pos.length/3-1,k=i+1===segments?j+1-segments:j+1;
     if(j>=start+segments)idx.push(j-segments,j,k,k,k-segments,j-segments);
+    else if(i>=2)idx.push(start,j-1,j);
    }
   }
  }
@@ -110,6 +124,21 @@ export function hairFitter(collect){
    mesh.matrixAutoUpdate=false;
    mesh.matrix.multiplyMatrices(skeleton.boneInverses[i],slot.skin.bindMatrix);
    skeleton.bones[i].add(mesh);
+  }
+  // Fit both ears to the sculpted temples once per player. An identical
+  // width leaves the concha inside wider heads and floats on narrow ones.
+  if(slot.positions&&slot.earRevision!==slot.positions.version){
+   const p=slot.positions;
+   let width=0;
+   for(let k=0;k<p.count;k++){
+    if(Math.abs(p.getY(k)-1.664)<.012&&Math.abs(p.getZ(k)-.01)<.011)
+     width=Math.max(width,Math.abs(p.getX(k)));
+   }
+   const scale=Math.max(.91,Math.min(1.18,(width+.002)/.072));
+   slot.ears.matrix.multiplyMatrices(skeleton.boneInverses[i],slot.skin.bindMatrix);
+   slot.ears.matrix.scale(new T.Vector3(scale,1,1));
+   slot.ears.matrixWorldNeedsUpdate=true;
+   slot.earRevision=p.version;
   }
   const skin=look.skin||[194,138,108];
   slot.ears.material.color.setRGB(skin[0]/255,skin[1]/255,skin[2]/255,T.SRGBColorSpace);
