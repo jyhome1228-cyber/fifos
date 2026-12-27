@@ -4091,6 +4091,7 @@ function scheduleKickoff(s,second){
 function scheduleFirstKickoff(s){scheduleKickoff(s,false);}
 function scheduleSecondKickoff(s){scheduleKickoff(s,true);}
 function beginHalftime(s){
+ window.ForzaStadium?.halftime?.();
  clearSpatialPopup(s);s.halftimeBreak=true;s.halftimeShown=true;s.paused=true;s.halftimeDeadline=(window.performance?.now?.()??Date.now())+HALFTIME_MS;spatialLast=null;
  renderLive();
 }

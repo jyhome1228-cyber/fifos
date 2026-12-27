@@ -3,7 +3,7 @@
  let on=true,ctx,started=false,loop,session;
  try{on=localStorage.getItem("fe-stadium")!=="off"}catch{}
  const decoded={},buffers={},seen=new WeakSet(),active=new Set();
- const tracks={kickoff:"pip8",crowd:"stands8"};
+ const tracks={kickoff:"offside",pip:"pip8",crowd:"stands8"};
  const allowed=()=>on&&!document.hidden;
  function load(id){
   return buffers[id]??=fetch(new URL((tracks[id]||id)+".mp3",root)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(b=>decoded[id]=b).catch(()=>{delete buffers[id]});
@@ -17,7 +17,7 @@
   }catch{}
  }
  let cheer,epoch=0,page;
- async function play(id,level,rate=1){
+ async function play(id,level,rate=1,delay=0){
   if(!allowed()||!ctx)return;
   const stamp=epoch,time=performance.now(),buffer=decoded[id]||await load(id);
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
@@ -47,7 +47,7 @@
   source.connect(gain).connect(ctx.destination);
   active.add(source);
   source.onended=()=>{active.delete(source);if(source===cheer)cheer=null};
-  source.start(t,id==="goal"?.095:0);
+  source.start(t+delay,id==="goal"?.095:id==="kickoff"?.258:0);
  }
  function stop(){
   epoch++;for(const source of active)source.stop();active.clear();loop=cheer=null;
@@ -76,7 +76,22 @@
   if(id==="lobby"&&!buffers.matchday)load("matchday");
   if(id&&!loop)play(id,id==="lobby"?.115:id==="matchday"?.21:.133);
  }
- function event(e){
+ const fouls=new Set();
+ let lastPip=-Infinity;
+ function whistle(count){
+  const now=performance.now();
+  const gap=count>1?Math.max(0,.34-(now-lastPip)/1000):0;
+  for(let i=0;i<count;i++)play("pip",.235,i===2?.92:1,gap+i*.32);
+  lastPip=now;
+ }
+ function event(e,stage=e?.stage){
+  // Cards and restarts share the incident ID. A penalty review can come first.
+  if(e&&(["foul","yellow","red","freekick","penalty"].includes(e.type)||
+    (e.type==="var"&&e.subject==="penalty"&&stage==="checking"))){
+   const key=e.decisionId||[e.minute,e.at].join(":");
+   if(!fouls.has(key)){fouls.add(key);whistle(1)}
+   return;
+  }
   if(e?.type!=="goal"||seen.has(e))return;
   seen.add(e);
   play("goal",e.side==="home"?.37:.32);
@@ -107,9 +122,10 @@
  window.ForzaStadium={
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current)stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
-  prepare(){if(on&&ctx)for(const id of ["kickoff","crowd","goal"])load(id)},
-  entry(){sync();this.prepare()},
-  kickoff(){sync();play("kickoff",.23,.97)},
-  final(){sync()},frame(){},event,stop
+  prepare(){if(on&&ctx)for(const id of ["kickoff","pip","crowd","goal"])load(id)},
+  entry(){fouls.clear();lastPip=-Infinity;sync();this.prepare()},
+  kickoff(){sync();play("kickoff",.235,.84)},
+  halftime(){whistle(2)},
+  final(){whistle(3);sync()},frame(){},event,stop
  };
 })();
