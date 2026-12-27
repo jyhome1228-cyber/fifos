@@ -12,7 +12,15 @@ const canStartLeague=l=>!!l?.ready&&(!firstCareerRestricted()||l.id==="ENG3");
 const currentLeague=()=>leagues.find(l=>l.id===state.league), rawClub=id=>leagues.flatMap(l=>l.teams).find(t=>t.id===id)||legendaryTeams?.find(t=>t.id===id)||challengerTeams?.find(t=>t.id===id);
 const seasonLeagues=s=>window.FIFOSWorldSeason.leagues(s,leagues);
 const careerLeague=s=>{const l=seasonLeagues(s).find(x=>x.id===s?.leagueId);return window.FIFOSRoster?.withLeague(s,l)||l;};
+// Resolve each roster once during a synchronous dashboard render. Do not
+// retain the map across transfers, training, navigating, or live matches.
+let dashboardTeams=null;
 const byClub=id=>{
+ if(!dashboardTeams||state.page!=="dashboard")return resolveClub(id);
+ if(!dashboardTeams.has(id))dashboardTeams.set(id,resolveClub(id));
+ return dashboardTeams.get(id);
+};
+const resolveClub=id=>{
  // A live fixture already has its two registered squads. Resolving each past
  // commentary entry through withTeam would replay the career ledgers again.
  if(state.page==="live"&&liveSession&&!liveSession.finished&&id){
@@ -256,7 +264,7 @@ function clubTint(t){
  return 'style="--club-color:'+GAME_UI_NAVY.ui+';--club-ui:'+GAME_UI_NAVY.ui+';--club-accent:'+GAME_UI_NAVY.accent+'"';
 }
 function applyClubTheme(){
- const t=state.page==="wizard"&&state.step>=4?byClub(state.club):["dashboard","live","prematch","match-loading","postmatch"].includes(state.page)?byClub(state.career?.clubId):null;
+ const t=state.page==="wizard"&&state.step>=4?rawClub(state.club):["dashboard","live","prematch","match-loading","postmatch"].includes(state.page)?rawClub(state.career?.clubId):null;
  el.style.setProperty("--theme-brand",GAME_UI_NAVY.brand);
  el.style.setProperty("--theme-ui",GAME_UI_NAVY.ui);
  // Keep the existing layout and contrast rules; only the palette is fixed.
@@ -2393,7 +2401,8 @@ function frameStatus(){
  const ep=window.FIFOSEnhancement?.ledger(s)?.balance;
  const progress=window.FIFOSPlayerPacks?.managerProgress(s);
  const level=progress?'<div class="frame-manager-level" title="다음 감독 레벨까지 '+(progress.required-progress.progress)+' XP · 레벨업 티켓 4~10장"><b>LV. '+progress.level+'</b><span>'+progress.progress+' / '+progress.required+' XP</span><i style="--manager-progress:'+progress.progress/progress.required*100+'%"></i></div>':"";
- bar.innerHTML='<div class="frame-team">'+logo(t,"frame-mark")+'<strong>'+esc(t.nameKo)+'</strong><span>'+(managerBadge(s)?managerBadge(s)+" · ":"")+esc(managerSalutation(s.manager))+'</span></div>'+level+'<div class="frame-season">'+esc(s.season)+' 시즌</div>'+(Number.isFinite(ep)?'<div class="frame-ep" title="보유 EP"><b>'+num(ep)+'</b> EP</div>':'')+'<div class="frame-tickets" title="선수팩 티켓">'+careerIcon("ticket")+'<b>'+num(ticketBalance(s))+'</b> 티켓</div>'+(window.ClubDesk?giftButton(s):"");
+ const markup='<div class="frame-team">'+logo(t,"frame-mark")+'<strong>'+esc(t.nameKo)+'</strong><span>'+(managerBadge(s)?managerBadge(s)+" · ":"")+esc(managerSalutation(s.manager))+'</span></div>'+level+'<div class="frame-season">'+esc(s.season)+' 시즌</div>'+(Number.isFinite(ep)?'<div class="frame-ep" title="보유 EP"><b>'+num(ep)+'</b> EP</div>':'')+'<div class="frame-tickets" title="선수팩 티켓">'+careerIcon("ticket")+'<b>'+num(ticketBalance(s))+'</b> 티켓</div>'+(window.ClubDesk?giftButton(s):"");
+ if(bar._frameMarkup!==markup||!bar.firstChild){bar.innerHTML=markup;bar._frameMarkup=markup;}
 }
 function careerNav(tab,t){
  const active=CAREER_NAV.find(n=>n.tabs.includes(tab))||CAREER_NAV[0];
@@ -3456,6 +3465,10 @@ function handlePackAction(b){if(state.page!=="dashboard"||(!["packs","cards"].in
  return false;
 }
 function dashboard(){
+ dashboardTeams=new Map();
+ try{return paintDashboard();}finally{dashboardTeams=null;}
+}
+function paintDashboard(){
  const s=state.career,l=careerLeague(s),t=l?.teams.find(x=>x.id===s.clubId);if(!t){state.error="현재 데이터에서 구단을 찾을 수 없습니다.";state.page="saves";return saveList()}
  const fixtures=s.fixtures.filter(f=>f.home===t.id||f.away===t.id), next=nextExtra(s)||fixtures.find(f=>f.round>=s.round);let current;try{current=savedLineup(s,t)}catch{current=lineup.defaultPlan(t)}
 
@@ -3725,7 +3738,7 @@ function preferredMatchView(session){
  }catch{return "2d";}
 }
 function matchViewButtons(s,prematch=false){
- const capable=!!s.frames?.length,mode=capable&&(s.matchView==="3d")?"3d":"2d";
+ const capable=s.opening||!!s.frames?.length,mode=capable&&(s.matchView==="3d")?"3d":"2d";
  return '<div class="match-view-picker" role="group" aria-label="경기 화면 선택"><span>'+(prematch?"경기 화면":"보기")+'</span>'+["2d","3d"].map(v=>'<button type="button" data-match-view="'+v+'" aria-pressed="'+(mode===v)+'" '+(!capable&&v==="3d"?"disabled":"")+'>'+v.toUpperCase()+'</button>').join("")+'</div>';
 }
 function matchCameraButtons(s){
@@ -3744,7 +3757,7 @@ function syncMatchView(s,status,message=""){
  const stage=el.querySelector(".broadcast-pitch-wrap");if(stage)stage.dataset.view=status;
 }
 function chooseMatchView(s,mode){
- if(!["2d","3d"].includes(mode)||mode==="3d"&&!s.frames?.length)return;
+ if(!["2d","3d"].includes(mode)||mode==="3d"&&!s.opening&&!s.frames?.length)return;
  s.recoveryView=false;s.matchView=mode;try{localStorage.setItem("forza.matchView",mode);}catch{}
  if(state.page==="prematch"){
   if(mode==="3d")window.FIFOSMatchDisplay?.preload(s).catch(()=>{});
@@ -4825,7 +4838,9 @@ function renderMatchLoading(){
 function startPrematchKickoff(s){
  if(liveSession!==s||state.page!=="prematch"||prematchStep!==2||s.minute!==0||s.finished)return;
  clearMatchLoading();s.paused=true;s.matchDuration=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?MATCH_LOADING_MS/3:MATCH_LOADING_MS;s.matchLoadingStarted=matchLoadingNow();
- state.page="match-loading";render();stageMatchPitch(s);
+ state.page="match-loading";render();
+ if(s.opening)s.roundReady.then(()=>{if(liveSession===s&&state.page==="match-loading"&&s.next)stageMatchPitch(s);});
+ else stageMatchPitch(s);
  const finish=()=>{
   matchLoadingTimer=null;
   if(liveSession!==s||state.page!=="match-loading"||s.finished)return;
@@ -5028,6 +5043,7 @@ function legendaryCommit(session){
 let preparingMatch=false;
 function requestMatch(quick=false){
  if(preparingMatch||state.page!=="dashboard")return;
+ if(!quick&&!nextExtra(state.career))return beginLive(false);
  if(state.lineupDirty||typeof HTMLDialogElement==="undefined")return beginLive(quick);
  const career=state.career,tab=state.tab,overlay=document.createElement("dialog");
  overlay.className="match-preparing";
@@ -5068,10 +5084,11 @@ async function beginLive(quick=false){if(state.lineupDirty){state.tab="lineup";s
  validateContractLineup(prev,l.teams.find(t=>t.id===prev.clubId));
  if(quick&&(due||!quickLeft(prev)))throw Error(due?"컵과 플레이오프는 직접 진행하세요.":"직접 한 경기를 마치면 빠른 진행 2회가 충전됩니다.");
  if(due&&!playableCup(due))throw Error("대회 상대 선수단을 불러올 수 없습니다.");
- const session=due?cupMatch(prev,due):await live.create(prev,l,state.tactic,quick,true,kickoffWeather(prev,prev.fixtures.find(f=>f.round===prev.round&&[f.home,f.away].includes(prev.clubId))),{preview:!quick,traceOnly:quick&&fatigueAutoEnabled()});
+ const pendingSession=due?cupMatch(prev,due):live.create(prev,l,state.tactic,quick,true,kickoffWeather(prev,prev.fixtures.find(f=>f.round===prev.round&&[f.home,f.away].includes(prev.clubId))),{instant:!quick,traceOnly:quick&&fatigueAutoEnabled()});
+ const session=pendingSession?.then?await pendingSession:pendingSession;
  if(quick)await quickFatigue(session);
  if(state.career!==prev){session.cancelled=true;return;}
- liveSession=session;liveSession.quick=quick;liveSession.uiManager="sub";liveSession.matchView=liveSession.frames?.length?preferredMatchView(liveSession):"2d";if(!quick&&liveSession.matchView==="3d")window.FIFOSMatchDisplay?.preload(liveSession).catch(()=>{});if(quick){state.page="live";live.finish(liveSession);return commitLive();}liveSession.paused=true;prematchStep=0;prematchSide=liveSession.ownHome?"home":"away";prematchReturn=null;state.page="prematch";window.ForzaStadium?.entry();render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.error=err.message||"경기 시작 실패";render();}}
+ liveSession=session;liveSession.quick=quick;liveSession.uiManager="sub";liveSession.matchView=(liveSession.opening||liveSession.frames?.length)?preferredMatchView(liveSession):"2d";if(!quick&&liveSession.matchView==="3d")window.FIFOSMatchDisplay?.preload(liveSession).catch(()=>{});if(quick){state.page="live";live.finish(liveSession);return commitLive();}liveSession.paused=true;prematchStep=0;prematchSide=liveSession.ownHome?"home":"away";prematchReturn=null;state.page="prematch";window.ForzaStadium?.entry();render();el.querySelector("#pm-stage-title")?.focus?.({preventScroll:true});}catch(err){stopLivePitch();liveSession=null;state.page="dashboard";state.error=err.message||"경기 시작 실패";render();}}
 function closeFulltime(){
  if(fulltimeTimer!==null){clearTimeout(fulltimeTimer);fulltimeTimer=null;}
  el.querySelector("#match-fulltime")?.remove();
@@ -5106,7 +5123,12 @@ function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s|
  if(s.legendaryBase)return legendaryCommit(s);
  if(s.cupBase)return cupCommit(s.cupBase,s.fixture,s.initialPlan.ids);
  const tournament=crown(s.previous);
- const saved=payMatch(cupSave(live.forStorage(s),tournament),s.fixture,false,s.previous,s.initialPlan.ids);saved.quickLeft=s.quick?Math.max(0,quickLeft(s.previous)-1):2;
+ let saved=payMatch(cupSave(live.forStorage(s),tournament),s.fixture,false,s.previous,s.initialPlan.ids);
+ // Batch the season objectives with the match save instead of serializing
+ // the entire career again when the manager dismisses the result.
+ const missions=window.FIFOSOnboardingMissions;
+ if(missions&&s.team?.players?.length)saved=missions.syncSeason(missions.visit(saved),s.team.players);
+ saved.quickLeft=s.quick?Math.max(0,quickLeft(s.previous)-1):2;
  const newFinal=tournament?.champion===s.previous.clubId&&tournament.rounds.length>(s.previous.crownCup?.rounds.length||0)?tournament.rounds.at(-1).fixtures[0]:null;
  s.cupFinal=ownCupVictory(newFinal,s.previous.clubId)?newFinal:null;core.update(careerStorage(),s.previous,saved);s.next=saved;}catch(err){s.saveError=err.message||"결과 저장 실패";return renderLive();}const fixture=s.next.fixtures.find(f=>f.round===s.fixture.round&&f.home===s.fixture.home&&f.away===s.fixture.away)||s.fixture;showPostmatch(fixture,s.next);
  if(s.cupFinal)crownShow(s.cupFinal,true)
@@ -5228,6 +5250,28 @@ function renderPostmatch(){
  el.innerHTML='<section class="workspace postmatch-shell" aria-labelledby="postmatch-heading"><header class="postmatch-header"><h1 id="postmatch-heading" tabindex="-1">경기 결과</h1><span>'+esc(cupLabel(f))+'</span></header><div class="postmatch-body">'+matchReport(f,s)+ratingPanel(f)+'</div><footer class="postmatch-actions"><span>경기 결과 저장 완료</span>'+firstMatchAction(button(f.competition==="STAR-CHALLENGER"?"다음으로 · 순위표":f.competition==="LEGENDARY"?"다음으로 · 대진표":"다음으로 · 홈","postmatch-next","button primary"),"result",postMatch.firstMatchGuide)+'</footer><dialog id="crown-show" aria-label="컵 대회 결과"></dialog></section>';
  el.querySelector("#postmatch-heading")?.focus?.({preventScroll:true});
 }
+function missionOverlay(key){
+ const button=el.querySelector('[data-onboard-toggle="'+key+'"]'),panel=el.querySelector("#om-body-"+key);
+ if(!button||!panel)return;
+ const dialog=document.createElement("dialog");
+ dialog.className="mission-layer";
+ const title=button.closest("section").getAttribute("aria-label");
+ dialog.setAttribute("aria-label",title);
+ dialog.innerHTML='<header><strong></strong><button type="button" class="om-fold" autofocus>접기 −</button></header>';
+ dialog.querySelector("strong").textContent=title;
+ panel.before(dialog);dialog.append(panel);panel.hidden=false;
+ button.setAttribute("aria-expanded","true");
+ dialog.querySelector("button").onclick=()=>dialog.close();
+ dialog.addEventListener("click",e=>{
+  if(e.target===dialog)dialog.close();
+ });
+ dialog.onclose=()=>{
+  if(!dialog.isConnected)return;
+  panel.hidden=true;dialog.before(panel);dialog.remove();
+  button.setAttribute("aria-expanded","false");button.focus({preventScroll:true});
+ };
+ dialog.showModal();
+}
 function finishPostmatch(tab="overview"){
  if(state.page!=="postmatch")return;
  const finished=postMatch?.fixture;
@@ -5238,23 +5282,28 @@ function finishPostmatch(tab="overview"){
  queueManagerRewards();
 }
 let lastScreenKey="";
+const syncedDashboards=new WeakSet();
 function render(){
  if(!["live","prematch","match-loading"].includes(state.page)&&liveSession)window.ForzaStadium?.stop();
  clearTacticPlayerDrag();if(state.page!=="dashboard"||state.tab!=="lineup")state.lineupSwapSource="";
  if(state.page==="dashboard"){
   const c=state.career,M=window.FIFOSOnboardingMissions;
   if(c){try{
+   const visited=M?M.visit(c):c;
+   if(!syncedDashboards.has(visited)){
    const players=byClub(c.clubId)?.players||[];
-   const current=window.FIFOSRoster?.reconcileOffice?.(c,players)??c;
-   const next=M?M.syncSeason(M.visit(current),players):current;
-   if(next!==c){core.update(careerStorage(),c,next);state.career=next;readSaves();}state.missionSaveError="";}catch(err){state.missionSaveError=err.message;}}
+   const current=window.FIFOSRoster?.reconcileOffice?.(visited,players)??visited;
+   const next=M?M.syncSeason(current,players):current;
+   if(next!==c){core.update(careerStorage(),c,next);state.career=next;readSaves();}
+   if(players.length)syncedDashboards.add(next);
+   }state.missionSaveError="";}catch(err){state.missionSaveError=err.message;}}
   window.ClubDesk?.syncWeekend?.();
  }
  if(state.page!=="dashboard"||state.tab!=="world"){
   state.historyReturn=null;
   if(state.worldSeason){state.worldSeason=null;state.worldLeague=null}
  }
- const key=[state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed)window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="match-loading")return renderMatchLoading();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="account")renderAccount();else if(state.page==="account-import")renderAccountImport();else if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);}else launch();}
+ const key=[state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed&&(window.scrollX||window.scrollY))window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="match-loading")return renderMatchLoading();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="account")renderAccount();else if(state.page==="account-import")renderAccountImport();else if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);}else launch();}
 function opsDialog(title,body,action="확인",manage=false,onAccept=null,confirmation="",seasonHeader=""){
  return new Promise(resolve=>{
   const d=document.createElement("dialog");
@@ -5471,14 +5520,14 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards","packs"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(b.dataset.specialView)return selectSpecialView(b);if(b.dataset.legendary)return legendaryAction(b.dataset.legendary);if(b.dataset.challenger)return challengerAction(b.dataset.challenger);if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(handleGrowthAction(b))return;if(handleBulkCard(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
  if(state.page==="dashboard"&&state.tab==="overview"&&(b.dataset.onboardToggle||b.dataset.onboardDay)){
   const M=window.FIFOSOnboardingMissions,c=state.career;
-  if(b.dataset.onboardToggle)M.toggle(c,b.dataset.onboardToggle);else M.selectDay(c,b.dataset.onboardDay);
-  return render();
+  if(b.dataset.onboardToggle)return missionOverlay(b.dataset.onboardToggle);
+  M.selectDay(c,b.dataset.onboardDay);render();return missionOverlay("daily");
  }
  if(b.dataset.onboardTour&&state.page==="dashboard"){
   const c=state.career,action=b.dataset.onboardTour,step=c?.welcomeTour?.step;
   if(Number.isInteger(step)&&step<3&&["club","squad","done"].includes(action)){try{const next={...c,welcomeTour:{version:1,step:action==="club"?Math.max(step,1):action==="squad"?Math.max(step,2):3}};core.update(careerStorage(),c,next);state.career=next;state.tab=action==="done"?"overview":action;readSaves();render();}catch(err){opsNote(err.message||"안내 저장 실패");}}return;
  }
- if(b.dataset.onboardSeasonSelect&&state.page==="dashboard"&&state.tab==="overview"){window.FIFOSOnboardingMissions.selectSeason(state.career,b.dataset.onboardSeasonSelect);return render();}
+ if(b.dataset.onboardSeasonSelect&&state.page==="dashboard"&&state.tab==="overview"){window.FIFOSOnboardingMissions.selectSeason(state.career,b.dataset.onboardSeasonSelect);render();return missionOverlay("season");}
  if((b.dataset.onboardClaim||b.dataset.onboardDaily||b.dataset.onboardSeason)&&state.page==="dashboard"&&state.tab==="overview"){
   try{
    const c=state.career,M=window.FIFOSOnboardingMissions,id=b.dataset.onboardSeason||b.dataset.onboardDaily||b.dataset.onboardClaim;

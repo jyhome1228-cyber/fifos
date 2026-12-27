@@ -35,6 +35,35 @@
   const advance=interactive?root.FIFOSMatch.advanceRoundAsync:root.FIFOSMatch.advanceRound;
   // The preview only needs our completed fixture. Keep the remaining
   // round private until all the other results and recovery are ready.
+  // Show the actual opening XIs before simulating. The result and the
+  // frame buffer stay private until the whole round is ready.
+  if(interactive&&!quick&&options.instant){
+   const f=previous.fixtures.find(x=>x.round===previous.round&&[x.home,x.away].includes(previous.clubId));
+   if(!f)throw Error("진행할 경기가 없습니다.");
+   const team=league.teams.find(t=>t.id===previous.clubId),ownHome=f.home===team.id;
+   const opponent=league.teams.find(t=>t.id===(ownHome?f.away:f.home));
+   const plan=root.FIFOSDiscipline.plan(team,previous.lineup,previous.discipline,previous.fitness);
+   const other=root.FIFOSAI.prepare(opponent,previous).plan,report={};
+   for(const side of ["home","away"]){
+    const xi=(side==="home")===ownHome?plan:other,slots=root.FIFOSLineup.slots(xi.formation);
+    report[side+"Formation"]=xi.formation;
+    report[side+"XI"]=xi.ids.map((id,i)=>({id,position:slots[i].position}));
+   }
+   const fixture={...(root.FIFOSReferees?.attach(previous,f)||f),report};
+   const s={previous,league,weather,team,opponent,ownHome,fixture,plan,tactic,minute:0,paused:true,
+    frames:[],opening:true,next:null};
+   const capture=run=>{captured=run;};
+   capture.preview=true;
+   capture.cancelled=()=>s.cancelled;
+   const paint=new Promise(resolve=>root.requestAnimationFrame?root.requestAnimationFrame(()=>setTimeout(resolve,0)):resolve());
+   s.roundReady=paint.then(async()=>{
+    if(s.cancelled)return;
+    const next=await advance(previous,league,tactic,capture);
+    if(s.cancelled)return;
+    Object.assign(s,assemble(next),{paused:true,opening:false});
+   }).catch(error=>{s.roundError=error;});
+   return s;
+  }
   if(interactive&&!quick&&options.preview){
    return new Promise((resolve,reject)=>{
     let session,ready;

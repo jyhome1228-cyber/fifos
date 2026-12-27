@@ -57,7 +57,7 @@
  function isFolded(c,section){const key=prefKey(c,section);if(folded.has(key))return folded.get(key);try{return root.localStorage?.getItem(key)==="1"}catch{return false}}
  function toggle(c,section){if(!["debut","daily","season"].includes(section))return;const key=prefKey(c,section),value=!isFolded(c,section);folded.set(key,value);try{root.localStorage?.setItem(key,value?"1":"0")}catch{}}
  function selectDay(c,id){if(DAY_BY_ID.has(id))selected.set(c.id,id);}
- function toggleMarkup(c,section){const open=!isFolded(c,section);return '<button type="button" class="om-fold" data-onboard-toggle="'+section+'" aria-expanded="'+open+'" aria-controls="om-body-'+section+'">'+(open?"접기":"펼치기")+'<span aria-hidden="true">'+(open?"−":"+")+'</span></button>';}
+ function toggleMarkup(c,section){const open=false;return '<button type="button" class="om-fold" data-onboard-toggle="'+section+'" aria-expanded="'+open+'" aria-controls="om-body-'+section+'">'+(open?"접기":"펼치기")+'<span aria-hidden="true">'+(open?"−":"+")+'</span></button>';}
  function reward(c,id){return BY_ID.get(id)||DAY_BY_ID.get(id)||SEASON_BY_ID.get(id);}
  function receipts(c){return [...new Set(c.onboardingMissions?.version===1&&Array.isArray(c.onboardingMissions.claimed)?c.onboardingMissions.claimed:[])].filter(id=>BY_ID.has(id));}
  function facts(c){
@@ -147,7 +147,7 @@
   const records=seasonRecords(c),seasons=Object.keys(records).sort().reverse();if(!seasons.length)return "";
   const pending=seasons.find(s=>s!==c.season&&seasonRows(c,s).some(m=>m.done&&!m.claimed));
   const active=seasons.includes(seasonSelected.get(c.id))?seasonSelected.get(c.id):pending||c.season;
-  const rows=seasonRows(c,active),done=rows.filter(m=>m.done).length,ready=rows.filter(m=>m.done&&!m.claimed).length,closed=isFolded(c,"season");
+  const rows=seasonRows(c,active),done=rows.filter(m=>m.done).length,ready=rows.filter(m=>m.done&&!m.claimed).length,closed=true;
   const nav=seasons.length>1?'<div class="om-season-nav" aria-label="시즌 선택">'+seasons.map(s=>'<button type="button" class="om-fold '+(s===active?'is-current':'')+'" data-onboard-season-select="'+safe(s)+'" aria-pressed="'+(s===active)+'">'+safe(s)+(seasonRows(c,s).some(m=>m.done&&!m.claimed)?' · 보상':'')+'</button>').join("")+'</div>':"";
   const list=rows.map(m=>{
    const detail=m.id==="youth"&&!m.done&&m.best?m.detail+' · '+safe(m.best.name)+' '+Math.min(5,m.best.played)+'/5경기, '+Math.min(2,m.best.pt)+'/2 PT':m.detail;
@@ -168,14 +168,14 @@
 
  function label(m){return [m.ep?m.ep.toLocaleString("ko-KR")+" EP":"",m.tickets?"티켓 "+m.tickets+"장":"",...Object.entries(m.packs||{}).map(([id,n])=>({premium:"70+ 선수팩",legendary:"80+ 선수팩",sc60:"스타 챌린저 60+",sc70:"스타 챌린저 70+",special85:"85+ 스페셜팩"}[id]||id)+" "+n+"개")].filter(Boolean).join(" · ");}
  function view(c){
-  const s=status(c),closed=isFolded(c,"debut"),ready=s.rows.filter(m=>m.done&&!m.claimed).length+(s.finalReady?1:0),next=s.rows.find(m=>m.done&&!m.claimed)||s.rows.find(m=>!m.done);
+  const s=status(c),closed=true,ready=s.rows.filter(m=>m.done&&!m.claimed).length+(s.finalReady?1:0),next=s.rows.find(m=>m.done&&!m.claimed)||s.rows.find(m=>!m.done);
   if(s.finalClaimed)return '<section class="hub-panel onboarding-missions om-complete" aria-label="신규 감독 미션"><svg class="om-medal" viewBox="0 0 40 44" aria-hidden="true"><path fill="#142e4b" d="M2 3h36v21q0 9-18 18Q2 33 2 24Z"/><path fill="none" stroke="#e7c980" stroke-width="1.5" d="M6 7h28v17q0 6-14 14Q6 30 6 24Z"/><path fill="none" stroke="#fff" stroke-width="3" d="m12 20 6 6 10-12"/></svg><div class="om-receipt"><h2>신규 감독 미션 완료</h2><p>모든 보상을 받았습니다.</p></div><div class="om-count" aria-label="전체 미션 완료"><b>'+MISSIONS.length+'</b> / '+MISSIONS.length+'</div></section>';
   const action=m=>m.claimed?'<span class="om-claimed">수령 완료</span>':m.done?'<button type="button" class="om-claim" data-onboard-claim="'+m.id+'">보상 받기</button>':'<button type="button" class="om-go" data-tab="'+m.tab+'">'+m.action+'</button>';
   const rows=s.rows.map(m=>'<li class="om-row '+(m.done?'is-done':'')+(m.id===next?.id?' is-next':'')+'"><span class="om-check" aria-hidden="true">'+(m.done?'✓':'')+'</span><div class="om-copy"><strong>'+m.title+'</strong><small>'+m.detail+'</small></div><span class="om-reward">'+label(m)+'</span>'+action(m)+'</li>').join("");
   return '<section class="hub-panel onboarding-missions" aria-label="신규 감독 미션"><header class="om-header"><div><h2>신규 감독 미션</h2><p>'+(ready?'받을 수 있는 보상 '+ready+'개':s.complete?'모든 미션 달성! 남은 보상을 수령하세요.':'첫 시즌을 시작하며 다음 목표를 달성하세요.')+'</p></div><div class="om-head-actions"><div class="om-count"><b>'+s.finished+'</b> / '+MISSIONS.length+'</div>'+toggleMarkup(c,"debut")+'</div></header><div id="om-body-debut" '+(closed?"hidden":"")+'><div class="om-track" role="progressbar" aria-label="신규 감독 미션 진척도" aria-valuemin="0" aria-valuemax="'+MISSIONS.length+'" aria-valuenow="'+s.finished+'"><i style="width:'+s.finished/MISSIONS.length*100+'%"></i></div><ul class="om-list">'+rows+'</ul><footer class="om-final"><div><strong>모든 미션 완료 보상</strong><small>'+label(FINAL)+'</small></div><button type="button" class="om-claim" data-onboard-claim="complete" '+(s.finalReady?'':'disabled')+'>'+ (s.finalReady?'특별 보상 받기':'모든 미션 보상 수령 후 지급')+'</button></footer></div></section>';
  }
  function dailyView(c){
-  const s=dailyStatus(c),closed=isFolded(c,"daily"),active=s.rows.find(m=>m.id===selected.get(c.id))||s.rows.find(m=>m.open&&m.done&&!m.claimed)||s.rows[Math.max(0,s.day-1)];
+  const s=dailyStatus(c),closed=true,active=s.rows.find(m=>m.id===selected.get(c.id))||s.rows.find(m=>m.open&&m.done&&!m.claimed)||s.rows[Math.max(0,s.day-1)];
   const dayButtons=s.rows.map(m=>'<button type="button" class="om-day '+(m.id===active.id?'active ':'')+(m.claimed?'is-paid':'')+'" data-onboard-day="'+m.id+'" aria-pressed="'+(m.id===active.id)+'"><b>'+m.day+'일차</b><span>'+(m.claimed?'수령 완료':m.done?'보상 가능':m.open?'진행 가능':'접속 대기')+'</span></button>').join("");
   const available=active.claimed?'<span class="om-claimed">수령 완료</span>':active.done?'<button type="button" class="om-claim" data-onboard-daily="'+active.id+'">보상 받기</button>':active.open?'<button type="button" class="om-go" data-tab="'+active.tab+'">'+active.action+'</button>':'<span class="om-day-wait">이전 접속일 이후 순차 진행</span>';
   const ready=s.rows.filter(m=>m.done&&!m.claimed).length;
