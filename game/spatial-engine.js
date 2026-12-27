@@ -671,9 +671,9 @@
   const error=clamp(1.8-skillDelta(p.pass)*.04,.7,3);
   point.y+=(rng()-rng())*error;
   // Mix driven volleys with lofted headers on the same open run.
-  const driven=len<24&&q.vx*d>.65&&clearSpace(point,opponents)>2&&rng()<.58;
+  const driven=len<26&&q.vx*d>.5&&clearSpace(point,opponents)>2&&rng()<.67;
   const travelTime=driven?clamp(len/21,.72,1.05):clamp(len/18,1.05,2.05);
-  kick(w,p,point,"pass",rng,{origin,receiver:q.id,travelTime,targetHeight:driven?.58:1.60,cross:true,loft:true});
+  kick(w,p,point,"pass",rng,{origin,receiver:q.id,travelTime,targetHeight:driven?.77:1.60,cross:true,loft:true});
   w.phase="측면 크로스";
   return true;
  }
@@ -1519,10 +1519,16 @@
   const close=nearest(defenders,p),pressure=close?distance(close,p):25;
   // A defender chasing from behind can tackle, but cannot block a shot
   // through an open lane. Commit to the run before entering finishing range.
+  // A shoulder-to-shoulder chase is not cover. Project the defender
+  // onto the actual line of the finish, excluding runners already beaten.
+  const channel=p.row>0&&d<23&&dy<10&&forward>1.5&&defenders.every(o=>{
+   const dx=o.x-p.x,oy=o.y-p.y,u=(dx*vx+oy*vy)/l2;
+   return dx*p.dir<-.25||u<0||u>1.04||Math.hypot(dx-u*vx,oy-u*vy)>1.85+.75*u;
+  });
   const through=p.row>0&&forward<29&&dy<12&&d<30&&lane.every(o=>depth(o,p.dir)<depth(p,p.dir)-.35)&&
    defenders.every(o=>depth(o,p.dir)<depth(p,p.dir)-.35||distance(p,o)>3.4);
   const one=p.row>0&&forward<18&&dy<11&&d<19&&through&&pressure>2;
-  return {d,forward,dy,pressure,one,through,clear:!lane.length,keeper:opponents.find(o=>o.row===0)};
+  return {d,forward,dy,pressure,one,through:through||channel,clear:!lane.length,keeper:opponents.find(o=>o.row===0)};
  }
  // A foot finish needs a run-in, not a single frame of positive velocity
  // immediately after a stop or a turn. Test the intended line again after
@@ -1547,7 +1553,7 @@
   // rebound. A blocked shot further out still respects the recovery time.
   if(c.forward<10&&c.dy<7)return p.hold>.15;
   if(c.through&&c.d>17.5&&c.pressure>4&&c.keeper&&distance(p,c.keeper)>10&&p.hold<.85)return false;
-  if(clearShot)return p.hold>.19;
+  if(clearShot||c.through&&c.d<16)return p.hold>.19;
   if(c.through)return false;
   if(p.hold<=.37||time-p.lastShot<=cooldown)return false;
   // Outside ordinary finishing distance, only a genuinely open, central
@@ -1618,8 +1624,11 @@
   const out=g?depth(g,g.dir):0,gap=W-depth(origin,p.dir)-out;
   const chip=one&&!followUp&&!sitter&&out>4.3&&gap>3.7&&gap<12.5&&dy<8&&Math.abs(projected)<2.55&&
    c.pressure>2.8&&rng()<clamp(.16+(out-5)*.025+skillDelta(accuracy)*.003,.09,.33);
-  if(chip)point.y=34+clamp(sign*.85+error*.6*w.dispersion,-4.2,4.2);
-  if(!pk&&!fk&&!header&&(needsTurn(p)||!strideAligned(p,point.x-origin.x,point.y-origin.y,.48))){
+  if(chip)point.y=34+clamp(sign*.85+error*.42*w.dispersion,-4.2,4.2);
+  // Redirect a falling ball with a planted support foot, even across
+  // the run. Do not require the four-step straight sprint of a ground shot.
+  if(set?.volley)point.y=34+sign*1.95+error*w.dispersion*clamp(.53+(75-accuracy)*.004+(c.pressure<2?.14:0),.42,.8);
+  if(!pk&&!fk&&!header&&!set?.volley&&(needsTurn(p)||!strideAligned(p,point.x-origin.x,point.y-origin.y,one?.40:.48))){
    p.tx=goal(p.dir).x;p.ty=34;w.phase="슈팅 준비";return false;
   }
   p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
@@ -2151,7 +2160,7 @@
      // The keeper can spread their arms/leg before the full dive. Reach
      // grows with actual keeper skill and available reaction time, keeping
      // a powerful placed finish dangerous without making it unstoppable.
-     const block=1.21+skillDelta(p.keeper)*.008;
+     const block=1.14+skillDelta(p.keeper)*.008;
      const diveSpeed=6.0+skillDelta(p.reflexes)*.014;
      if(lateral>block+extension*diveSpeed)continue;
     }
@@ -2161,8 +2170,8 @@
     (f.attempted??=[]).push(p.id);
     if(keeper){
      const penalty=f.restart==="penalty";
-     const base=penalty ? .22 : f.restart==="freekick" ? .64 : f.header ? .64 :
-      f.chance==="one-on-one" ? .612-.137*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
+     const base=penalty ? .22 : f.volley ? .61 : f.restart==="freekick" ? .64 : f.header ? .64 :
+      f.chance==="one-on-one" ? .565-.155*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
      // A second effort before the keeper gets set is harder to hold.
      const recovery=w.parry?.id===p.id?clamp((w.parry.rise+.64-w.time)/.9,0,1):0;
      const matchup=penalty ? 0 : .008+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
@@ -2277,7 +2286,9 @@
     // Only strike a descending cross within reach. A runner moving
     // backwards must bring it down rather than head through his own body.
     const header=b.vz<=0&&height>=1.32&&height<=2.5&&intercept.vx*intercept.dir>=-.5;
-    const volley=b.vz<=0&&height<1.05&&(chance.clear||height>.24&&chance.pressure>2.1&&intercept.shoot>=63)&&chance.d<17&&!needsTurn(intercept);
+    const sideFinish=height>.24&&height<1.16&&intercept.vx*intercept.dir>-.4&&chance.pressure>1.45&&
+     (chance.clear||intercept.shoot>=66)&&chance.dy<11;
+    const volley=b.vz<=0&&chance.d<17&&(sideFinish||height<=.24&&chance.clear&&!needsTurn(intercept));
     if(chance.d<18&&(header||volley)&&shoot(w,intercept,sides[other(f.side)],rng,
        {kind:f.restart,header,volley:volley&&height>.24,height,point:{x:b.x,y:b.y},assistId:f.playerId,decisionId:f.decisionId})){
      if(aerial)w.lastStrike.aerial=aerial;
