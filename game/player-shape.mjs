@@ -54,12 +54,14 @@ export function sculpt(base,positions,shape,look){
    const cheekbone=band(1.63,1.652,1.665,1.679,y)*fade(.025,.055,ax);
    u+=x*front*(.025*cheekbone-.031*temple);
    w+=front*(.0018*cheekbone-.0016*temple);
+   const taper=band(1.566,1.583,1.61,1.64,y)*fade(.019,.05,ax);
+   u-=x*front*taper*(.027-.18*(jaw-1));
    const ridge=band(1.655,1.675,1.688,1.709,y)*centre;
    const lower=band(1.585,1.597,1.603,1.614,y)*(1-fade(.01,.03,ax));
    w+=front*(ridge*(.003+.0015*(shape.bridge||0))-.002*lower);
    u+=x*front*(.019*cheek-.026*socket-.018*jawline);
    const lips=band(1.596,1.61,1.625,1.642,y)*(1-fade(.012,.036,ax));
-   w+=front*(.005*nose*(shape.bridge||0)+.003*lips+.003*(shape.brow||0)*socket);
+   w+=front*(.005*nose*(shape.bridge||0)+.003*lips+.002*(shape.brow||0)*socket);
    v+=front*(.004*socket*(shape.brow||0)-.005*chin*(shape.chinLength||0));
    if(!look?.bald){
     u-=.006*sweep*crown;
@@ -68,7 +70,7 @@ export function sculpt(base,positions,shape,look){
    const forehead=fade(1.65,1.765,y);
    w+=.020*forehead+.008*chin*front-.004*nose*front;
    v-=.006*chin*front;
-   w+=front*(.004*cheek-.0035*socket-.003*chin)-.003*throat;
+   w+=front*(.0035*cheek-.0026*socket-.002*chin)-.003*throat;
   }else if(y>.62){
    const body=1-fade(.182,.275,ax);
    const shoulder=band(1.21,1.347,1.426,1.5,y)*(1-fade(.22,.30,ax));
