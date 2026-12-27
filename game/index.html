@@ -80,57 +80,182 @@
 <script defer src="./pack-sfx.js?v=1-reveal11-stage12-packs13"></script>
   <meta name="robots" content="index,follow,max-image-preview:large">
 <script type="application/ld+json" data-nw-seo="2026-12-26">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","@id":"https://forzaeleven.com/#game","name":"FORZA ELEVEN","alternateName":"포르자일레븐","url":"https://forzaeleven.com/game/","description":"가상의 유럽 축구 리그에서 구단·선수단·전술·시즌을 운영하는 PC·모바일 웹 축구 감독 시뮬레이션.","genre":"Football management simulation","gamePlatform":"Web browser","inLanguage":"ko"},{"@type":"WebSite","@id":"https://forzaeleven.com/#website","url":"https://forzaeleven.com/","name":"FORZA ELEVEN · 포르자일레븐","inLanguage":"ko"},{"@type":"WebPage","@id":"https://forzaeleven.com/game/#webpage","url":"https://forzaeleven.com/game/","name":"포르자일레븐 | 축구 감독 게임","description":"구단을 선택하고 선발 명단을 짜세요. 경기 중 전술과 교체로 승부를 바꾸고 리그 우승에 도전하세요.","inLanguage":"ko","isPartOf":{"@id":"https://forzaeleven.com/#website"},"about":{"@id":"https://forzaeleven.com/#game"}}]}</script>
-<link rel="stylesheet" href="./award-xi.css?v=1"><link rel="stylesheet" href="./special-competition-ui.css?v=2-live-qa-trophy2"><link rel="stylesheet" href="../premium-player-cards.css?v=collector4-relief-whitekick1-studio2"><link rel="stylesheet" href="./cup-trophy-art.css?v=2-league3d1"><style>html.fe-watching,html.fe-watching body{overflow:hidden!important}
-#live-broadcast .broadcast-pitch-wrap.fe-focus{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;background:#051327!important;z-index:2147483600!important;border:0!important;padding:0!important;display:grid!important;place-items:center!important}
-#live-broadcast .fe-focus #broadcast-pitch,#live-broadcast .fe-focus #broadcast-pitch3d{position:absolute!important;inset:0!important;margin:auto!important;width:min(100vw,167.74dvh)!important;height:min(100dvh,59.62vw)!important;max-width:none!important;max-height:none!important}
-.fe-focus-bar{position:absolute;right:max(7px,env(safe-area-inset-right));bottom:max(7px,env(safe-area-inset-bottom));z-index:10000;display:flex;align-items:center;background:#06152be8;color:white;font:700 13px Pretendard,sans-serif;font-variant-numeric:tabular-nums}
-#live-broadcast .fe-focus-bar button{display:grid;place-items:center;min-width:36px;height:36px;background:transparent;color:white;border:0;padding:0 9px;font:inherit;cursor:pointer}
-#live-broadcast .fe-focus-bar button:hover{background:#ffffff25}
-.fe-focus-time{padding:0 10px}
-#live-broadcast .broadcast-pitch-wrap:not(.fe-focus) .fe-focus-bar :is(.fe-focus-time,.fe-focus-pause),.broadcast-pitch-wrap:not(.fe-focus) .fe-expand path+path,.fe-focus .fe-expand path:first-child{display:none!important}
-html.fe-watching #game-app #live-broadcast{animation:none!important;transform:none!important;opacity:1!important}
-</style><script>(()=>{
+<link rel="stylesheet" href="./award-xi.css?v=1"><link rel="stylesheet" href="./special-competition-ui.css?v=2-live-qa-trophy2"><link rel="stylesheet" href="../premium-player-cards.css?v=collector4-relief-whitekick1-studio2"><link rel="stylesheet" href="./cup-trophy-art.css?v=2-league3d1"><style>
+html.fe-watching,html.fe-watching body{overflow:hidden!important}
+html.fe-watching :is(body,#game-app,#game-app *:has(#live-broadcast)){
+ transform:none!important;filter:none!important;contain:none!important;animation:none!important;perspective:none!important}
+html.fe-watching #game-app #live-broadcast{
+ --edge:max(10px,2vmin);--top:calc(var(--edge) + env(safe-area-inset-top));--bottom:calc(var(--edge) + env(safe-area-inset-bottom));
+ --left:calc(var(--edge) + env(safe-area-inset-left));--right:calc(var(--edge) + env(safe-area-inset-right));
+ position:fixed!important;inset:0!important;margin:0!important;padding:0!important;border:none!important;
+ width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;
+ animation:none!important;transform:none!important;opacity:1!important;display:block!important;overflow:clip!important;background:#051327!important;z-index:2147483600!important}
+.fe-watching #game-app #live-broadcast :is(.broadcast-layout,.broadcast-left,.broadcast-right,.broadcast-pitch-card){
+ display:contents!important;container-type:normal!important}
+.fe-watching #game-app #live-broadcast :is(.broadcast-topbar,.broadcast-stadium,.broadcast-pitch-heading,.broadcast-pitch-caption,.broadcast-analysis,.broadcast-officials,.broadcast-event-dock,.mobile-play-nav,#broadcast-feed){display:none!important}
+#game-app #live-broadcast .broadcast-pitch-wrap.fe-focus{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important;
+ max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;background:#051327!important;
+ z-index:1!important;border:0!important;padding:0!important;display:block!important;overflow:hidden!important}
+#game-app #live-broadcast .fe-focus :is(#broadcast-pitch,#broadcast-pitch3d){
+ position:absolute!important;inset:0!important;margin:auto!important;width:min(100%,167.742dvh)!important;height:min(100%,59.6154vw)!important;max-width:none!important;max-height:none!important}
+.fe-focus-bar{position:absolute;right:var(--right,7px);bottom:var(--bottom,7px);z-index:10000;display:flex;align-items:center;background:#06152bf5;color:white;font:700 13px Pretendard,sans-serif}
+#live-broadcast .fe-focus-bar button{display:grid;place-items:center;min-width:40px;height:40px;background:transparent;color:white;border:0;padding:0 10px;font:inherit;cursor:pointer}
+#live-broadcast .fe-focus-bar button:is(:hover,[aria-expanded=true]){background:#25486b}
+#live-broadcast .fe-focus-bar button:disabled{opacity:.55}
+#live-broadcast .broadcast-pitch-wrap:not(.fe-focus) .fe-focus-bar>:not(.fe-expand),.broadcast-pitch-wrap:not(.fe-focus) .fe-expand path+path,.fe-focus .fe-expand path:first-child{display:none!important}
+.fe-watching #game-app #live-broadcast :is(#broadcast-command,#broadcast-manager){
+ position:absolute!important;inset:auto var(--right) calc(var(--bottom) + 48px) auto!important;display:block!important;
+ width:min(395px,100% - var(--left) - var(--right))!important;min-width:0!important;min-height:0!important;
+ max-height:calc(100% - var(--bottom) - var(--top) - 48px)!important;overflow:auto!important;overscroll-behavior:contain;
+ box-sizing:border-box;margin:0!important;border:0!important;padding:0!important;background:white;color:#102640;box-shadow:0 6px 25px #00132750;z-index:10!important}
+.fe-watching #game-app #live-broadcast #broadcast-manager{width:min(760px,100% - var(--left) - var(--right))!important}
+.fe-watching #game-app #live-broadcast:not(.fe-orders) #broadcast-command,
+.fe-watching #game-app #live-broadcast #broadcast-manager:empty{display:none!important}
+.fe-tv,.fe-change{position:absolute;left:var(--left,10px);pointer-events:none;z-index:9500;color:#fff;background:#071b34f7;font:700 clamp(12px,1.5vmin,16px)/1.2 Pretendard,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 3px 14px #03112333}
+.fe-tv{top:var(--top);display:flex;align-items:stretch;max-width:calc(100% - var(--left) - var(--right))}
+.fe-tv span{display:block;padding:.66em .8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fe-tv span:first-child{border-left:5px solid var(--broadcast-home)}
+.fe-tv span:nth-child(3){border-right:5px solid var(--broadcast-away)}
+.fe-tv span:nth-child(2){background:#fff;color:#06172e;font-weight:900;letter-spacing:.06em}
+.fe-tv span:nth-child(even){flex:none}
+.fe-tv span:last-child{background:#173957}
+.fe-change{bottom:calc(var(--bottom,6px) + 47px);max-width:80%;padding:10px 16px;border-left:4px solid var(--stripe);font-size:13px}
+.fe-change span{display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fe-change span:first-child{margin:0;color:#bdd3eb;font-size:11px}
+.fe-change span:nth-child(2){color:#80efbe}
+.fe-change span:last-child{color:#ff9a9a}
+@media(prefers-reduced-motion:no-preference){.fe-change{animation:fe-in .24s ease-out}}
+@keyframes fe-in{from{opacity:0;transform:translateX(-12px)}}
+@media(max-width:480px){.fe-tv span{padding:.65em .45em}}
+.fe-watching #game-app #live-broadcast.fe-orders #broadcast-manager{display:none!important}
+#game-app #live-broadcast .broadcast-pitch-wrap{position:relative}
+.fe-watching #game-app #live-broadcast .broadcast-layout #broadcast-command[data-mobile-off]{visibility:visible}
+</style>
+<script>
+(()=>{
  const doc=document;
- let active=null,watch;
+ let root,box,watch,bar,board,orders,pause,manager;
+ const find=s=>root.querySelector(s);
+ function panel(open){
+  root.classList.toggle('fe-orders',open);
+  orders.setAttribute('aria-expanded',String(open));
+  orders.textContent=open?'지시 닫기':'감독 지시';
+ }
  function sync(){
-  if(!active)return;
-  const toggle=doc.querySelector('#broadcast-controls [data-action="live-toggle"]');
-  if(!active.isConnected||!toggle){leave();return}
-  const score=doc.querySelector('.broadcast-score-center');
-  const label=[score?.querySelector('.broadcast-phase')?.innerText,score?.querySelector('strong')?.textContent].join('  ').replace(/\s+/g,' ');
-  const time=active.querySelector('.fe-focus-time'),pause=active.querySelector('.fe-focus-pause');
-  if(time.textContent!==label)time.textContent=label;
+  if(!root)return;
+  const toggle=find('#broadcast-controls [data-action="live-toggle"]');
+  if(!box.isConnected||!toggle){leave();return}
+  const phase=find('.broadcast-phase');
+  const clock=phase?.querySelector('b')?.textContent||'';
+  const added=phase?.querySelector('small')?.textContent.match(/\d+/)?.[0];
+  const half=phase?.textContent.includes('후반')?'후반':phase?.textContent.includes('전반')?'전반':'';
+  const name=side=>find('.broadcast-team.'+side+' .broadcast-team-title strong')?.textContent||'';
+  const score=find('.broadcast-score-center>strong')?.textContent.replace(':',' – ');
+  [name('home'),score,name('away'),[half,clock,added&&!clock.includes('+')?'+'+added:''].filter(Boolean).join(' ')].forEach((value,i)=>{
+   if(board.children[i].textContent!==value)board.children[i].textContent=value||'';
+  });
   if(pause.textContent!==toggle.textContent)pause.textContent=toggle.textContent;
   pause.disabled=toggle.disabled;
+  const current=find('#broadcast-manager-panel');
+  if(current&&!manager)panel(false);
+  manager=!!current;
+  orders.disabled=toggle.disabled;
  }
  function leave(){
-  if(!active)return;
-  const box=active;active=null;watch.disconnect();
+  if(!root)return;
+  const old=root;
+  watch.disconnect();panel(false);
+  board.remove();orders.remove();pause.textContent='';
   box.classList.remove('fe-focus');
   doc.documentElement.classList.remove('fe-watching');
-  box.querySelector('.fe-expand').setAttribute('aria-label','전체화면');
-  if(doc.fullscreenElement===box)doc.exitFullscreen().catch(()=>{});
+  bar.querySelector('.fe-expand').setAttribute('aria-label','전체화면');
+  root=box=watch=bar=board=orders=pause=manager=null;
+  if(doc.fullscreenElement===old)doc.exitFullscreen().catch(()=>{});
   window.dispatchEvent(new Event('resize'));
  }
- doc.addEventListener('fullscreenchange',()=>{if(active&&doc.fullscreenElement!==active)leave()});
- doc.addEventListener('keydown',e=>{if(active&&e.key==='Escape')leave()});
+ doc.addEventListener('fullscreenchange',()=>{if(root&&doc.fullscreenElement!==root)leave()});
+ doc.addEventListener('keydown',e=>{if(root&&e.key==='Escape')leave()});
  doc.addEventListener('click',e=>{
-  const btn=e.target.closest('.fe-expand,.fe-focus-pause');
+  if(root&&e.target.closest('[data-action="live-manage"]'))panel(false);
+  const btn=e.target.closest('.fe-expand,.fe-focus-pause,.fe-order-btn');
   if(!btn)return;
   e.stopPropagation();
-  if(btn.matches('.fe-focus-pause')){doc.querySelector('#broadcast-controls [data-action="live-toggle"]')?.click();return}
-  if(active){leave();return}
-  active=btn.closest('.broadcast-pitch-wrap');
-  active.classList.add('fe-focus');
+  if(btn===pause){find('#broadcast-controls [data-action="live-toggle"]')?.click();return}
+  if(btn===orders){panel(!root.classList.contains('fe-orders'));return}
+  if(root){leave();return}
+  root=btn.closest('#live-broadcast');
+  box=btn.closest('.broadcast-pitch-wrap');
+  bar=btn.parentElement;
+  pause=bar.querySelector('.fe-focus-pause');
+  orders=doc.createElement('button');
+  orders.type='button';orders.className='fe-order-btn';orders.setAttribute('aria-controls','broadcast-command');
+  bar.prepend(orders);panel(false);
+  board=doc.createElement('div');board.className='fe-tv';
+  board.innerHTML='<span></span><span></span><span></span><span></span>';
+  box.append(board);
+  box.classList.add('fe-focus');
   doc.documentElement.classList.add('fe-watching');
   btn.setAttribute('aria-label','전체화면 종료');
   watch=new MutationObserver(sync);
-  watch.observe(doc.querySelector('#game-app')||doc.body,{childList:true,subtree:true,characterData:true});
+  watch.observe(root.parentElement,{childList:true});
+  for(const id of ['score','manager','controls'])watch.observe(find('#broadcast-'+id),{childList:true,subtree:true,characterData:true});
   sync();
-  if(active&&doc.fullscreenEnabled&&active.requestFullscreen)active.requestFullscreen().catch(()=>{});
+  if(root&&doc.fullscreenEnabled&&root.requestFullscreen)root.requestFullscreen().catch(()=>{});
   window.dispatchEvent(new Event('resize'));
  },true);
-})();</script></head><body class="game"><div id="forza-intro" role="status" aria-label="FORZA ELEVEN 게임 시작"><div class="forza-intro-mark"><img src="./forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55" fetchpriority="high" draggable="false"></div><section class="forza-intro-partners" aria-label="FORZA ELEVEN 게임 내 공식 스폰서 30개"><h2>OUR PARTNERS</h2><div class="forza-sponsor-grid"><img src="../public/assets/brand/sponsors/SP001.svg" alt="VELTRON" decoding="async"><img src="../public/assets/brand/sponsors/SP002.svg" alt="NORDVANE" decoding="async"><img src="../public/assets/brand/sponsors/SP003.svg" alt="MEROVIA" decoding="async"><img src="../public/assets/brand/sponsors/SP004.svg" alt="AXENOR" decoding="async"><img src="../public/assets/brand/sponsors/SP005.svg" alt="ORBENTIS" decoding="async"><img src="../public/assets/brand/sponsors/SP006.svg" alt="KAVORA" decoding="async"><img src="../public/assets/brand/sponsors/SP007.svg" alt="TERAVOLT" decoding="async"><img src="../public/assets/brand/sponsors/SP008.svg" alt="LUMERIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP009.svg" alt="VELOQ" decoding="async"><img src="../public/assets/brand/sponsors/SP010.svg" alt="ASTREVIA" decoding="async"><img src="../public/assets/brand/sponsors/SP011.svg" alt="SOLVENA" decoding="async"><img src="../public/assets/brand/sponsors/SP012.svg" alt="MIRAVO" decoding="async"><img src="../public/assets/brand/sponsors/SP013.svg" alt="BRENTIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP014.svg" alt="ALDESSA" decoding="async"><img src="../public/assets/brand/sponsors/SP015.svg" alt="VIONEL" decoding="async"><img src="../public/assets/brand/sponsors/SP016.svg" alt="FRESQO" decoding="async"><img src="../public/assets/brand/sponsors/SP017.svg" alt="ORELLAN" decoding="async"><img src="../public/assets/brand/sponsors/SP018.svg" alt="NUVESSA" decoding="async"><img src="../public/assets/brand/sponsors/SP019.svg" alt="TAVIRO" decoding="async"><img src="../public/assets/brand/sponsors/SP020.svg" alt="BELVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP021.svg" alt="KORVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP022.svg" alt="RIVEXA" decoding="async"><img src="../public/assets/brand/sponsors/SP023.svg" alt="MONTIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP024.svg" alt="DREVON" decoding="async"><img src="../public/assets/brand/sponsors/SP025.svg" alt="STELVIC" decoding="async"><img src="../public/assets/brand/sponsors/SP026.svg" alt="AEROVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP027.svg" alt="NOVELTIS" decoding="async"><img src="../public/assets/brand/sponsors/SP028.svg" alt="FERRONEX" decoding="async"><img src="../public/assets/brand/sponsors/SP029.svg" alt="ZENTAVO" decoding="async"><img src="../public/assets/brand/sponsors/SP030.svg" alt="GRAVENOR" decoding="async"></div></section><button type="button" class="intro-skip">건너뛰기</button></div><div class="game-utility-bar" aria-label="게임 공통 메뉴"><a class="entry-home" href="../" aria-label="포르자 일레븐 홈페이지">‹　홈페이지</a><div id="career-status" hidden></div><div class="game-utility-actions"><button type="button" class="game-icon-btn" id="game-logout" aria-label="로그아웃" title="로그아웃"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg></button><button type="button" class="game-icon-btn" id="game-settings-open" aria-label="설정" title="설정" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3h1.5l.55 2.31a7.1 7.1 0 0 1 1.65.95L18 5.55l1.5 2.6-1.73 1.56a7 7 0 0 1 0 1.9L19.5 13.2 18 15.8l-2.3-.72c-.51.4-1.06.72-1.65.95l-.55 2.31h-3l-.55-2.31a7.1 7.1 0 0 1-1.65-.95l-2.3.72-1.5-2.6 1.73-1.59a7 7 0 0 1 0-1.9L4.5 8.15 6 5.55l2.3.72c.51-.4 1.06-.73 1.65-.96L10.5 3Z" transform="translate(0 1.15)"/><circle cx="12" cy="11.85" r="2.6"/></svg></button></div></div><main id="game-app" aria-live="polite"><section class="launch"><h1>감독 커리어</h1><p>리그 데이터를 불러오는 중…</p></section></main><dialog id="game-settings" class="game-settings-dialog" aria-labelledby="game-settings-title"><form method="dialog"><div class="game-settings-head"><h2 id="game-settings-title">설정</h2><button type="submit" aria-label="닫기">×</button></div><label class="game-settings-row"><span>화면 모션 줄이기</span><input type="checkbox" id="game-reduce-motion"></label><label class="game-settings-row"><span>로비 음악 및 경기 효과음</span><input type="checkbox" id="stadium-enabled"></label><nav aria-label="게임 도움말"><a href="../guide/" target="_blank" rel="noopener">게임 방법 <small>새 창에서 보기</small></a><a href="../guide/#account" target="_blank" rel="noopener">계정과 저장 <small>새 창에서 보기</small></a></nav><footer><button type="submit">확인</button></footer></form></dialog><script>
+})();
+</script>
+<script>
+(()=>{
+ // The live feed only contains changes already revealed by the match clock.
+ function mount(){
+  const app=document.getElementById('game-app');
+  let observer,feed,timer;
+  function attach(){
+   const next=app.querySelector('#broadcast-feed');
+   if(next===feed)return;
+   observer?.disconnect();clearTimeout(timer);feed=next;
+   if(!feed)return;
+   const pitch=app.querySelector('.broadcast-pitch-wrap');
+   const seen=new Set(),queue=[];
+   function show(){
+    if(!queue.length||pitch.querySelector('.fe-change')||app.querySelector('#broadcast-manager-panel'))return;
+    const {side,minute,out,incoming}=queue.shift();
+    const team=app.querySelector('.broadcast-team.'+side+' .broadcast-team-title strong')?.textContent||'';
+    const strip=document.createElement('div');
+    strip.className='fe-change';strip.setAttribute('role','status');
+    strip.style.setProperty('--stripe','var(--broadcast-'+side+')');
+    for(const text of [minute+'  ·  '+team+'  선수 교체','▲ IN   '+incoming,'▼ OUT   '+out]){
+     const line=document.createElement('span');line.textContent=text;strip.append(line);
+    }
+    pitch.append(strip);
+    timer=setTimeout(()=>{strip.remove();show()},4600);
+   }
+   function scan(initial){
+    for(const item of feed.querySelectorAll('.broadcast-event')){
+     if(item.querySelector('.broadcast-event-kind')?.textContent!=='교체')continue;
+     const [out,incoming]=item.querySelector('strong').textContent.split(' → ');
+     const side=item.dataset.side,minute=item.querySelector('b').textContent;
+     const key=[side,minute,out,incoming].join('|');
+     if(!incoming||seen.has(key))continue;
+     seen.add(key);
+     if(!initial)queue.push({side,minute,out,incoming});
+    }
+    show();
+   }
+   scan(true);
+   observer=new MutationObserver(()=>scan(false));
+   observer.observe(feed,{childList:true,subtree:true});
+   observer.observe(app.querySelector('#broadcast-manager'),{childList:true});
+  }
+  new MutationObserver(attach).observe(app,{childList:true});
+  attach();
+ }
+ document.addEventListener('DOMContentLoaded',mount);
+})();
+</script>
+</head><body class="game"><div id="forza-intro" role="status" aria-label="FORZA ELEVEN 게임 시작"><div class="forza-intro-mark"><img src="./forza-eleven-wordmark.svg" alt="FORZA ELEVEN" width="434" height="55" fetchpriority="high" draggable="false"></div><section class="forza-intro-partners" aria-label="FORZA ELEVEN 게임 내 공식 스폰서 30개"><h2>OUR PARTNERS</h2><div class="forza-sponsor-grid"><img src="../public/assets/brand/sponsors/SP001.svg" alt="VELTRON" decoding="async"><img src="../public/assets/brand/sponsors/SP002.svg" alt="NORDVANE" decoding="async"><img src="../public/assets/brand/sponsors/SP003.svg" alt="MEROVIA" decoding="async"><img src="../public/assets/brand/sponsors/SP004.svg" alt="AXENOR" decoding="async"><img src="../public/assets/brand/sponsors/SP005.svg" alt="ORBENTIS" decoding="async"><img src="../public/assets/brand/sponsors/SP006.svg" alt="KAVORA" decoding="async"><img src="../public/assets/brand/sponsors/SP007.svg" alt="TERAVOLT" decoding="async"><img src="../public/assets/brand/sponsors/SP008.svg" alt="LUMERIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP009.svg" alt="VELOQ" decoding="async"><img src="../public/assets/brand/sponsors/SP010.svg" alt="ASTREVIA" decoding="async"><img src="../public/assets/brand/sponsors/SP011.svg" alt="SOLVENA" decoding="async"><img src="../public/assets/brand/sponsors/SP012.svg" alt="MIRAVO" decoding="async"><img src="../public/assets/brand/sponsors/SP013.svg" alt="BRENTIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP014.svg" alt="ALDESSA" decoding="async"><img src="../public/assets/brand/sponsors/SP015.svg" alt="VIONEL" decoding="async"><img src="../public/assets/brand/sponsors/SP016.svg" alt="FRESQO" decoding="async"><img src="../public/assets/brand/sponsors/SP017.svg" alt="ORELLAN" decoding="async"><img src="../public/assets/brand/sponsors/SP018.svg" alt="NUVESSA" decoding="async"><img src="../public/assets/brand/sponsors/SP019.svg" alt="TAVIRO" decoding="async"><img src="../public/assets/brand/sponsors/SP020.svg" alt="BELVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP021.svg" alt="KORVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP022.svg" alt="RIVEXA" decoding="async"><img src="../public/assets/brand/sponsors/SP023.svg" alt="MONTIQ" decoding="async"><img src="../public/assets/brand/sponsors/SP024.svg" alt="DREVON" decoding="async"><img src="../public/assets/brand/sponsors/SP025.svg" alt="STELVIC" decoding="async"><img src="../public/assets/brand/sponsors/SP026.svg" alt="AEROVANT" decoding="async"><img src="../public/assets/brand/sponsors/SP027.svg" alt="NOVELTIS" decoding="async"><img src="../public/assets/brand/sponsors/SP028.svg" alt="FERRONEX" decoding="async"><img src="../public/assets/brand/sponsors/SP029.svg" alt="ZENTAVO" decoding="async"><img src="../public/assets/brand/sponsors/SP030.svg" alt="GRAVENOR" decoding="async"></div></section><button type="button" class="intro-skip">건너뛰기</button></div><div class="game-utility-bar" aria-label="게임 공통 메뉴"><a class="entry-home" href="../" aria-label="포르자 일레븐 홈페이지">‹　홈페이지</a><div id="career-status" hidden></div><div class="game-utility-actions"><button type="button" class="game-icon-btn" id="game-logout" aria-label="로그아웃" title="로그아웃"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg></button><button type="button" class="game-icon-btn" id="game-settings-open" aria-label="설정" title="설정" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3h1.5l.55 2.31a7.1 7.1 0 0 1 1.65.95L18 5.55l1.5 2.6-1.73 1.56a7 7 0 0 1 0 1.9L19.5 13.2 18 15.8l-2.3-.72c-.51.4-1.06.72-1.65.95l-.55 2.31h-3l-.55-2.31a7.1 7.1 0 0 1-1.65-.95l-2.3.72-1.5-2.6 1.73-1.59a7 7 0 0 1 0-1.9L4.5 8.15 6 5.55l2.3.72c.51-.4 1.06-.73 1.65-.96L10.5 3Z" transform="translate(0 1.15)"/><circle cx="12" cy="11.85" r="2.6"/></svg></button></div></div><main id="game-app" aria-live="polite"><section class="launch"><h1>감독 커리어</h1><p>리그 데이터를 불러오는 중…</p></section></main><dialog id="game-settings" class="game-settings-dialog" aria-labelledby="game-settings-title"><form method="dialog"><div class="game-settings-head"><h2 id="game-settings-title">설정</h2><button type="submit" aria-label="닫기">×</button></div><label class="game-settings-row"><span>화면 모션 줄이기</span><input type="checkbox" id="game-reduce-motion"></label><label class="game-settings-row"><span>로비 음악 및 경기 효과음</span><input type="checkbox" id="stadium-enabled"></label><nav aria-label="게임 도움말"><a href="../guide/" target="_blank" rel="noopener">게임 방법 <small>새 창에서 보기</small></a><a href="../guide/#account" target="_blank" rel="noopener">계정과 저장 <small>새 창에서 보기</small></a></nav><footer><button type="submit">확인</button></footer></form></dialog><script>
 (function(){
  const splash=document.getElementById("forza-intro"),app=document.getElementById("game-app"),mark=splash.querySelector(".forza-intro-mark img"),partners=[...splash.querySelectorAll(".forza-sponsor-grid img")];
  const background=[document.querySelector(".game-utility-bar"),app].filter(Boolean);
