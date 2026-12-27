@@ -1263,8 +1263,11 @@
     // Cover the inside lane. The second defender shields the goal,
     // the supporting attacker holds a cutback position.
     const defending=p.side===b.flight.side;
-    return {x:clamp(drop.x-d*(defending?2.7:4.2),1,W-1),
-     y:lerp(drop.y,34,defending?.62:.45)};
+    const wide=Math.abs(drop.y-34)>5;
+    // Protect the line behind the first challenge or arrive across goal.
+    const cover=defending?Math.min(3.2,depth(drop,d)*.55):wide?1.8:4.4;
+    const across=defending?34:34+(drop.y<34?2.6:-2.6);
+    return {x:clamp(drop.x-d*cover,1,W-1),y:lerp(drop.y,across,wide?.78:.55)};
    }
    return {x:clamp(drop.x-d*4.8,2,W-2),y:clamp(drop.y+(p.y<drop.y?-4:4),2,H-2)};
   }
@@ -1483,7 +1486,7 @@
    const drag=f?.rebound&&z===0?.94:f?.second&&z===0?.88:f?.rolling?(b.decay??rollDecay):Math.pow(z>0?.992:.977,DT/.20);
    vx*=drag;vy*=drag;
    if(x<0||y<0||x>W||y>H)break;
-   if(z>1.15||step>2&&step%2)continue;
+   if(z>1.15||!f?.rebound&&step>2&&step%2)continue;
    const t=step*DT,inertia=Math.min(t,.55);
    for(const p of list){
     if(f?.playerId===p.id&&(f.keeperBall||f.age+t<(f.deflected?1.35:.65)))continue;
@@ -1499,7 +1502,9 @@
     // On a parry, favour a runner already facing the spill. Release the
     // previous target when a bounce sends the ball behind the runner.
     const approach=f?.rebound?clamp((dx*p.vx+dy*p.vy)/(Math.max(.5,Math.hypot(dx,dy))*pace),-1,1):0;
-    const cost=margin-.18*approach-(f?.rebound&&f.racers?.[p.side]===p.id ? .38*(1+Math.min(0,approach)) : 0);
+    // Anticipate a reachable bounce. A runner facing away must plant first.
+    const turnCost=f?.rebound?Math.max(0,-approach)*Math.min(.85,t*2):0;
+    const cost=margin+turnCost-.26*approach-(f?.rebound&&f.racers?.[p.side]===p.id ? .38*(1+Math.min(0,approach)) : 0);
     if(cost<gap){
      gap=cost;best={player:p,x:clamp(x,.65,W-.65),y:clamp(y,.65,H-.65)};
     }
@@ -1718,6 +1723,7 @@
  }
  function resolveShot(w,flight,type,keeper,minute,events,substep,point){
   const e={minute,side:flight.side,type,playerId:flight.playerId,playerName:flight.playerName,keeperId:keeper?.id||flight.keeperId,xg:flight.xg,assistId:type==="goal"?flight.assistId||null:null,curl:flight.curl||0,chance:flight.chance||"open-play",origin:{x:flight.origin.x/W,y:flight.origin.y/H},end:{x:point.x/W,y:point.y/H},at:substep/STEPS};
+  if(flight.secondEffort)e.secondEffort=true;
   if(flight.volley){e.volley=true;e.origin.height=flight.startHeight*4;}
   if(flight.chip){
    e.chip=true;
@@ -1949,7 +1955,8 @@
     return Math.abs(q.y+q.vy*t-lerp(origin.y,34+side*2.3,ahead/c.forward))<.72;
    });
    const lane=!openSide(outside)&&openSide(-outside)&&Math.abs(projected)<1.35?-outside:outside;
-   const aim=34+lane*clamp(2.55-Math.abs(projected)*.28,1.15,2.55);
+   const rushed=p.hold<.36&&p.spillAt!=null;
+   const aim=34+lane*clamp((rushed?1.98:2.55)-Math.abs(projected)*.28,1.15,2.55);
    point.y=aim+error*clamp(.24+(78-accuracy)*.003+(c.pressure<2.2?.09:0),.16,.42);
   }
   // Chip only over a keeper who has actually left the line. A runner
@@ -1968,6 +1975,8 @@
   if(bonus)proc(w,p,shotKey,bonus);
   const cutFinish=w.keeperCut?.id===p.id&&w.time-w.keeperCut.time<1.65;
   p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
+  if(p.spillAt!=null&&w.time-p.spillAt<1.5&&!set)
+   w.ball.flight.secondEffort=w.lastStrike.secondEffort=true;
   if(cutFinish)w.lastStrike.cutFinish=true;
   if(chip){
    // Solve a soft, descending finish against the same drag and gravity
@@ -2200,7 +2209,7 @@
    // A feint loads the standing leg before the short acceleration past
    // the marker. The usual agility, fatigue and acceleration limits apply.
    const plant=p.duel?.kind==="feint"&&p.hold-p.duel.start<.22?.8:p.duel?.kind==="shield"?.87:p.hold<p.burstUntil?1.065:1;
-   const sprint=b.flight?.rebound&&p===chasers[p.side]?1+.055*clamp((distance(p,b)-.7)/2,0,1):owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:(p===press||p===support)&&p.detail.pressing==="high"&&distance(p,b)>4?1.06:1);
+   const sprint=b.flight?.rebound&&p===chasers[p.side]?1+.10*clamp((distance(p,b)-.7)/2,0,1):owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:(p===press||p===support)&&p.detail.pressing==="high"&&distance(p,b)>4?1.06:1);
    // Raw pace still applies to off-ball runs. When carrying the ball,
    // the exceptional pace bonus tapers alongside close control rather
    // than stacking both elite attributes at full speed.
@@ -2413,8 +2422,8 @@
    const chance=chanceFor(owner,opp);
    // A parry belongs to this touch only. Set the plant foot first; keep
    // the usual pass decision if the angle closes or a defender arrives.
-   if(owner.spillAt!=null&&w.time-owner.spillAt<.68&&owner.hold>=.2&&
-      chance.forward>1&&chance.d<16&&chance.dy<9&&chance.pressure>1.25&&
+   if(owner.spillAt!=null&&w.time-owner.spillAt<.85&&owner.hold>=.2&&
+      chance.forward>1&&chance.d<16.5&&chance.dy<9&&chance.pressure>(chance.clear?1.05:1.25)&&
       (chance.clear||chance.pressure>2.6)&&!needsTurn(owner)&&shoot(w,owner,opp,rng)){
     w.phase="세컨드볼 · 재슈팅";return;
    }
@@ -2583,7 +2592,10 @@
      // side. Pushing off for the opposite corner requires a planted foot.
      const same=(py-p.y)*w.parry.side>0;
      const planted=w.time-(1-u)*DT-w.parry.rise;
-     const reach=(same?1.26:.62)+Math.max(0,planted-(same?0:.14))*4.6;
+     // A grounded keeper can still block on the landing side. The
+     // opposite foot must take weight before the second push.
+     const push=clamp(4.9+skillDelta(p.reflexes)*.032,4.15,5.65);
+     const reach=(same?1.26:.62)+Math.max(0,planted-(same?0:.14))*push;
      if(dist>reach||planted<0&&height>1.35)continue;
     }
     if(keeper&&f.chance==="one-on-one"){
@@ -2633,8 +2645,10 @@
      // Body-line finishes favour a set keeper. Give no extra reach on
      // chips, restarts, second efforts or a dive at full stretch.
      const setBlock=f.chance==="one-on-one"&&!f.chip&&!f.restart&&!recovery?
-      .064*square*clamp(1-Math.abs(p.vy)*.16,.2,1):0;
-     const matchup=penalty ? 0 : .008+setBlock-reactionCost+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
+      .125*square*clamp(1-Math.abs(p.vy)*.16,.2,1):0;
+     const resetBonus=f.secondEffort?.19*(1-recovery)*(1-.55*stretch):0;
+     const central=f.chance==="one-on-one"&&!f.chip&&!f.restart ? .027*(1-stretch) : 0;
+     const matchup=penalty ? 0 : .008+central+resetBonus+setBlock-reactionCost+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
      const saveBoost=penalty?proc(w,p,"penaltySave",5):
       (f.chance==="one-on-one"&&proc(w,p,"rush",4))||
       (Math.abs(py-34)>2&&dist>1.1&&proc(w,p,"dive",4))||
@@ -2708,7 +2722,9 @@
      // A low reaction block can return into the path of the next runner.
      const frontSpill=rebound&&(f.chance==="one-on-one"||pkSave)&&reach<1.9&&
       events.at(-1).contact.height<1.55&&pace>12&&rng()<clamp(.64-skillDelta(intercept.handling)*.009,.36,.78);
-     const spread=frontSpill?.6+rng()*2.3:square?2+rng()*4:7+rng()*10;
+     // On a repeat save push away from the crowd instead of feeding
+     // the same runner a succession of identical short rebounds.
+     const spread=f.secondEffort&&rebound?6+rng()*7:frontSpill?.6+rng()*2.3:square?2+rng()*4:7+rng()*10;
      const point={x:rebound?b.x-f.dir*(4+rng()*7):f.dir>0?W:0,y:clamp(b.y+away*spread,2,H-2)};
      // Retain a fraction of incoming lateral momentum after glove contact.
      if(rebound)point.y=clamp(point.y+clamp(b.vy/Math.max(1,pace),-.5,.5)*(frontSpill?1.1:2.2),2,H-2);
@@ -2722,7 +2738,9 @@
      Object.assign(b,{owner:null,side:intercept.side,flight:{kind:"clearance",passLine:f.passLine,side:intercept.side,playerId:intercept.id,origin:{x:b.x,y:b.y},point,age:0,deflected:true,rebound,square},vx:dx/len*speed,vy:dy/len*speed,z:height,vz:rebound?(frontSpill||spill?.32+height*.16:square?.65:clamp(.72+height*.45+reach*.32,.85,2.65)):2.6});
      if(!intercept.row){
       const time=w.time-(1-interceptT)*DT;
-      const delay=frontSpill ? .63 : events.at(-1).contact.gather ? .18 : clamp(.74-skillDelta(intercept.reflexes)*.004,.6,.86);
+      const hit=events.at(-1).contact;
+      const delay=hit.gather?.22:clamp(.54+.126*Math.min(2.6,reach)+.045*height-skillDelta(intercept.reflexes)*.004,.53,.96);
+      if(rebound)hit.recoverBy=delay+(hit.gather?.29:.22);
       if(rebound)events.at(-1).contact.reboundAngle=Math.atan2(b.vy,Math.abs(b.vx));
       w.lastParry=w.time;w.parry={id:intercept.id,time,rise:time+delay,side:Math.sign(b.y-intercept.y)};
      }
@@ -2802,6 +2820,18 @@
     w.scoop={keeperId:intercept.id,time:w.time-(1-interceptT)*DT,end:{x:b.x/W,y:b.y/H},
      contact:{x:intercept.x/W,y:intercept.y/H,height:lerp(old.z,b.z,interceptT),reaction:.2,gather:true,scoop:true}};
     w.parry=null;pickUp(w,intercept);w.phase=f.rebound?"골키퍼 세컨드볼 확보":"골키퍼 패스 차단";return;
+   }
+   if(f?.rebound&&intercept.row&&intercept.side===f.side&&depth(intercept,intercept.dir)<17&&
+      Math.abs(b.y-34)<17&&lerp(old.z,b.z,interceptT)<.87&&
+      (depth(b,intercept.dir)<6||sides[other(intercept.side)].some(q=>q.row&&distance(q,b)<5))){
+    // Clear at the actual contact, toward the nearer touchline. A free
+    // defender farther out can control and pass through the usual path.
+    const origin={x:b.x,y:b.y},side=b.y===34?Math.sign(b.vy)||1:Math.sign(b.y-34);
+    pickUp(w,intercept);
+    kick(w,intercept,{x:b.x+intercept.dir*(17+rng()*10),y:b.y+side*(16+rng()*14)},"clearance",rng,{origin,loft:true});
+    w.lastStrike.spillClear=true;
+    w.lastStrike.early=(1-interceptT)*DT;
+    w.phase="세컨드볼 걷어내기";return;
    }
    // First-time return from the edge of the box. No assist for the
    // original corner after the defender or keeper deliberately cleared it.

@@ -124,6 +124,9 @@
     if(seconds<1.58&&(!last||seconds<last.seconds))last={event:e,seconds};
    }else if(seconds>=-1.58&&(!next||seconds>next.seconds))next={event:e,seconds};
   }
+  // Match the turn back to the ball to the plant recorded by physics.
+  // Timeline events are immutable across replay and tactical resimulation.
+  if(last?.event.contact?.recoverBy)last.recoverBy=last.event.contact.recoverBy;
   // Finish the previous landing before the next wind-up. At the instant
   // of contact the current ball always wins, including close double saves.
   if(next){
@@ -136,7 +139,7 @@
     Math.min(gap*.45,lead):lead;
    if(next.seconds>=-windup&&(!last||last.seconds>1e-6))
     return windup===lead?next:{...next,windup};
-   if(repeat)last.recoverBy=gap-Math.min(gap*.45,Math.max(windup,.19));
+   if(repeat)last.recoverBy=Math.min(last.recoverBy??Infinity,gap-Math.min(gap*.45,Math.max(windup,.19)));
   }
   if(last?.event.restart==="penalty"&&last.event.type!=="save"){
    if(last.seconds>=1.42)return null;
@@ -177,6 +180,13 @@
   }
   flatVisible();
   let nextPendingDraw=0,nextWaitingDraw=0;
+  // A paused seek or forced refresh bypasses the renderer's normal
+  // frame throttle. Retain just the latest sample until the fence clears.
+  let redraw=null;
+  function cancelRedraw(){
+   if(redraw!==null)root.cancelAnimationFrame(redraw);
+   redraw=null;
+  }
   function drawCurrent(force=false,opening3d=false){
    if(disposed||parked||!last)return;
    if(status==="waiting"&&!force){
@@ -187,6 +197,14 @@
    const {s,model,clock}=last;
    if(status==="3d"&&view){
     try{
+     if((force||s.paused||s.finished||redraw!==null)&&root.requestAnimationFrame&&view.busy?.()){
+      if(redraw===null)redraw=root.requestAnimationFrame(()=>{
+       redraw=null;
+       if(!disposed&&!parked&&status==="3d"&&view)drawCurrent(true);
+      });
+      return;
+     }
+     if(redraw!==null){cancelRedraw();force=true;}
      const save=model.penalty?.staging?null:keeperContact(s,model.minute,clock,model.ball?.scoop,model.ball?.claim);
      view.draw(model,{medical:s.medicalScene,orderPending:!!s.orderPending,ownHome:s.ownHome,clock,save,ruling:!!s.ruling,celebration:s.goalScene||null,paused:s.paused||s.finished,forceFrame:force});}
     catch(e){fallback(e);}
@@ -269,6 +287,7 @@
   }
   function releaseView(){
    cancelRetry();
+   cancelRedraw();
    cancelRelease();
    generation++;
    const old=view;view=null;
@@ -318,7 +337,7 @@
   }
   function setMode(mode){
    if(disposed||!["2d","3d"].includes(mode)||selected===mode)return;
-   selected=mode;cancelRetry();cancelRelease();cancelPark();parked=false;
+   cancelRedraw();selected=mode;cancelRetry();cancelRelease();cancelPark();parked=false;
    stopWatching?.();stopWatching=mode==="3d"?watchMatch(false):null;
    if(mode==="2d"){
     // Keep a brief return path for camera comparisons, then release the
