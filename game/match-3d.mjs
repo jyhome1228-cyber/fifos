@@ -5,7 +5,7 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair2';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2';
-import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54';
+import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
@@ -1019,7 +1019,12 @@ function applyConstants(avatar,constants){
     const vx=(p.vx||0)*105,vz=(p.vy||0)*68;
     const finishing=scorer===p&&model.release?.kind==="shot"&&!model.release.header&&model.release.age+cheer/1000<.43;
     const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
-    const tackling=challenge?.id===p.id,sliding=tackling&&challenge.slide;
+    const tackling=challenge?.id===p.id;
+    // Slide through a missed interception only when the defender had
+    // momentum. The runner stays upright and keeps possession.
+    const chaseSlide=tackling&&challenge.kind==="missed-tackle"&&!challenge.foul&&
+     challenge.closing>3&&challenge.reach>1.15&&challenge.age<.72&&!release&&p.id!==b.carrierId;
+    const sliding=tackling&&(challenge.slide||chaseSlide);
     const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
     const appealing=challenge?.foul&&challenge.appealId===p.id&&challenge.age>=.5&&
      challenge.age<1.23&&!model.restart&&!scorer&&!release&&!falling&&!sliding;
@@ -1155,7 +1160,8 @@ function applyConstants(avatar,constants){
     const cushion=driving&&(p.receiving||duel||bracing)?1:0;
     slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
     const feint=duel?.kind==="feint";
-    const circle=feint&&duel.exit?smooth(0,.41,duel.age):0;
+    const circle=feint&&duel.exit?smooth(0,.43,duel.age):0;
+    const fake=feint?(duel.exit||0)*carryWeight*smooth(0,.135,duel.age)*(1-smooth(.135,.35,duel.age)):0;
     const arc=Math.sin(Math.PI*circle)*carryWeight;
     const burst=duel?.burstAge??-1;
     const rush=smooth(.008,.17,burst)*(1-smooth(.20,.61,burst))*carryWeight;
@@ -1230,10 +1236,10 @@ function applyConstants(avatar,constants){
     const shift=(freeRun||runIn&&driving)?slot.drive*smooth(.12,1,slot.runSpeed)*carryWeight:0;
     slot.avatar.rotation.x=.089*shift+.095*rush+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
-     .28*highBoot*through-.17*coil+.27*wrap*(through-.65*plant):
+     .28*highBoot*through-.17*coil+.34*wrap*(through-.70*plant):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant-.042*loadLeg+.11*arc*(duel?.exit||0)+.052*swingLeg+regain-.22*highBoot+.115*wrap);
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+.092*fake+.052*swingLeg+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -1334,13 +1340,13 @@ function applyConstants(avatar,constants){
      const recoil=smooth(.075,.21,age)*(1-smooth(.21,.395,age));
      const follow=smooth(.035,.18,age)*(1-smooth(.18,.4,age));
      joints[0][0].rotateX(-.78*highBoot-.09*scoopBoot-.18*coil+.11*loadLeg-.16*swingLeg);
-     joints[0][0].rotateZ(.12*wrap*(1-2*through));
+     joints[0][0].rotateZ(.19*wrap*(1-2*through));
      joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.24*loadLeg+.10*swingLeg+.16*recoil*shotDrive+follow*(.34*highBoot+.15*Math.abs(wrap)));
      joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot+.09*loadLeg-.07*swingLeg);
-     joints[2][0].rotateY((.28+.14*follow)*wrap);
-     joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.19*wrap*through+.18*swingLeg-.12*loadLeg);
+     joints[2][0].rotateY((.34+.17*follow)*wrap);
+     joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.27*wrap*through+.18*swingLeg-.12*loadLeg);
      joints[4][0].rotateX(.12*loadLeg-.14*swingLeg-.13*highBoot*follow);
-     joints[3][0].rotateZ(.43*highBoot+.23*coil+.26*Math.abs(wrap)+.25*braceArm);
+     joints[3][0].rotateZ(.43*highBoot+.23*coil+.32*Math.abs(wrap)+.25*braceArm);
      joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)-.14*braceArm);
      // The opposite arm returns after the boot, not at contact.
      joints[3][0].rotateX(-.14*recoil*shotDrive);
@@ -1360,14 +1366,14 @@ function applyConstants(avatar,constants){
      const cross=arc*smooth(.24,.66,circle);
      const driveOff=carryWeight*smooth(0,.10,burst)*(1-smooth(.10,.29,burst));
      joints[k][0].rotateX(-.52*arc-.18*cross-.13*driveOff);
-     joints[k][0].rotateZ(sign*.66*sweep);
+     joints[k][0].rotateZ(sign*.81*sweep);
      joints[k+1][0].rotateX(.53*arc+.35*cross+.15*driveOff);
-     joints[k+2][0].rotateY(-sign*.39*arc);
+     joints[k+2][0].rotateY(-sign*.46*arc);
      joints[4-k][0].rotateX(.12*arc+.13*driveOff);
      joints[3-k][0].rotateX(-.10*driveOff);
      joints[6][0].rotateZ(-.14*arc);
      joints[7][0].rotateZ(.14*arc);
-     const pump=.21*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
+     const pump=.13*fake+.24*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
      joints[6][0].rotateX(pump);
      joints[7][0].rotateX(-pump);
     }
@@ -1387,11 +1393,11 @@ function applyConstants(avatar,constants){
      // Push early in each step, then let the runner catch up.
      const touch=carryTouch(p,snap.players,poseHeading,slot.phase,slot.runSpeed);
      const {sin,cos}=touch;
-     const forward=touch.forward*(1-1.75*Math.abs(slot.bank))+.58*rush,side=touch.side+slot.bank*.62;
+     const forward=touch.forward*(1-1.75*Math.abs(slot.bank))+.52*rush,side=touch.side+slot.bank*.62;
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
-     const approach=runIn?1-smooth(-.39,-.055,release.age):release?1-smooth(-.55,-.04,release.age):1;
+     const approach=runIn?1-smooth(-.43,-.085,release.age):release?1-smooth(-.55,-.04,release.age):1;
      const releaseBlend=runIn?1-slot.cushion*carryWeight:1-slot.cushion;
      const blend=Math.max(releaseBlend,.84*rush)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.97,1.1,gap));
 
@@ -1483,10 +1489,16 @@ function applyConstants(avatar,constants){
      }
     }
     if((sliding||falling||reaching)&&!keeper&&!scorer){
-     if(reaching&&!challenge.foul&&Number.isFinite(challenge.reach)){
-      const step=clamp(challenge.reach-.68,0,1)*clamp((challenge.closing||0)*.095,0,.42)*smooth(-.14,.04,challenge.age)*(1-smooth(.09,.48,challenge.age));
-      slot.root.position.x+=Math.sin(challenge.yaw)*step;
-      slot.root.position.z+=Math.cos(challenge.yaw)*step;
+     if((reaching||chaseSlide)&&!challenge.foul&&Number.isFinite(challenge.reach)){
+      const t=challenge.age,reach=smooth(.68,1.62,challenge.reach);
+      const speed=smooth(.55,5,challenge.closing||0);
+      const push=chaseSlide?smooth(-.11,.16,t)*(1-smooth(.22,.70,t)):
+       smooth(-.12,.045,t)*(1-smooth(.10,.49,t));
+      const step=reach*push*(chaseSlide?.82:.27+.25*speed);
+      const side=(challenge.leadLeft?-1:1)*reach*push*(chaseSlide?.21:.115);
+      const sx=Math.sin(challenge.yaw),sz=Math.cos(challenge.yaw);
+      slot.root.position.x+=sx*step+sz*side;
+      slot.root.position.z+=sz*step-sx*side;
      }
      contactPose(slot,challenge,sliding,falling,scale);
     }
@@ -1576,7 +1588,7 @@ function applyConstants(avatar,constants){
      const dx=ray.x-(strike.x-.5)*105,dz=ray.z-(strike.y-.5)*68;
      const dist=Math.hypot(dx,dz);
      const weight=(1-smooth(.003,.105,Math.abs(age)))*(1-smooth(.29,.5,ray.y));
-     const correct=weight*clamp(dist-radius-.068,0,.155)/Math.max(.001,dist);
+     const correct=weight*clamp(dist-radius-.06,0,.185)/Math.max(.001,dist);
      displayBall.x+=dx*correct;
      displayBall.z+=dz*correct;
     }
