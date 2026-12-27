@@ -17,12 +17,15 @@
  }
  const calls=new Set();
  let tackleCursor=0,lastChallenge,lastTackle=-Infinity,lastImpact=-Infinity;
- let cheer,epoch=0,page,samples,cursor=0,lastRelease,lastPass=-Infinity;
- async function play(id,level,rate=1){
+ let murmur,cheer,epoch=0,page,samples,cursor=0,lastRelease,lastPass=-Infinity;
+ async function play(id,level,rate=1,delay=0){
   if(!allowed()||!ctx)return;
+  const reaction=id==="penalty"||id==="freekick";
   const stamp=epoch,time=performance.now(),buffer=decoded[id]||await load(id);
   if(id==="entry"&&page?.()!=="prematch")return;
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
+  const elapsed=(performance.now()-time)/1000;
+  if((reaction||["foul","offside","var"].includes(id))&&elapsed>.28)return;
   const bed=id==="crowd"||id==="lobby";
   if(bed?loop||id!==background():performance.now()-time>(id==="entry"?2600:["pass","post","kick","tackle","save"].includes(id)?100:900))return;
   const source=ctx.createBufferSource(),gain=ctx.createGain();
@@ -30,6 +33,24 @@
   gain.gain.value=level;
   if(bed){loop=source;loop.track=id;loop.volume=gain.gain;gain.gain.value=0;gain.gain.linearRampToValueAtTime(level,ctx.currentTime+.6)}
   const t=ctx.currentTime;
+  const start=t+Math.max(0,delay-elapsed);
+  if(murmur&&(reaction||["goal","kick","save","final","var"].includes(id))){
+   const v=murmur.volume;
+   const current=v.value;
+   v.cancelScheduledValues(t);
+   v.setValueAtTime(current,t);
+   v.linearRampToValueAtTime(0,t+.15);
+   murmur.stop(t+.16);murmur=null;
+  }
+  if(reaction){
+   murmur=source;source.volume=gain.gain;
+   const pk=id==="penalty";
+   gain.gain.setValueAtTime(0,t);
+   gain.gain.setValueAtTime(0,start);
+   gain.gain.linearRampToValueAtTime(level,start+(pk?.32:.24));
+   gain.gain.linearRampToValueAtTime(level*.72,start+(pk?1.36:.72));
+   gain.gain.linearRampToValueAtTime(0,start+(pk?3.18:1.92));
+  }
   if(id==="goal"){
    if(cheer){
     cheer.volume.cancelScheduledValues(t);
@@ -53,15 +74,15 @@
    v.linearRampToValueAtTime(.14,t+(id==="goal"?4.6:1.25));
   }
   source.connect(gain).connect(ctx.destination);
-  active.add(source);source.onended=()=>{active.delete(source);if(source===cheer)cheer=null};
+  active.add(source);source.onended=()=>{active.delete(source);if(source===cheer)cheer=null;if(source===murmur)murmur=null};
   // At fast playback a shot and its impact can land in the same render frame.
   const impact=id==="post"||id==="save";
   const separation=impact?Math.max(0,(id==="post"?42:22)-(performance.now()-last))/1000:0;
   if(impact)lastImpact=performance.now()+separation*1000;
-  source.start(t+separation,({final:.16,goal:.105,kick:.041,pass:.025,post:.027,tackle:.059,save:.05,foul:.115,offside:.088,var:.058})[id]||0);
+  source.start(start+separation,({final:.16,goal:.105,kick:.041,pass:.025,post:.027,tackle:.059,save:.05,foul:.12,offside:.094,var:.064})[id]||0);
  }
  function stop(){
-  epoch++;for(const source of active)source.stop();active.clear();loop=cheer=null;
+  epoch++;for(const source of active)source.stop();active.clear();loop=cheer=murmur=null;
  }
  function playing(){
   const s=session?.();
@@ -135,11 +156,27 @@
   if(!review&&!foul&&e.type!=="offside")return false;
   if(review&&stage!=="result"&&e.subject!=="penalty")return true;
   const id=review&&stage==="result"?"var":e.type==="offside"?"offside":"foul";
-  const key=id+":"+(e.decisionId||[e.minute,e.at,e.side].join(":"));
-  if(calls.has(key))return true;
-  calls.add(key);
-  if(id==="var")play(id,.195,e.result==="confirmed"?1.03:.94);
-  else play(id,id==="foul"?.21:.186,id==="foul"?1.06:.98);
+  const token=e.decisionId||[e.minute,e.at,e.side].join(":");
+  const key=id+":"+token;
+  if(!calls.has(key)){
+   calls.add(key);
+   if(id==="var")play(id,.17,e.result==="confirmed"?1.03:.94);
+   else if(id==="offside")play(id,.168,1.01,.045);
+   else play(id,.183,e.type==="penalty"?1:1.065);
+   if(loop?.track==="crowd"&&!cheer){
+    const v=loop.volume,t=ctx.currentTime,current=v.value;
+    v.cancelScheduledValues(t);v.setValueAtTime(current,t);
+    v.linearRampToValueAtTime(review&&stage==="checking"?.078:.1,t+.11);
+    if(id==="offside"||id==="var")v.linearRampToValueAtTime(id==="var"?.186:.158,t+.46);
+    v.linearRampToValueAtTime(.14,t+1.25);
+   }
+  }
+  // A booking can precede the award. Only the actual restart selects the crowd cue.
+  if((e.type==="penalty"||e.type==="freekick")&&!calls.has("crowd:"+token)){
+   calls.add("crowd:"+token);
+   const pk=e.type==="penalty";
+   play(e.type,pk?.235:e.direct?.16:.108,pk?1:.98+.035*Math.sin(e.minute||0),pk?.14:.19);
+  }
   return true;
  }
  function event(e,stage){
@@ -183,7 +220,7 @@
  window.ForzaStadium={
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current)stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
-  prepare(){if(on&&ctx)for(const id of ["whistle","crowd","kick","goal","pass","post","final","tackle","save","var","foul","offside"])load(id)},
+  prepare(){if(on&&ctx)for(const id of ["whistle","crowd","kick","goal","pass","post","final","tackle","save","var","foul","offside","penalty","freekick"])load(id)},
   entry(){calls.clear();stop();play("entry",.32);this.prepare()},
   kickoff(){stop();sync();play("whistle",.24)},
   final(){sync();play("final",.27)},frame,event,stop
