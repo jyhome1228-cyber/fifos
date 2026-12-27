@@ -19,7 +19,7 @@
  }
  function clubCards(career){return archived(career).filter(p=>p.specialOrigin!=="pack");}
  function effective(career,p){const growth=root.FIFOSGrowth,trained=growth?.hasAllocations(career)?growth.apply(career,p):p;return root.FIFOSEnhancement?.player(career,trained)||trained;}
- function withTeam(career,team){
+ function baseTeam(career,team){
   if(!team||!career)return team;
   if(team.id!==career.clubId){
    for(const d of career.leagueDeals||[]){
@@ -48,7 +48,9 @@
    if(!fixed&&!slots)return player;
    return {...player,matchSkills:fixed?[fixed,slots?.[1]].filter(Boolean):slots.slice(0,2).filter(Boolean)};})};
  }
+ function withTeam(career,team){const t=baseTeam(career,team);return t&&career?root.FIFOSSquadDevelopment?.roster(career,t)||t:t;}
  function withLeague(career,league){
+  if(league&&career&&Object.keys(root.FIFOSSquadDevelopment?.read(career).loans||{}).length)return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(league&&career&&league.id!==career.leagueId&&(career.signings?.some(x=>league.teams.some(t=>t.id===x.seller))||career.sales?.some(x=>league.teams.some(t=>t.id===x.buyer))||career.leagueDeals?.some(x=>league.teams.some(t=>t.id===x.seller||t.id===x.buyer))))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(!league||league.id!==career?.leagueId||(!career.hiddenSkills&&!career.leagueDeals?.length&&!career.freeAgents?.length&&!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!career.starAttempts?.length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
   return {...league,teams:league.teams.map(t=>withTeam(career,t))};
@@ -195,7 +197,7 @@
    signings:[...(c.signings||[]),{seller:LEGEND_MARKET,fee:offer.fee,player,week:offer.week,marketKey:offer.key,season:c.season}]};
  }
  function quote(c,t,p){
-  if(!p||!t||t.id===c.clubId||c.sales?.some(x=>x.player.id===p.id)||c.signings?.some(x=>x.player.id===p.id))return null;
+  if(!p||!t||t.id===c.clubId||root.FIFOSSquadDevelopment?.active(c,p.id)||c.sales?.some(x=>x.player.id===p.id)||c.signings?.some(x=>x.player.id===p.id))return null;
   const starter=t.startingXI.includes(p.id);
   const base=Math.max(500,Math.round((p.overall-45)**2*3/50)*50);
   const price=Math.ceil(base*(starter?1.55:1.35)/10)*10;

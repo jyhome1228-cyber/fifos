@@ -1,0 +1,50 @@
+name: Squad development phase 8 production QA
+on:
+  push:
+    paths:
+      - 'tests/squad-eight.test.cjs'
+      - 'tests/squad-eight-browser.test.mjs'
+      - '.github/workflows/squad-eight-qa.yml'
+  workflow_dispatch:
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/squad-eight.test.cjs
+      - run: node tests/development-seven.test.cjs
+      - run: node tests/attack-flow.test.cjs
+      - run: node --test tests/football-flow.test.cjs tests/football-audio.test.cjs tests/goal-net-sound.test.cjs
+      - run: node tests/training-analysis.test.cjs
+      - run: node tests/tactical-analysis.test.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Wait for production deployment
+        run: |
+          for i in $(seq 1 90); do
+            if curl -fsSL "https://forzaeleven.com/game/?v=$GITHUB_SHA" | grep -q 'squad-development.js?v=squad8a'; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - run: node tests/squad-eight-browser.test.mjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: squad8-${{ matrix.device }}
+          path: squad8-*.png
+          if-no-files-found: ignore

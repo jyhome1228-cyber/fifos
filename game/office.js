@@ -9,6 +9,12 @@
   });
   return {career:{...c,mindset:{...c.mindset,[p.id]:row}},changes};
  }
+ function start(c,p){
+  const old=c.office||{games:0,history:[]};if(old.active)throw Error("진행 중인 면담을 먼저 마무리하세요.");
+  if(blocked(c,p.id))throw Error("출전 가능한 선수만 면담할 수 있습니다.");
+  if((old.history||[]).some(h=>h.id===p.id&&old.games-h.at<3))throw Error("같은 선수와는 3경기 이후 다시 면담할 수 있습니다.");
+  return {...c,office:{...old,history:old.history||[],active:{id:p.id,status:"request",initiated:true}}};
+ }
  function answer(c,p,choice){
   const o=c.office,a=o?.active;
   if(!a||a.status!=="request"||a.id!==p?.id||!["promise","explain","challenge"].includes(choice))throw Error("진행 중인 면담을 확인해 주세요.");
@@ -65,6 +71,9 @@
    const started=starters.includes(id),mins=minutes.get(id)||0;
    const promise=before.office?.active?.id===id&&before.office.active.status==="promise";
    const request=o.active?.id===id&&o.active.status==="request";
+   const recent=root.FIFOSSquadDevelopment?.read(before).minutes?.[id]||[],expected=team.startingXI.includes(id)?65:p.age<=23?20:32;
+   const average=recent.length?((recent.reduce((n,r)=>n+r.minutes,0)+mins)/(recent.length+1)):null;
+   const minutesConcern=recent.length>=2&&average<expected*.55;
    const impatient=m.name==="야망형",patient=["충성형","성실형"].includes(m.name);
    let level=old?.level||0,wait=old?.wait||0,reason=old?.reason;
    if(started||mins>=30){
@@ -73,7 +82,7 @@
    }else if(promise){
     level=Math.min(4,Math.max(2,level+1));wait=0;reason="선발 약속 불이행";
    }else if(!level){
-    if(request||(o.misses[id]>=4&&m.satisfaction<35&&m.trust<50)){
+    if(request||(minutesConcern&&m.satisfaction<50)||(o.misses[id]>=4&&m.satisfaction<35&&m.trust<50)){
      level=1;reason="선발 기회 부족";
     }
    }else if(level<4){
@@ -92,5 +101,5 @@
   }
   return {...result,unrest,fitness};
  }
- root.FIFOSOffice={answer,settle,stages};
+ root.FIFOSOffice={start,answer,settle,stages};
 })(globalThis);

@@ -41,7 +41,7 @@
   const m=root.FIFOSMindset?.info(c,p)||{type:3,name:"성실형",trait:"",trust:65,morale:65,satisfaction:65,issue:0};
   const personality=[.035,.055,.025,.105,.07][m.type]??.04;
   // Trust, morale, satisfaction and personality alter learning speed only.
-  const rate=clamp(1+personality+(m.trust-65)*.004+(m.morale-65)*.002+(m.satisfaction-65)*.0015-(m.issue||0)*.035,.72,1.26);
+  const rate=clamp(1+personality+(m.trust-65)*.004+(m.morale-65)*.002+(m.satisfaction-65)*.0015-(m.issue||0)*.035,.72,1.26)+(root.FIFOSSquadDevelopment?.mentorBoost(c,p)||0);
   return {...m,rate:Math.round(rate*100)/100};
  }
  function growthReport(c,p){

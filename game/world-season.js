@@ -306,7 +306,7 @@
  }
  function advance(c,base,archiveExtra={}){
   const result=complete(c,base),raw=base.flatMap(l=>l.teams).find(t=>t.id===c.clubId);
-  let closed=c;
+  let closed=root.FIFOSSquadDevelopment?.returnAll(c)||c;
   // Legacy special competition data is retained unchanged.
   let settled={...closed,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);

@@ -101,6 +101,7 @@
   },c);
  }
  function settle(c,raw){
+  c=root.FIFOSSquadDevelopment?.returnAll(c)||c;
   if(!c.completedSeason||c.settledContracts)throw Error("시즌 종료 후 정산할 수 있습니다.");
   const R=root.FIFOSRoster,team=R.withTeam(c,raw);
   let next={...c,settledContracts:true,freeAgents:[...(c.freeAgents||[])],contracts:{...c.contracts}};

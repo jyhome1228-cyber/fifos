@@ -50,7 +50,8 @@
    const mins=minutes.get(p.id)||0;
    if(!mins&&root.FIFOSDiscipline?.blocked(before.discipline,p.id))continue;
    const regular=team.startingXI.includes(p.id);
-   const time=mins>=60?5:mins>=20?2:mins?1:regular?-6:-2;
+   const expectation=regular?65:p.age<=23?20:32;
+   const time=mins>=60?5:mins>=expectation?3:mins>=20?1:mins?0:regular?-6:p.age<=23?-2:-3;
    const change=(v,amount)=>limit(v+amount+(65-v)*.08);
    mindset[p.id]={
     morale:change(m.morale,result*4*feeling+(mins>=60?1:mins?0:-1)),

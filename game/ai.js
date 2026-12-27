@@ -35,6 +35,10 @@
     else if(own<=opp&&recent.filter(e=>e.side===side).length<=2&&condition>=72){detail.width="wide";detail.tempo="fast";reason="공격 기회 부족 · 측면 활용";}
     else if(condition<72&&detail.pressing==="high"){detail.pressing="normal";reason="체력 저하 · 압박 조절";}
    }
+   // A badly trailing coach stops exposing the entire back line. An
+   // emphatic lead also lets the winning side control the pace earlier.
+   if(m>=60&&opp-own>=3){tactic="balanced";detail={...detail,line:"deep",fullbacks:"stay",pressing:"normal",tempo:"normal"};reason="대량 실점 방지 · 수비 정비";}
+   else if(m>=45&&own-opp>=3){tactic="defensive";detail={...detail,line:"deep",fullbacks:"stay",pressing:"low",tempo:"slow"};reason="큰 점수차 관리";}
    detail=root.FIFOSTactics.normalize(detail);
    if(tactic!==state.tactic||JSON.stringify(detail)!==JSON.stringify(state.detail)){state.tactic=tactic;state.detail=detail;changes.push({minute:m,side,ai:true,type:"tactics",tactic,detail:{...detail},reason,coachId:coach.id});}
   }

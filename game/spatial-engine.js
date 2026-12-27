@@ -42,15 +42,17 @@
  // line forward. Read a real opening, then hold it for the next few strides.
  function planCounterRun(w,p,mates,opps){
   const d=p.dir,bd=depth(p,d),counter=w.counter;
-  if(w.runPlan||!counter||counter.released||counter.side!==p.side||w.time>=counter.until||
-     p.row<1||bd<36||bd>73||p.hold<.16||p.hold>.65||p.vx*d<-.5||
-     p.detail.approach==="possession"||p.duel?.duration)return;
+  const fast=counter&&!counter.released&&counter.side===p.side&&w.time<counter.until;
+  if(w.runPlan&&w.time>=w.runPlan.until)w.runPlan=null;
+  if(w.runPlan||w.time-(w.lastRunPlan??-20)<(fast?4:8)||
+     p.row<1||bd<(fast?36:44)||bd>74||p.hold<.16||p.hold>.75||p.vx*d<-.5||
+     p.duel?.duration||!fast&&(p.detail.approach==="possession"||clearSpace(p,opps)<4.5))return;
   const line=secondDefender(w.players,p.side,d);
   let best=null,value=0;
   for(const q of mates){
    const x=depth(q,d),gap=line-x,forward=x-bd,len=distance(q,p);
-   if(q===p||!front(q)||!rowRunner(q)||gap<2.4||gap>14||forward<1||forward>14||
-      len<8||len>28||q.vx*d<-.8||Math.abs(q.y-p.y)<4)continue;
+   if(q===p||!front(q)||!rowRunner(q)||gap<2.0||gap>16||forward<1||forward>17||
+      len<7||len>29||q.vx*d<-.8||Math.abs(q.y-p.y)<3)continue;
    const side=Math.sign(q.y-34)||Math.sign(q.y-p.y)||d;
    const y=clamp(lerp(q.y,34+side*(wing(q)?10:6),.52),7,H-7);
    const runX=Math.min(90,line-.9,x+Math.min(8,gap-.6));
@@ -63,11 +65,11 @@
     if(u>.12)clearance=Math.min(clearance,Math.hypot(ox-p.x-u*dx,oy-p.y-u*dy));
     space=Math.min(space,Math.hypot(ox-point.x,oy-point.y));
    }
-   if(space<4||clearance<2.6)continue;
+   if(space<3.8||clearance<2.55)continue;
    const score=Math.min(space,10)+clearance*.5+forward*.12+skillDelta(q.pace)*.05-len*.08;
-   if(score>value){value=score;best={owner:p.id,runner:q.id,y,until:w.time+1.35};}
+   if(score>value){value=score;best={owner:p.id,runner:q.id,y,until:w.time+1.65};}
   }
-  if(best)w.runPlan=best;
+  if(best){w.runPlan=best;w.lastRunPlan=w.time;}
  }
  const rowRunner=q=>q.row===3||wing(q)||q.role==="box"||q.role==="inside";
  function attackRun(p,w,owner,bd,base){
@@ -681,7 +683,7 @@
   if(kind==="clearance")breakFromSet(w,p);
   const b=w.ball,origin=extra.origin||foot(p),dx=point.x-origin.x,dy=point.y-origin.y,d=Math.max(.01,Math.hypot(dx,dy)),speed=extra.cross?clamp(13+d*.21,17,23):extra.header?clamp(14+p.physical*.08,16,23):kind==="shot"?24.5+p.shoot*.10:clamp(10+d*.34,12,24);
   Object.assign(b,{...origin,z:extra.header||extra.volley?clamp(extra.startHeight??1.4,.2,2.5):.12,vx:dx/d*speed,vy:dy/d*speed,vz:extra.cross?clamp(d/speed*4.9+1.1,4.8,10):kind==="shot"?(extra.restart==="freekick"?4.8:extra.header?.7:2.6):kind==="clearance"?6.4:extra.loft?4.4:.8,owner:null,side:p.side,flight:{kind,side:p.side,playerId:p.id,playerName:p.name,origin,point,age:0,dir:p.dir,...extra}});
-  if(extra.through){
+  if(extra.through&&extra.loft){
    // Meet the runner's stride after clearing the first defender.
    const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
    const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
@@ -776,7 +778,7 @@
    // Value an onside diagonal run only with a clear passing corridor.
    const runner=front(q)&&(wing(q)||q.row===2)&&ahead>64&&angle<15&&
     depth(q,d)<=Math.max(facing,line)&&space>2.6&&clearance>2.3&&gain> -5;
-   const timedRun=w?.runPlan?.owner===p.id&&w.runPlan.runner===q.id&&w.time<w.runPlan.until&&breaking&&depth(q,d)<=line&&gain>6&&clearance>2.6&&space>3.5?3.5:0;
+   const timedRun=w?.runPlan?.owner===p.id&&w.runPlan.runner===q.id&&w.time<w.runPlan.until&&depth(q,d)<=line&&q.vx*d>1.3&&gain>5&&clearance>2.6&&space>3.2?7:0;
    const arrivalBonus=runner?(q.row===2?9:1)+(dangerousCarrier(p)?5:0):0;
    const coveredNine=q.position==="ST"&&dangerousCarrier(q)&&ahead>62&&
     (space<5||clearance<3.5)?6:0;
@@ -843,6 +845,12 @@
    const back=passChoice(p,mates,opponents,rng,w,c=>c.q.id===last.from&&c.len<22&&c.gain>.5&&c.clearance>1.7&&c.space>2.2&&depth(c.q,p.dir)<=Math.max(bd,secondDefender(w.players,p.side,p.dir))+.18);
    if(back){executePass(w,p,back,rng,"원투패스");return true;}
   }
+  const run=w.runPlan;
+  if(run?.owner===p.id&&w.time<run.until&&p.hold>=.27&&p.hold<1.6&&pressure>2.4){
+   const line=secondDefender(w.players,p.side,p.dir);
+   const option=passChoice(p,mates,opponents,rng,w,c=>c.q.id===run.runner&&c.q.vx*p.dir>1.3&&depth(c.q,p.dir)<=Math.max(bd,line)-.18&&c.gain>5&&c.len<29&&c.clearance>2.45&&c.space>3.0);
+   if(option){executePass(w,p,option,rng,"침투 스루패스");return true;}
+  }
   const fast=w.counter?.source&&w.counter.side===p.side&&w.time<w.counter.until&&!w.counter.released;
   if(p.hold<(fast?.25:.35)||bd>85||p.duel?.duration)return false;
   if(w.counter?.side===p.side&&w.time<w.counter.until&&!w.counter.released&&p.hold<.75){
@@ -864,7 +872,7 @@
    err=(rng()+rng()-1)*(2.25+choice.len*.04+passPressure(pressure,p,choice.q))*clamp(1-skillDelta(p.pass+boost)*.026,.42,1.65)*(weakFootPressure(w,p)?1.10:1),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
   const runner=choice.q;
   const timedRun=w.runPlan?.owner===p.id&&w.runPlan.runner===runner.id&&w.time<w.runPlan.until&&
-    runner.vx*p.dir>1.8&&depth(runner,p.dir)<=Math.max(depth(w.ball,p.dir),secondDefender(w.players,p.side,p.dir))&&choice.gain>6;
+    runner.vx*p.dir>1.3&&depth(runner,p.dir)<=Math.max(depth(w.ball,p.dir),secondDefender(w.players,p.side,p.dir))&&choice.gain>5;
   const quick=phase==="공격 연결 · 컷백"||phase==="원투패스"||phase==="컷백";
   if(quick){
    point.x=lerp(choice.point.x,point.x,.7);
@@ -877,6 +885,18 @@
    const look={x:fx(ahead,p.dir),y:clamp(p.y+lane*3,3,H-3)};
    if(!w.players.some(q=>q.active&&q!==p&&distance(q,look)<(q.side===p.side?3:2.4)))
     p.followPass={...look,until:w.time+1.05,to:runner.id};
+  }
+  // A timed ground pass is led into the actual open channel; no forced
+  // reception, no missed offside check, and no artificial acceleration.
+  if(timedRun&&choice.clearance>=2.45&&choice.space>3&&len<30&&!wall&&!quick){
+   const origin=foot(p),travel=arrival(distance(origin,point),w.ball.decay);
+   const lead=clamp(travel,.25,1.25),ahead=depth(runner,p.dir)+clamp(runner.vx*p.dir*lead,1.2,7.2);
+   const target={x:fx(clamp(ahead,2,97),p.dir),y:clamp(runner.y+runner.vy*lead,2,H-2)};
+   const rivals=w.players.filter(q=>q.active&&q.side!==p.side&&q.row);
+   // Only use the extra lead if defensive cover has not closed it.
+   if(clearSpace(target,rivals)>2.8&&distance(target,point)<4){point.x=lerp(point.x,target.x,.7);point.y=lerp(point.y,target.y,.7);}
+   kick(w,p,point,"pass",rng,{timedRun:true,through:true,receiver:runner.id,travelTime:travel});
+   w.lastStrike.timedRun=true;w.phase="침투 스루패스";return;
   }
   if(!wall&&!quick&&!choice.changing&&p.row&&len>13&&len<34&&choice.gain>9&&runner.vx*p.dir>1.8&&
      pressure>1.5&&choice.clearance<4.2&&choice.space>3&&depth(point,p.dir)<93&&
@@ -1346,7 +1366,7 @@
       (f.point.x-b.x)*b.vx+(f.point.y-b.y)*b.vy>0){
     // Check towards a ground pass only when it is coming to feet.
     const len=distance(f.point,b);
-    if(f.rolling&&len>1&&distance(p,f.point)<4&&p.vx*d<3){
+    if(f.rolling&&!f.timedRun&&len>1&&distance(p,f.point)<4&&p.vx*d<3){
      // Meet a pass early with a marker behind, or let it run across
      // the body when there is space to turn. Stay on the pass line.
      let nearest=6;
