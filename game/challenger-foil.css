@@ -12,14 +12,14 @@
  .pack-profile-footer{background:#06142b!important}
  .pack-profile-class{color:#89dfff}
 }
-body #game-app #pack-reveal .pack-showcase .fe-card[data-edition="challenger"]{
+body #game-app #pack-reveal :is(.pack-showcase,.walk-face) .fe-card[data-edition="challenger"]{
  --cut:polygon(0 6%,9% 0,91% 0,100% 6%,100% 94%,91% 100%,9% 100%,0 94%);
  clip-path:var(--cut);background:linear-gradient(125deg,#fff,#63b4ff 14%,#eaffff 20%,#1445aa 36%,#5bfbff 44%,#fff 52%,#2873ed 65%,#13295b 78%,#fff 91%,#3ad4ff)!important;
  border:0!important;
  &::before{inset:1.1% 1.7%;clip-path:var(--cut);opacity:1!important;background:radial-gradient(ellipse at 50% 51%,white 30%,#def7ff 52%,transparent 68%),url(./challenger-prism.svg) center/cover,#0b4cbb!important}
  &::after{inset:2% 3%;clip-path:var(--cut);border:0;box-shadow:none;background:linear-gradient(110deg,transparent 40%,#efffffab 49%,transparent 58%) 100% 0/320% 100% no-repeat;opacity:0}
  .card-frame{display:none}
- .card-portrait{mix-blend-mode:multiply!important;mask-image:radial-gradient(ellipse 58% 68% at 50% 55%,black 61%,transparent 94%)!important}
+ .card-portrait{mix-blend-mode:multiply!important;mask-image:radial-gradient(ellipse 61% 71% at 50% 52%,black 66%,transparent 96%)!important}
  .card-rating{top:7%!important;left:8%!important;color:#fff!important;text-shadow:0 2px 5px #002b72!important}
  .card-rating strong{color:white!important;font-style:italic;font-size:21cqw!important}
  .card-position{color:#fff!important;background:#073a87;padding:1cqw 2cqw;font-size:6cqw!important;align-self:flex-start;transform:skew(-7deg)}
@@ -29,7 +29,34 @@ body #game-app #pack-reveal .pack-showcase .fe-card[data-edition="challenger"]{
  .card-name strong{color:white!important;letter-spacing:-.04em}
 }
 @media(prefers-reduced-motion:no-preference){
- html:not([data-forza-reduce-motion=true]) #game-app #pack-reveal .pack-profile-reveal[data-instant=false] .pack-showcase .fe-card[data-edition="challenger"]::after{animation:sc-glint 1.25s .45s ease-in-out both}
+ html:not([data-forza-reduce-motion=true]) #game-app #pack-reveal .pack-profile-reveal[data-instant=false] :is(.pack-showcase,.walk-face) .fe-card[data-edition="challenger"]::after{animation:sc-glint 1.25s .45s ease-in-out both}
 }
 @keyframes sc-glint{0%{opacity:0;background-position:100% 0}45%{opacity:.7}100%{opacity:0;background-position:0 0}}
 #game-app .pack-foil:is([data-finish="star-challenger"],[data-finish^="sc"]){background:url(./challenger-prism.svg) center/cover,linear-gradient(140deg,var(--foil),#011440)!important;border-color:#7eceff;box-shadow:0 6px 15px #001f5955,inset 0 0 0 2px #9adbff}
+/* Continue the foil face through the flip, without altering the draw timer. */
+#game-app #pack-reveal.fe-walkout .opening[data-grade="star-challenger"] {
+ --light:#bcf3ff;--haze:#1773ff;
+ .walk-reverse{
+  background:radial-gradient(ellipse at center,#001b4c 6%,transparent 56%),url(./challenger-prism.svg) center/cover,linear-gradient(125deg,#0b55ba,#021632 64%,#087fe0);
+  border-color:#adf5ff;box-shadow:0 0 25px #158bff99,inset 0 0 14px #7edfff77;
+ }
+ .walk-radiance:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url(./challenger-prism.svg) center/75% auto no-repeat;
+  mask-image:radial-gradient(ellipse closest-side,#000 35%,transparent 100%);opacity:.65;
+ }
+ .walk-face .pack-player-card{background:transparent!important;box-shadow:none!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-forza-reduce-motion=true]) #game-app #pack-reveal .opening[data-grade="star-challenger"]:not(.walk-compact) .walk-radiance:after{
+  animation:sc-unfold 1.45s calc(var(--entry) - .3s) cubic-bezier(.16,.75,.24,1) both
+ }
+}
+@keyframes sc-unfold{
+ from{transform:scale(.68) rotate(-12deg);opacity:0}
+ 42%{opacity:.95}
+ to{transform:scale(1.08);opacity:.56}
+}
+#game-app #pack-reveal.fe-walkout .film-body:has([data-finish="star-challenger"],[data-finish^="sc"])::after{
+ background:linear-gradient(112deg,transparent 32%,#77eeff55 42%,#fff9 46%,#99cbff38 48%,transparent 54%,#bcfaff70 56%,transparent 65%);
+}
