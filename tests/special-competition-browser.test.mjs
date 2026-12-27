@@ -55,8 +55,19 @@ try{
  assert(trophies.every(t=>t.natural>0&&t.width>60&&t.height>70),"both trophies are visible in the home campaign");
  await checkWidth('home');
  await photo('home');
- const before=await snapshot();
  await click('.sp-hub-card[data-tab="'+kind+'"]');
+ await panel.locator('.sp-entry-locked').waitFor({timeout:45000});
+ assert.equal(await enter.count(),0,'an unfinished regular season must not grant entry');
+ assert.match(await panel.locator('.sp-entry-locked').innerText(),/정규 리그 종료 후/);
+ // Set deterministic final standings only in this disposable LOCAL browser QA career.
+ // Do not fast-forward live games or mutate any cloud account. The normal competition
+ // start and subsequent match still exercise the production UI and engine.
+ await page.evaluate(()=>{
+  const c=state.career;if(accountMode!=="local")throw Error("QA requires local career");
+  const next={...c,completedSeason:true,round:Math.max(...c.fixtures.map(f=>f.round))+1,fixtures:c.fixtures.map(f=>({...f,homeGoals:f.home===c.clubId?3:f.away===c.clubId?0:1,awayGoals:f.away===c.clubId?3:f.home===c.clubId?0:0}))};
+  core.update(careerStorage(),c,next);state.career=next;readSaves();render();
+ });
+ const before=await snapshot();
  await enter.waitFor({timeout:45000});
  assert.equal(await panel.locator('img.sp-brand').evaluate(async img=>{await img.decode();return img.naturalWidth>0}),true);
  assert.equal(await panel.locator('img.sp-trophy').evaluate(async img=>{await img.decode();return img.naturalWidth>0&&img.src.includes("-3D.webp")}),true);
@@ -68,6 +79,9 @@ try{
  await enter.click();
  await play.waitFor({timeout:30000});
  assert.equal(await enter.count(),0);
+ await click('[data-'+kind+'="withdraw"]');
+ await page.getByRole('dialog').getByRole('button',{name:'취소',exact:true}).click();
+ await play.waitFor({timeout:10000});
  if(star){
   assert.equal(await panel.locator('.sc-table-scroll tbody tr').count(),16);
   const contrast=await panel.locator('.sc-table-scroll tbody td').first().evaluate(el=>({color:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor}));
@@ -146,6 +160,15 @@ try{
  if(star)assert.match(await panel.locator('.sc-stats').innerText(),/1 \/ 30/);
  await checkWidth('reload');
  await photo('saved');
+ const withdrawal=page.locator('[data-'+kind+'="withdraw"]');
+ if(await withdrawal.isVisible()){
+  await withdrawal.click();
+  await page.getByRole('dialog').getByRole('button',{name:'대회 포기',exact:true}).click();
+  await panel.getByText(/중도 포기 · 재참가 불가/).waitFor();
+  assert.equal(await play.count(),0);assert.equal(await enter.count(),0);
+  assert.deepEqual((await snapshot()).rewards,after.rewards,'withdrawal must not revoke or duplicate payouts');
+  await checkWidth('withdrawn');await photo('withdrawn');
+ }
  // Browser errors are checked separately from console warnings (e.g. optional resource loading).
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({url:base,device,kind,test:'entry, match, payout, return, reload, no duplicate',result:actual,freePackDelta:after.free-before.free,passed:true}));

@@ -4769,11 +4769,23 @@ function loadLegendary(){
  return legendaryRequest;
 }
 function specialCompetitionHub(s){
- const ll=window.FIFOSLegendaryLeague?.current(s),sc=window.FIFOSStarChallengerLeague?.current(s);
- const values=[
-  ["legendary","LEGENDARY","레전더리 리그","16팀 · 단판 토너먼트",ll,ll?.status==="completed"?ll.champion===s.clubId?"우승 완료":"대회 종료":ll?.status==="active"?ll.rounds.at(-1).label+" 진행 중":"참가 가능"],
-  ["challenger","STAR-CHALLENGER","스타 챌린저 리그","16팀 · 홈·원정 30경기",sc,sc?.status==="completed"?"최종 "+sc.rank+"위":sc?sc.played+" / 30경기":"참가 가능"]];
- return '<section class="sp-hub" aria-label="스페셜 대회"><header><h2>스페셜 대회</h2><span>'+esc(s.season)+' 시즌</span></header><div class="sp-hub-grid">'+values.filter(([tab])=>tab==="legendary"?window.FIFOSLegendaryLeague:window.FIFOSStarChallengerLeague).map(([tab,id,title,mode,t,status])=>'<button type="button" class="sp-hub-card sp-'+tab+'" data-tab="'+tab+'">'+competitionTrophy(id,"sp-hub-trophy")+cupLogo(id,"sp-hub-brand")+'<span class="sp-hub-title">'+title+'</span><span class="sp-hub-description">'+mode+'</span><span class="sp-hub-actions"><span class="sp-hub-cta">'+(t?t.status==="completed"?"결과 보기":"이어하기":"참가하기")+'</span>'+(t?'<span class="sp-hub-state">'+esc(status)+'</span>':'')+'</span></button>').join("")+'</div></section>';
+ const values=[["legendary","LEGENDARY","레전더리 리그","정규 리그 최종 1위",window.FIFOSLegendaryLeague],["challenger","STAR-CHALLENGER","스타 챌린저 리그","정규 리그 최종 4위 이내",window.FIFOSStarChallengerLeague]];
+ return '<section class="sp-hub" aria-label="스페셜 대회"><header><h2>스페셜 대회</h2><span>'+esc(s.season)+' 시즌</span></header><div class="sp-hub-grid">'+values.filter(v=>v[4]).map(([tab,id,title,condition,api])=>{
+  const t=api.current(s),entry=api.eligibility(s),active=t?.status==="active",done=t?.status==="completed",withdrawn=t?.status==="withdrawn";
+  const status=active?(tab==="legendary"?t.rounds.at(-1).label+" 진행 중":t.played+" / 30경기"):done?(tab==="legendary"?(t.champion===s.clubId?"우승 완료":"대회 종료"):"최종 "+t.rank+"위"):withdrawn?"중도 포기":entry.canEnter?"참가 가능":entry.status==="ineligible"?"조건 미달 · 최종 "+entry.rank+"위":entry.status==="used"?"참가 기회 사용":"시즌 종료 후 자격 확정";
+  const cta=active?"이어하기":done||withdrawn?"결과 보기":entry.canEnter?"참가하기":"참가 조건 보기";
+  return '<button type="button" class="sp-hub-card sp-'+tab+(!t&&!entry.canEnter?' sp-hub-locked':'')+'" data-tab="'+tab+'">'+competitionTrophy(id,"sp-hub-trophy")+cupLogo(id,"sp-hub-brand")+'<span class="sp-hub-title">'+title+'</span><span class="sp-hub-description">'+condition+' · 시즌당 1회</span><span class="sp-hub-actions"><span class="sp-hub-cta">'+cta+'</span><span class="sp-hub-state">'+esc(status)+'</span></span></button>';
+ }).join("")+'</div></section>';
+}
+async function withdrawSpecial(kind){
+ if(preparingMatch||state.page!=="dashboard"||state.tab!==kind)return;
+ const c=state.career,api=kind==="legendary"?window.FIFOSLegendaryLeague:window.FIFOSStarChallengerLeague,title=kind==="legendary"?"레전더리 리그":"스타 챌린저 리그";
+ if(api?.current(c)?.status!=="active")return;
+ const accepted=await opsDialog(title+" 포기",'<p>이번 시즌 대회를 중도 포기하시겠습니까?</p><p>이미 진행한 경기와 획득한 보상은 유지됩니다. 남은 경기 및 미획득 보상은 종료되며 이번 시즌에는 다시 참가할 수 없습니다.</p>',"대회 포기");
+ if(!accepted||state.career!==c||state.page!=="dashboard"||state.tab!==kind||preparingMatch)return;
+ try{const next=api.withdraw(c);core.update(careerStorage(),c,next);state.career=next;prematchReturn=null;state.error="";readSaves();}
+ catch(err){state.error=err.message||"대회 포기 저장 실패";}
+ render();
 }
 function selectSpecialView(b){
  const page=b.closest(".sp-page"),id=b.dataset.specialView;if(!page||!id)return;
@@ -4799,6 +4811,7 @@ function legendaryPanel(s,t){
 function legendaryAction(action){
  if(state.page!=="dashboard"||!state.career)return;
  if(action==="retry"){legendaryError="";return loadLegendary();}
+ if(action==="withdraw")return withdrawSpecial("legendary");
  const c=state.career,LL=window.FIFOSLegendaryLeague;state.error="";
  if(action==="lineup"||action==="play"&&state.lineupDirty){
   state.tab="lineup";prematchReturn={id:c.id,round:c.round,season:c.season,legendary:true};
@@ -4849,6 +4862,7 @@ function challengerPanel(c,t){
 function challengerAction(action){
  if(state.page!=="dashboard"||!state.career)return;
  if(action==="retry"){challengerError="";return loadStarChallenger();}
+ if(action==="withdraw")return withdrawSpecial("challenger");
  const c=state.career,SC=window.FIFOSStarChallengerLeague;state.error="";
  if(action==="lineup"||action==="play"&&state.lineupDirty){
   state.tab="lineup";prematchReturn={id:c.id,round:c.round,season:c.season,challenger:true};
@@ -5107,8 +5121,10 @@ function opsSeason(c,advance){
   '<div>티켓<b class="fe-ticket-label"><span class="fe-ticket-art fe-ticket-icon" aria-hidden="true"></span>'+num(ticketBalance(c))+'장</b></div>'+
   '<div>감독 레벨<b>LV. '+window.FIFOSPlayerPacks.managerProgress(c).level+'</b></div></div>';
  const contracts=changes.length?'<details><summary>계약 변동 '+changes.length+'명</summary><p>'+counts.map(([label,n])=>label+' '+n+'명').join(" · ")+'</p>'+list+protection+'</details>':'';
+ const pendingSpecial=[["레전더리 리그",window.FIFOSLegendaryLeague],["스타 챌린저 리그",window.FIFOSStarChallengerLeague]].filter(([,api])=>api&&(api.current(c)?.status==="active"||api.eligibility(c).canEnter)).map(([name])=>name);
+ const specialWarning=pendingSpecial.length?'<p class="review-note sp-season-warning"><strong>스페셜 대회 기회 종료</strong><br>'+esc(pendingSpecial.join(" · "))+' 참가 기회 또는 남은 경기가 이번 시즌 종료와 함께 사라집니다. 이미 획득한 보상은 유지됩니다.</p>':"";
  const body='<div class="review-body"><div class="review-row"><strong>'+esc(c.season)+' 최종 성적</strong><b>'+esc(verdict.rank)+'</b></div>'+
-  '<h3>다음 시즌 이월</h3>'+assets+'<div class="review-row"><strong>정산 후 등록 선수</strong><b>'+num(total)+'명</b></div>'+contracts+
+  '<h3>다음 시즌 이월</h3>'+assets+'<div class="review-row"><strong>정산 후 등록 선수</strong><b>'+num(total)+'명</b></div>'+contracts+specialWarning+
   '<p class="review-note">시즌 기록은 구단 역사에 남습니다.<br>진행 중인 이적 협상과 남은 퀵매치 횟수는 초기화됩니다.</p></div>';
  return opsDialog(title,body,"다음 시즌 시작",changes.length>0,null,"",header);
 }

@@ -1,11 +1,12 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
-for(const m of ["engine","competitions","referees","lineup","tactics","fitness","discipline","ratings","roster","spatial-engine","match","ai","live","player-packs","enhancement"])require("../"+m+".js");
+for(const m of ["engine","competitions","referees","lineup","tactics","fitness","discipline","ratings","roster","spatial-engine","match","ai","live","player-packs","enhancement","world-season"])require("../"+m+".js");
 const SC=globalThis.FIFOSStarChallengerLeague=require("../star-challenger-league.js"),R=globalThis.FIFOSSpecialCompetitionRewards=require("../special-competition-rewards.js"),adapter=require("../star-challenger-roster.js"),dataset=require("../../data/star-challenger-league.json");
 const teams=adapter.materialize(dataset),cards=adapter.cardPool(dataset),P=FIFOSPlayerPacks,E=FIFOSEnhancement,core=FIFOSCore;
 const template=teams[0],id="USER-TEST",replace=x=>x.replace("AI-"+template.id,id);
 const user={...template,id,name:"Test Club",nameKo:"테스트 구단",players:template.players.map(p=>({...p,id:replace(p.id),clubId:id,aiOnly:false})),startingXI:template.startingXI.map(replace),bench:template.bench.map(replace)};
-function career(seed="TEST"){return {version:1,id:seed,manager:"Test Coach",legacyWinTickets:0,clubId:id,season:"2026/27",leagueId:"ENG4",round:7,fixtures:[{round:7,home:id,away:"OTHER"}],fitness:{test:81},discipline:{}};}
+const {qualifiedSeason,archiveSeason}=require("./qualified-season.cjs");
+function career(seed="TEST"){return qualifiedSeason({version:1,id:seed,manager:"Test Coach",legacyWinTickets:0,clubId:id,season:"2026/27",leagueId:"ENG4",round:7,fixtures:[{round:7,home:id,away:"OTHER"}],fitness:{test:81},discipline:{}});}
 function pay(c,result){const settled=SC.settle(c,result,teams),f=settled.fixture,key=c.season+"|cup|"+f.id+"|"+f.home+"|"+f.away;const out=P.reward(settled.next,cards,f,key,()=>.5,0);assert(out.matchRewards[key].specialBonus);assert.equal(P.reward(out,cards,f,key,()=>.5,0),out);return {out,key};}
 function result(f,mode){const h=f.home===id;return {...f,homeGoals:mode==="draw"?1:h===(mode==="win")?2:0,awayGoals:mode==="draw"?1:h===(mode==="win")?0:2};}
 test("actual fixture rounds: 240 games, 15 home/away, paired opponents, isolated storage and replay guard",()=>{
@@ -19,15 +20,17 @@ test("actual fixture rounds: 240 games, 15 home/away, paired opponents, isolated
  const forged=JSON.parse(JSON.stringify(pack.next));forged.specialPacks.history.push({...forged.specialPacks.history[0],cardId:"card-2"});assert.throws(()=>P.ledger(forged,cards));
 });
 test("all 30 losses still pay 150 tickets, 40,200 EP and 17 packs, excluding other bonuses; rank 16 once",()=>{
- let c=SC.start(career("loss"),teams);const base=P.earned(c).total,baseEP=E.earned(c);
+ let c=SC.start(career("loss"),teams);const base=P.earned(c).total,baseEP=E.earned(c),baseManager=P.managerProgress(c).tickets;
  for(let i=1;i<=30;i++)c=pay(c,result(SC.due(c),"loss")).out;
  assert.equal(SC.current(c).rank,16);assert.equal(c.starChallengerHistory.length,1);assert.equal(SC.due(c),null);assert.throws(()=>SC.start(c,teams));
  const totals=R.totals(c);assert.equal(totals.ticket,120);assert.equal(totals.ep,31200);
- assert.equal(E.earned(c)-baseEP,40200);assert.equal(P.earned(c).total-base-P.managerProgress(c).tickets-(c.eventCampaigns?.burningTickets||0),150);
+ assert.equal(E.earned(c)-baseEP,40200);assert.equal(P.earned(c).total-base-(P.managerProgress(c).tickets-baseManager)-(c.eventCampaigns?.burningTickets||0),150);
  assert.equal(P.freeCount(c,"star-challenger"),17);
- const future={...c,season:"2027/28",seasonCarry:{matches:30,ep:9000,managerMatches:30,managerXP:30}};
+ const played=c.fixtures.filter(f=>[f.home,f.away].includes(c.clubId)).length;
+ const progress=P.managerProgress(c,undefined,true);
+ const future={...c,season:"2027/28",completedSeason:false,seasonHistory:[archiveSeason(c)],fixtures:c.fixtures.map(({homeGoals,awayGoals,...f})=>f),seasonCarry:{matches:30+played,ep:9000+played*450,managerMatches:progress.played,managerXP:progress.xp}};
  assert.equal(P.freeCount(future,"star-challenger"),17);assert.equal(E.earned(future),E.earned(c));assert.equal(P.earned(future).total,P.earned(c).total);
- assert.equal(SC.start(future,teams).starChallengerHistory.length,1);
+ assert.equal(SC.start(qualifiedSeason(future),teams).starChallengerHistory.length,1);
 });
 test("30 victories produce a champion, top placement and separate pool; actual paid/free draws and registration",()=>{
  let c=SC.start(career("win"),teams);
@@ -59,3 +62,14 @@ test("league and pack shop render participation, standings, 30 fixtures and free
  const shop=P.view(c,cards,new URL("https://forzaeleven.com/"),{surface:"shop",lazyOdds:true});assert(shop.includes("스타 챌린저 전용팩"));assert(shop.includes('data-pack-open="star-challenger"'));assert(shop.includes("보유 1개"));
 });
 
+test("final top-four cutoff, 5th blocked, incomplete season blocked even if top of table",()=>{
+ const c=career("cutoff");for(const place of [1,2,3,4,5,6]){const row=qualifiedSeason(c,place,6);assert.equal(SC.eligibility(row).rank,place);assert.equal(SC.eligibility(row).canEnter,place<=4);if(place>4)assert.throws(()=>SC.start(row,teams));}
+ assert.throws(()=>SC.start({...c,completedSeason:false},teams));assert.throws(()=>SC.start({...c,fixtures:c.fixtures.slice(0,-1)},teams));
+});
+test("withdrawal retains partial results and paid packs; no final-placement award, resume or repeat entry",()=>{
+ const c=SC.start(career("withdraw"),teams),f=SC.due(c),{out}=pay(c,result(f,"win")),next=SC.withdraw(out);
+ assert.equal(next.starChallengerLeague.status,"withdrawn");assert.equal(next.starChallengerHistory.at(-1).played,1);assert.equal(next.starChallengerHistory.at(-1).champion,null);assert.equal(SC.due(next),null);assert.deepEqual(next.matchRewards,out.matchRewards);assert.equal(P.freeCount(next,"star-challenger"),P.freeCount(out,"star-challenger"));assert.deepEqual(next.starChallengerLeague.fixtures,out.starChallengerLeague.fixtures);
+ let raw="";const mem={getItem:()=>raw,setItem:(_,v)=>raw=v};core.write(mem,next);const saved=core.read(mem)[0];assert.throws(()=>SC.start(saved,teams));assert.throws(()=>SC.withdraw(saved));assert.throws(()=>SC.settle(saved,result(f,"win"),teams));
+ const html=SC.render(saved,[user,...teams],{esc:String,logo:()=>"",asset:String});assert(html.includes("중도 포기"));assert(!html.includes('data-challenger="play"'));assert(!html.includes('data-challenger="enter"'));
+ const future={...saved,season:"2027/28",completedSeason:false};assert.throws(()=>SC.start(future,teams));assert(SC.start(qualifiedSeason(future,4,6),teams));
+});

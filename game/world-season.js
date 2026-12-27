@@ -96,6 +96,23 @@
   return {season:c.season,league:c.leagueId,rank:row.rank,promoted:row.rank<=rules.automatic||winner===c.clubId};
  }
 
+ // Use the same final league tie-breaker as the season table, and require the
+ // full regular-season schedule rather than a temporary first/fourth place.
+ function specialEligibility(c,current,history,maxRank){
+  const requirement=maxRank===1?"정규 리그 최종 우승 (1위)":"정규 리그 최종 4위 이내";
+  const used=!!current||(history||[]).some(h=>h.season===c?.season);
+  if(used)return {canEnter:false,status:current?.status||"used",rank:null,requirement,reason:"이번 시즌 참가 기회를 사용했습니다."};
+  if(!c?.completedSeason)return {canEnter:false,status:"pending",rank:null,requirement,reason:"정규 리그 종료 후 참가 자격이 확정됩니다."};
+  try{
+   const ids=c.worldMembership?.[c.leagueId]||[...new Set((c.fixtures||[]).flatMap(f=>[f.home,f.away]))];
+   if(ids.length<2||!ids.includes(c.clubId))throw Error("invalid league");
+   comp.rankingComplete(ids,c.fixtures);
+   const row=rank(ids,c.fixtures,c.id+"|"+c.season+"|"+c.leagueId).find(r=>r.id===c.clubId);
+   if(!row)throw Error("missing club");
+   return {canEnter:row.rank<=maxRank,status:row.rank<=maxRank?"eligible":"ineligible",rank:row.rank,requirement,reason:row.rank<=maxRank?"최종 "+row.rank+"위 · 참가 자격 획득":"최종 "+row.rank+"위 · 참가 조건 미달"};
+  }catch{return {canEnter:false,status:"pending",rank:null,requirement,reason:"정규 리그 전체 성적이 확정되어야 합니다."};}
+ }
+
  // All extra fixtures have stable season-scoped IDs and use the same stored results
  // as the live match engine. AI-only games are reproducible on reload.
  function penalties(c,f){if(f.leg===1)return f;
@@ -263,7 +280,9 @@
  }
  function advance(c,base,archiveExtra={}){
   const result=complete(c,base),raw=base.flatMap(l=>l.teams).find(t=>t.id===c.clubId);
-  let settled={...c,fitness:{},discipline:{}};
+  let closed=c;
+  for(const api of [root.FIFOSLegendaryLeague,root.FIFOSStarChallengerLeague])if(api?.current(closed)?.status==="active")closed=api.withdraw(closed,"season-ended");
+  let settled={...closed,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);
   const {next,...history}=result;
   const out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
@@ -273,5 +292,5 @@
   if(root.FIFOSReferees)out.fixtures=out.fixtures.map(f=>root.FIFOSReferees.attach(out,f));
   return out;
  }
- root.FIFOSWorldSeason={leagueRewardResult,seasonOutlook,setSeasonGoal,seasonRecord,backgroundTime,penalties,membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
+ root.FIFOSWorldSeason={specialEligibility,leagueRewardResult,seasonOutlook,setSeasonGoal,seasonRecord,backgroundTime,penalties,membership,leagues,fixtures,table,complete,advance,yearAfter,promotion,europe,extraDue,storeExtra};
 })(globalThis);

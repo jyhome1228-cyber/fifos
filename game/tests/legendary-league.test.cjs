@@ -1,11 +1,12 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
 const LL=require("../legendary-league.js"),{materialize}=require("../legendary-roster.js");
-for(const m of ["engine","competitions","referees","lineup","tactics","fitness","discipline","ratings","roster","spatial-engine","match","ai","live","player-packs"])require("../"+m+".js");
+for(const m of ["engine","competitions","referees","lineup","tactics","fitness","discipline","ratings","roster","spatial-engine","match","ai","live","player-packs","world-season"])require("../"+m+".js");
 const teams=materialize(require("../../data/legendary-league.json"),require("../../data/special-players.json"));
 const src=teams[0],id="USER-TEST",replace=x=>x.replace(src.id,id);
 const user={...src,id,name:"Test Club",nameKo:"테스트 구단",players:src.players.map(p=>({...p,id:replace(p.id)})),startingXI:src.startingXI.map(replace),bench:src.bench.map(replace)};
-function career(seed="test"){return {version:1,id:seed,manager:"Test Coach",legacyWinTickets:0,clubId:id,season:"2026/27",leagueId:"ENG3",round:7,fixtures:[{round:7,home:id,away:"OTHER"}],fitness:{test:81},discipline:{},specialPacks:{owned:[],spent:0}};}
+const {qualifiedSeason}=require("./qualified-season.cjs");
+function career(seed="test"){return qualifiedSeason({version:1,id:seed,manager:"Test Coach",legacyWinTickets:0,clubId:id,season:"2026/27",leagueId:"ENG3",round:7,fixtures:[{round:7,home:id,away:"OTHER"}],fitness:{test:81},discipline:{},specialPacks:{owned:[],spent:0}});}
 function result(f,win=true){const home=f.home===id;return {...f,homeGoals:home===win?2:0,awayGoals:home===win?0:2};}
 test("16 entrants, seeded draw, unique matches, isolation and full champion path with persisted history",()=>{
  const original=career(),before=JSON.stringify(original);let c=LL.start(original,teams);
@@ -23,7 +24,7 @@ test("16 entrants, seeded draw, unique matches, isolation and full champion path
   for(const a of ["round","fixtures","fitness","discipline","specialPacks"])assert.deepEqual(c[a],original[a]);
  }
  assert.equal(c.legendaryLeague.champion,id);assert.equal(c.legendaryHistory.length,1);assert.equal(c.legendaryHistory[0].stage,"우승");assert.equal(LL.due(c),null);assert.throws(()=>LL.start(c,teams));
- assert.equal(LL.current({...c,season:"2027/28"}),null);assert.equal(LL.start({...c,season:"2027/28"},teams).legendaryHistory.length,1);
+ assert.equal(LL.current({...c,season:"2027/28"}),null);assert.equal(LL.start(qualifiedSeason({...c,season:"2027/28"}),teams).legendaryHistory.length,1);
 });
 test("loss finalizes AI tournament, all 15 scores, no user champion and no duplicate entry",()=>{
  const c=LL.start(career("loss"),teams),f=LL.due(c),{next}=LL.settle(c,result(f,false),teams);
@@ -49,3 +50,18 @@ test("bracket rendering includes both assets, own team, stages and completed his
  let c=career("render"),html=LL.render(c,[user,...teams],markup);assert(html.includes("data-legendary=\"enter\""));assert(html.includes("trophies/LEGENDARY-3D.webp"));c=LL.start(c,teams);html=LL.render(c,[user,...teams],markup);assert(html.includes("data-legendary=\"play\""));assert(html.includes("테스트 구단"));for(const label of LL.LABELS)assert(html.includes(label));c=LL.settle(c,result(LL.due(c),false),teams).next;html=LL.render(c,[user,...teams],markup);assert(html.includes("15 / 15경기 완료"));assert(!html.includes("data-legendary=\"play\""));
 });
 
+test("entry requires a completed season at first place, including real final tie-breaks and once-only attempt",()=>{
+ const c=career("entry");assert.equal(LL.eligibility(c).rank,1);assert(LL.eligibility(c).canEnter);
+ const incomplete={...c,completedSeason:false};assert.equal(LL.eligibility(incomplete).status,"pending");assert.throws(()=>LL.start(incomplete,teams));
+ const missing={...c,fixtures:c.fixtures.slice(1)};assert.throws(()=>LL.start(missing,teams));
+ const second=qualifiedSeason(c,2,6);assert.equal(LL.eligibility(second).rank,2);assert.throws(()=>LL.start(second,teams));
+ const tied={...c,fixtures:c.fixtures.map(f=>({...f,homeGoals:0,awayGoals:0}))};const final=FIFOSWorldSeason.table(tied,{id:c.leagueId,teams:c.worldMembership[c.leagueId].map(id=>({id}))},true).find(r=>r.id===c.clubId);assert.equal(LL.eligibility(tied).canEnter,final.rank===1);
+});
+test("withdrawn legendary entry persists, keeps played scores and rewards, no replay, next season requires qualification",()=>{
+ let c=LL.start(career("withdraw"),teams);const f=LL.due(c),settled=LL.settle(c,result(f,true),teams),key=c.season+"|cup|"+f.id+"|"+f.home+"|"+f.away;
+ c=FIFOSPlayerPacks.reward(settled.next,[],settled.fixture,key,()=>.5,0);const before=JSON.stringify(c),next=LL.withdraw(c);
+ assert.equal(JSON.stringify(c),before);assert.equal(next.legendaryLeague.status,"withdrawn");assert.equal(next.legendaryHistory.at(-1).played,1);assert.deepEqual(next.matchRewards,c.matchRewards);assert.deepEqual(next.legendaryLeague.rounds,c.legendaryLeague.rounds);assert.equal(LL.due(next),null);
+ let raw="";const mem={getItem:()=>raw,setItem:(_,v)=>raw=v};FIFOSCore.write(mem,next);const restored=FIFOSCore.read(mem)[0];assert.throws(()=>LL.start(restored,teams));assert.throws(()=>LL.withdraw(restored));assert.throws(()=>LL.settle(restored,result(f,true),teams));
+ const html=LL.render(restored,[user,...teams],{esc:String,logo:()=>"",asset:String});assert(html.includes("중도 포기"));assert(!html.includes('data-legendary="play"'));assert(!html.includes('data-legendary="enter"'));
+ const future={...restored,season:"2027/28",completedSeason:false};assert.throws(()=>LL.start(future,teams));assert(LL.start(qualifiedSeason(future),teams));
+});
