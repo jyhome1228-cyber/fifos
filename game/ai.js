@@ -184,6 +184,8 @@
   const refereePolicy=root.FIFOSReferees?.policy(career,fixture)||null;
   let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[],addedTime={};
   const spatial=!!root.FIFOSSpatial;
+  const ownMatch=home.id===career.clubId||away.id===career.clubId;
+  const applied=(team,state)=>{const t=L.apply(team,state.plan);return state.ai?t:{...t,tacticalContext:root.FIFOSTactics.context(career,state.plan,state.tactic,state.detail)};};
   const pending=actions.filter(e=>!e.step);const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
   function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
   // Kickoff changes affect future only, while retaining the original chosen formation in report.
@@ -201,10 +203,10 @@
   while(minute<90){
    if(minute>0){changes.push(...decide(homeState,minute,score(),base,incidents,"home"),...decide(awayState,minute,score(),base,incidents,"away"));}
    applyUser(minute);
-   const h=L.apply(home,homeState.plan),a=L.apply(away,awayState.plan),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
+   const h=applied(home,homeState),a=applied(away,awayState),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
-   options={seed,weather,refereePolicy,afterMinute:minute,spatial,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
+   options={seed,weather,refereePolicy,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
    const cached=reuse&&reusable&&prior.segments.get(minute);
    const hit=cached&&cached.until===endMinute;
    const r=hit?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
@@ -230,7 +232,8 @@
     incidents=incidents.map(e=>e.minute===minute?normalize(e,0):e);
     let posSum=possessions[idx];info.possessionSamples=[possessions[idx]];info.metricSamples=[{home:{...spatialMetrics[idx].home},away:{...spatialMetrics[idx].away}}];
     for(let n=1;n<=info.minutes;n++){
-     const prior=new Set(incidents),extra=yield* root.FIFOSSpatial.runSteps(L.apply(home,homeState.plan),L.apply(away,awayState.plan),{
+     const prior=new Set(incidents),extra=yield* root.FIFOSSpatial.runSteps(applied(home,homeState),applied(away,awayState),{
+      trackAnalysis:ownMatch,
       weather,commandAt(i){
        const batch=actions.filter(e=>e.minute===minute&&e.step===(n-1)*root.FIFOSSpatial.STEPS+i);
        if(!batch.length)return;
@@ -242,7 +245,7 @@
          records.push({id:e.change.in,start,end:start,minutes:1});
         }
         Object.assign(state,{plan:e.plan,tactic:e.tactic,detail:e.detail});changes.push({...e.change,side,ai:false});}
-       const team=L.apply(side==="home"?home:away,state.plan);
+       const team=applied(side==="home"?home:away,state);
        final={...final,[side+"XI"]:team.startingXI.map((id,j)=>({id,position:L.slots(team.formation)[j].position,role:team.players.find(p=>p.id===id)?.tacticalRole||"normal"})),[side+"Tactic"]:state.tactic,[side+"Details"]:state.detail};
        return {team,side,base,tactic:state.tactic,detail:state.detail};
       },seed:seed+"|added|"+minute+"|"+n,afterMinute:minute-1,endMinute:minute,
@@ -254,6 +257,8 @@
      incidents.push(...extra.incidents.filter(e=>!prior.has(e)).map(e=>normalize(e,n)));
      posSum+=extra.possessions[0];info.possessionSamples.push(extra.possessions[0]);
      const metrics=extra.teamMetrics[0];
+     if(metrics.heat){const h=spatialMetrics[idx].heat??={home:"",away:""};for(const side of ["home","away"])h[side]+=metrics.heat[side];}
+     if(metrics.orders){const o=spatialMetrics[idx].orders??={home:{},away:{}};for(const side of ["home","away"])for(const [k,v] of Object.entries(metrics.orders[side]))o[side][k]=(o[side][k]||0)+v;}
      if(metrics.activations)spatialMetrics[idx].activations=[...(spatialMetrics[idx].activations||[]),...metrics.activations];
      info.metricSamples.push({home:metrics.home,away:metrics.away});for(const side of ["home","away"])for(const key of Object.keys(metrics[side]))spatialMetrics[idx][side][key]=(spatialMetrics[idx][side][key]||0)+metrics[side][key];
      // Transfer the extra minute's private samples without invoking the lazy players getter.
