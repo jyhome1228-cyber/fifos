@@ -1663,11 +1663,11 @@ function bidView(c,t,p){
  if(!q)return "";
  const o=c.bids?.[p.id],balance=window.FIFOSEnhancement.ledger(c).balance;
  const btn=(k,text,fee=0)=>'<button type="button" data-bid="'+k+'" data-seller="'+esc(t.id)+'" data-pid="'+esc(p.id)+'" '+(k!=="cancel"&&balance<fee?"disabled":"")+'>'+text+'</button>';
- const status=o?(o.final?"최종 제안":o.fee===o.amount?"제안 수락":"상대 구단 역제안"):"영입 제안";
- const fee=o?.fee||q.price,mid=o?Math.ceil((o.amount+o.fee)/2):0;
+ const status=o?(o.fee===o.amount?"구단 합의 완료":o.final?"구단 최종 제시액":"상대 구단 역제안"):"영입 제안";
+ const fee=o?.fee||q.price,mid=o?Math.min(o.fee,Math.max(o.amount,q.minimum||Math.ceil((o.amount+o.fee)/2))):0;
  const header='<div><b>'+status+'</b><span>보유 '+num(balance)+' EP</span></div>';
  if(q.unavailable)return '<section class="bid-box">'+header+'상대 구단 최소 인원 유지로 영입할 수 없습니다.'+(o?btn("cancel","제안 철회"):"")+'</section>';
- const controls=o?(!o.final&&o.fee>o.amount?btn("counter",num(mid)+" EP 재협상",mid):"")+btn("sign","계약 확정",fee)+btn("cancel","철회"):[80,90,100].map(n=>{const price=Math.round(q.price*n/100);return btn(n,n+"%<br>"+num(price)+" EP",price)}).join("");
+ const controls=o?(!o.final&&o.fee>o.amount&&mid<fee?btn("counter","재협상<br>"+num(mid)+" EP",mid):"")+btn("sign","계약 확정<br>"+num(fee)+" EP",fee)+btn("cancel","철회"):[80,90,100].map(n=>{const price=Math.round(q.price*n/100);return btn(n,n+"% "+(price>=q.minimum?"합의":"협상")+"<br>"+num(price)+" EP",price)}).join("");
  const own=byClub(c.clubId),pay=ClubFinance.payroll(c,{...own,players:[...own.players,p]});
  const peer=own.players.filter(x=>x.position===p.position).sort((a,b)=>b.overall-a.overall)[0];
  const delta=peer?p.overall-peer.overall:0;
@@ -1675,11 +1675,11 @@ function bidView(c,t,p){
  const line=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
  return '<section class="bid-box">'+header+comparison+
  (o?'<div class="bid-limit">내 제안 '+num(o.amount)+' EP · '+dealDeadline(o.until-(c.market?.week||0))+'</div>':'')+
- '<dl class="bid-costs">'+line(o?"계약 이적료":"희망 이적료",num(fee)+" EP")+
+ '<dl class="bid-costs">'+line(o?o.fee===o.amount?"합의 이적료":"구단 요구액":"희망 이적료",num(fee)+" EP")+
  line(balance<fee?"부족 금액":o?"계약 후 잔액":"희망가 지급 후",num(Math.abs(balance-fee))+" EP")+
  line("3시즌 계약 · 연봉",num(ClubDesk.terms(c,p).wage)+" EP")+
  (pay.remaining?line("다음 리그 경기 구단 급여",num(pay.due)+" EP"):"")+'</dl>'+
- '<small>이적료는 계약 확정 시에만 차감됩니다.</small><div class="bid-options">'+controls+'</div></section>';
+ '<small role="status">'+(!o?(q.starter?"주전":"후보")+" · 협상 하한 "+num(q.minimum||q.price)+" EP"+(balance<q.minimum?" · "+num(q.minimum-balance)+" EP 부족":""):o.amount===fee?"이적료 합의 완료. 계약 확정 시 차감됩니다.":!o.final&&mid<fee?balance<mid?"재협상에 "+num(mid-balance)+" EP가 더 필요합니다.":"제안액이 낮습니다. "+num(mid)+" EP로 재협상하면 합의할 수 있습니다.":"구단이 요구한 금액으로 계약하거나 철회할 수 있습니다.")+'</small><div class="bid-options">'+controls+'</div></section>';
 }
 function scoutSearch(c){
  const opts=seasonLeagues(c).filter(l=>l.teams.some(t=>t.players?.length>=18)).map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nameKo)+'</option>').join("");
@@ -1741,7 +1741,7 @@ function scouting(c){
  const bids=Object.entries(c.bids||{}).sort((a,b)=>a[1].until-b[1].until).map(([id,o])=>{
   const t=byClub(o.seller),p=t?.players.find(q=>q.id===id);
   if(!p)return "";
-  return '<div class="deal-line"><strong>'+esc(p.nameKo)+'</strong><span>'+(o.final?"최종 제안":o.fee===o.amount?"수락":"역제안")+' · '+esc(t.nameKo)+' · '+dealDeadline(o.until-(c.market?.week||0))+'</span><b>'+num(o.fee)+' EP</b><button class="button" data-scout="'+esc(t.id)+'" data-pid="'+esc(id)+'">협상 계속</button></div>';
+  return '<div class="deal-line"><strong>'+esc(p.nameKo)+'</strong><span>'+(o.fee===o.amount?"합의 완료":o.final?"최종 제시액":"역제안")+' · '+esc(t.nameKo)+' · '+dealDeadline(o.until-(c.market?.week||0))+'</span><b>'+num(o.fee)+' EP</b><button class="button" data-scout="'+esc(t.id)+'" data-pid="'+esc(id)+'">협상 계속</button></div>';
  }).join("");
  const history=(c.signings||[]).slice(-4).reverse().map(x=>'<div class="deal-line"><strong>'+esc(x.player.nameKo)+'</strong><span>'+esc(x.seller===window.FIFOSRoster.LEGEND_MARKET?"레전드 특별 영입":byClub(x.seller)?.nameKo||x.seller)+' 영입 완료</span><b>−'+num(x.fee)+' EP</b></div>').join("");
  const budget=transferBudget(c);
@@ -2768,7 +2768,7 @@ function playerTransactionMarkup(x,done=false){
   </dialog>`;
  }
  const club=x.source&&x.destination?txClubRoute(x.source,x.destination):x.destination?'<div class="tx-club">'+logo(x.destination,"tx-crest")+'<span><small>'+esc(x.destinationLabel||"이적 구단")+'</small><strong>'+esc(x.destination.nameKo)+'</strong></span></div>':"";
- return '<dialog id="player-transaction" class="player-transaction '+(done?"tx-done":"tx-confirm")+'" aria-labelledby="tx-title"><div class="tx-shell"><header class="tx-header"><div><span>'+esc(done?"TRANSACTION COMPLETE":x.kicker||"PLAYER TRANSACTION")+'</span><h2 id="tx-title">'+esc(done?x.successTitle:x.title)+'</h2></div>'+(done?'<span class="tx-check" aria-label="처리 완료"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>':'')+'<button type="button" data-tx-close aria-label="닫기">×</button></header><div class="tx-body"><div class="tx-card">'+card+'</div><div class="tx-info"><h3>'+esc(x.player.nameKo||x.player.name)+'</h3><p class="tx-meta">'+esc(x.player.position)+' · OVR '+esc(x.player.overall)+'</p>'+club+txFacts(x.facts||[])+(money?'<div class="tx-money"><small>'+label+'</small><strong>'+signed+' <span>EP</span></strong></div><div class="tx-balances"><div class="tx-balance"><span>기존 잔액</span><b>'+num(before)+' EP</b></div><div class="tx-balance"><span>'+(done?"현재 잔액":x.disabled&&x.balance<0?"부족 EP":"처리 후 잔액")+'</span><b>'+num(x.disabled&&x.balance<0&&!done?Math.abs(x.balance):x.balance)+' EP</b></div></div>':"")+'<p class="tx-copy">'+esc(done?x.successCopy:x.copy)+'</p></div></div><p class="tx-error" role="alert" hidden></p><footer class="tx-actions">'+(done?'<button type="button" class="tx-primary" data-tx-close data-tx-ack>확인</button>':'<button type="button" data-tx-close data-tx-cancel>취소</button><button type="button" class="tx-primary" data-tx-confirm '+(x.disabled?"disabled":"")+'>'+esc(x.action)+'</button>')+'</footer></div></dialog>';
+ return '<dialog id="player-transaction" class="player-transaction '+(done?"tx-done":"tx-confirm")+'" aria-labelledby="tx-title"><div class="tx-shell"><header class="tx-header"><div><span>'+esc(done?"TRANSACTION COMPLETE":x.kicker||"PLAYER TRANSACTION")+'</span><h2 id="tx-title">'+esc(done?x.successTitle:x.title)+'</h2></div>'+'<button type="button" data-tx-close aria-label="닫기">×</button></header><div class="tx-body"><div class="tx-card">'+card+'</div><div class="tx-info"><h3>'+esc(x.player.nameKo||x.player.name)+'</h3><p class="tx-meta">'+esc(x.player.position)+' · OVR '+esc(x.player.overall)+'</p>'+club+txFacts(x.kicker==="TRANSFER IN" && money?[...(x.facts||[]),["이적료",num(Math.abs(x.amount))+" EP"]]:x.facts||[])+(money?(x.kicker==="TRANSFER IN"?"":'<div class="tx-money"><small>'+label+'</small><strong>'+signed+' <span>EP</span></strong></div>')+'<div class="tx-balances"><div class="tx-balance"><span>기존 잔액</span><b>'+num(before)+' EP</b></div><div class="tx-balance"><span>'+(done?"현재 잔액":x.disabled&&x.balance<0?"부족 EP":x.kicker==="TRANSFER IN"?"영입 후 잔액":"처리 후 잔액")+'</span><b>'+num(x.disabled&&x.balance<0&&!done?Math.abs(x.balance):x.balance)+' EP</b></div></div>':"")+'<p class="tx-copy">'+esc(done?x.successCopy:x.copy)+'</p></div></div><p class="tx-error" role="alert" hidden></p><footer class="tx-actions">'+(done?'<button type="button" class="tx-primary" data-tx-close data-tx-ack>확인</button>':'<button type="button" data-tx-close data-tx-cancel>취소</button><button type="button" class="tx-primary" data-tx-confirm '+(x.disabled?"disabled":"")+'>'+esc(x.action)+'</button>')+'</footer></div></dialog>';
 }
 function showPlayerTransaction(x,commit){
  const done=typeof commit!=="function",prev=state.career,origin=document.activeElement;
