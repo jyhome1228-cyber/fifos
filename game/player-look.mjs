@@ -85,7 +85,11 @@ export function applyLook(ctx,look={},source=null,regions=null){
  }
  for(let i=0;i<boot.length;i+=3){
   const k=boot[i],m=boot[i+1],l=boot[i+2],shade=clamp(l/61,.32,1.32),gloss=Math.max(0,l-61)*.78;
-  for(let j=0;j<3;j++)pixels[k+j]+=(shoe[j]*shade+gloss-pixels[k+j])*m;
+  const x=((k/4)%width+.5)*1312/width,y=(Math.floor(k/4/width)+.5)*1199/height;
+  const local=Math.abs(x-(x>656?983:327))-103;
+  const lace=x<656&&Math.abs(local)<13&&y>1100&&y<1131?Math.max(0,Math.cos((y+.24*local)*.76))*.46:0;
+  const sole=ramp(1146,1153,y);
+  for(let j=0;j<3;j++)pixels[k+j]+=((shoe[j]*shade+gloss)*(1-.4*sole- lace)+lace*212-pixels[k+j])*m;
  }
  // The two projected islands stretch a few edge texels across the ears
  // and neck. Blend only those margins, after recolouring, in atlas units.
