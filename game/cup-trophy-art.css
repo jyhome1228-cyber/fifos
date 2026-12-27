@@ -1,0 +1,23 @@
+/* Competition artwork — three-dimensional original trophies, unobstructed text. */
+#game-app .cup-art-banner{
+ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(88px,135px);
+ align-items:center; gap:12px 18px; min-height:126px;
+}
+#game-app .cup-art-banner .cup-art-copy{min-width:0;overflow-wrap:anywhere}
+#game-app .cup-art-banner .competition-label{min-width:0;align-items:center;flex-wrap:wrap}
+#game-app .cup-art-banner .competition-status{justify-self:end;white-space:normal;text-align:right}
+#game-app .cup-art-banner .cup-display-trophy{
+ display:block; width:100%;height:126px;object-fit:contain;justify-self:end;
+ filter:drop-shadow(0 6px 8px #101b2c40);pointer-events:none;
+}
+#game-app .five-banner.cup-art-banner .cup-display-trophy{filter:drop-shadow(0 7px 9px #0008)}
+#game-app .cup-cabinet .cup-cabinet-art{display:block;width:44px;height:54px;object-fit:contain;flex:none}
+#game-app .cup-cabinet .title-empty .cup-cabinet-art{filter:grayscale(1);opacity:.48}
+#game-app .hall-podium .hall-cup{width:62px;height:69px;object-fit:contain}
+@media(max-width:680px){
+ #game-app .cup-art-banner{grid-template-columns:minmax(0,1fr) minmax(70px,90px);min-height:106px;gap:5px 10px}
+ #game-app .cup-art-banner .cup-art-copy{grid-column:1;grid-row:1}
+ #game-app .cup-art-banner>strong,#game-app .cup-art-banner>.competition-status{grid-column:1;grid-row:2;justify-self:start;text-align:left}
+ #game-app .cup-art-banner .cup-display-trophy{grid-column:2;grid-row:1 / span 2;height:110px;align-self:center}
+ #game-app .cup-cabinet .cup-cabinet-art{width:36px;height:45px}
+}
