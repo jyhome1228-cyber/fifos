@@ -543,3 +543,21 @@ expressionCache.clear(); // switching identity invalidates the four-slot cache
 for(let i=0;i<=20;i++)paintExpression(refCtx,referenceRaw,light,i/20,283,basePatch,workPatch,expressionCache);
 assert.ok(expressionCache.size<=10,'bounded per-face expression memory');
 console.log('PASS: 96 exact phase-6 pixel outputs, repeated expression cache and bounded memory');
+
+// Exercise the regular jersey/face atlas as well as the close-up patch.
+// The first live shader upload calls applyLook at both compact and full size.
+const {applyLook,prepareLook}=await import('../game/player-look.mjs');
+const atlasHash=createHash('sha256');
+for(const width of [256,512]){
+ const height=Math.round(1199*width/1312),data=new Uint8ClampedArray(width*height*4);
+ for(let i=0;i<data.length;i+=4){data[i]=100+(i*13)%140;data[i+1]=65+(i*19)%110;data[i+2]=35+(i*7)%100;data[i+3]=255;}
+ const ctx={canvas:{width,height},putImageData(){}},regions=prepareLook(ctx,{width,height,data});
+ for(let n=0;n<5;n++){
+  const look={id:'atlas-'+n,skin:[115+n*25,80+n*20,55+n*15],hair:[33,28,16],cut:n,bald:n===4};
+  const image={width,height,data:data.slice()};
+  applyLook(ctx,look,image,regions);
+  atlasHash.update(image.data);
+ }
+}
+assert.equal(atlasHash.digest('hex'),'fb58415134f2e66d03e4bce51e970a51d78114355368874c2a373e3e3cb480b8','regular 256/512 atlas remains phase-6 pixel-identical');
+console.log('PASS: 10 normal jersey/face atlas renders, compact/full sizes and unchanged baseline pixels');

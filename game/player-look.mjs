@@ -370,7 +370,7 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const nose=ramp(89,103,y)*ramp(127,115,y)*ramp(14,7,d);
   const lip=ramp(118,129,y)*ramp(149,138,y)*ramp(22,15,d);
   if(!(eye+nose+lip))continue;
-  const dx=-eye*sign*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
+  const dx=-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
    -nose*x*.16*f.noseWidth+lip*x*(-.11-.07*f.lipWidth);
   // Mirror the canthal tilt around the nose and preserve the iris centre.
   const slant=f.eyeAngle*.12;

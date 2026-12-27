@@ -69,14 +69,14 @@ jobs:
       - name: Require production revision
         run: |
           for i in $(seq 1 36); do
-            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=motionface7" || true)
+            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=motionface7b" || true)
             display=$(grep -o 'match-display.js?v=[^"]*' <<< "$html" | head -1 || true)
             engine=$(grep -o 'spatial-engine.js?v=[^"]*' <<< "$html" | head -1 || true)
             sound=$(grep -o 'stadium-audio.js?v=[^"]*' <<< "$html" | head -1 || true)
-            if [[ "$display" == *identity3b-motionface7* && "$engine" == *rhythm2* && "$sound" == *flowhuman2* ]]; then
+            if [[ "$display" == *identity3b-motionface7b* && "$engine" == *rhythm2* && "$sound" == *flowhuman2* ]]; then
               js=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/$display" || true)
-              if [[ "$js" == *identity3b-motionface7* && "$html" == *portrait-identity.js?v=identity3* && "$html" == *legendrecall1* ]]; then
-                echo 'Verified deployed motionface7 renderer/card metadata, rhythm2 engine and flowhuman2 audio; no local fallback.'
+              if [[ "$js" == *identity3b-motionface7b* && "$html" == *portrait-identity.js?v=identity3* && "$html" == *legendrecall1* ]]; then
+                echo 'Verified deployed motionface7b renderer/card metadata, rhythm2 engine and flowhuman2 audio; no local fallback.'
                 exit 0
               fi
             fi
