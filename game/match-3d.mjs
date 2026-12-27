@@ -9,7 +9,7 @@ import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
-import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
+import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5b';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59';
@@ -1436,6 +1436,10 @@ function applyConstants(avatar,constants){
     const wrap=bendSide*(deadStrike?1.24:1)*clamp(Math.abs(strike?.curl||0)/1.22,.5,1)*smooth(-.24,.025,age)*(1-smooth(.10,.42,age));
     const coil=strike?.volley?smooth(-.34,-.14,age)*(1-smooth(-.14,.015,age)):0;
     const highBoot=strike?.volley?clamp((strike.height-.12)*.94,.14,.96)*smooth(-.29,-.015,age)*(1-smooth(.08,.43,age)):0;
+    // Track a lateral delivery with the chest before the boot sweeps
+    // through it. Anchor the original contact instead of rotating the root.
+    const volleyTurn=strike?.volley&&Number.isFinite(strike.incomingYaw)?
+     clamp(angleDelta(strike.yaw,strike.incomingYaw),-1.35,1.35):0;
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
     const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
     const shift=(freeRun||runIn&&driving)?slot.drive*smooth(.12,1,slot.runSpeed)*carryWeight:0;
@@ -1443,6 +1447,9 @@ function applyConstants(avatar,constants){
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
      .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
+    if(volleyTurn){
+     slot.avatar.rotation.y+=volleyTurn*(.18*coil-.13*through);
+    }
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
     slot.avatar.rotation.z=keeper?.roll??(slot.lean-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+.092*fake+.052*swingLeg+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
@@ -1554,7 +1561,9 @@ function applyConstants(avatar,constants){
      const recoil=smooth(.075,.21,age)*(1-smooth(.21,.395,age));
      const follow=smooth(.035,.18,age)*(1-smooth(.18,.4,age));
      joints[0][0].rotateX(-.78*highBoot-.09*scoopBoot-.18*coil+.11*loadLeg-.16*swingLeg);
-     joints[0][0].rotateZ(.19*wrap*(1-2*through));
+     joints[0][0].rotateZ(.19*wrap*(1-2*through)+volleyTurn*(.13*coil-.09*follow));
+     joints[2][0].rotateY(-.16*volleyTurn*highBoot);
+     joints[3][0].rotateX(.23*volleyTurn*(coil-follow));
      joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.24*loadLeg+.10*swingLeg+.16*recoil*shotDrive+follow*(.34*highBoot+.15*Math.abs(wrap)));
      joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot+.09*loadLeg-.07*swingLeg);
      joints[2][0].rotateY((.34+.24*follow)*wrap);

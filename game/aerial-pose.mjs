@@ -40,7 +40,10 @@ function studs(foot){
 }
 export function aerialPose(slot,release,scale,ball,rival){
  resetAerial(slot);
- const t=release.age+(rival?.043:0);
+ const duel=release.aerial?.rivalId&&release.fromCross;
+ // The challenger loads a fraction later or earlier depending on approach.
+ const offset=duel?(release.aerial.offset??.043):.043;
+ const t=release.age+(rival?offset:0);
  const w=smooth(-.52,-.28,t)*(1-smooth(.33,.55,t));
  if(!w)return;
  const rig=slot.aerialRig??=bind(slot),root=slot.root.position;
@@ -63,10 +66,22 @@ export function aerialPose(slot,release,scale,ball,rival){
  const load=(tuck+land)*(1-stoop)+.68*stoop*smooth(-.28,-.05,t)*(1-smooth(.06,.3,t));
  // Transfer weight from the trailing boot to the leading knee.
  const settle=(1-stoop)*(.19*land-.22*smooth(flight+.04,flight+.14,t)*(1-smooth(flight+.14,flight+.25,t)));
- const bias=rival?settle:-settle;
+ const bias=(rival?1:-1)*settle*(duel?1.22:1);
  side(bones,3,-1,!rival,Math.max(0,load+bias),lift,w);
  side(bones,8,1,rival,Math.max(0,load-bias),lift,w);
- const drive=release.header&&!rival?1:0;
+ const clear=release.kind==="clearance"&&release.fromCross&&!rival;
+ const drive=release.header&&!rival?1:clear?.76:0;
+ if(duel){
+  const yaw=slot.root.rotation.y,angle=release.aerial.yaw-yaw;
+  const sidePush=(rival?-1:1)*Math.sin(angle);
+  const brace=smooth(-.26,-.025,t)*(1-smooth(.035,.24,t));
+  const absorb=smooth(.02,.17,t)*(1-smooth(.17,.47,t));
+  const lean=sidePush*w*(.105*brace-(rival?.22:.095)*absorb);
+  bones[0].rotateZ(lean);bones[1].rotateZ(.44*lean);
+  bones[2].rotateZ(-.56*lean);
+  // Keep the near arm folded against the opponent's shoulder.
+  bones[sidePush<0?7:12].rotateX(-.26*brace*w);
+ }
  const pitch=.23*load-.085*drive*wind-(.11+.055*drive)*lift+((rival?.085:.24)+.28*stoop+.08*drive)*snap;
  bones[0].rotateX(w*pitch*.55);bones[1].rotateX(w*pitch*.45);
  bones[2].rotateX(w*(.18*nod-.15*load-.09*lift-.065*drive*wind));

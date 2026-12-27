@@ -411,7 +411,7 @@
     const peak=hit.hang==null?clamp((hit.height-2)*8,0,6):Math.min(6,49*hang*hang);
     if(hang>0)jump=peak*(rival?.72:1)*Math.max(0,1-(t/hang)**2);
    }else if((air||model.release?.header)&&(p.id===air?.rivalId||p.id===model.release.playerId)){
-    const rival=p.id===air?.rivalId,t=model.release.age+(rival?.043:0);
+    const rival=p.id===air?.rivalId,t=model.release.age+(rival?(air.offset??.043):0);
     const peak=clamp((model.release.height-1.55)*9,0,6)*(rival?.78:1);
     jump=Math.max(0,peak-49*t*t);
    }
@@ -483,7 +483,7 @@
     frame=s.frames[minute]?.[k-frames.length+1];step=frames.at(-1).step+(frame?.step||0);
    }
    const release=frame?.release||frame?.goalContact?.release;if(!release)continue;
-   // A corner can meet the forehead at the start of an unsampled step.
+   // A cross can meet the forehead at the start of an unsampled step.
    // Use the swept contact there, keeping an exact recorded sample fixed.
    const early=release.early&&Math.round(release.age*10)%stride?release.early:0;
    const age=release.age+(at-step)*.10+early;
