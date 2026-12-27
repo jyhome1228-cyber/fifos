@@ -71,15 +71,49 @@ export function makeHair(cut){
  return geo;
 }
 
+// Paired pinnae in the head bind frame. Concentric rings model the
+// bowl, inner ridge, helix and the edge that tucks into the scalp.
+function ears(){
+ const pos=[],rgb=[],idx=[],segments=20;
+ for(const side of [-1,1]){
+  const start=pos.length/3;
+  for(const [radius,width,shade] of [[0,.078,.43],[.30,.079,.52],[.49,.082,.79],[.64,.081,.61],[.82,.085,.91],[.96,.082,.78],[1,.070,.51]]){
+   for(let i=0;i<segments;i++){
+    const a=i*2*Math.PI/segments,up=Math.cos(a),y=radius*up;
+    const z=radius*Math.sin(a)*(.013+.003*up)-.005*y;
+    pos.push(side*(width-.003-.002*y-.004*Math.sin(a)*radius),1.652+.027*y,.009+z+.003*(1-radius));
+    const light=(.27+.66*shade)*(.94+.13*y+.09*Math.sin(a));
+    rgb.push(light,light*.88,light*.83);
+    const j=pos.length/3-1,k=i+1===segments?j+1-segments:j+1;
+    if(j>=start+segments)idx.push(j-segments,j,k,k,k-segments,j-segments);
+   }
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+ g.setIndex(idx);return g;
+}
 export function hairFitter(collect){
+ let pair;
  const cache=new Map();
  return (slot,look)=>{
   const cut=look.cut;
   if(slot.hair)slot.hair.visible=false;
   slot.hasHairModel=false;
-  if(look.bald||!(cut>=7&&cut<styles.length))return;
   const skeleton=slot.skin.skeleton,i=skeleton.bones.findIndex(b=>b.name==='head');
   if(i<0)return;
+  if(!slot.ears){
+   pair??=collect(ears());
+   const mat=collect(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+   const mesh=slot.ears=new T.Mesh(pair,mat);
+   mesh.matrixAutoUpdate=false;
+   mesh.matrix.multiplyMatrices(skeleton.boneInverses[i],slot.skin.bindMatrix);
+   skeleton.bones[i].add(mesh);
+  }
+  const skin=look.skin||[194,138,108];
+  slot.ears.material.color.setRGB(skin[0]/255,skin[1]/255,skin[2]/255,T.SRGBColorSpace);
+  if(look.bald||!(cut>=7&&cut<styles.length))return;
   if(!cache.has(cut))cache.set(cut,collect(makeHair(cut)));
   if(!slot.hair){
    const material=collect(new T.MeshBasicMaterial({vertexColors:true}));
