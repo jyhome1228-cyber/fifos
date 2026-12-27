@@ -1,0 +1,35 @@
+name: FM development and scouting QA
+on:
+  push:
+    paths:
+      - 'tests/development-browser.test.mjs'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/development.test.cjs
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Wait for production deployment
+        run: |
+          for i in $(seq 1 50); do
+            if curl -fsSL "https://forzaeleven.com/game/?v=$GITHUB_SHA" | grep -q 'development.js?v=dev2'; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - run: node tests/development-browser.test.mjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: development-${{ matrix.device }}
+          path: development-*.png
+          if-no-files-found: ignore

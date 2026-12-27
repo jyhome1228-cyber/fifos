@@ -37,9 +37,9 @@
     team={...team,players,startingXI};
    }
    const incoming=(career.sales||[]).filter(s=>s.buyer===team.id&&!team.players.some(p=>p.id===s.player.id));
-   return incoming.length?{...team,players:[...team.players,...incoming.map(s=>s.player)]}:team;
+   return incoming.length?{...team,players:[...team.players,...incoming.map(s=>root.FIFOSDevelopment?.withPortrait(s.player)||s.player)]}:team;
   }
-  const bought=(career.signings||[]).map(x=>x.player);
+  const bought=(career.signings||[]).map(x=>root.FIFOSDevelopment?.withPortrait(x.player)||x.player);
   if(bought.length)team={...team,players:[...team.players.filter(p=>!bought.some(q=>q.id===p.id)),...bought]};
   const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;const stored=new Set([...(career.freeAgents||[]).map(p=>p.id),...clubCards(career).map(p=>p.id),...(career.sales||[]).map(s=>s.player.id)]);if(!list.length&&!log?.stars?.size&&!log?.levels.size&&!growthLog&&!stored.size&&!career.hiddenSkills)return team;
   const ids=new Set(list.map(p=>p.id)),players=[...team.players.filter(p=>!ids.has(p.id)&&!stored.has(p.id)),...list.map(refreshProfile)];

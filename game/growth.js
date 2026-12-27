@@ -111,7 +111,8 @@
   const p=baseProgress(c,id,n),key=trait(c,id);
   const start=c.talents?(c.talents.baseline[id]??0):p.earned;
   const bonus=key?Math.max(0,Math.min(12,p.earned-start)):0;
-  return {...p,trait:key,label:labels[key]||"",bonus,nextPoints:key&&bonus<12?2:1,earned:p.earned+bonus};
+  const developmentBonus=root.FIFOSDevelopment?.bonus(c,id)||0;
+  return {...p,trait:key,label:labels[key]||"",bonus,developmentBonus,nextPoints:key&&bonus<12?2:1,earned:p.earned+bonus+developmentBonus};
  }
  function badge(id,c=activeCareer()){
   const key=trait(c,id);

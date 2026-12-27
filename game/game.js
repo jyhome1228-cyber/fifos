@@ -295,7 +295,7 @@ function playerPortrait(p){if(p.face&&(p.specialOrigin==="pack"||p.specialOrigin
 }
 function starPlayers(t){const players=[...(t.players||[])].filter(p=>Number.isFinite(p.overall)).sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id));return players.slice(0,3);}
 let careerPortraitAudit={clips:{},offsetY:{}};
-function framedPlayer(p,t,mini=false,options={}){if(!window.FIFOSPlayerCards)return '<span class="card-art fe-card card-unavailable"><strong>'+esc(p.nameKo||p.name)+'</strong></span>';return window.FIFOSPlayerCards.art(p,t||byClub(state.career?.clubId),base,{mini,audit:careerPortraitAudit,...(!p.collectionName&&state.career?.season?{caption:state.career.season.slice(2)}:{}),...(p.face?{portraitHtml:window.FIFOSPlayerPacks.face(p,base)}:{}),...options});}
+function framedPlayer(p,t,mini=false,options={}){p=window.FIFOSDevelopment?.withPortrait(p)||p;if(!window.FIFOSPlayerCards)return '<span class="card-art fe-card card-unavailable"><strong>'+esc(p.nameKo||p.name)+'</strong></span>';return window.FIFOSPlayerCards.art(p,t||byClub(state.career?.clubId),base,{mini,audit:careerPortraitAudit,...(!p.collectionName&&state.career?.season?{caption:state.career.season.slice(2)}:{}),...(p.face?{portraitHtml:window.FIFOSPlayerPacks.face(p,base)}:{}),...options});}
 function starCards(t){const stars=starPlayers(t);return stars.length?'<div class="identity-stars">'+stars.map(p=>'<div class="identity-player framed-identity">'+framedPlayer(p,t)+'</div>').join("")+'</div>':'<p class="small-note">선수단 준비 중</p>';}
 function clubRivals(t){const rivals=(t.rivalries||[]).map(r=>({club:byClub(r.opponentTeamId),primary:r.priority==="PRIMARY"})).filter(r=>r.club);return rivals.length?'<div class="identity-rivals">'+rivals.map(r=>'<div>'+logo(r.club,"identity-rival-crest")+'<strong>'+esc(r.club.nameKo)+'</strong>'+(r.primary?'<small>주요 라이벌</small>':'')+'</div>').join("")+'</div>':'<p class="small-note">등록된 라이벌 정보가 없습니다.</p>';}
 function clubIdentity(t,l,selectable=false){
@@ -859,7 +859,9 @@ function payMatch(career,f,cup=false,before=state.career,starters){
  }
  if(window.FIFOSRoster?.offerRound)career=window.FIFOSRoster.offerRound(career,seasonLeagues(career).find(l=>l.id===career.leagueId),key);
  if(window.ClubFinance)career=ClubFinance.post(career,f,key,byClub(career.clubId),seasonLeagues(career).find(x=>x.id===career.leagueId),cup);
- const paid=window.FIFOSPlayerPacks.reward(career,packPlayers||[],f,key,match.rng(career.id+"|bonus|"+key));
+ const paidBase=window.FIFOSPlayerPacks.reward(career,packPlayers||[],f,key,match.rng(career.id+"|bonus|"+key));
+ const reportFixture=f.report?f:(!cup?paidBase.fixtures.find(x=>x.round===f.round&&x.home===f.home&&x.away===f.away):null)||f;
+ const paid=window.FIFOSDevelopment?.settle(paidBase,reportFixture,key,window.FIFOSRoster.withTeam(before||career,rawClub(career.clubId)))||paidBase;
  return window.LeaguePress&&paid!==career?LeaguePress.settle(paid,seasonLeagues(career).find(x=>x.id===career.leagueId),f,key,cup):paid;
 }
 function matchTicket(count){
@@ -1761,14 +1763,47 @@ function bidView(c,t,p){
  (!o?line("3시즌 기준 연봉",num(v.wage)+" EP"):"")+'</dl>'+input+
  '<small role="status">'+(!o?(q.starter?"주전":"후보")+" · 협상 하한 "+num(q.minimum||q.price)+" EP"+(balance<q.minimum?" · "+num(q.minimum-balance)+" EP 부족":""):o.amount===fee?"이적료 합의 완료. 계약 확정 시 차감됩니다.":!o.final&&mid<fee?balance<mid?"재협상에 "+num(mid-balance)+" EP가 더 필요합니다.":"제안액이 낮습니다. "+num(mid)+" EP로 재협상하면 합의할 수 있습니다.":"구단이 요구한 금액으로 계약하거나 철회할 수 있습니다.")+'</small><div class="bid-options">'+controls+'</div>'+comparison+'</section>';
 }
+function developmentCard(c,t,p){
+ const D=window.FIFOSDevelopment,d=D.read(c),own=t.id===c.clubId,focus=d.focus.includes(p.id),tracked=d.shortlist.includes(p.id),a=D.assessment(c,p);
+ const action=(kind,label,disabled=false)=>'<button type="button" class="button secondary" data-development-action="'+kind+'" data-development-team="'+esc(t.id)+'" data-development-player="'+esc(p.id)+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+ if(own){
+  const target=D.potential(p),rating=D.trainingRating(c,p),bonus=D.bonus(c,p.id);
+  const progress=Math.min(100,Math.round(rating/Math.max(target,1)*100));
+  const status=rating>=target?"집중 성장 목표 달성":"출전과 집중 훈련으로 성장 가속";
+  return '<section class="development-card" aria-label="선수 잠재력"><header><div><h3>선수 잠재력</h3><p>'+status+'</p></div><strong class="development-target" data-potential="'+target+'">'+target+'<small> 예상 OVR</small></strong></header><div class="development-meter"><i style="width:'+progress+'%"></i></div><div class="development-facts"><span>기본 성장 OVR <b>'+rating+'</b></span><span>추가 성장 <b>+'+bonus+' PT</b></span></div><p>23세 이하 실제 출전 135분마다 +1 PT · 집중 훈련 2경기마다 +1 PT</p><div class="development-actions">'+action("focus",focus?"집중 훈련 해제":"집중 훈련 지정")+'<span>'+d.focus.length+' / '+D.FOCUS_LIMIT+'명</span></div><p class="development-message" role="status" hidden></p></section>';
+ }
+ const pending=a.status==="pending",done=a.status==="complete";
+ return '<section class="development-card" aria-label="스카우트 보고서"><header><div><h3>스카우트 보고서</h3><p>'+(done?"관찰 완료 · 예상 범위":pending?"관찰 진행 중 "+a.progress+'/'+D.REPORT_GAMES+"경기":"잠재력 미확인 · 관찰 의뢰 필요")+'</p></div><strong class="development-target">'+(done?a.low+'–'+a.high:pending?'관찰 중':'—')+'</strong></header><div class="development-actions">'+action("shortlist",tracked?"관심 명단 해제":"관심 명단 추가")+action("scout",done?"보고서 완료":pending?"관찰 진행 중":"스카우팅 의뢰",pending||done)+'</div><p class="development-message" role="status" hidden></p></section>';
+}
+function developmentScouting(c){
+ const D=window.FIFOSDevelopment,d=D.read(c),reports=Object.values(d.reports),pending=reports.filter(r=>r.status==="pending"),completed=reports.filter(r=>r.status==="complete");
+ const rows=reports.slice().reverse().slice(0,8).map(r=>'<button type="button" data-scout="'+esc(r.clubId)+'" data-pid="'+esc(r.id)+'" class="development-report"><strong>'+esc(r.name)+'</strong><small>'+esc(r.position)+'</small><span>'+(r.status==="complete"?"잠재 "+r.low+"–"+r.high:r.status==="pending"?"관찰 "+r.progress+"/"+D.REPORT_GAMES:"확인 불가")+'</span></button>').join("");
+ return '<section class="development-desk"><header><div><h2>스카우팅 센터</h2><p>유망주를 찾고 관심 명단에 등록하세요. 경기 2회 완료 후 예상 잠재력이 공개됩니다.</p></div></header><div class="development-kpis"><div><span>관찰 중</span><strong>'+pending.length+' / '+D.SCOUT_LIMIT+'</strong></div><div><span>완료 보고서</span><strong>'+completed.length+'</strong></div><div><span>관심 선수</span><strong>'+d.shortlist.length+'</strong></div></div>'+(rows?'<div class="development-reports">'+rows+'</div>':'')+'</section>';
+}
+function handleDevelopment(b){
+ const kind=b.dataset.developmentAction;if(!kind)return false;
+ if(state.page!=="dashboard"||!state.career)return true;
+ const c=state.career,t=byClub(b.dataset.developmentTeam),id=b.dataset.developmentPlayer,D=window.FIFOSDevelopment;
+ try{
+  if(!["focus","shortlist","scout"].includes(kind))return true;
+  const next=D[kind](c,t,id),dialog=b.closest("dialog.squad-dialog");
+  core.update(careerStorage(),c,next);state.career=next;readSaves();
+  if(dialog?.open)dialog.close();
+  render();
+  if(dialog)openRecord(t.id,id);
+ }catch(e){
+  const msg=b.closest(".development-card")?.querySelector(".development-message");if(msg){msg.hidden=false;msg.textContent=e.message;}
+ }
+ return true;
+}
 function scoutSearch(c){
  const opts=seasonLeagues(c).filter(l=>l.teams.some(t=>t.players?.length>=18)).map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nameKo)+'</option>').join("");
  const pos=["GK","CB","LB","RB","LWB","RWB","CDM","CM","CAM","LM","RM","LW","RW","CF","ST"];
  const range=(name,label)=>'<fieldset><legend>'+label+'</legend><input aria-label="'+label+' 최소" name="'+name+'Min" type="number" min="0" placeholder="최소"> – <input aria-label="'+label+' 최대" name="'+name+'Max" type="number" min="0" placeholder="최대"></fieldset>';
- return '<details class="scout" open><summary>영입 선수 검색</summary><form class="scout-query"><label>선수·구단명<input name="query" type="search" placeholder="이름 검색"></label><label>리그<select name="league"><option value="">전체 리그</option>'+opts+'</select></label><label>포지션<select name="pos"><option value="">전체</option>'+pos.map(k=>'<option>'+k+'</option>').join("")+'</select></label>'+range("age","나이")+range("ovr","능력치 (OVR)")+range("fee","희망 이적료 (EP)")+'<label>정렬<select name="order"><option value="ovr">능력치 높은 순</option><option value="fee">이적료 낮은 순</option><option value="age">나이 어린 순</option></select></label><div class="tm-actions"><button type="button" class="button" data-scout-budget="1">보유 EP 이내</button><button type="reset" class="button">초기화</button></div></form><section class="scout-list"></section></details>';
+ return developmentScouting(c)+'<details class="scout" open><summary>영입 선수 검색</summary><form class="scout-query"><label>선수·구단명<input name="query" type="search" placeholder="이름 검색"></label><label>리그<select name="league"><option value="">전체 리그</option>'+opts+'</select></label><label>포지션<select name="pos"><option value="">전체</option>'+pos.map(k=>'<option>'+k+'</option>').join("")+'</select></label>'+range("age","나이")+range("ovr","능력치 (OVR)")+range("fee","희망 이적료 (EP)")+'<label>검색 대상<select name="scope"><option value="">전체 선수</option><option value="youth">23세 이하 유망주</option><option value="shortlist">관심 명단</option><option value="scouted">관찰 완료</option></select></label><label>정렬<select name="order"><option value="potential">관찰 잠재력 높은 순</option><option value="ovr" selected>능력치 높은 순</option><option value="fee">이적료 낮은 순</option><option value="age">나이 어린 순</option></select></label><div class="tm-actions"><button type="button" class="button" data-scout-budget="1">보유 EP 이내</button><button type="reset" class="button">초기화</button></div></form><section class="scout-list"></section></details>';
 }
 function searchPlayers(panel,page=0){
- const c=state.career,v=Object.fromEntries(new FormData(panel.querySelector("form"))),matches=[];
+ const c=state.career,v=Object.fromEntries(new FormData(panel.querySelector("form"))),matches=[],D=window.FIFOSDevelopment,dev=D.read(c);
  const within=(k,n)=>n>=Number(v[k+"Min"]||0)&&n<=Number(v[k+"Max"]||Infinity);
  const needle=v.query.trim().toLowerCase();
  const legend=window.FIFOSRoster.marketLegend(c,packPlayers||[],rawClub(c.clubId));
@@ -1782,6 +1817,7 @@ function searchPlayers(panel,page=0){
    if(raw.id===c.clubId||raw.players?.length<18||!raw.players)continue;
    const t=window.FIFOSRoster.withTeam(c,raw);
    for(const p of t.players){
+    if(v.scope==="youth"&&p.age>23||v.scope==="shortlist"&&!dev.shortlist.includes(p.id)||v.scope==="scouted"&&dev.reports[p.id]?.status!=="complete")continue;
     if(v.pos&&p.position!==v.pos||!within("ovr",p.overall)||!within("age",p.age))continue;
     if(needle&&![p.nameKo,p.name,t.nameKo,t.name].some(x=>x?.toLowerCase().includes(needle)))continue;
     const q=window.FIFOSRoster.quote(c,t,p);
@@ -1789,7 +1825,7 @@ function searchPlayers(panel,page=0){
    }
   }
  }
- matches.sort((a,b)=>(v.order==="fee"?a.fee-b.fee:v.order==="age"?a.p.age-b.p.age:0)||b.p.overall-a.p.overall||a.p.id.localeCompare(b.p.id));
+ matches.sort((a,b)=>(v.order==="potential"?(dev.reports[b.p.id]?.high||0)-(dev.reports[a.p.id]?.high||0)||a.p.age-b.p.age:v.order==="fee"?a.fee-b.fee:v.order==="age"?a.p.age-b.p.age:0)||b.p.overall-a.p.overall||a.p.id.localeCompare(b.p.id));
  const pages=Math.max(1,Math.ceil(matches.length/12));
  page=Math.max(0,Math.min(page,pages-1));
  const balance=transferBudget(c).balance;
@@ -1797,7 +1833,7 @@ function searchPlayers(panel,page=0){
  const results=matches.slice(page*12,page*12+12).map(({p,t,l,fee,legend})=>
   '<button type="button" class="scout-result'+(legend?' scout-legend':'')+'" '+(legend?'data-market-legend="'+esc(p.id)+'"':'data-scout="'+esc(t.id)+'" data-pid="'+esc(p.id)+'"')+'>'+squadPortrait(p)+
   '<span class="tm-name"><strong>'+esc(p.nameKo||p.name)+'</strong><small>'+esc(t.nameKo)+' · '+esc(l.nameKo)+'</small></span>'+
-  '<span class="tm-pos">'+esc(p.position)+' · '+(legend?"레전드":p.age+"세")+'</span><b class="tm-ovr"><small>OVR</small> '+p.overall+'</b>'+
+  '<span class="tm-pos">'+esc(p.position)+' · '+(legend?"레전드":p.age+"세")+'<small class="development-result-potential">'+(dev.reports[p.id]?.status==="complete"?"잠재 "+dev.reports[p.id].low+"–"+dev.reports[p.id].high:dev.reports[p.id]?.status==="pending"?"관찰 중":"잠재 미확인")+'</small></span><b class="tm-ovr"><small>OVR</small> '+p.overall+'</b>'+
   '<b class="tm-fee">'+num(fee)+' EP<small>'+(fee>balance?'예산 초과':'예산 이내')+'</small></b></button>').join("");
  panel.querySelector(".scout-list").innerHTML=controls+'<div class="tm-grid">'+(results||'<p>조건에 맞는 선수가 없습니다. 검색 범위를 넓혀 보세요.</p>')+'</div>';
 }
@@ -2496,7 +2532,7 @@ function growthPanel(s,t){
  const filter=state.growthFilter==="ready"?"ready":"all",visible=filter==="ready"?available:rows;
  const completed=filter==="ready"&&state.growthKeepSelection?rows.find(x=>x.p.id===state.growthPlayer&&!x.g.points):null;
  const selected=completed||visible.find(x=>x.p.id===state.growthPlayer)||visible[0];
- const header='<header class="growth-header"><div><h2>선수 성장</h2><p>선발·후보 명단 기준 · 기본 OVR 70 미만 3경기 · 70~89 5경기 · 90 이상 7경기마다 1 PT · 성장 특성 첫 12회 2 PT</p></div><div class="growth-total"><div><span>배분 가능한 선수</span><strong><span data-growth-available>'+available.length+'</span><small>명</small></strong></div><div><span>미사용 포인트</span><strong><span data-growth-total>'+total+'</span><small> PT</small></strong></div></div></header>';
+ const header='<header class="growth-header"><div><h2>선수 성장</h2><p>기존 명단 성장 PT 유지 · 실제 출전 시간 및 집중 훈련으로 추가 성장 · 잠재력이 높은 유망주를 육성하세요.</p></div><div class="growth-total"><div><span>배분 가능한 선수</span><strong><span data-growth-available>'+available.length+'</span><small>명</small></strong></div><div><span>미사용 포인트</span><strong><span data-growth-total>'+total+'</span><small> PT</small></strong></div></div></header>';
  const filters=[["all","전체 선수",rows.length],["ready","포인트 보유",available.length]].map(([key,label,count])=>'<button type="button" data-growth-filter="'+key+'" aria-pressed="'+(filter===key)+'" class="'+(filter===key?"active":"")+'">'+label+' <b>'+count+'</b></button>').join("");
  const roster=visible.map(({p:q,g:r})=>'<button type="button" data-growth-player="'+esc(q.id)+'" class="growth-player '+(q.id===selected?.p.id?"active":"")+'" aria-pressed="'+(q.id===selected?.p.id)+'"><span class="growth-face">'+squadPortrait(q)+'</span><span class="growth-player-name"><strong>'+esc(q.nameKo||q.name)+'</strong><small>'+esc(q.position)+(r.label?' · '+r.label:'')+'</small></span><span class="growth-player-level growth-player-ovr"><small>OVR</small><b>'+q.overall+'</b></span><b class="growth-player-points '+(r.points?"available":"")+'"><span data-growth-row-points>'+r.points+'</span><small> PT</small></b></button>').join("");
  const sort=state.growthSort==="asc"?"asc":"desc";
@@ -2511,7 +2547,7 @@ function growthPanel(s,t){
   return '<div class="growth-stat"><div class="growth-stat-label"><span>'+esc(label)+'</span>'+(priority.includes(k)?'<small class="growth-priority">'+esc(p.position)+' 추천</small>':'')+'<i class="growth-stat-meter" aria-hidden="true"><i style="width:'+Math.min(100,v/G.CAP*100)+'%"></i></i></div><strong class="growth-stat-value '+(v>=100?"elite":v>=90?"high":"")+'">'+v+'</strong><button type="button" data-growth-stat="'+esc(k)+'" data-growth-id="'+esc(p.id)+'" aria-label="'+esc(label)+' +1" '+(can?"":"disabled")+'>'+(v>=G.CAP?"최대":"+1")+'</button></div>';
  }).join("");
  const message='<p class="growth-message is-error" role="alert"'+(state.growthError?'':' hidden')+'>'+esc(state.growthError?state.growthMessage:"")+'</p>';
- return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail" aria-label="선택 선수 성장"><div class="growth-player-hero" data-points="'+g.points+'"><div class="growth-card">'+framedPlayer(p,t)+'</div><div class="growth-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.position)+' · OVR <b data-growth-ovr>'+p.overall+'</b> · 명단 '+g.growthMatches+'회 · '+(g.appearancesComplete?'통산 출전 '+g.appearances:'시즌 출전 '+g.seasonAppearances)+'회</span>'+(g.label?'<div class="talent-progress">'+g.label+' · 다음 레벨 +'+g.nextPoints+' PT · 보너스 '+(12-g.bonus)+'회 남음</div>':'')+'<div class="growth-level"><b>LV '+g.level+'</b><span>다음 LV '+(g.level+1)+'</span></div><div class="growth-meter" role="progressbar" aria-label="다음 레벨까지 명단 포함 횟수" aria-valuemin="0" aria-valuemax="'+g.need+'" aria-valuenow="'+g.played+'">'+Array.from({length:g.need},(_,i)=>'<i class="'+(i<g.played?'earned':'')+'"></i>').join("")+' </div><div class="growth-progress-label"><small>'+g.played+' / '+g.need+'경기</small><b>'+ (g.need-g.played)+'경기 후 레벨업</b></div><div class="growth-balance"><div><span>배분 가능 포인트</span><small>누적 사용 <span data-growth-spent>'+g.spent+'</span> PT</small></div><b><span data-growth-balance>'+g.points+'</span> <small>PT</small></b></div></div></div>'+'<div class="growth-panel-title growth-allocate-title"><div><h3>능력치 배분</h3><p>1 PT당 능력치 +1 · 평균 상승분 1점당 OVR +1 · 자동 저장</p></div><span data-growth-state>'+(g.points?"배분 가능":"포인트 없음")+'</span></div><div class="growth-ovr-progress"><div><strong>성장 OVR <b data-growth-ovr-gain>+'+rating.gain+'</b></strong><span data-growth-ovr-next>'+rating.label+'</span></div><div class="growth-ovr-track" role="progressbar" aria-label="다음 OVR 성장률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.floor(rating.percent)+'"><i style="width:'+rating.percent+'%"></i></div></div><button type="button" class="pt-open" data-growth-plan="'+esc(p.id)+'" '+(g.points?"":"disabled")+'>추천 및 일괄 배분 · '+g.points+' PT</button>'+message+'<div class="growth-stat-grid" data-points="'+g.points+'">'+stats+'</div><details class="pt-guide"><summary>훈련 효과와 배분 규칙</summary><p class="growth-note">지구력이 높으면 경기 중 체력이 덜 소모됩니다. 리더십은 압박을 받을 때 패스를 주고받는 두 선수의 패스 오차를 줄입니다.</p><p class="growth-note">버튼을 누르면 해당 선수의 포인트가 즉시 차감됩니다. 미사용 PT는 누적됩니다. 다른 선수에게 양도 불가</p></details></section></div></section>';
+ return '<section class="growth-page">'+header+'<div class="growth-layout">'+left+'<section class="dash-card growth-detail" aria-label="선택 선수 성장"><div class="growth-player-hero" data-points="'+g.points+'"><div class="growth-card">'+framedPlayer(p,t)+'</div><div class="growth-identity"><strong>'+esc(p.nameKo||p.name)+'</strong><span>'+esc(p.position)+' · OVR <b data-growth-ovr>'+p.overall+'</b> · 명단 '+g.growthMatches+'회 · '+(g.appearancesComplete?'통산 출전 '+g.appearances:'시즌 출전 '+g.seasonAppearances)+'회</span>'+(g.label?'<div class="talent-progress">'+g.label+' · 다음 레벨 +'+g.nextPoints+' PT · 보너스 '+(12-g.bonus)+'회 남음</div>':'')+'<div class="growth-level"><b>LV '+g.level+'</b><span>다음 LV '+(g.level+1)+'</span></div><div class="growth-meter" role="progressbar" aria-label="다음 레벨까지 명단 포함 횟수" aria-valuemin="0" aria-valuemax="'+g.need+'" aria-valuenow="'+g.played+'">'+Array.from({length:g.need},(_,i)=>'<i class="'+(i<g.played?'earned':'')+'"></i>').join("")+' </div><div class="growth-progress-label"><small>'+g.played+' / '+g.need+'경기</small><b>'+ (g.need-g.played)+'경기 후 레벨업</b></div><div class="growth-balance"><div><span>배분 가능 포인트</span><small>누적 사용 <span data-growth-spent>'+g.spent+'</span> PT</small></div><b><span data-growth-balance>'+g.points+'</span> <small>PT</small></b></div></div></div>'+developmentCard(s,t,p)+'<div class="growth-panel-title growth-allocate-title"><div><h3>능력치 배분</h3><p>1 PT당 능력치 +1 · 평균 상승분 1점당 OVR +1 · 자동 저장</p></div><span data-growth-state>'+(g.points?"배분 가능":"포인트 없음")+'</span></div><div class="growth-ovr-progress"><div><strong>성장 OVR <b data-growth-ovr-gain>+'+rating.gain+'</b></strong><span data-growth-ovr-next>'+rating.label+'</span></div><div class="growth-ovr-track" role="progressbar" aria-label="다음 OVR 성장률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.floor(rating.percent)+'"><i style="width:'+rating.percent+'%"></i></div></div><button type="button" class="pt-open" data-growth-plan="'+esc(p.id)+'" '+(g.points?"":"disabled")+'>추천 및 일괄 배분 · '+g.points+' PT</button>'+message+'<div class="growth-stat-grid" data-points="'+g.points+'">'+stats+'</div><details class="pt-guide"><summary>훈련 효과와 배분 규칙</summary><p class="growth-note">지구력이 높으면 경기 중 체력이 덜 소모됩니다. 리더십은 압박을 받을 때 패스를 주고받는 두 선수의 패스 오차를 줄입니다.</p><p class="growth-note">버튼을 누르면 해당 선수의 포인트가 즉시 차감됩니다. 미사용 PT는 누적됩니다. 다른 선수에게 양도 불가</p></details></section></div></section>';
 }
 // Keep the current DOM, card, nav and condition table mounted during allocation.
 function paintGrowth(next,t,id){
@@ -2519,6 +2555,7 @@ function paintGrowth(next,t,id){
  const G=window.FIFOSGrowth,rows=growthRows(next,t),selected=rows.find(x=>x.p.id===id);
  if(!selected)return false;
  const {p,g}=selected,available=rows.filter(x=>x.g.points>0),ready=state.growthFilter==="ready";
+ const development=page.querySelector(".development-card");if(development)development.outerHTML=developmentCard(next,t,p);
  const set=(selector,value)=>{const node=page.querySelector(selector);if(node)node.textContent=String(value);};
  set("[data-growth-available]",available.length);set("[data-growth-total]",rows.reduce((n,x)=>n+x.g.points,0));
  set('[data-growth-filter="ready"] b',available.length);set("[data-growth-visible]",(ready?available.length:rows.length)+"명");
@@ -2694,6 +2731,7 @@ function clubPanel(s,t,l,plan,preview=false){
 const SQUAD_FILTERS=[["all","전체"],["GK","골키퍼"],["DEF","수비수"],["MID","미드필더"],["ATT","공격수"]];
 const PLAYER_STATS={pace:"스피드",shooting:"슈팅",passing:"패스",dribbling:"드리블",defending:"수비",physical:"피지컬",diving:"다이빙",handling:"볼 처리",kicking:"킥",reflexes:"반사 신경",positioning:"위치 선정",stamina:"지구력",leadership:"리더십"};
 function squadPortrait(p){
+ p=window.FIFOSDevelopment?.withPortrait(p)||p;
  if(p.face&&(p.specialOrigin==="pack"||p.specialOrigin==="market"))return '<span class="squad-portrait recruit-portrait">'+window.FIFOSPlayerPacks.face(p,base)+'</span>';
  const f=window.FIFOSPlayerCards?.portraitFrame(p.portrait,p.id,base,careerPortraitAudit),initials=esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));
  return '<span class="squad-portrait '+(f?"atlas-guard":"portrait-missing")+'" '+(f?'style="aspect-ratio:'+f.width+'/'+f.height+';'+f.guard+'"':'')+' aria-hidden="true"><span class="squad-initials">'+initials+'</span>'+(f?'<img class="squad-sprite" draggable="false" src="'+esc(f.url)+'" alt="" loading="lazy" decoding="async" style="width:'+100*f.sheetW/f.width+'%;height:'+100*f.sheetH/f.height+'%;left:'+(-100*f.cropX/f.width)+'%;top:'+(-100*f.cropY/f.height)+'%">':'')+'</span>';
@@ -2816,7 +2854,7 @@ function squadDetail(s,l,t,p,plan,reading=false){
  const status=[discipline.medical(s.discipline?.[p.id]),discipline.label(s.discipline,p.id).replace(/^부상 \d+경기(?: · )?/,"")].filter(Boolean).join(" · "),available=blocked?"출전 불가":"출전 가능",profiles=window.FORZAPlayerProfiles,profileFacts=profiles.facts(p,profiles.profileDate(s,l));
  const growth=t.id===s.clubId?window.FIFOSGrowth.info(s,p.id):null;
  const profileNote=profiles.profileNote(p),seasonNote=partial?"이전 버전의 경기 기록이 일부 없어 확인 가능한 기록만 표시합니다.":!summary.rated?"시즌 첫 경기 전":"";
- const profile='<aside class="profile-rail"><div class="profile-identity"><div class="profile-club">'+logo(t,"profile-club-crest")+'<span>'+esc(t.nameKo)+'</span></div><h2 id="squad-player-name">'+esc(p.nameKo||p.name)+'</h2><p class="profile-roman">'+esc(p.name||"")+'</p><div class="profile-tags"><span class="pos-'+group.toLowerCase()+'">'+esc(p.position)+'</span><span class="profile-squad-role">'+squadStatus(p,plan)+'</span>'+(p.shirtNumber!=null?'<span class="profile-shirt-number">No. '+esc(p.shirtNumber)+'</span>':'')+'</div></div><div class="profile-card-stage">'+framedPlayer(p,t)+'</div><div class="profile-facts">'+profileFacts.map(([label,value])=>cell(label,value)).join("")+'</div>'+(profileNote?'<p class="profile-era-note">'+esc(profileNote)+'</p>':"")+(growth?'<div class="profile-growth"><b>LV '+growth.level+'</b><progress aria-label="다음 레벨까지 경기 진행도" max="'+growth.need+'" value="'+growth.played+'"></progress><span>'+growth.played+' / '+growth.need+'경기 · '+growth.points+' PT</span>'+(reading?'':'<button type="button" class="button secondary" data-growth-go="'+esc(p.id)+'">성장 포인트 배분</button>')+'</div>':"")+(!reading&&state.tab==="squad"&&t.id===s.clubId?'<button type="button" class="button secondary squad-card-return" data-card-return="'+esc(p.id)+'">카드 보관함으로 반환</button>':"")+'</aside>';
+ const profile='<aside class="profile-rail"><div class="profile-identity"><div class="profile-club">'+logo(t,"profile-club-crest")+'<span>'+esc(t.nameKo)+'</span></div><h2 id="squad-player-name">'+esc(p.nameKo||p.name)+'</h2><p class="profile-roman">'+esc(p.name||"")+'</p><div class="profile-tags"><span class="pos-'+group.toLowerCase()+'">'+esc(p.position)+'</span><span class="profile-squad-role">'+squadStatus(p,plan)+'</span>'+(p.shirtNumber!=null?'<span class="profile-shirt-number">No. '+esc(p.shirtNumber)+'</span>':'')+'</div></div><div class="profile-card-stage">'+framedPlayer(p,t)+'</div><div class="profile-facts">'+profileFacts.map(([label,value])=>cell(label,value)).join("")+'</div>'+(profileNote?'<p class="profile-era-note">'+esc(profileNote)+'</p>':"")+(growth?'<div class="profile-growth"><b>LV '+growth.level+'</b><progress aria-label="다음 레벨까지 경기 진행도" max="'+growth.need+'" value="'+growth.played+'"></progress><span>'+growth.played+' / '+growth.need+'경기 · '+growth.points+' PT</span>'+(reading?'':'<button type="button" class="button secondary" data-growth-go="'+esc(p.id)+'">성장 포인트 배분</button>')+'</div>':"")+(!reading&&state.tab==="squad"&&t.id===s.clubId?'<button type="button" class="button secondary squad-card-return" data-card-return="'+esc(p.id)+'">카드 보관함으로 반환</button>':"")+developmentCard(s,t,p)+'</aside>';
  const highlights=best.length?'<div class="profile-best"><span>주요 능력</span>'+best.map(k=>'<span>'+esc(PLAYER_STATS[k])+' <b>'+p.stats[k]+'</b></span>').join("")+'</div>':"";
  const abilities='<section class="profile-abilities" aria-labelledby="profile-ability-heading"><div class="profile-section-heading"><h3 id="profile-ability-heading">능력치</h3><div class="profile-overall"><span>종합 능력치</span><strong>'+esc(p.overall??"—")+'</strong></div></div>'+(p.starLevel?'<div class="profile-stars"><b aria-label="'+p.starLevel+'성">'+'★'.repeat(p.starLevel)+'☆'.repeat(5-p.starLevel)+'</b><span>스타 강화 '+p.starLevel+'성 · OVR 및 전 능력치 +'+p.starLevel+' 반영</span></div>':'')+highlights+'<div class="profile-stat-list">'+statKeys.map(statRow).join("")+'</div></section>';
  const condition='<section class="profile-condition" aria-labelledby="profile-state-heading"><h3 id="profile-state-heading">선수 상태</h3><div class="profile-condition-grid"><div class="profile-condition-fitness"><div class="profile-condition-top"><span>체력 <strong class="profile-fitness-label">'+esc(fitness.label(f))+'</strong></span><strong>'+f+'<small> / 100</small></strong></div><div class="squad-detail-fitness '+squadLevel(f)+'" role="meter" aria-label="체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+f+'"><i style="width:'+f+'%"></i></div></div><div class="profile-availability '+(blocked?"is-blocked":"is-available")+'"><span>출전 상태</span><strong><i aria-hidden="true"></i>'+available+'</strong>'+(status!==available&&status!=="출전 가능"?'<small>'+esc(status)+'</small>':"")+'</div></div></section>';
@@ -5524,7 +5562,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   const record=e.target.closest("[data-record-id]")?.dataset;
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
- const b=e.target.closest("button");if(!b||b.disabled)return;if(b.matches("[data-card-trade-open],[data-card-trade-confirm],[data-pack-open],[data-pack-repeat],[data-ten-confirm],[data-ten-review],[data-market-legend]"))return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(b.dataset.specialView)return;if(b.dataset.legendary||b.dataset.challenger)return;if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(handleGrowthAction(b))return;if(handleBulkCard(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
+ const b=e.target.closest("button");if(!b||b.disabled)return;if(handleDevelopment(b))return;if(b.matches("[data-card-trade-open],[data-card-trade-confirm],[data-pack-open],[data-pack-repeat],[data-ten-confirm],[data-ten-review],[data-market-legend]"))return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(b.dataset.specialView)return;if(b.dataset.legendary||b.dataset.challenger)return;if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(handleGrowthAction(b))return;if(handleBulkCard(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
  if(state.page==="dashboard"&&state.tab==="overview"&&(b.dataset.onboardToggle||b.dataset.onboardDay)){
   const M=window.FIFOSOnboardingMissions,c=state.career;
   if(b.dataset.onboardToggle)return missionOverlay(b.dataset.onboardToggle);
@@ -6145,7 +6183,7 @@ async function loadCareerLeagues(){
  return result;
 }
 async function loadCareerLeague(name,queue){
- const url=new URL("data/"+name+".json?v=career-v2",base);
+ const url=new URL("data/"+name+".json?v=career-v3",base);
  for(let attempt=0;attempt<3;attempt++){
   try{
    while(queue.until>Date.now())await new Promise(resolve=>setTimeout(resolve,queue.until-Date.now()+Math.random()*350));
@@ -6163,6 +6201,6 @@ async function loadCareerLeague(name,queue){
   }
  }
 }
-async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
+async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
 init();
 
