@@ -6,12 +6,12 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20';
-import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58';
+import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
 import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=athlete8';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22';
 import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2';
@@ -914,6 +914,37 @@ function applyConstants(avatar,constants){
   // finish. Fit the animated head after the pose, before labels and draw.
   const portraitEye=V(),headPoint=V();
   let portraitAdjusted=false,panX=0,panY=0,portraitId=null;
+  // Only exclude near-lens bodies crossing the animated face. Frustum
+  // visibility is recomputed every frame. Use a wider exit threshold.
+  const sight=V(),blockPoint=V();
+  function uncoverFace(id){
+   if(mode==='wide'||id==null)return;
+   const subject=players.find(s=>s.id===id&&s.root.visible);
+   if(!subject||subject.root.position.distanceToSquared(camera.position)>100)return;
+   const head=subject.viewHead??=subject.avatar.getObjectByName('head');
+   if(!head)return;
+   head.getWorldPosition(sight);sight.y+=.085;sight.sub(camera.position);
+   const len=sight.length();
+   if(len<.3)return;
+   sight.divideScalar(len);
+   for(const other of players){
+    if(other===subject||!other.root.visible||other.root.position.distanceToSquared(camera.position)>(len+1)**2)continue;
+    const margin=other.maskedFor===id?.09:0;
+    other.maskedFor=null;
+    for(const bone of [other.viewHead??=other.avatar.getObjectByName('head'),other.chest??=other.avatar.getObjectByName('chest')]){
+     if(!bone)continue;
+     bone.getWorldPosition(blockPoint);
+     if(bone===other.viewHead)blockPoint.y+=.08;
+     blockPoint.sub(camera.position);
+     const d=blockPoint.dot(sight);
+     if(d<=0||d>=len-.17)continue;
+     const r=(bone===other.viewHead?.16:.29)+.135*d/len+margin;
+     if(blockPoint.lengthSq()-d*d<r*r){
+      other.maskedFor=id;other.root.visible=false;break;
+     }
+    }
+   }
+  }
   let headRoom=0;
   function frameHead(id,dt,cut){
    if(camera.aspect>=1||mode==='wide'||id==null){
@@ -1097,9 +1128,10 @@ function applyConstants(avatar,constants){
     const throwing=release?.restart==="throw";
     let keeper=null;
     if(p.position==='GK'&&save?.event.keeperId===p.id){
-     if(save.event.attempt&&(!scorer||celebration.event===save.event)&&!reduce)
+     const diving=save.event.attempt||(save.event.restart==="penalty"&&save.event.type!=="save");
+     if(diving&&(!scorer||celebration.event===save.event)&&!reduce)
       keeper=attemptPose(save,p,scale,cheer/1000);
-     else if(!scorer&&!save.event.attempt)keeper=savePose(save,p,scale);
+     else if(!scorer&&!diving)keeper=savePose(save,p,scale);
     }
     // Start the distribution backswing while both gloves still support
     // the ball. The claim only controls the arms during this overlap.
@@ -1274,7 +1306,7 @@ function applyConstants(avatar,constants){
     if(!slot.root.visible)continue;
     slot.standardMap??=slot.skin.material.map;
     slot.skin.material.map=slot.standardMap;
-    if(slot.number===null)for(const entry of portraits)if(entry.owner===slot)entry.dirty=true;
+    if(slot.number===null)for(const entry of portraits)if(entry?.owner===slot)entry.dirty=true;
     shirt(slot,p.number??i%11+1);
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
     // Transfer weight to the standing leg before the right-foot strike,
@@ -1333,10 +1365,17 @@ function applyConstants(avatar,constants){
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,
     // including software WebGL. Keep the broadcast budget unchanged.
-    const close=pixels>=(software?235:165)||(!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96));
+    // Prevent repeated mesh and atlas swaps around a crowded goalmouth.
+    const hold=slot.skin.geometry===slot.shapes.high&&!fresh?.90:1;
+    const close=pixels>=(software?235:165)*hold||(!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96)*hold);
     // Avoid medium meshes on tiny subjects even when they have possession.
     const medium=detail&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
-    if(close&&pixels>135&&slot.kit.width<512&&portraitCount<2)closeTexture(slot,portraitCount++);
+    const mainFace=p.id===(scorer?.id??focusId);
+    if(close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&(mainFace||portraitCount<1)){
+     closeTexture(slot,mainFace?0:1);
+     if(!mainFace)portraitCount++;
+     slot.fullKit=true;
+    }else slot.fullKit=false;
     const geo=close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;
@@ -1417,8 +1456,8 @@ function applyConstants(avatar,constants){
      joints[0][0].rotateZ(.19*wrap*(1-2*through));
      joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.24*loadLeg+.10*swingLeg+.16*recoil*shotDrive+follow*(.34*highBoot+.15*Math.abs(wrap)));
      joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot+.09*loadLeg-.07*swingLeg);
-     joints[2][0].rotateY((.34+.17*follow)*wrap);
-     joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.27*wrap*through+.18*swingLeg-.12*loadLeg);
+     joints[2][0].rotateY((.34+.24*follow)*wrap);
+     joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.32*wrap*through-.09*wrap*recoil+.18*swingLeg-.12*loadLeg);
      joints[4][0].rotateX(.12*loadLeg-.14*swingLeg-.13*highBoot*follow);
      joints[3][0].rotateZ(.43*highBoot+.23*coil+.32*Math.abs(wrap)+.25*braceArm);
      joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)-.14*braceArm);
@@ -1436,7 +1475,7 @@ function applyConstants(avatar,constants){
      slot.carryPose=joints;
      // Sweep inside to outside over the ball, then drive off the other leg.
      const sign=duel.exit||1,k=sign>0?0:3;
-     const sweep=arc*Math.cos(Math.PI*circle);
+     const sweep=arc*Math.cos(Math.PI*circle)*1.12;
      const transfer=carryWeight*smooth(.21,.35,duel.age??-1)*(1-smooth(.35,.53,duel.age??-1));
      const cross=arc*smooth(.24,.66,circle);
      const driveOff=carryWeight*smooth(0,.10,burst)*(1-smooth(.10,.29,burst));
@@ -1445,11 +1484,11 @@ function applyConstants(avatar,constants){
      joints[k+1][0].rotateX(.53*arc+.35*cross+.15*driveOff);
      joints[k+2][0].rotateY(-sign*.46*arc);
      joints[4-k][0].rotateX(.12*arc+.13*driveOff);
-     joints[3-k][0].rotateX(-.10*driveOff-.10*transfer);
+     joints[3-k][0].rotateX(-.15*driveOff-.14*transfer);
      joints[4-k][0].rotateX(.15*transfer);
      joints[6][0].rotateZ(-.14*arc);
      joints[7][0].rotateZ(.14*arc);
-     const pump=.13*fake+.24*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
+     const pump=.13*fake+sign*.12*transfer+.24*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
      joints[6][0].rotateX(pump);
      joints[7][0].rotateX(-pump);
     }
@@ -1707,7 +1746,11 @@ function applyConstants(avatar,constants){
     if(!official)visible++;
    }
    shadows.finish();
-   if(!options.medical)frameHead(scorer?.id??focusId,dt,cut);
+   if(!options.medical){
+    const subject=scorer?.id??focusId;
+    frameHead(subject,dt,cut);
+    uncoverFace(subject);
+   }
    const dx=displayBall.x-ball.position.x,dz=displayBall.z-ball.position.z,travel=Math.hypot(dx,dz);
    if(!cut&&!sameClock&&!onGlove&&travel>.001&&travel<Math.max(8,physicsDt*38)){
     rollAxis.set(dz,0,-dx).multiplyScalar(1/travel);
