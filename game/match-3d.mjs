@@ -997,6 +997,37 @@ function applyConstants(avatar,constants){
     renderer.initTexture(slot.skin.material.map);
    }
   }
+  // Compile alone does not initialize skinning textures or vertex buffers.
+  // Draw tiny, isolated batches on the existing context before kickoff.
+  // Restore scene state before yielding, including on a cancelled mount.
+  const warmRoots=scene.children.filter(o=>o.visible&&!o.isLight&&!o.isTarget);
+  const batchWidth=guarded||software||mobile?3:6;
+  for(let start=0;start<players.length;start+=batchWidth){
+   if(stopped()){dispose();return null;}
+   const group=players.slice(start,start+batchWidth);
+   try{
+    for(const obj of warmRoots)obj.visible=false;
+    renderer.setScissor(0,0,1,1);
+    renderer.setScissorTest(true);
+    for(const slot of group){
+     slot.root.visible=true;
+     slot.root.updateMatrixWorld(true);
+     slot.skin.geometry=slot.shapes.low;
+    }
+    renderer.render(scene,camera);
+    for(const slot of group)slot.skin.geometry=slot.shapes.medium;
+    renderer.render(scene,camera);
+   }finally{
+    for(const slot of group){
+     slot.root.visible=false;
+     slot.skin.geometry=lods.low;
+    }
+    for(const obj of warmRoots)obj.visible=true;
+    renderer.setScissorTest(false);
+   }
+   await yieldTask();
+  }
+  if(stopped()){dispose();return null;}
   // The first draw also initializes GL buffers. Don't combine it with
   // the last batch of shirt uploads on a low-CPU device.
   if(guarded||mobile||software){

@@ -239,3 +239,18 @@ test("recover a running GPU once from the latest sample, then retain the 2D fall
  mounts[1].options.onError(loss);
  assert.equal(changes.at(-1),"2d");assert.equal(timers.size,0);display.destroy();
 });
+
+test("a busy GPU does not postpone the first ready tactics frame",async()=>{
+ let now=100,busy=true;
+ const {display,mounts,draws,s}=setup(undefined,{performance:{now:()=>now}});
+ display.setMode("3d");await settle();
+ mounts[0].finish();await settle();
+ mounts[0].view.busy=()=>busy;
+ s.paused=false;s.orderPending=true;
+ display.spatial(s,9,.3);
+ assert.deepEqual(draws,[.25]);
+ busy=false;now++;
+ display.spatial(s,9,.35);
+ assert.deepEqual(draws,[.25,.35]);
+ display.destroy();
+});
