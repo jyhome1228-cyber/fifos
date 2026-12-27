@@ -1,3 +1,4 @@
+import {rearPanel,animateNet} from './goal-net.mjs?v=net1';
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=turf18';
@@ -14,8 +15,9 @@ function addNetting(scene){
   for(let i=8;i<128;i+=16){ctx.moveTo(i,0);ctx.lineTo(i,128);ctx.moveTo(0,i);ctx.lineTo(128,i);}ctx.stroke();
  });
  net.wrapS=net.wrapT=T.RepeatWrapping;
- const vertices=[],uv=[];
+ const vertices=[],uv=[],indices=[],panels={};
  function netQuad(a,b,c,d,w,h){
+  const k=vertices.length/3;indices.push(k,k+1,k+2,k+3,k+4,k+5);
   for(const p of [a,b,c,a,c,d])vertices.push(...p);
   uv.push(0,0,w,0,w,h,0,0,w,h,0,h);
  }
@@ -23,11 +25,13 @@ function addNetting(scene){
   const front=52.5*side,back=54.75*side,top=53.56*side;
   for(const z of [-3.66,3.66])netQuad([front,.04,z],[back,.04,z],[top,2.44,z],[front,2.44,z],1.9,2.5);
   netQuad([front,2.44,-3.66],[front,2.44,3.66],[top,2.44,3.66],[top,2.44,-3.66],7,1.1);
-  netQuad([back,.04,-3.66],[back,.04,3.66],[top,2.44,3.66],[top,2.44,-3.66],7,2.6);
+  panels[side]=rearPanel(vertices,uv,indices,side);
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  const mat=new T.MeshBasicMaterial({map:net,side:T.DoubleSide,transparent:true,opacity:.69,depthWrite:false,toneMapped:false});
+ g.setIndex(indices);g.computeBoundingSphere();g.boundingSphere.radius+=.8;
  mat.forceSinglePass=true;scene.add(new T.Mesh(g,mat));
+ return animateNet(g.attributes.position,panels,(event,power)=>globalThis.ForzaStadium?.netHit?.(event,power));
 }
 // A full second plane 18 mm below the turf can win the depth test on
 // distant pixels. Keep just the apron, with a shared edge and one draw.
@@ -81,7 +85,7 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
  const posts=new T.BufferGeometry();
  for(const [name,array] of [['position',positions],['normal',normals],['color',colorsArray]])posts.setAttribute(name,new T.Float32BufferAttribute(array,3));
  scene.add(new T.Mesh(posts,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
- addNetting(scene);
+ stands.userData.netFrame=addNetting(scene);
  return stands;
 }
 // The player's projected joints cast one soft shadow, including the parts of

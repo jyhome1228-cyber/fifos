@@ -140,6 +140,28 @@
    v.linearRampToValueAtTime(0,anchor+1.2);
   }
  }
+ // A short fibre snap and softer delayed cord flutter. No sample fetch.
+ let snap;
+ function netHit(event,power=1){
+  if(!allowed()||ctx?.state!=="running")return;
+  if(!snap){
+   const rate=ctx.sampleRate;
+   snap=ctx.createBuffer(1,Math.ceil(rate*.235),rate);
+   const samples=snap.getChannelData(0);
+   let low=0,prev=0;
+   for(let i=0;i<samples.length;i++){
+    const t=i/rate,n=2*Math.random()-1;
+    low+=.32*(n-low);
+    const flutter=t>.026?.28*Math.exp(-24*(t-.026)):0;
+    samples[i]=Math.min(1,t*1500)*((low-prev)*2.3*Math.exp(-86*t)+low*(.78*Math.exp(-22*t)+flutter)+.22*Math.sin(6.283*t*(216-315*t))*Math.exp(-48*t));
+    prev=low;
+   }
+  }
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=snap;source.playbackRate.value=.89+.19*power;gain.gain.value=.49*power;
+  source.connect(gain).connect(ctx.destination);
+  active.add(source);source.onended=()=>active.delete(source);source.start();
+ }
  function event(e,stage=e?.stage){
   // Cards and restarts share the incident ID. A penalty review can come first.
   if(e&&(["foul","yellow","red","freekick","penalty"].includes(e.type)||
@@ -182,6 +204,6 @@
   entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;quietUntil=0;this.prepare()},
   kickoff(){sync();if(ctx&&allowed()){quietUntil=ctx.currentTime+.82;play("kickoff",.21,.86)}},
   halftime(){whistle(2)},
-  final(){whistle(3);sync()},frame(){},event,stop(){if(!ctx||ctx.currentTime>=tailUntil)stop()}
+  final(){whistle(3);sync()},frame(){},event,netHit,stop(){if(!ctx||ctx.currentTime>=tailUntil)stop()}
  };
 })();

@@ -1,3 +1,4 @@
+import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b';
 import {medicalUnit} from './medical-scene.mjs?v=med55';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
@@ -14,7 +15,7 @@ import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
@@ -123,19 +124,12 @@ export function worldFrame(model){
 }
 // Apply a goal reaction to the display copy only. The engine's next packet
 // is the restart, not a backwards pass from inside the net.
-export function goalRun(snap,celebration){
+export function goalRun(snap,celebration,reduce=false){
  const {event:e,elapsedMs}=celebration,t=elapsedMs/1000;
  const scorer=snap.players.find(p=>p.id===e.playerId);
  if(!scorer||!e.end)return null;
- const side=e.end.x<.5?-1:1,b=snap.ball;
- // Begin at the actual crossing position; the net absorbs the shot after
- // the ball has crossed the line, never slowing the approach beforehand.
- const drift=clamp(t/.23,0,1),settle=smooth(.23,.71,t);
- const startX=(e.end.x-.5)*105,startY=Math.max(BALL_RADIUS,(e.end.height||0)/4);
- const netDepth=.98*(1-(1-drift)**3)-.17*settle;
- b.worldX=startX+side*netDepth;
- b.worldZ=(e.end.y-.5)*68;
- b.worldY=Math.max(BALL_RADIUS,startY*(1-settle)+BALL_RADIUS*settle+.07*Math.sin(Math.PI*settle));
+ const hit=snap.netHit=impact(e),{side}=hit,b=snap.ball;
+ followShot(b,hit,t,reduce);
  b.carrierId=null;
  const sx=scorer.worldX,sz=scorer.worldZ;
  const lane=sz<0?-1:1,tz=clamp(sz+lane*8,-30,30),tx=clamp(sx-side*2.8,-48,48);
@@ -1005,7 +999,8 @@ function applyConstants(avatar,constants){
    const chip=model.release?.chip?model.release:model.trail?.chip?model.trail:null;
    const reduce=(celebration||pk||chip||model.challenge?.penalty||model.official?.point)&&(document.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
    stands?.userData.react(reduce?null:celebration);
-   const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration):null;
+   const snap=worldFrame(model),scorer=celebration?goalRun(snap,celebration,reduce):null;
+   stands?.userData.netFrame(celebration?.event,snap.netHit,cheer/1000,reduce);
    if(pk&&!reduce&&mode==="broadcast")snap.penalty=pk;
    if(chip&&!reduce&&mode==="broadcast")snap.chip=chip;
    const direct=!scorer&&(model.release?.restart==="freekick"&&model.release.kind==="shot"?model.release:
@@ -1028,7 +1023,7 @@ function applyConstants(avatar,constants){
    if(scorer&&mode!=='wide'){
     // Keep the chosen broadcast camera. A gentle post-goal pan follows the
     // scorer without a sudden zoom/camera cut at the instant of scoring.
-    const focus=smooth(snap.penalty ? .46 : .16,Math.min(1.13,(celebration.durationMs||1650)*.00074),cheer/1000);
+    const focus=smooth(snap.penalty ? .46 : .34,Math.min(1.13,(celebration.durationMs||1650)*.00074),cheer/1000);
     const x=snap.ball.worldX+(scorer.worldX-snap.ball.worldX)*focus;
     const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
     updateCamera({penalty:snap.penalty,chip:snap.chip,ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom,focus);
