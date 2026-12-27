@@ -46,10 +46,13 @@ try {
  await text('프로필 선택');
  await page.getByRole('button',{name:/마커스 휘트필드/}).click();
  await text('감독 선택 완료');
- await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();
- await text('국가 선택 완료');
- await page.locator('[data-league="ENG4"]').click();
- await text('리그 선택 완료');
+ await page.locator('[data-orbit-kind="club"],[data-orbit-kind="country"]').first().waitFor();
+ if(await page.locator('[data-orbit-kind="country"]').count()){
+  await click('[data-country="ENG"]');
+  await text('국가 선택 완료');
+  await page.locator('[data-league^="ENG"]:enabled').last().click();
+  await text('리그 선택 완료');
+ }
  await page.locator('.draft-orbit-card[data-club]:visible').first().click();
  await text('이 구단 선택');
  await text('커리어 시작');

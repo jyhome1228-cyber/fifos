@@ -27,15 +27,15 @@ jobs:
           npx playwright install chromium --with-deps
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/weather.log 2>&1 &
-          export CAREER_QA_URL="http://127.0.0.1:8765/game/"
-          for i in {1..40}; do
+          unset CAREER_QA_URL
+          for i in {1..90}; do
           if curl -fsSL "https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i" | grep -F -- '-huddle6' >/dev/null; then
             export CAREER_QA_URL="https://forzaeleven.com/game/?wx=$GITHUB_RUN_ID-$i"
             break
           fi
           sleep 5
           done
-          echo "Weather host $CAREER_QA_URL"
+          echo "Weather host ${CAREER_QA_URL:?Waiting for production deployment timed out}"
           node tests/season-weather.mjs ${{ matrix.device }} ${{ matrix.set }} ${{ matrix.period }}
       - uses: actions/upload-artifact@v4
         if: always()
