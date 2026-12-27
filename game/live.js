@@ -16,7 +16,7 @@
   if(minute===DURATION){for(const [s,final,goals] of [[home,fixture.report.home,fixture.homeGoals],[away,fixture.report.away,fixture.awayGoals]]){if(s.goals!==goals||s.shots!==final.shots||s.onTarget!==final.onTarget||Math.abs(s.xg-final.xg)>.011)throw Error("경기 기록 불일치");s.xg=final.xg;if(Number.isInteger(final.penalties)&&(s.penalties!==final.penalties||s.varReviews!==final.varReviews))throw Error("페널티킥 판정 기록 불일치");if(Number.isInteger(final.freeKicks)&&s.freeKicks!==final.freeKicks)throw Error("프리킥 기록 불일치");if(Number.isInteger(final.corners)&&s.corners!==final.corners)throw Error("코너킥 기록 불일치");if(Number.isInteger(final.fouls)&&["fouls","yellow","red"].some(k=>s[k]!==final[k]))throw Error("심판 판정 기록 불일치");}}
   return {minute,home,away,events,incidents,decisions,latest:events.at(-1)||null};
  }
- function create(previous,league,tactic,quick=false,interactive=false,weather=null){
+ function create(previous,league,tactic,quick=false,interactive=false,weather=null,options={}){
   if(root.FIFOSRoster)league=root.FIFOSRoster.withLeague(previous,league);
   // Second-tier league fixtures only. Keep the catalog and saved roster intact.
   if(/^(ENG|GER|FRA|ITA|ESP)2$/.test(previous.leagueId)&&league.teams.length>2){
@@ -33,14 +33,39 @@
   }
   let captured=null;
   const advance=interactive?root.FIFOSMatch.advanceRoundAsync:root.FIFOSMatch.advanceRound;
-  const result=advance(previous,league,tactic,quick?null:run=>{captured=run;});
+  // The preview only needs our completed fixture. Keep the remaining
+  // round private until all the other results and recovery are ready.
+  if(interactive&&!quick&&options.preview){
+   return new Promise((resolve,reject)=>{
+    let session,ready;
+    const capture=(run,draft)=>{
+     captured=run;
+     session=assemble(draft);
+     session.next=null;
+     session.roundReady=ready;
+     resolve(session);
+    };
+    capture.preview=true;
+    capture.cancelled=()=>session?.cancelled;
+    ready=Promise.resolve().then(()=>advance(previous,league,tactic,capture)).then(next=>{
+     if(!session)throw Error("중계할 경기가 없습니다.");
+     if(!session.cancelled)session.next=next;
+    }).catch(err=>{
+     if(!session)reject(err);
+     else session.roundError=err;
+    });
+   });
+  }
+  const capture=run=>{captured=run;};
+  capture.traceOnly=quick;
+  const result=advance(previous,league,tactic,quick&&!options.traceOnly?null:capture);
   return interactive?result.then(assemble):assemble(result);
   function assemble(next){
    const fixture=next.fixtures.find(f=>f.round===previous.round&&(f.home===previous.clubId||f.away===previous.clubId));
    if(!fixture)throw Error("중계할 경기가 없습니다.");snapshot(fixture,DURATION);
    const ownHome=fixture.home===previous.clubId,team=league.teams.find(t=>t.id===previous.clubId),opponent=league.teams.find(t=>t.id===(ownHome?fixture.away:fixture.home)),plan=next.lineup,detail=next.detailTactics,home=ownHome?team:opponent,away=ownHome?opponent:team;
    if(interactive&&!quick)root.FIFOSAI.warmOrders?.();
-   const initial=quick?{trace:[],frames:[]}:captured||root.FIFOSAI.run(home,away,previous,fixture,plan,tactic,detail,[],true);
+   const initial=quick?{trace:captured?.trace||[],frames:[]}:captured||root.FIFOSAI.run(home,away,previous,fixture,plan,tactic,detail,[],true);
    return {previous,next,fixture,league,weather,trace:initial.trace,frames:initial.frames,initialPlan:plan,initialTactic:tactic,initialDetail:detail,actions:[],minute:0,speed:2,paused:false,halftime:false,finished:false,saveError:"",team,opponent,ownHome,plan,tactic,detail,changes:[],windows:[],subCount:0,selectedOut:null,selectedIn:null,actionError:""};
   }
  }
@@ -68,7 +93,7 @@
  }
  function canSub(s){return !subReason(s);}
  function recalculate(s,plan,tactic,detail,change,cooperative=false){
-  const step=commandStep(s);if(step)change={...change,at:s.spatialProgress,stoppageMinute:Math.ceil(step/root.FIFOSSpatial.STEPS)};const m=s.minute,old=s.fixture,F=root.FIFOSFitness,home=s.ownHome?s.team:s.opponent,away=s.ownHome?s.opponent:s.team,actions=[...s.actions,{step,minute:m,plan,tactic,detail,change}],result=root.FIFOSAI[cooperative?"runAsync":"run"](home,away,s.previous,old,s.initialPlan,s.initialTactic,s.initialDetail,actions,true,s.frames);
+  const step=commandStep(s);if(step)change={...change,at:s.spatialProgress,stoppageMinute:Math.ceil(step/root.FIFOSSpatial.STEPS)};const m=s.minute,old=s.fixture,F=root.FIFOSFitness,home=s.ownHome?s.team:s.opponent,away=s.ownHome?s.opponent:s.team,actions=[...s.actions,{step,minute:m,plan,tactic,detail,change}],result=root.FIFOSAI[cooperative?"runAsync":"run"](home,away,s.previous,old,s.initialPlan,s.initialTactic,s.initialDetail,actions,!s.quick,s.frames);
   return cooperative?result.then(commit):commit(result);
   function commit(run){
   if(s.fixture!==old||s.minute!==m||s.finished)throw Error("경기 상태가 변경되었습니다.");

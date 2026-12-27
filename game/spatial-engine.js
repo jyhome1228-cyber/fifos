@@ -1264,6 +1264,14 @@
     // the supporting attacker holds a cutback position.
     const defending=p.side===b.flight.side;
     const wide=Math.abs(drop.y-34)>5;
+    // While the keeper is down, cover the exposed post. On the other
+    // side, arrive at the far shoulder without crowding the first runner.
+    if(depth(drop,d)<12&&defending&&w.parry&&w.time<w.parry.rise+.32){
+     const post=34+(w.parry.side>0?-2.1:2.1);
+     return {x:fx(1.05,d),y:lerp(post,drop.y,.15)};
+    }
+    if(!defending&&wide&&depth(drop,d)>91)
+     return {x:fx(clamp(depth(drop,d)-1.6,90,101),d),y:34+(drop.y<34?2.2:-2.2)};
     // Protect the line behind the first challenge or arrive across goal.
     const cover=defending?Math.min(3.2,depth(drop,d)*.55):wide?1.8:4.4;
     const across=defending?34:34+(drop.y<34?2.6:-2.6);
@@ -2571,7 +2579,13 @@
     if(!keeper||w.parry?.id!==p.id||f.age<.49||depth({x:px},p.dir)>16.5||Math.abs(py-34)>20.15)continue;
    }
    const wall=f?.wallIds&&f.age<=.5&&f.wallIds.includes(p.id);
-   if(dist>(wall?.47:reach)||height>(keeper?(f?.chip?2.91:2.7):wall?p.heightCm*.01+.26:aerial?2.55:1.15)||u>interceptT||u>edgeT)continue;
+   // Only a moving defender who has had time to react can extend
+   // a boot across a low shot. The byline still ends the segment.
+   const stretchBlock=p.row&&!wall&&f?.kind==="shot"&&p.side!==f.side&&
+    f.restart!=="penalty"&&height<.68&&depth(p,p.dir)<12&&Math.abs(py-34)<7&&
+    f.age-(1-u)*DT>.14&&Math.hypot(p.vx,p.vy)>1.55&&
+    (px-p.x)*p.vx+(py-p.y)*p.vy>.38;
+   if(dist>(wall?.47:stretchBlock?reach+.36:reach)||height>(keeper?(f?.chip?2.91:2.7):wall?p.heightCm*.01+.26:aerial?2.55:1.15)||u>interceptT||u>edgeT)continue;
    if(u===interceptT&&f?.rebound&&p.row&&intercept?.row&&p.side!==intercept.side){
     // Simultaneous foot contact: a balanced runner stepping into the spill
     // has a small advantage, but cannot override an earlier arrival.
@@ -2684,6 +2698,39 @@
    if(f?.kind==="shot"){
     if(f.review?.marginM>1e-8){flag(w,f.review,minute,index/STEPS,decisions);return;}
     const keeper=sides[other(f.side)].find(p=>p.row===0);resolveShot(w,f,intercept.row===0?"save":"miss",keeper,minute,events,intercept.row===0?index-1+interceptT:index,b);
+    if(intercept.row&&depth(b,intercept.dir)<14&&Math.abs(b.y-34)<8){
+     const q=intercept,h=lerp(old.z,b.z,interceptT),gap=distance(q,b);
+     const line=depth(b,q.dir)<1.65&&Math.abs(b.y-34)<3.66&&b.vx*q.dir<0&&
+      Math.abs(b.y+b.vy*depth(b,q.dir)/Math.max(.1,Math.abs(b.vx))-34)<3.66;
+     const slide=h<.72&&gap>.62&&Math.hypot(q.vx,q.vy)>1.25;
+     const event=events.at(-1);
+     event.blockerId=q.id;event.goalLine=line;event.slidingBlock=slide;
+     event.at=(index-1+interceptT)/STEPS;
+     event.end.height=h*4;
+     if(slide||gap>.45){
+      const yaw=Math.atan2(b.x-q.x,b.y-q.y);
+      w.challenge={id:q.id,time:w.time-(1-interceptT)*DT,yaw,kind:"tackle",slide,
+       leadLeft:(b.x-q.x)*q.vy<(b.y-q.y)*q.vx,fall:false,reach:gap,closing:Math.hypot(q.vx,q.vy),foul:false};
+      if(slide)q.slipUntil=w.time+.36;
+     }
+     // A stretching block leaves a live ball. A goal-line clearance
+     // travels out of the central lane and cannot credit the goalkeeper.
+     if(line||slide||f.secondEffort){
+      const side=Math.sign(b.y-34)||Math.sign(b.vy)||q.dir;
+      const origin={x:b.x,y:b.y},speed=Math.hypot(b.vx,b.vy);
+      if(line&&!slide&&h<.75){
+       pickUp(w,q);kick(w,q,{x:origin.x+q.dir*21,y:origin.y+side*19},"clearance",rng,{origin,loft:true});
+       w.lastStrike.early=(1-interceptT)*DT;
+       w.lastStrike.goalLine=true;
+      }else{
+       const vx=q.dir*clamp(speed*(line?.39:.18),3,13),vy=side*clamp(speed*(line?.34:.22),3,11);
+       Object.assign(b,{owner:null,side:q.side,vx,vy,z:h,vz:line?3.7:1.55,
+        flight:{kind:"clearance",origin,point:{x:b.x+vx,y:b.y+vy},playerId:q.id,side:q.side,
+         age:0,passLine:f.passLine,deflected:true,rebound:true}});
+      }
+      w.lastPass=null;w.phase=line?"골라인 걷어내기":"몸을 던져 슈팅 차단";return;
+     }
+    }
     // A diving parry or a block is not a clean catch. Keep the ball physically
     // in play, with defender last touch; only a crossed byline awards a corner.
     const offBalance=w.missed?.id===intercept.id&&w.time-w.missed.time<.22;

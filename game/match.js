@@ -86,7 +86,11 @@
  for(let i=0;i<fixtures.length;i++)if(fixtures[i].round===round)order.push(i);
  if(captureOwn){
   const index=order.findIndex(i=>fixtures[i].home===career.clubId||fixtures[i].away===career.clubId);
-  if(index>=0)order.push(...order.splice(index,1));
+  if(index>=0){
+   const [ownIndex]=order.splice(index,1);
+   if(captureOwn.preview)order.unshift(ownIndex);
+   else order.push(ownIndex);
+  }
  }
  // Drain the same seeded iterator for sync and async play. Short slices
  // keep the loading screen responsive even within a single long fixture.
@@ -95,9 +99,11 @@
   return root.FIFOSAI.run(...args);
  }
  for(const i of order){
+  if(captureOwn?.cancelled?.())return null;
   const f=fixtures[i];
-  const assigned=root.FIFOSReferees?.attach(career,f)||f;const own=[f.home,f.away].includes(career.clubId),run=yield* simulate(by.get(f.home),by.get(f.away),career,f,lineup,tactic,detailTactics,[],!!captureOwn&&own);if(own&&captureOwn)captureOwn(run);
+  const assigned=root.FIFOSReferees?.attach(career,f)||f;const own=[f.home,f.away].includes(career.clubId),run=yield* simulate(by.get(f.home),by.get(f.away),career,f,lineup,tactic,detailTactics,[],!!captureOwn&&own&&!captureOwn.traceOnly);
   fixtures[i]={...assigned,...run.result};
+  if(own&&captureOwn)captureOwn(run,{fixtures,lineup,detailTactics});
   yield;
  }
  return {...career,round:round+1,tactic,lineup,detailTactics,fitness:root.FIFOSFitness.recover(career.fitness,league.teams,fixtures,round),discipline:root.FIFOSDiscipline.recover(career.discipline,league.teams,fixtures,round),latestRound:round,completedSeason:!fixtures.some(f=>f.round>round),fixtures};}
