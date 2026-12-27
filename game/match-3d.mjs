@@ -378,6 +378,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  let compact=auto&&(guarded||host.clientWidth<640||!initial.antialias);
  let stableWindows=0,slowWindows=0,pressure=0;
  let lastStaging=null,lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
+ let fallbackGPU=false;
  let ordinaryRatio=0,clearUntil=-1;
  let pendingRatio=0,highQuality=false,force=true,metrics={fps:0,p95:0,draws:0,triangles:0,players:0,rendered:0};
  let width=0,height=0,resizeFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
@@ -514,6 +515,13 @@ function applyConstants(avatar,constants){
   const w=host.clientWidth,h=host.clientHeight;
   if(!w||!h)return;
   const canvas=renderer.domElement;
+  if(auto&&(w!==width||h!==height)){
+   const limited=fallbackGPU||graphicsFault||slowWindows>=2||guarded&&!highQuality;
+   const full=host.closest?.(".fe-focus");
+   const cap=full&&!limited?Math.min(1.5,1920/w,Math.sqrt(2200000/(w*h))):renderBudget(w,limited);
+   pixelRatio=Math.min(window.devicePixelRatio||1,cap,sustainedBudget(w,severe));
+   ordinaryRatio=pendingRatio=0;
+  }
   const resize=canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio);
   if(!resize&&w===width&&h===height)return;
   // setPixelRatio() resizes the canvas internally. Set both dimensions
@@ -586,7 +594,7 @@ function applyConstants(avatar,constants){
   }
   if(!context)throw Error('WebGL 2 unavailable');
   const info=auto&&context.getExtension('WEBGL_debug_renderer_info');
-  const software=info&&/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  const software=fallbackGPU=info&&/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL));
   if(software){
    compact=true;previousSlow=true;
    pixelRatio=Math.min(pixelRatio,renderBudget(width,true));
@@ -1383,7 +1391,9 @@ function applyConstants(avatar,constants){
       else if(stableWindows>=3&&!software&&!graphicsFault)highQuality=true;
       if(slowWindows>=2&&metrics.fps<14)severe=true;
       if(stableWindows>=4)severe=false;
-      const next=Math.min(sustainedBudget(width,severe),renderBudget(width,software||graphicsFault||slowWindows>=2),
+      const fullHD=host.closest?.(".fe-focus")&&!software&&!graphicsFault&&slowWindows<2&&(!guarded||highQuality);
+      const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
+      const next=Math.min(sustainedBudget(width,severe),cap,
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
       if(pixelRatio!==next){pendingRatio=next;stableWindows=pressure=0;}
      }
