@@ -10,7 +10,7 @@ export function buildFor(p){
  let h=2166136261;for(const c of String(p.id))h=Math.imul(h^c.charCodeAt(0),16777619);
  h=Math.imul(h^(h>>>16),0x7feb352d);h=(h^(h>>>15))>>>0;
  const width=clamp(1+(bmi-23)*.018,.91,1.11);
- return {scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.91+(h>>>16&255)*.00068,
+ return {scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.948+(h>>>16&255)*.00049,
   bridge:((h>>>4&15)-7.5)/7.5,brow:((h>>>12&15)-7.5)/7.5,chinLength:((h>>>20&15)-7.5)/7.5,cut:(h>>>24)%7,tilt:((h&255)-127)*.000055};
 }
 export function sculpt(base,positions,shape,look){
@@ -35,16 +35,16 @@ export function sculpt(base,positions,shape,look){
    let raised=volume*crown;
    if(!look?.bald&&crown>0){
     const fringe=fade(-.025,.05,z),part=1-fade(0,.017,Math.abs(x-sweep*.029));
-    if(sweep)raised+=crown*(.008*fringe-.011*part-.10*x*sweep);
-    if(cut===4)raised+=crown*(.005*Math.sin(164*x+83*z)+.004*Math.cos(187*z));
+    if(sweep)raised+=crown*(.008*fringe-.006*part-.10*x*sweep);
+    if(cut===4)raised+=crown*(.0032*Math.sin(119*x+72*z)+.0026*Math.cos(134*z));
     if(cut===5)raised+=.015*fringe*band(1.70,1.747,1.77,1.80,y);
     if(cut===6)raised+=crown*Math.min(.016,ax*.27);
    }
-   u=x*(1+(.948*face-1)*head+(jaw-1)*chin+.06*chin+raised*2)+tilt*crown*.4;
+   u=x*(1+(.937*face-1)*head+(jaw-1)*chin+.048*chin+raised*2)+tilt*crown*.4;
    v=y-.006*head+raised-.006*chin*front-.103*z*head;
    w=z*(1+.043*head)+.015*head+front*(.014*chin+.014*nose+.009*band(1.68,1.71,1.73,1.78,y))
      -.018*head*(1-fade(-.075,-.023,z));
-   u+=x*(.035*cheek-.065*throat-.055*chin*front);
+   u+=x*(.022*cheek-.084*throat-.034*chin*front);
    // Align the forehead above the chin and soften the neck-to-jaw transition.
    const lips=band(1.596,1.61,1.625,1.642,y)*(1-fade(.012,.036,ax));
    w+=front*(.005*nose*(shape.bridge||0)+.003*lips+.003*(shape.brow||0)*socket);
@@ -105,11 +105,14 @@ export function sculpt(base,positions,shape,look){
    const collar=band(1.46,1.51,1.535,1.575,y);
    const slope=band(.046,.081,.103,.18,ax);
    const neck=band(1.51,1.556,1.58,1.625,y)*(1-fade(.06,.083,ax));
-   v+=.008*collar*slope-.005*collar*fade(.11,.16,ax);
-   u+=x*(.044*neck-.052*collar*slope);
+   v+=.005*collar*slope-.007*collar*fade(.11,.16,ax);
+   u+=x*(.016*neck-.026*collar*slope);
    w+=.005*neck+.004*collar*fade(.02,.06,z);
    const sleeve=band(.153,.192,.217,.262,ax)*band(1.32,1.392,1.433,1.473,y);
-   v+=.007*sleeve;
+   v+=.004*sleeve;
+   // Round the seam into the sleeve and fill the hollow under the jaw.
+   w+=.004*collar*band(.03,.065,.12,.17,ax)*Math.tanh(z*26);
+   u+=x*.046*band(1.575,1.615,1.632,1.655,y);
    w+=.036*z*sleeve;
    const jawline=band(1.588,1.612,1.634,1.66,y)*fade(.016,.056,z);
    w+=.004*jawline;
@@ -118,7 +121,7 @@ export function sculpt(base,positions,shape,look){
   if(y>1.62&&y<1.70){
    const ear=band(.054,.071,.091,.096,ax)*band(1.626,1.646,1.668,1.695,y);
    const rim=band(-.033,-.022,.002,.021,z);
-   u+=side*ear*(.002*rim-.004*fade(-.004,.021,z));
+   u+=side*ear*(-.002*rim-.006*fade(-.004,.021,z));
    v-=.0015*ear*rim;
   }
   positions.setXYZ(i,u,v,w);
