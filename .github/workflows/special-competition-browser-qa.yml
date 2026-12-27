@@ -68,13 +68,22 @@ jobs:
           echo '### Target: checked-out source (production deployment not verified)' >> "$GITHUB_STEP_SUMMARY"
           echo 'url=http://127.0.0.1:8765' >> "$GITHUB_OUTPUT"
           echo '::warning::Deployment not verified yet. Testing checked-out game revision, not claiming live mobile QA.'
+      - name: Verify eligibility and withdrawal after reload
+        env:
+          SPECIAL_QA_URL: ${{ steps.deploy.outputs.url }}
+          SPECIAL_QA_DEVICE: ${{ matrix.device }}
+          SPECIAL_QA_KIND: ${{ matrix.kind }}
+          SPECIAL_QA_ENTRY_ONLY: '1'
+        run: |
+          if ! curl -fsS http://127.0.0.1:8765/ >/dev/null; then python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/special-http.log 2>&1 & fi
+          node tests/special-competition-browser.test.mjs
       - name: Play and verify reward end to end
         env:
           SPECIAL_QA_URL: ${{ steps.deploy.outputs.url }}
           SPECIAL_QA_DEVICE: ${{ matrix.device }}
           SPECIAL_QA_KIND: ${{ matrix.kind }}
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/special-http.log 2>&1 &
+          if ! curl -fsS http://127.0.0.1:8765/ >/dev/null; then python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/special-http.log 2>&1 & fi
           node tests/special-competition-browser.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
