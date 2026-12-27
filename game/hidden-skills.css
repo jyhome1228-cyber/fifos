@@ -45,3 +45,13 @@
  #game-app .hs-log header{padding:10px 12px}
  #game-app .hs-log details>div span{width:100%;padding-left:27px}
 }
+
+.squad-player-profile .hs-season{margin-top:14px;border-top:2px solid #154267;padding:10px 0;font-size:13px;color:#112b42;letter-spacing:-.03em}
+.squad-player-profile .hs-season>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}
+.squad-player-profile .hs-season svg{color:#087aa4}
+.squad-player-profile .hs-season strong{font-size:19px;color:#095b85}
+.squad-player-profile .hs-season p{margin:2px 0 8px;color:#527088;font-size:12px}
+.squad-player-profile .hs-season summary{cursor:pointer;background:#edf5fb;padding:12px;font-weight:700;margin-top:7px}
+.squad-player-profile .hs-season ol{padding:0;margin:0;list-style:none}
+.squad-player-profile .hs-season li{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid #d8e4ed;font-size:12px;overflow-wrap:anywhere}
+.squad-player-profile .hs-season li span:last-child{color:#08618d}

@@ -60,23 +60,64 @@
      ([...p.events].map(([k,t])=>'<div>'+icon(k)+'<b>'+skills[k][0]+' × '+t.length+'</b><span>'+[...new Set(t)].map(min=>{const n=t.filter(v=>v===min).length;return n>1?min+" ×"+n:min}).join(" · ")+'</span></div>').join("")||'<div>기록된 발동이 없습니다.</div>')+'</details>';
    }).join("")+'</section>';
  }
+ // Read only completed reports in this season. Never count the current loadout retroactively.
+ function seasonLog(c,id){
+  const same=t=>t?.season===c.season?t:null;
+  const rounds=t=>same(t)?.rounds?.flatMap(r=>r.fixtures||[])||[];
+  const sources=[["리그",c.fixtures||[]],["컵",rounds(c.crownCup)],["기타 대회",Object.values(c.extraMatches||{})],
+   ["스타 챌린저",same(c.starChallengerLeague)?.fixtures||[]],["레전더리",rounds(c.legendaryLeague)]];
+  const totals=new Map(),games=[],seen=new Set();
+  let count=0,unknown=0,minutes=0;
+  for(const [label,list] of sources)for(const f of list){
+   if(!f?.report||f.season!=null&&f.season!==c.season)continue;
+   const side=f.home===c.clubId?"home":f.away===c.clubId?"away":null;
+   if(!side)continue;
+   const uid=JSON.stringify([f.competition||label,f.id??f.round,f.leg,f.home,f.away]);
+   if(seen.has(uid))continue;
+   const row=root.FIFOSRatings.rows(f.report,side).find(p=>p.id===id);
+   if(!row)continue;
+   seen.add(uid);
+   const metrics=f.report.spatialMetrics;
+   if(!metrics?.some(m=>m.activations)){unknown++;continue}
+   const keys=new Map();
+   for(const m of metrics)for(const [pid,k] of m.activations||[]){
+    if(pid!==id||!Object.hasOwn(skills,k))continue;
+    count++;keys.set(k,(keys.get(k)||0)+1);totals.set(k,(totals.get(k)||0)+1);
+   }
+   minutes+=row.minutes;
+   games.push({label:f.cup||label,round:f.round,opponent:side==="home"?f.away:f.home,row,keys});
+  }
+  return {count,minutes,unknown,games,totals:[...totals].sort((a,b)=>b[1]-a[1])};
+ }
+ function seasonPanel(c,id,clubName){
+  const {count,minutes,unknown,games,totals}=seasonLog(c,id);
+  const rows=games.map(({label,round,opponent,row,keys})=>{
+   const stats=[row.minutes+"분","평점 "+Number(row.rating).toFixed(1),row.goals&&row.goals+"골",row.assists&&row.assists+"도움",row.shots&&"슈팅 "+row.shots,row.saves&&"선방 "+row.saves].filter(Boolean);
+   return '<li><b>'+esc([label,round?round+"R":"",clubName(opponent)||opponent].filter(Boolean).join(" · "))+'</b><span>'+esc(stats.join(" · "))+'</span><span>'+([...keys].map(([k,n])=>skills[k][0]+" "+n+"회").join(" · ")||"발동 없음")+'</span></li>';
+  }).join("");
+  return '<div class="hs-season" data-count="'+count+'"><div><b>시즌 히든 스킬</b><strong>'+count+'회</strong></div>'+
+   '<p>전 대회 · '+games.length+'경기'+(minutes?' · 90분당 '+(count*90/minutes).toFixed(1)+'회':'')+'</p>'+
+   totals.map(([k,n])=>'<div><span>'+icon(k)+skills[k][0]+'</span><b>'+n+'회</b></div>').join("")+
+   (rows?'<details><summary>경기별 활약 기록</summary><ol>'+rows+'</ol></details>':'<p>경기 후 발동 기록을 확인할 수 있습니다.</p>')+
+   (unknown?'<p>발동 기록이 없는 이전 경기 '+unknown+'건은 집계에서 제외했습니다.</p>':'')+'</div>';
+ }
  const skills={
   tackle:["태클 마스터","정면 태클","수비 +4"], aerial:["공중 지배","크로스 경합","피지컬 +4"],
   read:["예측 차단","패스 길목 차단","수비 +3"], escape:["압박 탈출","두 명 이상 압박 시 첫 터치","드리블 +4"],
   through:["침투 패스","침투하는 동료에게 스루패스","패스 +4"], sprint:["치고 달리기","돌파 직후 1초","스피드 +3"],
   finish:["침착한 마무리","골키퍼와 일대일","슈팅 +3"], volley:["발리 스페셜리스트","발리 슈팅","슈팅 +4"],
-  rebound:["세컨드 볼","선방 후 2초 내 재슈팅","슈팅 +3"], reflex:["반사 신경","근거리 슈팅 방어","반응 +4"],
+  rebound:["세컨드 볼","선방 후 2.5초 내 재슈팅","슈팅 +4"], reflex:["반사 신경","근거리 슈팅 방어","반응 +4"],
   catch:["철벽 캐칭","정면 슈팅 처리","핸들링 +4"], rush:["일대일 수호자","일대일 방어","위치 선정 +3"],
-  kick:["롱킥 배급","역습 시작 킥","킥 +4"], dive:["다이빙 마스터","골문 구석 슈팅 방어","다이빙 +4"],
-  penaltySave:["승부사","페널티킥 방어","반응 +4"],
+  kick:["롱킥 배급","경기 중 롱킥 · 골킥 제외","킥 +4"], dive:["다이빙 마스터","골문 구석 슈팅 방어","다이빙 +4"],
+  penaltySave:["승부사","페널티킥 방어","반응 +5"],
   short:["패스 장인","15m 이내 연결","패스 +2"],long:["롱패스 장인","30m 이상 패스","패스 +3"],
   switchPlay:["전환의 달인","좌우 22m 이상 전환","패스 +3"],cross:["핀포인트 크로스","오픈 플레이 크로스","패스 +4"],
   wall:["원투 마스터","원투패스","패스 +4"],shield:["볼 키핑","태클을 등지고 방어","피지컬 +4"],
-  feint:["페인트 마스터","헛다리 동작 중 경합","드리블 +4"],touch:["퍼스트 터치","지상 패스 받기","드리블 +2"],
-  recover:["복귀 본능","수비 진영 복귀 질주","스피드 +2"],block:["육탄 방어","슈팅 차단","수비 +4"],
-  distance:["중거리 포","20m 이상 중거리 슛","슈팅 +3"],header:["파워 헤더","헤더 슈팅","피지컬 +4"],
+  feint:["페인트 마스터","헛다리 동작 중 경합","드리블 +5"],touch:["퍼스트 터치","12m 이상 지상 패스 받기","드리블 +2"],
+  recover:["복귀 본능","수비 진영 복귀 질주","스피드 +2"],block:["육탄 방어","슈팅 차단","수비 +5"],
+  distance:["중거리 포","18m 이상 중거리 슛","슈팅 +3"],header:["파워 헤더","헤더 슈팅","피지컬 +4"],
   freeKick:["프리킥 스페셜리스트","직접 프리킥","슈팅 +4"],penalty:["강심장","페널티킥","슈팅 +3"],
-  tight:["각도 파괴자","측면 사각 슈팅","슈팅 +3"]
+  tight:["각도 파괴자","측면 사각 슈팅","슈팅 +4"]
  };
  function legacyPool(p){
   if(p.position==="GK")return ["reflex","catch","rush","kick","dive"];
@@ -164,5 +205,5 @@
   };
   paint();dialog.showModal();
  }
- root.ForzaHidden={icon,drawIcon,paths,report,skills,pool,signature,inspect,change,trigger,open};
+ root.ForzaHidden={seasonLog,seasonPanel,icon,drawIcon,paths,report,skills,pool,signature,inspect,change,trigger,open};
 })(globalThis);

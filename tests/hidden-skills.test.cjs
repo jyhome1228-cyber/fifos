@@ -82,3 +82,14 @@ test("unique vectors, team totals, injury time and old reports",()=>{
  assert.match(html,/0회/);
  assert.doesNotMatch(html,/다이빙 마스터/);
 });
+test("season skill totals survive serialization, switches and extra time, excluding duplicate or prior games",()=>{
+ require("../game/ratings.js");
+ const {seasonLog}=ForzaHidden;
+ const game={home:"H",away:"A",round:1,report:{ratings:{home:[["p","CM",90,7,1,0,2,1,0,0,0,0,0]]},spatialMetrics:[{activations:[["p","touch",0],["p","touch",2],["q","touch",0]]}]}};
+ const c={season:"2026/27",clubId:"H",fixtures:[game,game],extraMatches:{cup:{...game,id:"cup",report:{...game.report,spatialMetrics:[{activations:[["p","short",1]]}]}}},crownCup:{season:"2025/26",rounds:[{fixtures:[game]}]}};
+ const s=seasonLog(load(c),"p");
+ assert.equal(s.count,3);assert.deepEqual(s.totals,[["touch",2],["short",1]]);
+ assert.equal(s.minutes,180);assert.equal(s.games[0].row.goals,1);
+ assert.equal(seasonLog({...c,fixtures:[],extraMatches:{}},"p").count,0);
+ assert.equal(seasonLog(c,"q").count,0);
+});

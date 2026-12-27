@@ -493,10 +493,11 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  };
  const stopped=()=>disposed||!host.isConnected||cancelled();
  let volleyId=null,volleyAt=-Infinity;
- const badges=[];
+ const badges=[],skillImages=new Map();
  function showSkills(model,snap,labelHeight){
   let used=0;
-  for(const e of (model.badges||[]).slice().reverse()){
+  for(let i=(model.badges?.length||0)-1;i>=0&&used<3;i--){
+   const e=model.badges[i];
    const p=snap.players.find(p=>p.id===e.id),title=globalThis.ForzaHidden?.skills[e.key]?.[0];
    if(!p||!title)continue;
    let el=badges[used];
@@ -510,8 +511,11 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    el.firstChild.data=title;
    if(el.skillKey!==e.key){
     el.skillKey=e.key;
+    if(!skillImages.has(e.key)){
     const svg=globalThis.ForzaHidden.icon(e.key,"#90eaff").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
-    el.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+    skillImages.set(e.key,'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+    }
+    el.style.backgroundImage=skillImages.get(e.key);
    }
    const x=clamp((ray.x+1)*width*.5,76,width-76),y=(1-ray.y)*height*.5;
    el.style.transform='translate('+Math.round(x)+'px,'+Math.round(y-4)+'px) translate(-50%,-100%)';
@@ -650,7 +654,7 @@ function applyConstants(avatar,constants){
  let medics;
  function dispose(){
   medics?.dispose();
-  if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>el.remove());ownerName.remove();hoverName.remove();
+  if(disposed)return;disposed=true;observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){

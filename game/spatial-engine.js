@@ -218,7 +218,10 @@
  // Skill bonuses live only for the current decision. No extra random draws.
  function proc(w,p,key,points){
   if(!p.skills?.includes(key))return 0;
-  if(p.lastSkill!==key||w.time-(p.skillAt??-10)>3){
+  // Hold the bonus for the continuous action, without counting every tick.
+  const ongoing=p.lastSkill===key&&w.time-(p.skillTick??-10)<.35;
+  p.skillTick=w.time;
+  if(!ongoing&&(p.lastSkill!==key||w.time-(p.skillAt??-10)>3)){
    // Record at the start of each activation, independently of display sampling.
    (w.metrics.activations??=[]).push([p.id,key,w.addedMinute||0]);
    p.lastSkill=key;
@@ -488,7 +491,7 @@
   const deep=!short||repeated&&!last.deep||!!long&&rng()<risk;
   const target=deep?long:short;
   const point=target?.point||{x:fx(Math.min(83,depth(origin,d)+43),d),y:rng()<.5?14:54};
-  if(deep)point.y=clamp(point.y+(rng()-rng())*clamp(5-skillDelta(p.pass+proc(w,p,"kick",4))*.1,2,8),4,H-4);
+  if(deep)point.y=clamp(point.y+(rng()-rng())*clamp(5-skillDelta(p.pass+(!spot?proc(w,p,"kick",4):0))*.1,2,8),4,H-4);
   (w.distribution??={})[p.side]={time:w.time,receiver:target?.q.id,deep};
   kick(w,p,point,"pass",rng,{origin,receiver:target?.q.id,restart:spot?"goalkick":undefined,loft:deep,keeperBall:true});
   w.phase=deep?(spot?"골킥 · 롱킥":"골키퍼 롱킥"):(spot?"골킥 · 짧은 패스":"골키퍼 빌드업");
@@ -1647,8 +1650,8 @@
   // dispersion. The keeper must still intercept the actual moving ball.
   const long=!set&&!one&&d>=20;
   const shotKey=pk?"penalty":fk?"freeKick":header?"header":set?.volley?"volley":
-   w.time-(w.lastParry??-10)<=2&&p.skills?.includes("rebound")?"rebound":one?"finish":long?"distance":dy>9&&dy>c.forward*.75?"tight":null;
-  const bonus=shotKey&&p.skills?.includes(shotKey)?(["freeKick","header","volley"].includes(shotKey)?4:3):0;
+   w.time-(w.lastParry??-10)<=2.5&&p.skills?.includes("rebound")?"rebound":one?"finish":dy>8&&dy>c.forward*.68&&p.skills?.includes("tight")?"tight":!set&&d>=18?"distance":null;
+  const bonus=shotKey&&p.skills?.includes(shotKey)?(["freeKick","header","volley","tight","rebound"].includes(shotKey)?4:3):0;
   const accuracy=pk?p.shoot+bonus:eliteSkill(p.shoot+bonus),airAccuracy=eliteSkill(p.physical+(header?bonus:0));
   const projected=g?(g.y-34)+(g.vy||0)*.12-(origin.y-34)*depth(g,g.dir)/Math.max(2,c.forward):0;
   const sign=Math.abs(projected)>.32?-Math.sign(projected):c.dy>2?-Math.sign(origin.y-34):rng()<.5?-1:1,
@@ -1945,7 +1948,7 @@
    // than stacking both elite attributes at full speed.
    const runningPace=owner===p?eliteSkill(p.pace):p.pace;
    const recover=!w.restart&&p.row===1&&p.side!==b.side&&depth(b,p.dir)<49&&depth(p,p.dir)>depth(b,p.dir)-3;
-   const speedBonus=owner===p&&p.hold<p.burstUntil?proc(w,p,"sprint",3):recover&&Math.hypot(p.vx,p.vy)>4&&p.vx*p.dir<0?proc(w,p,"recover",2):0;
+   const speedBonus=owner===p&&p.hold<p.burstUntil?proc(w,p,"sprint",3):recover&&Math.hypot(p.vx,p.vy)>4.6&&p.vx*p.dir< -2.5&&depth(p,p.dir)>depth(b,p.dir)+2?proc(w,p,"recover",2):0;
    const max=sprint*(6.875+skillDelta(runningPace+speedBonus)*.054)*(.78+.22*p.fatigue/100)*(owner===p?.75+skillDelta(eliteSkill(p.dribble))*.003:urgent||breaking||recover?1:.84);
    if(!p.row&&w.parry?.id===p.id&&w.time<w.parry.rise){
     p.vx=p.vy=0;continue;
@@ -2120,8 +2123,8 @@
    const closing=threat?((b.x-threat.x)*threat.vx+(b.y-threat.y)*threat.vy)/Math.max(.1,gap):0;
    if(balanced&&threat&&gap<(closing>.65?reach:Math.min(reach,1.18))&&pressure<2.15&&threat.row!==0&&owner.hold>.26){
     const attack=(!behind&&proc(w,threat,"tackle",4))||0;
-    const protect=(owner.duel?.kind==="feint"&&proc(w,owner,"feint",4))||
-     (owner.skills?.includes("escape")&&owner.hold<1&&opp.filter(q=>distance(owner,q)<4).length>=2&&proc(w,owner,"escape",4))||0;
+    const protect=(owner.duel?.kind==="feint"&&proc(w,owner,"feint",5))||
+     (owner.skills?.includes("escape")&&owner.hold<1.4&&opp.filter(q=>distance(owner,q)<4.8).length>=2&&proc(w,owner,"escape",4))||0;
     const shield=behind&&!protect?proc(w,owner,"shield",4):0;
     const roll=rng(),win=rate(clamp((behind?.09:.245)+(threat.def+attack-control-protect)*.005+(threat.physical-strength-shield)*.0025,.055,.35));
     if(roll<win){
@@ -2248,7 +2251,7 @@
     if(height>=1.4||dist>1.03)continue;
    }
    const nearPass=p.row&&f?.kind==="pass"&&dist<=(p.side===f.side?1.85:2.35)&&height<=1.15&&!f.deflected;
-   const receive=nearPass&&p.side===f.side&&p.id===f.receiver?proc(w,p,"touch",2):0;
+   const receive=nearPass&&!f.loft&&p.side===f.side&&p.id===f.receiver&&f.origin&&distance(f.origin,p)>=12?proc(w,p,"touch",2):0;
    const read=nearPass&&p.side!==f.side?proc(w,p,"read",3):0;
    const radius=keeper?(f?.kind==="shot"?(f.restart==="penalty"?.95+p.keeper*.011:f.header?2.45+p.keeper*.014:f.chance==="one-on-one"?2.46+p.keeper*.014:2.7+p.keeper*.016):2.7+p.keeper*.016):f?.kind==="shot"?1.05+skillDelta(p.def)*.007:f?.kind==="pass"?(p.side===f.side?(p.id===f.receiver?1.50:1.30)+skillDelta(p.dribble+receive)*.016:1.83+skillDelta(p.def+read)*.022):1.35+p.def*.005;
    const aerial=f?.cross===true&&height>1.05,reach=f?.deflected?radius*.78:
@@ -2328,12 +2331,12 @@
      const setBonus=f.chance==="open-play"&&!f.volley&&!recovery?
       .065*clamp((distance(f.origin,goal(f.dir))-9)/7,0,1):0;
      const matchup=penalty ? 0 : .008+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
-     const saveBoost=penalty?proc(w,p,"penaltySave",4):
+     const saveBoost=penalty?proc(w,p,"penaltySave",5):
       (f.chance==="one-on-one"&&proc(w,p,"rush",3))||
-      (Math.abs(py-34)>2&&proc(w,p,"dive",4))||
-      (distance(f.origin,goal(f.dir))<13&&proc(w,p,"reflex",4))||0;
+      (Math.abs(py-34)>2&&dist>1.1&&proc(w,p,"dive",4))||
+      (distance(f.origin,goal(f.dir))<15&&proc(w,p,"reflex",4))||0;
      if(rng()>clamp(base+(p.keeper+saveBoost)*.0038-dist*.045+matchup,.22,.97))continue;
-    }else if(!wall&&rng()>clamp(.53+(p.def+proc(w,p,"block",4)-75)*.005,.32,.74))continue;
+    }else if(!wall&&rng()>clamp(.53+(p.def+proc(w,p,"block",5)-75)*.005,.32,.74))continue;
    }
    intercept=p;interceptT=u;interceptDistance=dist;}
   const drop=f?.loft&&contestDrop(w,players,f,old,b,dx,dy,l2,edgeT);
