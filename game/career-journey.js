@@ -15,7 +15,7 @@
   for(const p of t.players){if(p.age>23||p.specialOrigin||p.collection)continue;const target=root.FIFOSDevelopment?.potential(p)??p.overall;if(target<=p.overall)continue;
    const old=profiles[p.id]||{gain:0,credit:0,minutes:0,trained:0,start:p.overall},actual=clamp(Number(minutes.get(p.id))||0,0,120),focus=dev?.focus.includes(p.id)&&!(f.cup||f.competition)&&(!root.FIFOSDiscipline?.blocked(c.discipline,p.id)),rate=root.FIFOSDevelopment?.growthRate(c,p).rate||1;
    if(!actual&&!focus)continue;
-   const quality=clamp((target-p.overall)/16,.45,1.35),credit=old.credit+(actual/90*1.1+(focus?.42:0))*rate*quality,step=Math.min(Math.floor(credit/7),Math.max(0,target-p.overall));
+   const quality=clamp((target-p.overall)/16,.45,1.35),credit=old.credit+(actual/90*1.1+(focus?.42+(root.FIFOSLegacy?.trainingBonus(c)||0):0))*rate*quality,step=Math.min(Math.floor(credit/7),Math.max(0,target-p.overall));
    profiles[p.id]={...old,gain:old.gain+step,credit:Math.round((credit-step*7)*100)/100,minutes:old.minutes+actual,trained:old.trained+Number(!!focus),lastGain:step,lastRound:f.round};
   }return profiles;
  }

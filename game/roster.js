@@ -143,7 +143,7 @@
   const bids=Object.fromEntries(Object.entries(c.bids||{}).filter(([,o])=>o.until>market.week));
   return {...c,market,bids};
  }
- function trade(c,league,id,action){
+ function trade(c,league,id,action,world){
   const own=league.teams.find(t=>t.id===c.clubId),p=withTeam(c,own)?.players.find(x=>x.id===id);
   if(!p)throw Error("현재 선수단을 확인하세요.");
   const m={week:0,...c.market,offers:{...c.market?.offers},list:{...c.market?.list},wait:{...c.market?.wait}};
@@ -158,7 +158,7 @@
     const raise=Math.min(Number(action),o.limit);
     m.offers[id]={...o,final:true,counter:raise<Number(action),fee:Math.round(o.fee*(100+raise)/100)};
    }else if(action==="accept"){
-    const buyer=withTeam(c,league.teams.find(t=>t.id===o.buyer));
+    const buyer=withTeam(c,(world||[league]).flatMap(l=>l.teams).find(t=>t.id===o.buyer));
     if(!buyer||buyer.id===c.clubId||buyer.players.some(q=>q.id===id))throw Error("영입 구단을 확인하세요.");
     const next=returnToCards(c,own,id);
     next.cardArchive=next.cardArchive.filter(q=>q.id!==id);
@@ -202,7 +202,7 @@
  function quote(c,t,p){
   if(!p||!t||t.id===c.clubId||root.FIFOSSquadDevelopment?.active(c,p.id)||c.sales?.some(x=>x.player.id===p.id)||c.signings?.some(x=>x.player.id===p.id))return null;
   const starter=t.startingXI.includes(p.id);
-  const base=Math.max(500,Math.round((p.overall-45)**2*3/50)*50);
+  const base=p.age<=23&&root.FIFOSLegacy?root.FIFOSLegacy.value(p):Math.max(500,Math.round((p.overall-45)**2*3/50)*50);
   const price=Math.ceil(base*(starter?1.55:1.35)/10)*10;
   const unavailable=t.players.length<=18||(p.position==="GK"&&t.players.filter(q=>q.position==="GK").length<=2);
   // Starters command a premium. Reserves with cover are easier to release.

@@ -11,6 +11,7 @@
   spent+=c.journey?.transferSpent||0;
   spent+=root.FIFOSPlayerPacks?.purchaseSpent(c)||0;
   spent+=hiddenRerollSpent(c);
+  spent+=root.FIFOSLegacy?.spent(c)||0;
   const stars=new Map(),used=new Set([...(c.cardSales||[]).map(x=>x.cardId),...(c.specialPacks?.history||[]).flatMap(x=>(x.tradeInputs||[]).map(v=>v.cardId))]);
   for(const a of c.starAttempts||[]){
    const n=stars.get(a.id)||0,idx=Number(String(a.cardId).slice(5))-1;

@@ -1114,3 +1114,21 @@ html[data-forza-reduce-motion="true"] #game-app[data-screen-enter="true"] .caree
 /* Career journey, compact white/navy management panels. */
 .journey-panel{background:#fff;border:1px solid #d6dfe6;padding:16px;margin:0 0 12px;min-width:0;color:#142c43}
 .journey-panel header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.journey-panel h2,.journey-panel h3{font-size:15px;margin:0 0 6px}.journey-panel p{font-size:12px;margin:5px 0 12px;line-height:1.5}.journey-panel header>b{font-size:12px;white-space:nowrap}.journey-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.journey-metrics>div{border:1px solid #e0e7ed;background:#f6f8fa;padding:10px;display:grid;gap:4px;min-width:0}.journey-metrics span,.journey-metrics small{font-size:11px;color:#506777}.journey-metrics strong{font-size:22px}.journey-metrics i,.journey-youth i{display:block;height:4px;background:#dbe3eb}.journey-metrics em,.journey-youth em{display:block;height:100%;background:linear-gradient(90deg,#174365,#69a8ca)}.journey-offers,.journey-rising{margin-top:14px;display:grid;gap:6px}.journey-offers article{display:flex;align-items:center;gap:10px;padding:8px;background:#f5f7fa;border:1px solid #dbe4ec}.journey-offers article img,.journey-offers article svg{width:34px;height:34px;object-fit:contain}.journey-offers article div{flex:1;min-width:0}.journey-offers article small{display:block;font-size:11px}.journey-rising button{display:flex;justify-content:space-between;gap:6px;background:#eff4f8;border:0;border-left:3px solid #316388;padding:9px;color:#142c43;text-align:left;font-size:12px}.journey-panel details{margin-top:12px;font-size:12px}.journey-positive{color:#19734b!important}.journey-negative,.journey-error{color:#a43838!important}.journey-derby{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#112c42,#30506b);border-left:4px solid #b99b56;color:white;padding:12px 16px;margin-bottom:10px}.journey-derby small{display:block;color:#e1e7ed;font-size:11px;margin-top:4px}.journey-derby b{font-size:12px;white-space:nowrap}.journey-youth{display:grid;gap:7px;padding:12px;border:1px solid #dce4eb;background:#f5f8fb;color:#15374d;margin:8px 0;font-size:12px}.journey-youth small{font-size:11px}.matchup-impact-grid strong small{display:block;font-size:10px}@media(max-width:600px){.journey-panel{padding:10px}.journey-metrics{gap:5px}.journey-metrics>div{padding:7px}.journey-metrics strong{font-size:18px}.journey-panel header{gap:6px}.journey-panel header>b{font-size:11px}.journey-offers article{gap:6px}.journey-offers article .button{padding:7px;font-size:11px}}
+
+/* Career 11: club investments and long-term records */
+.legacy-panel{margin:12px 0;min-width:0}
+.legacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.legacy-grid article{display:grid;gap:7px;padding:14px;border:1px solid #d9e2ea;background:linear-gradient(145deg,#fff,#edf3f7);min-width:0}
+.legacy-grid article small,.legacy-grid article span,.legacy-stories small,.legacy-tactics small{font-size:12px;color:#526979}
+.legacy-grid article b{font-size:16px;color:#183950}
+.legacy-grid article button{white-space:normal;min-height:36px}
+.legacy-race{grid-template-columns:repeat(3,minmax(0,1fr))}
+.legacy-stories p{margin:6px 0;padding:8px 0;border-bottom:1px solid #e3eaf0;font-size:13px}
+.legacy-tactics{display:grid;gap:7px}
+.legacy-tactics article{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,25%);align-items:center;gap:10px;border-bottom:1px solid #e1e7ee;padding:10px 0}
+.legacy-tactics article div{min-width:0;display:grid;gap:3px}
+.legacy-tactics article strong{text-align:right;color:#183950}
+.legacy-tactics article i{display:block;height:4px;background:#dbe4ed}
+.legacy-tactics article em{display:block;height:100%;background:#204a65}
+.legacy-message{color:#ad3f29;font-size:12px}
+@media(max-width:600px){.legacy-grid:not(.legacy-race){grid-template-columns:1fr}.legacy-grid article{padding:10px}.legacy-race article b{font-size:14px}.legacy-tactics article strong{font-size:12px}}

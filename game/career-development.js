@@ -24,7 +24,7 @@
  const names=[["Elliot","엘리엇"],["Noah","노아"],["Luca","루카"],["Felix","펠릭스"],["Milan","밀란"],["Jules","쥘"],["Theo","테오"],["Adam","아담"],["Oscar","오스카"],["Leon","레온"],["Rafael","라파엘"],["Nico","니코"]];
  const surnames=[["Hale","헤일"],["Dawson","도슨"],["Voss","포스"],["Reed","리드"],["Meyer","마이어"],["Bennett","베넷"],["Moreau","모로"],["Fischer","피셔"],["Lind","린드"],["Costa","코스타"],["Berg","베르크"],["Lane","레인"]];
  function intake(c,t){const d=read(c);if(d.intakes[c.season])return d.intakes[c.season];
-  const base=hash(c.id+"|"+t.id+"|"+c.season),rank=t.players.reduce((n,p)=>n+p.overall,0)/Math.max(1,t.players.length),positions=["GK","CB","CM","ST","LB","RW"];
+  const base=hash(c.id+"|"+t.id+"|"+c.season),rank=t.players.reduce((n,p)=>n+p.overall,0)/Math.max(1,t.players.length),positions=["GK","CB","CM","ST","LB","RW","RB","CAM"].slice(0,root.FIFOSLegacy?.candidateCount(c)||6);
   return positions.map((position,i)=>{const h=hash(base+"|"+i),age=16+h%3,overall=clamp(Math.round(rank-15+(h>>>7)%9),42,76),first=names[h%names.length],last=surnames[(h>>>12)%surnames.length],id="YTH-"+t.id+"-"+year(c.season)+"-"+(i+1),stats={};
    const keys=position==="GK"?["diving","handling","kicking","reflexes","positioning","leadership","stamina"]:["pace","shooting","passing","dribbling","defending","physical","stamina","leadership"];
    for(const [j,k] of keys.entries())stats[k]=clamp(overall+((h>>>(j*3%24))%11)-5+(k==="leadership"?-8:0),35,90);
@@ -32,7 +32,7 @@
    return {id,clubId:t.id,name:first[0]+" "+last[0],nameKo:first[1]+" "+last[1],position,age,overall,stats,potential,academy:true,academyYear:year(c.season),lifecycleYear:year(c.season),nationality:t.players.find(p=>p.nationality)?.nationality||"England",heightCm:position==="GK"?185+h%10:168+h%19,weightKg:62+h%17,preferredFoot:h%5===0?"Left":"Right",status:"candidate",sessions:0};});
  }
  function openIntake(c,t){if(t.id!==c.clubId)throw Error("소속 구단의 아카데미만 관리할 수 있습니다.");const d=read(c);return d.intakes[c.season]?c:write(c,{...d,intakes:{...d.intakes,[c.season]:intake(c,t)}});}
- function promote(c,t,id){c=openIntake(c,t);const d=read(c),rows=d.intakes[c.season],p=rows.find(p=>p.id===id);if(!p||p.status!=="candidate"||p.sessions<2||t.players.length>=35||c.completedSeason)throw Error("2회 이상 관찰한 유망주를 등록할 수 있습니다. 선수단 최대 35명.");
+ function promote(c,t,id){c=openIntake(c,t);const d=read(c),rows=d.intakes[c.season],p=rows.find(p=>p.id===id);if(!p||p.status!=="candidate"||p.sessions<(root.FIFOSLegacy?.observation(c)||2)||t.players.length>=35||c.completedSeason)throw Error("필요한 관찰을 마친 유망주를 등록할 수 있습니다. 선수단 최대 35명.");
   if(rows.filter(q=>q.status==="promoted").length>=3||t.players.some(q=>q.id===id))throw Error("시즌당 최대 3명까지 승격할 수 있습니다.");
   const used=new Set([...t.players,...d.promoted,...(c.freeAgents||[]),...(c.cardArchive||[])].map(q=>q.shirtNumber)),shirtNumber=Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n));if(!shirtNumber)throw Error("등번호가 없습니다.");
   const {status,sessions,...player}=p;player.shirtNumber=shirtNumber;
