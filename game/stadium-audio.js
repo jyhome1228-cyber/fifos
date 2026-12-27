@@ -13,11 +13,11 @@
   try{
    ctx??=new AudioContext();
    if(ctx.state!=="running")ctx.resume().catch(()=>{});
-   if(!started){started=true;play("intro",.38)}
+   if(!started){started=true;play("intro",.38);for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)}
   }catch{}
  }
  let cheer,epoch=0,page,tailUntil=0;
- async function play(id,level,rate=1,delay=0,length=0){
+ async function play(id,level,rate=1,delay=0,length=0,anchor=null){
   if(!allowed()||!ctx)return;
   const stamp=epoch,time=performance.now(),buffer=decoded[id]||await load(id);
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
@@ -30,15 +30,16 @@
    gain.gain.setValueAtTime(0,t);
    gain.gain.linearRampToValueAtTime(level,t+(id==="crowd"?.92:id==="matchday"?.32:.6));
   }
+  const at=(anchor??t)+delay;
   if(length){
-   const start=t+delay,end=start+length;
+   const start=at,end=start+length;
    gain.gain.setValueAtTime(0,start);
-   gain.gain.linearRampToValueAtTime(level,start+.022);
-   gain.gain.linearRampToValueAtTime(level*.91,end-.105);
+   gain.gain.linearRampToValueAtTime(level,start+.029);
+   gain.gain.linearRampToValueAtTime(level*.88,end-.14);
    gain.gain.linearRampToValueAtTime(0,end);
    source.playbackRate.setValueAtTime(rate,start);
    source.playbackRate.setValueAtTime(rate,end-.12);
-   source.playbackRate.linearRampToValueAtTime(rate*.94,end);
+   source.playbackRate.linearRampToValueAtTime(rate*.96,end);
   }
   if(id==="kickoff"){
    gain.gain.setValueAtTime(0,t);
@@ -70,8 +71,8 @@
   source.connect(gain).connect(ctx.destination);
   active.add(source);
   source.onended=()=>{active.delete(source);if(source===cheer)cheer=null};
-  source.start(t+delay,id==="goal"?.08:id==="kickoff"?.258:0);
-  if(length)source.stop(t+delay+length+.01);
+  source.start(at,id==="goal"?.08:id==="kickoff"?.258:0);
+  if(length)source.stop(at+length+.01);
  }
  function stop(){
   epoch++;for(const source of active)source.stop();active.clear();loop=cheer=null;
@@ -101,17 +102,37 @@
   if(id&&!loop)play(id,id==="lobby"?.115:id==="matchday"?.185:.133);
  }
  const fouls=new Set();
- let lastPip=-Infinity;
+ let pipEnd=-Infinity;
  function whistle(count){
   if(!ctx||!allowed())return;
   const now=ctx.currentTime;
-  if(count===1){play("pip",.195);lastPip=now;return}
-  // Leave a breath between blows and sustain the last one.
-  const gap=Math.max(0,.36-(now-lastPip));
-  const pattern=count===2?[[0,.58,1.02],[.84,.78,.99]]:
-   [[0,.52,1.035],[.75,.61,1.01],[1.65,.92,.98]];
-  for(const [at,length,rate] of pattern)play("ref-long",.215,rate,gap+at,length);
-  if(count===3)tailUntil=now+gap+2.85;
+  if(count===1){
+   play("pip",.18);
+   pipEnd=now+(decoded.pip?.duration||.14);
+   return;
+  }
+  // Schedule the complete phrase on one audio clock, after the foul has ended.
+  const anchor=Math.max(now,pipEnd+.30);
+  const pattern=count===2?[[0,.58,1.02,.202],[.84,.78,.99,.211]]:
+   [[0,.52,1.035,.197],[.75,.61,1.01,.204],[1.65,.92,.98,.214]];
+  const end=anchor+(count===3?2.57:1.62);
+  for(const [at,length,rate,level] of pattern)play("ref-long",level,rate,at,length,anchor);
+  if(count===3)tailUntil=end+.28;
+  if(loop?.track==="crowd"){
+   const v=loop.volume,current=v.value;
+   v.cancelScheduledValues(now);
+   v.setValueAtTime(current,now);
+   v.linearRampToValueAtTime(.103,anchor+.1);
+   v.setValueAtTime(.103,end);
+   v.linearRampToValueAtTime(.133,end+.26);
+  }
+  if(cheer){
+   const v=cheer.volume,current=v.value;
+   v.cancelScheduledValues(now);
+   v.setValueAtTime(current,now);
+   v.linearRampToValueAtTime(Math.min(current,.115),anchor+.14);
+   v.linearRampToValueAtTime(0,anchor+1.2);
+  }
  }
  function event(e,stage=e?.stage){
   // Cards and restarts share the incident ID. A penalty review can come first.
@@ -152,7 +173,7 @@
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current)stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
   prepare(){sync();if(on&&ctx)for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)},
-  entry(){fouls.clear();tailUntil=0;lastPip=-Infinity;this.prepare()},
+  entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;this.prepare()},
   kickoff(){sync();play("kickoff",.222,.86)},
   halftime(){whistle(2)},
   final(){whistle(3);sync()},frame(){},event,stop

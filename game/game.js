@@ -215,7 +215,18 @@ function applyClubTheme(){
  el.dataset.clubTheme=t?"true":"false";
 }
 function crestFamily(t){const s=String(t?.crest?.shape||"");return /ROUND|OVAL|CIRCULAR|SEAL|GEAR/.test(s)?"round":/ANGULAR|OCTAGON|HEXAGON|PENNANT|CUT_CORNER/.test(s)?"angular":"shield";}
-function stadiumPhoto(t,cls="",decorative=false){const asset=window.FORZAStadiums?.resolve(t);if(!asset)return "";return '<img class="forza-stadium-photo '+esc(cls)+'" src="'+esc(new URL(asset.image,base).href)+'" alt="'+(decorative?"":esc(t?.stadium?.nameKo||t?.stadium?.name||"홈 경기장"))+'" loading="lazy" decoding="async" width="1920" height="1280">';}
+function stadiumPhoto(t,cls="",decorative=false){
+ const venue=cls==="pm-venue-photo",asset=window.FORZAStadiums?.resolve(t);
+ if(!asset&&!venue)return "";
+ const blue="public/assets/stadiums/STAD-04_royalblue-white_elite.webp";
+ const path=asset?.image||blue;
+ const fallback=path===blue?"public/assets/stadiums/STAD-08_red-white_elite.webp":blue;
+ return '<img class="forza-stadium-photo '+esc(cls)+'" src="'+esc(new URL(path,base).href)+'" alt="'+(decorative?"":esc(t?.stadium?.nameKo||t?.stadium?.name||"홈 경기장"))+'" '+(venue?'loading="eager" fetchpriority="high" data-venue-fallback="'+esc(new URL(fallback,base).href)+'"':'loading="lazy"')+' decoding="async" width="1920" height="1280">';
+}
+document.addEventListener("error",e=>{
+ const img=e.target,url=img?.dataset?.venueFallback;
+ if(url){delete img.dataset.venueFallback;img.src=url}
+},true);
 function clubHero(t,l,s){
  const coach=coaches.byId(s.managerProfileId),stadium=t.stadium||{};
  return '<section class="club-hero" data-crest-family="'+crestFamily(t)+'" '+clubTint(t)+'>'+stadiumPhoto(t,"stadium-hero-photo",true)+logo(t,"club-hero-watermark")+'<div class="club-hero-content"><div class="club-hero-masthead">'+logo(t,"club-hero-crest")+'<div class="club-hero-meta"><span>'+esc(l.nameKo)+' · '+esc(s.season)+'</span><h2>'+esc(t.nameKo)+'</h2><p>'+esc(t.name||"")+'</p></div></div><div class="club-hero-location"><span>'+esc(t.city||"")+(t.foundedYear?' · EST. '+esc(t.foundedYear):'')+'</span><strong>'+esc(stadium.nameKo||stadium.name||"홈구장 미정")+'</strong></div><div class="club-hero-manager">'+(coach?coachAvatar(coach.id,"coach-avatar club-hero-avatar"):'')+'<div><span>감독</span><strong>'+esc(s.manager)+'</strong></div><button type="button" data-tab="club" class="hero-club-link">구단 정보 <span aria-hidden="true">↗</span></button></div></div></section>';
@@ -247,7 +258,7 @@ function leagueLogo(id,cls="league-card-logo"){return Object.hasOwn(core.NAMES,i
 function cupLogo(id,cls="competition-mark"){
  const known=["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","ESP-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"];
  const compact=cls!=="sp-hub-brand"?({"LEGENDARY":"legendary-mark","STAR-CHALLENGER":"star-challenger-mark"})[id]:null;
- if(compact)return '<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/competitions/"+compact+".svg",base).href)+'" alt="" decoding="async" draggable="false">';
+ if(compact)return '<img style="filter:none!important" class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/competitions/"+compact+".svg",base).href)+'" alt="" decoding="async" draggable="false">';
  return known.includes(id)?'<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/cups/"+id+".svg",base).href)+'" alt="" decoding="async" draggable="false">':"";
 }
 function fixtureLogo(f,leagueId,cls="competition-mark"){return f?.competition==="PO"?leagueLogo(leagueId,cls):f?.cup?cupLogo(f.competition||(f.domestic||leagueId.slice(0,3))+"-CUP",cls):leagueLogo(leagueId,cls)}
@@ -4471,8 +4482,14 @@ function startPrematchKickoff(s){
  s.skipIntro=()=>{clearMatchLoading();s.matchLoadingStarted=matchLoadingNow()-s.matchDuration;finish();};
  matchLoadingTimer=setTimeout(finish,s.matchDuration);
 }
+let warmedVenue="";
 function renderPrematch(){
  const s=liveSession;if(!s)return;
+ const venuePath=window.FORZAStadiums?.resolve(prematchTeam(s,"home"))?.image;
+ if(venuePath&&venuePath!==warmedVenue&&typeof Image!=="undefined"){
+  warmedVenue=venuePath;
+  const preload=new Image();preload.src=new URL(venuePath,base).href;
+ }
  if(prematchStep===1||prematchStep===2)window.FORZAScenes?.warm(base,"entrance");
  const titles=["경기 프리뷰","선발 라인업","경기장 및 심판 안내"],next=["선발 확인","경기장 확인","킥오프"];
  el.innerHTML='<section class="workspace pm-shell" aria-labelledby="pm-stage-title"><header class="pm-top"><div><span>'+(s.fixture.cup?cupLabel(s.fixture):esc(s.league.nameKo||s.league.name)+' · '+cupLabel(s.fixture))+'</span><h1 id="pm-stage-title" tabindex="-1">'+titles[prematchStep]+'</h1></div><ol class="pm-steps" aria-label="경기 시작 준비 과정">'+PREMATCH_STAGES.map((label,i)=>'<li '+(i===prematchStep?'aria-current="step"':"")+' class="'+(i===prematchStep?"active":i<prematchStep?"done":"")+'">'+(i+1)+'. '+label+'</li>').join("")+'</ol>'+button("경기 준비로 돌아가기","prematch-cancel","button secondary pm-cancel")+'</header><div class="pm-content" data-pm-stage="'+prematchStep+'">'+[prematchPreview,prematchLineups,prematchVenue][prematchStep](s)+'</div><footer class="pm-actions" data-step="'+prematchStep+'"><div>'+(prematchStep>0?button("이전","prematch-back","button secondary"):"")+(prematchStep===1?button("선발 수정","prematch-edit","button secondary"):"")+'</div>'+matchViewButtons(s,true)+button(next[prematchStep],prematchStep===2?"prematch-kickoff":"prematch-next","button primary")+'</footer></section>';

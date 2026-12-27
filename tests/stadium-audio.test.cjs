@@ -32,11 +32,13 @@ test("continuous stadium bed, short kickoff and goals only",async()=>{
  assert.equal(count("stands8"),1);
  const goal={type:"goal",side:"home"};a.event(goal);a.event(goal);
  assert.equal(count("goal"),1);
+ a.event({type:"foul",decisionId:"last"});
  session.finished=true;session.fulltimeShown=true;a.final();assert.equal(count("ref-long"),5);
+ assert.ok(Math.abs(items.at(-3).t-clock/1000-.44)<.001);
  assert.deepEqual(items.filter(x=>x.id==="ref-long").map(x=>Math.round((x.node.stopAt-x.t)*1000)),[590,790,530,620,930]);
  const crowd=items.find(i=>i.id==="stands8").node;
  clock+=2600;poll();assert.ok(!crowd.stopped);
- clock+=400;poll();assert.ok(crowd.stopped);
+ clock+=800;poll();assert.ok(crowd.stopped);
  handlers.click({target:{closest:()=>true},stopPropagation(){}});
- a.event({type:"foul",decisionId:"three"});assert.equal(count("pip8"),2);
+ a.event({type:"foul",decisionId:"three"});assert.equal(count("pip8"),3);
 });
