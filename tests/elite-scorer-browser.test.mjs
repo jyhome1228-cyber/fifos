@@ -14,19 +14,17 @@ const browser=await chromium.launch({headless:true});
 const summary=[];
 try{
  for(const league of leagues){
-  // Seed only this isolated browser context using the same card opening and
-  // registration APIs as the game. No changes to public or user-owned saves.
+  // Seed an isolated pre-closure collection. Pack sales have ended;
+  // test the actual registration API for existing cards, not a new purchase.
   const club=league.teams[0];
   let career={...C.createCareer("득점 분포 QA",league,club.id,"scorer-ui-"+league.id),welcomeBundle:1,quickLeft:2};
-  const groups=P.eligible(catalog,[],"legendary"),idx=groups.findIndex(g=>g.players.some(p=>p.id===legend.id)),group=groups[idx];
-  const sum=groups.reduce((n,g)=>n+g.weight,0),rolls=[(groups.slice(0,idx).reduce((n,g)=>n+g.weight,0)+group.weight/2)/sum,(group.players.findIndex(p=>p.id===legend.id)+.5)/group.players.length];
-  const draw=P.open(career,catalog,"legendary",()=>rolls.shift());assert.equal(draw.player.id,legend.id);
-  career=R.register(draw.next,catalog,club,legend.id);
-  const wi=groups.findIndex(g=>g.players.some(p=>p.id===winger.id)),wg=groups[wi];
-  assert.ok(wg);
-  const wr=[(groups.slice(0,wi).reduce((n,g)=>n+g.weight,0)+wg.weight/2)/sum,(wg.players.findIndex(p=>p.id===winger.id)+.5)/wg.players.length];
-  const wingDraw=P.open(career,catalog,"legendary",()=>wr.shift());assert.equal(wingDraw.player.id,winger.id);
-  career=R.register(wingDraw.next,catalog,club,winger.id);
+  for(const player of [legend,winger]){
+   const old=career.specialPacks||{version:1,spent:0,owned:[],history:[]},cost=6;
+   const record={cardId:"card-"+(old.history.length+1),packId:"legendary",playerId:player.id,cost,openedAt:"2026-12-25T00:00:00.000Z"};
+   career={...career,specialPacks:{version:old.version,spent:old.spent+cost,owned:[...new Set([...old.owned,player.id])],history:[...old.history,record]}};
+   assert.ok(P.ledger(career,catalog).owned.includes(player.id));
+   career=R.register(career,catalog,club,player.id);
+  }
   const team=R.withTeam(career,club),plan=L.defaultPlan(club),slot=L.slots(plan.formation).findIndex(s=>s.position==="ST");
   const lw=L.slots(plan.formation).findIndex(s=>s.position==="LW");assert.ok(lw>=0);
   career={...career,lineup:L.assign(team,L.assign(team,plan,slot,legend.id),lw,winger.id)};
