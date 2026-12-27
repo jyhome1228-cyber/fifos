@@ -1192,9 +1192,19 @@
    // Set on release. If a lob clears the keeper, turn back towards
    // the line using the same acceleration limit as the initial charge.
    if(delivery?.kind==="shot"&&!own){
-    if(delivery.chip&&delivery.age>.2&&bd<depth(p,d)+.6)
+    if(delivery.chip&&delivery.age>.16&&bd<depth(p,d)+.6)
      return {x:fx(.9,d),y:clamp(delivery.point.y,31,37)};
+    if(delivery.chip&&delivery.age>.15){
+     // Brake, shuffle across the flight line and take one recovery step.
+     const left=clamp((bd-depth(p,d))/Math.max(1,Math.abs(b.vx)),0,.56);
+     return {x:fx(Math.max(.85,depth(p,d)-left*1.8),d),y:clamp(b.y+b.vy*left,30,38)};
+    }
     return {x:p.x,y:p.y};
+   }
+   if(!own&&owner&&w.keeperCut?.id===owner.id&&w.time-w.keeperCut.time<1.05&&
+      bd>depth(p,d)+.22&&bd<16.4){
+    const lead=clamp((bd-depth(p,d))*.086,.05,.25);
+    return {x:fx(clamp(bd-.28,1,13.2),d),y:clamp(b.y+owner.vy*lead,24,44)};
    }
    const exposed=!own&&owner&&bd<26&&bd>0&&Math.abs(b.y-34)<14&&
     !w.players.some(q=>q.active&&q.side===p.side&&q.row&&depth(q,d)<bd&&Math.abs(q.y-lerp(34,b.y,depth(q,d)/bd))<3.5);
@@ -1694,7 +1704,13 @@
  function resolveShot(w,flight,type,keeper,minute,events,substep,point){
   const e={minute,side:flight.side,type,playerId:flight.playerId,playerName:flight.playerName,keeperId:keeper?.id||flight.keeperId,xg:flight.xg,assistId:type==="goal"?flight.assistId||null:null,curl:flight.curl||0,chance:flight.chance||"open-play",origin:{x:flight.origin.x/W,y:flight.origin.y/H},end:{x:point.x/W,y:point.y/H},at:substep/STEPS};
   if(flight.volley){e.volley=true;e.origin.height=flight.startHeight*4;}
-  if(flight.chip)e.chip=true;
+  if(flight.chip){
+   e.chip=true;
+   if(type!=="save"&&flight.overhead){
+    const elapsed=flight.age-(Math.ceil(substep)-substep)*DT;
+    e.overhead={...flight.overhead,before:Math.max(0,elapsed-flight.overhead.age)};
+   }
+  }
   if(flight.header){
    e.header=true;e.cross=true;e.origin.height=flight.startHeight*4;
    e.crosserId=flight.assistId;
@@ -1767,7 +1783,7 @@
   const gap=c.forward-depth(g,g.dir);
   if(w.keeperCut?.id===p.id){
    const age=w.time-w.keeperCut.time;
-   if(age<.92&&gap>-.35&&Math.abs(g.y-p.y)<2.8&&c.pressure>1.5){
+   if(age<1.12&&gap>-.35&&Math.abs(g.y-p.y)<2.8&&c.pressure>1.5){
     w.phase="골키퍼 제치기";return true;
    }
    return false;
@@ -1780,7 +1796,7 @@
   const roll=hash(p.id+"cut"+Math.round((w.time-p.hold)*10));
   if(roll>clamp(.42+skillDelta(p.dribble,g.reflexes)*.005+(gap<6?.12:0),.14,.55))return false;
   w.keeperCut={id:p.id,time:w.time,y};
-  p.duel=null;p.burstUntil=p.hold+.55;p.burstSide=side;
+  p.duel=null;p.burstUntil=p.hold+.55;p.burstStart=p.hold;p.burstSide=side;
   const touch=foot(p);
   p.firstTouch={dx:touch.x-p.x,dy:touch.y-p.y,open:side*.52,push:p.dir*.12,duration:.44,start:p.hold};
   w.phase="골키퍼 제치기";return true;
@@ -2055,7 +2071,7 @@
   // A sliding leg at full stretch often glances off the runner. The
   // tackler can go to ground while the runner stays on their feet.
   const threshold=slide?1.4+Math.max(0,gap-1.2)*2.7:1.1;
-  const fall=denied||(inBox||slide||direct||!!card)&&impact>threshold;
+  const fall=denied||!o.row&&inBox&&w.keeperCut?.id===p.id||(inBox||slide||direct||!!card)&&impact>threshold;
   const victimFall=fall?clamp(.45+impact*.08,.5,1):0,offenderFall=slide||!o.row?clamp(.46+Math.hypot(o.vx,o.vy)*.08,.5,1):0;
   const grounded=fall||offenderFall>0;
   const ballAtFoot={x:w.ball.x,y:w.ball.y};
@@ -2315,11 +2331,17 @@
    const control=eliteSkill(owner.dribble),strength=eliteSkill(owner.physical);
    const reach=threat?clamp(1.85+skillDelta(threat.def,control)*.011-(owner.duel?.kind==="shield"?owner.duel.weight*.32:0),1.44,2.16):0;
    const balanced=!threat||w.missed?.id!==threat.id||w.time-w.missed.time>=.62;
-   const lateKeeper=threat&&keeperHit===threat&&pressure<1.3&&gap>.42;
+   const rounding=threat?.row===0&&w.keeperCut?.id===owner.id&&w.time-w.keeperCut.time<1.4;
+   const glovesFirst=gap+.16<pressure&&(!rounding||!behind);
+   const lateKeeper=threat&&keeperHit===threat&&pressure<1.3&&gap>.42&&(!rounding||!glovesFirst)&&
+    (!rounding||!w.keeperCut.contested);
+   if(rounding&&lateKeeper)w.keeperCut={...w.keeperCut,contested:true};
    // The keeper gets one decision on a late impact, not a new roll
    // every tick spent within tackle range. Reward better anticipation.
    // A beaten defender usually pulls out instead of risking a dismissal.
-   const lateRisk=lateKeeper&&inArea?clamp(.066+.00025*(trait.strictness-50)-.0004*skillDelta(threat.reflexes),.05,.08):0;
+   const lateRisk=lateKeeper&&inArea&&rounding&&gap>pressure?
+    clamp(.38+.003*(trait.strictness-50)-.005*skillDelta(threat.reflexes),.22,.52):
+    lateKeeper&&inArea?clamp(.066+.00025*(trait.strictness-50)-.0004*skillDelta(threat.reflexes),.05,.08):0;
    // Reduce whistles on a reachable ball or a running shoulder contest.
    // A closing leg through the runner is different from simply being near.
    const approach=threat?((threat.vx-owner.vx)*(owner.x-threat.x)+(threat.vy-owner.vy)*(owner.y-threat.y))/Math.max(.1,pressure):0;
@@ -2333,11 +2355,14 @@
    }
    // Smother a loose touch only on the near side of the runner, with
    // both gloves inside the area. This is a recovery, not another shot.
-   if(threat?.row===0&&gap<1.04&&gap+.16<pressure&&depth(b,threat.dir)<=16.5&&Math.abs(b.y-34)<=20.15&&
+   const lunge=rounding&&glovesFirst&&gap<1.68&&Math.abs(b.y-threat.y)>.48&&
+    threat.vx*threat.dir>-.25&&w.time-w.keeperCut.time>.14&&!w.keeperCut.reached;
+   if(lunge)w.keeperCut={...w.keeperCut,reached:true};
+   if(threat?.row===0&&(gap<1.04||lunge)&&glovesFirst&&depth(b,threat.dir)<=16.5&&Math.abs(b.y-34)<=20.15&&
       !(w.parry?.id===threat.id&&w.time<w.parry.rise+.74)&&
-      (gap<.55||rng()<rate(clamp(.85-gap*.49+skillDelta(threat.handling,control)*.007,.23,.83)))){
+      (gap<.55||lunge&&rng()<clamp(.66-.32*(gap-1)+skillDelta(threat.handling,control)*.008,.25,.84)||gap<1.04&&rng()<rate(clamp(.85-gap*.49+skillDelta(threat.handling,control)*.007,.23,.83)))){
     w.scoop={keeperId:threat.id,time:w.time,end:{x:b.x/W,y:b.y/H},
-     contact:{x:threat.x/W,y:threat.y/H,height:.12,reaction:.19,gather:true,scoop:true,rush:true}};
+     contact:{x:threat.x/W,y:threat.y/H,height:.12,reaction:lunge?.3:.19,gather:!lunge,scoop:true,rush:true,lunge}};
     w.parry=null;pickUp(w,threat);w.phase="골키퍼 일대일 차단";return;
    }
    const closing=threat?((b.x-threat.x)*threat.vx+(b.y-threat.y)*threat.vy)/Math.max(.1,gap):0;
@@ -2476,6 +2501,14 @@
     if(u>1)continue;
    }
    const px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u),dist=Math.hypot(p.x-px,p.y-py),keeper=p.row===0&&depth(p,p.dir)<17;
+   // Record the first overhead crossing even when the ball clears the gloves.
+   // Replay can then time a missed jump without touching the shot outcome.
+   if(keeper&&f?.chip&&p.side!==f.side&&!f.overhead&&u<=edgeT&&
+      (p.x-px)*f.dir<.42&&Math.abs(p.y-py)<2.15&&height>1.72){
+    const age=f.age-(1-u)*DT;
+    f.overhead={age,x:p.x/W,y:p.y/H,side:clamp(py-p.y,-.55,.55),
+     height:Math.min(height,p.heightCm*.01+.48+clamp((age-.17)*1.34,0,.38)),dir:p.dir};
+   }
    if(!p.row&&highBall){
     if(p.side!==f.side&&keeper&&!(w.parry?.id===p.id&&w.time<w.parry.rise)){
      const contact=highTouch(p,f,old,b,dx,dy,l2,edgeT);
@@ -2505,7 +2538,7 @@
     if(!keeper||w.parry?.id!==p.id||f.age<.49||depth({x:px},p.dir)>16.5||Math.abs(py-34)>20.15)continue;
    }
    const wall=f?.wallIds&&f.age<=.5&&f.wallIds.includes(p.id);
-   if(dist>(wall?.47:reach)||height>(keeper?2.7:wall?p.heightCm*.01+.26:aerial?2.55:1.15)||u>interceptT||u>edgeT)continue;
+   if(dist>(wall?.47:reach)||height>(keeper?(f?.chip?2.91:2.7):wall?p.heightCm*.01+.26:aerial?2.55:1.15)||u>interceptT||u>edgeT)continue;
    if(u===interceptT&&f?.rebound&&p.row&&intercept?.row&&p.side!==intercept.side){
     // Simultaneous foot contact: a balanced runner stepping into the spill
     // has a small advantage, but cannot override an earlier arrival.
@@ -2537,7 +2570,8 @@
      if(f.chip){
       // A keeper at full vertical stretch has little lateral reach.
       // Once a chip has passed overhead, it cannot be caught from behind.
-      const roof=.01*p.heightCm+.49+Math.min(.38,extension*1.4);
+      const plant=clamp(1-Math.max(0,p.vx*p.dir)*.09,.55,1);
+      const roof=.01*p.heightCm+.49+Math.min(.38,extension*1.4)*plant;
       if((px-p.x)*f.dir>.28||height>roof-.17*dist*dist)continue;
      }
      const lateral=Math.abs(py-p.y);
@@ -2572,7 +2606,11 @@
      const routine=clamp((77-(f.finish??65))/12,0,1);
      const reactionCost=f.restart||f.header?0:
       .18*precision*(.46+.54*stretch)-.032*routine*(1-.5*stretch);
-     const matchup=penalty ? 0 : .008-reactionCost+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
+     // Body-line finishes favour a set keeper. Give no extra reach on
+     // chips, restarts, second efforts or a dive at full stretch.
+     const setBlock=f.chance==="one-on-one"&&!f.chip&&!f.restart&&!recovery?
+      .064*square*clamp(1-Math.abs(p.vy)*.16,.2,1):0;
+     const matchup=penalty ? 0 : .008+setBlock-reactionCost+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
      const saveBoost=penalty?proc(w,p,"penaltySave",5):
       (f.chance==="one-on-one"&&proc(w,p,"rush",4))||
       (Math.abs(py-34)>2&&dist>1.1&&proc(w,p,"dive",4))||
@@ -2618,7 +2656,8 @@
     const pkSave=f.restart==="penalty"&&!intercept.row;
     const pkPalm=pkSave&&hash(f.playerId+"|"+minute+"|"+f.point.y+"|glove")<
      clamp(.16+.41*Math.abs(b.y-intercept.y)+gripRisk-.004*skillDelta(intercept.handling),.10,.88);
-    const fromGoal=distance(b,goal(f.dir)),parry=offBalance||pkPalm||f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?(f.chance==="one-on-one"?.49:.43)-skillDelta(intercept.handling+(Math.abs(b.y-intercept.y)<1?proc(w,intercept,"catch",4):0))*.003+gripRisk:.44);
+    const tip=f.chip&&!intercept.row&&lerp(old.z,b.z,interceptT)>intercept.heightCm*.01+.28;
+    const fromGoal=distance(b,goal(f.dir)),parry=tip||offBalance||pkPalm||f.restart!=="penalty"&&fromGoal<22&&rng()<(intercept.row===0?(f.chance==="one-on-one"?.49:.43)-skillDelta(intercept.handling+(Math.abs(b.y-intercept.y)<1?proc(w,intercept,"catch",4):0))*.003+gripRisk:.44);
     // Preserve the actual impact before pickUp snaps the ball to its owner,
     // or a parry starts a new flight.
     if(intercept.row===0){
@@ -2628,13 +2667,15 @@
      const gather=Math.abs(b.y-intercept.y)<.78&&Math.abs(b.x-intercept.x)<1.15&&height<1.65;
      w.parry=null;
      events.at(-1).contact={reaction:Math.min(flight,pkSave?Math.max(reaction,flight-.035):reaction),x:intercept.x/W,y:intercept.y/H,height,parry,gather};
+     if(f.chip&&height>1.72)Object.assign(events.at(-1).contact,{
+      claim:true,punch:parry,yaw:intercept.dir*Math.PI/2,hang:clamp((height-1.8)*.31,0,.33),hold:1.3});
     }
     if(parry){
      const sign=b.y===34?(rng()<.5?-1:1):Math.sign(b.y-34);
      const reach=distance(intercept,b),pace=Math.hypot(b.vx,b.vy);
      // A fingertip touch usually continues behind. A firmer palm sends
      // the ball across the box, where both teams can contest the rebound.
-     const rebound=intercept.row===0&&rng()<clamp(.83-reach*.105-(pace-28)*.012,.26,.78);
+     const rebound=!tip&&intercept.row===0&&rng()<clamp(.83-reach*.105-(pace-28)*.012,.26,.78);
      // A square block loses more pace and drops shorter than an
      // extended palm. Use the glove side for a stretched save.
      const square=rebound&&events.at(-1).contact.gather;

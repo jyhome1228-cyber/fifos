@@ -75,9 +75,20 @@
   return minute-1+(minute>45?span(45)-1:0)+progress*(minute===45||minute===90?span(minute):1);
  }
  function keeperContact(s,minute,clock,scoop=null,claim=null){
-  if(scoop?.seconds>=0)return scoop.seconds<.87?scoop:null;
+  if(scoop?.seconds>=0)return scoop.seconds<(scoop.event.contact?.lunge?1.12:.87)?scoop:null;
   let last=claim?.seconds>=0?claim:null,next=scoop||(claim?.seconds<0?claim:null);
   for(const e of s.fixture.report.timeline){
+   // Missed lob. The jump peaks at the keeper plane, not at the goal line.
+   if(e.overhead&&e.keeperId&&Math.abs(e.minute-minute)<=1&&(minute>45)===(e.minute>45)){
+    const h=e.overhead,t=5*(clock-viewClock(s,e.minute,e.at))+h.before;
+    if(t>=-Math.min(.55,h.age-.12)&&t<.68){
+     const contact={...h,claim:true,punch:true,yaw:h.dir*Math.PI/2,hang:Math.min(.31,Math.max(0,h.height-1.8)*.31)};
+     const event={keeperId:e.keeperId,contact,end:{x:h.x+h.dir*.32/105,y:h.y+h.side/68}};
+     const pose={event,seconds:t};
+     if(t>=0){if(!last||last.seconds>t)last=pose;}
+     else if(!next||next.seconds<t)next=pose;
+    }
+   }
    const dive=e.restart==="penalty"&&(e.type==="goal"||e.type==="miss");
    if(!dive&&e.type!=="save"&&!(e.type==="goal"&&e.attempt)||!e.keeperId||!e.end||!Number.isFinite(e.at)||Math.abs(e.minute-minute)>1||(minute>45)!==(e.minute>45))continue;
    const seconds=5*(clock-viewClock(s,e.minute,e.at));
