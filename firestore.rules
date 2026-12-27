@@ -56,6 +56,46 @@ service cloud.firestore {
         }
       }
     }
+    // Pseudonymous telemetry lives outside members and career saves.
+    function localOwner(uid) {
+      return isOwner(uid) && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    match /localActivity/{uid} {
+      function eventPath(id) {
+        return /databases/$(database)/documents/localActivity/$(uid)/events/$(id);
+      }
+      function validActivity(oldSessions, oldMatches, firstSeen) {
+        let data = request.resource.data;
+        let event = eventPath(data.lastEventId);
+        return data.keys().hasOnly(['sessions','matches','firstSeenAt','lastSeenAt','lastEventId'])
+          && data.keys().hasAll(['sessions','matches','firstSeenAt','lastSeenAt','lastEventId'])
+          && data.lastEventId is string
+          && data.lastEventId.matches('s-[a-f0-9]{32}|m-[a-f0-9]{64}')
+          && data.sessions is int && data.matches is int
+          && data.firstSeenAt == firstSeen && data.lastSeenAt == request.time
+          && !exists(event) && existsAfter(event)
+          && getAfter(event).data.recordedAt == request.time
+          && ((getAfter(event).data.kind == 'session' && data.sessions == oldSessions + 1 && data.matches == oldMatches)
+            || (getAfter(event).data.kind == 'match' && data.matches == oldMatches + 1 && data.sessions == oldSessions));
+      }
+      allow get: if localOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if localOwner(uid) && validActivity(0, 0, request.time);
+      allow update: if localOwner(uid) && validActivity(resource.data.sessions, resource.data.matches, resource.data.firstSeenAt);
+      allow delete: if false;
+      match /events/{eventId} {
+        allow get: if localOwner(uid) || isAdmin();
+        allow list: if isAdmin();
+        allow create: if localOwner(uid)
+          && request.resource.data.keys().hasOnly(['kind','recordedAt'])
+          && request.resource.data.recordedAt == request.time
+          && ((request.resource.data.kind == 'session' && eventId.matches('s-[a-f0-9]{32}'))
+            || (request.resource.data.kind == 'match' && eventId.matches('m-[a-f0-9]{64}')))
+          && getAfter(/databases/$(database)/documents/localActivity/$(uid)).data.lastEventId == eventId
+          && getAfter(/databases/$(database)/documents/localActivity/$(uid)).data.lastSeenAt == request.time;
+        allow update, delete: if false;
+      }
+    }
     match /{path=**}/careers/{slot} { allow read: if isAdmin(); }
     match /{document=**} { allow read, write: if false; }
   }

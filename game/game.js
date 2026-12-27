@@ -69,6 +69,9 @@ function selectCoachAt(index,focusCard=false){
 
 const button=(label,action,classes="button",disabled=false)=>'<button type="button" class="'+classes+'" data-action="'+action+'" '+(disabled?"disabled":"")+'>'+esc(label)+'</button>';
 let accountApi=null,accountMode="gate",accountSignup=false,accountInitError="",accountBusy=false,accountFeedback="";
+let localActivityApi=null;
+function localActivity(){return localActivityApi||(localActivityApi=import("./local-activity.mjs?v=20261227-1").catch(error=>{localActivityApi=null;throw error}));}
+function trackLocal(action,...args){void localActivity().then(api=>{if(accountMode==="local"||action==="leaveLocal")return api[action](...args)}).catch(()=>{});}
 function careerStorage(){return accountMode==="cloud"?accountApi?.storage()||{getItem:()=>null,setItem(){throw Error("클라우드 저장소가 연결되지 않았습니다.");}}:localStorage;}
 function legacySaves(){try{return core.read(localStorage).filter(c=>Object.hasOwn(core.NAMES,c.leagueId));}catch{return [];}}
 function accountInfo(){return accountApi?.view()||{phase:accountInitError?"error":"loading",error:accountInitError,signedIn:false,count:0};}
@@ -99,7 +102,7 @@ function renderAccount(){
  const localButton='<button type="button" class="account-secondary" data-account-action="local" '+(accountBusy?'disabled':'')+'>로컬로 로그인하기 (자동저장)</button>';
  const controls=loading?'<p class="account-help account-progress" role="status">'+(signed?"클라우드 커리어를 불러오고 있습니다.":"로그인 상태를 확인하고 있습니다.")+'</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
  '<form id="fifos-account-form" class="account-form"><label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" required placeholder="이메일 주소"><label for="account-password">비밀번호</label><input id="account-password" type="password" autocomplete="'+(accountSignup?'new-password':'current-password')+'" required minlength="6" placeholder="비밀번호">'+(accountSignup?'<label for="account-confirm">비밀번호 확인</label><input id="account-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="비밀번호 다시 입력"><p class="account-help">커리어마다 티켓 50장과 선수팩 7종 각 2개를 한 번씩 받습니다. 시작 자금은 1,000 EP입니다.</p>':'')+'<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+(accountSignup?'회원가입':'로그인')+'</button></form><div class="account-links"><button type="button" data-account-action="toggle">'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>'+(!accountSignup?'<button type="button" data-account-action="reset">비밀번호 찾기</button>':'')+'</div>';
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다. 익명 접속 및 완료 경기 수만 운영 통계에 집계됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
 }
 function renderAccountImport(){
  const records=legacySaves(),existing=new Set(saves.map(s=>s.id)),full=saves.length>=3;
@@ -107,13 +110,14 @@ function renderAccountImport(){
  el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">클라우드 '+saves.length+' / 3</span><h1 id="welcome-title">로컬 커리어 가져오기</h1></header><div class="account-shell"><p class="account-help">선택한 커리어를 계정에 복사합니다. 원래 로컬 저장은 삭제되지 않습니다.</p><div class="save-list welcome-save-list">'+(rows||'<p>이 브라우저에 저장된 커리어가 없습니다.</p>')+'</div><p class="account-feedback" role="status">'+esc(accountFeedback)+'</p><button class="account-secondary" type="button" data-account-action="launch">돌아가기</button></div>',"saves");
 }
 function openAccountGate(){
+ if(accountMode==="local")trackLocal("leaveLocal");
  accountMode=accountInfo().phase==="cloud"?"cloud":"gate";state.page=accountMode==="cloud"?"launch":"account";state.career=null;accountFeedback="";if(accountMode==="cloud")readSaves();return render();
 }
 async function accountAction(b){
  const action=b.dataset.accountAction;accountFeedback="";
  try{
   if(action==="toggle"){accountSignup=!accountSignup;return render();}
-  if(action==="local"){if(accountBusy)return;accountMode="local";state.page="launch";state.career=null;readSaves();return render();}
+  if(action==="local"){if(accountBusy)return;accountMode="local";trackLocal("enterLocal");state.page="launch";state.career=null;readSaves();return render();}
   if(action==="gate"){return openAccountGate();}
   if(action==="launch"){state.page="launch";readSaves();return render();}
   if(action==="import"){state.page="account-import";readSaves();return render();}
@@ -5020,6 +5024,7 @@ async function handleLive(b){
 }
 
 function showPostmatch(fixture,saved){
+ if(accountMode==="local")trackLocal("recordLocalMatch",saved,fixture);
  const celebrate=!liveSession?.fulltimeShown;
  // Saving has succeeded. Pending UI callbacks need no replay buffers.
  if(liveSession){liveSession.frames=[];liveSession.trace=[];}
