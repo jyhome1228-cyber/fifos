@@ -3,7 +3,7 @@
 self.packedOrderReplay=true;
 self.onmessage=({data})=>{
  if(data.versions){
-  const modules=["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","mindset"];
+  const modules=["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","mindset","career-development"];
   importScripts(...modules.map(name=>name+".js"+(data.versions[name+".js"]||"")));
   return;
  }

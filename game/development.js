@@ -8,6 +8,7 @@
  function source(p){return players.get(p.id)||p;}
  function withPortrait(p){const raw=players.get(p?.id);return !p?.portrait&&raw?.portrait?{...p,portrait:raw.portrait,face:raw.face}:p;}
  function potential(p){
+  if(p.academy&&Number.isFinite(p.potential))return Math.max(p.growthBaseOverall??p.overall,p.potential);
   const raw=source(p),base=Number(raw.growthBaseOverall??raw.baseOverall??raw.overall)||50,age=Number(raw.age)||27;
   const r=hash("development-v1|"+p.id)%100;
   let gap=age<=19?10+r%14:age<=22?6+r%14:age<=24?4+r%10:age<=27?1+r%7:age<=30?r%4:r%2;
@@ -41,7 +42,8 @@
   const m=root.FIFOSMindset?.info(c,p)||{type:3,name:"성실형",trait:"",trust:65,morale:65,satisfaction:65,issue:0};
   const personality=[.035,.055,.025,.105,.07][m.type]??.04;
   // Trust, morale, satisfaction and personality alter learning speed only.
-  const rate=clamp(1+personality+(m.trust-65)*.004+(m.morale-65)*.002+(m.satisfaction-65)*.0015-(m.issue||0)*.035,.72,1.26)+(root.FIFOSSquadDevelopment?.mentorBoost(c,p)||0);
+  const ageFactor=p.age<=21?1.08:p.age<=26?1:p.age<=30?.92:.80;
+  const rate=clamp((1+personality+(m.trust-65)*.004+(m.morale-65)*.002+(m.satisfaction-65)*.0015-(m.issue||0)*.035)*ageFactor,.65,1.30)+(root.FIFOSSquadDevelopment?.mentorBoost(c,p)||0);
   return {...m,rate:Math.round(rate*100)/100};
  }
  function growthReport(c,p){

@@ -39,6 +39,7 @@
    const incoming=(root.FIFOSPlayerPacks?.activeSales(career)||career.sales||[]).filter(s=>s.buyer===team.id&&!team.players.some(p=>p.id===s.player.id));
    return incoming.length?{...team,players:[...team.players,...incoming.map(s=>root.FIFOSDevelopment?.withPortrait(s.player)||s.player)]}:team;
   }
+  const academy=root.FIFOSCareerDevelopment?.academyPlayers(career)||[];if(academy.length)team={...team,players:[...team.players,...academy.filter(p=>!team.players.some(q=>q.id===p.id))]};
   const bought=(root.FIFOSPlayerPacks?.activeSignings(career)||career.signings||[]).map(x=>root.FIFOSDevelopment?.withPortrait(x.player)||x.player);
   if(bought.length)team={...team,players:[...team.players.filter(p=>!bought.some(q=>q.id===p.id)),...bought]};
   const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;const stored=new Set([...(career.freeAgents||[]).map(p=>p.id),...clubCards(career).map(p=>p.id),...(career.sales||[]).map(s=>s.player.id)]);if(!list.length&&!log?.stars?.size&&!log?.levels.size&&!growthLog&&!stored.size&&!career.hiddenSkills)return team;
@@ -48,8 +49,9 @@
    if(!fixed&&!slots)return player;
    return {...player,matchSkills:fixed?[fixed,slots?.[1]].filter(Boolean):slots.slice(0,2).filter(Boolean)};})};
  }
- function withTeam(career,team){const t=baseTeam(career,team);return t&&career?root.FIFOSSquadDevelopment?.roster(career,t)||t:t;}
+ function withTeam(career,team){let t=baseTeam(career,team);if(!t||!career)return t;t=root.FIFOSSquadDevelopment?.roster(career,t)||t;if(career.careerDevelopment&&root.FIFOSCareerDevelopment)t={...t,players:t.players.map(p=>root.FIFOSCareerDevelopment.project(career,p))};return t;}
  function withLeague(career,league){
+  if(league&&career?.careerDevelopment&&root.FIFOSCareerDevelopment)return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(league&&career&&Object.keys(root.FIFOSSquadDevelopment?.read(career).loans||{}).length)return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(league&&career&&league.id!==career.leagueId&&(career.signings?.some(x=>league.teams.some(t=>t.id===x.seller))||career.sales?.some(x=>league.teams.some(t=>t.id===x.buyer))||career.leagueDeals?.some(x=>league.teams.some(t=>t.id===x.seller||t.id===x.buyer))))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(!league||league.id!==career?.leagueId||(!career.hiddenSkills&&!career.leagueDeals?.length&&!career.freeAgents?.length&&!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!career.starAttempts?.length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
@@ -101,7 +103,7 @@
  }
  function returnToCards(career,team,id){
   if(!team||team.id!==career.clubId)throw Error("현재 구단을 찾을 수 없습니다.");
-  const roster=withTeam(career,team),list=recruits(career),archive=archived(career),raw=list.find(p=>p.id===id)||career.signings?.find(x=>x.player.id===id)?.player||team.players.find(p=>p.id===id);
+  const roster=withTeam(career,team),list=recruits(career),archive=archived(career),raw=list.find(p=>p.id===id)||career.signings?.find(x=>x.player.id===id)?.player||root.FIFOSCareerDevelopment?.academyPlayers(career).find(p=>p.id===id)||team.players.find(p=>p.id===id);
   if(!raw||archive.some(p=>p.id===id)||!roster.players.some(p=>p.id===id))throw Error("등록된 선수만 카드로 반환할 수 있습니다.");
   const remaining={...roster,players:roster.players.filter(p=>p.id!==id)},L=root.FIFOSLineup,D=root.FIFOSDiscipline,plan=D.plan(roster,career.lineup,career.discipline,career.fitness);
   if(remaining.players.length<18||remaining.players.filter(p=>p.position==="GK").length<2)throw Error("카드 반환 후에도 선수 18명과 골키퍼 2명이 필요합니다.");

@@ -311,7 +311,8 @@
   let settled={...closed,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);
   const {next,...history}=result;
-  const out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
+  let out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
+  if(root.FIFOSCareerDevelopment)out=root.FIFOSCareerDevelopment.rollover(c,out);
   if(root.ClubDesk)out.discipline=root.ClubDesk.contractDiscipline(out);
   // Keep contracts, EP, cards, training, registered squad and transfer history.
   out.worldStrengths=Object.fromEntries(base.flatMap(l=>l.teams.map(t=>[t.id,strength(root.FIFOSRoster?.withTeam(out,t)||t)])));

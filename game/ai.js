@@ -7,7 +7,7 @@
  {name:"균형형",tactic:"balanced",detail:{pressing:"normal",line:"normal",passing:"mixed",width:"normal",tempo:"normal"}},
  {name:"측면 공격",tactic:"attacking",detail:{pressing:"normal",line:"normal",passing:"direct",width:"wide",tempo:"normal"}}
  ];
- const checkpoints=[45,60,75],round=n=>Math.round(n*100)/100;
+ const checkpoints=[30,45,60,75],round=n=>Math.round(n*100)/100;
  function style(team){let h=2166136261;for(const c of team.id){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return STYLES[(h>>>0)%STYLES.length];}
  // Stable, independent AI manager profiles. The opening tactical shape
  // stays the same; different coaches react to observed match pressure differently.
@@ -26,7 +26,7 @@
  function user(team,plan,tactic,detail){return {team,plan,tactic,detail:root.FIFOSTactics.normalize(detail),ai:false,subs:0,windows:[]};}
  function decide(state,m,score,base,incidents,side,observed){if(!state.ai)return [];const L=root.FIFOSLineup,F=root.FIFOSFitness,D=root.FIFOSDiscipline,changes=[],by=new Map(state.team.players.map(p=>[p.id,p])),slots=L.slots(state.plan.formation),own=score[side],opp=score[side==="home"?"away":"home"],prior=incidents.filter(e=>e.side===side),isWindow=m===45||state.windows.includes(m)||state.windows.length<3;
   const coach=state.coachProfile||coachProfile(state.team);
-  if(checkpoints.includes(m)){let tactic=state.tactic,detail={...state.detail};if(own<opp){tactic="attacking";detail={...detail,tempo:"fast",pressing:"high"};if(coach.risk<42&&m===45&&opp-own===1){tactic="balanced";detail.passing="direct";detail.pressing="normal";}}else if(own>opp&&m>=60){tactic="defensive";detail={...detail,tempo:"slow",pressing:"low",line:"deep"};}else if(own===opp){const st=style(state.team);tactic=st.tactic;detail={...st.detail};if(m>=75&&st.tactic!=="defensive"){tactic="attacking";detail.tempo="fast";}}
+  if(checkpoints.includes(m)&&(m!==30||Math.abs(own-opp)>=3)){let tactic=state.tactic,detail={...state.detail};if(own<opp){tactic="attacking";detail={...detail,tempo:"fast",pressing:"high"};if(coach.risk<42&&m===45&&opp-own===1){tactic="balanced";detail.passing="direct";detail.pressing="normal";}}else if(own>opp&&m>=60){tactic="defensive";detail={...detail,tempo:"slow",pressing:"low",line:"deep"};}else if(own===opp){const st=style(state.team);tactic=st.tactic;detail={...st.detail};if(m>=75&&st.tactic!=="defensive"){tactic="attacking";detail.tempo="fast";}}
    let reason=own<opp?"추격":own>opp?"리드 보호":"경기 흐름 대응";
    // React exclusively to completed match observations, not future events.
    if(observed){const rival=side==="home"?"away":"home",recent=observed.timeline.filter(e=>e.minute>m-15&&e.minute<=m),xg=side=>recent.filter(e=>e.side===side).reduce((sum,e)=>sum+(e.xg||0),0),pos=observed.possessions.slice(Math.max(0,m-15),m),share=pos.length?pos.reduce((n,v)=>n+(side==="home"?v:100-v),0)/pos.length:50,condition=state.plan.ids.reduce((sum,id)=>sum+F.value(base,id),0)/11;
@@ -37,8 +37,8 @@
    }
    // A badly trailing coach stops exposing the entire back line. An
    // emphatic lead also lets the winning side control the pace earlier.
-   if(m>=60&&opp-own>=3){tactic="balanced";detail={...detail,line:"deep",fullbacks:"stay",pressing:"normal",tempo:"normal"};reason="대량 실점 방지 · 수비 정비";}
-   else if(m>=45&&own-opp>=3){tactic="defensive";detail={...detail,line:"deep",fullbacks:"stay",pressing:"low",tempo:"slow"};reason="큰 점수차 관리";}
+   if(m>=30&&opp-own>=3){tactic="balanced";detail={...detail,line:"deep",fullbacks:"stay",pressing:"normal",tempo:"normal"};reason="대량 실점 방지 · 수비 정비";}
+   else if(m>=30&&own-opp>=3){tactic="defensive";detail={...detail,line:"deep",fullbacks:"stay",pressing:"low",tempo:"slow"};reason="큰 점수차 관리";}
    detail=root.FIFOSTactics.normalize(detail);
    if(tactic!==state.tactic||JSON.stringify(detail)!==JSON.stringify(state.detail)){state.tactic=tactic;state.detail=detail;changes.push({minute:m,side,ai:true,type:"tactics",tactic,detail:{...detail},reason,coachId:coach.id});}
   }
@@ -81,7 +81,7 @@
  function warmOrders(){
   if(worker||!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=22",source));
+   worker=new Worker(new URL("order-worker.js?v=23-career9",source));
    worker.onerror=retire;
    const versions={};
    for(const script of root.document.scripts)if(script.src){
@@ -208,7 +208,7 @@
   const spatial=!!root.FIFOSSpatial;
   const ownMatch=home.id===career.clubId||away.id===career.clubId;
   const eliteLeague=career.leagueId?career.leagueId==="ENG1"&&!fixture.cup&&!fixture.competition:home.id.startsWith("ENG1-")&&away.id.startsWith("ENG1-");
-  const applied=(team,state)=>{const t=L.apply(team,state.plan);return state.ai?t:{...t,players:t.players.map(p=>({...p,roleMastery:root.FIFOSTactics.roleLevel(career,p.id,p.position,p.tacticalRole)})),tacticalContext:root.FIFOSTactics.context(career,state.plan,state.tactic,state.detail)};};
+  const applied=(team,state)=>{const t=L.apply(team,state.plan);if(state.ai)return t;const leader=career.careerDevelopment&&root.FIFOSCareerDevelopment?.leadership(career,t,state.plan.ids);const tacticalContext=root.FIFOSTactics.context(career,state.plan,state.tactic,state.detail);if(leader)tacticalContext.bonus+=leader.bonus;return {...t,players:t.players.map(p=>({...p,roleMastery:root.FIFOSTactics.roleLevel(career,p.id,p.position,p.tacticalRole)})),tacticalContext};};
   const pending=actions.filter(e=>!e.step);const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
   function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
   // Kickoff changes affect future only, while retaining the original chosen formation in report.

@@ -51,7 +51,7 @@
   let best=null,value=0;
   for(const q of mates){
    const x=depth(q,d),gap=line-x,forward=x-bd,len=distance(q,p);
-   if(q===p||!front(q)||!rowRunner(q)||gap<2.0||gap>16||forward<1||forward>17||
+   if(q===p||!front(q)||!rowRunner(q)||gap<2.0||gap>17||forward<1||forward>18||
       len<7||len>29||q.vx*d<-.8||Math.abs(q.y-p.y)<3)continue;
    const side=Math.sign(q.y-34)||Math.sign(q.y-p.y)||d;
    const y=clamp(lerp(q.y,34+side*(wing(q)?10:6),.52),7,H-7);
@@ -65,9 +65,9 @@
     if(u>.12)clearance=Math.min(clearance,Math.hypot(ox-p.x-u*dx,oy-p.y-u*dy));
     space=Math.min(space,Math.hypot(ox-point.x,oy-point.y));
    }
-   if(space<3.8||clearance<2.55)continue;
+   if(space<3.8||clearance<(p.pass>=72&&space>4.8?1.9:2.55))continue;
    const score=Math.min(space,10)+clearance*.5+forward*.12+skillDelta(q.pace)*.05-len*.08;
-   if(score>value){value=score;best={owner:p.id,runner:q.id,y,until:w.time+1.65};}
+   if(score>value){value=score;best={owner:p.id,runner:q.id,y,until:w.time+1.85};}
   }
   if(best){w.runPlan=best;w.lastRunPlan=w.time;}
  }
@@ -687,7 +687,7 @@
    // Meet the runner's stride after clearing the first defender.
    const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
    const scale=(1-decay)/(DT*(1-Math.pow(decay,t/DT)));
-   b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*t+.24/t;
+   b.vx=dx*scale;b.vy=dy*scale;b.vz=4.9*(t+DT)+(.28-b.z)/t;
   }else if(extra.cross){
    // Arrive at heading height on the descending part of the arc.
    const t=extra.travelTime,decay=Math.pow(.992,DT/.20);
@@ -848,7 +848,7 @@
   const run=w.runPlan;
   if(run?.owner===p.id&&w.time<run.until&&p.hold>=.27&&p.hold<1.6&&pressure>2.4){
    const line=secondDefender(w.players,p.side,p.dir);
-   const option=passChoice(p,mates,opponents,rng,w,c=>c.q.id===run.runner&&c.q.vx*p.dir>1.3&&depth(c.q,p.dir)<=Math.max(bd,line)-.18&&c.gain>5&&c.len<29&&c.clearance>2.45&&c.space>3.0);
+   const option=passChoice(p,mates,opponents,rng,w,c=>c.q.id===run.runner&&c.q.vx*p.dir>1.3&&depth(c.q,p.dir)<=Math.max(bd,line)-.18&&c.gain>5&&c.len<29&&(c.clearance>2.45||p.pass>=72&&c.len>13&&c.clearance>1.9&&c.space>4.5)&&c.space>3.0);
    if(option){executePass(w,p,option,rng,"침투 스루패스");return true;}
   }
   const fast=w.counter?.source&&w.counter.side===p.side&&w.time<w.counter.until&&!w.counter.released;
@@ -888,7 +888,7 @@
   }
   // A timed ground pass is led into the actual open channel; no forced
   // reception, no missed offside check, and no artificial acceleration.
-  if(timedRun&&choice.clearance>=2.45&&choice.space>3&&len<30&&!wall&&!quick){
+  if(timedRun&&choice.clearance>=2.45&&choice.space>3&&len<30&&!wall&&!quick&&!(choice.clearance<3.15&&choice.space>4.5&&len>15&&p.pass>=74&&runner.vx*p.dir>2.1)){
    const origin=foot(p),travel=arrival(distance(origin,point),w.ball.decay);
    const lead=clamp(travel,.25,1.25),ahead=depth(runner,p.dir)+clamp(runner.vx*p.dir*lead,1.2,7.2);
    const target={x:fx(clamp(ahead,2,97),p.dir),y:clamp(runner.y+runner.vy*lead,2,H-2)};
@@ -898,12 +898,14 @@
    kick(w,p,point,"pass",rng,{timedRun:true,through:true,receiver:runner.id,travelTime:travel});
    w.lastStrike.timedRun=true;w.phase="침투 스루패스";return;
   }
-  if(!wall&&!quick&&!choice.changing&&p.row&&len>13&&len<34&&choice.gain>9&&runner.vx*p.dir>1.8&&
+  if(!wall&&!quick&&!choice.changing&&p.row&&len>13&&len<34&&choice.gain>(timedRun?5:9)&&runner.vx*p.dir>1.8&&
      pressure>1.5&&choice.clearance<4.2&&choice.space>3&&depth(point,p.dir)<93&&
      depth(runner,p.dir)<=secondDefender(w.players,p.side,p.dir)){
    const travelTime=clamp(len/17,1.13,1.9);
-   point.x=fx(clamp(depth(point,p.dir)+clamp(.8+runner.vx*p.dir*travelTime*.11,1.2,2.1),1,98),p.dir);
-   kick(w,p,point,"pass",rng,{through:true,loft:true,receiver:runner.id,travelTime});
+   const landing={x:clamp(runner.x+runner.vx*travelTime,2,103),y:clamp(runner.y+runner.vy*travelTime,2,H-2)};
+   if(distance(landing,point)<6&&clearSpace(landing,w.players.filter(q=>q.active&&q.side!==p.side&&q.row))>3.4){point.x=lerp(point.x,landing.x,.72);point.y=lerp(point.y,landing.y,.72);}
+   point.x=fx(clamp(depth(point,p.dir)+.6,1,98),p.dir);
+   kick(w,p,point,"pass",rng,{through:true,loft:true,timedRun,receiver:runner.id,travelTime});
    if(timedRun)w.lastStrike.timedRun=true;
    w.phase="로빙 스루패스";return;
   }
@@ -1312,7 +1314,7 @@
   if(own&&owner&&run?.owner===owner.id&&run.runner===p.id&&w.time<run.until&&!w.restart){
    const line=secondDefender(w.players,p.side,d);
    // Leave a braking margin, even when defenders step up together.
-   const margin=clamp(.7+Math.max(0,p.vx*d)*.2,.7,2.1);
+   const margin=clamp(.85+Math.max(0,p.vx*d)*.22,.85,2.2);
    return {x:fx(clamp(Math.min(91,line-margin),1,104),d),y:run.y};
   }
   // Keep distinct lanes after delivery. The intended receiver still
@@ -2071,6 +2073,7 @@
   // Redirect a falling ball with a planted support foot, even across
   // the run. Do not require the four-step straight sprint of a ground shot.
   if(set?.volley)point.y=34+sign*1.95+error*w.dispersion*clamp(.53+(75-accuracy)*.004+(c.pressure<2?.14:0),.42,.8);
+  if(header&&c.pressure<1.65)point.y=34+(point.y-34)*1.10;
   if(!pk&&!sitter&&w.eliteLeague){point.y=34+(point.y-34)*1.10;}
   if(!pk&&!fk&&!header&&!set?.volley&&(needsTurn(p)||!strideAligned(p,point.x-origin.x,point.y-origin.y,one?.40:.48))){
    p.tx=goal(p.dir).x;p.ty=34;w.phase="슈팅 준비";return false;
@@ -2655,7 +2658,7 @@
   // A cross drops into the six-yard / penalty-spot area, not a long lateral
   // ball that keeps sailing after its intended target. Preserve actual
   // interception and landing; reduce horizontal speed only past the target.
-  if((f?.cross||f?.keeperBall&&f.loft)&&((b.x-f.point.x)*b.vx+(b.y-f.point.y)*b.vy>=0||f.crossLanded)){
+  if((f?.cross||f?.keeperBall&&f.loft||f?.through&&f.loft&&b.z<.8)&&((b.x-f.point.x)*b.vx+(b.y-f.point.y)*b.vy>=0||f.crossLanded)){
    if(!f.crossLanded){f.crossLanded=true;b.vx*=.42;b.vy*=.42;}
    else{b.vx*=.79;b.vy*=.79;}
   }

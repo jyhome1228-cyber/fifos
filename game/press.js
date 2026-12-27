@@ -104,7 +104,7 @@
   const story=last?.playerName?last.minute+"분 "+(own?"우리 팀":"상대 팀")+" "+last.playerName+"의 골이 경기 마지막 득점이었다.":goals+against===0?"양 팀 모두 무실점으로 경기를 마쳤다.":"";
   const h={story,key,opponent:home?f.away:f.home,home,goals,against,r,fans,cup,round:f.round,pens:!!f.penaltyWinner};
   const next={...c,fans,press:[h,...(c.press||[])]};
-  const out=!cup&&f.round%3===2&&!c.completedSeason?trade(next,l,f.round):next;
+  const out=!root.FIFOSCareerDevelopment&&!cup&&f.round%3===2&&!c.completedSeason?trade(next,l,f.round):next;
   h.sales=c.sales?.length||0;h.signings=c.signings?.length||0;
   h.qa=interview(c,l,f,h,out.leagueDeals!==c.leagueDeals?out.leagueDeals.at(-1):null);
   return out;
