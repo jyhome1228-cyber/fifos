@@ -1388,7 +1388,7 @@ function applyConstants(avatar,constants){
    for(const p of snap.players)currentById[(p.side==='home'?0:11)+p.index]=p;
    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    playerFrustum.setFromProjectionMatrix(viewProjection);
-   let portraitCount=0,portraitFaces=0,identityFaces=0;
+   let portraitCount=0,portraitFaces=0,identityFaces=0,identityPlayers=0;
    facePaintBudget=software||severe?1:2;headWarmBudget=1;
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
@@ -1440,6 +1440,7 @@ function applyConstants(avatar,constants){
      }
     }
     fitPlayer(slot,p);
+    if(!official&&slot.look?.identity)identityPlayers++;
     const scale=cameraScale*slot.shape.scale;
     const dx=p.worldX-slot.x,dz=p.worldZ-slot.z,dist=Math.hypot(dx,dz);
     const fresh=slot.id!==p.id||cut||dist>Math.max(4,physicsDt*11);
@@ -2275,6 +2276,13 @@ function applyConstants(avatar,constants){
    const {calls,triangles}=renderer.info.render;
    if(metrics.portraitFaces!==portraitFaces)host.dataset.portraitFaces=String(portraitFaces);
    if(metrics.identityFaces!==identityFaces){host.dataset.identityFaces=String(identityFaces);metrics.identityFaces=identityFaces;}
+   if(metrics.identityPlayers!==identityPlayers){host.dataset.identityPlayers=String(identityPlayers);metrics.identityPlayers=identityPlayers;}
+   // The simulation clock freezes while the goal camera animates. Record
+   // the actual highest close-face count even between clock-based samples.
+   if(scorer&&identityFaces>(metrics.celebrationIdentityFaces||0)){
+    metrics.celebrationIdentityFaces=identityFaces;
+    host.dataset.celebrationIdentityFaces=String(identityFaces);
+   }
    if(metrics.portraitFits!==portraitFits){
     host.dataset.portraitFits=String(portraitFits);
     host.dataset.portraitFitMaxMs=portraitFitMax.toFixed(2);

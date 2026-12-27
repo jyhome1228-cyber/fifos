@@ -25,7 +25,7 @@ try{
  // Public deployed game, fresh isolated local browser storage. Never use
  // or edit a real member's cloud save. The game generates all match events.
  const version=await page.locator('script[src*="match-display.js?v="]').getAttribute('src');
- assert.match(version,/identity3/,'matching deployed face revision');
+ assert.match(version,/identity3b/,'matching deployed face revision');
  for(const module of ['spatial-engine.js','stadium-audio.js']){
   const loaded=await page.locator('script[src*="'+module+'?v="]').getAttribute('src');
   assert.match(loaded,module==='spatial-engine.js'?/rhythm2/:/flowhuman2/,'matching deployed simulation and audio revision');
@@ -88,6 +88,8 @@ try{
   await page.waitForFunction(()=>Number(document.querySelector('#broadcast-pitch3d')?.dataset.fps)>0,null,{timeout:60000});
   const first=await host.evaluate(e=>({...e.dataset}));
   assert.ok(Number(first.draws)>0&&Number(first.triangles)>0);
+  assert.ok(Number(first.identityPlayers)>0,'actual opening XI has photo-informed players');
+  console.log('LINEUP_IDENTITY '+JSON.stringify({match,device,identityPlayers:Number(first.identityPlayers)}));
   // Reuse the same live score after switching the rendering surface.
   if(match===1){
    await page.locator('[data-action="live-toggle"]').filter({hasText:'일시정지'}).click({timeout:30000});
@@ -97,7 +99,7 @@ try{
    await text('경기 계속');
   }
   await click('[data-speed="4"]');
-  const samples=[],start=Date.now();let captureCount=0;
+  const samples=[],start=Date.now();let captureCount=0,maxIdentityFaces=0;
   while(Date.now()-start<300000){
    if(await page.locator('#postmatch-heading').count())break;
    const save=page.locator('[data-action="live-save"]');
@@ -115,6 +117,9 @@ try{
    });
    if(frame){
     assert.equal(frame.active,'true','unexpected 3D fallback during actual match');
+    // Goal scenes can hold the clock steady for seconds. Do not discard
+    // face-pool telemetry just because the underlying simulation is paused.
+    maxIdentityFaces=Math.max(maxIdentityFaces,Number(frame.identityFaces)||0,Number(frame.celebrationIdentityFaces)||0);
     if(Number(frame.fps)>0&&frame.clock!==samples.at(-1)?.clock)samples.push(frame);
     // A real goal from the simulation must invoke the close face pool.
     // Take a viewport screenshot while at least the scorer and a teammate
@@ -122,7 +127,7 @@ try{
     if(Number(frame.portraitFaces)>=2&&Number(frame.celebrationMs)>=2100&&frame.goalMinute!=null&&captureCount<2&&!captures.some(c=>c.match===match&&c.minute===frame.goalMinute)){
      const filename=prefix+'-match'+match+'-goal'+frame.goalMinute+'.png';
      await host.screenshot({path:filename});
-     captures.push({match,minute:frame.goalMinute,faces:Number(frame.portraitFaces),elapsedMs:Number(frame.celebrationMs),score:frame.score,file:filename});
+     captures.push({match,minute:frame.goalMinute,faces:Number(frame.portraitFaces),identityFaces:Number(frame.identityFaces)||0,elapsedMs:Number(frame.celebrationMs),score:frame.score,file:filename});
      captureCount++;
     }
    }
@@ -133,7 +138,7 @@ try{
   const fps=samples.map(s=>Number(s.fps)).filter(n=>n>0).sort((a,b)=>a-b);
   const p95=samples.map(s=>Number(s.p95)).filter(Number.isFinite);
   const fit=samples.map(s=>Number(s.portraitFitMaxMs)).filter(Number.isFinite);
-  matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces:Math.max(0,...samples.map(s=>Number(s.identityFaces)||0))});
+  matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces});
   console.log('FACE_QA_MATCH '+JSON.stringify({device,...matches.at(-1),captures:captures.filter(c=>c.match===match)}));
   await page.screenshot({path:prefix+'-result'+match+'.png'});
   const ceremony=page.locator('#crown-show[open] [data-end-show]');
