@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<title>Sources de Vichy</title>
+<circle cx="200" cy="200" r="191" fill="#00777F" stroke="#ACF2EB" stroke-width="8"/>
+<circle cx="200" cy="200" r="169" fill="none" stroke="#ACF2EB" stroke-width="3"/>
+<path fill="#ACF2EB" d="M200 49C176 91 135 128 135 166a65 65 0 0 0 130 0c0-38-41-75-65-117z"/>
+<path d="M181 134q-22 27-17 45q4 18 23 22" fill="none" stroke="#00777F" stroke-width="10" stroke-linecap="round"/>
+<g fill="none" stroke="#ACF2EB" stroke-width="9" stroke-linecap="round">
+<path d="M92 229q27-18 54 0t54 0t54 0t54 0"/>
+<path d="M105 253q24-14 48 0t48 0t48 0t48 0"/>
+</g>
+<path fill="#ACF2EB" fill-rule="evenodd" d="M124 288h37v10h-24q-7 0-7 5t7 5h8q19 0 19 17t-19 17h-29v-11h27q8 0 8-6t-8-6h-8q-18 0-18-16t7-15z M175 288h21q29 0 29 27t-29 27h-21zm13 12v30h8q16 0 16-15t-16-15z M234 288h14l14 35 14-35h14l-23 54h-11z"/>
+</svg>
