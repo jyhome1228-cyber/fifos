@@ -10,7 +10,7 @@
   if(!c?.worldMembership)return base;
   const by=new Map(base.flatMap(l=>l.teams.map(t=>[t.id,t]))),seen=new Set();
   const out=base.map(l=>{
-   const nation=l.id.slice(0,3),newNation=nation==="ESP"&&!Object.keys(c.worldMembership).some(id=>id.startsWith(nation));
+   const nation=l.id.slice(0,3),newNation=["ESP","NED"].includes(nation)&&!Object.keys(c.worldMembership).some(id=>id.startsWith(nation));
    const ids=c.worldMembership[l.id]??(newNation?l.teams.map(t=>t.id):undefined);
    if(!Array.isArray(ids)||ids.length!==l.teams.length)throw Error("시즌 리그 구단 수 오류: "+l.id);
    const teams=ids.map(id=>{const t=by.get(id);if(!t||seen.has(id)||!l.id.startsWith(id.slice(0,3)))throw Error("시즌 구단 배정 오류: "+id);seen.add(id);return t;});
@@ -191,7 +191,7 @@
   for(const [type,meta] of Object.entries(comp.EU)){
    const ids=prior.europe[type]||[];if(!ids.length)continue;
    const entries=ids.map(id=>({clubId:id,country:id.slice(0,3),place:prior.tables[id.slice(0,3)+"1"].find(r=>r.id===id).rank}));
-   const draw=comp.europeanDraw(type,entries,c.season),expanded=draw.knockout===16,groupDays=draw.groups[0].teamIds.length===5?5:3,dates=groupDays===5?[3,6,9,12,15,18,22,26,30]:expanded?[4,8,12,14,18,22,26]:stages[type],due=[],rounds=[];
+   const draw=comp.europeanDraw(type,entries,c.season),expanded=draw.knockout===16,groupDays=draw.groups[0].teamIds.length>=5?5:3,dates=groupDays===5?[3,6,9,12,15,18,22,26,30]:expanded?[4,8,12,14,18,22,26]:stages[type],due=[],rounds=[];
    const wrap=(f,label,idx,ko)=>({...f,id:type+"-"+(ko?"K"+idx+"-":"G-")+f.id,round:300+(type==="CONF"?20:0)+idx,cup:label,competition:type,knockout:ko,leagueRound:dates[idx]});
    for(const g of draw.groups)g.fixtures=g.fixtures.map(f=>resolve(c,wrap(f,"조별리그 "+f.round+"차전",f.round-1,false),rating,false,c.round>=dates[f.round-1]));
    const groupFixtures=draw.groups.flatMap(g=>g.fixtures);due.push(...groupFixtures.filter(f=>own(c,f)&&!scored(f)&&c.round>=f.leagueRound));
@@ -296,7 +296,7 @@
  }
  function carry(c){
   const own=c.fixtures.filter(f=>scored(f)&&[f.home,f.away].includes(c.clubId)),
-   cup=Object.entries(c.matchRewards||{}).filter(([k,r])=>k.startsWith(c.season+"|cup|")&&r.ticket===1);
+   cup=Object.entries(c.matchRewards||{}).filter(([k,r])=>k.startsWith(c.season+"|cup|")&&(r.ticket===1||r.careerMatch===true));
   const prev=c.seasonCarry||{},mgr=root.FIFOSPlayerPacks?.managerProgress(c,undefined,true),participation=root.FIFOSGrowth?.participation(c);
   return {matches:(prev.matches||0)+own.length+cup.length,ep:(prev.ep||0)+own.reduce((n,f)=>n+300+(f.home===c.clubId?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals)*150,0)+cup.reduce((n,[,r])=>n+(r.ep||0),0),
    managerMatches:mgr?.played??((prev.managerMatches||0)+own.length+cup.length),
@@ -307,7 +307,7 @@
  function advance(c,base,archiveExtra={}){
   const result=complete(c,base),raw=base.flatMap(l=>l.teams).find(t=>t.id===c.clubId);
   let closed=c;
-  for(const api of [root.FIFOSLegendaryLeague,root.FIFOSStarChallengerLeague])if(api?.current(closed)?.status==="active")closed=api.withdraw(closed,"season-ended");
+  // Legacy special competition data is retained unchanged.
   let settled={...closed,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);
   const {next,...history}=result;

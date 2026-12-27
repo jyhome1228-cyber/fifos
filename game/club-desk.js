@@ -30,7 +30,7 @@
   }
   add(now-Math.max(start,from));r.last=now;
  }
- function claim(c,r){
+ function claim(c,r){return c;
   const paid={...c.giftDays},pending=r.items.filter(x=>x.id>(c.giftTaken||0)&&x.index>(paid[x.day]||0));
   if(!pending.length)return c;
   for(const x of pending)paid[x.day]=Math.max(paid[x.day]||0,x.index);
@@ -44,7 +44,7 @@
   return {elapsed,reached,received,pending,older,total:r.items.reduce((sum,x)=>sum+x.value,0),complete:received===4};
  }
  // The welcome receipt travels with this career, even when copied to cloud.
- function welcomeAvailable(c,mode,records=[]){
+ function welcomeAvailable(c,mode,records=[]){return false;
   if(!["local","cloud"].includes(mode)||c?.qaScenario||c?.welcomeBundle===1)return false;
   return !c||!!c.id&&!records.some(x=>x.id===c.id&&x.welcomeBundle===1);
  }

@@ -172,7 +172,7 @@
   for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}
   h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);return (h^(h>>>16))>>>0;
  }
- function marketLegend(c,players,team){
+ function marketLegend(c,players,team){return null;
   if(!c||!team||team.id!==c.clubId||!Array.isArray(players))return null;
   const week=c.market?.week||0,key=c.id+"|"+c.season+"|"+week;
   // One roll per market week. Opening, filtering, reloading, and new device

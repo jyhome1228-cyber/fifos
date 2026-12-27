@@ -7,7 +7,7 @@
   return api.cardCopies(c).filter(x=>x.state==="storage").map(x=>({...x,p:byId.get(x.playerId)}))
    .filter(x=>x.p&&Math.abs(x.p.overall-p.overall)<=3).sort((a,b)=>a.p.overall-b.p.overall);
  }
- function attempt(c,team,players,id,cardId,rng=Math.random){
+ function attempt(c,team,players,id,cardId,rng=Math.random){throw Error("스타 강화가 종료되었습니다.");
   const target=team.players.find(x=>x.id===id),log=root.FIFOSEnhancement.ledger(c),from=log.stars.get(id)||0;
   if(!target||team.id!==c.clubId||from>=5||log.balance<fee)throw Error("선수 또는 잔액을 확인하세요.");
   const mat=options(c,target,players).find(x=>x.cardId===cardId);
