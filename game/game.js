@@ -215,7 +215,19 @@ el.addEventListener("submit",async e=>{
  catch(error){accountBusy=false;accountFeedback=accountApi.accountError(error);if(state.page==="account")render();}
 });
 
-function readSaves(){try{saves=core.read(careerStorage()).filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError=""}catch(e){saves=[];state.storageError="저장소를 읽을 수 없습니다. 기존 데이터 보호를 위해 새로 저장하지 않습니다. "+e.message}}
+function readSaves(){try{
+ const storage=careerStorage();saves=core.read(storage).filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError="";
+ // Gate mode is read-only. Apply the identical recall to every slot of the
+ // selected local or authenticated cloud account, using normal conflict checks.
+ if(accountMode==="local"||accountMode==="cloud"){
+  for(let i=0;i<saves.length;i++){
+   const prev=saves[i],next=FIFOSPlayerPacks.recallLegends(prev,rawClub(prev.clubId));
+   if(next===prev)continue;
+   core.update(storage,prev,next);saves[i]=next;
+   if(state.career?.id===prev.id)state.career=next;
+  }
+ }
+ }catch(e){saves=[];state.storageError="저장소를 읽을 수 없습니다. 기존 데이터 보호를 위해 새로 저장하지 않습니다. "+e.message}}
 function welcomePhoto(){
  const latest=saves[saves.length-1],saved=latest&&rawClub(latest.clubId),ready=leagues.find(l=>l.ready),fallback=ready?.teams.find(t=>window.FORZAStadiums?.resolve(t))||ready?.teams[0];
  const t=saved&&window.FORZAStadiums?.resolve(saved)?saved:fallback;

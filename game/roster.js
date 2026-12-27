@@ -30,16 +30,16 @@
      team={...team,players,startingXI};
     }
    }
-   const departures=new Set((career.signings||[]).filter(x=>x.seller===team.id).map(x=>x.player.id));
+   const departures=new Set((root.FIFOSPlayerPacks?.activeSignings(career)||career.signings||[]).filter(x=>x.seller===team.id).map(x=>x.player.id));
    if(departures.size){
     const players=team.players.filter(p=>!departures.has(p.id));
     const startingXI=team.startingXI.some(id=>departures.has(id))?root.FIFOSLineup.defaultPlan({...team,players}).ids:team.startingXI;
     team={...team,players,startingXI};
    }
-   const incoming=(career.sales||[]).filter(s=>s.buyer===team.id&&!team.players.some(p=>p.id===s.player.id));
+   const incoming=(root.FIFOSPlayerPacks?.activeSales(career)||career.sales||[]).filter(s=>s.buyer===team.id&&!team.players.some(p=>p.id===s.player.id));
    return incoming.length?{...team,players:[...team.players,...incoming.map(s=>root.FIFOSDevelopment?.withPortrait(s.player)||s.player)]}:team;
   }
-  const bought=(career.signings||[]).map(x=>root.FIFOSDevelopment?.withPortrait(x.player)||x.player);
+  const bought=(root.FIFOSPlayerPacks?.activeSignings(career)||career.signings||[]).map(x=>root.FIFOSDevelopment?.withPortrait(x.player)||x.player);
   if(bought.length)team={...team,players:[...team.players.filter(p=>!bought.some(q=>q.id===p.id)),...bought]};
   const list=recruits(career),enhance=root.FIFOSEnhancement,log=enhance?.ledger(career),growth=root.FIFOSGrowth,growthLog=growth?.hasAllocations(career)?growth.ledger(career):null;const stored=new Set([...(career.freeAgents||[]).map(p=>p.id),...clubCards(career).map(p=>p.id),...(career.sales||[]).map(s=>s.player.id)]);if(!list.length&&!log?.stars?.size&&!log?.levels.size&&!growthLog&&!stored.size&&!career.hiddenSkills)return team;
   const ids=new Set(list.map(p=>p.id)),players=[...team.players.filter(p=>!ids.has(p.id)&&!stored.has(p.id)),...list.map(refreshProfile)];

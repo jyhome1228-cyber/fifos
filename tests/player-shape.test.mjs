@@ -462,6 +462,22 @@ for(const [mode,opts] of [['shot',{}],['shot',{placed:true}],['pass',{quick:true
 assert.ok(fieldFrames>300);
 console.log('PASS: '+fieldFrames+' real-clip active balance frames; shot/pass/receive/dribble turn, normalised joints, no geometry or foot/ball timing changes');
 
+// Exercise real action changes and return to the normal gait at 60Hz.
+let prevArm;
+for(let i=0;i<64;i++){
+ resetFieldBalance(fieldSlot);
+ sampleClip(gait.clips.Jog,.25);
+ const mode=i<20?'dribble':i<35?'shot':null;
+ fieldBalancePose(fieldSlot,mode,{dt:1/60,age:0,speed:4.3,drive:.42});
+ const current=fieldBones.map(b=>b.quaternion.clone());
+ if(prevArm)current.forEach((q,k)=>assert.ok(q.angleTo(prevArm[k])<=.185,'bounded arm transition '+i+' '+k));
+ prevArm=current;
+}
+resetFieldBalance(fieldSlot);
+const baseArms=fieldBones.map(b=>b.quaternion.clone());
+assert.ok(baseArms.every((q,k)=>q.angleTo(prevArm[k])<.02),'returns to normal gait');
+console.log('PASS: 64 streamed action-change and fade-out frames at 60Hz');
+
 // A cached face buffer must render exactly the same as a fresh readback.
 // Reuse it repeatedly without accumulating any expression or changing the
 // player identity. This verifies the optimisation without relying on FPS.

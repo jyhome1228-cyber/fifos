@@ -19,6 +19,9 @@ on:
       - 'player-cards.js'
       - 'tests/card-palette.test.mjs'
       - 'tests/portrait-guard.test.cjs'
+      - 'tests/legend-recall.test.cjs'
+      - 'game/player-packs.js'
+      - 'game/roster.js'
       - 'tests/face-structure-browser.test.mjs'
       - 'tests/attack-flow.test.cjs'
       - 'tests/carrier-decisions.test.cjs'
@@ -53,6 +56,7 @@ jobs:
           node-version: '22'
       - name: Verify real GLB head and unchanged body and rig
         run: |
+          node tests/legend-recall.test.cjs
           node tests/player-shape.test.mjs
           node tests/card-palette.test.mjs
           node tests/portrait-guard.test.cjs
@@ -65,14 +69,14 @@ jobs:
       - name: Require production revision
         run: |
           for i in $(seq 1 36); do
-            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=motionface5" || true)
+            html=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/?face-qa=motionface6" || true)
             display=$(grep -o 'match-display.js?v=[^"]*' <<< "$html" | head -1 || true)
             engine=$(grep -o 'spatial-engine.js?v=[^"]*' <<< "$html" | head -1 || true)
             sound=$(grep -o 'stadium-audio.js?v=[^"]*' <<< "$html" | head -1 || true)
-            if [[ "$display" == *identity3b-motionface5* && "$engine" == *rhythm2* && "$sound" == *flowhuman2* ]]; then
+            if [[ "$display" == *identity3b-motionface6* && "$engine" == *rhythm2* && "$sound" == *flowhuman2* ]]; then
               js=$(curl -fsSL --max-time 10 "https://forzaeleven.com/game/$display" || true)
-              if [[ "$js" == *identity3b-motionface5* && "$html" == *portrait-identity.js?v=identity3* ]]; then
-                echo 'Verified deployed motionface5 renderer/card metadata, rhythm2 engine and flowhuman2 audio; no local fallback.'
+              if [[ "$js" == *identity3b-motionface6* && "$html" == *portrait-identity.js?v=identity3* && "$html" == *legendrecall1* ]]; then
+                echo 'Verified deployed motionface6 renderer/card metadata, rhythm2 engine and flowhuman2 audio; no local fallback.'
                 exit 0
               fi
             fi

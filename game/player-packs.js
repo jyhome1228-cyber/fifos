@@ -165,14 +165,51 @@
   if(spent!==s.spent||s.owned.length!==ids.size||s.owned.some(id=>!ids.has(id)))throw Error("선수팩 보유 기록 오류");
   return {...s,history};
  }
+ // One-time operational recall. Keep immutable acquisition/financial/match
+ // ledgers: only ownership and active squad membership are revoked. Use exact
+ // catalogue families, not OVR or card colour (blue challengers stay intact).
+ const RECALL_LIMITS={BALLON:18,MOMENT:24,PIONEERS:10,LEGEND:24,RED:48,"LOST-NATIONS":24};
+ function isRecallLegendId(id){
+  const m=/^(?:PACK-)?ELEVOS-(BALLON|MOMENT|PIONEERS|LEGEND|RED|LOST-NATIONS)-(\d{3})$/.exec(id||"");
+  return !!m&&Number(m[2])>=1&&Number(m[2])<=RECALL_LIMITS[m[1]];
+ }
+ function activeSignings(c){const revoked=new Set(c.legendRecallV1?.signingIndices||[]);return (c.signings||[]).filter((_,i)=>!revoked.has(i));}
+ function activeSales(c){const revoked=new Set(c.legendRecallV1?.saleIndices||[]);return (c.sales||[]).filter((_,i)=>!revoked.has(i));}
+ function recallLegends(c,rawTeam,now=()=>new Date().toISOString()){
+  if(c.legendRecallV1?.version===1)return c;
+  const cardIds=(c.specialPacks?.history||[]).flatMap((h,i)=>isRecallLegendId(h.playerId)?["card-"+(i+1)]:[]);
+  const indices=records=>(records||[]).flatMap((x,i)=>isRecallLegendId(x.player?.id)?[i]:[]);
+  const removed={},next={...c};
+  for(const field of ["recruits","cardArchive","freeAgents"]){
+   if(!Array.isArray(c[field]))continue;
+   const list=c[field].filter(p=>isRecallLegendId(p.id));
+   if(list.length){removed[field]=list;next[field]=c[field].filter(p=>!isRecallLegendId(p.id));}
+  }
+  const signingIndices=indices(c.signings),saleIndices=indices(c.sales);
+  next.legendRecallV1={version:1,at:now(),cardIds,signingIndices,saleIndices,removed};
+  // Do not bill a recalled squad member or keep an outstanding offer.
+  const partition=map=>Object.fromEntries(Object.entries(map||{}).filter(([id])=>!isRecallLegendId(id)));
+  if(c.contracts){removed.contracts=Object.fromEntries(Object.entries(c.contracts).filter(([id])=>isRecallLegendId(id)));next.contracts=partition(c.contracts);}
+  if(c.market){next.market={...c.market};for(const k of ["offers","list","wait"])if(c.market[k]&&typeof c.market[k]==="object"&&!Array.isArray(c.market[k]))next.market[k]=partition(c.market[k]);}
+  // Repair only affected lineups; preserve the formation and unaffected players.
+  if(c.lineup&&[...(c.lineup.ids||[]),...(c.lineup.bench||[])].some(isRecallLegendId)){
+   removed.lineup=c.lineup;
+   if(rawTeam){
+    const roster=root.FIFOSRoster.withTeam(next,rawTeam);
+    try{next.lineup=root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness);}
+    catch{next.lineup=null;} // insufficient eligible players: use the normal lineup editor
+   }else next.lineup=null;
+  }
+  return next;
+ }
  // Market acquisitions are squad members, not consumed pack copies. Later
  // duplicate cards remain available to sell or trade without removing the player.
  function marketInSquad(career,id){
-  return (career.signings||[]).some(x=>x.player?.id===id&&x.player.specialOrigin==="market")&&
+  return activeSignings(career).some(x=>x.player?.id===id&&x.player.specialOrigin==="market")&&
    !(career.sales||[]).some(x=>x.player?.id===id)&&!(career.cardArchive||[]).some(p=>p.id===id)&&!(career.freeAgents||[]).some(p=>p.id===id);
  }
  function cardCopies(career,log=career.specialPacks){
-  const sold=new Map(),disposed=new Set([...(career.cardSales||[]),...(career.starAttempts||[])].map(x=>x.cardId)),traded=new Set((log?.history||[]).flatMap(h=>h.packId==="trade"?(h.tradeInputs||[]).map(x=>x.cardId):[])),registered=new Set((career.recruits||[]).map(p=>p.id));
+  const revoked=new Set(career.legendRecallV1?.cardIds||[]),sold=new Map(),disposed=new Set([...(career.cardSales||[]),...(career.starAttempts||[])].map(x=>x.cardId)),traded=new Set((log?.history||[]).flatMap(h=>h.packId==="trade"?(h.tradeInputs||[]).map(x=>x.cardId):[])),registered=new Set((career.recruits||[]).map(p=>p.id));
   for(const sale of career.sales||[]){const id=sale.player?.id;if(id&&sale.player.specialOrigin!=="market")sold.set(id,(sold.get(id)||0)+1);}
   return (log?.history||[]).map((record,index)=>{
    const id=record.playerId,cardId=record.cardId||"card-"+(index+1);
@@ -180,6 +217,7 @@
    if(traded.has(cardId))state="traded";
    else if(disposed.has(cardId))state="sold";
    else if((sold.get(id)||0)>0){state="sold";sold.set(id,sold.get(id)-1);}
+   else if(revoked.has(cardId))state="revoked";
    else if(registered.delete(id))state="registered";
    return {...record,cardId,state};
   });
@@ -810,6 +848,6 @@
    '<div class="pack-reveal-inner">'+header+playerProfile(p,base,career,duplicate?"":sale)+
    '<div class="pack-profile-footer">'+(extra||'<p>'+message+(originalInSquad?' 동일 선수가 이미 등록되어 있습니다.':'')+'</p>')+(error?'<p class="pack-error" role="alert">'+esc(error)+'</p>':"")+'<div class="pack-recruit-actions">'+repeat+actions+'</div></div></div></div></dialog>';
  }
- root.FIFOSPlayerPacks={AWARD_PRIZES,prizeIds,awardReward,rewardLabel,packQuantity,seasonRewards,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,marketInSquad,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
+ root.FIFOSPlayerPacks={recallLegends,isRecallLegendId,activeSignings,activeSales,AWARD_PRIZES,prizeIds,awardReward,rewardLabel,packQuantity,seasonRewards,VERSION,START,CLASSES,PACKS,EP_PACKS,HIGH_PACKS,TICKET_BOXES,SHOP_PACKS,SHOP_EP_PACKS,BOX_ODDS,purchaseSpent,salePrice,saleIncome,sell,marketInSquad,tradeRange,tradeSelection,tradeCards,tradeMarkup,GRADES,grade,gradeOdds,isLegend,revealMs,catalog,validate,ledger,cardCopies,earned,managerProgress,eligible,odds,positionOdds,cardOdds,oddsRows,freeCount,batchQuote,openTen,open,reward,weekendSummary,campaignStatus,weekendAccess,face,playerCard,view};
 })(globalThis);
 
