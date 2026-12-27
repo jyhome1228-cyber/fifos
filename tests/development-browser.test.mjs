@@ -49,6 +49,8 @@ try{
  await tab('market');await page.locator('select[name="league"]').selectOption('NED1');await page.locator('select[name="scope"]').selectOption('youth');
  const row=page.locator('.scout-result[data-pid]').first();await row.waitFor();
  const target=await row.getAttribute('data-pid');console.log('Dutch scout results visible',target);assert.ok(target&&target!==ownId);await row.click();
+ await page.locator('dialog[open] .profile-data .development-card').waitFor();
+ assert.ok(await page.locator('dialog[open] .profile-data .development-card').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
  await click('dialog[open] [data-development-action="shortlist"]');
  await click('dialog[open] [data-development-action="scout"]');
  await page.waitForFunction(id=>FIFOSDevelopment.read(state.career).reports[id]?.status==='pending',target);
