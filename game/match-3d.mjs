@@ -3,7 +3,7 @@
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17';
 import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
@@ -801,6 +801,77 @@ function applyConstants(avatar,constants){
    resizeFrame=requestAnimationFrame(()=>{if(!disposed&&!host.hidden&&lastInput?.options.paused)draw(lastInput.model,{...lastInput.options,forceFrame:true});});
  }
   const viewProjection=new T.Matrix4(),playerFrustum=new T.Frustum(),playerBounds=new T.Box3();
+  const rigEye=new T.Vector3(),rigAim=new T.Vector3(),rigRotation=new T.Quaternion();
+  const framePoint=new T.Vector3();
+  let clearanceLift=0,extraDepth=0;
+  // Estimate the height needed to see over foreground shoulders. A real
+  // marking duel stays intact. Only the render camera moves, never the rig.
+  function clearSight(frame,subject,dt,cut){
+   const eye=camera.position,ball=frame.ball;
+   let wanted=0;
+   if(subject&&mode!=='wide'){
+    const dx=eye.x-subject.worldX,dz=eye.z-subject.worldZ;
+    const distance=Math.hypot(dx,dz);
+    if(distance>.5&&distance<32){
+     const nearBall=Math.hypot(ball.worldX-subject.worldX,ball.worldZ-subject.worldZ)<3.8;
+     for(const p of frame.players){
+      if(p===subject)continue;
+      for(let i=0;i<=(nearBall?1:0);i++){
+       const x=i?ball.worldX:subject.worldX,z=i?ball.worldZ:subject.worldZ;
+       const y=i?ball.worldY:1.12;
+       const vx=eye.x-x,vz=eye.z-z,px=p.worldX-x,pz=p.worldZ-z;
+       const u=(px*vx+pz*vz)/Math.max(.01,vx*vx+vz*vz);
+       if(u<=0||u>=1)continue;
+       const gap=Math.hypot(px-u*vx,pz-u*vz);
+       if(gap>.95)continue;
+       const depth=u*distance;
+       const top=(p.heightCm||180)*.0108+.18;
+       const rise=(top-y)/u+y-eye.y;
+       const weight=(1-smooth(.32,.95,gap))*smooth(.85,2.25,depth);
+       wanted=Math.max(wanted,Math.min(3.8,rise)*weight);
+      }
+     }
+     wanted*=1-smooth(21,32,distance);
+    }
+   }
+   clearanceLift=cut||dt===0?wanted:
+    clearanceLift+(wanted-clearanceLift)*(1-Math.exp(-dt*(wanted>clearanceLift?13:4)));
+   if(mode==='wide'){clearanceLift=extraDepth=0;return;}
+   if(clearanceLift<.005)clearanceLift=0;
+   const tight=subject&&Math.hypot(eye.x-subject.worldX,eye.z-subject.worldZ)<13;
+   if(!clearanceLift&&!extraDepth&&!tight)return;
+   rigEye.copy(eye);rigRotation.copy(camera.quaternion);
+   camera.getWorldDirection(rigAim).multiplyScalar(Math.max(2,Math.hypot(
+    eye.x-(subject?.worldX??ball.worldX),eye.y-1,eye.z-(subject?.worldZ??ball.worldZ)))).add(eye);
+   if(clearanceLift){
+    eye.y+=clearanceLift;
+    camera.lookAt(rigAim);camera.updateMatrixWorld();
+   }
+   // Back the lens away along the same axis on tight portrait shots.
+   // Leave room for both the glove and the first bounce.
+   let margin=0;
+   if(tight&&Math.hypot(ball.worldX-subject.worldX,ball.worldZ-subject.worldZ)<4){
+    const half=Math.tan(camera.fov*Math.PI/360);
+    for(let i=0;i<2;i++){
+     framePoint.set(i?subject.worldX:ball.worldX,i?1.25:ball.worldY,i?subject.worldZ:ball.worldZ).applyMatrix4(camera.matrixWorldInverse);
+     margin=Math.max(margin,framePoint.z+Math.max((Math.abs(framePoint.x)+.22)/camera.aspect,Math.abs(framePoint.y)+.24)/(.88*half));
+    }
+   }
+   margin=Math.min(5,margin);
+   extraDepth=cut||dt===0?margin:Math.max(margin,extraDepth*Math.exp(-dt*3));
+   if(extraDepth<.005)extraDepth=0;
+   if(extraDepth){
+    camera.translateZ(extraDepth);camera.updateMatrixWorld();
+    // Centre the pair if portrait framing still clips the lateral deflection.
+    if(tight&&camera.aspect<1){
+     framePoint.set(ball.worldX,ball.worldY,ball.worldZ).applyMatrix4(camera.matrixWorldInverse);
+     const edge=Math.max(0,-framePoint.z*camera.aspect*Math.tan(camera.fov*Math.PI/360)*.84-.15);
+     const shift=framePoint.x-clamp(framePoint.x,-edge,edge);
+     camera.translateX(clamp(shift,-1.2,1.2)*smooth(0,3,extraDepth));
+     camera.updateMatrixWorld();
+    }
+   }
+  }
   function draw(model,options={}){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
@@ -839,6 +910,7 @@ function applyConstants(avatar,constants){
    const cut=lastSampleTime===null||clock<lastSampleTime||clock-lastSampleTime>1.5||model.minute===46&&lastMinute===45||lastCheer>0&&!scorer;
    lastStaging=staging;lastMinute=model.minute;lastCheer=cheer;
    lastWall=now;lastSampleTime=clock;lastClock=clock;lastOwnHome=ownHome;lastModel=snap;
+   if(clearanceLift||extraDepth){camera.position.copy(rigEye);camera.quaternion.copy(rigRotation);camera.updateMatrixWorld();}
    if(scorer&&mode!=='wide'){
     // Keep the chosen broadcast camera. A gentle post-goal pan follows the
     // scorer without a sudden zoom/camera cut at the instant of scoring.
@@ -860,6 +932,8 @@ function applyConstants(avatar,constants){
     updateCamera(view,mode,dt,cut,zoom,focus*(width<600?.88:.7)*(1-share));
    }else updateCamera(snap,mode,dt,cut,zoom);
    const cameraScale=mode==='wide'?1.36:mode==='broadcast'?1.16:1.06;
+   const focusId=save?.event?.keeperId??(model.release?.kind==='shot'?model.release.playerId:snap.ball.carrierId);
+   clearSight(snap,scorer||snap.players.find(p=>p.id===focusId),dt,cut);
    const projectedHeight=height*1.79/(2*Math.tan(camera.fov*Math.PI/360));
    const b=snap.ball,narrow=1-smooth(360,680,width);
    const radius=mode==='wide'?.18+.028*narrow:mode==='broadcast'?.14+.032*narrow:.12;
@@ -1211,13 +1285,15 @@ function applyConstants(avatar,constants){
      for(const [bone,base] of joints)base.copy(bone.quaternion);
      slot.groundPose=joints;
      // The shin folds after extension as the ankle turns across the body.
+     const recoil=smooth(.075,.21,age)*(1-smooth(.21,.395,age));
      const follow=smooth(.035,.18,age)*(1-smooth(.18,.4,age));
      joints[0][0].rotateX(-.78*highBoot-.09*scoopBoot-.18*coil+.11*loadLeg-.16*swingLeg);
      joints[0][0].rotateZ(.12*wrap*(1-2*through));
-     joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.24*loadLeg+.10*swingLeg+follow*(.34*highBoot+.15*Math.abs(wrap)));
+     joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.24*loadLeg+.10*swingLeg+.16*recoil*shotDrive+follow*(.34*highBoot+.15*Math.abs(wrap)));
      joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot+.09*loadLeg-.07*swingLeg);
      joints[2][0].rotateY((.28+.14*follow)*wrap);
-     joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.19*wrap*through);
+     joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.19*wrap*through+.18*swingLeg-.12*loadLeg);
+     joints[4][0].rotateX(.12*loadLeg-.14*swingLeg-.13*highBoot*follow);
      joints[3][0].rotateZ(.43*highBoot+.23*coil+.26*Math.abs(wrap)+.25*braceArm);
      joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)-.14*braceArm);
     }
