@@ -98,6 +98,11 @@ try {
   assert.deepEqual(end.score,end.counted);assert.deepEqual(end.score,end.saved);
   console.log('full time',n,end.score,JSON.stringify(end.seen));
   await page.screenshot({path:'five-'+n+'.jpg'});
+  const ceremony=page.locator('#crown-show[open]');
+  for(let step=0;step<3&&await ceremony.isVisible();step++){
+   await ceremony.locator('[data-end-show]').click();
+   await page.waitForTimeout(180);
+  }
   await click('[data-action="postmatch-next"]');
  }
  await dismiss();
