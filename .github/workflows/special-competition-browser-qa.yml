@@ -10,6 +10,11 @@ on:
       - 'tests/special-competition-browser.test.mjs'
       - '.github/workflows/special-competition-browser-qa.yml'
   workflow_dispatch:
+    inputs:
+      require_live:
+        description: Require matching production deployment (never fall back to checkout)
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
@@ -20,7 +25,7 @@ jobs:
         device: [pc, mobile]
         kind: [legendary, challenger]
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,20 +37,28 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Check deployed game revision
         id: deploy
+        env:
+          REQUIRE_LIVE: ${{ github.event_name == 'workflow_dispatch' && inputs.require_live }}
         run: |
           # Select the deployed site only when its special UI and game script are the
           # same revision as the checkout; otherwise exercise the actual checkout.
           css=$(grep -o 'special-competition-ui.css?v=[^"]*' game/index.html | head -1)
           js=$(grep -o 'src="./game.js?v=[^"]*' game/index.html | head -1)
-          for i in $(seq 1 15); do
+          for i in $(seq 1 36); do
             html=$(curl -fsSL --max-time 10 'https://forzaeleven.com/game/?special-qa=1' || true)
             if printf '%s' "$html" | grep -qF "$css" && printf '%s' "$html" | grep -qF "$js"; then
               echo 'url=https://forzaeleven.com' >> "$GITHUB_OUTPUT"
               echo 'Testing deployed revision'
+              echo '### Target: deployed production game' >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 8
           done
+          if [ "$REQUIRE_LIVE" = 'true' ]; then
+            echo '::error::Matching production deployment was not available. Live QA is not complete.'
+            exit 1
+          fi
+          echo '### Target: checked-out source (production deployment not verified)' >> "$GITHUB_STEP_SUMMARY"
           echo 'url=http://127.0.0.1:8765' >> "$GITHUB_OUTPUT"
           echo '::warning::Deployment not verified yet. Testing checked-out game revision, not claiming live mobile QA.'
       - name: Play and verify reward end to end
