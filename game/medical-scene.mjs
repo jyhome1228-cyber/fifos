@@ -149,7 +149,7 @@ export function medicalUnit(scene,template,geometry,clips,init,uniform,collect,f
   const visible=players.map(p=>p.root.visible),showBall=ball.visible,showGround=ground.visible;
   players.forEach(p=>p.root.visible=false);ball.visible=ground.visible=false;unit.visible=true;
   lens.aspect=camera.aspect;lens.updateProjectionMatrix();
-  const dist=Math.max(4.6,(severe?5.6:4.7-1.66*ease(.58,1.72,t))/lens.aspect)+(exit?1.15:0);
+  const dist=Math.max(4.6,(severe?6.85:4.7-1.66*ease(.58,1.72,t))/lens.aspect)+(exit?1.15:0);
   lens.position.set(unit.position.x+sign*dist,exit?2.06:2.45,unit.position.z+sign*(.85+travel*.8));
   lens.lookAt(unit.position.x-.17*sign,exit?.96:.68,unit.position.z+sign*(travel*.75+z*.18));
   unit.updateMatrixWorld(true);
