@@ -219,6 +219,10 @@ export function strikeHeading(heading,release){
   const recover=smooth(release.placed?.22:.31,.56,release.age);
   return release.yaw+angleDelta(release.yaw,heading)*(windup+recover);
  }
+ if(release.kind==="pass"&&release.quick&&!release.restart){
+  const turn=smooth(-.28,-.035,release.age)*(1-smooth(.06,.32,release.age));
+  return heading+clamp(angleDelta(heading,release.yaw),-1.48,1.48)*turn;
+ }
  const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;
 }
@@ -1061,8 +1065,9 @@ function applyConstants(avatar,constants){
     // For a side-foot finish shorten the backswing, keeping contact at
     // the measured 0.45 s frame and easing back into the running stride.
     if(release&&(!keeper||distributing)&&!release.header&&!leaping){
-     const age=release.placed?release.age*(release.age<0?1.55:1.28):release.age;
-     if(age>=-.45&&age<.45)slot.action={kind:0,start:clock-(age+.45)/5};
+     const quick=release.kind==="pass"&&release.quick&&!release.restart;
+     const age=quick?release.age*(release.age<0?2.05:1.65):release.placed?release.age*(release.age<0?1.55:1.28):release.age;
+     if(age>=-.45&&age<.45)slot.action={kind:0,start:clock-(age+.45)/5,quick};
     }
     // Standing tackles use the contact rig, never a full shooting backswing.
     if(inWall||scorer&&!finishing||throwing||leaping||sliding||falling||reaching)slot.action=null;
@@ -1082,15 +1087,17 @@ function applyConstants(avatar,constants){
     if(slot.avatar.scale.x!==scale)slot.avatar.scale.setScalar(scale);
     // Transfer weight to the standing leg before the right-foot strike,
     // then unwind the torso as the kicking leg completes the swing.
-    const strike=(delivery||release?.kind==="shot"&&!release.header)&&!keeper?release:null;
-    const age=strike?.age??0,placed=strike?.placed;
+    const passKick=!keeper&&release?.kind==="pass"&&!release.restart&&!release.header&&!leaping&&!tackling&&!falling;
+    const strike=(delivery||passKick||release?.kind==="shot"&&!release.header)&&!keeper?release:null;
+    const age=strike?.age??0,placed=strike?.placed||passKick&&!release.cross;
     const plant=strike?smooth(placed?-.24:-.34,-.07,age)*(1-smooth(.03,placed?.26:.38,age)):0;
     // Kick_R reaches the ball at 0.45s. Shift towards the left support
     // foot and keep the right instep lined up with the recorded contact.
     const through=strike?smooth(-.06,.14,strike.age)*(1-smooth(.14,.43,strike.age)):0;
     // A lob is a short scoop, with the toes lifting under the ball and
     // the upper body opening back as the boot leaves the ground.
-    const scoopBoot=strike?.chip?smooth(-.13,.025,age)*(1-smooth(.045,.27,age)):0;
+    const scoopBoot=strike?.chip||passKick&&release.through?
+     (strike.chip?1:.68)*smooth(-.13,.025,age)*(1-smooth(.045,.27,age)):0;
     const wrap=strike?.curl?Math.sign(strike.curl)*smooth(-.16,.09,age)*(1-smooth(.11,.41,age)):0;
     const highBoot=strike?.volley?clamp(strike.height-.18,0,.86)*smooth(-.19,-.01,age)*(1-smooth(.05,.31,age)):0;
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
@@ -1109,7 +1116,7 @@ function applyConstants(avatar,constants){
      // Release the support foot promptly after impact. Holding the
      // root at the old contact while the runner advances creates a hitch.
      const unlock=smooth(.01,placed?.13:.19,age);
-     const lock=plant*(1-unlock)*Math.min(1,.38/Math.max(.001,Math.hypot(dx,dz)));
+     const lock=plant*(1-unlock)*Math.min(1,(passKick?.135:.38)/Math.max(.001,Math.hypot(dx,dz)));
      slot.root.position.x+=dx*lock;slot.root.position.z+=dz*lock;
     }
     slot.root.rotation.y=poseHeading;
@@ -1132,7 +1139,7 @@ function applyConstants(avatar,constants){
      gaitWeights(preparing&&pk.crouch>.1?0:keeper?.claim?slot.runSpeed*(1-keeper.weight):slot.runSpeed,slot.weights);
      const block=distributing?null:keeper;
      const a=block||slot.action,elapsed=block?block.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
-     const blend=block?(block.gather?0:block.weight):a&&elapsed>=0&&elapsed<duration?Math.min(.92,elapsed/.16,(duration-elapsed)/.20):0;
+     const blend=block?(block.gather?0:block.weight):a&&elapsed>=0&&elapsed<duration?Math.min(a.quick?.72:.92,elapsed/.16,(duration-elapsed)/.20):0;
      if(a&&elapsed>=duration)slot.action=null;
      for(let j=0;j<4;j++){
       const act=slot.gaits[j],len=act.getClip().duration,weight=slot.weights[j]*(1-blend);
