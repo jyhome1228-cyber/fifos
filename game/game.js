@@ -731,13 +731,23 @@ function crown(s,played=null){
  const pendingFinal=rounds.at(-1)?.label==="결승 1차전"?rounds.pop():null;
  const advance=(d,r)=>r.leg===1?{...d,leg:2,fixtures:r.fixtures.map(f=>({id:f.id+"-L2",home:f.away,away:f.home,firstHome:f.homeGoals,firstAway:f.awayGoals}))}:comp.advanceCup({...r,round:d.round},seed);
  for(const r of rounds)draw=advance(draw,r);
- const count=Math.ceil(Math.log2(clubs.length)),dates=cups.slice(-count).flatMap((d,i)=>i<count-3||i===count-1?[d]:[d,d+7*86400000]);
+ const count=Math.ceil(Math.log2(clubs.length)),labels=[];
+ const dates=cups.slice(-count).flatMap((d,i)=>{
+  const size=2**(count-i);
+  const name=size>clubs.length?"예선":size===2?"결승":size+"강";
+  if(size===8||size===4){
+   labels.push(name+" 1차전",name+" 2차전");
+   return [d,d+7*86400000];
+  }
+  labels.push(name);
+  return [d];
+ });
  if(pendingFinal){
   const f=pendingFinal.fixtures[0];
   draw={...draw,fixtures:[{id:f.id+"-L2",home:f.away,away:f.home}]};
   dates[dates.length-1]+=7*86400000;
  }else if(rounds.length>dates.length)dates.push(rounds.at(-1).date);
- const result={dates,total:dates.length,rounds,count:clubs.length,code};
+ const result={dates,labels,total:dates.length,rounds,count:clubs.length,code};
  while(!draw.champion){
   const number=rounds.length+1,leg=draw.leg||(!draw.byes.length&&draw.fixtures.length>1&&draw.fixtures.length<=4?1:0);
   const date=dates[number-1],label=(draw.fixtures.length===1?"결승":draw.roundName)+(leg?" "+leg+"차전":"");
@@ -1005,7 +1015,7 @@ function seasonCalendar(s,fixtures){
   const stage=c.rounds[i]||((c.current?.round===i+1)?c.current:null);
   const f=stage?.fixtures.find(f=>[f.home,f.away].includes(s.clubId));
   const out=c.rounds.some(r=>r.leg!==1&&r.round<i+1&&r.fixtures.some(g=>[g.home,g.away].includes(s.clubId)&&(g.tieWinner||g.penaltyWinner||(g.homeGoals>g.awayGoals?g.home:g.away))!==s.clubId));
-  events.set(d,{cup:true,f,stage,label:stage?.label||(["결승","4강","8강","16강","32강","64강"][c.total-i-1]||"예선"),note:stage?.byes.includes(s.clubId)?"부전승":out?"탈락 · 대회 일정":"대진 미정"});
+  events.set(d,{cup:true,f,stage,label:stage?.label||c.labels[i],note:stage?.byes.includes(s.clubId)?"부전승":out?"탈락 · 대회 일정":"대진 미정"});
  });
  const W=window.FIFOSWorldSeason,extra=extraDue(s);let extraDate=null;
  for(const t of Object.values(W.europe(s,leagues)))for(const f of [...t.groups.flatMap(g=>g.fixtures),...t.rounds.flatMap(r=>r.fixtures)].filter(f=>[f.home,f.away].includes(s.clubId))){

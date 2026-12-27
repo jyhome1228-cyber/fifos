@@ -30,7 +30,7 @@ let scenarios=0;for(const [tier,rank,win,target] of [[2,1,true,1],[2,2,true,1],[
  const l=esp[tier-1];let c=complete(C.createCareer("Spain QA",l,l.teams[0].id,"ES-"+tier+"-"+rank),rank),f;
  while((f=W.extraDue(c,world))){assert.equal(f.competition,"PO");assert.throws(()=>W.advance(c,world));c=W.storeExtra(c,world,{...f,homeGoals:(f.home===c.clubId)===win?2:0,awayGoals:(f.away===c.clubId)===win?2:0});}
  const summary=W.complete(c,world),next=W.advance(c,world);assert.equal(next.leagueId,"ESP"+target);assert.deepEqual(summary.europe.CEC.length,20);assert.deepEqual(summary.europe.CONF.length,20);assert.equal(new Set([...summary.europe.CEC,...summary.europe.CONF]).size,40);
- const moved=W.leagues(C.decode(C.encode([next]))[0],world);assert.deepEqual(moved.filter(l=>l.id.startsWith("ESP")).map(l=>l.teams.length),[20,18]);assert.deepEqual(moved.filter(l=>l.id.startsWith("ESP")).flatMap(l=>l.teams.map(t=>t.id)).sort(),ids.slice().sort());scenarios++;
+ const moved=W.leagues(JSON.parse(C.decode(C.encode([next])))[0],world);assert(moved.find(l=>l.id===next.leagueId).teams.some(t=>t.id===next.clubId));assert.deepEqual(moved.filter(l=>l.id.startsWith("ESP")).map(l=>l.teams.length),[20,18]);assert.deepEqual(moved.filter(l=>l.id.startsWith("ESP")).flatMap(l=>l.teams.map(t=>t.id)).sort(),ids.slice().sort());scenarios++;
 }
 console.log("PASS: 686 league fixtures; 38-club domestic cup; "+scenarios+" promotion/relegation scenarios including save/reload and legacy membership.");
 // European expanded groups and progression; old four-country saves must also remain playable.
