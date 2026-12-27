@@ -306,14 +306,14 @@
  }
  function managerProgress(career,excludeKey,includeXP=false){
   const keys=new Set();
-  for(const f of career.fixtures||[]){
-   if(![f.home,f.away].includes(career.clubId)||!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals))continue;
+  for(const f of (root.FIFOSJourney?.managed(career)?.map(x=>x.f)||career.fixtures||[])){
+   if(!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals)||(!root.FIFOSJourney&&![f.home,f.away].includes(career.clubId)))continue;
    const key=career.season+"|league|"+(f.id??f.round)+"|"+f.home+"|"+f.away;
    if(key!==excludeKey)keys.add(key);
   }
   for(const [key,r] of Object.entries(career.matchRewards||{})){
    const parts=key.split("|");
-   if(key!==excludeKey&&(!career.seasonCarry||parts[0]===career.season)&&(r?.ticket===1||r?.careerMatch===true)&&parts.length===5&&["league","cup"].includes(parts[1])&&parts.slice(3).includes(career.clubId))keys.add(key);
+   if(key!==excludeKey&&(!career.seasonCarry||parts[0]===career.season)&&(r?.ticket===1||r?.careerMatch===true)&&parts.length===5&&["league","cup"].includes(parts[1])&&(career.journey?.history?.length||parts.slice(3).includes(career.clubId)))keys.add(key);
   }
   const played=keys.size+(career.seasonCarry?.managerMatches||0),xp=keys.size+Array.from(keys).reduce((n,k)=>n+(career.finances?.[k]?.xp||0),0)+(career.seasonCarry?.managerXP||0);
   let level=1,progress=xp,tickets=0,required=7+managerRoll(career,level,"matches",4);
@@ -325,7 +325,7 @@
   }
   return {level,played,progress,required,tickets,...(includeXP?{xp}: {})};
  }
- function earned(career){const played=(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
+ function earned(career){const played=root.FIFOSJourney?.managed(career)?.map(x=>x.f)||(career.fixtures||[]).filter(f=>(f.home===career.clubId||f.away===career.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals));const cups=Object.entries(career.matchRewards||{}).filter(([key,r])=>key.startsWith(career.season+"|cup|")&&r.ticket===1).length;
   const prior=career.seasonCarry?.matches||0;const starts=career.welcomeBundle===1?(career.welcomeLate?START+50:50):START;return {starts,matches:prior+played.length+cups,total:starts+prior+prizeIds(career).reduce((sum,id)=>sum+AWARD_PRIZES[id][0],0)+seasonRewards(career).reduce((sum,r)=>sum+r.tickets,0)+boxRecords(career).reduce((n,r)=>n+r.tickets,0)+(career.weekendTickets||0)+(career.eventCampaigns?.weekendTickets||0)+(career.eventCampaigns?.burningTickets||0)+(career.giftTickets||0)+played.length+cups+(career.legacyWinTickets||0)+managerProgress(career).tickets+(root.FIFOSSpecialCompetitionRewards?.totals(career).ticket||0)+(root.FIFOSOnboardingMissions?.totals(career).tickets||0)};
  }
  // Display tiers follow the original collection, never a trained player's current OVR.

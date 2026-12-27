@@ -786,7 +786,7 @@
    // not merely a supplier to the central striker. Leave marked runs alone.
    const wingerChance=wing(q)&&q.shoot>=79&&ahead>62&&gain> -6&&space>3.5&&clearance>2.4?clamp((q.shoot-77)*.52,0,6):0;
    const roleOutlet=(space>3&&clearance>2.2)?(q.role==="play"||q.role==="deep"||q.role==="link"?1.5:q.role==="target"&&gain>0?1.3:0)*clamp(.8+(q.roleExecution||0)*.08,.45,1.1):0;
-   const matchup=w?.matchup?.[p.side],advantage=matchup?(space>3&&clearance>2.5?matchup.vertical*clamp(gain/12,-.4,1.4)+matchup.wide*clamp((Math.abs(point.y-34)-9)/14,0,1):0)+Math.abs(matchup.safe)*clamp((clearance-4)/5,-1,1):0;
+   const matchup=w?.matchup?.[p.side],advantage=matchup?(space>3&&clearance>2.5?1.35*matchup.vertical*clamp(gain/12,-.4,1.4)+1.35*matchup.wide*clamp((Math.abs(point.y-34)-9)/14,0,1):0)+(matchup.safe>=0?matchup.safe*.35:-matchup.safe*1.35)*clamp((clearance-4)/5,-1,1):0;
    const score=advantage+timedRun+roleOutlet+wingerChance+arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
    // A free carrier can advance before choosing again. Re-evaluate the
    // outlet after a few strides, or immediately if the press closes down.
@@ -1446,7 +1446,7 @@
       const v=14-lateral-Math.abs(gap)*.35;
       if(v>markScore){marked=q;markScore=v;}
      }
-     if(run<1.1||gap< -8||gap>11||lateral>10)continue;
+     if(run<1.1||gap< -8||gap>(p.detail.line==="deep"?13:11)||lateral>10)continue;
      // Give the interception to the defender best aligned with the
      // runner's next stride. The other defender protects the central lane.
      const anticipation=clamp(.32+skillDelta(p.def)*.005,.20,.43);
@@ -1462,13 +1462,13 @@
      if(value>score){threat=q;score=value;}
     }
     if(threat){
-     tx=lerp(tx,Math.min(tx,depth(threat,d)-1.6),.48);
+     tx=lerp(tx,Math.min(tx,depth(threat,d)-1.6),p.detail.line==="deep"?.60:.48);
      ty=lerp(ty,lerp(threat.y+threat.vy*.35,34,.08),clamp(.53+skillDelta(p.def)*.006,.40,.66));
     }
     if(marked){
      // Once an elite runner repeatedly breaks through, track his
      // next run more tightly without changing the shot or his ratings.
-     const watch=clamp((marked.shoot-90)*.028,0,.22)*clamp((marked.shotCount-2)/3,0,1);
+     const watch=clamp(.11+(marked.shoot-75)*.008,.07,.25)*clamp((marked.shotCount-1)/3,0,1)+(p.detail.line==="deep"?.07:0);
      const follow=clamp(.46+skillDelta(p.def)*.005,.34,.58)+watch;
      tx=lerp(tx,Math.min(tx,depth(marked,d)-1.8),follow);
      ty=lerp(ty,marked.y+marked.vy*.18,follow);

@@ -27,7 +27,7 @@
   return positions.map((position,i)=>{const h=hash(base+"|"+i),age=16+h%3,overall=clamp(Math.round(rank-15+(h>>>7)%9),42,76),first=names[h%names.length],last=surnames[(h>>>12)%surnames.length],id="YTH-"+t.id+"-"+year(c.season)+"-"+(i+1),stats={};
    const keys=position==="GK"?["diving","handling","kicking","reflexes","positioning","leadership","stamina"]:["pace","shooting","passing","dribbling","defending","physical","stamina","leadership"];
    for(const [j,k] of keys.entries())stats[k]=clamp(overall+((h>>>(j*3%24))%11)-5+(k==="leadership"?-8:0),35,90);
-   const potential=clamp(overall+12+(h>>>16)%16,overall,94);
+   const potential=i===base%positions.length?clamp(88+(h>>>16)%9,overall,96):clamp(overall+12+(h>>>16)%16,overall,94);
    return {id,clubId:t.id,name:first[0]+" "+last[0],nameKo:first[1]+" "+last[1],position,age,overall,stats,potential,academy:true,academyYear:year(c.season),lifecycleYear:year(c.season),nationality:t.players.find(p=>p.nationality)?.nationality||"England",heightCm:position==="GK"?185+h%10:168+h%19,weightKg:62+h%17,preferredFoot:h%5===0?"Left":"Right",status:"candidate",sessions:0};});
  }
  function openIntake(c,t){if(t.id!==c.clubId)throw Error("소속 구단의 아카데미만 관리할 수 있습니다.");const d=read(c);return d.intakes[c.season]?c:write(c,{...d,intakes:{...d.intakes,[c.season]:intake(c,t)}});}

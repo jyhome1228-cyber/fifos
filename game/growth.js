@@ -19,16 +19,17 @@
   const prev=c.seasonCarry||{},credits=Object.assign(Object.create(null),prev.appearances||{}),
    played=Object.assign(Object.create(null),prev.actualAppearances||{}),seasonPlayed=Object.create(null),seen=new Set();
   const complete=prev.actualAppearancesComplete!==false&&(!!prev.actualAppearances||!(prev.matches>0||Object.keys(prev.appearances||{}).length));
+  const managed=new Map((root.FIFOSJourney?.managed(c)||[]).map(x=>[x.f,x.club]));
   const add=(f,scope)=>{
    if(!f||!Number.isInteger(f.homeGoals)||f.homeGoals<0||!Number.isInteger(f.awayGoals)||f.awayGoals<0||!f.report)return;
-   const side=f.home===c.clubId?"home":f.away===c.clubId?"away":null;if(!side)return;
+   const club=scope==="league"?(managed.get(f)||(!c.journey?.history?.length?c.clubId:null)):(f.report.growthBench?.clubId||c.clubId);const side=f.home===club?"home":f.away===club?"away":null;if(!side)return;
    const key=[scope,f.round,f.id||"",f.home,f.away].join("|");if(seen.has(key))return;seen.add(key);
    const rated=f.report.ratings?.[side],fit=f.report.fitness?.[side];
    const rows=Array.isArray(rated)&&rated.length?rated.map(r=>Array.isArray(r)?{id:r[0],minutes:r[2]}:r):Array.isArray(fit)?fit:[];
    const actual=new Set(rows.filter(r=>typeof r?.id==="string"&&Number.isFinite(r.minutes)&&r.minutes>0).map(r=>r.id));
    for(const id of actual){played[id]=(played[id]||0)+1;seasonPlayed[id]=(seasonPlayed[id]||0)+1;}
    const eligible=new Set(actual),bench=f.report.growthBench;
-   if(bench?.clubId===c.clubId&&Array.isArray(bench.ids)){
+   if(bench?.clubId===club&&Array.isArray(bench.ids)){
     for(const id of bench.ids)if(typeof id==="string"&&id)eligible.add(id);
    }
    for(const id of eligible)credits[id]=(credits[id]||0)+1;

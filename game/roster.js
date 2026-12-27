@@ -21,6 +21,7 @@
  function effective(career,p){const growth=root.FIFOSGrowth,trained=growth?.hasAllocations(career)?growth.apply(career,p):p;return root.FIFOSEnhancement?.player(career,trained)||trained;}
  function baseTeam(career,team){
   if(!team||!career)return team;
+  team=root.FIFOSJourney?.snapshot(career,team)||team;
   if(team.id!==career.clubId){
    for(const d of career.leagueDeals||[]){
     if(d.seller===team.id&&team.players.some(p=>p.id===d.player.id))team={...team,players:team.players.filter(p=>p.id!==d.player.id),startingXI:team.startingXI.map(id=>id===d.player.id?d.cover:id)};
@@ -49,9 +50,9 @@
    if(!fixed&&!slots)return player;
    return {...player,matchSkills:fixed?[fixed,slots?.[1]].filter(Boolean):slots.slice(0,2).filter(Boolean)};})};
  }
- function withTeam(career,team){let t=baseTeam(career,team);if(!t||!career)return t;t=root.FIFOSSquadDevelopment?.roster(career,t)||t;if(career.careerDevelopment&&root.FIFOSCareerDevelopment)t={...t,players:t.players.map(p=>root.FIFOSCareerDevelopment.project(career,p))};return t;}
+ function withTeam(career,team){let t=baseTeam(career,team);if(!t||!career)return t;t=root.FIFOSSquadDevelopment?.roster(career,t)||t;if(career.careerDevelopment&&root.FIFOSCareerDevelopment)t={...t,players:t.players.map(p=>root.FIFOSCareerDevelopment.project(career,p))};if(career.journey&&root.FIFOSJourney)t={...t,players:t.players.map(p=>root.FIFOSJourney.project(career,p))};return t;}
  function withLeague(career,league){
-  if(league&&career?.careerDevelopment&&root.FIFOSCareerDevelopment)return {...league,teams:league.teams.map(t=>withTeam(career,t))};
+  if(league&&(career?.journey||career?.careerDevelopment&&root.FIFOSCareerDevelopment))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(league&&career&&Object.keys(root.FIFOSSquadDevelopment?.read(career).loans||{}).length)return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(league&&career&&league.id!==career.leagueId&&(career.signings?.some(x=>league.teams.some(t=>t.id===x.seller))||career.sales?.some(x=>league.teams.some(t=>t.id===x.buyer))||career.leagueDeals?.some(x=>league.teams.some(t=>t.id===x.seller||t.id===x.buyer))))return {...league,teams:league.teams.map(t=>withTeam(career,t))};
   if(!league||league.id!==career?.leagueId||(!career.hiddenSkills&&!career.leagueDeals?.length&&!career.freeAgents?.length&&!career.signings?.length&&!career.sales?.length&&!recruits(career).length&&!clubCards(career).length&&!career.starAttempts?.length&&!root.FIFOSEnhancement?.ledger(career).levels.size&&!root.FIFOSGrowth?.hasAllocations(career)))return league;
@@ -263,5 +264,5 @@
   return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years,wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
    signings:[...(c.signings||[]),{seller,fee:old.fee,player,week,years,wage}]};
  }
- root.FIFOSRoster={reconcileOffice,LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
+ root.FIFOSRoster={baseTeam,reconcileOffice,LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);

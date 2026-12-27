@@ -295,10 +295,10 @@
   return {leagueResults:Object.fromEntries(world.map(l=>[l.id,fixtures(c,l,true).map(f=>[f.round,f.home,f.away,f.homeGoals,f.awayGoals,(f.report?.addedTime||f.addedTime)?.first?.minutes,(f.report?.addedTime||f.addedTime)?.second?.minutes])])),transfers:["sales","signings","leagueDeals"].flatMap(k=>(c[k]||[]).slice(c.transferStart?.[k]||0).map(d=>({...d,seller:d.seller||(k==="sales"?c.clubId:null),buyer:d.buyer||(k==="signings"?c.clubId:null)}))).map(d=>({playerId:d.player?.id,seller:d.seller,buyer:d.buyer,amount:d.fee??d.amount})),domesticChampion:c.crownCup?.champion,domestic:c.crownCup?.rounds?.map(r=>({...r,fixtures:r.fixtures.map(({report,kicks,...f})=>f)})),season:c.season,tables,moves,playoffs,europe,ownLeague:c.leagueId,newLeague,next,continental:europeArchive(c,base)};
  }
  function carry(c){
-  const own=c.fixtures.filter(f=>scored(f)&&[f.home,f.away].includes(c.clubId)),
+  const managed=root.FIFOSJourney?.managed(c)||c.fixtures.filter(f=>scored(f)&&[f.home,f.away].includes(c.clubId)).map(f=>({f,club:c.clubId})),own=managed.map(x=>x.f),
    cup=Object.entries(c.matchRewards||{}).filter(([k,r])=>k.startsWith(c.season+"|cup|")&&(r.ticket===1||r.careerMatch===true));
   const prev=c.seasonCarry||{},mgr=root.FIFOSPlayerPacks?.managerProgress(c,undefined,true),participation=root.FIFOSGrowth?.participation(c);
-  return {matches:(prev.matches||0)+own.length+cup.length,ep:(prev.ep||0)+own.reduce((n,f)=>n+300+(f.home===c.clubId?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals)*150,0)+cup.reduce((n,[,r])=>n+(r.ep||0),0),
+  return {matches:(prev.matches||0)+own.length+cup.length,ep:(prev.ep||0)+managed.reduce((n,{f,club})=>n+300+(f.home===club?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals)*150,0)+cup.reduce((n,[,r])=>n+(r.ep||0),0),
    managerMatches:mgr?.played??((prev.managerMatches||0)+own.length+cup.length),
    managerXP:mgr?.xp??((prev.managerXP||0)+own.length+cup.length),
    appearances:participation?.credits||prev.appearances||{},
@@ -313,6 +313,7 @@
   const {next,...history}=result;
   let out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
   if(root.FIFOSCareerDevelopment)out=root.FIFOSCareerDevelopment.rollover(c,out);
+  if(root.FIFOSJourney)out=root.FIFOSJourney.rollover(c,out);
   if(root.ClubDesk)out.discipline=root.ClubDesk.contractDiscipline(out);
   // Keep contracts, EP, cards, training, registered squad and transfer history.
   out.worldStrengths=Object.fromEntries(base.flatMap(l=>l.teams.map(t=>[t.id,strength(root.FIFOSRoster?.withTeam(out,t)||t)])));
