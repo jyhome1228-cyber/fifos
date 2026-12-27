@@ -150,6 +150,26 @@ export function sculpt(base,positions,shape,look){
    const calf=band(.21,.33,.39,.49,y);
    w-=.006*calf*(1-fade(-.054,.01,z));
   }
+  // Smooth jaw to nape, retaining the original hairline and eye positions.
+  if(y>1.49){
+   const throat=band(1.492,1.53,1.57,1.625,y);
+   const jaw=band(1.565,1.597,1.621,1.666,y);
+   u-=x*(.046*throat+.033*jaw);
+   v+=.005*jaw+.003*band(1.61,1.65,1.68,1.72,y);
+   w+=.004*jaw*fade(.01,.06,z)-.004*throat*fade(0,.05,z);
+  }
+  const delt=band(.10,.17,.205,.29,ax)*band(1.28,1.36,1.425,1.51,y);
+  u-=side*.006*delt;
+  v-=.009*delt*fade(.13,.22,ax);
+  // Blend shorts into the quadriceps, with a slight patellar bulge.
+  if(y>.18&&y<1.02){
+   const thigh=band(.50,.61,.73,.93,y)*(1-fade(.21,.26,ax));
+   const knee=band(.40,.47,.52,.58,y);
+   u+=side*(ax-.114)*(.048*thigh+.026*knee);
+   w+=.006*thigh*Math.tanh(21*z)+.005*knee*fade(-.01,.043,z);
+   w-=.007*band(.7,.81,.88,1.02,y)*(1-fade(-.09,0,z))*(1-fade(.14,.22,ax));
+   u-=side*(ax-.17)*.04*band(.18,.213,.24,.30,y);
+  }
   positions.setXYZ(i,u,v,w);
  }
  positions.needsUpdate=true;
