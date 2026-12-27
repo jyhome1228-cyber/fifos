@@ -520,7 +520,7 @@
    }
   }
   const cornerKick=release?.restart==="corner"&&release.kind==="pass";
-  if(release&&(cornerKick||release.restart==="penalty"||release.restart==="freekick"||release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20){
+  if(release&&(cornerKick||release.restart==="penalty"||release.restart==="freekick"||release.restart==="goalkick"||release.restart==="throw"||release.restart==="kickoff")&&release.age>=0&&release.age<.20&&!a.trail?.bend){
    const u=release.age/Math.max(.001,release.age+(toStep-at)*.1);
    ball.x=lerp(release.x,to.x,u);ball.y=lerp(release.y,to.y,u);
    ball.height=lerp(release.restart==="throw"?8.2:.48,to.height||0,u);
@@ -537,6 +537,26 @@
    restart=release.age<0?a.restart:null;
    if(restart){phase=a.phase;trail=null;}
    else if(cornerKick){phase=b.phase;trail=b.trail;}
+  }
+  // Restore the parabolic lift and late bend between recorded samples.
+  // Never interpolate through a block, a new possession or a goal-line cut.
+  const arc=b.trail;
+  if(arc?.bend&&arc.shot&&arc.restart==="freekick"&&!crossing&&!b.restart&&
+     (a.trail?.bend||release?.restart==="freekick"&&release.age>=0)){
+   const launch=!a.trail?.bend;
+   const x0=launch?release.x:from.x;
+   const duration=launch?release.age+(toStep-at)*.1:(toStep-fromStep)*.1;
+   const u=launch?clamp(release.age/Math.max(.001,duration),0,1):t;
+   const offset=x=>{
+    const k=clamp((x-arc.x)/(arc.goalX-arc.x||1),0,1);
+    return arc.bend*4*k*(1-k)*(.82+.36*k);
+   };
+   ball.y+=(offset(ball.x)-lerp(offset(x0),offset(to.x),u))/68;
+   ball.height+=4*4.9*duration*duration*u*(1-u);
+  }
+  if(restart?.direct&&restart.wall){
+   const age=lerp(a.restart?.setupAge??0,b.restart?.setupAge??a.restart?.setupAge??0,t);
+   restart={...restart,setupAge:age};
   }
   // Retain the goalmouth line-up through the exact contact and celebration.
   // Cut to the restart formation on the next instant, never interpolate across it.
@@ -574,6 +594,25 @@
     y:stridePosition(start.y,end.y,from.vy,p.vy,movement,seconds),
     vx:lerp(from.vx??0,p.vx??0,movement),vy:lerp(from.vy??0,p.vy??0,movement),active:false};
   });
+  // Move into the measured wall marks from staggered starting positions.
+  // Remove the last correction before the kick so collisions stay authoritative.
+  if(restart?.direct&&restart.wall&&Number.isFinite(restart.yaw)){
+   const {yaw,wall,setupAge:age}=restart,dx=Math.sin(yaw),dy=Math.cos(yaw);
+   for(const p of players){
+    const i=wall.indexOf(p.id);
+    if(i>=0){
+     const outer=i-(wall.length-1)/2;
+     const slide=1-smooth(clamp((age-.045*(i%3))/.82,0,1));
+     p.x+=(.25*dx-.22*outer*dy)*slide/105;
+     p.y+=(.25*dy+.22*outer*dx)*slide/68;
+    }
+    if(p.id===restart.takerId){
+     const behind=(restart.x-p.x)*105*dx+(restart.y-p.y)*68*dy;
+     const arc=.52*smooth(clamp((behind-.8)/2.3,0,1));
+     p.x-=dy*arc/105;p.y+=dx*arc/68;
+    }
+   }
+  }
   // A kick can occur halfway between recorded frames. Pass through the
   // recorded contact point rather than starting the ball before the swing.
   const hit=release?at-release.age*10:-1;

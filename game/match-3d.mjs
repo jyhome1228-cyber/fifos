@@ -183,7 +183,12 @@ export function freeKickFacing(slot,id,kick){
 
 // The wall protects the body, bends together and leaves the grass just
 // after impact. Drive the jump from match time, including paused frames.
-export function freeKickWallPose(slot,age){
+export function freeKickWallPose(slot,age,index=0,arrival=.28,setupAge=2){
+ const delay=[.012,-.018,.005,.027][index%4]||0;
+ const peak=arrival+delay;
+ const airborne=(age-peak)/.202;
+ const shuffle=1-smooth(.08,.87,setupAge);
+
  const weight=1-smooth(.43,.56,age);
  if(!weight)return;
  const joints=slot.wallBones??=["spine","head","upper_armR","forearmR","thighR","shinR","footR",
@@ -194,22 +199,28 @@ export function freeKickWallPose(slot,age){
  // The normal per-slot restore pass runs before mixing the next gait.
  for(let i=0;i<joints.length;i++)joints[i][1].copy(joints[i][0].quaternion);
  slot.groundPose=joints;
- const lift=Math.max(0,1-((age-.28)/.22)**2);
- const crouch=smooth(-.18,-.04,age)*(1-smooth(-.04,.065,age));
- const land=smooth(.45,.51,age)*(1-smooth(.51,.56,age));
- const bend=.27*crouch+.14*land-.065*lift;
+ const lift=Math.max(0,1-airborne*airborne);
+ const crouch=smooth(peak-.47,peak-.30,age)*(1-smooth(peak-.30,peak-.18,age));
+ const land=smooth(peak+.165,peak+.21,age)*(1-smooth(peak+.21,.56,age));
+ const bend=.29*crouch+.19*land-.055*lift;
+ const step=shuffle*Math.sin(15*setupAge+index*.76);
+ joints[0][0].rotateZ(.062*step);
+ joints[1][0].rotateY(.16*step+.095*lift*(index%2?1:-1));
  joints[0][0].rotateX(.085*weight+.48*bend);
  joints[1][0].rotateX(.075*weight-.48*bend);
  for(let i=2;i<=7;i+=5){
   const side=i===2?-1:1;
   joints[i][0].rotateX(-.405*weight);
   joints[i+1][0].rotateZ(side*.48*weight);
-  joints[i+2][0].rotateX(-bend);
+  joints[i][0].rotateZ(side*(.12*crouch+.19*lift));
+  joints[i+1][0].rotateX(-.28*weight-.19*lift);
+  joints[i+2][0].rotateZ(.105*step);
+  joints[i+2][0].rotateX(-bend-.13*Math.max(0,side*step));
   joints[i+3][0].rotateX(2*bend);
   joints[i+4][0].rotateX(-bend);
  }
  // Compensate both leg links as the knees load to keep the boots planted.
- slot.root.position.y+=.24*lift+slot.avatar.scale.x*.768*(Math.cos(.27+bend)-Math.cos(.27));
+ slot.root.position.y+=(.247+.021*(index%3))*lift+slot.avatar.scale.x*.768*(Math.cos(.27+bend)-Math.cos(.27));
 }
 
 const cornerDelivery=release=>release?.kind==="pass"&&release.restart==="corner";
@@ -964,7 +975,10 @@ function applyConstants(avatar,constants){
    if(chip&&!reduce&&mode==="broadcast")snap.chip=chip;
    const direct=!scorer&&(model.release?.restart==="freekick"&&model.release.kind==="shot"?model.release:
     model.restart?.kind==="freekick"&&model.restart.direct?model.restart:null);
-   if(direct&&mode==="broadcast")snap.freeKick=direct;
+   // The release pose expires before a longer shot reaches the keeper.
+   // Stay on the same axis until the flight actually ends.
+   const angle=direct||(!scorer&&!model.restart&&model.trail?.bend?model.trail:null);
+   if(angle&&mode==="broadcast")snap.freeKick=angle;
    const corner=!scorer&&(model.restart?.kind==="corner"?model.restart:
     model.trail?.restart==="corner"?model.trail:cornerDelivery(model.release)?model.release:null);
    if(corner&&mode==="broadcast")snap.corner=corner;
@@ -1160,8 +1174,16 @@ function applyConstants(avatar,constants){
     const guarding=p.position==="GK"&&!scorer&&!model.restart&&!preparing&&!release&&
      !falling&&!tackling&&!leaping&&!bracing&&!keeper?.claim&&p.id!==b.carrierId&&
      (b.side!==p.side||keeper?.parry);
-    const setFeet=guarding?(1-smooth(5,16,range))*(1-.58*smooth(2,6,p.speed))*
-     (1-smooth(1.9,3.1,b.worldY))*(1-(keeper?.weight||0)):0;
+    // Set both feet as the taker accelerates. Directional commitment
+    // still belongs to the recorded save or failed attempt.
+    const screen=direct&&p.position==="GK"&&!scorer&&!keeper&&range<34&&
+     p.dir*Math.sin(direct.wallYaw??direct.yaw)<0;
+    const ready=screen?(direct.kind==="freekick"?
+     .38*smooth(0,.75,direct.setupAge??1)+.42*smooth(1.1,1.56,direct.setupAge??1):
+     (.78+.2*smooth(-.16,.04,direct.age))*(1-smooth(.10,.46,direct.age))):0;
+    if(screen)poseHeading+=angleDelta(poseHeading,Math.atan2(bx,bz))*ready;
+    const setFeet=Math.max(ready,guarding?(1-smooth(5,16,range))*(1-.58*smooth(2,6,p.speed))*
+     (1-smooth(1.9,3.1,b.worldY))*(1-(keeper?.weight||0)):0);
     // A keeper retreating to the line shuffles while watching the ball.
     if(!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
      const facing=p.dir*Math.PI/2;
@@ -1260,7 +1282,8 @@ function applyConstants(avatar,constants){
     const age=strike?.age??0,placed=strike?.placed||passKick&&!release.cross;
     // Anchor the instep at age zero. The support knee loads before
     // contact and the opposite arm steadies the follow-through.
-    const shotDrive=strike?.kind==="shot"&&!strike.restart&&!strike.volley&&!strike.chip&&
+    const deadStrike=strike?.restart==="freekick";
+    const shotDrive=strike?.kind==="shot"&&(!strike.restart||deadStrike)&&!strike.volley&&!strike.chip&&
      !tackling&&!falling&&!leaping&&!inWall&&!preparing?(placed?.52:1):0;
     const loadLeg=shotDrive*smooth(-.39,-.17,age)*(1-smooth(-.17,-.015,age));
     const swingLeg=shotDrive*smooth(.012,.13,age)*(1-smooth(.13,.42,age));
@@ -1275,7 +1298,7 @@ function applyConstants(avatar,constants){
      (strike.chip?1:.68)*smooth(-.13,.025,age)*(1-smooth(.045,.27,age)):0;
     // Convert the world-space bend to the kicker's left/right side.
     const bendSide=strike?.curl&&!passKick?Math.sign(strike.curl)*(Math.sin(strike.yaw)>=0?1:-1):0;
-    const wrap=bendSide*clamp(Math.abs(strike?.curl||0)/1.22,.5,1)*smooth(-.24,.025,age)*(1-smooth(.10,.42,age));
+    const wrap=bendSide*(deadStrike?1.24:1)*clamp(Math.abs(strike?.curl||0)/1.22,.5,1)*smooth(-.24,.025,age)*(1-smooth(.10,.42,age));
     const coil=strike?.volley?smooth(-.34,-.14,age)*(1-smooth(-.14,.015,age)):0;
     const highBoot=strike?.volley?clamp((strike.height-.12)*.94,.14,.96)*smooth(-.29,-.015,age)*(1-smooth(.08,.43,age)):0;
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
@@ -1303,7 +1326,7 @@ function applyConstants(avatar,constants){
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
     if(slot.hair)slot.hair.visible=slot.hasHairModel&&pixels>=26;
-    const featured=appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
+    const featured=inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,
     // including software WebGL. Keep the broadcast budget unchanged.
@@ -1427,7 +1450,8 @@ function applyConstants(avatar,constants){
      joints[6][0].rotateX(pump);
      joints[7][0].rotateX(-pump);
     }
-    if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age);
+    if(inWall)freeKickWallPose(slot,direct.kind==="freekick"?-1:direct.age,
+     direct.wall.indexOf(p.id),direct.wallTime,direct.setupAge);
     if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
     if(p.cheer&&!finishing){slot.cheerVariant=p.cheerVariant;celebratePose(slot,cheer/1000,p.cheer===2);}
     if(preparing)onGlove=applyPenaltyPose(slot,pk,displayBall,radius)||onGlove;
