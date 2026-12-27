@@ -5,7 +5,7 @@ import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62';
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
-import {prepareLook,applyLook} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63';
+import {prepareLook,applyLook,faceSource,faceDetail} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
@@ -37,13 +37,14 @@ function loadingFrame(){
 }
 // Idle preloading and the first mount share one job, even when the user
 // skips the intro. The source bitmap is released only after the final copy.
-let neutralAtlas;
+let neutralAtlas,portraitSource;
 function cleanAtlas(original){
  return neutralAtlas??=prepareAtlas(original).catch(error=>{neutralAtlas=null;throw error;});
 }
 async function prepareAtlas(original){
   const sliced=constrainedStart(window.navigator,document.wasDiscarded);
   const im=original.image;
+  portraitSource=faceSource(im);
   if(sliced){
    const ready=await workerAtlas(im);
    if(ready){original.image=ready;im.close?.();return ready;}
@@ -763,7 +764,7 @@ function applyConstants(avatar,constants){
   // broadcast frames keep the small atlas, including substitutes.
   const portraits=[];
   let fullSource;
-  function closeTexture(slot,index){
+  function closeTexture(slot,index,mood='neutral'){
    let entry=portraits[index];
    if(!entry){
     const jersey=document.createElement('canvas');
@@ -777,8 +778,24 @@ function applyConstants(avatar,constants){
     entry.kit=base.full??=kitTexture(fullSource,base.hex,base.shortHex);
     entry.owner=slot;entry.base=base;entry.look=slot.look;entry.number=null;entry.dirty=false;
    }
+   const repaint=entry.number!==slot.number;
    shirt(entry,slot.number);
-   slot.skin.material.map=entry.skin.material.map;
+   if(index!==0||!portraitSource){
+    slot.skin.material.map=entry.skin.material.map;return;
+   }
+   // Only one featured player needs native face texels at a time.
+   if(!entry.detail){
+    const c=document.createElement('canvas');c.width=1312;c.height=1199;
+    entry.detail=collect(makeTexture(c,sourceMesh.material.map));
+    entry.ctx=c.getContext('2d',{willReadFrequently:true});
+   }
+   if(repaint||entry.mood!==mood){
+    entry.ctx.drawImage(entry.jersey,0,0,1312,1199);
+    faceDetail(entry.ctx,portraitSource,slot.look,mood);
+    entry.detail.needsUpdate=true;
+    entry.mood=mood;
+   }
+   slot.skin.material.map=entry.detail;
   }
   const home=colors?.home||'#b52035',away=colors?.away||'#163469';
   const kits={};
@@ -1488,8 +1505,8 @@ function applyConstants(avatar,constants){
     // Avoid medium meshes on tiny subjects even when they have possession.
     const medium=detail&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
     const mainFace=p.id===(scorer?.id??focusId);
-    if(close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&(mainFace||portraitCount<1)){
-     closeTexture(slot,mainFace?0:1);
+    if(!options.medical&&close&&pixels>(slot.fullKit?121:135)&&(mainFace||slot.kit.width<512&&portraitCount<1)){
+     closeTexture(slot,mainFace?0:1,scorer?.id===p.id?'goal':'neutral');
      if(!mainFace)portraitCount++;
      slot.fullKit=true;
     }else slot.fullKit=false;
@@ -1946,7 +1963,7 @@ function applyConstants(avatar,constants){
     const injured=players.find(p=>p.id===options.medical.event.playerId);
     if(injured){
      shirt(injured,injured.number??1);
-     if(injured.kit.width<512)closeTexture(injured,0);
+     closeTexture(injured,0,options.medical.ms>=540?'pain':'neutral');
     }
     if(!medics){
      fullSource??=kitSource(atlas,false);
