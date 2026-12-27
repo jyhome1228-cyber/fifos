@@ -2809,7 +2809,7 @@ function handleCardTransfer(b){
 }
 function bulkCardToolbar(){
  const n=packUI.bulkIds?.length||0,on=!!packUI.bulkMode;
- return '<section class="bulk-card-tools" aria-label="선수단 일괄 등록"><div><strong>일괄 선수단 등록</strong><span data-bulk-card-count role="status">'+(on?n+' / 10명 선택':'최대 10명 선택')+'</span></div><div><button type="button" data-bulk-card-toggle aria-pressed="'+on+'">'+(on?'선택 취소':'여러 선수 선택')+'</button><button type="button" class="bulk-card-submit" data-bulk-card-submit '+(!on||!n?'disabled':'')+' '+(!on?'hidden':'')+'>선수단 등록 ('+n+'명)</button></div></section>';
+ return '<section class="bulk-card-tools" aria-label="카드 일괄 관리"><div><strong>카드 일괄 관리</strong><span data-bulk-card-count role="status">'+(on?n+' / 10명 선택':'최대 10명 선택')+'</span></div><div><button type="button" data-bulk-card-toggle aria-pressed="'+on+'">'+(on?'선택 취소':'선수단 일괄 등록')+'</button><button type="button" data-bulk-sale '+(on||!packPlayers?'disabled':'')+'>일괄 판매</button><button type="button" class="bulk-card-submit" data-bulk-card-submit '+(!on||!n?'disabled':'')+' '+(!on?'hidden':'')+'>선수단 등록 ('+n+'명)</button></div></section>';
 }
 function bulkCardEligible(){
  const c=state.career,existing=new Set((byClub(c.clubId)?.players||[]).map(p=>p.id.replace(/^PACK-/,"")));
@@ -2852,6 +2852,16 @@ async function commitBulkCards(){
 function handleBulkCard(b){
  if(state.page!=="dashboard"||state.tab!=="cards")return false;
  const d=b.dataset;
+ if(d.bulkSale!==undefined){
+  if(!packPlayers||packUI.bulkMode||bulkCardBusy)return true;
+  const prev=state.career;
+  FEStars.openSale(el,prev,packPlayers,base,(next,count,total)=>{
+   if(state.tab!=="cards"||state.career!==prev)throw Error("카드 목록이 변경됐습니다. 다시 선택하세요.");
+   core.update(careerStorage(),prev,next);state.career=next;readSaves();
+   packUI.error="";packUI.reveal=null;packUI.notice=count+"장 판매 완료 · +"+num(total)+" EP";render();
+  });
+  return true;
+ }
  if(d.bulkCardToggle!==undefined){packUI.bulkMode=!packUI.bulkMode;packUI.bulkIds=[];syncBulkCards();return true;}
  if(d.bulkCardSubmit!==undefined){commitBulkCards();return true;}
  const id=d.packPlayer||d.clubCardRegister;
