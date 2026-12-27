@@ -2714,13 +2714,13 @@
      // to the new diagonal runs; keep the old odds at full extension.
      const square=f.chance==="one-on-one"?clamp((2.65-dist)/1.1,0,1):0;
      const base=penalty ? .22 : f.volley ? .61 : f.restart==="freekick" ? .64 : f.header ? .64 :
-      f.chance==="one-on-one" ? .535+.086*square-.184*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .645;
+      f.chance==="one-on-one" ? .535+.086*square-.184*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
      // A second effort before the keeper gets set is harder to hold.
      const recovery=w.parry?.id===p.id?clamp((w.parry.rise+.64-w.time)/.9,0,1):0;
      // A set keeper sees ordinary long shots earlier. Keep the existing
      // save model for breaks, set pieces, first-time hits and loose balls.
      const setBonus=f.chance==="open-play"&&!f.volley&&!recovery?
-      .045*clamp((distance(f.origin,goal(f.dir))-9)/7,0,1):0;
+      .065*clamp((distance(f.origin,goal(f.dir))-9)/7,0,1):0;
      // A keeper at full stretch has less time to close his hands.
      // Preserve central catches and the separate penalty model.
      const stretch=clamp((dist-.3)/1.6,0,1);
