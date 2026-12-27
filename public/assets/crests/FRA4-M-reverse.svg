@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Briques d’Albi</title>
+<path d="M200 9L365 83V248Q365 333 200 391Q35 333 35 248V83Z" fill="#FFE0A2" stroke="#AB4330" stroke-width="8"/>
+<path d="M200 28L348 94V246Q348 320 200 372Q52 320 52 246V94Z" fill="none" stroke="#AB4330" stroke-width="3"/>
+<path fill="#AB4330" d="M95 274V157a105 105 0 0 1 210 0v117h-46V157a59 59 0 0 0-118 0v117z"/>
+<g stroke="#FFE0A2" stroke-width="7" fill="none">
+<path d="M95 177h46m-46 34h46m-46 34h46m118-68h46m-46 34h46m-46 34h46"/>
+<path d="M107 110l38 23m-13-60l23 38m15-54l11 44m19-49v46m30-41l-11 44m49-28l-23 38m48-1l-38 23"/>
+</g>
+<path d="M174 274v-70h52v70" fill="#AB4330"/>
+<path d="M164 204h72l-36-50z" fill="#AB4330"/>
+<path d="M189 217h22v57h-22z" fill="#FFE0A2"/>
+<path transform="translate(20 15) scale(.9)" fill="#AB4330" fill-rule="evenodd" d="M110 295h22q22 0 22 13 0 9-8 12 11 3 11 14 0 16-24 16h-23zm14 11v9h9q7 0 7-5t-7-4zm0 20v13h10q9 0 9-7t-9-6z M194 295q28 0 28 27 0 14-9 22l10 9-9 10-12-14q-4 1-8 1-28 0-28-28t28-27zm0 12q-13 0-13 15t13 16q13 0 13-16t-13-15z M258 295h14l23 55h-15l-4-12h-22l-5 12h-14zm6 13-7 19h14z"/>
+</svg>
