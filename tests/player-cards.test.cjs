@@ -25,7 +25,7 @@ assert.doesNotMatch(C.art(oldMoment,t,base,{caption:"ONE MOMENT"}),/ONE MOMENT/)
 assert.match(C.art(oldMoment,t,base),/원 모먼트/);
 const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null}};
 const ctx=vm.createContext({URL,console,document:{addEventListener(){},getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){}});ctx.window=ctx;
-for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches","growth"])vm.runInContext(read("game/"+n+".js"),ctx);
+for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches","growth","development"])vm.runInContext(read("game/"+n+".js"),ctx);
 vm.runInContext(read("player-cards.js"),ctx);vm.runInContext(read("data/player-profiles.js"),ctx);
 const league=ctx.FIFOSCore.world([raw])[0],career=ctx.FIFOSCore.createCareer("테스트",league,t.id,"test-frame"),plan=ctx.FIFOSLineup.defaultPlan(t);
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__frame={setup(c,l){state.page="dashboard";state.career=c;leagues=[l];},squad:(s,l,t,p)=>squadPanel(s,l,t,p),tactics:(s,t)=>lineupPanel(s,t),select(id){state.lineupCandidate=id;state.squadSelected=id;},selectForPlan(s,t,plan,id,previous){state.slotIndex=previous;selectLineupPlayer(s,t,plan,id);return state.slotIndex;},place:(s,t,p,plan)=>placementActions(s,t,p,plan),stars:t=>starCards(t),detail:(s,l,t,p,plan)=>squadDetail(s,l,t,p,plan),highlights:f=>highlightPanel(f)};',ctx);
