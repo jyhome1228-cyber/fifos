@@ -47,7 +47,7 @@ try {
  await info.scrollIntoViewIfNeeded();
  await page.screenshot({path:'weather-'+kind+'-venue.jpg'});
  await click('[data-action="prematch-kickoff"]');await active();
- const first=await metrics();
+ await page.waitForFunction(()=>Number(document.querySelector("#broadcast-pitch3d")?.dataset.players)===22);const first=await metrics();
  assert.equal(first.weather,kind);assert.equal(Number(first.players),22);
  if(!['clear','cloud'].includes(kind))assert.ok(+first.precipitation>0);
  await click('[data-speed="4"]');
