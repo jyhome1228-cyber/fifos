@@ -101,9 +101,11 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // A standing poke peaks on contact, a miss takes longer to pull back.
  const missed=challenge.kind==="missed-tackle";
  const speed=T.MathUtils.clamp((challenge.closing||0)/7,0,1);
- const t=clean?age*(1.04+.16*speed)+.105:missed?age*.91+.075:
+ // A running miss carries the defender beyond the ball before the
+ // planted palm and folded knee return him to the run.
+ const t=missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.61):clean?age*(1.04+.16*speed)+.105:missed?age*.91+.075:
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
- const reachLoad=clean?.64+.23*smooth(.62,1.68,challenge.reach??1.4):missed?.91:1;
+ const reachLoad=clean?.64+.23*smooth(.62,1.68,challenge.reach??1.4):missed?(sliding?1:.91):1;
  const w=reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
   (1-(keys===reach?smooth(.22,.48,t):smooth(1.025,1.24,t)));
  resetContact(slot);
