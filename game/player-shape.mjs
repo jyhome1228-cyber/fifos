@@ -8,13 +8,14 @@ export function buildFor(p){
  const mass=Number.isFinite(p.weightKg)?clamp(p.weightKg,45,125):23*(height/100)**2;
  const bmi=mass/(height/100)**2;
  let h=2166136261;for(const c of String(p.id))h=Math.imul(h^c.charCodeAt(0),16777619);
+ h=Math.imul(h^(h>>>16),0x7feb352d);h=(h^(h>>>15))>>>0;
  const width=clamp(1+(bmi-23)*.018,.91,1.11);
- return {scale:height/179,width,face:.972+(h>>>8&255)*.00025,jaw:.94+(h>>>16&255)*.00044,
-  cut:(h>>>24)%5,tilt:((h&255)-127)*.000055};
+ return {scale:height/179,width,face:.95+(h>>>8&255)*.0004,jaw:.91+(h>>>16&255)*.00068,
+  bridge:((h>>>4&15)-7.5)/7.5,brow:((h>>>12&15)-7.5)/7.5,chinLength:((h>>>20&15)-7.5)/7.5,cut:(h>>>24)%7,tilt:((h&255)-127)*.000055};
 }
 export function sculpt(base,positions,shape,look){
  const {width,face,jaw,cut,tilt}=shape;
- const bulk=width-1,volume=look?.bald?-.006:[-.004,.006,.017,.026,.012][cut];
+ const bulk=width-1,volume=look?.bald?-.006:[-.005,.005,.018,.024,.013,.021,.009][cut];
  for(let i=0;i<base.count;i++){
   const x=base.getX(i),y=base.getY(i),z=base.getZ(i),ax=Math.abs(x),side=Math.sign(x);
   let u=x,v=y,w=z;
@@ -28,13 +29,30 @@ export function sculpt(base,positions,shape,look){
    const cheek=band(1.62,1.65,1.666,1.69,y)*band(.012,.033,.053,.078,ax);
    const socket=band(1.66,1.675,1.683,1.696,y)*band(.008,.023,.04,.06,ax);
    const throat=band(1.50,1.53,1.555,1.596,y);
-   const crown=fade(1.70,1.79,y),raised=volume*crown;
+   const crown=fade(1.70,1.79,y);
+   // Cropped, crew, left/right part, textured, swept back and flat top.
+   const sweep=cut===2?1:cut===3?-1:0;
+   let raised=volume*crown;
+   if(!look?.bald&&crown>0){
+    const fringe=fade(-.025,.05,z),part=1-fade(0,.017,Math.abs(x-sweep*.029));
+    if(sweep)raised+=crown*(.008*fringe-.011*part-.10*x*sweep);
+    if(cut===4)raised+=crown*(.005*Math.sin(164*x+83*z)+.004*Math.cos(187*z));
+    if(cut===5)raised+=.015*fringe*band(1.70,1.747,1.77,1.80,y);
+    if(cut===6)raised+=crown*Math.min(.016,ax*.27);
+   }
    u=x*(1+(.948*face-1)*head+(jaw-1)*chin+.06*chin+raised*2)+tilt*crown*.4;
    v=y-.006*head+raised-.006*chin*front-.103*z*head;
    w=z*(1+.043*head)+.015*head+front*(.014*chin+.014*nose+.009*band(1.68,1.71,1.73,1.78,y))
      -.018*head*(1-fade(-.075,-.023,z));
    u+=x*(.035*cheek-.065*throat-.055*chin*front);
    // Align the forehead above the chin and soften the neck-to-jaw transition.
+   const lips=band(1.596,1.61,1.625,1.642,y)*(1-fade(.012,.036,ax));
+   w+=front*(.005*nose*(shape.bridge||0)+.003*lips+.003*(shape.brow||0)*socket);
+   v+=front*(.004*socket*(shape.brow||0)-.005*chin*(shape.chinLength||0));
+   if(!look?.bald){
+    u-=.006*sweep*crown;
+    if(cut===5)w-=.012*crown;
+   }
    const forehead=fade(1.65,1.765,y);
    w+=.020*forehead+.008*chin*front-.004*nose*front;
    v-=.006*chin*front;
