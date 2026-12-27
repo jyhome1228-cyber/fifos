@@ -124,7 +124,7 @@ try{
  await menu();await click('[data-legend-series="star-challenger"]');
  if(!await page.locator('[data-legend-owned]').isChecked())await page.locator('[data-legend-owned]').check();
  assert.equal(await page.locator('.legend-catalog-card').count(),1);
- assert.match(await page.locator('.legend-card-status').innerText(),/보유 중/);
+ assert.match(await page.locator('.legend-card-status').innerText(),/선수단 등록/);
  assert.match(await page.locator('.legend-catalog-head').innerText(),/1 \/ 418/);
  await checkCard('challenger');await width();await photo('owned');
  const results=await page.evaluate(()=>{

@@ -56,7 +56,7 @@
    mountingPitch=null;done();
   }
  }
- function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
+ function rendererModule(){if(!modulePromise)modulePromise=import(new URL("match-3d.mjs?v=athlete9-goal11-carry6-keeper8-duels9-transition10-attack11-finish12-skill13-crew14-touch15-fe15-series16-flow17-ready16-whistle18-bulkbench1-boot17-touch20-rebound21-balance22-play18-queue18-memory24-pace25-corner19-duel26-aerial20-shape27-mark28-box21-pitch21-motion31-run32-fence33-pk22-order34-face35-neck36-ear37-stride37-tackle38-face40-dribble39-frame41-pass42-tv2-scan42b-pass43-volley43-arm45-finish48",script).href).catch(e=>{modulePromise=null;throw e;});return modulePromise;}
  function preload(s){
   return rendererModule().then(m=>{
    const assets=m.preload();

@@ -1521,7 +1521,7 @@
   // through an open lane. Commit to the run before entering finishing range.
   // A shoulder-to-shoulder chase is not cover. Project the defender
   // onto the actual line of the finish, excluding runners already beaten.
-  const channel=p.row>0&&d<23&&dy<10&&forward>1.5&&defenders.every(o=>{
+  const channel=p.row>0&&d<24&&dy<10&&forward>1.5&&defenders.every(o=>{
    const dx=o.x-p.x,oy=o.y-p.y,u=(dx*vx+oy*vy)/l2;
    return dx*p.dir<-.25||u<0||u>1.04||Math.hypot(dx-u*vx,oy-u*vy)>1.85+.75*u;
   });
@@ -1555,6 +1555,9 @@
   if(c.through&&c.d>17.5&&c.pressure>4&&c.keeper&&distance(p,c.keeper)>10&&p.hold<.85)return false;
   if(clearShot||c.through&&c.d<16)return p.hold>.19;
   if(c.through)return false;
+  // An unmarked shooter just outside the box can bend one around
+  // a wide covering defender after planting the support foot.
+  if(c.d>=21&&c.d<24&&c.dy>=10&&c.dy<15&&c.clear&&c.pressure>4&&p.shoot>=72&&p.hold>.48&&time-p.lastShot>cooldown)return true;
   if(p.hold<=.37||time-p.lastShot<=cooldown)return false;
   // Outside ordinary finishing distance, only a genuinely open, central
   // opportunity for a strong shooter can justify a rare speculative effort.
@@ -1592,12 +1595,12 @@
    // Keep composed finishes on the exposed side when the keeper commits.
    // Lateral error can still beat the post from tight or pressured angles.
    const margin=clamp((Math.abs(projected)-.35)/1.5,0,1);
-   const placedSide=sign*clamp(sign*placed,.85,3.24);
+   const placedSide=sign*clamp(sign*placed,1.28,3.24);
    const finish=rounded?clamp(placed,-2,2):lerp(placed,placedSide,margin*settled);
    // A rushed finish may still miss, but avoid aiming several metres
    // wide or cutting back through a committed keeper on a clean break.
    const rushed=sign*(point.y-34);
-   const target=lerp(rushed,sign*finish,rounded?1:settled);
+   const target=lerp(rushed,sign*finish,rounded?1:.16+.84*settled);
    const outer=target>3.05?3.05+(target-3.05)*.66:target;
    point.y=34+sign*clamp(outer,rounded?-2:margin*.75,4.25);
   }else if(!set&&!one&&!sitter&&d<19){
@@ -1608,7 +1611,7 @@
   }
   if(sitter){
    const open=!g||depth(g,g.dir)>c.forward+.2||Math.abs(projected)>3.4;
-   point.y=34+sign*(open?.65:2.05)+clamp(error*.16,-1,1);
+   point.y=34+sign*(open?.65:2.32)+clamp(error*.16,-1,1);
   }
   // On a controlled rebound, pass the ball past the recovering body.
   // The shot still has to clear any defender, the keeper and the line.
@@ -2149,7 +2152,7 @@
      // A close shot arrives before a full dive. Keep a blocking radius
      // for the body, then allow extension only after the keeper reacts.
      const time=Math.max(0,f.age-DT+u*DT);
-     const extension=Math.max(0,time-.14+skillDelta(p.reflexes)*.0015);
+     const extension=Math.max(0,time-.165+skillDelta(p.reflexes)*.0015);
      if(f.chip){
       // A keeper at full vertical stretch has little lateral reach.
       // Once a chip has passed overhead, it cannot be caught from behind.
@@ -2160,7 +2163,7 @@
      // The keeper can spread their arms/leg before the full dive. Reach
      // grows with actual keeper skill and available reaction time, keeping
      // a powerful placed finish dangerous without making it unstoppable.
-     const block=1.14+skillDelta(p.keeper)*.008;
+     const block=1.10+skillDelta(p.keeper)*.008;
      const diveSpeed=6.0+skillDelta(p.reflexes)*.014;
      if(lateral>block+extension*diveSpeed)continue;
     }
@@ -2171,7 +2174,7 @@
     if(keeper){
      const penalty=f.restart==="penalty";
      const base=penalty ? .22 : f.volley ? .61 : f.restart==="freekick" ? .64 : f.header ? .64 :
-      f.chance==="one-on-one" ? .565-.155*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
+      f.chance==="one-on-one" ? .535-.184*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
      // A second effort before the keeper gets set is harder to hold.
      const recovery=w.parry?.id===p.id?clamp((w.parry.rise+.64-w.time)/.9,0,1):0;
      const matchup=penalty ? 0 : .008+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
