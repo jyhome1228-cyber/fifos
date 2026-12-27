@@ -1,0 +1,1208 @@
+{
+  "rosterPath": "staging/fra3/FRA3-H.json",
+  "id": "FRA3-H",
+  "code": "H",
+  "country": "France",
+  "city": "Annecy",
+  "name": "Cristal d’Annecy",
+  "nameKo": "크리스탈 다네시",
+  "shortName": "CAN",
+  "primaryColor": "#00A5C1",
+  "secondaryColor": "#072940",
+  "stadium": {
+    "id": "FRA3-H-STADIUM",
+    "name": "Parc du Cristal",
+    "city": "Annecy",
+    "capacity": 13700,
+    "fictional": true
+  },
+  "targetRating": 71,
+  "crestPlan": "호수에 비친 설산",
+  "foundedYear": 1936,
+  "history": "Founded in 1936 on the shores of Lake Annecy, the club chose the reflection of the snowy Alps as its crest.",
+  "historyKo": "1936년 안시호 기슭에서 창단했다. 호수에 비친 알프스의 눈 덮인 봉우리를 엠블럼에 담았다.",
+  "formation": "4-3-3",
+  "kitPlan": {
+    "home": "Cyan with navy raglan sleeves and crew collar",
+    "goalkeeper": "Yellow",
+    "branding": false
+  },
+  "crest": {
+    "primaryPath": "public/assets/crests/FRA3-H.svg",
+    "reversePath": "public/assets/crests/FRA3-H-reverse.svg",
+    "format": "svg",
+    "viewBox": "0 0 400 400",
+    "motif": "Snowy mountains reflected in Lake Annecy",
+    "shape": "HEXAGON"
+  },
+  "rivalries": [
+    {
+      "id": "FRA3-RIV-4",
+      "teamIds": [
+        "FRA3-G",
+        "FRA3-H"
+      ],
+      "nameKo": "사부아 더비",
+      "type": "REGIONAL_DERBY"
+    }
+  ],
+  "startingXI": [
+    "FRA3-H-01",
+    "FRA3-H-04",
+    "FRA3-H-02",
+    "FRA3-H-03",
+    "FRA3-H-11",
+    "FRA3-H-05",
+    "FRA3-H-06",
+    "FRA3-H-14",
+    "FRA3-H-09",
+    "FRA3-H-08",
+    "FRA3-H-07"
+  ],
+  "portraitSheets": [
+    {
+      "path": "public/assets/players/fra3/H-01.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 342044,
+      "sha256": "349d7e752ac485d62da6b0b2364c86ab4bac36a576f3e8b199c9c0d58a2744e7"
+    },
+    {
+      "path": "public/assets/players/fra3/H-02.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 412056,
+      "sha256": "e64188a3fe9f61f99f01843ef504deb1bbc8e067b48da7567c0fde5dc758f0f2"
+    },
+    {
+      "path": "public/assets/players/fra3/H-03.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 408484,
+      "sha256": "d1535401dafec9b98d494413d8888ebaf19dcbf0eb573299956ee1addf18aad0"
+    }
+  ],
+  "players": [
+    {
+      "id": "FRA3-H-01",
+      "name": "Gaspard Montfort",
+      "nameKo": "가스파르 몽포르",
+      "nationality": "France",
+      "squad": 1,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 33,
+      "birthDate": "1993-01-10",
+      "shirtNumber": 1,
+      "overall": 73,
+      "stats": {
+        "diving": 71,
+        "handling": 73,
+        "kicking": 70,
+        "reflexes": 74,
+        "positioning": 75
+      },
+      "haircut": 0,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-02",
+      "name": "Ibrahima Sarré",
+      "nameKo": "이브라히마 사레",
+      "nationality": "Senegal",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 28,
+      "birthDate": "1998-08-19",
+      "shirtNumber": 4,
+      "overall": 72,
+      "stats": {
+        "pace": 64,
+        "shooting": 40,
+        "passing": 67,
+        "dribbling": 62,
+        "defending": 76,
+        "physical": 79
+      },
+      "haircut": 1,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-03",
+      "name": "Quentin Ravier",
+      "nameKo": "캉탱 라비에",
+      "nationality": "France",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 29,
+      "birthDate": "1997-03-06",
+      "shirtNumber": 5,
+      "overall": 73,
+      "stats": {
+        "pace": 64,
+        "shooting": 45,
+        "passing": 62,
+        "dribbling": 62,
+        "defending": 78,
+        "physical": 79
+      },
+      "haircut": 5,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-04",
+      "name": "Côme Bresson",
+      "nameKo": "콤 브레송",
+      "nationality": "France",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "RB",
+        "LM"
+      ],
+      "age": 22,
+      "birthDate": "2004-10-15",
+      "shirtNumber": 3,
+      "overall": 70,
+      "stats": {
+        "pace": 77,
+        "shooting": 51,
+        "passing": 72,
+        "dribbling": 65,
+        "defending": 70,
+        "physical": 67
+      },
+      "haircut": 7,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-05",
+      "name": "Adel Meziane",
+      "nameKo": "아델 메지안",
+      "nationality": "France",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CDM",
+      "secondaryPositions": [
+        "CM",
+        "CB"
+      ],
+      "age": 28,
+      "birthDate": "1998-05-02",
+      "shirtNumber": 6,
+      "overall": 74,
+      "stats": {
+        "pace": 69,
+        "shooting": 58,
+        "passing": 74,
+        "dribbling": 69,
+        "defending": 76,
+        "physical": 79
+      },
+      "haircut": 7,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-06",
+      "name": "Baptiste Violland",
+      "nameKo": "바티스트 비올랑",
+      "nationality": "France",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 25,
+      "birthDate": "2001-12-11",
+      "shirtNumber": 8,
+      "overall": 71,
+      "stats": {
+        "pace": 63,
+        "shooting": 67,
+        "passing": 79,
+        "dribbling": 75,
+        "defending": 64,
+        "physical": 63
+      },
+      "haircut": 9,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-07",
+      "name": "Florian Nsimba",
+      "nameKo": "플로리앙 은심바",
+      "nationality": "France",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "RW",
+      "secondaryPositions": [
+        "RM",
+        "LW"
+      ],
+      "age": 24,
+      "birthDate": "2002-07-20",
+      "shirtNumber": 7,
+      "overall": 73,
+      "stats": {
+        "pace": 75,
+        "shooting": 69,
+        "passing": 69,
+        "dribbling": 80,
+        "defending": 43,
+        "physical": 61
+      },
+      "haircut": 15,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-08",
+      "name": "Arthur Montessuit",
+      "nameKo": "아르튀르 몽테쉬",
+      "nationality": "France",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "CAM"
+      ],
+      "age": 27,
+      "birthDate": "1999-02-07",
+      "shirtNumber": 9,
+      "overall": 75,
+      "stats": {
+        "pace": 79,
+        "shooting": 76,
+        "passing": 59,
+        "dribbling": 77,
+        "defending": 41,
+        "physical": 78
+      },
+      "haircut": 1,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-09",
+      "name": "Nabil El Amri",
+      "nameKo": "나빌 엘 암리",
+      "nationality": "Morocco",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "LW",
+      "secondaryPositions": [
+        "LM",
+        "RW"
+      ],
+      "age": 23,
+      "birthDate": "2003-09-16",
+      "shirtNumber": 11,
+      "overall": 72,
+      "stats": {
+        "pace": 76,
+        "shooting": 74,
+        "passing": 70,
+        "dribbling": 74,
+        "defending": 43,
+        "physical": 60
+      },
+      "haircut": 3,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-01.webp",
+        "sheet": 1,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "349d7e752ac4"
+      }
+    },
+    {
+      "id": "FRA3-H-10",
+      "name": "Yvan Mendy",
+      "nameKo": "이반 멘디",
+      "nationality": "France",
+      "squad": 2,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 26,
+      "birthDate": "2000-04-03",
+      "shirtNumber": 13,
+      "overall": 68,
+      "stats": {
+        "diving": 72,
+        "handling": 65,
+        "kicking": 68,
+        "reflexes": 70,
+        "positioning": 65
+      },
+      "haircut": 1,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-11",
+      "name": "Luca Bartoli",
+      "nameKo": "루카 바르톨리",
+      "nationality": "France",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "RB",
+      "secondaryPositions": [
+        "LB",
+        "RM"
+      ],
+      "age": 21,
+      "birthDate": "2005-11-12",
+      "shirtNumber": 2,
+      "overall": 71,
+      "stats": {
+        "pace": 73,
+        "shooting": 54,
+        "passing": 73,
+        "dribbling": 73,
+        "defending": 73,
+        "physical": 65
+      },
+      "haircut": 3,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-12",
+      "name": "Fabien Rivoire",
+      "nameKo": "파비앵 리부아르",
+      "nationality": "France",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 34,
+      "birthDate": "1992-06-21",
+      "shirtNumber": 15,
+      "overall": 70,
+      "stats": {
+        "pace": 62,
+        "shooting": 38,
+        "passing": 65,
+        "dribbling": 60,
+        "defending": 74,
+        "physical": 77
+      },
+      "haircut": 0,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-13",
+      "name": "Joël Makaya",
+      "nameKo": "조엘 마카야",
+      "nationality": "France",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "RB",
+        "LM"
+      ],
+      "age": 22,
+      "birthDate": "2004-01-08",
+      "shirtNumber": 16,
+      "overall": 67,
+      "stats": {
+        "pace": 75,
+        "shooting": 49,
+        "passing": 65,
+        "dribbling": 68,
+        "defending": 66,
+        "physical": 65
+      },
+      "haircut": 14,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-14",
+      "name": "Clément Lachenal",
+      "nameKo": "클레망 라슈날",
+      "nationality": "France",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 26,
+      "birthDate": "2000-08-17",
+      "shirtNumber": 14,
+      "overall": 70,
+      "stats": {
+        "pace": 67,
+        "shooting": 66,
+        "passing": 78,
+        "dribbling": 69,
+        "defending": 63,
+        "physical": 67
+      },
+      "haircut": 10,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-15",
+      "name": "Samir Zerrouki",
+      "nameKo": "사미르 제루키",
+      "nationality": "Algeria",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CAM",
+      "secondaryPositions": [
+        "CM",
+        "ST"
+      ],
+      "age": 24,
+      "birthDate": "2002-03-04",
+      "shirtNumber": 10,
+      "overall": 71,
+      "stats": {
+        "pace": 73,
+        "shooting": 73,
+        "passing": 77,
+        "dribbling": 66,
+        "defending": 38,
+        "physical": 56
+      },
+      "haircut": 7,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-16",
+      "name": "Antonin Pessey",
+      "nameKo": "앙토냉 페세",
+      "nationality": "France",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "RM",
+      "secondaryPositions": [
+        "RW",
+        "CM"
+      ],
+      "age": 21,
+      "birthDate": "2005-10-13",
+      "shirtNumber": 17,
+      "overall": 67,
+      "stats": {
+        "pace": 66,
+        "shooting": 63,
+        "passing": 73,
+        "dribbling": 71,
+        "defending": 48,
+        "physical": 56
+      },
+      "haircut": 17,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-17",
+      "name": "Enzo Marinelli",
+      "nameKo": "엔초 마리넬리",
+      "nationality": "Italy",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "CAM"
+      ],
+      "age": 28,
+      "birthDate": "1998-05-22",
+      "shirtNumber": 18,
+      "overall": 69,
+      "stats": {
+        "pace": 72,
+        "shooting": 71,
+        "passing": 58,
+        "dribbling": 69,
+        "defending": 36,
+        "physical": 71
+      },
+      "haircut": 12,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-18",
+      "name": "Mathis Doumbia",
+      "nameKo": "마티스 둠비아",
+      "nationality": "France",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "LM",
+      "secondaryPositions": [
+        "LW",
+        "CM"
+      ],
+      "age": 22,
+      "birthDate": "2004-12-09",
+      "shirtNumber": 19,
+      "overall": 68,
+      "stats": {
+        "pace": 69,
+        "shooting": 64,
+        "passing": 69,
+        "dribbling": 72,
+        "defending": 49,
+        "physical": 62
+      },
+      "haircut": 8,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-02.webp",
+        "sheet": 2,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e64188a3fe9f"
+      }
+    },
+    {
+      "id": "FRA3-H-19",
+      "name": "Hugo Chappaz",
+      "nameKo": "위고 샤파즈",
+      "nationality": "France",
+      "squad": 3,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 20,
+      "birthDate": "2006-07-18",
+      "shirtNumber": 12,
+      "overall": 63,
+      "stats": {
+        "diving": 66,
+        "handling": 63,
+        "kicking": 60,
+        "reflexes": 61,
+        "positioning": 65
+      },
+      "haircut": 3,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    },
+    {
+      "id": "FRA3-H-20",
+      "name": "Karim Bensaïd",
+      "nameKo": "카림 벤사이드",
+      "nationality": "France",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 29,
+      "birthDate": "1997-02-05",
+      "shirtNumber": 20,
+      "overall": 69,
+      "stats": {
+        "pace": 61,
+        "shooting": 42,
+        "passing": 64,
+        "dribbling": 59,
+        "defending": 71,
+        "physical": 76
+      },
+      "haircut": 0,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    },
+    {
+      "id": "FRA3-H-21",
+      "name": "Valentin Prieur",
+      "nameKo": "발랑탱 프리외르",
+      "nationality": "France",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "RB",
+      "secondaryPositions": [
+        "LB",
+        "RM"
+      ],
+      "age": 21,
+      "birthDate": "2005-09-14",
+      "shirtNumber": 21,
+      "overall": 66,
+      "stats": {
+        "pace": 68,
+        "shooting": 49,
+        "passing": 68,
+        "dribbling": 68,
+        "defending": 68,
+        "physical": 60
+      },
+      "haircut": 7,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    },
+    {
+      "id": "FRA3-H-22",
+      "name": "Abel Tchami",
+      "nameKo": "아벨 차미",
+      "nationality": "Cameroon",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "RB",
+        "LM"
+      ],
+      "age": 23,
+      "birthDate": "2003-04-01",
+      "shirtNumber": 22,
+      "overall": 67,
+      "stats": {
+        "pace": 74,
+        "shooting": 43,
+        "passing": 69,
+        "dribbling": 67,
+        "defending": 64,
+        "physical": 64
+      },
+      "haircut": 1,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    },
+    {
+      "id": "FRA3-H-23",
+      "name": "Maxime Veyrat",
+      "nameKo": "막심 베라",
+      "nationality": "France",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CDM",
+      "secondaryPositions": [
+        "CM",
+        "CB"
+      ],
+      "age": 28,
+      "birthDate": "1998-11-10",
+      "shirtNumber": 23,
+      "overall": 71,
+      "stats": {
+        "pace": 66,
+        "shooting": 55,
+        "passing": 67,
+        "dribbling": 66,
+        "defending": 78,
+        "physical": 76
+      },
+      "haircut": 5,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    },
+    {
+      "id": "FRA3-H-24",
+      "name": "Émile Dutoit",
+      "nameKo": "에밀 뒤투아",
+      "nationality": "Switzerland",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 24,
+      "birthDate": "2002-06-19",
+      "shirtNumber": 24,
+      "overall": 68,
+      "stats": {
+        "pace": 65,
+        "shooting": 64,
+        "passing": 76,
+        "dribbling": 67,
+        "defending": 61,
+        "physical": 65
+      },
+      "haircut": 10,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    },
+    {
+      "id": "FRA3-H-25",
+      "name": "Naël Mercier",
+      "nameKo": "나엘 메르시에",
+      "nationality": "France",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CAM",
+      "secondaryPositions": [
+        "CM",
+        "RW"
+      ],
+      "age": 20,
+      "birthDate": "2006-01-06",
+      "shirtNumber": 25,
+      "overall": 69,
+      "stats": {
+        "pace": 71,
+        "shooting": 71,
+        "passing": 75,
+        "dribbling": 64,
+        "defending": 36,
+        "physical": 54
+      },
+      "haircut": 9,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    },
+    {
+      "id": "FRA3-H-26",
+      "name": "Issa Sanogo",
+      "nameKo": "이사 사노고",
+      "nationality": "Mali",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "CAM",
+        "LW"
+      ],
+      "age": 24,
+      "birthDate": "2002-08-15",
+      "shirtNumber": 26,
+      "overall": 69,
+      "stats": {
+        "pace": 68,
+        "shooting": 72,
+        "passing": 58,
+        "dribbling": 71,
+        "defending": 35,
+        "physical": 67
+      },
+      "haircut": 16,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    },
+    {
+      "id": "FRA3-H-27",
+      "name": "Paul Giroudon",
+      "nameKo": "폴 지루동",
+      "nationality": "France",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "RW",
+      "secondaryPositions": [
+        "LW",
+        "RM"
+      ],
+      "age": 19,
+      "birthDate": "2007-03-02",
+      "shirtNumber": 27,
+      "overall": 66,
+      "stats": {
+        "pace": 68,
+        "shooting": 62,
+        "passing": 62,
+        "dribbling": 73,
+        "defending": 36,
+        "physical": 54
+      },
+      "haircut": 17,
+      "portrait": {
+        "path": "public/assets/players/fra3/H-03.webp",
+        "sheet": 3,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "d1535401dafe"
+      }
+    }
+  ],
+  "strength": {
+    "rating": 71.3,
+    "startingXI": 72.2,
+    "bench": 68
+  }
+}
