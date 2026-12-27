@@ -222,3 +222,13 @@
  #game-app .sp-hub-card .sp-hub-actions .sp-hub-cta{height:27px;padding:0 11px;font-size:11px}
  #game-app .sp-hub-card .sp-hub-actions .sp-hub-state{font-size:10px}
 }
+/* Season-qualified entry and explicit withdrawal. Preserve campaign art. */
+#game-app .sp-hub-locked .sp-hub-cta{background:#18283b;border:1px solid #8192aa;color:#e3edf6}
+#game-app .sp-hub-locked:hover .sp-hub-cta,#game-app .sp-hub-locked:focus-visible .sp-hub-cta{background:#293e54;color:#fff}
+#game-app .sp-hub-locked .sp-hub-state{color:#d5dfeb}
+#game-app .sp-entry-locked{display:inline-block;background:#172841;border:1px solid #536780;color:#e3edf6;padding:9px 13px;font-size:12px;line-height:1.5;max-width:100%}
+#game-app .sp-page .sp-withdraw.button{color:#f5c8b8;border:1px solid #986957;background:transparent;font-weight:650;min-height:34px;flex-basis:100%}
+#game-app .sp-page .sp-withdraw.button:hover,#game-app .sp-page .sp-withdraw.button:focus-visible{background:#54332d;color:#fff}
+#game-app .sp-page .sp-next-match :is(.ll-match-actions,.sc-actions){flex-wrap:wrap;min-width:0}
+#game-app .sp-season-warning{border-left:2px solid #e1ab5f;padding-left:10px}
+@media(max-width:900px){#game-app .sp-hub-card .sp-hub-actions{flex-wrap:wrap;max-width:65%;gap:5px}#game-app .sp-hub-card .sp-hub-actions .sp-hub-state{max-width:100%;line-height:1.35}#game-app .sp-page .sp-next-match .sp-withdraw{grid-column:1/-1}}
