@@ -87,5 +87,30 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const k=boot[i],m=boot[i+1],l=boot[i+2],shade=clamp(l/61,.32,1.32),gloss=Math.max(0,l-61)*.78;
   for(let j=0;j<3;j++)pixels[k+j]+=(shoe[j]*shade+gloss-pixels[k+j])*m;
  }
+ // The two projected islands stretch a few edge texels across the ears
+ // and neck. Blend only those margins, after recolouring, in atlas units.
+ const sx=width/1312,sy=height/1199;
+ for(const center of [327,983]){
+  const back=center===983;
+  for(let j=Math.floor(67*sy);j<200*sy;j++){
+   const y=(j+.5)/sy;
+   for(let i=Math.floor((center-52)*sx);i<(center+52)*sx;i++){
+    const x=(i+.5)/sx-center,d=Math.abs(x),k=(j*width+i)*4;
+    const ear=ramp(32,44,d)*ramp(72,91,y)*ramp(133,109,y);
+    const edge=ramp(23,32,d)*ramp(103,125,y)*ramp(182,172,y);
+    const nape=back?ramp(105,119,y)*ramp(161,150,y):0;
+    const collar=!back?ramp(166,179,y)*ramp(199,184,y)*ramp(39,30,d):0;
+    const m=Math.max(ear*.68,edge,nape,collar*.64);
+    if(!m)continue;
+    const line=138-.014*d*d;
+    const hairMix=back?ramp(line+10,line-8,y):ramp(111,84,y)*ramp(34,44,d);
+    const shade=.72+.19*ramp(133,172,y)+.05*ramp(42,29,d)-.075*collar;
+    for(let c=0;c<3;c++){
+     const strand=shaved?face[c]*.78:locks[c]*.82;
+     pixels[k+c]+=m*(face[c]*shade*(1-hairMix)+strand*hairMix-pixels[k+c]);
+    }
+   }
+  }
+ }
  ctx.putImageData(image,0,0);
 }
