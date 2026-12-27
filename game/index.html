@@ -9,12 +9,13 @@
  window.addEventListener("error",({target:link})=>{
   if(!(link instanceof HTMLLinkElement)||link.rel!=="stylesheet"||!link.href)return;
   const url=new URL(link.href);
-  if(url.origin!==location.origin||url.searchParams.has("styleRetry"))return;
+  const attempt=Number(url.searchParams.get("styleRetry")||0);
+  if(url.origin!==location.origin||!Number.isInteger(attempt)||attempt<0||attempt>=2)return;
   const original=link.href;
-  url.searchParams.set("styleRetry","1");
+  url.searchParams.set("styleRetry",String(attempt+1));
   setTimeout(()=>{
-   if(link.isConnected&&link.href===original&&!link.sheet)link.href=url.href;
-  },900+Math.random()*1300);
+   if(link.isConnected&&link.href===original)link.href=url.href;
+  },900+attempt*1200+Math.random()*1000);
  },true);
  function onFailure(event){
   const tag=event.target;

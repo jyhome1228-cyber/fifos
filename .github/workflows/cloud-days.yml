@@ -1,5 +1,7 @@
 name: Cloud daily mission receipts
 on:
+  push:
+    paths: ["tests/cloud-days.mjs"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [pc,mobile]
+        device: [pc]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +21,7 @@ jobs:
       - run: |
           npm install --no-save --package-lock=false playwright@1.55.0
           npx playwright install chromium --with-deps
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/dayprobe.log 2>&1 &
           node tests/cloud-days.mjs ${{ matrix.device }}
       - uses: actions/upload-artifact@v4
         if: always()

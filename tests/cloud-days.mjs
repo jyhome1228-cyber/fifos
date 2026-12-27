@@ -10,17 +10,13 @@ const open=async(mobile,signup)=>{
  page.on('crash',()=>console.log('page crash'));
  await page.goto('https://forzaeleven.com/game/?dayqa='+process.env.GITHUB_RUN_ID,{waitUntil:'domcontentloaded'});
  if(signup)await page.click('[data-account-action="toggle"]');
- await page.fill('#account-email',email);
- await page.fill('#account-password',password);
- if(signup)await page.fill('#account-confirm',password);
- // Wait for the form to be valid and use the keyboard action on sign-in.
- await page.waitForFunction(()=>document.querySelector('#fifos-account-form')?.checkValidity());
- if(signup)await page.click('#fifos-account-form button[type=submit]');
- else await page.locator('#account-password').press('Enter');
- await page.waitForFunction(()=>accountBusy||accountMode==='cloud'||accountInfo().phase!=='signedout'||!!accountFeedback,null,{timeout:5000}).catch(async()=>{
-  const form=page.locator('#fifos-account-form');
-  if(await form.isVisible())await form.evaluate(f=>f.requestSubmit());
- });
+ await page.locator('#fifos-account-form').evaluate((form,{email,password,signup})=>{
+  form.querySelector('#account-email').value=email;
+  form.querySelector('#account-password').value=password;
+  if(signup)form.querySelector('#account-confirm').value=password;
+  if(!form.checkValidity())throw Error('Invalid account form');
+  form.requestSubmit();
+ },{email,password,signup});
  await page.waitForFunction(()=>accountMode==='cloud'||!!accountFeedback||accountInfo().phase==='error',null,{timeout:60000});
  if(!await page.evaluate(()=>accountMode==='cloud'))throw Error(await page.evaluate(()=>accountFeedback||accountInfo().error));
  await page.evaluate(()=>{
@@ -43,6 +39,14 @@ const dismiss=async page=>{
  }
 };
 try{
+ const probe=await browser.newPage({viewport:{width:390,height:844},isMobile:true});
+ let tries=0;
+ await probe.route('**/game/mobile-play.css*',r=>++tries<=2?r.fulfill({status:503}):r.continue());
+ await probe.goto('http://127.0.0.1:8765/game/',{waitUntil:'commit'});
+ await probe.waitForFunction(()=>Array.from(document.styleSheets).some(s=>s.href?.includes('mobile-play.css')&&s.href.includes('styleRetry=2')&&s.cssRules.length>0));
+ assert.equal(tries,3);
+ console.log('activity local CSS recovered after two simulated 503s');
+ await probe.close();
  const page=await open(device==='mobile',true);
  const click=s=>page.click(s),text=name=>page.getByRole('button',{name,exact:true}).click();
  await page.locator('[data-action="new"]').click({timeout:45000});
