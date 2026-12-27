@@ -604,7 +604,7 @@
   // atlas thumbnails; standard batch cards keep the lightweight renderer.
   if(root.FIFOSPlayerCards?.edition(p))return '<span class="pack-player-card unified-pack-card" data-grade="'+g.id+'" style="--rarity:'+g.color+'">'+root.FIFOSPlayerCards.art(p,null,base,{portraitHtml:face(p,base,true,thumb),caption:g.name})+'</span>';
   return '<span class="pack-player-card unified-pack-card" data-grade="'+g.id+'" style="--rarity:'+g.color+'">'+
-   '<span class="card-art fe-card"><span class="card-portrait card-face-custom">'+face(p,base,true,thumb)+'</span>'+
+   '<span class="card-art fe-card"><span class="card-portrait card-face-custom">'+face(p,base,true,thumb)+'</span>'+(root.FIFOSGrowth?.badge?.(p.id)||'')+
    '<span class="card-rating"><strong>'+esc(p.overall)+'</strong><span class="card-position">'+esc(p.position)+'</span></span>'+
    '<span class="card-crest card-crest-fallback">FE</span><span class="card-name"><strong>'+esc(p.nameKo||p.name)+'</strong></span></span></span>';
  }

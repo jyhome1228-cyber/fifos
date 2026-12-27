@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
- // FORZA ELEVEN: one earned point per level; no passive stat increase.
+ // FORZA ELEVEN: one base point per level, plus a limited talent bonus; no passive stat increase.
  const VERSION=1,CAP=109,KEYS=["pace","shooting","passing","dribbling","defending","physical","diving","handling","kicking","reflexes","positioning","stamina","leadership"];
  const hash=id=>{let n=2166136261;for(const ch of String(id)){n^=ch.charCodeAt(0);n=Math.imul(n,16777619);}return n>>>0;};
  const required=(id,level)=>5+(hash(id)%3+level-1)%3;
@@ -33,6 +33,57 @@
   while(remaining>=need){remaining-=need;level++;need=required(id,level);}
   return {level,earned:level-1,played:remaining,need,appearances:n||0};
  }
+ // Use the original league data, never enhanced OVR or the advancing season age.
+ let pool=[],activeCareer=()=>null;
+ const previews=new Map();
+ const labels={prospect:"유망주",local:"로컬보이",hidden:"히든스타플레이어"};
+ function configureTraits(leagues,current){
+  pool=leagues.flatMap(l=>l.teams.flatMap(t=>t.players)).filter(p=>p.overall>=60&&p.overall<80);
+  activeCareer=current;previews.clear();
+ }
+ function drawTraits(id){
+  const result={};
+  for(const p of pool){
+   const roll=hash("talent1|"+id+"|"+p.id)%100;
+   const key=roll<3?"hidden":p.age===20&&roll<28?"prospect":p.age>=25&&p.age<=32&&roll<18?"local":null;
+   if(key)result[p.id]=key;
+  }
+  return result;
+ }
+ function traits(c){
+  if(c?.talents)return c.talents.players;
+  if(!c?.id||!pool.length)return {};
+  if(!previews.has(c.id)){
+   if(previews.size>=6)previews.delete(previews.keys().next().value);
+   previews.set(c.id,drawTraits(c.id));
+  }
+  return previews.get(c.id);
+ }
+ function trait(c,id){
+  const key=traits(c)[String(id).replace(/^PACK-/,"")];
+  return Object.hasOwn(labels,key)?key:null;
+ }
+ function snapshot(c){
+  if(!pool.length)return;
+  const baseline={};
+  for(const [id,n] of Object.entries(appearances(c))){
+   if(trait(c,id)&&n>=5)baseline[id]=progress(id,n).earned;
+  }
+  return {version:1,players:{...traits(c)},baseline};
+ }
+ function initialize(c,previous=c){
+  if(!c.talents&&pool.length)c.talents=previous.talents||snapshot(previous);
+ }
+ function earnedProgress(c,id,n){
+  const p=progress(id,n),key=trait(c,id);
+  const start=c.talents?(c.talents.baseline[id]??0):p.earned;
+  const bonus=key?Math.max(0,Math.min(12,p.earned-start)):0;
+  return {...p,trait:key,label:labels[key]||"",bonus,nextPoints:key&&bonus<12?2:1,earned:p.earned+bonus};
+ }
+ function badge(id,c=activeCareer()){
+  const key=trait(c,id);
+  return key?'<span class="fe-talent '+key+'" title="'+labels[key]+'">'+labels[key]+'</span>':"";
+ }
  function hasAllocations(c){return !!Object.keys(c?.growth?.allocations||{}).length;}
  function ledger(c){
   const counts=appearances(c),records=c.growth?.allocations??{};
@@ -41,13 +92,13 @@
   for(const [id,stats] of Object.entries(records)){
    if(!id||!stats||typeof stats!=="object"||Array.isArray(stats))throw Error("성장 포인트 기록 오류");
    const entries=Object.entries(stats);if(entries.some(([k,v])=>!KEYS.includes(k)||!Number.isInteger(v)||v<1))throw Error("성장 능력치 기록 오류");
-   if(entries.reduce((a,[,v])=>a+v,0)>progress(id,counts[id]).earned)throw Error("성장 포인트 초과 사용");
+   if(entries.reduce((a,[,v])=>a+v,0)>earnedProgress(c,id,counts[id]).earned)throw Error("성장 포인트 초과 사용");
    allocations[id]=Object.fromEntries(entries);
   }
   return {counts,allocations};
  }
  function info(c,id,log=ledger(c)){
-  const a=log.allocations[id]||{},spent=Object.values(a).reduce((n,v)=>n+v,0),p=progress(id,log.counts[id]);
+  const a=log.allocations[id]||{},spent=Object.values(a).reduce((n,v)=>n+v,0),p=earnedProgress(c,id,log.counts[id]);
   return {...p,spent,points:p.earned-spent,allocations:{...a}};
  }
  function apply(c,p,log=ledger(c)){
@@ -79,5 +130,5 @@
   }
   return {...c,growth:{version:VERSION,allocations:{...log.allocations,[id]:allocations}}};
  }
- root.FIFOSGrowth={spendMany,VERSION,CAP,KEYS,required,appearances,progress,hasAllocations,ledger,info,apply,spend};
+ root.FIFOSGrowth={configureTraits,initialize,trait,badge,spendMany,VERSION,CAP,KEYS,required,appearances,progress,hasAllocations,ledger,info,apply,spend};
 })(globalThis);

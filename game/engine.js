@@ -35,7 +35,7 @@
   if(EN_STRONG.test(compact)||EN_STRONG.test(collapsed)||EN_WHOLE.test(compact)||[...english.split(/[^a-z]+/),...normalized.split(/[^a-z]+/)].some(v=>EN_TOKEN.test(v)))return NAME_PROFANITY_MESSAGE;
   return "";
  }
- function createCareer(manager,league,club,id){manager=String(manager??"").trim();const nameError=managerNameError(manager);if(nameError)throw Error(nameError);if(!league?.ready||!league.teams.some(t=>t.id===club))throw Error("아직 시작할 수 없는 리그입니다.");const career={version:VERSION,legacyWinTickets:0,id,manager,season:"2026/27",leagueId:league.id,clubId:club,round:1,createdAt:new Date().toISOString(),fixtures:schedule(league.teams.map(t=>t.id))};if(root.FIFOSReferees)career.fixtures=career.fixtures.map(f=>root.FIFOSReferees.attach(career,f));return career;}
+ function createCareer(manager,league,club,id){manager=String(manager??"").trim();const nameError=managerNameError(manager);if(nameError)throw Error(nameError);if(!league?.ready||!league.teams.some(t=>t.id===club))throw Error("아직 시작할 수 없는 리그입니다.");const career={version:VERSION,legacyWinTickets:0,id,manager,season:"2026/27",leagueId:league.id,clubId:club,round:1,createdAt:new Date().toISOString(),fixtures:schedule(league.teams.map(t=>t.id))};if(root.FIFOSReferees)career.fixtures=career.fixtures.map(f=>root.FIFOSReferees.attach(career,f));root.FIFOSGrowth?.initialize?.(career);return career;}
  function validSave(s){return s&&s.version===VERSION&&typeof s.id==="string"&&typeof s.manager==="string"&&s.manager.length<=24&&typeof s.leagueId==="string"&&typeof s.clubId==="string"&&Array.isArray(s.fixtures)&&s.fixtures.every(f=>Number.isInteger(f.round)&&typeof f.home==="string"&&typeof f.away==="string"&&f.home!==f.away);}
  // Lossless dictionary encoding of repeated JSON string tokens. Legacy JSON remains readable.
  const PREFIX="FIFOSPACK1\n",TOKEN=/"(?:[^"\\]|\\.)*"/g,MARK="\u0001";
@@ -49,12 +49,13 @@
  for(const c of arr)if(root.ClubDesk&&Object.values(c.contracts||{}).some(x=>x?.expired||x?.years===0))c.discipline=root.ClubDesk.contractDiscipline(c);
  return arr;}
  function write(storage,career){if(!validSave(career))throw Error("저장할 수 없는 커리어입니다.");const nameError=managerNameError(career.manager);if(nameError)throw Error(nameError);const existing=read(storage);if(existing.some(s=>s.id===career.id))throw Error("이미 존재하는 커리어입니다.");storage.setItem(SAVE_KEY,encode([...existing,career]));}
- function persist(storage,previous,next,transition=false){if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||previous.clubId!==next.clubId||(!transition&&(previous.leagueId!==next.leagueId||previous.season!==next.season)))throw Error("커리어 저장 상태가 일치하지 않습니다.");const records=read(storage),idx=records.findIndex(s=>s.id===previous.id);if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");records[idx]=next;storage.setItem(SAVE_KEY,encode(records));}
+ function persist(storage,previous,next,transition=false){if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||previous.clubId!==next.clubId||(!transition&&(previous.leagueId!==next.leagueId||previous.season!==next.season)))throw Error("커리어 저장 상태가 일치하지 않습니다.");const records=read(storage),idx=records.findIndex(s=>s.id===previous.id);if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");root.FIFOSGrowth?.initialize?.(next,previous);records[idx]=next;storage.setItem(SAVE_KEY,encode(records));}
  function update(storage,previous,next){return persist(storage,previous,next);}
  // Training changes only a small ledger. Reuse the saved compression dictionary,
  // or update the cloud slot directly, without repeatedly encoding the full season.
  function updateGrowth(storage,previous,next){
   if(!validSave(previous)||!validSave(next)||previous.id!==next.id||previous.manager!==next.manager||previous.clubId!==next.clubId||previous.leagueId!==next.leagueId||previous.season!==next.season)throw Error("커리어 저장 상태가 일치하지 않습니다.");
+  root.FIFOSGrowth?.initialize?.(next,previous);
   if(typeof storage.updateCareer==="function")return storage.updateCareer(previous,next);
   const raw=storage.getItem(SAVE_KEY),records=read({getItem:()=>raw}),idx=records.findIndex(s=>s.id===previous.id);
   if(idx<0||JSON.stringify(records[idx])!==JSON.stringify(previous))throw Error("다른 창에서 커리어가 변경되었습니다. 시작 화면에서 다시 불러오세요.");

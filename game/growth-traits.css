@@ -1,0 +1,9 @@
+#game-app .fe-talent{--tone:#93e7cc;display:inline-flex;align-items:center;gap:.3em;padding:3px 6px;background:#09253c;color:var(--tone);font:800 11px/1.2 var(--frame-font,sans-serif);letter-spacing:-.035em;white-space:nowrap;vertical-align:middle}
+#game-app .fe-talent.local{--tone:#aae0ff}
+#game-app .fe-talent.hidden{--tone:#ffdb8b}
+#game-app .fe-talent:before{content:"";background:currentColor;width:.56em;height:.56em;transform:rotate(45deg)}
+#game-app .fe-card>.fe-talent{position:absolute;z-index:6;bottom:25%;left:50%;transform:translateX(-50%);font-size:clamp(6px,7cqw,14px);padding:.29em .52em;box-shadow:0 1px 4px #00183455;pointer-events:none}
+#game-app .squad-board-name .fe-talent{margin-right:4px;font-size:10px;padding:2px 4px}
+#game-app .talent-progress{color:#07536e;background:#e5f5ff;border-left:3px solid #147ca0;font-size:12px;font-weight:750;line-height:1.4;padding:5px 8px}
+#game-app .growth-player-name small{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){#game-app .squad-board-name .fe-talent{font-size:9px}}
