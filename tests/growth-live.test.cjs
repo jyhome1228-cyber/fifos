@@ -86,6 +86,17 @@ test("real 90-minute spatial league matches: appearances, substitution, level up
  assert.equal(G.info(c,striker.id).level,2);assert.equal(G.info(c,striker.id).points,0);assert.equal(player(R.withTeam(c,club),striker.id).stats.shooting,old.stats.shooting+1);
  for(const threshold of [5,6,7])assert(club.players.some(p=>G.required(p.id,1)===threshold&&G.info(c,p.id).level>=2),"level up at "+threshold+" appearances");
  t.diagnostic("7 completed spatial league rounds: "+JSON.stringify(matches));
+ // A late injury or suspension can carry over from the seventh match.
+ // Serve it in actual rounds before testing a cup appearance.
+ for(let round=0;FIFOSDiscipline.blocked(c.discipline,striker.id);round++){
+  assert(round<10,"striker should become eligible again");
+  t.diagnostic("Unavailable before cup: "+JSON.stringify(c.discipline[striker.id]));
+  save(L.create(c,league,"balanced"));
+ }
+ if(!c.lineup?.ids.includes(striker.id)){
+  const selected={...c,lineup:LU.defaultPlan(club)};
+  C.update(disk,c,selected);c=selected;
+ }
  // Cup sessions replace the temporary league fixture list. Retain previous credits,
  // then count the actual cup report only in the canonical persisted career.
  const rival=league.teams.find(t=>t.id!==club.id),cup={round:1,home:club.id,away:rival.id},previous=G.info(c,striker.id);
