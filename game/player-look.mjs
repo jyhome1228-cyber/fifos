@@ -147,14 +147,17 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const lip=ramp(118,129,y)*ramp(149,138,y)*ramp(22,15,d);
   if(!(eye+nose+lip))continue;
   const dx=eye*Math.sign(x)*((h&7)-3.5)*.52+nose*x*((h>>>4&15)-7.5)*.018+lip*x*((h>>>16&15)-7.5)*.018;
-  const dy=eye*((h>>>12&15)-7.5)*.21+lip*((h>>>20&15)-7.5)*.28;
+  // Mirror the canthal tilt around the nose and preserve the iris centre.
+  const slant=((h>>>24&15)-7.5)*.017;
+  const dy=eye*(((h>>>12&15)-7.5)*.16+slant*(d-16)+(y-90)*((h>>>8&7)-3.5)*.026)
+   +lip*(((h>>>20&15)-7.5)*.20+.09*(y-131));
   const u=i-left+dx*sx,v=j-top+dy*sy,a=u%1,b=v%1;
   const q=Math.floor(v)*stride+Math.floor(u)*4;
   for(let c=0;c<3;c++){
    const n=q+c;
    const value=(1-b)*((1-a)*patch[n]+a*patch[n+4])+b*((1-a)*patch[n+stride]+a*patch[n+stride+4]);
    const mean=(patch[n-4]+patch[n+4]+patch[n-stride]+patch[n+stride])*.25;
-   pixels[k+c]=value+(value-mean)*(.28*eye+.14*nose+.19*lip);
+   pixels[k+c]=value+(value-mean)*(.23*eye+.11*nose+.07*lip);
   }
  }
  ctx.putImageData(image,0,0);
