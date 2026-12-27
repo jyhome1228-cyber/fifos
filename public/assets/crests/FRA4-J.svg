@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<title>Horlogers de Besançon</title>
+<circle cx="200" cy="200" r="192" fill="#182635" stroke="#DBAB6D" stroke-width="9"/>
+<circle cx="200" cy="164" r="121" fill="none" stroke="#DBAB6D" stroke-width="6"/>
+<g stroke="#DBAB6D" stroke-width="8" stroke-linecap="square">
+<path id="tick" d="M200 51V69"/>
+<use href="#tick" transform="rotate(30 200 164)"/><use href="#tick" transform="rotate(60 200 164)"/><use href="#tick" transform="rotate(90 200 164)"/><use href="#tick" transform="rotate(120 200 164)"/><use href="#tick" transform="rotate(150 200 164)"/><use href="#tick" transform="rotate(180 200 164)"/><use href="#tick" transform="rotate(210 200 164)"/><use href="#tick" transform="rotate(240 200 164)"/><use href="#tick" transform="rotate(270 200 164)"/><use href="#tick" transform="rotate(300 200 164)"/><use href="#tick" transform="rotate(330 200 164)"/>
+</g>
+<path fill="#DBAB6D" d="M191 171L128 110L121 100L133 102L209 157ZM191 159L261 98L271 95L267 108L209 174Z"/>
+<circle cx="200" cy="164" r="13" fill="#DBAB6D" stroke="#182635" stroke-width="4"/>
+<path d="M112 308H128V328H148V308H164V357H148V340H128V357H112ZM180 308H201Q229 308 229 332T201 357H180ZM195 320V345H201Q214 345 214 332T201 320ZM241 308H268Q288 308 288 321Q288 328 280 332Q291 335 291 344Q291 357 270 357H241ZM255 319V327H267Q276 323 267 319ZM255 338V346H270Q280 342 270 338Z" fill="#DBAB6D" fill-rule="evenodd"/>
+</svg>
