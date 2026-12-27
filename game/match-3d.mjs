@@ -133,6 +133,13 @@ export function worldFrame(model){
 }
 // Apply a goal reaction to the display copy only. The engine's next packet
 // is the restart, not a backwards pass from inside the net.
+// Two reciprocating hands must not try to reach one another's
+// shoulders across the same line. A quick pat, a release, then a reply.
+export function huddleExchange(seconds,slot){
+ const offset=slot===2?.085:0;
+ return {arriving:1-smooth(2.12+offset,2.40+offset,seconds),
+  reply:smooth(2.43+offset,2.68+offset,seconds)*(1-smooth(3.02+offset,3.42+offset,seconds))};
+}
 export function goalRun(snap,celebration,reduce=false){
  const {event:e,elapsedMs}=celebration,t=elapsedMs/1000;
  const scorer=snap.players.find(p=>p.id===e.playerId);
@@ -227,9 +234,10 @@ export function goalRun(snap,celebration,reduce=false){
   p.inside=p===mates[0]?flank:-flank;
   const aligned=smooth(.12,.43,(p.worldX-scorer.worldX)*p.inside);
   p.join=p===mates[2]?0:aligned*(1-smooth(.85,1.28,d))*smooth(slide?1.82:1.34,slide?2.29:1.95,t);
-  p.huddle=p.join>0?[target(scorer,p.join)]:[];
+  const exchange=huddleExchange(t,p.cheerSlot);
+  p.huddle=p.join>0?[target(scorer,p.join*exchange.arriving)]:[];
   p.gaze=target(scorer,1);
-  if(p.join>0)scorer.huddle.push(target(p,p.join));
+  if(p.join>0)scorer.huddle.push(target(p,p.join*exchange.reply));
   if(p!==mates[2]&&(!scorer.gaze||p.join>(scorer.gaze.weight||0)))scorer.gaze=target(p,p.join);
   if(p.join)scorer[p.inside>0?'rightHug':'leftHug']=p.join;
   if(p===mates[2])p.cheerVariant=1;
@@ -894,7 +902,7 @@ function applyConstants(avatar,constants){
    slot.skin.material.map=entry.skin.material.map;
    if(index===0)paintFace(slot,0,mood,entry.jersey,repaint);
   }
-  function paintFace(slot,index,mood,jersey,repaint=false){
+  function paintFace(slot,index,mood,jersey,repaint=false,attach=true){
    if(!portraitSource)return;
    const entry=faces[index]??={};
    if(entry.owner!==slot||entry.look!==slot.look||entry.jersey!==jersey){
@@ -923,6 +931,7 @@ function applyConstants(avatar,constants){
     entry.mood=mood;
     portraitPaints++;portraitPaintMax=Math.max(portraitPaintMax,performance.now()-start);
    }
+   if(!attach)return;
    slot.portraitMaterials??=[slot.standardMaterial,entry.face];
    slot.portraitMaterials[1]=entry.face;
    slot.skin.material=slot.portraitMaterials;
@@ -1781,6 +1790,14 @@ function applyConstants(avatar,constants){
      // settles. No prewarm canvas is attached to a distant player.
      if(mainFace&&(portraits[0]?.owner!==slot||portraits[0]?.look!==slot.look||portraits[0]?.number!==slot.number)){
       prepareCloseTexture(slot,0);headWarmBudget--;
+     }else if(portraitSource&&(faces[i]?.owner!==slot||faces[i]?.look!==slot.look||
+       faces[i]?.jersey!==(mainFace?portraits[0]?.jersey:slot.jersey))){
+      const source=mainFace?portraits[0]?.jersey:slot.jersey;
+      if(source){
+       // Warm the actual identity patch at neutral expression on a
+       // separate frame. Keep the distant jersey material untouched.
+       paintFace(slot,i,0,source,false,false);headWarmBudget--;
+      }
      }else if(head.subject!==slot||head.revision!==slot.positions.version){
       portraitGeometry(slot,i);headWarmBudget--;
      }
@@ -2313,6 +2330,7 @@ function applyConstants(avatar,constants){
     host.dataset.portraitPaintMaxMs=portraitPaintMax.toFixed(2);
     metrics.portraitPaints=portraitPaints;
    }
+   if(metrics.currentContactHands!==contactHands){metrics.currentContactHands=contactHands;host.dataset.currentContactHands=String(contactHands);}
    if(scorer){
     if(contactHands>(metrics.contactHands||0)){metrics.contactHands=contactHands;host.dataset.contactHands=String(contactHands);}
     if(gazePlayers>(metrics.gazePlayers||0)){metrics.gazePlayers=gazePlayers;host.dataset.gazePlayers=String(gazePlayers);}
