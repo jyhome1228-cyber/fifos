@@ -413,7 +413,7 @@ export function backgroundGaitDue(now,deadline,frame,index,wide){
 // On a slow GPU, resubmitting all player textures while the previous
 // frame is still executing can stall input. Poll only on a later tick,
 // never wait, and always allow a camera change or the final paused pose.
-export function frameBudget(gl,timeout=250,onFailure,pipeline=false){
+export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
  let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
  function release(){
@@ -431,7 +431,10 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false){
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
    if(late&&now-submitted<timeout)return !pipeline||!!queued||now-submitted>40;
-   misses=late?misses+1:0;
+   // Software rasterizers can spend more than one budget window
+   // finishing a frame. Keep polling that fence instead of adding work.
+   if(serial&&late&&now-submitted<timeout*3)return true;
+   misses=late?(serial?3:misses+1):0;
    gl.deleteSync(fence);fence=queued;submitted=queuedAt;queued=null;
    // Do not keep enqueuing frames on a wedged driver. A single long
    // frame can recover normally. Tear down only outside the draw stack.
@@ -451,6 +454,7 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false){
    }
    release();
    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+   if(serial)gl.flush?.();
    submitted=now;
   },
   release
@@ -714,7 +718,7 @@ function applyConstants(avatar,constants){
   e?.preventDefault();
   if(disposed||failed)return;
   failed=graphicsFault=true;
-  onError?.(Error('WebGL 그래픽 연결이 종료되었습니다.'));
+  onError?.(Error(e?'WebGL 그래픽 연결이 종료되었습니다.':'GPU 프레임 완료를 확인하지 못했습니다.'));
  }
  let medics;
  function dispose(){
@@ -777,7 +781,7 @@ function applyConstants(avatar,constants){
    // Synchronize it before Three caches the initial rendering state.
    context.viewport(0,0,surface.width,surface.height);
   }
-  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost,(mobile||software)&&!severe);
+  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost,mobile&&!software&&!severe,!!software);
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // A loss during stadium decoding must cancel the pending mount too.
   surface.addEventListener('webglcontextlost',lost);

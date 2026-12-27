@@ -137,3 +137,21 @@ test('three consecutive GPU timeouts stop submissions and signal a single fallba
  await Promise.resolve();
  assert.equal(count,2);
 });
+
+test('software holds the same fence through a hitch and releases on completion or timeout',async()=>{
+ let complete=false,flushed=0,deleted=0,failed=0;
+ const gl={fenceSync:()=>1,clientWaitSync:()=>complete?3:2,TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){deleted++;},flush(){flushed++;}};
+ const budget=frameBudget(gl,1200,()=>failed++,false,true);
+ budget.mark(0);
+ assert.equal(flushed,1);
+ for(const at of [20,1350,2600])assert.equal(budget.busy(at),true);
+ assert.equal(deleted,0);
+ complete=true;
+ assert.equal(budget.busy(2700),false);
+ assert.equal(deleted,1);
+ complete=false;budget.mark(2800);
+ assert.equal(budget.busy(6401),true);
+ await Promise.resolve();
+ assert.equal(failed,1);
+ assert.equal(deleted,2);
+});
