@@ -8,7 +8,7 @@ const shoulder=Q(), forearm=Q(), wrist=Q(), frame=new T.Matrix4();
 // The running animation continues below the waist. Keep a per-frame snapshot
 // so changing camera or skipping the final frame never leaves a raised arm.
 function bind(slot){
- const bones=['upper_arm.R','forearm.R','hand.R','upper_arm.L','forearm.L','hand.L','head','chest','spine']
+ const bones=['upper_arm.R','forearm.R','hand.R','upper_arm.L','forearm.L','hand.L','head','chest','spine','pelvis','thigh.R','shin.R','foot.R','thigh.L','shin.L','foot.L']
    .map(name=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name)));
  const saved=bones.map(Q);
  const rig={bones,saved,active:false,height:0,restore(){
@@ -50,6 +50,34 @@ function arm(bones,i,side,weight,x,y,z,twist,salute=0){
  c.quaternion.slerp(wrist.setFromAxisAngle(up.set(0,1,0),side*twist),weight);
 }
 
+// Match the rig's +Y limb axes. Fold the shins backwards and let the
+// leading foot plant before the trailing knee leaves the turf.
+const pitchAxis=new T.Vector3(1,0,0),pitchTarget=Q();
+function kneeSlide(slot,bones,t,w){
+ const plant=smooth(1.36,1.86,t);
+ const arch=-.24+.39*plant;
+ const pitch=(i,a)=>bones[i].quaternion.slerp(pitchTarget.setFromAxisAngle(pitchAxis,a),w);
+ pitch(9,arch);
+ for(const i of [10,13]){
+  const lead=i===10?plant:0;
+  const thigh=Math.PI-.09-lead*1.03;
+  const knee=1.58+lead*.48;
+  pitch(i,thigh-arch);pitch(i+1,knee);pitch(i+2,2.86-.74*lead-thigh-knee);
+  bones[i].rotateZ((i===10?1:-1)*.105*w);
+ }
+ bones[8].rotateX(.12*w);
+ slot.root.updateMatrixWorld(true);
+ const scale=slot.avatar.scale.x;
+ let low=Infinity;
+ for(const i of [11,14]){
+  const knee=bones[i].matrixWorld.elements,boot=bones[i+1].matrixWorld.elements;
+  low=Math.min(low,knee[13]-.045*scale,boot[13]-.025*scale,
+   boot[13]+boot[5]*.225+boot[9]*.012-.008*scale,
+   boot[13]+boot[5]*.068+boot[9]*.139-.005*scale);
+ }
+ slot.root.position.y+=(.008*scale-low)*(low<0?1:w);
+}
+
 export function celebratePose(slot,seconds,primary,p={}){
  const rig=rigs.get(slot)||bind(slot);
  rig.restore();
@@ -88,18 +116,15 @@ export function celebratePose(slot,seconds,primary,p={}){
  bones[6]?.rotateY(w*(primary&&variant===2?.055*wave:turn*.26+.14*wave));
  for(let i=0;i<=3;i+=3){
   const side=i===0?-1:1;
-  const join=p.join||0;
-  if(primary&&join&&side!==p.flank){
-   // One arm stays with the teammate, the other acknowledges the crowd.
-   const fist=smooth(2.15,2.48,t)*(1-smooth(2.60,2.92,t));
-   arm(bones,i,side,w*join,.27,.38-.26*fist,.23+.12*fist,.93);
-   if(join>=.99)continue;
-  }
-  if(join&&(!primary||side===p.flank)){
-   // Ease into the shoulder tap rather than reaching across empty space.
-   const pat=Math.sin(13*t)*.043;
-   arm(bones,i,side,w*join,primary?.45:.16,.05+pat,primary?.29:.59,1.24);
-   if(join>=.99)continue;
+  const join=(primary?(side>0?p.rightHug:p.leftHug):p.join)||0;
+  if(join){
+   // The scorer hooks over the shoulders. The teammate faces inward
+   // and wraps lower, at rib height, so the forearms do not coincide.
+   const squeeze=smooth(2.04,2.38,seconds);
+   const pat=.033*Math.sin(13*seconds);
+   if(primary)arm(bones,i,side,w*join,.44-.055*squeeze,.056+pat,-.16+.04*squeeze,1.2);
+   else arm(bones,i,side,w*join,.105-.06*squeeze,-.14+pat,.57-.045*squeeze,1.05);
+   if(join>.99)continue;
   }
   const free=w*(1-join);
   if(primary){
@@ -129,6 +154,8 @@ export function celebratePose(slot,seconds,primary,p={}){
    arm(bones,i,side,free,.09+.10*rise+.07*wave,-.22+.70*rise,.30-.085*rise,1.05);
   }
  }
+ if(primary&&p.knees&&bones.slice(9).every(Boolean))kneeSlide(slot,bones,t,p.knees);
+ if(!primary&&p.join)bones[7]?.rotateX(.14*p.join);
  if(primary&&variant===1){
   const u=T.MathUtils.clamp((t-1.35)/.42,0,1);
   slot.root.position.y+= .62*u*(1-u);

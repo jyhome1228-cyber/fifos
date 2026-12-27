@@ -23,7 +23,7 @@ if(process.argv[2]==='pc'&&period==='dusk'&&process.argv[3]==='rain'){
  console.log('local recovery OK');
 }
 for(const kind of process.argv[3]==='rain'?['rain','clear','downpour']:['snow','cloud','blizzard']){
-const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference'});
 const errors=[],httpErrors=[];
 page.on('response',r=>{if([429,503].includes(r.status())){httpErrors.push(r.status());console.log('HTTP failure',r.status(),new URL(r.url()).origin+new URL(r.url()).pathname)}});
 page.on('pageerror',e=>errors.push(String(e)));
@@ -92,6 +92,21 @@ try {
  await page.waitForFunction(()=>Number(document.querySelector("#broadcast-pitch3d")?.dataset.players)===22);const first=await metrics();
  assert.equal(first.period,period);assert.equal(first.kickoff,forecast.kickoff);assert.equal(first.weather,kind);assert.equal(Number(first.players),22);
  if(!['clear','cloud'].includes(kind))assert.ok(+first.precipitation>0);
+ const seen=new Set(),shots=[];
+ await page.exposeFunction('recordCelebration',pose=>{
+  if(seen.has(pose))return;
+  seen.add(pose);
+  console.log('goal pose',kind,pose);
+  shots.push(page.screenshot({path:'weather-'+kind+'-'+pose+'.jpg',timeout:6000}).catch(()=>{}));
+ });
+ await host.evaluate(el=>{
+  const observer=new MutationObserver(()=>{
+   for(const pose of ['kneeSlide','teamHug'])if(el.dataset[pose]&&!observer[pose]){
+    observer[pose]=true;window.recordCelebration(pose);
+   }
+  });
+  observer.observe(el,{attributes:true,attributeFilter:['data-knee-slide','data-team-hug']});
+ });
  await click('[data-speed="4"]');
  await page.waitForFunction(v=>+document.querySelector('#broadcast-pitch3d')?.dataset.clock>v+4,Number(first.clock)||0,{timeout:80000});
  await host.screenshot({path:'weather-'+kind+'-a.jpg',timeout:25000});
@@ -102,12 +117,13 @@ try {
   const fx=await metrics();console.log('surface',kind,fx.surfaceContacts,fx.surfaceSlips||0);
  }
  console.log('weather sample',kind,JSON.stringify(await metrics()));
- if(kind==='rain'&&period==='night'||kind==='snow'&&period==='dusk'){
+ if(kind==='rain'||kind==='snow'){
   await page.waitForFunction(()=>!document.querySelector('#live-broadcast')||document.querySelector('[data-action="live-save"]'),null,{timeout:340000});
   await page.locator('[data-action="live-save"]').click({timeout:2500}).catch(()=>{});
   await page.locator('#postmatch-heading').waitFor({timeout:30000});
   console.log('full time',kind);
  }
+ await Promise.all(shots);
  console.log('network',kind,JSON.stringify(httpErrors));
  assert.deepEqual(errors,[]);
 }finally{

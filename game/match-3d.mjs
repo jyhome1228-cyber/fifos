@@ -11,7 +11,7 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-t
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
-import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58';
+import {celebratePose,resetCelebration} from './celebration-pose.mjs?v=wing4-goal58-knees5';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -139,10 +139,13 @@ export function goalRun(snap,celebration,reduce=false){
  const lane=Math.abs(sz)>12?Math.sign(sz):Math.sign((mates[0]?.worldZ??sz)-sz)||side;
  const tx=clamp(sx-side*3.2,-48,48),tz=clamp(sz+lane*5.3,-30,30);
  const group=[scorer,...mates];
+ // Reserve room for the slide. A short tap-in against the boards stays upright.
+ const slide=Math.hypot(tx-sx,tz-sz)>4.6&&((Number(e.minute)||0)+Number(scorer.number||0))%2===0;
+ const down=slide?smooth(.48,.86,t)*(1-smooth(1.54,2.17,t)):0;
  // Approach the scorer from the near shoulder first, leaving the
  // camera-facing side open for the final salute.
  const flank=Math.sign((mates[0]?.worldX??sx)-tx)||side;
- const targets=[[tx,tz],[tx+flank*1.02,tz-.26],[tx-flank*1.08,tz-.34],[tx+flank*2.06,tz-.68]];
+ const targets=[[tx,tz],[tx+flank*.64,tz-.14],[tx-flank*.69,tz-.19],[tx+flank*1.52,tz-.68]];
  for(const p of snap.players){
   const i=group.indexOf(p);
   if(i<0){
@@ -158,25 +161,33 @@ export function goalRun(snap,celebration,reduce=false){
   }
   const [x,z]=targets[i],primary=i===0;
   const dx=x-p.worldX,dz=z-p.worldZ,d=Math.hypot(dx,dz)||.001;
-  const v=Math.min(primary?4.9:7.3,d/.52),ramp=.31;
-  const u=Math.max(0,t-(primary?.09:.17+.09*i)),stop=d/v+ramp;
+  const glide=primary&&slide;
+  const v=Math.min(primary?glide?5.65:4.9:7.3,d/.52),ramp=.31;
+  // Integrate a long friction tail after the knees land.
+  const brake=glide?Math.min(.94,d/v):ramp;
+  const u=Math.max(0,t-(primary?.09:.17+.09*i)),stop=d/v+(ramp+brake)*.5;
   // Integrate the same speed envelope used by the gait. The tangent
   // falls to zero at arrival even for a teammate already beside the scorer.
-  const a=clamp(u/ramp,0,1),b=clamp((stop-u)/ramp,0,1);
-  const f=clamp(u<ramp?.5*v*ramp*a*a/d:u>stop-ramp?1-.5*v*ramp*b*b/d:v*(u-ramp*.5)/d,0,1);
-  const bend=(primary?-.73*side:i===3?0:Math.sign(x-tx)*.48)*Math.min(1,d/4);
+  const a=clamp(u/ramp,0,1),b=clamp((stop-u)/brake,0,1);
+  const f=clamp(u<ramp?.5*v*ramp*a*a/d:u>stop-brake?1-.5*v*brake*b*b/d:v*(u-ramp*.5)/d,0,1);
+  const bend=(primary?(slide?-.23:-.73)*side:i===3?0:Math.sign(x-tx)*.48)*Math.min(1,d/4);
   p.worldX+=dx*f+bend*Math.sin(Math.PI*f);p.worldZ+=dz*f;
   p.vx=(dx+bend*Math.PI*Math.cos(Math.PI*f))*v*a*b/d/105;
   p.vy=dz*v*a*b/d/68;p.speed=Math.hypot(p.vx*105,p.vy*68);
-  p.cheer=primary?2:1;p.cheerVariant=primary?(e.minute+Number(p.number||0))%3:i-1;
+  if(glide){
+   p.knees=down;
+   p.slideYaw=Math.atan2(dx+bend*Math.PI*Math.cos(Math.PI*f),dz);
+  }
+  p.cheer=primary?2:1;p.cheerVariant=primary?(slide?0:(e.minute+Number(p.number||0))%3):i-1;
  }
  // Resolve shoulder space on the disposable frame, never the recorded XI.
  for(let pass=0;pass<3;pass++)for(const p of group){
   for(const q of snap.players){
    if(q===p)continue;
    const d=distance(p,q.worldX,q.worldZ);
-   if(d>=.94)continue;
-   const delta=(.94-d)*smooth(0,.46,t)/(d||1);
+   const space=p.cheer&&q.cheer?.94-.31*smooth(1.39,2.02,t):.94;
+   if(d>=space)continue;
+   const delta=(space-d)*smooth(0,.46,t)/(d||1);
    const x=(p.worldX-q.worldX||(!d?1:0))*delta,z=(p.worldZ-q.worldZ)*delta;
    if(p===scorer&&q.cheer){q.worldX-=x;q.worldZ-=z;}
    else if(q!==scorer&&q.position!=='GK'){p.worldX+=x*.5;p.worldZ+=z*.5;q.worldX-=x*.5;q.worldZ-=z*.5;}
@@ -185,9 +196,11 @@ export function goalRun(snap,celebration,reduce=false){
  }
  for(const p of mates){
   const d=distance(p,scorer.worldX,scorer.worldZ);
-  p.join=p===mates[2]?0:(1-smooth(1.1,1.85,d))*smooth(1.37,1.93,t);
+  p.join=p===mates[2]?0:(1-smooth(.75,1.24,d))*smooth(slide?1.78:1.34,slide?2.26:1.95,t);
+  p.inside=Math.sign(p.worldX-scorer.worldX)||flank;
+  if(p.join)scorer[p.inside>0?'rightHug':'leftHug']=p.join;
   if(p===mates[2])p.cheerVariant=1;
-  if(p===mates[0]){scorer.join=p.join;scorer.flank=flank;}
+  if(p.join>(scorer.join||0)){scorer.join=p.join;scorer.flank=p.inside;}
  }
  return scorer;
 
@@ -1220,10 +1233,10 @@ function applyConstants(avatar,constants){
     const contest=collision?impact:model.release?.aerial;
     const rival=contest&&contest.rivalId===p.id;
     const leaping=(rival||release?.aerial||release?.header)&&!keeper&&!scorer&&!tackling&&!falling;
-    const face=keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):.58*(p.flank||0)*(p.join||0)):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
+    const face=p.knees>.05?p.slideYaw:keeper?keeper.yaw:p.cheer&&p.speed<.45?(p.cheer===1&&scorer?Math.atan2(scorer.worldX-p.worldX,scorer.worldZ-p.worldZ):.58*(p.flank||0)*(p.join||0)):p.speed>.45?Math.atan2(vx,vz):Math.atan2(snap.ball.worldX-p.worldX,snap.ball.worldZ-p.worldZ);
     // Keep the passing stride under pressure. Shots and set pieces have
     // dedicated upper-body tracks which must take priority.
-    const bracing=!leaping&&contact&&!official&&!keeper&&(contact.id===p.id||contact.otherId===p.id)&&
+    const bracing=!p.cheer&&!leaping&&contact&&!official&&!keeper&&(contact.id===p.id||contact.otherId===p.id)&&
      (!release||release.kind==="pass"&&!release.header&&!release.restart);
     const load=bracing?(contact.id===p.id?contact.strength:contact.otherStrength)*(1-smooth(.12,.4,contact.age)):0;
     const priorYaw=slot.heading,beforeStride=slot.phase;
@@ -1577,7 +1590,11 @@ function applyConstants(avatar,constants){
      direct.wall.indexOf(p.id),direct.wallTime,direct.setupAge);
     if(leaping)aerialPose(slot,airCue,scale,displayBall,rival);
     if((p.cheer||p.regret)&&!finishing&&(!keeper||keeper.weight<.08))
+    {
      celebratePose(slot,cheer/1000,p.cheer===2,p);
+     if(p.knees>.85)host.dataset.kneeSlide="1";
+     if(p.join>.82)host.dataset.teamHug="1";
+    }
     if(preparing)onGlove=applyPenaltyPose(slot,pk,displayBall,radius)||onGlove;
     if(throwing)onGlove=throwPose(slot,release,displayBall,radius)||onGlove;
     if(bracing){
@@ -1594,8 +1611,13 @@ function applyConstants(avatar,constants){
      // Shorten the last push before planting to curl, retaining the
      // outside-foot exit angle until the hips open into the shot.
      const setUp=runIn&&strike?.curl?smooth(-.57,-.24,age):0;
-     const forward=touch.forward*(1-1.75*Math.abs(slot.bank))+(.52-.17*setUp)*rush;
-     const side=touch.side+slot.bank*.62+.075*rush*(duel?.exit||0)-.065*setUp*bendSide;
+     // Keep the ball within the planted boot on a turn. Lengthen the
+     // exit touch only as the runner opens the lane and accelerates.
+     const check=clamp(slot.cutLoad||0,0,1);
+     const releaseStep=smooth(.04,.58,slot.drive||0)*(1-check)*(1-setUp);
+     const forward=touch.forward*(1-1.75*Math.abs(slot.bank))*(1-.19*check)
+      +(.52-.17*setUp)*rush*(1-.32*check)+.048*releaseStep;
+     const side=touch.side*(1-.17*check)+slot.bank*(.62+.14*check)+.075*rush*(duel?.exit||0)-.065*setUp*bendSide;
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
@@ -1753,7 +1775,7 @@ function applyConstants(avatar,constants){
      if(card)prop.material.color.setHex(card==="red"?0xff1821:0xffe500);
     }
     // Anchor a stud in pitch space, then release as the foot rolls up.
-    const support=freeRun&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
+    const support=freeRun&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
      slot.runSpeed>.38&&!fresh&&physicsDt<.14&&(!budget||featured||pixels>19);
     if(!support){slot.anchor=null;slot.stepX=slot.stepZ=slot.stepY=0;}
     else{

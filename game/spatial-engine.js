@@ -1349,7 +1349,10 @@
      Math.hypot(dx-p.vx*inertia,dy-p.vy*inertia)-travel)-(f?.deflected?1.2:1.55);
     // Small commitment bonus prevents two runners exchanging roles
     // every tenth of a second when their arrival times are almost equal.
-    const cost=margin-(f?.rebound&&f.racers?.[p.side]===p.id ? .38 : 0);
+    // On a parry, favour a runner already facing the spill. Release the
+    // previous target when a bounce sends the ball behind the runner.
+    const approach=f?.rebound?clamp((dx*p.vx+dy*p.vy)/(Math.max(.5,Math.hypot(dx,dy))*pace),-1,1):0;
+    const cost=margin-.18*approach-(f?.rebound&&f.racers?.[p.side]===p.id ? .38*(1+Math.min(0,approach)) : 0);
     if(cost<gap){
      gap=cost;best={player:p,x:clamp(x,.65,W-.65),y:clamp(y,.65,H-.65)};
     }
@@ -1903,7 +1906,7 @@
    // A feint loads the standing leg before the short acceleration past
    // the marker. The usual agility, fatigue and acceleration limits apply.
    const plant=p.duel?.kind==="feint"&&p.hold-p.duel.start<.22?.8:p.duel?.kind==="shield"?.87:p.hold<p.burstUntil?1.065:1;
-   const sprint=b.flight?.rebound&&p===chasers[p.side]?1.045:owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:(p===press||p===support)&&p.detail.pressing==="high"&&distance(p,b)>4?1.06:1);
+   const sprint=b.flight?.rebound&&p===chasers[p.side]?1+.055*clamp((distance(p,b)-.7)/2,0,1):owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:(p===press||p===support)&&p.detail.pressing==="high"&&distance(p,b)>4?1.06:1);
    // Raw pace still applies to off-ball runs. When carrying the ball,
    // the exceptional pace bonus tapers alongside close control rather
    // than stacking both elite attributes at full speed.
