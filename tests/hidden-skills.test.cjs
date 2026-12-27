@@ -93,3 +93,42 @@ test("season skill totals survive serialization, switches and extra time, exclud
  assert.equal(seasonLog({...c,fixtures:[],extraMatches:{}},"p").count,0);
  assert.equal(seasonLog(c,"q").count,0);
 });
+
+test("500 EP reroll replaces pending candidates without changing slots or scout tickets",()=>{
+ require("../game/enhancement.js");
+ const E=FIFOSEnhancement,c0={...career,clubId:"H"};
+ let c=change(c0,player,0,"draw",undefined,()=>0);
+ const initial=inspect(c,player);
+ assert.equal(E.ledger(c).balance,1000);
+ c=change(load(c),player,0,"reroll",undefined,()=>0);
+ const first=inspect(c,player);
+ assert.equal(E.ledger(c).balance,500);
+ assert.equal(first.balance,initial.balance);
+ assert.deepEqual(first.slots,initial.slots);
+ assert.equal(first.pending.ids.length,3);
+ assert.ok(first.pending.ids.every(k=>!initial.pending.ids.includes(k)));
+ c=change(load(c),player,0,"reroll",undefined,()=>0);
+ assert.equal(E.ledger(c).balance,0);
+ assert.throws(()=>change(c,player,0,"reroll"),/EP/);
+ assert.equal(E.hiddenRerollSpent(c),1000);
+ assert.throws(()=>change(c,player,1,"reroll"));
+ const selected=inspect(c,player).pending.ids[0];
+ c=change(load(c),player,0,"equip",selected);
+ assert.equal(inspect(c,player).slots[0],selected);
+ assert.equal(E.ledger(c).balance,0);
+ assert.throws(()=>change(c,player,0,"reroll"));
+});
+test("keeper reroll respects fixed and equipped skills even with a small pool",()=>{
+ const E=FIFOSEnhancement,p={id:"legend1",collection:"ballon",position:"GK"};
+ let c={...career,clubId:"H"};
+ c=change(c,p,1,"draw",undefined,()=>0);
+ const first=inspect(c,p);
+ c=change(c,p,1,"reroll",undefined,()=>0);
+ const next=inspect(c,p);
+ assert.equal(new Set(next.pending.ids).size,3);
+ assert.ok(next.pending.ids.some(k=>!first.pending.ids.includes(k)));
+ assert.ok(next.pending.ids.every(k=>!next.slots.includes(k)));
+ assert.deepEqual(next.slots,first.slots);
+ assert.equal(E.ledger(c).balance,500);
+ assert.throws(()=>change(c,p,0,"reroll"));
+});
