@@ -22,7 +22,7 @@ assert.equal(C.palette(p,{primaryColor:"#ffffff",secondaryColor:"#d6a521"}).acce
 const classes=new Set();for(const s of P.validate(require("../data/special-players.json"))){const card=P.playerCard(s,base,true);assert.match(card,/fe-card/);assert.match(card,/card-face-custom/);assert.match(card,/pack-attributes/);assert.ok(card.includes(s.nameKo));const small=C.art(s,t,base,{mini:true,portraitHtml:P.face(s,base)});assert.match(small,/card-face-custom/);assert.doesNotMatch(small,/card-frame|card-name|card-rating|card-crest/);classes.add(C.palette(s,t).accent)}assert.deepEqual([...classes],["#ae7b20"]);
 const oldMoment={...P.validate(require("../data/special-players.json")).find(p=>p.collection==="moment"),collectionName:"ONE MOMENT"};
 assert.doesNotMatch(C.art(oldMoment,t,base,{caption:"ONE MOMENT"}),/ONE MOMENT/);
-assert.match(C.art(oldMoment,t,base),/레전드/);
+assert.match(C.art(oldMoment,t,base),/원 모먼트/);
 const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null}};
 const ctx=vm.createContext({URL,console,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){}});ctx.window=ctx;
 for(const n of ["engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","live","player-packs","roster","coaches","growth"])vm.runInContext(read("game/"+n+".js"),ctx);

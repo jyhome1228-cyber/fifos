@@ -36,6 +36,20 @@ try{
  await button('국가 선택 완료');await click('[data-league="ENG3"]');await button('리그 선택 완료');
  await page.getByRole('button',{name:/애슈본 FC/}).click();await button('이 구단 선택');await button('커리어 시작');
  await page.locator('.sp-hub-grid').waitFor({timeout:45000});
+ await page.locator('.hub-tactics:visible,[data-tab="lineup"]:visible').first().click();
+ const keys=['penalty','freekick','corner'];
+ const chosen=await page.evaluate(()=>{
+  const t=byClub(state.career.clubId),p=editorPlan(state.career,t);
+  return p.ids.slice(1).filter((id,i)=>p.bench.some(x=>lineup.fit(t.players.find(q=>q.id===x),lineup.slots(p.formation)[i+1].position))).slice(0,3);
+ });
+ assert.equal(chosen.length,3);
+ for(const [i,key] of keys.entries()){
+  const d=page.locator('.fe-kickers details').nth(i);
+  await d.locator('summary').click();await d.locator('[data-kicker-id="'+chosen[i]+'"]').click();
+ }
+ await width();await photo('kickers');
+ const saved=await page.evaluate(()=>core.read(careerStorage()).find(x=>x.id===state.career.id).setPieceTakers);
+ assert.deepEqual(keys.map(k=>saved[k]),chosen);
  await menu();assert.match(await page.locator('.legend-catalog-head').innerText(),/0 \/ 418/);
  assert.match(await page.locator('.legend-catalog-summary').innerText(),/148명/);
  assert.match(await page.locator('.legend-catalog-summary').innerText(),/270명/);
@@ -63,6 +77,33 @@ try{
  assert.match(await page.locator('.legend-card-status').innerText(),/보유 중/);
  assert.match(await page.locator('.legend-catalog-head').innerText(),/1 \/ 418/);
  await checkCard('challenger');await width();await photo('owned');
+ const results=await page.evaluate(()=>{
+  const result={assigned:{},fallback:{}},c=state.career,l=leagues.find(x=>x.id===c.leagueId);
+  for(let i=0;i<32;i++){
+   const s=live.create({...c,id:c.id+'-qa'+i},l,state.tactic,false,false);
+   function check(target,sub){
+    for(const row of s.frames.slice(sub?2:0))for(const frame of row){
+     const h=frame.release,k=h?.restart;
+     if(!['penalty','freekick','corner'].includes(k)||!s.team.players.some(p=>p.id===h.playerId))continue;
+     const chosen=c.setPieceTakers[k];
+     if(sub? h.playerId===chosen : h.playerId!==chosen)continue;
+     target[k]??={minute:frame.minute,id:h.playerId,chosen,match:i};
+    }
+   }
+   check(result.assigned,false);
+   s.paused=true;s.minute=1;
+   for(const id of Object.values(c.setPieceTakers)){
+    const idx=s.plan.ids.indexOf(id);if(idx<1)continue;
+    const incoming=s.plan.bench.find(x=>lineup.fit(s.team.players.find(q=>q.id===x),lineup.slots(s.plan.formation)[idx].position));
+    if(incoming)live.substitute(s,idx,incoming);
+   }
+   if(Object.values(c.setPieceTakers).every(id=>!s.plan.ids.includes(id)))check(result.fallback,true);
+   if(Object.values(result).every(x=>Object.keys(x).length===3))break;
+  }
+  return result;
+ });
+ console.log('release audit',JSON.stringify(results));
+ for(const row of Object.values(results))assert.equal(Object.keys(row).length,3);
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({base,device:mobile?'mobile':'pc',total:418,legend:148,challenger:270,clubFilters:15,openedAndOwned:1,passed:true}));
 }finally{await photo('final').catch(()=>{});await browser.close();}
