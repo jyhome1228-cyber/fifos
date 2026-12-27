@@ -14,3 +14,18 @@
 .mb-trophies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.mb-trophies article{display:flex;gap:9px;align-items:center;padding:10px;background:#f5f8fb;border:1px solid #dbe3ec;min-width:0}.mb-trophies article>div{display:grid;gap:4px;flex:1;min-width:0}.mb-trophies strong{font-size:13px;word-break:keep-all}.mb-trophies small{font-size:11px;color:#60768a;line-height:1.35}.mb-trophies b{white-space:nowrap;font-size:13px}.mb-panel details{margin-top:10px}.mb-panel summary{cursor:pointer;font-size:12px;color:#526d84;padding:8px 0}
 .mb-table-wrap{overflow:auto;max-width:100%;margin-top:8px}.mb-table-wrap table{width:100%;border-collapse:collapse;text-align:left;font-size:12px;min-width:500px}.mb-table-wrap th,.mb-table-wrap td{padding:10px 8px;border-bottom:1px solid #d9e2ea;line-height:1.4}.mb-table-wrap th{background:#edf3f7;color:#4b657c;white-space:nowrap}.mb-table-wrap td strong{color:#956c27}.mb-live{background:#f6f9fc}.mb-empty{font-size:13px;color:#526d84;line-height:1.5}
 @media(max-width:760px){#game-app .manager-book-mini{padding:12px;align-items:flex-start;flex-wrap:wrap}#game-app .manager-book-mini button{min-height:40px}.manager-book{gap:9px}.mb-head{padding:13px;align-items:flex-start}.mb-head h1{font-size:18px}.mb-head>b{font-size:11px}.mb-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.mb-stats>div{padding:8px}.mb-stats strong{font-size:19px}.mb-stats span{font-size:11px}.mb-panel{padding:11px}.mb-panel h2{font-size:15px}.mb-medals,.mb-trophies{grid-template-columns:1fr}.mb-route{gap:5px}.mb-route-step{padding:10px 4px}.mb-route-step span{font-size:10px}.mb-route-step small{font-size:10px}.mb-league-mark{width:32px;height:32px}.mb-table-wrap{margin-inline:0}.mb-table-wrap td{padding:8px 6px}}
+
+/* Keep the summary and its action aligned with the mission panels. */
+#game-app section.hub-panel.manager-book-mini {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto !important;
+  justify-items:start;
+  align-items:center;
+  text-align:left;
+}
+#game-app .manager-book-mini > div {min-width:0;text-align:left;word-break:keep-all}
+#game-app .manager-book-mini > button {justify-self:end;min-height:42px}
+@media(max-width:560px) {
+  #game-app section.hub-panel.manager-book-mini {grid-template-columns:minmax(0,1fr) !important}
+  #game-app .manager-book-mini > button {width:100%;min-height:44px}
+}
