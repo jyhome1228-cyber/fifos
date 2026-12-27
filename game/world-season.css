@@ -536,3 +536,13 @@ dialog.season-stage>header:has(.stage-prize-total) button{margin-left:0}
 @media(min-width:1051px){
  .world-leagues:has(>button:nth-child(12)):not(:has(>button:nth-child(13))){grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+
+.season-podium[data-promoted=true] .promotion-title {
+ display:block;color:#ffe19c;line-height:1.22;font-size:clamp(19px,3.2vw,29px);
+ word-break:keep-all;text-shadow:0 2px 16px #081426;
+}
+.season-podium[data-promoted=true] .podium-outcome {border-top-color:#e1bb6e}
+@media (prefers-reduced-motion:no-preference) {
+ .season-podium[data-promoted=true] .promotion-title {animation:promotion-arrival .55s ease-out both}
+ @keyframes promotion-arrival {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}

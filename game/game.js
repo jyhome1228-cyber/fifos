@@ -2090,23 +2090,28 @@ function seasonPodium(league,own,verdict,record){
  const picture=won?honourPhoto("champion-ground"):stadiumPhoto(club,"champion-ground",true).replace('loading="lazy"','loading="eager"');
  const stats=[["승점",own.points],["승",own.w],["무",own.d],["패",own.l]].filter(([,v])=>Number.isFinite(v));
  const goals=[own.gf,own.ga].every(Number.isFinite)?own.gf+"득점　"+own.ga+"실점":"";
- const title=verdict?.title||(won?"리그 우승":"시즌 종료");
+ const archived=record.ownLeague?FIFOSWorldSeason.seasonRecord(record,own.id):null;
+ const promoted=verdict?.promoted||archived?.up;
+ const destination=promoted?(archived?.next||league.slice(0,3)+(Number(league.slice(3))-1)):null;
+ const title=verdict?.title||archived?.title||(won?"리그 우승":"시즌 종료");
+ const playoff=archived?.playoff;
+ const detail=verdict?.detail||(playoff?esc(rawClub(playoff.home)?.nameKo||playoff.home)+"　"+cupScore(playoff)+"　"+esc(rawClub(playoff.away)?.nameKo||playoff.away):"");
  const target=verdict?.target||(record.newLeague?"다음 시즌 "+campaignLabel(record.newLeague):"");
- return `<div class="season-podium" data-won="${won}">
+ return `<div class="season-podium" data-won="${won}" data-promoted="${!!promoted}">
   <div class="champion-scene${won?" champion-cinema":""}" style="--silk:${esc(clubColor(club))}">
    ${picture}
    <div class="champion-plinth" aria-hidden="true">
     ${won?honourTrophy(league,club,"champion-trophy"):logo(club,"season-emblem",true)}
    </div>
    <div class="champion-copy">
-    ${won?'<div class="champion-label" lang="en">CHAMPIONS</div>'+logo(club,"champion-emblem",true):'<div class="season-rank">리그 '+esc(own.rank)+'위</div>'}
+    ${won?'<div class="champion-label" lang="en">CHAMPIONS</div>'+logo(club,"champion-emblem",true):'<div class="season-rank">'+(promoted?'<span class="promotion-title">'+esc(campaignLabel(destination))+' 승격</span>':'리그 '+esc(own.rank)+'위')+'</div>'}
     <h3>${esc(club?.nameKo||own.id)}</h3>
     <dl>${stats.map(([key,n])=>'<div><dt>'+key+'</dt><dd>'+n+'</dd></div>').join("")}</dl>
     ${goals?'<p>'+goals+'</p>':""}
    </div>
   </div>
-  <div class="podium-outcome"><div><strong>${esc(title)}</strong>
-   ${verdict?.detail?'<span>'+verdict.detail+'</span>':""}${target?'<span>'+esc(target)+'</span>':""}</div>
+  <div class="podium-outcome"><div><strong>${promoted?"리그 "+esc(own.rank)+"위 · ":""}${esc(title)}</strong>
+   ${detail?'<span>'+detail+'</span>':""}${target?'<span>'+esc(target)+'</span>':""}</div>
    ${goalVerdict(record,own)}
   </div>
  </div>`;
@@ -5692,6 +5697,20 @@ function openClubBook(id){
  el.appendChild(dialog);dialog.showModal();
 }
 
-async function init(){try{const [raw,audit]=await Promise.all([Promise.all(core.FILES.map(n=>fetch(new URL("data/"+n+".json?v=career-v2",base),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}))),fetch(new URL("data/portrait-clips.json?v=esp-preflight2",base),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>새로고침 후 다시 시도하세요.</p><a class="button secondary" href="../">홈으로</a></section>';console.error(e)}}
+async function loadCareerLeague(name){
+ const url=new URL("data/"+name+".json?v=career-v2",base);
+ for(let attempt=0;attempt<3;attempt++){
+  let response;
+  try{
+   response=await fetch(url,{cache:"no-store"});
+   if(!response.ok)throw Error(name+" HTTP "+response.status);
+   return await response.json();
+  }catch(error){
+   if(attempt===2||(response?.status>=400&&response.status<500&&response.status!==408))throw error;
+   await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+  }
+ }
+}
+async function init(){try{const [raw,audit]=await Promise.all([Promise.all(core.FILES.map(loadCareerLeague)),fetch(new URL("data/portrait-clips.json?v=esp-preflight2",base),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>새로고침 후 다시 시도하세요.</p><a class="button secondary" href="../">홈으로</a></section>';console.error(e)}}
 init();
 

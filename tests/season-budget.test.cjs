@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,"..");
 for(const n of ["engine","competitions","referees","fitness","discipline","lineup","tactics","ratings","season-stats","mindset","office","growth","player-packs","enhancement","roster","club-desk","finance","press","spatial-engine","match","ai","live","world-season"])require(path.join(root,"game",n+".js"));
 const C=FIFOSCore,W=FIFOSWorldSeason,M=FIFOSMatch,P=FIFOSPlayerPacks,E=FIFOSEnhancement,G=FIFOSGrowth;
 const base=C.world(C.FILES.map(n=>JSON.parse(fs.readFileSync(path.join(root,"data",n+".json")))));
-assert.equal(base.length,10);assert(base.every(l=>l.ready));
+assert.equal(base.length,12);assert(base.every(l=>l.ready));
 function resolveExtra(c){let f;while((f=W.extraDue(c,base)))c=W.storeExtra(c,base,{...f,homeGoals:1,awayGoals:0});return c;}
 function finish(c,win=true){
  const own=c.clubId;
