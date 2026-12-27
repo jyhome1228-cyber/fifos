@@ -90,14 +90,14 @@ export function sculpt(base,positions,shape,look){
     const length=shape.chinLength||0;
     const pad=fade(.008,.038,z)*(1-fade(.008,.054,ax));
     w-=.005*front*nasalBase;
-    w+=pad*(.017*jawFront+.012*tip+.002*length*jawFront);
+    w+=pad*(.017*jawFront+.0147*tip+.002*length*jawFront);
     w+=front*mouth*(.009-.003*(1-fade(0,.013,ax)))*(1-fade(.018,.051,ax));
     v-=pad*(.009*jawFront+.002*tip+.003*length*jawFront)+.006*mouth*front;
     // Round the mandibular arch instead of pinching it into a point.
     const ramus=band(.014,.033,.049,.068,ax)*front;
     const lowerFace=band(1.568,1.594,1.619,1.649,y);
     w+=ramus*lowerFace*(.009+.003*(shape.mandible||0));
-    u+=x*(.012*mouth+.018*lowerFace)*fade(.018,.048,ax);
+    u+=x*(.012*mouth+.061*lowerFace)*fade(.018,.048,ax);
     v+=pad*(.005*tip+.003*jawFront);
     v-=ramus*.004*jawFront;
    }
@@ -208,7 +208,7 @@ export function sculpt(base,positions,shape,look){
    const mid=band(1.616,1.648,1.677,1.711,y);
    const eye=band(1.663,1.681,1.69,1.71,y)*band(.008,.021,.045,.064,ax);
    w-=.004*throat*fade(0,.05,z);
-   w+=mask*(1-fade(.004,.023,ax))*(.0006+.0016*(shape.tip||0))*band(1.649,1.66,1.662,1.682,y);
+   w+=mask*(1-fade(.004,.023,ax))*(.0002+.0012*(shape.tip||0))*band(1.649,1.66,1.662,1.682,y);
    w-=mask*eye*.001;
    // Continue the orbital rim across the temple and into the brow.
    const orbital=band(1.657,1.674,1.686,1.72,y)*band(.027,.049,.061,.08,ax);
@@ -218,7 +218,7 @@ export function sculpt(base,positions,shape,look){
    w+=mask*(.0035*orbital+.002*eye+.007*wing*band(1.632,1.645,1.662,1.68,y));
    w-=mask*.002*band(1.616,1.627,1.634,1.642,y)*(1-fade(.001,.012,ax));
    const jawAngle=band(1.573,1.592,1.613,1.643,y)*fade(.035,.066,ax);
-   u-=x*.062*jawAngle;
+   u-=x*.039*jawAngle;
    v+=.003*jawAngle;
    u-=x*.027*band(1.63,1.646,1.665,1.694,y)*fade(.043,.07,ax);
    u-=x*orbital*.025;

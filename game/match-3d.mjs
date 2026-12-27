@@ -1,3 +1,4 @@
+import {portraitMesh} from './portrait-mesh.mjs?v=relax67';
 import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66';
 import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62';
@@ -5,8 +6,8 @@ import {medicalUnit} from './medical-scene.mjs?v=med55-form60b-assist62';
 // The renderer never simulates play, owns the clock or computes the result.
 import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtime.mjs';
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20';
-import {prepareLook,applyLook,faceSource,faceDetail} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66';
-import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66';
+import {prepareLook,applyLook,faceSource,faceDetail} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67';
+import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67';
 import {contactPose,resetContact} from './contact-pose.mjs?v=recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
@@ -772,7 +773,18 @@ function applyConstants(avatar,constants){
   // Limit close-up textures to two visible subjects. Ordinary mobile
   // broadcast frames keep the small atlas, including substitutes.
   const portraits=[];
-  let fullSource;
+  let fullSource,portrait,subject,revision;
+  function portraitGeometry(slot){
+   if(!portrait){
+    portrait=portraitMesh(T,sourceMesh.geometry);
+    collect(portrait.mesh);
+   }
+   if(subject!==slot||revision!==slot.positions.version){
+    portrait.fit(slot.positions);
+    subject=slot;revision=slot.positions.version;
+   }
+   return portrait.mesh;
+  }
   function closeTexture(slot,index,mood='neutral'){
    let entry=portraits[index];
    if(!entry){
@@ -1536,7 +1548,7 @@ function applyConstants(avatar,constants){
     const depth=slot.root.position.distanceTo(camera.position);
     // Choose the mesh by its on-screen size, including the current zoom.
     const pixels=projectedHeight*scale*Math.min(1,pixelRatio)/depth;
-    if(slot.ears)slot.ears.visible=pixels>=(slot.ears.visible?93:110);
+    if(slot.ears)slot.ears.visible=!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
     if(slot.hair)slot.hair.visible=slot.hasHairModel&&pixels>=26;
     const featured=p.regret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
@@ -1548,12 +1560,16 @@ function applyConstants(avatar,constants){
     // Avoid medium meshes on tiny subjects even when they have possession.
     const medium=detail&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
     const mainFace=p.id===(scorer?.id??focusId);
-    if(!options.medical&&close&&pixels>(slot.fullKit?121:135)&&(mainFace||slot.kit.width<512&&portraitCount<1)){
+    // A goal camera can still fall below the broadcast LOD threshold on
+    // small screens. Reserve the single portrait for its featured player.
+    const portraitShot=!options.medical&&mainFace&&
+     ((scorer&&mode!=='wide'&&cheer>=450)||(close&&pixels>(slot.fullKit?121:135)));
+    if(portraitShot||(!options.medical&&!mainFace&&close&&pixels>(slot.fullKit?121:135)&&slot.kit.width<512&&portraitCount<1)){
      closeTexture(slot,mainFace?0:1,scorer?.id===p.id?'goal':'neutral');
      if(!mainFace)portraitCount++;
      slot.fullKit=true;
     }else slot.fullKit=false;
-    const geo=close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
+    const geo=portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low;
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
     const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;
     if(force||forceFrame||fresh||preparing||scorer||keeper||throwing||slot.action||
@@ -2018,6 +2034,7 @@ function applyConstants(avatar,constants){
     const injured=players.find(p=>p.id===options.medical.event.playerId);
     if(injured){
      shirt(injured,injured.number??1);
+     injured.skin.geometry=portraitGeometry(injured);
      closeTexture(injured,0,options.medical.ms>=540?'pain':'neutral');
     }
     if(!medics){

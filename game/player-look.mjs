@@ -1,4 +1,4 @@
-import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66';
+import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
@@ -84,12 +84,12 @@ export function faceDetail(ctx,raw,look,mood){
   const lip=ramp(114,124,y)*ramp(146,136,y)*ramp(23,15,d);
   const nose=ramp(88,101,y)*ramp(126,115,y)*ramp(19,9,d);
   const u=44+x-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
-   -nose*x*.16*f.noseWidth+lip*x*((smile?-.035:.076)-.123*f.lipWidth);
+   -nose*x*.16*f.noseWidth+lip*x*((smile?-.105:pain?-.055:-.092)-.065*f.lipWidth);
   const tilt=((h>>>24&15)-7.5)*.016;
   const brow=(pain?-4:smile?1.8:-.45)*ramp(89,76,y)*ramp(24,8,d);
   const v=y-8+eye*(tilt*(d-16)+brow+1.95*f.eyeY-.13*f.eyeSize*(y-87)+
    (pain?.70:smile?.32:.02)*(y-87)*ramp(76,84,y))
-   +lip*(ramp(3,18,d)*(smile?5.8:pain?-2.9:0)+2.05*f.lipY-.14*f.lipHeight*(y-130))+nose*2.6*f.noseY;
+   +lip*(ramp(3,18,d)*(smile?4.6:pain?-2.9:.8)+1.65*f.lipY+(.25-.105*f.lipHeight)*(y-130))+nose*2.6*f.noseY;
   const a=u%1,b=v%1,q=(Math.floor(v)*88+Math.floor(u))*4;
   const radius=Math.hypot(Math.abs(u-44)-19,v+8-87);
   const jaw=ramp(130-1.15*d,152-1.15*d,y)*ramp(34,27,d);
@@ -108,7 +108,7 @@ export function faceDetail(ctx,raw,look,mood){
    // centre on scoring, leaving the neutral skin and hair unchanged.
    const expression=smile||pain;
    const mix=edge*(.47+.42*eye+(expression?.50:.32)*lip)*ramp(54,68,y);
-   if(smile)value*=1-.26*ramp(2.5,.35,Math.abs(v+8-129))*ramp(15,7,d);
+
    // Lift the cheek and lower lid together in a smile. Keep a warm
    // half-tone under the eye rather than a dark band across the temple.
    const cheek=ramp(88,104,y)*ramp(130,111,y)*ramp(6,19,d)*ramp(35,25,d);
@@ -221,18 +221,18 @@ export function applyLook(ctx,look={},source=null,regions=null){
   const lip=ramp(118,129,y)*ramp(149,138,y)*ramp(22,15,d);
   if(!(eye+nose+lip))continue;
   const dx=-eye*Math.sign(x)*(1.75*f.eyeGap+.14*f.eyeSize*(d-18))
-   -nose*x*.16*f.noseWidth+lip*x*(.076-.123*f.lipWidth);
+   -nose*x*.16*f.noseWidth+lip*x*(-.11-.07*f.lipWidth);
   // Mirror the canthal tilt around the nose and preserve the iris centre.
   const slant=((h>>>24&15)-7.5)*.017;
   const dy=eye*(1.95*f.eyeY+slant*(d-16)-.13*f.eyeSize*(y-87))
-   +lip*(2.05*f.lipY-.14*f.lipHeight*(y-130))+nose*2.6*f.noseY;
+   +lip*(1.65*f.lipY+(.25-.105*f.lipHeight)*(y-130))+nose*2.6*f.noseY;
   const u=i-left+dx*sx,v=j-top+dy*sy,a=u%1,b=v%1;
   const q=Math.floor(v)*stride+Math.floor(u)*4;
   for(let c=0;c<3;c++){
    const n=q+c;
    const value=(1-b)*((1-a)*patch[n]+a*patch[n+4])+b*((1-a)*patch[n+stride]+a*patch[n+stride+4]);
    const mean=(patch[n-4]+patch[n+4]+patch[n-stride]+patch[n+stride])*.25;
-   pixels[k+c]=value+(value-mean)*(.23*eye+.11*nose+.07*lip);
+   pixels[k+c]=value+(value-mean)*(.23*eye+.11*nose-.06*lip);
   }
  }
  ctx.putImageData(image,0,0);

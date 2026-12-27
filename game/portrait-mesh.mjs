@@ -1,0 +1,73 @@
+// One reusable portrait mesh. Player 03's facial vertices are rigidly
+// weighted to the head. Keep the bind positions and UVs of the body intact.
+export function portraitMesh(T,base){
+ const {position:p,skinIndex:j,skinWeight:w}=base.attributes;
+ const edges=new Map(),faces=[],rings=new Map(),boundary=new Set();
+ const selected=new Uint8Array(p.count);
+ for(let i=0;i<p.count;i++){
+  selected[i]=p.getY(i)>1.56&&p.getY(i)<1.735&&p.getZ(i)>-.016&&w.getX(i)===1&&j.getX(i)===4;
+ }
+ function edge(a,b,c){
+  if(!selected[a]||!selected[b])return -1;
+  const key=Math.min(a,b)*p.count+Math.max(a,b);
+  const prev=edges.get(key);
+  if(prev){prev.d=c;return prev.id;}
+  const id=p.count+edges.size;
+  edges.set(key,{id,a,b,c,d:-1});
+  return id;
+ }
+ const index=base.index.array;
+ for(let i=0;i<index.length;i+=3){
+  const a=index[i],b=index[i+1],c=index[i+2];
+  const x=edge(a,b,c),y=edge(b,c,a),z=edge(c,a,b);
+  if(x>=0&&y>=0)faces.push(a,x,z,x,b,y,z,y,c,x,y,z);
+  else if(x>=0)faces.push(a,x,c,x,b,c);
+  else if(y>=0)faces.push(b,y,a,y,c,a);
+  else if(z>=0)faces.push(c,z,b,z,a,b);
+  else faces.push(a,b,c);
+ }
+ const mesh=new T.BufferGeometry();
+ mesh.setIndex(faces);
+ for(const [key,src] of Object.entries(base.attributes)){
+  const size=src.itemSize,data=new src.array.constructor((p.count+edges.size)*size);
+  data.set(src.array);
+  for(const {id,a,b} of edges.values())for(let k=0;k<size;k++)
+   data[id*size+k]=(src.array[a*size+k]+src.array[b*size+k])*.5;
+  mesh.setAttribute(key,new T.BufferAttribute(data,size,src.normalized));
+ }
+ // Keep open UV seams linear on both islands. Interior edges use the
+ // opposite corners of the two original triangles for Loop subdivision.
+ for(const {a,b,c,d} of edges.values()){
+  if(d<0||!selected[c]||!selected[d]){boundary.add(a);boundary.add(b);}
+  if(!rings.has(a))rings.set(a,[]);
+  if(!rings.has(b))rings.set(b,[]);
+  rings.get(a).push(b);rings.get(b).push(a);
+ }
+ const position=mesh.attributes.position;
+ function fit(source){
+  const input=source.array,out=position.array;
+  out.set(input);
+  for(const [a,neighbors] of rings){
+   if(boundary.has(a))continue;
+   // Preserve more definition along the bridge and around the eyes.
+   const amount=p.getY(a)<1.636?.36:.18;
+   for(let k=0;k<3;k++){
+    let total=0;
+    for(const b of neighbors)total+=input[3*b+k];
+    out[3*a+k]+=amount*(total/neighbors.length-input[3*a+k]);
+   }
+  }
+  for(const {id,a,b,c,d} of edges.values()){
+   const beta=d<0||!selected[c]||!selected[d]?0:p.getY(a)+p.getY(b)<3.272?.12:.06;
+   for(let k=0;k<3;k++){
+    const ends=input[3*a+k]+input[3*b+k];
+    out[3*id+k]=ends*.5+(beta?beta*(input[3*c+k]+input[3*d+k]-ends):0);
+   }
+  }
+  position.needsUpdate=true;
+  mesh.computeVertexNormals();
+  mesh.boundingSphere=null;
+  return mesh;
+ }
+ return {mesh,fit};
+}

@@ -107,3 +107,24 @@ assert.equal(geometries.size,13);
 fit(slot,{cut:1});assert.equal(slot.hair.visible,false);
 fit(slot,{cut:14});assert.ok(geometries.has(slot.hair.geometry));
 fit(slot,{cut:14,bald:true});assert.equal(slot.hair.visible,false);
+
+// The close camera reuses one buffer across scorers, injuries and subs.
+import {portraitMesh} from '../game/portrait-mesh.mjs';
+const portrait=portraitMesh(T,skinOf(avatar).geometry);
+for(const id of ['scorer','substitute','scorer']){
+ const fitted=base.clone();
+ sculpt(base,fitted,buildFor({id}));
+ const mesh=portrait.fit(fitted),attrs=mesh.attributes;
+ assert.ok(attrs.position.count>base.count+300);
+ assert.ok(attrs.position.array.every(Number.isFinite));
+ assert.ok(mesh.index.array.every(i=>i<attrs.position.count));
+ for(let i=0;i<attrs.position.count;i++){
+  if(i>=base.count){
+   assert.equal(attrs.skinWeight.getX(i),1);
+   assert.equal(attrs.skinIndex.getX(i),4);
+   assert.ok(attrs.position.getY(i)>1.53);
+  }else if(base.getY(i)<=1.56){
+   for(let k=0;k<3;k++)assert.equal(attrs.position.array[i*3+k],fitted.array[i*3+k]);
+  }
+ }
+}
