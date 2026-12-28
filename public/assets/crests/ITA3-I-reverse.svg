@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Cerchia Verde Lucca — CVL</title>
+<circle cx="200" cy="200" r="185" fill="#E9CF9B" stroke="#265943" stroke-width="9"/>
+<circle cx="200" cy="200" r="166" fill="none" stroke="#265943" stroke-width="2.5"/>
+<!-- Three custom geometric initials -->
+<g fill="#265943" transform="translate(0 1)">
+<path d="M143 60c-17 0-28 10-28 25s11 25 28 25h10V99h-10q-16 0-16-14t16-14h10V60Z"/>
+<path d="M165 60h13l20 36 20-36h13l-27 50h-12Z"/>
+<path d="M244 60h12v39h30v11h-42Z"/>
+</g>
+<!-- Oak: sculptural silhouette with branching cutouts -->
+<g fill="#265943">
+<path d="M200 122c-17-10-36-3-42 13-17-3-32 7-34 23-20 3-32 16-30 32 1 16 14 24 31 24 6 15 24 19 38 11 8 8 19 11 30 7v35h-22v9h58v-9h-22v-35c11 4 22 1 30-7 14 8 32 4 38-11 17 0 30-8 31-24 2-16-10-29-30-32-2-16-17-26-34-23-6-16-25-23-42-13Z"/>
+</g>
+<g fill="none" stroke="#E9CF9B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M200 242v-88M200 207l-34-28M200 205l34-27M166 179l-21-2M166 179l-3-21M234 178l20-2M234 178l4-21"/>
+</g>
+<!-- Ring of Lucca's fictionalized fortified walls -->
+<path fill="#265943" d="M86 275h16v-14h19v14h16v-14h19v14h17v-14h18v14h18v-14h18v14h17v-14h19v14h16v-14h19v14h16v14c-27 25-67 40-114 40s-87-15-114-40Z"/>
+<path fill="none" stroke="#E9CF9B" stroke-width="5" d="M96 291c27 19 63 31 104 31s77-12 104-31"/>
+<text x="200" y="351" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" letter-spacing="4" fill="#265943">1927</text>
+</svg>
