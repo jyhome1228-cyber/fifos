@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Falchi del Lario — FDL</title>
+<path d="M200 15 373 116 349 278 200 385 51 278 27 116Z" fill="#F3C66F" stroke="#176B82" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 34 356 125 334 269 200 366 66 269 44 125Z" fill="none" stroke="#176B82" stroke-width="2.5" stroke-linejoin="round"/>
+<g fill="#176B82">
+<!-- Original falcon silhouette: angular flight wings and lowered beak -->
+<path d="M81 110 165 151 188 135 210 105 237 121 259 120 248 138 228 142 226 153 319 110 301 160 270 181 246 190 200 244 154 190 130 181 99 160Z"/>
+<path d="M127 145 171 167 185 163 168 181ZM273 145 229 167 215 163 232 181Z" fill="#F3C66F"/>
+<path d="m215 123 11 3-10 4Z" fill="#F3C66F"/>
+<!-- Lario's water: three angular ripples -->
+<path d="M94 231 146 220 200 242 254 220 306 231 299 243 253 233 200 255 147 233 101 243ZM115 257 147 250 200 271 253 250 285 257 273 268 253 263 200 284 147 263 127 268Z"/>
+<!-- FDL lettering -->
+<g transform="translate(58 96) scale(.71 .66)">
+<path d="M134 291h37v10h-25v13h21v10h-21v24h-12Z"/>
+<path fill-rule="evenodd" d="M181 291h22c15 0 24 10 24 24v9c0 15-9 24-24 24h-22Zm12 10v37h10c8 0 12-5 12-14v-9c0-9-4-14-12-14Z"/>
+<path d="M238 291h12v46h23v11h-35Z"/>
+</g>
+</g>
+<text x="200" y="91" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" letter-spacing="2.5" text-anchor="middle" fill="#176B82">1929</text>
+</svg>
