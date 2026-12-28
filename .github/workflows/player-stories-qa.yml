@@ -25,6 +25,8 @@ on:
       - 'player-stories.css'
       - 'tests/player-stories.test.cjs'
       - 'tests/player-traits.test.cjs'
+      - 'tests/player-traits-balance.test.cjs'
+      - 'game/lineup.js'
       - 'game/player-trait*.js'
       - 'game/ai.js'
       - 'game/order-worker.js'
@@ -51,6 +53,7 @@ jobs:
           node-version: 22
       - run: node tests/player-stories.test.cjs
       - run: node tests/player-traits.test.cjs
+      - run: node tests/player-traits-balance.test.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

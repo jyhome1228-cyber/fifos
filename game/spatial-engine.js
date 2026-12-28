@@ -22,6 +22,7 @@
  // duel or shot diminish; pace, control and strength must not compound into
  // an almost guaranteed dribble or finish.
  const eliteSkill=skill=>skill<=82?skill:82+(skill-82)*.52;
+ const finishSkill=skill=>skill<=86?eliteSkill(skill):eliteSkill(86)+(skill-86)*.28;
  const dangerousCarrier=p=>p&&p.row>0&&(p.shoot*.60+p.dribble*.40>=86||p.shotCount>=4&&p.shoot>=80);
  const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
  const mentality=t=>({ultraDefensive:-2,defensive:-1,balanced:0,attacking:1,ultraAttacking:2}[t]||0);
@@ -784,7 +785,8 @@
     (space<5||clearance<3.5)?6:0;
    // A skilled wide attacker in a clear lane is a genuine scoring outlet,
    // not merely a supplier to the central striker. Leave marked runs alone.
-   const wingerChance=wing(q)&&q.shoot>=79&&ahead>62&&gain> -6&&space>3.5&&clearance>2.4?clamp((q.shoot-77)*.52,0,6):0;
+   const wingerChance=wing(q)&&q.shoot>=79&&ahead>62&&gain> -6&&space>3.2&&clearance>2.4?
+    clamp((q.shoot-77)*.65,0,7):0;
    const roleOutlet=(space>3&&clearance>2.2)?(q.role==="play"||q.role==="deep"||q.role==="link"?1.5:q.role==="target"&&gain>0?1.3:0)*clamp(.8+(q.roleExecution||0)*.08,.45,1.1):0;
    const matchup=w?.matchup?.[p.side],advantage=matchup?(space>3&&clearance>2.5?1.10*matchup.vertical*clamp(gain/12,-.4,1.4)+1.10*matchup.wide*clamp((Math.abs(point.y-34)-9)/14,0,1):0)+Math.abs(matchup.safe)*clamp((clearance-4)/5,-1,1):0;
    const score=advantage+timedRun+roleOutlet+wingerChance+arrivalBonus-coveredNine+support+insideRun+forwardBias-retreat+receiving+cutback+switchLane+outlet-recycle-markedOutlet+intent+flankPreference(p.detail,point.y,d)*4+(facing>67?gain*.19+(gain>3&&space>4?3:0)-(gain< -9&&!cutback?4:0):0)+(p.row===0?(q.row===1?8:-5):0)+gain*(direct?.38:short?.19:.28)+Math.min(space,14)*.78+Math.min(clearance,9)*.45-risk-distanceCost+(q.row===0?-9:0)+(q.pass-65)*.04+rng()*2.4;
@@ -829,7 +831,7 @@
   }
   if(!best)return false;
   const {q,point,len}=best;
-  const error=clamp(1.8-skillDelta(p.pass+proc(w,p,"cross",4)+(root.FIFOSPlayerTraits?.action(p,"pass","cross")??0))*.04,.7,3);
+  const crossBoost=proc(w,p,"cross",4),error=clamp(1.8-skillDelta(p.pass+crossBoost+(root.FIFOSPlayerTraits?.action(p,"pass","cross",crossBoost)??0))*.04,.7,3);
   point.y+=(rng()-rng())*error;
   // Mix driven volleys with lofted headers on the same open run.
   const driven=len<28&&q.vx*d>.35&&clearSpace(point,opponents)>1.85&&rng()<(q.row===2?.83:.63);
@@ -869,7 +871,7 @@
     (choice.gain>9&&choice.q.vx*p.dir>1.8&&proc(w,p,"through",choice.gain>=16&&choice.q.vx*p.dir>3?4:3))||
     (Math.abs(dy)>=22&&proc(w,p,"switchPlay",3))||(len>=30&&proc(w,p,"long",3))||
     (len<=15&&(len>=8||pressure<3)&&proc(w,p,"short",pressure<2?3:2))||0,
-   storyPass=root.FIFOSPlayerTraits?.action(p,"pass",choice.gain>9&&choice.q.vx*p.dir>1.8?"through":len>=30?"long":len<=15?"short":"normal")??0,
+   storyPass=root.FIFOSPlayerTraits?.action(p,"pass",choice.gain>9&&choice.q.vx*p.dir>1.8?"through":len>=30?"long":len<=15?"short":"normal",boost)??0,
    err=(rng()+rng()-1)*(2.25+choice.len*.04+passPressure(pressure,p,choice.q))*clamp(1-skillDelta(p.pass+boost+storyPass)*.026,.42,1.65)*(weakFootPressure(w,p)?1+.10*(root.FIFOSPlayerTraits?.weakFoot(p)??1):1),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
   const runner=choice.q;
   const timedRun=w.runPlan?.owner===p.id&&w.runPlan.runner===runner.id&&w.time<w.runPlan.until&&
@@ -1469,7 +1471,7 @@
     if(marked){
      // Once an elite runner repeatedly breaks through, track his
      // next run more tightly without changing the shot or his ratings.
-     const watch=clamp((marked.shoot-90)*.028,0,.22)*clamp((marked.shotCount-2)/3,0,1);
+     const watch=clamp((marked.shoot-87)*.027,0,.30)*clamp((marked.shotCount-2)/4,0,1);
      const follow=clamp(.46+skillDelta(p.def)*.005,.34,.58)+watch;
      tx=lerp(tx,Math.min(tx,depth(marked,d)-1.8),follow);
      ty=lerp(ty,marked.y+marked.vy*.18,follow);
@@ -2006,8 +2008,8 @@
   const shotKey=pk?"penalty":fk?"freeKick":header?"header":set?.volley?"volley":
    w.time-(w.lastParry??-10)<=2.5&&p.skills?.includes("rebound")?"rebound":one?"finish":dy>8&&dy>c.forward*.68&&p.skills?.includes("tight")?"tight":!set&&d>=18?"distance":null;
   const bonus=shotKey&&p.skills?.includes(shotKey)?(["freeKick","header","volley","tight","rebound"].includes(shotKey)?4:3):0;
-  const storyShot=pk?0:root.FIFOSPlayerTraits?.action(p,"shot",header?"header":set?.volley?"volley":d>=18?"long":one||d<12?"close":dy>3?"curl":"normal")??0;
-  const accuracy=pk?p.shoot+bonus:eliteSkill(p.shoot+bonus+(header?0:storyShot)),airAccuracy=eliteSkill(p.physical+(header?bonus+storyShot:0));
+  const storyShot=pk?0:root.FIFOSPlayerTraits?.action(p,"shot",header?"header":set?.volley?"volley":d>=18?"long":one||d<12?"close":dy>3?"curl":"normal",bonus)??0;
+  const accuracy=pk?p.shoot+bonus:finishSkill(p.shoot+bonus+(header?0:storyShot)),airAccuracy=eliteSkill(p.physical+(header?bonus+storyShot:0));
   const projected=g?(g.y-34)+(g.vy||0)*.12-(origin.y-34)*depth(g,g.dir)/Math.max(2,c.forward):0;
   const sign=Math.abs(projected)>.32?-Math.sign(projected):c.dy>2?-Math.sign(origin.y-34):rng()<.5?-1:1,
    aim=34+sign*(pk?2.3+rng()*.55:one?1.85+rng()*.85:1.45+rng()*1.35),
@@ -2082,7 +2084,8 @@
   }
   if(bonus)proc(w,p,shotKey,bonus);
   const cutFinish=w.keeperCut?.id===p.id&&w.time-w.keeperCut.time<1.65;
-  p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,shotContext:w.metrics?.network?{distance:Math.round(d*10)/10,pressure:Math.round(c.pressure*10)/10,openLane:!!c.clear,through:!!c.through,keeperDistance:Math.round(out*10)/10,passType:set?.assistId?"delivery":w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?(w.lastPass.wall?"wall":"pass"):null}:undefined,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
+  const familiarity=clamp((p.shotCount-3)/5,0,1)*clamp((p.shoot-85)/12,0,1);
+  p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,familiarity,shotContext:w.metrics?.network?{distance:Math.round(d*10)/10,pressure:Math.round(c.pressure*10)/10,openLane:!!c.clear,through:!!c.through,keeperDistance:Math.round(out*10)/10,passType:set?.assistId?"delivery":w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?(w.lastPass.wall?"wall":"pass"):null}:undefined,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
   if(p.spillAt!=null&&w.time-p.spillAt<1.5&&!set)
    w.ball.flight.secondEffort=w.lastStrike.secondEffort=true;
   if(cutFinish)w.lastStrike.cutFinish=true;
@@ -2802,14 +2805,18 @@
      const precision=clamp(((f.finish??65)-77)/11,0,1);
      const routine=clamp((77-(f.finish??65))/12,0,1);
      const reactionCost=f.restart||f.header?0:
-      .18*precision*(.46+.54*stretch)-.032*routine*(1-.5*stretch);
+      (.18-.10*clamp(((f.finish??65)-83)/6,0,1))*precision*(.46+.54*stretch)-.032*routine*(1-.5*stretch);
      // Body-line finishes favour a set keeper. Give no extra reach on
      // chips, restarts, second efforts or a dive at full stretch.
      const setBlock=f.chance==="one-on-one"&&!f.chip&&!f.restart&&!recovery?
       .125*square*clamp(1-Math.abs(p.vy)*.16,.2,1):0;
      const resetBonus=f.secondEffort?.19*(1-recovery)*(1-.55*stretch):0;
      const central=f.chance==="one-on-one"&&!f.chip&&!f.restart ? .027*(1-stretch) : 0;
-     const matchup=penalty ? 0 : .008+central+resetBonus+setBlock-reactionCost+setBonus+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
+     // Repeated dangerous shots give a set keeper more information.
+     // Only applies if the ball already reaches the physical interception envelope.
+     const readShot=!f.restart&&!f.header&&!f.volley&&!f.chip&&!f.secondEffort&&!recovery?
+      .12*(f.familiarity||0)*(.45+.55*square)*clamp(.65+skillDelta(p.reflexes)*.008,.45,.90):0;
+     const matchup=penalty ? 0 : .008+central+resetBonus+setBlock-reactionCost+setBonus+readShot+skillDelta(p.keeper,f.finish??75)*.004-recovery*.22;
      const saveBoost=penalty?proc(w,p,"penaltySave",5):
       (f.chance==="one-on-one"&&proc(w,p,"rush",4))||
       (Math.abs(py-34)>2&&dist>1.1&&proc(w,p,"dive",4))||

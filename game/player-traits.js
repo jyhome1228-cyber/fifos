@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
- const VERSION=1,ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",IDS=["finisher","distance-shot","curl-shot","volley","aerial","off-ball","dribbler","trickster","first-step","composure","vision","creative-pass","lob-pass","crossing","link-play","space","tempo","hold-ball","two-footed","adaptable","anticipation","tackle","marking","shot-stopper","reflex","strength","endurance","sprinter","durable","balance","consistent","leader","big-game","hard-worker","late-bloomer","gifted","loyal","football-iq","competitive","team-player","injury-prone","low-stamina","volatile","fragile-mentality","hothead","individualist","lazy-training","transfer-ambition","early-decline","low-defence"];
+ const VERSION=2,ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",IDS=["finisher","distance-shot","curl-shot","volley","aerial","off-ball","dribbler","trickster","first-step","composure","vision","creative-pass","lob-pass","crossing","link-play","space","tempo","hold-ball","two-footed","adaptable","anticipation","tackle","marking","shot-stopper","reflex","strength","endurance","sprinter","durable","balance","consistent","leader","big-game","hard-worker","late-bloomer","gifted","loyal","football-iq","competitive","team-player","injury-prone","low-stamina","volatile","fragile-mentality","hothead","individualist","lazy-training","transfer-ambition","early-decline","low-defence"];
  // Conservative coefficients; grade weights are 0.50/0.75/1.00. All effects
  // are temporary match or rate modifiers. No catalog OVR, card, save or legacy PT changes.
  const rules={
@@ -32,7 +32,7 @@
   "strength":{stats:{physical:2},text:"몸싸움·경합에 필요한 피지컬 보정"},
   "endurance":{drain:-.10,text:"경기 중 체력 소모 감소"},
   "sprinter":{stats:{pace:2},text:"직선 질주 속도 보정"},
-  "durable":{injury:-.20,recovery:.07,text:"부상 위험 감소·경기 후 체력 회복 향상"},
+  "durable":{injury:-.18,recovery:.07,text:"부상 위험 감소·경기 후 체력 회복 향상"},
   "balance":{stats:{dribbling:1,physical:.7,handling:1.4},text:"접촉·방향 전환과 골키퍼 볼 처리 보정"},
   "consistent":{form:.45,text:"경기별 컨디션 편차 완화"},
   "leader":{morale:-.20,trust:-.12,text:"패배·미출전 시 사기와 신뢰 하락 완화"},
@@ -44,9 +44,9 @@
   "football-iq":{stats:{passing:.8,defending:.7,positioning:1},learning:.035,text:"전술 판단과 학습률 향상"},
   "competitive":{stats:{physical:.8,defending:.6},text:"경합 수행 보정"},
   "team-player":{stats:{passing:1.1,defending:.4},text:"패스 연계·수비 협력 보정"},
-  "injury-prone":{injury:.50,recovery:-.025,text:"기존 부상 이력에 따른 경기 중 부상 위험·회복 관리 부담 증가"},
+  "injury-prone":{injury:.35,recovery:-.025,text:"기존 부상 이력에 따른 필드 선수 부상 위험·체력 회복 관리 부담 증가"},
   "low-stamina":{drain:.13,text:"경기 중 체력 소모 증가"},
-  "volatile":{volatile:2.2,text:"경기별 기술 수행 편차 증가"},
+  "volatile":{volatile:1.7,text:"경기별 기술 수행 편차 증가"},
   "fragile-mentality":{morale:.25,stats:{shooting:-.6,passing:-.5,handling:-.5},text:"압박 대응 및 패배 후 사기 회복에 불리"},
   "hothead":{foul:.22,text:"불필요한 파울·경고 위험 증가"},
   "individualist":{stats:{passing:-1.1,defending:-.4},text:"동료와 연계 및 수비 협력에 불리"},
@@ -71,20 +71,28 @@
  const scale=n=>[0,.5,.75,1][n]||0;
  function eligible(r,p){return !r.decline||Number(p?.age)>=29;}
  function sum(p,key){let out=0;for(const t of entries(p)){const r=rules[t.id];if(eligible(r,p)&&Number.isFinite(r[key]))out+=r[key]*scale(t.level);}return out;}
- function action(p,key,type){let out=0;for(const t of entries(p)){const r=rules[t.id];if(Number.isFinite(r[key]?.[type])&&eligible(r,p))out+=r[key][type]*scale(t.level);}return clamp(out,0,2.5);}
+ function action(p,key,type,existingBonus=0){let out=0;for(const t of entries(p)){const r=rules[t.id];if(Number.isFinite(r[key]?.[type])&&eligible(r,p))out+=r[key][type]*scale(t.level);}return clamp(out,0,2)*(existingBonus>0?.55:1);}
  const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296;};
  const matchSeed=(seed,id)=>hash("story-traits-v1|"+seed+"|"+sourceId(id));
  function projectPlayer(p,seed,important=false){
   const list=entries(p);if(!list.length)return p;
   const changes={},delta=(k,v)=>{if(Number.isFinite(p.stats?.[k]))changes[k]=(changes[k]||0)+v;};
   const form=(matchSeed(seed,p)*2-1),consistent=sum(p,"form"),volatile=sum(p,"volatile");
-  const fluctuation=form*(.55*(1-consistent)+volatile)-(volatile?.25:0);
+  const fluctuation=form*(.45*(1-consistent)+volatile)-(volatile?.20:0);
   const big=important?sum(p,"big"):0;
   for(const key of ["shooting","passing","dribbling","defending","diving","handling","reflexes","positioning"])delta(key,fluctuation+big);
   for(const t of list){const r=rules[t.id];if(eligible(r,p))for(const [k,n] of Object.entries(r.stats||{}))delta(k,n*scale(t.level));}
   if(!Object.values(changes).some(Boolean))return p;
-  const stats={...p.stats};for(const [k,n] of Object.entries(changes))stats[k]=clamp(Math.round((stats[k]+clamp(n,-3,3))*10)/10,1,109);
-  return {...p,stats};
+  // Limit combined positives separately from negatives, so a weakness
+  // cannot finance extra bonuses. Keep fractional grade effects in lineups.
+  const bounded=Object.fromEntries(Object.entries(changes).map(([k,n])=>[k,clamp(n,-2.6,2.6)]));
+  const positive=Object.values(bounded).reduce((s,n)=>s+Math.max(0,n),0);
+  const budget=Math.min(1,6/Math.max(positive,1));
+  const stats={...p.stats};for(const [k,n] of Object.entries(bounded)){
+   const delta=n>0?Math.floor(n*budget*10+1e-8)/10:Math.round(n*10)/10;
+   stats[k]=clamp(Math.round((stats[k]+delta)*10)/10,1,109);
+  }
+  return {...p,stats,storyTraitProjected:VERSION};
  }
  function projectTeam(team,seed,important=false){
   if(!team||team.storyTraitProjection===VERSION||!root.FORZAPlayerTraitIndex)return team;
@@ -94,8 +102,8 @@
   const derby=(t,id)=>Array.isArray(t?.rivalries)&&t.rivalries.some(r=>typeof r==="string"?r.includes(id):r?.opponentTeamId===id||r?.opponentId===id||r?.teamId===id||r?.rivalClubId===id||r?.teamIds?.includes(id));
   return !!(f?.cup||f?.competition&&f.competition!=="league"||f?.playoff||f?.stage||derby(home,away?.id)||derby(away,home?.id));
  }
- const drain=p=>clamp(1+sum(p,"drain"),.88,1.16),recovery=p=>clamp(1+sum(p,"recovery"),.90,1.10),injury=p=>clamp(1+sum(p,"injury"),.80,1.50),foul=p=>clamp(1+sum(p,"foul"),1,1.22);
- const learning=p=>clamp(1+sum(p,"learning")+(Number(p?.age)>=24?sum(p,"late"):0),.88,1.14);
+ const drain=p=>clamp(1+sum(p,"drain"),.88,1.16),recovery=p=>clamp(1+sum(p,"recovery"),.90,1.10),injury=p=>clamp(1+sum(p,"injury"),.82,1.35),foul=p=>clamp(1+sum(p,"foul"),1,1.22);
+ const learning=p=>clamp(1+sum(p,"learning")+(Number(p?.age)>=24?sum(p,"late"):0),.90,1.12);
  const mood=(p,key)=>clamp(1+sum(p,key),.75,1.30);
  const weakFoot=p=>clamp(1-sum(p,"weakFoot"),.5,1);
  const describe=id=>rules[id]?.text||"";

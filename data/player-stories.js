@@ -25,7 +25,7 @@
    '<div class="fe-story-sub"><h4>약점 · 관리가 필요한 부분</h4><div class="fe-story-grid">'+r.negative.map(t=>badge(t.id,t.risk)).join("")+'</div></div>'+
    legacyView(key)+'<div class="fe-story-focus"><b>육성 포인트</b><p>'+esc(r.developmentFocus)+'</p></div>'+
    '<details class="fe-story-history" open><summary>유소년 시절과 커리어</summary><div class="fe-story-copy"><h4>성장 배경</h4><p>'+esc(r.background)+'</p><h4>유소년 시절</h4><p>'+esc(r.youth)+'</p><h4>선수 경력 · 이적 이야기</h4><p>'+esc(r.career)+'</p><h4>선수의 목표</h4><p>'+esc(r.goal)+'</p></div><ol class="fe-story-timeline">'+r.timeline.map(t=>'<li><time>'+esc(t.year)+'</time><div><b>'+esc(t.label)+'</b><p>'+esc(t.detail)+'</p></div></li>').join("")+'</ol></details>'+
-   '<p class="fe-story-note">잠재력은 초기 평가값이며 성장 상한이 아닙니다. 고유 특성은 경기·체력·부상·훈련·선수 심리에 적용됩니다. 기본 OVR 및 카드 능력치는 유지되며, 효과는 등급과 상황에 따라 달라집니다.</p>';
+   '<p class="fe-story-note">도감의 예상 잠재력은 참고값이며 기존 육성 기준은 유지됩니다. 고유 특성은 경기·체력·부상·훈련·선수 심리에 적용됩니다. 기본 OVR과 카드 능력치는 유지되며, 특성 중복 효과는 제한됩니다.</p>';
  }
  function get(p){
   const id=sourceId(p),key=clubKey(id);if(!key)return Promise.resolve(null);
