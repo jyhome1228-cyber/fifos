@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Bastioni del Tanaro — BDT</title>
+<path d="M111 26H289L374 111V289L289 374H111L26 289V111Z" fill="#53646E" stroke="#D9B69C" stroke-width="8" stroke-linejoin="round"/>
+<path d="M118 43H282L357 118V282L282 357H118L43 282V118Z" fill="none" stroke="#D9B69C" stroke-width="2.5"/>
+<g fill="#D9B69C">
+<!-- BDT monogram, outlined geometric lettering -->
+<path fill-rule="evenodd" d="M109 79H140Q158 79 158 95V104Q158 112 150 116Q160 119 160 132V141Q160 155 143 155H109ZM123 92V109H139Q145 109 145 101Q145 92 139 92ZM123 122V142H140Q146 142 146 132Q146 122 140 122Z"/>
+<path fill-rule="evenodd" d="M175 79H202Q229 79 229 104V130Q229 155 202 155H175ZM190 93V141H202Q214 141 214 129V105Q214 93 202 93Z"/>
+<path d="M239 79H292V94H273V155H258V94H239Z"/>
+<!-- Original fortification icon: five-faced bastion, central arched gate -->
+<path d="M200 174 230 195 268 184 273 218 313 241 282 270 245 260 200 286 155 260 118 270 87 241 127 218 132 184 170 195Z"/>
+<path d="M200 194 221 210 251 202 257 229 289 242 274 253 243 244 200 265 157 244 126 253 111 242 143 229 149 202 179 210Z" fill="#53646E"/>
+<path d="M168 236V217H180V224H191V217H209V224H220V217H232V236L200 251Z"/>
+<path d="M194 233q6-9 12 0v15l-6 3-6-3Z" fill="#53646E"/>
+<!-- Tanaro river in twin restrained bands -->
+<path d="M92 287c33-15 57-15 91-1 32 14 57 14 90 0 13-6 25-8 35-7l-9 12c-8 0-15 2-22 5-35 16-66 16-101 0-30-13-52-13-76-1Z"/>
+<path d="M113 309c24-8 44-5 70 6 29 12 52 12 80-1 9-4 16-6 25-6l-11 12c-5 1-9 3-13 5-31 14-60 13-88-1-23-10-42-11-52-7Z"/>
+</g>
+<text x="200" y="344" font-size="14" font-family="Arial,Helvetica,sans-serif" font-weight="700" letter-spacing="3" text-anchor="middle" fill="#D9B69C">1927</text>
+</svg>
