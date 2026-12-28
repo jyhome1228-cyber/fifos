@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Mosaico Adriatico Ravenna — MAR</title>
+<path d="M200 13 383 200 200 387 17 200Z" fill="#101E3C" stroke="#CC9A21" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 34 362 200 200 366 38 200Z" fill="none" stroke="#CC9A21" stroke-width="2.5"/>
+<g fill="#CC9A21">
+<!-- Ravenna mosaic: eight pointed star assembled from individual tesserae -->
+<path d="M200 76 223 128 200 149 177 128Z"/>
+<path d="M268 105 251 157 222 155 224 128Z"/>
+<path d="M300 171 247 194 227 171 247 150Z"/>
+<path d="M270 237 224 213 222 187 251 186Z"/>
+<path d="M200 265 177 214 200 192 223 214Z"/>
+<path d="M130 237 149 186 178 187 176 213Z"/>
+<path d="M100 171 153 150 173 171 153 194Z"/>
+<path d="M132 105 176 128 178 155 149 157Z"/>
+<path d="M200 156 216 171 200 187 184 171Z"/>
+<path d="M200 53 207 60 200 67 193 60ZM74 171l7-7 7 7-7 7Zm238 0 7-7 7 7-7 7Z"/>
+<!-- MAR monogram -->
+<g transform="translate(84 95) scale(.56 .65)">
+<path d="M124 279h11l14 23 15-23h11v48h-12v-29l-14 21-13-21v29h-12Z"/>
+<path fill-rule="evenodd" d="M185 327 203 279h13l18 48h-13l-4-11h-17l-4 11Zm19-21h9l-4-14Z"/>
+<path fill-rule="evenodd" d="M244 279h25q19 0 19 17 0 12-10 15l12 16h-15l-11-15h-8v15h-12Zm12 10v13h13q7 0 7-6 0-7-7-7Z"/>
+</g>
+</g>
+<text x="200" y="332" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" letter-spacing="2.5" fill="#CC9A21">1930</text>
+</svg>
