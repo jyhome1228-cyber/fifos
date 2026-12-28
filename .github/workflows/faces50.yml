@@ -1,7 +1,7 @@
 name: Faces 50 match camera
 on:
   push:
-    branches: [faces50-check, main]
+    branches: [faces50-check]
     paths:
       - game/face-library.mjs
       - tests/faces50-match.mjs

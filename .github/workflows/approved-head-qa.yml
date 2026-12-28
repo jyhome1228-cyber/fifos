@@ -29,16 +29,16 @@ jobs:
       - name: Wait for live asset and HTML deployment
         run: |
           for i in $(seq 1 60); do
-            if curl -fsSL "https://forzaeleven.com/game/?qa=approved-head1b-$i" -o /tmp/face-page.html && grep -q approved-head1b /tmp/face-page.html && curl -fsSL 'https://forzaeleven.com/public/assets/face-on/ENG1-P-20-approved.webp?v=approved-head1' -o /tmp/face.webp; then exit 0; fi
+            if curl -fsSL "https://forzaeleven.com/game/?qa=faces50a-$i" -o /tmp/face-page.html && grep -q faces50a /tmp/face-page.html && curl -fsSL 'https://forzaeleven.com/public/assets/faces50/B01.bin?v=f50a' -o /tmp/face.webp; then exit 0; fi
             sleep 10
           done
           exit 1
-      - run: node tests/approved-head-browser.test.mjs
+      - run: node tests/faces50-match.mjs
         env:
           FACE_QA_DEVICE: ${{ matrix.device }}
-          FACE_QA_URL: https://forzaeleven.com/game/?qa=approved-head1b
+          FACE_QA_URL: https://forzaeleven.com/game/?qa=faces50a
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: approved-head-${{ matrix.device }}
-          path: approved-head-*.png
+          path: faces50-*.png
