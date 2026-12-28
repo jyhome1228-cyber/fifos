@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Merli del Farnese — MDF</title>
+<path d="M48 36H104V62H151V36H249V62H296V36H352V259C352 315 289 356 200 384 111 356 48 315 48 259Z" fill="#A62628" stroke="#F8F2E5" stroke-width="7" stroke-linejoin="round"/>
+<path d="M63 80H337V259C337 304 279 340 200 366 121 340 63 304 63 259Z" fill="none" stroke="#F8F2E5" stroke-width="2.4"/>
+<g fill="#F8F2E5">
+<!-- Battlements and three central masonry piers -->
+<path d="M104 114h35v24h34v-24h53v24h35v-24h35v43H104Z"/>
+<path fill-rule="evenodd" d="M116 166h168v88H116Zm36 18v20h18v-20Zm78 0v20h18v-20Zm-52 70h44v-21a22 22 0 0 0-44 0Z"/>
+<path d="M102 258h196v10H102Z"/>
+<!-- MDF bespoke geometric letters -->
+<g transform="translate(59 40) scale(.75 .8)">
+<path d="M94 300h13l16 25 16-25h13v55h-14v-32l-15 22-15-22v32H94Z"/>
+<path fill-rule="evenodd" d="M164 300h28c18 0 28 11 28 27v2c0 15-10 26-28 26h-28Zm14 12v31h14c9 0 14-5 14-14v-2c0-10-5-15-14-15Z"/>
+<path d="M233 300h48v12h-34v11h28v12h-28v20h-14Z"/>
+</g>
+</g>
+<text x="200" y="100" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" letter-spacing="3" fill="#F8F2E5">1928</text>
+</svg>
