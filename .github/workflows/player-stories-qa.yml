@@ -16,6 +16,7 @@ on:
       - 'data/france-division-4.json'
       - 'data/italy-division-1.json'
       - 'data/italy-division-2.json'
+      - 'data/netherlands-division-1.json'
       - 'database/index.html'
       - 'game/index.html'
       - 'public/assets/traits/**'
