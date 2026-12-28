@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Travertino Piceno — TRP</title>
+<path fill="#1E2933" stroke="#E9E0D1" stroke-width="8" d="M109 14H291L386 109V291L291 386H109L14 291V109Z"/>
+<path fill="none" stroke="#E9E0D1" stroke-width="2.5" d="M116 31H284L369 116V284L284 369H116L31 284V116Z"/>
+<g fill="#E9E0D1">
+<!-- Geometric custom TRP monogram -->
+<path d="M116 65h56v12h-22v43h-12V77h-22Z"/>
+<path fill-rule="evenodd" d="M182 65h26q22 0 22 20 0 13-13 18l15 17h-16l-15-18h-7v18h-12Zm12 12v14h13q10 0 10-7t-10-7Z"/>
+<path fill-rule="evenodd" d="M241 65h25q21 0 21 20t-21 20h-13v15h-12Zm12 12v16h13q8 0 8-8t-8-8Z"/>
+<!-- Travertine bridge: single keystone arch, modular stonework -->
+<path fill-rule="evenodd" d="M65 248v-29H93v-23H120v-22H145v-18H174v-12h52v12h29v18h25v22h27v23h28v29H257v-21a57 57 0 0 0-114 0v21Z"/>
+<path d="M61 254h86v18H61ZM253 254h86v18h-86Z"/>
+</g>
+<g fill="none" stroke="#1E2933" stroke-width="3.6" stroke-linecap="square">
+<path d="M174 144v29m52-29v29M145 156l13 27m97-27-13 27M120 174l23 22m137-22-23 22M93 196l44 7m170-7-44 7M65 219l78 3m192-3-78 3"/>
+</g>
+<g fill="none" stroke="#E9E0D1" stroke-width="7" stroke-linecap="round">
+<path d="M78 289q15-9 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0"/>
+<path d="M108 309q15-9 30 0t30 0 30 0 30 0 30 0 30 0"/>
+</g>
+<text x="200" y="347" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="19" letter-spacing="4" fill="#E9E0D1">1927</text>
+</svg>
