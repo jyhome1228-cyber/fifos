@@ -1,0 +1,37 @@
+name: Faces 50 match camera
+on:
+  push:
+    branches: [faces50-check, main]
+    paths:
+      - game/face-library.mjs
+      - tests/faces50-match.mjs
+      - .github/workflows/faces50.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/faces50-rig.mjs
+      - run: npm install --no-save --package-lock=false playwright && npx playwright install --with-deps chromium
+      - name: Play 3D career match
+        run: |
+          python3 -m http.server 8173 --bind 127.0.0.1 >/tmp/faces-http.log 2>&1 &
+          node tests/faces50-match.mjs
+        env:
+          FACE_QA_DEVICE: ${{ matrix.device }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: faces50-${{ matrix.device }}
+          path: faces50-*.png

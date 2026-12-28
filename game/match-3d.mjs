@@ -1,4 +1,5 @@
-import {PILOT_ID,isApprovedPilot,unpackApprovedHead,buildApprovedGeometry} from './approved-head.mjs?v=approved-head1';
+import {buildApprovedGeometry} from './approved-head.mjs?v=approved-head1';
+import {selectFace,loadFace} from './face-library.mjs?v=f50a';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=net1';
@@ -559,57 +560,63 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  let width=0,height=0,resizeFrame=0,lastInput=null,lastPasser=null,passAt=0,hoverId=null;
  const ray=V(),rollAxis=V(),glovePoint=V(),displayBall=V(),collect=r=>(resources.add(r),r);
  const fitHair=hairFitter(collect);
- // One player, one dedicated UV texture and a separate, subdivided head
- // surface. Defer decoding to the actual roster instead of every match.
- let pilotMap=null,pilotMaterial=null,pilotData=null,pilotLoading=false,pilotFailed=false,pilotRefreshPaused=null;
- function warmPilot(){
-  if(pilotLoading||pilotMap&&pilotData||pilotFailed)return;
-  pilotLoading=true;
-  const url=new URL('../public/assets/face-on/ENG1-P-20-approved.webp?v=approved-head1',import.meta.url);
-  Promise.allSettled([
-   import('./approved-head-data.mjs?v=approved-head1').then(m=>unpackApprovedHead(m.approvedHeadData)),
-   new T.TextureLoader().loadAsync(url.href)
-  ]).then(([d,t])=>{
-   if(disposed||d.status!=='fulfilled'||t.status!=='fulfilled'){
-    if(t.status==='fulfilled')t.value.dispose();
-    pilotLoading=false;pilotFailed=true;return;
+ // One compressed face per selected match identity. Queue fitting off the
+ // draw path and discard stale work after a substitution or renderer reset.
+ const library=new Map(),fitQueue=[];
+ let pilotRefreshPaused=null,scheduled=false;
+ function scheduleFit(){
+  if(disposed||scheduled||!fitQueue.length)return;
+  scheduled=true;
+  const run=()=>{
+   scheduled=false;if(disposed)return;
+   const {slot,look,entry}=fitQueue.shift();
+   if(slot.look===look){
+    try{
+     const g=collect(buildApprovedGeometry(T,slot.shapes.high,sourceMesh.geometry,entry.data));
+     if(slot.faceGeometry){resources.delete(slot.faceGeometry);slot.faceGeometry.dispose();}
+     slot.faceGeometry=g;slot.faceOwner=look;
+     slot.faceMaterials=[slot.standardMaterial,entry.material];
+     if(lastInput?.options.paused)pilotRefreshPaused?.();
+    }catch(e){console.warn('Face fit fallback',look.faceId,e);}
    }
-   const map=t.value;
-   map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.ClampToEdgeWrapping;
-   map.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
-   if(compact){map.minFilter=T.LinearFilter;map.generateMipmaps=false;}
-   map.needsUpdate=true;pilotMap=collect(map);pilotData=d.value;pilotLoading=false;
-   if(lastInput?.options.paused)pilotRefreshPaused?.();
-  });
+   scheduleFit();
+  };
+  if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:240});else setTimeout(run,24);
  }
  function pilotLook(profile,look){
   const fitted=applyAppearanceHair(profile,look);
-  return isApprovedPilot(look?.id)?{...fitted,cut:0,bald:false,skin:[133,87,62]}:fitted;
+  if(!look.id||/^(match-official|assistant-)/.test(look.id))return fitted;
+  const face=selectFace(profile,look);
+  return {...fitted,faceId:face.id,cut:face.cut,bald:face.bald,skin:look.skin||face.skin};
  }
  function fitPilotHair(slot,look){
   fitHair(slot,look);
-  if(isApprovedPilot(look?.id))warmPilot();
+  if(!look.faceId)return;
+  const id=look.faceId;
+  if(!library.has(id))library.set(id,loadFace(id).then(({image,data})=>{
+   if(disposed)return;
+   const map=collect(new T.Texture(image));
+   map.flipY=false;map.colorSpace=T.SRGBColorSpace;
+   map.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
+   map.needsUpdate=true;
+   const material=collect(slot.standardMaterial.clone());
+   material.map=map;material.side=T.DoubleSide;
+   material.onBeforeCompile=slot.standardMaterial.onBeforeCompile;
+   return {material,data};
+  }).catch(e=>{library.delete(id);console.warn('Face asset fallback',id,e);}));
+  library.get(id).then(entry=>{
+   if(!disposed&&entry&&slot.look===look){fitQueue.push({slot,look,entry});scheduleFit();}
+  });
  }
- function pilotGeometry(slot,featured){
-  if(!pilotMap||!pilotData||!featured||!isApprovedPilot(slot.look?.id)||pilotFailed)return null;
-  if(!pilotMaterial){
-   pilotMaterial=collect(slot.standardMaterial.clone());
-   pilotMaterial.map=pilotMap;
-   pilotMaterial.onBeforeCompile=slot.standardMaterial.onBeforeCompile;
+ function useFace(slot,scoring){
+  if(!slot.faceGeometry||slot.faceOwner!==slot.look)return null;
+  slot.skin.material=slot.faceMaterials;
+  if(scoring){
+   host.dataset.faceType=slot.look.faceId;
+   host.dataset.facePlayer=slot.look.id;
+   host.dataset.faceCollar=String(slot.faceGeometry.userData.approvedHead.collarPoints);
   }
-  if(!slot.pilotHead||slot.pilotHeadRevision!==slot.positions.version){
-   if(slot.pilotHead){resources.delete(slot.pilotHead);slot.pilotHead.dispose();slot.pilotHead=null;}
-   try{slot.pilotHead=collect(buildApprovedGeometry(T,slot.shapes.high,sourceMesh.geometry,pilotData));}
-   catch(error){pilotFailed=true;console.warn('Approved face unavailable; using standard mesh.',error);return null;}
-   slot.pilotHeadRevision=slot.positions.version;
-  }
-  slot.pilotMaterials??=[slot.standardMaterial,pilotMaterial];
-  slot.skin.material=slot.pilotMaterials;
-  host.dataset.roundedHeadPilot=PILOT_ID;
-  host.dataset.roundedHeadVertices=String(slot.pilotHead.attributes.position.count);
-  host.dataset.approvedHead='approved-head1';
-  host.dataset.approvedHeadCollar=String(slot.pilotHead.userData.approvedHead.collarPoints);
-  return slot.pilotHead;
+  return slot.faceGeometry;
  }
 
  // A parry leaves the free arm out for balance. On a catch the second
@@ -1884,7 +1891,7 @@ function applyConstants(avatar,constants){
      ((scorer&&mode!=='wide'&&cheer>=450)||(close&&pixels>(slot.fullKit?121:135)));
     // Fit a single upcoming close head while the scorer and teammates
     // enter frame. The real close camera reuses that same buffer.
-    if(!isApprovedPilot(slot.look?.id)&&scorer&&mode!=='wide'&&cheer<450&&headWarmBudget&&
+    if(!slot.faceGeometry&&scorer&&mode!=='wide'&&cheer<450&&headWarmBudget&&
        (mainFace||p.cheer===1&&p.cheerSlot>0&&p.cheerSlot<4)){
      const i=mainFace?0:p.cheerSlot,head=heads[i];
      // Stage only one expensive close asset per frame before the camera
@@ -1903,8 +1910,7 @@ function applyConstants(avatar,constants){
       portraitGeometry(slot,i);headWarmBudget--;
      }
     }
-    const customHead=pilotGeometry(slot,mode!=='wide'&&(mainFace&&!!scorer||p.cheer===1||portraitShot||close));
-    if(isApprovedPilot(slot.look?.id)&&slot.ears)slot.ears.visible=!customHead;
+    const customHead=!official&&mode!=='wide'&&(mainFace&&!!scorer||p.cheer===1||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
     if(customHead){
      if(slot.ears)slot.ears.visible=false;
      if(slot.hair)slot.hair.visible=false;
