@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Conero del Levante — CDL</title>
+<path d="M200 14C114 14 49 54 49 126V247Q49 317 200 387Q351 317 351 247V126C351 54 286 14 200 14Z" fill="#922C35" stroke="#F5EFE4" stroke-width="8"/>
+<path d="M200 29C124 29 65 65 65 129V244Q65 305 200 369Q335 305 335 244V129C335 65 276 29 200 29Z" fill="none" stroke="#F5EFE4" stroke-width="2.5"/>
+<!-- Custom geometric CDL initials -->
+<g fill="#F5EFE4" transform="translate(0 -2)">
+<path d="M151 64h-18q-25 0-25 24t25 24h18v-11h-17q-14 0-14-13t14-13h17Z"/>
+<path fill-rule="evenodd" d="M166 64h20q31 0 31 24t-31 24h-20Zm12 11v26h8q19 0 19-13t-19-13Z"/>
+<path d="M236 64h13v37h36v11h-49Z"/>
+</g>
+<!-- Eastern Adriatic sun -->
+<circle cx="267" cy="161" r="38" fill="#F5EFE4"/>
+<path d="M198 181h111v5H198" fill="#922C35"/>
+<!-- Conero limestone coastline: geometric bluff and two cut-out facets -->
+<path d="M78 170L99 145L119 151L139 131L173 151L188 178L214 191L199 210L172 224L177 247L153 258H78Z" fill="#F5EFE4"/>
+<g fill="#922C35">
+<path d="M98 174l25-16 17 9-23 26-10 29-20 18 10-40Z"/>
+<path d="M147 160l18 8 13 23-29 26 6 25-20 9-8-28 19-32Z"/>
+</g>
+<!-- Open coast and waves -->
+<g fill="none" stroke="#F5EFE4" stroke-width="7" stroke-linecap="round">
+<path d="M207 207h103"/>
+<path d="M193 233c13-5 23-5 36 0s23 5 36 0 23-5 36 0"/>
+<path d="M84 270c19 0 29 9 48 9s29-9 48-9 29 9 48 9 29-9 48-9 29 9 36 9"/>
+<path d="M116 291c16 0 24 8 40 8s24-8 40-8 24 8 40 8 24-8 40-8"/>
+</g>
+<path d="M185 316h30l-15 13Z" fill="#F5EFE4"/>
+<text x="200" y="346" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" letter-spacing="3.5" fill="#F5EFE4">1931</text>
+</svg>
