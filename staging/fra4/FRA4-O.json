@@ -63,15 +63,15 @@
       "path": "public/assets/players/fra4/O-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 432066,
-      "sha256": "474dffa416209745d6c0c25f1be6786c8878f378319b596abe1755eb7ffbc07b"
+      "bytes": 467948,
+      "sha256": "870b9eef2adfc6702cc8bd694d29a6af469aadc23a7e63a5c21c133020ed5e6e"
     },
     {
       "path": "public/assets/players/fra4/O-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 434056,
-      "sha256": "7a3126c0ed7b5e9087d02c0bd78eab5fdbc9ae66e358704c55e984acfca26cf1"
+      "bytes": 468988,
+      "sha256": "fbc15f9130a62c987bee7845277b2d07a5582d5139c27923c951be200465136c"
     },
     {
       "path": "public/assets/players/fra4/O-03.webp",
@@ -117,7 +117,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -158,7 +158,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -199,7 +199,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -241,7 +241,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -283,7 +283,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -310,7 +310,7 @@
         "defending": 58,
         "physical": 57
       },
-      "haircut": 13,
+      "haircut": 15,
       "portrait": {
         "path": "public/assets/players/fra4/O-01.webp",
         "sheet": 1,
@@ -325,7 +325,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -367,7 +367,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -393,7 +393,7 @@
         "defending": 35,
         "physical": 67
       },
-      "haircut": 0,
+      "haircut": 9,
       "portrait": {
         "path": "public/assets/players/fra4/O-01.webp",
         "sheet": 1,
@@ -408,7 +408,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -450,7 +450,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "474dffa41620"
+        "assetVersion": "870b9eef2adf"
       }
     },
     {
@@ -488,7 +488,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -515,7 +515,7 @@
         "defending": 67,
         "physical": 58
       },
-      "haircut": 7,
+      "haircut": 5,
       "portrait": {
         "path": "public/assets/players/fra4/O-02.webp",
         "sheet": 2,
@@ -530,7 +530,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -571,7 +571,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -613,7 +613,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -640,7 +640,7 @@
         "defending": 58,
         "physical": 63
       },
-      "haircut": 2,
+      "haircut": 0,
       "portrait": {
         "path": "public/assets/players/fra4/O-02.webp",
         "sheet": 2,
@@ -655,7 +655,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -697,7 +697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -739,7 +739,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -780,7 +780,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -822,7 +822,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7a3126c0ed7b"
+        "assetVersion": "fbc15f9130a6"
       }
     },
     {
@@ -1032,8 +1032,8 @@
     },
     {
       "id": "FRA4-O-24",
-      "name": "Sékou Kanté",
-      "nameKo": "세쿠 칸테",
+      "name": "Sékou Karamoko",
+      "nameKo": "세쿠 카라모코",
       "nationality": "France",
       "squad": 3,
       "role": "OUTFIELD",

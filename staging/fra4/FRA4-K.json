@@ -63,22 +63,22 @@
       "path": "public/assets/players/fra4/K-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 459614,
-      "sha256": "7153bc8f9a3dfd0663254f18388cdbea81722585a36649de15af053f453a21ee"
+      "bytes": 478004,
+      "sha256": "4a229c958fd85203e53abaff77bbe5e9574fef909ac049f89eaf11317ea547fc"
     },
     {
       "path": "public/assets/players/fra4/K-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 478240,
-      "sha256": "b04b3076855bd1b7a56dea977a50fbdd4d2580bcec03c93c860c59a662542e0a"
+      "bytes": 503802,
+      "sha256": "3186dd8e64aea9e6fe37f1cb73cc757a44d99f613b327b703347c41033aa8e18"
     },
     {
       "path": "public/assets/players/fra4/K-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 471584,
-      "sha256": "2d285f625cf513f1f0c47d876437d650b4c8285e2b5e3f014615711256460f88"
+      "bytes": 509148,
+      "sha256": "bdecd3347d26e9b861ef6490974120ea2f64d0fa94a0b160d1b182e14bde06a7"
     }
   ],
   "players": [
@@ -117,7 +117,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -158,7 +158,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -199,7 +199,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -241,7 +241,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -283,7 +283,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -325,7 +325,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -352,7 +352,7 @@
         "defending": 34,
         "physical": 53
       },
-      "haircut": 10,
+      "haircut": 12,
       "portrait": {
         "path": "public/assets/players/fra4/K-01.webp",
         "sheet": 1,
@@ -367,7 +367,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -408,7 +408,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -450,7 +450,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "7153bc8f9a3d"
+        "assetVersion": "4a229c958fd8"
       }
     },
     {
@@ -473,7 +473,7 @@
         "reflexes": 58,
         "positioning": 56
       },
-      "haircut": 9,
+      "haircut": 15,
       "portrait": {
         "path": "public/assets/players/fra4/K-02.webp",
         "sheet": 2,
@@ -488,7 +488,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
@@ -530,7 +530,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
@@ -556,7 +556,7 @@
         "defending": 65,
         "physical": 67
       },
-      "haircut": 3,
+      "haircut": 5,
       "portrait": {
         "path": "public/assets/players/fra4/K-02.webp",
         "sheet": 2,
@@ -571,7 +571,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
@@ -613,7 +613,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
@@ -655,13 +655,13 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
       "id": "FRA4-K-15",
-      "name": "Issa Dembélé",
-      "nameKo": "이사 뎀벨레",
+      "name": "Issa Sidibé",
+      "nameKo": "이사 시디베",
       "nationality": "Mali",
       "squad": 2,
       "role": "OUTFIELD",
@@ -682,7 +682,7 @@
         "defending": 28,
         "physical": 41
       },
-      "haircut": 9,
+      "haircut": 6,
       "portrait": {
         "path": "public/assets/players/fra4/K-02.webp",
         "sheet": 2,
@@ -697,7 +697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
@@ -739,7 +739,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
@@ -780,7 +780,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
@@ -822,7 +822,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b04b3076855b"
+        "assetVersion": "3186dd8e64ae"
       }
     },
     {
@@ -845,7 +845,7 @@
         "reflexes": 54,
         "positioning": 57
       },
-      "haircut": 5,
+      "haircut": 17,
       "portrait": {
         "path": "public/assets/players/fra4/K-03.webp",
         "sheet": 3,
@@ -860,7 +860,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     },
     {
@@ -901,7 +901,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     },
     {
@@ -943,7 +943,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     },
     {
@@ -985,7 +985,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     },
     {
@@ -1012,7 +1012,7 @@
         "defending": 67,
         "physical": 61
       },
-      "haircut": 0,
+      "haircut": 3,
       "portrait": {
         "path": "public/assets/players/fra4/K-03.webp",
         "sheet": 3,
@@ -1027,7 +1027,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     },
     {
@@ -1069,7 +1069,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     },
     {
@@ -1111,7 +1111,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     },
     {
@@ -1153,7 +1153,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     },
     {
@@ -1195,7 +1195,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2d285f625cf5"
+        "assetVersion": "bdecd3347d26"
       }
     }
   ],

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 118" role="img" aria-label="Ligue Royale 4">
+<defs><mask id="cut" maskUnits="userSpaceOnUse"><path fill="white" d="M0 1H290L264 117H0Z"/>
+<path fill="black" d="M20 31L40 45 56 22 72 45 92 31 83 70H29ZM30 78H82V87H30Z"/>
+<g fill="black" font-family="Arial,sans-serif" font-weight="900"><text x="100" y="51" font-size="31">LIGUE</text><text x="100" y="86" font-size="24">ROYALE</text></g>
+<path d="M236 30L204 65H250M239 30V88" fill="none" stroke="black" stroke-width="11" stroke-linejoin="round"/></mask></defs>
+<g mask="url(#cut)"><path fill="#72512e" d="M0 1H290L264 117H0Z"/><path fill="#ce9b58" d="M260 117H290V1Z"/></g>
+</svg>

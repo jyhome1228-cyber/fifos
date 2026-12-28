@@ -70,8 +70,8 @@
       "path": "public/assets/players/fra4/B-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 472204,
-      "sha256": "09ab699182d63e150d020e14e592957b69134988fde27d4d29a326826ec7f781"
+      "bytes": 501774,
+      "sha256": "49c57bfbac08007d3383d247d49bb53a7d1d1515d2483e88d7ec59742fe01fdc"
     },
     {
       "path": "public/assets/players/fra4/B-03.webp",
@@ -372,8 +372,8 @@
     },
     {
       "id": "FRA4-B-08",
-      "name": "Rayan Belkacem",
-      "nameKo": "라얀 벨카셈",
+      "name": "Rayan Benmoussa",
+      "nameKo": "라얀 벤무사",
       "nationality": "Algeria",
       "squad": 1,
       "role": "OUTFIELD",
@@ -488,7 +488,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {
@@ -530,7 +530,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {
@@ -571,7 +571,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {
@@ -613,7 +613,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {
@@ -655,7 +655,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {
@@ -697,7 +697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {
@@ -739,7 +739,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {
@@ -780,7 +780,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {
@@ -807,7 +807,7 @@
         "defending": 45,
         "physical": 52
       },
-      "haircut": 10,
+      "haircut": 2,
       "portrait": {
         "path": "public/assets/players/fra4/B-02.webp",
         "sheet": 2,
@@ -822,7 +822,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "09ab699182d6"
+        "assetVersion": "49c57bfbac08"
       }
     },
     {

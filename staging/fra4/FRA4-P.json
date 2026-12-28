@@ -63,22 +63,22 @@
       "path": "public/assets/players/fra4/P-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 427290,
-      "sha256": "028d578732fc1d6fe6d34b35f72f3c46d0e9bb706a37fd85ea1a1788d1ae603d"
+      "bytes": 474804,
+      "sha256": "2595a75bbecd53fe34f20b0d8469dc79352195ef4645d074b700278d36877c2b"
     },
     {
       "path": "public/assets/players/fra4/P-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 437166,
-      "sha256": "f8de1aec2749420fd584383b1e99ca05a4c7545288e664be4a84150bd97c60e0"
+      "bytes": 477036,
+      "sha256": "fe1e5853c06357a610a11927d0d70f27cc476a8cd3bf63e8fe43016ac7f1c923"
     },
     {
       "path": "public/assets/players/fra4/P-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 454386,
-      "sha256": "6ca49c250812c68f820020771c3ce11d4abcbde0df82f17c6d8921ccc8cfeb43"
+      "bytes": 486090,
+      "sha256": "9abfa8fc55bddb543a3bf7397e67a425d12e2ea2b9e32de9126c7b1b0f95148f"
     }
   ],
   "players": [
@@ -117,7 +117,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
@@ -143,7 +143,7 @@
         "defending": 71,
         "physical": 72
       },
-      "haircut": 0,
+      "haircut": 7,
       "portrait": {
         "path": "public/assets/players/fra4/P-01.webp",
         "sheet": 1,
@@ -158,7 +158,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
@@ -199,7 +199,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
@@ -241,7 +241,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
@@ -268,7 +268,7 @@
         "defending": 66,
         "physical": 70
       },
-      "haircut": 9,
+      "haircut": 11,
       "portrait": {
         "path": "public/assets/players/fra4/P-01.webp",
         "sheet": 1,
@@ -283,7 +283,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
@@ -325,7 +325,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
@@ -367,7 +367,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
@@ -408,13 +408,13 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
       "id": "FRA4-P-09",
-      "name": "Yannick Kaboré",
-      "nameKo": "야니크 카보레",
+      "name": "Yannick Tapsoba",
+      "nameKo": "야니크 탑소바",
       "nationality": "France",
       "squad": 1,
       "role": "OUTFIELD",
@@ -435,7 +435,7 @@
         "defending": 38,
         "physical": 48
       },
-      "haircut": 16,
+      "haircut": 13,
       "portrait": {
         "path": "public/assets/players/fra4/P-01.webp",
         "sheet": 1,
@@ -450,7 +450,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "028d578732fc"
+        "assetVersion": "2595a75bbecd"
       }
     },
     {
@@ -488,7 +488,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -530,7 +530,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -556,7 +556,7 @@
         "defending": 67,
         "physical": 71
       },
-      "haircut": 0,
+      "haircut": 7,
       "portrait": {
         "path": "public/assets/players/fra4/P-02.webp",
         "sheet": 2,
@@ -571,7 +571,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -598,7 +598,7 @@
         "defending": 60,
         "physical": 56
       },
-      "haircut": 15,
+      "haircut": 8,
       "portrait": {
         "path": "public/assets/players/fra4/P-02.webp",
         "sheet": 2,
@@ -613,7 +613,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -640,7 +640,7 @@
         "defending": 59,
         "physical": 61
       },
-      "haircut": 17,
+      "haircut": 3,
       "portrait": {
         "path": "public/assets/players/fra4/P-02.webp",
         "sheet": 2,
@@ -655,7 +655,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -697,7 +697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -724,7 +724,7 @@
         "defending": 39,
         "physical": 48
       },
-      "haircut": 18,
+      "haircut": 16,
       "portrait": {
         "path": "public/assets/players/fra4/P-02.webp",
         "sheet": 2,
@@ -739,7 +739,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -780,7 +780,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -822,7 +822,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f8de1aec2749"
+        "assetVersion": "fe1e5853c063"
       }
     },
     {
@@ -845,7 +845,7 @@
         "reflexes": 56,
         "positioning": 61
       },
-      "haircut": 1,
+      "haircut": 17,
       "portrait": {
         "path": "public/assets/players/fra4/P-03.webp",
         "sheet": 3,
@@ -860,7 +860,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     },
     {
@@ -886,7 +886,7 @@
         "defending": 62,
         "physical": 69
       },
-      "haircut": 14,
+      "haircut": 6,
       "portrait": {
         "path": "public/assets/players/fra4/P-03.webp",
         "sheet": 3,
@@ -901,7 +901,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     },
     {
@@ -943,13 +943,13 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     },
     {
       "id": "FRA4-P-22",
-      "name": "Fares Ben Salem",
-      "nameKo": "파레스 벤 살렘",
+      "name": "Fares Ben Youssef",
+      "nameKo": "파레스 벤 유세프",
       "nationality": "Tunisia",
       "squad": 3,
       "role": "OUTFIELD",
@@ -970,7 +970,7 @@
         "defending": 55,
         "physical": 52
       },
-      "haircut": 0,
+      "haircut": 4,
       "portrait": {
         "path": "public/assets/players/fra4/P-03.webp",
         "sheet": 3,
@@ -985,7 +985,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     },
     {
@@ -1012,7 +1012,7 @@
         "defending": 70,
         "physical": 61
       },
-      "haircut": 12,
+      "haircut": 9,
       "portrait": {
         "path": "public/assets/players/fra4/P-03.webp",
         "sheet": 3,
@@ -1027,7 +1027,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     },
     {
@@ -1054,7 +1054,7 @@
         "defending": 56,
         "physical": 54
       },
-      "haircut": 0,
+      "haircut": 15,
       "portrait": {
         "path": "public/assets/players/fra4/P-03.webp",
         "sheet": 3,
@@ -1069,7 +1069,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     },
     {
@@ -1096,7 +1096,7 @@
         "defending": 25,
         "physical": 43
       },
-      "haircut": 1,
+      "haircut": 2,
       "portrait": {
         "path": "public/assets/players/fra4/P-03.webp",
         "sheet": 3,
@@ -1111,7 +1111,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     },
     {
@@ -1138,7 +1138,7 @@
         "defending": 26,
         "physical": 59
       },
-      "haircut": 8,
+      "haircut": 14,
       "portrait": {
         "path": "public/assets/players/fra4/P-03.webp",
         "sheet": 3,
@@ -1153,7 +1153,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     },
     {
@@ -1180,7 +1180,7 @@
         "defending": 29,
         "physical": 49
       },
-      "haircut": 17,
+      "haircut": 0,
       "portrait": {
         "path": "public/assets/players/fra4/P-03.webp",
         "sheet": 3,
@@ -1195,7 +1195,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "6ca49c250812"
+        "assetVersion": "9abfa8fc55bd"
       }
     }
   ],

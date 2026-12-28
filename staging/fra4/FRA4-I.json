@@ -63,22 +63,22 @@
       "path": "public/assets/players/fra4/I-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 543878,
-      "sha256": "d0237fb90d2d6739748dc74ccec20634b91b35353b5ec8173f749b2f33604aae"
+      "bytes": 575686,
+      "sha256": "cad4588efe885d446f832433bb2779104155b505238b807d6667d7d8da5d45b8"
     },
     {
       "path": "public/assets/players/fra4/I-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 491342,
-      "sha256": "2f2f9b3ca22302be133860a0b3f62bb129abbecc16e5adbffe81228316b8d0de"
+      "bytes": 520712,
+      "sha256": "55099aaa5deb711656376a1e4cc8fbe6cb28d35fc13fd9194f8e11f7e9128314"
     },
     {
       "path": "public/assets/players/fra4/I-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 509236,
-      "sha256": "eb25f7fc3784abd2393ae10a8585d0f5e3bbd95ce22d9fb8d2c8df07fbfa6869"
+      "bytes": 516120,
+      "sha256": "7e18ae8a96a2d349f8dd5885d302ebee47e0bf0fba21b8e8050ab4c28187cda9"
     }
   ],
   "players": [
@@ -117,7 +117,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -158,7 +158,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -199,7 +199,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -241,7 +241,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -283,7 +283,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -325,7 +325,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -367,7 +367,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -408,7 +408,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -435,7 +435,7 @@
         "defending": 38,
         "physical": 51
       },
-      "haircut": 5,
+      "haircut": 4,
       "portrait": {
         "path": "public/assets/players/fra4/I-01.webp",
         "sheet": 1,
@@ -450,7 +450,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d0237fb90d2d"
+        "assetVersion": "cad4588efe88"
       }
     },
     {
@@ -488,7 +488,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -530,7 +530,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -556,7 +556,7 @@
         "defending": 69,
         "physical": 71
       },
-      "haircut": 3,
+      "haircut": 7,
       "portrait": {
         "path": "public/assets/players/fra4/I-02.webp",
         "sheet": 2,
@@ -571,7 +571,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -613,7 +613,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -655,7 +655,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -682,7 +682,7 @@
         "defending": 32,
         "physical": 45
       },
-      "haircut": 15,
+      "haircut": 16,
       "portrait": {
         "path": "public/assets/players/fra4/I-02.webp",
         "sheet": 2,
@@ -697,7 +697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -739,7 +739,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -780,7 +780,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -807,7 +807,7 @@
         "defending": 44,
         "physical": 55
       },
-      "haircut": 9,
+      "haircut": 13,
       "portrait": {
         "path": "public/assets/players/fra4/I-02.webp",
         "sheet": 2,
@@ -822,7 +822,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "2f2f9b3ca223"
+        "assetVersion": "55099aaa5deb"
       }
     },
     {
@@ -845,7 +845,7 @@
         "reflexes": 58,
         "positioning": 61
       },
-      "haircut": 7,
+      "haircut": 2,
       "portrait": {
         "path": "public/assets/players/fra4/I-03.webp",
         "sheet": 3,
@@ -860,7 +860,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     },
     {
@@ -886,7 +886,7 @@
         "defending": 66,
         "physical": 71
       },
-      "haircut": 3,
+      "haircut": 8,
       "portrait": {
         "path": "public/assets/players/fra4/I-03.webp",
         "sheet": 3,
@@ -901,7 +901,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     },
     {
@@ -943,7 +943,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     },
     {
@@ -985,7 +985,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     },
     {
@@ -1012,7 +1012,7 @@
         "defending": 71,
         "physical": 65
       },
-      "haircut": 3,
+      "haircut": 0,
       "portrait": {
         "path": "public/assets/players/fra4/I-03.webp",
         "sheet": 3,
@@ -1027,7 +1027,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     },
     {
@@ -1069,7 +1069,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     },
     {
@@ -1111,7 +1111,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     },
     {
@@ -1153,7 +1153,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     },
     {
@@ -1195,7 +1195,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "eb25f7fc3784"
+        "assetVersion": "7e18ae8a96a2"
       }
     }
   ],
