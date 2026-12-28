@@ -1,5 +1,5 @@
 import {faceReference,loadReference} from './face-reference.mjs?v=faceuv2';
-import {loadHeadWrap} from './head-wrap.mjs?v=headwrap1';
+import {loadHeadWrap} from './head-wrap.mjs?v=headwrap2';
 import './portrait-identity.js?v=identity3';
 // Only sample the game's own card artwork. Components are sRGB bytes.
 // Keep tiny per-crop results, not a season's worth of decoded sprite sheets.

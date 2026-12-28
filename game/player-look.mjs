@@ -1,5 +1,5 @@
 import {blendReference} from './face-reference.mjs?v=faceuv2';
-import {applyHeadWrap} from './head-wrap.mjs?v=headwrap1';
+import {applyHeadWrap} from './head-wrap.mjs?v=headwrap2';
 import {features} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 // Player 03 has two orthographic UV islands. Build the material masks from
 // the pristine atlas once, before team colours make warm kits look like skin.

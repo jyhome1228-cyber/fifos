@@ -48,7 +48,10 @@ export function prepareHeadWrap(front,turn){
   for(let y=0;y<HEAD_WRAP.height;y++)for(let x=0;x<HEAD_WRAP.width;x++){
    const d=x+.5-60,p=headProjection(back,d,y+.5),primary=sample(back?views[1]:f,p.u,p.v),side=sample(views[p.panel],p.sideU,p.sideV);
    const neck=(back?1-smooth(171,181,y):1-smooth(190,204,y));
-   const edge=(1-smooth(48,57,Math.abs(d)))*smooth(13,23,y)*neck;
+   // Follow the existing atlas's narrowing jaw and collar shape. In
+   // particular, do not stretch the ear reference into a vertical neck strip.
+   const width=rows(y,back?[[16,16],[37,43],[65,49],[95,56],[120,53],[135,43],[158,39],[170,37],[181,25]]:[[16,16],[37,44],[65,49],[95,56],[120,53],[137,43],[158,38],[177,38],[190,28],[203,12]]);
+   const edge=(1-smooth(width-5,width+2,Math.abs(d)))*smooth(13,23,y)*neck;
    if(edge<=0||!primary.valid&&!side.valid)continue;
    if(!primary.valid&&p.sideMix<.25)continue;
    const m=side.valid?p.sideMix:0;
@@ -61,7 +64,7 @@ export function prepareHeadWrap(front,turn){
  return {front:out[0],back:out[1]};
 }
 const cache=new Map();
-function image(path){return new Promise((resolve,reject)=>{const i=new Image();i.decoding='async';i.onload=()=>resolve(i);i.onerror=reject;i.src=new URL('../'+path+'?v=headwrap1',import.meta.url).href;});}
+function image(path){return new Promise((resolve,reject)=>{const i=new Image();i.decoding='async';i.onload=()=>resolve(i);i.onerror=reject;i.src=new URL('../'+path+'?v=headwrap2',import.meta.url).href;});}
 export function loadHeadWrap(id){
  const ref=registry[String(id)];if(!ref||typeof Image==='undefined'||typeof document==='undefined')return Promise.resolve(null);
  if(!cache.has(id))cache.set(id,Promise.all([image(ref.front),image(ref.turn)]).then(([f,t])=>prepareHeadWrap(f,t)).catch(()=>null));

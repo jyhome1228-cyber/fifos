@@ -26,7 +26,7 @@ jobs:
       - name: Wait for public deployment
         run: |
           for i in $(seq 1 60); do
-            if curl -fsSL 'https://forzaeleven.com/game/?qa=headwrap1' | grep -q 'headwrap1'; then exit 0; fi
+            if curl -fsSL 'https://forzaeleven.com/game/?qa=headwrap2' | grep -q 'headwrap2'; then exit 0; fi
             sleep 10
           done
           exit 1

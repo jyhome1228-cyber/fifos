@@ -12,7 +12,7 @@ const click=async s=>page.locator(s).first().click({timeout:60000});
 const host=page.locator('#broadcast-pitch3d');
 try{
  await page.goto(url,{waitUntil:'domcontentloaded'});
- assert.match(await page.locator('script[src*="match-display.js?v="]').getAttribute('src'),/headwrap1/);
+ assert.match(await page.locator('script[src*="match-display.js?v="]').getAttribute('src'),/headwrap2/);
  const local=page.locator('[data-account-action="local"]');
  await local.waitFor({timeout:90000});await local.click();
  await page.waitForFunction(()=>accountMode==='local'&&leagues.some(l=>l.id==='ENG1'&&l.ready),null,{timeout:120000});
@@ -31,7 +31,7 @@ try{
  await click('[data-action="prematch-next"]');await click('[data-action="prematch-next"]');await click('[data-action="prematch-kickoff"]');
  await page.waitForFunction(()=>document.querySelector('#broadcast-pitch3d')?.dataset.active==='true'&&Number(document.querySelector('#broadcast-pitch3d')?.dataset.fps)>0,null,{timeout:120000});
  const tex=await page.evaluate(async()=>{
-  const {loadHeadWrap}=await import(new URL('head-wrap.mjs?v=headwrap1',location.href));
+  const {loadHeadWrap}=await import(new URL('head-wrap.mjs?v=headwrap2',location.href));
   const wrap=await loadHeadWrap('ENG1-P-01');
   return wrap?['front','back'].map(k=>wrap[k].filter((v,i)=>i%4===3&&v>100).length):null;
  });
