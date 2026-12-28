@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Corte dei Tre Laghi — CTL</title>
+<path d="M58 150C58 69 118 20 200 20S342 69 342 150V316Q342 347 311 347H89Q58 347 58 316Z" fill="#6D293B" stroke="#EEE3D0" stroke-width="8" stroke-linejoin="round"/>
+<path d="M74 151C74 79 128 36 200 36S326 79 326 151V314Q326 331 309 331H91Q74 331 74 314Z" fill="none" stroke="#EEE3D0" stroke-width="2"/>
+<g fill="#EEE3D0">
+<!-- The ducal court: roof, three piers, open archways -->
+<path d="M110 136 200 81 290 136 278 147 200 103 122 147Z"/>
+<path d="M130 151h16v48h-16zm62 0h16v48h-16zm62 0h16v48h-16z"/>
+<path d="M116 148h168v8H116zm-6 48h180v12H110z"/>
+<!-- Three lakes — paired banks, three individual water emblems -->
+<path d="M103 221h194l-11 8H114Z"/>
+<path d="M123 241q22-18 44 0-22 18-44 0Zm55 0q22-18 44 0-22 18-44 0Zm55 0q22-18 44 0-22 18-44 0Z"/>
+<path d="M120 257h160l-12 6H132Z"/>
+<!-- CTL geometric monogram -->
+<g transform="translate(20 42) scale(.9 .85)">
+<path d="M115 279h44v11h-31v25h31v11h-44Z"/>
+<path d="M170 279h51v11h-19v36h-13v-36h-19Z"/>
+<path d="M234 279h13v36h37v11h-50Z"/>
+</g>
+</g>
+<text x="200" y="66" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" letter-spacing="3" fill="#EEE3D0">1926</text>
+</svg>
