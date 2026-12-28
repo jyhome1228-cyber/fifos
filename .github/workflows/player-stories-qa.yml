@@ -1,0 +1,25 @@
+name: Player stories QA
+on:
+  push:
+    paths:
+      - 'data/player-stories/**'
+      - 'data/player-stories.js'
+      - 'data/england-division-1.json'
+      - 'public/assets/traits/**'
+      - 'player-stories.css'
+      - 'tests/player-stories.test.cjs'
+      - 'app.js'
+      - 'game/game.js'
+      - 'game/player-packs.js'
+      - 'player-cards.js'
+      - '.github/workflows/player-stories-qa.yml'
+  workflow_dispatch:
+jobs:
+  dossiers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/player-stories.test.cjs

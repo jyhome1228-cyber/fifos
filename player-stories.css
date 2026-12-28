@@ -1,0 +1,38 @@
+/* FORZA ELEVEN story dossier. No attributes are exposed on card faces. */
+.fe-talent{display:none!important}
+.fe-story-dossier{box-sizing:border-box;min-width:0;margin:16px 0;padding:16px;background:#fff;color:#14243b;border:1px solid #dbe2ea;text-align:left;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.fe-story-dossier *{box-sizing:border-box}
+.fe-story-dossier h3,.fe-story-dossier h4,.fe-story-dossier p{margin:0;color:inherit;line-height:1.5}
+.fe-story-dossier h3{font-size:16px;font-weight:800;letter-spacing:-.035em}
+.fe-story-dossier h4{font-size:13px;font-weight:800;margin:0 0 8px}
+.fe-story-dossier .fe-story-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid #e0e6ed}
+.fe-story-header p{font-size:11px;color:#586a7d;margin-top:3px}
+.fe-story-potential{display:flex;flex-direction:column;min-width:105px;padding:8px 12px;background:#13233b;color:#fff;line-height:1.2;align-items:flex-start}
+.fe-story-potential small{font-size:10px;color:#d2dcec}
+.fe-story-potential strong{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}
+.fe-story-potential span{color:#dce5f2;font-size:10px}
+.fe-story-sub{margin-top:15px}
+.fe-story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.fe-story-trait{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;background:#f4f6f9;border:1px solid #dfe5ed;padding:7px;min-width:0}
+.fe-story-icon{width:42px;height:42px;display:grid;place-items:center}
+.fe-story-icon img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1px 1px #22304744)}
+.fe-story-trait-title{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;line-height:1.3}
+.fe-story-trait b{font-size:12px;font-weight:800}
+.fe-story-trait small{font-size:10px;font-weight:700;color:#596a7c}
+.fe-story-grade-bronze small{color:#855431}.fe-story-grade-silver small{color:#4b657d}.fe-story-grade-gold small{color:#826016}.fe-story-grade-high small{color:#a3383f}.fe-story-grade-moderate small{color:#795a32}
+.fe-story-trait p{font-size:11px;color:#4e6071;margin-top:3px}
+.fe-story-focus{margin-top:14px;background:#edf2f8;border-left:3px solid #335c88;padding:9px 11px}
+.fe-story-focus b{font-size:12px}.fe-story-focus p{font-size:12px;margin-top:2px}
+.fe-story-history{margin-top:16px;border-top:1px solid #dde3ea;padding-top:10px}
+.fe-story-history summary{font-size:14px;font-weight:800;cursor:pointer}
+.fe-story-copy{display:grid;gap:4px;margin-top:8px}.fe-story-copy h4{margin:9px 0 0}.fe-story-copy p{line-height:1.65}
+.fe-story-timeline{list-style:none;margin:14px 0 0;padding:0;border-left:2px solid #d5dfea}
+.fe-story-timeline li{position:relative;display:grid;grid-template-columns:45px minmax(0,1fr);gap:8px;padding:6px 0 6px 11px}
+.fe-story-timeline li::before{content:"";position:absolute;width:6px;height:6px;left:-4px;top:13px;background:#395c83}
+.fe-story-timeline time{font-weight:800;color:#345579}.fe-story-timeline b{font-size:12px}.fe-story-timeline p{font-size:11px;color:#526477}
+.fe-story-note,.fe-story-status{font-size:11px!important;color:#617184!important;margin-top:12px!important}
+.profile-layout[data-view="story"] .profile-data{display:block!important}
+.profile-layout[data-view="story"] .profile-data>:not(.fe-story-dossier){display:none!important}
+.profile-layout[data-view="story"] .profile-data>.fe-story-dossier{display:block!important}
+@media(max-width:700px){.fe-story-dossier{margin:12px 0;padding:11px}.fe-story-grid{grid-template-columns:1fr}.profile-layout[data-view="story"]>:not(.profile-switch):not(.profile-data){display:none!important}.profile-layout[data-view="story"] .profile-data{grid-column:1/-1}.profile-layout:not([data-view="story"]) .profile-data>.fe-story-dossier{display:none}.profile-switch{flex-wrap:wrap}}
+@media(max-width:700px){.profile-layout>.profile-switch{display:flex!important;grid-column:1/-1;gap:3px;padding:7px;background:#f2f5f9}.profile-layout>.profile-switch button{flex:1 1 auto;min-width:0;padding:8px 5px;font-size:11px;white-space:nowrap}.profile-layout>.profile-switch button[aria-pressed="true"]{background:#1c3454;color:#fff}.profile-layout[data-view="story"] .profile-data{min-width:0;padding:8px}}

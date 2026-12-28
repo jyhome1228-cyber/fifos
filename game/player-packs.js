@@ -736,7 +736,7 @@
   const identity='<div class="pack-profile-name"><div class="pack-profile-class">'+marks+'<span>'+esc(grade(p).name)+'</span>'+(p.title?'<span class="pack-profile-title">'+esc(p.title)+'</span>':"")+'</div><h3>'+esc(p.nameKo)+'</h3><p class="pack-profile-roman">'+esc(p.name)+'</p><div class="pack-profile-ovr"><span>OVR</span><b>'+esc(p.overall)+'</b></div></div>';
   const bio='<dl class="pack-profile-facts">'+facts.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join("")+'</dl>';
   const stats='<section class="pack-profile-stats"><h4>능력치</h4>'+Object.entries(p.stats).map(([key,value],i)=>'<div><span>'+esc(statNames[key]||key)+'</span><span class="pack-profile-track" aria-hidden="true"><i style="width:'+Math.min(100,value)+'%;--stat-index:'+i+'"></i></span><b>'+esc(value)+'</b></div>').join("")+'</section>';
-  return '<div class="pack-profile-layout" tabindex="0" role="region" aria-label="선수 정보 및 능력치"><div class="pack-showcase"><div class="pack-result-card">'+playerCard(p,base,false,true)+'</div></div><div class="pack-profile-main">'+identity+bio+stats+(note?'<p class="pack-profile-note">'+esc(note)+'</p>':"")+sale+'</div></div>';
+  return '<div class="pack-profile-layout" tabindex="0" role="region" aria-label="선수 정보 및 능력치"><div class="pack-showcase"><div class="pack-result-card">'+playerCard(p,base,false,true)+'</div></div><div class="pack-profile-main">'+identity+bio+stats+(root.FORZAPlayerStories?.render(p,career)||"")+(note?'<p class="pack-profile-note">'+esc(note)+'</p>':"")+sale+'</div></div>';
  }
  function isLegend(p){return SPECIAL.some(c=>c.id===p?.collection);}
  // The opening duration is shared with the controller and the progress animation.

@@ -128,7 +128,7 @@ function playerResults(){
    &&(state.playerNationality==="all"||playerNationKey(p)===state.playerNationality)
    &&(state.playerOVR==="all"||(p.overall>=Number(state.playerOVR)&&p.overall<Number(state.playerOVR)+10)));
  ps.sort((a,b)=>state.playerSort==="age"?a.age-b.age||b.overall-a.overall:state.playerSort==="name"?playerName(a).localeCompare(playerName(b),"ko"):b.overall-a.overall||playerName(a).localeCompare(playerName(b),"ko"));
- const pageSize=40,max=Math.max(1,Math.ceil(ps.length/pageSize));state.playerPage=Math.max(1,Math.min(max,state.playerPage));
+ const pageSize=10,max=Math.max(1,Math.ceil(ps.length/pageSize));state.playerPage=Math.max(1,Math.min(max,state.playerPage));
  $("player-count").textContent=fmt(ps.length)+"명";$("player-results").innerHTML=ps.length?(state.playerView==="cards"?playerCards(ps.slice((state.playerPage-1)*pageSize,state.playerPage*pageSize)):playerTable(ps.slice((state.playerPage-1)*pageSize,state.playerPage*pageSize))):emptyResults("검색 결과가 없습니다.","players");
  pager("pagination",state.playerPage,max,"data-page");
 }
@@ -175,8 +175,9 @@ function playerProfileFacts(p){const entries=window.FORZAPlayerProfiles.facts(p,
 function openPlayer(id,updateHash=true){
  const p=playerById.get(id);if(!p)return;const t=teamById.get(p.teamId);
  if(updateHash){dialogReturnHash=location.hash||"#players";returnFocus=document.activeElement;history.replaceState(null,"","#player/"+encodeURIComponent(id));lastRouteHash=location.hash}
- $("player-content").innerHTML='<div class="player-detail"><div class="player-detail-top"><div class="detail-player-card">'+playerCard(p,false)+'</div><div class="player-identity"><h2 id="player-detail-name">'+esc(playerName(p))+'</h2><p class="muted player-english">'+esc(p.name)+'</p><p>'+esc(t.nameKo)+' · '+p.shirtNumber+'번</p>'+playerProfileFacts(p)+'<div class="big-ovr">'+p.overall+' <span class="small muted">OVR</span></div></div></div><h3 class="detail-stat-heading">세부 능력치</h3><div class="stat-rows">'+Object.entries(p.stats).map(([k,v])=>'<div class="stat-row"><span>'+esc(statNames[k]||k)+'</span><div class="stat-track"><div class="stat-fill" style="width:'+v+'%"></div></div><b>'+v+'</b></div>').join("")+'</div><div class="player-detail-actions"><a class="club-link" href="#club/'+esc(t.id)+'" data-close-dialog>'+crest(t,"mini-crest",true)+'<span>구단 상세 보기</span></a><button type="button" class="plain-button" data-copy-player>선수 링크 복사</button><span id="player-copy-status" aria-live="polite"></span></div></div>';
+ $("player-content").innerHTML='<div class="player-detail"><div class="player-detail-top"><div class="detail-player-card">'+playerCard(p,false)+'</div><div class="player-identity"><h2 id="player-detail-name">'+esc(playerName(p))+'</h2><p class="muted player-english">'+esc(p.name)+'</p><p>'+esc(t.nameKo)+' · '+p.shirtNumber+'번</p>'+playerProfileFacts(p)+'<div class="big-ovr">'+p.overall+' <span class="small muted">OVR</span></div></div></div>'+(window.FORZAPlayerStories?.render(p)||"")+'<h3 class="detail-stat-heading">세부 능력치</h3><div class="stat-rows">'+Object.entries(p.stats).map(([k,v])=>'<div class="stat-row"><span>'+esc(statNames[k]||k)+'</span><div class="stat-track"><div class="stat-fill" style="width:'+v+'%"></div></div><b>'+v+'</b></div>').join("")+'</div><div class="player-detail-actions"><a class="club-link" href="#club/'+esc(t.id)+'" data-close-dialog>'+crest(t,"mini-crest",true)+'<span>구단 상세 보기</span></a><button type="button" class="plain-button" data-copy-player>선수 링크 복사</button><span id="player-copy-status" aria-live="polite"></span></div></div>';
  if(!$("player-dialog").open)$("player-dialog").showModal();
+ window.FORZAPlayerStories?.hydrate($("player-content"));
 }
 function render(scroll=false){
  const r=route();
