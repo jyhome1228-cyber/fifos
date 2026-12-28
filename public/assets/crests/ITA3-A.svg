@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Guglia del Sesia Novara — GSN</title>
+<path d="M200 10 365 51 354 211C348 287 289 344 200 390 111 344 52 287 46 211L35 51Z" fill="#244B89" stroke="#F4E7CD" stroke-width="7" stroke-linejoin="round"/>
+<path d="M200 25 350 63 340 210C333 279 278 335 200 375 122 335 67 279 60 210L50 63Z" fill="none" stroke="#F4E7CD" stroke-width="2.5" stroke-linejoin="round"/>
+<g fill="#F4E7CD">
+<!-- GSN: geometric custom lettering -->
+<path d="M120 67h46v15h-32v35h18v-12h-11V92h26v40h-47c-8 0-13-5-13-13V80c0-8 5-13 13-13z"/>
+<path d="M184 67h47v15h-31v10h29v40h-48v-15h31v-11h-29V79c0-7 3-12 1-12z"/>
+<path d="M246 67h16l24 38V67h16v65h-16l-24-38v38h-16z"/>
+<!-- The spire and river are abstract original club symbols -->
+<path d="M200 145 220 181 220 193 232 193 232 204 224 204 224 246H176v-42h-8v-11h12v-12z"/>
+<path d="M194 206h12v22h-12z" fill="#244B89"/>
+<path d="M154 246h92v13h-92z"/>
+<path d="M90 265c31-15 54-15 86 1s55 16 86 0c24-12 43-13 56-8l-8 13c-12-5-24-4-42 5-37 19-65 19-99-1-28-14-48-14-72-2z"/>
+<path d="M108 289c24-12 45-11 70 1 29 14 49 14 75 0 16-9 30-12 44-9l-10 14c-7-1-15 1-27 7-32 16-55 16-89 0-20-10-36-10-55-2z"/>
+<path d="M200 313l5 9 10 2-7 7 1 10-9-5-9 5 1-10-7-7 10-2z"/>
+</g>
+<text x="200" y="359" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="2.4" font-family="Arial,Helvetica,sans-serif" fill="#F4E7CD">1924</text>
+</svg>
