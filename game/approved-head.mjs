@@ -1,0 +1,92 @@
+// Approved original head, joined in bind space to the game's existing rig.
+// Preserve the body indices, jersey atlas and exact original collar boundary.
+export const PILOT_ID='ENG1-P-20';
+export const HEAD_ASSET_VERSION='approved-head1';
+const MIN=1.548-.00003,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+const gauss=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
+export function isApprovedPilot(id){return String(id||'').replace(/^PACK-/,'')===PILOT_ID;}
+function decode(s,signed=false){
+ const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0)),v=new DataView(b.buffer),a=signed?new Int16Array(b.length/2):new Uint16Array(b.length/2);
+ for(let i=0;i<a.length;i++)a[i]=signed?v.getInt16(2*i,true):v.getUint16(2*i,true);
+ return a;
+}
+export function unpackApprovedHead(data){
+ const p=decode(data.positions,true),u=decode(data.uv),idx=decode(data.index);
+ if(p.length!==data.vertices*3||u.length!==data.vertices*2||idx.length%3)throw Error('Invalid approved face data');
+ const positions=new Float32Array(p.length),uv=Float32Array.from(u,x=>x/65535);
+ for(let i=0;i<p.length;i+=3){
+  let x=p[i]/100000,y=p[i+1]/100000+1.65,z=p[i+2]/100000;
+  // Last nape correction: reduce the residual rear bulge by up to 4 mm.
+  // Widen the short lower neck naturally towards the collar, not the face.
+  const back=smooth(.012,.061,-z),neck=smooth(1.548,1.556,y)*(1-smooth(1.581,1.610,y));
+  z+=.0040*back*gauss(y,1.600,.023);
+  x*=1+.090*neck;
+  z+=.0020*neck*smooth(.005,.040,z);
+  positions.set([x,y,z],i);
+ }
+ return {positions,uv,index:idx,ring:data.ring,segments:data.segments};
+}
+const xyz=(a,i)=>Array.from(a.subarray(i*3,i*3+3));
+function seamAngle(raw,i){
+ let a=Math.atan2(raw[i*3]/.06917,(raw[i*3+2]+.012)/.0451);
+ if(Math.abs(Math.abs(a)-Math.PI)<.0001)a=-Math.PI;
+ return (a+Math.PI)/(2*Math.PI);
+}
+export function buildApprovedMeshData(data,raw,fit,indices){
+ const body=[],headSet=new Set(),bodySet=new Set();
+ for(let i=0;i<indices.length;i+=3){
+  const a=indices[i],b=indices[i+1],c=indices[i+2],tri=[a,b,c],head=tri.every(v=>raw[v*3+1]>=MIN);
+  if(head)tri.forEach(v=>headSet.add(v));else{body.push(...tri);tri.forEach(v=>bodySet.add(v));}
+ }
+ const ordered=[...headSet].filter(i=>bodySet.has(i)).sort((a,b)=>seamAngle(raw,a)-seamAngle(raw,b));
+ const seam=[];
+ for(const i of ordered){const u=seamAngle(raw,i);if(!seam.length||Math.abs(u-seam.at(-1).u)>1e-5)seam.push({i,u});}
+ if(seam.length<24||seam[0].u>.001)throw Error('Unsupported player collar topology');
+ const ps=Array.from(data.positions),uv=Array.from(data.uv),tri=Array.from(data.index),seamStart=ps.length/3;
+ // Construct the exact boundary with existing vertex positions and angle UV.
+ // Both sides use the same head joint, so no separation during celebrations.
+ const rimV=data.uv[(data.ring)*2+1]+(767/1024-data.uv[(data.ring)*2+1])*.72;
+ for(const s of [...seam,{...seam[0],u:1}]){
+  ps.push(...xyz(fit,s.i));uv.push(s.u,rimV);
+ }
+ // Zipper the 48-point collar and 72-point new neck ring. A coincident
+ // angular sample is shared across the two triangles instead of a T-junction.
+ let a=0,b=0;
+ while(a<data.segments||b<seam.length){
+  const un=a<data.segments?(a+1)/data.segments:Infinity;
+  const vn=b<seam.length?(b===seam.length-1?1:seam[b+1].u):Infinity;
+  const A=data.ring+a,B=seamStart+b;
+  if(un<vn-1e-7){tri.push(A,B,A+1);a++;}
+  else if(vn<un-1e-7){tri.push(A,B,B+1);b++;}
+  else{tri.push(A,B,A+1,A+1,B,B+1);a++;b++;}
+ }
+ // Smooth normals across duplicated UV seam vertices, preserving the
+ // original body normals at the join. All head triangles remain indexed.
+ const normals=new Float32Array(ps.length),sum=new Map(),key=i=>[ps[i*3],ps[i*3+1],ps[i*3+2]].map(v=>Math.round(v*100000)).join(',');
+ for(let k=0;k<tri.length;k+=3){
+  const ids=tri.slice(k,k+3),[i,j,l]=ids.map(v=>v*3);
+  const ax=ps[j]-ps[i],ay=ps[j+1]-ps[i+1],az=ps[j+2]-ps[i+2],bx=ps[l]-ps[i],by=ps[l+1]-ps[i+1],bz=ps[l+2]-ps[i+2];
+  const n=[ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx];
+  for(const id of ids){const h=key(id),s=sum.get(h)||[0,0,0];s[0]+=n[0];s[1]+=n[1];s[2]+=n[2];sum.set(h,s);}
+ }
+ for(let i=0;i<ps.length/3;i++){
+  const n=sum.get(key(i))||[0,1,0],l=Math.hypot(...n)||1;normals.set(n.map(v=>v/l),i*3);
+ }
+ return {body,positions:Float32Array.from(ps),uv:Float32Array.from(uv),normals,tri,headSeed:seam[0].i,seamStart,seamCount:seam.length+1};
+}
+export function buildApprovedGeometry(T,base,source,data){
+ const d=buildApprovedMeshData(data,source.attributes.position.array,base.attributes.position.array,base.index.array);
+ const n=base.attributes.position.count,extra=d.positions.length/3,g=new T.BufferGeometry();
+ for(const [name,a] of Object.entries(base.attributes)){
+  const size=a.itemSize,arr=new a.array.constructor((n+extra)*size);arr.set(a.array);
+  for(let i=0;i<extra;i++)for(let k=0;k<size;k++)
+   arr[(n+i)*size+k]=name==='position'?d.positions[i*3+k]:name==='normal'?d.normals[i*3+k]:name==='uv'?d.uv[i*2+k]:a.array[d.headSeed*size+k];
+  g.setAttribute(name,new T.BufferAttribute(arr,size,a.normalized));
+ }
+ g.setIndex([...d.body,...d.tri.map(i=>n+i)]);
+ g.addGroup(0,d.body.length,0);g.addGroup(d.body.length,d.tri.length,1);
+ g.boundingSphere=base.boundingSphere?.clone()||null;
+ g.userData.approvedHead={vertices:extra,triangles:d.tri.length/3,collarPoints:d.seamCount};
+ return g;
+}
