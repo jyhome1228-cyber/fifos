@@ -5,7 +5,7 @@ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
 const url=process.env.FACE_QA_URL||'http://127.0.0.1:8173/game/';
 const errors=[],serverErrors=[],crashes=[];
-page.on('pageerror',e=>errors.push(String(e)));
+page.on("pageerror",e=>{console.log("PAGE_ERROR",String(e));errors.push(String(e))});
 page.on('crash',()=>crashes.push('crash'));
 page.on('response',r=>{if(r.status()>=500&&r.url().startsWith(new URL(url).origin))serverErrors.push(r.status()+' '+r.url());});
 const click=async s=>page.locator(s).first().click({timeout:60000});
@@ -33,7 +33,7 @@ page.on("console",m=>{if(/fallback|Error|WebGL.*INVALID/i.test(m.text()))console
  await click('[data-match-view="3d"]');
  await click('[data-action="prematch-next"]');await click('[data-action="prematch-next"]');await click('[data-action="prematch-kickoff"]');
  await page.waitForFunction(()=>document.querySelector('#broadcast-pitch3d')?.dataset.active==='true'&&Number(document.querySelector('#broadcast-pitch3d')?.dataset.fps)>0,null,{timeout:120000});
- await page.evaluate(()=>{const s=liveSession;s.speed=Math.max(...live.SPEEDS);pitchController.setZoom(1.3);});
+ await page.evaluate(()=>{const s=liveSession;s.speed=4;console.log("Kickoff",s.minute);pitchController.setZoom(1.3);});
  // Wait for an actual scoring event. Pause presentation at the huddle.
  await page.waitForFunction(()=>{
   const s=liveSession,g=s?.goalScene,h=document.querySelector('#broadcast-pitch3d');
