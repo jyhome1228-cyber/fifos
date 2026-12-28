@@ -10,6 +10,7 @@ on:
       - 'data/england-division-4.json'
       - 'data/germany-division-1.json'
       - 'data/germany-division-2.json'
+      - 'data/france-division-1.json'
       - 'database/index.html'
       - 'game/index.html'
       - 'public/assets/traits/**'
