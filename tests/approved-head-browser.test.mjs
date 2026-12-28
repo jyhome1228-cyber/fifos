@@ -12,7 +12,7 @@ const click=async s=>page.locator(s).first().click({timeout:60000});
 const host=page.locator('#broadcast-pitch3d');
 try{
  await page.goto(url,{waitUntil:'domcontentloaded'});
- assert.match(await page.locator('script[src*="match-display.js?v="]').getAttribute('src'),/approved-head1/);
+ assert.match(await page.locator('script[src*="match-display.js?v="]').getAttribute('src'),/approved-head1b/);
  const local=page.locator('[data-account-action="local"]');
  await local.waitFor({timeout:90000});await local.click();
  await page.waitForFunction(()=>accountMode==='local'&&leagues.some(l=>l.id==='ENG1'&&l.ready),null,{timeout:120000});
@@ -54,6 +54,8 @@ try{
  console.log('UV_STAGED '+JSON.stringify(staged));
  assert.ok(staged.pilot,'pilot in actual lineup');
  await page.waitForFunction(()=>document.querySelector('#broadcast-pitch3d')?.dataset.approvedHead==='approved-head1'&&document.querySelector('#broadcast-pitch3d')?.dataset.roundedHeadPilot==='ENG1-P-20',null,{timeout:60000});
+ await page.evaluate(()=>pitchController.setZoom(1.3));
+ await page.waitForTimeout(300);
  await host.screenshot({path:'approved-head-'+device+'-celebration.png'});
  // More than one camera angle of the same in-game model, without
  // changing actual career results.

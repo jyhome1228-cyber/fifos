@@ -561,7 +561,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const fitHair=hairFitter(collect);
  // One player, one dedicated UV texture and a separate, subdivided head
  // surface. Defer decoding to the actual roster instead of every match.
- let pilotMap=null,pilotMaterial=null,pilotData=null,pilotLoading=false,pilotFailed=false;
+ let pilotMap=null,pilotMaterial=null,pilotData=null,pilotLoading=false,pilotFailed=false,pilotRefreshPaused=null;
  function warmPilot(){
   if(pilotLoading||pilotMap&&pilotData||pilotFailed)return;
   pilotLoading=true;
@@ -579,7 +579,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    map.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
    if(compact){map.minFilter=T.LinearFilter;map.generateMipmaps=false;}
    map.needsUpdate=true;pilotMap=collect(map);pilotData=d.value;pilotLoading=false;
-   if(lastInput?.options.paused)refreshPaused();
+   if(lastInput?.options.paused)pilotRefreshPaused?.();
   });
  }
  function pilotLook(profile,look){
@@ -862,6 +862,7 @@ function applyConstants(avatar,constants){
   players.length=currentById.length=0;resources.clear();scene?.clear();
  }
  try{
+  pilotRefreshPaused=refreshPaused;
   // Allocate the backing store before requesting WebGL. Resizing a live
   // context here can wait on every previously queued upload and paint.
   const surface=document.createElement('canvas');
