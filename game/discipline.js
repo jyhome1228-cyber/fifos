@@ -69,13 +69,13 @@
    const base={minute,side,playerId:p.id,playerName:p.nameKo||p.name};
    // Separate stream: stricter officiating does not independently generate more injuries.
    const injuryRng=root.FIFOSMatch.rng(seed+"|physical-injury|"+side+"|"+minute);
-   if(canRemove&&injuryRng()<.0012*(f<55?1.8:f<65?1.4:1)*pressure*(detail.tempo==="fast"?1.12:1)){const r=injuryRng();events.push({...base,type:"injury",games:r<.76?1:r<.97?2:4});continue;}
+   if(canRemove&&injuryRng()<.0012*(f<55?1.8:f<65?1.4:1)*pressure*(detail.tempo==="fast"?1.12:1)*(root.FIFOSPlayerTraits?.injury(p)??1)){const r=injuryRng();events.push({...base,type:"injury",games:r<.76?1:r<.97?2:4});continue;}
    if(injuryOnly)continue;
-   const chance=clamp(.125*pressure*approach*strict*call*(f<65?1.12:1),.045,.26);
+   const chance=clamp(.125*pressure*approach*strict*call*(f<65?1.12:1)*(root.FIFOSPlayerTraits?.foul(p)??1),.045,.26);
    if(roll>=chance)continue;
    const called={...base,foul:true},severityRng=root.FIFOSMatch.rng(seed+"|foul-severity|"+side+"|"+minute),severity=severityRng(),booked=events.some(e=>e.playerId===p.id&&e.type==="yellow");
    // A straight red is rare and a second yellow always removes the player.
-   const direct=clamp(.0024*strict*card,.001,.007),yellow=clamp(.157*strict*card,.07,.31);
+   const direct=clamp(.0024*strict*card,.001,.007),yellow=clamp(.157*strict*card*(root.FIFOSPlayerTraits?.foul(p)??1),.07,.31);
    if(canRemove&&severity<direct)events.push({...called,type:"red",reason:"direct",games:2});
    else if(severity<direct+yellow&&!booked)events.push({...called,type:"yellow"});
    else if(severity<direct+yellow&&booked&&canRemove)events.push({...called,type:"red",reason:"second-yellow",games:1});

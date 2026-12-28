@@ -52,11 +52,12 @@
    const regular=team.startingXI.includes(p.id);
    const expectation=regular?65:p.age<=23?20:32;
    const time=mins>=60?5:mins>=expectation?3:mins>=20?1:mins?0:regular?-6:p.age<=23?-2:-3;
+   const traits=root.FIFOSPlayerTraits,loss=(amount,key)=>amount<0?amount*(traits?.mood(p,key)??1):amount;
    const change=(v,amount)=>limit(v+amount+(65-v)*.08);
    mindset[p.id]={
-    morale:change(m.morale,result*4*feeling+(mins>=60?1:mins?0:-1)),
-    trust:change(m.trust,mins>=60?2:mins?1:(regular?-3:-1)*loyalty),
-    satisfaction:change(m.satisfaction,time*(time<0?ambition:1)),
+    morale:change(m.morale,loss(result*4*feeling+(mins>=60?1:mins?0:-1),"morale")),
+    trust:change(m.trust,loss(mins>=60?2:mins?1:(regular?-3:-1)*loyalty,"trust")),
+    satisfaction:change(m.satisfaction,loss(time*(time<0?ambition:1),"ambition")),
     reason:(result>0?"승리":result<0?"패배":"무승부")+" · "+(mins?mins+"분 출전":"미출전")
    };
   }

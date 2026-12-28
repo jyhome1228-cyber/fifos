@@ -24,6 +24,16 @@ on:
       - 'public/assets/traits/**'
       - 'player-stories.css'
       - 'tests/player-stories.test.cjs'
+      - 'tests/player-traits.test.cjs'
+      - 'game/player-trait*.js'
+      - 'game/ai.js'
+      - 'game/order-worker.js'
+      - 'game/match.js'
+      - 'game/spatial-engine.js'
+      - 'game/fitness.js'
+      - 'game/discipline.js'
+      - 'game/mindset.js'
+      - 'game/development.js'
       - 'tests/player-stories-browser.test.mjs'
       - 'app.js'
       - 'game/game.js'
@@ -40,6 +50,7 @@ jobs:
         with:
           node-version: 22
       - run: node tests/player-stories.test.cjs
+      - run: node tests/player-traits.test.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

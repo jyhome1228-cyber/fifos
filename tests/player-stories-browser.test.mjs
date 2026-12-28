@@ -8,6 +8,7 @@ async function verifyDossier(page,selector){
  await story.waitFor({state:'visible',timeout:120000});
  await story.locator('.fe-story-potential strong').waitFor({timeout:120000});
  assert.match(await story.innerText(),/유소년 시절과 커리어/);
+ assert.match(await story.innerText(),/고유 특성은 경기·체력·부상·훈련·선수 심리에 적용됩니다/);
  assert.ok(await story.locator('.fe-story-trait').count()>=3);
  const icon=story.locator('.fe-story-trait img').first();
  await icon.scrollIntoViewIfNeeded();
@@ -49,6 +50,7 @@ try{
   if(await storyButton.isVisible())await storyButton.click();
   const gameStory=await verifyDossier(page,'#squad-player-dialog .fe-story-dossier');
   assert.match(await gameStory.innerText(),/로컬보이/);
+  assert.ok(await page.evaluate(id=>FIFOSPlayerTraits.entries(id).length>=3&&FIFOSPlayerTraits.entries('PACK-'+id).length===FIFOSPlayerTraits.entries(id).length,playerId));
   await page.screenshot({path:'player-stories-game-'+leagueId+'-'+w+'.png'});
   await page.close();
  }

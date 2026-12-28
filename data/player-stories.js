@@ -13,7 +13,8 @@
  const legacyKey=(p,c)=>c?root.FIFOSGrowth?.trait?.(c,p?.id):null;
  function badge(id,grade){
   const t=traits.get(id);if(!t)return "";
-  return '<div class="fe-story-trait fe-story-grade-'+esc(grade)+'"><span class="fe-story-icon"><img src="'+esc(asset(id))+'" width="42" height="42" alt="" loading="lazy"></span><div><div class="fe-story-trait-title"><b>'+esc(t.name)+'</b><small>'+esc(gradeNames[grade]||"")+'</small></div><p>'+esc(t.description)+'</p></div></div>';
+  const effect=root.FIFOSPlayerTraits?.describe(id);const detail=effect?(t.description+" "+effect+"."):t.description;
+  return '<div class="fe-story-trait fe-story-grade-'+esc(grade)+'"><span class="fe-story-icon"><img src="'+esc(asset(id))+'" width="42" height="42" alt="" loading="lazy"></span><div><div class="fe-story-trait-title"><b>'+esc(t.name)+'</b><small>'+esc(gradeNames[grade]||"")+'</small></div><p>'+esc(detail)+'</p></div></div>';
  }
  function legacyView(key){return ["local","prospect","hidden"].includes(key)?'<div class="fe-story-sub"><h4>커리어 성장 특성</h4>'+badge("legacy-"+key,"legacy")+'</div>':"";}
  function body(r,key){
@@ -24,7 +25,7 @@
    '<div class="fe-story-sub"><h4>약점 · 관리가 필요한 부분</h4><div class="fe-story-grid">'+r.negative.map(t=>badge(t.id,t.risk)).join("")+'</div></div>'+
    legacyView(key)+'<div class="fe-story-focus"><b>육성 포인트</b><p>'+esc(r.developmentFocus)+'</p></div>'+
    '<details class="fe-story-history" open><summary>유소년 시절과 커리어</summary><div class="fe-story-copy"><h4>성장 배경</h4><p>'+esc(r.background)+'</p><h4>유소년 시절</h4><p>'+esc(r.youth)+'</p><h4>선수 경력 · 이적 이야기</h4><p>'+esc(r.career)+'</p><h4>선수의 목표</h4><p>'+esc(r.goal)+'</p></div><ol class="fe-story-timeline">'+r.timeline.map(t=>'<li><time>'+esc(t.year)+'</time><div><b>'+esc(t.label)+'</b><p>'+esc(t.detail)+'</p></div></li>').join("")+'</ol></details>'+
-   '<p class="fe-story-note">잠재력은 초기 평가값이며 성장 상한이 아닙니다. 신규 고유 특성은 현재 스카우팅 정보로 제공됩니다.</p>';
+   '<p class="fe-story-note">잠재력은 초기 평가값이며 성장 상한이 아닙니다. 고유 특성은 경기·체력·부상·훈련·선수 심리에 적용됩니다. 기본 OVR 및 카드 능력치는 유지되며, 효과는 등급과 상황에 따라 달라집니다.</p>';
  }
  function get(p){
   const id=sourceId(p),key=clubKey(id);if(!key)return Promise.resolve(null);

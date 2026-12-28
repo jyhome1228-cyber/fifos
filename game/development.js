@@ -44,7 +44,8 @@
   // Trust, morale, satisfaction and personality alter learning speed only.
   const ageFactor=p.age<=21?1.08:p.age<=26?1:p.age<=30?.92:.80;
   const rate=clamp((1+personality+(m.trust-65)*.004+(m.morale-65)*.002+(m.satisfaction-65)*.0015-(m.issue||0)*.035)*ageFactor,.65,1.30)+(root.FIFOSSquadDevelopment?.mentorBoost(c,p)||0);
-  return {...m,rate:Math.round(rate*100)/100};
+  const traitRate=root.FIFOSPlayerTraits?.learning(p)??1;
+  return {...m,traitRate,rate:Math.round(rate*traitRate*100)/100};
  }
  function growthReport(c,p){
   const d=read(c),rows=Array.isArray(d.history[p.id])?d.history[p.id]:[],rate=growthRate(c,p),threshold=(Number(p.age)||27)<=23?135:(Number(p.age)||27)<=27?210:300;
