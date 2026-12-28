@@ -16,7 +16,7 @@ async function verifyDossier(page,selector){
  return story;
 }
 try{
- for(const leagueId of ['ENG1','ENG2','ENG3','ENG4','GER1','GER2','FRA1','FRA2']) for(const w of [1440,390]){
+ for(const leagueId of ['ENG1','ENG2','ENG3','ENG4','GER1','GER2','FRA1','FRA2','FRA3']) for(const w of [1440,390]){
   const teamId=leagueId+'-A',playerId=teamId+'-01';
   const mobile=w===390,page=await browser.newPage({viewport:{width:w,height:920},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(String(e)));
@@ -53,5 +53,5 @@ try{
   await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('ENG1 + ENG2 + ENG3 + ENG4 + GER1 + GER2 + FRA1 + FRA2 PC + mobile portal and local-career dossier UI passed');
+ console.log('ENG1 + ENG2 + ENG3 + ENG4 + GER1 + GER2 + FRA1 + FRA2 + FRA3 PC + mobile portal and local-career dossier UI passed');
 }finally{await browser.close();}
