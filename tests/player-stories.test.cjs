@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const read=p=>fs.readFileSync(path.resolve(__dirname,"..",p),"utf8");
-const league=JSON.parse(read("data/england-division-1.json"));
+const leagues=[1,2].map(n=>JSON.parse(read("data/england-division-"+n+".json")));
 const all=new Map(),seen=new Set(),stories=new Set(),requests=[];
 const scope={URL,document:{currentScript:{src:"https://example.test/fifos/data/player-stories.js"},querySelectorAll:()=>[]},fetch:async url=>{requests.push(url.href);return {ok:true,json:async()=>JSON.parse(read("data/player-stories/"+url.pathname.split("/").pop()))};},FIFOSGrowth:{trait:(c,id)=>c.trait}};
 scope.window=scope;vm.runInNewContext(read("data/player-stories.js"),scope);
@@ -9,7 +9,7 @@ const api=scope.FORZAPlayerStories,traits=new Map(api.catalog.map(x=>[x.id,x]));
 assert.equal(api.catalog.filter(t=>t.group!=="legacy").length,50);
 assert.equal(traits.size,53);
 for(const t of api.catalog){const svg=read("public/assets/traits/"+t.id+".svg");assert.match(svg,/<svg[^>]+viewBox="0 0 64 64"/);assert.match(svg,/<path/);}
-for(const team of league.teams){
+for(const team of leagues.flatMap(l=>l.teams)){
  const data=JSON.parse(read("data/player-stories/"+team.id.toLowerCase()+".json"));assert.equal(data.schemaVersion,1);assert.equal(Object.keys(data.players).length,team.players.length);
  for(const p of team.players){
   const r=data.players[p.id];assert.ok(r,p.id);assert.equal(r.id,p.id);assert.equal(r.originClubId,team.id);assert.equal(r.baseOverall,p.overall);assert.equal(r.baseAge,p.age);assert.ok(r.potential.low>=p.overall&&r.potential.high>=r.potential.low&&r.potential.high<=99);
@@ -20,11 +20,11 @@ for(const team of league.teams){
   stories.add([r.background,r.youth,r.career,r.goal].join("|"));all.set(p.id,r);
  }
 }
-assert.equal(all.size,540);assert.equal(stories.size,540);assert.equal(seen.size,50);
+assert.equal(all.size,1188);assert.equal(stories.size,1188);assert.equal(seen.size,50);
 (async()=>{
  const p={id:"ENG1-A-01"};
  const [a,b]=await Promise.all([api.get(p),api.get({id:"PACK-ENG1-A-02"})]);assert.equal(a.id,p.id);assert.equal(b.id,"ENG1-A-02");assert.equal(requests.length,1);
- assert.match(api.render(p,{trait:"local"}),/로컬보이/);assert.doesNotMatch(api.render(p),/로컬보이/);assert.match(api.render(p),/유소년 시절과 커리어/);assert.match(api.render({id:"ENG2-A-01"},{trait:"hidden"}),/히든스타플레이어/);assert.equal(await api.get("ENG2-A-01"),null);
+ assert.match(api.render(p,{trait:"local"}),/로컬보이/);assert.doesNotMatch(api.render(p),/로컬보이/);assert.match(api.render(p),/유소년 시절과 커리어/);assert.match(api.render({id:"ENG2-A-01"},{trait:"hidden"}),/히든스타플레이어/);const eng2=await api.get("ENG2-A-01");assert.equal(eng2.id,"ENG2-A-01");assert.match(api.render({id:"ENG2-A-01"}),/유소년 시절과 커리어/);assert.equal((await api.get("ENG2-X-27")).id,"ENG2-X-27");assert.equal(await api.get("ENG3-A-01"),null);
  assert.match(read("app.js"),/pageSize=10/);assert.match(read("game/game.js"),/FORZAPlayerStories\?\.render\(p,s\)/);assert.match(read("game/player-packs.js"),/FORZAPlayerStories\?\.render\(p,career\)/);
- console.log("540 immutable-source profiles · 20 clubs · 50 traits + 3 legacy badges · lazy loading and legacy isolation passed");
+ console.log("1188 immutable-source profiles · 44 clubs · 50 traits + 3 legacy badges · lazy loading and legacy isolation passed");
 })().catch(e=>{console.error(e);process.exitCode=1;});
