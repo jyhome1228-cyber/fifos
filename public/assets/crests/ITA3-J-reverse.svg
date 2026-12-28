@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Scintilla Pistoiese — SCP</title>
+<path d="M107 18H293L361 86V252L293 325L200 385L107 325L39 252V86Z" fill="#D86B28" stroke="#28334A" stroke-width="9" stroke-linejoin="round"/>
+<path d="M114 36H286L343 93V245L282 311L200 365L118 311L57 245V93Z" fill="none" stroke="#28334A" stroke-width="2.5" stroke-linejoin="round"/>
+<!-- SCP custom lettering -->
+<g fill="#F3EADF">
+<path d="M151 70h-28q-18 0-18 15t17 15h10q7 0 7 5t-7 5h-27v11h28q18 0 18-16t-17-16h-11q-6 0-6-4t7-4h27Z"/>
+<path d="M210 70h-17q-25 0-25 25t25 26h17v-11h-16q-14 0-14-15t14-14h16Z"/>
+<path fill-rule="evenodd" d="M231 70h26q21 0 21 18t-21 18h-14v15h-12Zm12 11v14h13q10 0 10-7t-10-7Z"/>
+</g>
+<!-- Single forged flame: three tongues, rising out of anvil -->
+<path d="M202 131C199 155 172 166 179 192C151 181 151 160 153 151C128 175 126 211 142 232C151 244 166 249 180 252C166 231 182 212 198 199C188 217 204 222 207 236C216 225 220 209 217 192C248 218 242 238 228 252C261 246 277 224 271 197C266 175 252 162 236 151C239 169 230 181 222 183C223 159 209 144 202 131Z" fill="#28334A"/>
+<!-- Anvil silhouette and sparks -->
+<path d="M100 255H300L278 273H232L223 287L245 301V311H155V301L177 287L168 273H122Z" fill="#F3EADF"/>
+<g fill="#28334A"><path d="M128 138l7 12-12-7-5-12ZM284 148l-12 8 6-13 13-7Z"/><path d="M200 314l6 6-6 6-6-6Z"/></g>
+<text x="200" y="347" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="15" letter-spacing="3" fill="#F3EADF">1934</text>
+</svg>
