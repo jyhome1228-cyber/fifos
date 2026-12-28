@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Torri delle Contrade — TDC</title>
+<path d="M45 34Q200 5 355 34V197Q355 314 200 387Q45 314 45 197Z" fill="#342F31" stroke="#EFE5D5" stroke-width="9" stroke-linejoin="round"/>
+<path d="M63 49Q200 24 337 49V195Q337 302 200 367Q63 302 63 195Z" fill="#EFE5D5" stroke="#EFE5D5" stroke-width="2"/>
+<!-- Historic skyline reduced to three towers and a shield -->
+<g fill="#342F31">
+  <path d="M159 129h12v-13h13v13h10v-13h12v13h10v-13h13v13h12v115h-82Z"/>
+  <path d="M93 173h10v-12h12v12h10v-12h12v12h10v71H93Z"/>
+  <path d="M253 173h10v-12h12v12h10v-12h12v12h10v71h-54Z"/>
+  <path d="M86 244h228v12H86Z"/>
+  <path d="M100 262h200l-12 10H112Z"/>
+</g>
+<g fill="#EFE5D5">
+  <path d="M190 244v-29a10 10 0 0 1 20 0v29Z"/>
+  <path d="M195 148h10v22h-10Zm-79 40h8v16h-8Zm160 0h8v16h-8Z"/>
+  <path d="M197 177h6v15h-6Z"/>
+</g>
+<!-- Custom TDC monogram -->
+<g fill="#342F31" transform="translate(0 -3)">
+  <path d="M112 61h49v11h-18v37h-13V72h-18Z"/>
+  <path fill-rule="evenodd" d="M174 61h20q30 0 30 24t-30 24h-20Zm13 11v26h7q17 0 17-13t-17-13Z"/>
+  <path d="M285 61h-20q-24 0-24 24t24 24h20V98h-19q-12 0-12-13t12-13h19Z"/>
+</g>
+<!-- The three quarters meet below the skyline -->
+<path d="M151 284h98v17q0 26-49 44-49-18-49-44Z" fill="#342F31"/>
+<text x="200" y="317" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" letter-spacing="2" fill="#EFE5D5">1925</text>
+</svg>
