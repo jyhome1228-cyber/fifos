@@ -12,7 +12,7 @@ const click=async s=>page.locator(s).first().click({timeout:60000});
 const host=page.locator('#broadcast-pitch3d');
 try{
  await page.goto(url,{waitUntil:'domcontentloaded'});
- assert.match(await page.locator('script[src*="match-display.js?v="]').getAttribute('src'),/roundhead1/);
+ assert.match(await page.locator('script[src*="match-display.js?v="]').getAttribute('src'),/roundhead2/);
  const local=page.locator('[data-account-action="local"]');
  await local.waitFor({timeout:90000});await local.click();
  await page.waitForFunction(()=>accountMode==='local'&&leagues.some(l=>l.id==='ENG1'&&l.ready),null,{timeout:120000});
@@ -34,7 +34,7 @@ try{
  await click('[data-action="prematch-next"]');await click('[data-action="prematch-next"]');await click('[data-action="prematch-kickoff"]');
  await page.waitForFunction(()=>document.querySelector('#broadcast-pitch3d')?.dataset.active==='true'&&Number(document.querySelector('#broadcast-pitch3d')?.dataset.fps)>0,null,{timeout:120000});
  const texture=await page.evaluate(async()=>{
-  const im=new Image();im.src=new URL('../public/assets/face-on/ENG1-P-20-wrap.webp?v=roundhead1',location.href);await im.decode();
+  const im=new Image();im.src=new URL('../public/assets/face-on/ENG1-P-20-wrap.webp?v=roundhead2',location.href);await im.decode();
   return {width:im.naturalWidth,height:im.naturalHeight};
  });
  assert.deepEqual(texture,{width:1024,height:512});
@@ -60,7 +60,7 @@ try{
   await page.evaluate(camera=>pitchController.setCamera(camera),camera);
   await page.waitForTimeout(900);await host.screenshot({path:'rounded-head-'+device+'-'+camera+'.png'});
  }
- assert.ok(Number(await host.getAttribute('data-rounded-head-vertices'))>6000);
+ assert.ok(Number(await host.getAttribute('data-rounded-head-vertices'))>23000);
  assert.deepEqual(errors,[]);assert.deepEqual(crashes,[]);assert.deepEqual(serverErrors,[]);
  console.log('ROUNDED_HEAD_BROWSER_PASS '+JSON.stringify({device,texture,staged,telemetry:await host.evaluate(e=>({...e.dataset})),errors,serverErrors,crashes}));
 } finally {await page.screenshot({path:'rounded-head-'+device+'-final.png'}).catch(()=>{});await browser.close();}
