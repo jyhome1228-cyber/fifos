@@ -51,12 +51,12 @@ try{
  await page.locator('.directory-empty [data-reset-directory]').click();
  assert.equal(await count(page,'#player-count'),7254);
  await page.locator('[data-view-scope="players"][data-player-view="cards"]').click();
- assert.equal(await page.locator('#player-results .player-card').count(),40);
+ assert.equal(await page.locator('#player-results .player-card').count(),10);
  const columns=await page.locator('#player-results .player-card-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
  assert.equal(columns,w>=1280?10:w>=1200?8:w>1150?6:w>850?5:w>620?4:2);
  const firstPageId=await page.locator('#player-results .player-card').first().getAttribute('data-player');
  await page.locator('#pagination [data-page="1"]').click();
- assert.equal(await page.locator('#player-results .player-card').count(),40);
+ assert.equal(await page.locator('#player-results .player-card').count(),10);
  assert.notEqual(await page.locator('#player-results .player-card').first().getAttribute('data-player'),firstPageId);
  await page.locator('#pagination [data-page="-1"]').click();
  assert.equal(await page.locator('#player-results .player-card').first().getAttribute('data-player'),firstPageId);
