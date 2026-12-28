@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=process.env.FORZA_QA_ROOT||path.resolve(__dirname,'..');
+const source=fs.readFileSync(path.join(root,'game/game.js'),'utf8'),css=fs.readFileSync(path.join(root,'game/world-season.css'),'utf8');
+const context={core:{NAMES:{FRA4:'리그 루아얄 4',FRA3:'리그 루아얄 3',FRA2:'리그 루아얄 2',ITA2:'세리에 세콘다'}},esc:s=>String(s),campaignLabel:id=>({FRA4:'리그 루아얄 4',FRA3:'리그 루아얄 3',FRA2:'리그 루아얄 2',ITA2:'세리에 세콘다'}[id]),leagueLogo:(id,cls)=>'<img class="'+cls+'" src="'+id+'.svg">'};
+vm.runInNewContext(source.slice(source.indexOf('function promotionRoute('),source.indexOf('function seasonPodium(')),context);
+const promoted=context.promotionRoute('FRA4','FRA3');assert.match(promoted,/data-from="FRA4" data-to="FRA3"/);assert.match(promoted,/FRA4\.svg/);assert.match(promoted,/FRA3\.svg/);assert.match(promoted,/승격 확정/);
+for(const pair of [['FRA4','FRA4'],['FRA3','FRA4'],['FRA4','ITA2'],['FRA3','FRA1'],[null,'FRA3']])assert.equal(context.promotionRoute(...pair),'');
+assert.match(source,/promoted\?promotionRoute\(league,destination\)/);
+assert.match(source,/place==="승격"\?promotionRoute\(from,l\.id\)/);
+assert.match(source,/verdict\.promoted\?promotionRoute\(c\.leagueId,verdict\.nextLeague\)/);
+assert.match(source,/readSaves\(\);render\(\);openingNight\(state\.career\);queueManagerRewards\(\)/);
+assert.doesNotMatch(source,/render\(\);openingNight\(next\)/);
+assert.match(css,/prefers-reduced-motion:no-preference/);
+assert.match(css,/\.promotion-route\{/);
+console.log('PASS: promotion routes appear only for valid confirmed upward league moves; destination crest and reduced-motion styling shared by ceremony, review and opener.');
