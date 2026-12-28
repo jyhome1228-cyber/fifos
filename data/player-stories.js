@@ -8,7 +8,7 @@
  const gradeNames={bronze:"브론즈",silver:"실버",gold:"골드",legacy:"성장 특성",high:"높은 주의",moderate:"주의"};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const sourceId=p=>String(typeof p==="string"?p:p?.id??"").replace(/^PACK-/,"");
- const clubKey=id=>/^(?:ENG1-[A-T]|ENG2-[A-X])-\d{2}$/.test(id)?id.slice(0,6).toLowerCase():null;
+ const clubKey=id=>/^(?:ENG1-[A-T]|ENG2-[A-X]|ENG3-[A-R])-\d{2}$/.test(id)?id.slice(0,6).toLowerCase():null;
  const asset=id=>base?new URL("public/assets/traits/"+id+".svg",base).href:"";
  const legacyKey=(p,c)=>c?root.FIFOSGrowth?.trait?.(c,p?.id):null;
  function badge(id,grade){
@@ -31,7 +31,7 @@
   if(cache.has(key))return Promise.resolve(cache.get(key)[id]||null);
   if(!base)return Promise.resolve(null);
   if(!pending.has(key)){
-   const request=root.fetch(new URL("data/player-stories/"+key+".json?v=2",base)).then(r=>{if(!r.ok)throw Error("선수 이야기 로드 실패");return r.json();}).then(data=>{if(data.schemaVersion!==1||!data.players||typeof data.players!=="object")throw Error("지원하지 않는 선수 이야기 데이터");cache.set(key,data.players);return data.players;}).finally(()=>pending.delete(key));
+   const request=root.fetch(new URL("data/player-stories/"+key+".json?v=3",base)).then(r=>{if(!r.ok)throw Error("선수 이야기 로드 실패");return r.json();}).then(data=>{if(data.schemaVersion!==1||!data.players||typeof data.players!=="object")throw Error("지원하지 않는 선수 이야기 데이터");cache.set(key,data.players);return data.players;}).finally(()=>pending.delete(key));
    pending.set(key,request);
   }
   return pending.get(key).then(players=>players[id]||null);
