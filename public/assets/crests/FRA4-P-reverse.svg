@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Canaux de Martigues</title>
+<path d="M31 24Q200 65 369 24V234Q369 327 200 390Q31 327 31 234Z" fill="#FFF5F1" stroke="#1076AA" stroke-width="9" stroke-linejoin="round"/>
+<path d="M51 47Q200 82 349 47V234Q349 314 200 367Q51 314 51 234Z" fill="none" stroke="#1076AA" stroke-width="3" stroke-linejoin="round"/>
+<!-- curved bridge with three arches -->
+<path fill="#1076AA" d="M72 171Q200 82 328 171V235H297V211Q297 184 272 184T247 211V235H228V204Q228 174 200 174T172 204V235H153V211Q153 184 128 184T103 211V235H72Z"/>
+<path d="M82 163Q200 92 318 163M92 175Q200 112 308 175" fill="none" stroke="#FFF5F1" stroke-width="5"/>
+<g fill="none" stroke="#1076AA" stroke-width="8" stroke-linecap="round"><path d="M85 250q29-17 57 0t58 0t58 0t57 0"/><path d="M104 270q24-13 48 0t48 0t48 0t48 0"/></g>
+<path transform="translate(20 25) scale(.9)" fill="#1076AA" fill-rule="evenodd" d="M145 301v12q-10-5-17-5-15 0-15 13t15 13q9 0 17-6v13q-8 4-19 4-27 0-27-24t27-24q12 0 19 4z M156 298h21q29 0 29 23t-29 23h-21zm14 11v24h7q15 0 15-12t-15-12z M218 298h15l19 27 19-27h15v46h-14v-25l-20 26-20-26v25h-14z"/>
+</svg>
