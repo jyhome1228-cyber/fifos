@@ -1,4 +1,4 @@
-import {PILOT_ID,buildPilotGeometry} from './rounded-head.mjs?v=roundhead1';
+import {PILOT_ID,buildPilotGeometry} from './rounded-head.mjs?v=roundhead2';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=net1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68-surface74';
@@ -563,7 +563,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  let pilotMap=null,pilotMaterial=null,pilotLoading=false;
  function warmPilot(){
   if(pilotLoading||pilotMap)return;pilotLoading=true;
-  const url=new URL('../public/assets/face-on/ENG1-P-20-wrap.webp?v=roundhead1',import.meta.url);
+  const url=new URL('../public/assets/face-on/ENG1-P-20-wrap.webp?v=roundhead2',import.meta.url);
   new T.TextureLoader().load(url.href,map=>{
    if(disposed){map.dispose();return;}
    map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;

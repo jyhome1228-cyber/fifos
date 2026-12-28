@@ -13,7 +13,9 @@ const d=pilotMeshData(raw,raw,index);
 assert.equal(PILOT_ID,'ENG1-P-20');assert.deepEqual(body,d.body);
 assert.ok(d.triangles.length/3>3*originalHeads);
 assert.ok(d.positions.every(Number.isFinite)&&d.normals.every(Number.isFinite)&&d.uv.every(Number.isFinite));
-assert.ok(Math.max(...d.positions.filter((_,i)=>i%3===1))>HEAD_MAX+.004);
+assert.ok(Math.max(...d.positions.filter((_,i)=>i%3===1))<HEAD_MAX-.015);
+assert.ok(Math.max(...d.positions.filter((_,i)=>i%3===0))>.084);
+assert.ok(Math.min(...d.positions.filter((_,i)=>i%3===0))<-.084);
 for(let i=0;i<d.uv.length;i+=6){const a=[d.uv[i],d.uv[i+2],d.uv[i+4]];assert.ok(Math.max(...a)-Math.min(...a)<=.5+1e-6);}
 assert.deepEqual(roundHead([0,1.4,.1],[.01,1.4,.1]),[.01,1.4,.1]);
 assert.equal(headUV(0,1.67,.08)[0],.5);

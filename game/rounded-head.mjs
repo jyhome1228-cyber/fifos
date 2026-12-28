@@ -11,12 +11,13 @@ const native=[
  [1.77047,.0661,-.078,.054],[1.78756,.0443,-.052,.028],[HEAD_MAX,.01943,-.022,.006]
 ];
 const target=[
- [1.548,.0723,-.057,.037],[1.56839,.060,-.056,.034],[1.58860,.062,-.060,.050],
- [1.61192,.065,-.067,.066],[1.63057,.069,-.074,.079],[1.64611,.081,-.081,.089],
- [1.66166,.083,-.086,.092],[1.67720,.082,-.090,.087],[1.69275,.080,-.095,.080],
- [1.70829,.082,-.098,.074],[1.73161,.081,-.099,.068],[1.75026,.076,-.093,.061],
- [1.77047,.064,-.077,.050],[1.78756,.043,-.052,.027],[HEAD_MAX,.017,-.031,.003]
+ [1.548,.0723,-.057,.037],[1.56839,.060,-.054,.034],[1.58860,.051,-.054,.040],
+ [1.61192,.060,-.061,.063],[1.63057,.068,-.069,.069],[1.64611,.075,-.076,.071],
+ [1.66166,.078,-.080,.072],[1.67720,.079,-.085,.070],[1.69275,.079,-.090,.072],
+ [1.70829,.080,-.091,.071],[1.73161,.079,-.091,.065],[1.75026,.074,-.084,.057],
+ [1.77047,.062,-.070,.048],[1.78756,.043,-.049,.025],[HEAD_MAX,.016,-.025,.005]
 ];
+const g=(v,c,w)=>Math.exp(-(((v-c)/w)**2));
 function at(rows,y){
  let i=1;while(i<rows.length-1&&y>rows[i][0])i++;
  const a=rows[i-1],b=rows[i],t=clamp((y-a[0])/(b[0]-a[0]));
@@ -30,17 +31,26 @@ export function headUV(x,y,z){
 }
 export function roundHead(raw,fitted){
  const [x,y,z]=raw;
- if(y<1.56)return fitted.slice();
- // Keep the anatomical face authored for the character, not the generic
- // haircut's sinusoidal crown displacements. Support the occiput and dome.
- const mix=smooth(1.568,1.616,y);
+ if(y<1.54821)return fitted.slice();
  const n=nativeSection(y),[rx,back,front]=at(target,y),c=(back+front)/2,rz=(front-back)/2;
- const r2=(x/n.rx)**2+((z-n.c)/n.rz)**2;
- const dome=smooth(1.785,HEAD_MAX,y)*Math.max(0,1-r2)*.004;
- const height=y+.006*smooth(1.69,HEAD_MAX,y)+dome;
- return [fitted[0]*(1-mix)+x*rx/n.rx*mix,
+ const t=Math.atan2(x/n.rx,(z-n.c)/n.rz),face=Math.max(0,Math.cos(t)),ax=Math.abs(t);
+ const mix=smooth(1.5482,1.606,y),dome=smooth(1.718,HEAD_MAX,y);
+ // Compress the upper skull instead of stretching the forehead. Use a
+ // smooth parametric face contour with discrete brow, nose, lips and chin.
+ const height=y-.020*smooth(1.678,HEAD_MAX,y);
+ const cheek=g(ax,.72,.29)*g(y,1.652,.019)*.004;
+ const socket=g(ax,.46,.22)*g(y,1.678,.009)*-.005;
+ const brow=g(ax,.40,.23)*g(y,1.690,.007)*.004;
+ const nose=(g(y,1.657,.012)*.010+g(y,1.675,.023)*.005)*g(t,0,.24);
+ const nostrils=g(ax,.16,.11)*g(y,1.648,.006)*.004;
+ const lips=g(t,0,.32)*g(y,1.627,.008)*.005;
+ const chin=g(t,0,.48)*g(y,1.607,.010)*.004;
+ const frontZ=c+rz*Math.cos(t)+(Math.sqrt(face)-face)*rz*.42+cheek+socket+brow+nose+nostrils+lips+chin;
+ const px=rx*Math.sin(t),pz=frontZ;
+ const originalZ=c+(z-n.c)*rz/n.rz,originalX=x*rx/n.rx;
+ return [fitted[0]*(1-mix)+(px*(1-dome)+originalX*dome)*mix,
    fitted[1]*(1-mix)+height*mix,
-   fitted[2]*(1-mix)+(c+(z-n.c)*rz/n.rz)*mix];
+   fitted[2]*(1-mix)+(pz*(1-dome)+originalZ*dome)*mix];
 }
 export function isHeadFace(raw,a,b,c){return Math.min(raw[a*3+1],raw[b*3+1],raw[c*3+1])>=HEAD_MIN-.00003;}
 const mixVec=(a,b)=>a.map((v,i)=>(v+b[i])*.5);
@@ -77,6 +87,19 @@ export function pilotMeshData(raw,fitted,index){
   const AB=mid(A,B),BC=mid(B,C),CA=mid(C,A);
   emit([A,AB,CA]);emit([AB,B,BC]);emit([CA,BC,C]);emit([AB,BC,CA]);
  }
+ // Add real ear silhouettes. An outer helix and a recessed concha are
+ // modeled into each oval fan; the original body/head skin joint is reused.
+ const seed=corner(index.find(i=>raw[i*3+1]>1.64&&raw[i*3+1]<1.67));
+ for(const side of [-1,1]){
+  const center=[side*.071,1.657,-.008],N=32;
+  const rings=[{r:0,x:.007},{r:.3,x:.009},{r:.62,x:.013},{r:.82,x:.012},{r:1,x:-.005}];
+  function earPoint(k,j){const a=j/N*2*Math.PI,{r,x}=rings[k],dy=Math.sin(a)*r,dz=Math.cos(a)*r;
+   return {p:[center[0]+side*(x-.003*dy+.002*dz-.006*dy*dy),center[1]+dy*.0205,center[2]+dz*(.013-.003*dy)+dy*.004],
+     uv:[(side<0?.25:.75)+dz*.027,.56-dy*.094]};}
+  function earTri(a,b,c){const list=side<0?[a,b,c]:[a,c,b];for(const q of list){triangles.push(positions.length/3);positions.push(...q.p);uv.push(...q.uv);cornerSources.push(seed.src);}}
+  for(let k=0;k<rings.length-1;k++)for(let j=0;j<N;j++){const A=earPoint(k,j),B=earPoint(k+1,j),C=earPoint(k+1,j+1),D=earPoint(k,j+1);
+    earTri(A,B,C);if(k>0)earTri(A,C,D);}
+ }
  for(let i=0;i<triangles.length;i+=3){
   const a=positions.slice(i*3,i*3+3),b=positions.slice((i+1)*3,(i+2)*3),c=positions.slice((i+2)*3,(i+3)*3);
   const e=b.map((v,j)=>v-a[j]),f=c.map((v,j)=>v-a[j]);
@@ -88,7 +111,7 @@ export function pilotMeshData(raw,fitted,index){
   const p=positions.slice(i,i+3),n=norm(weld.get(keyOf(p))||[0,1,0]);
   // On the cylindrical neck, suppress little triangle-strip normal spikes
   // at the retained atlas/body boundary without altering any vertex.
-  const k=1-smooth(1.568,1.592,p[1]),radial=norm([p[0]/.060,0,(p[2]+.011)/.044]);
+  const k=1-smooth(1.568,1.602,p[1]),radial=norm([p[0]/.060,0,(p[2]+.011)/.044]);
   normals.push(...norm(n.map((v,j)=>v*(1-k)+radial[j]*k)));
  }
  return {body,positions,uv,normals,cornerSources,triangles};
