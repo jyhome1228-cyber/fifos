@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Arco Marino Rimini — AMR</title>
+<path d="M200 14C116 14 48 59 48 105v139c0 62 64 112 152 142 88-30 152-80 152-142V105C352 59 284 14 200 14Z" fill="#14578B" stroke="#E95149" stroke-width="8"/>
+<path d="M200 32C124 32 65 72 65 111v132c0 54 56 99 135 126 79-27 135-72 135-126V111C335 72 276 32 200 32Z" fill="none" stroke="#F6F3EC" stroke-width="2.5"/>
+<!-- AMR custom monogram -->
+<g fill="#F6F3EC" transform="translate(0 -9)">
+<path fill-rule="evenodd" d="M112 109l19-47h12l19 47h-12l-4-11h-18l-4 11zm19-21h12l-6-16z"/>
+<path d="M170 62h12l18 26 18-26h12v47h-12V82l-18 24-18-24v27h-12Z"/>
+<path fill-rule="evenodd" d="M242 62h25q19 0 19 16 0 11-10 15l13 16h-15l-11-14h-9v14h-12Zm12 10v13h12q8 0 8-6 0-7-8-7Z"/>
+</g>
+<!-- The Roman arch and keystone -->
+<g fill="#E95149">
+<path d="M95 132H305L290 119H110Z"/>
+<path fill-rule="evenodd" d="M111 139H289V258H235V206a35 35 0 0 0-70 0v52H111ZM135 151v92h12v-38a53 53 0 0 1 106 0v38h12v-92Z"/>
+<path d="M97 252H164V264H97ZM236 252H303V264H236ZM188 149H212L207 169H193Z"/>
+</g>
+<!-- Adriatic waves -->
+<g fill="none" stroke="#F6F3EC" stroke-width="8" stroke-linecap="round">
+<path d="M92 282C109 282 118 270 135 270S161 282 178 282 204 270 221 270 247 282 264 282 290 270 307 270"/>
+<path d="M110 302c15 0 23-10 38-10s23 10 38 10 23-10 38-10 23 10 38 10 23-10 38-10"/>
+</g>
+<text x="200" y="336" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" letter-spacing="5" fill="#F6F3EC">1932</text>
+</svg>
