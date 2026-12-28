@@ -128,8 +128,8 @@ function playerResults(){
    &&(state.playerNationality==="all"||playerNationKey(p)===state.playerNationality)
    &&(state.playerOVR==="all"||(p.overall>=Number(state.playerOVR)&&p.overall<Number(state.playerOVR)+10)));
  ps.sort((a,b)=>state.playerSort==="age"?a.age-b.age||b.overall-a.overall:state.playerSort==="name"?playerName(a).localeCompare(playerName(b),"ko"):b.overall-a.overall||playerName(a).localeCompare(playerName(b),"ko"));
- const max=Math.max(1,Math.ceil(ps.length/36));state.playerPage=Math.max(1,Math.min(max,state.playerPage));
- $("player-count").textContent=fmt(ps.length)+"명";$("player-results").innerHTML=ps.length?(state.playerView==="cards"?playerCards(ps.slice((state.playerPage-1)*36,state.playerPage*36)):playerTable(ps.slice((state.playerPage-1)*36,state.playerPage*36))):emptyResults("검색 결과가 없습니다.","players");
+ const pageSize=40,max=Math.max(1,Math.ceil(ps.length/pageSize));state.playerPage=Math.max(1,Math.min(max,state.playerPage));
+ $("player-count").textContent=fmt(ps.length)+"명";$("player-results").innerHTML=ps.length?(state.playerView==="cards"?playerCards(ps.slice((state.playerPage-1)*pageSize,state.playerPage*pageSize)):playerTable(ps.slice((state.playerPage-1)*pageSize,state.playerPage*pageSize))):emptyResults("검색 결과가 없습니다.","players");
  pager("pagination",state.playerPage,max,"data-page");
 }
 function renderPlayers(){

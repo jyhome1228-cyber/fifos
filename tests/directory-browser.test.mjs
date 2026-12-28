@@ -6,7 +6,7 @@ const errors=[];
 const count=async(page,id)=>Number((await page.locator(id).textContent()).replace(/[^0-9]/g,''));
 const geometry=async(page,w)=>{const m=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(m.scroll<=m.viewport+1,JSON.stringify({w,...m}));};
 try{
- for(const w of [1440,1024,768,390,320]){
+ for(const w of [2048,1440,1280,1200,1024,768,390,320]){
  const page=await browser.newPage({viewport:{width:w,height:920},reducedMotion:'reduce',isMobile:w<=390,hasTouch:w<=390});
  page.on('pageerror',e=>errors.push(String(e)));
  await page.goto(base+'/database/#clubs/ENG3');
@@ -49,8 +49,17 @@ try{
  await page.locator('#player-search').evaluate(el=>{el.value='zzzz-no-match';el.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await count(page,'#player-count'),0);
  await page.locator('.directory-empty [data-reset-directory]').click();
- assert.equal(await count(page,'#player-count'),6390);
+ assert.equal(await count(page,'#player-count'),7254);
  await page.locator('[data-view-scope="players"][data-player-view="cards"]').click();
+ assert.equal(await page.locator('#player-results .player-card').count(),40);
+ const columns=await page.locator('#player-results .player-card-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
+ assert.equal(columns,w>=1280?10:w>=1200?8:w>1150?6:w>850?5:w>620?4:2);
+ const firstPageId=await page.locator('#player-results .player-card').first().getAttribute('data-player');
+ await page.locator('#pagination [data-page="1"]').click();
+ assert.equal(await page.locator('#player-results .player-card').count(),40);
+ assert.notEqual(await page.locator('#player-results .player-card').first().getAttribute('data-player'),firstPageId);
+ await page.locator('#pagination [data-page="-1"]').click();
+ assert.equal(await page.locator('#player-results .player-card').first().getAttribute('data-player'),firstPageId);
  await geometry(page,w);
  if(w===1440||w===390) await page.screenshot({path:'directory-qa-'+w+'.png',fullPage:true});
  await page.goto(base+'/database/#rivals/ENG3');
@@ -92,5 +101,5 @@ try{
  await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('Directory: five widths, 242-club/6390-player dataset, Netherlands schema regression, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
+ console.log('Directory: eight widths, 274-club/7254-player dataset, Netherlands schema regression, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
 }finally{await browser.close()}
