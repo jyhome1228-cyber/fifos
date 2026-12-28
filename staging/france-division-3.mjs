@@ -1,5 +1,5 @@
-// Planning data only. No registration in the live career or pack catalogs.
-export const league={id:'FRA3',name:'Ligue Royale 3',nameKo:'리그 루아얄 3',country:'France',fictional:true,teamCount:16,playersPerTeam:27,enabled:false};
+// Authored league plan, released into the live data catalog.
+export const league={id:'FRA3',name:'Ligue Royale 3',nameKo:'리그 루아얄 3',country:'France',fictional:true,teamCount:16,playersPerTeam:27,enabled:true};
 const positions='GK CB CB LB CDM CM RW ST LW GK RB CB LB CM CAM RM ST LM GK CB RB LB CDM CM CAM ST RW'.split(' ');
 const clubs=[
  ['Dunkerque','Écume de Dunkerque','에큄 드 됭케르크','DKE','123E65','8CE1F2','Stade des Dunes Bleues',14400,71,'방파제와 흰 포말'],

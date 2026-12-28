@@ -151,17 +151,20 @@
         "automaticPlaces": 2,
         "playoffPlaces": [
           3,
-          4,
-          5,
-          6
+          4
         ],
-        "playoffWinners": 1
+        "playoffWinners": 2,
+        "format": "CROSS_DIVISION_SINGLE_LEG"
       },
       "relegation": {
-        "places": 0,
-        "status": "PENDING_DIVISION_3"
+        "places": 2,
+        "playoffPlaces": [
+          15,
+          16
+        ],
+        "status": "ACTIVE"
       },
-      "status": "PROPOSED"
+      "status": "ACTIVE"
     },
     "rosterProgress": {
       "clubsWithPlayers": 18,

@@ -9,7 +9,7 @@ import {teams} from '../staging/france-division-3.mjs';
 import {teams as fourth} from '../staging/france-division-4.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const {league,teams:clubs}=build(),players=clubs.flatMap(t=>t.players);
-assert.equal(FIFOSCompetitions.leagueRules('FRA2').relegation,0);
+assert.equal(FIFOSCompetitions.leagueRules('FRA2').relegation,2);
 const upper=[1,2].flatMap(i=>JSON.parse(read('data/france-division-'+i+'.json')).teams);
 const all=[...upper,...clubs,...fourth];
 assert.equal(new Set(all.map(t=>t.shortName)).size,all.length);

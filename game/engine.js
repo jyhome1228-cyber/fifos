@@ -1,8 +1,8 @@
 "use strict";
 (function(root){
  const VERSION=1, SAVE_KEY="fifos.careers.v1";
- const FILES=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","france-division-1","france-division-2","italy-division-1","italy-division-2","netherlands-division-1"];
- const NAMES={ENG1:"잉글랜드 1부 리그",ENG2:"잉글랜드 2부 리그",ENG3:"크라운 리그 원",ENG4:"크라운 리그 투",GER1:"마이스터리가",GER2:"마이스터리가 2",FRA1:"리그 루아얄",FRA2:"리그 루아얄 2",ITA1:"세리에 프리마",ITA2:"세리에 세콘다",NED1:"네덜란드 1부 리그"};
+ const FILES=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","france-division-1","france-division-2","france-division-3","france-division-4","italy-division-1","italy-division-2","netherlands-division-1"];
+ const NAMES={ENG1:"잉글랜드 1부 리그",ENG2:"잉글랜드 2부 리그",ENG3:"크라운 리그 원",ENG4:"크라운 리그 투",GER1:"마이스터리가",GER2:"마이스터리가 2",FRA1:"리그 루아얄",FRA2:"리그 루아얄 2",FRA3:"리그 루아얄 3",FRA4:"리그 루아얄 4",ITA1:"세리에 프리마",ITA2:"세리에 세콘다",NED1:"네덜란드 1부 리그"};
  const COUNTRIES={ENG:"잉글랜드",GER:"독일",FRA:"프랑스",ITA:"이탈리아",NED:"네덜란드"};
  // Release switch: keep Spain out of career startup until explicitly enabled.
  const SPAIN_ENABLED=true;
@@ -35,7 +35,7 @@
   if(EN_STRONG.test(compact)||EN_STRONG.test(collapsed)||EN_WHOLE.test(compact)||[...english.split(/[^a-z]+/),...normalized.split(/[^a-z]+/)].some(v=>EN_TOKEN.test(v)))return NAME_PROFANITY_MESSAGE;
   return "";
  }
- function createCareer(manager,league,club,id){manager=String(manager??"").trim();const nameError=managerNameError(manager);if(nameError)throw Error(nameError);if(!league?.ready||!league.teams.some(t=>t.id===club))throw Error("아직 시작할 수 없는 리그입니다.");const career={version:VERSION,legacyWinTickets:0,id,manager,season:"2026/27",leagueId:league.id,clubId:club,round:1,createdAt:new Date().toISOString(),fixtures:schedule(league.teams.map(t=>t.id))};if(root.FIFOSReferees)career.fixtures=career.fixtures.map(f=>root.FIFOSReferees.attach(career,f));root.FIFOSGrowth?.initialize?.(career);return career;}
+ function createCareer(manager,league,club,id){manager=String(manager??"").trim();const nameError=managerNameError(manager);if(nameError)throw Error(nameError);if(!league?.ready||!league.teams.some(t=>t.id===club))throw Error("아직 시작할 수 없는 리그입니다.");const career={version:VERSION,legacyWinTickets:0,franceCupExpanded:true,id,manager,season:"2026/27",leagueId:league.id,clubId:club,round:1,createdAt:new Date().toISOString(),fixtures:schedule(league.teams.map(t=>t.id))};if(root.FIFOSReferees)career.fixtures=career.fixtures.map(f=>root.FIFOSReferees.attach(career,f));root.FIFOSGrowth?.initialize?.(career);return career;}
  function validSave(s){return s&&s.version===VERSION&&typeof s.id==="string"&&typeof s.manager==="string"&&s.manager.length<=24&&typeof s.leagueId==="string"&&typeof s.clubId==="string"&&Array.isArray(s.fixtures)&&s.fixtures.every(f=>Number.isInteger(f.round)&&typeof f.home==="string"&&typeof f.away==="string"&&f.home!==f.away);}
  // Lossless dictionary encoding of repeated JSON string tokens. Legacy JSON remains readable.
  const PREFIX="FIFOSPACK1\n",TOKEN=/"(?:[^"\\]|\\.)*"/g,MARK="\u0001";

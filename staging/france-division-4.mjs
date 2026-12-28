@@ -1,5 +1,5 @@
-// Planning data only. No registration in the live career or pack catalogs.
-export const league={id:'FRA4',name:'Ligue Royale 4',nameKo:'리그 루아얄 4',country:'France',fictional:true,teamCount:16,playersPerTeam:27,enabled:false};
+// Authored league plan, released into the live data catalog.
+export const league={id:'FRA4',name:'Ligue Royale 4',nameKo:'리그 루아얄 4',country:'France',fictional:true,teamCount:16,playersPerTeam:27,enabled:true};
 const positions='GK CB CB LB CDM CM RW ST LW GK RB CB LB CM CAM RM ST LM GK CB RB LB CDM CM CAM ST RW'.split(' ');
 const clubs=[
  ['Quimper','Faïence de Quimper','파이앙스 드 캥페르','FDQ','144B99','FFF5E1','Parc des Faïenciers',8100,65,'도자기와 물결'],

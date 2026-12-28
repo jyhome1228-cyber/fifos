@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import '../game/engine.js';
 import {league,teams,rivalries,calendar} from '../staging/france-division-4.mjs';
-assert.equal(league.enabled,false);
-assert.ok(!FIFOSCore.FILES.includes('france-division-4'));
+assert.equal(league.enabled,true);
+assert.ok(FIFOSCore.FILES.includes('france-division-4'));
 assert.equal(teams.length,16);
 const ids=teams.map(t=>t.id);
 assert.equal(new Set(teams.map(t=>t.shortName)).size,16);

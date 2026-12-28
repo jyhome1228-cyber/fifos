@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "designStatus": "Archived master; all 12 league and seven cup vector exports complete; sponsor vectors retained.",
+  "designStatus": "Archived master with later independent league logo exports; active catalog includes Ligue Royale 3 and 4.",
   "brand": "FORZA ELEVEN",
   "archivedOn": "2026-12-24",
   "source": {
@@ -16,10 +16,10 @@
   },
   "counts": {
     "artboards": 14,
-    "leagueLogos": 12,
+    "leagueLogos": 14,
     "cupLogos": 7,
     "sponsorLogos": 60,
-    "totalIncludingGameLogo": 80
+    "totalIncludingGameLogo": 82
   },
   "leagues": [
     {
@@ -176,6 +176,30 @@
       "viewBoxSize": {
         "width": 289,
         "height": 99
+      }
+    },
+    {
+      "id": "FRA3",
+      "name": "Ligue Royale 3",
+      "nameKo": "리그 루아얄 3",
+      "motif": "crown",
+      "color": "blue",
+      "assetPath": "public/assets/brand/leagues/FRA3.svg",
+      "viewBoxSize": {
+        "width": 290,
+        "height": 118
+      }
+    },
+    {
+      "id": "FRA4",
+      "name": "Ligue Royale 4",
+      "nameKo": "리그 루아얄 4",
+      "motif": "crown",
+      "color": "bronze",
+      "assetPath": "public/assets/brand/leagues/FRA4.svg",
+      "viewBoxSize": {
+        "width": 290,
+        "height": 118
       }
     }
   ],

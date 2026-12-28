@@ -18,33 +18,10 @@ export function build(division=3){
  });
  return {league:{...league,season:base.season,ageReferenceDate:base.ageReferenceDate,overallWeights:base.overallWeights,attributeKeys:base.attributeKeys,ratingScale:base.ratingScale},teams:clubs,rivalries:derbies};
 }
-export function preview({division=3}={}){
+export function preview({division=4}={}){
  if(![3,4].includes(division))throw Error("Invalid preview division");
- const out=mkdtempSync(join(tmpdir(),'fra'+division+'-'));
- const link=f=>symlinkSync(join(root,f),join(out,f));
- for(const f of readdirSync(root))if(/^(public|database)$|\.(js|css|html)$/.test(f))link(f);
- const patches={
- 'engine.js':[['function world(raw)', 'FILES.push("france-division-3"); NAMES.FRA3="리그 루아얄 3";'+(division===4?' FILES.push("france-division-4"); NAMES.FRA4="리그 루아얄 4";':'')+'\n function world(raw)']],
- 'competitions.js':[['id.startsWith("ENG")?4:2','id.startsWith("ENG")?4:id.startsWith("FRA")?'+division+':2']],
- 'world-season.js':[['(newNation?l.teams.map','(newNation||["FRA3","FRA4"].includes(l.id)&&!Object.hasOwn(c.worldMembership,l.id)?l.teams.map']],
- 'game.js':[['"FRA2":"#c10416"','"FRA2":"#c10416","FRA3":"#254c85","FRA4":"#72512e"']]
- };
- for(const dir of ['game','data']){
-  mkdirSync(join(out,dir));
-  for(const f of readdirSync(join(root,dir))){
-   if(dir==='data'&&/^france-division-[34]\.json$/.test(f))continue;
-   const path=join(dir,f);
-   if(dir!=='game'||!Object.hasOwn(patches,f)){link(path);continue;}
-   let src=read(join(root,path),'utf8');
-   for(const [a,b] of patches[f]){
-    if(!src.includes(a))throw Error('Preview patch needs review '+f);
-    src=src.replace(a,b);
-   }
-   write(join(out,path),src);
-  }
- }
- write(join(out,'data/france-division-3.json'),JSON.stringify(build(3)));
- if(division===4)write(join(out,'data/france-division-4.json'),JSON.stringify(build(4)));
+ const out=mkdtempSync(join(tmpdir(),'fra-live-'));
+ for(const f of readdirSync(root))if(/^(public|database|game|data)$|\.(js|css|html)$/.test(f))symlinkSync(join(root,f),join(out,f));
  return out;
 }
-if(resolve(process.argv[1]||'')===fileURLToPath(import.meta.url))console.log(preview({division:process.argv.includes("--fra4")?4:3}));
+if(resolve(process.argv[1]||'')===fileURLToPath(import.meta.url))console.log(preview());

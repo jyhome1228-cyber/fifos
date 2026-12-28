@@ -5,7 +5,8 @@ for(const n of ['engine','competitions','referees','fitness','discipline','lineu
 require(dir+'/data/player-profiles.js');
 const C=FIFOSCore,W=FIFOSWorldSeason,comp=FIFOSCompetitions,match=FIFOSMatch;
 const world=C.world(C.FILES.map(n=>FORZAPlayerProfiles.enrichLeague(require(dir+'/data/'+n+'.json'))));
-const l=world.find(l=>l.id==='FRA4'),teams=world.flatMap(l=>l.teams);
+const tier=process.env.FRA_QA_TIER||'FRA4';
+const l=world.find(l=>l.id===tier),teams=world.flatMap(l=>l.teams);
 const src=fs.readFileSync(dir+'/game/game.js','utf8'),ctx={window:globalThis,comp,seasonLeagues:s=>W.leagues(s,world),match,rawClub:id=>teams.find(t=>t.id===id)};
 vm.runInNewContext(src.slice(src.indexOf('function diaryDates('),src.indexOf('function playableCup('))+src.slice(src.indexOf('function playPens('),src.indexOf('\n}',src.indexOf('function playPens('))+2),ctx);
 assert.equal(comp.leagueRules('FRA4').relegation,0);
@@ -43,9 +44,9 @@ for(const t of l.teams.filter(t=>selected.includes(t.id))){
  assert.equal(next.fixtures.length,league.teams.length*(league.teams.length-1));
  const opener=next.fixtures.find(f=>[f.home,f.away].includes(t.id));assert(opener);
  const result=match.simulate(ctx.rawClub(opener.home),ctx.rawClub(opener.away),{seed:"opener-"+t.id});assert(result);
- if(next.leagueId==='FRA3')promotions++;
+ if(Number(next.leagueId.slice(3))<Number(tier.slice(3)))promotions++;
  assert.equal(ctx.crown(next).count,68);
- console.log(t.id,h.tables.FRA4.find(r=>r.id===t.id).rank,next.leagueId,cup.champion,JSON.stringify({opener:[result.homeGoals,result.awayGoals],playoffs:h.playoffs.FRA4}));
+ console.log(t.id,h.tables[tier].find(r=>r.id===t.id).rank,next.leagueId,cup.champion,JSON.stringify({opener:[result.homeGoals,result.awayGoals],playoffs:h.playoffs.FRA4}));
 }
 
 console.log('Natural promotions:',promotions);

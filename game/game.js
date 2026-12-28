@@ -321,7 +321,7 @@ function clubSelectPreview(t,l,selected,reveal=false){
  return '<article class="select-club-detail draft-preview" data-club-reveal="'+reveal+'" '+clubTint(t)+'><div class="select-club-hero">'+stadiumPhoto(t,"select-club-stadium",true)+'<div class="select-club-hero-shade"></div><span class="draft-feature-flag">'+(selected?"선택 완료":"구단 미리보기")+'</span><div class="select-club-identity">'+logo(t,"select-club-bigcrest")+'<div><span>'+esc(l?.nameKo||"")+'</span><h3>'+esc(t.nameKo)+'</h3><p>'+esc(t.name||"")+'</p><small>'+esc(t.city||"")+(t.foundedYear?" · "+t.foundedYear+"년 창단":"")+'</small></div></div><div class="select-club-stadium-label">'+esc(stadium.nameKo||stadium.name||"홈 경기장")+'</div>'+intro+'</div><div class="draft-club-story"><h4>구단 소개</h4><p>'+esc(t.history?.summary||"구단 역사를 준비하고 있습니다.")+'</p></div><div class="select-club-facts"><div><span>팀 전력</span><b>'+power+'</b></div><div><span>등록 선수</span><b>'+(t.players||[]).length+'명</b></div><div><span>포메이션</span><b>'+esc(t.formation||"—")+'</b></div></div><div class="select-club-detail-body"><section><h4>대표 선수</h4>'+setupStarCards(t)+'</section><details class="select-club-more"><summary>경기장 · 라이벌 구단</summary><p>'+esc(stadium.nameKo||stadium.name||"미정")+' · '+(Number.isFinite(stadium.capacity)?num(stadium.capacity)+"석":"수용 인원 미정")+'</p>'+clubRivals(t)+'</details></div></article>';
 }
 function clubPicker(l,t,reveal=false){return draftOrbitScreen("club",state.club,reveal);}
-const LEAGUE_COLORS=Object.freeze({"ENG1":"#6400b7","ENG2":"#930a2b","ENG3":"#0445b7","ENG4":"#041f4e","FRA1":"#061e47","FRA2":"#c10416","ITA1":"#0a48b5","ITA2":"#064426","GER1":"#0e0f0f","GER2":"#a90918","ESP1":"#bd1231","ESP2":"#a16709"});
+const LEAGUE_COLORS=Object.freeze({"ENG1":"#6400b7","ENG2":"#930a2b","ENG3":"#0445b7","ENG4":"#041f4e","FRA1":"#061e47","FRA2":"#c10416","FRA3":"#254c85","FRA4":"#72512e","ITA1":"#0a48b5","ITA2":"#064426","GER1":"#0e0f0f","GER2":"#a90918","ESP1":"#bd1231","ESP2":"#a16709"});
 function leagueLogo(id,cls="league-card-logo"){return Object.hasOwn(core.NAMES,id)?'<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/leagues/"+id+".svg",base).href)+'" alt="" decoding="async" draggable="false">':""}
 function cupLogo(id,cls="competition-mark"){
  const known=["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","ESP-CUP","NED-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"];
@@ -792,9 +792,17 @@ function diaryDates(s){
 }
 function crown(s,played=null){
  const code=s.leagueId.slice(0,3);if(!comp.NATIONS[code])return null;
- const clubs=seasonLeagues(s).filter(l=>l.id.startsWith(code)).flatMap(l=>l.teams),seed=s.season+"-"+code+"-CUP";
+ const divisions=seasonLeagues(s).filter(l=>l.id.startsWith(code)),all=divisions.flatMap(l=>l.teams),seed=s.season+"-"+code+"-CUP";
+ // A deployed cup draw must not change after its first round or mid-season.
+ // Older FRA1/2 saves used 36 entrants. Retain that draw until rollover.
+ const saved=s.crownCup?.season===s.season&&(!s.crownCup.code||s.crownCup.code===code)?s.crownCup:null;
+ const first=saved?.rounds?.[0];
+ const entrants=saved?.entrants||(first?[...(first.byes||[]),...first.fixtures.flatMap(f=>[f.home,f.away])]:null);
+ const legacyFrance=code==="FRA"&&!s.franceCupExpanded&&s.round>1&&["FRA1","FRA2"].includes(s.leagueId);
+ const clubIds=entrants?.length?new Set(entrants):null;
+ const clubs=clubIds?all.filter(t=>clubIds.has(t.id)):legacyFrance?divisions.filter(l=>Number(l.id.slice(3))<=2).flatMap(l=>l.teams):all;
  if(clubs.length<2)return null;
- const {days,cups}=diaryDates(s),log=s.crownCup?.season===s.season?s.crownCup.rounds:[],rounds=[...log];
+ const {days,cups}=diaryDates(s),log=saved?.rounds||[],rounds=[...log];
  let draw=comp.cupDraw(clubs.map(t=>t.id),seed);
  const pendingFinal=rounds.at(-1)?.label==="결승 1차전"?rounds.pop():null;
  const advance=(d,r)=>r.leg===1?{...d,leg:2,fixtures:r.fixtures.map(f=>({id:f.id+"-L2",home:f.away,away:f.home,firstHome:f.homeGoals,firstAway:f.awayGoals}))}:comp.advanceCup({...r,round:d.round},seed);
@@ -815,7 +823,7 @@ function crown(s,played=null){
   draw={...draw,fixtures:[{id:f.id+"-L2",home:f.away,away:f.home}]};
   dates[dates.length-1]+=7*86400000;
  }else if(rounds.length>dates.length)dates.push(rounds.at(-1).date);
- const result={dates,labels,total:dates.length,rounds,count:clubs.length,code};
+ const result={dates,labels,total:dates.length,rounds,count:clubs.length,code,entrants:clubs.map(t=>t.id)};
  while(!draw.champion){
   const number=rounds.length+1,leg=draw.leg||(!draw.byes.length&&draw.fixtures.length>1&&draw.fixtures.length<=4?1:0);
   const date=dates[number-1],label=(draw.fixtures.length===1?"결승":draw.roundName)+(leg?" "+leg+"차전":"");
@@ -848,7 +856,7 @@ function crown(s,played=null){
  result.champion=draw.champion;
  return result;
 }
-function cupSave(s,c){return c?{...s,crownCup:{season:s.season,rounds:!c.champion&&s.crownCup?.season===s.season&&s.crownCup.rounds.at(-1)?.label==="결승 1차전"?s.crownCup.rounds:c.rounds,champion:c.champion}}:s}
+function cupSave(s,c){return c?{...s,crownCup:{season:s.season,code:c.code,entrants:c.entrants,rounds:!c.champion&&s.crownCup?.season===s.season&&s.crownCup.rounds.at(-1)?.label==="결승 1차전"?s.crownCup.rounds:c.rounds,champion:c.champion}}:s}
 function playableCup(f){return [f.home,f.away].every(id=>rawClub(id)?.startingXI?.length===11&&rawClub(id).players?.length>=11)}
 function extraDue(s){return window.FIFOSWorldSeason.extraDue(s,leagues)}
 function nextExtra(s){return crown(s)?.due||extraDue(s)}
@@ -1141,8 +1149,8 @@ function cupPreview(key,draw,s){
  return '<section class="ko-tree" id="preview-'+key+'"><div class="ko-toolbar">'+sizes.map((n,i)=>button(i,0,label(i),i===selected)).join("")+'</div><div class="rise-guide">'+(real?"승자와 부전승 팀은 위 단계로 진출합니다. 다음 상대는 재추첨으로 결정됩니다.":"진출 구조 예시 · 대진 추첨 전입니다.")+'</div><div class="rise-board">'+groups.slice(page*4,page*4+4).join("")+'</div>'+(groups.length>4?'<div class="five-tools">'+Array.from({length:Math.ceil(groups.length/4)},(_,i)=>button(selected,i,i+1,i===page)).join("")+'</div>':"")+'</section>';
 }
 function cupsPanel(s){const cups=comp.domesticCups(seasonLeagues(s),s.season), c=cups.find(x=>x.code===state.cupCode)||cups.find(x=>x.code===s.leagueId.slice(0,3))||cups[0],d=c.draw;
- if(s.leagueId.startsWith(c.code))return '<div class="cup-selector">'+cups.map(x=>'<button type="button" data-cup="'+x.code+'" class="'+(x.code===c.code?"active":"")+'">'+cupLogo(x.id,"cup-selector-mark")+'<strong>'+esc(x.nameKo)+'</strong><small>'+x.draw.entrants+'개 구단</small></button>').join("")+'</div>'+cupBoard(s,crown(s));
- return '<section class="dash-card"><h2>국가별 컵대회</h2><div class="cup-selector">'+cups.map(x=>'<button type="button" data-cup="'+x.code+'" class="'+(x.code===c.code?"active":"")+'">'+cupLogo(x.id,"cup-selector-mark")+'<strong>'+esc(x.nameKo)+'</strong><small>'+x.draw.entrants+'개 구단</small></button>').join("")+'</div><div class="competition-head cup-art-banner"><div class="cup-art-copy"><h2 class="competition-label">'+cupLogo(c.id,"competition-mark")+'<span>'+esc(c.nameKo)+' · '+esc(d.roundName)+'</span></h2><p class="comp-note">단판 토너먼트 · 동점 시 승부차기 · 시즌별 고정 추첨</p></div><span class="competition-status">'+(c.ready?"대진 생성 완료":"대진 준비 · 선수단 미완성")+'</span>'+competitionTrophy(c.id,"cup-display-trophy")+'</div><div class="competition-stats"><div><strong>'+d.entrants+'</strong><span>참가팀</span></div><div><strong>'+d.fixtures.length+'</strong><span>첫 라운드 경기</span></div><div><strong>'+d.byes.length+'</strong><span>부전승</span></div><div><strong>'+d.nextSize+'</strong><span>다음 라운드 팀</span></div></div>'+cupPreview(c.code,d,s)+(d.byes.length?'<details class="bye-list"><summary>부전승으로 다음 라운드 직행 · '+d.byes.length+'팀</summary><div class="bye-grid">'+d.byes.map(id=>clubLabel(id)).join("")+'</div></details>':'')+'<p class="comp-note">실제 경기 결과 및 다음 라운드 진행은 경기 시뮬레이션 연결 후 적용됩니다.</p></section>';}
+ if(s.leagueId.startsWith(c.code))return '<div class="cup-selector">'+cups.map(x=>'<button type="button" data-cup="'+x.code+'" class="'+(x.code===c.code?"active":"")+'">'+cupLogo(x.id,"cup-selector-mark")+'<strong>'+esc(x.nameKo)+'</strong><small>'+(x.code===s.leagueId.slice(0,3)?crown(s).count:x.draw.entrants)+'개 구단</small></button>').join("")+'</div>'+cupBoard(s,crown(s));
+ return '<section class="dash-card"><h2>국가별 컵대회</h2><div class="cup-selector">'+cups.map(x=>'<button type="button" data-cup="'+x.code+'" class="'+(x.code===c.code?"active":"")+'">'+cupLogo(x.id,"cup-selector-mark")+'<strong>'+esc(x.nameKo)+'</strong><small>'+(x.code===s.leagueId.slice(0,3)?crown(s).count:x.draw.entrants)+'개 구단</small></button>').join("")+'</div><div class="competition-head cup-art-banner"><div class="cup-art-copy"><h2 class="competition-label">'+cupLogo(c.id,"competition-mark")+'<span>'+esc(c.nameKo)+' · '+esc(d.roundName)+'</span></h2><p class="comp-note">단판 토너먼트 · 동점 시 승부차기 · 시즌별 고정 추첨</p></div><span class="competition-status">'+(c.ready?"대진 생성 완료":"대진 준비 · 선수단 미완성")+'</span>'+competitionTrophy(c.id,"cup-display-trophy")+'</div><div class="competition-stats"><div><strong>'+d.entrants+'</strong><span>참가팀</span></div><div><strong>'+d.fixtures.length+'</strong><span>첫 라운드 경기</span></div><div><strong>'+d.byes.length+'</strong><span>부전승</span></div><div><strong>'+d.nextSize+'</strong><span>다음 라운드 팀</span></div></div>'+cupPreview(c.code,d,s)+(d.byes.length?'<details class="bye-list"><summary>부전승으로 다음 라운드 직행 · '+d.byes.length+'팀</summary><div class="bye-grid">'+d.byes.map(id=>clubLabel(id)).join("")+'</div></details>':'')+'<p class="comp-note">실제 경기 결과 및 다음 라운드 진행은 경기 시뮬레이션 연결 후 적용됩니다.</p></section>';}
 function europePanel(s=state.career){
  const W=window.FIFOSWorldSeason,active=W.europe(s,leagues),past=(s.seasonHistory||[]).slice().reverse(),picked=past.find(h=>h.season===state.europeSeason),draw=picked?picked.continental||{}:active;
  const opts=!past.length?"":'<div class="five-tools"><button data-europe-season="'+s.season+'" aria-pressed="'+!picked+'">'+s.season+' · 현재</button>'+past.map(h=>'<button data-europe-season="'+h.season+'" aria-pressed="'+(h===picked)+'">'+h.season+'</button>').join("")+'</div>';
@@ -6398,7 +6406,7 @@ async function loadCareerLeagues(){
  return result;
 }
 async function loadCareerLeague(name,queue){
- const url=new URL("data/"+name+".json?v=career-v3",base);
+ const url=new URL("data/"+name+".json?v=fra-lower-live1",base);
  for(let attempt=0;attempt<3;attempt++){
   try{
    while(queue.until>Date.now())await new Promise(resolve=>setTimeout(resolve,queue.until-Date.now()+Math.random()*350));
@@ -6416,6 +6424,6 @@ async function loadCareerLeague(name,queue){
   }
  }
 }
-async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null)]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
+async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),Promise.all([startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-france-lower.json?v=1",base),8000).catch(()=>null)]).then(([a,b])=>({clips:{...a?.clips,...b?.clips},offsetY:{...a?.offsetY,...b?.offsetY}}))]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
 init();
 

@@ -46,8 +46,8 @@ const playerName=p=>p.nameKo||p.name;
 let portraitAudit={clips:{},offsetY:{}};
 let portraitAuditReady=false,portraitAuditPromise;
 function ensurePortraitAudit(){
- if(!portraitAuditPromise){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);portraitAuditPromise=fetch(databaseRoot+"data/portrait-clips.json?v=esp-preflight2",{cache:"no-cache",signal:controller.signal})
-  .then(r=>r.ok?r.json():null).then(audit=>{if(audit&&audit.clips&&audit.offsetY)portraitAudit=audit;})
+ if(!portraitAuditPromise){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);portraitAuditPromise=Promise.all(["portrait-clips.json?v=esp-preflight2","portrait-clips-france-lower.json?v=1"].map(p=>fetch(databaseRoot+"data/"+p,{cache:"no-cache",signal:controller.signal}).then(r=>r.ok?r.json():null).catch(()=>null)))
+  .then(([a,b])=>{portraitAudit={clips:{...a?.clips,...b?.clips},offsetY:{...a?.offsetY,...b?.offsetY}};})
   .catch(()=>{/* Base portrait framing remains available. */}).finally(()=>{clearTimeout(timeout);portraitAuditReady=true;});}
  return portraitAuditPromise;
 }
@@ -225,7 +225,7 @@ $("player-dialog").addEventListener("close",()=>{
  dialogRouting=false;dialogReturnHash=null;returnFocus=null;
 });
 window.addEventListener("hashchange",()=>{if(teams.length)render(true)});
-async function init(){try{if(["player","players","club"].includes(route().view))ensurePortraitAudit();const leagueFiles=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","france-division-1","france-division-2","italy-division-1","italy-division-2","netherlands-division-1","spain-division-1","spain-division-2"];const raw=await Promise.all(leagueFiles.map(async n=>{const res=await fetch(databaseRoot+"data/"+n+".json?v=world-eng4-c03-12-leagues",{cache:"no-cache"});if(!res.ok)throw Error(n+": HTTP "+res.status);return res.json()}));leagues=raw.map(normalize);teams=leagues.flatMap(l=>l.teams);rivalries=leagues.flatMap(l=>l.rivalries);players=teams.flatMap(t=>t.players);teamById=new Map(teams.map(t=>[t.id,t]));playerById=new Map(players.map(p=>[p.id,p]));
+async function init(){try{if(["player","players","club"].includes(route().view))ensurePortraitAudit();const leagueFiles=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","france-division-1","france-division-2","france-division-3","france-division-4","italy-division-1","italy-division-2","netherlands-division-1","spain-division-1","spain-division-2"];const raw=[];let cursor=0;async function worker(){while(cursor<leagueFiles.length){const i=cursor++,n=leagueFiles[i];for(let attempt=0;attempt<3;attempt++){try{const res=await fetch(databaseRoot+"data/"+n+".json?v=fra-lower-live1",{cache:"no-cache"});if(!res.ok)throw Error(n+": HTTP "+res.status);raw[i]=await res.json();break;}catch(e){if(attempt===2)throw e;await new Promise(r=>setTimeout(r,600*(attempt+1)));}}}}await Promise.all(Array.from({length:4},worker));leagues=raw.map(normalize);teams=leagues.flatMap(l=>l.teams);rivalries=leagues.flatMap(l=>l.rivalries);players=teams.flatMap(t=>t.players);teamById=new Map(teams.map(t=>[t.id,t]));playerById=new Map(players.map(p=>[p.id,p]));
  clubSearchIndex=new Map(teams.map(t=>[t.id,normalizeSearch([t.id,t.code,t.name,t.nameKo,t.shortName,t.city,t.cityKo,t.stadium?.name,t.stadium?.nameKo].join(" "))]));
  playerSearchIndex=new Map(players.map(p=>{const t=teamById.get(p.teamId);return [p.id,normalizeSearch([p.id,p.name,p.nameKo,t.name,t.nameKo,p.position,p.nationality,nationalityLabel(p),p.shirtNumber].join(" "))]}));
  rivalSearchIndex=new Map(rivalries.map(r=>[r,normalizeSearch([r.name,r.nameKo,...r.teamIds.flatMap(id=>{const t=teamById.get(id);return [t?.name,t?.nameKo]})].join(" "))]));

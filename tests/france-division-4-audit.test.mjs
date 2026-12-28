@@ -9,11 +9,11 @@ import {teams} from '../staging/france-division-4.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const {league,teams:clubs}=build(4),players=clubs.flatMap(t=>t.players);
-assert.equal(FIFOSCompetitions.leagueRules('FRA2').relegation,0);
+assert.equal(FIFOSCompetitions.leagueRules('FRA2').relegation,2);
 const upper=[1,2].flatMap(i=>JSON.parse(read('data/france-division-'+i+'.json')).teams);
 const all=[...upper,...build(3).teams,...clubs];
-assert.equal(league.enabled,false);
-assert(!FIFOSCore.FILES.includes('france-division-4'));
+assert.equal(league.enabled,true);
+assert(FIFOSCore.FILES.includes('france-division-4'));
 assert.equal(new Set(all.map(t=>t.shortName)).size,all.length);
 for(const k of ['id','name','nameKo'])assert.equal(new Set(players.map(p=>p[k])).size,432);
 for(const k of ['id','name','nameKo']){const upperNames=new Set(all.filter(t=>!t.id.startsWith('FRA4')).flatMap(t=>t.players.map(p=>p[k])));assert(players.every(p=>!upperNames.has(p[k])),k+' collision with FRA1–3');}
@@ -46,4 +46,4 @@ for(const [i,c] of clubs.entries()){
 }
 assert.equal(sheets.size,48);
 
-console.log('FRA4: 16 clubs, 432 unique players, 48 sheets, 32 crests, all metadata valid; live registration disabled');
+console.log('FRA4: 16 clubs, 432 unique players, 48 sheets, 32 crests, all metadata valid; live registration enabled');

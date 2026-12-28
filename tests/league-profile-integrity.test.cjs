@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const root=path.resolve(__dirname,".."),data=path.join(root,"data");
 require("../data/player-profiles.js");
 const P=globalThis.FORZAPlayerProfiles;
-const leagues=["england-division-1","england-division-2","england-division-3","england-division-4","france-division-1","france-division-2","germany-division-1","germany-division-2","italy-division-1","italy-division-2","spain-division-1","spain-division-2"];
+const leagues=["england-division-1","england-division-2","england-division-3","england-division-4","france-division-1","france-division-2","france-division-3","france-division-4","germany-division-1","germany-division-2","italy-division-1","italy-division-2","spain-division-1","spain-division-2"];
 const norm=s=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
 const names=new Map(),koNames=new Map(),slots=new Set(),assets=new Map(),assetHashes=new Map(),ids=new Set();
 function unique(map,key,p,what){assert.ok(!map.has(key),what+": "+p.id+" and "+map.get(key));map.set(key,p.id);}
@@ -11,7 +11,7 @@ function identity(p){assert.match(p.name,/^[\p{L}\p{M}][\p{L}\p{M} .'’\-]+$/u,
 for(const p of require("../data/special-players.json").players)identity(p);
 const manifest=require("../data/portrait-manifest.json").files,entries=new Map();
 for(const a of manifest){assert.ok(!entries.has(a.path),"Duplicate manifest path: "+a.path);entries.set(a.path,a);}
-const clips=require("../data/portrait-clips.json").clips,report={};
+const clips={...require("../data/portrait-clips.json").clips,...require("../data/portrait-clips-france-lower.json").clips},report={};
 function assetInfo(q){
  if(assets.has(q.path))return assets.get(q.path);
  const meta=entries.get(q.path);assert.ok(meta,"Unregistered atlas: "+q.path);
@@ -55,4 +55,4 @@ const hanzo=require("../data/france-division-1.json").teams.flatMap(t=>t.players
 const moreau=require("../data/england-division-1.json").teams.flatMap(t=>t.players).find(p=>p.id==="ENG1-N-18");assert.equal(moreau.age,34);assert.equal(moreau.nationality,"France");
 const beckett=require("../data/england-division-1.json").teams.flatMap(t=>t.players).find(p=>p.id==="ENG1-H-09");assert.equal(beckett.name,"Oliver Beckett");assert.equal(beckett.nameKo,"올리버 베킷");assert.equal(beckett.nationality,"England");assert.equal(beckett.overall,86);assert.equal(beckett.portrait.index,8);
 assert.ok(count>=2781&&assets.size*9===count);
-console.log("PASS: "+count+" regular profiles, "+clubs+" clubs, "+assets.size+" content-verified atlases, all 12 league files and 148 special names; exact ID/club/slot/clip mapping",report);
+console.log("PASS: "+count+" regular profiles, "+clubs+" clubs, "+assets.size+" content-verified atlases, all 14 league files and 148 special names; exact ID/club/slot/clip mapping",report);

@@ -1,5 +1,5 @@
 // Process one sheet at a time. Retain only RGB triplets between fixtures.
-import {sample} from './portrait-palette.mjs?v=2-boot17';
+import {sample} from './portrait-palette.mjs?v=fra-lower-live1';
 const base=new URL('../',import.meta.url);
 self.onmessage=async({data:sheets})=>{
  const canvas=new OffscreenCanvas(64,64);
