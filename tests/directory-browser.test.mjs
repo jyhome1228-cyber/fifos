@@ -49,7 +49,7 @@ try{
  await page.locator('#player-search').evaluate(el=>{el.value='zzzz-no-match';el.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await count(page,'#player-count'),0);
  await page.locator('.directory-empty [data-reset-directory]').click();
- assert.equal(await count(page,'#player-count'),5076);
+ assert.equal(await count(page,'#player-count'),6390);
  await page.locator('[data-view-scope="players"][data-player-view="cards"]').click();
  await geometry(page,w);
  if(w===1440||w===390) await page.screenshot({path:'directory-qa-'+w+'.png',fullPage:true});
@@ -65,8 +65,32 @@ try{
  await page.locator('.league-panel').first().waitFor();
  assert.equal(await page.locator('.league-panel tbody tr').count(),18);
  await geometry(page,w);
+ // Regression: NED1 uses its compact schema without a rivalries array.
+ await page.goto(base+'/database/#players/NED');
+ await page.locator('#player-results .player-card[data-player]').first().waitFor();
+ assert.equal(await count(page,'#player-count'),288);
+ await geometry(page,w);
+ await page.goto(base+'/database/#clubs/NED');
+ await page.locator('.club-card').first().waitFor();
+ assert.equal(await count(page,'#club-count'),16);
+ await page.locator('.club-card[href="#club/NED1-A"]').click();
+ await page.locator('#club-roster .pitch-node').first().waitFor();
+ assert.equal(await page.locator('#roster-results .player-card[data-player]').count(),18);
+ assert.match(await page.locator('.hero-meta').textContent(),/1919/);
+ assert.ok((await page.locator('#club-history').textContent()).includes('암스테르담'));
+ await page.locator('#roster-results .player-card[data-player]').first().click();
+ await page.locator('#player-dialog[open]').waitFor();
+ assert.ok(await page.locator('#player-detail-name').textContent());
+ await page.locator('#close-player').click();
+ await page.locator('#player-dialog[open]').waitFor({state:'hidden'});
+ await geometry(page,w);
+ await page.goto(base+'/database/#leagues/NED1');
+ await page.locator('.league-panel').first().waitFor();
+ assert.equal(await page.locator('.league-panel tbody tr').count(),16);
+ assert.match(await page.locator('.league-panel .rules').textContent(),/승강제 없음/);
+ await geometry(page,w);
  await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('Directory: five widths, 188-club/5076-player dataset, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
+ console.log('Directory: five widths, 242-club/6390-player dataset, Netherlands schema regression, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
 }finally{await browser.close()}
