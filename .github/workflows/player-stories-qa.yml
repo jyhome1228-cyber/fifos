@@ -8,6 +8,7 @@ on:
       - 'data/england-division-2.json'
       - 'data/england-division-3.json'
       - 'data/england-division-4.json'
+      - 'data/germany-division-1.json'
       - 'database/index.html'
       - 'game/index.html'
       - 'public/assets/traits/**'
