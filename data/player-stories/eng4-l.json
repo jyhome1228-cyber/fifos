@@ -1,0 +1,1607 @@
+{
+ "schemaVersion": 1,
+ "players": {
+  "ENG4-L-01": {
+   "id": "ENG4-L-01",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 30,
+   "baseOverall": 64,
+   "potential": {
+    "low": 64,
+    "high": 64,
+    "curve": "경험 축적형"
+   },
+   "background": "Barrow-in-Furness 지역에서 성장했다. 지역 학교 대항전에서 축구의 재미를 발견했다. 보호자는 원정 대회와 훈련장으로 이동할 수 있도록 도왔다.",
+   "youth": "15세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 팀 동료와 정규 훈련 이후에도 기본기를 반복 연습하며 기술의 일관성을 높였다. 후방 배급과 압박 회피 훈련을 중심으로 GK 역할을 발전시켰다.",
+   "career": "18세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 승격에 실패한 시즌을 경험하며 긴 리그 일정에서 일관된 경기력을 유지하는 일의 가치를 배웠다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "주전 경쟁을 통과해 매주 출전할 수 있는 선수로 성장하는 것. 안정적인 골키핑으로 팀의 승점을 지키고 상위 리그에도 도전하는 것.",
+   "timeline": [
+    {
+     "year": 2004,
+     "label": "축구 입문",
+     "detail": "8세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2011,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2014,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "anticipation",
+     "grade": "gold"
+    },
+    {
+     "id": "composure",
+     "grade": "silver"
+    },
+    {
+     "id": "big-game",
+     "grade": "silver"
+    }
+   ],
+   "negative": [
+    {
+     "id": "low-stamina",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경기 후반 지구력 개선 · 후방 배급과 압박 회피 반복 훈련"
+  },
+  "ENG4-L-02": {
+   "id": "ENG4-L-02",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 28,
+   "baseOverall": 67,
+   "potential": {
+    "low": 67,
+    "high": 69,
+    "curve": "전성기 유지형"
+   },
+   "background": "Barrow-in-Furness 지역에서 성장했다. 학업과 유소년 훈련을 함께 챙기던 환경에서 정해진 시간에 목표를 수행하는 습관을 들였다.",
+   "youth": "16세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 정규 선발 명단에 들지 못했던 기간에도 훈련을 이어가면서 시즌 후반 출전 기회를 잡았다. 전진 패스의 정확도 훈련을 중심으로 CB 역할을 발전시켰다.",
+   "career": "17세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 정기적인 출전을 위해 주전과 로테이션을 오가며 다양한 전술적 역할을 경험했다. 경기 중 동료들과 역할을 정리하고 후배의 적응을 돕는 주장단 활동을 경험했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "지속적인 출전과 훈련을 통해 다음 계약을 위한 신뢰를 확보하는 것. 수비 라인의 중심으로 성장해 승격 경쟁에서 실점을 줄이는 것.",
+   "timeline": [
+    {
+     "year": 2009,
+     "label": "축구 입문",
+     "detail": "11세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2014,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2015,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "strength",
+     "grade": "silver"
+    },
+    {
+     "id": "balance",
+     "grade": "bronze"
+    },
+    {
+     "id": "leader",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "low-stamina",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "순간 가속과 방향 전환 개선 및 경기 후반 체력 분배"
+  },
+  "ENG4-L-03": {
+   "id": "ENG4-L-03",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 29,
+   "baseOverall": 66,
+   "potential": {
+    "low": 66,
+    "high": 67,
+    "curve": "경험 축적형"
+   },
+   "background": "노르웨이 지역 사회에서 성장했다. 학업과 유소년 훈련을 함께 챙기던 환경에서 정해진 시간에 목표를 수행하는 습관을 들였다.",
+   "youth": "13세에 노르웨이 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 팀 동료와 정규 훈련 이후에도 기본기를 반복 연습하며 기술의 일관성을 높였다. 세트피스 수비와 커버 훈련을 중심으로 CB 역할을 발전시켰다.",
+   "career": "18세에 에버스톤 애슬레틱에서 첫 프로 계약을 맺었다. 빡빡한 원정 일정과 컵대회가 겹치는 시즌을 거치며 경기 후반 집중력의 중요성을 배웠다. 경기 중 동료들과 역할을 정리하고 후배의 적응을 돕는 주장단 활동을 경험했다. 승격 도전을 위한 새 감독의 영입 제안을 받아들였다. 25세에 레이크스윅 FC에 합류했다.",
+   "goal": "주전 경쟁을 통과해 매주 출전할 수 있는 선수로 성장하는 것. 수비 라인의 중심으로 성장해 승격 경쟁에서 실점을 줄이는 것.",
+   "timeline": [
+    {
+     "year": 2008,
+     "label": "축구 입문",
+     "detail": "11세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2010,
+     "label": "유소년 육성",
+     "detail": "노르웨이 지역 유소년 클럽"
+    },
+    {
+     "year": 2015,
+     "label": "프로 계약",
+     "detail": "에버스톤 애슬레틱"
+    },
+    {
+     "year": 2022,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "strength",
+     "grade": "silver"
+    },
+    {
+     "id": "aerial",
+     "grade": "silver"
+    },
+    {
+     "id": "leader",
+     "grade": "silver"
+    }
+   ],
+   "negative": [
+    {
+     "id": "early-decline",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "압박 상황의 볼 컨트롤 개선 및 연속 경기 시 충분한 회복 시간 확보"
+  },
+  "ENG4-L-04": {
+   "id": "ENG4-L-04",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 25,
+   "baseOverall": 66,
+   "potential": {
+    "low": 67,
+    "high": 69,
+    "curve": "균형 성장형"
+   },
+   "background": "Barrow-in-Furness 지역에서 성장했다. 지역 학교 대항전에서 축구의 재미를 발견했다. 보호자는 원정 대회와 훈련장으로 이동할 수 있도록 도왔다.",
+   "youth": "16세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 정규 선발 명단에 들지 못했던 기간에도 훈련을 이어가면서 시즌 후반 출전 기회를 잡았다. 윙어와의 위치 교대 훈련을 중심으로 LB 역할을 발전시켰다.",
+   "career": "19세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 정기적인 출전을 위해 주전과 로테이션을 오가며 다양한 전술적 역할을 경험했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다. 과거 여러 차례 경미한 부상으로 훈련을 쉬었던 경험이 있어 출전 사이의 회복 일정에 유의한다.",
+   "goal": "시즌 내내 꾸준한 경기력을 유지하고 지역 팬들의 응원에 보답하는 것. 공수 전환에서 기동력을 보여 주며 주전 측면 수비수가 되는 것.",
+   "timeline": [
+    {
+     "year": 2010,
+     "label": "축구 입문",
+     "detail": "9세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2017,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2020,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "endurance",
+     "grade": "silver"
+    },
+    {
+     "id": "first-step",
+     "grade": "silver"
+    },
+    {
+     "id": "loyal",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "injury-prone",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "패스 정확도와 전진 배급 개선 및 부상 회복 루틴과 훈련 강도 관리"
+  },
+  "ENG4-L-05": {
+   "id": "ENG4-L-05",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 30,
+   "baseOverall": 68,
+   "potential": {
+    "low": 68,
+    "high": 70,
+    "curve": "경험 축적형"
+   },
+   "background": "웨일스 지역 사회에서 성장했다. 지역 친선 경기에서 상급 연령대와 경쟁하며 몸싸움과 실전 속도에 적응했다.",
+   "youth": "15세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 학교 팀과 클럽 훈련을 병행하는 일정 속에서 스스로 회복 시간을 관리하는 법을 배웠다. 중원 세컨드볼 회수 훈련을 중심으로 CDM 역할을 발전시켰다.",
+   "career": "19세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 정기적인 출전을 위해 주전과 로테이션을 오가며 다양한 전술적 역할을 경험했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "구단과 함께 3부로 승격하며 프로 경력의 새로운 장을 여는 것. 격렬한 중원 경합에서도 경기의 균형을 유지하는 것.",
+   "timeline": [
+    {
+     "year": 2004,
+     "label": "축구 입문",
+     "detail": "8세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2011,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2015,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "strength",
+     "grade": "gold"
+    },
+    {
+     "id": "tackle",
+     "grade": "silver"
+    },
+    {
+     "id": "late-bloomer",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "individualist",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경기 후반 지구력 개선 · 중원 세컨드볼 회수 반복 훈련"
+  },
+  "ENG4-L-06": {
+   "id": "ENG4-L-06",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 27,
+   "baseOverall": 69,
+   "potential": {
+    "low": 69,
+    "high": 71,
+    "curve": "전성기 유지형"
+   },
+   "background": "이탈리아 지역 사회에서 성장했다. 학교 수업이 끝나면 친구들과 동네 운동장에서 연습했고 가족은 꾸준히 훈련에 참여하도록 격려했다.",
+   "youth": "14세에 이탈리아 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 지역 유소년 컵대회에서 상급 연령대와 겨루며 경기의 강도를 체감했다. 중원 압박과 재배치 훈련을 중심으로 CM 역할을 발전시켰다.",
+   "career": "20세에 무어크레스트 FC에서 첫 프로 계약을 맺었다. 정기적인 출전을 위해 주전과 로테이션을 오가며 다양한 전술적 역할을 경험했다. 이전 구단에서 계약 경쟁을 경험한 뒤 주전 기회가 있는 팀을 선택했다. 26세에 레이크스윅 FC에 합류했다.",
+   "goal": "구단과 함께 3부로 승격하며 프로 경력의 새로운 장을 여는 것. 꾸준한 출전 시간과 전술 수행으로 팀의 중원 자원이 되는 것.",
+   "timeline": [
+    {
+     "year": 2009,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2013,
+     "label": "유소년 육성",
+     "detail": "이탈리아 지역 유소년 클럽"
+    },
+    {
+     "year": 2019,
+     "label": "프로 계약",
+     "detail": "무어크레스트 FC"
+    },
+    {
+     "year": 2025,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "tempo",
+     "grade": "gold"
+    },
+    {
+     "id": "hold-ball",
+     "grade": "silver"
+    },
+    {
+     "id": "consistent",
+     "grade": "silver"
+    }
+   ],
+   "negative": [
+    {
+     "id": "hothead",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "순간 가속과 방향 전환 개선 · 중원 압박과 재배치 반복 훈련"
+  },
+  "ENG4-L-07": {
+   "id": "ENG4-L-07",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 24,
+   "baseOverall": 69,
+   "potential": {
+    "low": 70,
+    "high": 72,
+    "curve": "균형 성장형"
+   },
+   "background": "잉글랜드 지역 사회에서 성장했다. 가족과 함께 지역 구단의 경기를 보며 가까운 축구장에서 뛰는 꿈을 키웠다.",
+   "youth": "14세에 옴스필드 시티 유소년팀에서 본격적인 선수 훈련을 시작했다. 유소년 친선 경기에서 낯선 환경에도 집중력을 유지하는 법을 연습했다. 안으로 접어 슈팅 훈련을 중심으로 RW 역할을 발전시켰다.",
+   "career": "18세에 옴스필드 시티에서 첫 프로 계약을 맺었다. 빡빡한 원정 일정과 컵대회가 겹치는 시즌을 거치며 경기 후반 집중력의 중요성을 배웠다. 기존 계약 종료 후 정기적인 출전 기회를 제안한 구단으로 이동했다. 22세에 레이크스윅 FC에 합류했다.",
+   "goal": "시즌 내내 꾸준한 경기력을 유지하고 지역 팬들의 응원에 보답하는 것. 측면 돌파와 정확한 크로스로 접전의 득점 기회를 만드는 것.",
+   "timeline": [
+    {
+     "year": 2012,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2016,
+     "label": "유소년 육성",
+     "detail": "옴스필드 시티 유소년팀"
+    },
+    {
+     "year": 2020,
+     "label": "프로 계약",
+     "detail": "옴스필드 시티"
+    },
+    {
+     "year": 2024,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "dribbler",
+     "grade": "gold"
+    },
+    {
+     "id": "trickster",
+     "grade": "gold"
+    },
+    {
+     "id": "football-iq",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "transfer-ambition",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경합과 신체 균형 개선 및 출전 계획과 장기 성장 목표 조율"
+  },
+  "ENG4-L-08": {
+   "id": "ENG4-L-08",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 29,
+   "baseOverall": 71,
+   "potential": {
+    "low": 71,
+    "high": 72,
+    "curve": "경험 축적형"
+   },
+   "background": "프랑스 지역 사회에서 성장했다. 지역 학교 대항전에서 축구의 재미를 발견했다. 보호자는 원정 대회와 훈련장으로 이동할 수 있도록 도왔다.",
+   "youth": "16세에 프랑스 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 등록 선수 경쟁에서 밀렸던 경험 이후 평가전마다 자신의 목표를 정해 수행했다. 크로스와 헤딩 타이밍 훈련을 중심으로 ST 역할을 발전시켰다.",
+   "career": "19세에 프랑스 지역 프로 구단에서 첫 프로 계약을 맺었다. 정기적인 출전을 위해 주전과 로테이션을 오가며 다양한 전술적 역할을 경험했다. 경기 중 동료들과 역할을 정리하고 후배의 적응을 돕는 주장단 활동을 경험했다. 해외에서 쌓은 경기 경험을 바탕으로 잉글랜드 리그의 새로운 도전을 선택했다. 28세에 레이크스윅 FC에 합류했다.",
+   "goal": "컵대회에서 자신의 장점을 보여 주고 더 높은 수준의 무대에도 도전하는 것. 문전에서 득점 기회를 살려 팀의 3부 승격 경쟁에 기여하는 것.",
+   "timeline": [
+    {
+     "year": 2008,
+     "label": "축구 입문",
+     "detail": "11세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2013,
+     "label": "유소년 육성",
+     "detail": "프랑스 지역 유소년 클럽"
+    },
+    {
+     "year": 2016,
+     "label": "프로 계약",
+     "detail": "프랑스 지역 프로 구단"
+    },
+    {
+     "year": 2025,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "composure",
+     "grade": "silver"
+    },
+    {
+     "id": "strength",
+     "grade": "silver"
+    },
+    {
+     "id": "leader",
+     "grade": "gold"
+    }
+   ],
+   "negative": [
+    {
+     "id": "individualist",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "압박 상황의 볼 컨트롤 개선 · 크로스와 헤딩 타이밍 반복 훈련"
+  },
+  "ENG4-L-09": {
+   "id": "ENG4-L-09",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 27,
+   "baseOverall": 68,
+   "potential": {
+    "low": 69,
+    "high": 71,
+    "curve": "전성기 유지형"
+   },
+   "background": "Barrow-in-Furness 지역에서 성장했다. 가족과 함께 지역 구단의 경기를 보며 가까운 축구장에서 뛰는 꿈을 키웠다.",
+   "youth": "14세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 팀 동료와 정규 훈련 이후에도 기본기를 반복 연습하며 기술의 일관성을 높였다. 빠른 공격 전환에서 폭 유지 훈련을 중심으로 LW 역할을 발전시켰다.",
+   "career": "19세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 승격에 실패한 시즌을 경험하며 긴 리그 일정에서 일관된 경기력을 유지하는 일의 가치를 배웠다. 경기 중 동료들과 역할을 정리하고 후배의 적응을 돕는 주장단 활동을 경험했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "리그에서 안정적인 경기 경험을 쌓고 상위 리그 구단을 상대로 경쟁력을 보여 주는 것. 측면 돌파와 정확한 크로스로 접전의 득점 기회를 만드는 것.",
+   "timeline": [
+    {
+     "year": 2009,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2013,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2018,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "curl-shot",
+     "grade": "gold"
+    },
+    {
+     "id": "trickster",
+     "grade": "silver"
+    },
+    {
+     "id": "leader",
+     "grade": "silver"
+    }
+   ],
+   "negative": [
+    {
+     "id": "transfer-ambition",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "패스 정확도와 전진 배급 개선 · 빠른 공격 전환에서 폭 유지 반복 훈련"
+  },
+  "ENG4-L-10": {
+   "id": "ENG4-L-10",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 29,
+   "baseOverall": 61,
+   "potential": {
+    "low": 61,
+    "high": 61,
+    "curve": "경험 축적형"
+   },
+   "background": "스코틀랜드 지역 사회에서 성장했다. 응원하던 지역 구단의 유소년 모집을 계기로 정기적으로 훈련에 참여하기 시작했다.",
+   "youth": "14세에 스코틀랜드 지역 축구 아카데미에서 본격적인 선수 훈련을 시작했다. 유소년 친선 경기에서 낯선 환경에도 집중력을 유지하는 법을 연습했다. 후방 배급과 압박 회피 훈련을 중심으로 GK 역할을 발전시켰다.",
+   "career": "18세에 지역 세미프로 구단의 성인 선수단에 합류했다. 아마추어 수준에서 실전을 쌓으며 프로 계약을 목표로 훈련했다. 지역 무대의 꾸준한 출전으로 프로 구단의 관심을 받아 입단 기회를 얻었다. 26세에 레이크스윅 FC에 합류했다.",
+   "goal": "시즌 내내 꾸준한 경기력을 유지하고 지역 팬들의 응원에 보답하는 것. 안정적인 골키핑으로 팀의 승점을 지키고 상위 리그에도 도전하는 것.",
+   "timeline": [
+    {
+     "year": 2007,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2011,
+     "label": "유소년 육성",
+     "detail": "스코틀랜드 지역 축구 아카데미"
+    },
+    {
+     "year": 2015,
+     "label": "성인 무대 도전",
+     "detail": "지역 세미프로 구단"
+    },
+    {
+     "year": 2023,
+     "label": "프로 계약 · 현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "shot-stopper",
+     "grade": "gold"
+    },
+    {
+     "id": "lob-pass",
+     "grade": "silver"
+    },
+    {
+     "id": "consistent",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [],
+   "developmentFocus": "포구 안정성 개선 · 후방 배급과 압박 회피 반복 훈련"
+  },
+  "ENG4-L-11": {
+   "id": "ENG4-L-11",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 23,
+   "baseOverall": 62,
+   "potential": {
+    "low": 65,
+    "high": 72,
+    "curve": "균형 성장형"
+   },
+   "background": "아일랜드 지역 사회에서 성장했다. 지역 친선 경기에서 상급 연령대와 경쟁하며 몸싸움과 실전 속도에 적응했다.",
+   "youth": "15세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 등록 선수 경쟁에서 밀렸던 경험 이후 평가전마다 자신의 목표를 정해 수행했다. 롱볼에 대한 제공권과 낙하 지점 판단 훈련을 중심으로 CB 역할을 발전시켰다.",
+   "career": "17세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 빡빡한 원정 일정과 컵대회가 겹치는 시즌을 거치며 경기 후반 집중력의 중요성을 배웠다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "주전 경쟁을 통과해 매주 출전할 수 있는 선수로 성장하는 것. 수비 라인의 중심으로 성장해 승격 경쟁에서 실점을 줄이는 것.",
+   "timeline": [
+    {
+     "year": 2014,
+     "label": "축구 입문",
+     "detail": "11세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2018,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2020,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "tackle",
+     "grade": "gold"
+    },
+    {
+     "id": "anticipation",
+     "grade": "gold"
+    },
+    {
+     "id": "hard-worker",
+     "grade": "silver"
+    }
+   ],
+   "negative": [
+    {
+     "id": "transfer-ambition",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "순간 가속과 방향 전환 개선 및 출전 계획과 장기 성장 목표 조율"
+  },
+  "ENG4-L-12": {
+   "id": "ENG4-L-12",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 25,
+   "baseOverall": 65,
+   "potential": {
+    "low": 67,
+    "high": 71,
+    "curve": "균형 성장형"
+   },
+   "background": "네덜란드 지역 사회에서 성장했다. 친구들과 직접 팀을 만들고 주말 연습 경기를 열면서 동료와 협력하는 법을 배웠다.",
+   "youth": "13세에 네덜란드 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 상대의 압박 때문에 실수가 반복됐지만 영상 피드백을 통해 첫 판단을 개선했다. 윙어와의 위치 교대 훈련을 중심으로 RB 역할을 발전시켰다.",
+   "career": "19세에 옴스필드 시티에서 첫 프로 계약을 맺었다. 팀의 인원이 부족할 때 낯선 역할도 맡으며 꾸준히 출전 기회를 확보했다. 승격 도전을 위한 새 감독의 영입 제안을 받아들였다. 20세에 레이크스윅 FC에 합류했다.",
+   "goal": "리그에서 안정적인 경기 경험을 쌓고 상위 리그 구단을 상대로 경쟁력을 보여 주는 것. 공수 전환에서 기동력을 보여 주며 주전 측면 수비수가 되는 것.",
+   "timeline": [
+    {
+     "year": 2011,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2014,
+     "label": "유소년 육성",
+     "detail": "네덜란드 지역 유소년 클럽"
+    },
+    {
+     "year": 2020,
+     "label": "프로 계약",
+     "detail": "옴스필드 시티"
+    },
+    {
+     "year": 2021,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "dribbler",
+     "grade": "gold"
+    },
+    {
+     "id": "crossing",
+     "grade": "silver"
+    },
+    {
+     "id": "leader",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "lazy-training",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경합과 신체 균형 개선 · 윙어와의 위치 교대 반복 훈련"
+  },
+  "ENG4-L-13": {
+   "id": "ENG4-L-13",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 24,
+   "baseOverall": 63,
+   "potential": {
+    "low": 66,
+    "high": 72,
+    "curve": "균형 성장형"
+   },
+   "background": "잉글랜드 지역 사회에서 성장했다. 학업과 유소년 훈련을 함께 챙기던 환경에서 정해진 시간에 목표를 수행하는 습관을 들였다.",
+   "youth": "13세에 켄트미어 앨비언 유소년팀에서 본격적인 선수 훈련을 시작했다. 여러 포지션을 맡으면서 상황에 따라 역할을 조절하는 법을 배웠다. 윙어와의 위치 교대 훈련을 중심으로 LB 역할을 발전시켰다.",
+   "career": "17세에 켄트미어 앨비언에서 첫 프로 계약을 맺었다. 승격에 실패한 시즌을 경험하며 긴 리그 일정에서 일관된 경기력을 유지하는 일의 가치를 배웠다. 승격 도전을 위한 새 감독의 영입 제안을 받아들였다. 24세에 레이크스윅 FC에 합류했다.",
+   "goal": "동료 선수와 함께 치열한 접전을 이겨 내 구단의 역사에 좋은 기록을 남기는 것. 공수 전환에서 기동력을 보여 주며 주전 측면 수비수가 되는 것.",
+   "timeline": [
+    {
+     "year": 2012,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2015,
+     "label": "유소년 육성",
+     "detail": "켄트미어 앨비언 유소년팀"
+    },
+    {
+     "year": 2019,
+     "label": "프로 계약",
+     "detail": "켄트미어 앨비언"
+    },
+    {
+     "year": 2026,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "crossing",
+     "grade": "silver"
+    },
+    {
+     "id": "marking",
+     "grade": "silver"
+    },
+    {
+     "id": "leader",
+     "grade": "gold"
+    }
+   ],
+   "negative": [
+    {
+     "id": "individualist",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "압박 상황의 볼 컨트롤 개선 및 동료와의 연계 및 패스 판단"
+  },
+  "ENG4-L-14": {
+   "id": "ENG4-L-14",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 26,
+   "baseOverall": 67,
+   "potential": {
+    "low": 67,
+    "high": 69,
+    "curve": "대기만성형"
+   },
+   "background": "스페인 지역 사회에서 성장했다. 가족과 함께 지역 구단의 경기를 보며 가까운 축구장에서 뛰는 꿈을 키웠다.",
+   "youth": "14세에 스페인 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 정규 선발 명단에 들지 못했던 기간에도 훈련을 이어가면서 시즌 후반 출전 기회를 잡았다. 빠른 원터치 연계 훈련을 중심으로 CM 역할을 발전시켰다.",
+   "career": "20세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 계약 경쟁과 시즌 중 선수단 변화를 겪으며 자신의 역할을 팀의 요구에 맞추는 법을 익혔다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "리그에서 안정적인 경기 경험을 쌓고 상위 리그 구단을 상대로 경쟁력을 보여 주는 것. 꾸준한 출전 시간과 전술 수행으로 팀의 중원 자원이 되는 것.",
+   "timeline": [
+    {
+     "year": 2009,
+     "label": "축구 입문",
+     "detail": "9세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2014,
+     "label": "유소년 육성",
+     "detail": "스페인 지역 유소년 클럽"
+    },
+    {
+     "year": 2020,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "endurance",
+     "grade": "silver"
+    },
+    {
+     "id": "hold-ball",
+     "grade": "bronze"
+    },
+    {
+     "id": "late-bloomer",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "hothead",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "수비 복귀와 위치 선정 개선 · 빠른 원터치 연계 반복 훈련"
+  },
+  "ENG4-L-15": {
+   "id": "ENG4-L-15",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 25,
+   "baseOverall": 66,
+   "potential": {
+    "low": 67,
+    "high": 69,
+    "curve": "균형 성장형"
+   },
+   "background": "독일 지역 사회에서 성장했다. 가족과 함께 지역 구단의 경기를 보며 가까운 축구장에서 뛰는 꿈을 키웠다.",
+   "youth": "16세에 독일 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 정규 선발 명단에 들지 못했던 기간에도 훈련을 이어가면서 시즌 후반 출전 기회를 잡았다. 압박을 피하는 첫 터치 훈련을 중심으로 CAM 역할을 발전시켰다.",
+   "career": "18세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 정기적인 출전을 위해 주전과 로테이션을 오가며 다양한 전술적 역할을 경험했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "리그에서 안정적인 경기 경험을 쌓고 상위 리그 구단을 상대로 경쟁력을 보여 주는 것. 막힌 공격 전개를 풀어 내고 결정적인 패스로 승격에 기여하는 것.",
+   "timeline": [
+    {
+     "year": 2010,
+     "label": "축구 입문",
+     "detail": "9세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2017,
+     "label": "유소년 육성",
+     "detail": "독일 지역 유소년 클럽"
+    },
+    {
+     "year": 2019,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "space",
+     "grade": "bronze"
+    },
+    {
+     "id": "trickster",
+     "grade": "bronze"
+    },
+    {
+     "id": "team-player",
+     "grade": "bronze"
+    },
+    {
+     "id": "endurance",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "lazy-training",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경기 후반 지구력 개선 및 반복 훈련과 일관된 목표 관리"
+  },
+  "ENG4-L-16": {
+   "id": "ENG4-L-16",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 22,
+   "baseOverall": 63,
+   "potential": {
+    "low": 65,
+    "high": 69,
+    "curve": "단계 성장형"
+   },
+   "background": "잉글랜드 지역 사회에서 성장했다. 형제자매와 작은 공터에서 공을 다루며 빠른 판단을 익혔다. 정식 팀에 들어가면서 자신의 포지션을 발견했다.",
+   "youth": "15세에 밀헤이븐 로버스 유소년팀에서 본격적인 선수 훈련을 시작했다. 새 지도자의 지도를 통해 개인 기술을 팀 전술과 연결하는 법을 익혔다. 크로스 직전 방향 전환 훈련을 중심으로 RM 역할을 발전시켰다.",
+   "career": "19세에 밀헤이븐 로버스에서 첫 프로 계약을 맺었다. 리그 경기에서 경험을 쌓기 위해 훈련장과 원정 일정을 꾸준히 소화했다. 기존 계약 종료 후 정기적인 출전 기회를 제안한 구단으로 이동했다. 21세에 레이크스윅 FC에 합류했다.",
+   "goal": "시즌 내내 꾸준한 경기력을 유지하고 지역 팬들의 응원에 보답하는 것. 측면 돌파와 정확한 크로스로 접전의 득점 기회를 만드는 것.",
+   "timeline": [
+    {
+     "year": 2013,
+     "label": "축구 입문",
+     "detail": "9세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2019,
+     "label": "유소년 육성",
+     "detail": "밀헤이븐 로버스 유소년팀"
+    },
+    {
+     "year": 2023,
+     "label": "프로 계약",
+     "detail": "밀헤이븐 로버스"
+    },
+    {
+     "year": 2025,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "trickster",
+     "grade": "gold"
+    },
+    {
+     "id": "two-footed",
+     "grade": "silver"
+    },
+    {
+     "id": "hard-worker",
+     "grade": "bronze"
+    },
+    {
+     "id": "balance",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "transfer-ambition",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경합과 신체 균형 개선 · 크로스 직전 방향 전환 반복 훈련"
+  },
+  "ENG4-L-17": {
+   "id": "ENG4-L-17",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 27,
+   "baseOverall": 67,
+   "potential": {
+    "low": 67,
+    "high": 67,
+    "curve": "전성기 유지형"
+   },
+   "background": "프랑스 지역 사회에서 성장했다. 친구들과 직접 팀을 만들고 주말 연습 경기를 열면서 동료와 협력하는 법을 배웠다.",
+   "youth": "15세에 프랑스 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 팀 동료와 정규 훈련 이후에도 기본기를 반복 연습하며 기술의 일관성을 높였다. 골문 앞 침착한 마무리 훈련을 중심으로 ST 역할을 발전시켰다.",
+   "career": "19세에 프랑스 지역 프로 구단에서 첫 프로 계약을 맺었다. 계약 경쟁과 시즌 중 선수단 변화를 겪으며 자신의 역할을 팀의 요구에 맞추는 법을 익혔다. 경기 중 동료들과 역할을 정리하고 후배의 적응을 돕는 주장단 활동을 경험했다. 정기적인 출전과 새로운 환경에서의 발전을 목표로 4부 구단의 제안을 받아들였다. 22세에 레이크스윅 FC에 합류했다.",
+   "goal": "자신의 약점을 보완해 장기적으로 구단에 꼭 필요한 선수가 되는 것. 문전에서 득점 기회를 살려 팀의 3부 승격 경쟁에 기여하는 것.",
+   "timeline": [
+    {
+     "year": 2010,
+     "label": "축구 입문",
+     "detail": "11세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2014,
+     "label": "유소년 육성",
+     "detail": "프랑스 지역 유소년 클럽"
+    },
+    {
+     "year": 2018,
+     "label": "프로 계약",
+     "detail": "프랑스 지역 프로 구단"
+    },
+    {
+     "year": 2021,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "hold-ball",
+     "grade": "silver"
+    },
+    {
+     "id": "volley",
+     "grade": "silver"
+    },
+    {
+     "id": "leader",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [],
+   "developmentFocus": "패스 정확도와 전진 배급 개선 · 골문 앞 침착한 마무리 반복 훈련"
+  },
+  "ENG4-L-18": {
+   "id": "ENG4-L-18",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 24,
+   "baseOverall": 64,
+   "potential": {
+    "low": 67,
+    "high": 74,
+    "curve": "균형 성장형"
+   },
+   "background": "덴마크 지역 사회에서 성장했다. 학업과 유소년 훈련을 함께 챙기던 환경에서 정해진 시간에 목표를 수행하는 습관을 들였다.",
+   "youth": "16세에 덴마크 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 새 지도자의 지도를 통해 개인 기술을 팀 전술과 연결하는 법을 익혔다. 크로스 직전 방향 전환 훈련을 중심으로 LW 역할을 발전시켰다.",
+   "career": "18세에 덴마크 지역 프로 구단에서 첫 프로 계약을 맺었다. 여러 지도자와 선수단을 경험하면서 직선적인 공격과 짧은 패스 전개에 적응했다. 해외에서 쌓은 경기 경험을 바탕으로 잉글랜드 리그의 새로운 도전을 선택했다. 24세에 레이크스윅 FC에 합류했다.",
+   "goal": "리그에서 안정적인 경기 경험을 쌓고 상위 리그 구단을 상대로 경쟁력을 보여 주는 것. 측면 돌파와 정확한 크로스로 접전의 득점 기회를 만드는 것.",
+   "timeline": [
+    {
+     "year": 2012,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2018,
+     "label": "유소년 육성",
+     "detail": "덴마크 지역 유소년 클럽"
+    },
+    {
+     "year": 2020,
+     "label": "프로 계약",
+     "detail": "덴마크 지역 프로 구단"
+    },
+    {
+     "year": 2026,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "crossing",
+     "grade": "silver"
+    },
+    {
+     "id": "off-ball",
+     "grade": "silver"
+    },
+    {
+     "id": "hard-worker",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "volatile",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경합과 신체 균형 개선 · 크로스 직전 방향 전환 반복 훈련"
+  },
+  "ENG4-L-19": {
+   "id": "ENG4-L-19",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 20,
+   "baseOverall": 59,
+   "potential": {
+    "low": 63,
+    "high": 71,
+    "curve": "고성장 유망형"
+   },
+   "background": "Barrow-in-Furness 지역에서 성장했다. 어릴 때 여러 종목을 경험했고 지역 축구 교실에서 코치의 조언을 받으며 축구에 집중했다.",
+   "youth": "16세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 정규 선발 명단에 들지 못했던 기간에도 훈련을 이어가면서 시즌 후반 출전 기회를 잡았다. 세컨드볼 선방 훈련을 중심으로 GK 역할을 발전시켰다.",
+   "career": "19세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 리그 경기에서 경험을 쌓기 위해 훈련장과 원정 일정을 꾸준히 소화했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "동료 선수와 함께 치열한 접전을 이겨 내 구단의 역사에 좋은 기록을 남기는 것. 안정적인 골키핑으로 팀의 승점을 지키고 상위 리그에도 도전하는 것.",
+   "timeline": [
+    {
+     "year": 2014,
+     "label": "축구 입문",
+     "detail": "8세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2022,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2025,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "hold-ball",
+     "grade": "gold"
+    },
+    {
+     "id": "shot-stopper",
+     "grade": "silver"
+    },
+    {
+     "id": "gifted",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "fragile-mentality",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "킥과 롱패스 정확도 개선 · 세컨드볼 선방 반복 훈련"
+  },
+  "ENG4-L-20": {
+   "id": "ENG4-L-20",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 21,
+   "baseOverall": 62,
+   "potential": {
+    "low": 63,
+    "high": 67,
+    "curve": "단계 성장형"
+   },
+   "background": "잉글랜드 지역 사회에서 성장했다. 가족과 경기 영상을 함께 보며 자신의 움직임을 기록하고 분석하는 습관을 들였다.",
+   "youth": "13세에 잉글랜드 지역 축구 아카데미에서 본격적인 선수 훈련을 시작했다. 신체적 성장 속도가 다른 선수들과 경쟁하면서 위치 선정의 중요성을 이해했다. 롱볼에 대한 제공권과 낙하 지점 판단 훈련을 중심으로 CB 역할을 발전시켰다.",
+   "career": "19세에 지역 세미프로 구단의 성인 선수단에 합류했다. 아마추어 수준에서 실전을 쌓으며 프로 계약을 목표로 훈련했다. 지역 팀에서 실전 능력을 인정받고 정식 프로 계약에 도전했다. 20세에 레이크스윅 FC에 합류했다.",
+   "goal": "자신의 약점을 보완해 장기적으로 구단에 꼭 필요한 선수가 되는 것. 수비 라인의 중심으로 성장해 승격 경쟁에서 실점을 줄이는 것.",
+   "timeline": [
+    {
+     "year": 2016,
+     "label": "축구 입문",
+     "detail": "11세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2018,
+     "label": "유소년 육성",
+     "detail": "잉글랜드 지역 축구 아카데미"
+    },
+    {
+     "year": 2024,
+     "label": "성인 무대 도전",
+     "detail": "지역 세미프로 구단"
+    },
+    {
+     "year": 2025,
+     "label": "프로 계약 · 현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "anticipation",
+     "grade": "gold"
+    },
+    {
+     "id": "marking",
+     "grade": "gold"
+    },
+    {
+     "id": "team-player",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "low-stamina",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "압박 상황의 볼 컨트롤 개선 · 롱볼에 대한 제공권과 낙하 지점 판단 반복 훈련"
+  },
+  "ENG4-L-21": {
+   "id": "ENG4-L-21",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 22,
+   "baseOverall": 61,
+   "potential": {
+    "low": 65,
+    "high": 73,
+    "curve": "급성장 가능형"
+   },
+   "background": "스코틀랜드 지역 사회에서 성장했다. 친구들과 직접 팀을 만들고 주말 연습 경기를 열면서 동료와 협력하는 법을 배웠다.",
+   "youth": "16세에 스코틀랜드 지역 축구 아카데미에서 본격적인 선수 훈련을 시작했다. 지역 유소년 컵대회에서 상급 연령대와 겨루며 경기의 강도를 체감했다. 오버래핑 후 복귀 동선 훈련을 중심으로 RB 역할을 발전시켰다.",
+   "career": "17세에 지역 세미프로 구단의 성인 선수단에 합류했다. 아마추어 수준에서 실전을 쌓으며 프로 계약을 목표로 훈련했다. 지역 무대의 꾸준한 출전으로 프로 구단의 관심을 받아 입단 기회를 얻었다. 20세에 레이크스윅 FC에 합류했다.",
+   "goal": "주전 경쟁을 통과해 매주 출전할 수 있는 선수로 성장하는 것. 공수 전환에서 기동력을 보여 주며 주전 측면 수비수가 되는 것.",
+   "timeline": [
+    {
+     "year": 2012,
+     "label": "축구 입문",
+     "detail": "8세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2020,
+     "label": "유소년 육성",
+     "detail": "스코틀랜드 지역 축구 아카데미"
+    },
+    {
+     "year": 2021,
+     "label": "성인 무대 도전",
+     "detail": "지역 세미프로 구단"
+    },
+    {
+     "year": 2024,
+     "label": "프로 계약 · 현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "tackle",
+     "grade": "silver"
+    },
+    {
+     "id": "marking",
+     "grade": "gold"
+    },
+    {
+     "id": "consistent",
+     "grade": "silver"
+    }
+   ],
+   "negative": [
+    {
+     "id": "hothead",
+     "risk": "moderate"
+    },
+    {
+     "id": "fragile-mentality",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경합과 신체 균형 개선 및 경합 상황에서 감정 조절"
+  },
+  "ENG4-L-22": {
+   "id": "ENG4-L-22",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 19,
+   "baseOverall": 60,
+   "potential": {
+    "low": 63,
+    "high": 71,
+    "curve": "고성장 유망형"
+   },
+   "background": "스웨덴 지역 사회에서 성장했다. 형제자매와 작은 공터에서 공을 다루며 빠른 판단을 익혔다. 정식 팀에 들어가면서 자신의 포지션을 발견했다.",
+   "youth": "16세에 스웨덴 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 유소년 친선 경기에서 낯선 환경에도 집중력을 유지하는 법을 연습했다. 낮은 크로스와 컷백 훈련을 중심으로 LB 역할을 발전시켰다.",
+   "career": "19세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 첫 시즌 교체 출전과 컵대회 기회를 활용하면서 감독의 전술 요구를 이해했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "동료 선수와 함께 치열한 접전을 이겨 내 구단의 역사에 좋은 기록을 남기는 것. 공수 전환에서 기동력을 보여 주며 주전 측면 수비수가 되는 것.",
+   "timeline": [
+    {
+     "year": 2015,
+     "label": "축구 입문",
+     "detail": "8세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2023,
+     "label": "유소년 육성",
+     "detail": "스웨덴 지역 유소년 클럽"
+    },
+    {
+     "year": 2026,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "adaptable",
+     "grade": "silver"
+    },
+    {
+     "id": "dribbler",
+     "grade": "silver"
+    },
+    {
+     "id": "gifted",
+     "grade": "bronze"
+    },
+    {
+     "id": "durable",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "lazy-training",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "수비 복귀와 위치 선정 개선 및 반복 훈련과 일관된 목표 관리"
+  },
+  "ENG4-L-23": {
+   "id": "ENG4-L-23",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 23,
+   "baseOverall": 63,
+   "potential": {
+    "low": 66,
+    "high": 72,
+    "curve": "균형 성장형"
+   },
+   "background": "이탈리아 지역 사회에서 성장했다. 학업과 유소년 훈련을 함께 챙기던 환경에서 정해진 시간에 목표를 수행하는 습관을 들였다.",
+   "youth": "16세에 이탈리아 지역 유소년 클럽에서 본격적인 선수 훈련을 시작했다. 여러 포지션을 맡으면서 상황에 따라 역할을 조절하는 법을 배웠다. 팀의 수비 간격 유지 훈련을 중심으로 CDM 역할을 발전시켰다.",
+   "career": "20세에 캐슬펜 FC에서 첫 프로 계약을 맺었다. 정기적인 출전을 위해 주전과 로테이션을 오가며 다양한 전술적 역할을 경험했다. 이전 구단에서 계약 경쟁을 경험한 뒤 주전 기회가 있는 팀을 선택했다. 21세에 레이크스윅 FC에 합류했다. 과거 여러 차례 경미한 부상으로 훈련을 쉬었던 경험이 있어 출전 사이의 회복 일정에 유의한다.",
+   "goal": "시즌 후반까지 체력과 집중력을 관리하며 팀의 승격 경쟁을 돕는 것. 격렬한 중원 경합에서도 경기의 균형을 유지하는 것.",
+   "timeline": [
+    {
+     "year": 2012,
+     "label": "축구 입문",
+     "detail": "9세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2019,
+     "label": "유소년 육성",
+     "detail": "이탈리아 지역 유소년 클럽"
+    },
+    {
+     "year": 2023,
+     "label": "프로 계약",
+     "detail": "캐슬펜 FC"
+    },
+    {
+     "year": 2024,
+     "label": "현재 구단 합류",
+     "detail": "레이크스윅 FC"
+    }
+   ],
+   "positive": [
+    {
+     "id": "lob-pass",
+     "grade": "silver"
+    },
+    {
+     "id": "vision",
+     "grade": "gold"
+    },
+    {
+     "id": "big-game",
+     "grade": "silver"
+    },
+    {
+     "id": "endurance",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "injury-prone",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "압박 상황의 볼 컨트롤 개선 및 부상 회복 루틴과 훈련 강도 관리"
+  },
+  "ENG4-L-24": {
+   "id": "ENG4-L-24",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 20,
+   "baseOverall": 64,
+   "potential": {
+    "low": 67,
+    "high": 75,
+    "curve": "단계 성장형"
+   },
+   "background": "Barrow-in-Furness 지역에서 성장했다. 어릴 때 여러 종목을 경험했고 지역 축구 교실에서 코치의 조언을 받으며 축구에 집중했다.",
+   "youth": "14세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 새 지도자의 지도를 통해 개인 기술을 팀 전술과 연결하는 법을 익혔다. 공격 전환의 첫 패스 훈련을 중심으로 CM 역할을 발전시켰다.",
+   "career": "17세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 소규모 선수단의 주전 경쟁 속에서 제한된 출전 시간을 늘리기 위해 노력했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "시즌 후반까지 체력과 집중력을 관리하며 팀의 승격 경쟁을 돕는 것. 꾸준한 출전 시간과 전술 수행으로 팀의 중원 자원이 되는 것.",
+   "timeline": [
+    {
+     "year": 2014,
+     "label": "축구 입문",
+     "detail": "8세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2020,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2023,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "endurance",
+     "grade": "gold"
+    },
+    {
+     "id": "space",
+     "grade": "silver"
+    },
+    {
+     "id": "football-iq",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "transfer-ambition",
+     "risk": "high"
+    },
+    {
+     "id": "individualist",
+     "risk": "high"
+    }
+   ],
+   "developmentFocus": "수비 복귀와 위치 선정 개선 및 출전 계획과 장기 성장 목표 조율"
+  },
+  "ENG4-L-25": {
+   "id": "ENG4-L-25",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 22,
+   "baseOverall": 65,
+   "potential": {
+    "low": 68,
+    "high": 75,
+    "curve": "단계 성장형"
+   },
+   "background": "Barrow-in-Furness 지역에서 성장했다. 학업과 유소년 훈련을 함께 챙기던 환경에서 정해진 시간에 목표를 수행하는 습관을 들였다.",
+   "youth": "14세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 신체적 성장 속도가 다른 선수들과 경쟁하면서 위치 선정의 중요성을 이해했다. 슈팅 각도 확보 훈련을 중심으로 CAM 역할을 발전시켰다.",
+   "career": "19세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 리그 경기에서 경험을 쌓기 위해 훈련장과 원정 일정을 꾸준히 소화했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "지속적인 출전과 훈련을 통해 다음 계약을 위한 신뢰를 확보하는 것. 막힌 공격 전개를 풀어 내고 결정적인 패스로 승격에 기여하는 것.",
+   "timeline": [
+    {
+     "year": 2015,
+     "label": "축구 입문",
+     "detail": "11세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2018,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2023,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "space",
+     "grade": "bronze"
+    },
+    {
+     "id": "vision",
+     "grade": "bronze"
+    },
+    {
+     "id": "big-game",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "volatile",
+     "risk": "high"
+    }
+   ],
+   "developmentFocus": "경기 후반 지구력 개선 및 경기 집중력의 일관성"
+  },
+  "ENG4-L-26": {
+   "id": "ENG4-L-26",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 21,
+   "baseOverall": 63,
+   "potential": {
+    "low": 67,
+    "high": 76,
+    "curve": "급성장 가능형"
+   },
+   "background": "아일랜드 지역 사회에서 성장했다. 학업과 유소년 훈련을 함께 챙기던 환경에서 정해진 시간에 목표를 수행하는 습관을 들였다.",
+   "youth": "15세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 새 지도자의 지도를 통해 개인 기술을 팀 전술과 연결하는 법을 익혔다. 롱볼을 받아 동료에게 연결 훈련을 중심으로 ST 역할을 발전시켰다.",
+   "career": "17세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 소규모 선수단의 주전 경쟁 속에서 제한된 출전 시간을 늘리기 위해 노력했다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "구단과 함께 3부로 승격하며 프로 경력의 새로운 장을 여는 것. 문전에서 득점 기회를 살려 팀의 3부 승격 경쟁에 기여하는 것.",
+   "timeline": [
+    {
+     "year": 2015,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2020,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2022,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "volley",
+     "grade": "bronze"
+    },
+    {
+     "id": "off-ball",
+     "grade": "silver"
+    },
+    {
+     "id": "consistent",
+     "grade": "silver"
+    }
+   ],
+   "negative": [],
+   "developmentFocus": "패스 정확도와 전진 배급 개선 · 롱볼을 받아 동료에게 연결 반복 훈련"
+  },
+  "ENG4-L-27": {
+   "id": "ENG4-L-27",
+   "originClubId": "ENG4-L",
+   "originClub": "레이크스윅 FC",
+   "baseAge": 23,
+   "baseOverall": 62,
+   "potential": {
+    "low": 64,
+    "high": 70,
+    "curve": "균형 성장형"
+   },
+   "background": "Barrow-in-Furness 지역에서 성장했다. 가족과 함께 지역 구단의 경기를 보며 가까운 축구장에서 뛰는 꿈을 키웠다.",
+   "youth": "15세에 레이크스윅 FC 유소년팀에서 본격적인 선수 훈련을 시작했다. 상대의 압박 때문에 실수가 반복됐지만 영상 피드백을 통해 첫 판단을 개선했다. 빠른 공격 전환에서 폭 유지 훈련을 중심으로 RW 역할을 발전시켰다.",
+   "career": "18세에 레이크스윅 FC에서 첫 프로 계약을 맺었다. 빡빡한 원정 일정과 컵대회가 겹치는 시즌을 거치며 경기 후반 집중력의 중요성을 배웠다. 레이크스윅 FC에서 주전 경쟁을 이어 가며 3부 승격에 도전하고 있다.",
+   "goal": "구단과 함께 3부로 승격하며 프로 경력의 새로운 장을 여는 것. 측면 돌파와 정확한 크로스로 접전의 득점 기회를 만드는 것.",
+   "timeline": [
+    {
+     "year": 2013,
+     "label": "축구 입문",
+     "detail": "10세 · 지역 축구와 학교 대회"
+    },
+    {
+     "year": 2018,
+     "label": "유소년 육성",
+     "detail": "레이크스윅 FC 유소년팀"
+    },
+    {
+     "year": 2021,
+     "label": "프로 계약",
+     "detail": "레이크스윅 FC"
+    },
+    {
+     "year": 2026,
+     "label": "현재 시즌",
+     "detail": "레이크스윅 FC · 2026/27"
+    }
+   ],
+   "positive": [
+    {
+     "id": "trickster",
+     "grade": "silver"
+    },
+    {
+     "id": "dribbler",
+     "grade": "gold"
+    },
+    {
+     "id": "consistent",
+     "grade": "bronze"
+    }
+   ],
+   "negative": [
+    {
+     "id": "individualist",
+     "risk": "moderate"
+    }
+   ],
+   "developmentFocus": "경합과 신체 균형 개선 · 빠른 공격 전환에서 폭 유지 반복 훈련"
+  }
+ }
+}
