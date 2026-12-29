@@ -468,7 +468,7 @@ dialog.season-review header strong{display:block;color:#a8dcff;font-size:15px;ma
 .season-review .review-row{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap}
 .season-review .review-row b{color:#1b4773;font-variant-numeric:tabular-nums}
 .season-review .review-body h3{font-size:14px;color:inherit;margin:17px 0 9px}
-.season-review .review-assets{display:grid;grid-template-columns:1.2fr 1fr 1fr;margin:0 0 16px;padding:14px 0;background:#eef4fa;text-align:center;color:#486581;font-size:12px}
+.season-review .review-assets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px;padding:14px 0;background:#eef4fa;text-align:center;color:#486581;font-size:12px}
 .season-review .review-assets>div+div{border-left:1px solid #cfdeec}
 .season-review .review-assets b{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:5px;color:#132f50;font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}
 .season-review .review-assets .fe-ticket-icon{--fe-ticket-width:26px}
@@ -575,3 +575,21 @@ dialog.season-stage>header:has(.stage-prize-total) button{margin-left:0}
  .promotion-league{padding:3px 4px;gap:2px}.promotion-league .promotion-mark{height:19px}
  .season-podium[data-promoted=true] .promotion-title{font-size:23px}
 }
+
+
+/* Promotion: show division and actual playoff result, without obscuring the actions. */
+.promotion-route{width:min(100%,344px);grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:7px}
+.promotion-league{position:relative;gap:3px;padding:7px 5px 8px;background:#0c2640;border-color:#7194b64f}
+.promotion-league .promotion-tier{font-size:10px;line-height:1.1;letter-spacing:.04em;color:#a9c5df;font-weight:700}
+.promotion-league.is-destination{color:#ffe6a5;border-color:#eacb83;background:linear-gradient(150deg,#ddbf7030,#193048 74%);box-shadow:inset 0 -2px #eacc83}
+.promotion-league.is-destination .promotion-tier{color:#ffe6a5}
+.promotion-league .promotion-mark{height:27px;max-width:96px}
+.promotion-direction{font-size:20px;font-weight:600}
+dialog.season-review header .review-promotion-title{color:#ffe2a1;font-size:clamp(17px,3.5vw,21px);margin-top:9px}
+.review-playoff{display:grid;gap:4px;margin:9px auto 0;padding-top:9px;border-top:1px solid #a5c5e344;width:min(100%,344px);color:#e0eafa;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.review-playoff small{font-size:10px;letter-spacing:.025em;color:#a9c5df}
+.review-playoff span{font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.promotion-route{width:min(100%,310px);gap:4px;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr)}.promotion-league{padding:5px 4px 6px}.promotion-league .promotion-mark{height:24px}.review-playoff{font-size:11px;width:min(100%,310px)}}
+@media(max-height:580px){.promotion-league{padding:4px 3px;gap:2px}.promotion-league .promotion-mark{height:19px}.review-playoff{margin-top:5px;padding-top:5px}}
+@media(prefers-reduced-motion:no-preference){html:not([data-forza-reduce-motion=true]) dialog.league-launch[open] .promotion-direction{animation:promotion-transfer .55s ease-out both}}
+@keyframes promotion-transfer{0%{opacity:.35;transform:translateX(-3px)}100%{opacity:1;transform:none}}

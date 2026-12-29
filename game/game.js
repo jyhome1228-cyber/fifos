@@ -2421,7 +2421,7 @@ function seasonPanel(s,v=seasonVerdict(s)){
 function seasonRewardReceipt(){return "";}
 function promotionRoute(from,to){
  if(!from||!to||from===to||from.slice(0,3)!==to.slice(0,3)||Number(to.slice(3))>=Number(from.slice(3))||!core.NAMES[from]||!core.NAMES[to])return "";
- const side=(id,dest)=>'<div class="promotion-league'+(dest?' is-destination':'')+'">'+leagueLogo(id,"promotion-mark")+'<span>'+esc(campaignLabel(id))+'</span></div>';
+ const side=(id,dest)=>'<div class="promotion-league'+(dest?' is-destination':'')+'"><small class="promotion-tier">'+(dest?'승격 · ':'이전 · ')+esc(id.slice(3))+'부</small>'+leagueLogo(id,"promotion-mark")+'<span>'+esc(campaignLabel(id))+'</span></div>';
  return '<div class="promotion-route" role="group" aria-label="'+esc(campaignLabel(from)+"에서 "+campaignLabel(to)+" 승격 확정")+'" data-from="'+esc(from)+'" data-to="'+esc(to)+'">'+side(from,false)+'<span class="promotion-direction" aria-hidden="true">→</span>'+side(to,true)+'</div>';
 }
 function seasonPodium(league,own,verdict,record){
@@ -5681,7 +5681,7 @@ function opsSeason(c,advance){
  if(!advance)return opsDialog("시즌 계약 정산",'<section class="season-check"><strong>'+esc(raw.nameKo)+' · '+esc(c.season)+'</strong>'+roster+list+protection+'</section>',"정산 확정",changes.length>0);
  const title=FIFOSWorldSeason.yearAfter(c.season)+" 시즌 시작";
  const header='<header><small>'+esc(title)+'</small>'+logo(raw,"launch-crest",true)+
-  '<h2>'+esc(raw.nameKo)+'</h2><strong>'+esc(verdict.title)+'</strong><p>'+esc(verdict.target)+'</p>'+(verdict.promoted?promotionRoute(c.leagueId,verdict.nextLeague):"")+'</header>';
+  '<h2>'+esc(raw.nameKo)+'</h2><strong'+(verdict.promoted?' class="review-promotion-title"':'')+'>'+esc(verdict.title)+'</strong><p>'+esc(verdict.target)+'</p>'+(verdict.promoted?promotionRoute(c.leagueId,verdict.nextLeague):"")+(verdict.detail?'<div class="review-playoff"><small>승격·잔류 플레이오프</small><span>'+verdict.detail+'</span></div>':"")+'</header>';
  const assets='<div class="review-assets"><div>보유 EP<b>'+num(FIFOSEnhancement.ledger(c).balance)+'</b></div>'+
   '<div>감독 레벨<b>LV. '+window.FIFOSPlayerPacks.managerProgress(c).level+'</b></div></div>';
  const contracts=changes.length?'<details><summary>계약 변동 '+changes.length+'명</summary><p>'+counts.map(([label,n])=>label+' '+n+'명').join(" · ")+'</p>'+list+protection+'</details>':'';
