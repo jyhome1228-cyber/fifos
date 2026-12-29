@@ -41,12 +41,22 @@
   if(!D?.setPlan)throw Error("집중 훈련 시스템을 불러올 수 없습니다.");
   return D.setPlan(c,t,p.id,r.focus);
  }
+ // Persist extra evidence with new settlements. Historic v21 rows remain readable.
+ const count=v=>integer(v)&&v>=0?v:null;
+ function evidence(c,p,f,minutes){
+  const side=f.home===c.clubId?"home":"away",r=f.report||{},row=r.ratings?.version===1?list(r.ratings[side]).find(x=>Array.isArray(x)&&x[0]===p.id):null;
+  const receipt=[c.season,"league",f.id??f.round,f.home,f.away].join("|");
+  const ledger=list(c.development?.history?.[p.id]).find(x=>x?.key===receipt&&x.season===c.season&&x.competition==="league");
+  const performance=minutes>0&&finite(row?.[3])&&row[3]>=0&&row[3]<=10?row[3]:null;
+  const training=ledger&&[ledger.matchPT,ledger.trainingPT,ledger.auto].every(x=>count(x)!==null)&&typeof ledger.trained==="boolean"?{matchPT:ledger.matchPT,trainingPT:ledger.trainingPT,auto:ledger.auto,trained:ledger.trained}:null;
+  return {performance,training};
+ }
  function matchRecord(c,p,f){
   const side=f.home===c.clubId?"home":"away",r=f.report||{},rated=r.ratings?.version===1?list(r.ratings[side]):[],fit=list(r.fitness?.[side]);
   const row=rated.find(x=>Array.isArray(x)&&x[0]===p.id),condition=fit.find(x=>x?.id===p.id||Array.isArray(x)&&x[0]===p.id),m=finite(row?.[2])?row[2]:Array.isArray(condition)?condition[2]:condition?.minutes;
   const covered=rated.length>0||fit.length>0,minutes=finite(m)&&m>=0?clamp(Math.floor(m),0,120):covered&&!row&&!condition?0:null;
   const injuryKnown=Array.isArray(r.incidents),injuries=injuryKnown?r.incidents.filter(e=>e?.type==="injury"&&e.playerId===p.id&&(!e.side||e.side===side)).length:null;
-  return {key:key(f),round:f.round,minutes,injuries,rating:grade(c,p)?.base??null};
+  return {key:key(f),round:f.round,minutes,injuries,rating:grade(c,p)?.base??null,...evidence(c,p,f,minutes)};
  }
  // Called from the existing match settlement for league games only. No change to
  // match engine, growth/PT, rewards, lineup, fatigue, injury or scout outcomes.
@@ -70,6 +80,59 @@
   const delta=r.target-r.baseline,progress=finite(current)?delta===0?(current>=r.target?100:0):clamp(Math.round((current-r.baseline)/delta*100),0,100):0;
   return {state,current,progress,played,total,covered,minutes,goalMinutes:total*r.minutes,injuryCovered,injuries,met:finite(current)&&current>=r.target};
  }
+ // Evaluate only observed records; no new progression, reward or selection logic.
+ function report(c,p,r){
+  if(!r)return null;
+  const a=summary(c,p,r),rows=list(r.records),active=a.state==="active",finished=a.state==="deadline",same=r.clubId===c.clubId&&r.season===c.season;
+  // v21 had no rating/PT snapshot. Recover only an exactly matching stored fixture
+  // in the original season and club. Explicit null in v22 means unrecorded.
+  const exact=new Map(same?list(c.fixtures).filter(f=>done(f)&&(f.home===r.clubId||f.away===r.clubId)).map(f=>[key(f),f]):[]);
+  const observed=rows.map(x=>{
+   if(Object.hasOwn(x,"performance")&&Object.hasOwn(x,"training"))return x;
+   const f=exact.get(x.key),legacy=f?evidence(c,{id:r.id},f,x.minutes):{performance:null,training:null};
+   return {...x,...(Object.hasOwn(x,"performance")?{}:{performance:legacy.performance}),...(Object.hasOwn(x,"training")?{}:{training:legacy.training})};
+  });
+  const elapsedGoal=a.played*r.minutes,remaining=Math.max(0,a.total-a.played),minutesMet=a.minutes>=a.goalMinutes,minutesComplete=a.covered===a.played,minutesPace=a.played===0?"pending":a.minutes>=elapsedGoal?"on":!minutesComplete?"unknown":"behind";
+  const delta=finite(a.current)?a.current-r.baseline:null,expected=a.total>0?(r.target-r.baseline)*a.played/a.total:0;
+  const growthPace=a.met?"met":!a.played||delta===null?"pending":delta>=expected-0.5?"on":"behind";
+  const ratings=observed.filter(x=>x.minutes>0&&finite(x.performance)&&x.performance>=0&&x.performance<=10),rated=ratings.length,avg=rated?ratings.reduce((n,x)=>n+x.performance,0)/rated:null;
+  const appearances=rows.filter(x=>finite(x.minutes)&&x.minutes>0).length;
+  const ledger=observed.filter(x=>x.training&&[x.training.matchPT,x.training.trainingPT,x.training.auto].every(v=>count(v)!==null)&&typeof x.training.trained==="boolean").map(x=>x.training);
+  const pt=ledger.reduce((v,x)=>({match:v.match+x.matchPT,training:v.training+x.trainingPT,auto:v.auto+x.auto,sessions:v.sessions+Number(x.trained)}),{match:0,training:0,auto:0,sessions:0});
+  let label,kind;
+  if(!active&&!finished){label="중단 · 참고 기록";kind="neutral";}
+  else if(finished){
+   if(a.met&&minutesMet){label="두 목표 달성";kind="good";}
+   else if(!minutesComplete&&!minutesMet){label="출전 목표 판정 보류";kind="neutral";}
+   else if(a.met||minutesMet){label="일부 목표 달성";kind="notice";}
+   else {label="목표 재검토";kind="notice";}
+  }else if(!a.played){label="첫 경기 대기";kind="neutral";}
+  else if(a.met&&minutesMet){label="목표 달성 · 기간 진행";kind="good";}
+  else if(minutesPace==="behind"||growthPace==="behind"){label="진척 점검 필요";kind="notice";}
+  else if(minutesPace==="unknown"){label="기록 확인 필요";kind="neutral";}
+  else {label="계획 진행 양호";kind="good";}
+  const coach=[];
+  if(active){
+   const h=guidance(c,p,r),d=c.discipline?.[p.id]||{};
+   if(h.blocked)coach.push({title:h.label,body:"현재 출전 제한이 있습니다. 회복·징계·계약 상태를 먼저 확인하세요.",priority:true});
+   else if(finite(h.fitness)&&h.fitness<h.threshold)coach.push({title:"체력 회복 우선",body:"현재 체력 "+h.fitness+" / 권장 "+h.threshold+". 무리한 출전보다 회복과 교체를 검토하세요.",priority:true});
+  }
+  if(!a.played)coach.push({title:"실제 경기 기록 대기",body:"첫 리그 경기 정산 후 성장과 출전 현황을 평가합니다."});
+  else{
+   if(a.covered<a.played||a.injuryCovered<a.played)coach.push({title:"일부 기록 미집계",body:"출전 기록 "+a.covered+"/"+a.played+"경기 · 부상 보고 "+a.injuryCovered+"/"+a.played+"경기. 누락은 미출전이나 무부상으로 판단하지 않습니다."});
+   if(a.injuries>0)coach.push({title:"부상 이력 점검",body:"확인된 경기 중 부상 "+a.injuries+"건. 보호형 관리와 회복 기간을 검토하세요.",priority:active});
+   if(minutesPace==="behind")coach.push({title:"출전 기회 점검",body:"확인 출전 "+a.minutes+"분으로 경과 목표 "+elapsedGoal+"분보다 "+(elapsedGoal-a.minutes)+"분 부족합니다. 출전 자격과 컨디션을 고려해 "+(active?"다음 경기 계획을 검토하세요.":"다음 육성 계획을 조정하세요."),priority:active});
+   else if(minutesPace==="on")coach.push({title:"출전 시간 경과 목표 충족",body:"확인 출전 "+a.minutes+"분 / 경과 목표 "+elapsedGoal+"분. "+(active?"체력에 맞춰 다음 출전을 검토하세요.":"확인된 기간의 출전 기록입니다.")});
+   if(a.met)coach.push({title:"훈련 OVR 목표 달성",body:"목표 "+r.target+" OVR에 도달했습니다. "+(active?"남은 기간의 출전·체력 관리를 검토하세요.":"다음 목표를 기존 육성 상한 안에서 검토하세요.")});
+   else if(growthPace==="behind")coach.push({title:"성장 진척 재검토",body:"현재 훈련 OVR "+(a.current??"미확인")+" / 목표 "+r.target+". PT 배분, 집중 훈련과 출전 기록을 점검하세요. 선형 경과 기준은 참고치이며 실제 성장 속도를 보장하지 않습니다.",priority:active});
+   if(rated>=3)coach.push({title:avg>=7?"경기 평점 양호":avg<6.5?"경기 평점 보완 검토":"경기 평점 관찰",body:"확인된 "+rated+"경기 평균 "+avg.toFixed(2)+"/10. 포지션·전술·상대에 따른 편차도 함께 고려하세요."});
+   else if(rated>0)coach.push({title:"경기 평점 추가 관찰",body:"확인 "+rated+"경기 평균 "+avg.toFixed(2)+"/10. 3경기 이상부터 참고 평가합니다."});
+  }
+  if(active&&a.met&&p){const g=grade(c,p);if(g&&g.base>=g.cap)coach.push({title:"기존 육성 상한 도달",body:"추가 성장 목표를 강제하지 않습니다. 출전과 컨디션 유지에 집중하세요."});}
+  if(finished)coach.unshift({title:"기간 종료 평가",body:"계획 종료 당시 기록을 보존합니다. 새 계획은 감독이 직접 설정합니다."});
+  else if(!active)coach.unshift({title:"종료 사유: "+(LABEL[a.state]||a.state),body:"정상 기간 완료가 아니므로 성공·실패를 확정하지 않습니다."});
+  return {label,kind,active,finished,elapsedGoal,remaining,minutesMet,minutesComplete,minutesPace,growthPace,delta,expected,avg,rated,appearances,pt,ptCovered:ledger.length,coach,urgent:active&&coach.some(x=>x.priority)};
+ }
  function guidance(c,p,r){
   const s=c.discipline?.[p.id]||{},f=root.FIFOSFitness?.value(c.fitness,p.id),T=root.FIFOSPlayerTraits,injury=T?.entries(p)?.length?T.injury(p):null,policy=r?.risk||(finite(injury)&&injury>=1.1?"cautious":"balanced"),threshold=policy==="cautious"?80:68;
   const label=s.contractExpired?"계약 갱신 확인":s.injury>0?"부상 회복 우선":s.ban>0?"출전 정지 확인":finite(f)&&f<threshold?"체력 회복 및 출전 시간 조절":"계획에 맞춰 출전·훈련 검토";
@@ -80,6 +143,18 @@
  const opt=(value,label,selected)=>'<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(label)+'</option>';
  const metric=(label,value)=>'<div><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>';
  const meter=(label,value,goal)=>'<div class="plan-meter"><span>'+esc(label)+'</span><progress max="100" value="'+clamp(Math.round(goal>0?value/goal*100:0),0,100)+'"></progress><b>'+fmt(value)+' / '+fmt(goal)+'</b></div>';
+ function reportView(c,p,r){
+  const v=report(c,p,r),a=summary(c,p,r);if(!v)return "";
+  const signed=x=>finite(x)?(x>0?"+":"")+x:"—",covered=v.ptCovered+"/"+a.played+"경기";
+  const outcome=(met,unknown=false)=>met?"달성":unknown?"판정 보류":v.finished?"미달":v.active?"진행 중":"미완료";
+  const ratingText=v.avg===null?"미집계":v.avg.toFixed(2)+" / 10";
+  return '<section class="plan-review" aria-label="육성 성과 리포트"><header><h4>육성 성과 리포트</h4><span class="plan-review-label" data-tone="'+v.kind+'">'+esc(v.label)+'</span></header>'+
+   '<div class="plan-review-goals"><div><span>훈련 OVR 목표</span><b>'+esc(r.baseline)+' → '+esc(a.current)+' / '+esc(r.target)+'</b><small>성장 '+signed(v.delta)+' · '+outcome(a.met)+'</small></div><div><span>출전 시간 목표</span><b>'+fmt(a.minutes)+' / '+fmt(a.goalMinutes)+'분</b><small>경과 목표 '+fmt(v.elapsedGoal)+'분 · '+outcome(v.minutesMet,!v.minutesComplete)+'</small></div></div>'+
+   '<div class="plan-metrics plan-review-metrics">'+metric("확인 출전",v.appearances+"경기"+(a.covered<a.played?"*":""))+metric("평균 평점",ratingText)+metric("평점 표본",v.rated+"경기")+metric("경기 획득 PT",v.ptCovered?v.pt.match+" PT":"미집계")+metric("훈련 획득 PT",v.ptCovered?v.pt.training+" PT":"미집계")+metric("자동 배분 PT",v.ptCovered?v.pt.auto+" PT":"미집계")+'</div>'+
+   '<p>PT 정산 기록 '+covered+' · 확인된 집중 훈련 '+(v.ptCovered?v.pt.sessions+"회":"미집계")+' · '+(v.active?"잔여 "+v.remaining+"경기":"종료 기록")+'</p>'+
+   '<div class="plan-coach"><h4>수석코치 피드백</h4>'+v.coach.map(x=>'<article'+(x.priority?' class="plan-coach-priority"':'')+'><b>'+esc(x.title)+'</b><p>'+esc(x.body)+'</p></article>').join("")+'</div>'+
+   '<p class="plan-note">실제 저장된 리그 경기와 훈련 정산만 집계합니다. 경기 평점은 3경기 이상부터 참고 평가하며, 코치의 조언은 훈련·라인업을 자동 변경하지 않습니다.</p></section>';
+ }
  function render(c,t,p,statName){
   if(!own(c,t,p))return "";const g=grade(c,p),r=get(c,p.id),a=summary(c,p,r),h=guidance(c,p,r),D=root.FIFOSDevelopment,train=D?.growthReport(c,p)?.plan||"off",focusName=x=>x==="manual"?"PT 수동 배분":x==="off"?"미지정":statName?.(x)||x;
   const action=(kind,label,disabled=false)=>'<button type="button" data-player-plan-action="'+kind+'" data-player-plan-id="'+esc(p.id)+'"'+(disabled?" disabled":"")+'>'+esc(label)+'</button>';
@@ -90,8 +165,9 @@
    progress='<section class="plan-progress"><h4>현재 계획</h4><div class="plan-metrics">'+metric("시작 훈련 OVR",r.baseline)+metric("확인 훈련 OVR",a.current)+metric("목표 OVR",r.target)+metric("성장 목표",a.met?"도달":a.progress+"%")+metric("기간",a.played+" / "+a.total+"경기")+metric("확인된 부상",a.injuries+"건"+(a.injuryCovered<a.played?"*":""))+'</div>'+meter("OVR 성장률",a.progress,100)+meter("출전 시간 (분)"+(a.covered<a.played?"*":""),a.minutes,a.goalMinutes)+'<p>'+esc(r.season)+' 시즌 · 리그 '+a.total+'경기 · 경기당 목표 '+r.minutes+'분 · 출전 기록 '+a.covered+' / '+a.played+'경기 확인</p><p>목표 훈련: <b>'+esc(focusName(r.focus))+'</b> · 실제 집중 훈련: <b>'+esc(focusName(train))+'</b></p>';
    if(a.state==="active")progress+='<div class="plan-actions">'+action("apply",train===r.focus?"집중 훈련 적용됨":"기존 집중 훈련에 적용",train===r.focus||g&&g.base>=g.cap)+action("cancel","계획 종료")+'</div>';
    else progress+='<p>기간 종료 당시 확인된 훈련 OVR입니다. 새 계획은 이전 기록을 남깁니다.</p>';
+   progress+=reportView(c,p,r);
    if(list(r.records).length)progress+='<details><summary>경기별 진행 기록 ('+r.records.length+'경기)</summary><div class="plan-log">'+r.records.slice().reverse().map(x=>'<div><b>'+esc(x.round)+'R</b><span>'+esc(finite(x.minutes)?x.minutes+"분":"출전 미집계")+'</span><span>'+esc(finite(x.rating)?"OVR "+x.rating:"OVR 미확인")+'</span><span>'+esc(finite(x.injuries)?"부상 "+x.injuries+"건":"부상 미집계")+'</span></div>').join("")+'</div></details>';
-   if(list(r.history).length)progress+='<details><summary>지난 계획 ('+r.history.length+'건)</summary><div class="plan-log">'+r.history.slice().reverse().map(x=>'<div><b>'+esc(x.season)+'</b><span>'+esc(x.baseline+" → "+(x.endRating??"—"))+'</span><span>'+esc("목표 "+x.target)+'</span><span>'+esc(LABEL[x.endReason]||"종료")+'</span></div>').join("")+'</div></details>';
+   if(list(r.history).length)progress+='<details class="plan-archives"><summary>지난 계획 ('+r.history.length+'건)</summary>'+r.history.slice().reverse().map(x=>'<details><summary>'+esc(x.season)+' · '+esc(x.baseline+" → "+(x.endRating??"—"))+' OVR · '+esc(LABEL[x.endReason]||"종료")+'</summary>'+reportView(c,p,x)+'</details>').join("")+'</details>';
    progress+='</section>';
   }
   const available=durations(c),canCreate=(!r||a.state!=="active")&&g&&available.length>0;
@@ -100,9 +176,9 @@
   return '<section class="fe-player-plan" aria-label="맞춤 육성 계획">'+heading+progress+care+form+'<p class="plan-message" role="status" hidden></p><p class="plan-note">* 저장된 리그 경기 보고서만 집계하며, 누락된 기록은 0분 또는 무부상으로 단정하지 않습니다. 계획의 종료는 훈련 슬롯을 자동 해제하지 않습니다.</p></section>';
  }
  function desk(c,t){
-  if(t?.id!==c.clubId)return "";const rows=list(t.players).map(p=>({p,r:get(c,p.id)})).filter(x=>x.r&&x.r.clubId===c.clubId).map(x=>({...x,a:summary(c,x.p,x.r)})).sort((x,y)=>Number(y.a.state==="active")-Number(x.a.state==="active")||x.p.id.localeCompare(y.p.id)),n=rows.filter(x=>x.a.state==="active").length;
-  return '<section class="plan-desk dash-card" aria-label="선수 육성 계획 현황"><header><h3>선수 육성 계획</h3><span>진행 중 '+n+'명 · 전체 '+rows.length+'명</span></header>'+(rows.length?'<div class="plan-desk-list">'+rows.map(({p,r,a})=>'<button type="button" data-plan-open="1" data-scout="'+esc(t.id)+'" data-pid="'+esc(p.id)+'"><span><b>'+esc(p.nameKo||p.name)+'</b><small>'+esc(p.position)+' · '+esc(LABEL[a.state]||a.state)+'</small></span><span><b>'+esc(a.current)+' / '+esc(r.target)+' OVR</b><small>'+a.played+' / '+a.total+'경기</small></span><span><b>'+a.progress+'%</b><small>'+fmt(a.minutes)+' / '+fmt(a.goalMinutes)+'분'+(a.covered<a.played?"*":"")+'</small></span></button>').join("")+'</div>':'<p class="plan-note">선수 상세의 육성 계획 탭에서 목표를 설정하면 여기에 진행 상황이 표시됩니다.</p>')+'</section>';
+  if(t?.id!==c.clubId)return "";const rows=list(t.players).map(p=>({p,r:get(c,p.id)})).filter(x=>x.r&&x.r.clubId===c.clubId).map(x=>({...x,a:summary(c,x.p,x.r),v:report(c,x.p,x.r)})).sort((x,y)=>Number(y.v.urgent)-Number(x.v.urgent)||Number(y.a.state==="active")-Number(x.a.state==="active")||x.p.id.localeCompare(y.p.id)),n=rows.filter(x=>x.a.state==="active").length,urgent=rows.filter(x=>x.v.urgent).length;
+  return '<section class="plan-desk dash-card" aria-label="선수 육성 계획 현황"><header><h3>선수 육성 계획</h3><span>진행 중 '+n+'명 · 코치 점검 '+urgent+'명 · 전체 '+rows.length+'명</span></header>'+(rows.length?'<div class="plan-desk-list">'+rows.map(({p,r,a,v})=>'<button type="button" data-plan-open="1" data-scout="'+esc(t.id)+'" data-pid="'+esc(p.id)+'"><span><b>'+esc(p.nameKo||p.name)+'</b><small>'+esc(p.position)+' · '+esc(LABEL[a.state]||a.state)+'</small><small class="plan-desk-review" data-tone="'+v.kind+'">'+esc(v.label)+(v.urgent?" · 코치 점검":"")+'</small></span><span><b>'+esc(a.current)+' / '+esc(r.target)+' OVR</b><small>'+a.played+' / '+a.total+'경기</small></span><span><b>'+a.progress+'%</b><small>'+fmt(a.minutes)+' / '+fmt(a.goalMinutes)+'분'+(a.covered<a.played?"*":"")+'</small></span></button>').join("")+'</div>':'<p class="plan-note">선수 상세의 육성 계획 탭에서 목표를 설정하면 여기에 진행 상황이 표시됩니다.</p>')+'</section>';
  }
- const api={read,get,save,cancel,applyFocus,settle,summary,guidance,durations,render,desk,status};
+ const api={read,get,save,cancel,applyFocus,settle,summary,report,guidance,durations,render,desk,status};
  if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FORZAPlayerPlan=Object.freeze(api);
 })(globalThis);

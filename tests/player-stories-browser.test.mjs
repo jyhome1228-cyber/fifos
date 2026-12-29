@@ -33,7 +33,7 @@ try{
   await page.locator('#player-results .player-card').first().click();
   const story=await verifyDossier(page,'#player-dialog .fe-story-dossier');
   assert.doesNotMatch(await story.innerText(),/커리어 성장 특성/);
-  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry,.fe-player-plan,.plan-desk').count(),0);
+  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry,.fe-player-plan,.plan-desk,.plan-review').count(),0);
   await page.screenshot({path:'player-stories-portal-'+leagueId+'-'+w+'.png'});
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(id=>typeof leagues!=='undefined'&&leagues.some(l=>l.id===id&&l.ready)&&!!window.FORZAPlayerStories,leagueId,{timeout:120000});
@@ -170,6 +170,8 @@ try{
    await plan.locator('.plan-progress').waitFor({state:'visible'});
    assert.match(await plan.innerText(),/0 \/ 4경기/);
    assert.match(await plan.innerText(),/0 \/ 180/);
+   assert.match(await plan.locator('.plan-review').innerText(),/첫 경기 대기/);
+   assert.match(await plan.locator('.plan-review').innerText(),/수석코치 피드백/);
    assert.equal(await page.evaluate(id=>FORZAPlayerPlan.get(state.career,id).schedule.length,planId),4);
    assert.equal(await page.evaluate(id=>FIFOSDevelopment.read(state.career).focus.includes(id),planId),false);
    await plan.locator('[data-player-plan-action="apply"]').click();
@@ -186,14 +188,22 @@ try{
     const session=await live.create(c,l,state.tactic,true,true,kickoffWeather(c,f),{instant:false});session.quick=true;live.finish(session);
     const next=payMatch(live.forStorage(session),session.fixture,false,c,session.initialPlan.ids);
     core.update(careerStorage(),c,next);state.career=next;readSaves();render();
-    const r=FORZAPlayerPlan.get(state.career,id),q=r.records[0];return {n:r.records.length,minutes:q?.minutes,round:q?.round,saved:FORZAPlayerPlan.get(core.read(careerStorage()).find(x=>x.id===c.id),id)?.records.length};
+    const r=FORZAPlayerPlan.get(state.career,id),q=r.records[0];return {n:r.records.length,minutes:q?.minutes,round:q?.round,performance:q?.performance,hasTraining:Object.hasOwn(q,'training'),saved:FORZAPlayerPlan.get(core.read(careerStorage()).find(x=>x.id===c.id),id)?.records.length};
    },planId);
    assert.equal(played.n,1);assert.equal(played.saved,1);assert.equal(played.round,1);
    assert.ok(Number.isFinite(played.minutes)&&played.minutes>=0);
+   assert.ok(played.hasTraining);
+   assert.ok(played.performance===null||Number.isFinite(played.performance));
    const planDesk=page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]');
    await planDesk.waitFor({state:'visible'});assert.match(await planDesk.innerText(),/1 \/ 4경기/);
    await planDesk.click();plan=page.locator('dialog.squad-dialog[open] .fe-player-plan');
    await plan.waitFor({state:'visible'});assert.match(await plan.innerText(),/1 \/ 4경기/);
+   let review=plan.locator('.plan-review');
+   await review.waitFor({state:'visible'});
+   assert.match(await review.innerText(),/수석코치 피드백/);
+   assert.match(await review.innerText(),/경과 목표 45분/);
+   assert.ok(await review.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+   if(played.performance!==null)assert.match(await review.innerText(),new RegExp(played.performance.toFixed(2).replace('.','\\.')+' / 10'));
    await page.screenshot({path:'player-stories-plan-progress-'+leagueId+'-'+w+'.png'});
    await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
    // A full reload with the same local career verifies persistent plan state.
@@ -208,9 +218,37 @@ try{
    await page.locator('[data-training-section="team"]').click();
    await page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]').click();
    plan=page.locator('dialog.squad-dialog[open] .fe-player-plan');
+   assert.match(await plan.locator('.plan-review').innerText(),/경과 목표 45분/);
+   await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
+   // Complete the exact four-game plan through ordinary engine settlements.
+   const ended=await page.evaluate(async id=>{
+    for(let i=0;i<3;i++){
+     const c=state.career,l=careerLeague(c),f=c.fixtures.find(x=>x.round===c.round&&(x.home===c.clubId||x.away===c.clubId));
+     const session=await live.create(c,l,state.tactic,true,true,kickoffWeather(c,f),{instant:false});session.quick=true;live.finish(session);
+     const next=payMatch(live.forStorage(session),session.fixture,false,c,session.initialPlan.ids);
+     core.update(careerStorage(),c,next);state.career=next;
+    }
+    readSaves();render();
+    const c=state.career,r=FORZAPlayerPlan.get(c,id),p=byClub(c.clubId).players.find(p=>p.id===id),v=FORZAPlayerPlan.report(c,p,r);
+    return {state:r.endReason,n:r.records.length,unique:new Set(r.records.map(x=>x.key)).size,elapsed:v.elapsedGoal,rated:v.rated,ptCovered:v.ptCovered};
+   },planId);
+   assert.equal(ended.state,'deadline');assert.equal(ended.n,4);assert.equal(ended.unique,4);assert.equal(ended.elapsed,180);
+   assert.ok(ended.rated>=0&&ended.rated<=4);assert.ok(ended.ptCovered>=0&&ended.ptCovered<=4);
+   await page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]').click();
+   plan=page.locator('dialog.squad-dialog[open] .fe-player-plan');
+   await plan.locator('.plan-review').waitFor({state:'visible'});
+   assert.match(await plan.locator('.plan-review').innerText(),/기간 종료 평가/);
+   await page.screenshot({path:'player-stories-plan-review-'+leagueId+'-'+w+'.png'});
+   await plan.locator('[data-plan-field="duration"]').selectOption('4');
+   await plan.locator('[data-player-plan-action="save"]').click();
+   await plan.locator('.plan-archives>summary').click();
+   await plan.locator('.plan-archives>details>summary').click();
+   assert.match(await plan.locator('.plan-archives .plan-review').innerText(),/기간 종료 평가/);
+   assert.ok(await plan.locator('.plan-archives .plan-review').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
    await plan.locator('[data-player-plan-action="cancel"]').click();
    await plan.locator('.plan-editor').waitFor({state:'visible'});
    assert.match(await plan.innerText(),/감독 종료/);
+   assert.match(await plan.locator('.plan-progress > .plan-review').innerText(),/중단 · 참고 기록/);
    assert.equal(await page.evaluate(id=>FIFOSDevelopment.read(state.career).focus.includes(id),planId),true);
    await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
   }

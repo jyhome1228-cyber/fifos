@@ -49,3 +49,33 @@
  .plan-meter{grid-template-columns:minmax(90px,1fr) minmax(0,1fr) minmax(60px,.7fr);gap:5px}
  #game-app .plan-actions button{flex:1 1 auto}
 }
+
+/* Phase 22: report, observed goals and coach feedback in the existing plan tab. */
+.plan-review{margin-top:15px;padding:10px;border:1px solid #cdd9e5;background:#fff;min-width:0}
+.fe-player-plan .plan-review>header{padding-bottom:7px;border-bottom:1px solid #cdd9e5}
+.fe-player-plan .plan-review h4{margin:0;font-size:13px}
+.plan-review-label{padding:4px 6px;font-size:11px;font-weight:700;background:#eaf0f5;color:#304d68}
+.plan-review-label[data-tone="good"]{background:#e6f0eb;color:#256142}
+.plan-review-label[data-tone="notice"]{background:#f8eddb;color:#865518}
+.plan-review-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.plan-review-goals>div{display:grid;gap:4px;background:#f3f6f9;padding:9px;min-width:0;border-left:2px solid #45678a}
+.plan-review-goals span,.plan-review-goals small{font-size:11px;color:#4d6278}
+.plan-review-goals b{font-size:14px;line-height:1.4}
+.plan-review-metrics b{font-size:13px}
+.plan-coach{margin-top:12px;padding:9px 10px;background:#f0f4f8;border-left:3px solid #284b6d}
+.plan-coach article{padding:7px 0;border-bottom:1px solid #d7e0e8}
+.plan-coach article:last-child{border-bottom:0;padding-bottom:0}
+.plan-coach article b{display:block;font-size:12px;line-height:1.5}
+.plan-coach .plan-coach-priority b{color:#865518}
+.fe-player-plan .plan-coach article p{margin-top:2px!important}
+.plan-archives>details{padding:8px 0}
+.plan-desk-list .plan-desk-review{font-weight:700;color:#385879}
+.plan-desk-list .plan-desk-review[data-tone="notice"]{color:#865518}
+.plan-desk-list .plan-desk-review[data-tone="good"]{color:#256142}
+@media(max-width:700px){
+ .plan-review{padding:8px}
+ .plan-review-goals{gap:5px}
+ .plan-review-goals>div{padding:7px}
+ .plan-review-goals b{font-size:13px}
+ .plan-review-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
