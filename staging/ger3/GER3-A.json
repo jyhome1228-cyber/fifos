@@ -1,0 +1,1813 @@
+{
+  "id": "GER3-A",
+  "code": "A",
+  "country": "Germany",
+  "city": "Flensburg",
+  "cityKo": "플렌스부르크",
+  "name": "Fördenkrone Flensburg",
+  "nameKo": "푀르덴크로네 플렌스부르크",
+  "shortName": "FKF",
+  "primaryColor": "#153E5C",
+  "secondaryColor": "#F0C86D",
+  "stadium": {
+    "id": "GER3-A-STADIUM",
+    "name": "Fördenpark",
+    "city": "Flensburg",
+    "capacity": 6400,
+    "fictional": true,
+    "nameKo": "푀르덴파르크",
+    "openedYear": 1964
+  },
+  "targetRating": 71,
+  "crestPlan": "피오르드 물결과 왕관, 세로 방패",
+  "foundedYear": 1928,
+  "history": {
+    "summary": "1928년 플렌스부르크의 항만 노동자들과 조선 기술자들이 창단한 가상의 축구 구단. 플렌스부르크 피오르드 물결과 북쪽 바다의 왕관을 상징으로 삼고, 지역 유소년 육성과 빠른 측면 전환을 중시한다.",
+    "timeline": [
+      {
+        "year": 1928,
+        "event": "푀르덴크로네 플렌스부르크 창단"
+      },
+      {
+        "year": 1964,
+        "event": "푀르덴파르크 개장"
+      },
+      {
+        "year": 2011,
+        "event": "피오르드 유소년 아카데미 설립"
+      },
+      {
+        "year": 2026,
+        "event": "마이스터리가 3 참가 준비"
+      }
+    ],
+    "status": "WORLD_BUILDING_V1",
+    "fictional": true
+  },
+  "historyKo": "플렌스부르크의 항구와 피오르드를 연고로 하는 가상 구단. 지역 유소년과 조직적인 공격 전환을 중시한다.",
+  "formation": "4-3-3",
+  "kitPlan": {
+    "home": "Deep ocean navy body, narrow golden ochre crew neck and sleeve cuffs",
+    "goalkeeper": "Brick burgundy with dark navy collar and plain white gloves",
+    "primaryColor": "#153E5C",
+    "secondaryColor": "#F0C86D",
+    "goalkeeperColor": "#9B3D42",
+    "branding": false,
+    "portraitStyle": "3x3, chest/upper torso cutout, varied natural motions, no club crest, numbers, manufacturer or sponsor marks",
+    "status": "PORTRAITS_COMPLETE"
+  },
+  "crest": {
+    "primaryPath": "public/assets/crests/GER3-A.svg",
+    "reversePath": "public/assets/crests/GER3-A-reverse.svg",
+    "format": "svg",
+    "viewBox": "0 0 400 400",
+    "motif": "Original crown and Flensburg fjord waves",
+    "motifKo": "피오르드 물결과 왕관",
+    "shape": "SHIELD",
+    "primaryColor": "#153E5C",
+    "status": "DESIGN_V1"
+  },
+  "rivalries": [
+    {
+      "id": "GER3-RIV-1",
+      "teamIds": [
+        "GER3-A",
+        "GER3-B"
+      ],
+      "nameKo": "슐레스비히 더비",
+      "type": "REGIONAL_DERBY"
+    }
+  ],
+  "startingXI": [
+    "GER3-A-01",
+    "GER3-A-11",
+    "GER3-A-02",
+    "GER3-A-03",
+    "GER3-A-04",
+    "GER3-A-05",
+    "GER3-A-06",
+    "GER3-A-14",
+    "GER3-A-07",
+    "GER3-A-08",
+    "GER3-A-09"
+  ],
+  "portraitSheets": [
+    {
+      "path": "public/assets/players/ger3/A-01.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 305728,
+      "sha256": "04f1b2afa6979441d32212d551c761d7e6d26ef698f63e110694bd5fdef1985f"
+    },
+    {
+      "path": "public/assets/players/ger3/A-02.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 298830,
+      "sha256": "e9efd6fe4de53d82c2e97021f6970389a6f09b3c2cfe6fa1cda116f0d9b18c26"
+    },
+    {
+      "path": "public/assets/players/ger3/A-03.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 292840,
+      "sha256": "b3d6c5e25f373cfa9c70ba0dadd3262ffee3f948def5fe4c2a42de1dde8a1627"
+    }
+  ],
+  "players": [
+    {
+      "id": "GER3-A-01",
+      "name": "Finn Arvedt",
+      "nameKo": "핀 아르베트",
+      "nationality": "Germany",
+      "squad": 1,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 28,
+      "birthDate": "1998-03-12",
+      "shirtNumber": 1,
+      "overall": 72,
+      "stats": {
+        "diving": 69,
+        "handling": 72,
+        "kicking": 67,
+        "reflexes": 76,
+        "positioning": 72
+      },
+      "heightCm": 189,
+      "weightKg": 84,
+      "preferredFoot": "R",
+      "haircut": 2,
+      "appearance": {
+        "haircut": 2,
+        "hairStyle": "left part",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          180,
+          132,
+          110
+        ],
+        "hairRgb": [
+          139,
+          111,
+          81
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "gloved ball hold"
+    },
+    {
+      "id": "GER3-A-02",
+      "name": "Sören Kaltwerth",
+      "nameKo": "쇠렌 칼트베르트",
+      "nationality": "Germany",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 30,
+      "birthDate": "1996-08-19",
+      "shirtNumber": 4,
+      "overall": 73,
+      "stats": {
+        "pace": 64,
+        "shooting": 46,
+        "passing": 66,
+        "dribbling": 64,
+        "defending": 78,
+        "physical": 79
+      },
+      "heightCm": 188,
+      "weightKg": 86,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "short boxed beard",
+        "bald": false,
+        "skinRgb": [
+          170,
+          123,
+          102
+        ],
+        "hairRgb": [
+          64,
+          49,
+          42
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "arms crossed"
+    },
+    {
+      "id": "GER3-A-03",
+      "name": "Kofi Mensahn",
+      "nameKo": "코피 멘잔",
+      "nationality": "Germany",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 26,
+      "birthDate": "2000-02-26",
+      "shirtNumber": 5,
+      "overall": 72,
+      "stats": {
+        "pace": 63,
+        "shooting": 45,
+        "passing": 65,
+        "dribbling": 63,
+        "defending": 77,
+        "physical": 78
+      },
+      "heightCm": 186,
+      "weightKg": 82,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          117,
+          91,
+          84
+        ],
+        "hairRgb": [
+          26,
+          26,
+          25
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "looking up right"
+    },
+    {
+      "id": "GER3-A-04",
+      "name": "Mikkel Sønderholt",
+      "nameKo": "미켈 쇤더홀트",
+      "nationality": "Denmark",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "age": 24,
+      "birthDate": "2002-07-09",
+      "shirtNumber": 3,
+      "overall": 71,
+      "stats": {
+        "pace": 76,
+        "shooting": 48,
+        "passing": 69,
+        "dribbling": 69,
+        "defending": 73,
+        "physical": 69
+      },
+      "heightCm": 179,
+      "weightKg": 72,
+      "preferredFoot": "L",
+      "haircut": 9,
+      "appearance": {
+        "haircut": 9,
+        "hairStyle": "waves",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          195,
+          144,
+          129
+        ],
+        "hairRgb": [
+          119,
+          94,
+          68
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "look left"
+    },
+    {
+      "id": "GER3-A-05",
+      "name": "Emir Karadorn",
+      "nameKo": "에미르 카라도른",
+      "nationality": "Germany",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "age": 29,
+      "birthDate": "1997-01-16",
+      "shirtNumber": 6,
+      "overall": 73,
+      "stats": {
+        "pace": 67,
+        "shooting": 58,
+        "passing": 76,
+        "dribbling": 70,
+        "defending": 75,
+        "physical": 75
+      },
+      "heightCm": 182,
+      "weightKg": 78,
+      "preferredFoot": "R",
+      "haircut": 4,
+      "appearance": {
+        "haircut": 4,
+        "hairStyle": "textured",
+        "facialHair": "short stubble",
+        "bald": false,
+        "skinRgb": [
+          189,
+          144,
+          120
+        ],
+        "hairRgb": [
+          48,
+          41,
+          38
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "front serious"
+    },
+    {
+      "id": "GER3-A-06",
+      "name": "Janne Eichrath",
+      "nameKo": "얀네 아이히라트",
+      "nationality": "Germany",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 25,
+      "birthDate": "2001-06-23",
+      "shirtNumber": 8,
+      "overall": 72,
+      "stats": {
+        "pace": 73,
+        "shooting": 63,
+        "passing": 76,
+        "dribbling": 75,
+        "defending": 60,
+        "physical": 72
+      },
+      "heightCm": 177,
+      "weightKg": 70,
+      "preferredFoot": "R",
+      "haircut": 7,
+      "appearance": {
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          177,
+          132,
+          107
+        ],
+        "hairRgb": [
+          126,
+          79,
+          39
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "smiling turn"
+    },
+    {
+      "id": "GER3-A-07",
+      "name": "Chinedu Nwafele",
+      "nameKo": "치네두 은와펠레",
+      "nationality": "Nigeria",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "RW",
+      "secondaryPositions": [
+        "RM",
+        "LW"
+      ],
+      "age": 23,
+      "birthDate": "2003-11-06",
+      "shirtNumber": 7,
+      "overall": 73,
+      "stats": {
+        "pace": 78,
+        "shooting": 72,
+        "passing": 68,
+        "dribbling": 75,
+        "defending": 41,
+        "physical": 63
+      },
+      "heightCm": 176,
+      "weightKg": 71,
+      "preferredFoot": "L",
+      "haircut": 15,
+      "appearance": {
+        "haircut": 15,
+        "hairStyle": "twists",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          80,
+          65,
+          53
+        ],
+        "hairRgb": [
+          26,
+          27,
+          31
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "running forward"
+    },
+    {
+      "id": "GER3-A-08",
+      "name": "Lasse Skovdal",
+      "nameKo": "라세 스코브달",
+      "nationality": "Denmark",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "LW",
+        "RW"
+      ],
+      "age": 27,
+      "birthDate": "1999-05-13",
+      "shirtNumber": 9,
+      "overall": 74,
+      "stats": {
+        "pace": 76,
+        "shooting": 78,
+        "passing": 65,
+        "dribbling": 73,
+        "defending": 43,
+        "physical": 74
+      },
+      "heightCm": 186,
+      "weightKg": 80,
+      "preferredFoot": "R",
+      "haircut": 5,
+      "appearance": {
+        "haircut": 5,
+        "hairStyle": "swept",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          192,
+          150,
+          124
+        ],
+        "hairRgb": [
+          155,
+          119,
+          80
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "fist celebration"
+    },
+    {
+      "id": "GER3-A-09",
+      "name": "Yassin Belmari",
+      "nameKo": "야신 벨마리",
+      "nationality": "Germany",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "LW",
+      "secondaryPositions": [
+        "LM",
+        "RW"
+      ],
+      "age": 21,
+      "birthDate": "2005-10-20",
+      "shirtNumber": 11,
+      "overall": 70,
+      "stats": {
+        "pace": 75,
+        "shooting": 69,
+        "passing": 65,
+        "dribbling": 72,
+        "defending": 38,
+        "physical": 60
+      },
+      "heightCm": 173,
+      "weightKg": 67,
+      "preferredFoot": "R",
+      "haircut": 7,
+      "appearance": {
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "goatee",
+        "bald": false,
+        "skinRgb": [
+          188,
+          137,
+          114
+        ],
+        "hairRgb": [
+          21,
+          19,
+          17
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-01.webp",
+        "sheet": 1,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "04f1b2afa697"
+      },
+      "portraitPose": "running side glance"
+    },
+    {
+      "id": "GER3-A-10",
+      "name": "Nils Kappelried",
+      "nameKo": "닐스 카펠리트",
+      "nationality": "Germany",
+      "squad": 2,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 24,
+      "birthDate": "2002-04-03",
+      "shirtNumber": 12,
+      "overall": 68,
+      "stats": {
+        "diving": 65,
+        "handling": 68,
+        "kicking": 63,
+        "reflexes": 72,
+        "positioning": 68
+      },
+      "heightCm": 190,
+      "weightKg": 83,
+      "preferredFoot": "R",
+      "haircut": 7,
+      "appearance": {
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          176,
+          124,
+          105
+        ],
+        "hairRgb": [
+          76,
+          59,
+          48
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "gloved open palms"
+    },
+    {
+      "id": "GER3-A-11",
+      "name": "Kacper Zawiel",
+      "nameKo": "카츠페르 자비엘",
+      "nationality": "Poland",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "age": 23,
+      "birthDate": "2003-09-10",
+      "shirtNumber": 2,
+      "overall": 71,
+      "stats": {
+        "pace": 76,
+        "shooting": 48,
+        "passing": 69,
+        "dribbling": 69,
+        "defending": 73,
+        "physical": 69
+      },
+      "heightCm": 180,
+      "weightKg": 74,
+      "preferredFoot": "R",
+      "haircut": 2,
+      "appearance": {
+        "haircut": 2,
+        "hairStyle": "left part",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          172,
+          130,
+          105
+        ],
+        "hairRgb": [
+          61,
+          58,
+          59
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "watching right"
+    },
+    {
+      "id": "GER3-A-12",
+      "name": "Tobias Brandek",
+      "nameKo": "토비아스 브란데크",
+      "nationality": "Germany",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 31,
+      "birthDate": "1995-03-17",
+      "shirtNumber": 15,
+      "overall": 69,
+      "stats": {
+        "pace": 60,
+        "shooting": 42,
+        "passing": 62,
+        "dribbling": 60,
+        "defending": 74,
+        "physical": 75
+      },
+      "heightCm": 190,
+      "weightKg": 86,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "short auburn beard",
+        "bald": true,
+        "skinRgb": [
+          182,
+          131,
+          115
+        ],
+        "hairRgb": [
+          116,
+          83,
+          54
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "arms crossed"
+    },
+    {
+      "id": "GER3-A-13",
+      "name": "Tjark Wilmsen",
+      "nameKo": "티아르크 빌름젠",
+      "nationality": "Germany",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "age": 22,
+      "birthDate": "2004-08-24",
+      "shirtNumber": 16,
+      "overall": 67,
+      "stats": {
+        "pace": 72,
+        "shooting": 44,
+        "passing": 65,
+        "dribbling": 65,
+        "defending": 69,
+        "physical": 65
+      },
+      "heightCm": 178,
+      "weightKg": 71,
+      "preferredFoot": "L",
+      "haircut": 9,
+      "appearance": {
+        "haircut": 9,
+        "hairStyle": "waves",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          190,
+          143,
+          121
+        ],
+        "hairRgb": [
+          154,
+          122,
+          82
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "smiling over shoulder"
+    },
+    {
+      "id": "GER3-A-14",
+      "name": "Ibrahima Ndourane",
+      "nameKo": "이브라히마 은두라네",
+      "nationality": "Senegal",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 27,
+      "birthDate": "1999-02-07",
+      "shirtNumber": 10,
+      "overall": 72,
+      "stats": {
+        "pace": 73,
+        "shooting": 63,
+        "passing": 76,
+        "dribbling": 75,
+        "defending": 60,
+        "physical": 72
+      },
+      "heightCm": 183,
+      "weightKg": 76,
+      "preferredFoot": "R",
+      "haircut": 13,
+      "appearance": {
+        "haircut": 13,
+        "hairStyle": "cornrows",
+        "facialHair": "short moustache and goatee",
+        "bald": false,
+        "skinRgb": [
+          104,
+          69,
+          54
+        ],
+        "hairRgb": [
+          48,
+          50,
+          54
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "speaking with open hand"
+    },
+    {
+      "id": "GER3-A-15",
+      "name": "Luka Vardenić",
+      "nameKo": "루카 바르데니치",
+      "nationality": "Croatia",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "age": 25,
+      "birthDate": "2001-07-14",
+      "shirtNumber": 18,
+      "overall": 70,
+      "stats": {
+        "pace": 69,
+        "shooting": 70,
+        "passing": 70,
+        "dribbling": 72,
+        "defending": 42,
+        "physical": 61
+      },
+      "heightCm": 178,
+      "weightKg": 72,
+      "preferredFoot": "R",
+      "haircut": 9,
+      "appearance": {
+        "haircut": 9,
+        "hairStyle": "waves",
+        "facialHair": "thin moustache",
+        "bald": false,
+        "skinRgb": [
+          192,
+          138,
+          120
+        ],
+        "hairRgb": [
+          78,
+          63,
+          57
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "look right"
+    },
+    {
+      "id": "GER3-A-16",
+      "name": "Ole Winterfeldt",
+      "nameKo": "올레 빈터펠트",
+      "nationality": "Germany",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "RM",
+      "secondaryPositions": [
+        "RW"
+      ],
+      "age": 20,
+      "birthDate": "2006-01-21",
+      "shirtNumber": 17,
+      "overall": 67,
+      "stats": {
+        "pace": 72,
+        "shooting": 62,
+        "passing": 66,
+        "dribbling": 69,
+        "defending": 47,
+        "physical": 61
+      },
+      "heightCm": 174,
+      "weightKg": 68,
+      "preferredFoot": "R",
+      "haircut": 4,
+      "appearance": {
+        "haircut": 4,
+        "hairStyle": "textured",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          202,
+          153,
+          135
+        ],
+        "hairRgb": [
+          155,
+          127,
+          96
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "head raised"
+    },
+    {
+      "id": "GER3-A-17",
+      "name": "Adnan Velišar",
+      "nameKo": "아드난 벨리샤르",
+      "nationality": "Bosnia and Herzegovina",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "LW",
+        "RW"
+      ],
+      "age": 29,
+      "birthDate": "1997-06-04",
+      "shirtNumber": 19,
+      "overall": 70,
+      "stats": {
+        "pace": 72,
+        "shooting": 74,
+        "passing": 61,
+        "dribbling": 69,
+        "defending": 39,
+        "physical": 70
+      },
+      "heightCm": 185,
+      "weightKg": 82,
+      "preferredFoot": "R",
+      "haircut": 5,
+      "appearance": {
+        "haircut": 5,
+        "hairStyle": "swept",
+        "facialHair": "full short beard",
+        "bald": false,
+        "skinRgb": [
+          204,
+          157,
+          137
+        ],
+        "hairRgb": [
+          56,
+          45,
+          38
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "clenched fist"
+    },
+    {
+      "id": "GER3-A-18",
+      "name": "Noah Aveling",
+      "nameKo": "노아 아벨링",
+      "nationality": "Germany",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "LM",
+      "secondaryPositions": [
+        "LW"
+      ],
+      "age": 22,
+      "birthDate": "2004-11-11",
+      "shirtNumber": 20,
+      "overall": 68,
+      "stats": {
+        "pace": 73,
+        "shooting": 63,
+        "passing": 67,
+        "dribbling": 70,
+        "defending": 48,
+        "physical": 62
+      },
+      "heightCm": 176,
+      "weightKg": 70,
+      "preferredFoot": "L",
+      "haircut": 8,
+      "appearance": {
+        "haircut": 8,
+        "hairStyle": "afro",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          92,
+          61,
+          47
+        ],
+        "hairRgb": [
+          31,
+          26,
+          29
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-02.webp",
+        "sheet": 2,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "e9efd6fe4de5"
+      },
+      "portraitPose": "open smile"
+    },
+    {
+      "id": "GER3-A-19",
+      "name": "Asger Birkesund",
+      "nameKo": "아스게르 비르케순",
+      "nationality": "Denmark",
+      "squad": 3,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 21,
+      "birthDate": "2005-05-18",
+      "shirtNumber": 22,
+      "overall": 65,
+      "stats": {
+        "diving": 62,
+        "handling": 65,
+        "kicking": 60,
+        "reflexes": 69,
+        "positioning": 65
+      },
+      "heightCm": 187,
+      "weightKg": 81,
+      "preferredFoot": "L",
+      "haircut": 4,
+      "appearance": {
+        "haircut": 4,
+        "hairStyle": "textured",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          199,
+          146,
+          138
+        ],
+        "hairRgb": [
+          130,
+          74,
+          35
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "gloved thumbs up"
+    },
+    {
+      "id": "GER3-A-20",
+      "name": "Levin Riedkamp",
+      "nameKo": "레빈 리트캄프",
+      "nationality": "Germany",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 25,
+      "birthDate": "2001-10-25",
+      "shirtNumber": 23,
+      "overall": 68,
+      "stats": {
+        "pace": 59,
+        "shooting": 41,
+        "passing": 61,
+        "dribbling": 59,
+        "defending": 73,
+        "physical": 74
+      },
+      "heightCm": 185,
+      "weightKg": 82,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "moustache",
+        "bald": false,
+        "skinRgb": [
+          184,
+          139,
+          114
+        ],
+        "hairRgb": [
+          68,
+          49,
+          36
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "look up right"
+    },
+    {
+      "id": "GER3-A-21",
+      "name": "Benno Ellwarth",
+      "nameKo": "벤노 엘바르트",
+      "nationality": "Germany",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "age": 20,
+      "birthDate": "2006-04-08",
+      "shirtNumber": 24,
+      "overall": 66,
+      "stats": {
+        "pace": 71,
+        "shooting": 43,
+        "passing": 64,
+        "dribbling": 64,
+        "defending": 68,
+        "physical": 64
+      },
+      "heightCm": 177,
+      "weightKg": 70,
+      "preferredFoot": "R",
+      "haircut": 17,
+      "appearance": {
+        "haircut": 17,
+        "hairStyle": "fringe",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          198,
+          156,
+          131
+        ],
+        "hairRgb": [
+          19,
+          17,
+          16
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "side gaze"
+    },
+    {
+      "id": "GER3-A-22",
+      "name": "Can Eryalçın",
+      "nameKo": "잔 에르얄츤",
+      "nationality": "Germany",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "age": 19,
+      "birthDate": "2007-09-15",
+      "shirtNumber": 25,
+      "overall": 65,
+      "stats": {
+        "pace": 70,
+        "shooting": 42,
+        "passing": 63,
+        "dribbling": 63,
+        "defending": 67,
+        "physical": 63
+      },
+      "heightCm": 174,
+      "weightKg": 67,
+      "preferredFoot": "L",
+      "haircut": 7,
+      "appearance": {
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          158,
+          120,
+          99
+        ],
+        "hairRgb": [
+          35,
+          30,
+          29
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "front relaxed"
+    },
+    {
+      "id": "GER3-A-23",
+      "name": "Silas Hohenwiek",
+      "nameKo": "질라스 호엔비크",
+      "nationality": "Germany",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "age": 26,
+      "birthDate": "2000-03-22",
+      "shirtNumber": 26,
+      "overall": 69,
+      "stats": {
+        "pace": 63,
+        "shooting": 54,
+        "passing": 72,
+        "dribbling": 66,
+        "defending": 71,
+        "physical": 71
+      },
+      "heightCm": 181,
+      "weightKg": 77,
+      "preferredFoot": "R",
+      "haircut": 11,
+      "appearance": {
+        "haircut": 11,
+        "hairStyle": "bun",
+        "facialHair": "short beard",
+        "bald": false,
+        "skinRgb": [
+          173,
+          130,
+          105
+        ],
+        "hairRgb": [
+          115,
+          91,
+          67
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "looking upward"
+    },
+    {
+      "id": "GER3-A-24",
+      "name": "Kouamé Téhoro",
+      "nameKo": "쿠아메 테오로",
+      "nationality": "Ivory Coast",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 22,
+      "birthDate": "2004-08-05",
+      "shirtNumber": 27,
+      "overall": 68,
+      "stats": {
+        "pace": 69,
+        "shooting": 59,
+        "passing": 72,
+        "dribbling": 71,
+        "defending": 56,
+        "physical": 68
+      },
+      "heightCm": 179,
+      "weightKg": 74,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          104,
+          71,
+          55
+        ],
+        "hairRgb": [
+          53,
+          44,
+          41
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "open smile"
+    },
+    {
+      "id": "GER3-A-25",
+      "name": "Joris Altfelde",
+      "nameKo": "요리스 알트펠데",
+      "nationality": "Germany",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "age": 21,
+      "birthDate": "2005-02-12",
+      "shirtNumber": 28,
+      "overall": 67,
+      "stats": {
+        "pace": 66,
+        "shooting": 67,
+        "passing": 67,
+        "dribbling": 69,
+        "defending": 39,
+        "physical": 58
+      },
+      "heightCm": 176,
+      "weightKg": 68,
+      "preferredFoot": "L",
+      "haircut": 9,
+      "appearance": {
+        "haircut": 9,
+        "hairStyle": "waves",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          192,
+          139,
+          121
+        ],
+        "hairRgb": [
+          159,
+          130,
+          90
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "calling forward"
+    },
+    {
+      "id": "GER3-A-26",
+      "name": "Tomás Valeiro",
+      "nameKo": "토마스 발레이루",
+      "nationality": "Portugal",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "LW",
+        "RW"
+      ],
+      "age": 23,
+      "birthDate": "2003-07-19",
+      "shirtNumber": 29,
+      "overall": 69,
+      "stats": {
+        "pace": 71,
+        "shooting": 73,
+        "passing": 60,
+        "dribbling": 68,
+        "defending": 38,
+        "physical": 69
+      },
+      "heightCm": 181,
+      "weightKg": 77,
+      "preferredFoot": "R",
+      "haircut": 9,
+      "appearance": {
+        "haircut": 9,
+        "hairStyle": "waves",
+        "facialHair": "short boxed beard",
+        "bald": false,
+        "skinRgb": [
+          160,
+          113,
+          89
+        ],
+        "hairRgb": [
+          43,
+          35,
+          29
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "smiling fist pump"
+    },
+    {
+      "id": "GER3-A-27",
+      "name": "Malik Seewaldt",
+      "nameKo": "말리크 제발트",
+      "nationality": "Germany",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "RW",
+      "secondaryPositions": [
+        "RM",
+        "LW"
+      ],
+      "age": 19,
+      "birthDate": "2007-01-26",
+      "shirtNumber": 30,
+      "overall": 66,
+      "stats": {
+        "pace": 71,
+        "shooting": 65,
+        "passing": 61,
+        "dribbling": 68,
+        "defending": 34,
+        "physical": 56
+      },
+      "heightCm": 175,
+      "weightKg": 68,
+      "preferredFoot": "R",
+      "haircut": 14,
+      "appearance": {
+        "haircut": 14,
+        "hairStyle": "braids",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          179,
+          131,
+          99
+        ],
+        "hairRgb": [
+          46,
+          40,
+          39
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ger3/A-03.webp",
+        "sheet": 3,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "b3d6c5e25f37"
+      },
+      "portraitPose": "running forward"
+    }
+  ],
+  "strength": {
+    "rating": 71.2,
+    "startingXI": 72.1,
+    "bench": 67.6,
+    "attack": 72.3,
+    "midfield": 72.3,
+    "defence": 71.8,
+    "goalkeeper": 72,
+    "tier": "MID_TABLE",
+    "rank": 1,
+    "rankStatus": "PROVISIONAL"
+  },
+  "assetStatus": {
+    "roster": "COMPLETE",
+    "portraitSheets": "COMPLETE",
+    "crest": "COMPLETE",
+    "review": "STAGED_ONLY",
+    "active": false,
+    "palette": "STAGED_CARD_SAMPLES"
+  }
+}

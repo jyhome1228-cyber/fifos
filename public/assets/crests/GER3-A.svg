@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Fördenkrone Flensburg — 1928</title>
+<path d="M200 12 340 58 340 206Q340 313 200 388 60 313 60 206V58Z" fill="#153E5C" stroke="#F0C86D" stroke-width="9" stroke-linejoin="round"/>
+<path d="M200 31 323 71v135q0 92-123 162Q77 298 77 206V71Z" fill="none" stroke="#F0C86D" stroke-width="2.5" stroke-linejoin="round"/>
+<g fill="#F0C86D" font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
+ <text x="200" y="98" font-size="25" letter-spacing=".8">FÖRDENKRONE</text>
+ <text x="200" y="124" font-size="17" letter-spacing="3">FLENSBURG</text>
+ <text x="200" y="327" font-size="19" letter-spacing="4">1928</text>
+</g>
+<!-- A three-point crown opening onto the stylized waves of the Flensburg Fjord. -->
+<path d="M110 169 150 191 200 142 250 191 290 169 277 220H123Z" fill="#F0C86D" stroke-linejoin="round"/>
+<path d="M147 210h106l-53-42Z" fill="#153E5C"/>
+<path d="M126 230h148v10H126z" fill="#F0C86D"/>
+<path d="M110 257q30-20 60 0t60 0 60 0M118 277q27-18 54 0t56 0 54 0M137 297q21-14 42 0t42 0 42 0" fill="none" stroke="#F0C86D" stroke-width="8" stroke-linecap="round"/>
+</svg>
