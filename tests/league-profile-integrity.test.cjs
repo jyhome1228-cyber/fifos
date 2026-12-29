@@ -11,7 +11,7 @@ function identity(p){assert.match(p.name,/^[\p{L}\p{M}][\p{L}\p{M} .'’\-]+$/u,
 for(const p of require("../data/special-players.json").players)identity(p);
 const manifest=require("../data/portrait-manifest.json").files,entries=new Map();
 for(const a of manifest){assert.ok(!entries.has(a.path),"Duplicate manifest path: "+a.path);entries.set(a.path,a);}
-const clips={...require("../data/portrait-clips.json").clips,...require("../data/portrait-clips-france-lower.json").clips},report={};
+const clips={...require("../data/portrait-clips.json").clips,...require("../data/portrait-clips-france-lower.json").clips,...require("../data/portrait-clips-italy-lower.json").clips},report={};
 function assetInfo(q){
  if(assets.has(q.path))return assets.get(q.path);
  const meta=entries.get(q.path);assert.ok(meta,"Unregistered atlas: "+q.path);
@@ -55,4 +55,4 @@ const hanzo=require("../data/france-division-1.json").teams.flatMap(t=>t.players
 const moreau=require("../data/england-division-1.json").teams.flatMap(t=>t.players).find(p=>p.id==="ENG1-N-18");assert.equal(moreau.age,34);assert.equal(moreau.nationality,"France");
 const beckett=require("../data/england-division-1.json").teams.flatMap(t=>t.players).find(p=>p.id==="ENG1-H-09");assert.equal(beckett.name,"Oliver Beckett");assert.equal(beckett.nameKo,"올리버 베킷");assert.equal(beckett.nationality,"England");assert.equal(beckett.overall,86);assert.equal(beckett.portrait.index,8);
 assert.ok(count>=2781&&assets.size*9===count);
-console.log("PASS: "+count+" regular profiles, "+clubs+" clubs, "+assets.size+" content-verified atlases, all 14 league files and 148 special names; exact ID/club/slot/clip mapping",report);
+console.log("PASS: "+count+" regular profiles, "+clubs+" clubs, "+assets.size+" content-verified atlases, all registered standard league files and 148 special names; exact ID/club/slot/clip mapping",report);
