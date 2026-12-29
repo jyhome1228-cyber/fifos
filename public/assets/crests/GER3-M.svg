@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Doppelstrom Koblenz crest">
+<path d="M38 37H362V154C362 249 297 330 200 384C103 330 38 249 38 154Z" fill="#263746" stroke="#C9A65A" stroke-width="8" stroke-linejoin="round"/>
+<path d="M54 54H346V154C346 239 287 311 200 364C113 311 54 239 54 154Z" fill="none" stroke="#C9A65A" stroke-width="2.5"/>
+<g fill="#C9A65A" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700"><text x="200" y="92" font-size="26" letter-spacing="1.5">DOPPELSTROM</text><text x="200" y="293" font-size="30" letter-spacing="3">KOBLENZ</text><text x="200" y="323" font-size="17" letter-spacing="4">1925</text></g>
+<g fill="none" stroke="#C9A65A" stroke-linecap="round" stroke-linejoin="round">
+<path d="M96 124C99 159 130 166 161 177C193 188 200 211 200 257M304 124C301 159 270 166 239 177C207 188 200 211 200 257" stroke-width="22"/>
+<path d="M127 119C123 140 139 146 163 154M273 119C277 140 261 146 237 154" stroke-width="6"/>
+<path d="M180 220L200 253L220 220" stroke-width="5"/>
+</g>
+<path d="M193 113H207V165H193Z" fill="#C9A65A"/><path d="M176 113L200 100L224 113Z" fill="#C9A65A"/>
+</svg>
