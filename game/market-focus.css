@@ -1,0 +1,50 @@
+/* Keep the primary search and first candidates together. */
+#game-app .career-menu-view.menu-market{gap:8px}
+#game-app .career-shell .menu-market .compare-entry{padding:0;margin:0}
+#game-app .menu-market .compare-entry button{border-radius:0}
+#game-app .menu-market .market .scout+.development-desk{margin:4px 0 0;padding:12px 0;border:0;border-top:1px solid #cfdae5;border-radius:0}
+#game-app .menu-market .development-desk>header p{font-size:13px;margin-bottom:0}
+#game-app .menu-market .development-kpis{gap:1px;margin-top:10px}
+#game-app .menu-market .development-kpis>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px;gap:4px}
+#game-app .menu-market .development-kpis span{font-size:13px}
+#game-app .menu-market .development-kpis strong{font-size:15px}
+#game-app .menu-market .scout-result .squad-portrait{font-size:16px}
+#game-app .menu-market .market{row-gap:8px}
+#game-app .menu-market .market>:is(h2:first-child,.market-budget){height:52px}
+#game-app .menu-market .market .scout>summary{padding:6px 0;background:white;font-size:15px}
+#game-app .menu-market .market .scout-query{grid-template-columns:minmax(135px,1.5fr) minmax(106px,1fr) minmax(106px,1.3fr) minmax(100px,1fr) minmax(120px,1fr) auto;gap:6px;padding:4px 0 10px}
+#game-app .menu-market .scout-query>:is(input,select){margin:0;min-width:0;height:40px;border-radius:0!important;font-size:14px;padding:0 7px}
+#game-app .menu-market .scout-query .tm-actions{grid-template-columns:1fr 1.15fr .75fr;min-width:245px}
+#game-app .menu-market .tm-actions button.button{border:1px solid #bdcad8;background:#fff;color:#15344d;min-height:40px;padding:0 6px;white-space:nowrap}
+#game-app .menu-market .tm-actions button:is(:hover,:focus-visible,[aria-expanded=true]){background:#edf4f9;border-color:#365b7c}
+#game-app .menu-market .tm-actions [data-scout-more]::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-left:4px;display:inline-block}
+#game-app .menu-market .tm-actions [data-scout-more][aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
+#game-app .menu-market .tm-actions button[aria-pressed=true]{background:#163b59;border-color:#163b59;color:#fff}
+#game-app .menu-market .tm-limits:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:10px;background:#edf3f8}
+#game-app .menu-market .tm-limits fieldset input{border-radius:0!important}
+#game-app .menu-market .scout button.scout-result{grid-template-columns:46px minmax(0,1fr) 74px 60px 88px;gap:7px;padding:7px 4px}
+#game-app .menu-market .scout-result .squad-portrait{width:46px;height:46px}
+#game-app .menu-market .scout-result .tm-pos{white-space:nowrap}
+#game-app .menu-market .scout-result .tm-name small{line-height:1.3}
+#game-app .menu-market .scout-result .tm-fee small{font-weight:500}
+@media(max-width:1140px){
+ #game-app .menu-market .market .scout-query{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #game-app .menu-market .scout-query>[name=query],#game-app .menu-market .scout-query .tm-actions{grid-column:span 2}
+}
+@media(max-width:760px){
+ #game-app .menu-market .market .scout-query{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #game-app .menu-market .scout-query .tm-actions{grid-column:1/-1;min-width:0;grid-template-columns:1fr 1fr 1fr}
+ #game-app .menu-market .scout-query>:is(input,select){font-size:13px;padding:0 3px}
+ #game-app .menu-market .tm-limits:not([hidden]){grid-template-columns:1fr 1fr;gap:8px}
+ #game-app .menu-market .tm-limits fieldset:last-child{grid-column:1/-1}
+ #game-app .menu-market .scout button.scout-result{grid-template-columns:44px minmax(0,1fr) auto;gap:2px 6px;padding:5px 2px}
+ #game-app .menu-market .scout-result .squad-portrait{width:44px;height:44px}
+ #game-app .menu-market .scout-result .tm-name{font-size:14px}
+ #game-app .menu-market .scout-result .tm-pos{font-size:13px;white-space:normal}
+ #game-app .menu-market .scout-result .tm-pos small{display:inline-block;margin:0 0 0 8px}
+ #game-app .menu-market .scout-result .tm-fee small{margin-top:0}
+}
+@media(max-width:359px){
+ #game-app .menu-market .market .scout-query{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-app .menu-market .scout-query .tm-actions{grid-template-columns:1fr 1.25fr .75fr}
+}

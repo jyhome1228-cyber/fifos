@@ -1,0 +1,73 @@
+/* Match the home column and prioritize the pitch over the optional analysis. */
+#game-app .career-shell .menu-lineup{
+ width:100%;max-width:1120px;margin-inline:auto;--lf-ink:#142d49;--lf-rule:#d3dfeb;--lf-muted:#475e76;
+}
+#game-app .career-shell .menu-lineup .lf-workspace {background:transparent;gap:10px;color:var(--lf-ink)}
+#game-app .lf-workspace .lf-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;overflow:hidden}
+#game-app .career-shell .menu-lineup .lf-workspace .tac-formation-section{
+ display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0;padding:9px 10px;background:white;border:1px solid var(--lf-rule);
+}
+#game-app .menu-lineup .lf-workspace .plan-picker:not([open]){display:contents}
+#game-app .menu-lineup .lf-workspace .plan-picker[open]{width:100%;display:block}
+#game-app .menu-lineup .lf-workspace :is(.plan-picker summary,.tac-advanced-toggle,[data-action=auto-lineup]){
+ width:auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;
+ background:#fff;border:1px solid #a9bccd;border-radius:0;box-shadow:none;color:var(--lf-ink);
+ font:650 13px/1.25 var(--frame-font);padding:7px 13px;cursor:pointer;white-space:nowrap;
+}
+#game-app .menu-lineup .lf-workspace .plan-picker summary{background:var(--lf-ink);border-color:var(--lf-ink);color:#fff}
+#game-app .menu-lineup .lf-workspace .plan-picker summary b{font-size:14px;color:#c9eaff}
+#game-app .menu-lineup .lf-workspace .tac-advanced-toggle b{font-size:13px;color:inherit}
+#game-app .menu-lineup .lf-workspace .tac-advanced-toggle[aria-expanded=true]{background:#e4eff9;border-color:#244c72}
+#game-app .menu-lineup .lf-workspace .tac-advanced-toggle:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#game-app .menu-lineup .lf-workspace .tac-advanced-toggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#game-app .menu-lineup .lf-workspace .tac-metrics{display:flex;align-items:center;gap:13px;flex-wrap:wrap;max-width:none;min-width:0;justify-content:flex-end;margin-left:auto}
+#game-app .menu-lineup .lf-workspace .tac-metrics>span{font-size:12px;display:flex;align-items:baseline;gap:4px;flex-direction:row}
+#game-app .menu-lineup .lf-workspace .tac-save-status{border-left:1px solid var(--lf-rule);padding-left:12px;margin:0;color:var(--lf-muted)}
+#game-app .menu-lineup .lf-workspace .tac-metrics b{font-size:15px}
+#game-app .menu-lineup .lf-workspace .tac-advanced{padding:12px;background:#fff;border:1px solid var(--lf-rule)}
+#game-app .menu-lineup .lf-workspace .lf-modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--lf-rule)}
+#game-app .menu-lineup .lf-workspace .lf-modes button{background:#fff;border:0;border-radius:0;min-height:42px;padding:7px 1px;color:var(--lf-ink);font:650 13px var(--frame-font);cursor:pointer}
+#game-app .menu-lineup .lf-workspace .lf-modes button[aria-pressed=true]{background:var(--lf-ink);color:#fff}
+#game-app .menu-lineup .lf-workspace .lf-mode-note{font-size:13px;margin:8px 0 10px;color:var(--lf-muted)}
+#game-app .menu-lineup .lf-workspace .team-tactical-fit{margin:0;padding:9px;background:#f3f7fb;border:0}
+#game-app .menu-lineup .lf-workspace .detail-tactics{border:0;padding:0;padding-top:12px}
+#game-app .menu-lineup .lf-workspace .detail-tactics h2{font-size:16px}
+#game-app .menu-lineup .lf-workspace .tac-pitch-panel{scroll-margin-top:152px}
+#game-app .menu-lineup .lf-workspace .tac-selected-player{background:var(--lf-ink);grid-template-columns:74px minmax(0,1fr);padding:9px 12px}
+#game-app .menu-lineup .lf-workspace .tac-selected-actions{display:flex;gap:6px;margin-top:6px}
+#game-app .menu-lineup .lf-workspace .tac-selected-actions button{flex:1;min-height:40px;border-radius:0;font:650 13px var(--frame-font);cursor:pointer}
+#game-app .menu-lineup .lf-workspace .tac-selected-actions .lf-swap{background:#e5eff7;color:#193855;border:1px solid #abc1d3}
+#game-app .menu-lineup .lf-workspace .individual-role{padding:10px 0 0;margin-top:10px;border:0;border-top:1px solid var(--lf-rule);background:#fff}
+#game-app .menu-lineup .lf-workspace .individual-role h3{font-size:13px;margin:0 0 7px}
+#game-app .menu-lineup .lf-workspace .role-options button{padding:7px 5px;line-height:1.45;white-space:normal}
+#game-app .menu-lineup .lf-workspace .lf-drawer{padding:0;margin:0;min-width:0;background:white;border:1px solid var(--lf-rule)}
+#game-app .menu-lineup .lf-workspace .lf-drawer>summary{display:flex;align-items:center;gap:10px;padding:10px 13px;min-height:46px;cursor:pointer;list-style:none;font-size:14px;font-weight:700;color:var(--lf-ink)}
+#game-app .menu-lineup .lf-workspace .lf-drawer>summary::-webkit-details-marker{display:none}
+#game-app .menu-lineup .lf-workspace .lf-drawer>summary span{margin-left:auto;font-size:12px;font-weight:500;color:var(--lf-muted)}
+#game-app .menu-lineup .lf-workspace .lf-drawer>summary:after{content:"+";color:var(--lf-muted);font-size:16px}
+#game-app .menu-lineup .lf-workspace .lf-drawer[open]>summary:after{content:"−"}
+#game-app .menu-lineup .lf-workspace .lf-drawer.lf-role{margin-top:5px;border:0}
+#game-app .menu-lineup .lf-workspace .lf-role>summary{font-size:13px;min-height:38px;padding:5px 0}
+#game-app .menu-lineup .lf-workspace .lf-kickers .fe-kickers{margin:0;padding:8px 12px;border:0}
+#game-app .menu-lineup .lf-workspace .tac-roster-filters{margin:0 10px 6px}
+#game-app .menu-lineup .lf-workspace .tac-roster-grid{margin:0 8px 8px;max-height:232px}
+#game-app .menu-lineup .lf-workspace :is(button,summary):focus-visible{outline:2px solid #3383c1;outline-offset:2px}
+@media(max-width:920px){
+ #game-app .menu-lineup .lf-workspace .tac-metrics{width:100%;justify-content:flex-start}
+ #game-app .menu-lineup .lf-workspace .tac-save-status{margin-left:auto}
+}
+@media(max-width:730px){
+ #game-app .career-shell .menu-lineup .lf-workspace .tac-formation-section{padding:7px;gap:6px 4px}
+ #game-app .menu-lineup .lf-workspace :is(.plan-picker summary,.tac-advanced-toggle,[data-action=auto-lineup]){flex:1 0 auto;padding:7px 5px;font-size:12px;gap:5px}
+ #game-app .menu-lineup .lf-workspace .tac-metrics{width:100%;align-items:center;justify-content:space-between;gap:5px;margin:0;padding:0 4px}
+ #game-app .menu-lineup .lf-workspace .tac-metrics>span{font-size:11px;gap:3px;flex-wrap:wrap}
+ #game-app .menu-lineup .lf-workspace .tac-metrics b{font-size:13px}
+ #game-app .menu-lineup .lf-workspace .tac-save-status{padding-left:7px;margin:0}
+ #game-app .menu-lineup .lf-workspace .plan-focus button{min-height:40px;padding:6px 8px}
+ #game-app .menu-lineup .lf-workspace .plan-focus{gap:4px}
+ #game-app .menu-lineup .lf-workspace .tac-advanced{padding:9px}
+ #game-app .menu-lineup .lf-workspace .lf-modes button{font-size:12px}
+ #game-app .career-shell .career-content .menu-lineup .coach-guide.coach-compact{grid-template-columns:auto 1fr auto;gap:8px;padding:8px}
+ #game-app .career-shell .career-content .menu-lineup .coach-guide.coach-compact .coach-guide-actions{grid-column:auto;flex-direction:column;gap:0}
+ #game-app .career-shell .career-content .menu-lineup .coach-guide.coach-compact .coach-guide-actions button{min-height:36px;padding:6px 9px;flex:none;min-width:0}
+}

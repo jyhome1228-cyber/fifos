@@ -1,0 +1,60 @@
+/* Keep the round and fitness visible when deciding whether to train. */
+#game-app .training-screen .training-heading{gap:12px;padding:0;margin:0 0 8px;min-height:40px;font-size:13px;color:#435c71}
+#game-app .training-screen .training-heading h1{font-size:16px;color:#122e49}
+#game-app .training-screen .training-heading span+span{border-left:1px solid #bbcbd9;padding-left:12px}
+#game-app .training-screen .training-heading button{margin-left:auto;border:0;border-radius:0;padding:0 14px;min-height:40px;background:#142f4b;color:white;font:inherit;font-weight:700;cursor:pointer}
+#game-app .training-screen .training-heading button:hover{background:#244f75}
+#game-app .training-screen .training-tabs button{font-size:13px;padding-inline:6px}
+#game-app .training-screen .growth-page .growth-header{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;padding-block:8px}
+#game-app .training-screen .growth-page .growth-header h2{font-size:15px}
+#game-app .training-screen .growth-page .growth-total{width:auto;justify-content:end}
+#game-app .training-screen .growth-page .growth-total :is(span,small){font-size:13px}
+#game-app .training-screen .growth-page .growth-total strong span{font-size:15px}
+#game-app .training-screen .growth-page :is(.growth-stat,.growth-filters button,.growth-player,.growth-ovr-progress,.pt-open,.talent-progress,.growth-player-hero,.growth-detail [data-growth-stat]){border-radius:0}
+#game-app .training-screen .growth-page .growth-identity .talent-progress{margin:0;padding:0;border:0;background:transparent;color:#b9e2fa;font-size:13px}
+#game-app .training-screen .growth-page .growth-allocate-title p{font-size:13px}
+#game-app .training-screen .growth-detail .pt-open:disabled{display:none}
+#game-app .training-screen .weekly-training header .week-note{font-size:13px;line-height:1.5;color:#3b546a;word-break:keep-all}
+#game-app .training-screen .weekly-training .week-status{flex:none;border-radius:0;font-size:13px}
+#game-app .training-screen .weekly-training .week-options button{border-radius:0;font-size:14px}
+#game-app .training-screen .weekly-training .week-options button :is(span,small){font-size:13px;word-break:keep-all}
+#game-app .training-screen .week-history summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:13px}
+#game-app .training-screen .training-position{display:none}
+#game-app .training-screen .training-condition .competition-head{margin-top:0}
+#game-app .training-screen .training-condition table :is(th,td){font-size:13px}
+@media(max-width:800px){
+ #game-app .training-screen .training-heading{gap:8px}
+ #game-app .training-screen .training-heading button{min-height:44px;padding-inline:9px}
+ #game-app .training-screen .training-heading span+span{padding-left:8px}
+ #game-app .training-screen .training-tabs button{flex:1 0 auto;padding-inline:3px}
+ #game-app .training-screen .growth-page .growth-roster{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+ #game-app .training-screen .growth-roster .growth-panel-title{display:none}
+ #game-app .training-screen .growth-roster :is(.growth-filters,.growth-table-heading){width:auto;margin:0;padding:0}
+ #game-app .training-screen .growth-roster .growth-sort{min-height:44px;font-size:13px}
+ #game-app .training-screen .growth-roster .growth-roster-list{grid-column:1/-1;min-width:0}
+ #game-app .training-screen .growth-player-hero .growth-identity strong{font-size:16px}
+ #game-app .training-screen .growth-page .growth-player-hero .growth-balance{padding-top:5px;margin-top:2px}
+}
+@media(max-width:650px){
+ #game-app .training-screen .training-condition .training-position{display:block;font-size:13px;color:#516575;font-weight:400}
+ #game-app .training-screen .training-condition table.menu-fitness tr{display:grid;grid-template-columns:minmax(0,1fr) 76px 74px;grid-template-rows:auto}
+ #game-app .training-screen .training-condition table.menu-fitness tr :is(td,th){grid-area:auto;padding:6px 2px;white-space:normal}
+ #game-app .training-screen .training-condition table.menu-fitness tr :is(td,th):is(:nth-child(2),:nth-child(3)){display:none}
+ #game-app .training-screen .training-condition table.menu-fitness .training-condition-player{gap:5px}
+}
+@media(max-width:360px){
+ #game-app .training-screen .training-heading{gap:5px}
+ #game-app .training-screen .training-heading button{padding-inline:6px}
+ #game-app .training-screen .training-tabs button{font-size:12px}
+ #game-app .training-screen .training-condition table.menu-fitness tr{grid-template-columns:minmax(0,1fr) 70px 64px}
+}
+/* A new career has no PT. Explain the first award once. */
+#game-app .training-screen .growth-header .growth-how { color:#405c74; font-size:13px; line-height:1.5; word-break:keep-all }
+#game-app .training-screen .growth-page .growth-header[data-has-points="false"] .growth-total,
+#game-app .training-screen .growth-header[data-has-points="true"] .growth-how,
+#game-app .training-screen .growth-player-hero[data-points="0"] + .growth-allocate-title [data-growth-state] { display:none }
+#game-app .training-screen .growth-player-points:not(.available) { visibility:hidden }
+@media(max-width:760px) {
+ #game-app .training-screen .growth-page .growth-header[data-has-points="false"] { display:block }
+ #game-app .training-screen .growth-page .growth-header[data-has-points="false"] h2 { margin-bottom:4px }
+}
