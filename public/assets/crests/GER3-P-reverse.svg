@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Illergrat Kempten crest">
+<path d="M200 18L356 108V292L200 382L44 292V108Z" fill="#E6DCBE" stroke="#557343" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 35L341 116V284L200 365L59 284V116Z" fill="none" stroke="#557343" stroke-width="2.5"/>
+<g fill="#557343" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700"><text x="200" y="106" font-size="27" letter-spacing="2">ILLERGRAT</text><text x="200" y="300" font-size="31" letter-spacing="2.5">KEMPTEN</text><text x="200" y="327" font-size="17" letter-spacing="4">1931</text></g>
+<path d="M77 226L142 155L175 183L220 124L317 226Z" fill="#557343"/>
+<path d="M142 155L159 172L141 180L128 174ZM220 124L251 156L231 152L218 163L200 150Z" fill="#E6DCBE"/>
+<path d="M78 242Q118 222 160 242T240 242T322 242M92 261Q132 244 170 261T246 261T308 261" stroke="#557343" fill="none" stroke-width="7" stroke-linecap="round"/>
+</svg>
