@@ -12,7 +12,7 @@ for(const name of files.filter(n=>/^portrait-clips.*\.json$/.test(n))){
  Object.assign(audit.offsetY,data.offsetY);
 }
 const ids=new Set(),slots=new Set(),base="https://forzaeleven.com/";
-let leagues=0,korean=0;
+let leagues=0,korean=0,japanese=0;
 for(const name of files.filter(n=>/-division-\d+\.json$/.test(n))){
  leagues++;
  for(const team of require("../data/"+name).teams)for(const player of team.players){
@@ -29,9 +29,11 @@ for(const name of files.filter(n=>/-division-\d+\.json$/.test(n))){
   slots.add(slot);
   if(player.nationality==="South Korea")korean++;
   if(src.includes("/korea-"))assert.equal(player.nationality,"South Korea",id);
+  if(src.includes("/japan-")){assert.equal(player.nationality,"Japan",id);japanese++;assert.match(f.guard,/clip-path:polygon/,id);}
   if(FEPortraitBoundaries[id]||src.includes("/korea-"))assert.match(f.guard,/clip-path:polygon/,id);
   assert.doesNotMatch(f.guard,/NaN|undefined|Infinity/,id);
  }
 }
 assert.ok(leagues>=17&&ids.size>=8118&&korean>=43);
-console.log({leagues,players:ids.size,slots:slots.size,korean});
+assert.equal(japanese,9);
+console.log({japanese,leagues,players:ids.size,slots:slots.size,korean});

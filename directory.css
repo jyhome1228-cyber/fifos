@@ -130,7 +130,7 @@
 .database-page .club-body{gap:2px;min-height:112px}.database-page .club-name{line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .database-page .club-ko{line-height:1.45}.database-page .club-bottom>span:first-child{min-width:0;overflow-wrap:anywhere;word-break:normal}
 .database-page .card-meta .card-nationality{grid-column:1/-1;overflow-wrap:anywhere;color:#466179;font-weight:650}
-.database-page .card-meta .card-club-name{line-height:1.4;color:#53677a;overflow:hidden;text-overflow:ellipsis}
+.database-page .card-meta .card-club-name{line-height:1.4;color:#53677a;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .database-page .player-card .card-meta{align-content:start;min-height:72px;padding:8px 10px}
 .database-page .card-squad .player-card .card-meta{min-height:54px}
 .database-page .player-card .card-art .card-name strong{letter-spacing:-.025em}

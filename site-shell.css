@@ -43,7 +43,7 @@ body.portal-design :is(.hero-desc,.rival-card p,.history p,.note-body p,.guide-s
   line-break:strict;
 }
 body.portal-design :is(main,article,section) :is(h1,h2,h3,h4,.note-title,.hero-message,.rival-title),
-body.portal-design :is(.hero-desc,.home-note-copy p,.rival-card p,.guide-three p,.guide-feature-copy p,.home-guide p) {
+body.portal-design :is(main, .portal-main, .reader, .rival-card) :is(.hero-desc,.home-note-copy p,.rival-card p,.guide-three p,.guide-feature-copy p,.home-guide p,.event-help p,.guide-hero-copy p,.guide-steps p,.guide-start-rules p,#match p,.guide-flow span,.guide-feature-pack p,.guide-trade p,.guide-compare p,.reader p,.support-grid p,#environment p) {
   word-break:keep-all;
   overflow-wrap:anywhere;
   text-wrap:balance;
