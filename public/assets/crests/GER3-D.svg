@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Fachwerktor Celle — 1926</title>
+<path d="M200 10C294 10 363 64 363 146V256L200 387 37 256V146C37 64 106 10 200 10Z" fill="#A44832" stroke="#E8D6B5" stroke-width="9" stroke-linejoin="round"/>
+<path d="M200 29C284 29 345 77 345 146V247L200 364 55 247V146C55 77 116 29 200 29Z" fill="none" stroke="#E8D6B5" stroke-width="2.5"/>
+<g fill="#E8D6B5" font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
+<text x="200" y="91" font-size="26" letter-spacing="1.2">FACHWERKTOR</text>
+<text x="200" y="305" font-size="27" letter-spacing="4">CELLE</text>
+<text x="200" y="330" font-size="17" letter-spacing="3">1926</text>
+</g>
+<!-- Original timber facade and central arched passage. -->
+<path d="M84 179L200 113 316 179H296V269H104V179Z" fill="#E8D6B5"/>
+<path d="M200 126L284 174H116Z" fill="#A44832"/>
+<g stroke="#A44832" stroke-width="9" fill="none">
+<path d="M118 189H282M118 224H282M147 180V261M253 180V261"/>
+<path d="M119 192L146 222M148 192L120 222M254 192L281 222M281 192L254 222"/>
+</g>
+<path d="M170 269V229C170 212 183 199 200 199S230 212 230 229V269Z" fill="#A44832"/>
+<path d="M76 274H324" fill="none" stroke="#E8D6B5" stroke-width="4" stroke-linecap="round"/>
+</svg>
