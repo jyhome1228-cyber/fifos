@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Aironi della Maremma — Grosseto</title>
+<circle cx="200" cy="200" r="187" fill="#557C42" stroke="#F4D6A1" stroke-width="8"/>
+<circle cx="200" cy="200" r="170" fill="none" stroke="#F4D6A1" stroke-width="2.5"/>
+<g text-anchor="middle" fill="#F4D6A1" font-family="Arial,Helvetica,sans-serif" font-weight="800">
+<text x="200" y="74" font-size="32" letter-spacing="5">AIRONI</text>
+<text x="200" y="94" font-size="13" letter-spacing="3">DELLA</text>
+<text x="200" y="333" font-size="28" letter-spacing="2.5">MAREMMA</text>
+<text x="200" y="354" font-size="16" letter-spacing="2">1931</text>
+</g>
+<!-- Original stylized heron in the wetland, with a slender S-shaped neck and sharp bill. -->
+<g fill="#F4D6A1">
+<path d="M87 235C112 202 147 191 191 193C204 195 215 192 218 181C222 167 213 157 224 137C237 112 260 112 274 123L312 132 272 139C257 136 244 145 242 156C239 169 250 178 245 197C237 223 210 250 163 254C133 257 105 249 87 235Z"/>
+<path d="M177 248L172 270 163 280 188 280 194 249ZM209 244L210 270 202 280 226 280 224 234Z"/>
+<path d="M91 282Q137 270 182 282T270 282L271 289Q226 280 181 291T90 289Z"/>
+
+</g>
+<path d="M115 233Q151 212 205 205Q186 240 148 242" stroke="#557C42" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="260" cy="128" r="3.4" fill="#557C42"/>
+<circle cx="54" cy="200" r="4" fill="#F4D6A1"/><circle cx="346" cy="200" r="4" fill="#F4D6A1"/>
+</svg>
