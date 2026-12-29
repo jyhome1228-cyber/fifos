@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="title">
+<title id="title">Faro dei Due Mari — FDM</title>
+<!-- Original nautical roundel with twin sea divisions -->
+<circle cx="200" cy="200" r="188" fill="#183C77" stroke="#C04435" stroke-width="9"/>
+<circle cx="200" cy="200" r="172" fill="none" stroke="#F4ECDD" stroke-width="2.4"/>
+<path fill="#F4ECDD" d="M92 64h43v11h-30v12h24v11h-24v19H92Zm62 0h19q32 0 32 26.5T173 117h-19Zm12 11v31h7q20 0 20-15.5T173 75Zm58-11h13l20 29 20-29h13v53h-12V85l-21 28-21-28v32h-12Z" fill-rule="evenodd" transform="translate(9 8)"/>
+<!-- Light beams and lighthouse body -->
+<g fill="#C04435">
+<path d="M82 166l93-19v20l-93 14Z"/>
+<path d="M318 166l-93-19v20l93 14Z"/>
+</g>
+<g fill="#F4ECDD">
+<path d="M174 153 200 124 226 153Z"/>
+<path fill-rule="evenodd" d="M177 159h46v31h-46Zm12 7v17h22v-17Z"/>
+<path d="M171 196h58v10h-58Z"/>
+<path fill-rule="evenodd" d="M183 212h34l11 76h-56Zm13 16v22h8v-22Zm-6 35v25h20v-25Z"/>
+<path d="M164 289h72v12h-72Z"/>
+</g>
+<!-- Two separate sea currents, echoing the divided bay -->
+<g fill="none" stroke="#F4ECDD" stroke-width="7" stroke-linecap="round">
+<path d="M72 251q18-8 36 0t36 0"/>
+<path d="M256 251q18-8 36 0t36 0"/>
+<path d="M91 274q16-8 32 0t32 0"/>
+<path d="M245 274q16-8 32 0t32 0"/>
+<path d="M109 313q21-8 42 0t42 0 42 0 42 0"/>
+</g>
+<text x="200" y="349" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#F4ECDD">1932</text>
+</svg>
