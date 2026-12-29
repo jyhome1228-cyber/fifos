@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Rose del Topino — Foligno</title>
+<path d="M200 12L358 67V231C358 298 294 352 200 388C106 352 42 298 42 231V67Z" fill="#A54362" stroke="#F1E4D1" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 31L340 80V230C340 287 286 337 200 369C114 337 60 287 60 230V80Z" fill="none" stroke="#F1E4D1" stroke-width="2.4" stroke-linejoin="round"/>
+<g text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#F1E4D1">
+<text x="200" y="91" font-size="35" letter-spacing="5">ROSE</text>
+<text x="200" y="116" font-size="21" letter-spacing="2">DEL TOPINO</text>
+<text x="200" y="324" font-size="21" letter-spacing="4">FOLIGNO</text>
+<text x="200" y="345" font-size="16" letter-spacing="2">1927</text>
+</g>
+<!-- Original stylized rose with geometric petals, leaves, and the Topino river. -->
+<g fill="#F1E4D1">
+<path d="M200 138C217 119 243 127 246 147C266 139 284 161 269 182C293 194 282 219 262 224C267 248 242 260 222 243C213 264 184 263 177 244C157 260 133 246 138 225C114 220 108 194 129 182C115 161 135 140 155 147C158 127 184 119 200 138Z"/>
+<path d="M200 246C186 259 163 260 148 249C149 267 172 277 195 271L200 280L205 271C228 277 251 267 252 249C237 260 214 259 200 246Z"/>
+</g>
+<g stroke="#A54362" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M200 142C210 161 226 155 239 151C237 173 257 177 265 183C245 191 251 211 260 222C235 222 231 239 222 243C211 228 188 228 177 244C170 227 155 221 139 224C148 210 149 192 130 182C150 177 161 166 155 149C171 152 190 159 200 142Z"/>
+<path d="M200 165C223 157 243 185 227 204C211 222 181 216 174 195C167 177 185 163 200 165Z"/>
+<path d="M198 177C185 174 183 191 196 197C207 203 217 192 210 181"/>
+</g>
+<path d="M104 291Q151 279 200 291T296 291" stroke="#F1E4D1" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M125 303Q162 294 200 303T275 303" stroke="#F1E4D1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>
