@@ -33,7 +33,7 @@ try{
   await page.locator('#player-results .player-card').first().click();
   const story=await verifyDossier(page,'#player-dialog .fe-story-dossier');
   assert.doesNotMatch(await story.innerText(),/커리어 성장 특성/);
-  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry,.fe-player-plan,.plan-desk,.plan-review').count(),0);
+  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry,.fe-player-plan,.plan-desk,.plan-review,.fe-player-events,.player-event-desk').count(),0);
   await page.screenshot({path:'player-stories-portal-'+leagueId+'-'+w+'.png'});
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(id=>typeof leagues!=='undefined'&&leagues.some(l=>l.id===id&&l.ready)&&!!window.FORZAPlayerStories,leagueId,{timeout:120000});
@@ -75,6 +75,15 @@ try{
   await planPanel.waitFor({state:'visible'});
   assert.match(await planPanel.innerText(),/맞춤 육성 계획/);
   assert.ok(await planPanel.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  await page.locator('#squad-player-dialog [data-profile-view="events"]').click();
+  const eventsPanel=page.locator('#squad-player-dialog .fe-player-events');
+  await eventsPanel.waitFor({state:'visible'});
+  assert.match(await eventsPanel.innerText(),/선수 관계 · 성장 이벤트/);
+  assert.match(await eventsPanel.innerText(),/아직 저장된 개인 이벤트/);
+  assert.match(await eventsPanel.innerText(),/감독 신뢰도/);
+  assert.ok(await eventsPanel.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  assert.equal(await planPanel.isVisible(),false);
+  await page.screenshot({path:'player-stories-events-'+leagueId+'-'+w+'.png'});
   await page.locator('#squad-player-dialog [data-profile-view="value"]').click();
   if(leagueId==='ENG3'){
    await page.locator('#squad-player-dialog [data-compare-action="toggle"]').click();
@@ -93,7 +102,7 @@ try{
    const external=report.locator('.fe-player-value');
    assert.match(await external.innerText(),/잠재력 미확인/);
    assert.doesNotMatch(await external.innerText(),/내 구단 기존 육성 기준|실제 경기·훈련 확인/);
-   assert.equal(await report.locator('[data-profile-view="plan"],.fe-player-plan').count(),0);
+   assert.equal(await report.locator('[data-profile-view="plan"],.fe-player-plan,[data-profile-view="events"],.fe-player-events').count(),0);
    await report.locator('[data-compare-action="toggle"]').click();
    await report.locator('[data-compare-action="open"]').click();
    const comparison=page.locator('#player-compare-dialog[open]');
@@ -180,7 +189,16 @@ try{
    assert.equal(await page.evaluate(id=>FIFOSDevelopment.read(state.career).focus.includes(id),planId),true);
    assert.ok(await plan.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
    await page.screenshot({path:'player-stories-plan-'+leagueId+'-'+w+'.png'});
-   await ownProfile.locator('[data-action="close-player"]').click();
+   await ownProfile.locator('[data-profile-view="events"]').click();
+   let eventView=page.locator('dialog.squad-dialog[open] .fe-player-events');
+   await eventView.getByRole('button',{name:'선수 면담 시작'}).click();
+   await eventView.getByRole('button',{name:'다음 선발 약속'}).waitFor({state:'visible'});
+   await eventView.getByRole('button',{name:'다음 선발 약속'}).click();
+   await eventView.locator('.player-event-row').first().waitFor({state:'visible'});
+   assert.match(await eventView.innerText(),/다음 경기 선발 약속 진행 중/);
+   assert.match(await eventView.locator('.player-event-row').innerText(),/선발 약속/);
+   assert.equal(await page.evaluate(id=>FORZAPlayerEvents.ownEvents(state.career,id)[0]?.type,planId),'manager-response');
+   await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
    // Run the existing quick-match engine and the exact ordinary league
    // settlement path (not a fabricated result), then read the saved plan.
    const played=await page.evaluate(async id=>{
@@ -191,6 +209,15 @@ try{
     const r=FORZAPlayerPlan.get(state.career,id),q=r.records[0];return {n:r.records.length,minutes:q?.minutes,round:q?.round,performance:q?.performance,hasTraining:Object.hasOwn(q,'training'),saved:FORZAPlayerPlan.get(core.read(careerStorage()).find(x=>x.id===c.id),id)?.records.length};
    },planId);
    assert.equal(played.n,1);assert.equal(played.saved,1);assert.equal(played.round,1);
+   const encounter=await page.evaluate(id=>{const c=state.career,e=FORZAPlayerEvents.ownEvents(c,id),d=FORZAPlayerEvents.read(c);return {types:e.map(x=>x.type),matches:d.seq,ids:new Set(d.events.map(x=>x.id)).size,total:d.events.length};},planId);
+   assert.ok(encounter.types.some(x=>['promise-kept','promise-broken'].includes(x)));
+   assert.ok(encounter.types.includes('manager-response'));assert.equal(encounter.matches,1);assert.equal(encounter.ids,encounter.total);
+   const eventDesk=page.locator('.player-event-desk [data-event-open][data-pid="'+planId+'"]');
+   await eventDesk.waitFor({state:'visible'});await eventDesk.click();eventView=page.locator('dialog.squad-dialog[open] .fe-player-events');
+   await eventView.waitFor({state:'visible'});assert.match(await eventView.innerText(),/약속 이행|약속 불이행/);
+   assert.ok(await eventView.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+   await page.screenshot({path:'player-stories-events-outcome-'+leagueId+'-'+w+'.png'});
+   await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
    assert.ok(Number.isFinite(played.minutes)&&played.minutes>=0);
    assert.ok(played.hasTraining);
    assert.ok(played.performance===null||Number.isFinite(played.performance));
@@ -214,6 +241,7 @@ try{
    await page.locator('[data-save="story-qa"]').click();
    await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
    assert.equal(await page.evaluate(id=>FORZAPlayerPlan.get(state.career,id)?.records.length,planId),1);
+   assert.deepEqual(await page.evaluate(id=>FORZAPlayerEvents.ownEvents(state.career,id).map(x=>x.type),planId),encounter.types);
    await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
    await page.locator('[data-training-section="team"]').click();
    await page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]').click();
