@@ -28,6 +28,9 @@ on:
       - 'tests/player-traits-balance.test.cjs'
       - 'game/lineup.js'
       - 'game/player-trait*.js'
+      - 'game/player-journey.js'
+      - 'game/player-journey.css'
+      - 'tests/player-journey.test.cjs'
       - 'game/ai.js'
       - 'game/order-worker.js'
       - 'game/match.js'
@@ -52,6 +55,7 @@ jobs:
         with:
           node-version: 22
       - run: node tests/player-stories.test.cjs
+      - run: node tests/player-journey.test.cjs
       - run: node tests/player-traits.test.cjs
       - run: node tests/player-traits-balance.test.cjs
   browser:

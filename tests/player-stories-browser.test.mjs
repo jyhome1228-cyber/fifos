@@ -33,6 +33,7 @@ try{
   await page.locator('#player-results .player-card').first().click();
   const story=await verifyDossier(page,'#player-dialog .fe-story-dossier');
   assert.doesNotMatch(await story.innerText(),/커리어 성장 특성/);
+  assert.equal(await page.locator('.fe-player-journey').count(),0);
   await page.screenshot({path:'player-stories-portal-'+leagueId+'-'+w+'.png'});
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(id=>typeof leagues!=='undefined'&&leagues.some(l=>l.id===id&&l.ready)&&!!window.FORZAPlayerStories,leagueId,{timeout:120000});
@@ -52,6 +53,14 @@ try{
   assert.match(await gameStory.innerText(),/로컬보이/);
   assert.ok(await page.evaluate(id=>FIFOSPlayerTraits.entries(id).length>=3&&FIFOSPlayerTraits.entries('PACK-'+id).length===FIFOSPlayerTraits.entries(id).length,playerId));
   await page.screenshot({path:'player-stories-game-'+leagueId+'-'+w+'.png'});
+  await page.locator('#squad-player-dialog [data-profile-view="journey"]').click();
+  const journey=page.locator('#squad-player-dialog .fe-player-journey');
+  await journey.waitFor({state:'visible'});
+  assert.match(await journey.innerText(),/훈련 및 성장 기록/);
+  assert.match(await journey.innerText(),/아직 완료한 경기가 없습니다/);
+  assert.ok(await journey.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  assert.equal(await gameStory.isVisible(),false);
+  await page.screenshot({path:'player-stories-journey-'+leagueId+'-'+w+'.png'});
   await page.close();
  }
  assert.deepEqual(errors,[]);
