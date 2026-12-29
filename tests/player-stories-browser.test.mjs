@@ -33,7 +33,7 @@ try{
   await page.locator('#player-results .player-card').first().click();
   const story=await verifyDossier(page,'#player-dialog .fe-story-dossier');
   assert.doesNotMatch(await story.innerText(),/커리어 성장 특성/);
-  assert.equal(await page.locator('.fe-player-journey,.fe-player-value').count(),0);
+  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry').count(),0);
   await page.screenshot({path:'player-stories-portal-'+leagueId+'-'+w+'.png'});
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(id=>typeof leagues!=='undefined'&&leagues.some(l=>l.id===id&&l.ready)&&!!window.FORZAPlayerStories,leagueId,{timeout:120000});
@@ -69,7 +69,10 @@ try{
   assert.ok(await value.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
   assert.equal(await journey.isVisible(),false);
   await page.screenshot({path:'player-stories-value-'+leagueId+'-'+w+'.png'});
+  assert.equal(await page.locator('#squad-player-dialog [data-compare-action="toggle"]').count(),1);
   if(leagueId==='ENG3'){
+   await page.locator('#squad-player-dialog [data-compare-action="toggle"]').click();
+   assert.equal(await page.locator('#squad-player-dialog [data-compare-action="toggle"]').getAttribute('aria-pressed'),'true');
    await page.locator('#squad-player-dialog [data-action="close-player"]').click();
    const candidate=await page.evaluate(()=>{const c=state.career,l=leagues.find(l=>l.id===c.leagueId),t=l.teams.find(t=>t.id!==c.clubId),p=t.players.find(p=>p.age<=23)||t.players[0];return {id:p.id,teamId:t.id,overall:p.overall};});
    await page.locator('.career-nav [data-tab="market"]').evaluate(b=>b.click());
@@ -84,6 +87,18 @@ try{
    const external=report.locator('.fe-player-value');
    assert.match(await external.innerText(),/잠재력 미확인/);
    assert.doesNotMatch(await external.innerText(),/내 구단 기존 육성 기준|실제 경기·훈련 확인/);
+   await report.locator('[data-compare-action="toggle"]').click();
+   await report.locator('[data-compare-action="open"]').click();
+   const comparison=page.locator('#player-compare-dialog[open]');
+   await comparison.waitFor();
+   const candidatePotential=comparison.locator('[data-compare-row="potential"] [data-compare-id="'+candidate.id+'"]');
+   assert.equal(await candidatePotential.innerText(),'미확인');
+   assert.equal(await comparison.locator('thead th[data-compare-id]').count(),2);
+   assert.equal(await comparison.locator('[data-compare-row="training"] [data-compare-id="'+candidate.id+'"]').innerText(),'타 구단 미집계');
+   assert.match(await comparison.locator('[data-compare-row="legacy"] [data-compare-id="'+playerId+'"]').innerText(),/로컬보이/);
+   await comparison.locator('[data-compare-action="close"]').click();
+   await comparison.waitFor({state:'hidden'});
+   assert.equal(await report.isVisible(),true);
    await report.locator('[data-action="close-player"]').click();
    // A real 2-match scout settlement, not a fabricated completed report.
    await page.evaluate(({id,teamId})=>{const c=state.career,t=byClub(teamId),own=byClub(c.clubId),f={round:1,home:c.clubId,away:teamId,homeGoals:0,awayGoals:0,report:{fitness:{home:[]}}};let next=FIFOSDevelopment.scout(c,t,id);next=FIFOSDevelopment.settle(next,f,'qa19|1',own);next=FIFOSDevelopment.settle(next,f,'qa19|2',own);core.update(careerStorage(),c,next);state.career=next;readSaves();render();},candidate);
@@ -94,6 +109,11 @@ try{
    await report.locator('.fe-player-value').waitFor({state:'visible'});
    assert.match(await report.locator('.fe-player-value').innerText(),/1차 관찰 완료/);
    assert.match(await report.locator('.value-index').innerText(),/\d+ \/ 100/);
+   await report.locator('[data-compare-action="open"]').click();
+   await comparison.waitFor();
+   assert.match(await candidatePotential.innerText(),/\d+–\d+/);
+   await comparison.locator('[data-compare-action="close"]').click();
+   await comparison.waitFor({state:'hidden'});
    await report.locator('[data-action="close-player"]').click();
    await page.locator('.scout-query [name="order"]').selectOption('value');
    await page.locator('.scout-query [name="league"]').selectOption('ENG3');
@@ -104,6 +124,30 @@ try{
    const training=page.locator('.value-desk[aria-label="집중 육성 후보"]');
    await training.waitFor({state:'visible'});
    assert.ok(await training.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+   const otherOwn=training.locator('[data-value-open]:not([data-pid="'+playerId+'"])');
+   assert.ok(await otherOwn.count()>=2);
+   await otherOwn.first().click();
+   let ownProfile=page.locator('dialog.squad-dialog[open]');
+   await ownProfile.locator('[data-compare-action="toggle"]').click();
+   await ownProfile.locator('[data-action="close-player"]').click();
+   await otherOwn.nth(1).click();
+   ownProfile=page.locator('dialog.squad-dialog[open]');
+   assert.equal(await ownProfile.locator('[data-compare-action="toggle"]').isDisabled(),true);
+   await ownProfile.locator('[data-compare-action="open"]').click();
+   await comparison.waitFor();
+   assert.equal(await comparison.locator('thead th[data-compare-id]').count(),3);
+   assert.ok(await comparison.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+   assert.ok(await comparison.locator('.compare-table-scroll').evaluate(e=>e.scrollHeight>e.clientHeight));
+   if(mobile)assert.ok(await comparison.locator('.compare-table-scroll').evaluate(e=>e.scrollWidth>e.clientWidth));
+   await page.screenshot({path:'player-stories-compare-'+leagueId+'-'+w+'.png'});
+   await comparison.locator('[data-compare-action="remove"]').first().click();
+   assert.equal(await comparison.locator('thead th[data-compare-id]').count(),2);
+   await comparison.locator('[data-compare-action="clear"]').click();
+   assert.match(await comparison.innerText(),/비교할 선수를 선택하세요/);
+   await comparison.locator('[data-compare-action="close"]').click();
+   await comparison.waitFor({state:'hidden'});
+   assert.equal(await ownProfile.locator('[data-compare-action="toggle"]').isDisabled(),false);
+   await ownProfile.locator('[data-action="close-player"]').click();
   }
   await page.close();
  }

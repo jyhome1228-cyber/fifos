@@ -1,0 +1,58 @@
+#game-app .compare-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;margin:0 0 10px;border:1px solid #d5dfea;background:#fff;color:#172c46}
+.compare-entry p{margin:0;min-width:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.compare-entry b{font-size:14px}.compare-entry p span{font-size:11px;color:#536577}
+#game-app .compare-entry button,#game-app .compare-profile-controls button,#game-app .compare-header button,#game-app .compare-player-head button{border:1px solid #aebfd0;background:#fff;color:#17344f;padding:7px 10px;min-height:32px;border-radius:0;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+#game-app .compare-entry button:hover,#game-app .compare-profile-controls button:hover,#game-app .compare-player-head button:hover{background:#eef3f8;color:#17344f}
+#game-app .compare-profile-controls button[aria-pressed="true"]{background:#163653;color:#fff;border-color:#163653}
+#game-app .compare-profile-controls button:disabled{background:#e6ebf0;color:#586b7c;cursor:default}
+.compare-profile-controls{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:7px 11px;border-bottom:1px solid #d5dfea;background:#f5f7f9}
+.compare-profile-controls [data-compare-count],.compare-entry [data-compare-count]{font-variant-numeric:tabular-nums;margin-left:3px}
+#game-app dialog.fe-compare-dialog{padding:0;width:min(1040px,calc(100vw - 28px));max-width:calc(100vw - 28px);height:auto;max-height:min(88dvh,840px);margin:auto;border:1px solid #9aacbf;background:#fff;color:#172c46;overflow:hidden;box-shadow:0 14px 44px #07172b55;border-radius:0}
+#game-app dialog.fe-compare-dialog[open]{display:flex;flex-direction:column}
+.fe-compare-dialog::backdrop{background:#09192cb0}
+.compare-header{background:linear-gradient(105deg,#0b223c,#204a69);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;flex:0 0 auto}
+.compare-header h2{margin:0;font-size:17px;line-height:1.25}.compare-header span{font-size:11px;color:#d6e6f4}.compare-header-actions{display:flex;gap:5px}
+#game-app .compare-header button{font-size:11px;background:#ffffff14;border:1px solid #a7bed2;color:#fff}
+#game-app .compare-header button:hover{background:#fff;color:#172c46}
+.compare-caption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;padding:9px 14px;background:#f3f6fa;color:#3d536b;font-size:11px;line-height:1.4;border-bottom:1px solid #d5dfea;flex:0 0 auto}
+.compare-table-scroll{overflow:auto;min-height:0;min-width:0;flex:1 1 auto;overscroll-behavior:contain;scrollbar-color:#9badc0 #eef2f6}
+.compare-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px;font-variant-numeric:tabular-nums;color:#172c46;min-width:652px}
+.compare-table .compare-label-col{width:132px}
+.compare-table th,.compare-table td{padding:8px 9px;text-align:left;vertical-align:top;border-right:1px solid #dce4ec;border-bottom:1px solid #dce4ec;background:white;overflow-wrap:anywhere}
+.compare-table thead th{position:sticky;top:0;z-index:3;background:#f7f9fb;vertical-align:top}
+.compare-table thead th:first-child{left:0;z-index:4;background:#edf2f7}
+.compare-table tbody th[scope="row"]{position:sticky;left:0;z-index:2;background:#f6f8fa;color:#2a4059;font-weight:700}
+.compare-table tr.compare-row-group th{background:#203953;color:#fff;font-size:12px;font-weight:750;padding:7px 9px}
+.compare-table .compare-leading{background:#e8f1f8;color:#163f65;font-weight:800}
+.compare-player-head{display:grid;justify-items:start;gap:3px;min-width:0}
+.compare-player-head b{font-size:14px;line-height:1.3}.compare-player-head small,.compare-player-head span{font-size:10px;color:#536577;font-weight:500}
+#game-app .compare-player-head button{padding:4px 8px;min-height:25px;font-size:10px;margin-top:3px}
+.compare-portrait{width:58px;height:58px;position:relative;overflow:hidden;background:#e9eff5}
+#game-app .compare-portrait .squad-portrait{width:100%;height:100%;position:relative;display:block;overflow:hidden;aspect-ratio:1!important}
+#game-app .compare-portrait .squad-sprite{position:absolute;max-width:none;max-height:none}
+.compare-muted{color:#687a8b;font-size:11px}
+.compare-traits{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.compare-trait{display:flex;min-width:0;align-items:flex-start;gap:4px;line-height:1.3}
+.compare-trait img{flex:0 0 24px;width:24px;height:24px}
+.compare-trait span{min-width:0}.compare-trait b,.compare-trait small{display:block;font-size:10px;overflow-wrap:anywhere}
+.compare-trait small{color:#536577;font-weight:500}
+.compare-trait.risk small{color:#9e3c35}
+.compare-foot{padding:8px 14px;font-size:10px;line-height:1.45;background:#f3f6fa;color:#536577;border-top:1px solid #d5dfea;flex:0 0 auto}
+.compare-empty{padding:24px 15px;min-height:140px}.compare-empty h3{font-size:14px;margin:0 0 8px}.compare-empty p{font-size:12px;line-height:1.5;color:#536577;margin:0}
+@media(max-width:700px){
+ #game-app .compare-entry{padding:8px;align-items:center}.compare-entry p{display:grid;gap:3px}
+ .compare-entry p span{font-size:10px}
+ .compare-profile-controls{justify-content:stretch;padding:6px 8px}
+ #game-app .compare-profile-controls button{flex:1;font-size:11px}
+ #game-app dialog.fe-compare-dialog{width:calc(100vw - 14px);max-width:calc(100vw - 14px);max-height:90dvh}
+ .compare-header{padding:9px 10px}.compare-caption{padding:7px 9px;font-size:10px}
+ .compare-table{min-width:481px;font-size:11px}
+ .compare-table .compare-label-col{width:85px}
+ .compare-table th,.compare-table td{padding:6px 6px}
+ .compare-player-head b{font-size:12px}
+ .compare-portrait{width:46px;height:46px}
+ .compare-foot{padding:6px 9px;font-size:10px}
+}
+
+.compare-table.compare-1{min-width:292px}.compare-table.compare-2{min-width:472px}
+@media(max-width:700px){.compare-table.compare-1{min-width:217px}.compare-table.compare-2{min-width:349px}}

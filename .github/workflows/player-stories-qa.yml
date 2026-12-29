@@ -32,6 +32,9 @@ on:
       - 'game/player-journey.css'
       - 'game/player-value.js'
       - 'game/player-value.css'
+      - 'game/player-compare.js'
+      - 'game/player-compare.css'
+      - 'tests/player-compare.test.cjs'
       - 'tests/player-value.test.cjs'
       - 'tests/player-journey.test.cjs'
       - 'game/ai.js'
@@ -60,6 +63,7 @@ jobs:
       - run: node tests/player-stories.test.cjs
       - run: node tests/player-journey.test.cjs
       - run: node tests/player-value.test.cjs
+      - run: node tests/player-compare.test.cjs
       - run: node tests/player-traits.test.cjs
       - run: node tests/player-traits-balance.test.cjs
   browser:
