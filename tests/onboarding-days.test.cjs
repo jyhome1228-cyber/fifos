@@ -12,20 +12,24 @@ test("KST rollover, repeat login and skipped dates advance one day only",()=>{
  assert.equal(M.visit(c,date-1),c);c=M.visit(c,date+8*day);assert.equal(M.dailyStatus(c).day,3);
  assert.equal(M.dailyStatus(c).rows[0].open,true);assert.equal(M.dailyStatus(c).rows[3].open,false);
 });
-test("all seven milestones use real saved action ledgers and grant each pack once",()=>{
+test("all seven milestones use real saved action ledgers and grant active EP rewards once and preserve old receipts",()=>{
  let c=M.visit(add(career(),1),date);assert.equal(M.dailyStatus(c).rows[0].progress,0);
- c=add(c);c=M.claimDaily(c,"day1");assert.equal(P.freeCount(c,"premium"),1);
+ c=add(c);c=M.claimDaily(c,"day1");assert.equal(P.freeCount(c,"premium"),0);assert.equal(M.totals(c).ep,1000);
  c=M.visit(c,date+day);c=add(c,2);c=M.claimDaily(c,"day2");
  c=M.visit(c,date+2*day);c={...c,growth:{allocations:{P1:{pace:1}}}};c=M.claimDaily(c,"day3");
- c=M.visit(c,date+3*day);c={...c,specialPacks:{history:[{packId:"premium",playerId:"P1",matchKey:M.packKeys(c,"premium")[0]}]}};c=M.claimDaily(c,"day4");
+ c=M.visit(c,date+3*day);c=add(c);c=M.claimDaily(c,"day4");
  c=M.visit(c,date+4*day);c=add(c);c=M.claimDaily(c,"day5");
  c=M.visit(c,date+5*day);c=add(c,1,3);c=M.claimDaily(c,"day6");
  c=M.visit(c,date+6*day);c=add(c,3);c=M.claimDaily(c,"day7");
  c=JSON.parse(JSON.stringify(c));assert.equal(M.dailyStatus(c).claimed,7);assert.equal(M.visit(c,date+10*day),c);
- assert.deepEqual(M.totals(c),{tickets:20,ep:1000,packs:{premium:1,sc60:1,sc70:1,legendary:1,special85:1}});
+ assert.deepEqual(M.totals(c),{tickets:0,ep:8000,packs:{}});
  for(const m of M.DAYS)assert.throws(()=>M.claimDaily(c,m.id));
- for(const id of ["sc60","sc70","legendary","special85"])assert.equal(P.freeCount(c,id),1,id);
- assert.equal(P.freeCount(c,"premium"),0);assert.equal(E.earned(c)-E.earned({...c,onboardingDays:undefined}),1000);assert.equal(P.earned(c).total-P.earned({...c,onboardingDays:undefined}).total,20);
+ for(const id of ["premium","sc60","sc70","legendary","special85"])assert.equal(P.freeCount(c,id),0,id);
+ const blank={...c,onboardingDays:undefined,fmMissionRewards:undefined};
+ assert.equal(E.earned(c)-E.earned(blank),8000);assert.equal(P.earned(c).total-P.earned(blank).total,0);
+ const legacy={...c,fmMissionRewards:undefined};
+ assert.deepEqual(M.totals(legacy),{tickets:20,ep:1000,packs:{premium:1,sc60:1,sc70:1,legendary:1,special85:1}});
+ for(const m of M.DAYS)assert.throws(()=>M.claimDaily(legacy,m.id));
 });
 test("earlier unfinished days remain available and fold preferences are independent",()=>{
  let c=M.visit(career(),date);c=M.visit(c,date+day);c=add(c,2);assert.equal(M.dailyStatus(c).rows[0].done,true);c=M.claimDaily(c,"day1");
