@@ -94,7 +94,7 @@ const button=(label,action,classes="button",disabled=false)=>'<button type="butt
 
 // The tutorial follows actual match state, not a separate saved progress flag.
 function firstMatchGuideActive(c){
- if(!c||c.seasonHistory?.length||c.seasonCarry?.matches>0)return false;
+ if(!c||c.seasonHistory?.length||c.seasonCarry?.matches>0||c.welcomeTour?.version===2&&c.welcomeTour.step>=6)return false;
  if(window.FIFOSOnboardingMissions?.facts?.(c)?.match)return false;
  return !(c.fixtures||[]).some(f=>[f.home,f.away].includes(c.clubId)&&match.played(f));
 }
@@ -108,7 +108,14 @@ const FIRST_MATCH_HINTS={
 };
 function firstMatchAction(html,key,enabled){
  if(!enabled||!FIRST_MATCH_HINTS[key])return html;
- return html.replace("<button ",'<button aria-describedby="first-match-step-tip" data-first-match-target="'+key+'" ')+'<p class="first-match-step-tip" id="first-match-step-tip" role="status" data-guide-step="'+key+'"><strong>첫 경기 안내</strong><span>'+FIRST_MATCH_HINTS[key]+'</span></p>';
+ return html.replace("<button ",'<button aria-describedby="first-match-step-tip" data-first-match-target="'+key+'" ')+'<p class="first-match-step-tip" id="first-match-step-tip" role="status" data-guide-step="'+key+'"><strong>수석 코치</strong><span>'+FIRST_MATCH_HINTS[key]+'</span></p>';
+}
+function coachBrief(copy,stage){
+ return '<aside class="coach-entry-note" aria-label="수석 코치 안내"><strong>수석 코치</strong><span>'+esc(copy)+'</span>'+(stage?'<small>'+esc(stage)+'</small>':"")+'</aside>';
+}
+function wizardCoachBrief(step){
+ const tips=["감독님, 커리어에서 사용할 이름을 입력한 뒤 프로필 선택을 눌러 주세요.","좌우로 넘기거나 카드를 선택해 감독 프로필을 결정해 주세요.","지휘할 국가를 선택해 주세요.","소속 리그와 구단 수를 확인하고 리그 선택을 완료해 주세요.",firstCareerRestricted()?"첫 커리어는 잉글랜드 3부입니다. 구단별 전력과 특징을 비교한 뒤 지휘할 팀을 선택하세요.":"지휘할 구단을 선택하세요. 팀의 전력과 역사도 확인할 수 있습니다.","부임 정보를 확인한 뒤 커리어 시작을 눌러 주세요. 홈에서 첫 경기 준비를 도와드리겠습니다."];
+ return coachBrief(tips[step],firstCareerRestricted()?("감독 등록 "+([1,2,0,0,3,4][step])+" / 4"):"감독 등록 "+(step+1)+" / 6");
 }
 let accountApi=null,accountMode="gate",accountSignup=false,accountInitError="",accountBusy=false,accountFeedback="";
 function careerStorage(){return accountMode==="cloud"?accountApi?.storage()||{getItem:()=>null,setItem(){throw Error("클라우드 저장소가 연결되지 않았습니다.");}}:localStorage;}
@@ -155,7 +162,7 @@ function renderAccount(){
  },20000);
  const controls=loading?'<p class="account-help account-progress" role="status">'+(signed?"클라우드 커리어를 불러오고 있습니다.":"로그인 상태를 확인하고 있습니다.")+'</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
  '<form id="fifos-account-form" class="account-form"><label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" required placeholder="이메일 주소"><label for="account-password">비밀번호</label><input id="account-password" type="password" autocomplete="'+(accountSignup?'new-password':'current-password')+'" required minlength="6" placeholder="비밀번호">'+(accountSignup?'<label for="account-confirm">비밀번호 확인</label><input id="account-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="비밀번호 다시 입력"><p class="account-help">커리어 시작 자금은 1,000 EP입니다. 선수 영입과 훈련으로 구단을 성장시키세요.</p>':'')+'<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+(accountSignup?'회원가입':'로그인')+'</button></form><div class="account-links"><button type="button" data-account-action="toggle">'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>'+(!accountSignup?'<button type="button" data-account-action="reset">비밀번호 찾기</button>':'')+'</div>';
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+(accountSignup&&!loading&&!signed?coachBrief("이메일과 비밀번호를 입력해 계정을 만들면 커리어를 여러 기기에서 이어갈 수 있습니다.","계정 등록"):"")+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
 }
 function renderAccountImport(){
  const records=legacySaves(),existing=new Set(saves.map(s=>s.id)),full=saves.length>=3;
@@ -245,7 +252,7 @@ function launch(){
  const slots=active.slice().reverse().map(c=>{const t=rawClub(c.clubId);return '<div class="career-slot"><button class="career-slot-open" type="button" data-save="'+esc(c.id)+'">'+logo(t,"career-slot-mark")+'<span><strong>'+esc(t?.nameKo||c.clubId)+'</strong><small>'+esc(c.manager)+' · '+esc(c.season)+' · '+esc(c.round)+'라운드</small></span><span class="career-slot-play">이어하기</span></button><button class="career-slot-delete" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'" aria-label="'+esc(t?.nameKo||c.clubId)+' 커리어 삭제">삭제</button></div>';}).join("");
  const empty=Array.from({length:Math.min(1,Math.max(0,3-saves.length))},(_,i)=>'<button class="career-slot-empty" type="button" data-action="new" '+(blocked?'disabled':'')+'><span class="career-slot-plus">+</span><span><strong>새 커리어 시작</strong><small>감독 등록 및 구단 선택</small></span></button>').join("");
  const cleanup=saves.filter(c=>c.qaScenario).map(c=>'<button class="career-slot-empty" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'">임시 테스트 저장 정리</button>').join("");
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions">'+accountTop+'<div class="career-slots" aria-label="커리어 슬롯">'+slots+empty+cleanup+'</div></div>'+(blocked?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':''));
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions">'+accountTop+(!active.length&&!blocked?coachBrief("새 커리어 시작을 눌러 첫 구단에 부임하세요.","첫 커리어"):"")+'<div class="career-slots" aria-label="커리어 슬롯">'+slots+empty+cleanup+'</div></div>'+(blocked?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':''));
 }
 
 function saveList(){
@@ -440,7 +447,7 @@ function wizard(){
  const action=["프로필 선택","감독 선택 완료","국가 선택 완료","리그 선택 완료","이 구단 선택","커리어 시작"][step];
  const values=[state.manager,selectedCoach?.nameKo,core.COUNTRIES[state.country],league?.nameKo,club?.nameKo,""],previewKey=[step,state.coachSet,state.coachId,state.country,state.league,state.club].join(":");const previewEnter=lastWizardPreviewKey!==previewKey;lastWizardPreviewKey=previewKey;
  const steps=names.map((name,i)=>'<li class="'+(step===i?"current":step>i?"complete":"")+'" '+(step===i?'aria-current="step"':'')+'><span>'+name+'</span>'+(i<step&&values[i]?'<small title="'+esc(values[i])+'">'+esc(values[i])+'</small>':'')+'</li>').join("");
- el.innerHTML='<section class="workspace wizard game-onboarding draft-onboarding career-setup onboarding-step-'+step+'" data-preview-enter="'+previewEnter+'"><div class="onboarding-body"><div class="onboarding-stage"><div class="onboarding-intro"><div class="onboarding-prompt"><h1 id="onboarding-title" tabindex="-1" data-motion-text="title">'+esc(titles[step])+'</h1><p data-motion-text="body">'+esc(descriptions[step])+'</p></div><ol class="onboarding-steps" aria-label="커리어 설정 진행 단계">'+steps+'</ol></div><div class="onboarding-scene"><div class="onboarding-content">'+content+'</div>'+(state.error?'<p role="alert" class="error">'+esc(state.error)+'</p>':'')+'<footer class="onboarding-actions"><div class="onboarding-action-inner">'+button("이전",step===0?"launch":"back","button secondary")+'<div class="onboarding-selection">'+(selection?''+(step>=4&&club?logo(club,"draft-footer-crest"):"")+'<span>선택</span><strong>'+esc(selection)+'</strong>':(step===0?'':'<span>선택을 완료하면 다음 단계로 이동할 수 있습니다.</span>'))+'</div>'+button(action,step===5?"start":"next","button primary"+(step===0?" manager-name-next":""),blocked)+'</div></footer></div></div></div></section>';
+ el.innerHTML='<section class="workspace wizard game-onboarding draft-onboarding career-setup onboarding-step-'+step+'" data-preview-enter="'+previewEnter+'"><div class="onboarding-body"><div class="onboarding-stage"><div class="onboarding-intro"><div class="onboarding-prompt"><h1 id="onboarding-title" tabindex="-1" data-motion-text="title">'+esc(titles[step])+'</h1><p data-motion-text="body">'+esc(descriptions[step])+'</p></div><ol class="onboarding-steps" aria-label="커리어 설정 진행 단계">'+steps+'</ol></div><div class="onboarding-scene"><div class="onboarding-content">'+content+'</div>'+(state.error?'<p role="alert" class="error">'+esc(state.error)+'</p>':'')+'<footer class="onboarding-actions">'+wizardCoachBrief(step)+'<div class="onboarding-action-inner">'+button("이전",step===0?"launch":"back","button secondary")+'<div class="onboarding-selection">'+(selection?''+(step>=4&&club?logo(club,"draft-footer-crest"):"")+'<span>선택</span><strong>'+esc(selection)+'</strong>':(step===0?'':'<span>선택을 완료하면 다음 단계로 이동할 수 있습니다.</span>'))+'</div>'+button(action,step===5?"start":"next","button primary"+(step===0?" manager-name-next":""),blocked)+'</div></footer></div></div></div></section>';
 
 }
 function clubLabel(id){const t=byClub(id);return '<span class="comp-club">'+logo(t,"tiny-crest")+'<span>'+esc(t?.nameKo||id)+'</span></span>';}
@@ -3730,11 +3737,11 @@ function paintDashboard(){
  if(state.tab==="finance")body=financePage(s,t,l);if(state.tab==="news")body=newsPage(s,t);if(state.tab==="contracts")body=contractPanel(s,t);if(state.tab==="overview")body=careerHome(s,l,t,fixtures,next,current);if(state.tab==="club")body=clubPanel(s,t,l,current);if(state.tab==="achievements")body=window.FIFOSManagerBook?.view(s,t.players,{leagueLogo:id=>leagueLogo(id,"mb-league-mark")})||"";
  if(state.tab==="squad")body=squadPanel(s,l,t,current);if(state.tab==="hidden-skills")body=window.ForzaHidden.view(s,t.players,squadPortrait);if(state.tab==="star-up")body=packPlayers?FEStars.view(s,t,packPlayers,base):legendCatalogPanel(s,t);if(state.tab==="legend-catalog")body=legendCatalogPanel(s,t);if(state.tab==="packs"||state.tab==="cards")body=packPanel(s);if(state.tab==="cards"){const count=window.FIFOSPlayerPacks.cardCopies(s).filter(c=>c.state==="storage").length+window.FIFOSRoster.clubCards(s).length;body='<div class="five-banner"><div><small>COLLECTION · '+s.season+'</small><h2>기존 선수 보관함</h2></div><strong>'+count+'장 보관</strong></div>'+(packUI.notice?'<p class="card-transfer-notice" role="status">'+esc(packUI.notice)+'</p>':"")+bulkCardToolbar()+clubCardPanel(s)+body}if(state.tab==="market")body=marketPanel(s,t,true);if(state.tab==="training")body=plannedCareerPanel(state.tab,s,t,current);
  if(state.tab==="schedule")body=seasonCalendar(s,fixtures);
- if(state.tab==='lineup')body=(window.FIFOSOnboardingMissions?.lineupGuide?.(s,state.lineupDirty)||"")+lineupPanel(s,t);if(state.tab==='match')body=matchPanel(s,l,t,current);if(state.tab==='standings')body=rankPanel(s,l);if(state.tab==='world')body=worldSeasonPanel(s);if(state.tab==='records')body=statsPanel(s,l);if(state.tab==='cups')body=cupsPanel(s);if(state.tab==='europe')body=europePanel(s);if(state.tab==='legendary')body=legendaryPanel(s,t);if(state.tab==='challenger')body=challengerPanel(s,t);
+ if(state.tab==='lineup')body=(window.FIFOSOnboardingMissions?.tourStep?.(s)!=null?"":window.FIFOSOnboardingMissions?.lineupGuide?.(s,state.lineupDirty)||"")+lineupPanel(s,t);if(state.tab==='match')body=matchPanel(s,l,t,current);if(state.tab==='standings')body=rankPanel(s,l);if(state.tab==='world')body=worldSeasonPanel(s);if(state.tab==='records')body=statsPanel(s,l);if(state.tab==='cups')body=cupsPanel(s);if(state.tab==='europe')body=europePanel(s);if(state.tab==='legendary')body=legendaryPanel(s,t);if(state.tab==='challenger')body=challengerPanel(s,t);
  if(['overview','match','news'].includes(state.tab))body=contractReviewBanner(s,t)+body;
  if(state.tab==='match')body=journeyPanel(s,l,t)+derbyBanner(s,next)+body+legacyTactics(s);
  if(state.tab==="overview")body+=legacyRace(s,l,t);if(state.tab==="achievements")body+=legacyHall(s);if(state.tab==="records")body+=legacyTactics(s);
- body=(window.FIFOSOnboardingMissions?.tourView?.(s,t,state.tab)||"")+body;
+ body=(window.FIFOSOnboardingMissions?.tourView?.(s,t,state.tab,l,state.lineupDirty)||"")+body;
  el.innerHTML='<section class="workspace dashboard career-shell brand-shell" '+clubTint(t)+'>'+careerNav(state.tab,t)+'<div class="career-content">'+(state.tab==="overview"?body:'<div class="career-menu-view menu-'+esc(state.tab)+'">'+menuIntro(state.tab,s,l,fixtures)+body+'</div>')+'</div></section>';
  // Measure after all panels have mounted, once per browser frame.
  if(navAlignFrame==null)navAlignFrame=requestAnimationFrame(()=>{
@@ -5553,7 +5560,7 @@ function render(){
  if(state.page==="dashboard"){
   const c=state.career,M=window.FIFOSOnboardingMissions;
   if(c){try{
-   const visited=M?M.visit(c):c;
+   const visited=M?M.visit(M.advanceTour?.(c,state.tab)||c):c;
    if(!syncedDashboards.has(visited)){
    const players=byClub(c.clubId)?.players||[];
    const current=window.FIFOSRoster?.reconcileOffice?.(visited,players)??visited;
@@ -5790,9 +5797,24 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   M.selectDay(c,b.dataset.onboardDay);render();return missionOverlay("daily");
  }
  if(b.dataset.onboardTour&&state.page==="dashboard"){
-  const c=state.career,action=b.dataset.onboardTour,step=c?.welcomeTour?.step;
-  if(Number.isInteger(step)&&step<3&&["club","squad","done"].includes(action)){try{const next={...c,welcomeTour:{version:1,step:action==="club"?Math.max(step,1):action==="squad"?Math.max(step,2):3}};core.update(careerStorage(),c,next);state.career=next;state.tab=action==="done"?"overview":action;readSaves();render();}catch(err){opsNote(err.message||"안내 저장 실패");}}return;
+  const c=state.career,action=b.dataset.onboardTour,M=window.FIFOSOnboardingMissions;
+  if(M&&M.tourStep(c)!==null&&["club","squad","market","lineup","match","done"].includes(action)){
+   if(state.lineupDirty&&action!=="done"){state.error="선발 명단의 변경 사항을 먼저 저장하거나 취소하세요.";return render();}
+   try{
+    let next=action==="done"?M.dismissTour(c):M.advanceTour(c,action);
+    // Confirm the default XI using the original lineup-mission validation;
+    // no duplicate confirmation panel or reward transaction.
+    if(action==="match"&&state.tab==="lineup"&&!M.facts(c).lineup){
+     const t=byClub(c.clubId),plan=lineup.validate(discipline.eligible(t,c.discipline),savedLineup(c,t));
+     next={...next,lineup:plan};
+    }
+    if(next!==c){core.update(careerStorage(),c,next);state.career=next;readSaves();}
+    if(action!=="done"){state.tab=action;state.reportRound=null;}
+    render();
+   }catch(err){opsNote(err.message||"안내 저장 실패");}
+  }return;
  }
+
  if(b.dataset.onboardSeasonSelect&&state.page==="dashboard"&&state.tab==="overview"){window.FIFOSOnboardingMissions.selectSeason(state.career,b.dataset.onboardSeasonSelect);render();return missionOverlay("season");}
  if((b.dataset.onboardClaim||b.dataset.onboardDaily||b.dataset.onboardSeason)&&state.page==="dashboard"&&state.tab==="overview"){
   try{
@@ -6095,7 +6117,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  case "saves":readSaves();state.page="saves";break;
  case "back":state.step=firstCareerRestricted()&&state.step===4?1:Math.max(0,state.step-1);break;
  case "next":if(state.step===0&&!validManagerName(state.manager)||state.step===1&&(!coaches.byId(state.coachId)||!validManagerName(state.manager))||state.step===2&&(!state.country||!leagues.some(l=>l.id.startsWith(state.country)&&canStartLeague(l)))||state.step===3&&!canStartLeague(currentLeague())||state.step===4&&(!canStartLeague(currentLeague())||!byClub(state.club)))return;if(state.step===0)state.manager=state.manager.trim();if(state.step===1&&firstCareerRestricted()){state.country="ENG";state.league="ENG3";state.club="";if(!canStartLeague(currentLeague())){state.error="잉글랜드 3부 리그를 불러올 수 없습니다. 잠시 후 다시 시도하세요.";return render();}state.step=4;}else state.step=Math.min(5,state.step+1);break;
- case "start":if(state.page!=="wizard"||state.step!==5)return;try{if(saves.length>=3)throw Error("커리어는 최대 3개입니다.");if(!canStartLeague(currentLeague()))throw Error(firstCareerRestricted()?"첫 커리어는 잉글랜드 3부 리그에서 시작합니다.":"현재 준비된 리그를 선택하세요.");if(!currentLeague()?.teams.some(t=>t.id===state.club))throw Error("부임할 구단을 선택하세요.");if(!validManagerName(state.manager))throw Error(core.managerNameError(state.manager));if(!coaches.byId(state.coachId))throw Error("감독 프로필을 선택하세요.");const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),s={...core.createCareer(state.manager,currentLeague(),state.club,id),managerProfileId:state.coachId,welcomeTour:{version:1,step:0},};core.write(careerStorage(),s);if(accountMode==="local"){try{localStorage.setItem("forza.firstCareerCreated","1")}catch{}}state.career=s;resetPackUI();state.squadFilter="all";state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic="balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";pendingAppointmentEntry={clubId:s.clubId,careerId:s.id};readSaves()}catch(err){state.error=err.message||"저장 실패"}break;
+ case "start":if(state.page!=="wizard"||state.step!==5)return;try{if(saves.length>=3)throw Error("커리어는 최대 3개입니다.");if(!canStartLeague(currentLeague()))throw Error(firstCareerRestricted()?"첫 커리어는 잉글랜드 3부 리그에서 시작합니다.":"현재 준비된 리그를 선택하세요.");if(!currentLeague()?.teams.some(t=>t.id===state.club))throw Error("부임할 구단을 선택하세요.");if(!validManagerName(state.manager))throw Error(core.managerNameError(state.manager));if(!coaches.byId(state.coachId))throw Error("감독 프로필을 선택하세요.");const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),s={...core.createCareer(state.manager,currentLeague(),state.club,id),managerProfileId:state.coachId,welcomeTour:{version:2,step:0},};core.write(careerStorage(),s);if(accountMode==="local"){try{localStorage.setItem("forza.firstCareerCreated","1")}catch{}}state.career=s;resetPackUI();state.squadFilter="all";state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic="balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";pendingAppointmentEntry={clubId:s.clubId,careerId:s.id};readSaves()}catch(err){state.error=err.message||"저장 실패"}break;
  default:return;
  }render();
  if(["new","back","next","launch","start"].includes(b.dataset.action)){window.scrollTo?.({top:0,behavior:"instant"});const heading=el.querySelector?.(state.page==="dashboard"?".hub-greeting h1, .club-hero h2":state.page==="wizard"&&state.step===0?"#manager":"#onboarding-title");if(heading){if(state.page==="dashboard")heading.setAttribute("tabindex","-1");heading.focus?.({preventScroll:true});}}

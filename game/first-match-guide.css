@@ -27,3 +27,35 @@
   #game-app .pm-actions:has(.first-match-step-tip),
   #game-app .postmatch-actions:has(.first-match-step-tip) {row-gap:8px}
 }
+
+
+/* Integrated coach dialogue. In-flow rather than overlay: no action is covered. */
+#game-app .coach-entry-note{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;
+ box-sizing:border-box;width:100%;min-width:0;padding:10px 12px;
+ border:1px solid #cbd8e5;border-left:3px solid #b28a3c;background:#f4f7fb;color:#183755;
+ font-size:13px;line-height:1.48;letter-spacing:-.03em;text-align:left;
+}
+#game-app .coach-entry-note strong{font-size:12px;color:#183755;white-space:nowrap}
+#game-app .coach-entry-note span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .coach-entry-note small{font-size:11px;color:#536b82;white-space:nowrap}
+#game-app .onboarding-actions>.coach-entry-note{margin:0 0 10px}
+#game-app .account-shell>.coach-entry-note,#game-app .welcome-actions>.coach-entry-note{margin:0 0 10px}
+#game-app .coach-guide.om-welcome{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;position:relative}
+#game-app .coach-guide.om-welcome .coach-guide-copy{min-width:0;flex:1}
+#game-app .coach-guide-copy header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#183755;font-size:12px}
+#game-app .coach-guide-copy header>span{color:#536b82;font-size:11px}
+#game-app .coach-guide-copy .coach-league{padding:7px 0 4px;color:#163857;font-weight:700}
+#game-app .coach-guide.om-welcome .coach-guide-actions{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+#game-app .coach-guide-actions .om-claim{min-height:44px;padding:10px 19px;outline:2px solid #bca06a;outline-offset:2px}
+#game-app .coach-guide-actions .om-claim:disabled{opacity:.5;outline:0;cursor:not-allowed}
+#game-app .coach-guide-actions .om-tour-skip{min-height:36px;padding:6px 9px;font-size:12px;color:#405872}
+@media(max-width:760px){
+ #game-app .coach-entry-note{grid-template-columns:auto minmax(0,1fr);padding:8px 10px;font-size:12px;gap:5px 8px}
+ #game-app .coach-entry-note small{grid-column:2}
+ #game-app .coach-guide.om-welcome{grid-template-columns:minmax(0,1fr);gap:10px;padding:13px 12px}
+ #game-app .coach-guide.om-welcome .coach-guide-copy{flex-basis:100%}
+ #game-app .coach-guide.om-welcome .coach-guide-actions{flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
+ #game-app .coach-guide-actions .om-claim{flex:1;min-width:110px;padding:8px 10px}
+ #game-app .coach-guide-actions .om-tour-skip{min-height:44px}
+}

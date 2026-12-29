@@ -157,14 +157,55 @@
   }).join("");
   return '<section class="hub-panel onboarding-missions om-season" aria-label="시즌 도전 미션"><header class="om-header"><div><h2>시즌 도전 미션</h2><p>'+safe(active)+' 시즌 · '+(ready?'받을 수 있는 보상 '+ready+'개':'시즌 성적과 유망주 육성에 도전하세요.')+'</p></div><div class="om-head-actions"><div class="om-count"><b>'+done+'</b> / '+rows.length+'</div>'+toggleMarkup(c,"season",overlay)+'</div></header><div id="om-body-season" '+(closed?'hidden':'')+'>'+nav+'<div class="om-track" role="progressbar" aria-label="시즌 도전 진행률" aria-valuemin="0" aria-valuemax="'+rows.length+'" aria-valuenow="'+done+'"><i style="width:'+done/rows.length*100+'%"></i></div><ul class="om-list">'+list+'</ul></div></section>';
  }
- function tourView(c,club,tab){
-  const step=c.welcomeTour?.step;if(!Number.isInteger(step)||step>=3)return "";
-  const name=safe(club?.nameKo||club?.name||"우리 구단"),manager=safe(c.manager);
-  const goal=String(c.leagueId).endsWith("1")?"이번 시즌 꼭 리그 우승에 도전해 주시길 바랍니다.":"이번 시즌 꼭 승격하길 바랍니다.";
-  if(tab==="overview")return '<section class="hub-panel om-welcome" aria-label="신임 감독 환영"><div><small>구단의 새로운 시작</small><h2>'+manager+' 감독님, '+name+'에 오신 것을 환영합니다!</h2><p>구단과 선수단을 둘러보고, 감독님의 첫 시즌을 준비해 주세요. '+goal+'</p></div><button type="button" class="om-claim" data-onboard-tour="'+(step===0?'club':step===1?'squad':'done')+'">'+(step===0?'구단 둘러보기':step===1?'선수단 둘러보기':'감독 생활 시작')+'</button><button class="om-tour-skip" type="button" data-onboard-tour="done">건너뛰기</button></section>';
-  if(tab==="club"&&step===1)return '<section class="hub-panel om-welcome"><div><h2>우리 구단을 확인하세요</h2><p>구단의 역사와 홈 경기장, 시즌 목표를 살펴보세요. 다음은 선수단입니다.</p></div><button type="button" class="om-claim" data-onboard-tour="squad">선수단 둘러보기</button></section>';
-  if(tab==="squad"&&step===2)return '<section class="hub-panel om-welcome"><div><h2>감독님의 선수단입니다</h2><p>선수들의 능력치와 포지션을 확인하고 첫 경기를 준비하세요.</p></div><button type="button" class="om-claim" data-onboard-tour="done">홈으로 · 감독 생활 시작</button></section>';
-  return "";
+ // The guide is independent of rewards. Persist only progress in this career.
+ const TOUR_TABS=["overview","club","squad","market","lineup","match"];
+ const TOUR_END=TOUR_TABS.length;
+ function tourStep(c){
+  const t=c?.welcomeTour;
+  if(!t||!Number.isInteger(t.step)||t.step<0||c.completedSeason||t.version===2&&t.step>=TOUR_END||facts(c).match)return null;
+  if(t.version===2)return t.step<TOUR_END?t.step:null;
+  // A completed/dismissed old tour must not pop back up.
+  return t.version===1&&t.step<3?t.step:null;
+ }
+ function advanceTour(c,tab){
+  const old=tourStep(c),target=TOUR_TABS.indexOf(tab);
+  if(old===null&&c?.welcomeTour?.version===2&&c.welcomeTour.step<TOUR_END&&facts(c).match)return {...c,welcomeTour:{version:2,step:TOUR_END}};
+  if(old===null||target<0||target<=old&&c.welcomeTour.version===2)return c;
+  return {...c,welcomeTour:{version:2,step:Math.max(old,target)}};
+ }
+ function dismissTour(c){return tourStep(c)===null?c:{...c,welcomeTour:{version:2,step:TOUR_END}};}
+ function restartTour(c){return facts(c).match||c.completedSeason?c:{...c,welcomeTour:{version:2,step:0}};}
+ function leagueHint(league,c){
+  const rules=root.FIFOSCompetitions?.leagueRules?.(c.leagueId);
+  const n=league?.teams?.length;
+  const region=root.FIFOSCore?.COUNTRIES?.[c.leagueId.slice(0,3)];
+  const name=(region?region+" "+c.leagueId.slice(3)+"부 · ":"")+(league?.nameKo||"소속 리그");
+  const parts=[safe(name)+(n?" · "+n+"개 구단 · 팀당 "+(n-1)*2+"경기":"")];
+  if(rules?.automatic)parts.push("1–"+rules.automatic+"위 자동 승격");
+  if(rules?.playoff?.length)parts.push(rules.playoff.join("·")+"위 승격 플레이오프");
+  if(rules?.relegation&&n)parts.push((n-3)+"·"+(n-2)+"위 잔류 플레이오프, 최하위 "+rules.relegation+"팀 강등");
+  if(rules&&!rules.automatic)parts.push("리그 우승에 도전");
+  return parts.join(" / ");
+ }
+ function tourView(c,club,tab,league,dirty=false){
+  const step=tourStep(c),index=TOUR_TABS.indexOf(tab);
+  if(step===null||index<0)return "";
+  const current=tab==="overview"?step:index;
+  const names=["구단 부임","구단 이해","선수단 확인","이적시장","선발 및 전술","첫 경기 준비"];
+  const titles=["부임을 환영합니다","우리 구단을 알아볼까요?","선수단을 확인해 주세요","이적시장을 살펴보세요","선발 11명과 전술을 확인하세요","이제 첫 경기를 시작할 차례입니다"];
+  const copies=[
+   safe(c.manager.endsWith("감독님")?c.manager:c.manager.endsWith("감독")?c.manager+"님":c.manager+" 감독님")+", "+safe(club?.nameKo||club?.name||"우리 구단")+"의 운영을 도와드리겠습니다. "+(String(c.leagueId).endsWith("1")?"리그 우승에 도전해 주세요.":"이번 시즌 승격에 도전해 주세요."),
+   "구단의 역사, 홈 경기장, 시즌 목표와 현재 전력을 확인하세요.",
+   "선수별 포지션, 능력치와 컨디션을 확인하세요. 선수 이름을 눌러 상세 정보를 볼 수 있습니다.",
+   "이적시장에서 새 선수를 영입할 수 있습니다. 보유 EP와 이적료를 확인하세요. 영입하지 않고도 기본 선수단으로 경기할 수 있습니다.",
+   dirty?"선발 변경 사항을 먼저 저장하거나 취소하세요.":"기본 선발이 준비되어 있습니다. 포메이션을 변경하거나 자동 배치를 이용할 수 있고, 그대로 진행해도 됩니다.",
+   "상대 구단과 최근 전적을 확인한 뒤 경기 시작을 누르세요. 첫 직접 경기를 완료하면 퀵매치를 사용할 수 있습니다."
+  ];
+  const resume=tab==="overview"&&step>0;
+  const next=resume?TOUR_TABS[step]:TOUR_TABS[current+1];
+  const labels={club:"구단 둘러보기",squad:"선수단 확인",market:"이적시장 확인",lineup:"선발 확인",match:"경기 준비"};
+  const actions=next?'<button type="button" class="om-claim coach-guide-next" data-onboard-tour="'+next+'" '+(dirty?'disabled':'')+'>'+(tab==="lineup"&&next==="match"?"선발 확인 · 경기 준비":labels[next])+(resume?" 이어하기":"")+'</button>':"";
+  return '<section class="hub-panel om-welcome coach-guide" aria-label="수석 코치 안내"><div class="coach-guide-copy"><header><strong>수석 코치</strong><span>구단 운영 '+(current+1)+' / '+TOUR_END+' · '+names[current]+'</span></header><h2>'+titles[current]+'</h2><p>'+copies[current]+'</p>'+(current===0?'<p class="coach-league">'+leagueHint(league,c)+'</p><p>초기 자금 1,000 EP로 구단을 운영할 수 있습니다. 신규 감독 미션 보상은 홈에서 수령하세요.</p>':"")+'</div><div class="coach-guide-actions">'+actions+(tab==="squad"?'<button type="button" class="om-tour-skip" data-onboard-tour="lineup">영입 건너뛰기</button>':"")+'<button type="button" class="om-tour-skip" data-onboard-tour="done">안내 건너뛰기</button></div></section>';
  }
 
  function label(m){return toEP(m).toLocaleString("ko-KR")+" EP";}
@@ -183,5 +224,5 @@
   return '<section class="hub-panel onboarding-missions om-daily" aria-label="신규 감독 7일 미션"><header class="om-header"><div><h2>신규 감독 7일 미션</h2><p>'+(s.claimed===7?'7일 미션 보상 수령 완료':'누적 접속 '+s.day+'일 · 매일 접속하지 않아도 이어집니다.')+'</p></div><div class="om-head-actions"><div class="om-count" aria-label="수령한 보상"><b>'+s.claimed+'</b> / 7</div>'+toggleMarkup(c,"daily",overlay)+'</div></header><div id="om-body-daily" '+(closed?"hidden":"")+'><div class="om-track" role="progressbar" aria-label="7일 미션 보상 수령" aria-valuemin="0" aria-valuemax="7" aria-valuenow="'+s.claimed+'"><i style="width:'+s.claimed/7*100+'%"></i></div><div class="om-days" role="group" aria-label="일차별 미션">'+dayButtons+'</div><section class="om-day-detail"><div class="om-day-info"><small>'+active.day+'일차 · '+(active.open?'진행 '+active.progress+' / '+active.target:'다음 접속일 순차 공개')+'</small><strong>'+active.title+'</strong><span>'+active.detail+' · <b>'+label(active)+'</b></span></div>'+available+'</section>'+(ready>1?'<p class="om-day-ready">수령 가능한 보상 '+ready+'개 · 일차를 선택해 받으세요.</p>':'')+'</div></section>';
  }
  function lineupGuide(c,dirty){if(status(c).rows.find(m=>m.id==="lineup").done)return "";return '<section class="om-lineup-guide" aria-label="신규 감독 선발 미션"><div><strong>첫 선발 명단 완성</strong><p>기본 선발 11명을 그대로 사용하거나 전술을 변경하세요.</p></div><button type="button" class="om-go" data-onboard-lineup="1" '+(dirty?'disabled':'')+'>'+(dirty?'명단 저장 후 완료':'현재 명단 확인 완료')+'</button></section>';}
- root.FIFOSOnboardingMissions={MISSIONS,FINAL,DAYS,facts,status,claim,totals,packKeys,label,view,lineupGuide,dayKey,metrics,visit,dailyStatus,claimDaily,dailyView,toggle,selectDay,reward,SEASON,syncSeason,seasonRows,seasonView,claimSeason,selectSeason,tourView};
+ root.FIFOSOnboardingMissions={MISSIONS,FINAL,DAYS,facts,status,claim,totals,packKeys,label,view,lineupGuide,dayKey,metrics,visit,dailyStatus,claimDaily,dailyView,toggle,selectDay,reward,SEASON,syncSeason,seasonRows,seasonView,claimSeason,selectSeason,tourView,tourStep,advanceTour,dismissTour,restartTour};
 })(globalThis);

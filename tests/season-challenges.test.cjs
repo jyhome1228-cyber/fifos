@@ -28,4 +28,4 @@ test("final title, actual promotion only after history, prior rewards survive ro
  assert.equal(M.seasonRows(M.syncSeason(make("ENG1"),players)).some(m=>m.id==="promotion"),false);
  assert.equal(M.seasonRows(M.syncSeason(make("ENG1"),players)).some(m=>m.id==="top4"),true);
 });
-test("tour step and season selector markup",()=>{let c=M.syncSeason({...make(),welcomeTour:{version:1,step:0}},players);assert.match(M.tourView(c,{nameKo:"구단"},"overview"),/꼭 승격하길 바랍니다/);assert.match(M.tourView(c,{nameKo:"구단"},"overview"),/data-onboard-tour="club"/);assert.match(M.seasonView(c),/시즌 도전 미션/);M.toggle(c,"season");assert.match(M.seasonView(c),/id="om-body-season" hidden/);});
+test("tour step and season selector markup",()=>{let c=M.syncSeason({...make(),welcomeTour:{version:1,step:0}},players);assert.match(M.tourView(c,{nameKo:"구단"},"overview"),/승격에 도전해 주세요/);assert.match(M.tourView(c,{nameKo:"구단"},"overview"),/data-onboard-tour="club"/);assert.match(M.seasonView(c),/시즌 도전 미션/);M.toggle(c,"season");assert.match(M.seasonView(c),/id="om-body-season" hidden/);});
