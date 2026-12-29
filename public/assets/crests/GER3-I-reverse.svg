@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Linsenwerk Jena crest">
+<circle cx="200" cy="200" r="189" fill="#D6D8EA" stroke="#454579" stroke-width="8"/>
+<circle cx="200" cy="200" r="173" fill="none" stroke="#454579" stroke-width="2.5"/>
+<g fill="#454579" font-family="Arial,sans-serif" text-anchor="middle" font-weight="700"><text x="200" y="71" font-size="26" letter-spacing="2">LINSENWERK</text><text x="200" y="328" font-size="31" letter-spacing="6">JENA</text><text x="200" y="355" font-size="17" letter-spacing="4">1924</text></g>
+<circle cx="200" cy="196" r="106" fill="none" stroke="#454579" stroke-width="3"/>
+<path d="M200 101Q119 196 200 291Q281 196 200 101Z" fill="#454579"/>
+<path d="M200 126Q145 196 200 266Q255 196 200 126Z" fill="#D6D8EA"/>
+<g fill="none" stroke="#454579" stroke-width="7" stroke-linecap="round">
+<path d="M75 160L150 160L200 196L310 248"/>
+<path d="M67 196H333"/>
+<path d="M75 232L150 232L200 196L310 144"/>
+</g>
+<circle cx="200" cy="196" r="11" fill="#454579" stroke="#D6D8EA" stroke-width="3"/>
+<path d="M93 269L107 281L93 293M307 269L293 281L307 293" fill="none" stroke="#454579" stroke-width="3"/>
+</svg>
