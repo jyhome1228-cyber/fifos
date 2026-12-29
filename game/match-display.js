@@ -34,7 +34,7 @@
  function pitchChannel(){
   try{if(root.BroadcastChannel&&root.navigator?.locks?.request)return new root.BroadcastChannel(surfaceKey);}catch{}
  }
- function watchMatch(preparing=true){
+ function watchMatch(preparing=true,allowWarm=true){
   let channel;
   try{
    if(preparing&&root.localStorage?.getItem("forza.matchView")==="3d"){
@@ -46,7 +46,7 @@
   // Overlap module and model fetch with fixture simulation. No GPU context
   // until mount, and no speculative work during crash recovery or quick play.
   try{
-   if(!interrupted&&!modulePromise&&root.localStorage?.getItem("forza.matchView")==="3d")canPreload().then(ready=>{
+   if(allowWarm&&!interrupted&&!modulePromise&&root.localStorage?.getItem("forza.matchView")==="3d")canPreload().then(ready=>{
     if(ready&&running.has(ticket))return rendererModule().then(m=>m.fetchModel());
    }).catch(()=>{});
   }catch{}

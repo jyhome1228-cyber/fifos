@@ -117,10 +117,12 @@
   return result.value;
  }
  async function advanceRoundAsync(...args){
-  const steps=roundSteps(...args);
+  const steps=roundSteps(...args),captureOwn=args[3];
   let result;
   let deadline=performance.now()+8;
-  while(!(result=steps.next()).done){
+  while(true){
+   if(captureOwn?.cancelled?.()){steps.return();return null;}
+   if((result=steps.next()).done)break;
    if(performance.now()<deadline)continue;
    if(root.scheduler?.yield)await root.scheduler.yield();
    else await new Promise(resolve=>setTimeout(resolve,0));

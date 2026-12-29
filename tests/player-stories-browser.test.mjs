@@ -159,7 +159,8 @@ try{
    await page.locator('.scout-query [name="league"]').selectOption('ENG3');
    await page.locator('.scout-result').first().waitFor();
    assert.equal(await page.locator('.scout-result').first().getAttribute('data-pid'),candidate.id);
-   await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
+   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
+   await page.locator('.career-subnav [data-tab="training"]').evaluate(b=>b.click());
    await page.locator('[data-training-section="team"]').click();
    const training=page.locator('.value-desk[aria-label="집중 육성 후보"]');
    await training.waitFor({state:'visible'});
@@ -236,7 +237,8 @@ try{
    // This club has no eligible mentor: ensure no misleading option is shown.
    const mentorPair=await page.evaluate(()=>{const c=state.career,t=byClub(c.clubId),S=FIFOSSquadDevelopment;return t.players.some(p=>S.mentorOptions(c,t,p).length);});
    assert.equal(mentorPair,false);
-   await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
+   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
+   await page.locator('.career-subnav [data-tab="training"]').evaluate(b=>b.click());
    await page.locator('[data-training-section="team"]').click();
    // Run the existing quick-match engine and the exact ordinary league
    // settlement path (not a fabricated result), then read the saved plan.
@@ -296,7 +298,8 @@ try{
    assert.deepEqual(await page.evaluate(id=>FORZAPlayerEvents.ownEvents(state.career,id).map(x=>x.type),planId),encounter.types);
    assert.deepEqual(await page.evaluate(()=>FORZASquadChemistry.current(state.career)[0]),chem.r);
    assert.equal(await page.evaluate(()=>FORZASquadChemistry.read(state.career).actions.length),1);
-   await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
+   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
+   await page.locator('.career-subnav [data-tab="training"]').evaluate(b=>b.click());
    await page.locator('[data-training-section="team"]').click();
    await page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]').click();
    plan=page.locator('dialog.squad-dialog[open] .fe-player-plan');
@@ -390,7 +393,8 @@ try{
   await page.evaluate(id=>{const l=leagues.find(x=>x.id===id),c=FIFOSCore.createCareer('Chemistry QA',l,id+'-A','chem-qa');core.write(careerStorage(),c);readSaves();render();},leagueId);
   await page.locator('[data-save="chem-qa"]').click();
   await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
-  await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
+  await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
+   await page.locator('.career-subnav [data-tab="training"]').evaluate(b=>b.click());
   await page.locator('[data-training-section="leadership"]').click();
   const desk=page.locator('.team-chemistry-desk');
   await desk.waitFor({state:'visible'});assert.match(await desk.innerText(),/최근 확인 0 \/ 12경기/);

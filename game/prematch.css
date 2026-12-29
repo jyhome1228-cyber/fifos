@@ -439,3 +439,22 @@ dialog.match-preparing::backdrop{background:rgba(6,18,33,.68)}
  @keyframes mdFade{0%,19%{opacity:0;transform:translateY(10%)}26%,41%{opacity:1;transform:none}49%,100%{opacity:0}}
  @keyframes mdReveal{0%,43%{opacity:0}54%,100%{opacity:1}}
  @media(prefers-reduced-motion:reduce){.md-air *{animation:none!important}.md-air .md-final{opacity:1}.md-air .md-cut,.md-air .md-track{display:none}}
+
+/* One true XI is mounted at a time, on desktop as well as mobile.
+   Both squads remain reachable by the existing team switch. */
+#game-app .pm-shell .pm-lineup-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:740px;margin:0 auto 10px}
+#game-app .pm-shell .pm-lineup-switch button{border:1px solid #cdd5de;background:#fff;color:#24354a;line-height:1.35}
+#game-app .pm-shell .pm-lineup-switch button[aria-pressed="true"]{background:var(--theme-ui,#172a45);border-color:var(--theme-ui,#172a45);color:#fff}
+#game-app .pm-shell .pm-lineups{grid-template-columns:minmax(0,740px);justify-content:center}
+#game-app .match-lazy{margin-block:10px;min-width:0}
+#game-app .match-lazy>summary{cursor:pointer;min-height:44px;padding:10px 4px;line-height:1.4;font-size:14px;font-weight:750;color:#24354a}
+#game-app .match-lazy>summary:focus-visible{outline:2px solid #1d6bb5;outline-offset:3px}
+#game-app .match-lazy-body{min-width:0;margin-top:10px}
+#game-app .match-summary-stats{display:grid;gap:5px;padding:12px}
+#game-app .md-wait{position:absolute;z-index:5;bottom:58px;left:50%;transform:translateX(-50%);max-width:90%;margin:0;color:#fff;font-size:13px;font-weight:700;text-align:center;text-shadow:0 1px 4px #13243a}
+#game-app .md-wait[hidden]{display:none}
+@media(max-width:640px){
+ #game-app .pm-actions[data-step="0"]{flex-wrap:wrap}
+ #game-app .pm-actions[data-step="0"]>.match-view-picker{flex:0 0 100%;justify-content:center}
+ #game-app .pm-actions .pm-direct{flex:1}
+}

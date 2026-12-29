@@ -4,14 +4,14 @@
  // rewards, spends currency, modifies a player, or blocks normal navigation.
  const END=8;
  const steps=[
-  {tab:"overview",name:"경기 정산",title:"첫 경기를 마쳤습니다!",copy:"감독님, 첫 경기 수고하셨습니다. 이제 선수들을 점검하고 다음 경기를 준비해 볼까요?",next:"선수 성장 확인"},
-  {tab:"training",section:"stats",name:"선수 성장",title:"선수의 성장 가능성을 확인하세요",copy:"선수별 출전 기록과 성장 포인트(PT)를 확인하세요. 포인트가 생기면 능력치 옆 + 버튼을 눌러 배분할 수 있습니다.",next:"체력 관리"},
-  {tab:"training",section:"condition",name:"체력 관리",title:"지친 선수부터 점검해 주세요",copy:"체력이 낮거나 출전할 수 없는 선수를 확인하세요. 회복이 필요하면 팀 훈련에서 관리할 수 있습니다.",next:"팀 훈련"},
-  {tab:"training",section:"team",name:"팀 훈련",title:"이번 매치위크의 훈련을 정하세요",copy:"전술 훈련으로 숙련도를 높이거나, 회복 훈련으로 체력을 채울 수 있습니다. 이번 라운드에 한 번 선택해 보세요.",next:"선수팩 개봉 안내"},
-  {tab:"packs",name:"선수팩",title:"선수팩으로 새 선수를 만나보세요",copy:"기본 50팩을 열어 새 선수를 만나보세요. 획득한 카드는 보관하거나 선수단에 등록할 수 있습니다. 개봉은 선택입니다.",next:"이적시장 확인"},
-  {tab:"market",name:"선수 영입",title:"필요한 선수를 찾아볼까요?",copy:"보유 EP 이내 버튼으로 예산에 맞는 선수를 찾아보세요. 원하는 선수의 이적료와 연봉을 검토한 뒤 영입할 수 있습니다.",next:"다음 경기 선발 확인"},
-  {tab:"lineup",name:"선발 점검",title:"다음 경기의 선발을 점검하세요",copy:"새로 영입한 선수와 체력이 좋은 선수를 배치해 보세요. 명단을 변경했다면 저장한 뒤 경기를 준비하세요.",next:"다음 경기 준비"},
-  {tab:"match",name:"다음 경기",title:"이제 감독님의 두 번째 경기입니다",copy:"다음 경기를 준비할 차례입니다. 상대 팀을 확인하고 경기를 시작하세요. 앞으로도 경기 후 관리와 경기 준비를 반복하면 됩니다.",next:"안내 마치기"}
+  {tab:"overview",name:"경기 정산",title:"첫 경기 완료",copy:"성장과 체력을 점검하거나 바로 다음 경기를 진행하세요.",next:"선수 성장 확인"},
+  {tab:"training",section:"stats",name:"선수 성장",title:"성장 포인트",copy:"포인트가 있다면 능력치 옆 + 버튼으로 배분하세요.",next:"체력 확인"},
+  {tab:"training",section:"condition",name:"체력 관리",title:"선수 체력",copy:"체력이 낮은 선수는 휴식이나 교체 출전을 고려하세요.",next:"팀 훈련 확인"},
+  {tab:"training",section:"team",name:"팀 훈련",title:"팀 훈련",copy:"전술 훈련 또는 회복 훈련을 선택할 수 있습니다.",next:"기본 선수팩 보기"},
+  {tab:"packs",name:"선수팩",title:"기본 선수팩 (선택)",copy:"원한다면 50팩 1개를 열어 선수를 만나보세요.",next:"이적시장 확인"},
+  {tab:"market",name:"선수 영입",title:"선수 보강 (선택)",copy:"예산과 연봉을 확인한 뒤 필요한 선수만 영입하세요.",next:"선발 확인"},
+  {tab:"lineup",name:"선발 점검",title:"다음 경기 선발",copy:"체력과 포지션을 보고 선발을 점검하세요.",next:"경기 준비"},
+  {tab:"match",name:"다음 경기",title:"다음 경기 준비",copy:"준비가 끝났다면 경기 시작을 누르세요.",next:"안내 마치기"}
  ];
  const valid=c=>c?.postMatchTour?.version===1&&Number.isInteger(c.postMatchTour.step)&&c.postMatchTour.step>=0&&c.postMatchTour.step<=END;
  function step(c){return valid(c)&&!c.completedSeason&&c.postMatchTour.step<END?c.postMatchTour.step:null;}
@@ -53,20 +53,23 @@
   return "";
  }
  const safe=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[x]);
+ // Keep the existing stage and pack entitlement rules unchanged. This is
+ // an optional inline suggestion, not a modal tour or an extra requirement.
  function view(c,tab,section,team,dirty=false,notice=""){
   const n=step(c);if(n===null)return "";
   const d=steps[n],current=onPage(n,tab,section),resume=!current;
-  // The home screen always offers a resume path. If the user navigated
-  // elsewhere, don't hijack that screen; squad registration is the exception.
   if(resume&&tab!=="overview")return "";
   const trained=current&&n===3&&c.weeklyTraining?.last?.season===c.season&&c.weeklyTraining.last.round===c.round;
-  const registered=tab==="squad"&&String(notice).includes("등록 완료"),signed=tab==="squad"&&String(notice).includes("영입 완료");
   const opened=!!c.postMatchTour.packOpened;
-  const status=current?(n===4&&opened?"기본 선수팩 개봉 완료":context(c,n,team)):"";
-  const title=trained?"이번 훈련을 마쳤습니다":current&&n===4&&(opened||registered)?"새 선수를 확인해 주세요":current&&n===5&&tab==="squad"?(signed?"영입한 선수를 확인하세요":"선수단을 점검하세요"):d.title;
-  const copy=resume?"감독님, 남은 구단 운영 안내를 이어서 확인해 보세요.":trained?"선택한 훈련이 선수단에 적용되었습니다. 다음은 선수팩으로 전력을 보강할 차례입니다.":n===4&&tab==="squad"?(registered?"새 선수가 예비 명단에 등록되었습니다. 다음 경기에서 선발 또는 후보로 배치해 보세요.":opened?"획득한 선수는 예비 명단에서 확인할 수 있습니다. 원한다면 계속 구단을 보강해 보세요.":"선수단을 먼저 확인해도 좋습니다. 선수팩 개봉은 선택입니다."):n===4&&tab==="cards"?"선수 보관함에서 획득한 카드를 확인하세요. 원하는 선수는 선수단에 등록할 수 있습니다.":n===5&&tab==="squad"?(signed?"새 선수가 예비 명단에 추가되었습니다. 다음 경기에서 어떻게 활용할지 정해 볼까요?":"영입한 선수가 있다면 예비 명단에서 확인하세요. 기존 선수단으로도 경기를 진행할 수 있습니다."):n===4&&opened?"첫 선수팩을 개봉했습니다. 새 선수는 보관함이나 선수단에서 확인할 수 있어요.":d.copy;
-  const action=resume?n:n+1,label=resume?d.name+" 이어보기":d.next;
-  return '<section class="hub-panel om-welcome coach-guide operations-guide" aria-label="수석 코치 구단 운영 안내" data-ops-step="'+n+'"><div class="coach-guide-copy"><header><strong>수석 코치</strong><span>경기 후 구단 운영 '+(n+1)+' / '+END+' · '+d.name+'</span></header><h2>'+title+'</h2><p>'+copy+'</p>'+(status?'<p class="ops-guide-status">'+safe(status)+'</p>':"")+'</div><div class="coach-guide-actions"><button type="button" class="om-claim coach-guide-next" data-ops-tour="'+action+'" '+(dirty?"disabled":"")+'>'+label+'</button><button type="button" class="om-tour-skip" data-ops-tour="skip">안내 건너뛰기</button></div></section>';
+  const status=n===0?context(c,1,team):context(c,n,team);
+  const title=trained?"팀 훈련 완료":n===4&&opened?"기본 선수팩 개봉 완료":d.title;
+  const copy=dirty?"변경한 선발을 저장하거나 취소하세요.":trained?"다음 경기를 준비해도 됩니다.":n===4&&opened?"획득한 선수는 보관함에서 확인하세요.":n===4&&["squad","cards"].includes(tab)?"기존 선수단으로도 경기를 진행할 수 있습니다.":resume?"필요하면 "+d.name+" 메뉴를 확인하세요.":d.copy;
+  const action=resume?n:n+1,label=resume?d.name+" 보기":d.next;
+  // On the final match step the fixture's real 경기 시작 button is the
+  // action, so do not add another forward button.
+  const next=n===7?"":'<button type="button" class="om-claim coach-guide-next" data-ops-tour="'+action+'" '+(dirty?"disabled":"")+'>'+label+'</button>';
+  return '<section class="hub-panel om-welcome coach-guide coach-compact operations-guide" aria-label="수석 코치 안내" data-ops-step="'+n+'"><div class="coach-guide-copy"><header><strong>수석 코치</strong></header><h2>'+title+'</h2><p>'+copy+'</p>'+(status?'<p class="ops-guide-status">'+safe(status)+'</p>':"")+'</div><div class="coach-guide-actions">'+next+'<button type="button" class="om-tour-skip" data-ops-tour="skip">안내 닫기</button></div></section>';
  }
+
  root.FIFOSOperationsGuide={END,steps,step,afterMatch,restart,move,dismiss,destination,onPage,packAllowed,drawAllowed,view};
 })(globalThis);

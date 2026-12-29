@@ -43,25 +43,36 @@
    const team=league.teams.find(t=>t.id===previous.clubId),ownHome=f.home===team.id;
    const opponent=league.teams.find(t=>t.id===(ownHome?f.away:f.home));
    const plan=root.FIFOSDiscipline.plan(team,previous.lineup,previous.discipline,previous.fitness);
-   const other=root.FIFOSAI.prepare(opponent,previous).plan,report={};
+   const ai=root.FIFOSAI.prepare(opponent,previous),other=ai.plan,detail=root.FIFOSTactics.normalize(previous.detailTactics),report={};
    for(const side of ["home","away"]){
-    const xi=(side==="home")===ownHome?plan:other,slots=root.FIFOSLineup.slots(xi.formation);
+    const own=(side==="home")===ownHome,xi=own?plan:other,slots=root.FIFOSLineup.slots(xi.formation);
     report[side+"Formation"]=xi.formation;
+    report[side+"Tactic"]=own?tactic:ai.tactic;
+    report[side+"Details"]=own?detail:ai.detail;
     report[side+"XI"]=xi.ids.map((id,i)=>({id,position:slots[i].position}));
    }
    const fixture={...(root.FIFOSReferees?.attach(previous,f)||f),report};
-   const s={previous,league,weather,team,opponent,ownHome,fixture,plan,tactic,minute:0,paused:true,
+   const s={previous,league,weather,team,opponent,ownHome,fixture,plan,tactic,detail,initialPlan:plan,initialTactic:tactic,initialDetail:detail,minute:0,paused:true,
     frames:[],opening:true,next:null};
    const capture=run=>{captured=run;};
-   capture.preview=true;
+   // If kickoff is deferred, finish the other fixtures before allocating
+   // the replay. The old eager-preview behavior remains opt-in.
+   capture.preview=!options.defer;
    capture.cancelled=()=>s.cancelled;
-   const paint=new Promise(resolve=>root.requestAnimationFrame?root.requestAnimationFrame(()=>setTimeout(resolve,0)):resolve());
-   s.roundReady=paint.then(async()=>{
-    if(s.cancelled)return;
-    const next=await advance(previous,league,tactic,capture);
-    if(s.cancelled)return;
-    Object.assign(s,assemble(next),{paused:true,opening:false});
-   }).catch(error=>{s.roundError=error;});
+   // On a lightweight preview, neither the league round nor large replay
+   // buffers are generated until the user commits to kickoff.
+   s.prepareRound=()=>{
+    if(s.roundReady)return s.roundReady;
+    const paint=new Promise(resolve=>root.requestAnimationFrame?root.requestAnimationFrame(()=>setTimeout(resolve,0)):resolve());
+    s.roundReady=paint.then(async()=>{
+     if(s.cancelled)return;
+     const next=await advance(previous,league,tactic,capture);
+     if(s.cancelled)return;
+     Object.assign(s,assemble(next),{paused:true,opening:false});
+    }).catch(error=>{s.roundError=error;}).finally(()=>{captured=null;});
+    return s.roundReady;
+   };
+   if(!options.defer)s.prepareRound();
    return s;
   }
   if(interactive&&!quick&&options.preview){

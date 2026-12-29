@@ -1,0 +1,109 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const base=process.env.CAREER_QA_URL||'http://127.0.0.1:8765';
+const out=process.env.CAREER_QA_SCREENSHOTS||'/tmp';
+const dims=process.env.CAREER_QA_WIDTH?[Number(process.env.CAREER_QA_WIDTH)]:[1363,390];
+const timeout=60000;
+const wait=(p,sel,t=timeout)=>p.locator(sel).waitFor({state:'visible',timeout:t});
+async function ready(p){await wait(p,'[data-account-action="local"]'); await p.locator('[data-account-action="local"]').click();}
+async function createCareer(p){
+ await wait(p,'[data-action="new"]'); await p.locator('[data-action="new"]').click();
+ await p.locator('#manager').fill('Phase 1 QA'); await p.locator('[data-action="next"]').click();
+ await p.locator('.coach-carousel-card[aria-hidden="false"]').first().waitFor({timeout}); await p.locator('.coach-carousel-card[aria-hidden="false"]').first().click();
+ await p.locator('[data-action="next"]').click(); await wait(p,'[data-club="ENG3-A"]');
+ await p.locator('[data-club="ENG3-A"]').click(); await p.locator('[data-action="next"]').click();
+ await p.locator('[data-action="start"]').click();
+ await wait(p,'.focus-home');
+}
+async function metrics(p){
+ return p.evaluate(()=>({buttons:[...document.querySelectorAll('main button')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden').length,
+  headings:[...document.querySelectorAll('main h1,main h2,main h3')].filter(x=>x.getClientRects().length).map(x=>x.innerText),
+  height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth,viewport:innerWidth,
+  dialogs:document.querySelectorAll('dialog[open]').length,
+  nav:[...document.querySelectorAll('.career-nav button')].map(x=>x.innerText.trim()),
+  start:(()=>{const b=document.querySelector('.focus-home [data-action="simulate"]');if(!b)return null;const r=b.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()
+ }));
+}
+async function openDirect(p){
+ const btn=p.locator('.focus-home [data-action="simulate"], .career-content [data-action="simulate"]').filter({visible:true}).first();
+ await btn.click(); await wait(p,'.pm-shell [data-action="prematch-next"]');
+ const view=p.locator('.pm-shell [data-match-view="2d"]').first(); if(await view.isVisible())await view.click();
+ await p.locator('.pm-shell [data-action="prematch-next"]').click();
+ await wait(p,'.pm-shell [data-pm-stage="1"]');
+ await p.screenshot({path:out+'/phase1-lineup-'+(p.viewportSize()?.width||0)+'.png'});
+ const toggle=p.locator('.pm-shell [data-action="prematch-away"]'); if(await toggle.isVisible())await toggle.click();
+ const home=p.locator('.pm-shell [data-action="prematch-home"]'); if(await home.isVisible())await home.click();
+ await p.locator('.pm-shell [data-action="prematch-next"]').click(); await wait(p,'.pm-shell [data-action="prematch-kickoff"]');
+}
+async function match(p){
+ await openDirect(p);
+ await p.locator('.pm-shell [data-action="prematch-kickoff"]').click();
+ await p.waitForFunction(()=>state.page==='live',null,{timeout:120000});
+ // Use the real playback UI without short-circuiting simulation or setting a result.
+ const speed=p.locator('[data-speed="4"]').filter({visible:true}).first();
+ await speed.waitFor({state:'visible',timeout:30000}); await speed.click();
+ await p.waitForFunction(()=>state.page==='live'&&liveSession.minute>=2,null,{timeout:30000});
+ await p.screenshot({path:out+'/phase1-live-'+(p.viewportSize()?.width||0)+'.png'});
+ await p.waitForFunction(()=>state.page==='postmatch',null,{timeout:210000});
+ const completed=await p.evaluate(()=>({round:state.career.round,id:state.career.id,fixture:state.career.fixtures.find(f=>[f.home,f.away].includes(state.career.clubId)&&FIFOSMatch.played(f)),result:document.querySelector('.postmatch-shell')?.innerText.slice(0,400)}));
+ assert.ok(completed.round>=2); assert.ok(completed.fixture);
+ console.log('MATCH_RESULT',p.viewportSize().width,completed.result,completed.round);
+ await p.screenshot({path:out+'/phase1-result-'+p.viewportSize().width+'.png'});
+ const resultHeight=await p.evaluate(()=>document.documentElement.scrollHeight);
+ const lazy=p.locator('.match-lazy');
+ assert.equal(await lazy.count(),3,'Detailed reviews deferred');
+ for(const d of await lazy.all()){
+  assert.equal(await d.locator('.match-lazy-body').locator('*').count(),0,'No hidden detail DOM');
+  await d.locator(':scope > summary').click();
+  await d.locator('.match-lazy-body').locator('*').first().waitFor({state:'attached'});
+  await d.locator(':scope > summary').click();
+  assert.equal(await d.locator('.match-lazy-body').locator('*').count(),0,'Collapsed details release DOM');
+ }
+ await p.locator('[data-action="postmatch-next"]').click();
+ await p.waitForFunction(()=>state.page==='dashboard',null,{timeout:30000});
+ // A competition alert may legitimately appear between fixtures; take its normal action.
+ const alert=p.getByRole('button',{name:'경기 준비로',exact:true});
+ if(await alert.isVisible())await alert.click();
+ const nav=p.locator('.career-nav [data-tab="overview"]'); if(await nav.isVisible())await nav.click();
+ await wait(p,'.focus-home');
+ const post=await metrics(p);
+ const last=p.locator('.focus-last-result'); assert.equal(await last.count(),1);
+ const fixture=completed.fixture,op=await p.evaluate(f=>byClub(f.home===state.career.clubId?f.away:f.home).nameKo,fixture);
+ assert.ok((await last.innerText()).includes(op),'Previous fixture labels actual opponent');
+ // Reload the page after settlement, and resume the same saved slot through UI.
+ await p.reload({waitUntil:'domcontentloaded'});await ready(p);await p.locator('[data-save="'+completed.id+'"]').click();await wait(p,'.focus-home');
+ const saved=await p.evaluate(()=>({round:state.career.round,id:state.career.id,league:state.career.leagueId}));
+ assert.equal(saved.round,completed.round);assert.equal(saved.id,completed.id);assert.equal(saved.league,'ENG3');
+ return {resultHeight,post,saved,score:completed.fixture.homeGoals+':'+completed.fixture.awayGoals};
+}
+async function run(browser,w){
+ const p=await browser.newPage({viewport:{width:w,height:936},isMobile:w===390,hasTouch:w===390,reducedMotion:'reduce'});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('crash',()=>errors.push('RENDERER CRASH'));
+ await p.route('https://www.gstatic.com/**',r=>r.abort()); // Isolate the local-career path from authentication, not gameplay.
+ try{
+  await p.goto(base+'/game/',{waitUntil:'domcontentloaded',timeout});
+  await ready(p);await createCareer(p);await p.waitForTimeout(500);
+  const m=await metrics(p);console.log('NEW_HOME',w,JSON.stringify(m));
+  assert.equal(m.nav.length,5,'Five primary navigation choices');
+  assert.equal(m.dialogs,0,'No blocking onboarding modal');
+  assert.ok(m.buttons<=35,'Home has limited visible buttons');
+  assert.ok(m.start&&m.start.bottom<=936,'Start match is in opening viewport');
+  assert.ok(m.width<=m.viewport+2,'No horizontal page overflow');
+  assert.equal(await p.evaluate(()=>state.career.leagueId),'ENG3');
+  await p.screenshot({path:out+'/phase1-home-'+w+'.png'});
+  // Full menu keeps all formerly first-level areas reachable.
+  await p.locator('[data-open-menu]').click();await wait(p,'dialog.career-map[open]');
+  const route=p.locator('dialog.career-map');
+  for(const id of ['news','match','schedule','standings','world','records','cups','europe','club','finance','contracts','achievements','squad','lineup','training','hidden-skills','market','cards','legend-catalog']) assert.ok(await route.locator('[data-tab="'+id+'"]').count(),'Missing old route '+id);
+  await route.locator('[data-menu-close]').click();
+  // Optional onboarding should not block first result.
+  const result=await match(p);
+  assert.equal(errors.length,0,errors.join('\n'));
+  console.log('PASS',w,JSON.stringify({result,errors}));
+  return {w,m,result,errors};
+ }catch(e){console.error('FAIL',w,e.stack); console.error('PAGE ERRORS',errors); try{await p.screenshot({path:out+'/phase1-error-'+w+'.png'});console.error((await p.locator('body').innerText()).slice(0,2000))}catch{} throw e}
+ finally{await p.close()}
+}
+(async()=>{const opt={headless:true,args:['--no-sandbox','--disable-dev-shm-usage']};if(process.env.CHROMIUM_EXECUTABLE)opt.executablePath=process.env.CHROMIUM_EXECUTABLE;
+ for(const w of dims){const browser=await chromium.launch(opt);try{await run(browser,w)}catch(e){process.exitCode=1}finally{await browser.close()}}
+})().catch(e=>{console.error(e);process.exitCode=1});

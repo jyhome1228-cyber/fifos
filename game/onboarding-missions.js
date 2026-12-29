@@ -178,37 +178,15 @@
  }
  function dismissTour(c){return tourStep(c)===null?c:{...c,welcomeTour:{version:2,step:TOUR_END}};}
  function restartTour(c){return facts(c).match||c.completedSeason?c:{...c,welcomeTour:{version:2,step:0}};}
- function leagueHint(league,c){
-  const rules=root.FIFOSCompetitions?.leagueRules?.(c.leagueId);
-  const n=league?.teams?.length;
-  const region=root.FIFOSCore?.COUNTRIES?.[c.leagueId.slice(0,3)];
-  const name=(region?region+" "+c.leagueId.slice(3)+"부 · ":"")+(league?.nameKo||"소속 리그");
-  const parts=[safe(name)+(n?" · "+n+"개 구단 · 팀당 "+(n-1)*2+"경기":"")];
-  if(rules?.automatic)parts.push("1–"+rules.automatic+"위 자동 승격");
-  if(rules?.playoff?.length)parts.push(rules.playoff.join("·")+"위 승격 플레이오프");
-  if(rules?.relegation&&n)parts.push((n-3)+"·"+(n-2)+"위 잔류 플레이오프, 최하위 "+rules.relegation+"팀 강등");
-  if(rules&&!rules.automatic)parts.push("리그 우승에 도전");
-  return parts.join(" / ");
- }
+ // First-match guidance is a short, optional note. The existing match button
+ // remains the only primary next action on home and match pages.
  function tourView(c,club,tab,league,dirty=false){
-  const step=tourStep(c),index=TOUR_TABS.indexOf(tab);
-  if(step===null||index<0||index>0&&index<step&&!dirty)return "";
-  const current=tab==="overview"?step:index;
-  const names=["구단 부임","구단 이해","선수단 확인","이적시장","선발 및 전술","첫 경기 준비"];
-  const titles=["부임을 환영합니다","우리 구단을 알아볼까요?","선수단을 확인해 주세요","이적시장을 살펴보세요","선발 11명과 전술을 확인하세요","이제 첫 경기를 시작할 차례입니다"];
-  const copies=[
-   safe(c.manager.endsWith("감독님")?c.manager:c.manager.endsWith("감독")?c.manager+"님":c.manager+" 감독님")+", "+safe(club?.nameKo||club?.name||"우리 구단")+"에서 함께할 수석 코치입니다. "+(String(c.leagueId).endsWith("1")?"리그 우승에 도전해 주세요.":"이번 시즌에는 승격에 도전해 봅시다."),
-   "구단의 역사, 홈 경기장, 시즌 목표와 현재 전력을 확인하세요.",
-   "선수별 포지션, 능력치와 컨디션을 확인하세요. 선수 이름을 눌러 상세 정보를 볼 수 있습니다.",
-   "이적시장에서 새 선수를 영입할 수 있습니다. 보유 EP와 이적료를 확인하세요. 영입하지 않고도 기본 선수단으로 경기할 수 있습니다.",
-   dirty?"선발 변경 사항을 먼저 저장하거나 취소하세요.":"기본 선발이 준비되어 있습니다. 포메이션을 변경하거나 자동 배치를 이용할 수 있고, 그대로 진행해도 됩니다.",
-   "상대 구단과 최근 전적을 확인한 뒤 경기 시작을 누르세요. 첫 직접 경기를 완료하면 퀵매치를 사용할 수 있습니다."
-  ];
-  const resume=tab==="overview"&&step>0;
-  const next=resume?TOUR_TABS[step]:TOUR_TABS[current+1];
-  const labels={club:"구단 정보 확인",squad:"선수단 확인",market:"이적시장 확인",lineup:"선발 확인",match:"경기 준비"};
-  const actions=next?'<button type="button" class="om-claim coach-guide-next" data-onboard-tour="'+next+'" '+(dirty?'disabled':'')+'>'+(tab==="lineup"&&next==="match"?"선발 확인 · 경기 준비":labels[next])+(resume?" 이어하기":"")+'</button>':"";
-  return '<section class="hub-panel om-welcome coach-guide" data-coach-tour-index="'+current+'" aria-label="수석 코치 안내"><div class="coach-guide-copy"><header><strong>수석 코치</strong><span>구단 운영 '+(current+1)+' / '+TOUR_END+' · '+names[current]+'</span></header><h2>'+titles[current]+'</h2><p>'+(resume?'감독님, 남은 첫 경기 준비를 이어서 도와드리겠습니다.':copies[current])+'</p>'+(current===0?'<p class="coach-league">'+leagueHint(league,c)+'</p>':"")+'</div><div class="coach-guide-actions">'+(current===0?(root.FIFOSLeagueGuide?.button("리그·대회 안내 보기")||""):"")+actions+(tab==="squad"?'<button type="button" class="om-tour-skip" data-onboard-tour="lineup">영입 건너뛰기</button>':"")+'<button type="button" class="om-tour-skip" data-onboard-tour="done">안내 건너뛰기</button></div></section>';
+  const step=tourStep(c);
+  if(step===null||!["overview","lineup","match"].includes(tab))return "";
+  const title=tab==="lineup"?"선발 확인":"첫 경기 준비";
+  const copy=dirty?"변경한 선발을 저장하거나 취소하세요.":tab==="lineup"?"기본 선발 그대로 진행해도 됩니다.":tab==="match"?"상대 팀을 확인하고 경기 시작을 누르세요.":"기본 선발이 준비됐습니다. 바로 경기할 수 있어요.";
+  const action=tab==="lineup"?'<button type="button" class="om-claim coach-guide-next" data-onboard-tour="match" '+(dirty?"disabled":"")+'>경기 준비</button>':"";
+  return '<section class="hub-panel om-welcome coach-guide coach-compact" data-coach-tour-index="'+step+'" aria-label="수석 코치 안내"><div class="coach-guide-copy"><header><strong>수석 코치</strong></header><h2>'+title+'</h2><p>'+copy+'</p></div><div class="coach-guide-actions">'+action+'<button type="button" class="om-tour-skip" data-onboard-tour="done">안내 닫기</button></div></section>';
  }
 
  function label(m){return toEP(m).toLocaleString("ko-KR")+" EP";}

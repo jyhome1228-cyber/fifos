@@ -460,3 +460,27 @@ html[data-forza-reduce-motion="true"] #game-app .draft-onboarding :is(.coach-car
 #game-app .draft-onboarding :is(.coach-carousel-track,.draft-orbit-track).is-dragging :is(.coach-carousel-card,.draft-orbit-card)[data-rail-visible="false"]{visibility:hidden!important;opacity:0!important}
 #game-app .draft-onboarding .manager-name-entry input[aria-invalid="true"]{border-color:#b91c32;color:#9f1930}
 #game-app .draft-onboarding .manager-name-entry p.manager-name-error{color:#b91c32;font-weight:650}
+
+/* The coach is an optional inline note, never an overlay or route gate. */
+#game-app .career-content .coach-guide.coach-compact{
+ display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;
+ margin:0 0 12px;border:1px solid #dce2e8;border-left:3px solid var(--theme-ui,#172a45);
+ background:#fff;box-shadow:none;
+}
+#game-app .coach-compact .coach-compact-portrait{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;overflow:hidden}
+#game-app .coach-compact .coach-compact-portrait>*{max-width:100%;max-height:100%;margin:0}
+#game-app .coach-compact .coach-guide-copy{flex:1;min-width:0;display:block;margin:0;padding:0}
+#game-app .coach-compact .coach-guide-copy header{display:block;margin:0 0 2px;font-size:11px;color:#536170}
+#game-app .coach-compact .coach-guide-copy h2{font-size:15px;line-height:1.35;margin:0 0 3px}
+#game-app .coach-compact .coach-guide-copy p{font-size:12px;line-height:1.45;margin:0;color:#425263;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .coach-compact .coach-guide-copy .ops-guide-status{font-weight:700;margin-top:4px}
+#game-app .coach-compact .coach-guide-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;flex:0 0 auto;max-width:48%;margin:0;padding:0}
+#game-app .coach-compact .coach-guide-actions button{white-space:nowrap;min-height:34px;margin:0}
+#game-app .coach-compact .om-tour-skip{background:transparent;border:0;color:#475563;text-decoration:underline;padding:4px 8px}
+#game-app .coach-compact button:focus-visible{outline:2px solid #2666a8;outline-offset:2px}
+@media(max-width:600px){
+ #game-app .career-content .coach-guide.coach-compact{flex-wrap:wrap;align-items:flex-start;gap:8px;padding:10px}
+ #game-app .coach-compact .coach-compact-portrait{width:36px;height:36px;flex-basis:36px}
+ #game-app .coach-compact .coach-guide-copy{flex:1 1 72%;min-width:0}
+ #game-app .coach-compact .coach-guide-actions{max-width:none;width:100%;justify-content:flex-end}
+}
