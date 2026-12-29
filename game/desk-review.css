@@ -1,0 +1,27 @@
+/* Management screens share spacing and controls. Keep pitch and card art intact. */
+#game-app .career-shell .career-content{--desk-line:#d8e1ea;--desk-ink:#152f49}
+#game-app .career-shell .career-hub:not(.news-editorial){--hub-gap:12px}
+#game-app .career-shell .career-hub .hub-overview-grid{grid-column:1/-1}
+#game-app .career-shell .career-hub .journey-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#game-app .career-shell :is(.hub-greeting,.hub-panel,.dash-card,.journey-panel,.contract-review-banner,.compare-entry,.development-desk,.scout,.weekly-training){border-radius:6px;border-color:var(--desk-line);box-shadow:none}
+#game-app .career-shell :is(.hub-match,.hub-readiness,.hub-greeting){overflow:hidden}
+#game-app .career-shell .career-content :is(.button,.om-fold,.hub-match-actions button,.scout-query input,.scout-query select,.growth-filter button,.news-rail button){border-radius:4px!important;box-shadow:none}
+#game-app .career-shell .career-content .compare-entry{padding:3px 0 6px;margin:0 0 6px;min-height:0;background:transparent;border:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#game-app .career-shell .compare-entry p{margin:0;font-size:12px;color:#425d75}
+#game-app .career-shell .compare-entry button{background:white;border:1px solid #bdccda;border-radius:4px;color:var(--desk-ink);min-height:36px;padding:6px 12px}
+#game-app .career-shell .scout+.development-desk{margin-top:16px}
+#game-app .career-shell .scout-query :is(input,select){min-height:38px;border-color:#bdccda}
+#game-app .career-shell .growth-detail [data-growth-ovr]{color:#fff!important}
+#game-app .career-shell .career-content .journey-metrics>div{border:0;background:#f2f6f9;padding:12px}
+#game-app .career-shell .career-content .journey-metrics strong{font-size:19px}
+@media(max-width:760px){
+ #game-app .career-shell .career-content .compare-entry p span{display:none}
+ #game-app .career-shell .career-content .compare-entry button{min-height:44px}
+ #game-app .career-shell .career-content .hub-greeting{padding:12px;gap:8px}
+ #game-app .career-shell .career-content .hub-greeting h1{font-size:19px}
+ #game-app .career-shell .career-content .hub-greeting-copy{gap:4px}
+ #game-app .career-shell .career-content .journey-metrics{gap:5px}
+ #game-app .career-shell .career-content .journey-metrics>div{padding:8px}
+ #game-app .career-shell .career-content .journey-metrics strong{font-size:16px}
+ #game-app .career-shell .career-content .scout-query :is(input,select){min-height:44px}
+}
