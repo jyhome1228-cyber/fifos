@@ -52,3 +52,18 @@ test("basic pack opens only once in the operations guide and charges exactly one
  assert.throws(()=>P.open(r.next,players,"starter",()=>0),/판매가 종료/);
  assert.equal(G.restart(r.next).postMatchTour.packOpened,true);
 });
+test("coach speech follows pack registration, completed drawing, and transfer screens",()=>{
+ let c=G.afterMatch(make(),finish(make()));
+ for(let n=1;n<=4;n++)c=G.move(c,n);
+ assert.match(G.view(c,"packs"),/기본 50팩을 열어/);
+ const opened={...c,postMatchTour:{...c.postMatchTour,packOpened:true}};
+ assert.match(G.view(opened,"packs"),/첫 선수팩을 개봉했습니다/);
+ assert.match(G.view(opened,"squad"),/예비 명단/);
+ assert.doesNotMatch(G.view(opened,"squad"),/기본 50팩을 열어/);
+ assert.match(G.view(opened,"cards"),/선수 보관함/);
+ c=G.move(opened,5);
+ assert.match(G.view(c,"market"),/보유 EP 이내/);
+ assert.match(G.view(c,"squad",null,null,false,"선수 영입 완료"),/영입한 선수를 확인하세요/);
+ assert.doesNotMatch(G.view(c,"squad"),/보유 EP 이내/);
+ assert.match(G.view(c,"squad"),/선수단을 점검하세요/);
+});

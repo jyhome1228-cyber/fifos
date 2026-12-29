@@ -87,3 +87,62 @@
 #game-app dialog.coach-tour-dialog .coach-guide-actions:not(:has(.coach-guide-next)) :is([data-onboard-tour="done"],[data-ops-tour="skip"]){grid-column:1/-1;justify-self:center}
 /* Neutral separators on dashboard briefing cards, rather than decorative stripes. */
 #game-app .career-shell .hub-greeting,#game-app .career-hub .office-panel{border-left:1px solid var(--hub-rule,#d5dfe7)}
+
+/* A coaching conversation: one action that shows the control, then a
+   compact continuation strip instead of having to reopen a popup each time. */
+#game-app .coach-tour-dock{position:sticky;top:calc(var(--utility-height,48px) + var(--fe-nav,46px) + 5px);z-index:16;min-height:53px;padding:5px 8px;border-radius:5px;gap:8px;box-shadow:0 2px 9px #1029420a}
+#game-app .coach-tour-dock[aria-hidden="true"]{visibility:hidden}
+#game-app .coach-tour-dock .coach-dock-open{display:flex;align-items:center;gap:8px;margin:0;padding:3px 5px;border:0;background:transparent;text-align:left;min-width:0;min-height:43px;flex:1}
+#game-app .coach-dock-open:hover{background:#f2f5f8}
+#game-app .coach-dock-open .coach-dock-label{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;line-height:1.3}
+#game-app .coach-dock-actions{flex:none;display:flex;align-items:center;min-width:0}
+#game-app .coach-dock-actions:empty{display:none}
+#game-app .coach-dock-actions .coach-dock-next{appearance:none;border:1px solid #183755;background:#183755;color:#fff;box-shadow:none;outline:none;padding:8px 12px;min-height:38px;font-size:13px;line-height:1.3;font-weight:600;white-space:normal;cursor:pointer;border-radius:4px!important}
+#game-app .coach-dock-actions .coach-dock-next:disabled{opacity:.45;cursor:not-allowed}
+#game-app .coach-dock-actions .coach-dock-next:focus-visible{outline:2px solid #71a1c6;outline-offset:2px}
+#game-app dialog.coach-tour-dialog{width:min(488px,calc(100vw - 32px));border-color:#d0dbe5;box-shadow:0 16px 48px #081a2d40}
+#game-app dialog.coach-tour-dialog::backdrop{background:rgba(10,25,43,.42)}
+#game-app dialog.coach-tour-dialog .coach-guide.om-welcome{gap:11px;padding:18px}
+#game-app .coach-tour-top{gap:10px}
+#game-app .coach-tour-meta{display:grid;gap:3px;flex:1;min-width:0}
+#game-app .coach-tour-meta b{font-size:14px;font-weight:700}
+#game-app .coach-tour-meta small{font-weight:500;color:#607588;font-size:11px}
+#game-app dialog.coach-tour-dialog .coach-guide-copy header{display:none}
+#game-app dialog.coach-tour-dialog .coach-speech{padding:13px 15px;border-color:#dbe3eb;background:#f5f7fa}
+#game-app dialog.coach-tour-dialog .coach-speech::before{background:#f5f7fa;border-color:#dbe3eb}
+#game-app dialog.coach-tour-dialog .coach-guide-copy h2{font-size:18px;line-height:1.35;margin:0 0 6px}
+#game-app dialog.coach-tour-dialog .coach-guide-copy p{line-height:1.58}
+#game-app dialog.coach-tour-dialog .coach-guide-copy .ops-guide-status{border-top:1px solid #dbe3eb;padding-top:8px;margin-top:8px;font-weight:600;font-size:12px;color:#304f69}
+#game-app dialog.coach-tour-dialog .coach-guide.om-welcome .coach-guide-actions{display:flex;flex-flow:row wrap;align-items:center;gap:4px 10px}
+#game-app dialog.coach-tour-dialog .coach-guide-actions :is(.coach-next-primary,.coach-tour-main){flex:1 0 100%;order:0;background:#183755;color:#fff;border:1px solid #183755;outline:none;min-height:44px;text-decoration:none;font-size:14px;font-weight:600;box-shadow:none;padding:9px 13px}
+#game-app dialog.coach-tour-dialog .coach-guide-actions :is(.coach-next-primary,.coach-tour-main):focus-visible{outline:2px solid #71a1c6;outline-offset:2px}
+#game-app dialog.coach-tour-dialog .coach-guide-actions :is(.coach-guide-next:not(.coach-next-primary),.coach-tour-inspect:not(.coach-tour-main),.league-guide-link,.om-tour-skip){flex:0 1 auto;order:1;width:auto;min-height:38px;max-width:100%;padding:6px 2px;border:0;color:#385771;background:transparent;box-shadow:none;outline:none;text-decoration:none;white-space:normal;font-size:12px;font-weight:600;text-align:left}
+#game-app dialog.coach-tour-dialog .coach-guide-actions :is(.coach-guide-next:not(.coach-next-primary),.coach-tour-inspect:not(.coach-tour-main),.league-guide-link,.om-tour-skip):hover{text-decoration:underline;text-underline-offset:3px}
+#game-app dialog.coach-tour-dialog .coach-guide-actions :is(.coach-guide-next:not(.coach-next-primary),.coach-tour-inspect:not(.coach-tour-main),.league-guide-link,.om-tour-skip):focus-visible{outline:2px solid #71a1c6;outline-offset:2px}
+#game-app dialog.coach-tour-dialog .coach-guide-actions :is([data-onboard-tour="done"],[data-ops-tour="skip"]){margin-left:auto;order:4;color:#607588;font-weight:500}
+#game-app dialog.coach-tour-dialog .coach-guide-actions .om-tour-skip[data-onboard-tour="lineup"]{order:2}
+#game-app dialog.coach-tour-dialog .coach-guide-actions .coach-guide-next:disabled{opacity:.45}
+
+/* Keep action states, club identity and match events; remove purely decorative
+   side stripes, beveled CTA edges and heading bars in the management UI. */
+#game-app .career-shell :is(.hub-greeting,.office-panel,.contract-review-banner,.sponsor-terms,.season-plan,.coach-advice,.hub-panel.om-welcome){border-left-width:1px!important;border-left-color:var(--frame-line,#d5dfe7)!important}
+#game-app .career-shell :is(.hub-panel-heading,.competition-head)>h2:before{display:none}
+#game-app .career-shell :is(.development-kpis>div,.sd-kpis>div,.career9-lead span){border-left:0}
+#game-app :is(.career-shell,.career-setup) .button.primary{box-shadow:none;border-radius:4px!important}
+#game-app .career-shell :is(.om-claim,.sp-action,.ca-go,.league-guide-link){box-shadow:none}
+#game-app .career-shell :is(.hub-panel,.dash-card,.hub-season-metrics){box-shadow:none}
+#game-app .career-shell .coach-tour-dialog .coach-guide.om-welcome{border:0!important}
+@media(max-width:760px){
+ #game-app .coach-tour-dock{padding:4px 6px;gap:4px}
+ #game-app .coach-dock-open .coach-dock-label{display:grid;gap:2px;min-width:0}
+ #game-app .coach-dock-label small{font-size:10px}
+ #game-app .coach-dock-actions .coach-dock-next{max-width:150px;padding:7px 9px;min-height:44px;font-size:12px}
+ #game-app dialog.coach-tour-dialog .coach-guide.om-welcome{padding:14px;gap:10px}
+ #game-app dialog.coach-tour-dialog .coach-speech{padding:12px}
+ #game-app dialog.coach-tour-dialog .coach-guide-copy h2{font-size:17px}
+ #game-app dialog.coach-tour-dialog .coach-guide-actions{gap:2px 9px}
+ #game-app dialog.coach-tour-dialog .coach-guide-actions :is(.coach-guide-next:not(.coach-next-primary),.coach-tour-inspect:not(.coach-tour-main),.league-guide-link,.om-tour-skip){min-height:44px}
+}
+#game-app dialog.coach-tour-dialog .coach-guide-actions button.om-tour-skip[data-onboard-tour="lineup"]{order:2!important;color:#385771}
+#game-app dialog.coach-tour-dialog .coach-guide-actions button.om-tour-skip:is([data-onboard-tour="done"],[data-ops-tour="skip"]){order:8!important;margin-left:auto;color:#607588;font-weight:500!important}
+#game-app .career-shell :is(button[data-growth-stat],button[data-week-train],button[data-scout-budget],button[data-pack-open],button[data-pack-register],button[data-bid],button[data-tx-confirm],button[data-tx-close],button[data-card-transfer-confirm]){border-radius:4px!important;box-shadow:none}

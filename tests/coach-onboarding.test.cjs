@@ -41,3 +41,10 @@ test("previous welcome tours remain compatible and old dismissed tours stay dism
  assert.equal(M.tourStep({...c,welcomeTour:{version:1,step:3}}),null);
  assert.equal(M.tourStep({...c,welcomeTour:undefined}),null);
 });
+test("completed welcome steps do not crowd revisited management screens",()=>{
+ const c=M.advanceTour(make(),"match");
+ assert.equal(M.tourView(c,{},"squad",league),"");
+ assert.equal(M.tourView(c,{},"club",league),"");
+ assert.match(M.tourView(c,{},"overview",league),/남은 첫 경기 준비/);
+ assert.match(M.tourView(c,{},"lineup",league,true),/선발 변경 사항/);
+});

@@ -9,7 +9,7 @@ const dialog=page.locator('dialog.coach-tour-dialog[open]');
 async function check(title){
  await dialog.waitFor({timeout:60000});
  assert.match(await dialog.locator('h2').innerText(),title);
- const size=await dialog.evaluate(d=>{const r=d.getBoundingClientRect(),p=d.querySelector('.assistant-face'),b=d.querySelector('.coach-guide-next,.coach-tour-main'),c=getComputedStyle(p);return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight,sw:d.scrollWidth,cw:d.clientWidth,avatar:p.getBoundingClientRect().width,img:c.backgroundImage,corner:getComputedStyle(b).borderRadius,button:b.getBoundingClientRect().height,border:getComputedStyle(d.querySelector('.coach-guide')).borderLeftWidth};});
+ const size=await dialog.evaluate(d=>{const r=d.getBoundingClientRect(),p=d.querySelector('.assistant-face'),b=d.querySelector('.coach-tour-main,.coach-next-primary')||d.querySelector('.coach-guide-next'),c=getComputedStyle(p);return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight,sw:d.scrollWidth,cw:d.clientWidth,avatar:p.getBoundingClientRect().width,img:c.backgroundImage,corner:getComputedStyle(b).borderRadius,button:b.getBoundingClientRect().height,border:getComputedStyle(d.querySelector('.coach-guide')).borderLeftWidth};});
  assert.ok(size.left>=-1&&size.top>=-1&&size.right<=size.w+1&&size.bottom<=size.h+1&&size.sw<=size.cw+1&&size.avatar>=48&&size.img.includes('coach-set')&&size.corner==='4px'&&size.button>=44&&size.border==='0px',JSON.stringify(size));
 }
 async function close(){await click('dialog.coach-tour-dialog[open] .coach-tour-inspect');await dialog.waitFor({state:'hidden'});}

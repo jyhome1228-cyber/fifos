@@ -3806,12 +3806,12 @@ function paintDashboard(){
  if(state.tab==="schedule")body=seasonCalendar(s,fixtures);
  if(state.tab==='lineup')body=(window.FIFOSOnboardingMissions?.tourStep?.(s)!=null?"":window.FIFOSOnboardingMissions?.lineupGuide?.(s,state.lineupDirty)||"")+lineupPanel(s,t);if(state.tab==='match')body=matchPanel(s,l,t,current);if(state.tab==='standings')body=rankPanel(s,l);if(state.tab==='world')body=worldSeasonPanel(s);if(state.tab==='records')body=statsPanel(s,l);if(state.tab==='cups')body=cupsPanel(s);if(state.tab==='europe')body=europePanel(s);if(state.tab==='legendary')body=legendaryPanel(s,t);if(state.tab==='challenger')body=challengerPanel(s,t);
  const inTour=window.FIFOSOnboardingMissions?.tourStep(s)!=null||window.FIFOSOperationsGuide?.step(s)!=null;
- if(['overview','match','news'].includes(state.tab)&&!(state.tab==='overview'&&(window.FIFOSCoachAdvice?.active(s)||inTour&&!window.ClubDesk?.contractReview(s,t)?.expired?.length)))body=contractReviewBanner(s,t)+body;
+ if(['overview','match','news'].includes(state.tab)&&!(state.tab==='overview'&&window.FIFOSCoachAdvice?.active(s))&&!(inTour&&state.tab!=='news'&&!window.ClubDesk?.contractReview(s,t)?.expired?.length))body=contractReviewBanner(s,t)+body;
  if(state.tab==='match')body=journeyPanel(s,l,t)+derbyBanner(s,next)+body+legacyTactics(s);
  if(state.tab==="overview")body+=legacyRace(s,l,t);if(state.tab==="achievements")body+=legacyHall(s);if(state.tab==="records")body+=legacyTactics(s);
  if(["standings","world","cups","europe"].includes(state.tab))body='<div class="league-guide-entry"><span><b>수석 코치</b> · '+(state.tab==="cups"?"국내 컵대회 진행 방식":state.tab==="europe"?"유럽대항전 출전 조건":"국가별 리그 구조와 승강제")+'</span>'+(window.FIFOSLeagueGuide?.button("리그·대회 안내",state.tab==="cups"?"cup":state.tab==="europe"?"europe":"league")||"")+'</div>'+body;
- if(["squad","market","training"].includes(state.tab))body=(window.FORZAPlayerCompare?.entryBar(compareItems(s))||"")+body;
- body=(window.FIFOSOperationsGuide?.view(s,state.tab,state.trainingSection,t,state.lineupDirty)||window.FIFOSOnboardingMissions?.tourView?.(s,t,state.tab,l,state.lineupDirty)||"")+body;
+ if(["squad","market","training"].includes(state.tab)){const selected=compareItems(s);if(!inTour||selected.length)body=(window.FORZAPlayerCompare?.entryBar(selected)||"")+body;}
+ body=(window.FIFOSOperationsGuide?.view(s,state.tab,state.trainingSection,t,state.lineupDirty,state.squadNotice)||window.FIFOSOnboardingMissions?.tourView?.(s,t,state.tab,l,state.lineupDirty)||"")+body;
  el.innerHTML='<section class="workspace dashboard career-shell brand-shell" '+clubTint(t)+'>'+careerNav(state.tab,t)+'<div class="career-content">'+(state.tab==="overview"?body:'<div class="career-menu-view menu-'+esc(state.tab)+'">'+menuIntro(state.tab,s,l,fixtures)+body+'</div>')+'</div></section>';
  // Measure after all panels have mounted, once per browser frame.
  if(navAlignFrame==null)navAlignFrame=requestAnimationFrame(()=>{
