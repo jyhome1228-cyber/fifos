@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Braci del Noncello — Pordenone</title>
+<path d="M200 9 390 200 200 391 10 200Z" fill="#9A3A27" stroke="#222F3B" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 29 370 200 200 371 30 200Z" fill="none" stroke="#222F3B" stroke-width="3"/>
+<g fill="#ECE8D9" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800">
+<text x="200" y="100" font-size="22" letter-spacing="2.5">BRACI</text>
+<text x="200" y="122" font-size="15" letter-spacing="1.1">DEL NONCELLO</text>
+<text x="200" y="303" font-size="17" letter-spacing="1.5">PORDENONE</text>
+<text x="200" y="324" font-size="14" letter-spacing="1.5">1929</text>
+</g>
+<!-- Smoldering coals above the Noncello river. -->
+<path d="M202 139C214 177 179 184 194 208 209 203 221 180 219 164 247 187 264 215 251 235 236 256 213 264 198 264 164 264 144 239 147 218 148 196 169 181 170 159 185 174 181 189 185 193 197 176 208 165 202 139Z" fill="#222F3B"/>
+<path d="M198 215C184 231 185 246 200 250 218 246 221 233 208 220 208 230 201 231 198 215Z" fill="#ECE8D9"/>
+<path d="M121 272Q141 259 161 272T201 272T241 272T281 272V280Q261 267 241 280T201 280T161 280T121 280Z" fill="#ECE8D9"/>
+</svg>
