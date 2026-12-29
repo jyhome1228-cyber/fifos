@@ -1,4 +1,6 @@
 /* Match-first career home & five-area navigation. Scope to the career shell. */
+/* Reserve the same space on short and scrollable career tabs. */
+html:has(.career-shell){scrollbar-gutter:stable}
 #game-app .career-shell .focus-career-bar{
   background:#142b44; padding:0 var(--frame-pad); box-shadow:none; border-bottom:1px solid #344b62
 }
