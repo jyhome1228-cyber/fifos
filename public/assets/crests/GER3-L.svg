@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Rhönfalter Fulda crest">
+<circle cx="200" cy="200" r="182" fill="#436D90" stroke="#E3E8E9" stroke-width="8"/>
+<circle cx="200" cy="200" r="165" fill="none" stroke="#E3E8E9" stroke-width="2.5"/>
+<text x="200" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#E3E8E9" letter-spacing="2">RHÖNFALTER</text>
+<g fill="#E3E8E9">
+<path d="M194 197C181 143 132 99 96 119C78 130 95 179 144 202C102 197 96 231 123 251C152 273 181 241 194 215Z"/>
+<path d="M206 197C219 143 268 99 304 119C322 130 305 179 256 202C298 197 304 231 277 251C248 273 219 241 206 215Z"/>
+<path d="M200 167Q209 185 205 229L200 250L195 229Q191 185 200 167Z"/>
+</g>
+<g stroke="#436D90" fill="none" stroke-width="5" stroke-linecap="round">
+<path d="M109 137Q160 156 184 193M125 227Q154 219 183 204M291 137Q240 156 216 193M275 227Q246 219 217 204"/>
+</g>
+<path d="M198 175Q188 153 180 153M202 175Q212 153 220 153" fill="none" stroke="#E3E8E9" stroke-width="4" stroke-linecap="round"/>
+<path d="M83 279L127 252L160 273L200 248L240 273L273 252L317 279Z" fill="#E3E8E9"/>
+<g fill="#E3E8E9" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700"><text x="200" y="318" font-size="34" letter-spacing="5">FULDA</text><text x="200" y="343" font-size="17" letter-spacing="3">1927</text></g></svg>
