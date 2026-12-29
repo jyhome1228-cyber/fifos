@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Telai della Serra — Biella</title>
+<circle cx="200" cy="200" r="190" fill="#833E53" stroke="#E5D7BE" stroke-width="8"/>
+<circle cx="200" cy="200" r="174" fill="none" stroke="#E5D7BE" stroke-width="2.5"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle" fill="#E5D7BE">
+<text x="200" y="106" font-size="23" letter-spacing="1.2">TELAI DELLA SERRA</text>
+<text x="200" y="322" font-size="19" letter-spacing="4">BIELLA</text>
+<text x="200" y="346" font-size="15" letter-spacing="2">1922</text>
+</g>
+<!-- Serra ridgeline, loom frame, alternating woven warp and weft. -->
+<path d="M104 168 158 126 192 151 229 123 296 168H268L229 143 192 171 157 146 129 168Z" fill="#E5D7BE"/>
+<path d="M111 182h178v105H111z" fill="none" stroke="#E5D7BE" stroke-width="9" stroke-linejoin="miter"/>
+<g fill="#E5D7BE">
+<path d="M130 190h20v35h-20zM170 190h20v35h-20zM210 190h20v35h-20zM250 190h20v35h-20z"/>
+<path d="M130 238h20v41h-20zM170 238h20v41h-20zM210 238h20v41h-20zM250 238h20v41h-20z"/>
+<path d="M111 210h59v14h-59zM190 210h60v14h-60zM270 210h19v14h-19zM150 245h60v14h-60zM230 245h59v14h-59zM111 245h19v14h-19z"/>
+</g>
+<path d="M68 200h23M309 200h23" stroke="#E5D7BE" stroke-width="3"/>
+</svg>
