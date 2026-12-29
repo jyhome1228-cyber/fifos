@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Havelspiegel Potsdam crest">
+ <circle cx="200" cy="200" r="189" fill="#DBBD70" stroke="#386980" stroke-width="8"/>
+ <circle cx="200" cy="200" r="174" fill="none" stroke="#386980" stroke-width="2"/>
+ <defs><clipPath id="disc"><circle cx="200" cy="200" r="113"/></clipPath></defs>
+ <g fill="#386980" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700">
+ <text x="200" y="70" font-size="24" letter-spacing="1.5">HAVELSPIEGEL</text>
+ <text x="200" y="331" font-size="26" letter-spacing="4.2">POTSDAM</text>
+ <text x="200" y="357" font-size="18" letter-spacing="4">1925</text>
+ </g>
+ <g clip-path="url(#disc)" fill="none" stroke="#386980">
+ <path d="M80 195H320" stroke-width="5"/>
+ <path d="M98 194V174Q98 127 150 127T202 174V194 M198 194V174Q198 127 250 127T302 174V194" stroke-width="16"/>
+ <path d="M98 206V226Q98 273 150 273T202 226V206 M198 206V226Q198 273 250 273T302 226V206" stroke-width="12" opacity=".74"/>
+ <path d="M85 244Q114 231 143 244T201 244T259 244T317 244" stroke-width="5"/>
+ <path d="M90 271Q117 258 144 271T198 271T252 271T306 271" stroke-width="5"/>
+ </g>
+ <circle cx="200" cy="200" r="113" fill="none" stroke="#386980" stroke-width="3"/>
+ <path d="M47 200L68 188L68 212Z M353 200L332 188L332 212Z" fill="#386980"/>
+ </svg>
