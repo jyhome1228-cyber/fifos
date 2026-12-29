@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Salzhain Lüneburg — 1927</title>
+<path d="M200 12 366 105 366 295 200 388 34 295 34 105Z" fill="#2D6454" stroke="#ECE7D8" stroke-width="9" stroke-linejoin="round"/>
+<path d="M200 33 348 116 348 284 200 367 52 284 52 116Z" fill="none" stroke="#ECE7D8" stroke-width="2.5" stroke-linejoin="round"/>
+<g fill="#ECE7D8" font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
+ <text x="200" y="101" font-size="31" letter-spacing="2">SALZHAIN</text>
+ <text x="200" y="304" font-size="22" letter-spacing="2">LÜNEBURG</text>
+ <text x="200" y="330" font-size="18" letter-spacing="3">1927</text>
+</g>
+<!-- Geometric salt crystal with its facets between two simplified woodland trees. -->
+<path d="M200 127 257 160 257 226 200 259 143 226 143 160Z" fill="#ECE7D8" stroke="#ECE7D8" stroke-width="5" stroke-linejoin="round"/>
+<path d="M200 127 200 193 143 160M200 193 257 160M200 193v66" fill="none" stroke="#2D6454" stroke-width="5" stroke-linejoin="round"/>
+<g fill="#ECE7D8">
+ <path d="M102 150 69 202h18l-25 37h31v25h18v-25h31l-25-37h18Z"/>
+ <path d="M298 150 265 202h18l-25 37h31v25h18v-25h31l-25-37h18Z"/>
+</g>
+<path d="M83 274h234" stroke="#ECE7D8" stroke-width="4" stroke-linecap="round"/>
+</svg>
