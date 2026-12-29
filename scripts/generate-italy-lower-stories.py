@@ -147,6 +147,8 @@ GOALS={
  'LM':['측면 전환 패스를 통해 팀의 전진을 돕는 것','수비 지원을 유지하며 공격 찬스를 만드는 것','빠른 패스 연계와 크로스를 꾸준히 수행하는 것'],
  'ST':['문전에서 한 번의 기회를 놓치지 않는 공격수가 되는 것','동료와의 움직임을 맞춰 꾸준히 득점 기회를 얻는 것','등진 상태의 볼 연결과 마무리로 공격의 기준점이 되는 것']
 }
+def conjunction(noun):
+    return "과" if 0xAC00 <= ord(noun[-1]) <= 0xD7A3 and (ord(noun[-1])-0xAC00)%28 else "와"
 def stable_rng(pid):
     return random.Random(int.from_bytes(hashlib.sha256(('forza-ita-lower-story-v1|'+pid).encode()).digest()[:8],'big'))
 def stat_key(p, trait):
@@ -226,7 +228,7 @@ def make(t,p):
         timeline.append({'year':by(injured),'label':'부상 이력','detail':'훈련 또는 경기 중 근육 부상에서 회복. 이후 부하 관리 습관 형성'})
         career+=' 성인 무대에서 근육 부상으로 한동안 출전하지 못한 뒤 회복 훈련을 마쳤다.'
     timeline.sort(key=lambda x:x['year'])
-    career+=f" 현재 스카우팅 기준 {positional}과 {secondary}에 강점을 보이며 {personal}. 다만 {RISKS[risk][0]}."
+    career+=f" 현재 스카우팅 기준 {positional}{conjunction(positional)} {secondary}에 강점을 보이며 {personal}. 다만 {RISKS[risk][0]}."
     # Age-aware scouting range; never changes the authoritative growth potential or base OVR.
     if age<=20: lo,hi,curve=4,10,'성장 가능성 관찰형'
     elif age<=23: lo,hi,curve=3,8,'균형 성장형'
@@ -247,7 +249,7 @@ def make(t,p):
         aim=rng.choice(['경험을 동료에게 전하고 시즌 내내 경기력을 유지하고 싶어 한다.','체력과 경기 집중력을 관리해 접전에서 팀을 돕고자 한다.','어린 선수들이 안정적으로 적응할 수 있도록 훈련에서 도움을 주고 싶어 한다.'])
     else:
         aim=rng.choice(['승격권에 도전하는 팀에서 꾸준한 주전으로 자리 잡고자 한다.','컵대회에서 상위 부 리그 구단과 경쟁하며 자신의 가능성을 확인하고 싶어 한다.','시즌 중 맡은 역할을 발전시켜 팀의 장기 계획에 기여하고자 한다.'])
-    goal=f"{club}에서 {objective}이 목표다. {aim}"
+    goal=f"{club}에서의 목표는 {objective}이다. {aim}"
     focus=f"{positional}({scores[a]}) · {secondary}({scores[b]}) 장점 활용 및 {RISKS[risk][1]}."
     return {'id':p['id'],'originClubId':t['id'],'originClub':club,'baseAge':age,'baseOverall':overall,'potential':{'low':low,'high':high,'curve':curve},'background':background,'youth':youth,'career':career,'goal':goal,'timeline':timeline,'positive':positive,'negative':negative,'developmentFocus':focus}
 
