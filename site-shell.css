@@ -51,7 +51,9 @@ body.portal-design :is(main, .portal-main, .reader, .rival-card) :is(.hero-desc,
 
 /* Short Korean descriptions also occur outside paragraph tags. */
 body.portal-design :is(.guides a div > span, .guides a strong, .home-note-copy strong,
- .event-teaser small, .event-content p, .event-details li, .updates-hero p,
+ .entry .note-title > span, .entry .note-title > strong,
+ .event-teaser small, .event-content p, .event-details p, .event-details li, .updates-hero p,
+ .guide-title p, .guide-reward p, .guide-footnote, .guide-match-views p,
  .guide-section li, .guide-faq summary, .guide-final p, .support-grid li,
  .mag-card-copy p, .mag-lead-copy p, .home-magazine-lead p, .fe-footer p) {
   word-break:keep-all;
