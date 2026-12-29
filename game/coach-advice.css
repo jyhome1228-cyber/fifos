@@ -1,0 +1,30 @@
+/* Non-modal, career-scoped advice using the existing navy club hub. */
+#game-app .career-hub>.coach-advice{grid-column:1/-1;min-width:0;display:grid;gap:9px;background:#fff;color:#183755;border:1px solid #cbd8e4;padding:13px 15px}
+#game-app .career-hub>.coach-advice.ca-urgent{border-left:3px solid #b28a3c}
+#game-app .ca-head{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.4}
+#game-app .ca-coach-mark{display:grid;place-items:center;color:white;background:#183755;width:26px;height:26px;flex:none}
+#game-app .ca-coach-mark svg{width:17px;height:17px}
+#game-app .ca-level{color:#4a6177;font-size:12px;font-weight:600}
+#game-app .ca-urgent .ca-level{color:#875c1a}
+#game-app .ca-item{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+#game-app .ca-message{min-width:0}
+#game-app .ca-message h3{margin:0 0 4px;color:#173654;font-size:16px;font-weight:800;line-height:1.35;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .ca-message p{margin:0;color:#344e66;font-size:13px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .ca-actions{display:flex;gap:6px;flex:none;align-items:center}
+#game-app .coach-advice button{appearance:none;cursor:pointer;border-radius:0;border:1px solid #9eb2c4;background:white;color:#183755;font-size:13px;line-height:1.3;font-weight:700;padding:8px 12px;min-height:40px;word-break:keep-all}
+#game-app .coach-advice .ca-go{background:#183755;color:#fff;border-color:#183755}
+#game-app .ca-more{border-top:1px solid #d9e2eb;padding-top:3px}
+#game-app .ca-more summary{font-size:13px;font-weight:700;color:#305676;cursor:pointer;min-height:36px;padding:8px 0;box-sizing:border-box}
+#game-app .ca-more .ca-item{border-top:1px solid #e0e8ef;padding:10px 0}
+#game-app .ca-more .ca-message h3{font-size:14px}
+#game-app .coach-advice .ca-restore{justify-self:start;border:0;padding:6px 0;text-decoration:underline;min-height:36px}
+#game-app .career-hub>.ca-snoozed{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:13px}
+#game-app .ca-snoozed button{flex:none;min-height:36px}
+@media(max-width:760px){
+ #game-app .career-hub>.coach-advice{padding:12px;gap:8px}
+ #game-app .ca-item{flex-direction:column;align-items:stretch;gap:9px}
+ #game-app .ca-actions{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #game-app .coach-advice button{min-height:44px}
+ #game-app .ca-more summary{min-height:44px;padding:12px 0}
+ #game-app .ca-snoozed span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+}
