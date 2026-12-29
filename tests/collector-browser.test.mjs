@@ -7,7 +7,7 @@ const errors=[];page.on('pageerror',e=>errors.push(String(e)));
 const click=s=>page.locator(s).click({timeout:30000}),button=s=>page.getByRole('button',{name:s,exact:true}).click({timeout:30000});
 const photo=s=>page.screenshot({path:'collector-'+(mobile?'mobile':'pc')+'-'+s+'.png'});
 const width=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow');
-const menu=async()=>{await button('전체 메뉴');await click('dialog.career-map [data-tab="legend-catalog"]');await page.locator('.legend-catalog-grid').waitFor({timeout:45000});};
+const menu=async()=>{await click('.career-nav [data-open-menu]');await click('dialog.career-map [data-tab="legend-catalog"]');await page.locator('.legend-catalog-grid').waitFor({timeout:45000});};
 const checkCard=async(kind, name)=>{
  const cards=page.locator('.legend-catalog-grid .fe-card[data-edition="'+kind+'"]');
  const card=(name?cards.filter({hasText:name}):cards).first();
@@ -37,8 +37,11 @@ try{
  await page.getByRole('button',{name:/애슈본 FC/}).click();await button('이 구단 선택');await button('커리어 시작');
  await page.waitForFunction(()=>state.page==='dashboard'&&state.career?.welcomeTour?.step===0,null,{timeout:45000});
  assert.equal(await page.evaluate(()=>state.career.clubId),'ENG3-A');
- await click('dialog[open] [data-onboard-tour="done"]');
- await button('전체 메뉴');await click('dialog.career-map [data-tab="lineup"]');
+ // First-session guidance is inline. Navigate through the current career menu.
+ await click('.career-nav [data-open-menu]');await click('dialog.career-map [data-tab="lineup"]');
+ const dismiss=page.locator('.menu-lineup .coach-guide [data-onboard-tour="done"]');
+ if(await dismiss.isVisible())await dismiss.click();
+ await click('.menu-lineup .lf-kickers > summary');
  const keys=['penalty','freekick','corner'];
  const chosen=await page.evaluate(()=>{
   const t=byClub(state.career.clubId),p=editorPlan(state.career,t);
