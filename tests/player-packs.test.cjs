@@ -23,27 +23,32 @@ assert.throws(()=>P.validate({...raw,players:players.map((p,i)=>i===0?{...p,birt
 assert.equal(P.earned(basic).total,3);
 assert.equal(P.earned({...basic,fixtures:[{round:1,home:"A",away:"B",homeGoals:2,awayGoals:1},{round:2,home:"C",away:"A",homeGoals:1,awayGoals:1},{round:3,home:"B",away:"C",homeGoals:3,awayGoals:0},{round:4,home:"A",away:"C"}]}).total,5);
 for(const k of P.PACKS)assert.ok(Math.abs(P.odds(players,[],k.id).reduce((n,p)=>n+p.probability,0)-100)<1e-8);
-const first=P.open(basic,players,"standard",()=>0,()=> "test");
-assert.equal(first.player.collection,"red");assert.equal(first.next.specialPacks.spent,2);assert.equal(basic.specialPacks,undefined);
-const second=P.open({...first.next,fixtures:[{home:"A",away:"B",homeGoals:1,awayGoals:1}]},players,"standard",()=>0);
-assert.equal(first.player.id,second.player.id);assert.equal(second.next.specialPacks.owned.length,1);assert.equal(second.next.specialPacks.history.length,2);assert.notEqual(first.record.cardId,second.record.cardId);
-assert.throws(()=>P.open(second.next,players,"premium",()=>0),/부족/);
-assert.throws(()=>P.open(basic,players,"unknown",()=>0));
-assert.throws(()=>P.open(basic,players,"standard",()=>1),/난수/);
+// The retired shop cannot be used to manufacture a test save.
+require("../game/operations-guide.js");
+const guide={...basic,postMatchTour:{version:1,step:4}};
+for(const k of P.PACKS){
+ assert.throws(()=>P.open(basic,players,k.id),/판매가 종료/);
+ if(k.id!=="starter")assert.throws(()=>P.open(guide,players,k.id),/판매가 종료/);
+}
+const first=P.open(guide,players,"starter",()=>0,()=> "test");
+assert.equal(first.next.specialPacks.spent,1);
+assert.equal(guide.specialPacks,undefined);
+assert.throws(()=>P.open(first.next,players,"starter"),/판매가 종료/);
+assert.throws(()=>P.open(guide,players,"starter",()=>1),/난수/);
 const allRed=players.filter(p=>p.collection==="red").map(p=>p.id);
 assert.equal(P.eligible(players,allRed,"standard").some(c=>c.id==="red"),true);assert.deepEqual(P.cardOdds(players,allRed,"standard"),P.cardOdds(players,[],"standard"));
 assert.equal(P.odds(players,allRed,"standard").find(c=>c.id==="legend").probability,100);
 assert.ok(Math.abs(P.odds(players,allRed,"standard").reduce((n,p)=>n+p.probability,0)-100)<1e-8);
-let rich={...basic,fixtures:Array.from({length:400},(_,i)=>({round:i+1,home:"A",away:"B",homeGoals:1,awayGoals:0}))};
-assert.equal(P.open(rich,players,"legendary",()=>0).player.collection,"lost-nations");
-for(let i=0;i<148;i++)rich=P.open(rich,players,"standard",()=>0).next;
-assert.equal(new Set(rich.specialPacks.owned).size,1);assert.equal(rich.specialPacks.history.length,148);assert.equal(new Set(P.cardCopies(rich).map(c=>c.cardId)).size,148);assert.equal(P.open(rich,players,"standard",()=>0).next.specialPacks.history.length,149);
+// Validate the original 148 duplicate receipts as legacy input.
+const receipt=first.next.specialPacks.history[0];
+const rich={...basic,specialPacks:{version:1,spent:148,owned:[first.player.id],history:Array.from({length:148},(_,i)=>({...receipt,cardId:"card-"+(i+1)}))}};
+assert.equal(P.ledger(rich,players).history.length,148);
+assert.equal(new Set(P.cardCopies(rich).map(c=>c.cardId)).size,148);
 const fake={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
 C.write(fake,basic);C.update(fake,basic,first.next);assert.deepEqual(C.read(fake)[0],first.next);assert.throws(()=>C.update(fake,basic,first.next),/다른 창/);
 const base=new URL("https://example.test/fifos/");
-assert.match(P.view(first.next,players,base),/보유 티켓/);
-assert.match(P.view(first.next,players,base),/영입 후보/);
-assert.match(P.view(first.next,players,base,{collectionMode:"all"}),/미획득/);
+assert.match(P.view(guide,players,base,{surface:"guide"}),/data-pack-open="starter"/);
+assert.match(P.view(first.next,players,base,{surface:"guide"}),/개봉 완료/);
 const legacyNames=/ONE MOMENT|BALLON D[’']OR|THE PIONEERS|LOST NATIONS|RED ELITE|LEGEND ELITE/;
 const album=P.view(first.next,players,base,{surface:"collection",collectionMode:"all",filter:"legend"});
 assert.equal((album.match(/data-pack-player=/g)||[]).length,148);
@@ -76,38 +81,18 @@ for(const p of players){
 assert.throws(()=>P.ledger({...basic,specialPacks:{version:1,spent:1,owned:[],history:[]}},players),/기록 오류/);
 console.log("PASS: 148-player pool, ticket rules, exact odds, repeat acquisitions, unique card IDs, save/reload, portrait crop, reveal UI");
 
- // Exercise the actual game.js delegated click path with a simulated DOM and real career storage.
- const vm=require("node:vm"),listeners=new Map(),node={innerHTML:"",addEventListener(k,fn){listeners.set(k,fn)},querySelector(){return null}};
- const mem={value:null,getItem(){return this.value},setItem(k,v){this.value=v}};
- const ctx=vm.createContext({URL,console,localStorage:mem,document:{addEventListener(){},getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},setTimeout:()=>1,clearTimeout(){},window:null});
- ctx.window=ctx;
- vm.runInContext(fs.readFileSync(path.join(__dirname,"../data/player-profiles.js"),"utf8"),ctx);
- for(const s of ["engine.js","player-packs.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,"../game",s),"utf8"),ctx);
- const game=fs.readFileSync(path.join(__dirname,"../game/game.js"),"utf8");
- assert.match(game,/data-pack-open|handlePackAction/);assert.match(fs.readFileSync(path.join(__dirname,"../game/index.html"),"utf8"),/player-packs\.js/);
- assert.match(game,/if\(state\.tab==="packs"\|\|state\.tab==="cards"\)body=packPanel\(s\)/);
- const setup=game.replace(/\binit\(\);\s*$/,"")+'\nwindow.__test={setup(career,players){state.page="dashboard";state.tab="packs";state.career=career;packPlayers=players;render=()=>{el.innerHTML=["packs","cards"].includes(state.tab)?packPanel(state.career):careerNav(state.tab);};core.write(localStorage,career);render();},nav:()=>careerNav("packs"),reopen(){state.career=core.read(localStorage)[0];render();},current:()=>state.career};';
- vm.runInContext(setup,ctx);ctx.__test.setup(basic,players);
- function click(dataset){listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}})}
- assert.match(ctx.__test.nav(),/선수팩/);assert.match(node.innerHTML,/보유 티켓/);
- click({packOpen:"standard"});assert.equal(ctx.__test.current().specialPacks.owned.length,1);assert.match(node.innerHTML,/개봉 중/);
- click({packOpen:"standard"});assert.equal(ctx.__test.current().specialPacks.owned.length,1);
- click({packSkip:"1"});assert.match(node.innerHTML,/새로운 선수 획득/);click({packClose:"1"});assert.match(node.innerHTML,/보유 카드 보기/);click({tab:"cards"});assert.match(node.innerHTML,/영입 후보/);assert.doesNotMatch(node.innerHTML,/data-pack-open=/);
- ctx.__test.reopen();assert.equal(ctx.__test.current().specialPacks.spent,2);
- click({packMode:"all"});assert.equal((node.innerHTML.match(/data-pack-player=/g)||[]).length,148);
- click({packMode:"owned"});assert.equal((node.innerHTML.match(/data-pack-player=/g)||[]).length,1);
- click({tab:"overview"});assert.match(node.innerHTML,/data-tab="overview"/);
- console.log("PASS: actual game navigation hook, click, spend-before-reveal, double-click guard, skip, save/load, collection filtering");
-
+// The delegated click and registration flow runs in operations-guide-browser.test.mjs.
 const mixed=P.catalog(players,[{teams:[{players:[50,60,70,80].map(overall=>({id:String(overall),overall}))}]}]);
 for(const k of P.PACKS){
- const paid={...basic,fixtures:Array(10).fill({home:"A",homeGoals:1,awayGoals:0})};
- const normal=P.open(paid,mixed,k.id,()=>0);
- assert.equal(normal.player.overall,Number(k.name));
+
  assert.ok(Math.abs(P.odds(mixed,[],k.id).find(c=>c.id==="base"+k.name).probability-(100-k.chance))<1e-8);
  assert.equal(Math.round(P.odds(mixed,[],k.id).find(c=>c.id==="legend").probability*100)/100,k.chance);
  assert.equal(P.odds(mixed,[],k.id).filter(c=>c.name==="레전드").length,1);
- assert.ok(players.includes(P.open(paid,mixed,k.id,()=>0.99999).player));
+ assert.deepEqual(P.odds(mixed,first.next.specialPacks.owned,k.id),P.odds(mixed,[],k.id));
+ if(k.id!=="starter")continue;
+ const normal=P.open(guide,mixed,k.id,()=>0);
+ assert.equal(normal.player.overall,Number(k.name));
+ assert.ok(players.includes(P.open(guide,mixed,k.id,()=>0.99999).player));
  assert.deepEqual(P.odds(mixed,normal.next.specialPacks.owned,k.id),P.odds(mixed,[],k.id));
 }
 
@@ -120,17 +105,16 @@ assert.equal(bonus.specialPacks,undefined);
 assert.equal(bonus.matchRewards[rewardKey].packId,undefined);
 for(const roll of [0,.01,.3,.49999,.8,.95,.99999]){
  const won=P.reward(basic,mixed,played,rewardKey,()=>roll);
- assert.equal(won.matchRewards[rewardKey].ticket,1);
+ assert.equal(won.matchRewards[rewardKey].ticket,0);
  assert.equal(won.matchRewards[rewardKey].packId,undefined);
 }
- // Honor old pack entitlements without issuing any new ones.
+// Existing receipts remain readable even though these packs are no longer sold.
 for(const id of ["standard","premium","legendary"]){
  const legacyReward={...bonus,matchRewards:{[rewardKey]:{...bonus.matchRewards[rewardKey],packId:id}}};
- const {next}=P.open(JSON.parse(JSON.stringify(legacyReward)),mixed,id,()=>0);
- assert.equal(P.ledger(next,mixed).spent,0);
- assert.equal(next.specialPacks.history[0].matchKey,rewardKey);
- assert.equal(next.specialPacks.owned.length,1);
- if(id==="legendary")assert.throws(()=>P.open(next,mixed,id),/티켓/);
+ assert.throws(()=>P.open(legacyReward,mixed,id),/판매가 종료/);
+ const past={...legacyReward,specialPacks:{version:1,spent:0,owned:[receipt.playerId],history:[{...receipt,matchKey:rewardKey,packId:id,cost:0}]}};
+ assert.equal(P.ledger(past,mixed).spent,0);
+ assert.equal(P.cardCopies(past)[0].playerId,receipt.playerId);
 }
 assert.equal(P.reward(bonus,mixed,played,rewardKey,()=>0),bonus);
 assert.equal(P.reward(basic,mixed,played,rewardKey,()=>.5).matchRewards[rewardKey].packId,undefined);
@@ -140,7 +124,7 @@ require("../game/enhancement.js");
 assert.equal(FIFOSEnhancement.earned(bonus)-FIFOSEnhancement.earned(basic),450);
 assert.equal(FIFOSEnhancement.earned(P.reward({...basic,fixtures:[played]},mixed,played,"2026/27|league|1|A|B",()=>0))-FIFOSEnhancement.earned(basic),450);
 
-assert.equal(P.earned(bonus).total,4);
+assert.equal(P.earned(bonus).total,3);
 for(const goals of [0,1,2]){
  const fixture={...played,homeGoals:goals};
  const result=P.reward({...basic,fixtures:[fixture]},mixed,fixture,"2026/27|league|1|A|B",()=>.8);

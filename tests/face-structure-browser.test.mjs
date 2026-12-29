@@ -37,7 +37,7 @@ try{
  await page.locator('#manager').fill('얼굴 구조 QA');
  await text('프로필 선택');
  await page.getByRole('button',{name:/마커스 휘트필드/}).click();
- await text('감독 선택 완료');
+ await page.locator('.onboarding-step-1 [data-action=next]').click();
  // Some revisions allow country selection; the current first career is ENG3.
  if(await page.getByRole('button',{name:/잉글랜드 4개 리그/}).isVisible()){
   await page.getByRole('button',{name:/잉글랜드 4개 리그/}).click();await text('국가 선택 완료');
@@ -46,6 +46,7 @@ try{
  await page.locator('[data-club]').first().waitFor({timeout:45000});
  await page.locator('[data-club]').first().click();
  await text('이 구단 선택');await text('커리어 시작');
+ for(const step of ['club','squad','lineup','match'])await click('[data-onboard-tour="'+step+'"]');
  await page.locator('[data-action="simulate"]').first().waitFor({timeout:60000});
  assert.equal(await page.evaluate(()=>accountMode),'local');
  // Verify the live browser uses the same versioned artwork record for

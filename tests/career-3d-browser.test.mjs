@@ -24,12 +24,13 @@ try {
  await page.locator('#manager').fill('입체경기 QA');
  await text('프로필 선택');
  await page.getByRole('button',{name:/마커스 휘트필드/}).click();
- await text('감독 선택 완료');
+ await page.locator('.onboarding-step-1 [data-action=next]').click();
  await page.locator('[data-club]').first().waitFor({timeout:30000});
  assert.equal(await page.evaluate(()=>state.league),'ENG3');
  await page.getByRole('button',{name:/애슈본 FC/}).click();
  await text('이 구단 선택');
  await text('커리어 시작');
+ for(const step of ['club','squad','lineup','match'])await click('[data-onboard-tour="'+step+'"]');
  await click('[data-action="simulate"]');
  await click('[data-match-view="3d"]');
  await click('[data-action="prematch-next"]');

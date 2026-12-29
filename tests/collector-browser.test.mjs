@@ -32,11 +32,13 @@ try{
  if(await local.isVisible())await local.click();
  await start.click({timeout:45000});await page.locator('#manager').fill('컬렉터 QA');
  await button('프로필 선택');await page.getByRole('button',{name:/마커스 휘트필드/}).click();
- await button('감독 선택 완료');await page.locator('[data-club]').first().waitFor({timeout:30000});
+ await page.locator('.onboarding-step-1 [data-action=next]').click();await page.locator('[data-club]').first().waitFor({timeout:30000});
  assert.equal(await page.evaluate(()=>state.league),'ENG3');
  await page.getByRole('button',{name:/애슈본 FC/}).click();await button('이 구단 선택');await button('커리어 시작');
- await page.locator('.sp-hub-grid').waitFor({timeout:45000});
- await page.locator('.hub-tactics:visible,[data-tab="lineup"]:visible').first().click();
+ await page.waitForFunction(()=>state.page==='dashboard'&&state.career?.welcomeTour?.step===0,null,{timeout:45000});
+ assert.equal(await page.evaluate(()=>state.career.clubId),'ENG3-A');
+ await click('dialog[open] [data-onboard-tour="done"]');
+ await button('전체 메뉴');await click('dialog.career-map [data-tab="lineup"]');
  const keys=['penalty','freekick','corner'];
  const chosen=await page.evaluate(()=>{
   const t=byClub(state.career.clubId),p=editorPlan(state.career,t);
@@ -141,9 +143,18 @@ try{
  console.log('portrait matrix',JSON.stringify(audit));
  assert.equal(audit.total,418);assert.deepEqual(audit.errors,[]);
  for(const n of Object.values(audit.counts))assert.equal(n,418);
- await page.evaluate(()=>{const c=state.career,next={...c,giftTickets:(c.giftTickets||0)+200};core.update(careerStorage(),c,next);state.career=next});
- await button('선수팩');await page.locator('[data-pack-open="star-challenger"]').waitFor({timeout:45000});
- await click('[data-pack-open="star-challenger"]');await page.locator('#pack-reveal[open] .fe-card[data-edition="challenger"]').first().waitFor({timeout:30000});
+ // Historical acquisitions still have to render and register after shop retirement.
+ // Use a local test career with a previously acquired challenger card.
+ await page.evaluate(()=>{
+  if(accountMode!=="local")throw Error("local career required");
+  const c=state.career,p=packPlayers.find(x=>x.collection==="star-challenger");
+  const record={cardId:"card-1",playerId:p.id,priceVersion:3,packId:"star-challenger",cost:200,openedAt:new Date().toISOString()};
+  const next={...c,giftTickets:(c.giftTickets||0)+200,specialPacks:{version:1,spent:200,owned:[p.id],history:[record]}};
+  FIFOSPlayerPacks.ledger(next,packPlayers);
+  core.update(careerStorage(),c,next);state.career=next;state.tab="cards";render();
+  playPackReveal(p,{...record,phase:"opening",instant:true});
+ });
+ await page.locator('#pack-reveal[open] .fe-card[data-edition="challenger"]').first().waitFor({timeout:30000});
  await page.locator('#pack-reveal[open] [data-pack-close]').last().waitFor({timeout:30000});await photo('reward');
  let source;
  async function inspect(label,selector){
@@ -173,9 +184,7 @@ try{
  await click('.sq-hero-card');
  await inspect('detail','.profile-card-stage .fe-card[data-series]');
  await click('.squad-close:visible');
- await button('전체 메뉴');await click('dialog.career-map [data-tab="star-up"]');
- await click('[data-sc-target="'+id+'"]');
- await inspect('upgrade','.su-hero .fe-card[data-series]');
+ // The upgrade renderer is checked above for all cards. Its menu was retired.
  await menu();await click('[data-legend-series="star-challenger"]');
  if(!await page.locator('[data-legend-owned]').isChecked())await page.locator('[data-legend-owned]').check();
  assert.equal(await page.locator('.legend-catalog-card').count(),1);
@@ -212,5 +221,5 @@ try{
  console.log('release audit',JSON.stringify(results));
  for(const row of Object.values(results))assert.equal(Object.keys(row).length,3);
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({base,device:mobile?'mobile':'pc',total:418,legend:148,challenger:270,clubFilters:15,openedAndOwned:1,passed:true}));
+ console.log(JSON.stringify({base,device:mobile?'mobile':'pc',total:418,legend:148,challenger:270,clubFilters:15,legacyRegistered:1,passed:true}));
 }finally{await photo('final').catch(()=>{});await browser.close();}
