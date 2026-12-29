@@ -96,8 +96,8 @@
       "path": "public/assets/players/ita3/G-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 414234,
-      "sha256": "64575c5f92e3afe4d227a4c2fec6be29397466f6e068085bd0c93907f752be53"
+      "bytes": 408456,
+      "sha256": "ea2753b37dca53cc9b907906cd8cdabfacfc9256475be8bae3559d2d4b842dc7"
     },
     {
       "path": "public/assets/players/ita3/G-02.webp",
@@ -170,7 +170,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {
@@ -231,7 +231,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {
@@ -292,7 +292,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {
@@ -353,7 +353,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {
@@ -414,7 +414,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {
@@ -476,7 +476,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {
@@ -538,7 +538,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {
@@ -572,17 +572,17 @@
       "appearance": {
         "haircut": 4,
         "hairStyle": "textured",
-        "facialHair": "clean shaven",
+        "facialHair": "moustache and light stubble",
         "bald": false,
         "skinRgb": [
-          175,
-          128,
-          105
+          182,
+          132,
+          112
         ],
         "hairRgb": [
-          29,
-          26,
-          24
+          79,
+          61,
+          47
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -600,7 +600,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {
@@ -662,7 +662,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "64575c5f92e3"
+        "assetVersion": "ea2753b37dca"
       }
     },
     {

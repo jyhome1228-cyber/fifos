@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="128" viewBox="0 0 320 128" role="img" aria-labelledby="t">
+<title id="t">Serie Terza</title>
+<!-- Original FORZA ELEVEN league mark -->
+<path d="M12 5h296l-19 118H12A8 8 0 0 1 4 115V13a8 8 0 0 1 8-8Z" fill="#122944"/>
+<path d="M20 17h84l-9 94H20Z" fill="#E5E1D8"/>
+<path d="M31 33h18l13 50H44Zm25 0h18l13 50H69Z" fill="#122944"/>
+<path d="M30 95h24v7H30Z" fill="#28754A"/><path d="M54 95h18v7H54Z" fill="#FBFBF5"/><path d="M72 95h17v7H72Z" fill="#B9393C"/>
+<g fill="#FFFFFF" font-family="Arial,Helvetica,sans-serif" font-weight="800" letter-spacing="1.4">
+<text x="119" y="55" font-size="29">SERIE</text>
+<text x="119" y="84" font-size="23">TERZA</text>
+</g>
+<path d="M243 29h45l-6 14-24 20q24-2 21 19-3 24-37 23l-5-15q22 0 24-10 2-9-19-7l-5-10 23-20h-20Z" fill="#C5A76A"/>
+</svg>

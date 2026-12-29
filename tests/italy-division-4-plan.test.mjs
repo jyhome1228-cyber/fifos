@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {league,teams,rivalries,calendar,releaseChecklist} from '../staging/italy-division-4.mjs';
+import '../game/engine.js';
+assert.equal(league.enabled,false);assert.equal(league.ready,false);assert.equal(teams.length,16);
+assert.equal(new Set(teams.map(t=>t.id)).size,16);assert.equal(new Set(teams.map(t=>t.name)).size,16);
+assert.equal(new Set(teams.flatMap(t=>t.slots.map(p=>p.id))).size,432);
+assert.equal(teams.flatMap(t=>t.portraitPlan).length,48);
+assert.equal(calendar(FIFOSCore).length,240);assert.equal(rivalries.length,8);
+assert.equal(releaseChecklist.release,false);assert(!FIFOSCore.FILES.includes('italy-division-4'));
+console.log('PASS: ITA4 private plan: 16 clubs, 432 player slots, 48 atlas slots, 240 fixtures; not active.');
