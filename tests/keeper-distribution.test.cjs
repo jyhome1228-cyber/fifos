@@ -2,6 +2,33 @@
 const assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,V=FIFOSLive,league=C.world([require("../data/france-division-1.json")])[0],home=league.teams[0],away=league.teams[1],plan=L.defaultPlan(home),fixture={round:1,home:home.id,away:away.id};
+// A return to the keeper should invite a change of flank, not a compulsory
+// punt. Block those lanes and the same keeper must still beat the press.
+const S=FIFOSSpatial,detail=FIFOSTactics.normalize({passing:"short"});
+const options={homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced",seed:"keeper-short"};
+for(const side of ["home","away"])for(const mode of ["return","press","launch","clip"]){
+ const w=S.run(home,away,{...options,endMinute:0}).world;
+ const mates=w.players.filter(p=>p.side===side),opps=w.players.filter(p=>p.side!==side);
+ const [keeper,back,wide]=mates,runner=mates.at(-1),x=d=>side==="home"?d:S.W-d;
+ for(const p of w.players)Object.assign(p,{x:x(p.side===side?4:80),y:5+p.index*5.8,vx:0,vy:0,think:0});
+ Object.assign(keeper,{x:x(7),y:34,hold:2.2});
+ Object.assign(back,{x:x(21),y:29});
+ Object.assign(wide,{x:x(8),y:55});
+ Object.assign(runner,{x:x(51),y:18});
+ Object.assign(w.ball,{x:keeper.x,y:34,owner:keeper.id,side});
+ w.restart=null;
+ if(mode==="return")w.distribution={[side]:{time:w.time-5,receiver:back.id,deep:false}};
+ if(mode==="launch")w.counter={side,source:"corner",until:w.time+2};
+ if(mode==="press"||mode==="clip"){
+  Object.assign(opps[1],{x:x(15),y:31});
+  Object.assign(opps[2],{x:x(8),y:42});
+  if(mode==="clip")Object.assign(runner,{x:x(31),y:24});
+ }
+ const f=S.run(home,away,{...options,endMinute:1,previous:w,captureFrames:true}).frames[0].find(s=>s.release?.playerId===keeper.id);
+ assert.equal(f.trail?.receiver,mode==="return"?wide.id:runner.id,side+" "+mode+" receiver");
+ assert.equal(f.ball.height>0,mode!=="return",side+" "+mode+" trajectory");
+ assert.equal(f.release.breakFrom,mode==="launch"?"corner":undefined);
+}
 let rebounds=0,recovered=0,contacts=0,receiving=0;
 let low=0,high=0,contested=0,maxWait=0;
 for(let i=0;i<20;i++){

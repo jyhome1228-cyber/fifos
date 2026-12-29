@@ -1827,7 +1827,11 @@ function applyConstants(avatar,constants){
     const scoopBoot=strike?.chip||passKick&&release.through?
      (strike.chip?1:.68)*smooth(-.13,.025,age)*(1-smooth(.045,.27,age)):0;
     // Convert the world-space bend to the kicker's left/right side.
-    const bendSide=strike?.curl&&!passKick?Math.sign(strike.curl)*(Math.sin(strike.yaw)>=0?1:-1):0;
+    // A winger bends across the pitch on X, a finish curls on Y.
+    // Project that bend onto the player's side before wrapping the instep.
+    const bendSide=!strike?.curl?0:passKick?
+     (strike.cross?-Math.sign(strike.curl)*Math.cos(strike.yaw):0):
+     Math.sign(strike.curl)*(Math.sin(strike.yaw)>=0?1:-1);
     const wrap=bendSide*(deadStrike?1.24:1)*clamp(Math.abs(strike?.curl||0)/1.22,.5,1)*smooth(-.24,.025,age)*(1-smooth(.10,.42,age));
     const coil=strike?.volley?smooth(-.34,-.14,age)*(1-smooth(-.14,.015,age)):0;
     const highBoot=strike?.volley?clamp((strike.height-.12)*.94,.14,.96)*smooth(-.29,-.015,age)*(1-smooth(.08,.43,age)):0;

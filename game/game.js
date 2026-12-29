@@ -1543,6 +1543,10 @@ function shotContext(e){
  }
  if(e.chip)return "1대1 칩슛";
  if(e.volley)return "발리 슈팅";
+ if(e.afterDribble){
+  const far=e.shotContext?.distance>=20;
+  return e.curl?(far?"돌파 후 중거리 감아차기":"돌파 후 감아차기"):(far?"돌파 후 중거리 슛":"돌파 후 슈팅");
+ }
  if(e.curl&&!e.restart)return "감아차기";
  if(e.restart==="corner")return e.header?"코너킥 헤더":"코너킥";
  if(e.restart==="penalty"||e.chance==="penalty")return "페널티킥";
