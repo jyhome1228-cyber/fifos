@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Voci dello Sferisterio — Macerata</title>
+<path d="M200 14C287 14 363 74 363 151V249C363 326 287 386 200 386S37 326 37 249V151C37 74 113 14 200 14Z" fill="#D7B165" stroke="#463D7D" stroke-width="8"/>
+<path d="M200 32C276 32 345 84 345 153V247C345 316 276 368 200 368S55 316 55 247V153C55 84 124 32 200 32Z" fill="none" stroke="#463D7D" stroke-width="2.5"/>
+<g fill="#463D7D" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800">
+<text x="200" y="79" font-size="39" letter-spacing="7">VOCI</text>
+<text x="200" y="102" font-size="13" letter-spacing="3">DELLO SFERISTERIO</text>
+<text x="200" y="317" font-size="21" letter-spacing="2.5">MACERATA</text>
+<text x="200" y="342" font-size="17" letter-spacing="2">1934</text>
+</g>
+<!-- Original theater arcade, with soundwave under its central arch. -->
+<g fill="none" stroke="#463D7D" stroke-linecap="square" stroke-linejoin="round">
+<path d="M94 242V182A39 39 0 0 1 172 182V242M172 242V163A28 28 0 0 1 228 163V242M228 242V182A39 39 0 0 1 306 182V242" stroke-width="12"/>
+<path d="M79 245H321" stroke-width="7"/>
+<g stroke-width="7" stroke-linecap="round">
+<path d="M114 268v9M135 263v19M156 258v29M178 254v37M200 252v41M222 254v37M244 258v29M265 263v19M286 268v9"/>
+</g>
+</g>
+<circle cx="75" cy="200" r="3" fill="#463D7D"/><circle cx="325" cy="200" r="3" fill="#463D7D"/>
+</svg>
