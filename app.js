@@ -59,7 +59,7 @@ function playerCard(p,interactive=true){
 function playerCards(ps){return '<div class="player-card-grid">'+ps.map(p=>playerCard(p)).join("")+'</div>'}
 function viewControls(scope){const selected=scope==="roster"?state.rosterView:state.playerView;return '<div class="view-controls" role="group" aria-label="선수 보기"><button type="button" data-view-scope="'+scope+'" data-player-view="cards" aria-pressed="'+(selected==="cards")+'">카드</button><button type="button" data-view-scope="'+scope+'" data-player-view="table" aria-pressed="'+(selected==="table")+'">목록</button></div>'}
 function rosterContent(ps){return state.rosterView==="cards"?playerCards(ps):playerTable(ps,true)}
-function portrait(p){const style=window.FIFOSPlayerCards.portraitCss(p.portrait,p.id,databaseRoot,portraitAudit);return style?'<span class="portrait" aria-hidden="true" style="'+style+'"></span>':'<span class="portrait portrait-placeholder" aria-hidden="true">'+esc((p.nameKo||p.name||"?").slice(0,2))+'</span>'}
+function portrait(p){const style=window.FIFOSPlayerCards.portraitCss(p.portrait,p.id,databaseRoot,portraitAudit);return style?'<span class="portrait atlas-guard" aria-hidden="true" style="'+style+'"></span>':'<span class="portrait portrait-placeholder" aria-hidden="true">'+esc((p.nameKo||p.name||"?").slice(0,2))+'</span>'}
 function swatches(t){return '<span class="club-colors" aria-label="유니폼 색상"><i class="swatch" style="background:'+color(t.primaryColor)+'"></i>'+(t.secondaryColor?'<i class="swatch" style="background:'+color(t.secondaryColor)+'"></i>':'')+'</span>'}
 const leagueNation=id=>({ENG:'잉글랜드',GER:'독일',FRA:'프랑스',ITA:'이탈리아',NED:'네덜란드',ESP:'스페인'}[String(id).slice(0,3)]||'유럽');
 function leagueTabs(){
