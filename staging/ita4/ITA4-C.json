@@ -110,8 +110,8 @@
       "path": "public/assets/players/ita4/C-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 387726,
-      "sha256": "c54d99ee6d39b13b87712b883d7466dd5bf72599c519c50dc924f54831e55012"
+      "bytes": 396984,
+      "sha256": "efe7868a3504956418aac321d973ba3513408793fbf17d821ea529c06f6441c0"
     }
   ],
   "players": [
@@ -1236,23 +1236,23 @@
       "heightCm": 192,
       "weightKg": 86,
       "preferredFoot": "R",
-      "haircut": 1,
+      "haircut": 2,
       "appearance": {
-        "haircut": 1,
-        "hairStyle": "crew",
-        "facialHair": "grey short beard",
+        "haircut": 2,
+        "hairStyle": "left part",
+        "facialHair": "short neat beard",
         "bald": false,
         "skinRgb": [
-          169,
+          193,
           135,
-          121
+          112
         ],
         "hairRgb": [
-          73,
-          67,
-          64
+          54,
+          35,
+          27
         ],
-        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        "source": "GK_YOUTHFUL_ACTIVE_ATHLETE_VISUAL_REVIEW"
       },
       "portrait": {
         "path": "public/assets/players/ita4/C-03.webp",
@@ -1268,7 +1268,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     },
     {
@@ -1329,7 +1329,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     },
     {
@@ -1390,7 +1390,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     },
     {
@@ -1451,7 +1451,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     },
     {
@@ -1512,7 +1512,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     },
     {
@@ -1574,7 +1574,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     },
     {
@@ -1635,7 +1635,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     },
     {
@@ -1697,7 +1697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     },
     {
@@ -1759,7 +1759,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c54d99ee6d39"
+        "assetVersion": "efe7868a3504"
       }
     }
   ],
