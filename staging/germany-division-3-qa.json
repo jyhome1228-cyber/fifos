@@ -1,0 +1,741 @@
+{
+  "date": "2026-12-29",
+  "sourceCommit": "f8382b1dc8b52f1f2306a1a230325bc2b2b068ed",
+  "league": "GER3",
+  "publicRelease": false,
+  "assets": {
+    "teamCount": 16,
+    "players": 432,
+    "portraitSheets": 48,
+    "crestPairs": 16,
+    "geometryCleaned": 188,
+    "geometryIds": [
+      "A-05",
+      "A-06",
+      "A-07",
+      "A-08",
+      "A-09",
+      "A-13",
+      "A-14",
+      "A-15",
+      "A-17",
+      "A-18",
+      "A-22",
+      "A-25",
+      "A-26",
+      "B-01",
+      "B-04",
+      "B-05",
+      "B-06",
+      "B-07",
+      "B-08",
+      "B-09",
+      "B-11",
+      "B-13",
+      "B-18",
+      "B-21",
+      "B-22",
+      "B-23",
+      "B-24",
+      "B-25",
+      "B-26",
+      "B-27",
+      "C-01",
+      "C-03",
+      "C-04",
+      "C-05",
+      "C-06",
+      "C-07",
+      "C-08",
+      "C-09",
+      "C-19",
+      "C-21",
+      "C-22",
+      "C-23",
+      "C-24",
+      "C-25",
+      "C-26",
+      "C-27",
+      "D-04",
+      "D-05",
+      "D-06",
+      "D-07",
+      "D-08",
+      "D-09",
+      "D-11",
+      "D-12",
+      "D-13",
+      "D-14",
+      "D-15",
+      "D-16",
+      "D-17",
+      "D-18",
+      "D-22",
+      "D-23",
+      "D-24",
+      "D-25",
+      "D-26",
+      "E-05",
+      "E-06",
+      "E-07",
+      "E-08",
+      "E-10",
+      "E-13",
+      "E-16",
+      "E-17",
+      "E-18",
+      "E-22",
+      "E-23",
+      "E-24",
+      "E-25",
+      "E-26",
+      "E-27",
+      "F-08",
+      "F-10",
+      "F-13",
+      "F-14",
+      "F-16",
+      "F-17",
+      "F-23",
+      "F-24",
+      "G-02",
+      "G-04",
+      "G-06",
+      "G-07",
+      "G-08",
+      "G-09",
+      "G-11",
+      "G-16",
+      "G-26",
+      "G-27",
+      "H-05",
+      "H-06",
+      "H-07",
+      "H-09",
+      "H-11",
+      "H-13",
+      "H-15",
+      "H-16",
+      "H-17",
+      "H-18",
+      "H-23",
+      "H-26",
+      "H-27",
+      "I-04",
+      "I-06",
+      "I-07",
+      "I-08",
+      "I-09",
+      "I-16",
+      "I-17",
+      "I-23",
+      "I-26",
+      "J-22",
+      "J-23",
+      "J-26",
+      "K-11",
+      "K-13",
+      "K-14",
+      "K-16",
+      "K-18",
+      "K-19",
+      "K-22",
+      "K-23",
+      "K-25",
+      "K-26",
+      "L-04",
+      "L-06",
+      "L-07",
+      "L-08",
+      "L-09",
+      "L-13",
+      "L-14",
+      "L-15",
+      "L-17",
+      "L-18",
+      "L-19",
+      "L-21",
+      "L-22",
+      "L-23",
+      "L-24",
+      "L-25",
+      "L-26",
+      "M-01",
+      "M-02",
+      "M-04",
+      "M-05",
+      "M-06",
+      "M-07",
+      "M-09",
+      "M-13",
+      "M-14",
+      "M-15",
+      "M-16",
+      "M-17",
+      "M-18",
+      "M-22",
+      "M-23",
+      "M-24",
+      "M-25",
+      "M-26",
+      "M-27",
+      "N-07",
+      "N-09",
+      "N-11",
+      "N-13",
+      "N-14",
+      "N-15",
+      "N-16",
+      "N-17",
+      "N-22",
+      "N-25",
+      "O-09",
+      "O-10",
+      "O-22",
+      "O-24",
+      "O-25",
+      "O-26",
+      "P-07",
+      "P-13",
+      "P-15"
+    ],
+    "identityReplaced": [
+      "A-21",
+      "C-02",
+      "D-10",
+      "E-02",
+      "H-10",
+      "K-21",
+      "K-27",
+      "L-02",
+      "L-10",
+      "M-10",
+      "N-02",
+      "N-23",
+      "O-08",
+      "O-23",
+      "O-27",
+      "P-08",
+      "P-27",
+      "C-14",
+      "C-20",
+      "E-23",
+      "J-12",
+      "K-07",
+      "K-24",
+      "N-03",
+      "N-27",
+      "O-07"
+    ],
+    "changedSheets": [
+      "public/assets/players/ger3/A-01.webp",
+      "public/assets/players/ger3/A-02.webp",
+      "public/assets/players/ger3/A-03.webp",
+      "public/assets/players/ger3/B-01.webp",
+      "public/assets/players/ger3/B-02.webp",
+      "public/assets/players/ger3/B-03.webp",
+      "public/assets/players/ger3/C-01.webp",
+      "public/assets/players/ger3/C-03.webp",
+      "public/assets/players/ger3/D-01.webp",
+      "public/assets/players/ger3/D-02.webp",
+      "public/assets/players/ger3/D-03.webp",
+      "public/assets/players/ger3/E-01.webp",
+      "public/assets/players/ger3/E-02.webp",
+      "public/assets/players/ger3/E-03.webp",
+      "public/assets/players/ger3/F-01.webp",
+      "public/assets/players/ger3/F-02.webp",
+      "public/assets/players/ger3/F-03.webp",
+      "public/assets/players/ger3/G-01.webp",
+      "public/assets/players/ger3/G-02.webp",
+      "public/assets/players/ger3/G-03.webp",
+      "public/assets/players/ger3/H-01.webp",
+      "public/assets/players/ger3/H-02.webp",
+      "public/assets/players/ger3/H-03.webp",
+      "public/assets/players/ger3/I-01.webp",
+      "public/assets/players/ger3/I-02.webp",
+      "public/assets/players/ger3/I-03.webp",
+      "public/assets/players/ger3/J-03.webp",
+      "public/assets/players/ger3/K-02.webp",
+      "public/assets/players/ger3/K-03.webp",
+      "public/assets/players/ger3/L-01.webp",
+      "public/assets/players/ger3/L-02.webp",
+      "public/assets/players/ger3/L-03.webp",
+      "public/assets/players/ger3/M-01.webp",
+      "public/assets/players/ger3/M-02.webp",
+      "public/assets/players/ger3/M-03.webp",
+      "public/assets/players/ger3/N-01.webp",
+      "public/assets/players/ger3/N-02.webp",
+      "public/assets/players/ger3/N-03.webp",
+      "public/assets/players/ger3/O-01.webp",
+      "public/assets/players/ger3/O-02.webp",
+      "public/assets/players/ger3/O-03.webp",
+      "public/assets/players/ger3/P-01.webp",
+      "public/assets/players/ger3/P-02.webp",
+      "public/assets/players/ger3/P-03.webp",
+      "public/assets/players/ger3/C-02.webp",
+      "public/assets/players/ger3/J-02.webp",
+      "public/assets/players/ger3/K-01.webp"
+    ],
+    "initialAlphaFlags": 122,
+    "finalAlphaFlags": 0,
+    "screening": "Normalized grayscale central head-crop correlation is a visual similarity screen, not identity recognition; shared pose and lighting can score highly. No claim of zero facial similarity.",
+    "initialHighestCorrelation": 0.939,
+    "finalHighestCorrelation": 0.912,
+    "remainingClosestCandidates": [
+      {
+        "a": "GER3-E-10",
+        "b": "GER3-G-04",
+        "corr": 0.912
+      },
+      {
+        "a": "GER3-C-21",
+        "b": "GER3-H-13",
+        "corr": 0.908
+      },
+      {
+        "a": "GER3-A-05",
+        "b": "GER3-D-21",
+        "corr": 0.907
+      },
+      {
+        "a": "GER3-F-01",
+        "b": "GER3-G-02",
+        "corr": 0.894
+      },
+      {
+        "a": "GER3-E-16",
+        "b": "GER3-M-10",
+        "corr": 0.89
+      },
+      {
+        "a": "GER3-F-13",
+        "b": "GER3-J-01",
+        "corr": 0.89
+      },
+      {
+        "a": "GER3-A-10",
+        "b": "GER3-N-16",
+        "corr": 0.889
+      },
+      {
+        "a": "GER3-C-08",
+        "b": "GER3-M-10",
+        "corr": 0.889
+      },
+      {
+        "a": "GER3-A-22",
+        "b": "GER3-L-21",
+        "corr": 0.888
+      },
+      {
+        "a": "GER3-H-21",
+        "b": "GER3-P-10",
+        "corr": 0.888
+      },
+      {
+        "a": "GER3-B-02",
+        "b": "GER3-M-02",
+        "corr": 0.887
+      },
+      {
+        "a": "GER3-E-10",
+        "b": "GER3-I-10",
+        "corr": 0.887
+      },
+      {
+        "a": "GER3-B-02",
+        "b": "GER3-D-12",
+        "corr": 0.886
+      },
+      {
+        "a": "GER3-C-21",
+        "b": "GER3-E-21",
+        "corr": 0.886
+      },
+      {
+        "a": "GER3-D-21",
+        "b": "GER3-H-21",
+        "corr": 0.886
+      },
+      {
+        "a": "GER3-A-19",
+        "b": "GER3-M-16",
+        "corr": 0.883
+      },
+      {
+        "a": "GER3-F-10",
+        "b": "GER3-H-16",
+        "corr": 0.882
+      },
+      {
+        "a": "GER3-K-13",
+        "b": "GER3-P-22",
+        "corr": 0.882
+      },
+      {
+        "a": "GER3-H-19",
+        "b": "GER3-O-01",
+        "corr": 0.88
+      },
+      {
+        "a": "GER3-D-12",
+        "b": "GER3-M-02",
+        "corr": 0.879
+      }
+    ],
+    "dataValidation": "PASS: IDs, names, ages/birthdates, stats, shirts, positions, portrait crops, alpha, sheet SHA-256, appearance palette and haircut range, staging gates.",
+    "leagueLogo": "public/assets/brand/leagues/GER3.svg",
+    "trophy": "public/assets/brand/trophies/GER3-3D.webp"
+  },
+  "competition": {
+    "privatePreviewOnly": true,
+    "clubs": 52,
+    "GER3Fixtures": 240,
+    "rounds": 30,
+    "initialCupPreliminaryFixtures": 20,
+    "initialCupByes": 12,
+    "legacyCupEntrants": 36,
+    "fullCupRounds": 8,
+    "seasonSimulations": [
+      {
+        "club": "GER3-A",
+        "rank": 3,
+        "nextLeague": "GER2",
+        "cupChampion": "GER3-C",
+        "opener": [
+          3,
+          1
+        ],
+        "playoffWinners": [
+          "GER2-R",
+          "GER3-A"
+        ]
+      },
+      {
+        "club": "GER3-B",
+        "rank": 7,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-C",
+        "opener": [
+          2,
+          1
+        ],
+        "playoffWinners": [
+          "GER2-P",
+          "GER3-F"
+        ]
+      },
+      {
+        "club": "GER3-C",
+        "rank": 7,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-P",
+        "opener": [
+          1,
+          0
+        ],
+        "playoffWinners": [
+          "GER2-C",
+          "GER2-F"
+        ]
+      },
+      {
+        "club": "GER3-D",
+        "rank": 9,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-E",
+        "opener": [
+          2,
+          1
+        ],
+        "playoffWinners": [
+          "GER3-M",
+          "GER3-K"
+        ]
+      },
+      {
+        "club": "GER3-E",
+        "rank": 2,
+        "nextLeague": "GER2",
+        "cupChampion": "GER1-E",
+        "opener": [
+          2,
+          1
+        ],
+        "playoffWinners": [
+          "GER2-E",
+          "GER2-G"
+        ]
+      },
+      {
+        "club": "GER3-F",
+        "rank": 8,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-E",
+        "opener": [
+          0,
+          0
+        ],
+        "playoffWinners": [
+          "GER3-H",
+          "GER2-E"
+        ]
+      },
+      {
+        "club": "GER3-G",
+        "rank": 2,
+        "nextLeague": "GER2",
+        "cupChampion": "GER1-E",
+        "opener": [
+          1,
+          1
+        ],
+        "playoffWinners": [
+          "GER2-J",
+          "GER2-R"
+        ]
+      },
+      {
+        "club": "GER3-H",
+        "rank": 13,
+        "nextLeague": "GER3",
+        "cupChampion": "GER2-G",
+        "opener": [
+          1,
+          0
+        ],
+        "playoffWinners": [
+          "GER2-D",
+          "GER2-N"
+        ]
+      },
+      {
+        "club": "GER3-I",
+        "rank": 12,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-J",
+        "opener": [
+          2,
+          0
+        ],
+        "playoffWinners": [
+          "GER2-D",
+          "GER2-J"
+        ]
+      },
+      {
+        "club": "GER3-J",
+        "rank": 16,
+        "nextLeague": "GER3",
+        "cupChampion": "GER3-B",
+        "opener": [
+          1,
+          0
+        ],
+        "playoffWinners": [
+          "GER2-F",
+          "GER2-Q"
+        ]
+      },
+      {
+        "club": "GER3-K",
+        "rank": 3,
+        "nextLeague": "GER3",
+        "cupChampion": "GER3-C",
+        "opener": [
+          2,
+          0
+        ],
+        "playoffWinners": [
+          "GER2-O",
+          "GER2-B"
+        ]
+      },
+      {
+        "club": "GER3-L",
+        "rank": 9,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-E",
+        "opener": [
+          1,
+          0
+        ],
+        "playoffWinners": [
+          "GER2-J",
+          "GER3-K"
+        ]
+      },
+      {
+        "club": "GER3-M",
+        "rank": 3,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-K",
+        "opener": [
+          2,
+          1
+        ],
+        "playoffWinners": [
+          "GER2-Q",
+          "GER2-F"
+        ]
+      },
+      {
+        "club": "GER3-N",
+        "rank": 6,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-K",
+        "opener": [
+          1,
+          0
+        ],
+        "playoffWinners": [
+          "GER3-H",
+          "GER3-E"
+        ]
+      },
+      {
+        "club": "GER3-O",
+        "rank": 4,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-K",
+        "opener": [
+          1,
+          0
+        ],
+        "playoffWinners": [
+          "GER2-G",
+          "GER2-K"
+        ]
+      },
+      {
+        "club": "GER3-P",
+        "rank": 16,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-J",
+        "opener": [
+          0,
+          2
+        ],
+        "playoffWinners": [
+          "GER2-A",
+          "GER2-B"
+        ]
+      }
+    ],
+    "naturalPromotions": 3
+  },
+  "browser": {
+    "environment": "Local isolated preview of current game, Chromium with software rendering. Mobile viewport emulation only, no device GPU/production deployment. League/cup full games tested in both viewports; first desktop league/mobile cup reran after missing root asset fixed, later portrait-only edits validated structurally.",
+    "matches": [
+      {
+        "device": "desktop",
+        "mode": "league",
+        "viewport": "1440x900",
+        "result": {
+          "home": "GER3-A",
+          "away": "GER3-P",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        "round": 2,
+        "leagueMatchesSaved": 1,
+        "cupSaved": false,
+        "players": 22,
+        "sampleCount": 51,
+        "initialSoftwareFps": 17.1,
+        "pageErrors": [],
+        "assetErrors": [],
+        "competitionMark": {
+          "src": "http://127.0.0.1:8784/public/assets/brand/leagues/GER3.svg",
+          "filter": "none",
+          "display": "block"
+        }
+      },
+      {
+        "device": "desktop",
+        "mode": "cup",
+        "viewport": "1440x900",
+        "result": {
+          "id": "R1-15",
+          "home": "GER3-A",
+          "away": "GER3-E",
+          "homeGoals": 0,
+          "awayGoals": 3,
+          "cup": "예선"
+        },
+        "round": 7,
+        "leagueMatchesSaved": 6,
+        "cupSaved": true,
+        "players": 22,
+        "sampleCount": 52,
+        "initialSoftwareFps": 11.5,
+        "pageErrors": [],
+        "assetErrors": [],
+        "competitionMark": {
+          "src": "http://127.0.0.1:8784/public/assets/brand/cups/GER-CUP.svg",
+          "filter": "brightness(0) invert(1)",
+          "display": "block"
+        }
+      },
+      {
+        "device": "mobile",
+        "mode": "league",
+        "viewport": "390x844",
+        "result": {
+          "home": "GER3-A",
+          "away": "GER3-P",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        "round": 2,
+        "leagueMatchesSaved": 1,
+        "cupSaved": false,
+        "players": 22,
+        "sampleCount": 55,
+        "initialSoftwareFps": 25.4,
+        "pageErrors": [],
+        "assetErrors": [],
+        "competitionMark": {
+          "src": "http://127.0.0.1:8784/public/assets/brand/leagues/GER3.svg",
+          "filter": "none",
+          "display": "none"
+        }
+      },
+      {
+        "device": "mobile",
+        "mode": "cup",
+        "viewport": "390x844",
+        "result": {
+          "id": "R1-15",
+          "home": "GER3-A",
+          "away": "GER3-E",
+          "homeGoals": 1,
+          "awayGoals": 0,
+          "cup": "예선"
+        },
+        "round": 7,
+        "leagueMatchesSaved": 6,
+        "cupSaved": true,
+        "players": 22,
+        "sampleCount": 49,
+        "initialSoftwareFps": 30.4,
+        "pageErrors": [],
+        "assetErrors": [],
+        "competitionMark": {
+          "src": "http://127.0.0.1:8784/public/assets/brand/cups/GER-CUP.svg",
+          "filter": "brightness(0) invert(1)",
+          "display": "none"
+        }
+      }
+    ],
+    "notes": "The first run hit a missing portrait-boundaries.js in the local test snapshot, hydrated the exact current source and reran both affected cases; clean runs above. Initial FPS is software-renderer measurement, not device performance."
+  },
+  "GER4": {
+    "teams": 16,
+    "playerSlots": 432,
+    "portraitSheetsPlanned": 48,
+    "fixtures": 240,
+    "publicRelease": false,
+    "firstClub": "Wattkrone Husum"
+  }
+}

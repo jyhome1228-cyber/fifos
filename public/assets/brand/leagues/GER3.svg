@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Meisterliga 3">
+<title>Meisterliga 3</title>
+<path d="M200 14 362 93v186l-162 107L38 279V93Z" fill="#202A36" stroke="#E0C58A" stroke-width="9"/>
+<path d="M64 109 200 44l136 65v154L200 355 64 263Z" fill="none" stroke="#B1BCC5" stroke-width="2"/>
+<path d="M101 126 200 84l99 42-19 19-80-34-80 34Z" fill="#D0D7DC"/>
+<path d="M137 151h126v37l-37 28 37 29v46H137v-31h92v-15l-38-28 38-29v-6h-92Z" fill="#F2F3F3"/>
+<path d="M136 299h42v7h-42Z" fill="#111"/>
+<path d="M179 299h42v7h-42Z" fill="#C33839"/>
+<path d="M222 299h42v7h-42Z" fill="#DAB957"/>
+<text x="200" y="333" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" letter-spacing="2.1" font-weight="700" fill="#F2F3F3">MEISTERLIGA</text>
+</svg>

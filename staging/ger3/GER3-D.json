@@ -96,22 +96,22 @@
       "path": "public/assets/players/ger3/D-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 350932,
-      "sha256": "efbe1fd8d87d1efd39323b425679fd7e49a5724bfea2a10f280d844819a7f3d8"
+      "bytes": 382088,
+      "sha256": "3309287a1325e795595b5ea5fa273ce9ecb92e25c346ada02d01b16ce6b3aadd"
     },
     {
       "path": "public/assets/players/ger3/D-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 316046,
-      "sha256": "f51823eb2de1a9e54384c94221dac76ab96a489e9d06152e07e6f4ff7fc80cb3"
+      "bytes": 348134,
+      "sha256": "8aee5405b654f84d54a5cf392c0b9bdf0d0ccbb3e9a2a86dfdee82ffcfb83ad7"
     },
     {
       "path": "public/assets/players/ger3/D-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 607332,
-      "sha256": "94e707fb62d3b08945cb025ec5c4db344969012eaa052659b53b7bded6492fdf"
+      "bytes": 621860,
+      "sha256": "dfa434bff345e6e04b1114aee1a9da66be2247f17ffbccc3d7025a2d83d70f64"
     }
   ],
   "players": [
@@ -170,7 +170,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "gloved ready stance"
     },
@@ -232,7 +232,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "chin raised"
     },
@@ -294,7 +294,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "side gaze"
     },
@@ -356,7 +356,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "slight smile"
     },
@@ -418,7 +418,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "directing hand"
     },
@@ -481,7 +481,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "turned left"
     },
@@ -544,7 +544,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "forward dribble"
     },
@@ -607,7 +607,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "fist celebration"
     },
@@ -670,7 +670,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "efbe1fd8d87d"
+        "assetVersion": "3309287a1325"
       },
       "portraitPose": "running right"
     },
@@ -697,21 +697,21 @@
       "heightCm": 189,
       "weightKg": 82,
       "preferredFoot": "R",
-      "haircut": 7,
+      "haircut": 0,
       "appearance": {
-        "haircut": 7,
-        "hairStyle": "curls",
+        "haircut": 0,
+        "hairStyle": "crop",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          194,
-          137,
-          118
+          190,
+          145,
+          121
         ],
         "hairRgb": [
-          59,
-          44,
-          31
+          124,
+          99,
+          82
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -729,9 +729,9 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
-      "portraitPose": "gloved thumbs up"
+      "portraitPose": "gloved reach"
     },
     {
       "id": "GER3-D-11",
@@ -791,7 +791,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
       "portraitPose": "smiling gaze"
     },
@@ -853,7 +853,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
       "portraitPose": "arms crossed"
     },
@@ -915,7 +915,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
       "portraitPose": "tilted torso"
     },
@@ -978,7 +978,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
       "portraitPose": "open smile"
     },
@@ -1040,7 +1040,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
       "portraitPose": "pointing right"
     },
@@ -1102,7 +1102,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
       "portraitPose": "bright smile"
     },
@@ -1165,7 +1165,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
       "portraitPose": "looking up celebration"
     },
@@ -1227,7 +1227,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f51823eb2de1"
+        "assetVersion": "8aee5405b654"
       },
       "portraitPose": "shoulders turned"
     },
@@ -1286,7 +1286,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "gloved palm"
     },
@@ -1348,7 +1348,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "over shoulder"
     },
@@ -1410,7 +1410,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "quiet smile"
     },
@@ -1472,7 +1472,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "running left"
     },
@@ -1534,7 +1534,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "folded arms"
     },
@@ -1597,7 +1597,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "laughing pointing"
     },
@@ -1659,7 +1659,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "relaxed expression"
     },
@@ -1722,7 +1722,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "fist forward"
     },
@@ -1785,7 +1785,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "94e707fb62d3"
+        "assetVersion": "dfa434bff345"
       },
       "portraitPose": "running right"
     }
@@ -1806,7 +1806,7 @@
     "roster": "COMPLETE",
     "portraitSheets": "COMPLETE",
     "crest": "COMPLETE",
-    "review": "STAGED_ONLY",
+    "review": "STAGED_GEOMETRY_AND_IDENTITY_REVIEW",
     "active": false,
     "palette": "STAGED_CARD_SAMPLES"
   }

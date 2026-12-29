@@ -96,22 +96,22 @@
       "path": "public/assets/players/ger3/A-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 305728,
-      "sha256": "04f1b2afa6979441d32212d551c761d7e6d26ef698f63e110694bd5fdef1985f"
+      "bytes": 331594,
+      "sha256": "8c204aff547cd15e91ae37e73bacf8467eb5e327f6a4ac06a4f7481ae1aef5fb"
     },
     {
       "path": "public/assets/players/ger3/A-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 298830,
-      "sha256": "e9efd6fe4de53d82c2e97021f6970389a6f09b3c2cfe6fa1cda116f0d9b18c26"
+      "bytes": 328888,
+      "sha256": "6fadbd4e21c8643566ebb29cbbb268dbc6b3e15e97e1ffc5fdefd46b77e7d316"
     },
     {
       "path": "public/assets/players/ger3/A-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 292840,
-      "sha256": "b3d6c5e25f373cfa9c70ba0dadd3262ffee3f948def5fe4c2a42de1dde8a1627"
+      "bytes": 326486,
+      "sha256": "fc7258c1716966d44203238d00c941f1e9edb15e29fdd4c81fd2f81d7d246b2c"
     }
   ],
   "players": [
@@ -170,7 +170,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "gloved ball hold"
     },
@@ -232,7 +232,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "arms crossed"
     },
@@ -294,7 +294,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "looking up right"
     },
@@ -356,7 +356,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "look left"
     },
@@ -418,7 +418,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "front serious"
     },
@@ -481,7 +481,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "smiling turn"
     },
@@ -544,7 +544,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "running forward"
     },
@@ -607,7 +607,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "fist celebration"
     },
@@ -670,7 +670,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "04f1b2afa697"
+        "assetVersion": "8c204aff547c"
       },
       "portraitPose": "running side glance"
     },
@@ -729,7 +729,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "gloved open palms"
     },
@@ -791,7 +791,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "watching right"
     },
@@ -853,7 +853,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "arms crossed"
     },
@@ -915,7 +915,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "smiling over shoulder"
     },
@@ -978,7 +978,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "speaking with open hand"
     },
@@ -1040,7 +1040,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "look right"
     },
@@ -1102,7 +1102,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "head raised"
     },
@@ -1165,7 +1165,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "clenched fist"
     },
@@ -1227,7 +1227,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "e9efd6fe4de5"
+        "assetVersion": "6fadbd4e21c8"
       },
       "portraitPose": "open smile"
     },
@@ -1286,7 +1286,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
       "portraitPose": "gloved thumbs up"
     },
@@ -1348,7 +1348,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
       "portraitPose": "look up right"
     },
@@ -1378,21 +1378,21 @@
       "heightCm": 177,
       "weightKg": 70,
       "preferredFoot": "R",
-      "haircut": 17,
+      "haircut": 7,
       "appearance": {
-        "haircut": 17,
-        "hairStyle": "fringe",
+        "haircut": 7,
+        "hairStyle": "curls",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          198,
-          156,
-          131
+          197,
+          137,
+          122
         ],
         "hairRgb": [
-          19,
-          17,
-          16
+          117,
+          87,
+          62
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1410,9 +1410,9 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
-      "portraitPose": "side gaze"
+      "portraitPose": "smile"
     },
     {
       "id": "GER3-A-22",
@@ -1472,7 +1472,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
       "portraitPose": "front relaxed"
     },
@@ -1534,7 +1534,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
       "portraitPose": "looking upward"
     },
@@ -1597,7 +1597,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
       "portraitPose": "open smile"
     },
@@ -1659,7 +1659,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
       "portraitPose": "calling forward"
     },
@@ -1722,7 +1722,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
       "portraitPose": "smiling fist pump"
     },
@@ -1785,7 +1785,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "b3d6c5e25f37"
+        "assetVersion": "fc7258c17169"
       },
       "portraitPose": "running forward"
     }
@@ -1806,7 +1806,7 @@
     "roster": "COMPLETE",
     "portraitSheets": "COMPLETE",
     "crest": "COMPLETE",
-    "review": "STAGED_ONLY",
+    "review": "STAGED_GEOMETRY_AND_IDENTITY_REVIEW",
     "active": false,
     "palette": "STAGED_CARD_SAMPLES"
   }

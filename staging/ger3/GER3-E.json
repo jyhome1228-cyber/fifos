@@ -96,22 +96,22 @@
       "path": "public/assets/players/ger3/E-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 364370,
-      "sha256": "ce81fa3bc408587f4352563d8c398b021798e91479c5d7a6e3bcd9d1ff6a3269"
+      "bytes": 408112,
+      "sha256": "8935d36ddc6a90ad09d5de9d18b0752040e902a1fba66bb6c3ed761553f3765c"
     },
     {
       "path": "public/assets/players/ger3/E-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 321002,
-      "sha256": "4ec489b471e0f9bd5f511efa104fb4e0df3409670dade23bbeaa686e9c6285ac"
+      "bytes": 354762,
+      "sha256": "02e65192224392ac5a9b59ae0fe43ac2c51190ebc4030562e356d2cb50202bfb"
     },
     {
       "path": "public/assets/players/ger3/E-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 349962,
-      "sha256": "d8c4dbe5f427b1b5f5f90c8bd8f990c6d7a838f58d600610ba294abf43aa58e3"
+      "bytes": 378214,
+      "sha256": "0d95f0d6dfee24a94664510e72e8c147a960a5bea96733eeda98541786f55adc"
     }
   ],
   "players": [
@@ -170,7 +170,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
       "portraitPose": "gloved ready stance"
     },
@@ -200,21 +200,21 @@
       "heightCm": 190,
       "weightKg": 86,
       "preferredFoot": "R",
-      "haircut": 1,
+      "haircut": 9,
       "appearance": {
-        "haircut": 1,
-        "hairStyle": "crew",
-        "facialHair": "short boxed beard",
+        "haircut": 9,
+        "hairStyle": "waves",
+        "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          207,
-          159,
-          146
+          187,
+          140,
+          119
         ],
         "hairRgb": [
-          79,
-          62,
-          53
+          80,
+          54,
+          36
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -232,9 +232,9 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
-      "portraitPose": "arms crossed"
+      "portraitPose": "side glance"
     },
     {
       "id": "GER3-E-03",
@@ -294,7 +294,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
       "portraitPose": "three-quarter gaze"
     },
@@ -356,7 +356,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
       "portraitPose": "slight smile"
     },
@@ -418,7 +418,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
       "portraitPose": "directing hand"
     },
@@ -481,7 +481,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
       "portraitPose": "direct gaze"
     },
@@ -544,7 +544,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
       "portraitPose": "forward dribble"
     },
@@ -607,7 +607,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
       "portraitPose": "fist celebration"
     },
@@ -670,7 +670,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ce81fa3bc408"
+        "assetVersion": "8935d36ddc6a"
       },
       "portraitPose": "running right"
     },
@@ -729,7 +729,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "gloved ball hold"
     },
@@ -791,7 +791,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "amused side gaze"
     },
@@ -853,7 +853,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "relaxed angled gaze"
     },
@@ -915,7 +915,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "running stance"
     },
@@ -978,7 +978,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "looking upward"
     },
@@ -1040,7 +1040,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "pointing right"
     },
@@ -1102,7 +1102,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "bright smile"
     },
@@ -1165,7 +1165,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "goal celebration"
     },
@@ -1227,7 +1227,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "4ec489b471e0"
+        "assetVersion": "02e651922243"
       },
       "portraitPose": "shoulders turned"
     },
@@ -1286,7 +1286,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
       "portraitPose": "gloved thumbs up"
     },
@@ -1348,7 +1348,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
       "portraitPose": "over shoulder"
     },
@@ -1410,7 +1410,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
       "portraitPose": "quiet smile"
     },
@@ -1472,7 +1472,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
       "portraitPose": "running left"
     },
@@ -1502,20 +1502,20 @@
       "heightCm": 182,
       "weightKg": 79,
       "preferredFoot": "R",
-      "haircut": 11,
+      "haircut": 0,
       "appearance": {
-        "haircut": 11,
-        "hairStyle": "bun",
-        "facialHair": "short beard",
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          183,
-          140,
-          115
+          180,
+          137,
+          109
         ],
         "hairRgb": [
-          98,
-          72,
+          80,
+          62,
           54
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
@@ -1534,9 +1534,9 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
-      "portraitPose": "folded arms"
+      "portraitPose": "side glance"
     },
     {
       "id": "GER3-E-24",
@@ -1597,7 +1597,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
       "portraitPose": "laughing pointing"
     },
@@ -1659,7 +1659,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
       "portraitPose": "relaxed expression"
     },
@@ -1722,7 +1722,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
       "portraitPose": "fist forward"
     },
@@ -1785,7 +1785,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8c4dbe5f427"
+        "assetVersion": "0d95f0d6dfee"
       },
       "portraitPose": "running right"
     }
@@ -1806,7 +1806,7 @@
     "roster": "COMPLETE",
     "portraitSheets": "COMPLETE",
     "crest": "COMPLETE",
-    "review": "STAGED_ONLY",
+    "review": "STAGED_GEOMETRY_AND_IDENTITY_REVIEW",
     "active": false,
     "palette": "STAGED_CARD_SAMPLES"
   }
