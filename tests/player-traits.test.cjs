@@ -6,7 +6,7 @@ const json=x=>JSON.parse(JSON.stringify(x));
 function make(real=true){const ctx={console,structuredClone,performance,setTimeout,clearTimeout};vm.createContext(ctx);for(const m of mods)if(real||m!=="player-trait-index")vm.runInContext(read("game/"+m+".js"),ctx,{filename:m+".js"});return ctx;}
 const root=make(),T=root.FIFOSPlayerTraits,keys=T.ids,alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const catalog=Object.keys(root.FORZAPlayerTraitIndex),counts=new Set();let total=0;
-assert.equal(catalog.length,274);assert.equal(keys.length,50);
+assert.equal(catalog.length,306);assert.equal(keys.length,50);
 for(const club of catalog){
  const records=JSON.parse(read("data/player-stories/"+club.toLowerCase()+".json")).players;
  assert.equal(Object.keys(root.FORZAPlayerTraitIndex[club]).length,Object.keys(records).length);
@@ -17,8 +17,8 @@ for(const club of catalog){
   total++;
  }
 }
-assert.equal(total,7254);assert.equal(counts.size,50);
-assert.equal(T.entries("LEGEND-123").length,0);assert.equal(T.entries("ITA3-A-01").length,0);
+assert.equal(total,8118);assert.equal(counts.size,50);
+assert.equal(T.entries("LEGEND-123").length,0);assert.equal(T.entries("ITA3-A-01").length,4);assert.equal(T.entries("ITA4-P-27").length,4);assert.equal(T.entries("ITA4-Q-01").length,0);
 const out={id:"ENG1-Z-01",name:"Test",age:25,position:"CM",overall:80,stats:{pace:80,shooting:80,passing:80,dribbling:80,defending:80,physical:80,stamina:80},matchSkills:["through"]};
 const keeper={...out,position:"GK",role:"GK",stats:{diving:80,handling:80,kicking:80,reflexes:80,positioning:80}};
 function synthetic(traits){const c=make(false);c.FORZAPlayerTraitIndex={"ENG1-Z":{"01":traits.map(([id,n])=>alphabet[keys.indexOf(id)]+n).join("")}};return c;}
@@ -63,4 +63,4 @@ assert.equal(JSON.stringify([home,away]),snapshot);
 const off=make(false),baseline=off.FIFOSAI.run(...args).result;
 assert.notDeepEqual(json(played.report.fitness),json(baseline.report.fitness));
 assert.ok(played.report.home.shots>=0&&played.report.away.shots>=0);
-console.log("7254 trait profiles, 50 rules, grade/risk effects, legacy PT, training receipts, full seeded spatial fixture and deterministic replay passed");
+console.log("8118 trait profiles, 50 rules, grade/risk effects, legacy PT, training receipts, full seeded spatial fixture and deterministic replay passed");

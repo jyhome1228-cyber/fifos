@@ -16,6 +16,10 @@ on:
       - 'data/france-division-4.json'
       - 'data/italy-division-1.json'
       - 'data/italy-division-2.json'
+      - 'data/italy-division-3.json'
+      - 'data/italy-division-4.json'
+      - 'scripts/generate-italy-lower-stories.py'
+      - 'tests/italy-lower-stories.test.cjs'
       - 'data/netherlands-division-1.json'
       - 'data/spain-division-1.json'
       - 'data/spain-division-2.json'
@@ -70,6 +74,7 @@ jobs:
         with:
           node-version: 22
       - run: node tests/player-stories.test.cjs
+      - run: node tests/italy-lower-stories.test.cjs
       - run: node tests/player-journey.test.cjs
       - run: node tests/player-value.test.cjs
       - run: node tests/player-compare.test.cjs
@@ -96,5 +101,28 @@ jobs:
         if: always()
         with:
           name: player-stories-browser
+          path: player-stories-*.png
+          if-no-files-found: warn
+
+  italy-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      STORY_QA_LEAGUES: ITA3,ITA4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/story-italy-http.log 2>&1 &
+          node tests/player-stories-browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: italy-lower-player-stories-browser
           path: player-stories-*.png
           if-no-files-found: warn

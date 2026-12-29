@@ -3,6 +3,10 @@ import { chromium } from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765';
 const browser=await chromium.launch({headless:true});
 const errors=[];
+const allLeagues=['ENG1','ENG2','ENG3','ENG4','GER1','GER2','FRA1','FRA2','FRA3','FRA4','ITA1','ITA2','ITA3','ITA4','NED1','ESP1','ESP2'];
+const requested=(process.env.STORY_QA_LEAGUES||allLeagues.join(',')).split(',');
+assert.ok(requested.every(id=>allLeagues.includes(id)));
+const checkedLeagues=allLeagues.filter(id=>requested.includes(id));
 async function verifyDossier(page,selector){
  const story=page.locator(selector);
  await story.waitFor({state:'visible',timeout:120000});
@@ -17,7 +21,7 @@ async function verifyDossier(page,selector){
  return story;
 }
 try{
- for(const leagueId of ['ENG1','ENG2','ENG3','ENG4','GER1','GER2','FRA1','FRA2','FRA3','FRA4','ITA1','ITA2','NED1','ESP1','ESP2']) for(const w of [1440,390]){
+ for(const leagueId of checkedLeagues) for(const w of [1440,390]){
   const teamId=leagueId+'-A',playerId=teamId+'-01';
   const mobile=w===390,page=await browser.newPage({viewport:{width:w,height:920},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(String(e)));
@@ -43,9 +47,10 @@ try{
   await page.locator('[data-save="story-qa"]').click();
   await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
-  await page.locator('[data-player="'+playerId+'"]').first().waitFor({state:'attached',timeout:60000});
+  await page.locator('[data-squad-select="'+playerId+'"]').waitFor({state:'attached',timeout:60000});
   assert.equal(await page.locator('.fe-talent:visible').count(),0);
-  await page.locator('[data-player="'+playerId+'"]').first().evaluate(b=>b.click());
+  await page.locator('[data-squad-select="'+playerId+'"]').evaluate(b=>b.click());
+  await page.locator('[data-squad-profile="'+playerId+'"]').click();
   await page.locator('#squad-player-dialog[open]').waitFor();
   const storyButton=page.locator('#squad-player-dialog [data-profile-view="story"]');
   if(await storyButton.isVisible())await storyButton.click();
@@ -319,7 +324,7 @@ try{
   await page.close();
  }
  // Use an independent actual ENG3 club that qualifies for existing mentorship.
- for(const w of [1440,390]){
+ if(checkedLeagues.includes('ENG3'))for(const w of [1440,390]){
   const page=await browser.newPage({viewport:{width:w,height:920},isMobile:w===390,hasTouch:w===390,reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
@@ -339,8 +344,8 @@ try{
   await page.locator('[data-save="mentor-qa"]').click();
   await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
-  await page.locator('[data-player="'+pair.y+'"]').first().evaluate(b=>b.click());
-  if(!await page.locator('dialog.squad-dialog[open]').count())await page.locator('[data-squad-profile="'+pair.y+'"]').click();
+  await page.locator('[data-squad-select="'+pair.y+'"]').evaluate(b=>b.click());
+  await page.locator('[data-squad-profile="'+pair.y+'"]').click();
   await page.locator('dialog.squad-dialog[open] [data-profile-view="events"]').click();
   const panel=page.locator('dialog.squad-dialog[open] .fe-squad-chemistry');
   await panel.locator('[data-sd-action="mentor"][data-sd-value="'+pair.m+'"]').click();
@@ -355,9 +360,8 @@ try{
   assert.equal(await page.evaluate(()=>FORZASquadChemistry.read(state.career).actions.length),2);
   await page.close();
  }
- // Italy 3/4 became active after the original 15-league story release. The
- // career-only chemistry/report is independent of whether a dossier exists.
- for(const leagueId of ['ITA3','ITA4']) for(const w of [1440,390]){
+ // Italy 3/4: actual league settlement, trait-enabled career, and chemistry data on both viewports.
+ for(const leagueId of checkedLeagues.filter(id=>['ITA3','ITA4'].includes(id))) for(const w of [1440,390]){
   const page=await browser.newPage({viewport:{width:w,height:920},isMobile:w===390,hasTouch:w===390,reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(base+'/database/#players/'+leagueId,{waitUntil:'domcontentloaded'});
@@ -376,6 +380,17 @@ try{
   const desk=page.locator('.team-chemistry-desk');
   await desk.waitFor({state:'visible'});assert.match(await desk.innerText(),/최근 확인 0 \/ 12경기/);
   assert.ok(await desk.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  const played=await page.evaluate(async ()=>{
+   const c=state.career,l=careerLeague(c),t=byClub(c.clubId),f=c.fixtures.find(x=>x.round===c.round&&(x.home===c.clubId||x.away===c.clubId));
+   const p=t.players[0],entries=FIFOSPlayerTraits.entries(p).length,original=p.overall;
+   const session=await live.create(c,l,state.tactic,true,true,kickoffWeather(c,f),{instant:false});session.quick=true;live.finish(session);
+   const next=payMatch(live.forStorage(session),session.fixture,false,c,session.initialPlan.ids);
+   core.update(careerStorage(),c,next);state.career=next;readSaves();render();
+   const rows=FORZASquadChemistry.current(next);
+   return {entries,base:original,after:byClub(c.clubId).players[0].overall,rows:rows.length,appeared:rows[0]?.played.length};
+  });
+  assert.equal(played.entries,4);assert.equal(played.base,played.after);assert.equal(played.rows,1);assert.ok(played.appeared>=11);
+  await desk.waitFor({state:'visible'});assert.match(await desk.innerText(),/최근 확인 1 \/ 12경기/);
   await desk.locator('.chem-leaders .chem-player-link').first().click();
   const profile=page.locator('dialog.squad-dialog[open] .fe-squad-chemistry');
   await profile.waitFor({state:'visible'});assert.match(await profile.innerText(),/선후배 멘토링/);
@@ -383,5 +398,5 @@ try{
   await page.screenshot({path:'player-stories-chemistry-'+leagueId+'-'+w+'.png'});await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('ENG1 + ENG2 + ENG3 + ENG4 + GER1 + GER2 + FRA1 + FRA2 + FRA3 + FRA4 + ITA1 + ITA2 + NED1 + ESP1 + ESP2 PC + mobile portal and local-career dossier UI passed; ITA3 + ITA4 career-only chemistry UI passed');
+ console.log(checkedLeagues.join(' + ')+' PC + mobile portal and local-career dossier UI passed; selected Italy lower leagues actual league settlement and career chemistry UI passed');
 }finally{await browser.close();}

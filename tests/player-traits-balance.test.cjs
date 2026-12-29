@@ -23,11 +23,11 @@ for(const [club,ps] of Object.entries(index))for(const slot of Object.keys(ps)){
  for(const name of ["drain","injury","learning"]){const n=T[name](p);summary[name][0]=Math.min(n,summary[name][0]);summary[name][1]=Math.max(n,summary[name][1]);}
  summary.profiles++;
 }
-assert.equal(summary.profiles,7254);
+assert.equal(summary.profiles,8118);
 assert.ok(summary.maxAttribute<=2.601);assert.ok(summary.maxPositive<=6.001);
 assert.ok(summary.injury[0]>=.82&&summary.injury[1]<=1.35);assert.ok(summary.learning[0]>=.90&&summary.learning[1]<=1.12);
 console.log("Catalog envelope",JSON.stringify(summary));
-const leagues=["england-division-1","england-division-3","england-division-4","germany-division-1"].map(n=>FIFOSCore.world([require("../data/"+n+".json")])[0]);
+const leagues=["england-division-1","england-division-3","england-division-4","germany-division-1","italy-division-3","italy-division-4"].map(n=>FIFOSCore.world([require("../data/"+n+".json")])[0]);
 const blank=()=>({games:0,goals:0,shots:0,injuries:0,high5:0,fitnessLoss:0,fullMinutes:0,homeWins:0,awayWins:0,draws:0});
 const enabled=blank(),disabled=blank(),byLeague={};
 function game(h,a,i,on){
@@ -50,7 +50,7 @@ function record(acc,r){
 const pairs=6;
 for(const league of leagues){
  const bucket=byLeague[league.id]={enabled:blank(),disabled:blank()};
- for(let i=0;i<pairs;i++){
+ for(let i=0;i<(["ITA3","ITA4"].includes(league.id)?12:pairs);i++){
   const h=league.teams[(i*3)%league.teams.length],a=league.teams[(i*3+1+(i%3))%league.teams.length],snapshot=JSON.stringify([h,a]);
   const x=game(h,a,i,true),y=game(h,a,i,false);
   record(enabled,x);record(disabled,y);record(bucket.enabled,x);record(bucket.disabled,y);
