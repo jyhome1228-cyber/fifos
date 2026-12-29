@@ -143,7 +143,17 @@
     update(0,false);
   }
 
+  // Search replaces the desk inside the workspace, preserving Korean IME focus.
+  // Observe only this boundary so the mobile group buttons return with each result.
+  const squadUpdates = new MutationObserver(mount);
+  let workspace = null;
   function mount() {
+    const next = app.querySelector(".squad-board-workspace");
+    if (next !== workspace) {
+      squadUpdates.disconnect();
+      workspace = next;
+      if (workspace) squadUpdates.observe(workspace, {childList:true});
+    }
     for (const [selector, setup] of [
       [".menu-match, .postmatch-body", reports],
       [".squad-board-grid", squad],

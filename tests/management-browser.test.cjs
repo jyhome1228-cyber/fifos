@@ -54,6 +54,10 @@ async function squad(p,w,click){
   return {ko:player.nameKo,latin:player.name,number:player.shirtNumber};});
  for(const q of [first.ko.replace(/\s/g,''),first.latin.toUpperCase(),'#'+first.number]){
   await search.fill(q);assert.equal(await roster.count(),1,q);assert.equal(await roster.first().getAttribute('data-squad-select'),original[0]);
+  if(w<=760){
+   assert.equal(await p.locator('.sq-rosters [data-board-drop]:visible').count(),3,'Search keeps all three roster groups');
+   assert.ok(await roster.first().isVisible(),'The matching group is selected');
+  }
   assert.ok(await search.evaluate(x=>document.activeElement===x));
  }
  await search.fill('xxxxxx');assert.equal(await roster.count(),0);
@@ -80,9 +84,46 @@ async function squad(p,w,click){
  await click('[data-squad-undo]');assert.deepEqual(await starters(),original);
  console.log(w,'squad search, profile, comparison, swap and undo OK');
 }
+async function more(p,w,click){
+ const trigger='.career-nav [data-open-menu]',menu=p.getByRole('dialog',{name:'전체 메뉴'});
+ const expanded=()=>p.locator(trigger).getAttribute('aria-expanded');
+ assert.equal(await expanded(),'false');
+ await click(trigger);await menu.waitFor();
+ assert.equal(await expanded(),'true');
+ const routes=await menu.locator('[data-tab]').evaluateAll(btns=>btns.map(b=>b.dataset.tab));
+ assert.equal(routes.length,20);assert.equal(new Set(routes).size,20);
+ assert.ok(routes.includes('overview'));assert.ok(await menu.locator('[data-league-guide]').isVisible());
+ assert.equal(await menu.locator('[data-tab][aria-current=page]').getAttribute('data-tab'),'squad');
+ await p.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
+ await wait(p,trigger+'[aria-expanded=false]');
+ await click(trigger);await menu.waitFor();await click('.career-map[open] [data-tab=finance]');
+ await menu.waitFor({state:'hidden'});
+ const nav=p.locator('.focus-subnav');
+ for(const route of ['finance','news','club','contracts','achievements']){
+  const target=nav.locator('[data-tab='+route+']');
+  if(route!=='finance')await target.click();
+  await wait(p,'.focus-subnav [data-tab='+route+'][aria-current=page]');
+  assert.equal(await nav.locator('[data-tab]:visible').count(),5,route);
+  assert.ok(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),route+' horizontal scroll');
+  if(route==='contracts'){
+   const panel=p.locator('details.contract-negotiation'),summary=panel.locator(':scope > summary');
+   await summary.waitFor();assert.equal(await panel.evaluate(d=>d.open),false);
+   await summary.click();await panel.locator('.career9-agent').first().waitFor();
+   await summary.click();assert.equal(await panel.evaluate(d=>d.open),false);
+  }
+ }
+ await click('.career-nav [data-tab=market]');await click('.focus-subnav [data-tab=cards]');
+ await wait(p,'.vault-empty [data-tab=squad]');
+ assert.equal(await p.locator('.menu-cards .bulk-card-tools,.menu-cards [data-tab=packs]').count(),0);
+ await click('.vault-empty [data-tab=squad]');await wait(p,'.sq-banner');
+ console.log(w,'More navigation, current route, Escape and contract disclosure OK');
+}
 async function lineup(p,w,click){
+ const bounds=()=>p.locator('.career-menu-view').evaluate(x=>[x.offsetLeft,x.clientWidth]);
+ const squadBounds=await bounds();
  await click('.sq-banner [data-tab=lineup]');
  await screen(p,'lineup','.tac-advanced-toggle');
+ assert.deepEqual(await bounds(),squadBounds,'Lineup keeps the squad gutters');
  assert.equal(await p.locator('.tac-pitch-player').count(),11);
  const plan=()=>p.evaluate(()=>editorPlan(state.career,byClub(state.career.clubId)));
  const initial=await plan();
@@ -130,8 +171,13 @@ async function market(p,w,click){
  await click('[data-scout-page="1"]');assert.notEqual(await results.first().getAttribute('data-pid'),first);
  await click('[data-scout-page="0"]');assert.equal(await results.first().getAttribute('data-pid'),first);
  await click('[data-scout-budget]');assert.equal(await field('feeMax').inputValue(),String(await p.evaluate(()=>transferBudget(state.career).balance)));
- assert.equal(await p.locator('.tm-fee small').filter({hasText:'예산 초과'}).count(),0);
+ assert.equal(await form.locator('[data-scout-budget]').getAttribute('aria-pressed'),'true');
+ const inside=await results.locator('.tm-fee[data-budget=inside]').count();
+ assert.ok(inside>0,'Budget filter returns affordable players');
+ // A transfer restriction is independent of the fee limit.
+ assert.equal(inside+await results.locator('.tm-fee[data-budget=blocked]').count(),await results.count(),'No over-budget results');
  await click('[data-scout-budget]');assert.equal(await field('feeMax').inputValue(),'');
+ assert.equal(await form.locator('[data-scout-budget]').getAttribute('aria-pressed'),'false');
  await click('[data-scout-more]');
  await field('ageMax').fill('23');await field('ovrMin').fill('65');await field('feeMax').fill('3800');
  assert.equal(await form.locator('[data-scout-more]').innerText(),'상세 조건 3');
@@ -164,6 +210,7 @@ async function run(browser,w){
  try{
   await p.goto(base+'/game/',{waitUntil:'domcontentloaded',timeout});await ready(p);await createCareer(p);
   await squad(p,w,click);
+  await more(p,w,click);
   const penalty=await lineup(p,w,click),trained=await train(p,w,click);
   await market(p,w,click);
   await p.reload({waitUntil:'domcontentloaded'});await ready(p);await click('[data-save]');await wait(p,'.focus-home');

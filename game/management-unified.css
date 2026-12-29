@@ -1,0 +1,219 @@
+/* The area switcher is stable across list, detail and management views. */
+@media(max-width:800px){
+ #game-app .career-shell .focus-subnav:is([data-area="players"],[data-area="market"],[data-area="menu"]){
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-inline:0;gap:0
+ }
+ #game-app .career-shell .focus-subnav[data-area="menu"]{grid-template-columns:1fr 1.35fr 1fr 1fr 1fr}
+ #game-app .career-shell .focus-subnav[data-area]:not([data-area="matches"]) button{
+  padding-inline:1px;min-height:44px;min-width:0;letter-spacing:-.03em;justify-content:center
+ }
+}
+
+/* Full menu. Keep the same four groups and keyboard order at every width. */
+#game-app .career-map.focus-career-map{width:min(880px,calc(100% - 24px));color:#172e45;letter-spacing:-.03em}
+#game-app .focus-career-map header{justify-content:space-between;background:#142b44;padding:4px 8px 4px 20px}
+#game-app .focus-career-map header h2{font-size:16px}
+#game-app .focus-career-map header button:is(:hover,:focus-visible){background:#294966}
+#game-app .career-map.focus-career-map .map-body{
+ grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 22px;padding:16px 20px 12px
+}
+#game-app .focus-career-map .map-lane{display:contents}
+#game-app .focus-career-map section{min-width:0}
+#game-app .focus-career-map h3{
+ gap:7px;margin:0;border-bottom:2px solid #284966;color:#193953;padding:0 5px 8px;font-size:14px
+}
+#game-app .focus-career-map nav button{
+ position:relative;justify-content:flex-start;width:100%;text-align:left;padding:6px 8px;letter-spacing:-.03em;
+ color:#263d53;font-weight:550;min-height:44px;border:0;border-bottom:1px solid #e1e8ee;border-radius:0
+}
+#game-app .focus-career-map .map-body nav button[aria-current]{background:#e7f0f7;color:#122f4d;box-shadow:inset 3px 0 #285479;font-weight:750}
+#game-app .focus-career-map .map-body nav button:hover{background:#edf3f8;border-color:#c1ceda}
+#game-app .focus-career-map .map-body .desk-dot{position:static;width:6px;height:6px;background:#176396;border-radius:50%}
+#game-app .career-map.focus-career-map .map-body .map-quick{
+ grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #d7e0e8;padding-top:12px
+}
+#game-app .focus-career-map .map-quick button{min-height:44px;border-radius:0;font-weight:650;font-size:13px;letter-spacing:-.03em}
+#game-app .focus-career-map .map-body button:focus-visible{outline:2px solid #2d659a;outline-offset:-3px}
+@media(max-width:760px){
+ #game-app .career-map.focus-career-map .map-body{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 13px 10px;gap:12px 16px}
+ #game-app .focus-career-map header{padding-left:14px}
+ #game-app .focus-career-map .map-lane{display:flex;flex-direction:column;gap:16px;min-width:0}
+ #game-app .focus-career-map nav button{padding-inline:5px}
+}
+
+/* Club pages and storage. Keep task headings out of decorative banners. */
+#game-app .career-shell :is(.menu-news,.menu-club,.menu-contracts,.menu-finance,.menu-achievements,.menu-cards){
+ --office-line:#d7e0e8;--office-ink:#172e45;gap:12px
+}
+#game-app .career-shell :is(.menu-news .news-top,.club-heading,.vault-heading){
+ display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:0;padding:0;
+ background:none;color:var(--office-ink)
+}
+#game-app .menu-news .news-top>div{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+#game-app .career-shell :is(.news-top,.club-heading,.vault-heading,.menu-finance .fin)>h1,
+#game-app .career-shell :is(.menu-news .news-top h1,.menu-contracts .desk-contract>h2){
+ font-size:18px;letter-spacing:-.03em;line-height:1.35;color:var(--office-ink);margin:0;font-weight:750
+}
+#game-app .career-shell :is(.news-top,.club-heading,.vault-heading) :is(small,strong){
+ color:#456077;font-size:13px;letter-spacing:-.02em;font-weight:600;margin:0;text-align:right
+}
+#game-app .career-shell :is(.menu-news,.menu-club,.menu-contracts,.menu-finance,.menu-achievements,.menu-cards)
+ :is(.news-side-card,.news-empty,.dash-card,.desk-contract,.manager-book>header,.fin-summary,.pack-collection,.button,.office-book,button.pack-btn){
+ border-radius:0;box-shadow:none
+}
+#game-app .career-shell .menu-finance .fin-summary{background:#17344f;border:0}
+#game-app .menu-news .news-editorial :is(.news-layout,.news-main,.news-rail){gap:12px}
+#game-app .menu-news .news-editorial :is(.news-empty,.news-side-card){border:1px solid var(--office-line);padding:16px}
+#game-app .menu-cards :is(.bulk-card-tools,.pack-workspace){margin-block:0}
+#game-app .menu-cards .pack-workspace .pack-collection>header h3{display:none}
+#game-app .menu-cards .pack-collection .pack-class-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#game-app .menu-cards .pack-class-filters button{min-width:0;white-space:normal;word-break:keep-all;font-size:12px;line-height:1.4;min-height:44px;padding:4px}
+@media(max-width:820px){
+ #game-app .menu-cards .pack-collection .pack-class-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #game-app .menu-cards .pack-collection .pack-class-filters button{width:100%;padding-inline:2px}
+}
+#game-app .menu-contracts .desk-contract{margin:0;border:1px solid var(--office-line)}
+#game-app .menu-contracts .desk-contract .contract-negotiation{padding:0 12px;border:1px solid var(--office-line);margin:12px 0;background:#f5f8fa}
+#game-app .menu-contracts .contract-negotiation summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-weight:650;font-size:14px}
+#game-app .menu-contracts .contract-negotiation summary::-webkit-details-marker{display:none}
+#game-app .menu-contracts .contract-negotiation>summary span{margin-left:auto;font-size:13px;color:#36546f}
+#game-app .menu-contracts .contract-negotiation>summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid #43627e;border-width:0 1.5px 1.5px 0;margin:0 3px 4px}
+#game-app .menu-contracts .contract-negotiation[open]>summary:after{transform:rotate(225deg);margin:4px 3px 0}
+#game-app .menu-contracts .contract-negotiation .career9-agent{padding:0}
+#game-app .menu-contracts .contract-negotiation .career9-agent small{flex:none;margin:0}
+#game-app .menu-contracts .contract-negotiation .career9-agent article{padding:4px 0 12px}
+#game-app .menu-contracts .contract-negotiation .career9-agent[open]>summary{color:#09588e}
+@media(max-width:760px){
+ #game-app .menu-contracts .desk-contract{padding:12px}
+ #game-app .menu-contracts .contract-negotiation .career9-agent summary{flex-wrap:wrap;gap:3px;padding-block:6px}
+ #game-app .career-shell :is(.menu-news,.menu-club,.menu-contracts,.menu-finance,.menu-achievements,.menu-cards) .button{min-height:44px}
+}
+
+/* Match search and skill tools to the roster, while preserving card tier colours. */
+#game-app .menu-hidden-skills .hs-management>header{
+ flex-direction:row;align-items:center;gap:10px;padding:12px 16px;background:#17344f
+}
+#game-app .menu-hidden-skills .hs-management h1,
+#game-app .menu-achievements .mb-head h1{font-size:18px;letter-spacing:-.03em}
+#game-app .menu-hidden-skills .hs-page-wallet{width:auto;gap:10px 16px}
+#game-app .menu-hidden-skills .hs-page-wallet b{font-variant-numeric:tabular-nums}
+#game-app .menu-achievements .mb-head{background:#17344f;border-left:0}
+#game-app .menu-legend-catalog .legend-catalog-head{background:#17344f}
+#game-app .menu-legend-catalog .legend-catalog-tools{gap:10px}
+#game-app .menu-legend-catalog .legend-catalog-filters{grid-row:1}
+#game-app .menu-legend-catalog .legend-catalog-series button{border-radius:0}
+@media(max-width:760px){
+ #game-app .menu-hidden-skills .hs-management>header{padding-inline:12px}
+ #game-app .menu-hidden-skills .hs-management>header p{display:none}
+ #game-app .menu-hidden-skills .hs-page-wallet b{font-size:14px}
+ #game-app .menu-hidden-skills .hs-page-wallet{gap:8px 12px}
+ #game-app .menu-legend-catalog .legend-catalog-series button{min-height:44px}
+ #game-app .menu-legend-catalog .legend-catalog-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+ #game-app .menu-legend-catalog .legend-catalog-search{flex:1 1 170px;min-width:0;font-size:16px;min-height:44px}
+}
+
+#game-app .career-shell .menu-lineup{max-width:none;margin-inline:0}
+#game-app .menu-contracts .desk-contract .contract-stats{margin-block:12px;background:#17344f;border:0}
+#game-app .focus-career-map .map-body .desk-dot{box-shadow:none;border:0}
+#game-app .menu-contracts .contract-negotiation [data-agent-wage]{max-width:100%}
+#game-app .menu-legend-catalog .legend-catalog-filters label{min-height:44px}
+@media(max-width:380px){
+ #game-app .menu-contracts .desk-contract .contract-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#game-app .menu-cards .vault-empty{
+ padding:24px 16px;background:white;text-align:center;border:1px solid var(--office-line);word-break:keep-all
+}
+#game-app .menu-cards .vault-empty h2{font-size:16px;margin:0;color:var(--office-ink)}
+#game-app .menu-cards .vault-empty p{font-size:14px;margin:8px auto 16px;line-height:1.6;color:#465e74;text-wrap:balance}
+#game-app .menu-cards .vault-empty button{border-radius:0;min-height:44px;background:#17344f;color:#fff;padding:0 20px}
+@media(max-width:760px){
+ #game-app .menu-cards .pack-collection .pack-class-filters[data-small-hide]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #game-app .menu-legend-catalog .legend-catalog-tools .legend-catalog-series button[data-legend-series]{min-height:44px}
+}
+#game-app .menu-contracts .contract-negotiation .career9-agent{scroll-margin-block:158px 16px}
+#game-app .menu-contracts .career9-counter{word-break:keep-all}
+#game-app .menu-contracts .contract-negotiation button{border-radius:0}
+#game-app .menu-cards .card-transfer-notice{margin-block:0}
+@media(max-width:760px){
+ #game-app .menu-contracts .career9-counter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+ #game-app .menu-contracts .career9-counter button{grid-column:2;grid-row:1/3}
+ #game-app .menu-contracts .career9-counter span{line-height:1.5}
+ #game-app .menu-contracts .contract-negotiation button{min-height:44px}
+}
+/* Squad search, selected player and roster share one set of gutters. */
+#game-app[data-club-theme] .menu-squad .squad-board-workspace{background:none;gap:10px;--board-line:#d7e0e8}
+#game-app .menu-squad .sq-desk{margin:0;background:none}
+#game-app .menu-squad .sq-spotlight{background:#152e48}
+#game-app .menu-squad .sq-spotlight:before{background:linear-gradient(180deg,#142b4450,#142b44 78%)}
+#game-app .menu-squad .sq-spotlight .sq-backdrop{opacity:.44}
+#game-app .menu-squad .sq-hero-card{box-shadow:none}
+#game-app .menu-squad .sq-profile .sq-meta b{background:#ebf2f9;color:#14304a}
+#game-app .menu-squad .sq-rosters .squad-board-column>header{background:#eff4f8;border-bottom:1px solid var(--board-line)}
+#game-app .menu-squad .sq-rosters .squad-board-column>header :is(h3,strong){color:#16314d;font-size:13px}
+#game-app .career-shell .menu-squad .squad-board-toolbar .squad-filters button[aria-pressed=true]{background:#edf2f6;color:#122e49;box-shadow:inset 0 -2px #254b74}
+#game-app .career-shell .menu-squad .squad-board-toolbar .squad-filters button[aria-pressed=true] small{color:#122e49}
+#game-app .menu-squad .squad-board-row .squad-board-move:enabled:not(:hover){color:#2c577c}
+#game-app .menu-squad .sq-rosters .squad-board-name small{row-gap:2px}
+@media(max-width:760px){
+ #game-app[data-club-theme] .menu-squad .squad-board-workspace{gap:7px}
+ #game-app .menu-squad .squad-board-toolbar .squad-filters{display:grid;grid-template-columns:.85fr 1fr 1fr 1.2fr 1fr 1.2fr;gap:0}
+ #game-app .menu-squad .squad-board-toolbar .squad-filters button{display:flex;flex-direction:column;align-items:center;gap:2px;padding-inline:0}
+ #game-app .menu-squad .squad-board-toolbar .squad-filters .squad-ready{margin:0}
+ #game-app .menu-squad .squad-board-workspace .squad-board-toolbar{margin:0 0 7px}
+ #game-app .menu-squad .sq-rosters .mobile-play-nav button[aria-pressed=true]{background:#19354f}
+ #game-app .menu-squad .sq-profile .sq-more{white-space:nowrap}
+ #game-app .menu-squad .sq-profile .sq-vitals>div:first-child{flex-wrap:wrap;gap:2px}
+ #game-app .menu-squad .sq-rosters .squad-board-select{scroll-margin-top:136px}
+}
+/* Match the roster toolbar and make price, budget and recruitment limits distinct. */
+#game-app .menu-market .market{--market-line:#d7e0e8;--market-ink:#162f49;border:1px solid var(--market-line);border-radius:0;box-shadow:none;row-gap:6px}
+#game-app .menu-market .market>:is(h2:first-child,.market-budget){color:var(--market-ink);background:#fff;border-bottom:1px solid var(--market-line);min-height:56px;height:auto}
+#game-app .menu-market .market>h2:first-child{font-weight:700;letter-spacing:-.03em}
+#game-app .menu-market .market .market-budget{justify-content:flex-end;gap:12px;white-space:nowrap}
+#game-app .menu-market .market-budget b{color:var(--market-ink);font-weight:750}
+#game-app .menu-market .market .market-budget button{background:#fff;border:1px solid #bccbd9;color:var(--market-ink)}
+#game-app .menu-market .market .market-budget button:is(:hover,:focus-visible){background:#edf3f8;border-color:#6a829a}
+#game-app .menu-market .market .scout>summary{font-size:14px;color:var(--market-ink);font-weight:700;line-height:1.4;padding-block:8px}
+#game-app .menu-market .market .scout-query{padding-top:0}
+#game-app .menu-market .market .scout-query :is(input,select,button){border-radius:0!important}
+#game-app .menu-market .scout-query .tm-actions button.button{background:#fff;color:var(--market-ink);border-color:#bdcad8}
+#game-app .menu-market .scout-query .tm-actions button.button:is(:hover,:focus-visible,[aria-expanded=true]){color:var(--market-ink);background:#edf3f8;border-color:#6a829a}
+#game-app .menu-market .scout-query .tm-actions button.button[aria-pressed=true]{color:white;background:#173854;border-color:#173854}
+#game-app .menu-market .market .scout-list nav{display:flex;gap:10px;padding:6px 0 6px 10px;background:#f1f5f8;border-block:1px solid var(--market-line);color:var(--market-ink);font-variant-numeric:tabular-nums}
+#game-app .menu-market .market .scout-list nav button{background:white;border:1px solid #bdcad8;color:var(--market-ink);border-radius:0}
+#game-app .menu-market .market .scout-list nav button:disabled{opacity:1;color:#64788b;border-color:#d9e1e8;background:transparent;cursor:default}
+#game-app .menu-market .market .scout-list nav button:enabled:is(:hover,:focus-visible){background:#173854;color:white;border-color:#173854}
+#game-app .menu-market .market .scout-result .tm-name{min-width:0;letter-spacing:-.03em}
+#game-app .menu-market .market .scout-result .tm-name strong{font-weight:730}
+#game-app .menu-market .market .scout-result .tm-ovr{color:var(--market-ink);font-size:16px;gap:4px}
+#game-app .menu-market .market .scout-result .tm-fee{font-variant-numeric:tabular-nums}
+#game-app .menu-market .market .scout-result .tm-fee small{font-size:12px;line-height:1.3}
+#game-app .menu-market .market .tm-fee[data-budget="inside"] small{color:#21644e}
+#game-app .menu-market .market .tm-fee[data-budget="over"] small{color:#90432a}
+#game-app .menu-market .market .tm-fee[data-budget="blocked"] small{color:#9b323c}
+@media(min-width:761px){
+ #game-app .menu-market .market .scout button.scout-result{padding:8px;grid-template-columns:46px minmax(0,1fr) 90px 64px 88px}
+ #game-app .menu-market .scout-result .tm-pos small{white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:760px){
+ #game-app .menu-market .market .scout-list nav{font-size:12px;gap:5px;padding:4px 0 4px 6px}
+ #game-app .menu-market .market .scout-list nav button{min-height:44px;min-width:44px;padding-inline:6px}
+ #game-app .menu-market .market .scout>summary{min-height:42px;padding-block:10px}
+ #game-app .menu-market .market .scout-query{gap:6px}
+ #game-app .menu-market .market .scout-query button{min-height:44px}
+ #game-app .menu-market .market .scout button.scout-result{grid-template-columns:44px minmax(0,1fr) max-content;gap:3px 8px;padding:9px 2px}
+ #game-app .menu-market .market .scout-result .tm-name small{font-size:12px}
+ #game-app .menu-market .market .scout-result .tm-fee{font-size:13px}
+ #game-app .menu-market .market .scout-result .tm-pos{font-size:12px;color:#32536f}
+ #game-app .menu-market .market .market-budget{gap:7px}
+}
+@media(max-width:380px){
+ #game-app .menu-market .market .scout-query{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-app .menu-market .market .scout-list nav{letter-spacing:-.04em;gap:4px;padding-left:3px}
+ #game-app .menu-market .market .scout button.scout-result{grid-template-columns:36px minmax(0,1fr) max-content;gap:3px 5px}
+ #game-app .menu-market .market .scout-result .squad-portrait{width:36px;height:36px}
+ #game-app .menu-market .market .market-budget{gap:5px;padding-inline:2px 8px}
+ #game-app .menu-market .market-budget b{margin-left:1px}
+}
+#game-app .menu-market .market .scout-result .squad-portrait .squad-initials{font-size:16px;line-height:1;letter-spacing:-.03em}
+@media(max-width:380px){#game-app .menu-market .market .scout-result .squad-portrait .squad-initials{font-size:13px}}
