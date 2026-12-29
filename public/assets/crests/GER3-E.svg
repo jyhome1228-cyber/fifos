@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Huntefeder Oldenburg crest">
+ <ellipse cx="200" cy="200" rx="146" ry="190" fill="#243D75" stroke="#E1D9CB" stroke-width="7"/>
+ <ellipse cx="200" cy="200" rx="132" ry="176" fill="none" stroke="#E1D9CB" stroke-width="2.5"/>
+ <g fill="#E1D9CB">
+ <text x="200" y="83" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">HUNTEFEDER</text>
+ <text x="200" y="319" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="2">OLDENBURG</text>
+ <text x="200" y="348" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="4">1928</text>
+ <path d="M115 244C147 206 168 217 197 234S252 262 287 217L295 231C258 277 221 261 188 244S143 233 123 261Z"/>
+ <path d="M108 269C139 240 166 250 192 264S251 288 282 257L290 269C255 306 217 289 184 275S139 261 117 283Z" opacity=".72"/>
+ <path d="M167 224Q168 170 201 126Q233 83 281 103Q275 143 249 171L223 175L237 184Q219 202 199 211L188 207L190 217L173 230Z"/>
+ <path d="M162 244Q183 200 257 118" fill="none" stroke="#E1D9CB" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <path d="M179 213Q203 179 252 120" fill="none" stroke="#243D75" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M204 181L202 149M222 160L246 155M190 200L186 178" fill="none" stroke="#243D75" stroke-width="3" stroke-linecap="round"/>
+ <path d="M98 112H119M281 112H302M98 300H119M281 300H302" stroke="#E1D9CB" stroke-width="3" stroke-linecap="round"/>
+ </svg>
