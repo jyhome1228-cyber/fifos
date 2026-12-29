@@ -903,7 +903,8 @@ function payMatch(career,f,cup=false,before=state.career,starters){
  const settled=window.FIFOSLegacy?.settle(journey,rawClub(career.clubId),league,world,reportFixture,key)||journey;
  const planned=window.FORZAPlayerPlan?.settle(settled,reportFixture,cup,()=>window.FIFOSRoster.withTeam(settled,rawClub(settled.clubId)))||settled;
  const relationship=window.FORZAPlayerEvents?.settle(before,planned,reportFixture,key,()=>window.FIFOSRoster.withTeam(before,rawClub(before.clubId)))||planned;
- return window.FIFOSOperationsGuide?.afterMatch(before,relationship)||relationship;
+ const chemistry=window.FORZASquadChemistry?.settle(before,relationship,reportFixture,key,window.FIFOSRoster.withTeam(before||career,rawClub(career.clubId)))||relationship;
+ return window.FIFOSOperationsGuide?.afterMatch(before,chemistry)||chemistry;
 }
 function matchTicket(count){
  return '<span class="match-ticket" aria-label="선수팩 티켓 '+num(count)+'장 획득"><span class="fe-ticket-art match-ticket-art" aria-hidden="true"></span><span class="match-ticket-copy"><small>선수팩 티켓</small><b>+'+num(count)+'장</b></span></span>';
@@ -1909,7 +1910,7 @@ function handleSquadDevelopment(b){
  try{if(state.lineupDirty)throw Error("선발 명단을 먼저 저장해 주세요.");let next;
  if(k==="meeting"&&p)next=FIFOSOffice.start(c,p);
  else if(k==="talk"&&p){next=FIFOSOffice.answer(c,p,v);next=window.FORZAPlayerEvents?.recordMeeting(c,next,t,p)||next;}
- else if(k==="mentor"&&p)next=S.mentor(c,t,id,v);
+ else if(k==="mentor"&&p){next=S.mentor(c,t,id,v);next=window.FORZASquadChemistry?.record(c,next,t,id,"mentor")||next;}
  else if(k==="loan"&&p)next=S.loan(c,t,id,careerLeague(c),v);
  else if(k==="recall")next=S.recall(c,id);else throw Error("현재 선수 상태를 확인해 주세요.");
  core.update(careerStorage(),c,next);state.career=next;readSaves();const dialog=b.closest("dialog.squad-dialog");if(dialog?.open)dialog.close();render();
@@ -1958,7 +1959,7 @@ function handleCareer9(b){const action=b.dataset.career9;if(!action)return false
  try{if(state.lineupDirty)throw Error("선발 명단을 먼저 저장해 주세요.");let next;
  if(action==="intake")next=A.openIntake(c,t);
  else if(action==="promote")next=A.promote(c,t,id);
- else if(action==="captain"||action==="vice")next=A.appoint(c,t,id,action);
+ else if(action==="captain"||action==="vice"){next=A.appoint(c,t,id,action);next=window.FORZASquadChemistry?.record(c,next,t,id,"leader",action)||next;}
  else if(action==="offer"){const row=b.closest(".career9-agent");next=A.offer(c,t,id,Number(row.querySelector("[data-agent-years]").value),Number(row.querySelector("[data-agent-wage]").value));}
  else if(action==="accept")next=A.accept(c,t,id);else return true;
  const label=b.closest(".career9-panel")?.getAttribute("aria-label");core.update(careerStorage(),c,next);state.career=next;readSaves();render();if(label)el.querySelector('.career9-panel[aria-label="'+label+'"]')?.scrollIntoView({block:"nearest"});
@@ -2948,7 +2949,7 @@ function plannedCareerPanel(tab,s,t,plan){
  if(section==="stats")body=growthPanel(s,t);
  else if(section==="team")body=weeklyTrainingPanel(s,t,plan)+individualTrainingSummary(s,t)+(window.FORZAPlayerValue?.trainingDesk(s,t)||"")+(window.FORZAPlayerPlan?.desk(s,t)||"")+(window.FORZAPlayerEvents?.desk(s,t)||"");
  else if(section==="youth")body=academyPanel(s,t)+legacyAcademy(s)+squadLoanPanel(s);
- else if(section==="leadership")body=leadershipPanel(s,t);
+ else if(section==="leadership")body=leadershipPanel(s,t)+(window.FORZASquadChemistry?.desk(s,t,plan,state.tactic,detailPlan(s))||"");
  else body=trainingConditionPanel(s,t,plan);
  return '<section class="training-screen"><header class="training-heading"><h1>훈련</h1></header>'+nav+'<div class="training-section" data-training-active="'+section+'">'+body+'</div></section>';
 }

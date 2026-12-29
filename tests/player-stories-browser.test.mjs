@@ -33,7 +33,7 @@ try{
   await page.locator('#player-results .player-card').first().click();
   const story=await verifyDossier(page,'#player-dialog .fe-story-dossier');
   assert.doesNotMatch(await story.innerText(),/커리어 성장 특성/);
-  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry,.fe-player-plan,.plan-desk,.plan-review,.fe-player-events,.player-event-desk').count(),0);
+  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry,.fe-player-plan,.plan-desk,.plan-review,.fe-player-events,.player-event-desk,.fe-squad-chemistry,.team-chemistry-desk').count(),0);
   await page.screenshot({path:'player-stories-portal-'+leagueId+'-'+w+'.png'});
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(id=>typeof leagues!=='undefined'&&leagues.some(l=>l.id===id&&l.ready)&&!!window.FORZAPlayerStories,leagueId,{timeout:120000});
@@ -83,6 +83,10 @@ try{
   assert.match(await eventsPanel.innerText(),/감독 신뢰도/);
   assert.ok(await eventsPanel.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
   assert.equal(await planPanel.isVisible(),false);
+  const chemistryProfile=eventsPanel.locator('.fe-squad-chemistry');
+  assert.match(await chemistryProfile.innerText(),/동료와의 관계/);
+  assert.match(await chemistryProfile.innerText(),/아직 확인된 동반 출전/);
+  assert.ok(await chemistryProfile.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
   await page.screenshot({path:'player-stories-events-'+leagueId+'-'+w+'.png'});
   await page.locator('#squad-player-dialog [data-profile-view="value"]').click();
   if(leagueId==='ENG3'){
@@ -102,7 +106,7 @@ try{
    const external=report.locator('.fe-player-value');
    assert.match(await external.innerText(),/잠재력 미확인/);
    assert.doesNotMatch(await external.innerText(),/내 구단 기존 육성 기준|실제 경기·훈련 확인/);
-   assert.equal(await report.locator('[data-profile-view="plan"],.fe-player-plan,[data-profile-view="events"],.fe-player-events').count(),0);
+   assert.equal(await report.locator('[data-profile-view="plan"],.fe-player-plan,[data-profile-view="events"],.fe-player-events,.fe-squad-chemistry').count(),0);
    await report.locator('[data-compare-action="toggle"]').click();
    await report.locator('[data-compare-action="open"]').click();
    const comparison=page.locator('#player-compare-dialog[open]');
@@ -199,6 +203,32 @@ try{
    assert.match(await eventView.locator('.player-event-row').innerText(),/선발 약속/);
    assert.equal(await page.evaluate(id=>FORZAPlayerEvents.ownEvents(state.career,id)[0]?.type,planId),'manager-response');
    await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
+   // Assign leadership and mentor using the existing UI and open the new report.
+   await page.locator('[data-training-section="leadership"]').click();
+   const chemistryDesk=page.locator('.team-chemistry-desk');
+   await chemistryDesk.waitFor({state:'visible'});
+   assert.match(await chemistryDesk.innerText(),/아직 확인된 경기 기록/);
+   assert.ok(await chemistryDesk.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+   const captainId=await page.locator('[data-career9="captain"]:not([disabled])').first().getAttribute('data-career9-id');
+   await page.locator('[data-career9="captain"][data-career9-id="'+captainId+'"]').click();
+   assert.equal(await page.evaluate(()=>FIFOSCareerDevelopment.read(state.career).leaders.captain),captainId);
+   assert.match(await chemistryDesk.locator('.chem-actions-history').innerText(),/주장.*지정/);
+   const mentorPair=await page.evaluate(preferred=>{const c=state.career,t=byClub(c.clubId),S=FIFOSSquadDevelopment;const p=[t.players.find(p=>p.id===preferred),...t.players].filter(Boolean).find(p=>S.mentorOptions(c,t,p).length);return p?{y:p.id,m:S.mentorOptions(c,t,p)[0].id}:null;},planId);
+   assert.ok(mentorPair,'eligible ENG3 mentor pair');
+   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
+   await page.locator('[data-player="'+mentorPair.y+'"]').first().evaluate(b=>b.click());
+   await page.locator('dialog.squad-dialog[open] [data-profile-view="events"]').click();
+   let mentorPanel=page.locator('dialog.squad-dialog[open] .fe-squad-chemistry');
+   await mentorPanel.locator('[data-sd-action="mentor"][data-sd-value="'+mentorPair.m+'"]').click();
+   await mentorPanel.getByText(/멘토 ·/).waitFor({state:'visible'});
+   assert.equal(await page.evaluate(y=>FIFOSSquadDevelopment.read(state.career).mentors[y].id,mentorPair.y),mentorPair.m);
+   assert.match(await mentorPanel.innerText(),/기존 성장 효율/);
+   assert.ok(await mentorPanel.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+   await page.screenshot({path:'player-stories-mentor-'+leagueId+'-'+w+'.png'});
+   await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
+   await page.evaluate(y=>{let c=state.career;if(!FIFOSDevelopment.read(c).focus.includes(y)){const next=FIFOSDevelopment.focus(c,byClub(c.clubId),y);core.update(careerStorage(),c,next);state.career=next;readSaves();render();}},mentorPair.y);
+   await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
+   await page.locator('[data-training-section="team"]').click();
    // Run the existing quick-match engine and the exact ordinary league
    // settlement path (not a fabricated result), then read the saved plan.
    const played=await page.evaluate(async id=>{
@@ -212,6 +242,19 @@ try{
    const encounter=await page.evaluate(id=>{const c=state.career,e=FORZAPlayerEvents.ownEvents(c,id),d=FORZAPlayerEvents.read(c);return {types:e.map(x=>x.type),matches:d.seq,ids:new Set(d.events.map(x=>x.id)).size,total:d.events.length};},planId);
    assert.ok(encounter.types.some(x=>['promise-kept','promise-broken'].includes(x)));
    assert.ok(encounter.types.includes('manager-response'));assert.equal(encounter.matches,1);assert.equal(encounter.ids,encounter.total);
+   const chem=await page.evaluate(()=>{const c=state.career,t=byClub(c.clubId),r=FORZASquadChemistry.current(c)[0];return {r,n:FORZASquadChemistry.current(c).length,pairs:FORZASquadChemistry.pairRows(c,t),actions:FORZASquadChemistry.read(c).actions.length,mentor:FORZASquadChemistry.mentorship(c,t)};});
+   assert.equal(chem.n,1);assert.ok(chem.r.played.length>=11);assert.ok(chem.r.started.length>=10);assert.ok(chem.pairs.some(p=>p.shared===1&&p.starts===1));assert.equal(chem.actions,2);
+   assert.ok(chem.mentor.some(m=>m.youth.id===mentorPair.y&&m.mentor.id===mentorPair.m));
+   await page.locator('[data-training-section="leadership"]').click();
+   await chemistryDesk.waitFor({state:'visible'});assert.match(await chemistryDesk.innerText(),/최근 확인 1 \/ 12경기/);
+   assert.match(await chemistryDesk.innerText(),/동반 1경기/);assert.match(await chemistryDesk.innerText(),/팀 조직력 \d+ → \d+/);
+   assert.ok(await chemistryDesk.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+   await page.screenshot({path:'player-stories-chemistry-'+leagueId+'-'+w+'.png'});
+   await chemistryDesk.locator('.chem-leaders .chem-player-link').first().click();
+   await page.locator('dialog.squad-dialog[open] .fe-squad-chemistry').waitFor({state:'visible'});
+   assert.match(await page.locator('dialog.squad-dialog[open] .fe-squad-chemistry').innerText(),/최근 확인 1 \/ 12경기/);
+   await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
+   await page.locator('[data-training-section="team"]').click();
    const eventDesk=page.locator('.player-event-desk [data-event-open][data-pid="'+planId+'"]');
    await eventDesk.waitFor({state:'visible'});await eventDesk.click();eventView=page.locator('dialog.squad-dialog[open] .fe-player-events');
    await eventView.waitFor({state:'visible'});assert.match(await eventView.innerText(),/약속 이행|약속 불이행/);
@@ -242,6 +285,8 @@ try{
    await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
    assert.equal(await page.evaluate(id=>FORZAPlayerPlan.get(state.career,id)?.records.length,planId),1);
    assert.deepEqual(await page.evaluate(id=>FORZAPlayerEvents.ownEvents(state.career,id).map(x=>x.type),planId),encounter.types);
+   assert.deepEqual(await page.evaluate(()=>FORZASquadChemistry.current(state.career)[0]),chem.r);
+   assert.equal(await page.evaluate(()=>FORZASquadChemistry.read(state.career).actions.length),2);
    await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
    await page.locator('[data-training-section="team"]').click();
    await page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]').click();
@@ -261,6 +306,8 @@ try{
     return {state:r.endReason,n:r.records.length,unique:new Set(r.records.map(x=>x.key)).size,elapsed:v.elapsedGoal,rated:v.rated,ptCovered:v.ptCovered};
    },planId);
    assert.equal(ended.state,'deadline');assert.equal(ended.n,4);assert.equal(ended.unique,4);assert.equal(ended.elapsed,180);
+   assert.equal(await page.evaluate(()=>FORZASquadChemistry.current(state.career).length),4);
+   assert.ok(await page.evaluate(()=>FORZASquadChemistry.pairRows(state.career,byClub(state.career.clubId)).some(p=>p.shared>=3)));
    assert.ok(ended.rated>=0&&ended.rated<=4);assert.ok(ended.ptCovered>=0&&ended.ptCovered<=4);
    await page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]').click();
    plan=page.locator('dialog.squad-dialog[open] .fe-player-plan');
@@ -282,6 +329,33 @@ try{
   }
   await page.close();
  }
+ // Italy 3/4 became active after the original 15-league story release. The
+ // career-only chemistry/report is independent of whether a dossier exists.
+ for(const leagueId of ['ITA3','ITA4']) for(const w of [1440,390]){
+  const page=await browser.newPage({viewport:{width:w,height:920},isMobile:w===390,hasTouch:w===390,reducedMotion:'reduce'});
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(base+'/database/#players/'+leagueId,{waitUntil:'domcontentloaded'});
+  await page.locator('#player-results .player-card').first().waitFor({timeout:120000});
+  await page.locator('#player-results .player-card').first().click();
+  assert.equal(await page.locator('.fe-squad-chemistry,.team-chemistry-desk').count(),0);
+  await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(id=>typeof leagues!=='undefined'&&leagues.some(l=>l.id===id&&l.ready)&&!!window.FORZASquadChemistry,leagueId,{timeout:120000});
+  await page.locator('[data-account-action="local"]').first().click();
+  await page.waitForFunction(()=>accountMode==='local'&&state.page==='launch',null,{timeout:60000});
+  await page.evaluate(id=>{const l=leagues.find(x=>x.id===id),c=FIFOSCore.createCareer('Chemistry QA',l,id+'-A','chem-qa');core.write(careerStorage(),c);readSaves();render();},leagueId);
+  await page.locator('[data-save="chem-qa"]').click();
+  await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
+  await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
+  await page.locator('[data-training-section="leadership"]').click();
+  const desk=page.locator('.team-chemistry-desk');
+  await desk.waitFor({state:'visible'});assert.match(await desk.innerText(),/최근 확인 0 \/ 12경기/);
+  assert.ok(await desk.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  await desk.locator('.chem-leaders .chem-player-link').first().click();
+  const profile=page.locator('dialog.squad-dialog[open] .fe-squad-chemistry');
+  await profile.waitFor({state:'visible'});assert.match(await profile.innerText(),/선후배 멘토링/);
+  assert.ok(await profile.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  await page.screenshot({path:'player-stories-chemistry-'+leagueId+'-'+w+'.png'});await page.close();
+ }
  assert.deepEqual(errors,[]);
- console.log('ENG1 + ENG2 + ENG3 + ENG4 + GER1 + GER2 + FRA1 + FRA2 + FRA3 + FRA4 + ITA1 + ITA2 + NED1 + ESP1 + ESP2 PC + mobile portal and local-career dossier UI passed');
+ console.log('ENG1 + ENG2 + ENG3 + ENG4 + GER1 + GER2 + FRA1 + FRA2 + FRA3 + FRA4 + ITA1 + ITA2 + NED1 + ESP1 + ESP2 PC + mobile portal and local-career dossier UI passed; ITA3 + ITA4 career-only chemistry UI passed');
 }finally{await browser.close();}

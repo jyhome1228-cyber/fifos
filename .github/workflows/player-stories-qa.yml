@@ -37,6 +37,9 @@ on:
       - 'tests/player-compare.test.cjs'
       - 'game/player-events.js'
       - 'game/player-events.css'
+      - 'game/squad-chemistry.js'
+      - 'game/squad-chemistry.css'
+      - 'tests/squad-chemistry.test.cjs'
       - 'tests/player-events.test.cjs'
       - 'game/player-plan.js'
       - 'game/player-plan.css'
@@ -72,6 +75,7 @@ jobs:
       - run: node tests/player-compare.test.cjs
       - run: node tests/player-plan.test.cjs
       - run: node tests/player-events.test.cjs
+      - run: node tests/squad-chemistry.test.cjs
       - run: node tests/player-traits.test.cjs
       - run: node tests/player-traits-balance.test.cjs
   browser:

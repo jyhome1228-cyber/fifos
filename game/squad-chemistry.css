@@ -1,0 +1,23 @@
+.fe-squad-chemistry,.team-chemistry-desk{min-width:0;color:#172c46;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fe-squad-chemistry{margin-top:16px;border-top:2px solid #203953;padding-top:12px}
+.team-chemistry-desk{border:1px solid #d5dfea;background:#fff;padding:14px;margin:10px 0}
+.fe-squad-chemistry>header,.team-chemistry-desk>header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.team-chemistry-desk>header{padding-bottom:9px;border-bottom:2px solid #203953}
+.team-chemistry-desk h3,.team-chemistry-desk p,.team-chemistry-desk h4,.fe-squad-chemistry h4{margin:0}
+.team-chemistry-desk h3{font-size:15px;letter-spacing:-.025em}
+.fe-squad-chemistry h4,.team-chemistry-desk h4{font-size:13px;margin-top:13px;margin-bottom:6px}
+.fe-squad-chemistry>header h4{margin:0}
+.team-chemistry-desk p,.team-chemistry-desk small,.fe-squad-chemistry small{font-size:11px;color:#55677b;line-height:1.5}
+.team-chemistry-desk p{margin-top:5px}
+.chem-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#dbe2e9;border:1px solid #dbe2e9;margin:10px 0}
+.chem-metrics>div,.chem-leaders article{background:#f4f7fa;display:grid;gap:4px;padding:9px;min-width:0}
+.chem-metrics b{font-size:14px;line-height:1.4}
+.chem-leaders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chem-pair,.fe-squad-chemistry article,.chem-actions-history article{display:grid;gap:4px;min-width:0;padding:8px 4px;border-bottom:1px solid #dce4ec}
+.chem-pair b,.fe-squad-chemistry article b,.chem-actions-history b{font-size:12px}
+.chem-pair span,.fe-squad-chemistry article span{font-size:11px;line-height:1.5;color:#536577}
+#game-app .chem-player-link{border:0;background:none;padding:3px 2px;max-width:100%;min-width:0;line-height:1.4;text-align:left;white-space:normal;overflow-wrap:anywhere;color:#173650;font-size:12px;font-weight:700;text-decoration:underline;text-decoration-color:#a8b9cb;cursor:pointer;border-radius:0}
+#game-app .chem-player-link:hover,#game-app .chem-player-link:focus-visible{color:#456f99;text-decoration-color:currentColor}
+.fe-squad-chemistry .event-actions{margin-top:6px}
+.chem-note{padding-top:8px;margin-top:10px!important;border-top:1px solid #dce4ec;font-size:11px;line-height:1.55;color:#536577}
+@media(max-width:700px){.team-chemistry-desk{padding:10px}.chem-metrics>div{padding:6px}.chem-metrics b{font-size:12px}.team-chemistry-desk .chem-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.chem-leaders article{padding:6px}}
