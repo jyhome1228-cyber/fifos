@@ -1644,6 +1644,7 @@ function goalCauseReport(r,side,h,a,minute){
  return '<section class="goal-cause-report"><h3>득실점 원인 분석</h3><p>실제 슈팅 위치와 공격 경로를 기준으로 분류했습니다. 개별 수비수의 책임을 단정하지 않습니다.</p><div class="cause-layout">'+block(own,"우리 팀 득점 경로","own")+block(against,"상대 팀 공격 경로","against")+'</div><div class="cause-events"><h4>득실점 장면</h4>'+(list||'<p>득점 장면이 없습니다. 슈팅 경로와 xG를 확인하세요.</p>')+'</div>'+(r.coachProfiles?.[opp]?'<div class="cause-coach"><h4>상대 감독의 경기 대응</h4>'+coachProfileMarkup(r.coachProfiles[opp])+(changes.length?changes.map(c=>'<div class="coach-change"><b>'+c.minute+'′</b><span>'+esc(c.reason)+'</span></div>').join(""):'<p>전술 변경 없이 기존 성향을 유지했습니다.</p>')+'</div>':'')+'</section>';
 }
 function matchAnalysisReport(r,side,h,a,minute=90){
+ if(window.ForzaMatchAnalysis)return window.ForzaMatchAnalysis.render(r,side,h,a,minute,(team,id)=>{const p=reportPlayer(team,id);return p?.nameKo||p?.name||id;},goalCauseReport(r,side,h,a,minute));
  const mapHome=matchHeatmap(r,"home",h?.nameKo||"홈",minute),mapAway=matchHeatmap(r,"away",a?.nameKo||"원정",minute);
  if(!mapHome&&!mapAway)return "";
  const signed=n=>(n>0?"+":"")+n,own=(r.timeline||[]).filter(e=>e.side===side&&e.minute<=minute),opp=(r.timeline||[]).filter(e=>e.side!==side&&e.minute<=minute),xg=arr=>arr.reduce((n,e)=>n+(e.xg||0),0),metrics=(r.spatialMetrics||[]).slice(0,minute),totals={mark:0,press:0,foot:0};

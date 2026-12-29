@@ -1,0 +1,61 @@
+/* FORZA ELEVEN · match analytics. Scoped to the result report. */
+.match-analysis-report.fa-report{padding:22px;color:#193349;background:#fff;min-width:0;--fa-blue:#4f9eba;--fa-gold:#d6a64a}
+.fa-report .fa-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.fa-report .fa-heading h3{font-size:17px;font-weight:800;letter-spacing:-.035em}
+.fa-report .fa-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f2f5f7;padding:15px 0}
+.fa-kpis>div{padding:0 19px;min-width:0;display:grid;gap:4px;border-right:1px solid #d9e2e8}
+.fa-kpis>div:last-child{border-right:0}
+.fa-kpis b{font-size:26px;line-height:1.2;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#14364d}
+.fa-kpis b small{font-size:13px;font-weight:600}.fa-kpis span{font-size:11px;color:#496477}
+.fa-report .fa-section{margin-top:23px;padding-top:19px;border-top:1px solid #dce4e8;min-width:0}
+.fa-report .fa-section-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.fa-report .fa-section-head h4{font-size:14px;font-weight:800;color:#193349;margin:0;letter-spacing:-.025em}
+.fa-report .fa-section-head small{font-size:11px}
+.fa-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.fa-pair>div,.fa-pair>article{min-width:0}
+.fa-team-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-height:22px}
+.fa-team-label b{font-size:13px;min-width:0;overflow-wrap:anywhere}.fa-team-label span{font-size:10px;color:#53697a;white-space:nowrap}
+.fa-pitch{display:block;width:100%;height:auto;aspect-ratio:109/72;background:#132739;color:#ebf3f9;overflow:hidden}
+.fa-field{opacity:.76;pointer-events:none}
+.fa-heat-controls{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.fa-heat-controls label,.fa-heat-scale{font-size:11px;color:#496477}
+.fa-heat-controls select{font:inherit;max-width:170px;min-height:33px;border:1px solid #d1dce3;background:white;color:#15384f;padding:4px 6px;border-radius:0}
+.fa-legend{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:11px;color:#496477}
+.fa-legend i{height:7px;width:105px;background:linear-gradient(90deg,#122739,#194f69,#379fa5,#ebc25a,#ffeeac)}
+.fa-legend small{margin-left:auto}
+.fa-shot-legend,.fa-momentum-legend{display:flex;gap:15px;flex-wrap:wrap;margin:8px 0;font-size:11px;color:#496477}
+.fa-shot-legend span,.fa-momentum-legend span{display:flex;align-items:center;gap:6px}
+.fa-blue,.fa-gold,.fa-outline{display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;background:var(--fa-blue)}
+.fa-gold{background:var(--fa-gold)}.fa-outline{background:transparent;border:1px solid #66808f}
+.fa-momentum{padding:11px 13px 8px;background:#f3f6f8}
+.fa-momentum-bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;height:90px;position:relative}
+.fa-momentum-bars:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#a8bcc8}
+.fa-moment{display:grid;grid-template-rows:1fr 1fr;height:100%;min-width:0}
+.fa-moment>div{position:relative}.fa-moment i{position:absolute;left:12%;right:12%;background:var(--fa-blue);bottom:1px}
+.fa-moment>div:last-child i{background:var(--fa-gold);top:1px;bottom:auto}
+.fa-time{display:flex;justify-content:space-between;font-size:10px;color:#53697a;margin-top:4px}
+.fa-compare-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:9px}
+.fa-stat-row{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;gap:12px;margin:8px 0;font-size:12px}
+.fa-stat-row>b{font-size:14px;font-variant-numeric:tabular-nums}.fa-stat-row>b:last-child{text-align:right}
+.fa-stat-row>div{display:grid;gap:4px;text-align:center}.fa-stat-row span{color:#53697a;font-size:11px}
+.fa-stat-bar{display:flex;height:5px;background:#e4eaee;gap:2px;overflow:hidden}.fa-stat-bar i{background:var(--fa-blue)}.fa-stat-bar i:last-child{background:var(--fa-gold)}
+.fa-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:11px 0 4px}
+.fa-lanes>div{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:11px}.fa-lanes b{font-size:12px}.fa-lanes i{height:4px;background:#e0e8ed;grid-column:1/-1;position:relative}.fa-lanes i:after{content:"";display:block;width:var(--p);height:100%;background:#4f9eba}
+.fa-top-links{margin:8px 0 5px;font-size:11px}.fa-top-links>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #e6edf0}
+.fa-top-links b{white-space:nowrap}
+.fa-coach-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.fa-coach-item{border-top:3px solid #5596a5;background:#f4f7f9;padding:12px;min-width:0}
+.fa-coach-item.fix{border-color:#c59a42}.fa-coach-item.next{border-color:#294760}
+.fa-coach-item h4{margin:0 0 7px;font-size:13px}.fa-coach-item ul{padding-left:16px;margin:0;font-size:12px;line-height:1.65;color:#314c60}.fa-coach-item li+li{margin-top:6px}
+.fa-orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fa-orders>div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px 10px;background:#f3f6f8;font-size:12px}.fa-orders b{white-space:nowrap}
+.fa-empty{display:grid;place-items:center;min-height:100px;background:#f2f5f7;padding:14px;color:#53697a;font-size:12px;text-align:center}
+@media(max-width:700px){
+ .match-analysis-report.fa-report{padding:14px}
+ .fa-report .fa-kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding:11px 0}
+ .fa-kpis>div{padding:0 12px}.fa-kpis>div:nth-child(2){border-right:0}.fa-kpis b{font-size:23px}
+ .fa-pair,.fa-coach-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .fa-report .fa-section{margin-top:17px;padding-top:15px}.fa-report .fa-section-head{margin-bottom:10px}
+ .fa-legend small{margin-left:0;flex-basis:100%}.fa-stat-row{grid-template-columns:40px minmax(0,1fr) 40px;gap:8px}
+ .fa-momentum{padding:8px}.fa-momentum-bars{gap:1px;height:75px}
+ .fa-orders{grid-template-columns:minmax(0,1fr);gap:4px}
+}

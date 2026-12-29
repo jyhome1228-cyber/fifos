@@ -3134,7 +3134,7 @@
    const stride=players.length*4;
    const buffer=captureFrames?new ArrayBuffer((1+Math.ceil(STEPS/STRIDE))*stride*8):null;
    const record=()=>samples.push(capture(w,minute,new Float64Array(buffer,samples.length*stride*8,stride)));
-   if(captureFrames)record();let homeTicks=0,liveTicks=0;const heat=opts.trackAnalysis?{home:Array(40).fill(0),away:Array(40).fill(0)}:null;
+   if(captureFrames)record();let homeTicks=0,liveTicks=0;const heat=opts.trackAnalysis?{home:Array(40).fill(0),away:Array(40).fill(0)}:null;const playerHeat=heat?{home:Object.create(null),away:Object.create(null)}:null;
    for(let i=1;i<=STEPS;i++){
     const cmd=opts.commandAt?.(i);
     if(cmd){
@@ -3151,9 +3151,10 @@
      refreshMatchup(w,players);
     }
     step(w,minute,i,rng,events,incidents,decisions,refereePolicy,active,sides);followPlay(w);w.sampleStep=i;if(!w.restart){liveTicks++;if(w.ball.side==="home")homeTicks++;
-     if(heat&&i%10===0)for(const p of players)if(p.active&&p.row>0){const x=clamp(Math.floor(depth(p,p.dir)/W*8),0,7),y=clamp(Math.floor((p.dir>0?p.y:H-p.y)/H*5),0,4);heat[p.side][y*8+x]++;}
+     if(heat&&i%10===0)for(const p of players)if(p.active&&p.row>0){const x=clamp(Math.floor(depth(p,p.dir)/W*8),0,7),y=clamp(Math.floor((p.dir>0?p.y:H-p.y)/H*5),0,4);const cell=y*8+x;heat[p.side][cell]++;const samples=playerHeat[p.side];samples[p.id]=(samples[p.id]||"")+root.FIFOSTactics.HEAT_ALPHABET[cell];}
     }if(captureFrames&&(i%STRIDE===0||i===STEPS))record();}
    if(heat)w.metrics.heat=Object.fromEntries(["home","away"].map(side=>[side,heat[side].map(n=>root.FIFOSTactics.HEAT_ALPHABET[Math.min(63,n)]).join("")]));
+   if(playerHeat)w.metrics.playerHeat=Object.fromEntries(["home","away"].map(side=>[side,Object.entries(playerHeat[side])]));
    if(w.metrics.network)for(const side of ["home","away"])w.metrics.network[side]=Object.values(w.metrics.network[side]);
    possessions.push(liveTicks?Math.round(homeTicks/liveTicks*100):50);teamMetrics.push(w.metrics);timeline.push(...events);if(captureFrames)frames.push(samples);yield minute;
   }
