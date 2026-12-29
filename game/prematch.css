@@ -10,10 +10,10 @@
 .pm-steps li.done{border-color:#72839a;color:#293a4e}
 .pm-content{display:grid;gap:18px;min-width:0;animation:pm-reveal .35s ease-out both}
 @keyframes pm-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.pm-shell :is(.button,.pm-lineup-switch button){border-radius:0;font-weight:700;min-height:44px;padding:10px 17px;font-size:13px}
+.pm-shell .button{border-radius:0;font-weight:700;min-height:44px;padding:10px 17px;font-size:13px}
 .pm-shell .button.primary{background:var(--theme-ui,#172a45);border-color:var(--theme-ui,#172a45);color:#fff}
 .pm-shell .button.secondary{background:#fff;border:1px solid #cdd5de;color:#24354a}
-.pm-shell .button:focus-visible,.pm-lineup-switch button:focus-visible{outline:3px solid #1d6bb5;outline-offset:3px}
+.pm-shell .button:focus-visible{outline:3px solid #1d6bb5;outline-offset:3px}
 .pm-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 6px;position:sticky;bottom:0;z-index:4;background:#fff;border-top:1px solid var(--pm-line)}
 .pm-actions>div{display:flex;gap:8px;flex-wrap:wrap}
 .pm-actions>.button.primary{min-width:185px}
@@ -57,7 +57,6 @@
 .pm-h2h-score{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;text-align:center}
 .pm-h2h-score>div{display:flex;align-items:center;justify-content:center;gap:10px;font-size:24px;font-weight:700}
 .pm-last-encounter{font-size:13px;text-align:center;margin:12px 0 0;color:#526171;line-height:1.5}
-.pm-lineup-switch{display:none}
 .pm-lineups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .pm-lineup-team{min-width:0;border:1px solid var(--pm-line);border-top:4px solid var(--club-color,#172a45);background:#fff}
 .pm-lineup-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px}
@@ -148,11 +147,6 @@
  .pm-panel{padding:13px}
  .pm-results li{grid-template-columns:24px 24px 22px minmax(0,1fr) 26px 47px;gap:5px;font-size:12px}
  .pm-results b{font-size:13px}
- .pm-lineup-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
- .pm-lineup-switch button{border:1px solid #cdd5de;background:#fff;color:#24354a;font-size:11px;padding:7px 6px;line-height:1.35}
- .pm-lineup-switch button[aria-pressed="true"]{background:var(--theme-ui,#172a45);border-color:var(--theme-ui,#172a45);color:#fff}
- .pm-lineups{grid-template-columns:1fr}
- .pm-lineups[data-active-side="home"] [data-lineup-side="away"],.pm-lineups[data-active-side="away"] [data-lineup-side="home"]{display:none}
  .pm-lineup-pitch{padding:14px 6px;gap:9px}
  .pm-lineup-row{gap:6px}
  .pm-player-slot{width:min(17%,88px)}
@@ -398,7 +392,6 @@ dialog.match-preparing::backdrop{background:rgba(6,18,33,.68)}
  #game-app .pm-actions[data-step="2"] .match-view-picker span{display:none}
  #game-app .pm-lineup-pitch{gap:4px;padding-block:6px}
  #game-app .pm-player-slot{width:min(17%,clamp(44px,calc((100dvh - 407px)/var(--pm-row-scale,7.28)),74px))}
- #game-app .pm-lineup-switch button{min-height:44px}
  #game-app .pm-resume{padding:8px;gap:6px;font-size:12px}
  #game-app .pm-resume .button{padding:8px;font-size:12px}
 }
@@ -440,12 +433,54 @@ dialog.match-preparing::backdrop{background:rgba(6,18,33,.68)}
  @keyframes mdReveal{0%,43%{opacity:0}54%,100%{opacity:1}}
  @media(prefers-reduced-motion:reduce){.md-air *{animation:none!important}.md-air .md-final{opacity:1}.md-air .md-cut,.md-air .md-track{display:none}}
 
-/* One true XI is mounted at a time, on desktop as well as mobile.
-   Both squads remain reachable by the existing team switch. */
-#game-app .pm-shell .pm-lineup-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:740px;margin:0 auto 10px}
-#game-app .pm-shell .pm-lineup-switch button{border:1px solid #cdd5de;background:#fff;color:#24354a;line-height:1.35}
-#game-app .pm-shell .pm-lineup-switch button[aria-pressed="true"]{background:var(--theme-ui,#172a45);border-color:var(--theme-ui,#172a45);color:#fff}
-#game-app .pm-shell .pm-lineups{grid-template-columns:minmax(0,740px);justify-content:center}
+/* Compare the actual starting elevens in the same order as the scoreboard. */
+#game-app .pm-shell .pm-lineups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#game-app .pm-shell:has(.pm-lineups){grid-template-rows:auto minmax(min-content,1fr) auto;gap:8px;padding-bottom:0}
+#game-app .pm-actions[data-step="1"]{position:static;box-shadow:none}
+@media(min-width:1000px){
+ #game-app .pm-actions[data-step="1"]>.button.primary{order:1}
+ #game-app .pm-actions[data-step="1"] .first-match-step-tip{flex:0 1 auto;width:auto;margin:0;padding:5px 10px;order:0}
+ #game-app .pm-actions[data-step="1"] .first-match-step-tip:after{top:50%;right:-6px;transform:translateY(-50%) rotate(-45deg)}
+}
+#game-app .pm-lineups .pm-lineup-header>div:first-child>div{min-width:0}
+#game-app .pm-lineups :is(.pm-list-name,.pm-list-ovr){display:none}
+@media(min-width:761px){
+ #game-app .pm-lineups{grid-template-rows:auto 1fr}
+ #game-app .pm-shell:has(.pm-lineups) .pm-top{padding-block:7px}
+ #game-app .pm-shell .pm-lineups .pm-lineup-header{padding-block:6px}
+ #game-app .pm-shell .pm-lineups .pm-shirt-number{padding-block:1px}
+ #game-app .pm-shell .pm-lineups .pm-lineup-pitch{padding-block:6px;gap:4px}
+ #game-app .pm-lineups .pm-lineup-team{grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+ #game-app .pm-shell .pm-lineups .pm-player-slot{width:min(17%,clamp(56px,calc((100dvh - 295px)/var(--pm-row-scale,7.28)),105px))}
+ #game-app .pm-shell .pm-lineups .pm-lineup-row{gap:clamp(4px,.55vw,10px);padding-inline:1.5%}
+}
+@media(max-width:760px){
+ /* Use each card's existing portrait and label at phone widths. */
+ #game-app .pm-shell .pm-content .pm-lineups{gap:0 6px;grid-template-rows:auto repeat(11,minmax(42px,auto))}
+ #game-app .pm-lineups .pm-lineup-team{grid-row:span 12;grid-template-rows:subgrid;row-gap:0}
+ #game-app .pm-lineups .pm-lineup-header{display:grid;gap:5px;padding:7px;background:#f3f6f9;align-content:space-between}
+ #game-app .pm-lineups .pm-lineup-header>div:first-child{gap:5px}
+ #game-app .pm-lineups .pm-lineup-header .pm-crest-frame{flex:0 0 26px;width:26px;height:26px;padding:0}
+ #game-app .pm-lineups .pm-side-label{font-size:10px;line-height:1.25;margin:0 0 2px;letter-spacing:0}
+ #game-app .pm-lineups .pm-lineup-header h3{font-size:13px;line-height:1.25;letter-spacing:-.04em}
+ #game-app .pm-lineups .pm-formation{display:flex;align-items:center;justify-content:space-between}
+ #game-app .pm-lineups .pm-formation b{font-size:14px}
+ #game-app .pm-lineups .pm-formation span{font-size:11px}
+ #game-app .pm-lineups :is(.pm-lineup-pitch,.pm-lineup-row){display:contents}
+ #game-app .pm-lineups .pm-pitch-details{display:none}
+ #game-app .pm-shell .pm-lineups .pm-lineup-team .pm-lineup-row>.pm-player-slot{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:5px;width:100%;max-width:none;padding:3px 5px;border-top:1px solid #e2e8ee;animation:none;background:#fff}
+ #game-app .pm-lineups .pm-player-slot .fe-card.card-art{aspect-ratio:1;width:100%;border:0;background:#edf2f6;box-shadow:none}
+ #game-app .pm-lineups .pm-player-slot .fe-card.card-art>:not(.card-portrait),
+ #game-app .pm-lineups .fe-card.card-art:before,#game-app .pm-lineups .fe-card.card-art:after{display:none}
+ #game-app .pm-lineups .pm-player-slot .fe-card.card-art .card-portrait{inset:auto 0 0;width:100%;height:100%;mask-image:none}
+ #game-app .pm-lineups .pm-player-slot .pm-shirt-number{display:flex;flex-wrap:wrap;gap:2px 6px;min-width:0;background:none;padding:0;text-align:left;font-weight:600;font-size:10px;line-height:1.2;color:#496076;letter-spacing:0}
+ #game-app .pm-lineups .pm-shirt-number .pm-list-name{display:block;width:100%;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;color:#152d45;font-size:12px;line-height:1.22;letter-spacing:-.04em}
+ #game-app .pm-lineups .pm-shirt-number .pm-list-ovr{display:block;color:#214c72}
+}
+@media(max-width:370px){
+ #game-app .pm-shell .pm-lineups .pm-lineup-team .pm-lineup-row>.pm-player-slot{grid-template-columns:26px minmax(0,1fr);gap:4px;padding-inline:3px}
+ #game-app .pm-lineups .pm-shirt-number .pm-list-name{font-size:11px}
+}
 #game-app .match-lazy{margin-block:10px;min-width:0}
 #game-app .match-lazy>summary{cursor:pointer;min-height:44px;padding:10px 4px;line-height:1.4;font-size:14px;font-weight:750;color:#24354a}
 #game-app .match-lazy>summary:focus-visible{outline:2px solid #1d6bb5;outline-offset:3px}

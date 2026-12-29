@@ -31,8 +31,30 @@ async function openDirect(p,mode='2d',prefix='phase1'){
  await p.locator('.pm-shell [data-action="prematch-next"]').click();
  await wait(p,'.pm-shell [data-pm-stage="1"]');
  await p.screenshot({path:out+'/'+prefix+'-lineup-'+(p.viewportSize()?.width||0)+'.png'});
- const toggle=p.locator('.pm-shell [data-action="prematch-away"]'); if(await toggle.isVisible())await toggle.click();
- const home=p.locator('.pm-shell [data-action="prematch-home"]'); if(await home.isVisible())await home.click();
+ const xi=await p.evaluate(()=>['home','away'].map(side=>{
+  const team=document.querySelector('.pm-lineups [data-lineup-side="'+side+'"]');
+  const r=team.getBoundingClientRect(),slots=[...team.querySelectorAll('.pm-player-slot[data-player-id]')];
+  const report=liveSession.fixture.report;
+  return {
+   left:r.left,right:r.right,top:r.top,
+   visible:slots.filter(el=>{
+    const b=el.getBoundingClientRect();
+    return b.width>0&&b.height>0&&b.left>=r.left-1&&b.right<=r.right+1&&b.bottom<=r.bottom+1&&
+     b.bottom<=document.querySelector('.pm-actions').getBoundingClientRect().top+1;
+   }).length,
+   actual:slots.map(el=>el.dataset.playerId+'|'+el.dataset.position).sort(),
+   expected:report[side+'XI'].map(x=>x.id+'|'+x.position).sort(),
+   formation:team.querySelector('.pm-formation b').textContent,
+   expectedFormation:report[side+'Formation']
+  };
+ }));
+ for(const team of xi){
+  assert.equal(team.visible,11,'Each side has eleven unobscured starters');
+  assert.deepEqual(team.actual,team.expected,'Players and positions match the kickoff report');
+  assert.equal(team.formation,team.expectedFormation);
+ }
+ assert.equal(xi[0].top,xi[1].top,'Team headers align');
+ assert.ok(xi[0].left>=0&&xi[0].right<=xi[1].left&&xi[1].right<=p.viewportSize().width,'Both sides fit horizontally');
  await p.locator('.pm-shell [data-action="prematch-next"]').click(); await wait(p,'.pm-shell [data-action="prematch-kickoff"]');
 }
 async function match(p){
@@ -95,6 +117,15 @@ async function run(browser,w){
   assert.ok(m.width<=m.viewport+2,'No horizontal page overflow');
   assert.equal(await p.evaluate(()=>state.career.leagueId),'ENG3');
   await p.screenshot({path:out+'/phase1-home-'+w+'.png'});
+  // The same fixture must occupy the same horizontal space on Home and Match.
+  const bounds=()=>p.locator('.match-prep .prep-fixture').boundingBox();
+  const home=await bounds();
+  await p.locator('.career-nav [data-tab="match"]').click();
+  await wait(p,'.match-prep .prep-fixture');
+  const prep=await bounds();
+  assert.ok(Math.abs(home.x-prep.x)<1&&Math.abs(home.width-prep.width)<1,'Home and Match share side margins');
+  await p.locator('.career-nav [data-tab="overview"]').click();
+  await wait(p,'.focus-home');
   // Full menu keeps all formerly first-level areas reachable.
   await p.locator('[data-open-menu]').click();await wait(p,'dialog.career-map[open]');
   const route=p.locator('dialog.career-map');
