@@ -35,6 +35,9 @@ on:
       - 'game/player-compare.js'
       - 'game/player-compare.css'
       - 'tests/player-compare.test.cjs'
+      - 'game/player-plan.js'
+      - 'game/player-plan.css'
+      - 'tests/player-plan.test.cjs'
       - 'tests/player-value.test.cjs'
       - 'tests/player-journey.test.cjs'
       - 'game/ai.js'
@@ -64,6 +67,7 @@ jobs:
       - run: node tests/player-journey.test.cjs
       - run: node tests/player-value.test.cjs
       - run: node tests/player-compare.test.cjs
+      - run: node tests/player-plan.test.cjs
       - run: node tests/player-traits.test.cjs
       - run: node tests/player-traits-balance.test.cjs
   browser:

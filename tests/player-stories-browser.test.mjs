@@ -33,7 +33,7 @@ try{
   await page.locator('#player-results .player-card').first().click();
   const story=await verifyDossier(page,'#player-dialog .fe-story-dossier');
   assert.doesNotMatch(await story.innerText(),/커리어 성장 특성/);
-  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry').count(),0);
+  assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry,.fe-player-plan,.plan-desk').count(),0);
   await page.screenshot({path:'player-stories-portal-'+leagueId+'-'+w+'.png'});
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(id=>typeof leagues!=='undefined'&&leagues.some(l=>l.id===id&&l.ready)&&!!window.FORZAPlayerStories,leagueId,{timeout:120000});
@@ -70,6 +70,12 @@ try{
   assert.equal(await journey.isVisible(),false);
   await page.screenshot({path:'player-stories-value-'+leagueId+'-'+w+'.png'});
   assert.equal(await page.locator('#squad-player-dialog [data-compare-action="toggle"]').count(),1);
+  await page.locator('#squad-player-dialog [data-profile-view="plan"]').click();
+  const planPanel=page.locator('#squad-player-dialog .fe-player-plan');
+  await planPanel.waitFor({state:'visible'});
+  assert.match(await planPanel.innerText(),/맞춤 육성 계획/);
+  assert.ok(await planPanel.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  await page.locator('#squad-player-dialog [data-profile-view="value"]').click();
   if(leagueId==='ENG3'){
    await page.locator('#squad-player-dialog [data-compare-action="toggle"]').click();
    assert.equal(await page.locator('#squad-player-dialog [data-compare-action="toggle"]').getAttribute('aria-pressed'),'true');
@@ -87,6 +93,7 @@ try{
    const external=report.locator('.fe-player-value');
    assert.match(await external.innerText(),/잠재력 미확인/);
    assert.doesNotMatch(await external.innerText(),/내 구단 기존 육성 기준|실제 경기·훈련 확인/);
+   assert.equal(await report.locator('[data-profile-view="plan"],.fe-player-plan').count(),0);
    await report.locator('[data-compare-action="toggle"]').click();
    await report.locator('[data-compare-action="open"]').click();
    const comparison=page.locator('#player-compare-dialog[open]');
@@ -148,6 +155,64 @@ try{
    await comparison.waitFor({state:'hidden'});
    assert.equal(await ownProfile.locator('[data-compare-action="toggle"]').isDisabled(),false);
    await ownProfile.locator('[data-action="close-player"]').click();
+   // Configure the plan through the actual responsive UI.
+   const targetButton=training.locator('[data-value-open]').first();
+   const planId=await targetButton.getAttribute('data-pid');
+   await targetButton.click();
+   ownProfile=page.locator('dialog.squad-dialog[open]');
+   await ownProfile.locator('[data-profile-view="plan"]').click();
+   let plan=ownProfile.locator('.fe-player-plan');
+   await plan.locator('[data-plan-field="duration"]').selectOption('4');
+   await plan.locator('[data-plan-field="minutes"]').selectOption('45');
+   await plan.locator('[data-plan-field="focus"]').selectOption('manual');
+   await plan.locator('[data-plan-field="risk"]').selectOption('cautious');
+   await plan.locator('[data-player-plan-action="save"]').click();
+   await plan.locator('.plan-progress').waitFor({state:'visible'});
+   assert.match(await plan.innerText(),/0 \/ 4경기/);
+   assert.match(await plan.innerText(),/0 \/ 180/);
+   assert.equal(await page.evaluate(id=>FORZAPlayerPlan.get(state.career,id).schedule.length,planId),4);
+   assert.equal(await page.evaluate(id=>FIFOSDevelopment.read(state.career).focus.includes(id),planId),false);
+   await plan.locator('[data-player-plan-action="apply"]').click();
+   await plan.getByRole('button',{name:'집중 훈련 적용됨'}).waitFor({state:'visible'});
+   assert.equal(await plan.getByRole('button',{name:'집중 훈련 적용됨'}).isDisabled(),true);
+   assert.equal(await page.evaluate(id=>FIFOSDevelopment.read(state.career).focus.includes(id),planId),true);
+   assert.ok(await plan.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+   await page.screenshot({path:'player-stories-plan-'+leagueId+'-'+w+'.png'});
+   await ownProfile.locator('[data-action="close-player"]').click();
+   // Run the existing quick-match engine and the exact ordinary league
+   // settlement path (not a fabricated result), then read the saved plan.
+   const played=await page.evaluate(async id=>{
+    const c=state.career,l=careerLeague(c),f=c.fixtures.find(x=>x.round===c.round&&(x.home===c.clubId||x.away===c.clubId));
+    const session=await live.create(c,l,state.tactic,true,true,kickoffWeather(c,f),{instant:false});session.quick=true;live.finish(session);
+    const next=payMatch(live.forStorage(session),session.fixture,false,c,session.initialPlan.ids);
+    core.update(careerStorage(),c,next);state.career=next;readSaves();render();
+    const r=FORZAPlayerPlan.get(state.career,id),q=r.records[0];return {n:r.records.length,minutes:q?.minutes,round:q?.round,saved:FORZAPlayerPlan.get(core.read(careerStorage()).find(x=>x.id===c.id),id)?.records.length};
+   },planId);
+   assert.equal(played.n,1);assert.equal(played.saved,1);assert.equal(played.round,1);
+   assert.ok(Number.isFinite(played.minutes)&&played.minutes>=0);
+   const planDesk=page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]');
+   await planDesk.waitFor({state:'visible'});assert.match(await planDesk.innerText(),/1 \/ 4경기/);
+   await planDesk.click();plan=page.locator('dialog.squad-dialog[open] .fe-player-plan');
+   await plan.waitFor({state:'visible'});assert.match(await plan.innerText(),/1 \/ 4경기/);
+   await page.screenshot({path:'player-stories-plan-progress-'+leagueId+'-'+w+'.png'});
+   await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
+   // A full reload with the same local career verifies persistent plan state.
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>typeof leagues!=='undefined'&&leagues.some(l=>l.id==="ENG3"&&l.ready)&&!!window.FORZAPlayerPlan,null,{timeout:120000});
+   await page.locator('[data-account-action="local"]').first().click();
+   await page.waitForFunction(()=>accountMode==='local'&&state.page==='launch',null,{timeout:60000});
+   await page.locator('[data-save="story-qa"]').click();
+   await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
+   assert.equal(await page.evaluate(id=>FORZAPlayerPlan.get(state.career,id)?.records.length,planId),1);
+   await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
+   await page.locator('[data-training-section="team"]').click();
+   await page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]').click();
+   plan=page.locator('dialog.squad-dialog[open] .fe-player-plan');
+   await plan.locator('[data-player-plan-action="cancel"]').click();
+   await plan.locator('.plan-editor').waitFor({state:'visible'});
+   assert.match(await plan.innerText(),/감독 종료/);
+   assert.equal(await page.evaluate(id=>FIFOSDevelopment.read(state.career).focus.includes(id),planId),true);
+   await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
   }
   await page.close();
  }

@@ -1,0 +1,54 @@
+const assert=require("node:assert/strict");
+const P=require("../game/player-plan.js");
+const p={id:"ENG3-A-01",nameKo:"테스트 <선수>",overall:62,age:19,position:"CM",stats:{passing:64,pace:63}};
+const q={id:"ENG3-B-01",nameKo:"후보",overall:65,age:22};
+const home={id:"ENG3-A",players:[p]},away={id:"ENG3-B",players:[q]};
+const matches=Array.from({length:12},(_,i)=>({round:i+1,home:home.id,away:"ENG3-"+String.fromCharCode(66+i),homeGoals:null,awayGoals:null}));
+let c={id:"plan-test",clubId:home.id,leagueId:"ENG3",season:"2026/27",fixtures:matches,fitness:{},discipline:{},growth:{allocations:{}},development:{focus:[],plans:{}}};
+global.FIFOSDevelopment={
+ trainingRating:(c,p)=>p.overall+(c.growth?.allocations?.[p.id]?.passing||0),potential:p=>p.overall+5,planOptions:()=>["passing","pace"],
+ growthReport:(c,p)=>({plan:c.development?.plans?.[p.id]||"off"}),
+ setPlan:(c,t,id,focus)=>{if(c.development.focus.length>=5&&!c.development.focus.includes(id))throw Error("집중 훈련은 최대 5명입니다.");return {...c,development:{...c.development,focus:[...new Set([...c.development.focus,id])],plans:{...c.development.plans,[id]:focus}}};}
+};
+global.FORZAPlayerValue={focusKey:()=>"passing"};
+global.FIFOSPlayerTraits={entries:()=>[{}],injury:()=>1.12};
+global.FIFOSFitness={value:()=>73};
+const form={target:65,duration:4,minutes:45,focus:"passing",risk:"cautious"};
+assert.equal(P.get(c,p.id),null);
+assert.deepEqual(P.durations(c),[4,8,12]);
+assert.equal(P.render(c,away,q), "");
+assert.equal(P.settle(c,{...matches[0],homeGoals:1,awayGoals:0},false,()=>{throw Error("should not call");}),c);
+assert.throws(()=>P.save(c,away,q,form),/내 구단/);
+assert.throws(()=>P.save(c,home,p,{...form,target:68}),/목표 OVR/);
+assert.throws(()=>P.save(c,home,p,{...form,duration:5}),/계획 기간/);
+assert.throws(()=>P.save(c,home,p,{...form,focus:"shooting"}),/확인/);
+const original=JSON.stringify(c),s=P.save(c,home,p,form);assert.equal(JSON.stringify(c),original);assert.deepEqual(s.development,c.development);assert.deepEqual(s.growth,c.growth);
+assert.equal(P.get(s,p.id).baseline,62);assert.equal(P.get(s,p.id).schedule.length,4);assert.equal(P.get(s,p.id).history.length,0);
+assert.throws(()=>P.save(s,home,p,form),/먼저 종료/);
+let a=P.summary(s,p,P.get(s,p.id));assert.deepEqual([a.progress,a.minutes,a.goalMinutes,a.played],[0,0,180,0]);assert.equal(P.guidance(s,p,P.get(s,p.id)).label,"체력 회복 및 출전 시간 조절");
+assert.match(P.render(s,home,p),/기존 집중 훈련에 적용/);assert.match(P.desk(s,home),/테스트 &lt;선수&gt;/);
+const full={...s,development:{...s.development,focus:["1","2","3","4","5"]}};assert.throws(()=>P.applyFocus(full,home,p),/최대 5명/);
+c=P.applyFocus(s,home,p);assert.equal(c.development.plans[p.id],"passing");assert.deepEqual(c.playerPlans,s.playerPlans);
+const f1={...matches[0],homeGoals:2,awayGoals:0,report:{ratings:{version:1,home:[[p.id,"CM",65,7.2]],away:[]},incidents:[{type:"injury",playerId:p.id,side:"home"}]}};
+assert.equal(P.settle(c,f1,true,home),c);assert.equal(P.settle(c,{...f1,round:99},false,home),c);
+c={...c,growth:{allocations:{[p.id]:{passing:1}}}};
+let next=P.settle(c,f1,false,home);assert.notEqual(next,c);assert.equal(P.settle(next,f1,false,home),next);
+a=P.summary(next,p,P.get(next,p.id));assert.deepEqual([a.played,a.minutes,a.covered,a.injuries,a.current,a.progress],[1,65,1,1,63,33]);assert.deepEqual(next.growth,c.growth);
+const f2={...matches[1],homeGoals:1,awayGoals:1};next=P.settle(next,f2,false,home);
+a=P.summary(next,p,P.get(next,p.id));assert.deepEqual([a.played,a.minutes,a.covered,a.injuryCovered],[2,65,1,1]);
+const f3={...matches[2],homeGoals:0,awayGoals:0,report:{fitness:{home:[{id:"other",minutes:90}]},incidents:[]}};next=P.settle(next,f3,false,home);a=P.summary(next,p,P.get(next,p.id));assert.deepEqual([a.played,a.minutes,a.covered,a.injuryCovered],[3,65,2,2]);
+const f4={...matches[3],homeGoals:2,awayGoals:1,report:{fitness:{home:[{id:p.id,minutes:75}]},incidents:[]}};
+next={...next,growth:{allocations:{[p.id]:{passing:3}}}};
+next=P.settle(next,f4,false,home);a=P.summary(next,p,P.get(next,p.id));assert.deepEqual([a.state,a.played,a.minutes,a.covered,a.current,a.progress,a.met],["deadline",4,140,3,65,100,true]);
+const changed={...next,growth:{allocations:{[p.id]:{passing:4}}}};assert.equal(P.summary(changed,p,P.get(changed,p.id)).current,65);
+const later=P.save({...changed,fixtures:[f1,f2,f3,f4,...matches.slice(4)]},home,p,{...form,target:67});
+assert.equal(P.get(later,p.id).history[0].endRating,65);assert.equal(P.get(later,p.id).baseline,66);
+const cancelled=P.cancel(later,home,p);assert.equal(P.get(cancelled,p.id).endReason,"cancelled");assert.equal(cancelled.development.plans[p.id],"passing");
+const reloaded=JSON.parse(JSON.stringify(cancelled));assert.deepEqual(P.summary(reloaded,p,P.get(reloaded,p.id)),P.summary(cancelled,p,P.get(cancelled,p.id)));
+const ended=P.summary({...s,season:"2027/28"},p,P.get(s,p.id));assert.equal(ended.state,"season-ended");assert.equal(ended.current,62);
+const unavailable=P.settle(s,f1,false,{...home,players:[]});assert.equal(P.get(unavailable,p.id).endReason,"unavailable");
+assert.deepEqual(P.durations({...c,fixtures:matches.slice(0,2)}),[2]);
+assert.deepEqual(P.durations({...c,fixtures:[]}),[]);
+assert.match(P.render(next,home,p),/계획 기간 종료/);assert.match(P.render(next,home,p),/출전 미집계/);
+assert.doesNotMatch(P.render(c,away,q),/계획/);
+console.log("player plan: own roster, goals, slots, actual league records, duplicate prevention, missing reports, deadline snapshots and save roundtrip passed");

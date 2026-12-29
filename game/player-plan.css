@@ -1,0 +1,51 @@
+.profile-layout:not([data-view="plan"]) .profile-data>.fe-player-plan{display:none!important}
+.profile-layout[data-view="plan"] .profile-data{display:block!important;min-width:0}
+.profile-layout[data-view="plan"] .profile-data>:not(.fe-player-plan){display:none!important}
+.profile-layout[data-view="plan"] .profile-data>.fe-player-plan{display:block!important}
+.fe-player-plan,.plan-desk{color:#172c46;background:#fff;border:1px solid #d5dfea;padding:14px;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fe-player-plan header,.plan-desk header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:9px;border-bottom:2px solid #203953}
+.fe-player-plan h3,.fe-player-plan h4,.fe-player-plan p,.plan-desk h3,.plan-desk p{margin:0}
+.fe-player-plan h3,.plan-desk h3{font-size:15px;font-weight:800;letter-spacing:-.025em}
+.fe-player-plan h4{font-size:13px;margin-bottom:8px}
+.fe-player-plan p,.plan-desk p,.plan-desk header>span{font-size:11px!important;color:#536577!important;line-height:1.5;margin-top:6px!important}
+.plan-status{padding:6px 9px;background:#163653;color:#fff;font-size:11px;font-weight:700}
+.fe-player-plan>section{margin-top:16px}
+.plan-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#dbe2e9;border:1px solid #dbe2e9}
+.plan-metrics>div{display:grid;gap:4px;padding:8px;background:#f6f8fa;min-width:0}
+.plan-metrics span{font-size:10px;color:#536577}
+.plan-metrics b{font-size:14px;line-height:1.35}
+.plan-meter{display:grid;grid-template-columns:minmax(92px,.9fr) minmax(0,1.5fr) minmax(60px,.6fr);gap:8px;align-items:center;margin-top:9px;font-size:11px}
+.plan-meter b{text-align:right;font-weight:700}
+.plan-meter progress{width:100%;height:7px;border:0;border-radius:0;appearance:none;background:#dce5ed}
+.plan-meter progress::-webkit-progress-bar{background:#dce5ed}
+.plan-meter progress::-webkit-progress-value{background:#385d84}
+.plan-meter progress::-moz-progress-bar{background:#385d84}
+.plan-advice{padding:10px;background:#eef3f8;border-left:3px solid #355b81}
+.plan-advice b{font-size:13px}
+.plan-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.plan-form label{display:grid;gap:4px;font-size:11px;font-weight:700;color:#3d536b;min-width:0}
+#game-app .plan-form input,#game-app .plan-form select{font:inherit;font-size:12px;color:#172c46;width:100%;min-width:0;min-height:34px;padding:6px;border:1px solid #b6c5d4;background:#fff;border-radius:0}
+.plan-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#game-app .plan-actions button{border:1px solid #aebfd0;background:#fff;color:#17344f;font-size:12px;font-weight:700;min-height:34px;padding:7px 12px;border-radius:0;cursor:pointer}
+#game-app .plan-actions button[data-player-plan-action="save"],#game-app .plan-actions button[data-player-plan-action="apply"]:not(:disabled){background:#163653;color:#fff;border-color:#163653}
+#game-app .plan-actions button:disabled{background:#e6ebf0;color:#687a8b;cursor:default}
+.fe-player-plan details{margin-top:9px;border-top:1px solid #dce4ed;padding-top:8px}
+.fe-player-plan summary{font-size:12px;font-weight:700;cursor:pointer}
+.plan-log{margin-top:6px;display:grid;gap:0}
+.plan-log>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 3px;border-bottom:1px solid #e2e8ef;font-size:11px}
+.fe-player-plan .plan-message{padding:9px;border:1px solid #a9bcd0;background:#f3f6fa;font-weight:700;color:#172c46!important}
+.plan-desk{margin:10px 0}
+.plan-desk-list{display:grid;gap:0}
+#game-app .plan-desk-list button{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr);gap:8px;text-align:left;padding:9px 6px;border:0;border-bottom:1px solid #dbe2e9;background:#fff;color:#172c46;border-radius:0;cursor:pointer}
+#game-app .plan-desk-list button:hover{background:#eff5fa}
+.plan-desk-list button span{min-width:0}
+.plan-desk-list b,.plan-desk-list small{display:block;font-size:12px;overflow-wrap:anywhere}
+.plan-desk-list small{font-size:10px;color:#536577;margin-top:3px}
+@media(max-width:700px){
+ .profile-layout[data-view="plan"]>:not(.profile-switch):not(.profile-data){display:none!important}
+ .profile-layout[data-view="plan"] .profile-data{grid-column:1/-1;padding:8px}
+ .fe-player-plan,.plan-desk{padding:10px}
+ .plan-form{gap:7px}
+ .plan-meter{grid-template-columns:minmax(90px,1fr) minmax(0,1fr) minmax(60px,.7fr);gap:5px}
+ #game-app .plan-actions button{flex:1 1 auto}
+}
