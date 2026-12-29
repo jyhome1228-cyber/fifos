@@ -30,6 +30,9 @@ on:
       - 'game/player-trait*.js'
       - 'game/player-journey.js'
       - 'game/player-journey.css'
+      - 'game/player-value.js'
+      - 'game/player-value.css'
+      - 'tests/player-value.test.cjs'
       - 'tests/player-journey.test.cjs'
       - 'game/ai.js'
       - 'game/order-worker.js'
@@ -56,6 +59,7 @@ jobs:
           node-version: 22
       - run: node tests/player-stories.test.cjs
       - run: node tests/player-journey.test.cjs
+      - run: node tests/player-value.test.cjs
       - run: node tests/player-traits.test.cjs
       - run: node tests/player-traits-balance.test.cjs
   browser:

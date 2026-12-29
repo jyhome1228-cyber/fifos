@@ -1,0 +1,46 @@
+.profile-layout:not([data-view="value"]) .profile-data>.fe-player-value{display:none!important}
+.profile-layout[data-view="value"] .profile-data{display:block!important;min-width:0}
+.profile-layout[data-view="value"] .profile-data>:not(.fe-player-value){display:none!important}
+.profile-layout[data-view="value"] .profile-data>.fe-player-value{display:block!important}
+.profile-layout:has([data-profile-view="value"])>.profile-switch{display:flex!important;grid-column:1/-1;flex-wrap:wrap;gap:3px;padding:7px;background:#f2f5f9}
+.profile-layout:has([data-profile-view="value"])>.profile-switch button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:8px 6px}
+.profile-layout:has([data-profile-view="value"])>.profile-switch button[aria-pressed="true"]{background:#1c3454;color:#fff}
+.fe-player-value,.value-desk{color:#172c46;background:#fff;border:1px solid #d5dfea;padding:16px;min-width:0;overflow-wrap:anywhere}
+.fe-player-value header,.value-desk header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid #203953}
+.fe-player-value h3,.fe-player-value h4,.fe-player-value p,.value-desk h3,.value-desk p{margin:0}
+.fe-player-value h3,.value-desk h3{font-size:15px;letter-spacing:-.025em}
+.fe-player-value h4{font-size:13px;margin-bottom:7px}
+.fe-player-value header p,.value-desk header small,.value-hint,.value-empty{font-size:11px!important;color:#536577!important;line-height:1.5;margin-top:6px!important}
+.value-index{background:#163653;color:#fff;padding:8px 12px;display:grid;gap:3px}
+.value-index span{font-size:10px;font-weight:600;color:#d2e2f3}
+.value-index strong{font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
+.value-recommendation{margin-top:10px;padding:10px;background:#eef3f8;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.value-recommendation b{font-size:13px}.value-recommendation span{font-size:11px;color:#3b5570;font-weight:600}
+.fe-player-value>section{margin-top:17px}
+.value-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#dbe2e9;border:1px solid #dbe2e9}
+.value-metrics>div{display:grid;gap:4px;padding:7px;background:#f6f8fa;min-width:0}
+.value-metrics span{font-size:10px;color:#536577}
+.value-metrics b{font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+.value-bars{display:grid;gap:7px;margin:12px 0}
+.value-bars>div{display:grid;grid-template-columns:minmax(68px,.8fr) minmax(0,1.85fr) minmax(45px,.6fr);align-items:center;gap:8px;font-size:11px}
+.value-bars i{height:7px;background:#e1e8ee;display:block;overflow:hidden}
+.value-bars em{display:block;height:100%;background:#355b81}
+.value-bars b{text-align:right;font-variant-numeric:tabular-nums}
+.value-peer{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0;border-bottom:1px solid #d5dfea;font-size:11px;color:#536577}
+.value-peer b{font-size:13px;color:#172c46}
+.value-desk{margin-top:10px}
+.value-list{display:grid;gap:0;margin-top:6px}
+#game-app .value-list button{width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.75fr) minmax(0,1fr);text-align:left;gap:8px;padding:9px 6px;min-width:0;border:0;border-bottom:1px solid #dbe2e9;background:white;color:#172c46;font-size:12px}
+#game-app .value-list button:hover{background:#eff5fa;color:#172c46}
+.value-list button span{min-width:0}
+.value-list button b,.value-list button small{display:block;line-height:1.35;overflow-wrap:anywhere}
+.value-list button small{font-size:10px;color:#536577;margin-top:3px;font-weight:500}
+@media(max-width:700px){
+ .profile-layout[data-view="value"]>:not(.profile-switch):not(.profile-data){display:none!important}
+ .profile-layout[data-view="value"] .profile-data{grid-column:1/-1;padding:8px}
+ .fe-player-value,.value-desk{padding:11px}
+ .value-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-app .value-list button{gap:5px;font-size:11px}
+}
+
+.value-form{border-left:3px solid #365c83;padding:7px 9px;margin-top:9px!important;background:#f2f5f9;color:#203953;font-size:12px;font-weight:700}
