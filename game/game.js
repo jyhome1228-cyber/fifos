@@ -2066,31 +2066,56 @@ function scoutSearch(c){
   '<div id="tm-limits" class="tm-limits" hidden>'+range("age","나이")+range("ovr","OVR")+range("fee","이적료 (EP)")+'</div>'+
   '</form><section class="scout-list"></section></details>'+developmentScouting(c);
 }
+// Prices and availability belong to the open screen, never to a save or the shared player catalog.
+// A new career object (transfer, loan, new round...) or a remounted panel discards this index.
+const scoutIndexes=new WeakMap();
+function scoutIndex(panel,c){
+ const last=scoutIndexes.get(panel);
+ if(last?.career===c&&last.week===c.market?.week&&last.round===c.round&&last.clubId===c.clubId)return last;
+ const rows=[];
+ for(const l of seasonLeagues(c)){
+  for(const raw of l.teams){
+   if(raw.id===c.clubId||!raw.players||raw.players.length<18)continue;
+   const t=window.FIFOSRoster.withTeam(c,raw);
+   for(const p of t.players){
+    const q=window.FIFOSRoster.quote(c,t,p);
+    if(q)rows.push({p,t,l,fee:q.price,unavailable:q.unavailable});
+   }
+  }
+ }
+ rows.sort((a,b)=>b.p.overall-a.p.overall||a.p.id.localeCompare(b.p.id));
+ const byLeague=new Map();
+ for(const row of rows){
+  const id=row.l.id;
+  if(!byLeague.has(id))byLeague.set(id,[]);
+  byLeague.get(id).push(row);
+ }
+ const index={career:c,week:c.market?.week,round:c.round,clubId:c.clubId,rows,byLeague};
+ scoutIndexes.set(panel,index);
+ return index;
+}
 function searchPlayers(panel,page=0){
  const c=state.career,v=Object.fromEntries(new FormData(panel.querySelector("form"))),matches=[],D=window.FIFOSDevelopment,dev=D.read(c);
- const within=(k,n)=>n>=Number(v[k+"Min"]||0)&&n<=Number(v[k+"Max"]||Infinity);
+ const limits={};
+ for(const k of ["age","ovr","fee"])limits[k]=[Number(v[k+"Min"]||0),Number(v[k+"Max"]||Infinity)];
+ const within=(k,n)=>n>=limits[k][0]&&n<=limits[k][1];
  const needle=v.query.trim().toLowerCase();
  const legend=window.FIFOSRoster.marketLegend(c,packPlayers||[],rawClub(c.clubId));
  if(legend&&!v.scope&&(!v.league||v.league==="legend-market")){
   const p={...legend.player,specialOrigin:"market"};
   if((!v.pos||p.position===v.pos)&&within("ovr",p.overall)&&within("age",p.age)&&within("fee",legend.fee)&&(!needle||[p.nameKo,p.name,"레전드","레전드 특별 영입","legend"].some(x=>x?.toLowerCase().includes(needle))))matches.push({p,t:{id:window.FIFOSRoster.LEGEND_MARKET,nameKo:"레전드 특별 영입"},l:{nameKo:"한정 영입"},fee:legend.fee,legend:true});
  }
- for(const l of seasonLeagues(c)){
-  if(v.league&&v.league!==l.id)continue;
-  for(const raw of l.teams){
-   if(raw.id===c.clubId||raw.players?.length<18||!raw.players)continue;
-   const t=window.FIFOSRoster.withTeam(c,raw);
-   for(const p of t.players){
-    if(v.scope==="youth"&&p.age>23||v.scope==="shortlist"&&!dev.shortlist.includes(p.id)||v.scope==="scouted"&&dev.reports[p.id]?.status!=="complete")continue;
-    if(v.pos&&p.position!==v.pos||!within("ovr",p.overall)||!within("age",p.age))continue;
-    if(needle&&![p.nameKo,p.name,t.nameKo,t.name].some(x=>x?.toLowerCase().includes(needle)))continue;
-    const q=window.FIFOSRoster.quote(c,t,p);
-    if(q&&(v.scope!=="available"||!q.unavailable)&&within("fee",q.price))matches.push({p,t,l,fee:q.price,unavailable:q.unavailable});
-   }
-  }
+ const index=scoutIndex(panel,c);
+ const candidates=v.league?(index.byLeague.get(v.league)||[]):index.rows;
+ for(const item of candidates){
+  const {p,t,fee,unavailable}=item;
+  if(v.scope==="youth"&&p.age>23||v.scope==="shortlist"&&!dev.shortlist.includes(p.id)||v.scope==="scouted"&&dev.reports[p.id]?.status!=="complete"||v.scope==="available"&&unavailable)continue;
+  if(v.pos&&p.position!==v.pos||!within("ovr",p.overall)||!within("age",p.age)||!within("fee",fee))continue;
+  if(needle&&![p.nameKo,p.name,t.nameKo,t.name].some(x=>x?.toLowerCase().includes(needle)))continue;
+  matches.push(item);
  }
  if(v.order==="value")for(const x of matches)x.valueRank=window.FORZAPlayerValue?.marketRank(x.p,dev.reports[x.p.id])??null;
- matches.sort((a,b)=>(v.order==="value"?Number(a.valueRank===null)-Number(b.valueRank===null)||Number(!!a.unavailable)-Number(!!b.unavailable)||(b.valueRank??-1)-(a.valueRank??-1)||a.fee-b.fee:v.order==="potential"?(dev.reports[b.p.id]?.high||0)-(dev.reports[a.p.id]?.high||0)||a.p.age-b.p.age:v.order==="fee"?a.fee-b.fee:v.order==="age"?a.p.age-b.p.age:0)||b.p.overall-a.p.overall||a.p.id.localeCompare(b.p.id));
+ if(v.order!=="ovr"||legend)matches.sort((a,b)=>(v.order==="value"?Number(a.valueRank===null)-Number(b.valueRank===null)||Number(!!a.unavailable)-Number(!!b.unavailable)||(b.valueRank??-1)-(a.valueRank??-1)||a.fee-b.fee:v.order==="potential"?(dev.reports[b.p.id]?.high||0)-(dev.reports[a.p.id]?.high||0)||a.p.age-b.p.age:v.order==="fee"?a.fee-b.fee:v.order==="age"?a.p.age-b.p.age:0)||b.p.overall-a.p.overall||a.p.id.localeCompare(b.p.id));
  const pages=Math.max(1,Math.ceil(matches.length/12));
  page=Math.max(0,Math.min(page,pages-1));
  const balance=transferBudget(c).balance;
@@ -2099,12 +2124,27 @@ function searchPlayers(panel,page=0){
  const active=["age","ovr","fee"].filter(k=>(k!=="fee"||!budgetOnly)&&(v[k+"Min"]||v[k+"Max"])).length;
  panel.querySelector("[data-scout-more]").textContent="상세 조건"+(active?" "+active:"");
  const controls='<nav aria-label="검색 결과 페이지"><strong>검색 결과 '+num(matches.length)+'명</strong><button type="button" data-scout-page="'+(page-1)+'" '+(!page?'disabled':'')+'>이전</button>'+ (page+1)+' / '+pages+'<button type="button" data-scout-page="'+(page+1)+'" '+(page+1>=pages?'disabled':'')+'>다음</button></nav>';
- const results=matches.slice(page*12,page*12+12).map(({p,t,l,fee,legend,unavailable})=>
-  '<button type="button" class="scout-result'+(legend?' scout-legend':'')+'" '+(legend?'data-market-legend="'+esc(p.id)+'"':'data-scout="'+esc(t.id)+'" data-pid="'+esc(p.id)+'"')+'>'+squadPortrait(p)+
+ const visible=matches.slice(page*12,page*12+12);
+ const key=JSON.stringify([page,matches.length,balance,visible.map(x=>[x.p.id,x.fee,dev.reports[x.p.id]])]);
+ if(index.visible===key)return;
+ const results=visible.map(({p,t,l,fee,legend,unavailable})=>
+  '<button type="button" class="scout-result'+(legend?' scout-legend':'')+'" '+(legend?'data-market-legend="'+esc(p.id)+'"':'data-scout="'+esc(t.id)+'" data-pid="'+esc(p.id)+'"')+'>'+squadPortrait(p,true)+
   '<span class="tm-name"><strong>'+esc(p.nameKo||p.name)+'</strong><small>'+esc(t.nameKo)+' · '+esc(l.nameKo)+'</small></span>'+
   '<span class="tm-pos">'+esc(p.position)+' · '+(legend?"레전드":p.age+"세")+(dev.reports[p.id]?'<small class="development-result-potential">'+(dev.reports[p.id].status==="complete"?"잠재 "+dev.reports[p.id].low+"–"+dev.reports[p.id].high:dev.reports[p.id].status==="pending"?"관찰 중":"확인 불가")+'</small>':"")+'</span><b class="tm-ovr"><small>OVR</small> '+p.overall+'</b>'+
   '<b class="tm-fee">'+num(fee)+' EP<small>'+(unavailable?'영입 제한':fee>balance?'예산 초과':'예산 이내')+'</small></b></button>').join("");
- panel.querySelector(".scout-list").innerHTML=controls+'<div class="tm-grid">'+(results||'<p>조건에 맞는 선수가 없습니다. 검색 범위를 넓혀 보세요.</p>')+'</div>';
+ const list=panel.querySelector(".scout-list");
+ list.innerHTML=controls+'<div class="tm-grid">'+(results||'<p>조건에 맞는 선수가 없습니다. 검색 범위를 넓혀 보세요.</p>')+'</div>';
+ // Text is live. Skip fetching large portrait sheets for transient search results.
+ const delay=index.visible===undefined?0:140;
+ clearTimeout(index.photoTimer);
+ index.visible=key;
+ index.photoTimer=setTimeout(()=>{
+  if(!list.isConnected||scoutIndexes.get(panel)!==index)return;
+  for(const img of list.querySelectorAll("img[data-scout-src]")){
+   img.src=img.dataset.scoutSrc;
+   img.removeAttribute("data-scout-src");
+  }
+ },delay);
 }
 el.addEventListener("toggle",e=>{if(e.target.matches?.("details.scout[open]"))searchPlayers(e.target)},true);
 el.addEventListener("input",e=>{if(e.target.closest?.(".scout-query"))searchPlayers(e.target.closest(".scout"))});
@@ -3053,11 +3093,11 @@ function clubPanel(s,t,l,plan,preview=false){
 }
 const SQUAD_FILTERS=[["all","전체"],["GK","골키퍼"],["DEF","수비수"],["MID","미드필더"],["ATT","공격수"]];
 const PLAYER_STATS={pace:"스피드",shooting:"슈팅",passing:"패스",dribbling:"드리블",defending:"수비",physical:"피지컬",diving:"다이빙",handling:"볼 처리",kicking:"킥",reflexes:"반사 신경",positioning:"위치 선정",stamina:"지구력",leadership:"리더십"};
-function squadPortrait(p){
+function squadPortrait(p,deferPhoto=false){
  p=window.FIFOSDevelopment?.withPortrait(p)||p;
  if(p.face&&(p.specialOrigin==="pack"||p.specialOrigin==="market"))return '<span class="squad-portrait recruit-portrait">'+window.FIFOSPlayerPacks.face(p,base)+'</span>';
  const f=window.FIFOSPlayerCards?.portraitFrame(p.portrait,p.id,base,careerPortraitAudit),initials=esc((p.name||p.nameKo||"?").split(/\s+/).map(x=>x[0]).slice(0,2).join(""));
- return '<span class="squad-portrait '+(f?"atlas-guard":"portrait-missing")+'" '+(f?'style="aspect-ratio:'+f.width+'/'+f.height+';'+f.guard+'"':'')+' aria-hidden="true"><span class="squad-initials">'+initials+'</span>'+(f?'<img class="squad-sprite" draggable="false" src="'+esc(f.url)+'" alt="" loading="lazy" decoding="async" style="width:'+100*f.sheetW/f.width+'%;height:'+100*f.sheetH/f.height+'%;left:'+(-100*f.cropX/f.width)+'%;top:'+(-100*f.cropY/f.height)+'%">':'')+'</span>';
+ return '<span class="squad-portrait '+(f?"atlas-guard":"portrait-missing")+'" '+(f?'style="aspect-ratio:'+f.width+'/'+f.height+';'+f.guard+'"':'')+' aria-hidden="true"><span class="squad-initials">'+initials+'</span>'+(f?'<img class="squad-sprite" draggable="false" '+(deferPhoto===true?'data-scout-src':'src')+'="'+esc(f.url)+'" alt="" loading="lazy" decoding="async" style="width:'+100*f.sheetW/f.width+'%;height:'+100*f.sheetH/f.height+'%;left:'+(-100*f.cropX/f.width)+'%;top:'+(-100*f.cropY/f.height)+'%">':'')+'</span>';
 }
 function squadStatus(p,plan){return plan.ids.includes(p.id)?"선발":plan.bench.includes(p.id)?"후보":"예비";}
 function squadGroups(t,plan){

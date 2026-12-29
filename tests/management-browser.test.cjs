@@ -141,10 +141,14 @@ async function market(p,w,click){
  for(const s of await p.locator('.tm-pos').allInnerTexts()){assert.match(s,/GK/);assert.ok(Number(s.match(/(\d+)세/)[1])<=23)}
  await field('query').fill('zzzzzzzzz');assert.equal(await results.count(),0);
  await click('.scout-query [type=reset]');await results.first().waitFor();assert.equal(await results.count(),12);
+ await p.waitForFunction(()=>document.querySelectorAll('.scout-result img[data-scout-src]').length===0);
+ assert.equal(await results.first().getAttribute('data-pid'),first);
  await field('league').selectOption('ENG3');
  const target=await p.evaluate(()=>{const p=byClub('ENG3-B').players[0];return {name:p.nameKo,id:p.id};});
  await field('query').fill(target.name);
- await click('.scout-result[data-pid="'+target.id+'"]');
+ const hit=p.locator('.scout-result[data-pid="'+target.id+'"]');
+ await hit.locator('img.squad-sprite[src]').first().waitFor({state:'attached'});
+ await hit.click();
  const profile=p.locator('dialog.squad-dialog[open]');
  await profile.locator('[data-profile-view=story]').click();
  await profile.locator('.fe-story-potential[data-potential-kind=unknown]').waitFor();
