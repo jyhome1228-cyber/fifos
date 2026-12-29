@@ -48,3 +48,17 @@ body.portal-design :is(main, .portal-main, .reader, .rival-card) :is(.hero-desc,
   overflow-wrap:anywhere;
   text-wrap:balance;
 }
+
+/* Short Korean descriptions also occur outside paragraph tags. */
+body.portal-design :is(.guides a div > span, .guides a strong, .home-note-copy strong,
+ .event-teaser small, .event-content p, .event-details li, .updates-hero p,
+ .guide-section li, .guide-faq summary, .guide-final p, .support-grid li,
+ .mag-card-copy p, .mag-lead-copy p, .home-magazine-lead p, .fe-footer p) {
+  word-break:keep-all;
+  line-break:strict;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+body.portal-design :is(.reader,.note-body,.guide-section,.support-grid,.mag-main) :is(a[href],code) {
+  overflow-wrap:anywhere;
+}
