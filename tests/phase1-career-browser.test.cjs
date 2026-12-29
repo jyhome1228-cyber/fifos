@@ -57,7 +57,11 @@ async function match(p){
   await d.locator(':scope > summary').click();
   await d.locator('.match-lazy-body').locator('*').first().waitFor({state:'attached'});
   await d.locator(':scope > summary').click();
+  // Native <details> dispatches its toggle event asynchronously. Wait for the
+  // real cleanup rather than racing the browser's event loop.
+  await d.locator('.match-lazy-body').locator('*').first().waitFor({state:'detached',timeout:10000});
   assert.equal(await d.locator('.match-lazy-body').locator('*').count(),0,'Collapsed details release DOM');
+  assert.equal(await d.evaluate(el=>el.open),false);
  }
  await p.locator('[data-action="postmatch-next"]').click();
  await p.waitForFunction(()=>state.page==='dashboard',null,{timeout:30000});

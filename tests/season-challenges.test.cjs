@@ -28,4 +28,5 @@ test("final title, actual promotion only after history, prior rewards survive ro
  assert.equal(M.seasonRows(M.syncSeason(make("ENG1"),players)).some(m=>m.id==="promotion"),false);
  assert.equal(M.seasonRows(M.syncSeason(make("ENG1"),players)).some(m=>m.id==="top4"),true);
 });
-test("tour step and season selector markup",()=>{let c=M.syncSeason({...make(),welcomeTour:{version:1,step:0}},players);assert.match(M.tourView(c,{nameKo:"구단"},"overview"),/승격에 도전해 주세요/);assert.match(M.tourView(c,{nameKo:"구단"},"overview"),/data-onboard-tour="club"/);assert.match(M.seasonView(c),/시즌 도전 미션/);M.toggle(c,"season");assert.match(M.seasonView(c),/id="om-body-season" hidden/);});
+test("tour step and season selector markup",()=>{let c=M.syncSeason({...make(),welcomeTour:{version:1,step:0}},players);const guide=M.tourView(c,{nameKo:"구단"},"overview");assert.match(guide,/첫 경기 준비/);assert.match(guide,/data-onboard-tour="done"/);assert.doesNotMatch(guide,/data-onboard-tour="club"|coach-guide-next|<dialog/);assert.match(M.tourView(c,{nameKo:"구단"},"lineup"),/data-onboard-tour="match"/);assert.equal(M.tourView(M.dismissTour(c),{nameKo:"구단"},"overview"),"");assert.match(M.seasonView(c),/시즌 도전 미션/);M.toggle(c,"season");assert.match(M.seasonView(c),/id="om-body-season" hidden/);});
+

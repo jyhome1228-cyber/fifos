@@ -30,7 +30,9 @@ try {
  await page.getByRole('button',{name:/애슈본 FC/}).click();
  await text('이 구단 선택');
  await text('커리어 시작');
- for(const step of ['club','squad','lineup','match'])await click('[data-onboard-tour="'+step+'"]');
+ await page.locator('.focus-home').waitFor({timeout:30000});
+ assert.equal(await page.locator('dialog.coach-tour-dialog[open]').count(),0,'Onboarding must not block first kickoff');
+ assert.equal(await page.locator('.career-nav button').count(),5);
  await click('[data-action="simulate"]');
  await click('[data-match-view="3d"]');
  await click('[data-action="prematch-next"]');
@@ -110,3 +112,4 @@ try {
  else await page.screenshot({path:'career-3d-qa-failed.png'}).catch(()=>{});
  await browser.close();
 }
+
