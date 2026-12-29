@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Cime della Dora — Aosta</title>
+<path d="M200 10 365 88 350 278 200 390 50 278 35 88Z" fill="#33576F" stroke="#EFE9D9" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 27 348 97 334 270 200 370 66 270 52 97Z" fill="none" stroke="#EFE9D9" stroke-width="2.5" stroke-linejoin="round"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="800" fill="#EFE9D9" text-anchor="middle">
+<text x="200" y="115" font-size="22" letter-spacing="1.4">CIME DELLA DORA</text>
+<text x="200" y="304" font-size="16" letter-spacing="3">AOSTA</text>
+<text x="200" y="327" font-size="14" letter-spacing="2">1931</text>
+</g>
+<!-- The triplet Alpine peaks form an original angular pictogram. The river descends from their valley. -->
+<path d="M77 242 143 164 169 190 200 139 242 193 269 166 323 242H269L242 213 222 232 200 193 179 232 153 208 125 242Z" fill="#EFE9D9"/>
+<path d="m199 243 27 13-34 14 25 10-22 12-18-10 15-9-29-14z" fill="#EFE9D9"/>
+<path d="M81 254h67M252 254h67" stroke="#EFE9D9" stroke-width="3" stroke-linecap="square"/>
+</svg>

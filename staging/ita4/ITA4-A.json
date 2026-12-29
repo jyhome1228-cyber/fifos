@@ -1,0 +1,1786 @@
+{
+  "id": "ITA4-A",
+  "code": "A",
+  "country": "Italy",
+  "city": "Aosta",
+  "cityKo": "아오스타",
+  "name": "Cime della Dora",
+  "nameKo": "치메 델라 도라",
+  "shortName": "CDD",
+  "primaryColor": "#33576F",
+  "secondaryColor": "#EFE9D9",
+  "stadium": {
+    "id": "ITA4-A-STADIUM",
+    "name": "Parco delle Cime",
+    "city": "Aosta",
+    "capacity": 4800,
+    "fictional": true,
+    "nameKo": "파르코 델레 치메",
+    "openedYear": 1962
+  },
+  "targetRating": 60,
+  "crestPlan": "알프스 봉우리·도라강",
+  "foundedYear": 1931,
+  "history": {
+    "summary": "1931년 아오스타의 산악 안내인들과 도라 발테아강 주변 철도 근로자들이 창단한 가상의 축구 구단이다. 세 개의 알프스 봉우리와 굽이치는 강을 상징으로 삼으며 지역 유소년 발굴과 끈기 있는 수비를 중시한다.",
+    "timeline": [
+      {
+        "year": 1931,
+        "event": "치메 델라 도라 창단"
+      },
+      {
+        "year": 1962,
+        "event": "파르코 델레 치메 개장"
+      },
+      {
+        "year": 2009,
+        "event": "아오스타 계곡 유소년 아카데미 설립"
+      },
+      {
+        "year": 2026,
+        "event": "세리에 콰르타 참가 준비"
+      }
+    ],
+    "status": "WORLD_BUILDING_V1",
+    "fictional": true
+  },
+  "historyKo": "아오스타 계곡을 연고로 하는 가상의 구단. 알프스의 설봉과 도라강이 구단 정체성의 기원으로, 지역 기술과 강한 수비 조직력을 중시한다.",
+  "formation": "4-3-3",
+  "kitPlan": {
+    "home": "Deep slate blue body with warm ivory shoulder panels, crew neck and sleeve cuffs",
+    "goalkeeper": "Burnt orange with slate blue collar/cuffs and unbranded white gloves",
+    "primaryColor": "#33576F",
+    "secondaryColor": "#EFE9D9",
+    "goalkeeperColor": "#B64D28",
+    "branding": false,
+    "portraitStyle": "3x3, chest/upper-torso cutout, distinct faces and varied motions; no marks, crests, or sponsor logos",
+    "status": "PORTRAITS_COMPLETE"
+  },
+  "crest": {
+    "primaryPath": "public/assets/crests/ITA4-A.svg",
+    "reversePath": "public/assets/crests/ITA4-A-reverse.svg",
+    "format": "svg",
+    "viewBox": "0 0 400 400",
+    "motif": "Three Alpine peaks and the Dora river",
+    "motifKo": "알프스 세 봉우리·도라강",
+    "shape": "SHIELD",
+    "primaryColor": "#33576F",
+    "status": "DESIGN_V1"
+  },
+  "rivalries": [
+    {
+      "id": "ITA4-RIV-1",
+      "teamIds": [
+        "ITA4-A",
+        "ITA4-B"
+      ],
+      "nameKo": "북서부 산악 더비",
+      "type": "REGIONAL_DERBY"
+    }
+  ],
+  "startingXI": [
+    "ITA4-A-01",
+    "ITA4-A-04",
+    "ITA4-A-02",
+    "ITA4-A-03",
+    "ITA4-A-11",
+    "ITA4-A-05",
+    "ITA4-A-06",
+    "ITA4-A-14",
+    "ITA4-A-09",
+    "ITA4-A-08",
+    "ITA4-A-07"
+  ],
+  "portraitSheets": [
+    {
+      "path": "public/assets/players/ita4/A-01.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 342410,
+      "sha256": "9d0d6f1920a7a00eb2530ee9956bbf648b2267762f11af8a0e486e81be6aae03"
+    },
+    {
+      "path": "public/assets/players/ita4/A-02.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 336252,
+      "sha256": "7892095dfd761c20170be6d6a70745ba2d682572e807e6147b5305a292bdc944"
+    },
+    {
+      "path": "public/assets/players/ita4/A-03.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 340886,
+      "sha256": "c5a7ac6ce16fbeb14ce9daafde653f224071237dbba76ebc9853dfc04e56ff06"
+    }
+  ],
+  "players": [
+    {
+      "id": "ITA4-A-01",
+      "name": "Lorenzo Valtorèn",
+      "nameKo": "로렌초 발토렌",
+      "nationality": "Italy",
+      "squad": 1,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 31,
+      "birthDate": "1995-04-11",
+      "shirtNumber": 1,
+      "overall": 61,
+      "stats": {
+        "diving": 61,
+        "handling": 62,
+        "kicking": 57,
+        "reflexes": 63,
+        "positioning": 57
+      },
+      "heightCm": 188,
+      "weightKg": 84,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "short boxed beard",
+        "bald": false,
+        "skinRgb": [
+          165,
+          122,
+          105
+        ],
+        "hairRgb": [
+          63,
+          50,
+          44
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-02",
+      "name": "Dario Chenaletti",
+      "nameKo": "다리오 케날레티",
+      "nationality": "Italy",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 28,
+      "birthDate": "1998-09-18",
+      "shirtNumber": 4,
+      "overall": 62,
+      "stats": {
+        "pace": 53,
+        "shooting": 34,
+        "passing": 52,
+        "dribbling": 46,
+        "defending": 66,
+        "physical": 73
+      },
+      "heightCm": 186,
+      "weightKg": 80,
+      "preferredFoot": "R",
+      "haircut": 2,
+      "appearance": {
+        "haircut": 2,
+        "hairStyle": "left part",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          174,
+          131,
+          112
+        ],
+        "hairRgb": [
+          26,
+          22,
+          20
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-03",
+      "name": "Yaw Mensah-Dorfa",
+      "nameKo": "야우 멘사 도르파",
+      "nationality": "Ghana",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 25,
+      "birthDate": "2001-03-25",
+      "shirtNumber": 5,
+      "overall": 61,
+      "stats": {
+        "pace": 57,
+        "shooting": 37,
+        "passing": 50,
+        "dribbling": 47,
+        "defending": 64,
+        "physical": 68
+      },
+      "heightCm": 190,
+      "weightKg": 84,
+      "preferredFoot": "R",
+      "haircut": 8,
+      "appearance": {
+        "haircut": 8,
+        "hairStyle": "afro",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          110,
+          90,
+          88
+        ],
+        "hairRgb": [
+          32,
+          31,
+          31
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-04",
+      "name": "Elia Montfleuri",
+      "nameKo": "엘리아 몽플뢰리",
+      "nationality": "Italy",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "age": 21,
+      "birthDate": "2005-08-06",
+      "shirtNumber": 3,
+      "overall": 60,
+      "stats": {
+        "pace": 69,
+        "shooting": 41,
+        "passing": 54,
+        "dribbling": 63,
+        "defending": 59,
+        "physical": 62
+      },
+      "heightCm": 175,
+      "weightKg": 68,
+      "preferredFoot": "L",
+      "haircut": 7,
+      "appearance": {
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          170,
+          124,
+          108
+        ],
+        "hairRgb": [
+          84,
+          56,
+          38
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-05",
+      "name": "Nicolò Faverlino",
+      "nameKo": "니콜로 파베를리노",
+      "nationality": "Italy",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "age": 32,
+      "birthDate": "1994-02-13",
+      "shirtNumber": 6,
+      "overall": 62,
+      "stats": {
+        "pace": 59,
+        "shooting": 53,
+        "passing": 63,
+        "dribbling": 54,
+        "defending": 62,
+        "physical": 66
+      },
+      "heightCm": 180,
+      "weightKg": 77,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "thick moustache",
+        "bald": false,
+        "skinRgb": [
+          174,
+          128,
+          111
+        ],
+        "hairRgb": [
+          63,
+          51,
+          45
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-06",
+      "name": "Tobia Rivaud",
+      "nameKo": "토비아 리보",
+      "nationality": "Italy",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 24,
+      "birthDate": "2002-07-20",
+      "shirtNumber": 8,
+      "overall": 61,
+      "stats": {
+        "pace": 63,
+        "shooting": 52,
+        "passing": 65,
+        "dribbling": 59,
+        "defending": 57,
+        "physical": 61
+      },
+      "heightCm": 177,
+      "weightKg": 73,
+      "preferredFoot": "R",
+      "haircut": 5,
+      "appearance": {
+        "haircut": 5,
+        "hairStyle": "swept",
+        "facialHair": "light stubble",
+        "bald": false,
+        "skinRgb": [
+          186,
+          143,
+          131
+        ],
+        "hairRgb": [
+          57,
+          45,
+          39
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-07",
+      "name": "Yassine Boumellal",
+      "nameKo": "야신 부멜랄",
+      "nationality": "Morocco",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "RW",
+      "secondaryPositions": [
+        "RM",
+        "LW"
+      ],
+      "age": 22,
+      "birthDate": "2004-01-01",
+      "shirtNumber": 7,
+      "overall": 61,
+      "stats": {
+        "pace": 74,
+        "shooting": 54,
+        "passing": 58,
+        "dribbling": 58,
+        "defending": 36,
+        "physical": 56
+      },
+      "heightCm": 173,
+      "weightKg": 67,
+      "preferredFoot": "L",
+      "haircut": 18,
+      "appearance": {
+        "haircut": 18,
+        "hairStyle": "high curls",
+        "facialHair": "goatee",
+        "bald": false,
+        "skinRgb": [
+          178,
+          136,
+          116
+        ],
+        "hairRgb": [
+          37,
+          33,
+          32
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-08",
+      "name": "Samuele Dorsalti",
+      "nameKo": "사무엘레 도르살티",
+      "nationality": "Italy",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "LW",
+        "RW"
+      ],
+      "age": 27,
+      "birthDate": "1999-06-08",
+      "shirtNumber": 9,
+      "overall": 63,
+      "stats": {
+        "pace": 65,
+        "shooting": 68,
+        "passing": 50,
+        "dribbling": 63,
+        "defending": 31,
+        "physical": 61
+      },
+      "heightCm": 184,
+      "weightKg": 80,
+      "preferredFoot": "R",
+      "haircut": 1,
+      "appearance": {
+        "haircut": 1,
+        "hairStyle": "crew",
+        "facialHair": "short beard",
+        "bald": false,
+        "skinRgb": [
+          178,
+          132,
+          113
+        ],
+        "hairRgb": [
+          75,
+          59,
+          49
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-09",
+      "name": "Giacomo Arpillon",
+      "nameKo": "자코모 아르피용",
+      "nationality": "Italy",
+      "squad": 1,
+      "role": "OUTFIELD",
+      "position": "LW",
+      "secondaryPositions": [
+        "LM",
+        "RW"
+      ],
+      "age": 20,
+      "birthDate": "2006-11-15",
+      "shirtNumber": 11,
+      "overall": 60,
+      "stats": {
+        "pace": 71,
+        "shooting": 57,
+        "passing": 56,
+        "dribbling": 59,
+        "defending": 26,
+        "physical": 47
+      },
+      "heightCm": 174,
+      "weightKg": 65,
+      "preferredFoot": "L",
+      "haircut": 9,
+      "appearance": {
+        "haircut": 9,
+        "hairStyle": "waves",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          169,
+          125,
+          99
+        ],
+        "hairRgb": [
+          83,
+          69,
+          63
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-01.webp",
+        "sheet": 1,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "9d0d6f1920a7"
+      }
+    },
+    {
+      "id": "ITA4-A-10",
+      "name": "Ettore Chavernin",
+      "nameKo": "에토레 샤베르닌",
+      "nationality": "Italy",
+      "squad": 2,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 23,
+      "birthDate": "2003-05-22",
+      "shirtNumber": 12,
+      "overall": 58,
+      "stats": {
+        "diving": 57,
+        "handling": 55,
+        "kicking": 59,
+        "reflexes": 61,
+        "positioning": 58
+      },
+      "heightCm": 191,
+      "weightKg": 83,
+      "preferredFoot": "R",
+      "haircut": 1,
+      "appearance": {
+        "haircut": 1,
+        "hairStyle": "crew",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          183,
+          137,
+          121
+        ],
+        "hairRgb": [
+          99,
+          67,
+          47
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-11",
+      "name": "Martino Levassor",
+      "nameKo": "마르티노 르바소르",
+      "nationality": "Italy",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "age": 26,
+      "birthDate": "2000-10-03",
+      "shirtNumber": 2,
+      "overall": 61,
+      "stats": {
+        "pace": 71,
+        "shooting": 35,
+        "passing": 58,
+        "dribbling": 60,
+        "defending": 64,
+        "physical": 55
+      },
+      "heightCm": 178,
+      "weightKg": 72,
+      "preferredFoot": "R",
+      "haircut": 17,
+      "appearance": {
+        "haircut": 17,
+        "hairStyle": "fringe",
+        "facialHair": "moustache",
+        "bald": false,
+        "skinRgb": [
+          175,
+          130,
+          105
+        ],
+        "hairRgb": [
+          48,
+          45,
+          43
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-12",
+      "name": "Arben Kelmendaj",
+      "nameKo": "아르벤 켈멘다이",
+      "nationality": "Albania",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 30,
+      "birthDate": "1996-04-10",
+      "shirtNumber": 15,
+      "overall": 58,
+      "stats": {
+        "pace": 52,
+        "shooting": 24,
+        "passing": 46,
+        "dribbling": 44,
+        "defending": 65,
+        "physical": 65
+      },
+      "heightCm": 189,
+      "weightKg": 86,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "full beard",
+        "bald": true,
+        "skinRgb": [
+          170,
+          129,
+          114
+        ],
+        "hairRgb": [
+          170,
+          129,
+          114
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-13",
+      "name": "Emilio Valgriset",
+      "nameKo": "에밀리오 발그리세",
+      "nationality": "Italy",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "age": 20,
+      "birthDate": "2006-09-17",
+      "shirtNumber": 16,
+      "overall": 57,
+      "stats": {
+        "pace": 66,
+        "shooting": 32,
+        "passing": 53,
+        "dribbling": 58,
+        "defending": 57,
+        "physical": 59
+      },
+      "heightCm": 176,
+      "weightKg": 68,
+      "preferredFoot": "L",
+      "haircut": 7,
+      "appearance": {
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          177,
+          132,
+          113
+        ],
+        "hairRgb": [
+          78,
+          62,
+          52
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-14",
+      "name": "Cesare Fenillod",
+      "nameKo": "체사레 페닐로",
+      "nationality": "Italy",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 29,
+      "birthDate": "1997-03-24",
+      "shirtNumber": 10,
+      "overall": 61,
+      "stats": {
+        "pace": 61,
+        "shooting": 51,
+        "passing": 60,
+        "dribbling": 66,
+        "defending": 58,
+        "physical": 64
+      },
+      "heightCm": 182,
+      "weightKg": 76,
+      "preferredFoot": "R",
+      "haircut": 11,
+      "appearance": {
+        "haircut": 11,
+        "hairStyle": "bun",
+        "facialHair": "short beard",
+        "bald": false,
+        "skinRgb": [
+          165,
+          120,
+          97
+        ],
+        "hairRgb": [
+          69,
+          59,
+          57
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-15",
+      "name": "Malick Besset",
+      "nameKo": "말리크 베세",
+      "nationality": "France",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "age": 24,
+      "birthDate": "2002-08-05",
+      "shirtNumber": 18,
+      "overall": 59,
+      "stats": {
+        "pace": 56,
+        "shooting": 58,
+        "passing": 63,
+        "dribbling": 62,
+        "defending": 34,
+        "physical": 50
+      },
+      "heightCm": 179,
+      "weightKg": 74,
+      "preferredFoot": "R",
+      "haircut": 13,
+      "appearance": {
+        "haircut": 13,
+        "hairStyle": "cornrows",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          142,
+          107,
+          95
+        ],
+        "hairRgb": [
+          85,
+          77,
+          79
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-16",
+      "name": "Davide Rochemont",
+      "nameKo": "다비데 로슈몽",
+      "nationality": "Italy",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "RM",
+      "secondaryPositions": [
+        "RW"
+      ],
+      "age": 25,
+      "birthDate": "2001-02-12",
+      "shirtNumber": 17,
+      "overall": 59,
+      "stats": {
+        "pace": 66,
+        "shooting": 52,
+        "passing": 59,
+        "dribbling": 61,
+        "defending": 39,
+        "physical": 56
+      },
+      "heightCm": 175,
+      "weightKg": 70,
+      "preferredFoot": "R",
+      "haircut": 3,
+      "appearance": {
+        "haircut": 3,
+        "hairStyle": "right part",
+        "facialHair": "curled moustache",
+        "bald": false,
+        "skinRgb": [
+          171,
+          130,
+          110
+        ],
+        "hairRgb": [
+          45,
+          42,
+          41
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-17",
+      "name": "Ruggero Belprat",
+      "nameKo": "루제로 벨프라",
+      "nationality": "Italy",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "LW",
+        "RW"
+      ],
+      "age": 31,
+      "birthDate": "1995-07-19",
+      "shirtNumber": 19,
+      "overall": 60,
+      "stats": {
+        "pace": 61,
+        "shooting": 63,
+        "passing": 44,
+        "dribbling": 59,
+        "defending": 28,
+        "physical": 66
+      },
+      "heightCm": 186,
+      "weightKg": 82,
+      "preferredFoot": "R",
+      "haircut": 4,
+      "appearance": {
+        "haircut": 4,
+        "hairStyle": "textured",
+        "facialHair": "reddish beard",
+        "bald": false,
+        "skinRgb": [
+          171,
+          129,
+          114
+        ],
+        "hairRgb": [
+          82,
+          71,
+          63
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-18",
+      "name": "Flavio Prazion",
+      "nameKo": "플라비오 프라치온",
+      "nationality": "Italy",
+      "squad": 2,
+      "role": "OUTFIELD",
+      "position": "LM",
+      "secondaryPositions": [
+        "LW"
+      ],
+      "age": 19,
+      "birthDate": "2007-01-26",
+      "shirtNumber": 20,
+      "overall": 56,
+      "stats": {
+        "pace": 63,
+        "shooting": 47,
+        "passing": 58,
+        "dribbling": 60,
+        "defending": 34,
+        "physical": 44
+      },
+      "heightCm": 172,
+      "weightKg": 65,
+      "preferredFoot": "L",
+      "haircut": 17,
+      "appearance": {
+        "haircut": 17,
+        "hairStyle": "fringe",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          157,
+          113,
+          87
+        ],
+        "hairRgb": [
+          68,
+          60,
+          57
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-02.webp",
+        "sheet": 2,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "7892095dfd76"
+      }
+    },
+    {
+      "id": "ITA4-A-19",
+      "name": "Adriano Vercellet",
+      "nameKo": "아드리아노 베르첼레",
+      "nationality": "Italy",
+      "squad": 3,
+      "role": "GK",
+      "position": "GK",
+      "secondaryPositions": [],
+      "age": 35,
+      "birthDate": "1991-06-07",
+      "shirtNumber": 22,
+      "overall": 55,
+      "stats": {
+        "diving": 51,
+        "handling": 53,
+        "kicking": 50,
+        "reflexes": 63,
+        "positioning": 55
+      },
+      "heightCm": 190,
+      "weightKg": 87,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "salt-and-pepper moustache",
+        "bald": false,
+        "skinRgb": [
+          170,
+          134,
+          116
+        ],
+        "hairRgb": [
+          89,
+          82,
+          78
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    },
+    {
+      "id": "ITA4-A-20",
+      "name": "Manlio Rossellet",
+      "nameKo": "만리오 로셀레",
+      "nationality": "Italy",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CB",
+      "secondaryPositions": [
+        "CDM"
+      ],
+      "age": 24,
+      "birthDate": "2002-11-14",
+      "shirtNumber": 23,
+      "overall": 58,
+      "stats": {
+        "pace": 49,
+        "shooting": 31,
+        "passing": 51,
+        "dribbling": 49,
+        "defending": 58,
+        "physical": 72
+      },
+      "heightCm": 187,
+      "weightKg": 82,
+      "preferredFoot": "R",
+      "haircut": 2,
+      "appearance": {
+        "haircut": 2,
+        "hairStyle": "left part",
+        "facialHair": "ginger beard",
+        "bald": false,
+        "skinRgb": [
+          175,
+          132,
+          118
+        ],
+        "hairRgb": [
+          119,
+          84,
+          57
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    },
+    {
+      "id": "ITA4-A-21",
+      "name": "Mamadou Dianté",
+      "nameKo": "마마두 디안테",
+      "nationality": "Senegal",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "RB",
+      "secondaryPositions": [
+        "RM"
+      ],
+      "age": 22,
+      "birthDate": "2004-05-21",
+      "shirtNumber": 24,
+      "overall": 57,
+      "stats": {
+        "pace": 68,
+        "shooting": 33,
+        "passing": 55,
+        "dribbling": 52,
+        "defending": 60,
+        "physical": 52
+      },
+      "heightCm": 179,
+      "weightKg": 72,
+      "preferredFoot": "R",
+      "haircut": 15,
+      "appearance": {
+        "haircut": 15,
+        "hairStyle": "twists",
+        "facialHair": "thin chin beard",
+        "bald": false,
+        "skinRgb": [
+          105,
+          82,
+          72
+        ],
+        "hairRgb": [
+          35,
+          30,
+          27
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 0,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    },
+    {
+      "id": "ITA4-A-22",
+      "name": "Enea Boschevin",
+      "nameKo": "에네아 보스케빈",
+      "nationality": "Italy",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "LB",
+      "secondaryPositions": [
+        "LM"
+      ],
+      "age": 23,
+      "birthDate": "2003-10-02",
+      "shirtNumber": 25,
+      "overall": 57,
+      "stats": {
+        "pace": 59,
+        "shooting": 36,
+        "passing": 59,
+        "dribbling": 60,
+        "defending": 61,
+        "physical": 50
+      },
+      "heightCm": 177,
+      "weightKg": 69,
+      "preferredFoot": "L",
+      "haircut": 10,
+      "appearance": {
+        "haircut": 10,
+        "hairStyle": "long",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          163,
+          126,
+          107
+        ],
+        "hairRgb": [
+          64,
+          56,
+          51
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 3,
+        "row": 1,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    },
+    {
+      "id": "ITA4-A-23",
+      "name": "Leandro Forclaz",
+      "nameKo": "레안드로 포르클라",
+      "nationality": "Italy",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CDM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "age": 30,
+      "birthDate": "1996-04-09",
+      "shirtNumber": 26,
+      "overall": 58,
+      "stats": {
+        "pace": 58,
+        "shooting": 47,
+        "passing": 58,
+        "dribbling": 54,
+        "defending": 62,
+        "physical": 59
+      },
+      "heightCm": 181,
+      "weightKg": 77,
+      "preferredFoot": "R",
+      "haircut": 7,
+      "appearance": {
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "thick moustache",
+        "bald": false,
+        "skinRgb": [
+          183,
+          143,
+          125
+        ],
+        "hairRgb": [
+          46,
+          40,
+          37
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 4,
+        "row": 1,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    },
+    {
+      "id": "ITA4-A-24",
+      "name": "Aldo Verchinet",
+      "nameKo": "알도 베르키네",
+      "nationality": "Italy",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CM",
+      "secondaryPositions": [
+        "CDM",
+        "CAM"
+      ],
+      "age": 21,
+      "birthDate": "2005-09-16",
+      "shirtNumber": 27,
+      "overall": 57,
+      "stats": {
+        "pace": 54,
+        "shooting": 52,
+        "passing": 63,
+        "dribbling": 58,
+        "defending": 52,
+        "physical": 55
+      },
+      "heightCm": 176,
+      "weightKg": 70,
+      "preferredFoot": "R",
+      "haircut": 17,
+      "appearance": {
+        "haircut": 17,
+        "hairStyle": "fringe",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          174,
+          139,
+          119
+        ],
+        "hairRgb": [
+          147,
+          126,
+          105
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 5,
+        "row": 1,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 418,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    },
+    {
+      "id": "ITA4-A-25",
+      "name": "Caio Vieira Nobre",
+      "nameKo": "카이우 비에이라 노브리",
+      "nationality": "Brazil",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "CAM",
+      "secondaryPositions": [
+        "CM"
+      ],
+      "age": 23,
+      "birthDate": "2003-03-23",
+      "shirtNumber": 28,
+      "overall": 58,
+      "stats": {
+        "pace": 58,
+        "shooting": 63,
+        "passing": 57,
+        "dribbling": 60,
+        "defending": 23,
+        "physical": 46
+      },
+      "heightCm": 175,
+      "weightKg": 71,
+      "preferredFoot": "R",
+      "haircut": 8,
+      "appearance": {
+        "haircut": 8,
+        "hairStyle": "afro",
+        "facialHair": "goatee",
+        "bald": false,
+        "skinRgb": [
+          168,
+          129,
+          115
+        ],
+        "hairRgb": [
+          50,
+          39,
+          34
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 6,
+        "row": 2,
+        "column": 0,
+        "crop": {
+          "x": 0,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    },
+    {
+      "id": "ITA4-A-26",
+      "name": "Bruno Raviondi",
+      "nameKo": "브루노 라비온디",
+      "nationality": "Italy",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "ST",
+      "secondaryPositions": [
+        "LW",
+        "RW"
+      ],
+      "age": 26,
+      "birthDate": "2000-08-04",
+      "shirtNumber": 29,
+      "overall": 59,
+      "stats": {
+        "pace": 62,
+        "shooting": 61,
+        "passing": 47,
+        "dribbling": 57,
+        "defending": 31,
+        "physical": 64
+      },
+      "heightCm": 185,
+      "weightKg": 81,
+      "preferredFoot": "R",
+      "haircut": 0,
+      "appearance": {
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "short stubble",
+        "bald": false,
+        "skinRgb": [
+          172,
+          128,
+          108
+        ],
+        "hairRgb": [
+          77,
+          64,
+          56
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 7,
+        "row": 2,
+        "column": 1,
+        "crop": {
+          "x": 418,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    },
+    {
+      "id": "ITA4-A-27",
+      "name": "Loris Granvillaz",
+      "nameKo": "로리스 그랑빌라",
+      "nationality": "Italy",
+      "squad": 3,
+      "role": "OUTFIELD",
+      "position": "RW",
+      "secondaryPositions": [
+        "RM",
+        "LW"
+      ],
+      "age": 19,
+      "birthDate": "2007-02-11",
+      "shirtNumber": 30,
+      "overall": 56,
+      "stats": {
+        "pace": 65,
+        "shooting": 57,
+        "passing": 46,
+        "dribbling": 56,
+        "defending": 29,
+        "physical": 47
+      },
+      "heightCm": 173,
+      "weightKg": 66,
+      "preferredFoot": "R",
+      "haircut": 2,
+      "appearance": {
+        "haircut": 2,
+        "hairStyle": "left part",
+        "facialHair": "clean shaven",
+        "bald": false,
+        "skinRgb": [
+          165,
+          123,
+          104
+        ],
+        "hairRgb": [
+          95,
+          78,
+          62
+        ],
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+      },
+      "portrait": {
+        "path": "public/assets/players/ita4/A-03.webp",
+        "sheet": 3,
+        "index": 8,
+        "row": 2,
+        "column": 2,
+        "crop": {
+          "x": 836,
+          "y": 836,
+          "width": 418,
+          "height": 418
+        },
+        "sheetWidth": 1254,
+        "sheetHeight": 1254,
+        "assetVersion": "c5a7ac6ce16f"
+      }
+    }
+  ],
+  "strength": {
+    "rating": 59.1,
+    "startingXI": 61.2,
+    "bench": 57.6,
+    "attack": 61.3,
+    "midfield": 61.3,
+    "defence": 61,
+    "goalkeeper": 61,
+    "tier": "MID_TABLE",
+    "rank": 1,
+    "rankStatus": "PROVISIONAL"
+  },
+  "assetStatus": {
+    "roster": "COMPLETE",
+    "portraitSheets": "COMPLETE",
+    "crest": "COMPLETE",
+    "review": "STAGED_ONLY",
+    "active": false,
+    "palette": "STAGED_CARD_SAMPLES"
+  }
+}
