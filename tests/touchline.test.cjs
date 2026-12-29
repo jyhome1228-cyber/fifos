@@ -279,3 +279,42 @@ test('Coach uses the latest completed ten minutes and never counts unannounced s
   assert.equal(TL.signal(s,v,12,'balanced')?.key,'counter');
   assert.equal(TL.signal(s,v,21,'balanced')?.key,'press');
 });
+
+test('Two changes a minute apart do not leave a misleading comparison on screen', () => {
+  const n=touchlineNode(),s=session({minute:26,spatialProgress:1,changes:[order(19),order(20)],fixture:{report:report()},...TL.preset('press',T.DEFAULT)});
+  TL.update(n,s,visible());
+  assert.equal(n.dataset.mode,'applied');
+  assert.match(n.querySelector('[data-tl-message]').textContent,/비교할 시간/);
+});
+
+test('Live ambience backs off on network errors and never sends an HTTP error page to the audio decoder', async () => {
+  const vm=require('node:vm'),fs=require('node:fs');
+  let now=0,tick,click,decodes=0,attempts=0;
+  const session={quick:false};
+  class AudioContext {
+    state='running';
+    currentTime=0;
+    decodeAudioData(){decodes++;return Promise.resolve({});}
+  }
+  const context={
+    URL,AudioContext,performance:{now:()=>now},localStorage:{getItem:()=>null},
+    document:{currentScript:{src:'https://game.invalid/stadium-audio.js'},getElementById:()=>null,
+      addEventListener(type,fn){if(type==='click')click=fn;}},
+    window:{AudioContext,addEventListener(){}},setInterval(fn){tick=fn;},
+    fetch:async url=>{
+      let status=404;
+      if(url.pathname.endsWith('stands8.mp3'))status=++attempts===1?503:404;
+      return {ok:false,status,arrayBuffer(){throw Error('Unexpected download');}};
+    }
+  };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../game/stadium-audio.js'),'utf8'),context);
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  context.window.ForzaStadium.watch(()=>session,()=>'live');
+  click({target:{}});await flush();
+  for(now=250;now<5000;now+=250){tick();await flush();}
+  assert.equal(attempts,1);
+  tick();await flush();assert.equal(attempts,2);
+  for(now=5250;now<65000;now+=250){tick();await flush();}
+  assert.equal(attempts,2);tick();await flush();assert.equal(attempts,3);
+  assert.equal(decodes,0);
+});

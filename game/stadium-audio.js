@@ -6,8 +6,20 @@
  const CROWD_LEVEL=.155;
  const tracks={kickoff:"offside",pip:"pip8",crowd:"stands8"};
  const allowed=()=>on&&!document.hidden;
+ // Background sync runs every 250ms. A missing sound must not trigger
+ // a download and decoder submission on each tick.
+ const retryAt=new Map(),delays=new Map();
  function load(id){
-  return buffers[id]??=fetch(new URL((tracks[id]||id)+".mp3",root)).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(b=>decoded[id]=b).catch(()=>{delete buffers[id]});
+  if(performance.now()<(retryAt.get(id)||0))return;
+  return buffers[id]??=fetch(new URL((tracks[id]||id)+".mp3",root)).then(r=>{
+   if(r.ok===false)throw Object.assign(Error("Sound unavailable"),{status:r.status});
+   return r.arrayBuffer();
+  }).then(b=>ctx.decodeAudioData(b)).then(b=>{
+   delays.delete(id);retryAt.delete(id);return decoded[id]=b;
+  }).catch(error=>{
+   const wait=error?.status===404?60000:Math.min(60000,(delays.get(id)||2500)*2);
+   delays.set(id,wait);retryAt.set(id,performance.now()+wait);delete buffers[id];
+  });
  }
  function unlock(){
   if(!allowed()||!window.AudioContext)return;

@@ -112,6 +112,9 @@
    const a=review(s.fixture.report,us,orders,orders.length-1,m);
    if(a){stamp="전후 각 "+a.length+"분";message=a.first+"　"+a.second;mode="impact";}
    else if(since<0)message="다음 플레이부터 적용됩니다.";
+   else if(last.minute-(orders.at(-2)?.minute||0)<4||last.minute>87){
+    stamp="적용";message="비교할 시간이 짧아 전술만 표시합니다.";
+   }
   }
   node.dataset.mode=mode;
   const put=(selector,text)=>{const n=node.querySelector(selector);if(n.textContent!==text)n.textContent=text;};
