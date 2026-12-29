@@ -30,7 +30,7 @@ try{
  await page.waitForFunction(()=>typeof state!=='undefined'&&state.page==='account'&&leagues.some(l=>l.id==='ENG3'&&l.ready),null,{timeout:120000});
  if(mode==='local'){await click('[data-account-action="local"]');}
  else{
-  if(mode==='real')await page.waitForFunction(()=>typeof accountApi!=='undefined'&&accountInfo().phase==='guest',null,{timeout:60000});
+  if(mode==='real')await page.waitForFunction(()=>typeof accountApi!=='undefined'&&accountInfo().phase==='signedout',null,{timeout:60000});
   await click('[data-account-action="toggle"]');
   await page.locator('#account-email').fill('forza-guide-qa-'+device+'-'+Date.now()+'@example.com');
   const pw='QA-Guide-'+Date.now()+'-X!';await page.locator('#account-password').fill(pw);await page.locator('#account-confirm').fill(pw);
