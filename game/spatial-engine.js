@@ -961,7 +961,11 @@
    const bounce=w?.lastPass?.from===q.id&&w.time-w.lastPass.time<4&&gain<3;
    const recycle=bounce&&!cutback?(free?12:5):0;
    const outlet=facing>42&&facing<80&&Math.abs(p.y-34)<13&&front(q)&&Math.abs(point.y-p.y)>8&&space>4&&gain> -9?7.0:0;
-   const intent=p.detail.approach==="counter"?gain*.22:p.detail.approach==="possession"?-Math.max(0,len-15)*.21+Math.min(clearance,9)*.30:0;
+   // A fast build-up favours a runner in a real lane. Keep the safety
+   // outlet against a closed press and respect explicit short passing.
+   const verticalLane=!short&&p.detail.tempo==="fast"&&space>3.5&&clearance>2.5&&gain>4;
+   const intent=p.detail.approach==="counter"?gain*.22:p.detail.approach==="possession"?-Math.max(0,len-15)*.21+Math.min(clearance,9)*.30:
+    verticalLane?Math.min(gain,18)*(breaking?.21:.11):0;
    // Softer distance preference keeps long switches available if the short lane is blocked.
    const range=direct?23:short?11:16,extraDistance=Math.max(0,Math.sqrt(l2)-range);
    // Judge the final lead point, not just the receiver's starting position.
@@ -1101,11 +1105,14 @@
    const option=passChoice(p,mates,opponents,rng,w,c=>c.q.id===run.runner&&c.q.vx*p.dir>1.3&&depth(c.q,p.dir)<=Math.max(bd,line)-.18&&c.gain>5&&c.len<29&&(c.clearance>2.45||p.pass>=72&&c.len>13&&c.clearance>1.9&&c.space>4.5)&&c.space>3.0);
    if(option){executePass(w,p,option,rng,"침투 스루패스");return true;}
   }
-  const fast=w.counter?.source&&w.counter.side===p.side&&w.time<w.counter.until&&!w.counter.released;
+  // Look up early after winning the ball. The pivot can start a break
+  // if forwards are marked, but the usual clearance and space still apply.
+  const fast=w.counter?.side===p.side&&w.time<w.counter.until&&!w.counter.released&&
+   (w.counter.source||p.detail.approach==="counter"&&p.detail.tempo!=="slow");
   if(p.hold<(fast?.25:.35)||bd>85||p.duel?.duration)return false;
   if(w.counter?.side===p.side&&w.time<w.counter.until&&!w.counter.released&&p.hold<.75){
    const outlet=passChoice(p,mates,opponents,rng,w,c=>(front(c.q)||fast&&c.q.row===2)&&c.gain>8&&c.len<(fast?38:34)&&c.clearance>2.3&&c.space>3.5);
-   if(outlet){w.counter={...w.counter,released:true};executePass(w,p,outlet,rng,"역습 전진 패스");if(fast)w.lastStrike.breakFrom=w.counter.source;return true;}
+   if(outlet){w.counter={...w.counter,released:true};executePass(w,p,outlet,rng,"역습 전진 패스");if(w.counter?.source)w.lastStrike.breakFrom=w.counter.source;return true;}
   }
   if(bd>34&&pressure<6.3&&p.hold<1&&p.vx*p.dir>.2&&
      (!last?.wall||w.time-last.time>1.8)&&!stalledAttack(w,p)&&w.time-(w.lastCombination??-10)>4.4){
@@ -1802,7 +1809,13 @@
    if(w.counter?.side===p.side&&w.time<w.counter.until&&front(p)&&bd<75){
     tx+=Math.min(5,(w.counter.until-w.time)*2);
    }
-   if(p.detail.approach==="counter"&&row>=2)tx+=3;else if(p.detail.approach==="possession"&&row>=2)tx-=2;
+   // On a turnover, release the striker and the far winger rather than
+   // pushing the holding midfielder forward along with the whole unit.
+   if(p.detail.approach==="counter"&&row>=2){
+    const turn=w.counter?.side===p.side&&w.time<w.counter.until&&!w.restart&&bd<73;
+    const runner=p.position==="ST"||p.position==="CF"||wing(p)&&(p.ay-34)*(b.y-34)<0;
+    if(front(p))tx+=turn&&runner?3+Math.min(5,(w.counter.until-w.time)*2):3;
+   }else if(p.detail.approach==="possession"&&row>=2)tx-=2;
    if(p.detail.direction!=="free"&&row>=2&&bd<80){const bias=p.detail.direction==="center"?34:p.detail.direction==="left"?34-15*d:34+15*d;ty=lerp(ty,bias,.12);}
    if(/^(LB|RB|LWB|RWB)$/.test(p.position)){if(p.detail.fullbacks==="stay")tx=Math.min(tx,Math.max(16,bd-18));else if(p.detail.fullbacks==="overlap")tx=Math.max(tx,Math.min(84,bd+3));}
    // Role instructions affect the actual support lane, not just the scorecard.
@@ -1842,6 +1855,11 @@
   }
   if(!own&&!w.restart&&row>1&&bd>37&&p.detail.pressing==="high"){
    tx+=clamp(bd-tx,0,10);ty=lerp(ty,b.y,.31);
+  }
+  // Compress midfield behind an active press, leaving space behind
+  // the backs. Drop the step as the carrier advances or the team tires.
+  if(!own&&!w.restart&&row===1&&bd>48&&p.detail.pressing==="high"&&p.detail.line==="high"&&owner){
+   tx+=clamp((bd-48)*.2,0,2.5)*clamp((p.fatigue-58)/30,0,1);
   }
   // With low pressure, the second midfielder screens the return lane
   // instead of chasing the same touch as the first defender.
@@ -2645,7 +2663,9 @@
   }
   // Low pressure holds shape outside the defensive third until the ball comes close.
   const individual=owner&&orderAgainst(owner,sides[defend]);
-  const hold=owner&&!individual?.press&&first?.detail.pressing==="low"&&depth(b,first.dir)>32&&distance(first,b)>5.5;
+  const block=first?.detail.line==="deep"&&first.detail.approach==="counter"&&first.detail.pressing!=="high"&&
+   depth(b,first.dir)>55&&closest>8&&flow(w,defend).press<.42;
+  const hold=owner&&!individual?.press&&(block||first?.detail.pressing==="low"&&depth(b,first.dir)>32&&closest>5.5);
   const beaten=first&&w.missed?.id===first.id&&w.time-w.missed.time<.44;
   const press=hold?null:beaten?second:first,cover=beaten?null:second;
   const doubleCover=owner&&cover&&(dangerousCarrier(owner)||owner.vx*cover.dir< -2)&&depth(b,cover.dir)<38&&backup<17;

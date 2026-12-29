@@ -5,6 +5,8 @@ on:
       - 'game/**'
       - 'tests/phase1-career-browser.test.cjs'
       - 'tests/management-browser.test.cjs'
+      - 'tests/phase3-*.test.cjs'
+      - 'tests/touchline.test.cjs'
       - '.github/workflows/career-focus-qa.yml'
   workflow_dispatch:
 jobs:
@@ -31,6 +33,11 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/career-http.log 2>&1 &
           node tests/management-browser.test.cjs
           node tests/phase1-career-browser.test.cjs
+      - if: matrix.width == 1363
+        run: node --test tests/phase3-tactics.test.cjs tests/phase3-live-orders.test.cjs tests/touchline.test.cjs
+      - run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 > /tmp/touchline-http.log 2>&1 &
+          CAREER_QA_URL=http://127.0.0.1:8766 node tests/phase3-browser.test.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -38,4 +45,5 @@ jobs:
           path: |
             phase1-*.png
             management-*.png
+            phase3-*.png
           if-no-files-found: warn

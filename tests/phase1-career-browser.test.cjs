@@ -24,13 +24,13 @@ async function metrics(p){
   start:(()=>{const b=document.querySelector('.focus-home [data-action="simulate"]');if(!b)return null;const r=b.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}})()
  }));
 }
-async function openDirect(p){
+async function openDirect(p,mode='2d',prefix='phase1'){
  const btn=p.locator('.focus-home [data-action="simulate"], .career-content [data-action="simulate"]').filter({visible:true}).first();
  await btn.click(); await wait(p,'.pm-shell [data-action="prematch-next"]');
- const view=p.locator('.pm-shell [data-match-view="2d"]').first(); if(await view.isVisible())await view.click();
+ const view=p.locator('.pm-shell [data-match-view="'+mode+'"]').first(); if(await view.isVisible())await view.click();
  await p.locator('.pm-shell [data-action="prematch-next"]').click();
  await wait(p,'.pm-shell [data-pm-stage="1"]');
- await p.screenshot({path:out+'/phase1-lineup-'+(p.viewportSize()?.width||0)+'.png'});
+ await p.screenshot({path:out+'/'+prefix+'-lineup-'+(p.viewportSize()?.width||0)+'.png'});
  const toggle=p.locator('.pm-shell [data-action="prematch-away"]'); if(await toggle.isVisible())await toggle.click();
  const home=p.locator('.pm-shell [data-action="prematch-home"]'); if(await home.isVisible())await home.click();
  await p.locator('.pm-shell [data-action="prematch-next"]').click(); await wait(p,'.pm-shell [data-action="prematch-kickoff"]');
@@ -108,6 +108,7 @@ async function run(browser,w){
  }catch(e){console.error('FAIL',w,e.stack); console.error('PAGE ERRORS',errors); try{await p.screenshot({path:out+'/phase1-error-'+w+'.png'});console.error((await p.locator('body').innerText()).slice(0,2000))}catch{} throw e}
  finally{await p.close()}
 }
-(async()=>{const opt={headless:true,args:['--no-sandbox','--disable-dev-shm-usage']};if(process.env.CHROMIUM_EXECUTABLE)opt.executablePath=process.env.CHROMIUM_EXECUTABLE;
+module.exports={ready,createCareer,openDirect};
+if(require.main===module)(async()=>{const opt={headless:true,args:['--no-sandbox','--disable-dev-shm-usage']};if(process.env.CHROMIUM_EXECUTABLE)opt.executablePath=process.env.CHROMIUM_EXECUTABLE;
  for(const w of dims){const browser=await chromium.launch(opt);try{await run(browser,w)}catch(e){process.exitCode=1}finally{await browser.close()}}
 })().catch(e=>{console.error(e);process.exitCode=1});

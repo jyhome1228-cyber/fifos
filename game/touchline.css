@@ -1,0 +1,69 @@
+/* Keep the pitch and three team instructions together, outside the match tabs. */
+#game-app #live-broadcast #touchline{min-width:0;align-self:start;background:#fff;color:#14283f;border:1px solid #cdd6e0;padding:10px;letter-spacing:-.03em}
+#touchline .tl-head{display:flex;align-items:center;gap:8px;min-height:54px;margin-bottom:8px}
+#game-app #touchline .assistant-face{flex:none;width:38px;height:44px;border:0;border-radius:0;background-color:#e6ebf1}
+#touchline .tl-note{flex:1;min-width:0}
+#touchline .tl-note>div{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;line-height:17px}
+#touchline .tl-note strong{font-size:13px;font-weight:800}
+#touchline .tl-note span{font-size:11px;color:#295b88;font-weight:700}
+#touchline .tl-note p{margin:3px 0 0;font-size:12px;line-height:17px;word-break:keep-all;overflow-wrap:anywhere;color:#344862;font-variant-numeric:tabular-nums}
+#touchline .tl-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#game-app #touchline button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;border:1px solid #bccbd9;border-radius:0;box-shadow:none;min-width:0;min-height:46px;padding:4px;background:#fff;color:#1a3452;font-size:12px;font-weight:700;line-height:1.25;letter-spacing:-.03em;cursor:pointer;touch-action:manipulation}
+#game-app #touchline [hidden]{display:none}
+#game-app #touchline .tl-head button{min-height:40px;border:0;color:#1e4b78;text-decoration:underline;text-underline-offset:3px;font-size:11px;padding:2px}
+#touchline .tl-options strong{font-size:13px;font-weight:800}
+#touchline .tl-options span{font-size:11px;font-weight:500;opacity:.84}
+#game-app #touchline button[data-suggested]{box-shadow:inset 0 0 0 1px #3075b3;border-color:#3075b3;background:#eef6ff;color:#174f84}
+#game-app #touchline button[aria-pressed=true]{border-color:#152e4b;background:#152e4b;color:#fff}
+#game-app #touchline button:disabled{cursor:default;opacity:.67}
+#game-app #touchline button:focus-visible,#live-broadcast .tl-detail > summary:focus-visible{outline:2px solid #347bc3;outline-offset:2px}
+@media(hover:hover){#game-app #touchline button:enabled:hover{border-color:#347bc3}}
+#live-broadcast .tl-detail > summary,.tl-recap summary{font-size:13px;color:#182f4b;font-weight:800;line-height:18px;cursor:pointer;padding:12px 2px}
+#live-broadcast .tl-detail > summary span,.tl-recap b{color:#315b82;font-weight:700;font-size:12px}
+#live-broadcast .tl-detail > summary span{float:right}
+#live-broadcast #broadcast-command .broadcast-command{padding:0 10px 10px;gap:0}
+#live-broadcast #broadcast-command .broadcast-command-actions{margin:0}
+#live-broadcast .tl-detail[open]{padding-bottom:12px}
+.tl-recap{margin:8px 0;background:#fff;border:1px solid #d1dae4;padding:0 14px;color:#142d49}
+.tl-recap ol{padding:0;margin:0;list-style:none}
+.tl-recap li{border-top:1px solid #e4e9ef;font-size:12px;line-height:1.6;padding:9px 0;display:flex;justify-content:space-between;column-gap:15px;flex-wrap:wrap}
+.tl-recap li span{font-variant-numeric:tabular-nums;color:#385572;word-break:keep-all}
+@media(min-width:901px){
+ #game-app #live-broadcast .broadcast-layout:has(>#touchline){grid-template-rows:auto auto 1fr}
+ #game-app #live-broadcast .broadcast-layout>.broadcast-left{grid-column:1;grid-row:1/4!important}
+ #game-app #live-broadcast .broadcast-layout>#touchline{grid-column:2;grid-row:2}
+ #game-app #live-broadcast .broadcast-layout>.broadcast-right{grid-column:2;grid-row:3!important}
+ #game-app #live-broadcast #broadcast-command{order:-1}
+}
+@media(max-width:900px){
+ #game-app #live-broadcast .broadcast-layout>#touchline{grid-column:1;grid-row:3;padding:7px 8px 8px}
+ #touchline .tl-head{min-height:54px;margin-bottom:5px}
+ #game-app #live-broadcast .broadcast-layout>.broadcast-right{grid-column:1;grid-row:4!important}
+ #game-app #live-broadcast .broadcast-layout #broadcast-manager{grid-row:5}
+ #game-app #live-broadcast .broadcast-layout .broadcast-analysis{grid-row:6!important}
+ #game-app #live-broadcast .broadcast-layout .broadcast-officials{grid-row:7}
+}
+@media(max-width:760px){
+ #game-app #live-broadcast .broadcast-layout>.mobile-play-nav{grid-row:4}
+ #game-app #live-broadcast .broadcast-layout :is(.broadcast-right,.broadcast-analysis){grid-row:5!important}
+ #game-app #live-broadcast .broadcast-layout #broadcast-manager{grid-row:6}
+}
+@media(max-width:600px){
+ #game-app #live-broadcast .broadcast-layout:has(>#touchline){gap:7px}
+ #game-app #live-broadcast .broadcast-layout>.broadcast-event-dock{--event-square:80px;min-height:82px}
+ #game-app #live-broadcast .broadcast-event-status{padding-block:6px}
+ #game-app #live-broadcast .broadcast-topbar{padding-block:6px}
+ #game-app #live-broadcast .broadcast-event-dock .player-event-info{padding-block:4px}
+ #game-app #live-broadcast .broadcast-event-dock .event-photo-number{font-size:54px}
+ #game-app #live-broadcast .broadcast-pitch-card{padding-block:5px}
+}
+@media(max-width:360px){
+ #game-app #touchline .assistant-face{width:29px;height:34px}
+ #touchline .tl-head{gap:5px}
+ #touchline .tl-note p{font-size:11px}
+ #touchline .tl-options strong{font-size:12px}
+}
+@media(max-width:600px){
+ .tl-recap li{display:grid;gap:3px}
+ .tl-recap li span{line-height:1.6}
+}
