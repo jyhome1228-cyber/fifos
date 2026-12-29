@@ -14,7 +14,7 @@ import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-ne
 import {contactPose,resetContact} from './contact-pose.mjs?v=book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
-import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
+import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54-cut2';
 import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
@@ -342,7 +342,7 @@ export function strikeHeading(heading,release){
  const amount=(release.restart==="throw"?smooth(-1.60,-.98,release.age):smooth(-.60,-.06,release.age))*(1-smooth(.17,.55,release.age));
  return heading+angleDelta(heading,release.yaw)*amount;
 }
-function carryTouch(p,players,heading,phase,speed){
+export function carryTouch(p,players,heading,phase,speed,scale=1.16){
  const sin=Math.sin(heading),cos=Math.cos(heading);
  const skill=clamp(((p.profile?.stats?.dribbling??p.profile?.overall??65)-50)/49,0,1);
  let pressure=0,shield=0;
@@ -353,17 +353,37 @@ function carryTouch(p,players,heading,phase,speed){
   pressure=Math.max(pressure,near);
   shield-=near*clamp((dx*cos-dz*sin)/1.1,-1,1);
  }
- const run=smooth(.6,6,speed),beat=(phase*2)%1;
- // A longer push followed by the runner catching up. Under pressure
- // keep alternating instep touches close to the outside boot.
+ // The swinging toe reaches the ball BEFORE the foot lands. In the
+ // running clips the right toe comes through at .25, the left at .75.
+ const run=smooth(.6,6,speed),cycle=(phase+.25)%1,beat=(cycle*2)%1;
  const stride=run*(1-pressure)*smooth(3.6,6.4,speed);
- const push=smooth(0,.18,beat)*(1-smooth(.18,.98,beat));
- const longBeat=(phase+.04)%1;
- const longPush=smooth(0,.16,longBeat)*(1-smooth(.16,1,longBeat));
- const reach=(.10+.39*run)*(1.15-.36*skill)*(1-.72*pressure);
- const forward=.30+.09*run+reach*(push*(1-stride*.85)+longPush*stride*1.17);
- const side=Math.sin(phase*2*Math.PI)*(.083-.021*skill+.02*run)+clamp(shield,-1,1)*(.095+.065*skill);
+ const push=smooth(0,.38,beat)*(1-smooth(.45,.99,beat));
+ // Sprint into space with one longer touch. In traffic, keep both
+ // touches short and favour the boot furthest from the marker.
+ const coast=stride*smooth(.06,.35,cycle)*(1-smooth(.60,1,cycle));
+ const reach=(.275+.19*run)*(1.07-.21*skill)*(1-.22*pressure);
+ const forward=.48+.04*run+(scale-1.16)*.49+reach*(push+.82*coast*(1-push));
+ const side=Math.cos((phase+.18)*2*Math.PI)*(.095-.025*skill+.035*run)*(1-.55*stride)+clamp(shield,-1,1)*(.095+.065*skill);
  return {forward,side,sin,cos,pressure};
+}
+const neutralStep={arc:0,rush:0,sway:0,roll:0,transfer:0,look:0};
+export function takeOnStep(duel,speed,weight=1){
+ if(!duel)return neutralStep;
+ const feint=duel.kind==="feint",cut=duel.kind==="cut";
+ const age=duel.age??-1,sign=duel.exit||0,burst=duel.burstAge??-1;
+ const runLoad=smooth(1.2,6.5,speed);
+ const circle=feint&&sign?smooth(0,.42,age):0;
+ const fake=feint?sign*weight*smooth(0,.135,age)*(1-smooth(.135,.35,age)):0;
+ const arc=Math.sin(Math.PI*circle)*weight;
+ const transfer=weight*(cut?smooth(0,.13,age)*(1-smooth(.13,.38,age)):
+  feint?smooth(.21,.35,age)*(1-smooth(.35,.53,age)):0);
+ const rush=smooth(.015,.24-.065*runLoad,burst)*(1-smooth(.26,.65,burst))*weight;
+ // A positive exit is to the runner's right (local -X). Lean into
+ // the dummy first, then lead the actual cut with eyes and shoulders.
+ const sway=weight*clamp((duel.lean||0)*(feint?.39:cut?.25:-.32),-.16,.16);
+ const roll=-(.113-.028*runLoad)*fake+sign*(.055*transfer+(.05+.025*runLoad)*rush);
+ const look=.24*fake-sign*(.33*transfer+.15*rush);
+ return {arc,rush,sway,roll,look,transfer,circle,fake,sign,burst,runLoad};
 }
 export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
  if(reset){slot.runSpeed=speed;slot.heading=face;slot.drive=slot.cutLoad=0;return;}
@@ -1742,16 +1762,10 @@ function applyConstants(avatar,constants){
     // Reset on cuts and possession changes so a new player never inherits a lean.
     const cushion=driving&&(p.receiving||duel||bracing)?1:0;
     slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
-    const feint=duel?.kind==="feint";
-    const circle=feint&&duel.exit?smooth(0,.42,duel.age):0;
-    const fake=feint?(duel.exit||0)*carryWeight*smooth(0,.135,duel.age)*(1-smooth(.135,.35,duel.age)):0;
-    const arc=Math.sin(Math.PI*circle)*carryWeight;
-    const burst=duel?.burstAge??-1;
-    const runLoad=smooth(1.2,6.5,p.speed);
-    const rush=smooth(.015,.24-.065*runLoad,burst)*(1-smooth(.26,.65,burst))*carryWeight;
+    const step=takeOnStep(duel,p.speed,carryWeight);
+    const {arc,rush,sway,transfer}=step;
     const shield=duel?.kind==="shield";
-    const sway=duel?carryWeight*clamp(duel.lean*(feint?.44:shield?.32:.25),-.18,.18):0;
-    let brace=-slot.bank-sway;
+    let brace=-slot.bank+sway;
     if(!scorer&&!keeper&&!model.restart&&range<3&&b.worldY<2.5&&p.row){
      for(const q of snap.players){
       if(q.side===p.side||!q.row)continue;
@@ -1827,7 +1841,7 @@ function applyConstants(avatar,constants){
     slot.avatar.rotation.x=.089*shift+.095*rush+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
      .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
-      freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
+      freeRun&&duel?clamp(shield?1.45*slot.lean:-slot.lean+.3*step.look,-.22,.22):0;
     const tracking=freeRun&&!bracing&&!carrier&&!official&&p.position!=="GK";
     // Read the shoulders first, then open the hips towards the real exit.
     // Ease out on a change of marker without moving either player's feet.
@@ -1856,7 +1870,7 @@ function applyConstants(avatar,constants){
      slot.avatar.rotation.y+=volleyTurn*(.18*coil-.13*through);
     }
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+(.125-.028*runLoad)*fake-(.05+.034*runLoad)*rush*(duel?.exit||0)+.052*swingLeg+regain-.22*highBoot+.115*wrap);
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-.085*plant-.042*loadLeg+step.roll+.052*swingLeg+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -1964,7 +1978,7 @@ function applyConstants(avatar,constants){
      const relative=angleDelta(poseHeading,Math.atan2(bx,bz));
      const attention=smooth(.55,1.8,range)*(1-smooth(8,checking?25:16,range))*
       (1-smooth(1.55,2.65,Math.abs(relative)));
-     const watch=driving?slot.bank*1.7:clamp(relative,-1.15,1.15)*attention*(checking?.78:.44);
+     const watch=driving?slot.bank*1.7+step.look:clamp(relative,-1.15,1.15)*attention*(checking?.78:.44);
      const pitch=driving?.055:clamp(Math.atan2(1.47-b.worldY,Math.max(3,range)),-.24,.15)*attention;
      const blend=1-Math.exp(-Math.min(.12,physicsDt)*(checking?10:7));
      if(fresh||slot.watchYaw==null){slot.watchYaw=watch;slot.watchPitch=pitch;}
@@ -2028,26 +2042,28 @@ function applyConstants(avatar,constants){
      joints[4][0].rotateZ(.10*recoil*shotDrive);
      joints[2][0].rotateX(.09*recoil*shotDrive);
     }
-    if((freeRun||runIn&&!slot.groundPose&&!inWall)&&driving&&!bracing&&!sliding&&(arc>.001||rush>0)){
+    if((freeRun||runIn&&!slot.groundPose&&!inWall)&&driving&&!bracing&&!sliding&&(arc>.001||rush>0||transfer>.001)){
      const joints=slot.carryBones??=["thighR","shinR","footR","thighL","shinL","footL","upper_armR","upper_armL"].map(name=>{
       const bone=slot.avatar.getObjectByName(name);
       return [bone,bone.quaternion.clone()];
      });
      for(const [bone,base] of joints)base.copy(bone.quaternion);
      slot.carryPose=joints;
-     // Sweep inside to outside over the ball, then drive off the other leg.
-     const sign=duel.exit||1,k=sign>0?0:3;
+     // Sell the dummy with the opposite leg, then take the ball away
+     // with the outside boot. A direct cut skips the stepover entirely.
+     const {sign,circle,runLoad,burst,fake}=step,k=sign>0?3:0;
      const sweep=arc*Math.cos(Math.PI*circle)*(1.13-.23*runLoad);
-     const transfer=carryWeight*smooth(.21,.35,duel.age??-1)*(1-smooth(.35,.53,duel.age??-1));
      const cross=arc*smooth(.24,.66,circle);
      const driveOff=carryWeight*smooth(0,.115,burst)*(1-smooth(.115,.33,burst))*(.76+.24*runLoad);
      joints[k][0].rotateX(-.52*arc-.18*cross-.13*driveOff);
-     joints[k][0].rotateZ(sign*.81*sweep);
+     joints[k][0].rotateZ(sign*.46*sweep);
      joints[k+1][0].rotateX(.53*arc+.35*cross+.15*driveOff);
      joints[k+2][0].rotateY(-sign*.46*arc);
      joints[4-k][0].rotateX(.12*arc+.13*driveOff);
      joints[3-k][0].rotateX(-.15*driveOff-.14*transfer);
+     joints[3-k][0].rotateZ(sign*.13*transfer);
      joints[4-k][0].rotateX(.15*transfer);
+     joints[5-k][0].rotateY(-sign*.22*transfer);
      joints[6][0].rotateZ(-.14*arc);
      joints[7][0].rotateZ(.14*arc);
      const pump=.13*fake+sign*.12*transfer+.24*rush*Math.sin(slot.phase*2*Math.PI)+sign*.22*arc;
@@ -2076,7 +2092,7 @@ function applyConstants(avatar,constants){
      // Small alternating touches around the engine's control point. Never
      // move a loose ball, the start of a shot, or a stationary restart.
      // Push early in each step, then let the runner catch up.
-     const touch=carryTouch(p,snap.players,poseHeading,slot.phase,slot.runSpeed);
+     const touch=carryTouch(p,snap.players,poseHeading,slot.phase,slot.runSpeed,scale);
      const {sin,cos}=touch;
      // Shorten the last push before planting to curl, retaining the
      // outside-foot exit angle until the hips open into the shot.
@@ -2090,7 +2106,10 @@ function applyConstants(avatar,constants){
      const outside=(1-touch.pressure*.7)*(1-.32*check);
      const forward=Math.max(.24,touch.forward*(1-1.75*Math.abs(slot.bank))*(1-.19*check-.14*brake)
       +((.52-.17*setUp)*rush+.048*releaseStep)*outside);
-     const side=touch.side*(1-.17*check)+slot.bank*(.62+.14*check)+.075*rush*(duel?.exit||0)-.065*setUp*bendSide;
+     // The engine has already moved the ball across the marker. Preserve
+     // its lateral offset during push-off, including on diagonal runs.
+     const carrySide=touch.side*(1-.17*check)+slot.bank*(.62+.14*check);
+     const side=carrySide+rush*(bx*cos-bz*sin-carrySide)-.065*setUp*bendSide;
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);

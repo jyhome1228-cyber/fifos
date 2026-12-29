@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader,cloneSkeleton} from '../game/3d-test/vendor/three-runtime.mjs';
 import {duelPose,resetDuel} from '../game/duel-pose.mjs';
-import {advanceRun} from "../game/match-3d.mjs";
+import {advanceRun,carryTouch,takeOnStep} from "../game/match-3d.mjs";
 import {refineGaits} from '../game/gait-pose.mjs';
 
 // Load the production skeleton and mesh without a browser image decoder.
@@ -105,3 +105,42 @@ assert.deepEqual(rotations(slot.avatar),exit);
 resetDuel(slot);
 assert.deepEqual(rotations(slot.avatar),base);
 console.log('PASS: GLB shoulder contact, turn recovery, stride and replay restoration at three camera scales');
+
+// Check contact against the actual animated insteps. A sprint lets the
+// ball run through the right step while jogging alternates both boots.
+const carrier={...p,side:'home',profile:{stats:{dribbling:82}}};
+const {avatar}=slot;
+avatar.rotation.set(0,0,0);
+for(const scale of [1.06,1.16,1.36]){
+ avatar.scale.setScalar(scale);
+ for(const [clip,speed] of [['Jog',3.2],['Sprint',6]]){
+  const {tracks,duration}=clips[clip],times=tracks.find(([name])=>name==='chest')[2];
+  const closest={L:Infinity,R:Infinity};
+  for(const [i,time] of times.entries()){
+   gait(avatar,clip,i);
+   const phase=time/duration;
+   const {side,forward}=carryTouch(carrier,[],0,phase,speed,scale);
+   for(const foot of ['L','R']){
+    const boot=bone('foot'+foot).localToWorld(new T.Vector3(0,.19,.035));
+    assert.ok(forward>boot.z,'keep the ball ahead of the swing foot');
+    const gap=boot.distanceTo(new T.Vector3(side,.14,forward));
+    if(gap<.27)assert.ok(side*boot.x>0,'touch with the correct instep');
+    closest[foot]=Math.min(closest[foot],gap);
+   }
+  }
+  assert.ok(closest.L<.27);
+  assert.ok(clip==='Jog'?closest.R<.27:closest.R>.30);
+ }
+}
+for(const exit of [-1,1]){
+ const fake=takeOnStep({kind:'feint',exit,lean:-exit*.22,age:.135},4);
+ const cut=takeOnStep({kind:'cut',exit,lean:exit*.55,age:.13},4);
+ const through=takeOnStep({kind:'feint',exit,lean:exit*.6,age:.54,burstAge:.18},5);
+ assert.ok(fake.roll*exit<0&&fake.look*exit>0&&fake.arc>0);
+ assert.ok(cut.roll*exit>0&&cut.look*exit<0&&cut.arc===0&&cut.transfer>0);
+ assert.ok(through.roll*exit>0&&through.look*exit<0&&through.rush>.9);
+ const marker={side:'away',worldX:exit,worldZ:0};
+ const tight=carryTouch(carrier,[marker],0,.25,6);
+ assert.ok(tight.forward<carryTouch(carrier,[],0,.25,6).forward&&tight.side*exit<0);
+}
+console.log('PASS: instep timing, open sprint, protected touch and mirrored take-ons');

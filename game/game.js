@@ -1537,6 +1537,10 @@ function highlightEvents(f,observed=null){
  return events.map(e=>({e,index:list.indexOf(e)})).filter(({e,index})=>index>=0&&(e.type==="goal"||e.type==="save"||e.type==="on-target"||(e.type==="miss"&&e.xg>=.14)));
 }
 function shotContext(e){
+ if(e.turnover){
+  const action=e.chip?"1대1 칩슛":e.chance==="one-on-one"?"1대1":"슈팅";
+  return (e.turnover.kind==="pass"?"패스 실수":"수비 터치 실수")+" 후 "+action;
+ }
  if(e.chip)return "1대1 칩슛";
  if(e.volley)return "발리 슈팅";
  if(e.curl&&!e.restart)return "감아차기";
