@@ -8,7 +8,7 @@
  const gradeNames={bronze:"브론즈",silver:"실버",gold:"골드",legacy:"성장 특성",high:"높은 주의",moderate:"주의"};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const sourceId=p=>String(typeof p==="string"?p:p?.id??"").replace(/^PACK-/,"");
- const clubKey=id=>/^(?:ENG1-[A-T]|ENG2-[A-X]|ENG3-[A-R]|ENG4-[A-R]|GER1-[A-R]|GER2-[A-R]|FRA1-[A-R]|FRA2-[A-R]|FRA3-[A-P]|FRA4-[A-P]|ITA1-[A-T]|ITA2-[A-P]|ITA3-[A-P]|ITA4-[A-P]|NED1-[A-P]|ESP1-[A-T]|ESP2-[A-R])-\d{2}$/.test(id)?id.slice(0,6).toLowerCase():null;
+ const clubKey=id=>/^(?:ENG1-[A-T]|ENG2-[A-X]|ENG3-[A-R]|ENG4-[A-R]|GER1-[A-R]|GER2-[A-R]|FRA1-[A-R]|FRA2-[A-R]|FRA3-[A-P]|FRA4-[A-P]|ITA1-[A-T]|ITA2-[A-P]|NED1-[A-P]|ESP1-[A-T]|ESP2-[A-R])-\d{2}$/.test(id)?id.slice(0,6).toLowerCase():null;
  const asset=id=>base?new URL("public/assets/traits/"+id+".svg",base).href:"";
  const legacyKey=(p,c)=>c?root.FIFOSGrowth?.trait?.(c,p?.id):null;
  function badge(id,grade){

@@ -10,6 +10,7 @@ const teams=world.filter(l=>["ITA3","ITA4"].includes(l.id)).flatMap(l=>l.teams);
 const players=teams.flatMap(t=>t.players);assert.equal(new Set(players.map(p=>p.id)).size,864);assert.equal(teams.length,32);assert.equal(Object.keys(clips).length,864);
 for(const t of teams){
  const staged=require("../staging/ita"+t.id[3]+"/"+t.id+".json");assert.deepEqual(t.players,staged.players);assert.equal(t.players.length,27);assert.equal(t.portraitSheets.length,3);assert(FORZAStadiums.resolve(t));assert.equal(t.assetStatus,undefined);
+ const xi=t.players.filter(p=>t.startingXI.includes(p.id)),bench=t.players.filter(p=>!t.startingXI.includes(p.id)),mean=ps=>ps.reduce((s,p)=>s+p.overall,0)/ps.length;assert.equal(t.strength.rating,Number((.8*mean(xi)+.2*mean(bench)).toFixed(1)));
  for(const m of t.portraitSheets){const b=fs.readFileSync(path.join(root,m.path));assert.equal(crypto.createHash("sha256").update(b).digest("hex"),m.sha256);assert.equal(manifest.get(m.path).sha256,m.sha256);}
  for(const p of t.players)assert.deepEqual(clips[p.id],[0,0,418,0,418,418,0,418]);
  for(const f of [t.crest.primaryPath,t.crest.reversePath])assert(fs.existsSync(path.join(root,f)));
