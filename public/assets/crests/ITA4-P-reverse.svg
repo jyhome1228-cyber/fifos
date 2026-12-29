@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Ponti del Crati — Cosenza</title>
+<path d="M200 17L364 65V234C364 304 279 357 200 384C121 357 36 304 36 234V65Z" fill="#AA3641" stroke="#304E80" stroke-width="10" stroke-linejoin="round"/>
+<path d="M200 36L345 79V234C345 292 274 339 200 364C126 339 55 292 55 234V79Z" fill="none" stroke="#F2E9DE" stroke-width="2"/>
+<g fill="#F2E9DE" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800">
+<text x="200" y="99" font-size="39" letter-spacing="7">PONTI</text>
+<text x="200" y="126" font-size="23" letter-spacing="4">DEL CRATI</text>
+<text x="200" y="308" font-size="22" letter-spacing="3">COSENZA</text>
+<text x="200" y="331" font-size="18" letter-spacing="3">1946</text>
+</g>
+<!-- Three original stone bridge arches over the Crati River. -->
+<path d="M78 166H322V180H78Z" fill="#304E80" stroke="#F2E9DE" stroke-width="3"/>
+<path fill="#F2E9DE" fill-rule="evenodd" d="M86 182H314V247H86Z M100 247V217A28 28 0 0 1 156 217V247Z M172 247V211A28 28 0 0 1 228 211V247Z M244 247V217A28 28 0 0 1 300 217V247Z"/>
+<path d="M91 192H309M128 183V190M200 183V190M272 183V190" stroke="#AA3641" stroke-width="3"/>
+<path d="M84 259C111 246 139 272 166 259S221 246 248 259S303 272 316 259M100 276C123 265 148 287 174 276S226 265 252 276S291 281 300 276" fill="none" stroke="#304E80" stroke-width="7" stroke-linecap="round"/>
+<path d="M200 141L205 152L217 154L208 162H192L183 154L195 152Z" fill="#F2E9DE"/>
+</svg>
