@@ -18,9 +18,38 @@
   const adjust=stats=>Object.fromEntries(Object.entries(stats||{}).map(([k,v])=>[k,Number.isFinite(v)?clamp(v+shift-(["pace","stamina","physical","reflexes"].includes(k)?phys:0)+(["leadership","positioning"].includes(k)&&shift<0?Math.min(1,-shift):0),1,109):v]));
   return {...p,age:nextAge,overall:clamp(p.overall+shift,1,109),stats:adjust(p.stats),...(p.growthBaseStats?{growthBaseStats:adjust(p.growthBaseStats),growthBaseOverall:clamp(p.growthBaseOverall+shift,1,109)}:{}),...(p.baseStats?{baseStats:adjust(p.baseStats),baseOverall:clamp(p.baseOverall+shift,1,109)}:{}),lifecycleYear:y};
  }
- function curve(c,p){const [first,last]=peak(p),age=p.age,ageState=age<first?"성장기":age<=last?"전성기":"노쇠기",target=root.FIFOSDevelopment?.potential(p)??p.overall;
-  const journey=root.FIFOSJourney?.prospects(c,p),pace=age<=23&&journey?clamp(journey.minutes>=450?Math.round(journey.gain*2200/Math.max(1,journey.minutes)):3,1,7):1;
-  return {first,last,ageState,target,series:Array.from({length:7},(_,i)=>({age:age+i,overall:clamp(p.overall+Math.round(ageOffset(p,age+i)-ageOffset(p,age))+Math.min(Math.max(0,target-p.overall),Math.max(0,Math.min(i,first-age))*pace),1,109)}))};}
+ // Forecast only the additional development PT path. Do not predict
+ // star upgrades, arbitrary fixed OVR gains, or force a player's future.
+ // Use recent league reports (including zero-minute matches) when available.
+ function curve(c,p){
+  const [first,last]=peak(p),age=Number(p.age)||25,ageState=age<first?"성장기":age<=last?"전성기":"노쇠기";
+  const D=root.FIFOSDevelopment,G=root.FIFOSGrowth,target=D?.potential(p)??p.overall;
+  const trained=G?.overallProgress(p,c.growth?.allocations?.[p.id]||{}),base=trained?.overall??p.overall,count=Math.max(1,trained?.count||Object.keys(p.stats||{}).length);
+  const schedule=(c.fixtures||[]).filter(f=>f.home===c.clubId||f.away===c.clubId),seasonGames=schedule.length>=18&&schedule.length<=46?schedule.length:34;
+  const sample=[];
+  for(const f of schedule.filter(f=>Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)&&f.report).slice(-8)){
+   const side=f.home===c.clubId?"home":"away",rated=f.report.ratings?.[side],fit=f.report.fitness?.[side];
+   const rows=Array.isArray(rated)&&rated.length?rated:Array.isArray(fit)&&fit.length?fit:null;if(!rows)continue;
+   const row=rows.find(r=>(Array.isArray(r)?r[0]:r.id)===p.id),minutes=Array.isArray(row)?row[2]:row?.minutes;
+   sample.push(clamp(Number(minutes)||0,0,90));
+  }
+  const plan=D?.read(c),focused=!!plan?.focus.includes(p.id);
+  const history=(plan?.history?.[p.id]||[]).filter(r=>r.season===c.season&&r.competition==="league").slice(-8);
+  const observed=sample.length>=3,minutes=observed?sample.reduce((n,v)=>n+v,0)/sample.length:45;
+  const practice=focused?(history.length>=3?history.filter(r=>r.trained).length/history.length:.75):0;
+  let rating=base,carry=trained?.remainder||0;
+  const series=[{age,overall:rating}];
+  for(let i=1;i<=6;i++){
+   const a=age+i-1,rate=D?.growthRate(c,{...p,age:a})?.rate??1,threshold=a<=23?135:a<=27?210:300;
+   const pt=seasonGames*rate*(minutes/threshold+practice*.5);
+   const gain=Math.min(Math.max(0,target-rating),Math.floor((carry+pt)/count));carry=(carry+pt)%count;
+   // Ageing affects the underlying rating; the estimated gain cannot be
+   // credited before the next season or remove saved growth allocations.
+   rating=clamp(rating+gain+Math.round(ageOffset(p,a+1))-Math.round(ageOffset(p,a)),1,109);
+   series.push({age:a+1,overall:rating});
+  }
+  return {first,last,ageState,target,series,minutes:Math.round(minutes),sample:sample.length,observed,practice:Math.round(practice*100),seasonGames};
+ }
  const names=[["Elliot","엘리엇"],["Noah","노아"],["Luca","루카"],["Felix","펠릭스"],["Milan","밀란"],["Jules","쥘"],["Theo","테오"],["Adam","아담"],["Oscar","오스카"],["Leon","레온"],["Rafael","라파엘"],["Nico","니코"]];
  const surnames=[["Hale","헤일"],["Dawson","도슨"],["Voss","포스"],["Reed","리드"],["Meyer","마이어"],["Bennett","베넷"],["Moreau","모로"],["Fischer","피셔"],["Lind","린드"],["Costa","코스타"],["Berg","베르크"],["Lane","레인"]];
  function intake(c,t){const d=read(c);if(d.intakes[c.season])return d.intakes[c.season];

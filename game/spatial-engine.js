@@ -44,7 +44,7 @@
   const form=(random()+random()-1)*consistency;
   const experience=Number.isFinite(p.age)?clamp((p.age-24)*.018,-.16,.14):0;
   const composure=clamp(.54+experience+(random()-.5)*.16+.24*level("composure")+.15*level("football-iq")+
-   .12*level("big-game")+.08*level("leader")-.22*level("fragile-mentality")-.10*level("hothead"),.12,.94);
+   (p.storyTraitImportant?.12:0)*level("big-game")+.08*level("leader")-.22*level("fragile-mentality")-.10*level("hothead"),.12,.94);
   return {form,composure};
  }
  // Space, fatigue and a recent imperfect action can briefly change focus.

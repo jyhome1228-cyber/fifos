@@ -30,6 +30,9 @@ on:
       - 'tests/player-stories.test.cjs'
       - 'tests/player-traits.test.cjs'
       - 'tests/player-traits-balance.test.cjs'
+      - 'tests/story-growth-longterm.test.cjs'
+      - 'tests/story-season-balance.test.cjs'
+      - 'game/career-development.js'
       - 'game/lineup.js'
       - 'game/player-trait*.js'
       - 'game/player-journey.js'
@@ -83,6 +86,16 @@ jobs:
       - run: node tests/squad-chemistry.test.cjs
       - run: node tests/player-traits.test.cjs
       - run: node tests/player-traits-balance.test.cjs
+      - run: node tests/story-growth-longterm.test.cjs
+  season-balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/story-season-balance.test.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

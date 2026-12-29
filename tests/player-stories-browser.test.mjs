@@ -37,6 +37,7 @@ try{
   await page.locator('#player-results .player-card').first().click();
   const story=await verifyDossier(page,'#player-dialog .fe-story-dossier');
   assert.doesNotMatch(await story.innerText(),/커리어 성장 특성/);
+  assert.equal(await story.locator('.fe-story-potential').getAttribute('data-potential-kind'),'catalog');
   assert.equal(await page.locator('.fe-player-journey,.fe-player-value,.compare-profile-controls,.compare-entry,.fe-player-plan,.plan-desk,.plan-review,.fe-player-events,.player-event-desk,.fe-squad-chemistry,.team-chemistry-desk').count(),0);
   await page.screenshot({path:'player-stories-portal-'+leagueId+'-'+w+'.png'});
   await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
@@ -56,6 +57,10 @@ try{
   if(await storyButton.isVisible())await storyButton.click();
   const gameStory=await verifyDossier(page,'#squad-player-dialog .fe-story-dossier');
   assert.match(await gameStory.innerText(),/로컬보이/);
+  assert.equal(await gameStory.locator('.fe-story-potential').getAttribute('data-potential-kind'),'own');
+  assert.equal(await gameStory.locator('.fe-story-potential strong').innerText(),await page.locator('#squad-player-dialog .development-target[data-potential]').getAttribute('data-potential'));
+  assert.match(await page.locator('#squad-player-dialog .career9-panel').filter({has:page.locator('.career9-curve')}).innerText(),/레벨업·강화는 제외/);
+
   assert.ok(await page.evaluate(id=>FIFOSPlayerTraits.entries(id).length>=3&&FIFOSPlayerTraits.entries('PACK-'+id).length===FIFOSPlayerTraits.entries(id).length,playerId));
   await page.screenshot({path:'player-stories-game-'+leagueId+'-'+w+'.png'});
   await page.locator('#squad-player-dialog [data-profile-view="journey"]').click();
@@ -107,6 +112,11 @@ try{
    await page.locator('.scout-result[data-pid="'+candidate.id+'"]').first().waitFor();
    await page.locator('.scout-result[data-pid="'+candidate.id+'"]').first().click();
    let report=page.locator('dialog.squad-dialog[open]');
+   await report.locator('[data-profile-view="story"]').click();
+   const foreign=await verifyDossier(page,'dialog.squad-dialog[open] .fe-story-dossier');
+   assert.equal(await foreign.locator('.fe-story-potential').getAttribute('data-potential-kind'),'unknown');
+   assert.equal(await foreign.locator('.fe-story-potential strong').innerText(),'미확인');
+   assert.doesNotMatch(await foreign.innerText(),/커리어 성장 특성|로컬보이/);
    await report.locator('[data-profile-view="value"]').click();
    const external=report.locator('.fe-player-value');
    assert.match(await external.innerText(),/잠재력 미확인/);
@@ -134,6 +144,11 @@ try{
    await report.locator('.fe-player-value').waitFor({state:'visible'});
    assert.match(await report.locator('.fe-player-value').innerText(),/1차 관찰 완료/);
    assert.match(await report.locator('.value-index').innerText(),/\d+ \/ 100/);
+   await report.locator('[data-profile-view="story"]').click();
+   const observedStory=await verifyDossier(page,'dialog.squad-dialog[open] .fe-story-dossier');
+   assert.equal(await observedStory.locator('.fe-story-potential').getAttribute('data-potential-kind'),'observed');
+   assert.equal(await observedStory.locator('.fe-story-potential strong').innerText(),await report.locator('.scout-precision .development-target').innerText());
+   await report.locator('[data-profile-view="value"]').click();
    await report.locator('[data-compare-action="open"]').click();
    await comparison.waitFor();
    assert.match(await candidatePotential.innerText(),/\d+–\d+/);

@@ -1,6 +1,6 @@
 "use strict";
 (function(root){
- const VERSION=2,ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",IDS=["finisher","distance-shot","curl-shot","volley","aerial","off-ball","dribbler","trickster","first-step","composure","vision","creative-pass","lob-pass","crossing","link-play","space","tempo","hold-ball","two-footed","adaptable","anticipation","tackle","marking","shot-stopper","reflex","strength","endurance","sprinter","durable","balance","consistent","leader","big-game","hard-worker","late-bloomer","gifted","loyal","football-iq","competitive","team-player","injury-prone","low-stamina","volatile","fragile-mentality","hothead","individualist","lazy-training","transfer-ambition","early-decline","low-defence"];
+ const VERSION=3,ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",IDS=["finisher","distance-shot","curl-shot","volley","aerial","off-ball","dribbler","trickster","first-step","composure","vision","creative-pass","lob-pass","crossing","link-play","space","tempo","hold-ball","two-footed","adaptable","anticipation","tackle","marking","shot-stopper","reflex","strength","endurance","sprinter","durable","balance","consistent","leader","big-game","hard-worker","late-bloomer","gifted","loyal","football-iq","competitive","team-player","injury-prone","low-stamina","volatile","fragile-mentality","hothead","individualist","lazy-training","transfer-ambition","early-decline","low-defence"];
  // Conservative coefficients; grade weights are 0.50/0.75/1.00. All effects
  // are temporary match or rate modifiers. No catalog OVR, card, save or legacy PT changes.
  const rules={
@@ -57,8 +57,10 @@
  };
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),cache=new Map(),empty=Object.freeze([]),
   sourceId=p=>String(typeof p==="string"?p:p?.id??"").replace(/^PACK-/,"");
+ let cachedIndex;
  function entries(p){
-  const id=sourceId(p);if(!root.FORZAPlayerTraitIndex)return empty;
+  const id=sourceId(p),index=root.FORZAPlayerTraitIndex;if(!index)return empty;
+  if(cachedIndex!==index){cache.clear();cachedIndex=index;}
   if(cache.has(id))return cache.get(id);
   const m=/^([A-Z]{3}\d-[A-Z])-(\d{2})$/.exec(id),encoded=m&&root.FORZAPlayerTraitIndex[m[1]]?.[m[2]];
   if(typeof encoded!=="string")return empty;
@@ -82,7 +84,7 @@
   const big=important?sum(p,"big"):0;
   for(const key of ["shooting","passing","dribbling","defending","diving","handling","reflexes","positioning"])delta(key,fluctuation+big);
   for(const t of list){const r=rules[t.id];if(eligible(r,p))for(const [k,n] of Object.entries(r.stats||{}))delta(k,n*scale(t.level));}
-  if(!Object.values(changes).some(Boolean))return p;
+  if(!Object.values(changes).some(Boolean))return {...p,storyTraitProjected:VERSION,storyTraitImportant:!!important};
   // Limit combined positives separately from negatives, so a weakness
   // cannot finance extra bonuses. Keep fractional grade effects in lineups.
   const bounded=Object.fromEntries(Object.entries(changes).map(([k,n])=>[k,clamp(n,-2.6,2.6)]));
@@ -92,7 +94,7 @@
    const delta=n>0?Math.floor(n*budget*10+1e-8)/10:Math.round(n*10)/10;
    stats[k]=clamp(Math.round((stats[k]+delta)*10)/10,1,109);
   }
-  return {...p,stats,storyTraitProjected:VERSION};
+  return {...p,stats,storyTraitProjected:VERSION,storyTraitImportant:!!important};
  }
  function projectTeam(team,seed,important=false){
   if(!team||team.storyTraitProjection===VERSION||!root.FORZAPlayerTraitIndex)return team;

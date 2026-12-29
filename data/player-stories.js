@@ -17,15 +17,32 @@
   return '<div class="fe-story-trait fe-story-grade-'+esc(grade)+'"><span class="fe-story-icon"><img src="'+esc(asset(id))+'" width="42" height="42" alt="" loading="lazy"></span><div><div class="fe-story-trait-title"><b>'+esc(t.name)+'</b><small>'+esc(gradeNames[grade]||"")+'</small></div><p>'+esc(detail)+'</p></div></div>';
  }
  function legacyView(key){return ["local","prospect","hidden"].includes(key)?'<div class="fe-story-sub"><h4>커리어 성장 특성</h4>'+badge("legacy-"+key,"legacy")+'</div>':"";}
- function body(r,key){
+ // The public catalog keeps its historical estimate. A career dossier only
+ // shows its own training target or an observed scout range, never the hidden
+ // target and legacy talent of another club's player.
+ function potentialContext(p,career,own){
+  const D=root.FIFOSDevelopment;
+  if(!career||typeof own!=="boolean")return {kind:career?"collection":"catalog",value:"",detail:""};
+  if(own&&D){const goal=D.potential(p);return {kind:"own",value:Number.isFinite(goal)?String(goal):"—",detail:"강화 제외 · 집중 성장 목표"};}
+  const a=D?.assessment(career,p),known=Number.isFinite(a?.low)&&Number.isFinite(a?.high);
+  if(known)return {kind:"observed",value:a.low+"–"+a.high,detail:a.status==="pending"?"정밀 관찰 중 · 1차 범위":a.stage===2?"정밀 관찰 완료":"1차 관찰 완료"};
+  return {kind:"unknown",value:"미확인",detail:a?.status==="pending"?"1차 관찰 중":"스카우트 보고서에서 확인"};
+ }
+ function potentialView(r,ctx){
+  const p=r.potential,publicView=ctx.kind==="catalog"||ctx.kind==="collection";
+  const label=publicView?"초기 예상 잠재력":ctx.kind==="own"?"커리어 육성 목표":"관찰 잠재력";
+  const value=publicView?p.low+"–"+p.high:ctx.value;
+  const note=publicView?p.curve:ctx.detail;
+  return '<div class="fe-story-potential" data-potential-kind="'+esc(ctx.kind)+'"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><span>'+esc(note)+'</span></div>';
+ }
+ function body(r,key,ctx){
   if(!r)return '<h3>선수 이야기 · 고유 특성</h3>'+legacyView(key)+'<p class="fe-story-status">해당 리그의 고유 서사는 순차 적용됩니다.</p>';
-  const p=r.potential;
-  return '<header class="fe-story-header"><div><h3>선수 이야기 · 고유 특성</h3><p>'+esc(r.originClub)+' · 2026/27 스카우팅 기록</p></div><div class="fe-story-potential"><small>예상 잠재력</small><strong>'+p.low+'–'+p.high+'</strong><span>'+esc(p.curve)+'</span></div></header>'+
+  return '<header class="fe-story-header"><div><h3>선수 이야기 · 고유 특성</h3><p>'+esc(r.originClub)+' · 2026/27 스카우팅 기록</p></div>' +potentialView(r,ctx)+'</header>'+
    '<div class="fe-story-sub"><h4>강점 · 고유 재능</h4><div class="fe-story-grid">'+r.positive.map(t=>badge(t.id,t.grade)).join("")+'</div></div>'+
    '<div class="fe-story-sub"><h4>약점 · 관리가 필요한 부분</h4><div class="fe-story-grid">'+r.negative.map(t=>badge(t.id,t.risk)).join("")+'</div></div>'+
    legacyView(key)+'<div class="fe-story-focus"><b>육성 포인트</b><p>'+esc(r.developmentFocus)+'</p></div>'+
    '<details class="fe-story-history" open><summary>유소년 시절과 커리어</summary><div class="fe-story-copy"><h4>성장 배경</h4><p>'+esc(r.background)+'</p><h4>유소년 시절</h4><p>'+esc(r.youth)+'</p><h4>선수 경력 · 이적 이야기</h4><p>'+esc(r.career)+'</p><h4>선수의 목표</h4><p>'+esc(r.goal)+'</p></div><ol class="fe-story-timeline">'+r.timeline.map(t=>'<li><time>'+esc(t.year)+'</time><div><b>'+esc(t.label)+'</b><p>'+esc(t.detail)+'</p></div></li>').join("")+'</ol></details>'+
-   '<p class="fe-story-note">도감의 예상 잠재력은 참고값이며 기존 육성 기준은 유지됩니다. 고유 특성은 경기·체력·부상·훈련·선수 심리에 적용됩니다. 기본 OVR과 카드 능력치는 유지되며, 특성 중복 효과는 제한됩니다.</p>';
+   '<p class="fe-story-note">도감의 초기 예상 잠재력은 2026/27 기준 참고값입니다. 커리어에서는 내 선수의 육성 목표 또는 관찰이 끝난 잠재력만 표시합니다. 기존 성장 PT와 육성 기준은 유지됩니다. 고유 특성은 경기·체력·부상·훈련·선수 심리에 적용됩니다. 기본 OVR과 카드 능력치는 유지되며, 특성 중복 효과는 제한됩니다.</p>';
  }
  function get(p){
   const id=sourceId(p),key=clubKey(id);if(!key)return Promise.resolve(null);
@@ -38,20 +55,20 @@
   return pending.get(key).then(players=>players[id]||null);
  }
  function update(section){
-  const id=section.dataset.feStoryId,key=section.dataset.feStoryLegacy;
+  const id=section.dataset.feStoryId,key=section.dataset.feStoryLegacy,ctx={kind:section.dataset.potentialKind||"catalog",value:section.dataset.potentialValue||"",detail:section.dataset.potentialDetail||""};
   if(section.dataset.storyStatus!=="loading")return Promise.resolve();
   section.dataset.storyStatus="pending";
-  return get(id).then(r=>{if(section.isConnected&&section.dataset.feStoryId===id){section.innerHTML=body(r,key);section.dataset.storyStatus="ready";}}).catch(()=>{if(section.isConnected&&section.dataset.feStoryId===id){section.innerHTML='<h3>선수 이야기 · 고유 특성</h3>'+legacyView(key)+'<p class="fe-story-status">정보를 불러오지 못했습니다. 상세창을 다시 열어 주세요.</p>';section.dataset.storyStatus="error";}});
+  return get(id).then(r=>{if(section.isConnected&&section.dataset.feStoryId===id){section.innerHTML=body(r,key,ctx);section.dataset.storyStatus="ready";}}).catch(()=>{if(section.isConnected&&section.dataset.feStoryId===id){section.innerHTML='<h3>선수 이야기 · 고유 특성</h3>'+legacyView(key)+'<p class="fe-story-status">정보를 불러오지 못했습니다. 상세창을 다시 열어 주세요.</p>';section.dataset.storyStatus="error";}});
  }
  function hydrate(container=doc){
   if(!container)return Promise.resolve([]);
   return Promise.all(Array.from(container.querySelectorAll('.fe-story-dossier[data-story-status="loading"]')).map(update));
  }
- function render(p,career){
-  const id=sourceId(p),key=legacyKey(p,career)||"",club=clubKey(id),loaded=club&&cache.has(club),wait=!!(club&&!loaded&&base);
+ function render(p,career,own){
+  const ctx=potentialContext(p,career,own),id=sourceId(p),key=own===false?"":legacyKey(p,career)||"",club=clubKey(id),loaded=club&&cache.has(club),wait=!!(club&&!loaded&&base);
   const r=loaded?cache.get(club)[id]:null;
   if(wait&&doc)Promise.resolve().then(()=>hydrate(doc));
-  return '<section class="fe-story-dossier" data-fe-story-id="'+esc(id)+'" data-fe-story-legacy="'+esc(key)+'" data-story-status="'+(wait?"loading":"ready")+'">'+(wait?'<h3>선수 이야기 · 고유 특성</h3>'+legacyView(key)+'<p class="fe-story-status" role="status">스카우팅 정보를 불러오는 중…</p>':body(r,key))+'</section>';
+  return '<section class="fe-story-dossier" data-fe-story-id="'+esc(id)+'" data-fe-story-legacy="'+esc(key)+'" data-potential-kind="'+esc(ctx.kind)+'" data-potential-value="'+esc(ctx.value)+'" data-potential-detail="'+esc(ctx.detail)+'" data-story-status="'+(wait?"loading":"ready")+'">'+(wait?'<h3>선수 이야기 · 고유 특성</h3>'+legacyView(key)+'<p class="fe-story-status" role="status">스카우팅 정보를 불러오는 중…</p>':body(r,key,ctx))+'</section>';
  }
- root.FORZAPlayerStories=Object.freeze({catalog:Object.freeze(catalog.map(Object.freeze)),sourceId,get,render,hydrate});
+ root.FORZAPlayerStories=Object.freeze({catalog:Object.freeze(catalog.map(Object.freeze)),sourceId,get,render,hydrate,potentialContext});
 })(typeof window!=="undefined"?window:globalThis);
