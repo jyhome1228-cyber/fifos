@@ -630,6 +630,17 @@
   return "width:"+cols*100+"%;height:"+rows*100+"%;left:-"+x*100+"%;top:-"+y*100+"%";
  }
  function face(p,base,eager=false,thumb=null){
+  // League catalog and saved packs share the squad and directory framing.
+  const id=String(p.id||"").replace(/^PACK-/,"");
+  if(p.portrait&&/^[A-Z]{3}\d-/.test(id)&&root.FIFOSPlayerCards){
+   const audit=typeof careerPortraitAudit==="undefined"?{}:careerPortraitAudit;
+   const frame=root.FIFOSPlayerCards.portraitFrame(p.portrait,id,base,audit);
+   if(frame){
+    const {width,height,sheetW,sheetH,cropX,cropY}=frame;
+    const style="width:"+100*sheetW/width+"%;height:"+100*sheetH/height+"%;left:"+(-100*cropX/width)+"%;top:"+(-100*cropY/height)+"%";
+    return '<span class="pack-face atlas-guard" style="'+frame.guard+'" aria-hidden="true"><img loading="'+(eager?'eager':'lazy')+'" decoding="async" alt="" draggable="false" src="'+esc(frame.url)+'" style="'+style+'"></span>';
+   }
+  }
   const f=p.face||{},url=faceSource(p,base);
   const style=faceStyle(f.cols,f.rows,Math.round(f.x*(f.cols-1)/100),Math.round(f.y*(f.rows-1)/100));
   const fallback=thumb?' data-pack-full="'+esc(url)+'" data-full-style="'+style+'"':"";

@@ -33,3 +33,18 @@ img.fe-image-failed{object-fit:contain;background:#e5ebf1;color:transparent}.vis
  .fe-nav-column a{min-height:40px;display:flex;align-items:center}
  .fe-nav-column{padding-inline:8px}
 }
+
+/* Keep short Korean descriptions balanced and protect long links on narrow screens. */
+body.portal-design :is(main, .portal-main, .reader, .rival-card, .history) :is(p,li,.note-body,.hero-desc,.home-note-copy,.story,.rival-title),
+body.portal-design :is(.hero-desc,.rival-card p,.history p,.note-body p,.guide-section p,.info-section p) {
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  text-wrap:pretty;
+  line-break:strict;
+}
+body.portal-design :is(main,article,section) :is(h1,h2,h3,h4,.note-title,.hero-message,.rival-title),
+body.portal-design :is(.hero-desc,.home-note-copy p,.rival-card p,.guide-three p,.guide-feature-copy p,.home-guide p) {
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}

@@ -2613,7 +2613,7 @@ const CAREER_NAV=[
  {id:"club",label:"구단관리",target:"club",tabs:["club","finance","contracts","achievements"],sub:[["club","구단 정보"],["achievements","감독 커리어 업적"],["finance","구단 재정 · 스폰서"],["contracts","선수 계약 · FA"]]},
  {id:"players",label:"선수관리",target:"squad",tabs:["squad","lineup" ,"hidden-skills"],sub:[["squad","선수단"],["lineup","전술 · 선발 명단"],["hidden-skills","히든 스킬"]]},
  {id:"market",label:"이적시장",target:"market",tabs:["market"]},
- {id:"cards",label:"선수 보관함",target:"cards",tabs:["cards"]},
+ {id:"cards",label:"선수 보관함",target:"cards",tabs:["cards","legend-catalog"],sub:[["cards","선수 보관함"],["legend-catalog","선수 도감"]]},
  {id:"training",label:"훈련",target:"training",tabs:["training"]}
 ];
 const menuPaths={
