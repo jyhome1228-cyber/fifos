@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Elsterfunke Gera crest">
+<path d="M200 12L388 200L200 388L12 200Z" fill="#912F45" stroke="#D9C58D" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 30L370 200L200 370L30 200Z" fill="none" stroke="#D9C58D" stroke-width="2.5"/>
+<g fill="#D9C58D" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700"><text x="200" y="99" font-size="24" letter-spacing="4">EFG</text><text x="200" y="286" font-size="25" letter-spacing="2">GERA</text><text x="200" y="315" font-size="16" letter-spacing="4">1927</text></g>
+<path d="M200 111Q165 155 180 174Q150 161 155 207Q159 235 200 238Q240 234 245 204Q252 169 221 147Q229 177 208 182Q212 144 200 111Z" fill="#D9C58D"/>
+<path d="M200 177Q177 207 190 226Q214 234 220 211Q222 196 213 190L207 205Q206 188 200 177Z" fill="#912F45"/>
+<path d="M82 237Q138 214 180 238T259 238T318 232" fill="none" stroke="#D9C58D" stroke-width="7" stroke-linecap="round"/>
+<path d="M109 251Q146 241 185 254T252 250T291 248" fill="none" stroke="#D9C58D" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M101 176L88 189L101 202L114 189Z M299 176L286 189L299 202L312 189Z" fill="#D9C58D"/>
+</svg>
