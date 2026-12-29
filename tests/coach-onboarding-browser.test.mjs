@@ -76,9 +76,9 @@ try{
  await click('[data-action="hold-halftime"]');await click('[data-action="live-toggle"]');
  await page.locator('#postmatch-heading').waitFor({timeout:240000});
  await guide('[data-guide-step="result"]');let result=await page.evaluate(()=>[postMatch.fixture.homeGoals,postMatch.fixture.awayGoals]);await click('[data-action="postmatch-next"]');
- await page.waitForFunction(()=>state.page==='dashboard'&&!document.querySelector('.coach-guide'));
+ await page.waitForFunction(()=>state.page==='dashboard'&&document.querySelector('.operations-guide[data-ops-step="0"]'));
  assert.equal(await page.evaluate(()=>FIFOSOnboardingMissions.facts(state.career).match),true);
- assert.ok(await page.locator('.first-match-replay').isHidden());
+ assert.equal(await page.evaluate(()=>state.career.postMatchTour.step),0);
  assert.deepEqual(errors,[]);
  console.log(device,'PASS',JSON.stringify({result,errors}));
 }catch(e){console.log(device,'FAIL',String(e),JSON.stringify(errors));await page.screenshot({path:'/tmp/coach-'+device+'-failure.png'}).catch(()=>{});throw e;}

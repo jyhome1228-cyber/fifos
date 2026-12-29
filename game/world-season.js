@@ -1,7 +1,7 @@
 "use strict";
 (function(root){
  const core=root.FIFOSCore,comp=root.FIFOSCompetitions;
- const scored=f=>Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals);
+ const scored=f=>Number.isInteger(f.homeGoals)&&f.homeGoals>=0&&Number.isInteger(f.awayGoals)&&f.awayGoals>=0;
  const fingerprint=s=>{let x=2166136261;for(const c of String(s)){x=Math.imul(x^c.charCodeAt(0),16777619)}return x>>>0;};
  function rng(seed){let x=fingerprint(seed)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
  function yearAfter(season){const y=Number(season.slice(0,4))+1;return y+"/"+String((y+1)%100).padStart(2,"0");}
@@ -242,7 +242,17 @@
   return out;
  }
  function extraDue(c,base){return Object.values(europe(c,base)).flatMap(t=>t.due).sort((a,b)=>a.leagueRound-b.leagueRound)[0]||promotion(c,base)?.due||null;}
- function storeExtra(c,base,f){const pending=extraDue(c,base);if(!pending||pending.id!==f.id||pending.home!==f.home||pending.away!==f.away||!scored(f))throw Error("진행할 대회 경기와 결과가 일치하지 않습니다.");const final=pending.knockout?penalties(c,{...pending,...f}):{...pending,...f};return {...c,extraMatches:{...c.extraMatches,[f.id]:final}};}
+ function storeExtra(c,base,f){
+  const pending=extraDue(c,base);
+  if(!pending||pending.id!==f.id||pending.home!==f.home||pending.away!==f.away||!scored(f))throw Error("진행할 대회 경기와 결과가 일치하지 않습니다.");
+  // Match output provides scores/report only; the pending fixture owns the
+  // stage, first-leg result, round and knockout status. Never trust a stale
+  // aggregate or winner supplied by the simulator or an earlier leg.
+  const {id,home,away,round,leagueRound,competition,cup,leg,knockout,firstHome,firstAway,upper,lower,aggregate,tieWinner,winner,penaltyWinner,kicks,shootout,...result}=f;
+  const game={...pending,...result};
+  const final=pending.knockout?penalties(c,game):game;
+  return {...c,extraMatches:{...c.extraMatches,[pending.id]:final}};
+ }
  function europeArchive(c,base){const clean=({report,kicks,...f})=>f;return Object.fromEntries(Object.entries(europe(c,base)).map(([k,t])=>[k,{...t,due:[],groups:t.groups.map(g=>({...g,fixtures:g.fixtures.map(clean)})),rounds:t.rounds.map(r=>({...r,fixtures:r.fixtures.map(clean)}))}]));}
  // Use the archived divisions and results, even after the club has moved.
  function seasonRecord(result,id){
@@ -300,7 +310,8 @@
   const managed=root.FIFOSJourney?.managed(c)||c.fixtures.filter(f=>scored(f)&&[f.home,f.away].includes(c.clubId)).map(f=>({f,club:c.clubId})),own=managed.map(x=>x.f),
    cup=Object.entries(c.matchRewards||{}).filter(([k,r])=>k.startsWith(c.season+"|cup|")&&(r.ticket===1||r.careerMatch===true));
   const prev=c.seasonCarry||{},mgr=root.FIFOSPlayerPacks?.managerProgress(c,undefined,true),participation=root.FIFOSGrowth?.participation(c);
-  return {matches:(prev.matches||0)+own.length+cup.length,ep:(prev.ep||0)+managed.reduce((n,{f,club})=>n+300+(f.home===club?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals)*150,0)+cup.reduce((n,[,r])=>n+(r.ep||0),0),
+  const creditedTickets=(prev.ticketMatches??prev.matches??0)+own.length+cup.filter(([,r])=>r.ticket===1).length;
+  return {matches:(prev.matches||0)+own.length+cup.length,ticketMatches:creditedTickets,ep:(prev.ep||0)+managed.reduce((n,{f,club})=>n+300+(f.home===club?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals)*150,0)+cup.reduce((n,[,r])=>n+(r.ep||0),0),
    managerMatches:mgr?.played??((prev.managerMatches||0)+own.length+cup.length),
    managerXP:mgr?.xp??((prev.managerXP||0)+own.length+cup.length),
    appearances:participation?.credits||prev.appearances||{},

@@ -15,18 +15,16 @@ function play(c,f,override){
  let next=W.storeExtra(c,base,game);const stored=next.extraMatches[f.id];
  assert.throws(()=>W.storeExtra(next,base,game));
  if(!override){
-  // The simulated seasons all run within one real event week. Only these
-  // cup fixtures issue receipts, including the 10th and 20th game bonuses.
+  // The live economy uses EP-only match receipts (events-four). No retired
+  // burning reward is recreated, but actual career XP and legacy balances remain.
   const now=Date.parse("2026-12-26T03:00:00Z"),key=c.season+"|cup|"+f.id+"|"+f.home+"|"+f.away;
-  const count=Object.keys(c.matchRewards||{}).length+1;
-  const bonus=count===10?10:count===20?20:0;
   next=P.reward(next,[],stored,key,undefined,now);
   const record=next.matchRewards[key],before=P.managerProgress(c),after=P.managerProgress(next);
-  assert.equal(record.ticket,1);
-  assert.equal(record.burning?.tickets??0,bonus);
-  assert.equal(next.eventCampaigns.burningGames,Math.min(20,count));
-  assert.equal(record.managerTickets??0,after.tickets-before.tickets);
-  assert.equal(P.earned(next).total,P.earned(c).total+1+bonus+after.tickets-before.tickets);
+  assert.equal(record.ticket,0);assert.equal(record.careerMatch,true);
+  assert.equal(record.burning,undefined);
+  assert.equal(after.played,before.played+1);
+  assert.equal(P.earned(next).total,P.earned(c).total+after.tickets-before.tickets);
+  assert.equal(record.managerTickets??0,0);
   assert.equal(P.reward(next,[],stored,key,undefined,now),next);
  }
  return JSON.parse(C.decode(C.encode([next])))[0];
@@ -57,11 +55,11 @@ for(const [type,rank] of [["CEC",3],["CONF",4]]){
    const roster=raw(club),expired=ClubDesk.contractReview(c,roster).expired.map(r=>r.player.id);
    if(expired.length)c=ClubDesk.renewMany(c,roster,expired,3);
    const begin=W.europe(c,base);assert(begin[type].qualified);assert(!begin[type==="CEC"?"CONF":"CEC"].qualified);
-   for(let r=1;r<=28;r++){c={...c,round:r};let f;while((f=W.extraDue(c,base))){assert.equal(f.competition,type);c=play(c,f);}}
+   for(let r=1;r<=Math.max(...c.fixtures.map(f=>f.round));r++){c={...c,round:r};let f;while((f=W.extraDue(c,base))){assert.equal(f.competition,type);c=play(c,f);}}
    assert(Object.values(W.europe(c,base)).every(t=>t.champion));
   }
   c=completeLeague(c,order);assert.equal(W.extraDue(c,base),null);
-  const pre=G.appearances(c),next=W.advance(c,base);assert.deepEqual(G.appearances(next),pre);assert.deepEqual(next.extraMatches,{});
+  const pre=G.appearances(c),tickets=P.earned(c).total,next=W.advance(c,base);assert.equal(P.earned(next).total,tickets);assert.deepEqual(G.appearances(next),pre);assert.deepEqual(next.extraMatches,{});
   if(season)assert(next.seasonHistory.at(-1).continental[type].champion);
   c=JSON.parse(C.decode(C.encode([next])))[0];
  }
