@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Rocce di Valtellina — Sondrio</title>
+<path d="M200 14 353 49V199C353 277 301 343 200 386 99 343 47 277 47 199V49Z" fill="#E5A34D" stroke="#414D52" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 31 337 62V199C337 270 290 327 200 369 110 327 63 270 63 199V62Z" fill="none" stroke="#414D52" stroke-width="2.5"/>
+<g fill="#414D52" font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
+<text x="200" y="87" font-size="30" letter-spacing="4">ROCCE</text>
+<text x="200" y="113" font-size="18" letter-spacing="1.2">DI VALTELLINA</text>
+<text x="200" y="305" font-size="19" letter-spacing="3">SONDRIO</text>
+<text x="200" y="329" font-size="16" letter-spacing="2">1931</text>
+</g>
+<!-- Angular alpine ridges descending into the Adda valley. -->
+<path d="M79 236 152 143 184 184 227 127 321 236H267L227 183 203 227 180 207 155 181 112 236Z" fill="#414D52"/>
+<path d="M104 249H296L200 285Z" fill="#414D52"/>
+<path d="m147 250 53 21 52-21" fill="none" stroke="#E5A34D" stroke-width="6" stroke-linejoin="round"/>
+</svg>
