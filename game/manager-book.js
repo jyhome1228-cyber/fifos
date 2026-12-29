@@ -39,10 +39,10 @@
   const map=new Map();
   for(const h of c.seasonHistory||[]){
    if(!h?.season||!h.ownLeague||h.season===c.season||map.has(h.season))continue;
-   const row=h.tables?.[h.ownLeague]?.find(x=>x.id===c.clubId);if(!row)continue;
+   const club=h.clubId||c.seasonChallenges?.records?.[h.season]?.clubId||c.clubId;const row=h.tables?.[h.ownLeague]?.find(x=>x.id===club);if(!row)continue;
    const next=h.newLeague||h.ownLeague,same=next.slice(0,3)===h.ownLeague.slice(0,3);
    const up=same&&Number(next.slice(3))<Number(h.ownLeague.slice(3)),down=same&&Number(next.slice(3))>Number(h.ownLeague.slice(3));
-   map.set(h.season,{season:h.season,league:h.ownLeague,next,up,down,rank:n(row.rank),stats:add(empty(),row),cup:archivedCup(h,c.clubId),source:h});
+   map.set(h.season,{season:h.season,league:h.ownLeague,next,up,down,rank:n(row.rank),stats:add(empty(),h.managedStats||row),cup:archivedCup(h,club),source:h});
   }
   return [...map.values()].sort((a,b)=>a.season.localeCompare(b.season));
  }
@@ -67,7 +67,7 @@
  function summarize(c,players=[],details=true){
   const records=history(c),league=empty(),cup=empty(),champions=new Map(),leagues=new Set();
   for(const r of records){add(league,r.stats);add(cup,r.cup);leagues.add(r.league);leagues.add(r.next);if(r.rank===1){if(!champions.has(r.league))champions.set(r.league,[]);champions.get(r.league).push(r.season);}}
-  const current=matchStats(c.fixtures,c.clubId);add(league,current);add(cup,currentCup(c));leagues.add(c.leagueId);
+  const managed=root.FIFOSJourney?.managed(c);const current=managed?managed.reduce((sum,{f,club})=>add(sum,matchStats([f],club)),empty()):matchStats(c.fixtures,c.clubId);add(league,current);add(cup,currentCup(c));leagues.add(c.leagueId);
   let final=null;try{final=root.FIFOSWorldSeason?.leagueRewardResult?.(c)||null}catch{}
   if(final?.rank===1){if(!champions.has(c.leagueId))champions.set(c.leagueId,[]);champions.get(c.leagueId).push(c.season);}
   const dev=development(c,players,details),path=ladder(records),promotions=records.filter(r=>r.up),total=add(add(empty(),league),cup),titles=[...champions.values()].reduce((a,x)=>a+x.length,0);

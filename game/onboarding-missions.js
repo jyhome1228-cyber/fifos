@@ -105,10 +105,13 @@
  const alloc=c=>Object.fromEntries(Object.entries(c.growth?.allocations||{}).map(([id,v])=>[id,Object.values(v||{}).reduce((n,x)=>n+(Number.isInteger(x)&&x>0?x:0),0)]));
  function leagueProgress(c){
   let wins=0,streak=0,run=0;const apps={};
-  const fixtures=(c.fixtures||[]).filter(f=>[f.home,f.away].includes(c.clubId)).sort((a,b)=>a.round-b.round);
-  for(const f of fixtures){
+  const managed=root.FIFOSJourney?.managed(c)|| (c.fixtures||[]).filter(f=>[f.home,f.away].includes(c.clubId)).map(f=>({f,club:c.clubId}));
+  let last=null;
+  for(const {f,club} of managed.slice().sort((a,b)=>a.f.round-b.f.round)){
    if(!Number.isInteger(f.homeGoals)||!Number.isInteger(f.awayGoals)||f.homeGoals<0||f.awayGoals<0){run=0;continue;}
-   const home=f.home===c.clubId,side=home?"home":"away";
+   if(last!==null&&f.round!==last+1)run=0;
+   last=f.round;
+   const home=f.home===club,side=home?"home":"away";
    if(home?f.homeGoals>f.awayGoals:f.awayGoals>f.homeGoals){wins++;streak=Math.max(streak,++run);}else run=0;
    const rated=f.report?.ratings?.[side],fit=f.report?.fitness?.[side],rows=Array.isArray(rated)&&rated.length?rated:Array.isArray(fit)?fit:[];
    const ids=new Set(rows.filter(r=>Array.isArray(r)?Number(r[2])>0:Number(r?.minutes)>0).map(r=>Array.isArray(r)?r[0]:r.id).filter(Boolean));
@@ -123,23 +126,23 @@
   candidates.sort((x,y)=>(Math.min(5,y.played)/5+Math.min(2,y.pt)/2)-(Math.min(5,x.played)/5+Math.min(2,x.pt)/2));
   const best=candidates[0]||null,youth=!!old?.youth||candidates.some(x=>x.played>=5&&x.pt>=2);
   const final=root.FIFOSWorldSeason?.leagueRewardResult?.(c);
-  const next={league:c.leagueId,baseline,wins:p.wins,streak:p.streak,youth,best,title:!!old?.title||final?.rank===1,top4:!!old?.top4||!!(final&&final.rank<=4&&String(c.leagueId).endsWith("1")),claimed:old?.claimed||[]};
+  const next={league:c.leagueId,clubId:c.clubId,baseline,wins:p.wins,streak:p.streak,youth,best,title:!!old?.title||final?.rank===1,top4:!!old?.top4||!!(final&&final.rank<=4&&String(c.leagueId).endsWith("1")),claimed:old?.claimed||[]};
   if(old&&JSON.stringify(old)===JSON.stringify(next))return c;
   return {...c,seasonChallenges:{version:1,records:{...records,[c.season]:next}}};
  }
  function seasonRows(c,season=c.season){
   const r=seasonRecords(c)[season];if(!r)return [];
-  const history=(c.seasonHistory||[]).find(h=>h.season===season),old=history&&root.FIFOSWorldSeason?.seasonRecord?.(history,c.clubId);
-  const promotion=!!old?.up,rank=old?.row?.rank;
+  const history=(c.seasonHistory||[]).find(h=>h.season===season),old=history&&root.FIFOSWorldSeason?.seasonRecord?.(history,history.clubId||r.clubId||c.clubId);
+  const promotion=!!old?.up,rank=old?.row?.rank,claimed=new Set(r.claimed||[]);
   const metrics={streak:r.streak,wins:r.wins,youth:r.youth?1:0,title:r.title||rank===1?1:0,promotion:promotion?1:0,top4:r.top4||!!(rank&&rank<=4&&String(r.league).endsWith("1"))?1:0};
-  return SEASON.filter(m=>m.id!==(String(r.league).endsWith("1")?"promotion":"top4")).map(m=>({...m,progress:Math.min(m.target,metrics[m.metric]||0),done:(metrics[m.metric]||0)>=m.target||r.claimed.includes(m.id),claimed:r.claimed.includes(m.id),best:r.best,archived:season!==c.season}));
+  return SEASON.filter(m=>m.id!==(String(r.league).endsWith("1")?"promotion":"top4")).map(m=>({...m,progress:Math.min(m.target,metrics[m.metric]||0),done:(metrics[m.metric]||0)>=m.target||claimed.has(m.id),claimed:claimed.has(m.id),best:r.best,archived:season!==c.season}));
  }
  function seasonReceipts(c){return Object.entries(seasonRecords(c)).flatMap(([season,r])=>[...new Set(r.claimed||[])].filter(id=>SEASON_BY_ID.has(id)).map(id=>({season,id,m:SEASON_BY_ID.get(id)})));}
  function claimSeason(c,season,id){
   const records=seasonRecords(c),row=seasonRows(c,season).find(m=>m.id===id);
   if(!row?.done)throw Error("시즌 미션을 먼저 완료하세요.");
   if(row.claimed)throw Error("이미 받은 시즌 미션 보상입니다.");
-  return {...c,fmMissionRewards:{...c.fmMissionRewards,["season/"+season+"/"+id]:toEP(row)},seasonChallenges:{version:1,records:{...records,[season]:{...records[season],claimed:[...records[season].claimed,id]}}}};
+  return {...c,fmMissionRewards:{...c.fmMissionRewards,["season/"+season+"/"+id]:toEP(row)},seasonChallenges:{version:1,records:{...records,[season]:{...records[season],claimed:[...(records[season].claimed||[]),id]}}}};
  }
  const seasonSelected=new Map();
  function selectSeason(c,season){if(Object.hasOwn(seasonRecords(c),season))seasonSelected.set(c.id,season);}

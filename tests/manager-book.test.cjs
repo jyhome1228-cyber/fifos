@@ -24,7 +24,7 @@ test("cup and playoff wins are counted once, shootout winner counted, missing ga
  const x=M.summarize(c);assert.equal(x.league.w,21);assert.equal(x.cup.w,3);assert.equal(x.total.w,24);
 });
 test("growth allocations and retired/sold player names persist, no blank UI",()=>{
- const c={...career(),leagueId:"ENG2",season:"2027/28",seasonHistory:[hist("2026/27","ENG3","ENG2",1,20,8,6)],growth:{allocations:{Y:{pace:3,passing:2},P:{shooting:1}}},seasonCarry:{appearances:{Y:15,P:3}}};
+ const c={...career(),leagueId:"ENG2",season:"2027/28",seasonHistory:[hist("2026/27","ENG3","ENG2",1,20,8,6)],growth:{allocations:{Y:{pace:3,passing:2},P:{shooting:1}}},seasonCarry:{appearances:{Y:15,P:3},actualAppearances:{Y:15,P:3},actualAppearancesComplete:true}};
  const x=M.summarize(c,[{id:"P",nameKo:"현 소속"}]);assert.equal(x.dev.trained,2);assert.equal(x.dev.points,6);assert.equal(x.dev.rows[0].name,"이전 선수");assert.equal(x.dev.rows[0].matches,15);
  const html=M.view(c,[{id:"P",nameKo:"현 소속"}]);for(const label of ["감독 커리어 업적","3부에서 1부까지","리그별 우승 기록","선수 육성 기록","이전 선수","현 소속"])assert.ok(html.includes(label));assert.match(M.mini(c),/data-tab="achievements"/);
 });

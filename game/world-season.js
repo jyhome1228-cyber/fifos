@@ -324,7 +324,11 @@
   let settled={...closed,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);
   const {next,...history}=result;
-  let out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,franceCupExpanded:true,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
+  const managed=root.FIFOSJourney?.managed(c);
+  // The club at settlement and manager-only league record remain available
+  // even when the manager later accepts an appointment at a different team.
+  const managedStats=managed?.reduce((a,{f,club})=>{const home=f.home===club,gf=home?f.homeGoals:f.awayGoals,ga=home?f.awayGoals:f.homeGoals;if(!scored(f))return a;a.gf+=gf;a.ga+=ga;if(gf>ga)a.w++;else if(gf<ga)a.l++;else a.d++;return a;},{w:0,d:0,l:0,gf:0,ga:0});
+  let out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,franceCupExpanded:true,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,clubId:c.clubId,...(managedStats?{managedStats}:{}),seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
   if(root.FIFOSCareerDevelopment)out=root.FIFOSCareerDevelopment.rollover(c,out);
   if(root.FIFOSJourney)out=root.FIFOSJourney.rollover(c,out);
   if(root.ClubDesk)out.discipline=root.ClubDesk.contractDiscipline(out);

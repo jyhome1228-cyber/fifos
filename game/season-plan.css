@@ -1,0 +1,54 @@
+/* Compact long-term coach handoff in the existing career hub. */
+#game-app .career-hub>.season-plan{grid-column:1/-1;min-width:0;padding:16px 18px;display:grid;gap:14px;border-left:3px solid #b28a3c}
+#game-app .season-plan .sp-header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#183755}
+#game-app .season-plan .sp-header>div{min-width:0}
+#game-app .season-plan .sp-header span{font-size:12px;font-weight:700}
+#game-app .season-plan h2{font-size:19px;line-height:1.35;margin:4px 0;font-weight:800;letter-spacing:-.035em}
+#game-app .season-plan p{margin:0;font-size:13px;line-height:1.5;color:#344e66;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .season-plan .sp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#game-app .season-plan .sp-card{min-width:0;background:#f4f7fa;border:1px solid #d9e1e8;padding:12px;display:flex;flex-direction:column;align-items:stretch;gap:7px;color:#173654}
+#game-app .season-plan h3{font-size:13px;font-weight:750;margin:0;color:#173654}
+#game-app .season-plan .sp-value{font-size:19px;line-height:1.3;font-weight:800}
+#game-app .season-plan small{font-size:12px;line-height:1.4;color:#435e76;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .season-plan .sp-action{appearance:none;border:1px solid #9eb2c4;background:#fff;color:#173654;font-size:13px;font-weight:750;min-height:40px;padding:8px 12px;cursor:pointer;word-break:keep-all}
+#game-app .season-plan .sp-card .sp-action{margin-top:auto;width:100%}
+#game-app .season-plan .sp-primary{background:#183755;border-color:#183755;color:white;flex:none}
+#game-app .season-plan .sp-meter{height:5px;background:#d9e2eb;overflow:hidden}
+#game-app .season-plan .sp-meter>i{display:block;height:100%;background:#b28a3c}
+#game-app .season-plan .sp-youth{display:grid;gap:8px}
+#game-app .season-plan .sp-youth small{display:block;margin-bottom:4px}
+#game-app .season-plan .sp-route{padding:0;margin:0;list-style:none;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:4px}
+#game-app .season-plan .sp-route li{display:flex;flex-direction:column;gap:2px;padding:6px 4px;border:1px solid #d2deea;background:white;text-align:center;min-width:0}
+#game-app .season-plan .sp-route li b{font-size:12px;line-height:1.35}
+#game-app .season-plan .sp-route li small{font-size:10px;line-height:1.25}
+#game-app .season-plan .sp-route .is-current{background:#183755;border-color:#183755;color:white}
+#game-app .season-plan .sp-route .is-current small{color:white}
+#game-app .season-plan .sp-route .is-achieved{border-color:#b28a3c}
+#game-app .season-plan .sp-route li span{font-size:9px;font-weight:600;white-space:nowrap}
+@media(max-width:1100px){#game-app .season-plan .sp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ #game-app .career-hub>.season-plan{padding:12px;gap:10px}
+ #game-app .season-plan .sp-header{align-items:flex-start;flex-direction:column;gap:8px}
+ #game-app .season-plan .sp-header h2{font-size:16px}
+ #game-app .season-plan .sp-primary{width:100%;min-height:44px}
+ #game-app .season-plan .sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #game-app .season-plan .sp-card:first-child,#game-app .season-plan .sp-card:last-child{grid-column:1/-1}
+ #game-app .season-plan .sp-card{padding:10px;gap:6px}
+ #game-app .season-plan .sp-action{min-height:44px}
+ #game-app .season-plan .sp-route li small{font-size:11px}
+}
+
+@media(max-width:360px){#game-app .season-plan .sp-grid{grid-template-columns:minmax(0,1fr)}}
+/* The coach plan already contains the season and manager summaries. Keep the
+   original mission source mounted for the single reusable details dialog. */
+#game-app .career-hub:has(>.season-plan)>.om-season{display:none}
+@media(min-width:1200px){
+ #game-app .career-shell .career-hub:has(>.season-plan)>.onboarding-missions:not(.om-season){grid-column:span 2}
+}
+#game-app .season-plan-layer .om-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center}
+#game-app .season-plan-layer .om-row :is(.om-go,.om-claim,.om-claimed){grid-column:3;grid-row:1/3;justify-self:end}
+#game-app .season-plan-layer .om-row .om-reward{grid-column:2}
+@media(max-width:440px){
+ #game-app .season-plan-layer .om-row{grid-template-columns:19px minmax(0,1fr)}
+ #game-app .season-plan-layer .om-row :is(.om-go,.om-claim,.om-claimed){grid-column:2;grid-row:auto;justify-self:start;min-height:36px}
+}
