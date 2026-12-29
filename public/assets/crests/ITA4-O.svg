@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Lanterna dei Sassi — Matera</title>
+<path d="M200 18C106 18 39 83 39 177V248C39 313 112 363 200 382C288 363 361 313 361 248V177C361 83 294 18 200 18Z" fill="#956B3D" stroke="#F0E4C8" stroke-width="8"/>
+<path d="M200 36C117 36 57 94 57 179V247C57 300 119 342 200 364C281 342 343 300 343 247V179C343 94 283 36 200 36Z" fill="none" stroke="#F0E4C8" stroke-width="2"/>
+<g fill="#F0E4C8" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800">
+<text x="200" y="83" font-size="31" letter-spacing="2">LANTERNA</text>
+<text x="200" y="110" font-size="22" letter-spacing="4">DEI SASSI</text>
+<text x="200" y="310" font-size="24" letter-spacing="4">MATERA</text>
+<text x="200" y="336" font-size="18" letter-spacing="3">1948</text>
+</g>
+<!-- Limestone cave arch; stone lintels flank an original hanging lantern. -->
+<path d="M97 277V209C97 155 143 124 200 124C257 124 303 155 303 209V277H278V209C278 171 245 149 200 149C155 149 122 171 122 209V277Z" fill="#F0E4C8"/>
+<path d="M104 197H121M279 197H296M103 230H122M278 230H297M137 151L150 167M263 151L250 167M200 125V149" stroke="#956B3D" stroke-width="4"/>
+<path d="M200 154V174" stroke="#F0E4C8" stroke-width="5" stroke-linecap="round"/>
+<path d="M178 182L200 171L222 182L236 194H164Z" fill="#F0E4C8"/>
+<path d="M171 201H229L222 255H178Z" fill="#F0E4C8"/>
+<path d="M180 207H220L215 246H185Z" fill="#956B3D"/>
+<path d="M200 212C196 226 187 230 191 239C195 249 208 249 211 239C214 230 206 224 200 212Z" fill="#F0E4C8"/>
+<path d="M167 258H233L225 270H175Z" fill="#F0E4C8"/>
+<path d="M86 277H314" fill="none" stroke="#F0E4C8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="145" cy="205" r="4" fill="#F0E4C8"/><circle cx="255" cy="205" r="4" fill="#F0E4C8"/>
+</svg>
