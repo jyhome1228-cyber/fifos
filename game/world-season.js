@@ -11,9 +11,9 @@
   const by=new Map(base.flatMap(l=>l.teams.map(t=>[t.id,t]))),seen=new Set();
   const out=base.map(l=>{
    const nation=l.id.slice(0,3),newNation=["ESP","NED"].includes(nation)&&!Object.keys(c.worldMembership).some(id=>id.startsWith(nation));
-   // Add only the two newly released divisions to a pre-expansion membership.
-   const newFrenchTier=["FRA3","FRA4"].includes(l.id)&&!Object.hasOwn(c.worldMembership,l.id);
-   const ids=c.worldMembership[l.id]??(newNation||newFrenchTier?l.teams.map(t=>t.id):undefined);
+   // Add only newly released lower divisions to a pre-expansion membership.
+   const newLowerTier=["FRA3","FRA4","ITA3","ITA4"].includes(l.id)&&!Object.hasOwn(c.worldMembership,l.id);
+   const ids=c.worldMembership[l.id]??(newNation||newLowerTier?l.teams.map(t=>t.id):undefined);
    if(!Array.isArray(ids)||ids.length!==l.teams.length)throw Error("시즌 리그 구단 수 오류: "+l.id);
    const teams=ids.map(id=>{const t=by.get(id);if(!t||seen.has(id)||!l.id.startsWith(id.slice(0,3)))throw Error("시즌 구단 배정 오류: "+id);seen.add(id);return t;});
    return {...l,teams,ready:teams.every(t=>t.players?.length>=11&&t.startingXI?.length===11)};
@@ -328,7 +328,7 @@
   // The club at settlement and manager-only league record remain available
   // even when the manager later accepts an appointment at a different team.
   const managedStats=managed?.reduce((a,{f,club})=>{const home=f.home===club,gf=home?f.homeGoals:f.awayGoals,ga=home?f.awayGoals:f.homeGoals;if(!scored(f))return a;a.gf+=gf;a.ga+=ga;if(gf>ga)a.w++;else if(gf<ga)a.l++;else a.d++;return a;},{w:0,d:0,l:0,gf:0,ga:0});
-  let out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,franceCupExpanded:true,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,clubId:c.clubId,...(managedStats?{managedStats}:{}),seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
+  let out={...settled,seasonGoal:null,quickLeft:0,transferStart:Object.fromEntries(["sales","signings","leagueDeals"].map(k=>[k,c[k]?.length||0])),worldMembership:next,franceCupExpanded:true,italyCupTierCount:4,season:yearAfter(c.season),leagueId:result.newLeague,round:1,completedSeason:false,settledContracts:false,seasonCarry:carry(c),seasonHistory:[...(c.seasonHistory||[]),{...history,...archiveExtra,clubId:c.clubId,...(managedStats?{managedStats}:{}),seasonGoal:c.seasonGoal||null}],fixtures:core.schedule(next[result.newLeague]),fitness:{},discipline:{},bids:{},market:{week:c.market?.week||0,list:{...settled.market?.list},offers:{},wait:{}},latestRound:null,crownCup:null,extraMatches:{}};
   if(root.FIFOSCareerDevelopment)out=root.FIFOSCareerDevelopment.rollover(c,out);
   if(root.FIFOSJourney)out=root.FIFOSJourney.rollover(c,out);
   if(root.ClubDesk)out.discipline=root.ClubDesk.contractDiscipline(out);

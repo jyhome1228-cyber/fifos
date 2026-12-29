@@ -425,7 +425,9 @@ export function kickoffQuality(width,device,quality='auto'){
 // pressure and avoid repeated changes on narrow screens.
 export function adaptiveRatio(width,ratio,slow,stable,compact,dpr){
  const floor=Math.min(dpr,Math.max(.5,Math.min(1,620/width)));
- if(slow>=2)return Math.min(ratio,floor);
+ // A narrow compact canvas can still be GPU-bound. Reduce incrementally,
+ // with a .55 floor (the desktop path preserves the old target).
+ if(slow>=2)return compact?Math.min(ratio,Math.max(.55,Math.min(floor,ratio*.85))):Math.min(ratio,floor);
  if(stable>=4)return Math.min(dpr,compact?1.25:1.5,ratio+.125);
  return ratio;
 }
@@ -549,7 +551,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const auto=quality==='auto';
  const guarded=auto&&constrainedStart(window.navigator,document.wasDiscarded);
  const mobile=auto&&touchScreen();
- const mobileCap=(w,h)=>mobile?Math.min(1.25,Math.sqrt(600000/Math.max(1,w*h))):Infinity;
+ const mobileCap=(w,h)=>mobile?Math.min(1.15,Math.sqrt(420000/Math.max(1,w*h))):Infinity;
  let compact=auto&&(mobile||guarded||host.clientWidth<640||!initial.antialias);
  let stableWindows=0,slowWindows=0,pressure=0;
  let lastStaging=null,lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
@@ -1423,7 +1425,8 @@ function applyConstants(avatar,constants){
     // Change once on entry. No successive scale changes during the wall,
     // the run-up, or the held VAR/result pictures.
     ordinaryRatio||=pixelRatio;
-    resolution(Math.max(ordinaryRatio,restartRatio(width,window.devicePixelRatio||1,guarded||severe||software)));
+    // Do not upscale a strained compact GPU at the very moment close-up meshes arrive.
+    if(!(compact&&(software||severe||pressure>0||slowWindows>0)))resolution(Math.max(ordinaryRatio,restartRatio(width,window.devicePixelRatio||1,guarded||severe||software)));
     pendingRatio=0;
    }else if(!options.orderPending&&(ordinaryRatio||pendingRatio)){
     resolution(ordinaryRatio||pendingRatio);ordinaryRatio=pendingRatio=0;
@@ -2505,7 +2508,7 @@ function applyConstants(avatar,constants){
       const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
       const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
-      if(pixelRatio!==next){pendingRatio=next;stableWindows=pressure=0;}
+      if(Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
      }
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);
      host.dataset.prepMaxMs=peakPrep.toFixed(1);host.dataset.submitMaxMs=peakSubmit.toFixed(1);host.dataset.fenceMaxMs=peakFence.toFixed(1);host.dataset.resizeMaxMs=peakResize.toFixed(1);

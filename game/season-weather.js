@@ -170,7 +170,7 @@
   if(i===1)return;
   if(snow){ball.material.color.setHex(0xff700d);ball.material.emissive.setHex(0x7e2400)}
   // A single depth-tested draw across the pitch. Wrap each flake/drop at turf level.
-  const count=(compact?1500:2900)*(heavy?2:1),stride=snow?3:6;
+  const count=(compact?900:2900)*(heavy?2:1),stride=snow?3:6;
   const xyz=new Float32Array(count*stride),speed=new Float32Array(count);
   for(let j=0;j<count;j++){
    const k=j*stride;xyz[k]=rng()*128-64;xyz[k+1]=rng()*35;xyz[k+2]=rng()*100-50;
@@ -190,10 +190,14 @@
    };
   }else particles=new T.LineSegments(geo,new T.LineBasicMaterial(shared));
   particles.frustumCulled=false;scene.add(particles);
-  let prev=0,time=0;
+  let prev=0,time=0,lastUpload=-Infinity,initialized=false;
   host.dataset.precipitation=String(count);
   return (now,paused)=>{
-   const dt=paused||!prev?0:Math.min(.13,Math.max(0,(now-prev)/1000));prev=now;time+=dt;
+   // Keep visible weather but avoid redundant dynamic GPU uploads on paused
+   // or high-refresh compact frames. Carry elapsed time into the next update.
+   if(paused&&initialized){prev=now;return;}
+   if(compact&&initialized&&now-lastUpload<1000/24)return;
+   const dt=paused||!prev?0:Math.min(.13,Math.max(0,(now-prev)/1000));prev=now;time+=dt;lastUpload=now;initialized=true;
    const wind=w.wind*(snow?.065:.13)*(1+.24*Math.sin(time*1.36));
    for(let j=0;j<count;j++){
     const k=j*stride;

@@ -8,7 +8,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const c=JSON.parse(read(teams[0].rosterPath)),plan=teams[0];
 const reference=JSON.parse(read('data/italy-division-2.json')).league;
 const norm=s=>String(s??'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-const allFiles=readdirSync(new URL('../data/',import.meta.url)).filter(s=>/division-\d+\.json$/.test(s)||/^(special-players|elevos-legends|legend-elite-portraits|red-elite-portraits|legendary-league|star-challenger-league)\.json$/.test(s));
+const allFiles=readdirSync(new URL('../data/',import.meta.url)).filter(s=>s!=='italy-division-4.json').filter(s=>/division-\d+\.json$/.test(s)||/^(special-players|elevos-legends|legend-elite-portraits|red-elite-portraits|legendary-league|star-challenger-league)\.json$/.test(s));
 const other=allFiles.flatMap(f=>{const d=JSON.parse(read('data/'+f));return [...(d.players||[]),...(d.teams||[]).flatMap(t=>t.players||[])];});
 // Staged clubs must not reuse an active or another staged player's identity.
 for(const dir of ['ita3','ita4']){
@@ -18,7 +18,7 @@ for(const dir of ['ita3','ita4']){
 }
 assert.equal(league.enabled,false);
 assert.equal(league.ready,false);
-assert(!FIFOSCore.FILES.includes('italy-division-4'));
+assert(FIFOSCore.FILES.includes('italy-division-4'));
 assert.equal(c.assetStatus.active,false);
 for(const k of ['id','name','nameKo','shortName','city','primaryColor','secondaryColor'])assert.equal(c[k],plan[k]);
 assert.equal(c.players.length,27);
@@ -60,4 +60,4 @@ for(const [i,p] of c.players.entries()){
  assert(Number.isInteger(p.haircut)&&p.haircut>=0&&p.haircut<20);
  for(const rgb of [p.appearance.skinRgb,p.appearance.hairRgb])assert(rgb.length===3&&rgb.every(x=>Number.isInteger(x)&&x>=0&&x<=255));
 }
-console.log('PASS: ITA4-A private squad, 27 unique player profiles, weighted OVR/age, alpha WebP atlases, crop mapping, crest pair, palette, and hidden league.');
+console.log('PASS: ITA4-A private squad, 27 unique player profiles, weighted OVR/age, alpha WebP atlases, crop mapping, crest pair, palette, and staged source.');

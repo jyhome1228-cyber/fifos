@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "designStatus": "Archived master with later independent league logo exports; active catalog includes Ligue Royale 3 and 4.",
+  "designStatus": "Archived master with independent lower-tier league logo exports, including France and Italy.",
   "brand": "FORZA ELEVEN",
   "archivedOn": "2026-12-24",
   "source": {
@@ -16,10 +16,10 @@
   },
   "counts": {
     "artboards": 14,
-    "leagueLogos": 14,
+    "leagueLogos": 16,
     "cupLogos": 7,
     "sponsorLogos": 60,
-    "totalIncludingGameLogo": 82
+    "totalIncludingGameLogo": 84
   },
   "leagues": [
     {
@@ -200,6 +200,30 @@
       "viewBoxSize": {
         "width": 290,
         "height": 118
+      }
+    },
+    {
+      "id": "ITA3",
+      "name": "Serie Terza",
+      "nameKo": "세리에 테르차",
+      "motif": "Italian tricolor and division numeral",
+      "color": "navy",
+      "assetPath": "public/assets/brand/leagues/ITA3.svg",
+      "viewBoxSize": {
+        "width": 320,
+        "height": 128
+      }
+    },
+    {
+      "id": "ITA4",
+      "name": "Serie Quarta",
+      "nameKo": "세리에 콰르타",
+      "motif": "Italian tricolor and division numeral",
+      "color": "slate",
+      "assetPath": "public/assets/brand/leagues/ITA4.svg",
+      "viewBoxSize": {
+        "width": 320,
+        "height": 128
       }
     }
   ],

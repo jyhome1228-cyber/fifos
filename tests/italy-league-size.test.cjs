@@ -10,9 +10,9 @@ for(let round=1;round<=30;round++){const matches=fixtures.filter(f=>f.round===ro
 for(const id of ids){assert.equal(fixtures.filter(f=>f.home===id).length,15);assert.equal(fixtures.filter(f=>f.away===id).length,15);assert.ok(stadiums.assignments[id]);}
 for(const league of [a,b]){for(const r of league.rivalries)assert.ok(r.teamIds.every(id=>all.has(id)),r.id);for(const team of league.teams)for(const r of team.rivalries||[])assert.ok(all.has(r.opponentTeamId),team.id);}
 assert.deepEqual(Object.keys(stadiums.assignments).filter(id=>id.startsWith("ITA2-")).sort(),ids);
-assert.deepEqual(comp.leagueRules("ITA2"),{automatic:2,playoff:[3,4],relegation:0});
+assert.deepEqual(comp.leagueRules("ITA2"),{automatic:2,playoff:[3,4],relegation:2});
 // Rank by team ID, then verify that only the third and fourth clubs reach the playoff.
 const results=fixtures.map(f=>({...f,homeGoals:f.home<f.away?1:0,awayGoals:f.home>f.away?1:0}));
-assert.deepEqual(comp.promotionPlan(second,results),{automatic:ids.slice(0,2),playoff:ids.slice(2,4),retention:[],relegated:[]});
+assert.deepEqual(comp.promotionPlan(second,results),{automatic:ids.slice(0,2),playoff:ids.slice(2,4),retention:ids.slice(-4,-2),relegated:ids.slice(-2)});
 const cup=comp.cupDraw([...all],"2026/27-ITA-CUP");assert.equal(cup.entrants,36);assert.equal(cup.fixtures.length,4);assert.equal(cup.byes.length,28);assert.equal(cup.nextSize,32);
-console.log("PASS: ITA2 16 clubs, 30 rounds, 240 fixtures, 36 cup entrants; valid stadiums and rivalries.");
+console.log("PASS: ITA2 16 clubs, 30 rounds, 240 fixtures, legacy 36 cup entrants; valid stadiums and rivalries.");

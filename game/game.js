@@ -331,7 +331,7 @@ function clubSelectPreview(t,l,selected,reveal=false){
  return '<article class="select-club-detail draft-preview" data-club-reveal="'+reveal+'" '+clubTint(t)+'><div class="select-club-hero">'+stadiumPhoto(t,"select-club-stadium",true)+'<div class="select-club-hero-shade"></div><span class="draft-feature-flag">'+(selected?"선택 완료":"구단 미리보기")+'</span><div class="select-club-identity">'+logo(t,"select-club-bigcrest")+'<div><span>'+esc(l?.nameKo||"")+'</span><h3>'+esc(t.nameKo)+'</h3><p>'+esc(t.name||"")+'</p><small>'+esc(t.city||"")+(t.foundedYear?" · "+t.foundedYear+"년 창단":"")+'</small></div></div><div class="select-club-stadium-label">'+esc(stadium.nameKo||stadium.name||"홈 경기장")+'</div>'+intro+'</div><div class="draft-club-story"><h4>구단 소개</h4><p>'+esc(t.history?.summary||"구단 역사를 준비하고 있습니다.")+'</p></div><div class="select-club-facts"><div><span>팀 전력</span><b>'+power+'</b></div><div><span>등록 선수</span><b>'+(t.players||[]).length+'명</b></div><div><span>포메이션</span><b>'+esc(t.formation||"—")+'</b></div></div><div class="select-club-detail-body"><section><h4>대표 선수</h4>'+setupStarCards(t)+'</section><details class="select-club-more"><summary>경기장 · 라이벌 구단</summary><p>'+esc(stadium.nameKo||stadium.name||"미정")+' · '+(Number.isFinite(stadium.capacity)?num(stadium.capacity)+"석":"수용 인원 미정")+'</p>'+clubRivals(t)+'</details></div></article>';
 }
 function clubPicker(l,t,reveal=false){return draftOrbitScreen("club",state.club,reveal);}
-const LEAGUE_COLORS=Object.freeze({"ENG1":"#6400b7","ENG2":"#930a2b","ENG3":"#0445b7","ENG4":"#041f4e","FRA1":"#061e47","FRA2":"#c10416","FRA3":"#254c85","FRA4":"#72512e","ITA1":"#0a48b5","ITA2":"#064426","GER1":"#0e0f0f","GER2":"#a90918","ESP1":"#bd1231","ESP2":"#a16709"});
+const LEAGUE_COLORS=Object.freeze({"ENG1":"#6400b7","ENG2":"#930a2b","ENG3":"#0445b7","ENG4":"#041f4e","FRA1":"#061e47","FRA2":"#c10416","FRA3":"#254c85","FRA4":"#72512e","ITA1":"#0a48b5","ITA2":"#064426","ITA3":"#122944","ITA4":"#526177","GER1":"#0e0f0f","GER2":"#a90918","ESP1":"#bd1231","ESP2":"#a16709"});
 function leagueLogo(id,cls="league-card-logo"){return Object.hasOwn(core.NAMES,id)?'<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/leagues/"+id+".svg",base).href)+'" alt="" decoding="async" draggable="false">':""}
 function cupLogo(id,cls="competition-mark"){
  const known=["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","ESP-CUP","NED-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"];
@@ -809,8 +809,10 @@ function crown(s,played=null){
  const first=saved?.rounds?.[0];
  const entrants=saved?.entrants||(first?[...(first.byes||[]),...first.fixtures.flatMap(f=>[f.home,f.away])]:null);
  const legacyFrance=code==="FRA"&&!s.franceCupExpanded&&s.round>1&&["FRA1","FRA2"].includes(s.leagueId);
+ const legacyItaly=code==="ITA"&&s.round>1&&!s.italyCupTierCount&&["ITA1","ITA2","ITA3"].includes(s.leagueId);
+ const legacyItalyMax=s.italyCupExpanded||s.leagueId==="ITA3"?3:2;
  const clubIds=entrants?.length?new Set(entrants):null;
- const clubs=clubIds?all.filter(t=>clubIds.has(t.id)):legacyFrance?divisions.filter(l=>Number(l.id.slice(3))<=2).flatMap(l=>l.teams):all;
+ const clubs=clubIds?all.filter(t=>clubIds.has(t.id)):(legacyFrance||legacyItaly)?divisions.filter(l=>Number(l.id.slice(3))<=(legacyFrance?2:legacyItalyMax)).flatMap(l=>l.teams):all;
  if(clubs.length<2)return null;
  const {days,cups}=diaryDates(s),log=saved?.rounds||[],rounds=[...log];
  let draw=comp.cupDraw(clubs.map(t=>t.id),seed);
@@ -6552,6 +6554,6 @@ async function loadCareerLeague(name,queue){
   }
  }
 }
-async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),Promise.all([startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-france-lower.json?v=1",base),8000).catch(()=>null)]).then(([a,b])=>({clips:{...a?.clips,...b?.clips},offsetY:{...a?.offsetY,...b?.offsetY}}))]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
+async function init(){try{loadAccountModule().catch(()=>{});const [raw,audit]=await Promise.all([loadCareerLeagues(),Promise.all([startupJson(new URL("data/portrait-clips.json?v=esp-preflight2",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-france-lower.json?v=1",base),8000).catch(()=>null),startupJson(new URL("data/portrait-clips-italy-lower.json?v=1",base),8000).catch(()=>null)]).then(([a,b,c])=>({clips:{...a?.clips,...b?.clips,...c?.clips},offsetY:{...a?.offsetY,...b?.offsetY,...c?.offsetY}}))]);if(audit?.clips&&audit?.offsetY)careerPortraitAudit=audit;registerDerbies(raw);leagues=core.world(raw.map(window.FORZAPlayerProfiles.enrichLeague));window.FIFOSGrowth?.configureTraits?.(leagues,()=>state.career);window.FIFOSDevelopment?.configure(leagues);readSaves();await loadSpecialPacks();await startAccounts()}catch(e){el.innerHTML='<section class="launch"><h1>게임 데이터를 불러오지 못했습니다.</h1><p>연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" class="button" id="retry-career-load">다시 시도</button><a class="button secondary" href="../">홈으로</a></section>';el.querySelector('#retry-career-load').onclick=()=>location.reload();console.error(e)}}
 init();
 
