@@ -94,13 +94,13 @@
  }
  function buttons(a){return '<div class="ca-actions"><button type="button" class="ca-go" '+(a.action==="condition"?'data-coach-advice-go="condition"':'data-tab="'+esc(a.action)+'"')+'>'+esc(a.label)+'</button><button type="button" class="ca-later" data-coach-advice-dismiss="'+esc(a.id)+'" data-coach-advice-signature="'+esc(a.fingerprint)+'">나중에</button></div>';}
  function item(a,primary=false){return '<div class="ca-item'+(primary?' ca-primary':'')+'" data-advice-kind="'+esc(a.id)+'"><div class="ca-message"><h3>'+esc(a.title)+'</h3><p>'+esc(a.copy)+'</p></div>'+buttons(a)+'</div>';}
- function view(c,team,plan,rows,next){
+ function view(c,team,plan,rows,next,portrait=""){
   if(!active(c))return "";
   const all=model(c,team,plan,rows,next),shown=visibleItems(c,all);
   if(!all.length)return "";
   if(!shown.length)return '<aside class="coach-advice ca-snoozed" aria-label="수석 코치 조언"><span><b>수석 코치</b> · 나중에 확인할 조언 '+all.length+'개</span><button type="button" data-coach-advice-reset>조언 다시 보기</button></aside>';
   const a=shown[0],others=shown.slice(1);
-  return '<aside class="coach-advice'+(a.urgent?' ca-urgent':'')+'" aria-label="수석 코치 조언"><div class="ca-head"><span class="ca-coach-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9.3 9.3 0 0 1-3.7-.7L3 21l1.8-5.4A8 8 0 0 1 3 10.5C3 6 7 3 12 3s9 3.5 9 8.5Z"/><path d="M8 10h8M8 14h5"/></svg></span><b>수석 코치</b><span class="ca-level">'+(a.urgent?"우선 확인":"조언")+'</span></div>'+item(a,true)+(others.length?'<details class="ca-more"><summary>다른 조언 '+others.length+'개</summary>'+others.map(b=>item(b)).join("")+'</details>':"")+(all.length>shown.length?'<button type="button" class="ca-restore" data-coach-advice-reset>미뤄둔 조언 '+(all.length-shown.length)+'개 다시 보기</button>':"")+'</aside>';
+  return '<aside class="coach-advice'+(a.urgent?' ca-urgent':'')+'" aria-label="수석 코치 조언"><div class="ca-head"><span class="ca-coach-mark" aria-hidden="true">'+(portrait||'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9.3 9.3 0 0 1-3.7-.7L3 21l1.8-5.4A8 8 0 0 1 3 10.5C3 6 7 3 12 3s9 3.5 9 8.5Z"/><path d="M8 10h8M8 14h5"/></svg>')+'</span><b>수석 코치</b><span class="ca-level">'+(a.urgent?"우선 확인":"조언")+'</span></div>'+item(a,true)+(others.length?'<details class="ca-more"><summary>다른 조언 '+others.length+'개</summary>'+others.map(b=>item(b)).join("")+'</details>':"")+(all.length>shown.length?'<button type="button" class="ca-restore" data-coach-advice-reset>미뤄둔 조언 '+(all.length-shown.length)+'개 다시 보기</button>':"")+'</aside>';
  }
  root.FIFOSCoachAdvice={active,model,view,ownGames,visibleItems,dismiss,clear};
 })(globalThis);

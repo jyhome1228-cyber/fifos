@@ -65,6 +65,7 @@ try{
  }
  await click('.lg-done');await page.waitForFunction(()=>state.career.welcomeTour.step===1&&state.tab==='club');
  assert.equal(await page.locator('dialog.league-guide-dialog').count(),0);
+ await click('dialog.coach-tour-dialog[open] .coach-tour-inspect');
  await click('[data-open-menu]');await open('.career-map [data-league-guide]');await layout();await page.keyboard.press('Escape');
  await page.locator('.league-guide-dialog').waitFor({state:'detached'});
  for(const [tab,section] of [['standings','league'],['world','league'],['cups','cup'],['europe','europe']]){
@@ -75,6 +76,7 @@ try{
  }
  assert.equal(await page.evaluate(()=>state.career.welcomeTour.step),1);
  await click('[data-open-menu]');await click('.career-map [data-tab="overview"]');
+ if(!await page.locator('dialog.coach-tour-dialog[open]').count())await click('.coach-dock-open');
  await click('[data-onboard-tour="club"]');await click('[data-onboard-tour="squad"]');await click('[data-onboard-tour="lineup"]');await click('[data-onboard-tour="match"]');
  assert.equal(await page.evaluate(()=>state.career.welcomeTour.step),5);
  await page.locator('[data-guide-step="start"]').waitFor();

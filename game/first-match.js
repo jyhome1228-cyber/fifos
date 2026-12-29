@@ -15,7 +15,7 @@
   try{
    const next=M.facts(c).match?window.FIFOSOperationsGuide.restart(c):M.restartTour(c);if(next===c)return;core.update(careerStorage(),c,next);
    state.career=next;readSaves();state.tab="overview";state.reportRound=null;
-   settings.close();render();app.querySelector(".coach-guide")?.scrollIntoView({block:"nearest"});
+   settings.close();window.FIFOSCoachDialog?.reset(c);render();
   }catch(error){settings.close();opsNote(error.message||"안내 저장 실패");}
  };
  new MutationObserver(()=>{

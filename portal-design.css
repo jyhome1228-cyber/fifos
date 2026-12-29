@@ -272,3 +272,7 @@ body.portal-design{
  .portal-design .fe-nav-column a{overflow-wrap:anywhere}
  .portal-design .fe-mega a:focus-visible{outline:2px solid var(--portal-focus);outline-offset:1px}
 }
+
+/* Match the game's restrained action controls; campaign cards stay rectangular. */
+.portal-design .hero .actions a,.portal-design .hero .controls .bars button{border-radius:4px;font-weight:600}
+.portal-design .hero .actions a:not(.play){box-shadow:none}

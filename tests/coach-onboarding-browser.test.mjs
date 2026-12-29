@@ -65,7 +65,7 @@ try{
  await click('[data-onboard-tour="club"]');await click('[data-onboard-tour="squad"]');await click('[data-onboard-tour="lineup"]');await step(4);
  await page.screenshot({path:'/tmp/coach-'+device+'-lineup.png'});
  await click('[data-onboard-tour="match"]');await step(5);assert.equal(await page.evaluate(()=>FIFOSOnboardingMissions.facts(state.career).lineup),true);
- await guide('[data-guide-step="start"]');await click('[data-action="simulate"]');
+ await click('dialog.coach-tour-dialog[open] .coach-tour-inspect');await guide('[data-guide-step="start"]');await click('[data-action="simulate"]');
  await page.locator('[data-action="prematch-next"]').waitFor({timeout:180000});
  await guide('[data-guide-step="preview"]');await click('[data-match-view="2d"]');
  await click('[data-action="prematch-next"]');await guide('[data-guide-step="lineup"]');await click('[data-action="prematch-next"]');

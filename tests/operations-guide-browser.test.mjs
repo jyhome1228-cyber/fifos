@@ -6,7 +6,10 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.CH
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
 const errors=[];page.on('pageerror',e=>errors.push(e.stack||String(e)));page.on('crash',()=>errors.push('page crashed'));
 const click=async s=>{console.log(device,'click',s);await page.locator(s).first().click({timeout:45000});};
+const inspect=async()=>{const d=page.locator('dialog.coach-tour-dialog');if(await d.count()){if(!await d.isVisible())await click('.coach-dock-open');await click('dialog.coach-tour-dialog[open] .coach-tour-inspect');}};
 const check=async(n)=>{
+ const d=page.locator('dialog.coach-tour-dialog');await d.waitFor({state:'attached',timeout:90000});
+ if(!await d.isVisible()){await click('.coach-dock-open');}
  const l=page.locator('.operations-guide[data-ops-step="'+n+'"]');
  await l.waitFor({timeout:90000});await l.scrollIntoViewIfNeeded();
  const r=await l.evaluate(e=>{const b=e.getBoundingClientRect();return {l:b.left,r:b.right,w:innerWidth,scroll:e.scrollWidth,client:e.clientWidth,buttons:[...e.querySelectorAll('button')].every(x=>x.getBoundingClientRect().height>=35)}});
@@ -14,7 +17,7 @@ const check=async(n)=>{
  assert.equal(await page.evaluate(()=>state.career.postMatchTour.step),n);
 };
 async function match(n){
- await click('[data-action="simulate"]');
+ await inspect();await click('[data-action="simulate"]');
  await page.locator('[data-action="prematch-next"]').waitFor({timeout:180000});
  await click('[data-match-view="2d"]');
  await click('[data-action="prematch-next"]');await click('[data-action="prematch-next"]');await click('[data-action="prematch-kickoff"]');
@@ -53,12 +56,12 @@ try{
  await click('[data-ops-tour="1"]');await check(1);
  assert.equal(await page.locator('[data-training-active]').getAttribute('data-training-active'),'stats');
  await page.screenshot({path:'/tmp/ops-'+device+'-growth.png'});
- const pt=await page.locator('[data-growth-total]').textContent();
+ await inspect();const pt=await page.locator('[data-growth-total]').textContent();
  if(Number(pt)>0){const b=page.locator('[data-growth-stat]:enabled').first();if(await b.count())await b.click();}
- await click('[data-ops-tour="2"]');await check(2);assert.equal(await page.locator('[data-training-active]').getAttribute('data-training-active'),'condition');await page.screenshot({path:'/tmp/ops-'+device+'-condition.png'});
+ await check(1);await click('[data-ops-tour="2"]');await check(2);assert.equal(await page.locator('[data-training-active]').getAttribute('data-training-active'),'condition');await page.screenshot({path:'/tmp/ops-'+device+'-condition.png'});
  await click('[data-ops-tour="3"]');await check(3);assert.equal(await page.locator('[data-training-active]').getAttribute('data-training-active'),'team');
  const before=await page.evaluate(()=>Object.fromEntries(byClub(state.career.clubId).players.map(p=>[p.id,FIFOSFitness.value(state.career.fitness,p.id)])));
- await click('[data-week-train="recovery"]');await page.waitForFunction(()=>state.career?.weeklyTraining?.last?.focus==='recovery');assert.ok(await page.evaluate(before=>Object.entries(before).every(([id,n])=>FIFOSFitness.value(state.career.fitness,id)>=n),before));
+ await inspect();await click('[data-week-train="recovery"]');await page.waitForFunction(()=>state.career?.weeklyTraining?.last?.focus==='recovery');assert.ok(await page.evaluate(before=>Object.entries(before).every(([id,n])=>FIFOSFitness.value(state.career.fitness,id)>=n),before));
  assert.ok(await page.locator('[data-week-train="recovery"]').isDisabled());
  // Reload to verify the real cloud/local career resumes the same guide step.
  if(real)await page.waitForFunction(()=>accountInfo().phase==='cloud'&&accountInfo().pending===0&&!accountInfo().saveError,null,{timeout:120000});
@@ -70,7 +73,7 @@ try{
  assert.equal(await page.locator('[data-training-active]').getAttribute('data-training-active'),'team');
  assert.equal(await page.evaluate(()=>state.career.weeklyTraining.last.focus),'recovery');
  await click('[data-ops-tour="4"]');await check(4);
- const opened=page.locator('[data-pack-open="starter"]:enabled');await opened.waitFor({timeout:120000});
+ await inspect();const opened=page.locator('[data-pack-open="starter"]:enabled');await opened.waitFor({timeout:120000});
  const tickets=await page.evaluate(()=>FIFOSPlayerPacks.earned(state.career).total-(state.career.specialPacks?.spent||0));
  await page.screenshot({path:'/tmp/ops-'+device+'-pack.png'});await opened.click();
  await page.locator('#pack-reveal[open] [data-pack-close]').waitFor({timeout:90000});
@@ -81,7 +84,7 @@ try{
  else {await click('#pack-reveal [data-pack-close]');await check(4);}
  await click('[data-ops-tour="5"]');await check(5);
  assert.equal(await page.evaluate(()=>state.tab),'market');
- await page.locator('.scout-query').waitFor();await click('[data-scout-budget]');
+ await inspect();await page.locator('.scout-query').waitFor();await click('[data-scout-budget]');
  await page.locator('.scout-query select[name="order"]').selectOption('fee');
  // Inspect a real affordable player/negotiation when available. The guide never buys automatically.
  const candidate=page.locator('.scout-result:not(.scout-legend)').first();

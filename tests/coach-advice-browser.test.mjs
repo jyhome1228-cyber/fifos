@@ -18,6 +18,7 @@ async function expect(kind){await fit();assert.equal(await primary.getAttribute(
 async function home(){await click('[data-tab="overview"]');await page.waitForFunction(()=>state.tab==='overview');}
 async function play(){
  await page.waitForFunction(()=>state.tab==='match');
+ if(await page.locator('dialog.coach-tour-dialog').count()){await page.locator('dialog.coach-tour-dialog[open]').waitFor();await click('dialog.coach-tour-dialog[open] .coach-tour-inspect');}
  await click('[data-action="simulate"]');await page.locator('[data-action="prematch-next"]').waitFor({timeout:180000});
  await click('[data-match-view="2d"]');await click('[data-action="prematch-next"]');await click('[data-action="prematch-next"]');await click('[data-action="prematch-kickoff"]');
  await page.locator('[data-speed="4"]').waitFor({timeout:180000});await click('[data-speed="4"]');

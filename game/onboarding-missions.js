@@ -197,7 +197,7 @@
   const names=["구단 부임","구단 이해","선수단 확인","이적시장","선발 및 전술","첫 경기 준비"];
   const titles=["부임을 환영합니다","우리 구단을 알아볼까요?","선수단을 확인해 주세요","이적시장을 살펴보세요","선발 11명과 전술을 확인하세요","이제 첫 경기를 시작할 차례입니다"];
   const copies=[
-   safe(c.manager.endsWith("감독님")?c.manager:c.manager.endsWith("감독")?c.manager+"님":c.manager+" 감독님")+", "+safe(club?.nameKo||club?.name||"우리 구단")+"의 운영을 도와드리겠습니다. "+(String(c.leagueId).endsWith("1")?"리그 우승에 도전해 주세요.":"이번 시즌 승격에 도전해 주세요."),
+   safe(c.manager.endsWith("감독님")?c.manager:c.manager.endsWith("감독")?c.manager+"님":c.manager+" 감독님")+", "+safe(club?.nameKo||club?.name||"우리 구단")+"에서 함께할 수석 코치입니다. "+(String(c.leagueId).endsWith("1")?"리그 우승에 도전해 주세요.":"이번 시즌에는 승격에 도전해 봅시다."),
    "구단의 역사, 홈 경기장, 시즌 목표와 현재 전력을 확인하세요.",
    "선수별 포지션, 능력치와 컨디션을 확인하세요. 선수 이름을 눌러 상세 정보를 볼 수 있습니다.",
    "이적시장에서 새 선수를 영입할 수 있습니다. 보유 EP와 이적료를 확인하세요. 영입하지 않고도 기본 선수단으로 경기할 수 있습니다.",
@@ -206,9 +206,9 @@
   ];
   const resume=tab==="overview"&&step>0;
   const next=resume?TOUR_TABS[step]:TOUR_TABS[current+1];
-  const labels={club:"구단 둘러보기",squad:"선수단 확인",market:"이적시장 확인",lineup:"선발 확인",match:"경기 준비"};
+  const labels={club:"구단 정보 확인",squad:"선수단 확인",market:"이적시장 확인",lineup:"선발 확인",match:"경기 준비"};
   const actions=next?'<button type="button" class="om-claim coach-guide-next" data-onboard-tour="'+next+'" '+(dirty?'disabled':'')+'>'+(tab==="lineup"&&next==="match"?"선발 확인 · 경기 준비":labels[next])+(resume?" 이어하기":"")+'</button>':"";
-  return '<section class="hub-panel om-welcome coach-guide" aria-label="수석 코치 안내"><div class="coach-guide-copy"><header><strong>수석 코치</strong><span>구단 운영 '+(current+1)+' / '+TOUR_END+' · '+names[current]+'</span></header><h2>'+titles[current]+'</h2><p>'+copies[current]+'</p>'+(current===0?'<p class="coach-league">'+leagueHint(league,c)+'</p><p>초기 자금 1,000 EP로 구단을 운영할 수 있습니다. 신규 감독 미션 보상은 홈에서 수령하세요.</p>':"")+'</div><div class="coach-guide-actions">'+(current===0?(root.FIFOSLeagueGuide?.button("리그·대회 안내 보기")||""):"")+actions+(tab==="squad"?'<button type="button" class="om-tour-skip" data-onboard-tour="lineup">영입 건너뛰기</button>':"")+'<button type="button" class="om-tour-skip" data-onboard-tour="done">안내 건너뛰기</button></div></section>';
+  return '<section class="hub-panel om-welcome coach-guide" data-coach-tour-index="'+current+'" aria-label="수석 코치 안내"><div class="coach-guide-copy"><header><strong>수석 코치</strong><span>구단 운영 '+(current+1)+' / '+TOUR_END+' · '+names[current]+'</span></header><h2>'+titles[current]+'</h2><p>'+copies[current]+'</p>'+(current===0?'<p class="coach-league">'+leagueHint(league,c)+'</p>':"")+'</div><div class="coach-guide-actions">'+(current===0?(root.FIFOSLeagueGuide?.button("리그·대회 안내 보기")||""):"")+actions+(tab==="squad"?'<button type="button" class="om-tour-skip" data-onboard-tour="lineup">영입 건너뛰기</button>':"")+'<button type="button" class="om-tour-skip" data-onboard-tour="done">안내 건너뛰기</button></div></section>';
  }
 
  function label(m){return toEP(m).toLocaleString("ko-KR")+" EP";}
