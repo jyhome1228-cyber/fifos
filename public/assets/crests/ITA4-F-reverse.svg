@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+<title id="title">Campana del Leno — Rovereto</title>
+<path d="M200 13 358 86V249L200 387 42 249V86Z" fill="#ECE8D9" stroke="#A33C30" stroke-width="8" stroke-linejoin="round"/>
+<path d="M200 31 342 96V242L200 366 58 242V96Z" fill="none" stroke="#A33C30" stroke-width="2.5" stroke-linejoin="round"/>
+<g fill="#A33C30" font-family="Arial,Helvetica,sans-serif" font-weight="800" text-anchor="middle">
+<text x="200" y="84" font-size="27" letter-spacing="2.4">CAMPANA</text>
+<text x="200" y="108" font-size="19" letter-spacing="3">DEL LENO</text>
+<text x="200" y="296" font-size="19" letter-spacing="2.6">ROVERETO</text>
+<text x="200" y="320" font-size="15" letter-spacing="2">1928</text>
+</g>
+<!-- A cast bell and the Leno river. -->
+<g fill="#A33C30">
+<path d="M190 125C190 112 210 112 210 125V138H190Z"/>
+<path d="M200 132C155 132 135 164 135 198v17l-17 17v7h164v-7l-17-17v-17c0-34-20-66-65-66Z"/>
+<path d="M183 243h34a17 17 0 0 1-34 0Z"/>
+<path d="M106 264Q130 251 153 264T200 264T247 264T294 264V272Q271 259 247 272T200 272T153 272T106 272Z"/>
+</g>
+<path d="M146 216h108M156 195v-9c0-23 18-43 39-46" stroke="#ECE8D9" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>
