@@ -213,20 +213,9 @@ try{
    await page.locator('[data-career9="captain"][data-career9-id="'+captainId+'"]').click();
    assert.equal(await page.evaluate(()=>FIFOSCareerDevelopment.read(state.career).leaders.captain),captainId);
    assert.match(await chemistryDesk.locator('.chem-actions-history').innerText(),/주장.*지정/);
-   const mentorPair=await page.evaluate(preferred=>{const c=state.career,t=byClub(c.clubId),S=FIFOSSquadDevelopment;const p=[t.players.find(p=>p.id===preferred),...t.players].filter(Boolean).find(p=>S.mentorOptions(c,t,p).length);return p?{y:p.id,m:S.mentorOptions(c,t,p)[0].id}:null;},planId);
-   assert.ok(mentorPair,'eligible ENG3 mentor pair');
-   await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
-   await page.locator('[data-player="'+mentorPair.y+'"]').first().evaluate(b=>b.click());
-   await page.locator('dialog.squad-dialog[open] [data-profile-view="events"]').click();
-   let mentorPanel=page.locator('dialog.squad-dialog[open] .fe-squad-chemistry');
-   await mentorPanel.locator('[data-sd-action="mentor"][data-sd-value="'+mentorPair.m+'"]').click();
-   await mentorPanel.getByText(/멘토 ·/).waitFor({state:'visible'});
-   assert.equal(await page.evaluate(y=>FIFOSSquadDevelopment.read(state.career).mentors[y].id,mentorPair.y),mentorPair.m);
-   assert.match(await mentorPanel.innerText(),/기존 성장 효율/);
-   assert.ok(await mentorPanel.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
-   await page.screenshot({path:'player-stories-mentor-'+leagueId+'-'+w+'.png'});
-   await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
-   await page.evaluate(y=>{let c=state.career;if(!FIFOSDevelopment.read(c).focus.includes(y)){const next=FIFOSDevelopment.focus(c,byClub(c.clubId),y);core.update(careerStorage(),c,next);state.career=next;readSaves();render();}},mentorPair.y);
+   // This club has no eligible mentor: ensure no misleading option is shown.
+   const mentorPair=await page.evaluate(()=>{const c=state.career,t=byClub(c.clubId),S=FIFOSSquadDevelopment;return t.players.some(p=>S.mentorOptions(c,t,p).length);});
+   assert.equal(mentorPair,false);
    await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
    await page.locator('[data-training-section="team"]').click();
    // Run the existing quick-match engine and the exact ordinary league
@@ -243,8 +232,8 @@ try{
    assert.ok(encounter.types.some(x=>['promise-kept','promise-broken'].includes(x)));
    assert.ok(encounter.types.includes('manager-response'));assert.equal(encounter.matches,1);assert.equal(encounter.ids,encounter.total);
    const chem=await page.evaluate(()=>{const c=state.career,t=byClub(c.clubId),r=FORZASquadChemistry.current(c)[0];return {r,n:FORZASquadChemistry.current(c).length,pairs:FORZASquadChemistry.pairRows(c,t),actions:FORZASquadChemistry.read(c).actions.length,mentor:FORZASquadChemistry.mentorship(c,t)};});
-   assert.equal(chem.n,1);assert.ok(chem.r.played.length>=11);assert.ok(chem.r.started.length>=10);assert.ok(chem.pairs.some(p=>p.shared===1&&p.starts===1));assert.equal(chem.actions,2);
-   assert.ok(chem.mentor.some(m=>m.youth.id===mentorPair.y&&m.mentor.id===mentorPair.m));
+   assert.equal(chem.n,1);assert.ok(chem.r.played.length>=11);assert.ok(chem.r.started.length>=10);assert.ok(chem.pairs.some(p=>p.shared===1&&p.starts===1));assert.equal(chem.actions,1);
+   assert.equal(chem.mentor.length,0);
    await page.locator('[data-training-section="leadership"]').click();
    await chemistryDesk.waitFor({state:'visible'});assert.match(await chemistryDesk.innerText(),/최근 확인 1 \/ 12경기/);
    assert.match(await chemistryDesk.innerText(),/동반 1경기/);assert.match(await chemistryDesk.innerText(),/팀 조직력 \d+ → \d+/);
@@ -286,7 +275,7 @@ try{
    assert.equal(await page.evaluate(id=>FORZAPlayerPlan.get(state.career,id)?.records.length,planId),1);
    assert.deepEqual(await page.evaluate(id=>FORZAPlayerEvents.ownEvents(state.career,id).map(x=>x.type),planId),encounter.types);
    assert.deepEqual(await page.evaluate(()=>FORZASquadChemistry.current(state.career)[0]),chem.r);
-   assert.equal(await page.evaluate(()=>FORZASquadChemistry.read(state.career).actions.length),2);
+   assert.equal(await page.evaluate(()=>FORZASquadChemistry.read(state.career).actions.length),1);
    await page.locator('.career-nav [data-tab="training"]').evaluate(b=>b.click());
    await page.locator('[data-training-section="team"]').click();
    await page.locator('.plan-desk [data-plan-open][data-pid="'+planId+'"]').click();
@@ -327,6 +316,43 @@ try{
    assert.equal(await page.evaluate(id=>FIFOSDevelopment.read(state.career).focus.includes(id),planId),true);
    await page.locator('dialog.squad-dialog[open] [data-action="close-player"]').click();
   }
+  await page.close();
+ }
+ // Use an independent actual ENG3 club that qualifies for existing mentorship.
+ for(const w of [1440,390]){
+  const page=await browser.newPage({viewport:{width:w,height:920},isMobile:w===390,hasTouch:w===390,reducedMotion:'reduce'});
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>typeof leagues!=='undefined'&&leagues.some(l=>l.id==='ENG3'&&l.ready)&&!!window.FORZASquadChemistry,null,{timeout:120000});
+  await page.locator('[data-account-action="local"]').first().click();
+  await page.waitForFunction(()=>accountMode==='local'&&state.page==='launch',null,{timeout:60000});
+  const pair=await page.evaluate(()=>{
+   const l=leagues.find(l=>l.id==='ENG3'),S=FIFOSSquadDevelopment;
+   for(const t of l.teams){
+    const c=FIFOSCore.createCareer('Mentor QA',l,t.id,'mentor-qa');
+    const y=t.players.find(p=>S.mentorOptions(c,t,p).length);
+    if(y){const m=S.mentorOptions(c,t,y)[0];core.write(careerStorage(),c);readSaves();render();return {y:y.id,m:m.id,club:t.id};}
+   }
+   return null;
+  });
+  assert.ok(pair,'at least one ENG3 club has eligible mentor');
+  await page.locator('[data-save="mentor-qa"]').click();
+  await page.waitForFunction(()=>state.page==='dashboard',null,{timeout:60000});
+  await page.locator('.career-nav [data-tab="squad"]').evaluate(b=>b.click());
+  await page.locator('[data-player="'+pair.y+'"]').first().evaluate(b=>b.click());
+  if(!await page.locator('dialog.squad-dialog[open]').count())await page.locator('[data-squad-profile="'+pair.y+'"]').click();
+  await page.locator('dialog.squad-dialog[open] [data-profile-view="events"]').click();
+  const panel=page.locator('dialog.squad-dialog[open] .fe-squad-chemistry');
+  await panel.locator('[data-sd-action="mentor"][data-sd-value="'+pair.m+'"]').click();
+  await panel.getByText(/멘토 ·/).waitFor({state:'visible'});
+  assert.equal(await page.evaluate(y=>FIFOSSquadDevelopment.read(state.career).mentors[y].id,pair.y),pair.m);
+  assert.match(await panel.innerText(),/기존 성장 효율/);
+  assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+  await page.screenshot({path:'player-stories-mentor-ENG3-'+w+'.png'});
+  await panel.getByRole('button',{name:'멘토 해제'}).click();
+  assert.equal(await page.evaluate(y=>FIFOSSquadDevelopment.read(state.career).mentors[y]??null,pair.y),null);
+  assert.match(await panel.innerText(),/등록된 베테랑 멘토가 없습니다/);
+  assert.equal(await page.evaluate(()=>FORZASquadChemistry.read(state.career).actions.length),2);
   await page.close();
  }
  // Italy 3/4 became active after the original 15-league story release. The
