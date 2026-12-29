@@ -96,8 +96,8 @@
       "path": "public/assets/players/ita4/O-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 334420,
-      "sha256": "abbffebff631ea359b53945ccb14746ee2c770ed87d164d52ab76e708e00b939"
+      "bytes": 330704,
+      "sha256": "4b627fb16397646524bc99d3f5fc7b95cc610f2d8570e0d6014d91ab694ff8d7"
     },
     {
       "path": "public/assets/players/ita4/O-02.webp",
@@ -110,8 +110,8 @@
       "path": "public/assets/players/ita4/O-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 387398,
-      "sha256": "c2f3c1d3400ff06e207f6c6d46747ff0888ff1f6168cbd3d8a423e84c54eec6a"
+      "bytes": 385510,
+      "sha256": "371540d205b8e5ccb0813140682a4a6eada840db039b3c878021b1cfb07fe346"
     }
   ],
   "players": [
@@ -170,7 +170,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -199,21 +199,21 @@
       "heightCm": 189,
       "weightKg": 85,
       "preferredFoot": "R",
-      "haircut": 1,
+      "haircut": 0,
       "appearance": {
-        "haircut": 1,
-        "hairStyle": "crew",
-        "facialHair": "short neat beard",
-        "bald": false,
+        "haircut": 0,
+        "hairStyle": "crop",
+        "facialHair": "thick moustache",
+        "bald": true,
         "skinRgb": [
-          169,
-          117,
-          96
+          158,
+          114,
+          91
         ],
         "hairRgb": [
-          45,
-          35,
-          31
+          158,
+          114,
+          91
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -231,7 +231,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -292,7 +292,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -353,7 +353,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -414,7 +414,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -444,21 +444,21 @@
       "heightCm": 180,
       "weightKg": 75,
       "preferredFoot": "R",
-      "haircut": 17,
+      "haircut": 11,
       "appearance": {
-        "haircut": 17,
-        "hairStyle": "fringe",
+        "haircut": 11,
+        "hairStyle": "bun",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          173,
-          125,
-          106
+          159,
+          112,
+          89
         ],
         "hairRgb": [
-          77,
-          58,
-          48
+          49,
+          37,
+          31
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -476,7 +476,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -538,7 +538,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -600,7 +600,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -662,7 +662,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "abbffebff631"
+        "assetVersion": "4b627fb16397"
       }
     },
     {
@@ -1268,7 +1268,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     },
     {
@@ -1297,21 +1297,21 @@
       "heightCm": 185,
       "weightKg": 80,
       "preferredFoot": "R",
-      "haircut": 0,
+      "haircut": 7,
       "appearance": {
-        "haircut": 0,
-        "hairStyle": "crop",
-        "facialHair": "thin moustache",
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "short beard",
         "bald": false,
         "skinRgb": [
-          174,
-          126,
-          107
+          183,
+          137,
+          118
         ],
         "hairRgb": [
-          37,
-          34,
-          34
+          36,
+          33,
+          32
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1329,7 +1329,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     },
     {
@@ -1390,7 +1390,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     },
     {
@@ -1451,7 +1451,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     },
     {
@@ -1512,7 +1512,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     },
     {
@@ -1574,7 +1574,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     },
     {
@@ -1635,7 +1635,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     },
     {
@@ -1697,7 +1697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     },
     {
@@ -1759,7 +1759,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c2f3c1d3400f"
+        "assetVersion": "371540d205b8"
       }
     }
   ],

@@ -103,15 +103,15 @@
       "path": "public/assets/players/ita4/G-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 356516,
-      "sha256": "9f1a203ff55cd53b71cf6f40e3ee9003da64836843ec46580c23f4ddc6e88797"
+      "bytes": 348598,
+      "sha256": "dd9a39d98e8f913349714444a5afde4b20aac190d208d6ae7d7ddc01621c26f1"
     },
     {
       "path": "public/assets/players/ita4/G-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 316752,
-      "sha256": "f715ae2096c7bda9f60df9457dc0af0d204a6c93b35d4307a9ec7eed195a6e4a"
+      "bytes": 324008,
+      "sha256": "83e8ab695d3211555a51345aae221ebbfef83739c8c3b52e0ab00d240f455103"
     }
   ],
   "players": [
@@ -720,7 +720,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -781,7 +781,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -842,7 +842,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -871,21 +871,21 @@
       "heightCm": 176,
       "weightKg": 68,
       "preferredFoot": "L",
-      "haircut": 4,
+      "haircut": 1,
       "appearance": {
-        "haircut": 4,
-        "hairStyle": "textured",
+        "haircut": 1,
+        "hairStyle": "crew",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          190,
-          151,
-          136
+          181,
+          134,
+          117
         ],
         "hairRgb": [
-          117,
-          93,
-          72
+          89,
+          61,
+          41
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -903,7 +903,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -965,7 +965,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -1026,7 +1026,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -1087,7 +1087,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -1149,7 +1149,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -1210,7 +1210,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "9f1a203ff55c"
+        "assetVersion": "dd9a39d98e8f"
       }
     },
     {
@@ -1268,7 +1268,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     },
     {
@@ -1329,7 +1329,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     },
     {
@@ -1390,7 +1390,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     },
     {
@@ -1451,7 +1451,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     },
     {
@@ -1512,7 +1512,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     },
     {
@@ -1542,21 +1542,21 @@
       "heightCm": 177,
       "weightKg": 69,
       "preferredFoot": "R",
-      "haircut": 10,
+      "haircut": 7,
       "appearance": {
-        "haircut": 10,
-        "hairStyle": "long",
+        "haircut": 7,
+        "hairStyle": "curls",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          179,
-          134,
-          116
+          178,
+          126,
+          108
         ],
         "hairRgb": [
-          47,
-          41,
-          37
+          136,
+          103,
+          73
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1574,7 +1574,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     },
     {
@@ -1635,7 +1635,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     },
     {
@@ -1697,7 +1697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     },
     {
@@ -1759,7 +1759,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "f715ae2096c7"
+        "assetVersion": "83e8ab695d32"
       }
     }
   ],

@@ -103,15 +103,15 @@
       "path": "public/assets/players/ita4/D-02.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 337688,
-      "sha256": "beee1f7ca297ac3106903f541497540996d542bf3a86ae4538a980263c0980de"
+      "bytes": 336590,
+      "sha256": "7413aa31f8c9b7204b7f47170bced3c874c774f994c479893b3d982af9c5ba49"
     },
     {
       "path": "public/assets/players/ita4/D-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 391044,
-      "sha256": "d8489b90cbf83a383fbbd369e208c72b6548aaab7679e513514317bb8012daab"
+      "bytes": 351156,
+      "sha256": "c16d11de8664aaa45dab60393b8136ccb7958bd71e362820c3042bef5ae82f7b"
     }
   ],
   "players": [
@@ -720,7 +720,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -749,21 +749,21 @@
       "heightCm": 177,
       "weightKg": 72,
       "preferredFoot": "R",
-      "haircut": 9,
+      "haircut": 4,
       "appearance": {
-        "haircut": 9,
-        "hairStyle": "waves",
-        "facialHair": "thin moustache",
+        "haircut": 4,
+        "hairStyle": "textured",
+        "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          170,
-          126,
-          105
+          192,
+          141,
+          118
         ],
         "hairRgb": [
-          51,
-          44,
-          42
+          58,
+          41,
+          29
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -781,7 +781,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -842,7 +842,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -903,7 +903,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -933,21 +933,21 @@
       "heightCm": 180,
       "weightKg": 74,
       "preferredFoot": "R",
-      "haircut": 11,
+      "haircut": 7,
       "appearance": {
-        "haircut": 11,
-        "hairStyle": "bun",
-        "facialHair": "short beard",
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "moustache and chin beard",
         "bald": false,
         "skinRgb": [
-          170,
-          127,
-          109
+          188,
+          138,
+          114
         ],
         "hairRgb": [
-          55,
-          45,
-          41
+          35,
+          29,
+          27
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -965,7 +965,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -1026,7 +1026,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -1087,7 +1087,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -1149,7 +1149,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -1210,7 +1210,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "beee1f7ca297"
+        "assetVersion": "7413aa31f8c9"
       }
     },
     {
@@ -1268,7 +1268,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     },
     {
@@ -1297,21 +1297,21 @@
       "heightCm": 187,
       "weightKg": 80,
       "preferredFoot": "R",
-      "haircut": 5,
+      "haircut": 4,
       "appearance": {
-        "haircut": 5,
-        "hairStyle": "swept",
+        "haircut": 4,
+        "hairStyle": "textured",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          181,
-          135,
-          114
+          199,
+          146,
+          127
         ],
         "hairRgb": [
-          40,
-          32,
-          27
+          60,
+          45,
+          38
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1329,7 +1329,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     },
     {
@@ -1358,21 +1358,21 @@
       "heightCm": 178,
       "weightKg": 71,
       "preferredFoot": "R",
-      "haircut": 14,
+      "haircut": 0,
       "appearance": {
-        "haircut": 14,
-        "hairStyle": "braids",
+        "haircut": 0,
+        "hairStyle": "crop",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          98,
-          74,
-          68
+          102,
+          75,
+          70
         ],
         "hairRgb": [
-          42,
           39,
-          41
+          35,
+          36
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1390,7 +1390,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     },
     {
@@ -1451,7 +1451,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     },
     {
@@ -1512,7 +1512,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     },
     {
@@ -1542,21 +1542,21 @@
       "heightCm": 177,
       "weightKg": 70,
       "preferredFoot": "R",
-      "haircut": 1,
+      "haircut": 5,
       "appearance": {
-        "haircut": 1,
-        "hairStyle": "crew",
+        "haircut": 5,
+        "hairStyle": "swept",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          173,
-          127,
-          110
-        ],
-        "hairRgb": [
-          158,
+          179,
           130,
           108
+        ],
+        "hairRgb": [
+          90,
+          67,
+          47
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1574,7 +1574,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     },
     {
@@ -1603,21 +1603,21 @@
       "heightCm": 175,
       "weightKg": 70,
       "preferredFoot": "R",
-      "haircut": 8,
+      "haircut": 6,
       "appearance": {
-        "haircut": 8,
-        "hairStyle": "afro",
-        "facialHair": "chin goatee",
+        "haircut": 6,
+        "hairStyle": "flat top",
+        "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          163,
+          170,
           117,
-          96
+          97
         ],
         "hairRgb": [
-          66,
-          46,
-          35
+          20,
+          19,
+          19
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1635,7 +1635,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     },
     {
@@ -1697,7 +1697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     },
     {
@@ -1727,21 +1727,21 @@
       "heightCm": 173,
       "weightKg": 66,
       "preferredFoot": "R",
-      "haircut": 7,
+      "haircut": 19,
       "appearance": {
-        "haircut": 7,
-        "hairStyle": "curls",
+        "haircut": 19,
+        "hairStyle": "bob",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          152,
-          105,
-          87
+          194,
+          134,
+          116
         ],
         "hairRgb": [
-          119,
           77,
-          49
+          51,
+          44
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1759,7 +1759,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "d8489b90cbf8"
+        "assetVersion": "c16d11de8664"
       }
     }
   ],

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="128" viewBox="0 0 320 128" role="img" aria-labelledby="t">
+<title id="t">Serie Quarta</title>
+<path d="M12 5H308L289 123H12A8 8 0 0 1 4 115V13A8 8 0 0 1 12 5Z" fill="#526177"/>
+<path d="M20 17H104L95 111H20Z" fill="#E6E5DE"/>
+<g fill="#526177"><path d="M31 32H41L51 70L44 94Z"/><path d="M47 32H57L67 70L60 94Z"/><path d="M63 32H73L83 70L76 94Z"/><path d="M79 32H89L92 53L86 76Z"/></g>
+<path d="M30 97H49V104H30Z" fill="#28754A"/><path d="M49 97H68V104H49Z" fill="#FCFAF4"/><path d="M68 97H87V104H68Z" fill="#B9393C"/>
+<g fill="#FFFFFF" font-family="Arial,Helvetica,sans-serif" font-weight="800" letter-spacing="1.3"><text x="116" y="55" font-size="29">SERIE</text><text x="116" y="85" font-size="23">QUARTA</text></g>
+<path d="M262 28H276L249 71H270V48H284V71H292V85H284V103H270V85H230V73Z" fill="#D8CAB1"/>
+</svg>

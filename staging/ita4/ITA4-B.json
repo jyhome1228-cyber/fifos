@@ -110,8 +110,8 @@
       "path": "public/assets/players/ita4/B-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 368768,
-      "sha256": "38dd61c8dde06e63f7ccc5686e203b284cd1dfcdf6e48ef9f8700e2da97b4191"
+      "bytes": 350416,
+      "sha256": "47d9f37fe7d69136a44e50bfe01a009712f1cbbb1f6db0e13e0a261b0ed196e1"
     }
   ],
   "players": [
@@ -1236,23 +1236,23 @@
       "heightCm": 192,
       "weightKg": 87,
       "preferredFoot": "R",
-      "haircut": 1,
+      "haircut": 7,
       "appearance": {
-        "haircut": 1,
-        "hairStyle": "crew",
-        "facialHair": "short trimmed moustache",
+        "haircut": 7,
+        "hairStyle": "curls",
+        "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          199,
-          139,
+          186,
+          136,
           112
         ],
         "hairRgb": [
-          68,
-          51,
-          42
+          35,
+          31,
+          32
         ],
-        "source": "GK_YOUTHFUL_ACTIVE_ATHLETE_VISUAL_REVIEW"
+        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
       "portrait": {
         "path": "public/assets/players/ita4/B-03.webp",
@@ -1268,7 +1268,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     },
     {
@@ -1329,7 +1329,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     },
     {
@@ -1390,7 +1390,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     },
     {
@@ -1451,7 +1451,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     },
     {
@@ -1480,21 +1480,21 @@
       "heightCm": 181,
       "weightKg": 77,
       "preferredFoot": "R",
-      "haircut": 7,
+      "haircut": 10,
       "appearance": {
-        "haircut": 7,
-        "hairStyle": "curls",
-        "facialHair": "handlebar moustache",
+        "haircut": 10,
+        "hairStyle": "long",
+        "facialHair": "short full beard",
         "bald": false,
         "skinRgb": [
-          190,
-          139,
-          117
+          169,
+          122,
+          101
         ],
         "hairRgb": [
-          41,
-          33,
-          28
+          85,
+          66,
+          55
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1512,7 +1512,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     },
     {
@@ -1574,7 +1574,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     },
     {
@@ -1635,7 +1635,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     },
     {
@@ -1697,7 +1697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     },
     {
@@ -1759,7 +1759,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "38dd61c8dde0"
+        "assetVersion": "47d9f37fe7d6"
       }
     }
   ],

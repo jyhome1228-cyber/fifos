@@ -96,8 +96,8 @@
       "path": "public/assets/players/ita4/J-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 332224,
-      "sha256": "48a4d3d511492b15fdc176e62c0a43af5c092dfce46c523910f3310472007f5d"
+      "bytes": 342596,
+      "sha256": "61ffa922b3495ef562ad3cb8d4eee55fc8b4d9352dc518fb7cf26609ebc7cd0f"
     },
     {
       "path": "public/assets/players/ita4/J-02.webp",
@@ -170,7 +170,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {
@@ -231,7 +231,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {
@@ -292,7 +292,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {
@@ -321,21 +321,21 @@
       "heightCm": 175,
       "weightKg": 69,
       "preferredFoot": "L",
-      "haircut": 7,
+      "haircut": 1,
       "appearance": {
-        "haircut": 7,
-        "hairStyle": "curls",
+        "haircut": 1,
+        "hairStyle": "crew",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          176,
-          130,
-          112
+          169,
+          120,
+          103
         ],
         "hairRgb": [
-          64,
-          52,
-          45
+          29,
+          26,
+          22
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -353,7 +353,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {
@@ -414,7 +414,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {
@@ -476,7 +476,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {
@@ -538,7 +538,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {
@@ -600,7 +600,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {
@@ -630,21 +630,21 @@
       "heightCm": 172,
       "weightKg": 66,
       "preferredFoot": "L",
-      "haircut": 17,
+      "haircut": 12,
       "appearance": {
-        "haircut": 17,
-        "hairStyle": "fringe",
+        "haircut": 12,
+        "hairStyle": "ponytail",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          176,
-          132,
-          113
+          166,
+          119,
+          99
         ],
         "hairRgb": [
-          67,
-          52,
-          44
+          85,
+          62,
+          46
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -662,7 +662,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "48a4d3d51149"
+        "assetVersion": "61ffa922b349"
       }
     },
     {

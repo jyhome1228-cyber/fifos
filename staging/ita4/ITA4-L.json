@@ -110,8 +110,8 @@
       "path": "public/assets/players/ita4/L-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 357800,
-      "sha256": "65f60f413a2bcba3cb7269d55786cd193dbb94892fbb62eb6494fa8689ff8d11"
+      "bytes": 354838,
+      "sha256": "d6e45450cdf5d75839f18d18c27172346628a4229bfc520d2fa8edd1e1203090"
     }
   ],
   "players": [
@@ -1236,21 +1236,21 @@
       "heightCm": 192,
       "weightKg": 86,
       "preferredFoot": "R",
-      "haircut": 0,
+      "haircut": 16,
       "appearance": {
-        "haircut": 0,
-        "hairStyle": "crop",
-        "facialHair": "trimmed chin beard",
+        "haircut": 16,
+        "hairStyle": "locs",
+        "facialHair": "chin stubble",
         "bald": false,
         "skinRgb": [
-          116,
-          90,
-          86
+          100,
+          77,
+          73
         ],
         "hairRgb": [
-          44,
-          44,
-          47
+          22,
+          19,
+          20
         ],
         "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
@@ -1268,7 +1268,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     },
     {
@@ -1329,7 +1329,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     },
     {
@@ -1390,7 +1390,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     },
     {
@@ -1451,7 +1451,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     },
     {
@@ -1512,7 +1512,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     },
     {
@@ -1574,7 +1574,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     },
     {
@@ -1635,7 +1635,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     },
     {
@@ -1697,7 +1697,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     },
     {
@@ -1759,7 +1759,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "65f60f413a2b"
+        "assetVersion": "d6e45450cdf5"
       }
     }
   ],
