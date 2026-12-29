@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Spreekiefer Cottbus crest">
+<path d="M48 27H352V218Q352 320 200 383Q48 320 48 218Z" fill="#EDE6D5" stroke="#824B38" stroke-width="8"/>
+<path d="M62 42H338V218Q338 309 200 367Q62 309 62 218Z" fill="none" stroke="#824B38" stroke-width="2.5"/>
+<g fill="#824B38" font-family="Arial,sans-serif" text-anchor="middle" font-weight="700"><text x="200" y="78" font-size="28" letter-spacing="2">SPREEKIEFER</text><text x="200" y="295" font-size="27" letter-spacing="4">COTTBUS</text><text x="200" y="326" font-size="18" letter-spacing="4">1930</text></g>
+<g fill="#824B38">
+<path d="M200 91L243 153H222L255 191H227L262 229H208V244H192V229H138L173 191H145L178 153H157Z"/>
+<path d="M120 125L151 171H136L159 199H141L164 222H126V234H114V222H76L99 199H81L104 171H89Z"/>
+<path d="M280 125L311 171H296L319 199H301L324 222H286V234H274V222H236L259 199H241L264 171H249Z"/>
+</g>
+<path d="M79 248Q120 226 163 248T246 248T321 248" fill="none" stroke="#824B38" stroke-width="7"/>
+<path d="M81 261Q125 239 164 261T246 261T319 261" fill="none" stroke="#824B38" stroke-width="3"/>
+</svg>
