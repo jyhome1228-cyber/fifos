@@ -676,7 +676,7 @@
     ball.height=lerp(event.contact.height*4,other.height||0,mix);
     ball.carrierId=age< -1e-6?null:event.keeperId;
    }
-   if(age>=-.4&&(age<0||ball.carrierId===event.keeperId))ball.scoop={event,seconds:Math.abs(age)<1e-6?0:age};
+   if(age>=-.4&&age<(event.contact?.lunge?1.12:.87)&&(age<0||ball.carrierId===event.keeperId))ball.scoop={event,seconds:Math.abs(age)<1e-6?0:age};
   }
   // Follow a successful catch or punch into the next minute, but never
   // anticipate a jump through a restart or a half-time break.
@@ -723,6 +723,20 @@
    Object.assign(ball,to);restart=b.restart;trail=null;phase=b.phase;
   }
   if(restart?.kind==="kickoff"&&release?.restart!=="kickoff")release=null;
+  // Preserve the receiver's first contact between 200 ms replay samples.
+  const touch=b.trap||a.trap;
+  const touchAge=touch?touch.age+(at-(b.trap?toStep:fromStep))*.1:Infinity;
+  const trap=touch&&touchAge>=-1e-7&&touchAge<.38&&!restart?{...touch,age:Math.max(0,touchAge)}:null;
+  if(b.trap&&a.trail&&!a.trail.shot&&to.carrierId===touch.id&&!restart&&!crossing&&!split){
+   const contact=toStep-touch.age*10;
+   if(contact>fromStep&&contact<=toStep){
+    const before=at<contact-1e-7,other=before?from:to;
+    const mix=clamp(Math.abs(at-contact)/Math.max(.0001,before?contact-fromStep:toStep-contact),0,1);
+    ball.x=lerp(touch.x,other.x,mix);ball.y=lerp(touch.y,other.y,mix);
+    ball.height=(other.height||0)*mix;ball.carrierId=before?null:touch.id;
+    trail=before?a.trail:null;
+   }
+  }
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
   const e=s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   const ref=a.official,nextRef=b.official;
@@ -778,7 +792,7 @@
    const trackX=end?lerp(start?.x??end.x,end.x,t)/105:x;
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
   });
-  const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  const model={trap,badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
   return s.penaltyRun?root.FIFOSPenalty.run(s.penaltyRun,model,q,steps):model;
 
  }

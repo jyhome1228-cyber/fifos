@@ -16,10 +16,10 @@ import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54-cut2';
 import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13-contact7';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
+import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65-contact7';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
@@ -1816,7 +1816,7 @@ function applyConstants(avatar,constants){
     const shotDrive=strike?.kind==="shot"&&(!strike.restart||deadStrike)&&!strike.volley&&!strike.chip&&
      !tackling&&!falling&&!leaping&&!inWall&&!preparing?(placed?.52:1):0;
     const loadLeg=shotDrive*smooth(-.39,-.17,age)*(1-smooth(-.17,-.015,age));
-    const swingLeg=shotDrive*smooth(.012,.13,age)*(1-smooth(.13,.42,age));
+    const swingLeg=shotDrive*smooth(-.045,.105,age)*(1-smooth(.105,.46,age));
     const braceArm=shotDrive*smooth(-.38,-.09,age)*(1-smooth(.035,.41,age));
     const plant=strike?smooth(placed?-.24:-.34,-.07,age)*(1-smooth(.03,placed?.26:.38,age)):0;
     // Kick_R reaches the ball at 0.45s. Shift towards the left support
@@ -2030,11 +2030,11 @@ function applyConstants(avatar,constants){
      // The shin folds after extension as the ankle turns across the body.
      const recoil=smooth(.075,.21,age)*(1-smooth(.21,.395,age));
      const follow=smooth(.035,.18,age)*(1-smooth(.18,.4,age));
-     joints[0][0].rotateX(-.78*highBoot-.09*scoopBoot-.18*coil+.11*loadLeg-.16*swingLeg);
+     joints[0][0].rotateX(-.78*highBoot-.09*scoopBoot-.18*coil+.16*loadLeg-.22*swingLeg);
      joints[0][0].rotateZ(.19*wrap*(1-2*through)+volleyTurn*(.13*coil-.09*follow));
      joints[2][0].rotateY(-.16*volleyTurn*highBoot);
      joints[3][0].rotateX(.23*volleyTurn*(coil-follow));
-     joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.24*loadLeg+.10*swingLeg+.16*recoil*shotDrive+follow*(.34*highBoot+.15*Math.abs(wrap)));
+     joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.31*loadLeg+.065*swingLeg+.16*recoil*shotDrive+follow*(.34*highBoot+.15*Math.abs(wrap)));
      joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot+.09*loadLeg-.07*swingLeg);
      joints[2][0].rotateY((.34+.24*follow)*wrap);
      joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.32*wrap*through-.09*wrap*recoil+.18*swingLeg-.12*loadLeg);
@@ -2056,13 +2056,13 @@ function applyConstants(avatar,constants){
      // Sell the dummy with the opposite leg, then take the ball away
      // with the outside boot. A direct cut skips the stepover entirely.
      const {sign,circle,runLoad,burst,fake}=step,k=sign>0?3:0;
-     const sweep=arc*Math.cos(Math.PI*circle)*(1.13-.23*runLoad);
+     const sweep=arc*Math.cos(Math.PI*circle)*(1.32-.26*runLoad);
      const cross=arc*smooth(.24,.66,circle);
      const driveOff=carryWeight*smooth(0,.115,burst)*(1-smooth(.115,.33,burst))*(.76+.24*runLoad);
      joints[k][0].rotateX(-.52*arc-.18*cross-.13*driveOff);
-     joints[k][0].rotateZ(sign*.46*sweep);
+     joints[k][0].rotateZ(sign*.51*sweep);
      joints[k+1][0].rotateX(.53*arc+.35*cross+.15*driveOff);
-     joints[k+2][0].rotateY(-sign*.46*arc);
+     joints[k+2][0].rotateY(-sign*.54*arc);
      joints[4-k][0].rotateX(.12*arc+.13*driveOff);
      joints[3-k][0].rotateX(-.15*driveOff-.14*transfer);
      joints[3-k][0].rotateZ(sign*.13*transfer);
@@ -2116,7 +2116,7 @@ function applyConstants(avatar,constants){
      const side=carrySide+rush*(bx*cos-bz*sin-carrySide)-.065*setUp*bendSide;
      const gap=Math.hypot(p.worldX-b.worldX,p.worldZ-b.worldZ);
      // Ease from the incoming path and return to the recorded contact point before impact.
-     const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
+     const receive=model.trap?.id===p.id?smooth(.045,.33,model.trap.age):slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
      const approach=runIn?1-smooth(-.43,-.085,release.age):release?1-smooth(-.55,-.04,release.age):1;
      const releaseBlend=runIn?1-slot.cushion*carryWeight:1-slot.cushion;
      const blend=Math.max(releaseBlend,.84*rush)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.97,1.1,gap));
@@ -2149,7 +2149,13 @@ function applyConstants(avatar,constants){
      }
     }
     if(keeper?.claim){
-     onGlove=claimGloves(slot,keeper,displayBall,radius,carrier)||onGlove;
+     // A punt drops from the gloves into the swing. A short outlet
+     // settles on the turf before the inside of the boot plays it.
+     if(distributing&&release.punt){
+      keeper.release=smooth(-.255,-.015,release.age);
+      displayBall.y=Math.max(displayBall.y,.39*scale);
+     }
+     onGlove=claimGloves(slot,keeper,displayBall,radius,carrier||distributing)||onGlove;
     }else if(keeper&&!keeper.attempt){
      if(keeper.gather){
       // Bend at the hips and knees, with the feet supporting the catch.
@@ -2287,18 +2293,18 @@ function applyConstants(avatar,constants){
      }
     }else if(hasFieldBalance(slot))clearFieldBalance(slot);
     // Anchor a stud in pitch space, then release as the foot rolls up.
-    const support=freeRun&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
-     slot.runSpeed>.38&&!fresh&&physicsDt<.14&&(!budget||featured||pixels>19);
+    const support=(freeRun||passKick)&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
+     (slot.runSpeed>.12||!!passKick||carrier)&&(!budget||featured||pixels>19);
     if(!support){slot.anchor=null;slot.stepX=slot.stepZ=slot.stepY=0;}
     else{
      const feet=slot.supportFeet??=["footL","footR"].map(n=>slot.avatar.getObjectByName(n));
      const left=sole(feet[0],ray,scale),right=sole(feet[1],handEnd,scale);
-     const anchor=slot.anchor;
+     const anchor=fresh||physicsDt>=.14?null:slot.anchor;
      const side=left.y-right.y<(anchor?.side===0?.009:anchor?-.009:0)*scale?0:1;
      const point=side===0?left:right;
-     const load=1-smooth(.032,.084,point.y/scale);
+     const load=1-smooth(.052,.126,point.y/scale);
      const turn=Math.max(slot.cutLoad||0,Math.abs(slot.bank||0)*6);
-     if(load>0&&!carrier){
+     if(load>0&&!carrier&&!passKick){
       // Let the support knee absorb the turn while the boot stays level.
       const ankle=feet[side],knee=ankle.parent,hip=knee.parent;
       const joints=slot.stanceBones??=[];
@@ -2311,7 +2317,7 @@ function applyConstants(avatar,constants){
       sole(ankle,point,scale);
      }
      if(!sameClock){
-      const lock=load>.12&&anchor?.side===side&&clock-anchor.clock<.055;
+      const lock=!passKick&&load>.12&&anchor?.side===side&&clock-anchor.clock<.055;
       let x=0,z=0;
       if(lock){
        const ex=anchor.x-point.x,ez=anchor.z-point.z;
@@ -2321,8 +2327,8 @@ function applyConstants(avatar,constants){
       const k=1-Math.exp(-(lock?58:23)*physicsDt);
       slot.stepX=(slot.stepX||0)*(1-k)+k*x;
       slot.stepZ=(slot.stepZ||0)*(1-k)+k*z;
-      const height=clamp(.005-point.y,-.041*scale,.055*scale)*load;
-      slot.stepY=(slot.stepY||0)+(height-(slot.stepY||0))*(1-Math.exp(-46*physicsDt));
+      const height=clamp(.004*scale-point.y,-.078*scale,.064*scale)*load;
+      slot.stepY=fresh||height>0?height:(slot.stepY||0)+(height-(slot.stepY||0))*(1-Math.exp(-62*physicsDt));
      }
     }
     slot.root.position.x+=slot.stepX||0;slot.root.position.z+=slot.stepZ||0;
@@ -2347,17 +2353,19 @@ function applyConstants(avatar,constants){
       displayBall.z=clamp(displayBall.z+correction*nz/len,-33.94,33.94);
      }
     }
+    if(release?.punt&&release.age>=0&&release.age<.15)
+     displayBall.y=Math.max(displayBall.y,.39*scale*(1-smooth(0,.15,release.age)));
     // Ground finishes use a short contact window around the recorded
     // strike. Leave the exit velocity alone and keep the support foot stable.
-    if(shotDrive&&!scorer&&!model.restart&&slot.volleyBones&&Math.abs(age)<.105&&
+    if((shotDrive||passKick)&&!scorer&&!model.restart&&Math.abs(age)<.105&&
        Number.isFinite(strike.x+strike.y+strike.yaw)){
-     const instep=slot.volleyBones[2][0];
+     const instep=slot.volleyBones?.[2][0]??(slot.passBoot??=slot.avatar.getObjectByName("footR"));
      instep.updateWorldMatrix(true,false);
      ray.set(0,.19,.035).applyMatrix4(instep.matrixWorld);
      const dx=ray.x-(strike.x-.5)*105,dz=ray.z-(strike.y-.5)*68;
      const dist=Math.hypot(dx,dz);
      const weight=(1-smooth(.003,.105,Math.abs(age)))*(1-smooth(.29,.5,ray.y));
-     const correct=weight*clamp(dist-radius-.06,0,.245)/Math.max(.001,dist);
+     const correct=weight*clamp(dist-radius-.06,0,passKick?.145:.175)/Math.max(.001,dist);
      displayBall.x+=dx*correct;
      displayBall.z+=dz*correct;
     }
@@ -2402,7 +2410,7 @@ function applyConstants(avatar,constants){
    const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
    ground.position.set(displayBall.x+air*shadows.reach*.56,.023,displayBall.z+air*shadows.reach*.43);
    ground.scale.setScalar((1+Math.min(.6,air*.25))*radius/BALL_RADIUS);
-   ground.material.opacity=visibility*(.68+.32*shadows.strength)*clamp(.72-air*.25,.12,.72);
+   ground.material.opacity=visibility*(.68+.32*shadows.strength)*clamp(.84-air*.31,.12,.84);
    ball.updateMatrixWorld(true);ground.updateMatrixWorld(true);
    const holder=snap.players.find(p=>p.id===b.carrierId);
    // A lingering name above the passer can cover a lob at its apex.

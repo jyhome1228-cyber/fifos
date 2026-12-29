@@ -66,3 +66,24 @@ test("a planted keeper can save a follow-up while a grounded keeper cannot dive 
  assert.equal(grounded.timeline[0].type,"goal");
  assert.ok(!grounded.timeline[0].attempt);
 });
+
+test("a caught shot stays in both gloves through the scan before a single distribution",async()=>{
+ const {savePose}=await import("../game/keeper-save.mjs");
+ for(const side of ["home","away"]){
+  const r=Array.from({length:8},(_,i)=>attempt("scan-"+i,.3,false,side))
+   .find(m=>m.timeline[0]?.type==="save"&&!m.timeline[0].contact.parry);
+  assert.ok(r);
+  const hit=r.timeline[0],s={frames:r.frames,fixture:{report:r},ownHome:true};
+  assert.ok(hit.contact.hold>=1.59&&hit.contact.hold<=2.001);
+  const frames=r.frames[0],release=frames.find(f=>f.release?.playerId===hit.keeperId)?.release;
+  assert.ok(release&&release.kind==="pass");
+  assert.ok(Math.abs(release.time-hit.at*5-hit.contact.hold)<.011);
+  for(const t of [.72,1.14,1.46]){
+   const at=hit.at+t/5,view=FIFOSPitch.spatialFrame(s,1,at,{});
+   assert.equal(view.ball.carrierId,hit.keeperId);
+   const save=FIFOSMatchDisplay.keeperContact(s,1,at);
+   const pose=savePose(save,view.players.find(p=>p.id===hit.keeperId),1.2);
+   assert.ok(pose.claim&&!pose.parry&&Number.isFinite(pose.scan));
+  }
+ }
+});

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-test('passes are silent; shot and clearance sounds never replay on redraw, rewind or pause',async()=>{
+test('passes, controls, shots and clearances never replay on redraw, rewind or pause',async()=>{
  const items=[],handlers={};let ac;const session={matchViewStatus:'3d'};
  class AudioContext {
   constructor(){ac=this;}
@@ -18,14 +18,20 @@ test('passes are silent; shot and clearance sounds never replay on redraw, rewin
  const hits=()=>items.filter(x=>typeof x.buffer?.getChannelData==='function');
  const release=(time,kind='pass',age=.02)=>({release:{time,kind,age,playerId:'p'}});
  audio.action(session,release(1,'pass',-.1));assert.equal(hits().length,0);
- audio.action(session,release(1));audio.action(session,release(1));audio.action(session,release(1.5,'loose'));assert.equal(hits().length,0);
- ac.currentTime+=.5;audio.action(session,release(2,'shot'));audio.action(session,release(2,'shot'));assert.equal(hits().length,1);assert.ok(hits()[0].volume>.2);
- ac.currentTime+=.5;audio.action(session,release(1,'shot'));assert.equal(hits().length,1);audio.action(session,release(2.5,'clearance'));assert.equal(hits().length,2);
- session.paused=true;audio.action(session,release(3,'shot'));assert.equal(hits().length,2);
- session.paused=false;audio.action(session,{release:{...release(3,'shot').release,restart:'throw'}});assert.equal(hits().length,2);
+ audio.action(session,release(1));audio.action(session,release(1));audio.action(session,release(1.5,'loose'));assert.equal(hits().length,1);
+ const trap={trap:{id:'r',time:1.7,age:.02,pace:11},ball:{carrierId:'r'}};
+ ac.currentTime+=.32;audio.action(session,trap);audio.action(session,trap);assert.equal(hits().length,2);
+ ac.currentTime+=.5;audio.action(session,release(2,'shot'));audio.action(session,release(2,'shot'));assert.equal(hits().length,3);
+ const [pass,control,shot]=hits();
+ assert.ok(shot.volume>pass.volume&&pass.volume>control.volume);
+ assert.ok(shot.buffer.duration>pass.buffer.duration&&pass.buffer.duration>control.buffer.duration);
+ for(const h of hits())assert.ok(h.buffer.getChannelData(0).some(v=>Math.abs(v)>.1));
+ ac.currentTime+=.5;audio.action(session,release(1,'shot'));assert.equal(hits().length,3);audio.action(session,release(2.5,'clearance'));assert.equal(hits().length,4);
+ session.paused=true;audio.action(session,release(3,'shot'));assert.equal(hits().length,4);
+ session.paused=false;audio.action(session,{release:{...release(3,'shot').release,restart:'throw'}});assert.equal(hits().length,4);
  const e={type:'foul',decisionId:'same',minute:2,at:.8};audio.event(e);audio.event({...e,type:'freekick'});await new Promise(setImmediate);
  const pips=items.filter(x=>x.buffer?.id?.endsWith('pip8.mp3'));
  assert.equal(pips.length,1);assert.ok(pips[0].volume<.12);
- audio.entry();ac.currentTime+=1;audio.action(session,release(1));assert.equal(hits().length,2);audio.action(session,release(2,'shot'));assert.equal(hits().length,3);
+ audio.entry();ac.currentTime+=1;audio.action(session,release(1));assert.equal(hits().length,5);audio.action(session,release(2,'shot'));assert.equal(hits().length,6);
 });
 

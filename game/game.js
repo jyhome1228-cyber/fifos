@@ -4784,11 +4784,14 @@ function rulingDistance(s,span,{decisions,incidents}){
 function contactStep(progress,span,packet,rate,distance){
  const {decisions,incidents,events}=packet;
  for(const shot of events){
-  if(shot.chance!=="header"&&!shot.chip||!Number.isFinite(shot.at))continue;
+  // Ease into a finish and land exactly on a controlled catch at high speed.
+  if(shot.type==="save"&&shot.contact?.hold&&!shot.contact.parry&&shot.at>progress+1e-7)
+   distance=Math.min(distance,(shot.at-progress)*span);
+  if(shot.chance!=="header"&&!shot.chip&&shot.chance!=="one-on-one"||!Number.isFinite(shot.at))continue;
   const until=(shot.at-progress)*span;
   if(until<=1e-7)continue;
   // Include the approach and the apex of a lob even in fast playback.
-  const lead=shot.chip ? .43 : .26;
+  const lead=shot.chip ? .43 : shot.chance==="one-on-one"?.21:.26;
   if(until>lead+1e-7)distance=Math.min(distance,until-lead);
   else {rate=Math.max(rate,shot.chip?3500:2600);distance=Math.min(distance,until);}
  }
@@ -5091,6 +5094,13 @@ function spatialLoop(s){
     if(pending?.minute===s.minute)distance=Math.min(distance,Math.max(0,(pending.progress-s.spatialProgress)*span));
     let rate=SPATIAL_MINUTE_MS/s.speed;
     if(cinematic&&(events.length||packet.decisions.length||packet.incidents.length))({rate,distance}=contactStep(s.spatialProgress,span,packet,rate,distance));
+    // A 5 s simulation packet normally lasts only 0.75 s at 2x. Keep the
+    // live catch and scan legible even if they span two minute packets.
+    if(cinematic&&s.scanUntil!=null){
+     const left=s.scanUntil-playedClock(s);
+     if(left>1e-7){rate=Math.max(rate,4100);distance=Math.min(distance,left);}
+     else delete s.scanUntil;
+    }
     // Preserve the run-up across minute boundaries, even at 4x.
     const fromSpot=cinematic&&s.penaltyUntil!=null&&playedClock(s)<s.penaltyUntil;
     if(fromSpot){
@@ -5110,6 +5120,8 @@ function spatialLoop(s){
     }
     while(s.spatialRevealed<events.length&&(events[s.spatialRevealed].at??.82)<=s.spatialProgress+1e-6){
      const e=events[s.spatialRevealed++];refresh=true;
+     if(cinematic&&e.type==="save"&&e.contact?.hold&&!e.contact.parry)
+      s.scanUntil=playedClock(s)+e.contact.hold/5;
      if(e.restart==="penalty"){
       delete s.penaltyUntil;
       if(s.penaltyRun){

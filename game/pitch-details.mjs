@@ -93,9 +93,9 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
 export function buildShadows(scene,weather){
  const night=weather?.period==='night',dusk=weather?.period==='dusk';
  const clarity=({cloud:.5,rain:.38,downpour:.25,snow:.46,blizzard:.26})[weather?.kind]??1;
- const reach=night?.54:dusk?1.48*(.52+.48*clarity):.60;
+ const reach=night?.54:dusk?1.07*(.52+.48*clarity):.56;
  const strength=night?.56:dusk?.39+.48*clarity:.22+.78*clarity;
- const count=25*(14*(night?2:1)+9),indices=[],geo=new T.BufferGeometry();
+ const count=25*(14*(night?2:1)+12),indices=[],geo=new T.BufferGeometry();
  const pos=new T.BufferAttribute(new Float32Array(12*count),3).setUsage(T.DynamicDrawUsage);
  const shape=new T.BufferAttribute(new Float32Array(16*count),4).setUsage(T.DynamicDrawUsage);
  for(let i=0;i<count*4;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3);
@@ -113,7 +113,7 @@ export function buildShadows(scene,weather){
  let n=0;
  function cast(a,b,r,alpha,project=true){
   if(night&&project)projectBone(a,b,r*1.14,alpha*.31,true,-.51,-.46);
-  projectBone(a,b,r,project?alpha*strength:alpha,project,reach,reach*.77);
+  projectBone(a,b,r,project?alpha*strength*.83:alpha,project,reach,reach*.77);
  }
  function projectBone(a,b,r,alpha,project,sx,sz){
   const ah=project?Math.max(0,a.y):0,bh=project?Math.max(0,b.y):0;
@@ -132,16 +132,28 @@ export function buildShadows(scene,weather){
   add(slot,s,distant=false){
    slot.root.updateMatrixWorld(true);
    const bones=slot.skin.skeleton.bones;
+   // Diffuse sky occlusion stays under the hips even at low detail.
+   // Use the actual boot transforms so a lifted foot loses its contact.
+   const near=h=>1-T.MathUtils.smoothstep(h/s,.024,.195);
+   pts[2].setFromMatrixPosition(bones[2].matrixWorld);
+   const grounded=1-T.MathUtils.smoothstep(pts[2].y/s,1.03,1.55);
+   if(grounded>0)cast(pts[2],pts[2],.58*s,.155*grounded,false);
    if(distant){
     // Below 32 pixels, separate elbow, shin and boot penumbras overlap.
     // Keep the moving silhouette and two independent planted feet.
     for(const i of distantJoints)pts[i].setFromMatrixPosition(bones[i].matrixWorld);
     cast(pts[2],pts[4],.33*s,.31);cast(pts[11],pts[14],.22*s,.25);
     cast(pts[5],pts[8],.19*s,.23);
+    for(const f of [13,16]){
+     heel.set(0,.068,.139).applyMatrix4(bones[f].matrixWorld);
+     toe.set(0,.225,.012).applyMatrix4(bones[f].matrixWorld);
+     const weight=near(Math.min(heel.y,toe.y));
+     if(weight>.01)cast(heel,toe,.184*s,.54*weight,false);
+    }
     cast(pts[11],pts[13],.13*s,.26);cast(pts[14],pts[16],.13*s,.26);
     return;
    }
-   const near=h=>1-T.MathUtils.smoothstep(h/s,.014,.215);
+
    for(let i=2;i<17;i++)pts[i].setFromMatrixPosition(bones[i].matrixWorld);
    cast(pts[2],pts[4],.25*s,.254);cast(pts[11],pts[14],.18*s,.208);
    cast(pts[5],pts[8],.14*s,.18);
@@ -156,7 +168,10 @@ export function buildShadows(scene,weather){
     // Separate the sole and toe contact from the long directional shadow.
 
     const rear=near(heel.y),front=near(toe.y);
-    if(rear+front>.01)cast(heel,toe,.133*s,.19*(rear+front),false);
+    if(rear+front>.01){
+     cast(heel,toe,.218*s,.14*(rear+front),false);
+     cast(heel,toe,.114*s,.28*(rear+front),false);
+    }
     if(front>.01)cast(toe,toe,.094*s,.23*front,false);
     for(const j of [i+2,f-1]){
      const w=near(pts[j].y-(j===f-1?.055:.021)*s);
@@ -225,7 +240,7 @@ export function makeFootball(scene){
   c.fillStyle=g;c.fillRect(0,0,64,64);
  });
  // Live display scales this plane with the ball and fades it with altitude.
- const plane=new T.PlaneGeometry(.35,.30);plane.rotateX(-Math.PI/2);plane.translate(.014,0,.009);
+ const plane=new T.PlaneGeometry(.46,.385);plane.rotateX(-Math.PI/2);plane.translate(.014,0,.009);
  const shadow=new T.Mesh(plane,new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.76,toneMapped:false}));
  scene.add(ball,shadow);ball.userData.shadow=shadow;return ball;
 }

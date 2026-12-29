@@ -179,42 +179,54 @@
   source.connect(gain).connect(ctx.destination);
   active.add(source);source.onended=()=>active.delete(source);source.start(ctx.currentTime+delay);
  }
- // A restrained, unpitched boot/ball impact. Cache two tiny buffers and
- // attach sound only to the already-rendered release, not prediction,
- // tactics resimulation or a paused replay. No new assets or network calls.
+ // Each rendered impact has a short leather transient, a damped air
+ // resonance and a softer low body. Reuse the buffers even at 2x speed.
  const strikes={};
- let lastRelease=-Infinity,lastKick=-Infinity,lastReaction=-Infinity;
- function action(s,model){
-  const release=model?.release;
-  if(!release||release.age<0||release.age>.56||release.restart==="throw"||
-     !Number.isFinite(release.time)||s.paused||s.finished||s.quick||s.ruling||
-     s.goalScene||s.medicalScene||!allowed()||ctx?.state!=="running"||!ctx.createBuffer)return;
-  if(release.time<=lastRelease)return;
-  lastRelease=release.time;
-  // Routine passes, headers passing to teammates and loose touches are silent.
-  if(release.kind!=="shot"&&release.kind!=="clearance")return;
-  const now=ctx.currentTime,shot=release.kind==="shot",hard=shot||release.kind==="clearance";
-  if(now-lastKick<.27&&!shot)return;
-  if(now<pipEnd+.04)return;
+ let lastRelease=-Infinity,lastTrap=-Infinity,lastKick=-Infinity,lastReaction=-Infinity;
+ function impact(style,hit){
+  const shot=style==="shot",trap=style==="trap",header=style==="header";
+  const now=ctx.currentTime;
+  if(now<pipEnd+.035||(!shot&&now-lastKick<(trap?.085:.055)))return;
   lastKick=now;
-  const style=hard?"hard":"soft";
   if(!strikes[style]){
-   const rate=ctx.sampleRate,length=hard?.125:.084;
+   const rate=ctx.sampleRate,length=shot?.21:trap?.082:.13;
    const buf=ctx.createBuffer(1,Math.ceil(rate*length),rate),samples=buf.getChannelData(0);
-   let low=0,mid=0;
+   const hz=shot?104:trap?165:header?116:142;
+   let low=0,mid=0,seed=3527;
    for(let i=0;i<samples.length;i++){
-    const t=i/rate,n=Math.random()*2-1;
-    low+=.045*(n-low);mid+=.22*(n-mid);
-    const fade=Math.min(1,t/.003)*Math.min(1,(length-t)/.022);
-    samples[i]=(low*2.1+mid*.8+(n-mid)*.21)*Math.exp(-t*(hard?37:53))*fade;
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+    const t=i/rate,n=seed/2147483648-1;
+    low+=.068*(n-low);mid+=.27*(n-mid);
+    const phase=2*Math.PI*hz*(t+.004*(1-Math.exp(-t*130)));
+    const body=(.42*Math.sin(phase)+.19*Math.sin(phase*1.83)+.72*low)*Math.exp(-t*(shot?24:trap?59:38));
+    const click=(.66*mid+(header?.035:trap?.105:.28)*(n-mid))*Math.exp(-t*(shot?109:157));
+    samples[i]=Math.tanh(body+click)*Math.min(1,t/.0008,(length-t)/.014);
    }
    strikes[style]=buf;
   }
   const src=ctx.createBufferSource(),gain=ctx.createGain();
-  src.buffer=strikes[style];src.playbackRate.value=release.header?1.13:1;
-  gain.gain.value=release.header?.14:hard?.35:.18;
+  const force=Math.min(1,Math.max(.25,(hit.pace||15)/24));
+  src.buffer=strikes[style];src.playbackRate.value=1.04-.08*force+.044*Math.sin(hit.time*17);
+  gain.gain.value=(shot?.55:header?.26:trap?.17:style==="drive"?.34:.25)*(.62+.38*force);
   src.connect(gain).connect(ctx.destination);active.add(src);
   src.onended=()=>active.delete(src);src.start(now);
+ }
+ function action(s,model){
+  if(!model||s.paused||s.finished||s.quick||s.ruling||s.goalScene||s.medicalScene||
+     !allowed()||ctx?.state!=="running"||!ctx.createBuffer)return;
+  const {release,trap}=model;
+  // A trapped ball is a recorded reception, never a predicted arrival.
+  const kick=release&&release.age>=0&&release.age<=.56&&release.restart!=="throw"&&
+    Number.isFinite(release.time)&&release.time>lastRelease&&["pass","shot","clearance"].includes(release.kind);
+  if(trap&&trap.age>=0&&trap.age<.29&&Number.isFinite(trap.time)&&trap.time>lastTrap){
+   lastTrap=trap.time;
+   if(!kick&&trap.time>lastRelease&&model.ball?.carrierId===trap.id)impact("trap",trap);
+  }
+  if(!kick)return;
+  lastRelease=release.time;
+  if(lastRelease<lastTrap)return;
+  impact(release.header?"header":release.kind==="shot"?"shot":
+   release.cross||release.kind==="clearance"?"drive":"pass",release);
  }
  function reaction(e){
   if(!allowed()||ctx?.state!=="running"||loop?.track!=="crowd"||cheer)return;
@@ -231,7 +243,7 @@
   if(e&&(["foul","yellow","red","freekick","penalty"].includes(e.type)||
     (e.type==="var"&&e.subject==="penalty"&&stage==="checking"))){
    const key=e.decisionId||[e.minute,e.at].join(":");
-   if(!fouls.has(key)){fouls.add(key);whistle(1)}
+   if(!fouls.has(key)){fouls.add(key);whistle(1,e.type==="penalty"||e.subject==="penalty")}
    return;
   }
   if(e&&["save","miss"].includes(e.type)&&!seen.has(e)){seen.add(e);reaction(e);return;}
@@ -267,7 +279,7 @@
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current&&(current||!ctx||ctx.currentTime>=tailUntil))stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
   prepare(){sync();if(on&&ctx)for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)},
-  entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;quietUntil=0;lastRelease=lastKick=lastReaction=-Infinity;this.prepare()},
+  entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;quietUntil=0;lastRelease=lastTrap=lastKick=lastReaction=-Infinity;this.prepare()},
   kickoff(){sync();if(ctx&&allowed()){quietUntil=ctx.currentTime+.82;play("kickoff",.17,.86)}},
   penaltyWhistle(){whistle(1,true)},halftime(){whistle(2)},
   final(){whistle(3);sync()},frame(){},action,event,netHit,stop(){if(!ctx||ctx.currentTime>=tailUntil)stop()}

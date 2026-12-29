@@ -10,7 +10,7 @@ const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // clips. Let a low ball come to the keeper. Only jump for a high delivery.
 function claimPose(save,p,scale){
  const {event:{contact:c,end},seconds:t}=save,punch=c.punch;
- const drop=(c.hold??1.4)-.34;
+ const drop=(c.hold??1.4)-(c.secured?.18:.34);
  if(t<-.55||t>=(punch?.68:drop+.12))return null;
  const height=c.height/scale,high=ease(1.5,1.92,height);
  // Keep take-off and landing on the same physics ticks in every camera.
@@ -30,7 +30,8 @@ function claimPose(save,p,scale){
  const bend=load*(.31*preload+(.185+flight*.36+force*.078)*landing)+clamp(1.27-height,0,.34)*ease(-.25,-.04,t)*(1-ease(.04,.42,t));
  const release=punch?0:ease(drop-.11,drop+.05,t);
  const weight=ease(-.55,-.25,t)*(1-(punch?ease(Math.max(.35,flight+.09),.68,t):ease(drop-.02,drop+.12,t)));
- const yaw=c.yaw+turn(c.yaw,p.dir*Math.PI/2)*ease(.35,.9,t);
+ const scan=c.secured?.34*Math.sin(2*Math.PI*ease(c.gather?.5:.84,c.hold-.18,t)):0;
+ const yaw=c.yaw+turn(c.yaw,p.dir*Math.PI/2)*ease(.35,.9,t)+scan*.36;
  const x=(end.x-.5)*105,z=(end.y-.5)*68;
  const pull=ease(-.37,0,t)*(1-ease(.02,.43,t));
  const reach=scale*(.445-.11*high);
@@ -40,7 +41,7 @@ function claimPose(save,p,scale){
  const dx=x-Math.sin(c.yaw)*reach-((c.x-.5)*105*(1-correction)+p.worldX*correction);
  const dz=z-Math.cos(c.yaw)*reach-((c.y-.5)*68*(1-correction)+p.worldZ*correction);
  const shift=pull*Math.min(1,.58/Math.max(.001,Math.hypot(dx,dz)));
- return {claim:true,corner:c.corner,parry:punch,kind:2,gather:true,time:0,weight,roll:0,yaw,seconds:t,
+ return {claim:true,scan,corner:c.corner,parry:punch,kind:2,gather:true,time:0,weight,roll:0,yaw,seconds:t,
   high,up:up*load,bend,release,offsetX:dx*shift,offsetZ:dz*shift,lift:peak*up,point:{x,y:c.height,z},
   lead:lateral>.25?0:1,sway:recoil*lateral,rock:recoil*frontal,
   step:load*ease(flight-.11,flight,t)*(1-ease(flight,flight+.11+.05*force,t))};
@@ -86,6 +87,7 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  spine.rotateX(.45*bend+.14*snap+.055*up-.23*pose.rock);
  spine.rotateZ(.24*pose.sway);
  head.rotateZ(-.12*pose.sway);
+ head.rotateY(pose.scan||0);
  head.rotateX(-.46*bend-.34*w*pose.high*(1-ease(.01,.32,t)));
  const point=pose.point;
  avatar.worldToLocal(target.set(point.x,point.y,point.z));
@@ -140,6 +142,13 @@ export function attemptPose(save,p,scale,elapsed=0){
 
 export function savePose(save,p,scale){
  const {event:e,seconds}=save,hit=e.contact||p;
+ if(hit.hold&&!hit.parry&&e.type==="save"){
+  const start=hit.gather?.58:1.08;
+  if(hit.claim||seconds>=start){
+   const secured={...hit,secured:true,claim:true,yaw:hit.yaw??p.dir*Math.PI/2};
+   return claimPose({seconds,event:{contact:secured,end:e.end}},p,scale);
+  }
+ }
  if(hit.claim)return claimPose(save,p,scale);
  // Compress the wind-up for breakaways without moving the glove contact.
  // A parry frees the hands earlier than a catch. The keeper can plant
@@ -161,6 +170,7 @@ export function savePose(save,p,scale){
   const end=clamp(save.recoverBy??hit.recoverBy??duration,.01,duration);
   t*=duration/end;
  }else if(t>0&&hit.scoop)t*=1.23/.87;
+ else if(t>0&&hit.hold&&!hit.gather)t*=1.42/1.08;
  const reach=ease(-.62,0,t),land=ease(.035,.46,t);
  // Tuck the trailing knee before pushing off the lower glove.
  const push=ease(.38,.68,t)*(1-ease(.68,regain,t));
