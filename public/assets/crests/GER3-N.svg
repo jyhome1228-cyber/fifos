@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Nibelwelle Worms crest">
+<circle cx="200" cy="200" r="182" fill="#7F385D" stroke="#EFE5D3" stroke-width="8"/>
+<circle cx="200" cy="200" r="164" fill="none" stroke="#EFE5D3" stroke-width="2.5"/>
+<g fill="#EFE5D3" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700"><text x="200" y="93" font-size="30" letter-spacing="2">NIBELWELLE</text><text x="200" y="306" font-size="38" letter-spacing="6">WORMS</text><text x="200" y="336" font-size="17" letter-spacing="4">1929</text></g>
+<path fill="#EFE5D3" d="M200 105L209 129L234 138L209 147L200 171L191 147L166 138L191 129Z"/>
+<g fill="none" stroke="#EFE5D3" stroke-linecap="round">
+<path d="M80 184C124 147 157 162 200 184S276 221 320 184" stroke-width="14"/>
+<path d="M80 219C124 182 157 197 200 219S276 256 320 219" stroke-width="14"/>
+<path d="M104 254C140 225 167 234 200 254S260 283 296 254" stroke-width="8"/>
+</g>
+</svg>
