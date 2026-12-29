@@ -7,7 +7,12 @@
  {name:"균형형",tactic:"balanced",detail:{pressing:"normal",line:"normal",passing:"mixed",width:"normal",tempo:"normal"}},
  {name:"측면 공격",tactic:"attacking",detail:{pressing:"normal",line:"normal",passing:"direct",width:"wide",tempo:"normal"}}
  ];
- const checkpoints=[30,45,60,75],round=n=>Math.round(n*100)/100;
+ const checkpoints=[30,45,60,75,82],round=n=>Math.round(n*100)/100;
+ // A return leg's goals are stored in the first leg's reversed venue order.
+ function scoreOffset(fixture){
+  return fixture?.leg===2&&Number.isInteger(fixture.firstHome)&&fixture.firstHome>=0&&Number.isInteger(fixture.firstAway)&&fixture.firstAway>=0?
+   {home:fixture.firstAway,away:fixture.firstHome}:{home:0,away:0};
+ }
  function style(team){let h=2166136261;for(const c of team.id){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return STYLES[(h>>>0)%STYLES.length];}
  // Stable, independent AI manager profiles. The opening tactical shape
  // stays the same; different coaches react to observed match pressure differently.
@@ -39,6 +44,23 @@
    // emphatic lead also lets the winning side control the pace earlier.
    if(m>=30&&opp-own>=3){tactic="balanced";detail={...detail,line:"deep",fullbacks:"stay",pressing:"normal",tempo:"normal"};reason="대량 실점 방지 · 수비 정비";}
    else if(m>=30&&own-opp>=3){tactic="defensive";detail={...detail,line:"deep",fullbacks:"stay",pressing:"low",tempo:"slow"};reason="큰 점수차 관리";}
+   // One final tactical window. More bodies join an urgent chase only
+   // if the deficit is recoverable and the squad can sustain the press.
+   // First-leg managers stay more cautious; aggregate scores are used in leg 2.
+   if(m===82&&Math.abs(own-opp)<=2){
+    const condition=state.plan.ids.reduce((sum,id)=>sum+F.value(base,id),0)/11;
+    if(own<opp&&observed?.firstLeg!==true){
+     tactic=coach.risk>=60||opp-own===2?"ultraAttacking":"attacking";
+     detail={...detail,tempo:"fast",pressing:condition>=70?"high":"normal",line:condition>=70?"high":"normal",passing:"direct",fullbacks:condition>=70?"overlap":"normal"};
+     reason=opp-own===1?"막판 동점골 추격":"막판 2골 추격";
+    }else if(own>opp){
+     tactic="defensive";detail={...detail,tempo:"slow",line:"deep",pressing:"low",fullbacks:"stay"};
+     reason="막판 리드 보호 · 역습 대비";
+    }else if(own===opp&&coach.risk>=70&&condition>=72&&observed?.firstLeg!==true){
+     tactic="attacking";detail={...detail,tempo:"fast",passing:"direct",pressing:"normal",width:"wide"};
+     reason="막판 결승골 기회 모색";
+    }
+   }
    detail=root.FIFOSTactics.normalize(detail);
    if(tactic!==state.tactic||JSON.stringify(detail)!==JSON.stringify(state.detail)){state.tactic=tactic;state.detail=detail;changes.push({minute:m,side,ai:true,type:"tactics",tactic,detail:{...detail},reason,coachId:coach.id});}
   }
@@ -212,6 +234,8 @@
   const eliteLeague=career.leagueId?career.leagueId==="ENG1"&&!fixture.cup&&!fixture.competition:home.id.startsWith("ENG1-")&&away.id.startsWith("ENG1-");
   const applied=(team,state)=>{const t=L.apply(team,state.plan);if(state.ai)return t;const leader=career.careerDevelopment&&root.FIFOSCareerDevelopment?.leadership(career,t,state.plan.ids);const tacticalContext=root.FIFOSTactics.context(career,state.plan,state.tactic,state.detail);if(leader)tacticalContext.bonus+=leader.bonus;return {...t,players:t.players.map(p=>({...p,roleMastery:root.FIFOSTactics.roleLevel(career,p.id,p.position,p.tacticalRole)})),tacticalContext};};
   const pending=actions.filter(e=>!e.step);const score=()=>({home:timeline.filter(e=>e.type==="goal"&&e.side==="home").length,away:timeline.filter(e=>e.type==="goal"&&e.side==="away").length});
+  const offset=scoreOffset(fixture),firstLeg=fixture.leg===1;
+  const standing=()=>{const s=score();return {home:s.home+offset.home,away:s.away+offset.away};};
   function applyUser(m){while(pending.length&&pending[0].minute===m){const e=pending.shift(),s=homeState.ai?awayState:homeState;s.plan=e.plan;s.tactic=e.tactic;s.detail=e.detail;changes.push({...e.change,side:homeState.ai?"away":"home",ai:false});}}
   // Kickoff changes affect future only, while retaining the original chosen formation in report.
   // Retain complete packets from the same live session. A command in
@@ -226,12 +250,12 @@
   if(spatial&&captureFrames&&typeof structuredClone==="function")
    replaySegments.set(frames,{seed,career,tactic,plan:userPlan,detail,actions:actions.slice(),segments});
   while(minute<90){
-   if(minute>0){changes.push(...decide(homeState,minute,score(),base,incidents,"home",{timeline,possessions}),...decide(awayState,minute,score(),base,incidents,"away",{timeline,possessions}));}
+   if(minute>0){const situation=standing(),observed={timeline,possessions,firstLeg};changes.push(...decide(homeState,minute,situation,base,incidents,"home",observed),...decide(awayState,minute,situation,base,incidents,"away",observed));}
    applyUser(minute);
    const h=applied(home,homeState),a=applied(away,awayState),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
-   options={seed,weather,refereePolicy,eliteLeague,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
+   options={seed,weather,refereePolicy,eliteLeague,scoreOffset:offset,firstLeg,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
    const cached=reuse&&reusable&&prior.segments.get(minute);
    const hit=cached&&cached.until===endMinute;
    const r=hit?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
@@ -262,7 +286,7 @@
     let posSum=possessions[idx];info.possessionSamples=[possessions[idx]];info.metricSamples=[{home:{...spatialMetrics[idx].home},away:{...spatialMetrics[idx].away}}];
     for(let n=1;n<=info.minutes;n++){
      const prior=new Set(incidents),extra=yield* root.FIFOSSpatial.runSteps(applied(home,homeState),applied(away,awayState),{
-      trackAnalysis:ownMatch,eliteLeague,
+      trackAnalysis:ownMatch,eliteLeague,scoreOffset:offset,firstLeg,
       weather,commandAt(i){
        const batch=actions.filter(e=>e.minute===minute&&e.step===(n-1)*root.FIFOSSpatial.STEPS+i);
        if(!batch.length)return;
@@ -315,6 +339,6 @@
   report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={warmOrders,simulateOrder,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor};
+ root.FIFOSAI={warmOrders,simulateOrder,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
 })(globalThis);
 
