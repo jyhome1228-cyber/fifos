@@ -287,6 +287,7 @@
   if(best){w.overlap=best;w.lastOverlap=w.time;const q=mates.find(q=>q.id===best.runner);styleEvent(w,q,"overlapRuns",{ownerId:p.id});}
  }
  const rowRunner=q=>q.row===3||wing(q)||q.role==="box"||q.role==="inside";
+ function chasingTouch(p){return !!p.knock&&p.hold<p.knock.start+p.knock.duration-1e-6;}
  function attackRun(p,w,owner,bd,base){
   // Three distinct attacking lanes. Far-side wide players attack the far post,
   // near-side players offer the cutback, and the midfield joins the second wave.
@@ -350,9 +351,10 @@
   if(w.ball.owner===owner.id&&(isCenter||wide)&&bd>42&&bd<85){
    const delay=(far?.58:.32)+hash(p.id+"break")*.25+
     (owner.detail.tempo==="fast"?-.12:owner.detail.tempo==="slow"?.18:0)-affinity(p,"run")*.12;
-   // Bend the run along the line while the passer controls the ball.
-   // A pressured back-facing player needs an outlet, not a blind sprint.
-   const settling=owner.firstTouch&&owner.hold<owner.firstTouch.duration;
+   // Bend along the line until the passer can play the next ball.
+   // The chase and the off-ball run use the same release instant.
+   const settling=owner.firstTouch&&owner.hold<owner.firstTouch.duration||
+    chasingTouch(owner);
    const ready=!settling&&owner.hold>=delay+(far&&owner.vx*d>2&&bd>60?-.09:0)&&owner.vx*d>-.5;
    if(!ready&&offside-depth(p,d)<6){
     y=lerp(y,clamp(p.y+lane*(far?2.6:1.7),5,H-5),.45);
@@ -1413,7 +1415,7 @@
  function carryLane(p,w,target){
   // Finish the stride on the chosen line. Never steer the ball sideways
   // in mid-roll. The normal challenge and loose-ball rules stay active.
-  if(p.knock&&p.hold<p.knock.start+p.knock.duration-1e-6){
+  if(chasingTouch(p)){
    p.cutOffset*=.58;
    if(p.duel&&p.hold-p.duel.start>=p.duel.duration)p.duel=null;
    return {x:p.x+p.knock.ux*7,y:p.y+p.knock.uy*7};
@@ -2999,7 +3001,7 @@
    let stride=1;
    if(owner===p&&p.row){
     const speed=Math.hypot(p.vx,p.vy);
-    if(p.knock&&p.hold<p.knock.start+p.knock.duration-1e-6){
+    if(chasingTouch(p)){
      const age=p.hold-p.knock.start;
      // The first step is short. Build speed over the next two plants
      // and settle onto the receiving foot before another decision.
@@ -3117,7 +3119,7 @@
   }
   if(owner){
    owner.hold+=DT;Object.assign(b,foot(owner));b.z=0;
-   const chasing=owner.knock&&owner.hold<owner.knock.start+owner.knock.duration-1e-6;
+   const chasing=chasingTouch(owner);
    const opp=sides[other(owner.side)],mates=sides[owner.side],threat=nearest(opp,chasing?b:owner),pressure=threat?distance(threat,owner):20,d=owner.dir,distToGoal=distance(owner,goal(d)),shotDist=depth(owner,d);
    // Keep a close flag down only for the first clear finish. A foul,
    // turnover, second pass or extended dribble may not erase the offence.
