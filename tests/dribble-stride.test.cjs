@@ -1,0 +1,59 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+for(const m of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','match','spatial-engine','live','roster','match-view'])require('../game/'+m+'.js');
+const S=FIFOSSpatial,[home,away]=FIFOSCore.world([require('../data/england-division-1.json')])[0].teams;
+const detail=FIFOSTactics.normalize();
+const opts={seed:'flank-strides',homeDetails:detail,awayDetails:detail,homeTactic:'balanced',awayTactic:'balanced'};
+function setup(dir,blocked=false){
+ const w=S.run(home,away,{...opts,endMinute:0}).world;
+ w.time=2;w.restart=null;
+ const carrier=w.players.find(p=>p.dir===dir&&p.row===3);
+ const x=v=>dir===1?v:105-v,y=v=>dir===1?v:68-v;
+ function put(p,px,py,vx=0,vy=0){
+  Object.assign(p,{x:x(px),y:y(py),tx:x(px+vx),ty:y(py+vy),vx:vx*dir,vy:vy*dir,think:1.6});
+ }
+ for(const p of w.players)put(p,p.dir===dir?5+p.index*2:100-p.index*2,9+p.index*4);
+ put(carrier,52,13,4.8);
+ carrier.hold=1.3;
+ const defender=w.players.find(p=>p.dir!==dir&&p.row===1);
+ if(blocked)put(defender,56,16,0,-5);
+ Object.assign(w.ball,{owner:carrier.id,x:x(52.65),y:y(13),side:carrier.side,z:0});
+ return {w,carrier,defender};
+}
+const run=(w,captureFrames=true)=>S.run(home,away,{...opts,captureFrames,endMinute:1,previous:w});
+const point=(f,id)=>f.players.find(p=>p.id===id);
+const dist=(p,b)=>Math.hypot((p.x-b.x)*S.W,(p.y-b.y)*S.H);
+for(const dir of [1,-1]){
+ test('open wing '+dir+': one push, accelerate, catch up before release',()=>{
+  const {w,carrier}=setup(dir);
+  const game=run(w),samples=game.frames[0];
+  const chase=samples.filter(f=>point(f,carrier.id)?.duel?.knockDuration);
+  assert.ok(chase.length>=3);
+  let max=0;
+  for(const f of chase){
+   const p=point(f,carrier.id);
+   assert.equal(f.ball.carrierId,p.id);
+   assert.equal(f.ball.height,0);
+   assert.ok(!f.trail&&!f.restart);
+   assert.ok((f.ball.x-p.x)*dir>0);
+   max=Math.max(max,dist(p,f.ball));
+  }
+  const last=chase.at(-1),runner=point(last,carrier.id);
+  assert.ok(max>1.3&&max<1.8);
+  assert.ok(dist(runner,last.ball)<1.05);
+  assert.ok(Math.max(...chase.map(f=>point(f,carrier.id).vx*dir*S.W))>4.8);
+  const quick=run(w,false);
+  assert.deepEqual(quick.world.ball,game.world.ball);
+  assert.deepEqual(quick.timeline,game.timeline);
+ });
+ test('wing '+dir+': incoming cover prevents a long touch',()=>{
+  const {w,carrier}=setup(dir,true);
+  const packet=run(w).frames[0];
+  for(const f of packet.slice(0,3)){
+   const p=point(f,carrier.id);
+   assert.equal(p.duel?.knockDuration,undefined);
+   if(f.ball.carrierId===p.id)assert.ok(dist(p,f.ball)<1.1);
+  }
+ });
+}

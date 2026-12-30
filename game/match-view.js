@@ -605,8 +605,15 @@
     duel={...duel};
     if(Number.isFinite(duel.age))duel.age-=lead;
     if(Number.isFinite(duel.burstAge))duel.burstAge-=lead;
+    if(Number.isFinite(duel.knockAge))duel.knockAge-=lead;
     if(from.duel?.kind===duel.kind)duel.lean=lerp(from.duel.lean,duel.lean,t);
     else if(duel.age<0)duel=from.duel;
+   }
+   // An exit stride can finish between two samples; keep its own
+   // clock up to the instant of catch-up, even if the feint is over.
+   if(from.duel?.knockDuration&&!duel?.knockDuration&&from.active&&p.active){
+    const knockAge=from.duel.knockAge+t*seconds;
+    if(knockAge<from.duel.knockDuration)duel={...(duel||{kind:"burst",lean:0}),knockAge,knockDuration:from.duel.knockDuration};
    }
    return {...p,duel,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
     x:stridePosition(start.x,end.x,from.vx,p.vx,movement,seconds),

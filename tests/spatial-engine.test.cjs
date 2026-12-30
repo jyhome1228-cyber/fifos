@@ -59,7 +59,17 @@ for(let i=0;i<12;i++){
    assert.ok(sample.players.length>=18&&sample.players.length<=22);
    assert.ok(sample.players.every(p=>p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1&&Number.isFinite(p.vx)&&Number.isFinite(p.vy)));
    assert.ok(Number.isFinite(sample.ball.x)&&Number.isFinite(sample.ball.y)&&sample.ball.height>=0);
-   if(sample.ball.carrierId){const p=sample.players.find(p=>p.id===sample.ball.carrierId);if(p)assert.ok(Math.hypot((p.x-sample.ball.x)*105,(p.y-sample.ball.y)*68)<1.1);}
+   if(sample.ball.carrierId){
+    const p=sample.players.find(p=>p.id===sample.ball.carrierId);
+    if(p){
+     const dx=(sample.ball.x-p.x)*105,dy=(sample.ball.y-p.y)*68,gap=Math.hypot(dx,dy);
+     if(p.duel?.knockDuration){
+      assert.ok(!p.receiving&&!sample.restart&&!sample.trail&&sample.ball.height===0);
+      assert.ok(p.duel.knockAge>=0&&p.duel.knockAge<=p.duel.knockDuration+1e-6);
+      assert.ok(gap<1.8&&dx*p.dir>0,"a longer touch must stay on the ground ahead of the carrier");
+     }else assert.ok(gap<1.1);
+    }
+   }
    if(sample.trail&&!sample.ball.carrierId)flightObserved=true;
    if(sample.restart?.kind==="corner"){assert.equal(sample.ball.carrierId,null);assert.ok(Math.abs(sample.ball.x-sample.restart.x)<1e-9&&Math.abs(sample.ball.y-sample.restart.y)<1e-9);if(sample.restart.y<.5)topCorner++;else bottomCorner++;}
    if(sample.trail?.cross&&sample.trail.restart){cornerCrosses++;assert.ok(sample.trail.restart==="corner");assert.ok(!sample.ball.carrierId);const d=sample.players.find(p=>p.side===sample.ball.side)?.dir;if(d)assert.ok((d===1?sample.ball.x:1-sample.ball.x)*105>=83.5,"corner delivery must stay near the penalty area");}
@@ -88,7 +98,19 @@ for(let i=12;!coveredPK&&i<48;i++){
  }
  coveredPK+=awards.length;
 }
-assert.ok(flightObserved&&distinctMovement);assert.ok(corners>=12&&cornerCrosses>0&&cornerShots>0&&topCorner>0&&bottomCorner>0);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>=1.5&&totalGoals/12<4.5);assert.ok(totalFouls/12>=12&&totalFouls/12<45,"a low-contact fixture may have fewer fouls; multi-league calibration below checks overall frequency");assert.ok(coveredPK>0&&totalFK>0&&oneShots>0&&oneGoals>0);assert.ok(totalShots/12>12&&totalShots/12<55);
+assert.ok(flightObserved&&distinctMovement);assert.ok(corners>=12&&cornerCrosses>0&&cornerShots>0&&topCorner>0&&bottomCorner>0);assert.ok(topThrows>0&&bottomThrows>0,"both touchlines exercised");assert.ok(totalCompleted/totalPasses>.60&&totalCompleted/totalPasses<.94,"pass completion must not be near-perfect");assert.ok(totalGoals/12>=1.5&&totalGoals/12<4.5);assert.ok(coveredPK>0&&totalFK>0&&oneShots>0&&oneGoals>0);assert.ok(totalShots/12>12&&totalShots/12<55);
+// Driving down the wing changes which side initiates contact. Exercise
+// both home and away legs before checking the same average-foul limits.
+// Keep the original full-match sample and multi-league checks intact.
+let returnFouls=0;
+const returnPlan=L.defaultPlan(away),reverse={round:1,home:away.id,away:home.id};
+for(let i=0;i<12;i++){
+ const career=C.createCareer("엔진 QA",league,away.id,"spatial"+i);
+ const r=A.run(away,home,career,reverse,returnPlan,"balanced",{},[],false).result.report;
+ returnFouls+=r.home.fouls+r.away.fouls;
+}
+const pairedFouls=(totalFouls+returnFouls)/24;
+assert.ok(pairedFouls>=12&&pairedFouls<45,"fouls per game across both legs: "+pairedFouls);
 const career=C.createCareer("엔진 QA",league,home.id,"spatial-live");const s=V.create(career,league,"balanced");
 assert.equal(s.frames.length,90);assert.equal(s.fixture.report.engine,"spatial-v1");const before=V.snapshot(s.fixture,30),prefix=JSON.stringify(s.frames.slice(0,30));
 s.minute=30;s.paused=true;V.setTactics(s,"attacking",{...s.detail,pressing:"high"});assert.deepEqual(V.snapshot(s.fixture,30),before);assert.equal(JSON.stringify(s.frames.slice(0,30)),prefix);

@@ -1,0 +1,148 @@
+import {advanceRun,carryTouch} from '../game/match-3d.mjs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
+import {dribblePose,resetDribble} from '../game/dribble-pose.mjs';
+import {refineGaits} from '../game/gait-pose.mjs';
+
+// Keep the production geometry and skeleton. Skip image decoding in Node.
+const glb=readFileSync(new URL('../game/3d-test/assets/player-03.glb',import.meta.url));
+const end=20+glb.readUInt32LE(12),data=JSON.parse(glb.toString('utf8',20,end));
+for(const mesh of data.meshes)for(const primitive of mesh.primitives)delete primitive.material;
+const json=JSON.stringify(data);
+assert.ok(Buffer.byteLength(json)<=end-20);
+glb.fill(32,20,end).write(json,20);
+const {scene:avatar}=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.length),'');
+function skinOf(root){let skin;root.traverse(node=>{if(node.isSkinnedMesh)skin=node;});return skin;}
+const skin=skinOf(avatar),root=new T.Group(),slot={avatar,root};root.add(avatar);
+const gait=refineGaits(JSON.parse(readFileSync(new URL('../game/3d-test/assets/player-03-gaits.json',import.meta.url))));
+const joint=n=>avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
+const prop=type=>type==='rotation'?'quaternion':type==='translation'?'position':'scale';
+for(const [name,type,values] of gait.constants)joint(name)[prop(type)].fromArray(values);
+const mixer=new T.AnimationMixer(avatar);
+const actions=['Idle','Walk','Jog','Sprint'].map(name=>{
+ const clip=gait.clips[name];
+ const tracks=clip.tracks.map(([bone,type,times,values])=>{
+  const Track=type==='rotation'?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack;
+  return new Track(joint(bone).name+'.'+prop(type),times,values);
+ });
+ const a=mixer.clipAction(new T.AnimationClip(name,clip.duration,tracks));
+ a.play();a.paused=true;return a;
+});
+const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
+function stride(p,speed){
+ const jog=smooth(1.55,2.8,speed),sprint=smooth(3.2,5.25,speed);
+ const w=[0,1-jog,jog*(1-sprint),sprint];
+ for(let i=0;i<4;i++){
+  actions[i].enabled=w[i]>.001;actions[i].setEffectiveWeight(w[i]);
+  actions[i].time=p*actions[i].getClip().duration;
+ }
+ mixer.update(0);
+}
+const feet=[joint('foot.L'),joint('foot.R')];
+const stud=(f,y=.19,z=.035)=>new T.Vector3(0,y,z).applyMatrix4(f.matrixWorld);
+// The lowest sole vertex on each fully skinned Player 03 boot.
+const boots=feet.map(foot=>{
+ const {skinIndex,skinWeight}=skin.geometry.attributes;
+ const bone=skin.skeleton.bones.indexOf(foot);
+ root.updateMatrixWorld(true);
+ let low=Infinity,index;
+ const v=new T.Vector3(),axis=new T.Vector3(1,0,0);
+ for(let i=0;i<skinIndex.count;i++){
+  if(skinIndex.getX(i)!==bone||skinWeight.getX(i)!==1)continue;
+  skin.getVertexPosition(i,v).applyMatrix4(skin.matrixWorld);
+  foot.worldToLocal(v).applyAxisAngle(axis,2.24);
+  if(v.y<low){low=v.y;index=i;}
+ }
+ assert.ok(low<-.16);
+ return index;
+});
+const snapshot=()=>skin.skeleton.bones.flatMap(b=>b.quaternion.toArray());
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+function run(scale,hz){
+ const dt=1/hz;
+ let x=0,z=0,heading=.75,travel=0,count=0,max=0,low=10,high=0,maxTurn=0;
+ const last=[null,null],anchor=[null,null],joints=feet.flatMap(f=>[f,f.parent,f.parent.parent]);
+ let prev;
+ Object.assign(slot,{phase:0,runSpeed:1.2,heading,drive:0,cutLoad:0});
+ avatar.scale.setScalar(scale);
+ for(let i=0;i<=hz*5;i++){
+  const t=i*dt,speed=1.2+5.4*smooth(.32,1.53,t)-4.8*smooth(2.19,2.95,t)+4.2*smooth(3.22,4.15,t);
+  const yaw=.75-1.24*smooth(1.85,2.34,t)+1.1*smooth(2.58,3.02,t)+.75*smooth(3.9,4.65,t);
+  const dx=Math.sin(yaw)*speed*dt,dz=Math.cos(yaw)*speed*dt;
+  x+=dx;z+=dz;
+  resetDribble(slot);
+  advanceRun(slot,dx,dz,dt,scale,speed,yaw,false,0,true);
+  const lean=T.MathUtils.clamp((slot.heading-heading)/dt*.065,-.105,.105)*smooth(1.1,4.2,speed);
+  heading=slot.heading;
+  root.position.set(x,.004,z);root.rotation.y=heading;
+  avatar.rotation.set(.089*slot.drive,0,-lean);
+  stride(slot.phase,slot.runSpeed);
+  dribblePose(slot,{enabled:true,dt,scale,fresh:i===0});
+  root.updateMatrixWorld(true);
+  const jog=smooth(1.55,2.8,slot.runSpeed),sprint=smooth(3.2,5.25,slot.runSpeed);
+  const start=.10-.045*jog-.01*sprint,end=.44-.19*jog-.06*sprint;
+  for(let k=0;k<feet.length;k++){
+   const p=(slot.phase+.5*k)%1;
+   if(p<start||p>end){anchor[k]=last[k]=null;continue;}
+   const current=skin.getVertexPosition(boots[k],new T.Vector3()).applyMatrix4(skin.matrixWorld);
+   if(last[k]){
+    travel+=dist(current,last[k]);count++;
+    max=Math.max(max,dist(current,anchor[k]));
+   }else anchor[k]=current;
+   last[k]=current;
+   const floor=current.y;
+   low=Math.min(floor,low);high=Math.max(floor,high);
+  }
+  if(prev)for(let k=0;k<joints.length;k++)maxTurn=Math.max(maxTurn,prev[k].angleTo(joints[k].quaternion));
+  prev=joints.map(b=>b.quaternion.clone());
+ }
+ resetDribble(slot);
+ return {scale,hz,travel,count,mean:travel/count,max,low,high,maxTurn};
+}
+test('planted sole on the actual mesh during acceleration, three cuts and deceleration',()=>{
+ let travel=0,count=0,worst=0;
+ for(const scale of [1.06,1.16,1.36])for(const hz of [30,60,120]){
+  const r=run(scale,hz);
+  assert.ok(r.count>hz,'both feet bear weight at each sampling rate');
+  assert.ok(r.max<.07&&r.travel<.12,'planted boot drift '+JSON.stringify(r));
+  assert.ok(r.low>-.008&&r.high<.028,'stud height '+JSON.stringify(r));
+  assert.ok(r.maxTurn<.88,'no knee or ankle flip');
+  travel+=r.travel;count+=r.count;worst=Math.max(worst,r.max);
+ }
+ console.log('Planted sole',count,'frame pairs,',travel.toFixed(3),'m total,',worst.toFixed(3),'m maximum drift');
+});
+
+test('instep meets the back of the ball with either foot, and the original gait survives paused redraws',()=>{
+ for(const [scale,radius] of [[1.06,.12],[1.16,.14],[1.36,.20]])for(const sign of [1,-1])for(const speed of [1.5,4.1,6.5]){
+  slot.phase=sign===1?.90:.40;slot.runSpeed=speed;
+  root.position.set(-26,.004,18);root.rotation.y=.81*sign;
+  avatar.scale.setScalar(scale);avatar.rotation.set(0,0,0);
+  stride(slot.phase,speed);
+  // The right-foot tap is skipped when bursting into free space.
+  // Test both feet by adding pressure on its side of the cycle.
+  const heading=root.rotation.y,player={side:'home',worldX:root.position.x,worldZ:root.position.z};
+  const marker={side:'away',worldX:player.worldX+Math.sin(heading),worldZ:player.worldZ+Math.cos(heading)};
+  const touch=carryTouch(player,sign===1?[]:[marker],heading,slot.phase,speed,scale,radius);
+  assert.equal(touch.touchFoot,sign);
+  assert.ok(touch.touchWeight>.98);
+  const ball=new T.Vector3(touch.side,radius,touch.forward).applyQuaternion(root.quaternion).add(root.position);
+  Object.assign(ball,touch);
+  const current=snapshot(),base=root.position.clone(),boot=feet[sign===1?0:1];
+  const args={enabled:true,dt:1/60,scale,ball:Object.freeze(ball),radius};
+  assert.ok(dribblePose(slot,{...args,fresh:true}));
+  root.updateMatrixWorld(true);
+  const pose=snapshot(),gap=stud(boot).distanceTo(ball);
+  assert.ok(Math.abs(gap-radius-.078*scale)<.015,'contact distance '+gap);
+  assert.deepEqual(root.position,base);
+  resetDribble(slot);
+  assert.deepEqual(snapshot(),current);
+  dribblePose(slot,{...args,dt:0});
+  assert.deepEqual(snapshot(),pose);
+  resetDribble(slot);
+  assert.equal(dribblePose(slot,{...args,enabled:false}),false);
+  assert.deepEqual(snapshot(),current);
+  assert.ok(slot.dribbleRig.legs.every(l=>!l.pinned),'no inherited foot plant after a turnover');
+ }
+});
