@@ -1444,8 +1444,11 @@ function applyConstants(avatar,constants){
    const motion=mode==='broadcast'&&!reduceMotion?.matches&&document.documentElement.dataset.forzaReduceMotion!=="true";
    const lens=motion&&phase>0?1-.038*Math.sin(Math.PI*phase)**2:1;
    const lensChanged=camera.zoom!==lens;
-   if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||now-lastDraw<15))return;
-   if(!force&&!forceFrame&&!paused&&waitingGPU(now))return;
+   // CPU-backed WebGL shares cores with the match simulation. Bound live
+   // submissions even when tiny buffers signal their fences every refresh.
+   const minFrameMs=auto&&software?32:15;
+   if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||now-lastDraw<minFrameMs))return;
+   if(!forceFrame&&!paused&&waitingGPU(now))return;
    const drawStarted=performance.now();
    if(pendingLooks.size){
     const deadline=performance.now()+2;
@@ -1872,7 +1875,7 @@ function applyConstants(avatar,constants){
     const through=strike?smooth(-.06,.14,strike.age)*(1-smooth(.14,.43,strike.age)):0;
     // A lob is a short scoop, with the toes lifting under the ball and
     // the upper body opening back as the boot leaves the ground.
-    const scoopBoot=strike?.chip||passKick&&release.through?
+    const scoopBoot=strike?.chip||passKick&&release.lob?
      (strike.chip?1.12:.68)*smooth(-.13,.025,age)*(1-smooth(.045,strike.chip?.33:.27,age)):0;
     // Convert the world-space bend to the kicker's left/right side.
     // A winger bends across the pitch on X, a finish curls on Y.
