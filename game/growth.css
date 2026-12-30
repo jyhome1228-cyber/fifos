@@ -48,7 +48,7 @@
 #game-app .profile-growth{display:grid;gap:6px;padding:10px;border:1px solid #dce2e8;color:#172a45;background:#fff}
 #game-app .profile-growth b{font-size:18px}
 #game-app .profile-growth span{font-size:12px}
-@media(max-width:800px){#game-app .growth-layout{grid-template-columns:1fr}#game-app .growth-roster-list{max-height:260px}#game-app .growth-header{padding:14px;align-items:flex-start}#game-app .growth-header h2{font-size:19px}}
+@media(max-width:800px){#game-app .growth-roster-list{max-height:260px}#game-app .growth-header{padding:14px;align-items:flex-start}#game-app .growth-header h2{font-size:19px}}
 @media(max-width:480px){#game-app .growth-header{flex-direction:column;gap:8px}#game-app .growth-total{grid-template-columns:auto auto auto auto}#game-app .growth-player-hero{grid-template-columns:110px minmax(0,1fr);gap:10px}#game-app .growth-stat,#game-app .growth-stat-heading{grid-template-columns:minmax(0,1fr) 42px 34px 46px;gap:5px}}
 
 /* Training workbench — growth points are personal, never a shared currency. */
@@ -129,7 +129,7 @@
 #game-app .training-condition-table thead{position:sticky;top:0;z-index:1;background:#f1f5f8}
 #game-app .training-condition-player{display:flex;align-items:center;gap:9px;text-align:left}
 #game-app .training-condition-player .squad-portrait{width:40px;height:40px;flex:0 0 40px;overflow:hidden}
-@media(max-width:1170px){#game-app .growth-stat-grid{grid-template-columns:1fr}#game-app .growth-layout{grid-template-columns:minmax(280px,.9fr) minmax(0,1.3fr)}}
+@media(max-width:1170px){#game-app .growth-layout{grid-template-columns:minmax(280px,.9fr) minmax(0,1.3fr)}}
 @media(max-width:800px){#game-app .growth-layout{grid-template-columns:1fr}#game-app .growth-roster-list{max-height:300px}#game-app .growth-header{padding:15px}#game-app .growth-total{gap:10px}#game-app .growth-total>div{padding-left:10px}#game-app .growth-total strong{font-size:22px}#game-app .growth-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#game-app .growth-roster,#game-app .growth-detail{padding:12px}}
 @media(max-width:580px){#game-app .growth-header{flex-direction:column;align-items:stretch}#game-app .growth-total{border-top:1px solid #ffffff35;padding-top:10px;justify-content:space-between}#game-app .growth-total>div{border-left:0;padding:0}#game-app .growth-stat-grid{grid-template-columns:1fr}#game-app .growth-player-hero{grid-template-columns:90px minmax(0,1fr);gap:10px;padding:10px}#game-app .growth-identity>strong{font-size:17px}#game-app .growth-balance{padding:8px}#game-app .growth-balance>b{font-size:20px}#game-app .growth-player{grid-template-columns:36px minmax(0,1fr) 72px 54px;gap:5px;padding:7px 5px}#game-app .growth-table-heading{grid-template-columns:minmax(0,1fr) 72px 54px;gap:5px;padding:7px 5px}#game-app .growth-face{width:36px;height:40px}}
 
