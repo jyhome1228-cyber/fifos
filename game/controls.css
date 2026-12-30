@@ -1,10 +1,5 @@
 /* Keep geometry consistent across older screens with their own !important resets.
    The layer only normalises interactive surfaces, never player art or pitch markers. */
-body.game{
- --fe-control-radius:8px;
- --fe-compact-radius:6px;
- --fe-panel-radius:12px;
-}
 @layer fe-controls{
  body.game :where(button,.button,[role="button"],summary,a[href],select,textarea,
    input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="hidden"]),
@@ -31,11 +26,22 @@ body.game{
   }
  }
  body.game .career-setup .onboarding-actions .button.primary:enabled{box-shadow:none!important}
+ /* Shared management controls: stable type, height and geometry. Do not target portrait cards, pitch buttons or match graphics. */
+ body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) :is(button.button,select,input[type=search],input[type=text],input[type=number]) {
+  font-family:var(--fe-ui-font)!important;font-size:var(--fe-ui-body)!important;letter-spacing:var(--fe-ui-tracking)!important;
+ }
+ body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) button.button {font-weight:var(--fe-ui-weight-action)!important;min-height:var(--fe-ui-control)}
+ body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) button.button.primary:not(:disabled){background:var(--fe-ui-action)!important;color:white!important;border-color:var(--fe-ui-action)!important;box-shadow:none!important}
+ @media(hover:hover){body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) button.button.primary:enabled:hover{background:var(--fe-ui-hover)!important;border-color:var(--fe-ui-hover)!important}}
+ @media(max-width:760px){
+  body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) button.button{min-height:var(--fe-ui-touch)!important}
+  body.game #game-app .career-menu-view:is(.menu-market,.menu-squad,.menu-lineup,.menu-training,.menu-finance,.menu-contracts) :is(select,input[type=search],input[type=text],input[type=number]){font-size:16px!important}
+ }
  /* Split controls share a single border. */
  body.game :is(.career-slot .career-slot-open,.fe-quick .button){border-radius:var(--fe-control-radius) 0 0 var(--fe-control-radius)!important}
  body.game :is(.career-slot-delete,.fe-quick-info){border-radius:0 var(--fe-control-radius) var(--fe-control-radius) 0!important}
  body.game :is(button,a[href],summary,[role="button"],select,textarea,input):focus-visible{
-  outline:2px solid #3385bd!important;outline-offset:-3px!important;
+  outline:2px solid var(--fe-ui-focus)!important;outline-offset:-3px!important;
  }
  body.game :is(.account-shell,.welcome-actions,.focus-career-bar,.career-map header,.broadcast-shell) :is(button,input,a[href]):focus-visible{
   outline-color:#8bd7ff!important;
@@ -243,11 +249,11 @@ body.game:has(.career-save-sheet[open]){overflow:hidden}
 #game-app[data-club-theme] .career-shell .focus-career-bar .hub-nav{padding:4px 0;gap:4px}
 #game-app[data-club-theme] .career-shell .focus-career-bar .hub-nav button{min-height:44px}
 #game-app[data-club-theme] .career-shell .focus-career-bar .hub-nav button.active{
- background:#2b4c6a;box-shadow:inset 0 0 0 1px #8ec2e542;color:#fff;
+ background:var(--fe-ui-hover);box-shadow:none;color:#fff;
 }
 #game-app .career-shell .focus-subnav{padding-block:4px;gap:4px}
 #game-app .career-shell .focus-subnav button{border:0;min-height:40px}
-#game-app .career-shell .focus-subnav button.active{color:#163d61;background:#e5eff9;box-shadow:inset 0 0 0 1px #c0d6e9}
+#game-app .career-shell .focus-subnav button.active{color:#163d61;background:#e5eff9;box-shadow:none}
 #game-app .career-map.focus-career-map .map-body button[aria-current]{
  background:#e6eff8;color:#153b5b;box-shadow:inset 0 0 0 1px #bbd2e5;
 }
@@ -256,7 +262,7 @@ body.game:has(.career-save-sheet[open]){overflow:hidden}
 #game-app .career-map.focus-career-map nav button[aria-current]{box-shadow:inset 0 0 0 1px #bbd2e5}
 #game-app .career-map.focus-career-map .map-quick button[aria-current]{background:#173855;color:white;box-shadow:none}
 #game-app .career-shell .menu-squad .squad-board-toolbar .squad-filters button{border:0!important}
-#game-app .career-shell .training-tabs{border-radius:10px;gap:4px;padding:4px}
+#game-app .career-shell .training-tabs{border-radius:var(--fe-ui-radius);gap:var(--fe-ui-space-1);padding:var(--fe-ui-space-1)}
 #game-app .career-shell .training-tabs button{border:0}
 #game-app .career-shell .training-tabs button[aria-current=page]{background:#e5eff9;box-shadow:inset 0 0 0 1px #c0d6e9}
 #game-app .career-shell .stats-columns{margin-bottom:6px}
@@ -264,7 +270,7 @@ body.game:has(.career-save-sheet[open]){overflow:hidden}
 #game-app .career-shell .desk-contract .ops-bulk select.ops-years{min-height:44px}
 @media(max-width:760px){
  #game-app .career-shell .desk-contract .ops-bulk select.ops-years{width:100%;margin-left:0}
- #game-app .career-shell .mobile-play-nav{gap:4px;padding:3px;background:#f8fafc;border-radius:11px}
+ #game-app .career-shell .mobile-play-nav{gap:4px;padding:3px;background:#f8fafc;border-radius:var(--fe-ui-radius)}
  #game-app .career-shell .mobile-play-nav button[aria-pressed=false]{background:transparent}
 }
 #game-app .career-shell :is(.growth-history,.fe-story-history,.training-tabs,.formation-changes,.focus-details)>summary{min-height:44px;align-content:center}
@@ -334,7 +340,7 @@ body.game:has(.career-save-sheet[open]){overflow:hidden}
 }
 @media (max-width:760px){
  #game-app :is(.match-prep,.broadcast-shell,.postmatch-shell) .mobile-play-nav{
-  padding:3px;gap:3px;background:#f5f8fb;border-radius:11px;
+  padding:3px;gap:3px;background:#f5f8fb;border-radius:var(--fe-ui-radius);
  }
  #game-app :is(.match-prep,.broadcast-shell,.postmatch-shell) .mobile-play-nav button:not([aria-pressed=true]){background:transparent}
  #game-app .postmatch-body .match-lazy-body{margin:0 8px 8px}
