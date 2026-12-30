@@ -37,15 +37,26 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  if(!first&&p.id!==contact.otherId)return;
  resetDuel(slot);
  const t=contact.age,yaw=first?contact.yaw:contact.otherYaw;
- if(!(t>0&&t<.4)||!Number.isFinite(yaw))return;
+ const measured=contact.pressure!=null;
+ if(!(t>(measured?-.1:0)&&t<.4)||!Number.isFinite(yaw)||contact.pressure===0)return;
  const opponent=first?contact.otherId:contact.id;
  let q;
  for(let i=0;i<players.length;i++)if(players[i].id===opponent){q=players[i];break;}
- if(!q)return;
+ if(!q||p.row===0||q.row===0||p.side&&p.side===q.side)return;
  const dx=q.worldX-p.worldX,dz=q.worldZ-p.worldZ,gap=Math.hypot(dx,dz);
+ if(!(gap>.1))return;
  // Stop pushing if the opponent has run past or pulled away.
- const alignment=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/(gap||1);
- const weight=smooth(0,.095,t)*(1-smooth(.21,.4,t))*(1-smooth(1.22,1.55,gap))*smooth(.1,.75,alignment);
+ const alignment=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/gap;
+ const lateral=(dx*Math.cos(heading)-dz*Math.sin(heading))/gap;
+ const forward=(dx*Math.sin(heading)+dz*Math.cos(heading))/gap;
+ const pressure=contact.pressure??1,lock=contact.lock??.5;
+ // Tuck the near elbow as the bodies converge. The glancing shoulder
+ // slides free early, while matched runners brace over a second step.
+ const approach=measured?smooth(-.1,.073-.036*pressure,t):smooth(0,.095,t);
+ const release=measured?1-smooth(.11+.115*lock,.29+.11*lock,t):1-smooth(.21,.4,t);
+ const sideOn=smooth(.05,.76,Math.abs(lateral));
+ const near=(1-smooth(1.20,1.49,gap))*smooth(.1,.75,alignment);
+ const weight=approach*release*near*smooth(0,.30,pressure)*(.68+.32*pressure)*(.18+.82*sideOn);
  // Continue looking into the exit even after the two shoulders separate.
  const exit=turn*smooth(.075,.23,t)*(1-smooth(.27,.4,t));
  if(!(weight>0)&&!exit)return;
@@ -62,14 +73,12 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  const load=first?contact.strength:contact.otherStrength;
  // A larger packet impulse means this player was displaced more.
  const edge=(first?1:-1)*(contact.otherStrength-contact.strength);
- const lateral=(dx*Math.cos(heading)-dz*Math.sin(heading))/gap;
- const forward=(dx*Math.sin(heading)+dz*Math.cos(heading))/gap;
  // Share the space between shirts. The stronger shoulder drives through
  // while the other yields. Account for the camera's player magnification.
  const shift=T.MathUtils.clamp(gap*.5/avatar.scale.x-.212+edge*.06*smooth(.07,.18,t),0,.33);
  // Load the inside shoulder first, then recoil as contact releases.
- const rebound=smooth(.12,.235,t)*(1-smooth(.235,.395,t))*load*alignment*
-  (1-smooth(1.18,1.65,gap));
+ const peak=.185+.1*lock;
+ const rebound=smooth(peak-.115,peak,t)*(1-smooth(peak,.395,t))*load*pressure*near*sideOn;
  const roll=-shift*lateral,press=(.045+.055*load)*weight;
  const yieldAngle=lateral*rebound*(.12-.055*edge);
  avatar.rotation.x+=.055*rebound;
@@ -84,6 +93,15 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  chest.rotateZ(roll*.28*weight);
  head.rotateZ(-roll*1.15*weight);
  head.rotateX(-press*.7);
+ // Hide the ball behind the carrying shoulder, then lead out with the
+ // head. The opponent holds a lower stance and follows the exposed side.
+ if(measured){
+  const guard=contact.shield===p.id,coil=weight*lateral*(.48+.52*pressure);
+  chest.rotateY((guard?-.19:.085)*coil);
+  spine.rotateX((guard?.052:.116)*weight*pressure);
+  head.rotateY((guard?.25:-.135)*coil);
+  head.rotateX(-.062*weight*pressure);
+ }
  const armLoad=weight*(1-.28*rebound);
  arm(left,elbowL,1,lateral,load,armLoad);
  arm(right,elbowR,-1,lateral,load,armLoad);

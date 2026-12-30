@@ -2249,12 +2249,20 @@
  }
  // The normal points from the first runner towards the second. Contest
  // strength reflects the change of momentum borne by each shoulder.
- function shoulderContact(w,a,b,ux,uy,closing,weight){
+ function shoulderContact(w,a,b,ux,uy,closing,weight,space){
   if(w.shoulder&&w.time-w.shoulder.time<.58)return;
   const aSide=Math.abs(a.vx*uy-a.vy*ux),bSide=Math.abs(b.vx*uy-b.vy*ux);
   if(aSide+bSide<2||closing<.35)return;
   const impact=clamp(.22+closing*.09+Math.min(aSide,bSide)*.03,.24,.88);
+  // Capture the incoming motion before separation removes the normal
+  // velocity. Parallel runners can stay locked. A glancing impact cannot.
+  const tangent=(a.vx-b.vx)*uy-(a.vy-b.vy)*ux;
+  const compression=ease((1.20-space)/.12);
+  const pressure=compression*(.32+.68*ease((closing-.35)/3.5));
+  const lock=compression*(1-ease((Math.abs(tangent)-.65)/3.8));
+  const carrier=w.ball.owner;
   w.shoulder={id:a.id,otherId:b.id,time:w.time,yaw:Math.atan2(ux,uy),otherYaw:Math.atan2(-ux,-uy),
+   pressure,lock,shield:carrier===a.id||carrier===b.id?carrier:null,
    strength:clamp(2*impact*weight,.18,1),otherStrength:clamp(2*impact*(1-weight),.18,1)};
  }
  function separate(players,w){
@@ -2298,7 +2306,7 @@
    const brace=(a.duel?.kind==="shield"?a.duel.weight:0)-(b.duel?.kind==="shield"?b.duel.weight:0);
    const weight=grounded===a.id?0:grounded===b.id?1:duel?clamp(.5+(b.physical-a.physical)*.005-brace*.12,.29,.71):pair?.5:fixedA?0:fixedB?1:.5;
    const normal=vx*ux+vy*uy;
-   if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight);
+   if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight,space);
    if(space>=gap)continue;
    // Detect the collision before resolving its momentum. A goalkeeper
    // merely standing next to the ball is not a foul candidate.
@@ -2899,6 +2907,9 @@
   }
  }
  const insideGoal=(y,z)=>y>30.34&&y<37.66&&z<2.44;
+ // Use the same read for the interception envelope and the replay. A
+ // reflex block can still hit the body before a keeper can push off.
+ const keeperRead=p=>.165-skillDelta(p.reflexes)*.0015;
  // Forecast only the untouched ball, with the same discrete gravity,
  // drag, curl and swept goal plane used to adjudicate the live shot.
  // The current position and velocity may already include a partial step.
@@ -3417,6 +3428,16 @@
     if(u>1)continue;
    }
    const px=old.x+u*dx,py=old.y+u*dy,height=lerp(old.z,b.z,u),dist=Math.hypot(p.x-px,p.y-py),keeper=p.row===0&&depth(p,p.dir)<17;
+   // Sample the actual keeper plane, including curl and gravity. A shot
+   // already behind the keeper must never trigger a second reach.
+   if(keeper&&p.side!==f?.side&&f?.kind==="shot"&&f.onFrame&&!f.chip&&
+      !f.keeperPlane&&f.restart!=="penalty"&&dx*f.dir>0){
+    const plane=(p.x-old.x)/dx;
+    if(plane>=0&&plane<=edgeT){
+     const age=f.age-(1-plane)*DT;
+     f.keeperPlane={age,height:lerp(old.z,b.z,plane),lateral:old.y+dy*plane-p.y};
+    }
+   }
    // Record the first overhead crossing even when the ball clears the gloves.
    // Replay can then time a missed jump without touching the shot outcome.
    if(keeper&&f?.chip&&p.side!==f.side&&!f.overhead&&u<=edgeT&&
@@ -3494,7 +3515,7 @@
      // A close shot arrives before a full dive. Keep a blocking radius
      // for the body, then allow extension only after the keeper reacts.
      const time=Math.max(0,f.age-DT+u*DT);
-     const extension=Math.max(0,time-.165+skillDelta(p.reflexes)*.0015);
+     const extension=Math.max(0,time-keeperRead(p));
      if(f.chip){
       // A keeper at full vertical stretch has little lateral reach.
       // Once a chip has passed overhead, it cannot be caught from behind.
@@ -3640,11 +3661,14 @@
       (Math.abs(b.y-intercept.y)>2.15||f.chance==="one-on-one"&&interceptDistance>1.55&&f.age<.40);
      if(difficultSave){events.at(-1).superSave=true;styleEvent(w,intercept,"superSaves",{shooterId:f.playerId});}
      const flight=Math.max(.001,f.age-DT+interceptT*DT);
-     const reaction=clamp(flight-.145+skillDelta(intercept.reflexes)*.002,.045,.56);
+     const reaction=clamp(flight-keeperRead(intercept),.045,.56);
      const height=lerp(old.z,b.z,interceptT);
-     const gather=Math.abs(b.y-intercept.y)<.78&&Math.abs(b.x-intercept.x)<1.15&&height<1.65;
+     // Short, lateral blocks use bent elbows and a split stance. A
+     // full-length dive here would move the hips away from the shot.
+     const bodyLine=Math.abs(b.y-intercept.y)<.78&&Math.abs(b.x-intercept.x)<1.15&&height<1.65;
+     const brace=!bodyLine&&!pkSave&&!f.chip&&height<1.76&&Math.abs(b.y-intercept.y)<1.13&&Math.abs(b.x-intercept.x)<.92;
      w.parry=null;
-     events.at(-1).contact={reaction:Math.min(flight,pkSave?Math.max(reaction,flight-.035):reaction),x:intercept.x/W,y:intercept.y/H,height,parry,gather};
+     events.at(-1).contact={reaction:Math.min(flight,pkSave?Math.max(reaction,flight-.035):reaction),x:intercept.x/W,y:intercept.y/H,height,parry,gather:bodyLine||brace,...(brace?{brace:true}:{})};
      if(f.chip&&height>1.72)Object.assign(events.at(-1).contact,{
       claim:true,punch:parry,yaw:intercept.dir*Math.PI/2,hang:clamp((height-1.8)*.31,0,.33),hold:1.3});
     }
@@ -3656,7 +3680,7 @@
      const rebound=!tip&&intercept.row===0&&rng()<clamp(.83-reach*.105-(pace-28)*.012-(hardHit+extension)*0.22,.19,.78);
      // A square block loses more pace and drops shorter than an
      // extended palm. Use the glove side for a stretched save.
-     const square=rebound&&events.at(-1).contact.gather;
+     const square=rebound&&events.at(-1).contact.gather&&!events.at(-1).contact.brace;
      const palm=b.y-intercept.y;
      const away=rebound&&Math.abs(palm)>.8?Math.sign(palm):sign;
      // A low reaction block can return into the path of the next runner.
@@ -3679,8 +3703,9 @@
      if(!intercept.row){
       const time=w.time-(1-interceptT)*DT;
       const hit=events.at(-1).contact;
-      const delay=hit.gather?.22:clamp(.54+.126*Math.min(2.6,reach)+.045*height-skillDelta(intercept.reflexes)*.004,.53,.96);
-      if(rebound)hit.recoverBy=delay+(hit.gather?.29:.22);
+      const bodyLine=hit.gather&&!hit.brace;
+      const delay=bodyLine?.22:clamp(.54+.126*Math.min(2.6,reach)+.045*height-skillDelta(intercept.reflexes)*.004,.53,.96);
+      if(rebound)hit.recoverBy=delay+(bodyLine?.29:.22);
       if(rebound)events.at(-1).contact.reboundAngle=Math.atan2(b.vy,Math.abs(b.vx));
       w.lastParry=w.time;w.parry={id:intercept.id,time,rise:time+delay,side:Math.sign(b.y-intercept.y)};
      }
@@ -3839,13 +3864,15 @@
      const length=edge-f.origin.x;
      const fraction=Math.abs(length)>.1?(keeper.x-f.origin.x)/length:0;
      const flight=Math.max(0,f.age-(1-u)*DT);
-     const reaction=clamp(.16-skillDelta(keeper.reflexes)*.002,.11,.21);
-     const available=Math.min(flight*fraction-reaction,w.parry?.id===keeper.id?
-      w.time-(1-u)*DT-flight*(1-fraction)-w.parry.rise:Infinity);
-     const lateral=lerp(f.origin.y,atY,fraction)-keeper.y;
+     const plane=f.keeperPlane,age=plane?.age??flight*fraction;
+     const elapsed=Math.max(0,flight-age);
+     const available=Math.min(age-keeperRead(keeper),w.parry?.id===keeper.id?
+      w.time-(1-u)*DT-elapsed-w.parry.rise:Infinity);
+     const lateral=plane?.lateral??(lerp(f.origin.y,atY,fraction)-keeper.y);
      if(fraction>0&&fraction<=1&&available>.05&&Math.abs(lateral)>.6){
       events.at(-1).attempt={side:Math.sign(lateral),lead:Math.min(.52,available),
-       elapsed:flight*(1-fraction),reach:clamp(available*3.6,.24,1)};
+       elapsed,reach:clamp(available*3.6,.24,1),
+       ...(plane?{width:Math.abs(lateral),height:plane.height}:{})};
      }
     }
     if(reviewed)events.at(-1).decisionId=reviewed;

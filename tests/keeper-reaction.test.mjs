@@ -1,0 +1,138 @@
+import {settleKeeper} from '../game/match-3d.mjs';
+import {readFileSync} from 'node:fs';
+import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
+import {refineGaits} from '../game/gait-pose.mjs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {attemptPose,savePose} from '../game/keeper-save.mjs';
+const require=createRequire(import.meta.url);
+for(const mod of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','match','spatial-engine','live','roster','match-view','match-display'])require('../game/'+mod+'.js');
+const [home,away]=FIFOSCore.world([require('../data/england-division-1.json')])[0].teams;
+const detail=FIFOSTactics.normalize();
+const options={homeDetails:detail,awayDetails:detail,homeTactic:'balanced',awayTactic:'balanced'};
+function strike({side='home',width=1,reflexes=75,curl=0,vz=2.4,seed='read-0'}={}){
+ const teams=[home,away].map(team=>({...team,players:team.players.map(player=>
+  player.position==='GK'?{...player,stats:{...player.stats,reflexes}}:player)}));
+ const initial=FIFOSSpatial.run(...teams,{...options,seed,endMinute:0}).world;
+ initial.restart=null;
+ for(const p of initial.players)Object.assign(p,{x:30+p.index*3,y:p.side==='home'?6:62,vx:0,vy:0,think:0});
+ const k=initial.players.find(p=>!p.row&&p.side!==side),s=initial.players.find(p=>p.row&&p.side===side);
+ const dir=s.dir,field=x=>dir>0?x:105-x;
+ Object.assign(k,{x:field(103),y:34});
+ const origin={x:field(91),y:34+width},point={x:field(105),y:origin.y};
+ Object.assign(s,origin);
+ Object.assign(initial.ball,{...origin,z:.2,vx:29*dir,vy:0,vz,owner:null,side,flight:{
+   playerId:s.id,playerName:s.name,origin,point,age:0,kind:'shot',dir,side,xg:.3,keeperId:k.id,curl}});
+ const report=FIFOSSpatial.run(...teams,{...options,seed,previous:initial,endMinute:1,captureFrames:true});
+ return {rating:k.reflexes,event:report.timeline[0],session:{frames:report.frames,fixture:{report}},keeper:{dir:-dir,worldX:k.x-52.5,worldZ:0}};
+}
+
+test('wide and high shots never trigger a keeper interception',()=>{
+ for(const side of ['home','away'])for(const sign of [-1,1]){
+  for(const opt of [{width:3.94*sign,curl:-1.38*sign},{width:sign,vz:8.1}]){
+   const {event,session}=strike({side,...opt});
+   assert.equal(event.type,'miss');
+   assert.ok(!event.contact&&!event.attempt);
+   assert.equal(FIFOSMatchDisplay.keeperContact(session,1,event.at),null);
+  }
+ }
+});
+
+test('the push starts after the reflex delay and tracks the swept flight across both boxes',()=>{
+ for(const side of ['home','away'])for(const sign of [-1,1]){
+  for(const reflexes of [55,75,95]){
+   // Curl takes this shot wider at the keeper than at the goal line.
+   const {event:e,session,keeper,rating}=strike({side,width:3.48*sign,curl:1.9*sign,reflexes});
+   assert.equal(e.type,'goal');
+   assert.equal(e.attempt.side,sign);
+   assert.ok(e.attempt.width>3.87&&e.attempt.height>0);
+   const start=e.at-(e.attempt.elapsed+e.attempt.lead)/5;
+   assert.ok(Math.abs(5*start-(.165-(rating-75)*.0015))<1e-7);
+   const sample=t=>FIFOSMatchDisplay.keeperContact(session,1,t);
+   assert.equal(sample(start-.001),null);
+   const launch=attemptPose(sample(start+e.attempt.lead*.04),keeper,1.15);
+   assert.ok(launch.drive>.18);
+   const hit=sample(e.at-e.attempt.elapsed/5);
+   const reach=attemptPose(hit,keeper,1.15);
+   assert.ok(reach.offsetZ*sign>.1&&reach.offsetZ*sign<e.attempt.width);
+   assert.ok(!reach.point&&reach.attempt);
+   assert.deepEqual(attemptPose(hit,keeper,1.15),reach);
+  }
+ }
+});
+
+test('low and high efforts produce different extension and landing without dragging a missed ball',()=>{
+ const p={dir:1,worldZ:0},scale=1.16;
+ const frame=(height,width=3.2,t=0)=>attemptPose({seconds:t-.08,event:{
+   type:'goal',attempt:{width,height,elapsed:.08,lead:.39,reach:1,side:1}}},p,scale);
+ const low=frame(.28),high=frame(2.25),short=frame(.28,.83);
+ assert.ok(low.roll>high.roll&&high.lift>low.lift);
+ assert.ok(short.offsetZ<low.offsetZ*.4);
+ assert.ok(frame(.28,3.2,.4).roll>low.roll);
+ assert.equal(frame(.28,3.2,1.5).weight,0);
+});
+
+test('short blocks bend into the ball and use a neutral stance before the read',()=>{
+ for(const side of ['home','away'])for(const width of [-1,1]){
+  let play;
+  for(let i=0;i<8;i++){
+   play=strike({side,width,seed:'brace-'+i});
+   if(play.event.type==='save')break;
+  }
+  const {event,keeper}=play,hit=event.contact;
+  assert.ok(hit?.brace&&hit.gather);
+  const ready=savePose({event,seconds:-hit.reaction},keeper,1.2);
+  assert.equal(ready.weight,0);
+  const pose=savePose({event,seconds:0},keeper,1.2);
+  assert.equal(pose.roll,0);
+  assert.ok(pose.crouch>0&&pose.offsetZ*width>0);
+  assert.ok(pose.brace*width*keeper.dir<0);
+ }
+});
+
+test('both low catches stay grounded through recovery on the skinned match mesh',async()=>{
+ // Keep the production geometry and skeleton. Skip image decoding in Node.
+ const glb=readFileSync(new URL('../game/3d-test/assets/player-03.glb',import.meta.url));
+ const end=20+glb.readUInt32LE(12),data=JSON.parse(glb.toString('utf8',20,end));
+ for(const mesh of data.meshes)for(const primitive of mesh.primitives)delete primitive.material;
+ const json=JSON.stringify(data);
+ assert.ok(Buffer.byteLength(json)<=end-20);
+ glb.fill(32,20,end).write(json,20);
+ const {scene:avatar}=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.length),'');
+ function skinOf(root){let skin;root.traverse(node=>{if(node.isSkinnedMesh)skin=node;});return skin;}
+ const skin=skinOf(avatar),root=new T.Group(),slot={avatar,root};root.add(avatar);
+ const gait=refineGaits(JSON.parse(readFileSync(new URL('../game/3d-test/assets/player-03-gaits.json',import.meta.url))));
+ const joint=n=>avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n));
+ const prop=type=>type==='rotation'?'quaternion':type==='translation'?'position':'scale';
+ for(const [name,type,values] of gait.constants)joint(name)[prop(type)].fromArray(values);
+ const mixer=new T.AnimationMixer(avatar);
+ const game=JSON.parse(readFileSync(new URL('../game/3d-test/assets/player-03-actions.json',import.meta.url)));
+ const actions=['Idle','SaveLeft','SaveRight'].map((name,i)=>{
+  const clip=(i===0?gait:game).clips[name];
+  const tracks=clip.tracks.map(([bone,type,times,values])=>{
+   const Track=type==='rotation'?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack;
+   return new Track(joint(bone).name+'.'+prop(type),times,values);
+  });
+  const a=mixer.clipAction(new T.AnimationClip(name,clip.duration,tracks));
+  a.play();a.paused=true;return a;
+ });
+ slot.chest=joint('chest');
+ for(const scale of [1.06,1.16,1.36])for(const side of [-1,1])for(const t of [.45,.65,.72,.85,.95,1.1,1.2]){
+  avatar.scale.setScalar(scale);
+  const p=savePose({event:{end:{x:.5,y:.5+side*.044},contact:{x:.5,y:.5,height:.315,parry:false,reaction:.39}},seconds:t},{dir:1,worldX:0,worldZ:0},scale)
+  for(let i=0;i<3;i++){
+   actions[i].setEffectiveWeight(i===0?1-p.weight:i===p.kind-1?p.weight:0);
+   actions[i].time=i===0?0:p.time;
+  }
+  mixer.update(0);
+  root.position.set(p.offsetX,.004+p.lift,p.offsetZ);
+  avatar.rotation.z=p.roll;
+  settleKeeper(slot,p,scale);
+  root.updateMatrixWorld(true);
+  const v=new T.Vector3();
+  let low=Infinity;
+  for(let i=0;i<skin.geometry.attributes.position.count;i++)low=Math.min(low,skin.getVertexPosition(i,v).applyMatrix4(skin.matrixWorld).y);
+  assert.ok(low>-.014&&low<.029,'keeper clearance '+JSON.stringify({scale,side,t,low}));
+ }
+});

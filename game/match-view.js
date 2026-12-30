@@ -764,6 +764,10 @@
   const body=b.contact||a.contact;
   const bodyAge=body&&body.age+(at-(b.contact?b:a).step)*.1;
   const shoulder=body&&!restart&&!e&&bodyAge>=0&&bodyAge<.4?{...body,age:bodyAge}:null;
+  // Read the converging shoulders for the last half-step only. This
+  // visual cue must never move the collision or reveal an upcoming foul.
+  const brace=body?.pressure>0&&bodyAge>=-.1&&bodyAge<0&&!restart&&!e&&
+   !a.challenge&&!b.challenge&&b.contact?{...body,age:bodyAge}:null;
   const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-source.step)*.1}:null;
   // Decide once from the contact sample, not a changing release preview.
   // Keep the player upright for an immediate pass or another challenge.
@@ -793,6 +797,14 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
   });
   const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  if(brace)model.shoulderSet=brace;
+  // Measure only live open-play passes. A split launch uses the actual
+  // boot contact, not the half-step while the passer still owned the ball.
+  if(trail?.receiver&&!trail.shot&&!trail.cross&&!trail.restart&&!restart&&!ball.carrierId&&seconds>0){
+   const start=split&&at>=hit?release:from;
+   const span=start===from?seconds:(toStep-hit)*.1;
+   model.incomingPace=clamp(Math.hypot((to.x-start.x)*105,(to.y-start.y)*68)/Math.max(.01,span),6,36);
+  }
   // The marker can lose balance between samples. Start at the actual
   // change of direction and finish on the same recovery step as the press.
   const check=b.recovery||a.recovery;

@@ -120,20 +120,27 @@ export function attemptPose(save,p,scale,elapsed=0){
  const pk=save.event.restart==='penalty';
  const a=save.event.attempt;
  const side=a?.side||(Math.sign(save.event.end.y-.5)||p.dir);
- const lead=pk?.34:a.lead,reach=pk?1:a.reach,past=a?.elapsed||0;
+ const lead=pk?.34:a.lead,past=a?.elapsed||0;
+ // Narrow misses call for a late hand or a knee, not a full dive
+ // through the path of a ball that has already beaten the keeper.
+ const width=pk?1:ease(.48,2.62,(a.width??2.62)/scale);
+ const high=pk?0:ease(.34,1.92,(a.height??.47)/scale);
+ const reach=pk?1:a.reach*(.32+.68*width);
  const t=save.seconds+past+elapsed;
  // Load the outside leg, drive across the face of goal and let
  // the shoulder land before the body starts pushing back up.
- const launch=ease(-lead,pk?.005:.08,t),land=ease(pk?0:.08,.48,t),recover=ease(.54,1.42,t);
+ const start=pk?-lead:-lead+Math.min(.075,.19*lead);
+ const launch=ease(start,pk?.005:.075,t),land=ease(pk?0:.075,.48,t),recover=ease(.54,1.42,t);
  const plant=Math.sin(Math.PI*ease(-lead,-lead*.28,t))*reach;
  const power=launch*(1-recover)*reach;
  // PK frames already include lateral movement. Blend towards a landing
  // point relative to the middle of the goal, not another full stride.
- const travel=pk?1.24+.26*land-side*(p.worldZ??0):.55+.24*land;
- const roll=p.dir*side*power*(pk?1.01-.05*land:.64+.26*land);
+ const travel=pk?1.24+.26*land-side*(p.worldZ??0):.32+.54*width+.24*land;
+ const roll=p.dir*side*power*(pk?1.01-.05*land:.87-.52*high+(.09+.52*high)*land);
  return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2,roll,
   weight:ease(-lead,0,t)*(1-recover)*reach,
-  lift:scale*(.46*Math.abs(Math.sin(roll))+(pk?.31:.14)*power*(1-land)-.045*plant),
+  drive:pk?0:plant,side:-side*p.dir,
+  lift:scale*(.46*Math.abs(Math.sin(roll))+(pk?.31:.07+.28*high)*power*(1-land)-.045*plant),
   offsetX:pk?p.dir*.22*power:0,offsetZ:side*power*travel,
   time:.333*launch+.179*land+.58*recover,seconds:t};
 }
@@ -161,7 +168,9 @@ export function savePose(save,p,scale){
   const end=clamp(save.recoverBy??hit.recoverBy??duration,.01,duration);
   t*=duration/end;
  }else if(t>0&&hit.scoop)t*=1.23/.87;
- const reach=ease(-.62,0,t),land=ease(.035,.46,t);
+ const windup=save.windup||hit.reaction||.76;
+ const room=ease(.09,.38,windup);
+ const reach=ease(-.72+.12*room,0,t),land=ease(.035,.46,t);
  // Tuck the trailing knee before pushing off the lower glove.
  const push=ease(.38,.68,t)*(1-ease(.68,regain,t));
  const recover=ease(.46,regain,t);
@@ -181,7 +190,7 @@ export function savePose(save,p,scale){
   const yaw=pitch+track+clamp(turn(pitch,Math.atan2(dx,dz)),-.52,.52)*bend;
   return {gather:true,kind:side<0?2:3,roll:0,lift:0,yaw,weight:weight*held,time:.333,
    crouch:bend*clamp(1.25-height/scale,.08,1),offsetX:clamp(dx-p.dir*.34*scale,-.55,.55)*low*bend,
-   offsetZ:clamp(dz*(.34+.32*low),-.265,.265)*bend,low,
+   offsetZ:clamp(dz*(.34+.32*low),-.265,.265)*bend,low,brace:hit.brace?side*bend:0,
    point:{x:(e.end.x-.5)*105,y:height,z:(e.end.y-.5)*68},parry:hit.parry,seconds:t};
  }
  const aim=Math.atan2(dx,dz)-Math.atan2(side*1.72,.27);
@@ -193,10 +202,11 @@ export function savePose(save,p,scale){
  // preserving both the glove target and the real ball trajectory.
  // A short second reaction leaves less time for a deep knee bend.
  const preload=save.repeat?1.15+.5*ease(.12,.42,save.windup??.42):1;
- const load=preload*Math.sin(Math.PI*ease(-.76,-.37,t));
+ const load=preload*(.28+.72*room)*Math.sin(Math.PI*ease(-.76,-.37,t));
  const clearance=.46*Math.abs(Math.sin(roll))-.025*load+.035*push;
  const jump=Math.max(0,height/scale-1.23*Math.cos(angle)+.72*Math.sin(angle));
- const lift=scale*(clearance+jump*reach*(1-land)+.16*Math.sin(Math.PI*reach)-.055*ease(.23,.45,t)*(1-ease(.45,.68,t)));
+ const arc=(.045+.115*ease(.36,1.95,height))*(.48+.52*room);
+ const lift=scale*(clearance+jump*reach*(1-land)+arc*Math.sin(Math.PI*reach)-.055*ease(.23,.45,t)*(1-ease(.45,.68,t)));
  const time=t<=0?.333*ease(-.76,0,t):.333+.179*land+.58*ease(.41,regain+.1,t);
  // Let the shoulder travel through the contact, then brake on the turf.
  const slide=clamp(distance*.11,.04,.28)*ease(0,.29,t)*(1-ease(.32,regain,t));
@@ -212,7 +222,7 @@ export function savePose(save,p,scale){
  const tz=offsetZ*close+(dz+extension*Math.sin(aim)-forward*Math.cos(aim))*(1-close);
  const travel=power*Math.min(1,3.8/Math.max(.001,Math.hypot(tx,tz)));
  return {kind:side<0?2:3,roll,lift,yaw,weight,time,offsetX:tx*travel,offsetZ:tz*travel+Math.sign(dz)*slide,
-         push,side,
+         push,side,drive:load,
          point:{x,y:height,z},parry:hit.parry,seconds:t};
 }
 
