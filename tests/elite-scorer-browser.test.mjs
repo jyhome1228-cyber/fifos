@@ -35,10 +35,12 @@ try{
   await context.addInitScript(({key,encoded})=>{if(!localStorage.getItem(key))localStorage.setItem(key,encoded);localStorage.setItem("fe.welcome.received.v1","1");},{key:C.SAVE_KEY,encoded:C.encode([career])});
   await page.goto(process.env.CAREER_QA_URL||"http://127.0.0.1:8765/game/",{waitUntil:"domcontentloaded"});
   const local=page.locator('[data-account-action="local"]');
-  const resume=page.getByRole("button",{name:/득점 분포 QA.*이어하기/});
+  // The launch screen offers the most recent save before the full list.
+  const resume=page.locator('button[data-save="'+career.id+'"]');
   await local.or(resume).first().waitFor({timeout:60000});
   if(await local.isVisible())await local.click({timeout:30000});
   await resume.click({timeout:30000});
+  await page.waitForFunction(id=>state.career?.id===id,career.id);
   // The home dashboard now shows the squad count, not individual players.
   await page.locator('[data-action="quick-sim"]').waitFor({timeout:30000});
   const starters=await page.evaluate(()=>state.career.lineup.ids);
