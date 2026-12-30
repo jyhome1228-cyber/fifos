@@ -233,6 +233,16 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
    desired.y+=step*.32*swing*(1-smooth(.84,1,phase));
   }
   let load=weight;
+  // A low hurdle, not a two-foot jump. Fold the threatened knee and
+  // draw that ankle in while the opposite studs stay in their pin.
+  if(brace?.clearance*leg.sign<0){
+   const clear=Math.abs(brace.clearance)*(1-touch);
+   const inward=brace.clearance*(1-touch)*scale;
+   desired.x+=cos*.087*inward;
+   desired.z-=sin*.087*inward;
+   desired.y+=.205*scale*clear*(1-smooth(.27,.54,desired.y/scale));
+   load*=1-clear;
+  }
   if(jockey){
    const plant=shuffle(slot,leg,phase,jockey,scale,sin,cos,reset);
    load+=(plant-weight)*jockey.weight;

@@ -11,7 +11,7 @@ const required=P.managerProgress(c).required;
 const weekday=Date.parse("2026-12-23T03:00:00Z");
 for(let i=1;i<=required;i++){
  const live=L.create(c,league,"balanced");
- assert.deepEqual(L.SPEEDS,[1.5,2,4]);assert.equal(live.speed,2);
+ assert.deepEqual(L.SPEEDS,[1.5,2,4]);assert.equal(live.speed,1.5);
  L.finish(live);
  const f=live.fixture;
  assert.equal(f.report.engine,"spatial-v1");
@@ -20,14 +20,20 @@ for(let i=1;i<=required;i++){
  const saved=P.reward(L.forStorage(live),[],f,key,()=>.9,weekday);
  C.update(storage,c,saved);c=C.read(storage)[0];
  const p=P.managerProgress(c);
+ // earned() already includes cumulative level tickets. The match record must not credit them twice.
  assert.equal(p.played,i);assert.equal(p.level,i===required?2:1);
  assert.equal(P.earned(c).total,P.START+i+p.tickets+(c.eventCampaigns?.burningTickets||0));
- if(i===required){assert.equal(c.matchRewards[key].managerTickets,p.tickets);assert.ok(p.tickets>=4&&p.tickets<=10);}
+ if(i===required){assert.equal(c.matchRewards[key].managerTickets,0);assert.ok(p.tickets>=4&&p.tickets<=10);}
  console.log("Round",i,f.homeGoals+":"+f.awayGoals,"LV",p.level,"next",p.progress+"/"+p.required,"tickets",P.earned(c).total);
 }
 const cards=P.catalog([], [league]),candidate=P.PACKS.find(k=>cards.some(p=>p.collection==="base"+k.name)&&k.cost<=P.earned(c).total);
 assert.ok(candidate);
-const opened=P.open(c,cards,candidate.id,()=>0);
-assert.equal(P.earned(opened.next).total-P.ledger(opened.next,cards).spent,P.earned(c).total-candidate.cost);
+// Paid packs have been retired. Redeeming an earned pack must preserve
+// the ticket ledger and the reloaded manager's progress.
+assert.throws(()=>P.open(c,cards,candidate.id,()=>0),/선수팩 판매가 종료/);
+const grant={...c,matchRewards:{...c.matchRewards,"award/test":{packId:candidate.id}}};
+const opened=P.open(grant,cards,candidate.id,()=>0);
+assert.equal(opened.record.matchKey,"award/test");
+assert.equal(P.earned(opened.next).total-P.ledger(opened.next,cards).spent,P.earned(c).total);
 assert.deepEqual(P.managerProgress(opened.next),P.managerProgress(c));
-console.log("Completed live-engine matches, saved/reloaded manager level and spent tickets:",required);
+console.log("Completed live matches, reloaded manager and redeemed reward pack:",required);

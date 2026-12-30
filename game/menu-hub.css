@@ -1,0 +1,107 @@
+/* Career directory. Keep the stadium, crest and current section in view
+   while the routes scroll independently on a short screen. */
+#game-app dialog.career-map.focus-career-map{
+ --fe-panel-radius:18px;
+ --fe-control-radius:9px;
+ width:min(1000px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);
+ padding:0;border:0;overflow:hidden;background:#10243b;letter-spacing:-.025em;
+}
+#game-app dialog.career-map[open]{display:flex;flex-direction:column}
+#game-app .career-map.focus-career-map header{
+ position:relative;isolation:isolate;flex:none;gap:12px;padding:18px 18px 18px 22px;
+ background:#10243b;color:#fff;
+}
+#game-app .career-map .map-stadium{
+ position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 47%;
+ opacity:.39;mask-image:linear-gradient(90deg,transparent 6%,#000 52%,transparent 97%);pointer-events:none;
+}
+#game-app .career-map header::before{
+ content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(transparent 28%,#10243b);pointer-events:none;
+}
+#game-app .career-map .map-title p small{font:inherit;margin:0;color:inherit}
+#game-app .career-map .map-crest{width:48px;height:48px;flex:none;object-fit:contain}
+#game-app .career-map .map-title{min-width:0;flex:1}
+#game-app .career-map header .map-title h2{font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.045em}
+#game-app .career-map .map-title p{
+ margin:3px 0 0;font-size:13px;line-height:1.4;font-weight:550;color:#d1e8fc;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+#game-app .career-map .map-quick{display:flex;align-items:center;gap:8px}
+#game-app .career-map.focus-career-map header button{
+ flex:none;min-height:44px;min-width:44px;width:auto;padding:0 14px;gap:7px;font-size:13px;line-height:1.25;
+ border:0;box-shadow:none;background:#233e5d;color:white;letter-spacing:-.025em;
+}
+#game-app .career-map.focus-career-map header button[data-menu-close]{width:44px;padding:0;background:#ffffff14}
+#game-app .career-map.focus-career-map header button:is(:hover,:focus-visible){background:#375a7e}
+#game-app .career-map.focus-career-map header .map-quick button[aria-current]{background:#d7f2ff;color:#103452}
+#game-app .career-map.focus-career-map header button[aria-current] svg{color:inherit}
+#game-app .career-map.focus-career-map .map-body{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 14px 14px;gap:9px;
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#617c99 #10243b;
+}
+#game-app .career-map.focus-career-map section{
+ display:flex;flex-direction:column;gap:8px;padding:10px 8px 8px;border:0;border-radius:12px;background:#fff;
+}
+#game-app .career-map.focus-career-map section h3{
+ margin:0;padding:2px 4px;gap:8px;font-size:16px;line-height:1.25;font-weight:800;letter-spacing:-.045em;
+ border:0;box-shadow:none;color:#102b46;
+}
+#game-app .career-map section h3 svg{box-sizing:border-box;width:32px;height:32px;padding:6px;border-radius:9px}
+#game-app .career-map .map-club h3 svg{background:#deedff;color:#225cac}
+#game-app .career-map .map-matches h3 svg{background:#d7f6eb;color:#096c55}
+#game-app .career-map .map-players h3 svg{background:#ebe7ff;color:#5745b2}
+#game-app .career-map .map-trophy h3 svg{background:#ffefd0;color:#955502}
+#game-app .career-map .map-market h3 svg{background:#d6f3fc;color:#016487}
+#game-app .career-map.focus-career-map section nav{flex:1;display:grid;grid-auto-rows:1fr;gap:4px}
+#game-app .career-map.focus-career-map .map-body section nav button[data-tab]{grid-column:auto}
+#game-app .career-map.focus-career-map .map-body nav button{
+ min-height:44px;min-width:0;padding:6px 10px;gap:5px;
+ color:#263e56;font-size:14px;font-weight:600;line-height:1.35;text-align:left;letter-spacing:-.035em;
+ background:#f1f5f9;border:0;box-shadow:none;scroll-margin-top:8px;
+}
+#game-app .career-map.focus-career-map nav button::after{
+ content:"";width:7px;height:11px;flex:none;margin-left:auto;background:currentColor;opacity:.52;
+ clip-path:polygon(0 10%,20% 0,100% 50%,20% 100%,0 90%,63% 50%);
+}
+@media(hover:hover){
+ #game-app .career-map.focus-career-map .map-body nav button:hover{color:#11365e;background:#deedfa}
+}
+#game-app .career-map.focus-career-map .map-body nav button:is([aria-current],:active){
+ box-shadow:none;background:#1a466e;color:#fff;font-weight:750;
+}
+#game-app .career-map.focus-career-map .map-body button[aria-current] .desk-dot{background:#83deff}
+@media(max-width:870px){
+ #game-app .career-map.focus-career-map .map-body{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #game-app .career-map.focus-career-map section.map-market{
+  grid-column:1/-1;flex-direction:row;align-items:center;padding:8px;
+ }
+ #game-app .career-map.focus-career-map .map-market h3{width:24%}
+ #game-app .career-map.focus-career-map .map-market nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:710px){
+ #game-app .career-map .map-title p small{display:none}
+ #game-app dialog.career-map.focus-career-map{width:min(520px,calc(100% - 16px));max-height:calc(100dvh - 16px);--fe-panel-radius:14px}
+ #game-app .career-map.focus-career-map header{padding:13px 10px;gap:7px}
+ #game-app .career-map .map-crest{width:36px;height:36px}
+ #game-app .career-map header .map-title h2{font-size:18px}
+ #game-app .career-map .map-title p{font-size:11px}
+ #game-app .career-map .map-quick{gap:5px}
+ #game-app .career-map.focus-career-map header button{font-size:12px;gap:4px;padding:0 8px}
+ #game-app .career-map.focus-career-map .map-body{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 8px 8px}
+ #game-app .career-map.focus-career-map section{padding:7px;gap:5px;border-radius:10px}
+ #game-app .career-map.focus-career-map section h3{font-size:15px;padding:0 3px;gap:6px}
+ #game-app .career-map section h3 svg{width:28px;height:28px;padding:5px}
+ #game-app .career-map.focus-career-map .map-body nav button{padding:6px 8px;font-size:13px}
+ #game-app .career-map.focus-career-map section.map-market{align-items:stretch;flex-direction:column;padding:7px}
+ #game-app .career-map.focus-career-map .map-market h3{width:auto}
+ #game-app .career-map.focus-career-map .map-market nav button{justify-content:center}
+ #game-app .career-map.focus-career-map .map-market nav button::after{content:none}
+}
+@media(max-width:440px){
+ #game-app .career-map header .map-quick [data-tab=overview] svg{display:none}
+}
+@media(max-width:370px){
+ #game-app .career-map .map-crest{display:none}
+ #game-app .career-map.focus-career-map .map-body nav button{font-size:12px;padding-inline:5px}
+ #game-app .career-map.focus-career-map nav button::after{content:none}
+}

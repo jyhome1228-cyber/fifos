@@ -21,12 +21,16 @@ test("trait grade and existing signature change action affinity rather than perm
  }finally{globalThis.FIFOSPlayerTraits=original;}
  assert.deepEqual(player,saved);
 });
-test("30 real fixtures: style actions, actual ball releases, and varied results",()=>{
+test("60 real fixtures: style actions, actual ball releases, and varied results",()=>{
  const total={},scorelines=new Set(),observed={},players={},shots=[];let goals=0,shotCount=0,saves=0;
  const passKeys=new Set(["creativePasses","oneTouchPasses","overlapPasses"]);
- for(const name of ["england-division-1","england-division-3","france-division-1"]){
+ // Two consecutive take-ons require two different beaten/closing markers.
+ // Include a second ten-game block per division to cover these rare runs.
+ const divisions=["england-division-1","england-division-3","france-division-1"];
+ const perDivision=20,fixtures=divisions.length*perDivision;
+ for(const name of divisions){
   const league=C.world([require("../data/"+name+".json")])[0];
-  for(let i=0;i<10;i++){
+  for(let i=0;i<perDivision;i++){
    const h=league.teams[(i*3)%league.teams.length];let a=league.teams[(i*5+1)%league.teams.length];if(h===a)a=league.teams[(i*5+2)%league.teams.length];
    const career=C.createCareer("스타일 QA",league,h.id,"play-style-"+i),fixture={home:h.id,away:a.id,round:1},plan=L.defaultPlan(h),attack=i%3===2,
     args=[h,a,career,fixture,plan,attack?"attacking":"balanced",attack?{fullbacks:"overlap",width:"wide"}:{}];
@@ -71,13 +75,13 @@ test("30 real fixtures: style actions, actual ball releases, and varied results"
    }
   }
  }
- console.log("playstyle 30 fixtures",{total,goalsPerGame:goals/30,shotsPerGame:shotCount/30,completion:total.completedPasses/total.passes,scorelines:scorelines.size});
+ console.log("playstyle fixtures",{fixtures},{total,goalsPerGame:goals/fixtures,shotsPerGame:shotCount/fixtures,completion:total.completedPasses/total.passes,scorelines:scorelines.size});
  for(const key of ["takeOns","chainDribbles","creativePasses","oneTouchPasses","overlapRuns","overlapPasses","surpriseShots","readInterceptions","superSaves"])assert.ok(total[key]>0&&observed[key]?.size>0,key+" must occur in physical simulation");
  assert.ok(total.chainDribbles<total.takeOns&&total.overlapPasses<=total.overlapRuns);
  assert.equal(saves,total.superSaves);
  assert.ok(shots.length>0&&shots.length<=total.surpriseShots);
  assert.ok(players.creativePasses.size>=5&&players.oneTouchPasses.size>=3&&players.surpriseShots.size>=2);
- assert.ok(goals/30>=1.4&&goals/30<=4.5&&shotCount/30>=12&&shotCount/30<=45);
+ assert.ok(goals/fixtures>=1.4&&goals/fixtures<=4.5&&shotCount/fixtures>=12&&shotCount/fixtures<=45);
  assert.ok(total.completedPasses/total.passes>=.65&&total.completedPasses/total.passes<=.92&&scorelines.size>=6);
 });
 test("stay-back fullback instructions suppress personal overlap; roster stays unchanged",()=>{

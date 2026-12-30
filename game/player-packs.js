@@ -608,7 +608,9 @@
   const path=local?f.path:legacy?"public/assets/players/legends/"+legacy[1]:"";
   const url=path?new URL(path,base).href:"";
   const valid=url&&Number.isInteger(f.cols)&&f.cols>=1&&f.cols<=8&&Number.isInteger(f.rows)&&f.rows>=1&&f.rows<=8&&[f.x,f.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100);
-  return valid?url+(/\/(legends|legend-elite|red-elite|star-challenger)\//.test(path)?"?v=portrait418":""):"";
+  if(!valid)return "";
+  if(path.includes("/red-elite/"))return url+"?v=portrait418-red18";
+  return url+(/\/(legends|legend-elite|star-challenger)\//.test(path)?"?v=portrait418":"");
  }
  // Keep the lead portrait at full resolution. The other nine slots are
  // small on every layout. Reuse the lead sheet when it already has this face.

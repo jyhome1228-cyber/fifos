@@ -4,6 +4,13 @@ import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
 const ease=t=>t*t*(3-2*t);
 const vec=()=>new T.Vector3();
+// Exact critically damped step for a stationary target. The intermediate
+// position retains momentum so even a reversal starts and ends gently.
+function settle(current,lead,goal,step){
+ const decay=Math.exp(-step);
+ current.lerp(lead,step/(1+step)).lerp(goal,1-(1+step)*decay);
+ lead.lerp(goal,1-decay);
+}
 function penaltyView(p,ball,aspect,zoom,eye,target,tmp){
  // Keep the touchline side of the action at either end. Follow the hands
  // without bobbing with the ball, then pull back as the taker steps away.
@@ -32,16 +39,14 @@ function penaltyView(p,ball,aspect,zoom,eye,target,tmp){
 }
 export function matchCamera(camera) {
  const aim=vec(), eye=vec(), target=vec(), ball=vec(), projected=vec(), safe=vec(), prev=vec();
- let currentMode='',inSet=false,end=1,focusX=0,focusZ=0,oldAspect=0,oldZoom=0;
+ const aimLead=vec(),orbit=vec(),orbitLead=vec(),wanted=vec();
+ let currentMode='',end=1,focusX=0,focusZ=0,oldAspect=0,oldZoom=0;
  return function update(frame,mode,dt,reset,zoom=1,celebrate=0) {
   const b=frame.ball,x=b.worldX,z=b.worldZ,aspect=camera.aspect;
   ball.set(x,b.worldY,z);
   const kick=mode==='broadcast'&&frame.freeKick;
   const corner=mode==='broadcast'&&frame.corner;
   const penalty=mode==='broadcast'&&frame.penalty;
-  const set=corner?'corner':kick?'free':'';
-  if(set&&set!==inSet)reset=true;
-  inSet=set;
   const changed=currentMode!==mode||oldAspect!==aspect||oldZoom!==zoom;
   if(mode==='goal'&&(currentMode!=='goal'||x*end < -19)) {
    end=x<0?-1:1;reset=true;
@@ -108,9 +113,11 @@ export function matchCamera(camera) {
   }
   // Give aerial passes headroom without losing sight of the landing area.
   if(!wide){
-   const lift=Math.max(0,ball.y-2);
-   eye.y+=lift*(corner?.46:mode==='broadcast'?1.48:.70);
-   target.y+=lift*.52;
+   // Keep the horizon steady on lofted passes. Let the ball move within
+   // the frame first, then make room for the highest arcs.
+   const lift=Math.min(5,Math.max(0,ball.y-2.5));
+   eye.y+=lift*(corner?.46:mode==='broadcast'?.54:.70);
+   target.y+=lift*.38;
   }
   if(celebrate&&!behind&&!wide){
    // Hold the original tracking shot through the slide. Once the group
@@ -119,8 +126,26 @@ export function matchCamera(camera) {
    eye.lerp(safe.set(x,3.85*fit+(1.78-3.85*fit)*together,z+(12.2-8.46*together)*fit),celebrate);
    target.lerp(safe.set(x,1.03+.37*together,z),celebrate);
   }
-  const alpha=reset?1:1-Math.exp(-dt*(follow?7.6:5.3));
-  camera.position.lerp(eye,alpha);aim.lerp(target,alpha);
+  // Travel around the action for set pieces. A straight chord between
+  // opposing camera positions would push in, whip round and pull out again.
+  // Track play faster than the orbit, especially on the close follow lens.
+  const dx=eye.x-target.x,dz=eye.z-target.z;
+  const yaw=Math.atan2(dx,dz);
+  wanted.set(reset?yaw:orbit.x+Math.atan2(Math.sin(yaw-orbit.x),Math.cos(yaw-orbit.x)),eye.y-target.y,Math.hypot(dx,dz));
+  if(reset){
+   aim.copy(target);aimLead.copy(target);orbit.copy(wanted);orbitLead.copy(wanted);
+   camera.position.copy(eye);
+  }else{
+   const seconds=Math.min(.08,dt);
+   // A distant taker and the penalty spot must both enter the frame
+   // promptly. Limit the yaw lead separately for large changes of axis.
+   const distant=penalty?.phase==='approach'&&Math.hypot((penalty.x-.5)*105-x,(penalty.y-.5)*68-z)>16;
+   const rate=distant?12:follow?10:6;
+   settle(aim,aimLead,target,seconds*(distant?12:follow?13:9));
+   wanted.x=orbitLead.x+clamp(wanted.x-orbitLead.x,-1.5/rate,1.5/rate);
+   settle(orbit,orbitLead,wanted,seconds*rate);
+   camera.position.set(Math.sin(orbit.x)*orbit.z,orbit.y,Math.cos(orbit.x)*orbit.z).add(aim);
+  }
   camera.lookAt(aim);camera.updateMatrixWorld();
   if(wide)return;
   // Guard rails handle fast switches of play, deep corners and 4x playback.
@@ -129,7 +154,8 @@ export function matchCamera(camera) {
   // A sudden restart can put the ball behind the interpolated camera.
   // Cut to the current rig before projecting so the pitch ray faces forward.
   if(safe.copy(ball).applyMatrix4(camera.matrixWorldInverse).z>=-camera.near){
-   camera.position.copy(eye);aim.copy(target);
+   camera.position.copy(eye);aim.copy(target);aimLead.copy(target);
+   orbit.copy(wanted);orbit.x=yaw;orbitLead.copy(orbit);
    camera.lookAt(aim);camera.updateMatrixWorld();
   }
   projected.copy(ball).project(camera);

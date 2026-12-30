@@ -4,6 +4,7 @@ import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b);
 const x=new T.Vector3(1,0,0),z=new T.Vector3(0,0,1),rotation=new T.Quaternion(),turn=new T.Quaternion();
 const rigs=new WeakMap();
+const turnAxis=new T.Vector3();
 function bind(slot){
  const joint=name=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
  const pelvis=joint('pelvis'),spine=joint('spine'),chest=joint('chest'),head=joint('head');
@@ -58,10 +59,10 @@ const dive=[
 // body as the opposite foot folds underneath for the push off.
 const slide=[
  [.035,.17,-.08, .63,.79,1.67,-.46,.63,.46,.58,1.24,1.99,.45,.58,-.49],
- [.14,-.35,.12, .96,.28,.88, -.79,.23,.36, 1.20,1.46,1.68, .30,.49,-.49],
- [.35,-.82,.35, 1.49,.12,.92, -.70,.26,.35, 2.29,1.52,1.96, .51,.47,-.57],
- [.59,-.71,.31, 1.48,.08,.98, -.65,.26,.36, 2.34,1.69,2.04, .44,.41,-.48],
- [.72,-.08,.02, 1.66,.91,1.61,-.52,.41,.52,1.97,2.03,2.12,.38,.76,-.52],
+ [.14,-.35,.12, .96,.28,.88, -.79,.23,.36, 1.20,1.91,1.96, .30,.49,-.49],
+ [.35,-.82,.35, 1.49,.12,.92, -.70,.26,.35, 2.38,2.54,2.12, .51,.47,-.57],
+ [.59,-.71,.31, 1.48,.08,.98, -.65,.26,.36, 2.39,2.57,2.17, .44,.41,-.48],
+ [.72,-.08,.02, 1.66,.91,1.61,-.52,.41,.52,1.97,2.37,2.12,.38,.76,-.52],
  [.856,.59,-.27, 1.62,1.83,2.16, -.35,.64,.49, 1.61,2.20,2.15, .41,.56,-.39],
  [1.04,.58,-.31, .89,1.82,1.94, -.28,.53,.27, 1.18,1.76,2.15, .14,.50,-.29],
  stand
@@ -99,7 +100,7 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  const force=T.MathUtils.clamp((falling?challenge.victimFall:challenge.offenderFall)??1,0,1);
  const age=challenge.age;
  // A standing poke peaks on contact, a miss takes longer to pull back.
- const missed=challenge.kind==="missed-tackle";
+ const missed=challenge.kind==="missed-tackle"||challenge.kind==="checked-reach";
  const speed=T.MathUtils.clamp((challenge.closing||0)/7,0,1);
  // A running miss carries the defender beyond the ball before the
  // planted palm and folded knee return him to the run.
@@ -111,7 +112,7 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
  // A short poke keeps the support knee loaded. Keep more follow-through
  // when a fast runner misses, without moving the planted boot at impact.
- const reachLoad=keys!==reach?1:clean?.59+.32*smooth(.62,1.68,challenge.reach??1.4):missed?.79+.17*speed:1;
+ const reachLoad=keys!==reach?1:challenge.kind==="checked-reach"?.68:clean?.59+.32*smooth(.62,1.68,challenge.reach??1.4):missed?.79+.17*speed:1;
  const w=reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
   (1-(keys===reach?smooth(.22,.48,t):smooth(1.025,1.24,t)));
  resetContact(slot);
@@ -139,6 +140,22 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  bend(rig.head,a[2]+(b[2]-a[2])*u,w);
  poseSide(mirror?rig.left:rig.right,3,a,b,u,pitch,w,-.08*side,side);
  poseSide(mirror?rig.right:rig.left,9,a,b,u,pitch,w,.13*side,side);
+ if(!falling&&!keeper){
+  // Swing only the leading boot across the lane. Use pitch-up in hip
+  // space so a reclining tackler doesn't drive the studs into the turf.
+  const swing=sliding&&challenge.foul?t-.32:age;
+  const arc=Math.abs(challenge.sweep||0)*w*(1-smooth(.12,sliding?.42:.31,swing));
+  const fold=sliding?w*smooth(.04,.26,t)*(1-smooth(.60,.92,t)):0;
+  if(arc||fold){
+   const front=mirror?rig.left:rig.right,rear=mirror?rig.right:rig.left;
+   const axis=turnAxis.set(0,1,0).applyQuaternion(rotation.copy(rig.pelvis.quaternion).invert());
+   const angle=side*arc*(-.56+.81*smooth(-.035,.19,swing));
+   front[0].quaternion.premultiply(turn.setFromAxisAngle(axis,angle));
+   rear[0].quaternion.premultiply(turn.setFromAxisAngle(axis,side*.49*fold));
+   rig.chest.rotateY(-angle*.53);
+   rear[3].rotateZ(-angle*.40);
+  }
+ }
  if(falling){
   const braceArm=mirror?rig.left:rig.right;
   const braceLoad=Math.abs(roll)*w;

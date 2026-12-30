@@ -5,43 +5,43 @@
   "assets": [
     {
       "path": "public/assets/players/red-elite/RED-ELITE-01.webp",
-      "gitBlobSha": "0c6b0b18f1b7197aec8e3f637d4898048aa04e4f",
-      "bytes": 139572,
+      "gitBlobSha": "fdc0ab5b3d1eed185cc70118260daf7db028e4e1",
+      "bytes": 261670,
       "columns": 3,
       "rows": 3
     },
     {
       "path": "public/assets/players/red-elite/RED-ELITE-02.webp",
-      "gitBlobSha": "83b6eab5925ad5a3b1931f312f8b8e50cffef12e",
-      "bytes": 137914,
+      "gitBlobSha": "022a6524a8a240f262e52566453565774e0fd8ae",
+      "bytes": 263198,
       "columns": 3,
       "rows": 3
     },
     {
       "path": "public/assets/players/red-elite/RED-ELITE-03.webp",
-      "gitBlobSha": "1afd03ef8890e9ab2fd02d8263034253edf245d4",
-      "bytes": 117764,
+      "gitBlobSha": "1944446c59d3a13efe26b2af3e02d719bd0206a6",
+      "bytes": 203328,
       "columns": 3,
       "rows": 3
     },
     {
       "path": "public/assets/players/red-elite/RED-ELITE-04.webp",
-      "gitBlobSha": "4b96e3c41a14eb9e1fe3e54e2c01c176f14aca5c",
-      "bytes": 111332,
+      "gitBlobSha": "3a8b1f4e1085df71036a801a02c942be11ea5bb0",
+      "bytes": 200286,
       "columns": 3,
       "rows": 3
     },
     {
       "path": "public/assets/players/red-elite/RED-ELITE-05.webp",
-      "gitBlobSha": "c9d667782361566f0dc1d9098b4863e466f8393b",
-      "bytes": 125120,
+      "gitBlobSha": "e3f9f8e46fdd6886dc920f488b21b135097db955",
+      "bytes": 213432,
       "columns": 3,
       "rows": 3
     },
     {
       "path": "public/assets/players/red-elite/RED-ELITE-06.webp",
-      "gitBlobSha": "6a56ceb53273f2f93549db79cbb9a46c8930c1d2",
-      "bytes": 44560,
+      "gitBlobSha": "55fbebc6e214b43d60a7323404b9a950887b673b",
+      "bytes": 82566,
       "columns": 3,
       "rows": 1
     }

@@ -61,6 +61,27 @@ const boots=feet.map(foot=>{
 });
 const snapshot=()=>skin.skeleton.bones.flatMap(b=>b.quaternion.toArray());
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+test('the runner clears a sideways challenge with the near boot and plants the other',()=>{
+ for(const scale of [1.06,1.36])for(const clearance of [-1,1]){
+  avatar.scale.setScalar(scale);root.position.set(0,.004,0);root.rotation.y=0;
+  const phase=clearance>0?.15:.65;
+  Object.assign(slot,{phase,runSpeed:2.8});stride(phase,slot.runSpeed);
+  const initial=snapshot(),near=clearance>0?1:0;
+  const sample=amount=>{
+   const brace={step:0,lateral:.115*amount,drop:.035*Math.abs(amount),clearance:amount};
+   dribblePose(slot,{enabled:true,dt:1/60,fresh:true,scale,brace});
+   root.updateMatrixWorld(true);
+   const pos=feet.map(f=>f.getWorldPosition(new T.Vector3()).divideScalar(scale));
+   resetDribble(slot);assert.deepEqual(snapshot(),initial);
+   return pos;
+  };
+  const base=sample(0),step=sample(clearance);
+  assert.ok((step[near].x-base[near].x)*clearance>.05,'ankle tucks away from the tackler');
+  assert.ok(step[near].y>base[near].y+.065,'threatened boot clears the challenge');
+  assert.ok(step[1-near].y<.21,'support boot stays down');
+  dribblePose(slot,{enabled:false});
+ }
+});
 function run(scale,hz){
  const dt=1/hz;
  let x=0,z=0,heading=.75,travel=0,count=0,max=0,low=10,high=0,maxTurn=0;

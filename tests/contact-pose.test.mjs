@@ -91,6 +91,28 @@ for(const kind of ['fall','slide','keeper','trip']){
  });
 }
 
+test('a lateral slide sweeps one boot while the far knee folds behind it',()=>{
+ for(const scale of [1.06,1.36])for(const leadLeft of [false,true]){
+  root.position.set(0,.004,0);root.rotation.y=0;
+  avatar.scale.setScalar(scale);avatar.rotation.z=0;
+  stride('Jog',4);
+  const initial=snapshot(),side=leadLeft?1:-1;
+  const sample=age=>{
+   contactPose(slot,{kind:'tackle',age,closing:4,sweep:side,leadLeft},true,false,scale);
+   root.updateMatrixWorld(true);
+   const boot=l=>joint(l?'foot.L':'foot.R').getWorldPosition(new T.Vector3()).divideScalar(scale);
+   const front=boot(leadLeft),rear=boot(!leadLeft);
+   assert.ok(front.z-rear.z>.4,'the second boot stays behind the striking boot');
+   assert.ok(floorHeight()/scale>-.012,'stud stays above the turf');
+   return front.x*side;
+  };
+  const start=sample(0),finish=sample(.15);
+  assert.ok(start-finish>.30,'the striking boot arcs inward across the passing lane');
+  assert.equal(sample(.15),finish);
+  resetContact(slot);assert.deepEqual(snapshot(),initial);
+ }
+});
+
 test('aerial challengers cushion landing, restore their stride and redirect the ball only once',async()=>{
  const {aerialPose,resetAerial}=await import('../game/aerial-pose.mjs');
  for(const scale of [1.06,1.16,1.36]){

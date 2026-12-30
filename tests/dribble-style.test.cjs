@@ -16,7 +16,8 @@ test("individual dribble preferences respond independently to skill and techniqu
 // tackle or whistle. Exercise real possession and playback on both outcomes.
 test("a fooled marker checks the step or stumbles under load, without a foul",()=>{
  const kinds=new Set();
- for(let match=0;match<8&&kinds.size<2;match++){
+ // Heavy wrong-foot recoveries require a high-load lateral plant.
+ for(let match=0;match<24&&kinds.size<2;match++){
   const career=FIFOSCore.createCareer("엔진 QA",league,home.id,"transition-check-"+(14+match));
   const fixture={home:home.id,away:away.id,round:1};
   const {frames,result}=FIFOSAI.run(home,away,career,fixture,FIFOSLineup.defaultPlan(home),"balanced",{},[],true);

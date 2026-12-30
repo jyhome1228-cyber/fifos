@@ -234,7 +234,7 @@ body.portal-design{
   justify-content:flex-start;padding-inline:var(--nav-cell-pad)!important;
   font-size:15px;min-width:0;line-height:1.3;
  }
- .portal-design .fe-nav-top>a.is-current:after{inset-inline:var(--nav-cell-pad)}
+ .portal-design .fe-nav-top>a.is-current{background:#ffffff12}
  .portal-design .fe-nav-top>a:hover,
  .portal-design .fe-nav-top>a:focus-visible{background:#ffffff0b}
  .portal-design .fe-mega{
@@ -285,3 +285,29 @@ body.portal-design{
 .portal-design .hero .actions a:focus-visible{outline:2px solid var(--portal-focus-dark);outline-offset:2px}
 .portal-design .hero .controls button:focus-visible{outline-offset:-4px}
 .portal-design .hero .actions a:not(.play){box-shadow:none}
+
+/* Active navigation and tabs use the entire surface for emphasis. */
+.portal-design .fe-nav-top>a.is-current::after,
+.portal-design .site-header nav a.active::after,
+.portal-design.home-page .hero .bars button[aria-pressed=true]::after{content:none}
+.portal-design.home-page .hero .bars button[aria-pressed=true]{
+ color:#10243b;background:#e7f3ff;border-color:#e7f3ff;
+}
+.portal-design .directory-subnav nav{gap:6px;padding-block:4px}
+.portal-design .directory-subnav a{min-height:44px;padding-inline:12px;border-radius:var(--portal-radius-sm)}
+.portal-design .directory-subnav a.active{background:#e5eff9;color:#153b5b;box-shadow:none}
+.portal-design .division-tabs button[aria-pressed=true]{box-shadow:none}
+@media(max-width:850px){
+ .portal-design .directory-subnav nav{gap:3px}
+ .portal-design .directory-subnav a{padding-inline:2px}
+}
+.portal-design :is(.reader,.portal-event-links a,.home-news .portal-notes){border-top:0}
+.portal-design .mag-masthead{border-bottom:0}
+.portal-design :is(.mag-lead,.detail-hero,.crest-placeholder){border:1px solid var(--site-line)}
+.portal-design .portal-subtabs{padding-block:4px;gap:4px}
+.portal-design .portal-subtabs a{border-bottom:0;border-radius:var(--portal-radius-sm)}
+.portal-design .portal-subtabs a[aria-current=page]{background:#e5eff9;color:#153b5b}
+.portal-design .guide-sidebar nav a:is(:hover,[aria-current=location]){box-shadow:none;border-left-color:transparent}
+.portal-design .guide-grades>div{border:1px solid var(--site-line)}
+.portal-design :is(.updates-hero,.guide-title){border-bottom:0}
+.portal-design :is(.board-list,.guide-steps li,.event-jumps a,.event-feature .event-content){border-top:0}

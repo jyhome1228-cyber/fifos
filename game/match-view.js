@@ -814,7 +814,7 @@
     ball.carrierId=age<0||cue.spill?null:cue.id;
     trail=age<0?a.trail:b.trail;phase=age<0?a.phase:b.phase;
    }
-   if(age>=-.15&&age<.35&&(age<0?trail?.receiver===cue.id:cue.spill?!ball.carrierId&&!trail?.receiver:ball.carrierId===cue.id))
+   if(age>=-.15&&age<(cue.exit&&!cue.spill?.45:.35)&&(age<0?trail?.receiver===cue.id:cue.spill?!ball.carrierId&&!trail?.receiver:ball.carrierId===cue.id))
     groundTouch={...cue,age};
   }
   // Blend a contested pickup through the winning boot. Meet the loose
@@ -870,13 +870,13 @@
   const sample=t<.5?a:b;
   // A clean tackle can occur on either half of a 200 ms sample.
   // Recover the approach frame without showing the whistle early.
+  const windUp=h=>h.avoid>0||Math.abs(h.sweep)>.25||h.kind==="tackle"&&h.closing>3.4&&h.reach>1.2;
   const incoming=b.challenge&&!b.challenge.foul&&b.challenge.age<.2&&
-   b.challenge.age+(at-b.step)*.1>=(b.challenge.kind==="tackle"&&b.challenge.closing>3.4&&b.challenge.reach>1.2?-.21:-.12)&&a.challenge?.time!==b.challenge.time;
+   b.challenge.age+(at-b.step)*.1>=(windUp(b.challenge)?-.21:-.12)&&a.challenge?.time!==b.challenge.time;
   // An interception between samples needs enough lead for the hip
   // to drop. Never preview a whistle or replace an active challenge.
   const future=samples[i+2],candidate=future?.challenge;
-  const lead=candidate?.kind==="tackle"&&!candidate.foul&&candidate.closing>3.4&&
-   candidate.reach>1.2&&candidate.age<.2&&candidate.age+(at-future.step)*.1>=-.21;
+  const lead=candidate&&!candidate.foul&&windUp(candidate)&&candidate.age<.2&&candidate.age+(at-future.step)*.1>=-.21;
   const source=incoming?b:!sample.challenge&&lead?future:sample,tackle=source.challenge;
   const body=b.contact||a.contact;
   const bodyAge=body&&body.age+(at-(b.contact?b:a).step)*.1;
@@ -885,16 +885,34 @@
   // visual cue must never move the collision or reveal an upcoming foul.
   const brace=body?.pressure>0&&bodyAge>=-.1&&bodyAge<0&&!restart&&!e&&
    !a.challenge&&!b.challenge&&b.contact?{...body,age:bodyAge}:null;
-  const challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-source.step)*.1}:null;
+  let challenge=tackle&&!(tackle.foul&&restart)?{...tackle,age:tackle.age+(at-source.step)*.1}:null;
+  // Treat a checked reach as the wind-up to a real contact when the
+  // defender follows through immediately, rather than playing two tackles.
+  if(challenge?.kind==="checked-reach"){
+   const first=Math.ceil((source.step-tackle.age*10-.0001)/stride);
+   if(samples[first+1]?.challenge?.time!==challenge.time||
+      samples[first+2]?.challenge?.time!==challenge.time)challenge=null;
+  }
   // Decide once from the contact sample, not a changing release preview.
   // Keep the player upright for an immediate pass or another challenge.
-  if(challenge?.kind==="tackle"&&!challenge.foul&&challenge.closing>3.4&&challenge.reach>1.2){
+  if((challenge?.kind==="tackle"||challenge?.kind==="missed-tackle")&&!challenge.foul&&
+     challenge.closing>3&&challenge.reach>1.15&&!challenge.bootBlock&&!challenge.slide){
    const first=Math.ceil((source.step-tackle.age*10-.0001)/stride);
-   challenge.slideWin=first>=0&&first+3<samples.length;
-   for(let k=first;challenge.slideWin&&k<=first+3;k++){
+   const won=challenge.kind==="tackle",last=first+(won?3:4);
+   let glide=first>=0&&last<samples.length&&(!won||challenge.closing>3.4&&challenge.reach>1.2);
+   for(let k=first;glide&&k<=last;k++){
     const frame=samples[k];
-    challenge.slideWin=frame.ball.carrierId===challenge.id&&!frame.restart&&frame.challenge?.time===challenge.time;
+    glide=(won?frame.ball.carrierId===challenge.id:frame.ball.carrierId!==challenge.id)&&
+     !frame.restart&&frame.challenge?.time===challenge.time;
    }
+   if(glide){
+    const from=samples[first].players.find(p=>p.id===challenge.id);
+    const to=samples[first+2].players.find(p=>p.id===challenge.id);
+    const yaw=challenge.approach??challenge.yaw;
+    glide=!!(from&&to&&(to.x-from.x)*105*Math.sin(yaw)+(to.y-from.y)*68*Math.cos(yaw)>.49);
+   }
+   if(won)challenge.slideWin=glide;
+   else challenge.slideMiss=glide;
   }
   if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";

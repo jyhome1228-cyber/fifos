@@ -876,6 +876,8 @@
     offball={owner,runner,marker,partner,phase,side,weight};
   }
   const missed=w.missed;
+  const challenge=w.challenge&&w.time-w.challenge.time<1.5?w.challenge:
+   !w.restart&&w.reachCue&&w.time-w.reachCue.time<.55?w.reachCue:null;
   // The final stride is a visual follow-through. It never lengthens the
   // existing recovery window for a tackle or an interception.
   const stepBack=missed?.runner&&!w.restart&&b.owner!==missed.id&&
@@ -893,14 +895,14 @@
     {turf:{...b.flight.turf,age:b.flight.age-b.flight.turf.time}}:{}),
    ...(w.chest&&b.owner===w.chest.id&&!w.restart&&w.time-w.chest.time<.56?
     {chest:{...w.chest,age:w.time-w.chest.time}}:{}),
-   ...(w.groundTouch&&!w.restart&&w.time-w.groundTouch.time<.4&&
+   ...(w.groundTouch&&!w.restart&&w.time-w.groundTouch.time<(w.groundTouch.exit ? .5 : .4)&&
      (w.groundTouch.spill?!b.owner&&b.flight?.kind==="loose"&&b.flight.playerId===w.groundTouch.id:b.owner===w.groundTouch.id)?
      {groundTouch:{...w.groundTouch,age:w.time-w.groundTouch.time}}:{}),
    // lastPass is set only when a different teammate controls a legal pass.
    ...(w.lastPass && w.lastPass.to===b.owner && w.lastPass.restart!=="throw" && w.time-w.lastPass.time<.4
     ?{passTouch:{time:w.lastPass.time,age:w.time-w.lastPass.time}}:{}),
    ...(w.scoop&&b.owner===w.scoop.keeperId?{scoop:{event:w.scoop,seconds:w.time-w.scoop.time}}:{}),
-   minute,situation:w.situation,...(w.styleAction&&w.time-w.styleAction.time<.75?{styleAction:w.styleAction}:{}),...(w.lastLapse&&w.time-w.lastLapse.time<.65?{lapse:w.lastLapse}:{}),official,lines:w.lines,flag,contact,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return root.packedOrderReplay?packet:readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",...(b.flight.restart==="freekick"&&b.flight.curl?{bend:b.flight.curl,goalX:b.flight.point.x/W}:{}),...(b.flight.chip?{chip:true}:{}),receiver:b.flight.receiver,restart:b.flight.kind==="shot"&&b.flight.restart==="corner"?undefined:b.flight.restart,cross:!!b.flight.cross,...(b.flight.corner?{pairs:b.flight.corner.pairs}:{})}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H,
+   minute,situation:w.situation,...(w.styleAction&&w.time-w.styleAction.time<.75?{styleAction:w.styleAction}:{}),...(w.lastLapse&&w.time-w.lastLapse.time<.65?{lapse:w.lastLapse}:{}),official,lines:w.lines,flag,contact,challenge:challenge?{...challenge,age:w.time-challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return root.packedOrderReplay?packet:readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",...(b.flight.restart==="freekick"&&b.flight.curl?{bend:b.flight.curl,goalX:b.flight.point.x/W}:{}),...(b.flight.chip?{chip:true}:{}),receiver:b.flight.receiver,restart:b.flight.kind==="shot"&&b.flight.restart==="corner"?undefined:b.flight.restart,cross:!!b.flight.cross,...(b.flight.corner?{pairs:b.flight.corner.pairs}:{})}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H,
     ...(w.restart.kind==="corner"&&w.restart.corner?{approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs}:{}),
     ...(w.restart.direct&&w.restart.kind==="freekick"?{direct:true,wall:w.restart.wall,yaw:w.restart.yaw,run:w.restart.run,setupAge:1.1-w.restart.left}:{})}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
@@ -1069,6 +1071,34 @@
   return w.groundTouch={id:p.id,time:w.time,x:(p.x+dx)/W,y:(p.y+dy)/H,
    pace,load:clamp((pace-5)/14,0,1),spill};
  }
+ // Read the defender's momentum at contact. A press can be beaten on
+ // either shoulder, but not by forcing a turn through the cover player.
+ function receivingLane(w,p,marker,pass,control){
+  if(!marker||p.row<2||pass.wall||pass.cross||pass.loft||pass.age<.45||
+     !pass.origin||depth(p,p.dir)<30||depth(p,p.dir)>87||p.vx*p.dir< -2.2)return;
+  const gap=distance(p,marker),front=(marker.x-p.x)*p.dir;
+  if(gap<1.3||gap>4.1||front<0||front>3.8)return;
+  const closing=((p.x-marker.x)*marker.vx+(p.y-marker.y)*marker.vy)/gap;
+  if(closing<1.25||Math.hypot(marker.vx,marker.vy)<1.5)return;
+  let best=1.65+(1-control)*.65,exit=null;
+  const mx=marker.x+marker.vx*.42,my=marker.y+marker.vy*.42;
+  for(const side of [-1,1]){
+   const dy=side*(.72+.1*control),dx=p.dir*Math.sqrt(1-dy*dy);
+   const x=p.x+p.vx*.27+dx*2.1,y=p.y+p.vy*.27+dy*2.1;
+   if(y<2||y>H-2||p.vy*side< -2.1)continue;
+   const separation=Math.hypot(x-mx,y-my);
+   if(separation<Math.hypot(p.x+p.vx*.27+p.dir*2.1-mx,p.y+p.vy*.27-my)+.42)continue;
+   let room=4.6;
+   for(const q of w.players){
+    if(q===p||q===marker||!q.active)continue;
+    room=Math.min(room,Math.hypot(x-q.x-q.vx*.35,y-q.y-q.vy*.35));
+   }
+   if(room<2.15)continue;
+   const score=Math.min(4,separation)+.16*(room-3)+.1*p.vy*side;
+   if(score>best){best=score;exit={marker:marker.id,side,dx,dy};}
+  }
+  return exit;
+ }
  // Keep the live ball above the boot during the drop. No second kick
  // or ground tackle can complete while it is still on the way down.
  function chestDrop(w){
@@ -1114,6 +1144,14 @@
    p.firstTouch={dx:dx*scale,dy:dy*scale,duration,absorb:cue?cue.load*.58:0,
     push:clamp(vx*carry*(1-space*.65)+shield*.14+p.vx*.036*control*(1-space),-.35,.35),
     open:clamp(vy*carry+side*control*.36+p.vy*.035*(1-space),-.42,.42)};
+   const exit=cue&&receivingLane(w,p,marker,old,control);
+   if(exit){
+    cue.exit=exit;
+    const touch=p.firstTouch;
+    touch.exit=exit;touch.duration=Math.max(duration,.46);
+    touch.push=touch.push*.24+exit.dx*.32;
+    touch.open=touch.open*.25+exit.dy*(.38+.14*control);
+   }
   }
   b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.hold=0;p.burstUntil=0;p.evade=p.cutOffset=0;p.think=.15+hash(p.id+"control")*.22;Object.assign(b,foot(p));}
  function kick(w,p,point,kind,rng,extra={}){
@@ -2038,6 +2076,13 @@
     (wide||Math.abs(p.y-34)>14)&&Math.sign(p.y-34)===w.attack.lane;
    const toward=flank?34+w.attack.lane*21:wide&&bd<72?34+(p.ay<34?-1:1)*15:34;
    const target={x:fx(clamp(bd+13,5,97),d),y:lerp(p.y,toward,bd>76?.30:.19)};
+   // Follow the touch with the first two steps, then blend back to
+   // the tactical run. Steering still limits braking and acceleration.
+   const exit=p.firstTouch?.exit;
+   if(exit&&p.hold<.82){
+    const u=clamp((p.hold-.48)/.34,0,1),t=u*u*(3-2*u);
+    return {x:lerp(p.x+exit.dx*6,target.x,t),y:clamp(lerp(p.y+exit.dy*6,target.y,t),.6,H-.6)};
+   }
    return p.row?carryLane(p,w,target):target;
   }
   const overlap=w.overlap;
@@ -3006,9 +3051,24 @@
  function challengePose(w,p,o){
   const yaw=Math.atan2(p.x-o.x,p.y-o.y);
   const victimYaw=Math.hypot(p.vx,p.vy)>.5?Math.atan2(p.vx,p.vy):p.dir*Math.PI/2;
-  const speed=Math.hypot(o.vx,o.vy);
-  const side=(w.ball.x-o.x)*o.vy-(w.ball.y-o.y)*o.vx;
-  return {id:o.id,victim:p.id,time:w.time,yaw,victimYaw,leadLeft:speed>.35&&side<0};
+  const speed=Math.hypot(o.vx,o.vy),approach=speed>.35?Math.atan2(o.vx,o.vy):yaw;
+  return {id:o.id,victim:p.id,time:w.time,yaw,victimYaw,approach,leadLeft:Math.sin(yaw-approach)>0};
+ }
+ // Record the approach before pickUp changes the carrier. Only a moving
+ // defender cutting across the runner's path can sweep a boot sideways.
+ function tacklePose(w,p,o,kind,yaw,reach,closing){
+  const pose=challengePose(w,p,o),stride=Math.hypot(o.vx,o.vy);
+  const approach=stride>.35?Math.atan2(o.vx,o.vy):yaw;
+  const cx=Math.cos(pose.victimYaw),cy=-Math.sin(pose.victimYaw);
+  const across=(o.vx*cx+o.vy*cy)/Math.max(.01,stride);
+  const offset=(p.x-o.x)*cx+(p.y-o.y)*cy;
+  const load=ease((stride-.75)/1.55)*ease((closing-.35)/1.3)*ease((reach-.76)/.55);
+  const sweep=across*load*ease((Math.sign(across)*offset-.12)/.74);
+  const poke=reach>.88&&closing>.8&&stride>1.15;
+  const avoid=poke&&kind==="missed-tackle"?ease((Math.hypot(p.vx,p.vy)-1.15)/2.25)*
+   ease((closing-.45)/1.7)*(1-ease((distance(p,o)-1.6)/.65)):0;
+  return {...pose,leadLeft:Math.sin(yaw-approach)>0,kind,yaw,reach,closing,foul:false,stride,approach,sweep,avoid,poke,
+   escapeSide:Math.sign(offset||across)||1};
  }
  function foulMotion(q,hit,age){
   const victim=q.id===hit.victim;
@@ -3098,7 +3158,9 @@
   const protester=grounded&&(slide||!o.row)?
    nearest(w.players.filter(q=>q.active&&q.side===o.side&&q.row&&q!==o),o):o;
   const appealId=grounded&&protester&&distance(protester,o)<12?protester.id:null;
-  w.challenge={...challengePose(w,p,o),appealId,slide,fall,victimFall,offenderFall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
+  const pose=challengePose(w,p,o);
+  const sweep=slide?Math.sin(pose.approach-pose.victimYaw)*ease((gap-.82)/.78):0;
+  w.challenge={...pose,appealId,slide,sweep,fall,victimFall,offenderFall,foul:true,penalty:inBox,kind:detail.challengeKind,card,
    crossHit:clamp(Math.sin(Math.atan2(o.x-p.x,o.y-p.y)-(Math.hypot(p.vx,p.vy)>.5?Math.atan2(p.vx,p.vy):p.dir*Math.PI/2)),-1,1),
    location:base.location,decisionId:id,carry:Math.min(2.4,Math.hypot(p.vx,p.vy)*.52),
    lunge:clamp((distance(p,o)-.85)*7.1,1.2,9)};
@@ -3541,7 +3603,7 @@
     if(roll<win){
     // Poke the ball from the point of contact and cushion it over a stride.
     const dx=b.x-threat.x,dy=b.y-threat.y,k=Math.min(1,1.03/Math.max(.01,gap));
-    w.challenge={...challengePose(w,owner,threat),yaw:Math.atan2(dx,dy),reach:gap,closing,kind:"tackle",foul:false};
+    w.challenge=tacklePose(w,owner,threat,"tackle",Math.atan2(dx,dy),gap,closing);
     count(w,threat.side,"tackles");pickUp(w,threat);
     threat.firstTouch={dx:dx*k,dy:dy*k,duration:.34};
     Object.assign(b,foot(threat));
@@ -3549,7 +3611,14 @@
     if(roll<win+.065&&gap>1.05&&(!w.missed||w.time-w.missed.time>.8)){
      const yaw=Math.atan2(b.x-threat.x,b.y-threat.y);
      w.missed={id:threat.id,time:w.time,yaw,strength:.65};
-     w.challenge={...challengePose(w,owner,threat),kind:"missed-tackle",yaw,reach:gap,closing,foul:false};
+     w.challenge=tacklePose(w,owner,threat,"missed-tackle",yaw,gap,closing);
+    }else if(gap>1.04&&closing>1.2&&pressure<1.94&&
+      (!w.challenge||w.time-w.challenge.time>1.5)&&(!w.reachCue||w.time-w.reachCue.time>1.2)){
+     // A toe can narrowly miss without committing the defender to a
+     // slide. Show that failed reach only on a converging running duel.
+     // Keep w.missed, the actual recovery clock and possession untouched.
+     const cue=tacklePose(w,owner,threat,"missed-tackle",Math.atan2(b.x-threat.x,b.y-threat.y),gap,closing);
+     if(Math.abs(cue.sweep)>.28&&cue.avoid>.25)w.reachCue={...cue,kind:"checked-reach"};
     }
    }
    // The ball is playable again when the next boot catches up. A
@@ -3589,7 +3658,8 @@
    // Keep the first-time finish, cross, wall pass and pressure escape.
    const unfolding=split&&split.phase!=="burst"&&w.time-split.start<.7&&
     owner.hold<.9&&pressure>4.5&&shotDist<78&&owner.vx*d>.6&&owner.detail.tempo!=="fast";
-   const driving=transferring||unfolding||driveWindow(w,owner,opp,pressure,shotDist);
+   const turning=owner.firstTouch?.exit&&owner.hold<1.15&&pressure>1.23;
+   const driving=turning||transferring||unfolding||driveWindow(w,owner,opp,pressure,shotDist);
    if(!chance.one&&!chance.through){
     if(!driving&&chance.d>19&&personalPass(w,owner,mates,opp,rng,shotDist,pressure))return;
     if(w.lastPass?.wall&&shotDist<87&&combine(w,owner,mates,opp,rng,shotDist,pressure))return;

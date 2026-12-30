@@ -2819,6 +2819,7 @@ const menuPaths={
  home:"M2.5 10 12 2.7 21.5 10V21H15v-7H9v7H2.5Z",
  news:"M2 4.5h20v15H2z M2 5l10 8 10-8 M2.5 19l6.6-8 M21.5 19l-6.6-8",
  matches:"M2 4h20v16H2z M12 4v16 M2 9h3v6H2 M22 9h-3v6h3 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+ trophy:"M6 3h12v5c0 4-2 7-6 7S6 12 6 8z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 15v3 M9 18h6l2 3H7z",
  club:"M12 2 21 5v6q0 7-9 11-9-4-9-11V5z M7.8 11.6l2.7 2.8 5.9-6",
  players:"M12 7.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M1 20q0-6 7-6t7 6 M16 4a3.6 3.6 0 0 1 0 7 M17 14q5 1 5 6",
  packs:"M5 2.5h14v19H5z M5 6h14 M5 18h14 M12 8.4l3.5 3.6-3.5 3.6L8.5 12z",
@@ -2867,16 +2868,24 @@ function openCareerMenu(){
  if(!s||state.page!=="dashboard"||document.querySelector("dialog[open]"))return;
  const trigger=el.querySelector(".career-nav [data-open-menu]"),d=document.createElement("dialog");
  d.className="career-map focus-career-map";d.setAttribute("aria-labelledby","career-map-title");
- const route=state.tab==="packs"?"cards":state.tab;
+ const route=state.tab==="packs"?"cards":state.tab,team=rawClub(s.clubId);
  const unread=trigger?.querySelector(".desk-dot")?.outerHTML||"";
  const item=(key,label,icon="")=>'<button type="button" data-tab="'+key+'"'+(route===key?' aria-current="page"':'')+'>'+icon+label+(key==="news"?unread:"")+'</button>';
  const quick=CAREER_NAV.filter(n=>!n.all).map(n=>item(n.target,n.label,careerIcon(n.id))).join("")+(window.FIFOSLeagueGuide?.button()||"");
- const group=id=>{
-  const area=CAREER_NAV.find(n=>n.id===id),title=id==="menu"?"구단 운영":area.label;
-  return '<section><h3>'+careerIcon(id==="menu"?"club":id)+title+'</h3><nav aria-label="'+title+'">'+area.all.map(([key,label])=>item(key,label)).join("")+'</nav></section>';
+ const group=(icon,title,links)=>{
+  return '<section class="map-'+icon+'"><h3>'+careerIcon(icon)+title+'</h3><nav aria-label="'+title+'">'+links.map(([key,label])=>item(key,label)).join("")+'</nav></section>';
  };
- d.innerHTML='<header><h2 id="career-map-title">전체 메뉴</h2><button type="button" autofocus data-menu-close aria-label="전체 메뉴 닫기"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M5 19 19 5"/></svg></button></header>'+
-  '<div class="map-body"><div class="map-lane">'+group("menu")+group("players")+'</div><div class="map-lane">'+group("matches")+group("market")+'</div><div class="map-quick">'+quick+'</div></div>';
+ // Keep one route list for the bar and dialog. Separate the competitions
+ // from fixtures and statistics without changing the underlying tabs.
+ const rows=id=>CAREER_NAV.find(n=>n.id===id).all;
+ const competitions=new Set(["cups","europe","legendary","challenger"]);
+ const regular=rows("matches").filter(([key])=>!competitions.has(key));
+ const cups=rows("matches").filter(([key])=>competitions.has(key));
+ d.innerHTML='<header>'+stadiumPhoto(team,"map-stadium",true)+logo(team,"map-crest",true)+
+  '<div class="map-title"><h2 id="career-map-title">전체 메뉴</h2><p>'+esc(team?.nameKo||"")+'<small> · '+esc(s.season)+' 시즌</small></p></div>'+
+  '<div class="map-quick">'+quick+'</div><button type="button" autofocus data-menu-close aria-label="전체 메뉴 닫기"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button></header>'+
+  '<div class="map-body">'+group("club","구단 운영",rows("menu"))+group("matches","경기 · 기록",regular)+
+  group("players","선수단",rows("players"))+group("trophy","대회",cups)+group("market","영입",rows("market"))+'</div>';
  d.addEventListener("click",event=>{
   if(event.target.closest("button"))d.close();
   else if(event.target===d){

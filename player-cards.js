@@ -75,7 +75,7 @@
   const edges=grid&&!traced&&typeof id==="string" ? Number(clearEdges[id.slice(0,-3)]?.[Number(id.slice(-2))-1])||0 : 0;
   const safeCrown=hint?.headroom===2,nearCrown=hint?.headroom===1;
   const top=!traced&&cropY>0&&!clearTop&&!safeCrown,left=!traced&&cropX>0,right=!traced&&cropX+width<sheetW,bottom=!traced&&cropY+height<sheetH;
-  const version=/\/(legends|legend-elite|red-elite|star-challenger)\//.test(q.path)?"?v=portrait418":/^[a-f0-9]{12}$/.test(q.assetVersion||"")?"?v="+q.assetVersion:q.path==="public/assets/players/I-03.webp"?"?v=abb0eb2b":"";
+  const version=/\/red-elite\//.test(q.path)?"?v=portrait418-red18":/\/(legends|legend-elite|star-challenger)\//.test(q.path)?"?v=portrait418":/^[a-f0-9]{12}$/.test(q.assetVersion||"")?"?v="+q.assetVersion:q.path==="public/assets/players/I-03.webp"?"?v=abb0eb2b":"";
   const guard=polygon+'--seam-top:'+(top?(closeHair||nearCrown||(edges&4)?"0.5%":"3%"):"0%")+';--seam-top-fade:'+(top?(closeHair||nearCrown||(edges&4)?"1.25%":"4.5%"):"0%")+';--seam-left:'+(left?((edges&1)?"0.5%":"7%"):"0%")+';--seam-left-fade:'+(left?((edges&1)?"1.25%":"9%"):"0%")+';--seam-right:'+(right?((edges&2)?"0.5%":"7%"):"0%")+';--seam-right-fade:'+(right?((edges&2)?"1.25%":"9%"):"0%")+';--seam-bottom:'+(bottom?"3%":"0%")+';--seam-bottom-fade:'+(bottom?"4.5%":"0%");
   return {url:url+version,guard,width,height,sheetW,sheetH,cropX,cropY,x,y};
  }
