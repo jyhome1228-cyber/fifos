@@ -8,7 +8,7 @@ let challengerData=null,challengerTeams=null,challengerRequest=null,challengerEr
 let leagues=[],saves=[],liveSession=null,liveTimer=null,pitchController=null,tacticDrag=null,tacticDropTarget=null;
 let packPlayers=null,packRequest=null,packLoadError="",packTimer=null,packUI={collectionMode:"owned",filter:"all",error:"",reveal:null};
 const firstCareerRestricted=()=>{if(saves.length)return false;if(accountMode==="cloud")return accountInfo().welcomePending!==false;try{return localStorage.getItem("forza.firstCareerCreated")!=="1"}catch{return true}};
-const canStartLeague=l=>!!l?.ready&&(!firstCareerRestricted()||l.id==="ENG3");
+const canStartLeague=l=>!!l?.ready&&core.CAREER_LEAGUE_IDS.includes(l.id)&&(!firstCareerRestricted()||l.id==="ENG3");
 const currentLeague=()=>leagues.find(l=>l.id===state.league), rawClub=id=>leagues.flatMap(l=>l.teams).find(t=>t.id===id)||legendaryTeams?.find(t=>t.id===id)||challengerTeams?.find(t=>t.id===id);
 const seasonLeagues=s=>window.FIFOSWorldSeason.leagues(s,leagues);
 const careerLeague=s=>{const l=seasonLeagues(s).find(x=>x.id===s?.leagueId);return window.FIFOSRoster?.withLeague(s,l)||l;};
@@ -423,8 +423,8 @@ function draftRegionHero(leagueList,code,title,selected,leagueId,reveal=false){
 // Shared carousel: keep identity cards mounted; refresh only the detail panel.
 const ORBIT_LABELS={country:"국가",league:"리그",club:"구단"};
 function draftOrbitItems(kind){
- if(kind==="country")return Object.entries(core.COUNTRIES).map(([id,name])=>{const list=leagues.filter(l=>l.id.startsWith(id));return {id,name,ready:list.some(canStartLeague),meta:list.length+"개 리그 · "+list.reduce((n,l)=>n+l.teams.length,0)+"구단",color:GAME_UI_NAVY.brand,mark:countryFlag(id)};});
- if(kind==="league")return leagues.filter(l=>l.id.startsWith(state.country)).map(l=>{
+ if(kind==="country")return core.CAREER_COUNTRIES.map(id=>[id,core.COUNTRIES[id]]).map(([id,name])=>{const list=leagues.filter(l=>l.id.startsWith(id));return {id,name,ready:list.some(canStartLeague),meta:list.length+"개 리그 · "+list.reduce((n,l)=>n+l.teams.length,0)+"구단",color:GAME_UI_NAVY.brand,mark:countryFlag(id)};});
+ if(kind==="league")return leagues.filter(l=>l.id.startsWith(state.country)&&core.CAREER_LEAGUE_IDS.includes(l.id)).map(l=>{
   const tier=l.id.slice(3)+"부",division=core.COUNTRIES[state.country]+" "+tier+" 리그",clubs=l.teams.length+"개 구단";
   const ready=canStartLeague(l),unavailable=ready?"":l.ready?"신규 시작 제한":"준비 중";
   const named=l.nameKo!==division;
@@ -432,7 +432,7 @@ function draftOrbitItems(kind){
    ariaLabel:[l.nameKo,named&&division,clubs,unavailable].filter(Boolean).join(" · "),
    color:GAME_UI_NAVY.brand,mark:leagueLogo(l.id,"draft-orbit-mark")};
  });
- return (currentLeague()?.teams||[]).map(t=>({id:t.id,name:t.nameKo,ready:true,meta:t.city||"",rating:Number.isFinite(t.strength?.rating)?Math.round(t.strength.rating):"—",color:GAME_UI_NAVY.brand,mark:logo(t,"draft-orbit-mark").replace("<img ","<img draggable=\"false\" ")}));
+ return (canStartLeague(currentLeague())?currentLeague().teams:[]).map(t=>({id:t.id,name:t.nameKo,ready:true,meta:t.city||"",rating:Number.isFinite(t.strength?.rating)?Math.round(t.strength.rating):"—",color:GAME_UI_NAVY.brand,mark:logo(t,"draft-orbit-mark").replace("<img ","<img draggable=\"false\" ")}));
 }
 function draftOrbitActive(items,selected){const i=items.findIndex(p=>p.id===selected);return i>=0?i:Math.max(0,items.findIndex(p=>p.ready));}
 function draftOrbitPosition(index,active,n){
@@ -643,7 +643,7 @@ function managerAwards(){
   ["rise","승격의 달인","한 커리어에서 잉글랜드 3부부터 1부까지 승격하기"],
   ["treble","트레블 메이커","한 시즌에 정규 리그와 국내 컵, 유럽 대회 모두 우승하기"],
   ["europe","유럽의 지배자","유럽 대회 2종 모두 우승하기"],
-  ["world","리그 정복자",Object.keys(core.COUNTRIES).length+"개국 정규 리그 "+Object.keys(core.NAMES).length+"개 모두 우승하기"]
+  ["world","리그 정복자",core.CAREER_COUNTRIES.length+"개국 정규 리그 "+core.CAREER_LEAGUE_IDS.length+"개 모두 우승하기"]
  ];
 }
 function careerFeats(c,leagueWins,cupWins){
@@ -670,11 +670,11 @@ function awardProgress(c){
   for(const id of careerFeats(save,ls,cs))feats.add(id);
  }
  for(const id of (!c.qaScenario&&Array.isArray(c.earnedBadges)?c.earnedBadges:[]))feats.add(id);
- const world=new Set(leagues.map(r=>r.league)).size,europe=new Set(cups.map(r=>r.cup).filter(k=>["CEC","CONF"].includes(k))).size;
+ const world=new Set(leagues.map(r=>r.league).filter(id=>core.CAREER_LEAGUE_IDS.includes(id))).size,europe=new Set(cups.map(r=>r.cup).filter(k=>["CEC","CONF"].includes(k))).size;
  if(leagues.length+cups.length)feats.add("first");
- if(world===Object.keys(core.NAMES).length)feats.add("world");
+ if(world===core.CAREER_LEAGUE_IDS.length)feats.add("world");
  if(europe===2)feats.add("europe");
- return {leagues,cups,archive,awards:managerAwards().map(([id,name,goal])=>({id,name,goal,done:feats.has(id),progress:id==="world"?world+" / "+Object.keys(core.NAMES).length:id==="europe"?europe+" / 2":""}))};
+ return {leagues,cups,archive,awards:managerAwards().map(([id,name,goal])=>({id,name,goal,done:feats.has(id),progress:id==="world"?world+" / "+core.CAREER_LEAGUE_IDS.length:id==="europe"?europe+" / 2":""}))};
 }
 function managerBadge(c){
  const title=managerAwards().find(([id])=>id===c.managerBadge);
@@ -790,14 +790,14 @@ function honourHall(c){
  const {leagues,cups,archive,awards}=awardProgress(c),kept=archive.filter(x=>x.cup);
  const domestic=Object.keys(core.COUNTRIES).map(code=>code+"-CUP"),europe=["CEC","CONF"];
  const total=leagues.length+cups.length;
- const groups=[["정규 리그",Object.keys(core.NAMES),leagues],["국내 컵",domestic,cups.filter(x=>domestic.includes(x.cup))],["유럽 대회",europe,cups.filter(x=>europe.includes(x.cup))],["특별 대회",["LEGENDARY","STAR-CHALLENGER"],cups.filter(x=>["LEGENDARY","STAR-CHALLENGER"].includes(x.cup))]];
+ const groups=[["정규 리그",core.CAREER_LEAGUE_IDS,leagues],["국내 컵",domestic,cups.filter(x=>domestic.includes(x.cup))],["유럽 대회",europe,cups.filter(x=>europe.includes(x.cup))],["특별 대회",["LEGENDARY","STAR-CHALLENGER"],cups.filter(x=>["LEGENDARY","STAR-CHALLENGER"].includes(x.cup))]];
  const paths=[
   "M14 5h20l-3 16q-1 5-7 8-6-3-7-8z M15 9H6q1 13 12 14m15-14h9q-1 13-12 14M24 29v8m-8 0h16l3 5H13z M19 10h10",
   "M10 6h28l-2 5H12z M13 11q1 14 11 18 10-4 11-18M14 15H6q0 9 13 10m15-10h8q0 9-13 10M22 29l-2 8h8l-2-8M15 42h18M19 15l2 6",
   "M16 11h16q-5 13 0 17l-8 5-8-5q5-4 0-17zM16 12Q4-3 5 12q1 12 12 14m15-14Q44-3 43 12q-1 12-12 14M24 33v4m-6 0h12l3 5H15zM23 15v9"
  ];
  const podium=groups.map(([label,ids,rows],i)=>{
-  const count=new Set(rows.map(r=>r.league||r.cup)).size;
+  const count=new Set(rows.map(r=>r.league||r.cup).filter(id=>ids.includes(id))).size;
   const latest=rows.reduce((prev,r)=>!prev||r.season>=prev.season?r:prev,null);
   const trophy=latest&&competitionTrophy(latest.cup||latest.league,"hall-cup");
   const empty='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+(paths[i]||paths[2])+'"/></svg>';
@@ -816,7 +816,7 @@ function honourHall(c){
 function leagueCabinet(c,records){
  const careers=[...saves.filter(x=>x.id!==c.id),c].filter(x=>!x.qaScenario);
  const retained=archivedTitles(titleKey()).filter(x=>x.league),all=records||[...careers.flatMap(leagueTitles),...retained];
- const ids=Object.keys(core.NAMES),won=new Set(all.map(r=>r.league)).size;
+ const ids=core.CAREER_LEAGUE_IDS,won=new Set(all.map(r=>r.league).filter(id=>ids.includes(id))).size;
  const tile=id=>{
   const rows=all.filter(x=>x.league===id).sort((a,b)=>a.season.localeCompare(b.season));
   const head=competitionTrophy(id,"league-cabinet-art")+'<span>'+esc(core.NAMES[id])+'</span><b>'+(rows.length?rows.length+"회 우승":"미제패")+'</b>';
@@ -824,8 +824,9 @@ function leagueCabinet(c,records){
   return '<details class="title-won"><summary>'+head+'</summary><ol>'+rows.map((r,i)=>'<li><span>'+(i===0?"첫 우승 · ":"")+esc(r.season)+'</span><strong>'+esc(rawClub(r.club)?.nameKo||r.club)+'</strong><span>승점 '+esc(r.points)+'</span></li>').join("")+'</ol></details>';
  };
  const groups=Object.entries(core.COUNTRIES).map(([code,name])=>{
-  const list=ids.filter(id=>id.startsWith(code)),count=list.filter(id=>all.some(x=>x.league===id)).length;
-  return '<section><h3>'+esc(name)+' <span>'+(count===list.length?"제패 완료":count+" / "+list.length)+'</span></h3>'+list.map(tile).join("")+'</section>';
+  const selectable=core.isCareerCountry(code),list=selectable?ids.filter(id=>id.startsWith(code)):Object.keys(core.NAMES).filter(id=>id.startsWith(code)&&all.some(x=>x.league===id)),count=list.filter(id=>all.some(x=>x.league===id)).length;
+  if(!list.length)return "";
+  return '<section><h3>'+esc(name)+' <span>'+(selectable?(count===list.length?"제패 완료":count+" / "+list.length):"기존 우승 기록")+'</span></h3>'+list.map(tile).join("")+'</section>';
  }).join("");
  return '<details class="league-cabinet"><summary>리그 제패 이력 <b>'+(won===ids.length?"전 리그 제패":won+" / "+ids.length+"리그")+' · 통산 '+all.length+'회 우승</b></summary><progress max="'+ids.length+'" value="'+won+'" aria-label="제패 리그 수"></progress><p>저장된 커리어의 정규 리그 우승을 합산합니다. 우승한 리그를 누르면 시즌별 기록이 열립니다.'+(retained.length?' 이 브라우저에 남긴 우승 '+retained.length+'회 포함.':'')+'</p><div class="title-grid">'+groups+'</div></details>';
 }

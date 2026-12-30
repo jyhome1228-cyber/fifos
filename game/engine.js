@@ -4,13 +4,17 @@
  const FILES=["england-division-1","england-division-2","england-division-3","england-division-4","germany-division-1","germany-division-2","germany-division-3","germany-division-4","france-division-1","france-division-2","france-division-3","france-division-4","italy-division-1","italy-division-2","italy-division-3","italy-division-4","netherlands-division-1"];
  const NAMES={ENG1:"잉글랜드 1부 리그",ENG2:"잉글랜드 2부 리그",ENG3:"크라운 리그 원",ENG4:"크라운 리그 투",GER1:"마이스터리가",GER2:"마이스터리가 2",GER3:"마이스터리가 3",GER4:"마이스터리가 4",FRA1:"리그 루아얄",FRA2:"리그 루아얄 2",FRA3:"리그 루아얄 3",FRA4:"리그 루아얄 4",ITA1:"세리에 프리마",ITA2:"세리에 세콘다",ITA3:"세리에 테르차",ITA4:"세리에 콰르타",NED1:"네덜란드 1부 리그"};
  const COUNTRIES={ENG:"잉글랜드",GER:"독일",FRA:"프랑스",ITA:"이탈리아",NED:"네덜란드"};
- // Release switch: keep Spain out of career startup until explicitly enabled.
+ // World-simulation release switch. Career selection is controlled separately.
  const SPAIN_ENABLED=true;
  if(SPAIN_ENABLED){
   FILES.push("spain-division-1","spain-division-2");
   Object.assign(NAMES,{ESP1:"리가 레알",ESP2:"리가 레알 2"});
   COUNTRIES.ESP="스페인";
  }
+ // AI leagues remain registered for world tables, cups, player directory and existing saves.
+ const CAREER_COUNTRIES=Object.freeze(["ENG","GER","FRA","ITA"]);
+ const isCareerCountry=code=>CAREER_COUNTRIES.includes(code);
+ const CAREER_LEAGUE_IDS=Object.freeze(Object.keys(NAMES).filter(id=>isCareerCountry(id.slice(0,3))));
  function world(raw){return raw.filter(d=>Object.hasOwn(NAMES,d.league.id)).map(d=>({...d.league,nameKo:NAMES[d.league.id]||d.league.nameKo,teams:d.teams,ready:d.teams.length===d.league.teamCount&&d.teams.every(t=>Array.isArray(t.players)&&t.players.length>=11&&Array.isArray(t.startingXI)&&t.startingXI.length===11&&new Set(t.startingXI).size===11&&t.startingXI.every(id=>t.players.some(p=>p.id===id)))}));}
  function schedule(ids){if(ids.length<2||new Set(ids).size!==ids.length)throw Error("invalid team list");const rotation=[...ids];if(rotation.length%2)rotation.push(null);const n=rotation.length,first=[];for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){let a=rotation[i],b=rotation[n-1-i];if(a&&b){if((r+i)%2)[a,b]=[b,a];first.push({round:r+1,home:a,away:b})}}rotation.splice(1,0,rotation.pop())}return [...first,...first.map(f=>({round:f.round+n-1,home:f.away,away:f.home}))];}
  // Validate new manager names at both the form and the career creation boundary.
@@ -72,5 +76,5 @@
   return records;
  }
  function advanceSeason(storage,previous,base,extra){const next=root.FIFOSWorldSeason.advance(previous,base,extra);persist(storage,previous,next,true);return next;}
- root.FIFOSCore={appoint,advanceSeason,VERSION,SAVE_KEY,FILES,NAMES,COUNTRIES,world,schedule,managerNameError,createCareer,validSave,read,write,update,updateGrowth,encode,decode};
+ root.FIFOSCore={appoint,advanceSeason,VERSION,SAVE_KEY,FILES,NAMES,COUNTRIES,CAREER_COUNTRIES,CAREER_LEAGUE_IDS,isCareerCountry,world,schedule,managerNameError,createCareer,validSave,read,write,update,updateGrowth,encode,decode};
 })(globalThis);
