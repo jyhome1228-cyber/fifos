@@ -10,6 +10,7 @@ const upper=V(),lower=V(),aim=V(),pole=V(),bend=V(),joint=V();
 const fold=V(),adjustment=V();
 const braceOffset=V(),bodyShift=V();
 const ankle=V(),offset=V(),desired=V();
+const shufflePoint=V(),shuffleHeading=Q();
 const frame=new T.Matrix4(),inverse=Q(),rotation=Q(),shin=Q(),boot=Q(),target=Q();
 
 function bind(slot){
@@ -17,7 +18,7 @@ function bind(slot){
   const foot=slot.avatar.getObjectByName(sign===1?'footL':'footR');
   const knee=foot.parent,hip=knee.parent;
   return {sign,hip,knee,foot,a:knee.position.length(),b:foot.position.length(),
-   savedHip:Q(),savedKnee:Q(),savedFoot:Q(),pin:V(),heading:Q(),active:false,pinned:false};
+   savedHip:Q(),savedKnee:Q(),savedFoot:Q(),pin:V(),heading:Q(),active:false,pinned:false,shuffleSet:false};
  });
  return slot.dribbleRig={legs,scale:0,pelvis:legs[0].hip.parent,savedPelvis:V(),shift:V(),shifted:false};
 }
@@ -102,10 +103,52 @@ function leanIntoPlant(rig,leg,weight,scale,dt,brace){
  leg.foot.updateWorldMatrix(true,false);
 }
 
+// In the open stance the chest faces the carrier, not the direction of
+// travel. Move the boots along the defender's own velocity. The lead boot
+// opens wide, then the trailing boot gathers without crossing the midline.
+function shuffle(slot,leg,phase,cue,scale,sin,cos,reset){
+ const {side,forward,weight}=cue,sign=leg.sign;
+ const speed=Math.hypot(side,forward),moving=smooth(.09,.72,speed);
+ const sideways=Math.abs(side)/Math.max(.1,speed);
+ const lift=.43-.1*sideways;
+ const swing=T.MathUtils.clamp((phase-lift)/(1-lift),0,1);
+ const air=Math.sin(Math.PI*swing)**2*moving;
+ // The ankle moves back relative to the hips throughout ground contact,
+ // then swings forward with matching velocity at each end of the arc.
+ const cycle=1.03+.32*smooth(.55,2.9,speed);
+ const travel=(.5*lift-phase+smooth(0,1,swing))*cycle*moving/Math.max(.1,speed);
+ const width=.172+.071*sideways*moving;
+ const x=sign*T.MathUtils.clamp(width+sign*side*travel,.075,.412);
+ const z=forward*travel-.025+.026*sign;
+ const base=slot.root.position;
+ shufflePoint.set(base.x+scale*(cos*x+sin*z),(.166+.09*air)*scale,base.z+scale*(cos*z-sin*x));
+ shuffleHeading.setFromAxisAngle(yAxis,slot.root.rotation.y+sign*.12)
+  .multiply(rotation.setFromAxisAngle(xAxis,2.24+.14*air));
+ // Plant in pitch space. Let go early if playback seeks or the defender
+ // pivots far enough that the support foot would cross under the other leg.
+ const stance=moving*smooth(.01,.06,phase)*(1-smooth(lift-.05,lift,phase));
+ if(reset||!stance)leg.shuffleSet=false;
+ if(stance){
+  if(!leg.shuffleSet){
+   (leg.shufflePin??=V()).copy(shufflePoint);
+   (leg.shuffleYaw??=Q()).copy(shuffleHeading);
+   leg.shuffleSet=true;
+  }
+  const dx=leg.shufflePin.x-base.x,dz=leg.shufflePin.z-base.z;
+  const separation=sign*(dx*cos-dz*sin)/scale;
+  const hold=stance*smooth(.035,.075,separation)*(1-smooth(.399,.51,Math.hypot(dx,dz)/scale));
+  shufflePoint.lerp(leg.shufflePin,hold);
+  shuffleHeading.slerp(leg.shuffleYaw,hold);
+ }
+ desired.lerp(shufflePoint,weight);
+ target.slerp(shuffleHeading,weight);
+ return stance;
+}
+
 export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace}){
  if(!enabled||slot.runSpeed<.38&&!brace){
   const rig=slot.dribbleRig;
-  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.pinned=false;}
+  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.pinned=leg.shuffleSet=false;}
   return false;
  }
  const rig=slot.dribbleRig||bind(slot);
@@ -118,6 +161,7 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
  const lift=.57-.22*jog-.075*sprint;
  const motion=smooth(.38,.86,slot.runSpeed);
  const sin=Math.sin(slot.root.rotation.y),cos=Math.cos(slot.root.rotation.y);
+ const jockey=brace?.jockey?.weight>0&&brace.jockey;
  // A checked stride drops the hips without dragging the studs. Solve both
  // ankles against the unshifted gait, even if the runner has just stopped.
  if(brace)braceOffset.set(cos*brace.lateral,-brace.drop,-sin*brace.lateral).multiplyScalar(scale);
@@ -125,6 +169,7 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
  // in world space while the pelvis moves, including the striking foot.
  for(let j=0;j<2;j++){
   const leg=rig.legs[slot.phase<.5?j:1-j];
+  if(!jockey)leg.shuffleSet=false;
   const phase=(slot.phase+(leg.sign===1?0:.5))%1;
   const stance=motion*smooth(0,land,phase)*(1-smooth(roll,lift,phase));
   const touch=ball?.touchFoot===leg.sign?(ball.touchWeight||0)*motion*smooth(.68,.84,phase)*(1-smooth(.95,1,phase)):0;
@@ -187,12 +232,17 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
    desired.x+=cos*width;desired.z-=sin*width;
    desired.y+=step*.32*swing*(1-smooth(.84,1,phase));
   }
+  let load=weight;
+  if(jockey){
+   const plant=shuffle(slot,leg,phase,jockey,scale,sin,cos,reset);
+   load+=(plant-weight)*jockey.weight;
+  }
   // Avoid sinking a rolling heel or toe into the pitch near toe-off.
   const {x,y,z,w}=target;
   const up=1-2*(x*x+z*z),back=2*(y*z-x*w),edge=.064*Math.abs(x*y+z*w);
   const sole=Math.min(.096*up+.132*back,.176*up+.061*back,.225*up+.012*back)-edge;
   desired.y=Math.max(desired.y,scale*(.002-sole));
-  if(j===0)leanIntoPlant(rig,leg,weight,scale,dt,brace);
+  if(j===0)leanIntoPlant(rig,leg,load,scale,dt,brace);
   if(rig.shifted)ankle.add(bodyShift);
   solve(leg,scale);
  }

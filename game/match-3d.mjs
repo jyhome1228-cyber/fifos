@@ -1,4 +1,4 @@
-import {dribblePose,resetDribble} from './dribble-pose.mjs?v=duel15-12';
+import {dribblePose,resetDribble} from './dribble-pose.mjs?v=guard16-duel15-12';
 import {readPass,followPass} from './receive-pose.mjs?v=13';
 import {buildApprovedGeometry} from './approved-head.mjs?v=approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50a';
@@ -425,8 +425,39 @@ export function carryTouch(p,players,heading,phase,speed,scale=1,radius=.14){
  return {forward,side,sin,cos,pressure,touchFoot,touchPhase:beat,
   touchWeight:contact*(touchFoot===1?1:1-space),push:space};
 }
-export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,withBall=false){
- if(reset){slot.runSpeed=speed;slot.heading=face;slot.drive=slot.cutLoad=0;return;}
+// Separate the direction of travel from the hips. Face the carrier through
+// a retreat, open on the inside shoulder, then let the sprint take over.
+// All velocities here are pitch metres / second, with +Z down the touchline.
+export function guardStride(slot,p,runner,pair,vx,vz,dt,fresh){
+ const role=pair&&runner?.id===pair.runner&&p.row&&runner.side!==p.side?
+  p.id===pair.beatenId?"chase":p.id===pair.id?"press":p.id===pair.otherId?"cover":null:null;
+ if(!role){slot.guard=null;return null;}
+ const x=runner.worldX-p.worldX,z=runner.worldZ-p.worldZ,range=Math.hypot(x,z);
+ if(range>12){slot.guard=null;return null;}
+ const cover=role==="cover",caught=role==="chase";
+ const weight=cover?pair.coverWeight??pair.weight:caught?pair.chaseWeight??pair.weight:pair.weight;
+ const toward=Math.atan2(x,z),pace=Math.hypot(vx,vz);
+ const ahead=x*p.dir,closing=(x*vx+z*vz)/Math.max(.1,range);
+ const room=smooth(.1,1.55,ahead)*(1-smooth(cover?6.8:4.7,cover?10:7,range));
+ const settle=weight*room*(1-smooth(2.5,4.9,pace))*(1-smooth(1.05,3.5,closing));
+ const hold=caught?0:settle;
+ const run=weight*smooth(.9,4.9,pace)*(1-room)*(caught||pair.mode==="chase"&&!cover?1:0);
+ const open=clamp(angleDelta(toward,p.dir*Math.PI/2),-.68,.68)*(cover?.63:.29);
+ // The inside foot points up the line, so a cut does not require a full
+ // half-turn. Keep a separate clock for the upper body and planted stud.
+ let g=slot.guard;
+ if(fresh||!g||g.runner!==runner.id){
+  g=slot.guard={runner:runner.id,weight:hold,drive:run,forward:0,side:0,yaw:toward+open};
+ }else if(dt>0){
+  g.weight+=(hold-g.weight)*(1-Math.exp(-dt*(hold>g.weight?13:17)));
+  g.drive+=(run-g.drive)*(1-Math.exp(-dt*8));
+  g.yaw+=clamp(angleDelta(g.yaw,toward+open),-dt*6.5,dt*6.5);
+ }
+ return g;
+}
+export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,withBall=false,guard=null){
+ const hold=guard?.weight||0;
+ if(reset){slot.runSpeed=speed;slot.heading=hold>.5?guard.yaw:face;slot.drive=slot.cutLoad=0;return;}
  if(seconds<=0)return;
  let distance=Math.hypot(dx,dz);
  const prev=slot.runSpeed;
@@ -444,7 +475,10 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,with
  // the idle threshold. Follow the short arc into the waiting stance.
  if(!running&&speed<.5)face=slot.heading+angleDelta(slot.heading,face)*.46;
  const yaw=load>0?(speed>.45?face:slot.heading):running?Math.atan2(dx,dz):face;
- const delta=angleDelta(slot.heading,yaw);
+ // Blend angular errors from the current heading to avoid flipping the
+ // turn direction as the backwards component crosses the centre line.
+ const travel=angleDelta(slot.heading,yaw);
+ const delta=hold?travel*(1-hold)+angleDelta(slot.heading,guard.yaw)*hold:travel;
  const pivot=smooth(1.1,2.6,Math.abs(delta));
  const limit=seconds*(running?7.5-2*smooth(3,7,slot.runSpeed)+3*pivot:3.8)*(1-.32*load);
  slot.heading+=clamp(delta*(1-Math.exp(-(running?16:7)*seconds)),-limit,limit);
@@ -458,7 +492,8 @@ export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,with
  // Gather the feet before changing direction, then open the stride as
  // the hips align. Only shorten steps while the runner is moving.
  const gather=withBall?smooth(.5,2.5,pace)*(.105*slot.cutLoad+.065*Math.max(0,-slot.drive)):0;
- const stride=scale*(1-.13*slot.cutLoad-.07*Math.abs(slot.drive)-gather)*(1.45+.95*smooth(1.55,2.8,pace)+.72*smooth(3.2,5.25,pace));
+ const cycle=scale*(1-.13*slot.cutLoad-.07*Math.abs(slot.drive)-gather)*(1.45+.95*smooth(1.55,2.8,pace)+.72*smooth(3.2,5.25,pace));
+ const stride=hold?cycle*(1-hold)+scale*(1.03+.32*smooth(.55,2.9,pace))*hold:cycle;
  // Limit only undersampled steps to avoid a backwards-looking cycle.
  slot.phase=(slot.phase+Math.min(distance*smooth(.08,.4,actual)/stride,.45))%1;
 }
@@ -1730,7 +1765,12 @@ function applyConstants(avatar,constants){
     const load=bracing&&contact.age>=0?(contact.id===p.id?contact.strength:contact.otherStrength)*
      squeeze*(contact.pressure??1)*(1-smooth(.12+.07*(contact.lock||0),.4,contact.age)):0;
     const priorYaw=slot.heading,beforeStride=slot.phase;
-    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper&&!keeper.claim,load,p.id===b.carrierId&&!keeper&&!model.restart);
+    const readyToGuard=attacker&&model.defense&&!bracing&&!release&&!leaping&&!official&&!keeper&&
+     !model.trail&&!model.restart&&!model.secondBall&&!tackling&&!falling&&!appealing&&!options.medical&&
+     model.recovery?.id!==p.id;
+    const guard=guardStride(slot,p,attacker,readyToGuard?model.defense:null,vx,vz,sameClock?0:physicsDt,fresh);
+    const jockey=guard?.weight||0,pursuit=guard?.drive||0;
+    advanceRun(slot,dx,dz,sameClock?0:physicsDt,scale,p.speed,face,fresh||!!keeper&&!keeper.claim,load,p.id===b.carrierId&&!keeper&&!model.restart,guard);
     if(keeper?.claim){
      if(keeper.seconds>=-.27)slot.heading=keeper.yaw;
      slot.open=0;
@@ -1981,7 +2021,8 @@ function applyConstants(avatar,constants){
     slot.markYaw=fresh||!tracking?0:(slot.markYaw||0)+(response-(slot.markYaw||0))*lag;
     slot.markSet=fresh||!tracking?0:(slot.markSet||0)+(read-(slot.markSet||0))*lag;
     slot.avatar.rotation.y+=.38*slot.markYaw;
-    slot.avatar.rotation.x+=.077*slot.markSet;
+    slot.avatar.rotation.x+=.077*slot.markSet*(1-jockey)+.065*jockey+
+     .085*pursuit*clamp(.36+slot.drive,0,1);
     const chase=tracking?(p.spill||0):0;
     const blendSpill=1-Math.exp(-physicsDt*14);
     slot.spill=fresh||!tracking?0:(slot.spill||0)+(chase-(slot.spill||0))*blendSpill;
@@ -2126,7 +2167,7 @@ function applyConstants(avatar,constants){
     // Let the checking stride release into the existing first-touch clip.
     const loadTrap=Math.max(receiving?.set||0,instepCue?instepCue.load*smooth(-.15,0,instepCue.age)*(1-smooth(.02,.26,instepCue.age)):0);
     slot.receiveSet=!canScan?0:fresh?loadTrap:followPass(slot.receiveSet||0,loadTrap,sameClock?0:physicsDt);
-    if(chestLean||markShield||lookAtBall||canScan&&(race||receiving||slot.receiveSet>.01||detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005))){
+    if(chestLean||markShield||lookAtBall||canScan&&(jockey>.02||race||receiving||slot.receiveSet>.01||detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005))){
      // Restore these joints before the next mix, including paused redraws.
      const joints=slot.markBones??=["chest","head","upper_armR","forearmR","upper_armL","forearmL"].map(name=>{
       const bone=slot.avatar.getObjectByName(name);return [bone,bone.quaternion.clone()];
@@ -2165,6 +2206,16 @@ function applyConstants(avatar,constants){
       joints[4][0].rotateZ(.18*lean+.24*brake+.25*Math.max(0,-guard));
       joints[3][0].rotateX(-.35*Math.max(0,guard));
       joints[5][0].rotateX(-.35*Math.max(0,-guard));
+     }
+     if(jockey>.02&&canScan){
+      const shift=clamp((vx*Math.cos(poseHeading)-vz*Math.sin(poseHeading))*.31,-1,1);
+      joints[0][0].rotateZ(-.08*jockey*shift);
+      joints[0][0].rotateX(.047*jockey);
+      joints[1][0].rotateX(-.063*jockey);
+      joints[2][0].rotateZ(-(.26+.1*shift)*jockey);
+      joints[4][0].rotateZ((.26-.1*shift)*jockey);
+      joints[3][0].rotateX(-.16*jockey);
+      joints[5][0].rotateX(-.16*jockey);
      }
      const glance=lookAtBall||slot.watchYaw;
      joints[0][0].rotateY((lookAtBall?.32:.23)*glance);
@@ -2516,6 +2567,21 @@ function applyConstants(avatar,constants){
      correction.step+=.058*slot.markSet;
     }
     // Anchor a stud in pitch space, then release as the foot rolls up.
+    if(jockey>.015&&canScan&&freeRun&&(!slot.groundPose||slot.groundPose===slot.markBones)){
+     const sn=Math.sin(poseHeading),cs=Math.cos(poseHeading);
+     // Use the displayed displacement for the boots. Sample velocity is
+     // the upcoming step and can point the other way during a sharp cut.
+     if(!sameClock||fresh){
+      const measured=!fresh&&physicsDt>.001&&physicsDt<.14;
+      const mx=measured?dx/physicsDt:vx,mz=measured?dz/physicsDt:vz;
+      guard.forward=mx*sn+mz*cs;
+      guard.side=mx*cs-mz*sn;
+     }
+     correction||={drop:0,lateral:0,step:0};
+     correction.drop=correction.drop*(1-jockey)+.061*jockey;
+     correction.step=correction.step*(1-jockey)+.047*jockey;
+     correction.jockey=guard;
+    }
     const control=freeRun&&driving&&!bracing&&!sliding&&!model.trail&&!p.receiving&&
      !p.knees&&!slot.groundPose&&!options.medical&&!official&&p.row>0;
     const braceStep=freeRun&&!p.knees&&!slot.carryPose&&!options.medical&&

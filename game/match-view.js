@@ -512,6 +512,37 @@
   const m0=clamp(v0*seconds/delta,0,2),m1=clamp(v1*seconds/delta,0,2);
   return a+delta*(t+t*(1-t)*((1-t)*(m0-1)+t*(1-m1)));
  }
+ // Preserve the actual marking assignment when two defenders cross. Only
+ // the changing role unloads at a handoff. Use sample time so a seek or
+ // paused redraw has exactly the same feet as uninterrupted play.
+ function defensivePair(model,a,b,t){
+  const owner=model.ball.carrierId;
+  const left=a.ball.carrierId===owner?a.defense:null,right=b.ball.carrierId===owner?b.defense:null;
+  const sameOwner=a.ball.carrierId===b.ball.carrierId;
+  const cue=sameOwner&&(!left||!right)?left||right:t<.5?left:right;
+  if(!cue||cue.runner!==owner)return;
+  const handoff=smooth(Math.abs(1-2*t));
+  const sameMarker=left&&right&&left.id===right.id&&left.runner===right.runner;
+  const weight=sameMarker?lerp(left.weight,right.weight,t):
+   cue.weight*(sameOwner&&(!left||!right)?smooth(left?1-t:t):handoff);
+  if(!(weight>0))return;
+  // The sampled lineup already excludes dismissals and substitutions.
+  // A missing partner leaves the first defender free to keep delaying.
+  let runner,marker,cover,chaser;
+  for(const p of model.players){
+   if(!p.row||p.position==="GK")continue;
+   if(p.id===owner)runner=p;
+   if(p.id===cue.id)marker=p;
+   if(p.id===cue.otherId)cover=p;
+   if(p.id===cue.beatenId)chaser=p;
+  }
+  if(!runner||!marker||marker.side===runner.side)return;
+  const otherId=cover&&cover!==marker&&cover.side===marker.side?cover.id:null;
+  const beatenId=chaser&&chaser.side===marker.side?chaser.id:null;
+  model.defense={...cue,weight,otherId,beatenId,
+   coverWeight:otherId?weight*(sameMarker&&left.otherId!==right.otherId?handoff:1):0,
+   chaseWeight:beatenId?weight*(sameMarker&&left.beatenId!==right.beatenId?handoff:1):0};
+ }
  function spatialFrame(s,minute,progress=0,appearance=null){
   if(s.penaltyScene?.minute===minute)return root.FIFOSPenalty.sample(s.penaltyScene);
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
@@ -933,6 +964,10 @@
     players.some(p=>p.id===check.runner&&p.duel?.markerId===check.id);
    if(reading||age>=0&&age<(check.duration??.62))model.recovery={...check,age};
   }
+  if((a.defense||b.defense)&&ball.carrierId&&seconds&&!discontinuous&&!setup&&!crossing&&!e&&!restart&&
+     !model.trail&&!ball.claim&&!ball.scoop&&!challenge?.foul&&!s.goalScene&&!s.medicalScene&&!s.ruling&&
+     !s.penaltyRun&&!s.halftimeBreak&&!s.firstKickoffDeadline&&!s.secondKickoffDeadline&&!s.fulltimePending&&
+     !(q===1&&(minute===45||minute===90)))defensivePair(model,a,b,t);
   // A reception can fall halfway between two camera samples. Only expose it
   // once playback actually reaches the touch, including at the minute boundary.
   const touch=next.passTouch && at+1e-7>=next.step-Math.round(next.passTouch.age*10)?next.passTouch:a.passTouch;

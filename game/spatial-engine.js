@@ -779,6 +779,13 @@
   // Retain immutable event lists between changes, without allocating a filtered list per sample.
   if(w.skillEvents?.length&&w.time-w.skillEvents[0].time>=2.4)
    w.skillEvents=w.skillEvents.filter(e=>w.time-e.time<2.4);
+  // The first sample of a minute can follow a substitution/red card.
+  // Drop assignments from the previous XI instead of moving the new player.
+  let defense=!w.restart&&w.defense?.runner===b.owner?w.defense:null;
+  if(defense&&!w.sampleStep){
+   for(const id of [defense.id,defense.otherId,defense.beatenId])
+    if(id&&!packet.lineup.some(p=>p.id===id&&p.row)){defense=null;break;}
+  }
   const missed=w.missed;
   // The final stride is a visual follow-through. It never lengthens the
   // existing recovery window for a tackle or an interception.
@@ -787,7 +794,8 @@
   const recovery=stepBack&&stepBack.age<.62?stepBack:null;
   const badges=w.skillEvents;
   if(!badges?.length)w.skillEvents=null;
-  return {...(recovery?{recovery}:stepBack?{rejoin:stepBack}:{}),...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
+  return {...(defense?{defense}:{}),
+   ...(recovery?{recovery}:stepBack?{rejoin:stepBack}:{}),...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
    ...(followThrough?{shoulderRecovery:{...hit,age:w.time-hit.time}}:{}),
    ...(w.secondBall&&!w.restart&&w.time-w.secondBall.time<.46&&
        (b.owner===w.secondBall.id||w.secondBall.clear&&b.flight?.playerId===w.secondBall.id)?
@@ -807,7 +815,7 @@
     ...(w.restart.kind==="corner"&&w.restart.corner?{approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs}:{}),
     ...(w.restart.direct&&w.restart.kind==="freekick"?{direct:true,wall:w.restart.wall,yaw:w.restart.yaw,run:w.restart.run,setupAge:1.1-w.restart.left}:{})}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
-  w.keeperCut=null;w.delivery=null;w.shoulder=w.parry=w.scoop=w.claim=w.secondBall=null;w.attack=null;w.overlap=null;
+  w.keeperCut=null;w.delivery=null;w.shoulder=w.parry=w.scoop=w.claim=w.secondBall=w.defense=null;w.attack=null;w.overlap=null;
   const b=w.ball;const taker=nearest(w.players.filter(p=>p.active&&p.side===side&&(kind==="goalkick"?p.row===0:p.row>0)),point);w.restart={side,point,kind,left:delay,takerId:taker?.id||null,...extra};w.counter=null;w.runPlan=null;w.lastPass=null;w.receipt=null;delete b.visibility;Object.assign(b,point,{z:0,side,owner:null,flight:null,vx:0,vy:0,vz:0});w.phase=kind==="kickoff"?"킥오프 준비":kind==="throw"?"스로인 준비":kind==="corner"?"코너킥 준비":kind==="freekick"?"프리킥 준비":kind==="penalty"?"페널티킥 준비":"골킥 준비";
  }
  // Keep a dead ball separate from live GK possession. The last shot runs
@@ -1781,6 +1789,57 @@
    return {x,y};
   }
   return null;
+ }
+ // Make one read before either side moves. A short, controlled touch is
+ // worth delaying. Attack an exposed ball, or obey a direct pressing order.
+ function defensivePair(w,runner,press,cover,order,opponents){
+  if(w.restart||!runner?.row||!press||press.side===runner.side)return null;
+  const d=runner.dir,gap=distance(press,runner),ahead=(press.x-runner.x)*d;
+  const age=w.missed?.runner===runner.id?w.time-w.missed.time:Infinity;
+  const lost=age<1.55&&opponents.find(q=>q.id===w.missed.id&&q.row);
+  if(gap>9&&!lost)return null;
+  const coverId=cover&&cover!==lost&&distance(cover,runner)<14?cover.id:null;
+  const forward=d*runner.vx,remaining=W-depth(runner,d);
+  const match=runner.duel?.markerId===press.id;
+  const delay=!lost&&press.row<=2&&forward>1.2&&ahead>1&&gap>1.8&&gap<4.8&&
+   remaining>15&&remaining<58&&runner.hold>.1&&!order?.press&&!order?.foot&&
+   press.detail.pressing!=="high"&&!chasingTouch(runner)&&distance(w.ball,runner)<1.05&&
+   match&&ahead/gap>.62;
+  const mode=lost||ahead<-.55&&forward>1?"chase":delay?"contain":"press";
+  return {runner:runner.id,id:press.id,otherId:coverId,beatenId:lost?.id||null,mode,
+   weight:lost?1-ease((age-1.15)/.4):1-ease((gap-6)/3)};
+ }
+ // Blend the jockey with the existing press. A retreat shades the inside
+ // shoulder, then releases as soon as the next touch is within reach.
+ function pairTarget(p,runner,pair,target,w){
+  const d=runner.dir,gap=distance(p,runner),ahead=(p.x-runner.x)*d;
+  const inside=clamp((34-runner.y)/14,-1,1);
+  let weight=0,x,y;
+  if(pair.mode==="contain"&&p.id===pair.id){
+   const cushion=clamp(1.55+runner.vx*d*.12+skillDelta(p.def)*.008,1.55,2.35);
+   weight=.78*ease((gap-1.8)/1.12);
+   x=runner.x+d*cushion+runner.vx*.46;
+   y=runner.y+runner.vy*.32+inside*.54;
+  }else if(pair.mode==="contain"&&p.id===pair.otherId&&gap<10&&ahead>1){
+   weight=.47*ease((10-gap)/4);
+   x=runner.x+d*4.8+runner.vx*.36;
+   y=runner.y+inside*3.5+runner.vy*.23;
+  }else if(pair.beatenId===p.id&&ahead<0&&gap<7){
+   // Run back diagonally past the ball. If a teammate steps across,
+   // recover on their inside rather than both aiming at the same boot.
+   const age=w.time-w.missed.time,lead=clamp(.23+.08*gap,.32,.76);
+   weight=pair.weight*ease((age-.54)/.32);
+   x=runner.x+runner.vx*lead+d*1.55;
+   y=runner.y+runner.vy*lead+inside*(p.id===pair.id?.65:1.75);
+  }else if(pair.beatenId&&p.id===pair.id&&ahead>1&&gap<8){
+   weight=.67*pair.weight*ease((gap-1.6)/1.6);
+   x=runner.x+runner.vx*.42+d*1.35;
+   y=runner.y+runner.vy*.42+inside*.42;
+  }
+  if(weight>0){
+   p.tx=lerp(target.x,clamp(x,1,W-1),weight);
+   p.ty=lerp(target.y,clamp(y,1,H-1),weight);
+  }
  }
  function targetFor(p,w,owner,press,cover,chasers,minute){
   const b=w.ball,d=p.dir,own=b.side===p.side,bd=depth(b,d),row=p.row,base=depth({x:p.ax},d),ment=mentality(p.tactic),width=p.detail.width==="wide"?1.13:p.detail.width==="narrow"?.82:1;
@@ -3083,6 +3142,7 @@
   const doubleCover=owner&&cover&&(dangerousCarrier(owner)||owner.vx*cover.dir< -2)&&depth(b,cover.dir)<38&&backup<17;
   const chasePress=flow(w,defend).press>.42;
   const support=owner&&cover&&(doubleCover||(cover.detail.pressing==="high"||chasePress)&&(cover.row>1||depth(b,cover.dir)>34)&&backup<21)?cover:null;
+  w.defense=defensivePair(w,owner,press,cover,individual,sides[defend]);
   targetedMarks(w,owner,sides[defend],sides[other(defend)],press,cover);
   if(owner&&!w.restart&&press&&individual){
    if(individual.press&&closest<12)recordOrder(w,defend,"press");
@@ -3136,7 +3196,11 @@
    }
    if(p===overload?.screen&&distance(p,owner)>2.9){
     p.tx=overload.x;p.ty=overload.y;p.think=0;
-   }else if(!(scheme&&scheme.starts[p.id]&&(corner||p.row))&&(set||p.think<=0||urgent)){const target=targetFor(p,w,owner,press,p===cover&&(doubleCover||p.detail.pressing!=="low"||depth(b,p.dir)<20)?cover:null,chasers,minute);p.tx=target.x;p.ty=target.y;if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
+   }else if(!(scheme&&scheme.starts[p.id]&&(corner||p.row))&&(set||p.think<=0||urgent)){
+    const target=targetFor(p,w,owner,press,p===cover&&(doubleCover||p.detail.pressing!=="low"||depth(b,p.dir)<20)?cover:null,chasers,minute);
+    p.tx=target.x;p.ty=target.y;
+    if(w.defense&&(p===press||p===cover||p.id===w.defense.beatenId))pairTarget(p,owner,w.defense,target,w);
+    if(!urgent)p.think=.25+hash(p.id+"think")*.26-skillDelta(p.side===b.side?p.pass:p.def)*.004;}
    // A side protecting a lead slows the carry; a chasing side drives
    // forward, still subject to the player's pace, close control and fatigue.
    // The outside foot plants for the cut, then extends through the gap.
