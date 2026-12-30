@@ -2242,13 +2242,14 @@ function scoutSearch(c){
  const field=(label,control,extra="")=>'<label class="tm-filter-field '+extra+'"><span>'+label+'</span>'+control+'</label>';
  const range=(name,label)=>'<fieldset><legend>'+label+'</legend><input aria-label="'+label+' 최소" name="'+name+'Min" type="number" min="0" placeholder="최소"> – <input aria-label="'+label+' 최대" name="'+name+'Max" type="number" min="0" placeholder="최대"></fieldset>';
  return '<details class="scout" open><summary>선수 검색 및 필터</summary><form class="scout-query" role="search" aria-label="영입 선수 검색">'+
-  field("검색",'<input aria-label="선수·구단명" name="query" type="search" placeholder="선수·구단명 검색">', "tm-search-field")+
+  '<div class="tm-filter-field tm-search-field"><label for="tm-player-query">선수·구단 검색</label><div class="tm-search-control"><input id="tm-player-query" aria-label="선수·구단명" name="query" type="search" placeholder="선수명 입력" autocomplete="off"><button type="submit" class="button tm-search-submit">검색하기</button></div></div>'+
+  field("구단 검색",'<input aria-label="구단명" name="teamQuery" type="search" placeholder="구단명 입력" autocomplete="off">', "tm-team-field")+
   field("포지션",'<select aria-label="포지션" name="pos"><option value="">전체</option>'+pos.map(k=>'<option>'+k+'</option>').join("")+'</select>')+
   field("리그",'<select aria-label="리그" name="league"><option value="">전체</option>'+opts+'</select>')+
   field("검색 대상",'<select aria-label="검색 대상" name="scope"><option value="">전체</option><option value="youth">23세 이하</option><option value="available">영입 가능</option><option value="shortlist">관심 명단</option><option value="scouted">관찰 완료</option></select>')+
   field("정렬",'<select aria-label="정렬" name="order"><option value="ovr" selected>OVR 높은 순</option><option value="fee">이적료 낮은 순</option><option value="age">어린 순</option><option value="potential">잠재력순</option><option value="value">육성지수순</option></select>')+
   '<div class="tm-actions"><button type="button" class="button" data-scout-budget="1" aria-pressed="false">예산 이내</button>'+
-  '<button type="button" class="button" data-scout-more="1" aria-controls="tm-limits" aria-expanded="false">상세 조건</button><button type="reset" class="button">초기화</button></div>'+
+  '<button type="button" class="button" data-scout-more="1" aria-controls="tm-limits" aria-expanded="false">상세 검색</button><button type="button" class="button" data-market-interest="1" aria-pressed="false">관심 선수</button><button type="reset" class="button">초기화</button></div>'+
   '<div id="tm-limits" class="tm-limits" hidden>'+range("age","나이")+range("ovr","OVR")+range("fee","이적료 (EP)")+'</div>'+
   '</form><section class="scout-list"></section></details>'+developmentScouting(c);
 }
@@ -2285,9 +2286,9 @@ function searchPlayers(panel,page=0){
  const limits={};
  for(const k of ["age","ovr","fee"])limits[k]=[Number(v[k+"Min"]||0),Number(v[k+"Max"]||Infinity)];
  const within=(k,n)=>n>=limits[k][0]&&n<=limits[k][1];
- const needle=v.query.trim().toLowerCase();
+ const needle=v.query.trim().toLowerCase(),teamNeedle=(v.teamQuery||"").trim().toLowerCase();
  const legend=window.FIFOSRoster.marketLegend(c,packPlayers||[],rawClub(c.clubId));
- if(legend&&!v.scope&&(!v.league||v.league==="legend-market")){
+ if(legend&&!v.scope&&(!v.league||v.league==="legend-market")&&(!teamNeedle||["레전드 특별 영입","legend"].some(x=>x.includes(teamNeedle)))){
   const p={...legend.player,specialOrigin:"market"};
   if((!v.pos||p.position===v.pos)&&within("ovr",p.overall)&&within("age",p.age)&&within("fee",legend.fee)&&(!needle||[p.nameKo,p.name,"레전드","레전드 특별 영입","legend"].some(x=>x?.toLowerCase().includes(needle))))matches.push({p,t:{id:window.FIFOSRoster.LEGEND_MARKET,nameKo:"레전드 특별 영입"},l:{nameKo:"한정 영입"},fee:legend.fee,legend:true});
  }
@@ -2295,6 +2296,7 @@ function searchPlayers(panel,page=0){
  const candidates=v.league?(index.byLeague.get(v.league)||[]):index.rows;
  for(const item of candidates){
   const {p,t,fee,unavailable}=item;
+  if(teamNeedle&&![t.nameKo,t.name].some(x=>x?.toLowerCase().includes(teamNeedle)))continue;
   if(v.scope==="youth"&&p.age>23||v.scope==="shortlist"&&!dev.shortlist.includes(p.id)||v.scope==="scouted"&&dev.reports[p.id]?.status!=="complete"||v.scope==="available"&&unavailable)continue;
   if(v.pos&&p.position!==v.pos||!within("ovr",p.overall)||!within("age",p.age)||!within("fee",fee))continue;
   if(needle&&![p.nameKo,p.name,t.nameKo,t.name].some(x=>x?.toLowerCase().includes(needle)))continue;
@@ -2308,18 +2310,22 @@ function searchPlayers(panel,page=0){
  const budgetOnly=!v.feeMin&&v.feeMax===String(Math.max(0,balance));
  panel.querySelector("[data-scout-budget]").setAttribute("aria-pressed",String(budgetOnly));
  const active=["age","ovr","fee"].filter(k=>(k!=="fee"||!budgetOnly)&&(v[k+"Min"]||v[k+"Max"])).length;
- panel.querySelector("[data-scout-more]").textContent="상세 조건"+(active?" "+active:"");
- const controls='<nav aria-label="검색 결과 페이지"><strong role="status" aria-atomic="true">검색 결과 '+num(matches.length)+'명</strong><button type="button" data-scout-page="'+(page-1)+'" '+(!page?'disabled':'')+'>이전</button>'+ (page+1)+' / '+pages+'<button type="button" data-scout-page="'+(page+1)+'" '+(page+1>=pages?'disabled':'')+'>다음</button></nav>';
+ panel.querySelector("[data-scout-more]").textContent="상세 검색"+(active?" "+active:"");
+ panel.dataset.page=String(page);
+ const watchFilter=panel.querySelector("[data-market-interest]");watchFilter.setAttribute("aria-pressed",String(v.scope==="shortlist"));watchFilter.textContent="관심 선수 ("+dev.shortlist.length+")";
+ const count='<div class="tm-result-summary"><strong role="status" aria-atomic="true" tabindex="-1">검색 결과 '+num(matches.length)+'명</strong><span>선수를 선택해 상세정보와 영입 조건을 확인하세요.</span></div>';
+ const controls='<nav aria-label="검색 결과 페이지"><button type="button" data-scout-page="'+(page-1)+'" '+(!page?'disabled':'')+'>이전</button><span class="tm-page-number">'+(page+1)+' / '+pages+'</span><button type="button" data-scout-page="'+(page+1)+'" '+(page+1>=pages?'disabled':'')+'>다음</button></nav>';
  const visible=matches.slice(page*12,page*12+12);
- const key=JSON.stringify([page,matches.length,balance,visible.map(x=>[x.p.id,x.fee,dev.reports[x.p.id]])]);
+ const key=JSON.stringify([page,matches.length,balance,visible.map(x=>[x.p.id,x.fee,dev.shortlist.includes(x.p.id),dev.reports[x.p.id]])]);
  if(index.visible===key)return;
  const results=visible.map(({p,t,l,fee,legend,unavailable})=>
-  '<button type="button" class="scout-result'+(legend?' scout-legend':'')+'" '+(legend?'data-market-legend="'+esc(p.id)+'"':'data-scout="'+esc(t.id)+'" data-pid="'+esc(p.id)+'"')+'>'+squadPortrait(p,true)+
-  '<span class="tm-name"><strong>'+esc(p.nameKo||p.name)+'</strong><small>'+esc(t.nameKo)+' · '+esc(l.nameKo)+'</small></span>'+
+  '<div class="tm-result-row"><button type="button" class="scout-result'+(legend?' scout-legend':'')+'" '+(legend?'data-market-legend="'+esc(p.id)+'"':'data-scout="'+esc(t.id)+'" data-pid="'+esc(p.id)+'"')+'>'+squadPortrait(p,true)+
+  '<span class="tm-name"><strong>'+esc(p.nameKo||p.name)+'</strong><small>'+esc(t.nameKo)+' · '+esc(l.nameKo)+'</small><span class="tm-open-label">상세·영입</span></span>'+
   '<span class="tm-pos">'+esc(p.position)+' · '+(legend?"레전드":p.age+"세")+(dev.reports[p.id]?'<small class="development-result-potential">'+(dev.reports[p.id].status==="complete"?"잠재 "+dev.reports[p.id].low+"–"+dev.reports[p.id].high:dev.reports[p.id].status==="pending"?"관찰 중":"확인 불가")+'</small>':"")+'</span><b class="tm-ovr"><small>OVR</small> '+p.overall+'</b>'+
-  '<b class="tm-fee" data-budget="'+(unavailable?'blocked':fee>balance?'over':'inside')+'">'+num(fee)+' EP<small>'+(unavailable?'영입 제한':fee>balance?'예산 초과':'예산 이내')+'</small></b></button>').join("");
+  '<b class="tm-fee" data-budget="'+(unavailable?'blocked':fee>balance?'over':'inside')+'">'+num(fee)+' EP<small>'+(unavailable?'영입 제한':fee>balance?'예산 초과':'예산 이내')+'</small></b></button>'+(legend?'':marketWatchButton(t,p,dev.shortlist.includes(p.id)))+'</div>').join("");
  const list=panel.querySelector(".scout-list");
- list.innerHTML=controls+'<div class="tm-grid">'+(results||'<p>조건에 맞는 선수가 없습니다. 검색 범위를 넓혀 보세요.</p>')+'</div>';
+ const columns='<div class="tm-result-head" aria-hidden="true"><span>선수 · 구단</span><span>포지션 · 나이</span><span>OVR</span><span>이적료</span><span>관심</span></div>';
+ list.innerHTML=count+'<div class="tm-grid">'+(results?columns+columns+results:'<p>조건에 맞는 선수가 없습니다. 검색 범위를 넓혀 보세요.</p>')+'</div>'+controls;
  // Text is live. Skip fetching large portrait sheets for transient search results.
  const delay=index.visible===undefined?0:140;
  clearTimeout(index.photoTimer);
@@ -2339,7 +2345,16 @@ el.addEventListener("reset",e=>{
  // Native reset restores the inputs after the reset event has finished.
  requestAnimationFrame(()=>{if(e.target.isConnected)searchPlayers(e.target.closest(".scout"));});
 });
-el.addEventListener("submit",e=>{if(e.target.matches?.(".scout-query"))e.preventDefault()});
+el.addEventListener("submit",e=>{
+ if(!e.target.matches?.(".scout-query"))return;
+ e.preventDefault();
+ const panel=e.target.closest(".scout");
+ if(!panel)return;
+ searchPlayers(panel,0);
+ const result=panel.querySelector(".tm-result-summary strong");
+ result?.focus({preventScroll:true});
+ result?.scrollIntoView({block:"nearest",behavior:"instant"});
+});
 function openMarketLegend(id){
  const c=state.career,api=window.FIFOSRoster,team=rawClub(c.clubId),offer=api.marketLegend(c,packPlayers||[],team);
  if(!offer||offer.player.id!==id){FIFOSDialogs.notice({title:"영입 기회 종료",copy:"다음 이적시장 갱신을 기다려 주세요."});return;}
@@ -2904,7 +2919,7 @@ const CAREER_NAV=[
  {id:"home",label:"홈",target:"overview",tabs:["overview"]},
  {id:"matches",label:"경기",target:"match",tabs:["match","schedule","standings","world","records","cups","europe","legendary","challenger"],sub:[["match","경기 준비"],["schedule","일정"],["standings","리그 순위"]],all:[["match","경기 준비"],["schedule","일정"],["standings","리그 순위"],["world","전체 리그 · 승강제"],["records","선수 기록"],["cups","국내 컵"],["europe","유럽 대항전"],["legendary","레전더리 리그"],["challenger","스타 챌린저 리그"]]},
  {id:"players",label:"선수단",target:"squad",tabs:["squad","lineup","training","hidden-skills"],sub:[["squad","선수 명단"],["lineup","전술·선발"],["training","훈련"],["hidden-skills","히든 스킬"]],all:[["squad","선수 명단"],["lineup","전술 · 선발 명단"],["training","훈련"],["hidden-skills","히든 스킬"]]},
- {id:"market",label:"영입",target:"market",tabs:["market","cards","legend-catalog"],sub:[["market","이적시장"],["cards","선수 보관함"],["legend-catalog","선수 도감"]],all:[["market","이적시장"],["cards","선수 보관함"],["legend-catalog","선수 도감"]]},
+ {id:"market",label:"영입",target:"market",tabs:["market","cards","legend-catalog"],sub:[["market","이적시장"]],all:[["market","이적시장"]]},
  {id:"menu",label:"더보기",target:"news",tabs:["news","club","finance","contracts","achievements"],sub:[["news","소식"],["club","구단 정보"],["finance","재정"],["contracts","계약"],["achievements","업적"]],all:[["news","구단 소식"],["club","구단 정보"],["finance","구단 재정 · 스폰서"],["contracts","선수 계약 · FA"],["achievements","감독 커리어 업적"]]}
 ];
 const menuPaths={
@@ -6450,9 +6465,18 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   if(!await FIFOSDialogs.ask({title:"스폰서 계약",kicker:"SPONSOR AGREEMENT",brand,color,amount:p.upfront,amountLabel:"즉시 지급 계약금",facts,copy:"계약금은 즉시 지급됩니다. 이번 시즌 동안 계약을 변경할 수 없습니다.",action:"계약 확정"}))return;
   try{if(state.career!==c)throw Error("구단 정보가 변경되었습니다. 다시 시도하세요.");const next=ClubFinance.sign(c,p.id);core.update(careerStorage(),c,next);state.career=next;readSaves();render();FIFOSDialogs.notice({title:"스폰서 계약 완료",kicker:"CONTRACT COMPLETE",kind:"success",status:"메인 스폰서 계약 체결",brand,color,amount:p.upfront,amountLabel:"지급된 계약금",facts:[["현재 보유 EP",num(FIFOSEnhancement.ledger(next).balance)+" EP"],["계약 기간",c.season+" 시즌 종료까지"]],copy:"계약이 저장되었습니다. 다음 경기부터 스폰서 지원 혜택이 적용됩니다."})}catch(e){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:e.message})}return;
  }
- if(b.dataset.scoutPage!==undefined){const panel=b.closest(".scout");searchPlayers(panel,Number(b.dataset.scoutPage));panel.querySelector(".scout-result")?.focus({preventScroll:true});return;}
+ if(b.dataset.marketInterest&&state.page==="dashboard"){
+  const panel=b.closest(".scout"),form=panel.querySelector("form");
+  if(form.elements.scope.value==="shortlist")form.elements.scope.value="";
+  else{form.reset();form.elements.scope.value="shortlist";}
+  return searchPlayers(panel,0);
+ }
+ if(b.dataset.marketShortlist&&state.page==="dashboard")return toggleMarketShortlist(b);
+ if(b.dataset.marketProfile&&state.page==="dashboard"){b.closest("dialog")?.close();return openRecord(b.dataset.marketTeam,b.dataset.marketProfile);}
+ if(b.dataset.scoutPage!==undefined){const panel=b.closest(".scout");searchPlayers(panel,Number(b.dataset.scoutPage));const heading=panel.querySelector(".tm-result-summary strong");heading?.focus({preventScroll:true});heading?.scrollIntoView({block:"nearest",behavior:"instant"});return;}
  if(b.dataset.marketLegend&&state.page==="dashboard"&&state.tab==="market")return openMarketLegend(b.dataset.marketLegend);
  if(b.dataset.scout&&state.page==="dashboard"){
+  if(b.dataset.pid&&state.tab==="market"&&!b.dataset.eventOpen&&!b.dataset.planOpen&&!b.dataset.valueOpen)return openMarketPlayer(b.dataset.scout,b.dataset.pid);
   if(b.dataset.pid)return openRecord(b.dataset.scout,b.dataset.pid,b.dataset.eventOpen?"events":b.dataset.planOpen?"plan":b.dataset.valueOpen?"value":null);
   openClubBook(b.dataset.scout);
   const roster=el.querySelector(".cb-dialog .cb-roster")?.closest("details");
@@ -6498,6 +6522,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
     const box=market.closest(".market");market.remove();
     box.innerHTML=marketPanel(next,byClub(c.clubId),true).replace(/^<section[^>]*>|<\/section>$/g,"");
     box.querySelector(".scout").replaceWith(market);
+    searchPlayers(market,Number(market.dataset.page||0));
    }
    return;
   }catch(err){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:err.message});return;}
@@ -6990,6 +7015,34 @@ function clubChronicle(t,s){
  const season=!row?'<div class="cb-line">타 리그 구단 · 리그 성적 미집계</div>':'<div class="cb-stats">'+stats.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join("")+'</div><div class="cb-line"><strong>최근 5경기</strong><div>'+(form||'시즌 개막 전')+'</div></div><div class="cb-line"><strong>다음 경기</strong>'+(next?'<span>'+next.round+'R · '+(next.home===t.id?'홈':'원정')+'</span>'+clubLabel(opponent(next)):'시즌 종료')+'</div>';
  const history='<p>'+esc(t.history?.summary||"")+'</p><div class="club-history">'+items.sort((a,b)=>a.year-b.year).map(x=>'<div><b>'+esc(x.year)+'</b><span>'+esc(x.event)+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</span></div>').join("")+(mark?'<div><b>'+esc(s.season)+'</b><span>'+(win?'시즌 첫 승':'시즌 첫 경기')+' · '+mark.round+'R '+esc(byClub(opponent(mark))?.nameKo)+'전 '+score(mark).join('–')+'</span></div>':'')+'</div>';
  return {season,history};
+}
+function marketWatchButton(t,p,on){
+ return '<button type="button" class="tm-watch" data-market-shortlist="'+esc(p.id)+'" data-market-team="'+esc(t.id)+'" aria-pressed="'+on+'" aria-label="'+esc((p.nameKo||p.name)+" 관심 선수 "+(on?"해제":"등록"))+'">'+(on?"관심 해제":"관심 등록")+'</button>';
+}
+function toggleMarketShortlist(b){
+ const c=state.career,t=byClub(b.dataset.marketTeam),id=b.dataset.marketShortlist;
+ try{
+  const next=window.FIFOSDevelopment.shortlist(c,t,id);
+  core.update(careerStorage(),c,next);state.career=next;readSaves();
+  const on=window.FIFOSDevelopment.read(next).shortlist.includes(id);
+  const dialog=b.closest("dialog");
+  if(dialog){b.setAttribute("aria-pressed",String(on));b.textContent=on?"관심 해제":"관심 등록";b.setAttribute("aria-label",(t.players.find(p=>p.id===id)?.nameKo||"선수")+" 관심 선수 "+(on?"해제":"등록"));}
+  const panel=el.querySelector(".menu-market .scout");
+  if(panel){searchPlayers(panel,Number(panel.dataset.page||0));const desk=panel.nextElementSibling;if(desk?.matches(".development-desk"))desk.outerHTML=developmentScouting(next);
+   if(!dialog)Array.from(panel.querySelectorAll("[data-market-shortlist]")).find(x=>x.dataset.marketShortlist===id)?.focus({preventScroll:true});
+  }
+ }catch(err){FIFOSDialogs.notice({title:"관심 선수 등록",kind:"error",copy:err.message});}
+}
+function openMarketPlayer(team,id){
+ const s=state.career,t=byClub(team),p=t?.players.find(x=>x.id===id);
+ if(!p){FIFOSDialogs.notice({title:"선수 정보를 불러올 수 없습니다",copy:"검색 결과를 갱신한 후 다시 선택해 주세요."});return;}
+ const dialog=document.createElement("dialog");dialog.id="market-player-dialog-"+(++playerDialogSerial);dialog.className="squad-dialog tm-market-dialog";dialog.setAttribute("aria-label","선수 상세정보 및 영입");
+ dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ try{
+  const on=window.FIFOSDevelopment.read(s).shortlist.includes(id),bid=bidView(s,t,p);
+  dialog.innerHTML='<div class="squad-player-profile tm-quick-profile"><header class="tm-dialog-header"><h2>선수 상세정보</h2><button type="button" data-action="close-player" autofocus>닫기</button></header><div class="tm-player-summary">'+squadPortrait(p)+'<div><h3>'+esc(p.nameKo||p.name)+'</h3><p>'+esc(t.nameKo||t.name)+' · '+esc(p.position)+' · '+p.age+'세</p></div><strong>OVR '+p.overall+'</strong></div><div class="tm-dialog-actions">'+marketWatchButton(t,p,on)+'<button type="button" data-market-profile="'+esc(id)+'" data-market-team="'+esc(team)+'">전체 선수 상세정보</button></div>'+(bid||'<p>현재 이적 제안을 할 수 없는 선수입니다.</p>')+'</div>';
+  el.appendChild(dialog);dialog.showModal();
+ }catch(err){dialog.remove();FIFOSDialogs.notice({title:"선수 정보 로딩 오류",kind:"error",copy:err.message});}
 }
 function openRecord(team,id,view=null){
  const s=state.career,l=careerLeague(s),t=byClub(team),p=t?.players.find(x=>x.id===id);
