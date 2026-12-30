@@ -1649,10 +1649,24 @@ function applyConstants(avatar,constants){
     // Open the body towards an approaching pass without reversing the run.
     const bx=b.worldX-p.worldX,bz=b.worldZ-p.worldZ,range=Math.hypot(bx,bz);
     const checking=!scorer&&!keeper&&model.trail?.receiver===p.id&&!release;
-    const turn=checking?clamp(angleDelta(slot.heading,Math.atan2(bx,bz)),-1.15,1.15)*
-      (1-smooth(3,11,range))*(1-.68*smooth(2,6,p.speed)):0;
+    // The chest tracks the pass first. Open only part way at the hips
+    // so the far foot can take the ball without reversing a forward run.
+    const arrival=checking&&!model.trail.cross&&!model.restart&&!tackling&&!falling;
+    const receiveAge=model.trap?.id===p.id&&p.id===b.carrierId?model.trap.age:Infinity;
+    const receiving=receiveAge<.38&&!release&&!keeper&&!tackling&&!falling;
+    const prepare=arrival?(1-smooth(2,10,range))*smooth(.22,.92,range):0;
+    const accept=receiving?1-smooth(.04,.32,receiveAge):0;
+    const exitDrive=receiving?smooth(.06,.22,receiveAge)*(1-smooth(.24,.38,receiveAge))*smooth(.5,3,p.speed):0;
+    const offset=angleDelta(slot.heading,Math.atan2(bx,bz));
+    const turn=checking?clamp(offset,-1.48,1.48)*
+      (arrival?prepare*.68:1-smooth(3,11,range))*(1-.56*smooth(2,6,p.speed)):0;
     const easePose=fresh?1:1-Math.exp(-physicsDt*10);
-    slot.open=(slot.open||0)+(turn-(slot.open||0))*easePose;
+    if(!sameClock||fresh){
+     const old=slot.open||0;
+     // Keep the chosen shoulder when an incoming ball crosses the rear seam.
+     const target=arrival&&Math.abs(offset)>2.7&&old*turn<0?-turn:turn;
+     slot.open=fresh?target:old+clamp((target-old)*easePose*(1-.55*accept),-physicsDt*4,physicsDt*4);
+    }
     const inWall=direct&&!official&&!keeper&&!tackling&&!falling&&freeKickFacing(slot,p.id,direct);
     const delivery=cornerDelivery(release);
     if(corner?.takerId===p.id&&Number.isFinite(corner.yaw)){
@@ -1815,9 +1829,10 @@ function applyConstants(avatar,constants){
     const deadStrike=strike?.restart==="freekick"||strike?.restart==="penalty";
     const shotDrive=strike?.kind==="shot"&&(!strike.restart||deadStrike)&&!strike.volley&&!strike.chip&&
      !tackling&&!falling&&!leaping&&!inWall&&!preparing?(placed?.52:1):0;
-    const loadLeg=shotDrive*smooth(-.39,-.17,age)*(1-smooth(-.17,-.015,age));
-    const swingLeg=shotDrive*smooth(-.045,.105,age)*(1-smooth(.105,.46,age));
-    const braceArm=shotDrive*smooth(-.38,-.09,age)*(1-smooth(.035,.41,age));
+    const passDrive=passKick&&!release.cross&&!release.punt?(release.quick?.18:.34):0;
+    const loadLeg=(shotDrive+passDrive)*smooth(-.39,-.17,age)*(1-smooth(-.17,-.015,age));
+    const swingLeg=(shotDrive+passDrive*.78)*smooth(-.045,.105,age)*(1-smooth(.105,.46,age));
+    const braceArm=(shotDrive+passDrive)*smooth(-.38,-.09,age)*(1-smooth(.035,.41,age));
     const plant=strike?smooth(placed?-.24:-.34,-.07,age)*(1-smooth(.03,placed?.26:.38,age)):0;
     // Kick_R reaches the ball at 0.45s. Shift towards the left support
     // foot and keep the right instep lined up with the recorded contact.
@@ -1842,7 +1857,7 @@ function applyConstants(avatar,constants){
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
     const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
     const shift=(freeRun||runIn&&driving)?slot.drive*smooth(.12,1,slot.runSpeed)*carryWeight:0;
-    slot.avatar.rotation.x=.089*shift+.095*rush+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
+    slot.avatar.rotation.x=.06*accept+.095*exitDrive+.089*shift+.095*rush+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
      .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
       freeRun&&duel?clamp(shield?1.45*slot.lean:-slot.lean+.3*step.look,-.22,.22):0;
@@ -1982,7 +1997,7 @@ function applyConstants(avatar,constants){
      const relative=angleDelta(poseHeading,Math.atan2(bx,bz));
      const attention=smooth(.55,1.8,range)*(1-smooth(8,checking?25:16,range))*
       (1-smooth(1.55,2.65,Math.abs(relative)));
-     const watch=driving?slot.bank*1.7+step.look:clamp(relative,-1.15,1.15)*attention*(checking?.78:.44);
+     const watch=arrival?clamp(relative,-.95,.95)*smooth(.32,1.25,range)*(1-smooth(9,19,range)):driving?slot.bank*1.7+step.look:clamp(relative,-1.15,1.15)*attention*(checking?.78:.44);
      const pitch=driving?.055:clamp(Math.atan2(1.47-b.worldY,Math.max(3,range)),-.24,.15)*attention;
      const blend=1-Math.exp(-Math.min(.12,physicsDt)*(checking?10:7));
      if(fresh||slot.watchYaw==null){slot.watchYaw=watch;slot.watchPitch=pitch;}
@@ -2036,7 +2051,8 @@ function applyConstants(avatar,constants){
      joints[3][0].rotateX(.23*volleyTurn*(coil-follow));
      joints[1][0].rotateX(.13*highBoot+.16*scoopBoot+.43*coil+.31*loadLeg+.065*swingLeg+.16*recoil*shotDrive+follow*(.34*highBoot+.15*Math.abs(wrap)));
      joints[2][0].rotateX(-.16*highBoot-.31*scoopBoot+.09*loadLeg-.07*swingLeg);
-     joints[2][0].rotateY((.34+.24*follow)*wrap);
+     joints[2][0].rotateY((.34+.24*follow)*wrap-.58*passDrive*plant);
+     joints[0][0].rotateZ(.12*passDrive*plant);
      joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.32*wrap*through-.09*wrap*recoil+.18*swingLeg-.12*loadLeg);
      joints[4][0].rotateX(.12*loadLeg-.14*swingLeg-.13*highBoot*follow);
      joints[3][0].rotateZ(.43*highBoot+.23*coil+.32*Math.abs(wrap)+.25*braceArm);
@@ -2293,41 +2309,45 @@ function applyConstants(avatar,constants){
      }
     }else if(hasFieldBalance(slot))clearFieldBalance(slot);
     // Anchor a stud in pitch space, then release as the foot rolls up.
-    const support=(freeRun||passKick)&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
-     (slot.runSpeed>.12||!!passKick||carrier)&&(!budget||featured||pixels>19);
+    const kicking=(passKick||shotDrive>0)&&!leaping&&!inWall&&!sliding;
+    const support=(freeRun||kicking||receiving||arrival||runIn)&&!p.knees&&!official&&!bracing&&!slot.carryPose&&!options.medical&&
+     !leaping&&!sliding&&!scorer&&!model.restart&&(!budget||featured||arrival||receiving||pixels>19);
     if(!support){slot.anchor=null;slot.stepX=slot.stepZ=slot.stepY=0;}
     else{
      const feet=slot.supportFeet??=["footL","footR"].map(n=>slot.avatar.getObjectByName(n));
      const left=sole(feet[0],ray,scale),right=sole(feet[1],handEnd,scale);
      const anchor=fresh||physicsDt>=.14?null:slot.anchor;
-     const side=left.y-right.y<(anchor?.side===0?.009:anchor?-.009:0)*scale?0:1;
+     const side=kicking&&plant>.5&&left.y<right.y+.045*scale?0:left.y-right.y<(anchor?.side===0?.009:anchor?-.009:0)*scale?0:1;
      const point=side===0?left:right;
      const load=1-smooth(.052,.126,point.y/scale);
      const turn=Math.max(slot.cutLoad||0,Math.abs(slot.bank||0)*6);
-     if(load>0&&!carrier&&!passKick){
+     if(load>0&&!kicking&&!runIn&&(!carrier||receiving)){
       // Let the support knee absorb the turn while the boot stays level.
       const ankle=feet[side],knee=ankle.parent,hip=knee.parent;
       const joints=slot.stanceBones??=[];
       const pair=joints[side]??=[hip,knee,ankle].map(j=>[j,j.quaternion.clone()]);
       for(const [j,q] of pair)q.copy(j.quaternion);
       slot.stancePose=pair;
-      const flex=load*(.018+.076*turn+.024*Math.max(0,-slot.drive));
+      const flex=load*(.018+.065*prepare+.115*accept+.042*exitDrive+.076*turn+.024*Math.max(0,-slot.drive));
       hip.rotateX(-flex);knee.rotateX(2*flex);
       ankle.rotateX(-flex+load*clamp(ankle.matrixWorld.elements[5]/scale,-.10,.10)*.42);
       sole(ankle,point,scale);
      }
-     if(!sameClock){
-      const lock=!passKick&&load>.12&&anchor?.side===side&&clock-anchor.clock<.055;
+     if(!sameClock||fresh){
+      const lock=load>.12&&anchor?.side===side&&clock>=anchor.clock&&
+       clock-anchor.clock<(kicking?.038:receiving?.044:.055);
       let x=0,z=0;
       if(lock){
        const ex=anchor.x-point.x,ez=anchor.z-point.z;
-       const gain=load*Math.min(.98,(carrier?.075:.128)*scale/Math.max(.001,Math.hypot(ex,ez)));
+       const gain=load*Math.min(.98,(kicking?.067:receiving?.109:carrier?.075:.128)*scale/Math.max(.001,Math.hypot(ex,ez)));
        x=ex*gain;z=ez*gain;
       }else slot.anchor=load>.55?{side,x:point.x+(slot.stepX||0),z:point.z+(slot.stepZ||0),clock}:null;
       const k=1-Math.exp(-(lock?58:23)*physicsDt);
       slot.stepX=(slot.stepX||0)*(1-k)+k*x;
       slot.stepZ=(slot.stepZ||0)*(1-k)+k*z;
-      const height=clamp(.004*scale-point.y,-.078*scale,.064*scale)*load;
+      // Correct the lowest stud after knee flexion. Preserve flight phases.
+      const floor=Math.min(left.y,right.y);
+      const height=clamp(.003*scale-floor,-.087*scale,.067*scale)*(1-smooth(.064,.145,floor/scale));
       slot.stepY=fresh||height>0?height:(slot.stepY||0)+(height-(slot.stepY||0))*(1-Math.exp(-62*physicsDt));
      }
     }

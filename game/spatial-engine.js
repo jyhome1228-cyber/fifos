@@ -932,8 +932,11 @@
    const carry=.006+(1-control)*.017;
    // Shield from a close marker. Kill the component going into pressure.
    const shield=space&&marker?(p.x-marker.x)*space*control:0;
-   p.firstTouch={dx:dx*scale,dy:dy*scale,duration,
-    push:clamp(b.vx*carry*(1-space*.65)+shield*.14+p.vx*.036*control*(1-space),-.35,.35),
+   // Let the planted leg take the pace before the first push into space.
+   const stride=old.kind==="pass"&&p.vx*p.dir>.5&&space<.4?
+    (.45+.55*control)*(1-space)*clamp(p.vx*p.dir/4,0,1):0;
+   p.firstTouch={dx:dx*scale,dy:dy*scale,duration,stride,
+    push:clamp(b.vx*carry*(1-space*.65)+shield*.14+p.dir*.12*stride+p.vx*.036*control*(1-space),-.35,.35),
     open:clamp(b.vy*carry+side*control*.36+p.vy*.035*(1-space),-.42,.42)};
   }
   b.owner=p.id;b.side=p.side;b.flight=null;b.vx=b.vy=b.vz=b.z=0;p.hold=0;p.burstUntil=0;p.evade=p.cutOffset=0;p.think=.15+hash(p.id+"control")*.22;Object.assign(b,foot(p));}
@@ -2628,7 +2631,9 @@
    // towards the middle instead of aiming at a post in an empty net.
    const rounded=!g||depth(g,g.dir)>c.forward+.2;
    const inside=rounded?.8:clamp(2.55+.23*settled-Math.abs(projected)*.15,1.65,2.78);
-   const placed=sign*inside+error*spread*w.dispersion*(.61-.09*settled);
+   const rush=clamp((Math.hypot(p.vx,p.vy)-3)/4+Math.abs(p.vy)*.085,0,1);
+   const instability=rounded?0:rush*clamp((99-accuracy)/30,.28,1);
+   const placed=sign*inside+error*spread*w.dispersion*(.61-.09*settled+.23*instability);
    // Keep composed finishes on the exposed side when the keeper commits.
    // Lateral error can still beat the post from tight or pressured angles.
    const margin=clamp((Math.abs(projected)-.35)/1.5,0,1);
@@ -2638,7 +2643,7 @@
    // wide or cutting back through a committed keeper on a clean break.
    const rushed=sign*(point.y-34);
    const target=lerp(rushed,sign*finish,rounded?1:.16+.84*settled);
-   const outer=target>3.05?3.05+(target-3.05)*.66:target;
+   const outer=target>3.05?3.05+(target-3.05)*(.66+.16*instability):target;
    point.y=34+sign*clamp(outer,rounded?-2:margin*.75,4.25);
   }else if(!set&&!one&&!sitter&&d<19){
    // Keep mishits outside the post without sending a close effort
@@ -2970,7 +2975,9 @@
    // A feint loads the standing leg before the short acceleration past
    // the marker. The usual agility, fatigue and acceleration limits apply.
    const plant=p.duel?.kind==="feint"&&p.hold-p.duel.start<.22?.8:p.duel?.kind==="shield"?.87:p.hold<p.burstUntil?1.14:1;
-   const sprint=b.flight?.rebound&&p===chasers[p.side]?1+.10*clamp((distance(p,b)-.7)/2,0,1):owner===p?plant*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:(p===press||p===support)&&(p.detail.pressing==="high"||p===press&&individual?.press)&&distance(p,b)>4?1.06:1);
+   const touchLoad=owner===p&&p.firstTouch?.stride?p.firstTouch.stride*
+    (-.11*(1-ease(p.hold/.21))+.075*ease((p.hold-.18)/.19)*(1-ease((p.hold-.48)/.36))):0;
+   const sprint=b.flight?.rebound&&p===chasers[p.side]?1+.10*clamp((distance(p,b)-.7)/2,0,1):owner===p?plant*(1+touchLoad)*(1+.03*mentality(p.tactic))*(1-cut*clamp(.21-skillDelta(p.dribble)*.004,.1,.32)):(breaking?1.04:(p===press||p===support)&&(p.detail.pressing==="high"||p===press&&individual?.press)&&distance(p,b)>4?1.06:1);
    // Raw pace still applies to off-ball runs. When carrying the ball,
    // the exceptional pace bonus tapers alongside close control rather
    // than stacking both elite attributes at full speed.
