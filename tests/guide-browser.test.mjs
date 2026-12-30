@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 const widths=[1440,1280,1024,900,768,390,320];
 const ids=['start','account','squad','match','growth','season','faq'];
 try {
@@ -13,7 +13,9 @@ try {
   assert.ok(response?.ok());
   await page.locator('.guide-page main').waitFor();
   assert.equal(await page.locator('.guide-sidebar nav a').count(),ids.length);
-  assert.equal((await page.locator('.guide-leagues dt,.guide-leagues dd').allTextContents()).join(' '),'잉글랜드 3부 독일 2부 프랑스 2부 이탈리아 2부');
+  assert.equal((await page.locator('.guide-leagues dt,.guide-leagues dd').allTextContents()).join(' '),'국가 잉글랜드 리그 3부 구단 18팀 정규 시즌 34경기');
+  assert.equal(await page.locator('.guide-reward a').getAttribute('href'),'../events/#career-reward');
+  assert.deepEqual(await page.locator('.guide-reward dd').allTextContents(),['1,000 EP','300 EP','450 EP']);
   const rules=await page.locator('#growth').textContent();
   assert.match(rules,/5장/);assert.match(rules,/-3부터 \+10/);assert.match(rules,/67–80/);
   assert.match(await page.locator('#match').textContent(),/2D 경기/);assert.match(await page.locator('#match').textContent(),/3D 경기/);assert.match(await page.locator('#match').textContent(),/최대 2회/);

@@ -85,7 +85,12 @@ function clubResults(){
  $("club-grid").innerHTML=ts.slice((state.clubPage-1)*36,state.clubPage*36).map(t=>'<a class="club-card" href="#club/'+esc(t.id)+'" style="--club-accent:'+color(t.primaryColor)+'"><div class="crest-stage"><span class="division-tag">'+esc(leagueNation(t.leagueId))+' '+t.division+'부</span>'+crest(t)+'</div><div class="club-body"><div class="club-name">'+esc(t.nameKo||t.name)+'</div><div class="club-ko">'+esc(t.name)+'</div><div class="club-bottom"><span>'+esc(t.city)+' · '+esc(t.foundedYear)+'</span><span class="club-power"><small>전력</small><b class="num">'+(t.strength?.rating!=null?t.strength.rating.toFixed(1):'미정')+'</b></span></div></div></a>').join("")||emptyResults('일치하는 구단이 없습니다.','clubs');
  pager("club-pagination",state.clubPage,max,"data-club-page");
 }
+let lastClubScope;
 function renderClubs(){
+ // Returning from a club keeps the search. A different league or country
+ // must not start with the previous directory's club name as a filter.
+ const scope=filterSuffix();
+ if(lastClubScope!==scope){state.clubSearch="";state.clubPage=1;lastClubScope=scope;}
  app.innerHTML=pageTop("구단 도감",fmt(teams.length)+"개 구단의 엠블럼, 선수단, 경기장과 구단 역사를 확인하세요.")+leagueTabs()+metrics(activeLeague(teams))+'<div class="directory-workspace"><div class="directory-controls club-controls">'+fieldLabel("club-search","구단 검색",'<input class="field" type="search" id="club-search" placeholder="구단명 · 연고지 · 경기장" value="'+esc(state.clubSearch)+'">')+fieldLabel("club-sort","정렬",'<select class="field" id="club-sort">'+[["code","구단 순서"],["power","전력 높은 순"],["year","창단연도 순"],["capacity","경기장 규모 순"]].map(x=>opt(...x,state.clubSort)).join("")+'</select>')+'<button class="plain-button directory-reset" type="button" data-reset-directory="clubs">초기화</button></div><div class="directory-results-head"><div class="result">검색 결과 <strong id="club-count" aria-live="polite"></strong></div></div><div class="grid" id="club-grid"></div><div id="club-pagination" class="pagination"></div></div><p class="caption">전력은 초기 선수 능력치를 바탕으로 한 평가이며 실제 리그 순위가 아닙니다.</p>';
  $("club-search").addEventListener("input",e=>{state.clubSearch=e.target.value;state.clubPage=1;clubResults()});
  $("club-sort").addEventListener("change",e=>{state.clubSort=e.target.value;state.clubPage=1;clubResults()});clubResults();

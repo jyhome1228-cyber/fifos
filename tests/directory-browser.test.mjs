@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 const errors=[];
 const count=async(page,id)=>Number((await page.locator(id).textContent()).replace(/[^0-9]/g,''));
 const geometry=async(page,w)=>{const m=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(m.scroll<=m.viewport+1,JSON.stringify({w,...m}));};
@@ -49,7 +49,7 @@ try{
  await page.locator('#player-search').evaluate(el=>{el.value='zzzz-no-match';el.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await count(page,'#player-count'),0);
  await page.locator('.directory-empty [data-reset-directory]').click();
- assert.equal(await count(page,'#player-count'),7254);
+ assert.equal(await count(page,'#player-count'),8118);
  await page.locator('[data-view-scope="players"][data-player-view="cards"]').click();
  assert.equal(await page.locator('#player-results .player-card').count(),10);
  const columns=await page.locator('#player-results .player-card-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
@@ -81,6 +81,7 @@ try{
  await geometry(page,w);
  await page.goto(base+'/database/#clubs/NED');
  await page.locator('.club-card').first().waitFor();
+ assert.equal(await page.locator('#club-search').inputValue(),'');
  assert.equal(await count(page,'#club-count'),16);
  await page.locator('.club-card[href="#club/NED1-A"]').click();
  await page.locator('#club-roster .pitch-node').first().waitFor();
@@ -101,5 +102,5 @@ try{
  await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('Directory: eight widths, 274-club/7254-player dataset, Netherlands schema regression, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
+ console.log('Directory: eight widths, 306-club/8118-player dataset, Netherlands schema regression, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
 }finally{await browser.close()}

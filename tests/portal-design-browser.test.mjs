@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 const primary=['/','/notices/','/events/','/updates/','/guide/','/database/#clubs/ENG3','/support/','/magazine/'];
-const articles=['ashbourne-fc','callum-westerdale','formation-433','building-the-world','first-season','reading-the-match','five-card-trade','world-of-rivalries'].map(s=>'/magazine/'+s+'/');
+const articles=['leicester-2016','son-heung-min','guardiola-tactics','dortmund-yellow-wall','ajax-academy','milan-derby'].map(s=>'/magazine/'+s+'/');
 const errors=[];
 const widths=[1440,1024,768,390,320];
 async function assertMenuGeometry(page,width){
@@ -72,7 +72,7 @@ try{
     await page.keyboard.press('Escape');assert.equal(await page.locator('.fe-site-menu').getAttribute('aria-expanded'),'false');
    }
    if(path==='/'||path==='/notices/'||path==='/magazine/')await assertMenuGeometry(page,width);
-   if((width===1440||width===390)&&['/','/events/','/updates/','/guide/','/database/#clubs/ENG3','/magazine/','/magazine/callum-westerdale/'].includes(path)){
+   if((width===1440||width===390)&&['/','/events/','/updates/','/guide/','/database/#clubs/ENG3','/magazine/','/magazine/son-heung-min/'].includes(path)){
     await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:'portal-design-qa-'+width+'-'+(path==='/'?'home':path.split('/').filter(Boolean).join('-').replace(/[^a-zA-Z0-9-]/g,'-'))+'.png'});
    }
   }

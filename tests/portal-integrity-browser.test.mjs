@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765',domain='https://forzaeleven.com';
-const paths=['/','/notices/','/events/','/guide/','/updates/','/support/','/database/','/magazine/',...['first-season','reading-the-match','five-card-trade','world-of-rivalries','ashbourne-fc','callum-westerdale','formation-433','building-the-world'].map(s=>'/magazine/'+s+'/')];
-const browser=await chromium.launch({headless:true});
+const paths=['/','/notices/','/events/','/guide/','/updates/','/support/','/database/','/magazine/',...['leicester-2016','son-heung-min','guardiola-tactics','dortmund-yellow-wall','ajax-academy','milan-derby'].map(s=>'/magazine/'+s+'/')];
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 const local=u=>base+u.pathname+u.search;
 const asURL=(v,path)=>new URL(v,domain+path);
 const sameHost=u=>u.origin===domain;
@@ -26,6 +26,21 @@ try{
  for(const path of [...paths,'/game/','/404.html']){
   const r=await page.request.get(base+path);assert.ok(r.ok(),path);sources[path]=await r.text();
  }
+ // Keep old bookmarks working after the magazine refresh. Inspect the
+ // redirect document without sending a local test browser to production.
+ for(const slug of ['first-season','reading-the-match','five-card-trade','world-of-rivalries','ashbourne-fc','callum-westerdale','formation-433','building-the-world']){
+  const legacy=await page.request.get(base+'/magazine/'+slug+'/');
+  assert.ok(legacy.ok(),slug);
+  const route=await page.evaluate(source=>{
+   const doc=new DOMParser().parseFromString(source,'text/html');
+   return {url:doc.querySelector('[rel=canonical]')?.getAttribute('href'),
+    refresh:doc.querySelector('meta[http-equiv=refresh]')?.content,
+    robots:doc.querySelector('meta[name=robots]')?.content};
+  },await legacy.text());
+  assert.ok(route.robots?.includes('noindex'),slug);
+  assert.equal(route.refresh,'0;url='+route.url,slug);
+  assert.ok(paths.some(p=>p.startsWith('/magazine/')&&p!='/magazine/'&&domain+p===route.url),slug);
+ }
  // Parse source HTML, not the JavaScript-rendered DOM: crawlers and link previews must get useful metadata.
  const parsed=await page.evaluate(sources=>Object.fromEntries(Object.entries(sources).map(([path,source])=>{
   const doc=new DOMParser().parseFromString(source,'text/html');
@@ -35,7 +50,7 @@ try{
   }));
   return [path,{title:doc.title,lang:doc.documentElement.lang,h1:[...doc.querySelectorAll('h1')].map(e=>e.textContent.trim()),canon:[...doc.querySelectorAll('link[rel=canonical]')].map(e=>e.getAttribute('href')),metas,ids:[...doc.querySelectorAll('[id]')].map(e=>e.id),links:[...doc.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')),launch:[...doc.querySelectorAll('a[data-game-launch]')].map(e=>[e.getAttribute('href'),e.getAttribute('target')]),schemas:[...doc.querySelectorAll('script[type="application/ld+json"]')].map(e=>JSON.parse(e.textContent)),assets}];
  })),sources);
- const titles=new Set(),descs=new Set(),assets=new Set(),share=new Set();
+ const titles=new Set(),descs=new Set(),assets=new Set(),share=new Map();
  let linkCount=0;
  function validateLink(href,path){
   const u=asURL(href,path);if(!sameHost(u))return;
@@ -56,8 +71,13 @@ try{
   assert.ok(m.robots[0].includes('index')&&!m.robots[0].includes('noindex'));
   assert.equal(m['og:url'][0],domain+path);assert.equal(m['og:title'][0],d.title);assert.equal(m['og:description'][0],m.description[0]);
   assert.equal(m['twitter:title'][0],d.title);assert.equal(m['twitter:description'][0],m.description[0]);assert.equal(m['twitter:image'][0],m['og:image'][0]);
-  assert.equal(m['twitter:card'][0],'summary_large_image');assert.equal(m['og:image:type'][0],'image/jpeg');assert.equal(m['og:image:width'][0],'1200');assert.equal(m['og:image:height'][0],'630');
-  const img=asURL(m['og:image'][0],path);assert.ok(sameHost(img)&&img.pathname.endsWith('.jpg'));share.add(img.pathname);
+  assert.equal(m['twitter:card'][0],'summary_large_image');assert.equal(m['og:image:type'][0],'image/jpeg');const dimensions=[Number(m['og:image:width'][0]),Number(m['og:image:height'][0])];
+  // Magazine posts share the original editorial JPEG. All branded previews
+  // remain 1200x630. Verify declared dimensions against the actual file below.
+  if(path.startsWith('/magazine/'))assert.ok(dimensions.every(n=>Number.isInteger(n)&&n>=600),path);
+  else assert.deepEqual(dimensions,[1200,630],path);
+  const img=asURL(m['og:image'][0],path);assert.ok(sameHost(img)&&img.pathname.endsWith('.jpg'));if(share.has(img.pathname))assert.deepEqual(share.get(img.pathname),dimensions);
+  share.set(img.pathname,dimensions);
   if(path!=='/'){
    const crumb=d.schemas.find(x=>x['@type']==='BreadcrumbList');assert.ok(crumb,path);const list=crumb.itemListElement;
    assert.equal(list[0].item,domain+'/');assert.equal(list.at(-1).item,domain+path);
@@ -82,7 +102,7 @@ try{
  for(const route of ['/game/tests/','/game/3d-test/','/tests/','/docs/','/scripts/'])assert.ok(robots.includes('Disallow: '+route));
  const llms=await (await page.request.get(base+'/llms.txt')).text();
  for(const u of llms.match(/https:\/\/forzaeleven\.com\/[^\s)\]]*/g)||[])validateLink(u,'/');
- for(const u of share){const res=await page.request.get(base+u);assert.ok(res.ok(),u);assert.deepEqual(jpegSize(await res.body()),[1200,630],u);}
+ for(const [u,size] of share){const res=await page.request.get(base+u);assert.ok(res.ok(),u);assert.deepEqual(jpegSize(await res.body()),size,u);}
  const resources=[...assets];for(let i=0;i<resources.length;i+=10){
   await Promise.all(resources.slice(i,i+10).map(async p=>{const res=await page.request.head(base+p);assert.ok(res.ok(),p+' HTTP '+res.status());}));
  }
