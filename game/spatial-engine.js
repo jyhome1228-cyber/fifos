@@ -1750,7 +1750,8 @@
   if(move&&move.kind!=="shield"){
    const u=(p.hold-move.start)/(move.duration??.7);
    // A shoulder dip loads the planted leg before the outside touch.
-   const transfer=move.shoulder?ease((u-.17)/.20):move.kind==="feint"?ease((u-.10)/.21):1;
+   const quickPlant=clamp((p.dribble-88)/10,0,1);
+   const transfer=move.shoulder?ease((u-.17+.048*quickPlant)/.20):move.kind==="feint"?ease((u-.10)/.21):1;
    move.weight=clamp(Math.min(.58+u*4,(1-u)*4),0,1);
    move.dx=p.dir*lerp(.27,.59,transfer);
    move.dy=move.side*lerp(move.shoulder?-.31:-.22,.67,transfer);
@@ -2330,7 +2331,7 @@
      const behind=clamp(bd*.25,3,6.5);
      return {x:fx(Math.max(3,bd-behind),d),y:lerp(b.y,34,.44)};
     }
-    const behind=clamp(bd*.22,3,5.5);
+    const behind=clamp(bd*.26,3.25,6);
     return {x:fx(Math.max(2,bd-behind),d),y:clamp(lerp(b.y,34,.23)+Math.sign(b.y-(press?.y??p.y))*1.1,3,H-3)};
    }
    if(owner&&(p.detail.pressing==="high"||flow(w,p.side).press>.42)&&(row>1||bd>34)&&distance(p,b)<21){
