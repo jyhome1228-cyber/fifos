@@ -9,8 +9,7 @@ try{
  for(const [name,viewport] of modes){
   const page=await browser.newPage({viewport,isMobile:name==='mobile',hasTouch:name==='mobile',reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const btn=label=>page.getByRole('button',{name:label,exact:true});
-  const local=page.locator('[data-account-action="local"]'),resume=page.locator('.career-slot-open[data-save]').filter({hasText:'히든스킬 QA'}),newCareer=page.locator('[data-action="new"]').first();
+  const local=page.locator('[data-account-action="local"]'),resume=page.locator('.career-slot-open[data-save]').first(),newCareer=page.locator('[data-action="new"]').first();
   async function start(){
    await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
    const marker=process.env.HS_QA_VERSION;
@@ -27,20 +26,48 @@ try{
    if(await local.isVisible())await local.click({timeout:45000});
    await newCareer.click({timeout:45000});
    await page.locator('#manager').fill('히든스킬 QA');
-   await btn('프로필 선택').click({timeout:30000});
-   await page.getByRole('button',{name:/마커스 휘트필드/}).click();
-   await btn('감독 선택 완료').click({timeout:30000});
-   await page.getByRole('button',{name:/애슈본 FC/}).click({timeout:30000});
-   await btn('이 구단 선택').click();await btn('커리어 시작').click();
+   await page.locator('[data-action="next"]').click();
+   await page.locator('[data-coach="COACH001"]').click();
+   await page.locator('[data-action="next"]').click();
+   await page.locator('[data-club="ENG3-A"]').click();
+   await page.locator('[data-action="next"]').click();
+   await page.locator('[data-action="start"]').click();
+   await page.locator('.coach-guide [data-onboard-tour="done"]').click({timeout:60000});
    await page.locator('.career-nav [data-tab="squad"]').waitFor({timeout:45000});
   }
   async function menu(){
    await page.locator('.career-nav [data-tab="squad"]').click({timeout:30000});
+   await page.locator('[data-board-group="start"]').waitFor({state:'attached'});
+   const expected=await page.locator('[data-board-group]').evaluateAll(groups=>Object.fromEntries(groups.map(g=>[
+    g.dataset.boardGroup,Array.from(g.querySelectorAll('[data-squad-select]'),p=>p.dataset.squadSelect)
+   ])));
    const tab=page.locator('.career-subnav [data-tab="hidden-skills"]');
    await tab.waitFor();assert.equal(await tab.innerText(),'히든 스킬');
    await tab.click();
    await page.locator('.hs-management').waitFor();
-   assert.ok(await page.locator('.hs-roster-row').count()>=11);
+   const ids=await page.locator('[data-hs-group]').evaluateAll(groups=>Object.fromEntries(groups.map(g=>[
+    g.dataset.hsGroup,Array.from(g.querySelectorAll('[data-hidden-player]'),p=>p.dataset.hiddenPlayer)
+   ])));
+   assert.deepEqual(ids,expected,'skills match the current squad list');
+   assert.equal(ids.start.length,11);
+   const all=Object.values(ids).flat();
+   assert.equal(new Set(all).size,all.length);
+   for(const key of ['start','bench','reserve','all']){
+    const button=page.locator('[data-hs-filter="'+key+'"]');
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'),'true');
+    const visible=await page.locator('.hs-roster-row:visible [data-hidden-player]').evaluateAll(nodes=>nodes.map(n=>n.dataset.hiddenPlayer));
+    assert.deepEqual(visible,key==='all'?all:ids[key]);
+    assert.equal(currency(await button.innerText()),visible.length);
+   }
+   const search=page.locator('[data-hs-search]');
+   await search.fill('gk');
+   const positions=await page.locator('.hs-roster-row:visible small b').allInnerTexts();
+   assert.ok(positions.length&&positions.every(p=>p==='GK'));
+   await search.fill('없는선수이름');
+   assert.ok(await page.locator('[data-hs-result]').isVisible());
+   await search.clear();
+   assert.equal(await page.locator('.hs-roster-row:visible').count(),all.length);
   }
   async function resumeCareer(){
    await page.reload({waitUntil:'domcontentloaded'});
@@ -108,10 +135,28 @@ try{
   assert.ok((await reopen.innerText()).includes(selected));
   await resumeCareer();await page.locator('.hs-roster-row [data-hidden-player='+JSON.stringify(id)+']').click();
   assert.equal(await ep(),firstEP-spent);assert.ok((await dialog.locator('.hs-slot').first().innerText()).includes(selected));
-  await dialog.locator('[data-close]').click();await page.locator('.career-nav [data-tab="training"]').click();
+  await dialog.locator('[data-close]').click();await page.locator('.career-subnav [data-tab="training"]').click();
   assert.equal(await page.locator('.growth-detail > .hs-open').count(),0);
+  // Check the same club in the opening league table before closing this career.
+  await page.locator('[data-open-menu]').click();
+  await page.locator('dialog[open] [data-tab="standings"]').click();
+  const table=page.locator('#rank-table');
+  await table.waitFor();
+  assert.equal(await table.locator('tr.my-club[data-book="ENG3-A"]').count(),1);
+  assert.ok(await page.locator('.league-focus').getByText('개막 전').isVisible());
+  const detail=page.locator('.rank-board [data-stats-columns]');
+  const columns=table.locator('tbody tr:first-child td:visible');
+  assert.equal(await columns.count(),name==='mobile'?5:11);
+  if(name==='mobile'){
+   await detail.click();
+   assert.equal(await columns.count(),11);
+   assert.ok(await table.evaluate(t=>t.parentElement.scrollWidth<=t.parentElement.clientWidth+1));
+   await detail.click();
+   assert.equal(await columns.count(),5);
+  }
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.deepEqual(errors,[]);
-  console.log('PASS '+name+' '+viewport.width+'px '+base+': EP '+firstEP+' -> '+(firstEP-spent)+'; 3 candidates rerolled, cancel safe, reload preserves choices and equipped skill; responsive width verified');
+  console.log('PASS '+name+' '+viewport.width+'px '+base+': EP '+firstEP+' -> '+(firstEP-spent)+'; 3 candidates rerolled, cancel safe, reload preserves choices and equipped skill; squad filters, search and league table verified');
   await page.close();
  }
 }finally{await browser.close();}
