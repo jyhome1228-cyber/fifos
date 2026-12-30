@@ -70,8 +70,8 @@
  #game-app .coach-dock-open{min-height:44px}
  #game-app dialog.coach-tour-dialog .coach-guide.om-welcome{padding:15px;gap:10px}
  #game-app .coach-tour-person .assistant-face{width:54px;height:54px}
- #game-app dialog.coach-tour-dialog .coach-speech{padding:12px}
- #game-app dialog.coach-tour-dialog .coach-guide-copy h2{font-size:17px}
+ 
+ 
  #game-app dialog.coach-tour-dialog .coach-guide-copy p{font-size:13px}
  #game-app dialog.coach-tour-dialog .coach-guide-actions .om-tour-skip{min-height:44px}
 }
