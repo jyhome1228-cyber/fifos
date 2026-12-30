@@ -110,8 +110,8 @@
       "path": "public/assets/players/ger4/J-03.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 407862,
-      "sha256": "539658f4cacac7028d755717e276800de53bafefbb1d2b894174d46bbb6c61cf"
+      "bytes": 413714,
+      "sha256": "4125262e7ef062a854598bd9b7baaca2222f29ef0d73602ff2433b3dc1cab9dc"
     }
   ],
   "players": [
@@ -1286,7 +1286,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
       "portraitPose": "gloved ball hold and wave"
     },
@@ -1348,7 +1348,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
       "portraitPose": "side gaze"
     },
@@ -1410,7 +1410,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
       "portraitPose": "downward laughing gaze"
     },
@@ -1472,7 +1472,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
       "portraitPose": "open palm"
     },
@@ -1534,7 +1534,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
       "portraitPose": "double fist"
     },
@@ -1597,7 +1597,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
       "portraitPose": "thumb over shoulder"
     },
@@ -1627,23 +1627,23 @@
       "heightCm": 178,
       "weightKg": 70,
       "preferredFoot": "L",
-      "haircut": 1,
+      "haircut": 7,
       "appearance": {
-        "haircut": 1,
-        "hairStyle": "crew",
+        "haircut": 7,
+        "hairStyle": "curls",
         "facialHair": "clean shaven",
         "bald": false,
         "skinRgb": [
-          180,
-          136,
-          118
+          186,
+          133,
+          117
         ],
         "hairRgb": [
-          183,
-          154,
-          137
+          98,
+          66,
+          41
         ],
-        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
       "portrait": {
         "path": "public/assets/players/ger4/J-03.webp",
@@ -1659,9 +1659,9 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
-      "portraitPose": "upward gaze"
+      "portraitPose": "looking down smile"
     },
     {
       "id": "GER4-J-26",
@@ -1722,7 +1722,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
       "portraitPose": "arms folded with open palm"
     },
@@ -1785,7 +1785,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "539658f4caca"
+        "assetVersion": "4125262e7ef0"
       },
       "portraitPose": "running stance smile"
     }

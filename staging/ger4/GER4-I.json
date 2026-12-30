@@ -96,8 +96,8 @@
       "path": "public/assets/players/ger4/I-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 413036,
-      "sha256": "ab754ab971a6b93148f3b2d5108c10b206a6df1693260c5f308391957b9991de"
+      "bytes": 422520,
+      "sha256": "58c58d0274fd1f9d8aaf6a22b37a3a290211a20af32975b87026a9a31439b5ee"
     },
     {
       "path": "public/assets/players/ger4/I-02.webp",
@@ -170,7 +170,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
       "portraitPose": "gloved ball hold"
     },
@@ -200,23 +200,23 @@
       "heightCm": 188,
       "weightKg": 86,
       "preferredFoot": "R",
-      "haircut": 0,
+      "haircut": 19,
       "appearance": {
-        "haircut": 0,
-        "hairStyle": "crop",
-        "facialHair": "full beard",
-        "bald": true,
+        "haircut": 19,
+        "hairStyle": "bob",
+        "facialHair": "light stubble",
+        "bald": false,
         "skinRgb": [
-          187,
-          133,
-          114
+          197,
+          145,
+          132
         ],
         "hairRgb": [
-          35,
-          30,
-          29
+          84,
+          65,
+          56
         ],
-        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
       "portrait": {
         "path": "public/assets/players/ger4/I-01.webp",
@@ -232,9 +232,9 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
-      "portraitPose": "arms folded"
+      "portraitPose": "palm out"
     },
     {
       "id": "GER4-I-03",
@@ -294,7 +294,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
       "portraitPose": "hand on hip side gaze"
     },
@@ -356,7 +356,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
       "portraitPose": "side point"
     },
@@ -418,7 +418,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
       "portraitPose": "upward side gaze"
     },
@@ -481,7 +481,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
       "portraitPose": "leaning smile"
     },
@@ -544,7 +544,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
       "portraitPose": "fist celebration"
     },
@@ -607,7 +607,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
       "portraitPose": "double fist celebration"
     },
@@ -670,7 +670,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "ab754ab971a6"
+        "assetVersion": "58c58d0274fd"
       },
       "portraitPose": "running stance"
     },

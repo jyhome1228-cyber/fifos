@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Meisterliga 4">
+<title>Meisterliga 4</title>
+<path d="M200 15 355 72V248Q355 321 200 385 45 321 45 248V72Z" fill="#2B302F" stroke="#B38B62" stroke-width="9" stroke-linejoin="round"/>
+<path d="M65 86 200 36 335 86V248Q335 310 200 362 65 310 65 248Z" fill="none" stroke="#E4D3B5" stroke-width="2"/>
+<path d="M93 135 200 85 307 135 290 151 200 110 110 151Z" fill="#B38B62"/>
+<path d="M204 157H239L165 238H219V199H250V238H269V267H250V298H219V267H128V241Z" fill="#F4EFE6"/>
+<path d="M136 309H179V316H136Z" fill="#141414"/><path d="M179 309H222V316H179Z" fill="#B33D37"/><path d="M222 309H265V316H222Z" fill="#D9B25B"/>
+<text x="200" y="331" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="15" letter-spacing="1.1" fill="#E4D3B5">MEISTERLIGA</text>
+</svg>

@@ -96,8 +96,8 @@
       "path": "public/assets/players/ger4/N-01.webp",
       "width": 1254,
       "height": 1254,
-      "bytes": 409620,
-      "sha256": "c4148a2c67fdb8493b4c062cb96e5196464c083fcb13ae3980bd0262fb7f779c"
+      "bytes": 408286,
+      "sha256": "2f5bd00437436693e3538b1b62b2625ebf31c8ed4fc982be03031fa2918cdb65"
     },
     {
       "path": "public/assets/players/ger4/N-02.webp",
@@ -170,7 +170,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
       "portraitPose": "gloved ball hold head down"
     },
@@ -232,7 +232,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
       "portraitPose": "arms folded"
     },
@@ -294,7 +294,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
       "portraitPose": "raised palm"
     },
@@ -356,7 +356,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
       "portraitPose": "hand to chest smile"
     },
@@ -418,7 +418,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
       "portraitPose": "turned shoulders"
     },
@@ -481,7 +481,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
       "portraitPose": "open palm"
     },
@@ -544,7 +544,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
       "portraitPose": "running stance"
     },
@@ -575,23 +575,23 @@
       "heightCm": 186,
       "weightKg": 81,
       "preferredFoot": "R",
-      "haircut": 11,
+      "haircut": 1,
       "appearance": {
-        "haircut": 11,
-        "hairStyle": "bun",
-        "facialHair": "full beard",
+        "haircut": 1,
+        "hairStyle": "crew",
+        "facialHair": "light stubble",
         "bald": false,
         "skinRgb": [
-          225,
-          175,
-          166
+          213,
+          168,
+          152
         ],
         "hairRgb": [
+          113,
           94,
-          64,
-          46
+          78
         ],
-        "source": "CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
       },
       "portrait": {
         "path": "public/assets/players/ger4/N-01.webp",
@@ -607,9 +607,9 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
-      "portraitPose": "fist shout"
+      "portraitPose": "open palm laugh"
     },
     {
       "id": "GER4-N-09",
@@ -670,7 +670,7 @@
         },
         "sheetWidth": 1254,
         "sheetHeight": 1254,
-        "assetVersion": "c4148a2c67fd"
+        "assetVersion": "2f5bd0043743"
       },
       "portraitPose": "side point smile"
     },
