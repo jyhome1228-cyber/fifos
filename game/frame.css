@@ -1,11 +1,21 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 body.game{
- --frame-font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
- --frame-base:#11243b;--frame-raised:#203b59;--frame-paper:#fff;--frame-bg:#edf1f5;--frame-line:#d5dfe8;--frame-blue:#168ddb;--utility-height:58px;
- --frame-pad:clamp(16px,2.4vw,44px);font-family:var(--frame-font);font-variant-numeric:tabular-nums;letter-spacing:-.03em;background:var(--frame-bg)
+ /* UI 2.0: the only source for shared game-shell tokens. Club colors and pitch artwork retain their own tokens. */
+ --fe-ui-font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+ --fe-ui-ink:#132336;--fe-ui-navy:#14283d;--fe-ui-action:#173854;--fe-ui-hover:#294a65;
+ --fe-ui-paper:#fff;--fe-ui-canvas:#eef2f5;--fe-ui-line:#cbd5df;--fe-ui-muted:#52677b;
+ --fe-ui-positive:#226b53;--fe-ui-negative:#963b46;--fe-ui-focus:#3385bd;
+ --fe-ui-radius:4px;--fe-control-radius:var(--fe-ui-radius);--fe-compact-radius:var(--fe-ui-radius);--fe-panel-radius:var(--fe-ui-radius);
+ --fe-ui-label:12px;--fe-ui-body:14px;--fe-ui-section:16px;--fe-ui-identity:20px;--fe-ui-title:24px;
+ --fe-ui-weight-normal:400;--fe-ui-weight-medium:500;--fe-ui-weight-action:600;--fe-ui-weight-strong:700;
+ --fe-ui-space-1:4px;--fe-ui-space-2:8px;--fe-ui-space-3:12px;--fe-ui-space-4:16px;--fe-ui-space-6:24px;--fe-ui-space-8:32px;
+ --fe-ui-control:40px;--fe-ui-touch:44px;--fe-ui-tracking:-.03em;
+ --frame-font:var(--fe-ui-font);
+ --frame-base:var(--fe-ui-navy);--frame-raised:var(--fe-ui-action);--frame-paper:var(--fe-ui-paper);--frame-bg:var(--fe-ui-canvas);--frame-line:var(--fe-ui-line);--frame-blue:#168ddb;--utility-height:58px;
+ --frame-pad:clamp(16px,2.4vw,44px);font-family:var(--frame-font);font-variant-numeric:tabular-nums;letter-spacing:var(--fe-ui-tracking);background:var(--frame-bg)
 }
 .game #game-app{--action:var(--theme-ui,var(--frame-raised));--accent:var(--theme-brand,var(--frame-blue))}
-.game #game-app .career-shell,.game #game-app .career-setup,.game :is(input,button,select,textarea){font-family:var(--frame-font);letter-spacing:-.03em}
+.game #game-app .career-shell,.game #game-app .career-setup,.game :is(input,button,select,textarea){font-family:var(--frame-font);letter-spacing:var(--fe-ui-tracking)}
 .game .game-utility-bar{padding:0 var(--frame-pad);gap:22px;border-bottom:1px solid var(--frame-line);background:white}
 #career-status:not([hidden]){display:flex;align-items:center;gap:20px;min-width:0;flex:1;font-size:14px;color:var(--frame-base)}
 .frame-team{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto}
