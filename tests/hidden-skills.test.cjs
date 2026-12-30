@@ -45,12 +45,12 @@ test("capacity and legend lock",()=>{
   assert.equal(new Set(choices).size,3);assert.ok(!choices.includes(fixed));
  }
 });
-test("24 field skills and six keeper-only skills with stable legacy signatures",()=>{
+test("42 field skills and eight keeper-only skills with stable legacy signatures",()=>{
  const {skills,pool,signature}=ForzaHidden;
  const field=new Set(["CB","CM","ST"].flatMap(position=>pool({position})));
  const keeper=pool({position:"GK"});
- assert.equal(field.size,24);assert.equal(keeper.length,6);
- assert.equal(new Set([...field,...keeper]).size,30);
+ assert.equal(field.size,42);assert.equal(keeper.length,8);
+ assert.equal(new Set([...field,...keeper]).size,50);
  assert.deepEqual([...field,...keeper].sort(),Object.keys(skills).sort());
  for(const position of ["GK","CB","CM","ST"]){
   const p={id:"legend1",collection:"ballon",position};
@@ -70,7 +70,7 @@ test("legend signatures follow the card even outside its natural position",()=>{
 test("unique vectors, team totals, injury time and old reports",()=>{
  const {paths,skills,report}=ForzaHidden;
  assert.deepEqual(Object.keys(paths).sort(),Object.keys(skills).sort());
- assert.equal(new Set(Object.values(paths)).size,30);
+ assert.equal(new Set(Object.values(paths)).size,50);
  const rows=[{id:"a",minutes:90,rating:7,goals:1},{id:"b",minutes:45,rating:6}];
  assert.equal(report({},"home",rows,String),"");
  const m=Array.from({length:45},()=>({}));

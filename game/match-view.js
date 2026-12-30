@@ -571,6 +571,26 @@
    bend:(left?.phase==="bend"?l:0)+(right?.phase==="bend"?r:0),
    burst:(left?.phase==="burst"?l:0)+(right?.phase==="burst"?r:0)};
  }
+ // The engine timestamp, not the wall clock, drives the joint layers.
+ // Read both adjacent samples so a move starting between them is visible
+ // at its actual first tick. No cues or allocations for ordinary strides.
+ function skillCues(a,b,at){
+  let cues;
+  for(const sample of [a,b]){
+   if(!sample.motions)continue;
+   const now=sample.motionClock+(at-sample.step)*.1;
+   for(const m of sample.motions){
+    const age=now-m.time;
+    if(age< -1e-7||age>=m.duration)continue;
+    const prior=cues?.find(c=>c.id===m.id);
+    if(prior){
+     if(m.time>prior.time)Object.assign(prior,m,{age:Math.max(0,age)});
+    }else (cues??=[]).push({...m,age:Math.max(0,age)});
+   }
+   if(a.motions===b.motions)break;
+  }
+  return cues;
+ }
  function spatialFrame(s,minute,progress=0,appearance=null){
   if(s.penaltyScene?.minute===minute)return root.FIFOSPenalty.sample(s.penaltyScene);
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
@@ -946,9 +966,9 @@
    if(won)challenge.slideWin=glide;
    else challenge.slideMiss=glide;
   }
-  if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.relay?"헤더 연결":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
+  if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.keeperHeader?"골키퍼 헤더":release.relay?"헤더 연결":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";
-  else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase="발리 슈팅";
+  else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase=release.shotSkill==="scissorsKick"?"시저스 킥":release.shotSkill==="bicycle"?"바이시클 킥":"발리 슈팅";
   else if(release?.aerial&&!restart&&!e&&release.age>=-.34&&release.age<.4)
    phase=release.age<0&&release.aerial.rivalId?"공중볼 경합":release.kind==="clearance"?"헤더 클리어링":"경합 · 세컨드볼";
   // Replay the exact contact inside a camera interval. Connecting two
@@ -978,6 +998,8 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:!flagPending&&sample.flag===dir};
   });
   const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  if(a.motions||b.motions)model.motions=skillCues(a,b,at);
+  if(restart?.joiningId)model.phase="골키퍼 공격 가담 · 코너킥";
   // Blend the ball-centre offset at the sample edges, including the
   // descent just before a bounce and the handoff to the receiving boot.
   if(seconds&&!discontinuous&&(a.turf||b.turf))

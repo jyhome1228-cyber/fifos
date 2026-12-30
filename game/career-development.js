@@ -85,14 +85,21 @@
   const R=root.FIFOSRoster,L=root.FIFOSLineup,teams=league.teams.filter(t=>t.id!==c.clubId).map(t=>R.withTeam(c,t));if(teams.length<2)return c;
   const index=hash(c.id+"|"+key)%teams.length,buyer=teams[index],strategy=policy(buyer);if(buyer.players.length>=32)return c;
   const positions=[strategy.position,"CB","CM","ST","LB","RB","RW","LW","GK"],current=pos=>Math.max(40,...buyer.players.filter(p=>L.fit(p,pos)>=.95).map(p=>p.overall)),target=positions.sort((a,b)=>current(a)-current(b)-(a===strategy.position?3:0)+(b===strategy.position?3:0))[0];
-  const funds=t=>d.aiBudget[t.id]??(2400+hash(t.id+"budget")%4000),budget=funds(buyer),candidates=[];
+  const funds=id=>d.aiBudget[id]??(2400+hash(id+"budget")%4000),budget=funds(buyer.id),candidates=[];
+  if(teams.every(t=>t.players.length<=20)){
+   const deals=R.aiExchange(c,teams,index,round,funds);
+   if(!deals.length)return c;
+   const [out,incoming]=deals,net=incoming.fee-out.fee;
+   const aiBudget={...d.aiBudget,[incoming.buyer]:funds(incoming.buyer)-net,[incoming.seller]:funds(incoming.seller)+net};
+   return write({...c,leagueDeals:[...(c.leagueDeals||[]),...deals]},{...d,aiBudget});
+  }
   for(const seller of teams){if(seller.id===buyer.id||seller.players.length<=20)continue;
    for(const p of seller.players){if(p.loanOrigin||p.academy||p.specialOrigin||seller.startingXI.includes(p.id)||L.fit(p,target)<.95||p.overall<current(target)-2||seller.players.filter(q=>q.position===p.position).length<2||c.bids?.[p.id]||c.signings?.some(x=>x.player.id===p.id)||c.sales?.some(x=>x.player.id===p.id)||c.leagueDeals?.some(x=>x.player.id===p.id)||root.FIFOSSquadDevelopment?.active(c,p.id))continue;
-    const fee=Math.max(300,Math.round((p.overall-45)**2*2.2/25)*25);if(fee>budget)continue;
+    const fee=R.aiTransferFee(p);if(fee>budget)continue;
     const merit=p.overall-current(target)+(strategy.young?Math.max(0,24-p.age)*.6:Math.max(0,p.age-24)*.15)-fee/2200;candidates.push({p,seller,fee,merit});}}
   candidates.sort((a,b)=>b.merit-a.merit||a.p.id.localeCompare(b.p.id));const x=candidates[0];if(!x)return c;
   const number=Array.from({length:99},(_,i)=>i+1).find(n=>!buyer.players.some(p=>p.shirtNumber===n));if(!number)return c;
-  return write({...c,leagueDeals:[...(c.leagueDeals||[]),{seller:x.seller.id,buyer:buyer.id,player:{...x.p,clubId:buyer.id,shirtNumber:number},fee:x.fee,week:c.market?.week||0,round,strategy:strategy.young?"유망주 영입":"포지션 보강",position:target}]},{...d,aiBudget:{...d.aiBudget,[buyer.id]:budget-x.fee,[x.seller.id]:funds(x.seller)+x.fee}});
+  return write({...c,leagueDeals:[...(c.leagueDeals||[]),{seller:x.seller.id,buyer:buyer.id,player:{...x.p,clubId:buyer.id,shirtNumber:number},fee:x.fee,week:c.market?.week||0,round,strategy:strategy.young?"유망주 영입":"포지션 보강",position:target}]},{...d,aiBudget:{...d.aiBudget,[buyer.id]:budget-x.fee,[x.seller.id]:funds(x.seller.id)+x.fee}});
  }
  function settle(c,t,league,key,fixture){if(!fixture?.report||!key||t?.id!==c.clubId||read(c).receipts[key]||String(key).includes("|cup|"))return c;
   c=openIntake(c,t);const d=read(c),rows=d.intakes[c.season].map(p=>p.status==="candidate"?{...p,sessions:(p.sessions||0)+1}:p);

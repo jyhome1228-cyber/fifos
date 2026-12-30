@@ -177,3 +177,30 @@ test('software holds the same fence through a hitch and releases on completion o
  assert.equal(failed,1);
  assert.equal(deleted,2);
 });
+
+test('high quality bounds a large drawing buffer and keeps ordinary monitors sharp',async()=>{
+ const {manualRatio}=await import('../game/match-3d.mjs');
+ assert.equal(manualRatio(1280,720,1),1);
+ assert.equal(manualRatio(1280,720,2),1.25);
+ for(const [w,h] of [[3840,2160],[5120,1440],[2160,3840]]){
+  const r=manualRatio(w,h,2);
+  assert.ok(r*w<=1920&&Math.round(w*h*r*r)<=2200000);
+ }
+});
+
+test('a rejected GPU fence halts submissions and requests exactly one recovery',async()=>{
+ for(const pipeline of [false,true]){
+  let issued=0,failed=0,released=0;
+  const gl={fenceSync(){issued++;return pipeline&&issued===1?{}:null;},
+   deleteSync(){released++;},clientWaitSync(){throw Error('invalid fence');}};
+  const budget=frameBudget(gl,750,()=>failed++,pipeline);
+  budget.mark(0);budget.mark(1);budget.mark(2);
+  assert.equal(budget.busy(3),true);
+  assert.equal(issued,pipeline?2:1);
+  assert.equal(failed,0);
+  await Promise.resolve();
+  assert.equal(failed,1);
+  budget.release();budget.release();
+  assert.equal(released,pipeline?1:0);
+ }
+});

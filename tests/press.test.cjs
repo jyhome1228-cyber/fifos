@@ -59,3 +59,29 @@ for(const l of leagues){
  assert.equal(report(c,1,{homeGoals:2,report:rated}).press[0].qa.id,"goals");
  assert.equal(report(c,1,{awayGoals:1,report:{timeline:[{side:"away",type:"goal",minute:89}]}}).press[0].qa.id,"concede");
 }
+// The career market must also operate where no club can release a player outright.
+{
+ require("../game/career-development");
+ const D=FIFOSCareerDevelopment,l=leagues.find(l=>l.id==="NED1"),own=l.teams[0];
+ const budgets=n=>Object.fromEntries(l.teams.map(t=>[t.id,n]));
+ const c={...C.createCareer("Coach",l,own.id,"market"),careerDevelopment:{aiBudget:budgets(3000)}};
+ const trade=career=>D.aiTransfer(career,l,"league4",4);
+ const frozen={...c,careerDevelopment:{aiBudget:budgets(0)}};
+ assert.equal(trade(frozen),frozen);
+ const saved=JSON.parse(JSON.stringify(trade(c))),[out,incoming]=saved.leagueDeals;
+ assert.equal(saved.leagueDeals.length,2);
+ assert.equal(out.buyer,incoming.seller);assert.equal(out.seller,incoming.buyer);
+ assert.equal(out.player.position,incoming.player.position);assert.notEqual(out.player.position,"GK");
+ const net=incoming.fee-out.fee,budget=D.read(saved).aiBudget;
+ assert.equal(budget[incoming.buyer],3000-net);assert.equal(budget[incoming.seller],3000+net);
+ const teams=R.withLeague(saved,l).teams,ids=teams=>teams.flatMap(t=>t.players.map(p=>p.id)).sort();
+ assert.deepEqual(ids(teams),ids(l.teams));
+ assert.deepEqual(teams.find(t=>t.id===own.id).players,own.players);
+ for(const t of teams){
+  assert.equal(t.players.length,18);assert.equal(new Set(t.players.map(p=>p.shirtNumber)).size,18);
+  assert.equal(new Set(t.startingXI).size,11);
+  assert.ok(t.startingXI.every(id=>t.players.some(p=>p.id===id)));
+ }
+ const blocked=trade({...c,bids:{[incoming.player.id]:{},[out.player.id]:{}}});
+ assert.ok(!blocked.leagueDeals?.some(x=>x.player.id===incoming.player.id||x.player.id===out.player.id));
+}

@@ -16,7 +16,7 @@ export function resetStrike(slot){
  for(let i=0;i<r.nodes.length;i++)r.nodes[i].quaternion.copy(r.base[i]);
  slot.root.position.copy(r.start);r.used=false;
 }
-export function strikePose(slot,strike,duel,scale){
+export function strikePose(slot,strike,duel,scale,plantIK=false){
  resetStrike(slot);
  // A shot preview can arrive while the player is still selling a fake.
  // Blend back into the real wind-up before its final plant.
@@ -38,10 +38,10 @@ export function strikePose(slot,strike,duel,scale){
  const curl=!!strike?.curl;
  const bend=(power?.18:pass?.078:.128)*brace;
  // Split the knee bend between hip and ankle to keep the sole flat.
- j[s].rotateX(-bend);j[s+1].rotateX(bend*2);j[s+2].rotateX(-bend);
+ if(!plantIK){j[s].rotateX(-bend);j[s+1].rotateX(bend*2);j[s+2].rotateX(-bend);}
  j[6].rotateZ(-sign*brace*(curl?.105:.057));
  j[7].rotateY(sign*((power?.255:.14)*load-(curl?.32:.155)*follow));
- j[sign>0?9:8].rotateZ(sign*(brace*(power?.27:.15)+.13*follow));
+ if(!plantIK)j[sign>0?9:8].rotateZ(-sign*(brace*(power?.27:.15)+.13*follow));
  j[10].rotateY(sign*(.16*follow-.09*load));
  if(fake){
   // A checked swing never samples the impact frame. Tuck the heel,
@@ -75,7 +75,8 @@ export function strikePose(slot,strike,duel,scale){
    j[6].rotateY(sign*(.21*load-.18*follow));
   }
  }
- if(!brace)return;
+ // The dedicated shot solver owns the supporting leg and root together.
+ if(plantIK||!brace)return;
  const ankle=j[s+2];
  ankle.updateWorldMatrix(true,false);
  const m=ankle.matrixWorld.elements;

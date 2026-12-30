@@ -64,6 +64,10 @@
  function trade(c,l,n){
   const R=root.FIFOSRoster,teams=R.withLeague(c,l).teams.filter(t=>t.id!==c.clubId);
   const past=c.leagueDeals||[],moved=new Set([...past,...(c.sales||[])].map(x=>x.player.id));
+  if(teams.every(t=>t.players.length<=18)){
+   const deals=R.aiExchange(c,teams,n*5,n,()=>1300);
+   return deals.length?{...c,leagueDeals:[...past,...deals]}:c;
+  }
   for(const allowStarter of [false,true])for(let i=0;i<teams.length;i++){
    const buyer=teams[(i+n*5)%teams.length];
    if(buyer.players.length>=32)continue;

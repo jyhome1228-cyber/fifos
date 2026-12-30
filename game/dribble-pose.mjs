@@ -261,3 +261,75 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
  }
  return true;
 }
+
+// A strike uses the recorded ball position, not a previous render frame.
+// This also works when seeking to the contact or changing replay speed.
+export function resetStrikePlant(slot){
+ const leg=slot.strikeSupport;
+ if(!leg?.active)return;
+ leg.hip.quaternion.copy(leg.savedHip);
+ leg.knee.quaternion.copy(leg.savedKnee);
+ leg.foot.quaternion.copy(leg.savedFoot);
+ slot.root.position.copy(leg.rest);
+ leg.active=false;
+}
+export function strikePlant(slot,strike,scale,leftFoot){
+ resetStrikePlant(slot);
+ const t=strike.age;
+ const landing=smooth(strike.placed?-.25:-.31,-.117,t);
+ const exit=smooth(.065,strike.placed?.21:.25,t);
+ const weight=landing*(1-exit);
+ if(!weight||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
+ const sign=leftFoot?-1:1;
+ const leg=slot.strikeSupport??={savedHip:Q(),savedKnee:Q(),savedFoot:Q(),rest:V()};
+ if(leg.sign!==sign){
+  leg.sign=sign;
+  leg.foot=slot.avatar.getObjectByName(leftFoot?'footR':'footL');
+  leg.knee=leg.foot.parent;leg.hip=leg.knee.parent;
+  leg.a=leg.knee.position.length();leg.b=leg.foot.position.length();
+ }
+ const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
+ const load=1-smooth(-.09,.08,t),roll=smooth(.027,.175,t);
+ const root=slot.root.position;
+ leg.rest.copy(root);
+ // Settle over the support hip, then move forward over the forefoot.
+ const side=sign*(.022+.024*load),advance=.043*(1-load);
+ root.x+=(sz*side+sx*advance)*weight*scale;
+ root.z+=(sz*advance-sx*side)*weight*scale;
+ root.y-=.031*load*weight*scale;
+ leg.foot.updateWorldMatrix(true,false);
+ ankle.setFromMatrixPosition(leg.foot.matrixWorld);
+ boot.setFromRotationMatrix(frame.extractRotation(leg.foot.matrixWorld));
+ target.setFromAxisAngle(yAxis,strike.yaw+sign*.065).multiply(flat);
+ // Lock the actual forefoot stud on the skinned boot. Its load-bearing
+ // pitch is steeper than the running clip, then the heel leaves first.
+ target.multiply(rotation.setFromAxisAngle(xAxis,.06+.26*roll));
+ offset.set(sign*.015,.1894,.0479).applyQuaternion(target).multiplyScalar(scale);
+ const width=sign*.274,back=strike.chip?.235:.194;
+ desired.set((strike.x-.5)*105+(sz*width-sx*back)*scale,.004*scale,
+             (strike.y-.5)*68-(sx*width+sz*back)*scale).sub(offset);
+ // Take excess reach through the hips instead of hyperextending a knee.
+ fold.setFromMatrixPosition(leg.hip.matrixWorld).sub(desired);
+ const distance=fold.length(),limit=(leg.a+leg.b-.026)*scale;
+ if(distance>limit){
+  // Reach the long final stride mostly horizontally. Limit the vertical
+  // dip so the kicking boot can clear the turf as the ankle swings past.
+  const dy=Math.min(.082*scale,Math.max(0,(distance-limit)*.45));
+  const span=Math.hypot(fold.x,fold.z);
+  const reach=Math.sqrt(Math.max(0,limit*limit-(fold.y-dy)**2));
+  const pull=-weight*Math.min(.26*scale,Math.max(0,span-reach))/Math.max(.001,span);
+  fold.set(fold.x*pull,-weight*dy,fold.z*pull);
+  root.add(fold);ankle.add(fold);
+  leg.hip.updateWorldMatrix(true,false);
+ }
+ desired.lerp(ankle,1-weight);
+ target.slerp(boot,1-weight);
+ // Lift the stud on the last stride. Even when the base running clip is
+ // fully extended, don't let the heel roll push the toe below the turf.
+ // Sample the heel, forefoot and toe from the mesh in boot space.
+ // As the ankle rolls, the lowest stud moves forward along the sole.
+ const m=frame.makeRotationFromQuaternion(target).elements;
+ const low=Math.min(.1011*m[5]+.1283*m[9],.1894*m[5]+.0479*m[9],.224*m[5]+.0124*m[9]);
+ desired.y=Math.max(desired.y,(.002-low+weight*(.26*(1-landing)+.10*exit))*scale);
+ solve(leg,scale);
+}

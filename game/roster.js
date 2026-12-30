@@ -210,6 +210,33 @@
   const minimum=Math.round(price*(starter?(cover>=2 ? .90:.93):(cover>=2 ? .80:.85)));
   return {price,starter,unavailable,minimum};
  }
+ const aiTransferFee=p=>Math.max(300,Math.round((p.overall-45)**2*2.2/25)*25);
+ // At the 18-player floor a sale needs a replacement in the same transaction.
+ // Reuse the two existing transfer records so saves and team snapshots replay both legs.
+ function aiExchange(c,teams,offset,round,funds){
+  const clubs=teams.filter(t=>t.id!==c.clubId&&t.players.length>=18);
+  const moved=new Set([...(c.leagueDeals||[]),...(c.sales||[]),...(c.signings||[])].map(d=>d.player.id));
+  const eligible=p=>p.position!=="GK"&&!p.loanOrigin&&!p.academy&&!p.specialOrigin&&!moved.has(p.id)&&!c.bids?.[p.id]&&!root.FIFOSSquadDevelopment?.active(c,p.id);
+  const reserves=clubs.flatMap(seller=>seller.players.filter(p=>!seller.startingXI.includes(p.id)&&eligible(p)).map(p=>({seller,p})));
+  const leg=(from,to,p,other,fee)=>({seller:from.id,buyer:to.id,player:{...p,clubId:to.id,shirtNumber:other.shirtNumber},
+   cover:other.id,replaces:other.id,fee,round,week:c.market?.week||0,strategy:"동일 포지션 맞교환",position:p.position});
+  for(let i=0;i<clubs.length;i++){
+   const buyer=clubs[(i+offset)%clubs.length];
+   const starters=buyer.players.filter(p=>buyer.startingXI.includes(p.id)&&eligible(p)).sort((a,b)=>a.overall-b.overall);
+   for(const weak of starters){
+    const credit=aiTransferFee(weak);
+    for(const {seller,p} of reserves){
+     if(seller===buyer||p.position!==weak.position)continue;
+     const gain=p.overall-weak.overall;
+     if(gain<1||gain>12)continue;
+     const fee=aiTransferFee(p);
+     if(fee<credit||fee-credit>funds(buyer.id))continue;
+     return [leg(buyer,seller,weak,p,credit),leg(seller,buyer,p,weak,fee)];
+    }
+   }
+  }
+  return [];
+ }
  // Stable across re-opening the dialog and saved negotiations.
  function negotiation(c,own,t,p,teams,years,week=c.market?.week||0){
   const q=quote(c,t,p);
@@ -264,5 +291,5 @@
   return {...c,bids,...(root.ClubDesk?{contracts:{...c.contracts,[id]:{years,wage,renewedSeason:null}}}:{}),lineup:root.FIFOSDiscipline.plan(roster,c.lineup,c.discipline,c.fitness),
    signings:[...(c.signings||[]),{seller,fee:old.fee,player,week,years,wage}]};
  }
- root.FIFOSRoster={baseTeam,reconcileOffice,LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bid,quote,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
+ root.FIFOSRoster={baseTeam,reconcileOffice,LEGEND_MARKET,marketLegend,signMarketLegend,negotiation,bid,quote,aiTransferFee,aiExchange,offerRound,trade,recruits,withTeam,withLeague,register,registerMany,returnToCards,archived,clubCards,effective,setCatalog};
 })(globalThis);

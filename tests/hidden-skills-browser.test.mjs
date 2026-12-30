@@ -90,11 +90,25 @@ try{
    }
   }
   await start();await menu();await checkFits();
+  const keeper=page.locator('.hs-roster-row').filter({hasText:/GK · OVR/}).first().locator('[data-hidden-player]');
+  await keeper.click();
+  const keeperGuide=page.locator('.hs-dialog[open] .hs-guide');
+  await keeperGuide.locator('summary').click();
+  assert.equal(await keeperGuide.locator('div').count(),8);
+  assert.match(await keeperGuide.innerText(),/골키퍼 돌격/);
+  assert.match(await keeperGuide.innerText(),/90분/);
+  assert.ok(await keeperGuide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.locator('.hs-dialog[open] [data-close]').click();
   const target=page.locator('.hs-roster-row').filter({hasText:/ST · OVR/}).first().locator('[data-hidden-player]');
   const id=await target.getAttribute('data-hidden-player');
   assert.ok(id);
   await target.click();
   const dialog=page.locator('.hs-dialog[open]');
+  const guide=dialog.locator('.hs-guide');
+  await guide.locator('summary').click();
+  for(const title of ['파워 헤더','시저스 킥','플립플랩'])assert.ok((await guide.innerText()).includes(title));
+  assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await guide.locator('summary').click();
   const ep=async()=>currency(await dialog.locator('.hs-wallet > div:last-child b').innerText());
   const tickets=async()=>await dialog.locator('.hs-wallet > div:first-child b').innerText();
   const headerEP=async()=>currency(await page.locator('.frame-ep').innerText());
