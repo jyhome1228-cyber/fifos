@@ -4,7 +4,11 @@ require("../data/player-profiles.js");
 for(const x of ["engine","lineup","fitness","discipline","growth","enhancement","player-packs","roster","mindset","club-desk","career-journey","competitions"])require("../game/"+x+".js");
 const C=FIFOSCore,R=FIFOSRoster,P=FIFOSPlayerPacks,J=FIFOSJourney;
 const raw=C.FILES.map(f=>require("../data/"+f+".json")),world=C.world(raw.map(FORZAPlayerProfiles.enrichLeague));
-const dutch=world.find(l=>l.id==="NED1"),a=dutch.teams[0],en=world.find(l=>l.id==="ENG3"),club=en.teams[0],newPlayers=a.players.filter(p=>p.rosterExpansion);
+const dutch=world.find(l=>l.id==="NED1"),en=world.find(l=>l.id==="ENG3"),club=en.teams[0];
+const expanded=dutch.teams.filter(t=>t.players.some(p=>p.rosterExpansion));
+assert(expanded.some(t=>t.id==="NED1-A"));assert(expanded.some(t=>t.id==="NED1-B"));
+for(const a of expanded){
+const newPlayers=a.players.filter(p=>p.rosterExpansion);
 assert.equal(a.players.length,27);assert.equal(newPlayers.length,9);assert.equal(a.players.filter(p=>p.position==="GK").length,3);
 assert.equal(new Set(a.players.map(p=>p.shirtNumber)).size,27);assert.equal(new Set(a.players.map(p=>p.id)).size,27);
 assert.equal(a.startingXI.length,11);assert.equal(a.bench.length,7);assert(a.startingXI.concat(a.bench).every(id=>!newPlayers.some(p=>p.id===id)));
@@ -17,7 +21,7 @@ assert.equal(require("../data/portrait-manifest.json").files.find(x=>x.path===at
 const norm=x=>x.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
 const all=world.flatMap(l=>l.teams.flatMap(t=>t.players)).concat(require("../data/special-players.json").players);
 newPlayers.forEach((p,i)=>{
- assert.equal(p.id,"NED1-A-"+(i+19));assert.equal(p.age,FORZAPlayerProfiles.ageAt(p.birthDate));assert(!p.legacySourceId);
+ assert.equal(p.id,a.id+"-"+(i+19));assert.equal(p.age,FORZAPlayerProfiles.ageAt(p.birthDate));assert(!p.legacySourceId);
  assert.equal(p.portrait.path,atlas);assert.equal(p.portrait.assetVersion,hash.slice(0,12));
  assert.deepEqual(p.portrait.crop,{x:i%3*418,y:Math.floor(i/3)*418,width:418,height:418});
  for(const key of ["name","nameKo"])assert.equal(all.filter(q=>norm(q[key])===norm(p[key])).length,1,p.id+" duplicate "+key);
@@ -39,7 +43,8 @@ assert.equal(seller.players.length,18);assert.equal(seller.players.filter(p=>p.p
 assert.equal(buyer.players.length,club.players.length+9);
 assert(seller.players.every(p=>R.quote(reload,seller,p).unavailable));assert(newPlayers.every(p=>buyer.players.some(q=>q.id===p.id)));
 const filtered=world.map(l=>l.id==="NED1"?{...l,teams:l.teams.map(t=>({...t,players:t.players.filter(p=>p.rosterExpansion===true&&!p.legacySourceId)}))}:l);
-const cards=P.catalog([],filtered).filter(p=>p.id.startsWith("PACK-NED1-A-"));
+const cards=P.catalog([],filtered).filter(p=>p.id.startsWith("PACK-"+a.id+"-"));
 assert(cards.length>0);assert(cards.every(p=>newPlayers.some(q=>"PACK-"+q.id===p.id)));
 assert(fs.readFileSync(require("node:path").join(__dirname,"../game/game.js"),"utf8").includes('p.rosterExpansion===true&&!p.legacySourceId'));
-console.log("PASS: 27 players, 3 GK, nine distinct atlas tiles, old/new save migration, nine actual cross-league purchases, 18/2 protection, "+cards.length+" normal pack candidates, AI cup unchanged");
+console.log("PASS "+a.id+": 27 players, 3 GK, nine distinct atlas tiles, old/new save migration, nine actual cross-league purchases, 18/2 protection, "+cards.length+" normal pack candidates, AI cup unchanged");
+}
