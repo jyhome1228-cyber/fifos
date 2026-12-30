@@ -169,3 +169,11 @@
  #game-app .hs-roster-name strong{font-size:13px}
 }
 #game-app .hs-roster-row .hs-equipped-name{color:inherit;flex:none;display:inline-flex;align-items:center;max-width:100%;vertical-align:middle}
+.hs-dialog .hs-guide{margin-top:14px;border-block:1px solid #d4e0ea;letter-spacing:-.03em}
+.hs-dialog .hs-guide summary{cursor:pointer;padding:13px 0;font-size:13px;font-weight:700;color:#145579}
+.hs-dialog .hs-guide h3{margin:0;padding:7px 10px;background:#edf7fc;color:#123755;font-size:12px}
+.hs-dialog .hs-guide>div{display:flex;gap:5px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:9px 5px;font-size:13px;color:#112c48;border-top:1px solid #e8eff3}
+.hs-dialog .hs-guide b{display:inline-flex;align-items:center}
+.hs-dialog .hs-guide svg{color:#1484ac;flex:none}
+.hs-dialog .hs-guide>div span{color:#465f73;font-size:12px;line-height:1.5;word-break:keep-all}
+@media(max-width:540px){.hs-dialog .hs-guide>div span{width:100%;padding-left:23px}}

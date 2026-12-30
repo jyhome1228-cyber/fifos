@@ -1,0 +1,112 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+for(const m of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','match','spatial-engine','live','roster','match-view'])require('../game/'+m+'.js');
+const S=FIFOSSpatial,[a,b]=FIFOSCore.world([require('../data/england-division-1.json')])[0].teams;
+const detail=FIFOSTactics.normalize();
+const opts={seed:'trick-footwork',homeDetails:detail,awayDetails:detail,homeTactic:'balanced',awayTactic:'balanced'};
+function setup(skill,dir,attempt=0){
+ const [home,away]=structuredClone([a,b]);
+ const w=S.run(home,away,{...opts,endMinute:0}).world;
+ w.time=2+attempt*.3;w.restart=null;
+ const p=w.players.find(p=>p.dir===dir&&p.row===3);
+ const q=w.players.find(p=>p.dir!==dir&&p.row===1);
+ const x=v=>dir===1?v:105-v,y=v=>dir===1?v:68-v;
+ function put(p,px,py,vx=0,vy=0){
+  Object.assign(p,{x:x(px),y:y(py),tx:x(px+vx),ty:y(py+vy),vx:vx*dir,vy:vy*dir,think:1.6});
+ }
+ for(const o of w.players)put(o,o.dir===dir?5+o.index*2:100-o.index*2,9+o.index*4);
+ const sheet=(dir>0?home:away).players.find(s=>s.id===p.id);
+ sheet.matchSkills=[skill];Object.assign(sheet.stats,{pace:86,dribbling:90,physical:82});
+ put(p,52,13,3.55);p.hold=.4;
+ put(q,52+(skill==='rainbow'?5.6:skill==='shield'?-.65:4.3),13+(skill==='shield'?1.2:.1));
+ Object.assign(w.ball,{owner:p.id,x:x(52.6),y:y(13),side:p.side,z:0});
+ return {home,away,w,p,q};
+}
+const play=({home,away,w},captureFrames=true)=>S.run(home,away,{...opts,captureFrames,endMinute:1,previous:w});
+const keys=['bodyFeint','feint','elastico','doubleTouch','roulette','rainbow','nutmeg','sprint','shield','touch'];
+test('a take-on emits one trained-skill activation and keeps the recorded ball deterministic',()=>{
+ for(const key of ['bodyFeint','feint','elastico','doubleTouch','roulette','shield'])for(const dir of [1,-1]){
+  let exercised=false;
+  for(let n=0;n<10&&!exercised;n++){
+   const g=setup(key,dir,n),run=play(g);
+   const seq=run.frames[0].filter(f=>f.motions?.some(m=>m.id===g.p.id&&m.key===key));
+   if(seq.length<3)continue;
+   const events=run.teamMetrics[0].activations.filter(([id,k])=>id===g.p.id&&k===key);
+   assert.equal(events.length,1,key);
+   assert.ok(seq.some(f=>f.ball.carrierId===g.p.id));
+   for(const f of seq){
+    if(f.ball.carrierId!==g.p.id)continue;
+    const runner=f.players.find(p=>p.id===g.p.id);
+    const gap=Math.hypot((f.ball.x-runner.x)*S.W,(f.ball.y-runner.y)*S.H);
+    assert.ok(Number.isFinite(gap)&&gap<1.25,key+' in control');
+   }
+   const fast=play(g,false);
+   assert.deepEqual(fast.world.ball,run.world.ball);
+   assert.deepEqual(fast.teamMetrics,run.teamMetrics);
+   exercised=true;
+  }
+  assert.ok(exercised,key+' '+dir);
+ }
+});
+for(const key of ['rainbow','nutmeg'])test(key+' is a released touch with a real recovery race in both directions',()=>{
+ const directions=new Set(),winners=new Set();
+ for(let n=0;n<32&&(directions.size<2||winners.size<2);n++){
+  const dir=n%2?1:-1,g=setup(key,dir,n);
+  g.p.vx=dir*(2+n%5*.83);g.q.vx=-dir*(n%3)*.92;
+  const run=play(g),seq=run.frames[0];
+  if(!run.teamMetrics[0].activations.some(([id,k])=>id===g.p.id&&k===key))continue;
+  const flight=seq.filter(f=>f.phase===(key==='rainbow'?'레인보우 플릭':'너트메그')&&!f.ball.carrierId);
+  if(flight.length<2)continue;
+  assert.ok(flight.some(f=>f.motions?.some(c=>c.id===g.p.id&&c.key===key)));
+  assert.ok(flight.every(f=>!f.trail?.shot&&!f.trail?.receiver));
+  assert.ok((flight.at(-1).ball.x-flight[0].ball.x)*dir>0);
+  const peak=Math.max(...flight.map(f=>f.ball.height/4));
+  if(key==='rainbow')assert.ok(peak>2&&peak<2.8);
+  else assert.equal(peak,0);
+  const winner=seq.find(f=>f.step>flight.at(-1).step&&f.ball.carrierId)?.ball.carrierId;
+  if(winner===g.p.id||winner===g.q.id)winners.add(winner===g.p.id?'attacker':'defender');
+  directions.add(dir);
+  assert.deepEqual(play(g,false).world.ball,run.world.ball);
+ }
+ assert.equal(directions.size,2);
+ assert.equal(winners.size,2);
+});
+test('open wing sprint uses the extended touch and cannot trigger an unrelated feint bonus',()=>{
+ const g=setup('sprint',1);
+ g.p.vx=4.9;g.p.hold=1.3;g.q.x=88;
+ const run=play(g);
+ assert.ok(run.frames[0].some(f=>f.players.find(p=>p.id===g.p.id)?.duel?.knockDuration&&
+  f.motions?.some(m=>m.id===g.p.id&&m.key==='sprint')));
+ const events=run.teamMetrics[0].activations.filter(([id])=>id===g.p.id);
+ assert.deepEqual(events.map(e=>e[1]),['sprint']);
+});
+test('all eleven poses animate Player 03, mirror without drift, and preserve the simulated ball',async()=>{
+ const {readFileSync}=require('node:fs'),path=require('node:path');
+ const {THREE:T,GLTFLoader}=await import('../game/3d-test/vendor/three-runtime.mjs');
+ const {skillDribblePose,resetSkillDribble}=await import('../game/skill-dribbles.mjs');
+ // Preserve the production skin and joints. Only omit textures in Node.
+ const data=readFileSync(path.resolve(__dirname,'../game/3d-test/assets/player-03.glb'));
+ const end=20+data.readUInt32LE(12),model=JSON.parse(data.toString('utf8',20,end));
+ for(const mesh of model.meshes)for(const p of mesh.primitives)delete p.material;
+ data.fill(32,20,end).write(JSON.stringify(model),20);
+ const {scene:avatar}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.length),'');
+ const slot={avatar,phase:.21,root:new T.Group()},p={id:'carrier'};
+ slot.root.add(avatar);
+ const bones=[avatar];avatar.traverse(b=>{if(b.isBone)bones.push(b);});
+ const snapshot=()=>bones.flatMap(b=>b.quaternion.toArray());
+ const start=snapshot(),fingerprints=new Set();
+ const ball=Object.freeze(new T.Vector3(.13,.11,.4));
+ for(const side of [1,-1])for(const key of [...keys,'escape']){
+  const cue={id:p.id,key,age:.23,duration:1,side};
+  assert.equal(skillDribblePose(slot,cue,p,1,ball),true);
+  const pose=snapshot();
+  assert.notDeepEqual(pose,start);
+  assert.ok(pose.every(Number.isFinite));
+  assert.ok(bones.every(b=>Math.abs(b.quaternion.length()-1)<1e-5));
+  fingerprints.add(JSON.stringify(pose));
+  skillDribblePose(slot,cue,p,1,ball);assert.deepEqual(snapshot(),pose);
+  resetSkillDribble(slot);assert.deepEqual(snapshot(),start);
+ }
+ assert.equal(fingerprints.size,22);
+});

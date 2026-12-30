@@ -1,4 +1,8 @@
-import {dribblePose,resetDribble} from './dribble-pose.mjs?v=weight2-flow18-guard16-duel15-12';
+import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=1';
+import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=1';
+import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=1';
+import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=1';
+import {dribblePose,resetDribble,strikePlant,resetStrikePlant} from './dribble-pose.mjs?v=weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
 import {buildApprovedGeometry} from './approved-head.mjs?v=fit2-approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
@@ -390,6 +394,10 @@ export function strikeHeading(heading,release){
   const windup=1-smooth(-.48,-.12,release.age);
   const recover=smooth(release.placed?.22:.31,.56,release.age);
   return release.yaw+angleDelta(release.yaw,heading)*(windup+recover);
+ }
+ if(release.passSkill==="heel"){
+  const weight=smooth(-.28,-.04,release.age)*(1-smooth(.06,.36,release.age));
+  return heading+angleDelta(heading,release.yaw+Math.PI)*weight;
  }
  if(release.kind==="pass"&&release.quick&&!release.restart){
   const turn=smooth(-.28-.12*Math.abs(angleDelta(heading,release.yaw))/Math.PI,-.035,release.age)*(1-smooth(.06,.32,release.age));
@@ -862,7 +870,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   }else await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)));
  };
  const stopped=()=>disposed||failed||!host.isConnected||cancelled();
- let volleyId=null,volleyAt=-Infinity;
+ let volleyId=null,volleyAt=-Infinity,volleyLabel="발리슛";
  const badges=[],skillImages=new Map(),reduceMotion=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
  function showSkills(model,snap,labelHeight){
   let used=0;
@@ -1762,6 +1770,7 @@ function applyConstants(avatar,constants){
     const slot=players[i],p=currentById[i];
     // The instep correction is layered over the planted legs. Restore
     // it first so a paused redraw can't bake the turn into the gait.
+    resetStrikePlant(slot);resetKeeperSkills(slot);resetSkillShot(slot);resetFieldSkill(slot);resetSkillDribble(slot);
     if(slot.trapHip){
      slot.trapHip.quaternion.copy(slot.trapBase);
      slot.trapHip=null;
@@ -1942,7 +1951,7 @@ function applyConstants(avatar,constants){
     }
     // Shorten the last strides and widen the hands as the runner closes.
     // Blend back into the sampled dive instead of snapping upright.
-    const guarding=p.position==="GK"&&!scorer&&!model.restart&&!preparing&&!release&&
+    const guarding=p.position==="GK"&&p.worldX*p.dir< -35&&!scorer&&!model.restart&&!preparing&&!release&&
      !falling&&!tackling&&!leaping&&!bracing&&!keeper?.claim&&p.id!==b.carrierId&&
      (b.side!==p.side||keeper?.parry);
     // Set both feet as the taker accelerates. Directional commitment
@@ -1964,7 +1973,7 @@ function applyConstants(avatar,constants){
     const setFeet=Math.max(ready,poised,guarding?Math.max(anticipation,
      (1-smooth(5,16,range))*(1-.58*smooth(2,6,p.speed))*(1-smooth(1.9,3.1,b.worldY)))*(1-(keeper?.weight||0)):0);
     // A keeper retreating to the line shuffles while watching the ball.
-    if(!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
+    if(!scorer&&p.position==="GK"&&p.worldX*p.dir< -35&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
      const facing=p.dir*Math.PI/2;
      const watch=facing+clamp(angleDelta(facing,Math.atan2(bx,bz)),-1.08,1.08);
      const mix=(1-smooth(16,26,range))*(1-smooth(3.5,6.5,vx*p.dir));
@@ -2054,7 +2063,7 @@ function applyConstants(avatar,constants){
     else if(!keeper&&!fresh&&!sameClock&&!prior&&carrier&&!trap)slot.action={kind:1,start:clock-.03};
     // For a side-foot finish shorten the backswing, keeping contact at
     // the measured 0.45 s frame and easing back into the running stride.
-    const leftFoot=isLeftCross(release)||!!(release?.kind==='shot'&&release.curl&&release.foot==='L');
+    const leftFoot=isLeftCross(release)||release?.passSkill==="outsidePass"&&release.foot==="L"||!!(release?.kind==='shot'&&release.foot==='L');
     if(release&&(!keeper||distributing)&&!release.header&&!leaping){
      const quick=release.kind==="pass"&&release.quick&&!release.restart;
      const age=quick?release.age*(release.age<0?2.05:1.65):release.placed?release.age*(release.age<0?1.55:1.28):release.age;
@@ -2164,13 +2173,14 @@ function applyConstants(avatar,constants){
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
-     const reach=crossingBoot?.526+.045+radius/scale:.56;
-     const dx=(strike.x-.5)*105-p.worldX-(reach*sx-.12*sz*kickSide)*scale;
-     const dz=(strike.y-.5)*68-p.worldZ-(reach*sz+.12*sx*kickSide)*scale;
+     const heel=passKick&&strike.passSkill==="heel",lateral=heel?-.07:.12;
+     const reach=heel?-.25:crossingBoot?.526+.045+radius/scale:.56;
+     const dx=(strike.x-.5)*105-p.worldX-(reach*sx-lateral*sz*kickSide)*scale;
+     const dz=(strike.y-.5)*68-p.worldZ-(reach*sz+lateral*sx*kickSide)*scale;
      // Release the support foot promptly after impact. Holding the
      // root at the old contact while the runner advances creates a hitch.
      const unlock=smooth(.01,placed?.13:.19,age);
-     const lock=plant*(1-unlock)*Math.min(1,(passKick&&!crossingBoot?.135:.38)/Math.max(.001,Math.hypot(dx,dz)));
+     const lock=plant*(1-unlock)*Math.min(1,(heel?.32:passKick&&!crossingBoot?.135:.38)/Math.max(.001,Math.hypot(dx,dz)));
      slot.root.position.x+=dx*lock;slot.root.position.z+=dz*lock;
     }
     slot.root.rotation.y=poseHeading;
@@ -2188,7 +2198,8 @@ function applyConstants(avatar,constants){
      !p.cheer&&!visibleRegret&&!p.knees&&!options.medical&&!official&&p.row>0&&p.id!==b.carrierId;
     const breaking=model.offball&&model.offball.runner===p.id&&model.offball.owner===b.carrierId&&tracking&&
      !guard&&!race&&!trap&&!checking&&!model.trail&&!p.knees&&!visibleRegret&&!options.medical;
-    const featured=recovering||visibleRegret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
+    const skillCue=!official&&model.motions?.find(m=>m.id===p.id);
+    const featured=skillCue||recovering||visibleRegret||penaltySet||inWall||screen||appealing||preparing||signal||carrier||keeper||leaping||throwing||release||p.cheer||tackling||falling;
     const detail=mode!=='wide'&&(highQuality||pixels>(slowWindows>=2?48:32)||featured);
     // Preserve the face silhouette when a close shot fills the frame,
     // including software WebGL. Keep the broadcast budget unchanged.
@@ -2244,7 +2255,7 @@ function applyConstants(avatar,constants){
        (stagger?backgroundGaitDue(now,slot.nextPose,rendered,i,mode==='wide'):now>=slot.nextPose)){
      gaitWeights(preparing&&pk.crouch>.1?0:keeper?.claim?slot.runSpeed*(1-keeper.weight):slot.runSpeed,slot.weights);
      const block=distributing?null:keeper;
-     // Bind the mirrored clip only on a left-foot delivery or curled strike.
+     // Bind the mirrored clip only on a left-foot delivery or strike.
      if(slot.action?.kind===LEFT_CROSS&&!slot.skills[LEFT_CROSS]){
       const act=slot.mixer.clipAction(leftKick??=mirrorKickClip(actions.Kick_R));
       act.play();act.paused=true;act.setEffectiveWeight(0);
@@ -2410,8 +2421,8 @@ function applyConstants(avatar,constants){
      joints[2][0].rotateY((.34+.24*follow)*wrap);
      joints[3][0].rotateX(-.18*coil+.22*highBoot*follow-.32*wrap*through-.09*wrap*recoil+.18*swingLeg-.12*loadLeg);
      joints[4][0].rotateX(.12*loadLeg-.14*swingLeg-.13*highBoot*follow);
-     joints[3][0].rotateZ(.43*highBoot+.23*coil+.32*Math.abs(wrap)+.25*braceArm);
-     joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)-.14*braceArm);
+     joints[3][0].rotateZ(.43*highBoot+.23*coil+.32*Math.abs(wrap)-.31*kickSide*braceArm);
+     joints[4][0].rotateZ(-.24*highBoot-.12*coil-.11*Math.abs(wrap)+.17*kickSide*braceArm);
      // The opposite arm returns after the boot, not at contact.
      joints[3][0].rotateX(-.14*recoil*shotDrive);
      joints[4][0].rotateZ(.10*recoil*shotDrive);
@@ -2558,11 +2569,11 @@ function applyConstants(avatar,constants){
       const flex=.29*setFeet+push*(leg===inside?.34:.10)+drive*(leg===inside?.19:.05);
       joints[leg][0].rotateX(-flex);
       joints[leg+2][0].rotateX(1.6*flex);
-      joints[leg][0].rotateZ((leg?1:-1)*.075*setFeet);
+      joints[leg][0].rotateZ((leg?-1:1)*.075*setFeet);
      }
      joints[4][0].rotateX(.19*setFeet+.13*push+.07*drive);
-     joints[5][0].rotateZ(.38*setFeet);
-     joints[6][0].rotateZ(-.38*setFeet);
+     joints[5][0].rotateZ(-.38*setFeet);
+     joints[6][0].rotateZ(.38*setFeet);
      if(setFeet>.001){
       slot.root.updateMatrixWorld(true);
       const floor=Math.min(joints[7][0].getWorldPosition(ray).y,joints[8][0].getWorldPosition(ray).y);
@@ -2850,6 +2861,9 @@ function applyConstants(avatar,constants){
       displayBall.x+=(ray.x-cx)*fit;displayBall.z+=(ray.z-cz)*fit;
      }
     }
+    if(skillCue&&p.row&&(!release||release.age<-.29)&&!options.medical&&!scorer&&!model.restart&&
+       !tackling&&!falling&&!leaping&&(carrier&&!model.trail||skillCue.key==="rainbow"||skillCue.key==="nutmeg"))
+     skillDribblePose(slot,skillCue,p,scale,displayBall);
     // Check the moving insteps after stance correction. Keep a little
     // clearance at a low touch, but allow the sweeping boot over the ball.
     if((freeRun||runIn)&&carrier&&driving&&!bracing&&!sliding&&!model.trail&&p.row>0&&
@@ -2877,11 +2891,28 @@ function applyConstants(avatar,constants){
      ray.set(0,.19,.035).applyMatrix4(foot.matrixWorld);
      crossContact(displayBall,ray,strike,scale,radius);
     }
+    const applySkill=!official&&!scorer&&!options.medical&&!falling&&!preparing;
+    if(applySkill&&p.row&&!model.restart&&!keeper&&(!release||release.passSkill||release.aerial||release.goalLine))
+     fieldSkillPose(slot,release,skillCue,leftFoot,sliding);
+    if(applySkill&&passKick&&release.passSkill==="heel"&&!model.restart&&Math.abs(age)<.16){
+     // The heel travels back through contact, opposite the player's heading.
+     const foot=slot.fieldSkill.joints[12];
+     foot.updateWorldMatrix(true,false);
+     ray.set(0,-.022,.025).applyMatrix4(foot.matrixWorld);
+     crossContact(displayBall,ray,strike,scale,radius);
+    }
+    const skillStrike=applySkill&&release?.shotSkill&&!model.restart&&!keeper&&!tackling&&
+     skillShotPose(slot,release,p,scale,displayBall);
+    if(applySkill&&skillCue&&p.position==="GK"&&(!model.restart||skillCue.key==="lastCorner"))
+     keeperSkillsPose(slot,skillCue,p,scale,keeper);
+    if(applySkill&&!model.restart&&!skillStrike&&!tackling&&!leaping&&!inWall&&
+       strike?.kind==="shot"&&!strike.volley&&!sliding)
+     strikePlant(slot,strike,scale,leftFoot);
     // Ground finishes use a short contact window around the recorded
     // strike. Leave the exit velocity alone and keep the support foot stable.
-    if(shotDrive&&!scorer&&!model.restart&&slot.volleyBones&&Math.abs(age)<.105&&
+    if(!skillStrike&&shotDrive&&!scorer&&!model.restart&&(leftFoot?slot.leftScoopBones:slot.volleyBones)&&Math.abs(age)<.105&&
        Number.isFinite(strike.x+strike.y+strike.yaw)){
-     const instep=slot.volleyBones[2][0];
+     const instep=(leftFoot?slot.leftScoopBones:slot.volleyBones)[2][0];
      instep.updateWorldMatrix(true,false);
      ray.set(0,.19,.035).applyMatrix4(instep.matrixWorld);
      const dx=ray.x-(strike.x-.5)*105,dz=ray.z-(strike.y-.5)*68;
@@ -2893,7 +2924,7 @@ function applyConstants(avatar,constants){
     }
     // Preserve incoming and outgoing velocity: shift by the residual
     // from the recorded strike point, never lerp a moving ball to the foot.
-    if(strike?.volley&&slot.volleyBones&&Math.abs(age)<.145&&!scorer&&!model.restart){
+    if(!skillStrike&&strike?.volley&&slot.volleyBones&&Math.abs(age)<.145&&!scorer&&!model.restart){
      const boot=slot.volleyBones[2][0];
      boot.updateWorldMatrix(true,false);
      ray.set(0,.14,.055).applyMatrix4(boot.matrixWorld);
@@ -2927,7 +2958,7 @@ function applyConstants(avatar,constants){
     const angle=displayBall.touchFoot
      ?spin<=1.45?spin:1.45+.85*Math.tanh((spin-1.45)/.85)
      :Math.min(spin,1.12);
-    ball.rotateOnWorldAxis(rollAxis,angle);
+    ball.rotateOnWorldAxis(rollAxis,model.trail?.knuckle?angle*.045:angle);
    }else if(cut)ball.rotation.set(0,0,0);
    const visibility=supplyVisibility??b.visibility??1;ball.visible=visibility>0;
    // Keep the distant airborne ball legible against the stands on a narrow pitch.
@@ -2951,12 +2982,13 @@ function applyConstants(avatar,constants){
    if(cut||model.restart||scorer||holder||save)volleyId=null;
    if(!scorer&&!model.restart&&model.release?.volley&&model.release.age>=-.24){
     volleyId=model.release.playerId;volleyAt=clock-model.release.age/5;
+    volleyLabel=model.release.shotSkill==="bicycle"?"바이시클 킥":model.release.shotSkill==="scissorsKick"?"시저스 킥":"발리슛";
    }
    const volley=volleyId&&clock-volleyAt<.52&&!holder?snap.players.find(p=>p.id===volleyId):null;
    const shown=duel||airborne?null:scorer||volley||holder||lastPasser&&snap.players.find(p=>p.id===lastPasser.id);
    const labelHeight=p=>p?cameraScale*(players[(p.side==='home'?0:11)+p.index]?.shape?.scale??1)*1.87+.08:0;
    label(ownerName,shown,labelHeight(shown)+(scorer ? .58 : 0));
-   if(volley&&shown===volley)ownerName.firstChild.data="발리슛 · "+(volley.name||volley.number);
+   if(volley&&shown===volley)ownerName.firstChild.data=volleyLabel+" · "+(volley.name||volley.number);
    const hovered=!duel&&!airborne&&hoverId!==shown?.id?snap.players.find(p=>p.id===hoverId):null;
    label(hoverName,hovered,labelHeight(hovered));
    showSkills(model,snap,labelHeight);
