@@ -1,11 +1,11 @@
 /* Game dialogs only. Player and pack showcases retain their own layout. */
 body.game:has(dialog.manager-prize[open]){overflow:hidden}
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize){
-  --dialog-head:linear-gradient(106deg,#102c49,#1f496a);
-  --dialog-ink:#102c49;
-  --dialog-primary:#1f496a;
+  --dialog-head:var(--fe-ui-navy);
+  --dialog-ink:var(--fe-ui-ink);
+  --dialog-primary:var(--fe-ui-action);
   --dialog-space:clamp(12px,3vw,18px);
-  --dialog-tap:40px;
+  --dialog-tap:var(--fe-ui-touch);
   --room:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   max-height:var(--room);overscroll-behavior:contain;scrollbar-width:thin;
   color:var(--dialog-ink);font-variant-numeric:tabular-nums;letter-spacing:-.025em;
@@ -18,7 +18,7 @@ body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :
   background:var(--dialog-head)!important;min-height:52px;padding:6px var(--dialog-space);gap:8px;border:0
 }
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head) h2{
-  font-size:17px;line-height:1.35;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere
+  font-size:var(--fe-ui-section);line-height:1.35;letter-spacing:var(--fe-ui-tracking);word-break:keep-all;overflow-wrap:anywhere
 }
 /* Draw the close mark rather than depending on a multiplication-sign glyph. */
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head)>button{
@@ -36,7 +36,7 @@ body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.m
   border-top:1px solid #dbe5ed
 }
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) footer button{
-  min-height:var(--dialog-tap);border-radius:0;font-size:13px;font-weight:700;
+  min-height:var(--dialog-tap);border-radius:var(--fe-ui-radius);font-size:var(--fe-ui-body);font-weight:var(--fe-ui-weight-action);
   white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.4;min-width:0;padding:7px 8px
 }
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) footer :is(.fe-decision-primary,.tx-primary,[type=submit],[data-claim],[data-redeem]):enabled{
