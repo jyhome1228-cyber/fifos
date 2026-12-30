@@ -23,7 +23,10 @@ function situation({defender=false,cross=false,offset=.75,height=2.3,captureFram
 test("a descending cross produces a header or an actual defensive headed clearance at the same impact",()=>{
  for(const defender of [true,false]){
   const {r,attacker,marker,view}=situation({defender,cross:true});
-  const frame=view(.1),touch=frame.release;
+  const touch=view(.1).release;
+  // Use the swept impact, which can fall before the end of the tick.
+  const frame=view(.1-touch.age);
+  assert.ok(Math.abs(frame.release.age)<1e-6);
   assert.equal(touch.playerId,defender?marker.id:attacker.id);
   assert.equal(touch.aerial.rivalId,defender?attacker.id:marker.id);
   assert.equal(touch.kind,defender?"clearance":"shot");

@@ -954,7 +954,7 @@
   if(source==="corner"||source==="freekick"&&depth(p,p.dir)>65)
    w.delivery={side:p.side,kind:source,until:w.time+4.2};
   if(kind==="clearance")breakFromSet(w,p);
-  const b=w.ball,origin=extra.origin||foot(p),dx=point.x-origin.x,dy=point.y-origin.y,d=Math.max(.01,Math.hypot(dx,dy)),speed=extra.cross?clamp(13+d*.21,17,23):extra.header?clamp(14+p.physical*.08,16,23):kind==="shot"?24.5+p.shoot*.10:clamp(10+d*.34,12,24);
+  const b=w.ball,origin=extra.origin||foot(p),dx=point.x-origin.x,dy=point.y-origin.y,d=Math.max(.01,Math.hypot(dx,dy)),speed=extra.cross?clamp(13+d*.21,17,23):extra.header?headerSpeed(p,extra,dx/d,dy/d):kind==="shot"?24.5+p.shoot*.10:clamp(10+d*.34,12,24);
   Object.assign(b,{...origin,z:extra.header||extra.volley?clamp(extra.startHeight??1.4,.2,2.5):.12,vx:dx/d*speed,vy:dy/d*speed,vz:extra.cross?clamp(d/speed*4.9+1.1,4.8,10):kind==="shot"?(extra.restart==="freekick"?4.8:extra.header?.7:2.6):kind==="clearance"?6.4:extra.loft?4.4:.8,owner:null,side:p.side,flight:{kind,side:p.side,playerId:p.id,playerName:p.name,origin,point,age:0,dir:p.dir,...extra}});
   if(extra.through&&extra.loft){
    // Meet the runner's stride after clearing the first defender.
@@ -985,6 +985,18 @@
   }
   w.lastStrike={...(extra.keeperBall&&extra.loft?{punt:true}:{}),pace:Math.hypot(b.vx,b.vy),restart:extra.restart??extra.releaseRestart,time:w.time,playerId:p.id,kind,quick:!!extra.quick||!!extra.wall,through:!!extra.through,volley:!!extra.volley,header:!!extra.header,cross:!!(extra.cross||extra.header),height:b.z,yaw:Math.atan2(dx,dy),x:origin.x/W,y:origin.y/H};
   if(kind==="pass")count(w,p.side,"passes");p.think=extra.wall?0:.7;w.runPlan=null;p.duel=null;p.firstTouch=null;p.hold=0;w.phase=kind==="shot"?"슈팅":kind==="clearance"?"클리어링":extra.cross?"코너킥 크로스":extra.restart==="corner"?"짧은 코너킥":extra.loft?"측면 전환":depth(point,p.dir)-depth(p,p.dir)>10?"전진 패스":"패스 연결";
+ }
+ function headerSpeed(p,extra,nx,ny){
+  // Transfer forward momentum only along the new shot direction.
+  const run=clamp(p.vx*nx+p.vy*ny,-2,6);
+  const stretch=Math.abs(extra.startHeight-(p.heightCm*.01+.20));
+  return clamp(14+p.physical*.08+run*.55-2.9*stretch-(extra.contested?1.15:0),14,24);
+ }
+ // Shift the apex toward the box without moving the delivery endpoints.
+ // Keep the keeper's prediction and the live trajectory on the same arc.
+ function deliveryBend(f,u){
+  const k=u-(f.lateBend||0)*u*(1-u);
+  return f.curl*4*k*(1-k);
  }
  // Displace the ball sideways relative to its straight flight, with zero
  // offset at both ends. Swept contacts and goal-line tests use the bent path.
@@ -1177,7 +1189,7 @@
   const lowTime=clamp(len/21,.72,1.12);
   const driven=len<28&&q.vx*d>.35&&run<lowTime*6.3+.7&&clearSpace(point,opponents)>1.85&&rng()<(q.row===2?.83:.63);
   const travelTime=driven?lowTime:clamp(len/18,1.05,2.1);
-  const targetHeight=driven?.72:clamp(q.heightCm*.01+.08,1.76,2.04);
+  const targetHeight=driven?.72:clamp(q.heightCm*.01+.13+clamp(run*.012,0,.1),1.82,2.14);
   kick(w,p,point,"pass",rng,{origin,receiver:q.id,travelTime,targetHeight,cross:true,loft:true});
   // Positive depth offset at mid-flight swings away from goal on arrival.
   // Both the keeper forecast and the live ball remove it at the drop point.
@@ -1187,7 +1199,8 @@
   const outswing=footSide?footSide===near:depth(origin,d)>=depth(point,d)||driven;
   const width=Math.abs(point.y-origin.y);
   const spin=clamp(1+skillDelta(p.pass+crossBoost)*.007+affinity(p,"delivery")*.12,.78,1.26);
-  bend(w,(outswing?d:-d)*Math.min(driven?.88:2.08,width*(driven?.031:.068)*spin));
+  w.ball.flight.lateBend=driven?.1:.28;
+  bend(w,(outswing?d:-d)*Math.min(driven?.88:2.48,width*(driven?.031:.078)*spin));
   w.phase="측면 크로스";
   return true;
  }
@@ -1643,7 +1656,7 @@
   let x=b.x+b.vx*span,y=b.y+b.vy*span;
   if(f.curl){
    const u=clamp((y-f.origin.y)/(f.point.y-f.origin.y||1),0,1);
-   x+=f.curl*4*u*(1-u)-(f.offset||0);
+   x+=deliveryBend(f,u)-(f.offset||0);
   }
   const depthToGoal=depth({x},p.dir);
   // A far post run through bodies costs more than a straight step out.
@@ -2369,7 +2382,9 @@
    if(duel?.rivalId){
     const rival=w.players.find(p=>p.id===duel.rivalId);
     const closing=rival.vx*Math.sin(duel.yaw)+rival.vy*Math.cos(duel.yaw);
-    duel.offset=clamp(.032-.014*closing,-.042,.068);
+    // A late arrival is still rising at contact. An early jumper is descending.
+    const reach=Math.hypot(rival.x-w.ball.x,rival.y-w.ball.y);
+    duel.offset=clamp(.032+.014*closing-.084*reach+.001*(rival.physical-70),-.088,.078);
    }
   }
  }
@@ -2733,7 +2748,7 @@
   if(bonus)proc(w,p,shotKey,bonus);
   const cutFinish=w.keeperCut?.id===p.id&&w.time-w.keeperCut.time<1.65;
   const familiarity=clamp((p.shotCount-3)/5,0,1)*clamp((p.shoot-85)/12,0,1);
-  p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,familiarity,shotContext:w.metrics?.network?{distance:Math.round(d*10)/10,pressure:Math.round(c.pressure*10)/10,openLane:!!c.clear,through:!!c.through,keeperDistance:Math.round(out*10)/10,passType:set?.assistId?"delivery":w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?(w.lastPass.wall?"wall":"pass"):null}:undefined,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
+  p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,familiarity,shotContext:w.metrics?.network?{distance:Math.round(d*10)/10,pressure:Math.round(c.pressure*10)/10,openLane:!!c.clear,through:!!c.through,keeperDistance:Math.round(out*10)/10,passType:set?.assistId?"delivery":w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?(w.lastPass.wall?"wall":"pass"):null}:undefined,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,contested:header&&!!set?.contested,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
   if(exitLane)w.lastStrike.afterDribble=w.ball.flight.afterDribble=true;
   if(!set&&w.counter?.lapse&&w.counter.side===p.side&&w.time<w.counter.until){
    w.ball.flight.turnover=w.counter.lapse;
@@ -3376,9 +3391,7 @@
    const cross=f.kind==="pass",axis=cross?"y":"x",lateral=cross?"x":"y";
    const span=f.point[axis]-f.origin[axis];
    const u=clamp((b[axis]-f.origin[axis])/(span||1),0,1);
-   // Delay peak bend slightly for an inside-foot finish. Keep crosses
-   // on the original curve used by the aerial interception forecast.
-   const offset=f.curl*4*u*(1-u)*(cross?1:.82+.36*u);
+   const offset=cross?deliveryBend(f,u):f.curl*4*u*(1-u)*(.82+.36*u);
    b[lateral]+=offset-(f.offset||0);f.offset=offset;
   }
   // A cross drops into the six-yard / penalty-spot area, not a long lateral
@@ -3716,7 +3729,7 @@
      (chance.clear||intercept.shoot>=66)&&chance.dy<11;
     const volley=b.vz<=0&&chance.d<17&&(sideFinish||height<=.24&&chance.clear&&!needsTurn(intercept));
     if(chance.d<18&&(header||volley)&&shoot(w,intercept,sides[other(f.side)],rng,
-       {kind:f.restart,header,volley:volley&&height>.24,height,point:{x:b.x,y:b.y},assistId:f.playerId,decisionId:f.decisionId})){
+       {kind:f.restart,header,contested:!!aerial,volley:volley&&height>.24,height,point:{x:b.x,y:b.y},assistId:f.playerId,decisionId:f.decisionId})){
      if(aerial)w.lastStrike.aerial=aerial;
      if(f.cross){
       w.lastStrike.fromCross=true;

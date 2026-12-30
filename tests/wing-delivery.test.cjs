@@ -41,6 +41,11 @@ for(const side of ["home","away"]){
     const offset=p=>((p.x-x)*S.W-Math.tan(yaw)*(p.y-y)*S.H)/curl;
     const arc=frames.filter(f=>f.trail?.cross&&f.trail.receiver===nine.id).map(f=>offset(f.ball));
     assert.ok(Math.max(...arc)>.85&&Math.max(...arc)<=1.001);
+    if(hit.header){
+     const top=arc.indexOf(Math.max(...arc));
+     assert.ok((top+1)/arc.length>.50,"lofted bend peaks in the second half of flight");
+     assert.ok(hit.pace>=14&&hit.pace<=24);
+    }
     assert.ok(Math.abs(offset(hit))<.40,"delivery returns toward its target");
     // A swept contact between samples occurs before the end of that tick.
     const early=Math.round(hit.age/S.DT)%S.STRIDE?hit.early:0;

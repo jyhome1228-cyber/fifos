@@ -42,11 +42,14 @@ test('small distant silhouettes submit only live vertices and keep planted feet'
  for(const distant of [false,true,true,false]){
   shadows.add(slot,1,distant);shadows.finish();
   const quads=geometry.drawRange.count/6;
-  if(distant)assert.equal(quads,5);else assert.ok(quads>12);
+  if(distant)assert.equal(quads,8);else assert.ok(quads>12);
   for(const [attribute,floats] of [['position',12],['shape',16]]){
    const ranges=geometry.attributes[attribute].updateRanges;
    assert.equal(ranges.length,1);assert.equal(ranges[0].count,floats*quads);
   }
  }
+ // Lifting both boots removes two contact patches, preserving the silhouette.
+ bones[13].position.y=bones[16].position.y=.35;
+ shadows.add(slot,1,true);shadows.finish();assert.equal(geometry.drawRange.count,6*6);
  shadows.finish();assert.equal(geometry.drawRange.count,0);
 });

@@ -189,17 +189,17 @@
   if(now<pipEnd+.035||(!shot&&now-lastKick<(trap?.085:.055)))return;
   lastKick=now;
   if(!strikes[style]){
-   const rate=ctx.sampleRate,length=shot?.21:trap?.082:.13;
+   const rate=ctx.sampleRate,length=shot?.21:header?.16:trap?.082:.13;
    const buf=ctx.createBuffer(1,Math.ceil(rate*length),rate),samples=buf.getChannelData(0);
-   const hz=shot?104:trap?165:header?116:142;
+   const hz=shot?104:trap?165:header?121:142;
    let low=0,mid=0,seed=3527;
    for(let i=0;i<samples.length;i++){
     seed=(Math.imul(1664525,seed)+1013904223)>>>0;
     const t=i/rate,n=seed/2147483648-1;
     low+=.068*(n-low);mid+=.27*(n-mid);
     const phase=2*Math.PI*hz*(t+.004*(1-Math.exp(-t*130)));
-    const body=(.42*Math.sin(phase)+.19*Math.sin(phase*1.83)+.72*low)*Math.exp(-t*(shot?24:trap?59:38));
-    const click=(.66*mid+(header?.035:trap?.105:.28)*(n-mid))*Math.exp(-t*(shot?109:157));
+    const body=(.42*Math.sin(phase)+.19*Math.sin(phase*1.83)+.72*low)*Math.exp(-t*(shot?24:header?31:trap?59:38));
+    const click=(.66*mid+(header?.105:trap?.105:.28)*(n-mid))*Math.exp(-t*(shot?109:header?192:157));
     samples[i]=Math.tanh(body+click)*Math.min(1,t/.0008,(length-t)/.014);
    }
    strikes[style]=buf;
@@ -207,7 +207,7 @@
   const src=ctx.createBufferSource(),gain=ctx.createGain();
   const force=Math.min(1,Math.max(.25,(hit.pace||15)/24));
   src.buffer=strikes[style];src.playbackRate.value=1.04-.08*force+.044*Math.sin(hit.time*17);
-  gain.gain.value=(shot?.55:header?.26:trap?.17:style==="drive"?.34:.25)*(.62+.38*force);
+  gain.gain.value=(shot?.55:header?.43:trap?.17:style==="drive"?.34:.25)*(.62+.38*force);
   src.connect(gain).connect(ctx.destination);active.add(src);
   src.onended=()=>active.delete(src);src.start(now);
  }

@@ -43,7 +43,10 @@ export function aerialPose(slot,release,scale,ball,rival){
  const duel=release.aerial?.rivalId&&release.fromCross;
  // The challenger loads a fraction later or earlier depending on approach.
  const offset=duel?(release.aerial.offset??.043):.043;
+ const power=release.header&&!rival?clamp(((release.pace??20)-14)/10,0,1):0;
+ // Meet a driven delivery just before the apex. The marker has a separate jump clock.
  const t=release.age+(rival?offset:0);
+ const jump=t-(release.fromCross?.024*power:0);
  const w=smooth(-.52,-.28,t)*(1-smooth(.33,.55,t));
  if(!w)return;
  const rig=slot.aerialRig??=bind(slot),root=slot.root.position;
@@ -54,19 +57,24 @@ export function aerialPose(slot,release,scale,ball,rival){
  // A dipping delivery calls for a bent-knee nod, not a full jump.
  // Use the player's build for the decision, independent of camera zoom.
  const stoop=1-smooth(1.46,1.98,height/(slot.shape?.scale||1));
- const peak=clamp(height-1.56*scale,.17,.70)*(1-.94*stoop)*(rival?.78:1);
+ const effort=duel&&rival?clamp(.94-1.85*Math.abs(offset),.75,.94):rival?.78:1;
+ const standing=release.fromCross?1.74*(slot.shape?.scale||1):1.56*scale;
+ const peak=clamp(height-standing,.17,.70)*(1-.94*stoop)*effort;
  const flight=release.hang||Math.sqrt(2*peak/9.8);
- const lift=Math.max(0,1-(t/flight)**2)*(1-stoop);
- const tuck=smooth(-flight-.18,-flight-.07,t)*(1-smooth(-flight-.07,-flight+.025,t));
- const land=smooth(flight-.04,flight+.08,t)*(1-smooth(flight+.08,flight+.23,t));
+ const lift=Math.max(0,1-(jump/flight)**2)*(1-stoop);
+ const tuck=smooth(-flight-.18,-flight-.07,jump)*(1-smooth(-flight-.07,-flight+.025,jump));
+ const landing=clamp(peak/.48,0,1);
+ const land=smooth(flight-.055,flight+.068,jump)*(1-smooth(flight+.068,flight+.24,jump))*(.72+.38*landing);
+ const plant=smooth(flight-.115,flight,jump)*(1-smooth(flight,flight+.15,jump));
  // The chest drives first, the neck follows through at contact.
  const wind=smooth(-.29,-.16,t)*(1-smooth(-.16,-.025,t));
- const snap=smooth(-.155,.025,t)*(1-smooth(.05,.31,t));
+ const snap=smooth(-.155+.048*power,.025,t)*(1-smooth(.05,.31,t));
  const nod=smooth(-.085,.055,t)*(1-smooth(.07,.27,t));
  const load=(tuck+land)*(1-stoop)+.68*stoop*smooth(-.28,-.05,t)*(1-smooth(.06,.3,t));
  // Transfer weight from the trailing boot to the leading knee.
- const settle=(1-stoop)*(.19*land-.22*smooth(flight+.04,flight+.14,t)*(1-smooth(flight+.14,flight+.25,t)));
- const bias=(rival?1:-1)*settle*(duel?1.22:1);
+ const settle=(1-stoop)*(.19*land-.22*smooth(flight+.04,flight+.14,jump)*(1-smooth(flight+.14,flight+.25,jump)));
+ const leftFirst=duel?Math.sin(release.aerial.yaw-slot.root.rotation.y)>0:rival;
+ const bias=(leftFirst?1:-1)*(settle*(duel?1.22:1)+.12*plant*landing);
  side(bones,3,-1,!rival,Math.max(0,load+bias),lift,w);
  side(bones,8,1,rival,Math.max(0,load-bias),lift,w);
  const clear=release.kind==="clearance"&&release.fromCross&&!rival;
@@ -82,9 +90,9 @@ export function aerialPose(slot,release,scale,ball,rival){
   // Keep the near arm folded against the opponent's shoulder.
   bones[sidePush<0?7:12].rotateX(-.26*brace*w);
  }
- const pitch=.23*load-.085*drive*wind-(.11+.055*drive)*lift+((rival?.085:.24)+.28*stoop+.08*drive)*snap;
+ const pitch=.23*load-(.085+.08*power)*drive*wind-(.11+.055*drive)*lift+((rival?.085:.24)+.28*stoop+.08*drive+.09*power)*snap;
  bones[0].rotateX(w*pitch*.55);bones[1].rotateX(w*pitch*.45);
- bones[2].rotateX(w*(.18*nod-.15*load-.09*lift-.065*drive*wind));
+ bones[2].rotateX(w*((.18+.105*power)*nod-.15*load-.09*lift-.065*drive*wind));
  if(rival&&release.impact){
   const {nx,ny,strength}=release.impact,yaw=slot.root.rotation.y;
   const jolt=w*strength*smooth(0,.12,release.age)*(1-smooth(.16,.46,release.age));
@@ -96,6 +104,11 @@ export function aerialPose(slot,release,scale,ball,rival){
  const turn=Number.isFinite(angle)?clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-1.34,1.34)*w*(1-smooth(-.13,.12,t)):0;
  bones[1].rotateY(.46*turn);bones[2].rotateY(.54*turn);
  bones[1].rotateZ(-.085*turn*lift);
+ // Decelerate over the first boot and let the far arm counterbalance.
+ const roll=(leftFirst?1:-1)*landing*land*w;
+ bones[0].rotateZ(.075*roll);
+ bones[2].rotateZ(-.05*roll);
+ bones[leftFirst?6:11].rotateZ(.16*roll);
  slot.root.updateMatrixWorld(true);
  const floor=Math.min(studs(bones[5]),studs(bones[10]));
  const rise=peak*lift+(.009*scale-floor)*(floor<0?1:w);

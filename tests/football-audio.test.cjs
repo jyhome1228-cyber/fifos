@@ -33,5 +33,12 @@ test('passes, controls, shots and clearances never replay on redraw, rewind or p
  const pips=items.filter(x=>x.buffer?.id?.endsWith('pip8.mp3'));
  assert.equal(pips.length,1);assert.ok(pips[0].volume<.12);
  audio.entry();ac.currentTime+=1;audio.action(session,release(1));assert.equal(hits().length,5);audio.action(session,release(2,'shot'));assert.equal(hits().length,6);
+ ac.currentTime+=.5;
+ const header={release:{...release(4,"shot").release,header:true,pace:22}};
+ audio.action(session,header);audio.action(session,header);
+ assert.equal(hits().length,7);
+ const nod=hits().at(-1);
+ assert.ok(nod.volume>pass.volume&&nod.volume<shot.volume);
+ assert.ok(nod.buffer.duration<shot.buffer.duration);
 });
 

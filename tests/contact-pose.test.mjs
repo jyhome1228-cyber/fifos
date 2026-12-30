@@ -143,3 +143,29 @@ test('corner headers preserve incoming and outgoing speed through the visible fo
   resetAerial(slot);
  }
 });
+
+test('wing headers meet the forehead at impact and absorb the landing across zoom levels',async()=>{
+ const {aerialPose,resetAerial}=await import('../game/aerial-pose.mjs');
+ const peaks=[];
+ for(const scale of [1.06,1.16,1.36]){
+  avatar.scale.setScalar(scale);avatar.rotation.z=0;
+  root.position.set(0,.004,0);root.rotation.y=0;stride('Jog',3);
+  const sample=(age,rival=false,offset=.065)=>{
+   const ball=new T.Vector3(0,2.16,0);
+   aerialPose(slot,{age,x:.5,y:.5,fromCross:true,header:true,height:2.16,pace:23,yaw:0,
+    incomingYaw:1.2,aerial:{rivalId:'marker',yaw:1,offset}},scale,ball,rival);
+   root.updateMatrixWorld(true);
+   if(rival)assert.deepEqual(ball.toArray(),[0,2.16,0]);
+   else if(age===0)assert.ok(Math.abs(ball.y-(height('head')+.135)*scale)<1e-5);
+   return floorHeight(9);
+  };
+  peaks.push(sample(0));
+  assert.ok(sample(.18,true,-.065)>sample(.18,true,.065)+.1);
+  for(const age of [.34,.38,.42,.47,.51]){
+   const floor=sample(age);
+   assert.ok(floor>-.028&&floor<.1,'boot height '+floor);
+  }
+  resetAerial(slot);
+ }
+ assert.ok(Math.max(...peaks)-Math.min(...peaks)<.04);
+});
