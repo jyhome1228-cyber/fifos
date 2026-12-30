@@ -750,7 +750,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  function backOff(now){
   if(!auto)return;
   recoverUntil=now+2200;highQuality=false;
-  if(!ordinaryRatio){
+  if(!ordinaryRatio&&!fallbackGPU){
    const lower=Math.min(pixelRatio*.81,renderBudget(width,true));
    const next=Math.max(Math.min(pixelRatio,420/width),lower);
    if(next<pixelRatio-.025)pendingRatio=next;
@@ -1025,7 +1025,7 @@ function applyConstants(avatar,constants){
    const limited=fallbackGPU||graphicsFault||slowWindows>=2||guarded&&!highQuality;
    const full=host.closest?.(".fe-focus");
    const cap=full&&!limited?Math.min(1.5,1920/w,Math.sqrt(2200000/(w*h))):renderBudget(w,limited);
-   pixelRatio=Math.min(window.devicePixelRatio||1,mobileCap(w,h),cap,sustainedBudget(w,severe));
+   pixelRatio=Math.min(window.devicePixelRatio||1,mobileCap(w,h),cap,sustainedBudget(w,severe||fallbackGPU));
    ordinaryRatio=pendingRatio=0;
   }
   const resize=canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio);
@@ -1129,9 +1129,12 @@ function applyConstants(avatar,constants){
   const software=fallbackGPU=info&&/swiftshader|llvmpipe|software rasterizer|softpipe/i.test(context.getParameter(info.UNMASKED_RENDERER_WEBGL));
   if(software){
    compact=true;previousSlow=true;
-   pixelRatio=Math.min(pixelRatio,renderBudget(width,true));
-   surface.width=Math.max(1,Math.floor(width*pixelRatio));
-   surface.height=Math.max(1,Math.floor(height*pixelRatio));
+   // Software contexts serialize canvas resizes behind the last draw.
+   // Start at the sustained cap and resize only on a real layout change.
+   pixelRatio=Math.min(pixelRatio,renderBudget(width,true),sustainedBudget(width,true));
+   const w=Math.max(1,Math.floor(width*pixelRatio)),h=Math.max(1,Math.floor(height*pixelRatio));
+   if(surface.width!==w)surface.width=w;
+   if(surface.height!==h)surface.height=h;
    // Resizing a canvas after getContext does not reset the GL viewport.
    // Synchronize it before Three caches the initial rendering state.
    context.viewport(0,0,surface.width,surface.height);
@@ -3110,7 +3113,7 @@ function applyConstants(avatar,constants){
       const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
       const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
-      if(!pendingRatio&&(!recoveringGPU||next<pixelRatio)&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
+      if(!software&&!pendingRatio&&(!recoveringGPU||next<pixelRatio)&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
      }
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);
      host.dataset.prepMaxMs=peakPrep.toFixed(1);host.dataset.submitMaxMs=peakSubmit.toFixed(1);host.dataset.fenceMaxMs=peakFence.toFixed(1);host.dataset.resizeMaxMs=peakResize.toFixed(1);

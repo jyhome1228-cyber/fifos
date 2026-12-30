@@ -125,6 +125,12 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  assert.equal(ctx.pendingRatio,0);
  for(let i=0;i<14;i++)step(105);
  assert.ok(ctx.pendingRatio>0&&ctx.pendingRatio<ctx.pixelRatio);
+ // Late fences must still show up in telemetry on software renderers,
+ // without forcing another expensive backing store resize mid-attack.
+ Object.assign(ctx,{software:true,pixelRatio:renderBudget(ctx.width,true),pendingRatio:0});
+ for(let i=0;i<15;i++)step(225);
+ assert.ok(ctx.metrics.fps<5);
+ assert.equal(ctx.pendingRatio,0);
 });
 
 test("slow software renderers do not submit a second frame over a pending fence",()=>{
