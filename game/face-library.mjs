@@ -44,9 +44,9 @@ export function unpackFace(buf){
  }
  return {positions,uv,ring,segments:48,index:new Uint16Array(buf,12+n*10,count),image:buf.slice(offset)};
 }
-export async function loadFace(id){
+export async function loadFace(id,signal){
  if(!byId.has(id))throw Error('Unknown model');
- const res=await fetch(new URL('../public/assets/faces50/'+id+'.bin?v=f50a',import.meta.url));
+ const res=await fetch(new URL('../public/assets/faces50/'+id+'.bin?v=f50a',import.meta.url),{signal});
  if(!res.ok)throw Error('Face '+res.status);
  const data=unpackFace(await res.arrayBuffer());
  const image=new Image(),url=URL.createObjectURL(new Blob([data.image],{type:'image/webp'}));

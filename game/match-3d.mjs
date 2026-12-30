@@ -1,7 +1,7 @@
 import {dribblePose,resetDribble} from './dribble-pose.mjs?v=weight2-flow18-guard16-duel15-12';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
 import {buildApprovedGeometry} from './approved-head.mjs?v=fit2-approved-head1';
-import {selectFace,loadFace} from './face-library.mjs?v=f50a';
+import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=net1';
@@ -756,7 +756,8 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // One compressed face per selected match identity. Queue fitting off the
  // draw path and discard stale work after a substitution or renderer reset.
  const library=new Map(),fitQueue=[];
- let pilotRefreshPaused=null,scheduled=false;
+ let pilotRefreshPaused=null,scheduled=false,fitHandle=0;
+ const faceAbort=new AbortController();
  function scheduleFit(){
   if(disposed||scheduled||!fitQueue.length)return;
   scheduled=true;
@@ -774,7 +775,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    }
    scheduleFit();
   };
-  if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:240});else setTimeout(run,24);
+  fitHandle=window.requestIdleCallback?window.requestIdleCallback(run,{timeout:400}):setTimeout(run,32);
  }
  function pilotLook(profile,look){
   const fitted=applyAppearanceHair(profile,look);
@@ -785,9 +786,14 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  }
  function fitPilotHair(slot,look){
   fitHair(slot,look);
-  if(!look.faceId)return;
+ }
+ // The normal hair and kit stay resident. Only decode a head when it can
+ // enter the close camera, and coalesce requests across repeated frames.
+ function requestFace(slot,look){
+  if(!look.faceId||slot.faceRequested===look)return;
+  slot.faceRequested=look;
   const id=look.faceId;
-  if(!library.has(id))library.set(id,loadFace(id).then(({image,data})=>{
+  if(!library.has(id))library.set(id,loadFace(id,faceAbort.signal).then(({image,data})=>{
    if(disposed)return;
    const map=collect(new T.Texture(image));
    map.flipY=false;map.colorSpace=T.SRGBColorSpace;
@@ -797,12 +803,13 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    material.map=map;material.side=T.DoubleSide;
    material.onBeforeCompile=slot.standardMaterial.onBeforeCompile;
    return {material,data};
-  }).catch(e=>{library.delete(id);console.warn('Face asset fallback',id,e);}));
+  }).catch(e=>{library.delete(id);if(!disposed)console.warn('Face asset fallback',id,e);}));
   library.get(id).then(entry=>{
    if(!disposed&&entry&&slot.look===look){fitQueue.push({slot,look,entry});scheduleFit();}
   });
  }
  function useFace(slot,scoring){
+  requestFace(slot,slot.look);
   if(!slot.faceGeometry||slot.faceOwner!==slot.look)return null;
   slot.skin.material=slot.faceMaterials;
   if(scoring){
@@ -1032,6 +1039,10 @@ function applyConstants(avatar,constants){
  let medics;
  function dispose(){
   if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
+  faceAbort.abort();library.clear();fitQueue.length=0;
+  if(scheduled){
+   if(window.cancelIdleCallback)window.cancelIdleCallback(fitHandle);else clearTimeout(fitHandle);
+  }
   pendingLooks.clear();
   supply?.dispose();supply=null;
   budget?.release();
@@ -2043,7 +2054,7 @@ function applyConstants(avatar,constants){
     else if(!keeper&&!fresh&&!sameClock&&!prior&&carrier&&!trap)slot.action={kind:1,start:clock-.03};
     // For a side-foot finish shorten the backswing, keeping contact at
     // the measured 0.45 s frame and easing back into the running stride.
-    const leftFoot=isLeftCross(release);
+    const leftFoot=isLeftCross(release)||!!(release?.kind==='shot'&&release.curl&&release.foot==='L');
     if(release&&(!keeper||distributing)&&!release.header&&!leaping){
      const quick=release.kind==="pass"&&release.quick&&!release.restart;
      const age=quick?release.age*(release.age<0?2.05:1.65):release.placed?release.age*(release.age<0?1.55:1.28):release.age;
@@ -2114,8 +2125,12 @@ function applyConstants(avatar,constants){
     const closingStep=read?smooth(1.8,6.4,attacker.speed):0;
     const lag=sameClock?0:1-Math.exp(-physicsDt*(8+3*closingStep));
     const lead=.12*closingStep*smooth(.7,2.1,nearestGap);
+    // Follow the decoy shoulder with the gaze before the ball exits.
+    // Only the simulation can commit the defender to a recovery step.
+    const cue=read&&attacker.duel?.shoulder?attacker.duel:null;
+    const decoy=cue?-.65*cue.exit*attacker.dir*smooth(0,.14,cue.age)*(1-smooth(.17,.37,cue.age)):0;
     const markFace=read?Math.atan2(attacker.worldX-p.worldX+lead*105*(attacker.vx||0),
-     attacker.worldZ-p.worldZ+lead*68*(attacker.vy||0)):poseHeading;
+     attacker.worldZ-p.worldZ+decoy+lead*68*(attacker.vy||0)):poseHeading;
     const response=read*clamp(angleDelta(poseHeading,markFace),-.88,.88);
     slot.markYaw=fresh||!tracking?0:(slot.markYaw||0)+(response-(slot.markYaw||0))*lag;
     slot.markSet=fresh||!tracking?0:(slot.markSet||0)+(read-(slot.markSet||0))*lag;
@@ -2224,12 +2239,12 @@ function applyConstants(avatar,constants){
     const geo=customHead|| (mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low);
     if(mate||portraitShot){portraitFaces++;if(slot.look?.identity)identityFaces++;}
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
-    const stagger=budget&&(!detail||options.orderPending)&&!featured&&!slot.action;
+    const stagger=budget&&(!detail||options.orderPending||severe&&pixels<36)&&!featured&&!slot.action&&p!==marker;
     if(force||forceFrame||fresh||(driving||breaking)&&!sameClock||preparing||p.cheer||visibleRegret||keeper||throwing||slot.action||
        (stagger?backgroundGaitDue(now,slot.nextPose,rendered,i,mode==='wide'):now>=slot.nextPose)){
      gaitWeights(preparing&&pk.crouch>.1?0:keeper?.claim?slot.runSpeed*(1-keeper.weight):slot.runSpeed,slot.weights);
      const block=distributing?null:keeper;
-     // Only bind an extra action for players who deliver a left-foot cross.
+     // Bind the mirrored clip only on a left-foot delivery or curled strike.
      if(slot.action?.kind===LEFT_CROSS&&!slot.skills[LEFT_CROSS]){
       const act=slot.mixer.clipAction(leftKick??=mirrorKickClip(actions.Kick_R));
       act.play();act.paused=true;act.setEffectiveWeight(0);

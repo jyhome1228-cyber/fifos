@@ -104,7 +104,8 @@
    const fixture=next.fixtures.find(f=>f.round===previous.round&&(f.home===previous.clubId||f.away===previous.clubId));
    if(!fixture)throw Error("중계할 경기가 없습니다.");snapshot(fixture,DURATION);
    const ownHome=fixture.home===previous.clubId,team=league.teams.find(t=>t.id===previous.clubId),opponent=league.teams.find(t=>t.id===(ownHome?fixture.away:fixture.home)),plan=next.lineup,detail=next.detailTactics,home=ownHome?team:opponent,away=ownHome?opponent:team;
-   if(interactive&&!quick)root.FIFOSAI.warmOrders?.();
+   // runAsync starts the tactical worker on the first live change. Avoid
+   // duplicating the engine heap during stadium and player texture decode.
    const initial=quick?{trace:captured?.trace||[],frames:[]}:captured||root.FIFOSAI.run(home,away,previous,fixture,plan,tactic,detail,[],true);
    return {previous,next,fixture,league,weather,trace:initial.trace,frames:initial.frames,initialPlan:plan,initialTactic:tactic,initialDetail:detail,actions:[],minute:0,speed:1.5,paused:false,halftime:false,finished:false,saveError:"",team,opponent,ownHome,plan,tactic,detail,changes:[],windows:[],subCount:0,selectedOut:null,selectedIn:null,actionError:""};
   }
