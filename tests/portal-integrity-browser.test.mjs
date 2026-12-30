@@ -127,7 +127,17 @@ try{
  }
  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
  const n=await nojs.newPage();await n.goto(base+'/database/');assert.equal(await n.locator('h1').textContent(),'구단·선수 도감');assert.ok(await n.locator('noscript p').isVisible());assert.ok(!(await n.locator('.boot').isVisible()));
- await n.goto(base+'/');assert.ok((await n.locator('#latest-updates .home-note').first().getAttribute('href')).includes('homepage-renewal-10'));
+ // Compare the static lead story to the published board, including when
+ // JavaScript is disabled and the client-side refresh never runs.
+ await n.goto(base+'/updates/');
+ const latest=n.locator('.board-list .note').first();
+ const slug=await latest.getAttribute('id'),title=await latest.locator('.entry strong').textContent();
+ assert.ok(slug&&title.trim());
+ await n.goto(base+'/');
+ const lead=n.locator('#latest-updates .home-note').first();
+ const destination=asURL(await lead.getAttribute('href'),'/');
+ assert.equal(destination.href,asURL('?post='+encodeURIComponent(slug),'/updates/').href);
+ assert.equal((await lead.locator('strong').textContent()).trim(),title.trim());
  await nojs.close();
  console.log('Portal final QA: PC/mobile navigation, FAQ compatibility, static catalog heading, fallback news and 404 recovery passed.');
 }finally{await browser.close()}
