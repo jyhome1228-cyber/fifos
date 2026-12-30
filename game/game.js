@@ -1002,7 +1002,7 @@ function matchPrize(f,s){
  const levelReward=reward.managerLevel?'<div class="manager-level-reward" role="status"><div><span>감독 레벨업</span><strong>LV. '+reward.managerLevel+'</strong></div></div>':"";
  const bonus=reward.specialBonus,row=s.finances?.[key],net=reward.ep+(bonus?.ep||0)+(row?row.tv+row.gate+row.sponsor-row.wages:0);
  const special=bonus?'<section class="ll-reward-receipt sp-match-receipt '+(bonus.competition==="STAR-CHALLENGER"?"sp-challenger":"sp-legend")+'" aria-label="특별 대회 추가 보상"><header>'+cupLogo(bonus.competition,"sp-receipt-mark")+'<div><h3>특별 대회 추가 보상</h3><small>기본 경기 보상 외 추가 지급 완료</small></div></header><div class="sp-receipt-items">'+bonus.items.map(x=>'<article><span>'+esc(x.label)+'</span><b>'+[x.ticket?"+"+num(x.ticket)+" 티켓":"",x.ep?"+"+num(x.ep)+" EP":"",x.packs?"전용팩 "+x.packs+"개":""].filter(Boolean).join(" · ")+'</b></article>').join("")+'</div></section>':"";
- return '<div class="match-prize result-receipt"><div class="receipt-net"><small>'+(row?'경기 순수입':'경기 보상')+'</small><strong>'+(net>0?'+':'')+num(net)+' <span>EP</span></strong></div>' +resultBalance(s,row)+'</div>'+levelReward+(row?resultSettlement(row,reward):"");
+ return '<div class="match-prize result-receipt"><div class="receipt-net"><small>'+(row?'경기 순수입':'경기 보상')+'</small><strong>'+(net>0?'+':'')+num(net)+' <span>EP</span></strong></div>' +resultBalance(s,row)+'</div>'+special+levelReward+(row?resultSettlement(row,reward):"");
 }
 function cupCommit(base,fixture,starters){
  if(fixture.competition){
