@@ -21,14 +21,15 @@ test("hidden tab progresses using wall time at selected speed, preserves exact r
  }
 });
 test("background completion runs normal save exactly once without waiting for RAF",()=>{
- const h=harness();h.hide();h.advance(70000);assert.equal(h.session.minute,90);assert.equal(h.session.finished,true);assert.equal(h.state.page,"postmatch");assert.equal(h.stats().commits,1);h.show();assert.equal(h.stats().commits,1);
+ const h=harness();h.hide();h.advance(73000);assert.equal(h.session.minute,90);assert.equal(h.session.finished,true);assert.equal(h.state.page,"postmatch");assert.equal(h.stats().commits,1);h.show();assert.equal(h.stats().commits,1);
 });
 test("frozen background timer catches up on visibility restoration after deadline",()=>{
- const h=harness();h.hide();h.advance(70000,false);assert.equal(h.stats().commits,0);h.show();assert.equal(h.session.minute,90);assert.equal(h.stats().commits,1);h.advance(70000);assert.equal(h.stats().commits,1);
+ const h=harness();h.hide();h.advance(73000,false);assert.equal(h.stats().commits,0);h.show();assert.equal(h.session.minute,90);assert.equal(h.stats().commits,1);h.advance(73000);assert.equal(h.stats().commits,1);
 });
 test("background phase accounting crosses halftime and second kickoff exactly once",()=>{
- const h=harness({minute:44,spatialProgress:1});h.hide();h.advance(2750,false);h.show();assert.equal(h.session.minute,45);assert.equal(h.session.halftimeBreak,true);assert.equal(h.session.paused,true);assert.equal(h.session.halftimeDeadline,15750);
- h.hide();h.advance(3500,false);h.show();assert.equal(h.session.halftimeBreak,false);assert.equal(h.session.paused,true);assert.equal(h.session.secondKickoffDeadline,18750);
+ const h=harness({minute:44,spatialProgress:1});h.hide();h.advance(2750,false);h.show();assert.equal(h.session.minute,45);assert.equal(h.session.halftimeBreak,true);assert.equal(h.session.paused,true);assert.equal(h.session.halftimeDeadline,18750);assert.equal(h.session.halftimeIntro,true);
+ h.hide();h.advance(3000,false);h.show();assert.equal(h.session.halftimeBreak,true);assert.equal(h.session.halftimeIntro,false);
+ h.hide();h.advance(3500,false);h.show();assert.equal(h.session.halftimeBreak,false);assert.equal(h.session.paused,true);assert.equal(h.session.secondKickoffDeadline,21750);
  h.hide();h.advance(7500,false);h.show();assert.equal(h.session.minute,52);assert.ok(Math.abs(h.session.spatialProgress-2/3)<1e-6);assert.equal(h.session.paused,false);assert.equal(h.session.halftimeShown,true);
 });
 test("manually paused or pre-kickoff preview does not advance invisibly",()=>{

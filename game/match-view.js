@@ -609,6 +609,9 @@
   const inSegment=e=>e.minute===minute&&e.end&&e.at*steps>=fromStep-1e-6&&e.at*steps<=toStep+1e-6;
   const crossing=s.fixture.report.timeline.find(e=>e.minute===minute&&(e.type==="goal"||e.type==="miss"&&!e.blocked&&(e.end?.x===0||e.end?.x===1))&&inSegment(e))||
    s.fixture.report.decisions?.find(e=>e.type==="var"&&e.subject==="goal"&&e.result==="overturned"&&inSegment(e));
+  // The next engine sample may already contain a raised flag and a restart.
+  // Keep both outcomes visually identical until the referee announces the call.
+  const flagPending=crossing?.type==="var"&&q<=crossing.at+1e-7&&s.ruling?.stage!=="result";
   let phase=t<.5?a.phase:b.phase,trail=t<.5?a.trail:b.trail,restart=t<.5?a.restart:b.restart;
   if(cornerCut)restart=null;
   if(a.restart?.direct&&release?.restart==="freekick"||cornerKick&&a.restart?.kind==="corner"){
@@ -616,25 +619,21 @@
    if(restart){phase=a.phase;trail=null;}
    else if(cornerKick){phase=b.phase;trail=b.trail;}
   }
-  // Restore the parabolic lift and late bend between recorded samples.
-  // Never interpolate through a block, a new possession or a goal-line cut.
-  const arc=b.trail;
-  if(arc?.bend&&arc.shot&&arc.restart==="freekick"&&!crossing&&!b.restart&&
-     (a.trail?.bend||release?.restart==="freekick"&&release.age>=0)){
-   const launch=!a.trail?.bend;
-   const x0=launch?release.x:from.x;
-   const duration=launch?release.age+(toStep-at)*.1:(toStep-fromStep)*.1;
-   const u=launch?clamp(release.age/Math.max(.001,duration),0,1):t;
-   const offset=x=>{
-    const k=clamp((x-arc.x)/(arc.goalX-arc.x||1),0,1);
-    return arc.bend*4*k*(1-k)*(.82+.36*k);
-   };
-   ball.y+=(offset(ball.x)-lerp(offset(x0),offset(to.x),u))/68;
-   ball.height+=4*4.9*duration*duration*u*(1-u);
-  }
   if(restart?.direct&&restart.wall){
    const age=lerp(a.restart?.setupAge??0,b.restart?.setupAge??a.restart?.setupAge??0,t);
    restart={...restart,setupAge:age};
+  }
+  if(restart?.supplyAge!=null){
+   const age=restart.supplyAge+(at-(restart===a.restart?fromStep:toStep))*.1;
+   restart=age< -1e-7?null:{...restart,supplyAge:Math.max(0,age)};
+  }
+  // Between samples the departing ball still heads for the crossed line,
+  // not the future throw-in mark or the corner arc.
+  if(b.restart?.exitBall&&!a.restart&&!restart&&!crossing){
+   const exit=b.restart.exitBall,edge=toStep-b.restart.supplyAge*10;
+   const u=clamp((at-fromStep)/Math.max(1e-6,edge-fromStep),0,1);
+   ball.x=lerp(from.x,exit.x/105,u);ball.y=lerp(from.y,exit.y/68,u);
+   ball.height=lerp(from.height||0,Math.max(0,exit.z)*4,u);
   }
   // Retain the goalmouth line-up through the exact contact and celebration.
   // Cut to the restart formation on the next instant, never interpolate across it.
@@ -800,7 +799,7 @@
    const start=fromStep>=crossing.at*steps-1e-6?end:struck?(at<hit?ball:{x:release.x,y:release.y,height:release.height*4}):from;
    ball.x=lerp(start.x,end.x,progress);ball.y=lerp(start.y,end.y,progress);
    ball.height=lerp(start.height||0,end.height||0,progress);ball.side=crossing.side;
-   ball.carrierId=null;phase=q>=crossing.at-1e-7?(s.ruling?.stage==="checking"?"VAR 판독":crossing.type==="var"?"득점 취소":crossing.type==="goal"?"골":"골라인 아웃"):"슈팅";restart=null;
+   ball.carrierId=null;phase=q>=crossing.at-1e-7?(s.ruling?.stage==="checking"?"VAR 판독":crossing.type==="var"&&!flagPending?"득점 취소":atNet?"골":"골라인 아웃"):"슈팅";restart=null;
    trail={...crossing.origin,shot:true,...(crossing.chip?{chip:true}:{})};
   }else if(crossing?.type==="miss"&&q>crossing.at){
    const u=clamp((at-crossing.at*steps)/Math.max(.0001,toStep-crossing.at*steps),0,1);
@@ -810,6 +809,29 @@
    Object.assign(ball,to);restart=b.restart;trail=null;phase=b.phase;
   }
   if(restart?.kind==="kickoff"&&release?.restart!=="kickoff")release=null;
+  // The renderer samples at 0.2 s intervals. Add just the curvature
+  // missing from each chord, keeping the boot, glove and frame contacts
+  // exact. Do not carry the arc over a deflection or restart.
+  const impact=crossing||deflection;
+  const arc=impact?a.trail:b.trail;
+  if(arc?.shot&&arc.bend&&(!impact||at<=impact.at*steps)&&(!b.restart||impact)){
+   const launch=!a.trail?.bend;
+   if(!launch||release?.kind==="shot"&&release.age>=0){
+    const x0=launch?release.x:from.x,x1=impact?impact.end.x:to.x;
+    const endStep=impact?impact.at*steps:toStep,startStep=launch?hit:fromStep;
+    const duration=(endStep-startStep)*.1;
+    if(duration>1e-6&&at>=startStep){
+     const u=clamp((at-startStep)/(endStep-startStep),0,1);
+     const offset=x=>{
+      const k=clamp((x-arc.x)/(arc.goalX-arc.x||1),0,1);
+      return arc.bend*4*k*(1-k)*(.82+.36*k);
+     };
+     ball.y+=(offset(ball.x)-lerp(offset(x0),offset(x1),u))/68;
+     if(ball.height>.08)ball.height+=4*4.9*duration*duration*u*(1-u);
+     if(!impact&&arc.restart!=="freekick")phase="감아차기";
+    }
+   }
+  }
   // A reception can be one tick before the next recorded frame. Split
   // the path at the instep, including when the ball squirts loose.
   let groundTouch;
@@ -865,7 +887,7 @@
    }
   }
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
-  const e=s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
+  const e=s.goalScene?.review?s.goalScene.event:s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   const ref=a.official,nextRef=b.official;
   const official=ref&&nextRef?{
    x:lerp(ref.x,nextRef.x,t),y:lerp(ref.y,nextRef.y,t),
@@ -953,7 +975,7 @@
    }
    const start=a.lines?.[index],end=b.lines?.[index],x=depth(Math.max(.5,second,depth(ball.x)));
    const trackX=end?lerp(start?.x??end.x,end.x,t)/105:x;
-   return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
+   return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:!flagPending&&sample.flag===dir};
   });
   const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
   // Blend the ball-centre offset at the sample edges, including the

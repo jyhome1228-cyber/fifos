@@ -125,6 +125,19 @@ async function lineup(p,w,click){
  await screen(p,'lineup','.tac-advanced-toggle');
  assert.deepEqual(await bounds(),squadBounds,'Lineup keeps the squad gutters');
  assert.equal(await p.locator('.tac-pitch-player').count(),11);
+ const drawer=p.locator('.tac-roster'),closed=await drawer.evaluate(d=>!d.open);
+ if(closed)await click('.tac-roster > summary');
+ await click('[data-lineup-filter=reserve]');
+ const layout=await drawer.evaluate(d=>{
+  const g=d.querySelector('.tac-roster-grid'),cards=[...g.children],box=g.getBoundingClientRect();
+  return {total:cards.length,visible:cards.filter(b=>b.getBoundingClientRect().bottom<=box.bottom+1).length,
+   across:g.scrollWidth-g.clientWidth,unused:document.querySelector('.tac-pitch-panel').getBoundingClientRect().bottom-d.getBoundingClientRect().bottom};
+ });
+ assert.equal(layout.total,9);assert.ok(layout.across<=1);
+ if(w>=1280||w>=390&&w<=760)assert.equal(layout.visible,layout.total,'The reserve squad fits the open drawer');
+ if(w>850)assert.ok(layout.unused<2,'Right panel fills the space alongside the bench');
+ await click('[data-lineup-filter=all]');
+ if(closed)await click('.tac-roster > summary');
  const plan=()=>p.evaluate(()=>editorPlan(state.career,byClub(state.career.clubId)));
  const initial=await plan();
  await click('.tac-advanced-toggle');await click('.lf-modes [data-tactic=attacking]');

@@ -18,16 +18,16 @@ const playback=[
 
 function setup({timeline=[],incidents=[],decisions=[],speed=1,view="3d",minute=13}){
  let step;
- const alerts=[];
+ const alerts=[],sounds=[];
  const report={timeline,decisions,incidents,home:{offsides:0},away:{offsides:0}};
  const s={fixture:{report},speed,minute,spatialProgress:0,spatialRevealed:0,spatialDecisions:0,spatialIncidents:0,matchView:view,matchViewStatus:view};
  const ctx={stadiumCaption(){},fatigueSub(){},liveSession:s,state:{page:"live"},spatialRAF:null,spatialLast:null,document:{hidden:false},
   live:FIFOSLive,match:FIFOSMatch,discipline:FIFOSDiscipline,el:{querySelector:()=>null},pitchController:{spatial(){}},
-  window:{requestAnimationFrame(callback){step=callback;}},broadcastAlert(e){if(e)alerts.push(e);},refreshEventDock(){},spatialRefresh(){},showPitchGoal(){},beginFulltime(){}};
+  window:{ForzaStadium:{event(e,stage){sounds.push(stage||e.type);},frame(){}},requestAnimationFrame(callback){step=callback;}},broadcastAlert(e){if(e)alerts.push(e);},refreshEventDock(){},spatialRefresh(){},showPitchGoal(){},beginFulltime(){}};
  vm.runInNewContext(playback+"\nspatialLoop(liveSession)",ctx);
  let time=0;
  step(0);
- return {s,alerts,frame(ms){step(time+=ms);},visible:()=>ctx.spatialVisible(s)};
+ return {s,alerts,sounds,frame(ms){step(time+=ms);},visible:()=>ctx.spatialVisible(s)};
 }
 for(const speed of [1,2,4]){
  const goal={minute:13,side:"home",at:.5,type:"goal",xg:.3};
@@ -43,14 +43,28 @@ for(const speed of [1,2,4]){
  assert.deepEqual(alerts,[goal]);
  assert.equal(visible().home.goals,1);
 }
-for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["confirmed","overturned"])for(const at of [.5,1]){
- const common={side:"home",minute:13,at,decisionId:"line"};
+for(const speed of [1,1.5,2,4])for(const view of ["2d","3d"])for(const result of ["confirmed","overturned"])for(const at of [.5,1]){
+ const common={side:"home",minute:13,at,decisionId:"line",playerId:"ST",origin:{x:.8,y:.5},end:{x:1,y:.5}};
  const approved=result==="confirmed";
  const call={...common,type:"var",subject:"goal",reason:"offside",result};
  const miss={type:"miss",side:"away",minute:13,at:.05,xg:.03};
  const goal={...common,type:"goal",xg:.45};
- const {s,alerts,frame,visible}=setup({speed,view,decisions:[call],timeline:approved?[miss,goal]:[miss]});
+ const {s,alerts,sounds,frame,visible}=setup({speed,view,decisions:[call],timeline:approved?[miss,goal]:[miss]});
  frame(3010/speed);
+ assert.ok(s.goalScene&&!s.ruling);
+ assert.equal(s.goalScene.event.playerId,"ST");
+ assert.equal(s.goalScene.event.end,call.end);
+ assert.ok(s.goalScene.event.provisional);
+ assert.equal(s.goalScene.event.result,undefined);
+ assert.equal(visible().home.goals,0);
+ assert.equal(visible().home.varReviews,0);
+ assert.equal(visible().home.offsides,0);
+ assert.equal(visible().events.length,1);
+ frame(s.goalScene.durationMs-1);
+ assert.equal(s.spatialProgress,at);
+ assert.ok(!s.ruling);
+ assert.deepEqual(sounds,["goal"]);
+ frame(1);
  assert.equal(s.ruling.stage,"checking");
  assert.equal(s.spatialProgress,at);
  assert.equal(visible().away.shots,1);
@@ -64,12 +78,15 @@ for(const speed of [1,4])for(const view of ["2d","3d"])for(const result of ["con
  assert.equal(visible().home.goals,+approved);
  assert.equal(visible().home.varReviews,1);
  assert.equal(visible().home.offsides,+!approved);
- assert.equal(!!s.goalScene,approved);
+ assert.ok(!s.goalScene);
  frame(s.ruling.durationMs+1);
  frame(3100/speed);
  assert.ok(!s.ruling&&!s.goalScene&&s.minute>13);
  assert.equal(visible().home.goals,+approved);
- assert.deepEqual(alerts.map(a=>a.stage),["checking","result"]);
+ assert.deepEqual(alerts.map(a=>a.stage||a.type),["goal","checking","result"]);
+ assert.deepEqual(sounds,["goal","checking","result"]);
+ assert.equal(visible().home.shots,+approved);
+ assert.equal(s.fixture.report.timeline.length,1+Number(approved));
 }
 {
  const common={minute:13,at:.4,side:"away"};

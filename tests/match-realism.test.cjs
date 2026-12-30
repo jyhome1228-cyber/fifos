@@ -25,6 +25,22 @@ function strike(side,{offset=0,curl=0,vz=2,depth=14,speed=27,keeperDepth=3,keepe
  return {projected,shot:result.timeline[0],frames:result.frames[0]};
 }
 for(const side of ["home","away"]){
+ test(side+" outside frame clips rebound away from goal before the scheduled goal kick",()=>{
+  for(const sign of [-1,1]){
+   const {projected,shot,frames}=strike(side,{offset:sign*3.75});
+   assert.ok(!projected&&!shot.blocked);
+   assert.equal(shot.type,"miss");assert.equal(shot.woodwork,"post");
+   assert.ok(frames.some(f=>f.restart?.kind==="goalkick"&&(f.ball.y-shot.end.y)*sign*68>.8&&f.ball.visibility!==0));
+  }
+  const bar=strike(side,{vz:7.2,keeperDepth:6,chip:true});
+  assert.ok(!bar.projected&&bar.shot.type==="miss"&&bar.shot.woodwork==="bar");
+  assert.ok(bar.frames.some(f=>f.restart?.kind==="goalkick"&&f.ball.height>bar.shot.end.height+2));
+  const near=strike(side,{offset:4.42}).shot,wide=strike(side,{offset:5.1}).shot;
+  assert.ok(near.nearMiss&&!near.woodwork);
+  assert.ok(!wide.nearMiss&&!wide.woodwork);
+  const inside=strike(side,{offset:3.53,keeperY:31});
+  assert.ok(inside.projected&&inside.shot.type==="goal"&&!inside.shot.woodwork);
+ });
  test(side+" keeper leaves a wide curl and a high shot even when both pass close to the gloves",()=>{
   for(const options of [{offset:4.25,curl:-1.4,keeperY:36.4},{offset:-4.3,curl:1.25,keeperY:31.6},{vz:7.6,keeperDepth:6,chip:true}]){
    const {projected,shot,frames}=strike(side,options);

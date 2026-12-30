@@ -5,6 +5,7 @@
  const decoded={},buffers={},seen=new WeakSet(),active=new Set();
  const CROWD_LEVEL=.155;
  const tracks={kickoff:"offside",pip:"pip8",crowd:"stands8"};
+ const matchSounds=["kickoff","pip","ref-long","crowd","goal","groan","post"];
  const allowed=()=>on&&!document.hidden;
  // Background sync runs every 250ms. A missing sound must not trigger
  // a download and decoder submission on each tick.
@@ -26,7 +27,7 @@
   try{
    ctx??=new AudioContext();
    if(ctx.state!=="running")ctx.resume().catch(()=>{});
-   if(!started){started=true;play("intro",.38);for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)}
+   if(!started){started=true;play("intro",.38);for(const id of matchSounds)load(id)}
   }catch{}
  }
  // Don't miss the restart while a recording is still decoding. Reuse a
@@ -49,14 +50,20 @@
   }
   return spare[key];
  }
- let cheer,epoch=0,page,tailUntil=0;
+ let cheer,groan,epoch=0,page,tailUntil=0;
+ function fadeReaction(source,t){
+  if(!source)return;
+  const v=source.volume,level=v.value;
+  v.cancelScheduledValues(t);v.setValueAtTime(level,t);
+  v.linearRampToValueAtTime(0,t+.16);source.stop(t+.17);
+ }
  async function play(id,level,rate=1,delay=0,length=0,anchor=null){
   if(!allowed()||!ctx)return;
   const referee=id==="pip"||id==="kickoff"||id==="ref-long";
   const stamp=epoch,time=performance.now(),buffer=(referee?whistleBuffer(id):decoded[id])||await load(id);
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
   const bed=id==="crowd"||id==="lobby"||id==="matchday";
-  if(bed?loop||id!==background():performance.now()-time>(id==="kickoff"||id==="pip"||length?140:id==="goal"?350:800))return;
+  if(bed?loop||id!==background():performance.now()-time>(id==="kickoff"||id==="pip"||id==="post"||length?140:id==="goal"||id==="groan"?350:800))return;
   const source=ctx.createBufferSource(),gain=ctx.createGain(),t=ctx.currentTime;
   source.playbackRate.value=rate;source.buffer=buffer;source.loop=bed;gain.gain.value=level;
   if(bed){
@@ -76,6 +83,15 @@
    source.playbackRate.setValueAtTime(rate,end-.12);
    source.playbackRate.linearRampToValueAtTime(rate*.96,end);
   }
+  if(id==="groan"){
+   if(cheer||t<quietUntil)return;
+   fadeReaction(groan,t);
+   groan=source;source.volume=gain.gain;
+   gain.gain.setValueAtTime(0,at);
+   gain.gain.linearRampToValueAtTime(level,at+.15);
+   gain.gain.linearRampToValueAtTime(level*.72,at+.76);
+   gain.gain.linearRampToValueAtTime(0,at+1.63);
+  }
   if(id==="goal"){
    if(loop?.track==="crowd"){
     const v=loop.volume,current=v.value;
@@ -84,29 +100,25 @@
     v.linearRampToValueAtTime(.099,t+.26);
     v.linearRampToValueAtTime(CROWD_LEVEL,t+4.05);
    }
-   if(cheer){
-    const current=cheer.volume.value;
-    cheer.volume.cancelScheduledValues(t);
-    cheer.volume.setValueAtTime(current,t);
-    cheer.volume.setTargetAtTime(0,t,.045);
-    cheer.stop(t+.22);
-   }
+   fadeReaction(groan,t);
+   fadeReaction(cheer,t);
    cheer=source;source.volume=gain.gain;
    gain.gain.setValueAtTime(0,t);
-   gain.gain.linearRampToValueAtTime(level,t+.34);
+   gain.gain.linearRampToValueAtTime(level,t+.18);
    gain.gain.linearRampToValueAtTime(level*.88,t+1.52);
    gain.gain.linearRampToValueAtTime(level*.42,t+3.05);
    gain.gain.linearRampToValueAtTime(0,t+4.65);
   }
   source.connect(gain).connect(ctx.destination);
   active.add(source);
-  source.onended=()=>{active.delete(source);if(source===cheer)cheer=null};
-  source.start(at,id==="goal"?.08:id==="kickoff"&&buffer===decoded.kickoff?.258:0);
+  source.onended=()=>{active.delete(source);if(source===cheer)cheer=null;if(source===groan)groan=null};
+  source.start(at,id==="goal"?.18:id==="kickoff"&&buffer===decoded.kickoff?.258:0);
   if(length)source.stop(at+length+.01);
+  else if(id==="goal")source.stop(at+4.66);
  }
  function stop(){
   epoch++;tailUntil=quietUntil=0;pipEnd=-Infinity;phase=null;
-  for(const source of active)source.stop();active.clear();loop=cheer=null;
+  for(const source of active)source.stop();active.clear();loop=cheer=groan=null;
  }
  function playing(){
   const s=session?.();
@@ -188,6 +200,7 @@
   quietUntil=end+(kind==="kickoff"||!boundary?.08:.18);
   if(kind==="final")tailUntil=end+.28;
   lowerCrowd(now,anchor,end);
+  fadeReaction(groan,now);
   if(boundary&&cheer){
    const v=cheer.volume,current=v.value;
    v.cancelScheduledValues(now);
@@ -265,9 +278,14 @@
   src.onended=()=>active.delete(src);src.start(now);
  }
  function reaction(e){
-  if(!allowed()||ctx?.state!=="running"||loop?.track!=="crowd"||cheer)return;
+  if(!allowed()||ctx?.state!=="running"||session?.()?.quick)return;
   const t=ctx.currentTime;
-  if(t-lastReaction<1.1||t<quietUntil)return;
+  const frame=e.type==="miss"&&!e.blocked&&e.woodwork;
+  const close=e.type==="miss"&&!e.blocked&&(frame||e.nearMiss);
+  if(frame)play("post",.29,frame==="bar"?.88:1.04);
+  if(cheer||t<quietUntil||!close&&t-lastReaction<1.1)return;
+  if(close)play("groan",frame?.34:.245,e.side==="away"?.96:1,frame?.09:.025);
+  if(loop?.track!=="crowd")return;
   lastReaction=t;
   const v=loop.volume;
   v.cancelScheduledValues(t);v.setValueAtTime(v.value,t);
@@ -284,10 +302,13 @@
    if(!fouls.has(key)&&whistle(serious?"serious":e.type==="freekick"?"freekick":"foul"))fouls.add(key);
    return;
   }
+  if(e?.type==="var"&&e.subject==="goal"&&stage==="checking"&&cheer){
+   fadeReaction(cheer,ctx.currentTime);return;
+  }
   if(e&&["save","miss"].includes(e.type)&&!seen.has(e)){seen.add(e);reaction(e);return;}
-  if(e?.type!=="goal"||seen.has(e))return;
+  if(e?.type!=="goal"||seen.has(e)||session?.()?.quick)return;
   seen.add(e);
-  play("goal",e.side==="home"?.315:.285);
+  play("goal",e.side==="home"?.47:.41);
   if(session?.()?.matchViewStatus!=="3d")netHit(e,.82,.10);
  }
  function label(){return "사운드 "+(on?"켬":"끔")}
@@ -316,7 +337,7 @@
  window.ForzaStadium={
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current&&(current||!ctx||ctx.currentTime>=tailUntil))stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
-  prepare(){sync();if(on&&ctx)for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)},
+  prepare(){sync();if(on&&ctx)for(const id of matchSounds)load(id)},
   entry(){fouls.clear();phase=null;tailUntil=0;pipEnd=-Infinity;quietUntil=0;lastRelease=lastTouch=lastKick=lastReaction=-Infinity;this.prepare()},
   kickoff(){sync();whistle("kickoff")},
   penaltyWhistle(){whistle("signal")},halftime(){whistle("halftime")},

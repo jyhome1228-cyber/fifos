@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {advanceRun,carryBalance} from '../game/match-3d.mjs';
+import {advanceRun,carryBalance,carryPlant} from '../game/match-3d.mjs';
 const runner=()=>({heading:0,phase:.16,runSpeed:4,bank:0,drive:0});
 
 test('anticipate a stop, keep knees loaded at rest and settle without turning toward the toes',()=>{
@@ -43,4 +43,23 @@ test('the same interval at different draw rates produces the same weight transfe
  };
  const a=sample(30),b=sample(120);
  for(const k of Object.keys(a))assert.ok(Math.abs(a[k]-b[k])<1e-8,k);
+});
+
+test('the dummy side takes the weight before the exit and the knock-on settles before contact',()=>{
+ for(const exit of [-1,1]){
+  const cue={kind:'feint',shoulder:true,exit};
+  const a=carryPlant({...cue,age:.18}),b=carryPlant({...cue,age:.42});
+  assert.ok(a.lateral*exit>0&&b.lateral*exit<0);
+  assert.ok(a.forward<0&&b.forward>0&&a.drop>b.drop);
+  assert.equal(carryPlant({...cue,age:.18},.5).drop,a.drop*.5);
+  assert.equal(carryPlant({...cue,age:.7}),null);
+  assert.equal(carryPlant({...cue,age:.18,shoulder:false}),null);
+  for(const knockDuration of [.7,.8]){
+   const chase=knockAge=>carryPlant({kind:'burst',exit,knockDuration,knockAge});
+   assert.equal(chase(0),null);
+   assert.ok(chase(.3).forward>.03&&Math.abs(chase(.3).lateral)===0);
+   assert.ok(chase(knockDuration-.1).forward<chase(.3).forward);
+   assert.equal(chase(knockDuration),null);
+  }
+ }
 });

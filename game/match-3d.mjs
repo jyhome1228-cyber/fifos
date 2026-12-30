@@ -5,6 +5,7 @@ import {selectFace,loadFace} from './face-library.mjs?v=f50a';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=net1';
+import {pitchSupply} from './spare-balls.mjs?v=1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68-surface74';
 import {medicalUnit} from './medical-scene.mjs?v=flow18-med55-form60b-assist62-care71-sync28';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
@@ -507,6 +508,19 @@ export function carryBalance(slot,cue,dt,reset=false){
  return state;
 }
 
+// Match the dummy shoulder and the outside touch to the carrier's recorded
+// move. A longer knock-on has its own clock and returns to a neutral stride.
+export function carryPlant(duel,weight=1){
+ const drop=duel?.kind==="feint"&&duel.shoulder;
+ const load=drop?weight*smooth(0,.155,duel.age)*(1-smooth(.205,.375,duel.age)):0;
+ const push=drop?weight*smooth(.21,.40,duel.age)*(1-smooth(.42,.66,duel.age)):0;
+ const chase=duel?.knockDuration?weight*smooth(0,.26,duel.knockAge)*
+  (1-smooth(duel.knockDuration-.32,duel.knockDuration,duel.knockAge)):0;
+ if(load+push+chase<.001)return null;
+ return {load,push,chase,lateral:(duel.exit||0)*(.058*load-.037*push),
+  drop:.054*load+.024*push+.014*chase,forward:.039*chase+.033*push-.024*load,step:.034*load};
+}
+
 export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0,withBall=false,guard=null){
  const hold=guard?.weight||0;
  if(reset){slot.runSpeed=speed;slot.heading=hold>.5?guard.yaw:face;slot.drive=slot.cutLoad=0;return;}
@@ -722,7 +736,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const atlas=await cleanAtlas(sourceMesh.material.map);
  if(cancelled()||!host.isConnected)return null;
  const initial=kickoffQuality(host.clientWidth,window.navigator,quality);
- let budget,sharedPaint,stands,renderer,scene,camera,shadows,ball,updateCamera,observer,disposed=false;
+ let budget,sharedPaint,stands,renderer,scene,camera,shadows,ball,supply,updateCamera,observer,disposed=false;
  const pendingLooks=new Map();
  const resources=new Set(),players=[],currentById=new Array(PLAYERS+3);
  const auto=quality==='auto';
@@ -1019,6 +1033,7 @@ function applyConstants(avatar,constants){
  function dispose(){
   if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
   pendingLooks.clear();
+  supply?.dispose();supply=null;
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){
@@ -1093,6 +1108,7 @@ function applyConstants(avatar,constants){
   sharedPaint=await takeStadium(prepareStadium(colors,compact));
   if(stopped()){dispose();return null;}
   stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene,host._fixtureWeather,stands.userData.poles);
+  supply=pitchSupply(scene,ball);
   const turfFX=globalThis.ForzaWeather?.contacts?.(T,scene,host,compact);
   const weatherFrame=globalThis.ForzaWeather?.mount(T,scene,ball,host,compact);
   resources.add(lightTurf(stands.userData.turf,host._fixtureWeather,compact));
@@ -1655,7 +1671,7 @@ function applyConstants(avatar,constants){
     model.restart?.kind==="freekick"&&model.restart.direct?model.restart:null);
    // The release pose expires before a longer shot reaches the keeper.
    // Stay on the same axis until the flight actually ends.
-   const angle=direct||(!scorer&&!model.restart&&model.trail?.bend?model.trail:null);
+   const angle=direct||(!scorer&&!model.restart&&model.trail?.restart==="freekick"&&model.trail.bend?model.trail:null);
    if(angle&&motion)snap.freeKick=angle;
    const corner=!scorer&&(model.restart?.kind==="corner"?model.restart:
     model.trail?.restart==="corner"?model.trail:cornerDelivery(model.release)?model.release:null);
@@ -1697,6 +1713,7 @@ function applyConstants(avatar,constants){
    const b=snap.ball,narrow=1-smooth(360,680,width);
    const radius=mode==='wide'?.18+.028*narrow:mode==='broadcast'?.14+.032*narrow:.12;
    displayBall.set(b.worldX,Math.max(radius,b.worldY),b.worldZ);
+   const supplyVisibility=supply.update(model,clock,displayBall,radius);
    displayBall.touchWeight=displayBall.touchFoot=displayBall.touchPhase=displayBall.push=0;
    let onGlove=false;
    // Slot numbers are dense and fixed, including the three officials.
@@ -1995,8 +2012,8 @@ function applyConstants(avatar,constants){
     const leave=feint&&!drop?duel.exit*carryWeight*smooth(.17,.34,duel.age)*(1-smooth(.34,.55,duel.age)):0;
     // Let the eyes lead the shoulder, then open the hips onto the exit.
     // Use the same normalised clock as the engine's touch, never wall time.
-    const loadDrop=drop?carryWeight*smooth(0,.14,duel.age)*(1-smooth(.16,.32,duel.age)):0;
-    const pushDrop=drop?carryWeight*smooth(.18,.35,duel.age)*(1-smooth(.35,.57,duel.age)):0;
+    const strideLoad=duel?carryPlant(duel,carryWeight):null;
+    const loadDrop=strideLoad?.load||0,pushDrop=strideLoad?.push||0;
     const shoulderStep=loadDrop+pushDrop>.001;
     const burst=duel?.burstAge??-1;
     const runLoad=smooth(1.2,6.5,p.speed);
@@ -2085,7 +2102,7 @@ function applyConstants(avatar,constants){
     const nod=release?.header?smooth(-.14,.06,release.age)*(1-smooth(.08,.33,release.age)):0;
     const freeRun=!keeper&&!scorer&&!inWall&&!preparing&&!leaping&&!tackling&&!falling&&!release&&!slot.action&&!model.restart;
     const shift=(freeRun||runIn&&driving)?slot.drive*smooth(.12,1,slot.runSpeed)*carryWeight:0;
-    slot.avatar.rotation.x=.089*shift+.095*rush+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
+    slot.avatar.rotation.x=.089*shift+Math.max(.095*rush,.068*(strideLoad?.chase||0))+.035*arc+(freeRun&&duel?Math.abs(sway)*.32:0)+.065*plant-.043*loadLeg+.068*swingLeg+(placed?.035:.09)*through-.19*highBoot-.06*coil+.08*nod-.14*scoopBoot;
     slot.avatar.rotation.y=strike?kickSide*(placed?.09:.16)*(through-plant*.55)*(1-Math.max(highBoot,coil,Math.abs(wrap)))+
      .28*highBoot*through-.17*coil+.37*wrap*(through-.72*plant)+.075*wrap*smooth(.025,.16,age)*(1-smooth(.16,.38,age)):
       freeRun&&duel?clamp(slot.lean*(shield?1.45:1),-.22,.22):0;
@@ -2397,20 +2414,21 @@ function applyConstants(avatar,constants){
      if(shoulderStep){
       // Pitch +Z is local -X when facing +X. The supporting foot on the
       // fake side takes the load as the opposite boot turns into the gap.
-      const lean=sign*(loadDrop-.74*pushDrop);
+      const lean=sign*(loadDrop-.78*pushDrop);
       const glance=sign*carryWeight*smooth(0,.09,duel.age)*(1-smooth(.11,.25,duel.age));
-      joints[8][0].rotateZ(-.145*lean);
+      joints[8][0].rotateZ(-.158*lean);
       joints[8][0].rotateX(.085*loadDrop);
       joints[9][0].rotateZ(-.11*lean);
-      joints[9][0].rotateY(.21*lean);
+      joints[9][0].rotateY(.235*lean);
       joints[10][0].rotateZ(.15*lean);
       joints[10][0].rotateY(.14*glance-.17*sign*pushDrop);
       joints[3-k][0].rotateZ(-.14*sign*loadDrop);
       joints[3-k][0].rotateX(-.14*loadDrop);
       joints[4-k][0].rotateX(.22*loadDrop);
       joints[k+2][0].rotateY(-.24*sign*pushDrop);
-      joints[6][0].rotateZ(-.22*loadDrop);
-      joints[7][0].rotateZ(.22*loadDrop);
+      // The far arm counters the planted leg; reverse on the exit.
+      joints[6][0].rotateZ(-.22*loadDrop-.135*Math.max(0,lean));
+      joints[7][0].rotateZ(.22*loadDrop+.135*Math.max(0,-lean));
      }
      if(sell||leave){
       const transfer=sell-.7*leave;
@@ -2726,7 +2744,7 @@ function applyConstants(avatar,constants){
     const clearance=stepOver?away*(strike?1-smooth(-.21,-.04,age):1):0;
     const avoidStep=clearance?{lateral:.115*clearance,drop:.035*Math.abs(clearance),step:0,clearance}:null;
     const planted=(control||braceStep||receiveStep||avoidStep||slot.dribbleRig)&&dribblePose(slot,{
-     enabled:control||braceStep||receiveStep||avoidStep,dt:physicsDt,fresh,sameClock,scale,ball:control?displayBall:null,radius,brace:avoidStep||braceStep
+     enabled:control||braceStep||receiveStep||avoidStep,dt:physicsDt,fresh,sameClock,scale,ball:control?displayBall:null,radius,brace:avoidStep||braceStep||control&&strideLoad
     });
     const support=!planted&&freeRun&&!p.knees&&!official&&!bracing&&!slot.groundPose&&!slot.carryPose&&!options.medical&&
      slot.runSpeed>.38&&!fresh&&physicsDt<.14&&(!budget||featured||pixels>19);
@@ -2896,7 +2914,7 @@ function applyConstants(avatar,constants){
      :Math.min(spin,1.12);
     ball.rotateOnWorldAxis(rollAxis,angle);
    }else if(cut)ball.rotation.set(0,0,0);
-   const visibility=b.visibility??1;ball.visible=visibility>0;
+   const visibility=supplyVisibility??b.visibility??1;ball.visible=visibility>0;
    // Keep the distant airborne ball legible against the stands on a narrow pitch.
    const airSize=smooth(1.8,5,displayBall.y)*(.18+.25*narrow);
    ball.scale.setScalar(visibility*radius*(1+airSize)/BALL_RADIUS);

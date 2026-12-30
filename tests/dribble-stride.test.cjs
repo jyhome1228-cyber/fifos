@@ -57,3 +57,24 @@ for(const dir of [1,-1]){
   }
  });
 }
+
+for(const dir of [1,-1])test('wing '+dir+': an early knock-on needs pace, control, fresh legs and a clear path',()=>{
+ function early({pace=90,dribbling=83,fatigue=92,blocked=false,approach=detail.approach}={}){
+  const {w,carrier}=setup(dir,blocked);
+  carrier.hold=.9;
+  const [a,b]=structuredClone([home,away]);
+  const team=dir===1?a:b;
+  const p=team.players.find(p=>p.id===carrier.id);
+  Object.assign(p.stats,{pace,dribbling});
+  const side=dir===1?'home':'away';
+  const packet=S.run(a,b,{...opts,[side+'Fitness']:{[p.id]:fatigue},
+   [side+'Details']:FIFOSTactics.normalize({approach}),captureFrames:true,endMinute:1,previous:w}).frames[0];
+  return point(packet[1],p.id).duel?.knockDuration||0;
+ }
+ assert.ok(early()>0);
+ assert.equal(early({pace:56}),0);
+ assert.equal(early({dribbling:54}),0);
+ assert.equal(early({fatigue:42}),0);
+ assert.equal(early({blocked:true}),0);
+ assert.equal(early({approach:'possession'}),0);
+});

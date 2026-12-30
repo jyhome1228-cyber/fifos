@@ -2,12 +2,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const game=fs.readFileSync(path.join(__dirname,'../game/game.js'),'utf8'),css=fs.readFileSync(path.join(__dirname,'../game/match-scenes.css'),'utf8');
 const phase={innerHTML:'',querySelector(selector){return this.innerHTML.includes(selector.match(/"([^"]+)"/)?.[1])?this:null}},flash={innerHTML:'GOAL!'},timers=[];
 const s={fixture:{home:'H',away:'A'},minute:45,ownHome:false,halftimeDeadline:5000};
-const ctx={live:{snapshot:(f,m)=>({home:{goals:m===90?2:0},away:{goals:1}})},el:{querySelector(q){if(q==='#broadcast-phase-scene')return phase;if(q==='#broadcast-goal-flash')return flash;if(q==='#match-fulltime'&&phase.innerHTML.includes('id="match-fulltime"'))return {remove(){phase.innerHTML=''}};return null}},state:{page:'live'},liveSession:s,window:{performance:{now:()=>0}},clearSpatialPopup(){},HALFTIME_MS:5000,KICKOFF_MS:3000,fulltimeTimer:null,FULLTIME_MS:4200,stopLiveTimer(){},clearBroadcastIncidents(){},clearTimeout(){},broadcastAlert(){},setTimeout(fn,ms){timers.push({fn,ms});return timers.length},commitLive(){ctx.committed=(ctx.committed||0)+1}};
+const ctx={esc:String,halftimeReport:()=>"선발 체력 점검",byClub:id=>({nameKo:id}),live:{snapshot:(f,m)=>({home:{goals:m===90?2:0},away:{goals:1}})},el:{querySelector(q){if(q==='#broadcast-phase-scene')return phase;if(q==='#broadcast-goal-flash')return flash;if(q==='#match-fulltime'&&phase.innerHTML.includes('id="match-fulltime"'))return {remove(){phase.innerHTML=''}};return null}},state:{page:'live'},liveSession:s,window:{performance:{now:()=>0}},clearSpatialPopup(){},HALFTIME_MS:5000,KICKOFF_MS:3000,fulltimeTimer:null,FULLTIME_MS:4200,stopLiveTimer(){},clearBroadcastIncidents(){},clearTimeout(){},broadcastAlert(){},setTimeout(fn,ms){timers.push({fn,ms});return timers.length},commitLive(){ctx.committed=(ctx.committed||0)+1}};
 vm.runInNewContext(game.slice(game.indexOf('function phaseElapsed('),game.indexOf('function broadcastAlert(')),ctx);
 vm.runInNewContext(game.slice(game.indexOf('function closeFulltime('),game.indexOf('function commitLive(')),ctx);
 ctx.broadcastPhaseScene('kickoff',s);assert.match(phase.innerHTML,/KICK OFF!/);
 ctx.broadcastPhaseScene('halftime',s);assert.match(phase.innerHTML,/HALF TIME/);assert.match(phase.innerHTML,/0 : 1/);assert.match(phase.innerHTML,/half-auto-count/);assert.doesNotMatch(phase.innerHTML,/<img|<dialog/);
 assert.equal(flash.innerHTML,'');
+s.halftimeSubs=[{side:'home',outName:'Starter',inName:'Substitute'}];
+ctx.broadcastPhaseScene('halftime',s);assert.match(phase.innerHTML,/하프타임 교체.*Starter.*Substitute/);assert.doesNotMatch(phase.innerHTML,/HALF TIME|KICK OFF!/);
+s.halftimeSubs=null;
 ctx.broadcastPhaseScene('second-kickoff',s);assert.match(phase.innerHTML,/후반전/);
 s.minute=90;s.finished=true;ctx.beginFulltime(s);assert.match(phase.innerHTML,/FULL TIME/);assert.match(phase.innerHTML,/2 : 1/);assert.match(phase.innerHTML,/패배/);assert.doesNotMatch(phase.innerHTML,/<img|<dialog/);
 ctx.broadcastPhaseScene(null,s);assert.match(phase.innerHTML,/FULL TIME/);

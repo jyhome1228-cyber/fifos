@@ -8,11 +8,11 @@ function harness(){
  let now=0,id=0,timers=new Map(),rendered=[],resume=[],flashes=[],label={textContent:""},node={dataset:{},style:{setProperty(){},removeProperty(){}}};
  const session={speed:4,minute:45,paused:true,halftimeBreak:true,halftimeDeadline:5000};
  const ctx=vm.createContext({console,stadiumCaption(){},window:{performance:{now:()=>now}},state:{page:"live"},liveSession:session,
-  el:{querySelector:s=>s.includes("count")?label:node},halftimeTimer:null,
+  el:{querySelector:s=>s.includes("count")?label:node},halftimeTimer:null,spatialLast:null,
   setTimeout(fn,delay){timers.set(++id,{fn,at:now+delay});return id;},clearTimeout(i){timers.delete(i);},
   showPitchGoal:(s,e)=>flashes.push({minute:e.minute,at:now}),broadcastAlert:(e,visible)=>rendered.push({type:e?.type||"clear",at:now,score:visible?.home?.goals}),spatialVisible:()=>({home:{goals:session.score||0}}),
-  renderLive:()=>{resume.push({at:now,paused:session.paused});if(session.firstKickoffDeadline)ctx.director.scheduleFirstKickoff(session);else if(session.secondKickoffDeadline)ctx.director.scheduleSecondKickoff(session);},spatialRefresh(){},broadcastPhaseScene(){}});
- vm.runInContext(source.slice(source.indexOf("const SPATIAL_MINUTE_MS="),source.indexOf("// A hidden browser tab"))+flow+"\n"+halftime+"\n globalThis.director={spatialPopup,scheduleHalftime,scheduleFirstKickoff,scheduleSecondKickoff,beginSecondKickoff,popupSpan,syncSpatialPopup};",ctx);
+  renderLive:()=>{resume.push({at:now,paused:session.paused});if(session.firstKickoffDeadline)ctx.director.scheduleFirstKickoff(session);else if(session.secondKickoffDeadline)ctx.director.scheduleSecondKickoff(session);else if(session.halftimeBreak)ctx.director.scheduleHalftime(session);},spatialRefresh(){},broadcastPhaseScene(){}});
+ vm.runInContext(source.slice(source.indexOf("const SPATIAL_MINUTE_MS="),source.indexOf("// A hidden browser tab"))+flow+"\n"+halftime+"\n globalThis.director={beginHalftime,announcingHalftime,halftimeSub,changeRevealed,spatialPopup,scheduleHalftime,scheduleFirstKickoff,scheduleSecondKickoff,beginSecondKickoff,popupSpan,syncSpatialPopup};",ctx);
  function advance(ms){const end=now+ms;while(true){const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;timers.delete(next[0]);next[1].fn();}now=end;}
  return {session,advance,rendered,resume,flashes,label,director:ctx.director};
 }
@@ -74,4 +74,27 @@ test("phase copy follows the neutral pitch dim and uses elapsed time after a tab
  assert.match(context.announcement.kickoffAlertMarkup(false,session),/--phase-elapsed:1800ms/);
  const css=fs.readFileSync(require("node:path").join(__dirname,"../game/phase-flow.css"),"utf8");
  assert.match(css,/--phase-text-delay:1200ms/);assert.match(css,/background:rgba\(0,0,0,\.37\)/);assert.match(css,/animation-delay:calc\(var\(--phase-text-delay\) - var\(--phase-elapsed\)\)/);
+});
+
+test("45+ is still live, then the halftime announcement, changes, and second kickoff run in order",()=>{
+ const {session:s,director:d,advance,resume}=harness();
+ const ai={type:"sub",minute:45,side:"away",ai:true},manual={type:"sub",minute:45,side:"home"};
+ const added={...manual,stoppageMinute:1,at:.5};
+ Object.assign(s,{halftimeBreak:false,halftimeDeadline:null,paused:false,spatialProgress:.45,fixture:{report:{changes:[added,ai]}}});
+ assert.equal(d.changeRevealed(s,ai),false);assert.equal(d.changeRevealed(s,added),false);
+ s.spatialProgress=.55;assert.equal(d.changeRevealed(s,added),true);
+ s.spatialProgress=1;assert.equal(d.changeRevealed(s,ai),false);
+ d.beginHalftime(s);
+ advance(2999);assert.ok(d.announcingHalftime(s));assert.equal(d.changeRevealed(s,ai),false);
+ advance(1);assert.equal(d.announcingHalftime(s),false);assert.equal(d.changeRevealed(s,ai),true);
+ s.fixture.report.changes.push(manual);
+ advance(5000);assert.deepEqual(s.halftimeSubs,[ai,manual]);assert.ok(s.paused&&!s.secondKickoffDeadline);
+ advance(2799);assert.ok(s.halftimeSubs);advance(1);assert.equal(s.halftimeSubs,null);
+ assert.ok(s.secondKickoffDeadline&&!s.halftimeBreak);advance(3000);assert.equal(s.paused,false);
+ assert.deepEqual(resume.map(x=>x.at),[0,3000,8000,10800,13800]);
+});
+test("manual hold cancels the interval countdown and no substitution adds no graphic",()=>{
+ const {session:s,director:d,advance}=harness();
+ d.beginHalftime(s);advance(3000);s.halftimeDeadline=null;advance(20000);assert.ok(s.halftimeBreak);
+ d.beginSecondKickoff(s);assert.ok(s.secondKickoffDeadline&&!s.halftimeSubs);advance(3000);assert.equal(s.paused,false);
 });

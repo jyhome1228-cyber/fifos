@@ -42,9 +42,27 @@ test("continuous crowd, protected whistle timing and goal reactions",async()=>{
  assert.ok(Math.abs(items.at(-1).t-items.at(-2).t-.84)<.001);
  clock+=5000;a.kickoff();assert.equal(count("offside"),2);
  assert.equal(count("stands8"),1);
- clock+=1000;const goal={type:"goal",side:"home"};a.event(goal);a.event(goal);
+ clock+=1200;
+ a.event({type:"miss"});a.event({type:"miss",blocked:true,nearMiss:true});
+ assert.equal(count("groan"),0);assert.equal(count("post"),0);
+ const near={type:"miss",nearMiss:true};a.event(near);a.event(near);
+ assert.equal(count("groan"),1);assert.equal(count("post"),0);
+ clock+=2400;
+ const frame={type:"miss",woodwork:"bar"};a.event(frame);a.event(frame);
+ assert.equal(count("groan"),2);assert.equal(count("post"),1);
+ assert.ok(items.at(-1).id==="groan"&&items.at(-1).t>items.at(-2).t);
+ clock+=2300;
+ const apparent={type:"goal",provisional:true,decisionId:"g1"};
+ a.event(apparent);a.event(apparent);
+ const review={type:"var",subject:"goal",decisionId:"g1",result:"confirmed"};
+ const provisional=items.at(-1);
+ assert.equal(provisional.id,"goal");
+ clock+=2400;a.event(review,"checking");a.event(review,"result");
+ assert.ok(provisional.node.stopAt<=clock/1000+.18);
  assert.equal(count("goal"),1);
- const roar=items.find(i=>i.id==="goal");
+ clock+=1000;const goal={type:"goal",side:"home"};a.event(goal);a.event(goal);
+ assert.equal(count("goal"),2);
+ const roar=items.findLast(i=>i.id==="goal");
  assert.ok(Math.abs(roar.node.level.points.at(-1)[1]-roar.t-4.65)<.001);
  a.event({type:"foul",decisionId:"last"});
  session.finished=true;session.fulltimeShown=true;a.final();a.final();assert.equal(count("ref-long"),6);
@@ -58,6 +76,8 @@ test("continuous crowd, protected whistle timing and goal reactions",async()=>{
  clock+=800;poll();assert.ok(crowd.stopped);
  handlers.click({target:{closest:()=>true},stopPropagation(){}});
  a.event({type:"foul",decisionId:"three"});assert.equal(count("pip8"),2);
+ const muted=items.length;a.event({type:"miss",woodwork:"post"});a.event({type:"goal"});
+ assert.equal(items.length,muted);
 });
 
 test("critical calls survive kickoff, accelerated play and missing whistle files without stacking",async()=>{
