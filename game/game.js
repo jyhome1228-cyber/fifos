@@ -2078,6 +2078,11 @@ el.addEventListener("change",e=>{
  field.dataset.min=v.wage;if(!field.dataset.edited)field.value=v.wage;
  refreshOffer(box);
 });
+// An offer below the actual negotiation floor is declined, with a counteroffer recorded by the roster engine.
+function transferBidResponse(action,t,p,reply){
+ if(!["80","90","100","offer"].includes(action)||!reply||!Number.isFinite(reply.fee)||!Number.isFinite(reply.amount)||reply.fee<=reply.amount)return null;
+ return {variant:"transfer-response",kicker:"이적시장",title:"영입 제안이 거절되었습니다",kind:"warning",color:"#173854",copy:"상대 구단이 우리 구단의 이적료 제안을 거절하고 새로운 금액을 제시했습니다. 재협상하거나 제안을 철회할 수 있습니다. 아직 EP는 차감되지 않았습니다.",facts:[["선수",p.nameKo||p.name],["상대 구단",t.nameKo||t.name],["내 제안",num(reply.amount)+" EP"],["구단 역제안",num(reply.fee)+" EP"]],action:"협상 조건 확인"};
+}
 function bidView(c,t,p){
  const q=window.FIFOSRoster?.quote?.(c,t,p);
  if(!q)return "";
@@ -6657,6 +6662,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
    }
    const next=window.FIFOSRoster.bid(c,l,seller,id,k,seasonLeagues(c),{fee:+b.closest(".bid-box").querySelector("[data-offer-fee]")?.value});
    core.update(careerStorage(),c,next);state.career=next;
+   const response=transferBidResponse(k,t,p,next.bids?.[id]);
    const dialog=b.closest("dialog");
    b.closest(".bid-box").outerHTML=bidView(next,t,p);
    dialog?.querySelector(".bid-box button:enabled")?.focus({preventScroll:true});
@@ -6667,6 +6673,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
     box.querySelector(".scout").replaceWith(market);
     searchPlayers(market,Number(market.dataset.page||0));
    }
+   if(response)FIFOSDialogs.notice(response);
    return;
   }catch(err){FIFOSDialogs.notice({title:"처리할 수 없습니다",kind:"error",copy:err.message});return;}
  }
