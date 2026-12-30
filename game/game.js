@@ -1601,15 +1601,34 @@ function resultMom(f){const r=f.report;if(!r?.ratings)return "";
  const hero=mom&&mr?'<article class="result-mom" '+(team?clubTint(team):'')+'><header class="mom-header"><div><svg class="mom-award" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2c0 5 1 7 5 7m11-7h4c0 5-1 7-5 7m-5 3v6m-5 0h10"/></svg><strong>경기 최우수 선수</strong></div><div class="result-mom-score"><small>경기 평점</small><b>'+mom.rating.toFixed(1)+'<span> / 10</span></b></div></header><div class="result-mom-portrait framed-detail-photo">'+(player?framedPlayer(player,team):'')+'</div><div class="result-mom-info"><h3>'+esc(player?.nameKo||player?.name||mom.id)+'</h3><div class="result-mom-club">'+logo(team,"result-mom-crest")+'<span>'+esc(team?.nameKo||"")+'</span>'+matchSideBadge(f,mom.side)+'</div><p>'+esc(mr.position)+' · '+mr.minutes+'분 출전</p><div class="result-mom-stats"><span><b>'+mr.goals+'</b>득점</span><span><b>'+mr.assists+'</b>도움</span><span><b>'+(mr.position==="GK"?mr.saves:mr.shots)+'</b>'+(mr.position==="GK"?"선방":"슈팅")+'</span></div></div></article>':'';
  return hero;
 }
+// Reports before individual defensive tracking have no such events.
+function defensiveLines(report){
+ const rows={home:new Map(),away:new Map()};
+ for(const minute of report.spatialMetrics||[])for(const [side,id,key] of minute.defensiveActions||[]){
+  const team=rows[side];if(!team)continue;
+  const line=team.get(id)||{presses:0,contains:0,tackles:0,missed:0};
+  if(Object.hasOwn(line,key))line[key]++;
+  team.set(id,line);
+ }
+ return rows;
+}
+function defensiveLine(row){
+ if(!row)return "";
+ const parts=[],attempts=row.tackles+row.missed;
+ if(row.presses)parts.push("압박 "+row.presses);
+ if(row.contains)parts.push("견제 "+row.contains);
+ if(attempts)parts.push("태클 성공 "+row.tackles+"/"+attempts);
+ return parts.length?'<small class="rating-defense">'+parts.map(text=>'<span>'+text+'</span>').join("")+'</small>':"";
+}
 function ratingPanel(f){
  const r=f.report;if(!r?.ratings)return '<section class="dash-card rating-panel"><h2>선수 평점</h2><p class="comp-note">이전 경기에는 선수별 평점 데이터가 없습니다.</p></section>';
- const mom=r.ratings.mom;
+ const mom=r.ratings.mom,defense=defensiveLines(r);
  const score=n=>'<span class="player-rating '+(n>=8?"rating-high":n>=7?"rating-good":n<6?"rating-low":"rating-mid")+'">'+n.toFixed(1)+'</span>';
  const table=(side,t)=>{
   const rows=ratings.rows(r,side).map((p,index)=>({...p,index})).sort((a,b)=>b.rating-a.rating||a.index-b.index),starters=new Set((r[side+"XI"]||[]).map(p=>p.id)),isMom=p=>mom?.side===side&&mom.id===p.id;
   return '<div class="result-rating-team" data-rating-side="'+side+'" '+(t?clubTint(t):'')+'><header>'+logo(t,"result-rating-crest")+'<div><h3>'+esc(t?.nameKo||side)+'</h3><span>'+(side==="home"?"홈":"원정")+' · '+rows.length+'명 출전</span></div><div class="result-team-average"><small>평균</small><b>'+(rows.length?(rows.reduce((sum,p)=>sum+p.rating,0)/rows.length).toFixed(1):"—")+'</b></div></header><div class="result-rating-labels"><span>선수</span><span>득점/도움</span><span>평점</span></div><div class="result-rating-list">'+rows.map(p=>{
     const person=reportPlayer(t,p.id),metrics=p.position==="GK"?'선방 '+p.saves+' · 실점 '+p.conceded:'슈팅 '+p.shots+' · 유효 '+p.onTarget;
-    return '<article class="result-rating-row '+(isMom(p)?"is-mom":"")+'" data-score="'+p.rating+'" data-sequence="'+p.index+'"><div class="result-rating-player"><div class="result-rating-photo">'+(person?framedPlayer(person,t,true):'')+'</div><div><strong>'+esc(person?.nameKo||person?.name||p.id)+(isMom(p)?'<span class="result-mom-mini">MOM</span>':'')+'</strong><small>'+esc(p.position)+' · '+p.minutes+'′ · '+(starters.has(p.id)?"선발":"교체")+'</small><small>'+metrics+(p.red?" · 퇴장":p.yellow?" · 경고 "+p.yellow:"")+'</small></div></div><div class="result-rating-ga"><b>'+p.goals+'</b><span>/</span><b>'+p.assists+'</b></div>'+score(p.rating)+'</article>';
+    return '<article class="result-rating-row '+(isMom(p)?"is-mom":"")+'" data-score="'+p.rating+'" data-sequence="'+p.index+'"><div class="result-rating-player"><div class="result-rating-photo">'+(person?framedPlayer(person,t,true):'')+'</div><div><strong>'+esc(person?.nameKo||person?.name||p.id)+(isMom(p)?'<span class="result-mom-mini">MOM</span>':'')+'</strong><small>'+esc(p.position)+' · '+p.minutes+'′ · '+(starters.has(p.id)?"선발":"교체")+'</small><small>'+metrics+(p.red?" · 퇴장":p.yellow?" · 경고 "+p.yellow:"")+'</small>'+defensiveLine(defense[side].get(p.id))+'</div></div><div class="result-rating-ga"><b>'+p.goals+'</b><span>/</span><b>'+p.assists+'</b></div>'+score(p.rating)+'</article>';
   }).join("")+'</div></div>';
  };
  const own=f.away===state.career?.clubId?"away":"home",other=own==="home"?"away":"home";

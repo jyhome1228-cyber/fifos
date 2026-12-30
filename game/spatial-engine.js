@@ -4,7 +4,7 @@
 (function(root){
  const W=105,H=68,DT=.10,STEPS=50,STRIDE=2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
  const rate=p=>1-Math.pow(1-clamp(p,0,1),DT/.20);
- const blank=()=>({passes:0,completedPasses:0,interceptions:0,tackles:0,hurriedPasses:0,heavyTouches:0,takeOns:0,chainDribbles:0,creativePasses:0,oneTouchPasses:0,overlapRuns:0,overlapPasses:0,surpriseShots:0,readInterceptions:0,superSaves:0}),metrics=()=>({home:blank(),away:blank()}),count=(w,side,key)=>{if(w.metrics?.[side])w.metrics[side][key]++;};
+ const blank=()=>({passes:0,completedPasses:0,interceptions:0,tackles:0,tackleAttempts:0,presses:0,contains:0,hurriedPasses:0,heavyTouches:0,takeOns:0,chainDribbles:0,creativePasses:0,oneTouchPasses:0,overlapRuns:0,overlapPasses:0,surpriseShots:0,readInterceptions:0,superSaves:0}),metrics=()=>({home:blank(),away:blank()}),count=(w,side,key)=>{if(w.metrics?.[side])w.metrics[side][key]++;};
  function completed(w,f,p){
   count(w,p.side,"completedPasses");
   // Judge a completed pass by actual reception, not the intended target.
@@ -97,6 +97,12 @@
    delivery:pref((tech("passing")+tech("pace"))*.17,Math.max(tr("crossing")*.60,tr("off-ball")*.40,has("cross")*.55)+tr("endurance")*.11),
    run:pref(tech("pace")*.30,Math.max(tr("off-ball")*.59,tr("first-step")*.48,has("sprint")*.45)),
    distance:pref(tech("shooting")*.33,Math.max(tr("distance-shot")*.64,tr("curl-shot")*.50,has("distance")*.63)),
+   // Willingness to step out is independent of tackling technique. Existing
+   // cards with no relevant tendency still use the team's neutral approach.
+   press:clamp(.5+tr("competitive")*.32+tr("hard-worker")*.24+tr("hothead")*.21+
+    tr("endurance")*.10+tr("team-player")*.08+has("recover")*.14-
+    tr("low-defence")*.31-tr("low-stamina")*.16-tr("marking")*.16-
+    Math.max(tr("anticipation")*.18,has("read")*.13),0,1),
    read:pref(tech("defending")*.34,Math.max(tr("anticipation")*.61,tr("football-iq")*.45,has("read")*.56)),
    keeper:pref(tech("reflexes")*.32,Math.max(tr("shot-stopper")*.60,tr("reflex")*.60,has("dive","reflex")*.55))
   };
@@ -1920,6 +1926,41 @@
   }
   return null;
  }
+ // Re-evaluate on substitutions as well as at minute boundaries. The
+ // urge to press can fade, but fatigue never grants extra tackling skill.
+ function refreshDrive(p,incidents,minute){
+  const urge=p.row?2*(p.style.press-.5):0;
+  const fresh=clamp((p.fatigue-35)/50,0,1);
+  const booked=urge>0&&incidents.some(e=>e.playerId===p.id&&e.type==="yellow"&&e.minute<=minute);
+  p.pressDrive=urge>0?urge*fresh*(booked?.32:1):urge;
+ }
+ // Keep individual events only for analysed matches. A checked reach is
+ // cosmetic. Only an actual committed challenge is a tackle attempt.
+ function defensiveAction(w,p,key){
+  if(key==="tackles"||key==="missed")count(w,p.side,"tackleAttempts");
+  if(key!=="missed")count(w,p.side,key);
+  if(w.metrics.network)(w.metrics.defensiveActions??=[]).push([p.side,p.id,key]);
+ }
+ // Only bias open-play decisions. The team's block, explicit instructions,
+ // recovery after a feint and a race to a loose touch have priority.
+ function pressIntent(p,order){
+  if(!p?.row||order?.press||order?.foot||p.detail.pressing==="high")return 0;
+  const drive=p.pressDrive||0;
+  return p.detail.pressing==="low"?Math.min(0,drive):drive;
+ }
+ function chooseSecond(w,runner,first,second,gap,backup,order){
+  if(!runner?.row||!second||w.restart||gap<2.6||gap>9||backup-gap>1.25||
+    chasingTouch(runner)||depth(runner,runner.dir)>83||
+    (w.time-w.missed?.time<1.55&&(w.missed.id===first.id||w.missed.id===second.id)))return false;
+  const edge=pressIntent(second,order)-pressIntent(first,order);
+  if(edge<=0)return false;
+  // Keep the last defender goal-side and avoid swapping assignments on
+  // every foot contact when two equally close players straddle the ball.
+  if(second.row===1&&first.row!==1&&(second.x-first.x)*runner.dir>.8)return false;
+  const previous=w.defense?.runner===runner.id?w.defense.id:null;
+  const margin=previous===second.id?.18:previous===first.id?-.18:0;
+  return backup-gap<Math.min(.95,edge*.45+margin);
+ }
  // Make one read before either side moves. A short, controlled touch is
  // worth delaying. Attack an exposed ball, or obey a direct pressing order.
  function defensivePair(w,runner,press,cover,order,opponents){
@@ -1930,11 +1971,11 @@
   if(gap>9&&!lost)return null;
   const coverId=cover&&cover!==lost&&distance(cover,runner)<14?cover.id:null;
   const forward=d*runner.vx,remaining=W-depth(runner,d);
-  const match=runner.duel?.markerId===press.id;
-  const delay=!lost&&press.row<=2&&forward>1.2&&ahead>1&&gap>1.8&&gap<4.8&&
+  const match=runner.duel?.markerId===press.id,intent=pressIntent(press,order);
+  const delay=!lost&&press.row<=2&&forward>1.2&&ahead>1&&gap>1.8+Math.max(0,intent)*.92&&gap<4.8-intent*.85&&
    remaining>15&&remaining<58&&runner.hold>.1&&!order?.press&&!order?.foot&&
    press.detail.pressing!=="high"&&!chasingTouch(runner)&&distance(w.ball,runner)<1.05&&
-   match&&ahead/gap>.62;
+   (match||intent<-.18)&&ahead/gap>.62;
   const mode=lost||ahead<-.55&&forward>1?"chase":delay?"contain":"press";
   return {runner:runner.id,id:press.id,otherId:coverId,beatenId:lost?.id||null,mode,
    weight:lost?1-ease((age-1.15)/.4):1-ease((gap-6)/3)};
@@ -2176,8 +2217,14 @@
     return {x:fx(Math.max(3,bd+owner.vx*d*horizon-1.1),d),y:clamp(lerp(b.y+owner.vy*horizon,34,.14),1,H-1)};
    }
    const order=owner&&p.detail?.opposition?.[owner.id],lead=(p.detail.pressing==="high"||order?.press)&&distance(p,b)>4?.38:.18;
+   // Meet the ball earlier or approach from the goal side, without
+   // adding speed or extending the reach of a tackle.
+   const intent=owner?.row&&!chasingTouch(owner)&&w.defense?.mode==="press"&&!w.defense.beatenId?
+    pressIntent(p,order)*ease((distance(p,b)-1.4)/2.8):0;
+   const horizon=lead-.10*intent;
    const shade=owner&&order?.foot&&distance(p,b)<7?strongSide(owner)*.75:0;
-   return {x:clamp(b.x+(owner?.vx||0)*lead,.8,W-.8),y:clamp(b.y+(owner?.vy||0)*lead+shade,.8,H-.8)};
+   return {x:clamp(b.x+(owner?.vx||0)*horizon+Math.min(0,intent)*d*.85,.8,W-.8),
+    y:clamp(b.y+(owner?.vy||0)*horizon+shade+Math.min(0,intent)*clamp((b.y-34)*.05,-.75,.75),.8,H-.8)};
   }
   if(!w.restart&&!own&&p===cover&&chasers.screen!==p.side){
    if(owner&&(dangerousCarrier(owner)||owner.vx*d< -2)&&bd<38&&distance(p,b)<17){
@@ -3127,7 +3174,9 @@
     boxDepth>=94&&Math.abs(point.y-34)<8)&&losses<root.FIFOSDiscipline.MAX_REMOVALS&&severity<.0025+traits.strictness*.000035)event={...base,type:"red",reason:"direct",games:2};
   else if(o.row>0&&(denied||severity<warn*(late?1.38:slide?1.12:.94))){if(booked&&losses<root.FIFOSDiscipline.MAX_REMOVALS)event={...base,type:"red",reason:"second-yellow",games:1};else if(!booked)event={...base,type:"yellow"};}
 
-  incidents.push(event);w.lastFoul=w.time;w.foulMinute=minute;const team=w.players.filter(q=>q.active&&q.side===side&&q.row>0),
+  incidents.push(event);
+  if(event.type==="yellow")refreshDrive(o,incidents,minute);
+  w.lastFoul=w.time;w.foulMinute=minute;const team=w.players.filter(q=>q.active&&q.side===side&&q.row>0),
    direct=!inBox&&distance(point,goal(ad))<31&&Math.abs(point.y-34)<22,
    taker=designated(team,inBox?"penalty":"freekick")||(inBox?team.slice().sort((a,b)=>b.shoot-a.shoot)[0]:direct?team.slice().sort((a,b)=>(b.shoot-distance(b,point)*1.5)-(a.shoot-distance(a,point)*1.5))[0]:nearest(team,point)),
    id=side+"-"+minute+(w.addedMinute?"+ "+w.addedMinute:"")+"-"+index+"-set",common={minute,at,side,decisionId:id,playerId:taker?.id||p.id,playerName:taker?.name||p.name,...detail,location:base.location};
@@ -3296,12 +3345,20 @@
   const block=first?.detail.line==="deep"&&first.detail.approach==="counter"&&first.detail.pressing!=="high"&&
    depth(b,first.dir)>55&&closest>8&&flow(w,defend).press<.42;
   const hold=owner&&!individual?.press&&(block||first?.detail.pressing==="low"&&depth(b,first.dir)>32&&closest>5.5);
+  if(!hold&&chooseSecond(w,owner,first,second,closest,backup,individual)){
+   [first,second]=[second,first];[closest,backup]=[backup,closest];
+  }
   const beaten=first&&w.missed?.id===first.id&&w.time-w.missed.time<.44;
   const press=hold?null:beaten?second:first,cover=beaten?null:second;
   const doubleCover=owner&&cover&&(dangerousCarrier(owner)||owner.vx*cover.dir< -2)&&depth(b,cover.dir)<38&&backup<17;
   const chasePress=flow(w,defend).press>.42;
   const support=owner&&cover&&(doubleCover||(cover.detail.pressing==="high"||chasePress)&&(cover.row>1||depth(b,cover.dir)>34)&&backup<21)?cover:null;
-  w.defense=defensivePair(w,owner,press,cover,individual,sides[defend]);
+  const pair=defensivePair(w,owner,press,cover,individual,sides[defend]);
+  w.defense=pair;
+  // Count each marker once per action and opponent possession. Closing
+  // down from distance only becomes a press inside the playable space.
+  if(pair&&pair.mode!=="chase"&&distance(press,owner)<5.5&&styleRead(owner,pair.mode+":"+press.id))
+   defensiveAction(w,press,pair.mode==="contain"?"contains":"presses");
   targetedMarks(w,owner,sides[defend],sides[other(defend)],press,cover);
   if(owner&&!w.restart&&press&&individual){
    if(individual.press&&closest<12)recordOrder(w,defend,"press");
@@ -3594,22 +3651,27 @@
     w.parry=null;pickUp(w,threat);w.phase="골키퍼 일대일 차단";return;
    }
    const closing=threat?((b.x-threat.x)*threat.vx+(b.y-threat.y)*threat.vy)/Math.max(.1,gap):0;
-   if(balanced&&threat&&gap<(closing>.65?reach:Math.min(reach,1.18))&&(pressure<2.15||chasing&&gap<1.15)&&threat.row!==0&&owner.hold>.26){
+   // Take the same chance on an exposed ball. With a controlled touch,
+   // an eager player commits sooner and can also miss more often. Use the
+   // original roll for both outcomes so intent adds no accuracy bonus.
+   const intent=chasing||inArea||behind||ballFirst?0:pressIntent(threat,individual);
+   if(balanced&&threat&&gap<(closing>.65?reach:Math.min(reach,1.18))&&(pressure<2.15||chasing&&gap<1.15)&&threat.row!==0&&owner.hold>.26-intent*.09){
     const attack=(!behind&&proc(w,threat,"tackle",4))||0;
     const protect=(owner.duel?.kind==="feint"&&proc(w,owner,"feint",5))||
      (owner.skills?.includes("escape")&&owner.hold<1.4&&opp.filter(q=>distance(owner,q)<4.8).length>=2&&proc(w,owner,"escape",4))||0;
     const shield=(behind||owner.duel?.kind==="shield")&&!protect?proc(w,owner,"shield",4):0;
-    const roll=rng(),win=rate(clamp((behind?.09:.245)+(threat.def+attack-control-protect)*.005+(threat.physical-strength-shield*1.5)*.0025,.055,.35));
+    const roll=rng()/(1+intent*.44),win=rate(clamp((behind?.09:.245)+(threat.def+attack-control-protect)*.005+(threat.physical-strength-shield*1.5)*.0025,.055,.35));
     if(roll<win){
     // Poke the ball from the point of contact and cushion it over a stride.
     const dx=b.x-threat.x,dy=b.y-threat.y,k=Math.min(1,1.03/Math.max(.01,gap));
     w.challenge=tacklePose(w,owner,threat,"tackle",Math.atan2(dx,dy),gap,closing);
-    count(w,threat.side,"tackles");pickUp(w,threat);
+    defensiveAction(w,threat,"tackles");pickUp(w,threat);
     threat.firstTouch={dx:dx*k,dy:dy*k,duration:.34};
     Object.assign(b,foot(threat));
     w.phase="볼 탈취 · 역습";return;}
     if(roll<win+.065&&gap>1.05&&(!w.missed||w.time-w.missed.time>.8)){
      const yaw=Math.atan2(b.x-threat.x,b.y-threat.y);
+     defensiveAction(w,threat,"missed");
      w.missed={id:threat.id,time:w.time,yaw,strength:.65};
      w.challenge=tacklePose(w,owner,threat,"missed-tackle",yaw,gap,closing);
     }else if(gap>1.04&&closing>1.2&&pressure<1.94&&
@@ -4325,6 +4387,7 @@
    w.addedMinute=addedMinute;if(addedMinute)w.foulMinute=null;
    const rng=root.FIFOSMatch.rng(seed+"|spatial|"+minute),samples=[],events=[];
    for(const p of players){p.active=!incidents.some(e=>e.playerId===p.id&&(e.type==="injury"||e.type==="red")&&(addedMinute?e.minute<=minute:e.minute<minute));if(!addedMinute||p.active)p.fatigue=clamp(p.fatigue-p.drain,35,100);}
+   for(const p of players)refreshDrive(p,incidents,minute);
    if(minute===46){for(const p of players){const nextDir=dir(p.side,minute);if(p.dir!==nextDir){p.dir=nextDir;p.ax=W-p.ax;p.ay=H-p.ay;}}const {time,attackSeed,score,scoreOffset,firstLeg,matchContext}=w;w=startWorld(players,"away");Object.assign(w,{time,attackSeed,score,scoreOffset,firstLeg,matchContext});}
    if(ground){w.ball.decay=Math.exp(-ground[0]*DT);w.ball.restitution=ground[2];w.ball.gripLoss=ground[1];}
    refreshMatchup(w,players);refreshSituation(w,minute,players);w.dispersion=dispersion;w.eliteLeague=opts.eliteLeague??(home.id.startsWith("ENG1-")&&away.id.startsWith("ENG1-"));w.metrics=metrics();if(opts.trackAnalysis)w.metrics.network={home:Object.create(null),away:Object.create(null)};if(minute===1&&!addedMinute)w.metrics.activations=[];w.sampleStep=0;
@@ -4338,7 +4401,7 @@
     const cmd=opts.commandAt?.(i);
     if(cmd){
      const fresh=roles(cmd.team,cmd.side,minute,players,cmd.base,cmd.tactic,cmd.detail,mentalSeed);
-     const entrants=new Map(players.filter(p=>p.side===cmd.side).map(p=>[p.id,p.subAt]));
+     const returners=new Map(players.filter(p=>p.side===cmd.side).map(p=>[p.id,{subAt:p.subAt,fatigue:p.fatigue}]));
      for(const p of fresh){
       const old=players.find(x=>x.side===p.side&&x.index===p.index);
       if(old.id===p.id){
@@ -4346,7 +4409,8 @@
        old.think=0;continue;
       }
       if(w.ball.owner===old.id)w.ball.owner=p.id;
-      Object.assign(old,p,{subAt:entrants.has(p.id)?entrants.get(p.id):w.time});
+      Object.assign(old,p,returners.get(p.id)||{subAt:w.time});
+      refreshDrive(old,incidents,minute);
      }
      refreshMatchup(w,players);refreshSituation(w,minute,players);
     }

@@ -335,6 +335,7 @@
      if(metrics.heat){const h=spatialMetrics[idx].heat??={home:"",away:""};for(const side of ["home","away"])h[side]+=metrics.heat[side];}
      if(metrics.playerHeat){const ph=spatialMetrics[idx].playerHeat??={home:[],away:[]};for(const side of ["home","away"])ph[side].push(...metrics.playerHeat[side]);}
      if(metrics.orders){const o=spatialMetrics[idx].orders??={home:{},away:{}};for(const side of ["home","away"])for(const [k,v] of Object.entries(metrics.orders[side]))o[side][k]=(o[side][k]||0)+v;}
+     if(metrics.defensiveActions)(spatialMetrics[idx].defensiveActions??=[]).push(...metrics.defensiveActions);
      if(metrics.activations)spatialMetrics[idx].activations=[...(spatialMetrics[idx].activations||[]),...metrics.activations];
      info.metricSamples.push({home:metrics.home,away:metrics.away});for(const side of ["home","away"])for(const key of Object.keys(metrics[side]))spatialMetrics[idx][side][key]=(spatialMetrics[idx][side][key]||0)+metrics[side][key];
      // Transfer the extra minute's private samples without invoking the lazy players getter.

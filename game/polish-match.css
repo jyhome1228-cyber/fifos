@@ -35,6 +35,8 @@
 #game-app .broadcast-shell .broadcast-command-actions .button{min-width:0;min-height:39px}
 #game-app .result-rating-panel,#game-app .postmatch-body,#game-app .postmatch-shell{grid-template-columns:minmax(0,1fr);min-width:0}
 #game-app .result-rating-panel .result-rating-player small{font-size:11px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .result-rating-player .rating-defense{display:flex;flex-wrap:wrap;gap:2px 9px;font-variant-numeric:tabular-nums}
+#game-app .result-rating-player .rating-defense span{white-space:nowrap}
 #game-app .result-rating-panel .result-rating-player strong{font-size:13px}
 #game-app .result-rating-panel .result-rating-labels{font-size:11px;color:#485b72}
 #game-app .result-rating-panel .result-rating-row .player-rating{letter-spacing:-.025em}
