@@ -66,3 +66,44 @@ test("a planted keeper can save a follow-up while a grounded keeper cannot dive 
  assert.equal(grounded.timeline[0].type,"goal");
  assert.ok(!grounded.timeline[0].attempt);
 });
+
+test("a clean diving catch stays in the arms and the keeper cannot run through the landing",()=>{
+ for(const side of ["home","away"]){
+  let found;
+  for(let i=0;i<30;i++){
+   const r=attempt("catch-roll-"+i,1.9,false,side),e=r.timeline[0];
+   if(e?.type==="save"&&!e.contact.gather&&!e.contact.parry){found={r,e};break;}
+  }
+  assert.ok(found);
+  const {r,e}=found,c=e.contact,s={frames:r.frames,fixture:{report:r},ownHome:true};
+  assert.ok(c.rise>1&&c.hold>c.rise+.65);
+  const sample=t=>FIFOSPitch.spatialFrame(s,1,e.at+t/5,{});
+  const a=sample(0),b=sample(.1);
+  assert.ok(Math.hypot((a.ball.x-b.ball.x)*105,(a.ball.y-b.ball.y)*68,(a.ball.height-b.ball.height)/4)<.67);
+  for(const t of [.15,.42,.72,1]){
+   const m=sample(t),k=m.players.find(p=>p.id===e.keeperId);
+   assert.equal(m.ball.carrierId,e.keeperId);assert.equal(m.ball.visibility,1);
+   assert.ok(m.ball.height/4>.14);
+   assert.ok(Math.hypot((k.x-c.x)*105,(k.y-c.y)*68)<.025);
+  }
+  assert.ok(sample(c.rise+.31).ball.height/4>1);
+ }
+});
+
+test("a palm over the line follows the exit before the spare is released",()=>{
+ const r=attempt("k18-0",.5),s={frames:r.frames,fixture:{report:r},ownHome:true};
+ const a=r.frames[0][1],b=r.frames[0][2],e=r.timeline[0];
+ const exit={x:105,y:31,z:1.9,vx:5,vy:-6,vz:1.4};
+ b.restart={kind:"corner",x:.994,y:.01,supplyAge:.05,exitBall:exit};
+ b.ball={x:.994,y:.01,height:0,carrierId:null};
+ e.at=(b.step-1)/50;e.end={x:104.8/105,y:31.3/68};
+ e.contact={gather:false,parry:true,height:1.8,x:.985,y:.49};
+ const frame=step=>FIFOSPitch.spatialFrame(s,1,step/50,{}).ball;
+ assert.ok(a.step<e.at*50);
+ const hit=frame(b.step-1);assert.ok(Math.abs(hit.y-e.end.y)<1e-7);
+ for(const step of [b.step-.76,b.step-.5,b.step-.21,b.step]){
+  const ball=frame(step);
+  assert.equal(ball.visibility,1);
+  assert.ok(Math.abs(ball.y*68-31)<.4&&ball.height>6&&ball.x>.99);
+ }
+});

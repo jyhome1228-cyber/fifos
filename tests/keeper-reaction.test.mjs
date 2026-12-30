@@ -136,3 +136,46 @@ test('both low catches stay grounded through recovery on the skinned match mesh'
   assert.ok(low>-.014&&low<.029,'keeper clearance '+JSON.stringify({scale,side,t,low}));
  }
 });
+
+test('a late effort continues after the ball has gone by, never gets a glove target and settles before running',()=>{
+ for(const dir of [-1,1])for(const side of [-1,1]){
+  const e={type:'goal',end:{y:.5},attempt:{width:2.15,height:.35,lead:.056,elapsed:.085,reach:.24,side,rise:1.28}};
+  const pose=t=>attemptPose({event:e,seconds:0},{dir,worldZ:0},1.15,t);
+  const hit=pose(0),land=pose(.43),rise=pose(1.08),rest=pose(1.84);
+  assert.ok(Math.abs(hit.offsetZ)<Math.abs(land.offsetZ));
+  assert.ok(land.offsetZ*side>0&&Math.abs(land.roll)>1.25&&!land.point);
+  assert.ok(rise.push>0&&rise.weight>0);
+  assert.equal(rest.weight,0);assert.equal(Math.abs(rest.offsetZ),0);
+ }
+});
+test('ten shot techniques are distinct on both sides and restore the rig on a seek',async()=>{
+ const {techniqueFor,applyTechnique,resetTechnique}=await import('../game/keeper-technique.mjs');
+ const avatar=new T.Group(),slot={avatar};
+ for(const name of ['spine','chest','head',...['L','R'].flatMap(s=>['thigh','shin','foot','upper_arm','forearm'].map(k=>k+s))]){
+  const b=new T.Bone();b.name=name;avatar.add(b);
+ }
+ const snapshot=()=>avatar.children.flatMap(b=>b.quaternion.toArray());
+ const rest=snapshot();
+ const variations=[{rush:true,gather:true,parry:true},{rush:true,gather:true},{height:.3,gather:true},
+  {gather:true,parry:true},{gather:true},{height:.42},{height:.47,wide:true},
+  {height:2.1},{height:2.15,parry:true},{height:1.1}];
+ for(const sign of [-1,1]){
+  const keys=new Set(),poses=new Set();
+  for(const c of variations){
+   const save={event:{type:'save',end:{x:.5,y:.5+sign*(c.wide?.04:.016)},contact:{x:.5,y:.5,height:1,...c}}};
+   keys.add(techniqueFor(save));
+   const samples=[];
+   for(const seconds of [-.17,.025,.32,.7]){
+    const pose=savePose({...save,seconds},{dir:1,worldX:0,worldZ:0},1.17);
+    applyTechnique(slot,pose,save);
+    const q=snapshot();
+    assert.ok(q.every(Number.isFinite));
+    applyTechnique(slot,pose,save);assert.deepEqual(snapshot(),q);
+    resetTechnique(slot);assert.deepEqual(snapshot(),rest);
+    samples.push(q);
+   }
+   poses.add(JSON.stringify(samples));
+  }
+  assert.equal(keys.size,10);assert.equal(poses.size,10);
+ }
+});

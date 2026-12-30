@@ -115,6 +115,18 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  return true;
 }
 
+// Keep take-off and the flight to the turf in real time. Compress only
+// the recovery part of a recorded dive when a second shot arrives.
+function landingClock(seconds,rise,end,limit=Infinity){
+ if(!rise||seconds<=0)return seconds;
+ const duration=Math.min(limit,rise+.53);
+ if(duration<.65)return seconds*end/Math.max(.01,duration);
+ const plant=Math.min(duration*.72,rise-.10);
+ if(seconds<=.42)return seconds;
+ if(seconds<plant)return .42+.25*(seconds-.42)/Math.max(.01,plant-.42);
+ return .67+(end-.67)*(seconds-plant)/(duration-plant);
+}
+
 // Follow a failed dive into the goal scene. The ball remains independent.
 export function attemptPose(save,p,scale,elapsed=0){
  const pk=save.event.restart==='penalty';
@@ -125,23 +137,31 @@ export function attemptPose(save,p,scale,elapsed=0){
  // through the path of a ball that has already beaten the keeper.
  const width=pk?1:ease(.48,2.62,(a.width??2.62)/scale);
  const high=pk?0:ease(.34,1.92,(a.height??.47)/scale);
- const reach=pk?1:a.reach*(.32+.68*width);
- const t=save.seconds+past+elapsed;
+ const reach=pk?1:a.reach*(a.late?.95:.32+.68*width);
+ const timeAtPlane=save.seconds+past+elapsed;
+ const t=landingClock(timeAtPlane,a?.rise,1.42);
+ // On a point-blank finish the ball may have crossed before the leg
+ // pushes off. Let the effort continue into the goal reaction.
+ const peak=a?.late?.21:pk?.005:.075;
  // Load the outside leg, drive across the face of goal and let
  // the shoulder land before the body starts pushing back up.
  const start=pk?-lead:-lead+Math.min(.075,.19*lead);
- const launch=ease(start,pk?.005:.075,t),land=ease(pk?0:.075,.48,t),recover=ease(.54,1.42,t);
+ const launch=ease(start,peak,t),land=ease(Math.max(0,peak),.48,t),recover=ease(.54,1.42,t);
  const plant=Math.sin(Math.PI*ease(-lead,-lead*.28,t))*reach;
- const power=launch*(1-recover)*reach;
+ // The shot's reaction time limits the reach *at* the ball. Momentum
+ // continues after the miss, even when there was only time for one step.
+ const effort=a?.rise?reach+(1-reach)*ease(.005,.26,t):reach;
+ const power=launch*(1-recover)*effort;
  // PK frames already include lateral movement. Blend towards a landing
  // point relative to the middle of the goal, not another full stride.
  const travel=pk?1.24+.26*land-side*(p.worldZ??0):.32+.54*width+.24*land;
- const roll=p.dir*side*power*(pk?1.01-.05*land:.87-.52*high+(.09+.52*high)*land);
+ const cushion=(a?.rise||pk)?.44*ease(.11,.43,t)*(1-ease(.62,1.04,t)):0;
+ const roll=p.dir*side*power*((pk?1.01-.05*land:.87-.52*high+(.09+.52*high)*land)+cushion);
  return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2,roll,
-  weight:ease(-lead,0,t)*(1-recover)*reach,
-  drive:pk?0:plant,side:-side*p.dir,
+  weight:ease(-lead,a?.late?.18:0,t)*(1-recover)*effort,
+  drive:pk?0:plant,side:-side*p.dir,push:ease(.54,.82,t)*(1-ease(.82,1.39,t)),
   lift:scale*(.46*Math.abs(Math.sin(roll))+(pk?.31:.07+.28*high)*power*(1-land)-.045*plant),
-  offsetX:pk?p.dir*.22*power:0,offsetZ:side*power*travel,
+  offsetX:p.dir*(pk?.22:a.turn?-.38:a.late?.29:0)*power,offsetZ:side*power*travel,
   time:.333*launch+.179*land+.58*recover,seconds:t};
 }
 
@@ -163,11 +183,13 @@ export function savePose(save,p,scale){
  // Keep both end poses and the instant of glove contact unchanged.
  if(save.repeat&&t<0&&t>-.76)
   t-=.045*Math.sin(Math.PI*ease(-.76,0,t));
- else if(t>0&&hit.parry){
+ else if(t>0&&hit.rise){
+  t=landingClock(t,hit.rise,regain+.10,save.recoverBy);
+ }else if(t>0&&hit.parry){
   const duration=hit.gather ? .64 : regain+.10;
   const end=clamp(save.recoverBy??hit.recoverBy??duration,.01,duration);
   t*=duration/end;
- }else if(t>0&&hit.scoop)t*=1.23/.87;
+ }else if(t>0&&hit.scoop)t*=hit.lunge?1.58/1.12:1.23/.87;
  const windup=save.windup||hit.reaction||.76;
  const room=ease(.09,.38,windup);
  const reach=ease(-.72+.12*room,0,t),land=ease(.035,.46,t);
@@ -197,7 +219,10 @@ export function savePose(save,p,scale){
  const yaw=pitch+track+turn(pitch,aim)*ease(-.68,-.04,t)*(1-recover);
  const fullStretch=e.restart==='penalty'?.32*ease(.32,1.4,Math.abs(dz)):0;
  const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53+fullStretch,.05,1.0);
- const roll=-side*power*(angle+(.96-angle)*land+(hit.parry?.085:0)*ease(0,.12,t)*(1-ease(.12,.38,t)));
+ // Settle on the side, not on a single straight leg. Keep the
+ // collision roll untouched until the glove has taken the load.
+ const cushion=(hit.rise||hit.lunge)?.43*ease(.10,.43,t)*(1-ease(.59,1.02,t)):0;
+ const roll=-side*power*(angle+(.96-angle)*land+cushion+(hit.parry?.085:0)*ease(0,.12,t)*(1-ease(.12,.38,t)));
  // The legs compress slightly before takeoff. Zero at impact,
  // preserving both the glove target and the real ball trajectory.
  // A short second reaction leaves less time for a deep knee bend.

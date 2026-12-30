@@ -99,8 +99,12 @@ export function pitchSupply(scene,ball){
   const reach=smooth(start-.36,start,age)*(1-smooth(start+.08,start+.52,age));
   if(reach||gesturing){pose(index,reach);gesturing=reach>0;}
   const exit=r.exitBall;
-  if(exit&&age<.46){
-   const f=(1-Math.exp(-age*6))/6,k=1-smooth(.22,.46,age);
+  // The outgoing ball is a different mesh from the spare. Keep it
+  // visible through its descent even after the attendant starts play.
+  const fall=exit?(exit.vz+Math.sqrt(exit.vz**2+19.6*Math.max(0,exit.z-radius)))/9.8:0;
+  const fade=Math.max(.22,fall);
+  if(exit&&age<fade+.24){
+   const f=(1-Math.exp(-age*6))/6,k=1-smooth(fade,fade+.24,age);
    place(n,T.MathUtils.clamp(exit.x-52.5+exit.vx*f,-55.6,55.6),Math.max(radius,exit.z+exit.vz*age-4.9*age*age),
     T.MathUtils.clamp(exit.y-34+exit.vy*f,-37.4,37.4),radius*k);out=true;
   }else if(out){place(n,0,0,0,0);out=false;}

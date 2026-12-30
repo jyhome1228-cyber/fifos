@@ -92,7 +92,7 @@ function verifySaves(s){
     const y=at.lift+scale*(side*1.18*Math.sin(at.roll)+1.23*Math.cos(at.roll));
     assert.ok(Math.hypot(x-at.point.x,y-at.point.y,z-at.point.z)<.16);
    }
-   for(const seconds of [-.76,1.58]){
+   for(const seconds of [-.76,e.contact.rise?e.contact.rise+.53:1.58]){
     const a=savePose({...hit,seconds},p,scale);
     assert.equal(a.weight,0);assert.ok(Math.abs(a.roll)+Math.abs(a.offsetX)+Math.abs(a.offsetZ)+a.lift<1e-8);
    }

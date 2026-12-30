@@ -654,6 +654,7 @@
    const u=clamp((at-fromStep)/Math.max(1e-6,edge-fromStep),0,1);
    ball.x=lerp(from.x,exit.x/105,u);ball.y=lerp(from.y,exit.y/68,u);
    ball.height=lerp(from.height||0,Math.max(0,exit.z)*4,u);
+   if(at>=edge)restart={...b.restart,supplyAge:(at-edge)*.1};
   }
   // Retain the goalmouth line-up through the exact contact and celebration.
   // Cut to the restart formation on the next instant, never interpolate across it.
@@ -747,11 +748,16 @@
   if(deflection){
    const contact=deflection.bootBlock||deflection.contact;
    const impact=deflection.at*steps,beforeHit=at<=impact+1e-6;
+   // A deflected shot may leave play and trigger a corner inside the
+   // same packet. Never interpolate from the glove to the corner flag.
+   const exit=contact.parry&&b.restart?.exitBall;
+   const edge=exit?Math.max(impact,toStep-b.restart.supplyAge*10):toStep;
    const struck=split&&release.kind==="shot"&&hit<impact;
    const start=struck?hit:fromStep;
    if(!beforeHit||at>=start-1e-6){
-    const u=beforeHit?clamp((impact-at)/Math.max(.0001,impact-start),0,1):clamp((at-impact)/Math.max(.0001,toStep-impact),0,1);
-    const other=beforeHit?(struck?{x:release.x,y:release.y,height:release.height*4}:from):to;
+    const u=beforeHit?clamp((impact-at)/Math.max(.0001,impact-start),0,1):clamp((at-impact)/Math.max(.0001,edge-impact),0,1);
+    const other=beforeHit?(struck?{x:release.x,y:release.y,height:release.height*4}:from):
+     exit?{x:exit.x/105,y:exit.y/68,height:exit.z*4}:to;
     ball.x=lerp(deflection.end.x,other.x,u);ball.y=lerp(deflection.end.y,other.y,u);
     ball.height=lerp(contact.height*4,other.height||0,u);
     // Between contact and the first free sample, follow gravity
@@ -762,6 +768,11 @@
      ball.height+=4*4.9*flight*flight*u*(1-u);
     }
     ball.carrierId=beforeHit?null:to.carrierId;
+    if(beforeHit||!restart)ball.visibility=1;
+    if(exit&&at>=edge&&!beforeHit){
+     restart={...b.restart,supplyAge:(at-edge)*.1};
+     trail=null;
+    }
     if(deflection.bootBlock)trail=beforeHit?a.trail:b.trail;
    }
   }
@@ -819,7 +830,7 @@
    const start=fromStep>=crossing.at*steps-1e-6?end:struck?(at<hit?ball:{x:release.x,y:release.y,height:release.height*4}):from;
    ball.x=lerp(start.x,end.x,progress);ball.y=lerp(start.y,end.y,progress);
    ball.height=lerp(start.height||0,end.height||0,progress);ball.side=crossing.side;
-   ball.carrierId=null;phase=q>=crossing.at-1e-7?(s.ruling?.stage==="checking"?"VAR 판독":crossing.type==="var"&&!flagPending?"득점 취소":atNet?"골":"골라인 아웃"):"슈팅";restart=null;
+   ball.visibility=1;ball.carrierId=null;phase=q>=crossing.at-1e-7?(s.ruling?.stage==="checking"?"VAR 판독":crossing.type==="var"&&!flagPending?"득점 취소":atNet?"골":"골라인 아웃"):"슈팅";restart=null;
    trail={...crossing.origin,shot:true,...(crossing.chip?{chip:true}:{})};
   }else if(crossing?.type==="miss"&&q>crossing.at){
    const u=clamp((at-crossing.at*steps)/Math.max(.0001,toStep-crossing.at*steps),0,1);
@@ -984,6 +995,17 @@
    }
    ball.height=4*Math.max(0,age*((age<0?-turf.down:turf.speed)-4.9*age));
    if(age>=0)turfCue={...turf,age};
+  }
+  // The ball used for the restart is not the one the keeper tipped
+  // behind. Keep the camera and 2D view on the outgoing ball until
+  // the attendant actually releases the spare.
+  if(restart?.kind==="corner"&&restart.exitBall&&restart.supplyAge<.42){
+   const exit=restart.exitBall,age=restart.supplyAge;
+   const travel=(1-Math.exp(-age*6))/6;
+   ball.x=clamp(exit.x+exit.vx*travel,-3.1,108.1)/105;
+   ball.y=clamp(exit.y+exit.vy*travel,-3.4,71.4)/68;
+   ball.height=4*Math.max(0,exit.z+exit.vz*age-4.9*age*age);
+   ball.visibility=1;ball.carrierId=null;
   }
   // Track the live line, leaving the actual decision frozen at pass release.
   const assistants=[-1,1].map((dir,index)=>{

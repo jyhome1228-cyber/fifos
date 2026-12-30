@@ -1,3 +1,4 @@
+import {applyTechnique,resetTechnique} from './keeper-technique.mjs?v=gk7';
 import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=skills50r2-1';
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
@@ -9,7 +10,7 @@ import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=net1';
-import {pitchSupply} from './spare-balls.mjs?v=1';
+import {pitchSupply} from './spare-balls.mjs?v=gk7-1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68-surface74';
 import {medicalUnit} from './medical-scene.mjs?v=flow18-med55-form60b-assist62-care71-sync28';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
@@ -24,7 +25,7 @@ import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
 import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
-import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
@@ -207,7 +208,7 @@ export function goalRun(snap,celebration,reduce=false){
    p.speed*=decay;p.vx*=decay;p.vy*=decay;
    if(p.side!==e.side){
     p.regret=p.position==='GK'?4:1+Math.abs(Number(p.number)||0)%3;
-    p.delay=p.regret===4?(e.attempt||e.restart==='penalty'?1.18:.38):
+    p.delay=p.regret===4?(e.attempt?.rise?e.attempt.rise+.49:e.attempt||e.restart==='penalty'?1.18:.38):
      .18+Math.min(.82,distance(p,side*52,0)*.027)+p.regret*.075;
    }
    continue;
@@ -885,13 +886,19 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  }
  function catchBall(slot,pose){
   const side=pose.kind-2,lead=slot.gloves[side],other=slot.gloves[1-side],t=pose.seconds;
-  const gather=smooth(.02,.47,t)*(1-smooth(.88,1.32,t));
+  const gather=smooth(.02,.47,t)*(1-smooth(1.01,1.38,t));
   const close=smooth(-.28,.1,t)*(1-smooth(.88,1.32,t));
   if(close>0){
    slot.chest.getWorldPosition(ray);
    ray.add(handEnd.set(0,.08,.51).multiplyScalar(slot.avatar.scale.x).applyQuaternion(slot.root.quaternion));
-   aimArm(lead,ray,gather);
+   const opening=smooth(-.23,-.01,t)*(1-smooth(.01,.24,t));
+   const {x,y,z}=pose.point;
+   ray.lerp(glovePoint.set(x,y,z),opening);
+   aimArm(lead,ray,Math.max(gather,opening));
    lead.getWorldPosition(glovePoint);
+   // Keep the ball outside the rib cage as the wrists cross during
+   // the landing roll. This point is rebuilt on every sample.
+   glovePoint.lerp(ray,.78*gather);
    aimArm(other,glovePoint,close);
    return;
   }
@@ -1935,13 +1942,13 @@ function applyConstants(avatar,constants){
     let keeper=null;
     if(p.position==='GK'&&save?.event.keeperId===p.id){
      const diving=save.event.attempt||(save.event.restart==="penalty"&&save.event.type!=="save");
-     if(diving&&(!scorer||celebration.event===save.event)&&!reduce)
+     if(diving&&(!scorer||celebration.event===save.event))
       keeper=attemptPose(save,p,scale,cheer/1000);
      else if(!scorer&&!diving)keeper=savePose(save,p,scale);
     }
     // Start the distribution backswing while both gloves still support
     // the ball. The claim only controls the arms during this overlap.
-    const distributing=keeper?.claim&&!keeper.parry&&release?.kind==="pass"&&release.age<0;
+    const distributing=keeper&&!keeper.parry&&!keeper.attempt&&release?.kind==="pass"&&release.age<0;
     // A punch is not a headed release. Only the runner identified by
     // the physical contact shares its clock, never the ball correction.
     const collision=impact&&impact.rivalId===p.id&&!release&&!model.release?.aerial;
@@ -2365,6 +2372,7 @@ function applyConstants(avatar,constants){
       for(const arm of slot.arms)arm.joint.quaternion.copy(arm.base);
       slot.gathered=false;
      }
+     resetTechnique(slot);
      slot.mixer.update(0);// Stagger distant rigs so they do not all refresh on one frame.
      const distant=(software||guarded||auto&&severe||recoveringGPU)&&!featured&&pixels<(recoveringGPU?44:27);
      slot.nextPose=now+(distant?48+(i%5)*6:slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
@@ -2647,6 +2655,7 @@ function applyConstants(avatar,constants){
      displayBall.push=weight;
      displayBall.touchWeight*=1-weight;
     }
+    if(keeper)applyTechnique(slot,keeper,save);
     if((setFeet>.001||keeper?.push>0||keeper?.drive>0)&&!slot.groundPose&&!keeper?.gather){
      const joints=slot.setBones??=["thigh.R","thigh.L","shin.R","shin.L","spine","upper_armL","upper_armR","foot.R","foot.L"].map(name=>{
       const bone=slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(name));
@@ -2727,14 +2736,20 @@ function applyConstants(avatar,constants){
      }
      // The match view already interpolates through the measured impact.
      // Do not pull an incoming or deflected ball back to the gloves.
-     const w=keeper.seconds>=0&&!keeper.parry?gloveInfluence(keeper,carrier):0;
+     const w=keeper.seconds>=0&&!keeper.parry&&(carrier||Math.abs(keeper.seconds)<1e-6)?
+      gloveInfluence(keeper,carrier):0;
      if(w>0){
-      // The saved ball is sampled at the keeper's feet after pick-up. Bridge
-      // that short sample gap at the actual shot impact, then cradle or parry.
+      // Pin the exact impact, then blend the recorded cradle onto the wrist.
       const {x,y,z}=keeper.point;
       if(keeper.seconds<=0||keeper.parry||!carrier)glovePoint.set(x,y,z);
       else glovePoint.lerp(ray.set(x,y,z),1-smooth(0,.10,keeper.seconds));
       displayBall.lerp(glovePoint,w);displayBall.y=Math.max(radius,displayBall.y);onGlove=true;
+     }
+     if(carrier&&!keeper.parry&&save.event.contact?.hold&&!distributing){
+      // Bridge the end of the sampled dive and the pass preparation.
+      // Do not let the gloves return to idle while the ball is held.
+      const support=smooth(.73,1.13,keeper.seconds)*smooth(.38,.95,displayBall.y);
+      if(support>0)for(const glove of slot.gloves)aimArm(glove,displayBall,support);
      }
     }
     if((sliding||falling||reaching)&&!keeper&&!scorer){
