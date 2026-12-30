@@ -414,15 +414,21 @@ export function carryTouch(p,players,heading,phase,speed,scale=1,radius=.14){
  const touchFoot=cycle<.25||cycle>=.75?1:-1;
  const delta=Math.min(beat,1-beat)*.5;
  const contact=1-smooth(.012,.09,delta);
- const space=(1-pressure)*smooth(3.25,5.8,speed);
- // Short, alternating instep taps become one touch per stride on
- // open grass. Peak early and let the carrier run back onto the ball.
- const pulse=t=>6.75*t*(1-t)*(1-t);
+ // Open the gap a little earlier for a runner in space. A marker
+ // within tackling distance restores the second touch at any pace.
+ const space=(1-pressure)*smooth(3,5.15,speed);
+ // A kick adds velocity at the instep. Let the ball coast and slow
+ // continuously until the runner catches up, with no stop at mid-stride.
+ // Both curves meet the boot at phase zero. A sprint skips the other tap.
+ const coast=t=>4*t*(1-t)*(1.12-.24*t);
  const base=.44*scale+radius;
- const rolling=pulse(beat)*(1-space)+pulse(cycle)*space*1.55;
- const forward=base+(.09+.225*run)*(1-.62*pressure)*(1.12-.24*skill)*rolling;
- const side=Math.cos(cycle*2*Math.PI)*scale*(.092-.03*pressure)+clamp(shield,-1,1)*(.06+.05*skill);
- return {forward,side,sin,cos,pressure,touchFoot,touchPhase:beat,
+ const short=coast(beat)*(1-space),long=coast(cycle)*space;
+ const rolling=short+long*1.72;
+ const forward=base+(.075+.215*run)*(1-.64*pressure)*(1.12-.24*skill)*rolling;
+ // A skipped tap must not steer the ball across to the idle foot.
+ const lateral=space+(1-space)*Math.cos(cycle*2*Math.PI);
+ const side=lateral*scale*(.092-.03*pressure)+clamp(shield,-1,1)*(.06+.05*skill);
+ return {forward,side,sin,cos,pressure,touchFoot,touchPhase:beat,roll:short+long,
   touchWeight:contact*(touchFoot===1?1:1-space),push:space};
 }
 // Follow the recorded path with the feet. Only the shoulders look back at
@@ -2407,7 +2413,9 @@ function applyConstants(avatar,constants){
      // exit touch only as the runner opens the lane and accelerates.
      const check=clamp(slot.cutLoad||0,0,1);
      const releaseStep=smooth(.04,.58,slot.drive||0)*(1-check)*(1-setUp);
-     const rolling=1-touch.touchWeight;
+     // Acceleration extends the same roll, never a second kick when
+     // the instep IK releases the ball.
+     const rolling=touch.roll;
      if(!host.dataset.carryTouch)host.dataset.carryTouch="1";
      const brake=smooth(.05,.7,-slot.drive)*smooth(.8,3,slot.runSpeed);
      const outside=(1-touch.pressure*.7)*(1-.32*check);
@@ -2819,7 +2827,12 @@ function applyConstants(avatar,constants){
     // Ground contact rolls by the displayed circumference. Airborne balls
     // retain reduced spin; cap angular steps to avoid frame-rate aliasing.
     const spin=travel/radius*(displayBall.y>radius+.02?.30:1);
-    ball.rotateOnWorldAxis(rollAxis,Math.min(spin,1.12));
+    // Keep normal dribble speeds in sync even at 30 Hz. Compress only
+    // undersampled rotation, without reversing the visible roll.
+    const angle=displayBall.touchFoot
+     ?spin<=1.45?spin:1.45+.85*Math.tanh((spin-1.45)/.85)
+     :Math.min(spin,1.12);
+    ball.rotateOnWorldAxis(rollAxis,angle);
    }else if(cut)ball.rotation.set(0,0,0);
    const visibility=b.visibility??1;ball.visible=visibility>0;
    // Keep the distant airborne ball legible against the stands on a narrow pitch.
