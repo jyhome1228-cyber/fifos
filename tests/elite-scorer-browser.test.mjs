@@ -14,13 +14,14 @@ const browser=await chromium.launch({headless:true});
 const summary=[];
 try{
  for(const league of leagues){
-  // Seed an isolated pre-closure collection. Pack sales have ended;
-  // test the actual registration API for existing cards, not a new purchase.
+  // Start with a migrated save. Only cards earned after the one-time
+  // recall are eligible for this test of a registered starting XI.
   const club=league.teams[0];
   let career={...C.createCareer("득점 분포 QA",league,club.id,"scorer-ui-"+league.id),welcomeBundle:1,quickLeft:2};
+  career=P.recallLegends(career,club,()=>"2026-12-28T00:00:00.000Z");
   for(const player of [legend,winger]){
    const old=career.specialPacks||{version:1,spent:0,owned:[],history:[]},cost=6;
-   const record={cardId:"card-"+(old.history.length+1),packId:"legendary",playerId:player.id,cost,openedAt:"2026-12-25T00:00:00.000Z"};
+   const record={cardId:"card-"+(old.history.length+1),packId:"legendary",playerId:player.id,cost,openedAt:"2026-12-29T00:00:00.000Z"};
    career={...career,specialPacks:{version:old.version,spent:old.spent+cost,owned:[...new Set([...old.owned,player.id])],history:[...old.history,record]}};
    assert.ok(P.ledger(career,catalog).owned.includes(player.id));
    career=R.register(career,catalog,club,player.id);
@@ -38,7 +39,11 @@ try{
   await local.or(resume).first().waitFor({timeout:60000});
   if(await local.isVisible())await local.click({timeout:30000});
   await resume.click({timeout:30000});
-  await page.getByRole("button",{name:new RegExp(legend.nameKo||legend.name)}).first().waitFor({timeout:30000});
+  // The home dashboard now shows the squad count, not individual players.
+  await page.locator('[data-action="quick-sim"]').waitFor({timeout:30000});
+  const starters=await page.evaluate(()=>state.career.lineup.ids);
+  assert.equal(starters[slot],legend.id);
+  assert.equal(starters[lw],winger.id);
   for(let i=0;i<2;i++){
    assert.ok(await page.locator('[data-action="quick-sim"]').isEnabled(),"isolated fixture has available quick matches");
    await page.locator('[data-action="quick-sim"]').click({timeout:30000});

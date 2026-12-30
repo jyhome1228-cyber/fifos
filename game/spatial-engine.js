@@ -967,6 +967,19 @@
   const f=w.ball.flight;
   f.curl=amount;w.lastStrike.curl=amount;
  }
+ // An isolated midfielder with a marker already closing can lay the
+ // ball off instead of committing to a late feint without any support.
+ function isolatedPivot(p,w){
+  if(p.row!==2||wing(p)||p.hold<1.5||depth(p,p.dir)>75)return false;
+  const range=p.detail.passing==="short"?27:p.detail.passing==="direct"?51:40;
+  let outlet=false;
+  for(const q of w.players)if(q.active&&q.side===p.side&&q.row&&q.id!==p.id){
+   const gain=(q.x-p.x)*p.dir,len=distance(p,q);
+   if(gain>1&&len<=range)return false;
+   if(gain<=1&&len>=4&&len<=20)outlet=true;
+  }
+  return outlet;
+ }
  function passChoice(p,mates,opps,rng,w=null,accept=null){
   let best=null,value=-Infinity;
   const d=p.dir,facing=depth(p,d),direct=p.detail.passing==="direct",short=p.detail.passing==="short";
@@ -1068,7 +1081,8 @@
    // A free carrier can advance before choosing again. Re-evaluate the
    // outlet after a few strides, or immediately if the press closes down.
    if(w&&p.row&&!cutback){
-    if(gain< -16||gain< -9&&(clearance<2.5||space<3.2||travel>24))continue;
+    if(gain< -9&&(clearance<2.5||space<3.2||travel>24))continue;
+    if(gain< -16&&(free||!q.row||travel>20||clearance<4||space<5||!isolatedPivot(p,w)))continue;
     if(free&&(gain< -(patient?9:6)||bounce&&gain<1&&p.hold<2.2))continue;
     if(free&&travel>(direct?44:short?23:31)&&!switchPlay&&!openRun)continue;
    }
@@ -1290,7 +1304,7 @@
   if(p.duelCount===1)p.duelTrail=null;
   const advantage=skillDelta(eliteSkill(p.dribble),marker.def);
   const appetite=clamp(.25+.60*control+advantage*.007+(wing(p)?.11:0)+(w.attack?.mode==="carry"?.11:0)+affinity(p,"carry")*.16,.09,.94);
-  if(hash(key)>appetite)return null;
+  if(hash(key)>appetite||gap<3.6&&isolatedPivot(p,w))return null;
   // Attack the free shoulder. Check the next defender as well as the
   // current marker's momentum, so we don't cut straight into cover.
   const drift=clamp(marker.y-p.y+marker.vy*.32,-2,2);
