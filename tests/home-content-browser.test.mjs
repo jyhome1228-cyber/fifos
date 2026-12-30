@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765';
-const browser=await chromium.launch({headless:true});
-const countries=[['ENG',[20,24,18,18]],['GER',[18,18]],['FRA',[18,18]],['ITA',[20,16]]];
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
+// Only include divisions that are live on the portal, not staged squads.
+const countries=[['ENG',[20,24,18,18]],['GER',[18,18]],['FRA',[18,18,16,16]],['ITA',[20,16,16,16]],['ESP',[20,18]],['NED',[16]]];
 const errors=[];
 async function open(page){
  page.on('pageerror',e=>errors.push(String(e)));
@@ -52,6 +53,7 @@ try{
   }
   await geometry(page,w);
   if(w===1440||w===390){
+   assert.equal(await page.locator('.home-world .countries button').count(),countries.length);
    for(let c=0;c<countries.length;c++){
     await page.locator('.home-world .countries button').nth(c).click();
     const [prefix,counts]=countries[c];
@@ -90,6 +92,6 @@ try{
  assert.ok((await fallback.locator('#latest-updates .home-note').first().getAttribute('href')).endsWith('?post='+(await actualBoard(fallback,'updates'))[0].id));
  await fallback.close();
  assert.deepEqual(errors,[]);
- console.log('Home content: 320–1440px, live board previews and offline fallbacks, all four magazine stories, 10 league filters, links and layout passed.');
+ console.log('Home content: 320–1440px, live board previews and offline fallbacks, all four magazine stories, 17 league filters, links and layout passed.');
 }finally{await browser.close()}
 

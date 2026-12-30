@@ -1106,7 +1106,9 @@
   if(reset&&progress){
    // Tight pressure, a possession plan or a protected lead favour safety.
    const margin=(patient?2:6)*(free?1:.72)*(1-flow(w,p.side).protect*.6);
-   if(value-progress.value<margin)return progress;
+   // A diagonal that only gains a few metres should not override a
+   // much better option. Scale the tie-break up to ten metres gained.
+   if(value-progress.value<margin*Math.min(1,progress.gain/10))return progress;
   }
   return best;
  }

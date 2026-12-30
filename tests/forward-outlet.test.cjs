@@ -6,7 +6,7 @@ const S=FIFOSSpatial,[home,away]=FIFOSCore.world([require("../data/england-divis
 
 // Keep the shape identical when the attack runs towards the other goal.
 // Exercise the real first decision, including offside, timing and release.
-function play(dir,{blocked=false,pressed=false,short=false,possession=false,returnPass=false}={}){
+function play(dir,{blocked=false,pressed=false,short=false,possession=false,returnPass=false,shallow=false}={}){
  const detail=FIFOSTactics.normalize({passing:short?"short":"mixed",approach:possession?"possession":"mixed"});
  const opts={homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced",seed:"outlet"};
  const h=structuredClone(home),a=structuredClone(away);
@@ -28,6 +28,11 @@ function play(dir,{blocked=false,pressed=false,short=false,possession=false,retu
   place(back,43.5,23);place(mid,61,34);
   place(opp[1],56,34);place(opp[3],46,34+(pressed?3:3.85));
   w.lastPass={from:back.id,to:carrier.id,time:w.time-.6,side:carrier.side};
+ }else if(shallow){
+  // The diagonal gains only four metres for twelve metres across the pitch.
+  carrier.hold=1.65;
+  place(back,41,15);place(mid,50,46);
+  place(opp[1],blocked?52:53,40);place(opp[2],50,51);
  }else{
   // The fullback is completely free, but loses five metres. The
   // midfielder can receive between the lines if the lane is clear.
@@ -50,6 +55,15 @@ test("an open forward lane breaks a close tie without overriding pressure, cover
    const safe=play(dir,{[option]:true});
    assert.equal(safe.frame.trail?.receiver,safe.back.id,option+" dir="+dir);
   }
+ }
+});
+
+test("a shallow diagonal needs more clearance than a pass that breaks the line",()=>{
+ for(const dir of [1,-1]){
+  const narrow=play(dir,{shallow:true,blocked:true});
+  const open=play(dir,{shallow:true});
+  assert.equal(narrow.frame.trail?.receiver,narrow.back.id);
+  assert.equal(open.frame.trail?.receiver,open.mid.id);
  }
 });
 
