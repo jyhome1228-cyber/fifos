@@ -33,7 +33,12 @@ function seamAngle(raw,i){
  if(Math.abs(Math.abs(a)-Math.PI)<.0001)a=-Math.PI;
  return (a+Math.PI)/(2*Math.PI);
 }
-export function buildApprovedMeshData(data,raw,fit,indices){
+// Body indices and collar order depend only on the source GLB. All
+// players share those arrays, while every fitted collar stays individual.
+const bodies=new WeakMap();
+function collarTopology(raw,indices){
+ const previous=bodies.get(indices);
+ if(previous?.raw===raw)return previous;
  const body=[],headSet=new Set(),bodySet=new Set();
  for(let i=0;i<indices.length;i+=3){
   const a=indices[i],b=indices[i+1],c=indices[i+2],tri=[a,b,c],head=tri.every(v=>raw[v*3+1]>=MIN);
@@ -43,6 +48,12 @@ export function buildApprovedMeshData(data,raw,fit,indices){
  const seam=[];
  for(const i of ordered){const u=seamAngle(raw,i);if(!seam.length||Math.abs(u-seam.at(-1).u)>1e-5)seam.push({i,u});}
  if(seam.length<24||seam[0].u>.001)throw Error('Unsupported player collar topology');
+ const topology={raw,body,seam};
+ bodies.set(indices,topology);
+ return topology;
+}
+export function buildApprovedMeshData(data,raw,fit,indices){
+ const {body,seam}=collarTopology(raw,indices);
  const ps=Array.from(data.positions),uv=Array.from(data.uv),tri=Array.from(data.index),seamStart=ps.length/3;
  // Construct the exact boundary with existing vertex positions and angle UV.
  // Both sides use the same head joint, so no separation during celebrations.
@@ -63,15 +74,28 @@ export function buildApprovedMeshData(data,raw,fit,indices){
  }
  // Smooth normals across duplicated UV seam vertices, preserving the
  // original body normals at the join. All head triangles remain indexed.
- const normals=new Float32Array(ps.length),sum=new Map(),key=i=>[ps[i*3],ps[i*3+1],ps[i*3+2]].map(v=>Math.round(v*100000)).join(',');
- for(let k=0;k<tri.length;k+=3){
-  const ids=tri.slice(k,k+3),[i,j,l]=ids.map(v=>v*3);
-  const ax=ps[j]-ps[i],ay=ps[j+1]-ps[i+1],az=ps[j+2]-ps[i+2],bx=ps[l]-ps[i],by=ps[l+1]-ps[i+1],bz=ps[l+2]-ps[i+2];
-  const n=[ay*bz-az*by,az*bx-ax*bz,ax*by-ay*bx];
-  for(const id of ids){const h=key(id),s=sum.get(h)||[0,0,0];s[0]+=n[0];s[1]+=n[1];s[2]+=n[2];sum.set(h,s);}
+ // Weld duplicated UV vertices once per vertex, not for every triangle
+ // corner. Keep the original summation order and double precision.
+ const normals=new Float32Array(ps.length),groups=new Map();
+ const offsets=new Uint32Array(ps.length/3),sum=new Float64Array(ps.length);
+ for(let i=0;i<ps.length;i+=3){
+  const key=Math.round(ps[i]*1e5)+','+Math.round(ps[i+1]*1e5)+','+Math.round(ps[i+2]*1e5);
+  let k=groups.get(key);
+  if(k===undefined){groups.set(key,i);k=i;}
+  offsets[i/3]=k;
  }
- for(let i=0;i<ps.length/3;i++){
-  const n=sum.get(key(i))||[0,1,0],l=Math.hypot(...n)||1;normals.set(n.map(v=>v/l),i*3);
+ for(let k=0;k<tri.length;k+=3){
+  const i=tri[k]*3,j=tri[k+1]*3,l=tri[k+2]*3;
+  const ax=ps[j]-ps[i],ay=ps[j+1]-ps[i+1],az=ps[j+2]-ps[i+2],bx=ps[l]-ps[i],by=ps[l+1]-ps[i+1],bz=ps[l+2]-ps[i+2];
+  const x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;
+  for(let a=k;a<k+3;a++){
+   const o=offsets[tri[a]];
+   sum[o]+=x;sum[o+1]+=y;sum[o+2]+=z;
+  }
+ }
+ for(let i=0;i<offsets.length;i++){
+  const o=offsets[i],length=Math.hypot(sum[o],sum[o+1],sum[o+2])||1;
+  normals[3*i]=sum[o]/length;normals[3*i+1]=sum[o+1]/length;normals[3*i+2]=sum[o+2]/length;
  }
  return {body,positions:Float32Array.from(ps),uv:Float32Array.from(uv),normals,tri,headSeed:seam[0].i,seamStart,seamCount:seam.length+1};
 }
@@ -84,7 +108,11 @@ export function buildApprovedGeometry(T,base,source,data){
    arr[(n+i)*size+k]=name==='position'?d.positions[i*3+k]:name==='normal'?d.normals[i*3+k]:name==='uv'?d.uv[i*2+k]:a.array[d.headSeed*size+k];
   g.setAttribute(name,new T.BufferAttribute(arr,size,a.normalized));
  }
- g.setIndex([...d.body,...d.tri.map(i=>n+i)]);
+ const Index=n+extra>=65535?Uint32Array:Uint16Array;
+ const indices=new Index(d.body.length+d.tri.length);
+ indices.set(d.body);
+ for(let i=0;i<d.tri.length;i++)indices[d.body.length+i]=n+d.tri[i];
+ g.setIndex(new T.BufferAttribute(indices,1));
  g.addGroup(0,d.body.length,0);g.addGroup(d.body.length,d.tri.length,1);
  g.boundingSphere=base.boundingSphere?.clone()||null;
  g.userData.approvedHead={vertices:extra,triangles:d.tri.length/3,collarPoints:d.seamCount};

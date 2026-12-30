@@ -1,6 +1,6 @@
 import {dribblePose,resetDribble} from './dribble-pose.mjs?v=weight2-flow18-guard16-duel15-12';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
-import {buildApprovedGeometry} from './approved-head.mjs?v=approved-head1';
+import {buildApprovedGeometry} from './approved-head.mjs?v=fit2-approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50a';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
