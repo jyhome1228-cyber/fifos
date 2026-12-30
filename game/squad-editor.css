@@ -10,7 +10,7 @@
 #game-app[data-club-theme] .tactic-workspace .tac-pitch .tac-pitch-player,#game-app .tactic-workspace .tac-pitch .tac-pitch-player{background:#233b25e8;border-color:#efffd28a;color:#fff;box-shadow:0 3px 8px #263b2850}
 #game-app[data-club-theme] .tactic-workspace .tac-pitch .tac-pitch-player.selected,#game-app .tactic-workspace .tac-pitch .tac-pitch-player.selected{background:#1f3b2c;outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #f2ffd568}
 #game-app .tactic-workspace .tac-pitch .tac-pitch-rating{background:#1d3223;color:white}
-#game-app .tactic-workspace .tac-pitch-player.tac-drop-target{outline:3px solid #fff7b2}
+
 #game-app .tactic-workspace .tac-roster-grid{grid-template-columns:1fr;max-height:560px}
 #game-app .tactic-workspace .tac-roster-grid .tac-roster-player{min-height:52px}
 
