@@ -11,6 +11,7 @@
  --portal-paper:#fff;--portal-text:#13243a;--portal-muted:#465d72;--portal-soft:#f4f7fa;
  --portal-selected:#17324e;--portal-hover:#e9f0f6;--portal-field:#b9c8d5;--portal-focus:#2c648f;
  --portal-focus-dark:#bce4ff;--portal-tap:44px;--portal-space:8px;
+ --portal-radius:8px;--portal-radius-sm:6px;
  --portal-gap:20px;--portal-panel-pad:24px;--portal-top:24px;
  --portal-title-size:28px;--portal-section-size:22px;--portal-card-title:17px;
  --portal-body-size:15px;--portal-label-size:13px;--portal-meta-size:12px;
@@ -25,7 +26,7 @@ body.portal-design{
  word-break:keep-all;text-rendering:optimizeLegibility;
 }
 .portal-design :is(button,input,select,textarea,summary){font-family:inherit;letter-spacing:inherit}
-.portal-design :is(button,input,select,textarea){border-radius:0}
+.portal-design :is(button,input,select,textarea,.portal-skip){border-radius:var(--portal-radius-sm)}
 .portal-design :is(h1,h2,h3){line-height:var(--portal-heading-leading);letter-spacing:var(--portal-heading-tracking)}
 .portal-design :is(time,.num,.rating,.reward-grid strong,.home-stats strong,.metric b,.mag-stat-list dd){font-variant-numeric:tabular-nums;letter-spacing:0}
 .portal-design :is(a,button,summary,input,select,textarea):focus-visible{
@@ -48,11 +49,14 @@ body.portal-design{
 .portal-design .fe-nav-top>a{font-size:14px;font-weight:700;letter-spacing:var(--portal-label-tracking)}
 .portal-design .fe-site-start,.portal-design .fe-footer-play{
  height:var(--portal-tap);min-height:var(--portal-tap);padding-inline:16px;
- line-height:1.2;letter-spacing:var(--portal-label-tracking);border-radius:0
+ line-height:1.2;letter-spacing:var(--portal-label-tracking);border-radius:var(--portal-radius)
 }
 .portal-design .fe-site-menu{width:var(--portal-tap);height:var(--portal-tap);flex-basis:var(--portal-tap)}
 .portal-design .fe-site-menu:hover{background:#ffffff0d!important}
-.portal-design .fe-site-brand:focus-visible{outline-offset:6px}
+.portal-design .fe-site-brand:focus-visible{outline-offset:2px}
+.portal-design .fe-nav-top>a:focus-visible{outline-offset:-4px}
+.portal-design :is(.fe-nav-top>a,.fe-nav-column a,.fe-site-brand){border-radius:var(--portal-radius-sm)}
+.portal-design .fe-mega{border-radius:0 0 var(--portal-radius) var(--portal-radius);overscroll-behavior:contain}
 .portal-design .fe-mega-grid{padding-inline:var(--site-pad)}
 .portal-design .fe-nav-column h2,.portal-design .fe-footer-grid h2{font-size:14px;line-height:1.4;letter-spacing:var(--portal-label-tracking)}
 .portal-design .fe-nav-column a{font-size:14px;line-height:1.5;min-height:36px;display:flex;align-items:center}
@@ -110,7 +114,7 @@ body.portal-design{
 .portal-design .mag-article-head h1{line-height:1.3;letter-spacing:var(--portal-heading-tracking)}
 /* Common control language: solid navy selected/primary, white secondary, 44 px targets. */
 .portal-design :is(.note-filters button,.mag-filters button,.country-tabs button,.division-tabs button,.view-controls button,.plain-button,.club-detail-jumps button,.directory-reset){
- min-height:var(--portal-tap);border-radius:0;line-height:1.4
+ min-height:var(--portal-tap);border-radius:var(--portal-radius-sm);line-height:1.4
 }
 .portal-design :is(.note-filters button,.mag-filters button,.country-tabs button,.division-tabs button,.view-controls button)[aria-pressed="true"]{
  background:var(--portal-selected);color:var(--portal-paper);border-color:var(--portal-selected)
@@ -120,7 +124,7 @@ body.portal-design{
 }
 .portal-design :is(.note-search input,.mag-search-wrap input,.directory-field .field,.home-world .filters select){
  min-height:var(--portal-tap);height:auto;border:1px solid var(--portal-field);
- border-radius:0;background:var(--portal-paper);color:var(--portal-text);
+ border-radius:var(--portal-radius-sm);background:var(--portal-paper);color:var(--portal-text);
  font-size:14px;line-height:1.4;padding-block:10px;
 }
 .portal-design :is(.note-search input,.mag-search-wrap input,.directory-field .field,.home-world .filters select):focus{
@@ -137,7 +141,7 @@ body.portal-design{
 .portal-design .reader .note-body p,.portal-design .reader .note-body li{max-width:76ch}
 .portal-design .reader>a,.portal-design .reader .note-link,.portal-design .info-actions a,
 .portal-design .mag-primary,.portal-design .mag-secondary,.portal-design .guide-link{
- min-height:var(--portal-tap);display:inline-flex;align-items:center;justify-content:center;line-height:1.4;text-align:center
+ min-height:var(--portal-tap);display:inline-flex;align-items:center;justify-content:center;line-height:1.4;text-align:center;border-radius:var(--portal-radius)
 }
 .portal-design .reader>a,.portal-design .mag-primary,.portal-design .guide-link,.portal-design .info-actions a:first-child{
  background:var(--portal-selected);color:var(--portal-paper);border-color:var(--portal-selected)
@@ -150,9 +154,9 @@ body.portal-design{
 }
 .portal-design :is(.portal-subtabs,.directory-subnav) a:focus-visible{outline-offset:-3px}
 .portal-design .guide-sidebar nav a,.portal-design .guide-faq summary,.portal-design .info-section summary{min-height:var(--portal-tap)}
-.portal-design :is(.fe-launch-dialog-actions button,.fe-launch-dialog-actions a,.fe-launch-dialog .fe-launch-close){min-height:var(--portal-tap)}
-.portal-design .fe-launch-dialog .fe-launch-close{min-width:var(--portal-tap)}
-.portal-design .fe-launch-dialog{border-radius:0;line-height:var(--portal-body-leading)}
+.portal-design .fe-launch-dialog-actions :is(button,a){min-height:var(--portal-tap);border-radius:var(--portal-radius)}
+.portal-design .fe-launch-dialog .fe-launch-close{min-width:var(--portal-tap);min-height:var(--portal-tap)}
+.portal-design .fe-launch-dialog{border-radius:var(--portal-radius);line-height:var(--portal-body-leading)}
 .portal-design .directory-workspace{padding:var(--portal-panel-pad)}
 .portal-design .directory-field .field{min-width:0}
 .portal-design .directory-results-head .result{font-size:var(--portal-label-size)}
@@ -170,6 +174,8 @@ body.portal-design{
 @media(max-width:910px){
  :root{--site-pad:16px;--portal-top:18px;--portal-gap:16px;--portal-panel-pad:18px}
  .portal-design .fe-site-header{gap:10px}
+ .portal-design :is(.fe-site-brand,.fe-footer-brand>a:first-child){display:flex;align-items:center;min-height:var(--portal-tap)}
+ .portal-design :is(.fe-footer a,.home-content .heading a){min-width:var(--portal-tap)}
  .portal-design .fe-site-start{padding-inline:12px;font-size:13px}
  .portal-design .fe-nav-column a{min-height:var(--portal-tap);font-size:14px;padding-block:8px}
  .portal-design .fe-footer-grid>div:not(.fe-footer-brand)>a{min-height:var(--portal-tap)}
@@ -274,5 +280,8 @@ body.portal-design{
 }
 
 /* Match the game's restrained action controls; campaign cards stay rectangular. */
-.portal-design .hero .actions a,.portal-design .hero .controls .bars button{border-radius:4px;font-weight:600}
+.portal-design .hero .actions a,.portal-design .hero .controls .bars button{font-weight:600}
+.portal-design .hero .actions a,.portal-design .home-world .world-actions a{border-radius:var(--portal-radius)}
+.portal-design .hero .actions a:focus-visible{outline:2px solid var(--portal-focus-dark);outline-offset:2px}
+.portal-design .hero .controls button:focus-visible{outline-offset:-4px}
 .portal-design .hero .actions a:not(.play){box-shadow:none}

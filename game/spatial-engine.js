@@ -686,6 +686,7 @@
      if(p.duel.kind==="feint"){
       duel.age=(p.hold-p.duel.start)*(.98/p.duel.duration);
       duel.exit=p.duel.side*p.dir;
+      if(p.duel.shoulder)duel.shoulder=true;
      }
     }
     // Preserve the actual push-off time even when the marker drops away.
@@ -726,6 +727,9 @@
   const badges=w.skillEvents;
   if(!badges?.length)w.skillEvents=null;
   return {...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
+   // lastPass is set only when a different teammate controls a legal pass.
+   ...(w.lastPass && w.lastPass.to===b.owner && w.lastPass.restart!=="throw" && w.time-w.lastPass.time<.4
+    ?{passTouch:{time:w.lastPass.time,age:w.time-w.lastPass.time}}:{}),
    ...(w.scoop&&b.owner===w.scoop.keeperId?{scoop:{event:w.scoop,seconds:w.time-w.scoop.time}}:{}),
    minute,situation:w.situation,...(w.styleAction&&w.time-w.styleAction.time<.75?{styleAction:w.styleAction}:{}),...(w.lastLapse&&w.time-w.lastLapse.time<.65?{lapse:w.lastLapse}:{}),official,lines:w.lines,flag,contact,challenge:w.challenge&&w.time-w.challenge.time<1.5?{...w.challenge,age:w.time-w.challenge.time}:null,step:w.sampleStep||0,...(w.restart?.contact?{goalContact:w.restart.contact}:{}),release:w.lastStrike&&w.time-w.lastStrike.time<.21?{...w.lastStrike,age:w.time-w.lastStrike.time}:null,phase:w.phase,get players(){return root.packedOrderReplay?packet:readPositions(packet)},ball:{x:b.x/W,y:b.y/H,height:Math.max(0,b.z)*4,...(b.visibility==null?{}:{visibility:b.visibility}),side:b.side,carrierId:b.owner||null},trail:b.flight?{x:b.flight.origin.x/W,y:b.flight.origin.y/H,shot:b.flight.kind==="shot",...(b.flight.restart==="freekick"&&b.flight.curl?{bend:b.flight.curl,goalX:b.flight.point.x/W}:{}),...(b.flight.chip?{chip:true}:{}),receiver:b.flight.receiver,restart:b.flight.kind==="shot"&&b.flight.restart==="corner"?undefined:b.flight.restart,cross:!!b.flight.cross,...(b.flight.corner?{pairs:b.flight.corner.pairs}:{})}:null,restart:w.restart&&!w.restart.foulHold?{kind:w.restart.kind,takerId:w.restart.takerId,x:w.restart.point.x/W,y:w.restart.point.y/H,
     ...(w.restart.kind==="corner"&&w.restart.corner?{approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs}:{}),
@@ -981,7 +985,7 @@
   return outlet;
  }
  function passChoice(p,mates,opps,rng,w=null,accept=null){
-  let best=null,value=-Infinity;
+  let best=null,value=-Infinity,progress=null,reset=false;
   const d=p.dir,facing=depth(p,d),direct=p.detail.passing==="direct",short=p.detail.passing==="short";
   // The offside line is shared by all possible receivers at this instant.
   let first=-Infinity,second=-Infinity;
@@ -993,7 +997,8 @@
   // Pressure clouds a low-focus player's reading of competing lanes.
   // Keep the existing decision draw and its mean; only increase uncertainty
   // between viable options, not the offside line or a forced backwards pass.
-  const read=w&&p.row?mentalFor(p,w,clearSpace(p,opps)):null;
+  const pressure=w&&p.row?clearSpace(p,opps):0;
+  const read=w&&p.row?mentalFor(p,w,pressure):null;
   const noise=read?clamp(2.4+read.press*(.61-read.focus)*6,1.8,4.8):2.4;
   // Keep the reset available against pressure and for deliberate possession.
   const patient=p.detail.approach==="possession";
@@ -1086,8 +1091,24 @@
     if(free&&(gain< -(patient?9:6)||bounce&&gain<1&&p.hold<2.2))continue;
     if(free&&travel>(direct?44:short?23:31)&&!switchPlay&&!openRun)continue;
    }
-   const candidate={q,point,len,clearance,value:score,space,gain,changing};if((!accept||accept(candidate))&&score>value){value=score;best=candidate;}
-  }return best;
+   const candidate={q,point,len,clearance,value:score,space,gain,changing};
+   if(accept&&!accept(candidate))continue;
+   if(score>value){
+    value=score;best=candidate;
+    reset=facing<80&&!cutback&&!switchPlay&&(gain< -1||bounce&&gain<1);
+   }
+   // Resolve a close call in favour of a real forward outlet. Test the
+   // runner at release and the lane to the lead point separately.
+   if(pressure>2.6&&q.row&&gain>3&&clearance>2.4&&space>3.2&&
+      travel<=(short?20:direct?35:28)&&depth(q,d)<=Math.max(W/2,facing,line)&&
+      score>(progress?.value??0))progress=candidate;
+  }
+  if(reset&&progress){
+   // Tight pressure, a possession plan or a protected lead favour safety.
+   const margin=(patient?2:6)*(free?1:.72)*(1-flow(w,p.side).protect*.6);
+   if(value-progress.value<margin)return progress;
+  }
+  return best;
  }
  // Only the pressure component changes. Older saves without leadership stay neutral.
  function passPressure(distance,passer,receiver){
@@ -1328,8 +1349,11 @@
   const feint=gap/closing>(committed?.44:.49)&&(control>.60?hash("move|"+key)<clamp(.24+control*.33+timing+(committed?.09:0)+flair,.18,.88):hash(key+"move")<clamp(.19+control*.73+(committed?.09:0)+flair,.2,.92));
   const next=(p.duelCount||0)+1;
   p.duelCount=next;p.duelTrail={marker:marker.id,depth:depth(p,p.dir),hold:p.hold};
-  styleEvent(w,p,next===1?"takeOns":"chainDribbles",{markerId:marker.id,move:feint?"feint":"cut"});
-  return {kind:feint?"feint":"cut",side,start:p.hold,duration:clamp(gap/closing+.48,.9,1.28)};
+  // A short approach or a defender already moving across the lane favours
+  // selling the wrong side with the torso. Choose once, including in replays.
+  const shoulder=feint&&(gap/closing<.78||committed||hash(key+"shoulder")<.43);
+  styleEvent(w,p,next===1?"takeOns":"chainDribbles",{markerId:marker.id,move:feint?"feint":"cut",shoulder});
+  return {kind:feint?"feint":"cut",side,shoulder,start:p.hold,duration:clamp(gap/closing+.48,.9,1.28)};
  }
  function beatMarker(p,trail,previous){
   return !!previous&&depth(p,p.dir)>trail.depth+2.4&&
@@ -3196,7 +3220,7 @@
    // Shots, combinations, challenges and crosses still take priority.
    if(owner.hold<owner.burstUntil&&pressure>1.3){w.phase=owner.duelCount>1?"연속 드리블 돌파":"드리블 돌파";return;}
    if(owner.duel&&owner.duel.kind!=="shield"&&owner.hold-owner.duel.start<(owner.duel.duration??.7)){
-    w.phase=owner.duelCount>1?"연속 드리블 돌파":owner.duel.kind==="feint"?"보디 페인트":"방향 전환";return;
+    w.phase=owner.duelCount>1?"연속 드리블 돌파":owner.duel.shoulder?"바디 페인트":owner.duel.kind==="feint"?"헛다리 짚기":"방향 전환";return;
    }
    if(owner.row===1&&shotDist<30&&pressure<5.5&&owner.hold>.35&&rng()<rate(.20)){
     const outlet=passChoice(owner,mates,opp,rng,w,q=>q.gain>4&&q.len<23&&q.clearance>3&&q.space>4);

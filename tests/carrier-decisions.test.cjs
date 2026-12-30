@@ -89,3 +89,23 @@ test("skill affects the decision, with both successful take-ons and live disposs
  assert.ok(moves.has("feint")&&moves.has("cut"));
  assert.ok(beat>0&&lost>0);
 });
+
+
+test("a close defender triggers a shoulder drop followed by a mirrored exit, never an extra free touch",()=>{
+ for(const dir of [1,-1])for(const side of [1,-1]){
+  const {play,carrier}=scenario({side,dir,gap:3.5});
+  const frames=play();
+  const player=f=>f.players.find(p=>p.id===carrier.id);
+  const fake=player(frames[1]),exit=player(frames[3]);
+  assert.equal(fake.duel?.shoulder,true);
+  assert.equal(fake.duel.exit,-side*dir);
+  assert.ok(fake.duel.age>0&&fake.duel.age<exit.duel.age);
+  assert.ok(fake.vy*side>0&&exit.vy*side<0&&exit.vx*dir>0);
+  for(const frame of frames.slice(1,4)){
+   const p=player(frame);
+   assert.equal(frame.ball.carrierId,carrier.id);
+   assert.ok(Math.hypot((frame.ball.x-p.x)*105,(frame.ball.y-p.y)*68)<1.06);
+  }
+  assert.deepEqual(play(),frames);
+ }
+});

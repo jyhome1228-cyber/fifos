@@ -146,11 +146,26 @@ async function startAccounts(){
  }catch(error){accountInitError="Firebase 연결을 시작하지 못했습니다. 로컬로 바로 플레이할 수 있습니다.";render();}
 }
 let slowAccountTimer;
+function passwordField(id,caption,autocomplete,placeholder,action=""){
+ return '<div class="account-label"><label for="'+id+'">'+caption+'</label>'+action+'</div>'+
+  '<div class="account-secret"><input id="'+id+'" type="password" autocomplete="'+autocomplete+'" required minlength="6" placeholder="'+placeholder+'">'+
+  '<button type="button" class="account-reveal" aria-controls="'+id+'" aria-label="'+caption+' 표시" aria-pressed="false" data-account-action="reveal">'+
+  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="account-slash" d="M4 4L20 20"/></svg></button></div>';
+}
+function accountForm(title){
+ const reset=accountSignup?"":'<button type="button" data-account-action="reset" '+(!accountApi||accountBusy?'disabled':'')+'>비밀번호 찾기</button>';
+ return '<form id="fifos-account-form" class="account-form">'+
+  '<label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="이메일 주소">'+
+  passwordField("account-password","비밀번호",accountSignup?"new-password":"current-password",accountSignup?"6자 이상 입력":"비밀번호 입력",reset)+
+  (accountSignup?passwordField("account-confirm","비밀번호 확인","new-password","비밀번호 다시 입력"):'')+
+  '<p id="account-message" class="account-feedback" role="status"></p>'+
+  '<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+title+'</button></form>';
+}
 function renderAccount(){
  clearTimeout(slowAccountTimer);
  const info=accountInfo(),local=info.signedIn||info.phase==="loading"||accountBusy?[]:legacySaves(),loading=info.phase==="loading",signed=info.signedIn;
  const title=accountSignup?"회원가입":"로그인";
- const localButton='<button type="button" class="account-secondary" data-account-action="local" '+(accountBusy?'disabled':'')+'>로컬로 로그인하기 (자동저장)</button>';
+ const localButton='<button type="button" class="account-secondary" data-account-action="local" '+(accountBusy?'disabled':'')+'>'+(local.length?'로컬 커리어 열기':'가입 없이 시작하기')+'</button>';
  if(loading&&signed)slowAccountTimer=setTimeout(()=>{
   if(state.page!=="account"||accountInfo().phase!=="loading"||!accountInfo().signedIn)return;
   const line=el.querySelector(".account-progress");
@@ -159,8 +174,16 @@ function renderAccount(){
   line.insertAdjacentHTML("afterend",'<button type="button" class="account-secondary" data-account-action="reconnect">저장소 다시 연결</button>');
  },20000);
  const controls=loading?'<p class="account-help account-progress" role="status">'+(signed?"클라우드 커리어를 불러오고 있습니다.":"로그인 상태를 확인하고 있습니다.")+'</p>':signed?'<p class="account-help" role="alert">'+esc(info.error||"계정 저장소 연결을 확인해 주세요.")+'</p><button type="button" class="account-primary" data-account-action="reconnect">저장소 다시 연결</button><button type="button" class="account-secondary" data-account-action="logout">다른 계정으로 로그인</button>':
- '<form id="fifos-account-form" class="account-form"><label for="account-email">이메일</label><input id="account-email" type="email" autocomplete="username" required placeholder="이메일 주소"><label for="account-password">비밀번호</label><input id="account-password" type="password" autocomplete="'+(accountSignup?'new-password':'current-password')+'" required minlength="6" placeholder="비밀번호">'+(accountSignup?'<label for="account-confirm">비밀번호 확인</label><input id="account-confirm" type="password" autocomplete="new-password" required minlength="6" placeholder="비밀번호 다시 입력"><p class="account-help">커리어 시작 자금은 1,000 EP입니다. 선수 영입과 훈련으로 구단을 성장시키세요.</p>':'')+'<button type="submit" class="account-primary" '+(!accountApi||accountBusy?'disabled':'')+'>'+(accountSignup?'회원가입':'로그인')+'</button></form><div class="account-links"><button type="button" data-account-action="toggle">'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>'+(!accountSignup?'<button type="button" data-account-action="reset">비밀번호 찾기</button>':'')+'</div>';
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1></header><div class="account-shell">'+(accountSignup&&!loading&&!signed?coachBrief("이메일과 비밀번호를 입력해 계정을 만들면 커리어를 여러 기기에서 이어갈 수 있습니다.","계정 등록"):"")+controls+'<p class="account-feedback" role="status">'+esc(accountFeedback||(!signed&&!loading?info.error:"")||"")+'</p>'+localButton+'<p class="account-help">회원가입 없이 이용하며 이 브라우저에 자동 저장됩니다.'+(local.length?' 기존 저장 '+local.length+'개 유지.':'')+'</p><p class="account-help">계정 가입 시 최대 3개 커리어를 클라우드에 저장할 수 있습니다.</p></div>',"account");
+ accountForm(title);
+ const toggle=loading||signed?"":'<button type="button" data-account-action="toggle" '+(accountBusy?'disabled':'')+'>'+(accountSignup?'기존 계정 로그인':'회원가입')+'</button>';
+ const help=loading||signed?"":accountSignup?
+  '<aside class="coach-entry-note account-cloud" aria-label="수석 코치 안내">'+assistantPortrait()+'<p class="account-help">커리어 3개까지 클라우드에 저장하세요.<strong>시작 자금 1,000 EP</strong></p></aside>':
+  '<p class="account-help account-cloud">커리어를 최대 3개까지 여러 기기에서 이어갈 수 있어요.</p>';
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><img class="account-wordmark" src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" width="434" height="55" alt="FORZA ELEVEN"></header>'+
+  '<div class="account-shell"><div class="account-links"><h1 id="welcome-title" tabindex="-1" aria-label="포르자 일레븐 '+title+'">'+title+'</h1>'+toggle+'</div>'+help+controls+
+  (signed||loading?'<p class="account-feedback" role="status">'+esc(accountFeedback)+'</p>':'')+
+  '<div class="account-local">'+localButton+'<p class="account-help">이 브라우저에만 자동 저장됩니다.'+(local.length?' 저장된 커리어 '+local.length+'개':'')+'</p></div></div>',"account");
+ if(!loading&&!signed)el.querySelector("#account-message").textContent=accountFeedback||info.error||"";
 }
 function renderAccountImport(){
  const records=legacySaves(),existing=new Set(saves.map(s=>s.id)),full=saves.length>=3;
@@ -171,9 +194,20 @@ function openAccountGate(){
  accountMode=accountInfo().phase==="cloud"?"cloud":"gate";state.page=accountMode==="cloud"?"launch":"account";state.career=null;accountFeedback="";if(accountMode==="cloud")readSaves();return render();
 }
 async function accountAction(b){
- const action=b.dataset.accountAction;accountFeedback="";
+ const action=b.dataset.accountAction;
+ if(action==="reveal"){
+  const input=b.parentElement.querySelector("input"),show=input.type==="password";
+  input.type=show?"text":"password";b.setAttribute("aria-pressed",String(show));return;
+ }
+ if(accountBusy&&["toggle","reset","local"].includes(action))return;
+ const field=el.querySelector("#account-email"),email=field?.value.trim()||"";
+ accountFeedback="";
  try{
-  if(action==="toggle"){accountSignup=!accountSignup;return render();}
+  if(action==="toggle"){
+   accountSignup=!accountSignup;render();
+   el.querySelector("#account-email").value=email;
+   el.querySelector("#welcome-title").focus({preventScroll:true});return;
+  }
   if(action==="local"){if(accountBusy)return;accountMode="local";state.page="launch";state.career=null;readSaves();return render();}
   if(action==="gate"){return openAccountGate();}
   if(action==="launch"){state.page="launch";readSaves();return render();}
@@ -204,20 +238,50 @@ async function accountAction(b){
   if(action==="logout"){await accountApi.logout();return;}
   if(action==="reconnect"){if(b.disabled||accountInfo().phase==="cloud")return;b.disabled=true;await accountApi.reconnect();return;}
   if(action==="reset"){
-   const email=el.querySelector("#account-email")?.value.trim();if(!email)throw Error("이메일을 입력해 주세요.");
-   await accountApi.reset(email);accountFeedback="등록된 이메일이라면 비밀번호 재설정 안내가 발송됩니다.";
+   const message=el.querySelector("#account-message");
+   if(!field.validity.valid){
+    message.textContent=email?"이메일 주소를 확인해 주세요.":"이메일을 입력해 주세요.";
+    field.setAttribute("aria-invalid","true");field.setAttribute("aria-describedby",message.id);field.focus();return;
+   }
+   b.disabled=true;message.textContent="재설정 안내를 요청하고 있습니다.";
+   try{
+    await accountApi.reset(email);
+    message.textContent="등록된 이메일이라면 비밀번호 재설정 안내가 발송됩니다.";
+   }catch(error){message.textContent=accountApi.accountError(error);}
+   finally{b.disabled=false;}
+   return;
   }
  }catch(error){accountFeedback=accountApi?.accountError(error)||error.message;}
  if(state.page==="account"||state.page==="account-import")render();
  else if(accountFeedback)FIFOSDialogs.notice({title:"계정 안내",kind:"error",copy:accountFeedback});
 }
+el.addEventListener("input",e=>{
+ const form=e.target.form;
+ if(form?.id!=="fifos-account-form")return;
+ const invalid=form.querySelector('[aria-invalid="true"]');
+ if(invalid&&invalid!==e.target&&!(invalid.id==="account-confirm"&&e.target.id==="account-password"))return;
+ invalid?.removeAttribute("aria-invalid");invalid?.removeAttribute("aria-describedby");
+ form.querySelector(".account-feedback").textContent="";
+});
 el.addEventListener("submit",async e=>{
  if(e.target.id!=="fifos-account-form")return;e.preventDefault();if(!accountApi||accountBusy)return;
  const email=el.querySelector("#account-email").value.trim(),password=el.querySelector("#account-password").value;
- if(accountSignup&&password!==el.querySelector("#account-confirm").value){const target=el.querySelector(".account-feedback");target.textContent="비밀번호 확인이 일치하지 않습니다.";return;}
+ const confirm=el.querySelector("#account-confirm"),message=el.querySelector("#account-message");
+ if(accountSignup&&password!==confirm.value){
+  message.textContent="비밀번호 확인이 일치하지 않습니다.";
+  confirm.setAttribute("aria-invalid","true");confirm.setAttribute("aria-describedby",message.id);confirm.focus();return;
+ }
+ message.textContent="";
+ el.querySelectorAll(".account-shell [data-account-action]").forEach(button=>button.disabled=true);
  accountBusy=true;const b=e.target.querySelector("button[type=submit]");b.disabled=true;b.textContent="확인 중…";
  try{await accountApi.login(email,password,accountSignup);}
- catch(error){accountBusy=false;accountFeedback=accountApi.accountError(error);if(state.page==="account")render();}
+ catch(error){
+  accountBusy=false;accountFeedback=accountApi.accountError(error);
+  if(state.page==="account"){
+   render();el.querySelector("#account-email").value=email;
+   el.querySelector(error.code==="auth/email-already-in-use"?"#account-email":"#account-password").focus();
+  }
+ }
 });
 
 function readSaves(){try{
@@ -4285,12 +4349,12 @@ function chooseMatchView(s,mode){
 // it and move those same nodes (and their WebGL context) into the broadcast.
 // No extra match, timers or fabricated frames are needed for the preview.
 let stagedPitch=null;
-function stageMatchPitch(s){
+function stageMatchPitch(s,onReady){
  if(s.matchView!=="3d"||!s.frames?.length||!window.FIFOSMatchDisplay?.mount||!window.FIFOSPitch)return;
  const intro=el.querySelector("#match-loading");
  if(!intro?.isConnected||!window.requestAnimationFrame)return;
  const prepare=()=>{
-  if(liveSession!==s||state.page!=="match-loading"||!intro.isConnected||stagedPitch)return;
+  if(liveSession!==s||state.page!=="match-loading"||!intro.isConnected||stagedPitch||s.matchView!=="3d")return;
   const stage=document.createElement("div"),canvas=document.createElement("canvas"),host=document.createElement("div");
   stage.setAttribute("aria-hidden","true");
   // Size the WebGL buffer in the live layout before its first upload.
@@ -4305,14 +4369,14 @@ function stageMatchPitch(s){
   host.style.cssText="position:absolute;inset:0";
   canvas.hidden=true;
   pitch.append(canvas,host);intro.append(stage);
-  const entry={session:s,canvas,host,status:"loading",message:""};
+  const entry={session:s,canvas,host,status:"loading",message:"",onReady};
   try{
    entry.controller=createMatchPitch(s,canvas,host,entry);
    entry.controller.spatial(s,1,0,true);
    entry.controller.setMode("3d");
    stagedPitch=entry;
   }catch{
-   entry.controller?.destroy?.();stage.remove();
+   entry.controller?.destroy?.();stage.remove();onReady?.(false);
   }
  };
  // On a small CPU the modal and WebGL setup otherwise share the same
@@ -4321,6 +4385,7 @@ function stageMatchPitch(s){
   if(intro.dataset?.compact==="true")setTimeout(prepare,0);
   else prepare();
  });
+ return true;
 }
 function createMatchPitch(s,canvas,host,entry){
  if(host)host._fixtureWeather=fixtureWeather(s);
@@ -4328,6 +4393,15 @@ function createMatchPitch(s,canvas,host,entry){
   if(entry){entry.status=status;entry.message=message;}
   if(status==="2d"&&message)s.matchView="2d";
   syncMatchView(s,status,message);
+  // The 3D controller reports activation just before drawing the opening
+  // frame. Finish that draw (including its fallback) before moving the nodes.
+  if(entry?.onReady&&(status==="3d"||status==="2d")){
+   Promise.resolve().then(()=>{
+    // A busy GPU (including another tab) is still preparing the scene.
+    if(!entry.onReady||!["3d","2d"].includes(entry.status))return;
+    const ready=entry.onReady;entry.onReady=null;ready(true);
+   });
+  }
  }):window.FIFOSPitch.mount(canvas,selectPitchPlayer);
  if(s.matchCamera)controller?.setCamera?.(s.matchCamera);
  if(s.matchZoom)controller?.setZoom?.(s.matchZoom/100);
@@ -5173,6 +5247,7 @@ function renderSpatialLive(s){
  pitchController?.spatial?.(s,s.secondKickoffDeadline?46:s.minute||1,s.firstKickoffDeadline||s.secondKickoffDeadline?0:s.minute?s.spatialProgress:0,true);
  if(initial)pitchController?.setMode?.(s.matchView||"2d");
  else spatialRefresh(s,true);
+ if(initial&&s.pitchStartupError){syncMatchView(s,"2d",s.pitchStartupError);delete s.pitchStartupError;}
  syncSpatialPopup(s);refreshEventDock(s);
  if(s.firstKickoffDeadline){broadcastPhaseScene("kickoff",s);scheduleFirstKickoff(s);}
  else if(s.secondKickoffDeadline){broadcastPhaseScene("second-kickoff",s);scheduleSecondKickoff(s);}
@@ -5334,6 +5409,7 @@ function prematchVenue(s){
  return '<div class="pm-venue"><div class="pm-venue-picture">'+stadiumPhoto(h,"pm-venue-photo")+'<div class="pm-venue-caption"><span>HOME STADIUM</span><h2>'+esc(venue.nameKo||venue.name||"홈 경기장")+'</h2></div></div><section class="pm-venue-details"><div class="pm-venue-header"><h3>경기장 정보</h3><p>'+esc(venue.name||"")+'</p></div><dl><div><dt>연고지</dt><dd>'+esc(venue.city||h.city||"—")+'</dd></div><div><dt>수용 인원</dt><dd>'+(Number.isFinite(venue.capacity)?num(venue.capacity)+"명":"—")+'</dd></div><div><dt>개장</dt><dd>'+esc(venue.openedYear?venue.openedYear+"년":"—")+'</dd></div></dl>'+(fixtureWeather(s)?window.ForzaWeather.markup(s.weather):'')+'<div class="pm-venue-teams"><div>'+prematchCrest(h,"pm-lineup-crest")+'<span><small>HOME · 홈 · '+(s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(h.nameKo)+'</b></span></div><div>'+prematchCrest(a,"pm-lineup-crest")+'<span><small>AWAY · 원정 · '+(!s.ownHome?"내 구단":"상대 구단")+'</small><b>'+esc(a.nameKo)+'</b></span></div></div></section></div><section class="pm-officials">'+(refereePanel(s.previous,s.fixture,"full",true)||'<p class="pm-empty">심판 배정 정보를 불러올 수 없습니다.</p>')+'</section>';
 }
 const MATCH_LOADING_MS=3600;
+const MATCH_PITCH_TIMEOUT_MS=20000;
 let matchLoadingTimer=null,matchLoadingWatch=null;
 function endMatchLoadingWatch(){matchLoadingWatch?.();matchLoadingWatch=null;}
 const matchLoadingNow=()=>window.performance?.now?.()??Date.now();
@@ -5372,24 +5448,47 @@ function startPrematchKickoff(s,skipSteps=false){
  state.page="match-loading";render();
  matchLoadingWatch=window.FIFOSMatchDisplay?.watchMatch?.(true,false)||null;
  s.prepareRound?.();
- if(s.opening&&s.roundReady)s.roundReady.then(()=>{if(liveSession===s&&state.page==="match-loading"&&s.next)stageMatchPitch(s);});
- else stageMatchPitch(s);
+ let pitchPending=false,waitingForPitch=false;
+ const pitchReady=ok=>{
+  if(!pitchPending||liveSession!==s||state.page!=="match-loading")return;
+  pitchPending=false;
+  if(!ok){
+   // Only this match falls back. Keep the user's saved 3D preference.
+   s.matchView="2d";
+   s.pitchStartupError="3D 경기장을 준비할 수 없어 이번 경기는 2D로 시작합니다.";
+   stagedPitch?.controller.setMode("2d");
+  }
+  if(!waitingForPitch)return;
+  clearTimeout(matchLoadingTimer);finish();
+ };
+ const preparePitch=()=>{
+  if(s.matchView!=="3d"||!s.frames?.length)return;
+  pitchPending=true;
+  if(!stageMatchPitch(s,pitchReady))pitchReady(false);
+ };
+ if(s.opening&&s.roundReady)s.roundReady.then(()=>{if(liveSession===s&&state.page==="match-loading"&&s.next)preparePitch();});
+ else preparePitch();
  const finish=()=>{
   matchLoadingTimer=null;
   if(liveSession!==s||state.page!=="match-loading"||s.finished)return;
   const remaining=s.matchDuration-(matchLoadingNow()-s.matchLoadingStarted);
   if(remaining>0){matchLoadingTimer=setTimeout(finish,remaining);return;}
-  if(s.roundReady&&!s.next){
+  if(s.roundReady&&!s.next||pitchPending){
    if(s.roundError){
     stopLivePitch();liveSession=null;state.page="dashboard";
     state.error=s.roundError.message||"라운드 처리 실패";return render();
    }
    const loading=el.querySelector("#match-loading");
    const wait=loading?.querySelector(".md-wait");
-   if(wait)wait.hidden=false;
+   if(wait){wait.hidden=false;if(pitchPending)wait.textContent="3D 경기장을 준비하고 있습니다.";}
    const skip=loading?.querySelector("button");
    if(skip){skip.disabled=true;skip.textContent="준비 중";}
-   if(!s.waitingRound){s.waitingRound=true;s.roundReady.then(finish);}
+   if(pitchPending){
+    // Skipping the intro never skips the first 3D frame. Bound the wait
+    // for stalled downloads or a driver that never completes compilation.
+    waitingForPitch=true;
+    matchLoadingTimer=setTimeout(()=>pitchReady(false),MATCH_PITCH_TIMEOUT_MS);
+   }else if(!s.waitingRound){s.waitingRound=true;s.roundReady.then(finish);}
    return;
   }
   delete s.matchLoadingStarted;delete s.matchDuration;delete s.skipIntro;endMatchLoadingWatch();
@@ -5404,7 +5503,7 @@ function startPrematchKickoff(s,skipSteps=false){
    if(rect.top>target+8)window.scrollBy({top:rect.top-target,behavior:"instant"});
   });
  };
- s.skipIntro=()=>{if(matchLoadingTimer!==null){clearTimeout(matchLoadingTimer);matchLoadingTimer=null;}s.matchLoadingStarted=matchLoadingNow()-s.matchDuration;finish();};
+ s.skipIntro=()=>{if(waitingForPitch)return;if(matchLoadingTimer!==null){clearTimeout(matchLoadingTimer);matchLoadingTimer=null;}s.matchLoadingStarted=matchLoadingNow()-s.matchDuration;finish();};
  matchLoadingTimer=setTimeout(finish,s.matchDuration);
 }
 function renderPrematch(){

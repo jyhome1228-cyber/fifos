@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const base=process.env.PORTAL_QA_URL||'http://127.0.0.1:8765';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 const paths=['/guide/','/guide/#season','/database/#clubs'];
 const titles=['당신의 선택이','하부 리그에서','첫 시즌,'];
 const errors=[];
@@ -14,6 +14,18 @@ async function state(page,i){
  await page.locator('.hero[data-slide="'+i+'"]').waitFor({state:'visible'});
  assert.equal(await page.locator('.hero .bars button[aria-pressed=true]').count(),1);
  assert.equal(await page.locator('.hero .visual img.on').count(),1);
+ const controls=await page.locator('.hero .controls button').evaluateAll(buttons=>buttons.map(b=>{
+  const s=getComputedStyle(b),r=b.getBoundingClientRect();
+  return {edges:[s.borderTop,s.borderRight,s.borderBottom,s.borderLeft],radius:parseFloat(s.borderRadius),
+   left:r.left,right:r.right,height:r.height,overflow:b.scrollWidth-b.clientWidth};
+ }));
+ assert.equal(controls.length,4);
+ for(const [index,b] of controls.entries()){
+  assert.ok(b.height>=44&&b.radius>=6&&b.overflow<=1,JSON.stringify(b));
+  assert.equal(new Set(b.edges).size,1,'A slide button has an open or mismatched edge');
+  assert.match(b.edges[0],/^1px solid/);
+  if(index)assert.ok(b.left-controls[index-1].right>=3.9,'Keep adjacent targets separate');
+ }
  assert.ok((await page.locator('.hero .story strong').textContent()).startsWith(titles[i]));
  const secondary=await page.locator('#hero-secondary').getAttribute('href');
  assert.equal(new URL(secondary,base+'/').href,base+paths[i]);

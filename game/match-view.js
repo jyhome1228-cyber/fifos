@@ -786,6 +786,10 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
   });
   const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  // A reception can fall halfway between two camera samples. Only expose it
+  // once playback actually reaches the touch, including at the minute boundary.
+  const touch=next.passTouch && at+1e-7>=next.step-Math.round(next.passTouch.age*10)?next.passTouch:a.passTouch;
+  if(touch)model.passTouch=touch.time;
   return s.penaltyRun?root.FIFOSPenalty.run(s.penaltyRun,model,q,steps):model;
 
  }

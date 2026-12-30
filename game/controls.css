@@ -1,0 +1,264 @@
+/* Keep geometry consistent across older screens with their own !important resets.
+   The layer only normalises interactive surfaces, never player art or pitch markers. */
+body.game{
+ --fe-control-radius:8px;
+ --fe-compact-radius:6px;
+ --fe-panel-radius:12px;
+}
+@layer fe-controls{
+ body.game :where(button,.button,[role="button"],summary,a[href],select,textarea,
+   input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="hidden"]),
+   .fe-quick,.sq-find,.setup-view-switch,.squad-board-row.selected){
+  border-radius:var(--fe-control-radius)!important;
+ }
+ body.game :is(.career-subnav,.squad-filters,.growth-filter,.training-tabs,.setup-view-switch,.tac-roster-filters) button,
+ body.game :is(.game-icon-btn,.cb-link,.chem-player-link,.focus-link){
+  border-radius:var(--fe-compact-radius)!important;
+ }
+ body.game :is(dialog,.account-shell,.career-slot,.career-slot-empty,.onboarding-scene,.draft-orbit-card,.coach-carousel-card,.cloud-save-notice){
+  border-radius:var(--fe-panel-radius)!important;
+ }
+ body.game .career-setup .draft-orbit[data-orbit-view=grid] .draft-orbit-card{
+  background:#f9fcff!important;border:1px solid #cad8e4!important;box-shadow:none!important;
+ }
+ body.game .career-setup .draft-orbit[data-orbit-view=grid] .draft-orbit-card[aria-pressed=true]{
+  background:color-mix(in srgb,var(--orbit-color) 10%,white)!important;
+  border-color:var(--orbit-color)!important;box-shadow:inset 0 0 0 1px var(--orbit-color)!important;
+ }
+ @media(hover:hover){
+  body.game .career-setup .draft-orbit[data-orbit-view=grid] .draft-orbit-card:hover:not(:disabled,[aria-pressed=true]){
+   background:#eaf3fb!important;border-color:#689abb!important;
+  }
+ }
+ body.game .career-setup .onboarding-actions .button.primary:enabled{box-shadow:none!important}
+ /* Split controls share a single border. */
+ body.game :is(.career-slot-open,.fe-quick .button){border-radius:var(--fe-control-radius) 0 0 var(--fe-control-radius)!important}
+ body.game :is(.career-slot-delete,.fe-quick-info){border-radius:0 var(--fe-control-radius) var(--fe-control-radius) 0!important}
+ body.game :is(button,a[href],summary,[role="button"],select,textarea,input):focus-visible{
+  outline:2px solid #3385bd!important;outline-offset:-3px!important;
+ }
+ body.game :is(.account-shell,.welcome-actions,.focus-career-bar,.career-map header,.broadcast-shell) :is(button,input,a[href]):focus-visible{
+  outline-color:#8bd7ff!important;
+ }
+}
+body.game .game-utility-bar .game-utility-actions .game-icon-btn{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-width:44px;min-height:44px;padding:0;
+}
+body.game .game-utility-bar .game-utility-actions .game-icon-btn[hidden]{display:none}
+body.game .game-utility-bar .entry-home{align-content:center}
+body.game .game-utility-bar .game-icon-btn:active{background:#668fb52e}
+
+/* Put sign up and sign in in the same place and keep the storage choices adjacent. */
+#game-app .career-launch-scene .account-shell{
+ min-width:0;grid-template-columns:minmax(0,1fr);gap:12px;padding:18px 22px 20px;
+ background:linear-gradient(150deg,#102b46f7,#081c31fa);border-color:#a0c4e256;
+ box-shadow:0 16px 40px #020d1e33;
+}
+#game-app .career-launch-scene .account-links{align-items:center}
+#game-app .career-launch-scene .account-links h1{
+ font:750 22px/1.25 var(--frame-font);letter-spacing:-.03em;margin:0;color:#fff;
+}
+#game-app .account-shell .account-links button,#game-app .account-label button{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;font:650 13px/1.3 var(--frame-font);
+ color:#bce6ff;border:0;min-height:44px;padding:0 10px;background:transparent;cursor:pointer;
+}
+#game-app .account-shell .account-links button{border:1px solid #9ac7e454;background:#4477a138;padding-inline:14px}
+#game-app .account-links button::after{
+ content:"";width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);
+}
+#game-app .career-launch-scene .account-help{font-size:13px;line-height:1.5;word-break:keep-all;color:#c2d6e8}
+#game-app .account-help.account-cloud{margin-top:-5px}
+#game-app .account-shell .coach-entry-note.account-cloud{display:flex;margin:0;gap:9px;align-items:center}
+#game-app .account-shell .account-cloud .assistant-face{width:34px;height:34px;border-radius:7px}
+#game-app .account-cloud strong{display:block;margin-top:3px;color:#9bdfff;font-weight:650}
+#game-app .career-launch-scene .account-form{grid-template-columns:minmax(0,1fr);gap:6px}
+#game-app .account-shell .account-form label{font-size:13px;line-height:20px;margin:0;color:#e2effa}
+#game-app .account-form .account-label{display:flex;align-items:center;justify-content:space-between;margin-top:7px}
+#game-app .account-form .account-label:has(button){margin:0}
+#game-app .account-label button{margin-right:-6px;font-size:12px}
+#game-app .account-form .account-secret{position:relative;min-width:0}
+#game-app .career-launch-scene .account-form input{
+ box-sizing:border-box;width:100%;height:46px;padding:0 12px;
+ background:#071b30;border-color:#536d87;color:#fff;caret-color:#a5e1ff;
+}
+#game-app .career-launch-scene .account-form input::placeholder{color:#8fa8bf;font-size:14px;opacity:1}
+#game-app .career-launch-scene .account-secret input{padding-right:48px}
+#game-app .account-secret button{
+ position:absolute;right:1px;top:1px;bottom:1px;width:44px;display:grid;place-items:center;
+ border:0;background:transparent;color:#b6cfe6;cursor:pointer;
+}
+#game-app .account-secret button[aria-pressed=false] .account-slash{display:none}
+#game-app .account-secret button[aria-pressed=true]{color:#a2e1ff;background:#34618052}
+#game-app .career-launch-scene .account-form input:focus{border-color:#8bd7ff}
+#game-app .career-launch-scene .account-form input[aria-invalid=true]{border-color:#ffb396;outline-color:#ffb396!important}
+#game-app .account-form .account-feedback:not(:empty){padding:4px 0 0;word-break:keep-all;color:#ffd3aa;font-size:13px}
+#game-app .career-launch-scene .account-shell :is(.account-primary,.account-secondary){width:100%;height:46px;font-size:14px}
+#game-app .account-shell .account-local{display:grid;gap:7px;border-top:1px solid #acc9e12b;padding-top:14px}
+#game-app .account-local .account-help{text-align:center;font-size:12px}
+#game-app .account-shell [data-account-action=local]{background:#183551;border-color:#6888a5}
+#game-app .career-launch-scene .account-mini button{min-height:44px;font-size:13px;padding:6px 10px}
+#game-app .career-launch-scene .account-mini{gap:6px 10px}
+#game-app .career-launch-scene .career-slot{overflow:clip}
+#game-app .career-launch-scene .career-slot-delete{min-width:44px;font-size:12px}
+#game-app .career-launch-scene .career-slot-play{font-size:12px;color:#a7dcff;font-weight:700}
+#game-app .career-launch-scene .career-slot-empty{border-color:#98c7e6a6;background:#153553e0}
+@media(hover:hover){
+ #game-app .account-shell :is(.account-links,.account-label,.account-secret) button:hover,
+ #game-app .career-launch-scene .account-mini button:hover{background:#2c506e;color:white}
+ #game-app .career-launch-scene .account-form .account-primary:enabled:hover{background:#beebff;color:#0c2640}
+}
+@media(max-width:700px){
+ #game-app .career-launch-scene[data-welcome-mode=account]{grid-template-rows:clamp(118px,21svh,192px) auto}
+ #game-app .career-launch-scene[data-welcome-mode=account]:has(#account-confirm){grid-template-rows:clamp(84px,15svh,144px) auto}
+ #game-app .career-launch-scene[data-welcome-mode=account] .welcome-layout{margin-top:-36px;padding:0 14px max(16px,env(safe-area-inset-bottom))}
+ #game-app .career-launch-scene[data-welcome-mode=account] .welcome-menu-heading{gap:4px}
+ #game-app .career-launch-scene[data-welcome-mode=account] .account-wordmark{margin:5px 0 0}
+ #game-app .career-launch-scene .account-shell{gap:10px;padding:12px 14px 14px}
+ #game-app .career-launch-scene .account-links h1{font-size:20px}
+ #game-app .career-launch-scene .account-help{font-size:12px}
+ #game-app .account-shell .account-local{gap:6px;padding-top:10px}
+ #game-app .career-launch-scene .account-mini{gap:6px}
+}
+@media(max-width:360px){
+ #game-app .career-launch-scene[data-welcome-mode=account] .welcome-layout{padding-inline:10px}
+ #game-app .career-launch-scene[data-welcome-mode=account]:has(#account-confirm) .welcome-menu-heading{gap:0}
+ #game-app .career-launch-scene[data-welcome-mode=account]:has(#account-confirm) .welcome-season{display:none}
+ #game-app .career-launch-scene .account-shell{padding:10px 12px 12px}
+ #game-app .career-launch-scene .account-mini button{font-size:12px;padding-inline:7px}
+}
+
+/* Keep the chosen club and the next step in view while browsing the grid. */
+#game-app .career-setup .onboarding-scene{overflow:clip}
+#game-app .career-setup :is(.coach-carousel-card,.draft-orbit-card){overflow:hidden}
+#game-app .career-setup .onboarding-actions .button.secondary{min-width:60px;padding-inline:10px}
+#game-app .career-setup .setup-view-switch{gap:4px;padding:3px}
+#game-app .career-setup .setup-view-switch button{min-height:40px}
+#game-app .career-setup .onboarding-actions .league-guide-link{min-height:44px}
+#game-app .career-setup .onboarding-steps>li{
+ border-radius:6px;border:1px solid transparent;background:#ffffff08;box-shadow:none;
+}
+#game-app .career-setup .onboarding-steps>li.current{background:#234667;border-color:#7da4c6}
+#game-app .career-setup .onboarding-steps>li.complete{background:#183551;border-color:#2f506d}
+#game-app .career-setup .draft-orbit[data-orbit-view=grid] .draft-orbit-track{gap:6px}
+@media(max-width:760px){
+ #game-app .career-setup .onboarding-actions{
+  position:sticky;bottom:0;z-index:12;padding-bottom:max(10px,env(safe-area-inset-bottom));
+  box-shadow:0 -4px 14px #112f4510;
+ }
+ #game-app .career-setup .setup-view-switch button{min-height:44px}
+ #game-app .career-setup .draft-orbit-card{scroll-margin-block:64px 100px}
+}
+
+/* A tinted selection has a continuous outline, including the bottom corners. */
+#game-app[data-club-theme] .career-shell .focus-career-bar .hub-nav{padding:4px 0;gap:4px}
+#game-app[data-club-theme] .career-shell .focus-career-bar .hub-nav button{min-height:44px}
+#game-app[data-club-theme] .career-shell .focus-career-bar .hub-nav button.active{
+ background:#2b4c6a;box-shadow:inset 0 0 0 1px #8ec2e542;color:#fff;
+}
+#game-app .career-shell .focus-subnav{padding-block:4px;gap:4px}
+#game-app .career-shell .focus-subnav button{border:0;min-height:40px}
+#game-app .career-shell .focus-subnav button.active{color:#163d61;background:#e5eff9;box-shadow:inset 0 0 0 1px #c0d6e9}
+#game-app .career-map.focus-career-map .map-body button[aria-current]{
+ background:#e6eff8;color:#153b5b;box-shadow:inset 0 0 0 1px #bbd2e5;
+}
+#game-app .career-map.focus-career-map nav{display:grid;gap:3px}
+#game-app .career-map.focus-career-map nav button{min-height:44px;border:0;text-align:left}
+#game-app .career-map.focus-career-map nav button[aria-current]{box-shadow:inset 0 0 0 1px #bbd2e5}
+#game-app .career-map.focus-career-map .map-quick button[aria-current]{background:#173855;color:white;box-shadow:none}
+#game-app .career-shell .menu-squad .squad-board-toolbar .squad-filters button{border:0!important}
+#game-app .career-shell .training-tabs{border-radius:10px;gap:4px;padding:4px}
+#game-app .career-shell .training-tabs button{border:0}
+#game-app .career-shell .training-tabs button[aria-current=page]{background:#e5eff9;box-shadow:inset 0 0 0 1px #c0d6e9}
+#game-app .career-shell .stats-columns{margin-bottom:6px}
+#game-app .career-shell .om-tour-skip{min-height:44px}
+#game-app .career-shell .desk-contract .ops-bulk select.ops-years{min-height:44px}
+@media(max-width:760px){
+ #game-app .career-shell .desk-contract .ops-bulk select.ops-years{width:100%;margin-left:0}
+ #game-app .career-shell .mobile-play-nav{gap:4px;padding:3px;background:#f8fafc;border-radius:11px}
+ #game-app .career-shell .mobile-play-nav button[aria-pressed=false]{background:transparent}
+}
+#game-app .career-shell :is(.growth-history,.fe-story-history,.training-tabs,.formation-changes,.focus-details)>summary{min-height:44px;align-content:center}
+#game-app .career-shell :is(.cb-link,.chem-player-link){min-height:34px}
+#game-app .career-shell .fe-quick .fe-quick-info{flex-basis:44px;min-height:44px}
+#game-app .career-shell .fe-quick .button[data-action=quick-sim]{border:0;box-shadow:none}
+#game-app .career-shell :is(.focus-link,.league-guide-link){min-height:44px}
+@media(max-width:800px){
+ #game-app .career-shell .focus-career-bar{padding:0 6px}
+ #game-app[data-club-theme] .career-shell .focus-career-bar .hub-nav{gap:3px}
+ #game-app[data-club-theme] .career-shell .focus-career-bar .hub-nav button{padding:5px 1px;min-height:48px}
+ #game-app .career-shell .focus-subnav[data-area]{padding:4px 6px;gap:3px}
+ #game-app .career-shell .focus-subnav[data-area=matches]{
+  display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+ }
+ #game-app .career-shell .focus-subnav[data-area=matches]:has(>button:nth-child(4)){
+  grid-template-columns:1fr .72fr 1fr 1.65fr;
+ }
+ #game-app .career-shell .focus-subnav[data-area=matches] button{
+  padding:4px 1px;min-height:44px;min-width:0;white-space:normal;word-break:keep-all;
+ }
+}
+
+/* Match day — keep selection controls separate, including grouped choices. */
+#game-app :is(.opposition-orders,.fe-focus-bar,.broadcast-legend>span,.broadcast-officials,.tl-recap){border-radius:var(--fe-control-radius)}
+#game-app :is(.pm-shell,.broadcast-shell,.match-prep) :is(.opposition-orders>summary,.opposition-order-options button,.referee-person summary),
+#game-app #live-broadcast :is(.live-command-expanded button,.broadcast-command-actions .button,.half-suggestion button,.broadcast-officials>summary,.tl-detail>summary),
+#game-app .postmatch-body :is(.referee-foul-log summary,.tl-recap>summary,.fa-player-heat,.ft-ledger>summary){min-height:var(--match-control)}
+#game-app #live-broadcast .fe-focus-bar button{min-width:var(--match-control);height:var(--match-control)}
+#game-app .pm-shell .pm-actions [data-action=prematch-back]{min-width:var(--match-control)}
+#game-app .broadcast-shell .broadcast-topbar .live-speeds,
+#game-app .broadcast-shell .broadcast-pitch-card :is(.match-view-picker,.match-camera-picker,.match-camera-zoom),
+#game-app .postmatch-body .rating-tools>div{gap:5px}
+#game-app #live-broadcast .live-mentality-note{margin-top:6px}
+#game-app #live-broadcast :is(.broadcast-quick-tactic,.live-tactic-options,.broadcast-player-list){gap:5px}
+#game-app #touchline .tl-head button{
+ min-height:var(--match-control);padding:4px 8px;flex:none;
+ background:#f1f6fb;border:1px solid #c7d8e8;text-decoration:none;
+}
+#game-app #live-broadcast .broadcast-officials{padding-block:0}
+#game-app #live-broadcast .broadcast-officials>summary,
+#game-app .postmatch-body .referee-foul-log>summary{display:flex;align-items:center}
+#game-app #live-broadcast .broadcast-officials[open]{padding-bottom:10px}
+#game-app :is(.pm-shell,.broadcast-shell,.postmatch-shell) :is(button,summary,select){scroll-margin-block:70px 88px}
+
+/* Make the entire report heading clickable, even before its content loads. */
+#game-app .postmatch-body :is(.match-lazy,.tl-recap){padding:0;margin:0;min-width:0;border:1px solid #cbd8e4;border-radius:8px}
+#game-app .postmatch-body :is(.match-lazy,.tl-recap)>summary{padding:12px 38px 12px 14px;min-height:46px}
+#game-app .postmatch-body .match-lazy-body{margin:0 12px 12px;min-width:0}
+#game-app .postmatch-body .tl-recap ol{padding-inline:14px}
+#game-app :is(.broadcast-shell,.postmatch-shell) :is(.tl-recap,.match-lazy,.tl-detail,.broadcast-officials,.referee-foul-log)>summary{
+ position:relative;list-style:none;cursor:pointer;padding-right:34px;
+}
+#game-app :is(.broadcast-shell,.postmatch-shell) :is(.tl-recap,.match-lazy,.tl-detail,.broadcast-officials,.referee-foul-log)>summary::-webkit-details-marker{display:none}
+#game-app :is(.broadcast-shell,.postmatch-shell) :is(.tl-recap,.match-lazy,.tl-detail,.broadcast-officials,.referee-foul-log)>summary::after{
+ content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);
+}
+#game-app :is(.broadcast-shell,.postmatch-shell) :is(.tl-recap,.match-lazy,.tl-detail,.broadcast-officials,.referee-foul-log)[open]>summary::after{
+ transform:translateY(-25%) rotate(225deg);
+}
+#game-app .postmatch-shell .fa-heat-controls label{display:flex;align-items:center;gap:8px;max-width:100%}
+#game-app .postmatch-shell .fa-player-heat{font-size:12px;padding-inline:8px;min-width:0}
+@media (hover:hover){
+ #game-app .postmatch-body :is(.tl-recap,.match-lazy)>summary:hover{background:#f2f7fb}
+ #game-app #touchline .tl-head button:enabled:hover{background:#e4f2ff}
+}
+@media (max-width:760px){
+ #game-app :is(.match-prep,.broadcast-shell,.postmatch-shell) .mobile-play-nav{
+  padding:3px;gap:3px;background:#f5f8fb;border-radius:11px;
+ }
+ #game-app :is(.match-prep,.broadcast-shell,.postmatch-shell) .mobile-play-nav button:not([aria-pressed=true]){background:transparent}
+ #game-app .postmatch-body .match-lazy-body{margin:0 8px 8px}
+}
+@media (max-width:480px){
+ #game-app .broadcast-shell .broadcast-topbar{grid-template-columns:minmax(0,1fr);gap:6px}
+ #game-app .broadcast-shell .broadcast-topbar>div:first-child{display:flex;justify-content:space-between;gap:4px 10px}
+ #game-app .broadcast-shell .broadcast-topbar .live-controls{gap:6px;width:100%}
+ #game-app .broadcast-shell .broadcast-topbar .live-controls .button{flex:1}
+ #game-app .broadcast-shell .broadcast-topbar .live-controls .live-speeds button{min-width:44px}
+}
+@media (max-width:365px){
+ #game-app :is(.pm-shell,.broadcast-shell,.match-prep) .opposition-order-row{display:grid;grid-template-columns:minmax(0,1fr)}
+ #game-app :is(.pm-shell,.broadcast-shell,.match-prep) .opposition-order-row>div:first-child{display:flex;align-items:baseline;gap:8px}
+ #game-app :is(.pm-shell,.broadcast-shell,.match-prep) .opposition-order-options button{flex:1}
+}

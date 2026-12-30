@@ -73,3 +73,85 @@ test("skipping after the small-device paint cannot create a second WebGL view",(
  assert.equal(calls.length,1);
  assert.equal(calls[0].host,nodes["broadcast-pitch3d"]);
 });
+
+function intro(){
+ const h=harness(),{root,nodes,s,enter}=h;
+ const timers=new Map(),wait={hidden:true},skip={},pages=[];
+ let time=0,next=0;
+ Object.assign(root,{
+  prematchStep:2,requestAnimationFrame:fn=>fn(),
+  render(){pages.push(root.state.page);if(root.state.page==="live")enter();},
+  setTimeout(fn,ms){timers.set(++next,{fn,ms});return next;},
+  clearTimeout(id){timers.delete(id);}
+ });
+ root.state.page="prematch";
+ root.window.performance={now:()=>time};
+ nodes["match-loading"].querySelector=key=>key==="button"?skip:wait;
+ vm.runInContext(part("const MATCH_LOADING_MS=","function renderPrematch("),root);
+ function tick(){
+  assert.equal(timers.size,1);
+  const [id,{fn,ms}]=[...timers][0];timers.delete(id);time+=ms;fn();
+ }
+ return {...h,pages,wait,timers,tick,start:()=>root.startPrematchKickoff(s)};
+}
+
+test("skip and a slow 3D mount keep the intro at 0' until the opening frame draws",async()=>{
+ const {root,nodes,calls,raf,s,start,pages,wait,timers}=intro();
+ start();s.skipIntro();s.skipIntro();
+ assert.deepEqual(pages,["match-loading"]);
+ assert.equal(wait.hidden,false);assert.match(wait.textContent,/3D/);
+ assert.equal(s.minute,0);assert.equal(s.firstKickoffDeadline,undefined);
+ raf.shift()();calls[0].report("loading");await Promise.resolve();
+ assert.equal(root.state.page,"match-loading");assert.equal(calls[0].canvas.hidden,true);
+ calls[0].report("3d");
+ assert.equal(root.state.page,"match-loading");
+ await Promise.resolve();
+ assert.deepEqual(pages,["match-loading","live"]);assert.equal(s.firstKickoffDeadline,true);
+ assert.equal(nodes["broadcast-pitch3d"],calls[0].host);assert.equal(calls.length,1);
+ assert.equal(timers.size,0);
+});
+
+test("round completion starts staging and a real renderer failure releases kickoff in 2D",async()=>{
+ const {s,start,tick,raf,calls,pages,timers}=intro();
+ let finishRound;
+ s.opening=true;s.roundReady=new Promise(resolve=>{finishRound=resolve;});
+ start();tick();assert.equal(raf.length,0);
+ s.next={};finishRound();await Promise.resolve();
+ assert.deepEqual(pages,["match-loading"]);raf.shift()();
+ calls[0].report("2d","WebGL unavailable");await Promise.resolve();
+ assert.equal(s.matchView,"2d");assert.deepEqual(pages,["match-loading","live"]);
+ assert.equal(timers.size,0);
+});
+
+test("an unresponsive renderer cannot block kickoff or start a second match",async()=>{
+ const {start,tick,raf,calls,s,pages,timers}=intro();
+ start();raf.shift()();tick();assert.deepEqual(pages,["match-loading"]);
+ tick();assert.equal(s.matchView,"2d");assert.equal(s.minute,0);
+ calls[0].report("3d");await Promise.resolve();
+ assert.deepEqual(pages,["match-loading","live"]);assert.equal(timers.size,0);
+});
+
+test("explicit 2D and an already staged pitch respect the same intro schedule",async()=>{
+ for(const mode of ["2d","3d"]){
+  const {s,start,tick,raf,calls,pages,timers}=intro();
+  s.matchView=mode;start();
+  if(mode==="3d"){raf.shift()();calls[0].report("3d");await Promise.resolve();}
+  else assert.equal(raf.length,0);
+  assert.deepEqual(pages,["match-loading"]);tick();
+  assert.deepEqual(pages,["match-loading","live"]);assert.equal(s.matchView,mode);
+  assert.equal(timers.size,0);
+ }
+});
+
+
+test("a shared GPU wait cannot expose the temporary flat pitch at kickoff",async()=>{
+ const {s,start,raf,calls,pages,timers}=intro();
+ start();s.skipIntro();raf.shift()();
+ calls[0].report("waiting");await Promise.resolve();
+ assert.deepEqual(pages,["match-loading"]);
+ calls[0].report("3d");calls[0].report("waiting");await Promise.resolve();
+ assert.deepEqual(pages,["match-loading"]);
+ calls[0].report("3d");await Promise.resolve();
+ assert.deepEqual(pages,["match-loading","live"]);
+ assert.equal(timers.size,0);
+});

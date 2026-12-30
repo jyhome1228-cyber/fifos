@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-test('passes are silent; shot and clearance sounds never replay on redraw, rewind or pause',async()=>{
+test('only completed receptions tap softly, with no duplicate contact on pause, redraw or rewind',async()=>{
  const items=[],handlers={};let ac;const session={matchViewStatus:'3d'};
  class AudioContext {
   constructor(){ac=this;}
@@ -27,5 +27,42 @@ test('passes are silent; shot and clearance sounds never replay on redraw, rewin
  const pips=items.filter(x=>x.buffer?.id?.endsWith('pip8.mp3'));
  assert.equal(pips.length,1);assert.ok(pips[0].volume<.12);
  audio.entry();ac.currentTime+=1;audio.action(session,release(1));assert.equal(hits().length,2);audio.action(session,release(2,'shot'));assert.equal(hits().length,3);
+ const touch=time=>audio.action(session,{passTouch:time});
+ ac.currentTime+=.5;touch(3);touch(3);touch(2);assert.equal(hits().length,4);
+ const tap=hits().at(-1);assert.ok(tap.volume>0&&tap.volume<hits()[0].volume/3);
+ assert.ok(tap.buffer.duration<.10&&tap.buffer.getChannelData(0).some(x=>Math.abs(x)>.03));
+ ac.currentTime+=.1;touch(4);ac.currentTime+=.5;touch(4);assert.equal(hits().length,4);
+ for(const state of ['paused','quick','finished','ruling','goalScene','medicalScene']){
+  session[state]=true;ac.currentTime+=1;touch(ac.currentTime+5);session[state]=false;
+ }
+ assert.equal(hits().length,4);
+ session.matchViewStatus='2d';touch(20);assert.equal(hits().length,5);
+ ac.currentTime+=.5;audio.action(session,{...release(21,'shot'),passTouch:21});
+ assert.equal(hits().length,6);assert.equal(hits().at(-1).volume,hits()[0].volume);
+ doc.hidden=true;ac.currentTime+=.5;touch(22);doc.hidden=false;touch(22);assert.equal(hits().length,6);
+ handlers.click({target:{closest:()=>true},stopPropagation(){}});touch(23);assert.equal(hits().length,6);
+});
+
+test('the actual pitch exposes a controlled pass only at the receiver contact step',()=>{
+ for(const name of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','match','spatial-engine','live','roster','match-view'])require('../game/'+name+'.js');
+ const league=FIFOSCore.world([require('../data/france-division-1.json')])[0];
+ const career=FIFOSCore.createCareer('사운드 QA',league,league.teams[0].id,'audio-control');
+ const s=FIFOSLive.create(career,league,'balanced'),seen=new Set();
+ let checked=0,between=0;
+ for(const [i,frames] of s.frames.entries()){
+  for(const f of frames){
+   if(!f.passTouch||seen.has(f.passTouch.time))continue;
+   seen.add(f.passTouch.time);
+   assert.ok(f.ball.carrierId);
+   const step=f.step-Math.round(f.passTouch.age*10),steps=frames.at(-1).step;
+   if(step<=0)continue;
+   if(step%2)between++;
+   const at=value=>FIFOSPitch.spatialFrame(s,i+1,value/steps).passTouch;
+   assert.notEqual(at(step-.25),f.passTouch.time);
+   assert.equal(at(step),f.passTouch.time);
+   checked++;
+  }
+ }
+ assert.ok(checked>20&&between>5);
 });
 

@@ -1746,9 +1746,15 @@ function applyConstants(avatar,constants){
     const cushion=driving&&(p.receiving||duel||bracing)?1:0;
     slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
     const feint=duel?.kind==="feint";
-    const circle=feint&&duel.exit?smooth(0,.42,duel.age):0;
+    const drop=feint&&duel.shoulder;
+    const circle=feint&&!drop&&duel.exit?smooth(0,.42,duel.age):0;
     const fake=feint?(duel.exit||0)*carryWeight*smooth(0,.135,duel.age)*(1-smooth(.135,.35,duel.age)):0;
     const arc=Math.sin(Math.PI*circle)*carryWeight;
+    // Let the eyes lead the shoulder, then open the hips onto the exit.
+    // Use the same normalised clock as the engine's touch, never wall time.
+    const loadDrop=drop?carryWeight*smooth(0,.14,duel.age)*(1-smooth(.16,.32,duel.age)):0;
+    const pushDrop=drop?carryWeight*smooth(.18,.35,duel.age)*(1-smooth(.35,.57,duel.age)):0;
+    const shoulderStep=loadDrop+pushDrop>.001;
     const burst=duel?.burstAge??-1;
     const runLoad=smooth(1.2,6.5,p.speed);
     const rush=smooth(.015,.24-.065*runLoad,burst)*(1-smooth(.26,.65,burst))*carryWeight;
@@ -1859,7 +1865,7 @@ function applyConstants(avatar,constants){
      slot.avatar.rotation.y+=volleyTurn*(.18*coil-.13*through);
     }
     const regain=missed?Math.sin(Math.min(1,challenge.age/.62)*Math.PI*2)*.10:0;
-    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+(.125-.028*runLoad)*fake-(.05+.034*runLoad)*rush*(duel?.exit||0)+.052*swingLeg+regain-.22*highBoot+.115*wrap);
+    slot.avatar.rotation.z=keeper?.roll??(slot.lean-.081*slot.markYaw-.085*plant-.042*loadLeg+.09*arc*(duel?.exit||0)+(drop?-.065:.125-.028*runLoad)*fake-(.05+.034*runLoad)*rush*(duel?.exit||0)+.052*swingLeg+regain-.22*highBoot+.115*wrap);
     slot.root.position.set(p.worldX+(keeper?.offsetX||0),.004+(keeper?.lift||0),p.worldZ+(keeper?.offsetZ||0));
     if(strike&&plant>0&&Number.isFinite(strike.x+strike.y)){
      const sx=Math.sin(strike.yaw),sz=Math.cos(strike.yaw);
@@ -2031,8 +2037,8 @@ function applyConstants(avatar,constants){
      joints[4][0].rotateZ(.10*recoil*shotDrive);
      joints[2][0].rotateX(.09*recoil*shotDrive);
     }
-    if((freeRun||runIn&&!slot.groundPose&&!inWall)&&driving&&!bracing&&!sliding&&(arc>.001||rush>0)){
-     const joints=slot.carryBones??=["thighR","shinR","footR","thighL","shinL","footL","upper_armR","upper_armL"].map(name=>{
+    if((freeRun||runIn&&!slot.groundPose&&!inWall)&&driving&&!bracing&&!sliding&&(arc>.001||rush>0||shoulderStep)){
+     const joints=slot.carryBones??=["thighR","shinR","footR","thighL","shinL","footL","upper_armR","upper_armL","spine","chest","head"].map(name=>{
       const bone=slot.avatar.getObjectByName(name);
       return [bone,bone.quaternion.clone()];
      });
@@ -2040,6 +2046,24 @@ function applyConstants(avatar,constants){
      slot.carryPose=joints;
      // Sweep inside to outside over the ball, then drive off the other leg.
      const sign=duel.exit||1,k=sign>0?0:3;
+     if(shoulderStep){
+      // Pitch +Z is local -X when facing +X. The supporting foot on the
+      // fake side takes the load as the opposite boot turns into the gap.
+      const lean=sign*(loadDrop-.74*pushDrop);
+      const glance=sign*carryWeight*smooth(0,.09,duel.age)*(1-smooth(.11,.25,duel.age));
+      joints[8][0].rotateZ(-.145*lean);
+      joints[8][0].rotateX(.085*loadDrop);
+      joints[9][0].rotateZ(-.11*lean);
+      joints[9][0].rotateY(.21*lean);
+      joints[10][0].rotateZ(.15*lean);
+      joints[10][0].rotateY(.14*glance-.17*sign*pushDrop);
+      joints[3-k][0].rotateZ(-.14*sign*loadDrop);
+      joints[3-k][0].rotateX(-.14*loadDrop);
+      joints[4-k][0].rotateX(.22*loadDrop);
+      joints[k+2][0].rotateY(-.24*sign*pushDrop);
+      joints[6][0].rotateZ(-.22*loadDrop);
+      joints[7][0].rotateZ(.22*loadDrop);
+     }
      const sweep=arc*Math.cos(Math.PI*circle)*(1.13-.23*runLoad);
      const transfer=carryWeight*smooth(.21,.35,duel.age??-1)*(1-smooth(.35,.53,duel.age??-1));
      const cross=arc*smooth(.24,.66,circle);
@@ -2101,6 +2125,13 @@ function applyConstants(avatar,constants){
      const releaseBlend=runIn?1-slot.cushion*carryWeight:1-slot.cushion;
      const blend=Math.max(releaseBlend,.84*rush)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.97,1.1,gap));
 
+     // Cushion the visible touch for the plant only. Do not move the
+     // authoritative ball or change which defender can intercept it.
+     if(shoulderStep&&loadDrop>0){
+      const keep=.32*loadDrop;
+      displayBall.x+=keep*(p.worldX+.31*sin-displayBall.x);
+      displayBall.z+=keep*(p.worldZ+.31*cos-displayBall.z);
+     }
      const reach=Math.min(1,(1.02-.22*touch.pressure-.10*check)/Math.max(.001,Math.hypot(side,forward)));
      displayBall.x+=blend*(clamp(p.worldX+reach*(side*cos+forward*sin),-52.44,52.44)-displayBall.x);
      displayBall.z+=blend*(clamp(p.worldZ+reach*(forward*cos-side*sin),-33.94,33.94)-displayBall.z);

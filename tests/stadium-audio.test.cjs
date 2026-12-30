@@ -51,3 +51,38 @@ test("continuous crowd, protected whistle timing and goal reactions",async()=>{
  handlers.click({target:{closest:()=>true},stopPropagation(){}});
  a.event({type:"foul",decisionId:"three"});assert.equal(count("pip8"),3);
 });
+
+test("critical calls survive kickoff, accelerated play and missing whistle files without stacking",async()=>{
+ const scheduled=[],handlers={},match={};let ctx;
+ class AudioContext{
+  constructor(){ctx=this}
+  state="running";currentTime=1;sampleRate=48000;
+  createBuffer(_,length,rate){const data=new Float32Array(length);return {duration:length/rate,getChannelData:()=>data}}
+  createGain(){return {gain:{value:0},connect(){}}}
+  createBufferSource(){return {playbackRate:{},connect(g){this.level=g.gain;return g},start(at){scheduled.push({at,volume:this.level.value,buffer:this.buffer})},stop(){}}}
+ }
+ const document={currentScript:{src:"https://example.org/game/stadium-audio.js"},addEventListener(k,f){handlers[k]=f},getElementById(){},querySelectorAll(){return []}};
+ const root={AudioContext,document,URL,performance:{now:()=>1000},setInterval(){},addEventListener(){},fetch:async()=>({ok:false,status:404})};
+ root.window=root;
+ vm.runInNewContext(fs.readFileSync(__dirname+"/../game/stadium-audio.js","utf8"),root);
+ const a=root.ForzaStadium;a.watch(()=>match,()=>"live");
+ a.event({type:"penalty",decisionId:"locked"});assert.equal(scheduled.length,0);
+ handlers.click({target:{}});a.entry();a.kickoff();await new Promise(setImmediate);
+ const call=(id,type,extra={})=>a.event({decisionId:id,type,...extra});
+ call("first","foul");call("first","freekick",{direct:true});
+ call("card","red");call("card","freekick",{direct:true});
+ call("box","var",{subject:"penalty",stage:"checking"});call("box","penalty");a.penaltyWhistle();
+ call("slide","foul",{challengeKind:"slide"});call("slide","yellow");
+ assert.equal(scheduled.length,4);
+ assert.ok(Math.abs(scheduled[0].at-1.82)<1e-6);
+ assert.ok(scheduled.every(({at,volume},i)=>volume>.15&&(!i||at>scheduled[i-1].at+.15)));
+ assert.ok(scheduled[0].buffer.getChannelData(0).some(v=>Math.abs(v)>.05));
+ ctx.currentTime=5;call("pk","penalty");call("pk","penalty");assert.equal(scheduled.length,5);
+ call("indirect","freekick");call("indirect","freekick");
+ assert.equal(scheduled.length,6);assert.ok(scheduled[5].at>scheduled[4].at);
+ ctx.state="suspended";call("suspended","red");ctx.state="running";
+ document.hidden=true;call("hidden","penalty");document.hidden=false;
+ match.quick=true;call("quick","penalty");match.quick=false;
+ handlers.click({target:{closest:()=>true},stopPropagation(){}});
+ call("muted","red");assert.equal(scheduled.length,6);
+});

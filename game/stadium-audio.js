@@ -29,10 +29,27 @@
    if(!started){started=true;play("intro",.38);for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)}
   }catch{}
  }
+ // A decision must coincide with the play even if pip8 is still decoding
+ // or offline. Keep the fallback close to the short sample's duration and peak.
+ let sparePip;
+ function pipBuffer(){
+  if(decoded.pip||!ctx.createBuffer)return decoded.pip;
+  load("pip");
+  if(!sparePip){
+   const rate=ctx.sampleRate;
+   sparePip=ctx.createBuffer(1,Math.ceil(rate*.15),rate);
+   const samples=sparePip.getChannelData(0),tau=Math.PI*2;
+   for(let i=0;i<samples.length;i++){
+    const t=i/rate,fade=Math.min(1,t/.009,(.15-t)/.035);
+    samples[i]=fade*(.079*Math.sin(tau*(2910*t-350*t*t))+.042*Math.sin(tau*3060*t));
+   }
+  }
+  return sparePip;
+ }
  let cheer,epoch=0,page,tailUntil=0;
  async function play(id,level,rate=1,delay=0,length=0,anchor=null){
   if(!allowed()||!ctx)return;
-  const stamp=epoch,time=performance.now(),buffer=decoded[id]||await load(id);
+  const stamp=epoch,time=performance.now(),buffer=(id==="pip"?pipBuffer():decoded[id])||await load(id);
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
   const bed=id==="crowd"||id==="lobby"||id==="matchday";
   if(bed?loop||id!==background():performance.now()-time>(id==="kickoff"||id==="pip"||length?140:id==="goal"?350:800))return;
@@ -119,15 +136,27 @@
  }
  const fouls=new Set();
  let pipEnd=-Infinity,quietUntil=0;
- function whistle(count,signal=false){
-  if(!ctx||!allowed())return;
+ function whistle(count,signal=false,important=false){
+  if(ctx?.state!=="running"||!allowed())return false;
   const now=ctx.currentTime;
   if(count===1){
-   // Accelerated playback may deliver separate decisions in the same breath.
-   if(now<quietUntil||now<pipEnd+(signal?.16:.6))return;
-   play("pip",signal?.148:.102,signal?1:.96);
-   pipEnd=now+(decoded.pip?.duration||.14);
-   return;
+   if(session?.()?.quick||now<tailUntil)return false;
+   // Routine calls can be crowded out at high speed. Cards and dangerous
+   // set pieces get their own short slot after the preceding whistle.
+   if(!important&&(now<quietUntil||now<pipEnd+(signal?.16:.6)))return false;
+   const at=important?Math.max(now,quietUntil,pipEnd+.08):now;
+   const rate=important?.94:signal?1:.96;
+   play("pip",important?.235:signal?.148:.102,rate,0,0,at);
+   const duration=decoded.pip?.duration||sparePip?.duration;
+   pipEnd=at+(duration?duration/rate:.14);
+   if(important&&loop?.track==="crowd"){
+    const v=loop.volume;
+    v.cancelScheduledValues(now);v.setValueAtTime(v.value,now);
+    v.linearRampToValueAtTime(.09,at+.025);
+    v.setValueAtTime(.09,pipEnd);
+    v.linearRampToValueAtTime(CROWD_LEVEL,pipEnd+.25);
+   }
+   return true;
   }
   // Schedule the complete phrase on one audio clock, after the foul has ended.
   const anchor=Math.max(now,pipEnd+.30);
@@ -179,23 +208,24 @@
   source.connect(gain).connect(ctx.destination);
   active.add(source);source.onended=()=>active.delete(source);source.start(ctx.currentTime+delay);
  }
- // A restrained, unpitched boot/ball impact. Cache two tiny buffers and
- // attach sound only to the already-rendered release, not prediction,
+ // A restrained boot/ball impact. Cache two tiny buffers and
+ // attach sound only to actual releases and receptions, not prediction,
  // tactics resimulation or a paused replay. No new assets or network calls.
  const strikes={};
- let lastRelease=-Infinity,lastKick=-Infinity,lastReaction=-Infinity;
+ let lastRelease=-Infinity,lastTouch=-Infinity,lastKick=-Infinity,lastReaction=-Infinity;
  function action(s,model){
-  const release=model?.release;
-  if(!release||release.age<0||release.age>.56||release.restart==="throw"||
-     !Number.isFinite(release.time)||s.paused||s.finished||s.quick||s.ruling||
+  const release=model?.release,touch=model?.passTouch;
+  const hard=release&&release.age>=0&&release.age<=.56&&release.restart!=="throw"&&
+   Number.isFinite(release.time)&&release.time>lastRelease&&(release.kind==="shot"||release.kind==="clearance");
+  const received=Number.isFinite(touch)&&touch>lastTouch;
+  if(!hard&&!received)return;
+  if(received)lastTouch=touch;
+  if(s.paused||s.finished||s.quick||s.ruling||
      s.goalScene||s.medicalScene||!allowed()||ctx?.state!=="running"||!ctx.createBuffer)return;
-  if(release.time<=lastRelease)return;
-  lastRelease=release.time;
-  // Routine passes, headers passing to teammates and loose touches are silent.
-  if(release.kind!=="shot"&&release.kind!=="clearance")return;
-  const now=ctx.currentTime,shot=release.kind==="shot",hard=shot||release.kind==="clearance";
-  if(now-lastKick<.27&&!shot)return;
-  if(now<pipEnd+.04)return;
+  if(hard)lastRelease=release.time;
+  const now=ctx.currentTime,shot=hard&&release.kind==="shot";
+  if(!shot&&now-lastKick<(hard?.27:.38))return;
+  if(now<pipEnd+.04||!hard&&now<quietUntil)return;
   lastKick=now;
   const style=hard?"hard":"soft";
   if(!strikes[style]){
@@ -206,13 +236,16 @@
     const t=i/rate,n=Math.random()*2-1;
     low+=.045*(n-low);mid+=.22*(n-mid);
     const fade=Math.min(1,t/.003)*Math.min(1,(length-t)/.022);
-    samples[i]=(low*2.1+mid*.8+(n-mid)*.21)*Math.exp(-t*(hard?37:53))*fade;
+    const contact=low*2.1+mid*.8+(n-mid)*.21;
+    // A short, falling thud under the leather contact on a cushioned take.
+    const impact=hard?contact:contact*.72+.38*Math.sin(2*Math.PI*t*(185-520*t));
+    samples[i]=impact*Math.exp(-t*(hard?37:53))*fade;
    }
    strikes[style]=buf;
   }
   const src=ctx.createBufferSource(),gain=ctx.createGain();
-  src.buffer=strikes[style];src.playbackRate.value=release.header?1.13:1;
-  gain.gain.value=release.header?.14:hard?.35:.18;
+  src.buffer=strikes[style];src.playbackRate.value=hard?(release.header?1.13:1):1+.045*Math.sin(touch*19);
+  gain.gain.value=hard?(release.header?.14:.35):.09;
   src.connect(gain).connect(ctx.destination);active.add(src);
   src.onended=()=>active.delete(src);src.start(now);
  }
@@ -231,7 +264,9 @@
   if(e&&(["foul","yellow","red","freekick","penalty"].includes(e.type)||
     (e.type==="var"&&e.subject==="penalty"&&stage==="checking"))){
    const key=e.decisionId||[e.minute,e.at].join(":");
-   if(!fouls.has(key)){fouls.add(key);whistle(1)}
+   const important=e.type==="yellow"||e.type==="red"||e.challengeKind==="slide"||
+    e.type==="penalty"||e.type==="var"||e.type==="freekick";
+   if(!fouls.has(key)&&whistle(1,false,important))fouls.add(key);
    return;
   }
   if(e&&["save","miss"].includes(e.type)&&!seen.has(e)){seen.add(e);reaction(e);return;}
@@ -267,7 +302,7 @@
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current&&(current||!ctx||ctx.currentTime>=tailUntil))stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
   prepare(){sync();if(on&&ctx)for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)},
-  entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;quietUntil=0;lastRelease=lastKick=lastReaction=-Infinity;this.prepare()},
+  entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;quietUntil=0;lastRelease=lastTouch=lastKick=lastReaction=-Infinity;this.prepare()},
   kickoff(){sync();if(ctx&&allowed()){quietUntil=ctx.currentTime+.82;play("kickoff",.17,.86)}},
   penaltyWhistle(){whistle(1,true)},halftime(){whistle(2)},
   final(){whistle(3);sync()},frame(){},action,event,netHit,stop(){if(!ctx||ctx.currentTime>=tailUntil)stop()}
