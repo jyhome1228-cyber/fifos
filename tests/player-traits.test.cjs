@@ -17,7 +17,7 @@ for(const club of catalog){
   total++;
  }
 }
-assert.equal(total,8982);assert.equal(counts.size,50);
+const dutchAdded=JSON.parse(read("data/netherlands-division-1.json")).teams.flatMap(t=>t.players).filter(p=>p.rosterExpansion===true).length;assert.equal(total,8982+dutchAdded);assert.equal(counts.size,50);
 assert.equal(T.entries("LEGEND-123").length,0);assert.equal(T.entries("GER3-A-01").length,4);assert.equal(T.entries("GER4-P-27").length,4);assert.equal(T.entries("GER4-Q-01").length,0);
 assert.equal(T.entries("ITA3-A-01").length,4);assert.equal(T.entries("ITA4-P-27").length,4);assert.equal(T.entries("ITA4-Q-01").length,0);
 const out={id:"ENG1-Z-01",name:"Test",age:25,position:"CM",overall:80,stats:{pace:80,shooting:80,passing:80,dribbling:80,defending:80,physical:80,stamina:80},matchSkills:["through"]};
@@ -64,4 +64,4 @@ assert.equal(JSON.stringify([home,away]),snapshot);
 const off=make(false),baseline=off.FIFOSAI.run(...args).result;
 assert.notDeepEqual(json(played.report.fitness),json(baseline.report.fitness));
 assert.ok(played.report.home.shots>=0&&played.report.away.shots>=0);
-console.log("8982 trait profiles, 50 rules, grade/risk effects, legacy PT, training receipts, full seeded spatial fixture and deterministic replay passed");
+console.log(total+" trait profiles, 50 rules, grade/risk effects, legacy PT, training receipts, full seeded spatial fixture and deterministic replay passed");
