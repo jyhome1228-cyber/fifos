@@ -142,11 +142,11 @@
  #game-app #pack-reveal.pack-profile-dialog .pack-profile-layout .pack-showcase .pack-result-card{align-self:start}
 }
 
-/* Transfer workspace: square, complete surfaces; hover uses fill only. */
+/* Transfer workspace: shared controls, square data rows, complete borders; hover uses fill only. */
 @layer fe-controls {
  body.game #game-app .menu-market .market :is(button,input,select,summary),
  body.game #game-app dialog.tm-market-dialog,
- body.game #game-app .tm-market-dialog :is(button,input,select,.bid-box){border-radius:0!important}
+ body.game #game-app .tm-market-dialog :is(button,input,select,.bid-box){border-radius:var(--fe-ui-radius)!important}
  body.game #game-app .menu-market .market .scout button.scout-result{
   border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important
  }
@@ -155,7 +155,7 @@
  }
  body.game #game-app .menu-market .market :is(.tm-watch,.tm-actions button,.tm-search-submit),
  body.game #game-app .tm-market-dialog :is(.tm-watch,.tm-dialog-actions button,.tm-dialog-header button){
-  border:1px solid #b8cad8!important;border-radius:0!important;box-shadow:none!important
+  border:1px solid var(--fe-ui-line)!important;border-radius:var(--fe-ui-radius)!important;box-shadow:none!important
  }
 }
 #game-app .menu-market .market .scout-query{
@@ -163,7 +163,7 @@
  gap:12px;align-items:end;padding:14px 0 18px
 }
 #game-app .menu-market .market .tm-search-control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
-#game-app .menu-market .market .tm-search-submit{min-height:44px;padding:0 16px;background:#173854;color:white;font-weight:700;white-space:nowrap}
+#game-app .menu-market .market .tm-search-submit{min-height:44px;padding:0 var(--fe-ui-space-4);background:var(--fe-ui-action);color:white;font-weight:var(--fe-ui-weight-action);white-space:nowrap}
 #game-app .menu-market .market .tm-search-submit:hover{background:#254e70;color:white}
 #game-app .menu-market .market .scout-query .tm-filter-field{gap:7px;min-width:0;grid-column:auto}
 #game-app .menu-market .market .scout-query .tm-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;min-width:0}
@@ -188,7 +188,7 @@
 #game-app .menu-market .market .scout-result .tm-name strong{display:block;font-size:14px;line-height:1.4}
 #game-app .menu-market .market .tm-result-head{display:grid;grid-template-columns:minmax(0,1fr) 72px 56px 90px 82px;align-items:center;gap:8px;padding:8px;background:#f4f7fa;color:#43576b;font-size:11px;font-weight:650;text-align:center}
 #game-app .menu-market .market .tm-result-head span:first-child{text-align:left;padding-left:5px}
-#game-app .menu-market .market .tm-watch,#game-app .tm-market-dialog .tm-watch{min-height:36px;font-size:12px;font-weight:650;white-space:nowrap;padding:0 7px;background:#fff;color:#173854}
+#game-app .menu-market .market .tm-watch,#game-app .tm-market-dialog .tm-watch{min-height:var(--fe-ui-control);font-size:var(--fe-ui-label);font-weight:var(--fe-ui-weight-action);white-space:nowrap;padding:0 7px;background:#fff;color:#173854}
 #game-app .menu-market .market .tm-watch[aria-pressed=true],#game-app .tm-market-dialog .tm-watch[aria-pressed=true]{background:#173854;color:#fff}
 #game-app .menu-market .market .scout-list nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 0 10px;background:transparent;border:0;margin-top:4px}
 #game-app .menu-market .market .scout-list nav button{min-width:70px;min-height:40px;border:1px solid #b8cad8;background:#fff;color:#173854}
@@ -231,7 +231,7 @@
  #game-app .menu-market .market .scout-result .tm-pos{grid-area:2/2;text-align:left}
  #game-app .menu-market .market .scout-result .tm-ovr{grid-area:1/3;justify-content:flex-end}
  #game-app .menu-market .market .scout-result .tm-fee{grid-area:2/3}
- #game-app .menu-market .market .tm-result-row .tm-watch{justify-self:end;min-height:38px;padding-inline:12px}
+ #game-app .menu-market .market .tm-result-row .tm-watch{justify-self:end;min-height:var(--fe-ui-touch);padding-inline:12px}
  #game-app .menu-market .market .tm-result-row:has(.scout-legend){padding-bottom:0}
  #game-app .tm-market-dialog .tm-quick-profile{padding:12px;gap:10px}
  #game-app .tm-market-dialog .tm-player-summary{grid-template-columns:52px minmax(0,1fr) auto;padding:8px;gap:8px}
