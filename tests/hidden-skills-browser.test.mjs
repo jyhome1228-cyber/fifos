@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 
 const base=(process.env.HS_QA_URL||'http://127.0.0.1:8765').replace(/\/$/,'');
@@ -14,13 +15,20 @@ try{
    await page.goto(base+'/game/',{waitUntil:'domcontentloaded'});
    const marker=process.env.HS_QA_VERSION;
    if(marker){
+    const html=readFileSync(new URL('../game/index.html',import.meta.url),'utf8');
+    const engine=html.match(/spatial-engine\.js\?v=[^"]+/)?.[0];
+    assert.ok(engine,'Expected a versioned match engine in the game entry page');
     let ok=false;
     for(let i=0;i<18;i++){
-     ok=await page.evaluate(tag=>Array.from(document.querySelectorAll('script[src]')).some(n=>n.getAttribute('src').includes('hidden-skills.js')&&n.getAttribute('src').includes(tag)),marker);
+     ok=await page.evaluate(({marker,engine})=>{
+      const src=Array.from(document.scripts,n=>n.getAttribute('src')||'');
+      return !!window.FIFOSSpatial&&src.some(s=>s.endsWith(engine))&&src.some(s=>s.endsWith('hidden-skills.js?v='+marker));
+     },{marker,engine});
      if(ok)break;
      await new Promise(r=>setTimeout(r,10000));await page.reload({waitUntil:'domcontentloaded'});
     }
-    assert.ok(ok,'Deployed hidden-skills asset version did not reach '+marker);
+    assert.ok(ok,'Deployment did not reach hidden-skills '+marker+' and '+engine);
+    console.log(name,'loaded',engine);
    }
    await local.or(newCareer).first().waitFor({timeout:45000});
    if(await local.isVisible())await local.click({timeout:45000});

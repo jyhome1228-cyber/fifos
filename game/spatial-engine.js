@@ -2689,8 +2689,13 @@
    ty=lerp(ty,lerp(34,b.y,.42),.23);
   }
   if(!own&&!w.restart&&row>1&&bd>37&&p.detail.pressing==="high"){
-   // Compress the next passing lane as the first two players step out.
-   tx+=clamp(bd-tx,0,13);ty=lerp(ty,b.y,0.42);
+   // In a balanced press, close the return lanes on either side of the
+   // receiving player. Keep distant outlets and the back line in shape.
+   if(p.tactic==="balanced"&&distance(p,b)<25){
+    const arrival=b.flight?.kind==="pass"&&b.flight.point||b;
+    const lane=Math.sign(p.ay-34)||1;
+    tx=lerp(tx,depth(arrival,d)-2,.87);ty=lerp(ty,arrival.y+lane*3,.83);
+   }else{tx+=clamp(bd-tx,0,13);ty=lerp(ty,b.y,.42);}
   }
   // Compress midfield behind an active press, leaving space behind
   // the backs. Drop the step as the carrier advances or the team tires.
@@ -3286,8 +3291,12 @@
    a.space>4&&a.clearance>3&&distance(a.point,goal(p.dir))<15);
   if(better)return false;
   if(!shoot(w,p,opps,rng))return false;
+  recordSurprise(w,p,distance(w.ball,goal(p.dir)));return true;
+ }
+ function recordSurprise(w,p,range){
+  if(w.lastStrike.style==="surpriseShots")return;
   w.lastSurprise=w.time;w.lastStrike.style="surpriseShots";w.ball.flight.style="surpriseShots";
-  styleEvent(w,p,"surpriseShots",{distance:c.d});w.phase="기습 중거리 슈팅";return true;
+  styleEvent(w,p,"surpriseShots",{distance:range});w.phase="기습 중거리 슈팅";
  }
  function shouldShoot(p,c,time,rng){
   const clearShot=c.one||c.clear&&c.d<19&&c.dy<20;
@@ -3438,6 +3447,11 @@
   if(bonus)proc(w,p,shotKey,bonus);
   const cutFinish=w.keeperCut?.id===p.id&&w.time-w.keeperCut.time<1.65;
   const familiarity=clamp((p.shotCount-3)/5,0,1)*clamp((p.shoot-85)/12,0,1);
+  // A quick drive under a closing challenge can also come from the
+  // ordinary finishing decision. Read the possession before kick resets it.
+  const snapShot=!set&&!one&&!afterDribble&&!followUp&&w.ball.owner===p.id&&p.row>=2&&
+   d>=18&&d<=27.3&&dy<=14&&p.hold>=.32&&p.hold<=1.45&&c.pressure>=1.25&&c.pressure<=3.2&&
+   p.shoot>=69&&p.fatigue>=48&&(affinity(p,"distance")>=.38||p.shoot>=83)&&w.time-(w.lastSurprise??-20)>=5;
   p.shotCount++;p.lastShot=w.time;kick(w,p,point,"shot",rng,{origin,familiarity,shotContext:w.metrics?.network?{distance:Math.round(d*10)/10,pressure:Math.round(c.pressure*10)/10,openLane:!!c.clear,through:!!c.through,keeperDistance:Math.round(out*10)/10,passType:set?.assistId?"delivery":w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?(w.lastPass.wall?"wall":"pass"):null}:undefined,xg:quality,keeperId:g?.id,finish:header?airAccuracy:accuracy,chance:one?"one-on-one":pk?"penalty":fk?"free-kick":header?"header":corner?"corner":"open-play",restart:set?.kind,header,volley:set?.volley,startHeight:set?.height,decisionId:set?.decisionId,offenderId:set?.offenderId,assistId:set?.assistId||(!set&&w.lastPass?.to===p.id&&w.time-w.lastPass.time<6?w.lastPass.from:null)});
   if(p.spillAt!=null&&w.time-p.spillAt<1.5&&!set)
    w.ball.flight.secondEffort=w.lastStrike.secondEffort=true;
@@ -3526,6 +3540,7 @@
    w.lastPass=null;w.phase=outside?"돌파 후 아웃프런트 슈팅":knuckle?"돌파 후 무회전 슈팅":curl?"돌파 후 감아차기":"돌파 후 슈팅";return true;
   }
   w.lastPass=null;w.phase=set?.volley?"발리 슈팅":!fk&&!long&&w.lastStrike.curl?"감아차기":fk?"직접 프리킥 · 감아차기":long&&curl?"중거리 감아차기":long?"중거리 슈팅":pk?"페널티킥 슈팅":header?"헤더 슈팅":chip?"1대1 칩슛":one?"1대1 슈팅":"슈팅";
+  if(snapShot&&(style==="distance"||style==="knuckle"||style==="curl"))recordSurprise(w,p,d);
   if(special)w.phase=({bicycle:"바이시클 킥",scissorsKick:"시저스 킥",outsideShot:"아웃프런트 슈팅",knuckle:"무회전 슈팅"})[special];
   return true;
  }
@@ -4198,10 +4213,14 @@
    // When closing through the runner to reach a ball on the far side,
    // late contact gets progressively harder to avoid at running speed.
    // Keep clean tackles, parallel shoulder contests and box rules intact.
-   const lateContact=!inArea&&!ballFirst&&!shoulder&&gap>pressure?
+   // With a full crew the assistants can also flag late challenges
+   // across the runner. Preserve the single-official contact rates
+   // in standalone simulations without an assigned referee team.
+   const assisted=policy?.assistants?.length===2;
+   const lateContact=assisted&&!inArea&&!ballFirst&&!shoulder&&gap>pressure?
     1+clamp((approach-1.25)*.055,0,.28):1;
    const contactRisk=outOfReach?0:!inArea&&approach<.1&&pressure>1.5?.05:ballFirst?(inArea?.22:.20):shoulder?(inArea?.4:.25):pressure>1.65&&approach<1.25?.12:
-    approach>3.8&&gap>pressure+.25?(inArea?1.25:2.65):inArea?1:behind||approach>1.25?1.60:.76;
+    approach>3.8&&gap>pressure+.25?(inArea?1.25:assisted?2.65:2.15):inArea?1:behind||approach>1.25?(assisted?1.60:1.45):.76;
    if(balanced&&threat&&(threat.row?pressure<(inArea?(lateLeg?1.78:1.4):2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(crossingLeg?1.45:1)*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*lateContact*(lateLeg ? clamp(1.55+(approach-1.25)*.23,1.55,2.55) : behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
     return;
