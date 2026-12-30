@@ -640,7 +640,8 @@
   // Cut to the restart formation on the next instant, never interpolate across it.
   const atNet=crossing?.type==="goal"||crossing?.type==="var",before=atNet&&q<=crossing.at+1e-7;
   const contact=before&&(b.goalContact||a.goalContact);
-  const target=contact?.players||(cornerCut?a:b).players;
+  const previousPlayers=a.players;
+  const target=contact?.players||(cornerCut?previousPlayers:b.players);
   const movement=atNet?(before&&fromStep<crossing.at*steps-1e-6?clamp((at-fromStep)/(crossing.at*steps-fromStep),0,1):1):t;
   const seconds=atNet||a.restart||b.restart?0:(toStep-fromStep)*.1;
   // Adjacent engine samples usually keep the same 22 slots. Skip a Map
@@ -648,9 +649,9 @@
   // a dismissal and a substitute with no previous position by player ID.
   let previousById;
   const players=target.map((p,index)=>{
-   let from=a.players[index];
+   let from=previousPlayers[index];
    if(from?.id!==p.id){
-    previousById??=new Map(a.players.map(row=>[row.id,row]));
+    previousById??=new Map(previousPlayers.map(row=>[row.id,row]));
     from=previousById.get(p.id)||p;
    }
    // A corner taker can start outside the touchline. His stored field
@@ -676,7 +677,16 @@
     const knockAge=from.duel.knockAge+t*seconds;
     if(knockAge<from.duel.knockDuration)duel={...(duel||{kind:"burst",lean:0}),knockAge,knockDuration:from.duel.knockDuration};
    }
-   return {...p,duel,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
+   // Only look ahead within an uninterrupted carry. The upper body can
+   // read the next plant before the feet finish their current stride.
+   let carryCue;
+   if(seconds>0&&a.ball.carrierId===p.id&&b.ball.carrierId===p.id&&!a.trail&&!b.trail){
+    const after=samples[i+2],q=after?.players[index];
+    const more=q?.id===p.id&&after.ball.carrierId===p.id&&!after.restart&&!after.trail;
+    const ahead=more?q:p;
+    carryCue={vx:105*lerp(p.vx||0,ahead.vx||0,movement),vz:68*lerp(p.vy||0,ahead.vy||0,movement)};
+   }
+   return {...p,duel,carryCue,profile:playerProfile(s,p),own:(p.side==="home")===s.ownHome,
     x:stridePosition(start.x,end.x,from.vx,p.vx,movement,seconds),
     y:stridePosition(start.y,end.y,from.vy,p.vy,movement,seconds),
     vx:lerp(from.vx??0,p.vx??0,movement),vy:lerp(from.vy??0,p.vy??0,movement),active:false};

@@ -164,7 +164,10 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
  const jockey=brace?.jockey?.weight>0&&brace.jockey;
  // A checked stride drops the hips without dragging the studs. Solve both
  // ankles against the unshifted gait, even if the runner has just stopped.
- if(brace)braceOffset.set(cos*brace.lateral,-brace.drop,-sin*brace.lateral).multiplyScalar(scale);
+ if(brace){
+  const forward=brace.forward||0;
+  braceOffset.set(cos*brace.lateral+sin*forward,-brace.drop,-sin*brace.lateral+cos*forward).multiplyScalar(scale);
+ }
  // Always solve the support side first. Keep both original boot targets
  // in world space while the pelvis moves, including the striking foot.
  for(let j=0;j<2;j++){
