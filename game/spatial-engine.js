@@ -443,6 +443,21 @@
    x=Math.max(x,Math.min(91,bd+(bd<75?13:flank>12?1:7)));
    y=34+lane*(bd>70?3.8:7);
   }
+  // Once the wide carrier commits, split the far-post run and cutback
+  // lane. The pivot holds position and the usual offside checks below
+  // still govern release. Do not chase an airborne delivery.
+  if(w.ball.owner===owner.id&&!w.restart&&p!==owner&&wing(owner)&&
+     bd>57&&flank>11&&owner.vx*d>2.3&&front(p)){
+   const surge=ease((bd-57)/16)*ease((flank-11)/6);
+   if(far&&wide){
+    x=lerp(x,Math.min(96,bd+13),surge);
+    y=lerp(y,34+lane*4.5,surge);
+   }else if(late&&!isCenter&&p.row===2&&!far&&p.role!=="deep"){
+    const join=surge*ease((bd-67)/14);
+    x=lerp(x,Math.min(92,bd+5),join);
+    y=lerp(y,34+lane*2.5,join);
+   }
+  }
   if(wide&&w.attack?.mode==="flank"&&w.attack.side===p.side&&lane===w.attack.lane&&bd<77&&p.detail.direction!=="center"){
    y=34+lane*(p.detail.width==="wide"?23:20);
   }
@@ -1339,7 +1354,11 @@
    const runner=front(q)&&(wing(q)||q.row===2)&&ahead>64&&angle<15&&
     depth(q,d)<=Math.max(facing,line)&&space>2.6&&clearance>2.3&&gain> -5;
    const timedRun=w?.runPlan?.owner===p.id&&w.runPlan.runner===q.id&&w.time<w.runPlan.until&&depth(q,d)<=line&&q.vx*d>1.3&&gain>5&&clearance>2.6&&space>3.2?7:0;
-   const arrivalBonus=runner?(q.row===2?9:1)+(dangerousCarrier(p)?5:0):0;
+   // Read the weak side when the nearest attacker draws the cover.
+   const weakSide=runner&&q.vx*d>1.3&&gain>1&&Math.abs(p.y-34)>5&&
+    (p.y-34)*(point.y-34)<0&&space>3.2&&clearance>2.6&&ahead>70;
+   const arrivalBonus=runner?(q.row===2?9:1)+(dangerousCarrier(p)?5:0)+
+    (weakSide?clamp((space-3)*1.45,0,6):0):0;
    const coveredNine=q.position==="ST"&&dangerousCarrier(q)&&ahead>62&&
     (space<5||clearance<3.5)?6:0;
    // A skilled wide attacker in a clear lane is a genuine scoring outlet,
