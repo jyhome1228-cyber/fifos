@@ -2,8 +2,8 @@
    reintroduce an edge stripe. Keep focus outlines, dividers and artwork. */
 @layer fe-controls {
  body.game {
-  --fe-surface-line:#cad7e2;
-  --fe-surface-selected:#173951;
+  --fe-surface-line:var(--fe-ui-line);
+  --fe-surface-selected:var(--fe-ui-action);
  }
 
  /* Series, class and edition filters share one filled selection. */
@@ -56,7 +56,7 @@
   outline:2px solid #3385bd;outline-offset:-2px;
  }
  body.game :is(.sp-tabs,.career-subnav,.training-tabs,.squad-filters,.tac-roster-filters) button {
-  border-bottom:0!important;
+  border:0!important;
  }
  body.game .sp-tabs button {padding-block:12px!important}
 
