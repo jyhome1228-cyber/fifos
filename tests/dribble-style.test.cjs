@@ -12,18 +12,21 @@ test("individual dribble preferences respond independently to skill and techniqu
  }
 });
 test("a beaten marker can recover upright or skid under load without a foul",()=>{
- const career=FIFOSCore.createCareer("엔진 QA",league,home.id,"transition-check-14");
- const fixture={home:home.id,away:away.id,round:1};
- const {frames}=FIFOSAI.run(home,away,career,fixture,FIFOSLineup.defaultPlan(home),"balanced",{},[],true);
+ // A change in an earlier attack can remove the duel from a full match.
  const kinds=new Set();
- for(const row of frames)for(const {challenge:c} of row){
-  if(!c?.wrongId)continue;
-  kinds.add(c.kind);
-  assert.equal(c.foul,false);
-  if(c.kind==="slip"){
-   assert.ok(c.load>.42&&c.fall);
-   assert.equal(c.victim,c.wrongId);
-  }else assert.ok(!c.fall);
+ for(let i=14;i<24&&kinds.size<2;i++){
+  const career=FIFOSCore.createCareer("엔진 QA",league,home.id,"transition-check-"+i);
+  const fixture={home:home.id,away:away.id,round:1};
+  const {frames}=FIFOSAI.run(home,away,career,fixture,FIFOSLineup.defaultPlan(home),"balanced",{},[],true);
+  for(const row of frames)for(const {challenge:c} of row){
+   if(!c?.wrongId)continue;
+   kinds.add(c.kind);
+   assert.equal(c.foul,false);
+   if(c.kind==="slip"){
+    assert.ok(c.load>.42&&c.fall);
+    assert.equal(c.victim,c.wrongId);
+   }else assert.ok(!c.fall);
+  }
  }
  assert.deepEqual(kinds,new Set(["slip","wrong-foot"]));
 });

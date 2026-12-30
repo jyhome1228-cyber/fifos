@@ -42,7 +42,7 @@ export function aerialPose(slot,release,scale,ball,rival){
  resetAerial(slot);
  const duel=release.aerial?.rivalId&&release.fromCross;
  // The challenger loads a fraction later or earlier depending on approach.
- const offset=duel?(release.aerial.offset??.043):.043;
+ const offset=duel?(release.aerial.offset??.043):(release.impact?.delay??.043);
  const power=release.header&&!rival?clamp(((release.pace??20)-14)/10,0,1):0;
  // Meet a driven delivery just before the apex. The marker has a separate jump clock.
  const t=release.age+(rival?offset:0);
@@ -97,7 +97,13 @@ export function aerialPose(slot,release,scale,ball,rival){
   const {nx,ny,strength}=release.impact,yaw=slot.root.rotation.y;
   const jolt=w*strength*smooth(0,.12,release.age)*(1-smooth(.16,.46,release.age));
   bones[0].rotateX(.30*jolt*(nx*Math.sin(yaw)+ny*Math.cos(yaw)));
-  bones[0].rotateZ(-.27*jolt*(nx*Math.cos(yaw)-ny*Math.sin(yaw)));
+  const across=nx*Math.cos(yaw)-ny*Math.sin(yaw);
+  const brace=land*w*strength;
+  bones[0].rotateZ(-.27*jolt*across);
+  // Counter-rotate the head and reach the far arm out for the landing.
+  bones[2].rotateZ(.12*jolt*across);
+  bones[across>0?11:6].rotateZ(.34*(jolt+.5*brace)*across);
+  bones[0].rotateX(.115*brace);
  }
  // Track the cross, then turn the shoulders and neck through the header.
  const angle=release.incomingYaw-(rival?release.aerial?.yaw:release.yaw);

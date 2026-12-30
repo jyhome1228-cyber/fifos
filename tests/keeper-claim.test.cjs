@@ -121,3 +121,35 @@ test("a descending cross that crosses the byline above the keeper stays a goal k
  assert.ok(!out.claim);
  assert.equal(r.teamMetrics[0].away.interceptions,0);
 });
+
+function secondBall({side="home",height=.86,vz=-3,punch=true,blocked=false}={}){
+ const w=S.run(home,away,{...options,endMinute:0}).world;
+ w.restart=null;
+ const d=side==="home"?1:-1,x=a=>d>0?a:105-a;
+ for(const p of w.players)Object.assign(p,{x:x(20+p.index*3),y:p.side===side?6:62,vx:0,vy:0,think:0});
+ const keeper=w.players.find(p=>!p.row&&p.side!==side);
+ const forward=w.players.find(p=>p.side===side&&p.row===3);
+ Object.assign(keeper,{x:x(103),y:34});
+ Object.assign(forward,{x:x(92),y:34,vx:d*4,runIn:5});
+ if(blocked)Object.assign(w.players.find(p=>p.row&&p.side!==side),{x:x(92.7),y:34});
+ w.ball={x:x(92.55),y:34,z:height,vx:-8*d,vy:0,vz,owner:null,side:keeper.side,
+  flight:{kind:"clearance",side:keeper.side,playerId:keeper.id,origin:{x:x(101),y:33},
+   age:.88,loft:punch,second:punch,punched:punch,rebound:!punch,deflected:!punch}};
+ return S.run(home,away,{...options,endMinute:1,previous:w,captureFrames:true}).frames[0][1];
+}
+for(const side of ["home","away"]){
+ test(side+" hits a falling punch or parry first time, without a phantom possession",()=>{
+  for(const punch of [true,false]){
+   const frame=secondBall({side,punch});
+   assert.equal(frame.release?.firstReturn,punch?"punch":"parry");
+   assert.ok(frame.release.volley&&frame.release.height>.18);
+   assert.equal(frame.ball.carrierId,null);
+   assert.equal(!!frame.release.secondEffort,!punch);
+  }
+  const low=secondBall({side,punch:false,height:0,vz:0});
+  assert.equal(low.release?.firstReturn,"parry");
+  assert.ok(low.release.secondEffort&&!low.release.volley);
+  assert.ok(!secondBall({side,vz:3}).release?.firstReturn);
+  assert.ok(!secondBall({side,blocked:true}).release?.firstReturn);
+ });
+}

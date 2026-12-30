@@ -407,7 +407,7 @@
    const rival=hit?.impact?.rivalId===p.id;
    let jump=0;
    if(claim&&(claim.event.keeperId===p.id||rival)){
-    const hang=hit.hang??.32,t=rival?claim.seconds+.043:claim.seconds;
+    const hang=hit.hang??.32,t=rival?claim.seconds+(hit.impact.delay??.043):claim.seconds;
     const peak=hit.hang==null?clamp((hit.height-2)*8,0,6):Math.min(6,49*hang*hang);
     if(hang>0)jump=peak*(rival?.72:1)*Math.max(0,1-(t/hang)**2);
    }else if((air||model.release?.header)&&(p.id===air?.rivalId||p.id===model.release.playerId)){

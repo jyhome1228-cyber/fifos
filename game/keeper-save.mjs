@@ -21,16 +21,19 @@ function claimPose(save,p,scale){
  const impact=c.impact,force=impact?.strength||0;
  const lateral=impact?impact.nx*Math.cos(c.yaw)-impact.ny*Math.sin(c.yaw):0;
  const frontal=impact?impact.nx*Math.sin(c.yaw)+impact.ny*Math.cos(c.yaw):0;
- const recoil=force*ease(0,.13,t)*(1-ease(.15,flight+.24,t));
+ // The torso gives on contact. Transfer the remaining load to the
+ // outside leg only once the trailing boot is close to the turf.
+ const recoil=force*ease(0,.12,t)*(1-ease(.15,flight+.18,t));
+ const brace=force*ease(flight-.06,flight+.065,t)*(1-ease(flight+.065,flight+.28,t));
  // Compress the plant leg and land with flexed knees. The other knee
  // leads the jump and the trailing boot is first back on the ground.
  const preload=ease(-flight-.17,-flight-.06,t)*(1-ease(-flight-.06,-flight+.015,t));
  const landing=ease(flight-.02,flight+.075,t)*(1-ease(flight+.075,flight+.25+.046*force,t));
  const load=ease(0,.18,flight);
- const bend=load*(.31*preload+(.185+flight*.36+force*.078)*landing)+clamp(1.27-height,0,.34)*ease(-.25,-.04,t)*(1-ease(.04,.42,t));
+ const bend=load*(.31*preload+(.185+flight*.36+force*.105)*landing)+clamp(1.27-height,0,.34)*ease(-.25,-.04,t)*(1-ease(.04,.42,t));
  const release=punch?0:ease(drop-.11,drop+.05,t);
  const weight=ease(-.55,-.25,t)*(1-(punch?ease(Math.max(.35,flight+.09),.68,t):ease(drop-.02,drop+.12,t)));
- const scan=c.secured?.34*Math.sin(2*Math.PI*ease(c.gather?.5:.84,c.hold-.18,t)):0;
+ const scan=!punch&&c.hold>.98?.34*Math.sin(2*Math.PI*ease(c.gather?.5:.84,c.hold-.18,t)):0;
  const yaw=c.yaw+turn(c.yaw,p.dir*Math.PI/2)*ease(.35,.9,t)+scan*.36;
  const x=(end.x-.5)*105,z=(end.y-.5)*68;
  const pull=ease(-.37,0,t)*(1-ease(.02,.43,t));
@@ -43,7 +46,8 @@ function claimPose(save,p,scale){
  const shift=pull*Math.min(1,.58/Math.max(.001,Math.hypot(dx,dz)));
  return {claim:true,scan,corner:c.corner,parry:punch,kind:2,gather:true,time:0,weight,roll:0,yaw,seconds:t,
   high,up:up*load,bend,release,offsetX:dx*shift,offsetZ:dz*shift,lift:peak*up,point:{x,y:c.height,z},
-  lead:lateral>.25?0:1,sway:recoil*lateral,rock:recoil*frontal,
+  lead:lateral>.25?0:1,sway:(recoil-.31*brace)*lateral,rock:recoil*frontal,
+  brace,landingSide:lateral,
   step:load*ease(flight-.11,flight,t)*(1-ease(flight,flight+.11+.05*force,t))};
 }
 
@@ -71,6 +75,7 @@ export function claimGloves(slot,pose,ball,radius,carrier){
   // the trailing leg accepts the weight, then settle onto both feet.
   const lead=i===pose.lead;
   const drive=lead?.62*up+.20*pose.step:-.13*up;
+  if(!lead)hip.rotateZ(.105*pose.brace*pose.landingSide);
   const fold=lead?.42*up+.24*pose.step:.54*up;
   hip.rotateX(-bend-drive);
   knee.rotateX(2*bend+fold);
@@ -80,8 +85,8 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  root.position.y+=.768*scale*(Math.cos(.27+bend)-Math.cos(.27));
  const snap=parry?ease(0,.09,t)*(1-ease(.09,.32,t)):0;
  // Wind up for the punch, then pull the elbows in around a catch.
- const wind=pose.corner&&parry?ease(-.29,-.14,t)*(1-ease(-.14,0,t)):0;
- const cradle=pose.corner&&!parry?ease(.04,.39,t)*(1-ease(.56,.96,t)):0;
+ const wind=parry?ease(-.29,-.14,t)*(1-ease(-.14,0,t)):0;
+ const cradle=!parry?ease(.04,.39,t)*(1-ease(.56,.96,t)):0;
  spine.rotateX(-.12*wind+.085*cradle);
  head.rotateX(.07*wind-.04*cradle);
  spine.rotateX(.45*bend+.14*snap+.055*up-.23*pose.rock);
@@ -101,7 +106,8 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  if(parry){
   target.y+=.14*snap;
   target.z+=.20*snap-.115-.075*wind;
-  if(pose.corner)target.y+=.065*snap-.12*wind;
+  target.y+=.065*snap-.12*wind;
+  target.x+=.09*pose.sway*snap;
  }else if(cradle){
   target.z-=.057*cradle;target.y+=.05*cradle;
  }else if(pose.release){
