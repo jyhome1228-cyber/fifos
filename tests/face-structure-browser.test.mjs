@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 
 const device=process.env.FACE_QA_DEVICE||'pc',mobile=device==='mobile';
@@ -8,6 +8,43 @@ const url=process.env.FACE_QA_URL||'https://forzaeleven.com/game/';
 const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'no-preference'});
 const prefix='face-qa-'+device,errors=[],crashes=[],serverErrors=[],matches=[],captures=[];
+// Pages publishes independently of the browser job. The previous release
+// can still contain every historical face and audio marker.
+const entry=['match-display.js','match-view.js','spatial-engine.js'];
+const expected=new Map(),received=new Set();
+for(const [file,names] of [
+ ['index.html',entry],
+ ['match-display.js',['match-3d.mjs']],
+ ['match-3d.mjs',['keeper-save.mjs','duel-pose.mjs','receive-pose.mjs']]
+]){
+ const source=readFileSync(new URL('../game/'+file,import.meta.url),'utf8');
+ for(const name of names){
+  const literal=name+'?v=',start=source.indexOf(literal);
+  assert.ok(start>=0,'missing version for '+name);
+  expected.set(name,source.slice(start).split(/["'\s]/,1)[0]);
+ }
+}
+page.on('response',response=>{
+ const resource=new URL(response.url());
+ if(!response.ok()||resource.origin!==new URL(url).origin)return;
+ const name=resource.pathname.split('/').pop();
+ if(expected.get(name)===name+resource.search)received.add(name);
+});
+async function openCurrentBuild(){
+ const target=new URL(url);
+ for(let i=0;i<30;i++){
+  target.searchParams.set('match-qa',String(Date.now()));
+  const res=await page.request.get(target.href,{timeout:15000});
+  const html=res.ok()?await res.text():'';
+  await res.dispose();
+  if(entry.every(name=>html.includes(expected.get(name)+'"'))){
+   await page.goto(target.href,{waitUntil:'domcontentloaded'});
+   return;
+  }
+  await page.waitForTimeout(8000);
+ }
+ throw Error('Timed out waiting for deployed game scripts from this revision');
+}
 page.on('pageerror',e=>errors.push(String(e)));
 page.on('crash',()=>crashes.push('page crash'));
 page.on('response',r=>{if(r.status()>=500&&r.url().startsWith(new URL(url).origin))serverErrors.push({status:r.status(),url:r.url()});});
@@ -21,7 +58,7 @@ async function dismissPrize(){
  if(await later.isVisible())await later.click();
 }
 try{
- await page.goto(url,{waitUntil:'domcontentloaded'});
+ await openCurrentBuild();
  // Public deployed game, fresh isolated local browser storage. Never use
  // or edit a real member's cloud save. The game generates all match events.
  const version=await page.locator('script[src*="match-display.js?v="]').getAttribute('src');
@@ -89,6 +126,10 @@ try{
   await click('[data-action="prematch-next"]');
   await click('[data-action="prematch-kickoff"]');
   await active();
+  if(match===1){
+   assert.deepEqual([...expected.keys()].filter(name=>!received.has(name)),[],'live engine and animation revisions');
+   console.log('MATCH_BUILD '+JSON.stringify(Object.fromEntries(expected)));
+  }
   await page.waitForFunction(()=>Number(document.querySelector('#broadcast-pitch3d')?.dataset.fps)>0,null,{timeout:60000});
   const first=await host.evaluate(e=>({...e.dataset}));
   assert.ok(Number(first.draws)>0&&Number(first.triangles)>0);
