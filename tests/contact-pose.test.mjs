@@ -239,3 +239,16 @@ test('a body block rolls onto either flank before the recovery step',()=>{
  }
  assert.ok(lean[0]*lean[1]<-.05);
 });
+
+test('an imminent shot keeps the checked backswing and takes over before impact',()=>{
+ stride('Jog',3);
+ const cue={fakeFoot:'L',exit:1,age:.19};
+ function sample(age,duel){
+  strikePose(slot,{kind:'shot',foot:'L',age,x:.5,y:.5,yaw:0},duel,1.16);
+  const result=snapshot();
+  resetStrike(slot);
+  return result;
+ }
+ assert.notDeepEqual(sample(-.37,cue),sample(-.37,null));
+ for(const age of [-.20,-.15,0])assert.deepEqual(sample(age,cue),sample(age,null));
+});

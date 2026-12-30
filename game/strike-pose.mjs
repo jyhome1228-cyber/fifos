@@ -18,7 +18,10 @@ export function resetStrike(slot){
 }
 export function strikePose(slot,strike,duel,scale){
  resetStrike(slot);
- const fake=!strike&&duel?.fakeFoot;
+ // A shot preview can arrive while the player is still selling a fake.
+ // Blend back into the real wind-up before its final plant.
+ const fake=duel?.fakeFoot&&(!strike||strike.age<-.20)?duel.fakeFoot:null;
+ const mix=fake&&strike?1-ramp(-.35,-.20,strike.age):1;
  const pass=strike?.kind==='pass';
  if(!fake&&(!strike||strike.header||strike.volley||strike.restart||pass&&!strike.through))return;
  const t=fake?duel.age-.245:strike.age;
@@ -27,9 +30,10 @@ export function strikePose(slot,strike,duel,scale){
  rig.used=true;rig.start.copy(slot.root.position);
  for(let i=0;i<j.length;i++)rig.base[i].copy(j[i].quaternion);
  const sign=(fake||strike.foot)==='L'?-1:1,k=sign<0?3:0,s=3-k;
- const brace=ramp(fake?-.245:pass?-.23:-.31,-.085,t)*(1-ramp(.048,pass?.20:.28,t));
+ const plantTime=fake&&strike?strike.age+(t-strike.age)*mix:t;
+ const brace=ramp(fake&&!strike?-.245:pass?-.23:-.31,-.085,plantTime)*(1-ramp(.048,pass?.20:.28,plantTime));
  const load=ramp(fake?-.245:-.39,-.17,t)*(1-ramp(-.14,.004,t));
- const follow=ramp(-.018,.125,t)*(1-ramp(.16,.435,t));
+ const follow=mix*ramp(-.018,.125,t)*(1-ramp(.16,.435,t));
  const power=!!(strike?.longRange||strike?.farDrive);
  const curl=!!strike?.curl;
  const bend=(power?.18:pass?.078:.128)*brace;
@@ -42,8 +46,8 @@ export function strikePose(slot,strike,duel,scale){
  if(fake){
   // A checked swing never samples the impact frame. Tuck the heel,
   // arrest the shin and open the instep into the selected exit.
-  const check=ramp(-.245,-.11,t)*(1-ramp(.055,.29,t));
-  const hook=ramp(-.095,.055,t)*(1-ramp(.07,.34,t));
+  const check=mix*ramp(-.245,-.11,t)*(1-ramp(.055,.29,t));
+  const hook=mix*ramp(-.095,.055,t)*(1-ramp(.07,.34,t));
   j[k].quaternion.slerp(q.setFromAxisAngle(axis,Math.PI+.33-.92*hook),check*.89);
   j[k+1].quaternion.slerp(q.setFromAxisAngle(axis,1.48-1.02*hook),check);
   j[k+2].quaternion.slerp(q.setFromAxisAngle(axis,-1.72),check);
@@ -79,13 +83,13 @@ export function strikePose(slot,strike,duel,scale){
  const floor=m[13]+Math.min(-.022*m[5]+.025*m[9]-.013*scale,.068*m[5]+.139*m[9]-.005*scale,.225*m[5]+.012*m[9]-.008*scale);
  const root=slot.root.position;
  root.y+=clamp(.005-floor,-.145,.105)*brace;
- if(fake||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
+ if(fake&&!strike||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
  // Target a spot just behind the ball, independent of frame rate or
  // camera. Limit translation when a fast first-time strike is out of reach.
  const x=Math.sin(strike.yaw),z=Math.cos(strike.yaw);
  const back=(pass?.32:.37)*scale,side=sign*(curl?.285:.242)*scale;
  const dx=(strike.x-.5)*105-back*x+side*z-toe.x;
  const dz=(strike.y-.5)*68-back*z-side*x-toe.z;
- const lock=brace*(1-ramp(.03,.17,t))*Math.min(1,.235/Math.max(.001,Math.hypot(dx,dz)));
+ const lock=(fake?1-mix:1)*brace*(1-ramp(.03,.17,t))*Math.min(1,.235/Math.max(.001,Math.hypot(dx,dz)));
  root.x+=dx*lock;root.z+=dz*lock;
 }
