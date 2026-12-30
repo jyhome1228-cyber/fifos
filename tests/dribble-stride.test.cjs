@@ -78,3 +78,18 @@ for(const dir of [1,-1])test('wing '+dir+': an early knock-on needs pace, contro
  assert.equal(early({blocked:true}),0);
  assert.equal(early({approach:'possession'}),0);
 });
+
+for(const dir of [1,-1])test('continuous carry '+dir+' builds speed across touches and brakes on approach',()=>{
+ const {w,carrier}=setup(dir);
+ carrier.hold=.22;
+ const packet=run(w).frames[0];
+ const speeds=packet.slice(0,21).map(f=>{
+  assert.equal(f.ball.carrierId,carrier.id);
+  const p=point(f,carrier.id);
+  return Math.hypot(p.vx*S.W,p.vy*S.H);
+ });
+ const mean=arr=>arr.reduce((s,v)=>s+v)/arr.length;
+ assert.ok(mean(speeds.slice(9,15))>mean(speeds.slice(1,4))+.45);
+ assert.ok(Math.max(...speeds)<7.1);
+ assert.ok(speeds[20]<speeds[14]-.9);
+});

@@ -966,7 +966,7 @@
    if(won)challenge.slideWin=glide;
    else challenge.slideMiss=glide;
   }
-  if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.keeperHeader?"골키퍼 헤더":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
+  if(release?.header&&release.age>=-.15&&release.age<=.34&&!restart&&!e)phase=release.keeperHeader?"골키퍼 헤더":release.relay?"헤더 연결":release.cross?"크로스 · 헤더 슈팅":"헤더 슈팅";
   else if(release?.chip&&!restart&&!e&&release.age>=-.14)phase="1대1 칩슛";
   else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase=release.shotSkill==="scissorsKick"?"시저스 킥":release.shotSkill==="bicycle"?"바이시클 킥":"발리 슈팅";
   else if(release?.aerial&&!restart&&!e&&release.age>=-.34&&release.age<.4)

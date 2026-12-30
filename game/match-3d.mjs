@@ -18,7 +18,7 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3-faceuv1-headwrap2-fra-lower-live1-ita34live2-ger34live1';
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
-import {contactPose,resetContact} from './contact-pose.mjs?v=flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {contactPose,resetContact} from './contact-pose.mjs?v=drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
@@ -27,7 +27,7 @@ import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
 import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
-import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
+import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
 import {finishKit} from './kit-finish.mjs?v=1-volley43-detail65';
@@ -752,7 +752,18 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  const mobile=auto&&touchScreen();
  const mobileCap=(w,h)=>mobile?Math.min(1.15,Math.sqrt(420000/Math.max(1,w*h))):Infinity;
  let compact=auto&&(mobile||guarded||host.clientWidth<640||!initial.antialias);
- let stableWindows=0,slowWindows=0,pressure=0;
+ let stableWindows=0,slowWindows=0,pressure=0,recoverUntil=0,overruns=0;
+ // Respond to repeated stalls before the next statistical window. Keep
+ // reporting the raw timings, including every slow frame that triggered it.
+ function backOff(now){
+  if(!auto)return;
+  recoverUntil=now+2200;highQuality=false;
+  if(!ordinaryRatio){
+   const lower=Math.min(pixelRatio*.81,renderBudget(width,true));
+   const next=Math.max(Math.min(pixelRatio,420/width),lower);
+   if(next<pixelRatio-.025)pendingRatio=next;
+  }
+ }
  let lastStaging=null,lastCheer=0,lastMinute=0,mode='broadcast',zoom=1,lastDraw=-Infinity,lastSampleTime=null,lastModel=null,lastOwnHome=true,lastClock=null,lastWall=null,metricAt=0,frameTimes=[],rendered=0,pixelRatio=0;
  let fallbackGPU=false;
  let ordinaryRatio=0,clearUntil=-1;
@@ -764,6 +775,17 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  // One compressed face per selected match identity. Queue fitting off the
  // draw path and discard stale work after a substitution or renderer reset.
  const library=new Map(),fitQueue=[];
+ // Decode a single close-up asset at a time. A cut to a goal huddle
+ // should never start several large image decodes on the same frame.
+ let decodeTail=Promise.resolve();
+ function queueFace(id){
+  const job=decodeTail.then(()=>{
+   if(disposed)return;
+   return loadFace(id,faceAbort.signal);
+  });
+  decodeTail=job.then(()=>{},()=>{});
+  return job;
+ }
  let pilotRefreshPaused=null,scheduled=false,fitHandle=0;
  const faceAbort=new AbortController();
  function scheduleFit(){
@@ -801,8 +823,11 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
   if(!look.faceId||slot.faceRequested===look)return;
   slot.faceRequested=look;
   const id=look.faceId;
-  if(!library.has(id))library.set(id,loadFace(id,faceAbort.signal).then(({image,data})=>{
-   if(disposed)return;
+  if(!library.has(id))library.set(id,queueFace(id).then(result=>{
+   if(disposed||!result)return;
+   const {image,data}=result;
+   // Geometry fitting only uses the vertex arrays after decode.
+   data.image=null;
    const map=collect(new T.Texture(image));
    map.flipY=false;map.colorSpace=T.SRGBColorSpace;
    map.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
@@ -1084,6 +1109,14 @@ function applyConstants(avatar,constants){
  }
  try{
   pilotRefreshPaused=refreshPaused;
+  // Finish the compact worker before allocating a new drawing buffer.
+  // Otherwise kickoff overlaps its CPU canvases with the GL context and
+  // the local fallback may paint the same grass a second time.
+  if(compact){
+   sharedPaint=await takeStadium(prepareStadium(colors,true),1800);
+   if(stopped()){dispose();return null;}
+  }
+  const paintedCompact=compact;
   // Allocate the backing store before requesting WebGL. Resizing a live
   // context here can wait on every previously queued upload and paint.
   const surface=document.createElement('canvas');
@@ -1111,7 +1144,7 @@ function applyConstants(avatar,constants){
    // Synchronize it before Three caches the initial rendering state.
    context.viewport(0,0,surface.width,surface.height);
   }
-  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost,mobile&&!software&&!severe,!!software);
+  if(auto)budget=frameBudget(context,software?1200:750,lost,!software&&!severe&&(!guarded||mobile),!!software);
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // A loss during stadium decoding must cancel the pending mount too.
   surface.addEventListener('webglcontextlost',lost);
@@ -1124,13 +1157,15 @@ function applyConstants(avatar,constants){
   await yieldTask();
   if(stopped()){dispose();return null;}
   scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.3,400);updateCamera=matchCamera(camera);
-  sharedPaint=await takeStadium(prepareStadium(colors,compact));
+  if(!paintedCompact)sharedPaint=await takeStadium(prepareStadium(colors,compact));
   if(stopped()){dispose();return null;}
   stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene,host._fixtureWeather,stands.userData.poles);
   supply=pitchSupply(scene,ball);
   const turfFX=globalThis.ForzaWeather?.contacts?.(T,scene,host,compact);
   const weatherFrame=globalThis.ForzaWeather?.mount(T,scene,ball,host,compact);
-  resources.add(lightTurf(stands.userData.turf,host._fixtureWeather,compact));
+  // The CPU rasterizer already has the painted grass and the weather
+  // shader. Skip the per-pixel blade normal and specular pass there.
+  if(!software)resources.add(lightTurf(stands.userData.turf,host._fixtureWeather,compact));
   // The pitch and stands never move. Shadow projection updates each visible
   // avatar's complete rig after posing. Avoid a second traversal of all 25
   // rigs in WebGLRenderer.render(), including the ones outside the camera.
@@ -1596,6 +1631,7 @@ function applyConstants(avatar,constants){
   let blockedAt=null;
   function waitingGPU(now){
    if(!budget?.busy(now)){
+    if(blockedAt!==null&&now-blockedAt>72&&now>=recoverUntil)backOff(now);
     blockedAt=null;
     return false;
    }
@@ -1618,11 +1654,12 @@ function applyConstants(avatar,constants){
    if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||now-lastDraw<15))return;
    if(!force&&!forceFrame&&!paused&&waitingGPU(now))return;
    const drawStarted=performance.now();
+   const recoveringGPU=auto&&drawStarted<recoverUntil;
    if(pendingLooks.size){
     const deadline=performance.now()+2;
     for(const [slot,apply] of pendingLooks){
      pendingLooks.delete(slot);apply();
-     if(performance.now()>=deadline)break;
+     if(recoveringGPU||compact||performance.now()>=deadline)break;
     }
     if(paused&&pendingLooks.size)refreshPaused();
    }
@@ -1834,14 +1871,15 @@ function applyConstants(avatar,constants){
     const finishing=scorer===p&&model.release?.kind==="shot"&&!model.release.header&&model.release.age+cheer/1000<.43;
     const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
     const tackling=challenge?.id===p.id&&challenge.poke!==false&&
-     (challenge.stride==null||challenge.age<(challenge.slideMiss?.84:challenge.slideWin?.57:.55));
+     (challenge.stride==null||challenge.age<(challenge.slideMiss||challenge.slide&&challenge.kind==="missed-tackle"?.84:challenge.slideWin||challenge.slide?.57:.55));
     // Slide through a missed interception only when the defender had
     // momentum. The runner stays upright and keeps possession.
-    const chaseSlide=tackling&&challenge.slideMiss&&challenge.age<.84&&!release&&p.id!==b.carrierId;
+    const chaseSlide=tackling&&(challenge.slideMiss||challenge.slide&&challenge.kind==="missed-tackle")&&challenge.age<.84&&!release&&p.id!==b.carrierId;
     const ballSlide=tackling&&challenge.kind==="tackle"&&!challenge.foul&&
      challenge.slideWin&&challenge.age<.57&&!model.restart;
     const sliding=tackling&&(challenge.slide||chaseSlide||ballSlide);
-    const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id;
+    const falling=(challenge?.fall??challenge?.slide)&&challenge.victim===p.id&&
+     (challenge.kind!=="landing"||challenge.age>=0);
     const appealing=challenge?.foul&&challenge.appealId===p.id&&challenge.age>=.5&&
      challenge.age<1.23&&!model.restart&&!scorer&&!release&&!falling&&!sliding;
     const missed=tackling&&(challenge.kind==="missed-tackle"||challenge.kind==="checked-reach");
@@ -2207,7 +2245,7 @@ function applyConstants(avatar,constants){
     const hold=slot.skin.geometry===slot.shapes.high&&!fresh?.90:1;
     const close=pixels>=(software?235:165)*hold||(!software&&mode!=='wide'&&slowWindows<2&&pixels>(featured?58:highQuality?72:96)*hold);
     // Avoid medium meshes on tiny subjects even when they have possession.
-    const medium=detail&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
+    const medium=detail&&(!recoveringGPU||featured)&&(!options.orderPending||featured||highQuality)&&(!software||featured&&!severe)&&(!(software||auto&&severe)||pixels>=(featured?23:42));
     const mainFace=p.id===(scorer?.id??focusId);
     // Small screens can put the entire huddle below the normal LOD threshold.
     const portraitShot=!options.medical&&mainFace&&
@@ -2250,7 +2288,7 @@ function applyConstants(avatar,constants){
     const geo=customHead|| (mate?portraitGeometry(slot,p.cheerSlot):portraitShot?portraitGeometry(slot):close?slot.shapes.high:medium?slot.shapes.medium:slot.shapes.low);
     if(mate||portraitShot){portraitFaces++;if(slot.look?.identity)identityFaces++;}
     if(slot.skin.geometry!==geo)slot.skin.geometry=geo;
-    const stagger=budget&&(!detail||options.orderPending||severe&&pixels<36)&&!featured&&!slot.action&&p!==marker;
+    const stagger=budget&&(!detail||options.orderPending||(severe||recoveringGPU)&&pixels<44)&&!featured&&!slot.action&&p!==marker;
     if(force||forceFrame||fresh||(driving||breaking)&&!sameClock||preparing||p.cheer||visibleRegret||keeper||throwing||slot.action||
        (stagger?backgroundGaitDue(now,slot.nextPose,rendered,i,mode==='wide'):now>=slot.nextPose)){
      gaitWeights(preparing&&pk.crouch>.1?0:keeper?.claim?slot.runSpeed*(1-keeper.weight):slot.runSpeed,slot.weights);
@@ -2279,7 +2317,7 @@ function applyConstants(avatar,constants){
       slot.gathered=false;
      }
      slot.mixer.update(0);// Stagger distant rigs so they do not all refresh on one frame.
-     const distant=(software||guarded||auto&&severe)&&!featured&&pixels<27;
+     const distant=(software||guarded||auto&&severe||recoveringGPU)&&!featured&&pixels<(recoveringGPU?44:27);
      slot.nextPose=now+(distant?48+(i%5)*6:slot.runSpeed>2.5&&detail?0:mode==='wide'?42:carrier||detail?14:25);
     }
     // Track the incoming pass with the eyes and shoulders before the hips
@@ -3035,6 +3073,10 @@ function applyConstants(avatar,constants){
    budget?.mark(after);
    // Distinguish pose/texture preparation, draw submission and GPU
    // fence/flush cost. Maxima are reported with the existing FPS window.
+   if(auto&&!forceFrame&&!paused&&!sameClock&&!reviewBreak&&!ordinaryRatio){
+    overruns=(after-drawStarted>42||now-lastDraw>88&&rendered)?overruns+1:0;
+    if(overruns>=2&&now>=recoverUntil){backOff(now);overruns=0;}
+   }
    peakPrep=Math.max(peakPrep,submitStarted-drawStarted);
    peakSubmit=Math.max(peakSubmit,after-submitStarted);
    peakFence=Math.max(peakFence,performance.now()-after);
@@ -3100,7 +3142,7 @@ function applyConstants(avatar,constants){
       const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
       const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,
        adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
-      if(Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
+      if(!pendingRatio&&(!recoveringGPU||next<pixelRatio)&&Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
      }
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);
      host.dataset.prepMaxMs=peakPrep.toFixed(1);host.dataset.submitMaxMs=peakSubmit.toFixed(1);host.dataset.fenceMaxMs=peakFence.toFixed(1);host.dataset.resizeMaxMs=peakResize.toFixed(1);
