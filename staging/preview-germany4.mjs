@@ -29,7 +29,15 @@ const overrides={
  'game/world-season.js':[
  ['["FRA3","FRA4","ITA3","ITA4"].includes(l.id)','["FRA3","FRA4","ITA3","ITA4","GER3","GER4"].includes(l.id)'],
  ['worldMembership:next,franceCupExpanded:true,italyCupTierCount:4,season:','worldMembership:next,franceCupExpanded:true,italyCupTierCount:4,germanyCupTierCount:4,season:']],
- 'game/club-theme.css':[['#game-app[data-club-theme="true"] .broadcast-topbar .competition-mark:is([src*="ITA3.svg"],[src*="ITA4.svg"]){filter:none}','#game-app[data-club-theme="true"] .broadcast-topbar .competition-mark:is([src*="ITA3.svg"],[src*="ITA4.svg"],[src*="GER3.svg"],[src*="GER4.svg"]){filter:none}']],
+ 'game/club-theme.css':[
+ ['#game-app .night-mark{filter:brightness(0) invert(1);background:transparent!important}', '#game-app .night-mark{filter:brightness(0) invert(1);background:transparent!important}\n#game-app .night-mark:is([src*="/leagues/GER3.svg"],[src*="/leagues/GER4.svg"]){filter:none}'],
+ ['#game-app[data-club-theme="true"] .broadcast-topbar .competition-mark:is([src*="ITA3.svg"],[src*="ITA4.svg"]){filter:none}','#game-app[data-club-theme="true"] .broadcast-topbar .competition-mark:is([src*="ITA3.svg"],[src*="ITA4.svg"],[src*="GER3.svg"],[src*="GER4.svg"]){filter:none}']],
+ 'game/air.css':[
+ ['#crown-show .cup-night-mark{background:transparent;object-fit:contain;padding:0;border:0;box-shadow:none;filter:brightness(0) invert(1)}','#crown-show .cup-night-mark{background:transparent;object-fit:contain;padding:0;border:0;box-shadow:none;filter:brightness(0) invert(1)}\n#game-app #crown-show .cup-night-mark:is([src*="/crests/GER3-"],[src*="/crests/GER4-"]){filter:none}']
+ ],
+ 'game/special-competition-ui.css':[
+ ['#game-app .sp-hub-card .sp-hub-brand{width:min(186px,58%);height:50px;margin:0 0 10px}', '#game-app .pm-fixture-label .pm-league-logo.night-mark:is([src*="/leagues/GER3.svg"],[src*="/leagues/GER4.svg"]){filter:none!important}\n#game-app .sp-hub-card .sp-hub-brand{width:min(186px,58%);height:50px;margin:0 0 10px}']
+ ],
  'game/matchday-ui.css':[
  ['#game-app .broadcast-shell .broadcast-topbar .competition-mark{width:74px;height:22px}', '#game-app .broadcast-shell .broadcast-topbar .competition-mark{width:74px;height:22px}\n#game-app .broadcast-shell .broadcast-topbar .competition-mark:is([src*="GER3.svg"],[src*="GER4.svg"]){width:24px;height:24px}'],
  ['#game-app .broadcast-shell .broadcast-topbar .competition-mark{display:none}', '#game-app .broadcast-shell .broadcast-topbar .competition-mark{display:none}\n #game-app .broadcast-shell .broadcast-topbar .competition-mark:is([src*="GER3.svg"],[src*="GER4.svg"]){display:block;width:18px;height:18px}']

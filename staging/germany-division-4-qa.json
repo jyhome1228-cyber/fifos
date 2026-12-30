@@ -1,0 +1,1522 @@
+{
+  "qaDate": "2026-12-30",
+  "baseSnapshot": "3b058c0851deaf6f0f75c90abc03f60787ae9434",
+  "concurrentGameSnapshotReviewed": "bd0e5daa75e33dbfdfb22769361a4b6db6e20e95",
+  "assetsCommit": "47ff28cfe34de9a2352a14e97614ea6c04af5976",
+  "activation": {
+    "GER3": false,
+    "GER4": false,
+    "productionRegistryChanged": false,
+    "liveSaveChanged": false
+  },
+  "assets": {
+    "clubs": 16,
+    "players": 432,
+    "portraitSheets": 48,
+    "crestVariants": 32,
+    "replacements": [
+      {
+        "id": "GER4-B-03",
+        "path": "public/assets/players/ger4/B-01.webp",
+        "appearance": {
+          "haircut": 15,
+          "hairStyle": "twists",
+          "facialHair": "moustache",
+          "bald": false,
+          "skinRgb": [
+            138,
+            98,
+            88
+          ],
+          "hairRgb": [
+            32,
+            31,
+            33
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      },
+      {
+        "id": "GER4-B-24",
+        "path": "public/assets/players/ger4/B-03.webp",
+        "appearance": {
+          "haircut": 2,
+          "hairStyle": "left part",
+          "facialHair": "clean shaven",
+          "bald": false,
+          "skinRgb": [
+            181,
+            136,
+            118
+          ],
+          "hairRgb": [
+            48,
+            42,
+            43
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      },
+      {
+        "id": "GER4-C-12",
+        "path": "public/assets/players/ger4/C-02.webp",
+        "appearance": {
+          "haircut": 5,
+          "hairStyle": "swept",
+          "facialHair": "moustache",
+          "bald": false,
+          "skinRgb": [
+            202,
+            148,
+            139
+          ],
+          "hairRgb": [
+            132,
+            103,
+            82
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      },
+      {
+        "id": "GER4-G-19",
+        "path": "public/assets/players/ger4/G-03.webp",
+        "appearance": {
+          "haircut": 13,
+          "hairStyle": "cornrows",
+          "facialHair": "clean shaven",
+          "bald": false,
+          "skinRgb": [
+            146,
+            109,
+            102
+          ],
+          "hairRgb": [
+            59,
+            55,
+            57
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      },
+      {
+        "id": "GER4-I-02",
+        "path": "public/assets/players/ger4/I-01.webp",
+        "appearance": {
+          "haircut": 19,
+          "hairStyle": "bob",
+          "facialHair": "light stubble",
+          "bald": false,
+          "skinRgb": [
+            197,
+            145,
+            132
+          ],
+          "hairRgb": [
+            84,
+            65,
+            56
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      },
+      {
+        "id": "GER4-J-25",
+        "path": "public/assets/players/ger4/J-03.webp",
+        "appearance": {
+          "haircut": 7,
+          "hairStyle": "curls",
+          "facialHair": "clean shaven",
+          "bald": false,
+          "skinRgb": [
+            186,
+            133,
+            117
+          ],
+          "hairRgb": [
+            98,
+            66,
+            41
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      },
+      {
+        "id": "GER4-L-03",
+        "path": "public/assets/players/ger4/L-01.webp",
+        "appearance": {
+          "haircut": 8,
+          "hairStyle": "afro",
+          "facialHair": "short beard",
+          "bald": false,
+          "skinRgb": [
+            121,
+            99,
+            100
+          ],
+          "hairRgb": [
+            25,
+            25,
+            24
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      },
+      {
+        "id": "GER4-M-12",
+        "path": "public/assets/players/ger4/M-02.webp",
+        "appearance": {
+          "haircut": 7,
+          "hairStyle": "curls",
+          "facialHair": "moustache",
+          "bald": false,
+          "skinRgb": [
+            192,
+            142,
+            128
+          ],
+          "hairRgb": [
+            78,
+            56,
+            44
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      },
+      {
+        "id": "GER4-N-08",
+        "path": "public/assets/players/ger4/N-01.webp",
+        "appearance": {
+          "haircut": 1,
+          "hairStyle": "crew",
+          "facialHair": "light stubble",
+          "bald": false,
+          "skinRgb": [
+            213,
+            168,
+            152
+          ],
+          "hairRgb": [
+            113,
+            94,
+            78
+          ],
+          "source": "GER4_QA_CARD_VISUAL_REVIEW_AND_PALETTE_SAMPLE"
+        }
+      }
+    ],
+    "leagueLogo": "public/assets/brand/leagues/GER4.svg",
+    "trophy": "public/assets/brand/trophies/GER4-3D.webp"
+  },
+  "portraitAudit": {
+    "reviewedPlayers": 432,
+    "alphaFlagsBefore": 0,
+    "alphaFlagsAfter": 0,
+    "highestCorrelationBefore": 0.901,
+    "highestCorrelationAfter": 0.895,
+    "screeningCandidatePairsBefore": 1208,
+    "screeningCandidatePairsAfter": 1202,
+    "threshold": 0.74,
+    "visualPairReviewCount": 100,
+    "notBiometricIdentification": true,
+    "limitations": "Grayscale similarity also reflects pose/lighting/hair. Similar-looking players cannot be guaranteed absent."
+  },
+  "tests": {
+    "clubPlanPassed": 33,
+    "clubPlanFailed": 0,
+    "fullDataIntegrityPassed": true,
+    "allClubSeasons": [
+      {
+        "team": "GER4-A",
+        "rank": 12,
+        "nextLeague": "GER4",
+        "cupChampion": "GER3-K",
+        "nextOpener": [
+          4,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-A",
+            "away": "GER4-G",
+            "homeGoals": 1,
+            "awayGoals": 1,
+            "winner": "GER3-A",
+            "penalties": true
+          },
+          {
+            "home": "GER3-D",
+            "away": "GER4-H",
+            "homeGoals": 0,
+            "awayGoals": 1,
+            "winner": "GER4-H",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-B",
+        "rank": 8,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          3
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-B",
+            "away": "GER4-K",
+            "homeGoals": 1,
+            "awayGoals": 1,
+            "winner": "GER4-K",
+            "penalties": true
+          },
+          {
+            "home": "GER3-J",
+            "away": "GER4-M",
+            "homeGoals": 2,
+            "awayGoals": 3,
+            "winner": "GER4-M",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-C",
+        "rank": 6,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-A",
+            "away": "GER4-P",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-A",
+            "penalties": false
+          },
+          {
+            "home": "GER3-L",
+            "away": "GER4-J",
+            "homeGoals": 4,
+            "awayGoals": 1,
+            "winner": "GER3-L",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-D",
+        "rank": 16,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-F",
+        "nextOpener": [
+          1,
+          2
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-C",
+            "away": "GER4-E",
+            "homeGoals": 1,
+            "awayGoals": 0,
+            "winner": "GER3-C",
+            "penalties": false
+          },
+          {
+            "home": "GER3-D",
+            "away": "GER4-G",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-D",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-E",
+        "rank": 12,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-F",
+        "nextOpener": [
+          1,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-L",
+            "away": "GER4-M",
+            "homeGoals": 3,
+            "awayGoals": 0,
+            "winner": "GER3-L",
+            "penalties": false
+          },
+          {
+            "home": "GER3-I",
+            "away": "GER4-F",
+            "homeGoals": 3,
+            "awayGoals": 0,
+            "winner": "GER3-I",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-F",
+        "rank": 10,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-B",
+            "away": "GER4-E",
+            "homeGoals": 0,
+            "awayGoals": 0,
+            "winner": "GER4-E",
+            "penalties": true
+          },
+          {
+            "home": "GER3-H",
+            "away": "GER4-G",
+            "homeGoals": 1,
+            "awayGoals": 1,
+            "winner": "GER3-H",
+            "penalties": true
+          }
+        ]
+      },
+      {
+        "team": "GER4-G",
+        "rank": 3,
+        "nextLeague": "GER4",
+        "cupChampion": "GER2-D",
+        "nextOpener": [
+          5,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-A",
+            "away": "GER4-L",
+            "homeGoals": 6,
+            "awayGoals": 2,
+            "winner": "GER3-A",
+            "penalties": false
+          },
+          {
+            "home": "GER3-O",
+            "away": "GER4-G",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-O",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-H",
+        "rank": 16,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          2,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-H",
+            "away": "GER4-E",
+            "homeGoals": 2,
+            "awayGoals": 0,
+            "winner": "GER3-H",
+            "penalties": false
+          },
+          {
+            "home": "GER3-D",
+            "away": "GER4-A",
+            "homeGoals": 1,
+            "awayGoals": 0,
+            "winner": "GER3-D",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-I",
+        "rank": 9,
+        "nextLeague": "GER4",
+        "cupChampion": "GER2-I",
+        "nextOpener": [
+          2,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-G",
+            "away": "GER4-D",
+            "homeGoals": 6,
+            "awayGoals": 3,
+            "winner": "GER3-G",
+            "penalties": false
+          },
+          {
+            "home": "GER3-A",
+            "away": "GER4-N",
+            "homeGoals": 0,
+            "awayGoals": 0,
+            "winner": "GER4-N",
+            "penalties": true
+          }
+        ]
+      },
+      {
+        "team": "GER4-J",
+        "rank": 5,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-J",
+            "away": "GER4-D",
+            "homeGoals": 2,
+            "awayGoals": 4,
+            "winner": "GER4-D",
+            "penalties": false
+          },
+          {
+            "home": "GER3-L",
+            "away": "GER4-A",
+            "homeGoals": 3,
+            "awayGoals": 1,
+            "winner": "GER3-L",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-K",
+        "rank": 9,
+        "nextLeague": "GER4",
+        "cupChampion": "GER2-G",
+        "nextOpener": [
+          0,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-K",
+            "away": "GER4-D",
+            "homeGoals": 3,
+            "awayGoals": 0,
+            "winner": "GER3-K",
+            "penalties": false
+          },
+          {
+            "home": "GER3-N",
+            "away": "GER4-A",
+            "homeGoals": 2,
+            "awayGoals": 2,
+            "winner": "GER3-N",
+            "penalties": true
+          }
+        ]
+      },
+      {
+        "team": "GER4-L",
+        "rank": 8,
+        "nextLeague": "GER4",
+        "cupChampion": "GER2-D",
+        "nextOpener": [
+          1,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-J",
+            "away": "GER4-B",
+            "homeGoals": 3,
+            "awayGoals": 3,
+            "winner": "GER4-B",
+            "penalties": true
+          },
+          {
+            "home": "GER3-A",
+            "away": "GER4-M",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-A",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-M",
+        "rank": 4,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          2,
+          4
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-B",
+            "away": "GER4-M",
+            "homeGoals": 1,
+            "awayGoals": 0,
+            "winner": "GER3-B",
+            "penalties": false
+          },
+          {
+            "home": "GER3-G",
+            "away": "GER4-E",
+            "homeGoals": 3,
+            "awayGoals": 1,
+            "winner": "GER3-G",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-N",
+        "rank": 15,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-H",
+            "away": "GER4-L",
+            "homeGoals": 2,
+            "awayGoals": 0,
+            "winner": "GER3-H",
+            "penalties": false
+          },
+          {
+            "home": "GER3-B",
+            "away": "GER4-D",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-B",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-O",
+        "rank": 14,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          3,
+          2
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-L",
+            "away": "GER4-B",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-L",
+            "penalties": false
+          },
+          {
+            "home": "GER3-H",
+            "away": "GER4-E",
+            "homeGoals": 0,
+            "awayGoals": 0,
+            "winner": "GER3-H",
+            "penalties": true
+          }
+        ]
+      },
+      {
+        "team": "GER4-P",
+        "rank": 15,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-E",
+            "away": "GER4-G",
+            "homeGoals": 4,
+            "awayGoals": 0,
+            "winner": "GER3-E",
+            "penalties": false
+          },
+          {
+            "home": "GER3-J",
+            "away": "GER4-C",
+            "homeGoals": 1,
+            "awayGoals": 0,
+            "winner": "GER3-J",
+            "penalties": false
+          }
+        ]
+      }
+    ],
+    "additionalNaturalPromotionTrials": [
+      {
+        "team": "GER4-G",
+        "rank": 7,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-L",
+            "away": "GER4-J",
+            "homeGoals": 2,
+            "awayGoals": 0,
+            "winner": "GER3-L",
+            "penalties": false
+          },
+          {
+            "home": "GER3-J",
+            "away": "GER4-M",
+            "homeGoals": 1,
+            "awayGoals": 2,
+            "winner": "GER4-M",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-M",
+        "rank": 6,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          0,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-N",
+            "away": "GER4-C",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-N",
+            "penalties": false
+          },
+          {
+            "home": "GER3-K",
+            "away": "GER4-H",
+            "homeGoals": 5,
+            "awayGoals": 4,
+            "winner": "GER3-K",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-G",
+        "rank": 16,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          4,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-H",
+            "away": "GER4-N",
+            "homeGoals": 3,
+            "awayGoals": 3,
+            "winner": "GER3-H",
+            "penalties": true
+          },
+          {
+            "home": "GER3-N",
+            "away": "GER4-L",
+            "homeGoals": 7,
+            "awayGoals": 3,
+            "winner": "GER3-N",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-M",
+        "rank": 7,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-G",
+        "nextOpener": [
+          1,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-E",
+            "away": "GER4-I",
+            "homeGoals": 2,
+            "awayGoals": 2,
+            "winner": "GER3-E",
+            "penalties": true
+          },
+          {
+            "home": "GER3-A",
+            "away": "GER4-L",
+            "homeGoals": 3,
+            "awayGoals": 1,
+            "winner": "GER3-A",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-G",
+        "rank": 12,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-C",
+            "away": "GER4-C",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-C",
+            "penalties": false
+          },
+          {
+            "home": "GER3-J",
+            "away": "GER4-O",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-J",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-M",
+        "rank": 10,
+        "nextLeague": "GER4",
+        "cupChampion": "GER2-D",
+        "nextOpener": [
+          2,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-F",
+            "away": "GER4-H",
+            "homeGoals": 0,
+            "awayGoals": 2,
+            "winner": "GER4-H",
+            "penalties": false
+          },
+          {
+            "home": "GER3-C",
+            "away": "GER4-N",
+            "homeGoals": 1,
+            "awayGoals": 1,
+            "winner": "GER3-C",
+            "penalties": true
+          }
+        ]
+      },
+      {
+        "team": "GER4-G",
+        "rank": 13,
+        "nextLeague": "GER4",
+        "cupChampion": "GER2-D",
+        "nextOpener": [
+          0,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-K",
+            "away": "GER4-O",
+            "homeGoals": 1,
+            "awayGoals": 1,
+            "winner": "GER3-K",
+            "penalties": true
+          },
+          {
+            "home": "GER3-M",
+            "away": "GER4-H",
+            "homeGoals": 1,
+            "awayGoals": 3,
+            "winner": "GER4-H",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-M",
+        "rank": 15,
+        "nextLeague": "GER4",
+        "cupChampion": "GER2-D",
+        "nextOpener": [
+          3,
+          2
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-B",
+            "away": "GER4-A",
+            "homeGoals": 3,
+            "awayGoals": 1,
+            "winner": "GER3-B",
+            "penalties": false
+          },
+          {
+            "home": "GER3-I",
+            "away": "GER4-D",
+            "homeGoals": 2,
+            "awayGoals": 0,
+            "winner": "GER3-I",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-G",
+        "rank": 2,
+        "nextLeague": "GER3",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          1
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-G",
+            "away": "GER4-C",
+            "homeGoals": 4,
+            "awayGoals": 1,
+            "winner": "GER3-G",
+            "penalties": false
+          },
+          {
+            "home": "GER3-K",
+            "away": "GER4-N",
+            "homeGoals": 4,
+            "awayGoals": 0,
+            "winner": "GER3-K",
+            "penalties": false
+          }
+        ]
+      },
+      {
+        "team": "GER4-M",
+        "rank": 7,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          2
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-G",
+            "away": "GER4-N",
+            "homeGoals": 1,
+            "awayGoals": 2,
+            "winner": "GER4-N",
+            "penalties": false
+          },
+          {
+            "home": "GER3-C",
+            "away": "GER4-C",
+            "homeGoals": 0,
+            "awayGoals": 2,
+            "winner": "GER4-C",
+            "penalties": false
+          }
+        ]
+      }
+    ],
+    "concurrentSnapshotSmoke": [
+      {
+        "team": "GER4-G",
+        "rank": 12,
+        "nextLeague": "GER4",
+        "cupChampion": "GER1-E",
+        "nextOpener": [
+          1,
+          0
+        ],
+        "GER4Playoffs": [
+          {
+            "home": "GER3-C",
+            "away": "GER4-C",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-C",
+            "penalties": false
+          },
+          {
+            "home": "GER3-J",
+            "away": "GER4-O",
+            "homeGoals": 2,
+            "awayGoals": 1,
+            "winner": "GER3-J",
+            "penalties": false
+          }
+        ]
+      }
+    ],
+    "leagueSizes": [
+      18,
+      18,
+      16,
+      16
+    ],
+    "fixturesGER4": 240,
+    "cupEntrants": 68,
+    "cupPrelimFixtures": 4,
+    "cupPrelimByes": 60,
+    "cupStages": [
+      "예선",
+      "64강",
+      "32강",
+      "16강",
+      "8강 1차전",
+      "8강 2차전",
+      "4강 1차전",
+      "4강 2차전",
+      "결승"
+    ],
+    "legacyCupSizesPreserved": [
+      36,
+      52
+    ],
+    "naturalPromotionObserved": "GER4-G finished second and advanced to GER3 on the base snapshot; no scores assigned"
+  },
+  "browser": {
+    "mode": "localhost isolated preview, actual 3D WebGL renderer, 1440x900 and 390x844 viewport emulation, software GPU",
+    "initialMatches": [
+      {
+        "device": "desktop",
+        "mode": "league",
+        "score": [
+          1,
+          1
+        ],
+        "fixture": [
+          "GER4-A",
+          "GER4-P"
+        ],
+        "completedAndSaved": true,
+        "initialSparseCopyMissingFiles": true
+      },
+      {
+        "device": "mobile",
+        "mode": "league",
+        "score": [
+          0,
+          1
+        ],
+        "fixture": [
+          "GER4-A",
+          "GER4-P"
+        ],
+        "completedAndSaved": true,
+        "initialSparseCopyMissingFiles": true
+      },
+      {
+        "device": "desktop",
+        "mode": "cup",
+        "score": [
+          3,
+          2
+        ],
+        "fixture": [
+          "GER4-A",
+          "GER1-O"
+        ],
+        "completedAndSaved": true,
+        "initialSparseCopyMissingFiles": true
+      },
+      {
+        "device": "mobile",
+        "mode": "cup",
+        "score": [
+          1,
+          2
+        ],
+        "fixture": [
+          "GER4-A",
+          "GER1-O"
+        ],
+        "completedAndSaved": true,
+        "initialSparseCopyMissingFiles": true
+      }
+    ],
+    "resourceNotes": "Initial sponsor/stadium/opponent portrait requests returned 404 because the local sparse source copy was incomplete. Exact original repository assets were fetched and verified. One concurrent mobile recheck crashed; subsequent recheck started and completed. No hardware FPS/production stability certification.",
+    "standingsLogoAndTrophyRenderedBothDevices": true,
+    "mobileBroadcastLeagueMarkVisibleAfterChange": true,
+    "verifiedRechecks": [
+      {
+        "label": "desktop",
+        "mode": "league",
+        "info": {
+          "club": "GER4-A",
+          "league": "GER4",
+          "teams": 16,
+          "cup": 68,
+          "squad": 27,
+          "round": 1
+        },
+        "cupSetup": null,
+        "report": {
+          "round": 2,
+          "played": [
+            {
+              "home": "GER4-A",
+              "away": "GER4-P",
+              "homeGoals": 1,
+              "awayGoals": 1
+            }
+          ],
+          "cup": 68,
+          "result": {
+            "home": "GER4-A",
+            "away": "GER4-P",
+            "homeGoals": 1,
+            "awayGoals": 1
+          },
+          "cupSaved": false
+        },
+        "first": {
+          "active": "true",
+          "contactHands": "0",
+          "gazePlayers": "0",
+          "weather": "clear",
+          "period": "day",
+          "kickoff": "15:00",
+          "portraitFaces": "0",
+          "identityFaces": "0",
+          "identityPlayers": "0",
+          "portraitFits": "0",
+          "portraitFitMaxMs": "0.00",
+          "portraitPaints": "0",
+          "portraitPaintMaxMs": "0.00",
+          "portraitCacheHits": "0",
+          "currentContactHands": "0",
+          "players": "22",
+          "visible": "13",
+          "draws": "35",
+          "triangles": "40258",
+          "clock": "6.1535",
+          "renderMs": "27.6",
+          "carryTouch": "1",
+          "fps": "0.2",
+          "p95": "5038.5",
+          "prepMaxMs": "92.9",
+          "submitMaxMs": "180.6",
+          "fenceMaxMs": "1.1",
+          "resizeMaxMs": "0.0"
+        },
+        "samples": 25,
+        "leagueMark": {
+          "src": "http://127.0.0.1:8787/public/assets/brand/leagues/GER4.svg",
+          "filter": "none",
+          "display": "block"
+        },
+        "errors": [],
+        "failed": [],
+        "retried": [],
+        "sourceSnapshot": "3b058c0851deaf6f0f75c90abc03f60787ae9434"
+      },
+      {
+        "label": "mobile",
+        "mode": "league",
+        "info": {
+          "club": "GER4-A",
+          "league": "GER4",
+          "teams": 16,
+          "cup": 68,
+          "squad": 27,
+          "round": 1
+        },
+        "cupSetup": null,
+        "report": {
+          "round": 2,
+          "played": [
+            {
+              "home": "GER4-A",
+              "away": "GER4-P",
+              "homeGoals": 2,
+              "awayGoals": 1
+            }
+          ],
+          "cup": 68,
+          "result": {
+            "home": "GER4-A",
+            "away": "GER4-P",
+            "homeGoals": 2,
+            "awayGoals": 1
+          },
+          "cupSaved": false
+        },
+        "first": {
+          "active": "true",
+          "contactHands": "0",
+          "gazePlayers": "0",
+          "weather": "clear",
+          "period": "day",
+          "kickoff": "15:00",
+          "portraitFaces": "0",
+          "identityFaces": "0",
+          "identityPlayers": "0",
+          "portraitFits": "0",
+          "portraitFitMaxMs": "0.00",
+          "portraitPaints": "0",
+          "portraitPaintMaxMs": "0.00",
+          "portraitCacheHits": "0",
+          "currentContactHands": "0",
+          "players": "22",
+          "visible": "8",
+          "draws": "27",
+          "triangles": "21418",
+          "clock": "3.2655",
+          "renderMs": "3.9",
+          "faceType": "A03",
+          "facePlayer": "GER4-A-08",
+          "faceCollar": "49",
+          "celebrationFaces": "1",
+          "fps": "6.5",
+          "p95": "332.8",
+          "prepMaxMs": "18.4",
+          "submitMaxMs": "99.5",
+          "fenceMaxMs": "0.7",
+          "resizeMaxMs": "0.0"
+        },
+        "samples": 50,
+        "leagueMark": {
+          "src": "http://127.0.0.1:8788/public/assets/brand/leagues/GER4.svg",
+          "filter": "none",
+          "display": "block"
+        },
+        "errors": [],
+        "failed": [],
+        "retried": [],
+        "sourceSnapshot": "3b058c0851deaf6f0f75c90abc03f60787ae9434"
+      },
+      {
+        "label": "desktop",
+        "mode": "cup",
+        "info": {
+          "club": "GER4-A",
+          "league": "GER4",
+          "teams": 16,
+          "cup": 68,
+          "squad": 27,
+          "round": 1
+        },
+        "cupSetup": {
+          "rounds": 6,
+          "due": {
+            "id": "R2-6",
+            "home": "GER4-A",
+            "away": "GER1-O",
+            "cup": "64강"
+          },
+          "round": 7,
+          "count": 68
+        },
+        "report": {
+          "round": 7,
+          "played": [
+            {
+              "home": "GER4-A",
+              "away": "GER4-P",
+              "homeGoals": 0,
+              "awayGoals": 1
+            },
+            {
+              "home": "GER4-O",
+              "away": "GER4-A",
+              "homeGoals": 1,
+              "awayGoals": 2
+            },
+            {
+              "home": "GER4-A",
+              "away": "GER4-N",
+              "homeGoals": 1,
+              "awayGoals": 0
+            },
+            {
+              "home": "GER4-M",
+              "away": "GER4-A",
+              "homeGoals": 0,
+              "awayGoals": 1
+            },
+            {
+              "home": "GER4-A",
+              "away": "GER4-L",
+              "homeGoals": 3,
+              "awayGoals": 2
+            },
+            {
+              "home": "GER4-K",
+              "away": "GER4-A",
+              "homeGoals": 2,
+              "awayGoals": 2
+            }
+          ],
+          "cup": 68,
+          "result": {
+            "id": "R2-6",
+            "home": "GER4-A",
+            "away": "GER1-O",
+            "homeGoals": 1,
+            "awayGoals": 3,
+            "cup": "64강"
+          },
+          "cupSaved": true
+        },
+        "first": {
+          "active": "true",
+          "contactHands": "0",
+          "gazePlayers": "0",
+          "weather": "rain",
+          "period": "day",
+          "kickoff": "15:00",
+          "precipitation": "900",
+          "portraitFaces": "0",
+          "identityFaces": "0",
+          "identityPlayers": "5",
+          "portraitFits": "0",
+          "portraitFitMaxMs": "0.00",
+          "portraitPaints": "0",
+          "portraitPaintMaxMs": "0.00",
+          "portraitCacheHits": "0",
+          "currentContactHands": "0",
+          "players": "22",
+          "visible": "15",
+          "draws": "39",
+          "triangles": "36206",
+          "clock": "2.1332",
+          "renderMs": "7.1",
+          "surfaceContacts": "26",
+          "carryTouch": "1",
+          "fieldPass": "1",
+          "fps": "1.1",
+          "p95": "958.7",
+          "prepMaxMs": "30.7",
+          "submitMaxMs": "111.3",
+          "fenceMaxMs": "0.5",
+          "resizeMaxMs": "0.0"
+        },
+        "samples": 42,
+        "leagueMark": {
+          "src": "http://127.0.0.1:8789/public/assets/brand/cups/GER-CUP.svg",
+          "filter": "brightness(0) invert(1)",
+          "display": "block"
+        },
+        "errors": [],
+        "failed": [],
+        "retried": [],
+        "sourceSnapshot": "bd0e5daa75e33dbfdfb22769361a4b6db6e20e95"
+      },
+      {
+        "label": "mobile",
+        "mode": "cup",
+        "info": {
+          "club": "GER4-A",
+          "league": "GER4",
+          "teams": 16,
+          "cup": 68,
+          "squad": 27,
+          "round": 1
+        },
+        "cupSetup": {
+          "rounds": 6,
+          "due": {
+            "id": "R2-6",
+            "home": "GER4-A",
+            "away": "GER1-O",
+            "cup": "64강"
+          },
+          "round": 7,
+          "count": 68
+        },
+        "report": {
+          "round": 7,
+          "played": [
+            {
+              "home": "GER4-A",
+              "away": "GER4-P",
+              "homeGoals": 0,
+              "awayGoals": 1
+            },
+            {
+              "home": "GER4-O",
+              "away": "GER4-A",
+              "homeGoals": 1,
+              "awayGoals": 2
+            },
+            {
+              "home": "GER4-A",
+              "away": "GER4-N",
+              "homeGoals": 1,
+              "awayGoals": 0
+            },
+            {
+              "home": "GER4-M",
+              "away": "GER4-A",
+              "homeGoals": 0,
+              "awayGoals": 1
+            },
+            {
+              "home": "GER4-A",
+              "away": "GER4-L",
+              "homeGoals": 3,
+              "awayGoals": 2
+            },
+            {
+              "home": "GER4-K",
+              "away": "GER4-A",
+              "homeGoals": 2,
+              "awayGoals": 2
+            }
+          ],
+          "cup": 68,
+          "result": {
+            "id": "R2-6",
+            "home": "GER4-A",
+            "away": "GER1-O",
+            "homeGoals": 1,
+            "awayGoals": 1,
+            "cup": "64강"
+          },
+          "cupSaved": true
+        },
+        "first": {
+          "active": "true",
+          "contactHands": "0",
+          "gazePlayers": "0",
+          "weather": "rain",
+          "period": "day",
+          "kickoff": "15:00",
+          "precipitation": "900",
+          "portraitFaces": "0",
+          "identityFaces": "0",
+          "identityPlayers": "5",
+          "portraitFits": "0",
+          "portraitFitMaxMs": "0.00",
+          "portraitPaints": "0",
+          "portraitPaintMaxMs": "0.00",
+          "portraitCacheHits": "0",
+          "currentContactHands": "0",
+          "players": "22",
+          "visible": "9",
+          "draws": "30",
+          "triangles": "22424",
+          "clock": "0.4333",
+          "renderMs": "0.8",
+          "surfaceContacts": "16",
+          "carryTouch": "1",
+          "fieldReceive": "1",
+          "fps": "6.0",
+          "p95": "343.7",
+          "prepMaxMs": "11.1",
+          "submitMaxMs": "91.1",
+          "fenceMaxMs": "0.6",
+          "resizeMaxMs": "0.0"
+        },
+        "samples": 53,
+        "leagueMark": {
+          "src": "http://127.0.0.1:8790/public/assets/brand/cups/GER-CUP.svg",
+          "filter": "brightness(0) invert(1)",
+          "display": "none"
+        },
+        "errors": [],
+        "failed": [],
+        "retried": [],
+        "sourceSnapshot": "bd0e5daa75e33dbfdfb22769361a4b6db6e20e95"
+      }
+    ],
+    "shootoutVisualCorrection": {
+      "issue": "During an actual mobile cup draw, the existing white filter flattened the GER4 crest into a solid disc. Private preview now keeps authored reverse crest colors for GER3/4 during shootouts, and authored league mark colors in pre-match/night contexts.",
+      "focusedVisualChecks": [
+        {
+          "label": "desktop",
+          "mode": "crest",
+          "fixture": {
+            "home": "GER4-A",
+            "away": "GER4-P",
+            "homeGoals": 0,
+            "awayGoals": 0,
+            "shootout": "3–1",
+            "winner": "GER4-A"
+          },
+          "marks": [
+            {
+              "src": "http://127.0.0.1:8791/public/assets/crests/GER4-A-reverse.svg?v=white-outline1",
+              "filter": "none",
+              "loaded": true
+            },
+            {
+              "src": "http://127.0.0.1:8791/public/assets/crests/GER4-P-reverse.svg?v=white-outline1",
+              "filter": "none",
+              "loaded": true
+            }
+          ],
+          "errors": [],
+          "failed": []
+        },
+        {
+          "label": "mobile",
+          "mode": "crest",
+          "fixture": {
+            "home": "GER4-A",
+            "away": "GER4-P",
+            "homeGoals": 0,
+            "awayGoals": 0,
+            "shootout": "3–4",
+            "winner": "GER4-P"
+          },
+          "marks": [
+            {
+              "src": "http://127.0.0.1:8791/public/assets/crests/GER4-A-reverse.svg?v=white-outline1",
+              "filter": "none",
+              "loaded": true
+            },
+            {
+              "src": "http://127.0.0.1:8791/public/assets/crests/GER4-P-reverse.svg?v=white-outline1",
+              "filter": "none",
+              "loaded": true
+            }
+          ],
+          "errors": [],
+          "failed": []
+        }
+      ]
+    },
+    "cleanRechecksPassed": 4
+  }
+}

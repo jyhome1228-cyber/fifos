@@ -4,7 +4,7 @@ import {writeFileSync} from 'node:fs';
 const url=process.env.GER4_QA_URL||'http://127.0.0.1:8785/game/';
 if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(url))throw Error('Only an isolated local preview may open GER4.');
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const result=[],mode=process.env.GER4_QA_MATCH==='cup'?'cup':'league';
+const result=[],mode=['cup','crest'].includes(process.env.GER4_QA_MATCH)?process.env.GER4_QA_MATCH:'league';
 const run=async mobile=>{
  const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,reducedMotion:'reduce'});
  const errors=[],failed=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&r.url().includes('127.0.0.1'))failed.push([r.status(),new URL(r.url()).pathname]);});
@@ -35,6 +35,22 @@ const run=async mobile=>{
   await p.waitForFunction(()=>{const e=document.querySelector('img.league-display-trophy[src*="GER4-3D.webp"]');return e?.complete&&e.naturalWidth>0;},null,{timeout:20000});
   await p.screenshot({path:'/tmp/ger4-'+label+'-'+mode+'-trophy.png'}).catch(()=>{});
   await p.evaluate(()=>{state.tab='match';render();});
+  if(mode==='crest'){
+   const fixture=await p.evaluate(()=>{
+    // Locate a genuine drawn simulation and exercise production shootout rendering.
+    const h=state.career.clubId,a='GER4-P';let f;
+    for(let i=0;i<80;i++){const r=match.simulate(rawClub(h),rawClub(a),{seed:'ger4-crest-'+i});if(r.homeGoals===r.awayGoals){f={...r,home:h,away:a,cup:'64강',competition:'GER-CUP',knockout:true};break;}}
+    if(!f)throw Error('No natural draw for shootout visual test');
+    playPens(f,Math.random);state.tab='cups';state.cupCode='GER';render();crownShow(f);
+    return {home:f.home,away:f.away,homeGoals:f.homeGoals,awayGoals:f.awayGoals,shootout:f.shootout,winner:f.penaltyWinner};
+   });
+   const crest=p.locator('#crown-show[open] .cup-night-mark').first();
+   await crest.waitFor({timeout:20000});
+   await p.waitForFunction(()=>{const e=document.querySelector('#crown-show[open] .cup-night-mark');return e?.complete&&e.naturalWidth>0;},null,{timeout:20000});
+   const marks=await p.locator('#crown-show[open] .cup-night-mark').evaluateAll(es=>es.map(e=>({src:e.src,filter:getComputedStyle(e).filter,loaded:e.complete&&e.naturalWidth>0})));
+   assert.equal(marks.length,2);assert(marks.every(x=>x.filter==='none'&&x.loaded));assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+   await p.screenshot({path:'/tmp/ger4-'+label+'-crest-fixed.png'});return {label,mode,fixture,marks,errors,failed};
+  }
 
   if(mode==='cup'){
    cupSetup=await p.evaluate(()=>{
