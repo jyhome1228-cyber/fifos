@@ -2042,7 +2042,11 @@
      // Shade their next run, leaving the other CB to protect the middle.
      // This is movement and marking only, not a reduction in finishing stats.
      const watch=clamp((marked.shoot-87)*.027,0,.20)*clamp((marked.shotCount-2)/4,0,1)+clamp((marked.shotCount-2)*.045,0,.18);
-     const follow=clamp(.46+skillDelta(p.def)*.005,.34,.58)+watch;
+     // Close down the first touch of a repeated shooting threat who can
+     // also carry past the marker. One centre back steps across, leaving
+     // the weak-side runner to the covering defender.
+     const tight=clamp((marked.shoot+marked.dribble-190)/6,0,1)*clamp((marked.shotCount-2)/3,0,1);
+     const follow=Math.min(.97,clamp(.46+skillDelta(p.def)*.005,.34,.58)+watch+.12*tight);
      tx=lerp(tx,Math.min(tx,depth(marked,d)-1.8),follow);
      ty=lerp(ty,marked.y+marked.vy*.18,follow);
     }
