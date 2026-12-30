@@ -63,7 +63,7 @@
  /* Use complete borders for boxed choices and panels. On dark panels
     use a translucent stroke so the surround follows the existing theme. */
  body.game :where(
-  .welcome-menu-panel,.onboarding-scene,.coach-carousel-card,.draft-orbit-card,
+  .onboarding-scene,.coach-carousel-card,.draft-orbit-card,
   .identity-choice,.identity-panel,.league-choice,.select-club-roster,
   .home-next,.branded-next,.squad-header,.broadcast-manager,.europe-card,
   .growth-header,.result-mom:has(.mom-header),.pm-lineup-team,.pm-scout,

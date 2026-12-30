@@ -29,27 +29,31 @@
    if(!started){started=true;play("intro",.38);for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)}
   }catch{}
  }
- // A decision must coincide with the play even if pip8 is still decoding
- // or offline. Keep the fallback close to the short sample's duration and peak.
- let sparePip;
- function pipBuffer(){
-  if(decoded.pip||!ctx.createBuffer)return decoded.pip;
-  load("pip");
-  if(!sparePip){
-   const rate=ctx.sampleRate;
-   sparePip=ctx.createBuffer(1,Math.ceil(rate*.15),rate);
-   const samples=sparePip.getChannelData(0),tau=Math.PI*2;
+ // Don't miss the restart while a recording is still decoding. Reuse a
+ // short or sustained whistle only until the actual sample is ready.
+ const spare={};
+ function whistleBuffer(id){
+  if(decoded[id]||!ctx.createBuffer)return decoded[id];
+  load(id);
+  if(id==="kickoff"&&decoded["ref-long"])return decoded["ref-long"];
+  const short=id==="pip",key=short?"pip":"long";
+  if(!spare[key]){
+   const rate=ctx.sampleRate,duration=short?.15:1;
+   spare[key]=ctx.createBuffer(1,Math.ceil(rate*duration),rate);
+   const samples=spare[key].getChannelData(0),tau=Math.PI*2;
    for(let i=0;i<samples.length;i++){
-    const t=i/rate,fade=Math.min(1,t/.009,(.15-t)/.035);
-    samples[i]=fade*(.079*Math.sin(tau*(2910*t-350*t*t))+.042*Math.sin(tau*3060*t));
+    const t=i/rate,fade=Math.min(1,t/.009,(duration-t)/.035);
+    const warp=short?350*t*t:80*t*t+.75*Math.sin(tau*16*t);
+    samples[i]=fade*(.079*Math.sin(tau*(2910*t-warp))+.042*Math.sin(tau*3060*t));
    }
   }
-  return sparePip;
+  return spare[key];
  }
  let cheer,epoch=0,page,tailUntil=0;
  async function play(id,level,rate=1,delay=0,length=0,anchor=null){
   if(!allowed()||!ctx)return;
-  const stamp=epoch,time=performance.now(),buffer=(id==="pip"?pipBuffer():decoded[id])||await load(id);
+  const referee=id==="pip"||id==="kickoff"||id==="ref-long";
+  const stamp=epoch,time=performance.now(),buffer=(referee?whistleBuffer(id):decoded[id])||await load(id);
   if(!buffer||stamp!==epoch||!allowed()||ctx.state!=="running")return;
   const bed=id==="crowd"||id==="lobby"||id==="matchday";
   if(bed?loop||id!==background():performance.now()-time>(id==="kickoff"||id==="pip"||length?140:id==="goal"?350:800))return;
@@ -71,12 +75,6 @@
    source.playbackRate.setValueAtTime(rate,start);
    source.playbackRate.setValueAtTime(rate,end-.12);
    source.playbackRate.linearRampToValueAtTime(rate*.96,end);
-  }
-  if(id==="kickoff"){
-   gain.gain.setValueAtTime(0,t);
-   gain.gain.linearRampToValueAtTime(level,t+.025);
-   gain.gain.setValueAtTime(level*.93,t+.40);
-   gain.gain.linearRampToValueAtTime(0,t+.74);
   }
   if(id==="goal"){
    if(loop?.track==="crowd"){
@@ -103,11 +101,12 @@
   source.connect(gain).connect(ctx.destination);
   active.add(source);
   source.onended=()=>{active.delete(source);if(source===cheer)cheer=null};
-  source.start(at,id==="goal"?.08:id==="kickoff"?.258:0);
+  source.start(at,id==="goal"?.08:id==="kickoff"&&buffer===decoded.kickoff?.258:0);
   if(length)source.stop(at+length+.01);
  }
  function stop(){
-  epoch++;tailUntil=0;for(const source of active)source.stop();active.clear();loop=cheer=null;
+  epoch++;tailUntil=quietUntil=0;pipEnd=-Infinity;phase=null;
+  for(const source of active)source.stop();active.clear();loop=cheer=null;
  }
  function playing(){
   const s=session?.();
@@ -135,52 +134,68 @@
   if(id&&!loop)play(id,id==="lobby"?.115:id==="matchday"?.157:CROWD_LEVEL);
  }
  const fouls=new Set();
- let pipEnd=-Infinity,quietUntil=0;
- function whistle(count,signal=false,important=false){
-  if(ctx?.state!=="running"||!allowed())return false;
-  const now=ctx.currentTime;
-  if(count===1){
-   if(session?.()?.quick||now<tailUntil)return false;
-   // Routine calls can be crowded out at high speed. Cards and dangerous
-   // set pieces get their own short slot after the preceding whistle.
-   if(!important&&(now<quietUntil||now<pipEnd+(signal?.16:.6)))return false;
-   const at=important?Math.max(now,quietUntil,pipEnd+.08):now;
-   const rate=important?.94:signal?1:.96;
-   play("pip",important?.235:signal?.148:.102,rate,0,0,at);
-   const duration=decoded.pip?.duration||sparePip?.duration;
-   pipEnd=at+(duration?duration/rate:.14);
-   if(important&&loop?.track==="crowd"){
-    const v=loop.volume;
-    v.cancelScheduledValues(now);v.setValueAtTime(v.value,now);
-    v.linearRampToValueAtTime(.09,at+.025);
-    v.setValueAtTime(.09,pipEnd);
-    v.linearRampToValueAtTime(CROWD_LEVEL,pipEnd+.25);
-   }
+ let pipEnd=-Infinity,quietUntil=0,phase=null;
+ // Offset, sounding time, playback rate and gain. Use one audio clock for
+ // every blast in the phrase so rendering stalls cannot alter the cadence.
+ const phrases={
+  kickoff:[[0,.74,.86,.46]],
+  halftime:[[0,.58,1.02,.41],[.84,.78,.99,.44]],
+  final:[[0,.52,1.035,.41],[.75,.61,1.01,.43],[1.65,.92,.98,.46]],
+  serious:[[0,.48,1.04,.49]]
+ };
+ function lowerCrowd(now,at,end){
+  if(loop?.track!=="crowd")return;
+  const v=loop.volume,current=v.value;
+  v.cancelScheduledValues(now);
+  v.setValueAtTime(current,now);
+  v.linearRampToValueAtTime(.07,at+.045);
+  v.setValueAtTime(.07,end);
+  v.linearRampToValueAtTime(CROWD_LEVEL,end+.26);
+ }
+ function whistle(kind){
+  if(!ctx||!allowed()||session?.()?.quick)return false;
+  const phrase=phrases[kind],boundary=phrase&&kind!=="serious";
+  if(boundary&&phase===kind)return false;
+  if(ctx.state!=="running"){
+   // A mobile browser may still be resuming on the very first frame.
+   // Never replay an old decision after returning to the tab or unmuting.
+   if(!ctx.resume||ctx.state==="closed")return false;
+   const stamp=epoch,time=performance.now(),match=session?.();
+   ctx.resume().then(()=>{
+    if(ctx.state==="running"&&stamp===epoch&&performance.now()-time<350&&session?.()===match)whistle(kind);
+   }).catch(()=>{});
    return true;
   }
-  // Schedule the complete phrase on one audio clock, after the foul has ended.
-  const anchor=Math.max(now,pipEnd+.30);
-  const pattern=count===2?[[0,.58,1.02,.156],[.84,.78,.99,.166]]:
-   [[0,.52,1.035,.153],[.75,.61,1.01,.161],[1.65,.92,.98,.168]];
-  const end=anchor+(count===3?2.57:1.62);
-  for(const [at,length,rate,level] of pattern)play("ref-long",level,rate,at,length,anchor);
-  quietUntil=end+.18;
-  if(count===3)tailUntil=end+.28;
-  if(loop?.track==="crowd"){
-   const v=loop.volume,current=v.value;
-   v.cancelScheduledValues(now);
-   v.setValueAtTime(current,now);
-   v.linearRampToValueAtTime(.103,anchor+.1);
-   v.setValueAtTime(.103,end);
-   v.linearRampToValueAtTime(CROWD_LEVEL,end+.26);
+  const now=ctx.currentTime;
+  if(now<tailUntil)return false;
+  if(!phrase){
+   const signal=kind==="signal",restart=kind==="freekick";
+   if(!restart&&(now<quietUntil||now<pipEnd+(signal?.16:.6)))return false;
+   const at=restart?Math.max(now,quietUntil,pipEnd+.08):now;
+   const rate=restart?.94:signal?1:.96;
+   play("pip",restart?.235:signal?.19:.102,rate,0,0,at);
+   const duration=decoded.pip?.duration||spare.pip?.duration;
+   pipEnd=at+(duration?duration/rate:.14);
+   if(restart)lowerCrowd(now,at,pipEnd);
+   return true;
   }
-  if(cheer){
+  if(boundary)phase=kind;
+  const anchor=Math.max(now,quietUntil,pipEnd+(boundary?.30:.08));
+  const last=phrase[phrase.length-1],end=anchor+last[0]+last[1];
+  for(const [delay,length,rate,level] of phrase)
+   play(kind==="kickoff"?"kickoff":"ref-long",level,rate,delay,length,anchor);
+  if(kind==="serious")pipEnd=end;
+  quietUntil=end+(kind==="kickoff"||!boundary?.08:.18);
+  if(kind==="final")tailUntil=end+.28;
+  lowerCrowd(now,anchor,end);
+  if(boundary&&cheer){
    const v=cheer.volume,current=v.value;
    v.cancelScheduledValues(now);
    v.setValueAtTime(current,now);
    v.linearRampToValueAtTime(Math.min(current,.115),anchor+.14);
    v.linearRampToValueAtTime(0,anchor+1.2);
   }
+  return true;
  }
  // Layered broadband cord flutter: soft onset, no pitched impact or hard transient.
  let snap;const heardNet=new WeakSet();
@@ -264,9 +279,9 @@
   if(e&&(["foul","yellow","red","freekick","penalty"].includes(e.type)||
     (e.type==="var"&&e.subject==="penalty"&&stage==="checking"))){
    const key=e.decisionId||[e.minute,e.at].join(":");
-   const important=e.type==="yellow"||e.type==="red"||e.challengeKind==="slide"||
-    e.type==="penalty"||e.type==="var"||e.type==="freekick";
-   if(!fouls.has(key)&&whistle(1,false,important))fouls.add(key);
+   const serious=e.type==="yellow"||e.type==="red"||e.challengeKind==="slide"||e.deniedBreakaway||
+    e.type==="penalty"||e.type==="var"||e.type==="freekick"&&e.direct;
+   if(!fouls.has(key)&&whistle(serious?"serious":e.type==="freekick"?"freekick":"foul"))fouls.add(key);
    return;
   }
   if(e&&["save","miss"].includes(e.type)&&!seen.has(e)){seen.add(e);reaction(e);return;}
@@ -302,9 +317,9 @@
   watch(fn,screen){page=screen;session=fn;let previous;setInterval(()=>{const current=fn();if(previous&&previous!==current&&(current||!ctx||ctx.currentTime>=tailUntil))stop();previous=current;sync()},250)},
   button:()=>'<button type="button" data-stadium-sound aria-pressed="'+on+'">'+label()+'</button>',
   prepare(){sync();if(on&&ctx)for(const id of ["kickoff","pip","ref-long","crowd","goal"])load(id)},
-  entry(){fouls.clear();tailUntil=0;pipEnd=-Infinity;quietUntil=0;lastRelease=lastTouch=lastKick=lastReaction=-Infinity;this.prepare()},
-  kickoff(){sync();if(ctx&&allowed()){quietUntil=ctx.currentTime+.82;play("kickoff",.17,.86)}},
-  penaltyWhistle(){whistle(1,true)},halftime(){whistle(2)},
-  final(){whistle(3);sync()},frame(){},action,event,netHit,stop(){if(!ctx||ctx.currentTime>=tailUntil)stop()}
+  entry(){fouls.clear();phase=null;tailUntil=0;pipEnd=-Infinity;quietUntil=0;lastRelease=lastTouch=lastKick=lastReaction=-Infinity;this.prepare()},
+  kickoff(){sync();whistle("kickoff")},
+  penaltyWhistle(){whistle("signal")},halftime(){whistle("halftime")},
+  final(){whistle("final");sync()},frame(){},action,event,netHit,stop(){if(!ctx||ctx.currentTime>=tailUntil)stop()}
  };
 })();

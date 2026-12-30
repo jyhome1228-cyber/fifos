@@ -3893,9 +3893,12 @@
     (f.attempted??=[]).push(p.id);
     if(keeper){
      const penalty=f.restart==="penalty";
-     // Only a reachable shot gets here. Reward a keeper who gets square
-     // to the new diagonal runs; keep the old odds at full extension.
-     const square=f.chance==="one-on-one"?clamp((2.65-dist)/1.1,0,1):0;
+     // On a driven breakaway the body covers the first 45 cm. Taper
+     // the square-on bonus as the keeper has to reach out to either side.
+     // Chips, restarts and second attempts retain their own timing.
+     const drivenDuel=f.chance==="one-on-one"&&!f.chip&&!f.restart&&!f.secondEffort;
+     const square=drivenDuel?clamp((1.9-dist)/1.45,0,1):
+      f.chance==="one-on-one"?clamp((2.65-dist)/1.1,0,1):0;
      const base=penalty ? .22 : f.volley ? .61 : f.restart==="freekick" ? .64 : f.header ? .64 :
       f.chance==="one-on-one" ? .535+.086*square-.184*clamp((dist-.65)/1.3,0,1)+skillDelta(p.reflexes)*.0025 : .705;
      // A second effort before the keeper gets set is harder to hold.

@@ -302,35 +302,50 @@ function welcomePhoto(){
  const t=saved&&window.FORZAStadiums?.resolve(saved)?saved:fallback;
  return (t?stadiumPhoto(t,"welcome-stadium",true):"").replace('loading="lazy"','loading="eager" fetchpriority="high"');
 }
-function welcomeScene(panel,mode="menu"){
+function welcomeScene(panel,mode="menu",overlay=""){
  const photo=welcomePhoto();
- return '<section class="career-welcome career-launch-scene" data-welcome-mode="'+mode+'" aria-labelledby="welcome-title"><div class="welcome-image'+(photo?'':' welcome-image-fallback')+'" aria-hidden="true">'+(photo||'<img src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" alt="">')+'</div><div class="welcome-layout"><div class="welcome-copy welcome-menu-panel">'+panel+'</div></div></section>';
+ return '<section class="career-welcome career-launch-scene" data-welcome-mode="'+mode+'" aria-labelledby="welcome-title"><div class="welcome-image'+(photo?'':' welcome-image-fallback')+'" aria-hidden="true">'+(photo||'<img src="'+esc(new URL("game/forza-eleven-wordmark.svg",base).href)+'" alt="">')+'</div><div class="welcome-layout"><div class="welcome-copy welcome-menu-panel">'+panel+'</div></div>'+overlay+'</section>';
 }
 window.ForzaStadium?.watch(()=>state.page==="live"?liveSession:null,()=>state.page);
-function launch(){
+function launch(overlay=""){
  const cloud=accountMode==="cloud",info=accountInfo(),full=saves.length>=3,blocked=!!state.storageError;
- const latest=saves.filter(c=>!c.qaScenario).at(-1),club=latest&&rawClub(latest.clubId);
+ const active=saves.filter(c=>!c.qaScenario).reverse();
  const label=cloud?info.email:"로컬 모드";
  const accountTop='<div class="account-mini">'+(window.ForzaStadium?.button()||"")+'<span class="career-account" title="'+esc(label)+'">'+esc(label)+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
- const recent=latest?'<button type="button" class="resume-club career-slot-open" data-save="'+esc(latest.id)+'"><span class="resume-head">바로 이어하기</span><span class="resume-note">최근 생성 커리어</span><span class="resume-team">'+logo(club,"resume-mark")+'<span><strong>'+esc(club?.nameKo||latest.clubId)+'</strong><small>'+careerCaption(latest)+'</small></span></span></button>':"";
- const hint=blocked?"저장소 확인 필요":full?"저장 슬롯 3개 사용 중":"감독 등록 및 구단 선택";
- const create='<button type="button" class="button welcome-primary" data-action="new" '+(blocked||full?'disabled':'')+'><strong>새 커리어 시작</strong><small>'+hint+'</small></button>';
- const browse='<button type="button" class="button welcome-secondary" data-action="saves" '+(!saves.length?'disabled':'')+'><strong>저장 목록</strong><small>'+(cloud?"클라우드":"로컬")+' · '+saves.length+' / 3</small></button>';
- const intro=!latest&&!blocked&&!full?coachBrief("새 커리어 시작을 눌러 첫 구단에 부임하세요.","첫 커리어"):"";
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions">'+accountTop+intro+recent+create+browse+'</div>'+(blocked?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':''));
+ const slots=active.length?'<div class="career-slots launch-saves" role="group" aria-label="저장된 커리어">'+active.map((c,i)=>careerSlot(c,false,i===0)).join("")+'</div>':"";
+ const hint=blocked?"저장소 확인 필요":"감독 등록 및 구단 선택";
+ const create=full?"":'<button type="button" class="button welcome-primary" data-action="new" '+(blocked?'disabled':'')+'><strong>새 커리어 시작</strong><small>'+hint+'</small></button>';
+ const browse='<button type="button" class="button welcome-secondary" data-action="saves" '+(!saves.length?'disabled':'')+' aria-haspopup="dialog"><strong>저장 목록'+(saves.length?' 관리':'')+'</strong><small>'+(cloud?"클라우드":"로컬")+' · '+saves.length+' / 3</small></button>';
+ const intro=!active.length&&!blocked&&!full?coachBrief("새 커리어 시작을 눌러 첫 구단에 부임하세요.","첫 커리어"):"";
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions">'+accountTop+intro+'</div>'+slots+'<div class="welcome-actions launch-tools">'+create+browse+'</div>'+(!overlay&&(state.storageError||state.error)?'<p role="alert" class="error">'+esc(state.storageError||state.error)+'</p>':''),'menu',overlay);
 }
 function careerCaption(c){
  return esc(c.manager)+' · <span>'+esc(c.season)+' · '+esc(c.round)+'라운드</span>';
 }
+// Keep the launch cards and management dialog on the same save IDs.
+function careerSlot(c,manage,first=false){
+ const t=rawClub(c.clubId),name=esc(t?.nameKo||c.clubId);
+ if(c.qaScenario)return '<button class="career-slot-empty" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'">임시 테스트 저장 정리</button>';
+ const remove=manage?'<button class="career-slot-delete" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'" aria-label="'+name+' '+esc(c.manager)+' 커리어 삭제">삭제</button>':"";
+ const kind=manage?"career-slot-open save-card":first?"resume-club career-slot-open":"career-slot-open";
+ return '<div class="career-slot"><button class="'+kind+'" type="button" data-save="'+esc(c.id)+'">'+logo(t,"career-slot-mark")+'<span><strong>'+name+'</strong><small>'+careerCaption(c)+'</small></span><span class="career-slot-play">'+(first?"바로 이어하기":"이어하기")+'</span></button>'+remove+'</div>';
+}
 function saveList(){
- const list=saves.slice().reverse().map(c=>{
-  const t=rawClub(c.clubId),name=esc(t?.nameKo||c.clubId);
-  if(c.qaScenario)return '<button class="career-slot-empty" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'">임시 테스트 저장 정리</button>';
-  return '<div class="career-slot"><button class="career-slot-open save-card" type="button" data-save="'+esc(c.id)+'">'+logo(t,"career-slot-mark")+'<span><strong>'+name+'</strong><small>'+careerCaption(c)+'</small></span><span class="career-slot-play">이어하기</span></button><button class="career-slot-delete" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'" aria-label="'+name+' '+esc(c.manager)+' 커리어 삭제">삭제</button></div>';
- }).join("");
+ const list=saves.slice().reverse().map(c=>careerSlot(c,true)).join("");
  const empty=!saves.length&&!state.storageError?'<p class="welcome-no-saves">저장된 커리어가 없습니다.</p>':"";
  const error=state.storageError||state.error;
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">'+(accountMode==="cloud"?"클라우드":"로컬")+' · '+saves.length+' / 3</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">저장된 커리어</h1></header><div class="career-slots" aria-label="커리어 슬롯">'+list+empty+'</div>'+(error?'<p class="error" role="alert">'+esc(error)+'</p>':'')+'<div class="welcome-save-footer">'+button("돌아가기","launch","button secondary")+'</div>',"saves");
+ const sheet='<dialog class="career-save-sheet" aria-labelledby="save-title" data-welcome-mode="saves"><header><h2 id="save-title">저장된 커리어</h2><span>'+(accountMode==="cloud"?"클라우드":"로컬")+' · '+saves.length+' / 3</span></header><div class="career-slots">'+list+empty+'</div>'+(error?'<p class="error" role="alert">'+esc(error)+'</p>':'')+'<div class="welcome-save-footer"><button class="button secondary" type="button" autofocus data-action="launch">닫기</button></div></dialog>';
+ launch(sheet);
+ const dialog=el.querySelector(".career-save-sheet");
+ if(!dialog)return;
+ const dismiss=()=>dialog.querySelector('[data-action="launch"]').click();
+ dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss()});
+ dialog.addEventListener("click",e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
+ });
+ dialog.showModal();
 }
 
 function colorLuminance(c){
@@ -5970,7 +5985,7 @@ function render(){
   state.historyReturn=null;
   if(state.worldSeason){state.worldSeason=null;state.worldLeague=null}
  }
- const key=[state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed&&(window.scrollX||window.scrollY))window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="match-loading")return renderMatchLoading();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="account")renderAccount();else if(state.page==="account-import")renderAccountImport();else if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);window.FIFOSCoachDialog?.mount(el,state.career,assistantPortrait(state.career),state.tab);}else launch();}
+ const key=[state.page==="saves"?"launch":state.page,state.page==="prematch"?prematchStep:state.page==="wizard"?state.step:state.page==="dashboard"?[state.career?.id,state.tab,state.career?.round].join(":"):""].join(":");const changed=lastScreenKey!==key;lastScreenKey=key;if(el.dataset){el.dataset.screenEnter=String(changed);el.dataset.scene=state.page;}if(changed&&(window.scrollX||window.scrollY))window.scrollTo?.({top:0,behavior:"instant"});applyClubTheme();frameStatus();if(state.page==="match-loading")return renderMatchLoading();if(state.page==="live")return renderLive();if(state.page==="prematch")return renderPrematch();if(state.page==="postmatch")return renderPostmatch();if(state.page==="account")renderAccount();else if(state.page==="account-import")renderAccountImport();else if(state.page==="wizard")wizard();else if(state.page==="saves")saveList();else if(state.page==="dashboard"){const entry=pendingAppointmentEntry;pendingAppointmentEntry=null;dashboard();showAppointmentEntry(entry);window.FIFOSCoachDialog?.mount(el,state.career,assistantPortrait(state.career),state.tab);}else launch();}
 function opsDialog(title,body,action="확인",manage=false,onAccept=null,confirmation="",seasonHeader=""){
  return new Promise(resolve=>{
   const d=document.createElement("dialog");
@@ -6535,7 +6550,7 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  if(b.dataset.cup){state.cupCode=b.dataset.cup;return render()}
  if(b.dataset.save){const saved=saves.find(s=>s.id===b.dataset.save),l=seasonLeagues(saved).find(x=>x.id===saved?.leagueId);if(!saved||!l?.ready||!l.teams.some(t=>t.id===saved.clubId)){state.error="현재 구단 데이터로 불러올 수 없습니다.";return render()}state.career=saved;state.europeSeason=null;state.worldSeason=null;state.worldLeague=null;state.squadNotice="";resetPackUI();state.squadFilter="all";state.squadQuery="";state.squadReady=false;state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic=match.TACTICS[saved.tactic]?saved.tactic:"balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";render();queueManagerRewards();return}
  switch(b.dataset.action){
- case "launch":if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";break}state.page="launch";readSaves();break;
+ case "launch":if(state.page==="saves"){state.page="launch";readSaves();render();(el.querySelector('[data-action="saves"]:enabled')||el.querySelector('[data-action="new"]:enabled'))?.focus({preventScroll:true});return;}if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";break}state.page="launch";readSaves();break;
  case "lineup-tab":state.tab="lineup";break;
  case "auto-lineup":return lineupEdit("auto");
  case "reset-details":try{persistTeam({detailTactics:details.normalize()})}catch(e){state.error=e.message}break;

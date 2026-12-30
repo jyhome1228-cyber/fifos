@@ -72,7 +72,17 @@ try{
    assert.equal(sizes.length,3);assert.ok(Math.max(...sizes)-Math.min(...sizes)<=1&&Math.min(...sizes)>80);
   }
   await page.reload({waitUntil:'domcontentloaded'});await tap('[data-account-action=local]');await page.locator('.resume-club').waitFor();await check();
+  assert.equal(await page.locator('.launch-saves [data-save]').count(),1);
+  assert.equal(await page.locator('.welcome-menu-panel').evaluate(e=>getComputedStyle(e).borderWidth),'0px');
   assert.equal(await page.locator('.career-slot-delete').count(),0);
+  const slot=page.locator('.launch-saves [data-save]');
+  const before=await slot.boundingBox();
+  await tap('[data-action=saves]');await page.locator('dialog.career-save-sheet:modal').waitFor();
+  assert.deepEqual(await slot.boundingBox(),before);
+  assert.equal(await page.locator('dialog .save-card').getAttribute('data-save'),await slot.getAttribute('data-save'));
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.career-save-sheet').waitFor({state:'detached'});
+  assert.equal(await page.locator('[data-action=saves]:focus').count(),1);
   await tap('[data-action=saves]');await page.locator('.career-slot-delete').waitFor();await check();
   await tap('.career-slot-delete');await page.locator('.ops-dialog[open]').waitFor();
   const buttons=await page.locator('.ops-dialog footer button').evaluateAll(items=>items.map(b=>b.offsetHeight));

@@ -55,6 +55,15 @@ test("a chip is a live shot that can be caught, mishit, or declined for a regula
  const driven=breakaway({seed:"duel-2"}).timeline[0];
  assert.ok(!driven.chip&&driven.type==="save"&&driven.chance==="one-on-one");
 });
+test("a placed finish can beat a rushing keeper who still blocks a driven shot down the middle",()=>{
+ for(const side of sides){
+  const placed=breakaway({side,seed:"duel-69"}).timeline[0];
+  const central=breakaway({side,seed:"duel-2"}).timeline[0];
+  for(const shot of [placed,central])assert.ok(!shot.chip&&shot.chance==="one-on-one");
+  assert.equal(placed.type,"goal");
+  assert.equal(central.type,"save");
+ }
+});
 test("a late collision starts the penalty chain, while a clean gather or near miss does not",()=>{
  for(const side of sides){
   const opts={side,distance:9,out:7.1,velocity:4,entry:5,seed:"rush-104"};
