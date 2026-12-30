@@ -6,9 +6,12 @@ const C=FIFOSCore,R=FIFOSRoster,P=FIFOSPlayerPacks,J=FIFOSJourney;
 const raw=C.FILES.map(f=>require("../data/"+f+".json")),world=C.world(raw.map(FORZAPlayerProfiles.enrichLeague));
 const dutch=world.find(l=>l.id==="NED1"),en=world.find(l=>l.id==="ENG3"),club=en.teams[0];
 const expanded=dutch.teams.filter(t=>t.players.some(p=>p.rosterExpansion));
-assert(expanded.some(t=>t.id==="NED1-A"));assert(expanded.some(t=>t.id==="NED1-B"));
+assert(expanded.some(t=>t.id==="NED1-A"));assert(expanded.some(t=>t.id==="NED1-B"));assert(expanded.some(t=>t.id==="NED1-C"));
+require("../game/player-trait-index.js");require("../game/player-traits.js");
 for(const a of expanded){
 const newPlayers=a.players.filter(p=>p.rosterExpansion);
+const storyRecords=require("../data/player-stories/"+a.id.toLowerCase()+".json").players;assert.equal(Object.keys(storyRecords).length,27);
+for(const p of newPlayers){const r=storyRecords[p.id];assert(r);assert.equal(r.baseOverall,p.overall);assert.equal(r.baseAge,p.age);const expected=[...r.positive.map(t=>({id:t.id,level:["","bronze","silver","gold"].indexOf(t.grade)})),...r.negative.map(t=>({id:t.id,level:t.risk==="high"?3:2}))];assert.deepEqual(FIFOSPlayerTraits.entries(p.id),expected);assert.deepEqual(FIFOSPlayerTraits.entries("PACK-"+p.id),expected);}
 assert.equal(a.players.length,27);assert.equal(newPlayers.length,9);assert.equal(a.players.filter(p=>p.position==="GK").length,3);
 assert.equal(new Set(a.players.map(p=>p.shirtNumber)).size,27);assert.equal(new Set(a.players.map(p=>p.id)).size,27);
 assert.equal(a.startingXI.length,11);assert.equal(a.bench.length,7);assert(a.startingXI.concat(a.bench).every(id=>!newPlayers.some(p=>p.id===id)));

@@ -18,6 +18,8 @@ Object.assign(cardColors,{"ger3/A-01.webp":["b4846e8b6f512","aa7b6640312a0","755
 Object.assign(cardColors,{"ned1/A-03.webp":["b98267503c274","85563e252428f","c68e747642213","c69a7ba47b4a5","a67455241d1b7","b38265554d49b","b77e642b201a7","68452e302d31d","ba806b4533284"]});
 // NED1-B: audited new atlas tile skin/hair colors and haircut codes.
 Object.assign(cardColors,{"ned1/B-03.webp":["c49a7b8e78534","9a68482f211a7","80523b2923220","c79170ae6c365","ae79562a22210","bb8e70674d355","bb885f755132i","745036302925e","c28e72947a514"]});
+// NED1-C: face and hair palette by exact atlas-tile coordinates.
+Object.assign(cardColors,{"ned1/C-03.webp":["c08c6c74614a2","a16e4b29221d4","8252392522200","c390779f65345","af79592e241e9","c18f736f523b9","c294727f66477","744b322f2622f","b9846846392b0"]});
 function cardColor([path,x,y,w,h]){
   const sheet=cardColors[path.slice('public/assets/players/'.length)];
   if(!sheet)return null;
