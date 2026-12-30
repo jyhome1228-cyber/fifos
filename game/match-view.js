@@ -543,6 +543,34 @@
    coverWeight:otherId?weight*(sameMarker&&left.otherId!==right.otherId?handoff:1):0,
    chaseWeight:beatenId?weight*(sameMarker&&left.beatenId!==right.beatenId?handoff:1):0};
  }
+ // Crossfade the runner's check, bend and burst on the sample clock.
+ // Unload a changed assignment instead of passing the pose to a new runner.
+ function offballRun(model,a,b,t){
+  const owner=model.ball.carrierId;
+  const left=a.ball.carrierId===owner&&a.offball?.owner===owner?a.offball:null;
+  const right=b.ball.carrierId===owner&&b.offball?.owner===owner?b.offball:null;
+  const same=left&&right&&left.runner===right.runner&&left.marker===right.marker&&left.side===right.side;
+  const change=a.ball.carrierId!==b.ball.carrierId||left&&right&&!same;
+  const cue=change||same?(t<.5?left:right):left||right;
+  if(!cue||cue.runner===owner||Math.abs(cue.side)!==1)return;
+  const u=change?smooth(Math.abs(1-2*t)):smooth(t);
+  const l=left?left.weight*(change?(t<.5?u:0):1-u):0;
+  const r=right?right.weight*(change?(t<.5?0:u):u):0;
+  if(!(l+r>0))return;
+  let carrier,runner,marker,partner;
+  for(const p of model.players){
+   if(!p.row||p.position==="GK")continue;
+   if(p.id===owner)carrier=p;
+   else if(p.id===cue.runner)runner=p;
+   else if(p.id===cue.marker)marker=p;
+   else if(p.id===cue.partner)partner=p;
+  }
+  if(!carrier||runner?.side!==carrier.side||!marker||marker.side===carrier.side)return;
+  model.offball={...cue,partner:partner?.side===carrier.side?partner.id:null,weight:l+r,
+   check:(left?.phase==="check"?l:0)+(right?.phase==="check"?r:0),
+   bend:(left?.phase==="bend"?l:0)+(right?.phase==="bend"?r:0),
+   burst:(left?.phase==="burst"?l:0)+(right?.phase==="burst"?r:0)};
+ }
  function spatialFrame(s,minute,progress=0,appearance=null){
   if(s.penaltyScene?.minute===minute)return root.FIFOSPenalty.sample(s.penaltyScene);
   const samples=s.frames?.[Math.max(0,minute-1)];if(!samples?.length)return kickoffFrame(s);
@@ -964,10 +992,13 @@
     players.some(p=>p.id===check.runner&&p.duel?.markerId===check.id);
    if(reading||age>=0&&age<(check.duration??.62))model.recovery={...check,age};
   }
-  if((a.defense||b.defense)&&ball.carrierId&&seconds&&!discontinuous&&!setup&&!crossing&&!e&&!restart&&
+  if((a.defense||b.defense||a.offball||b.offball)&&ball.carrierId&&seconds&&!discontinuous&&!setup&&!crossing&&!e&&!restart&&
      !model.trail&&!ball.claim&&!ball.scoop&&!challenge?.foul&&!s.goalScene&&!s.medicalScene&&!s.ruling&&
      !s.penaltyRun&&!s.halftimeBreak&&!s.firstKickoffDeadline&&!s.secondKickoffDeadline&&!s.fulltimePending&&
-     !(q===1&&(minute===45||minute===90)))defensivePair(model,a,b,t);
+     !(q===1&&(minute===45||minute===90))){
+   if(a.defense||b.defense)defensivePair(model,a,b,t);
+   if((a.offball||b.offball)&&!secondBall&&!model.chest)offballRun(model,a,b,t);
+  }
   // A reception can fall halfway between two camera samples. Only expose it
   // once playback actually reaches the touch, including at the minute boundary.
   const touch=next.passTouch && at+1e-7>=next.step-Math.round(next.passTouch.age*10)?next.passTouch:a.passTouch;
