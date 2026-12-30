@@ -91,7 +91,7 @@ async function more(p,w,click){
  await click(trigger);await menu.waitFor();
  assert.equal(await expanded(),'true');
  const routes=await menu.locator('[data-tab]').evaluateAll(btns=>btns.map(b=>b.dataset.tab));
- assert.equal(routes.length,20);assert.equal(new Set(routes).size,20);
+ assert.equal(routes.length,22);assert.equal(new Set(routes).size,22);assert.ok(routes.includes("legendary")&&routes.includes("challenger"));
  assert.ok(routes.includes('overview'));assert.ok(await menu.locator('[data-league-guide]').isVisible());
  assert.equal(await menu.locator('[data-tab][aria-current=page]').getAttribute('data-tab'),'squad');
  await p.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
