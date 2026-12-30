@@ -15,7 +15,7 @@ const expected=new Map(),received=new Set();
 for(const [file,names] of [
  ['index.html',entry],
  ['match-display.js',['match-3d.mjs']],
- ['match-3d.mjs',['keeper-save.mjs','duel-pose.mjs','receive-pose.mjs']]
+ ['match-3d.mjs',['keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs']]
 ]){
  const source=readFileSync(new URL('../game/'+file,import.meta.url),'utf8');
  for(const name of names){

@@ -32,13 +32,34 @@ function arm(upper,lower,side,lateral,load,weight){
  aim(lower,weight);
 }
 
-export function duelPose(slot,contact,p,players,heading,turn=0){
+// The free arm checks the roll while the outside boot takes a wider step.
+// A matched run stays loaded longer than a glancing shoulder. The head
+// remains level through the smaller counter-lean on the next stride.
+function catchStride(rig,age,lock,side,power){
+ const [,spine,chest,head,left,elbowL,right,elbowR]=rig.bones;
+ const plant=.29+.065*lock;
+ const reach=power*smooth(plant-.15,plant,age)*(1-smooth(plant,.56,age));
+ const righting=power*smooth(plant,plant+.112,age)*(1-smooth(plant+.112,.6,age));
+ const roll=(.18*reach-.063*righting)*side;
+ spine.rotateZ(roll);
+ spine.rotateX(.10*reach+.038*righting);
+ chest.rotateY(.09*side*(reach-righting));
+ head.rotateZ(-.83*roll);
+ head.rotateX(-.084*reach);
+ const counter=.79*reach+.22*righting;
+ arm(left,elbowL,1,side,reach,counter);
+ arm(right,elbowR,-1,side,reach,counter);
+ const plantLoad=reach+.27*righting;
+ return {drop:.056*plantLoad,lateral:-.056*side*reach,step:.090*plantLoad};
+}
+
+export function duelPose(slot,contact,p,players,heading,turn=0,settling=false){
  const first=p.id===contact.id;
  if(!first&&p.id!==contact.otherId)return;
  resetDuel(slot);
  const t=contact.age,yaw=first?contact.yaw:contact.otherYaw;
  const measured=contact.pressure!=null;
- if(!(t>(measured?-.1:0)&&t<.4)||!Number.isFinite(yaw)||contact.pressure===0)return;
+ if(!(t>(measured?-.1:0)&&t<(settling?.6:.4))||!Number.isFinite(yaw)||contact.pressure===0)return;
  const opponent=first?contact.otherId:contact.id;
  let q;
  for(let i=0;i<players.length;i++)if(players[i].id===opponent){q=players[i];break;}
@@ -50,6 +71,10 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  const lateral=(dx*Math.cos(heading)-dz*Math.sin(heading))/gap;
  const forward=(dx*Math.sin(heading)+dz*Math.cos(heading))/gap;
  const pressure=contact.pressure??1,lock=contact.lock??.5;
+ // Project the recorded impulse into the player's current frame, even
+ // when the opponent has already crossed behind the recovering runner.
+ const side=Math.sin(yaw-heading),impulse=first?contact.impulse:contact.otherImpulse;
+ const power=settling&&impulse>0?smooth(.12,1.8,impulse)*pressure*smooth(.12,.76,Math.abs(side)):0;
  // Tuck the near elbow as the bodies converge. The glancing shoulder
  // slides free early, while matched runners brace over a second step.
  const approach=measured?smooth(-.1,.073-.036*pressure,t):smooth(0,.095,t);
@@ -59,7 +84,7 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  const weight=approach*release*near*smooth(0,.30,pressure)*(.68+.32*pressure)*(.18+.82*sideOn);
  // Continue looking into the exit even after the two shoulders separate.
  const exit=turn*smooth(.075,.23,t)*(1-smooth(.27,.4,t));
- if(!(weight>0)&&!exit)return;
+ if(!(weight>0)&&!exit&&!power)return;
  const rig=slot.duelRig??=bind(slot.avatar);
  const [avatar,spine,chest,head,left,elbowL,right,elbowR]=rig.bones;
  for(let i=0;i<rig.bones.length;i++)rig.base[i].copy(rig.bones[i].quaternion);
@@ -69,7 +94,7 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
   chest.rotateY(.17*exit);
   spine.rotateZ(-.078*exit);
  }
- if(!(weight>0))return;
+ if(!(weight>0))return power?catchStride(rig,t,lock,side,power):null;
  const load=first?contact.strength:contact.otherStrength;
  // A larger packet impulse means this player was displaced more.
  const edge=(first?1:-1)*(contact.otherStrength-contact.strength);
@@ -105,37 +130,45 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  const armLoad=weight*(1-.28*rebound);
  arm(left,elbowL,1,lateral,load,armLoad);
  arm(right,elbowR,-1,lateral,load,armLoad);
+ return power?catchStride(rig,t,lock,side,power):null;
 }
 
-// A fooled marker takes a checking step into the decoy, follows the
-// real exit with the eyes and only then brings the shoulders around.
-// The running rig still controls both boots. Never move the root.
+// Anticipation follows the dummy. The eyes pick up the real exit first,
+// then the ribs turn over the braking knee and the next leg opens up.
+// The separate stance solver receives metres in the player's local frame.
 export function recoveryPose(slot,cue,heading){
  resetDuel(slot);
- const age=cue.age;
- if(!(age>0&&age<.62))return;
- const plant=smooth(0,.13,age)*(1-smooth(.14,.41,age));
- const turn=smooth(.14,.36,age)*(1-smooth(.38,.62,age));
- const look=smooth(.055,.20,age)*(1-smooth(.32,.58,age));
+ const duration=cue.duration??.62,pre=cue.pre||0;
+ if(!(cue.age> -pre&&cue.age<duration))return;
+ const t=cue.age<0?cue.age*.16/pre:cue.age*.62/duration;
  const strain=cue.load,stagger=cue.kind==='stumble'?1:0;
- // Pitch Y maps to world Z. Express the exit on the defender's lateral
- // axis, so reversing play or changing camera never reverses the lean.
+ const lateral=T.MathUtils.clamp(-(cue.vy||0)*cue.exit/4,0,1);
+ const approach=T.MathUtils.clamp(-(cue.vx||0)*(cue.dir||0)/6,0,1);
+ const stop=.13+.04*lateral+.025*stagger;
+ const plant=smooth(pre?-.16:0,stop,t)*(1-smooth(stop,.39,t));
+ const look=smooth(.015,.17,t)*(1-smooth(.29,.54,t));
+ const turn=smooth(.09,stop+.17,t)*(1-smooth(.36,.59,t));
+ const drive=smooth(stop,.40,t)*(1-smooth(.41,.62,t));
+ // Keep the direction continuous as the defender turns side-on.
  const side=-cue.exit*Math.sin(heading);
- const out=side*plant*(.08+.17*strain+.08*stagger);
+ const out=side*plant*(.10+.14*strain+.054*lateral+.055*stagger);
  const rig=slot.duelRig??=bind(slot.avatar);
  const [,spine,chest,head,left,elbowL,right,elbowR]=rig.bones;
  for(let i=0;i<rig.bones.length;i++)rig.base[i].copy(rig.bones[i].quaternion);
  rig.active=true;
- spine.rotateZ(out-.12*turn*side);
- spine.rotateX((.08+.09*strain+.16*stagger)*plant);
- chest.rotateY(side*(turn*.28-plant*.12));
- chest.rotateZ(out*.45);
- head.rotateX(-plant*(.07+.09*stagger));
- head.rotateY(side*(.44*look-.13*turn));
- head.rotateZ(-out*.8);
- const reach=(.35+.37*strain+.14*stagger)*plant+.18*turn;
+ spine.rotateZ(out-.14*drive*side);
+ spine.rotateX((.07+.08*strain+.09*stagger+.055*approach)*plant+.093*drive);
+ chest.rotateY(side*(turn*.39-plant*.20));
+ chest.rotateZ(out*.33-.07*drive*side);
+ head.rotateX(-plant*(.06+.085*stagger)-.058*drive);
+ head.rotateY(side*(.58*look-.18*turn-.16*plant*(1-look)));
+ head.rotateZ(-out*.88+.12*drive*side);
+ const reach=(.34+.34*strain+.16*stagger)*plant+.23*turn;
  arm(left,elbowL,1,side,strain,reach);
  arm(right,elbowR,-1,side,strain,reach);
+ const load=plant*(.54+.46*strain);
+ return {drop:load*(.065+.019*stagger)+.019*drive,
+  lateral:side*(.037*drive-.066*load),step:.092*load+.063*drive};
 }
 
 // The official is tracked in pitch coordinates, not camera space.

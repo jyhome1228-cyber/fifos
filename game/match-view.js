@@ -603,10 +603,12 @@
    if(seconds&&duel){
     const lead=(1-t)*seconds;
     duel={...duel};
-    if(Number.isFinite(duel.age))duel.age-=lead;
+    // A feint fits the time to the marker. Its sweep uses a normalized
+    // move clock, while burst and knock-on ages are elapsed seconds.
+    if(Number.isFinite(duel.age))duel.age-=lead*(duel.rate??1);
     if(Number.isFinite(duel.burstAge))duel.burstAge-=lead;
     if(Number.isFinite(duel.knockAge))duel.knockAge-=lead;
-    if(from.duel?.kind===duel.kind)duel.lean=lerp(from.duel.lean,duel.lean,t);
+    if(from.duel?.kind===duel.kind&&from.duel.markerId===duel.markerId)duel.lean=lerp(from.duel.lean,duel.lean,t);
     else if(duel.age<0)duel=from.duel;
    }
    // An exit stride can finish between two samples; keep its own
@@ -756,6 +758,43 @@
    if(age>=-.15&&age<.35&&(age<0?trail?.receiver===cue.id:cue.spill?!ball.carrierId&&!trail?.receiver:ball.carrierId===cue.id))
     groundTouch={...cue,age};
   }
+  // Blend a contested pickup through the winning boot. Meet the loose
+  // ball at the contact tick even when it falls between recorded frames.
+  let secondBall;
+  if(seconds&&!deflection&&!crossing&&!setup&&!discontinuous&&!ball.scoop&&!ball.claim){
+   for(let k=i;k<=i+3;k++){
+    const here=k<samples.length;
+    const frame=here?samples[k]:minute!==45&&s.frames[minute]?.[k-samples.length+1];
+    if(!frame||frame.restart)break;
+    const cue=frame.secondBall;
+    if(!cue)continue;
+    const impact=frame.step+(here?0:steps)-Math.round(cue.age*10);
+    const age=Math.abs(at-impact)<1e-7?0:(at-impact)*.1;
+    if(age< -cue.lead||age>=.44)continue;
+    if(!cue.clear&&!split&&impact>fromStep&&impact<=toStep&&!from.carrierId&&to.carrierId===cue.id){
+     if(age<0){
+      const u=clamp((at-fromStep)/(impact-fromStep),0,1);
+      ball.x=lerp(from.x,cue.x,u);ball.y=lerp(from.y,cue.y,u);
+      ball.height=lerp(from.height,cue.height*4,u);
+     }
+     ball.carrierId=age<0?null:cue.id;
+     trail=age<0?a.trail:null;
+    }
+    if(age<0||cue.clear){
+     if(ball.carrierId)continue;
+    }else if(ball.carrierId!==cue.id)continue;
+    secondBall={...cue,age};
+    if(!cue.clear&&age>=0&&age<.20&&!split){
+     const u=smooth(age/.20);
+     ball.x=lerp(cue.x,ball.x,u);ball.y=lerp(cue.y,ball.y,u);
+     ball.height=lerp(cue.height*4,ball.height,u);
+    }
+    if(age<0)phase="세컨드볼 경합";
+    else if(!cue.clear)phase="세컨드볼 확보";
+    else if(age<.20)phase="세컨드볼 걷어내기";
+    break;
+   }
+  }
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
   const e=s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   const ref=a.official,nextRef=b.official;
@@ -836,7 +875,18 @@
    model.turfBlend=a.turf&&b.turf?1:smooth(a.turf?1-t:t);
   if(turfCue)model.turf=turfCue;
   if(groundTouch)model.groundTouch=groundTouch;
+  if(secondBall)model.secondBall=secondBall;
   if(brace)model.shoulderSet=brace;
+  // Carry the original normal through separation. The opponent's current
+  // position can cross the runner's axis before the outside boot lands.
+  const shove=a.shoulderRecovery||a.contact;
+  if(shove?.impulse>0&&!restart&&!e&&!setup&&!brace&&
+     !(challenge&&(challenge.id===shove.id||challenge.id===shove.otherId||
+                   challenge.victim===shove.id||challenge.victim===shove.otherId))){
+   const age=shove.age+(at-fromStep)*.1;
+   if(age>.14&&age<.6&&(!shoulder||shoulder.time===shove.time))
+    model.shoulderRecovery={...shove,age};
+  }
   // Split the incoming parabola at the actual sternum contact. The ball
   // then loses most of its speed, drops under gravity and rejoins the boot.
   const chestIndex=a.chest?i:b.chest?i+1:i+2;
@@ -871,12 +921,17 @@
    const span=start===from?seconds:(toStep-hit)*.1;
    model.incomingPace=clamp(Math.hypot((to.x-start.x)*105,(to.y-start.y)*68)/Math.max(.01,span),6,36);
   }
-  // The marker can lose balance between samples. Start at the actual
-  // change of direction and finish on the same recovery step as the press.
-  const check=b.recovery||a.recovery;
-  if(check&&!restart&&!e&&ball.carrierId!==check.id){
-   const age=check.age+(at-(b.recovery?b:a).step)*.1;
-   if(age>=0&&age<.62)model.recovery={...check,age};
+  // Show the decoy step only for the marker who committed to this runner.
+  // Preserve the final balancing stride over sample and minute boundaries.
+  const nextRead=samples[i+2]||(minute!==45&&s.frames[minute]?.[1]);
+  const markerFrame=a.recovery||a.rejoin?a:b.recovery||b.rejoin?b:nextRead;
+  const check=markerFrame&&(markerFrame.recovery||markerFrame.rejoin);
+  if(check&&!restart&&!e&&!setup&&ball.carrierId!==check.id){
+   const stamp=markerFrame.step+(markerFrame===nextRead&&i+2>=samples.length?steps:0);
+   const delta=check.age+(at-stamp)*.1,age=Math.abs(delta)<1e-7?0:delta;
+   const reading=age<0&&age>=-(check.pre||0)&&ball.carrierId===check.runner&&
+    players.some(p=>p.id===check.runner&&p.duel?.markerId===check.id);
+   if(reading||age>=0&&age<(check.duration??.62))model.recovery={...check,age};
   }
   // A reception can fall halfway between two camera samples. Only expose it
   // once playback actually reaches the touch, including at the minute boundary.

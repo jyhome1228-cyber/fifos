@@ -59,3 +59,51 @@ test('a matched run holds the shoulder, a brush releases, and only opponents can
  assert.equal(Math.abs(pose({age:.4})[0]),0);
  resetDuel(slot);
 });
+
+test('only an applied shoulder impulse carries through separation, until another challenge takes over',()=>{
+ const strong=contest(2,0),brush=contest(.4,0),trip=contest(2,4);
+ assert.ok(strong.hit.impulse>.8&&strong.hit.otherImpulse>.8);
+ assert.ok(strong.hit.otherImpulse>strong.hit.impulse);
+ assert.equal(brush.hit.impulse,0);
+ assert.equal(brush.at(.26).shoulderRecovery,undefined);
+ assert.equal(strong.at(.08).shoulderRecovery,undefined);
+ for(const age of [.25,.39,.41,.53]){
+  const frame=strong.at(age),cue=frame.shoulderRecovery;
+  assert.ok(Math.abs(cue.age-age)<1e-6);
+  assert.equal(cue.yaw,strong.hit.yaw);
+  assert.equal(cue.impulse,strong.hit.impulse);
+  if(age>.4)assert.equal(frame.contact,null);
+  assert.deepEqual(strong.at(age).ball,frame.ball);
+ }
+ assert.equal(strong.at(.61).shoulderRecovery,undefined);
+ assert.ok(trip.at(.35).challenge);
+ assert.equal(trip.at(.35).shoulderRecovery,undefined);
+});
+
+test('the outside leg takes the load on the impact side even after the opponent changes lanes',()=>{
+ const avatar=new T.Group(),slot={avatar};
+ for(const name of ['spine','chest','head','upper_armL','forearmL','upper_armR','forearmR']){
+  const bone=new T.Bone();bone.name=name;avatar.add(bone);
+ }
+ const p={id:'a',worldX:0,worldZ:0,row:3,side:'home'};
+ const q={id:'b',worldX:-2.9,worldZ:1.5,row:1,side:'away'};
+ const hit={id:'a',otherId:'b',yaw:Math.PI/2,otherYaw:-Math.PI/2,pressure:1,lock:1,
+  strength:.8,otherStrength:.5,impulse:1.85,otherImpulse:.75,age:.405};
+ const pose=(change={},who=p,heading=0)=>duelPose(slot,{...hit,...change},who,[p,q],heading,0,true);
+ const snapshot=()=>avatar.children.flatMap(b=>b.quaternion.toArray());
+ const base=snapshot(),step=pose(),peak=snapshot();
+ assert.ok(step.lateral<-.035&&step.step>.064&&step.drop>.04);
+ assert.ok(avatar.getObjectByName('spine').rotation.z>0);
+ assert.ok(avatar.getObjectByName('head').rotation.z<0);
+ assert.notDeepEqual(peak,base);
+ assert.deepEqual(pose(),step);
+ assert.deepEqual(snapshot(),peak);
+ assert.ok(Math.abs(pose({},p,Math.PI).lateral+step.lateral)<1e-6);
+ const opposite=pose({},q);
+ assert.ok(opposite.lateral>0&&opposite.drop<step.drop);
+ assert.ok(pose({age:.56}).drop<step.drop*.4);
+ assert.equal(pose({age:.61}),undefined);
+ assert.deepEqual(snapshot(),base);
+ assert.equal(pose({impulse:0}),undefined);
+ assert.deepEqual(snapshot(),base);
+});

@@ -729,8 +729,10 @@
     active=count;
     if(p.duel){
      duel={kind:p.duel.kind,lean:p.duel.dy*p.duel.weight*p.dir};
+     if(p.duel.markerId)duel.markerId=p.duel.markerId;
      if(p.duel.kind==="feint"){
-      duel.age=(p.hold-p.duel.start)*(.98/p.duel.duration);
+      duel.rate=.98/p.duel.duration;
+      duel.age=(p.hold-p.duel.start)*duel.rate;
       duel.exit=p.duel.side*p.dir;
       if(p.duel.shoulder)duel.shoulder=true;
      }
@@ -771,15 +773,25 @@
   const flag=w.flag&&w.time-w.flag.time<flagDuration?w.flag.dir:0;
   // One transient contact per frame; no per-player animation allocations.
   const hit=w.shoulder,contact=hit&&!w.restart&&w.time-hit.time<.4?{...hit,age:w.time-hit.time}:null;
+  // Keep only the impulse after the shoulders separate. It can affect the
+  // recovery stride, but must never count as a second collision.
+  const followThrough=hit&&!contact&&!w.restart&&hit.impulse>0&&w.time-hit.time<.6;
   // Retain immutable event lists between changes, without allocating a filtered list per sample.
   if(w.skillEvents?.length&&w.time-w.skillEvents[0].time>=2.4)
    w.skillEvents=w.skillEvents.filter(e=>w.time-e.time<2.4);
   const missed=w.missed;
-  const recovery=missed?.runner&&!w.restart&&b.owner!==missed.id&&
-   w.time-missed.time<.62?{...missed,age:w.time-missed.time}:null;
+  // The final stride is a visual follow-through. It never lengthens the
+  // existing recovery window for a tackle or an interception.
+  const stepBack=missed?.runner&&!w.restart&&b.owner!==missed.id&&
+   w.time-missed.time<(missed.duration??.62)?{...missed,age:w.time-missed.time}:null;
+  const recovery=stepBack&&stepBack.age<.62?stepBack:null;
   const badges=w.skillEvents;
   if(!badges?.length)w.skillEvents=null;
-  return {...(recovery?{recovery}:{}),...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
+  return {...(recovery?{recovery}:stepBack?{rejoin:stepBack}:{}),...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
+   ...(followThrough?{shoulderRecovery:{...hit,age:w.time-hit.time}}:{}),
+   ...(w.secondBall&&!w.restart&&w.time-w.secondBall.time<.46&&
+       (b.owner===w.secondBall.id||w.secondBall.clear&&b.flight?.playerId===w.secondBall.id)?
+    {secondBall:{...w.secondBall,age:w.time-w.secondBall.time}}:{}),
    ...(b.flight?.turf&&!b.owner&&!w.restart&&b.flight.age-b.flight.turf.time<.85?
     {turf:{...b.flight.turf,age:b.flight.age-b.flight.turf.time}}:{}),
    ...(w.chest&&b.owner===w.chest.id&&!w.restart&&w.time-w.chest.time<.56?
@@ -795,7 +807,7 @@
     ...(w.restart.kind==="corner"&&w.restart.corner?{approach:w.restart.approach,run:w.restart.run,yaw:w.restart.yaw,receiver:w.restart.receiver,short:w.restart.short,pairs:w.restart.corner.pairs}:{}),
     ...(w.restart.direct&&w.restart.kind==="freekick"?{direct:true,wall:w.restart.wall,yaw:w.restart.yaw,run:w.restart.run,setupAge:1.1-w.restart.left}:{})}:null};}
  function restart(w,side,point,kind,delay=1.5,extra={}){
-  w.keeperCut=null;w.delivery=null;w.shoulder=w.parry=w.scoop=w.claim=null;w.attack=null;w.overlap=null;
+  w.keeperCut=null;w.delivery=null;w.shoulder=w.parry=w.scoop=w.claim=w.secondBall=null;w.attack=null;w.overlap=null;
   const b=w.ball;const taker=nearest(w.players.filter(p=>p.active&&p.side===side&&(kind==="goalkick"?p.row===0:p.row>0)),point);w.restart={side,point,kind,left:delay,takerId:taker?.id||null,...extra};w.counter=null;w.runPlan=null;w.lastPass=null;w.receipt=null;delete b.visibility;Object.assign(b,point,{z:0,side,owner:null,flight:null,vx:0,vy:0,vz:0});w.phase=kind==="kickoff"?"킥오프 준비":kind==="throw"?"스로인 준비":kind==="corner"?"코너킥 준비":kind==="freekick"?"프리킥 준비":kind==="penalty"?"페널티킥 준비":"골킥 준비";
  }
  // Keep a dead ball separate from live GK possession. The last shot runs
@@ -1449,7 +1461,7 @@
   // selling the wrong side with the torso. Choose once, including in replays.
   const shoulder=feint&&(gap/closing<.78||committed||hash(key+"shoulder")<.43);
   styleEvent(w,p,next===1?"takeOns":"chainDribbles",{markerId:marker.id,move:feint?"feint":"cut",shoulder});
-  return {kind:feint?"feint":"cut",side,shoulder,start:p.hold,duration:clamp(gap/closing+.48,.9,1.28)};
+  return {kind:feint?"feint":"cut",side,shoulder,markerId:marker.id,start:p.hold,duration:clamp(gap/closing+.48,.9,1.28)};
  }
  function beatMarker(p,trail,previous){
   return !!previous&&depth(p,p.dir)>trail.depth+2.4&&
@@ -1544,6 +1556,7 @@
      const load=clamp(.13+.22*closing+.12*lateral+.19*clamp((3.6-distance(q,p))/2,0,1),0,1);
      const stumble=lateral>2.5&&load>.72;
      w.missed={id:q.id,time:w.time,yaw,strength:.55,runner:p.id,
+      dir:p.dir,vx:q.vx,vy:q.vy,pre:.16,duration:.62+.20*load,
       load,exit:move.side,kind:stumble?"stumble":"wrong-foot"};
      q.think=0;
     }
@@ -2299,9 +2312,28 @@
   }
   return chase;
  }
+ // A second-ball contest requires two eligible chasers converging on the
+ // same loose ball. The swept interception still decides who gets there.
+ function secondBallContact(w,p,f,chasers,height,clear=false){
+  if(!p.row||!f||f.age<.25||height>.58||chasers[p.side]!==p||
+     !(f.kind==="loose"||f.kind==="clearance"||f.deflected))return;
+  const q=chasers[other(p.side)],b=w.ball;
+  if(!q||q.slipUntil>w.time||w.missed?.id===q.id&&w.time-w.missed.time<.25||
+     f.playerId===q.id&&(f.keeperBall||f.age<(f.deflected?1.35:.65)))return;
+  const reach=distance(p,b),gap=distance(q,b),space=distance(p,q);
+  if(reach>1.42||gap>3.2||space>3.4||space<.1)return;
+  const closing=((b.x-q.x)*q.vx+(b.y-q.y)*q.vy)/Math.max(.1,gap);
+  // The late runner must be within a braking step, not just nearby.
+  if(closing<.25||gap>1.16+.42*closing)return;
+  const kind=f.deflected?(w.parry?.id===f.playerId?"parry":"block"):
+   f.kind==="clearance"?"clearance":f.rolling?"spill":"loose";
+  w.secondBall={id:p.id,otherId:q.id,time:w.time,kind,clear,
+   x:b.x/W,y:b.y/H,height,reach,gap,closing,nx:(q.x-p.x)/space,ny:(q.y-p.y)/space,
+   load:clamp(Math.hypot(b.vx-p.vx,b.vy-p.vy)/16,.18,1),lead:Math.min(.38,f.age-DT)};
+ }
  // The normal points from the first runner towards the second. Contest
  // strength reflects the change of momentum borne by each shoulder.
- function shoulderContact(w,a,b,ux,uy,closing,weight,space){
+ function shoulderContact(w,a,b,ux,uy,closing,weight,space,impulse){
   if(w.shoulder&&w.time-w.shoulder.time<.58)return;
   const aSide=Math.abs(a.vx*uy-a.vy*ux),bSide=Math.abs(b.vx*uy-b.vy*ux);
   if(aSide+bSide<2||closing<.35)return;
@@ -2314,7 +2346,8 @@
   const lock=compression*(1-ease((Math.abs(tangent)-.65)/3.8));
   const carrier=w.ball.owner;
   w.shoulder={id:a.id,otherId:b.id,time:w.time,yaw:Math.atan2(ux,uy),otherYaw:Math.atan2(-ux,-uy),
-   pressure,lock,shield:carrier===a.id||carrier===b.id?carrier:null,
+   pressure,lock,impulse:impulse*weight,otherImpulse:impulse*(1-weight),
+   shield:carrier===a.id||carrier===b.id?carrier:null,
    strength:clamp(2*impact*weight,.18,1),otherStrength:clamp(2*impact*(1-weight),.18,1)};
  }
  function separate(players,w){
@@ -2358,7 +2391,8 @@
    const brace=(a.duel?.kind==="shield"?a.duel.weight:0)-(b.duel?.kind==="shield"?b.duel.weight:0);
    const weight=grounded===a.id?0:grounded===b.id?1:duel?clamp(.5+(b.physical-a.physical)*.005-brace*.12,.29,.71):pair?.5:fixedA?0:fixedB?1:.5;
    const normal=vx*ux+vy*uy;
-   if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight,space);
+   const closing=duel&&space<gap?Math.max(0,normal)*.72:0;
+   if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight,space,closing);
    if(space>=gap)continue;
    // Detect the collision before resolving its momentum. A goalkeeper
    // merely standing next to the ball is not a foul candidate.
@@ -2372,7 +2406,6 @@
    a.x=clamp(a.x-ux*shift*weight,.65,W-.65);a.y=clamp(a.y-uy*shift*weight,.65,H-.65);
    b.x=clamp(b.x+ux*shift*(1-weight),.65,W-.65);b.y=clamp(b.y+uy*shift*(1-weight),.65,H-.65);
    if(duel){
-    const closing=Math.max(0,normal)*.72;
     a.vx-=ux*closing*weight;a.vy-=uy*closing*weight;
     b.vx+=ux*closing*(1-weight);b.vy+=uy*closing*(1-weight);
    }
@@ -3161,7 +3194,10 @@
    const follow=w.lastStrike?.kind==="shot"&&!w.lastStrike.header&&p.id===w.lastStrike.playerId&&w.time-w.lastStrike.time<.42&&!w.restart&&p!==owner;
    const recovery=w.missed?.id===p.id?w.time-w.missed.time:1;
    if(recovery<.62&&!w.restart&&p!==owner){
-    const t=clamp(recovery/.62,0,1),plant=1-t;
+    // At high lateral speed a beaten marker needs an extra plant before
+    // pushing back across the runner. Steering still limits acceleration.
+    const catchStep=w.missed.kind==="stumble"?.055*w.missed.load:0;
+    const t=clamp((recovery-catchStep)/(.62-catchStep),0,1),plant=1-t;
     const x=p.x+Math.sin(w.missed.yaw)*1.25,y=p.y+Math.cos(w.missed.yaw)*1.25;
     steer(p,{x:lerp(x,p.tx,t*t),y:lerp(y,p.ty,t*t)},max*(1-.58*plant),DT,line,w.missed);
    }else if(follow){
@@ -3886,6 +3922,7 @@
     // Clear at the actual contact, toward the nearer touchline. A free
     // defender farther out can control and pass through the usual path.
     const origin={x:b.x,y:b.y},side=b.y===34?Math.sign(b.vy)||1:Math.sign(b.y-34);
+    secondBallContact(w,intercept,f,chasers,lerp(old.z,b.z,interceptT),true);
     pickUp(w,intercept);
     kick(w,intercept,{x:b.x+intercept.dir*(17+rng()*10),y:b.y+side*(16+rng()*14)},"clearance",rng,{origin,loft:true});
     w.lastStrike.spillClear=true;
@@ -3935,6 +3972,7 @@
    // Reconstruct sternum contact on the last descending segment only after
    // aerial contests, offside and failed controls have all been resolved.
    const descentM=old.z-b.z;
+   if(!aerial)secondBallContact(w,intercept,f,chasers,lerp(old.z,b.z,interceptT));
    pickUp(w,intercept);
    if(!aerial&&f?.kind==="pass"&&f.loft&&!f.cross&&!f.deflected&&!f.turf&&f.restart!=="throw"&&
       intercept.row&&f.receiver===intercept.id&&f.side===intercept.side&&w.lastPass?.time===w.time&&

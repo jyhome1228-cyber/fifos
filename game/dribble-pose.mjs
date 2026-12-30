@@ -8,6 +8,7 @@ const xAxis=new T.Vector3(1,0,0),yAxis=new T.Vector3(0,1,0);
 const flat=Q().setFromAxisAngle(xAxis,2.24);
 const upper=V(),lower=V(),aim=V(),pole=V(),bend=V(),joint=V();
 const fold=V(),adjustment=V();
+const braceOffset=V(),bodyShift=V();
 const ankle=V(),offset=V(),desired=V();
 const frame=new T.Matrix4(),inverse=Q(),rotation=Q(),shin=Q(),boot=Q(),target=Q();
 
@@ -74,15 +75,16 @@ function solve(leg,scale){
 
 // When the planted knee nears full extension during a cut, take the
 // remaining load through the hips. Return over several frames on toe-off.
-function leanIntoPlant(rig,leg,weight,scale,dt){
+function leanIntoPlant(rig,leg,weight,scale,dt,brace){
  const {pelvis,shift}=rig;
  fold.set(0,0,0);
  if(weight>0){
   const m=leg.hip.matrixWorld.elements;
   fold.set(desired.x-m[12],desired.y-m[13],desired.z-m[14]);
+  if(brace)fold.sub(braceOffset);
   const reach=fold.length();
   const extra=reach-(leg.a+leg.b-.005)*scale;
-  if(extra<=0&&!shift.lengthSq())return;
+  if(extra<=0&&!shift.lengthSq()&&!brace)return;
   if(extra>0)fold.multiplyScalar(Math.min(extra,.095*scale)*weight/reach);
   else fold.set(0,0,0);
  }
@@ -90,16 +92,18 @@ function leanIntoPlant(rig,leg,weight,scale,dt){
  // must reproduce the same stance instead of lowering the body twice.
  const step=(fold.lengthSq()>shift.lengthSq()?1.45:1.06)*scale*dt;
  shift.add(adjustment.subVectors(fold,shift).clampLength(0,step));
- if(shift.lengthSq()<1e-8){shift.set(0,0,0);return;}
+ if(shift.lengthSq()<1e-8){shift.set(0,0,0);if(!brace)return;}
+ bodyShift.copy(shift);
+ if(brace)bodyShift.add(braceOffset);
  rig.savedPelvis.copy(pelvis.position);
  rig.shifted=true;
  inverse.setFromRotationMatrix(frame.extractRotation(pelvis.parent.matrixWorld)).invert();
- pelvis.position.add(adjustment.copy(shift).applyQuaternion(inverse).multiplyScalar(1/scale));
+ pelvis.position.add(adjustment.copy(bodyShift).applyQuaternion(inverse).multiplyScalar(1/scale));
  leg.foot.updateWorldMatrix(true,false);
 }
 
-export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14}){
- if(!enabled||slot.runSpeed<.38){
+export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace}){
+ if(!enabled||slot.runSpeed<.38&&!brace){
   const rig=slot.dribbleRig;
   if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.pinned=false;}
   return false;
@@ -114,6 +118,9 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14}){
  const lift=.57-.22*jog-.075*sprint;
  const motion=smooth(.38,.86,slot.runSpeed);
  const sin=Math.sin(slot.root.rotation.y),cos=Math.cos(slot.root.rotation.y);
+ // A checked stride drops the hips without dragging the studs. Solve both
+ // ankles against the unshifted gait, even if the runner has just stopped.
+ if(brace)braceOffset.set(cos*brace.lateral,-brace.drop,-sin*brace.lateral).multiplyScalar(scale);
  // Always solve the support side first. Keep both original boot targets
  // in world space while the pelvis moves, including the striking foot.
  for(let j=0;j<2;j++){
@@ -122,11 +129,11 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14}){
   const stance=motion*smooth(0,land,phase)*(1-smooth(roll,lift,phase));
   const touch=ball?.touchFoot===leg.sign?(ball.touchWeight||0)*motion*smooth(.68,.84,phase)*(1-smooth(.95,1,phase)):0;
   if(reset||phase>=lift||phase<land*.45)leg.pinned=false;
-  if(!stance&&!touch&&!rig.shift.lengthSq())continue;
+  if(!stance&&!touch&&!rig.shift.lengthSq()&&!brace)continue;
   leg.foot.updateWorldMatrix(true,false);
   const matrix=leg.foot.matrixWorld;
   ankle.setFromMatrixPosition(matrix);
-  if(rig.shifted)ankle.sub(rig.shift);
+  if(rig.shifted)ankle.sub(bodyShift);
   boot.setFromRotationMatrix(frame.extractRotation(matrix));
   // Don't drag a high stepover down onto the turf.
   const weight=stance*(1-smooth(.199,.27,ankle.y/scale));
@@ -135,7 +142,11 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14}){
     // Pivot about the load-bearing stud. Anchoring the toe instead
     // would sweep the heel sideways when the body changes heading.
     leg.pin.set(leg.sign*.015,.101,.128).applyMatrix4(matrix);
-    if(rig.shifted)leg.pin.sub(rig.shift);
+    if(rig.shifted)leg.pin.sub(bodyShift);
+    if(brace){
+     const width=brace.step*motion*leg.sign*scale;
+     leg.pin.x+=cos*width;leg.pin.z-=sin*width;
+    }
     const m=matrix.elements;
     leg.heading.setFromAxisAngle(yAxis,Math.atan2(m[4],m[6])).multiply(flat);
     leg.pinned=weight>.35;
@@ -164,16 +175,25 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14}){
    desired.sub(ankle).clampLength(0,.16*scale).multiplyScalar(touch).add(ankle);
   }else{
    leg.pinned=false;
-   if(!rig.shift.lengthSq())continue;
+   if(!rig.shift.lengthSq()&&!brace)continue;
    desired.copy(ankle);target.copy(boot);
+  }
+  if(brace&&!touch&&weight<1){
+   // The swing crosses phase zero before the studs bear full weight.
+   // Crossfade into the wider pin without snapping the boot inwards.
+   const swing=smooth(lift,.92,phase);
+   const step=brace.step*motion*scale*(1-weight);
+   const width=step*leg.sign*(swing+1-smooth(land,roll,phase));
+   desired.x+=cos*width;desired.z-=sin*width;
+   desired.y+=step*.32*swing*(1-smooth(.84,1,phase));
   }
   // Avoid sinking a rolling heel or toe into the pitch near toe-off.
   const {x,y,z,w}=target;
   const up=1-2*(x*x+z*z),back=2*(y*z-x*w),edge=.064*Math.abs(x*y+z*w);
   const sole=Math.min(.096*up+.132*back,.176*up+.061*back,.225*up+.012*back)-edge;
   desired.y=Math.max(desired.y,scale*(.002-sole));
-  if(j===0)leanIntoPlant(rig,leg,weight,scale,dt);
-  if(rig.shifted)ankle.add(rig.shift);
+  if(j===0)leanIntoPlant(rig,leg,weight,scale,dt,brace);
+  if(rig.shifted)ankle.add(bodyShift);
   solve(leg,scale);
  }
  return true;

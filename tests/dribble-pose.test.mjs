@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
 import {dribblePose,resetDribble} from '../game/dribble-pose.mjs';
+import {recoveryPose,resetDuel} from '../game/duel-pose.mjs';
 import {refineGaits} from '../game/gait-pose.mjs';
 
 // Keep the production geometry and skeleton. Skip image decoding in Node.
@@ -186,6 +187,54 @@ test('inside cut keeps either plant grounded while the hips pivot over a bent kn
    assert.deepEqual(pelvis.position,previousPelvis);
    resetDribble(slot);
   }
+  dribblePose(slot,{enabled:false});
+ }
+});
+
+test('beaten marker checks the dummy, spots the exit and pushes back off a planted boot',()=>{
+ const scale=1.16,speed=2.3,dt=1/60;
+ const pelvis=joint('pelvis'),head=joint('head'),chest=joint('chest');
+ avatar.scale.setScalar(scale);avatar.rotation.set(0,0,0);
+ for(const dir of [-1,1])for(const exit of [-1,1]){
+  const heading=-dir*Math.PI/2,side=dir*exit,k=side>0?1:0;
+  const cue={kind:'stumble',pre:.16,duration:.8,vx:-3*dir,vy:-3*exit,load:.94,dir,exit};
+  const react=age=>recoveryPose(slot,{...cue,age},heading);
+  root.rotation.y=heading;slot.runSpeed=speed;
+  assert.equal(react(-.16),undefined);
+  assert.ok(react(-.08).lateral*side<0,'starts following the dummy before the cut');
+  resetDuel(slot);
+  let pin,last;
+  for(let i=0;i<=21;i++){
+   const age=.12+i*dt;
+   slot.phase=(.95+.5*k+.95*i*dt)%1;
+   root.position.set(3-speed*dir*i*dt,.004,5);
+   stride(slot.phase,speed);
+   const before=pelvis.getWorldPosition(new T.Vector3()),base=snapshot();
+   const h=head.quaternion.clone(),c=chest.quaternion.clone(),knee=feet[k].parent;
+   const bend=knee.quaternion.clone(),start=pelvis.position.clone();
+   dribblePose(slot,{enabled:true,brace:react(age),dt,scale,fresh:i===0});
+   root.updateMatrixWorld(true);
+   const sole=skin.getVertexPosition(boots[k],new T.Vector3()).applyMatrix4(skin.matrixWorld);
+   if(last)assert.ok(dist(last,sole)<.06,'no sideways snap at phase zero');
+   last=sole;
+   if(i===8){
+    pin=sole;
+    const shift=pelvis.getWorldPosition(new T.Vector3()).sub(before);
+    assert.ok(shift.y<-.065&&shift.z*exit<-.045,'hips load the wrong side');
+    assert.ok(bend.angleTo(knee.quaternion)>.17,'knee bends to absorb the stop');
+    assert.ok(side*h.invert().multiply(head.quaternion).y>.15,'eyes pick up the exit');
+    assert.ok(side*c.invert().multiply(chest.quaternion).y<0,'chest still follows the dummy');
+   }
+   if(pin)assert.ok(dist(pin,sole)<.02&&sole.y>-.008&&sole.y<.025,'stud bears weight');
+   const pose=snapshot(),held=pelvis.position.clone();
+   resetDribble(slot);resetDuel(slot);
+   assert.deepEqual(pelvis.position,start);assert.deepEqual(snapshot(),base);
+   dribblePose(slot,{enabled:true,brace:react(age),dt:0,scale});
+   assert.deepEqual(pelvis.position,held);assert.deepEqual(snapshot(),pose);
+   resetDribble(slot);resetDuel(slot);
+  }
+  assert.ok(react(.53).lateral*side>.02,'pursuit step crosses back to the real exit');
+  assert.equal(react(.8),undefined);
   dribblePose(slot,{enabled:false});
  }
 });
