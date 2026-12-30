@@ -3725,7 +3725,7 @@ function loadStarChallenger(){
 function loadSpecialPacks(){if(packPlayers)return Promise.resolve(packPlayers);if(packRequest)return packRequest;packLoadError="";
  packRequest=Promise.all([startupJson(new URL("data/special-players.json?v=historical-legend1",base),12000),loadStarChallenger()]).then(([data,challenger])=>{
   if(!challenger)throw Error("스타 챌린저 카드 데이터 오류");
-  packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues.filter(l=>l.id!=="NED1"),window.FIFOSStarChallengerRoster.cardPool(challenger));window.FIFOSRoster?.setCatalog(packPlayers);
+  packPlayers=window.FIFOSPlayerPacks.catalog(window.FIFOSPlayerPacks.validate(data),leagues.map(l=>l.id==="NED1"?{...l,teams:l.teams.map(t=>({...t,players:t.players.filter(p=>p.rosterExpansion===true&&!p.legacySourceId)}))}:l),window.FIFOSStarChallengerRoster.cardPool(challenger));window.FIFOSRoster?.setCatalog(packPlayers);
  }).catch(err=>{packLoadError="선수팩 데이터를 불러오지 못했습니다. 다시 시도하세요.";console.error(err)}).finally(()=>{packRequest=null;if(state.page==="dashboard"&&["packs","cards","legend-catalog","star-up"].includes(state.tab))render()});return packRequest;}
 
 let legendCatalogUI={};
@@ -7239,7 +7239,7 @@ async function loadCareerLeagues(){
  return result;
 }
 async function loadCareerLeague(name,queue){
- const url=new URL("data/"+name+".json?v=ger34live1",base);
+ const url=new URL("data/"+name+".json?v=ger34live1-nedreserve1",base);
  for(let attempt=0;attempt<3;attempt++){
   try{
    while(queue.until>Date.now())await new Promise(resolve=>setTimeout(resolve,queue.until-Date.now()+Math.random()*350));

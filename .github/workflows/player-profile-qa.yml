@@ -55,6 +55,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/active-leagues.test.cjs
+      - run: node tests/netherlands-roster-expansion.test.cjs
       - run: node tests/player-profiles.test.cjs
       - run: node tests/league-profile-integrity.test.cjs
       - run: node tests/player-cards.test.cjs

@@ -6,13 +6,14 @@ const {FIFOSCore:core,FIFOSCompetitions:comp,FORZAPlayerProfiles:P,FORZAStadiums
 const data=core.FILES.map(f=>require("../data/"+f+".json"));
 const world=core.world(data);
 assert.deepEqual(Object.keys(core.COUNTRIES),["ENG","GER","FRA","ITA","NED","ESP"]);assert.equal(world.length,19);assert.ok(world.every(l=>l.ready));
-assert.equal(world.flatMap(l=>l.teams).length,338);assert.equal(world.flatMap(l=>l.teams.flatMap(t=>t.players)).length,8982);
+const dutchAdded=world.find(l=>l.id==="NED1").teams.flatMap(t=>t.players).filter(p=>p.rosterExpansion===true).length;
+assert.equal(world.flatMap(l=>l.teams).length,338);assert.equal(world.flatMap(l=>l.teams.flatMap(t=>t.players)).length,8982+dutchAdded);
 // Career selection is deliberately narrower than the simulated world.
 assert.deepEqual(core.CAREER_COUNTRIES,["ENG","GER","FRA","ITA"]);
 const selected=world.filter(l=>core.CAREER_LEAGUE_IDS.includes(l.id)),aiOnly=world.filter(l=>!core.CAREER_LEAGUE_IDS.includes(l.id));
 assert.equal(selected.length,16);assert.equal(selected.flatMap(l=>l.teams).length,284);assert.equal(selected.flatMap(l=>l.teams.flatMap(t=>t.players)).length,7668);
 assert.deepEqual(aiOnly.map(l=>l.id),["NED1","ESP1","ESP2"]);assert.equal(aiOnly.flatMap(l=>l.teams).length,54);
-assert.equal(aiOnly.flatMap(l=>l.teams.flatMap(t=>t.players)).length,1314);
+assert.equal(aiOnly.flatMap(l=>l.teams.flatMap(t=>t.players)).length,1314+dutchAdded);
 for(const l of aiOnly){assert.equal(core.isCareerCountry(l.id.slice(0,3)),false);
  // Old saves and the internal AI test engine remain valid, even though these leagues are no longer new-career choices.
  const saved=core.createCareer("기존 커리어",l,l.teams[0].id,"qa-"+l.id);

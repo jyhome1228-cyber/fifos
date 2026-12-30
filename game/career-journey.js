@@ -44,12 +44,22 @@
   // Freeze actual registration changes (not effective ratings) for affected clubs.
   const snapshots={...d.clubs},all=(world||[league]).flatMap(l=>l.teams),affected=new Set([c.clubId,target,...(c.signings||[]).map(x=>x.seller),...(c.sales||[]).map(x=>x.buyer),...(c.leagueDeals||[]).flatMap(x=>[x.seller,x.buyer])]);
   const loanFree=root.FIFOSSquadDevelopment?.returnAll(c)||c;
-  for(const t of all.filter(t=>affected.has(t.id))){const raw=root.FIFOSRoster.baseTeam(loanFree,t);snapshots[t.id]={players:raw.players.map(p=>{const {growthSignature,journeyGain,enhancementLevel,starLevel,baseStats,baseOverall,growthBaseStats,growthBaseOverall,...rest}=p;return {...rest,stats:growthBaseStats||baseStats||p.stats,overall:growthBaseOverall??baseOverall??p.overall};}),startingXI:root.FIFOSLineup.defaultPlan(raw).ids,formation:raw.formation};}
+  for(const t of all.filter(t=>affected.has(t.id))){const raw=root.FIFOSRoster.baseTeam(loanFree,t);snapshots[t.id]={players:raw.players.map(p=>{const {growthSignature,journeyGain,enhancementLevel,starLevel,baseStats,baseOverall,growthBaseStats,growthBaseOverall,...rest}=p;return {...rest,stats:growthBaseStats||baseStats||p.stats,overall:growthBaseOverall??baseOverall??p.overall};}),startingXI:root.FIFOSLineup.defaultPlan(raw).ids,formation:raw.formation,...(t.players.some(p=>p.rosterExpansion===true)?{rosterExpansionIds:t.players.filter(p=>p.rosterExpansion===true).map(p=>p.id)}:{})};}
   const archive=Object.fromEntries(scoped.filter(k=>c[k]!==undefined).map(k=>[k,c[k]])),history=[...d.history,{clubId:c.clubId,season:c.season,round:c.round,startRound:d.appointmentSeason===c.season?d.appointmentRound||1:1,reason:d.fired?"경질":"이직",board:d.board,record:managed(c).filter(x=>x.club===c.clubId).map(x=>x.f).map(f=>({round:f.round,home:f.home,away:f.away,homeGoals:f.homeGoals,awayGoals:f.awayGoals})),archive}];
   const next={...c,clubId:target};for(const k of scoped)delete next[k];
   return {...next,careerDevelopment:{...root.FIFOSCareerDevelopment?.read(c),intakes:{},promoted:[],agents:{},leaders:{}},legendRecallV1:c.legendRecallV1?{...c.legendRecallV1,signingIndices:[],saleIndices:[]}:undefined,fitness:{},discipline:{},fans:60,journey:{...d,appointmentRound:c.round,appointmentSeason:c.season,transferIncome:(d.transferIncome||0)+(c.sales||[]).reduce((n,x)=>n+x.fee,0),transferSpent:(d.transferSpent||0)+(root.FIFOSPlayerPacks?.activeSignings(c)||c.signings||[]).reduce((n,x)=>n+x.fee,0),board:65,tenure:0,form:[],fired:false,warned:false,offers:[],history,clubs:snapshots,reaction:"새 구단에서 감독 생활을 시작합니다."}};
  }
  function rollover(c,next){const d=read(c);if(!c.journey)return next;return {...next,journey:{...d,offers:[],fired:false,warned:d.board<42,board:Math.max(42,d.board),form:[],tenure:0}};}
- function snapshot(c,t){const s=read(c).clubs[t.id];return s?{...t,...s}:t;}
+ function snapshot(c,t){const s=read(c).clubs[t.id];if(!s)return t;
+  // Backfill newly released base-roster reserves into pre-expansion saves,
+  // but never resurrect a player already covered by a newer saved roster.
+  const covered=new Set(s.rosterExpansionIds||[]),present=new Set(s.players.map(p=>p.id)),
+   added=t.players.filter(p=>p.rosterExpansion===true&&!covered.has(p.id)&&!present.has(p.id));
+  if(!added.length)return {...t,...s};
+  const used=new Set(s.players.map(p=>p.shirtNumber));
+  const reserves=added.map(p=>{const number=used.has(p.shirtNumber)?Array.from({length:99},(_,i)=>i+1).find(n=>!used.has(n)):p.shirtNumber;
+   if(number!=null)used.add(number);return {...p,shirtNumber:number??null};});
+  return {...t,...s,players:[...s.players,...reserves]};
+ }
  root.FIFOSJourney={read,managed,rollover,derby,prospects,project,settle,move,snapshot};
 })(globalThis);
