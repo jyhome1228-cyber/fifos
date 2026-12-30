@@ -93,3 +93,16 @@ for(const dir of [1,-1])test('continuous carry '+dir+' builds speed across touch
  assert.ok(Math.max(...speeds)<7.1);
  assert.ok(speeds[20]<speeds[14]-.9);
 });
+
+for(const dir of [1,-1]){
+ test('a beaten marker 2.1m behind still counts at the edge of the one-on-one range '+dir,()=>{
+  const attacker={dir,row:3,x:dir>0?88:17,y:41.5};
+  const keeper={dir:-dir,row:0,x:dir>0?102:3,y:34};
+  const marker={dir:-dir,row:1,x:attacker.x-dir*2.1,y:attacker.y};
+  const c=S.chanceFor(attacker,[keeper,marker]);
+  assert.ok(c.d>18.25&&c.d<19);
+  assert.equal(c.one,true);
+  marker.x=attacker.x+dir*2.1;
+  assert.equal(S.chanceFor(attacker,[keeper,marker]).one,false);
+ });
+}

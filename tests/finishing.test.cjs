@@ -5,7 +5,8 @@ const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,league=C.world([require("../data/franc
 // Use actual match packets: a label alone is not evidence of a bent shot.
 const moves={shield:0,cut:0,feint:0,burst:0,touch:0,dives:0};
 let bent=0,duels=0,wayward=0,long=0,onTarget=0,penalty=0,tackles=0,corners=0,free=0;
-for(let i=0;i<12;i++){
+// Sample two dozen matches to include rare penalty challenges.
+for(let i=0;i<24;i++){
  const c=C.createCareer("공격 QA",league,home.id,"attack-"+i);
  const {frames,result}=A.run(home,away,c,fixture,plan,"balanced",{},[],true);
  for(const e of result.report.timeline){

@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,league=C.world([require("../data/france-division-1.json")])[0],home=league.teams[0],away=league.teams[1],plan=L.defaultPlan(home),fixture={round:1,home:home.id,away:away.id};
-const stats={cross:0,header:0,cornerHeader:0,long:0,wall:0,returned:0,counter:0,timedRun:0,timedRunReceived:0,goals:0};
+const stats={relay:0,cross:0,header:0,cornerHeader:0,long:0,wall:0,returned:0,counter:0,timedRun:0,timedRunReceived:0,goals:0};
 for(let i=0;i<12;i++){
  const c=C.createCareer("공격 QA",league,home.id,"attack-"+i);
  const {frames,result}=A.run(home,away,c,fixture,plan,"balanced",{},[],true);
@@ -15,8 +15,16 @@ for(let i=0;i<12;i++){
    prev=r.time;
    if(r.header){
     assert.ok(r.height>1.23&&r.height<=2.55);
-    if(!r.restart)assert.ok(cross&&r.time-cross.time<3&&cross.playerId!==r.playerId);
-    stats[r.restart==="corner"?"cornerHeader":"header"]++;
+    if(r.relay){
+     assert.equal(r.cross,false);
+     assert.ok(r.aerial?.rivalId&&r.aerial.rivalId!==r.playerId);
+     assert.equal(r.kind,"pass");
+     assert.ok(t.trail?.receiver&&t.trail.receiver!==r.playerId&&t.trail.receiver!==r.aerial.rivalId);
+     stats.relay++;
+    }else{
+     if(!r.restart)assert.ok(cross&&r.time-cross.time<3&&cross.playerId!==r.playerId);
+     stats[r.restart==="corner"?"cornerHeader":"header"]++;
+    }
    }
    if(t.trail?.cross&&!r.restart){
     assert.ok(Math.abs(r.y-.5)*68>12);
