@@ -58,12 +58,16 @@ try{
  });
  await wait(()=>state.career.postMatchTour?.step===0);
  for(let i=1;i<=4;i++){await click('[data-ops-tour="'+i+'"]');await page.waitForFunction(n=>state.career.postMatchTour.step===n,i);}
- await page.locator('[data-pack-open="starter"]:enabled').waitFor({timeout:90000});await shot('packs');await within('.pack-workspace');
+ await page.locator('[data-pack-open="starter"]:enabled').waitFor({timeout:90000});await page.waitForTimeout(700);await shot('packs');await within('.pack-workspace');
  if(!baseline){
   const tickets=await page.evaluate(()=>FIFOSPlayerPacks.earned(state.career).total-(state.career.specialPacks?.spent||0));
   await click('[data-pack-open="starter"]:enabled');await page.locator('#pack-reveal[open] [data-pack-close]').waitFor({timeout:90000});
   const draw=await page.evaluate(()=>({tickets:FIFOSPlayerPacks.earned(state.career).total-(state.career.specialPacks?.spent||0),history:state.career.specialPacks.history.at(-1),opened:state.career.postMatchTour.packOpened}));
-  assert.equal(draw.tickets,tickets-1);assert.equal(draw.history.packId,'starter');assert.ok(draw.opened);await shot('revealed');
+  assert.equal(draw.tickets,tickets-1);assert.equal(draw.history.packId,'starter');assert.ok(draw.opened);await page.waitForTimeout(650);
+  if(!mobile){
+   assert.ok(await page.locator('#pack-reveal .pack-result-card').evaluate(e=>{const card=e.getBoundingClientRect(),area=e.closest('.pack-profile-layout').getBoundingClientRect();return card.top>=area.top-2&&card.bottom<=area.bottom+2;}),'desktop reveal card must remain completely visible');
+  }
+  await shot('revealed');
   await click('#pack-reveal[open] [data-pack-close]');await page.locator('[data-pack-open="starter"]:disabled').waitFor();
   await click('.pack-collection-link [data-tab="cards"]');await page.locator('.pack-collection-grid').waitFor();await shot('collection');
   const card=page.locator('.pack-collection-grid [data-pack-player]').first();await card.waitFor();const cardId=await card.getAttribute('data-pack-player');

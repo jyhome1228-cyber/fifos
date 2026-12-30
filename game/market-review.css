@@ -133,3 +133,11 @@
     and sale sections need the entire grid, not the narrow portrait column. */
  #game-app #pack-reveal.pack-profile-dialog .pack-profile-main>:not(.pack-profile-name){grid-column:1/-1;min-width:0}
 }
+@media(min-width:681px) and (min-height:591px){
+ /* Keep the prize in view even when player stories make the profile very long. */
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-layout .pack-showcase{
+  position:sticky;top:0;align-self:start;align-content:start;align-items:start;
+  min-height:min(490px,60vh);padding-top:clamp(28px,5vh,52px);box-sizing:border-box;
+ }
+ #game-app #pack-reveal.pack-profile-dialog .pack-profile-layout .pack-showcase .pack-result-card{align-self:start}
+}
