@@ -108,10 +108,12 @@ for(const roll of [0,.01,.3,.49999,.8,.95,.99999]){
  assert.equal(won.matchRewards[rewardKey].ticket,0);
  assert.equal(won.matchRewards[rewardKey].packId,undefined);
 }
-// Existing receipts remain readable even though these packs are no longer sold.
+// Earned legacy receipts can be redeemed once despite closure of new paid sales.
 for(const id of ["standard","premium","legendary"]){
  const legacyReward={...bonus,matchRewards:{[rewardKey]:{...bonus.matchRewards[rewardKey],packId:id}}};
- assert.throws(()=>P.open(legacyReward,mixed,id),/판매가 종료/);
+ const redeemed=P.open(legacyReward,mixed,id,()=>0);
+ assert.equal(redeemed.record.cost,0);assert.equal(redeemed.record.matchKey,rewardKey);
+ assert.equal(P.freeCount(redeemed.next,id),0);assert.throws(()=>P.open(redeemed.next,mixed,id),/판매가 종료/);
  const past={...legacyReward,specialPacks:{version:1,spent:0,owned:[receipt.playerId],history:[{...receipt,matchKey:rewardKey,packId:id,cost:0}]}};
  assert.equal(P.ledger(past,mixed).spent,0);
  assert.equal(P.cardCopies(past)[0].playerId,receipt.playerId);
