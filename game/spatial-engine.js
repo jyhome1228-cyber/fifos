@@ -117,6 +117,10 @@
   const tech=k=>clamp((stat(p,k)-57)/37,0,1);
   const pref=(base,bonus)=>clamp(base+bonus,0,1);
   return {
+   // Continuous preferences can coexist. Skill and fatigue still limit the move.
+   tight:pref(tech("dribbling")*.47,Math.max(tr("dribbler")*.53,has("escape")*.44)),
+   directTouch:pref(tech("pace")*.44,Math.max(tr("first-step")*.56,has("sprint")*.5)),
+   protect:pref(tech("physical")*.48,has("shield")*.52),
    carry:pref(tech("dribbling")*.36,Math.max(tr("dribbler")*.57,tr("trickster")*.50,has("feint","escape")*.52)+tr("first-step")*.13),
    flair:pref(tech("dribbling")*.20,Math.max(tr("trickster")*.70,has("feint")*.65)),
    vision:pref(tech("passing")*.34,Math.max(tr("creative-pass")*.60,tr("vision")*.54,has("through")*.55)+tr("football-iq")*.10),
@@ -569,9 +573,11 @@
   // Keep a short touch while changing feet. Push ahead on the exit stride.
   const run=clamp((speed-1)/4.8,0,1),cut=Math.min(1,Math.abs(p.cutOffset||0)/5);
   // Short inside touch, then extend on the exit stride without a hard switch.
-  const stride=Math.sin(p.hold*10.5)*run*(1-cut*.72);
+  const close=affinity(p,"tight"),breakout=affinity(p,"directTouch");
+  const stride=Math.sin(p.hold*(10.5+close*2-breakout*.9))*run*(1-cut*.72);
   const exit=clamp(((p.burstUntil||0)-p.hold)/.22,0,1);
-  const reach=.51+.29*run-.14*cut+.09*exit+.065*stride;
+  const reach=.51+.29*run-.14*cut+.09*exit+.065*stride+
+   .135*breakout*run*(1-cut)-.088*close*(.45+cut+.38*run);
   let dx=(speed>1?p.vx/speed:p.dir)*reach,dy=(speed>1?p.vy/speed:0)*reach;
   dy+=.046*stride*p.vx/Math.max(1,speed);
   dx-=.046*stride*p.vy/Math.max(1,speed);
@@ -689,7 +695,8 @@
    if(!p.active)continue;
    const prev=lineup?.[count];
    if(!prev||prev.id!==p.id||prev.dir!==p.dir||prev.position!==p.position||prev.row!==p.row||prev.index!==p.index||prev.number!==p.number||prev.name!==p.name||prev.side!==p.side){
-    lineup=players.filter(q=>q.active).map(({id,side,index,row,position,number,name,dir})=>({id,side,index,row,position,number,name,dir}));
+    lineup=players.filter(q=>q.active).map(({id,side,index,row,position,number,name,dir,style})=>({id,side,index,row,position,number,name,dir,
+     touchStyle:style&&{tight:style.tight,direct:style.directTouch,protect:style.protect,flair:style.flair}}));
     lineups.set(players,lineup);
    }
    const j=count*4;
@@ -722,6 +729,7 @@
    const j=i*4,p=lineup[i];
    const row={id:p.id,side:p.side,index:p.index,row:p.row,position:p.position,number:p.number,name:p.name,dir:p.dir,
     x:motion[j],y:motion[j+1],vx:motion[j+2],vy:motion[j+3],active:i===active};
+   if(row.active&&p.touchStyle)row.touchStyle=p.touchStyle;
    if(row.active&&duel)row.duel=duel;
    if(row.active&&receiving)row.receiving=true;
    rows.push(row);
@@ -1354,6 +1362,35 @@
   const dvx=vx-p.vx,dvy=vy-p.vy,a=Math.hypot(dvx,dvy),k=a>p.burst*dt?p.burst*dt/a:1;
   p.vx+=dvx*k;p.vy+=dvy*k;p.x=clamp(p.x+p.vx*dt,.65,W-.65);p.y=clamp(p.y+p.vy*dt,line,H-line);
  }
+ // At the weight transfer, only the targeted marker reads the dummy.
+ // A wrong step is separate from a tackle. A slip requires momentum
+ // already committed across the exit direction, never just a failed roll.
+ function readFeint(w,p,q,gap){
+  const move=p.duel;
+  if(move?.kind!=="feint"||!q?.row||q.id!==p.duelRead||move.read||
+     q.slipUntil>w.time||gap>3.45||(q.x-p.x)*p.dir<.15)return;
+  const t=(p.hold-move.start)/move.duration;
+  if(t<.23||t>.59)return;
+  move.read=true;
+  if(w.challenge&&w.time-w.challenge.time<.75||w.missed&&w.time-w.missed.time<.8)return;
+  const lateral=-q.vy*move.side,closing=-q.vx*p.dir;
+  if(lateral<-.55||closing<.4&&lateral<.62)return;
+  const load=clamp((lateral+.28*closing)/3,0,1);
+  const key=p.id+"|"+q.id+"|plant|"+Math.round((w.time-p.hold+move.start)/DT);
+  const risk=clamp(.20+.31*load+.27*affinity(p,"flair")-.24*affinity(q,"read")+
+   .004*(p.dribble-q.def)+.0015*(100-q.fatigue),.045,.82);
+  if(hash(key)>risk)return;
+  const yaw=Math.atan2(p.x-q.x,p.y-q.y-move.side*1.7);
+  const skid=lateral>.63&&load>.42&&w.time>(w.nextSlip||0)&&
+   hash(key+"|turf")<clamp(.045+.18*load+(w.ball.gripLoss||0)*4+.001*(100-q.fatigue),.04,.52);
+  w.missed={id:q.id,time:w.time,yaw,strength:.4+.5*load};
+  const hit={time:w.time,wrongId:q.id,side:move.side*p.dir,load,yaw,foul:false};
+  if(skid){
+   q.slipUntil=w.time+1.08;w.nextSlip=w.time+28;
+   w.challenge={...hit,kind:"slip",victim:q.id,victimYaw:Math.atan2(q.vx,q.vy),
+    crossHit:move.side*p.dir*.65,fall:true,victimFall:.68+.24*load};
+  }else w.challenge={...hit,kind:"wrong-foot"};
+ }
  function takeOn(p,marker,ahead,gap,control,w){
   // A single decision per possession and marker. A fresh encounter with
   // the same opponent can go differently, independent of render cadence.
@@ -1389,12 +1426,12 @@
   const committed=Math.abs(marker.vy)>.95&&gap>2.55;
   // High-control players can choose a quick cut instead of committing to a long feint.
   const timing=clamp((gap/closing-.40)*.48,0,.27);
-  const flair=affinity(p,"flair")*.20;
+  const flair=affinity(p,"flair")*.32-affinity(p,"directTouch")*.09;
   const feint=gap/closing>(committed?.44:.49)&&(control>.60?hash("move|"+key)<clamp(.24+control*.33+timing+(committed?.09:0)+flair,.18,.88):hash(key+"move")<clamp(.19+control*.73+(committed?.09:0)+flair,.2,.92));
   const next=(p.duelCount||0)+1;
   p.duelCount=next;p.duelTrail={marker:marker.id,depth:depth(p,p.dir),hold:p.hold};
   styleEvent(w,p,next===1?"takeOns":"chainDribbles",{markerId:marker.id,move:feint?"feint":"cut"});
-  return {kind:feint?"feint":"cut",side,start:p.hold,duration:clamp(gap/closing+.48,.9,1.28)};
+  return {kind:feint?"feint":"cut",side,start:p.hold,duration:clamp(gap/closing+.48-.12*affinity(p,"tight")-.065*affinity(p,"directTouch"),.79,1.28)};
  }
  function beatMarker(p,trail,previous){
   return !!previous&&depth(p,p.dir)>trail.depth+2.4&&
@@ -1517,8 +1554,8 @@
    const u=(p.hold-move.start)/(move.duration??.7);
    const transfer=move.kind==="feint"?ease((u-.12)/.25):1;
    move.weight=clamp(Math.min(.58+u*4,(1-u)*4),0,1);
-   move.dx=p.dir*lerp(.27,.59,transfer);
-   move.dy=move.side*lerp(-.22,.67,transfer);
+   move.dx=p.dir*lerp(.27,.59+.13*affinity(p,"directTouch")-.09*affinity(p,"tight"),transfer);
+   move.dy=move.side*lerp(-.22-.11*affinity(p,"flair"),.67-.09*affinity(p,"tight"),transfer);
    // Commit the stride as well as the touch. Rejoin the forward lane
    // once past the defender instead of following the marker sideways.
    const exit=ease((u-.56)/.44);
@@ -2274,7 +2311,11 @@
     }
    }
    const brace=(a.duel?.kind==="shield"?a.duel.weight:0)-(b.duel?.kind==="shield"?b.duel.weight:0);
-   const weight=grounded===a.id?0:grounded===b.id?1:duel?clamp(.5+(b.physical-a.physical)*.005-brace*.12,.29,.71):pair?.5:fixedA?0:fixedB?1:.5;
+   // A braced player can resist a side impact. A sprint across the
+   // contact line leaves less time to get the hips over the outside leg.
+   const leverage=duel?clamp((affinity(b,"protect")-affinity(a,"protect"))*.08+
+    (Math.abs(a.vx*uy-a.vy*ux)-Math.abs(b.vx*uy-b.vy*ux))*.009,-.095,.095):0;
+   const weight=grounded===a.id?0:grounded===b.id?1:duel?clamp(.5+(b.physical-a.physical)*.005-brace*.12+leverage,.27,.73):pair?.5:fixedA?0:fixedB?1:.5;
    const normal=vx*ux+vy*uy;
    if(duel&&a.row&&b.row)shoulderContact(w,a,b,ux,uy,normal,weight);
    if(space>=gap)continue;
@@ -2992,7 +3033,8 @@
     p.vx=p.vy=0;continue;
    }
    if(!w.restart&&p.slipUntil>w.time){
-    p.vx*=.68;p.vy*=.68;
+    const slide=w.challenge?.wrongId===p.id&&p.slipUntil-w.time>.75?.86:.68;
+    p.vx*=slide;p.vy*=slide;
     p.x=clamp(p.x+p.vx*DT,.65,W-.65);p.y=clamp(p.y+p.vy*DT,.65,H-.65);
     p.think=0;continue;
    }
@@ -3139,7 +3181,8 @@
    const gap=threat?distance(threat,b):99,behind=threat&&(owner.x-threat.x)*d>.6;
    const control=eliteSkill(owner.dribble),strength=eliteSkill(owner.physical);
    const reach=threat?clamp(1.85+skillDelta(threat.def,control)*.011-(owner.duel?.kind==="shield"?owner.duel.weight*.32:0),1.44,2.16):0;
-   const balanced=!threat||w.missed?.id!==threat.id||w.time-w.missed.time>=.62;
+   if(!behind)readFeint(w,owner,threat,gap);
+   const balanced=!threat||!(threat.slipUntil>w.time)&&(w.missed?.id!==threat.id||w.time-w.missed.time>=.62);
    const rounding=threat?.row===0&&w.keeperCut?.id===owner.id&&w.time-w.keeperCut.time<1.4;
    const glovesFirst=gap+.16<pressure&&(!rounding||!behind);
    const cleanGather=glovesFirst&&gap<.72&&Math.abs(b.y-threat.y)<.20;
@@ -3196,18 +3239,10 @@
     threat.firstTouch={dx:dx*k,dy:dy*k,duration:.34};
     Object.assign(b,foot(threat));
     w.phase="볼 탈취 · 역습";return;}
-    // Only a defender who has committed to the dummy can lose his footing.
-    const fooled=owner.duel?.kind==="feint"&&owner.duelRead===threat.id&&closing>1.2&&
-     owner.hold-owner.duel.start>.18&&owner.hold-owner.duel.start<.84;
-    if(roll<win+(fooled?.34:.065)&&gap>(fooled?.72:1.05)&&(!w.missed||w.time-w.missed.time>.8)){
+    if(roll<win+.065&&gap>1.05&&(!w.missed||w.time-w.missed.time>.8)){
      const yaw=Math.atan2(b.x-threat.x,b.y-threat.y);
      w.missed={id:threat.id,time:w.time,yaw,strength:.65};
-     const skid=fooled&&w.time>(w.nextSlip||0)&&hash(threat.id+"|plant|"+Math.round(w.time/DT))<
-      clamp(.135+(b.gripLoss||0)*4+(closing-2)*.025+(70-threat.def)*.002,.06,.48);
-     if(skid){
-      threat.slipUntil=w.time+.93;w.nextSlip=w.time+28;
-      w.challenge={kind:"slip",time:w.time,victim:threat.id,victimYaw:yaw,yaw,fall:true,victimFall:.76,foul:false};
-     }else w.challenge={...challengePose(w,owner,threat),kind:"missed-tackle",yaw,reach:gap,closing,foul:false};
+     w.challenge={...challengePose(w,owner,threat),kind:"missed-tackle",yaw,reach:gap,closing,foul:false};
     }
    }
    const chance=chanceFor(owner,opp);

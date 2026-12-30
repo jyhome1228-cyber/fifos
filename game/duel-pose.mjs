@@ -72,12 +72,18 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
   (1-smooth(1.18,1.65,gap));
  const roll=-shift*lateral,press=(.045+.055*load)*weight;
  const yieldAngle=lateral*rebound*(.12-.055*edge);
- avatar.rotation.x+=.055*rebound;
+ // The pelvis gives under the impulse, then the shoulders counter-rotate
+ // to regain balance while the outside foot accepts the next stride.
+ const catchStep=smooth(.185,.274,t)*(1-smooth(.255,.4,t))*load*alignment*(1-smooth(1.15,1.55,gap));
+ avatar.rotation.x+=.055*rebound+.045*catchStep;
+ avatar.rotation.y-=.095*lateral*catchStep;
+ spine.rotateX(.011*catchStep);
+ chest.rotateY(.115*lateral*catchStep);
  chest.rotateX(-.07*rebound);
  spine.rotateZ(yieldAngle);
  chest.rotateY(yieldAngle*.72);
  head.rotateZ(-yieldAngle*.56);
- avatar.rotation.z+=(roll*.48-avatar.rotation.z)*weight;
+ avatar.rotation.z+=(roll*.48-avatar.rotation.z)*weight+.084*lateral*catchStep;
  spine.rotateZ(roll*.70*weight);
  spine.rotateX(press*(.55+.85*forward));
  chest.rotateY(-lateral*press*1.85);

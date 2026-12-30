@@ -4,12 +4,14 @@ for(const mod of ["referees","engine","competitions","discipline","fitness","lin
 const S=FIFOSSpatial,[home,away]=FIFOSCore.world([require("../data/england-division-1.json")])[0].teams;
 const detail=FIFOSTactics.normalize(),options={seed:"shoulder",homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced"};
 const dist=(a,b)=>Math.hypot((a.x-b.x)*S.W,(a.y-b.y)*S.H);
-function situation(carrier,defender,{foul=false,strength=75}={}){
+function situation(carrier,defender,{foul=false,strength=75,cover=false}={}){
  const h=structuredClone(home),a=structuredClone(away);
  const w=S.run(h,a,{...options,endMinute:0}).world;
  w.restart=null;
  for(const p of w.players)Object.assign(p,{x:(p.side==="home"?5:55)+p.index*4,y:p.side==="home"?7:61,vx:0,vy:0,think:0});
  const p=w.players[6],o=w.players[17];
+ // A covering defender rules out the mandatory breakaway foul fall.
+ if(cover)Object.assign(w.players[16],{x:99,y:34});
  h.players.find(q=>q.id===p.id).stats.physical=strength;
  a.players.find(q=>q.id===o.id).stats.physical=150-strength;
  Object.assign(p,{x:50,y:34,vx:4,vy:1,hold:foul?.19:0},carrier);
@@ -62,7 +64,7 @@ test("a glancing challenge and a hard trip have different recovery motion",()=>{
  assert.equal(hard.at(14).restart.kind,"penalty");
 });
 test("a reaching slide can ground just the defender; the restart waits for recovery",()=>{
- const s=situation({x:94,vx:3,vy:0},{x:92.58,y:34,vx:4.1,vy:0},{foul:true,strength:95});
+ const s=situation({x:94,vx:3,vy:0},{x:92.1,y:34,vx:4.7,vy:0},{cover:true,foul:true,strength:95});
  const hit=s.frames[1].challenge;
  assert.ok(hit.slide&&hit.offenderFall>=.5);
  assert.equal(hit.victimFall,0);

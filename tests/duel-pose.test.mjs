@@ -144,3 +144,13 @@ for(const exit of [-1,1]){
  assert.ok(tight.forward<carryTouch(carrier,[],0,.25,6).forward&&tight.side*exit<0);
 }
 console.log('PASS: instep timing, open sprint, protected touch and mirrored take-ons');
+const dribble=touchStyle=>carryTouch({...carrier,touchStyle},[],0,.25,6);
+assert.ok(dribble({tight:1}).forward<dribble({direct:1}).forward);
+for(const sign of [-1,1]){
+ const turn={phase:0};
+ advanceRun(turn,0,0,0,1,6,0,true);
+ advanceRun(turn,.05*sign,0,.05,1,1,sign*Math.PI/2,false);
+ assert.ok(turn.brakeLoad>.4&&turn.pivotLean*sign>0);
+ for(let n=0;n<20;n++)advanceRun(turn,0,0,.05,1,0,turn.heading,false);
+ assert.ok(turn.brakeLoad<.01&&Math.abs(turn.pivotLean)<.01);
+}

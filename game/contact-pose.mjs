@@ -140,6 +140,14 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  poseSide(mirror?rig.left:rig.right,3,a,b,u,pitch,w,-.08*side,side);
  poseSide(mirror?rig.right:rig.left,9,a,b,u,pitch,w,.13*side,side);
  if(falling){
+  if(challenge.kind==="slip"){
+   // The leading boot skids away before the hand and opposite knee land.
+   const skid=smooth(.015,.16,t)*(1-smooth(.16,.42,t))*w;
+   const leg=mirror?rig.right:rig.left;
+   leg[0].rotateZ(.32*side*skid);
+   leg[1].rotateX(-.17*skid);
+   rig.chest.rotateY(-.18*side*skid);
+  }
   const braceArm=mirror?rig.left:rig.right;
   const braceLoad=Math.abs(roll)*w;
   braceArm[3].rotateX(-.62*braceLoad);
