@@ -178,15 +178,73 @@
   return {...c,hiddenSkills:{...book,version:1,spent,rerolls,players:{...book.players,[p.id]:record}}};
  }
  const esc=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
- function trigger(c,p,matches){
+ function trigger(c,p,matches,roster=false){
   const s=inspect(c,p,matches),names=s.slots.filter(Boolean).map(k=>icon(k)+skills[k][0]);
+  if(roster){
+   const state=s.pending?"pending":names.length?"equipped":"empty";
+   const title=s.pending?"스킬 후보 선택 중":names.length?names.map(name=>'<span class="hs-equipped-name">'+name+'</span>').join(" "):"첫 장착 무료";
+   return '<button type="button" class="hs-open" data-hidden-player="'+esc(p.id)+'">'+
+    '<span class="hs-skill-status" data-hs-state="'+state+'"><span class="hs-sr">'+esc(p.nameKo||p.name)+' 히든 스킬 </span>'+title+'</span>'+
+    '<strong>'+names.length+' / '+s.slots.length+'</strong></button>';
+  }
   return '<button type="button" class="hs-open" data-hidden-player="'+esc(p.id)+'"><b>히든 스킬</b><span class="hs-skill-status"'+(s.pending?' data-pending="true"':'')+'>'+ (s.pending?"후보 선택 중":names.join(" · ")||"첫 장착 무료")+'</span><strong>'+names.length+' / '+s.slots.length+' ›</strong></button>';
  }
  function wallet(c){const matches=root.FIFOSPlayerPacks.earned(c).matches;return {tickets:3+Math.floor(matches/5)-(c.hiddenSkills?.spent||0),ep:root.FIFOSEnhancement.ledger(c).balance};}
- function walletHtml(c){const w=wallet(c);return '<span>히든 스카우트권 <b>'+w.tickets+'장</b></span><span>보유 EP <b>'+w.ep.toLocaleString("ko-KR")+' EP</b></span>';}
- function view(c,players,portrait){
-  const list=players.slice().sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id)),matches=root.FIFOSPlayerPacks.earned(c).matches;
-  return '<section class="hs-management"><header><div><h1>히든 스킬</h1><p>보유 선수의 스킬을 장착하거나 교체할 수 있습니다.</p></div><div class="hs-page-wallet" data-hs-wallet>'+walletHtml(c)+'</div></header><div class="hs-roster">'+(list.map(p=>'<article class="hs-roster-row"><span class="hs-roster-photo">'+portrait(p)+'</span><div class="hs-roster-name"><strong>'+esc(p.nameKo||p.name)+'</strong><small>'+esc(p.position)+' · OVR '+Number(p.overall)+'</small></div>'+trigger(c,p,matches)+'</article>').join("")||'<p>등록된 선수가 없습니다.</p>')+'</div></section>';
+ const symbols={
+  start:"M4 3h16v18H4zM4 12h16M9 3v4h6V3M9 21v-4h6v4M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+  bench:"M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M2 9v4m-2-2h4M22 9v4m-2-2h4",
+  reserve:"M9 3a3 3 0 0 0 6 0l6 3 1 5-4 1-1-2v11H7V10l-1 2-4-1 1-5z",
+  search:"M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6",
+  ticket:"M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2",
+  coins:"M20 7c0 4-16 4-16 0s16-4 16 0v10c0 4-16 4-16 0V7m0 5c0 4 16 4 16 0"
+ };
+ const mark=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[k]+'"/></svg>';
+ function walletHtml(c){
+  const w=wallet(c);
+  return '<span>'+mark("ticket")+'히든 스카우트권 <b>'+w.tickets+'장</b></span><span>'+mark("coins")+'보유 EP <b>'+w.ep.toLocaleString("ko-KR")+' EP</b></span>';
+ }
+ function view(c,groups,portrait,badge){
+  const matches=root.FIFOSPlayerPacks.earned(c).matches;
+  const keys=["start","bench","reserve"];
+  const total=groups.reduce((n,[,ps])=>n+ps.length,0);
+  const tab=(key,name,n)=>'<button type="button" data-hs-filter="'+key+'" aria-pressed="'+(key==="all")+'">'+name+' <b>'+n+'</b></button>';
+  const player=p=>{
+   const label=esc(p.nameKo||p.name),position=esc(p.position);
+   return '<article class="hs-roster-row" data-hs-name="'+label+' '+position+'">'+
+    '<span class="hs-roster-photo">'+portrait(p)+'</span><div class="hs-roster-name"><strong>'+label+'</strong><small><b>'+position+'</b> · OVR '+Number(p.overall)+'</small></div>'+
+    trigger(c,p,matches,true)+'</article>';
+  };
+  const group=([name,players],i)=>'<section class="hs-group" data-hs-group="'+keys[i]+'" aria-labelledby="hs-'+keys[i]+'">'+
+   '<h2 id="hs-'+keys[i]+'">'+mark(keys[i])+name+' <span>'+players.length+'명</span></h2>'+
+   '<div class="hs-roster">'+players.map(player).join("")+'</div><p class="hs-empty"'+(players.length?' hidden':'')+'>등록된 '+name+' 선수가 없습니다.</p></section>';
+  return '<section class="hs-management" data-hs-current="all">'+
+   '<header><div class="hs-heading">'+badge+'<h1>히든 스킬</h1></div><div class="hs-page-wallet" data-hs-wallet>'+walletHtml(c)+'</div></header>'+
+   '<div class="hs-tools"><div class="hs-filters" role="group" aria-label="선수 명단 구분">'+tab("all","전체",total)+groups.map(([name,ps],i)=>tab(keys[i],name,ps.length)).join("")+'</div>'+
+   '<label class="hs-search">'+mark("search")+'<input type="search" data-hs-search aria-label="선수 이름 또는 포지션 검색" placeholder="선수 이름 또는 포지션" autocomplete="off"></label></div>'+
+   '<div class="hs-groups">'+groups.map(group).join("")+'</div><p class="hs-empty" data-hs-result role="status" hidden>검색 결과가 없습니다.</p></section>';
+ }
+ function filter(control){
+  const panel=control.closest(".hs-management");
+  if(!panel)return;
+  const active=control.dataset.hsFilter||panel.dataset.hsCurrent;
+  panel.dataset.hsCurrent=active;
+  const normalize=text=>text.normalize("NFC").toLowerCase().replace(/\s/g,"");
+  const term=normalize(panel.querySelector("[data-hs-search]").value);
+  for(const tab of panel.querySelectorAll("[data-hs-filter]"))tab.setAttribute("aria-pressed",String(tab.dataset.hsFilter===active));
+  let found=0;
+  for(const group of panel.querySelectorAll("[data-hs-group]")){
+   const show=active==="all"||group.dataset.hsGroup===active;
+   group.hidden=!show;
+   if(!show)continue;
+   let count=0;
+   for(const row of group.querySelectorAll("[data-hs-name]")){
+    row.hidden=!!term&&!normalize(row.dataset.hsName).includes(term);
+    if(!row.hidden)count++;
+   }
+   group.querySelector("h2 span").textContent=count+"명";
+   group.hidden=!!term&&!count;found+=count;
+  }
+  panel.querySelector("[data-hs-result]").hidden=!term||found>0;
  }
  function open(p,get,save){
   const dialog=document.createElement("dialog"),careerId=get().id;
@@ -226,5 +284,5 @@
   };
   paint();dialog.showModal();
  }
- root.ForzaHidden={seasonLog,seasonPanel,icon,drawIcon,paths,report,skills,pool,signature,inspect,change,trigger,open,view,walletHtml};
+ root.ForzaHidden={seasonLog,seasonPanel,icon,drawIcon,paths,report,skills,pool,signature,inspect,change,trigger,open,view,filter,walletHtml};
 })(globalThis);

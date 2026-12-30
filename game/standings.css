@@ -1,0 +1,124 @@
+/* Keep the league context, club and guide together above the results. */
+#game-app .menu-standings .rank-page{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr);color:#142f47;font-variant-numeric:tabular-nums}
+#game-app .menu-standings .rank-banner{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(18px,3vw,64px);
+ padding:12px 20px;background:linear-gradient(112deg,#102942,#1f4564);color:white;border-radius:12px
+}
+#game-app .rank-banner :is(.league-trophy-header,.league-guide-entry,.league-focus){
+ display:flex;align-items:center;gap:16px;flex-wrap:nowrap;width:auto;min-width:0;min-height:0;padding:0;margin:0;
+ border:0;background:none;box-shadow:none;color:inherit
+}
+#game-app .rank-banner .league-trophy-copy{display:grid;gap:6px;min-width:0}
+#game-app .rank-banner .rank-season{display:flex;align-items:center;gap:10px}
+#game-app .rank-banner .rank-season .competition-mark{width:68px;height:22px;object-fit:contain;filter:brightness(0) invert(1)}
+#game-app .rank-season small{font-size:12px;color:#cee0f1;font-weight:550}
+#game-app .rank-banner .league-trophy-copy h1{font-size:19px;font-weight:760;line-height:1.3;margin:0;color:#fff;word-break:keep-all}
+#game-app .rank-banner .league-display-trophy{width:70px;height:76px;object-fit:contain;flex:none}
+#game-app .rank-banner .league-focus{justify-content:space-evenly}
+#game-app .rank-banner .league-focus .rank-own{display:flex;align-items:center;font-size:16px;font-weight:650;gap:10px;line-height:1.3;word-break:keep-all}
+#game-app .rank-banner .rank-crest{flex:none;width:40px;height:40px;padding:3px;object-fit:contain;background:#fff;border-radius:9px}
+#game-app .rank-banner .rank-own strong{font-size:21px;white-space:nowrap;color:#a6e7ff}
+#game-app .rank-banner dl{display:flex;justify-content:space-between;margin:0;gap:clamp(16px,3vw,64px);white-space:nowrap}
+#game-app .rank-banner dl>div{display:block;padding:0;border:0}
+#game-app .rank-banner dt{color:#c0d7ea;font-weight:500;font-size:12px}
+#game-app .rank-banner dd{font-weight:700;font-size:17px;margin:3px 0 0}
+#game-app .rank-banner .league-guide-entry{justify-self:end}
+#game-app .rank-banner .league-guide-entry button{font-size:13px;border-radius:8px;padding:0 14px;white-space:nowrap;min-height:42px;color:white;background:#ffffff0c;border:1px solid #ffffff59}
+#game-app .rank-banner .league-guide-entry button:hover{background:#ffffff21}
+
+#game-app .menu-standings .rank-board{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-width:0;
+ background:white;border-radius:12px;border:1px solid #dbe5ec;overflow:hidden
+}
+#game-app .rank-board .comp-key{display:flex;flex-wrap:wrap;gap:8px 20px;padding:15px 18px;margin:0;font-size:13px;color:#385069;font-weight:550}
+#game-app .rank-board .rank-key{display:inline-flex;background:none;align-items:center;gap:6px;white-space:nowrap}
+#game-app .rank-board :is(.champion,.promote){--rank-ink:#106246;--rank-fill:#d8f3e8}
+#game-app .rank-board .conference{--rank-ink:#24558a;--rank-fill:#daebff}
+#game-app .rank-board .playoff{--rank-ink:#815308;--rank-fill:#ffedc6}
+#game-app .rank-board .survival{--rank-ink:#a14c17;--rank-fill:#ffe0cf}
+#game-app .rank-board .relegate{--rank-ink:#a5263b;--rank-fill:#ffdde2}
+#game-app .rank-board .rank-key i{width:12px;height:12px;background:var(--rank-fill);border:1px solid color-mix(in srgb,var(--rank-ink) 27%,transparent);border-radius:4px}
+#game-app .rank-board .table-scroll{grid-column:1/-1;width:100%;margin:0;border:0;overflow:visible}
+#game-app .rank-board .standing-table{border:0;width:100%;min-width:0;table-layout:auto;border-collapse:collapse;margin:0}
+#game-app .rank-board .standing-table tr :is(th,td){
+ position:static;text-align:center;white-space:nowrap;background:none;color:inherit;box-shadow:none;
+ border:0;padding:3px 7px;width:auto;font-size:14px
+}
+#game-app .rank-board .standing-table thead th{background:#eaf0f6;color:#435d76;font-size:13px;font-weight:650;height:35px}
+#game-app .rank-board .standing-table tr :is(th,td):first-child{width:68px}
+#game-app .rank-board .standing-table tr :is(th,td):nth-child(2){width:23%;text-align:left}
+#game-app .rank-board .standing-table tr :is(th,td):last-child{width:18%}
+#game-app .menu-standings .rank-board .standing-table tbody tr td:nth-child(n){position:static;box-shadow:none;background:none;border:0}
+#game-app .rank-board .standing-table tbody tr{background:white;color:#20384e}
+#game-app .rank-board .standing-table tbody tr:nth-child(even){background:#f6f9fc}
+#game-app .rank-board .standing-table tbody tr:is(:hover,:focus-within){background:#edf4fa}
+#game-app .rank-board .standing-table tbody tr.my-club{color:#133e66;background:#deefff;font-weight:700}
+#game-app .rank-board .standing-table td strong{font-size:16px;font-weight:780;color:#122e48}
+#game-app .rank-board .rank-number{display:inline-grid;place-items:center;background:var(--rank-fill,transparent);color:var(--rank-ink,inherit);border-radius:7px;min-width:30px;height:28px;font-weight:700}
+#game-app .rank-board .standing-table .cb-link{display:inline-flex;align-items:center;gap:10px;min-height:37px;max-width:100%;font-size:14px;padding:0;text-align:left;font-weight:620;color:inherit}
+#game-app .rank-board .standing-table .comp-club{display:flex;align-items:center;gap:9px;min-width:0;width:auto}
+#game-app .rank-board .tiny-crest{width:27px;height:27px;object-fit:contain;flex:none}
+#game-app .rank-board .rank-mine{padding:4px 7px;background:#234d72;color:white;font-size:11px;line-height:1.2;border-radius:6px}
+#game-app .rank-board .table-form{min-width:0;display:flex;align-items:center;justify-content:center;gap:4px}
+#game-app .rank-board .table-form .prep-form-token{display:inline-grid;place-items:center;font-size:12px;border:0;border-radius:6px;background:#e3e9ef;color:#42566a;font-weight:650;width:23px;height:23px}
+#game-app .rank-board .prep-form-token.win{background:#d9f4e9;color:#116448}
+#game-app .rank-board .prep-form-token.loss{background:#ffe2e6;color:#a52d40}
+#game-app .rank-board .comp-note{grid-column:1/-1;padding:14px 18px;margin:0;color:#556e84;font-size:12px;line-height:1.6}
+#game-app .rank-board .stats-columns{display:none}
+@media(max-width:1120px){
+ #game-app .menu-standings .rank-banner{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px 16px}
+ #game-app .rank-banner .league-trophy-header{justify-content:flex-start}
+ #game-app .rank-banner .league-focus{grid-column:1/-1;grid-row:2;justify-content:space-between}
+ #game-app .rank-banner .league-display-trophy{width:62px;height:70px}
+}
+@media(max-width:860px){
+ #game-app .rank-board .comp-key{padding:12px;gap:7px 12px;font-size:12px}
+ #game-app .rank-board .stats-columns{display:block;width:auto;border-radius:8px;color:#184b75;padding:7px 11px;background:#eef5fa;border:1px solid #d6e4ee;font-size:12px;font-weight:650;min-height:40px;cursor:pointer;margin:8px 10px 8px 0}
+ #game-app .rank-board .table-scroll :is(.standing-table,thead,tbody){display:block;min-width:0;width:100%}
+ #game-app .rank-board .standing-table tr{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));align-items:center;padding-inline:5px}
+ #game-app .rank-board .standing-table thead tr{background:#eaf0f6}
+ #game-app .rank-board .table-scroll .standing-table tr :is(th,td):nth-child(n){grid-column:span 3;display:flex;align-items:center;justify-content:center;font-size:13px;padding:3px 0;width:auto;min-width:0;line-height:1.4}
+ #game-app .rank-board .table-scroll .standing-table tr :is(th,td):first-child{grid-column:span 2}
+ #game-app .rank-board .table-scroll .standing-table tr :is(th,td):nth-child(2){grid-column:span 13;justify-content:flex-start;padding-left:5px}
+ #game-app .rank-board .table-scroll .standing-table tr :is(th,td):is(:nth-child(n+5):nth-child(-n+9),:last-child){display:none}
+ #game-app .rank-board .standing-table .cb-link{font-size:13px;min-height:36px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+ #game-app .rank-board .standing-table .comp-club{gap:5px;white-space:normal}
+ #game-app .rank-board .tiny-crest{width:23px;height:23px}
+ #game-app .rank-board .rank-number{min-width:26px;height:26px}
+ #game-app .rank-board .standing-table td strong{font-size:14px}
+ #game-app .rank-board .rank-mine{display:none}
+ /* Keep the club and points in place. Expanded rows show labeled stats and form below them. */
+ #game-app .rank-board [aria-expanded=true]+.table-scroll .standing-table tbody tr{padding-bottom:8px}
+ #game-app .rank-board [aria-expanded=true]+.table-scroll .standing-table tr td:nth-child(n+5):not(:nth-child(10)){display:flex;grid-row:2;font-size:12px;gap:3px}
+ #game-app .rank-board [aria-expanded=true]+.table-scroll .standing-table tr td:nth-child(n+5):nth-child(-n+9)::before{content:attr(data-stat);font-size:11px;color:#546a7d;font-weight:500}
+ #game-app .rank-board [aria-expanded=true]+.table-scroll .standing-table tr td:last-child{grid-column:span 9}
+ #game-app .rank-board .table-form{gap:3px}
+ #game-app .rank-board .table-form .prep-form-token{width:19px;height:19px;font-size:11px;border-radius:5px}
+}
+@media(max-width:640px){
+ #game-app .menu-standings .rank-page{gap:8px}
+ #game-app .menu-standings .rank-banner{padding:9px 12px 13px;gap:4px}
+ #game-app .rank-banner .league-trophy-header{gap:4px}
+ #game-app .menu-standings .rank-banner .league-trophy-copy h1{font-size:15px}
+ #game-app .rank-banner .rank-season .competition-mark{width:52px;height:17px}
+ #game-app .rank-banner .league-guide-entry button{font-size:12px;padding:0 8px}
+ #game-app .rank-banner .league-focus{display:grid;grid-template-columns:1fr;gap:10px}
+ #game-app .rank-banner .league-focus .rank-own{justify-content:flex-start;gap:7px;font-size:14px}
+ #game-app .rank-banner .rank-own strong{font-size:17px}
+ #game-app .rank-banner .rank-crest{width:28px;height:28px;border-radius:6px}
+ #game-app .rank-banner dl{gap:5px}
+ #game-app .rank-banner dd{font-size:15px;margin:1px 0 0}
+ #game-app .rank-banner dl>div{display:block;padding:0;border:0}
+#game-app .rank-banner dt{font-size:11px}
+ #game-app .rank-board .comp-key{display:grid;grid-template-columns:auto auto;gap:6px;padding:12px 8px;justify-content:start;font-size:11px}
+ #game-app .rank-board .rank-key{gap:4px}
+ #game-app .rank-board .rank-key i{width:9px;height:9px;border-radius:3px}
+ #game-app .rank-board .stats-columns{padding:6px;font-size:11px;margin-right:6px}
+ #game-app .rank-board [aria-expanded=true]+.table-scroll .standing-table tr td:nth-child(n+5):nth-child(-n+9){flex-direction:column;gap:0}
+}
+@media(max-width:370px){
+ #game-app .rank-banner .rank-season .competition-mark{display:none}
+ #game-app .rank-board .comp-key{grid-template-columns:auto}
+ #game-app .rank-board .table-form{gap:1px}
+ #game-app .rank-board .table-form .prep-form-token{width:17px;height:18px}
+}

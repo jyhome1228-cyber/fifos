@@ -56,51 +56,17 @@
 .squad-player-profile .hs-season li{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid #d8e4ed;font-size:12px;overflow-wrap:anywhere}
 .squad-player-profile .hs-season li span:last-child{color:#08618d}
 
-/* Player management: independent hidden-skill roster */
-#game-app .hs-management{background:#fff;color:#10263d;border:1px solid #d4e0ea;min-width:0;letter-spacing:-.03em}
-#game-app .hs-management>header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;background:#102b48;color:white}
-#game-app .hs-management h1{font-size:21px;margin:0}
-#game-app .hs-management p{font-size:13px;margin:5px 0 0}
-#game-app .hs-page-wallet{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12px;color:#cfdef0}
-#game-app .hs-page-wallet b{display:block;color:white;font-size:16px;margin-top:2px;white-space:nowrap}
-#game-app .hs-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0 16px}
-#game-app .hs-roster-row{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:6px 10px;padding:12px 8px;border-bottom:1px solid #d7e0ea;min-width:0}
-#game-app .hs-roster-photo{display:block;width:44px;height:44px;background:#e6edf5;overflow:hidden}
-#game-app .hs-roster-photo .squad-portrait{position:relative;display:block;width:100%;height:100%;overflow:hidden;aspect-ratio:1!important}
-#game-app .hs-roster-photo img{width:100%;height:100%;object-fit:cover;object-position:top}
-#game-app .hs-roster-photo .squad-sprite{position:absolute;max-width:none;max-height:none;object-fit:fill}
-#game-app .hs-roster-photo .squad-initials{display:grid;width:100%;height:100%;place-items:center;font-weight:700}
-#game-app .hs-roster-name{display:grid;gap:2px;min-width:0}
-#game-app .hs-roster-name strong{font-size:14px;overflow-wrap:anywhere}
-#game-app .hs-roster-name small{font-size:12px;color:#536c80}
-#game-app .hs-roster-row .hs-open{min-height:44px;text-align:left}
-#game-app .hs-roster-row .hs-open>b,#game-app .hs-roster-row .hs-open>strong{white-space:nowrap}
 .hs-wallet>div{display:grid;gap:2px}.hs-wallet>div:last-child{text-align:right}.hs-wallet span{font-size:11px}
 .hs-reroll,.hs-reroll-confirm{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding:10px;background:#edf5fb;border:1px solid #cbddec}
 .hs-reroll span,.hs-reroll-confirm span{flex:1;min-width:120px;font-size:12px;color:#31516d}
 .hs-dialog .hs-reroll button,.hs-dialog .hs-reroll-confirm button{min-height:42px;padding:9px 12px;background:#113455;color:#fff;font-size:13px;font-weight:700}
 .hs-dialog .hs-reroll button:disabled{opacity:.45;cursor:not-allowed}
 .hs-dialog .hs-reroll-confirm button:last-child{background:#fff;color:#113455;border:1px solid #b8cde0}
-@media(max-width:720px){#game-app .hs-roster{grid-template-columns:minmax(0,1fr);padding:0 8px}#game-app .hs-management>header{align-items:flex-start;flex-direction:column;padding:14px}#game-app .hs-page-wallet{width:100%;justify-content:space-between}.hs-reroll button{width:100%}}
-
-/* A compact list reads as a player-management table, not a stack of full-width buttons. */
-#game-app .hs-roster-row{grid-template-columns:44px minmax(0,1fr) minmax(160px,42%);padding:10px 12px;gap:8px}
-#game-app .hs-roster-row .hs-open{grid-column:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:44px;align-items:center;padding:8px 10px;background:#f2f6fb;border:1px solid #cbd9e7;color:#153856;overflow:hidden}
-#game-app .hs-roster-row .hs-open>b{display:none}
-#game-app .hs-roster-row .hs-open span{font-size:12px;color:#274e70;line-height:1.35;min-width:0}
-#game-app .hs-roster-row .hs-open>strong{font-size:12px;color:#174c76}
-#game-app .hs-roster-row .hs-open:has([data-pending]){border-color:#3d799f;background:#e6f5ff}
-#game-app .hs-roster-row .hs-open:hover,#game-app .hs-roster-row .hs-open:focus-visible{background:#dcecf9;border-color:#3b739e}
 .hs-dialog{overflow:auto;overscroll-behavior:contain}
 .hs-dialog .hs-reroll-confirm{align-items:stretch}
 .hs-dialog .hs-reroll-confirm span{min-width:0;align-self:center}
-@media(max-width:940px){#game-app .hs-roster{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.hs-reroll button{width:100%}}
 @media(max-width:540px){
- #game-app .hs-roster-row{grid-template-columns:40px minmax(0,1fr) minmax(100px,40%);padding:10px 4px;gap:6px}
- #game-app .hs-roster-photo{width:40px;height:40px}
- #game-app .hs-roster-name strong{font-size:13px}
- #game-app .hs-roster-row .hs-open{grid-template-columns:minmax(0,1fr);padding:6px 8px;gap:2px}
- #game-app .hs-roster-row .hs-open>strong{font-size:11px;text-align:right}
  .hs-dialog .hs-reroll-confirm span{flex-basis:100%}
  .hs-dialog .hs-reroll-confirm button{flex:1}
  .hs-dialog header{padding:12px}
@@ -108,8 +74,98 @@
  .hs-dialog h2{font-size:17px}
  .hs-choices button{min-height:56px}
 }
-@media(max-width:360px){
- #game-app .hs-roster-row{grid-template-columns:36px minmax(0,1fr)}
- #game-app .hs-roster-photo{width:36px;height:36px}
- #game-app .hs-roster-row .hs-open{grid-column:2;grid-template-columns:minmax(0,1fr) auto}
+
+/* Hidden skills use the active lineup. Keep every row in the same place during edits. */
+#game-app .hs-management{min-width:0;letter-spacing:-.03em;color:#122d45;font-variant-numeric:tabular-nums}
+#game-app .hs-management [hidden]{display:none!important}
+#game-app .hs-management .hs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#game-app .menu-hidden-skills .hs-management>header{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:12px;padding:14px 18px;
+ background:linear-gradient(112deg,#122b46,#1d4260);color:white
 }
+#game-app .hs-heading,#game-app .hs-page-wallet,#game-app .hs-tools,#game-app .hs-management .hs-group h2{display:flex;align-items:center;gap:10px}
+#game-app .menu-hidden-skills .hs-heading h1{font-size:18px;line-height:1.25;margin:0;color:inherit;white-space:nowrap}
+#game-app .hs-management .hs-crest{width:36px;height:36px;object-fit:contain;flex:none}
+#game-app .menu-hidden-skills .hs-management .hs-page-wallet{gap:24px}
+#game-app .hs-page-wallet>span{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 10px;font-size:12px;color:#cbdceb;white-space:nowrap}
+#game-app .hs-page-wallet svg{grid-row:1/3;stroke:#a4d8fa;width:23px;height:23px}
+#game-app .hs-page-wallet b{font-size:16px;color:white;line-height:1.3}
+#game-app .hs-management .hs-tools{justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
+#game-app .hs-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;background:#fff;border:1px solid #d6e0e8;border-radius:10px;gap:2px}
+#game-app .hs-management .hs-filters button{
+ font:inherit;font-size:13px;font-weight:700;color:#3c566d;letter-spacing:inherit;min-height:38px;
+ display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 16px;border-radius:7px;border:0;background:transparent;cursor:pointer
+}
+#game-app .hs-filters b{font-size:12px;font-weight:650;color:#58718a}
+#game-app .hs-management .hs-filters button:hover{background:#eff5fa}
+#game-app .hs-management .hs-filters button[aria-pressed=true]{color:white;background:#173852}
+#game-app .hs-filters [aria-pressed=true] b{color:#bfe6ff}
+#game-app .hs-search{position:relative;display:flex;align-items:center;width:min(100%,290px)}
+#game-app .hs-management .hs-search input{border-radius:9px;border:1px solid #ccd9e4;background:white;font:inherit;font-size:14px;letter-spacing:inherit;padding:8px 12px 8px 40px;color:#122d45;width:100%;height:44px}
+#game-app .hs-search svg{position:absolute;left:13px;pointer-events:none;color:#617991}
+#game-app .hs-management :is(input,button):focus-visible{outline:2px solid #167bb0;outline-offset:1px}
+#game-app .hs-management .hs-groups{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:12px;align-items:start}
+#game-app .hs-group{min-width:0;background:white;border:1px solid #d7e1e9;border-radius:12px;padding:0 10px 7px}
+#game-app .hs-management .hs-group h2{font-size:16px;line-height:1.3;letter-spacing:inherit;margin:0;color:#17344f;gap:7px;padding:14px 5px 9px;border:0}
+#game-app .hs-group h2 svg{color:#42698b}
+#game-app .hs-group h2 span{font-size:12px;color:#416382;background:#eaf2f9;font-weight:700;border-radius:6px;padding:3px 7px}
+#game-app .hs-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:3px 14px}
+#game-app .hs-management .hs-roster-row{
+ display:grid;position:relative;grid-template-columns:46px minmax(0,1fr) minmax(125px,43%);
+ align-items:center;gap:9px;min-width:0;padding:6px;border-radius:9px
+}
+#game-app .hs-roster-row:nth-child(odd){background:#f5f8fb}
+#game-app .hs-roster-row:is(:hover,:focus-within){background:#e8f2fa}
+#game-app .hs-roster-photo{display:block;width:46px;height:46px;overflow:hidden;background:linear-gradient(#e9f0f5,#dce8f1);border-radius:8px}
+#game-app .hs-roster-photo .squad-portrait{position:relative;display:block;width:100%;height:100%;overflow:hidden;aspect-ratio:1!important}
+#game-app .hs-roster-photo img{width:100%;height:100%;object-fit:cover;object-position:top}
+#game-app .hs-roster-photo .squad-sprite{position:absolute;max-width:none;max-height:none;object-fit:fill}
+#game-app .hs-roster-photo .atlas-guard .squad-initials{display:none}
+#game-app .hs-roster-photo .portrait-missing .squad-initials{display:grid;width:100%;height:100%;place-items:center;font-weight:700}
+#game-app .hs-roster-name{display:grid;gap:4px;min-width:0;line-height:1.27}
+#game-app .hs-roster-name strong{font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .hs-roster-name small{font-size:12px;color:#50677d}
+#game-app .hs-roster-name small b{color:#1a517c;font-weight:750}
+#game-app .hs-management .hs-roster-row .hs-open{
+ position:static;grid-column:3;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;
+ min-height:42px;min-width:0;padding:7px 9px;background:#fff;color:#274a69;border:1px solid #d5e0e9;border-radius:8px
+}
+#game-app .hs-roster-row .hs-open::after{content:"";position:absolute;inset:0;border-radius:9px}
+#game-app .hs-roster-row .hs-open .hs-skill-status{font-size:12px;line-height:1.45;word-break:keep-all;min-width:0;color:inherit;font-weight:600}
+#game-app .hs-roster-row .hs-open strong{white-space:nowrap;font-size:11px;color:#50667b}
+#game-app .hs-roster-row .hs-open:has([data-hs-state=equipped]){background:#e4f1fc;color:#114b78;border-color:#c6ddf1}
+#game-app .hs-roster-row .hs-open:has([data-hs-state=pending]){background:#fff3db;color:#7d4705;border-color:#f1d69e}
+#game-app .hs-roster-row .hs-open:hover{border-color:#6996b8}
+#game-app .hs-management .hs-empty{text-align:center;border-radius:10px;padding:24px 8px;color:#526980;font-size:14px;background:white;margin:0}
+@media(max-width:1199px){
+ #game-app .hs-management .hs-groups{grid-auto-flow:row}
+}
+@media(max-width:740px){
+ #game-app .menu-hidden-skills .hs-management>header{padding:12px;gap:6px}
+ #game-app .menu-hidden-skills .hs-management .hs-page-wallet{gap:12px}
+ #game-app .hs-management .hs-heading{gap:7px}
+ #game-app .hs-management .hs-crest{width:29px;height:29px}
+ #game-app .menu-hidden-skills .hs-heading h1{font-size:16px}
+ #game-app .hs-page-wallet svg{display:none}
+ #game-app .hs-page-wallet>span{display:flex;align-items:flex-end;flex-direction:column;font-size:11px}
+ #game-app .hs-management .hs-tools{gap:8px;margin:9px 0}
+ #game-app .hs-management :is(.hs-filters,.hs-search){width:100%}
+ #game-app .hs-management .hs-filters button{padding:4px 2px;gap:4px;min-height:40px}
+ #game-app .hs-management .hs-search input{height:42px;font-size:16px}
+ #game-app .hs-management .hs-search input::placeholder{font-size:14px}
+ #game-app .hs-group{padding-inline:6px}
+ #game-app .hs-management .hs-roster-row{gap:7px;grid-template-columns:40px minmax(0,1fr) minmax(105px,39%)}
+ #game-app .hs-roster-photo{width:40px;height:40px}
+ #game-app .hs-management .hs-roster-row .hs-open{padding:6px;min-height:44px}
+}
+@media(max-width:480px){
+ #game-app .hs-management .hs-roster-row .hs-open{display:flex;flex-wrap:wrap;gap:2px 4px;justify-content:space-between}
+ #game-app .hs-roster-row .hs-open .hs-skill-status{flex:auto}
+ #game-app .hs-roster-row .hs-open strong{margin-left:auto}
+}
+@media(max-width:365px){
+ #game-app .hs-management .hs-crest{display:none}
+ #game-app .menu-hidden-skills .hs-management .hs-page-wallet{gap:8px}
+ #game-app .hs-roster-name strong{font-size:13px}
+}
+#game-app .hs-roster-row .hs-equipped-name{color:inherit;flex:none;display:inline-flex;align-items:center;max-width:100%;vertical-align:middle}
