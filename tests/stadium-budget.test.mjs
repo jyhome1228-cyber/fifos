@@ -103,10 +103,10 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  assert.equal(restartRatio(1193,1,true)*1193,864);
  assert.equal(restartRatio(352,1,true),1);
  const source=readFileSync(new URL('../game/match-3d.mjs',import.meta.url),'utf8');
- const start=source.indexOf('if(paused||!metricAt||forceFrame'),end=source.indexOf('host.dataset.renderMs=',start);
+ const start=source.indexOf('if(paused||!metricAt||forceFrame'),end=source.indexOf('const renderTime=',start);
  assert.ok(start>0&&end>start);
  const ctx={mobileCap:()=>Infinity,adaptiveRatio,sustainedBudget,renderBudget,auto:true,window:{devicePixelRatio:1},host:{dataset:{}},
-  paused:false,forceFrame:false,sameClock:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
+  paused:false,forceFrame:false,recoveringGPU:false,sameClock:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
   width:1193,height:680,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
   peakPrep:3,peakSubmit:4,peakFence:.5,peakResize:2,
   stableWindows:0,pressure:0,slowWindows:0,metrics:{},now:1};

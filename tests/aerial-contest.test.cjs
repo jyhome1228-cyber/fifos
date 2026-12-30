@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const S=FIFOSSpatial,league=FIFOSCore.world([require("../data/england-division-1.json")])[0];
 const detail=FIFOSTactics.normalize(),options={homeDetails:detail,awayDetails:detail,homeTactic:"balanced",awayTactic:"balanced",seed:"drop18",endMinute:1};
-function situation({defender=false,cross=false,offset=.75,height=2.3,captureFrames=true}={}){
+function situation({defender=false,cross=false,offset=.75,relay=false,collision=false,height=2.3,captureFrames=true}={}){
  const [home,away]=structuredClone(league.teams.slice(0,2));
  const w=S.run(home,away,{...options,endMinute:0}).world;
  w.restart=null;
@@ -14,6 +14,8 @@ function situation({defender=false,cross=false,offset=.75,height=2.3,captureFram
   player.heightCm=strong?194:170;player.stats.physical=strong?92:62;
  }
  Object.assign(attacker,{x,y:34-offset});Object.assign(marker,{x,y:34+offset});
+ if(relay)Object.assign(w.players[8],{x:x+5,y:36,tx:x+5,ty:36,think:1});
+ if(collision){attacker.vy=4;marker.vy=-3;}
  w.ball={x:x-1,y:34,z:height,vx:16,vy:0,vz:-4,owner:null,side:"home",flight:{kind:"pass",loft:true,keeperBall:!cross,cross,
    side:"home",playerId:w.players[0].id,origin:{x:5,y:34},point:{x:x+1,y:34},age:2,travelTime:2.25,receiver:attacker.id}};
  const r=S.run(home,away,{...options,previous:w,captureFrames});
@@ -52,4 +54,17 @@ test("a keeper delivery produces a live second ball only when both players reach
  assert.equal(view(.1).ball.carrierId,null);
  assert.ok(view(.2).ball.height>4);
  for(const settings of [{height:4.5},{height:.4},{offset:4}])assert.ok(!situation(settings).view(.1).release?.aerial);
+});
+test("a contested header can target a free teammate and the beaten jumper lands before falling",()=>{
+ const {r,view,marker}=situation({relay:true,collision:true,offset:.8});
+ const hit=view(.1);
+ assert.equal(hit.release.kind,"pass");
+ assert.ok(hit.release.relay&&hit.release.aerial.stumble);
+ assert.equal(hit.phase,"헤더 연결");
+ assert.ok(hit.ball.height>5.6);
+ const drop=r.frames[0].find(f=>f.challenge?.kind==="landing"&&f.challenge.age>0);
+ assert.equal(drop.challenge.victim,marker.id);
+ assert.ok(drop.challenge.fall&&!drop.challenge.foul);
+ assert.equal(drop.ball.carrierId,null);
+ assert.ok(r.frames[0].slice(1,7).some(f=>f.ball.carrierId===league.teams[0].startingXI[8]));
 });

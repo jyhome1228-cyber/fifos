@@ -158,6 +158,16 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  }
  if(falling){
   const braceArm=mirror?rig.left:rig.right;
+  // Curl around the struck leg after a severe foul. Keep one hand
+  // free to bear weight and release the knee before standing up.
+  if(challenge.dangerous||challenge.card==="red"&&challenge.slide){
+   const pain=w*smooth(.32,.58,t)*(1-smooth(.82,1.09,t));
+   const leg=mirror?rig.right:rig.left;
+   leg[0].rotateX(-.51*pain);leg[1].rotateX(.66*pain);
+   leg[3].rotateX(-.38*pain);leg[4].rotateX(.63*pain);
+   rig.chest.rotateX(.31*pain);rig.head.rotateX(.22*pain);
+   rig.spine.rotateZ(.18*side*pain);
+  }
   const braceLoad=Math.abs(roll)*w;
   braceArm[3].rotateX(-.62*braceLoad);
   braceArm[4].rotateX(.45*braceLoad);

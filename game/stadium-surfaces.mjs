@@ -17,17 +17,22 @@ export function prepareStadium(colors,compact){
  const key=home+away+compact;
  if(job?.key===key)return job.ready;
  job?.cancel();
- let worker;
+ let worker,unclaimed;
  try{worker=new Worker(new URL('./stadium-worker.mjs?v=stadium18',import.meta.url),{type:'module'});}
  catch{return;}
  let resolve;
  const ready=new Promise(done=>{resolve=done;});
  const finish=maps=>{
   if(!worker)return;
-  clearTimeout(timer);worker.terminate();worker=null;resolve(maps);
+  clearTimeout(timer);worker.terminate();worker=null;unclaimed=maps;resolve(maps);
  };
- const cancel=()=>finish();
- job={key,ready,cancel};
+ const cancel=()=>{
+  finish();
+  // An abandoned prewarm still owns its backing stores until claimed.
+  if(unclaimed)for(const surface of Object.values(unclaimed))surface.width=0;
+  unclaimed=null;
+ };
+ job={key,ready,cancel,claim(){unclaimed=null;}};
  const timer=setTimeout(cancel,10000);
  worker.onmessage=({data})=>{
   try{
@@ -42,10 +47,15 @@ export function prepareStadium(colors,compact){
 }
 // Do not let a slow network, unsupported worker canvas or blocked module
 // hold up the first frame. The same painters run locally in that case.
-export async function takeStadium(pending){
+export async function takeStadium(pending,timeout=360){
  if(!pending)return;
  let timer;
- try{return await Promise.race([pending,new Promise(done=>{timer=setTimeout(done,360);})]);}
+ try{
+  const maps=await Promise.race([pending,new Promise(done=>{timer=setTimeout(done,timeout);})]);
+  if(job?.ready!==pending)return;
+  if(maps)job.claim();
+  return maps;
+ }
  finally{
   clearTimeout(timer);
   // Transfer ownership to this mount. Cancel a late worker on timeout,
