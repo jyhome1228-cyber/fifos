@@ -376,7 +376,7 @@ export function takeOnStep(duel,speed,weight=1){
  const age=duel.age??-1,sign=duel.exit||0,burst=duel.burstAge??-1;
  const runLoad=smooth(1.2,6.5,speed);
  const circle=feint&&sign?smooth(0,.42,age):0;
- const fake=feint?sign*weight*smooth(0,.135,age)*(1-smooth(.135,.35,age)):0;
+ const fake=feint?sign*weight*smooth(0,.13,age)*(1-smooth(.17,.34,age)):0;
  const arc=Math.sin(Math.PI*circle)*weight;
  const transfer=weight*(cut?smooth(0,.13,age)*(1-smooth(.13,.38,age)):
   feint?smooth(.21,.35,age)*(1-smooth(.35,.53,age)):0);
@@ -384,8 +384,8 @@ export function takeOnStep(duel,speed,weight=1){
  // A positive exit is to the runner's right (local -X). Lean into
  // the dummy first, then lead the actual cut with eyes and shoulders.
  const sway=weight*clamp((duel.lean||0)*(feint?.39:cut?.25:-.32),-.16,.16);
- const roll=-(.113-.028*runLoad)*fake+sign*(.055*transfer+(.05+.025*runLoad)*rush);
- const look=.24*fake-sign*(.33*transfer+.15*rush);
+ const roll=-(.147-.036*runLoad)*fake+sign*(.079*transfer+(.05+.025*runLoad)*rush);
+ const look=.29*fake-sign*(.36*transfer+.15*rush);
  return {arc,rush,sway,roll,look,transfer,circle,fake,sign,burst,runLoad};
 }
 export function advanceRun(slot,dx,dz,seconds,scale,speed,face,reset,load=0){
@@ -628,10 +628,19 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  }
  function fitPilotHair(slot,look){
   fitHair(slot,look);
-  if(!look.faceId)return;
+  // Distant broadcast rigs use the jersey atlas. Delay the separate
+  // portrait mesh and texture until the subject approaches the camera.
+  if(!compact)prepareCloseFace(slot,look);
+ }
+ function prepareCloseFace(slot,look){
+  if(!look?.faceId||slot.requestedFace===look||disposed)return;
+  slot.requestedFace=look;
   const id=look.faceId;
   if(!library.has(id))library.set(id,loadFace(id).then(({image,data})=>{
    if(disposed)return;
+   // The image has already been decoded. Keep only the small fitting data.
+   const {positions,uv,ring,segments,index}=data;
+   const fit={positions,uv,ring,segments,index:index.slice()};
    const map=collect(new T.Texture(image));
    map.flipY=false;map.colorSpace=T.SRGBColorSpace;
    map.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
@@ -639,7 +648,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
    const material=collect(slot.standardMaterial.clone());
    material.map=map;material.side=T.DoubleSide;
    material.onBeforeCompile=slot.standardMaterial.onBeforeCompile;
-   return {material,data};
+   return {material,data:fit};
   }).catch(e=>{library.delete(id);console.warn('Face asset fallback',id,e);}));
   library.get(id).then(entry=>{
    if(!disposed&&entry&&slot.look===look){fitQueue.push({slot,look,entry});scheduleFit();}
@@ -876,6 +885,8 @@ function applyConstants(avatar,constants){
  function dispose(){
   if(disposed)return;disposed=true;medics?.dispose();observer?.disconnect();cancelAnimationFrame(resizeFrame);badges.forEach(el=>{el.getAnimations?.().forEach(a=>a.cancel());el.remove()});badges.length=0;skillImages.clear();ownerName.remove();hoverName.remove();
   pendingLooks.clear();
+  fitQueue.length=0;
+  library.clear();
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){
@@ -1982,6 +1993,8 @@ function applyConstants(avatar,constants){
       portraitGeometry(slot,i);headWarmBudget--;
      }
     }
+    if(compact&&!official&&mode!=="wide"&&(close||mainFace||p.cheer===1))
+     prepareCloseFace(slot,slot.look);
     const customHead=!official&&mode!=='wide'&&(mainFace&&!!scorer||p.cheer===1||portraitShot||close)?useFace(slot,mainFace&&!!scorer):null;
     if(customHead){
      if(slot.ears)slot.ears.visible=false;

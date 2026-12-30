@@ -206,8 +206,8 @@
   }
   const src=ctx.createBufferSource(),gain=ctx.createGain();
   const force=Math.min(1,Math.max(.25,(hit.pace||15)/24));
-  src.buffer=strikes[style];src.playbackRate.value=1.04-.08*force+.044*Math.sin(hit.time*17);
-  gain.gain.value=(shot?.55:header?.43:trap?.17:style==="drive"?.34:.25)*(.62+.38*force);
+  src.buffer=strikes[style];src.playbackRate.value=1.04-.08*force-(shot&&hit.power?.085:0)+.044*Math.sin(hit.time*17);
+  gain.gain.value=(shot?(hit.power?.65:.55):header?.43:trap?.17:style==="drive"?.34:.25)*(.62+.38*force);
   src.connect(gain).connect(ctx.destination);active.add(src);
   src.onended=()=>active.delete(src);src.start(now);
  }
