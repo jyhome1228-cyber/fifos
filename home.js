@@ -3,7 +3,7 @@ const $=selector=>document.querySelector(selector),all=selector=>Array.from(docu
 const slides=[
  {title:["당신의 선택이","구단의 역사가 된다."],desc:"나만의 선수단과 전술로 유럽 리그에 도전하세요.",url:"./guide/",link:"게임 방법"},
  {title:["하부 리그에서","유럽의 정상까지."],desc:"승격을 넘어 리그 제패와 대항전 우승에 도전하세요.",url:"./guide/#season",link:"대회 안내"},
- {title:["첫 시즌,","어느 구단을 맡을까요?"],desc:"6개국 19개 리그, 338개 구단 중 나만의 팀을 선택하세요.",url:"./database/#clubs",link:"구단 도감"}
+ {title:["첫 시즌,","어느 구단을 맡을까요?"],desc:"4개국 16개 리그, 284개 구단 중 나만의 팀을 선택하세요.",url:"./database/#clubs",link:"구단 도감"}
 ];
 const hero=$('.hero'),heroImages=all('.hero .visual img'),heroButtons=all('.hero .bars button'),pauseButton=$('.hero .pause'),motion=matchMedia('(prefers-reduced-motion: reduce)'),hoverCapable=matchMedia('(hover:hover)');
 let current=0,desired=0,timer,paused=motion.matches,userChosePlayback=false,inView=true,transitionId=0,copyAnimation=null,swipe=null;
