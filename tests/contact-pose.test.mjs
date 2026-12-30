@@ -165,3 +165,77 @@ test('corner headers preserve incoming and outgoing speed through the visible fo
   resetAerial(slot);
  }
 });
+
+import {strikePose,resetStrike} from '../game/strike-pose.mjs';
+
+test('either boot can check a shot, drive, curl, split or lift a pass without replay drift',()=>{
+ root.position.set(0,.004,0);root.rotation.y=0;
+ avatar.rotation.set(0,0,0);avatar.scale.setScalar(1.16);
+ stride('Idle');
+ const before=snapshot(),origin=root.position.clone();
+ for(const foot of ['L','R']){
+  const poses=new Set();
+  const support=joint(foot==='L'?'shin.R':'shin.L'),initial=support.quaternion.clone();
+  for(const action of [{longRange:true},{curl:1},{kind:'pass',through:true,loft:false},{kind:'pass',through:true,loft:true},null]){
+   const shot=action&&{kind:'shot',foot,age:0,x:.5,y:.5,yaw:0,...action};
+   const fake=shot?null:{fakeFoot:foot,exit:-1,age:.245};
+   strikePose(slot,shot,fake,1.16);
+   root.updateMatrixWorld(true);
+   const pose=snapshot(),position=root.position.clone();
+   assert.ok(pose.every(Number.isFinite));
+   assert.ok(support.quaternion.angleTo(initial)>.1,'support knee loads');
+   // The swing is layered onto a neutral stance here. Only sample
+   // vertices belonging to the planted boot.
+   const ankle=joint(foot==='L'?'foot.R':'foot.L');
+   const index=skin.skeleton.bones.indexOf(ankle);
+   const {skinIndex}=skin.geometry.attributes;
+   let floor=Infinity;
+   for(let i=0;i<skinIndex.count;i++){
+    if(skinIndex.getX(i)!==index)continue;
+    skin.getVertexPosition(i,p).applyMatrix4(skin.matrixWorld);
+    floor=Math.min(floor,p.y);
+   }
+   assert.ok(floor>-.012&&floor<.035,'planted boot at turf level '+floor);
+   poses.add(JSON.stringify(pose));
+   strikePose(slot,shot,fake,1.16);
+   assert.deepEqual(root.position,position);
+   assert.deepEqual(snapshot(),pose);
+   resetStrike(slot);
+   assert.deepEqual(root.position,origin);
+   assert.deepEqual(snapshot(),before);
+  }
+  assert.equal(poses.size,5);
+ }
+});
+
+test('diving header meets the cross, lands and recovers without carrying over displacement',()=>{
+ root.position.set(0,.004,0);root.rotation.y=0;
+ avatar.rotation.set(0,0,0);avatar.scale.setScalar(1.16);stride('Jog',4);
+ const base=snapshot(),origin=root.position.clone();
+ function dive(age){
+  contactPose(slot,{flying:true,age,yaw:0,x:.5,y:.5,height:1.6},false,false,1.16);
+  root.updateMatrixWorld(true);
+ }
+ dive(0);
+ assert.ok(Math.abs((height('head')+.13)*1.16-1.6)<.01);
+ assert.ok(floorHeight(5)>.25);
+ const hit=snapshot();
+ dive(.34);
+ assert.ok(height('head')<.8&&floorHeight(5)<.07);
+ dive(0);assert.deepEqual(snapshot(),hit);
+ dive(.93);assert.deepEqual(snapshot(),base);assert.deepEqual(root.position,origin);
+});
+
+test('a body block rolls onto either flank before the recovery step',()=>{
+ root.position.set(0,.004,0);root.rotation.y=0;
+ avatar.rotation.set(0,0,0);avatar.scale.setScalar(1.16);stride('Jog',4);
+ const lean=[];
+ for(const leadLeft of [false,true]){
+  contactPose(slot,{bodyBlock:true,age:.13,leadLeft},false,false,1.16);
+  root.updateMatrixWorld(true);
+  lean.push(joint('head').matrixWorld.elements[12]-joint('pelvis').matrixWorld.elements[12]);
+  assert.ok(height('head')<1.2&&floorHeight(3)<.06);
+  resetContact(slot);
+ }
+ assert.ok(lean[0]*lean[1]<-.05);
+});

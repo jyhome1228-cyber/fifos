@@ -1,0 +1,91 @@
+// Last layer over the sampled kick. All timings are simulation seconds.
+import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
+const {clamp,smoothstep}=T.MathUtils;
+const ramp=(a,b,t)=>smoothstep(t,a,b);
+const axis=new T.Vector3(1,0,0),q=new T.Quaternion(),toe=new T.Vector3();
+const rigCache=new WeakMap();
+function bind(slot){
+ const nodes=['thighR','shinR','footR','thighL','shinL','footL','spine','chest','upper_armR','upper_armL','head'].map(n=>slot.avatar.getObjectByName(n));
+ const rig={nodes,base:nodes.map(n=>n.quaternion.clone()),start:new T.Vector3(),used:false};
+ rigCache.set(slot,rig);
+ return rig;
+}
+export function resetStrike(slot){
+ const r=rigCache.get(slot);
+ if(!r?.used)return;
+ for(let i=0;i<r.nodes.length;i++)r.nodes[i].quaternion.copy(r.base[i]);
+ slot.root.position.copy(r.start);r.used=false;
+}
+export function strikePose(slot,strike,duel,scale){
+ resetStrike(slot);
+ const fake=!strike&&duel?.fakeFoot;
+ const pass=strike?.kind==='pass';
+ if(!fake&&(!strike||strike.header||strike.volley||strike.restart||pass&&!strike.through))return;
+ const t=fake?duel.age-.245:strike.age;
+ if(!Number.isFinite(t)||t<=(fake?-.245:-.39)||t>=.435)return;
+ const rig=rigCache.get(slot)||bind(slot),j=rig.nodes;
+ rig.used=true;rig.start.copy(slot.root.position);
+ for(let i=0;i<j.length;i++)rig.base[i].copy(j[i].quaternion);
+ const sign=(fake||strike.foot)==='L'?-1:1,k=sign<0?3:0,s=3-k;
+ const brace=ramp(fake?-.245:pass?-.23:-.31,-.085,t)*(1-ramp(.048,pass?.20:.28,t));
+ const load=ramp(fake?-.245:-.39,-.17,t)*(1-ramp(-.14,.004,t));
+ const follow=ramp(-.018,.125,t)*(1-ramp(.16,.435,t));
+ const power=!!(strike?.longRange||strike?.farDrive);
+ const curl=!!strike?.curl;
+ const bend=(power?.18:pass?.078:.128)*brace;
+ // Split the knee bend between hip and ankle to keep the sole flat.
+ j[s].rotateX(-bend);j[s+1].rotateX(bend*2);j[s+2].rotateX(-bend);
+ j[6].rotateZ(-sign*brace*(curl?.105:.057));
+ j[7].rotateY(sign*((power?.255:.14)*load-(curl?.32:.155)*follow));
+ j[sign>0?9:8].rotateZ(sign*(brace*(power?.27:.15)+.13*follow));
+ j[10].rotateY(sign*(.16*follow-.09*load));
+ if(fake){
+  // A checked swing never samples the impact frame. Tuck the heel,
+  // arrest the shin and open the instep into the selected exit.
+  const check=ramp(-.245,-.11,t)*(1-ramp(.055,.29,t));
+  const hook=ramp(-.095,.055,t)*(1-ramp(.07,.34,t));
+  j[k].quaternion.slerp(q.setFromAxisAngle(axis,Math.PI+.33-.92*hook),check*.89);
+  j[k+1].quaternion.slerp(q.setFromAxisAngle(axis,1.48-1.02*hook),check);
+  j[k+2].quaternion.slerp(q.setFromAxisAngle(axis,-1.72),check);
+  j[k+2].rotateY(-duel.exit*.63*hook);
+  j[7].rotateX(.19*hook);
+  j[7].rotateY(duel.exit*.28*hook);
+ }else if(pass){
+  // Ground split passes open the ankle and push straight through.
+  // The lofted version gets its scoop from the underlying kick.
+  const open=strike.loft?.14:.42;
+  j[k].rotateX(.095*load-(strike.loft?.11:.045)*follow);
+  j[k+2].rotateY(sign*open*brace);
+  j[k+1].rotateX((strike.loft?.14:.042)*follow);
+  j[6].rotateX((strike.loft?-.11:.085)*brace);
+ }else{
+  if(power){
+   j[k].rotateX(.22*load-.18*follow);
+   j[k+1].rotateX(.30*load+.19*follow);
+   j[k+2].rotateX(-.13*brace);
+   j[7].rotateX(.16*follow-.065*load);
+  }
+  if(curl){
+   j[k].rotateZ(sign*(.12*load-.22*follow));
+   j[k+2].rotateY(sign*.23*brace);
+   j[6].rotateY(sign*(.21*load-.18*follow));
+  }
+ }
+ if(!brace)return;
+ const ankle=j[s+2];
+ ankle.updateWorldMatrix(true,false);
+ const m=ankle.matrixWorld.elements;
+ toe.set(0,.135,.05).applyMatrix4(ankle.matrixWorld);
+ const floor=m[13]+Math.min(-.022*m[5]+.025*m[9]-.013*scale,.068*m[5]+.139*m[9]-.005*scale,.225*m[5]+.012*m[9]-.008*scale);
+ const root=slot.root.position;
+ root.y+=clamp(.005-floor,-.145,.105)*brace;
+ if(fake||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
+ // Target a spot just behind the ball, independent of frame rate or
+ // camera. Limit translation when a fast first-time strike is out of reach.
+ const x=Math.sin(strike.yaw),z=Math.cos(strike.yaw);
+ const back=(pass?.32:.37)*scale,side=sign*(curl?.285:.242)*scale;
+ const dx=(strike.x-.5)*105-back*x+side*z-toe.x;
+ const dz=(strike.y-.5)*68-back*z-side*x-toe.z;
+ const lock=brace*(1-ramp(.03,.17,t))*Math.min(1,.235/Math.max(.001,Math.hypot(dx,dz)));
+ root.x+=dx*lock;root.z+=dz*lock;
+}

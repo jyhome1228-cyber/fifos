@@ -30,7 +30,7 @@ export function resetContact(slot){
  const rig=rigs.get(slot);
  if(!rig?.active)return;
  for(let i=0;i<rig.joints.length;i++)rig.joints[i].quaternion.copy(rig.saved[i]);
- slot.root.position.y=rig.y;
+ slot.root.position.set(rig.x,rig.y,rig.z);
  rig.active=false;
 }
 // Time, hip pitch, neck pitch, then for each side:
@@ -57,6 +57,8 @@ const dive=[
 ];
 // The tackler leads with one leg. His trailing arm braces behind the
 // body as the opposite foot folds underneath for the push off.
+// Land across the outside thigh and brace on the near forearm.
+// Keep the long leg in the ball lane while the hips roll onto one side.
 const slide=[
  [.035,.17,-.08, .63,.79,1.67,-.46,.63,.46,.58,1.24,1.99,.45,.58,-.49],
  [.14,-.35,.12, .96,.28,.88, -.79,.23,.36, 1.20,1.91,1.96, .30,.49,-.49],
@@ -66,6 +68,24 @@ const slide=[
  [.856,.59,-.27, 1.62,1.83,2.16, -.35,.64,.49, 1.61,2.20,2.15, .41,.56,-.39],
  [1.04,.58,-.31, .89,1.82,1.94, -.28,.53,.27, 1.18,1.76,2.15, .14,.50,-.29],
  stand
+];
+// Twist to take the impact on the ribs. Arms stay close until the ball
+// is clear. The near knee and elbow take the weight of the landing.
+const block=[
+ [.01,.13,-.06,.42,.77,1.8,-.12,1.18,.11,.32,.58,1.70,-.14,1.15,-.14],
+ [.21,.35,-.19,.55,.54,1.9,-.17,1.4,.08,.28,1.24,2.18,-.13,1.34,-.08],
+ [.42,.47,-.27,.82,.9,1.73,-.14,.74,.28,.64,1.58,2.1,-.12,1.08,-.18],
+ [.68,.66,-.34,.63,1.31,2.02,-.13,.84,.32,1.02,1.98,2.42,-.04,.84,-.21],
+ kneel,plant,stand
+];
+// Forehead leads a shallow dive, then the palms, chest and knees land.
+const fly=[
+ [.01,.24,-.16,.51,.95,1.7,-.11,.88,.47,.28,.69,1.75,-.08,.91,-.48],
+ [.15,.62,-.39,.04,.40,2.03,.41,.85,.71,-.17,.72,2.37,.36,.86,-.77],
+ [.32,1.22,-.71,-1.15,.35,2.68,.30,.91,.72,-1.34,.54,2.84,.27,.93,-.76],
+ [.52,1.45,-.69,-1.44,.43,2.75,-.16,.89,.4,-1.58,.52,2.85,-.13,.94,-.41],
+ [.66,1.29,-.5,-1.06,1,2.94,-.03,1,.34,-.91,1.14,2.86,-.02,1.02,-.34],
+ tuck,kneel,plant,stand
 ];
 // Load the supporting knee, reach the ball and recoil into a running step.
 const reach=[
@@ -96,7 +116,8 @@ function poseSide(chain,k,a,b,t,pitch,w,spread,side){
 export function contactPose(slot,challenge,sliding,falling,scale){
  const keeper=!falling&&challenge.kind==='keeper';
  const clean=challenge.kind==="tackle"&&!challenge.foul;
- const keys=falling?trip:sliding?slide:keeper?dive:reach;
+ const flying=!!challenge.flying,blocking=!!challenge.bodyBlock;
+ const keys=flying?fly:blocking?block:falling?trip:sliding?slide:keeper?dive:reach;
  const force=T.MathUtils.clamp((falling?challenge.victimFall:challenge.offenderFall)??1,0,1);
  const age=challenge.age;
  // A standing poke peaks on contact, a miss takes longer to pull back.
@@ -107,7 +128,7 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // The leading boot is extended at ball contact. Get back over the
  // planted knee sooner when the tackler wins the ball.
  // Blend through the palm plant rather than pausing at each key.
- const t=clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?.105+age*(age<0?1.02:1.01+.21*speed):
+ const t=flying?.32+age:blocking?.25+age*1.27:clean&&sliding?(age<0?.29+age*1.4:.29+age*1.69-.055*Math.sin(Math.PI*smooth(.12,.56,age))):missed&&sliding?(age<.15?.16+age*1.27:.3505+(age-.15)*1.32-.062*Math.sin(Math.PI*smooth(.22,.82,age))):clean?.105+age*(age<0?1.02:1.01+.21*speed):
   missed?.075+age*(age<0?.91:1-.21*speed+.12*smooth(.18,.46,age)):
   age+(keys===reach?0:(1-force)*.1*smooth(.45,.91,age));
  // A short poke keeps the support knee loaded. Keep more follow-through
@@ -118,7 +139,7 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  resetContact(slot);
  if(!w)return;
  const rig=rigs.get(slot)||bind(slot);
- rig.y=slot.root.position.y;
+ rig.x=slot.root.position.x;rig.y=slot.root.position.y;rig.z=slot.root.position.z;
  for(let i=0;i<rig.joints.length;i++)rig.saved[i].copy(rig.joints[i].quaternion);
  rig.active=true;
  let i=0;
@@ -133,14 +154,22 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  // Roll away from the challenge. The near palm meets the pitch first,
  // then the opposite knee comes underneath the hips.
  const roll=lateral*(.12+.17*force)*smooth(.06,.34,t)*(1-smooth(.44,.82,t));
- const brace=roll+side*(sliding?.31:keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(sliding?.55:.21,sliding?.99:.41,t));
+ const bank=sliding&&!falling?smooth(.025,.28,t)*(1-smooth(.55,.90,t)):0;
+ const flank=blocking?smooth(0,.38,t)*(1-smooth(.49,.88,t)):0;
+ const brace=roll+side*(.96*bank+1.15*flank+(keys===reach?.105:0)*smooth(0,.2,t)*(1-smooth(.21,.41,t)));
  bend(rig.pelvis,pitch,w,brace);
- bend(rig.spine,0,w,-brace*.5);
+ bend(rig.spine,0,w,-brace*(blocking?.17:bank?.26:.5));
  bend(rig.chest,0,w,-roll*.25);
  bend(rig.head,a[2]+(b[2]-a[2])*u,w);
  poseSide(mirror?rig.left:rig.right,3,a,b,u,pitch,w,-.08*side,side);
  poseSide(mirror?rig.right:rig.left,9,a,b,u,pitch,w,.13*side,side);
- if(!falling&&!keeper){
+ if(bank||flank){
+  rig.chest.rotateY(side*(.35*bank+.58*flank)*w);
+  rig.head.rotateZ(-side*(.32*bank+.23*flank)*w);
+  const braceArm=mirror?rig.left:rig.right;
+  braceArm[3].rotateZ(side*-.06*bank*w);
+ }
+ if(!falling&&!keeper&&!blocking&&!flying){
   // Swing only the leading boot across the lane. Use pitch-up in hip
   // space so a reclining tackler doesn't drive the studs into the turf.
   const swing=sliding&&challenge.foul?t-.32:age;
@@ -199,5 +228,16 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   const m=joint.matrixWorld.elements;
   floor=Math.min(floor,m[13]+m[5]*along+m[9]*offset-radius*scale);
  }
- slot.root.position.y+=(.008*scale-floor)*(floor<0?1:w);
+ const ground=(.008*scale-floor)*(floor<0?1:w);
+ if(flying){
+  const head=rig.head.matrixWorld.elements;
+  const launch=smooth(-.22,-.035,age)*(1-smooth(.028,.31,age));
+  const rise=challenge.height-.13*scale-head[13]-4.9*age*age;
+  slot.root.position.y+=ground+launch*Math.max(0,rise-ground);
+  const correction=smooth(-.32,-.055,age)*(1-smooth(.01,.42,age));
+  const dx=(challenge.x-.5)*105-head[12]-.16*scale*Math.sin(challenge.yaw);
+  const dz=(challenge.y-.5)*68-head[14]-.16*scale*Math.cos(challenge.yaw);
+  const pull=correction*Math.min(1,1.12/Math.max(.001,Math.hypot(dx,dz)));
+  slot.root.position.x+=pull*dx;slot.root.position.z+=pull*dz;
+ }else slot.root.position.y+=ground;
 }

@@ -480,7 +480,7 @@
  function releaseMotion(s,minute,at,i){
   const frames=s.frames[minute-1],stride=root.FIFOSSpatial.STRIDE||2;
   let nearest=null;
-  for(let k=i-4;k<=i+10;k++){
+  for(let k=i-6;k<=i+10;k++){
    let frame=frames[k],step=frame?.step;
    if(k<0&&minute!==46){
     const prev=s.frames[minute-2];
@@ -497,7 +497,7 @@
    const elapsed=release.age+(at-step)*.10+early;
    const age=Math.abs(elapsed)<1e-7?0:elapsed;
    const throwing=release.restart==="throw";
-   if(age<(throwing?-1.6:-.60)||age>.56)continue;
+   if(age<(throwing?-1.6:-.60)||age>(release.flying?.93:.56))continue;
    if(nearest&&nearest.restart==="throw"&&nearest.age<=.12)continue;
    if(nearest&&!throwing&&Math.abs(nearest.age)<=Math.abs(age))continue;
    nearest={...release,age};
@@ -902,7 +902,7 @@
   const sample=t<.5?a:b;
   // A clean tackle can occur on either half of a 200 ms sample.
   // Recover the approach frame without showing the whistle early.
-  const windUp=h=>h.avoid>0||Math.abs(h.sweep)>.25||h.kind==="tackle"&&h.closing>3.4&&h.reach>1.2;
+  const windUp=h=>h.bodyBlock||h.slide||h.avoid>0||Math.abs(h.sweep)>.25||h.kind==="tackle"&&h.closing>3.4&&h.reach>1.2;
   const incoming=b.challenge&&!b.challenge.foul&&b.challenge.age<.2&&
    b.challenge.age+(at-b.step)*.1>=(windUp(b.challenge)?-.21:-.12)&&a.challenge?.time!==b.challenge.time;
   // An interception between samples needs enough lead for the hip
