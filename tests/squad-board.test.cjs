@@ -46,7 +46,21 @@ vm.runInContext(read("player-cards.js"),ctx);
 const league=ctx.FIFOSCore.world([require("../data/england-division-1.json")])[0],club=league.teams[0],coach=ctx.FORZACoaches.profiles[0],career={...ctx.FIFOSCore.createCareer(coach.nameKo,league,club.id,"board-test"),managerProfileId:coach.id};
 vm.runInContext(read("game/game.js").replace(/\binit\(\);\s*$/,"")+'\nwindow.__board={drop:squadDrop,tactics(){state.tab="lineup"},roster(){state.tab="squad"},setup(c,l){state.page="dashboard";state.tab="squad";state.career=c;leagues=[l];core.write(localStorage,c);render=()=>{const t=byClub(c.clubId);el.innerHTML=squadPanel(state.career,l,t,editorPlan(state.career,t));};render();},plan(){return editorPlan(state.career,byClub(state.career.clubId));},career(){return state.career},dirty(){state.lineupDraft=this.plan();state.lineupDirty=true;render()},draft(){return state.lineupDraft}};',ctx);
 ctx.__board.setup(career,league);
-const click=dataset=>listeners.get("click")({target:{id:"",closest(){return {dataset,disabled:false}}}});
+const click=dataset=>{
+ const attrs=new Set(Object.keys(dataset).map(k=>"[data-"+k.replace(/[A-Z]/g,ch=>"-"+ch.toLowerCase())+"]"));
+ const button={dataset,disabled:false,matches:selectors=>selectors.split(",").some(s=>attrs.has(s.trim()))};
+ return listeners.get("click")({target:{id:"",closest:sel=>sel==="button"?button:null}});
+};
+// The roster and hidden skills share this grouping, including a pending tactics change.
+function checkGroups(){
+ const current=ctx.__board.plan(),groups=ctx.squadGroups(club,current);
+ assert.deepEqual(Array.from(groups,g=>g[0]),["선발","후보","예비"]);
+ const [xi,subs,rest]=Array.from(groups,g=>Array.from(g[1],p=>p.id));
+ assert.deepEqual(xi,[...current.ids]);
+ assert.deepEqual(subs,[...current.bench]);
+ assert.deepEqual([...xi,...subs,...rest].sort(),club.players.map(p=>p.id).sort());
+}
+checkGroups();
 assert.match(node.innerHTML,/data-board-group="start"/);assert.match(node.innerHTML,/data-board-group="bench"/);assert.match(node.innerHTML,/data-board-group="reserve"/);
 const before=ctx.__board.plan(),reserve=club.players.find(p=>!before.ids.includes(p.id)&&!before.bench.includes(p.id)&&p.position!=="GK"),opts=ctx.FIFOSLineup.groupOptions(club,before,reserve.id,"start");
 assert.ok(opts.length);
@@ -72,6 +86,7 @@ assert.ok(node.innerHTML.includes('data-squad-profile="'+reserve.id+'"'));
 assert.equal((node.innerHTML.match(/data-squad-select=/g)||[]).length,club.players.length);
 ctx.__board.drop(reserve.id,opts[0].player.id,"start");
 assert.equal(role(ctx.__board.career().lineup,reserve.id),"start");
+checkGroups();
 click({squadUndo:"1"});
 click({squadChoose:reserve.id});assert.ok(modal?.open);assert.match(modalHTML,/선택하면 바로 저장됩니다/);assert.ok(modalHTML.includes('data-target="'+opts[0].value+'"'));
 click({squadPlacementClose:"1"});assert.equal(modal,null);
@@ -112,5 +127,7 @@ click({restoreFormation:"1"});assert.equal(JSON.stringify(ctx.__board.plan()),sn
 click({formation:before.formation});
 ctx.__board.roster();
 const benchId=before.bench[0];click({squadDestination:"reserve",squadSource:benchId});assert.equal(role(ctx.__board.career().lineup,benchId),"reserve");
+checkGroups();
 ctx.__board.dirty();click({squadDestination:"bench",squadSource:benchId});assert.equal(role(ctx.__board.draft(),benchId),"bench");assert.equal(role(ctx.__board.career().lineup,benchId),"reserve");assert.match(node.innerHTML,/변경 사항 저장 필요/);
+checkGroups();
 console.log("PASS: three columns, selected replacement modal, cancel, saved group move, undo, direct move, existing draft stays unsaved");

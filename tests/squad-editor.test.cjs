@@ -4,7 +4,7 @@ for(const file of ["engine","lineup","discipline","fitness","enhancement","growt
 require("../data/player-profiles.js");
 const {FIFOSCore:C,FIFOSLineup:L,FIFOSDiscipline:D,FIFOSPlayerPacks:P,FIFOSRoster:R}=globalThis;
 const league=C.world([require("../data/england-division-1.json")])[0],club=league.teams[0],catalog=P.validate(require("../data/special-players.json")),base=new URL("https://example.test/");
-function acquired(){const c=C.createCareer("Manager Test",league,club.id,"squad-editor-test");return P.open(c,catalog,"standard",()=>0);}
+function acquired(){const c=C.createCareer("Manager Test",league,club.id,"squad-editor-test");return P.open({...c,welcomeBundle:1},catalog,"standard",()=>0);}
 test("recruit confirmation renders separately; registration never changes effective XI or bench",()=>{
  const result=acquired(),id=result.player.id,original=result.next,reveal={playerId:id,phase:"revealed",detail:true};
  const request=P.view(original,catalog,base,{surface:"collection",reveal});assert.match(request,/data-pack-register="/);assert.doesNotMatch(request,/data-pack-register-confirm=/);
