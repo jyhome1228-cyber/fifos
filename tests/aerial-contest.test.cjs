@@ -23,13 +23,22 @@ function situation({defender=false,cross=false,offset=.75,height=2.3,captureFram
 test("a descending cross produces a header or an actual defensive headed clearance at the same impact",()=>{
  for(const defender of [true,false]){
   const {r,attacker,marker,view}=situation({defender,cross:true});
-  const frame=view(.1),touch=frame.release;
+  // The cross arrives partway through the first engine step. Read its
+  // swept contact from the simulation, independent of the replay clock.
+  const hit=r.frames[0].find(f=>f.release?.fromCross).release;
+  assert.ok(hit.early>0&&hit.early<S.DT);
+  const impact=hit.time-hit.early,frame=view(impact),touch=frame.release;
+  assert.equal(touch.age,0);
   assert.equal(touch.playerId,defender?marker.id:attacker.id);
   assert.equal(touch.aerial.rivalId,defender?attacker.id:marker.id);
   assert.equal(touch.kind,defender?"clearance":"shot");
   assert.equal(frame.ball.carrierId,null);assert.ok(touch.height>1.42&&touch.height<2.5);
-  assert.ok(Math.abs(frame.ball.height/4-touch.height)<1e-5);
-  assert.ok(Math.abs(frame.ball.x-touch.x)<1e-5);
+  const gap=ball=>Math.hypot((ball.x-hit.x)*S.W,(ball.y-hit.y)*S.H,ball.height/4-hit.height);
+  assert.ok(gap(frame.ball)<1e-5);
+  for(const sign of [-1,1]){
+   assert.ok(gap(view(impact+sign*1e-6).ball)<.0001,'no jump at contact');
+   assert.ok(gap(view(impact+sign*.04).ball)>.25,'no pause before or after contact');
+  }
   assert.ok(view(0).release.age<0&&view(.38).release.age>0);
   if(defender)assert.ok(view(.2).ball.x<touch.x);
   else assert.equal(touch.header,true);

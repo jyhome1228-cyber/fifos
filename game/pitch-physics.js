@@ -82,12 +82,12 @@
     const prediction={x:clamp(b.x+b.vx*.35,1,L-1),y:clamp(b.y+b.vy*.35,1,W-1)};
     const nearest=candidates.slice().sort((a,c)=>dist(a,prediction)-dist(c,prediction))[0];
     chasers.set(team,expected&&dist(expected,prediction)<20?expected:nearest);}
-   if(team!==side){
+   if(carrier&&team!==side){
     const near=candidates.filter(p=>dist(p,b)<(p.tactics?.pressing==="high"?30:p.tactics?.pressing==="low"?9:22));
     const pick=near.sort((a,c)=>(dist(a,b)+(a.group==="centreback"?4:0))-(dist(c,b)+(c.group==="centreback"?4:0)))[0];
     if(pick)pressers.set(team,pick);
     // Close the inside passing lane without pulling a second centre-back out.
-    if(pick?.tactics?.pressing==="high"&&carrier){
+    if(pick?.tactics?.pressing==="high"){
      const second=near.find(q=>q!==pick&&q.group!=="centreback"&&dist(q,b)<19);
      if(second)support.set(team,second);
     }
@@ -117,7 +117,7 @@
   }else if(a.pressers.get(p.side)?.id===p.id&&a.carrier){
    tx=b.x+p.dir*.35;ty=b.y;job="press";
   }else if(a.support.get(p.side)===p){
-   tx=b.x-p.dir*2.4;ty=b.y+(b.y<W/2?2.6:-2.6);job="press";
+   tx=b.x-p.dir*2.4;ty=b.y+(b.y<W/2?2.6:-2.6);job="screen";
   }else if(!own){
    // Each defender selects his own nearby threat, instead of all pursuing the ball.
    const threats=enemy(s,p).filter(q=>q.group!=="keeper"&&dist(q,{x:tx,y:ty})<r.range*.72);
@@ -131,8 +131,15 @@
   }
   return {x:clamp(tx,2,L-2),y:clamp(ty,2,W-2),job};
  }
+ // Cancel an obsolete chase immediately. Brake with the normal acceleration
+ // limit and wait for this player's next reaction to choose a new target.
+ function dropPressure(p){
+  p.job="shape";p.tx=p.x;p.ty=p.y;
+ }
  function move(s,p,dt,a){
   p.think-=dt;p.hold=Math.max(0,p.hold-dt);
+  if(p.job==="press"&&a.pressers.get(p.side)!==p||p.job==="screen"&&a.support.get(p.side)!==p)
+   dropPressure(p);
   if(p.think<=0){
    const next=target(s,p,a);p.tx=next.x;p.ty=next.y;p.job=next.job;p.think+=p.reaction;
    if(a.carrier?.id===p.id&&!s.script&&!p.hold&&s.ball.lock<=0){
@@ -142,7 +149,7 @@
     }
    }
   }
-  const d=dist(p,{x:p.tx,y:p.ty}),u=unit(p.tx-p.x,p.ty-p.y),urgent=["dribble","press","recover","receive","run","shot"].includes(p.job);
+  const d=dist(p,{x:p.tx,y:p.ty}),u=unit(p.tx-p.x,p.ty-p.y),urgent=["dribble","press","screen","recover","receive","run","shot"].includes(p.job);
   let max=p.speed*(urgent?1:p.job==="keeper"?.5:.58),v=Math.min(max,Math.sqrt(Math.max(0,d-.4)*5));
   if(d<.62)v=0;
   let vx=u.x*v,vy=u.y*v;
@@ -191,6 +198,9 @@
   const a=assignments(s);
   for(const p of s.players)move(s,p,dt,a);
   advanceBall(s,dt);
+  // A pass or tackle can remove the carrier during this very step.
+  if(a.carrier&&s.ball.owner!==a.carrier.id)
+   for(const p of s.players)if(p.job==="press"||p.job==="screen")dropPressure(p);
   return s;
  }
  function snapshot(s){

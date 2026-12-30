@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 for(const m of ["referees","engine","competitions","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","roster","match-view"])require("../game/"+m+".js");
 const C=FIFOSCore,L=FIFOSLineup,A=FIFOSAI,league=C.world([require("../data/france-division-1.json")])[0],home=league.teams[0],away=league.teams[1],plan=L.defaultPlan(home),fixture={round:1,home:home.id,away:away.id};
 // Use actual match packets: a label alone is not evidence of a bent shot.
-const moves={shield:0,cut:0,feint:0,touch:0,dives:0};
+const moves={shield:0,cut:0,feint:0,burst:0,touch:0,dives:0};
 let bent=0,duels=0,wayward=0,long=0,onTarget=0,penalty=0,tackles=0,corners=0,free=0;
 for(let i=0;i<12;i++){
  const c=C.createCareer("공격 QA",league,home.id,"attack-"+i);

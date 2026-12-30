@@ -492,7 +492,10 @@
    // A cross can meet the forehead at the start of an unsampled step.
    // Use the swept contact there, keeping an exact recorded sample fixed.
    const early=release.early&&Math.round(release.age*10)%stride?release.early:0;
-   const age=release.age+(at-step)*.10+early;
+   // The inverse time transform can leave a tiny negative remainder at
+   // exact contact and show the wind-up instead of the headed clearance.
+   const elapsed=release.age+(at-step)*.10+early;
+   const age=Math.abs(elapsed)<1e-7?0:elapsed;
    const throwing=release.restart==="throw";
    if(age<(throwing?-1.6:-.60)||age>.56)continue;
    if(nearest&&nearest.restart==="throw"&&nearest.age<=.12)continue;
@@ -676,7 +679,11 @@
     ball.height=lerp(event.contact.height*4,other.height||0,mix);
     ball.carrierId=age< -1e-6?null:event.keeperId;
    }
-   if(age>=-.4&&(age<0||ball.carrierId===event.keeperId))ball.scoop={event,seconds:Math.abs(age)<1e-6?0:age};
+   // The keeper can hold the ball after standing up. End glove tracking
+   // with the same recovery window as the 3D keeperContact pose.
+   const recovery=event.contact.lunge?1.12:.87;
+   if(age>=-.4&&age<recovery&&(age<0||ball.carrierId===event.keeperId))
+    ball.scoop={event,seconds:Math.abs(age)<1e-6?0:age};
   }
   // Follow a successful catch or punch into the next minute, but never
   // anticipate a jump through a restart or a half-time break.

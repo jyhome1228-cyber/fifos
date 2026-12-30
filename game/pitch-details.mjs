@@ -54,8 +54,11 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
  const grass=new T.CanvasTexture(surfaces?.grass||createGrass(compact));grass.colorSpace=T.SRGBColorSpace;grass.anisotropy=compact?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
  const pitch=new T.PlaneGeometry(115,78).rotateX(-Math.PI/2);
  scene.add(new T.Mesh(apronGeometry(),new T.MeshBasicMaterial({color:0x3b5334,toneMapped:false})));
- scene.add(new T.Mesh(pitch,new T.MeshBasicMaterial({map:grass,toneMapped:false})));
+ const turf=new T.MeshBasicMaterial({map:grass,toneMapped:false});
+ scene.add(new T.Mesh(pitch,turf));
  const stands=buildGrandstand(T,scene,colors,compact,surfaces);
+ stands.userData.turf=turf;
+ const poles=stands.userData.poles=[];
  const positions=[],normals=[],colorsArray=[];
  function triangle(a,b,c,tint){
   const n=vec().crossVectors(vec().subVectors(b,a),vec().subVectors(c,a)).normalize();
@@ -63,6 +66,7 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
  }
  const white=new T.Color('#f7f8f5'),yellow=new T.Color('#ffd84b'),red=new T.Color('#ec5233');
  function bar(a,b,r=.06){
+  poles.push({a,b,r});
   const d=b.clone().sub(a),p=new T.CylinderGeometry(r,r,d.length(),8,1,true);
   p.applyQuaternion(new T.Quaternion().setFromUnitVectors(vec(0,1,0),d.normalize()));
   p.translate((a.x+b.x)*.5,(a.y+b.y)*.5,(a.z+b.z)*.5);
@@ -88,14 +92,75 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
  stands.userData.netFrame=addNetting(scene);
  return stands;
 }
+// One repeating, linear tile: tangent slopes in RG, roughness in B, tuft
+// height in A. Wrap the height differences so the lighting has no seams.
+// Mipmaps average the slopes back to a flat field in broadcast views.
+function turfTile(size){
+ const pixels=new Uint8Array(size*size*4),mask=size-1;
+ let seed=7513;
+ for(let k=0;k<pixels.length;k+=4){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  pixels[k+2]=(seed>>>16)&255;
+  pixels[k+3]=seed>>>24;
+ }
+ const height=(x,y)=>pixels[4*((y&mask)*size+(x&mask))+3];
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const k=4*(y*size+x);
+  pixels[k]=128+((height(x-1,y)-height(x+1,y))>>1);
+  pixels[k+1]=128+((height(x,y-1)-height(x,y+1))>>1);
+ }
+ const tile=new T.DataTexture(pixels,size,size);
+ tile.wrapS=tile.wrapT=T.RepeatWrapping;
+ tile.generateMipmaps=true;
+ tile.minFilter=T.LinearMipmapLinearFilter;tile.magFilter=T.LinearFilter;
+ tile.needsUpdate=true;
+ return tile;
+}
+// Attach after the weather pass so it keeps its light banks, fog, wet
+// patches and snow cover. Reuse the diffuse draw and its existing UVs.
+export function lightTurf(material,weather,compact){
+ const tile=turfTile(compact?64:128),lighting=material.onBeforeCompile;
+ const night=weather?.period==='night',dusk=weather?.period==='dusk';
+ const wet=weather?.kind==='rain'||weather?.kind==='downpour';
+ const snow=weather?.kind==='snow'||weather?.kind==='blizzard';
+ const key=vec(-44,night?82:dusk?29:73,-34).normalize();
+ const detail=vec(wet?.56:snow?.88:.78,snow?.26:wet?.77:1,compact?2:1);
+ material.customProgramCacheKey=()=>`turf6-${weather?.period}-${weather?.kind}`;
+ material.onBeforeCompile=function(shader,renderer){
+  lighting.call(this,shader,renderer);
+  shader.uniforms.turfTile={value:tile};
+  shader.uniforms.turfLight={value:key};
+  shader.uniforms.turfDetail={value:detail};
+  shader.fragmentShader=`uniform sampler2D turfTile;
+   uniform vec3 turfLight, turfDetail;\n`+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec2 field=(vMapUv-.5)*vec2(115.,-78.);
+    vec4 blade=texture2D(turfTile,field*vec2(.24,.16)*turfDetail.z);
+    vec3 sight=normalize(cameraPosition-vec3(field.x,0.,field.y));
+    vec3 halfWay=normalize(turfLight+sight);
+    float nap=sin((field.x+52.5)*.35903916);
+    vec2 slope=(blade.rg-.5)*.53+vec2(.09*nap,0.);
+    vec3 grassNormal=normalize(vec3(slope.x,1.,slope.y));
+    float cosine=max(0.,dot(grassNormal,halfWay));
+    float rough=turfDetail.x+.16*(blade.b-.5);
+    float alphaSq=rough*rough*rough*rough;
+    // GGX distribution with a bounded highlight for wet blades.
+    float den=cosine*cosine*(alphaSq-1.)+1.;
+    float glint=min(7.,alphaSq/(den*den));
+    float shade=.18*(blade.a-.5)+.57*(dot(grassNormal,turfLight)-turfLight.y);
+    diffuseColor.rgb*=1.+turfDetail.y*(shade+nap*sight.x*.035);
+    diffuseColor.rgb+=vec3(.0034,.0041,.0035)*glint*turfDetail.y;
+  `);
+ };
+ return tile;
+}
 // The player's projected joints cast one soft shadow, including the parts of
 // a diving keeper clear of the ground. Keep all 22 players and three officials in one draw call.
-export function buildShadows(scene,weather){
+export function buildShadows(scene,weather,poles=[]){
  const night=weather?.period==='night',dusk=weather?.period==='dusk';
  const clarity=({cloud:.5,rain:.38,downpour:.25,snow:.46,blizzard:.26})[weather?.kind]??1;
  const reach=night?.54:dusk?1.48*(.52+.48*clarity):.60;
  const strength=night?.56:dusk?.39+.48*clarity:.22+.78*clarity;
- const count=25*(14*(night?2:1)+9),indices=[],geo=new T.BufferGeometry();
+ const count=25*(14*(night?2:1)+9)+poles.length*(night?2:1),indices=[],geo=new T.BufferGeometry();
  const pos=new T.BufferAttribute(new Float32Array(12*count),3).setUsage(T.DynamicDrawUsage);
  const shape=new T.BufferAttribute(new Float32Array(16*count),4).setUsage(T.DynamicDrawUsage);
  for(let i=0;i<count*4;i+=4)indices.push(i,i+1,i+2,i+2,i+1,i+3);
@@ -111,37 +176,45 @@ export function buildShadows(scene,weather){
  const pts=Array.from({length:17},()=>vec()),head=vec(),toe=vec(),heel=vec();
  const distantJoints=[2,4,5,8,11,13,14,16];
  let n=0;
- function cast(a,b,r,alpha,project=true){
+ function cast(a,b,r,alpha,project=true,contact=0){
   if(night&&project)projectBone(a,b,r*1.14,alpha*.31,true,-.51,-.46);
-  projectBone(a,b,r,project?alpha*strength:alpha,project,reach,reach*.77);
+  projectBone(a,b,r,project?alpha*strength:alpha,project,reach,reach*.77,contact);
  }
- function projectBone(a,b,r,alpha,project,sx,sz){
+ function projectBone(a,b,r,alpha,project,sx,sz,contact=0){
   const ah=project?Math.max(0,a.y):0,bh=project?Math.max(0,b.y):0;
+  // A raised limb casts a broader, softer shadow than a planted boot.
+  const spread=1+Math.min(.36,(ah+bh)*.09);
+  r*=spread;alpha/=spread;
   const x=a.x+ah*sx,z=a.z+ah*sz;
   const dx=b.x+bh*sx-x,dz=b.z+bh*sz-z,len=Math.hypot(dx,dz);
   const ux=len>1e-5?dx/len:1,uz=len>1e-5?dz/len:0;
   for(let j=0;j<4;j++){
    const along=j&1?len+r:-r,across=j&2?r:-r;
    pos.setXYZ(n*4+j,x+ux*along-uz*across,.012,z+uz*along+ux*across);
-   shape.setXYZW(n*4+j,along/r,across/r,len/r,alpha);
+   shape.setXYZW(n*4+j,along/r,across/r,len/r,alpha+(j&1?contact:0));
   }
   n++;
  }
+ // Reuse the exact goal-frame and corner-flag endpoints. Project these
+ // once and reserve their vertices at the head of the same shadow batch.
+ for(const {a,b,r} of poles)cast(a,b,r*1.65,.36);
+ const fixed=n;
  return {
   reach,strength,
   add(slot,s,distant=false){
    slot.root.updateMatrixWorld(true);
    const bones=slot.skin.skeleton.bones;
+   const near=h=>1-T.MathUtils.smoothstep(h/s,.014,.215);
    if(distant){
     // Below 32 pixels, separate elbow, shin and boot penumbras overlap.
     // Keep the moving silhouette and two independent planted feet.
     for(const i of distantJoints)pts[i].setFromMatrixPosition(bones[i].matrixWorld);
     cast(pts[2],pts[4],.33*s,.31);cast(pts[11],pts[14],.22*s,.25);
     cast(pts[5],pts[8],.19*s,.23);
-    cast(pts[11],pts[13],.13*s,.26);cast(pts[14],pts[16],.13*s,.26);
+    // Fold sole contact into the leg endpoints instead of adding quads.
+    for(let foot=13;foot<=16;foot+=3)cast(pts[foot-2],pts[foot],.13*s,.26,true,.22*near(pts[foot].y));
     return;
    }
-   const near=h=>1-T.MathUtils.smoothstep(h/s,.014,.215);
    for(let i=2;i<17;i++)pts[i].setFromMatrixPosition(bones[i].matrixWorld);
    cast(pts[2],pts[4],.25*s,.254);cast(pts[11],pts[14],.18*s,.208);
    cast(pts[5],pts[8],.14*s,.18);
@@ -168,11 +241,11 @@ export function buildShadows(scene,weather){
   },
   finish(){
    geo.setDrawRange(0,n*6);
-   if(!n)return;
+   if(n===fixed)return;
    // Only the visible part of this dynamic buffer is consumed this frame.
    pos.clearUpdateRanges();shape.clearUpdateRanges();
-   pos.addUpdateRange(0,n*12);shape.addUpdateRange(0,n*16);
-   pos.needsUpdate=true;shape.needsUpdate=true;n=0;
+   pos.addUpdateRange(fixed*12,(n-fixed)*12);shape.addUpdateRange(fixed*16,(n-fixed)*16);
+   pos.needsUpdate=true;shape.needsUpdate=true;n=fixed;
   }
  };
 }

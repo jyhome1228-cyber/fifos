@@ -25,13 +25,24 @@ test('sustained overload caps large buffers without reducing narrow screens furt
  assert.equal(sustainedBudget(390,true),1);
  assert.equal(sustainedBudget(1440,false),Infinity);
 });
-test('resolution ignores a single hitch and protects phone text and player detail',()=>{
- assert.equal(adaptiveRatio(900,.78,1,0,true,1),.78);
- assert.equal(adaptiveRatio(900,.78,2,0,true,1),620/900);
- assert.equal(adaptiveRatio(390,1,3,0,true,1),1);
+test('a single hitch leaves both modes alone and the full renderer retains its width target',()=>{
+ for(const compact of [false,true]){
+  assert.equal(adaptiveRatio(900,.78,1,0,compact,1),.78);
+  assert.equal(adaptiveRatio(390,1,1,0,compact,1),1);
+ }
+ assert.equal(adaptiveRatio(900,.78,2,0,false,1),620/900);
+ assert.equal(adaptiveRatio(390,1,3,0,false,1),1);
+});
+test('compact rendering under load respects the 15% step, lower bound and four-window recovery',()=>{
+ assert.equal(adaptiveRatio(900,.78,2,0,true,1),.663);
+ assert.equal(adaptiveRatio(390,1,3,0,true,1),.85);
  assert.equal(adaptiveRatio(390,1.25,3,0,true,3),1);
+ assert.equal(adaptiveRatio(390,.60,3,0,true,1),.55);
+ assert.equal(adaptiveRatio(390,.55,3,0,true,1),.55);
+ assert.equal(adaptiveRatio(390,1,0,3,true,3),1);
  assert.equal(adaptiveRatio(390,1,0,4,true,3),1.125);
  assert.equal(adaptiveRatio(390,1,0,4,true,1),1);
+ assert.equal(adaptiveRatio(390,1.25,0,4,true,3),1.25);
 });
 test('stadium worker shares a warmup, replaces stale club colours and falls back on failure',async()=>{
  const calls=[],released=[];
@@ -97,12 +108,17 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  const ctx={mobileCap:()=>Infinity,adaptiveRatio,sustainedBudget,renderBudget,auto:true,window:{devicePixelRatio:1},host:{dataset:{}},
   paused:false,forceFrame:false,sameClock:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
   width:1193,height:680,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
+  peakPrep:3,peakSubmit:4,peakFence:.5,peakResize:2,
   stableWindows:0,pressure:0,slowWindows:0,metrics:{},now:1};
  const step=(ms,reviewBreak=false)=>{
   ctx.now+=ms;ctx.reviewBreak=reviewBreak;
   vm.runInNewContext(source.slice(start,end),ctx);
  };
  for(let i=0;i<50;i++)step(16);
+ assert.equal(ctx.host.dataset.prepMaxMs,'3.0');
+ assert.equal(ctx.host.dataset.submitMaxMs,'4.0');
+ assert.equal(ctx.host.dataset.fenceMaxMs,'0.5');
+ assert.equal(ctx.host.dataset.resizeMaxMs,'2.0');
  step(16,true);step(1650,true);step(1850,true);
  for(let i=0;i<30;i++)step(16);
  assert.equal(ctx.pressure,0);

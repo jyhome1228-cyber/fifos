@@ -66,7 +66,7 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  const forward=(dx*Math.sin(heading)+dz*Math.cos(heading))/gap;
  // Share the space between shirts. The stronger shoulder drives through
  // while the other yields. Account for the camera's player magnification.
- const shift=T.MathUtils.clamp(gap*.5/avatar.scale.x-.22+edge*.06*smooth(.07,.18,t),0,.33);
+ const shift=T.MathUtils.clamp(gap*.5/avatar.scale.x-.212+edge*.06*smooth(.07,.18,t),0,.33);
  // Load the inside shoulder first, then recoil as contact releases.
  const rebound=smooth(.12,.235,t)*(1-smooth(.235,.395,t))*load*alignment*
   (1-smooth(1.18,1.65,gap));

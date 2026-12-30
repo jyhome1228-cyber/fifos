@@ -14,12 +14,12 @@ import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-ne
 import {contactPose,resetContact} from './contact-pose.mjs?v=book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
-import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=duel18-dribble39-contact54';
+import {duelPose,resetDuel,appealPose} from './duel-pose.mjs?v=realism6-duel18-dribble39-contact54';
 import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
 import {savePose,attemptPose,gloveInfluence,claimGloves} from './keeper-save.mjs?v=book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
-import {buildGround,buildShadows,makeFootball} from './pitch-details.mjs?v=athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
+import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
@@ -314,9 +314,11 @@ export function freeKickWallPose(slot,age,index=0,arrival=.28,setupAge=2){
  for(let i=2;i<=7;i+=5){
   const side=i===2?-1:1;
   joints[i][0].rotateX(-.405*weight);
-  joints[i+1][0].rotateZ(side*.48*weight);
-  joints[i][0].rotateZ(side*(.12*crouch+.19*lift));
-  joints[i+1][0].rotateX(-.28*weight-.19*lift);
+  // Brace with both hands side by side. Let the elbows open slightly
+  // on the rise so the wrists do not cross as the chest pitches back.
+  joints[i+1][0].rotateZ(side*.18*weight);
+  joints[i][0].rotateZ(side*(.02*crouch-.015*lift));
+  joints[i+1][0].rotateX(-.24*weight-.085*lift);
   joints[i+2][0].rotateZ(.105*step);
   joints[i+2][0].rotateX(-bend-.13*Math.max(0,side*step));
   joints[i+3][0].rotateX(2*bend);
@@ -914,9 +916,10 @@ function applyConstants(avatar,constants){
   scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.3,400);updateCamera=matchCamera(camera);
   sharedPaint=await takeStadium(prepareStadium(colors,compact));
   if(stopped()){dispose();return null;}
-  stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene,host._fixtureWeather);
+  stands=buildGround(scene,renderer,colors,compact,sharedPaint);ball=makeFootball(scene);shadows=buildShadows(scene,host._fixtureWeather,stands.userData.poles);
   const turfFX=globalThis.ForzaWeather?.contacts?.(T,scene,host,compact);
   const weatherFrame=globalThis.ForzaWeather?.mount(T,scene,ball,host,compact);
+  resources.add(lightTurf(stands.userData.turf,host._fixtureWeather,compact));
   // The pitch and stands never move. Shadow projection updates each visible
   // avatar's complete rig after posing. Avoid a second traversal of all 25
   // rigs in WebGLRenderer.render(), including the ones outside the camera.
@@ -2377,9 +2380,11 @@ function applyConstants(avatar,constants){
    ball.scale.setScalar(visibility*radius*(1+airSize)/BALL_RADIUS);
    ball.position.copy(displayBall);
    const air=Math.max(0,displayBall.y-radius),ground=ball.userData.shadow;
-   ground.position.set(displayBall.x+air*shadows.reach*.56,.023,displayBall.z+air*shadows.reach*.43);
-   ground.scale.setScalar((1+Math.min(.6,air*.25))*radius/BALL_RADIUS);
-   ground.material.opacity=visibility*(.68+.32*shadows.strength)*clamp(.72-air*.25,.12,.72);
+   // The ball and players share the same light direction. Keep tight
+   // contact at ground level, then soften progressively on a lofted pass.
+   ground.position.set(displayBall.x+air*shadows.reach,.023,displayBall.z+air*shadows.reach*.77);
+   ground.scale.setScalar((1+Math.min(1.2,air*.33))*radius/BALL_RADIUS);
+   ground.material.opacity=visibility*(.68+.32*shadows.strength)*.76/(1+air*.99);
    ball.updateMatrixWorld(true);ground.updateMatrixWorld(true);
    const holder=snap.players.find(p=>p.id===b.carrierId);
    // A lingering name above the passer can cover a lob at its apex.

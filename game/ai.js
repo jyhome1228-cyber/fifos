@@ -35,8 +35,19 @@
    let reason=own<opp?"추격":own>opp?"리드 보호":"경기 흐름 대응";
    // React exclusively to completed match observations, not future events.
    if(observed){const rival=side==="home"?"away":"home",recent=observed.timeline.filter(e=>e.minute>m-15&&e.minute<=m),xg=side=>recent.filter(e=>e.side===side).reduce((sum,e)=>sum+(e.xg||0),0),pos=observed.possessions.slice(Math.max(0,m-15),m),share=pos.length?pos.reduce((n,v)=>n+(side==="home"?v:100-v),0)/pos.length:50,condition=state.plan.ids.reduce((sum,id)=>sum+F.value(base,id),0)/11;
+    // Observe an applied instruction for several completed minutes.
+    // Respond only to its measurable effect, with score and fitness first.
+    const order=observed.changes?.findLast(e=>!e.ai&&e.side===rival&&e.type==="tactics"&&e.minute<m);
+    const start=Math.max(m-12,order?.minute??m);
+    const rows=observed.spatialMetrics?.slice(start,m)||[];
+    const reading=own===opp&&m<82&&condition>=72&&rows.length>=Math.round(12-coach.adapt*.07);
+    const count=key=>rows.reduce((sum,row)=>sum+(row[rival]?.[key]||0),0);
     if(own>=opp&&xg(rival)>xg(side)+(.35+(65-coach.adapt)*.003)){detail.line="deep";detail.fullbacks="stay";reason="상대 위험 기회 차단";}
-    else if(own<=opp&&share<42+(coach.adapt-65)*.07&&condition>=72){detail.pressing="high";detail.passing="short";reason="점유율 회복 · 전방 압박";}
+    else if(reading&&count("overlapPasses")>=2){
+     detail.width="wide";detail.fullbacks="stay";reason="반복되는 측면 침투 차단";
+    }else if(reading&&count("interceptions")>=4&&share<46){
+     detail.passing="direct";detail.tempo="fast";reason="패스 차단에 대응해 압박 우회";
+    }else if(own<=opp&&share<42+(coach.adapt-65)*.07&&condition>=72){detail.pressing="high";detail.passing="short";reason="점유율 회복 · 전방 압박";}
     else if(own<=opp&&recent.filter(e=>e.side===side).length<=2&&condition>=72){detail.width="wide";detail.tempo="fast";reason="공격 기회 부족 · 측면 활용";}
     else if(condition<72&&detail.pressing==="high"){detail.pressing="normal";reason="체력 저하 · 압박 조절";}
    }
@@ -194,15 +205,24 @@
  // segments are reusable. Keep snapshots isolated from added-time mutations.
  const replaySegments=new WeakMap();
  // Draw once per fixture, independent of the event stream and later substitutions.
- function matchForm(home,away,hPlan,aPlan,seed){
+ function matchForm(home,away,hPlan,aPlan,seed,fixture){
   const random=root.FIFOSMatch.rng(seed+"|underdog-v1"),roll=random();
-  if(roll>=.09)return [home,away];
+
   const rating=(team,plan)=>{
    const xi=root.FIFOSMatch.profile(root.FIFOSLineup.apply(team,plan));
    return .3*xi.attack+.3*xi.control+.3*xi.defense+.1*xi.keeper;
   };
   const gap=rating(home,hPlan)-rating(away,aPlan),diff=Math.abs(gap);
-  if(diff<5||roll>=Math.max(.025,.09-Math.max(0,diff-8)*.004))return [home,away];
+  const chance=Math.max(.025,.09-Math.max(0,diff-8)*.004);
+  const rivals=(a,b)=>a.rivalries?.some(r=>r.opponentTeamId===b.id);
+  const context={rivalry:!!(rivals(home,away)||rivals(away,home)),neutral:!!(fixture.neutral||fixture.neutralVenue),
+   underdog:diff<5?null:gap<0?"home":"away",complacent:null};
+  // Use a separate band of the same draw so a relaxed favourite and
+  // the existing underdog form boost can never stack in a fixture.
+  if(!context.underdog||roll>=chance){
+   if(context.underdog&&roll<chance*1.6)context.complacent=gap<0?"away":"home";
+   return [home,away,context];
+  }
   // A cohesive midfield creates openings. Finishing and goalkeeper quality
   // remain largely dependent on the squad, so a lead is still vulnerable.
   const lift=Math.min(19,diff+3+random()*3+Math.min(2,Math.max(0,diff-8)*.45));
@@ -215,7 +235,7 @@
    }
    return {...p,stats};
   })});
-  return gap<0?[improve(home),away]:[home,improve(away)];
+  return gap<0?[improve(home),away,context]:[home,improve(away),context];
  }
  function* runSteps(home,away,career,fixture,userPlan,tactic,detail,actions=[],captureFrames=false,playedFrames=null){
   if(root.FIFOSMindset){
@@ -225,7 +245,8 @@
   const seed=career.id+"|"+career.season+"|"+fixture.round+"|"+fixture.home+"|"+fixture.away,traits=root.FIFOSPlayerTraits;
   if(traits){const important=traits.important(fixture,home,away);home=traits.projectTeam(home,seed,important);away=traits.projectTeam(away,seed,important);}
   const L=root.FIFOSLineup,F=root.FIFOSFitness,M=root.FIFOSMatch,homeState=home.id===career.clubId?user(home,userPlan,tactic,detail):prepare(home,career),awayState=away.id===career.clubId?user(away,userPlan,tactic,detail):prepare(away,career);
-  [home,away]=matchForm(home,away,homeState.plan,awayState.plan,seed);
+  let matchContext;
+  [home,away,matchContext]=matchForm(home,away,homeState.plan,awayState.plan,seed,fixture);
   const weather=home.surfaceWeather;
   const refereePolicy=root.FIFOSReferees?.policy(career,fixture)||null;
   let base={...(career.fitness||{})},minute=0,timeline=[],decisions=[],incidents=[],possessions=[],homeRecords=[],awayRecords=[],changes=[],trace=[],initial=null,final=null,spatialState=null,frames=[],spatialMetrics=[],addedTime={},roleMinutes={home:new Map(),away:new Map()};
@@ -250,12 +271,12 @@
   if(spatial&&captureFrames&&typeof structuredClone==="function")
    replaySegments.set(frames,{seed,career,tactic,plan:userPlan,detail,actions:actions.slice(),segments});
   while(minute<90){
-   if(minute>0){const situation=standing(),observed={timeline,possessions,firstLeg};changes.push(...decide(homeState,minute,situation,base,incidents,"home",observed),...decide(awayState,minute,situation,base,incidents,"away",observed));}
+   if(minute>0){const situation=standing(),observed={timeline,possessions,firstLeg,spatialMetrics,changes};changes.push(...decide(homeState,minute,situation,base,incidents,"home",observed),...decide(awayState,minute,situation,base,incidents,"away",observed));}
    applyUser(minute);
    const h=applied(home,homeState),a=applied(away,awayState),hm=F.model(h,base,homeState.detail,homeState.tactic),am=F.model(a,base,awayState.detail,awayState.tactic),
    endMinute=Math.min(90,...checkpoints.filter(x=>x>minute),...(pending.length?[pending[0].minute]:[])),
    reuse=endMinute<=played,
-   options={seed,weather,refereePolicy,eliteLeague,scoreOffset:offset,firstLeg,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
+   options={seed,weather,refereePolicy,eliteLeague,scoreOffset:offset,firstLeg,matchContext,afterMinute:minute,spatial,trackAnalysis:ownMatch,endMinute,spatialState,captureFrames:captureFrames&&!reuse,homeAI:homeState.ai,awayAI:awayState.ai,homeFitness:base,awayFitness:base,homeTactic:homeState.tactic,awayTactic:awayState.tactic,homeDetails:homeState.detail,awayDetails:awayState.detail,priorHome:incidents.filter(e=>e.side==="home"),priorAway:incidents.filter(e=>e.side==="away")};
    const cached=reuse&&reusable&&prior.segments.get(minute);
    const hit=cached&&cached.until===endMinute;
    const r=hit?structuredClone(cached.data):spatial?yield* M.spatialSteps(h,a,options):M.simulate(h,a,options);
@@ -286,7 +307,7 @@
     let posSum=possessions[idx];info.possessionSamples=[possessions[idx]];info.metricSamples=[{home:{...spatialMetrics[idx].home},away:{...spatialMetrics[idx].away}}];
     for(let n=1;n<=info.minutes;n++){
      const prior=new Set(incidents),extra=yield* root.FIFOSSpatial.runSteps(applied(home,homeState),applied(away,awayState),{
-      trackAnalysis:ownMatch,eliteLeague,scoreOffset:offset,firstLeg,
+      trackAnalysis:ownMatch,eliteLeague,scoreOffset:offset,firstLeg,matchContext,
       weather,commandAt(i){
        const batch=actions.filter(e=>e.minute===minute&&e.step===(n-1)*root.FIFOSSpatial.STEPS+i);
        if(!batch.length)return;
