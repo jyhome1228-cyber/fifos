@@ -309,17 +309,28 @@ function welcomeScene(panel,mode="menu"){
 window.ForzaStadium?.watch(()=>state.page==="live"?liveSession:null,()=>state.page);
 function launch(){
  const cloud=accountMode==="cloud",info=accountInfo(),full=saves.length>=3,blocked=!!state.storageError;
- const active=saves.filter(c=>!c.qaScenario);
- const accountTop='<div class="account-mini">'+(window.ForzaStadium?.button()||"")+'<span>'+esc(cloud?(info.email+" · "+saves.length+"/3"):"로컬 · "+saves.length+"/3")+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
- const slots=active.slice().reverse().map(c=>{const t=rawClub(c.clubId);return '<div class="career-slot"><button class="career-slot-open" type="button" data-save="'+esc(c.id)+'">'+logo(t,"career-slot-mark")+'<span><strong>'+esc(t?.nameKo||c.clubId)+'</strong><small>'+esc(c.manager)+' · '+esc(c.season)+' · '+esc(c.round)+'라운드</small></span><span class="career-slot-play">이어하기</span></button><button class="career-slot-delete" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'" aria-label="'+esc(t?.nameKo||c.clubId)+' 커리어 삭제">삭제</button></div>';}).join("");
- const empty=Array.from({length:Math.min(1,Math.max(0,3-saves.length))},(_,i)=>'<button class="career-slot-empty" type="button" data-action="new" '+(blocked?'disabled':'')+'><span class="career-slot-plus">+</span><span><strong>새 커리어 시작</strong><small>감독 등록 및 구단 선택</small></span></button>').join("");
- const cleanup=saves.filter(c=>c.qaScenario).map(c=>'<button class="career-slot-empty" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'">임시 테스트 저장 정리</button>').join("");
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions">'+accountTop+(!active.length&&!blocked?coachBrief("새 커리어 시작을 눌러 첫 구단에 부임하세요.","첫 커리어"):"")+'<div class="career-slots" aria-label="커리어 슬롯">'+slots+empty+cleanup+'</div></div>'+(blocked?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':''));
+ const latest=saves.filter(c=>!c.qaScenario).at(-1),club=latest&&rawClub(latest.clubId);
+ const label=cloud?info.email:"로컬 모드";
+ const accountTop='<div class="account-mini">'+(window.ForzaStadium?.button()||"")+'<span class="career-account" title="'+esc(label)+'">'+esc(label)+'</span>'+(cloud?'<button type="button" data-account-action="import">로컬 가져오기</button><button type="button" data-account-action="logout">로그아웃</button>':'<button type="button" data-account-action="gate">로그인 / 회원가입</button>')+'</div>';
+ const recent=latest?'<button type="button" class="resume-club career-slot-open" data-save="'+esc(latest.id)+'"><span class="resume-head">바로 이어하기</span><span class="resume-note">최근 생성 커리어</span><span class="resume-team">'+logo(club,"resume-mark")+'<span><strong>'+esc(club?.nameKo||latest.clubId)+'</strong><small>'+careerCaption(latest)+'</small></span></span></button>':"";
+ const hint=blocked?"저장소 확인 필요":full?"저장 슬롯 3개 사용 중":"감독 등록 및 구단 선택";
+ const create='<button type="button" class="button welcome-primary" data-action="new" '+(blocked||full?'disabled':'')+'><strong>새 커리어 시작</strong><small>'+hint+'</small></button>';
+ const browse='<button type="button" class="button welcome-secondary" data-action="saves" '+(!saves.length?'disabled':'')+'><strong>저장 목록</strong><small>'+(cloud?"클라우드":"로컬")+' · '+saves.length+' / 3</small></button>';
+ const intro=!latest&&!blocked&&!full?coachBrief("새 커리어 시작을 눌러 첫 구단에 부임하세요.","첫 커리어"):"";
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">2026/27 시즌</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">감독 커리어</h1></header><div class="welcome-actions">'+accountTop+intro+recent+create+browse+'</div>'+(blocked?'<p role="alert" class="error">'+esc(state.storageError)+'</p>':''));
 }
-
+function careerCaption(c){
+ return esc(c.manager)+' · <span>'+esc(c.season)+' · '+esc(c.round)+'라운드</span>';
+}
 function saveList(){
- const list=saves.length?saves.slice().reverse().map(s=>{const t=rawClub(s.clubId);return (accountMode==="cloud"?'<div class="account-save-wrap">':'')+'<button type="button" class="save-card" data-save="'+esc(s.id)+'"><div class="coach-save-icons">'+logo(t)+coachAvatar(s.managerProfileId,"coach-avatar coach-save-avatar")+'</div><span class="welcome-save-identity"><strong>'+esc(t?.nameKo||s.clubId)+'</strong><small>'+esc(s.manager)+' · '+esc(s.season)+' · '+esc(s.round)+'라운드</small></span><span class="welcome-save-action">이어하기</span></button>'+(accountMode==="cloud"?'<button type="button" class="account-save-delete" data-account-action="delete" data-career-id="'+esc(s.id)+'">삭제</button></div>':'')}).join(""):'<p class="welcome-no-saves">저장된 커리어가 없습니다.</p>';
- el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">'+saves.length+'개의 저장된 커리어</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">저장된 커리어</h1></header><div class="save-list welcome-save-list">'+list+'</div>'+(state.error?'<p class="error" role="alert">'+esc(state.error)+'</p>':'')+'<div class="welcome-save-footer">'+button("돌아가기","launch","button secondary")+'</div>',"saves");
+ const list=saves.slice().reverse().map(c=>{
+  const t=rawClub(c.clubId),name=esc(t?.nameKo||c.clubId);
+  if(c.qaScenario)return '<button class="career-slot-empty" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'">임시 테스트 저장 정리</button>';
+  return '<div class="career-slot"><button class="career-slot-open save-card" type="button" data-save="'+esc(c.id)+'">'+logo(t,"career-slot-mark")+'<span><strong>'+name+'</strong><small>'+careerCaption(c)+'</small></span><span class="career-slot-play">이어하기</span></button><button class="career-slot-delete" type="button" data-account-action="delete" data-career-id="'+esc(c.id)+'" aria-label="'+name+' '+esc(c.manager)+' 커리어 삭제">삭제</button></div>';
+ }).join("");
+ const empty=!saves.length&&!state.storageError?'<p class="welcome-no-saves">저장된 커리어가 없습니다.</p>':"";
+ const error=state.storageError||state.error;
+ el.innerHTML=welcomeScene('<header class="welcome-menu-heading"><span class="welcome-season">'+(accountMode==="cloud"?"클라우드":"로컬")+' · '+saves.length+' / 3</span><h1 id="welcome-title" tabindex="-1" data-motion-text="title">저장된 커리어</h1></header><div class="career-slots" aria-label="커리어 슬롯">'+list+empty+'</div>'+(error?'<p class="error" role="alert">'+esc(error)+'</p>':'')+'<div class="welcome-save-footer">'+button("돌아가기","launch","button secondary")+'</div>',"saves");
 }
 
 function colorLuminance(c){

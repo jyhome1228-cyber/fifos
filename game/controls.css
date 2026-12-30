@@ -32,7 +32,7 @@ body.game{
  }
  body.game .career-setup .onboarding-actions .button.primary:enabled{box-shadow:none!important}
  /* Split controls share a single border. */
- body.game :is(.career-slot-open,.fe-quick .button){border-radius:var(--fe-control-radius) 0 0 var(--fe-control-radius)!important}
+ body.game :is(.career-slot .career-slot-open,.fe-quick .button){border-radius:var(--fe-control-radius) 0 0 var(--fe-control-radius)!important}
  body.game :is(.career-slot-delete,.fe-quick-info){border-radius:0 var(--fe-control-radius) var(--fe-control-radius) 0!important}
  body.game :is(button,a[href],summary,[role="button"],select,textarea,input):focus-visible{
   outline:2px solid #3385bd!important;outline-offset:-3px!important;
@@ -126,6 +126,69 @@ body.game .game-utility-bar .game-icon-btn:active{background:#668fb52e}
  #game-app .career-launch-scene[data-welcome-mode=account]:has(#account-confirm) .welcome-season{display:none}
  #game-app .career-launch-scene .account-shell{padding:10px 12px 12px}
  #game-app .career-launch-scene .account-mini button{font-size:12px;padding-inline:7px}
+}
+
+/* Career entry keeps the featured club separate from save management. */
+#game-app .career-launch-scene[data-welcome-mode=menu] .account-mini{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;margin:0 0 6px;
+}
+#game-app .account-mini .career-account{
+ min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45;font-weight:600;
+}
+#game-app .career-launch-scene[data-welcome-mode=menu] .account-mini button{white-space:nowrap}
+#game-app .career-launch-scene .welcome-actions .resume-club{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ width:100%;min-width:0;gap:12px;padding:17px 20px 18px;
+}
+#game-app .career-launch-scene .resume-head{font-size:16px;line-height:1.45}
+#game-app .career-launch-scene .resume-note{justify-self:end;white-space:nowrap}
+#game-app .career-launch-scene .resume-team{width:100%;gap:16px;padding-top:14px}
+#game-app .career-launch-scene .resume-team strong{font-size:18px;line-height:1.35}
+#game-app .career-launch-scene .resume-team small{color:#d3e6fa;line-height:1.45}
+#game-app .career-launch-scene :is(.resume-team,.career-slot) small span{white-space:nowrap}
+#game-app .career-launch-scene .welcome-actions .button{
+ padding:14px 20px;min-height:60px;gap:10px;line-height:1.45;
+}
+#game-app .career-launch-scene .welcome-actions .button:disabled{
+ opacity:1;background:#0d2038da;color:#a7bbcd;border-color:#89a3b74d;box-shadow:none;cursor:not-allowed;
+}
+#game-app .career-launch-scene .welcome-actions .button:disabled small{color:#a7bbcd}
+#game-app .career-launch-scene .welcome-actions :is(.button:enabled,.resume-club):hover{transform:none}
+#game-app .career-launch-scene .welcome-actions .resume-club:hover{color:#fff;box-shadow:inset 4px 0 #65dbff}
+#game-app .career-launch-scene .welcome-actions .welcome-primary:enabled:hover{background:#bdebff;color:#102f4c}
+#game-app .career-launch-scene[data-welcome-mode=saves] .career-slot-open{
+ font:inherit;box-shadow:none;line-height:1.4;white-space:normal;
+}
+#game-app .career-launch-scene[data-welcome-mode=saves] .career-slot-delete{min-width:52px}
+body.game:has(.career-launch-scene[data-welcome-mode=saves]) .ops-dialog footer button{min-height:44px}
+#game-app .career-launch-scene[data-welcome-mode=saves] .welcome-save-footer .button{
+ background:#102943;color:#f0f7ff;border:1px solid #ffffff50;min-height:44px;padding-inline:20px;
+}
+#game-app .career-launch-scene[data-welcome-mode=saves] .welcome-save-footer .button:enabled:hover{background:#245076}
+#game-app .career-launch-scene .career-slots .welcome-no-saves{color:#deedff}
+@media(max-width:700px){
+ #game-app .career-launch-scene:is([data-welcome-mode=menu],[data-welcome-mode=saves]){
+  grid-template-rows:clamp(112px,26svh,240px) auto;
+ }
+ #game-app .career-launch-scene .welcome-actions .resume-club{padding:14px 16px;gap:10px}
+ #game-app .career-launch-scene .resume-mark{width:56px;height:56px}
+ #game-app .career-launch-scene .resume-team{gap:12px;padding-top:12px}
+ #game-app .career-launch-scene .resume-team strong{font-size:16px}
+ #game-app .career-launch-scene .welcome-actions .button{padding:12px 16px;min-height:56px}
+ #game-app .career-launch-scene[data-welcome-mode=menu] .account-mini:has([data-account-action=logout]){
+  grid-template-columns:1fr 1.25fr 1fr;gap:6px;
+ }
+ #game-app .career-launch-scene .account-mini:has([data-account-action=logout]) .career-account{grid-area:1/1/2/-1}
+ #game-app .career-launch-scene .account-mini:not(:has([data-account-action=logout])){grid-template-columns:auto minmax(0,1fr) auto}
+ #game-app .career-launch-scene[data-welcome-mode=saves] .career-slot-open{padding:10px;gap:9px;grid-template-columns:42px minmax(0,1fr) auto}
+ #game-app .career-launch-scene .career-slot-mark{width:42px;height:42px}
+ #game-app .career-launch-scene[data-welcome-mode=saves] .career-slot-delete{min-width:46px;padding-inline:8px}
+ #game-app .career-launch-scene .career-slot strong{font-size:14px;word-break:keep-all}
+}
+@media(max-width:380px){
+ #game-app .career-launch-scene[data-welcome-mode=saves] .career-slot-open{grid-template-columns:36px minmax(0,1fr) auto;gap:6px;padding:9px 7px}
+ #game-app .career-launch-scene .career-slot-mark{width:36px;height:36px}
+ #game-app .career-launch-scene .career-slot small{font-size:11px}
 }
 
 /* Keep the chosen club and the next step in view while browsing the grid. */

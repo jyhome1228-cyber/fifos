@@ -30,7 +30,7 @@ try{
   assert.equal(await password.inputValue(),'');
   const check=async()=>{
    const problems=await page.evaluate(()=>{
-    const selector='.account-shell :is(button,input),.onboarding-actions button,.game-utility-actions button,.career-slots button,.hub-nav button,.focus-subnav button';
+    const selector='.account-shell :is(button,input),.onboarding-actions button,.game-utility-actions button,.welcome-actions button,.welcome-save-footer button,.career-slots button,.hub-nav button,.focus-subnav button';
     return [...document.querySelectorAll(selector)].filter(el=>{
      const r=el.getBoundingClientRect(),s=getComputedStyle(el);
      return r.width>0&&r.height>0&&(s.borderRadius==='0px'||r.height<40||r.width<40||r.right>innerWidth+1||r.left< -1);
@@ -71,7 +71,14 @@ try{
    const sizes=await page.locator('.focus-subnav button').evaluateAll(items=>items.map(b=>b.offsetWidth));
    assert.equal(sizes.length,3);assert.ok(Math.max(...sizes)-Math.min(...sizes)<=1&&Math.min(...sizes)>80);
   }
-  await page.reload({waitUntil:'domcontentloaded'});await tap('[data-account-action=local]');await tap('.career-slot-open');
+  await page.reload({waitUntil:'domcontentloaded'});await tap('[data-account-action=local]');await page.locator('.resume-club').waitFor();await check();
+  assert.equal(await page.locator('.career-slot-delete').count(),0);
+  await tap('[data-action=saves]');await page.locator('.career-slot-delete').waitFor();await check();
+  await tap('.career-slot-delete');await page.locator('.ops-dialog[open]').waitFor();
+  const buttons=await page.locator('.ops-dialog footer button').evaluateAll(items=>items.map(b=>b.offsetHeight));
+  assert.equal(buttons.length,2);assert.ok(buttons.every(h=>h>=44));
+  await tap('.ops-dialog [value=cancel]');
+  await tap('[data-action=launch]');await tap('.resume-club');
   await page.locator('.focus-home').waitFor();
   assert.deepEqual(errors,[]);
   console.log(width,'account validation, toggles, local save and match navigation passed');
