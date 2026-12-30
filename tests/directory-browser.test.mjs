@@ -49,7 +49,7 @@ try{
  await page.locator('#player-search').evaluate(el=>{el.value='zzzz-no-match';el.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await count(page,'#player-count'),0);
  await page.locator('.directory-empty [data-reset-directory]').click();
- assert.equal(await count(page,'#player-count'),8118);
+ assert.equal(await count(page,'#player-count'),8982);
  await page.locator('[data-view-scope="players"][data-player-view="cards"]').click();
  assert.equal(await page.locator('#player-results .player-card').count(),10);
  const columns=await page.locator('#player-results .player-card-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
@@ -102,5 +102,5 @@ try{
  await page.close();
  }
  assert.deepEqual(errors,[]);
- console.log('Directory: eight widths, 306-club/8118-player dataset, Netherlands schema regression, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
+ console.log('Directory: eight widths, 338-club/8982-player dataset, Netherlands schema regression, search, combined filters, detail deep link, 11-player pitch, roster, rival search, league and overflow checks passed.');
 }finally{await browser.close()}

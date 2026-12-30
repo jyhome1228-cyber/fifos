@@ -19,8 +19,8 @@ assert.equal(fixtures.length,240);assert.equal(new Set(fixtures.map(f=>f.round))
 assert.equal(new Set(fixtures.map(f=>f.home+'|'+f.away)).size,240);
 assert.equal(rivalries.length,8);assert.equal(new Set(rivalries.flatMap(r=>r.teamIds)).size,16);
 assert.equal(releaseChecklist.release,false);
-assert.equal(FIFOSCore.FILES.includes('germany-division-3'),false);
-assert.equal(FIFOSCore.NAMES.GER3,undefined);
-assert.equal(FIFOSCompetitions.leagueRules('GER2').relegation,0);
+assert.equal(FIFOSCore.FILES.includes('germany-division-3'),true);
+assert.equal(FIFOSCore.NAMES.GER3,'마이스터리가 3');
+assert.equal(FIFOSCompetitions.leagueRules('GER2').relegation,2);
 assert.equal(competitionPlan.domesticCupEntrantsAfterRelease,active.length+teams.length);
-console.log('PASS: GER3 plan only · 16 clubs · 432 player slots · 48 sheets · 240 fixtures · 52 future cup entrants · GER2 unchanged');
+console.log('PASS: GER3 historical plan / public registry · 16 clubs · 432 player slots · 48 sheets · 240 fixtures · 52 future cup entrants · GER2 relegation linked');

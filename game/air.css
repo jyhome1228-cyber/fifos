@@ -313,4 +313,5 @@ html[data-forza-reduce-motion=true] :is(#pack-reveal,#upgrade-dialog) *{animatio
 }
 
 #crown-show .cup-night-mark{background:transparent;object-fit:contain;padding:0;border:0;box-shadow:none;filter:brightness(0) invert(1)}
+#game-app #crown-show .cup-night-mark:is([src*="/crests/GER3-"],[src*="/crests/GER4-"]){filter:none}
 .crown .ko-tree{margin-top:14px}.cup-selector button.active small{color:inherit}

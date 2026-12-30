@@ -46,6 +46,7 @@
 #game-app .competition-label{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
 #game-app .competition-mark{width:104px;height:32px;object-fit:contain;object-position:left center;background:none!important;box-shadow:none;border:0;padding:0;flex:none}
 #game-app .night-mark{filter:brightness(0) invert(1);background:transparent!important}
+#game-app .night-mark:is([src*="/leagues/GER3.svg"],[src*="/leagues/GER4.svg"]){filter:none}
 #game-app .hub-season{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #game-app .hub-season .season-mark{width:105px;height:31px}
 #game-app .cup-selector button{display:grid;justify-items:start;align-content:center;gap:5px;padding:14px;min-height:102px;color:#19232b;background:white}
@@ -123,7 +124,7 @@ body.game #game-app[data-club-theme="true"] .upgrade-layout .dash-card.upgrade-p
 #game-app[data-club-theme="true"] .ft-stage .scoreboard{background:linear-gradient(100deg,color-mix(in srgb,var(--theme-deep) 76%,transparent),color-mix(in srgb,var(--theme-deep) 52%,transparent),color-mix(in srgb,var(--theme-deep) 76%,transparent))}
 #game-app[data-club-theme="true"] :is(.goal-strip,.replay-score,.player-event-strip){background:var(--theme-panel)}
 #game-app[data-club-theme="true"] .broadcast-topbar .competition-mark{filter:brightness(0) invert(1)}
-#game-app[data-club-theme="true"] .broadcast-topbar .competition-mark:is([src*="ITA3.svg"],[src*="ITA4.svg"]){filter:none}
+#game-app[data-club-theme="true"] .broadcast-topbar .competition-mark:is([src*="ITA3.svg"],[src*="ITA4.svg"],[src*="GER3.svg"],[src*="GER4.svg"]){filter:none}
 #game-app[data-club-theme="true"] .broadcast-topbar .live-speeds button.active{background:var(--theme-highlight);color:var(--theme-deep);border-color:var(--theme-highlight)}
 #game-app[data-club-theme="true"] #broadcast-feed .broadcast-event.own-event{background:var(--theme-wash)}
 #game-app[data-club-theme="true"] :is(.referee-compact .is-chief,.referee-compact .is-chief .referee-role){border-color:var(--theme-ui);color:var(--theme-ui)}

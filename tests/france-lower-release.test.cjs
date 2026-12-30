@@ -4,7 +4,7 @@ for(const n of ['engine','competitions','referees','fitness','discipline','lineu
 require('../data/player-profiles.js');require('../data/stadium-assets.js');require('../game/portrait-identity.js');
 const C=FIFOSCore,W=FIFOSWorldSeason,comp=FIFOSCompetitions,match=FIFOSMatch;
 const data=C.FILES.map(name=>require('../data/'+name+'.json')),world=C.world(data.map(FORZAPlayerProfiles.enrichLeague)),all=world.flatMap(l=>l.teams),fr=world.filter(l=>l.id.startsWith('FRA'));
-assert.equal(world.length,17);assert.equal(all.length,306);assert.equal(all.flatMap(t=>t.players).length,8118);
+assert.equal(world.length,19);assert.equal(all.length,338);assert.equal(all.flatMap(t=>t.players).length,8982);
 assert.deepEqual(fr.map(l=>[l.id,l.teams.length]),[['FRA1',18],['FRA2',18],['FRA3',16],['FRA4',16]]);
 assert.deepEqual(fr.map(l=>comp.leagueRules(l.id).relegation),[2,2,2,0]);
 const norm=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
@@ -29,4 +29,4 @@ let cup=ctx.crown(legacy);assert.equal(cup.count,36);let persisted=ctx.cupSave(l
 assert.equal(ctx.crown(persisted).count,36);assert.deepEqual(JSON.stringify(ctx.crown(persisted).rounds),JSON.stringify(cup.rounds));
 const first=C.createCareer('QA',fr[3],fr[3].teams[0].id,'new-france');cup=ctx.crown(first);assert.equal(cup.count,68);assert.equal(cup.current.fixtures.length,4);assert.equal(cup.current.byes.length,60);
 assert.equal(new Set(cup.entrants).size,68);
-console.log('PASS: 17 leagues, 306 clubs, 8118 profiles; 864 new players, 96 checked atlases and legacy 36-team cup preservation; new 68-team draw.');
+console.log('PASS: 19 leagues, 338 clubs, 8982 profiles; 864 new players, 96 checked atlases and legacy 36-team cup preservation; new 68-team draw.');

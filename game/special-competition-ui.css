@@ -204,6 +204,7 @@
 #game-app .pm-fixture-label .pm-league-logo.night-mark[src*="/leagues/"]{
  filter:brightness(0) invert(1)!important;opacity:1;mix-blend-mode:normal
 }
+#game-app .pm-fixture-label .pm-league-logo.night-mark:is([src*="/leagues/GER3.svg"],[src*="/leagues/GER4.svg"]){filter:none!important}
 #game-app .sp-hub-card .sp-hub-brand{width:min(186px,58%);height:50px;margin:0 0 10px}
 #game-app .sp-hub-card .sp-hub-description{margin-top:4px;color:#e0e8f3;font-weight:500}
 #game-app .sp-hub-card .sp-hub-cta{

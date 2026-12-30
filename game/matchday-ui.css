@@ -238,6 +238,7 @@ body.game:has(#game-app[data-scene=live]) .game-utility-bar::before{
 #game-app .broadcast-shell .broadcast-topbar h1{margin:0;font-size:16px}
 #game-app .broadcast-shell .broadcast-topbar .competition-label{margin:0;font-size:12px;color:#e1ecf8}
 #game-app .broadcast-shell .broadcast-topbar .competition-mark{width:74px;height:22px}
+#game-app .broadcast-shell .broadcast-topbar .competition-mark:is([src*="GER3.svg"],[src*="GER4.svg"],[src*="GER-CUP.svg"]){width:24px;height:24px}
 #game-app .broadcast-shell .broadcast-topbar .live-controls{width:auto;justify-content:flex-end;flex-wrap:wrap;gap:6px}
 #game-app .broadcast-shell .broadcast-topbar .live-controls :is(.button,.live-speeds button){min-height:36px;font-size:12px;white-space:nowrap}
 #game-app .broadcast-shell .broadcast-team strong{font-size:clamp(15px,1.25vw,18px)}
@@ -268,6 +269,7 @@ body.game:has(#game-app[data-scene=live]) .game-utility-bar::before{
  #game-app .broadcast-shell .broadcast-topbar>div:first-child{display:grid;gap:2px}
  #game-app .broadcast-shell .broadcast-topbar h1{font-size:14px}
  #game-app .broadcast-shell .broadcast-topbar .competition-mark{display:none}
+ #game-app .broadcast-shell .broadcast-topbar .competition-mark:is([src*="GER3.svg"],[src*="GER4.svg"],[src*="GER-CUP.svg"]){display:block;width:18px;height:18px}
  #game-app .broadcast-shell .broadcast-topbar .competition-label{font-size:11px;word-break:keep-all;white-space:normal}
  #game-app .broadcast-shell .broadcast-topbar .live-controls{gap:4px;max-width:55vw}
  #game-app .broadcast-shell .broadcast-topbar .live-controls .button{padding:6px 9px}

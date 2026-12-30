@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const root=path.resolve(__dirname,".."),data=path.join(root,"data");
 require("../data/player-profiles.js");
 const P=globalThis.FORZAPlayerProfiles;
-const leagues=["england-division-1","england-division-2","england-division-3","england-division-4","france-division-1","france-division-2","france-division-3","france-division-4","germany-division-1","germany-division-2","italy-division-1","italy-division-2","italy-division-3","italy-division-4","spain-division-1","spain-division-2"];
+const leagues=["england-division-1","england-division-2","england-division-3","england-division-4","france-division-1","france-division-2","france-division-3","france-division-4","germany-division-1","germany-division-2","germany-division-3","germany-division-4","italy-division-1","italy-division-2","italy-division-3","italy-division-4","spain-division-1","spain-division-2"];
 const norm=s=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
 const names=new Map(),koNames=new Map(),slots=new Set(),assets=new Map(),assetHashes=new Map(),ids=new Set();
 function unique(map,key,p,what){assert.ok(!map.has(key),what+": "+p.id+" and "+map.get(key));map.set(key,p.id);}
@@ -11,7 +11,7 @@ function identity(p){assert.match(p.name,/^[\p{L}\p{M}][\p{L}\p{M} .'’\-]+$/u,
 for(const p of require("../data/special-players.json").players)identity(p);
 const manifest=require("../data/portrait-manifest.json").files,entries=new Map();
 for(const a of manifest){assert.ok(!entries.has(a.path),"Duplicate manifest path: "+a.path);entries.set(a.path,a);}
-const clips={...require("../data/portrait-clips.json").clips,...require("../data/portrait-clips-france-lower.json").clips,...require("../data/portrait-clips-italy-lower.json").clips},report={};
+const clips={...require("../data/portrait-clips.json").clips,...require("../data/portrait-clips-france-lower.json").clips,...require("../data/portrait-clips-italy-lower.json").clips,...require("../data/portrait-clips-germany-lower.json").clips},report={};
 function assetInfo(q){
  if(assets.has(q.path))return assets.get(q.path);
  const meta=entries.get(q.path);assert.ok(meta,"Unregistered atlas: "+q.path);
