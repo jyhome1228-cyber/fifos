@@ -4637,7 +4637,7 @@
      const slide=h<.72&&gap>.62&&Math.hypot(q.vx,q.vy)>1.25;
      const event=events.at(-1);
      event.blockerId=q.id;event.goalLine=line;event.slidingBlock=slide;
-     event.at=(index-1+interceptT)/STEPS;
+     event.at=clamp((index-1+interceptT)/STEPS,1e-6,1);
      event.end.height=h*4;
      if(slide||gap>.45){
       const yaw=Math.atan2(b.x-q.x,b.y-q.y);

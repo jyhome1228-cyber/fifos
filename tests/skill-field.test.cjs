@@ -53,7 +53,7 @@ function defense(key){
  const r=S.run(team,away,{...options,seed,endMinute:1,previous:w});
  return {r,defender:q};
 }
-function stop(key,side,seed){
+function stop(key,side,seed,atBoundary=false){
  const h=equip(team,key),a=equip(opponent,key);
  const w=S.run(h,a,{...options,endMinute:0,seed}).world;
  const shooter=w.players.find(p=>p.side===side&&p.row===3);
@@ -66,9 +66,20 @@ function stop(key,side,seed){
  const origin={x:shooter.x,y:34},point={x:x(105),y:34};
  Object.assign(w.ball,{...origin,z:.15,vx:26*dir,vy:0,vz:2.2,owner:null,side,
   flight:{playerId:shooter.id,playerName:shooter.name,origin,point,age:0,kind:"shot",dir,side,xg:.4}});
+ if(atBoundary){
+  // The shot reached the marker exactly as the previous minute ended.
+  w.ball.x=defender.x+.15*dir;
+  w.ball.flight.age=.31;
+ }
  const r=S.run(h,a,{...options,seed,endMinute:1,previous:w});
  return {r,defender};
 }
+test('a block at the first instant remains visible to the minute event cursor',()=>{
+ const {r,defender}=stop('block','home','line0',true);
+ const event=r.timeline[0];
+ assert.equal(event.blockerId,defender.id);
+ assert.ok(event.at>0&&event.at<1/S.STEPS);
+});
 function atMotion(r,key){
  const seq=r.frames[0],fr=seq.find(f=>f.motions?.some(m=>m.key===key));
  assert.ok(fr,key+' missing in recorded samples');
