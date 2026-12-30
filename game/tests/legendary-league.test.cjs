@@ -1,5 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
+globalThis.FIFOSSpecialCompetitionRewards=require("../special-competition-rewards.js");
 const LL=require("../legendary-league.js"),{materialize}=require("../legendary-roster.js");
 for(const m of ["engine","competitions","referees","lineup","tactics","fitness","discipline","ratings","roster","spatial-engine","match","ai","live","player-packs","world-season"])require("../"+m+".js");
 const teams=materialize(require("../../data/legendary-league.json"),require("../../data/special-players.json"));

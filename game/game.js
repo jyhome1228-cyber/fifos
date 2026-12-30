@@ -1087,6 +1087,10 @@ function bracket(s,c,stage){
 function competitionTrophy(id,cls){
  const league=Object.hasOwn(core.NAMES,id);
  if(!league&&!["ENG-CUP","GER-CUP","FRA-CUP","ITA-CUP","ESP-CUP","NED-CUP","CEC","CONF","LEGENDARY","STAR-CHALLENGER"].includes(id))return "";
+ // The Dutch competition artwork has only SVG marks in the active asset set.
+ // Use the matching crest until its physical trophy art is produced.
+ if(id==="NED1")return leagueLogo(id,cls);
+ if(id==="NED-CUP")return cupLogo(id,cls);
  const version=league?"league3d1":["LEGENDARY","STAR-CHALLENGER"].includes(id)?"trophy2":"cup3d1";
  return '<img class="'+esc(cls)+'" src="'+esc(new URL("public/assets/brand/trophies/"+id+"-3D.webp?v="+version,base).href)+'" alt="" draggable="false">';
 }
@@ -3617,7 +3621,7 @@ el.addEventListener("change",e=>{
  if(e.target.matches?.('input[name="pack-reveal-mode"]')&&state.tab==="packs")packUI.fast=e.target.value==="fast";
 });
 function primePackSound(e){
- if(state.tab==="packs"&&e.target.closest?.("button:is([data-pack-open],[data-pack-repeat],[data-ten-review],[data-pack-replay]):enabled"))window.ForzaPackSound?.prepare?.();
+ if(["packs","cards"].includes(state.tab)&&e.target.closest?.("button:is([data-pack-open],[data-pack-repeat],[data-ten-review],[data-pack-replay]):enabled"))window.ForzaPackSound?.prepare?.();
 }
 el.addEventListener("pointerdown",primePackSound,{passive:true});
 el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")primePackSound(e);});
@@ -3999,8 +4003,9 @@ function handlePackAction(b){if(state.page!=="dashboard"||(!["packs","cards"].in
   const on=window.ForzaPackSound?.toggle();b.setAttribute("aria-pressed",String(!!on));b.textContent=on?"효과음 켬":"효과음 끔";return true;
  }
  if(d.tenReview||d.tenConfirm||d.tenIndex!==undefined){
-  if(state.tab!=="packs"||window.FIFOSOperationsGuide?.packAllowed(state.career))return true;
+  if(state.tab!=="cards")return true;
   const r=packUI.reveal,c=state.career;
+  if(d.tenReview&&api.freeCount(c,d.tenReview)<10)return true;
   try{
    if(d.tenReview&&!r){
     packUI.error="";packUI.reveal={phase:"review",packId:d.tenReview,quote:api.batchQuote(c,d.tenReview)};renderPackDialog();
@@ -4028,7 +4033,9 @@ function handlePackAction(b){if(state.page!=="dashboard"||(!["packs","cards"].in
  if(d.packFilter){if(d.packFilter==="all"||[...api.GRADES,...api.CLASSES].some(c=>c.id===d.packFilter))packUI.filter=d.packFilter;render();return true;}
  if(d.packLast||d.packPlayer){packUI.error="";try{const log=api.ledger(state.career,packPlayers),last=api.cardCopies(state.career,log).filter(x=>["storage","registered"].includes(x.state)).at(-1),id=d.packPlayer||last?.playerId;if(packPlayers.some(p=>p.id===id)){packUI.reveal={playerId:id,packId:last?.packId,phase:"revealed",detail:true,origin:d.packPlayer?"grid":"last"};renderPackDialog();}}catch(e){packUI.error=e.message;render()}return true;}
  if(d.packOpen||d.packRepeat){
-  if(state.tab!=="packs"||!window.FIFOSOperationsGuide?.packAllowed(state.career)||d.packRepeat||(d.packOpen!=="starter"))return true;
+  const guide=state.tab==="packs"&&window.FIFOSOperationsGuide?.drawAllowed(state.career)&&d.packOpen==="starter";
+  const reward=state.tab==="cards"&&d.packOpen&&api.freeCount(state.career,d.packOpen)>0;
+  if(d.packRepeat||(!guide&&!reward))return true;
   const r=packUI.reveal;
   if(d.packRepeat){
    if(!r||r.detail||r.confirmRegister||r.phase!=="revealed"||r.cardId!==d.drawId||r.packId!==d.packRepeat||!api.freeCount(state.career,d.packRepeat))return true;

@@ -320,7 +320,10 @@
  function advance(c,base,archiveExtra={}){
   const result=complete(c,base),raw=base.flatMap(l=>l.teams).find(t=>t.id===c.clubId);
   let closed=root.FIFOSSquadDevelopment?.returnAll(c)||c;
-  // Legacy special competition data is retained unchanged.
+  // Archive still-open tournaments before changing seasons; preserve earned receipts.
+  for(const api of [root.FIFOSLegendaryLeague,root.FIFOSStarChallengerLeague]){
+   if(api?.current(closed)?.status==="active")closed=api.withdraw(closed,"season-ended");
+  }
   let settled={...closed,fitness:{},discipline:{}};
   if(root.ClubDesk&&!c.settledContracts)settled=root.ClubDesk.settle(settled,raw);
   const {next,...history}=result;

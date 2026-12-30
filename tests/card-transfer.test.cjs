@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 for(const name of ["engine","lineup","discipline","fitness","growth","enhancement","player-packs","roster"])require("../game/"+name+".js");
 const C=FIFOSCore,P=FIFOSPlayerPacks,R=FIFOSRoster,L=FIFOSLineup,E=FIFOSEnhancement;
 const league=C.world([require("../data/england-division-1.json")])[0],team=league.teams[0],players=P.validate(require("../data/special-players.json"));
-const c=C.createCareer("카드 이동 QA",league,team.id,"card-transfer"),draw=P.open(c,players,"standard",()=>0),id=draw.player.id,base=new URL("https://example.test/fifos/");
+const c=C.createCareer("카드 이동 QA",league,team.id,"card-transfer"),draw=P.open({...c,matchRewards:{legacyGrant:{packId:"standard"}}},players,"standard",()=>0),id=draw.player.id,base=new URL("https://example.test/fifos/");
 const view=s=>P.view(s,players,base,{surface:"collection",collectionMode:"owned"});
 assert.ok(view(draw.next).includes('data-pack-player="'+id+'"'));
 const registered=R.register(draw.next,players,team,id);

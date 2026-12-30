@@ -6,6 +6,7 @@ const legends=P.validate(require("../data/special-players.json"));
 const leagues=[require("../data/england-division-1.json"),require("../data/england-division-2.json")];
 const players=P.catalog(legends,leagues);
 const s={id:"pack-edition-test",clubId:leagues[0].teams[0].id,season:"2026/27",fixtures:[],giftTickets:100};
+const grants=(c,packId,n=1)=>({...c,matchRewards:{...c.matchRewards,...Object.fromEntries(Array.from({length:n},(_,i)=>["legacy-prize/"+packId+"/"+i,{packId}]))}});
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 for(const k of P.PACKS){
  const classRates=P.odds(players,[],k.id),rates=P.cardOdds(players,[],k.id),probability=id=>rates.find(p=>p.id===id).probability;
@@ -17,7 +18,7 @@ for(const k of P.PACKS){
   for(const p of [g.players[0],g.players.at(-1)]){
    assert.ok(Math.abs(probability(p.id)-100*g.weight/total/g.players.length)<1e-10);
    const index=g.players.indexOf(p),values=[(start+g.weight/2)/total,(index+.5)/g.players.length];
-   const opened=P.open(s,players,k.id,()=>values.shift());
+   const opened=P.open(grants(s,k.id),players,k.id,()=>values.shift());
    assert.equal(opened.player.id,p.id);
    const updated=P.cardOdds(players,[p.id],k.id);
    assert.equal(updated.find(x=>x.id===p.id).probability,probability(p.id));
@@ -29,12 +30,12 @@ for(const k of P.PACKS){
  assert.deepEqual(P.cardOdds(players,owned,k.id),rates);
  console.log(k.label,"legend",classRates.find(c=>c.id==="legend").probability,"regular",100-k.chance,"players",rates.filter(r=>r.probability>0).length);
 }
-const repeat1=P.open(s,players,"legendary",()=>0.99999);
+const repeat1=P.open(grants(s,"legendary",3),players,"legendary",()=>0.99999);
 const repeat2=P.open(repeat1.next,players,"legendary",()=>0.99999);
 const repeat3=P.open(repeat2.next,players,"legendary",()=>0.99999);
 const id=repeat1.player.id,log=P.ledger(repeat3.next,players);
 assert.equal(repeat2.player.id,id);assert.equal(repeat3.player.id,id);
-assert.deepEqual(log.owned,[id]);assert.equal(log.history.length,3);assert.equal(log.spent,30);
+assert.deepEqual(log.owned,[id]);assert.equal(log.history.length,3);assert.equal(log.spent,0);
 assert.deepEqual(P.cardCopies(repeat3.next).map(x=>x.cardId),["card-1","card-2","card-3"]);
 const migrated={...repeat3.next,specialPacks:{...log,history:log.history.map(({cardId,...h})=>h)}};
 assert.deepEqual(P.ledger(migrated,players).history,log.history);
@@ -47,15 +48,17 @@ assert.match(P.view(repeat3.next,players,base,{surface:"shop",reveal:{playerId:i
 for(const p of legends){assert.ok(+p.birthDate.slice(0,4)>=1920&&+p.birthDate.slice(0,4)<=1970);assert.ok(p.age>=55&&p.age<=106);}
 const f={round:1,home:s.clubId,away:"RIVAL",homeGoals:1,awayGoals:1},key=s.season+"|league|1|"+f.home+"|"+f.away;
 const reward=P.reward({...s,fixtures:[f]},players,f,key,()=>0);
-assert.equal(reward.matchRewards[key].ticket,1);assert.equal(reward.matchRewards[key].packId,undefined);
+assert.equal(reward.matchRewards[key].ticket,0);assert.equal(reward.matchRewards[key].packId,undefined);
 assert.equal(P.earned(reward).total,P.earned(s).total+1);
 
-const shop=P.view(s,players,base,{surface:"shop"});
-assert.match(shop,/선수별 획득 확률/);
-assert.match(shop,/data-pack-odds-search/);
-assert.equal((shop.match(/data-odds-row/g)||[]).length,players.length);
-assert.equal((shop.match(/class="pack-foil kit-foil shop-foil/g)||[]).length,P.SHOP_PACKS.length+P.SHOP_EP_PACKS.length);
-assert.match(shop,/0.5%/);assert.match(shop,/선수별 획득 확률/);
+const shop=P.view(grants(s,"legendary",3),players,base,{surface:"shop"});
+assert.match(shop,/보유 보상팩/);assert.match(shop,/보유 3개/);
+assert.match(shop,/data-pack-open="legendary"/);
+assert.doesNotMatch(shop,/data-pack-open="starter"|EP 상점|티켓 랜덤박스/);
+assert.throws(()=>P.open(s,players,"legendary"),/판매가 종료/);
+assert.throws(()=>P.openTen(grants(s,"legendary",9),players,"legendary"),/보유 보상팩 10개/);
+const oddsRows=P.oddsRows(players,[]);
+assert.equal((oddsRows.match(/data-odds-row/g)||[]).length,players.length);
 const detail=P.view(s,players,base,{surface:"shop",reveal:{playerId:legends[0].id,packId:"standard",detail:true,phase:"revealed"}});
 assert.match(detail,/pack-showcase/);assert.match(detail,/선수 상세정보/);
 assert.match(detail,/legend-draw/);

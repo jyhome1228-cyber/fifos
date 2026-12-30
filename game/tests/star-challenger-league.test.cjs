@@ -32,7 +32,7 @@ test("all 30 losses still pay 150 tickets, 40,200 EP and 17 packs, excluding oth
  assert.equal(P.freeCount(future,"star-challenger"),17);assert.equal(E.earned(future),E.earned(c));assert.equal(P.earned(future).total,P.earned(c).total);
  assert.equal(SC.start(qualifiedSeason(future),teams).starChallengerHistory.length,1);
 });
-test("30 victories produce a champion, top placement and separate pool; actual paid/free draws and registration",()=>{
+test("30 victories produce a champion, top placement and separate pool; earned single/batch redemption and registration",()=>{
  let c=SC.start(career("win"),teams);
  for(let i=1;i<=30;i++)c=pay(c,result(SC.due(c),"win")).out;
  assert.equal(SC.current(c).rank,1);assert.equal(SC.current(c).champion,id);assert.equal(P.freeCount(c,"star-challenger"),21);
@@ -45,7 +45,8 @@ test("30 victories produce a champion, top placement and separate pool; actual p
  let ten=P.openTen(c,catalog,"star-challenger",()=>.35);assert.equal(ten.next.specialPacks.spent,0);assert.equal(P.freeCount(ten.next,"star-challenger"),11);
  const opened=P.open(ten.next,catalog,"star-challenger",()=>.9);assert.equal(opened.player.collection,"star-challenger");assert(!opened.player.aiOnly);assert.equal(P.ledger(opened.next,catalog).history.length,11);
  const registered=FIFOSRoster.register(opened.next,catalog,user,opened.player.id);assert(registered.recruits.some(p=>p.id===opened.player.id));assert(!teams.flatMap(t=>t.players).some(p=>p.id===opened.player.id));
- const paid=P.open({...career("paid"),giftTickets:200},catalog,"star-challenger",()=>.9);assert.equal(paid.record.cost,200);assert.equal(P.ledger(paid.next,catalog).spent,200);
+ assert.throws(()=>P.open({...career("paid"),giftTickets:200},catalog,"star-challenger",()=>.9),/판매가 종료/);
+ assert.throws(()=>P.openTen({...career("paid"),giftTickets:2000},catalog,"star-challenger",()=>.5),/보유 보상팩 10개/);
 });
 test("actual interactive spatial match works with star challenger opponent without advancing ordinary league",async()=>{
  const c=SC.start(career("live"),teams),f=SC.due(c),t=SC.current(c),opp=teams.find(x=>[f.home,f.away].includes(x.id));

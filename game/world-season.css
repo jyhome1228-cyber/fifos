@@ -593,3 +593,8 @@ dialog.season-review header .review-promotion-title{color:#ffe2a1;font-size:clam
 @media(max-height:580px){.promotion-league{padding:4px 3px;gap:2px}.promotion-league .promotion-mark{height:19px}.review-playoff{margin-top:5px;padding-top:5px}}
 @media(prefers-reduced-motion:no-preference){html:not([data-forza-reduce-motion=true]) dialog.league-launch[open] .promotion-direction{animation:promotion-transfer .55s ease-out both}}
 @keyframes promotion-transfer{0%{opacity:.35;transform:translateX(-3px)}100%{opacity:1;transform:none}}
+
+/* Square German league crests need a real icon area, not a white wordmark strip. */
+.promotion-route .promotion-mark:is([src*="/GER3.svg"],[src*="/GER4.svg"]){width:39px;height:39px;padding:0;background:none;object-fit:contain}
+@media(max-width:600px){.promotion-route .promotion-mark:is([src*="/GER3.svg"],[src*="/GER4.svg"]){width:34px;height:34px}}
+@media(max-height:580px){.promotion-route .promotion-mark:is([src*="/GER3.svg"],[src*="/GER4.svg"]){width:25px;height:25px}}
