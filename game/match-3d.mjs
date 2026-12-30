@@ -452,11 +452,10 @@ export function kickoffQuality(width,device,quality='auto'){
 }
 // A resize can block while previous uploads finish. Require sustained
 // pressure and avoid repeated changes on narrow screens.
-export function adaptiveRatio(width,ratio,slow,stable,compact,dpr){
+export function adaptiveRatio(width,ratio,slow,stable,compact,dpr,severe=false){
  const floor=Math.min(dpr,Math.max(.5,Math.min(1,620/width)));
- // A narrow compact canvas can still be GPU-bound. Reduce incrementally,
- // with a .55 floor (the desktop path preserves the old target).
- if(slow>=2)return compact?Math.min(ratio,Math.max(.55,Math.min(floor,ratio*.85))):Math.min(ratio,floor);
+ // Preserve native phone detail until sustained severe pressure.
+ if(slow>=2)return compact&&severe?Math.min(ratio,Math.max(.55,Math.min(floor,ratio*.85))):Math.min(ratio,floor);
  if(stable>=4)return Math.min(dpr,compact?1.25:1.5,ratio+.125);
  return ratio;
 }
@@ -494,9 +493,9 @@ export function bindTwoJoints(shader){
  const slim=base.replace(/getBoneMatrix\(\s*skinIndex\.[zw]\s*\)/g,'mat4( 0.0 )');
  shader.vertexShader=shader.vertexShader.replace('#include <skinbase_vertex>',slim);
 }
-export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false){
+export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false,onSlow){
  if(!gl.fenceSync||!gl.clientWaitSync||!gl.deleteSync)return null;
- let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false;
+ let queued=null,queuedAt=0,fence=null,submitted=0,misses=0,failed=false,throttled=false;
  function release(){
   if(queued)gl.deleteSync(queued);
   queued=null;
@@ -511,11 +510,18 @@ export function frameBudget(gl,timeout=250,onFailure,pipeline=false,serial=false
    // Poll even on a late tick, but bound the lifetime of a lost fence.
    const status=gl.clientWaitSync(fence,0,0);
    const late=status===gl.TIMEOUT_EXPIRED;
+   // A delayed fence is not a lost context. Retain it and stop submitting
+   // work until it signals. The caller lowers resolution on the next draw.
+   if(late&&onSlow&&now-submitted>=timeout){
+    if(!throttled){throttled=true;onSlow();}
+    if(now-submitted<timeout*8)return true;
+   }
+   if(!late)throttled=false;
    if(late&&now-submitted<timeout)return !pipeline||!!queued||now-submitted>40;
    // Software rasterizers can spend more than one budget window
    // finishing a frame. Keep polling that fence instead of adding work.
    if(serial&&late&&now-submitted<timeout*3)return true;
-   misses=late?(serial?3:misses+1):0;
+   misses=late?(serial||onSlow?3:misses+1):0;
    gl.deleteSync(fence);fence=queued;submitted=queuedAt;queued=null;
    // Do not keep enqueuing frames on a wedged driver. A single long
    // frame can recover normally. Tear down only outside the draw stack.
@@ -928,7 +934,13 @@ function applyConstants(avatar,constants){
    // Synchronize it before Three caches the initial rendering state.
    context.viewport(0,0,surface.width,surface.height);
   }
-  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost,mobile&&!software&&!severe,!!software);
+  if(guarded||software||mobile)budget=frameBudget(context,software?1200:750,lost,mobile&&!software&&!severe,!!software,()=>{
+   severe=previousSlow=true;highQuality=false;
+   metrics.gpuStalls=(metrics.gpuStalls||0)+1;
+   host.dataset.gpuStalls=String(metrics.gpuStalls);
+   ordinaryRatio=0;
+   pendingRatio=Math.min(pixelRatio,sustainedBudget(width,true));
+  });
   renderer=new T.WebGLRenderer({...attrs,canvas:surface,context});
   // A loss during stadium decoding must cancel the pending mount too.
   surface.addEventListener('webglcontextlost',lost);
@@ -1248,7 +1260,11 @@ function applyConstants(avatar,constants){
  function refreshPaused(){
   // Coalesce portrait loads and resize notifications into one paused draw.
    cancelAnimationFrame(resizeFrame);
-   resizeFrame=requestAnimationFrame(()=>{if(!disposed&&!host.hidden&&lastInput?.options.paused)draw(lastInput.model,{...lastInput.options,forceFrame:true});});
+   resizeFrame=requestAnimationFrame(()=>{
+    if(disposed||host.hidden||!lastInput?.options.paused)return;
+    if(waitingGPU(performance.now())){refreshPaused();return;}
+    draw(lastInput.model,{...lastInput.options,forceFrame:true});
+   });
  }
   const viewProjection=new T.Matrix4(),playerFrustum=new T.Frustum(),playerBounds=new T.Box3();
   const rigEye=new T.Vector3(),rigAim=new T.Vector3(),rigRotation=new T.Quaternion();
@@ -1450,7 +1466,7 @@ function applyConstants(avatar,constants){
    // Enter the existing close-up resolution before its first texture
    // or mesh upgrade, rather than combining both GPU costs at 450 ms.
    const groupShot=celebration&&mode!=='wide'&&mode!=='goal';
-   if(auto&&!graphicsFault&&(groupShot||clock<=clearUntil)){
+   if(auto&&!graphicsFault&&!severe&&(groupShot||clock<=clearUntil)){
     // Change once on entry. No successive scale changes during the wall,
     // the run-up, or the held VAR/result pictures.
     ordinaryRatio||=pixelRatio;
@@ -1743,13 +1759,16 @@ function applyConstants(avatar,constants){
     const poised=penaltySet?(pk.staging?.4+.34*smooth(0,.8,pk.phase==="signal"?pk.phaseT:0):
      .74+.2*smooth(.12,.82,pk.phaseT)):0;
     if(penaltySet)poseHeading=p.dir*Math.PI/2;
-    const setFeet=Math.max(ready,poised,guarding?(1-smooth(5,16,range))*(1-.58*smooth(2,6,p.speed))*
+    // Brake into a wider set position as the runner approaches the gloves.
+    const closingSet=guarding&&b.carrierId&&vx*p.dir>0?
+     (1-smooth(2.2,7.5,range))*smooth(.35,2.4,vx*p.dir):0;
+    const setFeet=Math.max(ready,poised,closingSet*.85,guarding?(1-smooth(5,16,range))*(1-.58*smooth(2,6,p.speed))*
      (1-smooth(1.9,3.1,b.worldY))*(1-(keeper?.weight||0)):0);
     // A keeper retreating to the line shuffles while watching the ball.
     if(!scorer&&p.position==="GK"&&p.id!==b.carrierId&&!release&&range<26&&range>.4){
      const facing=p.dir*Math.PI/2;
      const watch=facing+clamp(angleDelta(facing,Math.atan2(bx,bz)),-1.08,1.08);
-     const mix=(1-smooth(16,26,range))*(1-smooth(3.5,6.5,vx*p.dir));
+     const mix=(1-smooth(16,26,range))*Math.max(closingSet,1-smooth(3.5,6.5,vx*p.dir));
      // Watch the loose ball as the keeper regains his feet.
      // Never change the calibrated wrist direction on the save itself.
      const free=keeper?(keeper.parry?smooth(.48,1.36,keeper.seconds):0):1;
@@ -1854,7 +1873,7 @@ function applyConstants(avatar,constants){
     // A lob is a short scoop, with the toes lifting under the ball and
     // the upper body opening back as the boot leaves the ground.
     const scoopBoot=strike?.chip||passKick&&release.through?
-     (strike.chip?1:.68)*smooth(-.13,.025,age)*(1-smooth(.045,.27,age)):0;
+     (strike.chip?1.12:.68)*smooth(-.13,.025,age)*(1-smooth(.045,strike.chip?.33:.27,age)):0;
     // Convert the world-space bend to the kicker's left/right side.
     // A winger bends across the pitch on X, a finish curls on Y.
     // Project that bend onto the player's side before wrapping the instep.
@@ -2164,7 +2183,7 @@ function applyConstants(avatar,constants){
      slot.groundPose=joints;
      const push=keeper?.push||0,inside=keeper?.side===1?0:1;
      for(let leg=0;leg<2;leg++){
-      const flex=.29*setFeet+push*(leg===inside?.34:.10);
+      const flex=.29*setFeet+.075*closingSet+push*(leg===inside?.34:.10);
       joints[leg][0].rotateX(-flex);
       joints[leg+2][0].rotateX(1.6*flex);
       joints[leg][0].rotateZ((leg?1:-1)*.075*setFeet);
@@ -2574,7 +2593,7 @@ function applyConstants(avatar,constants){
       const fullHD=host.closest?.(".fe-focus")&&!software&&!graphicsFault&&slowWindows<2&&(!guarded||highQuality);
       const cap=fullHD?Math.min(1.5,1920/width,Math.sqrt(2200000/(width*height))):renderBudget(width,software||graphicsFault||slowWindows>=2);
       const next=Math.min(mobileCap(width,height),sustainedBudget(width,severe),cap,
-       adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1));
+       adaptiveRatio(width,pixelRatio,pressure,software||graphicsFault?0:stableWindows,compact,window.devicePixelRatio||1,severe));
       if(Math.abs(pixelRatio-next)>=.025){pendingRatio=next;stableWindows=pressure=0;}
      }
      host.dataset.fps=metrics.fps.toFixed(1);host.dataset.p95=metrics.p95.toFixed(1);

@@ -1842,8 +1842,11 @@
    }
    if(!own&&owner&&w.keeperCut?.id===owner.id&&w.time-w.keeperCut.time<1.05&&
       bd>depth(p,d)+.22&&bd<16.4){
-    const lead=clamp((bd-depth(p,d))*.086,.05,.25);
-    return {x:fx(clamp(bd-.28,1,13.2),d),y:clamp(b.y+owner.vy*lead,24,44)};
+    // Stay committed to the approach until the outside foot can plant.
+    const age=w.time-w.keeperCut.time,read=ease((age-.17)/.42);
+    const lead=clamp((bd-depth(p,d))*.06,.04,.18);
+    const lane=lerp(w.keeperCut.entryY??b.y,b.y+owner.vy*lead,read);
+    return {x:fx(clamp(bd-.55,1,12),d),y:clamp(lane,24,44)};
    }
    const exposed=!own&&owner&&bd<26&&bd>0&&Math.abs(b.y-34)<14&&
     !w.players.some(q=>q.active&&q.side===p.side&&q.row&&depth(q,d)<bd&&Math.abs(q.y-lerp(34,b.y,depth(q,d)/bd))<3.5);
@@ -1852,8 +1855,14 @@
     // already beaten cannot chase through the runner from behind.
     const advance=clamp(owner.vx*owner.dir,0,6);
     const limit=clamp(3.3+(26-bd)*.65+advance*.37+skillDelta(p.keeper)*.025,2,10.8);
-    const step=clamp(bd-.22-advance*.07,.8,limit);
-    return {x:fx(step,d),y:34+clamp((b.y+owner.vy*.15-34)*Math.min(1,(step+.55)/bd),-8,8)};
+    // Bisect the angle between the posts. Brake before the strike, but
+    // attack a heavy touch when the ball leaves the runner's stride.
+    const gap=bd-depth(p,d),set=ease((6-gap)/3.6);
+    const cushion=lerp(.42,1.42,set)*(1-.34*clamp(distance(b,owner)-.6,0,1));
+    const step=clamp(bd-cushion,.8,limit);
+    const across=b.y+owner.vy*clamp(gap*.024,.04,.21)-34;
+    const angle=.5*(Math.atan2(across-3.66,bd)+Math.atan2(across+3.66,bd));
+    return {x:fx(step,d),y:34+clamp(across-(bd-step)*Math.tan(angle),-8,8)};
    }
    const rush=exposed?clamp((24-bd)*.49+(owner.vx*owner.dir>2?1:0)+skillDelta(p.keeper)*.025,0,5):0;
    const out=own||bd>35?(p.role==="sweep"?8:4.5):clamp(1.3+bd*.08+rush,1,Math.max(1,bd*.55));
@@ -1863,7 +1872,7 @@
    const cut=w.keeperCut;
    if(cut?.id===p.id&&w.time-cut.time<1.65){
     const age=w.time-cut.time;
-    if(age<.52)return {x:fx(Math.min(104,bd+3.8),d),y:cut.y};
+    if(age<.74)return {x:fx(Math.min(104,bd+2.65+ease(age/.65)*1.85),d),y:cut.y};
     return goal(d);
    }
    // The normal carry target stops eight metres short of goal. Keep
@@ -2565,28 +2574,34 @@
   const gap=c.forward-depth(g,g.dir);
   if(w.keeperCut?.id===p.id){
    const age=w.time-w.keeperCut.time;
-   if(age<1.12&&gap>-.35&&Math.abs(g.y-p.y)<2.8&&c.pressure>1.5){
+   if(age<1.22&&c.forward>2.5&&(age<.53||gap>-.35&&Math.abs(g.y-p.y)<2.8)&&c.pressure>1.5){
     w.phase="골키퍼 제치기";return true;
    }
    return false;
   }
-  if(!c.one||p.hold<.2||c.pressure<3.4||c.dy>7||p.vx*p.dir<1.6||
-     depth(g,g.dir)<3.5||g.vx*g.dir<.75||gap<2.8||gap>11.5||Math.abs(g.y-p.y)>3.1)return false;
+  if(!c.one||p.hold<.18||c.pressure<2.85||c.dy>7.5||p.vx*p.dir<1.3||
+     depth(g,g.dir)<2.5||g.vx*g.dir<.45||gap<2.5||gap>14||Math.abs(g.y-p.y)>4.2)return false;
   // With room to lift the ball over a charging keeper, look for the
   // finish before trying to take it around him from several strides out.
-  if(gap>8&&g.vx*g.dir>2.25&&c.dy<8)return false;
+  const roll=styleRoll(w,p,"roundKeeper");
+  const appetite=clamp(.21+.27*affinity(p,"carry")+.005*skillDelta(p.dribble,g.reflexes),.08,.43);
+  // Decide once per possession. Draw the keeper out before the lateral touch.
+  if(gap>7.4){
+   if(c.dy<2&&depth(g,g.dir)>5&&g.vx*g.dir>2)return false;
+   if(roll>=appetite||c.pressure<3.7||p.hold>1.6||p.vx*p.dir<2.5)return false;
+   w.phase="골키퍼와 일대일";return true;
+  }
   const side=Math.sign(p.y-g.y-g.vy*.32)||Math.sign(34-p.y)||p.dir;
-  const y=p.y+side*3.8;
-  if(Math.abs(y-34)>10||opp.some(q=>q.row&&Math.hypot(q.x-p.x-p.dir*3,q.y-y)<3.6))return false;
+  const y=p.y+side*clamp(3.35+.12*gap+.35*affinity(p,"tight"),3.5,4.4);
+  if(Math.abs(y-34)>10.6||opp.some(q=>q.row&&Math.hypot(q.x-p.x-p.dir*3,q.y-y)<3.2))return false;
   // Sample once per run using the fixture seed. The same striker should
   // be able to finish, chip or go around a keeper in different games.
   if(!styleRead(p,"roundKeeper"))return false;
-  const roll=styleRoll(w,p,"roundKeeper");
-  if(roll>clamp(.24+affinity(p,"carry")*.24+skillDelta(p.dribble,g.reflexes)*.006+(gap<6?.12:0),.12,.56))return false;
-  w.keeperCut={id:p.id,time:w.time,y};
+  if(roll>appetite+(gap<6?.16:.06))return false;
+  w.keeperCut={id:p.id,time:w.time,y,entryY:p.y};
   p.duel=null;p.burstUntil=p.hold+.55;p.burstStart=p.hold;p.burstSide=side;
   const touch=foot(p);
-  p.firstTouch={dx:touch.x-p.x,dy:touch.y-p.y,open:side*.52,push:p.dir*.12,duration:.44,start:p.hold};
+  p.firstTouch={dx:touch.x-p.x,dy:touch.y-p.y,open:side*.74,push:p.dir*.06,duration:.46,start:p.hold};
   w.phase="골키퍼 제치기";return true;
  }
  function finishBreak(w,p,opp,c,plan,rng){
@@ -2786,13 +2801,13 @@
    const target=1.53+(rng()+rng()-1)*(2.52-skillDelta(accuracy)*.03);
    b.vx=(point.x-origin.x)*speed;b.vy=(point.y-origin.y)*speed;b.vz=4.9*t+(target-b.z)/t;
    b.flight.chip=w.lastStrike.chip=w.lastStrike.placed=true;
-   b.flight.travelTime=t;
+   b.flight.travelTime=t;w.lastStrike.pace=speed;
   }else if(one||sitter||followUp){
    // Guide close chances with the instep. Shorter backswing, lower flight.
    w.lastStrike.placed=true;
    const ball=w.ball,pace=clamp((followUp?20:18.5)+d*.57+(accuracy-75)*.055,19,29);
    const factor=pace/Math.max(1,Math.hypot(ball.vx,ball.vy));
-   ball.vx*=factor;ball.vy*=factor;ball.vz=followUp?clamp(d*.18,.85,2.35):clamp(d*.21,1.1,2.65);
+   w.lastStrike.pace=pace;ball.vx*=factor;ball.vy*=factor;ball.vz=followUp?clamp(d*.18,.85,2.35):clamp(d*.21,1.1,2.65);
   }
   if(header){
    // Aim a nod down or across the goal. Flight still has to beat the
@@ -2806,10 +2821,13 @@
    b.vz=clamp(4.9*t+(1.05-b.z)/Math.max(.16,t),-.8,4.1);
   }
   // Bend around the defender, returning to the original aim at the line.
-  const shaped=!set&&!followUp&&!chip&&d>9&&dy>3&&c.pressure>1.45;
+  const around=one&&!chip&&!cutFinish&&!sitter&&gap>2.5&&dy>1.75&&d>8&&Math.abs(projected)<2.9;
+  const shaped=!set&&!followUp&&!chip&&!cutFinish&&d>9&&(dy>3||around)&&c.pressure>1.45;
   const curl=exitLane?exitLane.bendBy:fk||long&&c.pressure>2.4&&rng()<clamp(.49+skillDelta(p.shoot)*.008+(root.FIFOSPlayerTraits?.action(p,"shot","curl")??0)*.018,.27,.72)||
-   shaped&&rng()<clamp(.30+(p.shoot-70)*.006+(root.FIFOSPlayerTraits?.action(p,"shot","curl")??0)*.018+(c.clear?.09:0)-(one?.13:0)+(!one&&dy>6&&d>13?.12:0),.17,.71);
-  if(curl) bend(w,exitLane?exitLane.bendBy:(fk||long?sign:dy>3?Math.sign(origin.y-34):sign)*(fk?1.75:long?1.32:clamp(d*.068,.66,1.24)));
+   shaped&&rng()<clamp(.30+(p.shoot-70)*.006+(root.FIFOSPlayerTraits?.action(p,"shot","curl")??0)*.018+(c.clear?.09:0)+(around?-.045:one?-.13:0)+(!one&&dy>6&&d>13?.12:0),.17,.71);
+  // Bend outside the glove and return to the original aim at the line.
+  if(around&&curl)bend(w,sign*clamp(.35+d*.038,.68,1.13));
+  else if(curl) bend(w,exitLane?exitLane.bendBy:(fk||long?sign:dy>3?Math.sign(origin.y-34):sign)*(fk?1.75:long?1.32:clamp(d*.068,.66,1.24)));
   if(long||fk){
    const b=w.ball,t=distance(origin,point)/Math.hypot(b.vx,b.vy)*1.017;
    // Vary launch angle; some efforts clear the bar and others dip low.

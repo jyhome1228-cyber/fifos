@@ -77,3 +77,13 @@ test("a late collision starts the penalty chain, while a clean gather or near mi
   }
  }
 });
+test("the runner carries laterally around a committed keeper before releasing",()=>{
+ const opts={side:"away",distance:13,out:6.2,velocity:4,entry:5,offset:.6,seed:"round8-0"};
+ const {frames,runner}=breakaway(opts);
+ const shot=frames.findIndex(f=>f.release?.cutFinish);
+ assert.ok(shot>=3);
+ assert.ok(frames.slice(1,shot).every(f=>f.ball.carrierId===runner.id));
+ const y=f=>f.players.find(p=>p.id===runner.id).y*S.H;
+ assert.ok(Math.abs(y(frames[shot])-y(frames[0]))>1);
+ assert.ok(!breakaway({...opts,out:1,velocity:0}).frames[shot].release?.cutFinish);
+});

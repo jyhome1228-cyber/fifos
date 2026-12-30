@@ -29,6 +29,7 @@ test('resolution ignores a single hitch and protects phone text and player detai
  assert.equal(adaptiveRatio(900,.78,1,0,true,1),.78);
  assert.equal(adaptiveRatio(900,.78,2,0,true,1),620/900);
  assert.equal(adaptiveRatio(390,1,3,0,true,1),1);
+ assert.equal(adaptiveRatio(390,1,3,0,true,1,true),.85);
  assert.equal(adaptiveRatio(390,1.25,3,0,true,3),1);
  assert.equal(adaptiveRatio(390,1,0,4,true,3),1.125);
  assert.equal(adaptiveRatio(390,1,0,4,true,1),1);
@@ -97,6 +98,7 @@ test('review waits do not cause a post-VAR resolution drop, real slow frames sti
  const ctx={mobileCap:()=>Infinity,adaptiveRatio,sustainedBudget,renderBudget,auto:true,window:{devicePixelRatio:1},host:{dataset:{}},
   paused:false,forceFrame:false,sameClock:false,ordinaryRatio:0,severe:false,previousSlow:false,highQuality:true,lastDraw:0,force:false,frameTimes:[],metricAt:0,
   width:1193,height:680,pixelRatio:1152/1193,pendingRatio:0,compact:false,software:false,graphicsFault:false,quality:'auto',
+  peakPrep:0,peakSubmit:0,peakFence:0,peakResize:0,guarded:false,
   stableWindows:0,pressure:0,slowWindows:0,metrics:{},now:1};
  const step=(ms,reviewBreak=false)=>{
   ctx.now+=ms;ctx.reviewBreak=reviewBreak;
@@ -154,4 +156,21 @@ test('software holds the same fence through a hitch and releases on completion o
  await Promise.resolve();
  assert.equal(failed,1);
  assert.equal(deleted,2);
+});
+test("a slow GPU drains the same fence before recovery, with a bounded wait",async()=>{
+ let signal=2,deleted=0,slow=0,failed=0;
+ const gl={fenceSync:()=>1,clientWaitSync:()=>signal,TIMEOUT_EXPIRED:2,WAIT_FAILED:4,deleteSync(){deleted++;}};
+ const budget=frameBudget(gl,1200,()=>failed++,false,true,()=>slow++);
+ budget.mark(0);
+ for(const at of [1200,3650,4600])assert.equal(budget.busy(at),true);
+ await Promise.resolve();
+ assert.deepEqual([deleted,slow,failed],[0,1,0]);
+ signal=3;
+ assert.equal(budget.busy(4700),false);
+ assert.equal(deleted,1);
+ signal=2;
+ budget.mark(5000);
+ assert.equal(budget.busy(14601),true);
+ await Promise.resolve();
+ assert.deepEqual([deleted,slow,failed],[2,2,1]);
 });
