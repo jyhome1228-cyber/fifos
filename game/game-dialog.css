@@ -22,3 +22,19 @@
 @keyframes fe-decision-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:450px){.fe-decision-shell>header,.fe-decision-body{padding:18px}.fe-decision-shell>footer{padding:12px 18px}.fe-decision-shell>footer button{flex:1}.fe-decision-brand img{width:90px}.fe-decision h2{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.fe-decision[open]{animation:none}.fe-decision::backdrop{backdrop-filter:none}}
+
+/* Transfer response: clear result, balanced surface and navy action. */
+.fe-decision.fe-transfer-response{border:1px solid #c3d0dc;border-radius:4px;box-shadow:0 16px 48px #13233640}
+.fe-decision.fe-transfer-response .fe-decision-shell>header{padding:16px 20px;background:#14283d}
+.fe-decision.fe-transfer-response .fe-decision-shell h2{font-size:18px;font-weight:700;line-height:1.4}
+.fe-decision.fe-transfer-response .fe-decision-shell>header small{font-size:12px;font-weight:600;letter-spacing:-.03em;color:#c3d1de}
+.fe-decision.fe-transfer-response .fe-decision-body{padding:20px;gap:16px}
+.fe-decision.fe-transfer-response .fe-decision-facts{background:#eef2f5;border:0;border-radius:4px;gap:12px;padding:14px}
+.fe-decision.fe-transfer-response .fe-decision-facts>div{padding:0}
+.fe-decision.fe-transfer-response .fe-decision-facts dd{font-weight:650}
+.fe-decision.fe-transfer-response .fe-decision-shell>footer{background:#fff;border:0;padding:0 20px 20px}
+.fe-decision.fe-transfer-response .fe-decision-primary{border:1px solid #173854;background:#173854;color:#fff;font-size:14px;font-weight:600;border-radius:4px;min-height:44px}
+.fe-decision.fe-transfer-response .fe-decision-primary:hover{background:#294a65;filter:none}
+@layer fe-controls{
+ body.game dialog.fe-decision.fe-transfer-response,body.game .fe-decision.fe-transfer-response button{border-radius:4px!important}
+}
