@@ -114,7 +114,7 @@
  function warmOrders(){
   if(worker||!source||!root.Worker||!root.structuredClone)return;
   try{
-   worker=new Worker(new URL("order-worker.js?v=24-story16",source));
+   worker=new Worker(new URL("order-worker.js?v=motion6-24-story16",source));
    worker.onerror=retire;
    const versions={};
    for(const script of root.document.scripts)if(script.src){
@@ -122,8 +122,13 @@
     versions[url.pathname.split("/").pop()]=url.search;
    }
    worker.postMessage({versions});
-   idle=setTimeout(retire,120000);
+   idle=setTimeout(retire,30000);
   }catch{retire();}
+ }
+ function canPreviewOrder(){
+  if(busy)return false;
+  warmOrders();
+  return !!worker;
  }
  function background(args){
   const [home,away,career,fixture,plan,tactic,detail,actions,,previous]=args;
@@ -133,13 +138,31 @@
    prior.actions.length===actions.length-1&&prior.actions.every((a,i)=>a===actions[i])?prior.segments:null;
   busy=true;clearTimeout(idle);
   return new Promise((resolve,reject)=>{
-   const fail=()=>{clearTimeout(timer);retire();busy=false;reject(Error("Tactical worker unavailable"));};
-   const timer=setTimeout(fail,4500);
+   let settled=false;
+   const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);retire();busy=false;reject(Error("Tactical worker unavailable"));};
+   // A single 90-minute structured clone used to block input while the
+   // browser reconstructed thousands of samples at once. Admit only
+   // contiguous chunks and keep the previous replay live until commit.
+   let timer=setTimeout(fail,12000),cursor=played;
+   const restored=[];
    worker.onerror=worker.onmessageerror=fail;
    worker.onmessage=async({data})=>{
     try{
+     if(data.batch){
+      if(data.start!==cursor||!data.batch.length||cursor+data.batch.length>previous.length)return fail();
+      for(const minute of data.batch){
+       for(const sample of minute)root.FIFOSSpatial.restoreSample(sample);
+       restored[cursor++]=minute;
+      }
+      clearTimeout(timer);timer=setTimeout(fail,4500);
+      return;
+     }
      if(!data.run)return fail();
      const {run}=data;
+     if(data.streamed){
+      if(cursor!==previous.length)return fail();
+      run.frames=restored;
+     }
      // A worker with stale scripts must never rewrite an already played event.
      // Reject it and recompute cooperatively before the live commit guard.
      if(played>0&&root.FIFOSLive?.snapshot&&fixture.report){
@@ -152,7 +175,7 @@
      clearTimeout(timer);
      worker.onerror=worker.onmessageerror=worker.onmessage=null;
      let deadline=performance.now()+3;
-     for(let i=played;i<run.frames.length;i++){
+     for(let i=cursor;i<run.frames.length;i++){
       for(const sample of run.frames[i])root.FIFOSSpatial.restoreSample(sample);
       if(i+1<run.frames.length&&performance.now()>=deadline){
        if(root.scheduler?.yield)await root.scheduler.yield();
@@ -162,7 +185,7 @@
      }
      replaySegments.set(run.frames,{seed:data.seed,career,plan,tactic,detail,actions:actions.slice(),segments:data.segments});
      clearTimeout(timer);worker.onmessage=worker.onmessageerror=null;worker.onerror=retire;
-     idle=setTimeout(retire,120000);busy=false;resolve(run);
+     settled=true;idle=setTimeout(retire,30000);busy=false;resolve(run);
     }catch{fail();}
    };
    try{
@@ -361,6 +384,6 @@
   report.ratings=root.FIFOSRatings.evaluate(report);return {result:{homeGoals:goals.home,awayGoals:goals.away,report},trace,frames};
  }
  function at(trace,incidents,m){const p=trace.findLast(x=>x.minute<=m)||trace[0],F=root.FIFOSFitness,n=Math.min(m,p.end)-p.minute;if(m===p.end&&p.endBase)return {...p.endBase};return {...p.base,...F.at(p.homeModel,n,incidents,p.minute),...F.at(p.awayModel,n,incidents,p.minute)};}
- root.FIFOSAI={warmOrders,simulateOrder,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
+ root.FIFOSAI={canPreviewOrder,warmOrders,simulateOrder,style,coachProfile,prepare,run,runSteps,runAsync,at,addedTimeFor,scoreOffset};
 })(globalThis);
 

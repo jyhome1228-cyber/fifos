@@ -4220,7 +4220,7 @@ function slotRating(p,position){return Math.round(p.overall*lineup.fit(p,positio
 function knownIncidents(s){
  return s.spatialProgress==null?(s.fixture.report.incidents||[]).filter(e=>e.minute<=s.minute):spatialVisible(s).incidents;
 }
-function liveManagerPanel(s){
+function liveManagerPanel(s,labelsOnly=false){
  if(!s.paused||s.finished||(!s.uiManagerOpen&&!s.halftimeBreak)||announcingHalftime(s)||s.halftimeSubs)return "";
  const currentFitness=live.fitnessAt(s),p=s.plan,ss=lineup.slots(p.formation),by=new Map(s.team.players.map(x=>[x.id,x]));
  const out=s.selectedOut,slot=Number.isInteger(out)?ss[out]:null,reason=live.subReason(s),allowed=!reason,selected=s.selectedIn;
@@ -4228,7 +4228,7 @@ function liveManagerPanel(s){
  const leaving=by.get(p.ids[out]),incoming=by.get(selected);
  const canConfirm=allowed&&slot&&leaving&&!has(leaving.id,"red")&&p.bench.includes(selected)&&lineup.fit(incoming,slot.position)>0;
  const condition=player=>Math.round(fitness.value(currentFitness,player.id));
- const card=(player,position,ovr,target,active,disabled,incident="")=>'<button type="button" class="broadcast-player '+(active?"active":"")+'" '+target+' aria-pressed="'+active+'" '+(disabled?"disabled":"")+'><span class="broadcast-player-photo">'+framedPlayer(player,s.team,true)+'</span><span class="broadcast-player-info"><strong>'+esc(player.nameKo||player.name)+'</strong><small>'+esc(position)+' · 체력 '+Math.round(fitness.value(currentFitness,player.id))+'</small>'+incident+'</span><b>'+ovr+'</b></button>';
+ const card=(player,position,ovr,target,active,disabled,incident="")=>'<button type="button" class="broadcast-player '+(active?"active":"")+'" '+target+' aria-pressed="'+active+'" '+(disabled?"disabled":"")+'><span class="broadcast-player-photo">'+(labelsOnly?"":playerPortrait(window.FIFOSDevelopment?.withPortrait(player)||player))+'</span><span class="broadcast-player-info"><strong>'+esc(player.nameKo||player.name)+'</strong><small>'+esc(position)+' · 체력 '+Math.round(fitness.value(currentFitness,player.id))+'</small>'+incident+'</span><b>'+ovr+'</b></button>';
  const starters=p.ids.map((id,i)=>{const player=by.get(id),red=has(id,"red"),injured=has(id,"injury");return card(player,ss[i].position,Math.round(player.overall*lineup.fit(player,ss[i].position)),'data-live-out="'+i+'"',i===out,!allowed||red,red?'<small class="squad-unavailable">퇴장</small>':injured?'<small class="squad-unavailable">부상 · 교체 필요</small>':has(id,"yellow")?'<small class="sub-booked">경고 1장</small>':'');}).join("");
  const reserves=p.bench.map(id=>{
   const player=by.get(id),fit=slot?lineup.fit(player,slot.position):0;
@@ -4347,16 +4347,54 @@ function broadcastScore(s,visible=null){
 function fatigueAutoEnabled(){
  try{return localStorage.getItem("forza.autoFatigue")!=="off"}catch{return true}
 }
+// Prepare at most one replacement on an isolated session. Its replay
+// cannot become visible until the same selection is confirmed on the
+// same fixture, at the same minute and added-time step.
+const pendingReplacements=new WeakMap();
+function prepareReplacement(s,index,id,minute,automatic=false){
+ if(s.quick||!s.frames?.length||s.orderPending||!window.Worker||s.finished)return;
+ const prior=pendingReplacements.get(s);
+ if(prior&&!prior.ready)return;
+ if(!window.FIFOSAI?.canPreviewOrder?.())return;
+ const draft={...s,minute,windows:s.windows.slice(),paused:true};
+ if(automatic)draft.spatialProgress=1;
+ const ticket={fixture:s.fixture,minute,index,id,automatic,progress:draft.spatialProgress};
+ pendingReplacements.set(s,ticket);
+ ticket.result=Promise.resolve().then(()=>live.substitute(draft,index,id,true))
+  .then(()=>draft,()=>null).finally(()=>{ticket.ready=true;});
+}
+function applyReplacement(s,index,id,automatic=false){
+ const ticket=pendingReplacements.get(s);
+ pendingReplacements.delete(s);
+ if(!ticket||ticket.fixture!==s.fixture||ticket.minute!==s.minute||ticket.index!==index||
+    ticket.id!==id||ticket.automatic!==automatic||ticket.progress!==s.spatialProgress)
+  return live.substitute(s,index,id,true);
+ return ticket.result.then(draft=>{
+  if(s.fixture!==ticket.fixture||s.minute!==ticket.minute||s.finished)throw Error("경기 상태가 변경되었습니다.");
+  if(!draft){
+   // A failed prediction must not override a manager who has resumed play.
+   const retry={...s,windows:s.windows.slice(),paused:true,spatialProgress:ticket.progress};
+   return live.substitute(retry,index,id,true).then(()=>publish(retry));
+  }
+  return publish(draft);
+ });
+ function publish(draft){
+  if(s.fixture!==ticket.fixture||s.minute!==ticket.minute||s.finished)throw Error("경기 상태가 변경되었습니다.");
+  for(const k of ["plan","fixture","next","actions","changes","trace","frames","subCount","windows"])s[k]=draft[k];
+  s.selectedOut=s.selectedIn=null;
+  return s;
+ }
+}
 // Hold the committed boundary while the replacement is computed.
 function queueReplacement(s,index,id){
- const result=live.substitute(s,index,id,true);
+ const result=applyReplacement(s,index,id,true);
  if(!result?.then){s.autoRefresh=true;return;}
  s.orderPending=true;
  return result.catch(error=>{s.actionError=error.message||"교체 실패";}).finally(()=>{
   s.orderPending=false;s.autoRefresh=true;
  });
 }
-function fatigueSub(s,cooperative=false){
+function fatigueSub(s,cooperative=false,preview=null){
  if(!s||s.paused&&!s.halftimeBreak||s.finished||s.orderPending||s.minute<5||s.minute%5||s.minute>=90||s.autoChecked===s.minute||s.autoFatigue===false||s.subCount>=live.MAX_SUBS)return;
  s.autoChecked=s.minute;
  const slots=lineup.slots(s.plan.formation),energy=live.fitnessAt(s),level=id=>fitness.value(energy,id);
@@ -4371,6 +4409,7 @@ function fatigueSub(s,cooperative=false){
    const rating=p=>lineup.fit(p,slots[i].position)*p.overall+level(p)*.15;
    const fresh=s.plan.bench.map(id=>byId.get(id)).filter(p=>p&&p.position!=="GK"&&!unavailable.has(p.id)&&level(p.id)>=68&&lineup.fit(p,slots[i].position)>0).sort((a,b)=>rating(b)-rating(a));
    if(!fresh.length)continue;
+   if(preview)return prepareReplacement(preview,i,fresh[0].id,s.minute,true);
    if(s.quick)return live.substitute(s,i,fresh[0].id,true);
    if(cooperative)return queueReplacement(s,i,fresh[0].id);
    live.substitute(s,i,fresh[0].id);
@@ -4772,9 +4811,26 @@ function broadcastAlert(e,visible=null){
  const c=liveEventText(e),label=({goal:"GOAL!",save:"SAVE",miss:"슈팅", "on-target":"유효 슈팅"})[e.type]||"경기";
  node.innerHTML='<div class="broadcast-highlight '+(e.type==="goal"?"goal":"")+'"><b>'+label+'</b><span>'+eventMinute(e)+' · '+c.team+'</span><strong>'+c.message+'</strong></div>';
 }
+function openSubPanel(s){
+ // A stationary sample is already on screen. Never submit it again
+ // while inserting the substitution controls.
+ if(!s.spatialHTML||s.halftimeBreak)return renderLive();
+ const cache=s.spatialHTML;
+ for(const [id,markup] of [["broadcast-manager",liveManagerPanel(s)],["broadcast-controls",broadcastControls(s)]]){
+  const n=el.querySelector("#"+id);
+  if(n&&cache[id]!==markup){n.innerHTML=markup;cache[id]=markup;}
+ }
+ const phase=el.querySelector("#broadcast-score .broadcast-phase");
+ if(phase){phase.innerHTML=broadcastPhaseMarkup(s);cache.phase=broadcastPhaseKey(s);}
+ if(!s.quick)window.FIFOSAI?.warmOrders?.();
+}
 function selectPitchPlayer(id){
  const s=liveSession;if(!s||s.orderPending||s.finished||s.firstKickoffDeadline||s.secondKickoffDeadline||s.halftimeSubs||announcingHalftime(s))return;const idx=s.plan.ids.indexOf(id);if(idx<0)return;
- stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManager="sub";s.uiManagerOpen=true;s.actionError="";if(live.canSub(s)){const red=knownIncidents(s).some(e=>e.playerId===id&&e.type==="red");if(!red){s.selectedOut=idx;s.selectedIn=null;}}renderLive();el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
+ stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManager="sub";s.uiManagerOpen=true;s.actionError="";if(live.canSub(s)){const red=knownIncidents(s).some(e=>e.playerId===id&&e.type==="red");if(!red){s.selectedOut=idx;s.selectedIn=null;}}openSubPanel(s);
+  // Avoid a synchronous reflow of the entire broadcast on the click stack.
+  requestAnimationFrame(()=>{
+   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
+  });
 }
 function scheduleLive(delay){
  stopLiveTimer();if(!liveSession||liveSession.paused||liveSession.finished)return;
@@ -4999,6 +5055,12 @@ function spatialPopup(s,e){
 }
 function spatialNextMinute(s){
  fatigueSub(s,true);if(s.orderPending)return;live.tick(s);if(s.minute===90){s.finished=false;s.paused=false;}
+ // Start the immutable fatigue check two minutes before its boundary.
+ // Always repeat eligibility at the boundary so a card, injury or new
+ // manager instruction invalidates the preview.
+ const at=s.minute+2;
+ if(at%5===0&&at<90&&at!==45&&s.autoFatigue!==false&&s.subCount<live.MAX_SUBS&&window.Worker)
+  fatigueSub({...s,minute:at,spatialProgress:1},true,s);
  s.spatialProgress=0;s.spatialRevealed=0;s.spatialDecisions=0;s.spatialIncidents=0;
 }
 // Bound the animation step at a consequential whistle, including at 45+ and 90+.
@@ -5975,16 +6037,73 @@ function commitLive(){stopLiveTimer();closeFulltime();const s=liveSession;if(!s|
  if(s.cupFinal)crownShow(s.cupFinal,true)
 }
 
+// Keep the pitch, clock, tactical controls and player thumbnails mounted
+// throughout selection. Reorder substitutes without reloading their images.
+function patchSubPanel(s){
+ const node=el.querySelector("#broadcast-manager");
+ if(!node||!s.spatialHTML||!node.querySelector(".broadcast-sub-grid"))return false;
+ const markup=liveManagerPanel(s,true);
+ if(!markup)return false;
+ const next=document.createElement("template");
+ next.innerHTML=markup;
+ const panel=node.querySelector("#broadcast-manager-panel");
+ const lists=panel.querySelectorAll(".broadcast-player-list");
+ const updated=next.content.querySelectorAll(".broadcast-player-list");
+ for(let i=0;i<lists.length;i++){
+  const list=lists[i],index=new Map(Array.from(list.children,b=>[b.dataset.liveIn??b.dataset.liveOut,b]));
+  let pos=0;
+  for(const fresh of updated[i].children){
+   const row=index.get(fresh.dataset.liveIn??fresh.dataset.liveOut);
+   if(!row)return false;
+   if(row!==list.children[pos])list.insertBefore(row,list.children[pos]);
+   pos++;
+   if(row.className!==fresh.className){
+    row.className=fresh.className;
+    row.setAttribute("aria-pressed",fresh.getAttribute("aria-pressed"));
+   }
+   if(row.disabled!==fresh.disabled)row.disabled=fresh.disabled;
+   if(i===1){
+    const info=row.querySelector(".broadcast-player-info"),to=fresh.querySelector(".broadcast-player-info");
+    if(info.textContent!==to.textContent)info.replaceChildren(...to.childNodes);
+    if(row.lastElementChild.textContent!==fresh.lastElementChild.textContent)
+     row.lastElementChild.textContent=fresh.lastElementChild.textContent;
+   }
+  }
+ }
+ panel.querySelector(".broadcast-sub-summary").replaceWith(next.content.querySelector(".broadcast-sub-summary"));
+ panel.querySelector(".sub-review").replaceWith(next.content.querySelector(".sub-review"));
+ panel.querySelector('[data-action="live-sub"]').disabled=next.content.querySelector('[data-action="live-sub"]').disabled;
+ panel.querySelector(".error")?.remove();
+ delete s.spatialHTML["broadcast-manager"];
+ return true;
+}
 function refreshSubSelection(s,focus){
  const lists=()=>Array.from(el.querySelectorAll?.(".broadcast-player-list")||[]);
- const offsets=lists().map(n=>n.scrollTop);
- renderLive();
- lists().forEach((n,i)=>{n.scrollTop=i===1&&focus==="out"?0:offsets[i]||0;});
+ const offsets=focus==="done"?lists().map(n=>n.scrollTop):null;
+ if(focus==="done"&&s.spatialHTML){
+  spatialRefresh(s,true);
+  refreshEventDock(s);
+ }else if(!s.spatialHTML||!patchSubPanel(s))renderLive();
+ if(offsets)lists().forEach((n,i)=>{n.scrollTop=offsets[i]||0;});
+ else if(focus==="out"){const bench=lists()[1];if(bench)bench.scrollTop=0;}
  const target=el.querySelector(focus==="done"?'.broadcast-sub-actions [data-action="live-toggle"]':'[data-live-'+focus+'].active');
- target?.focus?.({preventScroll:true});
+ if(target&&target!==document.activeElement)target.focus?.({preventScroll:true});
 }
 async function handleLive(b){
- const s=liveSession;if(!s||s.orderPending)return;
+ const s=liveSession;if(!s)return;
+ if(s.orderPending){
+  // A second click cannot spend another window. Allow the manager to
+  // return to play immediately while preserving the committed time limit.
+  if(s.applyingSub&&b.dataset.action==="live-toggle"&&s.paused&&!s.halftimeBreak&&
+     s.minute>0&&s.minute!==45&&s.minute<90&&!s.medicalScene&&!s.goalScene&&!s.ruling&&!s.penaltyScene){
+   s.paused=s.uiManagerOpen=false;
+   const manager=el.querySelector("#broadcast-manager");
+   if(manager)manager.replaceChildren();
+   if(s.spatialHTML)s.spatialHTML["broadcast-manager"]="";
+   spatialRefresh(s,true);spatialLoop(s);returnToBroadcast(s);
+  }
+  return;
+ }
  if(b.dataset.matchView)return chooseMatchView(s,b.dataset.matchView);
  if(b.dataset.matchCamera||b.dataset.matchZoom){
   const picker=el.querySelector("#match-camera-picker"),group=picker.querySelector(".match-camera-zoom");
@@ -6063,20 +6182,42 @@ async function handleLive(b){
  }
  if(s.paused&&!s.finished){try{
   if(b.dataset.liveOut!==undefined){const idx=Number(b.dataset.liveOut);if(live.canSub(s)&&Number.isInteger(idx)&&s.plan.ids[idx]){s.selectedOut=idx;s.selectedIn=null;}return refreshSubSelection(s,"out");}
-  if(b.dataset.liveIn){if(live.canSub(s)&&Number.isInteger(s.selectedOut)&&s.plan.bench.includes(b.dataset.liveIn))s.selectedIn=b.dataset.liveIn;return refreshSubSelection(s,"in");}
+  if(b.dataset.liveIn){if(live.canSub(s)&&Number.isInteger(s.selectedOut)&&s.plan.bench.includes(b.dataset.liveIn))s.selectedIn=b.dataset.liveIn;refreshSubSelection(s,"in");
+   if(s.selectedIn&&s.spatialHTML)prepareReplacement(s,s.selectedOut,s.selectedIn,s.minute);
+   return;}
   if(b.dataset.action==="live-sub"){
    s.orderPending=true;
-   try{await live.substitute(s,s.selectedOut,s.selectedIn,true);}
-   finally{s.orderPending=false;}
-   if(liveSession===s)return refreshSubSelection(s,"done");
+   s.applyingSub=!!s.spatialHTML;
+   const panel=el.querySelector("#broadcast-manager-panel");
+   const feedback=panel?.querySelector(".sub-review p");
+   if(feedback)feedback.textContent="선수 교체를 적용하고 있습니다.";
+   panel?.setAttribute?.("aria-busy","true");
+   b.disabled=true;
+   try{await applyReplacement(s,s.selectedOut,s.selectedIn);}
+   finally{
+    s.orderPending=false;
+    delete s.applyingSub;
+    panel?.removeAttribute?.("aria-busy");
+    b.disabled=false;
+   }
+   if(liveSession===s){
+    if(!s.paused){s.autoRefresh=true;return;}
+    return refreshSubSelection(s,"done");
+   }
    return;
   }
  }catch(err){s.actionError=err.message||"감독 지시 실패";return renderLive();}}
  if(b.dataset.speed){const n=Number(b.dataset.speed);if(live.SPEEDS.includes(n)&&!s.finished){s.speed=n;renderLive();}return;}
  switch(b.dataset.action){
  case "live-fatigue":s.autoFatigue=s.autoFatigue===false;try{localStorage.setItem("forza.autoFatigue",s.autoFatigue?"on":"off")}catch{}renderLive();break;
- case "live-manage":case "live-details":if(!s.finished){stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManagerOpen=true;s.uiManager="sub";renderLive();el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});}break;
- case "live-toggle":if(!s.finished){if(s.halftimeBreak)return beginSecondKickoff(s);s.paused=!s.paused;if(!s.paused){s.halftimeBreak=false;s.halftimeDeadline=null;s.uiManagerOpen=false;}s.selectedOut=null;s.selectedIn=null;renderLive();if(!s.paused)returnToBroadcast(s);}break;
+ case "live-manage":case "live-details":if(!s.finished){stopLiveTimer();if(s.halftimeBreak)s.halftimeDeadline=null;s.paused=true;s.uiManagerOpen=true;s.uiManager="sub";openSubPanel(s);
+  // Avoid a synchronous reflow of the entire broadcast on the click stack.
+  requestAnimationFrame(()=>{
+   if(liveSession===s&&s.paused&&s.uiManagerOpen)el.querySelector("#broadcast-manager-panel")?.scrollIntoView?.({block:"nearest",behavior:"auto"});
+  });}break;
+ case "live-toggle":if(!s.finished){
+  if(s.paused&&pendingReplacements.get(s)?.automatic===false)pendingReplacements.delete(s);
+  if(s.halftimeBreak)return beginSecondKickoff(s);s.paused=!s.paused;if(!s.paused){s.halftimeBreak=false;s.halftimeDeadline=null;s.uiManagerOpen=false;}s.selectedOut=null;s.selectedIn=null;renderLive();if(!s.paused)returnToBroadcast(s);}break;
  case "live-save":if(s.finished)commitLive();break;
  case "live-reload":if(s.finished&&s.saveError){stopLiveTimer();stopLivePitch();liveSession=null;state.page="saves";readSaves();render();}break;
  }
@@ -6368,7 +6509,9 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   const record=e.target.closest("[data-record-id]")?.dataset;
   if(record?.recordId)return openRecord(record.recordTeam,record.recordId);
  }
- const b=e.target.closest("button");if(!b||b.disabled)return;if(handlePlayerPlan(b)||handleCompare(b))return;if(b.dataset.leagueGuide){window.FIFOSCoachDialog?.closeForGuide(b);const c=state.page==="dashboard"?state.career:null,code=c?(state.tab==="world"&&state.worldLeague?state.worldLeague.slice(0,3):state.tab==="cups"&&state.cupCode?state.cupCode:c.leagueId.slice(0,3)):state.country||state.league?.slice(0,3)||"ENG";const previous=b.closest("dialog.career-map");if(previous?.open)previous.close();window.FIFOSLeagueGuide?.open({world:c?seasonLeagues(c):leagues,career:c,code,section:b.dataset.leagueGuide,leagueLogo,cupLogo,countryFlag,onContinue:c&&state.tab==="overview"&&FIFOSOnboardingMissions.tourStep(c)===0?()=>el.querySelector('[data-onboard-tour="club"]')?.click():null});return;}if(b.dataset.journeyOffer)return acceptJourney(b);if(b.dataset.legacyInvest)return legacyInvest(b);if(handleCareer9(b)||handleSquadDevelopment(b)||handleDevelopment(b))return;if(b.matches("[data-card-trade-open],[data-card-trade-confirm],[data-pack-open],[data-pack-repeat],[data-ten-confirm],[data-ten-review],[data-market-legend]")&&!(b.dataset.packOpen==="starter"&&state.tab==="packs"&&window.FIFOSOperationsGuide?.packAllowed(state.career))&&!(state.page==="dashboard"&&state.tab==="cards"&&((b.dataset.packOpen&&window.FIFOSPlayerPacks?.freeCount(state.career,b.dataset.packOpen)>0)||((b.dataset.tenReview||b.dataset.tenConfirm)&&window.FIFOSPlayerPacks?.freeCount(state.career,b.dataset.tenReview||b.dataset.tenConfirm)>=10))))return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(state.page==="live")return handleLive(b);if(b.dataset.specialView)return selectSpecialView(b);if(b.dataset.legendary)return legendaryAction(b.dataset.legendary);if(b.dataset.challenger)return challengerAction(b.dataset.challenger);if(b.dataset.hsFilter)return window.ForzaHidden.filter(b);if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(b.dataset.weekTrain&&state.page==="dashboard"&&state.tab==="training"&&state.career){try{const c=state.career,t=byClub(c.clubId);if(state.lineupDirty)throw Error("선발 명단을 먼저 저장하세요.");const trained=details.train(c,t,savedLineup(c,t),state.tactic,detailPlan(c),b.dataset.weekTrain);persistTeam({weeklyTraining:trained.weeklyTraining,tacticalProgress:trained.tacticalProgress,rolePractice:trained.rolePractice,fitness:trained.fitness});}catch(err){state.error=err.message;}render();el.querySelector(".weekly-training")?.scrollIntoView({block:"nearest"});return;}if(handleGrowthAction(b))return;if(handleBulkCard(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
+ const b=e.target.closest("button");if(!b||b.disabled)return;
+ if(state.page==="live")return handleLive(b);
+ if(handlePlayerPlan(b)||handleCompare(b))return;if(b.dataset.leagueGuide){window.FIFOSCoachDialog?.closeForGuide(b);const c=state.page==="dashboard"?state.career:null,code=c?(state.tab==="world"&&state.worldLeague?state.worldLeague.slice(0,3):state.tab==="cups"&&state.cupCode?state.cupCode:c.leagueId.slice(0,3)):state.country||state.league?.slice(0,3)||"ENG";const previous=b.closest("dialog.career-map");if(previous?.open)previous.close();window.FIFOSLeagueGuide?.open({world:c?seasonLeagues(c):leagues,career:c,code,section:b.dataset.leagueGuide,leagueLogo,cupLogo,countryFlag,onContinue:c&&state.tab==="overview"&&FIFOSOnboardingMissions.tourStep(c)===0?()=>el.querySelector('[data-onboard-tour="club"]')?.click():null});return;}if(b.dataset.journeyOffer)return acceptJourney(b);if(b.dataset.legacyInvest)return legacyInvest(b);if(handleCareer9(b)||handleSquadDevelopment(b)||handleDevelopment(b))return;if(b.matches?.("[data-card-trade-open],[data-card-trade-confirm],[data-pack-open],[data-pack-repeat],[data-ten-confirm],[data-ten-review],[data-market-legend]")&&!(b.dataset.packOpen==="starter"&&state.tab==="packs"&&window.FIFOSOperationsGuide?.packAllowed(state.career))&&!(state.page==="dashboard"&&state.tab==="cards"&&((b.dataset.packOpen&&window.FIFOSPlayerPacks?.freeCount(state.career,b.dataset.packOpen)>0)||((b.dataset.tenReview||b.dataset.tenConfirm)&&window.FIFOSPlayerPacks?.freeCount(state.career,b.dataset.tenReview||b.dataset.tenConfirm)>=10))))return;if(b.dataset.ratingView)return ratingView(b);if(b.dataset.accountAction)return accountAction(b);if(state.page==="account"||state.page==="account-import")return;if(state.page==="postmatch"){if(b.dataset.action==="postmatch-next")finishPostmatch();else if(["cards"].includes(b.dataset.tab))finishPostmatch(b.dataset.tab);return;}if(state.page==="match-loading")return;if(state.page==="prematch")return handlePrematch(b);if(b.dataset.specialView)return selectSpecialView(b);if(b.dataset.legendary)return legendaryAction(b.dataset.legendary);if(b.dataset.challenger)return challengerAction(b.dataset.challenger);if(b.dataset.hsFilter)return window.ForzaHidden.filter(b);if(b.dataset.hiddenPlayer)return openHiddenSkills(b);if(b.dataset.weekTrain&&state.page==="dashboard"&&state.tab==="training"&&state.career){try{const c=state.career,t=byClub(c.clubId);if(state.lineupDirty)throw Error("선발 명단을 먼저 저장하세요.");const trained=details.train(c,t,savedLineup(c,t),state.tactic,detailPlan(c),b.dataset.weekTrain);persistTeam({weeklyTraining:trained.weeklyTraining,tacticalProgress:trained.tacticalProgress,rolePractice:trained.rolePractice,fitness:trained.fitness});}catch(err){state.error=err.message;}render();el.querySelector(".weekly-training")?.scrollIntoView({block:"nearest"});return;}if(handleGrowthAction(b))return;if(handleBulkCard(b))return;if(handleCardTransfer(b))return;if(handlePackAction(b))return;state.error="";
  if(state.page==="dashboard"&&state.tab==="overview"&&window.FIFOSCoachAdvice&&(b.dataset.coachAdviceDismiss||b.hasAttribute("data-coach-advice-reset")||b.dataset.coachAdviceGo)){
   const A=window.FIFOSCoachAdvice,c=state.career;
   if(b.dataset.coachAdviceGo==="condition"){

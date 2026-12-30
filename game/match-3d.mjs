@@ -18,8 +18,8 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3-faceuv1-headwrap2-fra-lower-live1-ita34live2-ger34live1';
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
-import {strikePose,resetStrike} from './strike-pose.mjs?v=skills50r2-motion5b';
-import {contactPose,resetContact} from './contact-pose.mjs?v=motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {strikePose,resetStrike} from './strike-pose.mjs?v=motion6-skills50r2-motion5b';
+import {contactPose,resetContact} from './contact-pose.mjs?v=motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
@@ -775,6 +775,7 @@ export async function mount(host,{onSelect,onError,colors,model:opening,quality=
  function backOff(now){
   if(!auto)return;
   recoverUntil=now+2200;highQuality=false;
+  // Apply the reduction only after the previous GPU fence has cleared.
   if(!ordinaryRatio&&!fallbackGPU){
    const lower=Math.min(pixelRatio*.81,renderBudget(width,true));
    const next=Math.max(Math.min(pixelRatio,420/width),lower);
@@ -1094,6 +1095,11 @@ function applyConstants(avatar,constants){
    if(window.cancelIdleCallback)window.cancelIdleCallback(fitHandle);else clearTimeout(fitHandle);
   }
   pendingLooks.clear();
+  lastInput=null;lastModel=null;
+  for(const slot of players){
+   if(slot.faceGeometry)slot.faceGeometry=null;
+   slot.look=null;
+  }
   supply?.dispose();supply=null;
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
@@ -1143,7 +1149,7 @@ function applyConstants(avatar,constants){
   surface.height=Math.max(1,Math.floor(height*pixelRatio));
   // Request a hardware context first. A denied request has allocated
   // no drawing buffer, so the same canvas can retry without MSAA.
-  const attrs={alpha:false,antialias:initial.antialias&&!compact,powerPreference:'high-performance'};
+  const attrs={alpha:false,antialias:!auto&&initial.antialias&&!compact,powerPreference:'high-performance'};
   let context=surface.getContext('webgl2',{...attrs,failIfMajorPerformanceCaveat:true});
   if(!context){
    compact=auto=true;
@@ -1497,7 +1503,7 @@ function applyConstants(avatar,constants){
  function refreshPaused(){
   // Coalesce portrait loads and resize notifications into one paused draw.
    cancelAnimationFrame(resizeFrame);
-   resizeFrame=requestAnimationFrame(()=>{if(!disposed&&!host.hidden&&lastInput?.options.paused)draw(lastInput.model,{...lastInput.options,forceFrame:true});});
+   resizeFrame=requestAnimationFrame(()=>{if(!disposed&&!host.hidden&&lastInput?.options.paused)draw(lastInput.model,{...lastInput.options,now:performance.now(),forceFrame:true});});
  }
   const viewProjection=new T.Matrix4(),playerFrustum=new T.Frustum(),playerBounds=new T.Box3();
   const rigEye=new T.Vector3(),rigAim=new T.Vector3(),rigRotation=new T.Quaternion();
@@ -1670,6 +1676,11 @@ function applyConstants(avatar,constants){
   function draw(model,options={}){
    const {ownHome=true,clock=0,now=performance.now(),paused=false,forceFrame=false,save=null,celebration=null}=options;
    if(disposed||!model||document.hidden||host.hidden)return;
+   // An idle callback may have requested another paused portrait while
+   // the prior draw is still in flight. Never stack uploads or readbacks.
+   if(forceFrame&&paused&&lastInput?.options.paused&&waitingGPU(now)){
+    lastInput={model,options};refreshPaused();return;
+   }
    const pk=model.penalty,staging=pk?.staging?pk.elapsed:null;
    const cheer=options.medical?1+options.medical.ms:celebration?.elapsedMs||0,sameClock=lastClock===clock&&lastCheer===cheer&&lastStaging===staging;
    // Referee decisions hold the exact play sample for readability. Give
@@ -1681,13 +1692,17 @@ function applyConstants(avatar,constants){
    const lensChanged=camera.zoom!==lens;
    if(!force&&!forceFrame&&((paused||lastInput?.model===model)&&sameClock&&!lensChanged||now-lastDraw<15))return;
    if(!force&&!forceFrame&&!paused&&waitingGPU(now))return;
+   // When returning from a user pause the last draw belongs to the
+   // previous interval. Keep full wall-clock gaps during active play.
+   if(lastInput?.options.paused&&!paused)metricAt=0;
    const drawStarted=performance.now();
    const recoveringGPU=auto&&drawStarted<recoverUntil;
+   // Spend at most one live frame on a new face or jersey during recovery.
    if(pendingLooks.size){
     const deadline=performance.now()+2;
     for(const [slot,apply] of pendingLooks){
      pendingLooks.delete(slot);apply();
-     if(recoveringGPU||compact||performance.now()>=deadline)break;
+     if(recoveringGPU||compact||options.orderPending||performance.now()>=deadline)break;
     }
     if(paused&&pendingLooks.size)refreshPaused();
    }
@@ -1702,7 +1717,7 @@ function applyConstants(avatar,constants){
    // Enter the existing close-up resolution before its first texture
    // or mesh upgrade, rather than combining both GPU costs at 450 ms.
    const groupShot=celebration&&mode!=='wide'&&mode!=='goal';
-   if(auto&&!graphicsFault&&(groupShot||clock<=clearUntil)){
+   if(auto&&!graphicsFault&&!recoveringGPU&&(groupShot||clock<=clearUntil)){
     // Change once on entry. No successive scale changes during the wall,
     // the run-up, or the held VAR/result pictures.
     ordinaryRatio||=pixelRatio;

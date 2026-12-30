@@ -34,6 +34,9 @@ export function strikePose(slot,strike,duel,scale,plantIK=false){
  const brace=ramp(fake&&!strike?-.245:pass?-.23:-.31,-.085,plantTime)*(1-ramp(.048,pass?.20:.28,plantTime));
  const load=ramp(fake?-.245:-.39,-.17,t)*(1-ramp(-.14,.004,t));
  const follow=mix*ramp(-.018,.125,t)*(1-ramp(.16,.435,t));
+ // The hip turns first. The shin and chest finish later, especially
+ // when driving across goal after a sprint.
+ const recoil=mix*ramp(.015,.158,t)*(1-ramp(.17,.435,t));
  const power=!!(strike?.longRange||strike?.farDrive);
  const curl=!!strike?.curl;
  const bend=(power?.18:pass?.078:.128)*brace;
@@ -42,7 +45,12 @@ export function strikePose(slot,strike,duel,scale,plantIK=false){
  j[6].rotateZ(-sign*brace*(curl?.105:.057));
  j[7].rotateY(sign*((power?.255:.14)*load-(curl?.32:.155)*follow));
  if(!plantIK)j[sign>0?9:8].rotateZ(-sign*(brace*(power?.27:.15)+.13*follow));
- j[10].rotateY(sign*(.16*follow-.09*load));
+ j[10].rotateY(sign*(.16*recoil-.09*load));
+ if(!fake&&!pass){
+  j[7].rotateX((strike.farDrive?.115:curl?.046:.028)*recoil);
+  j[6].rotateZ(sign*(curl?.115:.065)*recoil);
+  j[10].rotateX(-.065*recoil);
+ }
  if(fake){
   // A checked swing never samples the impact frame. Tuck the heel,
   // arrest the shin and open the instep into the selected exit.
@@ -53,6 +61,8 @@ export function strikePose(slot,strike,duel,scale,plantIK=false){
   j[k+2].quaternion.slerp(q.setFromAxisAngle(axis,-1.72),check);
   j[k+2].rotateY(-duel.exit*.63*hook);
   j[7].rotateX(.19*hook);
+  j[6].rotateZ(duel.exit*(.13*check-.245*hook));
+  j[10].rotateY(-duel.exit*.15*check);
   j[7].rotateY(duel.exit*.28*hook);
  }else if(pass){
   // Ground split passes open the ankle and push straight through.
@@ -60,14 +70,16 @@ export function strikePose(slot,strike,duel,scale,plantIK=false){
   const open=strike.loft?.14:.42;
   j[k].rotateX(.095*load-(strike.loft?.11:.045)*follow);
   j[k+2].rotateY(sign*open*brace);
-  j[k+1].rotateX((strike.loft?.14:.042)*follow);
+  j[k+1].rotateX((strike.loft?.14:.042)*recoil);
+  j[7].rotateY(sign*(strike.loft?.08:.14)*recoil);
+  j[k+2].rotateX((strike.loft?-.09:.05)*recoil);
   j[6].rotateX((strike.loft?-.11:.085)*brace);
  }else{
   if(power){
    j[k].rotateX(.22*load-.18*follow);
-   j[k+1].rotateX(.30*load+.19*follow);
+   j[k+1].rotateX(.30*load+.19*recoil);
    j[k+2].rotateX(-.13*brace);
-   j[7].rotateX(.16*follow-.065*load);
+   j[7].rotateX(.16*recoil-.065*load);
   }
   if(curl){
    j[k].rotateZ(sign*(.12*load-.22*follow));

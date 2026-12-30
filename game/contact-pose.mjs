@@ -163,8 +163,23 @@ export function contactPose(slot,challenge,sliding,falling,scale){
  bend(rig.head,a[2]+(b[2]-a[2])*u,w);
  poseSide(mirror?rig.left:rig.right,3,a,b,u,pitch,w,-.08*side,side);
  poseSide(mirror?rig.right:rig.left,9,a,b,u,pitch,w,.13*side,side);
+ if(flying){
+  // Keep sight of the dipping ball. The neck recoils after contact
+  // and the shoulders come forward to meet the ground before the hips.
+  const tuck=smooth(.01,.105,age)*(1-smooth(.12,.32,age))*w;
+  const hands=smooth(.08,.24,age)*(1-smooth(.29,.49,age))*w;
+  rig.head.rotateX(.14*tuck);
+  rig.chest.rotateX(.07*tuck);
+  rig.left[3].rotateX(-.14*hands);rig.right[3].rotateX(-.14*hands);
+  rig.left[4].rotateX(.12*hands);rig.right[4].rotateX(.12*hands);
+ }
  if(bank||flank){
-  rig.chest.rotateY(side*(.35*bank+.58*flank)*w);
+  // Hips meet the turf ahead of the upper body. The tucked shoulder
+  // rolls through the block, then unwinds before the recovery step.
+  const settle=smooth(.27,.47,t)*(1-smooth(.48,.72,t));
+  rig.chest.rotateY(side*(.35*bank+.58*flank+.09*settle)*w);
+  rig.spine.rotateZ(-side*.075*settle*w);
+  rig.head.rotateY(-side*.13*settle*w);
   rig.head.rotateZ(-side*(.32*bank+.23*flank)*w);
   const braceArm=mirror?rig.left:rig.right;
   braceArm[3].rotateZ(side*-.06*bank*w);
