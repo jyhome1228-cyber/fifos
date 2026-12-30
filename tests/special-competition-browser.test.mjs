@@ -61,12 +61,18 @@ try{
  await page.locator('#manager').fill('스페셜 대회 QA');
  await button('프로필 선택');
  await page.getByRole('button',{name:/마커스 휘트필드/}).click();
- await button('감독 선택 완료');
+ await click('[data-action="next"]');
  await page.locator('[data-club]').first().waitFor({timeout:30000});
  assert.equal(await page.evaluate(()=>state.league),'ENG3');
- await page.getByRole('button',{name:/애슈본 FC/}).click();
- await button('이 구단 선택');
- await button('커리어 시작');
+ const club=page.locator('[data-club]').filter({hasText:'애슈본 FC'});
+ for(let i=0;i<30&&await club.getAttribute('aria-pressed')!=='true';i++){
+  if(await club.isVisible())await club.click({timeout:3000}).catch(()=>{});
+  if(await club.getAttribute('aria-pressed')==='true')break;
+  await page.locator('[data-orbit-kind="club"] [data-orbit-move="1"]').click();
+ }
+ assert.equal(await club.getAttribute('aria-pressed'),'true');
+ await click('[data-action="next"]');
+ await click('[data-action="start"]');
  await page.locator('.sp-hub-grid .sp-hub-card').first().waitFor({timeout:45000});
  assert.equal(await page.locator('.sp-hub-grid .sp-hub-card').count(),2);
  const trophies=await page.locator('.sp-hub-trophy').evaluateAll(async images=>Promise.all(images.map(async image=>{await image.decode();const r=image.getBoundingClientRect();return {src:image.src,width:r.width,height:r.height,natural:image.naturalWidth};})));

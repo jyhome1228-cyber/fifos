@@ -12,14 +12,14 @@ const checkpoint=()=>writeFileSync(dir+'/special-live-report.json',JSON.stringif
 page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin==='https://forzaeleven.com')report.failed.push([r.status(),new URL(r.url()).pathname])});
 const click=s=>page.locator(s).first().click({timeout:45000});
 async function dismiss(){for(let i=0;i<8;i++){const d=page.locator('dialog[open]').last();if(!await d.count())break;const b=d.locator('[data-onboard-tour="done"],.coach-tour-close,[data-dismiss],button[value="cancel"],button[value="ok"],[data-action="dismiss"]').first();if(await b.isVisible())await b.click({timeout:4000}).catch(()=>{});else await d.evaluate(e=>e.close()).catch(()=>{});await page.waitForTimeout(150)}}
-async function reopen(){await page.goto('https://forzaeleven.com/game/?qa=gerpromotion1',{waitUntil:'domcontentloaded',timeout:120000});const local=page.locator('[data-account-action="local"]');await local.or(page.locator('.career-slot-open[data-save]')).first().waitFor({timeout:120000});if(await local.isVisible())await local.click();await click('.career-slot-open[data-save]');await page.waitForFunction(()=>state.career?.leagueId==='GER3',null,{timeout:45000});await dismiss()}
+async function reopen(){await page.goto('https://forzaeleven.com/game/?qa=gerpromotion-'+Date.now(),{waitUntil:'domcontentloaded',timeout:120000});const local=page.locator('[data-account-action="local"]');await local.or(page.locator('.career-slot-open[data-save]')).first().waitFor({timeout:120000});if(await local.isVisible())await local.click();await click('.career-slot-open[data-save]');await page.waitForFunction(()=>state.career?.leagueId==='GER3',null,{timeout:45000});await dismiss()}
 try{
- await reopen();assert(await page.evaluate(()=>[...document.scripts].some(s=>s.src.includes('gerpromotion1'))),'deployment marker absent');
+ await reopen();assert(await page.evaluate(()=>[...document.scripts].some(s=>s.src.includes('gerpromotion'))),'deployment marker absent');
  const q=await page.evaluate(()=>{const c=state.career;return {id:c.id,season:c.season,round:c.round,club:c.clubId,cl:FIFOSStarChallengerLeague.eligibility(c),leg:FIFOSLegendaryLeague.eligibility(c),free:FIFOSPlayerPacks.freeCount(c,'star-challenger'),history:c.specialPacks?.history?.length||0}});
  assert(q.cl.canEnter&&q.cl.rank===2);assert(!q.leg.canEnter);report.qualification=q;log('qualification',q);
  // View the actual world overview so the missing NED trophy fallback is requested normally.
  await page.evaluate(()=>{state.page='dashboard';state.tab='world';state.worldLeague=state.career.leagueId;render()});await page.waitForTimeout(1500);
- await page.evaluate(()=>{state.page='dashboard';state.tab='challenger';render()});
+ await page.evaluate(()=>{state.page='dashboard';state.tab='overview';render()});await click('.sp-hub-card[data-tab="challenger"]');
  await click('[data-challenger="enter"]');await click('[data-challenger="play"]');
  await click('[data-match-view="2d"]');await click('[data-action="prematch-next"]');await click('[data-action="prematch-next"]');await click('[data-action="prematch-kickoff"]');await click('[data-speed="4"]');log('kickoff');
  for(let i=0;i<160&&!await page.locator('#postmatch-heading').count();i++){
