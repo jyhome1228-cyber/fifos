@@ -23,7 +23,7 @@ for(const [club,ps] of Object.entries(index))for(const slot of Object.keys(ps)){
  for(const name of ["drain","injury","learning"]){const n=T[name](p);summary[name][0]=Math.min(n,summary[name][0]);summary[name][1]=Math.max(n,summary[name][1]);}
  summary.profiles++;
 }
-assert.equal(summary.profiles,8118);
+assert.equal(summary.profiles,8982);
 assert.ok(summary.maxAttribute<=2.601);assert.ok(summary.maxPositive<=6.001);
 assert.ok(summary.injury[0]>=.82&&summary.injury[1]<=1.35);assert.ok(summary.learning[0]>=.90&&summary.learning[1]<=1.12);
 console.log("Catalog envelope",JSON.stringify(summary));

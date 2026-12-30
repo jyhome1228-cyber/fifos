@@ -793,6 +793,13 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
   });
   const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  // The marker can lose balance between samples. Start at the actual
+  // change of direction and finish on the same recovery step as the press.
+  const check=b.recovery||a.recovery;
+  if(check&&!restart&&!e&&ball.carrierId!==check.id){
+   const age=check.age+(at-(b.recovery?b:a).step)*.1;
+   if(age>=0&&age<.62)model.recovery={...check,age};
+  }
   // A reception can fall halfway between two camera samples. Only expose it
   // once playback actually reaches the touch, including at the minute boundary.
   const touch=next.passTouch && at+1e-7>=next.step-Math.round(next.passTouch.age*10)?next.passTouch:a.passTouch;

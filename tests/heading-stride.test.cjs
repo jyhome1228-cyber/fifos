@@ -19,7 +19,9 @@ function attack(dir,seed){
 test('a cross must reach a different player in the box before a header can score',()=>{
  for(const dir of [1,-1]){
   let crosses=0,headers=0,goals=0;
-  for(let i=0;i<64;i++){
+  // Headers on target are rare. Cover both a missed attempt and a
+  // genuine scored header from each side without forcing either result.
+  for(let i=0;i<512;i++){
    const {timeline,frames,winger,striker}=attack(dir,'delivery-'+i);
    const delivery=frames[0].find(t=>t.trail?.cross&&!t.trail.restart);
    if(delivery)crosses++;
@@ -34,7 +36,10 @@ test('a cross must reach a different player in the box before a header can score
    assert.equal(event.playerId,striker.id);
    assert.equal(event.crosserId,winger.id);
    const session={frames,team:home,opponent:away,ownHome:true,fixture:{report:{timeline}}};
-   const frame=FIFOSPitch.spatialFrame(session,1,contact.time/(S.STEPS*S.DT),{});
+   // The replay uses the swept contact within a skipped tick, while
+   // contacts at a recorded sample stay locked to that sample.
+   const early=Math.round(contact.age/S.DT)%S.STRIDE?contact.early:0;
+   const frame=FIFOSPitch.spatialFrame(session,1,(contact.time-early)/(S.STEPS*S.DT),{});
    assert.ok(frame.release?.header);
    assert.ok(Math.abs(frame.ball.height/4-contact.height)<1e-5);
    assert.ok(Math.hypot(frame.ball.x-contact.x,frame.ball.y-contact.y)<1e-5);

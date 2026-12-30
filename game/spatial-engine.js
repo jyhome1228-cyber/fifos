@@ -773,9 +773,12 @@
   // Retain immutable event lists between changes, without allocating a filtered list per sample.
   if(w.skillEvents?.length&&w.time-w.skillEvents[0].time>=2.4)
    w.skillEvents=w.skillEvents.filter(e=>w.time-e.time<2.4);
+  const missed=w.missed;
+  const recovery=missed?.runner&&!w.restart&&b.owner!==missed.id&&
+   w.time-missed.time<.62?{...missed,age:w.time-missed.time}:null;
   const badges=w.skillEvents;
   if(!badges?.length)w.skillEvents=null;
-  return {...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
+  return {...(recovery?{recovery}:{}),...(badges?.length?{badges,badgeClock:w.time}:{}),...(w.claim?{claim:{event:w.claim,seconds:w.time-w.claim.time}}:{}),
    // lastPass is set only when a different teammate controls a legal pass.
    ...(w.lastPass && w.lastPass.to===b.owner && w.lastPass.restart!=="throw" && w.time-w.lastPass.time<.4
     ?{passTouch:{time:w.lastPass.time,age:w.time-w.lastPass.time}}:{}),
@@ -1020,6 +1023,12 @@
   const f=w.ball.flight;
   f.curl=amount;w.lastStrike.curl=amount;
  }
+ // Lofted open-play crosses bend later than driven balls. The
+ // normalized cubic peaks at u=1/sqrt(3), returning to the target
+ // at u=1. Keeper forecasts and live collisions use the same curve.
+ function crossBend(f,u){
+  return f.curl*(f.lateBend?1.5*Math.sqrt(3)*u*(1-u*u):4*u*(1-u));
+ }
  // An isolated midfielder with a marker already closing can lay the
  // ball off instead of committing to a late feint without any support.
  function isolatedPivot(p,w){
@@ -1201,7 +1210,15 @@
   // Mix driven volleys with lofted headers on the same open run.
   const driven=len<28&&q.vx*d>.35&&clearSpace(point,opponents)>1.85&&rng()<(q.row===2?.83:.63);
   const travelTime=driven?clamp(len/21,.72,1.05):clamp(len/18,1.05,2.05);
-  kick(w,p,point,"pass",rng,{origin,receiver:q.id,travelTime,targetHeight:driven?.72:1.84,cross:true,loft:true});
+  kick(w,p,point,"pass",rng,{origin,receiver:q.id,travelTime,targetHeight:driven?.72:1.84,cross:true,loft:true,lateBend:!driven});
+  // An inside-foot cross bends in opposite directions from either wing.
+  const spin=p.preferredFoot==="L"?-1:p.preferredFoot==="R"?1:near*d;
+  // A controlled delivery carries more spin. Use the actual
+  // cross-field component and flight time for the lateral movement.
+  const control=clamp(.06+skillDelta(p.pass+crossBoost)*.0005,.05,.073);
+  const bendM=Math.abs(w.ball.vy)*travelTime*travelTime*control;
+  bend(w,near*spin*clamp(bendM,.28,2.2));
+  w.lastStrike.foot=spin<0?"L":"R";
   w.phase="측면 크로스";
   return true;
  }
@@ -1492,7 +1509,14 @@
     const fooled=clamp(.20+.20*closing+.19*lean+skillDelta(p.dribble,q.def)*.007+.22*affinity(p,"flair"),.07,.77);
     if(styleRoll(w,p,"plant"+q.id)<fooled){
      const yaw=Math.atan2(-p.dir*.65,-move.side);
-     w.missed={id:q.id,time:w.time,yaw,strength:.55};
+     // Reuse the decision that actually took this player out of the
+     // press. Measure the momentum committed to the decoy shoulder.
+     // A checked stride is distinct from a wet-pitch fall or a tackle.
+     const lateral=Math.max(0,-q.vy*move.side);
+     const load=clamp(.13+.22*closing+.12*lateral+.19*clamp((3.6-distance(q,p))/2,0,1),0,1);
+     const stumble=lateral>2.5&&load>.72;
+     w.missed={id:q.id,time:w.time,yaw,strength:.55,runner:p.id,
+      load,exit:move.side,kind:stumble?"stumble":"wrong-foot"};
      q.think=0;
     }
    }
@@ -1577,7 +1601,7 @@
   let x=b.x+b.vx*span,y=b.y+b.vy*span;
   if(f.curl){
    const u=clamp((y-f.origin.y)/(f.point.y-f.origin.y||1),0,1);
-   x+=f.curl*4*u*(1-u)-(f.offset||0);
+   x+=crossBend(f,u)-(f.offset||0);
   }
   const depthToGoal=depth({x},p.dir);
   // A far post run through bodies costs more than a straight step out.
@@ -2705,6 +2729,7 @@
    // Aim a nod down or across the goal. Flight still has to beat the
    // defence, goalkeeper and bar, including any offside review.
    const b=w.ball,t=distance(origin,point)/Math.hypot(b.vx,b.vy)*1.015;
+   w.lastStrike.pace=Math.hypot(b.vx,b.vy);
    const target=clamp(.75+(rng()+rng()-1)*(1.52-skillDelta(p.physical)*.012),.08,2.65);
    b.vz=clamp((target-b.z)/Math.max(.12,t)+4.9*t,-4.2,4.6);
   }
@@ -2868,9 +2893,8 @@
    const cross=f.kind==="pass",axis=cross?"y":"x",lateral=cross?"x":"y";
    const span=f.point[axis]-f.origin[axis];
    const u=clamp((b[axis]-f.origin[axis])/(span||1),0,1);
-   // Delay peak bend slightly for an inside-foot finish. Keep crosses
-   // on the original curve used by the aerial interception forecast.
-   const offset=f.curl*4*u*(1-u)*(cross?1:.82+.36*u);
+   // Keep the aerial forecast and the actual pass on the same arc.
+   const offset=cross?crossBend(f,u):f.curl*4*u*(1-u)*(.82+.36*u);
    b[lateral]+=offset-(f.offset||0);f.offset=offset;
   }
  }
@@ -3193,8 +3217,10 @@
    // Allow ordinary shoulder contact and ball-first tackles to stay live.
    // Heavy contact, a late leg in the box and keeper collisions retain
    // their separate rules. A sustained press is not a series of fouls.
-   // A marker peeling away from the carrier has little chance of making contact.
-   const contactRisk=!inArea&&approach<.1&&pressure>1.5?.05:ballFirst?(inArea?.22:.20):shoulder?(inArea?.4:.25):pressure>1.65&&approach<1.25?.12:
+   // A trailing boot can catch a dribbler only if the marker can
+   // reach either the runner or the ball during the next step.
+   const outOfReach=threat&&!inArea&&pressure>1.5&&Math.abs(owner.y-threat.y)>reach+Math.abs(owner.vy-threat.vy)*DT&&gap>reach;
+   const contactRisk=outOfReach?0:!inArea&&approach<.1&&pressure>1.5?.05:ballFirst?(inArea?.22:.20):shoulder?(inArea?.4:.25):pressure>1.65&&approach<1.25?.12:
     approach>3.8&&gap>pressure+.25?(inArea?1.25:2.15):inArea?1:behind||approach>1.25?1.34:.76;
    if(balanced&&threat&&(threat.row?pressure<(inArea?(lateLeg?1.78:1.4):2.24):lateKeeper)&&owner.hold>.18&&index<=STEPS-whistleSteps&&w.foulMinute!==minute&&w.time-(w.lastFoul??-100)>2.8&&(![45,90].includes(minute)||index<STEPS-20)&&rng()<(lateRisk||rate(foulChance*(inArea||ballFirst||shoulder||approach<1.25&&pressure>1.65?1:1.65)*contactRisk*(lateLeg ? clamp(1.55+(approach-1.25)*.23,1.55,2.55) : behind && breakawayFoul(w,owner,threat) ? .16 : behind ? 1.23 : 1)))){
     whistle(w,owner,threat,minute,index,rng,incidents,decisions,policy);
@@ -3272,7 +3298,12 @@
    if(!chance.one&&!chance.through){
     if(!driving&&chance.d>19&&personalPass(w,owner,mates,opp,rng,shotDist,pressure))return;
     if(w.lastPass?.wall&&shotDist<87&&combine(w,owner,mates,opp,rng,shotDist,pressure))return;
-    if(shotDist>70&&shotDist<102&&chance.dy>13&&owner.hold>=.4&&owner.hold<(wing(owner)&&shotDist>80?2.1:1.2)&&
+    // A winger can deliver on the stride after beating a marker,
+    // even when the initial crossing window closed during the duel.
+    const trail=owner.duelTrail;
+    const escaped=trail&&wing(owner)&&shotDist>80&&owner.hold>=2.1&&owner.hold-trail.hold<1.95&&
+     !transferring&&pressure>1.7&&beatMarker(owner,trail,opp.find(q=>q.id===trail.marker));
+    if(shotDist>70&&shotDist<102&&chance.dy>13&&owner.hold>=.4&&(owner.hold<(wing(owner)&&shotDist>80?2.1:1.2)||escaped)&&
        rng()<rate(clamp((shotDist>84&&chance.dy>17?.40:.46)+affinity(owner,"delivery")*.11,.40,.58))&&openCross(w,owner,mates,opp,rng))return;
     if(!driving&&(!w.lastPass?.wall||w.time-w.lastPass.time>1.8)&&shotDist<85&&combine(w,owner,mates,opp,rng,shotDist,pressure))return;
    }

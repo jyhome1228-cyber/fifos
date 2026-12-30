@@ -87,7 +87,7 @@ export function resetFieldBalance(slot){
 }
 export function hasFieldBalance(slot){return !!fieldRigs.get(slot)?.continuous;}
 export function clearFieldBalance(slot){resetFieldBalance(slot);const rig=fieldRigs.get(slot);if(rig)rig.continuous=false;}
-export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,bank=0,quick=false,placed=false,weight=1,dt,fresh=false}={}){
+export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,bank=0,quick=false,placed=false,leftFoot=false,weight=1,dt,fresh=false}={}){
  resetFieldBalance(slot);
  const strike=mode==='pass'||mode==='shot',receive=mode==='receive';
  const valid=strike||receive||mode==='dribble';
@@ -111,11 +111,10 @@ export function fieldBalancePose(slot,mode,{age=0,speed=0,phase=0,drive=0,cut=0,
  const {bones,saved}=rig;
  bones.forEach((b,i)=>saved[i].copy(b.quaternion));rig.active=true;
  for(let i=0;i<=3;i+=3){
-  const side=i===0?-1:1,opposite=side===1;
+  const side=i===0?-1:1,opposite=side===(leftFoot?-1:1);
   let x,y,z,twist;
   if(strike){
-   // The left arm counterbalances the right kicking foot; the right arm
-   // follows through rather than mimicking the left. Quick passes are compact.
+   // Open the arm opposite the striking boot, keeping quick passes compact.
    x=(opposite?.16:.10)+power*(opposite?.30:.13)*(1-.48*follow);
    y=-(opposite?.34:.40)+power*(opposite?.19:.12)*impact;
    z=opposite?-.12+power*.31*follow:.19-power*.33*impact;

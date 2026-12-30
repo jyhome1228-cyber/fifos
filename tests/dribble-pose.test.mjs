@@ -146,3 +146,46 @@ test('instep meets the back of the ball with either foot, and the original gait 
   assert.ok(slot.dribbleRig.legs.every(l=>!l.pinned),'no inherited foot plant after a turnover');
  }
 });
+
+test('inside cut keeps either plant grounded while the hips pivot over a bent knee',()=>{
+ // The first step after a stop turns the hips ~82 degrees over 0.2s.
+ const dt=1/60,scale=1.16;
+ for(const side of [-1,1]){
+  const k=side===1?1:0,foot=feet[k],knee=foot.parent,hip=knee.parent,pelvis=hip.parent;
+  let pin,previous,previousPelvis;
+  const start=.169+.5*k;
+  avatar.scale.setScalar(scale);
+  for(let i=0;i<=12;i++){
+   const t=i/12,yaw=side*(.22+1.43*t);
+   slot.phase=start+.16*t+.039*t*t;
+   slot.runSpeed=.78+1.12*t;
+   root.position.set(side*(.24*t+.094*t*t),.004,-.10*t);
+   root.rotation.y=yaw;
+   avatar.rotation.set(.06,0,-side*.03);
+   stride(slot.phase,slot.runSpeed);
+   const body=pelvis.position.clone(),origin=root.position.clone();
+   dribblePose(slot,{enabled:true,dt,scale,fresh:i===0});
+   root.updateMatrixWorld(true);
+   const point=skin.getVertexPosition(boots[k],new T.Vector3()).applyMatrix4(skin.matrixWorld);
+   if(!pin)pin=point;
+   assert.ok(dist(pin,point)<.045,'side '+side+' frame '+i+' slip '+dist(pin,point));
+   assert.ok(point.y>-.008&&point.y<.022);
+   assert.ok(pelvis.position.distanceTo(body)<.097);
+   if(previous){
+    assert.ok(pelvis.position.distanceTo(previousPelvis)<.027);
+    [foot,knee,hip].forEach((part,j)=>assert.ok(part.quaternion.angleTo(previous[j])<.69));
+   }
+   previous=[foot,knee,hip].map(part=>part.quaternion.clone());
+   previousPelvis=pelvis.position.clone();
+   const pose=snapshot();
+   resetDribble(slot);
+   assert.deepEqual(pelvis.position,body);
+   assert.deepEqual(root.position,origin);
+   dribblePose(slot,{enabled:true,dt:0,scale});
+   assert.deepEqual(snapshot(),pose);
+   assert.deepEqual(pelvis.position,previousPelvis);
+   resetDribble(slot);
+  }
+  dribblePose(slot,{enabled:false});
+ }
+});

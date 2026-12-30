@@ -46,7 +46,10 @@ try{
  await page.locator('[data-club]').first().waitFor({timeout:45000});
  await page.locator('[data-club]').first().click();
  await text('이 구단 선택');await text('커리어 시작');
- for(const step of ['club','squad','lineup','match'])await click('[data-onboard-tour="'+step+'"]');
+ // The current first-career dashboard provides non-blocking guidance.
+ await page.locator('.focus-home').waitFor({timeout:60000});
+ assert.equal(await page.locator('dialog.coach-tour-dialog[open]').count(),0,'Onboarding must not block first kickoff');
+ assert.equal(await page.evaluate(()=>state.career?.leagueId),'ENG3');
  await page.locator('[data-action="simulate"]').first().waitFor({timeout:60000});
  assert.equal(await page.evaluate(()=>accountMode),'local');
  // Verify the live browser uses the same versioned artwork record for

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader,cloneSkeleton} from '../game/3d-test/vendor/three-runtime.mjs';
-import {duelPose,resetDuel} from '../game/duel-pose.mjs';
+import {duelPose,resetDuel,recoveryPose} from '../game/duel-pose.mjs';
 import {advanceRun} from "../game/match-3d.mjs";
 import {refineGaits} from '../game/gait-pose.mjs';
 
@@ -105,3 +105,20 @@ assert.deepEqual(rotations(slot.avatar),exit);
 resetDuel(slot);
 assert.deepEqual(rotations(slot.avatar),base);
 console.log('PASS: GLB shoulder contact, turn recovery, stride and replay restoration at three camera scales');
+
+// The reaction is layered over a stride. It must not drag either leg,
+// repeat the twist on pause or leave a roll on the first recovery frame.
+for(const heading of [Math.PI/2,-Math.PI/2])for(const side of [-1,1]){
+ const q={age:.15,kind:'stumble',load:.95,exit:side};
+ const left=bone('footL').getWorldPosition(new T.Vector3()),right=bone('footR').getWorldPosition(new T.Vector3());
+ recoveryPose(slot,q,heading);
+ const roll=rotations(slot.avatar);
+ assert(roll.every(Number.isFinite));
+ assert(bone('head').quaternion.angleTo(oldHead)>.18);
+ assert(left.distanceTo(bone('footL').getWorldPosition(new T.Vector3()))<1e-6);
+ assert(right.distanceTo(bone('footR').getWorldPosition(new T.Vector3()))<1e-6);
+ recoveryPose(slot,q,heading);
+ assert.deepEqual(rotations(slot.avatar),roll);
+ recoveryPose(slot,{...q,age:.62},heading);
+ assert.deepEqual(rotations(slot.avatar),base);
+}

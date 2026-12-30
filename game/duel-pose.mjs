@@ -89,6 +89,37 @@ export function duelPose(slot,contact,p,players,heading,turn=0){
  arm(right,elbowR,-1,lateral,load,armLoad);
 }
 
+// A fooled marker takes a checking step into the decoy, follows the
+// real exit with the eyes and only then brings the shoulders around.
+// The running rig still controls both boots. Never move the root.
+export function recoveryPose(slot,cue,heading){
+ resetDuel(slot);
+ const age=cue.age;
+ if(!(age>0&&age<.62))return;
+ const plant=smooth(0,.13,age)*(1-smooth(.14,.41,age));
+ const turn=smooth(.14,.36,age)*(1-smooth(.38,.62,age));
+ const look=smooth(.055,.20,age)*(1-smooth(.32,.58,age));
+ const strain=cue.load,stagger=cue.kind==='stumble'?1:0;
+ // Pitch Y maps to world Z. Express the exit on the defender's lateral
+ // axis, so reversing play or changing camera never reverses the lean.
+ const side=-cue.exit*Math.sin(heading);
+ const out=side*plant*(.08+.17*strain+.08*stagger);
+ const rig=slot.duelRig??=bind(slot.avatar);
+ const [,spine,chest,head,left,elbowL,right,elbowR]=rig.bones;
+ for(let i=0;i<rig.bones.length;i++)rig.base[i].copy(rig.bones[i].quaternion);
+ rig.active=true;
+ spine.rotateZ(out-.12*turn*side);
+ spine.rotateX((.08+.09*strain+.16*stagger)*plant);
+ chest.rotateY(side*(turn*.28-plant*.12));
+ chest.rotateZ(out*.45);
+ head.rotateX(-plant*(.07+.09*stagger));
+ head.rotateY(side*(.44*look-.13*turn));
+ head.rotateZ(-out*.8);
+ const reach=(.35+.37*strain+.14*stagger)*plant+.18*turn;
+ arm(left,elbowL,1,side,strain,reach);
+ arm(right,elbowR,-1,side,strain,reach);
+}
+
 // The official is tracked in pitch coordinates, not camera space.
 // Restore the same shoulder joints used for a duel before the next frame.
 export function appealPose(slot,cue,heading,referee,p){

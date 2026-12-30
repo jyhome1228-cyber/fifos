@@ -7,6 +7,7 @@ const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b);
 const xAxis=new T.Vector3(1,0,0),yAxis=new T.Vector3(0,1,0);
 const flat=Q().setFromAxisAngle(xAxis,2.24);
 const upper=V(),lower=V(),aim=V(),pole=V(),bend=V(),joint=V();
+const fold=V(),adjustment=V();
 const ankle=V(),offset=V(),desired=V();
 const frame=new T.Matrix4(),inverse=Q(),rotation=Q(),shin=Q(),boot=Q(),target=Q();
 
@@ -17,12 +18,16 @@ function bind(slot){
   return {sign,hip,knee,foot,a:knee.position.length(),b:foot.position.length(),
    savedHip:Q(),savedKnee:Q(),savedFoot:Q(),pin:V(),heading:Q(),active:false,pinned:false};
  });
- return slot.dribbleRig={legs,scale:0};
+ return slot.dribbleRig={legs,scale:0,pelvis:legs[0].hip.parent,savedPelvis:V(),shift:V(),shifted:false};
 }
 
 export function resetDribble(slot){
  if(!slot.dribbleRig)return;
- for(const leg of slot.dribbleRig.legs){
+ const rig=slot.dribbleRig;
+ if(rig.shifted){
+  rig.pelvis.position.copy(rig.savedPelvis);rig.shifted=false;
+ }
+ for(const leg of rig.legs){
   if(!leg.active)continue;
   leg.hip.quaternion.copy(leg.savedHip);
   leg.knee.quaternion.copy(leg.savedKnee);
@@ -67,39 +72,70 @@ function solve(leg,scale){
  foot.quaternion.copy(shin).invert().multiply(inverse).multiply(target);
 }
 
+// When the planted knee nears full extension during a cut, take the
+// remaining load through the hips. Return over several frames on toe-off.
+function leanIntoPlant(rig,leg,weight,scale,dt){
+ const {pelvis,shift}=rig;
+ fold.set(0,0,0);
+ if(weight>0){
+  const m=leg.hip.matrixWorld.elements;
+  fold.set(desired.x-m[12],desired.y-m[13],desired.z-m[14]);
+  const reach=fold.length();
+  const extra=reach-(leg.a+leg.b-.005)*scale;
+  if(extra<=0&&!shift.lengthSq())return;
+  if(extra>0)fold.multiplyScalar(Math.min(extra,.095*scale)*weight/reach);
+  else fold.set(0,0,0);
+ }
+ // Limit the shift in metres per second. A repeated render at dt=0
+ // must reproduce the same stance instead of lowering the body twice.
+ const step=(fold.lengthSq()>shift.lengthSq()?1.45:1.06)*scale*dt;
+ shift.add(adjustment.subVectors(fold,shift).clampLength(0,step));
+ if(shift.lengthSq()<1e-8){shift.set(0,0,0);return;}
+ rig.savedPelvis.copy(pelvis.position);
+ rig.shifted=true;
+ inverse.setFromRotationMatrix(frame.extractRotation(pelvis.parent.matrixWorld)).invert();
+ pelvis.position.add(adjustment.copy(shift).applyQuaternion(inverse).multiplyScalar(1/scale));
+ leg.foot.updateWorldMatrix(true,false);
+}
+
 export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14}){
  if(!enabled||slot.runSpeed<.38){
   const rig=slot.dribbleRig;
-  if(rig)for(const leg of rig.legs)leg.pinned=false;
+  if(rig){rig.shift.set(0,0,0);for(const leg of rig.legs)leg.pinned=false;}
   return false;
  }
  const rig=slot.dribbleRig||bind(slot);
  const reset=fresh||rig.scale!==scale||dt>.14;
  rig.scale=scale;
+ if(reset)rig.shift.set(0,0,0);
  const jog=smooth(1.55,2.8,slot.runSpeed),sprint=smooth(3.2,5.25,slot.runSpeed);
  // Stance and toe-off in each clip, blended with the same weights as the mixer.
  const land=.083-.038*jog-.014*sprint,roll=.455-.195*jog-.070*sprint;
  const lift=.57-.22*jog-.075*sprint;
  const motion=smooth(.38,.86,slot.runSpeed);
  const sin=Math.sin(slot.root.rotation.y),cos=Math.cos(slot.root.rotation.y);
- for(const leg of rig.legs){
+ // Always solve the support side first. Keep both original boot targets
+ // in world space while the pelvis moves, including the striking foot.
+ for(let j=0;j<2;j++){
+  const leg=rig.legs[slot.phase<.5?j:1-j];
   const phase=(slot.phase+(leg.sign===1?0:.5))%1;
   const stance=motion*smooth(0,land,phase)*(1-smooth(roll,lift,phase));
   const touch=ball?.touchFoot===leg.sign?(ball.touchWeight||0)*motion*smooth(.68,.84,phase)*(1-smooth(.95,1,phase)):0;
   if(reset||phase>=lift||phase<land*.45)leg.pinned=false;
-  if(!stance&&!touch)continue;
+  if(!stance&&!touch&&!rig.shift.lengthSq())continue;
   leg.foot.updateWorldMatrix(true,false);
   const matrix=leg.foot.matrixWorld;
   ankle.setFromMatrixPosition(matrix);
+  if(rig.shifted)ankle.sub(rig.shift);
   boot.setFromRotationMatrix(frame.extractRotation(matrix));
-  if(stance){
-   // Don't drag a high stepover down onto the turf.
-   const weight=stance*(1-smooth(.199,.27,ankle.y/scale));
-   if(!weight){leg.pinned=false;continue;}
+  // Don't drag a high stepover down onto the turf.
+  const weight=stance*(1-smooth(.199,.27,ankle.y/scale));
+  if(weight){
    if(!leg.pinned){
     // Pivot about the load-bearing stud. Anchoring the toe instead
     // would sweep the heel sideways when the body changes heading.
     leg.pin.set(leg.sign*.015,.101,.128).applyMatrix4(matrix);
+    if(rig.shifted)leg.pin.sub(rig.shift);
     const m=matrix.elements;
     leg.heading.setFromAxisAngle(yAxis,Math.atan2(m[4],m[6])).multiply(flat);
     leg.pinned=weight>.35;
@@ -110,10 +146,12 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14}){
    offset.set(leg.sign*.015,.101,.128).applyQuaternion(target).multiplyScalar(scale);
    desired.subVectors(leg.pin,offset).sub(ankle);
    desired.y=0;
-   // Yield on a hard cut instead of stretching a boot across the other leg.
-   desired.clampLength(0,.185*scale).multiplyScalar(weight).add(ankle);
+   // Only a turning stance needs the extra reach. Preserve the joint
+   // extension limit in solve() even when the stud must leave the ground.
+   const pivot=smooth(0,.42,1-turn);
+   desired.clampLength(0,(.185+.132*pivot)*scale).multiplyScalar(weight).add(ankle);
    desired.y+=(.166*scale-ankle.y)*weight;
-  }else{
+  }else if(touch){
    // Swing the instep through the back of the ball. There is no magnetic
    // pull on the recovery steps of a longer push into open space.
    const gap=radius+.078*scale;
@@ -124,12 +162,18 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14}){
    desired.set(ball.x-sin*gap,ball.y*.67,ball.z-cos*gap).sub(offset);
    desired.y=Math.max(.19*scale,desired.y);
    desired.sub(ankle).clampLength(0,.16*scale).multiplyScalar(touch).add(ankle);
+  }else{
+   leg.pinned=false;
+   if(!rig.shift.lengthSq())continue;
+   desired.copy(ankle);target.copy(boot);
   }
   // Avoid sinking a rolling heel or toe into the pitch near toe-off.
   const {x,y,z,w}=target;
   const up=1-2*(x*x+z*z),back=2*(y*z-x*w),edge=.064*Math.abs(x*y+z*w);
   const sole=Math.min(.096*up+.132*back,.176*up+.061*back,.225*up+.012*back)-edge;
   desired.y=Math.max(desired.y,scale*(.002-sole));
+  if(j===0)leanIntoPlant(rig,leg,weight,scale,dt);
+  if(rig.shifted)ankle.add(rig.shift);
   solve(leg,scale);
  }
  return true;
