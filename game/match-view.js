@@ -651,26 +651,28 @@
    ball.carrierId=beforeKick?from.carrierId:null;
    trail=beforeKick?a.trail:b.trail;
   }
-  // A catch records possession on the next sample. Pass through the actual
-  // save point first, including quick rebounds between consecutive samples.
-  const save=!crossing&&s.fixture.report.timeline.find(e=>e.type==="save"&&e.contact&&inSegment(e));
-  if(save){
-   const impact=save.at*steps,beforeSave=at<=impact+1e-6;
+  // Split at glove or boot impact so a rebound cannot cut the corner
+  // between samples. Only a keeper contact can credit a save.
+  const deflection=!crossing&&s.fixture.report.timeline.find(e=>(e.type==="save"&&e.contact||e.bootBlock)&&inSegment(e));
+  if(deflection){
+   const contact=deflection.bootBlock||deflection.contact;
+   const impact=deflection.at*steps,beforeHit=at<=impact+1e-6;
    const struck=split&&release.kind==="shot"&&hit<impact;
    const start=struck?hit:fromStep;
-   if(!beforeSave||at>=start-1e-6){
-    const u=beforeSave?clamp((impact-at)/Math.max(.0001,impact-start),0,1):clamp((at-impact)/Math.max(.0001,toStep-impact),0,1);
-    const other=beforeSave?(struck?{x:release.x,y:release.y,height:release.height*4}:from):to;
-    ball.x=lerp(save.end.x,other.x,u);ball.y=lerp(save.end.y,other.y,u);
-    ball.height=lerp(save.contact.height*4,other.height||0,u);
-    // Between glove contact and the first free sample, follow gravity
+   if(!beforeHit||at>=start-1e-6){
+    const u=beforeHit?clamp((impact-at)/Math.max(.0001,impact-start),0,1):clamp((at-impact)/Math.max(.0001,toStep-impact),0,1);
+    const other=beforeHit?(struck?{x:release.x,y:release.y,height:release.height*4}:from):to;
+    ball.x=lerp(deflection.end.x,other.x,u);ball.y=lerp(deflection.end.y,other.y,u);
+    ball.height=lerp(contact.height*4,other.height||0,u);
+    // Between contact and the first free sample, follow gravity
     // while preserving both recorded endpoints and any subsequent pick-up.
-    if(!beforeSave&&save.contact.parry&&!other.carrierId&&other.height>0&&
-       save.contact.height>.12&&!restart&&toStep-impact<=2.001){
+    if(!beforeHit&&(contact.parry||deflection.bootBlock)&&!other.carrierId&&other.height>0&&
+       contact.height>.12&&!restart&&toStep-impact<=2.001){
      const flight=(toStep-impact)*.1;
      ball.height+=4*4.9*flight*flight*u*(1-u);
     }
-    ball.carrierId=beforeSave?null:to.carrierId;
+    ball.carrierId=beforeHit?null:to.carrierId;
+    if(deflection.bootBlock)trail=beforeHit?a.trail:b.trail;
    }
   }
   // A second touch is a change of possession, not a second save event.
@@ -694,7 +696,7 @@
   }
   // Follow a successful catch or punch into the next minute, but never
   // anticipate a jump through a restart or a half-time break.
-  if(!restart&&!crossing&&!save&&!ball.scoop){
+  if(!restart&&!crossing&&!deflection&&!ball.scoop){
    for(let k=i;k<=i+4;k++){
     const here=k<samples.length;
     const frame=here?samples[k]:minute===45?null:s.frames[minute]?.[k-samples.length+1];
@@ -737,6 +739,23 @@
    Object.assign(ball,to);restart=b.restart;trail=null;phase=b.phase;
   }
   if(restart?.kind==="kickoff"&&release?.restart!=="kickoff")release=null;
+  // A reception can be one tick before the next recorded frame. Split
+  // the path at the instep, including when the ball squirts loose.
+  let groundTouch;
+  const receiptFrame=b.groundTouch?b:a.groundTouch?a:samples[i+2]?.groundTouch?samples[i+2]:null;
+  if(receiptFrame&&seconds&&!split&&!discontinuous&&!deflection&&!crossing&&!setup){
+   const cue=receiptFrame.groundTouch,impact=receiptFrame.step-Math.round(cue.age*10);
+   const age=Math.abs(at-impact)<1e-7?0:(at-impact)*.1;
+   if(impact>fromStep&&impact<=toStep&&!from.carrierId&&a.trail?.receiver===cue.id){
+    const other=age<0?from:to,span=age<0?impact-fromStep:toStep-impact;
+    const u=clamp(Math.abs(age)*10/Math.max(1,span),0,1);
+    ball.x=lerp(cue.x,other.x,u);ball.y=lerp(cue.y,other.y,u);ball.height=lerp(0,other.height||0,u);
+    ball.carrierId=age<0||cue.spill?null:cue.id;
+    trail=age<0?a.trail:b.trail;phase=age<0?a.phase:b.phase;
+   }
+   if(age>=-.15&&age<.35&&(age<0?trail?.receiver===cue.id:cue.spill?!ball.carrierId&&!trail?.receiver:ball.carrierId===cue.id))
+    groundTouch={...cue,age};
+  }
   for(const p of players)if(p.id===ball.carrierId)p.active=true;
   const e=s.ruling?.stage!=="checking"&&restart?.kind!=="kickoff"&&s.fixture.report.timeline.find(e=>e.minute===minute&&e.type==="goal"&&q>=e.at&&q<e.at+.14/(steps/root.FIFOSSpatial.STEPS));
   const ref=a.official,nextRef=b.official;
@@ -784,6 +803,20 @@
   else if(release?.volley&&!restart&&!e&&release.age>=-.15&&release.age<.4)phase="발리 슈팅";
   else if(release?.aerial&&!restart&&!e&&release.age>=-.34&&release.age<.4)
    phase=release.age<0&&release.aerial.rivalId?"공중볼 경합":release.kind==="clearance"?"헤더 클리어링":"경합 · 세컨드볼";
+  // Replay the exact contact inside a camera interval. Connecting two
+  // positive heights with a line would leave the ball hovering over grass.
+  let turfCue;
+  if(b.turf&&seconds&&!split&&!deflection&&!crossing&&!discontinuous&&!from.carrierId&&!to.carrierId&&!ball.scoop&&!ball.claim){
+   const turf=b.turf,offset=turf.age-(toStep-at)*.1;
+   const age=Math.abs(offset)<1e-7?0:offset;
+   if(turf.age<=seconds+1e-7){
+    const other=age<0?from:to,span=age<0?seconds-turf.age:turf.age;
+    const u=clamp(Math.abs(age)/Math.max(.000001,span),0,1);
+    ball.x=lerp(turf.x,other.x,u);ball.y=lerp(turf.y,other.y,u);
+   }
+   ball.height=4*Math.max(0,age*((age<0?-turf.down:turf.speed)-4.9*age));
+   if(age>=0)turfCue={...turf,age};
+  }
   // Track the live line, leaving the actual decision frozen at pass release.
   const assistants=[-1,1].map((dir,index)=>{
    const depth=x=>dir===1?x:1-x;
@@ -797,7 +830,40 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:sample.flag===dir};
   });
   const model={badges:a.badges,badgeClock:a.badgeClock+(at-a.step)*.1,minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  // Blend the ball-centre offset at the sample edges, including the
+  // descent just before a bounce and the handoff to the receiving boot.
+  if(seconds&&!discontinuous&&(a.turf||b.turf))
+   model.turfBlend=a.turf&&b.turf?1:smooth(a.turf?1-t:t);
+  if(turfCue)model.turf=turfCue;
+  if(groundTouch)model.groundTouch=groundTouch;
   if(brace)model.shoulderSet=brace;
+  // Split the incoming parabola at the actual sternum contact. The ball
+  // then loses most of its speed, drops under gravity and rejoins the boot.
+  const chestIndex=a.chest?i:b.chest?i+1:i+2;
+  const chestFrame=samples[chestIndex]||(minute!==45&&s.frames[minute]?.[1]);
+  if(chestFrame?.chest&&!restart&&!e&&!setup){
+   const cue=chestFrame.chest,stamp=chestFrame.step+(chestIndex>=samples.length?steps:0);
+   const delta=cue.age+(at-stamp)*.1,age=Math.abs(delta)<1e-7?0:delta;
+   const startAge=age-(at-fromStep)*.1;
+   const duration=cue.duration;
+   if(age>=-.2&&age<duration){
+    model.chest={...cue,age};
+    if(age<0&&startAge+seconds>=-1e-7){
+     const u=clamp(1-age/startAge,0,1);
+     ball.x=lerp(from.x,cue.x,u);ball.y=lerp(from.y,cue.y,u);
+     ball.height=lerp(from.height,cue.height*4,u)+19.6*u*(1-u)*startAge*startAge;
+     ball.carrierId=null;model.trail=a.trail;
+    }else if(age>=0){
+     const u=clamp(age/duration,0,1);
+     if(startAge<0){
+      const blend=clamp(age/Math.max(.00001,startAge+seconds),0,1);
+      ball.x=lerp(cue.x,to.x,blend);ball.y=lerp(cue.y,to.y,blend);
+     }
+     ball.height=4*(cue.height*(1-u)+4.9*duration*duration*u*(1-u));
+     ball.carrierId=cue.id;model.phase="가슴 트래핑";model.trail=null;
+    }
+   }else if(startAge<duration&&age>=duration&&!split&&to.height===0)ball.height=0;
+  }
   // Measure only live open-play passes. A split launch uses the actual
   // boot contact, not the half-step while the passer still owned the ball.
   if(trail?.receiver&&!trail.shot&&!trail.cross&&!trail.restart&&!restart&&!ball.carrierId&&seconds>0){

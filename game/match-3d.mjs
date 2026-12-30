@@ -134,7 +134,11 @@ export function preload(quality="auto"){
 // A frame's x/y are normalized pitch coordinates; height is 4 display units/metre.
 // Velocities are normalized per physics second, not wall-clock playback speed.
 export function worldFrame(model){
- return {players:model.players.map(p=>({...p,worldX:(p.x-.5)*105,worldZ:(p.y-.5)*68,speed:Math.hypot((p.vx||0)*105,(p.vy||0)*68)})),ball:{...model.ball,worldX:(model.ball.x-.5)*105,worldY:Math.max(BALL_RADIUS,(model.ball.height||0)/4),worldZ:(model.ball.y-.5)*68}};
+ // Bounce heights are clearance above the grass. Preserve sub-radius
+ // hops and ease back to normal boot/glove height at the sample edges.
+ const h=Math.max(0,(model.ball.height||0)/4);
+ const y=Math.max(BALL_RADIUS,h)+Math.min(BALL_RADIUS,h)*(model.turfBlend||0);
+ return {players:model.players.map(p=>({...p,worldX:(p.x-.5)*105,worldZ:(p.y-.5)*68,speed:Math.hypot((p.vx||0)*105,(p.vy||0)*68)})),ball:{...model.ball,worldX:(model.ball.x-.5)*105,worldY:y,worldZ:(model.ball.y-.5)*68}};
 }
 // Apply a goal reaction to the display copy only. The engine's next packet
 // is the restart, not a backwards pass from inside the net.
@@ -1628,6 +1632,10 @@ function applyConstants(avatar,constants){
      for(const [bone,q] of slot.pointing)bone.quaternion.copy(q);
      slot.pointing=null;
     }
+    if(slot.trapHip){
+     slot.trapHip.quaternion.copy(slot.trapBase);
+     slot.trapHip=null;
+    }
     if(slot.carryPose){
      for(const [joint,q] of slot.carryPose)joint.quaternion.copy(q);
      slot.carryPose=null;
@@ -1675,7 +1683,7 @@ function applyConstants(avatar,constants){
      challenge.age<1.23&&!model.restart&&!scorer&&!release&&!falling&&!sliding;
     const missed=tackling&&challenge.kind==="missed-tackle";
     // A ball under the defender's planted foot needs a trap, not a lunge.
-    const reaching=tackling&&challenge.kind!=="handball"&&!sliding&&(challenge.foul||challenge.reach==null||challenge.reach>.68&&challenge.closing>.55)&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
+    const reaching=tackling&&challenge.kind!=="handball"&&!sliding&&(challenge.bootBlock||challenge.foul||challenge.reach==null||challenge.reach>.68&&challenge.closing>.55)&&(challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
     const throwing=release?.restart==="throw";
     let keeper=null;
     if(p.position==='GK'&&save?.event.keeperId===p.id){
@@ -1711,9 +1719,11 @@ function applyConstants(avatar,constants){
     // Open the body towards an approaching pass without reversing the run.
     const bx=b.worldX-p.worldX,bz=b.worldZ-p.worldZ,range=Math.hypot(bx,bz);
     const checking=!scorer&&!keeper&&model.trail?.receiver===p.id&&!release;
+    const trap=model.chest?.id===p.id&&!scorer&&!keeper&&!release&&!bracing&&!tackling&&!falling&&!leaping?model.chest:null;
+    const chestLean=trap?smooth(-.2,-.025,trap.age)*(1-smooth(.06,.38,trap.age)):0;
     const receiving=checking&&model.incomingPace&&p.row&&!bracing&&!tackling&&!falling&&!leaping&&!official&&
      !model.restart&&!corner?readPass(p,snap.players,b,slot.heading,model.incomingPace,slot.open):null;
-    const turn=receiving?receiving.open:checking?clamp(angleDelta(slot.heading,Math.atan2(bx,bz)),-1.15,1.15)*
+    const turn=trap?clamp(angleDelta(slot.heading,trap.yaw),-1.35,1.35)*(1-smooth(.05,.4,trap.age)):receiving?receiving.open:checking?clamp(angleDelta(slot.heading,Math.atan2(bx,bz)),-1.15,1.15)*
      (1-smooth(3,11,range))*(1-.68*smooth(2,6,p.speed)):0;
     const easePose=fresh?1:1-Math.exp(-physicsDt*10);
     slot.open=fresh?turn:followPass(slot.open||0,turn,sameClock?0:physicsDt);
@@ -1860,7 +1870,11 @@ function applyConstants(avatar,constants){
     if(fresh||keeper||pk?.staging)slot.action=null;
     const prior=slot.wasCarrier,carrier=p.id===snap.ball.carrierId;
     if(!keeper&&!fresh&&!sameClock&&prior&&!carrier&&model.trail)slot.action={kind:0,start:clock-.085};
-    if(!keeper&&!fresh&&!sameClock&&!prior&&carrier)slot.action={kind:1,start:clock-.03};
+    const instepCue=model.groundTouch?.id===p.id&&(!release||release.age<-.17)&&!bracing&&!tackling&&!official&&!keeper&&!model.restart&&!trap?model.groundTouch:null;
+    // Start the trap from replay time, even when a spill never changes
+    // owner. A soft pass needs less boot lift than a driven one.
+    if(instepCue)slot.action={kind:1,start:clock-(instepCue.age+.15)/5,weight:.64+.28*instepCue.load};
+    else if(!keeper&&!fresh&&!sameClock&&!prior&&carrier&&!trap)slot.action={kind:1,start:clock-.03};
     // For a side-foot finish shorten the backswing, keeping contact at
     // the measured 0.45 s frame and easing back into the running stride.
     const leftFoot=isLeftCross(release);
@@ -1872,6 +1886,7 @@ function applyConstants(avatar,constants){
     // Standing tackles use the contact rig, never a full shooting backswing.
     if(inWall||scorer&&!finishing||throwing||leaping||sliding||falling||reaching)slot.action=null;
     if(fresh||!carrier)slot.receivedAt=null;
+    else if(instepCue)slot.receivedAt=clock-instepCue.age/5;
     else if(!prior)slot.receivedAt=clock;
     slot.wasCarrier=carrier;
     // Test the full pose, including jumps, diving keepers and extended feet.
@@ -2042,7 +2057,7 @@ function applyConstants(avatar,constants){
       slot.skills[LEFT_CROSS]=act;
      }
      const a=block||slot.action,elapsed=block?block.time:a?(clock-a.start)*5:0,duration=a?slot.skills[a.kind].getClip().duration:0;
-     const blend=block?(block.gather?0:block.weight):a&&elapsed>=0&&elapsed<duration?Math.min(a.quick?.72:.92,elapsed/.16,(duration-elapsed)/.20):0;
+     const blend=block?(block.gather?0:block.weight):a&&elapsed>=0&&elapsed<duration?Math.min(a.weight??(a.quick?.72:.92),elapsed/.16,(duration-elapsed)/.20):0;
      if(a&&elapsed>=duration)slot.action=null;
      for(let j=0;j<4;j++){
       const act=slot.gaits[j],len=act.getClip().duration,weight=slot.weights[j]*(1-blend);
@@ -2082,9 +2097,9 @@ function applyConstants(avatar,constants){
      }
     }else slot.watchYaw=slot.watchPitch=0;
     // Let the checking stride release into the existing first-touch clip.
-    const loadTrap=receiving?.set||0;
+    const loadTrap=Math.max(receiving?.set||0,instepCue?instepCue.load*smooth(-.15,0,instepCue.age)*(1-smooth(.02,.26,instepCue.age)):0);
     slot.receiveSet=!canScan?0:fresh?loadTrap:followPass(slot.receiveSet||0,loadTrap,sameClock?0:physicsDt);
-    if(markShield||lookAtBall||canScan&&(receiving||slot.receiveSet>.01||detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005))){
+    if(chestLean||markShield||lookAtBall||canScan&&(receiving||slot.receiveSet>.01||detail&&(Math.abs(slot.watchYaw)+Math.abs(slot.watchPitch)>.005))){
      // Restore these joints before the next mix, including paused redraws.
      const joints=slot.markBones??=["chest","head","upper_armR","forearmR","upper_armL","forearmL"].map(name=>{
       const bone=slot.avatar.getObjectByName(name);return [bone,bone.quaternion.clone()];
@@ -2099,7 +2114,14 @@ function applyConstants(avatar,constants){
       joints[0][0].rotateZ(-.09*markShield);
       joints[1][0].rotateZ(.055*markShield);
      }
-     if(slot.receiveSet>.01){
+     if(chestLean){
+      // Present the chest, give on impact, then tip the chin down to
+      // follow the ball. Widen both elbows without reaching for the ball.
+      joints[0][0].rotateX(-(.19+.13*smooth(-.02,.085,trap.age))*chestLean);
+      joints[1][0].rotateX((.12+.34*smooth(0,.24,trap.age))*chestLean);
+      joints[2][0].rotateZ(-.38*chestLean);
+      joints[4][0].rotateZ(.38*chestLean);
+     }else if(slot.receiveSet>.01){
       // Lean into the trap and raise the arms just enough for balance.
       // The existing trap clip still owns the foot and ball positions.
       const brace=slot.receiveSet;
@@ -2368,13 +2390,16 @@ function applyConstants(avatar,constants){
      contactPose(slot,challenge,sliding,falling,scale);
      // Fit the winning boot to the rendered ball, never attract a loose
      // ball to a miss or displace the player who was tackled.
-     if((ballSlide||reaching)&&challenge.kind==="tackle"&&!challenge.foul&&
-        challenge.age>-.10&&challenge.age<.19&&b.worldY<.28&&(!release||release.age<-.16)){
+     // Anchor a blocked shot to its recorded impact. Following the ball
+     // after it has bounced would drag the standing foot across the grass.
+     const boot=tackling&&challenge.bootBlock;
+     if((boot||ballSlide||reaching)&&challenge.kind==="tackle"&&!challenge.foul&&
+        challenge.age>-.10&&challenge.age<.19&&(boot||b.worldY<.28)&&(!release||release.age<-.16)){
       const feet=slot.supportFeet??=["foot.L","foot.R"].map(n=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)));
       const toe=feet[challenge.leadLeft?0:1];
       toe.updateWorldMatrix(true,false);
       ray.set(0,.19,.035).applyMatrix4(toe.matrixWorld);
-      const dx=displayBall.x-ray.x,dz=displayBall.z-ray.z,d=Math.hypot(dx,dz);
+      const dx=(boot?(boot.x-.5)*105:displayBall.x)-ray.x,dz=(boot?(boot.y-.5)*68:displayBall.z)-ray.z,d=Math.hypot(dx,dz);
       const weight=smooth(-.1,0,challenge.age)*(1-smooth(.025,.19,challenge.age));
       const align=weight*clamp(d-radius-.068,-.18,.29)/Math.max(.01,d);
       slot.root.position.x+=dx*align;
@@ -2481,6 +2506,52 @@ function applyConstants(avatar,constants){
     }
     slot.root.position.x+=slot.stepX||0;slot.root.position.z+=slot.stepZ||0;
     slot.root.position.y+=slot.stepY||0;
+    if(chestLean){
+     const weight=smooth(-.135,0,trap.age)*(1-smooth(0,.21,trap.age));
+     slot.markBones[0][0].getWorldPosition(ray);
+     ray.add(handEnd.set(0,.09,.15+radius/scale).multiplyScalar(scale).applyQuaternion(slot.root.quaternion));
+     // Only close a small rig/trajectory gap; never pull a distant pass in.
+     const d=ray.distanceTo(displayBall);
+     displayBall.lerp(ray,weight*Math.min(1,.34/Math.max(.001,d)));
+    }
+    // Meet a ground pass with the nearer boot. Hold that choice across
+    // contact, rotate from the hip, and leave the supporting leg planted.
+    if(instepCue&&instepCue.age<.18&&!sliding&&!falling&&!leaping&&!scorer&&!inWall&&!throwing){
+     const feet=slot.supportFeet??=["foot.L","foot.R"].map(n=>slot.avatar.getObjectByName(T.PropertyBinding.sanitizeNodeName(n)));
+     const cx=(instepCue.x-.5)*105,cz=(instepCue.y-.5)*68;
+     // A quick return pass can already be winding up at reception.
+     // Yield the leg to the next strike before its support step.
+     const handoff=release?1-smooth(-.32,-.17,release.age):1;
+     const t=instepCue.age,weight=smooth(-.15,0,t)*(1-smooth(.01,.18,t))*handoff;
+     if(fresh||slot.trapStamp!==instepCue.time){
+      slot.trapStamp=instepCue.time;
+      feet[0].updateWorldMatrix(true,false);feet[1].updateWorldMatrix(true,false);
+      ray.set(0,.19,.035).applyMatrix4(feet[0].matrixWorld);
+      handEnd.set(0,.19,.035).applyMatrix4(feet[1].matrixWorld);
+      slot.trapLeft=Math.hypot(cx-ray.x,cz-ray.z)<Math.hypot(cx-handEnd.x,cz-handEnd.z);
+     }
+     const toe=feet[slot.trapLeft?0:1],hip=toe.parent.parent;
+     toe.updateWorldMatrix(true,false);
+     ray.set(0,.19,.035).applyMatrix4(toe.matrixWorld);
+     const dx=cx-ray.x,dz=cz-ray.z,gap=Math.hypot(dx,dz);
+     if(gap>radius+.06&&gap<1.15){
+      const reach=Math.min(.29,gap-radius-.06)/gap;
+      handStart.setFromMatrixPosition(hip.matrixWorld);
+      handEnd.set(ray.x+dx*reach,Math.max(.075,ray.y-.04),ray.z+dz*reach);
+      hip.parent.getWorldQuaternion(parentRotation).invert();
+      ray.sub(handStart).applyQuaternion(parentRotation).normalize();
+      handEnd.sub(handStart).applyQuaternion(parentRotation).normalize();
+      aimDelta.setFromUnitVectors(ray,handEnd).slerp(identity,1-weight);
+      slot.trapHip=hip;(slot.trapBase??=new T.Quaternion()).copy(hip.quaternion);
+      hip.quaternion.premultiply(aimDelta);
+      // Close only the residual at impact. Never chase a spilled ball.
+      toe.updateWorldMatrix(true,false);
+      ray.set(0,.19,.035).applyMatrix4(toe.matrixWorld);
+      const d=Math.hypot(ray.x-cx,ray.z-cz);
+      const fit=handoff*(1-smooth(0,.095,Math.abs(t)))*clamp(d-radius-.06,0,.22)/Math.max(.01,d);
+      displayBall.x+=(ray.x-cx)*fit;displayBall.z+=(ray.z-cz)*fit;
+     }
+    }
     // Check the moving insteps after stance correction. Keep a little
     // clearance at a low touch, but allow the sweeping boot over the ball.
     if((freeRun||runIn)&&carrier&&driving&&!bracing&&!sliding&&!model.trail&&p.row>0&&
