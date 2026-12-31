@@ -21,6 +21,7 @@ on:
       - 'tests/portal-performance-browser.test.mjs'
       - 'scripts/optimize-portal-*.py'
       - 'tests/portal-design-browser.test.mjs'
+      - 'tests/portal-ui2-browser.test.mjs'
       - 'magazine/**'
       - 'notices/**'
       - 'events/**'

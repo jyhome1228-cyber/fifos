@@ -12,8 +12,8 @@ try{
   async function control(loc){const s=await loc.evaluate(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return {radius:c.borderRadius,borders:['Top','Right','Bottom','Left'].map(x=>[c['border'+x+'Width'],c['border'+x+'Style']]),h:r.height,bg:c.backgroundColor};});assert.equal(s.radius,'4px',JSON.stringify(s));assert.ok(s.h>=43.5&&s.borders.every(([w,style])=>w==='1px'&&style==='solid'),JSON.stringify(s));assert.notEqual(s.bg,'rgb(206, 255, 57)');return s;}
   await go('/');await p.locator('.home-world .clubs a').first().waitFor();
   await control(p.locator('.fe-site-start'));await control(p.locator('.hero .actions .play'));await control(p.locator('.hero .actions .hero-events'));
-  await p.locator('.hero .bars button').nth(1).click();assert.equal(await p.locator('.hero .bars button').nth(1).getAttribute('aria-pressed'),'true');
-  await p.locator('.hero .bars button').first().click();
+  await p.locator('.hero .bars button').nth(1).click();await p.locator('.hero[data-slide="1"]').waitFor({state:'visible'});assert.equal(await p.locator('.hero .bars button').nth(1).getAttribute('aria-pressed'),'true');
+  await p.locator('.hero .bars button').first().click();await p.locator('.hero[data-slide="0"]').waitFor({state:'visible'});
   await p.locator('.fe-site-menu').click();await p.locator('.fe-mega').waitFor({state:'visible'});await fits();await p.keyboard.press('Escape');
   for(const img of await p.locator('.home-guide img,.home-magazine-grid img,.home-world .clubs img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(e=>e.decode());assert.ok(await img.evaluate(e=>e.naturalWidth>0));}
   await p.evaluate(()=>scrollTo(0,0));await fits();await p.screenshot({path:'portal-ui2-'+width+'-home.png',fullPage:true});
