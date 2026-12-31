@@ -272,14 +272,29 @@ const wrap=[2.30,-.85,.025,.172,-.047,-.038,.108];
 const outside=[2.38,.64,-.024,.183,-.052,.044,.104];
 const scoop=[2.38,-.05,-.004,.191,-.061,.013,.081];
 
-function strikeContact(leg,strike,scale,sign,radius,sx,sz){
+function strikeContact(leg,strike,scale,sign,radius,sx,sz,rest,step,land){
  const t=strike.age;
- if(t<=-.112||t>=.218)return;
+ if(t<=-.112||t>=.218&&!step)return;
  const blend=smooth(-.112,-.024,t)*(1-smooth(.024,.116,t));
  leg.foot.updateWorldMatrix(true,false);
  ankle.setFromMatrixPosition(leg.foot.matrixWorld);
  boot.setFromRotationMatrix(frame.extractRotation(leg.foot.matrixWorld));
- if(blend){
+ if(step){
+  // Catch the body on the striking foot. Project the unlocked run to
+  // mid-stance in pitch space, so a moving root travels over a fixed stud.
+  // Reconstruct it on every seek, including a first draw after the shot.
+  const dx=(rest.x-(strike.x-.5)*105)/scale,dz=(rest.z-(strike.y-.5)*68)/scale;
+  const speed=T.MathUtils.clamp((dx*sx+dz*sz+.56)/t,-.65,6.4);
+  const drift=T.MathUtils.clamp((dx*sz-dz*sx-sign*.12)/t,-2.5,2.5);
+  const forward=(strike.chip?.247:.31)+speed*(land+.026-t),side=-sign*.12+drift*(land+.026-t);
+  const push=smooth(land+.04,land+.125,t);
+  target.setFromAxisAngle(yAxis,strike.yaw-sign*.075).multiply(rotation.setFromAxisAngle(xAxis,2.30+.28*push));
+  offset.set(-sign*.015,.1894,.0479).applyQuaternion(target);
+  desired.set(rest.x+scale*(sx*forward+sz*side-offset.x),
+              scale*(.004+.046*push-offset.y),rest.z+scale*(sz*forward-sx*side-offset.z));
+  desired.lerp(ankle,1-step);
+  target.slerp(boot,1-step);
+ }else if(blend){
   const powerful=strike.farDrive||strike.longRange||strike.shotSkill==='knuckle';
   const profile=strike.chip?scoop:strike.shotSkill==='outsideShot'?outside:
    strike.curl?wrap:powerful?drive:strike.placed?inside:lace;
@@ -306,10 +321,10 @@ function strikeContact(leg,strike,scale,sign,radius,sx,sz){
  if(t>.024){
   const m=frame.makeRotationFromQuaternion(target).elements;
   const low=Math.min(.068*m[5]+.139*m[9],.1894*m[5]+.0479*m[9],.224*m[5]+.0124*m[9],.233*m[5]-.015*m[9]);
-  const lift=smooth(.024,.08,t)*(1-smooth(.143,.218,t));
+  const lift=smooth(.024,.08,t)*(1-smooth(.143,.218,t))*(1-step);
   const height=scale*(.003+.052*lift-low);
-  if(!blend&&desired.y>=height)return;
-  desired.y+=Math.max(0,height-desired.y)*Math.min(1,lift*3);
+  if(!step&&!blend&&desired.y>=height)return;
+  desired.y+=Math.max(0,height-desired.y)*Math.min(1,(lift+step)*3);
  }
  solve(leg,scale);
 }
@@ -342,7 +357,9 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  const exit=smooth(short?.087:.093,short?.225:.255,t);
  const lift=smooth(.073,short?.14:.16,t)*(1-smooth(short?.14:.16,short?.253:.315,t));
  const weight=landing*(1-exit);
- if(!(weight||lift)||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
+ const land=short?.207:.242;
+ const step=smooth(.116,land,t)*(1-smooth(land+.052,land+.17,t));
+ if(!(weight||lift||step)||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
  const sign=leftFoot?-1:1;
  const leg=slot.strikeSupport??={savedHip:Q(),savedKnee:Q(),savedFoot:Q(),rest:V(),
   swing:{savedHip:Q(),savedKnee:Q(),savedFoot:Q()}};
@@ -365,6 +382,13 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  root.x+=(sz*side+sx*advance)*weight*scale;
  root.z+=(sz*advance-sx*side)*weight*scale;
  root.y-=.031*load*weight*scale;
+ // As the swinging leg lowers, carry the pelvis across to it. Let the
+ // knee absorb the impact before straightening into the next stride.
+ const compression=smooth(land-.063,land+.045,t)*(1-smooth(land+.045,land+.17,t));
+ const transfer=sign*.048*step;
+ root.x+=(sx*.035*step-sz*transfer)*scale;
+ root.z+=(sz*.035*step+sx*transfer)*scale;
+ root.y-=.057*compression*scale;
  leg.foot.updateWorldMatrix(true,false);
  ankle.setFromMatrixPosition(leg.foot.matrixWorld);
  boot.setFromRotationMatrix(frame.extractRotation(leg.foot.matrixWorld));
@@ -402,9 +426,9 @@ export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  // A fast run-up needs room for the returning boot. Keep vertical
  // clearance independent of horizontal pinning, so a planted heel
  // cannot snap down through the grass when the clip takes over.
- const height=(.002-low+weight*.26*(1-landing)+lift*((short?.026:.035)+.065*stride))*scale;
- if(!weight&&desired.y>=height)return;
- desired.y+=Math.max(0,height-desired.y)*Math.min(1,(weight+lift)*4);
+ const height=(.002-low+weight*.26*(1-landing)+lift*((short?.015:.024)+.061*stride)+.039*compression)*scale;
+ if(!weight&&!step&&desired.y>=height)return;
+ desired.y+=Math.max(0,height-desired.y)*Math.min(1,(weight+lift+step)*4);
  solve(leg,scale);
- strikeContact(leg.swing,strike,scale,sign,radius,sx,sz);
+ strikeContact(leg.swing,strike,scale,sign,radius,sx,sz,leg.rest,step,land);
 }

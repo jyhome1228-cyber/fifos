@@ -91,7 +91,7 @@ test('short blocks bend into the ball and use a neutral stance before the read',
  }
 });
 
-test('both low catches stay grounded through recovery on the skinned match mesh',async()=>{
+async function keeperRig(){
  // Keep the production geometry and skeleton. Skip image decoding in Node.
  const glb=readFileSync(new URL('../game/3d-test/assets/player-03.glb',import.meta.url));
  const end=20+glb.readUInt32LE(12),data=JSON.parse(glb.toString('utf8',20,end));
@@ -118,6 +118,64 @@ test('both low catches stay grounded through recovery on the skinned match mesh'
   a.play();a.paused=true;return a;
  });
  slot.chest=joint('chest');
+ return {slot,avatar,root,joint,actions,mixer,skin};
+}
+
+test('the elbow supports a landing, the palm pushes off and the mirrored dive releases both joints on a seek',async()=>{
+ const {applyTechnique,resetTechnique}=await import('../game/keeper-technique.mjs');
+ const {braceLanding,resetCatch}=await import('../game/keeper-save.mjs');
+ const {slot,avatar,root,joint,actions,mixer,skin}=await keeperRig();
+ const {position}=skin.geometry.attributes;
+ const hand=new T.Vector3(),v=new T.Vector3();
+ for(const scale of [1.06,1.36])for(const side of [-1,1])for(const goal of [false,true])for(const pk of [false,true]){
+  avatar.scale.setScalar(scale);
+  const k={dir:pk?-1:1,worldX:0,worldZ:0};
+  const event={type:goal?'goal':'save',restart:pk?'penalty':null,pkSide:side,end:{x:.503,y:.5+side*.043,height:7.6},
+   attempt:goal?{side,width:2.93,height:.64,lead:.33,elapsed:0,reach:1,rise:1.15}:null,
+   contact:{x:.5,y:.5,height:.64,parry:true,rise:1.15,reaction:.39}};
+  let prev;
+  for(const seconds of [0,.45,.60,.96,1.79,.60]){
+   const save={event,seconds},pose=(goal?attemptPose:savePose)(save,k,scale);
+   actions.forEach((a,i)=>{
+    a.setEffectiveWeight(i===0?1-pose.weight:i===pose.kind-1?pose.weight:0);
+    a.time=i===0?0:pose.time;
+   });
+   mixer.update(0);
+   root.position.set(pose.offsetX,.004+pose.lift,pose.offsetZ);
+   root.rotation.y=pose.yaw;avatar.rotation.z=pose.roll;
+   applyTechnique(slot,pose,save);
+   settleKeeper(slot,pose,scale);
+   const wrist=joint(pose.kind===2?'handR':'handL');
+   const state=()=>[wrist,wrist.parent,wrist.parent.parent].flatMap(j=>j.quaternion.toArray());
+   const initial=state();
+   braceLanding(slot,{...pose,attempt:false,parry:false},scale);
+   assert.deepEqual(state(),initial);
+   braceLanding(slot,pose,scale);
+   if(!seconds||seconds===1.79)assert.deepEqual(state(),initial);
+   else{
+    root.updateMatrixWorld(true);
+    const m=wrist.matrixWorld.elements;
+    // Ellipsoid used for the glove in the production renderer.
+    wrist.localToWorld(hand.set(0,.074,0));
+    const ground=hand.y-Math.hypot(.085*m[1],.13*m[5],.068*m[9]);
+    assert.ok(ground>-.004&&ground<.048,'palm clearance '+[scale,side,goal,pk,seconds,ground]);
+    assert.ok(wrist.parent.getWorldPosition(v).y>.07*scale);
+    if(seconds===.60){
+     if(prev)assert.ok(prev.distanceTo(hand)<1e-7);
+     else prev=hand.clone();
+     let low=Infinity;
+     for(let i=0;i<position.count;i++)low=Math.min(low,skin.getVertexPosition(i,v).applyMatrix4(skin.matrixWorld).y);
+     assert.ok(low>-.018&&low<.03,'landing clearance '+[scale,side,goal,pk,low]);
+    }
+   }
+   resetCatch(slot);assert.deepEqual(state(),initial);
+   resetTechnique(slot);
+  }
+ }
+});
+
+test('both low catches stay grounded through recovery on the skinned match mesh',async()=>{
+ const {slot,avatar,root,joint,actions,mixer,skin}=await keeperRig();
  const {supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor}=await import('../game/keeper-save.mjs');
  const palms=['hand.R','hand.L'].map(joint),rest=palms.map(p=>p.quaternion.clone());
  supportCatch(slot,new T.Vector3(0,1.23,.44),.14,null);

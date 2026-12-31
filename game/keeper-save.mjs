@@ -88,6 +88,10 @@ export function resetCatch(slot){
   slot.root.position.y=y;
   slot.spillPose=null;
  }
+ if(slot.bracedArm){
+  for(const [joint,q] of slot.bracedArm)joint.quaternion.copy(q);
+  slot.bracedArm=null;
+ }
  if(!slot.heldPalms)return;
  for(const [bone,q] of slot.heldPalms)bone.quaternion.copy(q);
  slot.heldPalms=null;
@@ -216,6 +220,46 @@ export function claimGloves(slot,pose,ball,radius,carrier){
  return true;
 }
 
+// After a parry or a missed reach the lower arm is free. Let the elbow
+// take the first load, then push through the palm until the shoulder
+// rises out of reach. The retained-ball solver owns both hands on catches.
+export function braceLanding(slot,pose,scale){
+ const t=pose.seconds;
+ if(!(pose.attempt||pose.parry)||pose.gather||pose.claim||t<=.046||t>=1.12)return;
+ const side=pose.kind===2?1:-1;
+ const load=ease(.046,.15,t)*(1-ease(.83,1.12,t))*ease(.24,.70,Math.abs(pose.roll));
+ if(load<=0)return;
+ const rig=slot.claimRig??=bindClaim(slot.avatar);
+ const chain=rig.arms[pose.kind-2], [arm,elbow,wrist]=chain;
+ const v=rig.target;
+ const height=arm.getWorldPosition(v).y/scale;
+ const rest=(rig.support??=[])[pose.kind-2]??=chain.map(j=>[j,j.quaternion.clone()]);
+ for(const [bone,q] of rest)q.copy(bone.quaternion);
+ slot.bracedArm=rest;
+ const axis=rig.axis??=v.clone(),delta=rig.delta??=arm.quaternion.clone();
+ const inv=rig.inv??=arm.quaternion.clone();
+ const m=slot.root.matrixWorld.elements;
+ // Both segments of this rig run along local +Y. Aim them in the plane
+ // of the grass, in the keeper's actual heading even on a turning dive.
+ function aim(joint,dy,lateral){
+  dy=clamp(dy,-.96,.96);
+  const forward=Math.sqrt((1-dy*dy)/(1+lateral*lateral));
+  v.set(m[8]-side*lateral*m[0],0,m[10]-side*lateral*m[2]).multiplyScalar(forward);
+  v.y=dy;
+  v.applyQuaternion(joint.parent.getWorldQuaternion(inv).invert());
+  axis.set(0,1,0).applyQuaternion(joint.quaternion);
+  delta.setFromUnitVectors(axis,v).multiply(joint.quaternion);
+  joint.quaternion.copy(delta);
+ }
+ const tuck=ease(.17,.46,t)*(1-.32*ease(.55,.78,t));
+ const support=Math.max(.081+.40*Math.max(0,height-.22),height-.253);
+ aim(arm,(support-height)/elbow.position.y,.78-1.13*tuck);
+ const y=elbow.getWorldPosition(v).y/scale;
+ aim(elbow,Math.max(-.74,(.09-y)/wrist.position.y),.88);
+ aim(wrist,.01,.80);
+ if(load<1)for(const [bone,q] of rest)bone.quaternion.slerp(q,1-load);
+}
+
 // A rounded hinge preserves the clock outside a short blend either side
 // of a change in speed. The shoulder and planted knee ease into the load.
 function hinge(delta){
@@ -279,7 +323,7 @@ export function attemptPose(save,p,scale,elapsed=0){
   .32+.54*width+.24*land+glide*width*(.21+.18*(1-high));
  const air=live?Math.sin(Math.PI*ease(-lead*.38,.35+.13*high,t)):0;
  const look=live||pk?ease(.13,.49,t)*(1-ease(.74,1.32,t)):0;
- const cushion=(a?.rise||pk)?.44*ease(.11,.43,t)*(1-ease(.62,1.04,t)):0;
+ const cushion=(a?.rise||pk)?(pk?.27:.31)*ease(.11,.43,t)*(1-ease(.62,1.04,t)):0;
  const roll=p.dir*side*power*((pk?1.08-.39*high*(1-land)-.08*land:.87-.52*high+(.09+.52*high)*land)+cushion);
  return {attempt:true,kind:side*p.dir>0?2:3,yaw:p.dir*Math.PI/2-p.dir*side*(wrong?.66:a?.turn?.66:.23)*look,roll,high,
   weight:ease(-lead,a?.late?.18:0,t)*(1-recover)*effort,
@@ -360,7 +404,7 @@ export function savePose(save,p,scale){
  const angle=clamp(Math.acos(clamp(height/scale/1.42,-1,1))-.53+fullStretch,.05,1.0);
  // Settle on the side, not on a single straight leg. Keep the
  // collision roll untouched until the glove has taken the load.
- const cushion=(hit.rise||hit.lunge)?.43*ease(.10,.43,t)*(1-ease(.59,1.02,t)):0;
+ const cushion=(hit.rise||hit.lunge)?(hit.parry?.31:.43)*ease(.10,.43,t)*(1-ease(.59,1.02,t)):0;
  const roll=-side*power*(angle+(.96-angle)*land+cushion+(hit.parry?.085:0)*ease(0,.12,t)*(1-ease(.12,.38,t)));
  // The legs compress slightly before takeoff. Zero at impact,
  // preserving both the glove target and the real ball trajectory.

@@ -10,12 +10,12 @@ const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:
 const prefix='face-qa-'+device,errors=[],crashes=[],serverErrors=[],matches=[],captures=[];
 // Pages publishes independently of the browser job. The previous release
 // can still contain every historical face and audio marker.
-const entry=['match-display.js','match-view.js','spatial-engine.js'];
+const entry=['season-weather.js','match-display.js','match-view.js','spatial-engine.js'];
 const expected=new Map(),received=new Set();
 for(const [file,names] of [
  ['index.html',entry],
  ['match-display.js',['match-3d.mjs']],
- ['match-3d.mjs',['keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs','pitch-details.mjs','spare-balls.mjs']],
+ ['match-3d.mjs',['hair-models.mjs','keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs','pitch-details.mjs','spare-balls.mjs']],
  ['pitch-details.mjs',['grandstand.mjs']]
 ]){
  const source=readFileSync(new URL('../game/'+file,import.meta.url),'utf8');
@@ -191,7 +191,12 @@ try{
   const fit=samples.map(s=>Number(s.portraitFitMaxMs)).filter(Number.isFinite);
   const triangles=samples.map(s=>Number(s.triangles)).filter(n=>n>0).sort((a,b)=>a-b);
   assert.ok(triangles.length>0,'rendered geometry during play');
-  matches.push({match,completed:true,samples:fps.length,
+  // Keep the first scene that hit the low point. A match-wide GPU maximum
+  // can come from a different play, or from immediately after kickoff.
+  const low=samples.find(s=>Number(s.fps)===fps[0]);
+  const lowestWindow=low&&{clock:Number(low.clock),p95Ms:Number(low.p95),triangles:Number(low.triangles),
+   players:Number(low.visible),goal:low.goal!=null,gpuPeakToDateMs:Number(low.gpuWaitMaxMs)||0};
+  matches.push({match,completed:true,samples:fps.length,lowestWindow,
    medianTriangles:triangles[Math.floor(triangles.length/2)],
    below10Fps:fps.filter(n=>n<10).length,
    medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),gpuWaitMaxMs:Math.max(0,...samples.map(s=>Number(s.gpuWaitMaxMs)||0)),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),portraitCacheHits:Math.max(0,...samples.map(s=>Number(s.portraitCacheHits)||0)),prepMaxMs:Math.max(0,...samples.map(s=>Number(s.prepMaxMs)||0)),submitMaxMs:Math.max(0,...samples.map(s=>Number(s.submitMaxMs)||0)),fenceMaxMs:Math.max(0,...samples.map(s=>Number(s.fenceMaxMs)||0)),resizeMaxMs:Math.max(0,...samples.map(s=>Number(s.resizeMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces,maxContactHands,maxGazePlayers,fieldModes:[...fieldModes]});

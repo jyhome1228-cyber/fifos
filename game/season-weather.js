@@ -131,21 +131,33 @@
    // Use the view vector in pitch space. Reflections move with the camera,
    // and the existing turf grain breaks up the broad stadium highlights.
    const mat=o.material;
+   // The sun and the floodlight pattern never appear together. Bake only
+   // the active lighting into this variant, including on software WebGL.
+   mat.customProgramCacheKey=()=>'weather5-'+w.period+'-'+w.kind;
+   const sunlight=night?'':`
+      float sun=max(dot(bounce,normalize(vec3(-44.,${dusk?'29.':'73.'},-34.))),0.);
+      float sun2=sun*sun;
+      float sun6=sun2*sun2*sun2;
+      float gloss=sun6*sun6;`;
    mat.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 turfPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nturfPoint=position;');
     shader.fragmentShader='varying vec3 turfPoint;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       vec2 turf=turfPoint.xz;
-      vec3 eyeDir=normalize(cameraPosition-turfPoint);
-      vec3 bounce=reflect(-eyeDir,vec3(0.,1.,0.));
+      vec3 bounce=normalize((cameraPosition-turfPoint)*vec3(-1.,1.,-1.));
       float falloff=clamp(dot(turf/vec2(61.,43.),turf/vec2(61.,43.))*.55,0.,1.);
       float grain=clamp(diffuseColor.g*3.5,.15,1.);
-      float gloss=pow(max(dot(bounce,normalize(vec3(-44.,${dusk?'29.':'73.'},-34.))),0.),12.);
-      float pools=.5+.5*cos(turf.x*.135)*cos(turf.y*.12);
-      float bank=pow(max(dot(bounce,normalize(vec3(0.,24.,-48.)-turfPoint)),0.),8.)
-                +pow(max(dot(bounce,normalize(vec3(0.,24.,48.)-turfPoint)),0.),8.);
+      ${night?'float pools=.5+.5*cos(turf.x*.135)*cos(turf.y*.12);':sunlight}
+      // Both banks have the same x and y. Square the positive projection
+      // before dividing by distance squared to avoid two normalizations.
+      vec2 bankXY=vec2(0.,24.)-turfPoint.xy;
+      vec2 bankZ=vec2(-48.,48.)-turfPoint.z;
+      vec2 facing=max(dot(bounce.xy,bankXY)+bounce.z*bankZ,vec2(0.));
+      vec2 bank2=facing*facing/(dot(bankXY,bankXY)+bankZ*bankZ);
+      vec2 bank4=bank2*bank2;
+      float bank=dot(bank4,bank4);
       diffuseColor.rgb *= ${night?'vec3(.57,.78,.92)*(1.14-.62*falloff+.25*pools)':dusk&&snow?'vec3(1.02,.98,.95)*(1.02-.17*falloff-.045*turf.x/58.)':dusk?'vec3(1.13,.84,.67)*(1.04-.22*falloff+.09*turf.x/-58.)':'vec3(1.-.08*falloff)'};
-      diffuseColor.rgb += grain*(gloss*vec3(1.,.71,.37)*${(night?0:(dusk?.14:.048)*direct).toFixed(4)}
-           +bank*vec3(.65,.83,1.)*${((wet?(i===3?.153:.109):snow?.01:.033)*(power||.32)).toFixed(4)});
+      diffuseColor.rgb += grain*(${night?'':'gloss*vec3(1.,.71,.37)*'+((dusk?.14:.048)*direct).toFixed(4)+' + '}
+           bank*vec3(.65,.83,1.)*${((wet?(i===3?.153:.109):snow?.01:.033)*(power||.32)).toFixed(4)});
     `);
    };
   }

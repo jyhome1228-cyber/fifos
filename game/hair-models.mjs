@@ -3,7 +3,7 @@ export const styles=['crop','crew','left part','right part','textured','swept','
  'curls','afro','waves','long','bun','ponytail','cornrows','braids','twists','locs','fringe','high curls','bob'];
 
 // Sweep tapered rings along each lock in bind space. One indexed mesh per cut.
-export function makeHair(cut){
+export function makeHair(cut,distantIndex){
  const pos=[],rgb=[],idx=[],{sin,cos,PI}=Math;
  function strand(steps,sides,path,shade=1){
   const start=pos.length/3,points=Array.from({length:steps+1},(_,i)=>path(i/steps));
@@ -25,6 +25,21 @@ export function makeHair(cut){
      const m=start+(i-1)*sides+j,n=start+(i-1)*sides+(j+1)%sides;
      idx.push(m,n,m+sides,n,n+sides,m+sides);
     }
+   }
+  }
+  // The whole head is only a few pixels across on the broadcast camera.
+  // Keep every lock, including both ends, but skip subpixel rings and facets.
+  // Reuse the exact positions and colour samples from the close camera.
+  if(distantIndex){
+   const rings=steps===7?4:Math.max(3,Math.ceil(steps/3)),facets=sides===12?8:Math.max(4,Math.ceil(sides/2));
+   let bottom=start;
+   for(let i=1;i<=rings;i++){
+    const top=start+Math.round(i*steps/rings)*sides;
+    for(let j=0;j<facets;j++){
+     const m=Math.round(j*sides/facets),n=Math.round((j+1)*sides/facets)%sides;
+     distantIndex.push(bottom+m,bottom+n,top+m,bottom+n,top+n,top+m);
+    }
+    bottom=top;
    }
   }
  }
@@ -113,6 +128,14 @@ function ears(){
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
  g.setIndex(idx);return g;
 }
+export function hairDetail(slot,pixels,close){
+ const mesh=slot.hair;
+ if(!mesh||!slot.hasHairModel)return;
+ mesh.visible=pixels>=(mesh.visible?24:27);
+ if(!mesh.visible)return;
+ const detailed=close||pixels>=(mesh.geometry===slot.fullHair?58:68);
+ mesh.geometry=detailed?slot.fullHair:slot.fieldHair;
+}
 export function hairFitter(collect){
  let pair;
  const cache=new Map();
@@ -148,15 +171,25 @@ export function hairFitter(collect){
   const skin=look.skin||[194,138,108];
   slot.ears.material.color.setRGB(skin[0]/255,skin[1]/255,skin[2]/255,T.SRGBColorSpace);
   if(look.bald||!(cut>=7&&cut<styles.length))return;
-  if(!cache.has(cut))cache.set(cut,collect(makeHair(cut)));
+  if(!cache.has(cut)){
+   const index=[],full=collect(makeHair(cut,index)),field=collect(new T.BufferGeometry());
+   field.setAttribute('position',full.attributes.position);
+   field.setAttribute('color',full.attributes.color);
+   field.setIndex(index);
+   full.computeBoundingSphere();
+   field.boundingSphere=full.boundingSphere;
+   cache.set(cut,{full,field});
+  }
+  const {full,field}=cache.get(cut);
+  slot.fullHair=full;slot.fieldHair=field;
   if(!slot.hair){
    const material=collect(new T.MeshBasicMaterial({vertexColors:true}));
-   const mesh=slot.hair=new T.Mesh(cache.get(cut),material);
+   const mesh=slot.hair=new T.Mesh(full,material);
    mesh.matrixAutoUpdate=false;
    mesh.matrix.multiplyMatrices(skeleton.boneInverses[i],slot.skin.bindMatrix);
    skeleton.bones[i].add(mesh);
   }
-  slot.hair.geometry=cache.get(cut);
+  slot.hair.geometry=full;
   const [r,g,b]=look.hair||[52,38,30];
   slot.hair.material.color.setRGB(r/255,g/255,b/255,T.SRGBColorSpace);
   slot.hasHairModel=slot.hair.visible=true;

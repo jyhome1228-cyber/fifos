@@ -145,7 +145,7 @@ test('running finishes pivot before toe-off and return without a heel snap throu
  }
 });
 
-test('both striking boots meet the ball surface once, then carry through the release without dragging it',()=>{
+test('both striking boots meet the ball once and take the next step on a flexed knee',()=>{
  const profiles=[
   {},{shotSkill:'distance',farDrive:true},{shotSkill:'knuckle',longRange:true},
   {shotSkill:'finish',placed:true},{shotSkill:'rebound',placed:true},{shotSkill:'tight',placed:true},
@@ -174,6 +174,8 @@ test('both striking boots meet the ball surface once, then carry through the rel
      const cue={kind:'shot',age:t,x:.5+17/105,y:.5-9/68,yaw,foot:left?'L':'R',...profile};
      run.time=(.27+t)*gaitClip.duration;
      kick.time=.45+t*(cue.placed?(t<0?1.55:1.28):1);
+     const weight=T.MathUtils.clamp((clip.duration-kick.time)/.20,0,.92);
+     kick.setEffectiveWeight(weight);run.setEffectiveWeight(1-weight);
      mixer.update(0);
      const wrap=cue.curl?-Math.sign(cue.curl)*sign:0;
      avatar.rotation.set(cue.chip?-.074:.08,-.05*sign-.19*wrap,-.085*sign+.115*wrap);
@@ -191,17 +193,31 @@ test('both striking boots meet the ball surface once, then carry through the rel
       gap=Math.min(gap,v.distanceTo(ball)-radius);
       clearance=Math.min(clearance,v.y);
      }
-     const reach=foot.getWorldPosition(point).sub(origin).dot(forward)/scale;
+     const hip=foot.parent.parent.getWorldPosition(new T.Vector3());
+     const span=foot.getWorldPosition(point).distanceTo(hip)/scale;
+     const reach=point.sub(origin).dot(forward)/scale;
+     const stud=new T.Vector3(-sign*.015,.1894,.0479).applyMatrix4(foot.matrixWorld);
      resetStrikePlant(slot);resetSkillShot(slot);resetStrike(slot);
      assert.deepEqual(snapshot(),original);
      assert.ok(clearance>=0,'toe through the pitch '+[left,scale,cue.shotSkill,t,clearance]);
-     return {gap,reach};
+     return {gap,reach,stud,clearance,span,hip:hip.y/scale};
     };
     const approach=sample(-.01),hit=sample(0),exit=sample(.01);
     assert.ok(approach.gap>.03&&exit.gap>.05,'clearance before and after impact');
     assert.ok(Math.abs(hit.gap)<.004,'surface error '+[left,scale,profile.shotSkill,hit.gap]);
     assert.ok(hit.reach-approach.reach>.035&&exit.reach-hit.reach>.035,'foot never pauses or reverses at contact');
     for(const t of [.04,.08,.12,.16])assert.ok(sample(t).gap>.2);
+    // The kicking leg becomes the next support. Check the actual skin
+    // as well as the stud, including a seek back from the release.
+    const land=profile.placed?.207:.242;
+    const first=sample(land),loaded=sample(land+.04);
+    for(const pose of [first,sample(land+.02),loaded]){
+     assert.ok(pose.clearance<.005,'boot must reach the pitch');
+     assert.ok(pose.stud.distanceTo(first.stud)<.001,'receiving foot slides under load');
+    }
+    assert.ok(loaded.hip<first.hip-.02&&loaded.span<first.span-.02,'weight must flex the receiving knee');
+    assert.ok(sample(land+.08).clearance>.012,'heel must release into the stride');
+    assert.deepEqual(sample(land),first);
     assert.deepEqual(sample(0),hit,'a paused seek is independent of the last stride');
    }
   }
