@@ -94,3 +94,9 @@ body.game :is(dialog.career-map,dialog.tm-market-dialog,dialog.squad-dialog,dial
  body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button){transition:none!important}
 }
 html[data-forza-reduce-motion=true] body.game #game-app :is(.career-shell,.career-setup) :is(button.button,a.button){transition:none!important}
+
+/* Equal-sized menu panels are not equal-sized buttons: a one-item group must
+   retain the same height and padding as every other destination. */
+body.game #game-app dialog.career-map.focus-career-map .map-body section nav{flex:0 0 auto;align-content:start;grid-auto-rows:minmax(44px,auto)}
+body.game #game-app dialog.career-map.focus-career-map .map-body section nav button{min-height:44px;height:auto;align-self:start;justify-content:space-between}
+body.game #game-app dialog.career-map.focus-career-map .map-body section h3 svg{background:#e3edf5;color:var(--fe-ui-action);border-radius:var(--fe-ui-radius)}
