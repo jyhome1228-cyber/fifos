@@ -1,0 +1,107 @@
+/* UI 2.0 stage 7: scoped transfer workspace; no changes to collectible player art. */
+@layer fe-controls {
+ body.game #game-app .menu-market .market .scout .tm-result-row,
+ body.game #game-app .menu-market .market .development-desk .development-report {
+  border:1px solid #cbd7e1!important;border-radius:4px!important;box-shadow:none!important
+ }
+ body.game #game-app .menu-market .market .scout .tm-result-row:hover,
+ body.game #game-app .menu-market .market .scout .tm-result-row:focus-within,
+ body.game #game-app .menu-market .market .development-desk .development-report:hover{
+  border-color:#54718a!important;box-shadow:none!important
+ }
+}
+#game-app .menu-market .market{--market-navy:#173854;--market-ink:#142d43;--market-line:#cbd7e1;--market-soft:#edf3f7}
+#game-app .menu-market .market .scout>summary{font-size:16px;padding:10px 0}
+#game-app .menu-market .market .scout-query{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px;margin:0 0 16px;border:1px solid var(--market-line);border-radius:4px;background:#f7f9fb}
+#game-app .menu-market .market .scout-query .tm-workspaces{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;margin-bottom:2px}
+#game-app .menu-market .market .tm-workspaces button{justify-content:center;min-width:0;min-height:44px;font-size:14px;font-weight:700;background:#fff;color:var(--market-ink);border:1px solid var(--market-line);border-radius:4px;box-shadow:none}
+#game-app .menu-market .market .tm-workspaces button[aria-pressed=true]{background:var(--market-navy);color:#fff;border-color:var(--market-navy)}
+#game-app .menu-market .market .tm-workspaces button:not([aria-pressed=true]):hover{background:var(--market-soft);border-color:#54718a;color:var(--market-ink)}
+#game-app .menu-market .market .scout-query .tm-filter-field{display:grid;gap:6px;align-content:start;margin:0;padding:0}
+#game-app .menu-market .market .scout-query :is(.tm-search-field,.tm-team-field){grid-column:span 2}
+#game-app .menu-market .market .scout-query .tm-filter-field :is(label,span){font-size:13px;font-weight:650;color:#334e66}
+#game-app .menu-market .market .scout-query .tm-search-control{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#game-app .menu-market .market .scout-query .tm-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin:0}
+#game-app .menu-market .market .scout-query .tm-actions button{min-height:40px}
+#game-app .menu-market .market .tm-limits:not([hidden]){grid-column:1/-1;background:#fff;border:1px solid var(--market-line);border-radius:4px;padding:12px}
+#game-app .menu-market .market .tm-limits fieldset{padding:4px 0}
+#game-app .menu-market .market .tm-result-summary{padding:12px 14px;border:1px solid var(--market-line);border-radius:4px;background:var(--market-soft);margin:0 0 10px}
+#game-app .menu-market .market .tm-result-summary>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#game-app .menu-market .market .tm-result-summary strong{font-size:16px;color:var(--market-ink)}
+#game-app .menu-market .market .tm-result-summary .tm-result-range{font-variant-numeric:tabular-nums;color:#4f667b;font-size:12px}
+#game-app .menu-market .market .tm-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+#game-app .menu-market .market .tm-result-head:nth-child(2){display:none}
+#game-app .menu-market .market .tm-result-head{grid-template-columns:minmax(0,1fr) 104px 78px 120px 100px;border-radius:4px;font-size:12px;padding:9px 12px}
+#game-app .menu-market .market .tm-result-row{grid-template-columns:minmax(0,1fr) 100px;gap:8px;padding:0 10px 0 0;min-height:76px;background:#fff;overflow:hidden}
+#game-app .menu-market .market .scout button.scout-result{grid-template-columns:52px minmax(0,1fr) 104px 78px 120px;gap:10px;padding:9px 10px;min-height:76px}
+#game-app .menu-market .market .scout-result .squad-portrait{width:52px;height:52px}
+#game-app .menu-market .market .scout-result .tm-name strong{font-size:15px;line-height:1.35;color:#142d43}
+#game-app .menu-market .market .scout-result .tm-name small{display:block;font-size:12px;color:#4b6276;white-space:normal;overflow-wrap:anywhere}
+#game-app .menu-market .market .scout-result .tm-open-label{font-size:11px;color:#3d6180}
+#game-app .menu-market .market .scout-result .tm-ovr{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+#game-app .menu-market .market .scout-result .tm-ovr small{font-size:10px;font-weight:650}
+#game-app .menu-market .market .scout-result .tm-pos{font-size:13px;white-space:normal;line-height:1.4}
+#game-app .menu-market .market .scout-result .tm-fee{font-size:15px;font-variant-numeric:tabular-nums}
+#game-app .menu-market .market .scout-result .tm-fee small{font-size:11px}
+#game-app .menu-market .market .tm-watch{justify-content:center;width:100%;min-height:42px;border-radius:4px}
+#game-app .menu-market .market .tm-result-row:hover{background:#eef4f8}
+#game-app .menu-market .market .tm-empty{grid-column:1/-1;padding:18px 12px;border:1px solid var(--market-line);border-radius:4px;text-align:center;background:#f7f9fb;color:#455e74;margin:0}
+#game-app .menu-market .market .scout-list nav button{min-height:44px}
+#game-app .menu-market .market .tm-scout-desk{padding:16px;border:1px solid var(--market-line);border-radius:4px;margin:12px 0;scroll-margin-top:120px}
+#game-app .menu-market .market .tm-scout-desk>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#game-app .menu-market .market .tm-scout-desk h2{font-size:18px;margin:0 0 4px}
+#game-app .menu-market .market .tm-scout-desk .development-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+#game-app .menu-market .market .tm-scout-desk .development-kpis>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;padding:12px;background:var(--market-soft);border:1px solid var(--market-line);border-radius:4px;min-width:0}
+#game-app .menu-market .market .tm-scout-desk .development-kpis strong{font-size:24px;font-variant-numeric:tabular-nums}
+#game-app .menu-market .market .tm-scout-desk .development-kpis button{min-height:36px;font-size:12px;padding:4px 10px}
+#game-app .menu-market .market .tm-scout-desk .development-reports{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#game-app .menu-market .market .tm-scout-report{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px;min-height:72px;color:var(--market-ink);background:#fff}
+#game-app .menu-market .market .tm-scout-report .squad-portrait{width:48px;height:48px}
+#game-app .menu-market .market .tm-report-name,#game-app .menu-market .market .tm-report-status{display:grid;gap:4px;min-width:0}
+#game-app .menu-market .market .tm-report-name strong{font-size:14px;overflow-wrap:anywhere}
+#game-app .menu-market .market .tm-report-name small,#game-app .menu-market .market .tm-report-status small{font-size:12px;color:#526b80;white-space:normal}
+#game-app .menu-market .market .tm-report-status{text-align:right}
+#game-app .menu-market .market .tm-report-status b{font-size:16px;font-variant-numeric:tabular-nums}
+#game-app .menu-market .market .tm-report-status i{height:4px;background:linear-gradient(to right,#426b8a var(--report),#dce5ed var(--report));border-radius:2px}
+#game-app .menu-market .market .tm-scout-report:hover{background:var(--market-soft);color:var(--market-ink)}
+#game-app .menu-market .market :is(.deal-line,.bid-live){margin-block:6px;border-radius:4px}
+#game-app .tm-market-dialog .tm-dialog-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#game-app .tm-market-dialog .tm-dialog-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+@media(min-width:1500px){
+ #game-app .menu-market .market .tm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+ #game-app .menu-market .market .tm-result-head:nth-child(2){display:grid}
+ #game-app .menu-market .market .tm-result-head{grid-template-columns:minmax(0,1fr) 70px 58px 90px 84px}
+ #game-app .menu-market .market .tm-result-row{grid-template-columns:minmax(0,1fr) 84px}
+ #game-app .menu-market .market .scout button.scout-result{grid-template-columns:46px minmax(0,1fr) 70px 58px 90px;gap:8px}
+ #game-app .menu-market .market .scout-result .squad-portrait{width:46px;height:46px}
+}
+@media(max-width:760px){
+ #game-app .menu-market .market .scout-query{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}
+ #game-app .menu-market .market .scout-query .tm-workspaces{gap:4px}
+ #game-app .menu-market .market .tm-workspaces button{font-size:12px;padding:4px 3px;white-space:normal;line-height:1.3}
+ #game-app .menu-market .market .scout-query .tm-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #game-app .menu-market .market .scout-query .tm-actions button.button{padding-inline:4px;min-height:44px;white-space:normal}
+ #game-app .menu-market .market .tm-limits:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #game-app .menu-market .market .tm-result-summary{padding:10px}
+ #game-app .menu-market .market .tm-result-summary .tm-result-range{display:inline;font-size:11px}
+ #game-app .menu-market .market .tm-result-head{display:none}
+ #game-app .menu-market .market .tm-result-row{grid-template-columns:minmax(0,1fr);padding:0 9px 9px;gap:4px}
+ #game-app .menu-market .market .scout button.scout-result{grid-template-columns:48px minmax(0,1fr) auto;gap:5px 8px;padding:10px 0;min-height:80px}
+ #game-app .menu-market .market .scout-result .squad-portrait{width:48px;height:48px}
+ #game-app .menu-market .market .scout-result .tm-name strong{font-size:14px}
+ #game-app .menu-market .market .scout-result .tm-name small{font-size:11px}
+ #game-app .menu-market .market .scout-result .tm-open-label{display:none}
+ #game-app .menu-market .market .scout-result .tm-ovr{font-size:19px}
+ #game-app .menu-market .market .scout-result .tm-fee{font-size:14px}
+ #game-app .menu-market .market .tm-result-row .tm-watch{width:auto;min-width:100px;min-height:44px}
+ #game-app .menu-market .market .tm-scout-desk{padding:10px}
+ #game-app .menu-market .market .tm-scout-desk>header{align-items:flex-start;flex-wrap:wrap}
+ #game-app .menu-market .market .tm-scout-desk .development-kpis{gap:5px}
+ #game-app .menu-market .market .tm-scout-desk .development-kpis>div{padding:8px 5px;gap:5px}
+ #game-app .menu-market .market .tm-scout-desk .development-kpis span{font-size:12px}
+ #game-app .menu-market .market .tm-scout-desk .development-kpis strong{font-size:20px}
+ #game-app .menu-market .market .tm-scout-desk .development-kpis button{width:100%;padding-inline:3px}
+ #game-app .menu-market .market .tm-scout-desk .development-reports{grid-template-columns:minmax(0,1fr)}
+ #game-app .tm-market-dialog .tm-dialog-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-app .tm-market-dialog .tm-dialog-actions [data-market-profile]{grid-column:1/-1}
+}

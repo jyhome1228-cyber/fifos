@@ -83,7 +83,7 @@ try{
    const style=e=>e?getComputedStyle(e):null;
    return {token:style(document.body).getPropertyValue('--fe-ui-radius').trim(),rowRadius:style(row)?.borderRadius,watchRadius:style(watch)?.borderRadius,form:form?.getBoundingClientRect().toJSON(),wide:document.documentElement.scrollWidth};
   });
-  assert.equal(geometry.token,'4px');assert.equal(geometry.rowRadius,'0px');assert.equal(geometry.watchRadius,'4px');
+  assert.equal(geometry.token,'4px');assert.equal(geometry.rowRadius,'4px');assert.equal(geometry.watchRadius,'4px');
   assert.ok(geometry.form.left>=-1 && geometry.form.right<=width+1,'Search form outside viewport');
   const inspect=async(selector)=>page.locator(selector).first().evaluate(e=>{
    const s=getComputedStyle(e),r=e.getBoundingClientRect();
