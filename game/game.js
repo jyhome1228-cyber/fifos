@@ -379,8 +379,8 @@ function clubTint(t){
 }
 function applyClubTheme(){
  const t=state.page==="wizard"&&state.step>=4?rawClub(state.club):["dashboard","live","prematch","match-loading","postmatch"].includes(state.page)?rawClub(state.career?.clubId):null;
- if(el.style.getPropertyValue("--theme-brand")!==GAME_UI_NAVY.brand)el.style.setProperty("--theme-brand",GAME_UI_NAVY.brand);
- if(el.style.getPropertyValue("--theme-ui")!==GAME_UI_NAVY.ui)el.style.setProperty("--theme-ui",GAME_UI_NAVY.ui);
+ if(el.style.getPropertyValue?.("--theme-brand")!==GAME_UI_NAVY.brand)el.style.setProperty("--theme-brand",GAME_UI_NAVY.brand);
+ if(el.style.getPropertyValue?.("--theme-ui")!==GAME_UI_NAVY.ui)el.style.setProperty("--theme-ui",GAME_UI_NAVY.ui);
  // Keep the existing layout and contrast rules; only the palette is fixed.
  const themed=t?"true":"false";if(el.dataset.clubTheme!==themed)el.dataset.clubTheme=themed;
 }
@@ -475,6 +475,32 @@ function draftOrbitScreen(kind,selected,reveal=false){
 function countryOptions(){return draftOrbitScreen("country",state.country,pendingRegionReveal===state.country&&!!state.country);}
 function leagueOptions(){return draftOrbitScreen("league",state.league,pendingRegionReveal===state.league&&!!state.league);}
 function draftOrbitKind(){return state.page==="wizard"?({2:"country",3:"league",4:"club"}[state.step]||""):"";}
+// Only the latest selection owns the loader. A slow or missing stadium
+// photo must never lock the other cards or the confirmation button.
+let pendingClubPreview=null;
+async function showClubPreview(card,preview,id){
+ pendingClubPreview?.card.removeAttribute("aria-busy");
+ const request=pendingClubPreview={card};
+ card.setAttribute("aria-busy","true");
+ const ownsPreview=()=>pendingClubPreview===request&&preview.isConnected&&state.club===id;
+ let timer;
+ try{
+  await careerPaint();
+  if(!ownsPreview())return;
+  preview.innerHTML=draftOrbitPreview("club",id,true,true);
+  const hero=preview.querySelector(".select-club-stadium");
+  if(hero?.decode&&!hero.complete){
+   hero.loading="eager";
+   await Promise.race([hero.decode().catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,5000);})]);
+  }
+ }finally{
+  clearTimeout(timer);
+  if(pendingClubPreview===request){
+   card.removeAttribute("aria-busy");
+   pendingClubPreview=null;
+  }
+ }
+}
 function selectDraftOrbit(kind,id,focusCard=false){
  if(kind!==draftOrbitKind())return;
  const items=draftOrbitItems(kind),index=items.findIndex(p=>p.id===id&&p.ready);if(index<0)return;
@@ -485,10 +511,17 @@ function selectDraftOrbit(kind,id,focusCard=false){
  if(!changed){if(focusCard)orbit.querySelector('[data-orbit-id="'+id+'"]')?.focus?.({preventScroll:true});return;}
  applyClubTheme();
  const n=items.length;
- orbit.querySelectorAll(".draft-orbit-card").forEach((card,i)=>{const pos=draftOrbitPosition(i,index,n),previous=draftOrbitPosition(i,previousIndex,n);card.dataset.orbitWrap=String(Math.abs(pos.offset-Number(card.dataset.railOffset??previous.offset))>2);card.dataset.distance=String(pos.distance);card.dataset.visible=String(pos.visible);card.style.setProperty("--orbit-offset",String(pos.offset));card.setAttribute("aria-hidden",String(draftOrbitViews[kind]!=="grid"&&!pos.visible));card.setAttribute("aria-pressed",String(i===index));card.tabIndex=items[i].ready&&(draftOrbitViews[kind]==="grid"||i===index)?0:-1;});
+ const cards=orbit.querySelectorAll(".draft-orbit-card");
+ if(draftOrbitViews[kind]==="grid"){
+  cards.forEach((card,i)=>{card.dataset.distance=String(draftOrbitPosition(i,index,n).distance);});
+  cards[previousIndex]?.setAttribute("aria-pressed","false");
+  cards[index].setAttribute("aria-pressed","true");
+ }else cards.forEach((card,i)=>{const pos=draftOrbitPosition(i,index,n),previous=draftOrbitPosition(i,previousIndex,n);card.dataset.orbitWrap=String(Math.abs(pos.offset-Number(card.dataset.railOffset??previous.offset))>2);card.dataset.distance=String(pos.distance);card.dataset.visible=String(pos.visible);card.style.setProperty("--orbit-offset",String(pos.offset));card.setAttribute("aria-hidden",String(draftOrbitViews[kind]!=="grid"&&!pos.visible));card.setAttribute("aria-pressed",String(i===index));card.tabIndex=items[i].ready&&(draftOrbitViews[kind]==="grid"||i===index)?0:-1;});
  orbit.querySelector(".draft-orbit-status").textContent="선택한 "+ORBIT_LABELS[kind];orbit.querySelector(".draft-orbit-count b").textContent=String(index+1).padStart(2,"0");
  orbit.querySelector('[role="status"]').textContent=p.name+" 선택됨";
- const preview=el.querySelector(".draft-orbit-preview");if(preview)preview.innerHTML=draftOrbitPreview(kind,id,true,true);
+ const preview=el.querySelector(".draft-orbit-preview");
+ if(preview&&kind==="club"&&window.requestAnimationFrame)showClubPreview(cards[index],preview,id);
+ else if(preview)preview.innerHTML=draftOrbitPreview(kind,id,true,true);
  const section=el.querySelector(".draft-onboarding");if(section)section.dataset.previewEnter="true";
  const selection=el.querySelector(".onboarding-selection");if(selection)selection.innerHTML=(kind==="club"?logo(byClub(id),"draft-footer-crest"):"")+'<span>선택</span><strong>'+esc(p.name)+'</strong>';
  const next=el.querySelector('[data-action="next"]');if(next)next.disabled=false;
@@ -1350,13 +1383,13 @@ function europePanel(s=state.career){
 }
 function savedLineup(s,t){return discipline.plan(t,s.lineup,s.discipline,s.fitness);}
 // A lineup edit changes only placement, not the player or receipt ledger.
-function saveLineupOnly(previous,next){
+function saveCareerEdit(previous,next){
  const records=core.updateGrowth(careerStorage(),previous,next);
  state.career=next;saves=records.filter(s=>Object.hasOwn(core.NAMES,s.leagueId));state.storageError="";
 }
 function persistTeam(changes){
  const prev=state.career,next={...prev,...changes},placementOnly=Object.keys(changes).length===1&&Object.hasOwn(changes,"lineup");
- if(placementOnly)saveLineupOnly(prev,next);else{core.update(careerStorage(),prev,next);state.career=next;readSaves();}
+ if(placementOnly)saveCareerEdit(prev,next);else{core.update(careerStorage(),prev,next);state.career=next;readSaves();}
  state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.error="";
 }
 function editorPlan(s,t){if(state.lineupDraft)return lineup.validate(discipline.eligible(t,s.discipline),state.lineupDraft);try{return savedLineup(s,t)}catch(e){const plan=discipline.plan(t,null,s.discipline,s.fitness);try{persistTeam({lineup:plan})}catch(err){state.error=err.message}return plan}}
@@ -1532,7 +1565,7 @@ function lineupEdit(action,value){
  if(next!==plan){
   if(action==="squad-move"&&state.tab==="squad"&&!state.lineupDirty){const prev=state.career,saved={...prev,lineup:next};
    const moved=raw.players.filter(p=>squadRole(plan,p.id)!==squadRole(next,p.id)).sort((a,b)=>Number(b.id===value.id)-Number(a.id===value.id));
-   saveLineupOnly(prev,saved);state.lineupDraft=null;rememberLineup(prev,plan,next,action,previousSlot,previousCandidate);state.squadNotice=moved.map(p=>(p.nameKo||p.name)+" "+SQUAD_ROLES[squadRole(plan,p.id)]+" → "+SQUAD_ROLES[squadRole(next,p.id)]).join(" · ")+" · 자동 저장 완료";}
+   saveCareerEdit(prev,saved);state.lineupDraft=null;rememberLineup(prev,plan,next,action,previousSlot,previousCandidate);state.squadNotice=moved.map(p=>(p.nameKo||p.name)+" "+SQUAD_ROLES[squadRole(plan,p.id)]+" → "+SQUAD_ROLES[squadRole(next,p.id)]).join(" · ")+" · 자동 저장 완료";}
   else if(state.lineupDirty){state.lineupDraft=next;}
   else{
    const prev=state.career;
@@ -2531,18 +2564,56 @@ function newsDot(c,t,reading){
  return !reading&&ids.some(x=>!seen.includes(x))?'<i class="desk-dot" aria-label="새 소식"></i>':"";
 }
 function officeMissionData(c){
- const M=window.FIFOSOnboardingMissions, debut=M.status(c),daily=M.dailyStatus(c),seasons=Object.keys(c.seasonChallenges?.records||{}),seasonRows=seasons.flatMap(key=>M.seasonRows(c,key)||[]);
- return {M,debut,daily,seasonRows,ready:[debut.rows.filter(m=>m.done&&!m.claimed).length+(debut.finalReady&&!debut.finalClaimed?1:0),daily.rows.filter(m=>m.done&&!m.claimed).length,seasonRows.filter(m=>m.done&&!m.claimed&&!m.archived).length]};
+ const M=window.FIFOSOnboardingMissions,debut=M.status(c),daily=M.dailyStatus(c);
+ const seasons=Object.keys(c.seasonChallenges?.records||{}),bySeason=new Map(seasons.map(key=>[key,M.seasonRows(c,key)]));
+ const available=rows=>rows.filter(m=>m.done&&!m.claimed);
+ const groups=[available(debut.rows),available(daily.rows),available([...bySeason.values()].flat())];
+ if(debut.finalReady&&!debut.finalClaimed)groups[0].push(M.FINAL);
+ const amount=rows=>rows.reduce((sum,m)=>sum+M.reward(c,m.id).ep,0);
+ return {M,debut,daily,bySeason,ready:groups.map(rows=>rows.length),amounts:groups.map(amount)};
+}
+function officeDaily({M,daily,ready,amounts}){
+ const rows=daily.rows.map(m=>{
+  const value=M.label(m);
+  const action=m.claimed?'<span class="daily-paid">수령 완료</span>':!m.open?'<span class="daily-locked">접속 대기</span>':
+   m.done?'<button type="button" class="om-claim" data-onboard-daily="'+m.id+'" aria-label="'+m.day+'일차 '+value+' 받기">보상 받기</button>':
+   '<button type="button" class="om-go" data-tab="'+m.tab+'">'+m.action+'</button>';
+  const progress=m.open&&!m.claimed?' · '+m.progress+'/'+m.target:'';
+  return '<li class="daily-task'+(m.claimed?' paid':!m.open?' locked':m.done?' ready':'')+'">'+
+   '<span class="daily-index">'+m.day+'일차</span><div class="daily-goal"><strong>'+m.title+'</strong><small>'+m.detail+progress+'</small></div>'+
+   '<b class="daily-ep">'+value+'</b>'+action+'</li>';
+ }).join("");
+ const summary=ready[1]?'지금 '+num(amounts[1])+' EP 수령 가능':daily.claimed===7?'모든 보상을 받았습니다.':'매일 접속하지 않아도 이어집니다.';
+ return '<section class="onboarding-missions daily-board" aria-label="신규 감독 7일 미션"><header class="om-header"><div><h2>7일 미션</h2><p>누적 접속 '+daily.day+'일 · '+summary+'</p></div><div class="om-count">수령 <b>'+daily.claimed+'</b> / 7</div></header>'+
+  '<ol id="om-body-daily" aria-label="일차별 미션과 보상">'+rows+'</ol></section>';
+}
+function officeMissionPanel(c,selected,data){
+ const {M}=data;
+ const body=selected==="daily"?officeDaily(data):selected==="season"?M.seasonView(c,true,data.bySeason):M.view(c,true,data.debut);
+ return body.replace(/(id="om-body-[^"]+") hidden/g,"$1").replace(/<button[^>]*data-onboard-toggle[^>]*>[\s\S]*?<\/button>/g,"");
 }
 function officeMission(c){
- const {M,debut,daily,seasonRows,ready}=officeMissionData(c),ids=["debut","daily","season"],labels=["신규 감독","7일 미션","시즌 도전"],selected=ids.includes(state.officeMission)?state.officeMission:"debut";
- const idx=ids.indexOf(selected),body=[()=>M.view(c,true),()=>M.dailyView(c,true),()=>M.seasonView(c,true)][idx]();
- // Dedicated mission page exposes the actual mission body rather than moving it into the home modal.
- const inline=body.replace(/(id="om-body-[^"]+") hidden/g,"$1").replace(/<button[^>]*data-onboard-toggle[^>]*>[\s\S]*?<\/button>/g,"");
- return '<section class="office-missions"><header class="office-page-head"><div><h1>미션</h1><p>'+esc(c.season)+' 시즌</p></div><div class="office-head-stat"><span>받을 수 있는 보상</span><strong>'+ready.reduce((n,v)=>n+v,0)+'건</strong></div></header><nav class="office-tabs" aria-label="미션 분류">'+ids.map((id,i)=>'<button type="button" data-office-mission="'+id+'" aria-pressed="'+(selected===id)+'">'+labels[i]+(ready[i]?'<span>'+ready[i]+'</span>':'')+'</button>').join("")+'</nav>'+inline+'</section>';
+ const data=officeMissionData(c),{ready,amounts}=data,ids=["debut","daily","season"],labels=["신규 감독","7일 미션","시즌 도전"];
+ const selected=ids.includes(state.officeMission)?state.officeMission:"debut";
+ const inline=officeMissionPanel(c,selected,data);
+ const tabs=ids.map((id,i)=>'<button type="button" data-office-mission="'+id+'" aria-pressed="'+(selected===id)+'">'+labels[i]+(ready[i]?'<span>'+ready[i]+'</span>':'')+'</button>').join("");
+ return '<section class="office-missions"><header class="office-page-head"><div><h1>미션</h1><p>'+esc(c.season)+' 시즌</p></div>'+
+  '<div class="office-head-stat"><span>전체 수령 가능 '+ready.reduce((n,v)=>n+v,0)+'건</span><strong>'+num(amounts.reduce((n,v)=>n+v,0))+' EP</strong></div></header>'+
+  '<nav class="office-tabs" aria-label="미션 분류">'+tabs+'</nav>'+inline+'</section>';
+}
+// Keep the dashboard, toolbar and scroll position intact on a category change.
+function refreshMissionBoard(category){
+ const board=el.querySelector(".office-missions"),c=state.career;
+ if(!board||!syncedDashboards.has(c)||window.FIFOSOnboardingMissions.visit(c)!==c)return render();
+ const panel=board.querySelector(".onboarding-missions");
+ if(!category||!panel){board.outerHTML=officeMission(c);return;}
+ const markup=officeMissionPanel(c,state.officeMission,officeMissionData(c));
+ if(!markup)return render();
+ for(const tab of board.querySelectorAll("[data-office-mission]"))tab.setAttribute("aria-pressed",String(tab===category));
+ panel.outerHTML=markup;
 }
 function officeRewards(c){
- const {M,debut,daily,seasonRows,ready}=officeMissionData(c),received=Object.entries(c.fmMissionRewards||{}).reverse(),defs=[...M.MISSIONS,...M.DAYS,...M.SEASON,{id:"complete",title:"모든 신규 감독 미션 완료"}],ledger=FIFOSEnhancement.ledger(c);
+ const {M,ready}=officeMissionData(c),received=Object.entries(c.fmMissionRewards||{}).reverse(),defs=[...M.MISSIONS,...M.DAYS,...M.SEASON,{id:"complete",title:"모든 신규 감독 미션 완료"}],ledger=FIFOSEnhancement.ledger(c);
  const total=M.totals(c).ep,groups=[["debut","신규 감독"],["daily","7일 미션"],["season","시즌 도전"]];
  const rows=received.map(([key,value])=>{const parts=key.split("/"),def=defs.find(m=>m.id===parts.at(-1)),group=groups.find(x=>x[0]===parts[0]);return '<article class="office-receipt"><div><small>'+esc(group?.[1]||"미션")+(parts[0]==="season"?" · "+esc(parts[1]):"")+'</small><strong>'+esc(def?.title||"미션 보상")+'</strong></div><b>+'+num(value)+' EP</b><span>수령 완료</span></article>';}).join("");
  return '<section class="office-rewards"><header class="office-page-head"><div><h1>보상</h1><p>커리어 보상 내역</p></div><div class="office-head-stat"><span>보유 EP</span><strong>'+num(ledger.balance)+' EP</strong></div></header><div class="office-reward-metrics"><div><span>수령 가능한 미션 보상</span><strong>'+ready.reduce((a,b)=>a+b,0)+'건</strong></div><div><span>누적 미션 EP</span><strong>'+num(total)+' EP</strong></div><div><span>EP 지급 기록</span><strong>'+received.length+'건</strong></div></div><section class="office-card"><h2>미션 보상</h2><div class="office-reward-groups">'+groups.map(([key,label],i)=>'<article><div><strong>'+label+'</strong><small>'+ready[i]+'건 수령 가능</small></div><button type="button" data-office-mission="'+key+'">'+(ready[i]?"보상 확인":"미션 보기")+'</button></article>').join("")+'</div></section><section class="office-card"><h2>수령 내역</h2>'+(rows||'<p class="office-empty">아직 수령한 EP 미션 보상이 없습니다.</p>')+'</section><button type="button" class="button secondary" data-tab="finance">구단 재정 · 전체 EP 내역</button></section>';
@@ -6525,6 +6596,15 @@ function renderPostmatch(){
  el.innerHTML='<section class="workspace postmatch-shell" aria-labelledby="postmatch-heading"><header class="postmatch-header"><h1 id="postmatch-heading" tabindex="-1">경기 결과</h1><span>'+esc(cupLabel(f))+'</span></header><div class="postmatch-body">'+matchResultPanels(f,s)+'</div><footer class="postmatch-actions"><span>경기 결과 저장 완료</span>'+firstMatchAction(button(f.competition==="STAR-CHALLENGER"?"다음으로 · 순위표":f.competition==="LEGENDARY"?"다음으로 · 대진표":"다음으로 · 홈","postmatch-next","button primary"),"result",postMatch.firstMatchGuide)+'</footer><dialog id="crown-show" aria-label="컵 대회 결과"></dialog></section>';
  el.querySelector("#postmatch-heading")?.focus?.({preventScroll:true});
 }
+function refreshMissionLayer(button,key,markup){
+ const panel=button.closest("#om-body-"+key);
+ if(!panel)return;
+ const template=document.createElement("template");template.innerHTML=markup;
+ const fresh=template.content.querySelector("#om-body-"+key);
+ if(!fresh)return;
+ panel.replaceChildren(...fresh.childNodes);
+ panel.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
 function missionOverlay(key){
  const button=el.querySelector('[data-onboard-toggle="'+key+'"]'),panel=el.querySelector("#om-body-"+key);
  if(!button||!panel)return;
@@ -6570,7 +6650,7 @@ function render(){
    const players=byClub(c.clubId)?.players||[];
    const current=window.FIFOSRoster?.reconcileOffice?.(visited,players)??visited;
    const next=M?M.syncSeason(current,players):current;
-   if(next!==c){core.update(careerStorage(),c,next);state.career=next;readSaves();}
+   if(next!==c)saveCareerEdit(c,next);
    if(players.length)syncedDashboards.add(next);
    }state.missionSaveError="";}catch(err){state.missionSaveError=err.message;}}
   window.ClubDesk?.syncWeekend?.();
@@ -6786,7 +6866,66 @@ el.addEventListener("pointercancel",e=>finishCarouselDrag(e,true));
 el.addEventListener("lostpointercapture",e=>finishCarouselDrag(e,true));
 el.addEventListener("pointerleave",e=>{if(coachSwipe?.id===e.pointerId&&!coachSwipe.dragging)resetCarouselDrag();});
 el.addEventListener("toggle",e=>{if(e.target.matches?.(".opposition-orders")&&state.page==="live"&&liveSession)liveSession.oppOrdersOpen=e.target.open;},true);
-el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"||e.target.matches?.("dialog.squad-dialog")){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&["schedule","match","standings","records","world","cups","europe","news"].includes(state.tab))return openClubBook(book);
+// Paint the feedback before local save validation and squad setup take
+// the main thread. Hidden tabs may suspend animation frames entirely.
+function careerPaint(){
+ return new Promise(resolve=>{
+  if(document.hidden)return resolve();
+  const fallback=setTimeout(resolve,250);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(fallback);resolve();}));
+ });
+}
+let careerLoading=false,missionSaving=false;
+function careerLoadLabel(b){
+ if(b.dataset.save)return "저장된 커리어를 불러오는 중";
+ if(state.page!=="wizard")return "";
+ const action=b.dataset.action,step=state.step;
+ if(action==="start"&&step===5)return "새 커리어를 준비하는 중";
+ if(action==="next"&&(step===3||step===1&&firstCareerRestricted())||action==="back"&&step===5)return "구단 목록을 불러오는 중";
+ if(action==="next"&&step===4)return "부임 정보를 불러오는 중";
+ return "";
+}
+async function loadCareerScreen(b,label){
+ const {page,step}=state;
+ const entry=b.dataset.save||b.dataset.action==="start";
+ const club=rawClub(b.dataset.save?saves.find(s=>s.id===b.dataset.save)?.clubId:state.club);
+ let overlay;
+ careerLoading=true;
+ try{
+  if(entry){
+   overlay=document.createElement("dialog");
+   overlay.className="match-preparing career-loading";
+   overlay.setAttribute("aria-label",label);
+   overlay.innerHTML='<section>'+(club?logo(club,"career-loading-crest",true):'')+
+    '<header>'+(club?'<strong>'+esc(club.nameKo)+'</strong>':'')+
+    '<p role="status">'+label+'…</p></header></section><div aria-hidden="true"></div>';
+   overlay.addEventListener("cancel",e=>e.preventDefault());
+   document.body.append(overlay);
+   overlay.showModal();
+  }else{
+   const status=document.createElement("span");
+   status.className="career-step-status";
+   status.setAttribute("role","status");
+   status.textContent=label+"…";
+   b.closest(".onboarding-action-inner").append(status);
+   b.disabled=true;
+  }
+  await careerPaint();
+  // A sign-out or account refresh can replace the source during the yield.
+  if(!b.isConnected||state.page!==page||state.step!==step)return;
+  finishGameAction(b);
+ }finally{
+  overlay?.remove();
+  if(b.isConnected&&!entry){
+   b.disabled=false;
+   b.closest(".onboarding-actions")?.querySelector(".career-step-status")?.remove();
+  }
+  careerLoading=false;
+ }
+ focusCareerStep(b);
+}
+el.addEventListener("click",async e=>{if(careerLoading||missionSaving)return;
+ if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"||e.target.matches?.("dialog.squad-dialog")){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&["schedule","match","standings","records","world","cups","europe","news"].includes(state.tab))return openClubBook(book);
  const columns=e.target.closest(".stats-columns");
  if(columns?.dataset?.statsColumns){
   const open=columns.getAttribute("aria-expanded")!=="true";
@@ -6819,7 +6958,8 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  if(state.page==="dashboard"&&["overview","missions"].includes(state.tab)&&(b.dataset.onboardToggle||b.dataset.onboardDay)){
   const M=window.FIFOSOnboardingMissions,c=state.career;
   if(b.dataset.onboardToggle)return missionOverlay(b.dataset.onboardToggle);
-  M.selectDay(c,b.dataset.onboardDay);render();if(state.tab==="overview")return missionOverlay("daily");return;
+  M.selectDay(c,b.dataset.onboardDay);
+  return refreshMissionLayer(b,"daily",M.dailyView(c,true));
  }
  if(b.dataset.opsTour!==undefined&&state.page==="dashboard"){
   const c=state.career,G=window.FIFOSOperationsGuide,n=G?.step(c),value=b.dataset.opsTour;
@@ -6855,14 +6995,32 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   }return;
  }
 
- if(b.dataset.onboardSeasonSelect&&state.page==="dashboard"&&["overview","missions"].includes(state.tab)){window.FIFOSOnboardingMissions.selectSeason(state.career,b.dataset.onboardSeasonSelect);render();if(state.tab==="overview")return missionOverlay("season");return;}
+ if(b.dataset.onboardSeasonSelect&&state.page==="dashboard"&&["overview","missions"].includes(state.tab)){
+  const M=window.FIFOSOnboardingMissions;
+  M.selectSeason(state.career,b.dataset.onboardSeasonSelect);
+  if(state.tab==="missions"){
+   refreshMissionBoard();
+   el.querySelector('.office-missions [data-onboard-season-select][aria-pressed="true"]')?.focus({preventScroll:true});
+   return;
+  }
+  return refreshMissionLayer(b,"season",M.seasonView(state.career,true));
+ }
  if((b.dataset.onboardClaim||b.dataset.onboardDaily||b.dataset.onboardSeason)&&state.page==="dashboard"&&["overview","missions"].includes(state.tab)){
+  const c=state.career,M=window.FIFOSOnboardingMissions,id=b.dataset.onboardSeason||b.dataset.onboardDaily||b.dataset.onboardClaim;
+  const label=b.textContent;
+  missionSaving=true;b.disabled=true;b.textContent="저장 중…";
   try{
-   const c=state.career,M=window.FIFOSOnboardingMissions,id=b.dataset.onboardSeason||b.dataset.onboardDaily||b.dataset.onboardClaim;
+   await careerPaint();
+   if(!b.isConnected||state.career!==c||state.page!=="dashboard")return;
    const next=b.dataset.onboardSeason?M.claimSeason(c,b.dataset.missionSeason,id):b.dataset.onboardDaily?M.claimDaily(c,id):M.claim(c,id),reward=M.reward(c,id);
-   core.update(careerStorage(),c,next);state.career=next;readSaves();render();
+   saveCareerEdit(c,next);
+   // A receipt changes only the ledger and claim flags, not the squad or fixtures.
+   if(syncedDashboards.has(c))syncedDashboards.add(next);
+   if(state.tab==="missions"){frameStatus();refreshMissionBoard();}else render();
    FIFOSDialogs.notice({kind:"success",kicker:"MISSION REWARD",title:"미션 보상 수령 완료",status:"보상 지급 완료",facts:[[reward.title||"전체 완료 보상",M.label(reward)]],copy:"보상이 커리어에 저장되었습니다.",action:"확인"});
-  }catch(err){opsNote(err.message||"미션 보상 저장 실패");}return;
+  }catch(err){opsNote(err.message||"미션 보상 저장 실패");}
+  finally{missionSaving=false;if(b.isConnected){b.disabled=false;b.textContent=label;}}
+  return;
  }
  if(b.dataset.onboardLineup&&state.page==="dashboard"&&state.tab==="lineup"){
   try{if(state.lineupDirty)throw Error("변경한 선발 명단을 먼저 저장하세요.");const c=state.career,t=byClub(c.clubId),plan=lineup.validate(discipline.eligible(t,c.discipline),savedLineup(c,t)),next={...c,lineup:plan};core.update(careerStorage(),c,next);state.career=next;state.error="";readSaves();render();}catch(err){state.error=err.message;render();}return;
@@ -6874,7 +7032,12 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
   window.scrollTo({top:0,behavior:"instant"});return;
  }
  if(b.dataset.officeSettings!==undefined){const d=document.getElementById("game-settings");if(d&&!d.open)d.showModal();return;}
- if(b.dataset.officeMission&&["debut","daily","season"].includes(b.dataset.officeMission)&&state.page==="dashboard"){state.officeMission=b.dataset.officeMission;state.tab="missions";return render();}
+ if(b.dataset.officeMission&&["debut","daily","season"].includes(b.dataset.officeMission)&&state.page==="dashboard"){
+  const current=state.tab==="missions";
+  if(current&&b.getAttribute("aria-pressed")==="true")return;
+  state.officeMission=b.dataset.officeMission;state.tab="missions";
+  return current?refreshMissionBoard(b):render();
+ }
  if(b.dataset.openMenu)return openCareerMenu();
  if(b.dataset.answerChoice!==undefined){
   const interview=b.closest(".pr-interview"),c=state.career;
@@ -7119,6 +7282,20 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  }
  if(b.dataset.worldSeason){state.historyReturn=null;state.worldSeason=b.dataset.worldSeason;state.worldLeague=(state.career.seasonHistory||[]).find(h=>h.season===state.worldSeason)?.ownLeague||state.career.leagueId;return render()}
  if(b.dataset.action==="next-season"){if(state.page!=="dashboard"||!["world","overview","schedule","match"].includes(state.tab))return;try{const c=state.career;if(state.lineupDirty)throw Error("선발 명단 변경을 먼저 저장하세요.");if(nextExtra(c))throw Error("남은 대회 경기를 먼저 완료하세요.");if(!await opsSeason(c,true)||state.career!==c)return;const extra=seasonStats.archive(c,careerLeague(c));const next=core.advanceSeason(careerStorage(),c,leagues,extra);state.career=next;state.tab="overview";state.europeSeason=null;state.cupCode=null;state.cupStage=0;state.worldSeason=null;state.worldLeague=next.leagueId;state.reportRound=null;state.diaryMonth=null;state.statRound=null;state.statMode="rank";state.statClub="all";state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.squadNotice="";state.error="";readSaves();render();openingNight(state.career);queueManagerRewards();return}catch(err){state.error=err.message;return render()}}
+ // A new visit or unsynced match can require a ledger write before the board opens.
+ if(state.page==="dashboard"&&["missions","rewards"].includes(b.dataset.tab)){
+  const c=state.career,tab=state.tab;
+  if(!syncedDashboards.has(c)||window.FIFOSOnboardingMissions.visit(c)!==c){
+   const status=document.createElement("div");
+   status.className="office-sync-status";status.setAttribute("role","status");
+   status.textContent=b.dataset.tab==="missions"?"미션을 불러오는 중…":"보상을 불러오는 중…";
+   careerLoading=true;
+   try{
+    el.append(status);await careerPaint();
+    if(state.career!==c||state.page!=="dashboard"||state.tab!==tab)return;
+   }finally{status.remove();careerLoading=false;}
+  }
+ }
  if(b.dataset.tab){if(!CAREER_NAV.some(n=>n.tabs.includes(b.dataset.tab)))return;state.tab=b.dataset.tab;if(state.tab==="training")state.trainingSection="stats";if(state.tab!=="squad"){state.squadNotice="";state.squadReady=false;state.squadQuery="";state.squadFilter="all";}if(state.tab!=="training"){state.growthMessage="";state.growthError=false;state.growthKeepSelection=false;}if(state.tab!=="cards"){packUI.notice="";packUI.bulkMode=false;packUI.bulkIds=[];}if(state.tab==="schedule")state.diaryMonth=null;if(state.tab==="cups"){state.cupCode=null;state.cupStage=0;state.koPage=0}if(state.tab==="match")state.reportRound=null;if(!["packs","cards"].includes(state.tab)){clearTimeout(packTimer);packTimer=null;packUI.reveal=null;packUI.error="";}return render()}
  if(b.dataset.openCareer){state.tab="records";state.statMode="career";return render()}
  if(b.dataset.statMode){if(["rank","round","awards","career"].includes(b.dataset.statMode)){state.statMode=b.dataset.statMode;state.statAll=false;}return render()}
@@ -7171,7 +7348,14 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  if(b.dataset.cupStage){state.koPage=0;state.cupStage=Number(b.dataset.cupStage);state.cupCode=state.career.leagueId.slice(0,3);state.tab="cups";return render()}
  if(b.dataset.drill){state.drill=b.dataset.drill;return render()}
  if(b.dataset.cup){state.cupCode=b.dataset.cup;return render()}
- if(b.dataset.save){const saved=saves.find(s=>s.id===b.dataset.save),l=seasonLeagues(saved).find(x=>x.id===saved?.leagueId);if(!saved||!l?.ready||!l.teams.some(t=>t.id===saved.clubId)){state.error="현재 구단 데이터로 불러올 수 없습니다.";return render()}state.career=saved;state.europeSeason=null;state.worldSeason=null;state.worldLeague=null;state.squadNotice="";resetPackUI();state.squadFilter="all";state.squadQuery="";state.squadReady=false;state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic=match.TACTICS[saved.tactic]?saved.tactic:"balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";render();queueManagerRewards();return}
+ const label=careerLoadLabel(b);
+ if(label&&window.requestAnimationFrame&&window.HTMLDialogElement?.prototype.showModal)return loadCareerScreen(b,label);
+ const result=finishGameAction(b);
+ focusCareerStep(b);
+ return result;
+});
+function finishGameAction(b){
+ if(b.dataset.save){const saved=saves.find(s=>s.id===b.dataset.save),l=saved&&seasonLeagues(saved).find(x=>x.id===saved?.leagueId);if(!saved||!l?.ready||!l.teams.some(t=>t.id===saved.clubId)){state.error="현재 구단 데이터로 불러올 수 없습니다.";return render()}state.career=saved;state.europeSeason=null;state.worldSeason=null;state.worldLeague=null;state.squadNotice="";resetPackUI();state.squadFilter="all";state.squadQuery="";state.squadReady=false;state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic=match.TACTICS[saved.tactic]?saved.tactic:"balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";render();queueManagerRewards();return}
  switch(b.dataset.action){
  case "launch":if(state.page==="saves"){state.page="launch";readSaves();render();(el.querySelector('[data-action="saves"]:enabled')||el.querySelector('[data-action="new"]:enabled'))?.focus({preventScroll:true});return;}if(state.lineupDirty){state.tab="lineup";state.error="변경한 전술과 명단을 저장하거나 취소하세요.";break}state.page="launch";readSaves();break;
  case "lineup-tab":state.tab="lineup";break;
@@ -7190,8 +7374,10 @@ el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-co
  case "start":if(state.page!=="wizard"||state.step!==5)return;try{if(saves.length>=3)throw Error("커리어는 최대 3개입니다.");if(!canStartLeague(currentLeague()))throw Error(firstCareerRestricted()?"첫 커리어는 잉글랜드 3부 리그에서 시작합니다.":"현재 준비된 리그를 선택하세요.");if(!currentLeague()?.teams.some(t=>t.id===state.club))throw Error("부임할 구단을 선택하세요.");if(!validManagerName(state.manager))throw Error(core.managerNameError(state.manager));if(!coaches.byId(state.coachId))throw Error("감독 프로필을 선택하세요.");const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2),s={...core.createCareer(state.manager,currentLeague(),state.club,id),managerProfileId:state.coachId,welcomeTour:{version:2,step:0},};core.write(careerStorage(),s);if(accountMode==="local"){try{localStorage.setItem("forza.firstCareerCreated","1")}catch{}}state.career=s;resetPackUI();state.squadFilter="all";state.squadQuery="";state.squadReady=false;state.squadGroup="all";state.squadSelected="";state.lineupCandidate="";state.lineupFilter="all";state.lineupAdvanced=false;state.lineupDraft=null;state.detailDraft=null;state.lineupDirty=false;state.slotIndex=5;state.tactic="balanced";state.reportRound=null;state.statMode="rank";state.statMetric="goals";state.statClub="all";state.statAll=false;state.statRound=null;state.page="dashboard";state.tab="overview";pendingAppointmentEntry={clubId:s.clubId,careerId:s.id};readSaves()}catch(err){state.error=err.message||"저장 실패"}break;
  default:return;
  }render();
- if(["new","back","next","launch","start"].includes(b.dataset.action)){window.scrollTo?.({top:0,behavior:"instant"});const heading=el.querySelector?.(state.page==="dashboard"?".hub-greeting h1, .club-hero h2":state.page==="wizard"&&state.step===0?"#manager":"#onboarding-title");if(heading){if(state.page==="dashboard")heading.setAttribute("tabindex","-1");heading.focus?.({preventScroll:true});}}
-});
+}
+function focusCareerStep(b){
+ if(b.dataset.save||["new","back","next","launch","start"].includes(b.dataset.action)){window.scrollTo?.({top:0,behavior:"instant"});const heading=el.querySelector?.(state.page==="dashboard"?".hub-greeting h1, .club-hero h2":state.page==="wizard"&&state.step===0?"#manager":"#onboarding-title");if(heading){if(state.page==="dashboard")heading.setAttribute("tabindex","-1");heading.focus?.({preventScroll:true});}}
+}
 "use strict";
 // Fictional milestones for the second division's original short-form profiles.
 const clubStories=[

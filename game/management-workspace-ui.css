@@ -205,3 +205,58 @@
 #game-app dialog.career-map.focus-career-map .map-body>section{align-self:stretch;grid-column:auto!important}
 #game-app .office-manager-hero .office-manager-face{background-size:300% 300%!important;background-repeat:no-repeat!important}
 @media(max-width:760px){#game-app dialog.career-map.focus-career-map .map-body{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Keep mission goals, EP and actions within one reading width. */
+#game-app .career-shell .menu-missions .office-missions,
+#game-app .career-shell .menu-rewards .office-rewards{width:min(100%,920px);margin-inline:auto;gap:10px}
+#game-app .office-missions .office-page-head{padding:14px 18px}
+#game-app .office-missions .office-head-stat strong{font-size:22px;font-variant-numeric:tabular-nums}
+#game-app .office-missions .office-tabs button{min-width:0;gap:6px}
+#game-app .career-shell .menu-missions .om-header{margin-bottom:0}
+#game-app .career-shell .menu-missions .om-header p{color:#475f73;margin:4px 0 0}
+#game-app .career-shell .menu-missions .om-count{white-space:nowrap;color:#476075;font-size:13px}
+#game-app .career-shell .menu-missions .om-count b{color:#163753;font-size:18px}
+#game-app .career-shell .menu-missions .om-row .om-copy strong,
+#game-app .career-shell .menu-missions .om-final strong{color:#142c47;font-size:14px}
+#game-app .career-shell .menu-missions .om-row .om-copy small,
+#game-app .career-shell .menu-missions .om-row .om-claimed{color:#455e73;font-size:12px}
+#game-app .career-shell .menu-missions .om-row .om-reward,
+#game-app .career-shell .menu-missions .om-final small{color:#81570b;font-size:14px;font-weight:700}
+#game-app .career-shell .menu-missions .om-final .om-claim:disabled{background:#dde6ee;color:#3e556b;opacity:1}
+#game-app .office-missions .daily-board #om-body-daily{padding:0;margin:14px 0 0;list-style:none}
+#game-app .office-missions .daily-task{
+ display:grid;grid-template-columns:50px minmax(0,1fr) auto 98px;align-items:center;gap:14px;
+ padding:10px 12px;border-top:1px solid #dde6ed;min-height:64px;color:#162f46;line-height:1.35
+}
+#game-app .office-missions .daily-task.ready{background:#eff5fa;box-shadow:inset 3px 0 #244d71}
+#game-app .office-missions .daily-index{font-size:13px;font-weight:650;text-align:center}
+#game-app .office-missions .daily-goal{display:grid;min-width:0;gap:3px;word-break:keep-all;overflow-wrap:anywhere}
+#game-app .office-missions .daily-goal strong{font-size:14px;color:#132f49}
+#game-app .office-missions .daily-goal small{color:#455f75;font-size:12px}
+#game-app .office-missions .daily-ep{font-size:16px;font-weight:750;color:#80540a;text-align:right;white-space:nowrap}
+#game-app .office-missions .daily-task :is(.daily-paid,.daily-locked){font-size:13px;text-align:center;font-weight:600}
+#game-app .office-missions .daily-task .daily-paid{color:#146454}
+#game-app .office-missions .daily-task .daily-paid:before{content:"✓ ";font-weight:700}
+#game-app .office-missions :is(.locked,.paid) :is(.daily-ep,.daily-index,.daily-locked){color:#51687b}
+#game-app .office-missions .daily-task button{width:100%;margin:0;padding:6px;grid-area:auto;font-size:13px;line-height:1.25;min-height:42px}
+@media(max-width:620px){
+ #game-app .office-missions .office-page-head{padding:12px}
+ #game-app .office-missions .office-head-stat strong{font-size:19px}
+ #game-app .office-missions .office-tabs button{padding:6px 2px;gap:3px}
+ #game-app .office-missions .daily-task{grid-template-columns:auto 1fr 82px;gap:3px 7px;padding:10px 7px}
+ #game-app .office-missions .daily-index{font-size:12px;color:#3a5872}
+ #game-app .office-missions .daily-goal{display:contents}
+ #game-app .office-missions .daily-goal strong{font-size:13px}
+ #game-app .office-missions .daily-goal small{grid-area:2/1/3/3}
+ #game-app .office-missions .daily-ep{grid-area:3/1/4/3;font-size:14px;text-align:left}
+ #game-app .office-missions .daily-task :is(button,.daily-paid,.daily-locked){grid-area:1/3/4/4;font-size:12px}
+ #game-app .career-shell .menu-missions .om-count{font-size:12px}
+ #game-app .career-shell .menu-missions .om-header{flex-wrap:wrap;gap:5px}
+}
+#game-app .office-missions .daily-board .om-header>div:first-child{display:block}
+#game-app .office-missions .daily-board .om-header :is(h2,p){display:block}
+#game-app .office-sync-status{
+ position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);z-index:100;
+ background:#15314b;color:#fff;padding:14px 22px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none
+}
+html:not([data-forza-reduce-motion=true]) #game-app[data-screen-enter=true] .career-shell .career-content:has(>.menu-missions,>.menu-rewards){animation:none}

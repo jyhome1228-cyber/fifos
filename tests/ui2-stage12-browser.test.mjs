@@ -41,7 +41,7 @@ try{
  await page.locator('.manager-hall').scrollIntoViewIfNeeded();await click('.award-panel>summary');await fits('honours');await shot('honours');await click('.award-panel>summary');
  await menu('missions');await page.locator('#om-body-debut').waitFor();await shot('missions');
  const prior=await balance();await click('[data-onboard-claim="appointment"]');await notice().waitFor();await shot('mission-claim');await ack();assert.equal(await balance(),prior+500);assert.equal(await page.locator('[data-onboard-claim="appointment"]').count(),0);
- await click('[data-office-mission="daily"]');await page.locator('#om-body-daily').waitFor();await click('[data-onboard-day="day2"]');assert.equal(await page.locator('[data-onboard-day="day2"]').getAttribute('aria-pressed'),'true');await fits('daily');await shot('daily');
+ await click('[data-office-mission="daily"]');await page.locator('#om-body-daily').waitFor();assert.equal(await page.locator('.daily-task').count(),7);assert.match(await page.locator('.daily-task').nth(1).innerText(),/1,000 EP/);await fits('daily');await shot('daily');
  await click('[data-office-mission="season"]');await page.locator('#om-body-season').waitFor();await fits('season');await shot('season');
  await menu('rewards');await page.locator('.office-receipt').first().waitFor();assert.ok((await page.locator('.office-receipt').first().innerText()).includes('500 EP'));await shot('rewards');
  const finalBalance=await balance();await page.reload({waitUntil:'domcontentloaded'});

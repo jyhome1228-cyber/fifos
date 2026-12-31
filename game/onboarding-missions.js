@@ -59,7 +59,7 @@
  function selectDay(c,id){if(DAY_BY_ID.has(id))selected.set(c.id,id);}
  function toggleMarkup(c,section,overlay){const open=!overlay&&!isFolded(c,section);return '<button type="button" class="om-fold" data-onboard-toggle="'+section+'" aria-expanded="'+open+'" aria-controls="om-body-'+section+'">'+(open?"접기":"펼치기")+'<span aria-hidden="true">'+(open?"−":"+")+'</span></button>';}
  function toEP(m){return (m.ep||0)+(m.tickets||0)*100+Object.values(m.packs||{}).reduce((n,v)=>n+v*1000,0)}
- function reward(c,id){const m=BY_ID.get(id)||DAY_BY_ID.get(id)||SEASON_BY_ID.get(id);return m?{id:m.id,ep:toEP(m)}:null;}
+ function reward(c,id){const m=BY_ID.get(id)||DAY_BY_ID.get(id)||SEASON_BY_ID.get(id);return m?{id:m.id,title:m.title,ep:toEP(m)}:null;}
  function receipts(c){return [...new Set(c.onboardingMissions?.version===1&&Array.isArray(c.onboardingMissions.claimed)?c.onboardingMissions.claimed:[])].filter(id=>BY_ID.has(id));}
  function facts(c){
   const own=f=>[f?.home,f?.away].includes(c.clubId)&&Number.isInteger(f.homeGoals)&&Number.isInteger(f.awayGoals)&&f.homeGoals>=0&&f.awayGoals>=0;
@@ -147,12 +147,16 @@
  const seasonSelected=new Map();
  function selectSeason(c,season){if(Object.hasOwn(seasonRecords(c),season))seasonSelected.set(c.id,season);}
  const safe=s=>String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
- function seasonView(c,overlay=false){
+ function seasonView(c,overlay=false,cache=new Map()){
+  function rowsFor(key){
+   if(!cache.has(key))cache.set(key,seasonRows(c,key));
+   return cache.get(key);
+  }
   const records=seasonRecords(c),seasons=Object.keys(records).sort().reverse();if(!seasons.length)return "";
-  const pending=seasons.find(s=>s!==c.season&&seasonRows(c,s).some(m=>m.done&&!m.claimed));
+  const pending=seasons.find(s=>s!==c.season&&rowsFor(s).some(m=>m.done&&!m.claimed));
   const active=seasons.includes(seasonSelected.get(c.id))?seasonSelected.get(c.id):pending||c.season;
-  const rows=seasonRows(c,active),done=rows.filter(m=>m.done).length,ready=rows.filter(m=>m.done&&!m.claimed).length,closed=overlay||isFolded(c,"season");
-  const nav=seasons.length>1?'<div class="om-season-nav" aria-label="시즌 선택">'+seasons.map(s=>'<button type="button" class="om-fold '+(s===active?'is-current':'')+'" data-onboard-season-select="'+safe(s)+'" aria-pressed="'+(s===active)+'">'+safe(s)+(seasonRows(c,s).some(m=>m.done&&!m.claimed)?' · 보상':'')+'</button>').join("")+'</div>':"";
+  const rows=rowsFor(active),done=rows.filter(m=>m.done).length,ready=rows.filter(m=>m.done&&!m.claimed).length,closed=overlay||isFolded(c,"season");
+  const nav=seasons.length>1?'<div class="om-season-nav" aria-label="시즌 선택">'+seasons.map(s=>'<button type="button" class="om-fold '+(s===active?'is-current':'')+'" data-onboard-season-select="'+safe(s)+'" aria-pressed="'+(s===active)+'">'+safe(s)+(rowsFor(s).some(m=>m.done&&!m.claimed)?' · 보상':'')+'</button>').join("")+'</div>':"";
   const list=rows.map(m=>{
    const detail=m.id==="youth"&&!m.done&&m.best?m.detail+' · '+safe(m.best.name)+' '+Math.min(5,m.best.played)+'/5경기, '+Math.min(2,m.best.pt)+'/2 PT':m.detail;
    const action=m.claimed?'<span class="om-claimed">수령 완료</span>':m.done?'<button type="button" class="om-claim" data-onboard-season="'+m.id+'" data-mission-season="'+safe(active)+'">보상 받기</button>':m.archived?'<span class="om-claimed">시즌 종료</span>':'<button type="button" class="om-go" data-tab="'+m.tab+'">'+m.action+'</button>';
@@ -190,8 +194,8 @@
  }
 
  function label(m){return toEP(m).toLocaleString("ko-KR")+" EP";}
- function view(c,overlay=false){
-  const s=status(c),closed=overlay||isFolded(c,"debut"),ready=s.rows.filter(m=>m.done&&!m.claimed).length+(s.finalReady?1:0),next=s.rows.find(m=>m.done&&!m.claimed)||s.rows.find(m=>!m.done);
+ function view(c,overlay=false,s=status(c)){
+  const closed=overlay||isFolded(c,"debut"),ready=s.rows.filter(m=>m.done&&!m.claimed).length+(s.finalReady?1:0),next=s.rows.find(m=>m.done&&!m.claimed)||s.rows.find(m=>!m.done);
   if(s.finalClaimed)return '<section class="hub-panel onboarding-missions om-complete" aria-label="신규 감독 미션"><svg class="om-medal" viewBox="0 0 40 44" aria-hidden="true"><path fill="#142e4b" d="M2 3h36v21q0 9-18 18Q2 33 2 24Z"/><path fill="none" stroke="#e7c980" stroke-width="1.5" d="M6 7h28v17q0 6-14 14Q6 30 6 24Z"/><path fill="none" stroke="#fff" stroke-width="3" d="m12 20 6 6 10-12"/></svg><div class="om-receipt"><h2>신규 감독 미션 완료</h2><p>모든 보상을 받았습니다.</p></div><div class="om-count" aria-label="전체 미션 완료"><b>'+MISSIONS.length+'</b> / '+MISSIONS.length+'</div></section>';
   const action=m=>m.claimed?'<span class="om-claimed">수령 완료</span>':m.done?'<button type="button" class="om-claim" data-onboard-claim="'+m.id+'">보상 받기</button>':'<button type="button" class="om-go" data-tab="'+m.tab+'">'+m.action+'</button>';
   const rows=s.rows.map(m=>'<li class="om-row '+(m.done?'is-done':'')+(m.id===next?.id?' is-next':'')+'"><span class="om-check" aria-hidden="true">'+(m.done?'✓':'')+'</span><div class="om-copy"><strong>'+m.title+'</strong><small>'+m.detail+'</small></div><span class="om-reward">'+label(m)+'</span>'+action(m)+'</li>').join("");
