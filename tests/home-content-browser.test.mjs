@@ -13,10 +13,10 @@ async function open(page){
 }
 async function geometry(page,width){
  const model=await page.locator('.home-content').evaluate(el=>{
-  const panels=[...el.querySelectorAll('.portal-panel')],bad=[...el.querySelectorAll('.home-note-copy,.home-note strong,.home-note time,.home-guide .guides a,.home-magazine-lead,.portal-magazine-list a,.clubs a,.world-actions a,.help-links a')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>({text:e.textContent.slice(0,40),scroll:e.scrollWidth,client:e.clientWidth}));
+  const panels=[...el.querySelectorAll('.portal-panel')],bad=[...el.querySelectorAll('.home-note-copy,.home-note strong,.home-note time,.home-guide .fe-scene:not([hidden]) a,.home-magazine-lead,.portal-magazine-list a,.clubs a,.world-actions a,.help-links a')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>({text:e.textContent.slice(0,40),scroll:e.scrollWidth,client:e.clientWidth}));
   const panelOverflow=panels.filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.id);
   const cta=Math.min(...[...el.querySelectorAll('.home-world .countries button,.home-world .filters select,.home-world .world-actions a')].map(e=>e.getBoundingClientRect().height));
-  const lead=el.querySelector('.home-magazine-lead'),list=el.querySelector('.portal-magazine-list'),guide=el.querySelector('.guides a'),news=el.querySelector('.home-news');
+  const lead=el.querySelector('.home-magazine-lead'),list=el.querySelector('.portal-magazine-list'),guide=el.querySelector('.fe-scene:not([hidden]) a'),news=el.querySelector('.home-news');
   return {overflow:document.documentElement.scrollWidth-innerWidth,bad,panelOverflow,cta,lead:lead.getBoundingClientRect().toJSON(),list:list.getBoundingClientRect().toJSON(),guide:guide.getBoundingClientRect().toJSON(),news:news.getBoundingClientRect().toJSON()};
  });
  assert.ok(model.overflow<=1&&!model.bad.length&&!model.panelOverflow.length&&model.cta>=44,JSON.stringify({width,...model}));
@@ -35,7 +35,16 @@ try{
   assert.equal(await page.locator('.portal-quick').count(),0);
   assert.equal(await page.locator('.portal-event-links a').count(),4);
   assert.equal(await page.locator('.home-news').count(),2);
-  assert.equal(await page.locator('.home-guide .guides>a').count(),3);
+  assert.equal(await page.locator('.home-guide .fe-scene a').count(),4);
+  for(const choice of await page.locator('.fe-switch button').all()){
+   await choice.click();
+   const scene=page.locator('.fe-scene:visible');
+   assert.equal(await scene.getAttribute('id'),await choice.getAttribute('aria-controls'));
+   const img=scene.locator('img');await img.scrollIntoViewIfNeeded();await img.evaluate(e=>e.decode());
+   assert.ok(await img.evaluate(e=>e.naturalWidth>0));
+   await geometry(page,w);
+  }
+  await page.locator('.fe-switch button').first().click();
   assert.equal(await page.locator('.home-magazine-grid a').count(),4);
   assert.equal(await page.locator('.home-help .help-links a').count(),4);
   assert.deepEqual(await page.locator('.home-content .portal-panel').evaluateAll(nodes=>nodes.map(n=>n.id)),['notices','updates','guide','magazine','world','help']);
@@ -46,7 +55,7 @@ try{
    assert.equal(await page.locator(sel).count(),3);
    assert.equal(await page.locator(sel+'.home-note-lead p').count(),1);
   }
-  for(const img of await page.locator('.home-guide img,.home-magazine-grid img').all()){
+  for(const img of await page.locator('.home-magazine-grid img').all()){
    await img.scrollIntoViewIfNeeded();
    await img.evaluate(el=>el.decode());
    assert.ok(await img.evaluate(el=>el.naturalWidth>0));
