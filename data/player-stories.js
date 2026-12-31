@@ -49,7 +49,7 @@
   if(cache.has(key))return Promise.resolve(cache.get(key)[id]||null);
   if(!base)return Promise.resolve(null);
   if(!pending.has(key)){
-   const request=root.fetch(new URL("data/player-stories/"+key+".json?v="+(/^ned1-/.test(key)?"nedreserve11":/^ita[34]-/.test(key)?"25-copy2":"15"),base)).then(r=>{if(!r.ok)throw Error("선수 이야기 로드 실패");return r.json();}).then(data=>{if(data.schemaVersion!==1||!data.players||typeof data.players!=="object")throw Error("지원하지 않는 선수 이야기 데이터");cache.set(key,data.players);return data.players;}).finally(()=>pending.delete(key));
+   const request=root.fetch(new URL("data/player-stories/"+key+".json?v="+(/^ned1-/.test(key)?"nedreserve12":/^ita[34]-/.test(key)?"25-copy2":"15"),base)).then(r=>{if(!r.ok)throw Error("선수 이야기 로드 실패");return r.json();}).then(data=>{if(data.schemaVersion!==1||!data.players||typeof data.players!=="object")throw Error("지원하지 않는 선수 이야기 데이터");cache.set(key,data.players);return data.players;}).finally(()=>pending.delete(key));
    pending.set(key,request);
   }
   return pending.get(key).then(players=>players[id]||null);
