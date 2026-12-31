@@ -6733,7 +6733,7 @@ el.addEventListener("pointercancel",e=>finishCarouselDrag(e,true));
 el.addEventListener("lostpointercapture",e=>finishCarouselDrag(e,true));
 el.addEventListener("pointerleave",e=>{if(coachSwipe?.id===e.pointerId&&!coachSwipe.dragging)resetCarouselDrag();});
 el.addEventListener("toggle",e=>{if(e.target.matches?.(".opposition-orders")&&state.page==="live"&&liveSession)liveSession.oppOrdersOpen=e.target.open;},true);
-el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"||e.target.matches?.("dialog.squad-dialog")){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&["schedule","match","standings","records","world","cups","news"].includes(state.tab))return openClubBook(book);
+el.addEventListener("click",async e=>{if(e.detail>0&&coachSwipeAt&&Date.now()-coachSwipeAt<500&&carouselTrack(e.target)){coachSwipeAt=0;e.preventDefault?.();return;}if(e.target.id==="squad-player-dialog"||e.target.matches?.("dialog.squad-dialog")){e.target.close();return;}const book=e.target.closest("[data-book]")?.dataset?.book;if(book&&state.page==="dashboard"&&["schedule","match","standings","records","world","cups","europe","news"].includes(state.tab))return openClubBook(book);
  const columns=e.target.closest(".stats-columns");
  if(columns?.dataset?.statsColumns){
   const open=columns.getAttribute("aria-expanded")!=="true";
