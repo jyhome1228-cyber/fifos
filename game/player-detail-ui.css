@@ -66,3 +66,28 @@
  #game-app .squad-player-profile .negotiation .bid-options button{font-size:13px;padding:6px 3px}
  #game-app .squad-player-profile .profile-layout:has(.bid-box)>.profile-switch{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
 }
+
+/* Transfer confirmation/receipt: retain the original card; no accent stripe. */
+#game-app .player-transaction:has(.tx-route){width:min(720px,calc(100% - 16px));border:1px solid #c2cfdb;border-radius:4px}
+#game-app .player-transaction:has(.tx-route) .tx-header{background:#132b43;border:0;padding:16px 20px}
+#game-app .player-transaction:has(.tx-route) .tx-header span{color:#cbd9e5;font-size:12px;letter-spacing:0}
+#game-app .player-transaction:has(.tx-route) .tx-header h2{font-size:20px}
+#game-app .player-transaction:has(.tx-route) .tx-body{align-items:start;gap:16px;padding:16px 20px}
+#game-app .player-transaction:has(.tx-route) .tx-card{border:1px solid #d7e0e8;border-radius:4px;background:radial-gradient(ellipse at 50% 35%,#dce9f5,#a4bad0)}
+#game-app .player-transaction:has(.tx-route) .tx-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0}
+#game-app .player-transaction:has(.tx-route) .tx-facts>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px;background:#f3f6f8;border:1px solid #d7e0e8;border-radius:4px;min-width:0}
+#game-app .player-transaction:has(.tx-route) .tx-facts dd{text-align:left;font-size:14px;overflow-wrap:anywhere}
+#game-app .player-transaction:has(.tx-route) .tx-balances{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;padding:0}
+#game-app .player-transaction:has(.tx-route) .tx-balance{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:1px solid #d7e0e8;border-radius:4px}
+#game-app .player-transaction:has(.tx-route) .tx-balance:last-child{background:#173854;color:#fff;border-color:#173854}
+#game-app .player-transaction:has(.tx-route) .tx-balance:last-child b{color:white;font-size:18px}
+#game-app .player-transaction:has(.tx-route) .tx-actions button{border-radius:4px}
+#game-app .player-transaction:has(.tx-route) .tx-actions .tx-primary{background:#173854;border-color:#173854}
+@media(max-width:550px){
+ #game-app .player-transaction:has(.tx-route) .tx-header{padding:12px}
+ #game-app .player-transaction:has(.tx-route) .tx-body{grid-template-columns:1fr;padding:12px;gap:10px}
+ #game-app .player-transaction:has(.tx-route) .tx-card{place-self:center;width:112px;padding:5px}
+ #game-app .player-transaction:has(.tx-route) .tx-info{gap:8px}
+ #game-app .player-transaction:has(.tx-route) .tx-info h3{font-size:18px}
+ #game-app .player-transaction:has(.tx-route) .tx-balance:last-child b{font-size:16px}
+}
