@@ -307,6 +307,77 @@ function kneeSlide(slot,bones,t,w){
  slot.root.position.y+=(.008*scale-low)*(low<0?1:w);
 }
 
+// The jump takes off from both boots. The striking knee folds above the
+// other foot, then the legs share a second compression on landing.
+function victoryJump(slot,bones,t){
+ const load=smooth(.74,1.06,t)*(1-smooth(1.06,1.24,t));
+ const land=smooth(1.76,1.94,t)*(1-smooth(1.94,2.25,t));
+ const u=clamp((t-1.24)/.52,0,1),air=4*u*(1-u);
+ const tuck=air*air,flex=.54*load+.44*land;
+ const scale=slot.avatar.scale.x;
+ slot.root.position.y+=scale*(air*.332-.84*(1-Math.cos(flex)));
+ bones[8]?.rotateX(.27*load+.21*land-.12*air);
+ for(let i=10;i<=13;i+=3){
+  const lead=i===10;
+  bones[i]?.rotateX(-flex-(lead?1.09:.23)*tuck);
+  bones[i+1]?.rotateX(2*flex+(lead?1.02:.72)*tuck);
+  bones[i+2]?.rotateX(-flex-.18*tuck);
+ }
+}
+
+// Hand targets are in metres from the shoulder, in the local chest frame.
+// Keep the same elbow and wrist constraints as a teammate's shoulder pat.
+function victoryArms(bones,i,side,weight,style,t){
+ const lift=smooth(.32,.95,t),right=side<0;
+ const pulse=(1+Math.cos((t-1.18)*11.6))*.5;
+ const wave=Math.sin(5*t+side*.18);
+ switch(style){
+  case "fists":{
+   const pull=lift*(1-.64*pulse);
+   arm(bones,i,side,weight,.14+.09*pull,-.26+.53*pull,.29-.11*pull,1.24);
+   break;
+  }
+  case "badge":
+   if(right)arm(bones,i,side,weight,.12-.375*lift,-.35+.27*lift,.29-.13*lift*pulse,.72);
+   else arm(bones,i,side,weight,.12+.27*lift,-.36+.41*lift,.22,1.05);
+   break;
+  case "ear":
+   if(right)arm(bones,i,side,weight,.12-.18*lift,-.16+.40*lift,.32-.27*lift,1.43,lift);
+   else arm(bones,i,side,weight,.11+.45*lift,-.32+.35*lift,.17,.48);
+   break;
+  case "sky":
+   arm(bones,i,side,weight,.13+.07*lift,-.22+.82*lift,.31-.18*lift,.66);
+   break;
+  case "jump":{
+   const punch=smooth(.99,1.39,t)*(1-smooth(1.57,1.92,t));
+   if(right)arm(bones,i,side,weight,.14+.13*punch,-.31+.87*punch,.27-.13*punch,1.02);
+   else arm(bones,i,side,weight,.16+.20*punch,-.26-.085*punch,.32-.28*punch,.56);
+   break;
+  }
+  case "clap":{
+   const gap=.055+.10*(1+Math.cos((t-1)*11.1));
+   const shoulder=Math.abs(bones[i]?.position.x??.16);
+   arm(bones,i,side,weight,.16+(gap-shoulder-.16)*lift,-.18+.59*lift,.39-.12*lift,.84);
+   break;
+  }
+  case "punch":{
+   const thrust=smooth(.71,1.02,t)*(1-smooth(1.11,1.39,t))+
+    smooth(1.44,1.69,t)*(1-smooth(1.78,2.07,t));
+   if(right)arm(bones,i,side,weight,.14+.03*thrust,-.19+.51*thrust,.26+.21*thrust,1.13);
+   else arm(bones,i,side,weight,.18,-.28,.18-.32*thrust,.46);
+   break;
+  }
+  case "knees":
+   arm(bones,i,side,weight,.15+.39*lift,-.22+.43*lift,.28-.20*lift,1.12);
+   break;
+  case "corner":
+   arm(bones,i,side,weight,.18+.14*lift,-.17+.65*lift+.065*wave,.26,.85);
+   break;
+  default:
+   arm(bones,i,side,weight,.14+.49*lift,-.22+lift*(.26+.12*side*Math.sin(3.2*t)),.21-.18*lift,.9);
+ }
+}
+
 export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  const rig=rigs.get(slot)||bind(slot);
  rig.restore();
@@ -347,6 +418,14 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  bones[7]?.rotateY(w*(turn*.15*lift+.07*wave));
  bones[6]?.rotateX(w*(-.14*lift+.09*pump-.08*plant));
  bones[6]?.rotateY(w*(primary&&variant===2?.055*wave:turn*(.13+.13*smooth(.12,.50,t))+.11*Math.sin((t-.055)*6.3)));
+ const style=primary&&p.celebrationStyle;
+ const solo=w*(1-smooth(1.95,2.51,t));
+ if(style==="jump")victoryJump(slot,bones,t);
+ if(style==="sky"||style==="knees")bones[6]?.rotateX(-.30*solo);
+ if(style==="badge")bones[6]?.rotateX(.31*solo);
+ if(style==="ear")bones[7]?.rotateZ(.15*solo);
+ if(style==="wings")bones[8]?.rotateZ(.16*Math.sin(t*3.2)*solo);
+ if(style==="punch")bones[7]?.rotateY(.21*Math.sin((t-.7)*9)*solo);
  for(let i=0;i<=3;i+=3){
   const side=i===0?-1:1;
   const join=p.huddle?0:(primary?(side>0?p.rightHug:p.leftHug):p.join)||0;
@@ -363,6 +442,12 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
   }
   const free=w*(1-join);
   if(primary){
+   if(style){
+    // Drop into a relaxed stance before reaching for the other players.
+    arm(bones,i,side,free,.09,-.48,.14,.45);
+    victoryArms(bones,i,side,solo*(1-join),style,t);
+    continue;
+   }
    // Open from the elbows into a wing run, then lift toward the stands.
    if(variant===0){
     const open=smooth(.08,1.04,t+.075*side);
@@ -394,12 +479,16 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  if(p.huddle){
   // Settle both hands before applying the actual pat. A free wing-run
   // arm must not swing through the teammate on the opposite shoulder.
-  const settle=w*clamp(Math.max(p.join||0,p.crowd||0),0,1);
+  // An upright fist or clap remains inside the shoulders. Do not
+  // pull it down in mid-air just because a teammate has arrived.
+  const wide=!style||style==="wings"||style==="knees";
+  const clearance=wide?1:smooth(1.67,2.01,t);
+  const settle=w*clamp(Math.max(p.join||0,(p.crowd||0)*clearance),0,1);
   if(settle)for(let i=0;i<=3;i+=3)arm(bones,i,i===0?-1:1,settle*.94,.115,-.38,.13,.25);
   slot.celebrationContacts=contactArms(slot,bones,p,t,w,cameraScale,primary);
  }
  slot.celebrationGaze=lookAtPartner(slot,bones,p,primary,t,w,cameraScale);
- if(primary&&variant===1){
+ if(primary&&!style&&variant===1){
   const u=T.MathUtils.clamp((t-1.35)/.42,0,1);
   slot.root.position.y+= .62*u*(1-u);
  }

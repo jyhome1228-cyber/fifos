@@ -39,3 +39,32 @@ for(const primary of [true,false])for(let i=0;i<3;i++){
  resetCelebration(slot);
  assert.ok(bones.every((b,k)=>b.quaternion.equals(backup[k])));
 }
+
+// Follow every goal style on the actual player skeleton and seek back
+// across the take-off. Restoring a pose must also restore the root.
+const signatures=new Set();
+for(const style of ['badge','clap','ear','fists','jump','knees','punch','sky','wings','corner']){
+ const last=backup.map(q=>q.clone());
+ let peak=0,lowest=0,turn=0;
+ for(let k=0;k<=210;k++){
+  const t=k/60,pose={celebrationStyle:style,cheerVariant:0};
+  if(style==='knees')pose.knees=T.MathUtils.smoothstep(t,.48,.86)*(1-T.MathUtils.smoothstep(t,1.54,2.17));
+  celebratePose(slot,t,true,pose);
+  peak=Math.max(peak,slot.root.position.y);lowest=Math.min(lowest,slot.root.position.y);
+  bones.forEach((bone,i)=>{
+   const q=bone.quaternion;
+   assert.ok(Math.abs(q.lengthSq()-1)<1e-5,style+' finite joint rotation');
+   turn=Math.max(turn,last[i].angleTo(q));
+   last[i].copy(q);
+  });
+  if(k===90)signatures.add(bones.map(b=>b.quaternion.toArray().map(x=>x.toFixed(3))).join('|'));
+ }
+ assert.ok(turn<.55,style+' joint rotation remains continuous at 60 Hz');
+ celebratePose(slot,1.5,true,{celebrationStyle:style,cheerVariant:0});
+ if(style==='jump')assert.ok(Math.abs(slot.root.position.y-peak)<1e-6);
+ if(style==='jump')assert.ok(peak>.31&&lowest<-.08);
+ resetCelebration(slot);
+ assert.equal(slot.root.position.y,0);
+ assert.ok(bones.every((b,k)=>b.quaternion.equals(backup[k])));
+}
+assert.equal(signatures.size,10);

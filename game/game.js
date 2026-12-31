@@ -5304,7 +5304,7 @@ function spatialRevealOfficials(s,{incidents,decisions}){
   if(e.type==="var"){
    if(e.subject==="goal"&&!document.hidden){
     const event=apparentGoal(e);
-    s.goalScene={event,review:e,elapsedMs:0,durationMs:goalHoldMs(s.speed,s)};
+    s.goalScene={...createGoalScene(s,event),review:e};
     spatialPopup(s,event);
    }else showRuling(s,e,"checking");
    return true;
@@ -5393,11 +5393,58 @@ function beginHalftime(s){
 // Only a visible pitch uses presentation time. The simulation, result
 // and the off-screen wall clock always stay on the original match timeline.
 const GOAL_HOLD_MS=3550;
-function goalHoldMs(speed,s){
+function reducedGoalMotion(){
+ return globalThis.document?.documentElement?.dataset?.forzaReduceMotion==="true"||
+  globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+}
+function goalHoldMs(speed,s,reduced=reducedGoalMotion()){
  const scale=Math.sqrt(sceneRate(speed));
- if(globalThis.document?.documentElement?.dataset?.forzaReduceMotion==="true"||globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+ if(reduced)
   return Math.round(1650/scale);
  return s.matchViewStatus==="3d"?Math.round(GOAL_HOLD_MS/(1+.38*(scale-1))):Math.max(950,Math.round(1450/scale));
+}
+// Draw once at the goal crossing. Only use goals that have already happened,
+// so replays are stable and a later VAR decision cannot affect this shot.
+const goalStyles=["fists","badge","ear","sky","jump","knees","wings","punch","clap"];
+function goalStyle(fixture,event){
+ let lead=0,count=0,first;
+ for(const g of fixture.report?.timeline||[]){
+  if(g===event||g.minute>event.minute||g.minute===event.minute&&(g.at??1)>=(event.at??1))break;
+  if(g.type!=="goal"||g.provisional)continue;
+  first??=g;count++;lead+=g.side===event.side?1:-1;
+ }
+ if(event.minute>=88&&lead===0||event.minute>=90&&lead===-1)return "corner";
+ const opening=first||event;
+ const seed=[fixture.id,fixture.round,fixture.home,fixture.away,opening.playerId,opening.minute,opening.at].join("|");
+ let state=2166136261;
+ for(let k=0;k<seed.length;k++)state=Math.imul(state^seed.charCodeAt(k),16777619);
+ const bag=goalStyles.slice();
+ for(let i=bag.length-1;i>0;i--){
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  const j=Math.floor(state/4294967296*(i+1));
+  [bag[i],bag[j]]=[bag[j],bag[i]];
+ }
+ return bag[count%bag.length];
+}
+function createGoalScene(s,event){
+ const reduced=reducedGoalMotion(),durationMs=goalHoldMs(s.speed,s,reduced);
+ const scene={event,elapsedMs:0,durationMs};
+ if(s.matchViewStatus!=="3d"||reduced)return scene;
+ scene.style=goalStyle(s.fixture,event);
+ if(scene.style==="corner"){
+  // Leave time for the approach and a separate gathering at the flag.
+  // The game clock stays at the goal, including at accelerated playback.
+  const frames=s.frames?.[event.minute-1];
+  // The ordinary player sample can already contain the restart XI.
+  const index=frames?Math.floor((frames.length-1)*(event.at??.82)):0;
+  const contact=frames?.[index+1]?.goalContact||frames?.[index]?.goalContact;
+  const shooter=contact?.players?.find(p=>p.id===event.playerId)||event.origin;
+  const x=event.end?.x<.5?-50.9:50.9;
+  const distance=Math.hypot(x-((shooter?.x??.5)-.5)*105,32.55-Math.abs(((shooter?.y??.5)-.5)*68));
+  scene.motionMs=Math.round(1000*(Math.max(2.2,distance/7.35+.55)+2.45));
+  scene.durationMs=Math.round(scene.motionMs*durationMs/GOAL_HOLD_MS);
+ }
+ return scene;
 }
 function clearGoalScene(s){
  if(!s.goalScene)return;
@@ -5618,7 +5665,7 @@ function spatialLoop(s){
        showRuling(s,e,"result");break;
       }
      }
-     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene={event:e,elapsedMs:0,durationMs:goalHoldMs(s.speed,s)};}
+     if(cinematic&&e.type==="goal"){s.spatialProgress=e.at??.82;s.goalScene=createGoalScene(s,e);}
      spatialPopup(s,e);
      if(s.goalScene)break;
     }

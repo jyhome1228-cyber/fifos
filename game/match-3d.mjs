@@ -24,7 +24,7 @@ import {contactPose,resetContact} from './contact-pose.mjs?v=grip8-motion12-duel
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=cheer13-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -193,20 +193,39 @@ export function goalRun(snap,celebration,reduce=false){
  const distance=(p,x,z)=>Math.hypot(p.worldX-x,p.worldZ-z);
  const mates=snap.players.filter(p=>p!==scorer&&p.side===e.side&&p.position!=='GK')
   .sort((a,b)=>distance(a,sx,sz)-distance(b,sx,sz)).slice(0,3);
- const lane=Math.abs(sz)>12?Math.sign(sz):Math.sign((mates[0]?.worldZ??sz)-sz)||side;
- const tx=clamp(sx-side*3.2,-48,48),tz=clamp(sz+lane*5.3,-30,30);
+ const style=celebration.style||"wings",corner=style==="corner";
+ const planted=style==="fists"||style==="badge"||style==="sky"||style==="clap"||style==="jump";
+ const slide=style==="knees",lane=(Math.abs(sz)>.4?Math.sign(sz):side);
+ const span=corner?(celebration.motionMs||celebration.durationMs||7500)/1000:0;
+ const travel=corner&&celebration.durationMs?t*span*1000/celebration.durationMs:t;
+ // Delay the shoulder exchange and the close camera until the run ends.
+ const arrival=span-2.45;
+ const poseTime=corner?Math.max(0,travel-arrival+1.05):t;
+ const tx=corner?side*50.9:planted?sx:clamp(sx-side*(style==="punch"?5.1:3.2),-48,48);
+ const tz=corner?lane*32.55:planted?sz:clamp(sz+(Math.abs(sz)>23?-lane:lane)*(style==="ear"?3.3:5.3),-30,30);
  const group=[scorer,...mates];
- // Reserve room for the slide. A short tap-in against the boards stays upright.
- const slide=Math.hypot(tx-sx,tz-sz)>4.6&&((Number(e.minute)||0)+Number(scorer.number||0))%2===0;
  const down=slide?smooth(.48,.86,t)*(1-smooth(1.54,2.17,t)):0;
+ scorer.celebrationStyle=style;
  // Approach the scorer from the near shoulder first, leaving the
  // camera-facing side open for the final salute.
  // Assign opposite shoulders by approach order, avoiding crossed paths.
  const flank=Math.sign((mates[0]?.worldX??sx)-(mates[1]?.worldX??tx))||side;
- const outer=Math.sign((mates[2]?.worldX??sx)-tx)||flank;
+ const outer=corner?-side:Math.sign((mates[2]?.worldX??sx)-tx)||flank;
  const targets=[[tx,tz],[tx+flank*.86,tz-.13],[tx-flank*.88,tz-.15],[tx+outer*1.72,tz-.86]];
+ let trailing=0;
  for(const p of snap.players){
   const i=group.indexOf(p);
+  if(i<0&&corner&&p.side===e.side&&p.position!=="GK"){
+   // A second wave follows from midfield. Keep the three close partners
+   // as the only portrait subjects, and leave the flag clear.
+   const n=trailing++,x=tx-side*(1.5+1.85*(n%3)),z=tz-lane*(2.7+1.8*Math.floor(n/3));
+   const dx=x-p.worldX,dz=z-p.worldZ,d=Math.hypot(dx,dz)||.001;
+   const u=clamp((travel-.35-.09*n)/Math.max(1.3,d/5.1,arrival+.65),0,1);
+   const f=u*u*(3-2*u),v=6*u*(1-u)/Math.max(1.3,d/5.1,arrival+.65);
+   p.worldX+=dx*f;p.worldZ+=dz*f;
+   p.vx=dx*v/105;p.vy=dz*v/68;p.speed=d*v;
+   continue;
+  }
   if(i<0){
    const decay=Math.exp(-t*4.4),coast=(1-decay)/4.4;
    p.worldX+=p.vx*105*coast;p.worldZ+=p.vy*68*coast;
@@ -221,15 +240,17 @@ export function goalRun(snap,celebration,reduce=false){
   const [x,z]=targets[i],primary=i===0;
   const dx=x-p.worldX,dz=z-p.worldZ,d=Math.hypot(dx,dz)||.001;
   const glide=primary&&slide;
-  const v=Math.min(primary?glide?5.65:4.9:7.3,d/.52),ramp=.31;
+  const delay=primary?.09:.17+.09*i;
+  const pace=corner?Math.min(8.5,d/Math.max(.55,arrival+.23*i-delay-.31)):primary?glide?5.65:4.9:7.3;
+  const v=Math.min(pace,d/.52),ramp=.31;
   // Integrate a long friction tail after the knees land.
   const brake=glide?Math.min(.94,d/v):ramp;
-  const u=Math.max(0,t-(primary?.09:.17+.09*i)),stop=d/v+(ramp+brake)*.5;
+  const u=Math.max(0,travel-delay),stop=d/v+(ramp+brake)*.5;
   // Integrate the same speed envelope used by the gait. The tangent
   // falls to zero at arrival even for a teammate already beside the scorer.
   const a=clamp(u/ramp,0,1),b=clamp((stop-u)/brake,0,1);
   const f=clamp(u<ramp?.5*v*ramp*a*a/d:u>stop-brake?1-.5*v*brake*b*b/d:v*(u-ramp*.5)/d,0,1);
-  const bend=(primary?(slide?-.23:-.73)*side:i===3?0:Math.sign(x-tx)*(slide?.92:.56))*Math.min(1,d/4);
+  const bend=corner?(primary?-.65*side:(x-tx)*.82)*Math.min(1,d/8):(primary?(slide?-.23:-.73)*side:i===3?0:Math.sign(x-tx)*(slide?.92:.56))*Math.min(1,d/4);
   p.worldX+=dx*f+bend*Math.sin(Math.PI*f);p.worldZ+=dz*f;
   p.vx=(dx+bend*Math.PI*Math.cos(Math.PI*f))*v*a*b/d/105;
   p.vy=dz*v*a*b/d/68;p.speed=Math.hypot(p.vx*105,p.vy*68);
@@ -238,12 +259,14 @@ export function goalRun(snap,celebration,reduce=false){
    p.slideYaw=Math.atan2(dx+bend*Math.PI*Math.cos(Math.PI*f),dz);
   }
   p.cheerSlot=i;
-  p.cheer=primary?2:1;p.cheerVariant=primary?(slide?0:(e.minute+Number(p.number||0))%3):i-1;
+  p.poseTime=poseTime;
+  p.cheer=primary?2:1;p.cheerVariant=primary?0:i-1;
  }
  // Resolve shoulder space on the disposable frame, never the recorded XI.
  // Cache per-player envelopes and per-frame easing; reject distant pairs
  // by squared distance before computing a square root.
- const settle=smooth(slide?1.68:1.28,slide?2.17:1.92,t),separate=smooth(0,.46,t);
+ const landing=slide||style==="jump";
+ const settle=smooth(landing?1.68:1.28,landing?2.17:1.92,poseTime),separate=smooth(0,.46,t);
  const ax=slide?Math.sin(scorer.slideYaw||0):0,az=slide?Math.cos(scorer.slideYaw||0):0;
  for(const p of snap.players)p.huddleWidth=celebrationBodyWidth(p);
  for(let pass=0;pass<5;pass++){
@@ -276,7 +299,7 @@ export function goalRun(snap,celebration,reduce=false){
  for(const p of group){
   let gap=Infinity;
   for(const q of nearby)if(q.id!==p.id)gap=Math.min(gap,Math.hypot(q.x-p.worldX,q.z-p.worldZ)/((q.width+p.huddleWidth)*.5));
-  p.crowd=.92*(1-smooth(.85,1.50,gap))*smooth(.44,1.18,t);
+  p.crowd=.92*(1-smooth(.85,1.50,gap))*smooth(.44,1.18,poseTime);
   p.huddleObstacles=nearby.filter(q=>q.id!==p.id);
  }
  scorer.huddle=[];
@@ -284,8 +307,8 @@ export function goalRun(snap,celebration,reduce=false){
   const d=distance(p,scorer.worldX,scorer.worldZ)/((p.huddleWidth+scorer.huddleWidth)*.5);
   p.inside=p===mates[0]?flank:-flank;
   const aligned=smooth(.12,.43,(p.worldX-scorer.worldX)*p.inside);
-  p.join=p===mates[2]?0:aligned*(1-smooth(.85,1.28,d))*smooth(slide?1.82:1.34,slide?2.29:1.95,t);
-  const exchange=huddleExchange(t,p.cheerSlot);
+  p.join=p===mates[2]?0:aligned*(1-smooth(.85,1.28,d))*smooth(landing?1.82:1.53,landing?2.29:2.06,poseTime);
+  const exchange=huddleExchange(poseTime,p.cheerSlot);
   p.huddle=p.join>0?[target(scorer,p.join*exchange.arriving)]:[];
   p.gaze=target(scorer,1);
   if(p.join>0)scorer.huddle.push(target(p,p.join*exchange.reply));
@@ -2104,7 +2127,7 @@ function applyConstants(avatar,constants){
     const focus=reduce?0:smooth(snap.penalty ? .46 : scorer.slideYaw!=null?.20:.34,Math.min(scorer.slideYaw!=null?.84:1.13,(celebration.durationMs||1650)*.00074),cheer/1000);
     const x=snap.ball.worldX+(scorer.worldX-snap.ball.worldX)*focus;
     const z=snap.ball.worldZ+(scorer.worldZ-snap.ball.worldZ)*focus;
-    const huddle=reduce?0:smooth(1.04,2.32,cheer/1000);
+    const huddle=reduce?0:smooth(scorer.celebrationStyle==="jump"?1.49:1.04,2.32,scorer.poseTime??cheer/1000)*(scorer.celebrationStyle==="corner"?.68:1);
     updateCamera({huddle,penalty:snap.penalty,chip:snap.chip,ball:{worldX:x,worldY:snap.ball.worldY,worldZ:z}},mode,dt,cut,zoom,focus);
    }else if(!pk&&(model.challenge?.penalty||model.official?.point)&&motion){
     // Follow the contact while both bodies are still moving. Keep the
@@ -2160,8 +2183,16 @@ function applyConstants(avatar,constants){
    const ref=model.official;
    if(ref)currentById[PLAYERS]={...ref,id:"match-official",number:"",worldX:(ref.x-.5)*105,worldZ:(ref.y-.5)*68,speed:Math.hypot(ref.vx*105,ref.vy*68)};
    for(const q of model.assistants||[]){
-    const index=PLAYERS+(q.dir>0?1:2),worldX=((q.trackX??q.x)-.5)*105;
-    const vx=q.speed??0;
+    const index=PLAYERS+(q.dir>0?1:2);
+    let worldX=((q.trackX??q.x)-.5)*105,vx=q.speed??0;
+    // Once the goal is given, the near assistant turns up the line.
+    // Keep the route to the corner and the camera's view of the flag clear.
+    if(scorer?.celebrationStyle==="corner"&&worldX*scorer.worldX>0&&Math.abs(worldX)>38&&!q.raised){
+     const u=clamp((cheer/1000-.22)/3.6,0,1);
+     const dx=Math.sign(worldX)*36-worldX;
+     worldX+=dx*u*u*(3-2*u);
+     vx=dx*6*u*(1-u)/3.6;
+    }
     currentById[index]={...q,id:"assistant-"+index,number:"",vx:vx/105,vy:0,worldX,worldZ:(q.y-.5)*68,speed:Math.abs(vx)};
    }
    // A tackle or a fall takes precedence for both sides of a shoulder clash.
@@ -3002,7 +3033,7 @@ function applyConstants(avatar,constants){
     }
     if((p.cheer||visibleRegret)&&!finishing&&(!keeper||keeper.weight<.08))
     {
-     celebratePose(slot,cheer/1000,p.cheer===2,p,cameraScale);
+     celebratePose(slot,p.poseTime??cheer/1000,p.cheer===2,p,cameraScale);
      contactHands+=slot.celebrationContacts||0;
      gazePlayers+=Number(!!slot.celebrationGaze);
      if(p.knees>.85&&cheer>=1130)host.dataset.kneeSlide="1";
@@ -3638,6 +3669,9 @@ function applyConstants(avatar,constants){
     if(contactHands>(metrics.contactHands||0)){metrics.contactHands=contactHands;host.dataset.contactHands=String(contactHands);}
     if(gazePlayers>(metrics.gazePlayers||0)){metrics.gazePlayers=gazePlayers;host.dataset.gazePlayers=String(gazePlayers);}
    }
+   if(scorer?.celebrationStyle){
+    if(host.dataset.goalStyle!==scorer.celebrationStyle)host.dataset.goalStyle=scorer.celebrationStyle;
+   }else if(host.dataset.goalStyle)delete host.dataset.goalStyle;
    if(scorer&&portraitFaces){
     if(!metrics.celebrationFaces||portraitFaces>metrics.celebrationFaces)host.dataset.celebrationFaces=String(portraitFaces);
     host.dataset.celebrationMs=Math.round(cheer).toString();
