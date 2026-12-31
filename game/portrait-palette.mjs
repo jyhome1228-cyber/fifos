@@ -40,6 +40,8 @@ Object.assign(cardColors,{"ned1/K-03.webp":["c28e6d7b68464","ad785729231d0","c18
 Object.assign(cardColors,{"ned1/L-03.webp":["c08a6c2d251e4","ad7c59382b217","c5917296532c2","80503329211b0","c89b7a9a804a9","bc8e70523c2d2","b17e5a362a214","8353372d211bd","c29b7a9a7c4fa"]});
 // NED1-M: face and hair palette by exact atlas-tile coordinates.
 Object.assign(cardColors,{"ned1/M-03.webp":["c6926f90794b1","a775502d251e4","c18f6c392a212","7850362b211cf","c58f6c9a582f7","b686644f3828b","a46e4732261fd","c49873947a4d4","77492d2b221a8"]});
+// NED1-N: face and hair palette by exact atlas-tile coordinates.
+Object.assign(cardColors,{"ned1/N-03.webp":["c38f6d8c603c1","b58361322a212","c395726f54365","7950352d231dd","c28e6f4937217","bd8a6b7b4b301","a873503229227","c89b7d92764db","70442b29201b8"]});
 function cardColor([path,x,y,w,h]){
   const sheet=cardColors[path.slice('public/assets/players/'.length)];
   if(!sheet)return null;
