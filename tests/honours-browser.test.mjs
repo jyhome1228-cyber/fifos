@@ -14,7 +14,7 @@ try{
  await page.getByRole('button',{name:/애슈본 FC/}).click({timeout:45000});await btn('이 구단 선택').click();await btn('커리어 시작').click();
  await page.locator('.focus-home').waitFor({timeout:30000});
 
- await click('.hero-club-link');
+ await click('.s8-office [data-tab="club"]');
  await page.locator('.manager-hall').waitFor({timeout:30000});
  // A synthetic earned badge in the isolated local QA career exercises real equip/save handlers.
  await page.evaluate(()=>{const c=state.career,next={...c,earnedBadges:['first']};core.update(careerStorage(),c,next);state.career=next;readSaves();render();});
