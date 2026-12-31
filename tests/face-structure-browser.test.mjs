@@ -15,7 +15,8 @@ const expected=new Map(),received=new Set();
 for(const [file,names] of [
  ['index.html',entry],
  ['match-display.js',['match-3d.mjs']],
- ['match-3d.mjs',['keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs']]
+ ['match-3d.mjs',['keeper-save.mjs','duel-pose.mjs','dribble-pose.mjs','receive-pose.mjs','pitch-details.mjs','spare-balls.mjs']],
+ ['pitch-details.mjs',['grandstand.mjs']]
 ]){
  const source=readFileSync(new URL('../game/'+file,import.meta.url),'utf8');
  for(const name of names){
@@ -188,7 +189,12 @@ try{
   const fps=samples.map(s=>Number(s.fps)).filter(n=>n>0).sort((a,b)=>a-b);
   const p95=samples.map(s=>Number(s.p95)).filter(Number.isFinite);
   const fit=samples.map(s=>Number(s.portraitFitMaxMs)).filter(Number.isFinite);
-  matches.push({match,completed:true,samples:fps.length,medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),gpuWaitMaxMs:Math.max(0,...samples.map(s=>Number(s.gpuWaitMaxMs)||0)),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),portraitCacheHits:Math.max(0,...samples.map(s=>Number(s.portraitCacheHits)||0)),prepMaxMs:Math.max(0,...samples.map(s=>Number(s.prepMaxMs)||0)),submitMaxMs:Math.max(0,...samples.map(s=>Number(s.submitMaxMs)||0)),fenceMaxMs:Math.max(0,...samples.map(s=>Number(s.fenceMaxMs)||0)),resizeMaxMs:Math.max(0,...samples.map(s=>Number(s.resizeMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces,maxContactHands,maxGazePlayers,fieldModes:[...fieldModes]});
+  const triangles=samples.map(s=>Number(s.triangles)).filter(n=>n>0).sort((a,b)=>a-b);
+  assert.ok(triangles.length>0,'rendered geometry during play');
+  matches.push({match,completed:true,samples:fps.length,
+   medianTriangles:triangles[Math.floor(triangles.length/2)],
+   below10Fps:fps.filter(n=>n<10).length,
+   medianFps:fps[Math.floor(fps.length/2)],minFps:fps[0],maxFrameP95Ms:Math.max(0,...p95),gpuWaitMaxMs:Math.max(0,...samples.map(s=>Number(s.gpuWaitMaxMs)||0)),maxPortraitFitMs:Math.max(0,...fit),maxPortraitPaintMs:Math.max(0,...samples.map(s=>Number(s.portraitPaintMaxMs)||0)),portraitCacheHits:Math.max(0,...samples.map(s=>Number(s.portraitCacheHits)||0)),prepMaxMs:Math.max(0,...samples.map(s=>Number(s.prepMaxMs)||0)),submitMaxMs:Math.max(0,...samples.map(s=>Number(s.submitMaxMs)||0)),fenceMaxMs:Math.max(0,...samples.map(s=>Number(s.fenceMaxMs)||0)),resizeMaxMs:Math.max(0,...samples.map(s=>Number(s.resizeMaxMs)||0)),maxDraws:Math.max(...samples.map(s=>Number(s.draws))),maxTriangles:Math.max(...samples.map(s=>Number(s.triangles))),maxCelebrationFaces:Math.max(0,...samples.map(s=>Number(s.celebrationFaces)||0)),maxIdentityFaces,maxContactHands,maxGazePlayers,fieldModes:[...fieldModes]});
   console.log('FACE_QA_MATCH '+JSON.stringify({device,...matches.at(-1),captures:captures.filter(c=>c.match===match)}));
   await page.screenshot({path:prefix+'-result'+match+'.png'});
   const ceremony=page.locator('#crown-show[open] [data-end-show]');

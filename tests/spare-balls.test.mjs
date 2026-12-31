@@ -54,6 +54,60 @@ test('outgoing shots stay visible through the rebound; only the released spare l
  supply.dispose();
 });
 
+test('station culling preserves the actual gesture, colors, shadows and outgoing ball through camera cuts',()=>{
+ const scene=new T.Scene(),ball=new T.Mesh();
+ ball.userData.shadow=new T.Mesh();
+ const supply=pitchSupply(scene,ball),[balls,shadows,crew]=scene.children;
+ const attrs=[balls.instanceMatrix,shadows.instanceMatrix,crew.instanceMatrix,crew.instanceColor];
+ const clear=()=>attrs.forEach(a=>a.clearUpdateRanges());
+ const copy=()=>attrs.map(a=>a.array.slice());
+ const slot=(a,i,width)=>a.slice(i*width,(i+1)*width);
+ const view=(x,y,z)=>{
+  const c=new T.OrthographicCamera(-.1,.1,.1,-.1,.01,1);
+  c.position.set(x,y,z+.5);c.updateMatrixWorld();
+  return new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
+ };
+ const midfield=view(0,.12,0),p=stations[12],r={kind:'throw',x:p.x/105+.5,y:1,
+  exitBall:{x:52.5,y:34,z:2,vz:2,vx:.6,vy:.3}};
+ const frame=age=>supply.update({restart:{...r,supplyAge:age}},age/5,new T.Vector3(),.13);
+ const nearShadow=view(p.x,.025,p.z+1),escaped=new T.Matrix4();
+ frame(.33);
+ const full=copy();
+ supply.cull(midfield);
+ assert.deepEqual(scene.children.map(m=>m.count),[1,1,0]);
+ assert.deepEqual(scene.children.map(m=>m.visible),[true,true,false]);
+ assert.deepEqual(slot(attrs[0].array,0,16),slot(full[0],stations.length,16));
+ assert.deepEqual(slot(attrs[1].array,0,16),slot(full[1],2*stations.length,16));
+ supply.cull(nearShadow);
+ assert.deepEqual(scene.children.map(m=>m.count),[2,3,13]);
+ for(const [i,stride] of [16,32,13*16,13*3].entries()){
+  assert.deepEqual(slot(attrs[i].array,0,stride),slot(full[i],12,stride));
+ }
+ assert.deepEqual(slot(attrs[0].array,1,16),slot(full[0],stations.length,16));
+ clear();
+ supply.cull(nearShadow);
+ assert.ok(attrs.every(a=>a.updateRanges.length===0));
+ frame(.38);supply.cull(nearShadow);
+ assert.deepEqual(crew.instanceMatrix.updateRanges,[{start:0,count:13*16}]);
+ assert.equal(crew.instanceColor.updateRanges.length,0);
+ assert.deepEqual(balls.instanceMatrix.updateRanges,[{start:16,count:16}]);
+ supply.cull(midfield);clear();
+ frame(.51);supply.cull(midfield);
+ assert.equal(crew.instanceMatrix.updateRanges.length,0);
+ assert.equal(crew.instanceColor.updateRanges.length,0);
+ balls.getMatrixAt(0,escaped);assert.ok(escaped.elements[13]>1);
+ supply.cull(nearShadow);
+ assert.equal(slot(attrs[0].array,0,16)[0],0,'a released spare cannot respawn on re-entry');
+ assert.deepEqual(slot(attrs[0].array,1,16),new Float32Array(escaped.elements));
+ supply.update({},2,new T.Vector3(),.13);supply.cull(midfield);
+ assert.ok(scene.children.every(m=>!m.visible&&m.count===0));
+ supply.cull(null);
+ assert.deepEqual(scene.children.map(m=>m.count),[18,36,234]);
+ assert.ok(stations.every((_,i)=>balls.instanceMatrix.array[i*16]>0));
+ assert.ok(attrs.every(a=>a.updateRanges.length<=1));
+ supply.dispose();
+});
+
 test('the replay clock interpolates real exit samples without delaying a restart or changing its taker',async()=>{
  const {createRequire}=await import('node:module'),require=createRequire(import.meta.url);
  for(const name of ['referees','engine','competitions','discipline','fitness','lineup','tactics','season-stats','ratings','ai','match','spatial-engine','live','roster','match-view'])require('../game/'+name+'.js');

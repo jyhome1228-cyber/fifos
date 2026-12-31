@@ -117,3 +117,38 @@ test("the keeper tracks a live spill but never starts before the parry or after 
  assert.equal(read.id,first.keeperId);assert.ok(Math.abs(read.age-.2)<1e-6);
  assert.equal(sample((claim.step*.1-claim.scoop.seconds+.15)/5).reboundKeeper,undefined);
 });
+
+test("a near-post return within 40ms uses the planted hands, not an instant sideways hop",async()=>{
+ const {savePose,reboundStance}=await import("../game/keeper-save.mjs");
+ const {worldFrame}=await import("../game/match-3d.mjs");
+ for(const side of ["home","away"]){
+  const r=attempt("k18-0",.5,{x:side==="home"?101:4,y:35},side);
+  const s={frames:r.frames,fixture:{report:r},ownHome:true};
+  const [first,second]=r.timeline;
+  assert.ok(first.contact.parry&&second.contact.gather&&second.contact.reaction<.04);
+  const sample=t=>{
+   const q=second.at+t/5,frame=FIFOSPitch.spatialFrame(s,1,q,{}),{players,ball}=worldFrame(frame);
+   const k=players.find(p=>p.id===first.keeperId),save=FIFOSMatchDisplay.keeperContact(s,1,q);
+   const pose=save&&savePose(save,k,1.15);
+   const stance=frame.reboundKeeper&&reboundStance(-k.dir*Math.PI/2,frame.reboundKeeper,k,ball,pose,1.15);
+   return {ball,pose,stance};
+  };
+  const ready=sample(-.05),touch=sample(0);
+  assert.ok(ready.stance.load>.85&&ready.stance.hands>.85);
+  assert.equal(ready.ball.carrierId,null);
+  assert.ok(touch.pose.secondBlock&&touch.pose.weight===1);
+  assert.ok(Math.hypot(touch.pose.offsetX,touch.pose.offsetZ)<.05);
+  assert.equal(sample(.001).ball.carrierId,first.keeperId);
+  const diff=(x,y)=>Math.abs(Math.atan2(Math.sin(x-y),Math.cos(x-y)));
+  let prev=ready.stance.yaw;
+  for(let ms=-49;ms<0;ms++){
+   const {stance,ball}=sample(ms*.001);
+   assert.equal(ball.carrierId,null);
+   assert.ok(stance.hands>.85);
+   assert.ok(diff(stance.yaw,prev)<.11);
+   prev=stance.yaw;
+  }
+  assert.ok(diff(prev,touch.pose.yaw)<.11);
+  assert.deepEqual(sample(-.05).stance,ready.stance);
+ }
+});

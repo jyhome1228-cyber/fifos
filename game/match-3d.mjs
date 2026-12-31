@@ -3,14 +3,14 @@ import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-
 import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
-import {dribblePose,resetDribble,strikePlant,resetStrikePlant} from './dribble-pose.mjs?v=motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
+import {dribblePose,resetDribble,strikePlant,resetStrikePlant} from './dribble-pose.mjs?v=impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
 import {readPass,followPass,turnTouch} from './receive-pose.mjs?v=flow18-13';
 import {buildApprovedGeometry} from './approved-head.mjs?v=fit2-approved-head1';
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
 import {impact,followShot} from './goal-net.mjs?v=net1';
-import {pitchSupply} from './spare-balls.mjs?v=gk7-1';
+import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairFitter} from './hair-models.mjs?v=hair20b-heads66-side68-surface74';
 import {medicalUnit} from './medical-scene.mjs?v=flow18-med55-form60b-assist62-care71-sync28';
 // FORZA ELEVEN career match renderer. Workers prepare only static artwork.
@@ -25,10 +25,10 @@ import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
 import {celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
-import {savePose,attemptPose,gloveInfluence,claimGloves,supportCatch,resetCatch} from './keeper-save.mjs?v=motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
+import {savePose,attemptPose,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
-import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
+import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
@@ -1162,6 +1162,7 @@ function applyConstants(avatar,constants){
    slot.look=null;
   }
   supply?.dispose();supply=null;
+  stands?.userData.disposeBenches?.();
   budget?.release();
   if(renderer){renderer.domElement.removeEventListener('click',click);renderer.domElement.removeEventListener('pointermove',hover);renderer.domElement.removeEventListener('pointerleave',hover);renderer.domElement.removeEventListener('webglcontextlost',lost);}
   for(const p of players){
@@ -2167,6 +2168,9 @@ function applyConstants(avatar,constants){
      const free=keeper?(keeper.seconds<0&&!keeper.claim?1-keeper.weight:keeper.parry?smooth(.48,1.36,keeper.seconds):0):1;
      poseHeading+=angleDelta(poseHeading,watch)*mix*free;
     }
+    const spill=keeperChase&&!keeper?.claim&&!keeper?.attempt&&!keeper?.smother&&!release&&!falling&&!tackling?
+     reboundStance(poseHeading,keeperChase,p,b,keeper,scale):null;
+    if(spill)poseHeading=spill.yaw;
     if(tackling||falling){
      let yaw=tackling?challenge.yaw:challenge.victimYaw;
      if(tackling&&challenge.sweep){
@@ -2815,9 +2819,8 @@ function applyConstants(avatar,constants){
        joints[4][0].rotateZ(-.31*keeper.brace);
        joints[keeper.brace>0?1:0][0].rotateZ(.21*keeper.brace);
       }
-      slot.root.updateMatrixWorld(true);
-      const floor=Math.min(joints[5][0].getWorldPosition(ray).y,joints[6][0].getWorldPosition(ray).y);
-      slot.root.position.y+=(.17*scale-floor)*Math.min(1,bend);
+      const floor=blockFloor(joints[5][0],joints[6][0]);
+      slot.root.position.y+=(.004*scale-floor)*Math.min(1,bend);
       glovePoint.set(keeper.point.x,keeper.point.y,keeper.point.z);
       slot.chest.getWorldPosition(ray);
       ray.add(handEnd.set(0,.02,.44).multiplyScalar(scale).applyQuaternion(slot.root.quaternion));
@@ -2863,8 +2866,9 @@ function applyConstants(avatar,constants){
       displayBall.lerp(glovePoint,w);displayBall.y=Math.max(radius,displayBall.y);onGlove=true;
      }
     }
-    if(carrier&&p.position==="GK"&&!keeper?.smother&&!model.restart&&!throwing&&!scorer)
+    if((carrier||keeper?.secondBlock&&!keeper.parry&&Math.abs(keeper.seconds)<1e-6)&&p.position==="GK"&&!keeper?.smother&&!model.restart&&!throwing&&!scorer)
      supportCatch(slot,displayBall,radius,keeper);
+    else if(spill?.hands>.001)applyReboundStance(slot,spill,scale,radius);
     if((sliding||falling||reaching)&&!keeper&&!scorer){
      if((reaching||chaseSlide||ballSlide)&&!challenge.foul&&Number.isFinite(challenge.reach)){
       const t=challenge.age,reach=smooth(.68,1.62,challenge.reach);
@@ -3125,24 +3129,12 @@ function applyConstants(avatar,constants){
      skillShotPose(slot,release,p,scale,displayBall);
     if(applySkill&&skillCue&&!keeper?.smother&&!tackling&&p.position==="GK"&&(!model.restart||skillCue.key==="lastCorner"))
      keeperSkillsPose(slot,skillCue,p,scale,keeper);
+    // Meet the recorded ground ball with the boot. The ball keeps its
+    // simulated path, even when another action owns the legs.
     if(applySkill&&!model.restart&&!skillStrike&&!tackling&&!leaping&&!inWall&&
        strike?.kind==="shot"&&!strike.volley&&!sliding)
-     strikePlant(slot,strike,scale,leftFoot);
-    // Ground finishes use a short contact window around the recorded
-    // strike. Leave the exit velocity alone and keep the support foot stable.
+     strikePlant(slot,strike,scale,leftFoot,radius);
     const strikingBoot=(leftFoot?slot.leftScoopBones:slot.volleyBones)?.[2][0];
-    if(!skillStrike&&shotDrive&&!scorer&&!model.restart&&strikingBoot&&Math.abs(age)<.105&&
-       Number.isFinite(strike.x+strike.y+strike.yaw)){
-     const instep=strikingBoot;
-     instep.updateWorldMatrix(true,false);
-     ray.set(0,.19,.035).applyMatrix4(instep.matrixWorld);
-     const dx=ray.x-(strike.x-.5)*105,dz=ray.z-(strike.y-.5)*68;
-     const dist=Math.hypot(dx,dz);
-     const weight=(1-smooth(.003,.105,Math.abs(age)))*(1-smooth(.29,.5,ray.y));
-     const correct=weight*clamp(dist-radius-.06,0,.245)/Math.max(.001,dist);
-     displayBall.x+=dx*correct;
-     displayBall.z+=dz*correct;
-    }
     // Preserve incoming and outgoing velocity: shift by the residual
     // from the recorded strike point, never lerp a moving ball to the foot.
     if(!skillStrike&&strike?.volley&&strikingBoot&&Math.abs(age)<.145&&!scorer&&!model.restart){
@@ -3241,6 +3233,15 @@ function applyConstants(avatar,constants){
      medics=medicalUnit(scene,gltf.scene,staffShape,clips,a=>applyConstants(a,gaitData.constants),mat,collect,fitHair);
     }
    }
+   // Head framing can change the final view after actor selection. A medical
+   // cut uses its own lens, so leave both touchlines and both goals available.
+   if(!options.medical){
+    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    playerFrustum.setFromProjectionMatrix(viewProjection);
+   }
+   const sceneryView=options.medical?null:playerFrustum;
+   stands.userData.cullPitch(sceneryView);
+   supply.cull(sceneryView);
    const submitStarted=performance.now();
    if(!options.medical||!medics.render(options.medical,players,camera,renderer,ball,ground))renderer.render(scene,camera);
    if(save?.event?.secondEffort&&save.event.type==="save"&&Math.abs(save.seconds)<.26&&!host.dataset.returnSave)host.dataset.returnSave="1";

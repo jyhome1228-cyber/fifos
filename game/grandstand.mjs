@@ -189,11 +189,15 @@ export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
     flat(l-1,r+1,-35.21,-35.11,.042,'#d9e4d3');
     for(const x of [l-1,r+1])flat(x,x+.1,-37.7,-35.13,.042,'#d9e4d3');
   }
-  // Fill both technical areas with seated substitutes and staff. These
-  // distant figures share four instanced meshes, not 22 extra skinned rigs.
-  const figures={body:[],limb:[],head:[],hair:[]};
+  // Fill both technical areas with seated substitutes and staff.
+  // Group by team and primitive so the four batches occupy tight boxes.
+  // A single sphere spanning both benches also covers much of the pitch.
+  const figures={homeBox:[],homeRound:[],awayBox:[],awayRound:[]};
   const skins=['#d6a781','#9b684c','#e3b18b','#82573f','#bd8d68'];
-  const add=(kind,x,y,z,sx,sy,sz,color,rx=0,rz=0)=>figures[kind].push({x,y,z,sx,sy,sz,color,rx,rz});
+  const add=(kind,x,y,z,sx,sy,sz,color,rx=0,rz=0)=>{
+    const key=(x<0?'home':'away')+(kind==='head'||kind==='hair'?'Round':'Box');
+    figures[key].push({x,y,z,sx,sy,sz,color,rx,rz});
+  };
   for(const side of [-1,1]){
     const center=10.1*side,l=center-5.45,kit=side<0?home:away,shorts=side<0?'#e7e9e6':'#1c2b40';
     for(let j=0;j<12;j++){
@@ -223,12 +227,21 @@ export function buildGrandstand(T,scene,colors={},compact=false,surfaces) {
     }
   }
   const dummy=new T.Object3D(),personMaterial=new T.MeshBasicMaterial({toneMapped:false});
+  const round=new T.SphereGeometry(.5,8,6),box=new T.BoxGeometry(1,1,1),batches=[];
   for(const [kind,items] of Object.entries(figures)){
-    const geometry=kind==='head'||kind==='hair'?new T.SphereGeometry(.5,8,6):new T.BoxGeometry(1,1,1);
+    const geometry=kind.endsWith('Round')?round:box;
     const mesh=new T.InstancedMesh(geometry,personMaterial,items.length);mesh.name='Technical area '+kind;
     for(let i=0;i<items.length;i++){const f=items[i];dummy.position.set(f.x,f.y,f.z);dummy.rotation.set(f.rx,0,f.rz);dummy.scale.set(f.sx,f.sy,f.sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,new T.Color(f.color));}
-    mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);
+    mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingBox();
+    // Static world-space transforms. Use the same final frustum as ball supply.
+    mesh.boundingBox.expandByScalar(.025);
+    mesh.frustumCulled=false;batches.push(mesh);group.add(mesh);
   }
+  // Instance buffers belong to each mesh, even when their geometry is shared.
+  group.userData.disposeBenches=()=>{for(const mesh of batches)mesh.dispose();};
+  group.userData.cullBenches=frustum=>{
+    for(const mesh of batches)mesh.visible=!frustum||frustum.intersectsBox(mesh.boundingBox);
+  };
   const sections={home:lower.commit(),away:visitors.commit()};
   for(const b of [leds,concrete,details])b.commit();
   let active=null;

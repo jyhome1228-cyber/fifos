@@ -262,18 +262,77 @@ export function dribblePose(slot,{enabled,dt,fresh,scale,ball,radius=.14,brace})
  return true;
 }
 
+// Impact samples on the outside of Player 03's boot, in right-foot space:
+// ankle pitch and opening, local contact point, lateral offset and height
+// of that point on the ball. The left foot mirrors both X and the opening.
+const drive=[2.55,-.06,-.004,.191,-.061,.006,.103];
+const lace=[2.43,-.16,-.004,.191,-.061,-.005,.103];
+const inside=[2.34,-.60,.016,.182,-.055,-.032,.101];
+const wrap=[2.30,-.85,.025,.172,-.047,-.038,.108];
+const outside=[2.38,.64,-.024,.183,-.052,.044,.104];
+const scoop=[2.38,-.05,-.004,.191,-.061,.013,.081];
+
+function strikeContact(leg,strike,scale,sign,radius,sx,sz){
+ const t=strike.age;
+ if(t<=-.112||t>=.218)return;
+ const blend=smooth(-.112,-.024,t)*(1-smooth(.024,.116,t));
+ leg.foot.updateWorldMatrix(true,false);
+ ankle.setFromMatrixPosition(leg.foot.matrixWorld);
+ boot.setFromRotationMatrix(frame.extractRotation(leg.foot.matrixWorld));
+ if(blend){
+  const powerful=strike.farDrive||strike.longRange||strike.shotSkill==='knuckle';
+  const profile=strike.chip?scoop:strike.shotSkill==='outsideShot'?outside:
+   strike.curl?wrap:powerful?drive:strike.placed?inside:lace;
+  const [pitch,opening,x,y,z,side,height]=profile;
+  const r=radius/scale,back=Math.sqrt(Math.max(0,r*r-side*side-(height-r)**2));
+  target.setFromAxisAngle(yAxis,strike.yaw+sign*opening).multiply(rotation.setFromAxisAngle(xAxis,pitch));
+  offset.set(x*sign,y,z).applyQuaternion(target);
+  // Pass through the ball at a positive speed. The swing stays on a
+  // shallow arc, with a shorter, earlier toe lift for a chipped finish.
+  const travel=t*(strike.chip?5.3:powerful?8.4:strike.placed?6.6:7.5);
+  const rise=travel*travel*.54+t*smooth(-.015,.015,t)*(strike.chip?1.8:.18);
+  const lateral=sign*(side+(profile===wrap?-.65:profile===outside?.54:0)*t);
+  desired.set((strike.x-.5)*105+scale*(sx*(travel-back)+sz*lateral),
+              scale*(height+rise),(strike.y-.5)*68+scale*(sz*(travel-back)-sx*lateral));
+  desired.addScaledVector(offset,-scale);
+  desired.lerp(ankle,1-blend);
+  target.slerp(boot,1-blend);
+ }else{
+  desired.copy(ankle);
+  target.copy(boot);
+ }
+ // A hard run-up can lower the support hip while the shin is still
+ // straight, particularly on a short knuckle-ball follow-through.
+ if(t>.024){
+  const m=frame.makeRotationFromQuaternion(target).elements;
+  const low=Math.min(.068*m[5]+.139*m[9],.1894*m[5]+.0479*m[9],.224*m[5]+.0124*m[9],.233*m[5]-.015*m[9]);
+  const lift=smooth(.024,.08,t)*(1-smooth(.143,.218,t));
+  const height=scale*(.003+.052*lift-low);
+  if(!blend&&desired.y>=height)return;
+  desired.y+=Math.max(0,height-desired.y)*Math.min(1,lift*3);
+ }
+ solve(leg,scale);
+}
+
 // A strike uses the recorded ball position, not a previous render frame.
 // This also works when seeking to the contact or changing replay speed.
 export function resetStrikePlant(slot){
  const leg=slot.strikeSupport;
  if(!leg?.active)return;
+ const swing=leg.swing;
+ if(swing.active){
+  swing.hip.quaternion.copy(swing.savedHip);
+  swing.knee.quaternion.copy(swing.savedKnee);
+  swing.foot.quaternion.copy(swing.savedFoot);
+  swing.active=false;
+ }
  leg.hip.quaternion.copy(leg.savedHip);
  leg.knee.quaternion.copy(leg.savedKnee);
  leg.foot.quaternion.copy(leg.savedFoot);
  slot.root.position.copy(leg.rest);
  leg.active=false;
 }
-export function strikePlant(slot,strike,scale,leftFoot){
+export function strikePlant(slot,strike,scale,leftFoot,radius=.12*scale){
  resetStrikePlant(slot);
  const t=strike.age;
  // Roll off the forefoot before that foot advances. The knee unwinds
@@ -285,9 +344,14 @@ export function strikePlant(slot,strike,scale,leftFoot){
  const weight=landing*(1-exit);
  if(!(weight||lift)||!Number.isFinite(strike.x+strike.y+strike.yaw))return;
  const sign=leftFoot?-1:1;
- const leg=slot.strikeSupport??={savedHip:Q(),savedKnee:Q(),savedFoot:Q(),rest:V()};
+ const leg=slot.strikeSupport??={savedHip:Q(),savedKnee:Q(),savedFoot:Q(),rest:V(),
+  swing:{savedHip:Q(),savedKnee:Q(),savedFoot:Q()}};
  if(leg.sign!==sign){
   leg.sign=sign;
+  const swing=leg.swing;
+  swing.foot=slot.avatar.getObjectByName(leftFoot?'footL':'footR');
+  swing.knee=swing.foot.parent;swing.hip=swing.knee.parent;
+  swing.a=swing.knee.position.length();swing.b=swing.foot.position.length();
   leg.foot=slot.avatar.getObjectByName(leftFoot?'footR':'footL');
   leg.knee=leg.foot.parent;leg.hip=leg.knee.parent;
   leg.a=leg.knee.position.length();leg.b=leg.foot.position.length();
@@ -342,4 +406,5 @@ export function strikePlant(slot,strike,scale,leftFoot){
  if(!weight&&desired.y>=height)return;
  desired.y+=Math.max(0,height-desired.y)*Math.min(1,(weight+lift)*4);
  solve(leg,scale);
+ strikeContact(leg.swing,strike,scale,sign,radius,sx,sz);
 }

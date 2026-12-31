@@ -2,20 +2,20 @@ import {rearPanel,animateNet} from './goal-net.mjs?v=net1';
 // Static grounds equipment and inexpensive soft contact shadows.
 import {THREE as T} from './3d-test/vendor/three-runtime.mjs';
 import {createGrass} from './grass.mjs?v=turf18';
-import {buildGrandstand} from './grandstand.mjs?v=stands18-corner19';
+import {buildGrandstand} from './grandstand.mjs?v=impact4-stands18-corner19';
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 function atlas(w,h,paint){
  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));
  const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;return texture;
 }
-function addNetting(scene){
+function addNetting(scene,stands){
  const net=atlas(128,128,ctx=>{
   ctx.strokeStyle='rgba(238,243,235,.95)';ctx.lineWidth=2.2;
   ctx.beginPath();
   for(let i=8;i<128;i+=16){ctx.moveTo(i,0);ctx.lineTo(i,128);ctx.moveTo(0,i);ctx.lineTo(128,i);}ctx.stroke();
  });
  net.wrapS=net.wrapT=T.RepeatWrapping;
- const vertices=[],uv=[],indices=[],panels={};
+ const vertices=[],uv=[],indices=[],panels={},bounds=[];
  function netQuad(a,b,c,d,w,h){
   const k=vertices.length/3;indices.push(k,k+1,k+2,k+3,k+4,k+5);
   for(const p of [a,b,c,a,c,d])vertices.push(...p);
@@ -26,11 +26,23 @@ function addNetting(scene){
   for(const z of [-3.66,3.66])netQuad([front,.04,z],[back,.04,z],[top,2.44,z],[front,2.44,z],1.9,2.5);
   netQuad([front,2.44,-3.66],[front,2.44,3.66],[top,2.44,3.66],[top,2.44,-3.66],7,1.1);
   panels[side]=rearPanel(vertices,uv,indices,side);
+  // Reserve 1 m in both x directions for the animated rear panel.
+  bounds.push(new T.Box3().setFromPoints([vec(front-side,0,-3.7),vec(back+side,2.48,3.7)]));
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  const mat=new T.MeshBasicMaterial({map:net,side:T.DoubleSide,transparent:true,opacity:.69,depthWrite:false,toneMapped:false});
  g.setIndex(indices);g.computeBoundingSphere();g.boundingSphere.radius+=.8;
- mat.forceSinglePass=true;scene.add(new T.Mesh(g,mat));
+ const netMesh=new T.Mesh(g,mat),half=indices.length/2;
+ mat.forceSinglePass=true;scene.add(netMesh);
+ // The two goals share an index buffer. Restrict its range without touching
+ // animated positions or suppressing the off-screen goal sound.
+ stands.userData.cullPitch=frustum=>{
+  stands.userData.cullBenches(frustum);
+  const left=!frustum||frustum.intersectsBox(bounds[0]);
+  const right=!frustum||frustum.intersectsBox(bounds[1]);
+  netMesh.visible=left||right;
+  g.setDrawRange(left?0:half,left&&right?indices.length:half);
+ };
  return animateNet(g.attributes.position,panels,(event,power)=>globalThis.ForzaStadium?.netHit?.(event,power));
 }
 // A full second plane 18 mm below the turf can win the depth test on
@@ -89,7 +101,7 @@ export function buildGround(scene,renderer,colors,compact=false,surfaces){
  const posts=new T.BufferGeometry();
  for(const [name,array] of [['position',positions],['normal',normals],['color',colorsArray]])posts.setAttribute(name,new T.Float32BufferAttribute(array,3));
  scene.add(new T.Mesh(posts,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
- stands.userData.netFrame=addNetting(scene);
+ stands.userData.netFrame=addNetting(scene,stands);
  return stands;
 }
 // One repeating, linear tile: tangent slopes in RG, roughness in B, tuft

@@ -62,7 +62,8 @@ function bindClaim(avatar){
 // Use the live carry height to release both palms, not the clip duration.
 export function supportCatch(slot,ball,radius,pose){
  if(pose?.parry||pose?.claim||pose?.attempt)return;
- const weight=pose?.smother?pose.weight:ease(.42,1.02,ball.y)*(pose?ease(.06,.35,pose.seconds):1);
+ const carry=ease(.42,1.02,ball.y)*(pose?ease(.06,.35,pose.seconds):1);
+ const weight=pose?.smother?pose.weight:pose?.secondBlock?Math.max(carry,1-ease(.16,.48,pose.seconds)):carry;
  if(!weight)return;
  const {avatar}=slot;
  const rig=slot.claimRig??=bindClaim(avatar);
@@ -70,12 +71,78 @@ export function supportCatch(slot,ball,radius,pose){
  for(const [bone,q] of rest)q.copy(bone.quaternion);
  slot.heldPalms=rest;
  avatar.worldToLocal(rig.target.copy(ball));
- reachGloves(avatar,rig.arms,rig.target,radius/avatar.scale.x+.032,weight);
+ const gap=radius/avatar.scale.x+.032;
+ reachGloves(avatar,rig.arms,rig.target,pose?.secondBlock?closeSpill(rig.target,gap,pose.seconds):gap,weight);
+}
+// A short reaction catch uses the near glove as a stop. Bring the
+// far one across afterwards instead of dragging it through the ball.
+function closeSpill(point,gap,seconds){
+ const slack=.5*clamp(point.x,-.28,.28)*(1-ease(0,.12,seconds));
+ point.x-=slack;
+ return gap+Math.abs(slack);
 }
 export function resetCatch(slot){
+ if(slot.spillPose){
+  const {joints,y}=slot.spillPose;
+  for(const [bone,q] of joints)bone.quaternion.copy(q);
+  slot.root.position.y=y;
+  slot.spillPose=null;
+ }
  if(!slot.heldPalms)return;
  for(const [bone,q] of slot.heldPalms)bone.quaternion.copy(q);
  slot.heldPalms=null;
+}
+
+// Keep facing the live spill while the feet shuffle back. The direction
+// of travel can be almost opposite to the ball, especially on a backstep.
+// Only a save in its actual reaction window may override this heading.
+export function reboundStance(heading,chase,p,ball,pose,scale){
+ const dx=ball.worldX-p.worldX,dz=ball.worldZ-p.worldZ,range=Math.hypot(dx,dz);
+ const pitch=p.dir*Math.PI/2;
+ const watch=pitch+clamp(turn(pitch,Math.atan2(dx,dz)),-.72,.72);
+ const active=ease(-.16,0,chase.age-chase.plant)*(1-ease(2.3,2.85,chase.age))*(1-ease(6,13,range));
+ const guide=heading+turn(heading,watch)*active;
+ const reach=pose?.weight||0;
+ const yaw=pose?guide+turn(guide,pose.yaw)*reach:guide;
+ // A low loose ball at the keeper's feet calls for a wide, low pair
+ // of hands. Do not stand upright between a body parry and the next
+ // touch, or dive at a distant rebound while still getting up.
+ const ready=active*(1-ease(.08,.37,Math.abs(pose?.roll||0)))*(1-ease(1.1,2.4,range))*(1-ease(.23,.89,ball.worldY))*
+  (1-ease(1.7,4.8,p.speed||0))*ease(-.3,.25,dx*p.dir);
+ const load=ready*(1-reach);
+ const hands=pose?.secondBlock&&pose.seconds<0?Math.max(reach,ready):load;
+ return {yaw,load,hands,x:ball.worldX,y:Math.max(ball.worldY,.18*scale),z:ball.worldZ};
+}
+
+// The toes rotate down when the knee folds. Ground the boot on its
+// lowest stud instead of forcing the ankle to a fixed height.
+function sole(foot){
+ foot.updateWorldMatrix(true,false);
+ const m=foot.matrixWorld.elements,a=m[5],b=m[9];
+ return m[13]+Math.min(.225*a+.012*b,.189*a+.047*b,.104*a+.13*b,.068*a+.139*b);
+}
+export const blockFloor=(right,left)=>Math.min(sole(right),sole(left));
+
+export function applyReboundStance(slot,guard,scale,radius){
+ const {avatar,root}=slot,{load,hands}=guard;
+ const rig=slot.spillRig??=bindClaim(avatar);
+ const {legs,spine,head,joints,target,arms}=rig;
+ for(const [bone,q] of joints)q.copy(bone.quaternion);
+ rig.y=root.position.y;slot.spillPose=rig;
+ const before=blockFloor(legs[0][2],legs[1][2]);
+ const flex=.91*load;
+ for(const [hip,knee,ankle] of legs){
+  hip.rotateX(-.86*flex);knee.rotateX(1.47*flex);ankle.rotateX(-.61*flex);
+ }
+ spine.rotateX(.65*flex);head.rotateX(-.19*flex);
+ const floor=blockFloor(legs[0][2],legs[1][2]);
+ root.position.y+=before-floor+(.004*scale-before)*ease(0,.32,load);
+ avatar.worldToLocal(target.set(guard.x,guard.y,guard.z));
+ target.x=clamp(target.x,-.58,.58);
+ target.z=clamp(target.z,.19,.72);
+ target.z+=(.36-target.z)*.85*load;
+ const gap=closeSpill(target,radius/scale+.032+.10*load,0);
+ reachGloves(avatar,arms,target,gap,hands);
 }
 
 export function claimGloves(slot,pose,ball,radius,carrier){
@@ -277,9 +344,13 @@ export function savePose(save,p,scale){
   const bend=ease(-.72,0,t)*held;
   const low=1-ease(.24,.78,height/scale);
   const yaw=pitch+track+clamp(turn(pitch,Math.atan2(dx,dz)),-.52,.52)*bend;
-  return {gather:true,kind:side<0?2:3,roll:0,lift:0,yaw,weight:weight*held,time:.333,
-   crouch:bend*clamp(1.25-height/scale,.08,1),offsetX:clamp(dx-p.dir*.34*scale,-.55,.55)*low*bend,
-   offsetZ:clamp(dz*(.34+.32*low),-.265,.265)*bend,low,brace:hit.brace?side*bend:0,
+  // A close rebound may cross the last few centimetres in one frame.
+  // Reach with the hands first and let the hips follow after impact.
+  const secondBlock=!!(save.repeat||hit.scoop&&!hit.rush);
+  const shift=secondBlock?bend*ease(-windup,Math.max(0,.17-windup),seconds):bend;
+  return {gather:true,secondBlock,kind:side<0?2:3,roll:0,lift:0,yaw,weight:secondBlock?bend:weight*held,time:.333,
+   crouch:bend*clamp(1.25-height/scale,.08,1),offsetX:clamp(dx-p.dir*.34*scale,-.55,.55)*low*shift,
+   offsetZ:clamp(dz*(.34+.32*low),-.265,.265)*shift,low,brace:hit.brace?side*shift:0,
    point:{x:(e.end.x-.5)*105,y:height,z:(e.end.y-.5)*68},parry:hit.parry,seconds:t};
  }
  const aim=Math.atan2(dx,dz)-Math.atan2(side*1.72,.27);

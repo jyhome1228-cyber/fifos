@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {THREE as T,GLTFLoader} from '../game/3d-test/vendor/three-runtime.mjs';
 import {refineGaits} from '../game/gait-pose.mjs';
+import {skillShotPose,resetSkillShot} from '../game/skill-shots.mjs';
 
 // Keep the production geometry and skeleton. Skip image decoding in Node.
 const glb=readFileSync(new URL('../game/3d-test/assets/player-03.glb',import.meta.url));
@@ -21,11 +22,11 @@ const prop=type=>type==='rotation'?'quaternion':type==='translation'?'position':
 for(const [name,type,values] of gait.constants)joint(name)[prop(type)].fromArray(values);
 const mixer=new T.AnimationMixer(avatar);
 const clip=JSON.parse(readFileSync(new URL('../game/3d-test/assets/player-03-actions.json',import.meta.url))).clips.Kick_R;
-const tracks=clip.tracks.map(([bone,type,times,values])=>{
+const tracks=clip=>clip.tracks.map(([bone,type,times,values])=>{
  const Track=type==='rotation'?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack;
  return new Track(joint(bone).name+'.'+prop(type),times,values);
 });
-const right=new T.AnimationClip("Kick_R",clip.duration,tracks);
+const right=new T.AnimationClip("Kick_R",clip.duration,tracks(clip));
 const actions=[right,mirrorKickClip(right)].map(clip=>mixer.clipAction(clip));
 import {strikePose,resetStrike} from '../game/strike-pose.mjs';
 import {strikePlant,resetStrikePlant} from '../game/dribble-pose.mjs';
@@ -141,5 +142,68 @@ test('running finishes pivot before toe-off and return without a heel snap throu
    }
   }
   assert.deepEqual(sample(0,4),hit);
+ }
+});
+
+test('both striking boots meet the ball surface once, then carry through the release without dragging it',()=>{
+ const profiles=[
+  {},{shotSkill:'distance',farDrive:true},{shotSkill:'knuckle',longRange:true},
+  {shotSkill:'finish',placed:true},{shotSkill:'rebound',placed:true},{shotSkill:'tight',placed:true},
+  {shotSkill:'chip',placed:true,chip:true},{shotSkill:'curl',curl:1.22,placed:true},
+  {shotSkill:'outsideShot',curl:-1.22},{shotSkill:'freeKick',curl:1.5,restart:'freekick'},
+  {shotSkill:'penalty',placed:true,restart:'penalty'}
+ ];
+ const {skinIndex,skinWeight,position}=skin.geometry.attributes;
+ const gaitClip=gait.clips.Sprint;
+ const run=mixer.clipAction(new T.AnimationClip('Sprint',gaitClip.duration,tracks(gaitClip)));
+ const origin=new T.Vector3(17,0,-9),point=new T.Vector3();
+ for(const left of [false,true]){
+  const foot=joint(left?'footL':'footR'),sign=left?-1:1;
+  const id=skin.skeleton.bones.indexOf(foot),vertices=[];
+  for(let i=0;i<position.count;i++)if(skinIndex.getX(i)===id&&skinWeight.getX(i)>.97)vertices.push(i);
+  assert.ok(vertices.length>100);
+  mixer.stopAllAction();
+  const kick=actions[+left];
+  run.play().setEffectiveWeight(.08);kick.play().setEffectiveWeight(.92);
+  run.paused=kick.paused=true;
+  for(const [scale,radius,yaw,speed] of [[1.06,.12,-1.31,1.25],[1.16,.14,.14,4],[1.36,.208,1.83,6]]){
+   root.rotation.y=yaw;avatar.scale.setScalar(scale);
+   const forward=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+   for(const profile of profiles){
+    const sample=t=>{
+     const cue={kind:'shot',age:t,x:.5+17/105,y:.5-9/68,yaw,foot:left?'L':'R',...profile};
+     run.time=(.27+t)*gaitClip.duration;
+     kick.time=.45+t*(cue.placed?(t<0?1.55:1.28):1);
+     mixer.update(0);
+     const wrap=cue.curl?-Math.sign(cue.curl)*sign:0;
+     avatar.rotation.set(cue.chip?-.074:.08,-.05*sign-.19*wrap,-.085*sign+.115*wrap);
+     const advance=speed*t*T.MathUtils.smoothstep(t,.01,cue.placed?.13:.19);
+     root.position.set(sign*.12,.004,-.56+advance).multiplyScalar(scale).applyQuaternion(root.quaternion).add(origin);
+     const ball=origin.clone().setY(radius).addScaledVector(forward,Math.max(0,t)*21);
+     const original=snapshot();
+     strikePose(slot,cue,null,scale,true);
+     if(cue.shotSkill)skillShotPose(slot,cue,{},scale,ball);
+     strikePlant(slot,cue,scale,left,radius);
+     root.updateMatrixWorld(true);
+     let gap=Infinity,clearance=Infinity;
+     for(const i of vertices){
+      const v=skin.getVertexPosition(i,point).applyMatrix4(skin.matrixWorld);
+      gap=Math.min(gap,v.distanceTo(ball)-radius);
+      clearance=Math.min(clearance,v.y);
+     }
+     const reach=foot.getWorldPosition(point).sub(origin).dot(forward)/scale;
+     resetStrikePlant(slot);resetSkillShot(slot);resetStrike(slot);
+     assert.deepEqual(snapshot(),original);
+     assert.ok(clearance>=0,'toe through the pitch '+[left,scale,cue.shotSkill,t,clearance]);
+     return {gap,reach};
+    };
+    const approach=sample(-.01),hit=sample(0),exit=sample(.01);
+    assert.ok(approach.gap>.03&&exit.gap>.05,'clearance before and after impact');
+    assert.ok(Math.abs(hit.gap)<.004,'surface error '+[left,scale,profile.shotSkill,hit.gap]);
+    assert.ok(hit.reach-approach.reach>.035&&exit.reach-hit.reach>.035,'foot never pauses or reverses at contact');
+    for(const t of [.04,.08,.12,.16])assert.ok(sample(t).gap>.2);
+    assert.deepEqual(sample(0),hit,'a paused seek is independent of the last stride');
+   }
+  }
  }
 });

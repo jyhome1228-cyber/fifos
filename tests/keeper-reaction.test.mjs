@@ -118,7 +118,7 @@ test('both low catches stay grounded through recovery on the skinned match mesh'
   a.play();a.paused=true;return a;
  });
  slot.chest=joint('chest');
- const {supportCatch,resetCatch}=await import('../game/keeper-save.mjs');
+ const {supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor}=await import('../game/keeper-save.mjs');
  const palms=['hand.R','hand.L'].map(joint),rest=palms.map(p=>p.quaternion.clone());
  supportCatch(slot,new T.Vector3(0,1.23,.44),.14,null);
  palms.forEach((p,i)=>assert.ok(p.quaternion.angleTo(rest[i])>.05));
@@ -126,6 +126,35 @@ test('both low catches stay grounded through recovery on the skinned match mesh'
  palms.forEach((p,i)=>assert.deepEqual(p.quaternion.toArray(),rest[i].toArray()));
  supportCatch(slot,new T.Vector3(0,.14,.5),.14,null);
  assert.ok(!slot.heldPalms);
+ // A retreating keeper keeps an open pair of hands below the knees.
+ // Reloading the sample must not stack the squat or change the ball.
+ actions[0].setEffectiveWeight(1);actions[1].setEffectiveWeight(0);actions[2].setEffectiveWeight(0);
+ mixer.update(0);
+ for(const scale of [1.06,1.16,1.36])for(const side of [-1,1]){
+  avatar.scale.setScalar(scale);
+  const k={dir:side,worldX:0,worldZ:0,speed:1.4};
+  const b={worldX:.74*side,worldY:.12,worldZ:.16*side};
+  const at=(age,ball=b,pose=null)=>reboundStance(-side*Math.PI/2,{age,plant:.28},k,ball,pose,scale);
+  assert.equal(at(.08).hands,0);
+  assert.equal(at(.44,{...b,worldX:4*side}).load,0);
+  assert.equal(at(.44,b,{roll:1.2,weight:.6,yaw:1}).hands,0);
+  const stance=at(.44);
+  assert.ok(stance.load>.98);
+  root.rotation.y=stance.yaw;root.position.y=.004;
+  const joints=skin.skeleton.bones;
+  const state=()=>[root.position.y,...joints.flatMap(j=>j.quaternion.toArray())];
+  const initial=state(),height=slot.chest.getWorldPosition(new T.Vector3()).y;
+  applyReboundStance(slot,stance,scale,.11);
+  const active=state();
+  assert.ok(slot.chest.getWorldPosition(new T.Vector3()).y<height-.19*scale);
+  assert.ok(Math.abs(blockFloor(joint('foot.R'),joint('foot.L'))-.004*scale)<1e-6);
+  const hands=palms.map(hand=>hand.getWorldPosition(new T.Vector3()));
+  assert.ok(hands.every(v=>v.y<.68*scale)&&hands[0].distanceTo(hands[1])>.35);
+  resetCatch(slot);assert.deepEqual(state(),initial);
+  applyReboundStance(slot,stance,scale,.11);assert.deepEqual(state(),active);
+  resetCatch(slot);
+ }
+ root.rotation.y=0;
  for(const scale of [1.06,1.16,1.36])for(const side of [-1,1])for(const t of [.45,.65,.72,.85,.95,1.1,1.2]){
   avatar.scale.setScalar(scale);
   const p=savePose({event:{end:{x:.5,y:.5+side*.044},contact:{x:.5,y:.5,height:.315,parry:false,reaction:.39}},seconds:t},{dir:1,worldX:0,worldZ:0},scale)
