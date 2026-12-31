@@ -1,0 +1,68 @@
+/* UI 2.0 stage 4 — player information and transfer flow. Card artwork untouched. */
+#game-app dialog.tm-market-dialog{width:min(760px,calc(100% - 16px));max-width:calc(100% - 16px);max-height:calc(100dvh - 16px);overflow:auto}
+#game-app .tm-market-dialog .tm-quick-profile{padding:16px;gap:12px;min-width:0}
+#game-app .tm-market-dialog .tm-dialog-header{position:sticky;top:0;z-index:2;background:white;padding:0 0 8px}
+#game-app .tm-market-dialog .tm-dialog-header h2{font-size:18px}
+#game-app .tm-market-dialog .tm-player-summary{background:#132b43;color:#fff;border:1px solid #132b43;border-radius:4px;grid-template-columns:76px minmax(0,1fr) auto;padding:12px;gap:12px}
+#game-app .tm-market-dialog .tm-player-summary .squad-portrait{height:76px;width:76px;background:#e2eaf1;border-radius:0}
+#game-app .tm-market-dialog .tm-player-summary h3{font-size:20px;color:white;line-height:1.3;word-break:keep-all}
+#game-app .tm-market-dialog .tm-player-summary p{font-size:13px;color:#d3dfe9;line-height:1.4}
+#game-app .tm-market-dialog .tm-player-summary>strong{font-size:28px;line-height:1.1;color:white;text-align:right;font-variant-numeric:tabular-nums}
+#game-app .tm-market-dialog .tm-player-summary>strong small{display:block;font-size:12px;color:#d3dfe9;font-weight:600;margin-bottom:4px}
+#game-app .tm-ability-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#game-app .tm-ability-preview>div{padding:10px;background:#f3f6f8;border:1px solid #d7e0e8;border-radius:4px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
+#game-app .tm-ability-preview span{font-size:12px;color:#43576b;line-height:1.3}
+#game-app .tm-ability-preview b{font-size:18px;color:#173854;font-variant-numeric:tabular-nums}
+#game-app .tm-ability-preview i{grid-column:1/-1;height:4px;background:linear-gradient(to right,#315c80 var(--stat),#dbe4ec var(--stat))}
+#game-app .tm-market-dialog .tm-dialog-actions{display:flex;gap:8px;flex-wrap:wrap}
+#game-app .tm-market-dialog .tm-dialog-actions button{min-height:44px;flex:1 1 auto;font-size:14px}
+#game-app .squad-player-profile .negotiation{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;background:#f7f9fb;border:1px solid #d7e0e8;border-radius:4px;box-shadow:none;min-width:0}
+#game-app .squad-player-profile .negotiation .bid-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:0;padding:0}
+#game-app .squad-player-profile .negotiation .bid-head b{font-size:18px;color:#173854}
+#game-app .squad-player-profile .negotiation .bid-head span{font-size:13px;font-weight:600}
+#game-app .squad-player-profile .negotiation .bid-costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#game-app .squad-player-profile .negotiation .bid-costs>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;margin:0;padding:12px;background:#fff;border:1px solid #d7e0e8;border-radius:4px;min-width:0}
+#game-app .squad-player-profile .negotiation .bid-costs>div:first-child{padding:12px;border:1px solid #173854;background:#173854;color:white}
+#game-app .squad-player-profile .negotiation .bid-costs>div:first-child :is(dt,dd){color:white}
+#game-app .squad-player-profile .negotiation .bid-costs dt{font-size:12px;color:#43576b;line-height:1.3}
+#game-app .squad-player-profile .negotiation .bid-costs dd,#game-app .squad-player-profile .negotiation .bid-costs>div:first-child dd{font-size:22px;font-weight:750;line-height:1.2;margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#game-app .squad-player-profile .negotiation .bid-section-title{font-size:14px;font-weight:700;color:#173854;margin:4px 0 0}
+#game-app .squad-player-profile .negotiation .bid-terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:0}
+#game-app .squad-player-profile .negotiation .bid-terms>div{min-width:0;display:flex;flex-direction:column;gap:4px;border:1px solid #dce4eb;border-radius:4px;background:#fff;padding:9px 10px}
+#game-app .squad-player-profile .negotiation .bid-terms dt{font-size:12px;color:#43576b;line-height:1.3}
+#game-app .squad-player-profile .negotiation .bid-terms dd{margin:0;font-size:14px;font-weight:650;color:#173854;line-height:1.4;overflow-wrap:anywhere}
+#game-app .squad-player-profile .negotiation .bid-limit{background:#e9f0f6;border:1px solid #d3dfe9;border-radius:4px;padding:10px;font-size:13px;color:#173854}
+#game-app .squad-player-profile .negotiation .offer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;min-width:0}
+#game-app .squad-player-profile .negotiation .offer-fields.fee-entry{grid-template-columns:minmax(0,1fr) auto}
+#game-app .squad-player-profile .negotiation .offer-fields label{min-width:0;display:grid;gap:5px;font-size:13px}
+#game-app .squad-player-profile .negotiation .offer-fields :is(input,select){width:100%;min-width:0;font-size:14px}
+#game-app .squad-player-profile .negotiation .offer-fields [data-projection]{grid-column:1/-1}
+#game-app .squad-player-profile .negotiation .offer-fields :is([data-demand],[data-projection]){font-size:13px;line-height:1.4}
+#game-app .squad-player-profile .negotiation .bid-guidance{font-size:12px;line-height:1.5;color:#43576b}
+#game-app .squad-player-profile .negotiation .bid-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}
+#game-app .squad-player-profile .negotiation button[data-bid]{font-size:14px;white-space:normal;line-height:1.4;padding:8px;box-shadow:none!important;border:1px solid #bdcbd7;border-radius:4px;min-height:44px}
+#game-app .squad-player-profile .negotiation button:is([data-bid="sign"],[data-bid="100"],[data-bid="offer"]):enabled{background:#173854;color:#fff;border:1px solid #173854}
+#game-app .squad-player-profile .negotiation button[data-bid="cancel"]:enabled{border:1px solid #bdcbd7;background:white;color:#173854}
+#game-app .squad-player-profile .negotiation button[data-bid]:enabled:hover{background:#244d70;color:white;border-color:#244d70}
+#game-app .squad-player-profile .negotiation .tm-peer{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;background:#fff;border:1px solid #d7e0e8;border-radius:4px;padding:10px;font-size:12px;line-height:1.4}
+#game-app .squad-player-profile .profile-layout:has(.bid-box)>.profile-switch{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+#game-app .squad-player-profile .profile-abilities{min-width:0}
+#game-app .squad-player-profile .profile-abilities .profile-section-heading h3{font-size:18px}
+#game-app .squad-player-profile .profile-stat-list .squad-detail-stat{box-shadow:none;border:1px solid #d7e0e8;border-radius:4px}
+#game-app .squad-player-profile .profile-stat-list .squad-detail-stat b{font-size:18px;font-variant-numeric:tabular-nums}
+#game-app .squad-player-profile .profile-stat-list .squad-detail-stat span{font-size:13px}
+@media(max-width:760px){
+ #game-app .tm-market-dialog .tm-quick-profile{gap:10px;padding:12px}
+ #game-app .tm-market-dialog .tm-player-summary{grid-template-columns:56px minmax(0,1fr) auto;gap:9px;padding:10px}
+ #game-app .tm-market-dialog .tm-player-summary .squad-portrait{width:56px;height:56px}
+ #game-app .tm-market-dialog .tm-player-summary h3{font-size:16px}
+ #game-app .tm-market-dialog .tm-player-summary>strong{font-size:24px}
+ #game-app .squad-player-profile .negotiation{padding:10px;gap:10px}
+ #game-app .squad-player-profile .negotiation .bid-costs>div,#game-app .squad-player-profile .negotiation .bid-costs>div:first-child{padding:9px}
+ #game-app .squad-player-profile .negotiation .bid-costs dd,#game-app .squad-player-profile .negotiation .bid-costs>div:first-child dd{font-size:18px}
+ #game-app .squad-player-profile .negotiation .offer-fields :is(input,select){font-size:16px}
+ #game-app .tm-ability-preview>div{padding:7px;gap:5px}
+ #game-app .tm-ability-preview b{font-size:16px}
+ #game-app .squad-player-profile .negotiation .bid-options button{font-size:13px;padding:6px 3px}
+ #game-app .squad-player-profile .profile-layout:has(.bid-box)>.profile-switch{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
+}
