@@ -4,11 +4,11 @@ body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.m
   --dialog-head:var(--fe-ui-navy);
   --dialog-ink:var(--fe-ui-ink);
   --dialog-primary:var(--fe-ui-action);
-  --dialog-space:clamp(12px,3vw,18px);
+  --dialog-space:clamp(var(--fe-ui-space-3),3vw,var(--fe-ui-space-4));
   --dialog-tap:var(--fe-ui-touch);
   --room:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   max-height:var(--room);overscroll-behavior:contain;scrollbar-width:thin;
-  color:var(--dialog-ink);font-variant-numeric:tabular-nums;letter-spacing:-.025em;
+  color:var(--dialog-ink);font-variant-numeric:tabular-nums;letter-spacing:var(--fe-ui-tracking);
   box-shadow:0 18px 58px #071a3160;
 }
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize)::backdrop{
@@ -32,8 +32,8 @@ body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :
 }
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) :is(header,.game-settings-head)>button::after{transform:rotate(-45deg)}
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) footer{
-  display:flex;gap:8px;background:#f5f8fb;padding:11px var(--dialog-space);
-  border-top:1px solid #dbe5ed
+  display:flex;gap:var(--fe-ui-space-2);background:var(--fe-ui-canvas);padding:var(--fe-ui-space-3) var(--dialog-space);
+  border-top:1px solid var(--fe-ui-line)
 }
 body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.manager-prize) footer button{
   min-height:var(--dialog-tap);border-radius:var(--fe-ui-radius);font-size:var(--fe-ui-body);font-weight:var(--fe-ui-weight-action);
@@ -171,4 +171,23 @@ body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top>butto
  }
  body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top{padding-left:10px;gap:6px}
  body.game #game-app dialog.squad-dialog .squad-player-profile .profile-top .profile-level{white-space:nowrap}
+}
+
+/* Shared data-entry / decision popup surfaces, not the pack and award reveal artwork. */
+@layer fe-controls {
+ body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision,.tm-market-dialog,.squad-dialog) {
+  border-radius:var(--fe-ui-radius)!important;font-family:var(--fe-ui-font);
+  max-width:calc(100% - 16px);max-height:calc(100dvh - 16px);overscroll-behavior:contain;
+ }
+ body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) footer button {
+  min-height:var(--fe-ui-touch)!important;font-size:var(--fe-ui-body)!important;
+  font-weight:var(--fe-ui-weight-action)!important;box-shadow:none!important;
+  border:1px solid var(--fe-ui-line)!important;
+ }
+ body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) footer :is(.fe-decision-primary,.tx-primary,[type=submit],[data-claim],[data-redeem]):enabled {
+  background:var(--fe-ui-action)!important;color:white!important;border-color:var(--fe-ui-action)!important;
+ }
+ body.game dialog:is(#game-settings,#gift-box,#player-transaction,.fe-decision) footer button:disabled {
+  opacity:.5!important;cursor:not-allowed;
+ }
 }
