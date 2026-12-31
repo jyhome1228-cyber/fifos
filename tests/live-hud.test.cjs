@@ -124,3 +124,32 @@ test("match time only updates the event rule and resets it on a new card",()=>{
  assert.equal(created,2);
  assert.equal(node.firstElementChild.lastElementChild.style.transform,"scaleX(0.8)");
 });
+
+test("pitch clock tracks the played second, announced stoppage and the 45:00 restart",()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(section("function addedMinutes(","function broadcastScore("),ctx);
+ const s={fixture:{report:{addedTime:{first:{minutes:3},second:{minutes:5}}}},minute:0};
+ const time=(minute,spatialProgress)=>ctx.pitchClock({...s,minute,spatialProgress});
+ assert.equal(time(0,0),"00:00");
+ assert.equal(time(41,.35),"40:21");
+ assert.equal(time(45,.5),"46:00 +3");
+ assert.equal(ctx.pitchClock({...s,minute:45,spatialProgress:1,secondKickoffDeadline:5}),"45:00");
+ assert.equal(time(46,.25),"45:15");
+ assert.equal(time(90,.5),"92:00 +5");
+ assert.equal(time(90,1),"95:00 +5");
+});
+
+test("in-pitch score uses only confirmed goals, revealed dismissals and both leg scores",()=>{
+ const ctx=vm.createContext({esc:String});
+ vm.runInContext(section("function colorLuminance(","function brandColor(")+section("function addedMinutes(","function broadcastScore("),ctx);
+ const s={fixture:{home:"A",away:"B",leg:2,firstHome:1,firstAway:3,homeGoals:5,awayGoals:7},minute:41,spatialProgress:.35};
+ const clubs=[{shortName:"WESM"},{shortName:"RAV"}],colors={home:"#ffffff",away:"#960012"};
+ const v={home:{goals:0},away:{goals:1},incidents:[]};
+ const draw=()=>ctx.pitchBoard(s,v,...clubs,colors);
+ assert.match(draw(),/WESM.*fe-tally"><b>0<.*<b>1<.*RAV.*40:21.*합산 3–2/);
+ assert.doesNotMatch(draw(),/data-red=/);
+ v.home.goals=1;v.incidents.push({side:"away",type:"red",playerId:"P"});
+ assert.match(draw(),/fe-tally"><b>1<.*fe-away"[^>]*data-red="1".*합산 4–2/);
+ clubs[1].shortName="WESM";
+ assert.match(draw(),/WESH.*WESA/);
+});

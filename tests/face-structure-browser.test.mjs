@@ -10,7 +10,7 @@ const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:
 const prefix='face-qa-'+device,errors=[],crashes=[],serverErrors=[],matches=[],captures=[];
 // Pages publishes independently of the browser job. The previous release
 // can still contain every historical face and audio marker.
-const entry=['season-weather.js','match-display.js','match-view.js','spatial-engine.js'];
+const entry=['match-display.css','season-weather.js','match-display.js','match-view.js','spatial-engine.js'];
 const expected=new Map(),received=new Set();
 for(const [file,names] of [
  ['index.html',entry],
@@ -140,8 +140,14 @@ try{
   if(match===1){
    await page.locator('[data-action="live-toggle"]').filter({hasText:'일시정지'}).click({timeout:30000});
    const score=await page.locator('#broadcast-score').innerText();
+   const onPitch=page.locator('.broadcast-pitch-wrap .fe-tv');
+   assert.equal(await onPitch.count(),1);
+   const pausedClock=await onPitch.locator('time').textContent();
+   assert.match(pausedClock,/^\d{2}:\d{2}(?: \+\d+)?$/);
    await click('[data-match-view="2d"]');assert.equal(await page.locator('#broadcast-score').innerText(),score);
+   assert.equal(await onPitch.locator('time').textContent(),pausedClock);
    await click('[data-match-view="3d"]');await active();assert.equal(await page.locator('#broadcast-score').innerText(),score);
+   assert.equal(await onPitch.locator('time').textContent(),pausedClock);
    await text('경기 계속');
   }
   await click('[data-speed="4"]');
@@ -159,9 +165,13 @@ try{
    }
    const frame=await page.evaluate(()=>{
     const h=document.querySelector('#broadcast-pitch3d'),s=typeof liveSession!=='undefined'?liveSession:null;
-    return h?{...h.dataset,goal:s?.goalScene?.elapsedMs??null,goalMinute:s?.goalScene?.event?.minute??null,score:document.querySelector('#broadcast-score')?.textContent}:null;
+    // Both scores are sampled in the same task, including during VAR.
+    const tally=[...document.querySelectorAll('.fe-tv .fe-tally b')].map(n=>n.textContent).join(':');
+    const revealed=document.querySelector('.broadcast-score-center>strong')?.textContent;
+    return h?{...h.dataset,tally,revealed,goal:s?.goalScene?.elapsedMs??null,goalMinute:s?.goalScene?.event?.minute??null,score:document.querySelector('#broadcast-score')?.textContent}:null;
    });
    if(frame){
+    assert.equal(frame.tally,frame.revealed,'pitch matches the confirmed score');
     assert.equal(frame.active,'true','unexpected 3D fallback during actual match');
     // Goal scenes can hold the clock steady for seconds. Do not discard
     // face-pool telemetry just because the underlying simulation is paused.

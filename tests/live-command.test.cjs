@@ -3,7 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const node={innerHTML:"",dataset:{},style:{setProperty(){}},addEventListener(){},querySelector(){return null},querySelectorAll(){return []}};
 const ctx=vm.createContext({URL,console,document:{getElementById(){return node},currentScript:{src:"https://example.test/fifos/game/game.js"}},window:null,setTimeout:()=>1,clearTimeout(){},scrollTo(){}});ctx.window=ctx;
-for(const n of ["referees","engine","competitions","world-season","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","player-packs","enhancement","roster","coaches","growth","mindset"]){if(fs.existsSync(path.join(__dirname,"..","game",n+".js")))vm.runInContext(read("game/"+n+".js"),ctx);}
+for(const n of ["referees","engine","competitions","world-season","discipline","fitness","lineup","tactics","season-stats","ratings","ai","match","spatial-engine","live","player-packs","enhancement","roster","coaches","growth","mindset","touchline"]){if(fs.existsSync(path.join(__dirname,"..","game",n+".js")))vm.runInContext(read("game/"+n+".js"),ctx);}
 vm.runInContext(read("player-cards.js"),ctx);
 const C=ctx.FIFOSCore,M=ctx.FIFOSMatch,T=ctx.FIFOSTactics,L=ctx.FIFOSLineup,F=ctx.FIFOSFitness,V=ctx.FIFOSLive;
 const league=C.world([require("../data/england-division-1.json")])[0],team=league.teams[0],coach=ctx.FORZACoaches.profiles[0],career={...C.createCareer("전술 QA",league,team.id,"live-command-qa"),managerProfileId:coach.id},fixture=career.fixtures.find(f=>f.round===1&&(f.home===team.id||f.away===team.id)),home=league.teams.find(t=>t.id===fixture.home),away=league.teams.find(t=>t.id===fixture.away),plan=L.defaultPlan(team);
@@ -30,19 +30,25 @@ const previousSettings=JSON.stringify(s.detail);
 const old55=JSON.stringify(V.snapshot(s.fixture,55));ctx.__command.edit({liveDetail:"direction",liveValue:"right"});assert.equal(s.paused,false);assert.equal(s.detail.direction,"right");assert.equal(JSON.stringify(V.snapshot(s.fixture,55)),old55);assert.match(ctx.__command.controls(s),/10′ · 공격 방향 오른쪽 적용/);
 console.log("PASS: rendered commentary and analysis order, five mentalities, eight instructions, running match click applies and resumes");
 
-assert.match(ctx.__command.controls(s),/live-restore/);
+// Quick plans and undo moved from the detailed order form to the touchline.
+const TL=ctx.ForzaTouchline,undo={},counter={dataset:{livePlan:"counter"},setAttribute(k,v){this[k]=v},toggleAttribute(){}};
+const strip={dataset:{},querySelector:q=>q==="[data-action=live-restore]"?undo:{},querySelectorAll:()=>[counter]};
+const update=()=>TL.update(strip,s,V.snapshot(s.fixture,s.minute));
+assert.match(html,/id="touchline".*?data-action="live-restore"/s);
+update();
+assert.equal(undo.hidden,false);assert.equal(undo.disabled,false);
 ctx.__command.edit({action:"live-restore"});
 assert.equal(JSON.stringify(s.detail),previousSettings);
 assert.equal(s.paused,false);
 assert.equal(JSON.stringify(V.snapshot(s.fixture,55)),old55);
-assert.doesNotMatch(ctx.__command.controls(s),/live-restore/);
+update();assert.equal(undo.hidden,true);
 const count=s.changes.length;
 ctx.__command.edit({action:"live-restore"});
 assert.equal(s.changes.length,count);
 // A preset is one real tactics order, not an extra mentality or a cosmetic toggle.
-assert.match(ctx.__command.controls(s),/data-action="live-counter"/);
+assert.match(html,/data-live-plan="counter"/);assert.equal(counter.disabled,false);
 const beforeCounter={tactic:s.tactic,detail:JSON.stringify(s.detail),score:JSON.stringify(V.snapshot(s.fixture,55)),changes:s.changes.length};
-ctx.__command.edit({action:"live-counter"});
+ctx.__command.edit({livePlan:"counter"});
 assert.equal(s.paused,false);
 assert.equal(s.tactic,"defensive");
 assert.equal(s.detail.approach,"counter");
@@ -52,8 +58,8 @@ assert.equal(s.detail.tempo,"fast");
 assert.equal(s.detail.fullbacks,"stay");
 assert.equal(s.changes.length,beforeCounter.changes+1);
 assert.equal(JSON.stringify(V.snapshot(s.fixture,55)),beforeCounter.score);
-assert.match(ctx.__command.controls(s),/역습 전술 적용 중/);
-assert.match(ctx.__command.controls(s),/역습 전술 적용/);
+update();assert.equal(counter["aria-pressed"],"true");
+assert.match(ctx.__command.controls(s),/빠른 역습 적용/);
 ctx.__command.edit({action:"live-restore"});
 assert.equal(s.tactic,beforeCounter.tactic);
 assert.equal(JSON.stringify(s.detail),beforeCounter.detail);
