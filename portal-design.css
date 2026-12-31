@@ -321,7 +321,11 @@ body.portal-design{
 .portal-design .guide-hero-link{border-color:#b5c2d1;background:transparent}
 .portal-design .guide-actions{gap:10px;margin-top:22px;align-items:stretch}
 .portal-design .guide-actions>a{min-height:44px;margin:0}
-.portal-design .fe-site-header .fe-site-start{min-height:40px;padding:8px 14px;font-size:13px}
+/* Preserve the 40px fill while keeping the shared 44px hit area. */
+.portal-design .fe-site-header .fe-site-start{
+ min-height:var(--portal-tap);padding:8px 15px;font-size:13px;
+ border-block:2px solid transparent;border-inline:0;background-clip:padding-box
+}
 .portal-design .fe-site-menu{border-radius:0}
 .portal-design .fe-nav-top>a:is(:hover,:focus-visible,.is-current){background:transparent;color:var(--site-lime)}
 .portal-design .fe-footer{padding-top:36px}
@@ -336,7 +340,7 @@ body.portal-design .fe-footer-brand p{margin:0 0 20px;max-width:28ch;line-height
  .portal-design .fe-footer-grid{grid-template-columns:minmax(220px,1.65fr) repeat(5,minmax(0,1fr))}
 }
 @media(min-width:911px){
- .portal-design .fe-nav-top>a{justify-content:center;text-align:center;padding-inline:8px!important}
+ .portal-design .fe-nav-top>a{justify-content:center;text-align:center;padding-inline:12px!important}
  .portal-design .fe-nav-column{padding-inline:12px}
 }
 .portal-design .reader{border:1px solid var(--site-line);background:var(--portal-paper);box-shadow:none}
@@ -364,7 +368,7 @@ body.portal-design .fe-footer-brand p{margin:0 0 20px;max-width:28ch;line-height
 .portal-design .reader .support-grid h3{margin:0 0 8px}
 body.portal-design .reader .support-grid p{padding:0;margin:0;max-width:none;text-wrap:wrap}
 @media(max-width:910px){
- .portal-design .fe-site-header .fe-site-start{min-height:40px;padding-inline:10px}
+ .portal-design .fe-site-header .fe-site-start{padding-inline:11px}
  .portal-design .fe-footer{padding-top:28px}
  .portal-design .fe-footer-grid{gap:24px 16px;padding-bottom:24px}
  .portal-design .fe-footer-brand>a:first-child{margin-bottom:12px}
@@ -380,5 +384,5 @@ body.portal-design .reader .support-grid p{padding:0;margin:0;max-width:none;tex
  .portal-design .guide-actions>a{font-size:13px;padding-inline:12px}
 }
 @media(max-width:350px){
- .portal-design .fe-site-header .fe-site-start{padding-inline:8px;font-size:12px}
+ .portal-design .fe-site-header .fe-site-start{padding-inline:9px;font-size:12px}
 }
