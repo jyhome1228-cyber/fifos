@@ -5,7 +5,7 @@ for(const m of ['referees','engine','competitions','discipline','fitness','lineu
 const S=FIFOSSpatial,[a,b]=FIFOSCore.world([require('../data/england-division-1.json')])[0].teams;
 const detail=FIFOSTactics.normalize();
 const opts={seed:'trick-footwork',homeDetails:detail,awayDetails:detail,homeTactic:'balanced',awayTactic:'balanced'};
-function setup(skill,dir,attempt=0){
+function setup(skill,dir,attempt=0,shotLane=false){
  const [home,away]=structuredClone([a,b]);
  const w=S.run(home,away,{...opts,endMinute:0}).world;
  w.time=2+attempt*.3;w.restart=null;
@@ -18,13 +18,49 @@ function setup(skill,dir,attempt=0){
  for(const o of w.players)put(o,o.dir===dir?5+o.index*2:100-o.index*2,9+o.index*4);
  const sheet=(dir>0?home:away).players.find(s=>s.id===p.id);
  sheet.matchSkills=[skill];Object.assign(sheet.stats,{pace:86,dribbling:90,physical:82});
- put(p,52,13,3.55);p.hold=.4;
- put(q,52+(skill==='rainbow'?5.6:skill==='shield'?-.65:4.3),13+(skill==='shield'?1.2:.1));
- Object.assign(w.ball,{owner:p.id,x:x(52.6),y:y(13),side:p.side,z:0});
+ const sx=shotLane?81:52,sy=shotLane?29:13;
+ put(p,sx,sy,3.55);p.hold=.4;
+ put(q,sx+(skill==='rainbow'?5.6:skill==='shield'?-.65:4.3),sy+(skill==='shield'?1.2:.1));
+ Object.assign(w.ball,{owner:p.id,x:x(sx+.6),y:y(sy),side:p.side,z:0});
  return {home,away,w,p,q};
 }
 const play=({home,away,w},captureFrames=true)=>S.run(home,away,{...opts,captureFrames,endMinute:1,previous:w});
 const keys=['bodyFeint','feint','elastico','doubleTouch','roulette','rainbow','nutmeg','sprint','shield','touch'];
+test('a sold step, shoulder or checked shot puts the marker into the wrong lane before the opposite burst',()=>{
+ for(const key of ['feint','bodyFeint','shot'])for(const dir of [1,-1]){
+  const shot=key==='shot';
+  let fooled=false,held=false;
+  for(let n=0;n<18&&!(fooled&&held);n++){
+   const g=setup(shot?'bodyFeint':key,dir,n,shot),run=play(g),seq=run.frames[0];
+   const runner=f=>f.players.find(p=>p.id===g.p.id),marker=f=>f.players.find(p=>p.id===g.q.id);
+   const d=runner(seq[1]).duel;
+   if(d?.kind!=='feint'||!!d.fakeFoot!==shot||!!d.shoulder!==(key==='bodyFeint'))continue;
+   const frames=seq.slice(1,6);
+   if(!frames.every(f=>f.ball.carrierId===g.p.id))continue;
+   const check=frames.find(f=>f.recovery?.runner===g.p.id)?.recovery;
+   if(!check){held=true;continue;}
+   assert.equal(check.id,g.q.id);
+   assert.equal(check.decoy,key);
+   const side=dir*d.exit;
+   assert.equal(check.exit,side);
+   assert.ok(runner(seq[1]).vy*side<0);
+   assert.ok(frames.some(f=>runner(f).duel?.burstAge>=0&&runner(f).vy*side>0));
+   assert.ok(frames.some(f=>(marker(f).y-marker(seq[0]).y)*side*S.H<-.48));
+   assert.ok(frames.some(f=>marker(f).vy*side<0&&runner(f).vy*side>0));
+   if(shot){
+    // The fake keeps the ball in play and must not also trigger the
+    // trained shoulder animation or animate a second kick at impact.
+    assert.ok(frames.every(f=>!f.trail?.shot&&!f.motions?.some(m=>m.id===g.p.id&&['bodyFeint','feint'].includes(m.key))));
+    const lead=f=>(f.ball.x-runner(f).x)*S.W*dir;
+    assert.ok(lead(seq[1])>lead(seq[3])+.15&&lead(seq[4])>lead(seq[3])+.15);
+    assert.ok((seq[4].ball.y-runner(seq[4]).y)*side*S.H>.35);
+   }
+   assert.deepEqual(play(g,false).world.ball,run.world.ball);
+   fooled=true;
+  }
+  assert.ok(fooled&&held,key+' has both a wrong step and a correct read, direction '+dir);
+ }
+});
 test('a take-on emits one trained-skill activation and keeps the recorded ball deterministic',()=>{
  for(const key of ['bodyFeint','feint','elastico','doubleTouch','roulette','shield'])for(const dir of [1,-1]){
   let exercised=false;

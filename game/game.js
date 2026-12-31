@@ -1768,7 +1768,7 @@ function refereeDecisionText(e){
  const actor=e.playerName?" · "+e.playerName:"";
  if(e.type==="offside")return "오프사이드"+actor;
  if((e.type==="penalty"||e.type==="freekick")&&e.offenderName&&e.victimName){
-  const cause=e.challengeKind==="handball"?"핸드볼":e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
+  const cause=e.violentConduct?"폭력 행위":e.challengeKind==="handball"?"핸드볼":e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
   return (e.type==="penalty"?"페널티킥":e.direct?"직접 프리킥":"프리킥")+" · "+e.offenderName+" "+cause+" · "+e.victimName+" 피파울";
  }
  if(e.type==="var"){
@@ -4825,7 +4825,7 @@ function stadiumCaption(s,e){
  const kind=goal?"goal":e.type;
  const heading=goal?(review?"VAR · 득점 인정":goal.restart==="penalty"?"GOAL · PK":"GOAL"):review?(checking?"VAR CHECK":"VAR 판정"):kind==="red"?"RED CARD":"YELLOW CARD";
  const main=review&&!goal?refereeDecisionText({...e,playerName:""}):name;
- const sub=goal?(assist?"도움  "+(assist.nameKo||assist.name):moment?.label||"득점"):review?(checking||e.subject==="goal"?"":e.offenderName||""):kind==="yellow"?"경고":e.reason==="second-yellow"?"경고 누적 퇴장":"직접 퇴장";
+ const sub=goal?(assist?"도움  "+(assist.nameKo||assist.name):moment?.label||"득점"):review?(checking||e.subject==="goal"?"":e.offenderName||""):kind==="yellow"?"경고":e.violentConduct?"폭력 행위 퇴장":e.reason==="second-yellow"?"경고 누적 퇴장":"직접 퇴장";
  const key=[kind,actor.minute,actor.at,side,actor.playerId,e.stage,e.decisionId].join("/");
  const card=document.createElement("div");
  card.className="fe-call";card.dataset.kind=kind;card.dataset.side=side;
@@ -4882,7 +4882,7 @@ function broadcastAlert(e,visible=null){
  if(art&&liveSession){
   const f=liveSession.fixture,side=e.type==="save"?(e.side==="home"?"away":"home"):e.side,t=byClub(side==="home"?f.home:f.away),keeper=t?.players?.find(p=>p.id===e.keeperId);
   const actor=e.type==="save"?(keeper?.nameKo||keeper?.name||"골키퍼"):e.playerName||art.description;
-  const subtitle=e.type==="var"?refereeDecisionText(e):e.type==="penalty"?"페널티킥 선언":e.type==="corner"?"코너킥 · 세트피스 준비":e.type==="red"&&e.deniedBreakaway?"결정적 득점 기회 저지 · 다이렉트 퇴장":e.type==="red"&&e.reason==="second-yellow"?"경고 누적 퇴장":e.restart==="penalty"?"페널티킥 · "+art.description:e.restart==="freekick"?"프리킥 · "+art.description:e.restart==="corner"?(e.header?"코너킥 헤더 · ":"코너킥 · ")+art.description:e.header||e.chance==="header"?(e.cross?"크로스 헤더 · ":"헤더 · ")+art.description:e.chip?"1대1 칩슛 · "+art.description:e.chance==="one-on-one"?"1대1 찬스 · "+art.description:art.description;
+  const subtitle=e.violentConduct&&e.type==="red"?"폭력 행위 · 직접 퇴장":e.type==="var"?refereeDecisionText(e):e.type==="penalty"?"페널티킥 선언":e.type==="corner"?"코너킥 · 세트피스 준비":e.type==="red"&&e.deniedBreakaway?"결정적 득점 기회 저지 · 다이렉트 퇴장":e.type==="red"&&e.reason==="second-yellow"?"경고 누적 퇴장":e.restart==="penalty"?"페널티킥 · "+art.description:e.restart==="freekick"?"프리킥 · "+art.description:e.restart==="corner"?(e.header?"코너킥 헤더 · ":"코너킥 · ")+art.description:e.header||e.chance==="header"?(e.cross?"크로스 헤더 · ":"헤더 · ")+art.description:e.chip?"1대1 칩슛 · "+art.description:e.chance==="one-on-one"?"1대1 찬스 · "+art.description:art.description;
   const label=e.type==="var"&&e.stage==="result"?"VAR DECISION":art.label,actorText=e.type==="var"?"주심 판정":actor,photo=window.FORZAScenes?.event(e);
   const score=e.type==="goal"&&visible?'<span class="broadcast-art-score">'+visible.home.goals+' : '+visible.away.goals+'</span>':"";
   node.dataset.art="true";
@@ -4894,7 +4894,7 @@ function broadcastAlert(e,visible=null){
    const number=person?.shirtNumber,position=person?.position,playerDetail=[Number.isFinite(number)?"NO. "+number:"",position||""].filter(Boolean).join(" · ");
    const eventScore=e.type==="goal"&&visible?'<div class="event-score-block"><small>득점 직후</small><b>'+visible.home.goals+'<i>:</i>'+visible.away.goals+'</b></div>':"";
    const eventLabel=({miss:"MISS",goal:"GOAL",red:"RED CARD",yellow:"YELLOW CARD",save:"SAVE",injury:"INJURY",freekick:"FREE KICK",penalty:"PENALTY KICK",corner:"CORNER KICK",foul:"FOUL"})[e.type];
-   const cause=e.challengeKind==="handball"?"핸드볼":e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
+   const cause=e.violentConduct?"폭력 행위":e.challengeKind==="handball"?"핸드볼":e.challengeKind==="keeper"?"골키퍼 반칙":e.challengeKind==="trip"?"발 걸기":"태클 파울";
    const detail=contact?cause+" · "+e.offenderName:[playerDetail,e.type==="goal"&&assist?((e.restart==="corner"?(e.header?"코너킥 헤더 · ":"코너킥 · "):e.header||e.chance==="header"?(e.cross?"크로스 헤더 · ":"헤더 · "):e.chip?"1대1 칩슛 · ":e.curl?"감아차기 · ":e.chance==="one-on-one"?"1대1 · ":"")+"도움 "+(assist.nameKo||assist.name)):subtitle].filter(Boolean).join(" · ");
    node.innerHTML= '<article class="player-event-strip '+(own?"is-own":"is-rival")+'" data-kind="'+esc(e.type)+'" data-side="'+esc(info.side)+'" '+clubTint(t)+'><div class="player-event-portrait">'+(Number.isFinite(number)?'<span class="event-photo-number" aria-hidden="true">'+esc(number)+'</span>':'')+portrait+'</div><div class="player-event-info"><div class="player-event-meta"><b class="event-minute">'+esc(eventMinute(e))+'</b>'+matchSideBadge(f,info.side,liveSession.previous.clubId)+'<span class="event-club-name">'+esc(t?.nameKo||"")+'</span></div><div class="event-headline"><b class="player-event-title">'+title+'</b><span class="event-type-label">'+eventLabel+'</span></div><strong>'+esc(contact?'피파울 · '+info.name:info.name)+'</strong><small class="event-player-detail">'+esc(detail)+'</small></div>'+eventScore+'</article>';
    const sprite=node.querySelector(".squad-sprite");
@@ -5252,12 +5252,13 @@ function contactStep(progress,span,packet,rate,distance){
   for(const hit of e){
    if(!Number.isFinite(hit.contactAt)||!Number.isFinite(hit.at))continue;
    const pk=hit.type==="penalty"||hit.subject==="penalty";
-   if(!pk&&hit.type!=="red"&&hit.type!=="yellow"&&!hit.direct)continue;
-   const start=(hit.contactAt-progress)*span-.04,end=(hit.at-progress)*span+.13;
+   const foul=hit.type==="freekick"||hit.type==="foul";
+   if(!pk&&!foul&&hit.type!=="red"&&hit.type!=="yellow"&&!hit.direct)continue;
+   const start=(hit.contactAt-progress)*span-.04,end=(hit.at-progress)*span+((pk||foul)?.33:.13);
    if(end<=1e-7)continue;
    if(start>1e-7)distance=Math.min(distance,start);
    else {
-    rate=Math.max(rate,pk?5100:3100);
+    rate=Math.max(rate,hit.violentConduct?6200:pk?5100:foul?3400:3100);
     distance=Math.min(distance,end);
    }
   }

@@ -148,7 +148,13 @@
  }
  function forStorage(s){if(!s.finished)throw Error("경기 종료 후 저장할 수 있습니다.");return {...s.next,fixtures:s.next.fixtures.map(f=>{if(f.round!==s.previous.round||f.home===s.previous.clubId||f.away===s.previous.clubId||!f.report)return f;const {timeline,possessions,spatialMetrics,...report}=f.report;if(report.addedTime)report.addedTime=Object.fromEntries(Object.entries(report.addedTime).map(([k,{metricSamples,possessionSamples,...info}])=>[k,info]));return {...f,report:{...report,incidents:(report.incidents||[]).filter(e=>e.type!=="foul")}};})};}
  function substitute(s,index,id,cooperative=false){editable(s);if(!canSub(s))throw Error("교체 가능 횟수 또는 후보 명단을 확인하세요.");const L=root.FIFOSLineup,ss=L.slots(s.plan.formation),p=s.team.players.find(p=>p.id===id);if(!Number.isInteger(index)||!ss[index]||!s.plan.bench.includes(id)||!L.fit(p,ss[index].position))throw Error("해당 위치에 교체할 수 없습니다.");
-  const ids=[...s.plan.ids],out=ids[index];if((s.fixture.report.incidents||[]).some(e=>e.type==='red'&&e.playerId===out&&(e.minute<s.minute||e.minute===s.minute&&(e.at??0)<=(s.spatialProgress??1))))throw Error('퇴장 선수는 교체할 수 없습니다.');const outPlayer=s.team.players.find(p=>p.id===out);ids[index]=id;const plan=L.validate(s.team,{...s.plan,ids,bench:s.plan.bench.filter(x=>x!==id)});
+  const ids=[...s.plan.ids],out=ids[index],incidents=s.fixture.report.incidents||[],progress=s.spatialProgress??1;
+  // Keep both players in the contact through the whistle. Do not reveal
+  // the card during the half-second between the incident and the call.
+  if(incidents.some(e=>e.violentConduct&&e.minute===s.minute&&e.contactAt<=progress&&progress<e.at&&
+    (e.playerId===out||e.victimId===out)))throw Error("경합 판정이 끝난 뒤에 교체할 수 있습니다.");
+  if(incidents.some(e=>e.type==="red"&&e.playerId===out&&(e.minute<s.minute||e.minute===s.minute&&(e.at??0)<=progress)))throw Error("퇴장 선수는 교체할 수 없습니다.");
+  const outPlayer=s.team.players.find(p=>p.id===out);ids[index]=id;const plan=L.validate(s.team,{...s.plan,ids,bench:s.plan.bench.filter(x=>x!==id)});
   const result=recalculate(s,plan,s.tactic,s.detail,{minute:s.minute,type:"sub",out,in:id,outName:outPlayer.nameKo||outPlayer.name,inName:p.nameKo||p.name,position:ss[index].position},cooperative);
   return cooperative?result.then(applied):applied();
   function applied(){

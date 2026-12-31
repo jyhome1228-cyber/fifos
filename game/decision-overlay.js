@@ -3,7 +3,7 @@
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function ruling(e){
   const check=e.stage==="checking"||e.stage==="check",yes=e.result==="confirmed",goal=e.subject==="goal";
-  if(e.type==="red")return {tone:"sent",title:e.reason==="second-yellow"?"경고 누적 퇴장":"직접 퇴장",note:e.games?e.games+"경기 출전 정지":"레드카드"};
+  if(e.type==="red")return {tone:"sent",title:e.violentConduct?"폭력 행위 퇴장":e.reason==="second-yellow"?"경고 누적 퇴장":"직접 퇴장",note:e.games?e.games+"경기 출전 정지":"레드카드"};
   if(e.type==="offside")return {tone:"flag",title:"오프사이드",note:"상대 간접 프리킥"};
   if(e.type!=="var")return null;
   if(check)return {tone:"review",title:"VAR 판독 중",note:goal?"득점 전 오프사이드 확인":"파울 위치 확인"};

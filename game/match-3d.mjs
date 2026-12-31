@@ -1,6 +1,6 @@
 import {applyTechnique,resetTechnique} from './keeper-technique.mjs?v=motion11-motion10-motion9-gk8-gk7';
 import {keeperSkillsPose,resetKeeperSkills} from './keeper-skills.mjs?v=motion7-skills50r2-1';
-import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=skills50r2-1';
+import {skillDribblePose,resetSkillDribble} from './skill-dribbles.mjs?v=carry9-skills50r2-1';
 import {skillShotPose,resetSkillShot} from './skill-shots.mjs?v=skills50r2-1';
 import {fieldSkillPose,resetFieldSkill} from './skill-field.mjs?v=skills50r2-1';
 import {dribblePose,resetDribble,strikePlant,resetStrikePlant,escapeStep} from './dribble-pose.mjs?v=duel8-landing5-impact4-motion7-skills50r2-weight2-flow18-guard16-duel15-12-strike1';
@@ -19,12 +19,12 @@ import {THREE as T,GLTFLoader,cloneSkeleton} from './3d-test/vendor/three-runtim
 import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardtone1-cardhair3-hair20-identity3-faceuv1-headwrap2-fra-lower-live1-ita34live2-ger34live1-nedqa17';
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
-import {strikePose,resetStrike} from './strike-pose.mjs?v=motion7-motion6-skills50r2-motion5b';
-import {contactPose,resetContact} from './contact-pose.mjs?v=grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {strikePose,resetStrike} from './strike-pose.mjs?v=carry9-motion7-motion6-skills50r2-motion5b';
+import {contactPose,resetContact} from './contact-pose.mjs?v=carry9-grip8-motion12-duel8-balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
-import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
-import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
+import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=carry9-duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
+import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePose,resetFieldBalance,hasFieldBalance,clearFieldBalance} from './celebration-pose.mjs?v=carry9-cheer13b-motion12-motion11-motion9-wing12-wing4-goal58-knees5b-tempo64-huddle6-surface74-flowhuman1-motionface7b';
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=smother7-motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
@@ -193,6 +193,18 @@ export function goalRun(snap,celebration,reduce=false){
  const distance=(p,x,z)=>Math.hypot(p.worldX-x,p.worldZ-z);
  const mates=snap.players.filter(p=>p!==scorer&&p.side===e.side&&p.position!=='GK')
   .sort((a,b)=>distance(a,sx,sz)-distance(b,sx,sz)).slice(0,3);
+ // Read the frozen defensive line before the scorer and markers coast.
+ // Keep the first marker and at most one nearby cover player, never the
+ // keeper. A spot kick or a direct free kick has no runner to flag.
+ let marker,cover,best=Infinity,next=Infinity;
+ if(e.restart!=='penalty'&&e.restart!=='freekick'&&!e.ownGoal){
+  for(const p of snap.players){
+   if(p.side===e.side||p.position==='GK'||p.row===0)continue;
+   const cost=distance(p,sx,sz)+.22*distance(p,side*52,0)+(p.row>1?3:0);
+   if(cost<best){cover=marker;next=best;marker=p;best=cost;}
+   else if(cost<next){cover=p;next=cost;}
+  }
+ }
  const style=celebration.style||"wings",corner=style==="corner";
  const planted=style==="fists"||style==="badge"||style==="sky"||style==="clap"||style==="jump";
  const slide=style==="knees",lane=(Math.abs(sz)>.4?Math.sign(sz):side);
@@ -234,6 +246,10 @@ export function goalRun(snap,celebration,reduce=false){
     p.regret=p.position==='GK'?4:1+Math.abs(Number(p.number)||0)%3;
     p.delay=p.regret===4?(e.attempt?.rise?e.attempt.rise+.49:e.attempt||e.restart==='penalty'?1.18:.38):
      .18+Math.min(.82,distance(p,side*52,0)*.027)+p.regret*.075;
+    if(p===marker||p===cover&&next<16){
+     p.delay=(p===marker?.055:.235)+.025*p.regret;
+     p.offsideAppeal=side;
+    }
    }
    continue;
   }
@@ -719,6 +735,19 @@ export function softwareDetail(pixels,background,shown){
 export function keepHuddleLOD(pixels,compact,defer){
  return pixels<(compact?(defer?205:175):155);
 }
+// Map the timed run onto the shoulder gesture. A second player joins a
+// step later, with the other hand leading. Keep old saved replays usable.
+export function protestCue(model,p,challenge){
+ const cue=model.protest;
+ if(!cue)return challenge?.foul&&challenge.appealId===p.id&&challenge.age>=.5&&
+  challenge.age<1.23&&!model.restart?challenge:null;
+ const rank=cue.ids.indexOf(p.id);
+ if(rank<0||!p.row||p.position==='GK'||p.id===model.restart?.takerId||p.id===challenge?.id||
+    p.id===challenge?.victim||model.restart?.wall?.includes(p.id))return null;
+ const delay=rank*.18,t=(cue.age-delay)/(cue.duration-delay);
+ if(!(t>=0&&t<1))return null;
+ return {age:.5+.73*t,penalty:cue.penalty,card:cue.card,lead:rank?1:-1};
+}
 // Avoid all distant mixers hitting the same deadline after a long frame.
 // Positions, headings, contacts and the ball are always sampled live.
 // A held skeleton is still translated on every frame. Never reuse it for
@@ -728,7 +757,7 @@ export function holdBackgroundPose(slot,p,model,now,frame,i){
     !slot.root.visible||now-slot.posedAt>64||((frame+i)&1)===0)return false;
  const id=p.id,c=model.challenge,t=model.contact;
  if(model.ball.carrierId===id||model.release?.playerId===id||model.trail?.receiver===id||
-    model.offball?.runner===id||model.passCall?.id===id||model.recovery?.id===id||
+    model.offball?.runner===id||model.passCall?.id===id||model.recovery?.id===id||model.protest?.ids.includes(id)||
     c?.id===id||c?.victim===id||t?.id===id||t?.otherId===id||model.motions?.some(m=>m.id===id))return false;
  const dx=p.worldX-slot.x,dz=p.worldZ-slot.z;
  return dx*dx+dz*dz<.55*.55;
@@ -2300,10 +2329,11 @@ function applyConstants(avatar,constants){
     const release=model.release?.playerId===p.id?(finishing?{...model.release,age:model.release.age+cheer/1000}:!scorer?model.release:null):null;
     const miss=challenge?.kind==="missed-tackle"||challenge?.kind==="checked-reach";
     const defender=challenge&&challenge.id===p.id;
+    const striking=defender&&challenge.violentConduct&&challenge.age<.62;
     const pulling=defender&&challenge.pull&&challenge.age<.51;
     const glide=defender&&!challenge.pull&&!challenge.standing&&(challenge.slide||challenge.slideWin||challenge.slideMiss);
     const tackleEnd=glide?(miss?.84:challenge.intercept?.66:.57):.55;
-    const tackling=pulling||defender&&!challenge.pull&&challenge.poke!==false&&
+    const tackling=striking||pulling||defender&&!challenge.violentConduct&&!challenge.pull&&challenge.poke!==false&&
      (challenge.bodyBlock||challenge.stride==null||challenge.age<tackleEnd);
     // Slide through a missed interception only when the defender had
     // momentum. The runner stays upright and keeps possession.
@@ -2313,13 +2343,13 @@ function applyConstants(avatar,constants){
     const sliding=tackling&&glide&&(challenge.slide||chaseSlide||ballSlide);
     // Only the tackler goes to ground when a runner evades a slide.
     const falling=(challenge?.fall??(challenge?.slide&&!miss&&!challenge.intercept))&&challenge.victim===p.id&&
-     !challenge.evade&&
+     !challenge.evade&&(!challenge.violentConduct||challenge.age>=.2)&&
      (challenge.kind!=="landing"||challenge.age>=0);
-    const appealing=challenge?.foul&&challenge.appealId===p.id&&challenge.age>=.5&&
-     challenge.age<1.23&&!model.restart&&!scorer&&!release&&!falling&&!sliding;
+    const appeal=protestCue(model,p,challenge);
+    const appealing=appeal&&!scorer&&!release&&!falling&&!sliding&&!options.medical&&!official;
     const missed=tackling&&miss;
     // A ball under the defender's planted foot needs a trap, not a lunge.
-    const reaching=pulling||tackling&&challenge.bodyBlock&&challenge.age<1.065||
+    const reaching=striking||pulling||tackling&&challenge.bodyBlock&&challenge.age<1.065||
      tackling&&challenge.kind!=="handball"&&!sliding&&
      (challenge.poke||challenge.intercept||challenge.bootBlock||challenge.foul||challenge.reach==null||challenge.reach>.68&&challenge.closing>.55)&&
      (challenge.foul||(missed||challenge.kind==="tackle")&&challenge.age<.55);
@@ -2484,14 +2514,18 @@ function applyConstants(avatar,constants){
      const clean=(missed||challenge.kind==="tackle"||challenge.bodyBlock)&&!challenge.foul;
      if(Number.isFinite(yaw)){
       const delta=angleDelta(poseHeading,yaw);
-      poseHeading+=pulling?clamp(delta,-1,1)*smooth(0,.12,challenge.age)*(1-smooth(.25,.51,challenge.age)):
+      poseHeading+=striking?delta*smooth(0,.16,challenge.age)*(1-smooth(.31,.62,challenge.age)):
+       falling&&challenge.violentConduct?delta*smooth(.20,.43,challenge.age)*(1-smooth(.96,1.32,challenge.age)):
+       pulling?clamp(delta,-1,1)*smooth(0,.12,challenge.age)*(1-smooth(.25,.51,challenge.age)):
        clean?clamp(delta,-1.38,1.38)*smooth(-.14,.055,challenge.age)*(1-smooth(.16,.50,challenge.age)):
        delta*smooth(-.05,.2,challenge.age)*(1-smooth(.76,1.3,challenge.age));
      }
     }
     if(appealing&&model.official){
      const turn=Math.atan2((model.official.x-.5)*105-p.worldX,(model.official.y-.5)*68-p.worldZ);
-     poseHeading+=clamp(angleDelta(poseHeading,turn),-1.2,1.2)*smooth(.51,.83,challenge.age)*(1-smooth(.91,1.23,challenge.age));
+     // Let the stride lead the turn. Only square up fully once braking.
+     const limit=1.25-.91*smooth(.6,4.5,p.speed);
+     poseHeading+=clamp(angleDelta(poseHeading,turn),-limit,limit)*smooth(.51,.78,appeal.age)*(1-smooth(.94,1.23,appeal.age));
     }
     if(preparing){
      poseHeading=slot.heading=pk.yaw;slot.open=0;
@@ -2514,7 +2548,7 @@ function applyConstants(avatar,constants){
     // Reset on cuts and possession changes so a new player never inherits a lean.
     const cushion=driving&&(p.receiving||duel||bracing)?1:0;
     slot.cushion=fresh||!driving?cushion:(slot.cushion||0)+(cushion-(slot.cushion||0))*easePose;
-    const feint=duel?.kind==="feint";
+    const feint=duel?.kind==="feint"&&!duel.fakeFoot;
     const drop=feint&&duel.shoulder;
     const circle=feint&&!drop&&duel.exit?smooth(0,.42,duel.age):0;
     const fake=feint?(duel.exit||0)*carryWeight*smooth(0,.135,duel.age)*(1-smooth(.135,.35,duel.age)):0;
@@ -2640,7 +2674,7 @@ function applyConstants(avatar,constants){
     const lead=.12*closingStep*smooth(.7,2.1,nearestGap);
     // Follow the decoy shoulder with the gaze before the ball exits.
     // Only the simulation can commit the defender to a recovery step.
-    const cue=read&&attacker.duel?.shoulder?attacker.duel:null;
+    const cue=read&&attacker.duel?.kind==="feint"?attacker.duel:null;
     const decoy=cue?-.65*cue.exit*attacker.dir*smooth(0,.14,cue.age)*(1-smooth(.17,.37,cue.age)):0;
     const markFace=read?Math.atan2(attacker.worldX-p.worldX+lead*105*(attacker.vx||0),
      attacker.worldZ-p.worldZ+decoy+lead*68*(attacker.vy||0)):poseHeading;
@@ -2703,7 +2737,7 @@ function applyConstants(avatar,constants){
      Math.hypot(p.worldX-scorer.worldX,p.worldZ-scorer.worldZ)<5;
     if(slot.ears)slot.ears.visible=!!mate||!!(scorer&&scorer.id===p.id&&cheer>=450)||pixels>=(slot.ears.visible?93:110);
     if(slot.hair)hairDetail(slot,pixels,!!(options.medical||pk||scorer&&(!modest||p.cheer===2)));
-    const visibleRegret=p.regret&&pixels>=(slot.regretNear?40:52);
+    const visibleRegret=p.regret&&(p.offsideAppeal||pixels>=(slot.regretNear?40:52));
     slot.regretNear=!!visibleRegret;
     const recovering=model.recovery?.id===p.id&&freeRun&&!bracing&&!appealing&&
      !p.cheer&&!visibleRegret&&!p.knees&&!options.medical&&!official&&p.row>0&&p.id!==b.carrierId;
@@ -3074,7 +3108,10 @@ function applyConstants(avatar,constants){
      const receive=slot.receivedAt==null?1:smooth(0,.32,(clock-slot.receivedAt)*5);
      const approach=runIn?1-smooth(-.43,-.085,release.age):release?1-smooth(-.55,-.04,release.age):1;
      const releaseBlend=runIn?1-slot.cushion*carryWeight:1-slot.cushion;
-     const blend=Math.max(releaseBlend,.84*rush)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.97,1.1,gap));
+     // Only fit the close contact itself. A planted foot, or a leg
+     // crossing above the ball, cannot steer an independent roll.
+     const fit=duel?.kind==="feint"?0:.23*(1-(b.coast||0))*touch.touchWeight;
+     const blend=fit*Math.max(releaseBlend,.84*rush)*receive*approach*smooth(.6,2,p.speed)*(1-smooth(.97,1.1,gap));
      displayBall.touchFoot=touch.touchFoot;
      displayBall.touchPhase=touch.touchPhase;
      displayBall.touchWeight=touch.touchWeight*receive*approach;
@@ -3083,7 +3120,7 @@ function applyConstants(avatar,constants){
      // Cushion the visible touch for the plant only. Do not move the
      // authoritative ball or change which defender can intercept it.
      if(shoulderStep&&loadDrop>0){
-      const keep=.32*loadDrop;
+      const keep=.32*loadDrop*fit;
       displayBall.x+=keep*(p.worldX+.31*sin-displayBall.x);
       displayBall.z+=keep*(p.worldZ+.31*cos-displayBall.z);
      }
@@ -3235,7 +3272,7 @@ function applyConstants(avatar,constants){
       slot.root.position.x+=sx*step+sz*side;
       slot.root.position.z+=sz*step-sx*side;
      }
-     contactPose(slot,challenge,sliding,falling,scale,pulling?snap.players.find(q=>q.id===challenge.victim):null);
+     contactPose(slot,challenge,sliding,falling,scale,pulling||striking?snap.players.find(q=>q.id===challenge.victim):null);
      // Fit the winning boot to the rendered ball, never attract a loose
      // ball to a miss or displace the player who was tackled.
      // Anchor a blocked shot to its recorded impact. Following the ball
@@ -3256,7 +3293,7 @@ function applyConstants(avatar,constants){
       slot.root.position.z+=dz*align;
      }
     }
-    if(appealing&&!bracing&&!leaping&&model.official)appealPose(slot,challenge,poseHeading,model.official,p);
+    if(appealing&&!bracing&&!leaping&&!inWall&&model.official)appealPose(slot,appeal,poseHeading,model.official,p);
     if(official)slot.root.userData.prop.visible=!!(assistant||card);
     if(i===PLAYERS&&p.whistle)applyWhistlePose(slot,p.whistle);
     if(signal||card||assistant){

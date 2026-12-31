@@ -31,8 +31,8 @@ function route(key){
  Object.assign(w.ball,{owner:p.id,x:p.x+.5,y:p.y,side:p.side});
  return S.run(home,away,{...opts,previous:w,endMinute:1});
 }
-function defense(key){
- const seed='stop-0',away=equip(opponent,key);
+function defense(key,seed='stop-0'){
+ const away=equip(opponent,key);
  const w=S.run(team,away,{...options,seed,endMinute:0}).world;
  const p=w.players.find(p=>p.side==='home'&&p.row===2);
  const q=w.players.find(p=>p.side==='away'&&p.row===1);
@@ -53,6 +53,14 @@ function defense(key){
  const r=S.run(team,away,{...options,seed,endMinute:1,previous:w});
  return {r,defender:q};
 }
+test('a checked reach cannot activate a successful tackle while the attacker evades it',()=>{
+ const {r,defender}=defense('tackle');
+ const f=r.frames[0][1];
+ assert.equal(f.challenge.id,defender.id);
+ assert.ok(f.challenge.evade);
+ assert.equal(f.ball.carrierId,f.challenge.victim);
+ assert.ok(!f.motions?.some(m=>m.id===defender.id&&m.key==='tackle'));
+});
 function stop(key,side,seed,atBoundary=false){
  const h=equip(team,key),a=equip(opponent,key);
  const w=S.run(h,a,{...options,endMinute:0,seed}).world;
@@ -102,7 +110,9 @@ function scenario(key,side='home'){
  const name=key+side;
  if(!clips.has(name)){
   const result=pass.includes(key)?{r:route(key)}:
-   key==='goalLine'||key==='block'?stop(key,side,'line0'):defense(key);
+   key==='goalLine'||key==='block'?stop(key,side,'line0'):
+   // Same approach as the evasion above, here the first poke succeeds.
+   key==='tackle'?defense(key,'stop-1'):defense(key);
   clips.set(name,{...result,...atMotion(result.r,key)});
  }
  return clips.get(name);

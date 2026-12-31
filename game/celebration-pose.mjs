@@ -394,7 +394,8 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
  rig.active=true;rig.height=slot.root.position.y;
  if(p.regret){
   const k=p.regret,age=seconds-p.delay;
-  const sigh=w*(1-.46*smooth(1.14,2.24,age));
+  const flag=p.offsideAppeal,lower=flag?smooth(.87+.075*k,1.43+.075*k,age):1;
+  const settle=w*lower,sigh=settle*(1-.46*smooth(1.14,2.24,age));
   const look=Math.sin(age*4.1)*sigh;
   bones[8]?.rotateX((k===4?.26:k===1?.32:.10)*sigh);
   bones[7]?.rotateY(.09*look);
@@ -402,11 +403,23 @@ export function celebratePose(slot,seconds,primary,p={},cameraScale=1){
   bones[6]?.rotateY(k===4?.38*look:.17*look);
   for(let i=0;i<=3;i+=3){
    const side=i===0?-1:1;
-   const hold=w*(1-smooth(1.12,1.98,age+.08*side));
+   const hold=settle*(1-smooth(1.12,1.98,age+.08*side));
    if(k===2)arm(bones,i,side,hold,-.055,.21,.135,1.4,.9);
    else if(k===3||k===4&&side===1)
     arm(bones,i,side,hold,.39,-.18+.065*look,.29,-.84);
-   else arm(bones,i,side, w,.073,-.52,.12,.44);
+   else arm(bones,i,side,settle,.073,-.52,.12,.44);
+  }
+  if(flag&&lower<1){
+   // Look down the touchline and call for offside with the anatomical
+   // right hand. Leave both feet and the counter-swinging left arm free.
+   const turn=Math.atan2(flag*52-p.worldX,flag*34.8-p.worldZ)-slot.root.rotation.y;
+   const glance=clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-1.32,1.32);
+   const call=w*(1-lower),pulse=Math.sin(smooth(.29,.86,age)*Math.PI);
+   bones[8]?.rotateY(.18*glance*call);
+   bones[7]?.rotateY(.23*glance*call);
+   bones[6]?.rotateY(.54*glance*call);
+   bones[6]?.rotateX(-.10*call);
+   arm(bones,0,-1,call,.14+.09*pulse+.13*lower,.57-.18*lower,.08+.055*pulse,.60,1);
   }
   return rig.restore;
  }

@@ -127,15 +127,19 @@ export function skillDribblePose(slot,cue,p,scale,displayBall){
   case 'bodyFeint':
    // Existing shoulder dip and leg IK handle the plant. Disguise the
    // exit with the eyes and open the opposite forearm for balance.
-   head.rotateY(sign*(.12*plant-.16*leave));
-   elbowR.rotateX(.18*plant);elbowL.rotateX(.18*plant);
-   bank=-.042*(plant-leave);pump=.16*(plant-leave);
+   head.rotateY(sign*(.19*pulse(0,.115,.28,t)-.22*leave));
+   (sign>0?elbowR:elbowL).rotateX(.29*plant);
+   (sign>0?elbowL:elbowR).rotateX(.21*leave);
+   bank=-.073*(plant-leave);twist=.095*plant-.14*leave;
+   spread=.14*plant+.08*leave;pump=.24*(plant-leave);
    break;
   case 'feint':
    // The live stepover already describes the high sweeping boot.
    // Let the hips follow the circle and check with the trailing arm.
-   twist=.14*(plant-leave);spread=.13*plant;pump=.18*(plant-leave);
-   b[other+2].rotateY(sign*.17*leave);
+   head.rotateY(sign*(.13*plant-.18*leave));
+   bank=-.063*plant+.092*leave;twist=.21*plant-.22*leave;
+   spread=.22*plant+.10*leave;pump=.27*(plant-leave);
+   b[other+2].rotateY(sign*(.21*leave-.11*plant));
    break;
   case 'escape':
    // Check over the nearer shoulder and tuck the ball away from the press.

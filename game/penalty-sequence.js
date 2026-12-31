@@ -64,7 +64,8 @@
   const durationMs=Object.values(timings).reduce((n,v)=>n+v,0);
   const ref={x:spot.x-dir*2.6,y:spot.y-5.6};
   const refStart=prior.official?metres(prior.official):{...ref};
-  if(dist(refStart,ref)>10)Object.assign(refStart,offset(ref,angle(ref,refStart,-forward),10));
+  const protest=end.protest;
+  if(!protest&&dist(refStart,ref)>10)Object.assign(refStart,offset(ref,angle(ref,refStart,-forward),10));
   // Clear the area while the ball is collected. Separate the two opponents
   // at the foul even if their recorded positions were almost identical.
   const moves=new Map(),line=[];
@@ -83,6 +84,38 @@
   }
   const scene={...pending,takerId,dir,forward,spot,ball,approach,pickup,pickupYaw,carryYaw,place,back,
    ref,refStart,moves,end,kickAt,timings,durationMs,elapsedMs:0};
+  // The simulation clock stops during collection. Continue the same players'
+  // approaches on scene time, then let them jog back outside the area.
+  if(protest){
+   const exit=angle(refStart,ref,forward);
+   let arrival=960,firstYaw;
+   for(const [i,id] of protest.ids.entries()){
+    const m=moves.get(id);
+    if(!m)continue;
+    // Leave a lane for the referee's walk to the penalty mark.
+    const delta=angle(refStart,m.a,forward)-exit;
+    let yaw=Math.atan2(Math.sin(delta),Math.cos(delta));
+    if(Math.abs(yaw)<1.52)yaw=yaw<0?-1.52:1.52;
+    if(i&&Math.cos(yaw-firstYaw)>.56)yaw=firstYaw+(firstYaw<0?-1:1);
+    firstYaw=yaw;
+    m.stop=offset(refStart,exit+yaw,1.75+.38*i);
+    m.arrive=Math.max(720,dist(m.a,m.stop)*200);
+    arrival=Math.max(arrival,Math.min(1850,m.arrive));
+   }
+   scene.depart=arrival+350;
+   scene.refMs=Math.max(1950,Math.min(durationMs-scene.depart-700,dist(refStart,ref)*203));
+   const u=clamp(protest.age/protest.duration),duration=(scene.depart+180)/1000/Math.max(.25,1-u);
+   scene.protest={...protest,age:duration*u,duration};
+   for(const id of protest.ids){
+    const m=moves.get(id);
+    if(!m?.stop)continue;
+    // A distant runner may not have time to get all the way to the referee.
+    const t=clamp(arrival/m.arrive);
+    m.stop={x:mix(m.a.x,m.stop.x,t),y:mix(m.a.y,m.stop.y,t)};
+    m.arrive=Math.min(arrival,m.arrive);
+    m.ms=Math.min(durationMs-scene.depart-850,Math.max(680,dist(m.stop,m.b)*225));
+   }
+  }
   advance(scene,0);
   return scene;
  }
@@ -102,11 +135,13 @@
   const {end,takerId,dir,forward,spot,approach,pickup,pickupYaw,carryYaw,place,back,ref,refStart,
    phase,phaseT:t,elapsedMs:ms,timings}=scene;
   const official={spotX:spot.x/W,point:0,whistle:0};
-  walk(official,refStart,ref,clamp(ms/3000),3000);
+  const travel=ms-(scene.depart||0),refMs=scene.refMs||3000;
+  walk(official,refStart,ref,clamp(travel/refMs),refMs);
   const players=end.players.map(p=>{
    const q={...p,active:p.id===takerId};
    const move=scene.moves.get(p.id);
-   if(move)walk(q,move.a,move.b,clamp(ms/move.ms),move.ms);
+   if(move?.stop&&travel<0)walk(q,move.a,move.stop,clamp(ms/move.arrive),move.arrive);
+   else if(move)walk(q,move.stop||move.a,move.b,clamp((move.stop?travel:ms)/move.ms),move.ms);
    return q;
   });
   const keeper=players.find(p=>!p.row&&p.side!==scene.event.side);
@@ -156,7 +191,9 @@
   }
   const penalty={takerId,dir,phase,phaseT:t,elapsed:ms/1000,staging:true,yaw,crouch,hold,grip,
    spotX:spot.x/W,spotY:spot.y/H,x:taker.x,y:taker.y,refX:official.x,refY:official.y};
-  return {...end,players,official,ball,penalty,phase:scene.label,challenge:null,contact:null,release:null,trail:null};
+  const cue=scene.protest,age=cue&&cue.age+ms/1000;
+  const protest=cue&&age<cue.duration?{...cue,age}:null;
+  return {...end,players,official,ball,penalty,protest,phase:scene.label,challenge:null,contact:null,release:null,trail:null};
  }
  function run(scene,model,progress,stepsNow){
   // Resume the real run-up, foot contact and ball flight. The referee
@@ -166,6 +203,7 @@
    (model.minute===minute?0:progress*stepsNow))*.1;
   const p=model.players.find(p=>p.id===takerId);
   if(!p||sec<0||sec>6||model.minute>minute+1)return model;
+  if(scene.protest&&model.protest?.time===scene.protest.time)model.protest=null;
   const shot=scene.resultClock!=null||(model.release?.restart==="penalty"?model.release.age>=-1e-6:model.trail?.shot);
   // Hold the same formation at the goal line. Blend out after a live save
   // so the referee and markers do not snap back on the catch frame.

@@ -143,13 +143,14 @@ function poseSide(chain,k,a,b,t,pitch,w,spread,side){
 }
 export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
  const keeper=!falling&&challenge.kind==='keeper';
+ const striking=!falling&&challenge.violentConduct;
  const pulling=!falling&&challenge.pull;
  const clean=challenge.kind==="tackle"&&!challenge.foul;
  const flying=!!challenge.flying,blocking=!!challenge.bodyBlock;
  const air=falling&&challenge.kind==='landing',penalty=falling&&challenge.penalty;
  const keys=challenge.smother?smother:flying?fly:blocking?block:air?airDrop:penalty?penaltyTrip:falling?trip:keeper?dive:sliding?slide:reach;
  const force=T.MathUtils.clamp((falling?challenge.victimFall:challenge.offenderFall)??1,0,1);
- const age=challenge.age;
+ const age=challenge.age-(falling&&challenge.violentConduct?.2:0);
  // A standing poke peaks on contact, a miss takes longer to pull back.
  const missed=challenge.kind==="missed-tackle"||challenge.kind==="checked-reach";
  const speed=T.MathUtils.clamp((challenge.closing||0)/7,0,1);
@@ -175,7 +176,8 @@ export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
  // when a fast runner misses, without moving the planted boot at impact.
  const reachLoad=keys!==reach?1:challenge.standing?.54:challenge.kind==="checked-reach"?.45:
   clean?.52+.29*smooth(.62,1.68,challenge.reach??1.4):missed?.56+.18*speed:1;
- const w=pulling?smooth(0,.11,age)*(1-smooth(.265,.51,age)):
+ const w=striking?smooth(0,.145,age)*(1-smooth(.30,.62,age)):
+  pulling?smooth(0,.11,age)*(1-smooth(.265,.51,age)):
   reachLoad*smooth(falling?.015:0,keys===reach?.105:.18,t)*
   (1-(keys===reach?smooth(.22,.48,t):smooth(1.025,1.24,t)));
  resetContact(slot);
@@ -184,6 +186,23 @@ export function contactPose(slot,challenge,sliding,falling,scale,pullTarget){
  rig.x=slot.root.position.x;rig.y=slot.root.position.y;rig.z=slot.root.position.z;
  for(let i=0;i<rig.joints.length;i++)rig.saved[i].copy(rig.joints[i].quaternion);
  rig.active=true;
+ if(striking){
+  // Load one shoulder, extend an open hand into the upper chest at
+  // 200 ms, then recoil. The legs keep their original planted gait.
+  const arm=challenge.leadLeft?rig.left:rig.right,side=challenge.leadLeft?1:-1;
+  const drive=smooth(.075,.20,age)*(1-smooth(.21,.38,age));
+  const yaw=pullTarget?Math.atan2(pullTarget.worldX-rig.x,pullTarget.worldZ-rig.z):challenge.yaw;
+  const delta=yaw-slot.root.rotation.y;
+  const turn=T.MathUtils.clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-.72,.72);
+  rig.spine.rotateX(w*(.22*drive-.075));
+  rig.chest.rotateY(w*(turn*.5+side*(.27-.53*drive)));
+  rig.head.rotateY(w*(turn*.3-side*(.18-.4*drive)));
+  bend(arm[3],2.59-.86*drive,w,side*(.24-.32*drive));
+  arm[3].rotateY(w*(turn*.45-side*.12));
+  bend(arm[4],-1.45+1.30*drive,w);
+  bend(arm[5],-.16,w);
+  return;
+ }
  if(pulling){
   // Reach with one hand. Keep the original cadence of both legs
   // and counterbalance with the free arm.

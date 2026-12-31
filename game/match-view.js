@@ -694,6 +694,7 @@
 
   const from=a.ball,to=b.ball,discontinuous=Math.hypot(from.x-to.x,from.y-to.y)>.22,bt=discontinuous?(t<.8?0:1):t,ball={...((t<.5)?from:to),x:lerp(from.x,to.x,bt),y:lerp(from.y,to.y,bt),height:lerp(from.height||0,to.height||0,bt)};
   ball.visibility=lerp(from.visibility??1,to.visibility??1,t);
+  if(from.coast||to.coast)ball.coast=lerp(from.coast||0,to.coast||0,t);
   let release=releaseMotion(s,minute,at,i);
   // A header can land between the two recorded ball samples. Split the
   // trajectory at forehead height instead of cutting the corner at knee level.
@@ -1140,6 +1141,10 @@
    return {dir,x,trackX,speed:end?lerp(start?.vx??end.vx,end.vx,t):0,y:dir===1?1.012:-.012,raised:!flagPending&&sample.flag===dir};
   });
   const model={minute,official,assistants,challenge,contact:shoulder,players,ball,phase,release,event:e||null,eventProgress:q,goal:!!e,trail,restart,...(appearance||{colors:colors(team(s,"home"),team(s,"away")),venue:venueFor(s)})};
+  if(sample.protest){
+   const age=sample.protest.age+(at-sample.step)*.1;
+   if(age>=0&&age<sample.protest.duration)model.protest={...sample.protest,age};
+  }
   // Keep the rebound footwork alive between the first landing and
   // the next shot. Only use past contacts, never the eventual receiver.
   if(!restart&&!ball.claim&&!s.goalScene){

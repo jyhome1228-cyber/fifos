@@ -60,14 +60,18 @@ export function strikePose(slot,strike,duel,scale,plantIK=false){
   // arrest the shin and open the instep into the selected exit.
   const check=mix*ramp(-.245,-.11,t)*(1-ramp(.055,.29,t));
   const hook=mix*ramp(-.095,.055,t)*(1-ramp(.07,.34,t));
+  const cut=mix*ramp(-.015,.16,t)*(1-ramp(.17,.41,t));
   j[k].quaternion.slerp(q.setFromAxisAngle(axis,Math.PI+.33-.92*hook),check*.89);
   j[k+1].quaternion.slerp(q.setFromAxisAngle(axis,1.48-1.02*hook),check);
   j[k+2].quaternion.slerp(q.setFromAxisAngle(axis,-1.72),check);
-  j[k+2].rotateY(-duel.exit*.63*hook);
+  j[k+2].rotateY(-duel.exit*(.47*hook+.27*cut));
+  // Keep looking down the shooting line until the shin checks. Open
+  // the shoulders after the ankle, counterbalancing the first exit step.
+  j[sign>0?9:8].rotateZ(-sign*(.18*check+.10*cut));
   j[7].rotateX(.19*hook);
-  j[6].rotateZ(duel.exit*(.13*check-.245*hook));
-  j[10].rotateY(-duel.exit*.15*check);
-  j[7].rotateY(duel.exit*.28*hook);
+  j[6].rotateZ(duel.exit*(.13*check-.20*hook-.13*cut));
+  j[10].rotateY(-duel.exit*(.15*check-.19*cut));
+  j[7].rotateY(duel.exit*(.13*hook+.24*cut));
  }else if(pass){
   // Ground split passes open the ankle and push straight through.
   // The lofted version gets its scoop from the underlying kick.

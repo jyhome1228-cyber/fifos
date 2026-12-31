@@ -385,3 +385,28 @@ test('a long jab reaches further than a check, then folds back under the hips on
   resetContact(slot);
  }
 });
+
+test('a direct red for an arm strike has a distinct impact, no leg lunge and a delayed reaction',()=>{
+ for(const leadLeft of [true,false]){
+  root.position.set(0,.004,0);root.rotation.y=0;
+  avatar.scale.setScalar(1.16);avatar.rotation.z=0;stride('Jog',4);
+  const base=snapshot(),hand=leadLeft?'hand.L':'hand.R';
+  const lower=()=>['thigh.L','thigh.R','shin.L','shin.R','foot.L','foot.R'].flatMap(n=>joint(n).quaternion.toArray());
+  const legs=lower();
+  const sample=(age,victim=false)=>{
+   const hit={kind:'strike',violentConduct:true,age,yaw:0,leadLeft,foul:true,standing:true,fall:true,victimFall:.9};
+   contactPose(slot,hit,false,victim,1.16,{worldX:0,worldZ:.78});
+   root.updateMatrixWorld(true);
+   if(!victim)assert.deepEqual(lower(),legs);
+   return joint(hand).matrixWorld.elements[14]/1.16;
+  };
+  const start=sample(.09),impact=sample(.20),paused=snapshot();
+  assert.ok(impact>.52&&height(hand)>1&&impact-start>.20,'one hand reaches chest level');
+  sample(.20);assert.deepEqual(snapshot(),paused);
+  assert.ok(impact-sample(.40)>.20);
+  sample(.63);assert.deepEqual(snapshot(),base);
+  sample(.19,true);assert.deepEqual(snapshot(),base);
+  sample(.68,true);assert.ok(height('head')<.7);
+  resetContact(slot);assert.deepEqual(snapshot(),base);
+ }
+});

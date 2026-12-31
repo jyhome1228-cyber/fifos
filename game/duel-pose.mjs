@@ -151,29 +151,33 @@ export function recoveryPose(slot,cue,heading){
  const drive=smooth(stop,.40,t)*(1-smooth(.41,.62,t));
  // Keep the direction continuous as the defender turns side-on.
  const side=-cue.exit*Math.sin(heading);
- const out=side*plant*(.10+.14*strain+.054*lateral+.055*stagger);
+ // The decoy is a committed step. The head sees the runner change
+ // sides while the plant leg and torso are still loading the old lane.
+ const sold=cue.decoy?1:0;
+ const out=side*plant*(.10+.14*strain+.054*lateral+.055*stagger+.065*sold);
  const rig=slot.duelRig??=bind(slot.avatar);
  const [,spine,chest,head,left,elbowL,right,elbowR]=rig.bones;
  for(let i=0;i<rig.bones.length;i++)rig.base[i].copy(rig.bones[i].quaternion);
  rig.active=true;
  spine.rotateZ(out-.14*drive*side);
  spine.rotateX((.07+.08*strain+.09*stagger+.055*approach)*plant+.093*drive);
- chest.rotateY(side*(turn*.39-plant*.20));
+ chest.rotateY(side*(turn*(.39+.075*sold)-plant*(.20+.08*sold)));
  chest.rotateZ(out*.33-.07*drive*side);
  head.rotateX(-plant*(.06+.085*stagger)-.058*drive);
- head.rotateY(side*(.58*look-.18*turn-.16*plant*(1-look)));
+ head.rotateY(side*((.58+.10*sold)*look-.18*turn-.16*plant*(1-look)));
  head.rotateZ(-out*.88+.12*drive*side);
- const reach=(.34+.34*strain+.16*stagger)*plant+.23*turn;
+ const reach=(.34+.34*strain+.16*stagger+.105*sold)*plant+.23*turn;
  arm(left,elbowL,1,side,strain,reach);
  arm(right,elbowR,-1,side,strain,reach);
  const load=plant*(.54+.46*strain);
- return {drop:load*(.065+.019*stagger)+.019*drive,
-  lateral:side*(.037*drive-.066*load),step:.092*load+.063*drive};
+ return {drop:load*(.065+.019*stagger+.013*sold)+.019*drive,
+  lateral:side*(.037*drive-(.066+.024*sold)*load),step:(.092+.023*sold)*load+.063*drive};
 }
 
 // The official is tracked in pitch coordinates, not camera space.
 // Restore the same shoulder joints used for a duel before the next frame.
 export function appealPose(slot,cue,heading,referee,p){
+ resetDuel(slot);
  const t=cue.age,weight=smooth(.5,.73,t)*(1-smooth(.91,1.23,t));
  if(!weight||!referee)return;
  const yaw=Math.atan2((referee.x-.5)*105-p.worldX,(referee.y-.5)*68-p.worldZ)-heading;
@@ -189,10 +193,11 @@ export function appealPose(slot,cue,heading,referee,p){
  const both=cue.penalty||!!cue.card;
  const pulse=smooth(.70,.81,t)*(1-smooth(.81,1.05,t));
  for(const side of [-1,1]){
-  const lead=side===(delta>=0?1:-1);
+  // Hold the same lead arm when the runner crosses the referee's line.
+  const lead=side===(cue.lead??(delta>=0?1:-1));
   if(!lead&&!both)continue;
   const upper=side>0?left:right,lower=side>0?elbowL:elbowR;
-  const w=lead?weight:weight*smooth(.57,.82,t)*.85;
+  const w=lead?weight:weight*smooth(.57,.82,t)*.85*(1-.52*smooth(2,5,p.speed||0));
   target.set(side*.86,lead?.06:-.19,.41);
   aim(upper,w);
   target.set(side*.22,.46+.30*pulse,.83);

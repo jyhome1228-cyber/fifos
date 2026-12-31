@@ -106,3 +106,20 @@ for(const dir of [1,-1]){
   assert.equal(S.chanceFor(attacker,[keeper,marker]).one,false);
  });
 }
+
+for(const dir of [1,-1])test('ground roll '+dir+' slows between touches while the carrier catches up',()=>{
+ const {w,carrier}=setup(dir);
+ carrier.hold=.22;
+ const samples=run(w).frames[0];
+ // Exclude the longer, scripted knock-on. Regular running touches
+ // must open and close a gap of their own in the same possession.
+ const regular=samples.slice(6,17).filter(f=>f.ball.coast&&f.ball.carrierId===carrier.id);
+ assert.ok(regular.length>=7);
+ const gaps=regular.map(f=>dist(point(f,carrier.id),f.ball));
+ assert.ok(Math.max(...gaps)-Math.min(...gaps)>.21);
+ const deltas=regular.slice(1).map((f,i)=>(f.ball.x-regular[i].ball.x)*dir*S.W);
+ assert.ok(deltas.every(d=>d>0&&d<2));
+ assert.ok(deltas.some((d,i)=>deltas[i-1]-d>.18));
+ assert.ok(deltas.some((d,i)=>d-deltas[i-1]>.18));
+ assert.deepEqual(run(w,false).world.ball,run(w).world.ball);
+});
