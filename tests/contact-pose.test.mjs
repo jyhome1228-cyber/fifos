@@ -271,3 +271,22 @@ test('a passing call raises one hand, is replayable, and restores the running ga
   resetPassCall(slot);assert.deepEqual(snapshot(),before);
  }
 });
+
+test('a standing tackle plants one boot beneath the hips across running strides',()=>{
+ for(const leadLeft of [false,true])for(const kind of ['tackle','missed-tackle']){
+  for(const clip of ['Idle','Sprint'])for(const step of [0,4,8,12]){
+   root.position.set(0,.004,0);root.rotation.y=0;
+   avatar.scale.setScalar(1);avatar.rotation.z=0;
+   stride(clip,step);
+   const initial=snapshot();
+   contactPose(slot,{kind,standing:true,age:0,closing:4,reach:1.4,sweep:.4,leadLeft},false,false,1);
+   root.updateMatrixWorld(true);
+   const z=name=>joint(name).matrixWorld.elements[14];
+   const lead=leadLeft?'foot.L':'foot.R',support=leadLeft?'foot.R':'foot.L';
+   assert.ok(Math.abs(z(support)-z('pelvis'))<.08,'support stays below hips');
+   assert.ok(z(lead)-z(support)>.28,'only the lead boot reaches for the ball');
+   assert.ok(height('pelvis')>.7&&height(support)<.19,'player stays upright on the ground');
+   resetContact(slot);assert.deepEqual(snapshot(),initial);
+  }
+ }
+});

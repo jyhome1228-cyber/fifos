@@ -9,7 +9,7 @@ import {buildApprovedGeometry,attachApprovedGeometry} from './approved-head.mjs?
 import {selectFace,loadFace} from './face-library.mjs?v=f50b';
 import {applyAppearancePreset,applyAppearanceHair} from './head-presets.mjs?v=approved-head1';
 import {portraitMesh,crop} from './portrait-mesh.mjs?v=relax67-expression69-group70-anatomy73-identity3';
-import {impact,followShot} from './goal-net.mjs?v=net1';
+import {impact,followShot} from './goal-net.mjs?v=balance7-net1';
 import {pitchSupply} from './spare-balls.mjs?v=impact4-gk7-1';
 import {hairDetail,hairFitter} from './hair-models.mjs?v=landing5-hair20b-heads66-side68-surface74';
 import {medicalUnit} from './medical-scene.mjs?v=flow18-med55-form60b-assist62-care71-sync28';
@@ -20,7 +20,7 @@ import {getPalette,warmPalettes} from './portrait-palette.mjs?v=2-boot17-cardton
 import {prepareLook,applyLook,faceSource,prepareFaceMath,paintExpression,expressionLevel,celebrationSmile} from './player-look.mjs?v=1-ready16-corner19-neck36-ear37-face40-frame41-volley43-cardhair2-hair20-profile63-face64-detail65-heads66-relax67-side68-expression69-group70-tabs71-anatomy73-surface74-flowhuman1-identity3-motionface7b-motionface7b-faceuv1-headwrap2';
 import {buildFor,sculpt,fitHeadUV} from './player-shape.mjs?v=athlete8-face35-neck36-ear37-face40-frame41-volley43-arm45-rebound49-sight51-carry52-cardhair2-boot57-hair20-form60-profile63-profile64-detail65-heads66-relax67-anatomy73-flowhuman1-identity3';
 import {strikePose,resetStrike} from './strike-pose.mjs?v=motion7-motion6-skills50r2-motion5b';
-import {contactPose,resetContact} from './contact-pose.mjs?v=motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
+import {contactPose,resetContact} from './contact-pose.mjs?v=balance7-motion11-motion10-motion9-motion6-motion5-drive4-flow18-book11-flow10b-recovery17-duel26-tackle38-contact54-step56-boot57-head58-lens59';
 import {resetThrow,throwPose} from './throw-in.mjs?v=gloves19';
 import {aerialPose,resetAerial} from './aerial-pose.mjs?v=air18-corner19-aerial20-run32-finish48-rebound49-cross12';
 import {duelPose,resetDuel,appealPose,recoveryPose} from './duel-pose.mjs?v=duel15-read13-recovery12-realism6-duel18-dribble39-contact54';
@@ -28,7 +28,7 @@ import {passCallPose,resetPassCall,celebratePose,resetCelebration,fieldBalancePo
 import {savePose,attemptPose,braceLanding,gloveInfluence,claimGloves,supportCatch,resetCatch,reboundStance,applyReboundStance,blockFloor} from './keeper-save.mjs?v=motion11-motion10-landing5-impact4-motion9-motion7-gk8-gk7-read13-book11-flow10b-keeper53-3-touch20-rebound21-balance22-claim18-high19-aerial20-rebound49-lens59-box13';
 import {matchCamera} from './match-camera.mjs?v=flow18-athlete8-keeper8-duels9-wall18-corner19-pk22-scan42-group70-tabs71';
 import {applyPenaltyPose,resetPenaltyPose,applyWhistlePose} from './penalty-pose.mjs?v=pk22-pk57';
-import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
+import {buildGround,buildShadows,makeFootball,lightTurf} from './pitch-details.mjs?v=balance7-smooth6-impact4-turf6-athlete8-goal11-touch3-ref12-crew14-ready16-bench1-stadium18-corner19-pitch21-wx2-net1-detail65';
 import {prepareStadium,takeStadium} from './stadium-surfaces.mjs?v=drive4-stadium18-memory24';
 import {refineGaits} from './gait-pose.mjs?v=1-motionface4';
 import {extendKitEdges,workerAtlas} from './kit-atlas.mjs';
@@ -1620,6 +1620,9 @@ function applyConstants(avatar,constants){
    const group=players.slice(start,start+batchWidth);
    try{
     for(const obj of warmRoots)obj.visible=false;
+    // Prime both goal buffers inside the existing one-pixel warmup. A
+    // midfield kickoff can otherwise defer their first upload until a shot.
+    if(start===0)for(const mesh of stands.userData.goalMeshes)mesh.visible=true;
     renderer.setScissor(0,0,1,1);
     renderer.setScissorTest(true);
     for(const slot of group){

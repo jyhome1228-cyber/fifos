@@ -13,6 +13,7 @@ function field(){
   const scene=new T.Scene();
   const stands=buildGround(scene,{}, {},true,{grass:{},lower:{},visitors:{}});
   return {stands,benches:stands.children.filter(m=>m.isInstancedMesh),
+   posts:scene.children.find(m=>m.material?.vertexColors),
    net:scene.children.find(m=>m.isMesh&&m.material.transparent)};
  }finally{
   if(old===undefined)delete globalThis.document;else globalThis.document=old;
@@ -77,28 +78,54 @@ test('bench LOD follows projected head size without changing instances, close sh
  assert.equal(disposed,1);
  assert.ok(faces.every(m=>m.geometry===full));
 });
-test('moving the goal camera selects the matching half of the net without dropping an edge or the impact sound',()=>{
- const {stands,net}=field(),g=net.geometry,half=g.index.count/2;
+test('only the net hit by the ball needs a subdivided back, even after a camera cut',()=>{
+ const {stands,net}=field(),g=net.geometry,rest=4*6,full=(3+40*16)*6;
  const points=g.attributes.position,initial=points.array.slice();
  const old=globalThis.ForzaStadium;let heard=0;
  globalThis.ForzaStadium={netHit:()=>heard++};
- try{
-  stands.userData.cullPitch(frame(0,0));
-  assert.equal(net.visible,false);
-  const e={type:'goal'};
-  stands.userData.netFrame(e,{at:0,side:1,power:1,h:1.2,z:0},.06,false);
-  assert.equal(heard,1);
-  assert.ok(points.array.some((v,i)=>v!==initial[i]));
-  for(const side of [-1,1]){
-   stands.userData.cullPitch(frame(52.5*side,0,1));
-   assert.ok(net.visible);
-   assert.deepEqual(g.drawRange,{start:side<0?0:half,count:half});
-   for(let j=g.drawRange.start;j<g.drawRange.start+half;j++)
-    assert.ok(side*points.getX(g.index.getX(j))>=52.49);
+ function check(side,moving){
+  stands.userData.cullPitch(side?frame(52.5*side,0,1):frame(0,0,120));
+  assert.ok(net.visible);
+  const {start,count}=g.drawRange;
+  for(const end of [-1,1]){
+   const visible=!side||side===end;
+   let hits=0;
+   for(let j=start;j<start+count;j++)
+    if(end*points.getX(g.index.getX(j))>=52.49)hits++;
+   assert.equal(hits,visible?(moving===end?full:rest):0);
   }
-  stands.userData.cullPitch(frame(0,0,120));
-  assert.deepEqual(g.drawRange,{start:0,count:2*half});
-  stands.userData.netFrame(e,{at:0,side:1,power:1,h:1.2,z:0},2,false);
-  assert.deepEqual(points.array,initial);assert.equal(heard,1);
+ }
+ try{
+  for(const side of [-1,1]){
+   const e={type:'goal'},hit={at:0,side,power:1,h:1.2,z:0},before=heard;
+   check(side,0);check(0,0);
+   stands.userData.cullPitch(frame(0,0));
+   assert.equal(net.visible,false);
+   stands.userData.netFrame(e,hit,.06,false);
+   assert.equal(heard,before+1);
+   assert.ok(points.array.some((v,i)=>v!==initial[i]));
+   check(-side,side);check(side,side);check(0,side);
+   stands.userData.netFrame(e,hit,2,false);
+   assert.deepEqual(points.array,initial);assert.equal(heard,before+1);
+   check(side,0);check(0,0);
+   stands.userData.netFrame(e,hit,.06,true);
+   check(side,0);
+  }
  }finally{if(old===undefined)delete globalThis.ForzaStadium;else globalThis.ForzaStadium=old;}
+});
+test('the goal frame batch keeps both corner flags even when the net is outside the shot',()=>{
+ const {stands,posts,net}=field(),g=posts.geometry,points=g.attributes.position;
+ assert.deepEqual(stands.userData.goalMeshes,[net,posts]);
+ assert.equal(net.geometry.drawRange.count,48);
+ stands.userData.cullPitch(frame(0,0));
+ assert.equal(posts.visible,false);
+ for(const side of [-1,1])for(const z of [-34,34]){
+  stands.userData.cullPitch(frame(52.5*side,z,1));
+  assert.equal(net.visible,false);assert.equal(posts.visible,true);
+  const {start,count}=g.drawRange;
+  assert.equal(count,points.count/2);
+  for(let i=start;i<start+count;i++)assert.ok(side*points.getX(i)>51);
+ }
+ stands.userData.cullPitch(null);
+ assert.deepEqual(g.drawRange,{start:0,count:points.count});
 });

@@ -46,7 +46,7 @@ export function animateNet(position,panels,sound){
    if(t<.32)sound(event,hit.power);
   }
   const panel=!reduce&&t>=0&&t<1.25?panels[hit.side]:null;
-  if(!panel&&!active)return;
+  if(!panel&&!active)return null;
   if(active&&active!==panel)position.array.set(rest);
   if(panel){
    const {start,cols,rows}=panel;
@@ -56,5 +56,6 @@ export function animateNet(position,panels,sound){
    }
   }
   position.needsUpdate=true;active=panel;
+  return panel;
  };
 }

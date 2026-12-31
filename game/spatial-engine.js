@@ -228,6 +228,12 @@
      p.vx*p.dir>2.1&&pressure>5.4&&breakawayStride(p)&&p.detail.tempo!=="slow"&&
      p.detail.approach!=="possession"&&!w.lastPass?.wall&&
      clearSpace({x:p.x+p.dir*5.2,y:clamp(p.y+p.vy*.5,2,H-2)},opps)>4.4)return true;
+  // A moving receiver can use a free stride before feeding a static outlet.
+  // Honour a called run, a wall pass and deliberate changes of tempo.
+  if(p.row>=2&&bd>30&&bd<78&&pressure>4.1&&p.hold<1.48&&p.vx*p.dir>1.25&&
+     p.detail.approach!=="possession"&&p.detail.tempo!=="slow"&&p.detail.tempo!=="fast"&&
+     a?.mode!=="vertical"&&!w.lastPass?.wall&&w.runPlan?.owner!==p.id&&
+     clearSpace({x:p.x+p.dir*4.3,y:clamp(p.y+p.vy*.42,2,H-2)},opps)>3.1)return true;
   if(!a||p.row<2||bd<29||bd>76||pressure<4.5||p.vx*p.dir<-.5||p.hold>(affinity(p,"carry")>=.5&&p.duelCount===1?3.0:1.65)||
      p.detail.approach==="possession"||p.detail.tempo==="slow"&&a.mode!=="carry"||
      !(a.mode==="carry"||stalledAttack(w,p)||affinity(p,"carry")>=.55&&p.hold<2.25&&p.detail.tempo!=="fast"))return false;
@@ -1365,17 +1371,35 @@
    const anticipation=changing?.55:breaking?clamp(.92+(p.pass-75)*.004,.8,1.04):q.row>=2?.72:.50;
    const horizon=clamp(arrival(len,w?.ball.decay)*anticipation,.15,breaking?1.75:1.35);
    const projected=Math.hypot(q.x-p.x+q.vx*horizon,q.y-p.y+q.vy*horizon);
-   const lead=clamp(arrival(projected,w?.ball.decay)*anticipation,.15,breaking?1.85:1.35),point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
+   const travelTime=arrival(projected,w?.ball.decay);
+   const lead=clamp(travelTime*anticipation,.15,breaking?1.85:1.35),point={x:clamp(q.x+q.vx*lead,1,W-1),y:clamp(q.y+q.vy*lead,1,H-1)},gain=depth(point,d)-facing;
    if(wideOpen&&gain<.9&&!(facing>86&&facing+gain>82&&Math.abs(point.y-34)<10&&q.row>=2))continue;
    // A passer avoids obviously premature runs, but cannot judge a moving
    // back line perfectly. The actual referee decision uses the ball at release.
 
    const tolerance=clamp(1.8+(80-p.pass)*.025+Math.max(0,q.vx*d)*.16,1,2.9);
    if(depth(q,d)>W/2&&depth(q,d)>Math.max(line,facing)+tolerance)continue;
-   let clearance=20,space=20;
+   let clearance=20,space=20,closingRisk=0;
    const dx=point.x-p.x,dy=point.y-p.y,l2=dx*dx+dy*dy;
-   for(const o of opps){const u=clamp(((o.x-p.x)*dx+(o.y-p.y)*dy)/Math.max(1,l2),0,1),dist=Math.hypot(o.x-(p.x+u*dx),o.y-(p.y+u*dy));if(u>.12&&u<.98)clearance=Math.min(clearance,dist);space=Math.min(space,distance(o,point));}
-   const risk=clearance<2?13:clearance<4?6:0;
+   for(const o of opps){
+    const u=((o.x-p.x)*dx+(o.y-p.y)*dy)/Math.max(1,l2);
+    // Do not skip a marker in the first three metres of a long ball.
+    // Ignore only the immediate space around the striking foot.
+    if(u>0&&u<.98&&(u>.12||u*u*l2>1.44)){
+     const ox=o.x-p.x-u*dx,oy=o.y-p.y-u*dy,dist=Math.hypot(ox,oy);
+     clearance=Math.min(clearance,dist);
+     // Anticipate a defender already stepping into a ground pass. Limit
+     // extrapolation to the next few steps and leave room for a loft.
+     if(dist<6&&ox*o.vx+oy*o.vy<0){
+      const t=Math.min(.62,u*travelTime);
+      closingRisk=Math.max(closingRisk,2.5-Math.hypot(ox+t*o.vx,oy+t*o.vy));
+     }
+    }
+    space=Math.min(space,distance(o,point));
+   }
+   const risk=(clearance<2?13:clearance<4?6:0)+Math.max(0,2.3-space)*3+
+    (clearance<1.45&&(!breaking||space<3||len<13)?7:0)+
+    closingRisk*(breaking&&space>3&&len>13?1:3);
    const ahead=depth(point,d),angle=Math.abs(point.y-34),receiving=front(q)&&ahead>69?Math.max(0,22-angle)*.26+Math.min(space,10)*.34:0,
     cutback=facing>81&&Math.abs(p.y-34)>17&&ahead>80&&angle<19&&gain> -13?(space>3.2&&clearance>2.4&&angle<11?15:clearance<1.6?2:9):0,
     switchLane=facing>42&&Math.abs(p.y-q.y)>9&&space>3&&gain> -6?5.5:0;
@@ -1638,7 +1662,10 @@
     (Math.abs(dy)>=22&&proc(w,p,"switchPlay",3))||(len>=30&&proc(w,p,"long",3))||
     (len<=15&&(len>=8||pressure<3)&&proc(w,p,"short",pressure<2?3:2))||0,
    storyPass=root.FIFOSPlayerTraits?.action(p,"pass",choice.gain>9&&choice.q.vx*p.dir>1.8?"through":len>=30?"long":len<=15?"short":"normal",boost)??0,
-   err=(rng()+rng()-1)*mentalFor(p,w,pressure).error*(2.25+choice.len*.04+passPressure(pressure,p,choice.q))*clamp(1-skillDelta(p.pass+boost+storyPass)*.026,.42,1.65)*(weakFootPressure(w,p)?1+.10*(root.FIFOSPlayerTraits?.weakFoot(p)??1):1),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
+   // Close, unhurried exchanges need less lateral scatter than a switch.
+   // Retain the weak foot, pressure, skill and independent lapse checks.
+   rangeError=clamp(.32+len*.014+(through?.055:0)+(loft?.16:0)+clamp((4-pressure)*.068,0,.25),.44,1),
+   err=(rng()+rng()-1)*rangeError*mentalFor(p,w,pressure).error*(2.25+choice.len*.04+passPressure(pressure,p,choice.q))*clamp(1-skillDelta(p.pass+boost+storyPass)*.026,.42,1.65)*(weakFootPressure(w,p)?1+.10*(root.FIFOSPlayerTraits?.weakFoot(p)??1):1),point={x:choice.point.x-dy/len*err,y:choice.point.y+dx/len*err};
   if(quick){
    point.x=lerp(choice.point.x,point.x,.7);
    point.y=lerp(choice.point.y,point.y,.7);
@@ -1707,20 +1734,21 @@
    b.vz=clamp(4.9*toLine+1.35,6.4,12);
   }
  }
- function steer(p,target,max,dt=DT,line=.65,hit=null){let dx=target.x-p.x,dy=target.y-p.y,dist=Math.hypot(dx,dy),speed=Math.min(max,dist*1.8),vx=dist>.01?dx/dist*speed:0,vy=dist>.01?dy/dist*speed:0;
-  // After a shoulder check, brake into a tight arc. A straight interpolation
-  // to the opposite velocity would pass through zero and reverse on the spot.
+ function steer(p,target,max,dt=DT,line=.65,hit=null,openBody=false){let dx=target.x-p.x,dy=target.y-p.y,dist=Math.hypot(dx,dy),speed=Math.min(max,dist*1.8),vx=dist>.01?dx/dist*speed:0,vy=dist>.01?dy/dist*speed:0;
+  // Brake into an arc after contact or when receiving back to goal.
+  // Linear reversal would reach zero speed and pivot on the spot.
   // Reserve some of the same acceleration budget for the outside foot.
-  if(hit&&speed>.7){
+  if((hit||openBody)&&speed>.7){
    const pace=Math.hypot(p.vx,p.vy);
    const opposition=-(p.vx*vx+p.vy*vy);
    if(pace>.32&&opposition>.72*pace*speed){
-    const first=p.id===hit.id,load=first?hit.strength:hit.otherStrength;
+    const first=p.id===hit?.id,load=hit?(first?hit.strength:hit.otherStrength):.74;
     const cross=p.vx*vy-p.vy*vx;
     // Follow the intended turn. When directly facing back, exit on the
     // open side, away from the player who made contact.
-    const yaw=first?hit.yaw:hit.otherYaw;
-    const side=Math.abs(cross)>.12*pace*speed?Math.sign(cross):Math.sign(p.vy*Math.sin(yaw)-p.vx*Math.cos(yaw))||p.dir;
+    const yaw=hit?(first?hit.yaw:hit.otherYaw):0;
+    const side=Math.abs(cross)>.12*pace*speed?Math.sign(cross):
+     hit?Math.sign(p.vy*Math.sin(yaw)-p.vx*Math.cos(yaw))||p.dir:Math.sign((34-p.y)*p.vx)||p.dir;
     const arc=side*(.34+.24*load)*(opposition/(pace*speed)-.72)/.28;
     const turn=arc*speed/pace;
     vx-=turn*p.vy;vy+=turn*p.vx;
@@ -1794,7 +1822,7 @@
   // A rested winger can isolate the fullback. The cover check below still applies.
   const isolated=(wing(p)||Math.abs(p.y-34)>14)&&gap>2.85&&p.fatigue>54&&
    p.detail.approach!=="possession"&&p.detail.tempo!=="slow"&&depth(p,p.dir)<84;
-  const appetite=clamp(.25+.60*control+advantage*.007+(wing(p)?.11:0)+(isolated?.08*control:0)+(w.attack?.mode==="carry"?.11:0)+affinity(p,"carry")*.16,.09,.94);
+  const appetite=clamp(.29+.63*control+advantage*.007+(wing(p)?.11:0)+(isolated?.08*control:0)+(w.attack?.mode==="carry"?.11:0)+affinity(p,"carry")*.16,.09,.94);
   if(hash(key)>appetite||gap<3.6&&isolatedPivot(p,w))return null;
   // Attack the free shoulder. Check the next defender as well as the
   // current marker's momentum, so we don't cut straight into cover.
@@ -1816,12 +1844,15 @@
   // High-control players can choose a quick cut instead of committing to a long feint.
   const timing=clamp((gap/closing-.40)*.48,0,.27);
   const flair=affinity(p,"flair")*.20;
-  const feint=gap/closing>(committed?.44:.49)&&(control>.60?hash("move|"+key)<clamp(.24+control*.33+timing+(committed?.09:0)+flair,.18,.88):hash(key+"move")<clamp(.19+control*.73+(committed?.09:0)+flair,.2,.92));
+  const roomToSell=gap>2.65&&Math.max(left,right)>2.7&&p.vx*p.dir>1.25;
+  const read=control>.60?hash("move|"+key)<clamp(.24+control*.33+timing+(committed?.09:0)+flair,.18,.88):
+   hash(key+"move")<clamp(.19+control*.73+(committed?.09:0)+flair,.2,.92);
+  const feint=gap/closing>(committed?.41:.46)&&(read||roomToSell&&hash(key+"lean")<.26);
   const next=(p.duelCount||0)+1;
   p.duelCount=next;p.duelTrail={marker:marker.id,depth:depth(p,p.dir),hold:p.hold};
   // A short approach or a defender already moving across the lane favours
   // selling the wrong side with the torso. Choose once, including in replays.
-  const sell=feint&&(gap/closing<.78||committed||hash(key+"shoulder")<(isolated?.78:.56));
+  const sell=feint&&(gap/closing<.78||committed||hash(key+"shoulder")<(isolated?.82:roomToSell?.72:.56));
   const skill=footworkChoice(p,marker,ahead,gap,closing,w,key,feint,sell);
   const shoulder=skill==="bodyFeint",kind=shoulder||skill==="feint"?"feint":"cut";
   const duration=skill==="roulette"?1.08:clamp(gap/closing+.48,.9,1.28);
@@ -2419,7 +2450,24 @@
    }
    // The normal carry target stops eight metres short of goal. Keep
    // moving into the finish instead of turning back to that waypoint.
-   if((needsTurn(p)||bd>95)&&distance(p,goal(d))<19&&Math.abs(p.y-34)<14)return goal(d);
+   if((needsTurn(p)||bd>95)&&distance(p,goal(d))<19&&Math.abs(p.y-34)<14){
+    // If a defender pins the carrier on the shooting line, step around
+    // one shoulder. Keep that side until clear, without bypassing contact.
+    if(p.hold>=.3&&p.vx*d<1.25&&bd<101&&p.row>=2){
+     for(const q of w.players){
+      if(!q.active||!q.row||q.side===p.side)continue;
+      const ahead=(q.x-p.x)*d;
+      if(ahead<.35||ahead>1.85||Math.abs(p.y-q.y)>1.18)continue;
+      const side=p.evade||Math.sign(Math.abs(p.vy)>.55?p.vy:Math.abs(p.y-q.y)>.2?p.y-q.y:34-p.y)||d;
+      const exit={x:p.x+1.55*d,y:p.y+side*2.65};
+      if(!w.players.some(o=>o.active&&o!==q&&o!==p&&distance(o,exit)<1.55)){
+       p.evade=side;
+       return exit;
+      }
+     }
+    }
+    return goal(d);
+   }
    if(w.flankRun===p.id&&bd>68){
     // Arc infield before reaching the byline, then face the far post.
     const inside=clamp((bd-68)/19,0,1);
@@ -2514,6 +2562,18 @@
       (f.point.x-b.x)*b.vx+(f.point.y-b.y)*b.vy>0){
     // Check towards a ground pass only when it is coming to feet.
     const len=distance(f.point,b);
+    // Open the body before a close-range reception. Aim through the
+    // meeting point instead of checking back to the passer and braking
+    // again after contact. A stretching receiver still goes to the ball.
+    if(f.rolling&&p.row>=2&&depth(f.point,d)>86&&Math.abs(f.point.y-34)<13&&
+       len<8&&distance(p,f.point)<4&&b.vx*d>-4){
+     const offset=(p.x-f.point.x)*d;
+     const run=clamp((8-len)*.25,0,1.45);
+     if(offset<1.25||offset+Math.min(0,p.vx*d)*.32<1.45){
+      const carry=run+clamp(-p.vx*d*.34,0,1);
+      return {x:clamp(f.point.x+d*carry,1,W-1),y:lerp(f.point.y,34,run*.05)};
+     }
+    }
     if(f.rolling&&!f.timedRun&&len>1&&distance(p,f.point)<4&&p.vx*d<3){
      // Meet a pass early with a marker behind, or let it run across
      // the body when there is space to turn. Stay on the pass line.
@@ -4117,7 +4177,8 @@
    }else if(follow){
     const yaw=w.lastStrike.yaw;
     steer(p,{x:p.x+Math.sin(yaw)*1.1,y:p.y+Math.cos(yaw)*1.1},max,DT,line);
-   }else steer(p,{x:p.tx,y:p.ty},max,DT,line,check&&(p.id===check.id||p.id===check.otherId)?check:null);
+   }else steer(p,{x:p.tx,y:p.ty},max,DT,line,check&&(p.id===check.id||p.id===check.otherId)?check:null,
+    p===owner&&p.row&&p.hold<.65&&!w.restart&&depth(p,p.dir)>86&&Math.abs(p.y-34)<14);
   }
   const keeperHit=separate(players,w);
   if(w.restart){
@@ -4404,7 +4465,21 @@
     w.phase="일대일 · 첫 터치";return;
    }
    if(chance.d<19&&needsTurn(owner)&&chance.dy<14){
-    owner.tx=goal(d).x;owner.ty=34;w.phase="슈팅 준비";return;
+    // Back to goal under pressure: find a free boot before another turn.
+    // A runner already aligned or clean through keeps the shot.
+    const pinned=owner.hold>=.75&&chance.pressure<2.1&&owner.vx*d<.9;
+    if(!chance.through&&owner.hold>=.4&&owner.row>=2&&
+       (chance.pressure<2.6||chance.forward<4&&chance.dy>5)&&
+       (owner.vx*d<.75||chance.dy>chance.forward)){
+     const outlet=passChoice(owner,mates,opp,()=>.5,w,c=>c.q.row>=2&&
+      c.len<16&&c.space>2.4&&c.clearance>2&&Math.abs(c.point.y-34)<(pinned?15:10)&&
+      depth(c.q,d)<=Math.max(shotDist,secondDefender(w.players,owner.side,d))&&
+      distance(c.point,goal(d))<(pinned?21:Math.min(16,chance.d+2)));
+     if(outlet){executePass(w,owner,outlet,rng,"박스 안 연결");return;}
+    }
+    // Preserve the chosen exit, including across replay snapshots.
+    if(!pinned){owner.tx=goal(d).x;owner.ty=34;}
+    w.phase="슈팅 준비";return;
    }
    // Stay with a clear break even when the striker needs a settling step.
    if(chance.one){
@@ -4427,7 +4502,8 @@
     const arrived=chance.pressure<3.05;
     // Look for the free runner once cover arrives. Keep the ball if
     // there is no onside teammate with a clean line into the box.
-    if(arrived&&owner.hold>=.2&&shotDist>72){
+    const selling=owner.duel?.shoulder&&owner.hold-owner.duel.start<owner.duel.duration*.44;
+    if(arrived&&owner.hold>=.2&&shotDist>72&&(!selling||chance.pressure<1.6)){
      const support=passChoice(owner,mates,opp,rng,w,c=>c.q.row>=2&&
       c.len<27&&c.space>2.15&&c.clearance>1.65&&Math.abs(c.point.y-34)<12&&
       depth(c.point,d)>82&&c.gain>(inBox?-10:0)&&
@@ -4478,12 +4554,14 @@
    }
    // A pressured forward can lay off to a better angle before winding up.
    // Never delay a clean break, a tap-in or a shot against an exposed keeper.
-   if(!wideOpen&&!chance.one&&!chance.through&&chance.d>10&&shotDist>68&&owner.hold>=.3&&
+   if(!transferring&&!wideOpen&&!chance.one&&!chance.through&&chance.d>10&&shotDist>68&&owner.hold>=.3&&
       (dangerousCarrier(owner)||!chance.clear||chance.dy>12)&&owner.row>=2){
     const lane=passChoice(owner,mates,opp,()=>0,w,c=>front(c.q)&&(wing(c.q)||c.q.row===2)&&
      c.len<25&&c.clearance>2.55&&c.space>3&&c.gain> -5&&Math.abs(c.point.y-34)<12&&
      distance(c.point,goal(d))<Math.min(21,chance.d+(chance.clear?-2:2)));
-    if(lane&&lane.value>6){executePass(w,owner,lane,rng,lane.gain<0?"공격 연결 · 컷백":"공격 전개 · 공간 패스");return;}
+    const facingAway=lane&&lane.q.vx*d< -1&&chance.d<17&&chance.dy<11&&
+     pressure>1.8&&distance(lane.point,goal(d))>chance.d-3;
+    if(lane&&!facingAway&&lane.value>6){executePass(w,owner,lane,rng,lane.gain<0?"공격 연결 · 컷백":"공격 전개 · 공간 패스");return;}
    }
    const shotReady=shouldShoot(owner,chance,w.time,rng);
    // Clear one-on-ones remain immediate; difficult wide or crowded looks
@@ -4545,6 +4623,13 @@
        pressure>5.6&&owner.hold<1.75&&owner.vx*d>.8&&owner.detail.approach!=="possession"){
      const ahead={x:owner.x+d*4,y:clamp(owner.y+owner.vy*.55,2,H-2)};
      if(clearSpace(ahead,opp)>3.6){w.phase="드리블 전진";return;}
+    }
+    // Do not feed a marker when the carrier can move the angle himself.
+    if(choice&&owner.row>=2&&shotDist>30&&shotDist<83&&owner.hold<1.9&&
+       pressure>3.2&&owner.vx*d>.7&&owner.detail.approach!=="possession"&&
+       (choice.space<1.9||choice.clearance<1.7&&choice.gain<9)&&
+       clearSpace({x:owner.x+d*3.5,y:owner.y+owner.vy*.4},opp)>2.8){
+     w.phase="드리블 전진";return;
     }
     if(choice&&(choice.value>0||pressure<4||owner.hold>2.8)){
      const urgent=flow(w,owner.side).chase>.55&&choice.gain>5&&choice.clearance>2.5;

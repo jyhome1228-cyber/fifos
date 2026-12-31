@@ -265,6 +265,22 @@ export function contactPose(slot,challenge,sliding,falling,scale){
    rig.spine.rotateX(.19*land);
   }
  }
+ if(keys===reach){
+  const lead=mirror?rig.left:rig.right;
+  const support=mirror?rig.right:rig.left;
+  // Hold one bent leg under the hips even when the sampled running
+  // stride has that boot out in front. Only the other boot pokes out.
+  const plant=smooth(.015,.075,t)*(1-smooth(.17,.36,t));
+  bend(support[0],Math.PI-.16-pitch,plant,-side*.09);
+  bend(support[1],.60,plant);
+  bend(support[2],1.79-(Math.PI-.16+.60),plant);
+  const poke=plant*(1-smooth(.105,.22,t))*.72;
+  bend(lead[0],Math.PI-.69-pitch,poke,-side*.08);
+  bend(lead[1],.35,poke);
+  bend(lead[2],1.58-(Math.PI-.69+.35),poke);
+  lead[2].rotateY(side*.32*w*(1-smooth(.12,.32,t)));
+  rig.chest.rotateY(-side*.15*w);
+ }
  if(!falling&&!keeper&&!blocking&&!flying){
   // Swing only the leading boot across the lane. Use pitch-up in hip
   // space so a reclining tackler doesn't drive the studs into the turf.
@@ -313,18 +329,6 @@ export function contactPose(slot,challenge,sliding,falling,scale){
   rig.chest.rotateY(side*(.15*load-.12*rise));
   rig.head.rotateY(side*(missed?.25:.11)*rise);
   rig.head.rotateX(-.11*rise);
- }else if(keys===reach){
-  const lead=mirror?rig.left:rig.right;
-  const support=mirror?rig.right:rig.left;
-  // Keep the support leg under the hips on short pokes.
-  if(challenge.standing||missed){
-   const plant=smooth(.015,.10,t)*(1-smooth(.17,.36,t));
-   bend(support[0],Math.PI-.19-pitch,plant,-side*.09);
-   bend(support[1],.38,plant);
-   bend(support[2],1.79-(Math.PI-.19+.38),plant);
-  }
-  lead[2].rotateY(side*.32*w*(1-smooth(.12,.32,t)));
-  rig.chest.rotateY(-side*.15*w);
  }
  slot.root.updateMatrixWorld(true);
  let floor=Infinity;

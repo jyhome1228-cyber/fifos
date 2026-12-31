@@ -634,17 +634,23 @@
   }
  }
 
- // A slide requires both an approach and continued travel past contact.
- // Closing speed alone also includes the attacker running into a stationary leg.
+ // The defender must cut across the runner and glide through contact.
+ // A straight challenge or a stop followed by a new run stays on one foot.
  function contactTravel(hit,samples,first){
   const player=k=>samples[k]?.players?.find(p=>p.id===hit.id);
-  const a=player(first-1),b=player(first),c=player(first+2);
-  if(!a||!b||!c||samples[first+1]?.restart||samples[first+2]?.restart)return false;
+  const a=player(first-1),b=player(first),mid=player(first+1),c=player(first+2);
+  if(!a||!b||!mid||!c||samples[first+1].restart||samples[first+2].restart)return false;
   const dx=105*(c.x-b.x),dz=68*(c.y-b.y),x=105*(b.x-a.x),z=68*(b.y-a.y);
   const speed=hit.stride??Math.hypot(105*a.vx,68*a.vy);
-  const travel=Math.hypot(dx,dz);
-  return speed>=3.15&&Math.hypot(x,z)>.39&&travel>.68&&travel<4.5&&
-   dx*x+dz*z>.08&&(hit.dangerous||hit.bootBlock||hit.foul||hit.reach>1.04)&&
+  const approach=Math.hypot(x,z),travel=Math.hypot(dx,dz);
+  if(!(speed>=3.15&&approach>.52&&travel>.68&&travel<4.5))return false;
+  if(!hit.bootBlock&&Number.isFinite(hit.victimYaw)&&
+     Math.abs(x*Math.cos(hit.victimYaw)-z*Math.sin(hit.victimYaw))<.42*approach)return false;
+  // Project both 200 ms intervals onto the slide. Allow braking on the
+  // second interval, but not a stationary pose or a turn back to the ball.
+  const progress=(105*(mid.x-b.x)*dx+68*(mid.y-b.y)*dz)/travel;
+  return dx*x+dz*z>.40*approach*travel&&progress>.30&&travel-progress>.065&&
+   (hit.dangerous||hit.bootBlock||hit.foul||hit.reach>1.04)&&
    (hit.foul||hit.bootBlock||hit.closing>1.6);
  }
  // A blocked shot may be recorded as a miss without a save/contact pose.
